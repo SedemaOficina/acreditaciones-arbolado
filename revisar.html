@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Revisar una solicitud · Personal · Acreditaciones de arbolado urbano</title>
+<meta name="description" content="Revisión documental de una solicitud de acreditación, para el personal de la Secretaría. Versión de prueba con datos ficticios.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.5.1">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.5.1">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.5.1">
+<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.5.1">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.5.1">
+<link rel="stylesheet" href="formkit/modulos/chips/chips.css?v=1.5.1">
+<link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.5.1">
+<link rel="stylesheet" href="formkit/modulos/visor/visor.css?v=1.5.1">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.5.1">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.5.1">
+<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.5.1">
+<link rel="stylesheet" href="app/apd.css?v=0.61">
+</head>
+<body>
+<a class="salto" href="#contenido">Ir al contenido</a>
+<aside class="entorno-pruebas" aria-label="Aviso de entorno">Versión de prueba · datos ficticios · acceso del personal simulado · nada sale de este navegador · fecha simulada: <span data-corte></span></aside>
+
+<header class="cabecera">
+  <div class="cabecera-int">
+    <a href="https://www.sedema.cdmx.gob.mx/" class="cabecera-enlace"><img class="cabecera-logo" src="formkit/imagenes/logotipo-sedema.png" width="477" height="96" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente. Ir al sitio de la Secretaría"></a>
+    <div class="cabecera-titulo"><h1 class="titulo-pagina">Acreditaciones de arbolado urbano · Personal</h1></div>
+  </div>
+</header>
+
+<main class="pagina pagina-amplia" id="contenido">
+  <div class="sesion personal-sesion" data-sesion-personal></div>
+  <p><a class="btn-atras" href="revision.html"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Solicitudes por revisar</a></p>
+  <p class="bajada" data-cargando>Cargando la solicitud…</p>
+
+  <!-- Lo que se revisa: datos de la persona y de la solicitud, y las vueltas anteriores. Lo pinta app/revisar.js. -->
+  <section class="tarjeta" data-cabeza hidden aria-labelledby="t-solicitud">
+    <div class="revision-cabeza">
+      <div>
+        <h2 class="titulo-paso" id="t-solicitud" data-titulo></h2>
+        <div class="bajada" data-bajada></div>
+      </div>
+      <span data-estado></span>
+    </div>
+    <div data-persona></div>
+  </section>
+  <details class="tarjeta plegable" data-anteriores hidden>
+    <summary class="plegable-titulo">Revisiones anteriores <span data-anteriores-cuenta></span></summary>
+    <div data-anteriores-lista></div>
+  </details>
+
+  <!-- La revisión: una sola acción principal, que cambia con lo revisado (validar, observar o rechazar).
+       La página la inicia con FormKit.iniciar cuando ya calculó los campos auxiliares (data-formkit="manual" puede
+       quedarse: desde la 1.3.4 un formulario se inicia una sola vez, P111). -->
+  <div class="visor-area">
+  <form id="formulario" data-formkit="manual" action="#" method="post" hidden>
+
+    <!-- Campos auxiliares: los calcula la página y el servidor los vuelve a calcular; no viajan. -->
+    <input type="hidden" id="perfil_revision" name="perfil_revision" value="" data-campo="perfil_revision" data-auxiliar data-uso="Mostrar la pregunta de perfil que corresponde: carrera por clasificar o perfil que podría no cumplir; lo calculan la página y el servidor con apd.perfil_academico.">
+    <input type="hidden" id="resultado" name="resultado" value="" data-campo="resultado" data-auxiliar data-uso="Mostrar los datos que pide el resultado (cita, mensaje o motivo); lo calculan la página y el servidor con las decisiones.">
+    <!-- revision-auxiliares:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
+      <input type="hidden" id="revisar_identificacion_oficial" name="revisar_identificacion_oficial" value="no" data-campo="revisar_identificacion_oficial" data-auxiliar data-uso="Pedir la revisión de «Identificación oficial» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="decidir_identificacion_oficial" name="decidir_identificacion_oficial" value="no" data-campo="decidir_identificacion_oficial" data-auxiliar data-uso="Pedir la decisión sobre «Identificación oficial» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_curp" name="revisar_curp" value="no" data-campo="revisar_curp" data-auxiliar data-uso="Pedir la revisión de «Clave Única de Registro de Población (CURP)» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="decidir_curp" name="decidir_curp" value="no" data-campo="decidir_curp" data-auxiliar data-uso="Pedir la decisión sobre «Clave Única de Registro de Población (CURP)» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_comprobante_domicilio" name="revisar_comprobante_domicilio" value="no" data-campo="revisar_comprobante_domicilio" data-auxiliar data-uso="Pedir la revisión de «Comprobante de domicilio» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="decidir_comprobante_domicilio" name="decidir_comprobante_domicilio" value="no" data-campo="decidir_comprobante_domicilio" data-auxiliar data-uso="Pedir la decisión sobre «Comprobante de domicilio» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_constancia_situacion_fiscal" name="revisar_constancia_situacion_fiscal" value="no" data-campo="revisar_constancia_situacion_fiscal" data-auxiliar data-uso="Pedir la revisión de «Constancia de situación fiscal» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="decidir_constancia_situacion_fiscal" name="decidir_constancia_situacion_fiscal" value="no" data-campo="decidir_constancia_situacion_fiscal" data-auxiliar data-uso="Pedir la decisión sobre «Constancia de situación fiscal» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_comprobante_estudios" name="revisar_comprobante_estudios" value="no" data-campo="revisar_comprobante_estudios" data-auxiliar data-uso="Pedir la revisión de «Comprobante de estudios» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="decidir_comprobante_estudios" name="decidir_comprobante_estudios" value="no" data-campo="decidir_comprobante_estudios" data-auxiliar data-uso="Pedir la decisión sobre «Comprobante de estudios» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_curriculum_vitae" name="revisar_curriculum_vitae" value="no" data-campo="revisar_curriculum_vitae" data-auxiliar data-uso="Pedir la revisión de «Currículum vitae» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="decidir_curriculum_vitae" name="decidir_curriculum_vitae" value="no" data-campo="decidir_curriculum_vitae" data-auxiliar data-uso="Pedir la decisión sobre «Currículum vitae» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_comprobantes_experiencia" name="revisar_comprobantes_experiencia" value="no" data-campo="revisar_comprobantes_experiencia" data-auxiliar data-uso="Pedir la revisión de «Comprobantes de experiencia» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="decidir_comprobantes_experiencia" name="decidir_comprobantes_experiencia" value="no" data-campo="decidir_comprobantes_experiencia" data-auxiliar data-uso="Pedir la decisión sobre «Comprobantes de experiencia» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
+    <!-- revision-auxiliares:fin -->
+
+    <!-- Perfil del dictaminador (decisiones 2026-10-15 y 2026-10-16) -->
+    <section class="tarjeta" data-perfil hidden aria-labelledby="t-perfil">
+      <h3 class="titulo-paso" id="t-perfil">Perfil del dictaminador</h3>
+      <!-- La nota va dentro de la primera tarjeta del formulario (auditoría 2026-10-18, D33) -->
+      <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
+      <div data-perfil-datos></div>
+      <div data-si="perfil_revision=por_clasificar">
+        <div class="aviso aviso-advertencia">
+          <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
+          <div class="aviso-texto"><p><strong data-carrera-nombre></strong> todavía no está clasificada. Con base en el comprobante de estudios, indique si es afín al manejo del arbolado. Al clasificarla, se guarda en la lista de carreras y, si es afín, se sugiere a las siguientes personas.</p></div>
+        </div>
+        <fieldset class="grupo" data-campo="clasificacion" data-requerido data-uso="Clasificar la carrera en el catálogo (apd.carrera.grupo); de ella depende la experiencia mínima.">
+          <legend class="etiqueta">¿Cómo se clasifica la carrera?</legend>
+          <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
+          <div class="opciones-lista">
+            <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="clasificacion" autocomplete="off" value="afin"><span><span class="opcion-nombre">Carrera afín</span><span class="opcion-desc">Se piden 2 años de experiencia, como con Biología o Ingeniería Forestal.</span></span></label>
+            <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="clasificacion" autocomplete="off" value="disciplina_afin"><span><span class="opcion-nombre">Disciplina afín</span><span class="opcion-desc">Se piden 5 años de experiencia.</span></span></label>
+            <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="clasificacion" autocomplete="off" value="no_afin"><span><span class="opcion-nombre">No afín</span><span class="opcion-desc">No cumple el perfil: la solicitud se rechaza.</span></span></label>
+          </div>
+        </fieldset>
+      </div>
+      <div data-si="perfil_revision=no_cumple">
+        <div class="aviso aviso-advertencia">
+          <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
+          <div class="aviso-texto"><p><strong>Con lo que declaró, la persona no cumple el perfil:</strong> <span data-no-cumple-motivo></span> Revise el comprobante de estudios: puede mostrar un grado distinto del que declaró.</p></div>
+        </div>
+        <fieldset class="grupo" data-campo="comprobante_confirma" data-requerido data-uso="Decidir, con el comprobante de estudios, si la solicitud se rechaza o regresa para corregir el grado declarado.">
+          <legend class="etiqueta">¿El comprobante de estudios confirma lo que declaró la persona?</legend>
+          <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
+          <div class="opciones-lista">
+            <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="comprobante_confirma" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí: no cumple el perfil</span><span class="opcion-desc">La solicitud se rechaza.</span></span></label>
+            <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="comprobante_confirma" autocomplete="off" value="no"><span><span class="opcion-nombre">No: muestra otro grado</span><span class="opcion-desc">Se marca una observación en el comprobante para que la persona corrija su último grado de estudios.</span></span></label>
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-documentos">
+      <h3 class="titulo-paso" id="t-documentos">Documentos</h3>
+      <!-- Si se ve el perfil del dictaminador, la nota va allá y ésta se oculta (app/revisar.js) -->
+      <p class="leyenda-oblig" data-leyenda-docs>Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
+      <p class="ayuda ayuda-bloque" data-docs-ayuda>Abra cada documento y acéptelo, o escriba lo que debe corregir la persona.</p>
+      <p class="aviso" data-docs-rechazo hidden>No hace falta revisar los documentos: la solicitud se rechaza por el perfil.</p>
+      <!-- revision-documentos:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
+        <div data-si="revisar_identificacion_oficial=si">
+          <article class="doc-revision" data-doc="identificacion_oficial" data-contexto="Identificación oficial">
+            <div class="doc-cabeza">
+              <h4 class="doc-titulo">Identificación oficial</h4>
+              <span class="estado estado-atencion" data-doc-estado>Por revisar</span>
+            </div>
+            <p class="doc-archivo" data-doc-archivo></p>
+            <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="identificacion_oficial">Ver documento<span class="solo-lector">: Identificación oficial</span></button></p>
+            <!-- Aceptado en una revisión anterior y sin cambios: no se vuelve a decidir, salvo que quien revisa lo reabra (2026-10-18) -->
+            <p class="doc-previo" data-doc-previo hidden>Se aceptó en una revisión anterior y la persona no lo cambió: no hace falta revisarlo otra vez. <button type="button" class="btn-enlace" data-reabrir="identificacion_oficial">Revisarlo de nuevo<span class="solo-lector">: Identificación oficial</span></button></p>
+            <div data-si="decidir_identificacion_oficial=si">
+            <fieldset class="grupo" data-campo="decision_identificacion_oficial" data-requerido data-uso="Registrar si «Identificación oficial» cumple el requisito (apd.documento.estado).">
+              <legend class="etiqueta">¿El documento cumple?</legend>
+              <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
+              <div class="opciones-lista opciones-en-linea">
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_identificacion_oficial" autocomplete="off" value="aceptado"><span><span class="opcion-nombre">Sí, aceptarlo</span></span></label>
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_identificacion_oficial" autocomplete="off" value="con_observacion"><span><span class="opcion-nombre">No, tiene observaciones</span></span></label>
+              </div>
+            </fieldset>
+            <div class="campo" data-campo="observacion_identificacion_oficial" data-requerido data-si="decision_identificacion_oficial=con_observacion" data-chips-fijos="No se lee completo|Está vencido|No corresponde al requisito|Falta una página|No coincide con el nombre de la cuenta" data-chips-etiqueta="Identificación oficial" data-uso="Decirle a la persona qué debe corregir de «Identificación oficial»; se le muestra tal cual (apd.documento.observacion).">
+              <label class="etiqueta" for="observacion_identificacion_oficial">¿Qué debe corregir la persona?</label>
+              <p class="ayuda" id="ay-observacion_identificacion_oficial">Puede elegir un motivo frecuente y completarlo; al menos 10 caracteres. La persona lo lee con el nombre del documento al inicio y dirigido a ella, de tú («cargaste»); sus renglones se conservan.</p>
+              <!-- autocomplete off: texto de quien revisa; el navegador no tiene un valor que proponer. -->
+              <textarea class="control" id="observacion_identificacion_oficial" name="observacion_identificacion_oficial" rows="3" minlength="10" maxlength="400" autocomplete="off"></textarea>
+            </div>
+            <!-- Al observar no se avanza solo (hay que escribir); este botón lleva al siguiente documento (decisión 2026-10-17).
+                 Va fuera del campo, para que el error de la observación quede junto a ella (auditoría 2026-10-18, D20). -->
+            <p class="doc-seguir" data-si="decision_identificacion_oficial=con_observacion"><button type="button" class="btn btn-secundario btn-chico" data-seguir="identificacion_oficial">Listo, ir al siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button></p>
+            </div>
+          </article>
+        </div>
+        <div data-si="revisar_curp=si">
+          <article class="doc-revision" data-doc="curp" data-contexto="Clave Única de Registro de Población (CURP)">
+            <div class="doc-cabeza">
+              <h4 class="doc-titulo">Clave Única de Registro de Población (CURP)</h4>
+              <span class="estado estado-atencion" data-doc-estado>Por revisar</span>
+            </div>
+            <p class="doc-archivo" data-doc-archivo></p>
+            <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="curp">Ver documento<span class="solo-lector">: Clave Única de Registro de Población (CURP)</span></button></p>
+            <!-- Aceptado en una revisión anterior y sin cambios: no se vuelve a decidir, salvo que quien revisa lo reabra (2026-10-18) -->
+            <p class="doc-previo" data-doc-previo hidden>Se aceptó en una revisión anterior y la persona no lo cambió: no hace falta revisarlo otra vez. <button type="button" class="btn-enlace" data-reabrir="curp">Revisarlo de nuevo<span class="solo-lector">: Clave Única de Registro de Población (CURP)</span></button></p>
+            <div data-si="decidir_curp=si">
+            <fieldset class="grupo" data-campo="decision_curp" data-requerido data-uso="Registrar si «Clave Única de Registro de Población (CURP)» cumple el requisito (apd.documento.estado).">
+              <legend class="etiqueta">¿El documento cumple?</legend>
+              <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
+              <div class="opciones-lista opciones-en-linea">
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_curp" autocomplete="off" value="aceptado"><span><span class="opcion-nombre">Sí, aceptarlo</span></span></label>
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_curp" autocomplete="off" value="con_observacion"><span><span class="opcion-nombre">No, tiene observaciones</span></span></label>
+              </div>
+            </fieldset>
+            <div class="campo" data-campo="observacion_curp" data-requerido data-si="decision_curp=con_observacion" data-chips-fijos="No se lee completo|Está vencido|No corresponde al requisito|Falta una página|No coincide con el nombre de la cuenta" data-chips-etiqueta="Clave Única de Registro de Población (CURP)" data-uso="Decirle a la persona qué debe corregir de «Clave Única de Registro de Población (CURP)»; se le muestra tal cual (apd.documento.observacion).">
+              <label class="etiqueta" for="observacion_curp">¿Qué debe corregir la persona?</label>
+              <p class="ayuda" id="ay-observacion_curp">Puede elegir un motivo frecuente y completarlo; al menos 10 caracteres. La persona lo lee con el nombre del documento al inicio y dirigido a ella, de tú («cargaste»); sus renglones se conservan.</p>
+              <!-- autocomplete off: texto de quien revisa; el navegador no tiene un valor que proponer. -->
+              <textarea class="control" id="observacion_curp" name="observacion_curp" rows="3" minlength="10" maxlength="400" autocomplete="off"></textarea>
+            </div>
+            <!-- Al observar no se avanza solo (hay que escribir); este botón lleva al siguiente documento (decisión 2026-10-17).
+                 Va fuera del campo, para que el error de la observación quede junto a ella (auditoría 2026-10-18, D20). -->
+            <p class="doc-seguir" data-si="decision_curp=con_observacion"><button type="button" class="btn btn-secundario btn-chico" data-seguir="curp">Listo, ir al siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button></p>
+            </div>
+          </article>
+        </div>
+        <div data-si="revisar_comprobante_domicilio=si">
+          <article class="doc-revision" data-doc="comprobante_domicilio" data-contexto="Comprobante de domicilio">
+            <div class="doc-cabeza">
+              <h4 class="doc-titulo">Comprobante de domicilio</h4>
+              <span class="estado estado-atencion" data-doc-estado>Por revisar</span>
+            </div>
+            <p class="doc-archivo" data-doc-archivo></p>
+            <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="comprobante_domicilio">Ver documento<span class="solo-lector">: Comprobante de domicilio</span></button></p>
+            <!-- Aceptado en una revisión anterior y sin cambios: no se vuelve a decidir, salvo que quien revisa lo reabra (2026-10-18) -->
+            <p class="doc-previo" data-doc-previo hidden>Se aceptó en una revisión anterior y la persona no lo cambió: no hace falta revisarlo otra vez. <button type="button" class="btn-enlace" data-reabrir="comprobante_domicilio">Revisarlo de nuevo<span class="solo-lector">: Comprobante de domicilio</span></button></p>
+            <div data-si="decidir_comprobante_domicilio=si">
+            <fieldset class="grupo" data-campo="decision_comprobante_domicilio" data-requerido data-uso="Registrar si «Comprobante de domicilio» cumple el requisito (apd.documento.estado).">
+              <legend class="etiqueta">¿El documento cumple?</legend>
+              <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
+              <div class="opciones-lista opciones-en-linea">
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_comprobante_domicilio" autocomplete="off" value="aceptado"><span><span class="opcion-nombre">Sí, aceptarlo</span></span></label>
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_comprobante_domicilio" autocomplete="off" value="con_observacion"><span><span class="opcion-nombre">No, tiene observaciones</span></span></label>
+              </div>
+            </fieldset>
+            <div class="campo" data-campo="observacion_comprobante_domicilio" data-requerido data-si="decision_comprobante_domicilio=con_observacion" data-chips-fijos="No se lee completo|Está vencido|No corresponde al requisito|Falta una página|No coincide con el nombre de la cuenta" data-chips-etiqueta="Comprobante de domicilio" data-uso="Decirle a la persona qué debe corregir de «Comprobante de domicilio»; se le muestra tal cual (apd.documento.observacion).">
+              <label class="etiqueta" for="observacion_comprobante_domicilio">¿Qué debe corregir la persona?</label>
+              <p class="ayuda" id="ay-observacion_comprobante_domicilio">Puede elegir un motivo frecuente y completarlo; al menos 10 caracteres. La persona lo lee con el nombre del documento al inicio y dirigido a ella, de tú («cargaste»); sus renglones se conservan.</p>
+              <!-- autocomplete off: texto de quien revisa; el navegador no tiene un valor que proponer. -->
+              <textarea class="control" id="observacion_comprobante_domicilio" name="observacion_comprobante_domicilio" rows="3" minlength="10" maxlength="400" autocomplete="off"></textarea>
+            </div>
+            <!-- Al observar no se avanza solo (hay que escribir); este botón lleva al siguiente documento (decisión 2026-10-17).
+                 Va fuera del campo, para que el error de la observación quede junto a ella (auditoría 2026-10-18, D20). -->
+            <p class="doc-seguir" data-si="decision_comprobante_domicilio=con_observacion"><button type="button" class="btn btn-secundario btn-chico" data-seguir="comprobante_domicilio">Listo, ir al siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button></p>
+            </div>
+          </article>
+        </div>
+        <div data-si="revisar_constancia_situacion_fiscal=si">
+          <article class="doc-revision" data-doc="constancia_situacion_fiscal" data-contexto="Constancia de situación fiscal">
+            <div class="doc-cabeza">
+              <h4 class="doc-titulo">Constancia de situación fiscal</h4>
+              <span class="estado estado-atencion" data-doc-estado>Por revisar</span>
+            </div>
+            <p class="doc-archivo" data-doc-archivo></p>
+            <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="constancia_situacion_fiscal">Ver documento<span class="solo-lector">: Constancia de situación fiscal</span></button></p>
+            <!-- Aceptado en una revisión anterior y sin cambios: no se vuelve a decidir, salvo que quien revisa lo reabra (2026-10-18) -->
+            <p class="doc-previo" data-doc-previo hidden>Se aceptó en una revisión anterior y la persona no lo cambió: no hace falta revisarlo otra vez. <button type="button" class="btn-enlace" data-reabrir="constancia_situacion_fiscal">Revisarlo de nuevo<span class="solo-lector">: Constancia de situación fiscal</span></button></p>
+            <div data-si="decidir_constancia_situacion_fiscal=si">
+            <fieldset class="grupo" data-campo="decision_constancia_situacion_fiscal" data-requerido data-uso="Registrar si «Constancia de situación fiscal» cumple el requisito (apd.documento.estado).">
+              <legend class="etiqueta">¿El documento cumple?</legend>
+              <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
+              <div class="opciones-lista opciones-en-linea">
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_constancia_situacion_fiscal" autocomplete="off" value="aceptado"><span><span class="opcion-nombre">Sí, aceptarlo</span></span></label>
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_constancia_situacion_fiscal" autocomplete="off" value="con_observacion"><span><span class="opcion-nombre">No, tiene observaciones</span></span></label>
+              </div>
+            </fieldset>
+            <div class="campo" data-campo="observacion_constancia_situacion_fiscal" data-requerido data-si="decision_constancia_situacion_fiscal=con_observacion" data-chips-fijos="No se lee completo|Está vencido|No corresponde al requisito|Falta una página|No coincide con el nombre de la cuenta" data-chips-etiqueta="Constancia de situación fiscal" data-uso="Decirle a la persona qué debe corregir de «Constancia de situación fiscal»; se le muestra tal cual (apd.documento.observacion).">
+              <label class="etiqueta" for="observacion_constancia_situacion_fiscal">¿Qué debe corregir la persona?</label>
+              <p class="ayuda" id="ay-observacion_constancia_situacion_fiscal">Puede elegir un motivo frecuente y completarlo; al menos 10 caracteres. La persona lo lee con el nombre del documento al inicio y dirigido a ella, de tú («cargaste»); sus renglones se conservan.</p>
+              <!-- autocomplete off: texto de quien revisa; el navegador no tiene un valor que proponer. -->
+              <textarea class="control" id="observacion_constancia_situacion_fiscal" name="observacion_constancia_situacion_fiscal" rows="3" minlength="10" maxlength="400" autocomplete="off"></textarea>
+            </div>
+            <!-- Al observar no se avanza solo (hay que escribir); este botón lleva al siguiente documento (decisión 2026-10-17).
+                 Va fuera del campo, para que el error de la observación quede junto a ella (auditoría 2026-10-18, D20). -->
+            <p class="doc-seguir" data-si="decision_constancia_situacion_fiscal=con_observacion"><button type="button" class="btn btn-secundario btn-chico" data-seguir="constancia_situacion_fiscal">Listo, ir al siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button></p>
+            </div>
+          </article>
+        </div>
+        <div data-si="revisar_comprobante_estudios=si">
+          <article class="doc-revision" data-doc="comprobante_estudios" data-contexto="Comprobante de estudios">
+            <div class="doc-cabeza">
+              <h4 class="doc-titulo">Comprobante de estudios</h4>
+              <span class="estado estado-atencion" data-doc-estado>Por revisar</span>
+            </div>
+            <p class="doc-archivo" data-doc-archivo></p>
+            <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="comprobante_estudios">Ver documento<span class="solo-lector">: Comprobante de estudios</span></button></p>
+            <!-- Aceptado en una revisión anterior y sin cambios: no se vuelve a decidir, salvo que quien revisa lo reabra (2026-10-18) -->
+            <p class="doc-previo" data-doc-previo hidden>Se aceptó en una revisión anterior y la persona no lo cambió: no hace falta revisarlo otra vez. <button type="button" class="btn-enlace" data-reabrir="comprobante_estudios">Revisarlo de nuevo<span class="solo-lector">: Comprobante de estudios</span></button></p>
+            <div data-si="decidir_comprobante_estudios=si">
+            <fieldset class="grupo" data-campo="decision_comprobante_estudios" data-requerido data-uso="Registrar si «Comprobante de estudios» cumple el requisito (apd.documento.estado).">
+              <legend class="etiqueta">¿El documento cumple?</legend>
+              <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
+              <div class="opciones-lista opciones-en-linea">
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_comprobante_estudios" autocomplete="off" value="aceptado"><span><span class="opcion-nombre">Sí, aceptarlo</span></span></label>
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_comprobante_estudios" autocomplete="off" value="con_observacion"><span><span class="opcion-nombre">No, tiene observaciones</span></span></label>
+              </div>
+            </fieldset>
+            <div class="campo" data-campo="observacion_comprobante_estudios" data-requerido data-si="decision_comprobante_estudios=con_observacion" data-chips-fijos="No se lee completo|Está vencido|No corresponde al requisito|Falta una página|No coincide con el nombre de la cuenta" data-chips-etiqueta="Comprobante de estudios" data-uso="Decirle a la persona qué debe corregir de «Comprobante de estudios»; se le muestra tal cual (apd.documento.observacion).">
+              <label class="etiqueta" for="observacion_comprobante_estudios">¿Qué debe corregir la persona?</label>
+              <p class="ayuda" id="ay-observacion_comprobante_estudios">Puede elegir un motivo frecuente y completarlo; al menos 10 caracteres. La persona lo lee con el nombre del documento al inicio y dirigido a ella, de tú («cargaste»); sus renglones se conservan.</p>
+              <!-- autocomplete off: texto de quien revisa; el navegador no tiene un valor que proponer. -->
+              <textarea class="control" id="observacion_comprobante_estudios" name="observacion_comprobante_estudios" rows="3" minlength="10" maxlength="400" autocomplete="off"></textarea>
+            </div>
+            <!-- Al observar no se avanza solo (hay que escribir); este botón lleva al siguiente documento (decisión 2026-10-17).
+                 Va fuera del campo, para que el error de la observación quede junto a ella (auditoría 2026-10-18, D20). -->
+            <p class="doc-seguir" data-si="decision_comprobante_estudios=con_observacion"><button type="button" class="btn btn-secundario btn-chico" data-seguir="comprobante_estudios">Listo, ir al siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button></p>
+            </div>
+          </article>
+        </div>
+        <div data-si="revisar_curriculum_vitae=si">
+          <article class="doc-revision" data-doc="curriculum_vitae" data-contexto="Currículum vitae">
+            <div class="doc-cabeza">
+              <h4 class="doc-titulo">Currículum vitae</h4>
+              <span class="estado estado-atencion" data-doc-estado>Por revisar</span>
+            </div>
+            <p class="doc-archivo" data-doc-archivo></p>
+            <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="curriculum_vitae">Ver documento<span class="solo-lector">: Currículum vitae</span></button></p>
+            <!-- Aceptado en una revisión anterior y sin cambios: no se vuelve a decidir, salvo que quien revisa lo reabra (2026-10-18) -->
+            <p class="doc-previo" data-doc-previo hidden>Se aceptó en una revisión anterior y la persona no lo cambió: no hace falta revisarlo otra vez. <button type="button" class="btn-enlace" data-reabrir="curriculum_vitae">Revisarlo de nuevo<span class="solo-lector">: Currículum vitae</span></button></p>
+            <div data-si="decidir_curriculum_vitae=si">
+            <fieldset class="grupo" data-campo="decision_curriculum_vitae" data-requerido data-uso="Registrar si «Currículum vitae» cumple el requisito (apd.documento.estado).">
+              <legend class="etiqueta">¿El documento cumple?</legend>
+              <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
+              <div class="opciones-lista opciones-en-linea">
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_curriculum_vitae" autocomplete="off" value="aceptado"><span><span class="opcion-nombre">Sí, aceptarlo</span></span></label>
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_curriculum_vitae" autocomplete="off" value="con_observacion"><span><span class="opcion-nombre">No, tiene observaciones</span></span></label>
+              </div>
+            </fieldset>
+            <div class="campo" data-campo="observacion_curriculum_vitae" data-requerido data-si="decision_curriculum_vitae=con_observacion" data-chips-fijos="No se lee completo|Está vencido|No corresponde al requisito|Falta una página|No coincide con el nombre de la cuenta" data-chips-etiqueta="Currículum vitae" data-uso="Decirle a la persona qué debe corregir de «Currículum vitae»; se le muestra tal cual (apd.documento.observacion).">
+              <label class="etiqueta" for="observacion_curriculum_vitae">¿Qué debe corregir la persona?</label>
+              <p class="ayuda" id="ay-observacion_curriculum_vitae">Puede elegir un motivo frecuente y completarlo; al menos 10 caracteres. La persona lo lee con el nombre del documento al inicio y dirigido a ella, de tú («cargaste»); sus renglones se conservan.</p>
+              <!-- autocomplete off: texto de quien revisa; el navegador no tiene un valor que proponer. -->
+              <textarea class="control" id="observacion_curriculum_vitae" name="observacion_curriculum_vitae" rows="3" minlength="10" maxlength="400" autocomplete="off"></textarea>
+            </div>
+            <!-- Al observar no se avanza solo (hay que escribir); este botón lleva al siguiente documento (decisión 2026-10-17).
+                 Va fuera del campo, para que el error de la observación quede junto a ella (auditoría 2026-10-18, D20). -->
+            <p class="doc-seguir" data-si="decision_curriculum_vitae=con_observacion"><button type="button" class="btn btn-secundario btn-chico" data-seguir="curriculum_vitae">Listo, ir al siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button></p>
+            </div>
+          </article>
+        </div>
+        <div data-si="revisar_comprobantes_experiencia=si">
+          <article class="doc-revision" data-doc="comprobantes_experiencia" data-contexto="Comprobantes de experiencia">
+            <div class="doc-cabeza">
+              <h4 class="doc-titulo">Comprobantes de experiencia</h4>
+              <span class="estado estado-atencion" data-doc-estado>Por revisar</span>
+            </div>
+            <p class="doc-archivo" data-doc-archivo></p>
+            <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="comprobantes_experiencia">Ver documento<span class="solo-lector">: Comprobantes de experiencia</span></button></p>
+            <!-- Aceptado en una revisión anterior y sin cambios: no se vuelve a decidir, salvo que quien revisa lo reabra (2026-10-18) -->
+            <p class="doc-previo" data-doc-previo hidden>Se aceptó en una revisión anterior y la persona no lo cambió: no hace falta revisarlo otra vez. <button type="button" class="btn-enlace" data-reabrir="comprobantes_experiencia">Revisarlo de nuevo<span class="solo-lector">: Comprobantes de experiencia</span></button></p>
+            <div data-si="decidir_comprobantes_experiencia=si">
+            <fieldset class="grupo" data-campo="decision_comprobantes_experiencia" data-requerido data-uso="Registrar si «Comprobantes de experiencia» cumple el requisito (apd.documento.estado).">
+              <legend class="etiqueta">¿El documento cumple?</legend>
+              <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
+              <div class="opciones-lista opciones-en-linea">
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_comprobantes_experiencia" autocomplete="off" value="aceptado"><span><span class="opcion-nombre">Sí, aceptarlo</span></span></label>
+                <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="decision_comprobantes_experiencia" autocomplete="off" value="con_observacion"><span><span class="opcion-nombre">No, tiene observaciones</span></span></label>
+              </div>
+            </fieldset>
+            <div class="campo" data-campo="observacion_comprobantes_experiencia" data-requerido data-si="decision_comprobantes_experiencia=con_observacion" data-chips-fijos="No se lee completo|Está vencido|No corresponde al requisito|Falta una página|No coincide con el nombre de la cuenta" data-chips-etiqueta="Comprobantes de experiencia" data-uso="Decirle a la persona qué debe corregir de «Comprobantes de experiencia»; se le muestra tal cual (apd.documento.observacion).">
+              <label class="etiqueta" for="observacion_comprobantes_experiencia">¿Qué debe corregir la persona?</label>
+              <p class="ayuda" id="ay-observacion_comprobantes_experiencia">Puede elegir un motivo frecuente y completarlo; al menos 10 caracteres. La persona lo lee con el nombre del documento al inicio y dirigido a ella, de tú («cargaste»); sus renglones se conservan.</p>
+              <!-- autocomplete off: texto de quien revisa; el navegador no tiene un valor que proponer. -->
+              <textarea class="control" id="observacion_comprobantes_experiencia" name="observacion_comprobantes_experiencia" rows="3" minlength="10" maxlength="400" autocomplete="off"></textarea>
+            </div>
+            <!-- Al observar no se avanza solo (hay que escribir); este botón lleva al siguiente documento (decisión 2026-10-17).
+                 Va fuera del campo, para que el error de la observación quede junto a ella (auditoría 2026-10-18, D20). -->
+            <p class="doc-seguir" data-si="decision_comprobantes_experiencia=con_observacion"><button type="button" class="btn btn-secundario btn-chico" data-seguir="comprobantes_experiencia">Listo, ir al siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button></p>
+            </div>
+          </article>
+        </div>
+      <!-- revision-documentos:fin -->
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-resultado">
+      <h3 class="titulo-paso" id="t-resultado">Resultado de la revisión</h3>
+      <p class="resumen-revision" data-resumen role="status"></p>
+
+      <div data-si="resultado=validada">
+        <p class="ayuda ayuda-bloque">Todo está en orden. Al validar, la persona recibe su cita de cotejo y los datos para pagar.</p>
+        <div class="fila">
+          <!-- Fecha día/mes/año como en el resto del sitio (formato «fecha-dma» del estándar, auditoría 2026-10-18, D9): el
+               calendario del navegador la mostraba como mm/dd/aaaa. El mínimo (mañana) lo pone la página en data-min. -->
+          <div class="campo" data-campo="cita_fecha" data-formato="fecha-dma" data-requerido data-uso="Fijar el día de la cita de cotejo (apd.solicitud.cita_en).">
+            <label class="etiqueta" for="cita_fecha">Fecha de la cita</label>
+            <p class="ayuda" id="ay-cita_fecha">Día, mes y año, del <span data-cita-desde></span> al <span data-cita-hasta></span>; las diagonales se ponen solas. También puede elegirla en el calendario.</p>
+            <!-- autocomplete off: la fecha la elige quien revisa; el navegador no tiene un valor que proponer. -->
+            <!-- Calendario (Liber, 18/10/2026): se escribe día/mes/año o se elige en el calendario del navegador, que llena
+                 el campo en dd/mm/aaaa (app/apd.js, «Calendario»). La fecha de nacimiento no lo lleva. -->
+            <div class="control-grupo control-corto control-con-calendario"><input class="control" id="cita_fecha" name="cita_fecha" type="text" inputmode="numeric" maxlength="14" placeholder="dd/mm/aaaa" autocomplete="off" aria-describedby="ay-cita_fecha"><button type="button" class="control-calendario" data-calendario="cita_fecha" aria-label="Elegir en el calendario: Fecha de la cita"><svg class="icono" aria-hidden="true"><use href="#i-fecha"></use></svg></button><input class="control-calendario-nativo" type="date" tabindex="-1" aria-hidden="true"></div>
+          </div>
+          <div class="campo" data-campo="cita_hora" data-formato="hora" data-requerido data-uso="Fijar la hora de la cita de cotejo (apd.solicitud.cita_en).">
+            <label class="etiqueta" for="cita_hora">Hora</label>
+            <p class="ayuda" id="ay-cita-hora">De 24 horas. <span class="pendiente">Horarios y días de prueba: los horarios y si hay citas en sábado y domingo los define el área (P69, P151).</span></p>
+            <!-- Lista cerrada de horarios (Liber, 2026-10-17): sin texto libre. Se sustituye por los horarios de citas que
+                 defina el área (P69). autocomplete off: la hora la elige quien revisa. -->
+            <div class="select control-corto"><select class="control control-select" id="cita_hora" name="cita_hora" autocomplete="off" aria-describedby="ay-cita-hora">
+              <option value="">Elija</option>
+              <option value="09:00">09:00</option>
+              <option value="09:30">09:30</option>
+              <option value="10:00">10:00</option>
+              <option value="10:30">10:30</option>
+              <option value="11:00">11:00</option>
+              <option value="11:30">11:30</option>
+              <option value="12:00">12:00</option>
+              <option value="12:30">12:30</option>
+              <option value="13:00">13:00</option>
+              <option value="13:30">13:30</option>
+              <option value="14:00">14:00</option>
+            </select></div>
+          </div>
+        </div>
+        <!-- Cuántas citas hay ya ese día y a esa hora (auditoría de tareas, M5); el cupo por horario es P69 -->
+        <p class="ayuda" data-carga-cita aria-live="polite" hidden></p>
+        <!-- Lugar fijo: todas las citas, cursos y entregas son en la sede única (decisión 2026-10-16); no se elige. -->
+        <p class="ayuda">La cita es en el <strong data-sede></strong>, como todas las citas de cotejo, los cursos y las entregas.</p>
+      </div>
+
+      <div data-si="resultado=con_observaciones">
+        <div class="campo" data-campo="mensaje_general" data-uso="Indicación general para la persona, además de las observaciones de cada documento (apd.revision.observacion_general).">
+          <label class="etiqueta" for="mensaje_general">Mensaje para la persona (opcional)</label>
+          <p class="ayuda">Las observaciones de cada documento ya le llegan; aquí puede agregar una indicación general.</p>
+          <!-- autocomplete off: texto de quien revisa. -->
+          <textarea class="control" id="mensaje_general" name="mensaje_general" rows="2" maxlength="600" autocomplete="off"></textarea>
+        </div>
+      </div>
+
+      <div data-si="resultado=rechazada">
+        <div class="aviso aviso-bloqueo">
+          <svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg>
+          <div class="aviso-texto"><p><strong>La solicitud se rechazará</strong> porque el perfil no cumple lo que pide el lineamiento para dictaminador técnico. La persona podrá iniciar una solicitud nueva si cuenta con otro grado de estudios.</p></div>
+        </div>
+        <div class="campo" data-campo="motivo_rechazo" data-requerido data-uso="Explicar a la persona por qué se rechaza su solicitud; se le muestra tal cual (apd.revision.observacion_general y apd.solicitud.motivo_cierre).">
+          <label class="etiqueta" for="motivo_rechazo">Motivo del rechazo</label>
+          <p class="ayuda">La persona lo lee en «Mis trámites», dirigido a ella, de tú, con sus renglones. Viene una propuesta que puede cambiar.</p>
+          <!-- autocomplete off: texto de quien revisa. -->
+          <textarea class="control" id="motivo_rechazo" name="motivo_rechazo" rows="4" minlength="20" maxlength="600" autocomplete="off"></textarea>
+        </div>
+      </div>
+
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones">
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Registrar la revisión</button>
+      </div>
+      <p class="ayuda">El sistema guarda quién revisó, cuándo y qué decidió en cada documento.</p>
+    </section>
+  </form>
+
+  <!-- Visor del documento: todas las hojas. En computadora queda fijo a la derecha; en pantalla chica se abre a
+       pantalla completa (módulo visor del estándar). -->
+  <dialog class="visor" data-visor aria-labelledby="visor-titulo">
+    <div class="visor-cabeza">
+      <div class="visor-nombre">
+        <h3 class="visor-titulo" id="visor-titulo" data-visor-titulo>Documento</h3>
+        <p class="visor-archivo mono" data-visor-archivo></p>
+      </div>
+      <button type="button" class="btn-enlace visor-cerrar" data-visor-accion="cerrar">Cerrar</button>
+    </div>
+    <div class="visor-barra" role="toolbar" aria-label="Herramientas del visor">
+      <button type="button" class="btn btn-secundario btn-chico" data-visor-accion="alejar" aria-label="Alejar"><span class="visor-paso" aria-hidden="true">−</span></button>
+      <output class="visor-zoom" data-visor-zoom aria-live="polite">100 %</output>
+      <button type="button" class="btn btn-secundario btn-chico" data-visor-accion="acercar" aria-label="Acercar"><span class="visor-paso" aria-hidden="true">+</span></button>
+      <button type="button" class="btn btn-secundario btn-chico" data-visor-accion="ajustar">Ajustar al ancho</button>
+      <button type="button" class="btn btn-secundario btn-chico" data-visor-accion="girar">Girar</button>
+      <a class="btn-enlace visor-abrir" data-visor-abrir href="#" target="_blank" rel="noopener">Abrir en otra pestaña<svg class="icono icono-sm" aria-hidden="true"><use href="#i-externo"></use></svg><span class="solo-lector"> (se abre en otra pestaña)</span></a>
+    </div>
+    <p class="visor-pagina" data-visor-pagina aria-live="polite"></p>
+    <p class="aviso visor-aviso" data-visor-aviso hidden></p>
+    <div class="visor-hojas" data-visor-hojas tabindex="0" aria-label="Hojas del documento"></div>
+    <p class="visor-nota pendiente" data-visor-nota hidden></p>
+  </dialog>
+  </div>
+
+  <!-- Después de registrar: el resultado de la decisión (módulo «resultado» del estándar, P113). Lo que va en
+       data-resultado-acciones se conserva al final. -->
+  <section class="tarjeta resultado" data-hecho data-resultado hidden>
+    <div data-resultado-acciones>
+      <p class="texto-gris">Versión de prueba: la decisión se guarda sólo en este navegador; la persona la ve en «Mis trámites» si entra en este mismo navegador.</p>
+      <div class="acciones acciones-izq" data-hecho-acciones>
+        <a class="btn btn-secundario" href="revision.html">Volver a las solicitudes por revisar</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
+  <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->
+  <div id="version-sia" data-testid="version-sia"></div>
+</footer>
+
+<script src="app/perfil-academico.js?v=0.61"></script>
+<script src="app/apd.js?v=0.61"></script>
+<!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
+<script src="app/archivos-prueba.js?v=0.61"></script>
+<script src="app/personal.js?v=0.61"></script>
+<script src="formkit/js/validaciones.config.js?v=1.5.1"></script>
+<script src="app/mensajes-usted.js?v=0.61"></script>
+<script src="formkit/js/iconos.js?v=1.5.1"></script>
+<script src="formkit/js/formkit.core.js?v=1.5.1"></script>
+<script src="formkit/modulos/chips/chips.js?v=1.5.1"></script>
+<script src="formkit/modulos/fecha/fecha.js?v=1.5.1"></script>
+<script src="formkit/modulos/visor/visor.js?v=1.5.1"></script>
+<script src="formkit/modulos/modal/modal.js?v=1.5.1"></script>
+<script src="formkit/modulos/estado/estado.js?v=1.5.1"></script>
+<script src="formkit/modulos/resultado/resultado.js?v=1.5.1"></script>
+<script src="app/revisar.js?v=0.61"></script>
+<!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
+<script src="app/casos-prueba.js?v=0.61"></script>
+<script src="app/pruebas.js?v=0.61"></script>
+<script src="app/version-visible.js?v=0.61"></script>
+</body>
+</html>

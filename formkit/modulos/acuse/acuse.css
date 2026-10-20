@@ -1,0 +1,47 @@
+/* =========================================================
+   acuse.css · Módulo «acuse» · nivel RECOMENDADO
+   El único lugar donde el verde aparece como marca: el sistema confirma que
+   recibió. El folio va en una tarjeta con su dato, no en un botón. La
+   secuencia «qué sigue» viene del núcleo (nucleo.css).
+   Depende de: nucleo.css. Bloques: componentes → adaptaciones.
+   ========================================================= */
+
+/* @bloque componentes */
+
+/* Sólo arriba y abajo: el relleno lateral es el de la tarjeta; sin él, en teléfono los botones quedaban pegados a la orilla. */
+.acuse{padding-top:var(--e-4);padding-bottom:var(--e-4);text-align:center}
+.acuse-marca{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:var(--marca-acuse);
+  height:var(--marca-acuse);
+  margin:0 auto var(--e-4);
+  background:var(--ok);
+  border-radius:var(--r-pill);
+  color:var(--blanco);
+}
+.acuse-marca .icono{width:var(--e-7);height:var(--e-7)}
+.acuse-datos{
+  max-width:var(--ancho-acuse);
+  margin:var(--e-4) auto var(--e-2);
+  text-align:left;
+  background:var(--blanco);
+  border:var(--b-1) solid var(--linea);
+  border-left:var(--b-4) solid var(--dorado);
+  border-radius:var(--r-caja);
+}
+.acuse-dato{padding:var(--e-3) var(--e-4)}
+.acuse-etq{display:block;font-size:var(--t-xs);font-weight:var(--peso-fuerte);letter-spacing:var(--tracking-rotulo);text-transform:uppercase;color:var(--gris)}
+.acuse-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-3);margin-top:var(--e-1)}
+.acuse-valor{font-family:var(--fuente-mono);font-size:var(--t-lg);font-weight:var(--peso-fuerte);letter-spacing:var(--tracking-rotulo);overflow-wrap:anywhere;color:var(--guinda)}
+.acuse-acciones{display:flex;flex-direction:column;gap:var(--e-3);max-width:var(--ancho-acuse);margin:var(--e-5) auto 0}
+
+/* La secuencia «qué sigue» es del núcleo; en el acuse va centrada a su ancho, con su filete arriba. */
+.acuse .secuencia{max-width:var(--ancho-acuse);margin:var(--e-5) auto 0;padding-top:var(--e-5);text-align:left;border-top:var(--b-1) solid var(--linea)}
+
+/* @bloque adaptaciones */
+
+@media (min-width:560px){
+  .acuse-acciones{flex-direction:row;justify-content:center}
+}
