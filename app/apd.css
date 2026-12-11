@@ -92,7 +92,6 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .menu-pruebas-cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
 .menu-pruebas-seccion { display: grid; gap: var(--e-2); padding-block: var(--e-4); border-top: var(--b-1) solid var(--linea); }
 .menu-pruebas-subtitulo { margin: 0; font: var(--peso-semi) var(--t-base)/var(--interlineado-titulo) var(--fuente-titulo); }
-.menu-pruebas-campo { display: grid; gap: var(--e-1); }
 .menu-pruebas-acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
 .menu-pruebas-lista { margin: 0; padding-inline-start: var(--e-5); display: grid; gap: var(--e-2); list-style: disc; }
 .menu-pruebas-estado { margin: 0; font-weight: var(--peso-medio); }
@@ -101,9 +100,8 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .menu-pruebas-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
 .menu-pruebas-ayuda { margin: 0; font-size: var(--t-sm); color: var(--gris); }
 .menu-pruebas-rotulo { margin: var(--e-2) 0 0; font-weight: var(--peso-medio); }
-.menu-pruebas-caso { padding: var(--e-2) var(--e-3); border-inline-start: var(--b-2) solid var(--dorado); background: var(--fondo); color: var(--texto); }
 .menu-pruebas-envio { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--e-2); }
-.menu-pruebas-envio a { display: inline-flex; align-items: center; min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3); border: var(--b-1) solid var(--gris-cl); border-radius: var(--r-pill); font-size: var(--t-sm); }
+.menu-pruebas-envio a { display: inline-flex; align-items: center; min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-pill); font-size: var(--t-sm); }
 .menu-pruebas-envio a[aria-current="true"] { border-color: var(--guinda); color: var(--guinda); font-weight: var(--peso-fuerte); }
 .menu-pruebas-grupos { display: grid; gap: var(--e-3); }
 .menu-pruebas-grupo { margin: 0 0 var(--e-1); font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--gris); }
@@ -111,6 +109,50 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .menu-pruebas-ajuste { display: grid; gap: var(--e-1); }
 .menu-pruebas-ajuste p { margin: 0; }
 @media (min-width: 560px) { .menu-pruebas-grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Menú simplificado (decisión de Liber del 11/12/2026): una vista a la vez; tareas que se tocan completas; pasos numerados */
+.menu-pruebas-vista { display: grid; }
+.menu-pruebas-volver { justify-self: start; }
+/* En el menú, la acción principal va a la izquierda, junto a su texto (el núcleo la empuja a la derecha en escritorio) */
+.menu-pruebas-acciones .btn-primario { margin-left: 0; }
+.menu-pruebas-num { display: inline-grid; place-items: center; flex: none; width: var(--bolita); height: var(--bolita); border-radius: var(--r-pill); background: var(--guinda); color: var(--blanco); font-size: var(--t-sm); font-weight: var(--peso-fuerte); }
+.menu-pruebas-num-pend { background: var(--blanco); color: var(--gris); border: var(--b-2) solid var(--borde); }
+.menu-pruebas-num-ok { background: var(--ok); }
+.menu-pruebas-tareas { display: grid; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.menu-pruebas-tarea { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e-3); width: 100%; min-height: var(--alto-control); padding: var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); background: var(--blanco); color: var(--texto); font: inherit; text-align: start; cursor: pointer; }
+.menu-pruebas-tarea:hover { border-color: var(--azul); }
+.menu-pruebas-tarea:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
+.menu-pruebas-tarea[aria-current="true"] { border-color: var(--azul); background: var(--azul-cl); }
+.menu-pruebas-tarea strong { display: block; font: var(--peso-semi) var(--t-base)/var(--interlineado-titulo) var(--fuente-titulo); }
+.menu-pruebas-tarea .menu-pruebas-ayuda { display: block; margin-block-start: var(--e-1); }
+.menu-pruebas-flecha { color: var(--azul); font-size: var(--t-sm); white-space: nowrap; }
+.menu-pruebas-papel .menu-pruebas-tareas { gap: var(--e-1); }
+.menu-pruebas-papel .menu-pruebas-tarea { padding: var(--e-2) var(--e-3); min-height: var(--objetivo-min); }
+.menu-pruebas-papel .menu-pruebas-tarea strong { font: var(--peso-medio) var(--t-md)/var(--interlineado-compacto) var(--fuente-cuerpo); }
+.menu-pruebas-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: var(--e-3) 0; padding: 0; list-style: none; font-size: var(--t-sm); }
+.menu-pruebas-barra li { display: flex; align-items: center; gap: var(--e-1); }
+.menu-pruebas-barra li + li::before { content: ""; width: var(--e-4); height: var(--b-2); background: var(--linea); margin-inline-end: var(--e-1); }
+.menu-pruebas-barra [aria-current="step"] { font-weight: var(--peso-fuerte); }
+.menu-pruebas-pasos { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.menu-pruebas-pasos button { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3) var(--e-1) var(--e-1); border: var(--b-1) solid var(--borde); border-radius: var(--r-pill); background: var(--blanco); color: var(--texto); font: inherit; font-size: var(--t-sm); cursor: pointer; white-space: nowrap; }
+.menu-pruebas-pasos button[aria-current="step"] { border-color: var(--azul); background: var(--azul-cl); }
+.menu-pruebas-pasos button:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
+.menu-pruebas-casilla { display: flex; align-items: flex-start; gap: var(--e-2); min-height: var(--objetivo-min); padding-block: var(--e-2); }
+.menu-pruebas-casilla input { flex: none; width: var(--tam-casilla); height: var(--tam-casilla); margin: 2px 0 0; accent-color: var(--azul); }
+.menu-pruebas-casilla label { cursor: pointer; }
+.menu-pruebas-casilla .menu-pruebas-ayuda { display: block; }
+.menu-pruebas-situaciones { display: grid; gap: var(--e-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.menu-pruebas-situacion { display: flex; align-items: flex-start; gap: var(--e-3); padding: var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); cursor: pointer; }
+.menu-pruebas-situacion input { flex: none; width: var(--tam-casilla); height: var(--tam-casilla); margin: 2px 0 0; accent-color: var(--azul); }
+.menu-pruebas-situacion:has(input:checked) { border-color: var(--azul); background: var(--azul-cl); }
+.menu-pruebas-situacion:has(input:focus-visible) { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
+.menu-pruebas-situacion-texto { display: grid; gap: var(--e-1); min-width: 0; }
+.menu-pruebas-situacion strong { font-weight: var(--peso-medio); }
+.menu-pruebas-quien { font-size: var(--t-sm); color: var(--gris); }
+.menu-pruebas-tipo { display: inline-block; padding: 0 var(--e-2); border-radius: var(--r-pill); background: var(--guinda-cl); color: var(--guinda); font-size: var(--t-xs); font-weight: var(--peso-medio); }
+.menu-pruebas-pie { display: grid; justify-items: start; gap: var(--e-2); padding-block-start: var(--e-3); border-top: var(--b-1) solid var(--linea); }
+.menu-pruebas-mas { width: 100%; }
+.menu-pruebas-mas summary { display: flex; align-items: center; min-height: var(--objetivo-min); color: var(--azul); font-weight: var(--peso-medio); cursor: pointer; }
+.menu-pruebas-mas-int { display: grid; gap: var(--e-4); padding-block: var(--e-2); }
 
 /* «Consultar un trámite» (ventanilla.html): las fichas de las personas y de sus trámites, una debajo de otra */
 .lista-fichas { display: grid; gap: var(--e-3); margin-block: var(--e-4); }

@@ -1,10 +1,10 @@
 /* casos-prueba.js · Casos de prueba con nombre (sólo en la versión de prueba)
 
-   El menú de pruebas elige en dos pasos (decisión 2026-10-18): primero «¿Quién?» (persona nueva, podador,
-   dictaminador, del registro anterior o personal de la Secretaría) y después «¿En qué momento?», los casos de ese
-   perfil agrupados por etapa, cada uno con lo que se puede probar. Cada caso busca en los datos ficticios la primera
-   persona que lo cumple (sin repetir persona entre casos); si ninguna lo cumple, el caso no se ofrece. Así la lista se
-   mantiene sola cuando cambian los ficticios (herramientas/ficticios.mjs, que trae una persona para cada caso).
+   El menú de pruebas los ofrece en «Ir a una etapa del trámite» (decisión de Liber del 11/12/2026): 1. la etapa (las
+   fases de la franja «Fase N de 7», más los trámites cerrados), 2. la situación, con su tipo como etiqueta, y 3. entrar.
+   El personal va aparte, por papel. Cada caso busca en los datos ficticios la primera persona que lo cumple (sin repetir
+   persona entre casos); si ninguna lo cumple, el caso no se ofrece. Así la lista se mantiene sola cuando cambian los
+   ficticios (herramientas/ficticios.mjs, que trae una persona para cada caso).
 
    Tipos de caso: con persona (entra con su sesión a «Mis trámites»), «nueva» (crea una cuenta de prueba), del
    registro anterior (abre «Crea tu cuenta» llenada con su CURP) y del personal (abre la pantalla de su papel).
@@ -147,30 +147,57 @@
           (p, s, acs, d) => p.estado === 'sin_activar' && acs.some((a) => ['por_vencer', 'vencida_renovable'].includes(sit(d, a)))]
       ]]
     ]],
+    /* Personal, por papel (menú simplificado, decisión de Liber del 11/12/2026): cada caso abre su pantalla con su perfil */
     ['personal', 'Personal de la Secretaría', [
-      ['Su papel', [
-        ['personal', 'Revisión documental', 'Revisar las solicitudes enviadas paso por paso, un documento a la vez: validar con cita, observar o rechazar.', null, 'revision.html'],
+      ['Revisión y cotejo', [
+        ['personal', 'Revisar solicitudes', 'Revisar las solicitudes enviadas, un documento a la vez: validar con cita, observar o rechazar.', null, 'revision.html'],
         // La revisión de la segunda corrección (ajustes del equipo, 25/10/2026): es la última oportunidad de la persona
-        ['personal-ultima-revision', 'Revisión documental: la segunda corrección', 'Revisar la solicitud en su última oportunidad: si algo sigue con observación, «Cerrar la solicitud».', null, 'revisar.html?folio=APD-S-2026-00062'],
-        ['personal-citas', 'Citas de cotejo', 'Atender las citas del día paso por paso: ¿es la persona?, documentos originales, pago y factura, resultado (pausa, inasistencia).', null, 'citas.html'],
+        ['personal-ultima-revision', 'Revisar una segunda corrección', 'Su última oportunidad: si algo sigue con observación, «Cerrar la solicitud».', null, 'revisar.html?folio=APD-S-2026-00062'],
+        ['personal-citas', 'Atender citas de cotejo', '¿Es la persona?, documentos originales, pago y factura, resultado (pausa, inasistencia).', null, 'citas.html'],
+        ['personal-ventanilla', 'Consultar un trámite', 'Buscar a una persona por CURP, nombre o folio y ver en qué va su trámite.', null, 'ventanilla.html']
+      ]],
+      ['Grupos y capacitación', [
         // «Grupos» paso a paso (decisión del 24/10/2026): un solo camino para armar un grupo; «Programar un curso» lleva ahí
-        ['personal-grupos', 'Grupos: armar un grupo', 'Paso a paso: el curso, la semana en el calendario, quiénes van y crearlo (lo confirma Capacitación); abajo, los grupos programados con lo que les falta.', null, 'grupos.html'],
-        ['personal-programar', 'Grupos: darle semana a un grupo', 'Un grupo por confirmar sin semana: elegirla en el calendario y completarlo con las que más esperan.', null, 'grupos.html?grupo=APD-G-2026-004&paso=2'],
+        ['personal-grupos', 'Armar un grupo', 'El curso, la semana en el calendario y quiénes van; lo confirma Capacitación.', null, 'grupos.html'],
+        ['personal-programar', 'Darle semana a un grupo', 'Un grupo por confirmar sin semana: elegirla y completarlo con quienes más esperan.', null, 'grupos.html?grupo=APD-G-2026-004&paso=2'],
         // Perfil «capacitación» (ajustes del equipo, 25/10/2026): asigna la persona instructora y confirma el grupo
-        ['personal-capacitacion', 'Capacitación: asignar instructores y confirmar', 'Ver los grupos que esperan persona instructora o confirmación, del más próximo al más lejano; en la ficha, asignarla (sólo las libres esas fechas) y confirmar el grupo cuando tenga el mínimo (complételo antes en «Grupos», con el perfil de revisión y cotejo).', null, 'capacitacion.html?perfil=capacitacion'],
-        ['personal-material', 'Material de estudio', 'Subir, reemplazar, publicar u ocultar los documentos para el examen.', null, 'material-personal.html'],
-        ['personal-asistencia', 'Instructor: asistencia', 'Capturar la asistencia de cada día del curso.', null, 'asistencia.html'],
-        ['personal-examen', 'Instructor: aplicar el examen', 'Pasar lista el último día (cuenta como asistencia) y seguir el examen.', null, 'aplicar.html'],
-        // Sesión de trabajo del 23/10/2026: reposición de credenciales (P140) y cancelación por instructores y directivos (P120)
-        ['personal-acreditaciones', 'Acreditaciones: reposición de credenciales', 'Revisar el acta y entregar la credencial repuesta con la factura de la cuota.', null, 'acreditaciones.html'],
-        ['personal-cancelar-instructor', 'Instructor: cancelar una acreditación', 'Cancelar una acreditación vigente, con motivo y fundamento.', null, 'acreditaciones.html?perfil=instructor'],
-        // Perfil «Directivo» (P201, decisión de Liber del 26/10/2026), distinto de la administración del sistema
-        ['personal-directivo', 'Directivo: cancelar una acreditación', 'Consultar las acreditaciones y cancelar una vigente, con motivo y fundamento (perfil directivo).', null, 'acreditaciones.html?perfil=directivo'],
-        ['personal-directivo-grupos', 'Directivo: consultar los grupos', 'Ver los grupos y su ficha, sólo de lectura (perfil directivo).', null, 'capacitacion.html?perfil=directivo'],
-        ['personal-ventanilla', 'Consultar un trámite', 'Buscar a una persona por CURP, nombre o folio y ver en qué va su trámite y qué sigue.', null, 'ventanilla.html']
+        ['personal-capacitacion', 'Asignar instructores y confirmar grupos', 'Perfil «Capacitación»: asignar persona instructora (sólo las libres esas fechas) y confirmar el grupo con el mínimo.', null, 'capacitacion.html?perfil=capacitacion'],
+        ['personal-material', 'Subir el material de estudio', 'Subir, reemplazar, publicar u ocultar los documentos para el examen.', null, 'material-personal.html']
+      ]],
+      ['Instructor', [
+        ['personal-asistencia', 'Capturar la asistencia', 'La asistencia de cada día del curso.', null, 'asistencia.html'],
+        ['personal-examen', 'Aplicar el examen', 'Pasar lista el último día (cuenta como asistencia) y seguir el examen.', null, 'aplicar.html'],
+        // Sesión de trabajo del 23/10/2026: cancelación por instructores y directivos (P120)
+        ['personal-cancelar-instructor', 'Cancelar una acreditación (instructor)', 'Cancelar una acreditación vigente, con motivo y fundamento.', null, 'acreditaciones.html?perfil=instructor']
+      ]],
+      // Perfil «Directivo» (P201, decisión de Liber del 26/10/2026), distinto de la administración del sistema
+      ['Directivo', [
+        ['personal-directivo', 'Cancelar una acreditación (directivo)', 'Consultar las acreditaciones y cancelar una vigente, con motivo y fundamento.', null, 'acreditaciones.html?perfil=directivo'],
+        ['personal-directivo-grupos', 'Consultar los grupos (directivo)', 'Ver los grupos y su ficha, sólo de lectura.', null, 'capacitacion.html?perfil=directivo']
+      ]],
+      // Reposición de credenciales (P140, sesión de trabajo del 23/10/2026)
+      ['Acreditaciones', [
+        ['personal-acreditaciones', 'Reponer una credencial', 'Revisar el acta y entregar la credencial repuesta con la factura de la cuota.', null, 'acreditaciones.html']
       ]]
     ]]
   ];
+
+  /* «Ir a una etapa del trámite» (decisión de Liber del 11/12/2026, sustituye a «¿Quién?» / «¿En qué momento?» del
+     18/10): las 7 fases de la franja «Fase N de 7», más los trámites cerrados. Cada caso de una persona va en una sola
+     etapa, en este orden; el tipo (Poda, Dictaminador, Registro anterior, Nueva) se muestra como etiqueta. */
+  const ETAPAS = [
+    ['Cuenta y solicitud', ['nueva', 'kobo-vigente', 'kobo-renovar', 'borrador', 'dict-puede', 'dict-menos-dos', 'dict-corte']],
+    ['Revisión en línea', ['enviada', 'reenviada', 'obs-poda', 'obs-ultima', 'reenviada-ultima', 'obs-dict', 'perfil', 'rechazada', 'renov-enviada']],
+    ['Cotejo y pago', ['cita', 'cita-inasistencia', 'cita-sin-pago', 'cita-pausa', 'pausa-vencida']],
+    ['Bandeja y grupos', ['espera', 'grupo-cancelado', 'grupo-por-confirmar', 'grupo', 'renov-espera']],
+    ['Curso y examen', ['aprobada', 'no-acreditada', 'sin-examen']],
+    ['Emisión y entrega', ['por-recoger', 'acreditada']],
+    ['Vigencia y renovación (incluye reposición)', ['por-vencer', 'no-renovable', 'acred-cancelada', 'dict-renov', 'dict-poda-vencida',
+      'repos-puede', 'repos-solicitada', 'repos-observada', 'repos-aceptada', 'repos-repuesta']],
+    ['Trámites cerrados sin acreditación', ['dos-inasistencias', 'sin-atender', 'sin-oportunidades', 'cancelada']]
+  ];
+  const TIPO = { nueva: 'Nueva', poda: 'Poda', dictaminador: 'Dictaminador', kobo: 'Registro anterior' };
+  const ETAPA_DE = Object.fromEntries(ETAPAS.flatMap(([, claves], i) => claves.map((k) => [k, i + 1])));
 
   /* → [{ perfil, perfilTexto, grupo, casos: [{ clave, texto, prueba, persona?, pantalla?, migrada? }] }] */
   function lista(datos) {
@@ -199,8 +226,18 @@
   function migradas(datos) { return datos.solicitante.filter((x) => x.estado === 'sin_activar'); }
   const PERFIL_DE = Object.fromEntries(PERFILES.flatMap(([perfil, , etapas]) => etapas.flatMap(([, casos]) => casos.map(([k]) => [k, perfil]))));
 
+  /* → [{ n, titulo, casos: [{ …caso, tipo }] }]: las 8 etapas con los casos que encontraron persona */
+  function porEtapa(datos) {
+    const casos = lista(datos).filter((g) => g.perfil !== 'personal').flatMap((g) => g.casos.map((c) => Object.assign({ tipo: TIPO[g.perfil] }, c)));
+    return ETAPAS.map(([titulo, claves], i) => ({ n: i + 1, titulo, casos: claves.map((k) => casos.find((c) => c.clave === k)).filter(Boolean) }));
+  }
+  /* → [{ grupo, casos }]: el personal, por papel */
+  function personal(datos) { return lista(datos).filter((g) => g.perfil === 'personal'); }
+
   global.APD_CASOS_PRUEBA = {
-    lista, migradas,
+    lista, migradas, porEtapa, personal,
+    etapas: () => ETAPAS.map(([titulo]) => titulo),
+    etapaDe: (clave) => ETAPA_DE[clave] || null,
     perfiles: () => PERFILES.map(([clave, texto]) => ({ clave, texto })),
     perfilDe: (clave) => PERFIL_DE[clave] || null,
     claves: () => Object.keys(PERFIL_DE)
