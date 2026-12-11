@@ -207,7 +207,8 @@
       if (d) pintaDoc(art, d);
     }
     /* Al retomar, el documento que no coincidió sólo puede «coincidir» si la persona cargó otro (F2 A7): sin él, «Sí, es
-       igual» queda deshabilitado y lo dicen el aviso de arriba y la etiqueta del documento */
+       igual» no se muestra (decisión de Liber del 11/12/2026: se oculta en lugar de verse deshabilitado) y lo dicen el aviso
+       de arriba, la etiqueta del documento y una nota en la pregunta. Aparece en cuanto la página lee el documento nuevo. */
     function bloqueaSinNuevo() {
       if (!retoma) return;
       for (const k of pausa.docs) {
@@ -215,6 +216,14 @@
         if (!si) continue;
         const bloquea = !nuevos.has(k);
         si.disabled = bloquea;
+        si.closest('label').hidden = bloquea;
+        const grupo = si.closest('fieldset');
+        let nota = $('[data-sin-nuevo]', grupo);
+        if (bloquea && !nota) {
+          nota = el('p', { class: 'ayuda', 'data-sin-nuevo': '', texto: '«Sí, es igual» aparece cuando la persona cargue el documento nuevo; esta pantalla lo vuelve a leer al regresar a ella.' });
+          $('.etiqueta', grupo).after(nota);
+        }
+        if (nota) nota.hidden = !bloquea;
         if (bloquea && si.checked) { si.checked = false; si.dispatchEvent(new Event('change', { bubbles: true })); }
       }
     }
