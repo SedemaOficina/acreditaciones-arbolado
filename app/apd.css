@@ -1161,3 +1161,8 @@ body > main { flex: 1 0 auto; width: 100%; }
   html:has(.barra-acciones-fija:not([hidden])) { scroll-padding-bottom: calc(var(--objetivo-min) + var(--e-7) + var(--e-4)); }
   html:has(.barra-acciones-fija [data-falta-marcar]:not([hidden])) { scroll-padding-bottom: calc(var(--objetivo-min) + var(--e-7) + var(--e-4) + var(--e-11)); }
 }
+
+/* Lectura automática de la CURP y de la constancia (P217, app/lector-documentos.js) */
+.lectura-doc > .aviso { margin: 0.5rem 0 0; }
+.lectura-revision { margin: 0.75rem 0 0; }
+.lectura-revision .lectura-datos { margin: 0.25rem 0 0; }

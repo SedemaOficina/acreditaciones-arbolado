@@ -467,6 +467,29 @@
     });
     $('[data-cargando]').hidden = true;
     bloqueaSinNuevo();
+    /* Datos de la factura prellenados con la constancia de situación fiscal que cargó la persona (P217, aprobado por Liber
+       el 11/12/2026): RFC y nombre, si están vacíos; régimen y código postal, a la vista. Quien atiende los confirma
+       contra la factura. En la prueba, sólo con la constancia cargada en este navegador (la ficticia común no es de nadie). */
+    const csf = docs.find((x) => x.requisito === 'constancia_situacion_fiscal' && x.blob);
+    if (csf && window.APD_LECTOR) {
+      APD_LECTOR.analiza('constancia_situacion_fiscal', csf.blob, p, APD.hoy(datos)).then((r) => {
+        const c = r.datos || {};
+        if (!r.leido || !c.es || !c.rfc) return;
+        const nombre = c.persona_moral ? c.razon_social : [c.nombre, c.primer_apellido, c.segundo_apellido].filter(Boolean).join(' ');
+        const llenos = [];
+        for (const [id, valor] of [['factura_rfc', c.rfc], ['factura_razon_social', nombre]]) {
+          const campo = document.getElementById(id);
+          if (campo && !campo.value && valor) { campo.value = valor; APD.avisa(campo); llenos.push(id); }
+        }
+        const fila = $('[data-campo="factura_rfc"]') && $('[data-campo="factura_rfc"]').closest('.fila-escritorio');
+        if (!fila || $('[data-lectura-factura]')) return;
+        const extra = [c.regimenes && c.regimenes.length ? `régimen: ${c.regimenes.join('; ')}` : '', c.codigo_postal ? `código postal: ${c.codigo_postal}` : ''].filter(Boolean).join(' · ');
+        fila.before(el('p', { class: 'ayuda', 'data-lectura-factura': '' }, [
+          document.createTextNode(llenos.length ? 'El RFC y el nombre se tomaron de la constancia de situación fiscal que cargó la persona: confírmelos contra la factura.' : 'Datos de la constancia de situación fiscal que cargó la persona, para compararlos con la factura.'),
+          extra ? document.createTextNode(` En la constancia, ${extra}.`) : null
+        ].filter(Boolean)));
+      });
+    }
     const instancia = FormKit.iniciar(form, {
       enviar(payload, { signal }) {
         return new Promise((ok, mal) => {
