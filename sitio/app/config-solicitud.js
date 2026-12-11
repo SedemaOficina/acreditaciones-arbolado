@@ -7,10 +7,11 @@
        la base) y sólo PDF (apd.requisito.formatos de lo que carga la persona; decisión 2026-10-15).
    Los catálogos de empresas y carreras los da datos/catalogos.js (generado de apd.organizacion y apd.carrera).
 
-   Adscripción (decisiones 2026-10-15). La API convierte las respuestas en solicitud.adscripcion y
+   Adscripción (decisiones 2026-10-15; en la solicitud desde el 2026-12-11, ya no en la cuenta). La API convierte las
+   respuestas en solicitud.adscripcion y
    solicitud.organizacion_id (catálogo apd.organizacion, buscado por clave o, si es un nombre escrito, por
    nombre normalizado; si no existe, lo agrega con su tipo):
-     · adscrito = no                                   → sin adscripción ni institución;
+     · adscrito = no                                   → «independiente», sin institución;
      · privada + empresa_nombre                        → institución «privada» con ese nombre;
      · dependencia_cdmx = sobse | paot                 → la de esa clave;
      · dependencia_cdmx = sedema + direccion_sedema    → clave sedema_<siglas> (lista cerrada);
@@ -182,9 +183,10 @@ window.FORMKIT_OPCIONES = {
             enviada_en: previa ? previa.enviada_en : ahora, estado_desde: ahora,
             nivel_estudios: d.nivel_estudios || null, carrera: d.carrera || null, carrera_tecnica: d.carrera_tecnica || null, estatus_estudios: d.estatus_estudios || null,
             anios_experiencia: d.anios_experiencia ? Number(d.anios_experiencia) : null,
+            // La adscripción que respondió en esta solicitud (decisión 2026-12-11), como la convierte la API
+            ...APD.adscripcionDe(datos, d),
             persona: { id: p.id, nombre: p.nombre, primer_apellido: p.primer_apellido, segundo_apellido: p.segundo_apellido || null, curp: p.curp,
-              correo: p.correo, telefono: p.telefono, adscripcion: p.adscripcion, organizacion_id: p.organizacion_id || null,
-              organizacion_nombre: p.organizacion_nombre || '', numero_expediente: p.numero_expediente || null }
+              correo: p.correo, telefono: p.telefono, numero_expediente: p.numero_expediente || null }
           };
           // Un PDF con contraseña no se acepta (auditoría «intentar romperlo», F1 8): la página lo rechaza al cargarlo y aquí,
           // como lo hará la API, se vuelve a revisar al enviar

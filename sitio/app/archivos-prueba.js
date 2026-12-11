@@ -310,7 +310,14 @@
   function cuenta(curp) { return curp ? tx(CUENTAS, 'readonly', (s) => s.get(curp)).catch(() => null) : Promise.resolve(null); }
   function contrasenaValida(c, contrasena) { return c ? resumen(contrasena).then((r) => r === c.resumen) : Promise.resolve(false); }
 
-  /* ----- Cambios de «Mi perfil» (contacto, adscripción, fotografía nueva), por persona ----- */
+  /* La adscripción de un envío guardado: la que la persona respondió en la solicitud (decisión 2026-12-11). Lo guardado
+     antes de ese cambio la traía en la persona, copiada de «Mi perfil». */
+  function adscripcionDel(registro) {
+    const r = registro && registro.adscripcion ? registro : ((registro && registro.persona) || {});
+    return r.adscripcion ? { adscripcion: r.adscripcion, organizacion_id: r.organizacion_id || null, organizacion_nombre: r.organizacion_nombre || '' } : {};
+  }
+
+  /* ----- Cambios de «Mi perfil» (contacto, fotografía nueva), por persona ----- */
   const leePerfiles = () => { const v = leeLs(CLAVES.perfiles, {}); return esObjeto(v) ? v : {}; };
   /* Devuelve true si quedó guardado (false: el navegador no lo permitió; la pantalla lo dice, bloque 3) */
   function guardaPerfil(id, cambios) {
@@ -804,7 +811,8 @@
               enviada_en: enviada, creada_en: enviada, tipo_acreditacion: primero.tipo_acreditacion, modalidad: primero.modalidad,
               nivel_estudios: primero.nivel_estudios, carrera: primero.carrera, carrera_tecnica: primero.carrera_tecnica || null, estatus_estudios: primero.estatus_estudios,
               anios_experiencia: primero.anios_experiencia, perfil_academico: perfil ? perfil.perfil : null, experiencia_minima: perfil ? perfil.minimo : null,
-              adscripcion: primero.persona.adscripcion, organizacion_id: primero.persona.organizacion_id, organizacion_nombre: primero.persona.organizacion_nombre,
+              // La adscripción que respondió en la solicitud (decisión 2026-12-11); lo guardado antes la traía en la persona
+              ...adscripcionDel(primero),
               acreditacion_anterior_id: primero.acreditacion_anterior_id || null, pago_referencia: primero.folio.replace(/-/g, ''), de_prueba: true });
             i = d.solicitud.length - 1;
           }
@@ -851,14 +859,14 @@
               if (!primerEnvio && !['borrador', 'con_observaciones'].includes(s.estado)) continue;
               for (const a of docsDe[folio] || []) if (delEnvio(a) && a.cargado_en === e.r.guardada_en) cargaDoc(a);
               // Envío o reenvío: vuelve a revisión documental con lo que la persona corrigió (estudios, experiencia) y la
-              // adscripción que tiene hoy en «Mi perfil», como la base al pasar a «enviada»; en dictaminador se recalculan el
+              // adscripción que respondió en la solicitud (decisión 2026-12-11), como la base al pasar a «enviada»; en dictaminador se recalculan el
               // perfil y la experiencia mínima (decisión 2026-10-16, opción C; auditoría «intentar romperlo», F1 5). Sólo lo
               // que el envío trae: un envío sin un campo no lo borra.
               const env = e.r || {};
               const corregido = {};
               for (const k of ['nivel_estudios', 'carrera', 'carrera_tecnica', 'estatus_estudios', 'anios_experiencia']) if (k in env) corregido[k] = env[k];
-              const pe = env.persona || {};
-              if (pe.adscripcion) Object.assign(corregido, { adscripcion: pe.adscripcion, organizacion_id: pe.organizacion_id || null, organizacion_nombre: pe.organizacion_nombre || '' });
+              const ads = adscripcionDel(env);
+              if (ads.adscripcion) Object.assign(corregido, ads);
               // envio_real: la hora real del envío, que no depende de la fecha simulada; marca la vuelta de revisión (bloque 2)
               pon(Object.assign(conPerfil(Object.assign({}, s, corregido)), { estado: 'enviada', estado_desde: fecha(env.estado_desde || e.en), envio_real: e.r.guardada_en || null, de_prueba: true, cotejo_pausa: null }));
             } else if (e.tipo === 'revision') {

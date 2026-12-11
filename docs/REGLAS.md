@@ -181,10 +181,11 @@ calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación regis
   principal o afín, 2 años; carta de pasante, carrera técnica o disciplina afín, 5. Un posgrado cuenta como licenciatura
   titulada en su área aunque la licenciatura sea de otra (p. ej. Química con maestría en Ciencias Forestales: 2 años). La situación del grado sólo se pregunta con licenciatura (decisión 2026-10-18). Hasta preparatoria, licenciatura en curso o trunca, o carrera no afín: «no cumple», que no impide enviar: lo decide el personal en la revisión documental. Lo que decide el personal (por clasificar o no cumple) pide 5 años. En poda se guardan nivel, carrera y situación, sin perfil (no hay estudios mínimos). Una carrera
   escrita que no está en el catálogo se agrega sin grupo («por clasificar»); al clasificarla, el perfil se recalcula.
-- **Adscripción**: es de la persona (`solicitante.adscripcion` y `organizacion_id`); toda cuenta activa la tiene
-  (`independiente` incluido) y cada cambio queda en la bitácora. La solicitud la copia al darse de alta y en cada
-  envío (`sin_adscripcion` si falta); después no se edita. La institución es del tipo elegido y no hay institución
-  si es independiente. Tipos: `independiente`, `privada`, `dependencia_cdmx`, `alcaldia`, `dependencia_federal` y
+- **Adscripción**: es de cada solicitud (`solicitud.adscripcion` y `organizacion_id`), no de la cuenta (decisión
+  2026-12-11: el trabajo cambia y lo que cuenta es el de cada trámite, con su fecha). Al darse de alta sin adscripción,
+  la base propone la de la solicitud anterior más reciente de la persona; se cambia mientras es borrador o tiene
+  observaciones, es obligatoria para enviar (`sin_adscripcion`) y después no se edita (`solicitud_cerrada`). La
+  institución es del tipo elegido (`adscripcion_no_coincide`) y no hay institución si es independiente. Tipos: `independiente`, `privada`, `dependencia_cdmx`, `alcaldia`, `dependencia_federal` y
   `educativa` (UNAM en el catálogo; otras se agregan con su nombre).
 - **Sexo**: `solicitante.sexo` se calcula de la CURP (columna generada); no se captura. El catálogo trae las 16 alcaldías, SOBSE, SEDEMA
   con sus Direcciones Generales, PAOT y CFE; los nombres escritos se agregan sin duplicar.

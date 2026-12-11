@@ -58,7 +58,6 @@ function clona(b, { estado, tipo, modalidad, o, enviada, desde, extra = {} }) {
     id: randomUUID(), nombre: elige(NOMBRES), primer_apellido: elige(APELLIDOS), segundo_apellido: elige(APELLIDOS),
     correo: `persona${n}@ejemplo.local`, telefono: `000000${String(n).padStart(4, '0')}`,
     curp: `${pb.curp.slice(0, 13)}${String(n % 100).padStart(2, '0')}${pb.curp.slice(15)}`,
-    adscripcion: o ? o.tipo : 'independiente', organizacion_id: o ? o.id : null,
     numero_expediente: ['lista_para_curso', 'inscrita'].includes(estado) ? `EXP-2026-${String(n).padStart(4, '0')}` : null
   });
   d.solicitante.push(p);

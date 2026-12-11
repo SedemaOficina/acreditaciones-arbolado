@@ -333,10 +333,11 @@ for (const [pagina, marcas] of [['cotejo.html', [['cotejo-documentos', cotejoDoc
   writeFileSync(r, h);
 }
 
-// 5 · Adscripción: un solo fragmento (herramientas/plantillas/adscripcion.html) en «Crea tu cuenta» y en «Mi perfil»
+// 5 · Adscripción: un solo fragmento (herramientas/plantillas/adscripcion.html), en el primer paso de la solicitud
+//     (decisión 2026-12-11: ya no está en «Crea tu cuenta» ni en «Mi perfil»)
 const fragmento = readFileSync(join(raiz, 'herramientas/plantillas/adscripcion.html'), 'utf8').trimEnd()
   .replace(/^( *)<!-- alcaldias:opciones -->$/m, (_, s) => alcaldias.map((o) => `${s}<option value="${esc(o.clave)}">${esc(o.nombre)}</option>`).join('\n'));
-for (const p of ['cuenta.html', 'datos.html']) {
+for (const p of ['solicitud.html']) {
   const r = join(sitio, p);
   const h = readFileSync(r, 'utf8');
   const ini = h.match(/^( *)<!-- adscripcion:inicio[^>]*-->/m);

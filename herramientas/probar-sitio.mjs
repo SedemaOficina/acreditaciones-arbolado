@@ -41,8 +41,11 @@ const FINALES = ['acreditada', 'no_acreditada', 'sin_derecho_examen', 'cancelada
 
 // ── Personas para cada camino, elegidas de los datos (no fijadas a mano) ──
 const persona = (id) => datos.solicitante.find((p) => p.id === id);
-// Persona con cuenta activa y adscrita a una empresa: para «Mi perfil»
-const CON_ORG = datos.solicitante.find((p) => p.estado === 'activa' && p.adscripcion === 'privada');
+// Persona con cuenta activa cuya solicitud más reciente dice que trabaja para una empresa (la adscripción es de cada
+// solicitud desde el 2026-12-11): para «Mi perfil» y para la adscripción que propone una solicitud nueva
+const ultimaConAdscripcion = (p) => datos.solicitud.filter((s) => s.solicitante_id === p.id && s.adscripcion)
+  .sort((a, b) => String(b.creada_en).localeCompare(String(a.creada_en)))[0];
+const CON_ORG = datos.solicitante.find((p) => p.estado === 'activa' && (ultimaConAdscripcion(p) || {}).adscripcion === 'privada');
 const conObs = datos.solicitud.find((s) => s.estado === 'con_observaciones');
 const ultimaDe = (p, tipo) => datos.acreditacion.filter((a) => a.solicitante_id === p.id && a.tipo_acreditacion === tipo).sort((a, b) => b.emitida_en.localeCompare(a.emitida_en))[0];
 const tieneActiva = (p, tipo) => datos.solicitud.some((s) => s.solicitante_id === p.id && s.tipo_acreditacion === tipo && !FINALES.includes(s.estado));
@@ -191,6 +194,41 @@ async function cargaObligatorios(page) {
   }
   return nombres.length;
 }
+// Adscripción (decisiones 2026-10-15; en el primer paso de la solicitud desde el 2026-12-11): cada respuesta abre sólo su
+// pregunta, y al cambiarla se oculta lo que dependía de ella. Termina con «No, soy independiente».
+async function revisaAdscripcion(page, t) {
+  comprueba(!(await page.isVisible('[data-campo="tipo_adscripcion"]')), t('adscripción: el tipo no se pregunta hasta responder «Sí»'));
+  comprueba(/independiente/.test(await page.textContent('[data-campo="adscrito"]')), t('adscripción: «No, soy independiente» es una respuesta explícita'));
+  await page.check('input[name="adscrito"][value="si"]', { force: true });
+  await page.check('input[name="tipo_adscripcion"][value="dependencia_cdmx"]', { force: true });
+  await page.check('input[name="dependencia_cdmx"][value="sedema"]', { force: true });
+  comprueba(await page.isVisible('[data-campo="direccion_sedema"]') && !(await page.isVisible('[data-campo="alcaldia"]')),
+    t('adscripción: SEDEMA pregunta su Dirección General y nada más'));
+  comprueba(await page.locator('input[name="direccion_sedema"][value="otro"]').count() === 0, t('adscripción: la Dirección General es una lista cerrada (sin «otra área»)'));
+  const direcciones = await page.$$eval('input[name="direccion_sedema"]', (rs) => rs.map((r) => r.value).join(' '));
+  comprueba(direcciones === 'dgsanpava dgcorenadr dgeira dgiva dgcpca dgzcfs', t('adscripción: Direcciones Generales en el orden que fijó Liber'));
+  await page.check('input[name="tipo_adscripcion"][value="educativa"]', { force: true });
+  await page.check('input[name="institucion_educativa"][value="otro"]', { force: true });
+  comprueba(await page.isVisible('[data-campo="institucion_educativa_otra"]') && await page.locator('input[name="institucion_educativa"][value="unam"]').count() === 1,
+    t('adscripción: institución educativa ofrece la UNAM y, si es otra, pide su nombre'));
+  await page.check('input[name="tipo_adscripcion"][value="privada"]', { force: true });
+  await page.fill('#empresa_nombre', 'jard');
+  await page.waitForTimeout(300);
+  const sugeridas = await page.locator('[data-campo="empresa_nombre"] .combo-lista li').count();
+  comprueba(sugeridas > 0, t(`adscripción: el nombre de la empresa sugiere las ya registradas (${sugeridas})`));
+  await page.check('input[name="tipo_adscripcion"][value="dependencia_cdmx"]', { force: true });
+  await page.click(`${pasoVisible} [data-accion="siguiente"]`);
+  comprueba(await page.locator('[data-campo="direccion_sedema"] .err:not(:empty)').count() > 0, t('adscripción: sin Dirección General no se pasa del paso'));
+  await page.check('input[name="tipo_adscripcion"][value="alcaldia"]', { force: true });
+  comprueba(await page.isVisible('[data-campo="alcaldia"]') && !(await page.isVisible('[data-campo="direccion_sedema"]')),
+    t('adscripción: al cambiar a alcaldía se oculta la Dirección General y aparece la lista de alcaldías'));
+  const alcaldias = await page.$$eval('#alcaldia option[value]:not([value=""])', (os) => os.map((o) => o.textContent));
+  comprueba(alcaldias.length === 16 && alcaldias.join('|') === [...alcaldias].sort((x, y) => x.localeCompare(y, 'es')).join('|'),
+    t('adscripción: las 16 alcaldías a la vista, en orden alfabético'));
+  await page.check('input[name="adscrito"][value="no"]', { force: true });
+  comprueba(!(await page.isVisible('[data-campo="alcaldia"]')) && !(await page.isVisible('[data-campo="tipo_adscripcion"]')),
+    t('adscripción: con «No» se oculta todo lo que dependía de ella'));
+}
 // «Crea tu cuenta» va por pasos (decisión de Liber del 24/10/2026): se llena paso por paso con los datos correctos y, si se
 // pide otra CURP, se regresa al primer paso a escribirla (regresar no valida); el envío (pulsaEnviar) la revisa. La fecha
 // de nacimiento ya no se escribe: se toma de la CURP.
@@ -204,7 +242,6 @@ async function llenaCuenta(page, p, curp = p.curp) {
   await page.fill('#correo', `${curp.toLowerCase()}@ejemplo.local`);
   await page.fill('#correo2', `${curp.toLowerCase()}@ejemplo.local`);
   await page.fill('#telefono', '0000000077');
-  await page.check('input[name="adscrito"][value="no"]', { force: true });
   await sigPaso(page);
   await cargaFoto(page);
   await sigPaso(page);
@@ -267,33 +304,9 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(await tituloPaso(page) === 'Cómo te avisamos', t('cuenta: con nombre y CURP correctos pasa a «¿Cómo te avisamos?»'));
   await page.fill('#correo', 'Nadia@Ejemplo.local');
   comprueba(await page.inputValue('#correo') === 'Nadia@Ejemplo.local', t('cuenta: el correo no se pasa a mayúsculas'));
-  // Adscripción: cada respuesta abre sólo su pregunta, y al cambiarla se oculta lo que dependía de ella
-  comprueba(!(await page.isVisible('[data-campo="tipo_adscripcion"]')), t('adscripción: el tipo no se pregunta hasta responder «Sí»'));
-  comprueba(/independiente/.test(await page.textContent('[data-campo="adscrito"]')), t('adscripción: «No, soy independiente» es una respuesta explícita'));
-  await page.check('input[name="adscrito"][value="si"]', { force: true });
-  await page.check('input[name="tipo_adscripcion"][value="dependencia_cdmx"]', { force: true });
-  await page.check('input[name="dependencia_cdmx"][value="sedema"]', { force: true });
-  comprueba(await page.isVisible('[data-campo="direccion_sedema"]') && !(await page.isVisible('[data-campo="alcaldia"]')),
-    t('adscripción: SEDEMA pregunta su Dirección General y nada más'));
-  comprueba(await page.locator('input[name="direccion_sedema"][value="otro"]').count() === 0, t('adscripción: la Dirección General es una lista cerrada (sin «otra área»)'));
-  await page.check('input[name="tipo_adscripcion"][value="educativa"]', { force: true });
-  await page.check('input[name="institucion_educativa"][value="otro"]', { force: true });
-  comprueba(await page.isVisible('[data-campo="institucion_educativa_otra"]') && await page.locator('input[name="institucion_educativa"][value="unam"]').count() === 1,
-    t('adscripción: institución educativa ofrece la UNAM y, si es otra, pide su nombre'));
-  await page.check('input[name="tipo_adscripcion"][value="privada"]', { force: true });
-  await page.fill('#empresa_nombre', 'jard');
-  await page.waitForTimeout(300);
-  const sugeridas = await page.locator('[data-campo="empresa_nombre"] .combo-lista li').count();
-  comprueba(sugeridas > 0, t(`adscripción: el nombre de la empresa sugiere las ya registradas (${sugeridas})`));
-  await page.check('input[name="tipo_adscripcion"][value="dependencia_cdmx"]', { force: true });
-  await page.click(`${pasoVisible} [data-accion="siguiente"]`);
-  comprueba(await page.locator('[data-campo="direccion_sedema"] .err:not(:empty)').count() > 0, t('adscripción: sin Dirección General no se pasa del paso (no se crea la cuenta)'));
-  await page.check('input[name="tipo_adscripcion"][value="alcaldia"]', { force: true });
-  comprueba(await page.isVisible('[data-campo="alcaldia"]') && !(await page.isVisible('[data-campo="direccion_sedema"]')),
-    t('adscripción: al cambiar a alcaldía se oculta la Dirección General y aparece la lista de alcaldías'));
-  await page.check('input[name="adscrito"][value="no"]', { force: true });
-  comprueba(!(await page.isVisible('[data-campo="alcaldia"]')) && !(await page.isVisible('[data-campo="tipo_adscripcion"]')),
-    t('adscripción: con «No» se oculta todo lo que dependía de ella'));
+  // La adscripción ya no se pregunta al crear la cuenta (decisión 2026-12-11): va en cada solicitud
+  comprueba(await page.locator('[data-campo="adscrito"], [data-campo="tipo_adscripcion"]').count() === 0,
+    t('cuenta: ya no pregunta la adscripción (va en cada solicitud)'));
   await page.fill('#correo', `${NUEVA.curp.toLowerCase()}@ejemplo.local`);
   await page.fill('#correo2', `${NUEVA.curp.toLowerCase()}@ejemplo.local`);
   await page.fill('#telefono', '0000000077');
@@ -370,8 +383,10 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   // El dato calculado «tramite» (data-auxiliar) se ve en la versión de prueba como dato interno, con su valor
   comprueba(await page.waitForFunction(() => { const o = document.querySelector('#tramite').closest('[data-interno]').querySelector('[data-interno-valor]'); return o && o.textContent === 'poda_nueva'; }, null, { timeout: 3000 }).then(() => true, () => false),
     t('datos internos: el curso calculado (poda_nueva) se ve en la versión de prueba'));
-  comprueba(/Independiente/.test(await page.textContent('[data-adscripcion-texto]')),
-    t('solicitud: muestra la adscripción de la persona con la que se enviará (se cambia en «Mi perfil»)'));
+  // Primera solicitud: la adscripción se pregunta aquí, sin respuesta propuesta (no hay solicitud anterior)
+  comprueba(!(await page.isChecked('input[name="adscrito"][value="si"]')) && !(await page.isChecked('input[name="adscrito"][value="no"]'))
+    && await page.isHidden('[data-adscripcion-propuesta]'), t('solicitud: la primera vez pregunta la adscripción sin proponer nada'));
+  await revisaAdscripcion(page, t);
   comprueba(await page.$eval('#nivel_estudios', (e) => e.tagName === 'SELECT' && e.options.length === 10), t('estudios: el nivel es una lista desplegable con 9 niveles'));
   await page.selectOption('#nivel_estudios', 'tecnica');
   comprueba(!(await page.isVisible('[data-campo="carrera"]')) && !(await page.isVisible('[data-campo="estatus_estudios"]')),
@@ -442,7 +457,8 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await page.waitForSelector('.perfil-imagen');
   comprueba(await page.evaluate(() => { const i = document.querySelector('.perfil-imagen'); return i.complete && i.naturalWidth > 0; }),
     t('mi perfil: muestra la fotografía que cargó al crear la cuenta'));
-  comprueba((await page.$$eval('[data-vista="adscripcion"] .datos-valor', (l) => l.map((x) => x.textContent))).join('|') === 'Independiente', t('mi perfil: la adscripción independiente se ve como «Tipo: Independiente», con rótulo y valor'));
+  comprueba(await page.locator('[data-vista="adscripcion"], [data-editar="adscripcion"], #form-adscripcion').count() === 0,
+    t('mi perfil: ya no tiene adscripción (va en cada solicitud)'));
   await page.click('[data-editar="foto"]');
   await page.setInputFiles('#form-foto [data-archivos] > input[type="file"]:not([data-entrada-camara])', FOTO);
   await page.waitForSelector('#form-foto .lista-arch li[data-estado="listo"]');
@@ -619,8 +635,8 @@ async function recorrido(navegador, ancho, alto, sufijo) {
     t('mi perfil: muestra CURP y sexo sin dejarlos cambiar, el sexo como dato normal'));
   comprueba(!/expediente/i.test(await page.textContent('[data-identidad]')), t('mi perfil: no muestra el número de expediente (decisión 2026-10-18)'));
   comprueba(await page.locator('form.perfil-form:not([hidden])').count() === 0 && /@/.test(await page.textContent('[data-vista="contacto"]'))
-    && (await page.$$eval('[data-vista="adscripcion"] .datos-par', (l) => l.map((x) => x.querySelector('dt').textContent))).join('|') === 'Tipo|Nombre o razón social',
-    t('mi perfil: se ve lo registrado, escrito, sin preguntas a la vista'));
+    && await page.locator('[data-vista="adscripcion"]').count() === 0,
+    t('mi perfil: se ve lo registrado, escrito, sin preguntas a la vista ni adscripción'));
   comprueba(/^[A-ZÁÉÍÓÚÑ]{2}$/.test((await page.textContent('[data-perfil-iniciales]')).trim()), t('mi perfil: sin imagen, la persona ficticia se ve con sus iniciales'));
   await page.click('[data-editar="contacto"]');
   comprueba(await page.isVisible('#form-contacto') && await page.inputValue('#correo') !== '', t('mi perfil: «Editar» abre el contacto con lo vigente'));
@@ -633,27 +649,8 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   bien(t('mi perfil: el correo de otra cuenta no se guarda y se marca en su campo'));
   await page.click('#form-contacto [data-cancelar]');
   comprueba(await page.isHidden('#form-contacto') && await page.evaluate(() => document.activeElement.dataset.editar === 'contacto'), t('mi perfil: «Cancelar» cierra sin guardar y regresa a «Editar»'));
-  await page.click('[data-editar="adscripcion"]');
-  comprueba(await page.isChecked('input[name="adscrito"][value="si"]') && await page.isChecked('input[name="tipo_adscripcion"][value="privada"]'),
-    t('mi perfil: trae la adscripción vigente de la persona'));
-  await page.check('input[name="tipo_adscripcion"][value="dependencia_cdmx"]', { force: true });
-  await page.check('input[name="dependencia_cdmx"][value="sedema"]', { force: true });
-  const direcciones = await page.$$eval('input[name="direccion_sedema"]', (rs) => rs.map((r) => r.value).join(' '));
-  comprueba(direcciones === 'dgsanpava dgcorenadr dgeira dgiva dgcpca dgzcfs', t('mi perfil: Direcciones Generales en el orden que fijó Liber'));
-  await page.check('input[name="tipo_adscripcion"][value="alcaldia"]', { force: true });
-  const alcaldias = await page.$$eval('#alcaldia option[value]:not([value=""])', (os) => os.map((o) => o.textContent));
-  comprueba(alcaldias.length === 16 && alcaldias.join('|') === [...alcaldias].sort((x, y) => x.localeCompare(y, 'es')).join('|'),
-    t('mi perfil: las 16 alcaldías a la vista, en orden alfabético'));
-  await page.selectOption('#alcaldia', 'tlalpan');
   await captura(page, `14-mi-perfil-${sufijo}`);
   await sinDesborde(page, t('mi perfil'));
-  await page.click('#form-adscripcion [data-accion="enviar"]');
-  await page.waitForSelector('[data-guardado="adscripcion"]:not([hidden])');
-  comprueba(/Tlalpan/.test(await page.textContent('[data-vista="adscripcion"]')) && await page.isHidden('#form-adscripcion'),
-    t('mi perfil: guarda la nueva adscripción y la muestra escrita (Alcaldía · Tlalpan)'));
-  await page.goto(BASE + 'datos.html');
-  await page.waitForSelector('[data-identidad] .datos');
-  comprueba(/Tlalpan/.test(await page.textContent('[data-vista="adscripcion"]')), t('mi perfil: al volver, la adscripción es la nueva'));
   await captura(page, `15-mi-perfil-vista-${sufijo}`);
   await page.evaluate(() => localStorage.clear());
 
@@ -847,15 +844,11 @@ async function solicitudRegresos(navegador, ancho, alto, sufijo) {
   await page.fill('#contrasena', CONTRASENA);
   await page.click('[data-accion="enviar"]');
   comprueba(await llega(new RegExp(`solicitud\\.html\\?folio=${conObs.folio}$`)) && await enPaso('Carga tus documentos'), t('B7: después de entrar llega a la corrección de su solicitud'));
-  // B6: «Mi perfil» regresa a la misma solicitud, con su folio, y el enlace dice a dónde lleva
-  const perfil = await page.getAttribute('[data-adscripcion-info] a[href^="datos.html"]', 'href');
-  await page.goto(BASE + perfil);
-  await page.waitForSelector('[data-identidad] .datos');
-  comprueba(/Volver a tu solicitud/.test(await page.textContent('[data-volver]')) && await page.getAttribute('[data-volver]', 'href') === `solicitud.html?folio=${conObs.folio}`,
-    t('B6: en «Mi perfil», el regreso dice «Volver a tu solicitud» y lleva a la misma solicitud, con su folio'));
-  await page.click('[data-volver]');
-  comprueba(await llega(new RegExp(`solicitud\\.html\\?folio=${conObs.folio}$`)) && await enPaso('Carga tus documentos') && await page.isHidden('[data-sin-opciones]'),
-    t('B6: de regreso, la solicitud sigue disponible donde iba'));
+  // Adscripción en la solicitud (decisión 2026-12-11; sustituye a B6, que mandaba a «Mi perfil»): al corregir, trae la que
+  // ya tenía la solicitud
+  comprueba(await page.isChecked(`input[name="adscrito"][value="${conObs.adscripcion === 'independiente' ? 'no' : 'si'}"]`)
+    && await page.locator('a[href^="datos.html?"]').count() === 0,
+    t(`solicitud: al corregir, trae la adscripción que ya tenía la solicitud (${conObs.adscripcion}) y ya no manda a «Mi perfil»`));
   // P148 (estándar 1.5.0): lo que la página precarga al continuar una solicitud no crea un borrador; sólo la persona
   await page.waitForTimeout(800);
   comprueba(await page.isHidden('[data-franja-borrador]') && await page.evaluate((f) => !Object.keys(localStorage).some((k) => k.startsWith('apd.borrador.') && k.endsWith(`.${f}`)), conObs.folio),
@@ -2504,9 +2497,9 @@ async function romper(navegador) {
   const r5 = await pg.evaluate(async ([fo, fb, org]) => {
     const A = APD_ARCHIVOS_PRUEBA;
     await A.guardaEnvio({ folio: fo, existente: true, estado_desde: new Date().toISOString(), nivel_estudios: 'maestria', carrera: 'Ciencias Forestales', carrera_tecnica: null,
-      estatus_estudios: null, anios_experiencia: 7, persona: { adscripcion: 'alcaldia', organizacion_id: org, organizacion_nombre: '' } }, []);
+      estatus_estudios: null, anios_experiencia: 7, adscripcion: 'alcaldia', organizacion_id: org, organizacion_nombre: '' }, []);
     await A.guardaEnvio({ folio: fb, existente: true, estado_desde: new Date().toISOString(), nivel_estudios: 'tecnica', carrera: null, carrera_tecnica: 'Técnico forestal',
-      estatus_estudios: null, anios_experiencia: 6, persona: { adscripcion: 'independiente', organizacion_id: null, organizacion_nombre: '' } }, []);
+      estatus_estudios: null, anios_experiencia: 6, adscripcion: 'independiente', organizacion_id: null, organizacion_nombre: '' }, []);
     const d = await APD.cargar();
     const so = d.solicitud.find((x) => x.folio === fo);
     const sb = d.solicitud.find((x) => x.folio === fb);
@@ -2535,17 +2528,32 @@ async function romper(navegador) {
   await pg.click('[data-editar="contacto"]');
   comprueba(await esperaQue(pg, (v) => document.querySelector('#form-contacto #correo').value === v, correoNuevo), t('F1 6: «Editar» contacto propone el correo recién guardado'));
   await pg.click('#form-contacto [data-cancelar]');
-  await pg.click('[data-editar="adscripcion"]');
-  await pg.waitForSelector('#form-adscripcion:not([hidden])');
-  await pg.check('#form-adscripcion input[name="adscrito"][value="si"]', { force: true });
-  await pg.check('#form-adscripcion input[name="tipo_adscripcion"][value="alcaldia"]', { force: true });
-  await pg.selectOption('#form-adscripcion #alcaldia', alcaldia.clave);
-  await pg.click('#form-adscripcion [data-accion="enviar"]');
-  await pg.waitForSelector('[data-guardado="adscripcion"]:not([hidden])');
-  await pg.click('[data-editar="adscripcion"]');
-  comprueba(await esperaQue(pg, (k) => document.querySelector('#form-adscripcion input[name="tipo_adscripcion"][value="alcaldia"]').checked && document.querySelector('#form-adscripcion #alcaldia').value === k, alcaldia.clave),
-    t('F1 6: «Editar» adscripción propone la alcaldía recién guardada, no «independiente»'));
   sinErrores(errores, 'F1 Mi perfil');
+  await c.close();
+
+  // Solicitud nueva: propone la adscripción de la solicitud anterior de la persona y dice de cuál viene (decisión 2026-12-11)
+  ({ c, pg, errores } = await contexto());
+  await pg.goto(BASE + 'index.html');
+  const conAnterior = await pg.evaluate(() => APD.cargar().then((d) => {
+    const p = d.solicitante.find((x) => x.estado === 'activa' && !['independiente', undefined].includes((APD.adscripcionAnterior(d, x) || {}).adscripcion)
+      && Object.values(APD.opciones(d, x, []) || {}).some((o) => o && o.disponible));
+    if (!p) return null;
+    const a = APD.adscripcionAnterior(d, p);
+    return { id: p.id, folio: a.folio, tipo: a.adscripcion };
+  }));
+  if (!conAnterior) mal('solicitud nueva: no hay en los ficticios una persona con solicitud anterior de una institución que pueda pedir otra');
+  else {
+    await sesion(pg, conAnterior.id);
+    await pg.goto(BASE + 'solicitud.html');
+    await pg.waitForSelector('[data-adscripcion-propuesta]:not([hidden])');
+    comprueba(await pg.isChecked('input[name="adscrito"][value="si"]') && await pg.isChecked(`input[name="tipo_adscripcion"][value="${conAnterior.tipo}"]`)
+      && (await pg.textContent('[data-adscripcion-propuesta]')).includes(conAnterior.folio),
+      t(`solicitud nueva: propone la adscripción de su solicitud anterior (${conAnterior.folio}, ${conAnterior.tipo}) y lo dice`));
+    await pg.waitForTimeout(800);
+    comprueba(await pg.evaluate(() => !Object.keys(localStorage).some((k) => k.startsWith('apd.borrador.solicitud.'))),
+      t('solicitud nueva: la adscripción propuesta, sin tocar nada, no crea un borrador'));
+  }
+  sinErrores(errores, 'solicitud nueva con adscripción propuesta');
   await c.close();
 
   // 9, 10 y 11 · Verificar y la CURP pegada
@@ -3576,7 +3584,7 @@ async function romperTres(navegador) {
       // Lo válido: una solicitud enviada en la prueba, una revisión y una fecha propuesta de un grupo
       await APD_ARCHIVOS_PRUEBA.guardaEnvio({ folio: F, existente: false, tipo_acreditacion: 'poda', modalidad: 'nueva', enviada_en: ahora(), estado_desde: ahora(),
         nivel_estudios: 'licenciatura', carrera: 'Biología', estatus_estudios: 'titulado', anios_experiencia: null,
-        persona: { id: p.id, nombre: p.nombre, primer_apellido: p.primer_apellido, segundo_apellido: p.segundo_apellido || null, curp: p.curp, correo: p.correo, telefono: p.telefono, adscripcion: 'independiente', organizacion_id: null, organizacion_nombre: '' } }, []);
+        persona: { id: p.id, nombre: p.nombre, primer_apellido: p.primer_apellido, segundo_apellido: p.segundo_apellido || null, curp: p.curp, correo: p.correo, telefono: p.telefono }, adscripcion: 'independiente', organizacion_id: null, organizacion_nombre: '' }, []);
       APD_PERSONAL.guardaRevision(P2, { resultado: 'con_observaciones', texto: 'Con observaciones', datos: {}, revisor: 'revision.prueba', en: ahora() });
       // Lo dañado: una revisión null, un evento null y otro que no se puede aplicar, un pase de lista null y una solicitud sin persona
       const rev = JSON.parse(localStorage.getItem('apd.personal.revisiones'));
@@ -4074,7 +4082,6 @@ async function politicaContenido(navegador) {
   for (const [id, v] of [['nombre', NUEVA.nombre], ['primer_apellido', NUEVA.primer_apellido], ['segundo_apellido', NUEVA.segundo_apellido], ['curp', NUEVA.curp]]) await pg.fill(`#${id}`, v);
   await sigPaso(pg);
   for (const [id, v] of [['correo', 'csp@ejemplo.local'], ['correo2', 'csp@ejemplo.local'], ['telefono', '5500000077']]) await pg.fill(`#${id}`, v);
-  await pg.check('input[name="adscrito"][value="no"]', { force: true });
   await sigPaso(pg);
   await cargaFoto(pg);
   await revisa('cuenta con la fotografía cargada');
@@ -4528,7 +4535,6 @@ async function estandarPantallas(navegador, ancho, alto, sufijo) {
   await pg.fill('#correo', `${NUEVA.curp.toLowerCase()}@ejemplo.local`);
   await pg.fill('#correo2', `${NUEVA.curp.toLowerCase()}@ejemplo.local`);
   await pg.fill('#telefono', '0000000077');
-  await marcar(pg, 'input[name="adscrito"][value="no"]');
   await sigPaso(pg);
   await pg.setInputFiles('[data-campo="foto"] [data-archivos] > input[type="file"]:not([data-entrada-camara])', foto);
   const agregada = await pg.waitForSelector('[data-campo="foto"] .lista-arch li[data-estado="listo"]', { timeout: 8000 }).then(() => true, () => false);
@@ -5372,7 +5378,6 @@ async function pasosTareas(navegador) {
       await escribe(pg, '#correo', correo);
       await escribe(pg, '#correo2', 'otro@ejemplo.local');
       await escribe(pg, '#telefono', '5500000077');
-      await tabHasta(pg, 'input[name="adscrito"]'); await pg.keyboard.press('ArrowDown'); // «No, soy independiente»
       await pulsa(pg, `${pasoVisible} [data-accion="siguiente"]`);
       comprueba(await tituloPaso(pg) === 'Cómo te avisamos' && await pg.getAttribute('#correo2', 'aria-invalid') === 'true', `[pasos ${ancho}] cuenta: el correo escrito dos veces distinto no deja avanzar (mismo mensaje del estándar)`);
       await pg.fill('#correo2', correo);
@@ -5393,7 +5398,7 @@ async function pasosTareas(navegador) {
       await revisaPaso(pg, 'cuenta', ancho);
       await siguienteTeclado(pg, 'cuenta', ancho);
       const resumen = await pg.textContent('[data-resumen-cuenta]');
-      comprueba(resumen.includes(NUEVA.curp) && resumen.includes(correo) && resumen.includes(dma(NUEVA.nacimiento)) && /No, soy independiente/.test(resumen) && /Lista/.test(resumen) && !resumen.includes('una frase larga'),
+      comprueba(resumen.includes(NUEVA.curp) && resumen.includes(correo) && resumen.includes(dma(NUEVA.nacimiento)) && /Lista/.test(resumen) && !resumen.includes('una frase larga') && !/independiente|adscripci/i.test(resumen),
         `[pasos ${ancho}] cuenta · Revisa y crea: el resumen con todo lo escrito, sin la contraseña`);
       await revisaPaso(pg, 'cuenta', ancho);
       // Regresar hasta el principio no pierde nada (tampoco la contraseña ni la fotografía, que no van al borrador)
@@ -5493,7 +5498,6 @@ async function continuidad(navegador) {
     for (const [id, v] of [['nombre', NUEVA.nombre], ['primer_apellido', NUEVA.primer_apellido], ['segundo_apellido', NUEVA.segundo_apellido], ['curp', NUEVA.curp]]) await page.fill(`#${id}`, v);
     await sigPaso(page);
     for (const [id, v] of [['correo', correo], ['correo2', correo], ['telefono', '5512345678']]) await page.fill(`#${id}`, v);
-    await marcar(page, 'input[name="adscrito"][value="no"]');
     await sigPaso(page);
     await cargaFoto(page);
     await sigPaso(page);
@@ -5511,10 +5515,10 @@ async function continuidad(navegador) {
     await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'contrasena');
     comprueba(await tituloPaso(page) === 'Tu contraseña', t('B6-02: al recuperar, la cuenta vuelve al paso en que se quedó («Tu contraseña»)'));
     const r = await page.evaluate(() => ({ curp: document.getElementById('curp').value, correo: document.getElementById('correo2').value, telefono: document.getElementById('telefono').value, fecha: document.getElementById('fecha_nacimiento').value,
-      sexo: document.getElementById('sexo').value, adscrito: (document.querySelector('input[name="adscrito"]:checked') || {}).value, contrasena: document.getElementById('contrasena').value + document.getElementById('contrasena2').value,
+      sexo: document.getElementById('sexo').value, contrasena: document.getElementById('contrasena').value + document.getElementById('contrasena2').value,
       foto: document.querySelectorAll('[data-campo="foto"] .lista-arch li').length, aviso: document.querySelector('input[name="aviso"]').checked, nota: document.querySelector('[data-borrador-recuperado]').textContent }));
-    comprueba(r.curp === NUEVA.curp && r.correo === correo && r.telefono === '5512345678' && r.fecha === fecha && r.sexo && r.adscrito === 'no' && !r.contrasena && !r.foto && !r.aviso && /fotografía y tu contraseña/.test(r.nota),
-      t(`B6-02: «Recuperar lo que escribiste» trae los datos y la adscripción, sin contraseña, fotografía ni casillas, y lo dice (${JSON.stringify(r).slice(0, 160)})`));
+    comprueba(r.curp === NUEVA.curp && r.correo === correo && r.telefono === '5512345678' && r.fecha === fecha && r.sexo && !r.contrasena && !r.foto && !r.aviso && /fotografía y tu contraseña/.test(r.nota),
+      t(`B6-02: «Recuperar lo que escribiste» trae los datos, sin contraseña, fotografía ni casillas, y lo dice (${JSON.stringify(r).slice(0, 160)})`));
     dialogos.length = 0;
     await page.click('a.btn-atras');
     await page.waitForURL(/index\.html/);
@@ -6576,21 +6580,15 @@ async function sesion23(navegador) {
     await c.close();
   });
 
-  // Nuevo 1: la Universidad Autónoma Chapingo en las instituciones educativas (catálogo, «Crea tu cuenta» y «Mi perfil»)
+  // Nuevo 1: la Universidad Autónoma Chapingo en las instituciones educativas (catálogo y adscripción de la solicitud, donde
+  // se pregunta desde el 2026-12-11)
   await bloque('Chapingo', async () => {
     const { c, page, errores } = await nuevo(390, 844);
-    await page.goto(BASE + 'cuenta.html');
-    // La adscripción está en el paso «¿Cómo te avisamos?» (24/10/2026)
-    for (const [id, v] of [['nombre', NUEVA.nombre], ['primer_apellido', NUEVA.primer_apellido], ['segundo_apellido', NUEVA.segundo_apellido], ['curp', NUEVA.curp]]) await page.fill(`#${id}`, v);
-    await sigPaso(page);
-    await page.check('input[name="adscrito"][value="si"]', { force: true });
-    await page.check('input[name="tipo_adscripcion"][value="educativa"]', { force: true });
-    await page.waitForSelector('input[name="institucion_educativa"][value="chapingo"]', { state: 'attached' });
-    const etiqueta = await page.textContent('label:has(input[name="institucion_educativa"][value="chapingo"])');
+    await page.goto(BASE + 'index.html');
     const mapea = await page.evaluate(() => APD.cargar().then((d) => { const a = APD.adscripcionDe(d, { adscrito: 'si', tipo_adscripcion: 'educativa', institucion_educativa: 'chapingo' }); const o = d.organizacion.find((x) => x.id === a.organizacion_id); return o ? `${o.tipo}:${o.nombre}` : ''; }));
-    const html = await (await fetch(BASE + 'datos.html')).text();
-    comprueba(/Universidad Autónoma Chapingo/.test(etiqueta) && mapea === 'educativa:Universidad Autónoma Chapingo' && /value="chapingo"/.test(html) && !errores.length,
-      t(`nuevo 1: «Crea tu cuenta» y «Mi perfil» ofrecen la Universidad Autónoma Chapingo, del catálogo (${mapea})`));
+    const html = await (await fetch(BASE + 'solicitud.html')).text();
+    comprueba(/value="chapingo"><span><span class="opcion-nombre">Universidad Autónoma Chapingo/.test(html) && mapea === 'educativa:Universidad Autónoma Chapingo' && !errores.length,
+      t(`nuevo 1: la solicitud ofrece la Universidad Autónoma Chapingo, del catálogo (${mapea})`));
     await c.close();
   });
 

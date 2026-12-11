@@ -39,11 +39,11 @@ for (const f of ['cuenta', 'entrar', 'solicitud', 'verificar', 'revisar', 'cotej
   execFileSync('node', [join(estandar, 'herramientas/esquema-desde-html.mjs'), join(raiz, 'sitio', `${f}.html`), join(salida, `${f}.json`)]);
   esquema[f] = JSON.parse(readFileSync(join(salida, `${f}.json`), 'utf8'));
 }
-// «Mi perfil» tiene un formulario por parte (contacto, adscripción, fotografía): cada uno con su esquema, como
+// «Mi perfil» tiene un formulario por parte (contacto y fotografía; la adscripción va en la solicitud desde el 2026-12-11): cada uno con su esquema, como
 // cada parte se guarda por separado en la API
 const perfilHtml = readFileSync(join(raiz, 'sitio/datos.html'), 'utf8');
 const temporal = mkdtempSync(join(tmpdir(), 'perfil-'));
-for (const parte of ['contacto', 'adscripcion', 'foto']) {
+for (const parte of ['contacto', 'foto']) {
   const m = perfilHtml.match(new RegExp(`<form id="form-${parte}"[\\s\\S]*?</form>`));
   const html = join(temporal, `${parte}.html`);
   writeFileSync(html, `<!DOCTYPE html><html lang="es-MX"><body>${m[0]}</body></html>`);
@@ -172,7 +172,7 @@ function caso(nombre, form, datos, espera, archivos = []) {
 const ALFABETO = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
 const conDigito = (b) => { let s = 0; for (let i = 0; i < 17; i++) s += ALFABETO.indexOf(b[i]) * (18 - i); return b + String((10 - (s % 10)) % 10); };
 const curpNadia = conDigito(globalThis.FORMKIT_VALIDACIONES.prefijoCurp({ nombre: 'Nadia', primer: 'Ejemplo', segundo: 'Simulado' }, '1999-12-30', 'M', 'NE') + '0');
-const cuenta = { nombre: 'Nadia', primer_apellido: 'Ejemplo', segundo_apellido: 'Simulado', fecha_nacimiento: '30/12/1999', curp: curpNadia, correo: 'nadia@ejemplo.local', correo2: 'nadia@ejemplo.local', telefono: '5500000077', contrasena: 'una frase larga de prueba', contrasena2: 'una frase larga de prueba', adscrito: 'no', aviso: 'si', humano: 'si' };
+const cuenta = { nombre: 'Nadia', primer_apellido: 'Ejemplo', segundo_apellido: 'Simulado', fecha_nacimiento: '30/12/1999', curp: curpNadia, correo: 'nadia@ejemplo.local', correo2: 'nadia@ejemplo.local', telefono: '5500000077', contrasena: 'una frase larga de prueba', contrasena2: 'una frase larga de prueba', aviso: 'si', humano: 'si' };
 const foto = (nombre = 'foto.jpg', type = 'image/jpeg') => [{ nombre, size: 180000, type, campo: 'foto' }];
 caso('Cuenta completa con su fotografía se acepta', 'cuenta', cuenta, true, foto());
 caso('Cuenta sin fotografía de frente se rechaza', 'cuenta', cuenta, ['foto']);
@@ -187,12 +187,15 @@ caso('Cuenta: otra fecha de nacimiento se rechaza', 'cuenta', { ...cuenta, fecha
 caso('Cuenta: sin fecha de nacimiento se rechaza', 'cuenta', { ...cuenta, fecha_nacimiento: '' }, ['fecha_nacimiento'], foto());
 caso('Cuenta: contraseña corta se rechaza', 'cuenta', { ...cuenta, contrasena: 'corta', contrasena2: 'corta' }, ['contrasena', 'contrasena2'], foto());
 caso('Cuenta: sin aviso de privacidad se rechaza', 'cuenta', { ...cuenta, aviso: '' }, ['aviso'], foto());
+// La cuenta ya no recibe la adscripción (decisión 2026-12-11): se responde en cada solicitud
+caso('Cuenta: la adscripción ya no es un campo de la cuenta', 'cuenta', { ...cuenta, adscrito: 'no' }, ['adscrito'], foto());
 
 // Solicitud: lo obligatorio depende del trámite elegido, con una sola condición por bloque
 const docs = (t, lista) => Object.fromEntries(lista.map((r) => [`doc_${t}_${r}`, `${r}.pdf`]));
 // «No soy un programa automático» ya no va en la solicitud: se marca al crear la cuenta (decisión 13 a, auditoría
 // 2026-10-20, C3-03)
-const base = { protesta: 'si', aviso: 'si', nivel_estudios: 'preparatoria' };
+// La adscripción se responde en cada solicitud (decisión 2026-12-11)
+const base = { protesta: 'si', aviso: 'si', nivel_estudios: 'preparatoria', adscrito: 'no' };
 const podaNueva = ['identificacion_oficial', 'curp', 'comprobante_domicilio', 'constancia_situacion_fiscal'];
 caso('Solicitud poda nueva con sus 4 documentos se acepta', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva) }, true, podaNueva.map((r) => pdf(`doc_poda_nueva_${r}`)));
 caso('Solicitud con un documento en JPG se rechaza: sólo PDF', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva) }, ['doc_poda_nueva_curp'],
@@ -233,30 +236,30 @@ caso('Renovación de dictaminador: no vuelve a pedir los años de experiencia', 
 // el auxiliar «asistido»; la persona siempre hace sus declaraciones
 caso('Sin registro asistido: la marca de lectura del personal ya no es un campo de la solicitud', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva), lectura_aceptada: 'si' }, ['lectura_aceptada'], podaNueva.map((r) => pdf(`doc_poda_nueva_${r}`)));
 
-// Adscripción (en la cuenta y en «Mi perfil»): según el tipo, su pregunta; lo que depende de una respuesta se oculta con ella
-const conFoto = foto();
-const cta = (extra) => ({ ...cuenta, ...extra });
-caso('Cuenta: sin decir si trabaja para alguien se rechaza', 'cuenta', cta({ adscrito: '' }), ['adscrito'], conFoto);
-caso('Cuenta: adscrita sin decir el tipo se rechaza', 'cuenta', cta({ adscrito: 'si' }), ['tipo_adscripcion'], conFoto);
-caso('Cuenta: empresa sin nombre se rechaza', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'privada' }), ['empresa_nombre'], conFoto);
-caso('Cuenta: empresa con su nombre se acepta', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'privada', empresa_nombre: 'Jardines Ejemplo del Norte, S.A. de C.V.' }), true, conFoto);
-caso('Cuenta: SEDEMA sin su Dirección General se rechaza', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'dependencia_cdmx', dependencia_cdmx: 'sedema' }), ['direccion_sedema'], conFoto);
-caso('Cuenta: SEDEMA con su Dirección General se acepta', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'dependencia_cdmx', dependencia_cdmx: 'sedema', direccion_sedema: 'dgcorenadr' }), true, conFoto);
-caso('Cuenta: otra dependencia de la Ciudad sin su nombre se rechaza', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'dependencia_cdmx', dependencia_cdmx: 'otro' }), ['dependencia_cdmx_otra'], conFoto);
-caso('Cuenta: una alcaldía fuera del catálogo se rechaza', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'alcaldia', alcaldia: 'Alcaldía Inventada' }), ['alcaldia'], conFoto);
-caso('Cuenta: una alcaldía de la lista se acepta', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'alcaldia', alcaldia: 'tlahuac' }), true, conFoto);
-caso('Cuenta: institución educativa sin decir cuál se rechaza', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'educativa' }), ['institucion_educativa'], conFoto);
-caso('Cuenta: UNAM se acepta', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'educativa', institucion_educativa: 'unam' }), true, conFoto);
-caso('Cuenta: Universidad Autónoma Chapingo se acepta (sesión del 23/10)', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'educativa', institucion_educativa: 'chapingo' }), true, conFoto);
-caso('Cuenta: otra institución educativa sin su nombre se rechaza', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'educativa', institucion_educativa: 'otro' }), ['institucion_educativa_otra'], conFoto);
-caso('Cuenta: la Dirección General «otro» ya no existe y se rechaza', 'cuenta', cta({ adscrito: 'si', tipo_adscripcion: 'dependencia_cdmx', dependencia_cdmx: 'sedema', direccion_sedema: 'otro' }), ['direccion_sedema'], conFoto);
-caso('Cuenta: independiente, lo que dependía de la adscripción no cuenta (se descarta)', 'cuenta', cta({ adscrito: 'no', tipo_adscripcion: 'alcaldia', alcaldia: 'Inventada' }), true, conFoto);
+// Adscripción (en la solicitud desde el 2026-12-11; antes en la cuenta y en «Mi perfil»): según el tipo, su pregunta; lo
+// que depende de una respuesta se oculta con ella
+const conFoto = podaNueva.map((r) => pdf(`doc_poda_nueva_${r}`));
+const cta = (extra) => ({ ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva), ...extra });
+caso('Solicitud: sin decir si trabaja para alguien se rechaza', 'solicitud', cta({ adscrito: '' }), ['adscrito'], conFoto);
+caso('Solicitud: adscrita sin decir el tipo se rechaza', 'solicitud', cta({ adscrito: 'si' }), ['tipo_adscripcion'], conFoto);
+caso('Solicitud: empresa sin nombre se rechaza', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'privada' }), ['empresa_nombre'], conFoto);
+caso('Solicitud: empresa con su nombre se acepta', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'privada', empresa_nombre: 'Jardines Ejemplo del Norte, S.A. de C.V.' }), true, conFoto);
+caso('Solicitud: SEDEMA sin su Dirección General se rechaza', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'dependencia_cdmx', dependencia_cdmx: 'sedema' }), ['direccion_sedema'], conFoto);
+caso('Solicitud: SEDEMA con su Dirección General se acepta', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'dependencia_cdmx', dependencia_cdmx: 'sedema', direccion_sedema: 'dgcorenadr' }), true, conFoto);
+caso('Solicitud: otra dependencia de la Ciudad sin su nombre se rechaza', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'dependencia_cdmx', dependencia_cdmx: 'otro' }), ['dependencia_cdmx_otra'], conFoto);
+caso('Solicitud: una alcaldía fuera del catálogo se rechaza', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'alcaldia', alcaldia: 'Alcaldía Inventada' }), ['alcaldia'], conFoto);
+caso('Solicitud: una alcaldía de la lista se acepta', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'alcaldia', alcaldia: 'tlahuac' }), true, conFoto);
+caso('Solicitud: institución educativa sin decir cuál se rechaza', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'educativa' }), ['institucion_educativa'], conFoto);
+caso('Solicitud: UNAM se acepta', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'educativa', institucion_educativa: 'unam' }), true, conFoto);
+caso('Solicitud: Universidad Autónoma Chapingo se acepta (sesión del 23/10)', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'educativa', institucion_educativa: 'chapingo' }), true, conFoto);
+caso('Solicitud: otra institución educativa sin su nombre se rechaza', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'educativa', institucion_educativa: 'otro' }), ['institucion_educativa_otra'], conFoto);
+caso('Solicitud: la Dirección General «otro» ya no existe y se rechaza', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'dependencia_cdmx', dependencia_cdmx: 'sedema', direccion_sedema: 'otro' }), ['direccion_sedema'], conFoto);
+caso('Solicitud: independiente, lo que dependía de la adscripción no cuenta (se descarta)', 'solicitud', cta({ adscrito: 'no', tipo_adscripcion: 'alcaldia', alcaldia: 'Inventada' }), true, conFoto);
 const contacto = { correo: 'nadia@ejemplo.local', correo2: 'nadia@ejemplo.local', telefono: '5500000077' };
-const adscripcion = { adscrito: 'si', tipo_adscripcion: 'dependencia_federal', dependencia_federal: 'cfe' };
 caso('Mi perfil: contacto completo se acepta', 'perfil-contacto', contacto, true);
 caso('Mi perfil: correo y confirmación distintos se rechazan', 'perfil-contacto', { ...contacto, correo2: 'otra@ejemplo.local' }, ['correo2']);
-caso('Mi perfil: cambio de adscripción a CFE se acepta', 'perfil-adscripcion', adscripcion, true);
-caso('Mi perfil: otra dependencia federal sin su nombre se rechaza', 'perfil-adscripcion', { ...adscripcion, dependencia_federal: 'otro' }, ['dependencia_federal_otra']);
+caso('Solicitud: CFE se acepta', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'dependencia_federal', dependencia_federal: 'cfe' }), true, conFoto);
+caso('Solicitud: otra dependencia federal sin su nombre se rechaza', 'solicitud', cta({ adscrito: 'si', tipo_adscripcion: 'dependencia_federal', dependencia_federal: 'otro' }), ['dependencia_federal_otra'], conFoto);
 caso('Mi perfil: la CURP o el nombre no se cambian aquí (campo no declarado)', 'perfil-contacto', { ...contacto, curp: curpNadia }, ['curp']);
 caso('Mi perfil: cambiar la fotografía pide la fotografía', 'perfil-foto', {}, ['foto']);
 caso('Mi perfil: una fotografía JPG se acepta', 'perfil-foto', {}, true, foto());

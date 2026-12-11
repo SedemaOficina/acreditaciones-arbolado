@@ -46,7 +46,7 @@
      restauraBorrador). Excepción a FRM-43 por registrar. La contraseña, su confirmación y la fotografía (y cualquier
      archivo: no hay proveedor de archivos) nunca se guardan. El borrador empieza con el primer gesto de la persona, se
      borra al crear la cuenta (el núcleo) y con «Empezar de nuevo». Las casillas del final se vuelven a marcar. */
-  const RECUPERABLES = ['nombre', 'primer_apellido', 'segundo_apellido', 'curp', 'correo', 'correo2', 'telefono', 'empresa_nombre'];
+  const RECUPERABLES = ['nombre', 'primer_apellido', 'segundo_apellido', 'curp', 'correo', 'correo2', 'telefono'];
   const control = (n) => form.querySelector(`[data-campo="${n}"] input`);
   const estadoAnterior = FormKit.ganchos.estadoBorrador;
   FormKit.ganchos.estadoBorrador = (f) => {
@@ -116,10 +116,6 @@
   }
   function pintaResumen() {
     if (form.dataset.formkit !== 'listo') { setTimeout(pintaResumen, 0); return; } // al recuperar el borrador durante el arranque
-    const ctx = FormKit.iniciar(form).ctx;
-    const paso2 = form.querySelector('[data-paso][data-titulo="Cómo te avisamos"]');
-    const adscripcion = [...paso2.querySelectorAll('[data-campo]')].map((e) => e.dataset.campo)
-      .filter((n) => !['correo', 'correo2', 'telefono'].includes(n) && ctx.activo(n) && ctx.textoDeValor(n)).map((n) => ctx.textoDeValor(n));
     const foto = form.querySelector('[data-campo="foto"] .lista-arch li[data-estado="listo"]');
     resumen.replaceChildren(APD.datosLista([
       dato('Nombre', [valor('nombre'), valor('primer_apellido'), valor('segundo_apellido')].filter(Boolean).join(' '), 'nombre'),
@@ -127,7 +123,6 @@
       dato('Fecha de nacimiento', valor('fecha_nacimiento'), 'curp'),
       dato('Correo electrónico', valor('correo'), 'correo'),
       dato('Teléfono', valor('telefono'), 'telefono'),
-      dato('Adscripción', adscripcion.join(' · '), 'adscrito'),
       dato('Fotografía', foto ? 'Lista' : '', 'foto'),
       dato('Contraseña', valor('contrasena') ? 'Ya la escribiste (no se muestra)' : '', 'contrasena')
     ]));

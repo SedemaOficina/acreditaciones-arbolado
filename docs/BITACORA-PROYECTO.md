@@ -1612,3 +1612,21 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   hábiles desde que se da (prueba que lo fija); sólo sábados y domingos son inhábiles; «Corrige a más tardar el …». Prueba
   intermitente B4-03 del PR #20 resuelta (se espera el anuncio de la pestaña inicial antes de la marca). probar-base 416,
   probar-sitio 2803 (directivo 45), auditar-sitio 113 pantallas con el aviso conocido.
+
+## 2026-12-11 · Bloque 98 · La adscripción pasa de la cuenta a cada solicitud
+
+- Liber pidió (11/12) sacar la adscripción de «Crea tu cuenta»: el trabajo de una persona cambia y en el registro metía
+  ruido. Análisis: todo lo que decide con ella (bloque y grupo propio de gobierno, inscripción, demanda) ya leía la copia de
+  la solicitud; la del perfil sólo servía para proponerla. Eligió la opción A: preguntarla en cada solicitud.
+- **Base:** `solicitante` ya no tiene `adscripcion` ni `organizacion_id` (ni sus restricciones, índice, bitácora y
+  permisos). `solicitud_alta` propone la de la solicitud anterior; se comprueba al crear y al cambiar; se cambia mientras es
+  borrador o tiene observaciones; sin ella no se envía (`sin_adscripcion`).
+- **Pantallas:** «Crea tu cuenta» y «Mi perfil» sin adscripción (sale el `?volver=` que mandaba de la solicitud a «Mi
+  perfil»). La solicitud pregunta «Tu trabajo» en el paso 1 con el fragmento de siempre, propone la anterior y dice de qué
+  folio viene. `APD.llenaAdscripcion` y `APD.adscripcionAnterior` en `apd.js`. Sale `.perfil-valor`, que nada usaba.
+- **Esquemas del servidor:** sale `perfil-adscripcion.json`; la cuenta ya no la acepta y la solicitud la exige.
+- **Prueba fechada:** el caso «Un grupo no se confirma por debajo del mínimo (4 de 5)» fallaba en main desde que pasó el
+  02/11/2026; ahora usa una fecha simulada fija.
+- Pendientes nuevos P215 (comprobar en el cotejo la adscripción de gobierno) y P216 (cambio de trabajo después de enviar).
+  Decisión en DECISIONES; la del 15/10 queda sustituida. Anteproyecto de lineamientos a la versión 0.10 (arts. 5, 23, 27 y
+  71), fuera del repositorio.

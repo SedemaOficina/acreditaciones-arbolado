@@ -348,8 +348,8 @@ END $$;
 CREATE TRIGGER solicitud_perfil BEFORE INSERT OR UPDATE ON apd.solicitud
   FOR EACH ROW EXECUTE FUNCTION apd.solicitud_perfil();
 
--- La institución es del tipo de adscripción que la persona eligió (decisiones 2026-10-15). La adscripción es de
--- la persona (la cambia en «Mi perfil»); cada solicitud guarda una copia al darse de alta y al enviarse.
+-- La institución es del tipo de adscripción que la persona eligió (decisiones 2026-10-15). Desde el 2026-12-11 la
+-- adscripción es de cada solicitud, no de la cuenta: cambia de un trabajo a otro y se responde en cada trámite.
 CREATE FUNCTION apd.comprobar_adscripcion(p_adscripcion text, p_organizacion uuid) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
   IF p_organizacion IS NOT NULL
@@ -416,7 +416,6 @@ BEGIN
   NEW.segundo_apellido := apd.mayusculas(NEW.segundo_apellido);
   NEW.curp := upper(trim(NEW.curp));
   NEW.correo := lower(trim(NEW.correo));
-  PERFORM apd.comprobar_adscripcion(NEW.adscripcion, NEW.organizacion_id);
   NEW.creada_en := apd.ahora();
   NEW.numero_expediente := NULL;  -- se abre en el primer cotejo
   PERFORM apd.comprobar_correo(NEW);
@@ -467,12 +466,6 @@ BEGIN
   END IF;
   IF NEW.creada_en IS DISTINCT FROM OLD.creada_en OR NEW.es_ficticio IS DISTINCT FROM OLD.es_ficticio THEN
     PERFORM apd.error('campo_inmutable', 'La fecha de alta y la marca de dato de prueba no se cambian');
-  END IF;
-  IF (NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id) THEN
-    PERFORM apd.comprobar_adscripcion(NEW.adscripcion, NEW.organizacion_id);
-    PERFORM apd.registrar('adscripcion', 'solicitante', NEW.id::text,
-      concat_ws(' → ', coalesce(OLD.adscripcion, 'sin dato'), concat_ws(': ', NEW.adscripcion,
-        (SELECT o.nombre FROM apd.organizacion o WHERE o.id = NEW.organizacion_id))));
   END IF;
   IF OLD.numero_expediente IS NOT NULL AND NEW.numero_expediente IS DISTINCT FROM OLD.numero_expediente THEN
     PERFORM apd.error('expediente_fijo', 'El número de expediente no cambia');
@@ -1061,9 +1054,15 @@ BEGIN
   IF en_curso IS NOT NULL THEN
     PERFORM apd.error('solicitud_activa', format('Ya tienes un trámite en curso de esta acreditación (folio %s)', en_curso));
   END IF;
-  -- Copia de la adscripción de la persona (se vuelve a copiar al enviar)
-  SELECT p.adscripcion, p.organizacion_id INTO NEW.adscripcion, NEW.organizacion_id
-    FROM apd.solicitante p WHERE p.id = NEW.solicitante_id;
+  -- Adscripción (decisión 2026-12-11): es de la solicitud. Si no viene, se propone la de su solicitud anterior
+  -- más reciente, para que la persona sólo la confirme o la cambie; la primera vez queda vacía y la responde.
+  IF NEW.adscripcion IS NULL THEN
+    SELECT a.adscripcion, a.organizacion_id INTO NEW.adscripcion, NEW.organizacion_id
+      FROM apd.solicitud a
+     WHERE a.solicitante_id = NEW.solicitante_id AND a.adscripcion IS NOT NULL
+     ORDER BY a.creada_en DESC LIMIT 1;
+  END IF;
+  PERFORM apd.comprobar_adscripcion(NEW.adscripcion, NEW.organizacion_id);
   NEW.folio := 'APD-S-' || anio || '-' || lpad(apd.siguiente_folio('S', anio)::text, 5, '0');
   NEW.creada_en := apd.ahora();
   NEW.estado_desde := NEW.creada_en;
@@ -1231,6 +1230,9 @@ BEGIN
           OLD.nivel_estudios, OLD.carrera, OLD.carrera_tecnica, OLD.estatus_estudios, OLD.anios_experiencia) THEN
     PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud sólo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
   END IF;
+  IF (NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id) THEN
+    PERFORM apd.comprobar_adscripcion(NEW.adscripcion, NEW.organizacion_id);
+  END IF;
   IF OLD.estado <> 'borrador' AND (NEW.tipo_acreditacion, NEW.modalidad) IS DISTINCT FROM (OLD.tipo_acreditacion, OLD.modalidad) THEN
     PERFORM apd.error('curso_fijo', 'El curso de una solicitud enviada no cambia: cancélala y crea otra');
   END IF;
@@ -1319,11 +1321,9 @@ BEGIN
       IF NOT EXISTS (SELECT 1 FROM apd.fotografia f WHERE f.solicitante_id = NEW.solicitante_id AND f.vigente) THEN
         PERFORM apd.error('sin_fotografia', 'Carga tu fotografía de frente antes de enviar la solicitud');
       END IF;
-      -- La solicitud se va con la adscripción que la persona tiene hoy en «Mi perfil»
-      SELECT p.adscripcion, p.organizacion_id INTO NEW.adscripcion, NEW.organizacion_id
-        FROM apd.solicitante p WHERE p.id = NEW.solicitante_id;
+      -- La solicitud se va con la adscripción que la persona respondió en ella (decisión 2026-12-11)
       IF NEW.adscripcion IS NULL THEN
-        PERFORM apd.error('sin_adscripcion', 'Indica en «Mi perfil» si trabajas para alguna empresa, institución o dependencia');
+        PERFORM apd.error('sin_adscripcion', 'Indica si trabajas para alguna empresa, institución o dependencia');
       END IF;
       IF NEW.enviada_en IS NULL THEN NEW.enviada_en := apd.ahora(); END IF;
     WHEN 'con_observaciones' THEN
