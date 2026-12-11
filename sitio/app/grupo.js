@@ -16,6 +16,9 @@
   const P = APD_PERSONAL;
   const $ = (s, r) => (r || document).querySelector(s);
   const plural = APD.plural;
+  /* Todas las personas instructoras de la lista, para volver a armarla en cada pintado: sólo se muestran las libres esas
+     fechas y la asignada ahora (revelado progresivo, 11/12/2026: antes las ocupadas se veían deshabilitadas) */
+  const instructoresTodos = [...document.querySelectorAll('#instructor option')].filter((o) => o.value).map((o) => o.value);
   const params = new URLSearchParams(location.search);
   // El perfil de la prueba (?perfil=): el de quien arma los grupos o el del área de Instructores y Capacitación (25/10/2026)
   const perfil = P.perfilDePrueba();
@@ -276,13 +279,18 @@
         // Las fechas en que da el curso: todo el curso; en curso, de hoy al último día
         const desde = g.estado === 'en_curso' && hoy > g.fecha_inicio ? hoy : g.fecha_inicio;
         const sel = $('#instructor');
-        for (const o of sel.options) {
-          if (!o.value) continue;
-          const otros = P.ocupado(datos, o.value, desde, x.ultimo, g.id);
+        let ocupadas = 0;
+        const opciones = instructoresTodos.flatMap((v) => {
+          const otros = P.ocupado(datos, v, desde, x.ultimo, g.id);
+          if (otros.length && v !== g.instructor) { ocupadas += 1; return []; }
           // La asignada ahora también dice si tiene otro curso esas fechas (la semana pudo cambiar después de asignarla)
-          o.textContent = `${P.nombreInstructor(o.value)}${o.value === g.instructor ? ' · la asignada ahora' : ''}${otros.length ? ' · tiene otro curso esas fechas' : o.value === g.instructor ? '' : ' · libre esas fechas'}`;
-          o.disabled = Boolean(otros.length) && o.value !== g.instructor;
-        }
+          return [el('option', { value: v, texto: `${P.nombreInstructor(v)}${v === g.instructor ? ' · la asignada ahora' : ''}${otros.length ? ' · tiene otro curso esas fechas' : v === g.instructor ? '' : ' · libre esas fechas'}` })];
+        });
+        sel.replaceChildren(el('option', { value: '', texto: 'Elija' }), ...opciones);
+        $('[data-ayuda-instructor]').textContent = !opciones.length
+          ? 'Ninguna persona instructora está libre esas fechas. Cuando se libere alguna, aparecerá aquí.'
+          : `Sólo aparecen las personas instructoras libres esas fechas.${ocupadas ? ` ${ocupadas === 1 ? 'Otra tiene' : `Otras ${ocupadas} tienen`} otro curso esas fechas.` : ''}`;
+        sel.closest('.select').hidden = !opciones.length;
         if (g.instructor) sel.value = g.instructor;
         $('[data-horario]').textContent = `Horario: de ${hm(horaEntrada)} a ${hm(horaSalida)}${c.dias_duracion > 1 ? ', de lunes a viernes' : ''}.`;
         $('[data-lugar]').replaceChildren(document.createTextNode('Lugar: aula de capacitación del '), el('strong', { texto: sede }),

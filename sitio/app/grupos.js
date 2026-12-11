@@ -181,7 +181,8 @@
         el('span', { class: 'arm-curso-nota', texto: notas.join(' · ') }));
       r.checked = r.value === clave;
       // El curso de un grupo que ya existe no cambia
-      if (gExistente && r.value !== clave) r.disabled = true;
+      // (revelado progresivo, 11/12/2026: los otros cursos no se muestran, en lugar de verse deshabilitados)
+      if (gExistente) r.closest('label').hidden = r.value !== clave;
     }
     form.addEventListener('change', (e) => {
       if (e.target.name !== 'curso' || e.target.value === clave) return;

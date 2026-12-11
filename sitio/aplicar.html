@@ -58,12 +58,15 @@
     <div class="tabla-marco" data-tabla data-clave="persona">
       <table class="tabla tabla-bandeja">
         <caption class="solo-lector" data-leyenda>Pase de lista y examen de las personas del grupo</caption>
-        <thead><tr><th scope="col">Persona</th><th scope="col">Asistencia</th><th scope="col">Pase de lista y código</th><th scope="col">Avance</th><th scope="col"><span class="solo-lector">Acciones</span></th></tr></thead>
+        <thead><tr><th scope="col">Persona</th><th scope="col">Asistencia</th><th scope="col">Pase de lista y código</th><th scope="col" data-col-avance hidden>Avance</th><th scope="col"><span class="solo-lector">Acciones</span></th></tr></thead>
         <tbody data-filas></tbody>
       </table>
     </div>
     </div>
 
+    <!-- Revelado progresivo (revisión del 11/12/2026): lo que sigue al pase de lista (los pasos del examen, imprimir los
+         códigos y abrir su pantalla) nace oculto y aparece con la primera persona marcada «Presente» (app/aplicar.js). -->
+    <div class="despues-lista" data-despues-lista hidden>
     <h3 class="titulo-bloque" id="t-el-examen">Después de pasar lista: el examen</h3>
     <ol class="ayuda ayuda-bloque examen-pasos">
       <li>Entregue a cada persona presente su código impreso o dígaselo. Sólo sirve para su examen y sólo en una computadora a la vez.</li>
@@ -72,8 +75,9 @@
     </ol>
 
     <div class="examen-herramientas">
-      <button type="button" class="btn btn-secundario" data-imprimir><svg class="icono" aria-hidden="true"><use href="#i-descarga"></use></svg>Imprimir los códigos</button>
+      <button type="button" class="btn btn-secundario" data-imprimir hidden><svg class="icono" aria-hidden="true"><use href="#i-descarga"></use></svg>Imprimir los códigos</button>
       <a class="btn-enlace" href="examen.html" target="_blank" rel="noopener">Abrir la pantalla del examen<span class="solo-lector"> (se abre en otra pestaña)</span><svg class="icono icono-sm" aria-hidden="true"><use href="#i-externo"></use></svg></a>
+    </div>
     </div>
     <div class="aviso aviso-ok" data-todos hidden><svg class="icono" aria-hidden="true"><use href="#i-ok"></use></svg><p class="aviso-texto">Todas las personas con derecho a examen terminaron. Las calificaciones quedaron registradas desde el examen en línea y ya no se pueden modificar. Sigue la entrega de credenciales a quienes aprobaron. <span class="pendiente">Pendiente: la pantalla de emisión y entrega es el siguiente bloque.</span></p></div>
     <p class="ayuda">El pase de lista registra la asistencia del último día. Versión de prueba: la asistencia de los días anteriores que aún no se capturan se cuenta como cumplida, salvo a una persona a la que se le simula otra falta para ver el caso sin derecho a examen. Abra la pantalla del examen en otra pestaña de este navegador: el avance se ve aquí al momento. Un examen por acreditación, igual para nueva y renovación; aquí, los dos con 10 preguntas ficticias de opción múltiple, sólo para probar las pantallas. <span class="pendiente">Pendiente: el examen real y su página se construyen después.</span></p>
