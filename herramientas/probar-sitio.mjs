@@ -8716,9 +8716,11 @@ async function escritorioC(navegador) {
       // Los datos del grupo en una línea de datos (uno o dos renglones), no en cinco
       const datosAlto = await page.evaluate(() => Math.round(document.querySelector('.grupo-en-linea > .datos').getBoundingClientRect().height));
       comprueba(datosAlto <= 80, t(`${d}: los cinco datos del grupo en una línea de datos (${datosAlto} px; antes ≈ 240)`));
-      // Franja: título, cuenta corta e «Imprimir los códigos» juntos y a la vista
-      await revisaVista(page, ['#t-pase-lista', '[data-cuenta-corta]', '[data-imprimir]'], `aplicar ${d}`);
-      comprueba(await page.evaluate(() => Boolean(document.querySelector('[data-franja-accion] [data-imprimir]'))), t(`${d}: «Imprimir los códigos» va en la franja de arriba`));
+      // Franja: título y cuenta corta a la vista; «Imprimir los códigos» va en ella, pero sin presentes no se ve (revelado
+      // progresivo, 11/12/2026: aparece con la primera persona presente; se revisa a la vista más abajo, a media lista)
+      await revisaVista(page, ['#t-pase-lista', '[data-cuenta-corta]'], `aplicar ${d}`);
+      comprueba(await page.evaluate(() => Boolean(document.querySelector('[data-franja-accion] [data-imprimir]'))) && await page.isHidden('[data-imprimir]'),
+        t(`${d}: «Imprimir los códigos» va en la franja de arriba y, sin presentes, no se ve`));
       const corta = async () => (await page.textContent('[data-cuenta-corta]')).replace(/\s+/g, ' ').trim();
       comprueba(/^0 presentes · 0 no llegaron · \d+ por pasar lista · de \d+ con derecho$/.test(await corta()), t(`${d}: la cuenta corta de la franja («${await corta()}»)`));
       // Una persona por renglón, con su fotografía de 96 px (no más chica: es la verificación de identidad)
