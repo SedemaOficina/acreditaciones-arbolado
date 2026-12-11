@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.74 | 11/12/26, 5:32 p.m. | P217 (en parte): lectura automática de la CURP y de la constancia de situación fiscal |
 | 0.73 | 11/12/26, 5:01 p.m. | Merge pull request #21 from SedemaOficina/adscripcion-en-solicitud |
 | 0.72 | 11/12/26, 2:50 p.m. | Merge pull request #20 from SedemaOficina/ayuda-y-directivo |
 | 0.71 | 26/10/26, 12:10 a.m. | Merge pull request #19 from SedemaOficina/escritorio |
