@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-10-26",
+  "actualizado": "2026-12-11",
   "grupos": [
     {
       "id": "direccion",
@@ -936,6 +936,24 @@
       "titulo": "Último día vigente: el día anterior al aniversario",
       "recomendacion": "La regla R41 (emitida el 25/10/2025, vigente hasta el 24/10/2026) nació como propuesta y en el mapa del trámite se pasó a decisión por la del 19/10 sobre el 29 de febrero. Recomendación: confirmarla como decisión.",
       "lineamientos": ""
+    },
+    {
+      "id": "P215",
+      "grupo": "liber",
+      "bloquea": "no",
+      "desde": "2026-12-11",
+      "titulo": "Comprobar en el cotejo la adscripción de gobierno",
+      "recomendacion": "La adscripción la declara la persona en cada solicitud y nadie la comprueba; quien dice ser de una alcaldía o una dependencia entra al bloque de gobierno y a su grupo propio. Recomendación: en la cita de cotejo, si la solicitud dice gobierno, el personal la confirma con el gafete o una constancia laboral, y si no coincide la cambia a la que corresponda, con motivo en la bitácora. Las demás adscripciones sólo son estadística y no se comprueban.",
+      "lineamientos": "Art. de grupos en bloque (Cap. V): agregar que la Secretaría puede pedir el documento que acredite la relación laboral"
+    },
+    {
+      "id": "P216",
+      "grupo": "liber",
+      "bloquea": "no",
+      "desde": "2026-12-11",
+      "titulo": "Cambio de trabajo después de enviar la solicitud",
+      "recomendacion": "Una vez enviada, la solicitud conserva la adscripción con que se envió (la base no deja cambiarla). Si la persona cambia de trabajo antes de su grupo, hoy no hay cómo corregirla. Recomendación: que sólo el personal la corrija, con motivo en la bitácora (por ejemplo, en el cotejo, junto con P215); la persona no la cambia después de enviar.",
+      "lineamientos": ""
     }
   ],
   "resueltos": [
@@ -1669,6 +1687,11 @@
       "titulo": "Examen: tope de la pausa del reloj durante un corte (P214)",
       "como": "Decisión de Liber del 26/10/2026: la pausa del reloj del examen suma como máximo 30 minutos por persona (parámetro), como está construido; al pasarlo el tiempo vuelve a correr y decide quien aplica.",
       "fecha": "2026-10-26"
+    },
+    {
+      "titulo": "Adscripción en cada solicitud, no en la cuenta",
+      "como": "Decisión de Liber del 11/12/2026 (opción A del análisis): la adscripción ya no se pide al crear la cuenta ni está en «Mi perfil»; se responde en el primer paso de cada solicitud, que propone la de la solicitud anterior. La base la guarda sólo en apd.solicitud, la exige al enviar (sin_adscripcion) y no deja cambiarla después. Los bloques de gobierno, el grupo propio y la estadística siguen igual, porque ya leían la de la solicitud.",
+      "fecha": "2026-12-11"
     }
   ],
   "aplicado_hasta": "2026-10-24T05:59:59.000Z"

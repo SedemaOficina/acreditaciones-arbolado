@@ -382,7 +382,7 @@
      anunciar (el nombre del mes en cada flecha del calendario, el resumen del cotejo en cada respuesta). */
   function escribe(nodo, texto) { if (nodo && nodo.textContent !== texto) nodo.textContent = texto; }
 
-  /* ----- Adscripción (decisiones 2026-10-15): es de la persona; cada solicitud copia la que tenga al enviarse ----- */
+  /* ----- Adscripción (decisiones 2026-10-15; desde el 2026-12-11 es de cada solicitud, no de la cuenta) ----- */
   const ADSCRIPCIONES = {
     independiente: 'Independiente', privada: 'Empresa, consultoría o particular',
     dependencia_cdmx: 'Dependencia del Gobierno de la Ciudad de México', alcaldia: 'Alcaldía',
@@ -394,8 +394,7 @@
     return o ? o.nombre : '';
   }
   /* La adscripción como rótulo y valor, cada dato en su renglón (2026-10-18: el texto corrido «Tipo: nombre.» se leía
-     todo en negritas en un solo renglón). rotuloTipo: «Tipo» en «Mi perfil» y la solicitud; «Adscripción» en las
-     fichas del personal. */
+     todo en negritas en un solo renglón). rotuloTipo: «Tipo» por omisión; «Adscripción» en las fichas del personal. */
   const ROTULO_NOMBRE = { privada: 'Nombre o razón social', alcaldia: 'Alcaldía', dependencia_federal: 'Dependencia',
     educativa: 'Institución', dependencia_cdmx: 'Dependencia' };
   function adscripcionPares(datos, p, rotuloTipo = 'Tipo') {
@@ -427,11 +426,40 @@
     else nombre = d.dependencia_cdmx_otra;
     o = o || (nombre ? porNombre(nombre) : null);
     // Un nombre escrito que no está en el catálogo: la API agrega la organización (por nombre normalizado, sin duplicar) y
-    // la base exige su organizacion_id (solicitante_adscripcion_organizacion_ck). En la prueba se le da un id propio por
+    // la base exige su organizacion_id (solicitud_adscripcion_organizacion_ck). En la prueba se le da un id propio por
     // nombre normalizado: dos personas de la misma empresa nueva quedan en la misma (auditoría 2026-10-18, C 3.5).
     const escrito = String(nombre || '').trim();
     const id = o ? o.id : escrito ? `prueba-org:${normaliza(escrito)}` : null;
     return { adscripcion: d.tipo_adscripcion, organizacion_id: id, organizacion_nombre: o ? o.nombre : escrito };
+  }
+  /* Lo inverso: marca en el formulario las respuestas que corresponden a una adscripción guardada (fuente: una solicitud,
+     con adscripcion, organizacion_id y organizacion_nombre). Lo usa la solicitud para proponer la de la anterior. */
+  function llenaAdscripcion(f, datos, fuente) {
+    const marca = (nombre, valor) => { const r = f.querySelector(`input[name="${nombre}"][value="${valor}"]`); if (r && !r.checked) { r.checked = true; avisa(r); } };
+    const pon = (id, valor) => { const c = f.querySelector(`#${id}`); if (c) { c.value = valor == null ? '' : String(valor); avisa(c); } };
+    if (!fuente || !fuente.adscripcion) return false;
+    if (fuente.adscripcion === 'independiente') { marca('adscrito', 'no'); return true; }
+    marca('adscrito', 'si');
+    marca('tipo_adscripcion', fuente.adscripcion);
+    const org = fuente.organizacion_id ? datos.organizacion.find((o) => o.id === fuente.organizacion_id) : null;
+    const nombre = org ? org.nombre : (fuente.organizacion_nombre || '');
+    const clave = org && org.clave ? org.clave : '';
+    if (fuente.adscripcion === 'privada') pon('empresa_nombre', nombre);
+    else if (fuente.adscripcion === 'alcaldia') pon('alcaldia', clave);
+    else if (fuente.adscripcion === 'educativa') {
+      if (['unam', 'chapingo'].includes(clave)) marca('institucion_educativa', clave);
+      else { marca('institucion_educativa', 'otro'); pon('institucion_educativa_otra', nombre); }
+    } else if (fuente.adscripcion === 'dependencia_federal') {
+      if (clave === 'cfe') marca('dependencia_federal', 'cfe');
+      else { marca('dependencia_federal', 'otro'); pon('dependencia_federal_otra', nombre); }
+    } else if (['sobse', 'sedema', 'paot'].includes(clave)) marca('dependencia_cdmx', clave);
+    else if (clave.startsWith('sedema_')) { marca('dependencia_cdmx', 'sedema'); marca('direccion_sedema', clave.replace('sedema_', '')); }
+    else { marca('dependencia_cdmx', 'otro'); pon('dependencia_cdmx_otra', nombre); }
+    return true;
+  }
+  /* La solicitud más reciente de la persona que ya tiene adscripción: la que la nueva propone (como la base al crearla) */
+  function adscripcionAnterior(datos, persona) {
+    return solicitudesDe(datos, persona).find((x) => x.adscripcion) || null;
   }
   /* Perfil del dictaminador: la regla está en app/perfil-academico.js (sin navegador), para que la use también el
      servidor. */
@@ -1102,7 +1130,7 @@
     solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, sede, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
-    el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe,
+    el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
     perfilAcademico, SUPERIORES, correoEnUso, CORREO_EN_USO, avisa, materialPublico, tamano,
     telefonoTexto
   };

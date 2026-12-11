@@ -467,459 +467,10 @@
  {
   "pantalla": "Crea tu cuenta",
   "archivo": "cuenta.html",
-  "tipo": "Subtítulo",
-  "texto": "Tu adscripción",
-  "cuando": "Siempre",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Pregunta",
-  "texto": "¿Trabajas para alguna empresa, institución o dependencia?",
-  "cuando": "Siempre",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Ayuda",
-  "texto": "Cuenta también si trabajas para un particular. Si trabajas por tu cuenta, sin depender de nadie, elige «No, soy independiente».",
-  "cuando": "Siempre",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Sí",
-  "cuando": "Siempre",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "No, soy independiente",
-  "cuando": "Siempre",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Pregunta",
-  "texto": "¿De qué tipo es?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Empresa, consultoría o particular — Persona moral o física: empresas, consultoras o trabajo para un particular.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Dependencia del Gobierno de la Ciudad de México",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Alcaldía",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Dependencia del Gobierno Federal — Por ejemplo, la CFE.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Institución educativa — Por ejemplo, la UNAM o Chapingo.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Pregunta",
-  "texto": "Nombre de la empresa, consultoría o persona física",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Empresa, consultoría o particular»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Ayuda",
-  "texto": "El nombre o la razón social, tal como aparece en su constancia de situación fiscal. Escribe las primeras letras: si ya está registrada, elígela de la lista; si no, escríbela completa.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Empresa, consultoría o particular»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Pregunta",
-  "texto": "¿A qué dependencia del Gobierno de la Ciudad de México perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Secretaría de Obras y Servicios (SOBSE)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Secretaría del Medio Ambiente (SEDEMA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Procuraduría Ambiental y del Ordenamiento Territorial (PAOT)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Otra",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Pregunta",
-  "texto": "Nombre de la dependencia",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Otra» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»; Si «¿A qué dependencia del Gobierno Federal perteneces?» es «Otra»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Pregunta",
-  "texto": "¿A qué Dirección General de la SEDEMA perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Dirección General del Sistema de Áreas Naturales Protegidas y Áreas de Valor Ambiental (DGSANPAVA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Dirección General de la Comisión de Recursos Naturales y Desarrollo Rural (DGCORENADR)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Dirección General de Evaluación de Impacto y Regulación Ambiental (DGEIRA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Dirección General de Vigilancia Ambiental (DGIVA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Dirección General de Coordinación de Políticas y Cultura Ambiental (DGCPCA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Dirección General de Zoológicos y Conservación de la Fauna Silvestre (DGZCFS)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Pregunta",
-  "texto": "¿En qué alcaldía trabajas?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Indicación de lista",
-  "texto": "Elige la alcaldía",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción"
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Álvaro Obregón",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Azcapotzalco",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Benito Juárez",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Coyoacán",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Cuajimalpa de Morelos",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Cuauhtémoc",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Gustavo A. Madero",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Iztacalco",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Iztapalapa",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "La Magdalena Contreras",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Miguel Hidalgo",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Milpa Alta",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Tláhuac",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Tlalpan",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Venustiano Carranza",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción de lista",
-  "texto": "Xochimilco",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Pregunta",
-  "texto": "¿A qué dependencia del Gobierno Federal perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Comisión Federal de Electricidad (CFE)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Pregunta",
-  "texto": "¿A qué institución educativa perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Universidad Nacional Autónoma de México (UNAM)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Opción",
-  "texto": "Universidad Autónoma Chapingo",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Pregunta",
-  "texto": "Nombre de la institución",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»; Si «¿A qué institución educativa perteneces?» es «Otra»",
-  "seccion": "Cómo te avisamos · Tu adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
   "tipo": "Botón o enlace",
   "texto": "Atrás",
   "cuando": "Siempre",
-  "seccion": "Cómo te avisamos · Tu adscripción",
+  "seccion": "Cómo te avisamos · ¿Cómo te avisamos?",
   "origen": ""
  },
  {
@@ -928,7 +479,7 @@
   "tipo": "Botón o enlace",
   "texto": "Siguiente",
   "cuando": "Siempre",
-  "seccion": "Cómo te avisamos · Tu adscripción",
+  "seccion": "Cómo te avisamos · ¿Cómo te avisamos?",
   "origen": ""
  },
  {
@@ -1499,500 +1050,6 @@
   "origen": ""
  },
  {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Subtítulo",
-  "texto": "Adscripción",
-  "cuando": "Siempre",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Editar",
-  "cuando": "Siempre",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Ayuda",
-  "texto": "Puedes cambiarla cuando quieras: tus siguientes solicitudes se envían con la nueva. Las que ya enviaste se quedan con la adscripción que tenías al enviarlas.",
-  "cuando": "Siempre",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Nota",
-  "texto": "Las preguntas con * son obligatorias.",
-  "cuando": "Siempre",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Pregunta",
-  "texto": "¿Trabajas para alguna empresa, institución o dependencia?",
-  "cuando": "Siempre",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Ayuda",
-  "texto": "Cuenta también si trabajas para un particular. Si trabajas por tu cuenta, sin depender de nadie, elige «No, soy independiente».",
-  "cuando": "Siempre",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Sí",
-  "cuando": "Siempre",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "No, soy independiente",
-  "cuando": "Siempre",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Pregunta",
-  "texto": "¿De qué tipo es?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Empresa, consultoría o particular — Persona moral o física: empresas, consultoras o trabajo para un particular.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Dependencia del Gobierno de la Ciudad de México",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Alcaldía",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Dependencia del Gobierno Federal — Por ejemplo, la CFE.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Institución educativa — Por ejemplo, la UNAM o Chapingo.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Pregunta",
-  "texto": "Nombre de la empresa, consultoría o persona física",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Empresa, consultoría o particular»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Ayuda",
-  "texto": "El nombre o la razón social, tal como aparece en su constancia de situación fiscal. Escribe las primeras letras: si ya está registrada, elígela de la lista; si no, escríbela completa.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Empresa, consultoría o particular»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Pregunta",
-  "texto": "¿A qué dependencia del Gobierno de la Ciudad de México perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Secretaría de Obras y Servicios (SOBSE)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Secretaría del Medio Ambiente (SEDEMA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Procuraduría Ambiental y del Ordenamiento Territorial (PAOT)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Otra",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Pregunta",
-  "texto": "Nombre de la dependencia",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Otra» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»; Si «¿A qué dependencia del Gobierno Federal perteneces?» es «Otra»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Pregunta",
-  "texto": "¿A qué Dirección General de la SEDEMA perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Dirección General del Sistema de Áreas Naturales Protegidas y Áreas de Valor Ambiental (DGSANPAVA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Dirección General de la Comisión de Recursos Naturales y Desarrollo Rural (DGCORENADR)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Dirección General de Evaluación de Impacto y Regulación Ambiental (DGEIRA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Dirección General de Vigilancia Ambiental (DGIVA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Dirección General de Coordinación de Políticas y Cultura Ambiental (DGCPCA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Dirección General de Zoológicos y Conservación de la Fauna Silvestre (DGZCFS)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Pregunta",
-  "texto": "¿En qué alcaldía trabajas?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Indicación de lista",
-  "texto": "Elige la alcaldía",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción"
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Álvaro Obregón",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Azcapotzalco",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Benito Juárez",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Coyoacán",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Cuajimalpa de Morelos",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Cuauhtémoc",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Gustavo A. Madero",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Iztacalco",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Iztapalapa",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "La Magdalena Contreras",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Miguel Hidalgo",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Milpa Alta",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Tláhuac",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Tlalpan",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Venustiano Carranza",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción de lista",
-  "texto": "Xochimilco",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Pregunta",
-  "texto": "¿A qué dependencia del Gobierno Federal perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Comisión Federal de Electricidad (CFE)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Pregunta",
-  "texto": "¿A qué institución educativa perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Universidad Nacional Autónoma de México (UNAM)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Opción",
-  "texto": "Universidad Autónoma Chapingo",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Pregunta",
-  "texto": "Nombre de la institución",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»; Si «¿A qué institución educativa perteneces?» es «Otra»",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Cancelar",
-  "cuando": "Siempre",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Guardar cambios",
-  "cuando": "Siempre",
-  "seccion": "Adscripción",
-  "origen": ""
- },
- {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Botón o enlace",
@@ -2139,10 +1196,450 @@
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
-  "tipo": "Aviso",
-  "texto": "Tu adscripción — La solicitud se envía con ella. Si cambió, actualízala en Mi perfil antes de enviar.",
-  "cuando": "Siempre (muestra la adscripción de la persona)",
-  "seccion": "Trámite · ¿Qué acreditación solicitas?",
+  "tipo": "Subtítulo",
+  "texto": "Tu trabajo",
+  "cuando": "Siempre",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Pregunta",
+  "texto": "¿Trabajas para alguna empresa, institución o dependencia?",
+  "cuando": "Siempre",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Ayuda",
+  "texto": "Responde según tu trabajo de hoy. Cuenta también si trabajas para un particular. Si trabajas por tu cuenta, sin depender de nadie, elige «No, soy independiente».",
+  "cuando": "Siempre",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Sí",
+  "cuando": "Siempre",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "No, soy independiente",
+  "cuando": "Siempre",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Pregunta",
+  "texto": "¿De qué tipo es?",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Empresa, consultoría o particular — Persona moral o física: empresas, consultoras o trabajo para un particular.",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Dependencia del Gobierno de la Ciudad de México",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Alcaldía",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Dependencia del Gobierno Federal — Por ejemplo, la CFE.",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Institución educativa — Por ejemplo, la UNAM o Chapingo.",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Pregunta",
+  "texto": "Nombre de la empresa, consultoría o persona física",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Empresa, consultoría o particular»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Ayuda",
+  "texto": "El nombre o la razón social, tal como aparece en su constancia de situación fiscal. Escribe las primeras letras: si ya está registrada, elígela de la lista; si no, escríbela completa.",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Empresa, consultoría o particular»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Pregunta",
+  "texto": "¿A qué dependencia del Gobierno de la Ciudad de México perteneces?",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Secretaría de Obras y Servicios (SOBSE)",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Secretaría del Medio Ambiente (SEDEMA)",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Procuraduría Ambiental y del Ordenamiento Territorial (PAOT)",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Otra",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Pregunta",
+  "texto": "Nombre de la dependencia",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Otra» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»; Si «¿A qué dependencia del Gobierno Federal perteneces?» es «Otra»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Pregunta",
+  "texto": "¿A qué Dirección General de la SEDEMA perteneces?",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Dirección General del Sistema de Áreas Naturales Protegidas y Áreas de Valor Ambiental (DGSANPAVA)",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Dirección General de la Comisión de Recursos Naturales y Desarrollo Rural (DGCORENADR)",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Dirección General de Evaluación de Impacto y Regulación Ambiental (DGEIRA)",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Dirección General de Vigilancia Ambiental (DGIVA)",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Dirección General de Coordinación de Políticas y Cultura Ambiental (DGCPCA)",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Dirección General de Zoológicos y Conservación de la Fauna Silvestre (DGZCFS)",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Pregunta",
+  "texto": "¿En qué alcaldía trabajas?",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Indicación de lista",
+  "texto": "Elige la alcaldía",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo"
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Álvaro Obregón",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Azcapotzalco",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Benito Juárez",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Coyoacán",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Cuajimalpa de Morelos",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Cuauhtémoc",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Gustavo A. Madero",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Iztacalco",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Iztapalapa",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "La Magdalena Contreras",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Miguel Hidalgo",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Milpa Alta",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Tláhuac",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Tlalpan",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Venustiano Carranza",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción de lista",
+  "texto": "Xochimilco",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Pregunta",
+  "texto": "¿A qué dependencia del Gobierno Federal perteneces?",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Comisión Federal de Electricidad (CFE)",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Pregunta",
+  "texto": "¿A qué institución educativa perteneces?",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Universidad Nacional Autónoma de México (UNAM)",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "Universidad Autónoma Chapingo",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
+  "seccion": "Trámite · Tu trabajo",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Pregunta",
+  "texto": "Nombre de la institución",
+  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»; Si «¿A qué institución educativa perteneces?» es «Otra»",
+  "seccion": "Trámite · Tu trabajo",
   "origen": ""
  },
  {

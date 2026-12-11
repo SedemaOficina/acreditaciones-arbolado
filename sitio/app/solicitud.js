@@ -4,8 +4,8 @@
        queda deshabilitada con su motivo. Si es nueva o renovación no se pregunta: se informa y se guarda en
        el campo auxiliar «tramite», del que dependen los documentos;
      · la acreditación que se renueva (sólo lectura);
-     · la adscripción con la que se enviará (es de la persona; se cambia en «Mi perfil», que regresa a esta misma
-       solicitud, con su folio: auditoría 2026-10-18, B6);
+     · la adscripción (decisión 2026-12-11: es de cada solicitud, ya no de la cuenta): se propone la de su solicitud
+       anterior y lo dice; al continuar una solicitud, la que ya tenía. La persona la confirma o la cambia;
      · al continuar un borrador o corregir observaciones (?folio=…): la acreditación fija y, en cada documento, el
        archivo que ya está cargado, con su nombre y «Ver» (D1). Al corregir se abre en «Documentos», con el documento
        observado primero y su observación junto al campo; lo ya aceptado se ve plegado, como aceptado (D2);
@@ -35,16 +35,15 @@
     const elegido = radios(nombre).find((r) => r.checked);
     if (elegido) avisa(elegido);
   }
-  /* La adscripción es de la persona («Mi perfil»); aquí sólo se muestra con cuál se enviará. */
-  function pintaAdscripcion(datos, persona) {
-    // Rótulo y valor, cada dato en su renglón (2026-10-18)
-    const pares = APD.adscripcionPares(datos, persona);
-    document.querySelector('[data-adscripcion-texto]').replaceChildren(pares.length ? APD.datosLista(pares)
-      : el('p', { texto: 'Sin indicar. Antes de enviar, indica en «Mi perfil» si trabajas para alguna empresa, institución o dependencia.' }));
-    document.querySelector('[data-adscripcion-info]').classList.toggle('aviso-advertencia', !pares.length);
-    // «Mi perfil» regresa a esta misma solicitud, con su folio o su tipo (B6)
-    for (const a of document.querySelectorAll('[data-adscripcion-info] a[href^="datos.html"]')) {
-      a.setAttribute('href', `datos.html?volver=${encodeURIComponent(`solicitud.html${location.search}`)}`);
+  /* Adscripción (decisión 2026-12-11): en una solicitud nueva se propone la de su solicitud anterior (como la base al
+     crearla), y se dice de cuál viene para que la persona la revise; la primera vez queda sin responder. */
+  function proponAdscripcion(datos, persona) {
+    const anterior = APD.adscripcionAnterior(datos, persona);
+    if (!anterior || !APD.llenaAdscripcion(form, datos, anterior)) return;
+    const nota = document.querySelector('[data-adscripcion-propuesta]');
+    if (nota) {
+      nota.textContent = `Te la proponemos como la diste en tu solicitud ${anterior.folio}. Si cambiaste de trabajo, cámbiala.`;
+      nota.hidden = false;
     }
   }
 
@@ -291,6 +290,7 @@
     ponValor('carrera', s.carrera);
     ponValor('carrera_tecnica', s.carrera_tecnica);
     if (s.tipo_acreditacion === 'dictaminador') ponValor('anios_experiencia', s.anios_experiencia);
+    APD.llenaAdscripcion(form, datos, s);
 
     const docs = datos.documento.filter((d) => d.solicitud_id === s.id && d.vigente);
     const req = Object.fromEntries(datos.requisito.map((r) => [r.clave, r.nombre]));
@@ -498,10 +498,10 @@
     }
     APD.pintaSesion(document.querySelector('[data-sesion]'), persona);
     form.addEventListener('formkit:paso', () => revisionConNombres(persona));
-    pintaAdscripcion(datos, persona);
     const folio = new URLSearchParams(location.search).get('folio');
     const s = folio ? continua(datos, persona, folio) : null;
     const hayFormulario = folio ? Boolean(s) : nueva(datos, persona);
+    if (hayFormulario && !folio) proponAdscripcion(datos, persona);
     experiencia(datos);
     if (!hayFormulario) { esperaFranja(); return; }
     // Corregir y reenviar abre donde está lo que hay que corregir: el paso de documentos (D2)
