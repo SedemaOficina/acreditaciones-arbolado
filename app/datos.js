@@ -1,34 +1,22 @@
 /* datos.js · «Mi perfil» (decisiones 2026-10-15 y 2026-10-17; se carga después del núcleo y los módulos)
 
    Primero se ve lo que la persona tiene registrado, escrito: fotografía, nombre, datos de identidad (sólo lectura: los
-   corrige la Secretaría), contacto y adscripción. Cada parte que es suya de mantener tiene «Editar», que abre sus
-   preguntas en su propio formulario del estándar (form-contacto, form-adscripcion, form-foto: data-formkit="manual").
+   corrige la Secretaría) y contacto. La adscripción ya no está aquí: se responde en cada solicitud (decisión
+   2026-12-11). Cada parte que es suya de mantener tiene «Editar», que abre sus preguntas en su propio formulario del
+   estándar (form-contacto, form-foto: data-formkit="manual").
    Sólo se edita una parte a la vez; «Cancelar» la cierra sin guardar. Al guardar, la vista se actualiza y lo dice.
    La fotografía se cambia sólo mientras la Secretaría no la haya confirmado. En la versión de prueba se muestra la que
    se cargó al crear la cuenta o al cambiarla aquí (guardada sólo en este navegador, app/archivos-prueba.js); de las
-   personas ficticias no hay imagen y se ven sus iniciales.
-   «?volver=solicitud.html?folio=…» ofrece regresar a la misma solicitud, con su folio, y el enlace de arriba lo dice
-   («Volver a tu solicitud»; auditoría 2026-10-18, B6). */
+   personas ficticias no hay imagen y se ven sus iniciales. (El regreso a la solicitud con «?volver=», de la auditoría
+   2026-10-18, B6, se quitó con la adscripción: la solicitud ya no manda a «Mi perfil».) */
 (function () {
   'use strict';
   const { el } = APD;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const avisa = (c) => APD.avisa(c);
-  const SECCIONES = ['foto', 'contacto', 'adscripcion'];
+  const SECCIONES = ['foto', 'contacto'];
   const formDe = (k) => document.getElementById(`form-${k}`);
-
-  // Regreso: sólo a una pantalla de este sitio, con su consulta; el rótulo dice a dónde lleva (B6)
-  const volverA = APD.destinoPropio(new URLSearchParams(location.search).get('volver'));
-  const aSolicitud = /^solicitud\.html/.test(volverA);
-  const textoVolver = aSolicitud ? 'Volver a tu solicitud' : volverA ? 'Volver' : '';
-  if (volverA) {
-    for (const a of $$('[data-volver]')) {
-      a.setAttribute('href', volverA);
-      const t = Array.from(a.childNodes).find((n) => n.nodeType === 3 && n.textContent.trim());
-      if (t) t.textContent = textoVolver;
-    }
-  }
 
   function nacimientoDe(curp) {
     const aa = Number(curp.slice(4, 6));
@@ -36,37 +24,13 @@
     return `${siglo + aa}-${curp.slice(6, 8)}-${curp.slice(8, 10)}`;
   }
 
-  /* ----- Llenar cada formulario con lo vigente (lo inverso de APD.adscripcionDe) ----- */
+  /* ----- Llenar el formulario de contacto con lo vigente ----- */
   function llenaContacto(p) {
     const f = formDe('contacto');
     for (const [id, v] of [['correo', p.correo], ['correo2', p.correo], ['telefono', p.telefono]]) {
       const c = $(`#${id}`, f); c.value = v == null ? '' : String(v); avisa(c);
     }
   }
-  function llenaAdscripcion(datos, p) {
-    const f = formDe('adscripcion');
-    const marca = (nombre, valor) => { const r = $(`input[name="${nombre}"][value="${valor}"]`, f); if (r && !r.checked) { r.checked = true; avisa(r); } };
-    const pon = (id, valor) => { const c = $(`#${id}`, f); if (c) { c.value = valor == null ? '' : String(valor); avisa(c); } };
-    if (!p.adscripcion) return;
-    if (p.adscripcion === 'independiente') { marca('adscrito', 'no'); return; }
-    marca('adscrito', 'si');
-    marca('tipo_adscripcion', p.adscripcion);
-    const org = p.organizacion_id ? datos.organizacion.find((o) => o.id === p.organizacion_id) : null;
-    const nombre = org ? org.nombre : (p.organizacion_nombre || '');
-    const clave = org && org.clave ? org.clave : '';
-    if (p.adscripcion === 'privada') pon('empresa_nombre', nombre);
-    else if (p.adscripcion === 'alcaldia') pon('alcaldia', clave);
-    else if (p.adscripcion === 'educativa') {
-      if (['unam', 'chapingo'].includes(clave)) marca('institucion_educativa', clave);
-      else { marca('institucion_educativa', 'otro'); pon('institucion_educativa_otra', nombre); }
-    } else if (p.adscripcion === 'dependencia_federal') {
-      if (clave === 'cfe') marca('dependencia_federal', 'cfe');
-      else { marca('dependencia_federal', 'otro'); pon('dependencia_federal_otra', nombre); }
-    } else if (['sobse', 'sedema', 'paot'].includes(clave)) marca('dependencia_cdmx', clave);
-    else if (clave.startsWith('sedema_')) { marca('dependencia_cdmx', 'sedema'); marca('direccion_sedema', clave.replace('sedema_', '')); }
-    else { marca('dependencia_cdmx', 'otro'); pon('dependencia_cdmx_otra', nombre); }
-  }
-
   /* ----- Vista: lo registrado, escrito ----- */
   let urlFoto = '';
   function pintaFoto(datos, p) {
@@ -108,10 +72,6 @@
       ['Correo electrónico', p.correo || 'Sin registrar'],
       ['Teléfono', p.telefono || 'Sin registrar']
     ]));
-    // Rótulo y valor, como los demás datos de «Mi perfil» (2026-10-18)
-    const ads = APD.adscripcionPares(datos, p);
-    $('[data-vista="adscripcion"]').replaceChildren(ads.length ? APD.datosLista(ads)
-      : el('p', { class: 'perfil-valor', texto: 'Sin indicar. Presiona «Editar» para decir si trabajas para alguien.' }));
     pintaFoto(datos, p);
   }
 
@@ -120,7 +80,6 @@
     for (const otra of SECCIONES) if (otra !== k) cierra(otra);
     const p = APD.personaDeSesion(datos);
     if (k === 'contacto') llenaContacto(p);
-    if (k === 'adscripcion') llenaAdscripcion(datos, p);
     const f = formDe(k);
     f.hidden = false;
     const vista = $(`[data-vista="${k}"]`);
@@ -146,9 +105,8 @@
      2026-10-17; antes salía sin icono) */
   function guardado(k, [titulo, texto]) {
     const caja = $(`[data-guardado="${k}"]`);
-    const extra = volverA ? [el('p', {}, [el('a', { href: volverA, texto: textoVolver })])] : [];
     // La caja ya es el aviso (div.aviso-ok con role=status): FormKit.aviso lo pinta ahí, con su icono, y lo muestra
-    FormKit.aviso(caja, { tono: 'ok', titulo, texto: [texto].concat(extra) });
+    FormKit.aviso(caja, { tono: 'ok', titulo, texto: [texto] });
     caja.hidden = false;
   }
 
@@ -156,12 +114,11 @@
     const p = APD.requiereSesion(datos);
     if (!p) return;
     // Lo último guardado: «Editar» propone esto, no lo de la primera carga (auditoría «intentar romperlo», F1 6: el correo
-    // y la adscripción regresaban en silencio a los anteriores)
+    // regresaba en silencio al anterior)
     let actuales = datos;
     pinta(datos, p);
     const TEXTOS = {
       contacto: ['Se guardó tu contacto', ''],
-      adscripcion: ['Se guardó tu adscripción', 'Tus próximas solicitudes se envían con ella.'],
       foto: ['Se guardó tu nueva fotografía', 'Se confirma en tu cita de cotejo.']
     };
     for (const k of SECCIONES) {

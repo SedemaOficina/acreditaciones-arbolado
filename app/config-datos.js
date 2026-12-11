@@ -1,15 +1,14 @@
 /* =========================================================
    config-datos.js · Guardado de «Mi perfil» (decisiones 2026-10-15 y 2026-10-17)
 
-   La página tiene un formulario por parte: contacto, adscripción y fotografía. app/datos.js arranca cada uno a
+   La página tiene un formulario por parte: contacto y fotografía (la adscripción se responde en cada solicitud desde el
+   2026-12-11). app/datos.js arranca cada uno a
    mano (data-formkit="manual") y le pasa APD_PERFIL.guarda(parte, payload, { signal }).
    El envío es una SIMULACIÓN: guarda los cambios sólo en este navegador (app/archivos-prueba.js; APD.cargar los
    aplica encima de los datos ficticios), también la fotografía nueva. En la
    etapa 3 se sustituye por la API, que vuelve a validar cada parte con codigo/servidor/validar.mjs y su esquema
-   (db/esquemas-formularios/perfil-contacto.json, perfil-adscripcion.json, perfil-foto.json) y actualiza
-   apd.solicitante: correo y teléfono; adscripción (convertida con el mismo criterio que APD.adscripcionDe; la base
-   registra el cambio en la bitácora); la fotografía entra a apd.fotografia (la base la rechaza si ya está
-   confirmada).
+   (db/esquemas-formularios/perfil-contacto.json, perfil-foto.json) y actualiza apd.solicitante: correo y teléfono;
+   la fotografía entra a apd.fotografia (la base la rechaza si ya está confirmada).
    ?simular=error | limite | lento muestra cada pantalla de fallo.
    ========================================================= */
 window.APD_PERFIL = {
@@ -39,11 +38,10 @@ window.APD_PERFIL = {
           }
           // Si el navegador no lo guarda (modo privado, almacenamiento bloqueado o lleno), se dice y no se da por guardado
           // (auditoría «intentar romperlo», F4 A8: «Se guardó tu contacto» con el teléfono anterior debajo)
-          const QUE = { contacto: 'tu contacto', adscripcion: 'tu adscripción', foto: 'tu fotografía' };
+          const QUE = { contacto: 'tu contacto', foto: 'tu fotografía' };
           const noGuardo = () => mal(APD.noGuardo('No se guardó', QUE[parte] || 'tus cambios'));
           const foto = parte === 'foto' ? (payload.archivos || []).find((a) => a.campo === 'foto' && a.blob) : null;
           if (parte === 'contacto' && !P.guardaPerfil(p.id, { correo: d.correo, telefono: d.telefono })) return noGuardo();
-          if (parte === 'adscripcion' && !P.guardaPerfil(p.id, APD.adscripcionDe(datos, d))) return noGuardo();
           // La fotografía primero y después la marca de «fotografía nueva»: sin la fotografía guardada, no queda la marca
           if (foto) guarda = P.guardaFoto(p.curp, foto);
           return guarda.then(() => {

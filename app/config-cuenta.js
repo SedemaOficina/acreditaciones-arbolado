@@ -12,8 +12,8 @@
    identidad: la identidad la confirma la identificación oficial en el
    cotejo presencial y, si se decide, la consulta a RENAPO [pendiente].
 
-   Adscripción: la API la convierte con el mismo criterio que APD.adscripcionDe (clave del catálogo o nombre
-   escrito) y la guarda en apd.solicitante. El sexo no se recibe: la base lo toma de la CURP.
+   La cuenta no pide adscripción (decisión 2026-12-11): se responde en cada solicitud. El sexo no se recibe: la base
+   lo toma de la CURP.
 
    Respuestas del servidor que la pantalla ya contempla:
      · CURP con cuenta activa      → rechazo con mensaje (no se crea otra);
@@ -73,7 +73,7 @@ window.FORMKIT_OPCIONES = {
           // navegador, para entrar otra vez, verla en «Mi perfil» y en la revisión del personal (app/archivos-prueba.js)
           const id = existente ? existente.id : `prueba:${d.curp}`;
           const persona = Object.assign(existente ? {} : { nombre: d.nombre, primer_apellido: d.primer_apellido, segundo_apellido: d.segundo_apellido || null, sexo: d.curp[10] },
-            { correo: d.correo, telefono: d.telefono }, APD.adscripcionDe(datos, d));
+            { correo: d.correo, telefono: d.telefono });
           const foto = (payload.archivos || []).find((a) => a.campo === 'foto' && a.blob);
           const P = typeof APD_ARCHIVOS_PRUEBA !== 'undefined' ? APD_ARCHIVOS_PRUEBA : null;
           // Si el navegador no deja guardar (modo privado, almacenamiento bloqueado), se dice ahora: si no, la cuenta parece

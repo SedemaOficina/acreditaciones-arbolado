@@ -238,7 +238,6 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .perfil-quien p { margin: 0; }
 .perfil-nombre { font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); overflow-wrap: anywhere; }
 .perfil-guardado { width: 100%; text-align: start; margin-block-start: var(--e-4); }
-.perfil-valor { margin: 0; font-weight: var(--peso-medio); }
 .perfil-form { width: 100%; text-align: start; }
 .perfil-seccion-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--e-2) var(--e-3); margin-block-end: var(--e-3); }
 .perfil-seccion-cabeza .titulo-bloque { margin-block: 0; }

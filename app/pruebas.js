@@ -435,7 +435,7 @@
           const id = `prueba:${n.curp}`;
           APD_ARCHIVOS_PRUEBA.guardaCuenta({ curp: n.curp, id, contrasena: APD.CONTRASENA_FICTICIA,
             persona: { nombre: n.nombre.toLocaleUpperCase('es-MX'), primer_apellido: n.primer.toLocaleUpperCase('es-MX'), segundo_apellido: n.segundo.toLocaleUpperCase('es-MX'),
-              sexo: n.sexo, correo: correoDe(n.curp), telefono: '0000000099', adscripcion: 'independiente', organizacion_id: null, organizacion_nombre: '' } })
+              sexo: n.sexo, correo: correoDe(n.curp), telefono: '0000000099' } })
             .then(() => { if (!APD.guardaSesion({ id })) return di(APD.textoNoGuardo('la sesión de prueba')); location.href = 'tramites.html'; return null; },
               () => di(APD.textoNoGuardo('la persona nueva')));
         }))
