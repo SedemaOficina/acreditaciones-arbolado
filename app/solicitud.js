@@ -29,9 +29,10 @@
   /* Lo que ya está cargado en la solicitud que se continúa, por campo (data-campo) */
   const previos = new Map();
 
-  /* Marca una opción y deshabilita las demás (no aplican al caso de la persona). */
+  /* Marca una opción y oculta las demás: no aplican al caso de la persona (revelado progresivo, 11/12/2026: antes se veían
+     deshabilitadas). Se deshabilitan también, para que no viajen ni las tome la validación. */
   function fija(nombre, valor) {
-    for (const r of radios(nombre)) { r.disabled = r.value !== valor; r.checked = r.value === valor; }
+    for (const r of radios(nombre)) { r.disabled = r.value !== valor; r.checked = r.value === valor; r.closest('label').hidden = r.value !== valor; }
     const elegido = radios(nombre).find((r) => r.checked);
     if (elegido) avisa(elegido);
   }

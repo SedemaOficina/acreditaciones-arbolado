@@ -124,7 +124,8 @@
       : !prueba && conHuecos ? `Primero capture en «Asistencia» los días del curso que faltan; después pase lista aquí: esta lista es la asistencia ${deUltimo}.`
         : `Esta lista es la asistencia ${deUltimo}. ${como}${fueraDeDia ? ' Versión de prueba: hoy no es ese día, pero puede pasar lista para probar.' : ''}`;
     // Fuera del sistema de prueba no se pasa lista otro día ni con días sin capturar
-    if (!prueba && (fueraDeDia || conHuecos)) { $('[data-tabla]').hidden = true; $('[data-imprimir]').hidden = true; }
+    const sinLista = !prueba && (fueraDeDia || conHuecos);
+    if (sinLista) $('[data-tabla]').hidden = true;
     const filas = G.personas(datos, g);
     // Códigos repuestos hace poco (inscripción → hora), para señalarlos en su fila
     const recientes = {};
@@ -170,13 +171,13 @@
         const persona = el('td', {}, [el('div', { class: 'examen-persona-fila' }, [foto, el('div', {}, [el('span', { class: 'examen-nombre', texto: nombre }), el('span', { class: 'examen-nota mono', texto: f.solicitud.folio })])])]);
         const asistencia = el('td', {}, [document.createTextNode(f.anteriores ? `${f.previos} de ${f.anteriores} ${f.anteriores === 1 ? 'día anterior' : 'días anteriores'}` : 'Curso de un día')]);
         let paseLista = el('td', { class: 'texto-gris', texto: '—' });
-        let avance = el('td', { class: 'texto-gris', texto: '—' });
+        let avance = el('td', { class: 'texto-gris', 'data-col-avance': '', texto: '—' });
         const acciones = el('td', { class: 'examen-acciones-fila' });
         if (f.examen && !r) {
           // Ya tiene su calificación capturada: no se le pasa lista ni se le da código (C 2.5)
           paseLista = el('td', {}, [estado(`${decimal(f.examen.calificacion)} · calificación registrada`, Number(f.examen.calificacion) >= Number(c.calificacion_minima) ? 'ok' : 'error')]);
           cuenta.registradas += 1;
-          avance = el('td', { class: 'texto-gris', texto: 'Ya presentó el examen' });
+          avance = el('td', { class: 'texto-gris', 'data-col-avance': '', texto: 'Ya presentó el examen' });
         } else if (!f.puede) {
           asistencia.append(el('span', { class: 'examen-nota' }, [estado('Sin derecho a examen', 'error')]), el('span', { class: 'examen-nota', texto: `Necesita ${f.minimo} de ${f.dias} días` }));
         } else if (!l) {
@@ -226,7 +227,7 @@
             // La computadora en que está abierto no puede leer en voz alta (ajustes del equipo, 25/10/2026: lectura en voz alta)
             if (r.voz === false && ['sin_empezar', 'contestando'].includes(r.situacion)) partes.push(el('span', { class: 'examen-nota examen-nota-alerta', texto: 'Esta computadora no puede leer en voz alta' }));
             if (r.otro_equipo && r.situacion !== 'terminado') partes.push(el('span', { class: 'examen-nota examen-nota-alerta', texto: `Su código se intentó abrir en otra computadora ${veces(r.otro_equipo)}` }));
-            avance = el('td', {}, [el('div', { class: 'examen-avance-celda' }, partes)]);
+            avance = el('td', { 'data-col-avance': '' }, [el('div', { class: 'examen-avance-celda' }, partes)]);
             if (['sin_empezar', 'contestando'].includes(r.situacion)) {
               acciones.append(
                 el('button', { type: 'button', class: 'btn-enlace', 'data-accion': 'reponer', 'data-ins': id, 'aria-label': `Reponer el código de ${nombre}`, texto: 'Reponer código' }),
@@ -264,6 +265,13 @@
       $('[data-cuenta-corta]').replaceChildren(...corta.flatMap(([v, t], i) => [i ? document.createTextNode(' · ') : null,
         el('span', { class: 'cuenta-corta-dato' }, [el('strong', { texto: String(v) }), document.createTextNode(` ${t}`)])]).filter(Boolean),
       document.createTextNode(' · '), el('span', { class: 'cuenta-corta-dato', texto: `de ${conDerecho} con derecho` }));
+      /* Revelado progresivo (revisión del 11/12/2026): «Avance», los pasos del examen e «Imprimir los códigos» aparecen con la
+         primera persona presente (o con quien ya lo presentó); antes no hay códigos ni avance que seguir. */
+      const conExamen = cuenta.presentes > 0;
+      const conAvance = conExamen || cuenta.registradas > 0;
+      for (const x of document.querySelectorAll('[data-col-avance]')) x.hidden = !conAvance;
+      $('[data-despues-lista]').hidden = !conExamen;
+      $('[data-imprimir]').hidden = sinLista || !conExamen;
       $('[data-todos]').hidden = !(cuenta.derecho && !cuenta.porLista && cuenta.presentes && cuenta.terminaron + cuenta.suspendidas === cuenta.presentes);
 
       if (enfocado) {
