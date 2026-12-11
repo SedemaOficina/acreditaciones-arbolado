@@ -1,18 +1,16 @@
 /* =========================================================
    pruebas.js · Menú de pruebas (sólo en la versión de prueba)
 
-   Un botón fijo abre un panel con cinco bloques, siempre en el mismo orden
-   (maqueta aprobada el 2026-10-16, maquetas/menu-pruebas/):
-     1. Estás como: quién eres, qué caso es y en qué pantalla estás; «Salir».
-     2. En esta pantalla: sólo lo que sirve aquí (llenar con datos ficticios,
-        ir al paso, cómo responde el envío, llenar «Entrar» con un caso,
-        crear la cuenta con una CURP del registro anterior). Si nada aplica,
-        el bloque no aparece.
-     3. Entrar como: los casos de prueba con nombre (app/casos-prueba.js),
-        agrupados por etapa del trámite, y el personal de la Secretaría.
-     4. Ir a otra pantalla: agrupadas por quién la usa.
-     5. Ajustes de la prueba: preguntas obligatorias, lo guardado en este
-        navegador y «Empezar de cero».
+   Un botón fijo abre un panel con una sola vista a la vez (menú simplificado, decisión de Liber del 11/12/2026,
+   maqueta en maquetas/menu-pruebas-simple/; sustituye a la de cinco bloques del 2026-10-16 y al «¿Quién?» /
+   «¿En qué momento?» del 2026-10-18):
+     · Estás como: quién eres y qué caso es; «Salir». Siempre arriba.
+     · En esta pantalla (sólo si algo aplica): «Llenar con datos ficticios», «Ir al paso» con fichas numeradas,
+       la casilla «Saltar las preguntas obligatorias» y las acciones propias de la pantalla.
+     · ¿Qué quieres probar?: «Ir a una etapa del trámite», en tres pasos numerados (1. etapa, 2. situación,
+       3. entrar), y «Entrar como personal de la Secretaría», por papel.
+     · Más opciones de prueba (plegado): cómo responde el envío, abrir cualquier pantalla y lo guardado en este
+       navegador; al lado, «Empezar de cero».
 
    Sólo aparece si la página tiene la franja de entorno de pruebas y el
    archivo VERSION es 0.N. Desaparece al pasar al SIA (versión 1): ahí se
@@ -246,16 +244,30 @@
     const acciones = (...b) => el('div', { class: 'menu-pruebas-acciones' }, b.filter(Boolean));
     const ayuda = (texto) => el('p', { class: 'menu-pruebas-ayuda', texto });
     const rotulo = (texto) => el('p', { class: 'menu-pruebas-rotulo', texto });
-    const grupos = APD_CASOS_PRUEBA.lista(datos);
-    const casos = grupos.flatMap((g) => g.casos);
+    const TONO_NUM = { ok: 'menu-pruebas-num menu-pruebas-num-ok', pend: 'menu-pruebas-num menu-pruebas-num-pend' };
+    const num = (n, tono) => el('span', { class: TONO_NUM[tono] || 'menu-pruebas-num', 'aria-hidden': 'true', texto: String(n) });
+    /* Una tarea: tarjeta que se toca completa (título, ayuda y flecha) */
+    const tarea = (n, titulo, texto, accion, extra, datosAttr) => {
+      const b = el('button', Object.assign({ type: 'button', class: 'menu-pruebas-tarea' }, datosAttr || {}), [
+        n == null ? el('span', {}) : num(n),
+        el('span', {}, [el('strong', { texto: titulo }), texto ? el('span', { class: 'menu-pruebas-ayuda', texto }) : null].filter(Boolean)),
+        el('span', { class: 'menu-pruebas-flecha', 'aria-hidden': 'true', texto: extra || '›' })
+      ]);
+      b.addEventListener('click', accion);
+      return el('li', {}, [b]);
+    };
+    const tareas = (lis) => el('ul', { class: 'menu-pruebas-tareas' }, lis);
+    const etapas = APD_CASOS_PRUEBA.porEtapa(datos);
+    const papeles = APD_CASOS_PRUEBA.personal(datos);
+    const casos = APD_CASOS_PRUEBA.lista(datos).flatMap((g) => g.casos);
 
-    /* 1 · Estás como */
+    /* Estás como */
     const sesion = APD.leeSesion();
     const enPersonal = DEL_PERSONAL.includes(pagina);
     const persona = sesion && sesion.id ? datos.solicitante.find((p) => p.id === sesion.id) : null;
-    // El caso elegido en «Entrar como» se recuerda en esta pestaña: dos casos pueden usar a la misma persona y el menú
-    // decía el primero (auditoría «intentar romperlo», F4 B1); en «Crea tu cuenta» de una persona del registro anterior,
-    // el caso sale de ?migrada= (F4 B2)
+    // El caso elegido se recuerda en esta pestaña: dos casos pueden usar a la misma persona y el menú decía el primero
+    // (auditoría «intentar romperlo», F4 B1); en «Crea tu cuenta» de una persona del registro anterior, el caso sale de
+    // ?migrada= (F4 B2)
     const casoGuardado = (() => { try { return sessionStorage.getItem(CASO); } catch (e) { return null; } })();
     const elegido = casos.find((c) => c.clave === casoGuardado);
     const migrada = pagina === 'cuenta.html' ? new URLSearchParams(location.search).get('migrada') : null;
@@ -270,17 +282,124 @@
       : pagina === 'examen.html' ? 'persona en el salón de cómputo (entra con su código, sin cuenta)'
       : enPersonal ? `${APD_PERSONAL_NOMBRE()} · personal, ${['citas.html', 'cotejo.html'].includes(pagina) ? 'citas de cotejo' : ['grupos.html', 'programar.html', 'grupo.html'].includes(pagina) ? 'grupos del curso' : pagina === 'material-personal.html' ? 'material de estudio' : pagina === 'ventanilla.html' ? 'consulta de trámites' : 'revisión documental'}`
       : persona ? `${APD.nombreCompleto(persona)} · persona solicitante${persona.de_prueba ? ' (cuenta creada en la prueba)' : ''}` : 'nadie (sin sesión)';
+    const etapaActual = actual && !enPersonal ? APD_CASOS_PRUEBA.etapaDe(actual.clave) : null;
     const ahora = el('div', { class: 'menu-pruebas-ahora' }, [
       el('div', { class: 'menu-pruebas-fila' }, [
         el('p', {}, [el('strong', { texto: 'Estás como: ' }), document.createTextNode(quien)]),
         enPersonal || sesion ? boton('Salir', () => { APD.cierraSesion(); location.href = 'index.html'; }, 'btn-enlace') : null
       ].filter(Boolean)),
-      ayuda(actual && actual.clave !== 'personal' ? `Caso: ${actual.texto}.` : 'Dónde estás en el trámite: en la franja de arriba de la página.')
-    ]);
+      actual && actual.clave !== 'personal' ? ayuda(`Caso: ${actual.texto}${etapaActual ? ` (etapa ${etapaActual}, ${etapas[etapaActual - 1].titulo})` : ''}.`) : null
+    ].filter(Boolean));
 
-    /* 2 · En esta pantalla: sólo lo que aplica */
+    /* Entrar con un caso: la sesión de su persona, su pantalla o «Crea tu cuenta» llenada con su CURP */
+    function entra(c) {
+      try { sessionStorage.setItem(CASO, c.clave); } catch (e) { /* sin almacenamiento: el menú dice el primer caso de la persona */ }
+      if (c.pantalla) { location.href = c.pantalla; return; }
+      // Del registro anterior, sin cuenta: «Crea tu cuenta» llenada con su CURP
+      if (c.migrada) { APD.cierraSesion(); location.href = `cuenta.html?migrada=${encodeURIComponent(c.persona.id)}`; return; }
+      // Si el navegador no deja guardar la sesión, se dice: «Mis trámites» mandaría a «Entrar» sin decir por qué (F4 M1)
+      if (c.clave !== 'nueva') { if (!APD.guardaSesion({ id: c.persona.id })) { di(APD.textoNoGuardo('la sesión de prueba')); return; } location.href = 'tramites.html'; return; }
+      // Persona nueva: se le crea una cuenta de prueba (con la contraseña común de prueba), guardada en este navegador.
+      // Sin la regla de la CURP (validaciones.config.js) no hay CURP y no se crea (A 8.3)
+      const n = personaNueva();
+      if (!n.curp) { di('En esta pantalla no se puede crear la persona nueva: ve a «Inicio» y vuelve a intentarlo.'); return; }
+      const id = `prueba:${n.curp}`;
+      APD_ARCHIVOS_PRUEBA.guardaCuenta({ curp: n.curp, id, contrasena: APD.CONTRASENA_FICTICIA,
+        persona: { nombre: n.nombre.toLocaleUpperCase('es-MX'), primer_apellido: n.primer.toLocaleUpperCase('es-MX'), segundo_apellido: n.segundo.toLocaleUpperCase('es-MX'),
+          sexo: n.sexo, correo: correoDe(n.curp), telefono: '0000000099' } })
+        .then(() => { if (!APD.guardaSesion({ id })) return di(APD.textoNoGuardo('la sesión de prueba')); location.href = 'tramites.html'; return null; },
+          () => di(APD.textoNoGuardo('la persona nueva')));
+    }
+
+    /* ── Vistas: una a la vez dentro del diálogo (revelado progresivo) ── */
+    const vista = el('div', { class: 'menu-pruebas-vista' });
+    const muestra = (hijos, foco) => {
+      vista.replaceChildren(...hijos.filter(Boolean));
+      di('');
+      const f = foco ? vista.querySelector(foco) : null;
+      (f || vista.querySelector('h3, button')).focus({ preventScroll: true });
+      dialogo.scrollTop = 0;
+    };
+    const barra = (k) => el('ol', { class: 'menu-pruebas-barra', 'aria-label': 'Pasos para ir a una etapa' }, ['Etapa', 'Situación', 'Entrar'].map((t, i) =>
+      el('li', { 'aria-current': i === k ? 'step' : null }, [num(i + 1, i < k ? 'ok' : i === k ? '' : 'pend'), document.createTextNode(t)])));
+    const titulo = (texto) => el('h3', { class: 'menu-pruebas-subtitulo', tabindex: '-1', texto });
+
+    /* Paso 1: la etapa */
+    function vistaEtapas() {
+      muestra([
+        boton('‹ Volver', vistaInicio, 'btn-enlace menu-pruebas-volver'),
+        barra(0),
+        el('section', { class: 'menu-pruebas-seccion' }, [
+          titulo('1. ¿A qué etapa del trámite quieres ir?'),
+          ayuda('Son las mismas fases de la franja de arriba de cada pantalla.'),
+          tareas(etapas.filter((e) => e.casos.length).map((e) => tarea(e.n, e.titulo, null, () => vistaSituaciones(e),
+            `${e.casos.length === 1 ? '1 situación' : `${e.casos.length} situaciones`} ›`, { 'data-etapa': String(e.n), 'aria-current': e.n === etapaActual ? 'true' : null })))
+        ])
+      ], 'h3');
+    }
+    /* Pasos 2 y 3: la situación y entrar */
+    const textoEntrar = (c) => (c.clave === 'nueva' ? 'Entrar como persona nueva' : c.migrada ? `Crear la cuenta de ${APD.nombreCompleto(c.persona)}` : `Entrar como ${APD.nombreCompleto(c.persona)}`);
+    const ayudaEntrar = (c) => (c.clave === 'nueva' ? 'Crea una cuenta de prueba y te lleva a «Mis trámites».' : c.migrada ? 'Abre «Crea tu cuenta» llenada con su CURP: al crearla se ven sus acreditaciones anteriores.' : 'Te lleva a «Mis trámites» con su sesión abierta.');
+    function vistaSituaciones(e) {
+      const inicial = e.casos.find((c) => actual && c.clave === actual.clave) || e.casos[0];
+      const entrar = boton('', () => {
+        const marcado = vista.querySelector('input[name="menu-pruebas-caso"]:checked');
+        const c = marcado && e.casos.find((x) => x.clave === marcado.value);
+        if (!c) { di('Elige una situación.'); return; }
+        entra(c);
+      }, 'btn btn-primario');
+      entrar.setAttribute('data-entrar', '');
+      const nota = ayuda('');
+      const pinta = (c) => { entrar.textContent = textoEntrar(c); nota.textContent = ayudaEntrar(c); };
+      const opciones = e.casos.map((c) => {
+        const r = el('input', { type: 'radio', name: 'menu-pruebas-caso', value: c.clave, id: `menu-pruebas-caso-${c.clave}`, checked: c === inicial ? '' : null });
+        r.addEventListener('change', () => pinta(c));
+        // Del registro anterior: cómo están sus acreditaciones, como las ve el personal
+        const acs = c.migrada ? APD.acreditacionesDe(datos, c.persona).map((a) => `${APD.TIPOS[a.tipo_acreditacion]} ${APD.vigencia(APD.situacion(datos, a), { personal: true }).texto.toLowerCase()}`).join('; ') : '';
+        return el('label', { class: 'menu-pruebas-situacion', for: r.id }, [r,
+          el('span', { class: 'menu-pruebas-situacion-texto' }, [
+            el('strong', { texto: c.texto }),
+            el('span', { class: 'menu-pruebas-quien' }, [el('span', { class: 'menu-pruebas-tipo', texto: c.tipo }),
+              document.createTextNode(c.persona ? ` ${APD.nombreCompleto(c.persona)}${acs ? ` · ${acs}` : ''}` : ' Se crea al entrar')]),
+            el('span', { class: 'menu-pruebas-ayuda', texto: `Qué puedes probar: ${c.prueba}` })
+          ])]);
+      });
+      pinta(inicial);
+      muestra([
+        boton('‹ Cambiar de etapa', vistaEtapas, 'btn-enlace menu-pruebas-volver'),
+        barra(1),
+        el('section', { class: 'menu-pruebas-seccion' }, [
+          titulo(`2. Etapa ${e.n}, ${e.titulo}: ¿qué situación?`),
+          el('fieldset', { class: 'menu-pruebas-situaciones' }, [el('legend', { class: 'solo-lector', texto: 'Situación' }), ...opciones])
+        ]),
+        el('section', { class: 'menu-pruebas-seccion' }, [el('h3', { class: 'menu-pruebas-subtitulo', texto: '3. Entrar' }), acciones(entrar), nota])
+      ], 'h3');
+    }
+    /* El personal, por papel: un toque y entra */
+    function vistaPersonal() {
+      muestra([
+        boton('‹ Volver', vistaInicio, 'btn-enlace menu-pruebas-volver'),
+        el('section', { class: 'menu-pruebas-seccion' }, [
+          titulo('¿Qué tarea del personal quieres probar?'),
+          ayuda('Cada una abre su pantalla con el perfil que le toca.'),
+          ...papeles.map((g) => el('div', { class: 'menu-pruebas-papel' }, [
+            el('h4', { class: 'menu-pruebas-grupo', texto: g.grupo }),
+            tareas(g.casos.map((c) => tarea(null, c.texto, c.prueba, () => entra(c), null, { 'data-caso': c.clave, 'aria-current': actual && actual.clave === c.clave ? 'true' : null })))
+          ]))
+        ])
+      ], 'h3');
+    }
+
+    /* Inicio: en esta pantalla y ¿qué quieres probar? */
     const aqui = [];
-    if (form && LLENA.includes(pagina)) aqui.push(acciones(boton('Llenar con datos ficticios', () => di(llena(datos)))));
+    if (form && (LLENA.includes(pagina) || pagina === 'entrar.html')) {
+      aqui.push(acciones(boton('Llenar con datos ficticios', () => {
+        if (pagina !== 'entrar.html') { di(llena(datos)); return; }
+        // «Entrar»: CURP y contraseña de una persona con trámite, para probar la pantalla misma
+        const c = casos.find((x) => x.clave === 'obs-poda') || casos.find((x) => x.persona && !x.migrada);
+        di(llenaEntrar(c.persona));
+      }, 'btn btn-primario')));
+    }
     /* Un grupo confirmado (grupo.html): la fecha simulada no avanza, así que nunca llegaría a su primer día. Aquí se
        inicia hoy, como lo permitiría la base (archivos-prueba.js, evento «iniciar»; auditoría 2026-10-18, B5). */
     if (pagina === 'grupo.html' && typeof APD_PERSONAL !== 'undefined') {
@@ -302,83 +421,42 @@
         Promise.resolve().then(hace).then((m) => di(m || 'Listo.'), () => di('No se pudo hacer en este navegador.'));
       }))));
     }
-    if (form && pagina === 'cuenta.html') {
-      const migradas = APD_CASOS_PRUEBA.migradas(datos);
-      if (migradas.length) {
-        const sel = el('select', { class: 'control control-select', id: 'menu-pruebas-migrada' },
-          [el('option', { value: '', texto: 'Elige una persona' }), ...migradas.map((m) => {
-            const acs = APD.acreditacionesDe(datos, m).map((a) => `${APD.TIPOS[a.tipo_acreditacion]} ${APD.vigencia(APD.situacion(datos, a), { personal: true }).texto.toLowerCase()}`).join('; ');
-            return el('option', { value: m.id, texto: `${APD.nombreCompleto(m)} — ${acs}` });
-          })]);
-        aqui.push(el('div', { class: 'menu-pruebas-campo' }, [
-          el('label', { class: 'etiqueta', for: 'menu-pruebas-migrada', texto: 'Crear la cuenta de alguien del registro anterior' }),
-          el('div', { class: 'select' }, [sel])
-        ]), acciones(boton('Llenar con su CURP', () => {
-          const m = migradas.find((x) => x.id === sel.value);
-          di(m ? llenaMigrada(m) : 'Elige una persona.');
-        })), ayuda('Todavía no tienen cuenta: al crearla con su CURP se activa y se ven sus acreditaciones anteriores.'));
-      }
-    }
-    if (form && pagina === 'entrar.html') {
-      const sel = selectCasos('menu-pruebas-llenar', grupos, (c) => c.persona && !c.migrada, '', true);
-      aqui.push(el('div', { class: 'menu-pruebas-campo' }, [
-        el('label', { class: 'etiqueta', for: 'menu-pruebas-llenar', texto: 'Llenar con un caso de prueba' }),
-        el('div', { class: 'select' }, [sel])
-      ]), acciones(boton('Llenar CURP y contraseña', () => {
-        const c = casos.find((x) => x.clave === sel.value);
-        di(c ? llenaEntrar(c.persona) : 'Elige un caso.');
-      })), ayuda('Llena el formulario y te deja presionar «Entrar», para probar la pantalla misma. Para entrar directo, usa «Entrar como».'));
-    }
     if (form && form.querySelector('section[data-paso]')) {
       const pasos = Array.from(form.querySelectorAll('section[data-paso]'));
-      aqui.push(rotulo('Ir al paso'), acciones(...pasos.map((p, k) =>
-        boton(`${k + 1}. ${p.dataset.titulo}`, async () => { const m = await irAlPaso(k); if (m) di(m); else dialogo.close(); }))));
+      const enCurso = pasos.findIndex((p) => !p.hidden);
+      aqui.push(rotulo('Ir al paso'), el('ul', { class: 'menu-pruebas-pasos' }, pasos.map((p, k) => {
+        const b = el('button', { type: 'button', 'data-paso': String(k + 1), 'aria-current': k === enCurso ? 'step' : null, 'aria-label': `Paso ${k + 1}: ${p.dataset.titulo}` },
+          [num(k + 1, k === enCurso ? '' : 'pend'), document.createTextNode(p.dataset.titulo)]);
+        b.addEventListener('click', async () => { const m = await irAlPaso(k); if (m) di(m); else dialogo.close(); });
+        return el('li', {}, [b]);
+      })));
     }
+    /* Preguntas obligatorias: casilla, sólo donde hay preguntas obligatorias (o ya se saltaron) */
+    const conRequeridas = Boolean(form && form.querySelector('[data-requerido], [required]'));
+    if (conRequeridas || sinObligatorias) {
+      const casilla = el('input', { type: 'checkbox', id: 'menu-pruebas-sin-obligatorias', checked: sinObligatorias ? '' : null });
+      casilla.addEventListener('change', () => {
+        if (!escribe(casilla.checked)) { casilla.checked = !casilla.checked; di(APD.textoNoGuardo('este ajuste')); return; }
+        location.reload();
+      });
+      aqui.push(el('div', { class: 'menu-pruebas-casilla' }, [casilla, el('label', { for: casilla.id }, [
+        document.createTextNode('Saltar las preguntas obligatorias'),
+        el('span', { class: 'menu-pruebas-ayuda', texto: 'Sólo en esta pestaña. Los formatos y la CURP se siguen revisando.' })])]));
+    }
+
+    /* Más opciones (plegado): cómo responde el envío, cualquier pantalla y lo guardado */
+    const mas = [];
     if (form && ENVIO.includes(pagina)) {
       const modo = new URLSearchParams(location.search).get('simular') || '';
       const url = (m) => { const u = new URL(location.href); if (m) u.searchParams.set('simular', m); else u.searchParams.delete('simular'); return u.pathname.split('/').pop() + u.search; };
-      aqui.push(rotulo('Cómo responde el envío'), el('ul', { class: 'menu-pruebas-envio' }, [
+      mas.push(el('div', {}, [rotulo('Cómo responde el envío de esta pantalla'), el('ul', { class: 'menu-pruebas-envio' }, [
         ['Normal', ''], ['Falla', 'error'], ['Límite de envíos', 'limite'], ['Lento', 'lento']
-      ].map(([t, m]) => el('li', {}, [el('a', { href: url(m), texto: t, 'aria-current': m === modo ? 'true' : null })]))));
+      ].map(([t, m]) => el('li', {}, [el('a', { href: url(m), texto: t, 'aria-current': m === modo ? 'true' : null })])))]));
     }
-
-    /* 3 · Entrar como, en dos pasos (decisión 2026-10-18): «¿Quién?» y después «¿En qué momento?», con los casos de ese
-       perfil agrupados por etapa */
-    const perfiles = APD_CASOS_PRUEBA.perfiles().filter((p) => grupos.some((g) => g.perfil === p.clave));
-    const perfilInicial = actual ? APD_CASOS_PRUEBA.perfilDe(actual.clave) : enPersonal ? 'personal' : perfiles[0].clave;
-    const quienSel = el('select', { class: 'control control-select', id: 'menu-pruebas-perfil' },
-      perfiles.map((p) => el('option', { value: p.clave, texto: p.texto, selected: p.clave === perfilInicial ? '' : null })));
-    const elegir = el('select', { class: 'control control-select', id: 'menu-pruebas-persona' });
-    const queProbar = ayuda('');
-    const describe = () => { const c = casos.find((x) => x.clave === elegir.value); queProbar.textContent = c ? `Qué puedes probar: ${c.prueba}` : ''; queProbar.hidden = !c; };
-    const pintaCasos = (elegido) => {
-      const delPerfil = grupos.filter((g) => g.perfil === quienSel.value);
-      const nuevo = selectCasos('menu-pruebas-persona', delPerfil, () => true, elegido);
-      // Un perfil con un solo caso lo deja elegido
-      const unico = delPerfil.flatMap((g) => g.casos);
-      elegir.replaceChildren(...nuevo.childNodes);
-      elegir.value = unico.some((c) => c.clave === elegido) ? elegido : unico.length === 1 ? unico[0].clave : '';
-      describe();
-    };
-    quienSel.addEventListener('change', () => pintaCasos(''));
-    elegir.addEventListener('change', describe);
-    pintaCasos(actual ? actual.clave : '');
-    queProbar.classList.add('menu-pruebas-caso');
-
-    /* 5 · Ajustes de la prueba */
-    const conRequeridas = Boolean(form && form.querySelector('[data-requerido], [required]'));
-    const interruptor = conRequeridas || sinObligatorias ? el('div', { class: 'menu-pruebas-ajuste' }, [
-      el('p', {}, [el('strong', { texto: 'Preguntas obligatorias: ' }), document.createTextNode(sinObligatorias ? 'desactivadas' : 'activadas')]),
-      ayuda('Desactívalas para avanzar sin llenar; los formatos y la CURP se siguen revisando.'),
-      acciones((() => {
-        const b = boton(sinObligatorias ? 'Activar las preguntas obligatorias' : 'Desactivar las preguntas obligatorias', () => {
-          if (!escribe(!sinObligatorias)) { di(APD.textoNoGuardo('este ajuste')); return; }
-          location.reload();
-        });
-        b.setAttribute('aria-pressed', sinObligatorias ? 'true' : 'false');
-        return b;
-      })())
-    ]) : null;
+    mas.push(el('div', {}, [rotulo('Abrir cualquier pantalla'), el('div', { class: 'menu-pruebas-grupos' }, PANTALLAS.map(([grupo, lista]) => el('div', {}, [
+      el('h4', { class: 'menu-pruebas-grupo', texto: grupo }),
+      el('ul', { class: 'menu-pruebas-lista' }, lista.map(([h, t]) => el('li', {}, [el('a', { href: h, texto: t, 'aria-current': h.split('?')[0] === pagina ? 'page' : null })])))
+    ])))]));
     const cuenta = el('p', {}, [el('strong', { texto: 'Guardado en este navegador: ' }), el('span', { 'data-guardado': '', texto: '…' })]);
     // Registros guardados que la mezcla no pudo leer (auditoría «intentar romperlo», F4 A6): se dicen aquí y bajo la franja
     let danados = Number(datos.prueba_ignorados) || 0;
@@ -401,80 +479,44 @@
       });
     }
     pintaGuardado();
+    mas.push(el('div', { class: 'menu-pruebas-ajuste' }, [cuenta, ayuda('Queda en este navegador aunque lo cierres.'), acciones(borrar)]));
+    const empezar = boton('Empezar de cero', () => {
+      const A = typeof APD_ARCHIVOS_PRUEBA === 'undefined' ? null : APD_ARCHIVOS_PRUEBA;
+      const docs = A ? A.borraTodo() : Promise.resolve();
+      if (A) A.borraPestana();
+      APD.cierraSesion();
+      docs.catch(() => {}).then(() => { location.href = 'index.html'; });
+    }, 'btn-enlace');
+    // El desplegable se crea una vez y conserva si está abierto al volver al inicio
+    const masOpciones = el('details', { class: 'menu-pruebas-mas' }, [el('summary', { texto: 'Más opciones de prueba' }), el('div', { class: 'menu-pruebas-mas-int' }, mas)]);
+    const pie = el('div', { class: 'menu-pruebas-pie' }, [masOpciones, empezar,
+      ayuda('«Empezar de cero» cierra la sesión, borra lo guardado, vuelve a pedir las preguntas obligatorias y te lleva al inicio.')]);
 
-    const hijos = [
+    const textoEtapa = etapaActual ? `Ahora: etapa ${etapaActual}, ${etapas[etapaActual - 1].titulo}.` : `Entra como una persona ficticia en el momento que elijas: ${etapas.reduce((n, e) => n + e.casos.length, 0)} situaciones en ${etapas.filter((e) => e.casos.length).length} etapas.`;
+    function vistaInicio() {
+      muestra([
+        aqui.length ? seccion(`En esta pantalla: ${NOMBRES[pagina] || 'esta pantalla'}`, aqui) : null,
+        seccion('¿Qué quieres probar?', [tareas([
+          tarea(null, 'Ir a una etapa del trámite', textoEtapa, vistaEtapas, null, { 'data-tarea': 'etapa' }),
+          tarea(null, 'Entrar como personal de la Secretaría', 'Revisión, cotejo, grupos, instructor, directivo.', vistaPersonal, null, { 'data-tarea': 'personal' })
+        ])]),
+        pie
+      ]);
+    }
+
+    dialogo.append(
       el('div', { class: 'menu-pruebas-cabeza' }, [
         el('h2', { class: 'titulo-bloque', id: 'menu-pruebas-titulo', texto: 'Menú de pruebas' }),
         boton('Cerrar', () => dialogo.close(), 'btn-enlace')
       ]),
-      ahora,
-      aqui.length ? seccion('En esta pantalla', aqui) : null,
-      seccion('Entrar como', [
-        el('div', { class: 'menu-pruebas-campo' }, [
-          el('label', { class: 'etiqueta', for: 'menu-pruebas-perfil', texto: '¿Quién?' }),
-          el('div', { class: 'select' }, [quienSel])
-        ]),
-        el('div', { class: 'menu-pruebas-campo' }, [
-          el('label', { class: 'etiqueta', for: 'menu-pruebas-persona', texto: '¿En qué momento?' }),
-          el('div', { class: 'select' }, [elegir])
-        ]),
-        queProbar,
-        acciones(boton('Entrar', () => {
-          const c = casos.find((x) => x.clave === elegir.value);
-          if (!c) return di('Elige un caso.');
-          try { sessionStorage.setItem(CASO, c.clave); } catch (e) { /* sin almacenamiento: el menú dice el primer caso de la persona */ }
-          if (c.pantalla) { location.href = c.pantalla; return; }
-          // Del registro anterior, sin cuenta: «Crea tu cuenta» llenada con su CURP
-          if (c.migrada) { APD.cierraSesion(); location.href = `cuenta.html?migrada=${encodeURIComponent(c.persona.id)}`; return; }
-          // Si el navegador no deja guardar la sesión, se dice: «Mis trámites» mandaría a «Entrar» sin decir por qué (F4 M1)
-          if (c.clave !== 'nueva') { if (!APD.guardaSesion({ id: c.persona.id })) return di(APD.textoNoGuardo('la sesión de prueba')); location.href = 'tramites.html'; return; }
-          // Persona nueva: se le crea una cuenta de prueba (con la contraseña común de prueba), guardada en este navegador.
-          // Sin la regla de la CURP (validaciones.config.js) no hay CURP y no se crea (A 8.3)
-          const n = personaNueva();
-          if (!n.curp) return di('En esta pantalla no se puede crear la persona nueva: ve a «Inicio» y vuelve a intentarlo.');
-          const id = `prueba:${n.curp}`;
-          APD_ARCHIVOS_PRUEBA.guardaCuenta({ curp: n.curp, id, contrasena: APD.CONTRASENA_FICTICIA,
-            persona: { nombre: n.nombre.toLocaleUpperCase('es-MX'), primer_apellido: n.primer.toLocaleUpperCase('es-MX'), segundo_apellido: n.segundo.toLocaleUpperCase('es-MX'),
-              sexo: n.sexo, correo: correoDe(n.curp), telefono: '0000000099' } })
-            .then(() => { if (!APD.guardaSesion({ id })) return di(APD.textoNoGuardo('la sesión de prueba')); location.href = 'tramites.html'; return null; },
-              () => di(APD.textoNoGuardo('la persona nueva')));
-        }))
-      ]),
-      seccion('Ir a otra pantalla', [el('div', { class: 'menu-pruebas-grupos' }, PANTALLAS.map(([grupo, lista]) => el('div', {}, [
-        el('h4', { class: 'menu-pruebas-grupo', texto: grupo }),
-        el('ul', { class: 'menu-pruebas-lista' }, lista.map(([h, t]) => el('li', {}, [el('a', { href: h, texto: t, 'aria-current': h.split('?')[0] === pagina ? 'page' : null })])))
-      ])))]),
-      seccion('Ajustes de la prueba', [
-        ayuda('Lo guardado (cuentas, «Mi perfil», solicitudes, documentos, fotografías, revisiones, citas de cotejo, grupos, asistencia, pase de lista, exámenes y material de estudio) queda en este navegador aunque lo cierres; las preguntas obligatorias, sólo en esta pestaña.'),
-        interruptor,
-        el('div', { class: 'menu-pruebas-ajuste' }, [cuenta, acciones(borrar)]),
-        acciones(boton('Empezar de cero', () => {
-          const A = typeof APD_ARCHIVOS_PRUEBA === 'undefined' ? null : APD_ARCHIVOS_PRUEBA;
-          const docs = A ? A.borraTodo() : Promise.resolve();
-          if (A) A.borraPestana();
-          APD.cierraSesion();
-          docs.catch(() => {}).then(() => { location.href = 'index.html'; });
-        })),
-        ayuda('«Empezar de cero» cierra la sesión, borra lo guardado, activa las preguntas obligatorias y te lleva al inicio.')
-      ]),
-      estado
-    ];
-    for (const h of hijos) if (h) dialogo.append(h);
+      ahora, vista, estado
+    );
+    vistaInicio();
+    // Al abrir de nuevo, siempre en el inicio
+    dialogo.addEventListener('close', () => { if (vista.querySelector('.menu-pruebas-volver')) vistaInicio(); });
     return dialogo;
   }
 
-  /* Lista de casos agrupada (optgroup por etapa); «filtra» decide qué casos se ofrecen */
-  function selectCasos(id, grupos, filtra, elegido, conPerfil) {
-    const opciones = [el('option', { value: '', texto: 'Elige un caso' })];
-    for (const g of grupos) {
-      const casos = g.casos.filter(filtra);
-      if (!casos.length) continue;
-      const og = el('optgroup', { label: conPerfil ? `${g.perfilTexto} · ${g.grupo}` : g.grupo });
-      for (const c of casos) og.append(el('option', { value: c.clave, texto: c.persona ? `${c.texto} — ${APD.nombreCompleto(c.persona)}` : c.texto, selected: c.clave === elegido ? '' : null }));
-      opciones.push(og);
-    }
-    return el('select', { class: 'control control-select', id }, opciones);
-  }
   /* Nombre de quien revisa: el perfil ficticio del personal (personal.js sólo se carga en sus pantallas) */
   function APD_PERSONAL_NOMBRE() { return typeof APD_PERSONAL !== 'undefined' ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'; }
   /* Ubicación siempre a la vista (decisión 2026-10-17): bajo la franja de la versión de prueba, la pantalla, la fase del

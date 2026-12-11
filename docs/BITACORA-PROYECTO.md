@@ -1644,3 +1644,18 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Sigue en P217: PDF que abra y sin contraseña, fechas del comprobante y de la identificación, hora de apertura de la
   revisión y repetir la lectura en el servidor del SIA.
 
+
+## 2026-12-11 · Bloque 100 · Menú de pruebas más simple
+
+- Liber (11/12): el menú de pruebas confundía al equipo, con muchas opciones y sin forma clara de entrar a una etapa. En el
+  teléfono medía unos 2 500 px y tenía dos caminos para lo mismo (registro anterior en «Crea tu cuenta» y en «Entrar
+  como»; CURP y contraseña en «Entrar»). Pidió numerar los pasos y aprobó la maqueta (`maquetas/menu-pruebas-simple/`).
+- **`app/pruebas.js`:** una vista a la vez. Inicio: «Estás como», «En esta pantalla» (llenar, «Ir al paso» con fichas
+  numeradas, casilla «Saltar las preguntas obligatorias»), «¿Qué quieres probar?» y el pie con «Más opciones de prueba»
+  plegado y «Empezar de cero». «Ir a una etapa del trámite» en tres pasos numerados (etapa, situación, entrar) y
+  «Entrar como personal» por papel. Salen los selectores `#menu-pruebas-perfil`, `#menu-pruebas-persona`,
+  `#menu-pruebas-migrada` y `#menu-pruebas-llenar`, y `selectCasos`.
+- **`app/casos-prueba.js`:** `ETAPAS` (cada caso de una persona en una sola etapa), `porEtapa`, `personal`, `etapaDe`; el
+  personal, regrupado por papel con verbos.
+- **Pruebas:** `probar-sitio.mjs` usa `entraComoCaso` y `casosDelMenu`; comprueba las ocho etapas y que los 59 casos
+  encuentran persona.
