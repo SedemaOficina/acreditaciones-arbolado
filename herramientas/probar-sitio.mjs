@@ -409,7 +409,9 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   // Persona nueva: sólo puede pedir poda nueva; dictaminador deshabilitado con su motivo
   await page.click('[data-nueva] a');
   await page.waitForFunction(() => document.querySelector('input[name="tipo"][value="poda"]').checked);
-  comprueba(await page.isDisabled('input[name="tipo"][value="dictaminador"]'), t('solicitud: dictaminador deshabilitado sin poda vigente, con su motivo'));
+  // Desde la decisión del 11/12/2026 (revelado progresivo) la que no se puede pedir no se muestra; su motivo sí
+  comprueba(await page.isDisabled('input[name="tipo"][value="dictaminador"]') && await page.isHidden('label:has(input[name="tipo"][value="dictaminador"])')
+    && await page.isVisible('[data-motivo-tipo]'), t('solicitud: sin poda vigente, dictaminador no se muestra y su motivo sí'));
   comprueba(/solicitud nueva/.test(await page.textContent('[data-modalidad-texto]')), t('solicitud: informa que le corresponde una solicitud nueva (no lo pregunta)'));
   // El dato calculado «tramite» (data-auxiliar) se ve en la versión de prueba como dato interno, con su valor
   comprueba(await page.waitForFunction(() => { const o = document.querySelector('#tramite').closest('[data-interno]').querySelector('[data-interno-valor]'); return o && o.textContent === 'poda_nueva'; }, null, { timeout: 3000 }).then(() => true, () => false),
@@ -1637,7 +1639,7 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   await Promise.all([pg.waitForURL(/grupos\.html/), agregar.click()]);
   await listoGrupos(pg);
   comprueba(new RegExp(`grupos\\.html\\?grupo=${integracion.folio}&`).test(pg.url()) && /paso=3/.test(pg.url()) && await pasoDe(pg) === 3 && /Completando «Poda nueva · sin fecha» · APD-G-2026-004/.test(await texto('[data-modo-grupo]'))
-    && (await pg.$$('input[name="curso"]:disabled')).length === 3, t('R4-14: «Agregar personas de la espera» de la ficha abre el paso 3 de Grupos con ese grupo; su curso no cambia'));
+    && await pg.$$eval('label:has(input[name="curso"])', (l) => l.filter((x) => x.hidden).length) === 3, t('R4-14: «Agregar personas de la espera» de la ficha abre el paso 3 de Grupos con ese grupo; su curso no cambia (los otros no se muestran)'));
   // La dirección vieja (espera.html) lleva a Grupos con el mismo grupo
   await pg.goto(BASE + `espera.html?curso=poda-nueva&grupo=${integracion.folio}`);
   await pg.waitForURL(/grupos\.html\?.*grupo=APD-G-2026-004/);
@@ -2011,7 +2013,7 @@ async function grupoPasoAPaso(navegador, ancho, alto, sufijo) {
     t(`«Completar con la que más espera» la agrega, lo dice y la fila queda con lo que le falta («${await texto('[data-hecho]:not(.pasos-btn)')}» · «${await texto(fila4)}»)`));
   await Promise.all([pg.waitForNavigation(), pg.click(`${fila4} a:has-text("Elegir semana")`)]);
   await listoGrupos(pg);
-  comprueba(await pasoDe(pg) === 2 && /grupo=APD-G-2026-004/.test(pg.url()) && (await pg.$$('input[name="curso"]:disabled')).length === 3, t('«Elegir semana» abre el paso 2 con ese grupo y su curso fijo'));
+  comprueba(await pasoDe(pg) === 2 && /grupo=APD-G-2026-004/.test(pg.url()) && await pg.$$eval('label:has(input[name="curso"])', (l) => l.filter((x) => x.hidden).length) === 3, t('«Elegir semana» abre el paso 2 con ese grupo y su curso fijo (los otros no se muestran)'));
   await pg.click('[data-mes="1"]');
   await pg.click('.arm-semana-elegir[data-lunes="2026-11-30"]');
   await siguientePaso(pg);
@@ -2705,7 +2707,8 @@ async function romper(navegador) {
   await pg.goto(BASE + `cotejo.html?folio=${sPausa.folio}`);
   await pg.waitForSelector('#formulario:not([hidden])');
   const radio = `input[name="coincide_${a7.k}"][value="si"]`;
-  comprueba(await pg.isDisabled(radio), t('F2 A7: al retomar, «Sí, coincide» está deshabilitado mientras la persona no carga el documento nuevo'));
+  comprueba(await pg.isDisabled(radio) && await pg.isHidden(`label:has(${radio})`) && await pg.isVisible(`[data-campo="coincide_${a7.k}"] [data-sin-nuevo]`),
+    t('F2 A7 (decisión del 11/12/2026): al retomar, «Sí, coincide» no se muestra mientras la persona no carga el documento nuevo, y una nota lo dice'));
   const agenda = await c.newPage();
   await agenda.goto(BASE + `citas.html?dia=${datos.fecha_corte}`);
   await agenda.waitForSelector(`[data-filas] tr[data-folio="${sPausa.folio}"]`);
@@ -2713,7 +2716,7 @@ async function romper(navegador) {
   const persona2 = await c.newPage();
   await persona2.goto(BASE + 'index.html');
   await persona2.evaluate(([F, k]) => APD_ARCHIVOS_PRUEBA.guardaDocumento(F, k, { blob: new Blob(['%PDF-1.4\n%%EOF\n'], { type: 'application/pdf' }), nombre: 'nuevo.pdf', tipo: 'application/pdf', size: 16 }, {}), [sPausa.folio, a7.k]);
-  comprueba(await esperaQue(pg, (q) => !document.querySelector(q).disabled, radio), t('F2 A7: el cotejo abierto se entera, sin recargar, de que la persona cargó el documento'));
+  comprueba(await esperaQue(pg, (q) => !document.querySelector(q).disabled && document.querySelector(q).closest('label').checkVisibility(), radio), t('F2 A7: el cotejo abierto se entera, sin recargar, de que la persona cargó el documento, y aparece «Sí, coincide»'));
   comprueba(/En pausa/.test(antes) && await esperaQue(agenda, (f) => /Documento cargado/.test(document.querySelector(`[data-filas] tr[data-folio="${f}"]`).textContent), sPausa.folio),
     t('F2 B1: la agenda abierta pasa sola a «Documento cargado · retomar»'));
   sinErrores(errores, 'F2 pausa');
@@ -2797,8 +2800,10 @@ async function romper(navegador) {
   await pg.goto(BASE + `grupo.html?folio=${folioB9}&perfil=capacitacion`);
   await pg.waitForSelector('#confirmar:not([hidden])');
   const b9 = await pg.$$eval('#instructor option', (l) => l.filter((o) => o.value).map((o) => [o.value, o.disabled, o.textContent]));
-  comprueba(b9.some(([v, dis, txt]) => v === 'instructor.ficticio' && dis && /tiene otro curso esas fechas/.test(txt)) && b9.some(([v, dis, txt]) => v === 'instructor2.ficticio' && !dis && /libre esas fechas/.test(txt)),
-    t('F3 B9: la persona instructora con un grupo por confirmar esas fechas no se puede elegir («tiene otro curso esas fechas»); la libre, sí'));
+  // Desde la revisión de revelado progresivo (11/12/2026) la ocupada ya no se lista deshabilitada: no se lista, y la ayuda lo cuenta
+  comprueba(!b9.some(([v]) => v === 'instructor.ficticio') && b9.some(([v, dis, txt]) => v === 'instructor2.ficticio' && !dis && /libre esas fechas/.test(txt))
+    && /Otra tiene otro curso esas fechas/.test(await pg.textContent('[data-ayuda-instructor]')),
+    t('F3 B9: la persona instructora con un grupo por confirmar esas fechas no aparece en la lista y la ayuda lo dice; la libre, sí'));
   // M5 · al crear, recargar no reabre el grupo a medias ni repite el aviso: la dirección regresa al paso 1
   await pg.goto(BASE + 'grupos.html?curso=poda-nueva&paso=4');
   await listoGrupos(pg);
@@ -2818,8 +2823,9 @@ async function romper(navegador) {
   await pg.goto(BASE + 'asistencia.html?folio=APD-G-2026-006&dia=1');
   await pg.waitForSelector('[data-personas] .asistencia-fila');
   const filas6 = await pg.locator('[data-personas] .asistencia-fila').count();
-  comprueba(filas6 > 0 && await pg.locator('[data-personas] .asistencia-fila .opcion-input:disabled').count() === filas6 * 2 && await pg.locator('.asis-cerrada').count() === filas6,
-    t('F3 M8: con la calificación registrada, la asistencia no se puede cambiar y la fila lo dice'));
+  comprueba(filas6 > 0 && await pg.locator('[data-personas] .asistencia-fila .opcion-input:disabled').count() === filas6 * 2 && await pg.locator('.asis-cerrada').count() === filas6
+    && await pg.locator('[data-personas] .asistencia-fila .opcion:visible').count() === 0 && await pg.locator('.asis-fija').count() === filas6,
+    t('F3 M8: con la calificación registrada, la asistencia no se puede cambiar: se ve como dato fijo, sin los botones, y la fila lo dice'));
   // B1 · al corregir un día anterior se vuelve al de hoy, sin «(simulado)»
   await pg.goto(BASE + 'asistencia.html?folio=APD-G-2026-003&dia=1');
   await pg.waitForSelector('[data-todas]');

@@ -220,12 +220,14 @@
     const disponibles = ['poda', 'dictaminador'].filter((t) => op[t].disponible);
     if (!disponibles.length) { sinOpciones(['poda', 'dictaminador'].map((t) => `${APD.TIPOS[t]}: ${op[t].motivo}`)); return false; }
 
-    /* Sólo se deshabilita lo que de verdad no se puede pedir hoy. Su motivo va fuera de la opción, como ayuda de la pregunta
-       y a contraste normal: dentro, la opción atenuada lo dejaba a 2.08:1 (decisión 5 b de Liber; auditoría 2026-10-20) */
+    /* Lo que no se puede pedir hoy no se muestra (revelado progresivo; decisión de Liber del 11/12/2026, que sustituye la de
+       deshabilitarlo del 14/10/2026). Su motivo queda como ayuda de la pregunta, a contraste normal (decisión 5 b de Liber;
+       auditoría 2026-10-20). Se deshabilita también, para que no viaje ni la tome la validación. */
     const motivos = [];
     for (const r of radios('tipo')) {
       if (op[r.value].disponible) continue;
       r.disabled = true;
+      r.closest('label').hidden = true;
       r.checked = false;
       motivos.push(`${APD.TIPOS[r.value]}: ${op[r.value].motivo}`);
     }
