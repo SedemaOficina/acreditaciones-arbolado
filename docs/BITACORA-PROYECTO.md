@@ -1659,3 +1659,24 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   personal, regrupado por papel con verbos.
 - **Pruebas:** `probar-sitio.mjs` usa `entraComoCaso` y `casosDelMenu`; comprueba las ocho etapas y que los 59 casos
   encuentran persona.
+
+## 2026-12-11 · Bloque 101 · Revelado progresivo en todas las pantallas
+
+- Liber pidió (11/12) revisar todas las pantallas contra la regla de revelado progresivo: lo que depende de un paso no se
+  ve antes, y lo que no aplica se oculta en lugar de deshabilitarse. Se recorrieron los 56 estados de `auditar-sitio` en
+  teléfono y escritorio, con un sondeo de controles deshabilitados a la vista. Hubo 9 hallazgos (lista con capturas en los
+  documentos del Proyecto).
+- **Corregidos:** en «Aplicar el examen», «Avance», los pasos del examen e «Imprimir los códigos» aparecen con la primera
+  persona presente. En la solicitud, la acreditación que no se puede pedir no se muestra (su motivo sí); al continuar sólo
+  se ve la suya; «Tu trabajo» y «Tus estudios» aparecen al elegir la acreditación (esquema del servidor regenerado). En
+  el cotejo retomado, «Sí, es igual» no se muestra hasta que llega el documento nuevo, con una nota. En «Grupos», un grupo
+  que ya existe muestra sólo su curso. En la ficha del grupo sólo se listan las personas instructoras libres, y la ayuda
+  dice cuántas tienen otro curso. En «Asistencia», quien ya presentó el examen muestra su asistencia como dato fijo.
+- **Queda para facturación:** la entrega de la credencial repuesta pide la factura de entrada; se encadena (identificación
+  → factura → datos) en el rediseño de facturación.
+- **Excepciones que se quedan:** los días del calendario de «Grupos» y las flechas de mes y de día en su límite
+  (`aria-disabled`, con el motivo en el nombre), y los botones ocupados mientras guardan.
+- Decisiones en DECISIONES: sustituye la del 14/10 y ajusta la del 18/10 (F2 A7).
+- Pruebas: `npm run probar-revelado`, nueva, con una prueba por hallazgo y una pasada que falla si aparece un control
+  deshabilitado a la vista. probar-sitio al día con el comportamiento nuevo (6 comprobaciones que esperaban lo
+  deshabilitado). probar-examen 169, probar-esquemas en verde.
