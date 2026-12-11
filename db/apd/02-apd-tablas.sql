@@ -170,8 +170,6 @@ CREATE TABLE apd.solicitante (
   primer_apellido            text          NOT NULL,
   segundo_apellido           text          NULL,
   sexo                       text GENERATED ALWAYS AS (substr(curp, 11, 1)) STORED NOT NULL,
-  adscripcion                text          NULL,
-  organizacion_id            uuid          NULL,
   correo                     text          NOT NULL,
   telefono                   text          NOT NULL,
   numero_expediente          text          NULL,
@@ -189,17 +187,12 @@ CREATE TABLE apd.solicitante (
   CONSTRAINT solicitante_curp_ck CHECK (apd.curp_valida(curp)),
   CONSTRAINT solicitante_correo_ck CHECK (apd.correo_valido(correo)),
   CONSTRAINT solicitante_telefono_ck CHECK (telefono ~ '^[0-9]{10}$'),
-  CONSTRAINT solicitante_organizacion_fk FOREIGN KEY (organizacion_id) REFERENCES apd.organizacion (id),
-  CONSTRAINT solicitante_adscripcion_ck CHECK (adscripcion IN ('independiente', 'privada', 'dependencia_cdmx', 'alcaldia', 'dependencia_federal', 'educativa')),
-  CONSTRAINT solicitante_adscripcion_organizacion_ck CHECK ((organizacion_id IS NULL) = (adscripcion IS NULL OR adscripcion = 'independiente')),
-  CONSTRAINT solicitante_adscripcion_activa_ck CHECK (estado = 'sin_activar' OR adscripcion IS NOT NULL),
   CONSTRAINT solicitante_estado_ck CHECK (estado IN ('activa', 'bloqueada', 'inactiva', 'sin_activar')),
   CONSTRAINT solicitante_bloqueo_ck CHECK (bloqueo_motivo IS NULL OR (bloqueo_motivo = 'identidad' AND estado = 'bloqueada')),
   CONSTRAINT solicitante_contrasena_ck CHECK ((estado = 'sin_activar') = (contrasena_hash IS NULL))
 );
 CREATE INDEX solicitante_apellidos ON apd.solicitante (primer_apellido, segundo_apellido, nombre);
 CREATE UNIQUE INDEX solicitante_correo_uk ON apd.solicitante (correo) WHERE estado <> 'sin_activar';
-CREATE INDEX solicitante_organizacion ON apd.solicitante (organizacion_id);
 COMMENT ON TABLE apd.solicitante IS 'Cuenta de la persona solicitante. Una por CURP, con su fotografía de frente (apd.fotografia) y con un solo expediente físico para todos sus trámites. La contraseña se guarda derivada con scrypt (parámetros de acceso), nunca en claro. Las personas del padrón migrado quedan sin activar hasta que se registran con su CURP.';
 COMMENT ON COLUMN apd.solicitante.id IS 'Identificador interno';
 COMMENT ON COLUMN apd.solicitante.curp IS 'CURP en mayúsculas; identificador único de la cuenta';
@@ -207,8 +200,6 @@ COMMENT ON COLUMN apd.solicitante.nombre IS 'Nombre(s)';
 COMMENT ON COLUMN apd.solicitante.primer_apellido IS 'Primer apellido';
 COMMENT ON COLUMN apd.solicitante.segundo_apellido IS 'Segundo apellido, si lo hay';
 COMMENT ON COLUMN apd.solicitante.sexo IS 'H, M o X: se toma de la posición 11 de la CURP (no se pide aparte); para la estadística de la población acreditada';
-COMMENT ON COLUMN apd.solicitante.adscripcion IS 'Adscripción vigente de la persona: independiente, privada, dependencia_cdmx, alcaldia, dependencia_federal o educativa. La captura al crear su cuenta y la cambia en «Mi perfos»; vacía sólo en cuentas del padrón migrado sin activar';
-COMMENT ON COLUMN apd.solicitante.organizacion_id IS 'Institución de adscripción vigente, del catálogo y de su mismo tipo; vacía si es independiente';
 COMMENT ON COLUMN apd.solicitante.correo IS 'Correo de contacto, en minúsculas. No se repite entre cuentas activas: un correo, una cuenta (decisión 2026-10-17, Liber); el del registro anterior sin activar no cuenta';
 COMMENT ON COLUMN apd.solicitante.telefono IS 'Teléfono de contacto, 10 dígitos';
 COMMENT ON COLUMN apd.solicitante.numero_expediente IS 'Expediente físico de la persona: uno por CURP, para todos sus trámites. Lo asigna la base al concluir su primer cotejo presencial, consecutivo por año y sin huecos. Formato provisional EXP-AAAA-NNNN';
@@ -460,8 +451,8 @@ COMMENT ON COLUMN apd.solicitud.folio IS 'Folio público; lo asigna la base (APD
 COMMENT ON COLUMN apd.solicitud.solicitante_id IS 'Persona solicitante';
 COMMENT ON COLUMN apd.solicitud.tipo_acreditacion IS 'Curso solicitado';
 COMMENT ON COLUMN apd.solicitud.modalidad IS 'Curso solicitado';
-COMMENT ON COLUMN apd.solicitud.adscripcion IS 'Adscripción que la persona tenía al enviar la solicitud (copia de la de su cuenta; la pone la base en el alta y en cada envío): independiente, privada, dependencia_cdmx, alcaldia, dependencia_federal o educativa';
-COMMENT ON COLUMN apd.solicitud.organizacion_id IS 'Institución de adscripción al enviar (copia de la de su cuenta); vacía si es independiente';
+COMMENT ON COLUMN apd.solicitud.adscripcion IS 'Para quién trabaja la persona en este trámite: independiente, privada, dependencia_cdmx, alcaldia, dependencia_federal o educativa. La responde en la solicitud (decisión 2026-12-11: ya no es dato de la cuenta); al crearla se propone la de su solicitud anterior. Se cambia mientras es borrador o tiene observaciones; obligatoria para enviar';
+COMMENT ON COLUMN apd.solicitud.organizacion_id IS 'Institución para la que trabaja en este trámite, del catálogo y de su mismo tipo; vacía si es independiente';
 COMMENT ON COLUMN apd.solicitud.acreditacion_anterior_id IS 'Acreditación que se renueva; obligatoria en renovación';
 COMMENT ON COLUMN apd.solicitud.factura_rfc IS 'RFC a cuyo favor se emitió la factura del pago; lo captura el personal en el cotejo';
 COMMENT ON COLUMN apd.solicitud.factura_razon_social IS 'Nombre o razón social a cuyo favor se emitió la factura; lo captura el personal en el cotejo';

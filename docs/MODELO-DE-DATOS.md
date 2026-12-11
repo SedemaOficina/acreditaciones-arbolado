@@ -192,8 +192,6 @@ Cuenta de la persona solicitante. Una por CURP, con su fotografía de frente (ap
 | `primer_apellido` | `text` | Sí | Primer apellido |
 | `segundo_apellido` | `text` | No | Segundo apellido, si lo hay |
 | `sexo` | `text GENERATED ALWAYS AS (substr(curp, 11, 1)) STORED` | Sí | H, M o X: se toma de la posición 11 de la CURP (no se pide aparte); para la estadística de la población acreditada |
-| `adscripcion` | `text` | No | Adscripción vigente de la persona: independiente, privada, dependencia_cdmx, alcaldia, dependencia_federal o educativa. La captura al crear su cuenta y la cambia en «Mi perfos»; vacía sólo en cuentas del padrón migrado sin activar |
-| `organizacion_id` | `uuid` | No | Institución de adscripción vigente, del catálogo y de su mismo tipo; vacía si es independiente |
 | `correo` | `text` | Sí | Correo de contacto, en minúsculas. No se repite entre cuentas activas: un correo, una cuenta (decisión 2026-10-17, Liber); el del registro anterior sin activar no cuenta |
 | `telefono` | `text` | Sí | Teléfono de contacto, 10 dígitos |
 | `numero_expediente` | `text` | No | Expediente físico de la persona: uno por CURP, para todos sus trámites. Lo asigna la base al concluir su primer cotejo presencial, consecutivo por año y sin huecos. Formato provisional EXP-AAAA-NNNN |
@@ -214,16 +212,11 @@ Restricciones e índices:
 - `CONSTRAINT solicitante_curp_ck CHECK (apd.curp_valida(curp))`
 - `CONSTRAINT solicitante_correo_ck CHECK (apd.correo_valido(correo))`
 - `CONSTRAINT solicitante_telefono_ck CHECK (telefono ~ '^[0-9]{10}$')`
-- `CONSTRAINT solicitante_organizacion_fk FOREIGN KEY (organizacion_id) REFERENCES apd.organizacion (id)`
-- `CONSTRAINT solicitante_adscripcion_ck CHECK (adscripcion IN ('independiente', 'privada', 'dependencia_cdmx', 'alcaldia', 'dependencia_federal', 'educativa'))`
-- `CONSTRAINT solicitante_adscripcion_organizacion_ck CHECK ((organizacion_id IS NULL) = (adscripcion IS NULL OR adscripcion = 'independiente'))`
-- `CONSTRAINT solicitante_adscripcion_activa_ck CHECK (estado = 'sin_activar' OR adscripcion IS NOT NULL)`
 - `CONSTRAINT solicitante_estado_ck CHECK (estado IN ('activa', 'bloqueada', 'inactiva', 'sin_activar'))`
 - `CONSTRAINT solicitante_bloqueo_ck CHECK (bloqueo_motivo IS NULL OR (bloqueo_motivo = 'identidad' AND estado = 'bloqueada'))`
 - `CONSTRAINT solicitante_contrasena_ck CHECK ((estado = 'sin_activar') = (contrasena_hash IS NULL))`
 - `CREATE INDEX solicitante_apellidos ON apd.solicitante (primer_apellido, segundo_apellido, nombre)`
 - `CREATE UNIQUE INDEX solicitante_correo_uk ON apd.solicitante (correo) WHERE estado <> 'sin_activar'`
-- `CREATE INDEX solicitante_organizacion ON apd.solicitante (organizacion_id)`
 
 ## fotografia
 
@@ -375,8 +368,8 @@ Un trámite: una persona, un curso. El expediente físico es de la persona (apd.
 | `solicitante_id` | `uuid` | Sí | Persona solicitante |
 | `tipo_acreditacion` | `text` | Sí | Curso solicitado |
 | `modalidad` | `text` | Sí | Curso solicitado |
-| `adscripcion` | `text` | No | Adscripción que la persona tenía al enviar la solicitud (copia de la de su cuenta; la pone la base en el alta y en cada envío): independiente, privada, dependencia_cdmx, alcaldia, dependencia_federal o educativa |
-| `organizacion_id` | `uuid` | No | Institución de adscripción al enviar (copia de la de su cuenta); vacía si es independiente |
+| `adscripcion` | `text` | No | Para quién trabaja la persona en este trámite: independiente, privada, dependencia_cdmx, alcaldia, dependencia_federal o educativa. La responde en la solicitud (decisión 2026-12-11: ya no es dato de la cuenta); al crearla se propone la de su solicitud anterior. Se cambia mientras es borrador o tiene observaciones; obligatoria para enviar |
+| `organizacion_id` | `uuid` | No | Institución para la que trabaja en este trámite, del catálogo y de su mismo tipo; vacía si es independiente |
 | `acreditacion_anterior_id` | `uuid` | No | Acreditación que se renueva; obligatoria en renovación |
 | `factura_rfc` | `text` | No | RFC a cuyo favor se emitió la factura del pago; lo captura el personal en el cotejo |
 | `factura_razon_social` | `text` | No | Nombre o razón social a cuyo favor se emitió la factura; lo captura el personal en el cotejo |
