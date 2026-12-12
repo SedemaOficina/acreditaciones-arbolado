@@ -506,7 +506,7 @@
           // Recorrido del trámite con una sola persona, paso por paso (pedido de Liber del 12/12/2026; app/recorrido.js)
           typeof window.APD_RECORRIDO === 'undefined' ? null : window.APD_RECORRIDO.activo()
             ? tarea(null, `Seguir el recorrido del trámite (paso ${window.APD_RECORRIDO.paso()} de ${window.APD_RECORRIDO.total})`, 'La barra de arriba dice qué papel tienes y qué hacer. «Salir», en la barra, lo termina.', () => dialogo.close(), null, { 'data-tarea': 'recorrido' })
-            : tarea(null, 'Recorrer el trámite completo', 'Con una sola persona, de la cuenta al cotejo por ahora: en cada paso eres quien le toca (la persona, la revisión, el cotejo).', () => { if (!window.APD_RECORRIDO.empieza()) di(APD.textoNoGuardo('el recorrido')); }, null, { 'data-tarea': 'recorrido' })
+            : tarea(null, 'Recorrer el trámite completo', 'Con una sola persona, de crear la cuenta a verificar su acreditación, en 14 pasos: en cada uno eres quien le toca (la persona, la revisión, el cotejo, el instructor…).', () => { if (!window.APD_RECORRIDO.empieza()) di(APD.textoNoGuardo('el recorrido')); }, null, { 'data-tarea': 'recorrido' })
         ].filter(Boolean))]),
         pie
       ]);

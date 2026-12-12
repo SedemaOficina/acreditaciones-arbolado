@@ -13,8 +13,10 @@
      · «Ver los 14 pasos» despliega la lista.
    Un paso se da por cumplido leyendo los datos (APD.cargar), no por haber pulsado algo: la regla vive en los datos.
 
-   Bloque 1: pasos 1 a 6 (cuenta, solicitud, revisión, cita, cotejo, espera de curso). Los pasos 7 a 14 se listan como
-   «próximamente». El estado vive en localStorage «apd.recorrido» («Empezar de cero» y «Borrar lo guardado» lo quitan).
+   Bloque 1: pasos 1 a 6 (cuenta, solicitud, revisión, cita, cotejo, espera de curso). Bloque 2: pasos 7 a 14 (grupo,
+   confirmación, asistencia, pase de lista, examen, credencial y verificación). Lo que la fecha simulada no deja (empezar
+   el curso, la cita otro día) y la entrega de la credencial, que no tiene pantalla (P203), se simulan con un botón que lo
+   dice. El estado vive en localStorage «apd.recorrido» («Empezar de cero» y «Borrar lo guardado» lo quitan).
    Se quita al pasar al SIA, junto con el menú de pruebas.
    ========================================================= */
 (function (global) {
@@ -61,6 +63,30 @@
   const DESPUES_DE_REVISION = ['validada_en_linea', 'lista_para_curso', 'inscrita', 'aprobada', 'acreditada', 'no_acreditada', 'sin_derecho_examen'];
   const DESPUES_DE_COTEJO = ['lista_para_curso', 'inscrita', 'aprobada', 'acreditada', 'no_acreditada', 'sin_derecho_examen'];
   const PERSONA = 'Persona solicitante';
+  const INSTRUCTORA = () => (global.APD_PERSONAL ? APD_PERSONAL.INSTRUCTORA.nombre : 'Laura Ejemplo Instructora');
+  const grupoDe = (st, datos) => (st.grupo ? datos.grupo.find((g) => g.folio === st.grupo) : null);
+  // La inscripción activa de la solicitud del recorrido, con su grupo y su curso
+  function inscripcionDe(st, datos) {
+    const s = solicitudDe(st, datos);
+    if (!s) return null;
+    const ins = datos.inscripcion.find((i) => i.solicitud_id === s.id && i.activa);
+    const g = ins && datos.grupo.find((x) => x.id === ins.grupo_id && x.estado !== 'cancelado');
+    return g ? { s, ins, g, c: APD.curso(datos, g.tipo_acreditacion, g.modalidad) } : null;
+  }
+  // El código de examen vigente de la persona (servidor simulado del examen; sólo en las páginas que lo cargan)
+  const codigoDe = (x) => (global.APD_EXAMEN_API ? APD_EXAMEN_API.delGrupo(x.g.id).find((r) => r.inscripcion_id === x.ins.id && !r.reemplazado_por) : null);
+  const acreditacionDe = (st, datos) => { const s = solicitudDe(st, datos); return s ? datos.acreditacion.find((a) => a.solicitud_id === s.id && !a.cancelada_en) : null; };
+  // «Como si fuera ese día»: el curso empieza hoy (evento «iniciar» de la prueba, el mismo del menú de pruebas en la ficha)
+  function inicia(g) {
+    return APD_PERSONAL.guardaGrupo({ tipo: 'iniciar', grupo_id: g.id, por: APD_PERSONAL.REVISORA.usuario }).then(() => { location.reload(); return ''; });
+  }
+  // Emisión y entrega simuladas (P203: no hay pantalla de entrega): evento «emitida» de la prueba (archivos-prueba.js)
+  async function entrega(st) {
+    const A = global.APD_ARCHIVOS_PRUEBA;
+    if (!A || !A.guardaEventoAcreditacion({ tipo: 'emitida', folio: st.folio, por: 'recorrido.prueba' })) return 'No se pudo guardar en este navegador.';
+    const datos = await APD.cargar();
+    return acreditacionDe(st, datos) ? '' : 'La acreditación no se emitió: la solicitud tiene que estar aprobada.';
+  }
   const PASOS = [
     { papel: PERSONA, quien: () => 'tú, como la persona que solicita', titulo: 'Crea tu cuenta', que: () => 'Llena «Crea tu cuenta» y presiona «Crear mi cuenta». Con «Llenar con datos ficticios» del menú de pruebas va más rápido.',
       pantalla: () => 'cuenta.html', sesion: 'ninguna',
@@ -144,7 +170,8 @@
     { papel: 'Cotejo', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Atiende la cita',
       que: (st, datos) => `La persona llega a su cita: confirma que es ${nombreDe(st, datos)}, que los originales son iguales, el pago y la factura.`,
       pantalla: (st) => `cotejo.html?folio=${encodeURIComponent(st.folio || '')}`, sesion: 'personal',
-      fecha: () => Boolean($('[data-atender-simulada]') && $('[data-atender-simulada]').offsetParent !== null),
+      extra: () => ($('[data-atender-simulada]') && $('[data-atender-simulada]').offsetParent !== null
+        ? { nota: 'La cita es otro día y la fecha de la prueba no avanza: «Atender como si fuera ese día» la abre hoy.', boton: 'Atender como si fuera ese día', accion: () => { $('[data-atender-simulada]').click(); return ''; } } : null),
       hecho: (st, datos) => {
         const s = solicitudDe(st, datos);
         if (!s) return null;
@@ -179,17 +206,172 @@
       } },
     { papel: PERSONA, quien: nombreDe, titulo: 'Mira que estás en espera de curso', que: () => 'En «Mis trámites», revisa qué sigue después del cotejo.',
       pantalla: () => 'tramites.html', sesion: 'persona', vista: true, hecho: () => 'Viste que estás en espera de curso.' },
-    // Próximamente (bloque 2)
-    { papel: 'Grupos', titulo: 'Arma un grupo con ella', pronto: true },
-    { papel: 'Capacitación', titulo: 'Asigna instructor y confirma el grupo', pronto: true },
-    { papel: PERSONA, titulo: 'Mira tu grupo confirmado', pronto: true },
-    { papel: 'Instructor', titulo: 'Captura la asistencia', pronto: true },
-    { papel: 'Instructor', titulo: 'Pasa lista y abre el examen', pronto: true },
-    { papel: 'Salón de cómputo', titulo: 'Presenta el examen', pronto: true },
-    { papel: PERSONA, titulo: 'Mira tu resultado y recoge tu credencial', pronto: true },
-    { papel: 'Público', titulo: 'Verifica la acreditación', pronto: true }
+    { papel: 'Grupos', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Arma un grupo con ella',
+      que: (st, datos) => `En «Grupos», elige el curso de poda y derribo nueva, una semana sin otros grupos (la persona instructora debe estar libre), deja marcada a ${nombreDe(st, datos)} y presiona «Crear el grupo».`,
+      pantalla: () => 'grupos.html', sesion: 'personal',
+      hecho: (st, datos) => {
+        const x = inscripcionDe(st, datos);
+        if (!x) return null;
+        st.grupo = x.g.folio;
+        return `${nombreDe(st, datos)} quedó en el grupo ${x.g.folio}, por confirmar.`;
+      },
+      haz: async () => {
+        const st = lee();
+        const datos = await APD.cargar();
+        const s = solicitudDe(st, datos);
+        if (!s || !$('#armar')) return 'Esta pantalla no tiene «Grupos».';
+        await hasta(() => global.FormKit && FormKit.pasos && $('#armar[data-formkit="listo"]'));
+        const siguiente = async () => { const b = $('#armar [data-paso]:not([hidden]) [data-accion="siguiente"]'); if (b) { b.click(); await espera(250); } return Boolean(b); };
+        if (!marca(`input[name="curso"][value="${s.tipo_acreditacion}-${s.modalidad}"]`) && !$(`input[name="curso"][value="${s.tipo_acreditacion}-${s.modalidad}"]`)) return 'No está el curso de esta solicitud.';
+        await siguiente();
+        // Una semana sin otros grupos: la persona instructora de la prueba está libre (se buscan hasta tres meses)
+        let semana = null;
+        for (let m = 0; m < 4 && !semana; m++) {
+          semana = [...document.querySelectorAll('.arm-semana-elegir')].find((b) => /2 lugares libres/.test(b.getAttribute('aria-label') || ''));
+          if (!semana && $('[data-mes="1"]')) { $('[data-mes="1"]').click(); await espera(250); }
+        }
+        if (!semana) return 'No hay una semana libre en los próximos meses: elígela tú.';
+        if (semana.getAttribute('aria-pressed') !== 'true') { semana.click(); await espera(150); }
+        await siguiente();
+        const k = $(`[data-personas] input.plan-casilla[value="${s.folio}"]`);
+        if (!k) return `${s.folio} no está en la espera de este curso.`;
+        if (!k.checked) k.click();
+        await siguiente();
+        const crear = $('[data-armar="crear"]');
+        if (!crear) return 'No se pudo llegar a «Crear el grupo»: revisa los pasos.';
+        crear.click();
+        return '';
+      } },
+    { papel: 'Capacitación', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.CAPACITACION.nombre : 'Patricia Ejemplo Capacitadora'), titulo: 'Asigna instructor y confirma el grupo',
+      que: (st) => `En la ficha del grupo ${st.grupo || ''}, elige a ${INSTRUCTORA()} como persona instructora (es quien pasa la asistencia en el paso 10) y confirma el grupo.`,
+      pantalla: (st) => `grupo.html?folio=${encodeURIComponent(st.grupo || '')}&perfil=capacitacion`, sesion: 'personal',
+      hecho: (st, datos) => {
+        const g = grupoDe(st, datos);
+        if (!g || !['confirmado', 'en_curso', 'concluido'].includes(g.estado)) return null;
+        if (global.APD_PERSONAL && g.instructor !== APD_PERSONAL.INSTRUCTORA.usuario) return { otro: `El grupo quedó con otra persona instructora. En la prueba la asistencia la pasa ${INSTRUCTORA()}: cámbiala en la ficha del grupo («Persona instructora»).` };
+        return `Grupo ${g.folio} confirmado, del ${APD.fechaCorta(g.fecha_inicio)}, con ${INSTRUCTORA()}.`;
+      },
+      haz: async () => {
+        const form = await hasta(() => $('#confirmar:not([hidden])'));
+        if (!form || !global.APD_PERSONAL) return 'Este grupo no se puede confirmar desde aquí: revisa que tenga semana y al menos el cupo mínimo.';
+        const sel = $('#instructor');
+        if (!sel || ![...sel.options].some((o) => o.value === APD_PERSONAL.INSTRUCTORA.usuario)) return `${INSTRUCTORA()} no está libre esa semana: cambia la semana del grupo.`;
+        pon('#instructor', APD_PERSONAL.INSTRUCTORA.usuario);
+        await espera(100);
+        const b = $('#confirmar [data-accion="enviar"]');
+        if (!b) return 'No se encontró «Confirmar el grupo».';
+        b.click();
+        return '';
+      } },
+    { papel: PERSONA, quien: nombreDe, titulo: 'Mira tu grupo confirmado', que: () => 'En «Mis trámites», revisa las fechas, el horario y el lugar de tu curso.',
+      pantalla: () => 'tramites.html', sesion: 'persona', vista: true, hecho: () => 'Viste las fechas y el lugar de tu curso.' },
+    { papel: 'Instructor', quien: INSTRUCTORA, titulo: 'Captura la asistencia',
+      que: (st, datos) => { const x = inscripcionDe(st, datos); const n = x && x.c ? x.c.dias_duracion - 1 : 4; return `Captura la asistencia de los días 1 a ${n} del grupo ${st.grupo || ''}; marca a ${nombreDe(st, datos)} como presente. Al guardar un día, «Seguir con el día…» lleva al siguiente.`; },
+      pantalla: (st) => `asistencia.html?folio=${encodeURIComponent(st.grupo || '')}`, sesion: 'personal',
+      extra: (st, datos) => {
+        const g = grupoDe(st, datos);
+        return g && g.estado === 'confirmado' ? { nota: `El curso empieza el ${APD.fechaCorta(g.fecha_inicio)} y la fecha de la prueba no avanza: «Empezar el curso como si fuera ese día» lo pasa a «En curso» desde hoy.`, boton: 'Empezar el curso como si fuera ese día', accion: () => inicia(g) } : null;
+      },
+      hecho: (st, datos) => {
+        const x = inscripcionDe(st, datos);
+        if (!x || x.g.estado !== 'en_curso') return null;
+        const n = x.c.dias_duracion - 1;
+        const dias = datos.asistencia.filter((a) => a.inscripcion_id === x.ins.id && a.dia <= n);
+        if (dias.length < n) return null;
+        const asistio = dias.filter((a) => a.asistio).length;
+        if (asistio + 1 < x.c.dias_minimos_asistencia) return { otro: `Con esas faltas, ${nombreDe(st, datos)} se queda sin derecho a examen. Corrige un día («Corregir otro día») para seguir el camino normal.` };
+        return `Asistencia de los días 1 a ${n} capturada: ${nombreDe(st, datos)} asistió ${asistio} de ${n}.`;
+      },
+      haz: async () => {
+        const st = lee();
+        let datos = await APD.cargar();
+        let x = inscripcionDe(st, datos);
+        if (!x || !global.APD_PERSONAL) return 'No se encontró el grupo de la persona.';
+        if (x.g.estado === 'confirmado') { await APD_PERSONAL.guardaGrupo({ tipo: 'iniciar', grupo_id: x.g.id, por: APD_PERSONAL.REVISORA.usuario }); datos = await APD.cargar(); x = inscripcionDe(st, datos); }
+        if (!x || x.g.estado !== 'en_curso') return 'El grupo no está en curso.';
+        const inscritas = APD_PERSONAL.grupo(datos, x.g).inscritas;
+        for (let dia = 1; dia < x.c.dias_duracion; dia++) {
+          if (datos.asistencia.some((a) => a.inscripcion_id === x.ins.id && a.dia === dia)) continue;
+          const fecha = APD.sumaDias(x.g.fecha_inicio, dia - 1);
+          await APD_PERSONAL.guardaGrupo(Object.assign({ tipo: 'asistencia', grupo_id: x.g.id, dia, lista: Object.fromEntries(inscritas.map((i) => [i.id, true])), por: APD_PERSONAL.INSTRUCTORA.usuario },
+            fecha > APD.hoy(datos) ? { simulada: true, fecha_dia: fecha } : {}));
+        }
+        location.reload();
+        return '';
+      } },
+    { papel: 'Instructor', quien: INSTRUCTORA, titulo: 'Pasa lista y abre el examen',
+      que: (st, datos) => `Último día, en el salón de cómputo: en «Aplicar el examen», marca a ${nombreDe(st, datos)} como presente. Le sale su código para entrar al examen.`,
+      pantalla: (st) => `aplicar.html?folio=${encodeURIComponent(st.grupo || '')}`, sesion: 'personal',
+      hecho: (st, datos) => {
+        const x = inscripcionDe(st, datos);
+        if (!x) return null;
+        const pase = datos.asistencia.find((a) => a.inscripcion_id === x.ins.id && a.dia === x.c.dias_duracion);
+        if (!pase) return null;
+        if (!pase.asistio) return { otro: `Quedó como que ${nombreDe(st, datos)} no llegó al examen. Márcala como presente para seguir el camino normal.` };
+        const r = codigoDe(x);
+        if (r) return `Pasaste lista. Código de ${nombreDe(st, datos)}: ${r.codigo}.`;
+        return global.APD_EXAMEN_API ? null : 'Pasaste lista.';
+      },
+      haz: async () => {
+        const st = lee();
+        const datos = await APD.cargar();
+        const x = inscripcionDe(st, datos);
+        const b = x && (await hasta(() => $(`[data-filas] [data-accion="presente"][data-ins="${x.ins.id}"]`)));
+        if (!b) return 'No está la persona en el pase de lista.';
+        b.click();
+        return (await hasta(() => $(`[data-filas] tr[data-ins="${x.ins.id}"] .examen-codigo`))) ? '' : 'No se generó el código.';
+      } },
+    { papel: 'Salón de cómputo', quien: nombreDe, titulo: 'Presenta el examen',
+      que: (st, datos) => { const x = inscripcionDe(st, datos); const r = x && codigoDe(x); return `Ahora eres la persona frente a la computadora del salón. Escribe tu código${r ? ` ${r.codigo}` : ''}, presiona «Entrar al examen», contesta y envía. Con «Contestar todas bien» del menú de pruebas va más rápido.`; },
+      pantalla: () => 'examen.html', sesion: 'ninguna',
+      hecho: (st, datos) => {
+        const s = solicitudDe(st, datos);
+        if (!s) return null;
+        const x = inscripcionDe(st, datos);
+        const e = x && datos.examen.find((r) => r.inscripcion_id === x.ins.id);
+        if (['aprobada', 'acreditada'].includes(s.estado)) return `Aprobaste el examen${e ? ` con ${e.calificacion}` : ''}.`;
+        if (s.estado === 'no_acreditada') return { otro: 'No aprobó el examen. Por ahora el recorrido sigue el camino normal: los caminos alternos llegan después.' };
+        return null;
+      },
+      haz: async () => {
+        const st = lee();
+        const datos = await APD.cargar();
+        const x = inscripcionDe(st, datos);
+        const r = x && codigoDe(x);
+        if (!r || !global.APD_EXAMEN_API) return 'No hay código de examen: regresa al paso anterior y pasa lista.';
+        const API = APD_EXAMEN_API;
+        API.pruebas.iniciar(r.codigo);
+        API.pruebas.contestar(r.codigo, 'bien');
+        await API.terminar(r.codigo, 'enviado');
+        location.reload();
+        return '';
+      } },
+    { papel: PERSONA, quien: nombreDe, titulo: 'Mira tu resultado y recoge tu credencial',
+      que: () => 'En «Mis trámites», mira tu resultado y lo que sigue para recoger tu credencial.',
+      pantalla: () => 'tramites.html', sesion: 'persona',
+      extra: (st, datos) => (acreditacionDe(st, datos) ? null : { nota: 'La entrega de la credencial todavía no tiene pantalla del personal (pendiente P203): aquí se simula que la Secretaría emite tu acreditación y te entrega la credencial.', boton: 'Simular la entrega de la credencial', accion: () => entrega(st) }),
+      hecho: (st, datos) => {
+        const a = acreditacionDe(st, datos);
+        if (!a) return null;
+        st.numero = a.numero;
+        return `Recibiste tu credencial: acreditación ${a.numero}, vigente hasta el ${APD.fechaCorta(a.vence_en)}.`;
+      },
+      haz: async () => { const m = await entrega(lee()); if (!m) location.reload(); return m; } },
+    { papel: 'Público', quien: () => 'cualquier persona que quiere comprobar una credencial', titulo: 'Verifica la acreditación',
+      que: (st) => `Escribe el número ${st.numero || 'de la acreditación'} y presiona «Verificar».`,
+      pantalla: () => 'verificar.html', sesion: 'ninguna',
+      hecho: (st) => {
+        const caja = $('[data-verificacion]:not([hidden])');
+        return caja && st.numero && caja.textContent.includes(st.numero) && /Vigente/.test(caja.textContent) ? `La acreditación ${st.numero} aparece vigente.` : null;
+      },
+      haz: async () => {
+        const st = lee();
+        if (!st.numero || !$('#numero')) return 'Falta el número de la acreditación.';
+        pon('#numero', st.numero);
+        await envia();
+        return (await hasta(() => $('[data-verificacion]:not([hidden])'))) ? '' : 'No se pudo verificar: revisa el mensaje del formulario.';
+      } }
   ];
-  const HECHOS = PASOS.filter((p) => !p.pronto).length;
 
   /* ── Moverse: cambia la sesión al papel del paso y abre su pantalla ── */
   function irAl(st, n, cambio) {
@@ -231,7 +413,7 @@
     const lista = el('details', { class: 'recorrido-pasos' }, [el('summary', { texto: `Ver los ${PASOS.length} pasos` }),
       el('ol', { class: 'recorrido-lista' }, PASOS.map((p, i) => el('li', { 'aria-current': i === k ? 'step' : null }, [
         el('span', { class: i < k ? 'recorrido-num recorrido-num-hecho' : i === k ? 'recorrido-num recorrido-num-ahora' : 'recorrido-num', 'aria-hidden': 'true', texto: i < k ? '✓' : String(i + 1) }),
-        el('span', {}, [document.createTextNode(p.titulo), el('small', { texto: `${p.papel}${i < k ? ' · hecho' : i === k ? ' · ahora' : p.pronto ? ' · próximamente' : ''}` })])])))]);
+        el('span', {}, [document.createTextNode(p.titulo), el('small', { texto: `${p.papel}${i < k ? ' · hecho' : i === k ? ' · ahora' : ''}` })])])))]);
     const acciones = el('div', { class: 'recorrido-acciones' });
     int.append(
       el('div', { class: 'recorrido-fila' }, [el('p', { class: 'recorrido-paso', texto: `Recorrido del trámite · paso ${st.paso} de ${PASOS.length}` }),
@@ -242,17 +424,24 @@
     );
     if (otro) int.append(el('p', { class: 'recorrido-simulado', texto: otro }));
     if (hecho) int.append(el('p', { class: 'recorrido-hecho', role: 'status' }, [el('span', { 'aria-hidden': 'true', texto: '✓' }), document.createTextNode(`Hecho. ${hecho}`)]));
-    if (hecho && sig && !sig.pronto) {
+    if (hecho && sig) {
       acciones.append(boton(`Siguiente paso: ${sig.titulo.toLocaleLowerCase('es-MX')} →`, () => { if (!irAl(st, st.paso + 1, sig.papel !== paso.papel)) estado.textContent = APD.textoNoGuardo('el recorrido'); }, 'btn btn-primario'));
-    } else if (hecho && (!sig || sig.pronto)) {
-      int.append(el('p', { class: 'recorrido-que', texto: `Llegaste al paso ${st.paso}. Los pasos ${st.paso + 1} a ${PASOS.length} (el grupo, el curso, el examen y la credencial) llegan en el siguiente bloque.` }));
+    } else if (hecho && !sig) {
+      int.append(el('p', { class: 'recorrido-que', texto: `Terminaste el recorrido: ${nombreDe(st, datos)} hizo el trámite completo, de crear su cuenta a tener su acreditación vigente.` }));
       acciones.append(boton('Terminar el recorrido', termina, 'btn btn-primario'));
     } else if (!enSuPantalla(paso, st)) {
       acciones.append(boton(`Ir a la pantalla de este paso`, () => irAl(st, st.paso, false), 'btn btn-primario'));
     } else {
-      if (paso.fecha && paso.fecha()) {
-        int.append(el('p', { class: 'recorrido-simulado', texto: 'La cita es otro día y la fecha de la prueba no avanza: «Atender como si fuera ese día» la abre hoy.' }));
-        acciones.append(boton('Atender como si fuera ese día', () => { const b = $('[data-atender-simulada]'); if (b) b.click(); }));
+      // Lo que la prueba simula para seguir (la fecha no avanza; la entrega no tiene pantalla): nota y botón
+      const extra = paso.extra && paso.extra(st, datos);
+      if (extra) {
+        int.append(el('p', { class: 'recorrido-simulado', texto: extra.nota }));
+        acciones.append(boton(extra.boton, (e) => {
+          const b = e.currentTarget;
+          b.disabled = true;
+          Promise.resolve().then(extra.accion).then((m) => { if (m) { estado.textContent = m; b.disabled = false; } else APD.cargar().then((d) => pinta(d)); },
+            () => { estado.textContent = 'No se pudo guardar en este navegador.'; b.disabled = false; });
+        }));
       }
       if (paso.haz) {
         acciones.append(boton('Hacerlo por mí', (e) => {
@@ -299,7 +488,7 @@
   let actual = null;
   function pinta(datos) {
     const st = lee();
-    if (!st || !PASOS[st.paso - 1] || PASOS[st.paso - 1].pronto) return;
+    if (!st || !PASOS[st.paso - 1]) return;
     const nueva = barra(datos, st);
     if (actual && actual.isConnected) actual.replaceWith(nueva);
     else {
@@ -325,6 +514,6 @@
     }).catch(() => { /* sin datos: sin barra */ });
   }
 
-  global.APD_RECORRIDO = { activo: () => Boolean(lee()), paso: () => (lee() || {}).paso || 0, empieza, termina, total: PASOS.length, hechos: HECHOS, PASOS };
+  global.APD_RECORRIDO = { activo: () => Boolean(lee()), paso: () => (lee() || {}).paso || 0, empieza, termina, total: PASOS.length, PASOS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();
 }(window));
