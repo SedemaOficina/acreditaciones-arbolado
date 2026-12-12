@@ -247,6 +247,12 @@
       const pedido = corregidos.has(k) && datos.documento.filter((x) => x.solicitud_id === s.id && x.requisito === k && x.estado === 'con_observacion' && x.observacion)
         .sort((a, b) => String(a.revisado_en).localeCompare(String(b.revisado_en))).pop();
       if (pedido) $('[data-doc-archivo]', art).after(el('p', { class: 'texto-gris', 'data-doc-pedido': '' }, [el('strong', { texto: 'Se le pidió: ' }), document.createTextNode(pedido.observacion)]));
+      /* Lectura automática de la CURP y de la constancia (P217, app/lector-documentos.js): un apoyo junto al documento,
+         nunca la decisión. En la prueba sólo del archivo que se cargó en este navegador (el PDF ficticio común no es de
+         nadie); en la etapa 3 la API guarda la lectura al recibir el archivo. */
+      if (d.blob && window.APD_LECTOR && APD_LECTOR.REQUISITOS.includes(k)) {
+        APD_LECTOR.analiza(k, d.blob, p, APD.hoy(datos)).then((r) => { const ver = $('.doc-ver', art); if (ver) ver.after(APD_LECTOR.recuadroPersonal(r)); });
+      }
     }
     // El mensaje de rechazo propuesto: la persona lo lee tal cual, por eso le habla de tú (auditoría 2026-10-17)
     const propuesta = () => (elegido('clasificacion') === 'no_afin'
