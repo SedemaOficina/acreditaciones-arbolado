@@ -701,8 +701,8 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(/Pantalla: [^·]+ · Fase [1-7] de 7: /.test(await page.textContent('.ubicacion-prueba')) && await page.locator('.ubicacion-prueba a[target="_blank"]').count() === 1,
     t('siempre a la vista: la pantalla, la fase del trámite y el enlace al mapa del trámite'));
   comprueba(await page.locator('dialog.menu-pruebas h3').allTextContents().then((l) => l[l.length - 1] === '¿Qué quieres probar?' && l.length <= 2)
-    && await page.locator('dialog.menu-pruebas [data-tarea]').count() === 2 && !(await page.isVisible('dialog.menu-pruebas .menu-pruebas-mas-int')),
-    t('menú de pruebas: al abrir, «¿Qué quieres probar?» con dos tareas; «Más opciones» plegado'));
+    && await page.locator('dialog.menu-pruebas [data-tarea]').count() === 3 && !(await page.isVisible('dialog.menu-pruebas .menu-pruebas-mas-int')),
+    t('menú de pruebas: al abrir, «¿Qué quieres probar?» con tres tareas (etapa, personal y recorrido); «Más opciones» plegado'));
   // «Ir a una etapa» en tres pasos numerados (decisión de Liber del 11/12/2026); cada caso encuentra su persona
   // Los casos, en un navegador sin lo que esta prueba ya guardó: la solicitud de dictaminador de arriba se queda en
   // IndexedDB y usó a la única persona con dos años de poda que todavía no la pedía (caso «dict-puede», sesión del 23/10)
@@ -7279,6 +7279,58 @@ async function asistenciaDia5(navegador) {
     await c.close();
   });
 }
+/* ── Recorrido del trámite paso a paso (decisión de Liber del 12/12/2026; SOLO=recorrido) ──
+   Desde el menú de pruebas, una misma persona recorre los 14 pasos: cuenta, solicitud, revisión documental, «Mis
+   trámites», cotejo, «Mis trámites», grupo, confirmación con instructor, «Mis trámites», asistencia, pase de lista,
+   examen, credencial (entrega simulada, P203) y verificación pública. En cada paso: la barra dice el papel; al cambiar
+   de papel, el aviso «Ahora eres»; «Siguiente paso» sólo aparece cuando el paso se cumplió; «Hacerlo por mí» lo cumple.
+   Al final la acreditación aparece vigente en «Verificar». Sin errores en consola, sin desborde, en teléfono y escritorio. */
+async function recorridoTramite(navegador, ancho, alto) {
+  const t = (m) => `[recorrido ${ancho}] ${m}`;
+  const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
+  const pg = await c.newPage();
+  const errores = [];
+  pg.on('pageerror', (e) => errores.push(e.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  pg.on('dialog', (d) => d.dismiss().catch(() => {}));
+  const PAPELES = ['Persona solicitante', 'Persona solicitante', 'Revisión documental', 'Persona solicitante', 'Cotejo', 'Persona solicitante', 'Grupos',
+    'Capacitación', 'Persona solicitante', 'Instructor', 'Instructor', 'Salón de cómputo', 'Persona solicitante', 'Público'];
+  try {
+    await pg.goto(BASE + 'index.html');
+    await pg.click('.menu-pruebas-boton');
+    await pg.click('dialog.menu-pruebas [data-tarea="recorrido"]');
+    await pg.waitForURL(/cuenta\.html/);
+    await pg.waitForSelector('.recorrido-cambio[open]');
+    comprueba(/Ahora eres/.test(await pg.textContent('.recorrido-cambio')), t('al empezar, el aviso «Ahora eres» dice el papel'));
+    await pg.click('.recorrido-cambio >> text=Continuar');
+    const papeles = [];
+    for (let n = 1; n <= 14; n++) {
+      await pg.waitForSelector(`[data-recorrido="${n}"]`, { timeout: 15000 });
+      if (await pg.isVisible('.recorrido-cambio[open]')) await pg.click('.recorrido-cambio >> text=Continuar');
+      const barra = ((await pg.textContent('.recorrido')) || '').replace(/\s+/g, ' ');
+      papeles.push((barra.match(/Eres: (.+?) ·/) || [])[1]?.trim());
+      if (!(await pg.isVisible('.recorrido-hecho'))) {
+        comprueba(await pg.locator('.recorrido >> text=/Siguiente paso/').count() === 0, t(`paso ${n}: sin «Siguiente paso» antes de cumplirlo`));
+        if (n === 10 || n === 13) comprueba(await pg.locator('.recorrido .recorrido-simulado').count() === 1, t(`paso ${n}: dice qué se simula («${((await pg.textContent('.recorrido .recorrido-simulado').catch(() => '')) || '').slice(0, 80)}»)`));
+        const haz = pg.locator('.recorrido >> text=Hacerlo por mí');
+        if (await haz.count()) await haz.click();
+      }
+      await pg.waitForSelector('.recorrido-hecho', { timeout: 40000 });
+      const desborde = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      comprueba(!desborde, t(`paso ${n}: cumplido, sin desborde`));
+      if (n < 14) await Promise.all([pg.waitForNavigation(), pg.locator('.recorrido .btn-primario').click()]);
+    }
+    comprueba(papeles.join('|') === PAPELES.join('|'), t(`la barra dice el papel de cada paso (${papeles.join(', ')})`));
+    const verif = ((await pg.textContent('[data-verificacion]')) || '').replace(/\s+/g, ' ');
+    comprueba(/Vigente hasta el/.test(verif) && /PD-2026-\d{4}/.test(verif) && /Terminaste el recorrido/.test(await pg.textContent('.recorrido')),
+      t(`al final, la acreditación de la persona aparece vigente en «Verificar» y la barra dice que terminó («${verif.slice(0, 80)}»)`));
+    await Promise.all([pg.waitForNavigation(), pg.click('.recorrido >> text=Terminar el recorrido')]);
+    comprueba(await pg.locator('.recorrido').count() === 0 && await pg.evaluate(() => !localStorage.getItem('apd.recorrido')), t('«Terminar el recorrido» quita la barra'));
+    comprueba(errores.length === 0, t(`sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+  } finally {
+    await c.close();
+  }
+}
 /* ── Ajustes del equipo, 25/10/2026 (SOLO=ajustes25) ──
    1 · El grupo propio de una organización, sólo de una institución de gobierno: en el paso 3 de «Grupos» la opción no se
        ofrece donde no aplica y una línea dice por qué; la simulación de la base no crea uno de una empresa.
@@ -8945,6 +8997,11 @@ try {
   if (toca('asistencia5')) await parte('asistencia hasta el día 5', () => asistenciaDia5(navegador));
   // Ajustes del equipo, 25/10/2026: grupo propio sólo de gobierno, perfil Capacitación y dos oportunidades para corregir
   if (toca('ajustes25')) await parte('ajustes del equipo 25/10', () => ajustes25(navegador));
+  // Recorrido del trámite paso a paso, los 14 pasos (decisión de Liber del 12/12/2026)
+  if (toca('recorrido')) {
+    await parte('recorrido en teléfono', () => recorridoTramite(navegador, 390, 844));
+    await parte('recorrido en escritorio', () => recorridoTramite(navegador, 1280, 900));
+  }
   // Decisiones de Liber del 26/10/2026: sin registro asistido («Consultar un trámite»), letreros de ayuda, perfil
   // «Directivo» y la cita de cotejo dentro de 20 días hábiles
   if (toca('consulta')) await parte('consultar un trámite', () => consultaTramite(navegador));

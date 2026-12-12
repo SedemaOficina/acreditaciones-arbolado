@@ -1680,3 +1680,35 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Pruebas: `npm run probar-revelado`, nueva, con una prueba por hallazgo y una pasada que falla si aparece un control
   deshabilitado a la vista. probar-sitio al día con el comportamiento nuevo (6 comprobaciones que esperaban lo
   deshabilitado). probar-examen 169, probar-esquemas en verde.
+## 2026-12-12 · Bloque 102 · Recorrido del trámite paso a paso (bloque 1: motor y pasos 1 a 6)
+
+- Liber (12/12): al probar no sabía qué paso seguía ni con qué papel. Pidió recorrer la plataforma como una sola persona
+  que hace de solicitante, revisora, cotejo, etc., con «Siguiente paso» y el papel señalado en pantalla. Eligió camino
+  normal primero y aprobó la maqueta (`maquetas/recorrido/`).
+- **`app/recorrido.js` (nuevo):** estado en `localStorage` `apd.recorrido`; tabla de 14 pasos (papel, pantalla, sesión,
+  cuándo se cumple, «Hacerlo por mí»); barra bajo la franja, aviso «Ahora eres» al cambiar de papel, lista plegable de
+  los 14 pasos. Los pasos 1 a 6 están completos; 7 a 14, «próximamente».
+- **`app/pruebas.js`:** tarea «Recorrer el trámite completo» (o «Seguir el recorrido»); `APD_PRUEBAS.llena` para que el
+  recorrido llene con datos ficticios; la solicitud ficticia responde «No» en la adscripción; la línea de ubicación no
+  se pinta mientras hay recorrido. Las 24 páginas que cargan `pruebas.js` cargan también `recorrido.js`.
+- **`app/apd.css`:** estilos de la barra y del aviso (de la maqueta).
+- **Pruebas:** `SOLO=recorrido` (30 comprobaciones, teléfono y escritorio): los seis pasos con «Hacerlo por mí», papel de
+  cada paso, sin «Siguiente paso» antes de cumplir, sin desborde ni errores; el menú ahora tiene tres tareas.
+
+## 2026-12-12 · Bloque 103 · Recorrido del trámite paso a paso (bloque 2: pasos 7 a 14)
+
+- Liber (12/12): «Adelante» con los pasos 7 a 14.
+- **`app/recorrido.js`:** pasos 7 (Grupos: crea el grupo en una semana sin otros grupos, con la persona marcada), 8
+  (Capacitación: asigna a Laura Ejemplo Instructora y confirma), 9 («Mis trámites»), 10 (Instructor: asistencia de los
+  días 1 a 4; «Empezar el curso como si fuera ese día»), 11 (pase de lista y código), 12 (Salón de cómputo: el examen),
+  13 (resultado y «Simular la entrega de la credencial», P203) y 14 (Público: «Verificar»). Cada paso se da por cumplido
+  leyendo los datos; si toma otro camino (otra persona instructora, sin derecho a examen, no llegó, no aprobó) lo dice.
+  Lo simulado va en un botón con su nota (`extra`), que sustituye a la nota fija del cotejo. Sin «próximamente».
+- **`app/archivos-prueba.js`:** evento «emitida» en `apd.acreditaciones` (sólo de una solicitud aprobada sin
+  acreditación): número consecutivo PD/DT-AAAA-NNNN, vigente un año, entregada ese día, en `verificacion_publica`, y la
+  solicitud pasa a «acreditada».
+- **`app/pruebas.js`:** la tarea dice «de crear la cuenta a verificar su acreditación, en 14 pasos».
+- **Pruebas:** `SOLO=recorrido` recorre los 14 pasos en teléfono y escritorio (64 comprobaciones).
+- Lo que se nota al probar: «Empezar el curso como si fuera ese día» mueve el primer día a la fecha simulada (miércoles
+  14/10), así que el examen cae en domingo; es el mismo comportamiento del menú de pruebas desde octubre.
+
