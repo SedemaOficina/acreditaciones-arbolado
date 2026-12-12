@@ -161,6 +161,37 @@ async function conAire(page, donde) {
   });
   comprueba(pegados.length === 0, `${donde}: botones con aire dentro de su caja${pegados.length ? ': ' + pegados.join('; ') : ''}`);
 }
+/* Menú de pruebas (decisión de Liber del 11/12/2026): entra con un caso. Del personal, «Entrar como personal» y su tarea;
+   de una persona, «Ir a una etapa del trámite»: 1. la etapa, 2. la situación, 3. «Entrar como…» */
+async function entraComoCaso(page, clave) {
+  if (!(await page.isVisible('dialog.menu-pruebas[open]'))) await page.click('.menu-pruebas-boton');
+  if (APD_CASOS_PRUEBA.perfilDe(clave) === 'personal') {
+    await page.click('dialog.menu-pruebas [data-tarea="personal"]');
+    await page.click(`dialog.menu-pruebas [data-caso="${clave}"]`);
+    return;
+  }
+  await page.click('dialog.menu-pruebas [data-tarea="etapa"]');
+  await page.click(`dialog.menu-pruebas [data-etapa="${APD_CASOS_PRUEBA.etapaDe(clave)}"]`);
+  await page.check(`#menu-pruebas-caso-${clave}`);
+  await page.click('dialog.menu-pruebas [data-entrar]');
+}
+/* Los casos que ofrece el menú, etapa por etapa y en el personal */
+async function casosDelMenu(page) {
+  await page.click('.menu-pruebas-boton');
+  const claves = [];
+  await page.click('dialog.menu-pruebas [data-tarea="etapa"]');
+  const etapas = await page.locator('dialog.menu-pruebas [data-etapa]').evaluateAll((l) => l.map((b) => b.dataset.etapa));
+  for (const n of etapas) {
+    await page.click(`dialog.menu-pruebas [data-etapa="${n}"]`);
+    claves.push(...await page.locator('input[name="menu-pruebas-caso"]').evaluateAll((l) => l.map((x) => x.value)));
+    await page.click('dialog.menu-pruebas >> text=‹ Cambiar de etapa');
+  }
+  await page.click('dialog.menu-pruebas >> text=‹ Volver');
+  await page.click('dialog.menu-pruebas [data-tarea="personal"]');
+  claves.push(...await page.locator('dialog.menu-pruebas [data-caso]').evaluateAll((l) => l.map((b) => b.dataset.caso)));
+  return { etapas, claves };
+}
+
 async function entra(page, curp) {
   await page.goto(BASE + 'entrar.html');
   await page.fill('#curp', curp);
@@ -661,16 +692,16 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await page.waitForSelector('[data-estado-envio]:not([hidden])');
   bien(t('cuenta: el fallo de envío se avisa y la captura se conserva'));
 
-  // Menú de pruebas: cinco bloques; sin obligatorias se avanza vacío hasta la revisión; se vuelve a activar
+  // Menú de pruebas (simplificado, 11/12/2026): sin obligatorias se avanza vacío hasta la revisión; se vuelve a activar
   await page.goto(BASE + 'solicitud.html');
   await page.click('.menu-pruebas-boton');
   comprueba(await page.isVisible('dialog.menu-pruebas'), t('menú de pruebas: se abre'));
   comprueba(/Pantalla: [^·]+ · Fase [1-7] de 7: /.test(await page.textContent('.ubicacion-prueba')) && await page.locator('.ubicacion-prueba a[target="_blank"]').count() === 1,
     t('siempre a la vista: la pantalla, la fase del trámite y el enlace al mapa del trámite'));
-  comprueba(await page.locator('dialog.menu-pruebas h3').allTextContents().then((l) => l.join('|')) === 'En esta pantalla|Entrar como|Ir a otra pantalla|Ajustes de la prueba',
-    t('menú de pruebas: bloques en orden (en esta pantalla, entrar como, ir a otra pantalla, ajustes)'));
-  // En dos pasos (decisión 2026-10-18): «¿Quién?» y luego «¿En qué momento?»; cada caso encuentra su persona
-  const perfilesMenu = await page.locator('#menu-pruebas-perfil option').evaluateAll((o) => o.map((x) => x.value));
+  comprueba(await page.locator('dialog.menu-pruebas h3').allTextContents().then((l) => l[l.length - 1] === '¿Qué quieres probar?' && l.length <= 2)
+    && await page.locator('dialog.menu-pruebas [data-tarea]').count() === 2 && !(await page.isVisible('dialog.menu-pruebas .menu-pruebas-mas-int')),
+    t('menú de pruebas: al abrir, «¿Qué quieres probar?» con dos tareas; «Más opciones» plegado'));
+  // «Ir a una etapa» en tres pasos numerados (decisión de Liber del 11/12/2026); cada caso encuentra su persona
   // Los casos, en un navegador sin lo que esta prueba ya guardó: la solicitud de dictaminador de arriba se queda en
   // IndexedDB y usó a la única persona con dos años de poda que todavía no la pedía (caso «dict-puede», sesión del 23/10)
   const opcionesCasos = [];
@@ -678,77 +709,62 @@ async function recorrido(navegador, ancho, alto, sufijo) {
     const cm = await navegador.newContext({ timezoneId: ZONA, viewport: { width: ancho, height: alto } });
     const pm = await cm.newPage();
     await pm.goto(BASE + 'solicitud.html');
-    await pm.click('.menu-pruebas-boton');
-    for (const perfil of perfilesMenu) {
-      await pm.selectOption('#menu-pruebas-perfil', perfil);
-      opcionesCasos.push(...await pm.locator('#menu-pruebas-persona option').evaluateAll((o) => o.map((x) => x.value).filter(Boolean)));
-    }
+    const { etapas, claves } = await casosDelMenu(pm);
+    opcionesCasos.push(...claves, ...etapas.map((n) => `etapa:${n}`));
     await cm.close();
   }
   const casosSinPersona = APD_CASOS_PRUEBA.claves().filter((k) => !opcionesCasos.includes(k));
-  comprueba(perfilesMenu.join('|') === 'nueva|poda|dictaminador|kobo|personal' && !casosSinPersona.length,
-    t(`menú de pruebas: cinco perfiles y los ${APD_CASOS_PRUEBA.claves().length} casos encuentran persona en los ficticios${casosSinPersona.length ? ` (faltan: ${casosSinPersona.join(', ')})` : ''}`));
-  await page.selectOption('#menu-pruebas-perfil', 'nueva');
-  await page.selectOption('#menu-pruebas-persona', 'nueva');
-  await page.click('dialog.menu-pruebas >> button:text-is("Entrar")');
+  comprueba(['1', '2', '3', '4', '5', '6', '7', '8'].every((n) => opcionesCasos.includes(`etapa:${n}`)) && !casosSinPersona.length
+    && APD_CASOS_PRUEBA.claves().every((k) => APD_CASOS_PRUEBA.perfilDe(k) === 'personal' || APD_CASOS_PRUEBA.etapaDe(k)),
+    t(`menú de pruebas: ocho etapas y los ${APD_CASOS_PRUEBA.claves().length} casos encuentran persona en los ficticios${casosSinPersona.length ? ` (faltan: ${casosSinPersona.join(', ')})` : ''}`));
+  await page.click('dialog.menu-pruebas >> text=Cerrar');
+  await entraComoCaso(page, 'nueva');
   await page.waitForURL(/tramites\.html/);
   await page.goto(BASE + 'solicitud.html');
   await page.click('.menu-pruebas-boton');
   comprueba(/cuenta creada en la prueba/.test(await page.textContent('.menu-pruebas-ahora')), t('menú de pruebas: dice con quién estás (la persona nueva queda como cuenta de la prueba)'));
-  await page.click('dialog.menu-pruebas >> text=Desactivar las preguntas obligatorias');
+  await page.check('#menu-pruebas-sin-obligatorias');
   await page.waitForLoadState('load');
   await page.waitForSelector('.menu-pruebas-boton');
   comprueba(await page.locator('form [data-requerido]').count() === 0, t('menú de pruebas: preguntas obligatorias desactivadas'));
   await page.click('.menu-pruebas-boton');
-  await page.click('dialog.menu-pruebas >> text=3. Revisión');
+  await page.click('dialog.menu-pruebas .menu-pruebas-pasos [data-paso="3"]');
   await page.waitForSelector('section[data-paso][data-revision]:not([hidden])');
   bien(t('menú de pruebas: salta al paso de revisión sin llenar'));
   await page.click('.menu-pruebas-boton');
   await captura(page, `11-menu-pruebas-${sufijo}`);
-  await page.click('dialog.menu-pruebas >> text=Activar las preguntas obligatorias');
+  await page.uncheck('#menu-pruebas-sin-obligatorias');
   await page.waitForLoadState('load');
   await page.waitForSelector('.menu-pruebas-boton');
   comprueba(await page.locator('form [data-requerido]').count() > 0, t('menú de pruebas: preguntas obligatorias activadas de nuevo'));
-  // Entrar: la caja de personas de ejemplo ya no está; el menú llena CURP y contraseña con un caso
+  // Entrar: la caja de personas de ejemplo ya no está; «Llenar con datos ficticios» llena CURP y contraseña de un caso
   await page.goto(BASE + 'entrar.html');
   comprueba(await page.locator('[data-ejemplos], section.pruebas').count() === 0 && /Prueba-ficticia-2026/.test(await page.textContent('.nota-prueba')),
     t('entrar: sin caja de pruebas; sólo la contraseña de las personas de ejemplo'));
   await page.click('.menu-pruebas-boton');
-  await page.selectOption('#menu-pruebas-llenar', 'obs-poda');
-  await page.click('dialog.menu-pruebas >> text=Llenar CURP y contraseña');
+  await page.click('dialog.menu-pruebas >> text=Llenar con datos ficticios');
   await page.click('dialog.menu-pruebas >> text=Cerrar');
   await page.click('[data-accion="enviar"]');
   await page.waitForURL(/tramites\.html/);
   await page.waitForSelector('[data-solicitudes] .ficha');
-  comprueba(/Corrige y reenvía/.test(await page.textContent('[data-solicitudes]')), t('menú de pruebas: en «Entrar», un caso llena CURP y contraseña y entra'));
+  comprueba(/Corrige y reenvía/.test(await page.textContent('[data-solicitudes]')), t('menú de pruebas: en «Entrar», «Llenar con datos ficticios» llena CURP y contraseña de un caso y entra'));
   // Personal: «Entrar como» lleva a la bandeja; ahí no hay «En esta pantalla» (los filtros no se llenan ni se envían)
-  await page.click('.menu-pruebas-boton');
-  await page.selectOption('#menu-pruebas-perfil', 'personal');
-  await page.selectOption('#menu-pruebas-persona', 'personal');
-  await page.click('dialog.menu-pruebas >> button:text-is("Entrar")');
+  await entraComoCaso(page, 'personal');
   await page.waitForURL(/revision\.html/);
   await page.click('.menu-pruebas-boton');
   const bloquesPersonal = await page.locator('dialog.menu-pruebas h3').allTextContents();
-  comprueba(!bloquesPersonal.includes('En esta pantalla') && /personal/.test(await page.textContent('.menu-pruebas-ahora')),
+  comprueba(!bloquesPersonal.some((b) => b.startsWith('En esta pantalla')) && /personal/.test(await page.textContent('.menu-pruebas-ahora')),
     t('menú de pruebas: en la bandeja del personal no ofrece llenar ni simular el envío'));
   await page.click('dialog.menu-pruebas >> text=Empezar de cero');
   await page.waitForURL(/index\.html|\/$/);
   comprueba(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('apd.') && k !== 'apd.prueba.ultimo_uso').length === 0
     && APD_ARCHIVOS_PRUEBA.guardado().then((g) => !g.cuentas && !g.envios && !g.fotos)), t('menú de pruebas: «Empezar de cero» limpia la sesión y lo guardado'));
   // Del registro anterior: el menú abre «Crea tu cuenta» llenada con su CURP
-  await page.click('.menu-pruebas-boton');
-  await page.selectOption('#menu-pruebas-perfil', 'kobo');
-  await page.selectOption('#menu-pruebas-persona', 'kobo-vigente');
-  await page.click('dialog.menu-pruebas >> button:text-is("Entrar")');
+  await entraComoCaso(page, 'kobo-vigente');
   comprueba(await page.waitForURL(/cuenta\.html\?migrada=/).then(() => page.waitForFunction(() => document.getElementById('curp').value.length === 18)).then(() => true, () => false),
     t('menú de pruebas: un caso del registro anterior abre «Crea tu cuenta» llenada con su CURP'));
-  // Crear cuenta: «Llenar con su CURP» crea la cuenta de alguien del registro anterior
-  await page.goto(BASE + 'cuenta.html');
-  await page.click('.menu-pruebas-boton');
-  const migrada = datos.solicitante.find((p) => p.estado === 'sin_activar' && p.id !== renovable.id);
-  await page.selectOption('#menu-pruebas-migrada', migrada.id);
-  await page.click('dialog.menu-pruebas >> text=Llenar con su CURP');
-  await page.click('dialog.menu-pruebas >> text=Cerrar');
+  // …y con esa CURP se crea su cuenta (el selector aparte de «Crea tu cuenta» se quitó: decisión de Liber del 11/12/2026)
+  comprueba(await page.locator('#menu-pruebas-migrada').count() === 0, t('menú de pruebas: «Crea tu cuenta» ya no trae un selector aparte del registro anterior'));
   // La fotografía está en su paso, todavía oculto («Crea tu cuenta» por pasos, 24/10/2026)
   await page.waitForSelector('[data-campo="foto"] .lista-arch li[data-estado="listo"]', { state: 'attached' });
   await pulsaEnviar(page);
@@ -2952,10 +2968,7 @@ async function romper(navegador) {
   await pg.goto(BASE + 'index.html');
   await pg.click('.menu-pruebas-boton');
   await pg.waitForSelector('dialog.menu-pruebas[open]');
-  const perfil = await pg.evaluate(() => APD_CASOS_PRUEBA.perfilDe('no-renovable'));
-  await pg.selectOption('#menu-pruebas-perfil', perfil);
-  await pg.selectOption('#menu-pruebas-persona', 'no-renovable');
-  await Promise.all([pg.waitForNavigation(), pg.click('dialog.menu-pruebas .menu-pruebas-acciones button:text-is("Entrar")')]);
+  await Promise.all([pg.waitForNavigation(), entraComoCaso(pg, 'no-renovable')]);
   await pg.click('.menu-pruebas-boton');
   await pg.waitForSelector('dialog.menu-pruebas[open]');
   comprueba(/Caso: Vencida hace más de un año/.test(await pg.textContent('dialog.menu-pruebas')), t('F4 B1: el menú dice el caso elegido, aunque otro caso use a la misma persona'));
@@ -3614,6 +3627,7 @@ async function romperTres(navegador) {
     comprueba(!/No se pudieron cargar/.test(cuenta) && await pg.locator(`[data-filas] tr[data-folio="${FOLIO_A6}"]`).count() === 1,
       t(`A6: la bandeja muestra la solicitud enviada en la prueba, sin el mensaje de error («${cuenta.slice(0, 60)}»)`));
     await pg.click('.menu-pruebas-boton');
+    await pg.click('dialog.menu-pruebas .menu-pruebas-mas summary');
     const menu = await texto(pg, 'dialog.menu-pruebas [data-guardado]');
     await pg.click('dialog.menu-pruebas >> button:text-is("Borrar lo guardado")');
     await pg.waitForFunction(() => /Se borró/.test(document.querySelector('.menu-pruebas-estado').textContent));
@@ -3665,11 +3679,7 @@ async function romperTres(navegador) {
   });
   await parte('M1 Entrar como', [HOSTIL.lsMetodos], async ({ pagina }) => {
     const pg = await pagina('index.html');
-    await pg.click('.menu-pruebas-boton');
-    await pg.selectOption('#menu-pruebas-perfil', 'poda');
-    const caso = await pg.locator('#menu-pruebas-persona option').evaluateAll((o) => o.map((x) => x.value).filter(Boolean)[0]);
-    await pg.selectOption('#menu-pruebas-persona', caso);
-    await pg.click('dialog.menu-pruebas >> button:text-is("Entrar")');
+    await entraComoCaso(pg, 'borrador');
     await pg.waitForTimeout(400);
     const e = await texto(pg, '.menu-pruebas-estado');
     comprueba(/index\.html/.test(pg.url()) && /Este navegador no permitió guardar la sesión de prueba/.test(e), t(`M1: «Entrar como» sin poder guardar la sesión lo dice («${e.slice(0, 80)}»)`));
@@ -3972,7 +3982,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     // «Revisar», «Cita de cotejo» y «Crea tu cuenta» van por pasos (decisión de Liber del 24/10/2026): el rechazo se ve en
     // «Resultado»; los errores, al pulsar «Siguiente» en el primer paso. Cada paso se revisa aparte en SOLO=pasos.
     if (estado === 'rechazo') { await page.check('input[name="comprobante_confirma"][value="si"]'); await sigPaso(page); }
-    else if (estado === 'menú de pruebas') { await page.click('.menu-pruebas-boton'); await page.waitForSelector('dialog.menu-pruebas[open] [data-guardado]'); }
+    else if (estado === 'menú de pruebas') { await page.click('.menu-pruebas-boton'); await page.click('dialog.menu-pruebas .menu-pruebas-mas summary'); await page.waitForSelector('dialog.menu-pruebas[open] [data-guardado]'); }
     else if (estado === 'factura') await cotejoHastaPago(page); else if (estado === 'sin marcar') await page.click('[data-guardar]');
     else if (estado === 'sin personas') {
       await soloA(page, []);
@@ -6270,9 +6280,14 @@ async function sistemaVisual(navegador) {
       t(`decisión del 21/10: «Verificar» dice «${v.texto}» con la familia gris de «Mis trámites» (${v.icono}, texto ${v.color}, borde ${v.borde}), no en rojo`));
     await page.goto(BASE + 'cuenta.html');
     await page.click('.menu-pruebas-boton');
-    const ops = await page.$$eval('#menu-pruebas-migrada option', (l) => l.map((o) => o.textContent));
-    comprueba(ops.some((o) => /vencida · puede renovarla/.test(o)) && !ops.some((o) => /no vigente|puedes/.test(o)),
-      t(`decisión del 21/10: para el personal, «puede renovarla» (menú de pruebas: «${(ops.find((o) => /vencida/.test(o)) || '').replace(/^[^—]+— /, '')}»)`));
+    await page.click('dialog.menu-pruebas [data-tarea="etapa"]');
+    await page.click('dialog.menu-pruebas [data-etapa="1"]');
+    const ops = await page.$$eval('.menu-pruebas-situacion:has(input[value^="kobo-"]) .menu-pruebas-quien', (l) => l.map((o) => o.textContent));
+    // El menú simplificado (11/12/2026) sólo muestra los casos del registro anterior: su vigencia sale con el texto del
+    // personal, y para una vencida renovable ese texto es «vencida · puede renovarla»
+    const delPersonal = await page.evaluate(() => APD.vigencia('vencida_renovable', { personal: true }).texto);
+    comprueba(ops.length >= 2 && ops.every((o) => / · Poda y derribo /.test(o)) && !ops.some((o) => /no vigente|puedes/.test(o)) && /vencida · puede renovarla/i.test(delPersonal),
+      t(`decisión del 21/10: para el personal, «${delPersonal}» (menú de pruebas: «${ops.map((o) => o.replace(/^[^·]+· /, '')).join('», «')}»)`));
     await c.close();
   }
 
@@ -7340,10 +7355,9 @@ async function ajustes25(navegador) {
     await pg.goto(BASE + 'revision.html');
     await pg.waitForSelector('.menu-pruebas-boton');
     await pg.click('.menu-pruebas-boton');
-    await pg.selectOption('#menu-pruebas-perfil', 'personal');
-    const opciones = await pg.$$eval('#menu-pruebas-persona option', (l) => l.map((o) => o.value));
-    await pg.selectOption('#menu-pruebas-persona', 'personal-capacitacion');
-    await Promise.all([pg.waitForURL(/capacitacion\.html\?perfil=capacitacion/), pg.click('dialog.menu-pruebas >> button:text-is("Entrar")')]);
+    await pg.click('dialog.menu-pruebas [data-tarea="personal"]');
+    const opciones = await pg.$$eval('dialog.menu-pruebas [data-caso]', (l) => l.map((o) => o.dataset.caso));
+    await Promise.all([pg.waitForURL(/capacitacion\.html\?perfil=capacitacion/), pg.click('dialog.menu-pruebas [data-caso="personal-capacitacion"]')]);
     await pg.waitForSelector('[data-por-confirmar] tbody tr');
     comprueba(opciones.includes('personal-capacitacion') && /Perfil: capacitación/.test(await texto(pg, '[data-sesion-personal]'))
       && (await pg.getAttribute('[data-sesion-personal] a[href="capacitacion.html"]', 'aria-current')) === 'page',
@@ -7649,10 +7663,10 @@ async function perfilDirectivo(navegador) {
   }
   // El menú de pruebas lo ofrece: el caso «Directivo» y la pantalla en «Ir a otra pantalla»
   const cp = readFileSync(join(raiz, 'sitio/app/casos-prueba.js'), 'utf8');
-  comprueba(APD_CASOS_PRUEBA.claves().includes('personal-directivo') && /\['personal-directivo', 'Directivo: cancelar una acreditación', [^\n]*'acreditaciones\.html\?perfil=directivo'\]/.test(cp) && !/perfil=administracion/.test(cp),
-    t('menú de pruebas: el caso «Directivo: cancelar una acreditación» abre «Acreditaciones» con su perfil; ya no hay caso de la administración que cancela'));
+  comprueba(APD_CASOS_PRUEBA.claves().includes('personal-directivo') && /\['personal-directivo', 'Cancelar una acreditación \(directivo\)', [^\n]*'acreditaciones\.html\?perfil=directivo'\]/.test(cp) && !/perfil=administracion/.test(cp),
+    t('menú de pruebas: el caso «Cancelar una acreditación (directivo)» abre «Acreditaciones» con su perfil; ya no hay caso de la administración que cancela'));
   const pr = readFileSync(join(raiz, 'sitio/app/pruebas.js'), 'utf8');
-  comprueba(/\['Directivo', \[\['acreditaciones\.html\?perfil=directivo'/.test(pr), t('menú de pruebas: «Directivo» en «Ir a otra pantalla»'));
+  comprueba(/\['Directivo', \[\['acreditaciones\.html\?perfil=directivo'/.test(pr), t('menú de pruebas: «Directivo» en «Abrir cualquier pantalla»'));
 }
 
 /* Cita de cotejo dentro de 20 días hábiles (P205, decisión de Liber del 26/10/2026): al validar en «Revisar» y al dar una

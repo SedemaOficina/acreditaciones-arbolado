@@ -497,6 +497,8 @@
       });
     }
     APD.pintaSesion(document.querySelector('[data-sesion]'), persona);
+    // Lectura automática de la CURP y de la constancia al cargarlas: avisa, nunca bloquea (P217, app/lector-documentos.js)
+    if (window.APD_LECTOR) APD_LECTOR.vigila(form, persona, APD.hoy(datos));
     form.addEventListener('formkit:paso', () => revisionConNombres(persona));
     const folio = new URLSearchParams(location.search).get('folio');
     const s = folio ? continua(datos, persona, folio) : null;

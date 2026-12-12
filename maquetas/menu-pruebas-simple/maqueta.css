@@ -1,0 +1,75 @@
+/* Maqueta · menú de pruebas simplificado (2026-12-11). Sólo tokens del estándar. */
+body { background: var(--fondo); }
+.maqueta-aviso { text-align: center; }
+.maqueta-vistas { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-block-end: var(--e-5); }
+.maqueta-vistas button { font: inherit; font-size: var(--t-sm); min-height: var(--objetivo-min); padding: var(--e-1) var(--e-4); border: var(--b-1) solid var(--borde); border-radius: var(--r-pill); background: var(--blanco); color: var(--texto); cursor: pointer; }
+.maqueta-vistas button[aria-pressed="true"] { background: var(--guinda); border-color: var(--guinda); color: var(--blanco); }
+
+/* El menú, abierto como se vería en el diálogo */
+.mp { display: grid; gap: var(--e-4); width: min(100%, var(--ancho-dialogo)); margin-inline: auto; padding: var(--e-seccion); border: var(--b-2) dashed var(--pend); border-radius: var(--r-caja); background: var(--blanco); color: var(--texto); }
+.mp p { margin: 0; }
+.mp-cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
+.mp-cabeza h2 { margin: 0; }
+.mp-ahora { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); padding: var(--e-3); border-radius: var(--r-caja); background: var(--fondo); }
+.mp-bloque { display: grid; gap: var(--e-3); padding-block-start: var(--e-4); border-top: var(--b-1) solid var(--linea); }
+.mp-bloque h3 { margin: 0; font: var(--peso-semi) var(--t-base)/var(--interlineado-titulo) var(--fuente-titulo); }
+.mp-ayuda { font-size: var(--t-sm); color: var(--gris); }
+.mp-rotulo { font-weight: var(--peso-medio); }
+
+/* Ir al paso: fichas numeradas, en un renglón si caben */
+.mp-pasos { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.mp-pasos button { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3) var(--e-1) var(--e-1); border: var(--b-1) solid var(--borde); border-radius: var(--r-pill); background: var(--blanco); font: inherit; font-size: var(--t-sm); color: var(--texto); cursor: pointer; white-space: nowrap; }
+.mp-pasos button[aria-current="step"] { border-color: var(--azul); background: var(--azul-cl); }
+.num { display: inline-grid; place-items: center; flex: none; width: var(--bolita); height: var(--bolita); border-radius: var(--r-pill); background: var(--guinda); color: var(--blanco); font-size: var(--t-sm); font-weight: var(--peso-fuerte); }
+.num-gris { background: var(--blanco); color: var(--gris); border: var(--b-2) solid var(--borde); }
+.num-ok { background: var(--ok); }
+
+/* Casilla de obligatorias */
+.mp-casilla { display: flex; align-items: flex-start; gap: var(--e-2); min-height: var(--objetivo-min); padding-block: var(--e-2); }
+.mp-casilla input { width: var(--tam-casilla); height: var(--tam-casilla); margin: 2px 0 0; accent-color: var(--azul); }
+
+/* Tareas: tarjetas que se tocan completas */
+.mp-tareas { display: grid; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.mp-tarea { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--e-3); width: 100%; min-height: var(--alto-control); padding: var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); background: var(--blanco); color: var(--texto); font: inherit; text-align: start; cursor: pointer; }
+.mp-tarea:hover { border-color: var(--azul); }
+.mp-tarea strong { display: block; font-family: var(--fuente-titulo); font-size: var(--t-base); }
+.mp-tarea span.mp-ayuda { display: block; }
+.mp-flecha { color: var(--azul); font-size: var(--t-lg); }
+
+/* Barra de 3 pasos dentro del menú */
+.mp-barra { display: flex; align-items: center; gap: var(--e-2); margin: 0; padding: 0; list-style: none; font-size: var(--t-sm); }
+.mp-barra li { display: flex; align-items: center; gap: var(--e-1); }
+.mp-barra li + li::before { content: ""; width: var(--e-4); height: var(--b-2); background: var(--linea); margin-inline-end: var(--e-1); }
+.mp-barra [aria-current="step"] { font-weight: var(--peso-fuerte); }
+.mp-volver { justify-self: start; }
+
+/* Etapas: lista numerada como la franja «Fase N de 7» */
+.mp-etapas .mp-tarea { grid-template-columns: auto 1fr auto; }
+.mp-cuenta { font-size: var(--t-sm); color: var(--gris); white-space: nowrap; }
+
+/* Situaciones: opción completa con su etiqueta */
+.mp-situaciones { display: grid; gap: var(--e-2); margin: 0; padding: 0; border: 0; }
+.mp-situacion { display: grid; grid-template-columns: auto 1fr; gap: var(--e-1) var(--e-3); padding: var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); cursor: pointer; }
+.mp-situacion input { width: var(--tam-casilla); height: var(--tam-casilla); margin: 2px 0 0; accent-color: var(--azul); grid-row: span 3; }
+.mp-situacion:has(input:checked) { border-color: var(--azul); background: var(--azul-cl); }
+.mp-situacion strong { font-weight: var(--peso-medio); }
+.mp-etiqueta { justify-self: start; padding: 0 var(--e-2); border-radius: var(--r-pill); background: var(--guinda-cl); color: var(--guinda); font-size: var(--t-xs); font-weight: var(--peso-medio); }
+.mp-quien { font-size: var(--t-sm); color: var(--gris); }
+
+/* Personal: listas por papel */
+.mp-papel h4 { margin: 0 0 var(--e-1); font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--gris); }
+.mp-papel .mp-tareas { gap: var(--e-1); }
+.mp-papel .mp-tarea { padding: var(--e-2) var(--e-3); min-height: var(--objetivo-min); }
+.mp-papel .mp-tarea strong { font-family: var(--fuente-cuerpo); font-weight: var(--peso-medio); font-size: var(--t-md); }
+
+/* Pie del menú */
+.mp-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); padding-block-start: var(--e-3); border-top: var(--b-1) solid var(--linea); }
+.mp details { width: 100%; }
+.mp summary { min-height: var(--objetivo-min); display: flex; align-items: center; color: var(--azul); cursor: pointer; font-weight: var(--peso-medio); }
+.mp-mas { display: grid; gap: var(--e-4); padding-block: var(--e-2); }
+.mp-envio { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.mp-envio a { display: inline-flex; align-items: center; min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-pill); font-size: var(--t-sm); }
+.mp-envio a[aria-current="true"] { border-color: var(--guinda); color: var(--guinda); font-weight: var(--peso-fuerte); }
+.mp-lista { margin: 0; padding-inline-start: var(--e-5); display: grid; gap: var(--e-1); list-style: disc; columns: 2; }
+.mp-estado { padding: var(--e-2) var(--e-3); border-inline-start: var(--b-4) solid var(--ok); background: var(--ok-bg); color: var(--ok-txt); }
+.maqueta-nota { width: min(100%, var(--ancho-dialogo)); margin: var(--e-4) auto 0; font-size: var(--t-sm); color: var(--gris); }

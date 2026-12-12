@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maqueta · Menú de pruebas más simple</title>
+<!-- MAQUETA (2026-12-11): propuesta para simplificar el menú de pruebas. Usa las hojas reales del sitio y los casos
+     ficticios de app/casos-prueba.js. Sólo cambia de vista: sirve para aprobar el orden y los textos antes de
+     reconstruir app/pruebas.js. -->
+<link rel="stylesheet" href="../../sitio/formkit/css/tokens.css">
+<link rel="stylesheet" href="../../sitio/formkit/css/base.css">
+<link rel="stylesheet" href="../../sitio/formkit/css/nucleo.css">
+<link rel="stylesheet" href="../../sitio/app/apd.css">
+<link rel="stylesheet" href="maqueta.css">
+</head>
+<body>
+<aside class="entorno-pruebas maqueta-aviso" aria-label="Aviso de maqueta">Maqueta para aprobar · datos ficticios · los botones sólo cambian de vista</aside>
+<main class="pagina" id="contenido">
+  <nav class="maqueta-vistas" aria-label="Vistas de la maqueta">
+    <button type="button" data-ver="inicio" aria-pressed="true">A · Al abrir (en «Crea tu cuenta»)</button>
+    <button type="button" data-ver="etapa1" aria-pressed="false">B · Paso 1: la etapa</button>
+    <button type="button" data-ver="etapa2" aria-pressed="false">C · Pasos 2 y 3: situación y entrar</button>
+    <button type="button" data-ver="personal" aria-pressed="false">D · Personal de la Secretaría</button>
+    <button type="button" data-ver="mas" aria-pressed="false">E · Más opciones</button>
+  </nav>
+  <div id="menu"></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  /* Las etapas son las mismas 7 fases de la franja «Fase N de 7» de cada pantalla, más los trámites cerrados */
+  const ETAPAS = [
+    ['Cuenta y solicitud', [
+      ['Persona nueva, sin trámites', 'Nueva', null, 'Crear la cuenta paso por paso y hacer una solicitud desde cero.'],
+      ['Del registro anterior, con su poda vigente', 'Registro anterior', 'Karla Modelo Ejemplo', 'Crear la cuenta con su CURP y ver sus acreditaciones anteriores.'],
+      ['Del registro anterior, para renovar', 'Registro anterior', 'Néstor Ficticio Simulado', 'Crear la cuenta y renovar: carga todos los documentos, como una nueva.'],
+      ['Borrador sin enviar', 'Poda', 'Pablo Ficticio Simulado', 'Retomar una solicitud guardada.'],
+      ['Con la poda dos años o más: puede pedir dictaminador', 'Dictaminador', 'Pablo Simulado Muestra', 'Ver que puede iniciar la solicitud de dictaminador.'],
+      ['Con la poda desde hace menos de dos años', 'Dictaminador', 'Bruno Muestra Ficticio', 'Ver por qué todavía no puede pedirla y desde cuándo podrá.'],
+      ['Con un corte en su poda (renovó fuera de plazo)', 'Dictaminador', 'Rosa Ejemplo Prueba', 'Ver que la cuenta de los dos años empezó otra vez.']]],
+    ['Revisión en línea', new Array(9)],
+    ['Cotejo y pago', [
+      ['Cita de cotejo asignada', 'Poda', 'Teresa Muestra Ficticio', 'Ver la fecha, el lugar y los datos de pago.'],
+      ['Cita nueva: no se presentó a la primera', 'Poda', 'Bruno Ficticio Simulado', 'Ver el aviso de la cita nueva y que no pague dos veces.'],
+      ['Cita nueva: no llevó el comprobante de pago', 'Poda', 'Carla Modelo Ejemplo', 'Ver los pasos: si ya pagó, llevar ese comprobante.'],
+      ['Cita en pausa hoy: un documento no coincidió', 'Poda', 'Diego Simulado Muestra', 'Cargar el documento correcto y ver la cita lista para retomar.'],
+      ['La pausa venció (era de otro día)', 'Poda', 'Elena Ejemplo Prueba', 'Ver que ya no se puede cargar: la solicitud regresa con observaciones.']]],
+    ['Bandeja y grupos', new Array(5)],
+    ['Curso y examen', new Array(3)],
+    ['Emisión y entrega', new Array(2)],
+    ['Vigencia y renovación (incluye reposición)', new Array(10)],
+    ['Trámites cerrados sin acreditación', new Array(4)]
+  ];
+  const PERSONAL = [
+    ['Revisión y cotejo', [['Revisar solicitudes', 'Validar con cita, observar o rechazar, un documento a la vez'], ['Revisar una segunda corrección', 'Su última oportunidad: si algo sigue mal, se cierra'], ['Atender citas de cotejo', 'Persona, originales, pago y factura'], ['Consultar un trámite', 'Por CURP, nombre o folio']]],
+    ['Grupos y capacitación', [['Armar un grupo', 'Curso, semana, quiénes van'], ['Darle semana a un grupo', 'Un grupo por confirmar sin fecha'], ['Asignar instructores y confirmar', 'Perfil «Capacitación»'], ['Subir el material de estudio', '']]],
+    ['Instructor', [['Capturar la asistencia', ''], ['Aplicar el examen', 'Pasar lista el último día'], ['Cancelar una acreditación', 'Con motivo y fundamento']]],
+    ['Directivo', [['Cancelar una acreditación', 'Perfil directivo'], ['Consultar los grupos', 'Sólo lectura']]],
+    ['Acreditaciones', [['Reponer una credencial', 'Revisar el acta y entregar la repuesta']]]
+  ];
+  const PASOS = ['Quién eres', 'Cómo te avisamos', 'Tu fotografía', 'Tu contraseña', 'Revisa y crea'];
+
+  const h = (tag, attrs, hijos) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (v == null) continue; if (k === 'texto') e.textContent = v; else e.setAttribute(k, v); } for (const c of [].concat(hijos || [])) if (c) e.append(typeof c === 'string' ? document.createTextNode(c) : c); return e; };
+  const num = (n, clase) => h('span', { class: `num ${clase || ''}`, 'aria-hidden': 'true', texto: String(n) });
+  const tarea = (n, titulo, ayuda, extra, ver) => h('li', {}, h('button', { type: 'button', class: 'mp-tarea', 'data-ir': ver || null }, [
+    n != null ? num(n) : h('span', {}), h('span', {}, [h('strong', { texto: titulo }), ayuda ? h('span', { class: 'mp-ayuda', texto: ayuda }) : null]), extra || h('span', { class: 'mp-flecha', 'aria-hidden': 'true', texto: '›' })]));
+  const cabeza = (quien) => [
+    h('div', { class: 'mp-cabeza' }, [h('h2', { class: 'titulo-bloque', texto: 'Menú de pruebas' }), h('button', { type: 'button', class: 'btn-enlace', texto: 'Cerrar' })]),
+    h('div', { class: 'mp-ahora' }, [h('p', {}, [h('strong', { texto: 'Estás como: ' }), quien]), quien.startsWith('nadie') ? null : h('button', { type: 'button', class: 'btn-enlace', texto: 'Salir' })])
+  ];
+  const barra = (k) => h('ol', { class: 'mp-barra', 'aria-label': 'Ir a una etapa del trámite' }, ['Etapa', 'Situación', 'Entrar'].map((t, i) =>
+    h('li', { 'aria-current': i === k ? 'step' : null }, [num(i + 1, i < k ? 'num-ok' : i === k ? '' : 'num-gris'), t])));
+  const pie = (abierto) => h('div', { class: 'mp-pie' }, [
+    h('details', abierto ? { open: '' } : {}, [h('summary', { texto: 'Más opciones de prueba' }), h('div', { class: 'mp-mas' }, [
+      h('div', {}, [h('p', { class: 'mp-rotulo', texto: 'Cómo responde el envío de esta pantalla' }),
+        h('ul', { class: 'mp-envio' }, ['Normal', 'Falla', 'Límite de envíos', 'Lento'].map((t, i) => h('li', {}, h('a', { href: '#', 'aria-current': i ? null : 'true', texto: t }))))]),
+      h('div', {}, [h('p', { class: 'mp-rotulo', texto: 'Abrir cualquier pantalla' }),
+        h('ul', { class: 'mp-lista' }, ['Inicio', 'Verificar una acreditación', 'Material de estudio', 'Crear cuenta', 'Entrar', 'Mis trámites', 'Mi perfil', 'Solicitud', 'Examen en línea', '… y las 12 del personal'].map((t) => h('li', {}, h('a', { href: '#', texto: t }))))]),
+      h('div', {}, [h('p', {}, [h('strong', { texto: 'Guardado en este navegador: ' }), '2 cuentas y 1 envío de solicitud']), h('button', { type: 'button', class: 'btn btn-secundario', texto: 'Borrar lo guardado' })])
+    ])]),
+    h('button', { type: 'button', class: 'btn-enlace', texto: 'Empezar de cero' })
+  ]);
+
+  const VISTAS = {
+    inicio: () => [
+      ...cabeza('nadie (sin sesión)'),
+      h('section', { class: 'mp-bloque' }, [
+        h('h3', { texto: 'En esta pantalla: Crea tu cuenta' }),
+        h('button', { type: 'button', class: 'btn btn-primario', texto: 'Llenar con datos ficticios' }),
+        h('p', { class: 'mp-rotulo', texto: 'Ir al paso' }),
+        h('ul', { class: 'mp-pasos' }, PASOS.map((t, i) => h('li', {}, h('button', { type: 'button', 'aria-current': i ? null : 'step' }, [num(i + 1, i ? 'num-gris' : ''), t])))),
+        h('label', { class: 'mp-casilla' }, [h('input', { type: 'checkbox' }), h('span', {}, ['Saltar las preguntas obligatorias', h('span', { class: 'mp-ayuda', style: 'display:block', texto: 'Sólo en esta pestaña. Los formatos y la CURP se siguen revisando.' })])])
+      ]),
+      h('section', { class: 'mp-bloque' }, [
+        h('h3', { texto: '¿Qué quieres probar?' }),
+        h('ul', { class: 'mp-tareas' }, [
+          tarea(null, 'Ir a una etapa del trámite', 'Entra como una persona ficticia en el momento que elijas: 45 situaciones en 8 etapas.', null, 'etapa1'),
+          tarea(null, 'Entrar como personal de la Secretaría', 'Revisión, cotejo, grupos, instructor, directivo.', null, 'personal')
+        ])
+      ]),
+      pie(false)
+    ],
+    etapa1: () => [
+      ...cabeza('nadie (sin sesión)'),
+      h('button', { type: 'button', class: 'btn-enlace mp-volver', texto: '‹ Volver' }),
+      barra(0),
+      h('section', { class: 'mp-bloque' }, [
+        h('h3', { texto: '1. ¿A qué etapa del trámite quieres ir?' }),
+        h('p', { class: 'mp-ayuda', texto: 'Son las mismas fases de la franja de arriba de cada pantalla.' }),
+        h('ul', { class: 'mp-tareas mp-etapas' }, ETAPAS.map(([t, l], i) => tarea(i + 1, t, null, h('span', { class: 'mp-cuenta', texto: `${l.length} situaciones ›` }), i === 2 ? 'etapa2' : null)))
+      ])
+    ],
+    etapa2: () => [
+      ...cabeza('nadie (sin sesión)'),
+      h('button', { type: 'button', class: 'btn-enlace mp-volver', texto: '‹ Cambiar de etapa' }),
+      barra(1),
+      h('section', { class: 'mp-bloque' }, [
+        h('h3', { texto: '2. Etapa 3, Cotejo y pago: ¿qué situación?' }),
+        h('fieldset', { class: 'mp-situaciones' }, [h('legend', { class: 'solo-lector', texto: 'Situación' }),
+          ...ETAPAS[2][1].map(([t, tipo, quien, prueba], i) => h('label', { class: 'mp-situacion' }, [
+            h('input', { type: 'radio', name: 'sit', checked: i === 0 ? '' : null }),
+            h('strong', { texto: t }),
+            h('span', { class: 'mp-quien' }, [h('span', { class: 'mp-etiqueta', texto: tipo }), ` ${quien}`]),
+            h('span', { class: 'mp-ayuda', texto: `Qué puedes probar: ${prueba}` })]))])
+      ]),
+      h('section', { class: 'mp-bloque' }, [
+        h('h3', { texto: '3. Entrar' }),
+        h('button', { type: 'button', class: 'btn btn-primario', texto: 'Entrar como Teresa Muestra Ficticio' }),
+        h('p', { class: 'mp-ayuda', texto: 'Te lleva a «Mis trámites» con su sesión abierta.' })
+      ])
+    ],
+    personal: () => [
+      ...cabeza('María Ejemplo Revisora · personal, revisión documental'),
+      h('button', { type: 'button', class: 'btn-enlace mp-volver', texto: '‹ Volver' }),
+      h('section', { class: 'mp-bloque' }, [
+        h('h3', { texto: '¿Qué tarea del personal quieres probar?' }),
+        h('p', { class: 'mp-ayuda', texto: 'Cada una abre su pantalla con el perfil que le toca.' }),
+        ...PERSONAL.map(([papel, l]) => h('div', { class: 'mp-papel' }, [h('h4', { texto: papel }), h('ul', { class: 'mp-tareas' }, l.map(([t, a]) => tarea(null, t, a)))]))
+      ])
+    ],
+    mas: () => [
+      ...cabeza('Teresa Muestra Ficticio · persona solicitante'),
+      h('section', { class: 'mp-bloque' }, [
+        h('h3', { texto: '¿Qué quieres probar?' }),
+        h('ul', { class: 'mp-tareas' }, [
+          tarea(null, 'Ir a una etapa del trámite', 'Ahora: Cotejo y pago · Cita de cotejo asignada.', null, 'etapa1'),
+          tarea(null, 'Entrar como personal de la Secretaría', 'Revisión, cotejo, grupos, instructor, directivo.', null, 'personal')
+        ])
+      ]),
+      pie(true)
+    ]
+  };
+  const menu = document.getElementById('menu');
+  function ver(v) {
+    menu.replaceChildren(h('div', { class: 'mp', role: 'dialog', 'aria-label': 'Menú de pruebas' }, VISTAS[v]()));
+    for (const b of document.querySelectorAll('[data-ver]')) b.setAttribute('aria-pressed', String(b.dataset.ver === v));
+    for (const b of menu.querySelectorAll('[data-ir]')) b.addEventListener('click', () => ver(b.dataset.ir));
+  }
+  for (const b of document.querySelectorAll('[data-ver]')) b.addEventListener('click', () => ver(b.dataset.ver));
+  ver(new URLSearchParams(location.search).get('ver') || 'inicio');
+}());
+</script>
+</body>
+</html>

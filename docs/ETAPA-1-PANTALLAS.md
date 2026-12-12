@@ -28,23 +28,23 @@ se lee «Acude a tu cita» (el personal ve «Cita asignada»); `lista_para_curso
 
 ### Menú de pruebas (sólo versión 0.N)
 
-`app/pruebas.js`, en todas las pantallas: botón fijo «Menú de pruebas» con cinco bloques, siempre en el mismo orden
-(maqueta aprobada el 2026-10-16, `maquetas/menu-pruebas/`; el tercero, en dos pasos desde el 2026-10-18):
+`app/pruebas.js`, en todas las pantallas: botón fijo «Menú de pruebas» que abre una vista a la vez (menú simplificado,
+decisión de Liber del 2026-12-11, `maquetas/menu-pruebas-simple/`; sustituye a los cinco bloques del 2026-10-16):
 
-1. **Estás como**: quién eres (persona, persona nueva, personal o nadie), qué caso es y en qué pantalla estás; «Salir».
-2. **En esta pantalla**, sólo lo que aplica (si nada aplica, no aparece): llenar con datos ficticios (cuenta —con una
-   fotografía ficticia dibujada en el navegador—, solicitud y verificar); crear la cuenta de alguien del registro
-   anterior con su CURP (cuenta); llenar CURP y contraseña con un caso (entrar); ir al paso (solicitud, «Crea tu cuenta» y, del
-   personal, «Revisar una solicitud» y la cita de cotejo); cómo responde el
-   envío —normal, falla, límite, lento— (cuenta, mi perfil, entrar y solicitud).
-3. **¿Quién?** (persona nueva, podador, dictaminador, del registro anterior sin cuenta, personal de la Secretaría) y
-   **¿En qué momento?** (los casos de ese perfil por etapa, con una línea de qué se puede probar; hoy 39,
-   `app/casos-prueba.js`). Cada caso busca en los ficticios la primera persona que lo cumple; la prueba del sitio
+1. **Estás como**, siempre arriba: quién eres (persona, persona nueva, personal o nadie) y qué caso es; «Salir».
+2. **En esta pantalla**, sólo lo que aplica: «Llenar con datos ficticios» (cuenta —con una fotografía ficticia dibujada
+   en el navegador—, solicitud, verificar y, en «Entrar», CURP y contraseña de un caso); «Ir al paso» con fichas
+   numeradas (solicitud, «Crea tu cuenta» y, del personal, «Revisar una solicitud» y la cita de cotejo); la casilla
+   «Saltar las preguntas obligatorias» (los formatos y la CURP se siguen revisando); y las acciones propias de la
+   pantalla (examen, aplicar, iniciar un grupo).
+3. **¿Qué quieres probar?**: «Ir a una etapa del trámite», en tres pasos numerados: 1. la etapa (las 7 fases de la
+   franja más «Trámites cerrados sin acreditación»), 2. la situación (con su tipo como etiqueta, la persona y qué se puede
+   probar; hoy 45, `app/casos-prueba.js`) y 3. «Entrar como…». Y «Entrar como personal de la Secretaría», por papel
+   (14 tareas), de un toque. Cada caso busca en los ficticios la primera persona que lo cumple; la prueba del sitio
    comprueba que todos la encuentran.
-4. **Ir a otra pantalla**: agrupadas en público, persona solicitante y personal.
-5. **Ajustes de la prueba**: preguntas obligatorias (los formatos y las comprobaciones de la CURP siguen), lo guardado
-   en este navegador (solicitudes enviadas con sus documentos y revisiones) con «Borrar lo guardado», y «Empezar de cero»
-   (cierra la sesión, borra lo guardado, activa las obligatorias y lleva al inicio).
+4. **Más opciones de prueba** (plegado): cómo responde el envío —normal, falla, límite, lento— (cuenta, mi perfil,
+   entrar y solicitud), abrir cualquier pantalla y lo guardado en este navegador con «Borrar lo guardado». Al lado,
+   «Empezar de cero» (cierra la sesión, borra lo guardado, vuelve a pedir las obligatorias y lleva al inicio).
 
 En «Entrar» ya no hay caja de personas de ejemplo: sólo una línea con su contraseña.
 También pone la página en modo de prueba: los **datos internos** (`data-interno`: lo que calcula el sistema, se guarda

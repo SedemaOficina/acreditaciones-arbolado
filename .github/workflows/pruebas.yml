@@ -92,6 +92,9 @@ jobs:
           git diff --exit-code -- db/esquemas-formularios
       - name: probar-sitio (teléfono y escritorio, con axe)
         run: bash herramientas/en-github.sh probar-sitio npm run probar-sitio
+      - name: probar-lector (lectura automática de CURP y constancia de situación fiscal)
+        if: ${{ !cancelled() }}
+        run: bash herramientas/en-github.sh probar-lector npm run probar-lector
       - name: probar-examen
         if: ${{ !cancelled() }}
         run: bash herramientas/en-github.sh probar-examen npm run probar-examen
