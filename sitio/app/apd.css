@@ -109,6 +109,45 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .menu-pruebas-ajuste { display: grid; gap: var(--e-1); }
 .menu-pruebas-ajuste p { margin: 0; }
 @media (min-width: 560px) { .menu-pruebas-grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Recorrido del trámite (sólo en la versión de prueba; app/recorrido.js, pedido de Liber del 12/12/2026): la barra bajo la
+   franja ocupa el lugar de la ubicación; el aviso de cambio de papel es un diálogo */
+.recorrido { border-block-end: var(--b-2) solid var(--pend); background: var(--pend-bg); color: var(--texto); }
+.recorrido-int { display: grid; gap: var(--e-1) var(--e-2); max-width: var(--ancho-pagina); margin: 0 auto; padding: var(--e-3) var(--e-pagina); }
+.recorrido p { margin: 0; }
+.recorrido-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.recorrido-paso { font-size: var(--t-sm); font-weight: var(--peso-fuerte); color: var(--pend-txt); }
+.recorrido-papel { font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); }
+.recorrido-papel span { font-family: var(--fuente-cuerpo); font-weight: var(--peso-normal); font-size: var(--t-md); color: var(--gris); }
+.recorrido-que { font-size: var(--t-md); }
+.recorrido-hecho { display: flex; gap: var(--e-2); align-items: flex-start; padding: var(--e-2) var(--e-3); border-inline-start: var(--b-4) solid var(--ok); background: var(--ok-bg); color: var(--ok-txt); font-size: var(--t-md); }
+.recorrido-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-4); }
+.recorrido-acciones .btn { width: auto; margin: 0; }
+.recorrido-progreso { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.recorrido-progreso li { flex: 1; height: 6px; border-radius: var(--r-pill); background: var(--blanco); border: var(--b-1) solid var(--borde); }
+.recorrido-progreso li[data-e="hecho"] { background: var(--ok); border-color: var(--ok); }
+.recorrido-progreso li[data-e="ahora"] { background: var(--guinda); border-color: var(--guinda); }
+.recorrido details summary { font-size: var(--t-sm); display: inline-flex; align-items: center; min-height: var(--objetivo-min); color: var(--azul); font-weight: var(--peso-medio); cursor: pointer; }
+.recorrido-lista { display: grid; gap: var(--e-1); margin: var(--e-2) 0 0; padding: var(--e-3); list-style: none; border-radius: var(--r-caja); background: var(--blanco); }
+.recorrido-lista li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-2); align-items: start; padding-block: var(--e-1); font-size: var(--t-md); }
+.recorrido-lista li[aria-current="step"] { font-weight: var(--peso-fuerte); }
+.recorrido-lista small { display: block; color: var(--gris); font-size: var(--t-sm); font-weight: var(--peso-normal); }
+.recorrido-num { display: inline-grid; place-items: center; width: var(--bolita); height: var(--bolita); border-radius: var(--r-pill); border: var(--b-2) solid var(--borde); background: var(--blanco); color: var(--gris); font-size: var(--t-sm); font-weight: var(--peso-fuerte); }
+.recorrido-num-hecho { border-color: var(--ok); background: var(--ok); color: var(--blanco); }
+.recorrido-num-ahora { border-color: var(--guinda); background: var(--guinda); color: var(--blanco); }
+.recorrido-simulado { font-size: var(--t-sm); color: var(--pend-txt); }
+/* Cambio de papel: diálogo entre un paso y otro */
+.recorrido-cambio { width: min(100% - var(--e-6), var(--ancho-dialogo)); padding: var(--e-seccion); border: var(--b-2) dashed var(--pend); border-radius: var(--r-caja); }
+.recorrido-cambio::backdrop { background: var(--velo); }
+.recorrido-cambio > * + * { margin-block-start: var(--e-3); }
+.recorrido-cambio .recorrido-de-a { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--e-2); padding: var(--e-3); border-radius: var(--r-caja); background: var(--fondo); font-size: var(--t-sm); }
+.recorrido-cambio .recorrido-de-a strong { display: block; font-size: var(--t-md); }
+.recorrido-cambio .recorrido-flecha { color: var(--gris); font-size: var(--t-lg); }
+.recorrido-fila .btn-enlace { min-height: var(--objetivo-min); font-size: var(--t-sm); }
+.recorrido-papel { font-size: var(--t-base); }
+@media (max-width: 559px) { .recorrido-acciones .btn-primario { width: 100%; } .recorrido-hecho { padding-block: var(--e-1); } }
+.recorrido-estado { margin: 0; font-size: var(--t-sm); font-weight: var(--peso-medio); }
+.recorrido-estado:empty { display: none; }
+
 /* Menú simplificado (decisión de Liber del 11/12/2026): una vista a la vez; tareas que se tocan completas; pasos numerados */
 .menu-pruebas-vista { display: grid; }
 .menu-pruebas-volver { justify-self: start; }

@@ -155,12 +155,16 @@
       pon('numero', datos.verificacion_publica[0].numero);
     } else if (pagina === 'solicitud.html') {
       if (!form.querySelector('input[name="tipo"]:checked')) elige('tipo');
+      elige('adscrito', 'no'); // «Tu trabajo»: independiente
       pon('nivel_estudios', 'licenciatura'); pon('carrera', 'Biología'); elige('estatus_estudios', 'titulado'); pon('anios_experiencia', '3');
       for (const c of form.querySelectorAll('[data-campo^="doc_"]')) if (visible(c)) adjunta(c);
     }
     marca('protesta'); marca('aviso'); marca('humano');
     return 'Formulario llenado con datos ficticios.';
   }
+
+  /* El recorrido del trámite (app/recorrido.js) llena con lo mismo que «Llenar con datos ficticios» */
+  window.APD_PRUEBAS = { llena: () => APD.cargar().then((d) => llena(d)) };
 
   /* Avanza hasta el paso pedido pulsando «Continuar»; se detiene si un paso no deja pasar. */
   async function irAlPaso(k) {
@@ -498,8 +502,12 @@
         aqui.length ? seccion(`En esta pantalla: ${NOMBRES[pagina] || 'esta pantalla'}`, aqui) : null,
         seccion('¿Qué quieres probar?', [tareas([
           tarea(null, 'Ir a una etapa del trámite', textoEtapa, vistaEtapas, null, { 'data-tarea': 'etapa' }),
-          tarea(null, 'Entrar como personal de la Secretaría', 'Revisión, cotejo, grupos, instructor, directivo.', vistaPersonal, null, { 'data-tarea': 'personal' })
-        ])]),
+          tarea(null, 'Entrar como personal de la Secretaría', 'Revisión, cotejo, grupos, instructor, directivo.', vistaPersonal, null, { 'data-tarea': 'personal' }),
+          // Recorrido del trámite con una sola persona, paso por paso (pedido de Liber del 12/12/2026; app/recorrido.js)
+          typeof window.APD_RECORRIDO === 'undefined' ? null : window.APD_RECORRIDO.activo()
+            ? tarea(null, `Seguir el recorrido del trámite (paso ${window.APD_RECORRIDO.paso()} de ${window.APD_RECORRIDO.total})`, 'La barra de arriba dice qué papel tienes y qué hacer. «Salir», en la barra, lo termina.', () => dialogo.close(), null, { 'data-tarea': 'recorrido' })
+            : tarea(null, 'Recorrer el trámite completo', 'Con una sola persona, de la cuenta al cotejo por ahora: en cada paso eres quien le toca (la persona, la revisión, el cotejo).', () => { if (!window.APD_RECORRIDO.empieza()) di(APD.textoNoGuardo('el recorrido')); }, null, { 'data-tarea': 'recorrido' })
+        ].filter(Boolean))]),
         pie
       ]);
     }
@@ -571,7 +579,9 @@
       const m = migrada && pagina === 'cuenta.html' && form ? APD_CASOS_PRUEBA.migradas(datos).find((x) => x.id === migrada) : null;
       if (m) setTimeout(() => { const aviso = llenaMigrada(m); const e = dialogo.querySelector('.menu-pruebas-estado'); if (e) e.textContent = aviso; }, 300);
       const franja = document.querySelector('.entorno-pruebas');
-      if (franja) franja.after(ubicacion(datos), ...avisosDeLaPrueba(datos));
+      // Con el recorrido del trámite en curso, su barra ocupa el lugar de la ubicación (app/recorrido.js)
+      const enRecorrido = (() => { try { return Boolean(localStorage.getItem('apd.recorrido')); } catch (e) { return false; } })();
+      if (franja) franja.after(...(enRecorrido ? [] : [ubicacion(datos)]), ...avisosDeLaPrueba(datos));
       const abre = el('button', { type: 'button', class: 'btn btn-secundario menu-pruebas-boton', 'aria-haspopup': 'dialog', texto: 'Menú de pruebas' });
       abre.addEventListener('click', () => dialogo.showModal());
       const pie = document.querySelector('footer') || document.body;

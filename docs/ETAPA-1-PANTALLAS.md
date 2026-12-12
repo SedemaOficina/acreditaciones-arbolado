@@ -46,6 +46,16 @@ decisión de Liber del 2026-12-11, `maquetas/menu-pruebas-simple/`; sustituye a 
    entrar y solicitud), abrir cualquier pantalla y lo guardado en este navegador con «Borrar lo guardado». Al lado,
    «Empezar de cero» (cierra la sesión, borra lo guardado, vuelve a pedir las obligatorias y lleva al inicio).
 
+**Recorrido del trámite** (decisión de Liber del 2026-12-12; `app/recorrido.js`, maqueta `maquetas/recorrido/`): tercera
+tarea de «¿Qué quieres probar?», «Recorrer el trámite completo». Una misma persona ficticia recorre el trámite en 14
+pasos y cambia de papel en cada uno (persona solicitante, revisión documental, cotejo, grupos, capacitación,
+instructor, salón de cómputo, público). Una barra bajo la franja dice el paso, el papel («Eres: …») y qué hacer; al
+cambiar de papel, el aviso «Ahora eres: …». «Siguiente paso» sólo aparece cuando el sistema ve el paso cumplido en los
+datos; «Hacerlo por mí» lo cumple con la pantalla real; «Ir a la pantalla de este paso» si se salió; «Volver al paso
+anterior» y «Salir». Mientras dura, la barra sustituye a la línea de ubicación. Bloque 1: pasos 1 a 6 (cuenta,
+solicitud, revisión con cita, «Mis trámites», cotejo, «Mis trámites»); los pasos 7 a 14 se ven en la lista como
+«próximamente».
+
 En «Entrar» ya no hay caja de personas de ejemplo: sólo una línea con su contraseña.
 También pone la página en modo de prueba: los **datos internos** (`data-interno`: lo que calcula el sistema, se guarda
 en la base y la persona no ve, como el curso que corresponde, `tramite`; lo que sólo usa
