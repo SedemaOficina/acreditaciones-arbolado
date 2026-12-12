@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.77 | 12/12/26, 11:27 a.m. | Une revelado-progresivo: lo que depende de un paso ya no se ve antes, y lo que no aplica se oculta (Liber, 11/12/2026) |
 | 0.76 | 12/12/26, 10:53 a.m. | Une adscripcion-en-lista: «Tu trabajo» con opciones en lista (Liber, 11/12/2026) |
 | 0.75 | 11/12/26, 6:04 p.m. | Merge pull request #22 from SedemaOficina/menu-pruebas-simple |
 | 0.74 | 11/12/26, 5:32 p.m. | P217 (en parte): lectura automática de la CURP y de la constancia de situación fiscal |
