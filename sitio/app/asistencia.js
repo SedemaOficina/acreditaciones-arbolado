@@ -265,7 +265,9 @@
       const nombre = `a-${f.i.id}`;
       const fija = cerrada(f);
       // «¿Asistió?» Sí/No: la opción corta del estándar (módulo opciones), con su palomita (decisión 4 a, C6-09)
-      const opcion = (v, etq) => el('label', { class: 'opcion opcion-corta' }, [
+      // Quien ya presentó el examen: su respuesta como dato fijo, sin los botones (revelado progresivo, 11/12/2026: antes se
+      // veían deshabilitados). Los botones se quedan ocultos y marcados para que la tira y los totales la sigan contando.
+      const opcion = (v, etq) => el('label', { class: 'opcion opcion-corta', hidden: fija ? '' : null }, [
         el('input', { class: 'opcion-input', type: 'radio', name: nombre, value: v, autocomplete: 'off', checked: valor === (v === 'si'), disabled: fija }),
         el('span', { class: 'opcion-nombre' }, [APD.icono('palomita', 'icono opcion-marca'), document.createTextNode(etq)])]);
       const foto = el('img', { class: 'asistencia-foto', alt: `Fotografía de ${f.quien}`, src: 'data:,' });
@@ -280,7 +282,8 @@
         ]),
         el('fieldset', { class: 'asis-opciones' }, [
           el('legend', { class: 'asis-pregunta' }, [el('span', { class: 'solo-lector', texto: `${f.quien}, día ${dia}: ` }), document.createTextNode('¿Asistió?')]),
-          el('div', { class: 'opciones-cortas' }, [opcion('si', 'Sí'), opcion('no', 'No')])
+          el('div', { class: 'opciones-cortas' }, [opcion('si', 'Sí'), opcion('no', 'No')]),
+          fija ? el('p', { class: 'asis-fija', texto: valor === true ? 'Asistió' : valor === false ? 'No asistió' : 'Sin marcar' }) : null
         ])
       ]);
       pintaFila(fila, f);

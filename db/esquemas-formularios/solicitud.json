@@ -1,6 +1,6 @@
 {
   "formulario": "solicitud.html",
-  "generado": "2026-12-11T21:43:28.913Z",
+  "generado": "2026-12-11T23:35:53.839Z",
   "campos": {
     "tramite": {
       "etiqueta": "tramite",
@@ -60,7 +60,23 @@
         "si",
         "no"
       ],
-      "autocomplete": "off"
+      "autocomplete": "off",
+      "si": {
+        "campo": "tipo",
+        "valores": [
+          "poda",
+          "dictaminador"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        }
+      ]
     },
     "tipo_adscripcion": {
       "etiqueta": "¿De qué tipo es?",
@@ -84,6 +100,13 @@
         ]
       },
       "condiciones": [
+        {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
         {
           "campo": "adscrito",
           "valores": [
@@ -112,6 +135,13 @@
         ]
       },
       "condiciones": [
+        {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
         {
           "campo": "adscrito",
           "valores": [
@@ -148,6 +178,13 @@
       },
       "condiciones": [
         {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
+        {
           "campo": "adscrito",
           "valores": [
             "si"
@@ -179,6 +216,13 @@
         ]
       },
       "condiciones": [
+        {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
         {
           "campo": "adscrito",
           "valores": [
@@ -222,6 +266,13 @@
         ]
       },
       "condiciones": [
+        {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
         {
           "campo": "adscrito",
           "valores": [
@@ -276,6 +327,13 @@
       },
       "condiciones": [
         {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
+        {
           "campo": "adscrito",
           "valores": [
             "si"
@@ -309,6 +367,13 @@
       },
       "condiciones": [
         {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
+        {
           "campo": "adscrito",
           "valores": [
             "si"
@@ -340,6 +405,13 @@
         ]
       },
       "condiciones": [
+        {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
         {
           "campo": "adscrito",
           "valores": [
@@ -381,6 +453,13 @@
       },
       "condiciones": [
         {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
+        {
           "campo": "adscrito",
           "valores": [
             "si"
@@ -412,6 +491,13 @@
         ]
       },
       "condiciones": [
+        {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
         {
           "campo": "adscrito",
           "valores": [
@@ -451,7 +537,23 @@
         "maestria",
         "doctorado"
       ],
-      "autocomplete": "off"
+      "autocomplete": "off",
+      "si": {
+        "campo": "tipo",
+        "valores": [
+          "poda",
+          "dictaminador"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        }
+      ]
     },
     "carrera_tecnica": {
       "etiqueta": "¿Qué carrera técnica estudiaste?",
@@ -472,6 +574,13 @@
         ]
       },
       "condiciones": [
+        {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
         {
           "campo": "nivel_estudios",
           "valores": [
@@ -504,6 +613,13 @@
       },
       "condiciones": [
         {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
+        {
           "campo": "nivel_estudios",
           "valores": [
             "licenciatura",
@@ -535,6 +651,13 @@
         ]
       },
       "condiciones": [
+        {
+          "campo": "tipo",
+          "valores": [
+            "poda",
+            "dictaminador"
+          ]
+        },
         {
           "campo": "nivel_estudios",
           "valores": [
