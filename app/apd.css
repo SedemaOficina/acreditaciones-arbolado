@@ -115,15 +115,7 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 /* «Consultar un trámite» (ventanilla.html): las fichas de las personas y de sus trámites, una debajo de otra */
 .lista-fichas { display: grid; gap: var(--e-3); margin-block: var(--e-4); }
 
-/* Opciones sin marco («Tu trabajo»): radio tradicional, una por renglón. Se aparta del estándar, que pone marco a cada
-   .opcion-fila, a pedido de Liber (11/12/2026). Conserva el objetivo táctil de 44 px y el foco visible del estándar. */
-.opciones-sencillas { gap: 0; }
-.opciones-sencillas .opcion-fila { padding-inline: 0; background: transparent; border-color: transparent; }
-
 /* ---------- Estados ---------- */
-/* Sin marco también al pasar el cursor y al elegir: lo elegido lo dice el círculo marcado */
-.opciones-sencillas .opcion-fila:hover { border-color: transparent; }
-.opciones-sencillas .opcion-fila:has(.opcion-fila-input:checked) { background: transparent; border-color: transparent; box-shadow: none; }
 
 .verificacion[data-tono="ok"] { border-color: var(--ok); background: var(--ok-bg); }
 .verificacion[data-tono="error"] { border-color: var(--error); background: var(--error-bg); }
