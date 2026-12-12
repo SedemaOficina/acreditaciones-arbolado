@@ -52,9 +52,14 @@ pasos y cambia de papel en cada uno (persona solicitante, revisión documental, 
 instructor, salón de cómputo, público). Una barra bajo la franja dice el paso, el papel («Eres: …») y qué hacer; al
 cambiar de papel, el aviso «Ahora eres: …». «Siguiente paso» sólo aparece cuando el sistema ve el paso cumplido en los
 datos; «Hacerlo por mí» lo cumple con la pantalla real; «Ir a la pantalla de este paso» si se salió; «Volver al paso
-anterior» y «Salir». Mientras dura, la barra sustituye a la línea de ubicación. Bloque 1: pasos 1 a 6 (cuenta,
-solicitud, revisión con cita, «Mis trámites», cotejo, «Mis trámites»); los pasos 7 a 14 se ven en la lista como
-«próximamente».
+anterior» y «Salir». Mientras dura, la barra sustituye a la línea de ubicación. Los 14 pasos: cuenta, solicitud,
+revisión con cita, «Mis trámites», cotejo, «Mis trámites», grupo (Grupos), confirmación con la persona instructora
+(Capacitación), «Mis trámites», asistencia de los días 1 a 4 y pase de lista (Instructor), examen (Salón de cómputo),
+resultado y credencial, y «Verificar» (Público). Lo que la fecha simulada no deja se simula con un botón que lo dice:
+atender la cita «como si fuera ese día» y empezar el curso «como si fuera ese día» (el mismo evento «iniciar» del menú
+de pruebas en la ficha del grupo). La emisión y entrega de la credencial, que no tiene pantalla del personal (P203), se
+simula con «Simular la entrega de la credencial» (evento «emitida» en `apd.acreditaciones`: número consecutivo, vigente
+un año, en la verificación pública).
 
 En «Entrar» ya no hay caja de personas de ejemplo: sólo una línea con su contraseña.
 También pone la página en modo de prueba: los **datos internos** (`data-interno`: lo que calcula el sistema, se guarda

@@ -617,7 +617,28 @@
     const vigente = (a) => ['vigente', 'por_vencer'].includes(sit(a));
     const texto = (x) => String(x || '').trim();
     const persona = (a) => d.solicitante.find((p) => p.id === a.solicitante_id) || {};
+    /* Emisión y entrega simuladas (recorrido del trámite, 12/12/2026; la entrega no tiene pantalla del personal, P203):
+       { tipo: 'emitida', folio, por }. Sólo de una solicitud aprobada y sin acreditación; número consecutivo del año
+       (PD-AAAA-NNNN o DT-AAAA-NNNN), vigente un año, entregada el mismo día y en la verificación pública. */
+    function emite(e) {
+      const s = d.solicitud.find((x) => x.folio === e.folio);
+      if (!s || s.estado !== 'aprobada' || d.acreditacion.some((a) => a.solicitud_id === s.id)) return;
+      const en = t.alCorte(e.en);
+      const dia = APD.diaDe(en);
+      const prefijo = `${s.tipo_acreditacion === 'dictaminador' ? 'DT' : 'PD'}-${dia.slice(0, 4)}-`;
+      const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
+      const numero = `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
+      const vence = APD.sumaDias(APD.sumaMeses(dia, 12), -1);
+      const a = { id: `prueba-${numero}`, numero, origen: 'sistema', vence_en: vence, emitida_en: dia, es_ficticio: true, de_prueba: true, cancelada_en: null,
+        entregada_en: dia, folio_origen: null, solicitud_id: s.id, cancelada_por: null, solicitante_id: s.solicitante_id, tipo_acreditacion: s.tipo_acreditacion,
+        cancelacion_motivo: null, cancelacion_fundamento: null };
+      d.acreditacion.push(a);
+      d.estado_acreditacion[numero] = 'vigente';
+      d.verificacion_publica.push({ tipo: APD.TIPOS[s.tipo_acreditacion], nombre: APD.nombreCompleto(persona(a)), numero, vence_en: vence, situacion: 'Vigente', emitida_en: dia, cancelada_el: null });
+      d.solicitud = d.solicitud.map((x) => (x.id === s.id ? Object.assign({}, x, { estado: 'acreditada', estado_desde: en }) : x));
+    }
     for (const e of eventos.slice().sort((x, y) => t.ms(x.en) - t.ms(y.en))) {
+      if (esObjeto(e) && e.tipo === 'emitida') { emite(e); continue; }
       const i = d.acreditacion.findIndex((a) => a.numero === e.numero);
       if (i < 0) { danado(); continue; }
       const a = d.acreditacion[i];
@@ -712,7 +733,7 @@
       const docsDe = {};
       for (const a of docs) (docsDe[a.folio] = docsDe[a.folio] || []).push(a);
       const folios = [...new Set([...registros.map((r) => r.folio), ...Object.keys(docsDe), ...Object.keys(revisiones), ...Object.keys(cotejos)])];
-      const eventosAcred = conForma(eventosAcreditaciones(), (e) => conTexto(e, 'tipo') && conTexto(e, 'en') && conTexto(e, 'numero'));
+      const eventosAcred = conForma(eventosAcreditaciones(), (e) => conTexto(e, 'tipo') && conTexto(e, 'en') && (conTexto(e, 'numero') || (e.tipo === 'emitida' && conTexto(e, 'folio'))));
       if (!listaCuentas.length && !folios.length && !Object.keys(perfiles).length && !eventosGrupo.length && !eventosAcred.length) return Object.assign({}, datos, { prueba_ignorados: danados });
       const d = Object.assign({}, datos, { solicitud: datos.solicitud.slice(), solicitante: datos.solicitante.slice(), documento: datos.documento.slice(),
         revision: datos.revision.slice(), fotografia: datos.fotografia.slice(), cita: (datos.cita || []).slice(),

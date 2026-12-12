@@ -1695,3 +1695,20 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - **Pruebas:** `SOLO=recorrido` (30 comprobaciones, teléfono y escritorio): los seis pasos con «Hacerlo por mí», papel de
   cada paso, sin «Siguiente paso» antes de cumplir, sin desborde ni errores; el menú ahora tiene tres tareas.
 
+## 2026-12-12 · Bloque 103 · Recorrido del trámite paso a paso (bloque 2: pasos 7 a 14)
+
+- Liber (12/12): «Adelante» con los pasos 7 a 14.
+- **`app/recorrido.js`:** pasos 7 (Grupos: crea el grupo en una semana sin otros grupos, con la persona marcada), 8
+  (Capacitación: asigna a Laura Ejemplo Instructora y confirma), 9 («Mis trámites»), 10 (Instructor: asistencia de los
+  días 1 a 4; «Empezar el curso como si fuera ese día»), 11 (pase de lista y código), 12 (Salón de cómputo: el examen),
+  13 (resultado y «Simular la entrega de la credencial», P203) y 14 (Público: «Verificar»). Cada paso se da por cumplido
+  leyendo los datos; si toma otro camino (otra persona instructora, sin derecho a examen, no llegó, no aprobó) lo dice.
+  Lo simulado va en un botón con su nota (`extra`), que sustituye a la nota fija del cotejo. Sin «próximamente».
+- **`app/archivos-prueba.js`:** evento «emitida» en `apd.acreditaciones` (sólo de una solicitud aprobada sin
+  acreditación): número consecutivo PD/DT-AAAA-NNNN, vigente un año, entregada ese día, en `verificacion_publica`, y la
+  solicitud pasa a «acreditada».
+- **`app/pruebas.js`:** la tarea dice «de crear la cuenta a verificar su acreditación, en 14 pasos».
+- **Pruebas:** `SOLO=recorrido` recorre los 14 pasos en teléfono y escritorio (64 comprobaciones).
+- Lo que se nota al probar: «Empezar el curso como si fuera ese día» mueve el primer día a la fecha simulada (miércoles
+  14/10), así que el examen cae en domingo; es el mismo comportamiento del menú de pruebas desde octubre.
+
