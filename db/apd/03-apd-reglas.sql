@@ -165,17 +165,66 @@ $$;
 -- Editables por la administración (decisión: cupos 10–25 editables). Cada cambio, a la bitácora.
 
 CREATE FUNCTION apd.parametro_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  perfil text := apd.contexto('perfil');
+  motivo text := btrim(apd.contexto('motivo'));
+  fundamento text := btrim(apd.contexto('fundamento'));
+  par text;
 BEGIN
-  -- Los parámetros que deciden permisos (quién cancela, quién asigna la persona instructora, quién sólo consulta) y los
-  -- del bloqueo de la cuenta sólo los cambia el perfil de administración (auditoría 2026-12-12, E1-01)
-  IF NEW.valor IS DISTINCT FROM OLD.valor AND (NEW.clave LIKE 'perfiles\_%' OR NEW.clave IN ('intentos_maximos', 'minutos_bloqueo'))
-     AND (apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion') THEN
-    PERFORM apd.error('parametro_de_administracion', 'Este parámetro decide permisos: sólo lo cambia el perfil de administración');
+  -- La clave, el nombre, el nivel, el apartado y la forma los pone la instalación (04); la cuenta del servicio sólo
+  -- cambia el valor (05), así que basta revisar el valor
+  IF NEW.valor IS NOT DISTINCT FROM OLD.valor THEN
+    NEW.actualizado_en := OLD.actualizado_en;
+    RETURN NEW;
+  END IF;
+  -- Niveles de la configuración (decisiones de Liber del 13/12/2026). C: no se cambia desde la plataforma; sólo una
+  -- versión nueva del sistema, que corre sin el contexto de una petición (sin usuario_tipo ni perfil). Entre ellos, los
+  -- que deciden permisos y el bloqueo de la cuenta (antes sólo de administración, E1-01).
+  IF OLD.nivel = 'C' THEN
+    IF apd.contexto('usuario_tipo') <> '' OR perfil <> '' THEN
+      PERFORM apd.error('parametro_no_editable', 'Este valor no se cambia desde la plataforma: lo cambia una versión nueva del sistema');
+    END IF;
+  ELSE
+    -- A: la administración; capacitación, sólo horarios y lugares del curso y del examen. B: sólo la administración.
+    IF apd.contexto('usuario_tipo') <> 'personal'
+       OR NOT (perfil = 'administracion' OR (perfil = 'capacitacion' AND OLD.nivel = 'A' AND OLD.tema = 'curso_examen')) THEN
+      PERFORM apd.error('parametro_sin_permiso', CASE WHEN OLD.nivel = 'B'
+        THEN 'Este plazo de los lineamientos sólo lo cambia el perfil de administración'
+        ELSE 'Este valor lo cambia el perfil de administración; capacitación, sólo los horarios y lugares del curso y del examen' END);
+    END IF;
+    IF motivo = '' THEN
+      PERFORM apd.error('parametro_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
+    END IF;
+    IF OLD.nivel = 'B' AND fundamento = '' THEN
+      PERFORM apd.error('parametro_sin_fundamento', 'Un plazo o umbral de los lineamientos se cambia con el acuerdo publicado en la Gaceta Oficial que lo funda: escríbalo');
+    END IF;
+  END IF;
+  -- La forma del valor, para que la regla que lo lee no falle
+  IF NOT (CASE OLD.tipo
+       WHEN 'entero' THEN NEW.valor ~ '^[0-9]{1,9}$'
+       WHEN 'hora' THEN NEW.valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+       WHEN 'hora_opcional' THEN NEW.valor = '' OR NEW.valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+       WHEN 'lista' THEN NEW.valor ~ '^[a-z_]+(,[a-z_]+)*$'
+       ELSE btrim(NEW.valor) <> '' END) THEN
+    PERFORM apd.error('parametro_forma', format('%s: %s', coalesce(nullif(OLD.nombre, ''), OLD.clave), CASE OLD.tipo
+      WHEN 'entero' THEN 'escriba un número entero, sin puntos ni comas'
+      WHEN 'hora' THEN 'escriba la hora como HH:MM, de 00:00 a 23:59'
+      WHEN 'hora_opcional' THEN 'escriba la hora como HH:MM, o déjela vacía'
+      WHEN 'lista' THEN 'escriba las claves separadas por coma, sin espacios'
+      ELSE 'no puede quedar vacío' END));
+  END IF;
+  -- Las horas que van en pareja: la de inicio antes que la de fin
+  par := CASE NEW.clave WHEN 'curso_hora_entrada' THEN 'curso_hora_salida' WHEN 'curso_hora_salida' THEN 'curso_hora_entrada'
+                        WHEN 'cita_hora_desde' THEN 'cita_hora_hasta' WHEN 'cita_hora_hasta' THEN 'cita_hora_desde' END;
+  IF par IS NOT NULL AND (CASE WHEN NEW.clave IN ('curso_hora_entrada', 'cita_hora_desde')
+                               THEN NEW.valor::time >= apd.parametro_texto(par)::time
+                               ELSE NEW.valor::time <= apd.parametro_texto(par)::time END) THEN
+    PERFORM apd.error('parametro_horas', 'La hora de inicio debe ser anterior a la de fin');
   END IF;
   NEW.actualizado_en := apd.ahora();
-  IF NEW.valor IS DISTINCT FROM OLD.valor THEN
-    PERFORM apd.registrar('cambio_parametro', 'parametro', NEW.clave, format('%s → %s', OLD.valor, NEW.valor));
-  END IF;
+  NEW.actualizado_por := apd.contexto('usuario');
+  PERFORM apd.registrar('cambio_parametro', 'parametro', NEW.clave,
+    concat_ws(' · ', format('%s → %s', OLD.valor, NEW.valor), 'Motivo: ' || nullif(motivo, ''), 'Fundamento: ' || nullif(fundamento, '')));
   RETURN NEW;
 END $$;
 CREATE TRIGGER parametro_cambio BEFORE UPDATE ON apd.parametro

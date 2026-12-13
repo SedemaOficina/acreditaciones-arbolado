@@ -1,0 +1,45 @@
+{
+  "formulario": "config-inhabil.html",
+  "generado": "2026-12-13T06:59:53.696Z",
+  "campos": {
+    "fecha": {
+      "etiqueta": "Fecha",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "fecha-dma",
+      "sensible": false,
+      "uso": "Día inhábil (apd.dia_inhabil.fecha).",
+      "atributos": {
+        "maxlength": "14"
+      },
+      "autocomplete": "off"
+    },
+    "motivo_dia": {
+      "etiqueta": "Motivo",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Por qué es inhábil (apd.dia_inhabil.motivo).",
+      "atributos": {
+        "minlength": "5",
+        "maxlength": "200"
+      },
+      "autocomplete": "off"
+    },
+    "fundamento_dia": {
+      "etiqueta": "Fundamento (opcional)",
+      "tipo": "texto",
+      "requerido": false,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Acuerdo que lo declara, si lo hay (apd.dia_inhabil.fundamento).",
+      "atributos": {
+        "maxlength": "300"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

@@ -79,6 +79,52 @@ INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
   ('minutos_bloqueo', '15',
    'Minutos que dura el bloqueo de la entrada al llegar a intentos_maximos; más intentos no lo alargan (D-07, auditoría 2026-10-19) [pendiente: confirmar con el esquema acceso del SIA].');
 
+-- Configuración (decisiones de Liber del 13/12/2026): nombre en pantalla, nivel, apartado y forma de cada parámetro.
+-- A, operación: la administración (capacitación, sólo horarios y lugares del curso y del examen). B, plazos y umbrales de
+-- los lineamientos: sólo la administración, con el acuerdo de la Gaceta que lo funda. C, no se cambia desde la
+-- plataforma: lo cambia una versión nueva. El valor no cambia aquí, así que la regla no pide motivo ni deja bitácora.
+UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, tipo = c.tipo
+  FROM (VALUES
+  ('curso_hora_entrada', 'Hora de entrada del curso', 'A', 'curso_examen', 'hora'),
+  ('curso_hora_salida', 'Hora de salida del curso', 'A', 'curso_examen', 'hora'),
+  ('curso_lugar', 'Lugar del curso', 'A', 'curso_examen', 'texto'),
+  ('examen_lugar', 'Lugar del examen', 'A', 'curso_examen', 'texto'),
+  ('examen_hora', 'Hora del examen', 'A', 'curso_examen', 'hora_opcional'),
+  ('cita_hora_desde', 'Primera hora de las citas de cotejo', 'A', 'cotejo', 'hora'),
+  ('cita_hora_hasta', 'Última hora de las citas de cotejo', 'A', 'cotejo', 'hora'),
+  ('sede', 'Sede', 'A', 'sede_informes', 'texto'),
+  ('sede_direccion', 'Dirección de la sede', 'A', 'sede_informes', 'texto'),
+  ('sede_mapa', 'Mapa de la sede', 'A', 'sede_informes', 'texto'),
+  ('informes_horario', 'Horario de informes', 'A', 'sede_informes', 'texto'),
+  ('informes_telefono', 'Teléfono de informes', 'A', 'sede_informes', 'texto'),
+  ('informes_correo', 'Correo de informes', 'A', 'sede_informes', 'texto'),
+  ('pago_instrucciones', 'Instrucciones de pago', 'A', 'sede_informes', 'texto'),
+  ('entrega_lugar', 'Lugar de entrega de la credencial', 'A', 'sede_informes', 'texto'),
+  ('tamano_maximo_material_bytes', 'Tamaño máximo del material de estudio (bytes)', 'A', 'archivos', 'entero'),
+  ('meses_tope_inicio_grupo', 'Meses hacia adelante para el primer día de un grupo', 'A', 'grupos', 'entero'),
+  ('grupos_simultaneos_maximo', 'Grupos al mismo tiempo, como máximo', 'B', 'grupos', 'entero'),
+  ('dias_anticipacion_grupo', 'Días de anticipación para confirmar un grupo', 'B', 'grupos', 'entero'),
+  ('dias_alerta_espera', 'Días de espera para asignar grupo con prioridad', 'B', 'grupos', 'entero'),
+  ('dias_antes_renovacion', 'Días antes del vencimiento para renovar', 'B', 'plazos', 'entero'),
+  ('meses_despues_renovacion', 'Meses después del vencimiento para renovar', 'B', 'plazos', 'entero'),
+  ('dias_habiles_revision', 'Días hábiles para la revisión documental', 'B', 'plazos', 'entero'),
+  ('dias_habiles_correccion', 'Días hábiles para corregir', 'B', 'plazos', 'entero'),
+  ('oportunidades_correccion', 'Oportunidades para corregir', 'B', 'plazos', 'entero'),
+  ('dias_habiles_cita', 'Días hábiles para dar la cita de cotejo', 'B', 'plazos', 'entero'),
+  ('inasistencias_cotejo_maximas', 'Inasistencias a la cita de cotejo, como máximo', 'B', 'plazos', 'entero'),
+  ('anios_poda_dictaminador', 'Años de poda para la de dictaminador', 'B', 'plazos', 'entero'),
+  ('dias_tolerancia_continuidad', 'Días naturales que no interrumpen la continuidad de poda', 'B', 'plazos', 'entero'),
+  ('tamano_maximo_archivo_bytes', 'Tamaño máximo de un documento de la solicitud (bytes)', 'B', 'archivos', 'entero'),
+  ('tope_pausa_min', 'Minutos de tiempo detenido en el examen, como máximo', 'B', 'examen', 'entero'),
+  ('edad_minima', 'Edad mínima', 'C', 'sistema', 'entero'),
+  ('intentos_maximos', 'Intentos para entrar antes del bloqueo', 'C', 'sistema', 'entero'),
+  ('minutos_bloqueo', 'Minutos de bloqueo de la entrada', 'C', 'sistema', 'entero'),
+  ('perfiles_cancelan_acreditacion', 'Perfiles que cancelan una acreditación', 'C', 'sistema', 'lista'),
+  ('perfiles_grupos_solo_lectura', 'Perfiles que sólo consultan los grupos', 'C', 'sistema', 'lista'),
+  ('perfiles_asignan_instructor', 'Perfiles que asignan instructor y confirman grupos', 'C', 'sistema', 'lista')
+  ) AS c (clave, nombre, nivel, tema, tipo)
+ WHERE p.clave = c.clave;
+
 -- Cupos 5–25 iguales para los cuatro cursos (corrección R23 y R24, 2026-10-14; antes 10–25).
 -- Duración (corrección R31): 5 días la primera vez y 1 día la renovación, en poda y en dictaminador.
 -- Asistencia mínima, en días (decisión R33): 4 de 5 en los cursos nuevos y 1 de 1 en renovación.

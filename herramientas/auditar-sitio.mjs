@@ -81,6 +81,8 @@ const ESTADOS = [
   // Material de estudio, público y del personal (auditoría 2026-10-18, A 8.4)
   ['material', 'material.html', null],
   ['material-personal', 'material-personal.html', null],
+  // Configuración (bloque 3, 13/12/2026)
+  ['configuracion', 'configuracion.html', null],
   enviadaDict && ['revisar-dictaminador', `revisar.html?folio=${enviadaDict.folio}`, null],
   enviadaPoda && ['revisar-poda', `revisar.html?folio=${enviadaPoda.folio}`, null],
   cita && ['cotejo', `cotejo.html?folio=${cita.folio}`, null],

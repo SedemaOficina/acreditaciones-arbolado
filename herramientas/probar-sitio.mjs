@@ -4093,8 +4093,8 @@ async function politicaContenido(navegador) {
   // 21 hasta la sesión del 23/10/2026, parte B: más «Acreditaciones», «Una acreditación» y «Reposición de tu credencial»
   // 25 desde los ajustes del equipo (25/10/2026): el inicio de Capacitación (capacitacion.html); 27 con el registro
   // asistido (25/10/2026); 26 sin él (decisión del 26/10/2026): se quita asistido.html y queda ventanilla.html («Consultar
-  // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber)
-  comprueba(paginas.length === 24 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber); 25 con «Configuración» (configuracion.html, 13/12/2026)
+  comprueba(paginas.length === 25 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Excepción documentada (decisión del 23/10/2026, P68): la página con el mapa de Google de la sede (data-mapa-sede; sólo
      «Mis trámites») agrega frame-src con los dos dominios del mapa y nada más; las demás, la política estricta sin cambio */
   const conMapa = paginas.filter((p) => /\sdata-mapa-sede[\s>]/.test(readFileSync(join(raiz, 'sitio', p), 'utf8')));
@@ -8024,10 +8024,10 @@ async function perfilDirectivo(navegador) {
       await page.goto(BASE + 'acreditaciones.html?perfil=directivo');
       await page.waitForSelector('[data-filas] tr');
       const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [a.textContent.trim(), a.getAttribute('aria-current')]));
-      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Acreditaciones', 'page'], ['Consultar un trámite', null], ['Grupos', null], ['Salir', null]])
+      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Acreditaciones', 'page'], ['Consultar un trámite', null], ['Grupos', null], ['Configuración', null], ['Salir', null]])
         && /Rosa Ejemplo Directiva/.test(await texto26(page, '[data-sesion-personal]')) && /Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]'))
         && await page.isVisible('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]') && await page.isVisible('[data-sesion-personal] a[href="capacitacion.html?perfil=directivo"]'),
-        t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consultar un trámite», «Grupos» y «Salir», a la vista`));
+        t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consultar un trámite», «Grupos», «Configuración» (consulta) y «Salir», a la vista`));
       comprueba(await page.isHidden('[data-reposiciones]') && await page.isVisible('[data-acreditaciones-tabla]'), t(`${donde}: ve la lista de acreditaciones y no la cola de reposiciones`));
       await revisaAxe(page, `${donde}, «Acreditaciones»`);
       await sinDesborde(page, t(`${donde}, «Acreditaciones»`));
@@ -8915,6 +8915,7 @@ async function escritorioComun(navegador) {
     ['capacitación', 'capacitacion.html?perfil=capacitacion', '[data-sesion-personal] a', false],
     ['acreditaciones', 'acreditaciones.html', '[data-sesion-personal] a', false],
     ['material del personal', 'material-personal.html', '[data-sesion-personal] a', false],
+    ['configuración', 'configuracion.html', '[data-sesion-personal] a', false],
     ['consultar un trámite', 'ventanilla.html', '[data-sesion-personal] a', false]
   ];
   /* Lo fijo es lo que en ese momento está pegado: fixed, o sticky en su lugar de pegado (una pieza sticky que todavía va con
@@ -9056,7 +9057,7 @@ async function escritorioA(navegador) {
       const { c, pg, errores } = await nuevo(ancho, alto);
       const malas = [];
       for (const url of ['revision.html', 'revisar.html?folio=' + poda.folio, 'citas.html', 'cotejo.html?folio=' + conCita.folio, 'grupos.html', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`,
-        'asistencia.html', 'aplicar.html', 'capacitacion.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2025-K100', 'material-personal.html', 'ventanilla.html']) {
+        'asistencia.html', 'aplicar.html', 'capacitacion.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2025-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html']) {
         await pg.goto(BASE + url);
         await pg.waitForSelector('[data-sesion-personal] a');
         const m = await pg.evaluate(() => {
@@ -9667,6 +9668,97 @@ async function configuracionBloque2(navegador) {
     } finally { await c.close(); }
   }
 }
+/* Configuración, bloque 3 (13/12/2026): la pantalla «Configuración». La administración cambia un valor con su motivo y
+   las demás pantallas lo usan; un plazo de los lineamientos pide el fundamento; capacitación sólo cambia lo del curso y
+   del examen; el nivel C sólo se consulta; el calendario de días inhábiles se llena y se desactiva; axe sin fallas. */
+async function configuracionBloque3(navegador) {
+  const t = (m) => `[configuración 3] ${m}`;
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    try {
+      await page.goto(BASE + 'configuracion.html');
+      await page.waitForSelector('[data-cambiar="examen_lugar"]');
+      const vista = await page.evaluate(() => ({
+        temas: [...document.querySelectorAll('[data-tema]')].map((x) => x.dataset.tema),
+        cambiar: document.querySelectorAll('[data-cambiar]').length,
+        c: [...document.querySelectorAll('[data-tema="sistema"] [data-cambiar]')].length,
+        editor: document.querySelector('[data-editor]').hidden,
+        menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => a.textContent.trim()),
+        actual: document.querySelector('[data-sesion-personal] a[aria-current="page"]')?.textContent.trim()
+      }));
+      comprueba(vista.temas.length === 8 && vista.cambiar === 31 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
+        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 31 valores; los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
+      if (process.env.AXE) {
+        // Por el protocolo del navegador (la política de contenido no deja scripts en línea), las reglas de «accesibilidad»
+        if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
+        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+          .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((m) => m.html.slice(0, 100)).join(' || ')}`));
+        comprueba(!v.length, t(`${ancho} px: axe sin fallas${v.length ? `: ${v.join(', ')}` : ''}`));
+      }
+      // Un valor de operación, con su motivo
+      await page.click('[data-cambiar="examen_lugar"]');
+      await page.fill('#valor', 'Aula de cómputo de prueba');
+      await page.click('#form-parametro [data-accion="enviar"]');
+      await page.waitForTimeout(300);
+      const sinMotivo = await page.evaluate(() => document.querySelector('#form-parametro').innerText.replace(/\s+/g, ' '));
+      comprueba(/Motivo del cambio/.test(sinMotivo) && /Complete «Motivo del cambio»/.test(sinMotivo), t(`${ancho} px: sin motivo no se guarda y lo dice`));
+      await page.fill('#motivo', 'El salón de cómputo estará en obra');
+      await Promise.all([page.waitForNavigation(), page.click('#form-parametro [data-accion="enviar"]')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      const tras = await page.evaluate(() => [document.querySelector('[data-resultado]').innerText.replace(/\s+/g, ' '),
+        document.querySelector('[data-valor="examen_lugar"]').textContent, document.querySelector('[data-clave="examen_lugar"] .config-valor-cambio').textContent]);
+      comprueba(/«Lugar del examen» cambiado/.test(tras[0]) && tras[1] === 'Aula de cómputo de prueba' && /Motivo: El salón de cómputo estará en obra/.test(tras[2]) && /Alberto Ejemplo Administrador/.test(tras[2]) && /14\/10\/2026/.test(tras[2]),
+        t(`${ancho} px: el cambio se guarda, se ve el valor nuevo y el historial dice quién y por qué (${tras[2]})`));
+      await page.goto(BASE + `grupo.html?folio=APD-G-2026-003&perfil=capacitacion`);
+      await page.waitForFunction(() => /Lugar del examen/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      comprueba(/Lugar del examen:? Aula de cómputo de prueba/.test((await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ')), t(`${ancho} px: la ficha del grupo ya usa el lugar nuevo`));
+      // Un plazo de los lineamientos: pide el fundamento (revelado progresivo) y un valor mal escrito no pasa
+      await page.goto(BASE + 'configuracion.html');
+      await page.waitForSelector('[data-cambiar="dias_alerta_espera"]');
+      const fundOculto = await page.evaluate(() => document.querySelector('[data-campo="fundamento"]').offsetParent === null);
+      await page.click('[data-cambiar="dias_alerta_espera"]');
+      const fundVisible = await page.evaluate(() => document.querySelector('[data-campo="fundamento"]').offsetParent !== null);
+      await page.fill('#valor', 'veinte'); await page.fill('#motivo', 'Más tiempo para juntar el cupo');
+      await page.fill('#fundamento', 'Acuerdo de prueba publicado en la Gaceta Oficial');
+      await page.click('#form-parametro [data-accion="enviar"]');
+      await page.waitForTimeout(300);
+      const mal = await page.evaluate(() => document.querySelector('#form-parametro').innerText.replace(/\s+/g, ' '));
+      await page.fill('#valor', '20');
+      await Promise.all([page.waitForNavigation(), page.click('#form-parametro [data-accion="enviar"]')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      const b = await page.evaluate(() => document.querySelector('[data-clave="dias_alerta_espera"] .config-valor-cambio').textContent);
+      comprueba(fundOculto && fundVisible && /número entero/.test(mal) && /Fundamento: Acuerdo de prueba publicado/.test(b),
+        t(`${ancho} px: un plazo de los lineamientos pide el fundamento (oculto hasta elegirlo), rechaza «veinte» y guarda 20 con su fundamento`));
+      // El calendario: agregar un día y desactivarlo
+      await page.click('[data-inhabil-agregar]');
+      await page.fill('#fecha', '21/11/2026'); await page.fill('#motivo_dia', 'Día de prueba');
+      await page.click('#form-inhabil [data-accion="enviar"]');
+      await page.waitForTimeout(300);
+      const sabado = await page.evaluate(() => document.querySelector('#form-inhabil').innerText.replace(/\s+/g, ' '));
+      await page.fill('#fecha', '18/11/2026');
+      await Promise.all([page.waitForNavigation(), page.click('#form-inhabil [data-accion="enviar"]')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      const dia = await page.evaluate(() => [document.querySelector('[data-inhabiles-cuenta]').textContent, APD.esHabil('2026-11-18')]);
+      await page.click('[data-dia="2026-11-18"]');
+      await Promise.all([page.waitForNavigation(), page.click('dialog[open] [data-r="si"]')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      const quitado = await page.evaluate(() => [document.querySelector('[data-inhabiles-cuenta]').textContent, APD.esHabil('2026-11-18')]);
+      comprueba(/lunes a viernes/.test(sabado) && /1 día inhábil/.test(dia[0]) && dia[1] === false && /Ninguno/.test(quitado[0]) && quitado[1] === true,
+        t(`${ancho} px: el sábado no se acepta; el 18/11 se agrega como inhábil y, al desactivarlo, vuelve a ser hábil`));
+      // Capacitación: sólo lo del curso y del examen; el directivo, sólo consulta
+      await page.goto(BASE + 'configuracion.html?perfil=capacitacion');
+      await page.waitForSelector('[data-cuenta]:not(:empty)');
+      const cap = await page.evaluate(() => [[...document.querySelectorAll('[data-cambiar]')].map((x) => x.dataset.cambiar).sort().join(), document.querySelector('[data-inhabil-agregar-marco]').hidden]);
+      await page.goto(BASE + 'configuracion.html?perfil=directivo');
+      await page.waitForSelector('[data-cuenta]:not(:empty)');
+      const dir = await page.evaluate(() => [document.querySelectorAll('[data-cambiar]').length, document.querySelector('[data-cuenta]').textContent]);
+      comprueba(cap[0] === 'curso_hora_entrada,curso_hora_salida,curso_lugar,examen_hora,examen_lugar' && cap[1] && dir[0] === 0 && /sólo puede consultarlos/.test(dir[1]),
+        t(`${ancho} px: capacitación sólo cambia los 5 valores del curso y del examen, sin el calendario; el directivo sólo consulta (${cap[0]})`));
+      if (ancho === 390) await captura(page, 'configuracion-directivo-telefono');
+      comprueba(errores.length === 0, t(`${ancho} px: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
 const APD_SUMA = (f, n) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
 // SOLO=guardado corre sólo el recorrido guardado y los caminos del cotejo; SOLO=grupos, sólo grupos y asistencia (para depurar)
@@ -9770,6 +9862,7 @@ try {
   // Configuración, bloque 1 (13/12/2026): el grupo conserva las reglas que guardó al crearse aunque cambie el curso
   if (toca('configuracion')) await parte('configuración, bloque 1', () => configuracionBloque1(navegador));
   if (toca('configuracion', 'configuracion2')) await parte('configuración, bloque 2', () => configuracionBloque2(navegador));
+  if (toca('configuracion', 'configuracion3')) await parte('configuración, bloque 3', () => configuracionBloque3(navegador));
   if (toca('accesibilidad')) {
     await parte('accesibilidad en teléfono', () => accesibilidad(navegador, 390, 844));
     await parte('accesibilidad en escritorio', () => accesibilidad(navegador, 1280, 900));

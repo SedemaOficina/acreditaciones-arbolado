@@ -40,11 +40,19 @@ Valores que gobiernan reglas del sistema y que la administración puede cambiar 
 | `clave` | `text` | Sí | Nombre del parámetro |
 | `valor` | `text` | Sí | Valor como texto; la regla que lo usa lo convierte |
 | `descripcion` | `text` | Sí | Qué regla gobierna y en qué unidad |
+| `nombre` | `text` | Sí | Cómo se llama en la pantalla «Configuración» (configuración, 13/12/2026) (por omisión: `''`) |
+| `nivel` | `text` | Sí | A, operación (la cambia la administración; capacitación, sólo horarios y lugares del curso y del examen); B, plazo o umbral de los lineamientos (sólo la administración, con el acuerdo de la Gaceta que lo funda); C, no se cambia desde la plataforma (decisiones de Liber del 13/12/2026) (por omisión: `'A'`) |
+| `tema` | `text` | Sí | Apartado de la pantalla «Configuración» en que aparece (por omisión: `'otros'`) |
+| `tipo` | `text` | Sí | Forma que exige la regla parametro_cambio: entero, hora (HH:MM), hora_opcional (HH:MM o vacía), texto o lista (claves separadas por coma) (por omisión: `'texto'`) |
 | `actualizado_en` | `timestamptz` | Sí | Último cambio (por omisión: `now()`) |
+| `actualizado_por` | `text` | Sí | Usuario del personal que hizo el último cambio (por omisión: `''`) |
 
 Restricciones e índices:
 
 - `CONSTRAINT parametro_pk PRIMARY KEY (clave)`
+- `CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C'))`
+- `CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'sistema', 'otros'))`
+- `CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'texto', 'lista'))`
 
 ## curso
 

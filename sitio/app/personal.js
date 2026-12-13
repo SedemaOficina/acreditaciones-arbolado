@@ -613,13 +613,15 @@
       // Directivo (P201, 26/10/2026): «Acreditaciones», que es su inicio, y, para consultar (respuesta de Liber del
       // 26/10/2026), «Consultar un trámite» y los grupos (en la página de Capacitación, sólo de lectura)
       : perfil === 'directivo' ? [acreditaciones, enlace('ventanilla.html?perfil=directivo', 'ventanilla', 'Consultar un trámite'),
-        enlace('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos')]
+        enlace('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos'), enlace('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
       : perfil === 'capacitacion'
-        ? [enlace('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar')]
+        ? [enlace('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'), enlace('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
         : [enlace('revision.html', 'revision', 'Revisión documental'), enlace('citas.html', 'citas', 'Citas de cotejo'), enlace('grupos.html', 'grupos', 'Grupos'),
           enlace('material-personal.html', 'material', 'Material de estudio'), acreditaciones,
           // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
-          enlace('ventanilla.html', 'ventanilla', 'Consultar un trámite')];
+          enlace('ventanilla.html', 'ventanilla', 'Consultar un trámite')]
+          // «Configuración» (bloque 3, 13/12/2026): sólo la administración la ve en su menú; capacitación, con lo suyo
+          .concat(perfil === 'administracion' || actual === 'configuracion' ? [enlace('configuracion.html', 'configuracion', 'Configuración')] : []);
     contenedor.replaceChildren(
       // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
       el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })]),
@@ -715,7 +717,7 @@
     marco.dispatchEvent(new CustomEvent('formkit:tabla'));
   }
 
-  global.APD_PERSONAL = { filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
+  global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita,
     diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,

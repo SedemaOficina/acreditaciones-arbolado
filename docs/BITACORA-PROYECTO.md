@@ -1961,3 +1961,27 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   los parámetros cambiados en los datos); la prueba de P150 usa el calendario y las del texto de «Grupos», el lugar
   completo del examen.
 - **Ficticios:** regenerados; agregan los ocho parámetros y `dia_inhabil: []`.
+
+## 2026-12-13 · Bloque 116 · Configuración, bloque 3: la pantalla «Configuración»
+
+- Liber se fue a dormir y pidió seguir con los bloques del plan, cada uno en su PR, sin unir ni publicar.
+- **Base:** `apd.parametro` gana `nombre`, `nivel` (A, B, C), `tema` (apartado de la pantalla), `tipo` (entero, hora,
+  hora_opcional, texto, lista) y `actualizado_por`; `04-apd-catalogos.sql` clasifica los 37 parámetros. `apd_api` sigue
+  cambiando sólo `valor`. `apd.parametro_cambio`: nivel C rechazado desde la plataforma (`parametro_no_editable`);
+  A y B con perfil (`parametro_sin_permiso`), motivo (`parametro_sin_motivo`) y, en el B, fundamento
+  (`parametro_sin_fundamento`); forma (`parametro_forma`) y horas en pareja (`parametro_horas`). La bitácora guarda
+  «antes → después · Motivo · Fundamento». Sustituye la regla `parametro_de_administracion` (E1-01).
+- **Pantalla:** `configuracion.html` y `app/configuracion.js`: los ocho apartados; cada valor con su valor vigente, para qué
+  sirve, su último cambio y «Cambiar» si el perfil puede; un formulario (FormKit) para el valor nuevo, el motivo y, en el
+  nivel B, el fundamento (revelado progresivo); el calendario de días inhábiles (agregar, desactivar y volver a marcar,
+  sólo administración). Dos valores por renglón desde 1024 px. En el menú del personal para administración, capacitación
+  (lo suyo) y el directivo (consulta). En el menú de pruebas, «Administración del sistema».
+- **Versión de prueba:** `archivos-prueba.js` guarda los cambios en `apd.personal.configuracion` y `conConfiguracion` los
+  aplica con las reglas de la base (`APD.puedeCambiar`, `APD.problemaDeValor`) antes de la mezcla, con su historial.
+  `APD.cargar` aplica el calendario y llena los textos con la configuración ya aplicada.
+- **Pruebas:** `probar-reglas` 465 (once casos nuevos de la configuración; los de E1-01 esperan ahora
+  `parametro_no_editable`; los que cambiaban un plazo lo hacen como administración con motivo y fundamento).
+  `probar-esquemas` con los formularios `config-parametro` y `config-inhabil` (seis casos). `probar-sitio` con la parte
+  `SOLO=configuracion3` (19 comprobaciones, con axe). La página entra a las listas de revelado, auditoría y escritorio.
+- **Fuera de este bloque:** los cupos de cada curso y las cuotas (ya editables en la base, sin pantalla), las preguntas
+  y minutos del examen como parámetros (viven en el banco ficticio) y los ajustes de un caso (bloque 4).

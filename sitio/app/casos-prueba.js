@@ -162,7 +162,9 @@
         ['personal-programar', 'Darle semana a un grupo', 'Un grupo por confirmar sin semana: elegirla y completarlo con quienes más esperan.', null, 'grupos.html?grupo=APD-G-2026-004&paso=2'],
         // Perfil «capacitación» (ajustes del equipo, 25/10/2026): asigna la persona instructora y confirma el grupo
         ['personal-capacitacion', 'Asignar instructores y confirmar grupos', 'Perfil «Capacitación»: asignar persona instructora (sólo las libres esas fechas) y confirmar el grupo con el mínimo.', null, 'capacitacion.html?perfil=capacitacion'],
-        ['personal-material', 'Subir el material de estudio', 'Subir, reemplazar, publicar u ocultar los documentos para el examen.', null, 'material-personal.html']
+        ['personal-material', 'Subir el material de estudio', 'Subir, reemplazar, publicar u ocultar los documentos para el examen.', null, 'material-personal.html'],
+        // Configuración (bloque 3, 13/12/2026)
+        ['personal-configuracion', 'Cambiar horarios, lugares y plazos', 'Perfil «Administración»: el valor nuevo con su motivo; los plazos de los lineamientos, con el acuerdo de la Gaceta. Días inhábiles.', null, 'configuracion.html']
       ]],
       ['Instructor', [
         ['personal-asistencia', 'Capturar la asistencia', 'La asistencia de cada día del curso.', null, 'asistencia.html'],

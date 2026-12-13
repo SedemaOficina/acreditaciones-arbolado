@@ -6,14 +6,27 @@ CREATE TABLE apd.parametro (
   clave                      text          NOT NULL,
   valor                      text          NOT NULL,
   descripcion                text          NOT NULL,
+  nombre                     text          NOT NULL DEFAULT '',
+  nivel                      text          NOT NULL DEFAULT 'A',
+  tema                       text          NOT NULL DEFAULT 'otros',
+  tipo                       text          NOT NULL DEFAULT 'texto',
   actualizado_en             timestamptz   NOT NULL DEFAULT now(),
-  CONSTRAINT parametro_pk PRIMARY KEY (clave)
+  actualizado_por            text          NOT NULL DEFAULT '',
+  CONSTRAINT parametro_pk PRIMARY KEY (clave),
+  CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C')),
+  CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'sistema', 'otros')),
+  CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'texto', 'lista'))
 );
 COMMENT ON TABLE apd.parametro IS 'Valores que gobiernan reglas del sistema y que la administración puede cambiar sin programar. Cada cambio queda en la bitácora.';
 COMMENT ON COLUMN apd.parametro.clave IS 'Nombre del parámetro';
 COMMENT ON COLUMN apd.parametro.valor IS 'Valor como texto; la regla que lo usa lo convierte';
 COMMENT ON COLUMN apd.parametro.descripcion IS 'Qué regla gobierna y en qué unidad';
+COMMENT ON COLUMN apd.parametro.nombre IS 'Cómo se llama en la pantalla «Configuración» (configuración, 13/12/2026)';
+COMMENT ON COLUMN apd.parametro.nivel IS 'A, operación (la cambia la administración; capacitación, sólo horarios y lugares del curso y del examen); B, plazo o umbral de los lineamientos (sólo la administración, con el acuerdo de la Gaceta que lo funda); C, no se cambia desde la plataforma (decisiones de Liber del 13/12/2026)';
+COMMENT ON COLUMN apd.parametro.tema IS 'Apartado de la pantalla «Configuración» en que aparece';
+COMMENT ON COLUMN apd.parametro.tipo IS 'Forma que exige la regla parametro_cambio: entero, hora (HH:MM), hora_opcional (HH:MM o vacía), texto o lista (claves separadas por coma)';
 COMMENT ON COLUMN apd.parametro.actualizado_en IS 'Último cambio';
+COMMENT ON COLUMN apd.parametro.actualizado_por IS 'Usuario del personal que hizo el último cambio';
 
 CREATE TABLE apd.curso (
   tipo_acreditacion          text          NOT NULL,
