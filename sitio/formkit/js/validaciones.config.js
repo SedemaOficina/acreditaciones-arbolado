@@ -12,7 +12,7 @@
      · valida(v, a) recibe el dato ya normalizado y los atributos del campo
        (min, max, step, minlength, maxlength…) y devuelve '' o el mensaje;
      · el mensaje dice qué pasó y qué hacer, con ejemplo cuando ayuda;
-     · se rechaza solo lo inválido con certeza (FRM-26): una validación
+     · se rechaza sólo lo inválido con certeza (FRM-26): una validación
        estricta excluye a personas reales.
 
    Es un script sin dependencias que expone la configuración como global
@@ -27,11 +27,8 @@
   'use strict';
 
   /* ---------- Utilidades compartidas ---------- */
-  /* Caracteres de control y que no se ven (espacio de ancho cero, marca de orden): no son parte de un dato. */
-  const INVISIBLES = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\u2060\uFEFF]/g;
-  const recorta = (v) => String(v ?? '').replace(INVISIBLES, '').replace(/\s+/g, ' ').trim();
-  /* Los dígitos de ancho completo (５５) cuentan como dígitos: no se borran en silencio. */
-  const soloDigitos = (v) => String(v ?? '').normalize('NFKC').replace(/\D/g, '');
+  const recorta = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
+  const soloDigitos = (v) => String(v ?? '').replace(/\D/g, '');
   /* Formatos de archivo para leerlos: en mayúsculas y sin repetir JPEG (jpg y jpeg son el mismo). */
   const formatosArchivo = (exts) => [...new Set((exts || []).map((e) => String(e).trim().toUpperCase()).map((e) => (e === 'JPG' ? 'JPEG' : e)))].join(', ');
   const sinAcentos = (v) => String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -41,22 +38,17 @@
 
   /* Fecha escrita como día/mes/año (formato «fecha-dma»): 23/07/1985,
      23-07-1985, 23.07.1985, 23 07 1985 o 23071985; también AAAA-MM-DD, que es
-     lo que pone el autocompletado del navegador. Una fecha escrita no pasa de
-     20 caracteres, y el separador no se traslapa con los espacios de alrededor:
-     un texto largo no frena la página ni el servidor. */
+     lo que pone el autocompletado del navegador. */
   function partesDma(v) {
     const t = String(v || '').trim();
-    if (t.length > 20) return null;
-    let m = t.match(/^(\d{1,2})(?:\s*[/.\-]\s*|\s+)(\d{1,2})(?:\s*[/.\-]\s*|\s+)(\d{4})$/) || t.match(/^(\d{2})(\d{2})(\d{4})$/);
+    let m = t.match(/^(\d{1,2})\s*[/.\- ]\s*(\d{1,2})\s*[/.\- ]\s*(\d{4})$/) || t.match(/^(\d{2})(\d{2})(\d{4})$/);
     if (m) return { d: Number(m[1]), m: Number(m[2]), a: Number(m[3]) };
     m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     return m ? { d: Number(m[3]), m: Number(m[2]), a: Number(m[1]) } : null;
   }
   const dosCifras = (n) => String(n).padStart(2, '0');
-  /* Número con comas de miles: 1,500 · 12,345 · 1,234.50. */
-  const CON_MILES = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/;
   /* «23/07/1985» → «1985-07-23»; '' si no es una fecha real. */
-  const isoDeDma = (v) => { const p = partesDma(v); return p && esFechaReal(p.a, p.m, p.d) ? `${String(p.a).padStart(4, '0')}-${dosCifras(p.m)}-${dosCifras(p.d)}` : ''; };
+  const isoDeDma = (v) => { const p = partesDma(v); return p && esFechaReal(p.a, p.m, p.d) ? `${p.a}-${dosCifras(p.m)}-${dosCifras(p.d)}` : ''; };
   /* «1985-07-23» → «23/07/1985». */
   const dmaDeIso = (iso) => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
   /* Escritura guiada, sin calendario: al completar el día pasa al mes y al
@@ -168,7 +160,7 @@
       'TETA', 'VACA', 'VAGA', 'VAGO', 'VAKA', 'VUEI', 'VUEY', 'WUEI', 'WUEY'],
     vocales: 'AEIOU'
   };
-  /* Mayúsculas y sin acentos (la Ñ se conserva para tratarla aparte); solo letras y espacios. */
+  /* Mayúsculas y sin acentos (la Ñ se conserva para tratarla aparte); sólo letras y espacios. */
   function letrasDeNombre(t) {
     return String(t || '').toUpperCase()
       .replace(/Ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'Ñ')
@@ -210,9 +202,7 @@
     nombre: {
       descripcion: 'Nombre o apellido de persona',
       inputmode: 'text', autocomplete: 'given-name',
-      /* El apóstrofo tipográfico (’ ‘ ʼ, el que pone el teclado del iPhone) y el acento suelto
-         cuentan como apóstrofo: «D’Angelo» se guarda como «D'Angelo». */
-      normaliza: (v) => recorta(v).replace(/[\u2018\u2019\u02BC\u00B4`]/g, "'"),
+      normaliza: (v) => recorta(v),
       valida: (v, a = {}, cfg = CONFIG) => {
         const M = cfg.mensajes;
         if (!/^[\p{L}\p{M}' .\-]+$/u.test(v)) return M.fmtNombre;
@@ -224,18 +214,13 @@
       descripcion: 'Correo electrónico',
       inputmode: 'email', autocomplete: 'email',
       dominiosFrecuentes: ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 'icloud.com', 'live.com.mx', 'hotmail.es'],
-      normaliza: (v) => recorta(v).toLowerCase(),
+      normaliza: (v) => recorta(v).toLowerCase().replace(/\s/g, ''),
       valida: (v, a = {}, cfg = CONFIG) => {
         const M = cfg.mensajes;
         if (v.length > (a.maxlength || 120)) return plantilla(M.fmtCorreoLargo, { max: a.maxlength || 120 });
-        /* Un espacio dentro del correo no se quita en silencio: «ana lopez@…» puede no ser «analopez@…». */
-        if (/\s/.test(v)) return M.fmtCorreoEspacios;
         const partes = v.split('@');
         if (partes.length !== 2 || !partes[0] || !partes[1]) return M.fmtCorreoArroba;
-        /* Antes de la arroba: sin comas ni signos que un correo no lleva, y sin un punto al principio, al final o dos seguidos. */
-        if (/[,;:<>()[\]\\"]/.test(partes[0]) || /^\.|\.$|\.\./.test(partes[0])) return M.fmtCorreoUsuario;
-        /* Después: nombres separados por un punto (letras, números y guiones), sin puntos seguidos, y al final al menos dos letras. */
-        if (!/^[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?)*\.(?:\p{L}{2,}|xn--[a-z0-9-]+)$/u.test(partes[1])) return M.fmtCorreoDominio;
+        if (!/^[^\s@]+\.[^\s@.]{2,}$/.test(partes[1])) return M.fmtCorreoDominio;
         return '';
       },
       /* Sugerencia sin bloqueo para errores de dedo frecuentes («gmial.com»). */
@@ -249,18 +234,10 @@
     telefono: {
       descripcion: 'Teléfono de México: diez dígitos',
       inputmode: 'tel', autocomplete: 'tel-national',
-      /* Se aceptan espacios, guiones y paréntesis al escribir. Se retira lo que
-         antes se marcaba y ya no forma parte del número: la lada del país (+52 o
-         52), el 1 que seguía al 52 en los celulares («+52 1 55…»), y el 044, 045
-         o 01 de las llamadas desde un fijo. Diez dígitos se dejan como están
-         aunque empiecen con 52. La regla de diez dígitos es la de México y debe
+      /* Se aceptan espacios, guiones y paréntesis al escribir; un prefijo
+         +52 o 52 se retira. La regla de diez dígitos es la de México y debe
          confirmarse con el plan de numeración vigente [Fuente: __]. */
-      normaliza: (v) => {
-        const d = soloDigitos(v);
-        if (d.length === 12 && (d.startsWith('52') || d.startsWith('01'))) return d.slice(2);
-        if (d.length === 13 && (d.startsWith('521') || d.startsWith('044') || d.startsWith('045'))) return d.slice(3);
-        return d;
-      },
+      normaliza: (v) => { let d = soloDigitos(String(v).replace(/^\s*\+?52\s*/, '')); if (d.length === 12 && d.startsWith('52')) d = d.slice(2); return d; },
       valida: (v, a = {}, cfg = CONFIG) => (/^\d{10}$/.test(v) ? '' : cfg.mensajes.fmtTelefono)
     },
     cp: {
@@ -268,7 +245,7 @@
       inputmode: 'numeric', autocomplete: 'postal-code',
       normaliza: (v) => soloDigitos(v),
       /* Con data-ambito="nacional" en el campo se acepta cualquier código del
-         país (domicilio fuera de la Ciudad); si no, solo los del ámbito. */
+         país (domicilio fuera de la Ciudad); si no, sólo los del ámbito. */
       valida: (v, a = {}, cfg = CONFIG) => {
         if (!/^\d{5}$/.test(v)) return cfg.mensajes.fmtCp;
         const am = a.ambito === 'nacional' ? null : cfg.ambito && cfg.ambito.cp;
@@ -307,15 +284,10 @@
     numero: {
       descripcion: 'Número entero o decimal con mínimo, máximo y paso configurables en el campo',
       inputmode: 'decimal', autocomplete: 'off',
-      /* Una coma se toma como punto decimal («12,5» → 12.5), salvo que agrupe miles
-         («1,500», «12,345.50»): eso no se adivina, se pide escribirlo sin comas. */
-      normaliza: (v) => { const t = recorta(v).replace(/\s/g, ''); return CON_MILES.test(t) ? t : t.replace(',', '.'); },
+      normaliza: (v) => recorta(v).replace(/\s/g, '').replace(',', '.'),
       valida: (v, a = {}, cfg = CONFIG) => {
         const M = cfg.mensajes;
-        if (CON_MILES.test(v)) return plantilla(M.fmtNumeroMiles, { numero: v.replace(/,/g, '') });
         if (!/^-?\d+(\.\d+)?$/.test(v)) return M.fmtNumero;
-        /* data-enteros: conteos (árboles, personas, parcialidades). */
-        if (a.enteros !== undefined && !/^-?\d+$/.test(v)) return M.fmtNumeroEntero;
         const n = Number(v);
         /* El paso cuenta desde el mínimo, como en HTML; con tolerancia de redondeo para pasos decimales. */
         const paso = a.step && a.step !== 'any' ? Number(a.step) : 0;
@@ -329,18 +301,15 @@
       }
     },
     fecha: {
-      descripcion: 'Fecha real con límites configurables: se guarda como AAAA-MM-DD y la persona la ve como día/mes/año',
+      descripcion: 'Fecha real en formato AAAA-MM-DD con límites configurables',
       inputmode: 'numeric', autocomplete: 'off',
-      /* Escrita como día/mes/año («15/03/2026», en un campo de texto o en el servidor) se guarda como AAAA-MM-DD. */
-      normaliza: (v) => { const t = recorta(v); return isoDeDma(t) || t; },
+      normaliza: (v) => recorta(v),
       valida: (v, a = {}, cfg = CONFIG) => {
         const M = cfg.mensajes;
         const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (!m || !esFechaReal(Number(m[1]), Number(m[2]), Number(m[3]))) return M.fmtFecha;
         if (a.max && v > a.max) return a.max === hoyISO() ? M.fmtFechaFutura : plantilla(M.fmtFechaMax, { fecha: dmaDeIso(a.max) || a.max });
         if (a.min && v < a.min) return plantilla(M.fmtFechaMin, { fecha: dmaDeIso(a.min) || a.min });
-        /* Sin otro límite que lo diga, un año de 1900 a 2100: «0100» o «9999» son errores de dedo, no fechas. */
-        if (Number(m[1]) < 1900 || Number(m[1]) > 2100) return M.fmtFechaAnio;
         return '';
       }
     },
@@ -351,16 +320,12 @@
       valida: (v, a = {}, cfg = CONFIG) => {
         const M = cfg.mensajes;
         const iso = isoDeDma(v);
-        /* «23/07/85»: el año de dos cifras no se adivina; se pide completo. */
-        if (!iso && /^\d{1,2}\s*[/.\- ]\s*\d{1,2}\s*[/.\- ]\s*\d{2}$/.test(v)) return M.fmtFechaDmaAnio;
         if (!iso) return M.fmtFechaDma;
         if (Number(iso.slice(0, 4)) < 1900) return M.fmtFechaDmaAnio;
         /* En el navegador llega data-no-futura; en el servidor, max ya resuelto a hoy. */
         const max = a.max || (a.noFutura !== undefined ? hoyISO() : '');
         if (max && iso > max) return max === hoyISO() ? M.fmtFechaFutura : plantilla(M.fmtFechaMax, { fecha: dmaDeIso(max) });
         if (a.min && iso < a.min) return plantilla(M.fmtFechaMin, { fecha: dmaDeIso(a.min) });
-        /* Sin otro límite que lo diga, el año llega hasta 2100: «9999» es un error de dedo. */
-        if (Number(iso.slice(0, 4)) > 2100) return M.fmtFechaDmaAnio;
         return '';
       }
     },
@@ -488,8 +453,7 @@
     'rango-fechas': {
       descripcion: 'La fecha final no es anterior a la inicial',
       campos: ['inicio', 'fin'], bloquea: true,
-      /* Se comparan como AAAA-MM-DD aunque se escriban día/mes/año («fecha-dma»). */
-      valida: ({ inicio, fin }, a = {}, cfg = CONFIG) => ((isoDeDma(fin) || fin) >= (isoDeDma(inicio) || inicio) ? '' : cfg.mensajes.czRangoFechas)
+      valida: ({ inicio, fin }, a = {}, cfg = CONFIG) => (fin >= inicio ? '' : cfg.mensajes.czRangoFechas)
     },
     'rango-horas': {
       descripcion: 'La hora final es posterior a la inicial cuando es el mismo día',
@@ -505,22 +469,10 @@
       descripcion: 'Edad calculada dentro de la mínima y máxima que exige el formulario',
       campos: ['fecha'], bloquea: true,
       valida: ({ fecha }, a = {}, cfg = CONFIG) => {
-        /* La fecha llega como AAAA-MM-DD o, con «fecha-dma», como día/mes/año. */
-        const iso = isoDeDma(fecha);
-        if (!iso) return '';
-        const e = edadEn(iso, hoyISO());
+        const e = edadEn(fecha, hoyISO());
         if (a.edadMin !== undefined && e < Number(a.edadMin)) return plantilla(cfg.mensajes.edadMinima, { edad: a.edadMin });
         if (a.edadMax !== undefined && e > Number(a.edadMax)) return plantilla(cfg.mensajes.edadMaxima, { edad: a.edadMax });
         return '';
-      }
-    },
-    'edad-calculada': {
-      descripcion: 'La edad es la que sale de la fecha de nacimiento (para un campo de edad que se calcula; el servidor no la acepta de otra)',
-      campos: ['fecha', 'edad'], bloquea: true,
-      valida: ({ fecha, edad }, a = {}, cfg = CONFIG) => {
-        const iso = isoDeDma(fecha);
-        if (!iso) return '';
-        return String(edadEn(iso, hoyISO())) === String(Number(edad)) ? '' : cfg.mensajes.czEdadCalculada;
       }
     },
     'cp-colonia': {
@@ -557,13 +509,13 @@
     },
     optimiza: { tipos: ['jpg', 'jpeg', 'png', 'webp'], lado: 2048, calidad: 0.82 },
     imagen: { anchoMin: 320, altoMin: 240 },
-    conservarExif: false,  /* decisión C6: la ubicación de la foto viaja solo si el formulario la pide y la persona lo sabe */
+    conservarExif: false,  /* decisión C6: la ubicación de la foto viaja sólo si el formulario la pide y la persona lo sabe */
     nombreMax: 120
   };
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.8.0',
+    version: '1.5.1',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -580,11 +532,6 @@
     archivos: ARCHIVOS,
     borrador: { ttlDias: 14, retardoMs: 600, visibleMs: 2500 },
     envio: { timeoutMs: 15000 },
-    /* Cuánto se queda a la vista el éxito del aviso «trabajando» antes de quitarse solo. */
-    trabajando: { exitoMs: 2500 },
-    /* El acuse (folio y fecha, sin datos de la persona) se guarda en el dispositivo
-       y se vuelve a mostrar si la persona recarga la página durante estas horas. */
-    acuse: { horasVisible: 24 },
     anuncios: { retardoMs: 50 },
     combo: { maxResultados: 8 },
     chips: { max: 5, clave: 'sia-chips' },
@@ -597,7 +544,7 @@
       obligatorioTexto: 'Completa «{etiqueta}».',
       obligatorioOpcion: 'Elige una opción en «{etiqueta}».',
       obligatorioCasilla: 'Marca la casilla «{etiqueta}» para continuar.',
-      obligatorioArchivos: 'Agrega al menos un archivo en «{etiqueta}».',
+      obligatorioArchivos: 'Adjunta al menos un archivo en «{etiqueta}».',
       obligatorioOtro: 'Escribe cuál es la otra opción en «{etiqueta}».',
       minimoOpciones: 'Elige al menos {min} opciones en «{etiqueta}».',
       maximoOpciones: 'Elige como máximo {max} opciones en «{etiqueta}».',
@@ -608,13 +555,11 @@
       curpNombre: 'La CURP no corresponde con el nombre y los apellidos que escribiste. Escríbelos tal como aparecen en tu CURP.',
       curpSinSegundo: 'Tu CURP indica que tienes segundo apellido. Escríbelo tal como aparece en tu CURP.',
       /* Formatos (fmt…) y cruzadas (cz…): un formulario que habla de usted los cambia aquí. */
-      fmtNombre: 'Escribe solo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José',
+      fmtNombre: 'Escribe sólo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José',
       fmtNombreLargo: 'El nombre es demasiado largo: usa hasta {max} caracteres.',
       fmtCorreoLargo: 'El correo es demasiado largo: usa hasta {max} caracteres.',
       fmtCorreoArroba: 'El correo necesita una sola arroba, con texto antes y después. Ejemplo: nombre@dominio.mx',
-      fmtCorreoDominio: 'Revisa lo que va después de la arroba: nombres separados por un punto, sin puntos seguidos. Ejemplo: nombre@dominio.mx',
-      fmtCorreoUsuario: 'Revisa lo que va antes de la arroba: sin comas ni espacios, y sin un punto al principio, al final o dos seguidos. Ejemplo: nombre.apellido@dominio.mx',
-      fmtCorreoEspacios: 'El correo no lleva espacios: revísalo y quítalos. Ejemplo: nombre@dominio.mx',
+      fmtCorreoDominio: 'Revisa el dominio después de la arroba: debe llevar un punto. Ejemplo: nombre@dominio.mx',
       fmtCorreoSugerencia: '¿Quisiste escribir {correo}?',
       fmtTelefono: 'Escribe 10 dígitos, sin lada internacional. Ejemplo: 5512345678',
       fmtCp: 'El código postal lleva 5 dígitos. Ejemplo: 01000',
@@ -626,16 +571,14 @@
       fmtCurpDigito: 'El último carácter de la CURP no coincide con el resto. Revisa que la hayas copiado completa y sin cambiar letras por números.',
       fmtRfc: 'El RFC lleva 3 o 4 letras, 6 dígitos de fecha y 3 caracteres finales. Ejemplo: XAXX010101000',
       fmtRfcFecha: 'La fecha dentro del RFC no es una fecha real. Revísala.',
-      fmtNumero: 'Escribe solo números; para decimales usa punto. Ejemplo: 12.5',
-      fmtNumeroMiles: 'Escribe el número sin comas, por ejemplo {numero}.',
+      fmtNumero: 'Escribe sólo números; para decimales usa punto. Ejemplo: 12.5',
       fmtNumeroEntero: 'Escribe un número entero, sin decimales.',
       fmtNumeroPaso: 'Usa múltiplos de {paso}.',
       fmtNumeroMin: 'El valor mínimo es {min}.',
       fmtNumeroMax: 'El valor máximo es {max}.',
-      fmtFecha: 'Escribe una fecha real como día/mes/año. Ejemplo: 15/03/2026',
-      fmtFechaAnio: 'Revisa el año: escribe una fecha entre 1900 y 2100.',
+      fmtFecha: 'Escribe una fecha real con el formato AAAA-MM-DD. Ejemplo: 2026-03-15',
       fmtFechaDma: 'Escribe una fecha real como día/mes/año. Ejemplo: 23/07/1985',
-      fmtFechaDmaAnio: 'Revisa el año: escribe los cuatro dígitos, entre 1900 y 2100. Ejemplo: 1985',
+      fmtFechaDmaAnio: 'Revisa el año: escribe los cuatro dígitos, de 1900 en adelante. Ejemplo: 1985',
       fmtFechaFutura: 'La fecha no puede ser posterior a hoy.',
       fmtFechaMax: 'La fecha no puede ser posterior al {fecha}.',
       fmtFechaMin: 'La fecha no puede ser anterior al {fecha}.',
@@ -653,10 +596,9 @@
       czCurpSexo: 'El sexo indicado no coincide con el de la CURP. Revisa ambos datos.',
       czCurpEntidad: 'La entidad de nacimiento no coincide con la de la CURP. Revisa ambos datos.',
       czRangoFechas: 'La fecha final no puede ser anterior a la fecha inicial.',
-      czEdadCalculada: 'La edad no corresponde a la fecha de nacimiento.',
       czRangoHoras: 'La hora final debe ser posterior a la hora inicial.',
       czIgual: 'Los dos valores no coinciden. Escríbelos igual en ambos campos.',
-      czCpColonia: 'El código postal no corresponde a la colonia elegida según el catálogo. Revisa ambos datos; si son correctos, puedes continuar.',
+      czCpColonia: 'El código postal no corresponde a la colonia elegida según el catálogo. Revisa ambos datos; puedes continuar si estás seguro.',
       minimoCaracteres: 'Escribe al menos {min} caracteres en «{etiqueta}»; van {n}.',
       maximoCaracteres: 'Usa hasta {max} caracteres en «{etiqueta}».',
       advertencia: 'Advertencia:',
@@ -693,44 +635,33 @@
       ahora: 'Ahora',
       copiado: 'Copiado al portapapeles.',
       copiarFallo: 'No se pudo copiar. Selecciona el texto y cópialo a mano.',
-      compartirFallo: 'Tu navegador no permite compartir desde aquí.',
+      compartirFallo: 'Tu navegador no permite compartir desde aquí. Copia el enlace.',
       borradorGuardado: 'Borrador guardado en este dispositivo.',
       enviando: 'Enviando…',
       envioError: 'No se pudo enviar. Lo que capturaste sigue aquí; intenta de nuevo.',
       envioTimeout: 'El envío tardó demasiado y se detuvo. Lo que capturaste sigue aquí; intenta de nuevo.',
-      envioLimite: 'Por ahora no se reciben más envíos desde este dispositivo. Lo que capturaste no se perdió; intenta más tarde.',
-      envioRecibido: 'Tu envío se recibió. No lo envíes de nuevo.',
-      envioRecibidoFolio: 'Tu envío se recibió con el folio {folio}. Guárdalo; no lo envíes de nuevo.',
-      borradorSinAlmacen: 'Este equipo no permite guardar el borrador: si cierras la página antes de enviar, lo que capturaste se pierde.',
-      borradorDescartarTitulo: '¿Descartar el borrador?',
-      borradorDescartarTexto: 'Se borra lo que capturaste en este dispositivo y no se puede deshacer.',
-      borradorDescartarSi: 'Descartar borrador',
-      acuseSinFolio: 'No llegó el folio. Guarda esta pantalla como constancia de tu envío.',
+      envioLimite: 'Por ahora no podemos recibir más envíos desde este dispositivo. Lo que capturaste no se perdió; intenta más tarde.',
       archOptimizando: 'Optimizando…',
-      /* Lo elegido todavía no sube (FRM-52): en una captura interna que guarda, FORMKIT_CONFIG.mensajes lo cambia a «al guardar». */
-      archOptimizada: 'Se subirá al enviar · {peso} · optimizada',
-      archPeso: 'Se subirá al enviar · {peso}',
+      archOptimizada: '{peso} · optimizada',
+      archPeso: '{peso}',
       archQuitar: 'Quitar archivo {nombre}',
       archRechazoTitulo: 'No se agregó «{nombre}»:',
-      archRechazoMax: 'solo se admiten {max} archivos.',
-      archRechazoMaxUno: 'solo se admite un archivo.',
+      archRechazoMax: 'sólo se admiten {max} archivos.',
+      archRechazoMaxUno: 'sólo se admite un archivo.',
       archRechazoTipo: 'ese tipo de archivo no se admite. Los formatos son {formatos}.',
       archRechazoFirma: 'el contenido del archivo no corresponde a su extensión. Elige el archivo original.',
       archRechazoPeso: 'pesa {peso} y el máximo es {mb} MB. Reduce su tamaño o elige otro.',
-      archMasDe: 'más de {mb} MB',
-      archFalloAlEnviar: 'No se agregó «{nombre}»: {motivo} Revísalo antes de enviar.',
-      archProveedorFallo: 'No se pudieron recuperar los archivos que habías agregado. Agrégalos de nuevo.',
       archRechazoTotal: 'con él se superan los {mb} MB en total.',
       archRechazoVacio: 'el archivo está vacío.',
-      archRechazoDuplicado: 'ya agregaste ese mismo archivo.',
+      archRechazoDuplicado: 'ya adjuntaste ese mismo archivo.',
       archRechazoDimension: 'la imagen es demasiado pequeña (mínimo {ancho} × {alto} píxeles).',
       archRechazoOptimizada: 'aun optimizada pesa {peso} y el máximo es {mb} MB.',
       archLimite: '{admitidos}: {formatos}. Hasta {max} archivos de {mb} MB cada uno.',
       archLimiteUno: '{admitidos}: {formatos}. Un archivo de hasta {mb} MB.',
       archFormatos: 'Formatos admitidos',
       archFormato: 'Formato admitido',
-      archLleno: 'Ya agregaste los {max} archivos. Para cambiar uno, quítalo.',
-      archLlenoUno: 'Ya agregaste el archivo. Para cambiarlo, quítalo.',
+      archLleno: 'Ya adjuntaste los {max} archivos. Para cambiar uno, quítalo.',
+      archLlenoUno: 'Ya adjuntaste el archivo. Para cambiarlo, quítalo.',
       archAgregado: 'Se agregó {nombre}.',
       archQuitado: 'Se quitó {nombre}.',
       archReintentar: 'Reintentar',
@@ -738,20 +669,9 @@
       comboVarios: '{n} resultados disponibles.',
       comboNinguno: 'Sin resultados para «{texto}».',
       comboLibre: 'No está en la lista: se guarda como lo escribiste.',
-      comboSinLista: 'La lista no cargó: escribe el nombre como lo conoces. Se revisará al recibir tu envío.',
       tablaOrdenada: 'Ordenado por {columna}, {sentido}.',
       tablaAscendente: 'ascendente',
       tablaDescendente: 'descendente',
-      tablaOrdenadaVista: 'Ordenado: {vista}.',
-      /* Cambios sin guardar (módulo «cambios», FRM-89). */
-      cambiosTexto: 'Hay cambios sin guardar. Si cierras, se pierden.',
-      cambiosSeguir: 'Seguir editando',
-      cambiosCerrar: 'Cerrar sin guardar',
-      /* Aviso al centro mientras una operación tarda (módulo «trabajando», FRM-90). */
-      trabajandoTexto: 'Trabajando…',
-      trabajandoDetalle: 'No cierres esta ventana.',
-      trabajandoListo: 'Listo.',
-      trabajandoQuitar: 'Se cierra solo o con un clic.',
       cascadaEspera: 'Primero elige {padre}.',
       cascadaReiniciada: 'Se reinició «{etiqueta}» porque cambió «{padre}».',
       cascadaSinCatalogo: 'No se pudo cargar la lista; escribe el dato a mano.',
@@ -764,13 +684,13 @@
       repetibleMin: 'Agrega al menos {min} elementos en «{etiqueta}».',
       repetibleMax: 'Como máximo se admiten {max} elementos en «{etiqueta}».',
       mapaPunto: 'Punto marcado: {lat}, {lon}.',
-      mapaFuera: 'El punto queda fuera de la Ciudad de México. Muévelo o escribe la dirección.',
+      mapaFuera: 'El punto queda fuera del ámbito. Muévelo o escribe la dirección.',
       chipsBorrar: 'Borrar historial',
       chipsQuitar: 'Quitar {texto} de las sugerencias',
       chipsFijos: 'Respuestas frecuentes para {etiqueta}',
       chipsFijosContexto: '{nombre}, {contexto}',
       chipsFijosOrden: '{n} de {total}',
-      chipsAgregado: 'Se agregó: {texto}',
+      chipsAgregado: 'Agregado: {texto}',
       visorCargando: 'Cargando el documento…',
       visorError: 'No se pudo mostrar el documento aquí. Ábrelo en otra pestaña con el enlace de arriba.',
       visorNavegador: 'Se muestra con el visor del navegador. Si no lo ves completo, ábrelo en otra pestaña con el enlace de arriba.',
@@ -781,24 +701,24 @@
       copiarBotonFallo: 'No se pudo copiar',
       enlaceNuevaPestana: '(se abre en otra pestaña)',
       descargaBoton: 'Preparando…',
-      enlaceMapaSin: 'Ese texto no trae coordenadas. Pega el enlace completo de Google Maps (el que empieza con google.com/maps) o escribe las coordenadas.',
+      enlaceMapaSin: 'No encontramos coordenadas en ese texto. Pega el enlace completo de Google Maps (el que empieza con google.com/maps) o escribe las coordenadas.',
       enlaceMapaCorto: 'Los enlaces cortos de Google Maps no traen las coordenadas. Ábrelo en Google Maps: en el celular, mantén presionado el punto y copia los números que aparecen; en la computadora, haz clic derecho sobre el punto. Pégalos en «Coordenadas».',
-      enlaceMapaCentro: 'Ese enlace marca el centro de la pantalla, no un punto: se tomaron las coordenadas {coordenadas}. Revisa que sea el lugar.',
+      enlaceMapaCentro: 'Ese enlace marca el centro de la pantalla, no un punto: tomamos {coordenadas}. Revisa que sea el lugar.',
       enlaceMapaTomadas: 'Coordenadas tomadas del enlace: {coordenadas}.',
       enlaceMapaOrden: 'se acomodaron latitud y longitud',
       enlaceMapaSigno: 'se agregó el signo menos a la longitud, que en la Ciudad siempre es negativa',
       enlaceMapaAnuncio: 'Coordenadas: {coordenadas}{notas}.',
       conjuncion: ' y ',
-      fechaEdadCalculada: '{etiqueta}: {edad} años, según la fecha de nacimiento.',
+      fechaEdadCalculada: '{etiqueta}: {edad} años, calculada con la fecha de nacimiento.',
       fechaAtajos: 'Atajos de periodo',
       fechaUltimos: 'Últimos {n} días',
       fechaPeriodo: 'Periodo: del {desde} al {hasta}',
-      curpDerivado: '{etiqueta}: {valor}, según la CURP.',
+      curpDerivado: '{etiqueta}: {valor}, tomado de la CURP.',
       sexoH: 'Hombre',
       sexoM: 'Mujer',
       sexoX: 'No binario',
-      cascadaCpTomado: '{etiqueta}: {valor}, según el catálogo. Puedes corregirlo.',
-      cascadaTomadaCp: '{etiqueta}: {valor}, según el código postal.',
+      cascadaCpTomado: '{etiqueta}: {valor}, tomado del catálogo. Puedes corregirlo.',
+      cascadaTomadaCp: '{etiqueta}: {valor}, tomada del código postal.',
       chipsHistorial: 'Usados antes en {etiqueta}',
       chipsQuitada: 'Sugerencia quitada.',
       chipsBorrado: 'Historial borrado.',
@@ -809,10 +729,9 @@
       mapaMarcador: 'Punto marcado; arrástralo para moverlo',
       mapaConfirmar: 'Confirmar punto',
       mapaConfirmado: 'Punto confirmado',
-      mapaSinConfirmar: 'sin confirmar: no se envía',
       mapaSinUbicacion: 'No se pudo obtener tu ubicación. Toca el mapa o escribe la dirección.',
       cargando: 'Cargando…',
-      repetibleAgregado: 'Se agregó {etiqueta} {n}.',
+      repetibleAgregado: '{etiqueta} {n} agregado.',
       repetibleQuitado: 'Fila {n} quitada.',
       pestanaAnuncio: 'Pestaña {nombre}',
       paginacionAnterior: 'Anterior',
@@ -820,25 +739,7 @@
       paginacionMas: 'Cargar más',
       paginacionActual: 'Página {n}, actual',
       compartido: 'Compartido.',
-      borradorRecuperado: 'Borrador recuperado en este dispositivo.',
-      fechaHora: '{fecha} a las {hora}',
-      borradorNoGuardar: 'Nada se guarda en este equipo mientras esta pestaña siga abierta. Si la cierras antes de enviar, lo que capturaste se pierde.',
-      borradorRecuperadoPaso: 'Sigues en el paso {n} de {total}: «{titulo}».',
-      borradorRecuperadoFalta: 'Por seguridad esto no se guarda en el equipo; vuelve a llenarlo: {campos}.',
-      borradorArchivosFalta: 'Los archivos no se guardan en el equipo; vuelve a agregarlos en «{campos}».',
-      borradorDescartado: 'Se descartó el borrador: el formulario empieza vacío.',
-      borradorOtraPestana: 'Este formulario también está abierto en otra pestaña o ventana. Usa solo una: lo que se guarda en una reemplaza el borrador de la otra.',
-      borradorEnviadoOtraPestana: 'Este formulario ya se envió desde otra pestaña o ventana, y aquí ya no se guarda el borrador. Si lo envías también desde aquí, llegará dos veces.',
-      acuseCompartir: 'Folio: {folio}. Recibido el {fecha}.',
-      cascadaElige: 'Elige una opción',
-      copiarTexto: 'Copiar',
-      paginacionPorPagina: 'Por página',
-      pasosBarra: 'Avance del formulario',
-      progresoPorCiento: '{n} por ciento',
-      visorDocumento: 'Documento',
-      mapaAcercar: 'Acercar',
-      mapaAlejar: 'Alejar',
-      mapaAproximada: 'Tu ubicación es aproximada (unos {metros} m a la redonda): revisa que el punto esté en el sitio y muévelo si hace falta.'
+      borradorRecuperado: 'Borrador recuperado en este dispositivo.'
     }
   };
 

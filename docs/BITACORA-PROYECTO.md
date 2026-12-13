@@ -2157,3 +2157,35 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   los cuatro cursos.
 - Numeración: el 123 lo usa el PR #43 (configuración de cursos y examen).
 - Pruebas: nueva SOLO=tramite (22), recorrido 108, grupos 336, lint; CI en verde.
+
+## 2026-12-13 · Bloque 127 · Facturación, bloque 3: perfil «Facturación», su bandeja y la credencial repuesta con XML
+
+- Plan de facturación (PLAN-FACTURACION.md, en el Proyecto), bloque 3, con las decisiones de Liber del 13/12 (D5: la
+  factura se carga después de la cita, desde la bandeja de facturación; «Sí, en el bloque 3»: la credencial repuesta con
+  XML). Liber: «haz los PRs y publica». El número salta: 125 y 126 los tomaron las ramas `entregar-credencial` y
+  `recorrido-cuatro-cursos`.
+- **Base:** el momento nuevo `facturacion` en los requisitos; `factura_pago` pasa a ese momento. Sólo el perfil
+  `facturacion` carga el PDF y liga la factura (`factura_de_facturacion`), una vez y sólo con la solicitud lista para
+  curso y sin factura (`carga_fuera_de_turno`, `factura_fuera_de_turno`). Concluir el cotejo ya no pide factura.
+  «Por facturar» = `lista_para_curso` sin `factura_id` (sin estado nuevo). `bandeja_demanda` deja fuera a quien no tiene
+  factura e `inscripcion_alta` la exige (`sin_factura_grupo`). Vista nueva `apd.bandeja_facturacion`.
+  `reposicion.factura_id` (a `apd.factura`, única) sustituye a `factura_rfc`, `factura_razon_social` y
+  `factura_folio_fiscal`; al entregar se pide la factura (`sin_factura`), una sola exhibición (`factura_ppd`), que cubra
+  la cuota (`factura_insuficiente`) y que no ampare otro pago (`factura_de_otro_pago`, también al ligarla a una
+  solicitud). `folio_fiscal_repetido` ya sólo mira `apd.factura`. Ficticios: una persona «por facturar» al final
+  (Ofelia Supuesto Factura) y la credencial repuesta con su CFDI ficticio. `probar-reglas` 516/516 (P129: la Ñ del RFC
+  leído del XML se guarda), concurrencia 30/30 (el escenario 6 carga el mismo folio en una solicitud y en una reposición).
+- **Pantallas:** el cotejo pierde la sección de la factura (el paso se llama «Pago») y su resultado dice que sigue
+  Facturación. Nuevas `facturacion.html` («Por facturar» y «Facturadas») y `factura.html` (PDF y XML, lo leído en una
+  línea de datos, las reglas de `APD.reglaFactura`), con perfil ficticio «Sofía Ejemplo Facturadora» en el menú de
+  pruebas y en «Entrar como personal». La entrega de la credencial repuesta pide el XML y muestra lo leído
+  (`APD.reglaFacturaReposicion`). «Mis trámites» añade «La Secretaría emite la factura de tu pago» mientras no está.
+  «Grupos» y la espera no ofrecen a quien no tiene factura. Recorrido del trámite: 15 pasos (el 6, Facturación).
+  La versión de prueba guarda las facturas en `apd.personal.facturas` y las cuenta en «Lo guardado».
+- **Pruebas:** `probar-esquemas` (el cotejo sin factura; `factura` con 5 casos; la entrega con el XML), `probar-sitio`
+  (el cotejo termina sin factura y Facturación la carga; F2 A5 y E2-01/E2-05 en «Cargar la factura»; A3 con IndexedDB
+  lleno en «Cargar la factura»; P129 en «Cargar la factura»; la entrega de la credencial repuesta con XML: folio
+  repetido, total menor a la cuota y la buena; el recorrido en 15 pasos; 27 páginas), `probar-lector` (el aviso del RFC
+  distinto, ahora en «Cargar la factura»).
+- Pendiente P219: quedan las parcialidades con complementos de pago (4), el folio del trámite en la factura (5) y la
+  consulta ante el SAT (6), y que Finanzas confirme el RFC emisor. Sin cambio en los lineamientos (detalle operativo).

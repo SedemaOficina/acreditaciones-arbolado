@@ -1890,6 +1890,11 @@ const casos = [
        ASSERT (SELECT count(*) FROM apd.acreditacion) = (SELECT n FROM n0);
        ASSERT apd.estado_acreditacion((SELECT id FROM a0)) = 'vigente';
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'reposicion' AND entidad_id = (SELECT id FROM a0)::text AND detalle LIKE '%mismo número y vigencia'); END $$;`],
+  // P129 (estándar 1.4.2): el RFC conserva su Ñ; desde el bloque 3 de facturación ya no se captura: se lee del XML
+  ['Reposición: el RFC con Ñ del XML de la factura se guarda con su Ñ (P129)', 'ok', '2026-10-14 12:00', `
+     ${FACTURA_REPOS({ rfcReceptor: 'MUÑO800101AB1' })}
+     ${REPONE()}
+     DO $$ BEGIN ASSERT (SELECT rfc_receptor FROM apd.factura WHERE id = '00000000-0000-4000-f000-000000000101') = 'MUÑO800101AB1'; END $$;`],
   ['Reposición: sin su factura no se marca repuesta (P140)', { codigo: 'sin_factura' }, '2026-10-14 12:00', `
      UPDATE apd.reposicion SET estado = 'repuesta' WHERE estado = 'acta_aceptada';`],
   ['Reposición: la factura de una solicitud no ampara una reposición (bloque 3 de facturación)', { codigo: 'factura_de_otro_pago' }, '2026-10-14 12:00', `

@@ -9,7 +9,7 @@
    documento; en pantallas más chicas se abre a pantalla completa como
    diálogo (Escape cierra y el foco vuelve al botón que lo abrió).
 
-   Usa pdf.js (vendor/pdfjs-dist, sin CDN) y lo carga solo al abrir el
+   Usa pdf.js (vendor/pdfjs-dist, sin CDN) y lo carga sólo al abrir el
    primer PDF. Si no se puede cargar (por ejemplo, la página se abrió con
    doble clic, sin servidor), muestra el documento con el visor del
    navegador y lo dice.
@@ -30,11 +30,11 @@
            <button type="button" class="btn btn-secundario" data-visor-accion="acercar" aria-label="Acercar"><span class="visor-paso" aria-hidden="true">+</span></button>
            <button type="button" class="btn btn-secundario" data-visor-accion="ajustar">Ajustar al ancho</button>
            <button type="button" class="btn btn-secundario" data-visor-accion="girar">Girar</button>
-           <a class="btn-enlace visor-abrir" data-visor-abrir target="_blank" rel="noopener">Abrir en otra pestaña …</a>
+           <a class="btn-enlace visor-abrir" data-visor-abrir href="#" target="_blank" rel="noopener">Abrir en otra pestaña …</a>
          </div>
          <p class="visor-pagina" data-visor-pagina aria-live="polite"></p>
          <div class="aviso visor-aviso" data-visor-aviso hidden></div>
-         <div class="visor-hojas" data-visor-hojas role="region" tabindex="0" aria-label="Hojas del documento"></div>
+         <div class="visor-hojas" data-visor-hojas tabindex="0" aria-label="Hojas del documento"></div>
          <p class="visor-nota" data-visor-nota hidden></p>
        </dialog>
      </div>
@@ -138,7 +138,7 @@
     if (ancho.matches) { if (!d.open) d.setAttribute('open', ''); } else if (!d.open) d.showModal();
   }
 
-  /* Si pdf.js no se pudo cargar, el documento se muestra con el visor del navegador (RODEO-05). */
+  /* Si pdf.js no se pudo cargar, el documento se muestra con el visor del navegador. */
   function enNavegador(url, titulo) {
     const marco = document.createElement('iframe');
     marco.className = 'visor-marco';
@@ -148,9 +148,8 @@
     di(M.visorNavegador);
   }
 
-  async function abre({ url, titulo = '', archivo = '', tipo = '', nota = '' }, boton) {
+  async function abre({ url, titulo = 'Documento', archivo = '', tipo = '', nota = '' }, boton) {
     if (!prepara()) return;
-    titulo = titulo || M.visorDocumento;
     origen = boton || null;
     d.querySelector('[data-visor-titulo]').textContent = titulo;
     d.querySelector('[data-visor-archivo]').textContent = archivo;
@@ -160,9 +159,7 @@
     abreDialogo();
     if (url === estado.url && (estado.doc || estado.imagen)) return;
     if (observador) observador.disconnect();
-    /* El documento anterior se cierra, con su hilo de pdf.js: abrir varios no los deja vivos. */
-    if (estado.carga) estado.carga.destroy().catch(() => {});
-    estado = { doc: null, carga: null, imagen: false, url, zoom: AJUSTAR, giro: 0, tarea: estado.tarea + 1 };
+    estado = { doc: null, imagen: false, url, zoom: AJUSTAR, giro: 0, tarea: estado.tarea + 1 };
     hojas.replaceChildren();
     contador.textContent = '';
     if (esImagen(tipo, archivo || url)) {
@@ -170,8 +167,6 @@
       const img = document.createElement('img');
       img.className = 'visor-lienzo visor-imagen';
       img.alt = titulo;
-      /* Una imagen que no existe o está dañada no deja el visor en blanco: se dice, como con un PDF. */
-      img.addEventListener('error', () => { if (estado.url !== url) return; img.hidden = true; di(M.visorError); });
       img.src = url;
       hojas.replaceChildren(img);
       di('');
@@ -187,9 +182,7 @@
       return;
     }
     try {
-      const tarea = m.getDocument({ url, standardFontDataUrl: new URL('standard_fonts/', base()).href, isEvalSupported: false });
-      estado.carga = tarea;
-      const doc = await tarea.promise;
+      const doc = await m.getDocument({ url, standardFontDataUrl: new URL('standard_fonts/', base()).href, isEvalSupported: false }).promise;
       if (estado.url !== url) return;
       estado.doc = doc;
       di('');
@@ -207,8 +200,6 @@
     cfg = FormKit.config;
     M = cfg.mensajes;
     hojas = d.querySelector('[data-visor-hojas]');
-    /* La zona de hojas se enfoca para desplazarla con el teclado: como región, su nombre se lee. */
-    if (!hojas.hasAttribute('role')) hojas.setAttribute('role', 'region');
     aviso = d.querySelector('[data-visor-aviso]');
     contador = d.querySelector('[data-visor-pagina]');
     ancho = global.matchMedia(cfg.visor.fijoDesde);

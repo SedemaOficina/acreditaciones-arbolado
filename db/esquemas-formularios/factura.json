@@ -1,0 +1,38 @@
+{
+  "formulario": "factura.html",
+  "generado": "2026-12-13T17:22:04.352Z",
+  "campos": {
+    "factura_pago": {
+      "etiqueta": "Factura en PDF",
+      "tipo": "archivos",
+      "requerido": true,
+      "sensible": true,
+      "uso": "Guardar la factura del pago en el expediente (apd.documento, requisito factura_pago).",
+      "finalidad": "Comprobar el pago de derechos del trámite.",
+      "atributos": {
+        "max": "1",
+        "extensiones": "pdf",
+        "mb": "5",
+        "nombreArchivo": "FACTURA DEL PAGO"
+      },
+      "autocomplete": "off"
+    },
+    "factura_xml": {
+      "etiqueta": "XML de la factura",
+      "tipo": "archivos",
+      "requerido": true,
+      "sensible": true,
+      "uso": "Guardar el XML de la factura (apd.factura.xml); de él lee la base el folio fiscal, el receptor, el total, la fecha y el método de pago.",
+      "finalidad": "Comprobar el pago de derechos del trámite y leer los datos de su factura.",
+      "atributos": {
+        "max": "1",
+        "extensiones": "xml",
+        "mb": "1",
+        "nombreArchivo": "FACTURA DEL PAGO XML"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

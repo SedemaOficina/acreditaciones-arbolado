@@ -9,7 +9,7 @@
    forma explícita, rango visible («Mostrando 21–40 de 312»), selector de
    tamaño de página, anuncio del cambio, foco devuelto al inicio de la lista
    y versión reducida en teléfono («Página X de N»). Los filtros y el orden
-   los conserva quien escucha el evento: el módulo solo dice qué página.
+   los conserva quien escucha el evento: el módulo sólo dice qué página.
 
    Contrato HTML:
      <nav class="paginacion" data-paginacion data-total="312" data-pagina="2"
@@ -20,7 +20,7 @@
 (function () {
   'use strict';
   function pinta(nav, ctx) {
-    const { M, plantilla, icono } = ctx;
+    const { M, plantilla, anuncia, icono } = ctx;
     const total = Number(nav.dataset.total || 0), tam = Number(nav.dataset.tamano || 20);
     const paginas = Math.max(1, Math.ceil(total / tam));
     const pagina = Math.min(paginas, Math.max(1, Number(nav.dataset.pagina || 1)));
@@ -57,7 +57,7 @@
     const sel = document.createElement('label'); sel.className = 'paginacion-tamano';
     const tamanos = (nav.dataset.tamanos || '').split(',').map((s) => Number(s.trim())).filter(Boolean);
     if (tamanos.length) {
-      sel.append(document.createTextNode(`${M.paginacionPorPagina} `));
+      sel.append(document.createTextNode('Por página '));
       const s = document.createElement('select'); s.className = 'control control-select paginacion-select';
       for (const t of tamanos) { const o = document.createElement('option'); o.value = String(t); o.textContent = String(t); o.selected = t === tam; s.appendChild(o); }
       s.addEventListener('change', () => { nav.dataset.tamano = s.value; nav.dataset.pagina = '1'; cambia(nav, ctx); });

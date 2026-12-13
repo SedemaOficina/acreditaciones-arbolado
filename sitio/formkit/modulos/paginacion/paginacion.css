@@ -33,8 +33,7 @@
 /* @bloque estados */
 
 .paginacion-btn:hover{border-color:var(--azul);background:var(--azul-cl)}
-/* La página actual es «lo elegido»: azul, como las opciones elegidas; el guinda es solo de la acción principal. */
-.paginacion-btn[aria-current="page"]{background:var(--azul);border-color:var(--azul);color:var(--blanco);cursor:default}
+.paginacion-btn[aria-current="page"]{background:var(--guinda);border-color:var(--guinda);color:var(--blanco);cursor:default}
 .paginacion-btn[aria-disabled="true"]{opacity:var(--op-inactivo);cursor:not-allowed}
 
 /* @bloque adaptaciones */

@@ -2,7 +2,7 @@
    identificadores.js · Módulo «identificadores» · nivel OPCIONAL
 
    Campos con formato cerrado (CURP, RFC, folios, claves). La validación
-   por capas vive en validaciones.config.js; este módulo añade lo que solo
+   por capas vive en validaciones.config.js; este módulo añade lo que sólo
    tiene sentido en pantalla:
      · mayúsculas y sin espacios mientras se escribe (lo que la persona ve
        es lo que se conserva);
@@ -28,16 +28,11 @@
     selector: '[data-formato="curp"],[data-formato="rfc"],[data-formato="folio"]',
     iniciar(form, ctx) {
       const { $$, cfg, anuncia, controlPrincipal, envoltura, etiquetaDe, validaCampo } = ctx;
-      for (const campo of $$('[data-campo]', form)) prepara(campo);
-      /* Las filas que se agregan después (repetibles) traen sus propios campos. */
-      form.addEventListener('formkit:fila', (e) => { for (const campo of $$('[data-campo]', e.detail.fila)) prepara(campo); });
-
-      function prepara(campo) {
+      for (const campo of $$('[data-campo]', form)) {
         const f = campo.dataset.formato;
-        if (!MAYUSCULAS.includes(f)) return;
+        if (!MAYUSCULAS.includes(f)) continue;
         const ctl = controlPrincipal(campo.dataset.campo);
-        if (!ctl || ctl.dataset.identificador !== undefined) return;
-        ctl.dataset.identificador = '';
+        if (!ctl) continue;
         ctl.setAttribute('autocapitalize', 'characters');
         ctl.setAttribute('spellcheck', 'false');
         if (f === 'curp' && !ctl.maxLength) ctl.maxLength = cfg.curp.largo;
@@ -50,7 +45,7 @@
         if (f === 'curp') deriva(campo, ctl);
       }
 
-      /* Rellena los campos derivados solo con una CURP válida; los vacía si
+      /* Rellena los campos derivados sólo con una CURP válida; los vacía si
          deja de serlo. Nunca en silencio: anuncia y muestra la ayuda. */
       function deriva(campo, ctl) {
         if (!campo.dataset.deriva) return;

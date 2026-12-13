@@ -17,23 +17,13 @@
    {filas, fuente, corte, es_ficticio} con ese arreglo en filas. Nunca se escribe a mano en
    el código: viene de la fuente oficial que declara codigo/catalogos.
 
-   Modo (decisión C4): cerrado por omisión (solo valores del catálogo; la
+   Modo (decisión C4): cerrado por omisión (sólo valores del catálogo; la
    vía de escape es la opción «Otro»). Con data-libre acepta lo escrito y lo
    dice con un renglón «No está en la lista: se guarda como lo escribiste».
    El servidor debe conocer el modo para rechazar valores fuera de catálogo.
-   Cerrado, al salir del campo lo escrito queda como en el catálogo
-   («coyoacan» → «Coyoacán»), y viaja ese nombre y, si la opción trae valor,
-   su clave en payload.claves[campo].
-
-   El catálogo se lee en cada búsqueda: uno que llega después de armar el
-   campo (del servidor, de lo ya capturado) aparece al escribir, y el aviso
-   de «no cargó la lista» se quita solo. FormKit.combo.recarga() lo revisa
-   sin esperar a que la persona escriba (por ejemplo, justo al recibirlo).
    ========================================================= */
 (function () {
   'use strict';
-  /* La función que revisa el catálogo de cada lista armada, para FormKit.combo.recarga. */
-  const revisores = new Set();
   FormKit.registra('combo', {
     selector: '[data-combo]',
     tipos: {
@@ -46,66 +36,22 @@
         restaura: (el, v) => { const i = el.querySelector('[data-combo] input'); if (i) i.value = v || ''; },
         valida: (el, v) => {
           const wrap = el.querySelector('[data-combo]');
-          /* Libre, o cerrada pero sin catálogo (no cargó): se acepta lo escrito y el aviso lo dice. */
-          if (wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo')) return '';
+          if (wrap.hasAttribute('data-libre')) return '';
           const lista = catalogo(wrap);
           const n = FormKit.utilidades.normalizaBusqueda(v);
-          return lista.some((o) => FormKit.utilidades.normalizaBusqueda(o.nombre) === n) ? '' : FormKit.config.plantilla(FormKit.config.mensajes.soloLista, { etiqueta: etiquetaDe(el) });
-        },
-        /* En una lista cerrada viaja el nombre como está en el catálogo («Coyoacán», aunque se
-           escriba «coyoacan») y, si el catálogo trae una clave propia ({nombre, valor}), también
-           ésta, en payload.claves[campo]. */
-        alArmar: (form, payload) => {
-          for (const wrap of form.querySelectorAll('[data-combo]:not([data-libre])')) {
-            const campo = wrap.closest('[data-campo]').dataset.campo;
-            if (!(campo in payload.datos)) continue;
-            /* Sin catálogo, el servidor lo sabe: lo escrito a mano se revisa al recibirlo. */
-            if (wrap.hasAttribute('data-sin-catalogo')) { (payload.meta.sin_catalogo = payload.meta.sin_catalogo || []).push(campo); continue; }
-            const o = opcionDe(wrap, payload.datos[campo]);
-            if (!o) continue;
-            payload.datos[campo] = o.nombre;
-            if (o.valor !== undefined) (payload.claves = payload.claves || {})[campo] = o.valor;
-          }
+          return lista.some((o) => FormKit.utilidades.normalizaBusqueda(o.nombre) === n) ? '' : FormKit.config.plantilla(FormKit.config.mensajes.soloLista, { etiqueta: el.querySelector('.etiqueta') ? el.querySelector('.etiqueta').textContent.replace(/\*|\(obligatorio\)/g, '').trim() : el.dataset.campo });
         }
       }
     },
     iniciar(form, ctx) {
       const { $, $$, anuncia, plantilla, M, cfg, normalizaBusqueda, limpia, programaBorrador } = ctx;
-      for (const wrap of $$('[data-combo]', form)) arma(wrap);
-      /* Las filas que se agregan después (repetibles) traen sus propias listas. */
-      form.addEventListener('formkit:fila', (e) => { for (const wrap of $$('[data-combo]', e.detail.fila)) arma(wrap); });
-
-      function arma(wrap) {
-        if (wrap.dataset.comboListo !== undefined) return;
-        wrap.dataset.comboListo = '';
-        /* Al armarse ya dice si su catálogo es de ejemplo, sin esperar a que la persona escriba. */
-        FormKit.utilidades.avisaFicticio(wrap.dataset.catalogo, (window.FORMKIT_CATALOGOS || {})[wrap.dataset.catalogo]);
+      for (const wrap of $$('[data-combo]', form)) {
         const campo = wrap.closest('[data-campo]');
         const n = campo.dataset.campo;
         const entrada = $('input', wrap);
         const lista = $('.combo-lista', wrap);
-        let opciones = [];
-        let nota = null;
-        /* Una lista cerrada cuyo catálogo no cargó: no se puede elegir nada, así que se deja
-           escribir a mano y se dice con un aviso a la vista (decisión de la Secretaría). Si el
-           catálogo llega después, la lista vuelve a ser cerrada y el aviso se quita. */
-        function revisa() {
-          opciones = catalogo(wrap);
-          if (wrap.hasAttribute('data-libre')) return;
-          if (!opciones.length && !wrap.hasAttribute('data-sin-catalogo')) {
-            wrap.setAttribute('data-sin-catalogo', '');
-            nota = document.createElement('div'); nota.className = 'combo-sin-lista';
-            wrap.after(nota);
-            FormKit.aviso(nota, { tono: 'advertencia', texto: M.comboSinLista });
-            console.warn(`FormKit: el catálogo «${wrap.dataset.catalogo}» de «${n}» no cargó; la lista acepta lo escrito y el envío lo señala en meta.sin_catalogo.`);
-          } else if (opciones.length && wrap.hasAttribute('data-sin-catalogo')) {
-            wrap.removeAttribute('data-sin-catalogo');
-            if (nota) { nota.remove(); nota = null; }
-          }
-        }
-        revisa();
-        revisores.add(revisa);
-        const esLibre = () => wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo');
+        const opciones = catalogo(wrap);
+        const libre = wrap.hasAttribute('data-libre');
         lista.id = lista.id || ctx.idUnico(`lista-${n}`);
         lista.setAttribute('role', 'listbox');
         const etq = $('.etiqueta', campo);
@@ -122,7 +68,7 @@
         function marcaActiva(k) {
           $$('[role="option"]', lista).forEach((li, i) => li.setAttribute('aria-selected', String(i === k)));
           activa = k;
-          const li = k >= 0 ? document.getElementById(`${lista.id}-${k}`) : null;
+          const li = k >= 0 ? $(`#${lista.id}-${k}`) : null;
           if (li) { entrada.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } else entrada.removeAttribute('aria-activedescendant');
         }
         function elige(k) {
@@ -134,8 +80,6 @@
           entrada.dispatchEvent(new Event('change', { bubbles: true }));
         }
         function pinta() {
-          revisa();
-          const libre = esLibre();
           const q = normalizaBusqueda(entrada.value);
           visibles = opciones.filter((o) => normalizaBusqueda(o.nombre).includes(q)).slice(0, cfg.combo.maxResultados);
           lista.textContent = '';
@@ -162,7 +106,7 @@
           anuncia(visibles.length === 0 ? plantilla(M.comboNinguno, { texto: entrada.value }) : visibles.length === 1 ? M.comboUno : plantilla(M.comboVarios, { n: visibles.length }));
         }
 
-        /* Solo cuando la persona escribe en el campo: si la página lo llena
+        /* Sólo cuando la persona escribe en el campo: si la página lo llena
            (al retomar un borrador), la lista no se abre ni anuncia ni tapa la
            pregunta siguiente. */
         entrada.addEventListener('input', () => { if (document.activeElement === entrada) pinta(); });
@@ -178,38 +122,13 @@
         });
         /* mousedown (no click) para que la entrada no pierda el foco antes de elegir. */
         lista.addEventListener('mousedown', (e) => { e.preventDefault(); const li = e.target.closest('[role="option"]'); if (li) elige(Number(li.id.split('-').pop())); });
-        /* Al salir, lo escrito queda como en el catálogo: «coyoacan» → «Coyoacán». */
-        entrada.addEventListener('blur', () => {
-          cierra();
-          const o = esLibre() ? null : opcionDe(wrap, entrada.value);
-          if (o && entrada.value !== o.nombre) { entrada.value = o.nombre; entrada.dispatchEvent(new Event('change', { bubbles: true })); }
-        });
+        entrada.addEventListener('blur', cierra);
       }
     }
   });
 
-  /* FormKit.combo.recarga(): la página avisa que cambió FORMKIT_CATALOGOS; cada lista
-     armada vuelve a leer el suyo (y quita o pone el aviso de «no cargó la lista»). */
-  FormKit.combo = { recarga() { for (const fn of revisores) { try { fn(); } catch (e) { console.warn('FormKit: no se pudo revisar un catálogo.', e); } } } };
-
-  /* La etiqueta sin el asterisco ni la palabra que lo lee el lector («obligatorio» o la que diga la configuración). */
-  function etiquetaDe(el) {
-    const e = el.querySelector('.etiqueta');
-    if (!e) return el.dataset.campo;
-    const c = e.cloneNode(true);
-    for (const x of c.querySelectorAll('.marca-oblig,.solo-lector')) x.remove();
-    return c.textContent.replace(/\s+/g, ' ').trim();
-  }
-
-  /* La opción del catálogo que corresponde a un texto, sin acentos ni mayúsculas. */
-  function opcionDe(wrap, texto) {
-    const n = FormKit.utilidades.normalizaBusqueda(String(texto || '').trim());
-    return n ? catalogo(wrap).find((o) => FormKit.utilidades.normalizaBusqueda(o.nombre) === n) || null : null;
-  }
-
   function catalogo(wrap) {
     const cat = (window.FORMKIT_CATALOGOS || {})[wrap.dataset.catalogo];
-    FormKit.utilidades.avisaFicticio(wrap.dataset.catalogo, cat);
     const lista = Array.isArray(cat) ? cat : (cat && Array.isArray(cat.filas) ? cat.filas : []);
     const vistos = new Set();
     return lista.map((o) => (typeof o === 'string' ? { nombre: o } : o)).filter((o) => o && o.nombre && !vistos.has(o.nombre) && vistos.add(o.nombre));

@@ -1189,21 +1189,8 @@ async function recorridoGuardado(navegador) {
   await page.check(`input[name="coincide_${distinto}"][value="si"]`, { force: true });
   await sigPaso(page);
   await page.check('input[name="pago"][value="si"]', { force: true });
-  await page.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', real);
-  await page.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
-  // La factura se lee de su XML (bloque 2 de facturación): se ve lo leído, sin capturar nada
-  comprueba(await page.locator('#factura_rfc, #factura_razon_social, #factura_folio_fiscal').count() === 0, t('cotejo: los datos de la factura ya no se capturan a mano'));
-  await cargaFactura(page, { folio: '6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f' });
-  await page.waitForSelector('[data-factura-leida]:not([hidden]) .linea-datos');
-  comprueba(/XAXX010101000/.test(await page.textContent('[data-factura-leida]')) && /6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F/.test(await page.textContent('[data-factura-leida]'))
-    && /una sola exhibición/.test(await page.textContent('[data-factura-leida]')), t('cotejo: muestra lo leído del XML (RFC, folio fiscal, total y método de pago)'));
-  // El RFC de la Secretaría como emisora es un parámetro (decisión de Liber del 13/12/2026): vacío no se revisa
-  const emisor = await page.evaluate(() => {
-    const x = { rfc_emisor: 'EKU9003173C9', folio_fiscal: 'X', rfc_receptor: 'XAXX010101000', metodo_pago: 'PUE', total: 99999 };
-    const d = (valor) => ({ parametro: [{ clave: 'factura_rfc_emisor', valor }], factura: [], solicitud: [], reposicion: [] });
-    return [APD.reglaFactura(d('SMA010101AB1'), {}, x).error || '', APD.reglaFactura(d(''), {}, x).error || ''];
-  });
-  comprueba(/no la emitió la Secretaría/.test(emisor[0]) && !emisor[1], t('cotejo: con el RFC de la Secretaría configurado, una factura de otro emisor se rechaza; vacío, no se revisa'));
+  // La factura ya no se carga en la cita (bloque 3 de facturación, decisión D5 de Liber del 13/12/2026): la carga Facturación
+  comprueba(await page.locator('[data-campo="factura_pago"], [data-campo="factura_xml"], #factura_rfc').count() === 0, t('cotejo: la factura ya no se carga en la cita'));
   await sigPaso(page);
   // El número lo da el sistema al terminar, no se anticipa al abrir (auditoría «intentar romperlo», F2 A4)
   comprueba(/se abre su expediente físico/.test(await page.textContent('[data-resumen]')) && !(await page.textContent('[data-resumen]')).includes('EXP-'),
@@ -1213,12 +1200,44 @@ async function recorridoGuardado(navegador) {
   const exp = (await page.textContent('[data-hecho]:not(.pasos-btn)')).match(/EXP-\d{4}-\d{4}/);
   comprueba(Boolean(exp), t(`el cotejo terminado muestra el expediente${exp ? ' ' + exp[0] : ''}`));
   const pasos = await page.$$eval('[data-hecho]:not(.pasos-btn) ol.secuencia > li', (l) => l.map((x) => x.textContent));
-  comprueba(pasos.length === 3 && /expediente físico/.test(pasos[0]) && /grupo/.test(pasos[1]) && /Qué sigue/.test(await page.textContent('[data-hecho]:not(.pasos-btn)')),
-    t('el cotejo terminado dice qué sigue en pasos numerados, no en un párrafo'));
+  comprueba(pasos.length === 4 && /expediente físico/.test(pasos[0]) && /Facturación/.test(pasos[1]) && /grupo/.test(pasos[2]) && /Qué sigue/.test(await page.textContent('[data-hecho]:not(.pasos-btn)')),
+    t('el cotejo terminado dice qué sigue en pasos numerados: el expediente, la factura de Facturación y el grupo'));
   await page.goto(BASE + 'tramites.html');
   await page.waitForSelector('[data-solicitudes] .ficha');
-  const lista = await page.locator('[data-solicitudes] .ficha', { hasText: folio }).textContent();
-  comprueba(/En espera de curso/.test(lista) && exp && lista.includes(exp[0]), t('la persona ve «En espera de curso» y su número de expediente'));
+  let lista = await page.locator('[data-solicitudes] .ficha', { hasText: folio }).textContent();
+  comprueba(/En espera de curso/.test(lista) && exp && lista.includes(exp[0]) && /emite la factura de tu pago/.test(lista),
+    t('la persona ve «En espera de curso», su número de expediente y que la Secretaría emite su factura'));
+  // 11 · Facturación: la solicitud está «por facturar»; carga el PDF y el XML, y la persona entra a la espera de grupo
+  await page.goto(BASE + 'facturacion.html');
+  await page.waitForSelector(`[data-filas] tr[data-folio="${folio}"]`);
+  comprueba(/hoy/.test(await page.textContent(`[data-filas] tr[data-folio="${folio}"]`)), t('«Facturación»: la solicitud aparece por facturar, desde hoy'));
+  await page.click(`[data-filas] tr[data-folio="${folio}"] a`);
+  await page.waitForSelector('#factura:not([hidden])');
+  comprueba(await page.locator('#factura_rfc, #factura_razon_social, #factura_folio_fiscal').count() === 0, t('«Cargar la factura»: los datos de la factura no se capturan a mano'));
+  await page.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', real);
+  await page.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
+  await cargaFactura(page, { folio: '6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f' });
+  await page.waitForSelector('[data-factura-leida]:not([hidden]) .linea-datos');
+  comprueba(/XAXX010101000/.test(await page.textContent('[data-factura-leida]')) && /6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F/.test(await page.textContent('[data-factura-leida]'))
+    && /una sola exhibición/.test(await page.textContent('[data-factura-leida]')), t('«Cargar la factura»: muestra lo leído del XML (RFC, folio fiscal, total y método de pago)'));
+  // El RFC de la Secretaría como emisora es un parámetro (decisión de Liber del 13/12/2026): vacío no se revisa
+  const emisor = await page.evaluate(() => {
+    const x = { rfc_emisor: 'EKU9003173C9', folio_fiscal: 'X', rfc_receptor: 'XAXX010101000', metodo_pago: 'PUE', total: 99999 };
+    const d = (valor) => ({ parametro: [{ clave: 'factura_rfc_emisor', valor }], factura: [], solicitud: [], reposicion: [] });
+    return [APD.reglaFactura(d('SMA010101AB1'), {}, x).error || '', APD.reglaFactura(d(''), {}, x).error || ''];
+  });
+  comprueba(/no la emitió la Secretaría/.test(emisor[0]) && !emisor[1], t('factura: con el RFC de la Secretaría configurado, una factura de otro emisor se rechaza; vacío, no se revisa'));
+  await page.click('#factura [data-accion="enviar"]');
+  await page.waitForSelector('[data-hecho]:not([hidden])');
+  comprueba(/Factura registrada/.test(await page.textContent('[data-hecho]')) && /6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F/.test(await page.textContent('[data-hecho]')), t('«Cargar la factura»: «Factura registrada» con su folio fiscal'));
+  await page.goto(BASE + 'facturacion.html');
+  await page.waitForSelector('[data-filas-facturadas] tr[data-folio="6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F"]');
+  comprueba(await page.locator(`[data-filas] tr[data-folio="${folio}"]`).count() === 0 && (await page.textContent('[data-filas-facturadas] tr[data-folio="6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F"]')).includes(folio),
+    t('«Facturación»: ya no está por facturar; la factura aparece entre las cargadas, con la solicitud que ampara'));
+  await page.goto(BASE + 'tramites.html');
+  await page.waitForSelector('[data-solicitudes] .ficha');
+  lista = await page.locator('[data-solicitudes] .ficha', { hasText: folio }).textContent();
+  comprueba(/En espera de curso/.test(lista) && !/emite la factura/.test(lista), t('con su factura, la persona ve «En espera de curso» sin el paso de la factura'));
   comprueba(await page.locator('[data-solicitudes] .ficha', { hasText: folio }).locator('ol.secuencia > li').count() === 3, t('«Mis trámites»: lo que sigue después del cotejo va en pasos numerados'));
   await page.goto(BASE + 'datos.html');
   await page.waitForSelector('[data-foto-estado] .estado');
@@ -1326,7 +1345,6 @@ async function caminosCotejo(navegador) {
   for (const k of await llegaYCoteja(pg)) await pg.check(`input[name="coincide_${k}"][value="si"]`, { force: true });
   await sigPaso(pg);
   await pg.check('input[name="pago"][value="no"]', { force: true });
-  comprueba(!(await pg.isVisible('[data-campo="factura_xml"]')) && !(await pg.isVisible('[data-campo="factura_pago"]')), t('sin pago no se pide factura'));
   await sigPaso(pg);
   comprueba((await pg.textContent('[data-accion="enviar"]')).trim() === 'Darle otra cita', t('sin pago, el botón del resultado es «Darle otra cita»'));
   await pg.fill('#cita_fecha', manana);
@@ -2785,8 +2803,6 @@ async function romper(navegador) {
   await pg.waitForSelector('#formulario:not([hidden])');
   comprueba(await pg.getAttribute('[data-campo="cita_fecha"]', 'data-min') === sumaHabilesIso(diaCita, 1) && await pg.getAttribute('[data-campo="cita_fecha"]', 'data-max') === sumaHabilesIso(datos.fecha_corte, 20),
     t('F2 A6 y M4: la cita nueva no puede quedar antes de la perdida (desde el día siguiente) ni más allá del límite'));
-  // M2 · RFC y folio fiscal pegados: desde el bloque 2 de facturación se revisa en la entrega de la credencial repuesta
-  // (en el cotejo se leen del XML)
   await pg.goto(BASE + `citas.html?dia=${diaCita}`);
   await pg.waitForSelector(`[data-filas] tr[data-folio="${conCita.folio}"]`);
   comprueba(/Ver la cita/.test(await pg.textContent(`[data-filas] tr[data-folio="${conCita.folio}"]`)) && !/Atender/.test(await pg.textContent(`[data-filas] tr[data-folio="${conCita.folio}"]`)),
@@ -2807,7 +2823,7 @@ async function romper(navegador) {
       en: new Date().toISOString(), cita_en: en, expediente: 'EXP-2026-9999', atendio: 'revision.prueba' });
     const d = await APD.cargar();
     return { k, estado: d.solicitud.find((x) => x.folio === F).estado };
-  }, [sPausa.folio, sPausa.cita_en, datosFactura('6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F')]);
+  }, [sPausa.folio, sPausa.cita_en, {}]);
   comprueba(a7.estado === 'validada_en_linea', t(`F2 A7: retomar una pausa sin el documento nuevo no termina el cotejo con el que no coincidió (${a7.estado})`));
   comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
@@ -3328,13 +3344,28 @@ async function romperDos(navegador) {
     await pg.waitForSelector('#formulario[hidden], [data-estado-envio]:not([hidden]), .resumen-errores', { timeout: 8000 }).catch(() => null);
     return { hecho: await pg.isHidden('#formulario'), aviso: await aviso(pg), texto: (await pg.textContent('[data-hecho]:not(.pasos-btn)')) || '' };
   };
-  const terminaCotejo = async (pg, folioFiscal) => {
+  // Desde el bloque 3 de facturación (D5, 13/12/2026) el cotejo termina sin factura; Facturación la carga después
+  const terminaCotejo = async (pg) => {
     await cotejoHastaPago(pg);
+    return registraCita(pg);
+  };
+  const cargaEnFactura = async (pg, F, folioFiscal) => {
+    await pg.goto(BASE + `factura.html?folio=${F}`);
+    await pg.waitForSelector('#factura:not([hidden])');
     await pg.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF);
     await pg.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
     await cargaFactura(pg, { folio: folioFiscal });
-    return registraCita(pg);
+    await pg.click('#factura [data-accion="enviar"]');
+    await pg.waitForSelector('#factura[hidden], [data-campo="factura_xml"] .err:not(:empty), #factura [data-estado-envio]:not([hidden])', { state: 'attached', timeout: 8000 }).catch(() => null);
+    return { hecho: await pg.isHidden('#factura'), err: (await pg.textContent('[data-campo="factura_xml"] .err').catch(() => '')) || '' };
   };
+  // La factura guardada directo, sin la pantalla (como la API): lo leído de un XML ficticio a público en general
+  const facturaDirecta = (pg, F, ff) => pg.evaluate(async ([f, folioFiscal]) => {
+    APD_PERSONAL.guardaFactura(f, { en: new Date().toISOString(), por: 'facturacion.prueba', xml_nombre: 'factura.xml',
+      datos: { folio_fiscal: folioFiscal, rfc_emisor: 'EKU9003173C9', rfc_receptor: 'XAXX010101000', nombre_receptor: 'PUBLICO EN GENERAL', total: 99999, metodo_pago: 'PUE', fecha: '2026-10-14T10:30:00' } });
+    const d = await APD.cargar();
+    return Boolean(d.solicitud.find((x) => x.folio === f).factura_id);
+  }, [F, ff]);
   const estadoDe = (pg, F) => pg.evaluate((f) => APD.cargar().then((d) => {
     const s = d.solicitud.find((x) => x.folio === f);
     const citas = d.cita.filter((x) => x.solicitud_id === s.id).map((x) => `${x.programada_en.slice(0, 10)}:${x.resultado}`);
@@ -3351,7 +3382,7 @@ async function romperDos(navegador) {
     await ca.fill('#cita_fecha', '22/10/2026');
     await ca.selectOption('#cita_hora', '09:30');
     await registraCita(ca);
-    const c1 = await terminaCotejo(cb, uuid());
+    const c1 = await terminaCotejo(cb);
     const e1 = await estadoDe(ca, c43.folio);
     comprueba(!c1.hecho && /Esta cita ya se registró/.test(c1.aviso) && e1.estado === 'validada_en_linea' && e1.citas.includes('2026-10-22:pendiente'),
       t(`F2 A3: el cotejo de la pestaña vieja no se aplica a la cita nueva que dio la otra («${c1.aviso.slice(0, 60)}», ${JSON.stringify(e1)})`));
@@ -3386,49 +3417,35 @@ async function romperDos(navegador) {
     const cb = await pagina();
     await abreCotejo(ca, c42.folio);
     await abreCotejo(cb, c43.folio);
-    const h42 = await terminaCotejo(ca, uuid());
-    const h43 = await terminaCotejo(cb, uuid());
+    const h42 = await terminaCotejo(ca);
+    const h43 = await terminaCotejo(cb);
     const [x42, x43] = [await estadoDe(ca, c42.folio), await estadoDe(ca, c43.folio)];
     comprueba(h42.hecho && h43.hecho && x42.expediente && x43.expediente && x42.expediente !== x43.expediente && h43.texto.includes(x43.expediente) && h42.texto.includes(x42.expediente),
       t(`F2 A4: dos cotejos a la vez dan expedientes distintos y cada pantalla dice el suyo (${x42.expediente}, ${x43.expediente})`));
   });
-  // A5 · un folio fiscal ya registrado en otra solicitud no se acepta: junto al campo
+  // A5 · un folio fiscal ya registrado en otra solicitud no se acepta: junto al campo. Desde el bloque 3 de facturación
+  // (D5, 13/12/2026) la factura la carga Facturación después de la cita, en «Cargar la factura»
   await parte('F2 A5', async ({ pagina }) => {
     const ca = await pagina();
     await abreCotejo(ca, c42.folio);
+    const t5 = await terminaCotejo(ca);
+    comprueba(t5.hecho && (await estadoDe(ca, c42.folio)).estado === 'lista_para_curso', t('F2 A5: el cotejo termina sin la factura'));
     // La factura de otra persona que no es de gobierno (desde el bloque 2 de facturación, la de gobierno sí se comparte)
     const otraFactura = datos.factura.find((f) => datos.solicitud.some((x) => x.factura_id === f.id && !['dependencia_cdmx', 'alcaldia', 'dependencia_federal'].includes(x.adscripcion)));
     const repetido = otraFactura.folio_fiscal;
-    const a5 = await terminaCotejo(ca, repetido.toLowerCase());
-    const err5 = (await ca.textContent('[data-campo="factura_xml"] .err')) || '';
-    comprueba(!a5.hecho && /ya (está registrado en otro trámite|ampara a otra persona)/.test(err5) && (await estadoDe(ca, c42.folio)).estado === 'validada_en_linea',
-      t(`F2 A5: el folio fiscal repetido se rechaza junto al campo («${err5.trim()}»)`));
-    // Y la mezcla, como la base (folio_fiscal_repetido): un cotejo guardado directo con ese folio no termina
-    const m5 = await ca.evaluate(async ([F, en, ff, fac]) => {
-      const d0 = await APD.cargar();
-      const s = d0.solicitud.find((x) => x.folio === F);
-      const datosC = Object.assign({ pago: 'si' }, fac);
-      for (const x of d0.documento.filter((y) => y.solicitud_id === s.id && y.vigente)) datosC[`coincide_${x.requisito}`] = 'si';
-      APD_PERSONAL.guardaCotejo(F, { resultado: 'terminado', datos: datosC, en: new Date().toISOString(), cita_en: en, simulada: true, atendio: 'revision.prueba' });
-      return (await APD.cargar()).solicitud.find((x) => x.folio === F).estado;
-    }, [c42.folio, c42.cita_en, repetido, datosFactura(repetido)]);
-    comprueba(m5 === 'validada_en_linea', t(`F2 A5: la mezcla no termina un cotejo con un folio fiscal repetido (${m5})`));
+    const a5 = await cargaEnFactura(ca, c42.folio, repetido.toLowerCase());
+    comprueba(!a5.hecho && /ya (está registrado en otro trámite|ampara a otra persona)/.test(a5.err),
+      t(`F2 A5: el folio fiscal repetido se rechaza junto al campo («${a5.err.trim()}»)`));
+    // Y la mezcla, como la base (folio_fiscal_repetido): una factura guardada directo con ese folio no se liga
+    comprueba(!(await facturaDirecta(ca, c42.folio, repetido)), t('F2 A5: la mezcla no liga una factura con un folio fiscal repetido'));
     // Auditoría 2026-12-12, E2-01 y E2-05: tampoco el folio de una credencial repuesta; la reposición sigue repuesta
-    const deReposicion = datos.reposicion.find((r) => r.estado === 'repuesta' && r.factura_folio_fiscal).factura_folio_fiscal;
-    await abreCotejo(ca, c42.folio);
-    const r5 = await terminaCotejo(ca, deReposicion.toLowerCase());
-    const errR = (await ca.textContent('[data-campo="factura_xml"] .err')) || '';
-    comprueba(!r5.hecho && /ya está registrado/.test(errR), t(`E2-01: el folio de una credencial repuesta se rechaza en el cotejo («${errR.trim()}»)`));
-    const mR = await ca.evaluate(async ([F, en, ff, fac]) => {
-      const d0 = await APD.cargar();
-      const s = d0.solicitud.find((x) => x.folio === F);
-      const datosC = Object.assign({ pago: 'si' }, fac);
-      for (const x of d0.documento.filter((y) => y.solicitud_id === s.id && y.vigente)) datosC[`coincide_${x.requisito}`] = 'si';
-      APD_PERSONAL.guardaCotejo(F, { resultado: 'terminado', datos: datosC, en: new Date().toISOString(), cita_en: en, simulada: true, atendio: 'revision.prueba' });
-      const d1 = await APD.cargar();
-      return [d1.solicitud.find((x) => x.folio === F).estado, d1.reposicion.filter((r) => r.factura_folio_fiscal === ff).map((r) => r.estado).join(',')];
-    }, [c42.folio, c42.cita_en, deReposicion, datosFactura(deReposicion)]);
-    comprueba(mR[0] === 'validada_en_linea' && mR[1] === 'repuesta', t(`E2-05: la mezcla no termina el cotejo y la reposición sigue repuesta (${mR.join(' · ')})`));
+    const rRep = datos.reposicion.find((r) => r.estado === 'repuesta' && r.factura_id);
+    const deReposicion = datos.factura.find((f) => f.id === rRep.factura_id).folio_fiscal;
+    const r5 = await cargaEnFactura(ca, c42.folio, deReposicion.toLowerCase());
+    comprueba(!r5.hecho && /ya está registrado/.test(r5.err), t(`E2-01: el folio de una credencial repuesta se rechaza en «Cargar la factura» («${r5.err.trim()}»)`));
+    const ligada = await facturaDirecta(ca, c42.folio, deReposicion);
+    const sigue = await ca.evaluate((id) => APD.cargar().then((d) => d.reposicion.find((r) => r.id === id).estado), rRep.id);
+    comprueba(!ligada && sigue === 'repuesta', t(`E2-05: la mezcla no liga esa factura a la solicitud y la reposición sigue repuesta (${sigue})`));
   });
 
   /* ── F3 A1 y M6 · dos pestañas de «Grupos» (antes «Programar un curso») y doble clic en «Crear el grupo» ── */
@@ -3630,7 +3647,7 @@ async function romperTres(navegador) {
       t(`A2: la revisión que no se guardó no dice «Quedó guardado» («${r.aviso.slice(0, 90)}», ${estado})`));
   });
 
-  /* ── A3 · el cotejo no se guarda: localStorage lleno (no se presentó) e IndexedDB lleno (la factura) ── */
+  /* ── A3 · el cotejo no se guarda: localStorage lleno (no se presentó) e IndexedDB lleno (la factura, ahora en «Cargar la factura») ── */
   const registraCita = async (pg) => {
     await pulsaEnviar(pg);
     await pg.waitForSelector('#formulario[hidden], [data-estado-envio]:not([hidden]), .resumen-errores', { timeout: 8000 }).catch(() => null);
@@ -3648,17 +3665,20 @@ async function romperTres(navegador) {
     comprueba(!r.hecho && /Este navegador no permitió guardar el registro de la cita/.test(r.aviso) && citas === 1,
       t(`A3: «No se presentó» que no se guardó no dice «Quedó guardado» («${r.aviso.slice(0, 90)}»)`));
   });
+  // Desde el bloque 3 de facturación (D5) el cotejo ya no guarda archivos: el PDF de la factura lo guarda «Cargar la factura»
   await parte('A3 IndexedDB lleno', [HOSTIL.cuotaIdb], async ({ pagina }) => {
-    const pg = await pagina();
-    await abreCotejo(pg, conCita.folio);
-    await cotejoHastaPago(pg);
+    const sF = datos.solicitud.find((x) => x.estado === 'lista_para_curso' && !x.factura_id);
+    const pg = await pagina(`factura.html?folio=${sF.folio}`);
+    await pg.waitForSelector('#factura:not([hidden])');
     await pg.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF);
     await pg.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
     await cargaFactura(pg);
-    const r = await registraCita(pg);
-    const estado = await pg.evaluate((F) => APD.cargar().then((d) => d.solicitud.find((x) => x.folio === F).estado), conCita.folio);
-    comprueba(!r.hecho && /Este navegador no permitió guardar el registro de la cita/.test(r.aviso) && estado === 'validada_en_linea',
-      t(`A3: el cotejo terminado sin la factura guardada no se registra («${r.aviso.slice(0, 90)}», ${estado})`));
+    await pg.click('#factura [data-accion="enviar"]');
+    await pg.waitForSelector('#factura [data-estado-envio]:not([hidden])', { timeout: 8000 }).catch(() => null);
+    const aviso = await texto(pg, '#factura [data-estado-envio]');
+    const conFactura = await pg.evaluate((F) => APD.cargar().then((d) => Boolean(d.solicitud.find((x) => x.folio === F).factura_id)), sF.folio);
+    comprueba(await pg.isVisible('#factura') && /Este navegador no permitió guardar/.test(aviso) && !conFactura,
+      t(`A3: la factura cuyo PDF no se guardó no se registra («${aviso.slice(0, 90)}»)`));
   });
 
   /* ── A4 · el documento correcto de una cita en pausa no se guarda (IndexedDB lleno) ── */
@@ -4136,7 +4156,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
       await page.waitForSelector('#dlg-cancelar[open]');
       if (estado === 'cancelación con errores') { await page.click('#dlg-cancelar [data-accion="enviar"]'); await page.waitForSelector('#motivo-cancelar[aria-invalid="true"]'); }
     } else if (estado === 'acta con errores') { await page.click('#acta [data-accion="enviar"]'); await page.waitForSelector('#acta [aria-invalid="true"]'); }
-    else if (estado === 'entrega con errores') { await page.click('#entrega [data-accion="enviar"]'); await page.waitForSelector('#entrega [aria-invalid="true"]'); }
+    else if (estado === 'entrega con errores') { await page.click('#entrega [data-accion="enviar"]'); await page.waitForSelector('#entrega [data-campo="factura_xml"] .err:not(:empty)'); }
     else if (estado === 'cancelada') {
       await page.fill('#numero', canc.numero);
       await page.click('[data-accion="enviar"]');
@@ -4193,8 +4213,9 @@ async function politicaContenido(navegador) {
   // 21 hasta la sesión del 23/10/2026, parte B: más «Acreditaciones», «Una acreditación» y «Reposición de tu credencial»
   // 25 desde los ajustes del equipo (25/10/2026): el inicio de Capacitación (capacitacion.html); 27 con el registro
   // asistido (25/10/2026); 26 sin él (decisión del 26/10/2026): se quita asistido.html y queda ventanilla.html («Consultar
-  // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber); 25 con «Configuración» (configuracion.html, 13/12/2026)
-  comprueba(paginas.length === 25 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber); 25 con «Configuración» (configuracion.html, 13/12/2026); 27 con «Facturación» y «Cargar la factura»
+  // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026)
+  comprueba(paginas.length === 27 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Excepción documentada (decisión del 23/10/2026, P68): la página con el mapa de Google de la sede (data-mapa-sede; sólo
      «Mis trámites») agrega frame-src con los dos dominios del mapa y nada más; las demás, la política estricta sin cambio */
   const conMapa = paginas.filter((p) => /\sdata-mapa-sede[\s>]/.test(readFileSync(join(raiz, 'sitio', p), 'utf8')));
@@ -4632,15 +4653,18 @@ async function estandarPantallas(navegador, ancho, alto, sufijo) {
   await captura(pg, `151-revision-documental-${sufijo}`);
   await abreCotejo(pg, conCita.folio);
   await lineas('el cotejo');
-  // P129: el RFC conserva la Ñ (en la página y en lo que se envía); está en el paso «Pago y factura»
-  await cotejoHastaPago(pg);
-  // Desde el bloque 2 de facturación el RFC se lee del XML de la factura: la lectura lo conserva con su Ñ
+  // P129: el RFC conserva la Ñ. Desde el bloque 3 de facturación (D5) la factura se carga en «Cargar la factura» y el RFC se
+  // lee de su XML: la lectura lo conserva con su Ñ (la base también: probar-reglas)
+  const sF = datos.solicitud.find((x) => x.estado === 'lista_para_curso' && !x.factura_id);
+  await pg.goto(BASE + `factura.html?folio=${sF.folio}`);
+  await pg.waitForSelector('#factura:not([hidden])');
+  await lineas('«Cargar la factura»');
   await cargaFactura(pg, { rfc: 'MUÑO800101AB1', nombre: 'MUÑOZ EJEMPLO' });
   await pg.waitForSelector('[data-factura-leida]:not([hidden]) .linea-datos');
   const leida = await pg.textContent('[data-factura-leida]');
   comprueba(leida.includes('MUÑO800101AB1') && !leida.includes('MUNO800101AB1'), t(`P129: un RFC con Ñ se conserva al leer el XML de la factura (${leida.trim().slice(0, 60)})`));
   await pg.$eval('[data-factura-leida]', (e) => e.scrollIntoView({ block: 'center' }));
-  await pg.screenshot({ path: CAPTURAS ? join(CAPTURAS, `151-cotejo-rfc-enie-${sufijo}.png`) : undefined }).catch(() => {});
+  await pg.screenshot({ path: CAPTURAS ? join(CAPTURAS, `151-factura-rfc-enie-${sufijo}.png`) : undefined }).catch(() => {});
   await pg.goto(BASE + `citas.html?dia=${conCita.cita_en.slice(0, 10)}`);
   await pg.waitForSelector('[data-filas] tr:not([hidden])');
   await captura(pg, `151-citas-${sufijo}`);
@@ -4958,7 +4982,7 @@ async function focoAccesibilidad(navegador) {
     await page.keyboard.press('Enter');
     const lista = await anunciosTras(page, m);
     const foco = await page.evaluate(() => document.activeElement.matches('.titulo-paso') && document.activeElement.closest('[data-paso]').dataset.titulo);
-    comprueba(lista.length === 1 && /^Paso 3 de 4: Pago y factura/.test(lista[0].texto) && foco === 'Pago y factura',
+    comprueba(lista.length === 1 && /^Paso 3 de 4: Pago/.test(lista[0].texto) && foco === 'Pago',
       `B4-03: en el cotejo, «Siguiente» da un anuncio (el paso) y el foco va a su título (${textosDe(lista)}; foco: ${foco})`);
     await c.close();
   }
@@ -5203,7 +5227,7 @@ async function aceptaTodos(page) {
   if (await page.evaluate(() => document.getElementById('resultado').value === 'validada')) await alPaso(page, 'Fecha de la cita');
 }
 // Cotejo: llega la persona, es ella, todos los originales son iguales y el pago (si se pide) queda contestado; termina en
-// «Pago y factura»
+// «Pago» (desde el bloque 3 de facturación la factura la carga Facturación después)
 async function cotejoHastaPago(page, pago = 'si') {
   if (await page.$('input[name="se_presento"]')) {
     await marcar(page, 'input[name="se_presento"][value="si"]');
@@ -5211,7 +5235,7 @@ async function cotejoHastaPago(page, pago = 'si') {
   }
   await alPaso(page, 'Documentos originales');
   for (const k of await page.$$eval('article.doc-revision', (a) => a.filter((x) => x.offsetParent !== null).map((x) => x.dataset.doc))) await marcar(page, `input[name="coincide_${k}"][value="si"]`);
-  await alPaso(page, 'Pago y factura');
+  await alPaso(page, 'Pago');
   if (pago) await marcar(page, `input[name="pago"][value="${pago}"]`);
 }
 // Cotejo: marca si coincide cada documento (en su paso)
@@ -5429,14 +5453,14 @@ async function pasosTareas(navegador) {
       sinErr(errores, ancho, 'revisar dictaminador');
       await c.close();
     }
-    /* 2 · Cita de cotejo: ¿es la persona? → documentos originales → pago y factura → resultado, con el teclado */
+    /* 2 · Cita de cotejo: ¿es la persona? → documentos originales → pago → resultado, con el teclado */
     {
       const { c, pg, errores } = await nuevo(ancho);
       await pg.goto(BASE + `cotejo.html?folio=${c42.folio}`);
       await pg.waitForSelector('[data-atender-simulada]:not([hidden])');
       await pulsa(pg, '[data-atender-simulada]');
       await pg.waitForSelector('#formulario:not([hidden])');
-      comprueba((await pg.$$eval('#formulario section[data-paso]', (l) => l.map((x) => x.dataset.titulo))).join() === '¿Es la persona?,Documentos originales,Pago y factura,Resultado'
+      comprueba((await pg.$$eval('#formulario section[data-paso]', (l) => l.map((x) => x.dataset.titulo))).join() === '¿Es la persona?,Documentos originales,Pago,Resultado'
         && await pg.evaluate(() => document.activeElement.matches('.titulo-paso')), `[pasos ${ancho}] cotejo: cuatro pasos y, al atenderla, el foco en el título del primero`);
       await revisaPaso(pg, 'cotejo', ancho);
       await pulsa(pg, 'input[name="se_presento"][value="si"]', 'Space');
@@ -5449,9 +5473,6 @@ async function pasosTareas(navegador) {
       await revisaPaso(pg, 'cotejo', ancho);
       await siguienteTeclado(pg, 'cotejo', ancho);
       await pulsa(pg, 'input[name="pago"][value="si"]', 'Space');
-      await pg.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF);
-      await pg.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
-      await cargaFactura(pg);
       await revisaPaso(pg, 'cotejo', ancho);
       await siguienteTeclado(pg, 'cotejo', ancho);
       const res = await pg.$$eval('[data-resumen-lista] li', (l) => l.map((x) => x.textContent));
@@ -5505,7 +5526,7 @@ async function pasosTareas(navegador) {
       await pg.goto(BASE + `cotejo.html?folio=${sPausa.folio}`);
       await pg.waitForSelector('#formulario:not([hidden])');
       const pasos = await pg.$$eval('#formulario section[data-paso]', (l) => l.map((x) => x.dataset.titulo));
-      comprueba(pasos.join() === 'Documentos originales,Pago y factura,Resultado' && /^Paso 1 de 3 · Documentos originales$/.test((await pg.textContent('[data-paso-actual]')).trim()),
+      comprueba(pasos.join() === 'Documentos originales,Pago,Resultado' && /^Paso 1 de 3 · Documentos originales$/.test((await pg.textContent('[data-paso-actual]')).trim()),
         `[pasos ${ancho}] cotejo en pausa: se retoma en «Documentos originales» (Paso 1 de 3), sin «¿Es la persona?»`);
       await revisaPaso(pg, 'cotejo en pausa', ancho);
       await abreCotejo(pg, c42.folio);
@@ -7296,25 +7317,25 @@ async function reposicionCredencial(navegador) {
     await page.waitForSelector('[data-acreditaciones] .ficha');
     comprueba(/Reposición: recoge tu credencial/.test(await fichaDe(page, repuesta.numero).textContent()) && /\$88\.00/.test(await fichaDe(page, repuesta.numero).textContent()), t('teléfono: la persona ve cuánto pagar y dónde recoger su credencial'));
 
-    // F2 M2 · RFC y folio fiscal pegados con espacios y guiones: se limpian antes de medir el largo (desde el bloque 2 de
-    // facturación se capturan sólo aquí; en el cotejo se leen del XML)
-    comprueba(await pega(esc, '#factura_rfc', 'MUPA 800101 AB1') === 'MUPA800101AB1' && await pega(esc, '#factura_rfc', 'MUPA-800101-AB1') === 'MUPA800101AB1',
-      t('F2 M2: el RFC pegado con espacios o guiones queda completo'));
-    comprueba((await pega(esc, '#factura_folio_fiscal', ' 6f1c2d3e 4a5b 4c6d 8e7f 9a0b1c2d3e4f ')).replace(/-/g, '') === '6f1c2d3e4a5b4c6d8e7f9a0b1c2d3e4f',
-      t('F2 M2: el folio fiscal pegado con espacios no pierde caracteres'));
-    comprueba(Number(await esc.getAttribute('#factura_rfc', 'maxlength')) >= 20 && Number(await esc.getAttribute('#factura_folio_fiscal', 'maxlength')) >= 45,
-      t('F2 M2: el largo lo mide la validación del formato, no el maxlength del control'));
-    // En el Vivero: la factura (RFC inválido, folio fiscal de una factura ya registrada, y la buena) y la credencial repuesta
-    await esc.fill('#factura_rfc', 'XXXX');
-    await esc.fill('#factura_razon_social', APD_NOMBRE(p));
-    await esc.fill('#factura_folio_fiscal', datos.factura[0].folio_fiscal);
+    // En el Vivero: la factura con su XML (bloque 3 de facturación, decisión de Liber del 13/12/2026): sus datos se leen del
+    // XML, ya no se capturan. Un folio fiscal ya registrado y un total menor a la cuota no se aceptan; la buena, sí
+    comprueba(await esc.locator('#factura_rfc, #factura_razon_social, #factura_folio_fiscal').count() === 0, t('escritorio: la entrega ya no pide capturar el RFC, el nombre ni el folio fiscal'));
+    const quitaXml = async () => { await esc.click('#entrega [data-campo="factura_xml"] .arch-quitar'); await esc.waitForSelector('#entrega [data-campo="factura_xml"] .lista-arch li', { state: 'detached' }); };
+    const rfcP = `${p.curp.slice(0, 10)}AB1`;
+    await cargaFactura(esc, { folio: datos.factura[0].folio_fiscal, rfc: rfcP, nombre: APD_NOMBRE(p).toUpperCase(), total: 88 });
+    await esc.waitForSelector('#entrega [data-factura-aviso]');
+    comprueba(/ya está registrado/.test(await esc.textContent('#entrega [data-factura-leida]')), t('escritorio: al cargar el XML, un folio fiscal ya registrado se avisa antes de enviar'));
     await esc.click('#entrega [data-accion="enviar"]');
-    await esc.waitForSelector('#factura_rfc[aria-invalid="true"]');
-    await esc.fill('#factura_rfc', `${p.curp.slice(0, 10)}AB1`);
-    await esc.click('#entrega [data-accion="enviar"]');
-    await esc.waitForSelector('#factura_folio_fiscal[aria-invalid="true"]');
-    comprueba(/ya está registrado/.test(await esc.textContent('[data-campo="factura_folio_fiscal"]')), t('escritorio: un RFC inválido y un folio fiscal ya registrado no se aceptan'));
-    await esc.fill('#factura_folio_fiscal', '0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D');
+    await esc.waitForSelector('#entrega [data-campo="factura_xml"] .err:not(:empty)');
+    comprueba(/ya está registrado/.test(await esc.textContent('#entrega [data-campo="factura_xml"] .err')), t('escritorio: con un folio fiscal ya registrado no se entrega, y se dice junto al campo'));
+    await quitaXml();
+    await cargaFactura(esc, { folio: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4e', rfc: rfcP, nombre: APD_NOMBRE(p).toUpperCase(), total: 50 });
+    await esc.waitForSelector('#entrega [data-factura-aviso]');
+    comprueba(/no cubre la cuota de reposición/.test(await esc.textContent('#entrega [data-factura-leida]')), t('escritorio: una factura por menos de la cuota ($50 de $88) no se acepta'));
+    await quitaXml();
+    await cargaFactura(esc, { folio: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d', rfc: rfcP, nombre: APD_NOMBRE(p).toUpperCase(), total: 88 });
+    await esc.waitForSelector('#entrega [data-factura-leida]:not([hidden]) .linea-datos');
+    comprueba(!(await esc.locator('#entrega [data-factura-aviso]').count()) && (await esc.textContent('#entrega [data-factura-leida]')).includes(rfcP), t('escritorio: con la factura buena se ve lo leído del XML, sin aviso'));
     await esc.click('#entrega [data-accion="enviar"]');
     // La página se vuelve a abrir con su aviso: se espera el de la entrega (el de «Acta aceptada» ya estaba a la vista)
     await esc.waitForFunction(() => /Credencial repuesta/.test((document.querySelector('[data-hecho]:not(.pasos-btn):not([hidden])') || {}).textContent || '') && document.querySelector('[data-reposicion-datos] dl'));
@@ -7532,8 +7553,8 @@ async function asistenciaDia5(navegador) {
   });
 }
 /* ── Recorrido del trámite paso a paso (decisión de Liber del 12/12/2026; SOLO=recorrido) ──
-   Desde el menú de pruebas, una misma persona recorre los 14 pasos: cuenta, solicitud, revisión documental, «Mis
-   trámites», cotejo, «Mis trámites», grupo, confirmación con instructor, «Mis trámites», asistencia, pase de lista,
+   Desde el menú de pruebas, una misma persona recorre los 15 pasos: cuenta, solicitud, revisión documental, «Mis
+   trámites», cotejo, factura (Facturación, bloque 3 de facturación), «Mis trámites», grupo, confirmación con instructor, «Mis trámites», asistencia, pase de lista,
    examen, credencial (entrega simulada, P203) y verificación pública. En cada paso: la barra dice el papel; al cambiar
    de papel, el aviso «Ahora eres»; «Siguiente paso» sólo aparece cuando el paso se cumplió; «Hacerlo por mí» lo cumple.
    Al final la acreditación aparece vigente en «Verificar». Sin errores en consola, sin desborde, en teléfono y escritorio. */
@@ -7545,7 +7566,7 @@ async function recorridoTramite(navegador, ancho, alto) {
   pg.on('pageerror', (e) => errores.push(e.message));
   pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
   pg.on('dialog', (d) => d.dismiss().catch(() => {}));
-  const PAPELES = ['Persona solicitante', 'Persona solicitante', 'Revisión documental', 'Persona solicitante', 'Cotejo', 'Persona solicitante', 'Grupos',
+  const PAPELES = ['Persona solicitante', 'Persona solicitante', 'Revisión documental', 'Persona solicitante', 'Cotejo', 'Facturación', 'Persona solicitante', 'Grupos',
     'Capacitación', 'Persona solicitante', 'Persona instructora', 'Persona instructora', 'Persona solicitante, en el salón de cómputo', 'Persona solicitante', 'Público'];
   try {
     await pg.goto(BASE + 'index.html');
@@ -7556,21 +7577,21 @@ async function recorridoTramite(navegador, ancho, alto) {
     comprueba(/Ahora eres/.test(await pg.textContent('.recorrido-cambio')), t('al empezar, el aviso «Ahora eres» dice el papel'));
     await pg.click('.recorrido-cambio >> text=Continuar');
     const papeles = [];
-    for (let n = 1; n <= 14; n++) {
+    for (let n = 1; n <= 15; n++) {
       await pg.waitForSelector(`[data-recorrido="${n}"]`, { timeout: 15000 });
       if (await pg.isVisible('.recorrido-cambio[open]')) await pg.click('.recorrido-cambio >> text=Continuar');
       const barra = ((await pg.textContent('.recorrido')) || '').replace(/\s+/g, ' ');
       papeles.push((barra.match(/Eres: (.+?) ·/) || [])[1]?.trim());
       if (!(await pg.isVisible('.recorrido-hecho'))) {
         comprueba(await pg.locator('.recorrido >> text=/Siguiente paso/').count() === 0, t(`paso ${n}: sin «Siguiente paso» antes de cumplirlo`));
-        if (n === 10 || n === 13) comprueba(await pg.locator('.recorrido .recorrido-simulado').count() === 1, t(`paso ${n}: dice qué se simula («${((await pg.textContent('.recorrido .recorrido-simulado').catch(() => '')) || '').slice(0, 80)}»)`));
+        if (n === 11 || n === 14) comprueba(await pg.locator('.recorrido .recorrido-simulado').count() === 1, t(`paso ${n}: dice qué se simula («${((await pg.textContent('.recorrido .recorrido-simulado').catch(() => '')) || '').slice(0, 80)}»)`));
         const haz = pg.locator('.recorrido >> text=Hacerlo por mí');
         if (await haz.count()) await haz.click();
       }
       await pg.waitForSelector('.recorrido-hecho', { timeout: 40000 });
       const desborde = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       comprueba(!desborde, t(`paso ${n}: cumplido, sin desborde`));
-      if (n < 14) await Promise.all([pg.waitForNavigation(), pg.locator('.recorrido .btn-primario').click()]);
+      if (n < 15) await Promise.all([pg.waitForNavigation(), pg.locator('.recorrido .btn-primario').click()]);
     }
     comprueba(papeles.join('|') === PAPELES.join('|'), t(`la barra dice el papel de cada paso (${papeles.join(', ')})`));
     const verif = ((await pg.textContent('[data-verificacion]')) || '').replace(/\s+/g, ' ');
@@ -7620,7 +7641,7 @@ async function recorridoArreglos(navegador, ancho, alto) {
   try {
     // B5-02 y B5-03: lo guardado sin forma se ignora; el paso de texto se vuelve número
     await pg.goto(BASE + 'index.html');
-    for (const raro of ['{"paso":15}', '{"paso":0}', '[1,2]', '"texto"', '{"paso":"x"}']) {
+    for (const raro of ['{"paso":16}', '{"paso":0}', '[1,2]', '"texto"', '{"paso":"x"}']) {
       await pg.evaluate((v) => localStorage.setItem('apd.recorrido', v), raro);
       await pg.reload();
       await pg.waitForSelector('.ubicacion-prueba');
@@ -7630,10 +7651,10 @@ async function recorridoArreglos(navegador, ancho, alto) {
         t(`B5-02: con ${raro} guardado no hay barra, sigue la ubicación y el menú ofrece «Recorrer el trámite completo»`));
       await pg.keyboard.press('Escape');
     }
-    await pg.evaluate(() => localStorage.setItem('apd.recorrido', JSON.stringify({ paso: '14', persona: null, folio: null, vistos: {} })));
+    await pg.evaluate(() => localStorage.setItem('apd.recorrido', JSON.stringify({ paso: '15', persona: null, folio: null, vistos: {} })));
     await pg.goto(BASE + 'verificar.html');
-    await pg.waitForSelector('[data-recorrido="14"]');
-    comprueba(await pg.evaluate(() => APD_RECORRIDO.paso() === 14), t('B5-03: un paso guardado como «14» (texto) se lee como el paso 14'));
+    await pg.waitForSelector('[data-recorrido="15"]');
+    comprueba(await pg.evaluate(() => APD_RECORRIDO.paso() === 15), t('B5-03: un paso guardado como «15» (texto) se lee como el paso 15'));
     await pg.evaluate(() => localStorage.removeItem('apd.recorrido'));
     await pg.reload();
     await pg.waitForSelector('.menu-pruebas-boton');
@@ -7655,7 +7676,7 @@ async function recorridoArreglos(navegador, ancho, alto) {
     });
     comprueba(malos.length === 0, t(`B8-01: el curso iniciado «hoy» cabe de lunes a viernes y, en día hábil, incluye hoy (14 días × 1, 3 y 5 días${malos.length ? ': ' + malos.join(' ') : ''})`));
 
-    // C5-01: cada «…» que citan los 14 pasos existe en alguna pantalla (fuera del propio recorrido)
+    // C5-01: cada «…» que citan los 15 pasos existe en alguna pantalla (fuera del propio recorrido)
     const citas = await pg.evaluate(() => {
       const st = { paso: 1, persona: null, folio: 'SOL-PRUEBA', grupo: 'GR-PRUEBA', numero: 'PD-2026-0000', vistos: {} };
       const d = { solicitante: [], solicitud: [], inscripcion: [], grupo: [], examen: [], asistencia: [], acreditacion: [] };
@@ -9112,6 +9133,8 @@ async function escritorioComun(navegador) {
     ['acreditaciones', 'acreditaciones.html', '[data-sesion-personal] a', false],
     ['material del personal', 'material-personal.html', '[data-sesion-personal] a', false],
     ['configuración', 'configuracion.html', '[data-sesion-personal] a', false],
+    ['facturación', 'facturacion.html', '[data-sesion-personal] a', false],
+    ['cargar la factura', `factura.html?folio=${(datos.solicitud.find((x) => x.estado === 'lista_para_curso' && !x.factura_id) || {}).folio}`, '#factura:not([hidden])', false],
     ['consultar un trámite', 'ventanilla.html', '[data-sesion-personal] a', false]
   ];
   /* Lo fijo es lo que en ese momento está pegado: fixed, o sticky en su lugar de pegado (una pieza sticky que todavía va con
@@ -9253,7 +9276,7 @@ async function escritorioA(navegador) {
       const { c, pg, errores } = await nuevo(ancho, alto);
       const malas = [];
       for (const url of ['revision.html', 'revisar.html?folio=' + poda.folio, 'citas.html', 'cotejo.html?folio=' + conCita.folio, 'grupos.html', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`,
-        'asistencia.html', 'aplicar.html', 'capacitacion.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2025-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html']) {
+        'asistencia.html', 'aplicar.html', 'capacitacion.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2025-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html']) {
         await pg.goto(BASE + url);
         await pg.waitForSelector('[data-sesion-personal] a');
         const m = await pg.evaluate(() => {
@@ -9363,14 +9386,10 @@ async function escritorioA(navegador) {
           await pg.check(`input[name="coincide_${k}"][value="si"]`, { force: true });
           for (const r of await pg.$$(`${pasoVisible} input[name^="coincide_"][value="si"]`)) if (await r.isVisible()) await r.check({ force: true });
         }
-        if (m.paso === 'Pago y factura') {
+        if (m.paso === 'Pago') {
           await pg.check('input[name="pago"][value="si"]', { force: true });
-          await pg.waitForSelector('[data-campo="factura_xml"]', { state: 'visible' });
           const p3 = await pg.evaluate(() => { const l = document.querySelector('[data-pago-linea] .linea-datos'); return { items: l && l.checkVisibility() ? l.querySelectorAll('.linea-datos-item').length : 0, ficha: document.querySelector('[data-pago-datos]').checkVisibility(), fila: true }; });
           if (p3.items !== 3 || p3.ficha || !p3.fila) fuera.push(`pago: ${JSON.stringify(p3)}`);
-          await pg.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF);
-          await pg.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
-          await cargaFactura(pg, { folio: '6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f' });
         }
         if (m.paso === 'Resultado') break;
         await siguiente(pg);
@@ -10091,7 +10110,7 @@ try {
   if (toca('asistencia5')) await parte('asistencia hasta el día 5', () => asistenciaDia5(navegador));
   // Ajustes del equipo, 25/10/2026: grupo propio sólo de gobierno, perfil Capacitación y dos oportunidades para corregir
   if (toca('ajustes25')) await parte('ajustes del equipo 25/10', () => ajustes25(navegador));
-  // Recorrido del trámite paso a paso, los 14 pasos (decisión de Liber del 12/12/2026)
+  // Recorrido del trámite paso a paso, los 15 pasos (decisión de Liber del 12/12/2026)
   // Auditoría del 12/12/2026, bloque 6: grupos simultáneos, «Acreditaciones» paginada, búsqueda que vuelve y sin datos
   if (toca('bloque6')) {
     await parte('bloque 6 en teléfono', () => bloque6(navegador, 390, 844));
