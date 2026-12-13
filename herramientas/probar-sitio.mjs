@@ -4159,7 +4159,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
       await page.waitForSelector('#dlg-cancelar[open]');
       if (estado === 'cancelación con errores') { await page.click('#dlg-cancelar [data-accion="enviar"]'); await page.waitForSelector('#motivo-cancelar[aria-invalid="true"]'); }
     } else if (estado === 'acta con errores') { await page.click('#acta [data-accion="enviar"]'); await page.waitForSelector('#acta [aria-invalid="true"]'); }
-    else if (estado === 'entrega con errores') { await page.click('#entrega [data-accion="enviar"]'); await page.waitForSelector('#entrega [data-campo="factura_xml"] .err:not(:empty)'); }
+    else if (estado === 'entrega con errores') { await page.click('#entrega [data-accion="enviar"]'); await page.waitForFunction(() => /\S/.test((document.querySelector('#entrega [data-campo="factura_xml"] .err') || {}).textContent || '')); }
     else if (estado === 'cancelada') {
       await page.fill('#numero', canc.numero);
       await page.click('[data-accion="enviar"]');
@@ -7329,7 +7329,7 @@ async function reposicionCredencial(navegador) {
     await esc.waitForSelector('#entrega [data-factura-aviso]');
     comprueba(/ya está registrado/.test(await esc.textContent('#entrega [data-factura-leida]')), t('escritorio: al cargar el XML, un folio fiscal ya registrado se avisa antes de enviar'));
     await esc.click('#entrega [data-accion="enviar"]');
-    await esc.waitForSelector('#entrega [data-campo="factura_xml"] .err:not(:empty)');
+    await esc.waitForFunction(() => /\S/.test((document.querySelector('#entrega [data-campo="factura_xml"] .err') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => null);
     comprueba(/ya está registrado/.test(await esc.textContent('#entrega [data-campo="factura_xml"] .err')), t('escritorio: con un folio fiscal ya registrado no se entrega, y se dice junto al campo'));
     await quitaXml();
     await cargaFactura(esc, { folio: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4e', rfc: rfcP, nombre: APD_NOMBRE(p).toUpperCase(), total: 50 });
