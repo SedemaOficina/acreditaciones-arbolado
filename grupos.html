@@ -75,7 +75,6 @@
       <!-- Paso 1 · el curso -->
       <section class="tarjeta arm-paso" data-paso data-titulo="El curso" id="paso-curso" hidden>
         <h4 class="titulo-paso">¿Para qué curso?</h4>
-        <p class="bajada">Cada curso arma sus grupos por separado: nunca se mezclan.</p>
         <fieldset class="grupo" data-campo="curso" data-requerido data-uso="Fijar el curso del grupo (apd.grupo.tipo_acreditacion y apd.grupo.modalidad).">
           <legend class="etiqueta solo-lector">Curso</legend>
           <!-- autocomplete off: lo elige quien arma el grupo. Cuántas esperan y la nota de cada curso las pone app/grupos.js -->
@@ -161,7 +160,7 @@
         <ul class="prog-personas" data-personas aria-label="Personas en espera"></ul>
         <!-- Se ve siempre y se anuncia sólo al marcar o desmarcar (RI-04): no es región viva -->
         <p class="arm-cuenta" data-cuenta-personas></p>
-        <p class="ayuda" data-ayuda-personas>Si hay más de 25, entran las que más esperan y las de una misma institución de gobierno van juntas; el resto sigue en espera para otra semana.</p>
+        <p class="ayuda" data-ayuda-personas>Si hay más de 25, entran las que más esperan; el resto sigue en espera.</p>
         <fieldset class="grupo" data-campo="integracion" data-requerido data-uso="Fijar si el grupo es de una sola organización o combinado (apd.grupo.integracion).">
           <legend class="etiqueta">¿De quiénes es el grupo?</legend>
           <!-- autocomplete off: decisión de quien arma el grupo. -->
@@ -192,7 +191,6 @@
       <section class="tarjeta arm-paso" data-paso data-titulo="Confirmar" id="paso-confirmar" hidden>
         <h4 class="titulo-paso" data-titulo-confirmar>Revise y confirme</h4>
         <div data-resumen></div>
-        <p class="bajada" data-quien-confirma>La persona instructora la asigna el área de Instructores y Capacitación, que también confirma el grupo.</p>
         <!-- Cómo queda el grupo al guardarlo (confirmado o por confirmar, y qué le falta): cambia con lo que se elige -->
         <div class="arm-queda" data-queda></div>
         <!-- Lo que falta para crear o guardar, junto a los botones (FormKit.aviso) -->
@@ -228,7 +226,7 @@
     <h3 class="titulo-bloque titulo-de-pestana" id="t-programados" tabindex="-1">Grupos programados</h3>
     <!-- Lo que se acaba de hacer (crear, completar, confirmar): aviso con su enlace a la ficha (FormKit.aviso) -->
     <div class="plan-hecho" data-hecho hidden></div>
-    <p class="bajada" data-programados-bajada>Por curso: los grupos por confirmar, confirmados y en curso, con lo que les falta. La persona instructora la asigna y el grupo lo confirma el área de Instructores y Capacitación.</p>
+    <p class="bajada" data-programados-bajada>Por confirmar, confirmados y en curso, con lo que les falta.</p>
     <div data-programados></div>
   </section>
   <!-- «Ya terminaron»: en teléfono, el plegable de siempre al final de los grupos programados; en escritorio, su pestaña
@@ -241,7 +239,6 @@
     <p class="texto-gris solo-en-pestana" data-sin-terminados hidden>Todavía no hay grupos que hayan terminado.</p>
   </section>
   </div>
-  <p class="ayuda plan-pie">Los cuatro cursos nunca se mezclan; un grupo se confirma con al menos <span data-cupo-min>5</span> personas y su persona instructora, y recibe hasta <span data-cupo-max>25</span>. Sólo las instituciones de gobierno tienen grupo propio. La persona instructora la asigna y el grupo lo confirma el área de Instructores y Capacitación.</p>
 </main>
 
 <footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>

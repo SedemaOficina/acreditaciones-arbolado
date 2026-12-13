@@ -73,7 +73,7 @@
     <!-- Concentrado de asistencia: sólo en curso o concluido (P.pintaConcentrado) -->
     <div data-concentrado-bloque hidden>
       <h3 class="titulo-bloque" id="t-concentrado">Asistencia por día</h3>
-      <p class="ayuda">Lo capturado por el instructor, por persona y por día. El día del examen muestra el pase de lista del salón de cómputo.</p>
+      <p class="ayuda">Por persona y por día; el día del examen, el pase de lista.</p>
       <div class="tabla-marco" data-tabla data-clave="concentrado" data-concentrado>
         <!-- .tabla-concentrado: en teléfono, una tarjeta corta por persona con sus ✓/✗ en un renglón (app/apd.css, D18) -->
         <table class="tabla tabla-bandeja tabla-concentrado">
@@ -84,7 +84,7 @@
         <p class="tabla-vacia" data-conc-vacia hidden>El grupo no tiene personas.</p>
       </div>
     </div>
-    <p class="ayuda" data-baja-ayuda hidden>Dar de baja pide el motivo; la persona regresa a la espera con su antigüedad. Si un grupo confirmado queda por debajo del mínimo, deja de estar confirmado y conserva su fecha como propuesta.</p>
+    <p class="ayuda" data-baja-ayuda hidden>Quien sale regresa a la espera con su antigüedad. Un grupo confirmado que queda por debajo del mínimo deja de estar confirmado.</p>
     <div class="acciones-grupo" data-acciones></div>
   </section>
 
@@ -94,12 +94,12 @@
        de anticipación, fecha, hora e instructor (la hora, la del curso: no se elige; la semana la elige quien arma el grupo). -->
   <section class="tarjeta columna-lateral" aria-labelledby="t-confirmar" data-confirmar hidden>
     <h2 class="titulo-paso" id="t-confirmar" data-confirmar-titulo>Persona instructora y confirmación</h2>
-    <p class="bajada" data-confirmar-bajada>La persona instructora la asigna y el grupo lo confirma el área de Instructores y Capacitación.</p>
+    <p class="bajada" data-confirmar-bajada></p>
     <div class="aviso aviso-advertencia" data-falta hidden><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg><p class="aviso-texto"></p></div>
     <form id="confirmar" data-formkit="manual" action="#" method="post" hidden>
       <div class="campo" data-campo="instructor" data-requerido data-uso="Asignar o cambiar quién imparte el curso y captura la asistencia (apd.grupo.instructor, cuenta del acceso); lo hace el área de Instructores y Capacitación.">
         <label class="etiqueta" for="instructor">Persona instructora</label>
-        <p class="ayuda" id="ay-instructor" data-ayuda-instructor>Sólo se pueden elegir las personas instructoras libres esas fechas.</p>
+        <p class="ayuda" id="ay-instructor" data-ayuda-instructor>Sólo las libres esas fechas.</p>
         <!-- Versión de prueba: instructores ficticios. En la etapa 3 la API da las cuentas con perfil «instructor» (P27).
              autocomplete off: la elige el área de Instructores y Capacitación. -->
         <div class="select control-medio"><select class="control control-select" id="instructor" name="instructor" autocomplete="off" aria-describedby="ay-instructor">
@@ -128,7 +128,7 @@
       <ul class="dialogo-consecuencias" data-baja-de></ul>
       <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué la persona sale del grupo (apd.inscripcion.motivo_baja).">
         <label class="etiqueta" for="motivo-baja">Motivo</label>
-        <p class="ayuda" id="ay-motivo-baja">Por qué sale del grupo, en una frase. Queda registrado en el sistema. Ejemplo: Pidió cambiar de fecha por trabajo.</p>
+        <p class="ayuda" id="ay-motivo-baja">En una frase. Ejemplo: Pidió cambiar de fecha por trabajo.</p>
         <!-- autocomplete off: lo escribe el personal; no hay nada que proponer. -->
         <textarea class="control" id="motivo-baja" name="motivo" rows="3" maxlength="300" autocomplete="off" aria-describedby="ay-motivo-baja"></textarea>
       </div>
@@ -148,7 +148,7 @@
       <p class="dialogo-irreversible"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>No se puede deshacer.</p>
       <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué se cancela el grupo (apd.grupo.motivo_cancelacion).">
         <label class="etiqueta" for="motivo-cancelar">Motivo</label>
-        <p class="ayuda" id="ay-motivo-cancelar">Por qué se cancela, en una frase. Queda registrado en el sistema. Ejemplo: No se reunió el cupo mínimo en el plazo previsto.</p>
+        <p class="ayuda" id="ay-motivo-cancelar">En una frase. Ejemplo: No se reunió el cupo mínimo en el plazo previsto.</p>
         <!-- autocomplete off: lo escribe el personal; no hay nada que proponer. -->
         <textarea class="control" id="motivo-cancelar" name="motivo" rows="3" maxlength="300" autocomplete="off" aria-describedby="ay-motivo-cancelar"></textarea>
       </div>
@@ -176,7 +176,7 @@
       </div>
       <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué se ajusta el cupo de este grupo (bitácora, cambio_cupo).">
         <label class="etiqueta" for="motivo-cupo">Motivo</label>
-        <p class="ayuda" id="ay-motivo-cupo">Por qué se ajusta, en una frase. Queda registrado en el sistema. Ejemplo: La alcaldía pidió que su gente vaya junta.</p>
+        <p class="ayuda" id="ay-motivo-cupo">En una frase. Ejemplo: La alcaldía pidió que su gente vaya junta.</p>
         <textarea class="control" id="motivo-cupo" name="motivo" rows="3" maxlength="300" autocomplete="off" aria-describedby="ay-motivo-cupo"></textarea>
       </div>
       <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
@@ -199,7 +199,7 @@
       </div>
       <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué cambia la hora del examen de este grupo (bitácora, cambio_hora_examen).">
         <label class="etiqueta" for="motivo-hora">Motivo</label>
-        <p class="ayuda" id="ay-motivo-hora">Por qué cambia, en una frase. Queda registrado en el sistema. Ejemplo: El salón de cómputo está ocupado temprano.</p>
+        <p class="ayuda" id="ay-motivo-hora">En una frase. Ejemplo: El salón de cómputo está ocupado temprano.</p>
         <textarea class="control" id="motivo-hora" name="motivo" rows="3" maxlength="300" autocomplete="off" aria-describedby="ay-motivo-hora"></textarea>
       </div>
       <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
