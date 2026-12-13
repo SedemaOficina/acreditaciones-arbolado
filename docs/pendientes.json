@@ -881,7 +881,7 @@
       "bloquea": "no",
       "desde": "2026-10-24",
       "titulo": "Siguiente pantalla del personal que pasa a paso a paso",
-      "recomendacion": "Ya están por pasos «Grupos», «Revisar una solicitud», «Cita de cotejo» y «Crea tu cuenta», y la asistencia avanza día por día hasta el pase de lista del día 5. Opciones: (a) «Aplicar el examen» completo (pase de lista, abrir el examen, seguir el avance, cerrar y ver resultados); (b) «Entregar la credencial» (verificar identidad, imprimir, firmar de recibido); (c) «Corregir documentos» y «Reposición» de la persona. Recomendación: (a), porque es la pantalla que se usa el día de más presión, con el grupo completo en el salón.",
+      "recomendacion": "Ya están por pasos «Grupos», «Revisar una solicitud», «Cita de cotejo» y «Crea tu cuenta», y la asistencia avanza día por día hasta el pase de lista del día 5. Opciones: (a) «Aplicar el examen» completo (pase de lista, abrir el examen, seguir el avance, cerrar y ver resultados); (b) «Entregar la credencial» (hecha el 13/12/2026, P203); (c) «Corregir documentos» y «Reposición» de la persona. Recomendación: (a), porque es la pantalla que se usa el día de más presión, con el grupo completo en el salón.",
       "lineamientos": ""
     },
     {
@@ -900,15 +900,6 @@
       "desde": "2026-10-24",
       "titulo": "Fecha de nacimiento: se toma de la CURP y ya no se escribe",
       "recomendacion": "La decisión del 14/10 decía que la persona escribe su fecha de nacimiento y el sistema la compara con la CURP. Desde el 24/10 («Crea tu cuenta» por pasos) la fecha y el sexo se toman de la CURP y no se preguntan. Recomendación: confirmarlo y registrarlo como decisión; la mayoría de edad (P138) se comprueba con esa fecha.",
-      "lineamientos": ""
-    },
-    {
-      "id": "P203",
-      "grupo": "liber",
-      "bloquea": "etapa 2",
-      "desde": "2026-10-24",
-      "titulo": "Pantalla del personal para emitir la acreditación y registrar la entrega",
-      "recomendacion": "La entrega el mismo día del examen está decidida (R40), con fotografía de la credencial y comprobante firmado, pero no hay pantalla del personal para emitir ni para registrar la entrega. Recomendación: construirla por pasos (verificar identidad, emitir, tomar la fotografía, imprimir y firmar el comprobante, registrar la entrega), junto con P198.",
       "lineamientos": ""
     },
     {
@@ -1734,6 +1725,12 @@
       "id": "P171",
       "titulo": "Hallazgo del estándar: la caja de hojas del visor tiene nombre (aria-label) y no tiene rol",
       "como": "El estándar 1.8.0 le pone rol a la caja de hojas del visor. Se quitó el rodeo de app/apd.js en el bloque 8 (121, 13/12/2026); axe sigue sin marcarlo en el cotejo ni en «Revisar».",
+      "fecha": "2026-12-13"
+    },
+    {
+      "id": "P203",
+      "titulo": "Pantalla del personal para emitir la acreditación y registrar la entrega",
+      "como": "Decisión de Liber del 13/12/2026 («Sí, en otro PR»): «Entregar la credencial» (entregar.html), desde «Acreditaciones» → «Credenciales por entregar» y desde la ficha de la acreditación. Va por partes: comprobar la identidad con la identificación oficial y emitir; tomar la fotografía de la credencial; imprimir la credencial (con esa fotografía) y el comprobante de recepción; cargar el comprobante firmado y registrar la entrega. Sigue las reglas que la base ya tenía (sin_foto_credencial, sin_acuse_entrega, entrega_al_emitir). El directivo sólo consulta. Queda pendiente no entregar mientras haya saldo de parcialidades (decisión del 11/12/2026; bloques siguientes de facturación, P219).",
       "fecha": "2026-12-13"
     }
   ],

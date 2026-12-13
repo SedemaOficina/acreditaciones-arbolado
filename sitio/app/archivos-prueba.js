@@ -715,7 +715,7 @@
      «acta_reposicion» y la hora en). */
   const ABIERTAS_REPOSICION = ['solicitada', 'con_observaciones', 'acta_aceptada'];
   const CIERRA_RENOVACION = ['borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'lista_para_curso', 'inscrita'];
-  function aplicaAcreditaciones(d, eventos, t, danado) {
+  function aplicaAcreditaciones(d, eventos, t, danado, docsDe) {
     if (!eventos.length) return;
     const APD = global.APD;
     d.acreditacion = d.acreditacion.slice();
@@ -726,10 +726,13 @@
     const vigente = (a) => ['vigente', 'por_vencer'].includes(sit(a));
     const texto = (x) => String(x || '').trim();
     const persona = (a) => d.solicitante.find((p) => p.id === a.solicitante_id) || {};
-    /* Emisión y entrega simuladas (recorrido del trámite, 12/12/2026; la entrega no tiene pantalla del personal, P203):
-       { tipo: 'emitida', folio, por }. Sólo de una solicitud aprobada y sin acreditación; número consecutivo del año
-       (PD-AAAA-NNNN o DT-AAAA-NNNN), vigente un año, entregada el mismo día y en la verificación pública. */
-    function emite(e) {
+    /* Emisión (como apd.acreditacion_alta). Dos eventos:
+       · { tipo: 'emitir', folio, por }: «Entregar la credencial» (P203, 13/12/2026), sin la entrega, que se registra después
+         con su fotografía y su comprobante firmado (evento «entregada»);
+       · { tipo: 'emitida', folio, por }: el atajo del recorrido del trámite (12/12/2026), emitida y entregada el mismo día.
+       Sólo de una solicitud aprobada y sin acreditación; número consecutivo del año (PD-AAAA-NNNN o DT-AAAA-NNNN), vigente
+       un año y en la verificación pública. */
+    function emite(e, entregada) {
       const s = d.solicitud.find((x) => x.folio === e.folio);
       if (!s || s.estado !== 'aprobada' || d.acreditacion.some((a) => a.solicitud_id === s.id)) return;
       // La renovación de una acreditación cancelada no se emite (la base: renovacion_de_cancelada; auditoría 2026-12-12, E2-04)
@@ -747,7 +750,7 @@
       const numero = `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
       const vence = APD.sumaDias(APD.sumaMeses(dia, 12), -1);
       const a = { id: `prueba-${numero}`, numero, origen: 'sistema', vence_en: vence, emitida_en: dia, de_prueba: true, cancelada_en: null,
-        entregada_en: dia, folio_origen: null, solicitud_id: s.id, cancelada_por: null, solicitante_id: s.solicitante_id, tipo_acreditacion: s.tipo_acreditacion,
+        entregada_en: entregada ? dia : null, folio_origen: null, solicitud_id: s.id, cancelada_por: null, solicitante_id: s.solicitante_id, tipo_acreditacion: s.tipo_acreditacion,
         cancelacion_motivo: null, cancelacion_fundamento: null };
       d.acreditacion.push(a);
       d.estado_acreditacion[numero] = 'vigente';
@@ -755,7 +758,7 @@
       d.solicitud = d.solicitud.map((x) => (x.id === s.id ? Object.assign({}, x, { estado: 'acreditada', estado_desde: en }) : x));
     }
     for (const e of eventos.slice().sort((x, y) => t.ms(x.en) - t.ms(y.en))) {
-      if (esObjeto(e) && e.tipo === 'emitida') { emite(e); continue; }
+      if (esObjeto(e) && (e.tipo === 'emitida' || e.tipo === 'emitir')) { emite(e, e.tipo === 'emitida'); continue; }
       const i = d.acreditacion.findIndex((a) => a.numero === e.numero);
       if (i < 0) { danado(); continue; }
       const a = d.acreditacion[i];
@@ -801,6 +804,29 @@
           const x = acta(e.acta);
           if (!x || ri < 0 || d.reposicion[ri].estado !== 'con_observaciones' || !['perdida', 'robo'].includes(e.motivo)) break;
           ponR(Object.assign({ estado: 'solicitada', motivo: e.motivo, observacion: '' }, x));
+          break;
+        }
+        /* Entrega de la credencial (P203; apd.acreditacion_cambio): { tipo: 'entregada', numero, foto_en, comprobante_en, por }.
+           Sólo de una emitida en el sistema, sin entregar ni cancelar, con la fotografía de la credencial y el comprobante
+           de recepción firmado ya cargados (IndexedDB «documentos», folio «entrega:<número>», con esas horas); si falta
+           uno, la base responde sin_foto_credencial o sin_acuse_entrega y aquí no se aplica. */
+        case 'entregada': {
+          if (a.origen !== 'sistema' || a.entregada_en || a.cancelada_en) break;
+          const cargados = (docsDe && docsDe[`entrega:${a.numero}`]) || [];
+          const doc = (req, cuando) => cargados.find((x) => x.requisito === req && x.cargado_en === cuando);
+          const foto = doc('foto_credencial', e.foto_en);
+          const comprobante = doc('acuse_entrega', e.comprobante_en);
+          const dia = APD.diaDe(en);
+          if (!foto || !comprobante || dia < a.emitida_en) break;
+          d.acreditacion[i] = Object.assign({}, a, { entregada_en: dia });
+          const s = d.solicitud.find((x) => x.id === a.solicitud_id);
+          for (const [req, x, archivo] of [['foto_credencial', foto, 'FOTOGRAFIA CREDENCIAL'], ['acuse_entrega', comprobante, 'COMPROBANTE DE RECEPCION']]) {
+            d.documento = d.documento.map((y) => (y.solicitud_id === a.solicitud_id && y.requisito === req && y.vigente ? Object.assign({}, y, { vigente: false }) : y));
+            d.documento.push({ solicitud_id: a.solicitud_id, requisito: req, vigente: true, estado: 'aceptado', observacion: '', cargado_en: t.alCorte(x.cargado_en),
+              cargado_por: e.por || '', revisado_por: e.por || '', revisado_en: t.alCorte(x.cargado_en), nombre_original: x.nombre_original, tipo_mime: x.tipo_mime,
+              tamano_bytes: x.tamano_bytes, archivo_clave: x.clave, nombre_archivo: APD.nombreDeArchivo(archivo, persona(a), x.nombre_original), blob: x.blob, de_prueba: true,
+              folio: s ? s.folio : null });
+          }
           break;
         }
         case 'repuesta': {
@@ -850,7 +876,7 @@
       const docsDe = {};
       for (const a of docs) (docsDe[a.folio] = docsDe[a.folio] || []).push(a);
       const folios = [...new Set([...registros.map((r) => r.folio), ...Object.keys(docsDe), ...Object.keys(revisiones), ...Object.keys(cotejos)])];
-      const eventosAcred = conForma(eventosAcreditaciones(), (e) => conTexto(e, 'tipo') && conTexto(e, 'en') && (conTexto(e, 'numero') || (e.tipo === 'emitida' && conTexto(e, 'folio'))));
+      const eventosAcred = conForma(eventosAcreditaciones(), (e) => conTexto(e, 'tipo') && conTexto(e, 'en') && (conTexto(e, 'numero') || (['emitida', 'emitir'].includes(e.tipo) && conTexto(e, 'folio'))));
       if (!listaCuentas.length && !folios.length && !Object.keys(perfiles).length && !eventosGrupo.length && !eventosAcred.length) return Object.assign({}, datos, { prueba_ignorados: danados });
       const d = Object.assign({}, datos, { solicitud: datos.solicitud.slice(), solicitante: datos.solicitante.slice(), documento: datos.documento.slice(),
         revision: datos.revision.slice(), fotografia: datos.fotografia.slice(), cita: (datos.cita || []).slice(),
@@ -1165,7 +1191,7 @@
       // Grupos, asistencia, pase de lista y examen, después: una solicitud llega a la espera de grupo con su cotejo terminado
       aplicaGrupos(d, eventosGrupo, t, deshace);
       // Cancelaciones y reposiciones, al final: cancelar cierra la renovación en trámite (apd.acreditacion_cancelada)
-      aplicaAcreditaciones(d, eventosAcred, t, danado);
+      aplicaAcreditaciones(d, eventosAcred, t, danado, docsDe);
       d.prueba_ignorados = danados;
       return d;
     }).catch((e) => {

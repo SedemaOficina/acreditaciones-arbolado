@@ -108,6 +108,13 @@
         acciones.push(el('p', { class: 'texto-gris', texto: 'Sólo los instructores y los directivos pueden cancelar una acreditación.' }));
       }
     }
+    // Emitida y todavía sin entregar: «Entregar la credencial» (P203, 13/12/2026); el directivo sólo consulta (P201)
+    const sol = datos.solicitud.find((x) => x.id === a.solicitud_id);
+    if (a.origen === 'sistema' && !a.entregada_en && !a.cancelada_en && sol && !P.soloConsultaReposicion(perfil)) {
+      acciones.push(el('a', { class: 'btn btn-primario', href: `entregar.html?folio=${encodeURIComponent(sol.folio)}${conPerfil}`, texto: 'Entregar la credencial' }));
+    }
+    // Los documentos de la acreditación (credencial, comprobante de recepción y, si se canceló, el modelo de resolución; 13/12/2026)
+    acciones.push(el('a', { class: 'btn btn-secundario', href: `documento.html?numero=${encodeURIComponent(numero)}&perfil=${perfil}`, texto: 'Documentos de la acreditación' }));
     $('[data-acciones]').replaceChildren(...acciones);
     $('[data-acciones]').hidden = !acciones.length;
 
