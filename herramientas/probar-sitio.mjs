@@ -4143,6 +4143,7 @@ async function politicaContenido(navegador) {
   const conCitaId = conCita.solicitante_id;
   await pg.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), conCitaId);
   await pg.goto(BASE + 'tramites.html');
+  await pg.click('[data-mapa-ver]');
   await pg.locator('[data-mapa]').scrollIntoViewIfNeeded();
   await (await (await pg.$('[data-mapa]')).contentFrame()).waitForSelector('[data-mapa-prueba]');
   await revisa('tramites con el mapa de Google cargado');
@@ -4157,7 +4158,7 @@ async function politicaContenido(navegador) {
 /* ── Mapa de la sede (decisión de Liber del 23/10/2026, P68; SOLO=mapa) ──
    «Mis trámites» muestra un mapa de Google del Vivero Nezahualcóyotl cuando la persona tiene que ir: su cita de cotejo,
    su curso o la entrega de su credencial. Un solo mapa por pantalla, aunque haya cita y curso a la vez; sin nada de eso,
-   no hay mapa. El marco lleva título, se carga al acercarse (lazy) y sin referente; el enlace «Abrir en Google Maps» va a
+   no hay mapa. El marco lleva título, se pide sólo al pulsar «Ver el mapa» (12/12/2026) y sin referente; el enlace «Abrir en Google Maps» va a
    las coordenadas del parámetro sede_mapa y dice que se abre en otra pestaña; junto al mapa se dice que lo muestra
    Google. Sin desborde a 320 y 390 px, axe sin violaciones y la política de contenido permite el marco (la página mínima
    de herramientas/sin-google.mjs llega a cargarse) sin otra violación. */
@@ -4211,7 +4212,7 @@ async function mapaSede(navegador) {
     const f = document.querySelector('iframe');
     const a = document.querySelector('[data-mapa-abrir]');
     const ficha = f && f.closest('.ficha');
-    return { marcos: document.querySelectorAll('iframe').length, bloques: document.querySelectorAll('[data-mapa-sede]').length, visible: Boolean(sec && !sec.hidden && sec.checkVisibility()),
+    return { marcos: document.querySelectorAll('iframe').length + document.querySelectorAll('[data-mapa-ver]').length, ver: document.querySelectorAll('[data-mapa-ver]').length, bloques: document.querySelectorAll('[data-mapa-sede]').length, visible: Boolean(sec && !sec.hidden && sec.checkVisibility()),
       frase: ((sec && sec.querySelector('.ficha-sigue')) || {}).textContent || '', pendientes: sec ? [...sec.querySelectorAll('.pendiente')].map((p) => p.textContent) : [],
       marco: f && { title: f.getAttribute('title'), loading: f.getAttribute('loading'), ref: f.getAttribute('referrerpolicy'), src: f.getAttribute('src'),
         ancho: f.getBoundingClientRect().width, anchoFicha: ficha ? ficha.clientWidth : 0, alto: f.getBoundingClientRect().height },
@@ -4246,16 +4247,21 @@ async function mapaSede(navegador) {
       if (!p) { mal(t(`no hay en los datos una persona sólo con ${k}`)); continue; }
       const { c, page, errores, aGoogle } = await nuevo(ancho, alto, { sesion: p.id });
       await abre(page);
+      // B7-01 (decisión del 12/12/2026): hasta pulsar «Ver el mapa» no hay marco ni petición a Google
+      const antes = await lee(page);
+      comprueba(antes.ver === 1 && !(antes.marco) && aGoogle.length === 0, t(`${k} a ${ancho} px: antes de «Ver el mapa», ni marco ni petición a Google (B7-01)`));
+      await page.click('[data-mapa-ver]');
       await page.locator('[data-mapa]').scrollIntoViewIfNeeded();
+      comprueba(await page.evaluate(() => document.activeElement && document.activeElement.matches('[data-mapa]')), t(`${k} a ${ancho} px: al pulsar «Ver el mapa», el foco pasa al mapa`));
       const marco = await (await page.$('[data-mapa]')).contentFrame();
       await marco.waitForSelector('[data-mapa-prueba]');
       const r = await lee(page);
       const m = r.marco || {};
       const e = r.enlace || {};
       comprueba(r.marcos === 1 && r.bloques === 1 && r.frase === `${frase} en el ${nombre}, ${direccion}.` && r.pendientes.join() === 'Pendiente: referencias para llegar (puerta de acceso y transporte).'
-        && m.title === `Mapa de la ubicación del ${nombre}` && m.loading === 'lazy' && m.ref === 'no-referrer'
+        && m.title === `Mapa de la ubicación del ${nombre}` && m.loading === null && m.ref === 'no-referrer'
         && m.src === `https://maps.google.com/maps?q=${lat},${lng}&z=16&hl=es&output=embed` && m.alto >= 200,
-        t(`${k} a ${ancho} px: un solo mapa, «${r.frase}» (${r.pendientes.join(' ')}), marco con título, lazy y sin referente, a ${param}`));
+        t(`${k} a ${ancho} px: un solo mapa, «${r.frase}» (${r.pendientes.join(' ')}), marco con título y sin referente, a ${param}`));
       const destino = e.href ? new URL(e.href) : null;
       comprueba(destino && destino.origin === 'https://www.google.com' && destino.searchParams.get('query') === `${lat},${lng}` && destino.searchParams.get('api') === '1'
         && e.target === '_blank' && /noopener/.test(e.rel || '') && e.texto === 'Abrir en Google Maps (se abre en otra pestaña)' && /^El mapa lo muestra Google/.test(r.aviso),
@@ -4278,6 +4284,7 @@ async function mapaSede(navegador) {
     for (const ancho of [320, 390, 1280]) {
       const { c, page, errores } = await nuevo(ancho, 900, { sesion: pCurso.id, datosDe });
       await abre(page);
+      await page.click('[data-mapa-ver]');
       const r = await lee(page);
       const despues = await page.evaluate(() => Boolean(document.querySelector('[data-solicitudes]').compareDocumentPosition(document.querySelector('[data-mapa-sede]')) & Node.DOCUMENT_POSITION_FOLLOWING));
       const fichas = await page.$$eval('[data-solicitudes] > .ficha', (l) => l.length);
@@ -4318,6 +4325,7 @@ async function mapaSede(navegador) {
     for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
       const { c, page } = await nuevo(ancho, alto, { sesion: pCurso.id, datosDe });
       await abre(page);
+      await page.click('[data-mapa-ver]');
       await page.locator('[data-mapa]').scrollIntoViewIfNeeded();
       await (await (await page.$('[data-mapa]')).contentFrame()).waitForSelector('[data-mapa-prueba]');
       await page.evaluate(axe);
@@ -6376,6 +6384,30 @@ async function sistemaVisual(navegador) {
 // (?v=, la de <meta name="sia-version">) y, dentro de la misma versión, la pantalla siguiente no lo vuelve a descargar:
 // lo toma de la caché del navegador o lo revalida (304, sólo encabezados). Lo registrado en el navegador de prueba se
 // sigue sumando: la persona que entra ve su sesión y sus trámites en la segunda pantalla.
+/* ── Carga de los scripts (decisión de Liber del 12/12/2026, auditoría D4-01; SOLO=carga) ──
+   Con la política de contenido en una etiqueta meta, Chromium pedía los scripts uno tras otro. Con defer los pide en
+   paralelo: con 300 ms de retraso en cada script, todos se piden antes de que llegue el primero. */
+async function cargaScripts(navegador) {
+  const t = (m) => `[carga] ${m}`;
+  const paginas = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html'));
+  const sinDefer = paginas.flatMap((p) => (readFileSync(join(raiz, 'sitio', p), 'utf8').match(/<script\b[^>]*>/g) || []).filter((x) => !/\sdefer[\s>]/.test(x)).map((x) => `${p}: ${x}`));
+  comprueba(sinDefer.length === 0, t(`las ${paginas.length} páginas cargan todos sus scripts con defer${sinDefer.length ? `; sin defer: ${sinDefer.slice(0, 3).join(' | ')}` : ''}`));
+  for (const pagina of ['index.html', 'solicitud.html']) {
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: 390, height: 844 } });
+    const pg = await c.newPage();
+    const inicio = [];
+    await pg.route('**/*.js*', async (r) => { inicio.push(Date.now()); await new Promise((x) => setTimeout(x, 300)); await r.continue(); });
+    const errores = [];
+    pg.on('pageerror', (e) => errores.push(e.message));
+    await pg.goto(BASE + pagina, { waitUntil: 'domcontentloaded' });
+    const propios = (readFileSync(join(raiz, 'sitio', pagina), 'utf8').match(/<script\b/g) || []).length;
+    const primeros = inicio.slice(0, propios);
+    const abanico = primeros.length ? Math.max(...primeros) - Math.min(...primeros) : Infinity;
+    comprueba(primeros.length === propios && abanico < 300, t(`${pagina}: los ${propios} scripts se piden en paralelo (entre el primero y el último, ${abanico} ms; uno tras otro serían ${300 * (propios - 1)} ms o más)`));
+    comprueba(errores.length === 0, t(`${pagina}: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    await c.close();
+  }
+}
 async function pesoDatos(navegador) {
   const t = (m) => `[peso] ${m}`;
   const archivo = join(raiz, 'sitio/datos/ficticios.json');
@@ -9551,6 +9583,7 @@ try {
   if (toca('limpieza', 'licencias')) await parte('licencias', () => licencias());
   if (toca('csp')) await parte('política de contenido', () => politicaContenido(navegador));
   if (toca('peso')) await parte('peso de los datos', () => pesoDatos(navegador));
+  if (toca('carga')) await parte('carga de los scripts', () => cargaScripts(navegador));
   if (toca('mapa')) await parte('mapa de la sede', () => mapaSede(navegador));
   // SOLO=principal: sólo los recorridos de la persona y del personal (para depurar)
   if (!solo || solo === 'principal') {

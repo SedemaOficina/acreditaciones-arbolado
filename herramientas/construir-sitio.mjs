@@ -82,6 +82,9 @@ for (const p of paginas) {
     .replace(/((?:href|src)="formkit\/[^"?]+\.(?:css|js))(?:\?v=[0-9.]+)?"/g, `$1?v=${versionEstandar}"`)
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/g, '').replace(/<meta name="referrer"[^>]*>\n?/g, '')
     .replace(/<meta name="sia-version"[^>]*>\n?/g, '')
+    // Scripts con defer (decisión de Liber del 12/12/2026, auditoría D4-01): con la política en una etiqueta meta, Chromium
+    // los pedía uno tras otro; con defer los pide en paralelo y los corre en el mismo orden, antes de DOMContentLoaded
+    .replace(/<script src="([^"]+)"( defer)?><\/script>/g, '<script src="$1" defer></script>')
     .replace(/<meta charset="utf-8">\n/, `<meta charset="utf-8">\n${meta}\n${META_VERSION}\n`);
   if (!html.includes(meta)) throw new Error(`${p}: no se pudo poner la política de contenido (falta <meta charset="utf-8">)`);
   writeFileSync(ruta, html);

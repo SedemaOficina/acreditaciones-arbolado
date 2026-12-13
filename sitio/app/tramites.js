@@ -418,7 +418,7 @@
   /* «Dónde es» (decisión de Liber del 23/10/2026, P68): la sede, su dirección y un mapa de Google dentro de la página,
      una sola vez aunque haya cita y curso a la vez, cuando la persona tiene que ir: su cita de cotejo, su curso o la
      entrega de su credencial. Sin nada de eso, el bloque no aparece y el mapa no se carga. El mapa es un marco de Google
-     sin clave, que se carga al acercarse a él (loading="lazy") y sin decirle a Google de qué página viene
+     sin clave, que se pide sólo al pulsar «Ver el mapa» (decisión del 12/12/2026) y sin decirle a Google de qué página viene
      (referrerpolicy="no-referrer"); la política de contenido de esta página permite ese marco y nada más de Google
      (frame-src, herramientas/construir-sitio.mjs). Google recibe los datos de conexión de quien lo carga: se dice junto al
      mapa y va en el aviso de privacidad (P31). La ubicación sale del parámetro sede_mapa (APD.sede). */
@@ -435,16 +435,24 @@
     ];
     if (lugar.mapa) {
       const { lat, lng } = lugar.mapa;
+      // El marco de Google se pide sólo cuando la persona pulsa «Ver el mapa» (decisión de Liber del 12/12/2026, B7-01):
+      // antes se cargaba al acercarse y Google recibía los datos de conexión de todos los que abrían la página
+      const ver = el('button', { type: 'button', class: 'btn btn-secundario', 'data-mapa-ver': '' }, [document.createTextNode('Ver el mapa')]);
+      ver.addEventListener('click', () => {
+        const marco = el('iframe', { class: 'mapa-sede', 'data-mapa': '', title: `Mapa de la ubicación del ${lugar.nombre}`, referrerpolicy: 'no-referrer',
+          tabindex: '-1', src: `https://maps.google.com/maps?q=${lat},${lng}&z=16&hl=es&output=embed` });
+        ver.closest('p').replaceWith(marco);
+        marco.focus();
+      });
       hijos.push(
-        el('iframe', { class: 'mapa-sede', 'data-mapa': '', title: `Mapa de la ubicación del ${lugar.nombre}`, loading: 'lazy', referrerpolicy: 'no-referrer',
-          src: `https://maps.google.com/maps?q=${lat},${lng}&z=16&hl=es&output=embed` }),
+        el('p', { class: 'texto-gris', texto: 'El mapa lo muestra Google: si lo abres, Google recibe los datos de tu conexión.' }),
+        el('p', { class: 'ficha-sigue' }, [ver]),
         el('p', { class: 'ficha-sigue' }, [
           el('a', { class: 'btn-enlace', 'data-mapa-abrir': '', href: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, target: '_blank', rel: 'noopener' }, [
             document.createTextNode('Abrir en Google Maps'),
             el('span', { class: 'solo-lector', texto: ` ${FormKit.config.mensajes.enlaceNuevaPestana}` }),
             APD.icono('externo', 'icono icono-sm')])
-        ]),
-        el('p', { class: 'texto-gris', texto: 'El mapa lo muestra Google: al verlo, Google recibe los datos de tu conexión.' }));
+        ]));
     }
     return el('div', { class: 'ficha' }, hijos);
   }

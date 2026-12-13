@@ -1887,3 +1887,17 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   concurrencia; `probar-revelado` 70; `volumen` 138; `probar-lector` 58 (con las pantallas); `verificar-esquema` y
   `generar-pendientes --verificar` al día. Estas cifras son de esta rama sola: al unir los bloques 2 a 6 cambian, y quien
   una vuelve a correr todo y `npm run pendientes`.
+
+## 2026-12-13 · Bloque 110 · Peso y mapa: `defer` en los scripts y «Ver el mapa» (auditoría del 12/12, D4-01 y B7-01)
+
+- Liber (12/12 y 13/12): `defer` ya en la versión de prueba (la política como cabecera, en el SIA) y el mapa de Google sólo
+  al pulsar «Ver el mapa»; en un bloque corto antes del estándar 1.8.0. Sus respuestas del 13/12, en DECISIONES.
+- **D4-01 · `herramientas/construir-sitio.mjs`:** pone `defer` a cada `<script src>` de las 26 páginas (idempotente). Con
+  la política en una etiqueta meta, Chromium pedía los scripts uno tras otro; con 300 ms de retraso por script, entre el
+  primero y el último pasaban 2.8 s en «Inicio» y 6.8 s en la solicitud; ahora, 3 y 4 ms (todos a la vez).
+- **B7-01 · `app/tramites.js`:** «Dónde es» ya no trae el marco de Google: trae «Ver el mapa» y la línea «si lo abres,
+  Google recibe los datos de tu conexión». Al pulsarlo se pide el marco (sin referente) y el foco pasa a él. «Abrir en
+  Google Maps» sigue igual.
+- **Pruebas:** parte nueva `SOLO=carga` (las 26 páginas con `defer` y los scripts pedidos en paralelo en «Inicio» y la
+  solicitud; con la 0.78, las dos de tiempo fallan). `SOLO=mapa` comprueba que antes de «Ver el mapa» no hay marco ni
+  petición a Google y que el foco pasa al mapa; `SOLO=csp` abre el mapa con el botón. Mapa 67, CSP 33, carga 5, sin fallas.
