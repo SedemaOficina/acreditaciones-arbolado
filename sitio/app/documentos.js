@@ -1,0 +1,445 @@
+/* documentos.js · Los documentos que produce el trámite (13/12/2026, a pedido de Liber: «todos los documentos»)
+
+   Cada documento es una hoja tamaño carta (la credencial, del tamaño de una tarjeta) que se imprime o se guarda como PDF
+   desde el navegador, igual que el acuse. Se arma con los mismos datos que «Mis trámites» y las pantallas del personal
+   (APD.cargar: los ficticios más lo hecho en este navegador), así que en el recorrido del trámite salen con lo que la
+   persona capturó. En el SIA los genera el servidor con la misma información.
+
+   Dirección: documento.html?doc=<clave>&folio=<solicitud> | &numero=<acreditación> | &grupo=<folio del grupo>
+   Sin ?doc=, la lista de los documentos que ya existen para esa solicitud, acreditación o grupo.
+   Con ?perfil= (lo pone el menú de pruebas), la pantalla es del personal y ve cualquier documento; sin él, la persona
+   sólo ve los de sus propios trámites, y nunca los internos (lista de asistencia, carátula del expediente).
+
+   Ningún documento de la prueba tiene validez: todos llevan la franja «Versión de prueba · sin validez oficial». La
+   factura es una muestra (la real la emite el sistema de facturación de la Secretaría y el personal carga su PDF) y la
+   resolución de cancelación es un modelo (la redacta la Dirección Jurídica). Las citas normativas son las verificadas
+   contra el texto vigente: artículo 111 de la Ley Ambiental de la Ciudad de México y numeral 5.5 de la NADF-001-RNAT-2015;
+   los artículos de los Lineamientos son los del anteproyecto 0.11 y pueden cambiar. */
+(function () {
+  'use strict';
+  const { el, fechaCorta, fechaLarga } = APD;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const params = new URLSearchParams(location.search);
+  const DOC = params.get('doc') || '';
+  const FOLIO = params.get('folio') || '';
+  const NUMERO = params.get('numero') || '';
+  const GRUPO = params.get('grupo') || '';
+  const P = window.APD_PERSONAL;
+  const PERSONAL = Boolean(params.get('perfil')) && P && P.perfilDePrueba() === params.get('perfil');
+  const perfil = PERSONAL ? params.get('perfil') : '';
+  const conPerfil = PERSONAL ? `&perfil=${encodeURIComponent(perfil)}` : '';
+
+  /* ----- Ayudas ----- */
+  const nombre = (p) => APD.nombreCompleto(p || {});
+  const req = (datos) => Object.fromEntries(datos.requisito.map((r) => [r.clave, r.nombre]));
+  const sedeTexto = (datos) => { const s = APD.sede(datos); return s.direccion ? `${s.nombre}, ${s.direccion}` : s.nombre; };
+  const pendiente = (texto) => el('span', { class: 'doc-pendiente', texto: `[${texto}]` });
+  const parrafo = (texto, clase) => el('p', { class: clase, texto });
+  const seccion = (titulo, hijos) => el('section', { class: 'doc-seccion' }, [el('h3', { class: 'doc-subtitulo', texto: titulo }), ...[].concat(hijos)]);
+  const tabla = (encabezados, filas, clase) => el('table', { class: `doc-tabla ${clase || ''}` }, [
+    el('thead', {}, [el('tr', {}, encabezados.map((h) => el('th', { scope: 'col', texto: h })))]),
+    el('tbody', {}, filas.map((f) => el('tr', {}, f.map((c) => (typeof c === 'string' || typeof c === 'number' ? el('td', { texto: String(c) }) : el('td', {}, [c]))))))
+  ]);
+  const firma = (quien, cargo) => el('div', { class: 'doc-firma' }, [el('div', { class: 'doc-firma-linea' }), el('p', { class: 'doc-firma-nombre', texto: quien }), cargo ? el('p', { class: 'doc-firma-cargo', texto: cargo }) : null]);
+  const ahoraSimulado = (datos) => `${APD.hoy(datos)}T${new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Mexico_City', hour12: false }).slice(0, 5)}:00-06:00`;
+  const TITULAR = 'Persona titular de la Secretaría del Medio Ambiente';
+
+  /* ----- Qué hay: la solicitud, su persona, su grupo, su acreditación ----- */
+  function contexto(datos) {
+    const s = FOLIO ? datos.solicitud.find((x) => x.folio === FOLIO) : null;
+    const a = NUMERO ? datos.acreditacion.find((x) => x.numero === NUMERO) : (s ? datos.acreditacion.find((x) => x.solicitud_id === s.id) : null);
+    const sol = s || (a && a.solicitud_id ? datos.solicitud.find((x) => x.id === a.solicitud_id) : null);
+    const persona = datos.solicitante.find((p) => p.id === ((sol && sol.solicitante_id) || (a && a.solicitante_id)));
+    const ins = sol ? datos.inscripcion.filter((i) => i.solicitud_id === sol.id).sort((x, y) => String(x.inscrita_en).localeCompare(String(y.inscrita_en))).pop() : null;
+    const grupo = GRUPO ? datos.grupo.find((g) => g.folio === GRUPO) : (ins ? datos.grupo.find((g) => g.id === ins.grupo_id) : null);
+    const curso = sol ? APD.curso(datos, sol.tipo_acreditacion, sol.modalidad) : grupo ? APD.curso(datos, grupo.tipo_acreditacion, grupo.modalidad) : null;
+    const examen = ins ? datos.examen.find((x) => x.inscripcion_id === ins.id) : null;
+    return { s: sol, a, persona, ins, grupo, curso, examen };
+  }
+
+  /* ----- El catálogo de documentos: clave, título, para quién, cuándo existe y cómo se arma ----- */
+  const DOCUMENTOS = [
+    { clave: 'acuse', titulo: 'Acuse de la solicitud', de: 'persona', hay: (c) => c.s && c.s.enviada_en, arma: acuse },
+    { clave: 'observaciones', titulo: 'Notificación de observaciones', de: 'persona', hay: (c) => c.s && c.s.estado === 'con_observaciones', arma: observaciones },
+    { clave: 'cierre', titulo: 'Notificación de rechazo o cierre', de: 'persona', hay: (c) => c.s && ['rechazada', 'concluida_sin_atender', 'cancelada'].includes(c.s.estado), arma: cierre },
+    { clave: 'cita', titulo: 'Cita de cotejo y datos de pago', de: 'persona', hay: (c) => c.s && c.s.cita_en, arma: cita },
+    { clave: 'factura', titulo: 'Factura de la cuota (muestra)', de: 'persona', hay: (c) => c.s && c.s.factura_folio_fiscal, arma: factura },
+    { clave: 'curso', titulo: 'Aviso del grupo y fechas del curso', de: 'persona', hay: (c) => c.s && c.grupo && c.grupo.fecha_inicio && ['confirmado', 'en_curso', 'concluido'].includes(c.grupo.estado) && c.ins && (c.ins.activa || c.examen), arma: curso },
+    { clave: 'resultado', titulo: 'Resultado de la evaluación', de: 'persona', hay: (c) => c.s && (c.examen || c.s.estado === 'sin_derecho_examen'), arma: resultado },
+    { clave: 'credencial', titulo: 'Credencial', de: 'persona', hay: (c) => c.a, arma: credencial },
+    { clave: 'recepcion', titulo: 'Comprobante de recepción de la credencial', de: 'persona', hay: (c) => c.a, arma: recepcion },
+    { clave: 'cancelacion', titulo: 'Resolución de cancelación (modelo)', de: 'persona', hay: (c) => c.a && c.a.cancelada_en, arma: cancelacion },
+    { clave: 'asistencia', titulo: 'Lista de asistencia del grupo', de: 'personal', hay: (c) => c.grupo && c.grupo.fecha_inicio, arma: asistencia },
+    { clave: 'expediente', titulo: 'Carátula del expediente', de: 'personal', hay: (c) => c.persona, arma: expediente }
+  ];
+  const visibles = (c) => DOCUMENTOS.filter((d) => (PERSONAL || d.de === 'persona') && d.hay(c));
+  const enlace = (d) => `documento.html?doc=${d.clave}${FOLIO ? `&folio=${encodeURIComponent(FOLIO)}` : ''}${NUMERO ? `&numero=${encodeURIComponent(NUMERO)}` : ''}${GRUPO ? `&grupo=${encodeURIComponent(GRUPO)}` : ''}${conPerfil}`;
+
+  /* ----- La hoja: membrete, franja de prueba, título, cuerpo y pie ----- */
+  function hoja(datos, { titulo, subtitulo, asunto, folioDoc, cuerpo, clase }) {
+    return el('article', { class: `doc-hoja ${clase || ''}`, 'aria-labelledby': 'doc-titulo' }, [
+      el('header', { class: 'doc-membrete' }, [
+        el('img', { class: 'doc-logo', src: 'formkit/imagenes/logotipo-sedema.png', width: '477', height: '96', alt: 'Gobierno de la Ciudad de México · Secretaría del Medio Ambiente' }),
+        el('div', { class: 'doc-membrete-texto' }, [
+          el('p', { class: 'doc-membrete-1', texto: 'SECRETARÍA DEL MEDIO AMBIENTE' }),
+          el('p', { class: 'doc-membrete-2', texto: 'Acreditaciones de arbolado urbano' }),
+          folioDoc ? el('p', { class: 'doc-membrete-3', texto: folioDoc }) : null
+        ])
+      ]),
+      el('p', { class: 'doc-prueba', texto: 'VERSIÓN DE PRUEBA · SIN VALIDEZ OFICIAL' }),
+      el('p', { class: 'doc-fecha', texto: `Ciudad de México, a ${fechaLarga(APD.hoy(datos))}` }),
+      el('h2', { class: 'doc-titulo', id: 'doc-titulo', texto: titulo }),
+      subtitulo ? el('p', { class: 'doc-subtitulo-centro', texto: subtitulo }) : null,
+      asunto ? el('div', { class: 'doc-asunto' }, [el('strong', { texto: 'Asunto: ' }), document.createTextNode(asunto)]) : null,
+      ...cuerpo,
+      el('footer', { class: 'doc-pie' }, [
+        el('p', { texto: `Generado por el sistema de acreditaciones el ${fechaLarga(ahoraSimulado(datos), { hora: true })} (fecha simulada de la prueba).` }),
+        el('p', { texto: 'Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.' })
+      ])
+    ]);
+  }
+  const datosPersona = (datos, c) => APD.datosLista([
+    ['Nombre', nombre(c.persona)],
+    ['CURP', c.persona && c.persona.curp],
+    c.s ? ['Folio de la solicitud', c.s.folio] : null,
+    c.s ? ['Acreditación', `${APD.TIPOS[c.s.tipo_acreditacion]} · ${APD.MODALIDADES[c.s.modalidad].toLowerCase()}`] : null
+  ].filter(Boolean));
+
+  /* 1 · Acuse de la solicitud (art. de envío y folio del anteproyecto: la Plataforma asigna folio y emite acuse) */
+  function acuse(datos, c) {
+    const R = req(datos);
+    const docs = datos.documento.filter((d) => d.solicitud_id === c.s.id && d.vigente);
+    return hoja(datos, { titulo: 'ACUSE DE RECIBO', subtitulo: 'Solicitud de acreditación', folioDoc: c.s.folio,
+      asunto: `Recepción de la solicitud ${c.s.folio}.`,
+      cuerpo: [
+        parrafo('La Secretaría del Medio Ambiente recibió tu solicitud de acreditación por medio de la Plataforma, con los datos y documentos siguientes.'),
+        datosPersona(datos, c),
+        APD.datosLista([['Fecha y hora de envío', fechaLarga(c.s.enviada_en, { hora: true })]]),
+        seccion('Documentos enviados', docs.length
+          ? tabla(['Documento', 'Archivo', 'Cargado el'], docs.map((d) => [R[d.requisito] || d.requisito, d.nombre_archivo || d.nombre_original || '', fechaCorta(d.cargado_en)]))
+          : parrafo('Sin documentos registrados.', 'texto-gris')),
+        seccion('Qué sigue', el('ol', { class: 'doc-pasos' }, [
+          el('li', { texto: `La Secretaría revisa tu solicitud en un máximo de ${APD.parametro(datos, 'dias_habiles_revision') || 10} días hábiles.` }),
+          el('li', { texto: 'Si algo falta, recibes observaciones en «Mis trámites»; si todo está bien, tu cita de cotejo.' })
+        ]))
+      ] });
+  }
+
+  /* 2 · Notificación de observaciones */
+  function observaciones(datos, c) {
+    const R = req(datos);
+    const obs = datos.documento.filter((d) => d.solicitud_id === c.s.id && d.vigente && d.estado === 'con_observacion' && d.observacion);
+    const oport = APD.oportunidades(datos, c.s);
+    return hoja(datos, { titulo: 'NOTIFICACIÓN DE OBSERVACIONES', folioDoc: c.s.folio, asunto: `Observaciones a la solicitud ${c.s.folio}.`,
+      cuerpo: [
+        datosPersona(datos, c),
+        parrafo(`En la revisión de tu solicitud, la Secretaría encontró lo siguiente (${fechaLarga(c.s.estado_desde)}):`),
+        tabla(['Documento', 'Observación'], obs.map((d) => [R[d.requisito] || d.requisito, d.observacion])),
+        APD.datosLista([['Corrige a más tardar el', fechaLarga(APD.limiteCorreccion(datos, c.s))]]),
+        oport ? parrafo(oport.texto) : null,
+        parrafo('Corrige los documentos señalados en «Mis trámites» y reenvía tu solicitud. Si no la reenvías dentro del plazo, la solicitud se cierra.')
+      ] });
+  }
+
+  /* 3 · Notificación de rechazo o cierre, con su motivo */
+  function cierre(datos, c) {
+    const titulo = { rechazada: 'NOTIFICACIÓN DE RECHAZO', cancelada: 'NOTIFICACIÓN DE CANCELACIÓN DE LA SOLICITUD', concluida_sin_atender: 'NOTIFICACIÓN DE CIERRE DE LA SOLICITUD' }[c.s.estado];
+    return hoja(datos, { titulo, folioDoc: c.s.folio, asunto: `Conclusión de la solicitud ${c.s.folio}.`,
+      cuerpo: [
+        datosPersona(datos, c),
+        APD.datosLista([['Fecha', fechaLarga(c.s.estado_desde)]]),
+        seccion('Motivo', parrafo(APD.paraTi(c.s.motivo_cierre || '') || 'Sin motivo registrado.', 'con-renglones')),
+        parrafo(c.s.estado === 'rechazada' ? 'Puedes iniciar una solicitud nueva si cuentas con los requisitos.' : 'Puedes iniciar una solicitud nueva cuando lo decidas.')
+      ] });
+  }
+
+  /* 4 · Cita de cotejo con los datos de pago */
+  function cita(datos, c) {
+    const importe = c.s.pago_monto != null ? c.s.pago_monto : c.curso && c.curso.pago_monto;
+    const instrucciones = APD.limpia(APD.parametroTexto(datos, 'pago_instrucciones') || '');
+    return hoja(datos, { titulo: 'CITA DE COTEJO', subtitulo: 'Y DATOS PARA EL PAGO', folioDoc: c.s.folio, asunto: 'Cita para el cotejo de documentos y verificación del pago.',
+      cuerpo: [
+        datosPersona(datos, c),
+        el('div', { class: 'doc-recuadro' }, [APD.datosLista([
+          ['Fecha y hora', fechaLarga(c.s.cita_en, { hora: true })],
+          ['Lugar', sedeTexto(datos)]
+        ])]),
+        seccion('Datos para el pago', [APD.datosLista([
+          ['Concepto', c.curso && c.curso.pago_concepto],
+          ['Monto', importe != null ? APD.moneda(importe) : 'Sin monto'],
+          ['Referencia', c.s.pago_referencia]
+        ]), instrucciones ? parrafo(instrucciones) : el('p', {}, [pendiente('Pendiente: banco, cuenta y forma de pago')]),
+        parrafo('Paga antes de tu cita. En la cita la Secretaría verifica tu pago y emite tu factura.')]),
+        seccion('Lleva a tu cita', el('ol', { class: 'doc-pasos' }, [
+          el('li', { texto: 'Tu identificación oficial vigente.' }),
+          el('li', { texto: 'Impresos los mismos documentos que cargaste.' }),
+          el('li', { texto: 'El comprobante de tu pago, impreso.' })
+        ])),
+        parrafo('Si no te presentas, se te asigna una cita nueva; si tampoco te presentas a esa, tu solicitud se cierra.', 'texto-gris')
+      ] });
+  }
+
+  /* 5 · Factura de la cuota: MUESTRA. La factura real (CFDI) la emite el sistema de facturación de la Secretaría y el
+     personal carga su PDF en el cotejo; esta hoja sólo muestra qué datos lleva, con los que se capturaron. */
+  function factura(datos, c) {
+    const importe = c.s.pago_monto != null ? c.s.pago_monto : c.curso && c.curso.pago_monto;
+    return hoja(datos, { titulo: 'FACTURA', subtitulo: 'MUESTRA SIN VALIDEZ FISCAL', clase: 'doc-muestra', folioDoc: c.s.factura_folio_fiscal,
+      asunto: 'Pago de derechos por la acreditación.',
+      cuerpo: [
+        el('p', { class: 'doc-marca', texto: 'Muestra. La factura real la emite el sistema de facturación de la Secretaría (CFDI) y el personal carga su PDF en la cita de cotejo.' }),
+        seccion('Emisor', APD.datosLista([['Nombre', 'Secretaría del Medio Ambiente de la Ciudad de México'], ['RFC', 'Sin dato en la prueba']])),
+        seccion('Receptor', APD.datosLista([['RFC', c.s.factura_rfc], ['Nombre o razón social', c.s.factura_razon_social]])),
+        tabla(['Cantidad', 'Concepto', 'Importe'], [['1', (c.curso && c.curso.pago_concepto) || 'Acreditación', importe != null ? APD.moneda(importe) : '—']]),
+        APD.datosLista([['Folio fiscal', c.s.factura_folio_fiscal], ['Solicitud', c.s.folio], ['Referencia de pago', c.s.pago_referencia]])
+      ] });
+  }
+
+  /* 6 · Aviso del grupo y fechas del curso */
+  function curso(datos, c) {
+    const g = c.grupo;
+    const fin = APD.ultimoDia(datos, g);
+    const salida = APD.parametroTexto(datos, 'curso_hora_salida') || '15:00';
+    const final = APD.diaFinal(c.curso);
+    return hoja(datos, { titulo: 'AVISO DE INSCRIPCIÓN AL CURSO', folioDoc: g.folio, asunto: `Inscripción en el grupo ${g.folio}.`,
+      cuerpo: [
+        datosPersona(datos, c),
+        el('div', { class: 'doc-recuadro' }, [APD.datosLista([
+          ['Grupo', APD.nombreGrupo(g, datos)],
+          ['Primer día', fechaLarga(g.fecha_inicio) + (g.hora_entrada ? `, a las ${APD.hhmm(g.hora_entrada)}` : '')],
+          ['Último día', fin && fechaLarga(fin)],
+          ['Horario', g.hora_entrada ? `De ${APD.hhmm(g.hora_entrada)} a ${salida}, todos los días del curso` : `Hasta las ${salida}`],
+          ['Lugar del curso', g.sede || sedeTexto(datos)],
+          ['Examen', c.curso ? `${final === 'Examen' ? 'Al terminar el curso' : `Día ${c.curso.dias_duracion}`}, en el salón de cómputo del PILARES Vivero Nezahualcóyotl` : '']
+        ])]),
+        c.curso ? seccion('Para presentar el examen', el('ol', { class: 'doc-pasos' }, [
+          el('li', { texto: c.curso.dias_duracion > 1 ? `Asiste al menos ${c.curso.dias_minimos_asistencia} de los ${c.curso.dias_duracion} días del curso.` : 'Asiste al curso completo.' }),
+          el('li', { texto: 'Lleva tu identificación oficial: sin ella no te dan tu código para el examen.' }),
+          el('li', { texto: `Para aprobar necesitas al menos ${Number(c.curso.calificacion_minima).toFixed(1)}.` })
+        ])) : null
+      ] });
+  }
+
+  /* 7 · Resultado de la evaluación */
+  function resultado(datos, c) {
+    const dias = c.ins ? datos.asistencia.filter((x) => x.inscripcion_id === c.ins.id && x.asistio).length : 0;
+    const min = c.curso ? Number(c.curso.calificacion_minima) : null;
+    const aprobo = c.examen && min != null && Number(c.examen.calificacion) >= min;
+    const texto = !c.examen ? 'Sin derecho a examen: no alcanzó la asistencia mínima.' : aprobo ? 'Aprobada' : 'No aprobada';
+    return hoja(datos, { titulo: 'RESULTADO DE LA EVALUACIÓN', folioDoc: c.s.folio, asunto: 'Resultado del curso y de la evaluación.',
+      cuerpo: [
+        datosPersona(datos, c),
+        el('div', { class: 'doc-recuadro' }, [APD.datosLista([
+          ['Grupo', c.grupo && c.grupo.folio],
+          ['Asistencia', c.curso ? `${dias} de ${c.curso.dias_duracion} ${c.curso.dias_duracion === 1 ? 'día' : 'días'} (mínimo ${c.curso.dias_minimos_asistencia})` : String(dias)],
+          ['Fecha del examen', c.examen && fechaLarga(c.examen.presentado_en)],
+          ['Calificación', c.examen ? `${Number(c.examen.calificacion).toFixed(1)} (mínima ${min != null ? min.toFixed(1) : '—'})` : ''],
+          ['Resultado', texto]
+        ])]),
+        parrafo(aprobo ? 'La Secretaría emite tu acreditación con la fecha del examen. Recoge tu credencial en la oficina del Vivero, con tu identificación oficial.'
+          : 'Para obtener la acreditación haces un trámite nuevo, con su pago.')
+      ] });
+  }
+
+  /* 8 · Credencial (art. 14 y Anexo 3 del anteproyecto 0.11): anverso y reverso, del tamaño de una tarjeta. No lleva
+     huella ni antigüedad (decisión del 23/10/2026, P49), ni CURP ni datos de contacto. La fotografía se toma en la entrega
+     (art. 46); en la prueba se usa la de la cuenta, si se cargó en este navegador. */
+  const LEYENDA_NORMA = (tipo) => `La presente credencial es única, personal e intransferible y acredita la realización de trabajos de ${tipo === 'poda' ? 'poda y derribo' : 'dictaminación'} de arbolado en la Ciudad de México, conforme a los requisitos y especificaciones establecidos en la norma ambiental NADF-001-RNAT-2015. No es válida si presenta tachaduras o enmendaduras.`;
+  function qr(texto) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const q = window.qrcode(0, 'M');
+    q.addData(texto);
+    q.make();
+    const n = q.getModuleCount();
+    const s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', `-2 -2 ${n + 4} ${n + 4}`);
+    s.setAttribute('class', 'doc-qr');
+    s.setAttribute('role', 'img');
+    s.setAttribute('aria-label', `Código QR para verificar la acreditación: ${texto}`);
+    const fondo = document.createElementNS(ns, 'rect');
+    fondo.setAttribute('x', '-2'); fondo.setAttribute('y', '-2'); fondo.setAttribute('width', String(n + 4)); fondo.setAttribute('height', String(n + 4)); fondo.setAttribute('fill', '#fff');
+    s.appendChild(fondo);
+    let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('fill', '#000');
+    s.appendChild(p);
+    return s;
+  }
+  function urlVerificar(numero) { return new URL(`verificar.html?numero=${encodeURIComponent(numero)}`, location.href).href; }
+  function credencial(datos, c, fotoUrl) {
+    const a = c.a;
+    const repuesta = APD.reposicionesDe(datos, a).find((r) => r.estado === 'repuesta');
+    const sit = APD.situacion(datos, a);
+    const anverso = el('div', { class: 'cred cred-anverso' }, [
+      el('div', { class: 'cred-cabeza' }, [el('img', { class: 'cred-logo', src: 'formkit/imagenes/logotipo-sedema.png', width: '477', height: '96', alt: 'Gobierno de la Ciudad de México · Secretaría del Medio Ambiente' })]),
+      el('p', { class: 'cred-tipo', texto: `ACREDITACIÓN DE ${APD.TIPOS[a.tipo_acreditacion].toUpperCase()}` }),
+      el('div', { class: 'cred-cuerpo' }, [
+        fotoUrl ? el('img', { class: 'cred-foto', src: fotoUrl, alt: `Fotografía de ${nombre(c.persona)}` }) : el('div', { class: 'cred-foto cred-sin-foto', texto: 'Fotografía: se toma en la entrega' }),
+        el('dl', { class: 'cred-datos' }, [
+          el('dt', { texto: 'Nombre' }), el('dd', { class: 'cred-nombre', texto: nombre(c.persona) }),
+          el('dt', { texto: 'Folio' }), el('dd', { class: 'mono', texto: a.numero }),
+          el('dt', { texto: 'Expedición' }), el('dd', { texto: fechaCorta(a.emitida_en) }),
+          el('dt', { texto: 'Vigencia' }), el('dd', { texto: `Hasta el ${fechaCorta(a.vence_en)}` }),
+          repuesta ? el('dt', { texto: 'Reposición' }) : null, repuesta ? el('dd', { texto: fechaCorta(repuesta.repuesta_en) }) : null
+        ])
+      ]),
+      el('div', { class: 'cred-firma-persona' }, [el('div', { class: 'cred-linea' }), el('p', { texto: 'Firma de la persona acreditada' })]),
+      el('p', { class: 'cred-prueba', texto: 'PRUEBA · SIN VALIDEZ' })
+    ]);
+    const reverso = el('div', { class: 'cred cred-reverso' }, [
+      el('p', { class: 'cred-leyenda', texto: LEYENDA_NORMA(a.tipo_acreditacion) }),
+      el('p', { class: 'cred-leyenda', texto: 'Esta credencial puede ser cancelada conforme a los Lineamientos para tramitar y obtener las acreditaciones de poda y derribo y de dictaminador técnico de arbolado en la Ciudad de México.' }),
+      el('p', { class: 'cred-fundamento', texto: 'Fundamento: artículo 111 de la Ley Ambiental de la Ciudad de México, numeral 5.5 de la Norma Ambiental NADF-001-RNAT-2015 y los Lineamientos.' }),
+      el('div', { class: 'cred-pie' }, [
+        el('div', { class: 'cred-titular' }, [el('div', { class: 'cred-linea' }), el('p', { texto: TITULAR }), el('p', {}, [pendiente('nombre de la persona titular')])]),
+        el('div', { class: 'cred-verifica' }, [qr(urlVerificar(a.numero)), el('p', { texto: 'Verifica su situación' })])
+      ]),
+      el('p', { class: 'cred-prueba', texto: 'PRUEBA · SIN VALIDEZ' })
+    ]);
+    return hoja(datos, { titulo: 'CREDENCIAL', subtitulo: `${APD.TIPOS[a.tipo_acreditacion]} · ${a.numero}`, folioDoc: a.numero, clase: 'doc-con-credencial',
+      cuerpo: [
+        sit === 'cancelada' ? el('p', { class: 'doc-marca', texto: 'Esta acreditación está cancelada: la credencial ya no es válida.' }) : null,
+        el('div', { class: 'cred-par' }, [anverso, reverso]),
+        parrafo('Tamaño real de una tarjeta (8.6 × 5.4 cm). Al imprimir, elige «tamaño real» o «escala 100 %». El código QR abre «Verificar una acreditación» con este número.', 'texto-gris doc-solo-pantalla'),
+        el('p', { class: 'doc-nota', texto: 'Contenido conforme al artículo 14 y al Anexo 3 del anteproyecto de Lineamientos (versión de trabajo 0.11). La redacción final de las leyendas la define la Dirección Jurídica.' })
+      ] });
+  }
+
+  /* 9 · Comprobante de recepción de la credencial (art. 46 del anteproyecto 0.11) */
+  function recepcion(datos, c) {
+    const a = c.a;
+    return hoja(datos, { titulo: 'COMPROBANTE DE RECEPCIÓN', subtitulo: 'DE LA CREDENCIAL', folioDoc: a.numero, asunto: `Entrega de la credencial ${a.numero}.`,
+      cuerpo: [
+        APD.datosLista([
+          ['Nombre', nombre(c.persona)],
+          ['Número de acreditación', a.numero],
+          ['Acreditación', APD.TIPOS[a.tipo_acreditacion]],
+          ['Emitida el', fechaLarga(a.emitida_en)],
+          ['Vigente hasta el', fechaLarga(a.vence_en)],
+          ['Fecha de entrega', a.entregada_en ? fechaLarga(a.entregada_en) : 'Se llena al entregarla'],
+          ['Lugar de entrega', `Oficina del ${APD.sede(datos).nombre}`]
+        ]),
+        parrafo('Recibo en este acto la credencial que me acredita, personal e intransferible. Me identifiqué con mi identificación oficial vigente y se tomó la fotografía que lleva la credencial.'),
+        el('div', { class: 'doc-firmas' }, [firma(nombre(c.persona), 'Recibe'), firma('Nombre y firma', 'Entrega, por la Secretaría')]),
+        el('p', { class: 'doc-nota', texto: 'Este comprobante se integra al expediente de la persona (art. 46 del anteproyecto de Lineamientos, versión de trabajo 0.11).' })
+      ] });
+  }
+
+  /* 10 · Resolución de cancelación: MODELO para la Dirección Jurídica (arts. 63 a 66 del anteproyecto 0.11) */
+  function cancelacion(datos, c) {
+    const a = c.a;
+    return hoja(datos, { titulo: 'RESOLUCIÓN DE CANCELACIÓN', subtitulo: 'MODELO · PROYECTO PARA LA DIRECCIÓN JURÍDICA', clase: 'doc-muestra', folioDoc: a.numero,
+      asunto: `Cancelación de la acreditación ${a.numero}.`,
+      cuerpo: [
+        el('p', { class: 'doc-marca', texto: 'Modelo. La resolución es un acto de autoridad que redacta y firma la Secretaría con la Dirección Jurídica; esta hoja sólo reúne lo que registró el sistema.' }),
+        APD.datosLista([
+          ['Persona', nombre(c.persona)],
+          ['Acreditación', `${APD.TIPOS[a.tipo_acreditacion]} · ${a.numero}`],
+          ['Cancelada el', fechaLarga(a.cancelada_en)],
+          ['Registró', a.cancelada_por || '']
+        ]),
+        seccion('Motivo', parrafo(a.cancelacion_motivo || 'Sin motivo registrado.', 'con-renglones')),
+        seccion('Fundamento', [parrafo(a.cancelacion_fundamento || 'Sin fundamento registrado.', 'con-renglones'),
+          el('p', {}, [document.createTextNode('Procedimiento: artículos 63 a 66 de los Lineamientos (anteproyecto, versión de trabajo 0.11). '), pendiente('Ley de Procedimiento Administrativo de la Ciudad de México: Art. __, fracc. __')])]),
+        seccion('Efectos', parrafo('A partir de la notificación, «Verificar una acreditación» la muestra como «Cancelada». La persona no puede trabajar en el arbolado urbano con ella.')),
+        el('div', { class: 'doc-firmas' }, [firma(TITULAR, 'Secretaría del Medio Ambiente')])
+      ] });
+  }
+
+  /* 11 · Lista de asistencia del grupo (personal): una fila por persona, una columna por día, con lo capturado */
+  function asistencia(datos, c) {
+    const g = c.grupo;
+    const cu = APD.curso(datos, g.tipo_acreditacion, g.modalidad);
+    const dur = cu ? cu.dias_duracion : 1;
+    const ins = datos.inscripcion.filter((i) => i.grupo_id === g.id && (i.activa || datos.asistencia.some((x) => x.inscripcion_id === i.id)));
+    const filas = ins.map((i, n) => {
+      const s = datos.solicitud.find((x) => x.id === i.solicitud_id);
+      const p = s && datos.solicitante.find((x) => x.id === s.solicitante_id);
+      const dias = Array.from({ length: dur }, (_, k) => {
+        const r = datos.asistencia.find((x) => x.inscripcion_id === i.id && x.dia === k + 1);
+        return r ? (r.asistio ? 'Asistió' : 'Faltó') : '';
+      });
+      return [String(n + 1), nombre(p), ...dias, ''];
+    });
+    const dias = Array.from({ length: dur }, (_, k) => `Día ${k + 1}${g.fecha_inicio ? ` · ${fechaCorta(APD.sumaDias(g.fecha_inicio, k))}` : ''}`);
+    return hoja(datos, { titulo: 'LISTA DE ASISTENCIA', subtitulo: APD.nombreGrupo(g, datos), folioDoc: g.folio, clase: 'doc-horizontal',
+      cuerpo: [
+        APD.datosLista([['Grupo', g.folio], ['Lugar', g.sede || sedeTexto(datos)], ['Persona instructora', g.instructor ? P.nombreInstructor(g.instructor) : 'Sin asignar']]),
+        tabla(['#', 'Nombre', ...dias, 'Firma'], filas, 'doc-tabla-asistencia'),
+        el('div', { class: 'doc-firmas' }, [firma(g.instructor ? P.nombreInstructor(g.instructor) : 'Nombre y firma', 'Persona instructora')])
+      ] });
+  }
+
+  /* 12 · Carátula del expediente (personal): sus solicitudes, documentos y acreditaciones */
+  function expediente(datos, c) {
+    const p = c.persona;
+    const R = req(datos);
+    const sols = APD.solicitudesDe(datos, p);
+    const docs = datos.documento.filter((d) => d.vigente && sols.some((s) => s.id === d.solicitud_id));
+    const acs = APD.acreditacionesDe(datos, p);
+    return hoja(datos, { titulo: 'CARÁTULA DEL EXPEDIENTE', subtitulo: p.numero_expediente || 'Sin número de expediente todavía', folioDoc: p.numero_expediente,
+      cuerpo: [
+        APD.datosLista([['Nombre', nombre(p)], ['CURP', p.curp], ['Correo', p.correo], ['Teléfono', APD.telefonoTexto ? APD.telefonoTexto(p.telefono) : p.telefono]]),
+        seccion('Solicitudes', tabla(['Folio', 'Acreditación', 'Situación', 'Enviada'], sols.map((s) => [s.folio, `${APD.TIPOS[s.tipo_acreditacion]} · ${APD.MODALIDADES[s.modalidad].toLowerCase()}`, (APD.ESTADOS[s.estado] || {}).texto || s.estado, s.enviada_en ? fechaCorta(s.enviada_en) : '—']))),
+        seccion('Documentos vigentes', docs.length ? tabla(['Solicitud', 'Documento', 'Cargado el', 'Revisión'], docs.map((d) => [(sols.find((s) => s.id === d.solicitud_id) || {}).folio || '', R[d.requisito] || d.requisito, fechaCorta(d.cargado_en), d.estado === 'con_observacion' ? 'Con observación' : d.estado === 'aceptado' ? 'Aceptado' : 'Por revisar'])) : parrafo('Sin documentos.', 'texto-gris')),
+        seccion('Acreditaciones', acs.length ? tabla(['Número', 'Tipo', 'Emitida', 'Vence', 'Situación'], acs.map((a) => [a.numero, APD.TIPOS[a.tipo_acreditacion], fechaCorta(a.emitida_en), fechaCorta(a.vence_en), APD.vigencia(APD.situacion(datos, a), { personal: true }).texto])) : parrafo('Sin acreditaciones.', 'texto-gris'))
+      ] });
+  }
+
+  /* ----- Pantalla ----- */
+  function avisa(tono, titulo, texto) {
+    const caja = $('[data-aviso]');
+    caja.replaceChildren(FormKit.aviso(el('div', { class: 'aviso' }), { tono, titulo, texto }));
+    caja.hidden = false;
+    $('[data-cargando]').hidden = true;
+  }
+  function volver(c) {
+    const a = $('[data-volver]');
+    const ir = (href, texto) => { a.href = href; a.lastChild.textContent = texto; };
+    if (DOC) { const q = new URLSearchParams(location.search); q.delete('doc'); return ir(`documento.html?${q.toString()}`, 'Documentos'); }
+    if (!PERSONAL) return ir('tramites.html', 'Mis trámites');
+    if (GRUPO) return ir(P.fichaGrupo(GRUPO, perfil), 'Grupo');
+    if (NUMERO || (c && c.a && !FOLIO)) return ir(`acreditacion.html?numero=${encodeURIComponent(NUMERO || c.a.numero)}${conPerfil}`, 'Acreditación');
+    return ir(`revisar.html?folio=${encodeURIComponent(FOLIO)}${conPerfil}`, 'Solicitud');
+  }
+
+  APD.cargar().then((datos) => {
+    APD.pintaCorte && APD.pintaCorte(datos);
+    let quien = null;
+    if (!PERSONAL) { quien = APD.requiereSesion(datos); if (!quien) return; }
+    const c = contexto(datos);
+    volver(c);
+    if (!c.s && !c.a && !c.grupo) return avisa('error', 'No encontramos ese trámite', 'Revisa la dirección o regresa a «Mis trámites».');
+    // La persona sólo ve sus propios documentos
+    if (!PERSONAL && (!c.persona || c.persona.id !== quien.id)) return avisa('error', 'Ese documento no es tuyo', 'Sólo puedes ver los documentos de tus propios trámites.');
+    const lista = visibles(c);
+    if (!DOC) {
+      $('[data-cargando]').hidden = true;
+      $('[data-indice-bajada]').textContent = lista.length
+        ? `${c.s ? `Solicitud ${c.s.folio}` : c.a ? `Acreditación ${c.a.numero}` : `Grupo ${c.grupo.folio}`}. Abre uno para verlo, imprimirlo o guardarlo como PDF.`
+        : 'Este trámite todavía no tiene documentos.';
+      $('[data-indice-lista]').replaceChildren(...lista.map((d) => el('li', {}, [el('a', { class: 'doc-indice-enlace', href: enlace(d) }, [APD.icono('archivo'), document.createTextNode(d.titulo)])])));
+      $('[data-indice]').hidden = false;
+      return;
+    }
+    const d = DOCUMENTOS.find((x) => x.clave === DOC);
+    if (!d || !lista.includes(d)) return avisa('advertencia', 'Ese documento todavía no existe', 'Aparece cuando el trámite llega a ese paso. Regresa a la lista de documentos.');
+    const conFoto = d.clave === 'credencial' && window.APD_ARCHIVOS_PRUEBA && c.persona
+      ? window.APD_ARCHIVOS_PRUEBA.foto(c.persona.curp).then((f) => (f && f.blob ? URL.createObjectURL(f.blob) : null)).catch(() => null)
+      : Promise.resolve(null);
+    return conFoto.then((url) => {
+      const doc = d.arma(datos, c, url);
+      document.title = `${d.titulo} · Acreditaciones de arbolado urbano`;
+      $('[data-documento]').replaceChildren(doc);
+      $('[data-documento]').hidden = false;
+      $('[data-acciones]').hidden = false;
+      $('[data-cargando]').hidden = true;
+    });
+  }).catch(() => {
+    $('[data-cargando]').textContent = 'No se pudo armar el documento. Intenta de nuevo más tarde.';
+  });
+
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-imprimir]')) window.print(); });
+  window.APD_DOCUMENTOS = { DOCUMENTOS: DOCUMENTOS.map(({ clave, titulo, de }) => ({ clave, titulo, de })) };
+}());
