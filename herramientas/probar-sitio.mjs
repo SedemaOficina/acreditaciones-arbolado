@@ -9063,7 +9063,7 @@ async function ajustesEquipo(navegador) {
     await page.selectOption('#nivel_estudios', 'licenciatura');
     await page.waitForSelector('#carrera', { state: 'visible' });
     const ayuda = (await page.textContent('[data-campo="carrera"] .ayuda')).replace(/\s+/g, ' ');
-    comprueba(/Si la tuya no aparece, escríbela completa, como viene en tu título o cédula: la Secretaría la revisa\./.test(ayuda), t(`la ayuda de «¿Qué carrera estudiaste?» dice que se puede escribir completa y que la Secretaría la revisa («${ayuda.trim()}»)`));
+    comprueba(/Si no aparece, escríbela como viene en tu título o cédula: la Secretaría la revisa\./.test(ayuda), t(`la ayuda de «¿Qué carrera estudiaste?» dice que se puede escribir completa y que la Secretaría la revisa («${ayuda.trim()}»)`));
     await page.click('#carrera');
     await page.keyboard.type(CARRERA);
     const renglon = await page.waitForSelector('[data-campo="carrera"] .combo-lista:not([hidden]) .combo-vacio').then((n) => n.textContent(), () => '');
