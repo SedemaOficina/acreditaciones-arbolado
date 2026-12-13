@@ -105,6 +105,20 @@
     const ORDINALES = ['', 'primera', 'segunda', 'tercera', 'cuarta', 'quinta'];
     const cualCorreccion = ORDINALES[maxCorrecciones] || `${maxCorrecciones}.ª`;
 
+    /* Lo que cada documento debe mostrar de lo que declaró la persona (ver «Con qué se compara», abajo) */
+    const cotejarCon = (k) => {
+      const nombreP = ['Nombre', APD.nombreCompleto(p)];
+      const grado = [NIVELES[s.nivel_estudios], s.carrera || s.carrera_tecnica, estatusDe(s.nivel_estudios, s.estatus_estudios)].filter(Boolean).join(' · ');
+      return ({
+        identificacion_oficial: [nombreP],
+        curp: [['CURP', p.curp], nombreP],
+        constancia_situacion_fiscal: [nombreP, ['CURP', p.curp]],
+        curriculum_vitae: [nombreP],
+        comprobante_estudios: grado ? [['Último grado', grado]] : [],
+        comprobantes_experiencia: s.anios_experiencia != null ? [['Experiencia', `${Number(s.anios_experiencia)} años (se piden ${Number(s.experiencia_minima)})`]] : []
+      })[k] || [];
+    };
+
     /* ----- Cabeza: la solicitud y la persona ----- */
     $('[data-titulo]').textContent = `${APD.TIPOS[s.tipo_acreditacion]} · ${APD.MODALIDADES[s.modalidad].toLowerCase()}`;
     $('[data-bajada]').replaceChildren(APD.lineaDatos([
@@ -247,6 +261,14 @@
       const pedido = corregidos.has(k) && datos.documento.filter((x) => x.solicitud_id === s.id && x.requisito === k && x.estado === 'con_observacion' && x.observacion)
         .sort((a, b) => String(a.revisado_en).localeCompare(String(b.revisado_en))).pop();
       if (pedido) $('[data-doc-archivo]', art).after(el('p', { class: 'texto-gris', 'data-doc-pedido': '' }, [el('strong', { texto: 'Se le pidió: ' }), document.createTextNode(pedido.observacion)]));
+      /* Con qué se compara (patrón único de las pantallas de verificación, pedido de Liber del 13/12/2026): junto al
+         documento, sólo lo que declaró la persona y ese documento debe mostrar, para no abrir «Datos de la persona» en
+         cada paso. El comprobante de domicilio no tiene con qué compararse: el domicilio no se pide. */
+      const contra = cotejarCon(k);
+      if (contra.length) $('[data-doc-archivo]', art).after(el('div', { class: 'cotejar-con', 'data-cotejar': '' }, [
+        el('p', { class: 'cotejar-etq', texto: 'Debe coincidir con lo que declaró:' }),
+        APD.lineaDatos(contra.map(([etq, valor]) => [document.createTextNode(`${etq} `), el('strong', { class: etq === 'CURP' ? 'mono' : null, texto: valor })]))
+      ]));
       /* Lectura automática de la constancia (P217, app/lector-documentos.js): un apoyo junto al documento,
          nunca la decisión. En la prueba sólo del archivo que se cargó en este navegador (el PDF ficticio común no es de
          nadie); en la etapa 3 la API guarda la lectura al recibir el archivo. */
