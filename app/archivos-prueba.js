@@ -453,6 +453,22 @@
     const ponSol = (id, cambios) => { const i = d.solicitud.findIndex((x) => x.id === id); if (i >= 0) d.solicitud[i] = Object.assign({}, d.solicitud[i], cambios); };
     const ponGrupo = (g, cambios) => { const i = d.grupo.indexOf(g); const n = Object.assign({}, g, cambios); d.grupo[i] = n; return n; };
     const fechaExamen = (g, c) => global.APD.sumaDias(g.fecha_inicio, c.dias_duracion - 1);
+    /* Las fechas de un grupo, como apd.comprobar_fechas_grupo (auditoría 2026-12-12, C4-01): ningún día del curso en sábado
+       ni domingo y como máximo grupos_simultaneos_maximo grupos activos con clase el mismo día, de cualquier curso. Antes
+       la prueba no lo revisaba y tres pestañas dejaban tres grupos en la misma semana. */
+    function fechasNoValen(g, inicio) {
+      const c = curso(g.tipo_acreditacion, g.modalidad);
+      if (!c || !inicio) return true;
+      const fin = global.APD.sumaDias(inicio, c.dias_duracion - 1);
+      const maximo = Number(global.APD.parametro(d, 'grupos_simultaneos_maximo')) || 2;
+      const otros = d.grupo.filter((o) => o.id !== g.id && ['en_integracion', 'confirmado', 'en_curso'].includes(o.estado) && o.fecha_inicio && curso(o.tipo_acreditacion, o.modalidad));
+      for (let dia = inicio; dia <= fin; dia = global.APD.sumaDias(dia, 1)) {
+        if (!global.APD.esHabil(dia)) return true;
+        const ese = otros.filter((o) => o.fecha_inicio <= dia && dia <= fechaExamen(o, curso(o.tipo_acreditacion, o.modalidad))).length;
+        if (ese >= maximo) return true;
+      }
+      return false;
+    }
     function recibe(g) { return g.estado === 'en_integracion' || (g.estado === 'confirmado' && hoy < g.fecha_inicio); }
     function inscribe(g, folios, en) {
       for (const f of folios || []) {
@@ -560,12 +576,14 @@
         if (g.estado !== 'en_integracion' || activas(g.id).length < g.cupo_minimo || !e.fecha_inicio || !e.hora_entrada || !e.instructor) return;
         // Como la base: ni antes de la anticipación ni más de un año después de hoy (decisión 3, auditoría 2026-10-19)
         if (e.fecha_inicio < global.APD.sumaDias(hoy, anticipacion) || e.fecha_inicio > global.APD.sumaMeses(hoy, 12) || !c) return;
+        if (fechasNoValen(g, e.fecha_inicio)) return;
         g = ponGrupo(g, { estado: 'confirmado', estado_desde: en, fecha_inicio: e.fecha_inicio, hora_entrada: e.hora_entrada, instructor: e.instructor });
       } else if (e.tipo === 'proponer') {
         // La semana de un grupo por confirmar (paso 2 de «Grupos»; 2026-10-18): la base admite primer día y hora de entrada
         // en un grupo en integración (apd.grupo_cambio sólo los exige al confirmar); el curso no cambia. La persona
         // instructora no se toca aquí: la asigna el área de Instructores y Capacitación (evento «instructor», 25/10/2026).
         if (g.estado !== 'en_integracion' || !e.fecha_inicio || e.fecha_inicio > global.APD.sumaMeses(hoy, 12)) return;
+        if (fechasNoValen(g, e.fecha_inicio)) return;
         g = ponGrupo(g, { fecha_inicio: e.fecha_inicio, hora_entrada: e.hora_entrada || null });
       } else if (e.tipo === 'iniciar') {
         // Sólo en la versión de prueba (auditoría 2026-10-18, B5): la fecha simulada no avanza, así que un grupo
