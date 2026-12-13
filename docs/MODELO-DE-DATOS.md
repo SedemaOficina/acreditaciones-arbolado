@@ -54,7 +54,7 @@ Restricciones e índices:
 - `CONSTRAINT parametro_pk PRIMARY KEY (clave)`
 - `CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C'))`
 - `CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'sistema', 'otros'))`
-- `CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'texto', 'lista'))`
+- `CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'rfc_opcional', 'texto', 'lista'))`
 
 ## curso
 
@@ -357,7 +357,6 @@ Factura del pago de derechos de una o varias solicitudes (decisiones de Liber de
 | `forma_pago` | `text` | No | Clave del catálogo c_FormaPago del SAT (01 efectivo, 03 transferencia, 99 por definir…). Lo lee la base del XML |
 | `registrada_por` | `text` | Sí | Cuenta del personal que la cargó (acceso). Lo pone la base (por omisión: `''`) |
 | `registrada_en` | `timestamptz` | Sí | Cuándo se cargó. Lo pone la base (por omisión: `now()`) |
-| `es_ficticio` | `boolean` | Sí | Dato de prueba (por omisión: `false`) |
 
 Restricciones e índices:
 

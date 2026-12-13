@@ -204,12 +204,14 @@ BEGIN
        WHEN 'entero' THEN NEW.valor ~ '^[0-9]{1,9}$'
        WHEN 'hora' THEN NEW.valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
        WHEN 'hora_opcional' THEN NEW.valor = '' OR NEW.valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+       WHEN 'rfc_opcional' THEN btrim(NEW.valor) = '' OR apd.rfc_valido(upper(btrim(NEW.valor)))
        WHEN 'lista' THEN NEW.valor ~ '^[a-z_]+(,[a-z_]+)*$'
        ELSE btrim(NEW.valor) <> '' END) THEN
     PERFORM apd.error('parametro_forma', format('%s: %s', coalesce(nullif(OLD.nombre, ''), OLD.clave), CASE OLD.tipo
       WHEN 'entero' THEN 'escriba un número entero, sin puntos ni comas'
       WHEN 'hora' THEN 'escriba la hora como HH:MM, de 00:00 a 23:59'
       WHEN 'hora_opcional' THEN 'escriba la hora como HH:MM, o déjela vacía'
+      WHEN 'rfc_opcional' THEN 'escriba un RFC válido, o déjelo vacío para no revisarlo'
       WHEN 'lista' THEN 'escriba las claves separadas por coma, sin espacios'
       ELSE 'no puede quedar vacío' END));
   END IF;

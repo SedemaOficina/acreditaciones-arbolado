@@ -96,7 +96,7 @@ UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, ti
   ('examen_hora', 'Hora del examen', 'A', 'curso_examen', 'hora_opcional'),
   ('cita_hora_desde', 'Primera hora de las citas de cotejo', 'A', 'cotejo', 'hora'),
   ('cita_hora_hasta', 'Última hora de las citas de cotejo', 'A', 'cotejo', 'hora'),
-  ('factura_rfc_emisor', 'RFC de la Secretaría como emisora de las facturas', 'A', 'cotejo', 'texto'),
+  ('factura_rfc_emisor', 'RFC de la Secretaría como emisora de las facturas', 'A', 'cotejo', 'rfc_opcional'),
   ('sede', 'Sede', 'A', 'sede_informes', 'texto'),
   ('sede_direccion', 'Dirección de la sede', 'A', 'sede_informes', 'texto'),
   ('sede_mapa', 'Mapa de la sede', 'A', 'sede_informes', 'texto'),

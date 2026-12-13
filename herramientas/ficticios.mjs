@@ -246,8 +246,8 @@ function cotejar(s, fecha) {
   const razon = s.conDatos ? [s.persona.nombre, s.persona.primer, s.persona.segundo].filter(Boolean).join(' ').toUpperCase() : 'PUBLICO EN GENERAL';
   const xml = cfdiFicticio({ folio: folioDe(s.id), rfcReceptor: rfc, nombre: razon, total: '{TOTAL}', fecha: `${fecha}T10:30:00` });
   const factura = uuid(`factura-cfdi:${s.id}`);
-  emitir(`INSERT INTO apd.factura (id, xml, xml_nombre_original, es_ficticio)
-    SELECT ${q(factura)}, replace(${q(xml)}, '{TOTAL}', pago_monto::text)::xml, 'factura.xml', true FROM apd.solicitud WHERE id = ${q(s.id)}`);
+  emitir(`INSERT INTO apd.factura (id, xml, xml_nombre_original)
+    SELECT ${q(factura)}, replace(${q(xml)}, '{TOTAL}', pago_monto::text)::xml, 'factura.xml' FROM apd.solicitud WHERE id = ${q(s.id)}`);
   // Frente a la persona y su identificación, el personal confirma su fotografía (una vez por persona)
   emitir(`UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${q(s.persona.id)} AND vigente AND estado = 'pendiente'`);
   // Todo coincidió y el pago está verificado: la cita queda atendida (decisiones 2026-10-17)

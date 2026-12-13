@@ -56,9 +56,9 @@ const DOC_PEQUENO = (sol, req, tam = 1000) =>
 // se da, es la cuota que se le indicó a la solicitud (o 1, si no tiene).
 const xmlFactura = (o) => cfdiFicticio({ folio: 'AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE', rfcReceptor: 'XAXX010101000', nombre: 'PUBLICO EN GENERAL', total: '{TOTAL}', ...o });
 const FACTURA_ALTA = (sol, { id = '00000000-0000-4000-f000-000000000001', total, folioSql, xml, ...o } = {}) =>
-  `INSERT INTO apd.factura (id, xml, xml_nombre_original, es_ficticio)
+  `INSERT INTO apd.factura (id, xml, xml_nombre_original)
    SELECT '${id}', replace(replace(${q(xml ?? xmlFactura(folioSql ? { ...o, folio: '{FOLIO}' } : o))}, '{TOTAL}', ${total ? q(String(total)) : 'greatest(coalesce(pago_monto, 0), 1)::text'}),
-                           '{FOLIO}', ${folioSql || "''"})::xml, 'factura.xml', true
+                           '{FOLIO}', ${folioSql || "''"})::xml, 'factura.xml'
      FROM apd.solicitud WHERE id = ${sol};`;
 const FACTURA = (sol, o = {}) => `${FACTURA_ALTA(sol, o)}
    UPDATE apd.solicitud SET factura_id = '${o.id || '00000000-0000-4000-f000-000000000001'}' WHERE id = ${sol};`;
@@ -921,10 +921,10 @@ const casos = [
   ['Factura: sin el timbre del SAT no se acepta', { codigo: 'factura_sin_timbre' }, null, `
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { timbre: false })}`],
   ['Factura: con el RFC de la Secretaría configurado, una factura de otro emisor se rechaza', { codigo: 'factura_emisor' }, null, `
-     UPDATE apd.parametro SET valor = 'SMA010101AB1' WHERE clave = 'factura_rfc_emisor';
+     ${CAMBIA('factura_rfc_emisor', 'SMA010101AB1')}
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}`, 'admin'],
   ['Factura: con el RFC de la Secretaría configurado, su propia factura se registra', 'ok', null, `
-     UPDATE apd.parametro SET valor = 'eku9003173c9 ' WHERE clave = 'factura_rfc_emisor';
+     ${CAMBIA('factura_rfc_emisor', 'eku9003173c9 ')}
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}`, 'admin'],
   ['Factura: no se corrige', { codigo: 'factura_inmutable' }, null, `
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}
@@ -1956,6 +1956,7 @@ const casos = [
      ASSERT NOT EXISTS (SELECT 1 FROM apd.parametro WHERE nombre = '' OR tema = 'otros');
      ASSERT NOT EXISTS (SELECT 1 FROM apd.parametro WHERE NOT CASE tipo WHEN 'entero' THEN valor ~ '^[0-9]{1,9}$'
        WHEN 'hora' THEN valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' WHEN 'hora_opcional' THEN valor = '' OR valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+       WHEN 'rfc_opcional' THEN btrim(valor) = '' OR apd.rfc_valido(upper(btrim(valor)))
        WHEN 'lista' THEN valor ~ '^[a-z_]+(,[a-z_]+)*$' ELSE btrim(valor) <> '' END); END $$;`],
   ['Configuración: la cuenta del servicio sólo cambia el valor, no el nivel', { sqlstate: '42501' }, null, `
      UPDATE apd.parametro SET nivel = 'A' WHERE clave = 'edad_minima';`],

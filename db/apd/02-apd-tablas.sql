@@ -15,7 +15,7 @@ CREATE TABLE apd.parametro (
   CONSTRAINT parametro_pk PRIMARY KEY (clave),
   CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C')),
   CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'sistema', 'otros')),
-  CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'texto', 'lista'))
+  CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'rfc_opcional', 'texto', 'lista'))
 );
 COMMENT ON TABLE apd.parametro IS 'Valores que gobiernan reglas del sistema y que la administración puede cambiar sin programar. Cada cambio queda en la bitácora.';
 COMMENT ON COLUMN apd.parametro.clave IS 'Nombre del parámetro';
@@ -362,7 +362,6 @@ CREATE TABLE apd.factura (
   forma_pago                 text          NULL,
   registrada_por             text          NOT NULL DEFAULT '',
   registrada_en              timestamptz   NOT NULL DEFAULT now(),
-  es_ficticio                boolean       NOT NULL DEFAULT false,
   CONSTRAINT factura_pk PRIMARY KEY (id),
   CONSTRAINT factura_folio_uk UNIQUE (folio_fiscal),
   CONSTRAINT factura_folio_ck CHECK (folio_fiscal ~ '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$'),
@@ -389,7 +388,6 @@ COMMENT ON COLUMN apd.factura.metodo_pago IS 'PUE (una sola exhibición) o PPD (
 COMMENT ON COLUMN apd.factura.forma_pago IS 'Clave del catálogo c_FormaPago del SAT (01 efectivo, 03 transferencia, 99 por definir…). Lo lee la base del XML';
 COMMENT ON COLUMN apd.factura.registrada_por IS 'Cuenta del personal que la cargó (acceso). Lo pone la base';
 COMMENT ON COLUMN apd.factura.registrada_en IS 'Cuándo se cargó. Lo pone la base';
-COMMENT ON COLUMN apd.factura.es_ficticio IS 'Dato de prueba';
 
 CREATE TABLE apd.reposicion (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),

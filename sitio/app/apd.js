@@ -183,6 +183,7 @@
     entero: [/^[0-9]{1,9}$/, 'escriba un número entero, sin puntos ni comas'],
     hora: [/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'escriba la hora como HH:MM, de 00:00 a 23:59'],
     hora_opcional: [/^(|([01][0-9]|2[0-3]):[0-5][0-9])$/, 'escriba la hora como HH:MM, o déjela vacía'],
+    rfc_opcional: [/^\s*(|[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3})\s*$/i, 'escriba un RFC válido, o déjelo vacío para no revisarlo'],
     lista: [/^[a-z_]+(,[a-z_]+)*$/, 'escriba las claves separadas por coma, sin espacios'],
     texto: [/\S/, 'no puede quedar vacío']
   };

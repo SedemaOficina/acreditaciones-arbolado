@@ -21,7 +21,7 @@
         "CONSTRAINT parametro_pk PRIMARY KEY (clave)",
         "CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C'))",
         "CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'sistema', 'otros'))",
-        "CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'texto', 'lista'))"
+        "CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'rfc_opcional', 'texto', 'lista'))"
       ]
     },
     {
@@ -310,8 +310,7 @@
         { "nombre": "metodo_pago", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "PUE (una sola exhibición) o PPD (en parcialidades; sólo gobierno, decisión 11/12/2026). Lo lee la base del XML" },
         { "nombre": "forma_pago", "tipo": "text", "nulo": true, "descripcion": "Clave del catálogo c_FormaPago del SAT (01 efectivo, 03 transferencia, 99 por definir…). Lo lee la base del XML" },
         { "nombre": "registrada_por", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "Cuenta del personal que la cargó (acceso). Lo pone la base" },
-        { "nombre": "registrada_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Cuándo se cargó. Lo pone la base" },
-        { "nombre": "es_ficticio", "tipo": "boolean", "nulo": false, "defecto": "false", "descripcion": "Dato de prueba" }
+        { "nombre": "registrada_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Cuándo se cargó. Lo pone la base" }
       ],
       "restricciones": [
         "CONSTRAINT factura_pk PRIMARY KEY (id)",
