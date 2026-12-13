@@ -2190,3 +2190,15 @@ un ensayo de punta a punta en el que viera salir los documentos, «todos los doc
   mencionan.
 - **Datos reales en el ensayo:** el recorrido guarda todo en el navegador (nada sube al repositorio ni a GitHub Pages) y
   caduca a los 7 días; los documentos salen con lo que se capture ahí. No se agregan datos reales a `ficticios.mjs`.
+- **Pendientes para Liber (sin resolver aquí):** el nombre de la persona titular que firma la credencial; P203 (pantalla
+  del personal para emitir y entregar la credencial: hoy el recorrido la simula); la redacción final de las leyendas de la
+  credencial y del modelo de cancelación con la Dirección Jurídica.
+- **Verificado** (sobre la 0.79, main ac4e0f6): `probar-base` 446 de 446 casos, 30 de 30 escenarios y la exportación
+  igual a la guardada; `probar-sitio` 3,011 comprobaciones con axe-core 4.13.0, todas correctas; `probar-revelado` 70,
+  `probar-examen` 180, `volumen` 136 (sus fechas también se movieron 8 semanas), `probar-lector` y `lint` sin fallas.
+  Capturas de los 12 documentos a 1280 y 390 px sin errores en la consola ni desborde; la credencial y la cita salen en
+  PDF de una hoja. Ajustes de las pruebas: las fechas escritas dentro de expresiones (`16\/10\/2026`) y el reloj fijo de
+  «fuera de la prueba»; las pruebas de formato de fecha conservan sus fechas propias; el clasificador de formas de fecha
+  reconoce el nombre del grupo aunque el texto de la celda siga pegado («…4 de diciembreAPD-G-…»); el paso 2 de «Grupos»
+  en teléfono mide 5.79 pantallas (antes 5.70) porque los nombres de grupo cruzan de mes; «Lista de asistencia para
+  imprimir» no aparece en la ficha de sólo consulta del directivo.
