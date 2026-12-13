@@ -531,7 +531,7 @@
     const principales = ['[data-solicitudes]', '[data-acreditaciones]', '[data-anteriores]', '[data-nueva]']
       .flatMap((s) => [...document.querySelectorAll(`${s} .btn-primario`)]).filter((b) => !b.closest('[hidden]'));
     for (const b of principales.slice(1)) b.classList.replace('btn-primario', 'btn-secundario');
-    document.querySelector('[data-cargando]').hidden = true;
+    { const n = document.querySelector('[data-cargando]'); n.textContent = ''; n.hidden = true; }
 
     /* Si en otra pestaña se entró con otra cuenta (o se salió), esta lo dice al enterarse (evento storage o al volver a
        ella, APD.alCambiar) y deja de mostrar los trámites de antes, con el mismo texto que la solicitud y «Mi perfil»
