@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="sia-version" content="0.82">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Solicitudes por revisar · Personal · Acreditaciones de arbolado urbano</title>
+<meta name="description" content="Bandeja de revisión documental para el personal de la Secretaría. Versión de prueba con datos ficticios.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/pestanas/pestanas.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/paginacion/paginacion.css?v=1.8.0">
+<link rel="stylesheet" href="app/apd.css?v=0.82">
+</head>
+<body>
+<a class="salto" href="#contenido">Ir al contenido</a>
+<aside class="entorno-pruebas" aria-label="Aviso de entorno">Versión de prueba · datos ficticios · acceso del personal simulado · nada sale de este navegador · fecha simulada: <span data-corte></span></aside>
+
+<header class="cabecera">
+  <div class="cabecera-int">
+    <a href="https://www.sedema.cdmx.gob.mx/" class="cabecera-enlace"><img class="cabecera-logo" src="formkit/imagenes/logotipo-sedema.png" width="477" height="96" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente. Ir al sitio de la Secretaría"></a>
+    <div class="cabecera-titulo"><h1 class="titulo-pagina">Acreditaciones de arbolado urbano · Personal</h1></div>
+  </div>
+</header>
+
+<main class="pagina pagina-amplia" id="contenido">
+  <div class="sesion personal-sesion" data-sesion-personal></div>
+
+  <!-- Acomodo de escritorio (decisión de Liber del 25/10/2026, DIAGNOSTICO 4.3): desde 1024 px, arriba los indicadores
+       (enlaces) y debajo las pestañas del estándar; en teléfono y tableta no se ven los indicadores ni la lista de
+       pestañas, y las secciones van una debajo de otra, como antes (app/escritorio.js). Las cifras las pone
+       app/revision.js. -->
+  <nav class="indicadores-inicio" aria-label="Resumen del día" data-indicadores>
+    <a class="indicador-inicio" href="#t-bandeja"><span class="indicador-rotulo">Por revisar</span> <span class="indicador-cifras"><strong class="indicador-numero" data-ind="revisar">…</strong> <span class="indicador-detalle" data-ind-detalle="revisar"></span></span></a>
+    <a class="indicador-inicio" href="citas.html"><span class="indicador-rotulo">Citas de hoy</span> <span class="indicador-cifras"><strong class="indicador-numero" data-ind="citas">…</strong> <span class="indicador-detalle" data-ind-detalle="citas"></span></span></a>
+    <a class="indicador-inicio" href="grupos.html"><span class="indicador-rotulo">En espera de grupo</span> <span class="indicador-cifras"><strong class="indicador-numero" data-ind="espera">…</strong> <span class="indicador-detalle" data-ind-detalle="espera"></span></span></a>
+  </nav>
+
+  <div class="pestanas pestanas-escritorio" data-pestanas>
+    <div class="pestanas-lista" role="tablist" aria-label="Inicio del personal">
+      <button type="button" class="pestana" role="tab" id="pe-solicitudes" aria-controls="panel-solicitudes" aria-selected="true" data-pestana-cuenta="Solicitudes por revisar">Solicitudes por revisar</button>
+      <button type="button" class="pestana" role="tab" id="pe-consulta" aria-controls="panel-consulta" aria-selected="false" tabindex="-1">Consultar un trámite</button>
+    </div>
+
+  <section class="tarjeta pestanas-panel" id="panel-solicitudes" aria-labelledby="t-bandeja">
+    <h2 class="titulo-paso titulo-de-pestana" id="t-bandeja">Solicitudes por revisar</h2>
+    <p class="bajada">Ordenadas por antigüedad: la que más tiempo lleva esperando va primero. Las que la persona reenvió con correcciones lo indican en la columna «Vuelta».</p>
+
+    <!-- Búsqueda y filtros: no se envían, sólo ordenan la vista. En teléfono, los filtros quedan plegados bajo «Filtrar». -->
+    <form id="filtros" class="filtros-bandeja filtros-compactos" data-formkit role="search" aria-label="Buscar y filtrar las solicitudes" action="#">
+      <div class="campo" data-campo="buscar" data-uso="Encontrar una solicitud; no se guarda.">
+        <label class="etiqueta" for="buscar">Buscar una solicitud</label>
+        <p class="ayuda">Nombre, CURP, folio de la solicitud (APD-S-…) o número de expediente (EXP-…).</p>
+        <!-- autocomplete off: búsqueda de quien revisa; no es un dato suyo. -->
+        <input class="control" id="buscar" name="buscar" type="search" maxlength="60" autocomplete="off" spellcheck="false">
+      </div>
+      <button type="button" class="btn btn-secundario btn-filtrar" aria-expanded="false" aria-controls="filtros-extra" data-filtrar>Filtrar</button>
+      <div class="filtros-extra" id="filtros-extra" data-plegado="true">
+        <div class="campo" data-campo="f_tipo" data-uso="Filtrar la vista por acreditación; no se guarda.">
+          <label class="etiqueta" for="f_tipo">Acreditación</label>
+          <!-- autocomplete off: filtro de la vista. -->
+          <div class="select"><select class="control control-select" id="f_tipo" name="f_tipo" autocomplete="off"><option value="">Todas</option><option value="poda">Poda y derribo</option><option value="dictaminador">Dictaminador técnico</option></select></div>
+        </div>
+        <div class="campo" data-campo="f_modalidad" data-uso="Filtrar la vista por solicitud nueva o renovación; no se guarda.">
+          <label class="etiqueta" for="f_modalidad">Nueva o renovación</label>
+          <!-- autocomplete off: filtro de la vista. -->
+          <div class="select"><select class="control control-select" id="f_modalidad" name="f_modalidad" autocomplete="off"><option value="">Todas</option><option value="nueva">Nuevas</option><option value="renovacion">Renovaciones</option></select></div>
+        </div>
+        <div class="campo" data-campo="f_vuelta" data-uso="Filtrar la vista por vuelta de revisión; no se guarda.">
+          <label class="etiqueta" for="f_vuelta">Vuelta de revisión</label>
+          <!-- autocomplete off: filtro de la vista. -->
+          <div class="select"><select class="control control-select" id="f_vuelta" name="f_vuelta" autocomplete="off"><option value="">Todas</option><option value="primera">Primera vez</option><option value="reenviada">Reenviadas</option></select></div>
+        </div>
+      </div>
+    </form>
+    <p class="resumen-filtro" role="status" data-cuenta>Cargando las solicitudes…</p>
+
+    <div class="tabla-marco tabla-encabezado-fijo" id="lista-bandeja" data-tabla data-clave="folio">
+      <table class="tabla tabla-bandeja tabla-compacta">
+        <caption class="solo-lector">Solicitudes enviadas en espera de revisión documental</caption>
+        <thead><tr><th scope="col">Folio de la solicitud</th><th scope="col">Persona</th><th scope="col">Acreditación</th><th scope="col">Llegó a revisión</th><th scope="col">Espera</th><th scope="col">Vuelta</th><th scope="col">A revisar con atención</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
+        <tbody data-filas></tbody>
+      </table>
+      <p class="tabla-vacia" data-tabla-vacia hidden>Ninguna solicitud coincide con la búsqueda. Revise lo que escribió o quite algún filtro.</p>
+    </div>
+    <!-- Paginación del estándar (módulo paginacion), de 25 en 25 y en el mismo orden: la página 1 es la de más espera. Sólo
+         se ve con más de 25 solicitudes (las cuenta app/revision.js con la búsqueda y los filtros puestos). -->
+    <nav class="paginacion" data-paginacion data-total="0" data-pagina="1" data-tamano="25" data-tamanos="25,50,100" data-lista="#lista-bandeja" aria-label="Páginas de las solicitudes por revisar" hidden></nav>
+    <p class="ayuda">La espera se marca en ámbar desde <span data-umbral-ambar></span> días y en rojo, como atrasada, desde <span data-umbral-rojo></span>. <span class="pendiente">Pendiente: plazos de la revisión documental que fije la Dirección (P02).</span></p>
+    <!-- Versión de prueba: lo revisado en este navegador, con su situación actual, para seguirlo sin buscarlo en «Citas
+         de cotejo» o en «Grupos» (2026-10-17; las pruebas lo usan). Se quita al pasar al SIA, con el menú de pruebas. -->
+    <div data-revisadas hidden>
+      <h3 class="titulo-bloque">Revisadas en esta prueba</h3>
+      <p class="ayuda">Ya no están por revisar. Las validadas ya tienen su cita de cotejo; las que tienen observaciones regresan a la persona y vuelven aquí cuando las reenvía. <span class="pendiente">Pendiente: la pantalla de emisión y entrega de la credencial.</span></p>
+      <ul class="lista-obs" data-revisadas-lista></ul>
+    </div>
+  </section>
+
+  <!-- Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026): la búsqueda
+       que antes era la ventanilla del registro asistido, para el personal de revisión y cotejo (ventanilla.html). -->
+  <section class="tarjeta pestanas-panel" id="panel-consulta" aria-labelledby="t-consulta">
+    <h2 class="titulo-paso titulo-de-pestana" id="t-consulta">Consultar un trámite</h2>
+    <p class="bajada">Para cuando una persona pregunta en el Vivero o por otro medio en qué va su trámite.</p>
+    <nav class="menu-inicio" aria-label="Consultar un trámite">
+      <a class="menu-opcion" href="ventanilla.html">
+        <span class="menu-opcion-titulo">Buscar a una persona</span>
+        <span class="menu-opcion-texto">Por CURP, nombre o folio: en qué va su trámite y qué sigue, en palabras sencillas.</span>
+      </a>
+    </nav>
+  </section>
+  </div>
+</main>
+
+<footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
+  <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->
+  <div id="version-sia" data-testid="version-sia"></div>
+</footer>
+
+<script src="app/perfil-academico.js?v=0.82" defer></script>
+<script src="app/apd.js?v=0.82" defer></script>
+<!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
+<script src="app/archivos-prueba.js?v=0.82" defer></script>
+<script src="app/personal.js?v=0.82" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
+<!-- Textos del estándar en usted, como en las demás pantallas del personal (auditoría 2026-10-18, A 8.12) -->
+<script src="app/mensajes-usted.js?v=0.82" defer></script>
+<script src="formkit/js/iconos.js?v=1.8.0" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/tabla/tabla.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/pestanas/pestanas.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/paginacion/paginacion.js?v=1.8.0" defer></script>
+<script src="app/escritorio.js?v=0.82" defer></script>
+<script src="app/revision.js?v=0.82" defer></script>
+<!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
+<script src="app/casos-prueba.js?v=0.82" defer></script>
+<script src="app/pruebas.js?v=0.82" defer></script>
+<script src="app/recorrido.js?v=0.82" defer></script>
+<script src="app/version-visible.js?v=0.82" defer></script>
+</body>
+</html>

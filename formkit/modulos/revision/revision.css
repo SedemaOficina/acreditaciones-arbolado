@@ -1,0 +1,44 @@
+/* =========================================================
+   revision.css · Módulo «revision» · nivel RECOMENDADO
+   Un bloque por paso con su título y un solo «Editar». En teléfono la
+   etiqueta y el valor se apilan; desde tableta van en dos columnas.
+   Depende de: nucleo.css. Bloques: componentes → adaptaciones.
+   ========================================================= */
+
+/* @bloque componentes */
+
+.rev-bloque{margin-bottom:var(--e-3);background:var(--blanco);border:var(--b-1) solid var(--linea);border-radius:var(--r-ctrl)}
+.rev-titulo{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--e-2) var(--e-3);
+  min-height:var(--objetivo-min);
+  margin-bottom:var(--e-3);
+  padding:var(--e-2) var(--e-4);
+  border-bottom:var(--b-1) solid var(--linea);
+}
+.rev-rotulo{margin:0;font-size:var(--t-xs);font-weight:var(--peso-semi);letter-spacing:var(--tracking-rotulo);text-transform:uppercase;color:var(--gris)}
+.rev-datos{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--b-1);
+  margin:0 var(--e-4) var(--e-4);
+  overflow:hidden;
+  background:var(--linea);
+  border:var(--b-1) solid var(--linea);
+  border-radius:var(--r-ctrl);
+  font-size:var(--t-md);
+}
+/* Como en la ficha y en la tabla del teléfono: rótulo gris de peso normal, dato que destaca. */
+.rev-dato-etq{padding:var(--e-2) var(--e-3) 0;background:var(--blanco);font-size:var(--t-sm);font-weight:var(--peso-normal);color:var(--gris)}
+.rev-dato-valor{margin:0;padding:0 var(--e-3) var(--e-2);background:var(--blanco);font-weight:var(--peso-semi);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* @bloque adaptaciones */
+
+@media (min-width:760px){
+  .rev-datos{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  .rev-dato-etq{padding:var(--e-3)}
+  .rev-dato-valor{padding:var(--e-3)}
+}
