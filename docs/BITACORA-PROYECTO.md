@@ -2158,7 +2158,7 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Numeración: el 123 lo usa el PR #43 (configuración de cursos y examen).
 - Pruebas: nueva SOLO=tramite (22), recorrido 108, grupos 336, lint; CI en verde.
 
-## 2026-12-13 · Bloque 114 · Mundo de prueba al 9/12/2026 y documentos del trámite para el ensayo
+## 2026-12-13 · Bloque 120 · Mundo de prueba al 9/12/2026 y documentos del trámite para el ensayo
 
 Liber (13/12/2026): los datos de prueba se sentían atrasados (citas de octubre con el calendario en diciembre) y quería
 un ensayo de punta a punta en el que viera salir los documentos, «todos los documentos».
@@ -2193,12 +2193,18 @@ un ensayo de punta a punta en el que viera salir los documentos, «todos los doc
 - **Pendientes para Liber (sin resolver aquí):** el nombre de la persona titular que firma la credencial; P203 (pantalla
   del personal para emitir y entregar la credencial: hoy el recorrido la simula); la redacción final de las leyendas de la
   credencial y del modelo de cancelación con la Dirección Jurídica.
-- **Verificado** (sobre la 0.79, main ac4e0f6): `probar-base` 446 de 446 casos, 30 de 30 escenarios y la exportación
-  igual a la guardada; `probar-sitio` 3,011 comprobaciones con axe-core 4.13.0, todas correctas; `probar-revelado` 70,
-  `probar-examen` 180, `volumen` 136 (sus fechas también se movieron 8 semanas), `probar-lector` y `lint` sin fallas.
-  Capturas de los 12 documentos a 1280 y 390 px sin errores en la consola ni desborde; la credencial y la cita salen en
-  PDF de una hoja. Ajustes de las pruebas: las fechas escritas dentro de expresiones (`16\/10\/2026`) y el reloj fijo de
-  «fuera de la prueba»; las pruebas de formato de fecha conservan sus fechas propias; el clasificador de formas de fecha
-  reconoce el nombre del grupo aunque el texto de la celda siga pegado («…4 de diciembreAPD-G-…»); el paso 2 de «Grupos»
-  en teléfono mide 5.79 pantallas (antes 5.70) porque los nombres de grupo cruzan de mes; «Lista de asistencia para
-  imprimir» no aparece en la ficha de sólo consulta del directivo.
+- **Verificado** (rebasado sobre la 0.80, main cef1db4; antes de la 0.79 se había hecho lo mismo): `probar-base` 508 de 508
+  casos, 30 de 30 escenarios, respaldo y vaciado; `probar-sitio` 3,138 comprobaciones con axe-core 4.13.0, correctas salvo
+  una del visor de PDF (`RenderingCancelledException` en la consola de «Revisar» en escritorio) que no se repitió al volver a
+  correr esa parte (421 de 421; como P220, intermitente); `probar-revelado` 71, `probar-examen` 169, `volumen` 136,
+  `probar-lector`, `probar-esquemas`, `lint` y pendientes sin fallas. Capturas de los 12 documentos a 1280 y 390 px sin
+  errores en la consola ni desborde; la credencial y la cita salen en PDF de una hoja.
+- **Ajustes de las pruebas:** las fechas escritas dentro de expresiones (`16\/10\/2026`) y el reloj fijo de «fuera de la
+  prueba»; las pruebas de formato de fecha conservan sus fechas propias; el clasificador de formas de fecha reconoce el
+  nombre del grupo aunque el texto de la celda siga pegado («…4 de diciembreAPD-G-…»); los pasos 2 y 4 de «Grupos» en
+  teléfono miden 5.85 y 5.24 pantallas (antes 5.75 y 5.21) porque los nombres de grupo cruzan de mes; «Lista de asistencia
+  para imprimir» no aparece en la ficha de sólo consulta del directivo.
+- **Al rebasar sobre la 0.80** se movieron también 8 semanas las pruebas nuevas de configuración y facturación
+  (`probar-reglas`: el calendario de días inhábiles, el tope de meses, la continuidad del art. 18, la lectura del XML de la
+  factura, los ajustes de cupo; `probar-sitio`: el calendario de la configuración). Las fechas de la continuidad del
+  art. 18 se movieron todas juntas para conservar los 30 y 31 días entre una poda y la siguiente.

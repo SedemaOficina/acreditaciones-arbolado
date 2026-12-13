@@ -904,7 +904,7 @@ const casos = [
                                  WHERE s.factura_con_datos = false AND f.rfc_receptor = 'XAXX010101000' AND s.estado = 'validada_en_linea'); END $$;`],
   // ── Bloque 2 de facturación: la factura es un registro propio; la base lee el XML (decisiones 2026-12-11) ──
   ['Factura: la base lee del XML el folio, el receptor, el total, la fecha y el método', 'ok', null, `
-     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { total: '1234.50', fecha: '2026-10-14T10:31:00', metodo: 'PUE', forma: '01', folio: 'abcdef01-2345-4678-9abc-def012345699' })}
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { total: '1234.50', fecha: '2026-12-09T10:31:00', metodo: 'PUE', forma: '01', folio: 'abcdef01-2345-4678-9abc-def012345699' })}
      DO $$ BEGIN ASSERT (SELECT folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF012345699' AND rfc_emisor = 'EKU9003173C9' AND rfc_receptor = 'XAXX010101000'
                                 AND nombre_receptor = 'PUBLICO EN GENERAL' AND total = 1234.50 AND fecha_emision = '2026-12-09 10:31' AND metodo_pago = 'PUE'
                                 AND forma_pago = '01' AND xml_sha256 ~ '^[0-9a-f]{64}$' AND registrada_por = 'prueba.automatica'

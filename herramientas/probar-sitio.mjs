@@ -8490,11 +8490,11 @@ async function escritorioB(navegador) {
     // 5.70 → 5.73 (configuración, 13/12/2026): la semana elegida da el lugar del examen completo (parámetro examen_lugar),
     // no sólo «en el PILARES»: un renglón más en teléfono
     // 5.73 → 5.75 (13/12/2026): el lugar del examen completo (configuración) más los estilos del estándar 1.8.0
-    // 5.75 → 5.85 (13/12/2026, mundo de prueba al 9/12): el calendario y los nombres de grupo cruzan de mes
-    // («del 30 de noviembre al 4 de diciembre») y ocupan un poco más
+    // 5.75 → 5.85 y 5.21 → 5.24 (13/12/2026, mundo de prueba al 9/12): el calendario y los nombres de grupo cruzan de mes
+    // («del 30 de noviembre al 4 de diciembre») y ocupan un poco más en los pasos 2 y 4
     ['grupos · 2 La semana', 'grupos.html?curso=poda-nueva&paso=2', '#paso-semana:not([hidden]) .arm-semana', PANEL, 5.85],
     ['grupos · 3 Quiénes van', 'grupos.html?curso=poda-nueva&paso=3', '#paso-personas:not([hidden]) .plan-persona', [...PANEL, '[data-panel-cupo]'], 5.29],
-    ['grupos · 4 Confirmar', 'grupos.html?curso=poda-nueva&paso=4', '#paso-confirmar:not([hidden]) [data-resumen] .datos', [...PANEL, '[data-panel-cupo]'], 5.21]
+    ['grupos · 4 Confirmar', 'grupos.html?curso=poda-nueva&paso=4', '#paso-confirmar:not([hidden]) [data-resumen] .datos', [...PANEL, '[data-panel-cupo]'], 5.24]
   ];
   for (const [w, h] of [[1366, 768], [1440, 900], [1920, 1080]]) {
     const ctx = await navegador.newContext({ viewport: { width: w, height: h }, locale: 'es-MX', timezoneId: ZONA });
