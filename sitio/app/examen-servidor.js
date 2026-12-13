@@ -279,18 +279,19 @@
       });
     },
     /* Genera el código de una persona inscrita (si ya tiene uno vigente, devuelve ése) */
-    generar({ inscripcion_id, folio, persona, grupo, tipo, modalidad, minima, por }) {
+    generar({ inscripcion_id, folio, persona, grupo, tipo, modalidad, minima, por, preguntas: cuantas, minutos: mins }) {
       const t = lee();
       const vigente = Object.values(t).find((r) => r.inscripcion_id === inscripcion_id && !r.reemplazado_por);
       if (vigente) return responde(vigente);
       const ex = BANCO.examenDe(tipo, modalidad);
       const codigo = nuevoCodigo(t);
       const r = azar(semilla(codigo));
-      const preguntas = elige(ex.preguntas, r);
+      // Las de la configuración si llegan (bloque 5); si no, las del banco
+      const preguntas = elige(Number(cuantas) > 0 ? Math.min(Number(cuantas), BANCO.reactivos.length) : ex.preguntas, r);
       const orden_opciones = Object.fromEntries(preguntas.map((k) => [k, ordenDe(k, r)]));
       t[codigo] = {
         codigo, inscripcion_id, folio, persona, grupo, examen: { tipo, modalidad },
-        minutos: ex.minutos, minima, preguntas, orden_opciones,
+        minutos: Number(mins) > 0 ? Number(mins) : ex.minutos, minima, preguntas, orden_opciones,
         generado_en: ahora(), generado_por: por, iniciado_en: null, respuestas: {}, marcadas: [], salidas: 0,
         otro_equipo: 0, senal_en: null, pausa_ms: 0, eventos: [],
         terminado_en: null, suspendido: null, reemplazado_por: null

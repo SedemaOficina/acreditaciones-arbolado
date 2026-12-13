@@ -9982,8 +9982,8 @@ async function configuracionBloque3(navegador) {
         menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => a.textContent.trim()),
         actual: document.querySelector('[data-sesion-personal] a[aria-current="page"]')?.textContent.trim()
       }));
-      comprueba(vista.temas.length === 8 && vista.cambiar === 33 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
-        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 33 valores (con el RFC emisor de la factura); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
+      comprueba(vista.temas.length === 8 && vista.cambiar === 39 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
+        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 39 valores (con el RFC emisor de la factura, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
       if (process.env.AXE) {
         // Por el protocolo del navegador (la política de contenido no deja scripts en línea), las reglas de «accesibilidad»
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
@@ -10116,6 +10116,75 @@ async function configuracionBloque4(navegador) {
       const dir = await botones();
       comprueba(!arma.includes('Ajustar el cupo') && !arma.includes('Cambiar la hora del examen') && !dir.includes('Ajustar el cupo') && !dir.includes('Cambiar la hora del examen'),
         t(`${ancho} px: quien arma los grupos y el directivo no ven los ajustes (${arma.join(', ')} · ${dir.join(', ') || 'ninguno'})`));
+      comprueba(errores.length === 0, t(`${ancho} px: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
+/* ── Configuración, bloque 5 (SOLO=configuracion5): los cupos de cada curso y las preguntas y minutos del examen (tarjeta
+   del 13/12/2026: «Sí, en un bloque 5»). Nivel B: sólo la administración, con motivo y fundamento. */
+async function configuracionBloque5(navegador) {
+  const t = (m) => `[configuración 5] ${m}`;
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    try {
+      await page.goto(BASE + 'configuracion.html');
+      await page.waitForSelector('[data-cambiar-cupo="poda/nueva"]');
+      const vista = await page.evaluate(() => ({
+        cursos: [...document.querySelectorAll('[data-curso]')].map((x) => x.dataset.curso),
+        texto: document.querySelector('[data-cupo-curso="poda/nueva"]').textContent,
+        examen: [...document.querySelectorAll('[data-tema="examen"] [data-cambiar]')].map((b) => b.dataset.cambiar).sort().join(),
+        oculto: document.querySelector('[data-editor-cupo]').hidden,
+        firma: document.querySelector('[data-tema="sede_informes"] [data-firma-credencial]')?.textContent || ''
+      }));
+      comprueba(/^Falta el nombre o el cargo de quien firma/.test(vista.firma),
+        t(`${ancho} px: con nombre y cargo pendientes, «Sede e informes» dice que falta quien firma la credencial`));
+      comprueba(vista.cursos.length === 4 && vista.texto === 'De 5 a 25 personas' && vista.oculto
+        && vista.examen === 'examen_dictaminador_minutos,examen_dictaminador_preguntas,examen_poda_minutos,examen_poda_preguntas,tope_pausa_min',
+        t(`${ancho} px: los 4 cursos con sus cupos; el examen con preguntas y minutos de cada uno; el formulario nace oculto (${vista.examen})`));
+      await page.click('[data-cambiar-cupo="poda/nueva"]');
+      if (process.env.AXE) {
+        if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
+        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+          .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((m) => m.html.slice(0, 100)).join(' || ')}`));
+        comprueba(!v.length, t(`${ancho} px: axe sin fallas con el formulario de cupos abierto${v.length ? `: ${v.join(', ')}` : ''}`));
+      }
+      await page.fill('#cupo_minimo', '6');
+      await page.fill('#cupo_maximo', '4');
+      await page.fill('#motivo_cupo', 'El aula nueva recibe a más personas');
+      await page.click('#form-cupo-curso [data-accion="enviar"]');
+      await page.waitForTimeout(300);
+      const sinFund = await page.evaluate(() => document.querySelector('#form-cupo-curso').innerText.replace(/\s+/g, ' '));
+      comprueba(/Complete «Fundamento»/.test(sinFund), t(`${ancho} px: sin fundamento no se guardan los cupos y lo dice`));
+      await page.fill('#fundamento_cupo', 'Acuerdo de prueba publicado en la Gaceta Oficial');
+      await page.click('#form-cupo-curso [data-accion="enviar"]');
+      await page.waitForTimeout(300);
+      const alReves = await page.evaluate(() => document.querySelector('#form-cupo-curso').innerText.replace(/\s+/g, ' '));
+      comprueba(/no puede ser menor que el mínimo/.test(alReves), t(`${ancho} px: un máximo menor que el mínimo no se acepta`));
+      await page.fill('#cupo_maximo', '20');
+      await Promise.all([page.waitForNavigation(), page.click('#form-cupo-curso [data-accion="enviar"]')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      const tras = await page.evaluate(() => [document.querySelector('[data-resultado]').innerText.replace(/\s+/g, ' '),
+        document.querySelector('[data-cupo-curso="poda/nueva"]').textContent, document.querySelector('[data-curso="poda/nueva"] .config-valor-cambio').textContent]);
+      comprueba(/Cupos de Poda y derribo · nueva cambiados/.test(tras[0]) && tras[1] === 'De 6 a 20 personas' && /Motivo: El aula nueva/.test(tras[2]) && /Fundamento: Acuerdo de prueba/.test(tras[2]),
+        t(`${ancho} px: los cupos se guardan, se ven y el historial dice el motivo y el fundamento (${tras[1]})`));
+      if (ancho === 390) await captura(page, 'configuracion-cupos-curso-telefono');
+      // El grupo ya creado conserva su cupo; un grupo nuevo usaría el del curso
+      const cupos = await page.evaluate(() => APD.cargar().then((d) => [d.grupo.find((g) => g.folio === 'APD-G-2026-004').cupo_maximo, APD.curso(d, 'poda', 'nueva').cupo_maximo]));
+      comprueba(cupos[0] === 25 && cupos[1] === 20, t(`${ancho} px: el grupo ya creado conserva 25; el curso dice 20 para los nuevos`));
+      // Minutos del examen de poda
+      await page.click('[data-cambiar="examen_poda_minutos"]');
+      await page.fill('#valor', '90');
+      await page.fill('#motivo', 'El área técnica pide más tiempo');
+      await page.fill('#fundamento', 'Acuerdo de prueba publicado en la Gaceta Oficial');
+      await Promise.all([page.waitForNavigation(), page.click('#form-parametro [data-accion="enviar"]')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      const ex = await page.evaluate(() => APD.cargar().then((d) => APD.examenDe(d, 'poda')));
+      comprueba(ex.minutos === 90 && ex.preguntas === 10, t(`${ancho} px: el examen de poda queda en 90 minutos y 10 preguntas`));
+      // Capacitación y el directivo no cambian los cupos
+      await page.goto(BASE + 'configuracion.html?perfil=capacitacion');
+      await page.waitForSelector('[data-curso]');
+      const cap = await page.evaluate(() => document.querySelectorAll('[data-cambiar-cupo]').length);
+      comprueba(cap === 0, t(`${ancho} px: capacitación ve los cupos pero no los cambia`));
       comprueba(errores.length === 0, t(`${ancho} px: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
     } finally { await c.close(); }
   }
@@ -10344,6 +10413,7 @@ try {
   if (toca('configuracion', 'configuracion2')) await parte('configuración, bloque 2', () => configuracionBloque2(navegador));
   if (toca('configuracion', 'configuracion3')) await parte('configuración, bloque 3', () => configuracionBloque3(navegador));
   if (toca('configuracion', 'configuracion4')) await parte('configuración, bloque 4', () => configuracionBloque4(navegador));
+  if (toca('configuracion', 'configuracion5')) await parte('configuración, bloque 5', () => configuracionBloque5(navegador));
   // Documentos del trámite (13/12/2026): la credencial y quién la firma
   if (toca('documentos')) await parte('documentos del trámite', () => documentosTramite(navegador));
   // Entregar la credencial (P203, 13/12/2026): lista, emisión, fotografía, comprobante y entrega

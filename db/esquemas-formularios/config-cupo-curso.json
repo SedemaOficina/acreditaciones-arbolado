@@ -1,0 +1,68 @@
+{
+  "formulario": "config-cupo-curso.html",
+  "generado": "2026-12-13T16:11:32.616Z",
+  "campos": {
+    "curso": {
+      "etiqueta": "curso",
+      "tipo": "auxiliar",
+      "requerido": false,
+      "sensible": false,
+      "uso": "Qué curso se cambia (apd.curso, tipo y modalidad); lo pone la página según el botón.",
+      "atributos": {
+        "auxiliar": ""
+      }
+    },
+    "cupo_minimo": {
+      "etiqueta": "Cupo mínimo",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Personas mínimas para confirmar un grupo del curso (apd.curso.cupo_minimo).",
+      "atributos": {
+        "maxlength": "3"
+      },
+      "autocomplete": "off"
+    },
+    "cupo_maximo": {
+      "etiqueta": "Cupo máximo",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Personas máximas en un grupo del curso (apd.curso.cupo_maximo).",
+      "atributos": {
+        "maxlength": "3"
+      },
+      "autocomplete": "off"
+    },
+    "motivo_cupo": {
+      "etiqueta": "Motivo del cambio",
+      "tipo": "textarea",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Por qué se cambian los cupos: queda en el historial (bitácora, contexto apd.motivo).",
+      "atributos": {
+        "minlength": "5",
+        "maxlength": "400"
+      },
+      "autocomplete": "off"
+    },
+    "fundamento_cupo": {
+      "etiqueta": "Fundamento",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Acuerdo publicado en la Gaceta Oficial que funda el cambio de cupos (contexto apd.fundamento).",
+      "atributos": {
+        "minlength": "5",
+        "maxlength": "300"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}
