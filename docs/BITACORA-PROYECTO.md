@@ -1957,12 +1957,12 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Pendientes: P196 anotado; P219 nuevo con los bloques 2 a 6 de facturación (P218 es de la PR #24). Lineamientos a la
   0.12 fuera del repositorio (requisitos, factura, alcance del pago, anexos).
 
-## 2026-12-13 · Bloque 116 · Facturación, bloque 2: la factura es un registro propio y se lee de su XML
+## 2026-12-13 · Bloque 118 · Facturación, bloque 2: la factura es un registro propio y se lee de su XML
 
 - Plan de facturación (PLAN-FACTURACION.md, en el Proyecto), bloque 2. Liber decidió el 13/12 D5 (facturación sube PDF y
   XML después, desde su bandeja), D6 (no se migra la carpeta local) y D8 (con saldo de gobierno no se emite la
-  acreditación hasta liquidar). Liber pidió seguir trabajando sin unir ni publicar. El número de bloque salta: 111 se
-  renumeró a 114 al unir la PR #34 y 115 lo tomó otra rama.
+  acreditación hasta liquidar). Liber pidió seguir trabajando sin unir ni publicar. El número de bloque salta: 114 es el bloque 1
+  de facturación y 115 a 117 los tomaron las ramas de configuración.
 - **Base:** tabla `factura` (XML del CFDI 4.0, folio fiscal único, emisor, receptor, total, fecha, método y forma de pago);
   un disparador relee el XML en el servidor (xpath con los espacios de nombres del SAT) y rechaza lo que no es comprobante
   de ingreso timbrado (`factura_xml_invalido`, `factura_no_ingreso`, `factura_sin_timbre`), DOCTYPE incluido; la factura
@@ -1981,3 +1981,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   RFC distinto). Se quitó `.fila-escritorio`, que sólo usaban los campos que se fueron.
 - Pendiente P219: quedan la factura de la credencial repuesta con XML, comprobar que el emisor es la Secretaría y los
   bloques 3 a 6. Sin cambio en los lineamientos (detalle operativo).
+- **Respuestas de Liber a las fichas (13/12):** el RFC emisor se compara con el parámetro nuevo `factura_rfc_emisor`
+  (`factura_emisor`; vacío no se revisa, hasta que Finanzas confirme el RFC), también en el espejo `APD.reglaFactura`;
+  la credencial repuesta lleva XML en el bloque 3; el RFC distinto de la constancia sólo avisa. `probar-reglas` 470/470.

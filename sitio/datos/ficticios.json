@@ -8466,6 +8466,11 @@
    "descripcion": "Cuándo se recoge la acreditación emitida (el lugar es la sede); se muestra a la persona (decisión 2026-10-14)."
   },
   {
+   "clave": "factura_rfc_emisor",
+   "valor": "",
+   "descripcion": "RFC de la Secretaría como emisora de las facturas: un XML con otro RFC emisor no se registra. Vacío, no se revisa; lo confirma la Secretaría de Administración y Finanzas (decisión de Liber del 13/12/2026)."
+  },
+  {
    "clave": "grupos_simultaneos_maximo",
    "valor": "2",
    "descripcion": "Grupos que puede haber al mismo tiempo, de cualquier curso (P149, sesión de trabajo del 23/10/2026)."

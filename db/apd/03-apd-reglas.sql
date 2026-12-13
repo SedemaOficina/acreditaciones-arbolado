@@ -942,6 +942,12 @@ BEGIN
     PERFORM apd.error('factura_sin_timbre', 'El XML no trae el timbre del SAT (folio fiscal): cargue la factura ya timbrada');
   END IF;
   NEW.rfc_emisor := upper(coalesce((xpath('/cfdi:Comprobante/cfdi:Emisor/@Rfc', NEW.xml, ns))[1]::text, ''));
+  -- La factura la emite la Secretaría (decisión de Liber del 13/12/2026): su RFC es un parámetro; vacío, no se revisa
+  -- (mientras Finanzas lo confirma)
+  IF btrim(apd.parametro_texto('factura_rfc_emisor')) <> '' AND NEW.rfc_emisor <> upper(btrim(apd.parametro_texto('factura_rfc_emisor'))) THEN
+    PERFORM apd.error('factura_emisor', format('La factura no la emitió la Secretaría: el XML trae el RFC emisor %s y se espera %s',
+      NEW.rfc_emisor, upper(btrim(apd.parametro_texto('factura_rfc_emisor')))));
+  END IF;
   NEW.rfc_receptor := upper(coalesce((xpath('/cfdi:Comprobante/cfdi:Receptor/@Rfc', NEW.xml, ns))[1]::text, ''));
   NEW.nombre_receptor := coalesce((xpath('/cfdi:Comprobante/cfdi:Receptor/@Nombre', NEW.xml, ns))[1]::text, '');
   BEGIN

@@ -914,6 +914,12 @@ const casos = [
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { tipo: 'P' })}`],
   ['Factura: sin el timbre del SAT no se acepta', { codigo: 'factura_sin_timbre' }, null, `
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { timbre: false })}`],
+  ['Factura: con el RFC de la Secretaría configurado, una factura de otro emisor se rechaza', { codigo: 'factura_emisor' }, null, `
+     UPDATE apd.parametro SET valor = 'SMA010101AB1' WHERE clave = 'factura_rfc_emisor';
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}`, 'admin'],
+  ['Factura: con el RFC de la Secretaría configurado, su propia factura se registra', 'ok', null, `
+     UPDATE apd.parametro SET valor = 'eku9003173c9 ' WHERE clave = 'factura_rfc_emisor';
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}`, 'admin'],
   ['Factura: no se corrige', { codigo: 'factura_inmutable' }, null, `
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}
      UPDATE apd.factura SET forma_pago = '01';`, 'admin'],

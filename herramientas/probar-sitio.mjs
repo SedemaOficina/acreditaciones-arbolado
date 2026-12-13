@@ -1195,6 +1195,13 @@ async function recorridoGuardado(navegador) {
   await page.waitForSelector('[data-factura-leida]:not([hidden]) .linea-datos');
   comprueba(/XAXX010101000/.test(await page.textContent('[data-factura-leida]')) && /6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F/.test(await page.textContent('[data-factura-leida]'))
     && /una sola exhibición/.test(await page.textContent('[data-factura-leida]')), t('cotejo: muestra lo leído del XML (RFC, folio fiscal, total y método de pago)'));
+  // El RFC de la Secretaría como emisora es un parámetro (decisión de Liber del 13/12/2026): vacío no se revisa
+  const emisor = await page.evaluate(() => {
+    const x = { rfc_emisor: 'EKU9003173C9', folio_fiscal: 'X', rfc_receptor: 'XAXX010101000', metodo_pago: 'PUE', total: 99999 };
+    const d = (valor) => ({ parametro: [{ clave: 'factura_rfc_emisor', valor }], factura: [], solicitud: [], reposicion: [] });
+    return [APD.reglaFactura(d('SMA010101AB1'), {}, x).error || '', APD.reglaFactura(d(''), {}, x).error || ''];
+  });
+  comprueba(/no la emitió la Secretaría/.test(emisor[0]) && !emisor[1], t('cotejo: con el RFC de la Secretaría configurado, una factura de otro emisor se rechaza; vacío, no se revisa'));
   await sigPaso(page);
   // El número lo da el sistema al terminar, no se anticipa al abrir (auditoría «intentar romperlo», F2 A4)
   comprueba(/se abre su expediente físico/.test(await page.textContent('[data-resumen]')) && !(await page.textContent('[data-resumen]')).includes('EXP-'),
