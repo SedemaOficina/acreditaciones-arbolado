@@ -1728,3 +1728,9 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   fila) y la nota se parte en renglones. La etiqueta «Todavía no carga el nuevo» se parte como pide el P126 del estándar.
 - **Verificación:** capturas de antes y después en teléfono (390), escritorio (1280) y escritorio ancho (1920), con y sin
   visor; con el visor a 1280 px la columna pasó de 0 px a 187 px. `npm run probar-sitio` completo: 2,608 comprobaciones correctas (sin axe en este entorno).
+- **Por qué no lo vio la auditoría del 12/12 y prueba nueva (`SOLO=encimados`, 62 comprobaciones):** ninguna prueba
+  encendía «Sin preguntas obligatorias», y un texto letra por letra no desborda ni se encima. La prueba nueva abre nueve
+  pantallas del personal con el modo encendido a 390, 1280 y 1920 px; revisa que la sesión no tape el aviso y que ningún
+  texto de 8 letras o más ocupe un renglón por cada dos letras; en la cita en pausa abre el visor y mide la columna
+  «Documento». Con el código anterior fallan 20 (las nueve pantallas en computadora y la columna en 0 px); con el arreglo
+  pasan todas.
