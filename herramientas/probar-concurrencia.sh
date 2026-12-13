@@ -92,8 +92,8 @@ ACEPTA="UPDATE apd.documento SET estado = 'aceptado', revisado_por = current_set
 CITA() { echo "UPDATE apd.solicitud SET cita_en = '$1' WHERE id = $SOL;"; }
 VALIDA="INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES ($SOL, 'validada', current_setting('apd.usuario'));"
 OBSDOC="UPDATE apd.documento SET estado = 'con_observacion', observacion = 'La identificación está vencida.', revisado_por = current_setting('apd.usuario') WHERE solicitud_id = $SOL AND requisito = 'identificacion_oficial' AND vigente;"
-OBSDOC_CURP="UPDATE apd.documento SET estado = 'con_observacion', observacion = 'La CURP no se lee.', revisado_por = current_setting('apd.usuario') WHERE solicitud_id = $SOL AND requisito = 'curp' AND vigente;"
-ACEPTA_CURP="UPDATE apd.documento SET estado = 'aceptado', observacion = '', revisado_por = current_setting('apd.usuario') WHERE solicitud_id = $SOL AND requisito = 'curp' AND vigente;"
+OBSDOC_DOM="UPDATE apd.documento SET estado = 'con_observacion', observacion = 'El comprobante de domicilio no se lee.', revisado_por = current_setting('apd.usuario') WHERE solicitud_id = $SOL AND requisito = 'comprobante_domicilio' AND vigente;"
+ACEPTA_DOM="UPDATE apd.documento SET estado = 'aceptado', observacion = '', revisado_por = current_setting('apd.usuario') WHERE solicitud_id = $SOL AND requisito = 'comprobante_domicilio' AND vigente;"
 OBSREV="INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES ($SOL, 'con_observaciones', current_setting('apd.usuario'));"
 OBSREV_TXT="INSERT INTO apd.revision (solicitud_id, resultado, observacion_general, revisor) VALUES ($SOL, 'con_observaciones', 'Corrige la identificación.', current_setting('apd.usuario'));"
 MOTIVO="SELECT set_config('apd.motivo', 'Revisión documental: identificación vencida', true);"
@@ -134,14 +134,14 @@ nueva; par "$F1" "$OBSDOC $OBSREV" "$VALIDA $ACEPTA $(CITA '2026-12-16 10:00-06'
 verifica "1g · A observa; B valida (revisión primero)" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
 nueva; par "$F1" "$ACEPTA $(CITA '2026-12-16 10:00-06') $VALIDA" "$MOTIVO $OBSREV_TXT"
 verifica "1h · A valida; B sólo escribe observaciones generales (con motivo)" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
-# Independiente RI-03: con la CURP observada, una acepta la CURP y la otra envía observaciones apoyada en ella
-CURP_OBS="UPDATE apd.documento SET estado = 'con_observacion', observacion = 'La CURP no se lee.', revisado_por = 'preparacion' WHERE solicitud_id = $SOL AND requisito = 'curp' AND vigente;"
-nueva; prepara "$F1" "$CURP_OBS"; par "$F1" "$ACEPTA_CURP" "$OBSREV"
-verifica "1i · A acepta la CURP observada; B envía observaciones sin texto (RI-03)" observaciones_vacias "$REGLA_REV" "$MIRA_REV"
-nueva; prepara "$F1" "$CURP_OBS"; par "$F1" "$OBSREV" "$ACEPTA_CURP"
-verifica "1j · A envía observaciones apoyada en la CURP; B la acepta (RI-03)" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
+# Independiente RI-03: con el comprobante de domicilio observado, una lo acepta y la otra envía observaciones apoyada en ella
+DOM_OBS="UPDATE apd.documento SET estado = 'con_observacion', observacion = 'El comprobante de domicilio no se lee.', revisado_por = 'preparacion' WHERE solicitud_id = $SOL AND requisito = 'comprobante_domicilio' AND vigente;"
+nueva; prepara "$F1" "$DOM_OBS"; par "$F1" "$ACEPTA_DOM" "$OBSREV"
+verifica "1i · A acepta el comprobante observado; B envía observaciones sin texto (RI-03)" observaciones_vacias "$REGLA_REV" "$MIRA_REV"
+nueva; prepara "$F1" "$DOM_OBS"; par "$F1" "$OBSREV" "$ACEPTA_DOM"
+verifica "1j · A envía observaciones apoyada en el comprobante; B lo acepta (RI-03)" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
 # Independiente RI-06: dos revisiones con observaciones en la misma vuelta
-nueva; par "$F1" "$OBSREV_TXT" "$OBSDOC_CURP $OBSREV"
+nueva; par "$F1" "$OBSREV_TXT" "$OBSDOC_DOM $OBSREV"
 verifica "1k · Las dos envían observaciones (RI-06)" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
 
 # ─────────────── 2 · Grupos: cupos y bajas ───────────────

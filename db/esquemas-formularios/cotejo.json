@@ -1,6 +1,6 @@
 {
   "formulario": "cotejo.html",
-  "generado": "2026-12-13T06:38:55.628Z",
+  "generado": "2026-12-13T18:36:39.844Z",
   "campos": {
     "pedir_llegada": {
       "etiqueta": "pedir_llegada",
@@ -78,16 +78,6 @@
       "requerido": false,
       "sensible": false,
       "uso": "Pedir el cotejo de «Identificación oficial» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
-      "atributos": {
-        "auxiliar": ""
-      }
-    },
-    "cotejar_curp": {
-      "etiqueta": "cotejar_curp",
-      "tipo": "auxiliar",
-      "requerido": false,
-      "sensible": false,
-      "uso": "Pedir el cotejo de «Clave Única de Registro de Población (CURP)» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -295,78 +285,6 @@
         },
         {
           "campo": "coincide_identificacion_oficial",
-          "valores": [
-            "no"
-          ]
-        }
-      ]
-    },
-    "coincide_curp": {
-      "etiqueta": "¿El original es igual al que cargó?",
-      "tipo": "opcion",
-      "requerido": true,
-      "sensible": false,
-      "uso": "Registrar si «Clave Única de Registro de Población (CURP)» que trae la persona coincide con el que cargó en línea.",
-      "atributos": {},
-      "opciones": [
-        "si",
-        "no"
-      ],
-      "autocomplete": "off",
-      "si": {
-        "campo": "cotejar_curp",
-        "valores": [
-          "si"
-        ]
-      },
-      "condiciones": [
-        {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
-        {
-          "campo": "cotejar_curp",
-          "valores": [
-            "si"
-          ]
-        }
-      ]
-    },
-    "diferencia_curp": {
-      "etiqueta": "¿Qué no es igual? Lo que le diremos a la persona",
-      "tipo": "textarea",
-      "requerido": true,
-      "formato": "texto",
-      "sensible": false,
-      "uso": "Decirle a la persona qué no coincidió de «Clave Única de Registro de Población (CURP)»; se le muestra tal cual (apd.documento.observacion).",
-      "atributos": {
-        "minlength": "10",
-        "maxlength": "400"
-      },
-      "autocomplete": "off",
-      "si": {
-        "campo": "coincide_curp",
-        "valores": [
-          "no"
-        ]
-      },
-      "condiciones": [
-        {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
-        {
-          "campo": "cotejar_curp",
-          "valores": [
-            "si"
-          ]
-        },
-        {
-          "campo": "coincide_curp",
           "valores": [
             "no"
           ]

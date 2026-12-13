@@ -103,7 +103,6 @@
     <input type="hidden" id="resultado" name="resultado" value="" data-campo="resultado" data-auxiliar data-uso="Mostrar lo que pide el resultado (cita nueva, nota para la Dirección…); lo calculan la página y el servidor con las respuestas y las inasistencias de apd.cita.">
     <!-- cotejo-auxiliares:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
     <input type="hidden" id="cotejar_identificacion_oficial" name="cotejar_identificacion_oficial" value="no" data-campo="cotejar_identificacion_oficial" data-auxiliar data-uso="Pedir el cotejo de «Identificación oficial» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
-    <input type="hidden" id="cotejar_curp" name="cotejar_curp" value="no" data-campo="cotejar_curp" data-auxiliar data-uso="Pedir el cotejo de «Clave Única de Registro de Población (CURP)» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
     <input type="hidden" id="cotejar_comprobante_domicilio" name="cotejar_comprobante_domicilio" value="no" data-campo="cotejar_comprobante_domicilio" data-auxiliar data-uso="Pedir el cotejo de «Comprobante de domicilio» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
     <input type="hidden" id="cotejar_constancia_situacion_fiscal" name="cotejar_constancia_situacion_fiscal" value="no" data-campo="cotejar_constancia_situacion_fiscal" data-auxiliar data-uso="Pedir el cotejo de «Constancia de situación fiscal» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
     <input type="hidden" id="cotejar_comprobante_estudios" name="cotejar_comprobante_estudios" value="no" data-campo="cotejar_comprobante_estudios" data-auxiliar data-uso="Pedir el cotejo de «Comprobante de estudios» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
@@ -198,29 +197,6 @@
             <label class="etiqueta" for="diferencia_identificacion_oficial">¿Qué no es igual? Lo que le diremos a la persona</label>
             <!-- autocomplete off: texto de quien atiende. -->
             <textarea class="control" id="diferencia_identificacion_oficial" name="diferencia_identificacion_oficial" rows="2" minlength="10" maxlength="400" autocomplete="off"></textarea>
-          </div>
-        </article>
-      </div>
-      <div data-si="cotejar_curp=si">
-        <article class="doc-revision" data-doc="curp" data-contexto="Clave Única de Registro de Población (CURP)">
-          <div class="doc-cabeza">
-            <h3 class="doc-titulo">Clave Única de Registro de Población (CURP)</h3>
-            <span class="estado estado-atencion" data-doc-estado>Por cotejar</span>
-          </div>
-          <p class="doc-archivo" data-doc-archivo></p>
-          <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="curp">Ver lo que cargó<span class="solo-lector">: Clave Única de Registro de Población (CURP)</span></button></p>
-          <fieldset class="grupo" data-campo="coincide_curp" data-requerido data-uso="Registrar si «Clave Única de Registro de Población (CURP)» que trae la persona coincide con el que cargó en línea.">
-            <legend class="etiqueta">¿El original es igual al que cargó?</legend>
-            <!-- autocomplete off: decisión de quien atiende; el navegador no tiene un valor que proponer. -->
-            <div class="opciones-lista opciones-en-linea">
-              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_curp" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, es igual</span></span></label>
-              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_curp" autocomplete="off" value="no"><span><span class="opcion-nombre">No es igual</span></span></label>
-            </div>
-          </fieldset>
-          <div class="campo" data-campo="diferencia_curp" data-requerido data-si="coincide_curp=no" data-uso="Decirle a la persona qué no coincidió de «Clave Única de Registro de Población (CURP)»; se le muestra tal cual (apd.documento.observacion).">
-            <label class="etiqueta" for="diferencia_curp">¿Qué no es igual? Lo que le diremos a la persona</label>
-            <!-- autocomplete off: texto de quien atiende. -->
-            <textarea class="control" id="diferencia_curp" name="diferencia_curp" rows="2" minlength="10" maxlength="400" autocomplete="off"></textarea>
           </div>
         </article>
       </div>

@@ -1,6 +1,6 @@
 {
   "formulario": "corregir.html",
-  "generado": "2026-10-17T19:04:46.151Z",
+  "generado": "2026-12-13T18:36:39.892Z",
   "campos": {
     "cargar_identificacion_oficial": {
       "etiqueta": "cargar_identificacion_oficial",
@@ -8,16 +8,6 @@
       "requerido": false,
       "sensible": false,
       "uso": "Pedir «Identificación oficial» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
-      "atributos": {
-        "auxiliar": ""
-      }
-    },
-    "cargar_curp": {
-      "etiqueta": "cargar_curp",
-      "tipo": "auxiliar",
-      "requerido": false,
-      "sensible": false,
-      "uso": "Pedir «Clave Única de Registro de Población (CURP)» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -95,35 +85,6 @@
       "condiciones": [
         {
           "campo": "cargar_identificacion_oficial",
-          "valores": [
-            "si"
-          ]
-        }
-      ]
-    },
-    "doc_curp": {
-      "etiqueta": "Clave Única de Registro de Población (CURP)",
-      "tipo": "archivos",
-      "requerido": true,
-      "sensible": true,
-      "uso": "Sustituir «Clave Única de Registro de Población (CURP)» por el que coincide con el que llevó a su cita.",
-      "finalidad": "Revisar que la persona cumple los requisitos de la acreditación.",
-      "atributos": {
-        "max": "1",
-        "extensiones": "pdf",
-        "mb": "5",
-        "nombreArchivo": "CURP"
-      },
-      "autocomplete": "off",
-      "si": {
-        "campo": "cargar_curp",
-        "valores": [
-          "si"
-        ]
-      },
-      "condiciones": [
-        {
-          "campo": "cargar_curp",
           "valores": [
             "si"
           ]

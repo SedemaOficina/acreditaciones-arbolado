@@ -1729,7 +1729,7 @@
    "resultado": "con_observaciones",
    "revisada_en": "2026-10-28T12:00:00-06:00",
    "solicitud_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
-   "observacion_general": "La CURP no está en el formato actualizado."
+   "observacion_general": "El comprobante de domicilio no se lee completo."
   },
   {
    "id": "167277e6-f4d4-4e4d-a014-a7e97f60bf15",
@@ -1737,7 +1737,7 @@
    "resultado": "con_observaciones",
    "revisada_en": "2026-11-03T12:00:00-06:00",
    "solicitud_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
-   "observacion_general": "La CURP corregida sigue sin el formato actualizado."
+   "observacion_general": "El comprobante de domicilio corregido tiene más de tres meses de antigüedad."
   },
   {
    "id": "50b554c1-a418-4d39-ae43-a6eaa0b00fb1",
@@ -1745,7 +1745,7 @@
    "resultado": "con_observaciones",
    "revisada_en": "2026-11-09T12:00:00-06:00",
    "solicitud_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
-   "observacion_general": "La CURP cargada es de otra persona."
+   "observacion_general": "El comprobante de domicilio cargado está a nombre de otra persona."
   },
   {
    "id": "600328e6-b172-45fd-a8d3-2687a7a0e84b",
@@ -2122,24 +2122,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "dc56ca56-7847-f16c-a2e3-cd603d4e15b4",
-   "estado": "aceptado",
-   "sha256": "545fe306357cdd03cf0d2484363efdf31d4fdf124063bb8674330fa384247e12",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-30T09:30:00-06:00",
-   "cargado_por": "persona54@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-12-02T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "033e10a6-2e84-417c-a810-42dcb6c3119b",
-   "tamano_bytes": 1215718,
-   "archivo_clave": "ficticio/033e10a6-2e84-417c-a810-42dcb6c3119b/curp-fcdc68872e.pdf",
-   "nombre_archivo": "CURP_DIEGO SIMULADO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "b83087b1-42dc-c2f6-01fc-ab5c8f24a29d",
    "estado": "aceptado",
    "sha256": "9a034081e54a00ed4177baf4a69704688b044023146e862720871e99188bd59d",
@@ -2192,24 +2174,6 @@
    "archivo_clave": "ficticio/06748579-e01c-4080-a173-626b3b627301/constancia_situacion_fiscal-076a270fff.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_HECTOR FICTICIO SIMULADO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "bab749bd-4b3b-cf72-f55b-85e2091baea4",
-   "estado": "aceptado",
-   "sha256": "7bb0dc143fdf4fe42ff7a16b0adb796546788fb20aa605a6e39880d12a12e600",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-10-27T09:30:00-06:00",
-   "cargado_por": "persona58@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-29T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "06748579-e01c-4080-a173-626b3b627301",
-   "tamano_bytes": 1157489,
-   "archivo_clave": "ficticio/06748579-e01c-4080-a173-626b3b627301/curp-eea5194f56.pdf",
-   "nombre_archivo": "CURP_HECTOR FICTICIO SIMULADO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "ea53750b-6423-4bff-a27f-084c5c70b4c4",
@@ -2284,24 +2248,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "9d3655a6-809b-ebb4-bf2e-a732d9e8cd86",
-   "estado": "aceptado",
-   "sha256": "dfb186f6cadb78380325ffb4fcb5ea7bbf3d0d73886af160fc142b5e026f3c33",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-30T09:30:00-06:00",
-   "cargado_por": "persona42@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-12-03T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "06b2e9bb-5af9-40cc-ac7b-2d82c273b1f6",
-   "tamano_bytes": 472854,
-   "archivo_clave": "ficticio/06b2e9bb-5af9-40cc-ac7b-2d82c273b1f6/curp-477f654254.pdf",
-   "nombre_archivo": "CURP_ROSA SIMULADO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "2bfe5718-ef62-4960-a600-f15f50b70c28",
    "estado": "aceptado",
    "sha256": "59343e2edb56da1708104b4aa86eb6cc9a722eb0a8fa9994f206dd77eba7b60a",
@@ -2372,24 +2318,6 @@
    "archivo_clave": "ficticio/07d4a6aa-a9dc-4a8d-ab9b-2d160ef88ab2/constancia_situacion_fiscal-584fa93f64.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_LUIS MUESTRA FICTICIO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "f9337019-263c-fbe9-3974-e4e60cd6214e",
-   "estado": "aceptado",
-   "sha256": "00dc62f60d07eeb487d0500e90c7d9fc60afe5e064eba874875da269062c671d",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-10-27T09:30:00-06:00",
-   "cargado_por": "persona62@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-29T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "07d4a6aa-a9dc-4a8d-ab9b-2d160ef88ab2",
-   "tamano_bytes": 435314,
-   "archivo_clave": "ficticio/07d4a6aa-a9dc-4a8d-ab9b-2d160ef88ab2/curp-3e5529d613.pdf",
-   "nombre_archivo": "CURP_LUIS MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "ea22bcd5-d04a-4c28-a9ab-6062a6a8c876",
@@ -2464,24 +2392,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "67f99e9d-48d4-b940-d269-17c7c1ebfc09",
-   "estado": "aceptado",
-   "sha256": "919d99efc7139bf2d490ae1cd8982a6b0ab4e7b62c4a57092d6b55d6f580e6e6",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-26T09:30:00-06:00",
-   "cargado_por": "persona14@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-27T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "0817c281-7552-418b-ae7e-bc65c9853c2a",
-   "tamano_bytes": 415606,
-   "archivo_clave": "ficticio/0817c281-7552-418b-ae7e-bc65c9853c2a/curp-398562eed9.pdf",
-   "nombre_archivo": "CURP_NESTOR MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "1dbe82f2-3732-494d-a7c7-6f4cbca825fb",
    "estado": "aceptado",
    "sha256": "d458aeb7467b4af477e63ec103181bcc72da9f0a725040dcec7b43b078d8be21",
@@ -2554,24 +2464,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "bdfe4200-6d8e-9761-6948-d55dabf04a75",
-   "estado": "aceptado",
-   "sha256": "00430efa4ca252c3a8d6c2365b803894e4eb572aca404bd97a68e9bd4af9aa6f",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-12-02T09:30:00-06:00",
-   "cargado_por": "persona45@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-12-07T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "08f41145-e95d-4477-a69b-4e77da0e9035",
-   "tamano_bytes": 1159451,
-   "archivo_clave": "ficticio/08f41145-e95d-4477-a69b-4e77da0e9035/curp-ef1fbaa6d8.pdf",
-   "nombre_archivo": "CURP_ULISES PRUEBA MODELO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "2730034e-80bf-c50e-765a-2dff0e066964",
    "estado": "aceptado",
    "sha256": "13fe5cea3e42bbf3cc2ba3f80972bc7776db84ecdb6ef3adc1e74d891e7c53bf",
@@ -2624,24 +2516,6 @@
    "archivo_clave": "ficticio/15b83ccb-c3b6-4643-a8cc-eab52e82f7c4/constancia_situacion_fiscal-b9768bfe1c.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_IRENE MODELO EJEMPLO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "7707a1ae-4e5c-6447-5840-acb3930c9023",
-   "estado": "aceptado",
-   "sha256": "ee42e6a7e1347e668e2e81d4e9c8dad9fd148914cf79f8fd83ab5b94914d0ff3",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-10-27T09:30:00-06:00",
-   "cargado_por": "persona59@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-29T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "15b83ccb-c3b6-4643-a8cc-eab52e82f7c4",
-   "tamano_bytes": 459178,
-   "archivo_clave": "ficticio/15b83ccb-c3b6-4643-a8cc-eab52e82f7c4/curp-4428a8f3e3.pdf",
-   "nombre_archivo": "CURP_IRENE MODELO EJEMPLO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "aecdf334-d3fe-4a06-af24-801896a96bfb",
@@ -2716,24 +2590,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "83b160c1-0006-b4b2-1fdb-674353c38ef8",
-   "estado": "aceptado",
-   "sha256": "e407f132d3ac8b60933880ffd3fba7dc024d7140e5a8d802933ea905ab86f27a",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-17T09:30:00-06:00",
-   "cargado_por": "persona56@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-19T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "17056b92-0473-4a4d-a14f-124cadf6f57f",
-   "tamano_bytes": 766440,
-   "archivo_clave": "ficticio/17056b92-0473-4a4d-a14f-124cadf6f57f/curp-8f2c808ec0.pdf",
-   "nombre_archivo": "CURP_FABIAN MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "f36d2b66-f595-5471-2cdb-e8985a15578e",
    "estado": "aceptado",
    "sha256": "edbc87e99c0d96e77253662598d52c255cf7f0018a2af9c7ece1e0b057a8d1de",
@@ -2788,24 +2644,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "7222c8ee-6b9f-5a96-ed41-6e3705cd5ade",
-   "estado": "aceptado",
-   "sha256": "0ac9f9126f0907859e349d408161b737286a356225d55e02fe8f3bbf583c6e82",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-26T09:30:00-06:00",
-   "cargado_por": "persona52@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-28T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "1c7d9bf5-f37a-4dd9-adf6-b315af8f9b9f",
-   "tamano_bytes": 421104,
-   "archivo_clave": "ficticio/1c7d9bf5-f37a-4dd9-adf6-b315af8f9b9f/curp-3add02f987.pdf",
-   "nombre_archivo": "CURP_BRUNO FICTICIO SIMULADO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "30cdb4b5-6d37-7fb6-0559-90964c14c93b",
    "estado": "aceptado",
    "sha256": "337823d1af95fac7376f96927302add04d4e11a748735faac66b5dc856035770",
@@ -2858,24 +2696,6 @@
    "archivo_clave": "ficticio/241d2caa-9f29-4006-ae59-f6e8f594208e/constancia_situacion_fiscal-bea8d6e20c.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_JORGE FICTICIO SIMULADO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "b604b504-7dfc-ac25-3c21-91f3029df91c",
-   "estado": "aceptado",
-   "sha256": "6aa465934f448d042e96f5e36a14da7d72597477b6cc87532d96eda61f662b25",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-28T09:30:00-06:00",
-   "cargado_por": "persona10@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-07T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "241d2caa-9f29-4006-ae59-f6e8f594208e",
-   "tamano_bytes": 267492,
-   "archivo_clave": "ficticio/241d2caa-9f29-4006-ae59-f6e8f594208e/curp-155c4fc6d8.pdf",
-   "nombre_archivo": "CURP_JORGE FICTICIO SIMULADO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "97740807-c048-407f-aa0d-ddad297a4495",
@@ -2950,24 +2770,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "8d0d02ad-609a-6869-71d0-65ef7b62b6a3",
-   "estado": "aceptado",
-   "sha256": "edea2b83ea7f32e93215c6a41f44c8079c0bc01162dbbb44016755dffa06954c",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-28T09:30:00-06:00",
-   "cargado_por": "persona04@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-07T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "2cf233d2-9822-4810-a51a-92a7db05352d",
-   "tamano_bytes": 990250,
-   "archivo_clave": "ficticio/2cf233d2-9822-4810-a51a-92a7db05352d/curp-c5d0acd86f.pdf",
-   "nombre_archivo": "CURP_MARIA DE LOS ANGELES GUADALUPE EJEMPLO-MUESTRA DE LA PRUEBA Y FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "3b88bfc9-9e53-4551-a530-7eaad0361555",
    "estado": "aceptado",
    "sha256": "d76a771613591358a268e32f5870c2d0c9af99d86bd91769f2f1b9aef21fe23d",
@@ -3038,24 +2840,6 @@
    "archivo_clave": "ficticio/2e6962df-6c5e-4334-ada1-77e8a4d88118/constancia_situacion_fiscal-0975774b8b.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_ELENA MODELO EJEMPLO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "d29c45d3-a3eb-67a1-deca-5bb42a43cf33",
-   "estado": "aceptado",
-   "sha256": "8cf914d992455d633131e532282f803a5982a12db47c24d1a3d320c28b94c3d0",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-28T09:30:00-06:00",
-   "cargado_por": "persona05@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-07T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "2e6962df-6c5e-4334-ada1-77e8a4d88118",
-   "tamano_bytes": 320825,
-   "archivo_clave": "ficticio/2e6962df-6c5e-4334-ada1-77e8a4d88118/curp-2261910b66.pdf",
-   "nombre_archivo": "CURP_ELENA MODELO EJEMPLO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "1465ea9a-0be2-4dee-acca-fc15686c9464",
@@ -3130,24 +2914,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "6edac7f3-cddf-3c57-9317-a8cd1c1a9335",
-   "estado": "aceptado",
-   "sha256": "cfcbc2ed04c87569b73a1c7218f202ba6bb10ea2eaa6fb77111de02f2129b777",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-16T09:30:00-06:00",
-   "cargado_por": "persona31@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-20T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "37da0097-0e62-473a-a81a-a37eee0a71b0",
-   "tamano_bytes": 1038066,
-   "archivo_clave": "ficticio/37da0097-0e62-473a-a81a-a37eee0a71b0/curp-d17d26f64b.pdf",
-   "nombre_archivo": "CURP_FABIAN EJEMPLO PRUEBA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "7f574003-ffb1-4f56-a67e-d7afd22ab3bf",
    "estado": "aceptado",
    "sha256": "e402b5bbbdb6e34ba1cb246f3197c6bd7c9d7ddfd85c7e45297cc1bf41db2edb",
@@ -3218,24 +2984,6 @@
    "archivo_clave": "ficticio/3beaf588-0e51-4066-abfe-82494dbfb48b/constancia_situacion_fiscal-1808ec6f46.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_KARLA SIMULADO MUESTRA.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "428b3a12-5034-8d28-e593-cd6b8442392c",
-   "estado": "aceptado",
-   "sha256": "38fd3482a1d61e69a700c9bf349611134e48626f77ba3086628b253f87f0c174",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-23T09:30:00-06:00",
-   "cargado_por": "persona36@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-26T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "3beaf588-0e51-4066-abfe-82494dbfb48b",
-   "tamano_bytes": 1096433,
-   "archivo_clave": "ficticio/3beaf588-0e51-4066-abfe-82494dbfb48b/curp-dfbd12d17e.pdf",
-   "nombre_archivo": "CURP_KARLA SIMULADO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "41bd96b9-7391-4484-aa53-9e52e154f2fb",
@@ -3310,24 +3058,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "d5fd9639-9851-935a-656c-40a48aca62a2",
-   "estado": "aceptado",
-   "sha256": "f1f583110fe0762bcbf56ae6efbc6ce13131ed6f185a0bbf4eea02251fb10e8a",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-23T09:30:00-06:00",
-   "cargado_por": "persona35@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-26T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "3d41b571-ec44-49a4-a71d-25d0bfcb1b8e",
-   "tamano_bytes": 523828,
-   "archivo_clave": "ficticio/3d41b571-ec44-49a4-a71d-25d0bfcb1b8e/curp-53f14cc646.pdf",
-   "nombre_archivo": "CURP_JORGE MODELO EJEMPLO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "45b75f53-21aa-478c-af0d-47aa5bff4027",
    "estado": "aceptado",
    "sha256": "143b775d25725eaae14c852dea44f3eeb28c089a22493e17a71afbe657f2f7d8",
@@ -3398,24 +3128,6 @@
    "archivo_clave": "ficticio/40667225-9eca-40ea-af57-1873c1fbb62f/constancia_situacion_fiscal-09baaf13f6.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_HECTOR MUESTRA FICTICIO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "1cb5ff4b-fb0d-f61c-c229-85eb605b79a9",
-   "estado": "aceptado",
-   "sha256": "bd4b259ab0603eaa1d2bf36e3811b7227d859993245aeb4c060c7d75bab90e56",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-28T09:30:00-06:00",
-   "cargado_por": "persona08@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-01T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "40667225-9eca-40ea-af57-1873c1fbb62f",
-   "tamano_bytes": 207205,
-   "archivo_clave": "ficticio/40667225-9eca-40ea-af57-1873c1fbb62f/curp-06a4590860.pdf",
-   "nombre_archivo": "CURP_HECTOR MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "29b39128-7a96-46dc-adeb-e88bdfcdbad4",
@@ -3508,24 +3220,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "329742b8-340e-d166-f777-57fbb2e4afd2",
-   "estado": "aceptado",
-   "sha256": "b6a99f5d34d585438c9be6dc5570985c30ed00fecf903c354a8c691030aee3f8",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-12-02T09:30:00-06:00",
-   "cargado_por": "persona15@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-12-02T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "40ec133d-5a02-4018-a95b-fd3adbb8d7b2",
-   "tamano_bytes": 532193,
-   "archivo_clave": "ficticio/40ec133d-5a02-4018-a95b-fd3adbb8d7b2/curp-55fc1e7189.pdf",
-   "nombre_archivo": "CURP_JUAN EJEMPLO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "e9699dde-253e-4c88-a157-e039eac90b05",
    "estado": "aceptado",
    "sha256": "f7be4e1ffa8737e9d881886971d279ad0d026add521c39995afa3d91210d699b",
@@ -3598,24 +3292,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "b2f0f1b0-2eba-2048-fb28-6f2e9d455684",
-   "estado": "aceptado",
-   "sha256": "94fba566b6ce32ab4938ca15e3111c12c208b96ae420ae14d80d3d2248583df5",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-16T09:30:00-06:00",
-   "cargado_por": "persona28@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-20T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "44408b1a-8a06-45a0-a93b-892046106e75",
-   "tamano_bytes": 613424,
-   "archivo_clave": "ficticio/44408b1a-8a06-45a0-a93b-892046106e75/curp-69d1049459.pdf",
-   "nombre_archivo": "CURP_CARLA FICTICIO SIMULADO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "b808af6d-2c17-4499-a2f6-90a1c04d3e29",
    "estado": "aceptado",
    "sha256": "a4d5cb53640cf6e7597209b47bf1a6b2d4ca16c1849b863808a28ae660d64c90",
@@ -3686,24 +3362,6 @@
    "archivo_clave": "ficticio/45ec195a-99d1-45c5-a54c-edcf60fa832a/constancia_situacion_fiscal-c4835b9a49.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_ELENA SIMULADO MUESTRA.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "11056e7c-2da9-f48b-c18d-dc2244bd6b46",
-   "estado": "aceptado",
-   "sha256": "93b440c9a22976afc0b705d5c5712497d18da68e15aacd9d48bbb364d4cf33e5",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-16T09:30:00-06:00",
-   "cargado_por": "persona30@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-20T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "45ec195a-99d1-45c5-a54c-edcf60fa832a",
-   "tamano_bytes": 837207,
-   "archivo_clave": "ficticio/45ec195a-99d1-45c5-a54c-edcf60fa832a/curp-a073776a9a.pdf",
-   "nombre_archivo": "CURP_ELENA SIMULADO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "10e98ddd-eef9-4ded-a809-8a0178ae5289",
@@ -3794,24 +3452,6 @@
    "archivo_clave": "ficticio/4f024511-6131-4de3-adc7-53295f3154bc/constancia_situacion_fiscal-ffbfaef555.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_IRENE PRUEBA MODELO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "e4f816f8-ec25-948e-6849-d0b03b10b2cd",
-   "estado": "aceptado",
-   "sha256": "238de6a1ed17ac2c38649e634ae437b81868e366b14c57da6b601c93febe5e99",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-28T09:30:00-06:00",
-   "cargado_por": "persona09@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-07T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "4f024511-6131-4de3-adc7-53295f3154bc",
-   "tamano_bytes": 872194,
-   "archivo_clave": "ficticio/4f024511-6131-4de3-adc7-53295f3154bc/curp-a8fe2ee961.pdf",
-   "nombre_archivo": "CURP_IRENE PRUEBA MODELO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "45ee0e8f-449a-4734-aa84-496a120de854",
@@ -3922,24 +3562,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "4032e54b-a455-aec4-b4c9-ce5f58b07a55",
-   "estado": "aceptado",
-   "sha256": "cfe122c52feb511d95baf0ba655788fb80c657cece4dc2914e803b3bdeed8508",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-28T09:30:00-06:00",
-   "cargado_por": "persona06@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-07T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "5687c62e-b19c-4470-a017-98e1749fa2a6",
-   "tamano_bytes": 1134096,
-   "archivo_clave": "ficticio/5687c62e-b19c-4470-a017-98e1749fa2a6/curp-e8ef083357.pdf",
-   "nombre_archivo": "CURP_FABIAN SIMULADO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "309eea6e-330b-4b81-aff1-b32b8eab4089",
    "estado": "aceptado",
    "sha256": "09bff4d73c93c9154e2a602fda6d12f5346f8a497fe5d88076bfe79f4cffae14",
@@ -3995,14 +3617,14 @@
   },
   {
    "id": "d902bcdc-e25a-5ef9-3841-0e24e3087821",
-   "estado": "aceptado",
+   "estado": "con_observacion",
    "sha256": "281baec6282a360d0b05bdc9dd1bac403a0fa10ddb8a48919ed197d60982499e",
-   "vigente": true,
+   "vigente": false,
    "requisito": "comprobante_domicilio",
    "tipo_mime": "application/pdf",
    "cargado_en": "2026-10-26T09:30:00-06:00",
    "cargado_por": "persona75@ejemplo.local",
-   "observacion": "",
+   "observacion": "El comprobante de domicilio no se lee completo.",
    "revisado_en": "2026-10-28T12:00:00-06:00",
    "revisado_por": "revision.ficticia",
    "solicitud_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
@@ -4010,6 +3632,42 @@
    "archivo_clave": "ficticio/56a5e924-db23-47c1-ad4b-094c7343c163/comprobante_domicilio-0f774e58d4.pdf",
    "nombre_archivo": "COMPROBANTE DE DOMICILIO_ZACARIAS PRUEBA MODELO.pdf",
    "nombre_original": "comprobante_domicilio.pdf"
+  },
+  {
+   "id": "707d15ed-d8a4-4dfc-a09e-f81855c3149c",
+   "estado": "con_observacion",
+   "sha256": "c987d15de2243ea0e84d80dac8d453e95d49fec835e7de5891619ed045a4b7f2",
+   "vigente": false,
+   "requisito": "comprobante_domicilio",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-10-30T18:00:00-06:00",
+   "cargado_por": "persona75@ejemplo.local",
+   "observacion": "El comprobante de domicilio corregido tiene más de tres meses de antigüedad.",
+   "revisado_en": "2026-11-03T12:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
+   "tamano_bytes": 642118,
+   "archivo_clave": "ficticio/56a5e924-db23-47c1-ad4b-094c7343c163/comprobante_domicilio-v2.pdf",
+   "nombre_archivo": "COMPROBANTE DE DOMICILIO_ZACARIAS PRUEBA MODELO.pdf",
+   "nombre_original": "comprobante_domicilio-corregido.pdf"
+  },
+  {
+   "id": "0288e2f0-341c-4fb0-ab7f-55fd2a2c0fa7",
+   "estado": "con_observacion",
+   "sha256": "a2c92aa758da305c0b12903cbb7502346c719eb8bbb9295dd8b349cdb0aee004",
+   "vigente": true,
+   "requisito": "comprobante_domicilio",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-05T18:00:00-06:00",
+   "cargado_por": "persona75@ejemplo.local",
+   "observacion": "El comprobante de domicilio cargado está a nombre de otra persona.",
+   "revisado_en": "2026-11-09T12:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
+   "tamano_bytes": 642118,
+   "archivo_clave": "ficticio/56a5e924-db23-47c1-ad4b-094c7343c163/comprobante_domicilio-v3.pdf",
+   "nombre_archivo": "COMPROBANTE DE DOMICILIO_ZACARIAS PRUEBA MODELO.pdf",
+   "nombre_original": "comprobante_domicilio-corregido.pdf"
   },
   {
    "id": "154f02dd-6867-5ffa-9282-d82d7f36aac5",
@@ -4028,60 +3686,6 @@
    "archivo_clave": "ficticio/56a5e924-db23-47c1-ad4b-094c7343c163/constancia_situacion_fiscal-c5ae334f52.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_ZACARIAS PRUEBA MODELO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "f7e23c47-5251-ed1f-1fd5-342d5c03d55b",
-   "estado": "con_observacion",
-   "sha256": "691fa502e11fbdd2282578c3c7b21c4029872ffab926c0b6831fe5ffb5574296",
-   "vigente": false,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-10-26T09:30:00-06:00",
-   "cargado_por": "persona75@ejemplo.local",
-   "observacion": "La CURP no está en el formato actualizado.",
-   "revisado_en": "2026-10-28T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
-   "tamano_bytes": 289693,
-   "archivo_clave": "ficticio/56a5e924-db23-47c1-ad4b-094c7343c163/curp-1ac7d201d8.pdf",
-   "nombre_archivo": "CURP_ZACARIAS PRUEBA MODELO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
-   "id": "683a8939-38b6-4ac2-a4d9-6682ff922472",
-   "estado": "con_observacion",
-   "sha256": "09f83c17e36f5be43901035f61bf425f6556eb35083c8fa764407adb796df3e6",
-   "vigente": false,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-10-30T18:00:00-06:00",
-   "cargado_por": "persona75@ejemplo.local",
-   "observacion": "La CURP corregida sigue sin el formato actualizado.",
-   "revisado_en": "2026-11-03T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
-   "tamano_bytes": 642118,
-   "archivo_clave": "ficticio/56a5e924-db23-47c1-ad4b-094c7343c163/curp-v2.pdf",
-   "nombre_archivo": "CURP_ZACARIAS PRUEBA MODELO.pdf",
-   "nombre_original": "curp-corregido.pdf"
-  },
-  {
-   "id": "e0da0dd0-3a38-46c3-a33c-5705a524777a",
-   "estado": "con_observacion",
-   "sha256": "77f0a8c63ce187c7b0d4e2f44620c0ed604d58fb1d399aa31f54dfdb0c0c6e07",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-05T18:00:00-06:00",
-   "cargado_por": "persona75@ejemplo.local",
-   "observacion": "La CURP cargada es de otra persona.",
-   "revisado_en": "2026-11-09T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
-   "tamano_bytes": 642118,
-   "archivo_clave": "ficticio/56a5e924-db23-47c1-ad4b-094c7343c163/curp-v3.pdf",
-   "nombre_archivo": "CURP_ZACARIAS PRUEBA MODELO.pdf",
-   "nombre_original": "curp-corregido.pdf"
   },
   {
    "id": "e590efa4-0eaf-e3f6-ab7c-82af1c6283b8",
@@ -4136,24 +3740,6 @@
    "archivo_clave": "ficticio/6d5c9b69-28df-4e2b-abba-9e330889bf08/constancia_situacion_fiscal-f3b9ea0bd3.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_BRUNO PRUEBA MODELO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "779e3a7f-d8c5-b74f-6fad-9c58d0ee2ece",
-   "estado": "aceptado",
-   "sha256": "f300cf74acec6be5f1c06143182f8a26e346e9cf87d58549bbff537710be8cbb",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-16T09:30:00-06:00",
-   "cargado_por": "persona27@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-20T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "6d5c9b69-28df-4e2b-abba-9e330889bf08",
-   "tamano_bytes": 374535,
-   "archivo_clave": "ficticio/6d5c9b69-28df-4e2b-abba-9e330889bf08/curp-2f7e7fff00.pdf",
-   "nombre_archivo": "CURP_BRUNO PRUEBA MODELO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "fedc43a6-83ac-4f04-ab56-53b5bf723cbc",
@@ -4228,24 +3814,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "f8712b7e-5e9a-4728-935a-63aa73120faf",
-   "estado": "aceptado",
-   "sha256": "2a5652d9cf1114205e27ddef12b4e50552ac002cff55d907fd5781ee8651f67a",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-16T09:30:00-06:00",
-   "cargado_por": "persona33@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-20T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "7165b2ea-a3c8-4b4a-acad-e6bc737f7c46",
-   "tamano_bytes": 869388,
-   "archivo_clave": "ficticio/7165b2ea-a3c8-4b4a-acad-e6bc737f7c46/curp-a84ec5b82a.pdf",
-   "nombre_archivo": "CURP_HECTOR PRUEBA MODELO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "408c9f2e-440c-4ca4-a58c-2277a42740d9",
    "estado": "aceptado",
    "sha256": "8fd24d5a8eeb1ea3483addcd10af9f24164044010bfd730c7373855521577dd5",
@@ -4298,24 +3866,6 @@
    "archivo_clave": "ficticio/72567ac6-fd71-49e9-a7b8-87b2cea78778/comprobante_domicilio-d492e42392.pdf",
    "nombre_archivo": "COMPROBANTE DE DOMICILIO_OLGA FICTICIO SIMULADO.pdf",
    "nombre_original": "comprobante_domicilio.pdf"
-  },
-  {
-   "id": "83750a09-0dd5-fbb3-2d76-ca4e53ca5468",
-   "estado": "aceptado",
-   "sha256": "1f4e28b8ec669021fcd2fe0d828c031866e13d43a95fe9eb770852cb887cd3ab",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-30T09:30:00-06:00",
-   "cargado_por": "persona40@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-05T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "72567ac6-fd71-49e9-a7b8-87b2cea78778",
-   "tamano_bytes": 412474,
-   "archivo_clave": "ficticio/72567ac6-fd71-49e9-a7b8-87b2cea78778/curp-38c1a9fb94.pdf",
-   "nombre_archivo": "CURP_OLGA FICTICIO SIMULADO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "b052bc4e-2896-45bd-a789-f0feea817ff8",
@@ -4388,24 +3938,6 @@
    "archivo_clave": "ficticio/77aee22e-f6b4-4bdb-ac87-af52c1b44786/constancia_situacion_fiscal-8d7230bab3.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_KARLA EJEMPLO PRUEBA.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "8d62ff51-04f5-b09a-c4ac-a59421e8af70",
-   "estado": "aceptado",
-   "sha256": "f110c79971fbaaa69720acb96a00063223933f087b457776ddca0bb6d5f837ce",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-10-27T09:30:00-06:00",
-   "cargado_por": "persona61@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-29T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "77aee22e-f6b4-4bdb-ac87-af52c1b44786",
-   "tamano_bytes": 740707,
-   "archivo_clave": "ficticio/77aee22e-f6b4-4bdb-ac87-af52c1b44786/curp-88e43177e9.pdf",
-   "nombre_archivo": "CURP_KARLA EJEMPLO PRUEBA.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "28e6d5df-1e9a-4e3b-a88b-d202a989d706",
@@ -4516,24 +4048,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "153f8069-34cc-1ba6-ca73-4c819483455b",
-   "estado": "aceptado",
-   "sha256": "97f1f3aee88d945e6bfaa7c7c17be75a95da74e5afa90c1c5f294c3a2847ed5e",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-12-01T09:30:00-06:00",
-   "cargado_por": "persona21@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-12-03T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "7805290c-7228-47d0-a4ca-27cdcd315311",
-   "tamano_bytes": 279302,
-   "archivo_clave": "ficticio/7805290c-7228-47d0-a4ca-27cdcd315311/curp-183e6942a2.pdf",
-   "nombre_archivo": "CURP_VALERIA PRUEBA MODELO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "39ec5b29-446b-6b94-7c12-b51e89a7e655",
    "estado": "aceptado",
    "sha256": "69bbeec1ba681e2fa26c2c6c07b67c1b334d68f5da829a3ce7809c0adeec0a7b",
@@ -4642,24 +4156,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "c675ff39-705e-4845-a9f0-b7ae13c3d253",
-   "estado": "aceptado",
-   "sha256": "fbf1090501e6cf65417d4894dc6be6314f6bb7bebc06da8d5894de67d25836a8",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-28T09:30:00-06:00",
-   "cargado_por": "persona03@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-01T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "7b7f0039-8490-4d6a-a1d6-7d410e52356a",
-   "tamano_bytes": 314101,
-   "archivo_clave": "ficticio/7b7f0039-8490-4d6a-a1d6-7d410e52356a/curp-20bd5468ec.pdf",
-   "nombre_archivo": "CURP_CARLA PRUEBA MODELO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "fc6fa793-e280-484f-a64b-1eaaf98fbc64",
    "estado": "aceptado",
    "sha256": "43f4d351bee9dfb0e67b50d429ae0c0ac8b51012852a5796d84cab1c103b6481",
@@ -4750,24 +4246,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "8e0e4bf1-8492-dd48-f72f-5e539b6ee618",
-   "estado": "aceptado",
-   "sha256": "7e6d81236121190db82ba2c3dddfa88323275ce5c3247710f62c63eef660f5e2",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-16T09:30:00-06:00",
-   "cargado_por": "persona23@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-20T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "7c06d08a-e6ab-421b-ab0b-b19e81fb40a9",
-   "tamano_bytes": 284149,
-   "archivo_clave": "ficticio/7c06d08a-e6ab-421b-ab0b-b19e81fb40a9/curp-196d5f50dd.pdf",
-   "nombre_archivo": "CURP_XIMENA MODELO EJEMPLO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "9cdf9c10-2e9d-4815-a1ba-bb1f39fd7a25",
    "estado": "aceptado",
    "sha256": "bf895c45d3651e4c2eb3669c3524e3ef27835405732fd1b99b03cb50611d02bf",
@@ -4838,24 +4316,6 @@
    "archivo_clave": "ficticio/862317b0-b00f-479c-a846-8aa5d454502e/constancia_situacion_fiscal-1755c4f2d7.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_NESTOR PRUEBA MODELO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "8e796223-7a5b-35a5-060d-fb0d20e06f6d",
-   "estado": "aceptado",
-   "sha256": "91bc37e17f864605cf8ede5247597685eb2c62092541d9aae0fb07f0347f302a",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-23T09:30:00-06:00",
-   "cargado_por": "persona39@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-26T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "862317b0-b00f-479c-a846-8aa5d454502e",
-   "tamano_bytes": 519234,
-   "archivo_clave": "ficticio/862317b0-b00f-479c-a846-8aa5d454502e/curp-52d22c6cdb.pdf",
-   "nombre_archivo": "CURP_NESTOR PRUEBA MODELO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "a9e8b965-9dc8-49e3-a5ec-bc42e77ee685",
@@ -4930,24 +4390,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "63905451-86c8-842b-e18d-b821581d7a59",
-   "estado": "pendiente",
-   "sha256": "5df099372e1e03e8103535a598d3c6d4fabd96ca25e316f16e9e12359edd5814",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-12-08T09:30:00-06:00",
-   "cargado_por": "persona16@ejemplo.local",
-   "observacion": "",
-   "revisado_en": null,
-   "revisado_por": null,
-   "solicitud_id": "86c0c0b0-3b0c-448a-ae65-f14d95569634",
-   "tamano_bytes": 439487,
-   "archivo_clave": "ficticio/86c0c0b0-3b0c-448a-ae65-f14d95569634/curp-3f59ff46fa.pdf",
-   "nombre_archivo": "CURP_PABLO FICTICIO SIMULADO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "9b8271f5-9402-9834-11cb-924b38aa0b59",
    "estado": "pendiente",
    "sha256": "98674a950edb6d011cf3bdcb2a3b18a5bc9cc15a3b6b4992cc37a52abe20d856",
@@ -5000,24 +4442,6 @@
    "archivo_clave": "ficticio/878eecbd-db6f-42a6-a453-538554e90c94/constancia_situacion_fiscal-01991df2be.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_IRENE FICTICIO SIMULADO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "cdd3f986-7f9a-c7e5-2be6-7380c1d3909e",
-   "estado": "aceptado",
-   "sha256": "453b203416fe9eed511b6958641e8d929d85df8c4b85d51d10a509205f137dda",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-23T09:30:00-06:00",
-   "cargado_por": "persona34@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-26T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "878eecbd-db6f-42a6-a453-538554e90c94",
-   "tamano_bytes": 548062,
-   "archivo_clave": "ficticio/878eecbd-db6f-42a6-a453-538554e90c94/curp-59dbe279a1.pdf",
-   "nombre_archivo": "CURP_IRENE FICTICIO SIMULADO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "edf0c6d5-7bb8-4bb1-a1b4-896d1fd28abc",
@@ -5090,24 +4514,6 @@
    "archivo_clave": "ficticio/895fb21e-97ce-4fb4-ab3b-7dee77617baa/constancia_situacion_fiscal-7b9d9695a2.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_ANA MUESTRA FICTICIO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "d927a88d-7d59-c03b-d00c-af7772118c9c",
-   "estado": "aceptado",
-   "sha256": "fc5ac5083a9e1c0786c90528f814ff39d002dde620ce4cfa6a204a261db3aa34",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-16T09:30:00-06:00",
-   "cargado_por": "persona26@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-20T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "895fb21e-97ce-4fb4-ab3b-7dee77617baa",
-   "tamano_bytes": 722909,
-   "archivo_clave": "ficticio/895fb21e-97ce-4fb4-ab3b-7dee77617baa/curp-848bd8597c.pdf",
-   "nombre_archivo": "CURP_ANA MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "84ea4fd8-24ba-4000-abc3-18edcbca78e0",
@@ -5198,24 +4604,6 @@
    "archivo_clave": "ficticio/8c6f2e74-cdb4-4211-a15d-725ae6118989/constancia_situacion_fiscal-ab00b17cf9.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_ANA EJEMPLO PRUEBA.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "ffc4e9f2-a621-468a-4eda-da1045d4a036",
-   "estado": "aceptado",
-   "sha256": "3d669ef2eb7ae8320929c807e334cc2414357e8163868a775a54d5988801897a",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-28T09:30:00-06:00",
-   "cargado_por": "persona01@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-07T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "8c6f2e74-cdb4-4211-a15d-725ae6118989",
-   "tamano_bytes": 1123072,
-   "archivo_clave": "ficticio/8c6f2e74-cdb4-4211-a15d-725ae6118989/curp-e63e0b3585.pdf",
-   "nombre_archivo": "CURP_ANA EJEMPLO PRUEBA.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "289039f9-00da-4920-a085-96a3c6789572",
@@ -5344,24 +4732,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "a1f626a7-9029-fdb0-1849-31d2221e450c",
-   "estado": "pendiente",
-   "sha256": "453fbee030a874279921954d6f59e06da24dce0ca72195034d62e321f0566f6e",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-12-05T09:30:00-06:00",
-   "cargado_por": "persona22@ejemplo.local",
-   "observacion": "",
-   "revisado_en": null,
-   "revisado_por": null,
-   "solicitud_id": "8c8f6104-d2b1-4d1e-ad90-f3bbdcc8046e",
-   "tamano_bytes": 747089,
-   "archivo_clave": "ficticio/8c8f6104-d2b1-4d1e-ad90-f3bbdcc8046e/curp-8a7310fd67.pdf",
-   "nombre_archivo": "CURP_WENDY FICTICIO SIMULADO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "f6cad72f-1f4e-b3d8-3699-298ad73da531",
    "estado": "pendiente",
    "sha256": "8e3893f87212318b6f40361abae3b56da6650b841ea37341f86390d12b40c09a",
@@ -5434,24 +4804,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "c6af2677-dd31-035c-e705-42e30451dcda",
-   "estado": "aceptado",
-   "sha256": "2ae8a10d9ef93215e51e2c3a872d27e1e59343422e17140fc6344200baf018f8",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-10-27T09:30:00-06:00",
-   "cargado_por": "persona47@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-29T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "8e6df1a2-b0c3-4593-a568-89f6bb92ba71",
-   "tamano_bytes": 216224,
-   "archivo_clave": "ficticio/8e6df1a2-b0c3-4593-a568-89f6bb92ba71/curp-08d806d7c4.pdf",
-   "nombre_archivo": "CURP_WENDY MODELO EJEMPLO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "c60f18d6-612a-480a-67a6-ff13fadb306a",
    "estado": "aceptado",
    "sha256": "8663b168aeb3b3b0d9e0bc5d4217721d6058af5391614d30a4152e58ae25a881",
@@ -5504,24 +4856,6 @@
    "archivo_clave": "ficticio/8fafa213-b04e-42ba-a953-730932001632/constancia_situacion_fiscal-ad2a75a7c5.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_ZACARIAS EJEMPLO PRUEBA.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "1011c3a0-3c25-1767-d6d6-ab284dc964bb",
-   "estado": "aceptado",
-   "sha256": "9b0ad8405e50d54b25be1a87ce68f0b32aac10eaeeeb9eb8a2ef3cb0c2851f20",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-16T09:30:00-06:00",
-   "cargado_por": "persona25@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-20T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "8fafa213-b04e-42ba-a953-730932001632",
-   "tamano_bytes": 710037,
-   "archivo_clave": "ficticio/8fafa213-b04e-42ba-a953-730932001632/curp-81675dc822.pdf",
-   "nombre_archivo": "CURP_ZACARIAS EJEMPLO PRUEBA.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "6953a787-f96c-4122-ab23-6fbce0f82e4b",
@@ -5614,24 +4948,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "fee75ae8-bade-19a9-d467-13524825ef53",
-   "estado": "aceptado",
-   "sha256": "569d9691d9e90444c517337389cb150e601d8d309253026c81f1db3bdbf478a4",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-09T09:30:00-06:00",
-   "cargado_por": "persona73@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-11T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "90586261-c297-4bbb-a26e-f4996813ca79",
-   "tamano_bytes": 639771,
-   "archivo_clave": "ficticio/90586261-c297-4bbb-a26e-f4996813ca79/curp-703fb9260e.pdf",
-   "nombre_archivo": "CURP_XIMENA EJEMPLO PRUEBA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "5278fa77-77c9-8514-311e-35911d34d6e6",
    "estado": "aceptado",
    "sha256": "090822dce329c3f664fbb164606aa73c315e89dd86345903d7f95386ed93407c",
@@ -5702,24 +5018,6 @@
    "archivo_clave": "ficticio/94f1487a-3e47-4361-a972-7555eba72d13/constancia_situacion_fiscal-88ce9b6106.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_BRUNO MUESTRA FICTICIO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "64f006fa-e1c8-4004-8c01-6e18e1d01262",
-   "estado": "aceptado",
-   "sha256": "6c87e1b687be24a54c5a357bf17ce399d62a19b0349a3b697bcf4cae54f07573",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-28T09:30:00-06:00",
-   "cargado_por": "persona02@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-07T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "94f1487a-3e47-4361-a972-7555eba72d13",
-   "tamano_bytes": 803051,
-   "archivo_clave": "ficticio/94f1487a-3e47-4361-a972-7555eba72d13/curp-981cbb7610.pdf",
-   "nombre_archivo": "CURP_BRUNO MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "130f4cdf-4dba-4825-ac87-f8c9e3b0dba8",
@@ -5812,24 +5110,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "871abe40-aefa-2c21-68aa-30f7434c1760",
-   "estado": "aceptado",
-   "sha256": "e10dcf8007521f15e5c71c7f54163dec1e499e65f000c0274d7f742cb3dd8781",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-12-01T09:30:00-06:00",
-   "cargado_por": "persona44@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-12-04T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "954ade18-45da-43d9-af50-52758ce4030d",
-   "tamano_bytes": 436298,
-   "archivo_clave": "ficticio/954ade18-45da-43d9-af50-52758ce4030d/curp-3e92ae7ad5.pdf",
-   "nombre_archivo": "CURP_TERESA MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "f3668483-cfd4-70ce-1212-b3365c5eaef4",
    "estado": "aceptado",
    "sha256": "5d4c977b3714f1c96a0d970b66e47c45114cdd269b1aa5d31ce50ccc10618b48",
@@ -5884,24 +5164,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "ab23ae97-d9a7-a111-228e-1239e340e28f",
-   "estado": "aceptado",
-   "sha256": "570dad61a31a514c20e2cc32d2d0d7ffafac7a49557e492d6b657b07d3cf7a17",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-14T09:30:00-06:00",
-   "cargado_por": "persona48@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-09-17T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "959f8f5b-6496-475b-a7e5-6b3002a74788",
-   "tamano_bytes": 867298,
-   "archivo_clave": "ficticio/959f8f5b-6496-475b-a7e5-6b3002a74788/curp-a7cc29babc.pdf",
-   "nombre_archivo": "CURP_XIMENA SIMULADO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "5b2ba54a-ea49-55b1-d6d5-485af7e18ee4",
    "estado": "con_observacion",
    "sha256": "382c54bfce2b561f03f9b9ba1e6c39fc849e0aa75775112984ffef4944150bb7",
@@ -5954,24 +5216,6 @@
    "archivo_clave": "ficticio/98274f08-5acc-4b52-aa9b-d9770ef58e49/constancia_situacion_fiscal-4b6efb9f57.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_VALERIA FICTICIO SIMULADO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "0cafe535-a578-7b75-9109-2b34db06c67f",
-   "estado": "pendiente",
-   "sha256": "f5c0f296a154508c65f128f76b7ee621843438feb48d390cc18418a9b93da4fb",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-12-09T09:30:00-06:00",
-   "cargado_por": "persona46@ejemplo.local",
-   "observacion": "",
-   "revisado_en": null,
-   "revisado_por": null,
-   "solicitud_id": "98274f08-5acc-4b52-aa9b-d9770ef58e49",
-   "tamano_bytes": 761860,
-   "archivo_clave": "ficticio/98274f08-5acc-4b52-aa9b-d9770ef58e49/curp-8e0e4a0198.pdf",
-   "nombre_archivo": "CURP_VALERIA FICTICIO SIMULADO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "a39dfc29-06c6-fea8-8da9-15f81e2892bf",
@@ -6064,24 +5308,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "75e73563-43ed-b697-a373-334c1ebdc25b",
-   "estado": "pendiente",
-   "sha256": "37a96f88b199e5b7447c5df66808af8732b8442f4c150413ced29032a1dd6a92",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-12-08T09:30:00-06:00",
-   "cargado_por": "persona50@ejemplo.local",
-   "observacion": "",
-   "revisado_en": null,
-   "revisado_por": null,
-   "solicitud_id": "a442e65e-03e1-431f-a290-d040a864955e",
-   "tamano_bytes": 1022175,
-   "archivo_clave": "ficticio/a442e65e-03e1-431f-a290-d040a864955e/curp-cd9bffe867.pdf",
-   "nombre_archivo": "CURP_ZACARIAS MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "9ca5d45b-d618-3205-0224-fc94c3d0db4c",
    "estado": "pendiente",
    "sha256": "8c9ae3366a96bb6e60a2185522e0cccf504365ed5934830893549e84e07f646f",
@@ -6154,24 +5380,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "a36be531-eb46-a92d-49e6-dd0b028c3019",
-   "estado": "aceptado",
-   "sha256": "f1ebc7b5f7f19ffabd7257f99ad93e00f674e345fa4efa41f53527a1d4a10b71",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-27T09:30:00-06:00",
-   "cargado_por": "persona53@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-29T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "a4db2d39-b369-4f3c-a3de-4eaa2141283b",
-   "tamano_bytes": 902334,
-   "archivo_clave": "ficticio/a4db2d39-b369-4f3c-a3de-4eaa2141283b/curp-b059e03502.pdf",
-   "nombre_archivo": "CURP_CARLA MODELO EJEMPLO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "8b58fbd3-2f40-a9cb-9a80-0f21066d6edf",
    "estado": "aceptado",
    "sha256": "d6e6f01b48bd4baf496451e9fd94d9ecb6e3afa0113eced845dc91f9b375418b",
@@ -6224,24 +5432,6 @@
    "archivo_clave": "ficticio/aa339574-3651-49e4-af7c-2a93e9739be6/constancia_situacion_fiscal-9ea28c8d9b.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_SERGIO EJEMPLO PRUEBA.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "db85409f-4c20-099b-0da3-6471e14d41c3",
-   "estado": "aceptado",
-   "sha256": "04edf71189bb50685616e6cc6afc2e12b0bc4027fb36d1b6fa8f06efa4f971f3",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-27T09:30:00-06:00",
-   "cargado_por": "persona43@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-12-01T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "aa339574-3651-49e4-af7c-2a93e9739be6",
-   "tamano_bytes": 863157,
-   "archivo_clave": "ficticio/aa339574-3651-49e4-af7c-2a93e9739be6/curp-a6c954f13f.pdf",
-   "nombre_archivo": "CURP_SERGIO EJEMPLO PRUEBA.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "fd30ad0a-ac02-9c03-1923-f85a64916e08",
@@ -6298,24 +5488,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "8381abff-c0b4-5b05-8708-27da63fc9520",
-   "estado": "pendiente",
-   "sha256": "17b360b0b7578a7413f49b9d5871571fb38d18372a66f03fd02fa93f2eb1ae8f",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-12-07T09:30:00-06:00",
-   "cargado_por": "persona12@ejemplo.local",
-   "observacion": "",
-   "revisado_en": null,
-   "revisado_por": null,
-   "solicitud_id": "ac978c5c-ef3e-49cd-a599-b72ff3cee7a0",
-   "tamano_bytes": 670052,
-   "archivo_clave": "ficticio/ac978c5c-ef3e-49cd-a599-b72ff3cee7a0/curp-77a44bfc5a.pdf",
-   "nombre_archivo": "CURP_LUIS SIMULADO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "4f993ee7-139d-0ba8-9347-b3152b73d0b0",
    "estado": "pendiente",
    "sha256": "27762232aae3ae8fd7fa5fdfd3a234bfdc2327ffcd2a6496af8b0e123a999549",
@@ -6368,24 +5540,6 @@
    "archivo_clave": "ficticio/aee19a9d-dad2-47b5-a7f4-45ad5b401cc2/constancia_situacion_fiscal-77494f1825.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_GLORIA MUESTRA FICTICIO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "5a893cb4-3cca-47f4-1bee-7c9228ce5a6c",
-   "estado": "aceptado",
-   "sha256": "d9cf345c9ceb88f4a94c8613dbefe139d485304c7884e656f4ae618ff4a0af5b",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-16T09:30:00-06:00",
-   "cargado_por": "persona32@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-20T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "aee19a9d-dad2-47b5-a7f4-45ad5b401cc2",
-   "tamano_bytes": 514166,
-   "archivo_clave": "ficticio/aee19a9d-dad2-47b5-a7f4-45ad5b401cc2/curp-51956c2811.pdf",
-   "nombre_archivo": "CURP_GLORIA MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "ac69f897-8ea2-45d7-a47d-f022db378025",
@@ -6460,24 +5614,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "a40d43bf-32d9-0baa-5c43-0d931c3b137c",
-   "estado": "aceptado",
-   "sha256": "6d80711a608bf5dda8f146d7137639896b4249ad393759dee28ba63ee82a3c43",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-30T09:30:00-06:00",
-   "cargado_por": "persona41@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-12-03T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "b1f3ca85-dc22-4955-adc5-b881be27739d",
-   "tamano_bytes": 776442,
-   "archivo_clave": "ficticio/b1f3ca85-dc22-4955-adc5-b881be27739d/curp-919dae126f.pdf",
-   "nombre_archivo": "CURP_PABLO MODELO EJEMPLO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "5ebe87a3-630e-4598-afe9-cd9dd4632c19",
    "estado": "aceptado",
    "sha256": "1c347f3231df53bcdca58af0a48b05297cbe4bf92703bfc58531f4385c7ca1b0",
@@ -6548,24 +5684,6 @@
    "archivo_clave": "ficticio/b4495a68-486a-4be8-a7e9-002609f19571/constancia_situacion_fiscal-4f9f3467f1.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_ELENA EJEMPLO PRUEBA.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "eded0345-9134-9f51-2966-667b71bd32e2",
-   "estado": "aceptado",
-   "sha256": "7a455fa83ad31b8c6d96e6c4b0b9b048b0439107cbdae5a51af79dacb9e9fe92",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-30T09:30:00-06:00",
-   "cargado_por": "persona55@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-12-02T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "b4495a68-486a-4be8-a7e9-002609f19571",
-   "tamano_bytes": 648275,
-   "archivo_clave": "ficticio/b4495a68-486a-4be8-a7e9-002609f19571/curp-72533583bc.pdf",
-   "nombre_archivo": "CURP_ELENA EJEMPLO PRUEBA.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "bfde011b-a865-88f8-adf6-f0e6cc533784",
@@ -6640,24 +5758,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "891990ee-e7e9-a1de-139f-ffb843be1395",
-   "estado": "aceptado",
-   "sha256": "7d9986cf226dba2a903601a409b40da0a0eb4bf519849916dd6b3d5659398ed7",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-26T09:30:00-06:00",
-   "cargado_por": "persona49@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-30T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "b65098a0-b846-47b2-a77e-070f0df11f50",
-   "tamano_bytes": 1153817,
-   "archivo_clave": "ficticio/b65098a0-b846-47b2-a77e-070f0df11f50/curp-edbf9cdabf.pdf",
-   "nombre_archivo": "CURP_YOLANDA EJEMPLO PRUEBA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "31e5f235-cd0f-557e-e326-b6cdb865f54a",
    "estado": "aceptado",
    "sha256": "bd9b324fa8d4cd2ca1acc532f3a7f5f94241b1aa36a6f4d4d2892a7c9fdeec83",
@@ -6712,24 +5812,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "5fd61675-6a21-8acc-962d-e73f6cad571d",
-   "estado": "aceptado",
-   "sha256": "db25cfbf54b99ff2e7ca4a3ef12bd10a9745fede9dc483c1a18b38c2e50c4888",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-17T09:30:00-06:00",
-   "cargado_por": "persona79@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-19T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
-   "tamano_bytes": 444845,
-   "archivo_clave": "ficticio/bd92d1f3-ce18-43f6-aca2-92147b97e5e1/curp-40a8d6c73c.pdf",
-   "nombre_archivo": "CURP_DOLORES SUPUESTO SIMULADO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "8c3308c0-d0e7-0894-5495-f38c24b39669",
    "estado": "con_observacion",
    "sha256": "04742f97edcceed386efbdc359d13eef1016a5e588d9b1f8b28887d626f26d2a",
@@ -6782,24 +5864,6 @@
    "archivo_clave": "ficticio/be77b640-f273-4b9c-a210-4cf42032fefe/constancia_situacion_fiscal-21cdaa2b33.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_YOLANDA MUESTRA FICTICIO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "f75a56ef-b7ef-e9c3-edfb-c7bf00e80d17",
-   "estado": "aceptado",
-   "sha256": "f41abfd74f08d157e96cf2dec5434ec035c8aa8b628995d66749171d6afd6fae",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-02T09:30:00-06:00",
-   "cargado_por": "persona74@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-04T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "be77b640-f273-4b9c-a210-4cf42032fefe",
-   "tamano_bytes": 397047,
-   "archivo_clave": "ficticio/be77b640-f273-4b9c-a210-4cf42032fefe/curp-34fd713806.pdf",
-   "nombre_archivo": "CURP_YOLANDA MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "c4b1acdd-cf6d-58fa-fdc9-4a7092af4ef0",
@@ -6890,24 +5954,6 @@
    "archivo_clave": "ficticio/c3db2930-6c27-424c-a716-42dc030f2f67/constancia_situacion_fiscal-ed654985e8.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_YOLANDA SIMULADO MUESTRA.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "6de672bd-592a-4308-4223-0c69aa8d3ef5",
-   "estado": "aceptado",
-   "sha256": "a123bbfaef50b520dcf62a78a0de029b983f1ed107b4b6d4885613fb5a6f2183",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-16T09:30:00-06:00",
-   "cargado_por": "persona24@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-20T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "c3db2930-6c27-424c-a716-42dc030f2f67",
-   "tamano_bytes": 929140,
-   "archivo_clave": "ficticio/c3db2930-6c27-424c-a716-42dc030f2f67/curp-b6e5418166.pdf",
-   "nombre_archivo": "CURP_YOLANDA SIMULADO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "03cf73f2-92b2-481d-a011-f46304b8b317",
@@ -7018,24 +6064,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "93008049-1de6-242e-3e60-cd8802ceb960",
-   "estado": "pendiente",
-   "sha256": "bc9010a5ae7ad9e6d0f3f5fbd0d8a6693a1a194b5b9ac5d7843d75ac19cc4edb",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-27T09:30:00-06:00",
-   "cargado_por": "persona51@ejemplo.local",
-   "observacion": "",
-   "revisado_en": null,
-   "revisado_por": null,
-   "solicitud_id": "cc392328-83ec-430d-ad80-03216eb4bc37",
-   "tamano_bytes": 304355,
-   "archivo_clave": "ficticio/cc392328-83ec-430d-ad80-03216eb4bc37/curp-1e5c3111f3.pdf",
-   "nombre_archivo": "CURP_ANA PRUEBA MODELO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "d83439ee-633e-82fe-e92d-824c8e1ec3bd",
    "estado": "pendiente",
    "sha256": "c5c433f5bc336ce4e0dcbe745a2764f91f18ba837eb5391475c7962d70909a23",
@@ -7090,24 +6118,6 @@
    "nombre_original": "comprobante_domicilio.pdf"
   },
   {
-   "id": "05468d44-08ee-8b4d-4c03-00cb1b7d209c",
-   "estado": "aceptado",
-   "sha256": "79252d460d95f88ef662968c08a231848af172fd073c09d9b228e901600ef2f3",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-24T09:30:00-06:00",
-   "cargado_por": "persona78@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-30T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "cfc68b75-c0ae-4393-a586-4bc6f2ee0551",
-   "tamano_bytes": 738179,
-   "archivo_clave": "ficticio/cfc68b75-c0ae-4393-a586-4bc6f2ee0551/curp-8846353220.pdf",
-   "nombre_archivo": "CURP_CIRILO SUPUESTO PRUEBA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "c6ce374c-c0dc-99ef-0199-5c0a5ce71390",
    "estado": "aceptado",
    "sha256": "93040e53496cd795a2342fad900fcd6ac2d32f6a07f0dda158158f7edcdc5192",
@@ -7160,24 +6170,6 @@
    "archivo_clave": "ficticio/d3f09d69-c624-44e3-a024-4e381d947d1c/constancia_situacion_fiscal-939d526f58.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_MARTA EJEMPLO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "67f85a79-d844-5b57-d7ae-80329d77e730",
-   "estado": "aceptado",
-   "sha256": "08981b88578cc5f544aac191f9c590a2efe7f71ea4205979873fd7d47dc95742",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-10-20T09:30:00-06:00",
-   "cargado_por": "persona13@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-22T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "d3f09d69-c624-44e3-a024-4e381d947d1c",
-   "tamano_bytes": 1007711,
-   "archivo_clave": "ficticio/d3f09d69-c624-44e3-a024-4e381d947d1c/curp-ca13f50ce2.pdf",
-   "nombre_archivo": "CURP_MARTA EJEMPLO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "7ee0b97f-d114-402d-a88c-4f185c9dc377",
@@ -7288,24 +6280,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "19ca2bcf-64b3-0397-98bc-0f995ac610cd",
-   "estado": "aceptado",
-   "sha256": "0a5073e2b4a1c947d5d3abf0834ec0b63bbe99940ce694ffea068882551b4a3c",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-26T09:30:00-06:00",
-   "cargado_por": "persona18@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-27T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "d565891a-2323-4184-a21c-a46ec8a3cdf0",
-   "tamano_bytes": 698757,
-   "archivo_clave": "ficticio/d565891a-2323-4184-a21c-a46ec8a3cdf0/curp-7ea65e06d7.pdf",
-   "nombre_archivo": "CURP_SERGIO SIMULADO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "f75378b7-8a8b-b65d-1b9d-5d9656e9b4c7",
    "estado": "aceptado",
    "sha256": "8380c40d841e0b64294a90f2e8b4e6636093f14ff26361b3119804fb8e643bf8",
@@ -7396,24 +6370,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "325502bb-7dd5-b804-eafa-1f1ccf8f3df6",
-   "estado": "aceptado",
-   "sha256": "f0d3ffd6a9809c28023028924ac7688a7d1eab6d4adf1b1fea2c77bc116846e7",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-10-27T09:30:00-06:00",
-   "cargado_por": "persona60@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-29T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "d79fc8f7-0d75-4035-ad05-923eac896d97",
-   "tamano_bytes": 590144,
-   "archivo_clave": "ficticio/d79fc8f7-0d75-4035-ad05-923eac896d97/curp-64220b477f.pdf",
-   "nombre_archivo": "CURP_JORGE SIMULADO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "833fb651-8b4d-4ec8-a5c0-a885beba32c3",
    "estado": "aceptado",
    "sha256": "e220b3a6d5d03edcd897bc4f993b3c80a36111d0cb90610de257e63fee9c6d9f",
@@ -7484,24 +6440,6 @@
    "archivo_clave": "ficticio/dbf130f6-3e31-4577-a076-c5a9067ecc1d/constancia_situacion_fiscal-21ecf97fbd.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_LUIS EJEMPLO PRUEBA.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "b61731c9-4776-d8db-c19f-ec4e92a5c52c",
-   "estado": "aceptado",
-   "sha256": "0f9ddc0748def170da3abb6595da32b93f3ce6a7b18e6d55b93f6dbf5f4ee460",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-23T09:30:00-06:00",
-   "cargado_por": "persona37@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-26T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "dbf130f6-3e31-4577-a076-c5a9067ecc1d",
-   "tamano_bytes": 691944,
-   "archivo_clave": "ficticio/dbf130f6-3e31-4577-a076-c5a9067ecc1d/curp-7cfc816dcb.pdf",
-   "nombre_archivo": "CURP_LUIS EJEMPLO PRUEBA.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "ac145a69-21de-4afd-a511-b5ea930c9602",
@@ -7612,24 +6550,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "4d20f3ed-bc23-182e-89c5-331d762d348f",
-   "estado": "aceptado",
-   "sha256": "2b66ea7e19744ea2fe37bc467541ddff38c9b678d041500eb40e1301524761cd",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-09T09:30:00-06:00",
-   "cargado_por": "persona19@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-12T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "e0e7160d-6687-4008-a655-f59b73be99c2",
-   "tamano_bytes": 263192,
-   "archivo_clave": "ficticio/e0e7160d-6687-4008-a655-f59b73be99c2/curp-144f889b98.pdf",
-   "nombre_archivo": "CURP_TERESA EJEMPLO PRUEBA.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "2acdf2aa-b377-83e7-9b7c-a07714bf2afe",
    "estado": "aceptado",
    "sha256": "5ea9b28dc104ae25c78cfb001461efcfc2ed96ffdf5c233056ffca1b7c306305",
@@ -7720,24 +6640,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "04eb4372-ab7a-6b93-d16b-ab3800215593",
-   "estado": "aceptado",
-   "sha256": "32d4ea1c3fb3f3d5fbf1785614480e2ebe515062ff52fea86ad839b2f068ee05",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-12-01T09:30:00-06:00",
-   "cargado_por": "persona76@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-12-03T12:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
-   "tamano_bytes": 700398,
-   "archivo_clave": "ficticio/e1ba4e34-5cbb-4425-ad76-a9e5fcea253d/curp-7f0cef5f3c.pdf",
-   "nombre_archivo": "CURP_AMALIA SUPUESTO EJEMPLO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "11c35304-9129-1759-42be-9171f84e1aab",
    "estado": "aceptado",
    "sha256": "f5953a253682c8a6a4023604c81dda9725df34feb6bcf749526c2fd39f3d76fa",
@@ -7790,24 +6692,6 @@
    "archivo_clave": "ficticio/e5dde1cf-0672-4973-ad7e-876ff4081a5c/constancia_situacion_fiscal-a66e35d373.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_DIEGO MODELO EJEMPLO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "d7199b71-afcf-f9b6-dcfd-9f381415e63a",
-   "estado": "aceptado",
-   "sha256": "45397abc84aab9ad8be4cc452c8bbcc30d82742fff0a1d6192936dff950eff7b",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-16T09:30:00-06:00",
-   "cargado_por": "persona29@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-20T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "e5dde1cf-0672-4973-ad7e-876ff4081a5c",
-   "tamano_bytes": 618652,
-   "archivo_clave": "ficticio/e5dde1cf-0672-4973-ad7e-876ff4081a5c/curp-6b17c3815b.pdf",
-   "nombre_archivo": "CURP_DIEGO MODELO EJEMPLO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "15b02d3a-8bed-4339-a3b0-479e9ffcff96",
@@ -7880,24 +6764,6 @@
    "archivo_clave": "ficticio/e7c5f613-0a6e-454b-ae75-fa65d7946fbd/constancia_situacion_fiscal-6c3f03b188.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_GLORIA PRUEBA MODELO.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "01f9f0ef-edbc-6f69-7b52-76bd634e9fb0",
-   "estado": "aceptado",
-   "sha256": "6cc0a7acf6bc4e85ff66f8f84ec0be3725fdc4d5901da015443eb95c43372b62",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-03T09:30:00-06:00",
-   "cargado_por": "persona57@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-05T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "e7c5f613-0a6e-454b-ae75-fa65d7946fbd",
-   "tamano_bytes": 1144719,
-   "archivo_clave": "ficticio/e7c5f613-0a6e-454b-ae75-fa65d7946fbd/curp-eb86f450fe.pdf",
-   "nombre_archivo": "CURP_GLORIA PRUEBA MODELO.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "9fcf7fca-cb6a-456c-a546-c25becabbc5c",
@@ -7988,24 +6854,6 @@
    "archivo_clave": "ficticio/ed83f05d-3263-4d18-a45a-334339907b5b/constancia_situacion_fiscal-8f1c6575e3.pdf",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_JUAN EJEMPLO MUESTRA.pdf",
    "nombre_original": "constancia_situacion_fiscal.pdf"
-  },
-  {
-   "id": "307df95a-457a-4ba6-4669-973491b1c4f0",
-   "estado": "aceptado",
-   "sha256": "93f63a7b8b73303dbb6d82032090c9b342a59d7a618c74a2a0b688e81911c28e",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-09-28T09:30:00-06:00",
-   "cargado_por": "persona07@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-10-07T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "ed83f05d-3263-4d18-a45a-334339907b5b",
-   "tamano_bytes": 496854,
-   "archivo_clave": "ficticio/ed83f05d-3263-4d18-a45a-334339907b5b/curp-4d5b66c7a7.pdf",
-   "nombre_archivo": "CURP_JUAN EJEMPLO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "b2a6cedc-de20-488e-aeb4-760aa510a9cb",
@@ -8134,24 +6982,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "03868ca3-b734-c839-8021-bb2a21ba3426",
-   "estado": "aceptado",
-   "sha256": "61f68cd8c19c7f03e6b00b99faa08ef371fee7a2b2fe21444e84959fa55d11b9",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-30T09:30:00-06:00",
-   "cargado_por": "persona20@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-12-02T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "f647b4f6-96fa-4ad8-a3e8-702e87c767f8",
-   "tamano_bytes": 287614,
-   "archivo_clave": "ficticio/f647b4f6-96fa-4ad8-a3e8-702e87c767f8/curp-1a45ea7db7.pdf",
-   "nombre_archivo": "CURP_ULISES MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "9a08dcfe-324c-58b2-193f-3c56b0aa3bed",
    "estado": "aceptado",
    "sha256": "7153b62ef5617a93b1e6d8bd7433a1eee7721dfeba9d4db46baac483c8d0782d",
@@ -8242,24 +7072,6 @@
    "nombre_original": "constancia_situacion_fiscal.pdf"
   },
   {
-   "id": "bbd66e73-2f93-3b75-8f52-bd8123f96d5d",
-   "estado": "aceptado",
-   "sha256": "b5d38b2f7920aa11aedbdc8f4d31465af2841303dd2a921c41dcaf00394a40c6",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-11-23T09:30:00-06:00",
-   "cargado_por": "persona38@ejemplo.local",
-   "observacion": "",
-   "revisado_en": "2026-11-26T13:00:00-06:00",
-   "revisado_por": "revision.ficticia",
-   "solicitud_id": "fc4ab476-fbcb-4dce-a5a3-ecf3e1af83b7",
-   "tamano_bytes": 485753,
-   "archivo_clave": "ficticio/fc4ab476-fbcb-4dce-a5a3-ecf3e1af83b7/curp-4aa59d77a4.pdf",
-   "nombre_archivo": "CURP_MARTA MUESTRA FICTICIO.pdf",
-   "nombre_original": "curp.pdf"
-  },
-  {
    "id": "909a4373-93e8-44eb-ab72-83abfc9e9a43",
    "estado": "aceptado",
    "sha256": "b1aac2c205276363395a4492c3eac944db0f1af85deb912afd3bce10510a2a4f",
@@ -8312,24 +7124,6 @@
    "archivo_clave": "ficticio/fec2ecff-192f-4038-a71e-12b6a3817d99/comprobante_domicilio-e1e0c7bbfe.pdf",
    "nombre_archivo": "COMPROBANTE DE DOMICILIO_BENITO SUPUESTO MUESTRA.pdf",
    "nombre_original": "comprobante_domicilio.pdf"
-  },
-  {
-   "id": "b8aa531e-2bd2-58b4-4225-06fbc627f223",
-   "estado": "pendiente",
-   "sha256": "49154358422c8db8c4dc2170419e01102814e06751ff6df4f1904f9d5aa83fac",
-   "vigente": true,
-   "requisito": "curp",
-   "tipo_mime": "application/pdf",
-   "cargado_en": "2026-12-08T09:30:00-06:00",
-   "cargado_por": "persona77@ejemplo.local",
-   "observacion": "",
-   "revisado_en": null,
-   "revisado_por": null,
-   "solicitud_id": "fec2ecff-192f-4038-a71e-12b6a3817d99",
-   "tamano_bytes": 643954,
-   "archivo_clave": "ficticio/fec2ecff-192f-4038-a71e-12b6a3817d99/curp-71452fb624.pdf",
-   "nombre_archivo": "CURP_BENITO SUPUESTO MUESTRA.pdf",
-   "nombre_original": "curp.pdf"
   },
   {
    "id": "150347ee-ff39-16a2-d615-f63eb2573bd3",
@@ -8877,21 +7671,6 @@
    "descripcion": "Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para la factura del pago. [pendiente P196: cuántos días de antigüedad se aceptan]",
    "enlace_texto": "Cómo generar tu constancia de situación fiscal en el SAT",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL"
-  },
-  {
-   "clave": "curp",
-   "forma": "documento",
-   "activo": true,
-   "enlace": "https://www.gob.mx/curp/",
-   "nombre": "Clave Única de Registro de Población (CURP)",
-   "momento": "en_linea",
-   "formatos": [
-    "application/pdf"
-   ],
-   "condicion": null,
-   "descripcion": "En formato actualizado.",
-   "enlace_texto": "Consulta y descarga tu CURP en gob.mx",
-   "nombre_archivo": "CURP"
   },
   {
    "clave": "curriculum_vitae",
@@ -16076,14 +14855,6 @@
   },
   {
    "nota": "",
-   "orden": 2,
-   "modalidad": "nueva",
-   "requisito": "curp",
-   "obligatorio": true,
-   "tipo_acreditacion": "dictaminador"
-  },
-  {
-   "nota": "",
    "orden": 3,
    "modalidad": "nueva",
    "requisito": "comprobante_domicilio",
@@ -16159,14 +14930,6 @@
    "orden": 1,
    "modalidad": "renovacion",
    "requisito": "identificacion_oficial",
-   "obligatorio": false,
-   "tipo_acreditacion": "dictaminador"
-  },
-  {
-   "nota": "Sólo si cambió o ya no está vigente.",
-   "orden": 2,
-   "modalidad": "renovacion",
-   "requisito": "curp",
    "obligatorio": false,
    "tipo_acreditacion": "dictaminador"
   },
@@ -16260,14 +15023,6 @@
   },
   {
    "nota": "",
-   "orden": 2,
-   "modalidad": "nueva",
-   "requisito": "curp",
-   "obligatorio": true,
-   "tipo_acreditacion": "poda"
-  },
-  {
-   "nota": "",
    "orden": 3,
    "modalidad": "nueva",
    "requisito": "comprobante_domicilio",
@@ -16311,14 +15066,6 @@
    "orden": 1,
    "modalidad": "renovacion",
    "requisito": "identificacion_oficial",
-   "obligatorio": false,
-   "tipo_acreditacion": "poda"
-  },
-  {
-   "nota": "Sólo si cambió o ya no está vigente.",
-   "orden": 2,
-   "modalidad": "renovacion",
-   "requisito": "curp",
    "obligatorio": false,
    "tipo_acreditacion": "poda"
   },

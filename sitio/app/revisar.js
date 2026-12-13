@@ -247,7 +247,7 @@
       const pedido = corregidos.has(k) && datos.documento.filter((x) => x.solicitud_id === s.id && x.requisito === k && x.estado === 'con_observacion' && x.observacion)
         .sort((a, b) => String(a.revisado_en).localeCompare(String(b.revisado_en))).pop();
       if (pedido) $('[data-doc-archivo]', art).after(el('p', { class: 'texto-gris', 'data-doc-pedido': '' }, [el('strong', { texto: 'Se le pidió: ' }), document.createTextNode(pedido.observacion)]));
-      /* Lectura automática de la CURP y de la constancia (P217, app/lector-documentos.js): un apoyo junto al documento,
+      /* Lectura automática de la constancia (P217, app/lector-documentos.js): un apoyo junto al documento,
          nunca la decisión. En la prueba sólo del archivo que se cargó en este navegador (el PDF ficticio común no es de
          nadie); en la etapa 3 la API guarda la lectura al recibir el archivo. */
       if (d.blob && window.APD_LECTOR && APD_LECTOR.REQUISITOS.includes(k)) {

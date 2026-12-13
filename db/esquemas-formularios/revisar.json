@@ -1,6 +1,6 @@
 {
   "formulario": "revisar.html",
-  "generado": "2026-10-24T14:42:49.162Z",
+  "generado": "2026-12-13T18:36:39.788Z",
   "campos": {
     "perfil_revision": {
       "etiqueta": "perfil_revision",
@@ -38,26 +38,6 @@
       "requerido": false,
       "sensible": false,
       "uso": "Pedir la decisión sobre «Identificación oficial» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.",
-      "atributos": {
-        "auxiliar": ""
-      }
-    },
-    "revisar_curp": {
-      "etiqueta": "revisar_curp",
-      "tipo": "auxiliar",
-      "requerido": false,
-      "sensible": false,
-      "uso": "Pedir la revisión de «Clave Única de Registro de Población (CURP)» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
-      "atributos": {
-        "auxiliar": ""
-      }
-    },
-    "decidir_curp": {
-      "etiqueta": "decidir_curp",
-      "tipo": "auxiliar",
-      "requerido": false,
-      "sensible": false,
-      "uso": "Pedir la decisión sobre «Clave Única de Registro de Población (CURP)» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -285,80 +265,6 @@
         },
         {
           "campo": "decision_identificacion_oficial",
-          "valores": [
-            "con_observacion"
-          ]
-        }
-      ]
-    },
-    "decision_curp": {
-      "etiqueta": "¿El documento está bien?",
-      "tipo": "opcion",
-      "requerido": true,
-      "sensible": false,
-      "uso": "Registrar si «Clave Única de Registro de Población (CURP)» cumple el requisito (apd.documento.estado).",
-      "atributos": {},
-      "opciones": [
-        "aceptado",
-        "con_observacion"
-      ],
-      "autocomplete": "off",
-      "si": {
-        "campo": "decidir_curp",
-        "valores": [
-          "si"
-        ]
-      },
-      "condiciones": [
-        {
-          "campo": "revisar_curp",
-          "valores": [
-            "si"
-          ]
-        },
-        {
-          "campo": "decidir_curp",
-          "valores": [
-            "si"
-          ]
-        }
-      ]
-    },
-    "observacion_curp": {
-      "etiqueta": "¿Qué problema tiene? Lo que le diremos a la persona",
-      "tipo": "textarea",
-      "requerido": true,
-      "formato": "texto",
-      "sensible": false,
-      "uso": "Decirle a la persona qué debe corregir de «Clave Única de Registro de Población (CURP)»; se le muestra tal cual (apd.documento.observacion).",
-      "atributos": {
-        "minlength": "10",
-        "maxlength": "400",
-        "chipsFijos": "No se lee completo|Está vencido|No corresponde al requisito|Falta una página|No coincide con el nombre de la cuenta",
-        "chipsEtiqueta": "Clave Única de Registro de Población (CURP)"
-      },
-      "autocomplete": "off",
-      "si": {
-        "campo": "decision_curp",
-        "valores": [
-          "con_observacion"
-        ]
-      },
-      "condiciones": [
-        {
-          "campo": "revisar_curp",
-          "valores": [
-            "si"
-          ]
-        },
-        {
-          "campo": "decidir_curp",
-          "valores": [
-            "si"
-          ]
-        },
-        {
-          "campo": "decision_curp",
           "valores": [
             "con_observacion"
           ]
