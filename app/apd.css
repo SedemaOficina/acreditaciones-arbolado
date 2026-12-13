@@ -321,6 +321,31 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 /* ───── Visor de documentos (decisión 2026-10-16): es el módulo visor del estándar desde la 1.2.0 (P67) ───── */
 .pagina-amplia { max-width: calc(var(--ancho-pagina) * 1.6); }
 .doc-revision[data-viendo] { padding-inline: var(--e-3); border-inline-start: var(--b-4) solid var(--guinda); background: var(--fondo); }
+/* Visor compacto (pedido de Liber del 13/12/2026; propuesta al estándar, módulo «visor»): la barra de botones con texto
+   ocupaba dos renglones encima del documento. Ahora «Abrir en otra pestaña» es un icono junto al título y alejar, acercar,
+   girar y la hoja van en una cápsula encima de las hojas, arriba al centro (abajo quedaba fuera de la ventana mientras el visor no
+   se fija al desplazar). Sin «Ajustar al ancho»: el documento abre al
+   ancho (100 %) y basta alejar o acercar para volver. Cada botón conserva su objetivo de 44 px. */
+.visor-icono {
+  display: inline-grid; place-items: center; flex: none; inline-size: var(--objetivo-min); block-size: var(--objetivo-min); padding: 0;
+  border: 0; border-radius: var(--r-pill); background: transparent; color: var(--texto); cursor: pointer;
+}
+.visor-icono:hover { background: var(--azul-cl); color: var(--azul); }
+.visor-icono:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: calc(var(--foco-sep) * -1); }
+.visor-cabeza { align-items: center; }
+.visor-cabeza .visor-nombre { flex: 1 1 auto; }
+.visor-cabeza .visor-abrir { margin: 0; color: var(--azul); }
+.visor-marco-hojas { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-block-size: 0; }
+.visor-marco-hojas > .visor-hojas { padding-block-start: calc(var(--objetivo-min) + var(--e-5)); }
+.visor-flotante {
+  position: absolute; inset-block-start: var(--e-2); inset-inline-start: 50%; transform: translateX(-50%); flex-wrap: nowrap; gap: 0;
+  padding: 0 var(--e-2); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-pill); box-shadow: var(--sombra-lista);
+  white-space: nowrap;
+}
+.visor-flotante .visor-zoom { min-inline-size: calc(var(--e-8) + var(--e-2)); }
+.visor-flotante .visor-pagina { padding-inline: var(--e-2); font-size: var(--t-sm); }
+.visor-flotante .visor-pagina:empty, .visor-flotante .visor-pagina:empty + *, .visor-flotante .visor-separa:has(+ .visor-pagina:empty) { display: none; }
+.visor-separa { inline-size: var(--b-1); block-size: var(--e-5); margin-inline: var(--e-1); background: var(--linea); }
 
 /* Mi perfil (2026-10-17): fotografía y nombre arriba; cada parte se ve escrita y se edita con «Editar» */
 .perfil-cabeza { display: grid; gap: var(--e-4); justify-items: center; text-align: center; }
