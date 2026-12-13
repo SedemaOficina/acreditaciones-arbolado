@@ -15,6 +15,7 @@ import { readFileSync, readdirSync, mkdirSync, existsSync, statSync } from 'node
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
+import { cfdiFicticio } from './cfdi-ficticio.mjs';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Zona horaria del navegador fija, la de la Ciudad de México (auditoría 2026-10-19, B8-03): las pruebas no dependen de
@@ -86,6 +87,16 @@ const vigente = datos.verificacion_publica.find((v) => v.situacion === 'Vigente'
 const noVigente = datos.verificacion_publica.find((v) => v.situacion !== 'Vigente');
 
 const PDF = { name: 'documento.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% documento ficticio de prueba\n%%EOF\n') };
+// XML de la factura (bloque 2 de facturación): ficticio, a público en general y por más de cualquier cuota, salvo que se
+// pida otra cosa. En el cotejo los datos de la factura se leen de él (ya no se capturan)
+const xmlFactura = ({ folio = crypto.randomUUID(), rfc = 'XAXX010101000', nombre = 'PUBLICO EN GENERAL', total = 99999, metodo = 'PUE' } = {}) =>
+  ({ name: 'factura.xml', mimeType: 'text/xml', buffer: Buffer.from(cfdiFicticio({ folio: String(folio).toUpperCase(), rfcReceptor: rfc, nombre, total, metodo })) });
+async function cargaFactura(pg, o) {
+  await pg.setInputFiles('[data-campo="factura_xml"] [data-archivos] > input[type="file"]', xmlFactura(o));
+  await pg.waitForSelector('[data-campo="factura_xml"] .lista-arch li[data-estado="listo"]');
+}
+// Lo que el cotejo guarda de la factura leída del XML, para los registros directos (APD_PERSONAL.guardaCotejo)
+const datosFactura = (ff) => ({ factura_folio_fiscal: String(ff).toUpperCase(), factura_rfc: 'XAXX010101000', factura_razon_social: 'PUBLICO EN GENERAL', factura_total: 99999, factura_metodo_pago: 'PUE' });
 // Fotografía ficticia: un PNG gris de 400 × 500 px (el estándar pide al menos 320 × 240), hecho aquí mismo
 function pngFicticio(ancho = 400, alto = 500) {
   const crc = (b) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); } return ~c >>> 0; };
@@ -1178,10 +1189,12 @@ async function recorridoGuardado(navegador) {
   await page.check('input[name="pago"][value="si"]', { force: true });
   await page.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', real);
   await page.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
-  await page.fill('#factura_rfc', 'XAXX010101000');
-  await page.fill('#factura_razon_social', 'Rocío Guardado Ejemplo');
-  comprueba(/UUID/.test(await page.textContent('[data-campo="factura_folio_fiscal"] .ayuda')), t('cotejo: la ayuda del folio fiscal dice que también se llama UUID'));
-  await page.fill('#factura_folio_fiscal', '6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f');
+  // La factura se lee de su XML (bloque 2 de facturación): se ve lo leído, sin capturar nada
+  comprueba(await page.locator('#factura_rfc, #factura_razon_social, #factura_folio_fiscal').count() === 0, t('cotejo: los datos de la factura ya no se capturan a mano'));
+  await cargaFactura(page, { folio: '6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f' });
+  await page.waitForSelector('[data-factura-leida]:not([hidden]) .linea-datos');
+  comprueba(/XAXX010101000/.test(await page.textContent('[data-factura-leida]')) && /6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F/.test(await page.textContent('[data-factura-leida]'))
+    && /una sola exhibición/.test(await page.textContent('[data-factura-leida]')), t('cotejo: muestra lo leído del XML (RFC, folio fiscal, total y método de pago)'));
   await sigPaso(page);
   // El número lo da el sistema al terminar, no se anticipa al abrir (auditoría «intentar romperlo», F2 A4)
   comprueba(/se abre su expediente físico/.test(await page.textContent('[data-resumen]')) && !(await page.textContent('[data-resumen]')).includes('EXP-'),
@@ -1304,7 +1317,7 @@ async function caminosCotejo(navegador) {
   for (const k of await llegaYCoteja(pg)) await pg.check(`input[name="coincide_${k}"][value="si"]`, { force: true });
   await sigPaso(pg);
   await pg.check('input[name="pago"][value="no"]', { force: true });
-  comprueba(!(await pg.isVisible('[data-campo="factura_rfc"]')), t('sin pago no se pide factura'));
+  comprueba(!(await pg.isVisible('[data-campo="factura_xml"]')) && !(await pg.isVisible('[data-campo="factura_pago"]')), t('sin pago no se pide factura'));
   await sigPaso(pg);
   comprueba((await pg.textContent('[data-accion="enviar"]')).trim() === 'Darle otra cita', t('sin pago, el botón del resultado es «Darle otra cita»'));
   await pg.fill('#cita_fecha', manana);
@@ -2710,13 +2723,8 @@ async function romper(navegador) {
   await pg.waitForSelector('#formulario:not([hidden])');
   comprueba(await pg.getAttribute('[data-campo="cita_fecha"]', 'data-min') === sumaHabilesIso(diaCita, 1) && await pg.getAttribute('[data-campo="cita_fecha"]', 'data-max') === sumaHabilesIso(datos.fecha_corte, 20),
     t('F2 A6 y M4: la cita nueva no puede quedar antes de la perdida (desde el día siguiente) ni más allá del límite'));
-  // M2 · RFC y folio fiscal pegados con espacios y guiones: se limpian antes de medir el largo
-  comprueba(await pega(pg, '#factura_rfc', 'MUPA 800101 AB1') === 'MUPA800101AB1' && await pega(pg, '#factura_rfc', 'MUPA-800101-AB1') === 'MUPA800101AB1',
-    t('F2 M2: el RFC pegado con espacios o guiones queda completo'));
-  comprueba((await pega(pg, '#factura_folio_fiscal', ' 6f1c2d3e 4a5b 4c6d 8e7f 9a0b1c2d3e4f ')).replace(/-/g, '') === '6f1c2d3e4a5b4c6d8e7f9a0b1c2d3e4f',
-    t('F2 M2: el folio fiscal pegado con espacios no pierde caracteres'));
-  comprueba(Number(await pg.getAttribute('#factura_rfc', 'maxlength')) >= 20 && Number(await pg.getAttribute('#factura_folio_fiscal', 'maxlength')) >= 45,
-    t('F2 M2: el largo lo mide la validación del formato, no el maxlength del control'));
+  // M2 · RFC y folio fiscal pegados: desde el bloque 2 de facturación se revisa en la entrega de la credencial repuesta
+  // (en el cotejo se leen del XML)
   await pg.goto(BASE + `citas.html?dia=${diaCita}`);
   await pg.waitForSelector(`[data-filas] tr[data-folio="${conCita.folio}"]`);
   comprueba(/Ver la cita/.test(await pg.textContent(`[data-filas] tr[data-folio="${conCita.folio}"]`)) && !/Atender/.test(await pg.textContent(`[data-filas] tr[data-folio="${conCita.folio}"]`)),
@@ -2729,15 +2737,15 @@ async function romper(navegador) {
   const sPausa = datos.solicitud.find((x) => x.id === pausaCita.solicitud_id);
   ({ c, pg, errores } = await contexto());
   await pg.goto(BASE + 'revision.html');
-  const a7 = await pg.evaluate(async ([F, en]) => {
+  const a7 = await pg.evaluate(async ([F, en, fac]) => {
     const d0 = await APD.cargar();
     const s0 = d0.solicitud.find((x) => x.folio === F);
     const k = s0.cotejo_pausa.docs[0];
-    APD_PERSONAL.guardaCotejo(F, { resultado: 'terminado', datos: { [`coincide_${k}`]: 'si', pago: 'si', factura_rfc: 'XAXX010101000', factura_razon_social: 'Prueba', factura_folio_fiscal: '6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F' },
+    APD_PERSONAL.guardaCotejo(F, { resultado: 'terminado', datos: Object.assign({ [`coincide_${k}`]: 'si', pago: 'si' }, fac),
       en: new Date().toISOString(), cita_en: en, expediente: 'EXP-2026-9999', atendio: 'revision.prueba' });
     const d = await APD.cargar();
     return { k, estado: d.solicitud.find((x) => x.folio === F).estado };
-  }, [sPausa.folio, sPausa.cita_en]);
+  }, [sPausa.folio, sPausa.cita_en, datosFactura('6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F')]);
   comprueba(a7.estado === 'validada_en_linea', t(`F2 A7: retomar una pausa sin el documento nuevo no termina el cotejo con el que no coincidió (${a7.estado})`));
   comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
@@ -3264,9 +3272,7 @@ async function romperDos(navegador) {
     await cotejoHastaPago(pg);
     await pg.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF);
     await pg.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
-    await pg.fill('#factura_rfc', 'XAXX010101000');
-    await pg.fill('#factura_razon_social', 'Prueba Ejemplo');
-    await pg.fill('#factura_folio_fiscal', folioFiscal);
+    await cargaFactura(pg, { folio: folioFiscal });
     return registraCita(pg);
   };
   const estadoDe = (pg, F) => pg.evaluate((f) => APD.cargar().then((d) => {
@@ -3330,36 +3336,38 @@ async function romperDos(navegador) {
   await parte('F2 A5', async ({ pagina }) => {
     const ca = await pagina();
     await abreCotejo(ca, c42.folio);
-    const repetido = datos.solicitud.find((x) => x.factura_folio_fiscal).factura_folio_fiscal;
+    // La factura de otra persona que no es de gobierno (desde el bloque 2 de facturación, la de gobierno sí se comparte)
+    const otraFactura = datos.factura.find((f) => datos.solicitud.some((x) => x.factura_id === f.id && !['dependencia_cdmx', 'alcaldia', 'dependencia_federal'].includes(x.adscripcion)));
+    const repetido = otraFactura.folio_fiscal;
     const a5 = await terminaCotejo(ca, repetido.toLowerCase());
-    const err5 = (await ca.textContent('[data-campo="factura_folio_fiscal"] .err')) || '';
-    comprueba(!a5.hecho && /ya está registrado en otro trámite/.test(err5) && (await estadoDe(ca, c42.folio)).estado === 'validada_en_linea',
+    const err5 = (await ca.textContent('[data-campo="factura_xml"] .err')) || '';
+    comprueba(!a5.hecho && /ya (está registrado en otro trámite|ampara a otra persona)/.test(err5) && (await estadoDe(ca, c42.folio)).estado === 'validada_en_linea',
       t(`F2 A5: el folio fiscal repetido se rechaza junto al campo («${err5.trim()}»)`));
     // Y la mezcla, como la base (folio_fiscal_repetido): un cotejo guardado directo con ese folio no termina
-    const m5 = await ca.evaluate(async ([F, en, ff]) => {
+    const m5 = await ca.evaluate(async ([F, en, ff, fac]) => {
       const d0 = await APD.cargar();
       const s = d0.solicitud.find((x) => x.folio === F);
-      const datosC = { pago: 'si', factura_rfc: 'XAXX010101000', factura_razon_social: 'Prueba', factura_folio_fiscal: ff };
+      const datosC = Object.assign({ pago: 'si' }, fac);
       for (const x of d0.documento.filter((y) => y.solicitud_id === s.id && y.vigente)) datosC[`coincide_${x.requisito}`] = 'si';
       APD_PERSONAL.guardaCotejo(F, { resultado: 'terminado', datos: datosC, en: new Date().toISOString(), cita_en: en, simulada: true, atendio: 'revision.prueba' });
       return (await APD.cargar()).solicitud.find((x) => x.folio === F).estado;
-    }, [c42.folio, c42.cita_en, repetido]);
+    }, [c42.folio, c42.cita_en, repetido, datosFactura(repetido)]);
     comprueba(m5 === 'validada_en_linea', t(`F2 A5: la mezcla no termina un cotejo con un folio fiscal repetido (${m5})`));
     // Auditoría 2026-12-12, E2-01 y E2-05: tampoco el folio de una credencial repuesta; la reposición sigue repuesta
     const deReposicion = datos.reposicion.find((r) => r.estado === 'repuesta' && r.factura_folio_fiscal).factura_folio_fiscal;
     await abreCotejo(ca, c42.folio);
     const r5 = await terminaCotejo(ca, deReposicion.toLowerCase());
-    const errR = (await ca.textContent('[data-campo="factura_folio_fiscal"] .err')) || '';
-    comprueba(!r5.hecho && /ya está registrado en otro trámite/.test(errR), t(`E2-01: el folio de una credencial repuesta se rechaza en el cotejo («${errR.trim()}»)`));
-    const mR = await ca.evaluate(async ([F, en, ff]) => {
+    const errR = (await ca.textContent('[data-campo="factura_xml"] .err')) || '';
+    comprueba(!r5.hecho && /ya está registrado/.test(errR), t(`E2-01: el folio de una credencial repuesta se rechaza en el cotejo («${errR.trim()}»)`));
+    const mR = await ca.evaluate(async ([F, en, ff, fac]) => {
       const d0 = await APD.cargar();
       const s = d0.solicitud.find((x) => x.folio === F);
-      const datosC = { pago: 'si', factura_rfc: 'XAXX010101000', factura_razon_social: 'Prueba', factura_folio_fiscal: ff };
+      const datosC = Object.assign({ pago: 'si' }, fac);
       for (const x of d0.documento.filter((y) => y.solicitud_id === s.id && y.vigente)) datosC[`coincide_${x.requisito}`] = 'si';
       APD_PERSONAL.guardaCotejo(F, { resultado: 'terminado', datos: datosC, en: new Date().toISOString(), cita_en: en, simulada: true, atendio: 'revision.prueba' });
       const d1 = await APD.cargar();
       return [d1.solicitud.find((x) => x.folio === F).estado, d1.reposicion.filter((r) => r.factura_folio_fiscal === ff).map((r) => r.estado).join(',')];
-    }, [c42.folio, c42.cita_en, deReposicion]);
+    }, [c42.folio, c42.cita_en, deReposicion, datosFactura(deReposicion)]);
     comprueba(mR[0] === 'validada_en_linea' && mR[1] === 'repuesta', t(`E2-05: la mezcla no termina el cotejo y la reposición sigue repuesta (${mR.join(' · ')})`));
   });
 
@@ -3586,9 +3594,7 @@ async function romperTres(navegador) {
     await cotejoHastaPago(pg);
     await pg.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF);
     await pg.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
-    await pg.fill('#factura_rfc', 'XAXX010101000');
-    await pg.fill('#factura_razon_social', 'Prueba Ejemplo');
-    await pg.fill('#factura_folio_fiscal', crypto.randomUUID().toUpperCase());
+    await cargaFactura(pg);
     const r = await registraCita(pg);
     const estado = await pg.evaluate((F) => APD.cargar().then((d) => d.solicitud.find((x) => x.folio === F).estado), conCita.folio);
     comprueba(!r.hecho && /Este navegador no permitió guardar el registro de la cita/.test(r.aviso) && estado === 'validada_en_linea',
@@ -4560,12 +4566,12 @@ async function estandarPantallas(navegador, ancho, alto, sufijo) {
   await lineas('el cotejo');
   // P129: el RFC conserva la Ñ (en la página y en lo que se envía); está en el paso «Pago y factura»
   await cotejoHastaPago(pg);
-  await pg.fill('#factura_rfc', 'muño800101ab1');
-  await pg.press('#factura_rfc', 'Tab');
-  const rfc = await pg.evaluate(() => ({ valor: document.getElementById('factura_rfc').value, error: (document.querySelector('[data-campo="factura_rfc"] .err') || {}).textContent || '',
-    envia: FormKit.iniciar(document.getElementById('formulario')).payload().datos.factura_rfc }));
-  comprueba(rfc.valor === 'MUÑO800101AB1' && !rfc.error.trim() && rfc.envia === 'MUÑO800101AB1', t(`P129: un RFC con Ñ se conserva en el cotejo y en lo que se envía (${JSON.stringify(rfc)})`));
-  await pg.$eval('#factura_rfc', (e) => e.scrollIntoView({ block: 'center' }));
+  // Desde el bloque 2 de facturación el RFC se lee del XML de la factura: la lectura lo conserva con su Ñ
+  await cargaFactura(pg, { rfc: 'MUÑO800101AB1', nombre: 'MUÑOZ EJEMPLO' });
+  await pg.waitForSelector('[data-factura-leida]:not([hidden]) .linea-datos');
+  const leida = await pg.textContent('[data-factura-leida]');
+  comprueba(leida.includes('MUÑO800101AB1') && !leida.includes('MUNO800101AB1'), t(`P129: un RFC con Ñ se conserva al leer el XML de la factura (${leida.trim().slice(0, 60)})`));
+  await pg.$eval('[data-factura-leida]', (e) => e.scrollIntoView({ block: 'center' }));
   await pg.screenshot({ path: CAPTURAS ? join(CAPTURAS, `151-cotejo-rfc-enie-${sufijo}.png`) : undefined }).catch(() => {});
   await pg.goto(BASE + `citas.html?dia=${conCita.cita_en.slice(0, 10)}`);
   await pg.waitForSelector('[data-filas] tr:not([hidden])');
@@ -5371,9 +5377,7 @@ async function pasosTareas(navegador) {
       await pulsa(pg, 'input[name="pago"][value="si"]', 'Space');
       await pg.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF);
       await pg.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
-      await escribe(pg, '#factura_rfc', 'XAXX010101000');
-      await escribe(pg, '#factura_razon_social', 'Teclado Ejemplo');
-      await escribe(pg, '#factura_folio_fiscal', crypto.randomUUID());
+      await cargaFactura(pg);
       await revisaPaso(pg, 'cotejo', ancho);
       await siguienteTeclado(pg, 'cotejo', ancho);
       const res = await pg.$$eval('[data-resumen-lista] li', (l) => l.map((x) => x.textContent));
@@ -7117,10 +7121,18 @@ async function reposicionCredencial(navegador) {
     await page.waitForSelector('[data-acreditaciones] .ficha');
     comprueba(/Reposición: recoge tu credencial/.test(await fichaDe(page, repuesta.numero).textContent()) && /\$88\.00/.test(await fichaDe(page, repuesta.numero).textContent()), t('teléfono: la persona ve cuánto pagar y dónde recoger su credencial'));
 
-    // En el Vivero: la factura (RFC inválido, folio fiscal repetido de una solicitud, y la buena) y la credencial repuesta
+    // F2 M2 · RFC y folio fiscal pegados con espacios y guiones: se limpian antes de medir el largo (desde el bloque 2 de
+    // facturación se capturan sólo aquí; en el cotejo se leen del XML)
+    comprueba(await pega(esc, '#factura_rfc', 'MUPA 800101 AB1') === 'MUPA800101AB1' && await pega(esc, '#factura_rfc', 'MUPA-800101-AB1') === 'MUPA800101AB1',
+      t('F2 M2: el RFC pegado con espacios o guiones queda completo'));
+    comprueba((await pega(esc, '#factura_folio_fiscal', ' 6f1c2d3e 4a5b 4c6d 8e7f 9a0b1c2d3e4f ')).replace(/-/g, '') === '6f1c2d3e4a5b4c6d8e7f9a0b1c2d3e4f',
+      t('F2 M2: el folio fiscal pegado con espacios no pierde caracteres'));
+    comprueba(Number(await esc.getAttribute('#factura_rfc', 'maxlength')) >= 20 && Number(await esc.getAttribute('#factura_folio_fiscal', 'maxlength')) >= 45,
+      t('F2 M2: el largo lo mide la validación del formato, no el maxlength del control'));
+    // En el Vivero: la factura (RFC inválido, folio fiscal de una factura ya registrada, y la buena) y la credencial repuesta
     await esc.fill('#factura_rfc', 'XXXX');
     await esc.fill('#factura_razon_social', APD_NOMBRE(p));
-    await esc.fill('#factura_folio_fiscal', datos.solicitud.find((s) => s.factura_folio_fiscal).factura_folio_fiscal);
+    await esc.fill('#factura_folio_fiscal', datos.factura[0].folio_fiscal);
     await esc.click('#entrega [data-accion="enviar"]');
     await esc.waitForSelector('#factura_rfc[aria-invalid="true"]');
     await esc.fill('#factura_rfc', `${p.curp.slice(0, 10)}AB1`);
@@ -9172,14 +9184,12 @@ async function escritorioA(navegador) {
         }
         if (m.paso === 'Pago y factura') {
           await pg.check('input[name="pago"][value="si"]', { force: true });
-          await pg.waitForSelector('#factura_rfc', { state: 'visible' });
-          const p3 = await pg.evaluate(() => { const l = document.querySelector('[data-pago-linea] .linea-datos'); const a = document.getElementById('factura_rfc').getBoundingClientRect(); const b = document.getElementById('factura_razon_social').getBoundingClientRect(); return { items: l && l.checkVisibility() ? l.querySelectorAll('.linea-datos-item').length : 0, ficha: document.querySelector('[data-pago-datos]').checkVisibility(), fila: Math.abs(a.top - b.top) < 2 && b.left > a.right }; });
+          await pg.waitForSelector('[data-campo="factura_xml"]', { state: 'visible' });
+          const p3 = await pg.evaluate(() => { const l = document.querySelector('[data-pago-linea] .linea-datos'); return { items: l && l.checkVisibility() ? l.querySelectorAll('.linea-datos-item').length : 0, ficha: document.querySelector('[data-pago-datos]').checkVisibility(), fila: true }; });
           if (p3.items !== 3 || p3.ficha || !p3.fila) fuera.push(`pago: ${JSON.stringify(p3)}`);
           await pg.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF);
           await pg.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
-          await pg.fill('#factura_rfc', 'XAXX010101000');
-          await pg.fill('#factura_razon_social', 'Prueba Ejemplo');
-          await pg.fill('#factura_folio_fiscal', '6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f');
+          await cargaFactura(pg, { folio: '6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f' });
         }
         if (m.paso === 'Resultado') break;
         await siguiente(pg);
