@@ -1289,6 +1289,7 @@ async function caminosCotejo(navegador) {
   await entra(pg, p1.curp);
   const f2 = await pg.locator('[data-solicitudes] .ficha', { hasText: s1.folio }).textContent();
   comprueba(/No presentaste tu comprobante/.test(f2) && /no pagues otra vez/.test(f2) && !/Paga los derechos con los mismos datos/.test(f2), t('sin comprobante: «Si ya pagaste… no pagues otra vez» (alta 3)'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   // Un documento no coincide y no lo puede traer hoy: regresa con observaciones
@@ -1303,6 +1304,7 @@ async function caminosCotejo(navegador) {
   await entra(pg, p1.curp);
   const fPago = await pg.locator('[data-solicitudes] .ficha', { hasText: s1.folio }).textContent();
   comprueba(/Corrige y reenvía/.test(fPago) && /cita de cotejo/.test(fPago) && /otra fecha de expedición/.test(fPago), t('la persona ve que en su cotejo un documento no coincidió'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   // No es la persona: no se atiende, se confirma y la cuenta queda bloqueada
@@ -2657,6 +2659,7 @@ async function romper(navegador) {
   }, porClasificar.folio);
   comprueba(m3.estado === 'validada_en_linea' && m3.perfil !== 'por_clasificar' && m3.grupo === 'afin' && [2, 5].includes(m3.minimo),
     t(`F2 M3: la clasificación de la carrera queda en el catálogo y en el perfil de la solicitud (${JSON.stringify(m3)})`));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   // A6 · una cita que todavía no llega no se atiende; en la prueba, «como si fuera su día»
@@ -2708,6 +2711,7 @@ async function romper(navegador) {
     return { k, estado: d.solicitud.find((x) => x.folio === F).estado };
   }, [sPausa.folio, sPausa.cita_en]);
   comprueba(a7.estado === 'validada_en_linea', t(`F2 A7: retomar una pausa sin el documento nuevo no termina el cotejo con el que no coincidió (${a7.estado})`));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
   ({ c, pg, errores } = await contexto());
   await pg.goto(BASE + `cotejo.html?folio=${sPausa.folio}`);
@@ -2870,6 +2874,7 @@ async function romper(navegador) {
     comprueba(await pg.isVisible('[data-sin-grupo]') && await pg.isHidden('[data-con-grupo]') && /Este grupo lo da otra persona/.test(await pg.textContent('[data-sin-grupo-texto]'))
       && !(await pg.$$eval('main a[href*="APD-G-2026-003"]', (l) => l.length)), t(`E1-01: «${pagina}.html?folio=» de un grupo de otro instructor dice «Este grupo lo da otra persona» y no lo abre ni lo ofrece`));
   }
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
   // B5-03 (auditoría 2026-10-19): si el banco del examen no carga, un código válido no se da por inexistente
   ({ c, pg, errores } = await contexto());
@@ -2888,6 +2893,7 @@ async function romper(navegador) {
   const juntoB5 = await exB5.evaluate(() => document.querySelector('#codigo').closest('[data-campo]').innerText);
   comprueba(!/no existe/.test(juntoB5) && /No se pudo abrir el examen\. Avisa a quien aplica el examen\./.test(await exB5.textContent('#entrar [data-estado-envio]')),
     t('B5-03: sin banco del examen, el código válido no se da por inexistente: «No se pudo abrir el examen. Avisa a quien aplica el examen.»'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
   // B5-04 (auditoría 2026-10-19): un registro null en los datos no tumba las pantallas de grupos
   ({ c, pg, errores } = await contexto());
@@ -2911,6 +2917,7 @@ async function romper(navegador) {
   await pg.waitForTimeout(300);
   comprueba(await pg.isHidden('#armar') && !(await pg.$$eval('[data-armar], [data-accion="siguiente"]', (l) => l.filter((b) => b.offsetParent).length)) && /grupos\.html\?curso=poda-nueva&paso=2$/.test(pg.url())
     && !(await pg.evaluate(() => localStorage.getItem('apd.personal.grupos'))), t('B5-01: sin datos de grupos, «Grupos» oculta el paso a paso y sus botones, y no envía nada'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   /* ── F4 · datos, material y menú de pruebas ── */
@@ -2940,6 +2947,7 @@ async function romper(navegador) {
   // M7 · el acuse de la solicitud: el día simulado, en 24 horas
   const m7 = await pg.evaluate((corte) => new Date(APD_ARCHIVOS_PRUEBA.alCorte({ fecha_corte: corte }, new Date().toISOString())).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }), datos.fecha_corte);
   comprueba(m7 === datos.fecha_corte, t(`F4 M7: la fecha del acuse se lleva al día simulado (${m7})`));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   ({ c, pg, errores } = await contexto());
@@ -3849,6 +3857,7 @@ async function fechas(navegador) {
   // Desde los ajustes del equipo (25/10/2026) se crea por confirmar: lo confirma Capacitación
   comprueba(/Grupo creado, por confirmar: Poda nueva · del 2 al 6 de noviembre/.test(await pg.textContent('[data-hecho]:not(.pasos-btn)')) && (await anioImposible(pg)).length === 0,
     t('grupos: el grupo se crea del 2 al 6 de noviembre (por confirmar), sin años imposibles'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
   ({ c, pg, errores } = await nuevo());
   await pg.goto(BASE + 'grupos.html?curso=poda-nueva&paso=2');
@@ -3875,6 +3884,7 @@ async function fechas(navegador) {
   comprueba((await errorDe(pg, 'cita_fecha')).includes(`posterior al ${hastaCita}`), t(`revisar: 01/01/2099 en la cita da el error «…posterior al ${hastaCita}»`));
   comprueba(await pega(pg, '#cita_fecha', ' 2026-11-09 ') === '09/11/2026', t('revisar: pegar « 2026-11-09 » en la cita deja 09/11/2026'));
   comprueba(await inserta(pg, '#cita_fecha', '2026-11-02') === '02/11/2026', t('revisar: «2026-11-02» insertado de golpe en la cita deja 02/11/2026'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
   // La ficha del grupo: con su semana (la del 2 de noviembre, elegida en «Grupos») y 5 personas, Capacitación lo confirma
   ({ c, pg, errores } = await nuevo());
@@ -3903,6 +3913,7 @@ async function fechas(navegador) {
   await pg.fill('#curp', NUEVA.curp);
   comprueba(await pg.inputValue('#fecha_nacimiento') === dma(NUEVA.nacimiento) && await pg.evaluate(() => document.getElementById('fecha_nacimiento').readOnly) && !(await errorDe(pg, 'fecha_nacimiento')),
     t(`cuenta: la fecha de nacimiento se toma de la CURP en día/mes/año, sin escribirla (${await pg.inputValue('#fecha_nacimiento')})`));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   // 6 · Acreditación que vence un 29 de febrero: se renueva hasta el 28 de febrero del año siguiente, como la base
@@ -3924,6 +3935,7 @@ async function fechas(navegador) {
     await pg.waitForSelector('.ficha-sigue');
     const ficha = await pg.locator('article.ficha', { hasText: numero }).first().textContent();
     comprueba(/renovarla hasta el 28\/02\/2029/.test(ficha), t(`${zona}: vence el 29/02/2028 → «Puedes renovarla hasta el 28/02/2029»`));
+    comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
     await c.close();
   }
 
@@ -3937,6 +3949,7 @@ async function fechas(navegador) {
     await pg.waitForSelector('[data-solicitudes] .ficha');
     const ficha = await pg.locator('[data-solicitudes] .ficha', { hasText: aprobada.folio }).textContent();
     comprueba(/hoy mismo/.test(ficha) === hoyMismo, t(`aprobó ${desde} (${hoyMismo ? '14' : '13'}/10 en la Ciudad): ${hoyMismo ? 'dice' : 'no dice'} «hoy mismo»`));
+    comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
     await c.close();
   }
 
@@ -4897,7 +4910,7 @@ async function focoAccesibilidad(navegador) {
     k = await nuevaMarca(page);
     await page.focus('#buscar');
     await page.keyboard.type('ana', { delay: 120 });
-    lista = await anunciosTras(page, k, { plazo: 5000 });
+    await anunciosTras(page, k, { plazo: 5000 }); // espera los anuncios; se cuentan después de la pausa
     await page.waitForTimeout(800);
     lista = await anunciosDe(page, k);
     comprueba(lista.length === 1 && /coincide/.test(lista[0].texto), `RI-04: en Citas, escribir «ana» da un solo anuncio, al terminar (${lista.length}: ${textosDe(lista)})`);
@@ -8738,6 +8751,110 @@ async function ajustesEquipo(navegador) {
   });
 }
 
+/* ── Bloque 7 de la corrección de la auditoría del 12/12/2026 (SOLO=bloque7) ──
+   F2-01: lo que llega en la dirección sólo se repite en pantalla si tiene forma de folio o número; un texto libre no.
+   E3-02: con el reloj del equipo atrasado, la revisión se registra (antes: «otra revisión al mismo tiempo»). */
+async function bloque7(navegador) {
+  const t = (m) => `[bloque 7] ${m}`;
+  const FALSO = 'Su cuenta fue suspendida llame al 5500000000';
+  const q = encodeURIComponent(FALSO);
+  const conAcred = datos.acreditacion.find((a) => a.solicitante_id && datos.solicitante.some((p) => p.id === a.solicitante_id));
+  const casos = [
+    [`reposicion.html?numero=${q}`, conAcred.solicitante_id],
+    [`acreditacion.html?numero=${q}&perfil=instructor`, null],
+    [`asistencia.html?folio=${q}`, null],
+    [`aplicar.html?folio=${q}`, null]
+  ];
+  for (const [url, sesion] of casos) {
+    const { c, page, errores } = await contexto26(navegador, 390, 844, sesion);
+    try {
+      await page.goto(BASE + url);
+      await page.waitForFunction(() => /no trae un (número|folio)/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      const cuerpo = await page.evaluate(() => document.body.innerText);
+      comprueba(!cuerpo.includes(FALSO) && /no trae un (número|folio)/.test(cuerpo), t(`${url.split('?')[0]}: un texto libre en la dirección no se repite en pantalla (F2-01)`));
+      comprueba(errores.length === 0, t(`${url.split('?')[0]}: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+  // Un folio con su forma sí se repite (se sigue diciendo cuál no se encontró)
+  {
+    const { c, page } = await contexto26(navegador, 390, 844);
+    try {
+      await page.goto(BASE + 'aplicar.html?folio=APD-G-2099-999');
+      await page.waitForFunction(() => /APD-G-2099-999/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      comprueba(/No hay un grupo con el folio APD-G-2099-999/.test(await page.evaluate(() => document.body.innerText)), t('aplicar: un folio con su forma sí se nombra («No hay un grupo con el folio …»)'));
+    } finally { await c.close(); }
+  }
+  // B1-01: el botón fijo «Menú de pruebas» no tapa ningún paso visible de la barra (zoom de 200 % y tableta de 768 px)
+  {
+    const dict = datos.solicitud.find((x) => x.estado === 'enviada' && x.tipo_acreditacion === 'dictaminador');
+    for (const [donde, vista, ruta] of [['cuenta a zoom 200 %', { viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 }, 'cuenta.html'],
+      ['revisar (10 pasos) a 768 px', { viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true }, `revisar.html?folio=${dict.folio}`]]) {
+      const c = await navegador.newContext(Object.assign({ timezoneId: ZONA, locale: 'es-MX', reducedMotion: 'reduce' }, vista));
+      const page = await c.newPage();
+      try {
+        await page.goto(BASE + ruta);
+        await page.waitForSelector('.menu-pruebas-boton');
+        await page.waitForSelector('.pasos-btn');
+        await page.waitForTimeout(300);
+        const tapa = await page.evaluate(() => {
+          const m = document.querySelector('.menu-pruebas-boton').getBoundingClientRect();
+          const lista = document.querySelector('ol.pasos');
+          const recorta = getComputedStyle(lista).overflowX !== 'visible';
+          const ol = recorta ? lista.getBoundingClientRect() : { left: -Infinity, right: Infinity };
+          return [...document.querySelectorAll('.pasos-btn')].filter((b) => b.offsetParent).map((b) => {
+            const r = b.getBoundingClientRect();
+            const izq = Math.max(r.left, ol.left); const der = Math.min(r.right, ol.right);   // lo que se ve dentro de la barra
+            return der > izq && der > m.left && izq < m.right && r.bottom > m.top && r.top < m.bottom ? b.textContent.trim().slice(0, 30) : null;
+          }).filter(Boolean);
+        });
+        comprueba(tapa.length === 0, t(`${donde}: el botón «Menú de pruebas» no tapa ningún paso visible (B1-01)${tapa.length ? `: tapa ${tapa.join(', ')}` : ''}`));
+      } finally { await c.close(); }
+    }
+  }
+  // E3-02: la persona envía con el reloj al día; después el reloj del equipo se atrasa (01/09/2026, antes del envío) y la
+  // revisora valida con cita (guion reloj-cambiado.mjs de la auditoría)
+  {
+    const { c, page, errores } = await contexto26(navegador, 1280, 900);
+    try {
+      await page.clock.install({ time: new Date('2026-12-12T12:00:00-06:00') });
+      await page.clock.resume();
+      await page.goto(BASE + 'entrar.html'); await page.fill('#curp', 'MUFF950802HNESCB08'); await page.fill('#contrasena', CONTRASENA);
+      await page.click('[data-accion="enviar"]'); await page.waitForURL(/tramites\.html/);
+      const visible = '#formulario section[data-paso]:not([hidden])';
+      await page.goto(BASE + 'solicitud.html?tipo=poda');
+      await page.waitForFunction(() => document.getElementById('tramite').value === 'poda_nueva');
+      await page.check('input[name="adscrito"][value="no"]', { force: true }); await page.selectOption('#nivel_estudios', 'preparatoria');
+      await page.click(`${visible} [data-accion="siguiente"]`);
+      for (const k of ['curp', 'constancia_situacion_fiscal', 'identificacion_oficial', 'comprobante_domicilio']) {
+        const campo = `doc_poda_nueva_${k}`;
+        await page.setInputFiles(`[data-campo="${campo}"] [data-archivos] > input[type="file"]`, join(raiz, 'verificacion/lector/escaneado.pdf'));
+        await page.waitForSelector(`[data-campo="${campo}"] .lista-arch li[data-estado="listo"]`);
+      }
+      await page.click(`${visible} [data-accion="siguiente"]`);
+      for (const n of ['protesta', 'aviso']) if (await page.$(`input[name="${n}"]`)) await page.check(`input[name="${n}"]`, { force: true });
+      await page.click('[data-accion="enviar"]'); await page.waitForSelector('[data-acuse]:not([hidden])', { timeout: 15000 });
+      const sol = { folio: ((await page.textContent('[data-acuse-folio]')) || '').trim() };
+      await page.clock.setSystemTime(new Date('2026-09-01T10:00:00-06:00'));
+      await page.goto(BASE + `revisar.html?folio=${sol.folio}`);
+      await page.waitForSelector('#formulario:not([hidden])');
+      await aceptaTodos(page);
+      await page.waitForSelector('#cita_fecha', { state: 'visible' });
+      const dia = await page.getAttribute('[data-campo="cita_fecha"]', 'data-min');
+      await page.fill('#cita_fecha', dia.split('-').reverse().join('/'));
+      if (await page.$('#cita_hora')) await page.selectOption('#cita_hora', { index: 1 }).catch(() => null);
+      await page.evaluate(() => { const b = document.querySelector('#formulario [data-accion="enviar"]'); const i = FormKit.pasos.elementos.findIndex((p) => p.contains(b)); if (i >= 0) FormKit.pasos.ir(i); });
+      await page.click('#formulario [data-accion="enviar"]');
+      await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden]), .aviso-error, [role="alert"]', { timeout: 8000 }).catch(() => null);
+      await page.waitForTimeout(600);
+      const quedo = await page.evaluate(async (f) => { const d = await APD.cargar(); const s = d.solicitud.find((x) => x.folio === f); return { estado: s.estado, revisiones: d.revision.filter((r) => r.solicitud_id === s.id).length }; }, sol.folio);
+      const msj = await page.evaluate(() => document.body.innerText);
+      comprueba(quedo.estado === 'validada_en_linea' && quedo.revisiones >= 1 && !/al mismo tiempo/.test(msj),
+        t(`reloj atrasado: la revisión se registra y no se culpa a «otra revisión al mismo tiempo» (E3-02; queda ${quedo.estado}, ${quedo.revisiones} revisión)`));
+      comprueba(errores.length === 0, t(`reloj atrasado: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
+
 /* ── Escritorio, lo común de las partes A, B y C (integración del 25/10/2026; SOLO=escritorio) ──
    En todas las pantallas del personal, a 1024 × 768, 1366 × 768, 1440 × 900 y 1920 × 1080, al abrir, a media página y al
    final: (1) un solo criterio para el botón «Menú de pruebas»: en computadora, abajo a la izquierda (en teléfono, donde
@@ -9521,6 +9638,8 @@ try {
   if (toca('escritorio-b')) await parte('escritorio, parte B', () => escritorioB(navegador));
   // Acomodo de escritorio, parte C (25/10/2026): asistencia, aplicar el examen y ficha del grupo desde 1024 px
   if (toca('escritorio-c')) await parte('escritorio C', () => escritorioC(navegador));
+  // Corrección de la auditoría del 12/12/2026, bloque 7: texto libre en la dirección y reloj atrasado
+  if (toca('bloque7')) await parte('bloque 7 de la auditoría', () => bloque7(navegador));
   if (toca('accesibilidad')) {
     await parte('accesibilidad en teléfono', () => accesibilidad(navegador, 390, 844));
     await parte('accesibilidad en escritorio', () => accesibilidad(navegador, 1280, 900));

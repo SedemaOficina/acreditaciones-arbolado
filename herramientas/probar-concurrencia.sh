@@ -13,7 +13,7 @@
 #   PGHOST=... PGPORT=... PGUSER=postgres bash herramientas/probar-concurrencia.sh [plantilla]
 #
 # <plantilla> es la base cargada por probar-base.sh (por omisión apd_prueba); no se modifica: cada escenario la copia
-# (createdb -T) en apd_prueba_concurrencia y la borra al final. Lo llama probar-base.sh como uno de sus pasos.
+# (createdb -T) en <plantilla>_concurrencia y la borra al final. Lo llama probar-base.sh como uno de sus pasos.
 # Variables opcionales: ESPERA_A (segundos que A sostiene su transacción, 2.5) y RETRASO_B (cuándo empieza B, 0.8).
 # Sale con 1 si algún escenario falla.
 
@@ -25,7 +25,8 @@ case "$plantilla" in
 esac
 ESPERA_A="${ESPERA_A:-2.5}"
 RETRASO_B="${RETRASO_B:-0.8}"
-caso_base=apd_prueba_concurrencia
+# El nombre sale de la plantilla: dos corridas sobre plantillas distintas no se pisan (auditoría del 12/12, E2-06)
+caso_base="${CASO_BASE:-${plantilla}_concurrencia}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"; dropdb --if-exists "$caso_base" >/dev/null 2>&1' EXIT
 fallas=0
