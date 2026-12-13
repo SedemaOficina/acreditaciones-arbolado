@@ -72,6 +72,25 @@ COMMENT ON COLUMN apd.cuota.fundamento IS 'Publicación que fija el monto vigent
 COMMENT ON COLUMN apd.cuota.vigente_desde IS 'Desde cuándo aplica el monto vigente. Obligatorio si hay monto';
 COMMENT ON COLUMN apd.cuota.actualizado_en IS 'Último cambio';
 
+CREATE TABLE apd.dia_inhabil (
+  fecha                      date          NOT NULL,
+  motivo                     text          NOT NULL,
+  fundamento                 text          NULL,
+  activo                     boolean       NOT NULL DEFAULT true,
+  registrado_por             text          NOT NULL DEFAULT '',
+  actualizado_en             timestamptz   NOT NULL DEFAULT now(),
+  CONSTRAINT dia_inhabil_pk PRIMARY KEY (fecha),
+  CONSTRAINT dia_inhabil_motivo_ck CHECK (length(trim(motivo)) > 0),
+  CONSTRAINT dia_inhabil_entre_semana_ck CHECK (extract(isodow FROM fecha) < 6)
+);
+COMMENT ON TABLE apd.dia_inhabil IS 'Días inhábiles además de los sábados y domingos (lineamientos, art. 7: los del art. 71 de la Ley de Procedimiento Administrativo de la Ciudad de México y los que determine la Secretaría por acuerdo publicado en la Gaceta). No se cuentan en los plazos en días hábiles ni se programan en ellos citas ni cursos (apd.es_habil). Lo que ya estaba notificado no se mueve solo (art. 8). Configuración, 13/12/2026: lo registra la administración; no se borra, se desactiva, y cada cambio queda en la bitácora.';
+COMMENT ON COLUMN apd.dia_inhabil.fecha IS 'Día inhábil';
+COMMENT ON COLUMN apd.dia_inhabil.motivo IS 'Por qué es inhábil (por ejemplo, «Día de la Revolución» o «periodo vacacional»)';
+COMMENT ON COLUMN apd.dia_inhabil.fundamento IS 'Disposición o acuerdo publicado que lo declara (fecha y número de la Gaceta), si lo hay';
+COMMENT ON COLUMN apd.dia_inhabil.activo IS 'false: ya no es inhábil (se registró por error o se revocó); no se borra';
+COMMENT ON COLUMN apd.dia_inhabil.registrado_por IS 'Cuenta del personal (acceso) que lo registró o lo cambió por última vez; la pone la base';
+COMMENT ON COLUMN apd.dia_inhabil.actualizado_en IS 'Último cambio';
+
 CREATE TABLE apd.requisito (
   clave                      text          NOT NULL,
   nombre                     text          NOT NULL,

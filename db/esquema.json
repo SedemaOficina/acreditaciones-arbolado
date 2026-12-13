@@ -62,6 +62,23 @@
       ]
     },
     {
+      "nombre": "dia_inhabil",
+      "descripcion": "Días inhábiles además de los sábados y domingos (lineamientos, art. 7: los del art. 71 de la Ley de Procedimiento Administrativo de la Ciudad de México y los que determine la Secretaría por acuerdo publicado en la Gaceta). No se cuentan en los plazos en días hábiles ni se programan en ellos citas ni cursos (apd.es_habil). Lo que ya estaba notificado no se mueve solo (art. 8). Configuración, 13/12/2026: lo registra la administración; no se borra, se desactiva, y cada cambio queda en la bitácora.",
+      "columnas": [
+        { "nombre": "fecha", "tipo": "date", "nulo": false, "descripcion": "Día inhábil" },
+        { "nombre": "motivo", "tipo": "text", "nulo": false, "descripcion": "Por qué es inhábil (por ejemplo, «Día de la Revolución» o «periodo vacacional»)" },
+        { "nombre": "fundamento", "tipo": "text", "nulo": true, "descripcion": "Disposición o acuerdo publicado que lo declara (fecha y número de la Gaceta), si lo hay" },
+        { "nombre": "activo", "tipo": "boolean", "nulo": false, "defecto": "true", "descripcion": "false: ya no es inhábil (se registró por error o se revocó); no se borra" },
+        { "nombre": "registrado_por", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "Cuenta del personal (acceso) que lo registró o lo cambió por última vez; la pone la base" },
+        { "nombre": "actualizado_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Último cambio" }
+      ],
+      "restricciones": [
+        "CONSTRAINT dia_inhabil_pk PRIMARY KEY (fecha)",
+        "CONSTRAINT dia_inhabil_motivo_ck CHECK (length(trim(motivo)) > 0)",
+        "CONSTRAINT dia_inhabil_entre_semana_ck CHECK (extract(isodow FROM fecha) < 6)"
+      ]
+    },
+    {
       "nombre": "requisito",
       "descripcion": "Catálogo de requisitos. Un requisito es un documento que se carga o un registro que el sistema comprueba en su propio padrón.",
       "columnas": [

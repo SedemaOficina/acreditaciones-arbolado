@@ -1376,14 +1376,25 @@ const casos = [
      DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-03-06')) = '2025-05-05'; END $$;
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-03-06'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
-  ['Dictaminador: renovar dentro de la ventana de renovación tardía no corta la cuenta (sesión del 23/10)', 'ok', '2026-10-14 10:00', `
+  // Art. 18, fracc. III (decisión de Liber del 13/12/2026): más de dias_tolerancia_continuidad (30) días naturales entre el
+  // vencimiento de una y la emisión de la siguiente interrumpen la cuenta; antes, la ventana de 12 meses de renovación tardía
+  ['Dictaminador: la siguiente poda emitida hasta 30 días naturales después del vencimiento no corta la cuenta (art. 18)', 'ok', '2026-10-14 10:00', `
      SELECT set_config('apd.usuario_tipo', 'migracion', true);
      CREATE TEMP TABLE p AS SELECT ${SIN_ACRED} AS id;
+     -- vence el 03/09/2024; la siguiente, el 03/10/2024 (día 30); vence el 02/10/2025 y la siguiente es del 20/10/2025 (día 18)
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
-     VALUES ('PD-2023-K950', (SELECT id FROM p), 'poda', '2023-09-04', 'kobo'), ('PD-2025-K951', (SELECT id FROM p), 'poda', '2025-08-25', 'kobo'),
-            ('PD-2026-K952', (SELECT id FROM p), 'poda', '2026-08-24', 'kobo');
+     VALUES ('PD-2023-K950', (SELECT id FROM p), 'poda', '2023-09-04', 'kobo'), ('PD-2024-K951', (SELECT id FROM p), 'poda', '2024-10-03', 'kobo'),
+            ('PD-2025-K952', (SELECT id FROM p), 'poda', '2025-10-20', 'kobo');
      DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT id FROM p)) = '2023-09-04';
-       ASSERT apd.poda_continua_desde((SELECT id FROM p), '2025-08-20') IS NULL; END $$;`],
+       ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_tolerancia_continuidad') = '30';
+       ASSERT apd.poda_continua_desde((SELECT id FROM p), '2024-09-20') IS NULL; END $$;`],
+  ['Dictaminador: con 31 días naturales o más entre una poda y la siguiente, la cuenta vuelve a empezar (art. 18)', 'ok', '2026-10-14 10:00', `
+     SELECT set_config('apd.usuario_tipo', 'migracion', true);
+     CREATE TEMP TABLE p AS SELECT ${SIN_ACRED} AS id;
+     -- vence el 03/09/2024 y la siguiente es del 04/10/2024 (día 31): antes, dentro de la ventana de 12 meses, no cortaba
+     INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
+     VALUES ('PD-2023-K953', (SELECT id FROM p), 'poda', '2023-09-04', 'kobo'), ('PD-2024-K954', (SELECT id FROM p), 'poda', '2024-10-04', 'kobo');
+     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT id FROM p), '2025-01-10') = '2024-10-04'; END $$;`],
   // En poda no se pregunta la situación de la licenciatura: la base no la guarda; en dictaminador sigue
   ['Poda: la situación de la licenciatura no se guarda ni se pide (sesión del 23/10)', 'ok', null, `
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
@@ -1431,6 +1442,38 @@ const casos = [
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-10-28');
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-11-03');
      DO $$ BEGIN ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'grupos_simultaneos_maximo') = '2'; END $$;`],
+  // Calendario de días inhábiles (configuración, 13/12/2026; lineamientos, art. 7; P150): lo lleva la administración
+  ['Un día inhábil registrado no cuenta en los plazos en días hábiles ni admite citas de cotejo', { codigo: 'cita_en_fin_de_semana' }, '2026-10-14 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.dia_inhabil (fecha, motivo, fundamento) VALUES ('2026-10-22', 'Prueba automática', 'Gaceta de prueba');
+     DO $$ BEGIN
+       ASSERT apd.suma_dias_habiles('2026-10-21', 1) = '2026-10-23';
+       ASSERT apd.dias_habiles_entre('2026-10-21', '2026-10-23') = 1;
+       ASSERT (SELECT registrado_por FROM apd.dia_inhabil WHERE fecha = '2026-10-22') = 'prueba.automatica';
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'dia_inhabil' AND entidad_id = '2026-10-22');
+     END $$;
+     UPDATE apd.solicitud SET cita_en = '2026-10-22 10:00-06' WHERE id = ${ENVIADA};`],
+  ['Un curso no se programa en una semana con un día inhábil', { codigo: 'curso_en_fin_de_semana' }, '2026-10-14 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-11-04', 'Prueba automática');
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'nueva', 'combinado', '2026-11-02');`],
+  ['Un día inhábil desactivado vuelve a ser hábil, y el cambio queda en la bitácora', 'ok', '2026-10-14 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-10-22', 'Prueba automática');
+     UPDATE apd.dia_inhabil SET activo = false WHERE fecha = '2026-10-22';
+     DO $$ BEGIN ASSERT apd.es_habil('2026-10-22');
+       ASSERT (SELECT count(*) FROM apd.bitacora WHERE accion = 'dia_inhabil' AND entidad_id = '2026-10-22') = 2; END $$;`],
+  ['El calendario de días inhábiles sólo lo cambia el perfil de administración', { codigo: 'dia_inhabil_de_administracion' }, null, `
+     ${COMO('personal')} ${PERFIL('capacitacion')}
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-10-22', 'Prueba automática');`],
+  ['Un sábado o domingo no se registra como día inhábil (ya lo es)', { sqlstate: '23514' }, null, `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-10-24', 'Prueba automática');`],
+  ['Un día inhábil no se borra: se desactiva', { sqlstate: '42501' }, null, `
+     DELETE FROM apd.dia_inhabil;`],
+  ['El tope para el primer día de un grupo sale de meses_tope_inicio_grupo (configuración, 13/12/2026)', { codigo: 'inicio_muy_lejano' }, '2026-10-14 10:00', `
+     UPDATE apd.parametro SET valor = '3' WHERE clave = 'meses_tope_inicio_grupo';
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2027-02-15');`],
   // Espera de grupo: 15 días (P143) y bloques sólo de gobierno local y federal
   ['La espera es prioritaria desde 15 días (P143)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_alerta_espera') = '15';

@@ -7783,7 +7783,7 @@
   {
    "clave": "anios_poda_dictaminador",
    "valor": "2",
-   "descripcion": "Años consecutivos con la acreditación de poda y derribo que se necesitan para solicitar por primera vez la de dictaminador; una renovación dentro de la ventana de renovación tardía (meses_despues_renovacion) no corta la cuenta (sesión de trabajo del 23/10/2026)."
+   "descripcion": "Años consecutivos con la acreditación de poda y derribo que se necesitan para solicitar por primera vez la de dictaminador; una renovación emitida dentro de dias_tolerancia_continuidad días después del vencimiento no corta la cuenta (sesión de trabajo del 23/10/2026; art. 18)."
   },
   {
    "clave": "cita_hora_desde",
@@ -7804,6 +7804,11 @@
    "clave": "curso_hora_salida",
    "valor": "15:00",
    "descripcion": "Hora de salida del curso, todos los días; se muestra a la persona con su grupo (P91, sesión de trabajo del 23/10/2026)."
+  },
+  {
+   "clave": "curso_lugar",
+   "valor": "Aula de capacitación del Vivero Nezahualcóyotl",
+   "descripcion": "Dónde se imparte el curso, dentro de la sede; se muestra a la persona y al personal con el grupo (lineamientos, art. 8; configuración, 13/12/2026)."
   },
   {
    "clave": "dias_alerta_espera",
@@ -7836,6 +7841,11 @@
    "descripcion": "Días hábiles que tiene la Secretaría para la revisión documental de una solicitud enviada; se le dice a la persona con su fecha (P02, sesión de trabajo del 23/10/2026; P199)."
   },
   {
+   "clave": "dias_tolerancia_continuidad",
+   "valor": "30",
+   "descripcion": "Días naturales entre el vencimiento de una acreditación de poda y la emisión de la siguiente a partir de los que se interrumpe la cuenta de años consecutivos para la de dictaminador (lineamientos, art. 18, fracc. III; decisión de Liber del 13/12/2026: antes se usaba la ventana de 12 meses de renovación tardía)."
+  },
+  {
    "clave": "edad_minima",
    "valor": "18",
    "descripcion": "Años cumplidos que necesita la persona, el día de su solicitud, para las dos acreditaciones; se calculan con la fecha de nacimiento de su CURP (P138, sesión de trabajo del 23/10/2026)."
@@ -7844,6 +7854,16 @@
    "clave": "entrega_lugar",
    "valor": "[pendiente] Si no puedes quedarte el día del examen: días y horario para recoger tu credencial en el Vivero (P10).",
    "descripcion": "Cuándo se recoge la acreditación emitida (el lugar es la sede); se muestra a la persona (decisión 2026-10-14)."
+  },
+  {
+   "clave": "examen_hora",
+   "valor": "",
+   "descripcion": "Hora a la que empieza el examen el último día del curso, como HH:MM; vacía, no se dice una hora distinta de la de entrada del grupo (lineamientos, arts. 8 y 38; configuración, 13/12/2026)."
+  },
+  {
+   "clave": "examen_lugar",
+   "valor": "Salón de cómputo del PILARES Vivero Nezahualcóyotl",
+   "descripcion": "Dónde se presenta el examen el último día del curso; se muestra a la persona y al personal con el grupo (lineamientos, arts. 8 y 38; configuración, 13/12/2026)."
   },
   {
    "clave": "grupos_simultaneos_maximo",
@@ -7856,9 +7876,19 @@
    "descripcion": "Inasistencias a la cita de cotejo con las que la solicitud se cierra como concluida sin atender: a la primera se da una cita nueva, una sola vez (decisión 2026-10-17, Liber)."
   },
   {
+   "clave": "informes_correo",
+   "valor": "[pendiente P132]",
+   "descripcion": "Correo de informes para aclaraciones del trámite; lo marcado [pendiente] no se muestra (P132; configuración, 13/12/2026)."
+  },
+  {
    "clave": "informes_horario",
    "valor": "de lunes a viernes, de 9:00 a 15:00",
-   "descripcion": "Horario de informes de la Secretaría para aclaraciones del trámite; se muestra a la persona donde se le pide acudir o comunicarse. El teléfono y el correo están pendientes (P132, sesión de trabajo del 23/10/2026)."
+   "descripcion": "Horario de informes de la Secretaría para aclaraciones del trámite; se muestra a la persona donde se le pide acudir o comunicarse (P132, sesión de trabajo del 23/10/2026)."
+  },
+  {
+   "clave": "informes_telefono",
+   "valor": "[pendiente P132]",
+   "descripcion": "Teléfono de informes para aclaraciones del trámite; lo marcado [pendiente] no se muestra (P132; configuración, 13/12/2026)."
   },
   {
    "clave": "intentos_maximos",
@@ -7869,6 +7899,11 @@
    "clave": "meses_despues_renovacion",
    "valor": "12",
    "descripcion": "Meses después del vencimiento durante los que todavía se renueva; pasado ese plazo se tramita como nueva (decisión 2026-10-14)."
+  },
+  {
+   "clave": "meses_tope_inicio_grupo",
+   "valor": "12",
+   "descripcion": "Meses hacia adelante dentro de los que puede caer el primer día de un grupo (decisión 3 del 19/10/2026, RI-04: evita fechas mal escritas; configuración, 13/12/2026: antes fijo)."
   },
   {
    "clave": "minutos_bloqueo",
@@ -12262,6 +12297,7 @@
    "factura_razon_social": null
   }
  ],
+ "dia_inhabil": [],
  "inscripcion": [
   {
    "id": "21d68ea6-4238-4749-a6bd-f7b272c48608",

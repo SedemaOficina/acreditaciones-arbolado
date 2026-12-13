@@ -669,16 +669,16 @@ $$;
 
 -- Desde cuándo tiene la persona la acreditación de poda sin interrupción, hasta ese día (sesión de trabajo del 23/10/2026:
 -- para pedir la de dictaminador hacen falta 2 años consecutivos). Se parte de la acreditación de poda vigente ese día y
--- se va hacia atrás: la anterior cuenta si la siguiente se emitió a más tardar meses_despues_renovacion meses después de
--- su vencimiento (la misma ventana de renovación tardía en la que todavía se renueva; pasada ésa, se tramita como nueva y
--- la cuenta empieza de nuevo). Una cancelada (P120) corta la cuenta: si es la de ese día, no hay poda vigente; si es una
+-- se va hacia atrás: la anterior cuenta si la siguiente se emitió a más tardar dias_tolerancia_continuidad días naturales
+-- después de su vencimiento (lineamientos, art. 18, fracc. III: más de [treinta] días es interrupción y la cuenta empieza de
+-- nuevo; decisión de Liber del 13/12/2026, antes la ventana de renovación tardía de 12 meses). Una cancelada (P120) corta la cuenta: si es la de ese día, no hay poda vigente; si es una
 -- anterior, la cadena empieza después de ella. Devuelve la emisión de la primera de esa cadena, o NULL si ese día no tiene
 -- la poda vigente.
 CREATE FUNCTION apd.poda_continua_desde(p_solicitante uuid, p_fecha date DEFAULT NULL) RETURNS date
   LANGUAGE plpgsql STABLE AS $$
 DECLARE
   f date := coalesce(p_fecha, apd.hoy());
-  meses integer := apd.parametro_texto('meses_despues_renovacion')::integer;
+  tolerancia integer := apd.parametro_texto('dias_tolerancia_continuidad')::integer;   -- art. 18, decisión del 13/12/2026
   desde date;
   a record;
 BEGIN
@@ -692,16 +692,16 @@ BEGIN
     IF desde IS NULL THEN
       IF f > a.vence_en THEN RETURN NULL; END IF;       -- la más reciente ya no está vigente
       desde := a.emitida_en;
-    ELSIF desde <= (a.vence_en + make_interval(months => meses))::date THEN
-      desde := least(desde, a.emitida_en);              -- sin corte: se renovó dentro de la ventana
+    ELSIF desde <= a.vence_en + tolerancia THEN
+      desde := least(desde, a.emitida_en);              -- sin corte: la siguiente se emitió a tiempo
     ELSE
-      EXIT;                                             -- corte: se renovó después de la ventana
+      EXIT;                                             -- corte: más de dias_tolerancia_continuidad días naturales
     END IF;
   END LOOP;
   RETURN desde;
 END $$;
 COMMENT ON FUNCTION apd.poda_continua_desde(uuid, date) IS
-  'Emisión de la primera acreditación de poda de la cadena sin cortes que llega a ese día (renovaciones dentro de la ventana de renovación tardía; una cancelada corta); NULL sin poda vigente.';
+  'Emisión de la primera acreditación de poda de la cadena sin cortes que llega a ese día (cada una emitida a más tardar dias_tolerancia_continuidad días naturales después del vencimiento de la anterior; una cancelada corta); NULL sin poda vigente.';
 
 -- ¿Puede operar con esta acreditación ese día? Sólo cuentan sus propias fechas y su cancelación. La de dictaminador
 -- sigue vigente hasta su fecha aunque la de poda venza antes (corrección R43, 2026-10-14): la poda
@@ -1333,7 +1333,7 @@ BEGIN
     -- Las citas de cotejo son de lunes a viernes, de cita_hora_desde a cita_hora_hasta (sesión de trabajo del 23/10/2026:
     -- 9:30 a 14:30, P69; sábados y domingos inhábiles, P150)
     IF NEW.cita_en IS NOT NULL AND NOT apd.es_habil((NEW.cita_en AT TIME ZONE 'America/Mexico_City')::date) THEN
-      PERFORM apd.error('cita_en_fin_de_semana', 'Las citas de cotejo son de lunes a viernes: elija otro día');
+      PERFORM apd.error('cita_en_fin_de_semana', 'Las citas de cotejo son de lunes a viernes, en días hábiles: elija otro día');
     END IF;
     IF NEW.cita_en IS NOT NULL AND ((NEW.cita_en AT TIME ZONE 'America/Mexico_City')::time < apd.parametro_texto('cita_hora_desde')::time
          OR (NEW.cita_en AT TIME ZONE 'America/Mexico_City')::time > apd.parametro_texto('cita_hora_hasta')::time) THEN
@@ -1893,23 +1893,26 @@ CREATE TRIGGER documento_cambio BEFORE UPDATE ON apd.documento
 -- El primer día de un curso es, a lo más, dentro de un año (decisión 3, 2026-10-19): una fecha pegada como AAAA-MM-DD que
 -- la pantalla entiende como el año 6110, o un 2099 escrito de más, no confirma un grupo que no puede empezar (RI-04)
 CREATE FUNCTION apd.comprobar_inicio_grupo(p_inicio date) RETURNS void LANGUAGE plpgsql AS $$
-DECLARE tope date := (apd.hoy() + interval '12 months')::date;  -- el mismo cálculo que la pantalla, ese día incluido
+DECLARE
+  meses integer := apd.parametro_texto('meses_tope_inicio_grupo')::integer;   -- configuración, 13/12/2026 (antes fijo en 12)
+  tope date := (apd.hoy() + make_interval(months => meses))::date;  -- el mismo cálculo que la pantalla, ese día incluido
 BEGIN
   IF p_inicio > tope THEN
-    PERFORM apd.error('inicio_muy_lejano', format('El primer día del curso puede ser, a lo más, dentro de 12 meses: a más tardar el %s',
-      to_char(tope, 'DD/MM/YYYY')));
+    PERFORM apd.error('inicio_muy_lejano', format('El primer día del curso puede ser, a lo más, dentro de %s meses: a más tardar el %s',
+      meses, to_char(tope, 'DD/MM/YYYY')));
   END IF;
 END $$;
 
--- Días hábiles (sesión de trabajo del 23/10/2026, P150 y P151): sábados y domingos no se trabaja ni hay cursos. El
--- calendario oficial de días festivos (P150) todavía no existe: cuando la Secretaría lo publique, se agrega aquí.
-CREATE FUNCTION apd.es_habil(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
-  SELECT extract(isodow FROM p_dia) < 6
+-- Días hábiles (sesión de trabajo del 23/10/2026, P150 y P151): sábados y domingos no se trabaja ni hay cursos; tampoco los
+-- días inhábiles que registra la administración en apd.dia_inhabil (lineamientos, art. 7; configuración, 13/12/2026). Lee una
+-- tabla: STABLE, no IMMUTABLE (no sirve para índices ni restricciones, y no se usa en ninguno).
+CREATE FUNCTION apd.es_habil(p_dia date) RETURNS boolean LANGUAGE sql STABLE PARALLEL SAFE AS $$
+  SELECT extract(isodow FROM p_dia) < 6 AND NOT EXISTS (SELECT 1 FROM apd.dia_inhabil d WHERE d.fecha = p_dia AND d.activo)
 $$;
-COMMENT ON FUNCTION apd.es_habil(date) IS 'De lunes a viernes (sábados y domingos inhábiles, P150); sin calendario de festivos todavía.';
+COMMENT ON FUNCTION apd.es_habil(date) IS 'De lunes a viernes y sin un día inhábil activo de apd.dia_inhabil (P150; lineamientos, art. 7).';
 -- Plazos en días hábiles: el día que resulta de sumar n días hábiles a una fecha (sin contar sábados ni domingos), y
 -- cuántos días hábiles hay después de una fecha hasta otra, ésta incluida
-CREATE FUNCTION apd.suma_dias_habiles(p_desde date, p_dias integer) RETURNS date LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE AS $$
+CREATE FUNCTION apd.suma_dias_habiles(p_desde date, p_dias integer) RETURNS date LANGUAGE plpgsql STABLE PARALLEL SAFE AS $$
 DECLARE d date := p_desde; n integer := 0;
 BEGIN
   WHILE n < p_dias LOOP
@@ -1918,11 +1921,31 @@ BEGIN
   END LOOP;
   RETURN d;
 END $$;
-CREATE FUNCTION apd.dias_habiles_entre(p_desde date, p_hasta date) RETURNS integer LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+CREATE FUNCTION apd.dias_habiles_entre(p_desde date, p_hasta date) RETURNS integer LANGUAGE sql STABLE PARALLEL SAFE AS $$
   SELECT count(*)::integer FROM generate_series(p_desde + 1, p_hasta, interval '1 day') g WHERE apd.es_habil(g::date)
 $$;
-COMMENT ON FUNCTION apd.suma_dias_habiles(date, integer) IS 'Fecha que resulta de sumar n días hábiles (lunes a viernes) a otra.';
-COMMENT ON FUNCTION apd.dias_habiles_entre(date, date) IS 'Días hábiles (lunes a viernes) después de la primera fecha y hasta la segunda, inclusive.';
+COMMENT ON FUNCTION apd.suma_dias_habiles(date, integer) IS 'Fecha que resulta de sumar n días hábiles (lunes a viernes, sin días inhábiles) a otra.';
+COMMENT ON FUNCTION apd.dias_habiles_entre(date, date) IS 'Días hábiles (lunes a viernes, sin días inhábiles) después de la primera fecha y hasta la segunda, inclusive.';
+
+-- El calendario de días inhábiles lo lleva la administración (configuración, 13/12/2026: nivel A, perfil de administración):
+-- quién lo cambió lo pone la base y cada alta o cambio queda en la bitácora. No se borra: se desactiva (activo = false).
+CREATE FUNCTION apd.dia_inhabil_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
+    PERFORM apd.error('dia_inhabil_de_administracion', 'El calendario de días inhábiles lo lleva el perfil de administración');
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.fecha IS DISTINCT FROM OLD.fecha THEN
+    PERFORM apd.error('campo_inmutable', 'La fecha de un día inhábil no cambia: desactívelo y registre la otra');
+  END IF;
+  NEW.registrado_por := apd.contexto('usuario');
+  NEW.actualizado_en := apd.ahora();
+  PERFORM apd.registrar('dia_inhabil', 'dia_inhabil', NEW.fecha::text,
+    format('%s%s · %s%s', CASE WHEN TG_OP = 'INSERT' THEN 'alta' ELSE 'cambio' END, CASE WHEN NEW.activo THEN '' ELSE ' (desactivado)' END,
+           NEW.motivo, coalesce(' · ' || nullif(trim(NEW.fundamento), ''), '')));
+  RETURN NEW;
+END $$;
+CREATE TRIGGER dia_inhabil_cambio BEFORE INSERT OR UPDATE ON apd.dia_inhabil
+  FOR EACH ROW EXECUTE FUNCTION apd.dia_inhabil_cambio();
 
 -- Las fechas de un grupo (sesión de trabajo del 23/10/2026): ningún día del curso cae en sábado ni domingo (el de 5 días
 -- va de lunes a viernes, P151); como máximo grupos_simultaneos_maximo grupos al mismo tiempo, de cualquier curso, contando
@@ -1945,8 +1968,8 @@ BEGIN
   IF dia IS NOT NULL THEN
     PERFORM apd.error('curso_en_fin_de_semana', CASE WHEN duracion > 1
       THEN format('El curso de %s días va de lunes a viernes: el primer día debe ser un lunes (el %s cae en %s)', duracion,
-                  to_char(dia, 'DD/MM/YYYY'), CASE extract(isodow FROM dia) WHEN 6 THEN 'sábado' ELSE 'domingo' END)
-      ELSE format('No hay cursos en sábado ni domingo: el %s no se puede', to_char(dia, 'DD/MM/YYYY')) END);
+                  to_char(dia, 'DD/MM/YYYY'), CASE extract(isodow FROM dia) WHEN 6 THEN 'sábado' WHEN 7 THEN 'domingo' ELSE 'día inhábil' END)
+      ELSE format('No hay cursos en sábado, domingo ni días inhábiles: el %s no se puede', to_char(dia, 'DD/MM/YYYY')) END);
   END IF;
   IF g.hora_entrada IS NOT NULL AND (g.hora_entrada < apd.parametro_texto('curso_hora_entrada')::time
        OR g.hora_entrada >= apd.parametro_texto('curso_hora_salida')::time) THEN
