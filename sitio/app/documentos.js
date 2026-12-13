@@ -43,6 +43,15 @@
   const firma = (quien, cargo) => el('div', { class: 'doc-firma' }, [el('div', { class: 'doc-firma-linea' }), el('p', { class: 'doc-firma-nombre', texto: quien }), cargo ? el('p', { class: 'doc-firma-cargo', texto: cargo }) : null]);
   const ahoraSimulado = (datos) => `${APD.hoy(datos)}T${new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Mexico_City', hour12: false }).slice(0, 5)}:00-06:00`;
   const TITULAR = 'Persona titular de la Secretaría del Medio Ambiente';
+  /* Quién firma la credencial: parámetros credencial_firmante_nombre y credencial_firmante_cargo (nivel B, con fundamento;
+     Liber, 13/12/2026: el cargo cambia, así que no se fija en el código). Mientras alguno siga «[pendiente]» o no exista,
+     el cargo de la NADF-001-RNAT-2015 (num. 5.5) y el marcador visible del nombre (decisión del 13/12/2026). */
+  const firmante = (datos) => {
+    if (typeof APD.firmante === 'function') return APD.firmante(datos) || null;
+    const t = (k) => { const v = String(APD.parametroTexto(datos, k) || '').trim(); return v && !/\[pendiente/i.test(v) ? v : ''; };
+    const nombre = t('credencial_firmante_nombre'); const cargo = t('credencial_firmante_cargo');
+    return nombre && cargo ? { nombre, cargo } : null;
+  };
 
   /* ----- Qué hay: la solicitud, su persona, su grupo, su acreditación ----- */
   function contexto(datos) {
@@ -292,7 +301,8 @@
       el('p', { class: 'cred-leyenda', texto: 'Esta credencial puede ser cancelada conforme a los Lineamientos para tramitar y obtener las acreditaciones de poda y derribo y de dictaminador técnico de arbolado en la Ciudad de México.' }),
       el('p', { class: 'cred-fundamento', texto: 'Fundamento: artículo 111 de la Ley Ambiental de la Ciudad de México, numeral 5.5 de la Norma Ambiental NADF-001-RNAT-2015 y los Lineamientos.' }),
       el('div', { class: 'cred-pie' }, [
-        el('div', { class: 'cred-titular' }, [el('div', { class: 'cred-linea' }), el('p', { texto: TITULAR }), el('p', {}, [pendiente('nombre de la persona titular')])]),
+        el('div', { class: 'cred-titular' }, [el('div', { class: 'cred-linea' }), ...((f) => (f ? [el('p', { texto: f.nombre }), el('p', { texto: f.cargo })]
+          : [el('p', { texto: TITULAR }), el('p', {}, [pendiente('nombre de la persona titular')])]))(firmante(datos))]),
         el('div', { class: 'cred-verifica' }, [qr(urlVerificar(a.numero)), el('p', { texto: 'Verifica su situación' })])
       ]),
       el('p', { class: 'cred-prueba', texto: 'PRUEBA · SIN VALIDEZ' })

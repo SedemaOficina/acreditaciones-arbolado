@@ -2204,6 +2204,11 @@ un ensayo de punta a punta en el que viera salir los documentos, «todos los doc
   nombre del grupo aunque el texto de la celda siga pegado («…4 de diciembreAPD-G-…»); los pasos 2 y 4 de «Grupos» en
   teléfono miden 5.85 y 5.24 pantallas (antes 5.75 y 5.21) porque los nombres de grupo cruzan de mes; «Lista de asistencia
   para imprimir» no aparece en la ficha de sólo consulta del directivo.
+- **Quién firma la credencial (13/12/2026):** Liber: probablemente la persona titular de la Dirección de Infraestructura
+  Verde, pero el cargo cambia. La credencial lee `credencial_firmante_nombre` y `credencial_firmante_cargo` (los agrega
+  la PR #43 de configuración, nivel B, con «[pendiente]»; si existe `APD.firmante`, lo usa). Mientras alguno siga
+  pendiente o no exista, el cargo de la NADF-001-RNAT-2015 (num. 5.5) y el marcador visible. Prueba `SOLO=documentos`
+  (10). Queda propuesto que cada credencial guarde el nombre y el cargo con que se emitió.
 - **Al rebasar sobre la 0.80** se movieron también 8 semanas las pruebas nuevas de configuración y facturación
   (`probar-reglas`: el calendario de días inhábiles, el tope de meses, la continuidad del art. 18, la lectura del XML de la
   factura, los ajustes de cupo; `probar-sitio`: el calendario de la configuración). Las fechas de la continuidad del

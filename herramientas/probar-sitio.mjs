@@ -10023,6 +10023,38 @@ async function configuracionBloque4(navegador) {
 }
 const APD_SUMA = (f, n) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
+/* ── Documentos del trámite (13/12/2026; SOLO=documentos) ──
+   La credencial de una acreditación del sistema sale con su número, el código QR y, mientras los parámetros
+   credencial_firmante_nombre y credencial_firmante_cargo sigan «[pendiente]» o no existan, el marcador visible del nombre
+   de la persona titular (decisión de Liber del 13/12/2026). Con los dos llenos, la credencial los usa (el cargo cambia, así
+   que no se fija en el código). En teléfono y computadora, sin desborde y sin errores en la consola. */
+async function documentosTramite(navegador) {
+  const t = (m) => `[documentos] ${m}`;
+  const a = datos.acreditacion.find((x) => x.origen === 'sistema' && !x.cancelada_en);
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    try {
+      await page.goto(BASE + `documento.html?doc=credencial&numero=${a.numero}&perfil=revision_cotejo`);
+      await page.waitForSelector('.cred-titular');
+      const tit = await texto26(page, '.cred-titular');
+      comprueba(/\[nombre de la persona titular\]/.test(tit) && await page.locator('.cred-anverso').count() === 1 && (await texto26(page, '.cred-anverso')).includes(a.numero),
+        t(`${ancho} px: la credencial ${a.numero} sale con su número y, sin firmante en los parámetros, el marcador visible («${tit}»)`));
+      await sinDesborde(page, t(`credencial a ${ancho} px`));
+      await page.route(/datos\/ficticios\.json/, async (ruta) => {
+        const r = await ruta.fetch(); const d = await r.json();
+        d.parametro = d.parametro.filter((p) => !/^credencial_firmante_/.test(p.clave)).concat(
+          [{ clave: 'credencial_firmante_nombre', valor: 'Fulana de Tal' }, { clave: 'credencial_firmante_cargo', valor: 'Cargo de prueba' }]);
+        await ruta.fulfill({ response: r, json: d });
+      });
+      await page.reload();
+      await page.waitForSelector('.cred-titular');
+      const tit2 = await texto26(page, '.cred-titular');
+      comprueba(/Fulana de Tal/.test(tit2) && /Cargo de prueba/.test(tit2) && !/pendiente/.test(tit2), t(`${ancho} px: con los dos parámetros llenos, la credencial dice el nombre y el cargo de quien firma («${tit2}»)`));
+      comprueba(!errores.length, t(`${ancho} px: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+    } finally { await c.close(); }
+  }
+}
+
 // SOLO=guardado corre sólo el recorrido guardado y los caminos del cotejo; SOLO=grupos, sólo grupos y asistencia (para depurar)
 const solo = process.env.SOLO || '';
 const toca = (...nombres) => !solo || nombres.includes(solo);
@@ -10131,6 +10163,8 @@ try {
   if (toca('configuracion', 'configuracion2')) await parte('configuración, bloque 2', () => configuracionBloque2(navegador));
   if (toca('configuracion', 'configuracion3')) await parte('configuración, bloque 3', () => configuracionBloque3(navegador));
   if (toca('configuracion', 'configuracion4')) await parte('configuración, bloque 4', () => configuracionBloque4(navegador));
+  // Documentos del trámite (13/12/2026): la credencial y quién la firma
+  if (toca('documentos')) await parte('documentos del trámite', () => documentosTramite(navegador));
   if (toca('accesibilidad')) {
     await parte('accesibilidad en teléfono', () => accesibilidad(navegador, 390, 844));
     await parte('accesibilidad en escritorio', () => accesibilidad(navegador, 1280, 900));
