@@ -570,7 +570,7 @@
   }
   const moneda = (n) => Number(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 
-  /* Sábados y domingos inhábiles (P150); el calendario de festivos de la Gaceta está pendiente */
+  /* Sábados y domingos inhábiles; sin calendario de días festivos (decisión del 26/10/2026, P150 resuelto) */
   const esHabil = (iso) => { const d = new Date(`${String(iso).slice(0, 10)}T12:00:00Z`).getUTCDay(); return d !== 0 && d !== 6; };
   /* El quinto día del curso de primera vez es de repaso de conocimientos y examen final (sesión de trabajo del 23/10/2026);
      la renovación (un día) sigue siendo «curso y examen» */
@@ -777,6 +777,10 @@
       }
     }
   }) : null;
+  /* F2-01: lo que llega en la dirección sólo se repite en pantalla si tiene forma de folio o número
+     (PD-2026-0001, DT-2025-K109, APD-G-2026-001). Un texto libre no se muestra: alguien podría mandar un
+     enlace con un mensaje falso. */
+  const pareceClave = (x) => typeof x === 'string' && /^[A-Z0-9][A-Z0-9-]{2,24}$/.test(x);
   function lineaDatos(partes, clase) {
     const hijos = [];
     partes.filter(Boolean).forEach((p, i) => {
@@ -1121,7 +1125,7 @@
   global.APD = {
     fechaPegada, pdfConContrasena, formatoEnCombos, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
-    CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES,
+    pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES,
     cursoLargo, MESES, ultimoDia, nombreGrupo, grupoTitulo,
     cargar, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,

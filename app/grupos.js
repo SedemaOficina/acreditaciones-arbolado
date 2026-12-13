@@ -867,6 +867,10 @@
       return P.guardaGrupoComprobado({
         // Un grupo que ya existe: sigue como estaba (otra pestaña pudo confirmarlo o cancelarlo)
         antes: (d1) => {
+          // La semana se vuelve a revisar con lo guardado más reciente (auditoría 2026-12-12, C4-01): otra pestaña pudo
+          // ocuparla mientras se elegían las personas
+          const r = !confirmadoYa && ini ? P.razonNoInicio(d1, ...curso(), ini, gExistente ? gExistente.id : undefined) : null;
+          if (r) return `esa semana ya no se puede: ${r.texto}`;
           if (!gExistente) return null;
           const g1 = d1.grupo.find((x) => x.id === gExistente.id);
           return !g1 ? 'el grupo ya no existe' : g1.estado !== gExistente.estado ? `el grupo ya está «${P.grupo(d1, g1).situacion.texto}»` : null;
@@ -891,7 +895,11 @@
             const antes = activasEn(d1, id);
             if (!folios.some((f) => activasEn(d2, id).has(f) && !antes.has(f))) return `No se agregó a nadie: ${porQueNoEntraron(d2, g, folios)}`;
           }
-          return !ini || confirmadoYa || g.fecha_inicio === ini ? null : 'la fecha propuesta no se guardó';
+          // Un grupo nuevo sin nadie (otra pestaña les dio grupo al mismo tiempo) no se crea (C4-01)
+          if (!gExistente && !folios.some((f) => activasEn(d2, id).has(f))) return `no quedó nadie en el grupo: ${porQueNoEntraron(d2, g, folios)}`;
+          if (!ini || confirmadoYa || g.fecha_inicio === ini) return null;
+          const r = P.razonNoInicio(d2, ...curso(), ini, id);
+          return r ? `esa semana ya no se puede: ${r.texto}` : 'la fecha propuesta no se guardó';
         }
       }).then(({ datos: d2, antes: d1 }) => {
         const g = d2.grupo.find((x) => x.id === id);
@@ -1002,20 +1010,20 @@
       const integra = g.estado === 'en_integracion';
       // Con fecha, pero ya pasó: una propuesta que nadie confirmó o un grupo confirmado que no inició (P124; R4-04 y RI-07)
       const pasada = Boolean(g.fecha_inicio) && g.estado !== 'en_curso' && g.fecha_inicio <= hoy;
-      const dia = P.diaDelCurso(datos, g);
-      const situacion = dia ? estado(`En curso · ${minus(dia.texto)}`, 'marcha')
-        : pasada && integra ? estado('Propuesta vencida', 'pend')
-          : pasada ? estado(`${x.situacion.texto} · no inició`, 'pend')
-            : integra && !g.fecha_inicio ? estado('Sin semana', 'pend') : estado(x.situacion.texto, x.situacion.tono);
+      // Confirmados y en curso: la situación según la fecha, la misma de la ficha y de «Capacitación» (B2-02)
+      const situacion = pasada && integra ? estado('Propuesta vencida', 'pend')
+        : integra && !g.fecha_inicio ? estado('Sin semana', 'pend') : estado(x.situacion.texto, x.situacion.tono);
       const faltaMin = g.cupo_minimo - x.n;
       const falta = [];
-      if (integra || pasada) {
+      if (integra) {
         if (!g.fecha_inicio) falta.push('semana'); else if (pasada) falta.push('otra semana');
         if (faltaMin > 0) falta.push(faltaMin === 1 ? '1 persona' : `${faltaMin} personas`);
         // La persona instructora y la confirmación son del área de Instructores y Capacitación (25/10/2026)
         if (!g.instructor) falta.push('persona instructora');
       }
-      const textoFalta = !integra && !pasada ? '—' : falta.length ? mayus(y(falta)) : 'Que Capacitación lo confirme';
+      // Un grupo confirmado que no inició ya no espera semana ni confirmación: se inicia o se cancela (B2-02)
+      const noInicio = g.estado === 'confirmado' && g.fecha_inicio < hoy;
+      const textoFalta = noInicio ? 'Iniciarlo o cancelarlo' : !integra ? '—' : falta.length ? mayus(y(falta)) : 'Que Capacitación lo confirme';
       const acciones = [];
       const nombre = `${x.calculado} · ${g.folio}`;
       if (x.recibe && faltaMin > 0 && !pasada) {

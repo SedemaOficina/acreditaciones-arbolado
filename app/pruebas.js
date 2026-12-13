@@ -202,7 +202,7 @@
       ['capacitacion.html?perfil=directivo', 'Grupos (consulta del directivo)']]],
     ['Salón de cómputo', [['examen.html', 'Examen en línea']]]
   ];
-  const NOMBRES = Object.assign({ 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo', 'corregir.html': 'Cargar el documento correcto', 'programar.html': 'Programar un curso (lleva a Grupos)', 'grupo.html': 'Un grupo' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
+  const NOMBRES = Object.assign({ 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo', 'corregir.html': 'Cargar el documento correcto', 'programar.html': 'Programar un curso (lleva a Grupos)', 'grupo.html': 'Un grupo', 'acreditaciones.html': 'Acreditaciones', 'acreditacion.html': 'Una acreditación' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
   const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'programar.html', 'grupo.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html'];
   const LLENA = ['cuenta.html', 'solicitud.html', 'verificar.html'];           // «Llenar con datos ficticios»
   const ENVIO = ['cuenta.html', 'datos.html', 'entrar.html', 'solicitud.html']; // aceptan ?simular= (config-*.js)
@@ -410,18 +410,21 @@
       }, 'btn btn-primario')));
     }
     /* Un grupo confirmado (grupo.html): la fecha simulada no avanza, así que nunca llegaría a su primer día. Aquí se
-       inicia hoy, como lo permitiría la base (archivos-prueba.js, evento «iniciar»; auditoría 2026-10-18, B5). */
+       inicia en la semana de hoy, de lunes a viernes, como lo permitiría la base (archivos-prueba.js, evento «iniciar»;
+       auditoría 2026-10-18, B5; auditoría 2026-12-12, B8-01). */
     if (pagina === 'grupo.html' && typeof APD_PERSONAL !== 'undefined') {
       const folio = new URLSearchParams(location.search).get('folio');
       const g = datos.grupo.find((x) => x.folio === folio);
       if (g && g.estado === 'confirmado') {
+        const c = APD.curso(datos, g.tipo_acreditacion, g.modalidad);
+        const desde = APD_ARCHIVOS_PRUEBA.inicioSimulado(datos.fecha_corte, c ? c.dias_duracion : 1);
         aqui.push(acciones(boton('Iniciar el curso hoy (simulado)', (e) => {
           // Un doble clic no lo guarda dos veces (auditoría «intentar romperlo», bloque 2)
           const libera = APD.ocupa(e.currentTarget);
           if (!libera) return;
           APD_PERSONAL.guardaGrupo({ tipo: 'iniciar', grupo_id: g.id, por: APD_PERSONAL.REVISORA.usuario })
             .then(() => { location.href = `grupo.html?folio=${encodeURIComponent(g.folio)}`; }, () => { libera(); di('No se pudo guardar en este navegador.'); });
-        })), ayuda(`El grupo empieza hoy (${APD.fechaCorta(datos.fecha_corte)}) en lugar del ${APD.fechaCorta(g.fecha_inicio)} y pasa a «En curso», para capturar la asistencia y aplicar el examen. En el sistema, el curso empieza en la fecha confirmada.`));
+        })), ayuda(`El grupo pasa a «En curso» en la semana de hoy (${APD.fechaCorta(datos.fecha_corte)}): su primer día queda el ${APD.fechaCorta(desde)} en lugar del ${APD.fechaCorta(g.fecha_inicio)}, de lunes a viernes, para capturar la asistencia y aplicar el examen. En el sistema, el curso empieza en la fecha confirmada.`));
       }
     }
     /* Acciones propias de una pantalla (examen.html, aplicar.html): [texto, función async que devuelve el aviso] */
@@ -511,7 +514,7 @@
           // Recorrido del trámite con una sola persona, paso por paso (pedido de Liber del 12/12/2026; app/recorrido.js)
           typeof window.APD_RECORRIDO === 'undefined' ? null : window.APD_RECORRIDO.activo()
             ? tarea(null, `Seguir el recorrido del trámite (paso ${window.APD_RECORRIDO.paso()} de ${window.APD_RECORRIDO.total})`, 'La barra de arriba dice qué papel tienes y qué hacer. «Salir», en la barra, lo termina.', () => dialogo.close(), null, { 'data-tarea': 'recorrido' })
-            : tarea(null, 'Recorrer el trámite completo', 'Con una sola persona, de crear la cuenta a verificar su acreditación, en 14 pasos: en cada uno eres quien le toca (la persona, la revisión, el cotejo, el instructor…).', () => { if (!window.APD_RECORRIDO.empieza()) di(APD.textoNoGuardo('el recorrido')); }, null, { 'data-tarea': 'recorrido' })
+            : tarea(null, 'Recorrer el trámite completo', 'Con una sola persona, de crear la cuenta a verificar su acreditación, en 14 pasos: en cada uno eres quien le toca (la persona, la revisión, el cotejo, la persona instructora…).', () => { if (!window.APD_RECORRIDO.empieza()) di(APD.textoNoGuardo('el recorrido')); }, null, { 'data-tarea': 'recorrido' })
         ].filter(Boolean))]),
         pie
       ]);
@@ -584,13 +587,27 @@
       const m = migrada && pagina === 'cuenta.html' && form ? APD_CASOS_PRUEBA.migradas(datos).find((x) => x.id === migrada) : null;
       if (m) setTimeout(() => { const aviso = llenaMigrada(m); const e = dialogo.querySelector('.menu-pruebas-estado'); if (e) e.textContent = aviso; }, 300);
       const franja = document.querySelector('.entorno-pruebas');
-      // Con el recorrido del trámite en curso, su barra ocupa el lugar de la ubicación (app/recorrido.js)
-      const enRecorrido = (() => { try { return Boolean(localStorage.getItem('apd.recorrido')); } catch (e) { return false; } })();
-      if (franja) franja.after(...(enRecorrido ? [] : [ubicacion(datos)]), ...avisosDeLaPrueba(datos));
+      // Con el recorrido del trámite en curso, su barra ocupa el lugar de la ubicación (app/recorrido.js). La ubicación se
+      // pone igual, oculta, para volver si el recorrido termina en otra pestaña; un recorrido guardado sin forma no cuenta
+      // (auditoría 2026-12-12, B5-02 y B6-01)
+      const enRecorrido = window.APD_RECORRIDO ? window.APD_RECORRIDO.activo()
+        : (() => { try { return Boolean(localStorage.getItem('apd.recorrido')); } catch (e) { return false; } })();
+      const ubic = ubicacion(datos);
+      if (enRecorrido || document.querySelector('.recorrido')) ubic.hidden = true;
+      if (franja) franja.after(ubic, ...avisosDeLaPrueba(datos));
       const abre = el('button', { type: 'button', class: 'btn btn-secundario menu-pruebas-boton', 'aria-haspopup': 'dialog', texto: 'Menú de pruebas' });
       abre.addEventListener('click', () => dialogo.showModal());
       const pie = document.querySelector('footer') || document.body;
       pie.append(abre, dialogo);
+      // B1-01 (auditoría del 12/12): la barra de pasos reserva a la derecha lo que de verdad ocupa el botón fijo, medido
+      // (con zoom o con letra más grande, el botón es más ancho que la reserva fija de antes)
+      const reserva = () => {
+        const r = abre.getBoundingClientRect();
+        if (r.width) document.documentElement.style.setProperty('--reserva-menu-pruebas', `${Math.ceil(window.innerWidth - r.left) + 8}px`);
+      };
+      reserva();
+      window.addEventListener('resize', reserva);
+      if (window.ResizeObserver) new ResizeObserver(reserva).observe(abre);
     }).catch(() => { /* sin datos: no hay menú */ });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();
