@@ -458,13 +458,14 @@ async function recorrido(navegador, ancho, alto, sufijo) {
     t('poda: con licenciatura pregunta la carrera, sin su situación ni experiencia'));
   await page.fill('#carrera', 'Arquitectura de Paisaje');
   await siguiente(page);
-  comprueba(await page.getAttribute('[data-campo="doc_poda_nueva_curp"] .ayuda a', 'href') === 'https://www.gob.mx/curp/',
-    t('documentos: la CURP trae el enlace oficial para obtenerla'));
+  // P223 (13/12/2026): la CURP ya está en la cuenta; la solicitud no pide su documento (LNETB, art. 65)
+  comprueba(!(await page.$('[data-campo="doc_poda_nueva_curp"]')) && !/CURP/.test(await page.textContent(pasoVisible)),
+    t('documentos: no se pide la CURP (ya está en la cuenta)'));
   comprueba(await page.getAttribute('[data-campo="doc_poda_nueva_constancia_situacion_fiscal"] .ayuda a', 'href') === 'https://www.gob.mx/sat/articulos/genera-tu-constancia-de-situacion-fiscal-csf',
     t('documentos: la constancia de situación fiscal trae el enlace del SAT para generarla'));
-  comprueba(await page.getAttribute('[data-campo="doc_poda_nueva_curp"]', 'data-extensiones') === 'pdf', t('documentos: sólo se aceptan en PDF'));
-  await page.setInputFiles('[data-campo="doc_poda_nueva_curp"] [data-archivos] > input[type="file"]', FOTO);
-  comprueba(await page.locator('[data-campo="doc_poda_nueva_curp"] [data-rechazos] *').count() > 0, t('documentos: una imagen se rechaza con su motivo'));
+  comprueba(await page.getAttribute('[data-campo="doc_poda_nueva_comprobante_domicilio"]', 'data-extensiones') === 'pdf', t('documentos: sólo se aceptan en PDF'));
+  await page.setInputFiles('[data-campo="doc_poda_nueva_comprobante_domicilio"] [data-archivos] > input[type="file"]', FOTO);
+  comprueba(await page.locator('[data-campo="doc_poda_nueva_comprobante_domicilio"] [data-rechazos] *').count() > 0, t('documentos: una imagen se rechaza con su motivo'));
   // La factura siempre se emite; la constancia sólo si la pide a su nombre (decisión de Liber del 11/12/2026)
   const csfCampo = '[data-campo="doc_poda_nueva_constancia_situacion_fiscal"]';
   comprueba(await page.isVisible('[data-campo="factura_datos"]') && !(await page.isVisible(csfCampo)),
@@ -476,17 +477,17 @@ async function recorrido(navegador, ancho, alto, sufijo) {
     t('factura: a su nombre pide la constancia, como obligatoria'));
   const n = await cargaObligatorios(page);
   comprueba(!/Se guardará como|renombrar/.test(await page.textContent(pasoVisible)), t('documentos: no avisa del renombrado al cargar (lo hace el sistema)'));
-  comprueba(n === 4, t(`solicitud poda nueva: ${n} documentos obligatorios`));
+  comprueba(n === 3, t(`solicitud poda nueva: ${n} documentos obligatorios`));
   // Con el archivo cargado, «Elegir archivo» se oculta; al quitarlo vuelve (caso que reportó Liber, P71)
-  const zonaCurp = '[data-campo="doc_poda_nueva_curp"] .zona-carga';
-  comprueba(await page.isHidden(zonaCurp) && await page.isVisible('[data-campo="doc_poda_nueva_curp"] .lista-arch li'),
+  const zonaDoc = '[data-campo="doc_poda_nueva_comprobante_domicilio"] .zona-carga';
+  comprueba(await page.isHidden(zonaDoc) && await page.isVisible('[data-campo="doc_poda_nueva_comprobante_domicilio"] .lista-arch li'),
     t('documentos: con el archivo cargado ya no se ofrece «Elegir archivo»'));
-  await page.click('[data-campo="doc_poda_nueva_curp"] .arch-quitar');
+  await page.click('[data-campo="doc_poda_nueva_comprobante_domicilio"] .arch-quitar');
   // El formato y el tamaño los dice una vez la bajada del paso, no cada zona (auditoría 2026-10-20, C3-02)
-  comprueba(await page.isVisible(zonaCurp) && !(await page.$(`${zonaCurp} [data-limite-texto]`)) && /sólo en PDF, de hasta 5 MB/.test(await page.textContent('[data-paso]:not([hidden]) .bajada')),
+  comprueba(await page.isVisible(zonaDoc) && !(await page.$(`${zonaDoc} [data-limite-texto]`)) && /sólo en PDF, de hasta 5 MB/.test(await page.textContent('[data-paso]:not([hidden]) .bajada')),
     t('documentos: al quitarlo vuelve «Elegir archivo»; «sólo en PDF, de hasta 5 MB» lo dice una vez la bajada del paso'));
-  await page.setInputFiles('[data-campo="doc_poda_nueva_curp"] [data-archivos] > input[type="file"]', PDF);
-  await page.waitForSelector('[data-campo="doc_poda_nueva_curp"] .lista-arch li[data-estado="listo"]');
+  await page.setInputFiles('[data-campo="doc_poda_nueva_comprobante_domicilio"] [data-archivos] > input[type="file"]', PDF);
+  await page.waitForSelector('[data-campo="doc_poda_nueva_comprobante_domicilio"] .lista-arch li[data-estado="listo"]');
   await captura(page, `03-solicitud-documentos-${sufijo}`);
   await siguiente(page);
   await marcaCasillas(page);
@@ -1500,7 +1501,7 @@ async function personal(navegador, ancho, alto, sufijo) {
   // … o lo confirma → rechazo con motivo y confirmación: del perfil se pasa al resultado, sin los documentos
   await page.check('input[name="comprobante_confirma"][value="si"]', { force: true });
   await sigPaso(page);
-  comprueba(await page.textContent('[data-accion="enviar"]') === 'Rechazar la solicitud' && await tituloPaso(page) === 'Resultado' && !(await page.isVisible('input[name="decision_curp"]')),
+  comprueba(await page.textContent('[data-accion="enviar"]') === 'Rechazar la solicitud' && await tituloPaso(page) === 'Resultado' && !(await page.isVisible('input[name="decision_identificacion_oficial"]')),
     t('si el comprobante lo confirma, se rechaza sin revisar los documentos (del perfil al resultado)'));
   comprueba(/licenciatura trunca|preparatoria|secundaria|primaria/i.test(await page.inputValue('#motivo_rechazo')), t('el motivo del rechazo viene propuesto'));
   await captura(page, `42-personal-rechazo-${sufijo}`);
@@ -1520,13 +1521,13 @@ async function personal(navegador, ancho, alto, sufijo) {
   await page.waitForSelector('#formulario:not([hidden])');
   comprueba(await page.isVisible('[data-anteriores]') && await page.locator('.doc-corregido').count() >= 1, t('la reenviada muestra la revisión anterior y lo corregido'));
   comprueba(await page.locator('[data-perfil]').count() === 0, t('en poda no hay paso de perfil'));
-  // La CURP se aceptó en la 1.ª vuelta: su paso lo dice; para observarla hay que reabrirla
-  await alPasoDe(page, '[data-doc="curp"]');
-  comprueba(await page.isHidden('input[name="decision_curp"]') && await page.isVisible('[data-doc="curp"] [data-doc-previo]') && /Aceptado antes/.test(await page.textContent('[data-doc="curp"] .estado')), t('la reenviada no vuelve a pedir la CURP aceptada antes'));
-  await page.click('[data-reabrir="curp"]');
-  await page.check('input[name="decision_curp"][value="con_observacion"]', { force: true });
-  await page.click('[data-campo="observacion_curp"] [data-chip-fijo]');
-  comprueba(/\.$/.test(await page.inputValue('#observacion_curp')), t('un motivo frecuente se agrega a la observación'));
+  // La identificación se aceptó en la 1.ª vuelta: su paso lo dice; para observarla hay que reabrirla
+  await alPasoDe(page, '[data-doc="identificacion_oficial"]');
+  comprueba(await page.isHidden('input[name="decision_identificacion_oficial"]') && await page.isVisible('[data-doc="identificacion_oficial"] [data-doc-previo]') && /Aceptado antes/.test(await page.textContent('[data-doc="identificacion_oficial"] .estado')), t('la reenviada no vuelve a pedir la identificación aceptada antes'));
+  await page.click('[data-reabrir="identificacion_oficial"]');
+  await page.check('input[name="decision_identificacion_oficial"][value="con_observacion"]', { force: true });
+  await page.click('[data-campo="observacion_identificacion_oficial"] [data-chip-fijo]');
+  comprueba(/\.$/.test(await page.inputValue('#observacion_identificacion_oficial')), t('un motivo frecuente se agrega a la observación'));
   await sinDesborde(page, t('revisión'));
 
   // La bandeja ya no muestra lo revisado en la prueba
@@ -1570,11 +1571,11 @@ async function personal(navegador, ancho, alto, sufijo) {
   await page.goto(BASE + `revisar.html?folio=${folioReal}`);
   await page.waitForSelector('#formulario:not([hidden])');
   await decideDoc(page, 'identificacion_oficial', 'aceptado');
-  await alPasoDe(page, '[data-ver="curp"]');
-  await page.click('[data-ver="curp"]');
+  await alPasoDe(page, '[data-ver="comprobante_domicilio"]');
+  await page.click('[data-ver="comprobante_domicilio"]');
   await page.waitForFunction(() => document.querySelectorAll('.visor-lienzo').length === 3);
-  const lineaDoc = await page.textContent('[data-doc="curp"] [data-doc-archivo]');
-  comprueba(/se cargó en este navegador/.test(await page.textContent('[data-visor-nota]')) && /^CURP_/.test(lineaDoc.trim()) && !/constancia-escaneada/.test(lineaDoc),
+  const lineaDoc = await page.textContent('[data-doc="comprobante_domicilio"] [data-doc-archivo]');
+  comprueba(/se cargó en este navegador/.test(await page.textContent('[data-visor-nota]')) && /^COMPROBANTE DE DOMICILIO_/.test(lineaDoc.trim()) && !/constancia-escaneada/.test(lineaDoc),
     t('el visor muestra el archivo real que se cargó, con sus tres hojas; la revisión muestra el nombre nuevo, no el original (decisión 2026-10-17)'));
   await captura(page, `44-personal-archivo-real-${sufijo}`);
 
@@ -2590,12 +2591,12 @@ async function persistenciaPrueba(navegador) {
     const espera = () => new Promise((r) => setTimeout(r, 30));
     const blob = new Blob(['%PDF-1.4\n%%EOF\n'], { type: 'application/pdf' });
     const envio = () => APD_ARCHIVOS_PRUEBA.guardaEnvio({ folio: F, existente: true, estado_desde: new Date().toISOString(), persona: {} },
-      [{ requisito: 'curp', blob, nombre: 'curp.pdf', tipo: 'application/pdf', size: 16 }]);
-    const observa = () => APD_PERSONAL.guardaRevision(F, { resultado: 'con_observaciones', datos: { decision_curp: 'con_observacion', observacion_curp: 'No se lee.' }, revisor: 'revision.prueba', en: new Date().toISOString() });
+      [{ requisito: 'comprobante_domicilio', blob, nombre: 'recibo.pdf', tipo: 'application/pdf', size: 16 }]);
+    const observa = () => APD_PERSONAL.guardaRevision(F, { resultado: 'con_observaciones', datos: { decision_comprobante_domicilio: 'con_observacion', observacion_comprobante_domicilio: 'No se lee.' }, revisor: 'revision.prueba', en: new Date().toISOString() });
     await envio(); await espera(); observa(); await espera(); await envio(); await espera(); observa(); await espera(); await envio();
     const d = await APD.cargar();
     const s = d.solicitud.find((x) => x.folio === F);
-    return { estado: s.estado, revisiones: d.revision.filter((x) => x.solicitud_id === s.id).length, cargas: d.documento.filter((x) => x.solicitud_id === s.id && x.requisito === 'curp').length };
+    return { estado: s.estado, revisiones: d.revision.filter((x) => x.solicitud_id === s.id).length, cargas: d.documento.filter((x) => x.solicitud_id === s.id && x.requisito === 'comprobante_domicilio').length };
   }, so.folio);
   comprueba(r2.estado === 'enviada' && r2.revisiones === revisionesAntes + 2 && r2.cargas >= 4,
     t(`C2: con dos reenvíos se conservan las dos revisiones de la prueba y cada carga (${JSON.stringify(r2)})`));
@@ -2688,13 +2689,13 @@ async function romper(navegador) {
   await pg.fill('#carrera', 'Biología');
   await pg.keyboard.press('Escape');
   await siguiente(pg);
-  await pg.waitForSelector(`${pasoVisible} [data-campo="doc_poda_nueva_curp"]`);
+  await pg.waitForSelector(`${pasoVisible} [data-campo="doc_poda_nueva_comprobante_domicilio"]`);
   // 13 · con teclado, al quedar cargado el archivo el foco va a su «Quitar», no a <body>
-  await pg.focus('[data-campo="doc_poda_nueva_curp"] .zona-carga');
-  await pg.setInputFiles('[data-campo="doc_poda_nueva_curp"] [data-archivos] > input[type="file"]', PDF);
-  await pg.waitForSelector('[data-campo="doc_poda_nueva_curp"] .lista-arch li[data-estado="listo"]');
+  await pg.focus('[data-campo="doc_poda_nueva_comprobante_domicilio"] .zona-carga');
+  await pg.setInputFiles('[data-campo="doc_poda_nueva_comprobante_domicilio"] [data-archivos] > input[type="file"]', PDF);
+  await pg.waitForSelector('[data-campo="doc_poda_nueva_comprobante_domicilio"] .lista-arch li[data-estado="listo"]');
   await pg.waitForTimeout(200);
-  const foco = await pg.evaluate(() => ({ tag: document.activeElement.tagName, clase: document.activeElement.className, dentro: Boolean(document.activeElement.closest('[data-campo="doc_poda_nueva_curp"]')) }));
+  const foco = await pg.evaluate(() => ({ tag: document.activeElement.tagName, clase: document.activeElement.className, dentro: Boolean(document.activeElement.closest('[data-campo="doc_poda_nueva_comprobante_domicilio"]')) }));
   comprueba(foco.tag !== 'BODY' && /arch-quitar/.test(foco.clase) && foco.dentro, t(`F1 13: después de cargar, el foco queda en «Quitar» del archivo (${foco.tag}.${foco.clase})`));
   // 8 · un PDF con contraseña se rechaza al cargarlo, con su mensaje de tú
   await pg.setInputFiles('[data-campo="doc_poda_nueva_identificacion_oficial"] [data-archivos] > input[type="file"]', PDF_PROTEGIDO);
@@ -8303,9 +8304,9 @@ async function ajustes25(navegador) {
     const { c, pg, errores } = await nuevo(1280, 900, (d) => {
       const s = d.solicitud.find((x) => x.id === conCitaP.id);
       Object.assign(s, { estado: 'con_observaciones', estado_desde: `${d.fecha_corte}T11:00:00-06:00` });
-      const doc = d.documento.find((x) => x.solicitud_id === s.id && x.vigente && x.requisito === 'curp');
-      Object.assign(doc, { estado: 'con_observacion', observacion: 'La CURP original no coincide con la cargada.' });
-      d.cita = d.cita.filter((x) => x.solicitud_id !== s.id).concat([{ solicitud_id: s.id, programada_en: `${d.fecha_corte}T10:00:00-06:00`, resultado: 'con_observaciones', atendida_en: `${d.fecha_corte}T11:00:00-06:00`, observacion: 'CURP: no coincide.' }]);
+      const doc = d.documento.find((x) => x.solicitud_id === s.id && x.vigente && x.requisito === 'comprobante_domicilio');
+      Object.assign(doc, { estado: 'con_observacion', observacion: 'El comprobante de domicilio original no coincide con el cargado.' });
+      d.cita = d.cita.filter((x) => x.solicitud_id !== s.id).concat([{ solicitud_id: s.id, programada_en: `${d.fecha_corte}T10:00:00-06:00`, resultado: 'con_observaciones', atendida_en: `${d.fecha_corte}T11:00:00-06:00`, observacion: 'Comprobante de domicilio: no coincide.' }]);
       return d;
     });
     await pg.goto(BASE + 'index.html');

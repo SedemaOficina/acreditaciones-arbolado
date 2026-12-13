@@ -477,7 +477,7 @@ CREATE FUNCTION apd.mayusculas(t text) RETURNS text
 $f$;
 
 -- Nombre con que se guarda un archivo (decisión 2026-10-15, Liber): TIPO DE DOCUMENTO_NOMBRE COMPLETO.ext,
--- p. ej. CURP_ANA EJEMPLO MUESTRA.pdf. Mayúsculas sin acentos (la Ñ se conserva) y sin caracteres que un
+-- p. ej. IDENTIFICACION OFICIAL_ANA EJEMPLO MUESTRA.pdf. Mayúsculas sin acentos (la Ñ se conserva) y sin caracteres que un
 -- sistema de archivos no admite. Se fija al cargar: si después se corrige el nombre, el archivo conserva el suyo.
 CREATE FUNCTION apd.nombre_de_archivo(p_tipo text, p_persona uuid, p_mime text) RETURNS text
   LANGUAGE sql STABLE AS $f$

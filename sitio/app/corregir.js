@@ -15,7 +15,7 @@
     const persona = APD.requiereSesion(datos);
     if (!persona) return;
     APD.pintaSesion($('[data-sesion]'), persona);
-    // Lectura automática de la CURP y de la constancia al cargarlas: avisa, nunca bloquea (P217, app/lector-documentos.js)
+    // Lectura automática de la constancia al cargarla: avisa, nunca bloquea (P217, app/lector-documentos.js)
     if (window.APD_LECTOR) APD_LECTOR.vigila(form, persona, APD.hoy(datos));
     const s = APD.solicitudesDe(datos, persona).find((x) => x.folio === folio);
     if (!s || s.estado !== 'validada_en_linea' || !s.cotejo_pausa) {

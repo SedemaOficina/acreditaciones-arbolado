@@ -20,7 +20,6 @@ SALIDA = RAIZ / "datos" / "documentos"
 # requisito → (nombre, hojas, qué hay en cada hoja)
 DOCUMENTOS = {
     "identificacion_oficial": ("Identificación oficial", ["Frente", "Reverso"]),
-    "curp": ("Clave Única de Registro de Población (CURP)", ["Constancia"]),
     "comprobante_domicilio": ("Comprobante de domicilio", ["Recibo"]),
     "constancia_situacion_fiscal": ("Constancia de situación fiscal", ["Datos de identificación", "Domicilio fiscal", "Actividades y obligaciones"]),
     "comprobante_estudios": ("Comprobante de estudios", ["Título o constancia", "Reverso con registro"]),

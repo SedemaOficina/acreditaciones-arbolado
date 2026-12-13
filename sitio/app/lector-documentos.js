@@ -1,11 +1,12 @@
 /* =========================================================
-   lector-documentos.js · Lectura automática de la CURP y de la constancia de situación fiscal (P217)
+   lector-documentos.js · Lectura automática de la constancia de situación fiscal (P217)
 
    Reglas fijas, sin IA ni servicios externos (decisión de Liber del 11/12/2026, plan de validación con OCR e IA):
-   la constancia de la CURP que descarga RENAPO y la constancia de situación fiscal que descarga el SAT son PDF que
-   traen el texto adentro. pdf.js (el mismo del visor, vendor/pdfjs-dist) saca ese texto en el navegador y aquí se buscan
+   la constancia de situación fiscal que descarga el SAT es un PDF que trae el texto adentro. pdf.js (el mismo del visor, vendor/pdfjs-dist) saca ese texto en el navegador y aquí se buscan
    los datos por su forma (la CURP, el RFC) o por su etiqueta («Nombre (s):», «Cadena Original Sello:»), nunca por su
-   posición en la hoja. Probado el 11/12/2026 con 3 constancias de la CURP y 3 del SAT reales (no se guardan).
+   posición en la hoja. Probado el 11/12/2026 con 3 constancias del SAT reales (no se guardan). La CURP ya no se carga
+   como documento (13/12/2026, P223: la Ley Nacional para Eliminar Trámites Burocráticos, art. 65, pide sólo sus 18
+   caracteres, que ya están en la cuenta); su lectura se quitó.
 
    Qué devuelve cada lectura: { requisito, leido, datos, alertas, senales }
      · leido: false si el archivo no trae texto (escaneado o foto) o no se pudo abrir; entonces no hay alertas: lo
@@ -22,7 +23,7 @@
   'use strict';
 
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  const REQUISITOS = ['curp', 'constancia_situacion_fiscal'];
+  const REQUISITOS = ['constancia_situacion_fiscal'];
   const PATRON_CURP = /\b([A-Z][AEIOUX][A-Z]{2}\d{6}[HMX][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d)\b/g;
   const PATRON_RFC = /[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}/;
 
@@ -30,14 +31,6 @@
   // Para comparar nombres: mayúsculas, sin acentos ni diéresis (la Ñ queda como N en los dos lados), sin signos
   const normaliza = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
   const nombreCompleto = (p) => [p.nombre, p.primer_apellido, p.segundo_apellido].filter(Boolean).join(' ');
-  // Dígito verificador de la CURP (RENAPO): los 17 primeros caracteres con su peso, módulo 10
-  const DIC = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
-  function curpConDigitoValido(c) {
-    if (!c || c.length !== 18) return false;
-    let s = 0;
-    for (let i = 0; i < 17; i++) { const v = DIC.indexOf(c[i]); if (v < 0) return false; s += v * (18 - i); }
-    return String((10 - (s % 10)) % 10) === c[17];
-  }
   // «11 de diciembre de 2026» o «11 DE DICIEMBRE DE 2026» → 2026-12-11
   function fechaEnTexto(t) {
     const m = String(t || '').match(/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})/i);
@@ -57,38 +50,6 @@
   const fechaLegible = (iso) => { if (!iso) return ''; const [a, m, d] = iso.split('-'); return `${DIAS[new Date(Date.UTC(+a, +m - 1, +d, 12)).getUTCDay()]} ${Number(d)} de ${MESES[Number(m) - 1]} de ${a}`; };
   const fechaDato = (iso) => { if (!iso) return ''; const [a, m, d] = iso.split('-'); return `${d}/${m}/${a}`; };
   const valorDe = (texto, etiqueta) => { const m = texto.match(new RegExp(`${etiqueta}[ \\t]*([^\\n]*)`)); return m ? m[1].replace(/\s{2,}.*$/, '').trim() : ''; };
-
-  /* ----- CURP (constancia de RENAPO) ----- */
-  function leeCurp(texto, info = {}) {
-    const curps = [...new Set((texto.match(PATRON_CURP) || []))];
-    const es = /Clave [ÚU]nica de Registro de Poblaci[óo]n/i.test(texto) && curps.length > 0;
-    return {
-      es,
-      curps,
-      certificada: /CURP Certificada/i.test(texto),
-      emitida: fechaEnTexto((texto.match(/Ciudad de M[ée]xico,? a ([^\n]+)/i) || [])[1]),
-      origen: /JasperReports/i.test(info.creador || '') || /iText/i.test(info.productor || '')
-    };
-  }
-  function revisaCurp(texto, info, persona) {
-    const d = leeCurp(texto, info);
-    const alertas = [];
-    const senales = [];
-    if (!d.es) {
-      alertas.push({ clave: 'no_corresponde', persona: 'Este archivo no parece la constancia de tu CURP. Descárgala en gob.mx/curp y cárgala aquí.', personal: 'El archivo no parece una constancia de la CURP: no se encontró la clave ni el encabezado de RENAPO.' });
-      return { datos: d, alertas, senales };
-    }
-    const propia = persona.curp && d.curps.includes(persona.curp);
-    const curp = propia ? persona.curp : d.curps[0];
-    d.curp = curp;
-    if (!curpConDigitoValido(curp)) alertas.push({ clave: 'curp_digito', persona: `La CURP de este documento (${curp}) no es válida: su último carácter no corresponde. Revisa que sea la constancia que descargaste de gob.mx.`, personal: `La CURP del documento (${curp}) tiene el dígito verificador incorrecto.` });
-    if (persona.curp && !propia) alertas.push({ clave: 'curp_distinta', persona: `La CURP de este documento (${curp}) no es la de tu cuenta (${persona.curp}).`, personal: `La CURP del documento (${curp}) no es la de la cuenta (${persona.curp}).` });
-    const nombre = normaliza(nombreCompleto(persona));
-    d.nombre_coincide = Boolean(nombre) && ` ${normaliza(texto)} `.includes(` ${nombre} `);
-    if (nombre && !d.nombre_coincide) alertas.push({ clave: 'nombre_distinto', persona: `El nombre de este documento no es el de tu cuenta (${nombreCompleto(persona)}).`, personal: `El nombre de la cuenta (${nombreCompleto(persona)}) no aparece en el documento.` });
-    if (!d.origen) senales.push({ clave: 'origen_distinto', personal: 'El PDF no lo generó el sistema de RENAPO (pudo guardarse o editarse con otro programa). Es una señal, no una prueba: compáralo con atención.' });
-    return { datos: d, alertas, senales };
-  }
 
   /* ----- Constancia de situación fiscal (SAT) ----- */
   function leeConstancia(texto, info = {}) {
@@ -146,7 +107,8 @@
   function revisa(requisito, texto, info, persona, hoy) {
     const limpio = String(texto || '');
     if (limpio.replace(/\s/g, '').length < 80) return { requisito, leido: false, datos: {}, alertas: [], senales: [] };
-    const r = requisito === 'curp' ? revisaCurp(limpio, info || {}, persona || {}) : revisaConstancia(limpio, info || {}, persona || {}, hoy);
+    if (!REQUISITOS.includes(requisito)) return { requisito, leido: false, datos: {}, alertas: [], senales: [] };
+    const r = revisaConstancia(limpio, info || {}, persona || {}, hoy);
     return Object.assign({ requisito, leido: true }, r);
   }
 
@@ -200,7 +162,7 @@
     } else if (r.alertas.length) {
       F.aviso(lugar, { tono: 'advertencia', titulo: 'Revisa este documento antes de enviar', texto: r.alertas.map((a) => a.persona).concat('Si es el documento correcto, puedes enviarlo así: la Secretaría lo revisa.') });
     } else {
-      F.aviso(lugar, { tono: 'ok', texto: requisitoDe(campo) === 'curp' ? 'Leímos tu CURP y tu nombre: coinciden con tu cuenta.' : 'Leímos tu constancia: tu RFC, tu nombre y la fecha están en orden.' });
+      F.aviso(lugar, { tono: 'ok', texto: 'Leímos tu constancia: tu RFC, tu nombre y la fecha están en orden.' });
     }
   }
   const vistos = new WeakMap();
@@ -246,12 +208,10 @@
       } else {
         tono = 'ok';
         caja.classList.add('aviso-ok');
-        cuerpo.append(nodo('p', '', r.requisito === 'curp' ? 'Lectura automática: la CURP y el nombre coinciden con la cuenta.' : 'Lectura automática: el RFC, la CURP, el nombre y la fecha están en orden.'));
+        cuerpo.append(nodo('p', '', 'Lectura automática: el RFC, la CURP, el nombre y la fecha están en orden.'));
       }
       const d = r.datos;
-      const linea = r.requisito === 'curp'
-        ? [d.curp && `CURP ${d.curp}`, d.emitida && `emitida el ${fechaDato(d.emitida)}`]
-        : [d.rfc && `RFC ${d.rfc}`, d.regimenes && d.regimenes.length && d.regimenes.join('; '), d.codigo_postal && `C.P. ${d.codigo_postal}`, d.emitida && `emitida el ${fechaDato(d.emitida)}`];
+      const linea = [d.rfc && `RFC ${d.rfc}`, d.regimenes && d.regimenes.length && d.regimenes.join('; '), d.codigo_postal && `C.P. ${d.codigo_postal}`, d.emitida && `emitida el ${fechaDato(d.emitida)}`];
       const datos = linea.filter(Boolean);
       if (datos.length) cuerpo.append(nodo('p', 'lectura-datos texto-gris', datos.join(' · ')));
       cuerpo.append(nodo('p', 'texto-gris', 'Es un apoyo: la decisión es de quien revisa.'));
@@ -261,5 +221,5 @@
   }
 
   global.APD_LECTOR = {
-    recuadroPersonal, REQUISITOS, revisa, analiza, vigila, normaliza, curpConDigitoValido, fechaLegible, leeCurp, leeConstancia };
+    recuadroPersonal, REQUISITOS, revisa, analiza, vigila, normaliza, fechaLegible, leeConstancia };
 }(typeof window !== 'undefined' ? window : globalThis));

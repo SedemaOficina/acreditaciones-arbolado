@@ -268,6 +268,7 @@
            licenciatura, maestría o doctorado, la carrera y su situación. En dictaminador son requisito: con ellos la base
            calcula el perfil y la experiencia mínima que piden los lineamientos (apd.perfil_academico). -->
       <h3 class="titulo-bloque">Tus estudios</h3>
+      <p class="ayuda" data-estudios-propuestos hidden></p>
       <div class="campo" data-campo="nivel_estudios" data-requerido data-finalidad="Conocer la formación de las personas acreditadas (padrón y estadística) y, en dictaminador, comprobar el perfil que piden los lineamientos." data-uso="Conocer tu formación; en dictaminador, saber si cumples el perfil y cuántos años de experiencia se piden.">
         <label class="etiqueta" for="nivel_estudios">¿Cuál es tu último nivel o grado de estudios?</label>
         <p class="ayuda">El más alto que cursas o cursaste.</p>
@@ -400,21 +401,6 @@
               <ul class="lista-arch"></ul>
             </div>
           </div>
-          <div class="campo" data-campo="doc_poda_nueva_curp" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CURP"
-               data-uso="Comprobar el requisito «Clave Única de Registro de Población (CURP)» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
-            <span class="etiqueta" id="et-doc_poda_nueva_curp">Clave Única de Registro de Población (CURP)</span>
-            <p class="ayuda" id="ay-doc_poda_nueva_curp">En formato actualizado. <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener">Consulta y descarga tu CURP en gob.mx<span class="solo-lector"> (se abre en otra pestaña)</span></a>.</p>
-            <div data-archivos>
-              <button type="button" class="zona-carga" aria-describedby="ay-doc_poda_nueva_curp">
-                <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
-                <span class="zona-carga-texto">Elegir archivo</span>
-              </button>
-              <!-- autocomplete off: es un archivo; el navegador no tiene nada que proponer. -->
-              <input type="file" hidden autocomplete="off">
-              <div data-rechazos></div>
-              <ul class="lista-arch"></ul>
-            </div>
-          </div>
           <div class="campo" data-campo="doc_poda_nueva_comprobante_domicilio" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="COMPROBANTE DE DOMICILIO"
                data-uso="Comprobar el requisito «Comprobante de domicilio» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-doc_poda_nueva_comprobante_domicilio">Comprobante de domicilio</span>
@@ -462,21 +448,6 @@
               <ul class="lista-arch"></ul>
             </div>
           </div>
-          <div class="campo" data-campo="doc_poda_renovacion_curp" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CURP"
-               data-uso="Comprobar el requisito «Clave Única de Registro de Población (CURP)» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
-            <span class="etiqueta" id="et-doc_poda_renovacion_curp">Clave Única de Registro de Población (CURP) (si aplica)</span>
-            <p class="ayuda" id="ay-doc_poda_renovacion_curp">En formato actualizado. Sólo si cambió o ya no está vigente. <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener">Consulta y descarga tu CURP en gob.mx<span class="solo-lector"> (se abre en otra pestaña)</span></a>.</p>
-            <div data-archivos>
-              <button type="button" class="zona-carga" aria-describedby="ay-doc_poda_renovacion_curp">
-                <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
-                <span class="zona-carga-texto">Elegir archivo</span>
-              </button>
-              <!-- autocomplete off: es un archivo; el navegador no tiene nada que proponer. -->
-              <input type="file" hidden autocomplete="off">
-              <div data-rechazos></div>
-              <ul class="lista-arch"></ul>
-            </div>
-          </div>
           <div class="campo" data-campo="doc_poda_renovacion_comprobante_domicilio" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="COMPROBANTE DE DOMICILIO"
                data-uso="Comprobar el requisito «Comprobante de domicilio» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-doc_poda_renovacion_comprobante_domicilio">Comprobante de domicilio (si aplica)</span>
@@ -515,21 +486,6 @@
             <p class="ayuda" id="ay-doc_dictaminador_nueva_identificacion_oficial">Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional.</p>
             <div data-archivos>
               <button type="button" class="zona-carga" aria-describedby="ay-doc_dictaminador_nueva_identificacion_oficial">
-                <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
-                <span class="zona-carga-texto">Elegir archivo</span>
-              </button>
-              <!-- autocomplete off: es un archivo; el navegador no tiene nada que proponer. -->
-              <input type="file" hidden autocomplete="off">
-              <div data-rechazos></div>
-              <ul class="lista-arch"></ul>
-            </div>
-          </div>
-          <div class="campo" data-campo="doc_dictaminador_nueva_curp" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CURP"
-               data-uso="Comprobar el requisito «Clave Única de Registro de Población (CURP)» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
-            <span class="etiqueta" id="et-doc_dictaminador_nueva_curp">Clave Única de Registro de Población (CURP)</span>
-            <p class="ayuda" id="ay-doc_dictaminador_nueva_curp">En formato actualizado. <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener">Consulta y descarga tu CURP en gob.mx<span class="solo-lector"> (se abre en otra pestaña)</span></a>.</p>
-            <div data-archivos>
-              <button type="button" class="zona-carga" aria-describedby="ay-doc_dictaminador_nueva_curp">
                 <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
                 <span class="zona-carga-texto">Elegir archivo</span>
               </button>
@@ -622,21 +578,6 @@
             <p class="ayuda" id="ay-doc_dictaminador_renovacion_identificacion_oficial">Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional. Sólo si cambió o ya no está vigente.</p>
             <div data-archivos>
               <button type="button" class="zona-carga" aria-describedby="ay-doc_dictaminador_renovacion_identificacion_oficial">
-                <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
-                <span class="zona-carga-texto">Elegir archivo</span>
-              </button>
-              <!-- autocomplete off: es un archivo; el navegador no tiene nada que proponer. -->
-              <input type="file" hidden autocomplete="off">
-              <div data-rechazos></div>
-              <ul class="lista-arch"></ul>
-            </div>
-          </div>
-          <div class="campo" data-campo="doc_dictaminador_renovacion_curp" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CURP"
-               data-uso="Comprobar el requisito «Clave Única de Registro de Población (CURP)» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
-            <span class="etiqueta" id="et-doc_dictaminador_renovacion_curp">Clave Única de Registro de Población (CURP) (si aplica)</span>
-            <p class="ayuda" id="ay-doc_dictaminador_renovacion_curp">En formato actualizado. Sólo si cambió o ya no está vigente. <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener">Consulta y descarga tu CURP en gob.mx<span class="solo-lector"> (se abre en otra pestaña)</span></a>.</p>
-            <div data-archivos>
-              <button type="button" class="zona-carga" aria-describedby="ay-doc_dictaminador_renovacion_curp">
                 <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
                 <span class="zona-carga-texto">Elegir archivo</span>
               </button>
