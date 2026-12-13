@@ -6,7 +6,7 @@
    (decisión C3): el input real cubre toda la tarjeta, de modo que teclado
    (flechas), lector de pantalla y dedo usan el control del navegador.
    Lo elegido se marca con fondo azul tenue, sombra interior y palomita:
-   nunca sólo con color, y sin que el control cambie de tamaño.
+   nunca solo con color, y sin que el control cambie de tamaño.
 
    Depende de: nucleo.css. JS: ninguno (el núcleo valida).
    Bloques: componentes → estados → adaptaciones.
@@ -53,7 +53,7 @@
 }
 .opcion-nombre{display:flex;align-items:center;gap:var(--e-2);font-family:var(--fuente-titulo);font-weight:var(--peso-semi);line-height:var(--interlineado-compacto);color:var(--azul)}
 .opcion-desc{display:block;margin-top:var(--e-1);font-size:var(--t-sm);line-height:var(--interlineado-compacto);color:var(--gris)}
-/* La palomita de lo elegido: siempre presente en el HTML, visible sólo al marcar. */
+/* La palomita de lo elegido: siempre presente en el HTML, visible solo al marcar. */
 .opcion-marca{display:none;width:var(--icono-sm);height:var(--icono-sm)}
 /* En la variante corta el nombre va en gris: lo tocable se pinta de azul al elegirlo. */
 .opcion-corta .opcion-nombre{color:var(--gris)}

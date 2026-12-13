@@ -172,9 +172,10 @@
             if (!r1 || r1.estado !== 'solicitada') return Promise.reject(noSeHizo('No se registró la revisión del acta', 'el acta ya se revisó o la reposición cambió'));
             return guarda({ tipo: 'acta', resultado: decision, observacion: payload.datos.observacion || '' },
               (d2) => { const r2 = APD.reposicionAbierta(d2, deAhora(d2)); return r2 && r2.estado === decision ? null : 'la base no la registró'; }, 'No se registró la revisión del acta');
-          }).then(() => decision);
+          // Desde el estándar 1.8.0 (B5-05) una respuesta que no es objeto llega a alEnviar como {}: la decisión va en uno
+          }).then(() => ({ decision }));
         },
-        alEnviar(decision) { location.href = aqui(decision); },
+        alEnviar(r) { location.href = aqui(r.decision); },
         alFallar(err) { if (APD.muestraRechazo(err, formA)) return; const t = $('[data-estado-envio] .aviso-texto', formA); if (err && err.mensaje && t) t.textContent = err.mensaje; }
       });
     }

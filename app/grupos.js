@@ -110,7 +110,6 @@
     let mes = null; // AAAA-MM del calendario
     let paso = 1;
     // Mientras se restaura el paso de la dirección o de «Atrás», el cambio de paso no agrega una entrada al historial
-    let restaurando = false;
     // Lo elegido a mano sin guardar: salir lo advierte el navegador (auditoría 2026-10-19, B5-02)
     let sinGuardar = false;
     const curso = () => (clave ? P.deClave(clave) : null);
@@ -751,11 +750,12 @@
       q.set('paso', String(paso));
       return `${location.pathname}?${q.toString()}`;
     }
-    // nuevo: un paso nuevo en el historial («Atrás» regresa al anterior); si no, la dirección cambia en su lugar
-    function recuerda(nuevo) {
+    // La entrada del historial de cada paso la pone el estándar (1.6.2, C4-05: «Atrás» del navegador regresa un paso);
+    // aquí sólo se escribe la dirección de esa entrada, sin quitarle lo que guardó el estándar
+    function recuerda() {
       const url = direccion();
       if (url === `${location.pathname}${location.search}`) return;
-      if (nuevo) history.pushState({ paso }, '', url); else history.replaceState({ paso }, '', url);
+      history.replaceState({ ...(history.state && typeof history.state === 'object' ? history.state : {}), paso }, '', url);
     }
 
     /* ----- Lo que impide pasar de un paso al siguiente (además de lo que valida el estándar) ----- */
@@ -939,23 +939,18 @@
       pintaEleccion();
       if (paso === 4) pintaResumen();
       pintaPanel();
-      if (cambia) recuerda(!restaurando);
+      if (cambia) recuerda();
     });
-    // Restaurar el paso al cargar sin mover el foco ni anunciarlo (el módulo pasos lo hace así al recuperar un borrador)
-    restaurando = true;
-    if (paso > 1) FormKit.ganchos.restauraBorrador(form, { paso: paso - 1, hechos: [...Array(paso - 1).keys()] });
-    restaurando = false;
-    recuerda(false);
-    // «Atrás» y «Adelante» del navegador: el paso de esa entrada del historial
-    window.addEventListener('popstate', () => {
-      const n = Math.max(1, Math.min(4, Number(new URLSearchParams(location.search).get('paso')) || 1));
-      if (n === paso) return;
-      restaurando = true;
-      if (n < paso) FormKit.pasos.ir(n - 1);
-      else { let i = paso; while (i < n && !impide(i - 1)) i++; FormKit.pasos.ir(i - 1); }
-      restaurando = false;
-      recuerda(false);
-    });
+    // El paso de la dirección al cargar (o al recargar), en la misma entrada del historial: se avanza con las reglas de
+    // «Continuar» y se detiene en el primer paso que le falte algo
+    if (paso > 1) {
+      const pide = paso;
+      let i = 1;
+      while (i < pide && !impide(i - 1)) i++;
+      FormKit.pasos.ir(i - 1, { historial: false });
+      history.replaceState({ ...(history.state && typeof history.state === 'object' ? history.state : {}), formkitPaso: FormKit.pasos.actual() }, '');
+    }
+    recuerda();
 
     /* ----- Grupos programados ----- */
     pintaProgramados();
@@ -1151,7 +1146,7 @@
         (celda.querySelector('.tabla-valor') || celda).append(el('span', { class: 'arm-prog-nuevo', texto: hecho === 'creado' ? 'Recién creado' : 'Recién cambiado' }));
       }
       // Que recargar la página no repita el aviso
-      history.replaceState({ paso }, '', direccion());
+      history.replaceState({ ...(history.state && typeof history.state === 'object' ? history.state : {}), paso }, '', direccion());
     }
   }).catch(() => {
     $('[data-bajada]').textContent = 'No se pudieron cargar los grupos. Intente de nuevo más tarde.';
