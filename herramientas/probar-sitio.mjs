@@ -1928,6 +1928,63 @@ const fechaLarga = (f) => {
    calendario en sus motivos (ya pasó, ya empezó, faltan menos de 7 días, ya hay 2 grupos, día inhábil; todas de
    APD_PERSONAL.razonNoInicio), crear un grupo (aviso y fila resaltada), completar uno que ya existe desde la tabla, la
    dirección (?curso=&mes=&semana=&paso=) con «Atrás» y recargar, sin desborde, objetivos de 44 px y axe en cada paso. */
+/* ── Grupos según el trámite (reporte de Liber del 13/12/2026; SOLO=grupos o SOLO=tramite) ──
+   Al armar el grupo de un trámite (?tramite=FOLIO, el paso 7 del recorrido) sólo se ofrece el curso de ese trámite: si es
+   de poda y derribo, no aparecen los de dictaminador. La persona queda marcada y la dirección conserva el trámite. Un folio
+   que no existe deja los cuatro cursos y lo dice. Sin la dirección, la pantalla sigue con los cuatro. */
+async function gruposSegunTramite(navegador, ancho, alto) {
+  const t = (m) => `[grupos según el trámite ${ancho}] ${m}`;
+  const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
+  const pg = await c.newPage();
+  const errores = [];
+  pg.on('pageerror', (e) => errores.push(e.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  const visibles = () => pg.evaluate(() => [...document.querySelectorAll('input[name="curso"]')].filter((r) => !r.closest('label').hidden).map((r) => r.value));
+  try {
+    await pg.goto(BASE + 'grupos.html');
+    await listoGrupos(pg);
+    comprueba((await visibles()).length === 4, t('sin trámite en la dirección, se ofrecen los cuatro cursos'));
+    // Una persona en espera de cada tipo de curso que tenga a alguien esperando
+    const enEspera = await pg.evaluate(async () => {
+      const d = await APD.cargar();
+      const r = {};
+      for (const k of ['poda-nueva', 'poda-renovacion', 'dictaminador-nueva', 'dictaminador-renovacion']) {
+        const [ti, m] = APD_PERSONAL.deClave(k);
+        const x = APD_PERSONAL.enEspera(d, ti, m)[0];
+        if (x) r[k] = x.s.folio;
+      }
+      return r;
+    });
+    comprueba(enEspera['poda-nueva'] && Object.keys(enEspera).some((k) => k.startsWith('dictaminador')), t(`hay en espera de poda y de dictaminador para probar (${Object.keys(enEspera).join(', ')})`));
+    for (const [k, folio] of Object.entries(enEspera)) {
+      await pg.goto(BASE + `grupos.html?tramite=${encodeURIComponent(folio)}`);
+      await listoGrupos(pg);
+      const v = await visibles();
+      const marcada = await pg.evaluate((f) => { const x = document.querySelector(`[data-personas] input.plan-casilla[value="${f}"]`); return Boolean(x && x.checked); }, folio);
+      const aviso = ((await pg.textContent('[data-modo-grupo]')) || '').replace(/\s+/g, ' ');
+      comprueba(v.length === 1 && v[0] === k && await pg.isChecked(`input[name="curso"][value="${k}"]`) && marcada && aviso.includes(folio) && /Ver los cuatro cursos/.test(aviso),
+        t(`trámite ${folio} (${k}): sólo su curso, elegido, la persona marcada y el aviso con «Ver los cuatro cursos» (visibles: ${v.join(', ')})`));
+      if (k === 'poda-nueva') {
+        await pg.click('#armar [data-paso]:not([hidden]) [data-accion="siguiente"]');
+        await pg.waitForFunction(() => FormKit.pasos.actual() === 1);
+        comprueba(/tramite=/.test(pg.url()) && !/curso=/.test(pg.url()), t(`la dirección conserva el trámite al avanzar (${pg.url().split('?')[1]})`));
+        await pg.reload();
+        await listoGrupos(pg);
+        comprueba((await visibles()).join() === k, t('al recargar, sigue sólo el curso del trámite'));
+      }
+    }
+    await pg.goto(BASE + 'grupos.html?tramite=APD-S-2026-99999');
+    await listoGrupos(pg);
+    comprueba((await visibles()).length === 4 && /No se encontró el trámite APD-S-2026-99999/.test(await pg.textContent('[data-modo-grupo]')), t('un trámite que no existe: lo dice y deja los cuatro cursos'));
+    await pg.goto(BASE + 'grupos.html?tramite=%3Cb%3Ex');
+    await listoGrupos(pg);
+    comprueba(/No se encontró ese trámite/.test(await pg.textContent('[data-modo-grupo]')), t('lo que no tiene forma de folio no se repite en pantalla'));
+    comprueba(errores.length === 0, t(`sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+  } finally {
+    await c.close();
+  }
+}
+
 async function grupoPasoAPaso(navegador, ancho, alto, sufijo) {
   const t = (m) => `[paso a paso ${sufijo}] ${m}`;
   const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: ancho < 600, hasTouch: ancho < 600, reducedMotion: 'reduce' });
@@ -9994,6 +10051,10 @@ try {
     await parte('grupos paso a paso a 320 px', () => grupoPasoAPaso(navegador, 320, 700, '320'));
     await parte('grupos paso a paso a 390 px', () => grupoPasoAPaso(navegador, 390, 844, '390'));
     await parte('grupos paso a paso a 1280 px', () => grupoPasoAPaso(navegador, 1280, 900, '1280'));
+  }
+  if (toca('grupos', 'tramite')) {
+    await parte('grupos según el trámite en teléfono', () => gruposSegunTramite(navegador, 390, 844));
+    await parte('grupos según el trámite en escritorio', () => gruposSegunTramite(navegador, 1280, 900));
   }
   if (toca('grupos')) {
     await parte('grupos en teléfono', () => caminosGrupos(navegador, 390, 844, 'telefono'));

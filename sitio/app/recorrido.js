@@ -228,8 +228,10 @@
     { papel: PERSONA, quien: nombreDe, titulo: 'Mira que estás en espera de curso', que: () => 'En «Mis trámites», revisa qué sigue después del cotejo.',
       pantalla: () => 'tramites.html', sesion: 'persona', vista: true, hecho: () => 'Viste que estás en espera de curso.' },
     { papel: 'Grupos', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Arma un grupo con ella',
-      que: (st, datos) => `En «Grupos», elige el curso de poda y derribo nueva, una semana sin otros grupos (la persona instructora debe estar libre), deja marcada a ${nombreDe(st, datos)} y presiona «Crear el grupo».`,
-      pantalla: () => 'grupos.html', sesion: 'personal',
+      /* La pantalla abre ya con el curso del trámite y sólo ése (reporte de Liber del 13/12/2026: si el trámite es de poda
+         y derribo, no se ofrecen grupos de dictaminador) */
+      que: (st, datos) => { const s = solicitudDe(st, datos); return `En «Grupos», confirma el curso ${s ? `de ${APD.cursoLargo(s.tipo_acreditacion, s.modalidad).toLocaleLowerCase('es-MX')}` : 'del trámite'}, elige una semana sin otros grupos (la persona instructora debe estar libre), deja marcada a ${nombreDe(st, datos)} y presiona «Crear el grupo».`; },
+      pantalla: (st) => `grupos.html?tramite=${encodeURIComponent(st.folio || '')}`, sesion: 'personal',
       hecho: (st, datos) => {
         const x = inscripcionDe(st, datos);
         if (!x) return null;

@@ -100,12 +100,32 @@
       $('.aviso-texto', modo).append(el('p', {}, [el('a', { href: `grupos.html?curso=${P.claveCurso(gExistente.tipo_acreditacion, gExistente.modalidad)}`, texto: 'Armar un grupo nuevo en su lugar' })]));
     }
 
+    /* ----- El trámite de una persona (?tramite=FOLIO), reporte de Liber del 13/12/2026 -----
+       Quien llega a armar el grupo de un trámite (el paso 7 del recorrido) sólo ve el curso de ese trámite: si es de poda
+       y derribo nueva, no se ofrece armar grupos de dictaminador ni de renovación. La persona queda marcada entre las
+       propuestas. «Ver los cuatro cursos» regresa a la pantalla de siempre. */
+    const pedidoTramite = !pedido ? params.get('tramite') : null;
+    const sTramite = pedidoTramite ? datos.solicitud.find((s) => s.folio === pedidoTramite) : null;
+    const claveTramite = sTramite ? P.claveCurso(sTramite.tipo_acreditacion, sTramite.modalidad) : null;
+    const enEsperaTramite = sTramite ? P.enEspera(datos, sTramite.tipo_acreditacion, sTramite.modalidad).find((x) => x.s.folio === sTramite.folio) || null : null;
+    if (pedidoTramite && !sTramite) {
+      // Como con ?grupo=: sólo se repite un folio con forma de folio (auditoría 2026-10-19, E1-02)
+      APD.pintaAviso(modo, 'info', `No se encontró ${/^APD-S-\d{4}-\d{5}$/.test(pedidoTramite) ? `el trámite ${pedidoTramite}` : 'ese trámite'}`, 'Puede armar un grupo de cualquiera de los cuatro cursos.');
+    } else if (sTramite) {
+      const persona = datos.solicitante.find((p) => p.id === sTramite.solicitante_id);
+      const nombre = persona ? APD.nombreCompleto(persona) : sTramite.folio;
+      APD.pintaAviso(modo, 'info', `Grupo para el trámite ${sTramite.folio} · ${APD.cursoLargo(sTramite.tipo_acreditacion, sTramite.modalidad)}`,
+        enEsperaTramite ? `Sólo se ofrece el curso de ese trámite. La persona que lo pidió, ${nombre}, queda marcada entre las propuestas.`
+          : `Sólo se ofrece el curso de ese trámite. La persona que lo pidió, ${nombre}, ya no está en espera de curso.`);
+      $('.aviso-texto', modo).append(el('p', {}, [el('a', { href: 'grupos.html', texto: 'Ver los cuatro cursos' })]));
+    }
+
     /* ----- Estado del paso a paso (lo que guarda la dirección) ----- */
     const form = $('#armar');
     const mesDe = (d) => String(d).slice(0, 7);
     const mesMas = (m, n) => APD.sumaMeses(`${m}-01`, n).slice(0, 7);
     let clave = gExistente ? P.claveCurso(gExistente.tipo_acreditacion, gExistente.modalidad)
-      : P.deClave(params.get('curso')) ? params.get('curso') : gPedido ? P.claveCurso(gPedido.tipo_acreditacion, gPedido.modalidad) : null;
+      : claveTramite || (P.deClave(params.get('curso')) ? params.get('curso') : gPedido ? P.claveCurso(gPedido.tipo_acreditacion, gPedido.modalidad) : null);
     let inicio = null; // primer día del curso elegido (AAAA-MM-DD)
     let mes = null; // AAAA-MM del calendario
     let paso = 1;
@@ -181,7 +201,8 @@
       r.checked = r.value === clave;
       // El curso de un grupo que ya existe no cambia
       // (revelado progresivo, 11/12/2026: los otros cursos no se muestran, en lugar de verse deshabilitados)
-      if (gExistente) r.closest('label').hidden = r.value !== clave;
+      // Lo mismo con el trámite de una persona: sólo su curso (reporte de Liber del 13/12/2026)
+      if (gExistente || claveTramite) r.closest('label').hidden = r.value !== clave;
     }
     form.addEventListener('change', (e) => {
       if (e.target.name !== 'curso' || e.target.value === clave) return;
@@ -410,7 +431,10 @@
       const recordadas = elegidasDe.get(clave) || null;
       const propuesta = pedidas.length && desdeDireccion ? deUrl
         : xG ? (falta ? P.lasQueMasEsperan(espera, Math.min(falta, xG.lugar), propia ? () => true : null) : [])
-          : P.lasQueMasEsperan(espera, cc.cupo_maximo);
+          : enEsperaTramite && P.claveCurso(...curso()) === claveTramite
+            // La persona del trámite va siempre entre las propuestas, y con ella las que más esperan hasta el cupo
+            ? [enEsperaTramite, ...P.lasQueMasEsperan(espera.filter((x) => x.s.folio !== enEsperaTramite.s.folio), cc.cupo_maximo - 1)]
+            : P.lasQueMasEsperan(espera, cc.cupo_maximo);
       propuestas = new Set(propuesta.map((x) => x.s.folio));
       const marcadas = recordadas || propuestas;
       if (renov) $('[data-ayuda-personas]').textContent = `Si hay más de ${cc.cupo_maximo}, entran primero las que ya vencieron y después las que vencen antes, con las de una misma institución de gobierno juntas; el resto sigue en espera para otra semana.`;
@@ -744,6 +768,7 @@
     function direccion() {
       const q = new URLSearchParams();
       if (gExistente) q.set('grupo', gExistente.folio);
+      else if (sTramite) q.set('tramite', sTramite.folio);
       else if (clave) q.set('curso', clave);
       if (clave && mes) q.set('mes', mes);
       if (clave && inicio) q.set('semana', inicio);
