@@ -38,12 +38,12 @@
 
   <section class="tarjeta" aria-labelledby="t-ventanilla">
     <h2 class="titulo-paso" id="t-ventanilla">Consultar un trámite</h2>
-    <p class="bajada">Busque a la persona y dígale en qué va su trámite. Cada tarjeta es lo que ella ve en «Mis trámites», escrito para ella; los botones no aparecen porque los usa ella con su cuenta.</p>
+    <p class="bajada">Cada tarjeta es lo que la persona ve en «Mis trámites».</p>
     <!-- La búsqueda no se envía: sólo filtra la vista -->
     <form id="buscar-persona" class="filtros-bandeja" data-formkit role="search" aria-label="Buscar a una persona" action="#">
       <div class="campo" data-campo="buscar" data-uso="Encontrar a una persona; no se guarda.">
         <label class="etiqueta" for="buscar">CURP, nombre o folio</label>
-        <p class="ayuda">La CURP, el nombre (al menos 3 letras), el folio de su solicitud (APD-S-…) o su número de expediente (EXP-…).</p>
+        <p class="ayuda">CURP, nombre (3 letras o más), folio (APD-S-…) o expediente (EXP-…).</p>
         <!-- autocomplete off: búsqueda del personal; no es un dato suyo. -->
         <input class="control" id="buscar" name="buscar" type="search" maxlength="60" autocomplete="off" spellcheck="false">
       </div>

@@ -40,7 +40,7 @@
     <p class="aviso aviso-advertencia tarjeta-angosta" role="status" data-aviso-entrar hidden><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg><span class="aviso-texto"></span></p>
     <form id="entrar" class="tarjeta tarjeta-angosta" data-formkit action="#" method="post">
       <h2 class="titulo-paso" id="t-entrar">Entra a tu examen</h2>
-      <p class="bajada">Escribe el código que te dio quien aplica el examen. Viene en un papel con tu nombre.</p>
+      <p class="bajada">Escribe el código del papel con tu nombre.</p>
       <!-- Lectura en voz alta (ajustes del equipo, 25/10/2026): la muestra app/examen.js sólo si hay voz en español -->
       <div class="examen-voz" data-voz hidden><button type="button" class="btn btn-secundario btn-chico" data-leer="entrar">Escuchar las instrucciones</button><button type="button" class="btn btn-secundario btn-chico" data-detener>Detener la lectura</button></div>
       <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
@@ -48,7 +48,7 @@
       <div class="campo" data-campo="codigo" data-formato="codigo-examen" data-requerido
            data-uso="Abrir el examen de la persona a quien se le entregó el código; no es un dato personal.">
         <label class="etiqueta" for="codigo">Código del examen</label>
-        <p class="ayuda" id="ay-codigo">8 letras y números, en dos grupos de 4. Ejemplo: <span class="sin-corte">K7MP-3XQ9</span></p>
+        <p class="ayuda" id="ay-codigo">8 letras y números. Ejemplo: <span class="sin-corte">K7MP-3XQ9</span></p>
         <!-- autocomplete off: el código es de un solo uso y la computadora la comparten varias personas. -->
         <input class="control control-corto control-codigo" id="codigo" name="codigo" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ay-codigo">
       </div>
@@ -58,7 +58,7 @@
       <div class="acciones">
         <button type="submit" class="btn btn-primario" data-accion="enviar">Entrar al examen</button>
       </div>
-      <p class="texto-gris">¿No tienes código o no funciona? Levanta la mano: quien aplica el examen te ayuda.</p>
+      <p class="texto-gris">¿No tienes código o no funciona? Levanta la mano.</p>
     </form>
   </section>
 

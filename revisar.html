@@ -60,7 +60,7 @@
          desde el inicio (FormKit.aviso, app/revisar.js) -->
     <div data-ultima-oportunidad hidden></div>
     <!-- En una renovación sólo la constancia fiscal es obligatoria (decisión 2026-10-14): se dice aquí, para que no parezca que faltan pasos -->
-    <p class="ayuda ayuda-bloque" data-renovacion hidden>Es una renovación: sólo la constancia de situación fiscal es obligatoria. Los demás documentos se revisaron en su trámite anterior y aquí hay un paso sólo por los que la persona actualizó.</p>
+    <p class="ayuda ayuda-bloque" data-renovacion hidden>Renovación: sólo la constancia de situación fiscal es obligatoria; de los demás, sólo los que la persona actualizó.</p>
   </section>
   </div>
   <p class="bajada" data-cargando>Cargando la solicitud…</p>
@@ -398,7 +398,7 @@
         </div>
         <div class="campo" data-campo="mensaje_general" data-uso="Indicación general para la persona, además de las observaciones de cada documento (apd.revision.observacion_general).">
           <label class="etiqueta" for="mensaje_general">Mensaje para la persona (opcional)</label>
-          <p class="ayuda">Las observaciones de cada documento ya le llegan; aquí puede agregar una indicación general.</p>
+          <p class="ayuda">Opcional: una indicación general.</p>
           <!-- autocomplete off: texto de quien revisa. -->
           <textarea class="control" id="mensaje_general" name="mensaje_general" rows="2" maxlength="600" autocomplete="off"></textarea>
         </div>
@@ -411,7 +411,7 @@
         </div>
         <div class="campo" data-campo="motivo_rechazo" data-requerido data-uso="Explicar a la persona por qué se rechaza su solicitud; se le muestra tal cual (apd.revision.observacion_general y apd.solicitud.motivo_cierre).">
           <label class="etiqueta" for="motivo_rechazo">Motivo del rechazo</label>
-          <p class="ayuda">La persona lo lee en «Mis trámites», dirigido a ella, de tú, con sus renglones. Viene una propuesta que puede cambiar.</p>
+          <p class="ayuda">De tú: la persona lo lee en «Mis trámites». Puede cambiar la propuesta.</p>
           <!-- autocomplete off: texto de quien revisa. -->
           <textarea class="control" id="motivo_rechazo" name="motivo_rechazo" rows="4" minlength="20" maxlength="600" autocomplete="off"></textarea>
         </div>
@@ -426,13 +426,13 @@
       <h2 class="titulo-paso" id="t-cita">¿Qué día viene a su cita de cotejo?</h2>
       <p class="aviso" data-cita-no-hace-falta hidden><svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg><span class="aviso-texto">No hace falta cita: la solicitud no queda validada. Regrese al resultado para terminar la revisión.</span></p>
       <div data-si="resultado=validada">
-        <p class="ayuda ayuda-bloque">Todo está en orden. Al validar, la persona recibe su cita de cotejo y los datos para pagar.</p>
+        <p class="ayuda ayuda-bloque">Al validar, la persona recibe su cita de cotejo y los datos para pagar.</p>
         <div class="fila">
           <!-- Fecha día/mes/año como en el resto del sitio (formato «fecha-dma» del estándar, auditoría 2026-10-18, D9): el
                calendario del navegador la mostraba como mm/dd/aaaa. El mínimo (mañana) lo pone la página en data-min. -->
           <div class="campo" data-campo="cita_fecha" data-formato="fecha-dma" data-requerido data-uso="Fijar el día de la cita de cotejo (apd.solicitud.cita_en).">
             <label class="etiqueta" for="cita_fecha">Fecha de la cita</label>
-            <p class="ayuda" id="ay-cita_fecha">Día, mes y año, de lunes a viernes, dentro de los <span data-cita-dias>20</span> días hábiles siguientes: del <span data-cita-desde></span> al <span data-cita-hasta></span>. Las diagonales se ponen solas. También puede elegirla en el calendario.</p>
+            <p class="ayuda" id="ay-cita_fecha">Día, mes y año, de lunes a viernes, dentro de los <span data-cita-dias>20</span> días hábiles siguientes: del <span data-cita-desde></span> al <span data-cita-hasta></span>.</p>
             <!-- autocomplete off: la fecha la elige quien revisa; el navegador no tiene un valor que proponer. -->
             <!-- Calendario (Liber, 18/10/2026): se escribe día/mes/año o se elige en el calendario del navegador, que llena
                  el campo en dd/mm/aaaa (app/apd.js, «Calendario»). La fecha de nacimiento no lo lleva. -->
@@ -463,7 +463,7 @@
         <!-- Cuántas citas hay ya ese día y a esa hora (auditoría de tareas, M5); el cupo por horario es P69 -->
         <p class="ayuda" data-carga-cita aria-live="polite" hidden></p>
         <!-- Lugar fijo: todas las citas, cursos y entregas son en la sede única (decisión 2026-10-16); no se elige. -->
-        <p class="ayuda">La cita es en el <strong data-sede></strong>, como todas las citas de cotejo, los cursos y las entregas.</p>
+        <p class="ayuda">En el <strong data-sede></strong>.</p>
       </div>
       <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
       <div class="acciones" data-acciones-cita>
@@ -472,7 +472,6 @@
              en «Resultado» si regresa con observaciones o se rechaza) y le cambia el texto -->
         <button type="submit" class="btn btn-primario" data-accion="enviar">Validar y dar la cita</button>
       </div>
-      <p class="ayuda">El sistema guarda quién revisó, cuándo y qué decidió en cada documento.</p>
     </section>
   </form>
 
