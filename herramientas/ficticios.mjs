@@ -679,9 +679,8 @@ programar(G6, '2026-11-23', '2026-11-30');
 estadoGrupo(G6, '2026-11-30', 'en_curso');
 ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'].forEach((f, i) => asistencia(g6, i + 1, f));
 g6.forEach((s6, i) => examen(s6, '2026-12-04', i === 4 ? 6.5 : 8.5));
-// Con el examen presentado y todas sus calificaciones, el grupo se concluye el día hábil siguiente, como G1 (13/12/2026:
-// seguía «en curso» después del examen)
-estadoGrupo(G6, '2026-12-07', 'concluido');
+// G6 se queda «en curso» a propósito: es el grupo que terminó y nadie ha cerrado (pantalla «Terminó el … · falta
+// cerrarlo», P124). Las pruebas de asistencia cerrada y del examen del quinto día dependen de él.
 
 // Podador con su acreditación por vencer y sin trámite: ve «Renovar». Desde la sesión del 23/10 tiene la poda desde
 // 2023, sin cortes: también puede iniciar la de dictaminador («Iniciar una solicitud» queda como secundario, P164)
@@ -850,7 +849,7 @@ const MATERIALES = [
       { titulo: 'Capítulo 8. Diagnóstico en especies arbóreas', pagina: 128 },
       { titulo: 'Definiciones', pagina: 154 }
     ] },
-  { clave: 'ley_ambiental', orden: 3, archivo: 'Ley-Ambiental-CDMX-2026-09-17.pdf', paginas: 117, bytes: 857028,
+  { clave: 'ley_ambiental', orden: 3, archivo: 'Ley-Ambiental-CDMX-2026-07-23.pdf', paginas: 117, bytes: 857028,
     sha256: '903ddf9fef233c680e03bcdf4e8a6ebd91bb1ebe40a0f864880571e3c07d9c4a',
     titulo: 'Ley Ambiental de la Ciudad de México',
     descripcion: 'Lo que la ley dispone sobre áreas verdes y arbolado: quién autoriza, la restitución, la acreditación del dictaminador y las sanciones.',

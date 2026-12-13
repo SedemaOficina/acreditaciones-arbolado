@@ -2157,3 +2157,36 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   los cuatro cursos.
 - Numeración: el 123 lo usa el PR #43 (configuración de cursos y examen).
 - Pruebas: nueva SOLO=tramite (22), recorrido 108, grupos 336, lint; CI en verde.
+
+## 2026-12-13 · Bloque 114 · Mundo de prueba al 9/12/2026 y documentos del trámite para el ensayo
+
+Liber (13/12/2026): los datos de prueba se sentían atrasados (citas de octubre con el calendario en diciembre) y quería
+un ensayo de punta a punta en el que viera salir los documentos, «todos los documentos».
+
+- **Fecha del mundo de prueba (decisión de Liber, tarjeta del 13/12):** `CORTE` pasa de 2026-10-14 a 2026-12-09, ocho
+  semanas exactas, para conservar los días de la semana (curso y examen de lunes a viernes, citas en día hábil). Se movieron
+  56 días todas las fechas de `ficticios.mjs` y las de las pruebas que dependen de ellas (`probar-reglas.mjs`,
+  `probar-concurrencia.sh`, `probar-sitio.mjs`), en sus tres formas (2026-10-14, 14/10/2026 y «del 12 al 16 de octubre»).
+  No se tocaron las fechas de decisiones, auditorías ni publicaciones (Gaceta, Norma), ni las pruebas de formato de
+  fecha, que usan fechas propias. Dos números del registro anterior cambian de año porque su emisión pasa a 2026:
+  PD-2025-K100 → PD-2026-K100 y PD-2025-K104 → PD-2026-K104. Las citas pendientes quedan del 15 al 17/12 y el grupo por
+  confirmar, del 21 al 25/12. Para volver a ponerlo al día basta repetir lo mismo con otro múltiplo de 7.
+- **APD-G-2026-006 se queda «en curso»:** parecía un estado que no cuadraba (examen presentado y todas las
+  calificaciones), pero es el grupo que terminó y nadie ha cerrado («Terminó el … · falta cerrarlo», P124); las pruebas
+  de asistencia cerrada y del examen del quinto día dependen de él. No se cambia.
+- **Documentos del trámite (`documento.html`, `app/documentos.js`, `app/documentos.css`):** 12 documentos con membrete,
+  la franja «Versión de prueba · sin validez oficial» y «Imprimir o guardar como PDF»: acuse de la solicitud,
+  observaciones, rechazo o cierre, cita de cotejo con los datos de pago, factura (muestra: la real la emite el sistema de
+  facturación y el personal carga su PDF), aviso del grupo, resultado de la evaluación, credencial (art. 14 y Anexo 3 del
+  anteproyecto 0.11, tamaño tarjeta, con código QR), comprobante de recepción (art. 46), resolución de cancelación (modelo
+  para la Dirección Jurídica), lista de asistencia y carátula del expediente (estas dos, sólo del personal). La persona
+  ve sólo los de sus trámites. Citas verificadas contra el texto vigente: art. 111 de la Ley Ambiental de la Ciudad de
+  México y numeral 5.5 de la NADF-001-RNAT-2015; el nombre de la persona titular queda como pendiente visible.
+- **Código QR:** qrcode-generator 2.0.4 (MIT, npm) en `sitio/terceros/` (fuera de `sitio/vendor/`, que reescribe
+  `construir-sitio.mjs`). El código abre `verificar.html?numero=…`, que ahora verifica solo con el número de la dirección;
+  se comprobó leyendo el código de la captura con jsQR.
+- **Enlaces:** «Documentos de esta solicitud» y «Credencial y comprobante de recepción» en «Mis trámites»; «Documentos de
+  la acreditación» y «Lista de asistencia para imprimir» en las fichas del personal; los pasos 6 y 14 del recorrido los
+  mencionan.
+- **Datos reales en el ensayo:** el recorrido guarda todo en el navegador (nada sube al repositorio ni a GitHub Pages) y
+  caduca a los 7 días; los documentos salen con lo que se capture ahí. No se agregan datos reales a `ficticios.mjs`.
