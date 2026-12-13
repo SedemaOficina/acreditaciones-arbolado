@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="sia-version" content="0.80">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Configuración · Personal · Acreditaciones de arbolado urbano</title>
+<meta name="description" content="Horarios, lugares, plazos y días inhábiles que el personal cambia sin programar, con motivo e historial. Personal de la Secretaría. Versión de prueba.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
+<link rel="stylesheet" href="app/apd.css?v=0.80">
+</head>
+<body>
+<a class="salto" href="#contenido">Ir al contenido</a>
+<aside class="entorno-pruebas" aria-label="Aviso de entorno">Versión de prueba · datos ficticios · acceso del personal simulado · nada sale de este navegador · fecha simulada: <span data-corte></span></aside>
+
+<header class="cabecera">
+  <div class="cabecera-int">
+    <a href="https://www.sedema.cdmx.gob.mx/" class="cabecera-enlace"><img class="cabecera-logo" src="formkit/imagenes/logotipo-sedema.png" width="477" height="96" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente. Ir al sitio de la Secretaría"></a>
+    <div class="cabecera-titulo"><h1 class="titulo-pagina">Acreditaciones de arbolado urbano · Personal</h1></div>
+  </div>
+</header>
+
+<main class="pagina pagina-amplia" id="contenido">
+  <div class="sesion personal-sesion" data-sesion-personal></div>
+  <!-- Lo que se acaba de hacer (módulo resultado del estándar) -->
+  <section class="resultado" data-resultado hidden></section>
+  <div data-aviso-configuracion hidden></div>
+
+  <!-- Configuración (bloque 3, decisiones de Liber del 13/12/2026): niveles A (operación), B (plazos de los lineamientos,
+       con el acuerdo de la Gaceta) y C (sólo consulta). Cada valor dice para qué sirve, quién lo cambió y cuándo; cambiar
+       pide el valor nuevo y el motivo, y en el nivel B también el fundamento. Aplica hacia adelante: los grupos ya creados
+       conservan sus reglas (bloque 113) y las citas ya dadas, su hora. Lo llena app/configuracion.js. -->
+  <section class="tarjeta" aria-labelledby="t-configuracion">
+    <h2 class="titulo-paso" id="t-configuracion">Configuración</h2>
+    <p class="bajada" data-bajada-configuracion>Los horarios, lugares, plazos y días inhábiles que usa el sistema. Un cambio aplica desde que se guarda: los grupos ya creados conservan sus reglas y las citas ya dadas, su hora.</p>
+    <p class="resumen-filtro" role="status" data-cuenta>Cargando la configuración…</p>
+  </section>
+
+  <div data-temas></div>
+
+  <!-- Calendario de días inhábiles (apd.dia_inhabil; tarjeta del 13/12/2026: «Sí, calendario vacío») -->
+  <section class="tarjeta" aria-labelledby="t-calendario" data-calendario-inhabiles hidden>
+    <h2 class="titulo-paso" id="t-calendario">Días inhábiles</h2>
+    <p class="bajada">Además de sábado y domingo. Un día inhábil no cuenta en los plazos en días hábiles, ni para citas ni para cursos. Se desactiva, no se borra.</p>
+    <p class="resumen-filtro" data-inhabiles-cuenta></p>
+    <ul class="lista-config" data-inhabiles></ul>
+    <div class="acciones-grupo" data-inhabil-agregar-marco hidden>
+      <button type="button" class="btn btn-secundario" data-inhabil-agregar>Agregar un día inhábil</button>
+    </div>
+  </section>
+
+  <!-- Cambiar un valor: un solo formulario; la página pone la clave, el nivel y el campo según el valor elegido -->
+  <section class="tarjeta" aria-labelledby="t-parametro" data-editor hidden>
+    <h2 class="titulo-paso" id="t-parametro" data-editor-titulo>Cambiar un valor</h2>
+    <p class="bajada" data-editor-bajada></p>
+    <form id="form-parametro" data-formkit="manual" action="#" method="post">
+      <input type="hidden" id="clave" name="clave" value="" data-campo="clave" data-auxiliar data-uso="Qué valor se cambia (apd.parametro.clave); lo pone la página según el botón.">
+      <input type="hidden" id="nivel" name="nivel" value="A" data-campo="nivel" data-auxiliar data-uso="Nivel del valor (apd.parametro.nivel): en el B se pide el fundamento; lo pone la página.">
+      <div class="campo" data-campo="valor" data-formato="texto" data-uso="El valor nuevo (apd.parametro.valor); la base revisa su forma (apd.parametro_cambio).">
+        <label class="etiqueta" for="valor" data-valor-etiqueta>Valor nuevo</label>
+        <p class="ayuda" id="ay-valor" data-valor-ayuda></p>
+        <!-- autocomplete off: lo decide el personal; no es un dato suyo. -->
+        <input class="control" id="valor" name="valor" type="text" maxlength="400" autocomplete="off" aria-describedby="ay-valor">
+      </div>
+      <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Por qué se cambia: queda en el historial (bitácora, contexto apd.motivo).">
+        <label class="etiqueta" for="motivo">Motivo del cambio</label>
+        <p class="ayuda" id="ay-motivo">Queda en el historial con su nombre y la fecha. Ejemplo: El salón de cómputo estará en obra en enero.</p>
+        <!-- autocomplete off: lo escribe el personal. -->
+        <textarea class="control" id="motivo" name="motivo" rows="2" minlength="5" maxlength="400" autocomplete="off" aria-describedby="ay-motivo"></textarea>
+      </div>
+      <div data-si="nivel=B">
+        <div class="campo" data-campo="fundamento" data-requerido data-formato="texto" data-uso="Acuerdo publicado en la Gaceta Oficial que funda el cambio de un plazo de los lineamientos (contexto apd.fundamento).">
+          <label class="etiqueta" for="fundamento">Fundamento</label>
+          <p class="ayuda" id="ay-fundamento">Es un plazo o umbral de los lineamientos: escriba el acuerdo publicado en la Gaceta Oficial que lo cambia, con su fecha de publicación.</p>
+          <!-- autocomplete off: lo escribe el personal. -->
+          <input class="control" id="fundamento" name="fundamento" type="text" minlength="5" maxlength="300" autocomplete="off" aria-describedby="ay-fundamento">
+        </div>
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones">
+        <button type="button" class="btn btn-secundario" data-cancelar>Cancelar</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Guardar el cambio</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Agregar un día inhábil (sólo administración) -->
+  <section class="tarjeta" aria-labelledby="t-inhabil" data-editor-inhabil hidden>
+    <h2 class="titulo-paso" id="t-inhabil">Agregar un día inhábil</h2>
+    <p class="bajada">De lunes a viernes. Los plazos en días hábiles que corren ese día se recorren un día; las citas y los grupos ya dados no se mueven solos.</p>
+    <form id="form-inhabil" data-formkit="manual" action="#" method="post">
+      <div class="campo" data-campo="fecha" data-formato="fecha-dma" data-requerido data-uso="Día inhábil (apd.dia_inhabil.fecha).">
+        <label class="etiqueta" for="fecha">Fecha</label>
+        <p class="ayuda" id="ay-fecha">Día, mes y año, de lunes a viernes. Las diagonales se ponen solas. También puede elegirla en el calendario.</p>
+        <!-- autocomplete off: la fecha la decide el personal. -->
+        <div class="control-grupo control-corto control-con-calendario"><input class="control" id="fecha" name="fecha" type="text" inputmode="numeric" maxlength="14" placeholder="dd/mm/aaaa" autocomplete="off" aria-describedby="ay-fecha"><button type="button" class="control-calendario" data-calendario="fecha" aria-label="Elegir en el calendario: Fecha"><svg class="icono" aria-hidden="true"><use href="#i-fecha"></use></svg></button><input class="control-calendario-nativo" type="date" tabindex="-1" aria-hidden="true"></div>
+      </div>
+      <div class="campo" data-campo="motivo_dia" data-requerido data-formato="texto" data-uso="Por qué es inhábil (apd.dia_inhabil.motivo).">
+        <label class="etiqueta" for="motivo_dia">Motivo</label>
+        <p class="ayuda" id="ay-motivo_dia">Ejemplo: Suspensión de labores por acuerdo de la Secretaría.</p>
+        <!-- autocomplete off: lo escribe el personal. -->
+        <input class="control" id="motivo_dia" name="motivo_dia" type="text" minlength="5" maxlength="200" autocomplete="off" aria-describedby="ay-motivo_dia">
+      </div>
+      <div class="campo" data-campo="fundamento_dia" data-formato="texto" data-uso="Acuerdo que lo declara, si lo hay (apd.dia_inhabil.fundamento).">
+        <label class="etiqueta" for="fundamento_dia">Fundamento (opcional)</label>
+        <p class="ayuda" id="ay-fundamento_dia">El acuerdo publicado en la Gaceta Oficial que declara el día inhábil, si lo hay.</p>
+        <!-- autocomplete off: lo escribe el personal. -->
+        <input class="control" id="fundamento_dia" name="fundamento_dia" type="text" maxlength="300" autocomplete="off" aria-describedby="ay-fundamento_dia">
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones">
+        <button type="button" class="btn btn-secundario" data-cancelar-inhabil>Cancelar</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Agregar el día</button>
+      </div>
+    </form>
+  </section>
+</main>
+<footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
+  <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->
+  <div id="version-sia" data-testid="version-sia"></div>
+</footer>
+
+<script src="app/perfil-academico.js?v=0.80" defer></script>
+<script src="app/apd.js?v=0.80" defer></script>
+<!-- Versión de prueba: los cambios se guardan en este navegador. -->
+<script src="app/archivos-prueba.js?v=0.80" defer></script>
+<script src="app/personal.js?v=0.80" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
+<script src="app/mensajes-usted.js?v=0.80" defer></script>
+<script src="formkit/js/iconos.js?v=1.8.0" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/resultado/resultado.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
+<script src="app/configuracion.js?v=0.80" defer></script>
+<!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
+<script src="app/casos-prueba.js?v=0.80" defer></script>
+<script src="app/pruebas.js?v=0.80" defer></script>
+<script src="app/recorrido.js?v=0.80" defer></script>
+<script src="app/version-visible.js?v=0.80" defer></script>
+</body>
+</html>
