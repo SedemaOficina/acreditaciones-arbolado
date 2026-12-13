@@ -108,8 +108,11 @@ const ACRED_VIGENTE = `(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-
 const ACRED_CANCELADA = `(SELECT id FROM apd.acreditacion WHERE cancelada_en IS NOT NULL ORDER BY numero LIMIT 1)`;
 // La acreditación de la reposición ficticia en ese paso
 const REPOS = (estado) => `(SELECT acreditacion_id FROM apd.reposicion WHERE estado = '${estado}' ORDER BY solicitada_en LIMIT 1)`;
+// La persona dueña de una acreditación, como la declara el backend en apd.solicitante_id (P170, auditoría 2026-12-12)
+const DUENA = (acred) => `SELECT set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.acreditacion WHERE id = ${acred}), true);`;
 const REPOSICION = (acred, tam = 1000) =>
-  `INSERT INTO apd.reposicion (acreditacion_id, motivo, acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256)
+  `${DUENA(acred)}
+   INSERT INTO apd.reposicion (acreditacion_id, motivo, acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256)
    VALUES (${acred}, 'perdida', 'prueba/' || gen_random_uuid(), 'acta.pdf', 'application/pdf', ${tam}, repeat('f', 64));`;
 // Bitácora: cuántos renglones deja una acción (E2-04)
 const B0 = `CREATE TEMP TABLE b0 AS SELECT count(*) AS n FROM apd.bitacora;`;
@@ -233,7 +236,7 @@ const casos = [
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000012';`],
   ['Con su fotografía la solicitud se envía y la foto queda por confirmar', 'ok', null, `${SIN_FOTO}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', '00000000-0000-4000-a000-000000000011', true);
      ${FOTO("'00000000-0000-4000-a000-000000000011'")}
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000012';
      DO $$ BEGIN ASSERT (SELECT origen = 'en_linea' AND estado = 'pendiente' AND confirmada_por IS NULL FROM apd.fotografia
@@ -674,7 +677,7 @@ const casos = [
   ['Quien dice estar adscrita lleva su institución; la independiente no', { sqlstate: '23514' }, null, `
      UPDATE apd.solicitud SET adscripcion = 'privada', organizacion_id = NULL WHERE id = ${BORRADOR};`],
   ['La persona cambia la adscripción de su solicitud mientras es borrador', 'ok', null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE id = ${BORRADOR}), true);
      UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE id = ${BORRADOR};
      DO $$ BEGIN ASSERT (SELECT adscripcion = 'alcaldia' FROM apd.solicitud WHERE id = ${BORRADOR}); END $$;`],
   ['La cuenta ya no guarda adscripción: no tiene sus columnas', 'ok', null, `DO $$ BEGIN
@@ -795,12 +798,12 @@ const casos = [
   ['El sexo se toma de la CURP', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT bool_and(sexo = substr(curp, 11, 1)) FROM apd.solicitante); END $$;`],
   ['Sin adscripción no se envía la solicitud', { codigo: 'sin_adscripcion' }, null, `${SIN_FOTO}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', '00000000-0000-4000-a000-000000000011', true);
      ${FOTO("'00000000-0000-4000-a000-000000000011'")}
      UPDATE apd.solicitud SET adscripcion = NULL WHERE id = '00000000-0000-4000-a000-000000000012';
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000012';`],
   ['La solicitud se envía con la adscripción que respondió en ella', 'ok', null, `${SIN_FOTO}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', '00000000-0000-4000-a000-000000000011', true);
      ${FOTO("'00000000-0000-4000-a000-000000000011'")}
      UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE id = '00000000-0000-4000-a000-000000000012';
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000012';
@@ -810,7 +813,7 @@ const casos = [
      UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan')
       WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND adscripcion = 'independiente' ORDER BY folio LIMIT 1);`],
   ['Una solicitud nueva propone la adscripción de la anterior de la persona', 'ok', null, `${SIN_FOTO}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', '00000000-0000-4000-a000-000000000011', true);
      UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE id = '00000000-0000-4000-a000-000000000012';
      UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Cancelada por la persona' WHERE id = '00000000-0000-4000-a000-000000000012';
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
@@ -1585,12 +1588,12 @@ const casos = [
        ASSERT (SELECT pago_monto = 88.00 AND revisada_por = 'prueba.automatica' AND revisada_en = '2026-10-14 12:00-06' FROM apd.reposicion WHERE acreditacion_id = (SELECT id FROM a));
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_monto' AND entidad = 'cuota' AND detalle LIKE '88.00 → 95.00%'); END $$;`],
   ['Reposición: la persona no revisa su propia acta (P140)', { codigo: 'reposicion_de_personal' }, '2026-10-14 12:00', `
-     ${COMO('solicitante', 'persona@ejemplo.local')}
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('solicitada'))}
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: observar el acta sin decir qué corregir se rechaza (P140)', { codigo: 'observaciones_vacias' }, '2026-10-14 12:00', `
      UPDATE apd.reposicion SET estado = 'con_observaciones', observacion = 'Corrige' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: con observaciones, la persona carga otra acta y vuelve a revisión; la bitácora conserva la anterior (P140)', 'ok', '2026-10-14 12:00', `
-     ${COMO('solicitante', 'persona@ejemplo.local')}
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('con_observaciones'))}
      CREATE TEMP TABLE antes AS SELECT acta_archivo_clave FROM apd.reposicion WHERE estado = 'con_observaciones';
      UPDATE apd.reposicion SET estado = 'solicitada', motivo = 'robo', acta_archivo_clave = 'prueba/acta-corregida.pdf', acta_nombre_original = 'acta2.pdf', acta_sha256 = repeat('e', 64)
       WHERE estado = 'con_observaciones';
@@ -1598,10 +1601,10 @@ const casos = [
        ASSERT (SELECT observacion = '' FROM apd.reposicion WHERE acta_archivo_clave = 'prueba/acta-corregida.pdf');
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'reposicion' AND detalle LIKE '%con_observaciones → solicitada%en lugar de ' || (SELECT acta_archivo_clave FROM antes) || '%'); END $$;`],
   ['Reposición: volver a revisión sin cargar otra acta se rechaza (P140)', { codigo: 'acta_sin_cambio' }, '2026-10-14 12:00', `
-     ${COMO('solicitante', 'persona@ejemplo.local')}
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('con_observaciones'))}
      UPDATE apd.reposicion SET estado = 'solicitada' WHERE estado = 'con_observaciones';`],
   ['Reposición: el acta no se cambia si no tiene observaciones (P140)', { codigo: 'acta_fuera_de_turno' }, '2026-10-14 12:00', `
-     ${COMO('solicitante', 'persona@ejemplo.local')}
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('solicitada'))}
      UPDATE apd.reposicion SET acta_archivo_clave = 'prueba/otra.pdf' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: credencial repuesta con la factura; la acreditación conserva número, emisión y vigencia (P140)', 'ok', '2026-10-14 12:00', `
      CREATE TEMP TABLE a0 AS SELECT a.* FROM apd.acreditacion a WHERE id = ${REPOS('acta_aceptada')};
@@ -1629,8 +1632,53 @@ const casos = [
   ['Reposición: una repuesta ya no cambia de estado (P140)', { codigo: 'transicion_reposicion' }, '2026-10-14 12:00', `
      UPDATE apd.reposicion SET estado = 'cancelada', observacion = 'Motivo de la prueba.' WHERE estado = 'repuesta';`],
   ['Reposición: cancelarla sin decir por qué se rechaza (P140)', { codigo: 'reposicion_sin_motivo' }, '2026-10-14 12:00', `
-     ${COMO('solicitante', 'persona@ejemplo.local')}
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('solicitada'))}
      UPDATE apd.reposicion SET estado = 'cancelada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
+  // Auditoría 2026-12-12, bloque 4: pertenencia (P170), folio fiscal en los dos sentidos (E2-01), perfil directivo (E1-02)
+  ['Pertenencia: la persona no pide la reposición de la credencial de otra (P170)', { codigo: 'no_es_de_la_persona' }, '2026-10-14 12:00', `
+     ${COMO('solicitante', 'persona@ejemplo.local')}
+     ${REPOSICION(ACRED_VIGENTE).replace(DUENA(ACRED_VIGENTE), `SELECT set_config('apd.solicitante_id', (SELECT id::text FROM apd.solicitante WHERE id <> ${PERSONA_VIGENTE} ORDER BY curp LIMIT 1), true);`)}`],
+  ['Pertenencia: sin el id de su cuenta en el contexto, la persona no pide la reposición (P170)', { codigo: 'no_es_de_la_persona' }, '2026-10-14 12:00', `
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${REPOSICION(ACRED_VIGENTE).replace(DUENA(ACRED_VIGENTE), '')}`],
+  ['Pertenencia: la persona no cancela la reposición de otra (P170)', { codigo: 'no_es_de_la_persona' }, '2026-10-14 12:00', `
+     ${COMO('solicitante', 'persona@ejemplo.local')}
+     SELECT set_config('apd.solicitante_id', (SELECT id::text FROM apd.solicitante WHERE id <> (SELECT solicitante_id FROM apd.acreditacion WHERE id = ${REPOS('solicitada')}) ORDER BY curp LIMIT 1), true);
+     UPDATE apd.reposicion SET estado = 'cancelada', observacion = 'Ya no la necesito.' WHERE acreditacion_id = ${REPOS('solicitada')};`],
+  ['Pertenencia: la persona no cambia la adscripción de la solicitud de otra (P170)', { codigo: 'no_es_de_la_persona' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true),
+            set_config('apd.solicitante_id', (SELECT id::text FROM apd.solicitante WHERE id <> (SELECT solicitante_id FROM apd.solicitud WHERE id = ${BORRADOR}) ORDER BY curp LIMIT 1), true);
+     UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE id = ${BORRADOR};`],
+  ['Folio fiscal: una solicitud no repite el de una reposición (E2-01)', { codigo: 'folio_fiscal_repetido' }, '2026-10-14 12:00', `
+     UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
+       factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF0123456AA' WHERE estado = 'acta_aceptada';
+     UPDATE apd.solicitud SET factura_folio_fiscal = 'abcdef01-2345-4678-9abc-def0123456aa'
+      WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
+  ['Reposición: el perfil directivo no revisa el acta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-10-14 12:00', `
+     ${PERFIL('directivo')}
+     UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
+  ['Reposición: el perfil directivo no entrega la credencial repuesta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-10-14 12:00', `
+     ${PERFIL('directivo')}
+     UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
+       factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF0123456BB' WHERE estado = 'acta_aceptada';`],
+  ['Reposición: el perfil de revisión y cotejo sí revisa el acta (E1-02)', 'ok', '2026-10-14 12:00', `
+     ${PERFIL('revision_cotejo')}
+     UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
+  // E1-01: los parámetros que deciden permisos, sólo la administración
+  ['Parámetros de permisos: un perfil que no es de administración no los cambia (E1-01)', { codigo: 'parametro_de_administracion' }, null, `
+     ${PERFIL('instructor')}
+     UPDATE apd.parametro SET valor = 'instructor,directivo,consulta' WHERE clave = 'perfiles_cancelan_acreditacion';`],
+  ['Parámetros de permisos: sin perfil tampoco (E1-01)', { codigo: 'parametro_de_administracion' }, null, `
+     UPDATE apd.parametro SET valor = '50' WHERE clave = 'intentos_maximos';`],
+  ['Parámetros de permisos: la persona solicitante no los cambia, aunque diga ser de administración (E1-01)', { codigo: 'parametro_de_administracion' }, null, `
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${PERFIL('administracion')}
+     UPDATE apd.parametro SET valor = '0' WHERE clave = 'minutos_bloqueo';`],
+  ['Parámetros de permisos: la administración sí los cambia, con su renglón en la bitácora (E1-01)', 'ok', null, `
+     ${PERFIL('administracion')}
+     UPDATE apd.parametro SET valor = 'directivo,consulta' WHERE clave = 'perfiles_grupos_solo_lectura';
+     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_parametro' AND entidad_id = 'perfiles_grupos_solo_lectura'); END $$;`],
+  ['Parámetros que no deciden permisos: los sigue cambiando el personal (E1-01)', 'ok', null, `
+     ${PERFIL('revision_cotejo')}
+     UPDATE apd.parametro SET valor = '16' WHERE clave = 'dias_alerta_espera';`],
   ['Reposición: el motivo (pérdida o robo) sólo cambia al corregir el acta (P140)', { codigo: 'campo_inmutable' }, '2026-10-14 12:00', `
      UPDATE apd.reposicion SET motivo = 'robo' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: la acreditación y la fecha de la solicitud no las escribe la cuenta del servicio (P140)', { sqlstate: '42501' }, '2026-10-14 12:00', `

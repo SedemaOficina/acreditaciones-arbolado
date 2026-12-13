@@ -14,6 +14,9 @@
 -- acceso del SIA (P27: revision_cotejo, instructor, capacitacion, emision, consulta, directivo o administracion) con
 -- set_config('apd.perfil', '<perfil>', true): lo piden las reglas reservadas a ciertos perfiles (la cancelación, P120; asignar
 -- la persona instructora y confirmar un grupo, del perfil capacitacion: ajustes del equipo, 25/10/2026).
+-- Para la persona solicitante declara además el id de su cuenta, set_config('apd.solicitante_id', '<uuid>', true): las
+-- reglas de pertenencia (apd.comprobar_pertenencia, P170) lo comparan con la dueña de la fila. Por ahora lo piden la
+-- reposición de la credencial y la adscripción de la solicitud (auditoría 2026-12-12); las demás tablas, en la etapa 3.
 
 -- ───────────────────────────── Utilidades ─────────────────────────────
 
@@ -23,6 +26,14 @@ BEGIN
   RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = mensaje, HINT = 'apd:' || codigo;
 END $$;
 COMMENT ON FUNCTION apd.error(text, text) IS 'Levanta una regla incumplida con su código para el backend (HINT apd:<codigo>).';
+-- Pertenencia (P170, auditoría 2026-12-12): la persona solicitante sólo toca lo suyo. Sin el id de su cuenta en el contexto
+-- tampoco: la regla no supone a quién pertenece la sesión. Al personal no se le aplica (sus reglas van por perfil).
+CREATE FUNCTION apd.comprobar_pertenencia(p_solicitante uuid) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  IF apd.contexto('usuario_tipo') = 'solicitante' AND apd.contexto('solicitante_id') IS DISTINCT FROM p_solicitante::text THEN
+    PERFORM apd.error('no_es_de_la_persona', 'Este trámite no es de tu cuenta');
+  END IF;
+END $$;
 
 CREATE FUNCTION apd.contexto(nombre text) RETURNS text
   LANGUAGE sql STABLE AS $$ SELECT coalesce(current_setting('apd.' || nombre, true), '') $$;
@@ -155,6 +166,12 @@ $$;
 
 CREATE FUNCTION apd.parametro_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  -- Los parámetros que deciden permisos (quién cancela, quién asigna la persona instructora, quién sólo consulta) y los
+  -- del bloqueo de la cuenta sólo los cambia el perfil de administración (auditoría 2026-12-12, E1-01)
+  IF NEW.valor IS DISTINCT FROM OLD.valor AND (NEW.clave LIKE 'perfiles\_%' OR NEW.clave IN ('intentos_maximos', 'minutos_bloqueo'))
+     AND (apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion') THEN
+    PERFORM apd.error('parametro_de_administracion', 'Este parámetro decide permisos: sólo lo cambia el perfil de administración');
+  END IF;
   NEW.actualizado_en := apd.ahora();
   IF NEW.valor IS DISTINCT FROM OLD.valor THEN
     PERFORM apd.registrar('cambio_parametro', 'parametro', NEW.clave, format('%s → %s', OLD.valor, NEW.valor));
@@ -750,6 +767,11 @@ BEGIN
     END IF;
     -- La renovación de una acreditación que se canceló mientras se tramitaba no se emite (P120): la cancelación cierra
     -- los trámites abiertos que la renuevan (apd.acreditacion_cancelada); éste es el de una solicitud ya aprobada
+    -- Con candado sobre la anterior (auditoría 2026-12-12, E2-03): una cancelación al mismo tiempo espera a la emisión, o
+    -- la emisión a ella y ve que se canceló (escenario 14 de probar-concurrencia.sh)
+    IF s.modalidad = 'renovacion' THEN
+      PERFORM 1 FROM apd.acreditacion x WHERE x.id = s.acreditacion_anterior_id FOR SHARE;
+    END IF;
     IF s.modalidad = 'renovacion' AND EXISTS (SELECT 1 FROM apd.acreditacion x WHERE x.id = s.acreditacion_anterior_id AND x.cancelada_en IS NOT NULL) THEN
       PERFORM apd.error('renovacion_de_cancelada', 'La acreditación que se renovaba fue cancelada: no se emite la renovación');
     END IF;
@@ -871,6 +893,19 @@ END $$;
 CREATE TRIGGER acreditacion_cancelada AFTER UPDATE ON apd.acreditacion
   FOR EACH ROW EXECUTE FUNCTION apd.acreditacion_cancelada();
 
+-- Un folio fiscal ampara un solo trámite: ni dos solicitudes, ni dos reposiciones, ni una solicitud y una reposición
+-- (auditoría 2026-12-12, E2-01: la reposición revisaba las solicitudes, pero la solicitud no revisaba las reposiciones).
+-- El candado por folio hace que dos capturas del mismo folio al mismo tiempo, en cualquier tabla, se esperen: la segunda
+-- ve lo que confirmó la primera (escenario 13 de probar-concurrencia.sh).
+CREATE FUNCTION apd.folio_fiscal_repetido(p_folio text, p_solicitud uuid, p_reposicion uuid) RETURNS boolean
+  LANGUAGE plpgsql AS $$
+BEGIN
+  IF p_folio IS NULL THEN RETURN false; END IF;
+  PERFORM pg_advisory_xact_lock(hashtext('apd.folio_fiscal'), hashtext(p_folio));
+  RETURN EXISTS (SELECT 1 FROM apd.solicitud WHERE factura_folio_fiscal = p_folio AND id IS DISTINCT FROM p_solicitud)
+      OR EXISTS (SELECT 1 FROM apd.reposicion WHERE factura_folio_fiscal = p_folio AND id IS DISTINCT FROM p_reposicion);
+END $$;
+
 -- ───────────────────────────── Reposición de la credencial ─────────────────────────────
 -- P140, sesión de trabajo del 23/10/2026: la persona con su acreditación vigente pide la reposición de la credencial por
 -- pérdida o robo, con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones y la persona
@@ -886,6 +921,8 @@ BEGIN
     PERFORM apd.error('reposicion_de_la_persona', 'La reposición la pide la persona titular desde «Mis trámites»');
   END IF;
   SELECT * INTO a FROM apd.acreditacion WHERE id = NEW.acreditacion_id FOR UPDATE;
+  -- Sólo la titular pide la reposición de su credencial (P170)
+  PERFORM apd.comprobar_pertenencia(a.solicitante_id);
   IF NOT apd.acreditacion_vigente(a.id) THEN
     PERFORM apd.error('reposicion_no_vigente', 'Sólo se repone la credencial de una acreditación vigente');
   END IF;
@@ -930,6 +967,8 @@ BEGIN
   -- Candado sobre la acreditación (decisión 4 del 19/10/2026): una cancelación al mismo tiempo espera a este cambio, o
   -- éste a ella, y la regla ve lo que hizo la otra (escenarios 5b y 5c de probar-concurrencia.sh)
   PERFORM 1 FROM apd.acreditacion WHERE id = NEW.acreditacion_id FOR UPDATE;
+  -- La persona sólo cambia el acta o cancela la reposición de su propia credencial (P170)
+  PERFORM apd.comprobar_pertenencia((SELECT solicitante_id FROM apd.acreditacion WHERE id = NEW.acreditacion_id));
   IF NEW.estado <> OLD.estado AND NOT (OLD.estado, NEW.estado) IN (('solicitada', 'acta_aceptada'), ('solicitada', 'con_observaciones'), ('con_observaciones', 'solicitada'),
                                       ('acta_aceptada', 'repuesta'), ('solicitada', 'cancelada'), ('con_observaciones', 'cancelada'), ('acta_aceptada', 'cancelada')) THEN
     PERFORM apd.error('transicion_reposicion', format('Este cambio no está permitido: una reposición «%s» no puede pasar a «%s»',
@@ -948,6 +987,11 @@ BEGIN
       PERFORM apd.error('transicion_reposicion', 'La observación se escribe al revisar el acta');
     END IF;
     RETURN NEW;
+  END IF;
+  -- El perfil directivo sólo consulta las reposiciones, como en la pantalla (P.soloConsultaReposicion en
+  -- sitio/app/personal.js; auditoría 2026-12-12, E1-02): no revisa el acta ni entrega la credencial repuesta
+  IF NEW.estado IN ('acta_aceptada', 'con_observaciones', 'repuesta') AND tipo = 'personal' AND apd.contexto('perfil') = 'directivo' THEN
+    PERFORM apd.error('reposicion_solo_consulta', 'El perfil directivo consulta las reposiciones; las atiende el personal del Vivero');
   END IF;
   CASE NEW.estado
     WHEN 'acta_aceptada', 'con_observaciones' THEN
@@ -993,9 +1037,8 @@ BEGIN
       IF NEW.factura_rfc IS NULL OR NEW.factura_razon_social IS NULL OR NEW.factura_razon_social = '' OR NEW.factura_folio_fiscal IS NULL THEN
         PERFORM apd.error('sin_factura', 'Capture el RFC, el nombre o razón social y el folio fiscal de la factura de la cuota');
       END IF;
-      -- Un folio fiscal no se repite, tampoco con el de una solicitud
-      IF EXISTS (SELECT 1 FROM apd.solicitud WHERE factura_folio_fiscal = NEW.factura_folio_fiscal)
-         OR EXISTS (SELECT 1 FROM apd.reposicion WHERE factura_folio_fiscal = NEW.factura_folio_fiscal AND id <> NEW.id) THEN
+      -- Un folio fiscal no se repite, tampoco con el de una solicitud (apd.folio_fiscal_repetido, E2-01)
+      IF apd.folio_fiscal_repetido(NEW.factura_folio_fiscal, NULL, NEW.id) THEN
         PERFORM apd.error('folio_fiscal_repetido', 'Ese folio fiscal ya está registrado: revise la factura');
       END IF;
       NEW.repuesta_en := apd.hoy();
@@ -1118,8 +1161,11 @@ BEGIN
 
   IF s.modalidad = 'renovacion' THEN
     -- La acreditación más reciente de ese tipo, dentro de su ventana
+    -- Con candado sobre la acreditación que se renueva (auditoría 2026-12-12, E2-03): si al mismo tiempo se cancela, una
+    -- de las dos espera a la otra; la renovación ve la cancelación, o la cancelación cierra la renovación ya confirmada
+    -- (escenario 14 de probar-concurrencia.sh)
     SELECT a.solicitante_id, a.tipo_acreditacion, a.emitida_en, a.vence_en INTO previa
-      FROM apd.acreditacion a WHERE a.id = s.acreditacion_anterior_id;
+      FROM apd.acreditacion a WHERE a.id = s.acreditacion_anterior_id FOR SHARE;
     IF previa.solicitante_id <> s.solicitante_id OR previa.tipo_acreditacion <> s.tipo_acreditacion THEN
       PERFORM apd.error('anterior_no_corresponde', 'La acreditación a renovar no es tuya o no es de este tipo');
     END IF;
@@ -1231,6 +1277,8 @@ BEGIN
     PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud sólo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
   END IF;
   IF (NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id) THEN
+    -- La adscripción de una solicitud la cambia sólo su dueña (P170, auditoría 2026-12-12)
+    PERFORM apd.comprobar_pertenencia(OLD.solicitante_id);
     PERFORM apd.comprobar_adscripcion(NEW.adscripcion, NEW.organizacion_id);
   END IF;
   IF OLD.estado <> 'borrador' AND (NEW.tipo_acreditacion, NEW.modalidad) IS DISTINCT FROM (OLD.tipo_acreditacion, OLD.modalidad) THEN
@@ -1253,9 +1301,9 @@ BEGIN
     NEW.factura_rfc := upper(trim(NEW.factura_rfc));
     NEW.factura_folio_fiscal := upper(trim(NEW.factura_folio_fiscal));
     -- Un folio fiscal no se repite: con su mensaje, no sólo la restricción única (auditoría de tareas 2026-10-17)
-    IF NEW.factura_folio_fiscal IS NOT NULL AND EXISTS (
-         SELECT 1 FROM apd.solicitud WHERE factura_folio_fiscal = NEW.factura_folio_fiscal AND id <> NEW.id) THEN
-      PERFORM apd.error('folio_fiscal_repetido', 'Ese folio fiscal ya está registrado en otra solicitud: revise la factura');
+    -- Tampoco con el de una reposición de credencial (auditoría 2026-12-12, E2-01)
+    IF apd.folio_fiscal_repetido(NEW.factura_folio_fiscal, NEW.id, NULL) THEN
+      PERFORM apd.error('folio_fiscal_repetido', 'Ese folio fiscal ya está registrado en otro trámite: revise la factura');
     END IF;
   END IF;
   NEW.enviada_en := OLD.enviada_en;

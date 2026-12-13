@@ -1712,3 +1712,25 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Lo que se nota al probar: «Empezar el curso como si fuera ese día» mueve el primer día a la fecha simulada (miércoles
   14/10), así que el examen cae en domingo; es el mismo comportamiento del menú de pruebas desde octubre.
 
+
+## 2026-12-13 · Bloque 106 · Reglas de la base y su espejo en la versión de prueba (auditoría 2026-12-12, bloque 4)
+
+- Liber (12/12): corregir los bloques 1 a 4 del plan de la auditoría del 12/12/2026. Este es el bloque 4: E2-01, E2-03,
+  E2-04, E2-05, E1-01, E1-02 y P170 en lo nuevo. D2-02 (hora de entrada) espera su decisión.
+- **E2-01 · folio fiscal:** `apd.folio_fiscal_repetido` revisa solicitudes y reposiciones con un candado por folio; lo
+  usan el cotejo y la entrega de la credencial repuesta. Antes, la solicitud no revisaba las reposiciones, y con dos
+  conexiones pasaba en los dos órdenes.
+- **E2-03 · cancelar mientras se renueva:** iniciar la renovación (`apd.comprobar_elegibilidad`) y emitirla bloquean la
+  acreditación anterior (`FOR SHARE`). La segunda operación espera a la primera y ve lo que hizo.
+- **E1-01:** los parámetros `perfiles_*`, `intentos_maximos` y `minutos_bloqueo` sólo los cambia el perfil de
+  administración (`parametro_de_administracion`).
+- **E1-02:** el perfil directivo no revisa el acta ni entrega la credencial repuesta (`reposicion_solo_consulta`), como
+  ya decía la pantalla.
+- **P170 en lo nuevo:** `apd.comprobar_pertenencia` compara la dueña con `apd.solicitante_id`, que el backend declara
+  para la persona solicitante; lo piden la reposición y la adscripción de la solicitud (`no_es_de_la_persona`).
+  `ficticios.mjs` declara el id al cargar los ficticios.
+- **Versión de prueba:** no emite la renovación de una acreditación cancelada (E2-04) y el cotejo rechaza el folio de una
+  credencial repuesta, en la pantalla y en la mezcla (E2-05).
+- **Pruebas:** `probar-reglas` 432 (antes 419; las 13 nuevas fallan en la 0.78); `probar-concurrencia` 30 escenarios
+  (antes 24; 6a, 6b, 7a, 7b y 7c fallan en la 0.78); `SOLO=reglas4` (3) y 2 comprobaciones nuevas en `SOLO=romper2`.
+  Regenerar los ficticios no cambia `datos/`.

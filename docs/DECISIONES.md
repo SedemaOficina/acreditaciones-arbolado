@@ -359,6 +359,18 @@ guardado). Sólo afecta a la versión de prueba: en el SIA todo lo guarda la API
 | 2026-10-23 | Mapa de Google embebido en «Mis trámites» (P68): bloque «Dónde es» con la sede, su dirección y un mapa del Vivero Nezahualcóyotl (marco de Google sin clave, con título, `loading="lazy"` y `referrerpolicy="no-referrer"`) y el enlace «Abrir en Google Maps» (otra pestaña), una sola vez por pantalla y sólo con cita de cotejo, curso o credencial por recoger; no va en pantallas del personal. Ubicación confirmada con su enlace de Google Maps: 19.2893657, -99.075447, en el parámetro `sede_mapa` (editable sin programar). Excepción a la política de contenido sólo en esa página: `frame-src https://www.google.com https://maps.google.com`, sin scripts ni estilos de Google; las otras 20 siguen estrictas. Junto al mapa: «El mapa lo muestra Google: al verlo, Google recibe los datos de tu conexión.»; el aviso de privacidad debe mencionarlo (P31) | Liber Saltijeral |
 | 2026-10-23 | Dirección de la sede confirmada: Vivero Nezahualcóyotl, Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco (parámetro `sede_direccion`; ya no va «por confirmar» con la cita, el curso y la entrega). Faltan sólo las referencias para llegar (puerta de acceso y transporte), que «Dónde es» marca como pendientes (P68) | Liber Saltijeral |
 
+## Decisiones del 2026-12-12 (auditoría del 12/12/2026)
+
+Informe en los documentos del Proyecto (`auditoria-2026-12-12/`, fuera del repositorio porque incluye un informe sensible).
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-12 | Se corrigen los bloques 1 a 4 del plan (anteproyecto 0.11, «Consultar un trámite», cifras de «Grupos» y reglas de la base), un PR por bloque, sin publicar hasta su visto bueno | Liber Saltijeral |
+| 2026-12-12 | Tiempo de carga (D4-01): `defer` en los scripts desde la versión de prueba; la política de contenido (CSP) va como cabecera en el servidor del SIA | Liber Saltijeral |
+| 2026-12-12 | El mapa de Google de «Mis trámites» (B7-01) se carga sólo al pulsar «Ver el mapa»; antes no se pide nada a Google | Liber Saltijeral |
+| 2026-12-12 | El recorrido del trámite paso a paso (B8-01) respeta lunes a viernes en el curso y el examen, y la acreditación sale después del examen | Liber Saltijeral |
+| 2026-12-13 | Bloque 4, dentro de lo aprobado el 12/12: los parámetros que deciden permisos (`perfiles_*`, `intentos_maximos`, `minutos_bloqueo`) sólo los cambia el perfil de administración (E1-01); el perfil directivo sólo consulta las reposiciones también en la base, como en la pantalla (E1-02); la persona solicitante sólo toca su reposición y la adscripción de sus solicitudes, con el id de su cuenta en `apd.solicitante_id` (P170 en lo nuevo; el resto de las tablas, en la etapa 3); un folio fiscal no se repite entre solicitudes y reposiciones en ningún sentido, tampoco a la vez (E2-01); cancelar y renovar a la vez ya no deja una renovación viva de una cancelada (E2-03) | Corrección del plan aprobado por Liber Saltijeral |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

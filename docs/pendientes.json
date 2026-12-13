@@ -672,7 +672,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-10-19",
       "titulo": "Que una persona sólo pueda tocar sus propias filas (pertenencia en la base)",
-      "recomendacion": "Seguridad 17/10, D-06, parcial desde la 0.57: la asistencia y el examen ya exigen sesión de personal y su propio nombre, pero la base no compara solicitud.solicitante_id con la persona de la sesión. En la etapa 3: contexto apd.solicitante_id y regla de pertenencia; pruebas de la API con dos personas (ver P159)."
+      "recomendacion": "Seguridad 17/10, D-06, parcial desde la 0.57: la asistencia y el examen ya exigen sesión de personal y su propio nombre, pero la base no compara solicitud.solicitante_id con la persona de la sesión. En la etapa 3: contexto apd.solicitante_id y regla de pertenencia; pruebas de la API con dos personas (ver P159). Desde la auditoría del 12/12/2026 (bloque 4), la reposición de la credencial y la adscripción de la solicitud ya comparan la dueña con apd.solicitante_id (apd.comprobar_pertenencia, no_es_de_la_persona); falta el resto de las tablas."
     },
     {
       "id": "P171",
