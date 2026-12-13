@@ -1,0 +1,105 @@
+/* documentos.css · Los documentos del trámite (documento.html; 13/12/2026)
+   Hoja tamaño carta con membrete: logotipo a la izquierda, bloque de texto gris a la derecha y filete guinda; título
+   centrado en guinda (Cabin), recuadro de «Asunto», tablas con encabezado guinda y filas alternas, pie con filete dorado.
+   La credencial va del tamaño real de una tarjeta (85.6 × 54 mm). Al imprimir sólo sale la hoja. */
+
+.doc-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
+.doc-barra > p { margin: 0; }
+
+.doc-indice { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .5rem; }
+.doc-indice-enlace { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .6rem .9rem; border: 1px solid var(--borde, #d0d0d0); border-radius: 8px; background: #fff; color: var(--guinda); font-weight: 500; text-decoration: none; }
+.doc-indice-enlace:hover { border-color: var(--guinda); }
+.doc-indice-enlace:focus-visible { outline: 3px solid var(--guinda); outline-offset: 2px; }
+
+/* ----- La hoja ----- */
+.doc-hoja { background: #fff; color: #222; max-width: 216mm; margin: 1rem auto; padding: 18mm 20mm 14mm; box-shadow: 0 1px 6px rgba(0,0,0,.15); font-family: 'Roboto', system-ui, sans-serif; font-size: 10.5pt; line-height: 1.45; }
+.doc-membrete { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .6rem; border-bottom: 1.5px solid #9D2148; }
+.doc-logo { height: 13mm; width: auto; }
+.doc-membrete-texto { text-align: right; color: #55585A; }
+.doc-membrete-texto p { margin: 0; }
+.doc-membrete-1 { font-weight: 700; text-transform: uppercase; font-size: 9pt; }
+.doc-membrete-2 { font-size: 9pt; }
+.doc-membrete-3 { font-style: italic; font-size: 8pt; overflow-wrap: anywhere; }
+.doc-prueba { margin: .5rem 0 0; padding: .25rem .5rem; text-align: center; font-weight: 700; letter-spacing: .08em; font-size: 8.5pt; color: #7A1A38; background: #F7F1F3; border: 1px dashed #9D2148; }
+.doc-fecha { text-align: right; font-style: italic; margin: .8rem 0 0; }
+.doc-titulo { font-family: 'Cabin', system-ui, sans-serif; font-weight: 700; text-align: center; text-transform: uppercase; color: #9D2148; font-size: 15pt; margin: .9rem 0 0; letter-spacing: .02em; }
+.doc-subtitulo-centro { text-align: center; font-weight: 700; color: #333; font-size: 10.5pt; margin: .2rem 0 0; }
+.doc-asunto { margin: .9rem 0; padding: .45rem .7rem; border: 1px solid #000; }
+.doc-asunto strong { color: #9D2148; }
+.doc-hoja .datos { margin: .7rem 0; border-block-start-color: #e3d6db; }
+.doc-hoja .datos-par { padding-block: .28rem; border-block-end-color: #e3d6db; }
+.doc-hoja .datos-etq { font-size: inherit; color: #55585A; }
+@media (min-width: 30em) { .doc-hoja .datos-par { grid-template-columns: 48mm minmax(0, 1fr); gap: .1rem 1rem; } }
+.doc-seccion { margin-top: 1rem; }
+.doc-subtitulo { font-family: 'Cabin', system-ui, sans-serif; font-weight: 700; color: #9D2148; font-size: 11pt; margin: 0 0 .35rem; }
+.doc-recuadro { border: 1px solid #B28E5C; border-left: 4px solid #9D2148; padding: .2rem .8rem; margin: .8rem 0; background: #fff; }
+.doc-pasos { margin: .3rem 0; padding-left: 1.4rem; list-style: decimal; }
+.doc-pasos li { display: list-item; }
+.doc-pasos li + li { margin-top: .2rem; }
+.doc-pendiente { background: #FFF3BF; color: #5c4400; padding: 0 .2em; }
+.doc-marca { padding: .45rem .7rem; border: 2px solid #9D2148; color: #7A1A38; font-weight: 700; }
+.doc-nota { font-style: italic; font-size: 8pt; color: #55585A; margin-top: 1rem; }
+.doc-tabla { width: 100%; border-collapse: collapse; margin: .5rem 0; font-size: 9.5pt; }
+.doc-tabla th { background: #9D2148; color: #fff; font-weight: 700; text-align: left; padding: .35rem .45rem; }
+.doc-tabla td { padding: .3rem .45rem; border-bottom: 1px solid #e3d6db; vertical-align: top; overflow-wrap: anywhere; }
+.doc-tabla tbody tr:nth-child(even) td { background: #F7F1F3; }
+.doc-tabla-asistencia td { height: 9mm; }
+.doc-tabla-asistencia td:first-child, .doc-tabla-asistencia th:first-child { overflow-wrap: normal; white-space: nowrap; }
+.doc-tabla-asistencia th:last-child, .doc-tabla-asistencia td:last-child { min-width: 28mm; }
+.doc-firmas { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 1.5rem 3rem; margin-top: 2.2rem; }
+.doc-firma { min-width: 55mm; text-align: center; }
+.doc-firma-linea { border-top: 1px solid #222; margin-bottom: .3rem; }
+.doc-firma p { margin: 0; }
+.doc-firma-cargo { font-size: 9pt; color: #55585A; }
+.doc-pie { margin-top: 1.4rem; padding-top: .45rem; border-top: 1px solid #B28E5C; text-align: center; font-size: 8pt; color: #55585A; }
+.doc-pie p { margin: 0; }
+
+/* Teléfono: la hoja se ajusta a la pantalla (al imprimir vuelve a sus medidas) */
+@media (max-width: 720px) {
+  .doc-hoja { padding: 1rem .9rem; margin: .75rem -.25rem; font-size: 1rem; }
+  .doc-membrete { flex-direction: column; align-items: flex-start; }
+  .doc-membrete-texto { text-align: left; }
+  .doc-tabla { display: block; overflow-x: auto; }
+}
+
+/* ----- La credencial: tamaño real de una tarjeta ----- */
+.cred-par { display: flex; flex-wrap: wrap; gap: 8mm; justify-content: center; margin: 1rem 0; }
+.cred { position: relative; width: 85.6mm; height: 54mm; box-sizing: border-box; border: .3mm solid #9a9a9a; border-radius: 3mm; padding: 2.5mm 3mm; background: #fff; overflow: hidden; font-size: 6.2pt; line-height: 1.25; color: #222; }
+.cred-anverso { border-top: 2mm solid #9D2148; }
+.cred-reverso { border-bottom: 2mm solid #B28E5C; display: flex; flex-direction: column; gap: 1mm; }
+.cred-logo { height: 6mm; width: auto; }
+.cred-tipo { margin: 1mm 0 1.2mm; font-family: 'Cabin', system-ui, sans-serif; font-weight: 700; color: #9D2148; font-size: 7pt; }
+.cred-cuerpo { display: flex; gap: 2.5mm; }
+.cred-foto { width: 19mm; height: 24mm; object-fit: cover; border: .2mm solid #9a9a9a; flex: none; }
+.cred-sin-foto { display: flex; align-items: center; justify-content: center; text-align: center; color: #55585A; background: #F7F1F3; font-size: 5.5pt; padding: 1mm; box-sizing: border-box; }
+.cred-datos { display: grid; grid-template-columns: auto 1fr; gap: .4mm 1.5mm; margin: 0; align-content: start; }
+.cred-datos dt { color: #55585A; }
+.cred-datos dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.cred-nombre { font-weight: 700 !important; }
+.cred-firma-persona { position: absolute; left: 25mm; right: 3mm; bottom: 4mm; text-align: center; color: #55585A; font-size: 5.3pt; }
+.cred-firma-persona p, .cred-titular p, .cred-verifica p { margin: 0; }
+.cred-linea { border-top: .2mm solid #222; margin-bottom: .4mm; }
+.cred-leyenda { margin: 0; font-size: 5.6pt; text-align: justify; }
+.cred-fundamento { margin: 0; font-size: 5.3pt; color: #55585A; }
+.cred-pie { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 2mm; }
+.cred-titular { flex: 1; text-align: center; font-size: 5.3pt; color: #55585A; }
+.cred-verifica { text-align: center; font-size: 5pt; color: #55585A; }
+.doc-qr { width: 15mm; height: 15mm; display: block; }
+.cred-prueba { position: absolute; right: 2mm; top: 1.2mm; margin: 0; font-size: 5pt; font-weight: 700; color: #7A1A38; letter-spacing: .05em; }
+.cred-reverso .cred-prueba { top: auto; bottom: .4mm; }
+
+/* ----- Impresión: sólo la hoja, sin sombra ni márgenes de pantalla ----- */
+@media print {
+  @page { size: letter; margin: 14mm 12mm; }
+  body.con-documento > :not(main), body.con-documento .entorno-pruebas, .doc-barra, [data-cargando], [data-aviso], .doc-solo-pantalla,
+  body.con-documento [class*="pruebas"], body.con-documento [class*="recorrido"] { display: none !important; }
+  body.con-documento main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .doc-hoja { box-shadow: none; margin: 0; padding: 0; max-width: none; font-size: 10.5pt; }
+  .doc-membrete { flex-direction: row; align-items: center; }
+  .doc-membrete-texto { text-align: right; }
+  .doc-tabla { display: table; }
+  .doc-hoja .datos-par { grid-template-columns: 48mm minmax(0, 1fr); gap: .1rem 1rem; }
+  .doc-tabla th, .doc-tabla tbody tr:nth-child(even) td, .doc-prueba, .cred-anverso, .cred-reverso, .cred-sin-foto { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-tabla tr, .doc-firmas, .cred-par { break-inside: avoid; }
+  .doc-horizontal { font-size: 9.5pt; }
+}
