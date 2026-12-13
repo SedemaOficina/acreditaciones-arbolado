@@ -3293,7 +3293,7 @@ async function romperDos(navegador) {
     const repetido = datos.solicitud.find((x) => x.factura_folio_fiscal).factura_folio_fiscal;
     const a5 = await terminaCotejo(ca, repetido.toLowerCase());
     const err5 = (await ca.textContent('[data-campo="factura_folio_fiscal"] .err')) || '';
-    comprueba(!a5.hecho && /ya está registrado en otra solicitud/.test(err5) && (await estadoDe(ca, c42.folio)).estado === 'validada_en_linea',
+    comprueba(!a5.hecho && /ya está registrado en otro trámite/.test(err5) && (await estadoDe(ca, c42.folio)).estado === 'validada_en_linea',
       t(`F2 A5: el folio fiscal repetido se rechaza junto al campo («${err5.trim()}»)`));
     // Y la mezcla, como la base (folio_fiscal_repetido): un cotejo guardado directo con ese folio no termina
     const m5 = await ca.evaluate(async ([F, en, ff]) => {
@@ -3305,6 +3305,22 @@ async function romperDos(navegador) {
       return (await APD.cargar()).solicitud.find((x) => x.folio === F).estado;
     }, [c42.folio, c42.cita_en, repetido]);
     comprueba(m5 === 'validada_en_linea', t(`F2 A5: la mezcla no termina un cotejo con un folio fiscal repetido (${m5})`));
+    // Auditoría 2026-12-12, E2-01 y E2-05: tampoco el folio de una credencial repuesta; la reposición sigue repuesta
+    const deReposicion = datos.reposicion.find((r) => r.estado === 'repuesta' && r.factura_folio_fiscal).factura_folio_fiscal;
+    await abreCotejo(ca, c42.folio);
+    const r5 = await terminaCotejo(ca, deReposicion.toLowerCase());
+    const errR = (await ca.textContent('[data-campo="factura_folio_fiscal"] .err')) || '';
+    comprueba(!r5.hecho && /ya está registrado en otro trámite/.test(errR), t(`E2-01: el folio de una credencial repuesta se rechaza en el cotejo («${errR.trim()}»)`));
+    const mR = await ca.evaluate(async ([F, en, ff]) => {
+      const d0 = await APD.cargar();
+      const s = d0.solicitud.find((x) => x.folio === F);
+      const datosC = { pago: 'si', factura_rfc: 'XAXX010101000', factura_razon_social: 'Prueba', factura_folio_fiscal: ff };
+      for (const x of d0.documento.filter((y) => y.solicitud_id === s.id && y.vigente)) datosC[`coincide_${x.requisito}`] = 'si';
+      APD_PERSONAL.guardaCotejo(F, { resultado: 'terminado', datos: datosC, en: new Date().toISOString(), cita_en: en, simulada: true, atendio: 'revision.prueba' });
+      const d1 = await APD.cargar();
+      return [d1.solicitud.find((x) => x.folio === F).estado, d1.reposicion.filter((r) => r.factura_folio_fiscal === ff).map((r) => r.estado).join(',')];
+    }, [c42.folio, c42.cita_en, deReposicion]);
+    comprueba(mR[0] === 'validada_en_linea' && mR[1] === 'repuesta', t(`E2-05: la mezcla no termina el cotejo y la reposición sigue repuesta (${mR.join(' · ')})`));
   });
 
   /* ── F3 A1 y M6 · dos pestañas de «Grupos» (antes «Programar un curso») y doble clic en «Crear el grupo» ── */
@@ -8161,6 +8177,39 @@ async function cifrasGrupos(navegador) {
     await c4.close();
   }
 }
+/* ── Reglas de la base en la versión de prueba (auditoría 2026-12-12, bloque 4; SOLO=reglas4) ──
+   E2-04: la renovación de una acreditación cancelada no se emite, y la verificación pública no la muestra «Vigente». */
+async function reglasNavegador(navegador) {
+  const t = (m) => `[reglas en el navegador] ${m}`;
+  const v = JSON.parse(JSON.stringify(datos));
+  const s = v.solicitud.find((x) => x.modalidad === 'renovacion' && x.estado === 'lista_para_curso' && x.acreditacion_anterior_id
+    && ['vigente', 'por_vencer'].includes(v.estado_acreditacion[(v.acreditacion.find((a) => a.id === x.acreditacion_anterior_id) || {}).numero]));
+  const anterior = s && v.acreditacion.find((a) => a.id === s.acreditacion_anterior_id);
+  comprueba(Boolean(s && anterior), t(`hay una renovación con su acreditación anterior vigente (${s && s.folio}, ${anterior && anterior.numero})`));
+  if (!s || !anterior) return;
+  s.estado = 'aprobada';
+  const c = await navegador.newContext({ timezoneId: ZONA, viewport: { width: 1280, height: 900 } });
+  await c.route('**/datos/ficticios.json*', (x) => x.fulfill({ body: JSON.stringify(v), contentType: 'application/json' }));
+  const pg = await c.newPage();
+  const errores = [];
+  pg.on('pageerror', (e) => errores.push(String(e)));
+  await pg.goto(BASE + 'verificar.html');
+  await pg.waitForFunction(() => window.APD && window.APD_ARCHIVOS_PRUEBA);
+  const r = await pg.evaluate(async ([folio, numero]) => {
+    const A = window.APD_ARCHIVOS_PRUEBA;
+    A.guardaEventoAcreditacion({ tipo: 'cancelar', numero, motivo: 'Motivo de la prueba automática.', fundamento: '[Art. __, fracc. __]', perfil: 'instructor', por: 'instructor.ficticio', en: '2026-12-13T10:00:00.000Z' });
+    A.guardaEventoAcreditacion({ tipo: 'emitida', folio, por: 'emision.prueba', en: '2026-12-13T10:05:00.000Z' });
+    const d = await APD.cargar();
+    const sol = d.solicitud.find((x) => x.folio === folio);
+    const nuevas = d.acreditacion.filter((a) => a.solicitud_id === sol.id);
+    return { estado: sol.estado, emitidas: nuevas.length, anterior: d.estado_acreditacion[numero],
+      vigentesNuevas: d.verificacion_publica.filter((x) => x.situacion === 'Vigente' && nuevas.some((a) => a.numero === x.numero)).length };
+  }, [s.folio, anterior.numero]);
+  comprueba(r.anterior === 'cancelada' && r.emitidas === 0 && r.vigentesNuevas === 0 && r.estado !== 'acreditada',
+    t(`E2-04: cancelada la anterior, la renovación aprobada no se emite ni aparece vigente en la verificación (${JSON.stringify(r)})`));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+  await c.close();
+}
 async function consultaTramite(navegador) {
   const t = (m) => `[consultar un trámite] ${m}`;
   const revisaAxe = revisaAxe26(t);
@@ -9134,6 +9183,8 @@ try {
   if (toca('consulta')) await parte('consultar un trámite', () => consultaTramite(navegador));
   // Auditoría 2026-12-12, bloque 3: días de espera en los umbrales y la situación de los grupos según la fecha
   if (toca('cifras')) await parte('cifras de grupos', () => cifrasGrupos(navegador));
+  // Auditoría 2026-12-12, bloque 4: la versión de prueba rechaza lo mismo que la base
+  if (toca('reglas4')) await parte('reglas de la base en el navegador', () => reglasNavegador(navegador));
   if (toca('ayuda')) await parte('letreros de ayuda', () => letrerosAyuda(navegador));
   if (toca('directivo')) await parte('perfil directivo', () => perfilDirectivo(navegador));
   if (toca('cita20')) await parte('cita en 20 días hábiles', () => citaVeinteDias(navegador));

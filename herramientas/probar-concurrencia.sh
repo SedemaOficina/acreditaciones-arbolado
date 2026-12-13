@@ -224,7 +224,7 @@ verifica "4d · A corrige el día del examen a «faltó»; B captura el examen" 
 #    apd.reposicion_cambio)
 F5='2026-10-14 12:00-06'
 K100="(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100')"
-PIDE="SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+PIDE="SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.acreditacion WHERE id = $K100), true);
   INSERT INTO apd.reposicion (acreditacion_id, motivo, acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256)
   VALUES ($K100, 'perdida', 'prueba/' || gen_random_uuid(), 'acta.pdf', 'application/pdf', 1000, repeat('f', 64));"
 ACEPTADA="(SELECT acreditacion_id FROM apd.reposicion WHERE estado = 'acta_aceptada' ORDER BY solicitada_en LIMIT 1)"
@@ -245,6 +245,59 @@ nueva; par "$F5" "$CANCELA" "$REPONE"
 verifica "5b · A cancela la acreditación; B entrega la credencial repuesta (P120, P140)" ok "$REGLA_REPOS" "$MIRA_REPOS"
 nueva; par "$F5" "$REPONE" "$CANCELA"
 verifica "5c · A entrega la credencial repuesta; B cancela la acreditación (P120, P140)" ok "$REGLA_REPOS" "$MIRA_REPOS"
+
+
+# ─────────────── 6 · Un folio fiscal en una solicitud y en una reposición a la vez (auditoría 2026-12-12, E2-01) ───────────────
+# El personal captura en el cotejo de una solicitud y en la entrega de una credencial repuesta la misma factura: el candado
+# por folio (apd.folio_fiscal_repetido) hace que la segunda espere y vea la primera, en cualquier orden
+FOLIO='ABCDEF01-2345-4678-9ABC-DEF0123456CC'
+EN_SOLICITUD="UPDATE apd.solicitud SET factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO', factura_folio_fiscal = '$FOLIO'
+  WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);"
+EN_REPOSICION="UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
+  factura_folio_fiscal = '$FOLIO' WHERE estado = 'acta_aceptada';"
+REGLA_FOLIO="SELECT (SELECT count(*) FROM apd.solicitud WHERE factura_folio_fiscal = '$FOLIO') + (SELECT count(*) FROM apd.reposicion WHERE factura_folio_fiscal = '$FOLIO') = 1"
+MIRA_FOLIO="SELECT 'solicitudes=' || (SELECT count(*) FROM apd.solicitud WHERE factura_folio_fiscal = '$FOLIO') || ' reposiciones=' || (SELECT count(*) FROM apd.reposicion WHERE factura_folio_fiscal = '$FOLIO')"
+echo "== 6 · Folio fiscal entre solicitud y reposición"
+nueva; par "$F5" "$EN_SOLICITUD" "$EN_REPOSICION"
+verifica "6a · A captura el folio en el cotejo; B, el mismo en la reposición (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
+nueva; par "$F5" "$EN_REPOSICION" "$EN_SOLICITUD"
+verifica "6b · A captura el folio en la reposición; B, el mismo en el cotejo (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
+
+# ─────────────── 7 · Cancelar una acreditación mientras se renueva (auditoría 2026-12-12, E2-03) ───────────────
+# a y b) La persona inicia la renovación de PD-2025-K130 (por vencer) mientras un instructor la cancela: o la renovación
+#   ve la cancelación, o la cancelación cierra la renovación ya confirmada (candado sobre la acreditación en
+#   apd.comprobar_elegibilidad)
+# c y d) El personal emite la renovación ya aprobada mientras se cancela la anterior: la emisión ve la cancelación, o se
+#   emite antes y la cancelación llega después (candado sobre la anterior en la emisión)
+K130="(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K130')"
+RENUEVA="SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.acreditacion WHERE id = $K130), true);
+  INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
+  VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE id = $K130), 'poda', 'renovacion', $K130);"
+CANCELA_DE() { echo "SELECT set_config('apd.perfil', 'instructor', true);
+  UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba de concurrencia.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = $1;"; }
+REGLA_RENUEVA="SELECT NOT EXISTS (SELECT 1 FROM apd.solicitud s JOIN apd.acreditacion a ON a.id = s.acreditacion_anterior_id
+   WHERE a.cancelada_en IS NOT NULL AND s.modalidad = 'renovacion' AND s.estado NOT IN ('cancelada', 'concluida_sin_atender', 'rechazada', 'acreditada', 'no_acreditada', 'sin_derecho_examen'))"
+MIRA_RENUEVA="SELECT 'K130 cancelada=' || (SELECT cancelada_en IS NOT NULL FROM apd.acreditacion WHERE id = $K130) || ' renovaciones=' || coalesce((SELECT string_agg(estado, ',') FROM apd.solicitud WHERE acreditacion_anterior_id = $K130), '-')"
+APROBADA="(SELECT id FROM apd.solicitud WHERE modalidad = 'renovacion' AND estado = 'aprobada' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1)"
+ANTERIOR="(SELECT acreditacion_anterior_id FROM apd.solicitud WHERE id = $APROBADA)"
+EMITE="SELECT set_config('apd.usuario', 'emision.ficticia', true);
+  INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id) SELECT solicitante_id, tipo_acreditacion, id FROM apd.solicitud WHERE id = $APROBADA;"
+aprueba() { q "SET session_replication_role = replica; UPDATE apd.solicitud SET estado = 'aprobada' WHERE id = (SELECT id FROM apd.solicitud WHERE modalidad = 'renovacion' AND estado = 'lista_para_curso' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1);" >/dev/null; }
+REGLA_EMITE="SELECT NOT EXISTS (SELECT 1 FROM apd.acreditacion n JOIN apd.solicitud s ON s.id = n.solicitud_id JOIN apd.acreditacion a ON a.id = s.acreditacion_anterior_id
+   WHERE s.modalidad = 'renovacion' AND a.cancelada_en IS NOT NULL
+     AND (SELECT min(b.fecha) FROM apd.bitacora b WHERE b.accion = 'cancelacion' AND b.entidad_id = a.id::text)
+       < (SELECT min(b.fecha) FROM apd.bitacora b WHERE b.entidad = 'acreditacion' AND b.entidad_id = n.id::text))"
+MIRA_EMITE="SELECT 'anterior cancelada=' || coalesce((SELECT (cancelada_en IS NOT NULL)::text FROM apd.acreditacion WHERE id = (SELECT acreditacion_anterior_id FROM apd.solicitud WHERE modalidad = 'renovacion' AND tipo_acreditacion = 'dictaminador' AND estado IN ('aprobada', 'acreditada') LIMIT 1)), '-')
+   || ' emitidas=' || (SELECT count(*) FROM apd.acreditacion n JOIN apd.solicitud s ON s.id = n.solicitud_id WHERE s.modalidad = 'renovacion' AND s.tipo_acreditacion = 'dictaminador')"
+echo "== 7 · Cancelar y renovar a la vez"
+nueva; par "$F5" "$(CANCELA_DE "$K130")" "$RENUEVA"
+verifica "7a · A cancela PD-2025-K130; B, la persona, inicia su renovación (E2-03)" renovacion_cancelada "$REGLA_RENUEVA" "$MIRA_RENUEVA"
+nueva; par "$F5" "$RENUEVA" "$(CANCELA_DE "$K130")"
+verifica "7b · A, la persona, inicia la renovación; B cancela PD-2025-K130 (E2-03)" ok "$REGLA_RENUEVA" "$MIRA_RENUEVA"
+nueva; aprueba; par "$F5" "$(CANCELA_DE "$ANTERIOR")" "$EMITE"
+verifica "7c · A cancela la anterior; B emite la renovación aprobada (E2-03)" renovacion_de_cancelada "$REGLA_EMITE" "$MIRA_EMITE"
+nueva; aprueba; par "$F5" "$EMITE" "$(CANCELA_DE "$ANTERIOR")"
+verifica "7d · A emite la renovación aprobada; B cancela la anterior (E2-03)" ok "$REGLA_EMITE" "$MIRA_EMITE"
 
 echo
 echo "$((total - fallas)) de $total escenarios de concurrencia correctos."
