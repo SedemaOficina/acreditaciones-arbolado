@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.84">
+<meta name="sia-version" content="0.85">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Aplicar el examen · Personal · Acreditaciones de arbolado urbano</title>
@@ -17,8 +17,8 @@
 <link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
-<link rel="stylesheet" href="app/apd.css?v=0.84">
-<link rel="stylesheet" href="app/examen.css?v=0.84">
+<link rel="stylesheet" href="app/apd.css?v=0.85">
+<link rel="stylesheet" href="app/examen.css?v=0.85">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -36,7 +36,7 @@
 
   <section class="tarjeta" aria-labelledby="t-aplicar" data-con-grupo hidden>
     <h2 class="titulo-paso" id="t-aplicar">Aplicar el examen</h2>
-    <p class="bajada">El último día del curso, en el salón de cómputo: primero se pasa lista, que es la asistencia de ese día, y después cada persona presente contesta el examen en línea con su código de un solo uso.</p>
+    <p class="bajada">Pase lista y entregue a cada persona presente su código del examen.</p>
     <!-- Desde 1024 px, los datos del grupo en una línea y los avisos en una fila (acomodo de escritorio, 25/10/2026) -->
     <div class="grupo-examen grupo-en-linea" data-grupo></div>
 
@@ -79,8 +79,8 @@
       <a class="btn-enlace" href="examen.html" target="_blank" rel="noopener">Abrir la pantalla del examen<span class="solo-lector"> (se abre en otra pestaña)</span><svg class="icono icono-sm" aria-hidden="true"><use href="#i-externo"></use></svg></a>
     </div>
     </div>
-    <div class="aviso aviso-ok" data-todos hidden><svg class="icono" aria-hidden="true"><use href="#i-ok"></use></svg><p class="aviso-texto">Todas las personas con derecho a examen terminaron. Las calificaciones quedaron registradas desde el examen en línea y ya no se pueden modificar. Sigue la entrega de credenciales a quienes aprobaron. <span class="pendiente">Pendiente: la pantalla de emisión y entrega es el siguiente bloque.</span></p></div>
-    <p class="ayuda">El pase de lista registra la asistencia del último día. Versión de prueba: la asistencia de los días anteriores que aún no se capturan se cuenta como cumplida, salvo a una persona a la que se le simula otra falta para ver el caso sin derecho a examen. Abra la pantalla del examen en otra pestaña de este navegador: el avance se ve aquí al momento. Un examen por acreditación, igual para nueva y renovación; aquí, los dos con 10 preguntas ficticias de opción múltiple, sólo para probar las pantallas. <span class="pendiente">Pendiente: el examen real y su página se construyen después.</span></p>
+    <div class="aviso aviso-ok" data-todos hidden><svg class="icono" aria-hidden="true"><use href="#i-ok"></use></svg><p class="aviso-texto">Todas las personas con derecho a examen terminaron. Las calificaciones quedaron registradas y no se pueden modificar. <span class="pendiente">Pendiente: la pantalla de emisión y entrega es el siguiente bloque.</span></p></div>
+    <p class="ayuda">Versión de prueba: los días sin capturar cuentan como asistidos, salvo una persona con otra falta simulada. Abra la pantalla del examen en otra pestaña: el avance se ve aquí. Preguntas ficticias. <span class="pendiente">Pendiente: el examen real y su página se construyen después.</span></p>
   </section>
 
   <!-- Sin ?folio=: «Mis grupos de hoy» (propuesta D, 2026-10-18), como en «Asistencia». Con un solo grupo hoy se entra
@@ -102,7 +102,7 @@
       <p class="dialogo-irreversible"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>No se puede deshacer.</p>
       <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué se suspendió el examen (bitácora); la persona lo lee tal cual.">
         <label class="etiqueta" for="motivo">Motivo</label>
-        <p class="ayuda" id="ay-motivo">Lo que vio, en una o dos frases. La persona lo lee en su pantalla. Ejemplo: Consultó su teléfono durante el examen.</p>
+        <p class="ayuda" id="ay-motivo">Lo que vio; la persona lo lee. Ejemplo: Consultó su teléfono durante el examen.</p>
         <!-- autocomplete off: lo escribe quien aplica; no hay nada que proponer. -->
         <textarea class="control" id="motivo" name="motivo" rows="3" maxlength="300" autocomplete="off" aria-describedby="ay-motivo"></textarea>
       </div>
@@ -123,30 +123,30 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.84" defer></script>
-<script src="app/apd.js?v=0.84" defer></script>
+<script src="app/perfil-academico.js?v=0.85" defer></script>
+<script src="app/apd.js?v=0.85" defer></script>
 <!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.84" defer></script>
-<script src="app/personal.js?v=0.84" defer></script>
-<script src="app/codigo-examen.js?v=0.84" defer></script>
-<script src="app/config-examen.js?v=0.84" defer></script>
+<script src="app/archivos-prueba.js?v=0.85" defer></script>
+<script src="app/personal.js?v=0.85" defer></script>
+<script src="app/codigo-examen.js?v=0.85" defer></script>
+<script src="app/config-examen.js?v=0.85" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
 <!-- Pantalla del personal: textos del estándar en usted (después de validaciones.config.js, antes del núcleo). -->
-<script src="app/mensajes-usted.js?v=0.84" defer></script>
+<script src="app/mensajes-usted.js?v=0.85" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/tabla/tabla.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/modal/modal.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
 <!-- Versión de prueba: banco ficticio y servidor simulado en el navegador (en el SIA, la API del módulo). -->
-<script src="datos/examen-ficticio.js?v=0.84" defer></script>
-<script src="app/examen-servidor.js?v=0.84" defer></script>
-<script src="app/examen-grupo.js?v=0.84" defer></script>
-<script src="app/aplicar.js?v=0.84" defer></script>
+<script src="datos/examen-ficticio.js?v=0.85" defer></script>
+<script src="app/examen-servidor.js?v=0.85" defer></script>
+<script src="app/examen-grupo.js?v=0.85" defer></script>
+<script src="app/aplicar.js?v=0.85" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.84" defer></script>
-<script src="app/pruebas.js?v=0.84" defer></script>
-<script src="app/recorrido.js?v=0.84" defer></script>
-<script src="app/version-visible.js?v=0.84" defer></script>
+<script src="app/casos-prueba.js?v=0.85" defer></script>
+<script src="app/pruebas.js?v=0.85" defer></script>
+<script src="app/recorrido.js?v=0.85" defer></script>
+<script src="app/version-visible.js?v=0.85" defer></script>
 </body>
 </html>

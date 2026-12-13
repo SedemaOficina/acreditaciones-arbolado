@@ -20,8 +20,8 @@
     if (soloLectura) {
       document.title = 'Grupos · Personal · Acreditaciones de arbolado urbano';
       $('#t-por-confirmar').textContent = 'Grupos por confirmar';
-      $('[data-bajada]').textContent = 'Los grupos que esperan persona instructora o confirmación, del que empieza antes al más lejano, con lo que les falta. Es una consulta: los arma el personal de revisión y cotejo y los confirma el área de Instructores y Capacitación.';
-      $('[data-bajada-confirmados]').textContent = 'Los grupos confirmados y los que están en curso, con su persona instructora.';
+      $('[data-bajada]').textContent = 'Del que empieza antes al más lejano. Sólo consulta.';
+      $('[data-bajada-confirmados]').textContent = 'Con su persona instructora.';
     }
     const hoy = APD.hoy(datos);
     const anticipacion = APD.parametro(datos, 'dias_anticipacion_grupo') || 7;

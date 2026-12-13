@@ -93,10 +93,12 @@
               p.nivel === 'B' ? el('span', { class: 'config-nivel', texto: 'Lineamientos: con acuerdo de la Gaceta' }) : null
             ]),
             el('p', { class: 'config-valor-actual', 'data-valor': p.clave, texto: legible(p) }),
-            el('p', { class: 'config-valor-desc', texto: p.descripcion.replace(/\s*\([^)]*\)\.?$/, '.').replace(/\s*\[pendiente[^\]]*\]/gi, '') }),
-            el('p', { class: 'config-valor-cambio' }, [document.createTextNode(ultimo
+            // Textos mínimos (13/12/2026): la descripción, plegada; «Sin cambios desde la instalación» ya no se escribe
+            el('details', { class: 'config-valor-mas' }, [el('summary', { texto: 'Qué es' }),
+              el('p', { class: 'config-valor-desc', texto: p.descripcion.replace(/\s*\([^)]*\)\.?$/, '.').replace(/\s*\[pendiente[^\]]*\]/gi, '') })]),
+            el('p', { class: 'config-valor-cambio', hidden: !(ultimo || p.actualizado_por) }, [document.createTextNode(ultimo
               ? `Último cambio: ${fechaCorta(ultimo.en)}, ${nombreDe(ultimo.por)}. Motivo: ${ultimo.motivo}${ultimo.fundamento ? ` Fundamento: ${ultimo.fundamento}` : ''}`
-              : p.actualizado_por ? `Último cambio: ${fechaCorta(p.actualizado_en)}, ${nombreDe(p.actualizado_por)}.` : 'Sin cambios desde la instalación.')]),
+              : p.actualizado_por ? `Último cambio: ${fechaCorta(p.actualizado_en)}, ${nombreDe(p.actualizado_por)}.` : '')]),
             puede ? el('button', { type: 'button', class: 'btn-enlace', 'data-cambiar': p.clave, 'aria-label': `Cambiar: ${p.nombre}`, texto: 'Cambiar' }) : null
           ]);
         }))
@@ -121,7 +123,7 @@
         el('p', { class: 'config-valor-actual', 'data-cupo-curso': idCurso(c), texto: `De ${c.cupo_minimo} a ${c.cupo_maximo} personas` }),
         el('p', { class: 'config-valor-cambio', texto: ultimo
           ? `Último cambio: ${fechaCorta(ultimo.en)}, ${nombreDe(ultimo.por)}. Motivo: ${ultimo.motivo} Fundamento: ${ultimo.fundamento}`
-          : 'Sin cambios desde la instalación.' }),
+          : '', hidden: !ultimo }),
         admin ? el('button', { type: 'button', class: 'btn-enlace', 'data-cambiar-cupo': idCurso(c), 'aria-label': `Cambiar los cupos: ${nombre}`, texto: 'Cambiar' }) : null
       ]);
     }));

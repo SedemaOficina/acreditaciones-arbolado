@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.84">
+<meta name="sia-version" content="0.85">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Acreditación · Personal · Acreditaciones de arbolado urbano</title>
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="formkit/modulos/archivos/archivos.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
-<link rel="stylesheet" href="app/apd.css?v=0.84">
+<link rel="stylesheet" href="app/apd.css?v=0.85">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -73,7 +73,7 @@
       </fieldset>
       <div class="campo" data-campo="observacion" data-requerido data-si="decision=con_observaciones" data-uso="Decirle a la persona qué debe corregir de su acta; se le muestra tal cual (apd.reposicion.observacion).">
         <label class="etiqueta" for="observacion">¿Qué debe corregir la persona?</label>
-        <p class="ayuda" id="ay-observacion">Al menos 10 caracteres. La persona lo lee dirigido a ella, de tú.</p>
+        <p class="ayuda" id="ay-observacion">Al menos 10 caracteres, de tú: la persona lo lee.</p>
         <!-- autocomplete off: texto de quien revisa. -->
         <textarea class="control" id="observacion" name="observacion" rows="3" minlength="10" maxlength="400" autocomplete="off" aria-describedby="ay-observacion"></textarea>
       </div>
@@ -87,7 +87,7 @@
          bloque 3 de facturación, decisión de Liber del 13/12/2026: los datos se leen del XML, no se capturan) -->
     <form id="entrega" data-formkit="manual" action="#" method="post" aria-labelledby="t-entrega" hidden>
       <h3 class="titulo-bloque" id="t-entrega">Entregar la credencial repuesta</h3>
-      <p class="ayuda ayuda-bloque">Cuando la persona llegue con su pago: verifique su identificación oficial y cargue el XML de la factura de la cuota de reposición. El RFC, el nombre, el folio fiscal y el total se leen del XML. La credencial repuesta lleva el mismo número y la misma vigencia.</p>
+      <p class="ayuda ayuda-bloque">Cuando llegue con su pago: verifique su identificación oficial y cargue el XML de la factura; sus datos se leen de ahí.</p>
       <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
       <div class="campo" data-campo="factura_xml" data-requerido data-max="1" data-extensiones="xml" data-mb="1" data-nombre-archivo="FACTURA REPOSICION XML"
            data-sensible data-finalidad="Comprobar el pago de la cuota de reposición y leer los datos de su factura." data-uso="Guardar el XML de la factura (apd.factura.xml, ligada en apd.reposicion.factura_id); de él lee la base el folio fiscal, el receptor, el total y el método de pago.">
@@ -124,7 +124,7 @@
       <p class="dialogo-irreversible"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>No se puede deshacer.</p>
       <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué se cancela la acreditación; lo lee la persona (apd.acreditacion.cancelacion_motivo).">
         <label class="etiqueta" for="motivo-cancelar">Motivo</label>
-        <p class="ayuda" id="ay-motivo-cancelar">Por qué se cancela, al menos 10 caracteres. La persona lo lee en «Mis trámites»; «Verificar» no lo muestra.</p>
+        <p class="ayuda" id="ay-motivo-cancelar">Al menos 10 caracteres. La persona lo lee en «Mis trámites».</p>
         <!-- autocomplete off: lo escribe el personal; no hay nada que proponer. -->
         <textarea class="control" id="motivo-cancelar" name="motivo" rows="3" minlength="10" maxlength="400" autocomplete="off" aria-describedby="ay-motivo-cancelar"></textarea>
       </div>
@@ -148,25 +148,25 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.84" defer></script>
-<script src="app/apd.js?v=0.84" defer></script>
+<script src="app/perfil-academico.js?v=0.85" defer></script>
+<script src="app/apd.js?v=0.85" defer></script>
 <!-- Versión de prueba: lo registrado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.84" defer></script>
-<script src="app/personal.js?v=0.84" defer></script>
-<script src="app/config-factura.js?v=0.84" defer></script>
+<script src="app/archivos-prueba.js?v=0.85" defer></script>
+<script src="app/personal.js?v=0.85" defer></script>
+<script src="app/config-factura.js?v=0.85" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
-<script src="app/mensajes-usted.js?v=0.84" defer></script>
+<script src="app/mensajes-usted.js?v=0.85" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/modal/modal.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/archivos/archivos.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
-<script src="app/lector-cfdi.js?v=0.84" defer></script>
-<script src="app/acreditacion.js?v=0.84" defer></script>
+<script src="app/lector-cfdi.js?v=0.85" defer></script>
+<script src="app/acreditacion.js?v=0.85" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.84" defer></script>
-<script src="app/pruebas.js?v=0.84" defer></script>
-<script src="app/recorrido.js?v=0.84" defer></script>
-<script src="app/version-visible.js?v=0.84" defer></script>
+<script src="app/casos-prueba.js?v=0.85" defer></script>
+<script src="app/pruebas.js?v=0.85" defer></script>
+<script src="app/recorrido.js?v=0.85" defer></script>
+<script src="app/version-visible.js?v=0.85" defer></script>
 </body>
 </html>
