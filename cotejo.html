@@ -81,7 +81,7 @@
     </div>
   </section>
 
-  <!-- El cotejo (decisiones 2026-10-17): llegada, identidad, documentos, pago y factura. Una sola acción principal,
+  <!-- El cotejo (decisiones 2026-10-17): llegada, identidad, documentos y pago. Una sola acción principal,
        cuyo texto cambia con el resultado. La página lo inicia con FormKit.iniciar cuando ya calculó los campos
        auxiliares (data-formkit="manual" puede quedarse: desde la 1.3.4 un formulario se inicia una sola vez, P111). -->
   <!-- Escritorio: los avisos de la cita (pausa, segunda cita) pasan aquí, arriba del formulario (app/cotejo.js) -->
@@ -99,7 +99,6 @@
     <input type="hidden" id="pedir_documentos" name="pedir_documentos" value="no" data-campo="pedir_documentos" data-auxiliar data-uso="Cotejar documentos si la persona se presentó y es quien dice ser; lo calculan la página y el servidor.">
     <input type="hidden" id="pedir_hoy" name="pedir_hoy" value="no" data-campo="pedir_hoy" data-auxiliar data-uso="Preguntar si la persona puede traer hoy el documento correcto cuando alguno no coincide; lo calculan la página y el servidor.">
     <input type="hidden" id="pedir_pago" name="pedir_pago" value="no" data-campo="pedir_pago" data-auxiliar data-uso="Preguntar por el comprobante de pago cuando ningún documento dejó de coincidir; lo calculan la página y el servidor.">
-    <input type="hidden" id="pedir_factura" name="pedir_factura" value="no" data-campo="pedir_factura" data-auxiliar data-uso="Pedir la factura y sus datos cuando el pago está verificado; lo calculan la página y el servidor.">
     <input type="hidden" id="resultado" name="resultado" value="" data-campo="resultado" data-auxiliar data-uso="Mostrar lo que pide el resultado (cita nueva, nota para la Dirección…); lo calculan la página y el servidor con las respuestas y las inasistencias de apd.cita.">
     <!-- cotejo-auxiliares:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
     <input type="hidden" id="cotejar_identificacion_oficial" name="cotejar_identificacion_oficial" value="no" data-campo="cotejar_identificacion_oficial" data-auxiliar data-uso="Pedir el cotejo de «Identificación oficial» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
@@ -112,7 +111,7 @@
     <!-- cotejo-auxiliares:fin -->
 
     <!-- Cita de cotejo por pasos (decisión de Liber del 24/10/2026; módulo «pasos» del Estándar 1.5.1): «¿Es la persona?»,
-         «Documentos originales», «Pago y factura» y «Resultado». Al retomar una pausa, app/cotejo.js quita el primero (la
+         «Documentos originales», «Pago» y «Resultado». Al retomar una pausa, app/cotejo.js quita el primero (la
          persona ya está y su identidad ya se comprobó). Mismos campos y condiciones que antes: el esquema no cambia. -->
 
     <!-- 1 · ¿Es la persona? (llegada e identidad) -->
@@ -358,8 +357,8 @@
       </div>
     </section>
 
-    <!-- 3 · Pago y factura -->
-    <section class="tarjeta" data-paso data-titulo="Pago y factura" hidden>
+    <!-- 3 · Pago (la factura la carga facturación después, decisión D5 del 13/12/2026) -->
+    <section class="tarjeta" data-paso data-titulo="Pago" hidden>
       <h2 class="titulo-paso" id="t-pago">¿Trae su comprobante de pago?</h2>
       <p class="aviso" data-pago-no-hace-falta hidden><svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg><span class="aviso-texto" data-pago-no-hace-falta-texto>No hace falta ver el pago todavía.</span></p>
       <div data-si="pedir_pago=si">
@@ -374,46 +373,6 @@
           <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="pago" autocomplete="off" value="no"><span><span class="opcion-nombre">No trae el pago o no coincide</span><span class="opcion-desc">No se termina el cotejo: se le da otra cita y conserva el monto.</span></span></label>
         </div>
       </fieldset>
-      </div>
-      <!-- Factura: con el pago verificado -->
-      <div data-si="pedir_factura=si">
-      <h3 class="titulo-bloque" id="t-factura">La factura</h3>
-      <p class="ayuda ayuda-bloque">Cargue la factura del pago en PDF y su XML. Los datos (RFC, nombre, folio fiscal, total y método de pago) se leen del XML: no se capturan. Si la factura de una institución de gobierno ampara a varias personas, cargue la misma en la cita de cada una.</p>
-      <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="constancia_situacion_fiscal">Ver la constancia de situación fiscal</button></p>
-      <div class="campo" data-campo="factura_pago" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="FACTURA DEL PAGO"
-           data-sensible data-finalidad="Comprobar el pago de derechos del trámite." data-uso="Guardar la factura del pago en el expediente (apd.documento, requisito factura_pago).">
-        <span class="etiqueta" id="et-factura_pago">Factura en PDF</span>
-        <p class="ayuda" id="ay-factura_pago">La que se entrega a la persona.</p>
-        <div data-archivos>
-          <button type="button" class="zona-carga" aria-describedby="ay-factura_pago">
-            <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
-            <span class="zona-carga-texto">Elegir archivo</span>
-            <span class="zona-carga-limite" data-limite-texto></span>
-          </button>
-          <!-- autocomplete off: es un archivo; el navegador no tiene nada que proponer. -->
-          <input type="file" hidden autocomplete="off">
-          <div data-rechazos></div>
-          <ul class="lista-arch"></ul>
-        </div>
-      </div>
-      <div class="campo" data-campo="factura_xml" data-requerido data-max="1" data-extensiones="xml" data-mb="1" data-nombre-archivo="FACTURA DEL PAGO XML"
-           data-sensible data-finalidad="Comprobar el pago de derechos del trámite y leer los datos de su factura." data-uso="Guardar el XML de la factura (apd.factura.xml); de él lee la base el folio fiscal, el receptor, el total, la fecha y el método de pago.">
-        <span class="etiqueta" id="et-factura_xml">XML de la factura</span>
-        <p class="ayuda" id="ay-factura_xml">El archivo .xml que acompaña al PDF (CFDI 4.0, timbrado).</p>
-        <div data-archivos>
-          <button type="button" class="zona-carga" aria-describedby="ay-factura_xml">
-            <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
-            <span class="zona-carga-texto">Elegir archivo</span>
-            <span class="zona-carga-limite" data-limite-texto></span>
-          </button>
-          <!-- autocomplete off: es un archivo; el navegador no tiene nada que proponer. -->
-          <input type="file" hidden autocomplete="off">
-          <div data-rechazos></div>
-          <ul class="lista-arch"></ul>
-        </div>
-      </div>
-      <!-- Lo que se leyó del XML (app/cotejo.js), con el aviso si algo no cuadra con la persona -->
-      <div class="factura-leida" data-factura-leida hidden aria-live="polite"></div>
       </div>
       <div class="acciones">
         <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
@@ -535,7 +494,6 @@
 <script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/resultado/resultado.js?v=1.8.0" defer></script>
 <script src="app/lector-documentos.js?v=0.80" defer></script>
-<script src="app/lector-cfdi.js?v=0.80" defer></script>
 <script src="app/cotejo.js?v=0.80" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/casos-prueba.js?v=0.80" defer></script>

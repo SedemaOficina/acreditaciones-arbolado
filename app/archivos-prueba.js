@@ -8,7 +8,7 @@
      · fotografías de perfil (IndexedDB «fotos», por CURP);
      · solicitudes enviadas y cada uno de sus reenvíos (IndexedDB «solicitudes», con la lista de envíos) y todos sus
        documentos, sin sustituir las cargas anteriores (IndexedDB «documentos»): lo del envío, la corrección de una
-       cita en pausa y la factura que carga el personal;
+       cita en pausa y la factura que carga facturación;
      · cambios hechos en «Mi perfil» (localStorage «apd.perfiles»);
      · revisiones del personal («apd.personal.revisiones») y citas de cotejo atendidas («apd.personal.cotejos»);
      · grupos, sus cambios y la asistencia («apd.personal.grupos», una lista de eventos en orden);
@@ -44,6 +44,8 @@
     perfiles: 'apd.perfiles',
     revisiones: 'apd.personal.revisiones',
     cotejos: 'apd.personal.cotejos',
+    // Facturas que carga el perfil de facturación después de la cita (decisión D5 de Liber, 13/12/2026)
+    facturas: 'apd.personal.facturas',
     grupos: 'apd.personal.grupos',
     acreditaciones: 'apd.acreditaciones',
     configuracion: 'apd.personal.configuracion',
@@ -242,7 +244,7 @@
     })).then(() => ahora));
   }
   /* Un documento suelto, con historial (no sustituye la carga anterior en el almacén): la corrección de un documento
-     que no coincidió en el cotejo, o la factura que carga el personal. extra: { en, estado, cargado_por, motivo } */
+     que no coincidió en el cotejo, o la factura que carga facturación. extra: { en, estado, cargado_por, motivo } */
   function guardaDocumento(folio, requisito, a, extra) {
     const { en, ...resto } = extra || {};
     const ahora = en || new Date().toISOString();
@@ -436,7 +438,7 @@
         borradorArchivos: docs.filter(deBorrador).length,
         perfiles: Object.keys(leePerfiles()).length,
         material: mat.length,
-        revisiones: cuantos(CLAVES.revisiones), cotejos: cuantos(CLAVES.cotejos), grupos: eventosGrupos().length,
+        revisiones: cuantos(CLAVES.revisiones), cotejos: cuantos(CLAVES.cotejos), facturas: cuantos(CLAVES.facturas), grupos: eventosGrupos().length,
         acreditaciones: eventosAcreditaciones().length,
         lista: Object.keys(paseDeLista()).length, examenes: clavesLs(CLAVES.examen).length,
         // Cualquier otra clave de la prueba (por ejemplo, una señal de pantalla abierta del examen)
@@ -484,7 +486,7 @@
      (decisión 2026-10-17): cargas de documentos, envíos y reenvíos, revisiones y citas de cotejo. Así una solicitud
      puede dar todas las vueltas: observada, reenviada, validada, en pausa en el cotejo, corregida el mismo día,
      regresada con observaciones desde el cotejo, sin presentarse, con el cotejo terminado… */
-  const ORDEN_TIPO = { doc: 0, envio: 1, revision: 2, cotejo: 3 };
+  const ORDEN_TIPO = { doc: 0, envio: 1, revision: 2, cotejo: 3, factura: 4 };
   // Resultado de la pantalla de cotejo → resultado de la cita en la base (apd.cita.resultado)
   const EN_LA_BASE = { terminado: 'atendida', pausa: 'en_pausa', con_observaciones: 'con_observaciones', otra_cita: 'sin_pago',
     no_se_presento: 'no_se_presento', cerrar: 'no_se_presento', no_es_la_persona: 'no_es_la_persona' };
@@ -537,7 +539,7 @@
     function inscribe(g, folios, en) {
       for (const f of folios || []) {
         const s = d.solicitud.find((x) => x.folio === f);
-        if (!s || s.estado !== 'lista_para_curso' || !recibe(g) || s.tipo_acreditacion !== g.tipo_acreditacion || s.modalidad !== g.modalidad) continue;
+        if (!s || s.estado !== 'lista_para_curso' || !s.factura_id || !recibe(g) || s.tipo_acreditacion !== g.tipo_acreditacion || s.modalidad !== g.modalidad) continue;
         if (g.integracion === 'especifico' && (s.organizacion_id || null) !== g.organizacion_id) continue;
         if (activas(g.id).length >= g.cupo_maximo) continue;
         // No se inscribe antes de que la persona llegara a la espera
@@ -832,6 +834,7 @@
       const docs = conForma(docsLeidos, (a) => conTexto(a, 'folio') && conTexto(a, 'cargado_en'));
       const revisiones = porFolioConForma(listaPorFolio(CLAVES.revisiones));
       const cotejos = porFolioConForma(listaPorFolio(CLAVES.cotejos));
+      const facturas = porFolioConForma(listaPorFolio(CLAVES.facturas));
       const perfiles = Object.fromEntries(Object.entries(leePerfiles()).filter(([, v]) => { if (!esObjeto(v)) danado(); return esObjeto(v); }));
       // Pase de lista y exámenes en línea, en la misma línea de tiempo que los grupos y la asistencia
       const lista = paseDeLista();
@@ -972,7 +975,8 @@
             ...(docsDe[folio] || []).map((a) => ({ tipo: 'doc', en: a.cargado_en, a })),
             ...envios.map((x) => ({ tipo: 'envio', en: x.guardada_en, r: x })),
             ...(revisiones[folio] || []).map((rev) => ({ tipo: 'revision', en: rev.en, rev })),
-            ...(cotejos[folio] || []).map((c) => ({ tipo: 'cotejo', en: c.en, c }))
+            ...(cotejos[folio] || []).map((c) => ({ tipo: 'cotejo', en: c.en, c })),
+            ...(facturas[folio] || []).map((f) => ({ tipo: 'factura', en: f.en, f }))
           ].filter((e) => e.en).sort((x, y) => String(x.en).localeCompare(String(y.en)) || ORDEN_TIPO[x.tipo] - ORDEN_TIPO[y.tipo]);
 
           const cargaDoc = (a) => {
@@ -1040,11 +1044,36 @@
               if (rev.resultado === 'validada' && s.cita_en) abreCita(s.cita_en);
             } else if (e.tipo === 'cotejo') {
               aplicaCotejo(e.c);
+            } else if (e.tipo === 'factura') {
+              aplicaFactura(e.f);
             }
           }
 
           /* Citas de cotejo (apd.cita, decisiones 2026-10-17): la abierta (pendiente o en pausa) se cierra con lo que pasó;
              una cita nueva nace pendiente. Mismo vocabulario que la base. */
+          /* La factura que carga facturación después de la cita (decisión D5 de Liber, 13/12/2026), con lo leído de su
+             XML. Como la base (apd.documento_alta, apd.solicitud_cambio y apd.comprobar_factura): sólo con el pago verificado
+             y sin factura; un folio fiscal no se repite con el de una credencial repuesta antes (folio_fiscal_repetido, E2-05),
+             y una factura ya registrada sólo se liga a otra persona si es de gobierno y de la misma institución. Si no se
+             aplica, su PDF tampoco queda. */
+          function aplicaFactura(f) {
+            const fd = f.datos || {};
+            const ff = String(fd.folio_fiscal || '').trim().toUpperCase();
+            const xf = { folio_fiscal: ff, rfc_emisor: String(fd.rfc_emisor || '').toUpperCase(), rfc_receptor: String(fd.rfc_receptor || '').toUpperCase(),
+              nombre_receptor: fd.nombre_receptor || '', total: Number(fd.total), metodo_pago: fd.metodo_pago || '', fecha_emision: fd.fecha || '', forma_pago: fd.forma_pago || null };
+            const regla = ff && s.estado === 'lista_para_curso' && !s.factura_id && !folioDeReposicion(ff, f.en) ? global.APD.reglaFactura(d, s, xf) : { error: 'fuera de turno' };
+            if (regla.error) {
+              d.documento = d.documento.filter((x) => !(x.solicitud_id === id && x.requisito === 'factura_pago' && x.cargado_real === f.en));
+              const previo = d.documento.filter((x) => x.solicitud_id === id && x.requisito === 'factura_pago').pop();
+              if (previo && !d.documento.some((x) => x.solicitud_id === id && x.requisito === 'factura_pago' && x.vigente)) previo.vigente = true;
+              return;
+            }
+            d.factura = d.factura || [];
+            const factura = regla.factura || Object.assign({ id: `prueba-${ff}`, registrada_por: f.por || '', registrada_en: fecha(f.en),
+              xml_nombre_original: f.xml_nombre || 'factura.xml', de_prueba: true }, xf);
+            if (!regla.factura) d.factura.push(factura);
+            pon({ factura_id: factura.id });
+          }
           function abreCita(en) {
             d.cita.push({ solicitud_id: id, programada_en: en, resultado: 'pendiente', observacion: '', creada_en: s.estado_desde, de_prueba: true });
           }
@@ -1068,7 +1097,6 @@
             // Lo que pasó en una cita se registra su día, no antes (la base: cita_futura; auditoría «intentar romperlo», F2
             // A6). Sólo la prueba atiende una cita futura «como si fuera su día», marcada simulada (la fecha no avanza).
             if (global.APD.diaDe(programada) > hoy && !c.simulada) return;
-            let facturaLigada = null;
             const noCoinciden = Object.keys(cd).filter((k) => k.startsWith('coincide_') && cd[k] === 'no').map((k) => k.slice(9));
             if (c.resultado === 'terminado') {
               // Terminar el cotejo exige que todos los documentos coincidan (la base: documentos_sin_cotejar). Al retomar una
@@ -1078,20 +1106,7 @@
               if (pausa && (pausa.docs || []).some((k) => !docsVigentes().some((x) => x.requisito === k && global.APD.cargadoTras(x, pausa)))) return;
               const coinciden = Object.keys(cd).filter((x) => x.startsWith('coincide_') && cd[x] === 'si').map((x) => x.slice(9));
               if (docsVigentes().some((x) => momentoDe(x.requisito) === 'en_linea' && x.estado !== 'aceptado' && !coinciden.includes(x.requisito))) return;
-              // La factura (bloque 2 de facturación): lo que se leyó de su XML. Un folio fiscal no se repite con el de una
-              // credencial repuesta antes que este cotejo (folio_fiscal_repetido, R20; F2 A5; auditoría 2026-12-12, E2-05), y una
-              // factura ya registrada sólo se liga a otra persona si es de gobierno y de la misma institución (apd.comprobar_factura)
-              const ff = String(cd.factura_folio_fiscal || '').trim().toUpperCase();
-              if (!ff) return;
-              if (folioDeReposicion(ff, c.en)) return;
-              d.factura = d.factura || [];
-              const xf = { folio_fiscal: ff, rfc_receptor: String(cd.factura_rfc || '').toUpperCase(), nombre_receptor: cd.factura_razon_social || '',
-                total: Number(cd.factura_total), metodo_pago: cd.factura_metodo_pago || '', fecha_emision: cd.factura_fecha || '', forma_pago: cd.factura_forma_pago || null };
-              const regla = global.APD.reglaFactura(d, s, xf);
-              if (regla.error) return;
-              facturaLigada = regla.factura || Object.assign({ id: `prueba-${ff}`, rfc_emisor: cd.factura_rfc_emisor || '', registrada_por: c.atendio,
-                registrada_en: c.en, xml_nombre_original: cd.factura_xml_nombre || 'factura.xml', de_prueba: true }, xf);
-              if (!regla.factura) d.factura.push(facturaLigada);
+              // La factura ya no se carga en la cita: la carga facturación después (decisión D5 de Liber, 13/12/2026)
               for (const k of coinciden) marcaDoc(k, { estado: 'aceptado' });
             }
             const en = fecha(c.en, programada);
@@ -1118,8 +1133,7 @@
                 if (f) d.fotografia = d.fotografia.map((x) => (x === f ? Object.assign({}, x, { estado: 'confirmada', confirmada_en: en, confirmada_por: c.atendio }) : x));
                 else d.fotografia.push({ solicitante_id: s.solicitante_id, vigente: true, origen: 'en_linea', estado: 'confirmada', confirmada_en: en, confirmada_por: c.atendio, de_prueba: true });
                 cambiaPersona(s.solicitante_id, { foto_nueva: false });
-                pon({ estado: 'lista_para_curso', estado_desde: en, lista_para_curso_en: s.lista_para_curso_en || en, cotejo_pausa: null,
-                  factura_id: facturaLigada ? facturaLigada.id : null });
+                pon({ estado: 'lista_para_curso', estado_desde: en, lista_para_curso_en: s.lista_para_curso_en || en, cotejo_pausa: null });
                 break;
               }
               case 'pausa':

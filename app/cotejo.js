@@ -9,18 +9,19 @@
        pausa; lo carga en «Mis trámites» y aquí se retoma el cotejo de ese documento. Si no, la solicitud regresa con
        observaciones, la persona corrige en línea y, tras una nueva revisión, recibe otra cita.
      · Si no presenta el comprobante de pago: no se termina el cotejo; se le da otra cita y conserva el monto.
-     · Con todo en orden y la factura cargada, la solicitud pasa a «En espera de grupo» y se abre el expediente de la
+     · Con todo en orden y el pago verificado, la solicitud queda por facturar (facturación carga la factura desde su
+       bandeja, decisión D5 del 13/12/2026; después pasa a «En espera de grupo») y se abre el expediente de la
        persona (si es su primer trámite).
    Por pasos (decisión de Liber del 24/10/2026; módulo «pasos» del Estándar 1.5.1): «¿Es la persona?» (llegada e
-   identidad), «Documentos originales», «Pago y factura» y «Resultado», con el resumen antes de registrar. Si no se
+   identidad), «Documentos originales», «Pago» y «Resultado», con el resumen antes de registrar. Si no se
    presentó o no es la persona, de «¿Es la persona?» se pasa a «Resultado»; si un documento no es igual, de «Documentos
    originales» también. Al retomar una pausa no hay primer paso. Una sola acción para registrar, en «Resultado», cuyo
    texto cambia con el resultado. Cerrar la solicitud o no atender a la persona piden confirmación.
 
    Campos auxiliares que calcula la página (y el servidor por su cuenta, con apd.cita y los documentos):
-   pedir_llegada, pedir_identidad, pedir_documentos, cotejar_<requisito>, pedir_hoy, pedir_pago, pedir_factura y resultado.
+   pedir_llegada, pedir_identidad, pedir_documentos, cotejar_<requisito>, pedir_hoy, pedir_pago y resultado.
 
-   El registro es una SIMULACIÓN: se recuerda en este navegador (APD_PERSONAL.guardaCotejo; la factura, en IndexedDB). En la etapa 3 lo sustituye la API del personal. */
+   El registro es una SIMULACIÓN: se recuerda en este navegador (APD_PERSONAL.guardaCotejo). En la etapa 3 lo sustituye la API del personal. */
 (function () {
   'use strict';
   /* Fechas (decisión 16 b, 20/10/2026): la cita en los avisos y encabezados, con fecha larga («martes 20 de octubre de
@@ -290,7 +291,6 @@
       const noCoinciden = coinciden.filter((x) => x === 'no').length;
       ponValor('pedir_hoy', conDocs && noCoinciden ? 'si' : 'no');
       ponValor('pedir_pago', conDocs && !noCoinciden ? 'si' : 'no');
-      ponValor('pedir_factura', conDocs && !noCoinciden && elegido('pago') === 'si' ? 'si' : 'no');
 
       let resultado = '';
       if (presente === 'no') resultado = inasistencias + 1 >= maxInasistencias ? 'cerrar' : 'no_se_presento';
@@ -348,7 +348,7 @@
       $('[data-docs-no-hace-falta]').hidden = !sinAtender;
       $('[data-pago-no-hace-falta]').hidden = !(sinAtender || noCoinciden);
       $('[data-pago-no-hace-falta-texto]').textContent = sinAtender ? 'No hace falta ver el pago: la cita no se atiende.'
-        : 'No hace falta ver el pago todavía: un documento no es igual. El pago y la factura se ven cuando todos lo sean.';
+        : 'No hace falta ver el pago todavía: un documento no es igual. El pago se ve cuando todos lo sean.';
       // El botón de cada paso dice a dónde lleva
       const sigPersona = $('[data-paso-persona] [data-accion="siguiente"]', form);
       if (sigPersona) sigPersona.textContent = sinAtender ? 'Ver el resultado' : 'Cotejar los documentos';
@@ -476,71 +476,10 @@
     });
     $('[data-cargando]').hidden = true;
     bloqueaSinNuevo();
-    /* La factura (bloque 2 de facturación, decisiones de Liber del 11/12/2026): se cargan su PDF y su XML, y del XML se
-       leen el folio fiscal, el receptor, el total, la fecha y el método de pago (APD_CFDI). Lo leído se muestra con lo que
-       no cuadre con la persona, con las mismas reglas que la base (APD.reglaFactura). La constancia de situación fiscal que
-       cargó la persona (P217) ya no prellena nada: su RFC se compara con el de la factura. En la prueba, sólo con la
-       constancia cargada en este navegador (la ficticia común no es de nadie). */
-    let rfcConstancia = '';
-    const csf = docs.find((x) => x.requisito === 'constancia_situacion_fiscal' && x.blob);
-    if (csf && window.APD_LECTOR) {
-      APD_LECTOR.analiza('constancia_situacion_fiscal', csf.blob, p, APD.hoy(datos)).then((r) => {
-        const c = r.datos || {};
-        if (r.leido && c.es && c.rfc) { rfcConstancia = String(c.rfc).toUpperCase(); if (ultimaLectura) pintaFactura(ultimaLectura); }
-      });
-    }
-    let ultimaLectura = null;
-    const cajaFactura = $('[data-factura-leida]');
-    const METODO = { PUE: 'en una sola exhibición', PPD: 'en parcialidades' };
-    function pintaFactura(r) {
-      ultimaLectura = r;
-      if (!cajaFactura) return;
-      cajaFactura.replaceChildren();
-      if (!r) { cajaFactura.hidden = true; return; }
-      cajaFactura.hidden = false;
-      const aviso = (tono, titulo, texto) => {
-        const lugar = el('div', { 'data-factura-aviso': tono });
-        cajaFactura.append(lugar);
-        FormKit.aviso(lugar, { tono, titulo, texto });
-      };
-      if (!r.ok) { aviso('bloqueo', 'No se pudo leer el XML', r.motivo); return; }
-      const x = r.datos;
-      const [fe, ho] = x.fecha.split('T');
-      cajaFactura.append(el('p', { class: 'etiqueta' }, [document.createTextNode('Leído del XML')]),
-        APD.lineaDatos([x.rfc_receptor, x.nombre_receptor, `folio fiscal ${x.folio_fiscal}`, `total ${APD.moneda(x.total)}`, METODO[x.metodo_pago] || x.metodo_pago,
-          `emitida el ${fechaCorta(`${fe}T${ho}-06:00`)}`]));
-      const s2 = Object.assign({}, s);
-      const regla = APD.reglaFactura(datosVivos || datos, s2, x);
-      const avisos = [];
-      if (regla.error) avisos.push(regla.error);
-      else if (regla.factura) avisos.push(`Es la factura de gobierno que ya ampara a ${APD.plural(regla.otras, 'persona', 'personas')} de la misma institución: se agrega esta persona.`);
-      if (!regla.error && s.factura_con_datos !== false && !APD.esGobierno(s) && rfcConstancia && x.rfc_receptor !== rfcConstancia) {
-        avisos.push(`El RFC de la factura (${x.rfc_receptor}) no es el de la constancia de situación fiscal que cargó la persona (${rfcConstancia}): revíselo con ella.`);
-      }
-      if (avisos.length) aviso(regla.error ? 'bloqueo' : 'neutro', regla.error ? 'La factura no se puede registrar' : '', avisos.join(' '));
-    }
-    let datosVivos = null;
-    const xmlCampo = $('[data-campo="factura_xml"]');
-    /* Como el lector de documentos: se vigila la lista de archivos del campo (FormKit.archivos.de), no el evento del
-       control, que FormKit vacía al tomar el archivo */
-    let xmlVisto = null;
-    const revisaXml = () => {
-      const lista = FormKit.archivos ? FormKit.archivos.de(xmlCampo).filter((a) => a.estado !== 'error') : [];
-      const a = lista[lista.length - 1];
-      if (!a || !a.blob) { xmlVisto = null; pintaFactura(null); return; }
-      if (xmlVisto === a.blob || a.estado !== 'listo' || !window.APD_CFDI) return;
-      xmlVisto = a.blob;
-      APD.cargar().then((d) => { datosVivos = d; return APD_CFDI.leeArchivo(a.blob); }).then((r) => { if (xmlVisto === a.blob) pintaFactura(r); });
-    };
-    if (xmlCampo) {
-      const zona = xmlCampo.querySelector('[data-archivos]');
-      new MutationObserver(revisaXml).observe(zona.querySelector('.lista-arch') || zona, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-estado'] });
-    }
     const instancia = FormKit.iniciar(form, {
       enviar(payload, { signal }) {
         return new Promise((ok, mal) => {
-          const xmlFactura = (payload.archivos || []).find((a) => a.campo === 'factura_xml' && a.blob);
-          const t = setTimeout(() => Promise.all([APD.cargar(), xmlFactura && window.APD_CFDI ? APD_CFDI.leeArchivo(xmlFactura.blob) : null]).then(([ahora, lectura]) => {
+          const t = setTimeout(() => APD.cargar().then((ahora) => {
             const d = Object.assign({}, payload.datos, payload.datos.cita_fecha ? { cita_fecha: isoDe(payload.datos.cita_fecha) } : {});
             // Las citas de cotejo son de lunes a viernes (sesión de trabajo del 23/10/2026; la base: cita_en_fin_de_semana)
             const finDeSemana = d.cita_fecha ? P.motivoDiaCita(d.cita_fecha) : null;
@@ -561,19 +500,6 @@
               return mal(APD.rechazo('Esta cita ya se registró', `Mientras tenía abierta esta página se registró lo que pasó en ella (en otra pestaña o por otra persona): ${ahoraEs}. No se guardó lo suyo.`,
                 { href: `cotejo.html?folio=${encodeURIComponent(folio)}`, texto: 'Abrir la cita otra vez' }, 'cita_cerrada'));
             }
-            // La factura (bloque 2 de facturación): sus datos salen del XML, con las reglas de la base (apd.factura_alta y
-            // apd.comprobar_factura); el error va junto al XML, como lo dirá la API
-            if (resultado === 'terminado') {
-              const malXml = (mensaje) => mal({ mensaje, errores: [{ campo: 'factura_xml', mensaje }] });
-              if (!lectura) return malXml('Cargue el XML de la factura.');
-              if (!lectura.ok) return malXml(lectura.motivo);
-              const regla = APD.reglaFactura(ahora, s2, lectura.datos);
-              if (regla.error) return malXml(regla.error);
-              const x = lectura.datos;
-              Object.assign(d, { factura_folio_fiscal: x.folio_fiscal, factura_rfc: x.rfc_receptor, factura_razon_social: x.nombre_receptor, factura_total: x.total,
-                factura_metodo_pago: x.metodo_pago, factura_forma_pago: x.forma_pago || null, factura_fecha: x.fecha, factura_rfc_emisor: x.rfc_emisor,
-                factura_xml_nombre: xmlFactura.nombre });
-            }
             if (retoma && s2 && s2.cotejo_pausa) {
               nuevos = new Set(P.cargadosEnPausa(ahora, s2).map((x) => x.requisito));
               const sinNuevo = pausa.docs.filter((k) => d[`coincide_${k}`] === 'si' && !nuevos.has(k));
@@ -585,24 +511,15 @@
               }
             }
             const en = new Date().toISOString();
-            const archivo = (campo) => (payload.archivos || []).find((a) => a.campo === campo && a.blob);
-            const guardados = [];
-            const A = typeof APD_ARCHIVOS_PRUEBA !== 'undefined' ? APD_ARCHIVOS_PRUEBA : null;
-            // La factura queda en el expediente. En la cita no se toma otra fotografía (decisión 2026-10-17, Liber)
-            // Si el navegador no guarda la factura o lo que pasó en la cita (almacenamiento bloqueado o lleno), no se registra
-            // nada y se dice (auditoría «intentar romperlo», F4 A3: decía «Quedó guardado» y la cita seguía por atender)
-            const conFactura = Boolean(A && resultado === 'terminado' && archivo('factura_pago'));
+            // En la cita no se toma otra fotografía (decisión 2026-10-17, Liber) ni se carga la factura: la carga facturación
+            // después, desde su bandeja (decisión D5 de Liber, 13/12/2026). Si el navegador no guarda lo que pasó en la cita
+            // (almacenamiento bloqueado o lleno), no se registra nada y se dice (auditoría «intentar romperlo», F4 A3: decía
+            // «Quedó guardado» y la cita seguía por atender)
             const noGuardo = () => APD.noGuardo('No se guardó lo que pasó en la cita', 'el registro de la cita', 'usted');
-            if (conFactura) {
-              guardados.push(A.guardaDocumento(s.folio, 'factura_pago', archivo('factura_pago'), { en, estado: 'aceptado', cargado_por: P.REVISORA.usuario }));
-            }
-            return Promise.all(guardados).catch(() => Promise.reject(noGuardo())).then(() => {
+            return Promise.resolve().then(() => {
               const registrado = P.guardaCotejo(s.folio, Object.assign({ resultado, datos: d, en, cita_en: s.cita_en, desde, atendio: P.REVISORA.usuario },
                 retoma ? { pausa_real: pausa.real } : {}, simulada ? { simulada: true } : {}));
-              if (!registrado) {
-                const quita = conFactura ? A.quitaDocumento(s.folio, 'factura_pago', en).catch(() => {}) : null;
-                return Promise.resolve(quita).then(() => mal(noGuardo()));
-              }
+              if (!registrado) return mal(noGuardo());
               // Después: lo que quedó, como la respuesta de la API (el expediente que asignó, por ejemplo). Si la base no lo
               // habría aplicado (otra pestaña registró la cita al mismo tiempo), se retira y se dice: nunca un éxito falso
               return APD.cargar().then((despues) => {
@@ -616,9 +533,8 @@
                   return ok({ resultado, d, expediente: p3.numero_expediente || expediente });
                 }
                 P.retiraCotejo(s.folio, en);
-                const quita = A && resultado === 'terminado' && archivo('factura_pago') ? A.quitaDocumento(s.folio, 'factura_pago', en).catch(() => {}) : null;
-                return Promise.resolve(quita).then(() => mal(APD.rechazo('Esta cita ya se registró', 'Otra pestaña registró lo que pasó en ella al mismo tiempo. No se guardó lo suyo.',
-                  { href: `cotejo.html?folio=${encodeURIComponent(folio)}`, texto: 'Abrir la cita otra vez' }, 'cita_cerrada')));
+                return mal(APD.rechazo('Esta cita ya se registró', 'Otra pestaña registró lo que pasó en ella al mismo tiempo. No se guardó lo suyo.',
+                  { href: `cotejo.html?folio=${encodeURIComponent(folio)}`, texto: 'Abrir la cita otra vez' }, 'cita_cerrada'));
               });
             });
           }).catch(mal), 400);
@@ -636,7 +552,8 @@
         const HECHO = {
           terminado: ['ok', `Cotejo terminado: expediente físico ${expediente}`, `Número de expediente: ${expediente}. ${nombre} ya lo ve en «Mis trámites».`, [
             `${p.numero_expediente ? 'Agregue esta solicitud al expediente físico' : 'Abra el expediente físico'} de ${nombre} con el número ${expediente}.`,
-            `Asígnele un grupo del curso de ${curso}: ya aparece en «Grupos», entre las personas en espera.`,
+            'Facturación carga su factura desde su bandeja; la persona lo ve en «Mis trámites».',
+            `Con la factura cargada, asígnele un grupo del curso de ${curso}: aparece en «Grupos», entre las personas en espera.`,
             'Al confirmar el grupo, la persona ve en «Mis trámites» las fechas, la hora de entrada y dónde presentarse.']],
           pausa: ['proceso', 'En pausa: espera el documento correcto', `${nombre} ya ve en «Mis trámites» qué no coincidió.`, [
             `${nombre} carga el documento correcto desde «Mis trámites».`,
