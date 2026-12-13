@@ -195,10 +195,12 @@
     // Perfil «Directivo» (P201, decisión de Liber del 26/10/2026): su inicio es «Acreditaciones», con «Cancelar acreditación»
     ['Directivo', [['acreditaciones.html?perfil=directivo', 'Acreditaciones (cancelar)'], ['ventanilla.html?perfil=directivo', 'Consultar un trámite (directivo)'],
       ['capacitacion.html?perfil=directivo', 'Grupos (consulta del directivo)']]],
+    // Configuración (bloque 3, 13/12/2026): la administración del sistema; capacitación, sólo horarios y lugares
+    ['Administración del sistema', [['configuracion.html', 'Configuración'], ['configuracion.html?perfil=capacitacion', 'Configuración (capacitación)']]],
     ['Salón de cómputo', [['examen.html', 'Examen en línea']]]
   ];
   const NOMBRES = Object.assign({ 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo', 'corregir.html': 'Cargar el documento correcto', 'grupo.html': 'Un grupo', 'acreditaciones.html': 'Acreditaciones', 'acreditacion.html': 'Una acreditación' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
-  const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'grupo.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html'];
+  const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'grupo.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html', 'configuracion.html'];
   const LLENA = ['cuenta.html', 'solicitud.html', 'verificar.html'];           // «Llenar con datos ficticios»
   const ENVIO = ['cuenta.html', 'datos.html', 'entrar.html', 'solicitud.html']; // aceptan ?simular= (config-*.js)
   /* Mapa del trámite («Quién hace qué, fase por fase»): siempre a la mano para ubicarse (decisión 2026-10-17) */
@@ -284,6 +286,9 @@
     const quien = capacitacion ? `${typeof APD_PERSONAL !== 'undefined' ? APD_PERSONAL.CAPACITACION.nombre : 'Patricia Ejemplo Capacitadora'} · personal, Instructores y Capacitación (asigna a la persona instructora y confirma el grupo)`
       : ['aplicar.html', 'asistencia.html'].includes(pagina) ? `Laura Ejemplo Instructora · personal, instructor (${pagina === 'aplicar.html' ? 'aplica el examen' : 'captura la asistencia'})`
       : pagina === 'examen.html' ? 'persona en el salón de cómputo (entra con su código, sin cuenta)'
+      // Configuración (bloque 3): con el perfil de la dirección (administración si no se dice)
+      : pagina === 'configuracion.html' && typeof APD_PERSONAL !== 'undefined'
+        ? ((q) => `${q.nombre} · personal, ${q.perfil.toLowerCase()} (configuración del sistema)`)(APD_PERSONAL.quienEs(APD_PERSONAL.perfilDePrueba('administracion')))
       : enPersonal ? `${APD_PERSONAL_NOMBRE()} · personal, ${['citas.html', 'cotejo.html'].includes(pagina) ? 'citas de cotejo' : ['grupos.html', 'grupo.html'].includes(pagina) ? 'grupos del curso' : pagina === 'material-personal.html' ? 'material de estudio' : pagina === 'ventanilla.html' ? 'consulta de trámites' : 'revisión documental'}`
       : persona ? `${APD.nombreCompleto(persona)} · persona solicitante${persona.de_prueba ? ' (cuenta creada en la prueba)' : ''}` : 'nadie (sin sesión)';
     const etapaActual = actual && !enPersonal ? APD_CASOS_PRUEBA.etapaDe(actual.clave) : null;

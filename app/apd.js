@@ -97,22 +97,25 @@
     if (!promesa) {
       promesa = fetch(URL_DATOS)
         .then((r) => { if (!r.ok) throw new Error('datos'); return r.json(); })
-        .then(soloRegistros)
-        .then((d) => { conCalendario(d); return d; });
+        .then(soloRegistros);
     }
     // Versión de prueba: lo registrado en este navegador (cuentas, solicitudes, documentos, cambios de perfil) se suma
     // cada vez, para que todas las pantallas vean lo último (app/archivos-prueba.js)
     // Antes, lo guardado hace más de 7 días sin uso se borra (alta 1 de la auditoría integral)
     // (se lee al resolver: archivos-prueba.js se carga después de la página que llama)
     // El material de estudio que subió el personal en este navegador, también (con la URL de cada archivo)
+    // La configuración (parámetros y calendario) va primero: las reglas que aplica la mezcla ya la usan, como la base
+    const configura = (d) => { conCalendario(d); pintaParametros(d); return d; };
     return Promise.all([promesa, paginaLista]).then(([d]) => {
-      pintaParametros(d);
       const P = global.APD_ARCHIVOS_PRUEBA;
       const b = desdeCitas(d);
-      if (!P) return Object.assign({}, b, { material_estudio: (b.material_estudio || []).map((m) => Object.assign({}, m, { url: m.archivo_clave })) });
+      if (!P) return configura(Object.assign({}, b, { material_estudio: (b.material_estudio || []).map((m) => Object.assign({}, m, { url: m.archivo_clave })) }));
       // Si lo guardado caducó, la página lo dice una vez (auditoría «intentar romperlo», F4 B3: la persona caía en «Entrar»
       // sin saber por qué); la marca vive en esta pestaña y la lee el menú de pruebas (app/pruebas.js)
-      return P.caduca().then((vencida) => { if (vencida) marcaCaducada(); return P.mezcla(b); }).then((x) => P.mezclaMaterial(x));
+      return P.caduca().then((vencida) => {
+        if (vencida) marcaCaducada();
+        return P.mezcla(configura(P.conConfiguracion ? P.conConfiguracion(b) : b));
+      }).then((x) => P.mezclaMaterial(x));
     });
   }
   /* ----- Configuración (13/12/2026) -----
@@ -161,6 +164,36 @@
   function lugarCurso(d) { return limpia(parametroTexto(d, 'curso_lugar') || '') || `Sede: ${sede(d).nombre}`; }
   function lugarExamen(d) { return limpia(parametroTexto(d, 'examen_lugar') || '') || `Sede: ${sede(d).nombre}`; }
   function horaExamen(d) { const v = String(parametroTexto(d, 'examen_hora') || '').trim(); return /^\d{1,2}:\d{2}/.test(v) ? hhmm(v.padStart(5, '0')) : ''; }
+  /* La pantalla «Configuración» (bloque 3, decisiones de Liber del 13/12/2026), con las mismas reglas que
+     apd.parametro_cambio y apd.dia_inhabil_cambio: quién cambia qué, la forma del valor y las horas en pareja.
+     puedeCambiar(p, perfil) → '' o por qué no; problemaDeValor(datos, p, valor) → '' o qué está mal. */
+  function puedeCambiar(p, perfil) {
+    if (!p) return 'No existe ese valor';
+    if (p.nivel === 'C') return 'Este valor no se cambia desde la plataforma: lo cambia una versión nueva del sistema';
+    if (perfil === 'administracion') return '';
+    if (perfil === 'capacitacion' && p.nivel === 'A' && p.tema === 'curso_examen') return '';
+    return p.nivel === 'B' ? 'Este plazo de los lineamientos sólo lo cambia el perfil de administración'
+      : 'Este valor lo cambia el perfil de administración; capacitación, sólo los horarios y lugares del curso y del examen';
+  }
+  const FORMAS = {
+    entero: [/^[0-9]{1,9}$/, 'escriba un número entero, sin puntos ni comas'],
+    hora: [/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'escriba la hora como HH:MM, de 00:00 a 23:59'],
+    hora_opcional: [/^(|([01][0-9]|2[0-3]):[0-5][0-9])$/, 'escriba la hora como HH:MM, o déjela vacía'],
+    lista: [/^[a-z_]+(,[a-z_]+)*$/, 'escriba las claves separadas por coma, sin espacios'],
+    texto: [/\S/, 'no puede quedar vacío']
+  };
+  const PAREJA = { curso_hora_entrada: ['curso_hora_salida', true], curso_hora_salida: ['curso_hora_entrada', false],
+    cita_hora_desde: ['cita_hora_hasta', true], cita_hora_hasta: ['cita_hora_desde', false] };
+  function problemaDeValor(datos, p, valor) {
+    const [re, texto] = FORMAS[p.tipo] || FORMAS.texto;
+    if (!re.test(String(valor))) return `${p.nombre || p.clave}: ${texto}`;
+    const par = PAREJA[p.clave];
+    if (par) {
+      const otra = String(parametroTexto(datos, par[0]) || '');
+      if (par[1] ? valor >= otra : valor <= otra) return 'La hora de inicio debe ser anterior a la de fin';
+    }
+    return '';
+  }
 
   /* ----- Lo guardado en la prueba caducó (F4 B3) -----
      caduca() lo borra todo, también lo de esta pestaña, y devuelve si venció. La marca va en sessionStorage, para que la
@@ -1196,7 +1229,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, informes, diasInhabiles, sede, activa, limpia, opciones,
+    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
