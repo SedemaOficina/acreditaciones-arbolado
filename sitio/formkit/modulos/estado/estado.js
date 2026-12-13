@@ -11,7 +11,7 @@
      rechazo    · rojo  · error    · cerrado sin éxito: rechazado,
                                      cancelado, vencido;
      terminado  · gris  · archivo  · terminado: concluido, archivado.
-   La palabra dice el estado; el color y el icono sólo lo refuerzan. Un
+   La palabra dice el estado; el color y el icono solo lo refuerzan. Un
    sistema no inventa tonos: cada estado suyo cae en una de las cinco.
 
    Se inicia solo al cargar la página: a la etiqueta que no trae su icono se

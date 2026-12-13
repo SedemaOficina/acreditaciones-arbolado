@@ -61,7 +61,7 @@
 /* @bloque estados */
 
 .zona-carga:hover,.zona-carga[data-encima]{background:var(--azul-cl);border-color:var(--azul)}
-/* Archivo listo: verde, con el estado escrito; no sólo con color. */
+/* Archivo listo: verde, con el estado escrito; no solo con color. */
 .arch[data-estado="listo"]{border-color:var(--ok);background:var(--ok-bg)}
 .arch[data-estado="listo"] .arch-estado{color:var(--ok-txt)}
 /* Con el máximo cargado no se ofrece «Elegir archivo» ni la cámara; vuelven al quitar uno. */
