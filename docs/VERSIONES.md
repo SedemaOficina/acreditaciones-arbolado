@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.81 | 13/12/26, 11:57 a.m. | Une #43: configuración, bloque 5 (cupos, examen y firmante de la credencial) |
 | 0.80 | 13/12/26, 9:52 a.m. | Integración: configuración responde con objeto a alEnviar (1.8.0), medidas y bitácora 122 |
 | 0.79 | 13/12/26, 1:18 a.m. | Une configuracion-reglas-del-grupo |
 | 0.78 | 12/12/26, 2:36 p.m. | Une recorrido-guiado: recorrido del trámite paso a paso, 14 pasos (Liber, 12/12/2026) |

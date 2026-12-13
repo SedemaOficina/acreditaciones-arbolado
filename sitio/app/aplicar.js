@@ -103,14 +103,15 @@
           : 'Sin esos días, el sistema los cuenta como falta y nadie tendría derecho a examen. Captúrelos antes de pasar lista.' }));
     }
     const c = G.curso(datos, g);
-    const ex = APD_EXAMEN_BANCO.examenDe(g.tipo_acreditacion, g.modalidad);
+    // Preguntas y minutos de la configuración (bloque 5); en la prueba, no más que las del banco ficticio
+    const ex = APD.examenDe(datos, g.tipo_acreditacion);
     $('[data-grupo]').replaceChildren(datosLista([
       // El grupo por su nombre calculado; el folio, que no cambia, debajo en chico (propuesta D, 2026-10-18)
       ['Grupo', APD.grupoTitulo(g, datos)],
       ['Curso', `${APD.TIPOS[g.tipo_acreditacion]} · ${APD.MODALIDADES[g.modalidad].toLowerCase()}`],
       ['Fecha del examen', `${APD.fechaCorta(G.fechaExamen(datos, g))} · último día del curso (inició el ${APD.fechaCorta(g.fecha_inicio)})`],
       ['Lugar', G.lugar(datos)],
-      ['Examen', `${ex.preguntas} preguntas · ${ex.minutos} minutos · calificación mínima ${decimal(c.calificacion_minima)}`]
+      ['Examen', `${ex.preguntas} preguntas · ${ex.minutos} minutos · calificación mínima ${decimal(c.calificacion_minima)}${ex.configuradas > ex.preguntas ? ` (la configuración dice ${ex.configuradas}; el banco de prueba sólo tiene ${ex.banco})` : ''}`]
     ]), ...avisosGrupo, ...(avisosFila.length ? [el('div', { class: 'avisos-grupo' }, avisosFila)] : []));
     /* Primero el pase de lista, que es la asistencia del último día (reporte de Liber del 24/10/2026): su título dice qué
        día del curso es («Día 5 de 5 · Pase de lista en el salón de cómputo») y el texto, que esa lista es la asistencia de

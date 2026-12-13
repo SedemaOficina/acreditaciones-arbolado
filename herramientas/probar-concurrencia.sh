@@ -86,7 +86,7 @@ verifica() {
 }
 
 # ─────────────── 1 · Dos revisoras deciden a la vez la misma solicitud (APD-S-2026-00044, enviada) ───────────────
-F1='2026-10-14 13:00-06'
+F1='2026-12-09 13:00-06'
 SOL="(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00044')"
 ACEPTA="UPDATE apd.documento SET estado = 'aceptado', revisado_por = current_setting('apd.usuario') WHERE solicitud_id = $SOL AND vigente;"
 CITA() { echo "UPDATE apd.solicitud SET cita_en = '$1' WHERE id = $SOL;"; }
@@ -118,21 +118,21 @@ MIRA_REV="SELECT 'estado=' || s.estado || ' revisiones=' || coalesce((SELECT str
   FROM apd.solicitud s WHERE s.folio = 'APD-S-2026-00044'"
 
 echo "== 1 · Revisión documental con dos revisoras"
-nueva; par "$F1" "$ACEPTA $(CITA '2026-10-21 10:00-06') $VALIDA" "$OBSDOC $OBSREV"
+nueva; par "$F1" "$ACEPTA $(CITA '2026-12-16 10:00-06') $VALIDA" "$OBSDOC $OBSREV"
 verifica "1a · A valida; B observa un documento y registra observaciones" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
-nueva; par "$F1" "$ACEPTA $(CITA '2026-10-21 10:00-06') $VALIDA" "$ACEPTA $(CITA '2026-10-22 12:00-06') $VALIDA"
+nueva; par "$F1" "$ACEPTA $(CITA '2026-12-16 10:00-06') $VALIDA" "$ACEPTA $(CITA '2026-12-17 12:00-06') $VALIDA"
 verifica "1b · Las dos validan, con citas distintas (documentos → cita → revisión)" "cita_abierta|revision_ya_registrada" "$REGLA_REV" "$MIRA_REV"
-nueva; par "$F1" "$ACEPTA $(CITA '2026-10-21 10:00-06') $VALIDA" "$ACEPTA $(CITA '2026-10-21 10:00-06') $VALIDA"
+nueva; par "$F1" "$ACEPTA $(CITA '2026-12-16 10:00-06') $VALIDA" "$ACEPTA $(CITA '2026-12-16 10:00-06') $VALIDA"
 verifica "1c · Las dos validan con la misma cita" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
-nueva; par "$F1" "$ACEPTA $(CITA '2026-10-21 10:00-06') $VALIDA" "$VALIDA $ACEPTA $(CITA '2026-10-21 10:00-06')"
+nueva; par "$F1" "$ACEPTA $(CITA '2026-12-16 10:00-06') $VALIDA" "$VALIDA $ACEPTA $(CITA '2026-12-16 10:00-06')"
 verifica "1d · B registra la revisión antes que los documentos (las dos validan)" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
-nueva; par "$F1" "$ACEPTA $(CITA '2026-10-21 10:00-06') $VALIDA" "$OBSREV_TXT $OBSDOC"
+nueva; par "$F1" "$ACEPTA $(CITA '2026-12-16 10:00-06') $VALIDA" "$OBSREV_TXT $OBSDOC"
 verifica "1e · A valida; B, revisión primero, con observaciones" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
-nueva; par "$F1" "$ACEPTA $(CITA '2026-10-21 10:00-06') $VALIDA" "$MOTIVO $OBSREV_TXT $OBSDOC"
+nueva; par "$F1" "$ACEPTA $(CITA '2026-12-16 10:00-06') $VALIDA" "$MOTIVO $OBSREV_TXT $OBSDOC"
 verifica "1f · Igual que 1e, con motivo declarado" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
-nueva; par "$F1" "$OBSDOC $OBSREV" "$VALIDA $ACEPTA $(CITA '2026-10-21 10:00-06')"
+nueva; par "$F1" "$OBSDOC $OBSREV" "$VALIDA $ACEPTA $(CITA '2026-12-16 10:00-06')"
 verifica "1g · A observa; B valida (revisión primero)" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
-nueva; par "$F1" "$ACEPTA $(CITA '2026-10-21 10:00-06') $VALIDA" "$MOTIVO $OBSREV_TXT"
+nueva; par "$F1" "$ACEPTA $(CITA '2026-12-16 10:00-06') $VALIDA" "$MOTIVO $OBSREV_TXT"
 verifica "1h · A valida; B sólo escribe observaciones generales (con motivo)" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
 # Independiente RI-03: con la CURP observada, una acepta la CURP y la otra envía observaciones apoyada en ella
 CURP_OBS="UPDATE apd.documento SET estado = 'con_observacion', observacion = 'La CURP no se lee.', revisado_por = 'preparacion' WHERE solicitud_id = $SOL AND requisito = 'curp' AND vigente;"
@@ -145,7 +145,7 @@ nueva; par "$F1" "$OBSREV_TXT" "$OBSDOC_CURP $OBSREV"
 verifica "1k · Las dos envían observaciones (RI-06)" revision_ya_registrada "$REGLA_REV" "$MIRA_REV"
 
 # ─────────────── 2 · Grupos: cupos y bajas ───────────────
-F2='2026-10-14 10:00-06'
+F2='2026-12-09 10:00-06'
 G4="(SELECT id FROM apd.grupo WHERE folio = 'APD-G-2026-004')"
 G5="(SELECT id FROM apd.grupo WHERE folio = 'APD-G-2026-005')"
 S() { echo "(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-$1')"; }
@@ -156,9 +156,13 @@ REGLA_GRUPOS="SELECT NOT EXISTS (SELECT 1 FROM apd.grupo g WHERE (g.estado IN ('
 MIRA_GRUPOS="SELECT string_agg(g.folio || ':' || g.estado || ':' || (SELECT count(*) FROM apd.inscripcion i WHERE i.grupo_id = g.id AND i.activa) || '/' || g.cupo_minimo || '-' || g.cupo_maximo, ' ' ORDER BY g.folio) FROM apd.grupo g"
 echo "== 2 · Grupos"
 # Cupo máximo: un grupo de poda renovación con cupo 1 a 2 (se baja el cupo del curso sólo para crearlo) y una persona
-CUPO2="UPDATE apd.curso SET cupo_minimo = 1, cupo_maximo = 2 WHERE tipo_acreditacion = 'poda' AND modalidad = 'renovacion';
+# Los cupos de un curso los cambia la administración con motivo y fundamento (configuración, bloque 5)
+CUPO2="SELECT set_config('apd.usuario_tipo', 'personal', true), set_config('apd.perfil', 'administracion', true),
+         set_config('apd.motivo', 'Prueba de concurrencia', true), set_config('apd.fundamento', 'Acuerdo de prueba', true);
+  UPDATE apd.curso SET cupo_minimo = 1, cupo_maximo = 2 WHERE tipo_acreditacion = 'poda' AND modalidad = 'renovacion';
   INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-d000-000000000001', 'poda', 'renovacion', 'combinado');
   UPDATE apd.curso SET cupo_minimo = 5, cupo_maximo = 25 WHERE tipo_acreditacion = 'poda' AND modalidad = 'renovacion';
+  SELECT set_config('apd.perfil', '', true);
   INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES ($(S 00011), '00000000-0000-4000-d000-000000000001');"
 GC="'00000000-0000-4000-d000-000000000001'"
 nueva; prepara "$F2" "$CUPO2"
@@ -182,21 +186,21 @@ verifica "2e · Dos bajas a la vez en un grupo confirmado de 6 (RI-01)" ok "$REG
 # Sesión de trabajo del 23/10/2026 (P149): como máximo 2 grupos al mismo tiempo. APD-G-2026-005 ya tiene la semana del
 # 26/10; dos personas crean a la vez otro grupo esa semana: sin el candado de apd.comprobar_fechas_grupo, cada una contaría
 # un solo grupo y quedarían tres
-OTRO_GRUPO() { echo "INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('$1', 'nueva', 'combinado', '2026-10-26');"; }
-REGLA_SIMULTANEOS="SELECT NOT EXISTS (SELECT 1 FROM generate_series('2026-10-01'::date, '2026-12-31'::date, interval '1 day') d
+OTRO_GRUPO() { echo "INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('$1', 'nueva', 'combinado', '2026-12-21');"; }
+REGLA_SIMULTANEOS="SELECT NOT EXISTS (SELECT 1 FROM generate_series('2026-11-26'::date, '2027-02-25'::date, interval '1 day') d
    WHERE (SELECT count(*) FROM apd.grupo g JOIN apd.curso c USING (tipo_acreditacion, modalidad)
            WHERE g.estado IN ('en_integracion', 'confirmado', 'en_curso') AND g.fecha_inicio IS NOT NULL
              AND d::date BETWEEN g.fecha_inicio AND g.fecha_inicio + c.dias_duracion - 1) > 2)"
-MIRA_SIMULTANEOS="SELECT string_agg(folio || ':' || estado || ':' || coalesce(fecha_inicio::text, '-'), ' ' ORDER BY folio) FROM apd.grupo WHERE fecha_inicio >= '2026-10-19'"
+MIRA_SIMULTANEOS="SELECT string_agg(folio || ':' || estado || ':' || coalesce(fecha_inicio::text, '-'), ' ' ORDER BY folio) FROM apd.grupo WHERE fecha_inicio >= '2026-12-14'"
 nueva; par "$F2" "$(OTRO_GRUPO dictaminador)" "$(OTRO_GRUPO poda)"
 verifica "2f · Dos personas crean a la vez otro grupo en una semana que ya tiene uno (P149)" grupos_simultaneos "$REGLA_SIMULTANEOS" "$MIRA_SIMULTANEOS"
 
 # ─────────────── 4 · Examen frente a baja y frente a corrección de asistencia (APD-S-2026-00021, grupo 003) ───────────────
 # El grupo 003 va del lunes 12 al viernes 16/10 (sesión del 23/10/2026: de lunes a viernes), con los días 1 y 2 capturados
-F4='2026-10-16 10:00-06'
+F4='2026-12-11 10:00-06'
 INS="(SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00021' AND i.activa)"
 ASISTE="INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por) SELECT $INS, d, true, 'preparacion' FROM generate_series(3, 5) d;"
-EXAMEN="INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES ($INS, '2026-10-16', 9.0, current_setting('apd.usuario'));"
+EXAMEN="INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES ($INS, '2026-12-11', 9.0, current_setting('apd.usuario'));"
 BAJA21="UPDATE apd.inscripcion SET activa = false, motivo_baja = 'Baja solicitada' WHERE id = $INS;"
 FALTA="UPDATE apd.asistencia SET asistio = false, capturada_por = current_setting('apd.usuario') WHERE inscripcion_id = $INS AND dia = 5;"
 REGLA_EXAMEN="SELECT NOT EXISTS (SELECT 1 FROM apd.examen e JOIN apd.inscripcion i ON i.id = e.inscripcion_id
@@ -223,8 +227,8 @@ verifica "4d · A corrige el día del examen a «faltó»; B captura el examen" 
 # b) Un instructor cancela la acreditación mientras el personal entrega la credencial repuesta: o se entrega antes de la
 #    cancelación o la reposición queda cancelada, nunca repuesta después de cancelada (candado sobre la acreditación en
 #    apd.reposicion_cambio)
-F5='2026-10-14 12:00-06'
-K100="(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100')"
+F5='2026-12-09 12:00-06'
+K100="(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100')"
 PIDE="SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.acreditacion WHERE id = $K100), true);
   INSERT INTO apd.reposicion (acreditacion_id, motivo, acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256)
   VALUES ($K100, 'perdida', 'prueba/' || gen_random_uuid(), 'acta.pdf', 'application/pdf', 1000, repeat('f', 64));"

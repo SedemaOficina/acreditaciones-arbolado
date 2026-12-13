@@ -87,7 +87,7 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
     const enlaces = await pg.$$eval('.otros-grupos a', (l) => l.map((a) => a.textContent.trim()));
     const actual = await texto('[data-grupo] .grupo-nombre');
     const de006 = enlaces.find((x) => /APD-G-2026-006/.test(x)) || '';
-    comprueba(new Set(enlaces).size === enlaces.length && enlaces.every((x) => !x.startsWith(`${actual} (`)) && /APD-G-2026-006|Poda nueva · del 5 al 9 de octubre/.test(de006 || enlaces.join(' ')),
+    comprueba(new Set(enlaces).size === enlaces.length && enlaces.every((x) => !x.startsWith(`${actual} (`)) && /APD-G-2026-006|Poda nueva · del 30 de noviembre al 4 de diciembre/.test(de006 || enlaces.join(' ')),
       t(`C1-06: «Otros grupos en curso» no repite el nombre del grupo en pantalla («${de006}»)`));
   });
 
@@ -238,7 +238,7 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
     comprueba(destinos.length === 5 && destinos.some((x) => /Iztapalapa/.test(x)) && destinos.some((x) => /Comisión Federal de Electricidad/.test(x) && /APD-G-2026-021/.test(x)),
       t('Grupos programados: cada grupo que recibe lleva «Agregar personas», con su nombre (de quién es y sus fechas)'));
     comprueba((await Promise.all(['APD-G-2026-004', 'APD-G-2026-005', 'APD-G-2026-021', 'APD-G-2026-022', 'APD-G-2026-023'].map((f) => pg.locator(`[data-programados] tr[data-grupo="${f}"]`).count()))).every((n) => n === 1), t('Grupos programados: están todos los grupos que reciben'));
-    const semana26 = await texto('.arm-semana[data-lunes="2026-10-26"]');
+    const semana26 = await texto('.arm-semana[data-lunes="2026-12-21"]');
     comprueba(/APD-G-2026-005/.test(semana26) && /APD-G-2026-023/.test(semana26) && /No disponible\s*Ya hay 2 grupos/.test(semana26), t('calendario: una semana con dos grupos los nombra a los dos y ya no está disponible («Ya hay 2 grupos»)'));
     comprueba(/2 personas/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-021"]')), t('Grupos programados: el grupo de la CFE dice cuántas le faltan'));
     await pg.locator('#paso-personas .plan-persona input:checked').first().uncheck();
@@ -443,10 +443,10 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1024, 768]]) {
     agrega({ tipo_acreditacion: tipo, modalidad, estado: 'concluido', fecha_inicio: lunes, hora_entrada: '09:00:00', instructor: 'instructor.ficticio' });
   }
   for (let i = 0; i < 4; i++) agrega({ tipo_acreditacion: CURSOS[i][0], modalidad: CURSOS[i][1], estado: 'cancelado' });
-  agrega({ estado: 'confirmado', fecha_inicio: '2026-11-09', hora_entrada: '09:00:00', instructor: 'instructor.ficticio' });
-  agrega({ tipo_acreditacion: 'dictaminador', modalidad: 'nueva', estado: 'en_integracion', fecha_inicio: '2026-11-09' });
-  agrega({ estado: 'en_integracion', fecha_inicio: '2026-11-16' });
-  agrega({ tipo_acreditacion: 'poda', modalidad: 'renovacion', estado: 'en_integracion', fecha_inicio: '2026-11-25' });
+  agrega({ estado: 'confirmado', fecha_inicio: '2027-01-04', hora_entrada: '09:00:00', instructor: 'instructor.ficticio' });
+  agrega({ tipo_acreditacion: 'dictaminador', modalidad: 'nueva', estado: 'en_integracion', fecha_inicio: '2027-01-04' });
+  agrega({ estado: 'en_integracion', fecha_inicio: '2027-01-11' });
+  agrega({ tipo_acreditacion: 'poda', modalidad: 'renovacion', estado: 'en_integracion', fecha_inicio: '2027-01-20' });
   agrega({ estado: 'en_integracion' });
   agrega({ tipo_acreditacion: 'dictaminador', modalidad: 'nueva', estado: 'en_integracion' });
   const cuerpo40 = JSON.stringify(d40);
@@ -461,19 +461,19 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1024, 768]]) {
     pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
     try {
       const t0 = Date.now();
-      await pg.goto(BASE + 'grupos.html?curso=poda-nueva&mes=2026-11&paso=2');
+      await pg.goto(BASE + 'grupos.html?curso=poda-nueva&mes=2027-01&paso=2');
       await pg.waitForSelector('#paso-semana:not([hidden]) .arm-semana');
       // En escritorio los grupos programados están en su pestaña (acomodo de escritorio, parte B): ya están en la página
       await pg.waitForSelector('[data-programados] tr[data-grupo]', { state: 'attached' });
       const ms = Date.now() - t0;
       const r = await pg.evaluate(() => ({ filas: document.querySelectorAll('[data-programados] tr[data-grupo]').length, terminados: (document.querySelector('[data-terminados-titulo]') || {}).textContent,
-        semana9: document.querySelector('.arm-semana[data-lunes="2026-11-09"]').textContent.replace(/\s+/g, ' '), semana16: document.querySelector('.arm-semana[data-lunes="2026-11-16"]').textContent.replace(/\s+/g, ' '),
+        semana9: document.querySelector('.arm-semana[data-lunes="2027-01-04"]').textContent.replace(/\s+/g, ' '), semana16: document.querySelector('.arm-semana[data-lunes="2027-01-11"]').textContent.replace(/\s+/g, ' '),
         sinSemana: [...document.querySelectorAll('[data-programados] tr[data-grupo]')].filter((f) => /Sin semana/.test(f.textContent)).length,
         desborde: document.documentElement.scrollWidth > innerWidth + 1 }));
       comprueba(d40.grupo.length === 40 && r.filas === activos && r.terminados === `Grupos que ya terminaron · ${terminados}` && r.sinSemana >= 3,
         `[${tam}] grupos con 40 grupos: «Grupos programados» con los ${r.filas} activos (de ${activos}; ${r.sinSemana} sin semana) y «${r.terminados}»`);
       comprueba(/No disponible\s*Ya hay 2 grupos/.test(r.semana9) && /otro curso/.test(r.semana9) && /1 lugar libre de 2/.test(r.semana16),
-        `[${tam}] grupos con 40 grupos: la semana del 9 de noviembre (2 grupos, uno de otro curso) no está disponible y la del 16 tiene 1 lugar libre de 2`);
+        `[${tam}] grupos con 40 grupos: la semana del 4 de enero de 2027 (2 grupos, uno de otro curso) no está disponible y la del 11 tiene 1 lugar libre de 2`);
       comprueba(!r.desborde && ms < 6000 && !errores.length, `[${tam}] grupos con 40 grupos y 112 en espera: sin desborde, lista en ${ms} ms (tope 6 s)${errores.length ? `; errores: ${errores.slice(0, 2).join(' | ')}` : ''}`);
       // En escritorio, «Ya terminaron» es una pestaña que se abre desplegada (acomodo de escritorio, parte B)
       if (await pg.isVisible('#pe-terminados')) await pg.click('#pe-terminados'); else await pg.click('[data-terminados] > summary');

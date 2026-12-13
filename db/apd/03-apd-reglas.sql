@@ -215,6 +215,13 @@ BEGIN
       WHEN 'lista' THEN 'escriba las claves separadas por coma, sin espacios'
       ELSE 'no puede quedar vacío' END));
   END IF;
+  -- Preguntas y minutos del examen: al menos 1 pregunta y entre 10 y 240 minutos (configuración, bloque 5)
+  IF NEW.clave IN ('examen_poda_preguntas', 'examen_dictaminador_preguntas') AND NEW.valor::integer < 1 THEN
+    PERFORM apd.error('parametro_forma', format('%s: el examen lleva al menos 1 pregunta', OLD.nombre));
+  END IF;
+  IF NEW.clave IN ('examen_poda_minutos', 'examen_dictaminador_minutos') AND NEW.valor::integer NOT BETWEEN 10 AND 240 THEN
+    PERFORM apd.error('parametro_forma', format('%s: entre 10 y 240 minutos', OLD.nombre));
+  END IF;
   -- Las horas que van en pareja: la de inicio antes que la de fin
   par := CASE NEW.clave WHEN 'curso_hora_entrada' THEN 'curso_hora_salida' WHEN 'curso_hora_salida' THEN 'curso_hora_entrada'
                         WHEN 'cita_hora_desde' THEN 'cita_hora_hasta' WHEN 'cita_hora_hasta' THEN 'cita_hora_desde' END;
@@ -247,13 +254,27 @@ BEGIN
       format('%s → %s desde %s. %s', coalesce(OLD.pago_monto::text, 'sin monto'), coalesce(NEW.pago_monto::text, 'sin monto'),
              coalesce(NEW.pago_vigente_desde::text, '—'), coalesce(NEW.pago_fundamento, '')));
   END IF;
+  -- Los cupos de cada curso (configuración, bloque 5; decisión de Liber del 13/12/2026: nivel B): sólo la administración,
+  -- con motivo y con el acuerdo de la Gaceta que los funda, como un plazo de los lineamientos
+  IF (NEW.cupo_minimo, NEW.cupo_maximo) IS DISTINCT FROM (OLD.cupo_minimo, OLD.cupo_maximo) THEN
+    IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
+      PERFORM apd.error('cupo_curso_sin_permiso', 'Los cupos de un curso sólo los cambia el perfil de administración');
+    END IF;
+    IF btrim(apd.contexto('motivo')) = '' THEN
+      PERFORM apd.error('cupo_curso_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
+    END IF;
+    IF btrim(apd.contexto('fundamento')) = '' THEN
+      PERFORM apd.error('cupo_curso_sin_fundamento', 'Los cupos se cambian con el acuerdo publicado en la Gaceta Oficial que los funda: escríbalo');
+    END IF;
+  END IF;
   -- Duración, asistencia, calificación y cupos aplican a los grupos que se creen desde ahora: cada grupo guarda los suyos
   -- al crearse (apd.grupo_alta), así que los ya creados no cambian de reglas a la mitad (configuración, 13/12/2026)
   PERFORM apd.registrar('cambio_curso', 'curso', NEW.tipo_acreditacion || '/' || NEW.modalidad,
-    format('duración %s→%s; asistencia %s→%s; calificación %s→%s; cupo %s-%s→%s-%s; activo %s→%s',
+    concat_ws(' · ', format('duración %s→%s; asistencia %s→%s; calificación %s→%s; cupo %s-%s→%s-%s; activo %s→%s',
       OLD.dias_duracion, NEW.dias_duracion, OLD.dias_minimos_asistencia, NEW.dias_minimos_asistencia,
       OLD.calificacion_minima, NEW.calificacion_minima, OLD.cupo_minimo, OLD.cupo_maximo,
-      NEW.cupo_minimo, NEW.cupo_maximo, OLD.activo, NEW.activo));
+      NEW.cupo_minimo, NEW.cupo_maximo, OLD.activo, NEW.activo),
+      'Motivo: ' || nullif(btrim(apd.contexto('motivo')), ''), 'Fundamento: ' || nullif(btrim(apd.contexto('fundamento')), '')));
   RETURN NEW;
 END $$;
 CREATE TRIGGER curso_cambio BEFORE UPDATE ON apd.curso

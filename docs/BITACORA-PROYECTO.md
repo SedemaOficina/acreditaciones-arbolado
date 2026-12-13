@@ -2144,6 +2144,28 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Pruebas: base 508/508 y 30/30, vaciado bien, sitio completo (3,119 más las partes corregidas), examen 180, volumen 136,
   revelado 71, lector, esquemas y lint en verde.
 
+## 2026-12-13 · Bloque 123 · Configuración, bloque 5: cupos de cada curso y preguntas y minutos del examen
+
+- Liber eligió en tarjeta «Sí, en un bloque 5» y confirmó «Sí, nivel C cerrado»; dejó pendiente la prórroga de la corrección (P222).
+- **Base:** `apd.curso_cambio` pide, para cambiar `cupo_minimo` o `cupo_maximo`, perfil de administración
+  (`cupo_curso_sin_permiso`), motivo (`cupo_curso_sin_motivo`) y fundamento (`cupo_curso_sin_fundamento`); la bitácora
+  `cambio_curso` los guarda. Cuatro parámetros del nivel B en el apartado del examen: preguntas y minutos de poda y de
+  dictaminador (10 y 60, de prueba); `apd.parametro_cambio` exige al menos 1 pregunta y de 10 a 240 minutos.
+- **Pantalla:** «Configuración» suma «Cupos de cada curso» (los cuatro cursos con su cupo e historial; «Cambiar» sólo para
+  administración, con mínimo, máximo, motivo y fundamento) y el apartado «Examen» muestra preguntas y minutos.
+  `APD.examenDe(datos, tipo)` los lee; el pase de lista genera el código con ellos (`examen-grupo.js`,
+  `examen-servidor.js`) y «Aplicar el examen» los muestra. En la prueba no pasan de las 10 preguntas del banco ficticio.
+- **Pruebas:** `probar-reglas` 519 (casos de cupos y examen); concurrencia 30 (el escenario de cupo cambia el curso como
+  administración); `probar-esquemas` con `config-cupo-curso`; `probar-sitio` con `SOLO=configuracion5`; la administración
+  cambia 37 valores.
+- **Quien firma la credencial:** `credencial_firmante_nombre` y `credencial_firmante_cargo` (nivel B, «[pendiente]»);
+  `APD.firmante(datos)` da { nombre, cargo } o null mientras falten. Los lee la pantalla de emitir la credencial (P203,
+  otro hilo). La NADF-001, num. 5.5 f), pide a la persona titular de la Secretaría: si firma otra, citar el acuerdo
+  delegatorio. Las cuentas del personal siguen en el acceso del SIA (P27). «Configuración», en «Sede e informes», dice
+  con quién sale firmada la credencial o que falta el nombre o el cargo.
+- **Fuera:** duración, asistencia y calificación mínima de cada curso siguen sin pantalla (se cambian en la base con
+  bitácora, sin pedir perfil ni motivo): proponerlas como nivel B si Liber lo quiere.
+
 ## 2026-12-13 · Bloque 124 · «Grupos» sólo ofrece el curso del trámite (PR #42)
 
 - Reporte de Liber (13/12): en el paso 7 del recorrido («Arma un grupo con ella»), «Grupos» ofrecía los cuatro cursos
@@ -2157,6 +2179,95 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   los cuatro cursos.
 - Numeración: el 123 lo usa el PR #43 (configuración de cursos y examen).
 - Pruebas: nueva SOLO=tramite (22), recorrido 108, grupos 336, lint; CI en verde.
+
+## 2026-12-13 · Bloque 120 · Mundo de prueba al 9/12/2026 y documentos del trámite para el ensayo
+
+Liber (13/12/2026): los datos de prueba se sentían atrasados (citas de octubre con el calendario en diciembre) y quería
+un ensayo de punta a punta en el que viera salir los documentos, «todos los documentos».
+
+- **Fecha del mundo de prueba (decisión de Liber, tarjeta del 13/12):** `CORTE` pasa de 2026-10-14 a 2026-12-09, ocho
+  semanas exactas, para conservar los días de la semana (curso y examen de lunes a viernes, citas en día hábil). Se movieron
+  56 días todas las fechas de `ficticios.mjs` y las de las pruebas que dependen de ellas (`probar-reglas.mjs`,
+  `probar-concurrencia.sh`, `probar-sitio.mjs`), en sus tres formas (2026-10-14, 14/10/2026 y «del 12 al 16 de octubre»).
+  No se tocaron las fechas de decisiones, auditorías ni publicaciones (Gaceta, Norma), ni las pruebas de formato de
+  fecha, que usan fechas propias. Dos números del registro anterior cambian de año porque su emisión pasa a 2026:
+  PD-2025-K100 → PD-2026-K100 y PD-2025-K104 → PD-2026-K104. Las citas pendientes quedan del 15 al 17/12 y el grupo por
+  confirmar, del 21 al 25/12. Para volver a ponerlo al día basta repetir lo mismo con otro múltiplo de 7.
+- **APD-G-2026-006 se queda «en curso»:** parecía un estado que no cuadraba (examen presentado y todas las
+  calificaciones), pero es el grupo que terminó y nadie ha cerrado («Terminó el … · falta cerrarlo», P124); las pruebas
+  de asistencia cerrada y del examen del quinto día dependen de él. No se cambia.
+- **Documentos del trámite (`documento.html`, `app/documentos.js`, `app/documentos.css`):** 12 documentos con membrete,
+  la franja «Versión de prueba · sin validez oficial» y «Imprimir o guardar como PDF»: acuse de la solicitud,
+  observaciones, rechazo o cierre, cita de cotejo con los datos de pago, factura (muestra: la real la emite el sistema de
+  facturación y el personal carga su PDF), aviso del grupo, resultado de la evaluación, credencial (art. 14 y Anexo 3 del
+  anteproyecto 0.11, tamaño tarjeta, con código QR), comprobante de recepción (art. 46), resolución de cancelación (modelo
+  para la Dirección Jurídica), lista de asistencia y carátula del expediente (estas dos, sólo del personal). La persona
+  ve sólo los de sus trámites. Citas verificadas contra el texto vigente: art. 111 de la Ley Ambiental de la Ciudad de
+  México y numeral 5.5 de la NADF-001-RNAT-2015; el nombre de la persona titular queda como pendiente visible.
+- **Código QR:** qrcode-generator 2.0.4 (MIT, npm) en `sitio/terceros/` (fuera de `sitio/vendor/`, que reescribe
+  `construir-sitio.mjs`). El código abre `verificar.html?numero=…`, que ahora verifica solo con el número de la dirección;
+  se comprobó leyendo el código de la captura con jsQR.
+- **Enlaces:** «Documentos de esta solicitud» y «Credencial y comprobante de recepción» en «Mis trámites»; «Documentos de
+  la acreditación» y «Lista de asistencia para imprimir» en las fichas del personal; los pasos 6 y 14 del recorrido los
+  mencionan.
+- **Datos reales en el ensayo:** el recorrido guarda todo en el navegador (nada sube al repositorio ni a GitHub Pages) y
+  caduca a los 7 días; los documentos salen con lo que se capture ahí. No se agregan datos reales a `ficticios.mjs`.
+- **Pendientes para Liber (sin resolver aquí):** el nombre de la persona titular que firma la credencial; P203 (pantalla
+  del personal para emitir y entregar la credencial: hoy el recorrido la simula); la redacción final de las leyendas de la
+  credencial y del modelo de cancelación con la Dirección Jurídica.
+- **Verificado** (rebasado sobre la 0.80, main cef1db4; antes de la 0.79 se había hecho lo mismo): `probar-base` 508 de 508
+  casos, 30 de 30 escenarios, respaldo y vaciado; `probar-sitio` 3,138 comprobaciones con axe-core 4.13.0, correctas salvo
+  una del visor de PDF (`RenderingCancelledException` en la consola de «Revisar» en escritorio) que no se repitió al volver a
+  correr esa parte (421 de 421; como P220, intermitente); `probar-revelado` 71, `probar-examen` 169, `volumen` 136,
+  `probar-lector`, `probar-esquemas`, `lint` y pendientes sin fallas. Capturas de los 12 documentos a 1280 y 390 px sin
+  errores en la consola ni desborde; la credencial y la cita salen en PDF de una hoja.
+- **Ajustes de las pruebas:** las fechas escritas dentro de expresiones (`16\/10\/2026`) y el reloj fijo de «fuera de la
+  prueba»; las pruebas de formato de fecha conservan sus fechas propias; el clasificador de formas de fecha reconoce el
+  nombre del grupo aunque el texto de la celda siga pegado («…4 de diciembreAPD-G-…»); los pasos 2 y 4 de «Grupos» en
+  teléfono miden 5.85 y 5.24 pantallas (antes 5.75 y 5.21) porque los nombres de grupo cruzan de mes; «Lista de asistencia
+  para imprimir» no aparece en la ficha de sólo consulta del directivo.
+- **Quién firma la credencial (13/12/2026):** Liber: probablemente la persona titular de la Dirección de Infraestructura
+  Verde, pero el cargo cambia. La credencial lee `credencial_firmante_nombre` y `credencial_firmante_cargo` (los agrega
+  la PR #43 de configuración, nivel B, con «[pendiente]»; si existe `APD.firmante`, lo usa). Mientras alguno siga
+  pendiente o no exista, el cargo de la NADF-001-RNAT-2015 (num. 5.5) y el marcador visible. Prueba `SOLO=documentos`
+  (10). Queda propuesto que cada credencial guarde el nombre y el cargo con que se emitió.
+- **Al rebasar sobre la 0.80** se movieron también 8 semanas las pruebas nuevas de configuración y facturación
+  (`probar-reglas`: el calendario de días inhábiles, el tope de meses, la continuidad del art. 18, la lectura del XML de la
+  factura, los ajustes de cupo; `probar-sitio`: el calendario de la configuración). Las fechas de la continuidad del
+  art. 18 se movieron todas juntas para conservar los 30 y 31 días entre una poda y la siguiente.
+- **Verificado** (sobre la 0.79, main ac4e0f6): `probar-base` 446 de 446 casos, 30 de 30 escenarios y la exportación
+  igual a la guardada; `probar-sitio` 3,011 comprobaciones con axe-core 4.13.0, todas correctas; `probar-revelado` 70,
+  `probar-examen` 180, `volumen` 136 (sus fechas también se movieron 8 semanas), `probar-lector` y `lint` sin fallas.
+  Capturas de los 12 documentos a 1280 y 390 px sin errores en la consola ni desborde; la credencial y la cita salen en
+  PDF de una hoja. Ajustes de las pruebas: las fechas escritas dentro de expresiones (`16\/10\/2026`) y el reloj fijo de
+  «fuera de la prueba»; las pruebas de formato de fecha conservan sus fechas propias; el clasificador de formas de fecha
+  reconoce el nombre del grupo aunque el texto de la celda siga pegado («…4 de diciembreAPD-G-…»); el paso 2 de «Grupos»
+  en teléfono mide 5.79 pantallas (antes 5.70) porque los nombres de grupo cruzan de mes; «Lista de asistencia para
+  imprimir» no aparece en la ficha de sólo consulta del directivo.
+
+## 2026-12-13 · Bloque 125 · Entregar la credencial (P203)
+
+Liber (13/12/2026, tarjeta «¿Hacemos ya la pantalla para emitir y entregar la credencial?»): «Sí, en otro PR». Claude
+recomendaba esperar al estándar 1.8.0; Liber prefirió hacerla ya. Rama `entregar-credencial`, sobre la #39 (mundo de prueba
+al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del #42.
+
+- **«Entregar la credencial» (`entregar.html`, `app/entregar.js`, `app/config-entregar.js`):** el día del examen, a quien
+  aprobó (decisiones del 14/10 y del 17/10/2026). Cada parte aparece cuando se cumple la anterior: (1) comprobar la
+  identidad con la identificación oficial (casilla obligatoria) y emitir; (2) tomar la fotografía de la credencial (JPG o
+  PNG, hasta 5 MB); (3) imprimir la credencial, que ya lleva esa fotografía, y el comprobante de recepción; cargar el
+  comprobante firmado; (4) queda el resumen de la entrega. Si la persona no aprobó, la acreditación está cancelada o ya
+  se entregó, la pantalla lo dice y no ofrece formularios. El directivo sólo consulta (P201).
+- **De dónde se llega:** «Acreditaciones» → «Credenciales por entregar» (aprobadas por emitir y emitidas por entregar,
+  por fecha de examen; oculta para el directivo) y «Entregar la credencial» en la ficha de una acreditación del sistema
+  aún no entregada.
+- **Versión de prueba (`archivos-prueba.js`):** eventos «emitir» (emite sin entregar) y «entregada» (exige la fotografía y
+  el comprobante guardados en este navegador con el folio `entrega:<número>`, no antes del día de emisión). Son las mismas
+  reglas que ya tenía la base (`entrega_al_emitir`, `sin_foto_credencial`, `sin_acuse_entrega`); el evento «emitida» del
+  recorrido (emite y entrega de un golpe) se queda como atajo del paso 14, que ahora remite a esta pantalla.
+- **Queda para después:** con la facturación unida (#34), no entregar mientras haya saldo de parcialidades (decisión del
+  11/12/2026). El nombre de la persona titular de la credencial sigue como marcador visible (decisión del 13/12).
+- **Verificado:** `SOLO=entrega` 50 comprobaciones (teléfono y escritorio, con axe, sin desborde, sin errores en la
+  consola); la política de contenido cuenta 26 páginas.
 
 ## 2026-12-13 · Bloque 127 · Facturación, bloque 3: perfil «Facturación», su bandeja y la credencial repuesta con XML
 
@@ -2189,3 +2300,7 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   distinto, ahora en «Cargar la factura»).
 - Pendiente P219: quedan las parcialidades con complementos de pago (4), el folio del trámite en la factura (5) y la
   consulta ante el SAT (6), y que Finanzas confirme el RFC emisor. Sin cambio en los lineamientos (detalle operativo).
+- **Al poner al día con la 0.81** (mundo de prueba al 9/12/2026, «Entregar la credencial», bloque 5 de configuración): la
+  persona «por facturar» y las fechas de las pruebas nuevas se movieron 8 semanas; la política de contenido cuenta 29
+  páginas; la hoja «Factura de la cuota (muestra)» de los documentos del trámite lee la factura ligada (`factura_id`) en
+  lugar de los campos que la solicitud ya no tiene, por lo que vuelve a aparecer. `probar-base` 529 de 529 y 30 de 30.
