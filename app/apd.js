@@ -1145,6 +1145,9 @@
   function reglaFactura(datos, s, x) {
     const GENERICO = 'XAXX010101000';
     const facturas = datos.factura || [];
+    // La emite la Secretaría (decisión de Liber del 13/12/2026): su RFC es un parámetro; vacío, no se revisa
+    const emisora = String(parametroTexto(datos, 'factura_rfc_emisor') || '').trim().toUpperCase();
+    if (emisora && x.rfc_emisor !== emisora) return { error: `La factura no la emitió la Secretaría: el XML trae el RFC emisor ${x.rfc_emisor} y se espera ${emisora}.` };
     const ya = facturas.find((f) => f.folio_fiscal === x.folio_fiscal);
     if (!ya && (datos.reposicion || []).some((r) => String(r.factura_folio_fiscal || '').toUpperCase() === x.folio_fiscal)) {
       return { error: 'Ese folio fiscal ya está registrado en una reposición de credencial: revise la factura.' };
