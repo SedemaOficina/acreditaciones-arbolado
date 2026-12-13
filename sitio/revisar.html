@@ -525,19 +525,25 @@
         <h3 class="visor-titulo" id="visor-titulo" data-visor-titulo>Documento</h3>
         <p class="visor-archivo mono" data-visor-archivo></p>
       </div>
+      <!-- Abrir en otra pestaña, como icono junto al título (pedido de Liber del 13/12/2026: la barra estorbaba) -->
+      <a class="visor-abrir visor-icono" data-visor-abrir href="#" target="_blank" rel="noopener" title="Abrir en otra pestaña"><svg class="icono" aria-hidden="true"><use href="#i-externo"></use></svg><span class="solo-lector">Abrir en otra pestaña (se abre en otra pestaña)</span></a>
       <button type="button" class="btn-enlace visor-cerrar" data-visor-accion="cerrar">Cerrar</button>
     </div>
-    <div class="visor-barra" role="toolbar" aria-label="Herramientas del visor">
-      <button type="button" class="btn btn-secundario btn-chico" data-visor-accion="alejar" aria-label="Alejar"><span class="visor-paso" aria-hidden="true">−</span></button>
-      <output class="visor-zoom" data-visor-zoom aria-live="polite">100 %</output>
-      <button type="button" class="btn btn-secundario btn-chico" data-visor-accion="acercar" aria-label="Acercar"><span class="visor-paso" aria-hidden="true">+</span></button>
-      <button type="button" class="btn btn-secundario btn-chico" data-visor-accion="ajustar">Ajustar al ancho</button>
-      <button type="button" class="btn btn-secundario btn-chico" data-visor-accion="girar">Girar</button>
-      <a class="btn-enlace visor-abrir" data-visor-abrir href="#" target="_blank" rel="noopener">Abrir en otra pestaña<svg class="icono icono-sm" aria-hidden="true"><use href="#i-externo"></use></svg><span class="solo-lector"> (se abre en otra pestaña)</span></a>
-    </div>
-    <p class="visor-pagina" data-visor-pagina aria-live="polite"></p>
     <p class="aviso visor-aviso" data-visor-aviso hidden></p>
-    <div class="visor-hojas" data-visor-hojas tabindex="0" aria-label="Hojas del documento"></div>
+    <!-- Las hojas con sus controles encima, arriba al centro (pedido de Liber del 13/12/2026): alejar, acercar, girar y la
+         hoja en la que se va. Sin «Ajustar al ancho»: el documento se abre ya al ancho (100 %). -->
+    <div class="visor-marco-hojas">
+      <div class="visor-hojas" data-visor-hojas tabindex="0" aria-label="Hojas del documento"></div>
+      <div class="visor-barra visor-flotante" role="toolbar" aria-label="Herramientas del visor">
+        <button type="button" class="visor-icono" data-visor-accion="alejar" aria-label="Alejar" title="Alejar"><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <output class="visor-zoom" data-visor-zoom aria-live="polite">100 %</output>
+        <button type="button" class="visor-icono" data-visor-accion="acercar" aria-label="Acercar" title="Acercar"><svg class="icono" aria-hidden="true"><use href="#i-mas"></use></svg></button>
+        <span class="visor-separa" aria-hidden="true"></span>
+        <button type="button" class="visor-icono" data-visor-accion="girar" aria-label="Girar" title="Girar"><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+        <span class="visor-separa" aria-hidden="true"></span>
+        <p class="visor-pagina" data-visor-pagina aria-live="polite"></p>
+      </div>
+    </div>
     <p class="visor-nota pendiente" data-visor-nota hidden></p>
   </dialog>
   <!-- Escritorio: en «Resultado» y «Fecha de la cita» el visor se cierra y su columna muestra lo decidido en cada
