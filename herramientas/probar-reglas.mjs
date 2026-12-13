@@ -489,6 +489,33 @@ const casos = [
      DO $$ BEGIN ASSERT (SELECT sede FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000013') = 'Vivero Nezahualcóyotl'; END $$;`],
   ['Los cupos de un grupo creado no cambian', { sqlstate: '42501' }, null, `
      UPDATE apd.grupo SET cupo_minimo = 1 WHERE id = ${GRUPO_INTEGRACION};`],
+  // Configuración (13/12/2026): las reglas del curso quedan con el grupo al crearlo; un cambio del curso aplica a los grupos
+  // nuevos y no a los ya creados (lineamientos, arts. 8 y 37)
+  ['Un grupo nuevo copia la duración, la asistencia y la calificación del curso; los ya creados conservan las suyas', 'ok', null, `
+     UPDATE apd.curso SET dias_duracion = 3, dias_minimos_asistencia = 2, calificacion_minima = 9 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';
+     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000014', 'poda', 'nueva', 'combinado');
+     DO $$ BEGIN
+       ASSERT (SELECT (dias_duracion, dias_minimos_asistencia, calificacion_minima) FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000014')
+            = (3::smallint, 2::smallint, 9.0::numeric(3,1));
+       ASSERT (SELECT (dias_duracion, dias_minimos_asistencia, calificacion_minima) FROM apd.grupo WHERE id = ${GRUPO_INTEGRACION})
+            = (5::smallint, 4::smallint, 7.0::numeric(3,1));
+     END $$;`],
+  ['Las reglas de un grupo creado no cambian', { sqlstate: '42501' }, null, `
+     UPDATE apd.grupo SET calificacion_minima = 6 WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Cambiar el curso con un grupo en marcha no le cambia el día del examen, la asistencia ni la calificación mínima', 'ok', '2026-10-16 20:00', `
+     -- Con las del curso nuevo (3 días, los 3 obligatorios, 9.0), el examen del 16/10 sería el día 5 de un curso de 3, nadie
+     -- tendría derecho y un 8 reprobaría. El grupo conserva las suyas: 5 días, 4 de asistencia y 7.0
+     UPDATE apd.curso SET dias_duracion = 3, dias_minimos_asistencia = 3, calificacion_minima = 9 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';
+     INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
+     SELECT i.id, d, true, 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa;
+     CREATE TEMP TABLE caso AS SELECT i.id, i.solicitud_id FROM apd.inscripcion i
+      WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa
+        AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) = 4 LIMIT 1;
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) SELECT id, '2026-10-16', 8, 'i' FROM caso;
+     DO $$ BEGIN
+       ASSERT (SELECT count(*) FROM caso) = 1;
+       ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT solicitud_id FROM caso)) = 'aprobada';
+     END $$;`],
   ['No se inscribe a alguien de otro curso', { codigo: 'otro_curso' }, null, `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES (${LISTA_DICT}, ${GRUPO_INTEGRACION});`],
   ['Un grupo específico sólo admite a su organización', { codigo: 'otra_organizacion' }, null, `
@@ -1513,7 +1540,7 @@ const casos = [
      ASSERT apd.suma_dias_habiles('2026-10-14', 10) = '2026-10-28';
      ASSERT apd.suma_dias_habiles('2026-10-16', 1) = '2026-10-19';
      ASSERT apd.dias_habiles_entre('2026-10-16', '2026-10-19') = 1;
-     ASSERT NOT EXISTS (SELECT 1 FROM apd.grupo g JOIN apd.curso c USING (tipo_acreditacion, modalidad), generate_series(g.fecha_inicio, g.fecha_inicio + c.dias_duracion - 1, interval '1 day') d
+     ASSERT NOT EXISTS (SELECT 1 FROM apd.grupo g, generate_series(g.fecha_inicio, g.fecha_inicio + g.dias_duracion - 1, interval '1 day') d
                          WHERE g.fecha_inicio IS NOT NULL AND NOT apd.es_habil(d::date));
      ASSERT NOT EXISTS (SELECT 1 FROM apd.cita WHERE NOT apd.es_habil((programada_en AT TIME ZONE 'America/Mexico_City')::date)); END $$;`],
   // Grupos al mismo tiempo (P149): como máximo 2, de cualquier curso
