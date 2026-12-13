@@ -376,7 +376,7 @@
      entrada del historial con el paso 1 y conserva su número; al recuperar el borrador abre el paso con una entrada
      NUEVA, y al descartarlo deja atrás las entradas de antes. Cada «Atrás» ya no cambiaba nada una vez (Documentos →
      Trámite → Trámite). Mientras el estándar lo corrige: se lee la entrada antes de que el estándar la reescriba (este
-     archivo corre antes de DOMContentLoaded); al recuperar, la entrada nueva sustituye a la recargada, y al descartar se
+     archivo corre antes de DOMContentLoaded); al recuperar, la entrada nueva sustituye a la recargada (con su número), y al descartar se
      regresa a la primera entrada del formulario, que es su primer paso. */
   const entradaAlCargar = ((st) => (st && st.formkitForm === form.id && Number.isInteger(st.formkitEntrada) ? st.formkitEntrada : 0))(history.state);
   function rodeaHistorialDelBorrador(franjaDelBorrador) {
@@ -388,7 +388,14 @@
       pendiente = false;
       if (a.dataset.borrador === 'recuperar') {
         const push = history.pushState;
-        history.pushState = function (estado, titulo, url) { history.pushState = push; return history.replaceState(estado, titulo, url); };
+        /* La entrada sustituida conserva su número; el módulo de pasos se pone al día con él como cuando llega con «Atrás»
+           (si no, el acuse calculaba mal cuántas entradas regresar y «Atrás» se pasaba de «Mis trámites»). */
+        history.pushState = function (estado, titulo, url) {
+          history.pushState = push;
+          const corregido = { ...estado, formkitEntrada: entradaAlCargar };
+          history.replaceState(corregido, titulo, url);
+          window.dispatchEvent(new PopStateEvent('popstate', { state: corregido }));
+        };
         setTimeout(() => { history.pushState = push; }, 0);
       } else setTimeout(() => history.go(-entradaAlCargar), 0);
     }, true);
