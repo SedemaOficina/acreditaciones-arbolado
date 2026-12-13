@@ -197,7 +197,7 @@
       ['capacitacion.html?perfil=directivo', 'Grupos (consulta del directivo)']]],
     ['Salón de cómputo', [['examen.html', 'Examen en línea']]]
   ];
-  const NOMBRES = Object.assign({ 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo', 'corregir.html': 'Cargar el documento correcto', 'programar.html': 'Programar un curso (lleva a Grupos)', 'grupo.html': 'Un grupo' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
+  const NOMBRES = Object.assign({ 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo', 'corregir.html': 'Cargar el documento correcto', 'programar.html': 'Programar un curso (lleva a Grupos)', 'grupo.html': 'Un grupo', 'acreditaciones.html': 'Acreditaciones', 'acreditacion.html': 'Una acreditación' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
   const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'programar.html', 'grupo.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html'];
   const LLENA = ['cuenta.html', 'solicitud.html', 'verificar.html'];           // «Llenar con datos ficticios»
   const ENVIO = ['cuenta.html', 'datos.html', 'entrar.html', 'solicitud.html']; // aceptan ?simular= (config-*.js)
@@ -594,6 +594,15 @@
       abre.addEventListener('click', () => dialogo.showModal());
       const pie = document.querySelector('footer') || document.body;
       pie.append(abre, dialogo);
+      // B1-01 (auditoría del 12/12): la barra de pasos reserva a la derecha lo que de verdad ocupa el botón fijo, medido
+      // (con zoom o con letra más grande, el botón es más ancho que la reserva fija de antes)
+      const reserva = () => {
+        const r = abre.getBoundingClientRect();
+        if (r.width) document.documentElement.style.setProperty('--reserva-menu-pruebas', `${Math.ceil(window.innerWidth - r.left) + 8}px`);
+      };
+      reserva();
+      window.addEventListener('resize', reserva);
+      if (window.ResizeObserver) new ResizeObserver(reserva).observe(abre);
     }).catch(() => { /* sin datos: no hay menú */ });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();

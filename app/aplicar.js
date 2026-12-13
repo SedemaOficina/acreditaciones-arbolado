@@ -62,7 +62,7 @@
         const ajeno = todosEnCurso.some((x) => x.folio === pedido);
         $('[data-sin-grupo-texto]').textContent = ajeno ? 'Este grupo lo da otra persona: sólo puede aplicar el examen en sus grupos.'
           : existe ? `El grupo ${pedido} no está en curso: el examen se aplica el último día de un curso en marcha.`
-            : `No hay un grupo con el folio ${pedido}.`;
+            : APD.pareceClave(pedido) ? `No hay un grupo con el folio ${pedido}.` : 'El enlace no trae un folio de grupo válido.';
         $('[data-mis-grupos]').replaceChildren(...enCurso.map((x) => el('li', {}, [el('a', { href: `aplicar.html?folio=${encodeURIComponent(x.folio)}`,
           texto: `${APD.nombreGrupo(x, datos)} · ${x.folio} · examen el ${APD.fechaCorta(G.fechaExamen(datos, x))}` })])));
         $('[data-mis-grupos-titulo]').hidden = !enCurso.length;

@@ -371,9 +371,14 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
    muestra sólo en teléfono, donde sustituye a las etiquetas. Lo dice también el botón del paso (es aria-hidden). */
 @media (min-width: 760px) {
   .barra-paso-visible .pasos-actual { display: block; }
-  /* Versión de prueba: el último paso no queda debajo del botón fijo «Menú de pruebas» cuando la barra está al pie de
-     la ventana (como «Así quedaría» de «Programar»; auditar-sitio, encimado) */
-  .modo-pruebas .barra-paso-visible { padding-inline-end: calc(var(--ancho-boton-min) + var(--e-6)); }
+}
+/* Versión de prueba: el último paso no queda debajo del botón fijo «Menú de pruebas» cuando la barra está al pie de
+   la ventana (como «Así quedaría» de «Programar»; auditar-sitio, encimado). Desde 600 px, para que valga también en
+   tableta y con zoom de 200 %, con lo que mide el botón de verdad (app/pruebas.js; auditoría del 12/12, B1-01). */
+@media (min-width: 600px) {
+  .modo-pruebas .barra-paso-visible { padding-inline-end: var(--reserva-menu-pruebas, calc(var(--ancho-boton-min) + var(--e-6))); }
+  /* Con la reserva, una barra de muchos pasos (hasta diez) puede no caber: se desplaza dentro de la barra, como en teléfono */
+  .modo-pruebas .barra-pasos-larga .pasos { overflow-x: auto; }
 }
 /* Muchos pasos en teléfono (la revisión de un dictaminador lleva hasta diez): cada uno conserva su objetivo de 44 px y
    la lista se desplaza dentro de la barra, no la página */
