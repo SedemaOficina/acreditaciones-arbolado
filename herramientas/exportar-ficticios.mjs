@@ -29,6 +29,7 @@ const TABLAS = {
   parametro: 'clave',
   curso: 'tipo_acreditacion, modalidad',
   cuota: 'clave',
+  dia_inhabil: 'fecha',
   requisito: 'clave',
   requisito_curso: 'tipo_acreditacion, modalidad, orden',
   organizacion: 'nombre',
@@ -49,7 +50,7 @@ const TABLAS = {
   bitacora: 'fecha, accion, entidad_id'
 };
 // Se omiten la contraseña (nunca sale) y las fechas de instalación de los catálogos (cambian en cada carga)
-const OMITIR = { solicitante: ['contrasena_hash'], parametro: ['actualizado_en'], curso: ['actualizado_en'], cuota: ['actualizado_en'] };
+const OMITIR = { solicitante: ['contrasena_hash'], parametro: ['actualizado_en'], curso: ['actualizado_en'], cuota: ['actualizado_en'], dia_inhabil: ['actualizado_en', 'registrado_por'] };
 
 const partes = Object.entries(TABLAS).map(([tabla, orden]) => {
   const fila = OMITIR[tabla] ? `to_jsonb(t) - ${OMITIR[tabla].map((c) => `'${c}'`).join(' - ')}` : 'to_jsonb(t)';

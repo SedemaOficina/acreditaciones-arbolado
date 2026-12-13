@@ -10,6 +10,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`parametro`](#parametro) — Valores que gobiernan reglas del sistema y que la administración puede cambiar sin programar. Cada cambio queda en la bitácora.
 - [`curso`](#curso) — Los cuatro cursos: tipo de acreditación por modalidad. Guarda duración, asistencia mínima, calificación mínima y cupos vigentes; un grupo copia los cupos al crearse.
 - [`cuota`](#cuota) — Cuotas que no son de un curso: hoy, la reposición de la credencial (P140, sesión de trabajo del 23/10/2026). Como el pago de cada curso: el monto lo actualiza el personal con la publicación que lo fija y desde cuándo aplica (cambia cada año); cada cambio queda en la bitácora.
+- [`dia_inhabil`](#dia_inhabil) — Días inhábiles además de los sábados y domingos (lineamientos, art. 7: los del art. 71 de la Ley de Procedimiento Administrativo de la Ciudad de México y los que determine la Secretaría por acuerdo publicado en la Gaceta). No se cuentan en los plazos en días hábiles ni se programan en ellos citas ni cursos (apd.es_habil). Lo que ya estaba notificado no se mueve solo (art. 8). Configuración, 13/12/2026: lo registra la administración; no se borra, se desactiva, y cada cambio queda en la bitácora.
 - [`requisito`](#requisito) — Catálogo de requisitos. Un requisito es un documento que se carga o un registro que el sistema comprueba en su propio padrón.
 - [`requisito_curso`](#requisito_curso) — Qué requisitos pide cada curso, en qué orden. Editable: agregar o quitar un documento no requiere programar.
 - [`organizacion`](#organizacion) — Catálogo de instituciones de adscripción: empresas, consultorías o particulares; dependencias de la Ciudad de México; alcaldías; dependencias federales; instituciones educativas. Sirve para agrupar la demanda; no inscribe ni paga. Las 16 alcaldías y las dependencias que el formulario ofrece por nombre (SOBSE, SEDEMA y sus Direcciones Generales, PAOT, CFE, UNAM) vienen en el catálogo inicial con su clave; las demás las agrega la base cuando una persona escribe un nombre nuevo.
@@ -39,11 +40,19 @@ Valores que gobiernan reglas del sistema y que la administración puede cambiar 
 | `clave` | `text` | Sí | Nombre del parámetro |
 | `valor` | `text` | Sí | Valor como texto; la regla que lo usa lo convierte |
 | `descripcion` | `text` | Sí | Qué regla gobierna y en qué unidad |
+| `nombre` | `text` | Sí | Cómo se llama en la pantalla «Configuración» (configuración, 13/12/2026) (por omisión: `''`) |
+| `nivel` | `text` | Sí | A, operación (la cambia la administración; capacitación, sólo horarios y lugares del curso y del examen); B, plazo o umbral de los lineamientos (sólo la administración, con el acuerdo de la Gaceta que lo funda); C, no se cambia desde la plataforma (decisiones de Liber del 13/12/2026) (por omisión: `'A'`) |
+| `tema` | `text` | Sí | Apartado de la pantalla «Configuración» en que aparece (por omisión: `'otros'`) |
+| `tipo` | `text` | Sí | Forma que exige la regla parametro_cambio: entero, hora (HH:MM), hora_opcional (HH:MM o vacía), texto o lista (claves separadas por coma) (por omisión: `'texto'`) |
 | `actualizado_en` | `timestamptz` | Sí | Último cambio (por omisión: `now()`) |
+| `actualizado_por` | `text` | Sí | Usuario del personal que hizo el último cambio (por omisión: `''`) |
 
 Restricciones e índices:
 
 - `CONSTRAINT parametro_pk PRIMARY KEY (clave)`
+- `CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C'))`
+- `CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'sistema', 'otros'))`
+- `CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'texto', 'lista'))`
 
 ## curso
 
@@ -93,6 +102,25 @@ Restricciones e índices:
 
 - `CONSTRAINT cuota_pk PRIMARY KEY (clave)`
 - `CONSTRAINT cuota_monto_ck CHECK (monto IS NULL OR (monto > 0 AND coalesce(trim(fundamento), '') <> '' AND vigente_desde IS NOT NULL))`
+
+## dia_inhabil
+
+Días inhábiles además de los sábados y domingos (lineamientos, art. 7: los del art. 71 de la Ley de Procedimiento Administrativo de la Ciudad de México y los que determine la Secretaría por acuerdo publicado en la Gaceta). No se cuentan en los plazos en días hábiles ni se programan en ellos citas ni cursos (apd.es_habil). Lo que ya estaba notificado no se mueve solo (art. 8). Configuración, 13/12/2026: lo registra la administración; no se borra, se desactiva, y cada cambio queda en la bitácora.
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `fecha` | `date` | Sí | Día inhábil |
+| `motivo` | `text` | Sí | Por qué es inhábil (por ejemplo, «Día de la Revolución» o «periodo vacacional») |
+| `fundamento` | `text` | No | Disposición o acuerdo publicado que lo declara (fecha y número de la Gaceta), si lo hay |
+| `activo` | `boolean` | Sí | false: ya no es inhábil (se registró por error o se revocó); no se borra (por omisión: `true`) |
+| `registrado_por` | `text` | Sí | Cuenta del personal (acceso) que lo registró o lo cambió por última vez; la pone la base (por omisión: `''`) |
+| `actualizado_en` | `timestamptz` | Sí | Último cambio (por omisión: `now()`) |
+
+Restricciones e índices:
+
+- `CONSTRAINT dia_inhabil_pk PRIMARY KEY (fecha)`
+- `CONSTRAINT dia_inhabil_motivo_ck CHECK (length(trim(motivo)) > 0)`
+- `CONSTRAINT dia_inhabil_entre_semana_ck CHECK (extract(isodow FROM fecha) < 6)`
 
 ## requisito
 
@@ -529,7 +557,7 @@ Grupo de un curso. Copia del curso, al crearse, los cupos, la duración, la asis
 | `integracion` | `text` | Sí | especifico (una organización; sólo instituciones de gobierno: dependencias de la Ciudad, Alcaldías y dependencias federales, ajustes del equipo del 25/10/2026) o combinado |
 | `organizacion_id` | `uuid` | No | Organización, sólo en grupos específicos |
 | `cupo_minimo` | `smallint` | Sí | Copiado del curso al crearse; lo pone la base |
-| `cupo_maximo` | `smallint` | Sí | Copiado del curso al crearse; lo pone la base |
+| `cupo_maximo` | `smallint` | Sí | Copiado del curso al crearse; lo pone la base. En integración se puede ajustar para este grupo, con motivo, entre el cupo mínimo (o las personas ya inscritas) y el máximo del curso más cupo_ajuste_maximo (decisión de Liber del 13/12/2026); queda en la bitácora |
 | `dias_duracion` | `smallint` | Sí | Días de curso; copiado del curso al crearse, lo pone la base y no cambia. El examen es el último día |
 | `dias_minimos_asistencia` | `smallint` | Sí | Días de asistencia necesarios para tener derecho a examen; copiado del curso al crearse, lo pone la base y no cambia |
 | `calificacion_minima` | `numeric(3,1)` | Sí | Calificación mínima aprobatoria, de 0 a 10; copiada del curso al crearse, la pone la base y no cambia |
@@ -537,6 +565,7 @@ Grupo de un curso. Copia del curso, al crearse, los cupos, la duración, la asis
 | `sede` | `text` | No | Instalación de la Secretaría; obligatoria para confirmar |
 | `fecha_inicio` | `date` | No | Primer día; obligatoria para confirmar |
 | `hora_entrada` | `time` | No | Hora de entrada del curso, la misma todos los días; obligatoria para confirmar. El curso es de 9:00 a 15:00 (P91, sesión de trabajo del 23/10/2026): entre curso_hora_entrada y antes de curso_hora_salida; la salida no se guarda por grupo |
+| `examen_hora` | `time` | No | Hora del examen de este grupo, el último día, cuando el área la cambia para este caso; vacía, la general (parámetro examen_hora). Entre curso_hora_entrada y antes de curso_hora_salida; la cambia, con motivo y hasta concluir el grupo, el área de Instructores y Capacitación o la administración, y queda en la bitácora (configuración, bloque 4, 13/12/2026) |
 | `estado` | `text` | Sí | en_integracion, confirmado, en_curso, concluido o cancelado (por omisión: `'en_integracion'`) |
 | `estado_desde` | `timestamptz` | Sí | Desde cuándo; lo pone la base (por omisión: `now()`) |
 | `motivo_cancelacion` | `text` | No | Obligatorio al cancelar |

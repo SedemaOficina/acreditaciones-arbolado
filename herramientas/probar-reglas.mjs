@@ -103,6 +103,12 @@ const COMO = (tipo, usuario = 'prueba.automatica') => `SELECT set_config('apd.us
 // ── Cancelación (P120) y reposición (P140), sesión de trabajo del 23/10/2026 ──
 // Perfil del personal en el acceso del SIA (P27), como lo declara el backend
 const PERFIL = (perfil) => `SELECT set_config('apd.perfil', '${perfil}', true);`;
+/* Cambia un parámetro como lo haría la pantalla «Configuración» (decisiones del 13/12/2026): la administración, con motivo
+   y, en los del nivel B, con el fundamento; después deja el contexto como estaba (sin perfil) */
+const CAMBIA = (clave, valor, fundamento = 'Acuerdo de prueba, Gaceta Oficial') => `
+     SELECT set_config('apd.perfil', 'administracion', true), set_config('apd.motivo', 'Prueba automática', true), set_config('apd.fundamento', '${fundamento}', true);
+     UPDATE apd.parametro SET valor = '${valor}' WHERE clave = '${clave}';
+     SELECT set_config('apd.perfil', '', true), set_config('apd.motivo', '', true), set_config('apd.fundamento', '', true);`;
 // PD-2025-K100: poda vigente del registro anterior, sin trámite (vence el 19/11/2026)
 const ACRED_VIGENTE = `(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100')`;
 const ACRED_CANCELADA = `(SELECT id FROM apd.acreditacion WHERE cancelada_en IS NOT NULL ORDER BY numero LIMIT 1)`;
@@ -981,12 +987,12 @@ const casos = [
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'validada', 'prueba.automatica');
      DO $$ BEGIN ASSERT (SELECT estado = 'validada_en_linea' FROM apd.solicitud WHERE id = ${S44}); END $$;`],
   ['El plazo de la cita es un parámetro editable y su cambio queda en la bitácora (P205)', 'ok', '2026-10-14 19:00', `${B0}
-     UPDATE apd.parametro SET valor = '21' WHERE clave = 'dias_habiles_cita';
+     ${CAMBIA('dias_habiles_cita', '21')}
      ${MAS(1, 'cambio_parametro')}
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND vigente;
      UPDATE apd.solicitud SET cita_en = '2026-11-12 10:00-06' WHERE id = ${S44};
      DO $$ BEGIN ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_habiles_cita') = '21'
-       AND EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_parametro' AND entidad_id = 'dias_habiles_cita' AND detalle = '20 → 21'); END $$;`],
+       AND EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_parametro' AND entidad_id = 'dias_habiles_cita' AND detalle = '20 → 21 · Motivo: Prueba automática · Fundamento: Acuerdo de prueba, Gaceta Oficial'); END $$;`],
   ['Plazos de P02 como parámetros: 20 días hábiles para la cita, 10 para revisar y 20 para corregir; ya no meses_adelanto_cita (P205, P199)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_habiles_cita') = '20';
      ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_habiles_revision') = '10';
@@ -1420,14 +1426,25 @@ const casos = [
      DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-03-06')) = '2025-05-05'; END $$;
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-03-06'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
-  ['Dictaminador: renovar dentro de la ventana de renovación tardía no corta la cuenta (sesión del 23/10)', 'ok', '2026-10-14 10:00', `
+  // Art. 18, fracc. III (decisión de Liber del 13/12/2026): más de dias_tolerancia_continuidad (30) días naturales entre el
+  // vencimiento de una y la emisión de la siguiente interrumpen la cuenta; antes, la ventana de 12 meses de renovación tardía
+  ['Dictaminador: la siguiente poda emitida hasta 30 días naturales después del vencimiento no corta la cuenta (art. 18)', 'ok', '2026-10-14 10:00', `
      SELECT set_config('apd.usuario_tipo', 'migracion', true);
      CREATE TEMP TABLE p AS SELECT ${SIN_ACRED} AS id;
+     -- vence el 03/09/2024; la siguiente, el 03/10/2024 (día 30); vence el 02/10/2025 y la siguiente es del 20/10/2025 (día 18)
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
-     VALUES ('PD-2023-K950', (SELECT id FROM p), 'poda', '2023-09-04', 'kobo'), ('PD-2025-K951', (SELECT id FROM p), 'poda', '2025-08-25', 'kobo'),
-            ('PD-2026-K952', (SELECT id FROM p), 'poda', '2026-08-24', 'kobo');
+     VALUES ('PD-2023-K950', (SELECT id FROM p), 'poda', '2023-09-04', 'kobo'), ('PD-2024-K951', (SELECT id FROM p), 'poda', '2024-10-03', 'kobo'),
+            ('PD-2025-K952', (SELECT id FROM p), 'poda', '2025-10-20', 'kobo');
      DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT id FROM p)) = '2023-09-04';
-       ASSERT apd.poda_continua_desde((SELECT id FROM p), '2025-08-20') IS NULL; END $$;`],
+       ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_tolerancia_continuidad') = '30';
+       ASSERT apd.poda_continua_desde((SELECT id FROM p), '2024-09-20') IS NULL; END $$;`],
+  ['Dictaminador: con 31 días naturales o más entre una poda y la siguiente, la cuenta vuelve a empezar (art. 18)', 'ok', '2026-10-14 10:00', `
+     SELECT set_config('apd.usuario_tipo', 'migracion', true);
+     CREATE TEMP TABLE p AS SELECT ${SIN_ACRED} AS id;
+     -- vence el 03/09/2024 y la siguiente es del 04/10/2024 (día 31): antes, dentro de la ventana de 12 meses, no cortaba
+     INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
+     VALUES ('PD-2023-K953', (SELECT id FROM p), 'poda', '2023-09-04', 'kobo'), ('PD-2024-K954', (SELECT id FROM p), 'poda', '2024-10-04', 'kobo');
+     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT id FROM p), '2025-01-10') = '2024-10-04'; END $$;`],
   // En poda no se pregunta la situación de la licenciatura: la base no la guarda; en dictaminador sigue
   ['Poda: la situación de la licenciatura no se guarda ni se pide (sesión del 23/10)', 'ok', null, `
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
@@ -1475,6 +1492,38 @@ const casos = [
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-10-28');
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-11-03');
      DO $$ BEGIN ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'grupos_simultaneos_maximo') = '2'; END $$;`],
+  // Calendario de días inhábiles (configuración, 13/12/2026; lineamientos, art. 7; P150): lo lleva la administración
+  ['Un día inhábil registrado no cuenta en los plazos en días hábiles ni admite citas de cotejo', { codigo: 'cita_en_fin_de_semana' }, '2026-10-14 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.dia_inhabil (fecha, motivo, fundamento) VALUES ('2026-10-22', 'Prueba automática', 'Gaceta de prueba');
+     DO $$ BEGIN
+       ASSERT apd.suma_dias_habiles('2026-10-21', 1) = '2026-10-23';
+       ASSERT apd.dias_habiles_entre('2026-10-21', '2026-10-23') = 1;
+       ASSERT (SELECT registrado_por FROM apd.dia_inhabil WHERE fecha = '2026-10-22') = 'prueba.automatica';
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'dia_inhabil' AND entidad_id = '2026-10-22');
+     END $$;
+     UPDATE apd.solicitud SET cita_en = '2026-10-22 10:00-06' WHERE id = ${ENVIADA};`],
+  ['Un curso no se programa en una semana con un día inhábil', { codigo: 'curso_en_fin_de_semana' }, '2026-10-14 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-11-04', 'Prueba automática');
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'nueva', 'combinado', '2026-11-02');`],
+  ['Un día inhábil desactivado vuelve a ser hábil, y el cambio queda en la bitácora', 'ok', '2026-10-14 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-10-22', 'Prueba automática');
+     UPDATE apd.dia_inhabil SET activo = false WHERE fecha = '2026-10-22';
+     DO $$ BEGIN ASSERT apd.es_habil('2026-10-22');
+       ASSERT (SELECT count(*) FROM apd.bitacora WHERE accion = 'dia_inhabil' AND entidad_id = '2026-10-22') = 2; END $$;`],
+  ['El calendario de días inhábiles sólo lo cambia el perfil de administración', { codigo: 'dia_inhabil_de_administracion' }, null, `
+     ${COMO('personal')} ${PERFIL('capacitacion')}
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-10-22', 'Prueba automática');`],
+  ['Un sábado o domingo no se registra como día inhábil (ya lo es)', { sqlstate: '23514' }, null, `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-10-24', 'Prueba automática');`],
+  ['Un día inhábil no se borra: se desactiva', { sqlstate: '42501' }, null, `
+     DELETE FROM apd.dia_inhabil;`],
+  ['El tope para el primer día de un grupo sale de meses_tope_inicio_grupo (configuración, 13/12/2026)', { codigo: 'inicio_muy_lejano' }, '2026-10-14 10:00', `
+     ${CAMBIA('meses_tope_inicio_grupo', '3')}
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2027-02-15');`],
   // Espera de grupo: 15 días (P143) y bloques sólo de gobierno local y federal
   ['La espera es prioritaria desde 15 días (P143)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_alerta_espera') = '15';
@@ -1768,22 +1817,141 @@ const casos = [
   ['Reposición: el perfil de revisión y cotejo sí revisa el acta (E1-02)', 'ok', '2026-10-14 12:00', `
      ${PERFIL('revision_cotejo')}
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
-  // E1-01: los parámetros que deciden permisos, sólo la administración
-  ['Parámetros de permisos: un perfil que no es de administración no los cambia (E1-01)', { codigo: 'parametro_de_administracion' }, null, `
+  // E1-01 y configuración (13/12/2026): los que deciden permisos y el bloqueo de la cuenta son del nivel C: nadie los
+  // cambia desde la plataforma, tampoco la administración; sólo una versión nueva, sin el contexto de una petición
+  ['Parámetros de permisos: un perfil que no es de administración no los cambia (E1-01)', { codigo: 'parametro_no_editable' }, null, `
      ${PERFIL('instructor')}
      UPDATE apd.parametro SET valor = 'instructor,directivo,consulta' WHERE clave = 'perfiles_cancelan_acreditacion';`],
-  ['Parámetros de permisos: sin perfil tampoco (E1-01)', { codigo: 'parametro_de_administracion' }, null, `
+  ['Parámetros de permisos: sin perfil tampoco (E1-01)', { codigo: 'parametro_no_editable' }, null, `
      UPDATE apd.parametro SET valor = '50' WHERE clave = 'intentos_maximos';`],
-  ['Parámetros de permisos: la persona solicitante no los cambia, aunque diga ser de administración (E1-01)', { codigo: 'parametro_de_administracion' }, null, `
+  ['Parámetros de permisos: la persona solicitante no los cambia, aunque diga ser de administración (E1-01)', { codigo: 'parametro_no_editable' }, null, `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${PERFIL('administracion')}
      UPDATE apd.parametro SET valor = '0' WHERE clave = 'minutos_bloqueo';`],
-  ['Parámetros de permisos: la administración sí los cambia, con su renglón en la bitácora (E1-01)', 'ok', null, `
-     ${PERFIL('administracion')}
+  ['Configuración, nivel C: la administración tampoco cambia los permisos desde la plataforma', { codigo: 'parametro_no_editable' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = 'directivo,consulta' WHERE clave = 'perfiles_grupos_solo_lectura';`],
+  ['Configuración, nivel C: una versión nueva (sin contexto de petición) sí lo cambia, con su renglón en la bitácora', 'ok', null, `
+     SELECT set_config('apd.usuario_tipo', '', true), set_config('apd.usuario', '', true);
      UPDATE apd.parametro SET valor = 'directivo,consulta' WHERE clave = 'perfiles_grupos_solo_lectura';
-     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_parametro' AND entidad_id = 'perfiles_grupos_solo_lectura'); END $$;`],
-  ['Parámetros que no deciden permisos: los sigue cambiando el personal (E1-01)', 'ok', null, `
-     ${PERFIL('revision_cotejo')}
+     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_parametro' AND entidad_id = 'perfiles_grupos_solo_lectura'); END $$;`, 'postgres'],
+  ['Configuración, nivel B: un perfil que no es de administración no cambia un plazo de los lineamientos', { codigo: 'parametro_sin_permiso' }, null, `
+     ${PERFIL('revision_cotejo')} SELECT set_config('apd.motivo', 'Prueba', true), set_config('apd.fundamento', 'Gaceta', true);
      UPDATE apd.parametro SET valor = '16' WHERE clave = 'dias_alerta_espera';`],
+  ['Configuración, nivel B: la administración sin el fundamento de la Gaceta no lo cambia', { codigo: 'parametro_sin_fundamento' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = '16' WHERE clave = 'dias_alerta_espera';`],
+  ['Configuración, nivel A: sin motivo no se cambia', { codigo: 'parametro_sin_motivo' }, null, `
+     ${PERFIL('administracion')}
+     UPDATE apd.parametro SET valor = 'Aula de prueba' WHERE clave = 'curso_lugar';`],
+  ['Configuración, nivel A: capacitación cambia el lugar del examen, con motivo, y queda quién y por qué', 'ok', '2026-10-14 10:00', `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Obra en el salón', true);
+     UPDATE apd.parametro SET valor = 'Aula de prueba' WHERE clave = 'examen_lugar';
+     DO $$ BEGIN ASSERT (SELECT actualizado_por = 'prueba.automatica' FROM apd.parametro WHERE clave = 'examen_lugar');
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_parametro' AND entidad_id = 'examen_lugar'
+                      AND detalle = 'Salón de cómputo del PILARES Vivero Nezahualcóyotl → Aula de prueba · Motivo: Obra en el salón'); END $$;`],
+  ['Configuración, nivel A: capacitación no cambia lo que no es del curso ni del examen (informes)', { codigo: 'parametro_sin_permiso' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = '55 0000 0000' WHERE clave = 'informes_telefono';`],
+  ['Configuración: una hora mal escrita no se acepta', { codigo: 'parametro_forma' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = '9:00' WHERE clave = 'curso_hora_entrada';`],
+  ['Configuración: un número con letras no se acepta', { codigo: 'parametro_forma' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = '12 meses' WHERE clave = 'meses_tope_inicio_grupo';`],
+  ['Configuración: la entrada del curso no puede quedar después de la salida', { codigo: 'parametro_horas' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = '16:00' WHERE clave = 'curso_hora_entrada';`],
+  ['Configuración: la hora del examen puede quedar vacía', 'ok', null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = '10:30' WHERE clave = 'examen_hora';
+     UPDATE apd.parametro SET valor = '' WHERE clave = 'examen_hora';`],
+  ['Configuración: cada parámetro tiene nombre, nivel, apartado y forma, y su valor actual cumple la forma', 'ok', null, `DO $$ BEGIN
+     ASSERT NOT EXISTS (SELECT 1 FROM apd.parametro WHERE nombre = '' OR tema = 'otros');
+     ASSERT NOT EXISTS (SELECT 1 FROM apd.parametro WHERE NOT CASE tipo WHEN 'entero' THEN valor ~ '^[0-9]{1,9}$'
+       WHEN 'hora' THEN valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' WHEN 'hora_opcional' THEN valor = '' OR valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+       WHEN 'lista' THEN valor ~ '^[a-z_]+(,[a-z_]+)*$' ELSE btrim(valor) <> '' END); END $$;`],
+  ['Configuración: la cuenta del servicio sólo cambia el valor, no el nivel', { sqlstate: '42501' }, null, `
+     UPDATE apd.parametro SET nivel = 'A' WHERE clave = 'edad_minima';`],
+  // Ajustes de un caso (configuración, bloque 4; decisión de Liber del 13/12/2026: cupo «hasta +4, en integración»)
+  ['Ajuste: el parámetro cupo_ajuste_maximo es 4 y es del nivel A', 'ok', null, `DO $$ BEGIN
+     ASSERT (SELECT valor = '4' AND nivel = 'A' AND tema = 'grupos' AND tipo = 'entero' FROM apd.parametro WHERE clave = 'cupo_ajuste_maximo'); END $$;`],
+  ['Ajuste: Capacitación sube el cupo de un grupo en integración a 29 (25 + 4), con motivo; queda en la bitácora y el curso no cambia', 'ok', null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Cinco personas de la alcaldía', true); ${B0}
+     UPDATE apd.grupo SET cupo_maximo = 29 WHERE id = ${GRUPO_INTEGRACION};
+     ${MAS(1, 'cambio_cupo')}
+     DO $$ BEGIN
+       ASSERT (SELECT cupo_maximo FROM apd.grupo WHERE id = ${GRUPO_INTEGRACION}) = 29;
+       ASSERT (SELECT c.cupo_maximo FROM apd.curso c JOIN apd.grupo g ON g.tipo_acreditacion = c.tipo_acreditacion AND g.modalidad = c.modalidad WHERE g.id = ${GRUPO_INTEGRACION}) = 25;
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_cupo' AND detalle = 'cupo máximo 25 → 29 · Motivo: Cinco personas de la alcaldía');
+     END $$;`],
+  ['Ajuste: el cupo no pasa del máximo del curso más 4', { codigo: 'cupo_fuera_de_rango' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 30 WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: el cupo no baja de las personas ya inscritas', { codigo: 'cupo_fuera_de_rango' }, '2026-10-20 10:00', `
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
+     SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 6;
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = (SELECT count(*) - 1 FROM apd.inscripcion WHERE grupo_id = ${GRUPO_INTEGRACION} AND activa) WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: el cupo no baja del mínimo', { codigo: 'cupo_fuera_de_rango' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 4 WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: bajar el cupo, con motivo, también se puede', 'ok', null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'El salón es más chico', true);
+     UPDATE apd.grupo SET cupo_maximo = 20 WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: sin motivo no se ajusta el cupo', { codigo: 'ajuste_sin_motivo' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', '   ', true);
+     UPDATE apd.grupo SET cupo_maximo = 27 WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: quien arma los grupos (cotejo) no ajusta el cupo', { codigo: 'ajuste_sin_permiso' }, null, `
+     ${PERFIL('revision_cotejo')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 27 WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: el cupo de un grupo en curso ya no cambia', { codigo: 'cupo_fuera_de_integracion' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 27 WHERE id = ${GRUPO_EN_CURSO};`],
+  ['Ajuste: el cupo mínimo sigue sin cambiar', { codigo: 'campo_inmutable' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_minimo = 3 WHERE id = ${GRUPO_INTEGRACION};`, 'postgres'],
+  ['Ajuste: con el cupo bajado a 5 el grupo se llena; al subirlo a 6, con motivo, recibe a una persona más', 'ok', '2026-10-20 10:00', `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 5 WHERE id = ${GRUPO_INTEGRACION};
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
+     SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio
+      LIMIT 5 - (SELECT count(*) FROM apd.inscripcion WHERE grupo_id = ${GRUPO_INTEGRACION} AND activa);
+     UPDATE apd.grupo SET cupo_maximo = 6 WHERE id = ${GRUPO_INTEGRACION};
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
+     SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
+     DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.inscripcion WHERE grupo_id = ${GRUPO_INTEGRACION} AND activa) = 6; END $$;`],
+  ['Ajuste: con el cupo en 5 y el grupo lleno, la sexta persona no entra', { codigo: 'cupo_maximo' }, '2026-10-20 10:00', `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 5 WHERE id = ${GRUPO_INTEGRACION};
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
+     SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio
+      LIMIT 5 - (SELECT count(*) FROM apd.inscripcion WHERE grupo_id = ${GRUPO_INTEGRACION} AND activa);
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
+     SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;`],
+  ['Ajuste: la hora del examen de un grupo en curso se cambia con motivo y queda en la bitácora', 'ok', null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Corte de luz en el salón de cómputo', true); ${B0}
+     UPDATE apd.grupo SET examen_hora = '11:30' WHERE id = ${GRUPO_EN_CURSO};
+     UPDATE apd.grupo SET examen_hora = NULL WHERE id = ${GRUPO_EN_CURSO};
+     ${MAS(2, 'cambio_hora_examen')}
+     DO $$ BEGIN
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_hora_examen' AND detalle = 'hora del examen la general → 11:30 · Motivo: Corte de luz en el salón de cómputo');
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_hora_examen' AND detalle LIKE 'hora del examen 11:30 → la general%');
+     END $$;`],
+  ['Ajuste: la hora del examen va dentro del horario del curso', { codigo: 'hora_examen_fuera_de_horario' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET examen_hora = '15:00' WHERE id = ${GRUPO_EN_CURSO};`],
+  ['Ajuste: sin motivo no cambia la hora del examen', { codigo: 'ajuste_sin_motivo' }, null, `
+     ${PERFIL('capacitacion')}
+     UPDATE apd.grupo SET examen_hora = '10:00' WHERE id = ${GRUPO_EN_CURSO};`],
+  ['Ajuste: un instructor no cambia la hora del examen', { codigo: 'ajuste_sin_permiso' }, null, `
+     ${PERFIL('instructor')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET examen_hora = '10:00' WHERE id = ${GRUPO_EN_CURSO};`],
+  ['Ajuste: la hora del examen de un grupo concluido ya no cambia', { codigo: 'grupo_cerrado' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET examen_hora = '10:00' WHERE id = (SELECT id FROM apd.grupo WHERE estado = 'concluido' ORDER BY folio LIMIT 1);`],
+  ['Ajuste: un grupo nuevo nace con la hora del examen general (vacía)', 'ok', null, `
+     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, examen_hora) VALUES ('00000000-0000-4000-a000-000000000011', 'poda', 'nueva', 'combinado', '12:00');
+     DO $$ BEGIN ASSERT (SELECT examen_hora IS NULL FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000011'); END $$;`],
   ['Reposición: el motivo (pérdida o robo) sólo cambia al corregir el acta (P140)', { codigo: 'campo_inmutable' }, '2026-10-14 12:00', `
      UPDATE apd.reposicion SET motivo = 'robo' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: la acreditación y la fecha de la solicitud no las escribe la cuenta del servicio (P140)', { sqlstate: '42501' }, '2026-10-14 12:00', `
@@ -1871,7 +2039,7 @@ const casos = [
   ['Oportunidades: el parámetro oportunidades_correccion es 2, se edita y su cambio queda en la bitácora', 'ok', null, `
      DO $$ BEGIN ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'oportunidades_correccion') = '2'; END $$;
      ${B0}
-     UPDATE apd.parametro SET valor = '3' WHERE clave = 'oportunidades_correccion';
+     ${CAMBIA('oportunidades_correccion', '3')}
      ${MAS(1, 'cambio_parametro')}`],
   ['Oportunidades: cada revisión en línea con observaciones cuenta una (ficticios: 1, 2 y 2 antes de la tercera revisión)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT apd.correcciones_usadas(id) FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'poda' ORDER BY folio LIMIT 1) = 1;
@@ -1892,7 +2060,7 @@ const casos = [
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES ((SELECT id FROM s), 'validada', 'prueba.automatica');
      DO $$ BEGIN ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT id FROM s)) = 'validada_en_linea'; END $$;`],
   ['Oportunidades: con 3 oportunidades (parámetro), la misma revisión regresa la solicitud con observaciones', 'ok', '2026-10-14 12:00', `
-     UPDATE apd.parametro SET valor = '3' WHERE clave = 'oportunidades_correccion';
+     ${CAMBIA('oportunidades_correccion', '3')}
      CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND apd.correcciones_usadas(id) = 2 ORDER BY folio LIMIT 1;
      UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Sigue sin corregirse.', revisado_por = 'prueba.automatica'
       WHERE solicitud_id = (SELECT id FROM s) AND vigente AND estado = 'pendiente';

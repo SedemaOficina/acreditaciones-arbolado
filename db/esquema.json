@@ -10,10 +10,18 @@
         { "nombre": "clave", "tipo": "text", "nulo": false, "descripcion": "Nombre del parámetro" },
         { "nombre": "valor", "tipo": "text", "nulo": false, "descripcion": "Valor como texto; la regla que lo usa lo convierte" },
         { "nombre": "descripcion", "tipo": "text", "nulo": false, "descripcion": "Qué regla gobierna y en qué unidad" },
-        { "nombre": "actualizado_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Último cambio" }
+        { "nombre": "nombre", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "Cómo se llama en la pantalla «Configuración» (configuración, 13/12/2026)" },
+        { "nombre": "nivel", "tipo": "text", "nulo": false, "defecto": "'A'", "descripcion": "A, operación (la cambia la administración; capacitación, sólo horarios y lugares del curso y del examen); B, plazo o umbral de los lineamientos (sólo la administración, con el acuerdo de la Gaceta que lo funda); C, no se cambia desde la plataforma (decisiones de Liber del 13/12/2026)" },
+        { "nombre": "tema", "tipo": "text", "nulo": false, "defecto": "'otros'", "descripcion": "Apartado de la pantalla «Configuración» en que aparece" },
+        { "nombre": "tipo", "tipo": "text", "nulo": false, "defecto": "'texto'", "descripcion": "Forma que exige la regla parametro_cambio: entero, hora (HH:MM), hora_opcional (HH:MM o vacía), texto o lista (claves separadas por coma)" },
+        { "nombre": "actualizado_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Último cambio" },
+        { "nombre": "actualizado_por", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "Usuario del personal que hizo el último cambio" }
       ],
       "restricciones": [
-        "CONSTRAINT parametro_pk PRIMARY KEY (clave)"
+        "CONSTRAINT parametro_pk PRIMARY KEY (clave)",
+        "CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C'))",
+        "CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'sistema', 'otros'))",
+        "CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'texto', 'lista'))"
       ]
     },
     {
@@ -59,6 +67,23 @@
       "restricciones": [
         "CONSTRAINT cuota_pk PRIMARY KEY (clave)",
         "CONSTRAINT cuota_monto_ck CHECK (monto IS NULL OR (monto > 0 AND coalesce(trim(fundamento), '') <> '' AND vigente_desde IS NOT NULL))"
+      ]
+    },
+    {
+      "nombre": "dia_inhabil",
+      "descripcion": "Días inhábiles además de los sábados y domingos (lineamientos, art. 7: los del art. 71 de la Ley de Procedimiento Administrativo de la Ciudad de México y los que determine la Secretaría por acuerdo publicado en la Gaceta). No se cuentan en los plazos en días hábiles ni se programan en ellos citas ni cursos (apd.es_habil). Lo que ya estaba notificado no se mueve solo (art. 8). Configuración, 13/12/2026: lo registra la administración; no se borra, se desactiva, y cada cambio queda en la bitácora.",
+      "columnas": [
+        { "nombre": "fecha", "tipo": "date", "nulo": false, "descripcion": "Día inhábil" },
+        { "nombre": "motivo", "tipo": "text", "nulo": false, "descripcion": "Por qué es inhábil (por ejemplo, «Día de la Revolución» o «periodo vacacional»)" },
+        { "nombre": "fundamento", "tipo": "text", "nulo": true, "descripcion": "Disposición o acuerdo publicado que lo declara (fecha y número de la Gaceta), si lo hay" },
+        { "nombre": "activo", "tipo": "boolean", "nulo": false, "defecto": "true", "descripcion": "false: ya no es inhábil (se registró por error o se revocó); no se borra" },
+        { "nombre": "registrado_por", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "Cuenta del personal (acceso) que lo registró o lo cambió por última vez; la pone la base" },
+        { "nombre": "actualizado_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Último cambio" }
+      ],
+      "restricciones": [
+        "CONSTRAINT dia_inhabil_pk PRIMARY KEY (fecha)",
+        "CONSTRAINT dia_inhabil_motivo_ck CHECK (length(trim(motivo)) > 0)",
+        "CONSTRAINT dia_inhabil_entre_semana_ck CHECK (extract(isodow FROM fecha) < 6)"
       ]
     },
     {
@@ -488,7 +513,7 @@
         { "nombre": "integracion", "tipo": "text", "nulo": false, "descripcion": "especifico (una organización; sólo instituciones de gobierno: dependencias de la Ciudad, Alcaldías y dependencias federales, ajustes del equipo del 25/10/2026) o combinado" },
         { "nombre": "organizacion_id", "tipo": "uuid", "nulo": true, "descripcion": "Organización, sólo en grupos específicos" },
         { "nombre": "cupo_minimo", "tipo": "smallint", "nulo": false, "descripcion": "Copiado del curso al crearse; lo pone la base" },
-        { "nombre": "cupo_maximo", "tipo": "smallint", "nulo": false, "descripcion": "Copiado del curso al crearse; lo pone la base" },
+        { "nombre": "cupo_maximo", "tipo": "smallint", "nulo": false, "descripcion": "Copiado del curso al crearse; lo pone la base. En integración se puede ajustar para este grupo, con motivo, entre el cupo mínimo (o las personas ya inscritas) y el máximo del curso más cupo_ajuste_maximo (decisión de Liber del 13/12/2026); queda en la bitácora" },
         { "nombre": "dias_duracion", "tipo": "smallint", "nulo": false, "descripcion": "Días de curso; copiado del curso al crearse, lo pone la base y no cambia. El examen es el último día" },
         { "nombre": "dias_minimos_asistencia", "tipo": "smallint", "nulo": false, "descripcion": "Días de asistencia necesarios para tener derecho a examen; copiado del curso al crearse, lo pone la base y no cambia" },
         { "nombre": "calificacion_minima", "tipo": "numeric(3,1)", "nulo": false, "descripcion": "Calificación mínima aprobatoria, de 0 a 10; copiada del curso al crearse, la pone la base y no cambia" },
@@ -496,6 +521,7 @@
         { "nombre": "sede", "tipo": "text", "nulo": true, "descripcion": "Instalación de la Secretaría; obligatoria para confirmar" },
         { "nombre": "fecha_inicio", "tipo": "date", "nulo": true, "descripcion": "Primer día; obligatoria para confirmar" },
         { "nombre": "hora_entrada", "tipo": "time", "nulo": true, "descripcion": "Hora de entrada del curso, la misma todos los días; obligatoria para confirmar. El curso es de 9:00 a 15:00 (P91, sesión de trabajo del 23/10/2026): entre curso_hora_entrada y antes de curso_hora_salida; la salida no se guarda por grupo" },
+        { "nombre": "examen_hora", "tipo": "time", "nulo": true, "descripcion": "Hora del examen de este grupo, el último día, cuando el área la cambia para este caso; vacía, la general (parámetro examen_hora). Entre curso_hora_entrada y antes de curso_hora_salida; la cambia, con motivo y hasta concluir el grupo, el área de Instructores y Capacitación o la administración, y queda en la bitácora (configuración, bloque 4, 13/12/2026)" },
         { "nombre": "estado", "tipo": "text", "nulo": false, "defecto": "'en_integracion'", "descripcion": "en_integracion, confirmado, en_curso, concluido o cancelado" },
         { "nombre": "estado_desde", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Desde cuándo; lo pone la base" },
         { "nombre": "motivo_cancelacion", "tipo": "text", "nulo": true, "descripcion": "Obligatorio al cancelar" },

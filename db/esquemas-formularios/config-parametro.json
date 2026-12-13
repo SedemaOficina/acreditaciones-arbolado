@@ -1,0 +1,80 @@
+{
+  "formulario": "config-parametro.html",
+  "generado": "2026-12-13T06:59:53.660Z",
+  "campos": {
+    "clave": {
+      "etiqueta": "clave",
+      "tipo": "auxiliar",
+      "requerido": false,
+      "sensible": false,
+      "uso": "Qué valor se cambia (apd.parametro.clave); lo pone la página según el botón.",
+      "atributos": {
+        "auxiliar": ""
+      }
+    },
+    "nivel": {
+      "etiqueta": "nivel",
+      "tipo": "auxiliar",
+      "requerido": false,
+      "sensible": false,
+      "uso": "Nivel del valor (apd.parametro.nivel): en el B se pide el fundamento; lo pone la página.",
+      "atributos": {
+        "auxiliar": ""
+      }
+    },
+    "valor": {
+      "etiqueta": "Valor nuevo",
+      "tipo": "texto",
+      "requerido": false,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "El valor nuevo (apd.parametro.valor); la base revisa su forma (apd.parametro_cambio).",
+      "atributos": {
+        "maxlength": "400"
+      },
+      "autocomplete": "off"
+    },
+    "motivo": {
+      "etiqueta": "Motivo del cambio",
+      "tipo": "textarea",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Por qué se cambia: queda en el historial (bitácora, contexto apd.motivo).",
+      "atributos": {
+        "minlength": "5",
+        "maxlength": "400"
+      },
+      "autocomplete": "off"
+    },
+    "fundamento": {
+      "etiqueta": "Fundamento",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Acuerdo publicado en la Gaceta Oficial que funda el cambio de un plazo de los lineamientos (contexto apd.fundamento).",
+      "atributos": {
+        "minlength": "5",
+        "maxlength": "300"
+      },
+      "autocomplete": "off",
+      "si": {
+        "campo": "nivel",
+        "valores": [
+          "B"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "nivel",
+          "valores": [
+            "B"
+          ]
+        }
+      ]
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

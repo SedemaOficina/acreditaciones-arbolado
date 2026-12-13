@@ -26,7 +26,8 @@
    ========================================================= */
 (function (global) {
   'use strict';
-  const LUGAR = 'Salón de cómputo del PILARES Vivero Nezahualcóyotl';
+  // Dónde se presenta: parámetro examen_lugar (configuración, 13/12/2026)
+  const lugar = (datos) => APD.lugarExamen(datos);
 
   function grupos(datos) { return datos.grupo.filter((g) => g.estado === 'en_curso' && g.fecha_inicio); }
   function curso(datos, g) { return APD.cursoDelGrupo(datos, g); }   // con las reglas que el grupo guardó al crearse
@@ -73,7 +74,7 @@
       inscripcion_id: fila.inscripcion.id, folio: fila.solicitud.folio,
       // curp: sólo para traer su fotografía en la versión de prueba (en el SIA, la API da la imagen); no se muestra
       persona: { nombre: APD.nombreCompleto(fila.persona), expediente: fila.persona.numero_expediente || '', curp: fila.persona.curp },
-      grupo: { id: g.id, folio: g.folio, examen_en: fechaExamen(datos, g), lugar: LUGAR },
+      grupo: { id: g.id, folio: g.folio, examen_en: fechaExamen(datos, g), lugar: lugar(datos) },
       tipo: g.tipo_acreditacion, modalidad: g.modalidad, minima: Number(c.calificacion_minima), por
     });
   }
@@ -97,5 +98,5 @@
     });
   }
 
-  global.APD_EXAMEN_GRUPO = { LUGAR, grupos, curso, fechaExamen, personas, pasarLista, fotoDe };
+  global.APD_EXAMEN_GRUPO = { lugar, grupos, curso, fechaExamen, personas, pasarLista, fotoDe };
 }(window));

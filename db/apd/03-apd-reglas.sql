@@ -165,17 +165,66 @@ $$;
 -- Editables por la administración (decisión: cupos 10–25 editables). Cada cambio, a la bitácora.
 
 CREATE FUNCTION apd.parametro_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  perfil text := apd.contexto('perfil');
+  motivo text := btrim(apd.contexto('motivo'));
+  fundamento text := btrim(apd.contexto('fundamento'));
+  par text;
 BEGIN
-  -- Los parámetros que deciden permisos (quién cancela, quién asigna la persona instructora, quién sólo consulta) y los
-  -- del bloqueo de la cuenta sólo los cambia el perfil de administración (auditoría 2026-12-12, E1-01)
-  IF NEW.valor IS DISTINCT FROM OLD.valor AND (NEW.clave LIKE 'perfiles\_%' OR NEW.clave IN ('intentos_maximos', 'minutos_bloqueo'))
-     AND (apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion') THEN
-    PERFORM apd.error('parametro_de_administracion', 'Este parámetro decide permisos: sólo lo cambia el perfil de administración');
+  -- La clave, el nombre, el nivel, el apartado y la forma los pone la instalación (04); la cuenta del servicio sólo
+  -- cambia el valor (05), así que basta revisar el valor
+  IF NEW.valor IS NOT DISTINCT FROM OLD.valor THEN
+    NEW.actualizado_en := OLD.actualizado_en;
+    RETURN NEW;
+  END IF;
+  -- Niveles de la configuración (decisiones de Liber del 13/12/2026). C: no se cambia desde la plataforma; sólo una
+  -- versión nueva del sistema, que corre sin el contexto de una petición (sin usuario_tipo ni perfil). Entre ellos, los
+  -- que deciden permisos y el bloqueo de la cuenta (antes sólo de administración, E1-01).
+  IF OLD.nivel = 'C' THEN
+    IF apd.contexto('usuario_tipo') <> '' OR perfil <> '' THEN
+      PERFORM apd.error('parametro_no_editable', 'Este valor no se cambia desde la plataforma: lo cambia una versión nueva del sistema');
+    END IF;
+  ELSE
+    -- A: la administración; capacitación, sólo horarios y lugares del curso y del examen. B: sólo la administración.
+    IF apd.contexto('usuario_tipo') <> 'personal'
+       OR NOT (perfil = 'administracion' OR (perfil = 'capacitacion' AND OLD.nivel = 'A' AND OLD.tema = 'curso_examen')) THEN
+      PERFORM apd.error('parametro_sin_permiso', CASE WHEN OLD.nivel = 'B'
+        THEN 'Este plazo de los lineamientos sólo lo cambia el perfil de administración'
+        ELSE 'Este valor lo cambia el perfil de administración; capacitación, sólo los horarios y lugares del curso y del examen' END);
+    END IF;
+    IF motivo = '' THEN
+      PERFORM apd.error('parametro_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
+    END IF;
+    IF OLD.nivel = 'B' AND fundamento = '' THEN
+      PERFORM apd.error('parametro_sin_fundamento', 'Un plazo o umbral de los lineamientos se cambia con el acuerdo publicado en la Gaceta Oficial que lo funda: escríbalo');
+    END IF;
+  END IF;
+  -- La forma del valor, para que la regla que lo lee no falle
+  IF NOT (CASE OLD.tipo
+       WHEN 'entero' THEN NEW.valor ~ '^[0-9]{1,9}$'
+       WHEN 'hora' THEN NEW.valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+       WHEN 'hora_opcional' THEN NEW.valor = '' OR NEW.valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+       WHEN 'lista' THEN NEW.valor ~ '^[a-z_]+(,[a-z_]+)*$'
+       ELSE btrim(NEW.valor) <> '' END) THEN
+    PERFORM apd.error('parametro_forma', format('%s: %s', coalesce(nullif(OLD.nombre, ''), OLD.clave), CASE OLD.tipo
+      WHEN 'entero' THEN 'escriba un número entero, sin puntos ni comas'
+      WHEN 'hora' THEN 'escriba la hora como HH:MM, de 00:00 a 23:59'
+      WHEN 'hora_opcional' THEN 'escriba la hora como HH:MM, o déjela vacía'
+      WHEN 'lista' THEN 'escriba las claves separadas por coma, sin espacios'
+      ELSE 'no puede quedar vacío' END));
+  END IF;
+  -- Las horas que van en pareja: la de inicio antes que la de fin
+  par := CASE NEW.clave WHEN 'curso_hora_entrada' THEN 'curso_hora_salida' WHEN 'curso_hora_salida' THEN 'curso_hora_entrada'
+                        WHEN 'cita_hora_desde' THEN 'cita_hora_hasta' WHEN 'cita_hora_hasta' THEN 'cita_hora_desde' END;
+  IF par IS NOT NULL AND (CASE WHEN NEW.clave IN ('curso_hora_entrada', 'cita_hora_desde')
+                               THEN NEW.valor::time >= apd.parametro_texto(par)::time
+                               ELSE NEW.valor::time <= apd.parametro_texto(par)::time END) THEN
+    PERFORM apd.error('parametro_horas', 'La hora de inicio debe ser anterior a la de fin');
   END IF;
   NEW.actualizado_en := apd.ahora();
-  IF NEW.valor IS DISTINCT FROM OLD.valor THEN
-    PERFORM apd.registrar('cambio_parametro', 'parametro', NEW.clave, format('%s → %s', OLD.valor, NEW.valor));
-  END IF;
+  NEW.actualizado_por := apd.contexto('usuario');
+  PERFORM apd.registrar('cambio_parametro', 'parametro', NEW.clave,
+    concat_ws(' · ', format('%s → %s', OLD.valor, NEW.valor), 'Motivo: ' || nullif(motivo, ''), 'Fundamento: ' || nullif(fundamento, '')));
   RETURN NEW;
 END $$;
 CREATE TRIGGER parametro_cambio BEFORE UPDATE ON apd.parametro
@@ -669,16 +718,16 @@ $$;
 
 -- Desde cuándo tiene la persona la acreditación de poda sin interrupción, hasta ese día (sesión de trabajo del 23/10/2026:
 -- para pedir la de dictaminador hacen falta 2 años consecutivos). Se parte de la acreditación de poda vigente ese día y
--- se va hacia atrás: la anterior cuenta si la siguiente se emitió a más tardar meses_despues_renovacion meses después de
--- su vencimiento (la misma ventana de renovación tardía en la que todavía se renueva; pasada ésa, se tramita como nueva y
--- la cuenta empieza de nuevo). Una cancelada (P120) corta la cuenta: si es la de ese día, no hay poda vigente; si es una
+-- se va hacia atrás: la anterior cuenta si la siguiente se emitió a más tardar dias_tolerancia_continuidad días naturales
+-- después de su vencimiento (lineamientos, art. 18, fracc. III: más de [treinta] días es interrupción y la cuenta empieza de
+-- nuevo; decisión de Liber del 13/12/2026, antes la ventana de renovación tardía de 12 meses). Una cancelada (P120) corta la cuenta: si es la de ese día, no hay poda vigente; si es una
 -- anterior, la cadena empieza después de ella. Devuelve la emisión de la primera de esa cadena, o NULL si ese día no tiene
 -- la poda vigente.
 CREATE FUNCTION apd.poda_continua_desde(p_solicitante uuid, p_fecha date DEFAULT NULL) RETURNS date
   LANGUAGE plpgsql STABLE AS $$
 DECLARE
   f date := coalesce(p_fecha, apd.hoy());
-  meses integer := apd.parametro_texto('meses_despues_renovacion')::integer;
+  tolerancia integer := apd.parametro_texto('dias_tolerancia_continuidad')::integer;   -- art. 18, decisión del 13/12/2026
   desde date;
   a record;
 BEGIN
@@ -692,16 +741,16 @@ BEGIN
     IF desde IS NULL THEN
       IF f > a.vence_en THEN RETURN NULL; END IF;       -- la más reciente ya no está vigente
       desde := a.emitida_en;
-    ELSIF desde <= (a.vence_en + make_interval(months => meses))::date THEN
-      desde := least(desde, a.emitida_en);              -- sin corte: se renovó dentro de la ventana
+    ELSIF desde <= a.vence_en + tolerancia THEN
+      desde := least(desde, a.emitida_en);              -- sin corte: la siguiente se emitió a tiempo
     ELSE
-      EXIT;                                             -- corte: se renovó después de la ventana
+      EXIT;                                             -- corte: más de dias_tolerancia_continuidad días naturales
     END IF;
   END LOOP;
   RETURN desde;
 END $$;
 COMMENT ON FUNCTION apd.poda_continua_desde(uuid, date) IS
-  'Emisión de la primera acreditación de poda de la cadena sin cortes que llega a ese día (renovaciones dentro de la ventana de renovación tardía; una cancelada corta); NULL sin poda vigente.';
+  'Emisión de la primera acreditación de poda de la cadena sin cortes que llega a ese día (cada una emitida a más tardar dias_tolerancia_continuidad días naturales después del vencimiento de la anterior; una cancelada corta); NULL sin poda vigente.';
 
 -- ¿Puede operar con esta acreditación ese día? Sólo cuentan sus propias fechas y su cancelación. La de dictaminador
 -- sigue vigente hasta su fecha aunque la de poda venza antes (corrección R43, 2026-10-14): la poda
@@ -1341,7 +1390,7 @@ BEGIN
     -- Las citas de cotejo son de lunes a viernes, de cita_hora_desde a cita_hora_hasta (sesión de trabajo del 23/10/2026:
     -- 9:30 a 14:30, P69; sábados y domingos inhábiles, P150)
     IF NEW.cita_en IS NOT NULL AND NOT apd.es_habil((NEW.cita_en AT TIME ZONE 'America/Mexico_City')::date) THEN
-      PERFORM apd.error('cita_en_fin_de_semana', 'Las citas de cotejo son de lunes a viernes: elija otro día');
+      PERFORM apd.error('cita_en_fin_de_semana', 'Las citas de cotejo son de lunes a viernes, en días hábiles: elija otro día');
     END IF;
     IF NEW.cita_en IS NOT NULL AND ((NEW.cita_en AT TIME ZONE 'America/Mexico_City')::time < apd.parametro_texto('cita_hora_desde')::time
          OR (NEW.cita_en AT TIME ZONE 'America/Mexico_City')::time > apd.parametro_texto('cita_hora_hasta')::time) THEN
@@ -1901,23 +1950,26 @@ CREATE TRIGGER documento_cambio BEFORE UPDATE ON apd.documento
 -- El primer día de un curso es, a lo más, dentro de un año (decisión 3, 2026-10-19): una fecha pegada como AAAA-MM-DD que
 -- la pantalla entiende como el año 6110, o un 2099 escrito de más, no confirma un grupo que no puede empezar (RI-04)
 CREATE FUNCTION apd.comprobar_inicio_grupo(p_inicio date) RETURNS void LANGUAGE plpgsql AS $$
-DECLARE tope date := (apd.hoy() + interval '12 months')::date;  -- el mismo cálculo que la pantalla, ese día incluido
+DECLARE
+  meses integer := apd.parametro_texto('meses_tope_inicio_grupo')::integer;   -- configuración, 13/12/2026 (antes fijo en 12)
+  tope date := (apd.hoy() + make_interval(months => meses))::date;  -- el mismo cálculo que la pantalla, ese día incluido
 BEGIN
   IF p_inicio > tope THEN
-    PERFORM apd.error('inicio_muy_lejano', format('El primer día del curso puede ser, a lo más, dentro de 12 meses: a más tardar el %s',
-      to_char(tope, 'DD/MM/YYYY')));
+    PERFORM apd.error('inicio_muy_lejano', format('El primer día del curso puede ser, a lo más, dentro de %s meses: a más tardar el %s',
+      meses, to_char(tope, 'DD/MM/YYYY')));
   END IF;
 END $$;
 
--- Días hábiles (sesión de trabajo del 23/10/2026, P150 y P151): sábados y domingos no se trabaja ni hay cursos. El
--- calendario oficial de días festivos (P150) todavía no existe: cuando la Secretaría lo publique, se agrega aquí.
-CREATE FUNCTION apd.es_habil(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
-  SELECT extract(isodow FROM p_dia) < 6
+-- Días hábiles (sesión de trabajo del 23/10/2026, P150 y P151): sábados y domingos no se trabaja ni hay cursos; tampoco los
+-- días inhábiles que registra la administración en apd.dia_inhabil (lineamientos, art. 7; configuración, 13/12/2026). Lee una
+-- tabla: STABLE, no IMMUTABLE (no sirve para índices ni restricciones, y no se usa en ninguno).
+CREATE FUNCTION apd.es_habil(p_dia date) RETURNS boolean LANGUAGE sql STABLE PARALLEL SAFE AS $$
+  SELECT extract(isodow FROM p_dia) < 6 AND NOT EXISTS (SELECT 1 FROM apd.dia_inhabil d WHERE d.fecha = p_dia AND d.activo)
 $$;
-COMMENT ON FUNCTION apd.es_habil(date) IS 'De lunes a viernes (sábados y domingos inhábiles, P150); sin calendario de festivos todavía.';
+COMMENT ON FUNCTION apd.es_habil(date) IS 'De lunes a viernes y sin un día inhábil activo de apd.dia_inhabil (P150; lineamientos, art. 7).';
 -- Plazos en días hábiles: el día que resulta de sumar n días hábiles a una fecha (sin contar sábados ni domingos), y
 -- cuántos días hábiles hay después de una fecha hasta otra, ésta incluida
-CREATE FUNCTION apd.suma_dias_habiles(p_desde date, p_dias integer) RETURNS date LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE AS $$
+CREATE FUNCTION apd.suma_dias_habiles(p_desde date, p_dias integer) RETURNS date LANGUAGE plpgsql STABLE PARALLEL SAFE AS $$
 DECLARE d date := p_desde; n integer := 0;
 BEGIN
   WHILE n < p_dias LOOP
@@ -1926,11 +1978,31 @@ BEGIN
   END LOOP;
   RETURN d;
 END $$;
-CREATE FUNCTION apd.dias_habiles_entre(p_desde date, p_hasta date) RETURNS integer LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+CREATE FUNCTION apd.dias_habiles_entre(p_desde date, p_hasta date) RETURNS integer LANGUAGE sql STABLE PARALLEL SAFE AS $$
   SELECT count(*)::integer FROM generate_series(p_desde + 1, p_hasta, interval '1 day') g WHERE apd.es_habil(g::date)
 $$;
-COMMENT ON FUNCTION apd.suma_dias_habiles(date, integer) IS 'Fecha que resulta de sumar n días hábiles (lunes a viernes) a otra.';
-COMMENT ON FUNCTION apd.dias_habiles_entre(date, date) IS 'Días hábiles (lunes a viernes) después de la primera fecha y hasta la segunda, inclusive.';
+COMMENT ON FUNCTION apd.suma_dias_habiles(date, integer) IS 'Fecha que resulta de sumar n días hábiles (lunes a viernes, sin días inhábiles) a otra.';
+COMMENT ON FUNCTION apd.dias_habiles_entre(date, date) IS 'Días hábiles (lunes a viernes, sin días inhábiles) después de la primera fecha y hasta la segunda, inclusive.';
+
+-- El calendario de días inhábiles lo lleva la administración (configuración, 13/12/2026: nivel A, perfil de administración):
+-- quién lo cambió lo pone la base y cada alta o cambio queda en la bitácora. No se borra: se desactiva (activo = false).
+CREATE FUNCTION apd.dia_inhabil_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
+    PERFORM apd.error('dia_inhabil_de_administracion', 'El calendario de días inhábiles lo lleva el perfil de administración');
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.fecha IS DISTINCT FROM OLD.fecha THEN
+    PERFORM apd.error('campo_inmutable', 'La fecha de un día inhábil no cambia: desactívelo y registre la otra');
+  END IF;
+  NEW.registrado_por := apd.contexto('usuario');
+  NEW.actualizado_en := apd.ahora();
+  PERFORM apd.registrar('dia_inhabil', 'dia_inhabil', NEW.fecha::text,
+    format('%s%s · %s%s', CASE WHEN TG_OP = 'INSERT' THEN 'alta' ELSE 'cambio' END, CASE WHEN NEW.activo THEN '' ELSE ' (desactivado)' END,
+           NEW.motivo, coalesce(' · ' || nullif(trim(NEW.fundamento), ''), '')));
+  RETURN NEW;
+END $$;
+CREATE TRIGGER dia_inhabil_cambio BEFORE INSERT OR UPDATE ON apd.dia_inhabil
+  FOR EACH ROW EXECUTE FUNCTION apd.dia_inhabil_cambio();
 
 -- Las fechas de un grupo (sesión de trabajo del 23/10/2026): ningún día del curso cae en sábado ni domingo (el de 5 días
 -- va de lunes a viernes, P151); como máximo grupos_simultaneos_maximo grupos al mismo tiempo, de cualquier curso, contando
@@ -1953,8 +2025,8 @@ BEGIN
   IF dia IS NOT NULL THEN
     PERFORM apd.error('curso_en_fin_de_semana', CASE WHEN duracion > 1
       THEN format('El curso de %s días va de lunes a viernes: el primer día debe ser un lunes (el %s cae en %s)', duracion,
-                  to_char(dia, 'DD/MM/YYYY'), CASE extract(isodow FROM dia) WHEN 6 THEN 'sábado' ELSE 'domingo' END)
-      ELSE format('No hay cursos en sábado ni domingo: el %s no se puede', to_char(dia, 'DD/MM/YYYY')) END);
+                  to_char(dia, 'DD/MM/YYYY'), CASE extract(isodow FROM dia) WHEN 6 THEN 'sábado' WHEN 7 THEN 'domingo' ELSE 'día inhábil' END)
+      ELSE format('No hay cursos en sábado, domingo ni días inhábiles: el %s no se puede', to_char(dia, 'DD/MM/YYYY')) END);
   END IF;
   IF g.hora_entrada IS NOT NULL AND (g.hora_entrada < apd.parametro_texto('curso_hora_entrada')::time
        OR g.hora_entrada >= apd.parametro_texto('curso_hora_salida')::time) THEN
@@ -2033,6 +2105,8 @@ BEGIN
   END IF;
   NEW.cupo_minimo := c.cupo_minimo;
   NEW.cupo_maximo := c.cupo_maximo;
+  -- La hora del examen de un grupo sólo se cambia después, como ajuste de un caso con motivo; al crearlo, la general
+  NEW.examen_hora := NULL;
   -- Las reglas del curso quedan con el grupo (configuración, 13/12/2026): si el curso cambia después, el grupo creado
   -- conserva las suyas, como piden los lineamientos (arts. 8 y 37: el cambio no afecta lo ya notificado). Se copian antes
   -- de comprobar las fechas, que usan la duración del grupo
@@ -2058,11 +2132,56 @@ DECLARE
   pendientes text;
 BEGIN
   IF (NEW.folio, NEW.tipo_acreditacion, NEW.modalidad, NEW.integracion, NEW.organizacion_id, NEW.cupo_minimo,
-      NEW.cupo_maximo, NEW.dias_duracion, NEW.dias_minimos_asistencia, NEW.calificacion_minima, NEW.creado_en, NEW.es_ficticio)
+      NEW.dias_duracion, NEW.dias_minimos_asistencia, NEW.calificacion_minima, NEW.creado_en, NEW.es_ficticio)
      IS DISTINCT FROM
      (OLD.folio, OLD.tipo_acreditacion, OLD.modalidad, OLD.integracion, OLD.organizacion_id, OLD.cupo_minimo,
-      OLD.cupo_maximo, OLD.dias_duracion, OLD.dias_minimos_asistencia, OLD.calificacion_minima, OLD.creado_en, OLD.es_ficticio) THEN
-    PERFORM apd.error('campo_inmutable', 'El curso, el tipo de grupo (específico o combinado), los cupos y las reglas del curso (duración, asistencia y calificación mínimas) no cambian después de crearlo');
+      OLD.dias_duracion, OLD.dias_minimos_asistencia, OLD.calificacion_minima, OLD.creado_en, OLD.es_ficticio) THEN
+    PERFORM apd.error('campo_inmutable', 'El curso, el tipo de grupo (específico o combinado), el cupo mínimo y las reglas del curso (duración, asistencia y calificación mínimas) no cambian después de crearlo');
+  END IF;
+  -- Ajustes de un caso (configuración, bloque 4; decisión de Liber del 13/12/2026). El cupo máximo de este grupo: sólo en
+  -- integración, con motivo, por el área de Instructores y Capacitación o la administración, entre el cupo mínimo (o las
+  -- personas ya inscritas) y el máximo del curso más cupo_ajuste_maximo. El curso no cambia: los demás grupos siguen igual.
+  IF NEW.cupo_maximo IS DISTINCT FROM OLD.cupo_maximo THEN
+    IF NOT apd.asigna_instructor() THEN
+      PERFORM apd.error('ajuste_sin_permiso', 'El cupo de un grupo lo ajusta el área de Instructores y Capacitación o la administración');
+    END IF;
+    IF OLD.estado <> 'en_integracion' THEN
+      PERFORM apd.error('cupo_fuera_de_integracion', 'El cupo sólo se ajusta mientras el grupo está en integración');
+    END IF;
+    IF trim(apd.contexto('motivo')) = '' THEN
+      PERFORM apd.error('ajuste_sin_motivo', 'Indique el motivo del ajuste');
+    END IF;
+    SELECT count(*) INTO inscritos FROM apd.inscripcion WHERE grupo_id = NEW.id AND activa;
+    IF NEW.cupo_maximo < greatest(NEW.cupo_minimo, inscritos)
+       OR NEW.cupo_maximo > (SELECT c.cupo_maximo FROM apd.curso c WHERE c.tipo_acreditacion = NEW.tipo_acreditacion AND c.modalidad = NEW.modalidad)
+                            + apd.parametro_texto('cupo_ajuste_maximo')::integer THEN
+      PERFORM apd.error('cupo_fuera_de_rango', format('El cupo de este grupo va de %s a %s personas', greatest(NEW.cupo_minimo, inscritos),
+        (SELECT c.cupo_maximo FROM apd.curso c WHERE c.tipo_acreditacion = NEW.tipo_acreditacion AND c.modalidad = NEW.modalidad)
+        + apd.parametro_texto('cupo_ajuste_maximo')::integer));
+    END IF;
+    PERFORM apd.registrar('cambio_cupo', 'grupo', NEW.id::text,
+      format('cupo máximo %s → %s · Motivo: %s', OLD.cupo_maximo, NEW.cupo_maximo, apd.contexto('motivo')));
+  END IF;
+  -- La hora del examen de este grupo (vacía: la general, parámetro examen_hora): con motivo, hasta concluir el grupo, dentro
+  -- del horario del curso
+  IF NEW.examen_hora IS DISTINCT FROM OLD.examen_hora THEN
+    IF NOT apd.asigna_instructor() THEN
+      PERFORM apd.error('ajuste_sin_permiso', 'La hora del examen de un grupo la cambia el área de Instructores y Capacitación o la administración');
+    END IF;
+    IF OLD.estado IN ('concluido', 'cancelado') THEN
+      PERFORM apd.error('grupo_cerrado', 'La hora del examen no cambia en un grupo concluido o cancelado');
+    END IF;
+    IF trim(apd.contexto('motivo')) = '' THEN
+      PERFORM apd.error('ajuste_sin_motivo', 'Indique el motivo del ajuste');
+    END IF;
+    IF NEW.examen_hora IS NOT NULL AND (NEW.examen_hora < apd.parametro_texto('curso_hora_entrada')::time
+       OR NEW.examen_hora >= apd.parametro_texto('curso_hora_salida')::time) THEN
+      PERFORM apd.error('hora_examen_fuera_de_horario', format('La hora del examen va de las %s a antes de las %s',
+        apd.parametro_texto('curso_hora_entrada'), apd.parametro_texto('curso_hora_salida')));
+    END IF;
+    PERFORM apd.registrar('cambio_hora_examen', 'grupo', NEW.id::text,
+      format('hora del examen %s → %s · Motivo: %s', coalesce(to_char(OLD.examen_hora, 'HH24:MI'), 'la general'),
+        coalesce(to_char(NEW.examen_hora, 'HH24:MI'), 'la general'), apd.contexto('motivo')));
   END IF;
   IF OLD.estado IN ('en_curso', 'concluido', 'cancelado')
      AND (NEW.sede, NEW.fecha_inicio, NEW.hora_entrada) IS DISTINCT FROM (OLD.sede, OLD.fecha_inicio, OLD.hora_entrada) THEN

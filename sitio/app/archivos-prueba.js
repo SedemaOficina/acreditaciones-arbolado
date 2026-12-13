@@ -46,6 +46,7 @@
     cotejos: 'apd.personal.cotejos',
     grupos: 'apd.personal.grupos',
     acreditaciones: 'apd.acreditaciones',
+    configuracion: 'apd.personal.configuracion',
     lista: 'apd.examen.lista',
     examen: 'apd.examen.c.',
     latido: 'apd.examen.latido.',
@@ -158,6 +159,54 @@
   /* Retira un evento que la base no habría aplicado (se reconoce por su hora real «en») */
   function retiraEventoAcreditacion(en) {
     try { global.localStorage.setItem(CLAVES.acreditaciones, JSON.stringify(eventosAcreditaciones().filter((x) => !esObjeto(x) || x.en !== en))); } catch (x) { /* sin almacenamiento */ }
+  }
+  /* ----- Configuración (bloque 3, 13/12/2026) -----
+     Cambios de un parámetro ({ tipo: 'parametro', clave, valor, motivo, fundamento, perfil, por, en }) y del calendario
+     de días inhábiles ({ tipo: 'dia_inhabil', fecha, motivo, fundamento, activo, perfil, por, en }), en orden. Como la
+     base (apd.parametro_cambio, apd.dia_inhabil_cambio): el que no cumple la regla no se aplica. */
+  const eventosConfiguracion = () => { const v = leeLs(CLAVES.configuracion, []); return Array.isArray(v) ? v : []; };
+  function guardaEventoConfiguracion(e) {
+    const ev = Object.assign({ en: new Date().toISOString() }, e);
+    try { global.localStorage.setItem(CLAVES.configuracion, JSON.stringify(eventosConfiguracion().concat([ev]))); avisaCambio(); return ev; } catch (x) { return null; }
+  }
+  function retiraEventoConfiguracion(en) {
+    try { global.localStorage.setItem(CLAVES.configuracion, JSON.stringify(eventosConfiguracion().filter((x) => !esObjeto(x) || x.en !== en))); } catch (x) { /* sin almacenamiento */ }
+  }
+  /* Los datos con la configuración de esta prueba aplicada, y su historial (configuracion_historial: lo que en el SIA lee
+     la API de la bitácora, accion cambio_parametro y dia_inhabil) */
+  function conConfiguracion(datos) {
+    const eventos = eventosConfiguracion().filter((e) => esObjeto(e) && conTexto(e, 'tipo') && conTexto(e, 'en'));
+    const historial = [];
+    if (!eventos.length) return Object.assign({}, datos, { configuracion_historial: historial });
+    const d = Object.assign({}, datos, { parametro: (datos.parametro || []).map((p) => Object.assign({}, p)), dia_inhabil: (datos.dia_inhabil || []).map((x) => Object.assign({}, x)) });
+    const APDg = global.APD;
+    for (const e of eventos) {
+      const motivo = String(e.motivo || '').trim();
+      const fundamento = String(e.fundamento || '').trim();
+      if (e.tipo === 'parametro') {
+        const p = d.parametro.find((x) => x.clave === e.clave);
+        const valor = String(e.valor == null ? '' : e.valor);
+        if (!p || p.valor === valor || APDg.puedeCambiar(p, e.perfil) || !motivo || (p.nivel === 'B' && !fundamento) || APDg.problemaDeValor(d, p, valor)) continue;
+        historial.push({ entidad: 'parametro', id: p.clave, antes: p.valor, despues: valor, motivo, fundamento, por: e.por || '', en: e.en });
+        Object.assign(p, { valor, actualizado_en: e.en, actualizado_por: e.por || '' });
+      } else if (e.tipo === 'dia_inhabil') {
+        const f = String(e.fecha || '');
+        const dia = new Date(`${f}T12:00:00Z`).getUTCDay();
+        if (e.perfil !== 'administracion' || !/^\d{4}-\d{2}-\d{2}$/.test(f) || Number.isNaN(dia) || dia === 0 || dia === 6) continue;
+        const ya = d.dia_inhabil.find((x) => String(x.fecha).slice(0, 10) === f);
+        const activo = e.activo !== false;
+        if (ya) {
+          if (ya.activo === activo && !motivo) continue;
+          Object.assign(ya, { activo, motivo: motivo || ya.motivo, fundamento: fundamento || ya.fundamento || null });
+        } else {
+          if (!motivo || !activo) continue;
+          d.dia_inhabil.push({ fecha: f, motivo, fundamento: fundamento || null, activo: true });
+        }
+        historial.push({ entidad: 'dia_inhabil', id: f, activo, motivo, fundamento, por: e.por || '', en: e.en });
+      }
+    }
+    d.dia_inhabil.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+    return Object.assign(d, { configuracion_historial: historial });
   }
   const paseDeLista = () => { const v = leeLs(CLAVES.lista, {}); return esObjeto(v) ? v : {}; };
   function clavesLs(prefijo) { try { return Object.keys(global.localStorage).filter((k) => k.startsWith(prefijo)); } catch (e) { return []; } }
@@ -615,6 +664,24 @@
         if (!['en_integracion', 'confirmado'].includes(g.estado) || !String(e.motivo || '').trim()) return;
         for (const ins of activas(g.id)) baja(ins, `Grupo cancelado: ${e.motivo}`, en);
         ponGrupo(g, { estado: 'cancelado', estado_desde: en, motivo_cancelacion: e.motivo });
+      } else if (e.tipo === 'cupo') {
+        // Ajuste de un caso (configuración, bloque 4; decisión de Liber del 13/12/2026), como apd.grupo_cambio: el área de
+        // Instructores y Capacitación o la administración, sólo en integración, con motivo, entre el cupo mínimo (o las
+        // inscritas) y el máximo del curso más cupo_ajuste_maximo
+        const c = curso(g.tipo_acreditacion, g.modalidad);
+        const tope = c ? Number(c.cupo_maximo) + Number(global.APD.parametro(d, 'cupo_ajuste_maximo') || 0) : 0;
+        const cupo = Number(e.cupo_maximo);
+        if (!global.APD.perfilesAsignan(d).includes(e.perfil) || g.estado !== 'en_integracion' || !String(e.motivo || '').trim()) return;
+        if (!Number.isInteger(cupo) || cupo > tope || cupo < Math.max(g.cupo_minimo, activas(g.id).length)) return;
+        ponGrupo(g, { cupo_maximo: cupo });
+      } else if (e.tipo === 'hora_examen') {
+        // La hora del examen de este grupo (vacía: la general), con motivo, hasta concluir, dentro del horario del curso
+        const h = e.examen_hora ? String(e.examen_hora).slice(0, 5) : null;
+        const entrada = String(global.APD.parametroTexto(d, 'curso_hora_entrada') || '09:00').slice(0, 5);
+        const salida = String(global.APD.parametroTexto(d, 'curso_hora_salida') || '15:00').slice(0, 5);
+        if (!global.APD.perfilesAsignan(d).includes(e.perfil) || ['concluido', 'cancelado'].includes(g.estado) || !String(e.motivo || '').trim()) return;
+        if (h && (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h) || h < entrada || h >= salida)) return;
+        ponGrupo(g, { examen_hora: h });
       } else if (e.tipo === 'asistencia') {
         const c = cursoDe(g);
         if (g.estado !== 'en_curso' || !c || e.dia < 1 || e.dia > c.dias_duracion) return;
@@ -1100,6 +1167,6 @@
     guardaEnvio, retiraEnvio, guardaDocumento, quitaDocumento, documentos, borraDocumentos, guardaFoto, foto,
     guardaCuenta, cuenta, contrasenaValida, guardaPerfil, borraTodo, borraPestana, guardado, mezcla,
     guardaMaterial, mezclaMaterial, ignorados, eventosAcreditaciones, guardaEventoAcreditacion, retiraEventoAcreditacion,
-    inicioSimulado
+    inicioSimulado, eventosConfiguracion, guardaEventoConfiguracion, retiraEventoConfiguracion, conConfiguracion
   };
 }(window));

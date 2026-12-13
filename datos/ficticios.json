@@ -627,6 +627,7 @@
    "cupo_maximo": 25,
    "cupo_minimo": 5,
    "es_ficticio": true,
+   "examen_hora": null,
    "integracion": "combinado",
    "estado_desde": "2026-09-12T08:30:00-06:00",
    "fecha_inicio": "2026-09-07",
@@ -649,6 +650,7 @@
    "cupo_maximo": 25,
    "cupo_minimo": 5,
    "es_ficticio": true,
+   "examen_hora": null,
    "integracion": "combinado",
    "estado_desde": "2026-10-12T08:30:00-06:00",
    "fecha_inicio": null,
@@ -671,6 +673,7 @@
    "cupo_maximo": 25,
    "cupo_minimo": 5,
    "es_ficticio": true,
+   "examen_hora": null,
    "integracion": "especifico",
    "estado_desde": "2026-10-12T08:30:00-06:00",
    "fecha_inicio": "2026-10-12",
@@ -693,6 +696,7 @@
    "cupo_maximo": 25,
    "cupo_minimo": 5,
    "es_ficticio": true,
+   "examen_hora": null,
    "integracion": "combinado",
    "estado_desde": "2026-10-07T09:00:00-06:00",
    "fecha_inicio": null,
@@ -715,6 +719,7 @@
    "cupo_maximo": 25,
    "cupo_minimo": 5,
    "es_ficticio": true,
+   "examen_hora": null,
    "integracion": "combinado",
    "estado_desde": "2026-10-05T09:00:00-06:00",
    "fecha_inicio": "2026-10-26",
@@ -737,6 +742,7 @@
    "cupo_maximo": 25,
    "cupo_minimo": 5,
    "es_ficticio": true,
+   "examen_hora": null,
    "integracion": "combinado",
    "estado_desde": "2026-10-05T08:30:00-06:00",
    "fecha_inicio": "2026-10-05",
@@ -7727,149 +7733,384 @@
  ],
  "parametro": [
   {
+   "tema": "plazos",
+   "tipo": "entero",
    "clave": "anios_poda_dictaminador",
+   "nivel": "B",
    "valor": "2",
-   "descripcion": "Años consecutivos con la acreditación de poda y derribo que se necesitan para solicitar por primera vez la de dictaminador; una renovación dentro de la ventana de renovación tardía (meses_despues_renovacion) no corta la cuenta (sesión de trabajo del 23/10/2026)."
+   "nombre": "Años de poda para la de dictaminador",
+   "descripcion": "Años consecutivos con la acreditación de poda y derribo que se necesitan para solicitar por primera vez la de dictaminador; una renovación emitida dentro de dias_tolerancia_continuidad días después del vencimiento no corta la cuenta (sesión de trabajo del 23/10/2026; art. 18).",
+   "actualizado_por": ""
   },
   {
+   "tema": "cotejo",
+   "tipo": "hora",
    "clave": "cita_hora_desde",
+   "nivel": "A",
    "valor": "09:30",
-   "descripcion": "Primera hora de las citas de cotejo, de lunes a viernes (P69, sesión de trabajo del 23/10/2026)."
+   "nombre": "Primera hora de las citas de cotejo",
+   "descripcion": "Primera hora de las citas de cotejo, de lunes a viernes (P69, sesión de trabajo del 23/10/2026).",
+   "actualizado_por": ""
   },
   {
+   "tema": "cotejo",
+   "tipo": "hora",
    "clave": "cita_hora_hasta",
+   "nivel": "A",
    "valor": "14:30",
-   "descripcion": "Última hora de las citas de cotejo, de lunes a viernes (P69, sesión de trabajo del 23/10/2026)."
+   "nombre": "Última hora de las citas de cotejo",
+   "descripcion": "Última hora de las citas de cotejo, de lunes a viernes (P69, sesión de trabajo del 23/10/2026).",
+   "actualizado_por": ""
   },
   {
+   "tema": "grupos",
+   "tipo": "entero",
+   "clave": "cupo_ajuste_maximo",
+   "nivel": "A",
+   "valor": "4",
+   "nombre": "Lugares extra, como máximo, al ajustar el cupo de un grupo",
+   "descripcion": "Lugares que se pueden agregar, como máximo, sobre el cupo máximo del curso al ajustar el cupo de un grupo en integración, con motivo (decisión de Liber del 13/12/2026: «hasta +4, en integración»).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "curso_examen",
+   "tipo": "hora",
    "clave": "curso_hora_entrada",
+   "nivel": "A",
    "valor": "09:00",
-   "descripcion": "Hora de entrada del curso, todos los días; la primera que se puede elegir para un grupo (P91, sesión de trabajo del 23/10/2026)."
+   "nombre": "Hora de entrada del curso",
+   "descripcion": "Hora de entrada del curso, todos los días; la primera que se puede elegir para un grupo (P91, sesión de trabajo del 23/10/2026).",
+   "actualizado_por": ""
   },
   {
+   "tema": "curso_examen",
+   "tipo": "hora",
    "clave": "curso_hora_salida",
+   "nivel": "A",
    "valor": "15:00",
-   "descripcion": "Hora de salida del curso, todos los días; se muestra a la persona con su grupo (P91, sesión de trabajo del 23/10/2026)."
+   "nombre": "Hora de salida del curso",
+   "descripcion": "Hora de salida del curso, todos los días; se muestra a la persona con su grupo (P91, sesión de trabajo del 23/10/2026).",
+   "actualizado_por": ""
   },
   {
+   "tema": "curso_examen",
+   "tipo": "texto",
+   "clave": "curso_lugar",
+   "nivel": "A",
+   "valor": "Aula de capacitación del Vivero Nezahualcóyotl",
+   "nombre": "Lugar del curso",
+   "descripcion": "Dónde se imparte el curso, dentro de la sede; se muestra a la persona y al personal con el grupo (lineamientos, art. 8; configuración, 13/12/2026).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "grupos",
+   "tipo": "entero",
    "clave": "dias_alerta_espera",
+   "nivel": "B",
    "valor": "15",
-   "descripcion": "Días de espera sin grupo a partir de los que la solicitud se marca como prioritaria: la Secretaría asigna grupo en 15 días si se completa el cupo mínimo (P143, sesión de trabajo del 23/10/2026; antes 31)."
+   "nombre": "Días de espera para asignar grupo con prioridad",
+   "descripcion": "Días de espera sin grupo a partir de los que la solicitud se marca como prioritaria: la Secretaría asigna grupo en 15 días si se completa el cupo mínimo (P143, sesión de trabajo del 23/10/2026; antes 31).",
+   "actualizado_por": ""
   },
   {
+   "tema": "plazos",
+   "tipo": "entero",
    "clave": "dias_antes_renovacion",
+   "nivel": "B",
    "valor": "30",
-   "descripcion": "Días naturales antes del vencimiento desde los que se puede renovar (decisión 2026-10-14)."
+   "nombre": "Días antes del vencimiento para renovar",
+   "descripcion": "Días naturales antes del vencimiento desde los que se puede renovar (decisión 2026-10-14).",
+   "actualizado_por": ""
   },
   {
+   "tema": "grupos",
+   "tipo": "entero",
    "clave": "dias_anticipacion_grupo",
+   "nivel": "B",
    "valor": "7",
-   "descripcion": "Días mínimos entre confirmar un grupo y el primer día del curso, para que la persona se entere y se organice (decisión 2026-10-17, Liber)."
+   "nombre": "Días de anticipación para confirmar un grupo",
+   "descripcion": "Días mínimos entre confirmar un grupo y el primer día del curso, para que la persona se entere y se organice (decisión 2026-10-17, Liber).",
+   "actualizado_por": ""
   },
   {
+   "tema": "plazos",
+   "tipo": "entero",
    "clave": "dias_habiles_cita",
+   "nivel": "B",
    "valor": "20",
-   "descripcion": "Días hábiles (de lunes a viernes) dentro de los que se da la cita de cotejo: al validar la solicitud y al dar una cita nueva, del siguiente día hábil a este número de días hábiles después (P205, decisión de Liber del 26/10/2026, como dicen los lineamientos; P02). Sustituye al límite de 6 meses (meses_adelanto_cita)."
+   "nombre": "Días hábiles para dar la cita de cotejo",
+   "descripcion": "Días hábiles (de lunes a viernes) dentro de los que se da la cita de cotejo: al validar la solicitud y al dar una cita nueva, del siguiente día hábil a este número de días hábiles después (P205, decisión de Liber del 26/10/2026, como dicen los lineamientos; P02). Sustituye al límite de 6 meses (meses_adelanto_cita).",
+   "actualizado_por": ""
   },
   {
+   "tema": "plazos",
+   "tipo": "entero",
    "clave": "dias_habiles_correccion",
+   "nivel": "B",
    "valor": "20",
-   "descripcion": "Días hábiles que tiene la persona para atender las observaciones de la revisión; «Mis trámites» le dice hasta cuándo (P02, sesión de trabajo del 23/10/2026; P199). Todavía no hay tarea que cierre sola la solicitud al vencer (P23)."
+   "nombre": "Días hábiles para corregir",
+   "descripcion": "Días hábiles que tiene la persona para atender las observaciones de la revisión; «Mis trámites» le dice hasta cuándo (P02, sesión de trabajo del 23/10/2026; P199). Todavía no hay tarea que cierre sola la solicitud al vencer (P23).",
+   "actualizado_por": ""
   },
   {
+   "tema": "plazos",
+   "tipo": "entero",
    "clave": "dias_habiles_revision",
+   "nivel": "B",
    "valor": "10",
-   "descripcion": "Días hábiles que tiene la Secretaría para la revisión documental de una solicitud enviada; se le dice a la persona con su fecha (P02, sesión de trabajo del 23/10/2026; P199)."
+   "nombre": "Días hábiles para la revisión documental",
+   "descripcion": "Días hábiles que tiene la Secretaría para la revisión documental de una solicitud enviada; se le dice a la persona con su fecha (P02, sesión de trabajo del 23/10/2026; P199).",
+   "actualizado_por": ""
   },
   {
+   "tema": "plazos",
+   "tipo": "entero",
+   "clave": "dias_tolerancia_continuidad",
+   "nivel": "B",
+   "valor": "30",
+   "nombre": "Días naturales que no interrumpen la continuidad de poda",
+   "descripcion": "Días naturales entre el vencimiento de una acreditación de poda y la emisión de la siguiente a partir de los que se interrumpe la cuenta de años consecutivos para la de dictaminador (lineamientos, art. 18, fracc. III; decisión de Liber del 13/12/2026: antes se usaba la ventana de 12 meses de renovación tardía).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "sistema",
+   "tipo": "entero",
    "clave": "edad_minima",
+   "nivel": "C",
    "valor": "18",
-   "descripcion": "Años cumplidos que necesita la persona, el día de su solicitud, para las dos acreditaciones; se calculan con la fecha de nacimiento de su CURP (P138, sesión de trabajo del 23/10/2026)."
+   "nombre": "Edad mínima",
+   "descripcion": "Años cumplidos que necesita la persona, el día de su solicitud, para las dos acreditaciones; se calculan con la fecha de nacimiento de su CURP (P138, sesión de trabajo del 23/10/2026).",
+   "actualizado_por": ""
   },
   {
+   "tema": "sede_informes",
+   "tipo": "texto",
    "clave": "entrega_lugar",
+   "nivel": "A",
    "valor": "[pendiente] Si no puedes quedarte el día del examen: días y horario para recoger tu credencial en el Vivero (P10).",
-   "descripcion": "Cuándo se recoge la acreditación emitida (el lugar es la sede); se muestra a la persona (decisión 2026-10-14)."
+   "nombre": "Lugar de entrega de la credencial",
+   "descripcion": "Cuándo se recoge la acreditación emitida (el lugar es la sede); se muestra a la persona (decisión 2026-10-14).",
+   "actualizado_por": ""
   },
   {
+   "tema": "curso_examen",
+   "tipo": "hora_opcional",
+   "clave": "examen_hora",
+   "nivel": "A",
+   "valor": "",
+   "nombre": "Hora del examen",
+   "descripcion": "Hora a la que empieza el examen el último día del curso, como HH:MM; vacía, no se dice una hora distinta de la de entrada del grupo (lineamientos, arts. 8 y 38; configuración, 13/12/2026).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "curso_examen",
+   "tipo": "texto",
+   "clave": "examen_lugar",
+   "nivel": "A",
+   "valor": "Salón de cómputo del PILARES Vivero Nezahualcóyotl",
+   "nombre": "Lugar del examen",
+   "descripcion": "Dónde se presenta el examen el último día del curso; se muestra a la persona y al personal con el grupo (lineamientos, arts. 8 y 38; configuración, 13/12/2026).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "grupos",
+   "tipo": "entero",
    "clave": "grupos_simultaneos_maximo",
+   "nivel": "B",
    "valor": "2",
-   "descripcion": "Grupos que puede haber al mismo tiempo, de cualquier curso (P149, sesión de trabajo del 23/10/2026)."
+   "nombre": "Grupos al mismo tiempo, como máximo",
+   "descripcion": "Grupos que puede haber al mismo tiempo, de cualquier curso (P149, sesión de trabajo del 23/10/2026).",
+   "actualizado_por": ""
   },
   {
+   "tema": "plazos",
+   "tipo": "entero",
    "clave": "inasistencias_cotejo_maximas",
+   "nivel": "B",
    "valor": "2",
-   "descripcion": "Inasistencias a la cita de cotejo con las que la solicitud se cierra como concluida sin atender: a la primera se da una cita nueva, una sola vez (decisión 2026-10-17, Liber)."
+   "nombre": "Inasistencias a la cita de cotejo, como máximo",
+   "descripcion": "Inasistencias a la cita de cotejo con las que la solicitud se cierra como concluida sin atender: a la primera se da una cita nueva, una sola vez (decisión 2026-10-17, Liber).",
+   "actualizado_por": ""
   },
   {
+   "tema": "sede_informes",
+   "tipo": "texto",
+   "clave": "informes_correo",
+   "nivel": "A",
+   "valor": "[pendiente P132]",
+   "nombre": "Correo de informes",
+   "descripcion": "Correo de informes para aclaraciones del trámite; lo marcado [pendiente] no se muestra (P132; configuración, 13/12/2026).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "sede_informes",
+   "tipo": "texto",
    "clave": "informes_horario",
+   "nivel": "A",
    "valor": "de lunes a viernes, de 9:00 a 15:00",
-   "descripcion": "Horario de informes de la Secretaría para aclaraciones del trámite; se muestra a la persona donde se le pide acudir o comunicarse. El teléfono y el correo están pendientes (P132, sesión de trabajo del 23/10/2026)."
+   "nombre": "Horario de informes",
+   "descripcion": "Horario de informes de la Secretaría para aclaraciones del trámite; se muestra a la persona donde se le pide acudir o comunicarse (P132, sesión de trabajo del 23/10/2026).",
+   "actualizado_por": ""
   },
   {
+   "tema": "sede_informes",
+   "tipo": "texto",
+   "clave": "informes_telefono",
+   "nivel": "A",
+   "valor": "[pendiente P132]",
+   "nombre": "Teléfono de informes",
+   "descripcion": "Teléfono de informes para aclaraciones del trámite; lo marcado [pendiente] no se muestra (P132; configuración, 13/12/2026).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "sistema",
+   "tipo": "entero",
    "clave": "intentos_maximos",
+   "nivel": "C",
    "valor": "5",
-   "descripcion": "Intentos de entrada fallidos seguidos con los que la cuenta se bloquea (D-07, auditoría 2026-10-19) [pendiente: confirmar con el esquema acceso del SIA]."
+   "nombre": "Intentos para entrar antes del bloqueo",
+   "descripcion": "Intentos de entrada fallidos seguidos con los que la cuenta se bloquea (D-07, auditoría 2026-10-19) [pendiente: confirmar con el esquema acceso del SIA].",
+   "actualizado_por": ""
   },
   {
+   "tema": "plazos",
+   "tipo": "entero",
    "clave": "meses_despues_renovacion",
+   "nivel": "B",
    "valor": "12",
-   "descripcion": "Meses después del vencimiento durante los que todavía se renueva; pasado ese plazo se tramita como nueva (decisión 2026-10-14)."
+   "nombre": "Meses después del vencimiento para renovar",
+   "descripcion": "Meses después del vencimiento durante los que todavía se renueva; pasado ese plazo se tramita como nueva (decisión 2026-10-14).",
+   "actualizado_por": ""
   },
   {
+   "tema": "grupos",
+   "tipo": "entero",
+   "clave": "meses_tope_inicio_grupo",
+   "nivel": "A",
+   "valor": "12",
+   "nombre": "Meses hacia adelante para el primer día de un grupo",
+   "descripcion": "Meses hacia adelante dentro de los que puede caer el primer día de un grupo (decisión 3 del 19/10/2026, RI-04: evita fechas mal escritas; configuración, 13/12/2026: antes fijo).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "sistema",
+   "tipo": "entero",
    "clave": "minutos_bloqueo",
+   "nivel": "C",
    "valor": "15",
-   "descripcion": "Minutos que dura el bloqueo de la entrada al llegar a intentos_maximos; más intentos no lo alargan (D-07, auditoría 2026-10-19) [pendiente: confirmar con el esquema acceso del SIA]."
+   "nombre": "Minutos de bloqueo de la entrada",
+   "descripcion": "Minutos que dura el bloqueo de la entrada al llegar a intentos_maximos; más intentos no lo alargan (D-07, auditoría 2026-10-19) [pendiente: confirmar con el esquema acceso del SIA].",
+   "actualizado_por": ""
   },
   {
+   "tema": "plazos",
+   "tipo": "entero",
    "clave": "oportunidades_correccion",
+   "nivel": "B",
    "valor": "2",
-   "descripcion": "Veces que la persona puede corregir las observaciones de la revisión en línea. Si en la revisión de la última corrección siguen las observaciones, la solicitud se cierra («Se agotaron las oportunidades de corrección») y la persona puede iniciar una nueva. Que el cotejo regrese la solicitud con observaciones no cuenta (ajustes del equipo, 25/10/2026)."
+   "nombre": "Oportunidades para corregir",
+   "descripcion": "Veces que la persona puede corregir las observaciones de la revisión en línea. Si en la revisión de la última corrección siguen las observaciones, la solicitud se cierra («Se agotaron las oportunidades de corrección») y la persona puede iniciar una nueva. Que el cotejo regrese la solicitud con observaciones no cuenta (ajustes del equipo, 25/10/2026).",
+   "actualizado_por": ""
   },
   {
+   "tema": "sede_informes",
+   "tipo": "texto",
    "clave": "pago_instrucciones",
+   "nivel": "A",
    "valor": "[pendiente] Banco, cuenta o CLABE y forma de pago: los define la Secretaría de Administración y Finanzas.",
-   "descripcion": "Cómo pagar los derechos; se muestra a la persona con su cita y su referencia (decisión 2026-10-14)."
+   "nombre": "Instrucciones de pago",
+   "descripcion": "Cómo pagar los derechos; se muestra a la persona con su cita y su referencia (decisión 2026-10-14).",
+   "actualizado_por": ""
   },
   {
+   "tema": "sistema",
+   "tipo": "lista",
    "clave": "perfiles_asignan_instructor",
+   "nivel": "C",
    "valor": "capacitacion,administracion",
-   "descripcion": "Perfiles del personal (acceso del SIA, P27) que asignan o cambian la persona instructora de un grupo y lo confirman, separados por coma: el área de Instructores y Capacitación (capacitación) y la Dirección (administración), que ya podía hacerlo todo. Quien arma los grupos (revisión y cotejo) ya no lo hace (ajustes del equipo, 25/10/2026)."
+   "nombre": "Perfiles que asignan instructor y confirman grupos",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que asignan o cambian la persona instructora de un grupo y lo confirman, separados por coma: el área de Instructores y Capacitación (capacitación) y la Dirección (administración), que ya podía hacerlo todo. Quien arma los grupos (revisión y cotejo) ya no lo hace (ajustes del equipo, 25/10/2026).",
+   "actualizado_por": ""
   },
   {
+   "tema": "sistema",
+   "tipo": "lista",
    "clave": "perfiles_cancelan_acreditacion",
+   "nivel": "C",
    "valor": "instructor,directivo",
-   "descripcion": "Perfiles del personal (acceso del SIA, P27) que pueden cancelar una acreditación vigente, separados por coma: los instructores y los directivos (P120, sesión de trabajo del 23/10/2026). El perfil «directivo» es distinto de la administración del sistema, que ya no cancela (P201, decisión de Liber del 26/10/2026)."
+   "nombre": "Perfiles que cancelan una acreditación",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que pueden cancelar una acreditación vigente, separados por coma: los instructores y los directivos (P120, sesión de trabajo del 23/10/2026). El perfil «directivo» es distinto de la administración del sistema, que ya no cancela (P201, decisión de Liber del 26/10/2026).",
+   "actualizado_por": ""
   },
   {
+   "tema": "sistema",
+   "tipo": "lista",
    "clave": "perfiles_grupos_solo_lectura",
+   "nivel": "C",
    "valor": "directivo",
-   "descripcion": "Perfiles del personal (acceso del SIA, P27) que consultan los grupos sin crearlos, cambiarlos, confirmarlos ni inscribir, separados por coma: el directivo (P201, respuesta de Liber del 26/10/2026)."
+   "nombre": "Perfiles que sólo consultan los grupos",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que consultan los grupos sin crearlos, cambiarlos, confirmarlos ni inscribir, separados por coma: el directivo (P201, respuesta de Liber del 26/10/2026).",
+   "actualizado_por": ""
   },
   {
+   "tema": "sede_informes",
+   "tipo": "texto",
    "clave": "sede",
+   "nivel": "A",
    "valor": "Vivero Nezahualcóyotl",
-   "descripcion": "Lugar único de la cita de cotejo, del curso y de la entrega de acreditaciones (decisión 2026-10-16, Liber)."
+   "nombre": "Sede",
+   "descripcion": "Lugar único de la cita de cotejo, del curso y de la entrega de acreditaciones (decisión 2026-10-16, Liber).",
+   "actualizado_por": ""
   },
   {
+   "tema": "sede_informes",
+   "tipo": "texto",
    "clave": "sede_direccion",
+   "nivel": "A",
    "valor": "Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco [pendiente: referencias para llegar (puerta de acceso y transporte)].",
-   "descripcion": "Dirección de la sede (confirmada por Liber el 2026-10-23) y referencias para llegar; se muestra a la persona con la cita, el grupo y la entrega. Lo marcado [pendiente] no se muestra: la pantalla dice que faltan las referencias."
+   "nombre": "Dirección de la sede",
+   "descripcion": "Dirección de la sede (confirmada por Liber el 2026-10-23) y referencias para llegar; se muestra a la persona con la cita, el grupo y la entrega. Lo marcado [pendiente] no se muestra: la pantalla dice que faltan las referencias.",
+   "actualizado_por": ""
   },
   {
+   "tema": "sede_informes",
+   "tipo": "texto",
    "clave": "sede_mapa",
+   "nivel": "A",
    "valor": "19.2893657,-99.075447",
-   "descripcion": "Ubicación de la sede en el mapa: «latitud,longitud» en grados decimales (la que confirmó Liber con su enlace de Google Maps). De aquí salen el mapa de Google y el enlace «Abrir en Google Maps» de «Mis trámites»; vacía, no se muestra mapa (decisión 2026-10-23, Liber)."
+   "nombre": "Mapa de la sede",
+   "descripcion": "Ubicación de la sede en el mapa: «latitud,longitud» en grados decimales (la que confirmó Liber con su enlace de Google Maps). De aquí salen el mapa de Google y el enlace «Abrir en Google Maps» de «Mis trámites»; vacía, no se muestra mapa (decisión 2026-10-23, Liber).",
+   "actualizado_por": ""
   },
   {
+   "tema": "archivos",
+   "tipo": "entero",
    "clave": "tamano_maximo_archivo_bytes",
+   "nivel": "B",
    "valor": "5242880",
-   "descripcion": "Tamaño máximo de cada documento cargado: 5 MB (corrección de Liber al mapa, R12, 2026-10-14)."
+   "nombre": "Tamaño máximo de un documento de la solicitud (bytes)",
+   "descripcion": "Tamaño máximo de cada documento cargado: 5 MB (corrección de Liber al mapa, R12, 2026-10-14).",
+   "actualizado_por": ""
   },
   {
+   "tema": "archivos",
+   "tipo": "entero",
    "clave": "tamano_maximo_material_bytes",
+   "nivel": "A",
    "valor": "31457280",
-   "descripcion": "Tamaño máximo de cada PDF de material de estudio: 30 MB (el manual de poda publicado pesa 11.7 MB; decisión 2026-10-18)."
+   "nombre": "Tamaño máximo del material de estudio (bytes)",
+   "descripcion": "Tamaño máximo de cada PDF de material de estudio: 30 MB (el manual de poda publicado pesa 11.7 MB; decisión 2026-10-18).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "examen",
+   "tipo": "entero",
+   "clave": "tope_pausa_min",
+   "nivel": "B",
+   "valor": "30",
+   "nombre": "Minutos de tiempo detenido en el examen, como máximo",
+   "descripcion": "Minutos de tiempo detenido que se le reponen como máximo a una persona durante cortes de luz o de red en el examen; al pasarlos, su tiempo vuelve a correr y el instructor decide si espera o suspende (P214, decisión de Liber del 26/10/2026; antes fijo en el servidor del examen; configuración, 13/12/2026).",
+   "actualizado_por": ""
   }
  ],
  "requisito": [
@@ -12288,6 +12529,7 @@
    "factura_razon_social": null
   }
  ],
+ "dia_inhabil": [],
  "inscripcion": [
   {
    "id": "21d68ea6-4238-4749-a6bd-f7b272c48608",

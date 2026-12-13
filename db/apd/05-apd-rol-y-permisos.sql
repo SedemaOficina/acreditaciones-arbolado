@@ -41,6 +41,8 @@ GRANT UPDATE (valor) ON apd.parametro TO apd_api;
 GRANT SELECT ON apd.curso TO apd_api;
 GRANT SELECT ON apd.cuota TO apd_api;
 GRANT UPDATE (concepto, monto, fundamento, vigente_desde) ON apd.cuota TO apd_api;
+GRANT SELECT, INSERT ON apd.dia_inhabil TO apd_api;
+GRANT UPDATE (motivo, fundamento, activo) ON apd.dia_inhabil TO apd_api;
 GRANT UPDATE (nombre, dias_duracion, dias_minimos_asistencia, calificacion_minima, cupo_minimo, cupo_maximo, activo,
               pago_concepto, pago_monto, pago_fundamento, pago_vigente_desde)
   ON apd.curso TO apd_api;
@@ -81,7 +83,8 @@ GRANT UPDATE (titulo, descripcion, edicion, tipo_acreditacion, temas, orden, pub
 
 -- Cursos
 GRANT SELECT, INSERT ON apd.grupo TO apd_api;
-GRANT UPDATE (instructor, sede, fecha_inicio, hora_entrada, estado, motivo_cancelacion) ON apd.grupo TO apd_api;
+-- cupo_maximo y examen_hora: ajustes de un caso, con motivo (configuración, bloque 4, 13/12/2026); la regla está en apd.grupo_cambio
+GRANT UPDATE (instructor, sede, fecha_inicio, hora_entrada, examen_hora, cupo_maximo, estado, motivo_cancelacion) ON apd.grupo TO apd_api;
 GRANT SELECT, INSERT ON apd.inscripcion TO apd_api;
 GRANT UPDATE (activa, motivo_baja) ON apd.inscripcion TO apd_api;
 GRANT SELECT, INSERT ON apd.asistencia TO apd_api;

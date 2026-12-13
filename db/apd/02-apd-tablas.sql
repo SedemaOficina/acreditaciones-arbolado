@@ -6,14 +6,27 @@ CREATE TABLE apd.parametro (
   clave                      text          NOT NULL,
   valor                      text          NOT NULL,
   descripcion                text          NOT NULL,
+  nombre                     text          NOT NULL DEFAULT '',
+  nivel                      text          NOT NULL DEFAULT 'A',
+  tema                       text          NOT NULL DEFAULT 'otros',
+  tipo                       text          NOT NULL DEFAULT 'texto',
   actualizado_en             timestamptz   NOT NULL DEFAULT now(),
-  CONSTRAINT parametro_pk PRIMARY KEY (clave)
+  actualizado_por            text          NOT NULL DEFAULT '',
+  CONSTRAINT parametro_pk PRIMARY KEY (clave),
+  CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C')),
+  CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'sistema', 'otros')),
+  CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'texto', 'lista'))
 );
 COMMENT ON TABLE apd.parametro IS 'Valores que gobiernan reglas del sistema y que la administración puede cambiar sin programar. Cada cambio queda en la bitácora.';
 COMMENT ON COLUMN apd.parametro.clave IS 'Nombre del parámetro';
 COMMENT ON COLUMN apd.parametro.valor IS 'Valor como texto; la regla que lo usa lo convierte';
 COMMENT ON COLUMN apd.parametro.descripcion IS 'Qué regla gobierna y en qué unidad';
+COMMENT ON COLUMN apd.parametro.nombre IS 'Cómo se llama en la pantalla «Configuración» (configuración, 13/12/2026)';
+COMMENT ON COLUMN apd.parametro.nivel IS 'A, operación (la cambia la administración; capacitación, sólo horarios y lugares del curso y del examen); B, plazo o umbral de los lineamientos (sólo la administración, con el acuerdo de la Gaceta que lo funda); C, no se cambia desde la plataforma (decisiones de Liber del 13/12/2026)';
+COMMENT ON COLUMN apd.parametro.tema IS 'Apartado de la pantalla «Configuración» en que aparece';
+COMMENT ON COLUMN apd.parametro.tipo IS 'Forma que exige la regla parametro_cambio: entero, hora (HH:MM), hora_opcional (HH:MM o vacía), texto o lista (claves separadas por coma)';
 COMMENT ON COLUMN apd.parametro.actualizado_en IS 'Último cambio';
+COMMENT ON COLUMN apd.parametro.actualizado_por IS 'Usuario del personal que hizo el último cambio';
 
 CREATE TABLE apd.curso (
   tipo_acreditacion          text          NOT NULL,
@@ -71,6 +84,25 @@ COMMENT ON COLUMN apd.cuota.monto IS 'Monto en pesos. Vacío mientras no se capt
 COMMENT ON COLUMN apd.cuota.fundamento IS 'Publicación que fija el monto vigente (fecha y número). Obligatorio si hay monto';
 COMMENT ON COLUMN apd.cuota.vigente_desde IS 'Desde cuándo aplica el monto vigente. Obligatorio si hay monto';
 COMMENT ON COLUMN apd.cuota.actualizado_en IS 'Último cambio';
+
+CREATE TABLE apd.dia_inhabil (
+  fecha                      date          NOT NULL,
+  motivo                     text          NOT NULL,
+  fundamento                 text          NULL,
+  activo                     boolean       NOT NULL DEFAULT true,
+  registrado_por             text          NOT NULL DEFAULT '',
+  actualizado_en             timestamptz   NOT NULL DEFAULT now(),
+  CONSTRAINT dia_inhabil_pk PRIMARY KEY (fecha),
+  CONSTRAINT dia_inhabil_motivo_ck CHECK (length(trim(motivo)) > 0),
+  CONSTRAINT dia_inhabil_entre_semana_ck CHECK (extract(isodow FROM fecha) < 6)
+);
+COMMENT ON TABLE apd.dia_inhabil IS 'Días inhábiles además de los sábados y domingos (lineamientos, art. 7: los del art. 71 de la Ley de Procedimiento Administrativo de la Ciudad de México y los que determine la Secretaría por acuerdo publicado en la Gaceta). No se cuentan en los plazos en días hábiles ni se programan en ellos citas ni cursos (apd.es_habil). Lo que ya estaba notificado no se mueve solo (art. 8). Configuración, 13/12/2026: lo registra la administración; no se borra, se desactiva, y cada cambio queda en la bitácora.';
+COMMENT ON COLUMN apd.dia_inhabil.fecha IS 'Día inhábil';
+COMMENT ON COLUMN apd.dia_inhabil.motivo IS 'Por qué es inhábil (por ejemplo, «Día de la Revolución» o «periodo vacacional»)';
+COMMENT ON COLUMN apd.dia_inhabil.fundamento IS 'Disposición o acuerdo publicado que lo declara (fecha y número de la Gaceta), si lo hay';
+COMMENT ON COLUMN apd.dia_inhabil.activo IS 'false: ya no es inhábil (se registró por error o se revocó); no se borra';
+COMMENT ON COLUMN apd.dia_inhabil.registrado_por IS 'Cuenta del personal (acceso) que lo registró o lo cambió por última vez; la pone la base';
+COMMENT ON COLUMN apd.dia_inhabil.actualizado_en IS 'Último cambio';
 
 CREATE TABLE apd.requisito (
   clave                      text          NOT NULL,
@@ -598,6 +630,7 @@ CREATE TABLE apd.grupo (
   sede                       text          NULL,
   fecha_inicio               date          NULL,
   hora_entrada               time          NULL,
+  examen_hora                time          NULL,
   estado                     text          NOT NULL DEFAULT 'en_integracion',
   estado_desde               timestamptz   NOT NULL DEFAULT now(),
   motivo_cancelacion         text          NULL,
@@ -626,7 +659,7 @@ COMMENT ON COLUMN apd.grupo.modalidad IS 'Curso';
 COMMENT ON COLUMN apd.grupo.integracion IS 'especifico (una organización; sólo instituciones de gobierno: dependencias de la Ciudad, Alcaldías y dependencias federales, ajustes del equipo del 25/10/2026) o combinado';
 COMMENT ON COLUMN apd.grupo.organizacion_id IS 'Organización, sólo en grupos específicos';
 COMMENT ON COLUMN apd.grupo.cupo_minimo IS 'Copiado del curso al crearse; lo pone la base';
-COMMENT ON COLUMN apd.grupo.cupo_maximo IS 'Copiado del curso al crearse; lo pone la base';
+COMMENT ON COLUMN apd.grupo.cupo_maximo IS 'Copiado del curso al crearse; lo pone la base. En integración se puede ajustar para este grupo, con motivo, entre el cupo mínimo (o las personas ya inscritas) y el máximo del curso más cupo_ajuste_maximo (decisión de Liber del 13/12/2026); queda en la bitácora';
 COMMENT ON COLUMN apd.grupo.dias_duracion IS 'Días de curso; copiado del curso al crearse, lo pone la base y no cambia. El examen es el último día';
 COMMENT ON COLUMN apd.grupo.dias_minimos_asistencia IS 'Días de asistencia necesarios para tener derecho a examen; copiado del curso al crearse, lo pone la base y no cambia';
 COMMENT ON COLUMN apd.grupo.calificacion_minima IS 'Calificación mínima aprobatoria, de 0 a 10; copiada del curso al crearse, la pone la base y no cambia';
@@ -634,6 +667,7 @@ COMMENT ON COLUMN apd.grupo.instructor IS 'Cuenta del instructor responsable (ac
 COMMENT ON COLUMN apd.grupo.sede IS 'Instalación de la Secretaría; obligatoria para confirmar';
 COMMENT ON COLUMN apd.grupo.fecha_inicio IS 'Primer día; obligatoria para confirmar';
 COMMENT ON COLUMN apd.grupo.hora_entrada IS 'Hora de entrada del curso, la misma todos los días; obligatoria para confirmar. El curso es de 9:00 a 15:00 (P91, sesión de trabajo del 23/10/2026): entre curso_hora_entrada y antes de curso_hora_salida; la salida no se guarda por grupo';
+COMMENT ON COLUMN apd.grupo.examen_hora IS 'Hora del examen de este grupo, el último día, cuando el área la cambia para este caso; vacía, la general (parámetro examen_hora). Entre curso_hora_entrada y antes de curso_hora_salida; la cambia, con motivo y hasta concluir el grupo, el área de Instructores y Capacitación o la administración, y queda en la bitácora (configuración, bloque 4, 13/12/2026)';
 COMMENT ON COLUMN apd.grupo.estado IS 'en_integracion, confirmado, en_curso, concluido o cancelado';
 COMMENT ON COLUMN apd.grupo.estado_desde IS 'Desde cuándo; lo pone la base';
 COMMENT ON COLUMN apd.grupo.motivo_cancelacion IS 'Obligatorio al cancelar';

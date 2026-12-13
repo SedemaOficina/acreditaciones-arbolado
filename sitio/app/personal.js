@@ -408,15 +408,18 @@
   }
   /* Primer día en que puede empezar un curso que se confirma hoy: dias_anticipacion_grupo días después (R25) */
   const primerDiaPosible = (datos) => APD.sumaDias(APD.hoy(datos), APD.parametro(datos, 'dias_anticipacion_grupo') || 7);
-  /* Último día en que puede empezar un curso: un año después de hoy, ese día incluido (decisión 3 de la auditoría del
-     2026-10-19, Liber: en la pantalla y en la base). En la prueba, «hoy» es la fecha simulada, como en el mínimo. */
-  const ultimoDiaPosible = (datos) => APD.sumaMeses(APD.hoy(datos), 12);
-  /* Días festivos: el 26/10/2026 se decidió no cargarlos (sólo sábados y domingos son inhábiles; P150 resuelto). El lugar
-     queda por si se retoma: un parámetro dias_inhabiles, AAAA-MM-DD separados por coma, que hoy no existe en la base. */
-  function diasInhabiles(datos) {
-    const p = (datos.parametro || []).find((x) => x.clave === 'dias_inhabiles');
-    return p ? String(p.valor || '').split(',').map((s) => s.trim()).filter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s)) : [];
+  /* Último día en que puede empezar un curso: meses_tope_inicio_grupo meses después de hoy (12), ese día incluido
+     (decisión 3 de la auditoría del 2026-10-19, Liber: en la pantalla y en la base; parámetro desde la configuración,
+     13/12/2026). En la prueba, «hoy» es la fecha simulada, como en el mínimo. */
+  const mesesTope = (datos) => APD.parametro(datos, 'meses_tope_inicio_grupo') || 12;
+  const ultimoDiaPosible = (datos) => APD.sumaMeses(APD.hoy(datos), mesesTope(datos));
+  /* Los días inhábiles del calendario (apd.dia_inhabil, activos; configuración, 13/12/2026), además de sábado y domingo:
+     [{ fecha, motivo }] por fecha. Sustituye el parámetro dias_inhabiles que P150 dejó previsto y nunca existió. */
+  function inhabilesDe(datos) {
+    return (datos.dia_inhabil || []).filter((x) => x.activo !== false).map((x) => ({ fecha: String(x.fecha).slice(0, 10), motivo: x.motivo || '' }))
+      .sort((a, b) => a.fecha.localeCompare(b.fecha));
   }
+  const diasInhabiles = (datos) => inhabilesDe(datos).map((x) => x.fecha);
   /* Los grupos activos (sin los cancelados ni los concluidos) */
   const ACTIVOS = ['en_integracion', 'confirmado', 'en_curso'];
   const traslapa = (a1, a2, b1, b2) => a1 <= b2 && b1 <= a2;
@@ -447,7 +450,13 @@
     const fin = APD.sumaDias(inicio, c.dias_duracion - 1);
     const anticipacion = APD.parametro(datos, 'dias_anticipacion_grupo') || 7;
     if (inicio < primerDiaPosible(datos)) return { clave: 'anticipacion', texto: `faltan menos de ${anticipacion} días (el curso empieza al menos ${anticipacion} días después de confirmarlo)` };
-    if (inicio > ultimoDiaPosible(datos)) return { clave: 'lejana', texto: `falta más de un año (el curso empieza a más tardar un año después de hoy, el ${APD.fechaCorta(ultimoDiaPosible(datos))})` };
+    if (inicio > ultimoDiaPosible(datos)) {
+      const plazo = mesesTope(datos) === 12 ? 'un año' : APD.plural(mesesTope(datos), 'mes', 'meses');
+      return { clave: 'lejana', texto: `falta más de ${plazo} (el curso empieza a más tardar ${plazo} después de hoy, el ${APD.fechaCorta(ultimoDiaPosible(datos))})` };
+    }
+    // Un día inhábil del calendario, antes que sábado y domingo: esHabil también lo excluye y el motivo sería otro
+    const inhabil = inhabilesDe(datos).find((x) => x.fecha >= inicio && x.fecha <= fin);
+    if (inhabil) return { clave: 'inhabil', texto: `el ${APD.fechaCorta(inhabil.fecha)} es día inhábil${inhabil.motivo ? ` (${inhabil.motivo})` : ''}` };
     for (let d = inicio; d <= fin; d = APD.sumaDias(d, 1)) {
       if (!APD.esHabil(d)) return { clave: 'fin_de_semana', texto: c.dias_duracion > 1 ? `el curso de ${c.dias_duracion} días va de lunes a viernes (empieza en lunes)` : 'no hay cursos en sábado ni domingo' };
     }
@@ -456,9 +465,6 @@
     if (ocupan.length >= maximo) {
       return { clave: 'simultaneos', texto: `ya hay ${APD.plural(ocupan.length, 'grupo', 'grupos')} esas fechas (${ocupan.map((g) => g.folio).join(', ')}) y como máximo hay ${maximo} al mismo tiempo`, grupo: ocupan[0] };
     }
-    const inhabiles = diasInhabiles(datos);
-    const dia = inhabiles.find((d) => d >= inicio && d <= fin);
-    if (dia) return { clave: 'inhabil', texto: `el ${APD.fechaCorta(dia)} es día inhábil [por confirmar con el calendario oficial]` };
     return null;
   }
   /* Bloques de la espera (propuesta A): las personas de una misma organización van juntas, en un bloque que ocupa el
@@ -561,7 +567,6 @@
      nombre calculado, folio, lugar, hora, personas y la acción del día: «Pasar asistencia» un día de curso, «Pasar lista y
      aplicar» el día del examen. */
   function pintaMisGrupos(contenedor, datos, usuario) {
-    const sede = APD.sede(datos).nombre;
     /* Un solo botón principal por pantalla (auditoría 2026-10-20, C6-02; decisión 2 de Liber): el del grupo con examen hoy
        (el primero, si hay varios) o, si ninguno tiene examen, el del primer grupo; los demás, secundarios */
     let principal = -1;
@@ -569,7 +574,7 @@
       const x = grupo(datos, g);
       const d = diaDelCurso(datos, g);
       const idN = `mio-${i}`;
-      const lugar = d.examen ? 'Salón de cómputo del PILARES' : `Aula de capacitación del ${sede}`;
+      const lugar = d.examen ? APD.lugarExamen(datos) : APD.lugarCurso(datos);
       const href = d.examen ? `aplicar.html?folio=${encodeURIComponent(g.folio)}` : `asistencia.html?folio=${encodeURIComponent(g.folio)}`;
       return el('li', { class: 'hoy-grupo' }, [
         el('div', { class: 'hoy-grupo-cabeza' }, [
@@ -608,13 +613,15 @@
       // Directivo (P201, 26/10/2026): «Acreditaciones», que es su inicio, y, para consultar (respuesta de Liber del
       // 26/10/2026), «Consultar un trámite» y los grupos (en la página de Capacitación, sólo de lectura)
       : perfil === 'directivo' ? [acreditaciones, enlace('ventanilla.html?perfil=directivo', 'ventanilla', 'Consultar un trámite'),
-        enlace('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos')]
+        enlace('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos'), enlace('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
       : perfil === 'capacitacion'
-        ? [enlace('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar')]
+        ? [enlace('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'), enlace('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
         : [enlace('revision.html', 'revision', 'Revisión documental'), enlace('citas.html', 'citas', 'Citas de cotejo'), enlace('grupos.html', 'grupos', 'Grupos'),
           enlace('material-personal.html', 'material', 'Material de estudio'), acreditaciones,
           // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
-          enlace('ventanilla.html', 'ventanilla', 'Consultar un trámite')];
+          enlace('ventanilla.html', 'ventanilla', 'Consultar un trámite')]
+          // «Configuración» (bloque 3, 13/12/2026): sólo la administración la ve en su menú; capacitación, con lo suyo
+          .concat(perfil === 'administracion' || actual === 'configuracion' ? [enlace('configuracion.html', 'configuracion', 'Configuración')] : []);
     contenedor.replaceChildren(
       // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
       el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })]),
@@ -710,7 +717,7 @@
     marco.dispatchEvent(new CustomEvent('formkit:tabla'));
   }
 
-  global.APD_PERSONAL = { filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
+  global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita,
     diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
