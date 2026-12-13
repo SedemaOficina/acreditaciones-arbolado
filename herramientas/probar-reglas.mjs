@@ -12,6 +12,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { cfdiFicticio } from './cfdi-ficticio.mjs';
 
 const base = process.argv[2];
 if (!base || !base.includes('prueba')) {
@@ -50,6 +51,24 @@ const LISTA_DICT = `(SELECT solicitud_id FROM apd.bandeja_demanda WHERE tipo_acr
 const DOC_PEQUENO = (sol, req, tam = 1000) =>
   `INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
    VALUES (${sol}, '${req}', 'prueba/' || gen_random_uuid(), 'x.pdf', 'application/pdf', ${tam}, repeat('a', 64));`;
+
+// Factura del pago (bloque 2 de facturación): el personal carga el XML del CFDI y la base lee sus datos. El total, si no
+// se da, es la cuota que se le indicó a la solicitud (o 1, si no tiene).
+const xmlFactura = (o) => cfdiFicticio({ folio: 'AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE', rfcReceptor: 'XAXX010101000', nombre: 'PUBLICO EN GENERAL', total: '{TOTAL}', ...o });
+const FACTURA_ALTA = (sol, { id = '00000000-0000-4000-f000-000000000001', total, folioSql, xml, ...o } = {}) =>
+  `INSERT INTO apd.factura (id, xml, xml_nombre_original, es_ficticio)
+   SELECT '${id}', replace(replace(${q(xml ?? xmlFactura(folioSql ? { ...o, folio: '{FOLIO}' } : o))}, '{TOTAL}', ${total ? q(String(total)) : 'greatest(coalesce(pago_monto, 0), 1)::text'}),
+                           '{FOLIO}', ${folioSql || "''"})::xml, 'factura.xml', true
+     FROM apd.solicitud WHERE id = ${sol};`;
+const FACTURA = (sol, o = {}) => `${FACTURA_ALTA(sol, o)}
+   UPDATE apd.solicitud SET factura_id = '${o.id || '00000000-0000-4000-f000-000000000001'}' WHERE id = ${sol};`;
+
+// Dos solicitudes con la cita de cotejo pendiente, de la misma alcaldía (se preparan sin reglas, como administración, y
+// se dejan en la tabla temporal g). Quien la usa vuelve a encender las reglas antes de lo que prueba.
+const GOBIERNO_2 = `CREATE TEMP TABLE g AS SELECT id, folio FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 2;
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan'),
+            factura_con_datos = true, pago_monto = coalesce(pago_monto, 1500) WHERE id IN (SELECT id FROM g);`;
 
 const FOTO_DOC = (sol, mime = 'image/jpeg') =>
   `INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
@@ -200,12 +219,15 @@ const casos = [
   ['Sin RFC, razón social y folio fiscal no se concluye el cotejo', { codigo: 'sin_datos_factura' }, null, `
      ${DOC_PEQUENO("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", 'factura_pago')}
      UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
-  ['La persona solicitante no captura los datos de la factura', { codigo: 'factura_fuera_de_turno' }, null, `
+  ['La persona solicitante no liga la factura a su solicitud', { codigo: 'factura_fuera_de_turno' }, null, `
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
-     UPDATE apd.solicitud SET factura_rfc = 'XAXX010101000' WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
-  ['Un folio fiscal no se repite en dos solicitudes', { codigo: 'folio_fiscal_repetido' }, null, `
-     UPDATE apd.solicitud SET factura_folio_fiscal = (SELECT factura_folio_fiscal FROM apd.solicitud WHERE factura_folio_fiscal IS NOT NULL LIMIT 1)
-      WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
+     UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
+  ['La persona solicitante no carga facturas', { codigo: 'factura_de_personal' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}`],
+  ['Un folio fiscal no se repite en dos facturas', { codigo: 'folio_fiscal_repetido' }, null, `
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { folioSql: '(SELECT folio_fiscal FROM apd.factura ORDER BY folio_fiscal LIMIT 1)' })}`],
   ['Nombre y apellidos se guardan en mayúsculas, con acentos y Ñ', 'ok', null, `
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, contrasena_hash)
      VALUES ('00000000-0000-4000-a000-000000000021', 'XAXX991231HNEXXX09', '  maría   josé ', 'peña', 'güemes', 'Caso@Ejemplo.local', '0000000099', 'x');
@@ -262,9 +284,8 @@ const casos = [
      UPDATE apd.fotografia SET archivo_clave = 'otra' WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;`],
   ['Sin fotografía confirmada no se concluye el cotejo', { codigo: 'foto_sin_confirmar' }, null, `
      ${DOC_PEQUENO("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", 'factura_pago')}
-     UPDATE apd.solicitud SET factura_rfc = 'XAXX010101000', factura_razon_social = 'Persona de prueba',
-       factura_folio_fiscal = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', estado = 'lista_para_curso'
-      WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
+     ${FACTURA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}
+     UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
   ['Confirmada en el cotejo, la persona ya no cambia su foto', { codigo: 'foto_confirmada' }, null, `
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;
      DO $$ BEGIN ASSERT (SELECT confirmada_por = 'prueba.automatica' AND confirmada_en IS NOT NULL FROM apd.fotografia
@@ -279,12 +300,13 @@ const casos = [
      CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1;
      DO $$ BEGIN ASSERT (SELECT numero_expediente IS NULL FROM apd.solicitante WHERE id = (SELECT solicitante_id FROM s)); END $$;
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
-     UPDATE apd.solicitud SET factura_rfc = 'xaxx010101000', factura_razon_social = 'Persona de prueba',
-       factura_folio_fiscal = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);
+     ${FACTURA('(SELECT id FROM s)')}
+     UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);
      DO $$ BEGIN
        ASSERT (SELECT numero_expediente FROM apd.solicitante WHERE id = (SELECT solicitante_id FROM s))
             = (SELECT 'EXP-2026-' || lpad((count(*))::text, 4, '0') FROM apd.solicitante WHERE numero_expediente IS NOT NULL);
-       ASSERT (SELECT factura_rfc = 'XAXX010101000' AND factura_folio_fiscal = 'AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE' FROM apd.solicitud WHERE id = (SELECT id FROM s));
+       ASSERT (SELECT f.rfc_receptor = 'XAXX010101000' AND f.folio_fiscal = 'AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE' AND f.registrada_por = 'prueba.automatica'
+                 FROM apd.solicitud s JOIN apd.factura f ON f.id = s.factura_id WHERE s.id = (SELECT id FROM s));
        ASSERT (SELECT cargado_por = 'prueba.automatica' AND estado = 'aceptado' FROM apd.documento
                 WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'factura_pago' AND vigente);
      END $$;`],
@@ -393,8 +415,8 @@ const casos = [
      CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
      ${DOC_PEQUENO('(SELECT id FROM s)', 'factura_pago')}
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = (SELECT solicitante_id FROM s) AND vigente AND estado = 'pendiente';
-     UPDATE apd.solicitud SET factura_rfc = 'XAXX010101000', factura_razon_social = 'Persona de prueba',
-       factura_folio_fiscal = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);`],
+     ${FACTURA('(SELECT id FROM s)')}
+     UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);`],
   ['La cuenta no borra citas', { sqlstate: '42501' }, null, `DELETE FROM apd.cita;`],
   ['La cuenta no cambia la fecha de una cita: se asigna otra', { sqlstate: '42501' }, null, `UPDATE apd.cita SET programada_en = now();`],
   // Como administración: la cuenta del servicio ya no llama asignar_expediente (decisión 6, 2026-10-19); lo abre la regla del cotejo
@@ -874,13 +896,73 @@ const casos = [
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      ${FOTO("'00000000-0000-4000-a000-000000000243'")}
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000244';`],
-  ['Factura a público en general: un RFC que no es el genérico se rechaza', { sqlstate: '23514' }, null, `
-     UPDATE apd.solicitud SET factura_rfc = 'EJE010110AB1'
-      WHERE id = (SELECT id FROM apd.solicitud WHERE factura_con_datos = false AND estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
+  ['Factura a público en general: un RFC que no es el genérico se rechaza', { codigo: 'factura_generica' }, null, `
+     ${FACTURA("(SELECT id FROM apd.solicitud WHERE factura_con_datos = false AND estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { rfcReceptor: 'EJE010110AB1', nombre: 'EMPRESA EJEMPLO' })}`],
   ['Factura a público en general: el RFC genérico XAXX010101000 se acepta', 'ok', null, `
-     UPDATE apd.solicitud SET factura_rfc = 'XAXX010101000'
-      WHERE id = (SELECT id FROM apd.solicitud WHERE factura_con_datos = false AND estado = 'validada_en_linea' ORDER BY folio LIMIT 1);
-     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.solicitud WHERE factura_con_datos = false AND factura_rfc = 'XAXX010101000' AND estado = 'validada_en_linea'); END $$;`],
+     ${FACTURA("(SELECT id FROM apd.solicitud WHERE factura_con_datos = false AND estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}
+     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.solicitud s JOIN apd.factura f ON f.id = s.factura_id
+                                 WHERE s.factura_con_datos = false AND f.rfc_receptor = 'XAXX010101000' AND s.estado = 'validada_en_linea'); END $$;`],
+  // ── Bloque 2 de facturación: la factura es un registro propio; la base lee el XML (decisiones 2026-12-11) ──
+  ['Factura: la base lee del XML el folio, el receptor, el total, la fecha y el método', 'ok', null, `
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { total: '1234.50', fecha: '2026-10-14T10:31:00', metodo: 'PUE', forma: '01', folio: 'abcdef01-2345-4678-9abc-def012345699' })}
+     DO $$ BEGIN ASSERT (SELECT folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF012345699' AND rfc_emisor = 'EKU9003173C9' AND rfc_receptor = 'XAXX010101000'
+                                AND nombre_receptor = 'PUBLICO EN GENERAL' AND total = 1234.50 AND fecha_emision = '2026-10-14 10:31' AND metodo_pago = 'PUE'
+                                AND forma_pago = '01' AND xml_sha256 ~ '^[0-9a-f]{64}$' AND registrada_por = 'prueba.automatica'
+                           FROM apd.factura WHERE id = '00000000-0000-4000-f000-000000000001');
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'factura' AND detalle LIKE 'folio fiscal ABCDEF01-%'); END $$;`],
+  ['Factura: el navegador no manda los datos que se leen del XML', { sqlstate: '42501' }, null, `
+     INSERT INTO apd.factura (xml, xml_nombre_original, rfc_receptor) VALUES (${q(xmlFactura({ total: '100.00' }))}::xml, 'f.xml', 'EJE010110AB1');`],
+  ['Factura: un XML que no es CFDI 4.0 se rechaza', { codigo: 'factura_xml_invalido' }, null, `
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { version: '3.3' })}`],
+  ['Factura: un XML con declaración de tipo de documento se rechaza', { codigo: 'factura_xml_invalido' }, null, `
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { xml: xmlFactura({}).replace('<cfdi:Comprobante', '<!DOCTYPE cfdi:Comprobante>\n<cfdi:Comprobante') })}`],
+  ['Factura: un complemento de pago (tipo P) no es la factura del pago', { codigo: 'factura_no_ingreso' }, null, `
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { tipo: 'P' })}`],
+  ['Factura: sin el timbre del SAT no se acepta', { codigo: 'factura_sin_timbre' }, null, `
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { timbre: false })}`],
+  ['Factura: con el RFC de la Secretaría configurado, una factura de otro emisor se rechaza', { codigo: 'factura_emisor' }, null, `
+     UPDATE apd.parametro SET valor = 'SMA010101AB1' WHERE clave = 'factura_rfc_emisor';
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}`, 'admin'],
+  ['Factura: con el RFC de la Secretaría configurado, su propia factura se registra', 'ok', null, `
+     UPDATE apd.parametro SET valor = 'eku9003173c9 ' WHERE clave = 'factura_rfc_emisor';
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}`, 'admin'],
+  ['Factura: no se corrige', { codigo: 'factura_inmutable' }, null, `
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}
+     UPDATE apd.factura SET forma_pago = '01';`, 'admin'],
+  ['Factura: la cuenta del servicio no la borra', { sqlstate: '42501' }, null, `DELETE FROM apd.factura;`],
+  ['Factura: con pago en una sola exhibición, un total menor a la cuota se rechaza', { codigo: 'factura_insuficiente' }, null, `
+     ${FACTURA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { total: '1.00' })}`],
+  ['Factura: en parcialidades (PPD) sólo gobierno', { codigo: 'factura_ppd' }, null, `
+     ${FACTURA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' AND NOT apd.es_gobierno(adscripcion) ORDER BY folio LIMIT 1)", { metodo: 'PPD', forma: '99' })}`],
+  ['Factura: la de público en general ampara a una sola persona', { codigo: 'factura_publico_una' }, null, `
+     ${GOBIERNO_2}
+     SET LOCAL session_replication_role = origin;
+     ${FACTURA('(SELECT id FROM g ORDER BY folio LIMIT 1)', { total: '99999.00' })}
+     UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = (SELECT id FROM g ORDER BY folio DESC LIMIT 1);`, 'admin'],
+  ['Factura: la de una empresa no ampara a dos personas', { codigo: 'factura_compartida' }, null, `
+     ${GOBIERNO_2}
+     UPDATE apd.solicitud SET adscripcion = 'privada' WHERE id = (SELECT id FROM g ORDER BY folio DESC LIMIT 1);
+     SET LOCAL session_replication_role = origin;
+     ${FACTURA('(SELECT id FROM g ORDER BY folio LIMIT 1)', { total: '99999.00', rfcReceptor: 'EJE010110AB1', nombre: 'ALCALDIA EJEMPLO' })}
+     UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = (SELECT id FROM g ORDER BY folio DESC LIMIT 1);`, 'admin'],
+  ['Factura: la de gobierno no ampara a personas de otra institución', { codigo: 'factura_compartida' }, null, `
+     ${GOBIERNO_2}
+     UPDATE apd.solicitud SET organizacion_id = (SELECT id FROM apd.organizacion WHERE tipo = 'alcaldia' AND clave <> 'tlalpan' ORDER BY clave LIMIT 1)
+      WHERE id = (SELECT id FROM g ORDER BY folio DESC LIMIT 1);
+     SET LOCAL session_replication_role = origin;
+     ${FACTURA('(SELECT id FROM g ORDER BY folio LIMIT 1)', { total: '99999.00', rfcReceptor: 'EJE010110AB1', nombre: 'ALCALDIA EJEMPLO' })}
+     UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = (SELECT id FROM g ORDER BY folio DESC LIMIT 1);`, 'admin'],
+  ['Factura: la de gobierno ampara a dos personas de la misma institución, en parcialidades, y su total cubre las dos cuotas', 'ok', null, `
+     ${GOBIERNO_2}
+     SET LOCAL session_replication_role = origin;
+     ${FACTURA('(SELECT id FROM g ORDER BY folio LIMIT 1)', { metodo: 'PPD', forma: '99', rfcReceptor: 'EJE010110AB1', nombre: 'ALCALDIA EJEMPLO' })}
+     UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = (SELECT id FROM g ORDER BY folio DESC LIMIT 1);
+     DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.solicitud WHERE factura_id = '00000000-0000-4000-f000-000000000001') = 2; END $$;`, 'admin'],
+  ['Factura: la de gobierno en una sola exhibición no alcanza para una persona más', { codigo: 'factura_insuficiente' }, null, `
+     ${GOBIERNO_2}
+     SET LOCAL session_replication_role = origin;
+     ${FACTURA('(SELECT id FROM g ORDER BY folio LIMIT 1)', { rfcReceptor: 'EJE010110AB1', nombre: 'ALCALDIA EJEMPLO' })}
+     UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = (SELECT id FROM g ORDER BY folio DESC LIMIT 1);`, 'admin'],
   ['Una vez enviada, cómo quiere su factura ya no cambia', { codigo: 'solicitud_cerrada' }, null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.solicitud SET factura_con_datos = false
@@ -1316,8 +1398,8 @@ const casos = [
      UPDATE apd.documento SET estado = 'con_observacion', observacion = 'No coincide.', revisado_por = 'prueba.automatica'
       WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'curp' AND vigente;
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
-     UPDATE apd.solicitud SET factura_rfc = 'XAXX010101000', factura_razon_social = 'Persona de prueba',
-       factura_folio_fiscal = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);`],
+     ${FACTURA('(SELECT id FROM s)')}
+     UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);`],
   ['Sólo con una inscripción activa la solicitud queda con grupo', { codigo: 'sin_inscripcion' }, null, `
      UPDATE apd.solicitud SET estado = 'inscrita' WHERE id = (SELECT solicitud_id FROM apd.bandeja_demanda ORDER BY folio LIMIT 1);`],
   ['Quien sigue en su grupo no regresa a la espera', { codigo: 'sigue_inscrita' }, null, `
@@ -1399,10 +1481,10 @@ const casos = [
   ['Correo con terminación de una letra: la base lo rechaza (A1-01)', { sqlstate: '23514' }, null, `
      UPDATE apd.solicitante SET correo = 'persona@ejemplo.c' WHERE id = ${ACTIVA};`],
   ['RFC con fecha imposible: la base lo rechaza (A1-01)', { sqlstate: '23514' }, null, `
-     UPDATE apd.solicitud SET factura_rfc = 'EJE011310AB1' WHERE id = ${CITA_SOL};`],
+     ${FACTURA_ALTA(CITA_SOL, { rfcReceptor: 'EJE011310AB1', nombre: 'EMPRESA EJEMPLO' })}`],
   ['RFC con Ñ: la base lo conserva (P129)', 'ok', null, `
-     UPDATE apd.solicitud SET factura_rfc = 'ÑEJE010110AB1' WHERE id = ${CITA_SOL};
-     DO $$ BEGIN ASSERT (SELECT factura_rfc FROM apd.solicitud WHERE factura_rfc LIKE 'Ñ%') = 'ÑEJE010110AB1'; END $$;`],
+     ${FACTURA_ALTA(CITA_SOL, { rfcReceptor: 'ÑEJE010110AB1', nombre: 'EMPRESA EJEMPLO' })}
+     DO $$ BEGIN ASSERT (SELECT rfc_receptor FROM apd.factura WHERE rfc_receptor LIKE 'Ñ%') = 'ÑEJE010110AB1'; END $$;`],
 
   // ── Sesión de trabajo del 23/10/2026 (parte A) ──
   // Mayoría de edad (P138): 18 años cumplidos el día de la solicitud, con la fecha de nacimiento de la CURP
@@ -1783,7 +1865,7 @@ const casos = [
      UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1' WHERE estado = 'acta_aceptada';`],
   ['Reposición: el folio fiscal de una solicitud no se repite en una reposición (P140)', { codigo: 'folio_fiscal_repetido' }, '2026-10-14 12:00', `
      UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
-       factura_folio_fiscal = (SELECT factura_folio_fiscal FROM apd.solicitud WHERE factura_folio_fiscal IS NOT NULL ORDER BY folio LIMIT 1) WHERE estado = 'acta_aceptada';`],
+       factura_folio_fiscal = (SELECT folio_fiscal FROM apd.factura ORDER BY folio_fiscal LIMIT 1) WHERE estado = 'acta_aceptada';`],
   ['Reposición: la factura no se captura antes de aceptar el acta (P140)', { codigo: 'factura_fuera_de_turno' }, '2026-10-14 12:00', `
      UPDATE apd.reposicion SET factura_rfc = 'EJEM760707AB1' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: del acta en revisión no se pasa directo a repuesta (P140)', { codigo: 'transicion_reposicion' }, '2026-10-14 12:00', `
@@ -1811,8 +1893,7 @@ const casos = [
   ['Folio fiscal: una solicitud no repite el de una reposición (E2-01)', { codigo: 'folio_fiscal_repetido' }, '2026-10-14 12:00', `
      UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
        factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF0123456AA' WHERE estado = 'acta_aceptada';
-     UPDATE apd.solicitud SET factura_folio_fiscal = 'abcdef01-2345-4678-9abc-def0123456aa'
-      WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
+     ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { folio: 'ABCDEF01-2345-4678-9ABC-DEF0123456AA' })}`],
   ['Reposición: el perfil directivo no revisa el acta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-10-14 12:00', `
      ${PERFIL('directivo')}
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
@@ -2180,7 +2261,7 @@ for (const [i, [fmt, nombre, , v]] of cruces.entries()) {
 }
 // …y las restricciones de la base usan esas mismas funciones
 const rd = spawnSync('psql', ['-X', '-q', '-At', '-d', base, '-c',
-  `SELECT string_agg(pg_get_constraintdef(oid), ' ') FROM pg_constraint WHERE conname IN ('solicitante_curp_ck', 'solicitante_correo_ck', 'solicitud_factura_rfc_ck')`], { encoding: 'utf8' });
+  `SELECT string_agg(pg_get_constraintdef(oid), ' ') FROM pg_constraint WHERE conname IN ('solicitante_curp_ck', 'solicitante_correo_ck', 'factura_rfc_receptor_ck')`], { encoding: 'utf8' });
 informa(['curp_valida(', 'correo_valido(', 'rfc_valido('].every((f) => (rd.stdout || '').includes(f)),
   'Las restricciones de CURP, correo y RFC usan las funciones del cruce', (rd.stdout || rd.stderr || '').trim().slice(0, 200));
 

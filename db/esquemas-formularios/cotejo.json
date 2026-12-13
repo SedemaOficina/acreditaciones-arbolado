@@ -1,6 +1,6 @@
 {
   "formulario": "cotejo.html",
-  "generado": "2026-10-24T14:43:04.529Z",
+  "generado": "2026-12-13T06:38:55.628Z",
   "campos": {
     "pedir_llegada": {
       "etiqueta": "pedir_llegada",
@@ -794,7 +794,7 @@
       ]
     },
     "factura_pago": {
-      "etiqueta": "Factura",
+      "etiqueta": "Factura en PDF",
       "tipo": "archivos",
       "requerido": true,
       "sensible": true,
@@ -822,68 +822,18 @@
         }
       ]
     },
-    "factura_rfc": {
-      "etiqueta": "RFC a cuyo favor se emitió",
-      "tipo": "texto",
-      "requerido": true,
-      "formato": "rfc",
-      "sensible": true,
-      "uso": "RFC de la factura (apd.solicitud.factura_rfc).",
-      "finalidad": "Registrar a favor de quién se emitió la factura del pago.",
-      "atributos": {
-        "maxlength": "20"
-      },
-      "autocomplete": "off",
-      "si": {
-        "campo": "pedir_factura",
-        "valores": [
-          "si"
-        ]
-      },
-      "condiciones": [
-        {
-          "campo": "pedir_factura",
-          "valores": [
-            "si"
-          ]
-        }
-      ]
-    },
-    "factura_razon_social": {
-      "etiqueta": "Nombre",
-      "tipo": "texto",
+    "factura_xml": {
+      "etiqueta": "XML de la factura",
+      "tipo": "archivos",
       "requerido": true,
       "sensible": true,
-      "uso": "Nombre o razón social de la factura (apd.solicitud.factura_razon_social).",
-      "finalidad": "Registrar a favor de quién se emitió la factura del pago.",
+      "uso": "Guardar el XML de la factura (apd.factura.xml); de él lee la base el folio fiscal, el receptor, el total, la fecha y el método de pago.",
+      "finalidad": "Comprobar el pago de derechos del trámite y leer los datos de su factura.",
       "atributos": {
-        "maxlength": "200"
-      },
-      "autocomplete": "off",
-      "si": {
-        "campo": "pedir_factura",
-        "valores": [
-          "si"
-        ]
-      },
-      "condiciones": [
-        {
-          "campo": "pedir_factura",
-          "valores": [
-            "si"
-          ]
-        }
-      ]
-    },
-    "factura_folio_fiscal": {
-      "etiqueta": "Folio fiscal",
-      "tipo": "texto",
-      "requerido": true,
-      "formato": "folio-fiscal",
-      "sensible": false,
-      "uso": "Folio fiscal de la factura, para su seguimiento; no se repite (apd.solicitud.factura_folio_fiscal).",
-      "atributos": {
-        "maxlength": "45"
+        "max": "1",
+        "extensiones": "xml",
+        "mb": "1",
+        "nombreArchivo": "FACTURA DEL PAGO XML"
       },
       "autocomplete": "off",
       "si": {

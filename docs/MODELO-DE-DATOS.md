@@ -19,6 +19,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`fotografia`](#fotografia) — Fotografía de frente de la persona, para reconocerla en la cita de cotejo y en el curso; quien aplica el examen la usa para confirmar su identidad y su asistencia, por eso debe verse clara. La carga ella al crear su cuenta; en el cotejo el personal confirma que corresponde a quien se presenta (en la cita no se toma otra). No es la foto de la credencial: esa se toma al entregar la acreditación y se guarda como documento de la solicitud. El archivo vive en el almacén, fuera de lo publicado; aquí sólo su clave. Una nueva carga no borra la anterior: la marca como no vigente.
 - [`sesion_solicitante`](#sesion_solicitante) — Sesiones de las personas solicitantes. Sólo se guarda el resumen sha256 del testigo, nunca el testigo.
 - [`acreditacion`](#acreditacion) — Padrón de acreditaciones emitidas, del sistema o migradas de Kobo o papel. Su estado de vigencia no se guarda: lo calcula apd.estado_acreditacion() con la fecha del día. Una cancelada (P120, sesión de trabajo del 23/10/2026) lo está desde su cancelada_en: ya no es vigente, no se renueva ni sirve de requisito. La credencial se repone sin cambiar la acreditación (apd.reposicion).
+- [`factura`](#factura) — Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si estaba mal, se carga otra.
 - [`reposicion`](#reposicion) — Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero valida la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
 - [`solicitud`](#solicitud) — Un trámite: una persona, un curso. El expediente físico es de la persona (apd.solicitante.numero_expediente), no del trámite. Sus cambios de estado los valida la base y quedan en la bitácora.
 - [`revision`](#revision) — Cada ronda de revisión documental en línea, con su resultado. Permite contar cuántas vueltas dio un expediente.
@@ -336,6 +337,41 @@ Restricciones e índices:
 - `CREATE INDEX acreditacion_titular ON apd.acreditacion (solicitante_id, tipo_acreditacion, vence_en DESC)`
 - `CREATE INDEX acreditacion_vence ON apd.acreditacion (vence_en)`
 
+## factura
+
+Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si estaba mal, se carga otra.
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | `uuid` | Sí | Identificador interno (por omisión: `gen_random_uuid()`) |
+| `xml` | `xml` | Sí | El CFDI 4.0 completo, timbrado. De aquí lee la base las demás columnas |
+| `xml_nombre_original` | `text` | Sí | Nombre con que se cargó el XML |
+| `xml_sha256` | `text` | Sí | Suma del XML; la calcula la base (por omisión: `''`) |
+| `folio_fiscal` | `text` | Sí | Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura ni el de una reposición. Lo lee la base del XML (por omisión: `''`) |
+| `rfc_emisor` | `text` | Sí | RFC de quien emitió la factura (la Secretaría). Lo lee la base del XML (por omisión: `''`) |
+| `rfc_receptor` | `text` | Sí | RFC a cuyo favor se emitió: el de la persona, el de su institución de gobierno o el genérico XAXX010101000 (público en general). Lo lee la base del XML (por omisión: `''`) |
+| `nombre_receptor` | `text` | Sí | Nombre o razón social del receptor. Lo lee la base del XML (por omisión: `''`) |
+| `total` | `numeric(12,2)` | Sí | Total de la factura. Con pago en una sola exhibición (PUE) debe cubrir la cuota de cada solicitud que ampara. Lo lee la base del XML (por omisión: `0`) |
+| `fecha_emision` | `timestamp` | Sí | Fecha y hora de emisión que trae el CFDI (hora de la Ciudad de México, sin zona, como la escribe el SAT). Lo lee la base del XML (por omisión: `'epoch'`) |
+| `metodo_pago` | `text` | Sí | PUE (una sola exhibición) o PPD (en parcialidades; sólo gobierno, decisión 11/12/2026). Lo lee la base del XML (por omisión: `''`) |
+| `forma_pago` | `text` | No | Clave del catálogo c_FormaPago del SAT (01 efectivo, 03 transferencia, 99 por definir…). Lo lee la base del XML |
+| `registrada_por` | `text` | Sí | Cuenta del personal que la cargó (acceso). Lo pone la base (por omisión: `''`) |
+| `registrada_en` | `timestamptz` | Sí | Cuándo se cargó. Lo pone la base (por omisión: `now()`) |
+| `es_ficticio` | `boolean` | Sí | Dato de prueba (por omisión: `false`) |
+
+Restricciones e índices:
+
+- `CONSTRAINT factura_pk PRIMARY KEY (id)`
+- `CONSTRAINT factura_folio_uk UNIQUE (folio_fiscal)`
+- `CONSTRAINT factura_folio_ck CHECK (folio_fiscal ~ '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$')`
+- `CONSTRAINT factura_rfc_emisor_ck CHECK (apd.rfc_valido(rfc_emisor))`
+- `CONSTRAINT factura_rfc_receptor_ck CHECK (rfc_receptor = 'XAXX010101000' OR apd.rfc_valido(rfc_receptor))`
+- `CONSTRAINT factura_nombre_ck CHECK (length(trim(nombre_receptor)) > 0)`
+- `CONSTRAINT factura_total_ck CHECK (total > 0)`
+- `CONSTRAINT factura_metodo_ck CHECK (metodo_pago IN ('PUE', 'PPD'))`
+- `CONSTRAINT factura_forma_ck CHECK (forma_pago IS NULL OR forma_pago ~ '^[0-9]{2}$')`
+- `CONSTRAINT factura_sha256_ck CHECK (xml_sha256 ~ '^[0-9a-f]{64}$')`
+
 ## reposicion
 
 Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero valida la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
@@ -398,9 +434,7 @@ Un trámite: una persona, un curso. El expediente físico es de la persona (apd.
 | `organizacion_id` | `uuid` | No | Institución para la que trabaja en este trámite, del catálogo y de su mismo tipo; vacía si es independiente |
 | `acreditacion_anterior_id` | `uuid` | No | Acreditación que se renueva; obligatoria en renovación |
 | `factura_con_datos` | `boolean` | No | Si la persona quiere su factura con sus datos fiscales (true: carga su constancia de situación fiscal) o a público en general (false: RFC genérico XAXX010101000, sin constancia). La responde en la solicitud y es obligatoria para enviar. La constancia dejó de ser obligatoria (entrevista con facturación, decisión de Liber del 2026-12-11) |
-| `factura_rfc` | `text` | No | RFC a cuyo favor se emitió la factura del pago; lo captura el personal en el cotejo. Sin datos fiscales, el RFC genérico XAXX010101000 (público en general) |
-| `factura_razon_social` | `text` | No | Nombre o razón social a cuyo favor se emitió la factura; lo captura el personal en el cotejo |
-| `factura_folio_fiscal` | `text` | No | Folio fiscal (UUID) de la factura, para seguimiento; lo captura el personal en el cotejo |
+| `factura_id` | `uuid` | No | Factura del pago (apd.factura). La carga el personal antes de concluir el cotejo; una factura de gobierno puede ser la de varias solicitudes de la misma institución |
 | `nivel_estudios` | `text` | No | Último nivel o grado de estudios, en poda y en dictaminador (ninguna, preescolar, primaria, secundaria, preparatoria, tecnica, licenciatura, maestria, doctorado). En poda es dato del padrón; en dictaminador, requisito |
 | `carrera` | `text` | No | Con licenciatura o posgrado, en poda y en dictaminador: la carrera que estudió, elegida del catálogo o escrita |
 | `carrera_id` | `uuid` | No | Carrera en el catálogo apd.carrera; la pone la base (si la escrita no existe, la agrega sin grupo) |
@@ -434,10 +468,7 @@ Restricciones e índices:
 - `CONSTRAINT solicitud_anterior_fk FOREIGN KEY (acreditacion_anterior_id) REFERENCES apd.acreditacion (id)`
 - `CONSTRAINT solicitud_estado_ck CHECK (estado IN ('borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'lista_para_curso', 'inscrita', 'aprobada', 'acreditada', 'no_acreditada', 'sin_derecho_examen', 'cancelada', 'concluida_sin_atender', 'rechazada'))`
 - `CONSTRAINT solicitud_renovacion_ck CHECK ((modalidad = 'renovacion') = (acreditacion_anterior_id IS NOT NULL))`
-- `CONSTRAINT solicitud_factura_folio_uk UNIQUE (factura_folio_fiscal)`
-- `CONSTRAINT solicitud_factura_rfc_ck CHECK (factura_rfc IS NULL OR apd.rfc_valido(factura_rfc))`
-- `CONSTRAINT solicitud_factura_generica_ck CHECK (factura_rfc IS NULL OR factura_con_datos IS DISTINCT FROM false OR factura_rfc = 'XAXX010101000')`
-- `CONSTRAINT solicitud_factura_folio_ck CHECK (factura_folio_fiscal IS NULL OR factura_folio_fiscal ~ '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$')`
+- `CONSTRAINT solicitud_factura_fk FOREIGN KEY (factura_id) REFERENCES apd.factura (id)`
 - `CONSTRAINT solicitud_nivel_ck CHECK (nivel_estudios IN ('ninguna', 'preescolar', 'primaria', 'secundaria', 'preparatoria', 'tecnica', 'licenciatura', 'maestria', 'doctorado'))`
 - `CONSTRAINT solicitud_estatus_ck CHECK (estatus_estudios IN ('en_curso', 'trunco', 'concluido', 'titulado'))`
 - `CONSTRAINT solicitud_carrera_fk FOREIGN KEY (carrera_id) REFERENCES apd.carrera (id)`
@@ -448,6 +479,7 @@ Restricciones e índices:
 - `CREATE UNIQUE INDEX solicitud_una_activa ON apd.solicitud (solicitante_id, tipo_acreditacion) WHERE estado NOT IN ('acreditada', 'no_acreditada', 'sin_derecho_examen', 'cancelada', 'concluida_sin_atender', 'rechazada')`
 - `CREATE INDEX solicitud_bandeja ON apd.solicitud (tipo_acreditacion, modalidad, estado, lista_para_curso_en)`
 - `CREATE INDEX solicitud_organizacion ON apd.solicitud (organizacion_id)`
+- `CREATE INDEX solicitud_factura ON apd.solicitud (factura_id)`
 - `CREATE INDEX solicitud_anterior ON apd.solicitud (acreditacion_anterior_id)`
 - `CREATE INDEX solicitud_revision ON apd.solicitud (estado, estado_desde)`
 - `CREATE INDEX solicitud_persona ON apd.solicitud (solicitante_id, creada_en)`

@@ -2097,3 +2097,31 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   bloque centrado con su título), a la copia 1.8.0 y al borrador que anota `archivosSinGuardar` (B6-02 revisa que no
   vaya la fotografía, no la palabra), y las medidas de «Grupos» en teléfono a las de la 1.8.0 (crecen de 0.03 a 0.06
   pantallas con el mismo marcado). Pendientes: P171 a resueltos, P152 actualizado, P220 y P221 nuevos.
+
+## 2026-12-13 · Bloque 118 · Facturación, bloque 2: la factura es un registro propio y se lee de su XML
+
+- Plan de facturación (PLAN-FACTURACION.md, en el Proyecto), bloque 2. Liber decidió el 13/12 D5 (facturación sube PDF y
+  XML después, desde su bandeja), D6 (no se migra la carpeta local) y D8 (con saldo de gobierno no se emite la
+  acreditación hasta liquidar). Liber pidió seguir trabajando sin unir ni publicar. El número de bloque salta: 114 es el bloque 1
+  de facturación y 115 a 117 los tomaron las ramas de configuración.
+- **Base:** tabla `factura` (XML del CFDI 4.0, folio fiscal único, emisor, receptor, total, fecha, método y forma de pago);
+  un disparador relee el XML en el servidor (xpath con los espacios de nombres del SAT) y rechaza lo que no es comprobante
+  de ingreso timbrado (`factura_xml_invalido`, `factura_no_ingreso`, `factura_sin_timbre`), DOCTYPE incluido; la factura
+  no se cambia ni se borra (`factura_inmutable`). `solicitud.factura_id` sustituye a `factura_rfc`,
+  `factura_razon_social` y `factura_folio_fiscal`. `comprobar_factura`: genérico sin datos (`factura_generica`), una
+  persona por factura a público en general (`factura_publico_una`), varias sólo si todas son de gobierno y de la misma
+  institución (`factura_compartida`), PPD sólo gobierno (`factura_ppd`), PUE que cubre la cuota de todas
+  (`factura_insuficiente`). Concluir el cotejo pide la factura ligada. `probar-reglas` 465/465, concurrencia 30/30.
+- **Pantallas:** el cotejo pide el PDF y el XML de la factura; lo leído (`lector-cfdi.js`) se muestra en una línea de
+  datos con las mismas reglas que la base (`APD.reglaFactura`), avisa si el RFC no es el de la constancia y bloquea lo
+  que la base rechazaría. Sin captura manual de RFC, nombre ni folio. La lectura vigila la lista de archivos de FormKit,
+  como el lector de documentos (el control se vacía al tomar el archivo). Versión de prueba, recorrido del trámite y
+  ficticios con CFDI ficticios (emisor RFC de pruebas del SAT, «DATO FICTICIO SIN VALIDEZ FISCAL»).
+- **Pruebas:** `probar-esquemas` (cotejo con PDF y XML; la captura del RFC se rechaza), `probar-sitio` (las que capturaban
+  la factura la cargan como XML; P129 con Ñ en la lectura), `probar-lector` 58 (la constancia opcional y el aviso del
+  RFC distinto). Se quitó `.fila-escritorio`, que sólo usaban los campos que se fueron.
+- Pendiente P219: quedan la factura de la credencial repuesta con XML, comprobar que el emisor es la Secretaría y los
+  bloques 3 a 6. Sin cambio en los lineamientos (detalle operativo).
+- **Respuestas de Liber a las fichas (13/12):** el RFC emisor se compara con el parámetro nuevo `factura_rfc_emisor`
+  (`factura_emisor`; vacío no se revisa, hasta que Finanzas confirme el RFC), también en el espejo `APD.reglaFactura`;
+  la credencial repuesta lleva XML en el bloque 3; el RFC distinto de la constancia sólo avisa. `probar-reglas` 470/470.

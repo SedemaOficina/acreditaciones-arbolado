@@ -4,6 +4,8 @@
 -- del sistema (con bitácora), no reinstalando.
 
 INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
+  ('factura_rfc_emisor', '',
+   'RFC de la Secretaría como emisora de las facturas: un XML con otro RFC emisor no se registra. Vacío, no se revisa; lo confirma la Secretaría de Administración y Finanzas (decisión de Liber del 13/12/2026).'),
   ('dias_antes_renovacion', '30',
    'Días naturales antes del vencimiento desde los que se puede renovar (decisión 2026-10-14).'),
   ('meses_despues_renovacion', '12',
@@ -94,6 +96,7 @@ UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, ti
   ('examen_hora', 'Hora del examen', 'A', 'curso_examen', 'hora_opcional'),
   ('cita_hora_desde', 'Primera hora de las citas de cotejo', 'A', 'cotejo', 'hora'),
   ('cita_hora_hasta', 'Última hora de las citas de cotejo', 'A', 'cotejo', 'hora'),
+  ('factura_rfc_emisor', 'RFC de la Secretaría como emisora de las facturas', 'A', 'cotejo', 'texto'),
   ('sede', 'Sede', 'A', 'sede_informes', 'texto'),
   ('sede_direccion', 'Dirección de la sede', 'A', 'sede_informes', 'texto'),
   ('sede_mapa', 'Mapa de la sede', 'A', 'sede_informes', 'texto'),

@@ -222,8 +222,9 @@ vuelve a leer antes de guardar y comprueba después). La API tiene que dar lo mi
 - **Unicidad y números que asigna la base.** Una solicitud activa por persona y tipo (`solicitud_activa`; el 23505 del
   índice `solicitud_una_activa`, si dos altas llegan a la vez, se responde con el mismo mensaje); folio de solicitud y de
   grupo (`apd.siguiente_folio`) y número de expediente (`apd.asignar_expediente`, al terminar el cotejo): la API devuelve
-  el asignado y la pantalla sólo muestra ése, nunca uno calculado al abrir; folio fiscal único (`folio_fiscal_repetido`,
-  422 con `errores: [{ campo: 'factura_folio_fiscal', mensaje }]`, que el núcleo pinta junto al campo).
+  el asignado y la pantalla sólo muestra ése, nunca uno calculado al abrir; folio fiscal único (`folio_fiscal_repetido`;
+  en el cotejo, 422 con `errores: [{ campo: 'factura_xml', mensaje }]`, porque el folio se lee del XML de la factura;
+  en la credencial repuesta, junto a `factura_folio_fiscal`), que el núcleo pinta junto al campo.
 - **La respuesta es lo que quedó.** La API responde con el estado resultante y la pantalla dice eso, no lo que pidió:
   agregar a un grupo devuelve a quién inscribió y a quién no, con su razón (`solicitud_no_lista`, `cupo_maximo`,
   `otra_organizacion`, `grupo_cerrado`); confirmar devuelve el estado del grupo; el cotejo, el expediente asignado.
@@ -267,8 +268,8 @@ más chicas.
   (fotografía de la cuenta de 120 × 150 px, nombre, CURP, folio, cita, expediente y la barra de pasos vertical) |
   formulario | visor. «Documentos originales» como tabla compacta: una fila por documento con «Ver lo que cargó» y
   «Sí, es igual / No es igual» (cada grupo conserva su leyenda como nombre); «No es igual» abre su observación debajo de
-  la fila. «Pago y factura»: los datos del pago en una línea de datos (con lo que falta confirmar debajo) y RFC | nombre
-  en un renglón, el folio fiscal debajo.
+  la fila. «Pago y factura»: los datos del pago en una línea de datos (con lo que falta confirmar debajo); la factura en PDF y
+  su XML, y debajo lo leído del XML en una línea de datos (bloque 2 de facturación: ya no se capturan RFC, nombre ni folio).
 - Si el visor no tiene documento ni resumen al lado, el formulario ocupa también su columna (regla general 11).
 
 Prueba permanente: `SOLO=escritorio-a node herramientas/probar-sitio.mjs …` (1366 × 768, 1440 × 900, 1920 × 1080, 1024 ×

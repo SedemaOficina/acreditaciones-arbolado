@@ -17,6 +17,7 @@
 
 import { createHash, scryptSync } from 'node:crypto';
 import { CORTE } from './corte-ficticios.mjs';
+import { cfdiFicticio, folioDe } from './cfdi-ficticio.mjs';
 await import('../sitio/formkit/js/validaciones.config.js'); // la regla nombre ↔ CURP del estándar (prefijoCurp), para formar las CURP ficticias
 
 const CORTE_MIGRACION = '2026-07-01';
@@ -234,23 +235,25 @@ function rechazar(s, fecha, texto) {
 function cotejar(s, fecha) {
   en(fecha, '10:30');
   como(COTEJO, 'personal');
-  // En la cita se verifica el pago, la Secretaría emite la factura y su personal carga el PDF y captura
-  // RFC, nombre y folio fiscal. La factura es a nombre de la persona solicitante, con los datos de su constancia de
-  // situación fiscal (sesión de trabajo del 23/10/2026): su RFC ficticio sale de su CURP (las 4 letras y la fecha)
+  // En la cita se verifica el pago, la Secretaría emite la factura y su personal carga el PDF y el XML; la base lee los
+  // datos del XML (bloque 2 de facturación). Con datos fiscales, la factura es a nombre de la persona (su RFC ficticio
+  // sale de su CURP: las 4 letras y la fecha); sin ellos, a público en general con el RFC genérico (decisión 2026-12-11).
+  // El total es la cuota que se le indicó (apd.solicitud.pago_monto).
   emitir(`INSERT INTO apd.documento (id, solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
   VALUES (${q(uuid(`factura:${s.id}`))}, ${q(s.id)}, 'factura_pago', ${q(`ficticio/${s.id}/factura.pdf`)}, 'factura.pdf', 'application/pdf', 84211,
     encode(sha256(convert_to(${q(s.id + 'factura')}, 'UTF8')), 'hex'))`);
-  // Sin datos fiscales, la factura sale a público en general con el RFC genérico (decisión 2026-12-11)
   const rfc = s.conDatos ? `${s.persona.curp.slice(0, 10)}AB1` : 'XAXX010101000';
   const razon = s.conDatos ? [s.persona.nombre, s.persona.primer, s.persona.segundo].filter(Boolean).join(' ').toUpperCase() : 'PUBLICO EN GENERAL';
-  const h = createHash('md5').update('folio-fiscal:' + s.id).digest('hex').toUpperCase();
-  const folio = `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+  const xml = cfdiFicticio({ folio: folioDe(s.id), rfcReceptor: rfc, nombre: razon, total: '{TOTAL}', fecha: `${fecha}T10:30:00` });
+  const factura = uuid(`factura-cfdi:${s.id}`);
+  emitir(`INSERT INTO apd.factura (id, xml, xml_nombre_original, es_ficticio)
+    SELECT ${q(factura)}, replace(${q(xml)}, '{TOTAL}', pago_monto::text)::xml, 'factura.xml', true FROM apd.solicitud WHERE id = ${q(s.id)}`);
   // Frente a la persona y su identificación, el personal confirma su fotografía (una vez por persona)
   emitir(`UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${q(s.persona.id)} AND vigente AND estado = 'pendiente'`);
   // Todo coincidió y el pago está verificado: la cita queda atendida (decisiones 2026-10-17)
   emitir(`UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = ${q(s.id)} AND resultado = 'pendiente'`);
-  emitir(`UPDATE apd.solicitud SET factura_rfc = ${q(rfc)}, factura_razon_social = ${q(razon)}, factura_folio_fiscal = ${q(folio)},
-    estado = 'lista_para_curso' WHERE id = ${q(s.id)}`);
+  emitir(`UPDATE apd.solicitud SET factura_id = ${q(factura)} WHERE id = ${q(s.id)}`);
+  emitir(`UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = ${q(s.id)}`);
 }
 
 // El recorrido completo hasta quedar en espera de grupo
