@@ -16,7 +16,7 @@
      · nombre saneado (sin rutas ni caracteres de control; el servidor
        asigna el nombre definitivo);
      · imágenes: dimensiones mínimas; optimización a --lado px / calidad;
-       los metadatos EXIF (fecha y GPS) se leen y viajan solo si la
+       los metadatos EXIF (fecha y GPS) se leen y viajan sólo si la
        configuración lo pide (archivos.conservarExif, decisión C6); si no,
        la foto viaja sin ellos siempre que se puedan quitar.
    Un archivo soltado fuera de la zona no abre el navegador sobre él.
@@ -62,8 +62,7 @@
         detecta: (el) => !!el.querySelector('[data-archivos]'),
         controles: (el) => [el.querySelector('.zona-carga')],
         valorDe: (el) => ((archivosPorCampo.get(el) || []).filter((a) => a.estado !== 'error').length ? String(archivosPorCampo.get(el).length) : ''),
-        /* La revisión dice lo que se envía: sin los archivos que quedaron con error. */
-        textoDe: (el) => (archivosPorCampo.get(el) || []).filter((a) => a.estado !== 'error').map((a) => a.nombre).join(', '),
+        textoDe: (el) => (archivosPorCampo.get(el) || []).map((a) => a.nombre).join(', '),
         enBorrador: false,
         fueraDeDatos: true,
         alArmar: (form, payload) => {
@@ -73,15 +72,7 @@
             if (lista) for (const a of lista) if (a.estado !== 'error') payload.archivos.push({ campo: el.dataset.campo, nombre: a.nombre, tipo: a.tipo, size: a.size, original: a.original, sha256_original: a.sha256_original, optimizada: !!a.optimizada, dimensiones: a.dimensiones, fecha_captura: a.fecha_captura, lat_captura: a.lat_captura, lon_captura: a.lon_captura, blob: a.blob });
           }
         },
-        /* Se espera a que terminen las fotos que se procesan. Si alguna termina con error, el envío
-           se detiene y el error se dice junto a su campo: no se envía sin ella en silencio. */
-        antesDeEnviar: async (form) => {
-          const pendientes = [];
-          for (const el of form.querySelectorAll('[data-campo]')) for (const a of archivosPorCampo.get(el) || []) if (a.promesa) pendientes.push({ el, a, promesa: a.promesa });
-          for (const x of pendientes) await x.promesa;
-          const fallidos = pendientes.filter((x) => x.a.estado === 'error');
-          if (fallidos.length) throw Object.assign(new Error('archivos'), { errores: fallidos.map((x) => ({ campo: x.el.dataset.campo, mensaje: FormKit.config.plantilla(FormKit.config.mensajes.archFalloAlEnviar, { nombre: x.a.nombre, motivo: x.a.motivo }) })) });
-        }
+        antesDeEnviar: async (form) => { for (const el of form.querySelectorAll('[data-campo]')) for (const a of archivosPorCampo.get(el) || []) if (a.promesa) await a.promesa; }
       }
     },
     iniciar(form, ctx) {
@@ -97,18 +88,9 @@
         };
       }
       const ext = (nombre) => String(nombre || '').split('.').pop().toLowerCase();
-      /* El peso de un archivo que pasa del límite: si redondeado se ve igual al límite, «más de 8 MB». */
-      const pesoSobre = (bytes, mb) => (pesoTxt(bytes) === pesoTxt(mb * BYTES_POR_MB) ? plantilla(M.archMasDe, { mb }) : pesoTxt(bytes));
       const formatosTxt = (c) => cfg.formatosArchivo(c.extensiones);
-      /* Nombre saneado: sin rutas ni caracteres que no se ven o que invierten el texto
-         («recibo[U+202E]fdp.png» se leería «recibognp.pdf»), acotado y, si se recorta, con su
-         extensión (el servidor la necesita para saber qué es). */
-      const saneaNombre = (n) => {
-        const limpio = String(n || 'archivo').split(/[\\/]/).pop().replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g, '').replace(/\s+/g, ' ').trim() || 'archivo';
-        if (limpio.length <= A.nombreMax) return limpio;
-        const e = limpio.match(/\.[A-Za-z0-9]{1,10}$/);
-        return e ? `${limpio.slice(0, A.nombreMax - e[0].length)}${e[0]}` : limpio.slice(0, A.nombreMax);
-      };
+      /* Nombre saneado: sin rutas, sin caracteres de control, acotado. */
+      const saneaNombre = (n) => String(n || 'archivo').split(/[\\/]/).pop().replace(/[\u0000-\u001F\u007F]/g, '').replace(/\s+/g, ' ').trim().slice(0, A.nombreMax) || 'archivo';
       const hexDe = (buf) => Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, '0')).join('');
       const huellaDe = (buf) => ((window.crypto && crypto.subtle && crypto.subtle.digest) ? crypto.subtle.digest('SHA-256', buf).then(hexDe, () => '') : Promise.resolve(''));
 
@@ -118,8 +100,6 @@
         if (!firmas) return true; /* sin firma conocida no se rechaza: lo decide el servidor */
         const b = new Uint8Array(buf.slice(0, 12));
         if (extension === 'heic') return b.length > 8 && String.fromCharCode(b[4], b[5], b[6], b[7]) === 'ftyp';
-        /* «RIFF» lo comparten WebP, AVI y WAV: un WebP lleva además «WEBP» en los bytes 8 a 11. */
-        if (extension === 'webp') return b.length >= 12 && String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP';
         return firmas.some((f) => f.every((x, i) => b[i] === x));
       }
 
@@ -167,8 +147,7 @@
       }
 
       /* Quita de un JPG sus metadatos (APP1: EXIF y XMP; APP13: IPTC) sin tocar
-         la imagen, y lo que venga pegado después de su fin (FFD9), como otra
-         imagen con su propia ubicación. null si el archivo no se puede leer como JPG. */
+         la imagen. null si el archivo no se puede leer como JPG. */
       function sinExif(buf) {
         const v = new DataView(buf);
         if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;
@@ -177,13 +156,7 @@
         while (o + 4 <= v.byteLength) {
           const m = v.getUint16(o);
           if ((m & 0xFF00) !== 0xFF00) return null;
-          if (m === 0xFFDA) {
-            const bytes = new Uint8Array(buf);
-            let fin = bytes.length;
-            for (let i = o + 2; i + 1 < bytes.length; i++) if (bytes[i] === 0xFF && bytes[i + 1] === 0xD9) { fin = i + 2; break; }
-            partes.push(buf.slice(o, fin));
-            return new Blob(partes, { type: 'image/jpeg' });
-          }
+          if (m === 0xFFDA) { partes.push(buf.slice(o)); return new Blob(partes, { type: 'image/jpeg' }); }
           const fin = o + 2 + v.getUint16(o + 2);
           if (fin > v.byteLength) return null;
           if (m !== 0xFFE1 && m !== 0xFFED) partes.push(buf.slice(o, fin));
@@ -217,8 +190,11 @@
           const e = ext(f.name);
           if (!firmaCoincide(buf, e)) throw Object.assign(new Error('firma'), { motivo: M.archRechazoFirma });
           a.sha256_original = await huellaDe(buf);
-          if (a.sha256_original && lista.some((x) => x !== a && x.estado !== 'error' && x.sha256_original === a.sha256_original)) throw Object.assign(new Error('duplicado'), { motivo: M.archRechazoDuplicado });
+          if (a.sha256_original && lista.some((x) => x !== a && x.sha256_original === a.sha256_original)) throw Object.assign(new Error('duplicado'), { motivo: M.archRechazoDuplicado });
           const esFoto = A.optimiza.tipos.includes(e);
+          /* Lo que recibe el proveedor del borrador tampoco lleva la ubicación sin conservarExif:
+             de un JPG se le da la copia sin metadatos, con el mismo nombre y formato. */
+          if (esFoto && !c.conservarExif && ['jpg', 'jpeg'].includes(e)) { const limpio = sinExif(buf); if (limpio) a.fuente = new File([limpio], f.name, { type: f.type || 'image/jpeg' }); }
           if (esFoto) {
             const meta = ['jpg', 'jpeg'].includes(e) ? leeExif(buf) : {};
             if (c.conservarExif) { if (meta.fecha) a.fecha_captura = meta.fecha; if (meta.lat !== undefined) { a.lat_captura = meta.lat; a.lon_captura = meta.lon; } }
@@ -228,8 +204,7 @@
                aunque así pese más que la original. Si no se pudo recodificar, al JPG se le quitan los
                metadatos; si tampoco se puede, la foto se agrega como está: la Secretaría decidió no
                rechazar una foto por sus metadatos (18 oct 2026). */
-            /* Recodificada, es un JPG: el nombre lo dice, para que la firma que revisa el servidor coincida. */
-            if (opt && (opt.blob.size < f.size || !c.conservarExif)) { a.blob = opt.blob; a.size = opt.blob.size; a.tipo = 'image/jpeg'; a.optimizada = opt.blob.size < f.size; a.dimensiones = `${opt.ancho}x${opt.alto}`; if (!['jpg', 'jpeg'].includes(e)) a.nombre = `${a.nombre.replace(/\.[^.]*$/, '')}.jpg`; }
+            if (opt && (opt.blob.size < f.size || !c.conservarExif)) { a.blob = opt.blob; a.size = opt.blob.size; a.tipo = 'image/jpeg'; a.optimizada = opt.blob.size < f.size; a.dimensiones = `${opt.ancho}x${opt.alto}`; }
             else if (!c.conservarExif) {
               const limpio = ['jpg', 'jpeg'].includes(e) ? sinExif(buf) : null;
               a.blob = limpio || f; a.size = a.blob.size; a.optimizada = false;
@@ -237,8 +212,8 @@
             a.vista = URL.createObjectURL(a.blob);
           } else a.blob = f;
           /* El límite se mide DESPUÉS de optimizar: una foto de 30 MB que queda en 1 MB no se rechaza por lo que pesaba. */
-          if (a.size > c.mb * BYTES_POR_MB) throw Object.assign(new Error('peso'), { motivo: plantilla(a.optimizada ? M.archRechazoOptimizada : M.archRechazoPeso, { peso: pesoSobre(a.size, c.mb), mb: c.mb }) });
-          const total = lista.filter((x) => x === a || x.estado === 'listo').reduce((s, x) => s + (x.size || 0), 0);
+          if (a.size > c.mb * BYTES_POR_MB) throw Object.assign(new Error('peso'), { motivo: plantilla(a.optimizada ? M.archRechazoOptimizada : M.archRechazoPeso, { peso: pesoTxt(a.size), mb: c.mb }) });
+          const total = lista.filter((x) => x.estado !== 'error').reduce((s, x) => s + (x.size || 0), 0);
           if (total > c.mbTotal * BYTES_POR_MB) throw Object.assign(new Error('total'), { motivo: plantilla(M.archRechazoTotal, { mb: c.mbTotal }) });
           a.estado = 'listo';
           anuncia(plantilla(M.archAgregado, { nombre: a.nombre }));
@@ -247,12 +222,7 @@
           a.codigo = err.message;
           a.motivo = err.motivo || M.archRechazoProceso;
           a.archivoOriginal = f;
-        }).then(() => {
-          delete a.promesa;
-          if (!lista.includes(a)) { if (a.vista) URL.revokeObjectURL(a.vista); return; }
-          pinta(el);
-          if (a.estado === 'listo') { limpia(el.dataset.campo); programaBorrador(); }
-        });
+        }).then(() => { delete a.promesa; pinta(el); if (a.estado === 'listo') { limpia(el.dataset.campo); programaBorrador(); } });
       }
 
       function agrega(archivos, el) {
@@ -262,12 +232,10 @@
         for (const f of archivos) {
           const nombre = saneaNombre(f.name);
           if (lista.filter((x) => x.estado !== 'error').length >= c.max) { rechazos.push({ nombre, motivo: plantilla(c.max === 1 ? M.archRechazoMaxUno : M.archRechazoMax, { max: c.max }) }); continue; }
-          /* Un JPG también vale donde se admite una foto que se recodifica a JPG (png, webp): así vuelve del proveedor. */
-          const admite = c.extensiones.includes(ext(f.name)) || (['jpg', 'jpeg'].includes(ext(f.name)) && c.extensiones.some((x) => A.optimiza.tipos.includes(x)));
-          if (!admite) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoTipo, { formatos: formatosTxt(c) }) }); continue; }
+          if (!c.extensiones.includes(ext(f.name))) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoTipo, { formatos: formatosTxt(c) }) }); continue; }
           if (f.size < A.minBytes) { rechazos.push({ nombre, motivo: M.archRechazoVacio }); continue; }
           const esFoto = A.optimiza.tipos.includes(ext(f.name));
-          if (!esFoto && f.size > c.mb * BYTES_POR_MB) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoPeso, { peso: pesoSobre(f.size, c.mb), mb: c.mb }) }); continue; }
+          if (!esFoto && f.size > c.mb * BYTES_POR_MB) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoPeso, { peso: pesoTxt(f.size), mb: c.mb }) }); continue; }
           const a = { nombre, size: f.size, original: f.size, tipo: f.type, fuente: f };
           lista.push(a);
           procesa(f, a, el, c);
@@ -281,10 +249,10 @@
         const dest = $('[data-rechazos]', el);
         if (!dest) return;
         dest.textContent = '';
-        if (rechazos.length) dest.setAttribute('role', 'alert');
         for (const r of rechazos) {
           const d = document.createElement('p');
           d.className = 'arch-rechazo';
+          d.setAttribute('role', 'alert');
           const t = document.createElement('strong'); t.textContent = plantilla(M.archRechazoTitulo, { nombre: r.nombre });
           d.append(icono('error', 'icono icono-sm'), t, document.createTextNode(` ${r.motivo}`));
           dest.appendChild(d);
@@ -294,8 +262,6 @@
       function pinta(el) {
         const ul = $('.lista-arch', el);
         const lista = archivosPorCampo.get(el);
-        /* Si el foco estaba en un botón de la lista, vuelve al mismo después de repintarla. */
-        const conFocoEn = ul.contains(document.activeElement) ? (document.activeElement.dataset.quitar !== undefined ? `[data-quitar="${document.activeElement.dataset.quitar}"]` : document.activeElement.dataset.reintentar !== undefined ? `[data-reintentar="${document.activeElement.dataset.reintentar}"]` : null) : null;
         ul.textContent = '';
         lista.forEach((a, i) => {
           const li = document.createElement('li');
@@ -309,7 +275,7 @@
           e.textContent = a.estado === 'procesando' ? M.archOptimizando : a.estado === 'error' ? `${M.prefijoError} ${a.motivo}` : plantilla(a.optimizada ? M.archOptimizada : M.archPeso, { peso: pesoTxt(a.size) });
           cuerpo.append(n, e);
           li.appendChild(cuerpo);
-          /* Reintentar solo tiene sentido ante un fallo de proceso, no ante un rechazo de regla. */
+          /* Reintentar sólo tiene sentido ante un fallo de proceso, no ante un rechazo de regla. */
           if (a.estado === 'error' && a.archivoOriginal && !['firma', 'duplicado', 'dimension', 'peso', 'total'].includes(a.codigo)) {
             const r = document.createElement('button'); r.type = 'button'; r.className = 'btn-enlace'; r.dataset.reintentar = String(i); r.textContent = M.archReintentar; li.appendChild(r);
           }
@@ -319,7 +285,6 @@
           li.appendChild(q);
           ul.appendChild(li);
         });
-        if (conFocoEn) { const b = $(conFocoEn, ul) || $(`[data-quitar="${conFocoEn.match(/\d+/)[0]}"]`, ul); if (b) b.focus(); }
         /* Con el máximo ya cargado, «Elegir archivo» y la cámara se ocultan (data-lleno): a la vista,
            la persona creía que no había subido nada. Vuelven al quitar un archivo. */
         const cont = $('[data-archivos]', el);
@@ -354,7 +319,7 @@
         if (lim) lim.textContent = plantilla(c.max === 1 ? M.archLimiteUno : M.archLimite, { admitidos: fmts.includes(',') ? M.archFormatos : M.archFormato, formatos: fmts, max: c.max, mb: c.mb });
         const etq = $('.etiqueta', el);
         if (etq) { etq.id = etq.id || ctx.idUnico(`et-${el.dataset.campo}`); const zt = $('.zona-carga-texto', zona); if (zt) zt.id = zt.id || ctx.idUnico(`zt-${el.dataset.campo}`); zona.setAttribute('aria-labelledby', `${etq.id}${zt ? ` ${zt.id}` : ''}`); }
-        /* La cámara se ofrece solo donde existe: teléfonos y tabletas con puntero grueso. */
+        /* La cámara se ofrece sólo donde existe: teléfonos y tabletas con puntero grueso. */
         if (btnCamara && camara && matchMedia('(pointer: coarse)').matches && c.extensiones.some((e) => A.optimiza.tipos.includes(e))) { btnCamara.hidden = false; if (!btnCamara.querySelector('.icono')) btnCamara.prepend(icono('camara')); }
 
         zona.addEventListener('click', () => entrada.click());
@@ -383,41 +348,20 @@
       }
 
       /* Un archivo soltado fuera de la zona haría que el navegador lo abriera y la persona perdiera todo. */
-      const traeArchivos = (e) => !!e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
-      window.addEventListener('dragover', (e) => { if (traeArchivos(e) && (!e.target.closest || !e.target.closest('.zona-carga'))) e.preventDefault(); });
-      window.addEventListener('drop', (e) => { if (traeArchivos(e) && (!e.target.closest || !e.target.closest('.zona-carga'))) e.preventDefault(); });
-      /* Sin https (crypto.subtle) no hay huella SHA-256: no se detectan duplicados ni viaja la huella. */
-      if (!(window.crypto && crypto.subtle)) console.warn('FormKit: sin https no se calcula la huella SHA-256 de los archivos ni se detectan duplicados.');
+      window.addEventListener('dragover', (e) => { if (!e.target.closest || !e.target.closest('.zona-carga')) e.preventDefault(); });
+      window.addEventListener('drop', (e) => { if (!e.target.closest || !e.target.closest('.zona-carga')) e.preventDefault(); });
 
       /* Archivos en el borrador. El estándar no los guarda en el dispositivo (FRM-43); si la
          página da un proveedor, FormKit.iniciar(form, { borradorArchivos: { guarda(campo, archivos),
          lee(campo), borra(campo) } }), al escribir el borrador se le pasan los archivos listos de
-         cada campo tal como se enviarían: sin conservarExif, la foto ya limpia (sin ubicación, de
-         cualquier formato) y derecha, y con nombre .jpg si se recodificó, para que al volver
-         coincida su firma. Al restaurarlo se le piden (File o promesa de File) y al borrarlo se le avisa.
+         cada campo, como los eligió la persona (un JPG, sin metadatos si no se pide conservarExif);
+         al restaurarlo se le piden (File o promesa de File) y al borrarlo se le avisa.
          El proveedor decide dónde guardarlos (en el servidor, en el almacén del sistema). */
       const camposArchivo = () => $$('[data-archivos]', form).map((c) => c.closest('[data-campo]'));
       const conProveedor = (fn) => { const p = ctx.opciones.borradorArchivos; if (!p) return; for (const el of camposArchivo()) Promise.resolve().then(() => fn(p, el)).catch(() => { /* un proveedor que falla no detiene el formulario */ }); };
-      const paraProveedor = (a, c) => {
-        if (c.conservarExif || !a.blob || a.blob === a.fuente) return a.fuente;
-        const nombre = a.tipo === 'image/jpeg' && !/\.jpe?g$/i.test(a.nombre) ? `${a.nombre.replace(/\.[^.]*$/, '')}.jpg` : a.nombre;
-        return new File([a.blob], nombre, { type: a.tipo || a.blob.type });
-      };
       ctx.alBorrador({
-        escribe: () => conProveedor((p, el) => p.guarda && p.guarda(el.dataset.campo, (archivosPorCampo.get(el) || []).filter((a) => a.estado === 'listo' && a.fuente).map((a) => paraProveedor(a, configDe(el))))),
-        restaura: () => conProveedor((p, el) => p.lee && Promise.resolve().then(() => p.lee(el.dataset.campo)).then((archivos) => { if (archivos && archivos.length) agrega(Array.from(archivos), el); }, () => FormKit.aviso($('[data-rechazos]', el) || el, { tono: 'advertencia', texto: M.archProveedorFallo }))),
-        /* Sin proveedor, el borrador solo anota cuántos archivos había en cada campo (nunca su
-           contenido), para que el aviso de recuperado diga dónde volver a agregarlos. */
-        estado: () => {
-          if (ctx.opciones.borradorArchivos) return {};
-          const cuantos = {};
-          for (const el of camposArchivo()) { const n = (archivosPorCampo.get(el) || []).filter((a) => a.estado === 'listo').length; if (n) cuantos[el.dataset.campo] = n; }
-          return Object.keys(cuantos).length ? { archivosSinGuardar: cuantos } : {};
-        },
-        resumen: (b) => {
-          const campos = b && b.archivosSinGuardar && typeof b.archivosSinGuardar === 'object' && !ctx.opciones.borradorArchivos ? Object.keys(b.archivosSinGuardar).filter((n) => ctx.envoltura(n)) : [];
-          return campos.length ? plantilla(M.borradorArchivosFalta, { campos: campos.map(ctx.etiquetaDe).join('», «') }) : '';
-        },
+        escribe: () => conProveedor((p, el) => p.guarda && p.guarda(el.dataset.campo, (archivosPorCampo.get(el) || []).filter((a) => a.estado === 'listo' && a.fuente).map((a) => a.fuente))),
+        restaura: () => conProveedor((p, el) => p.lee && Promise.resolve(p.lee(el.dataset.campo)).then((archivos) => { if (archivos && archivos.length) agrega(Array.from(archivos), el); })),
         borra: () => conProveedor((p, el) => p.borra && p.borra(el.dataset.campo))
       });
 

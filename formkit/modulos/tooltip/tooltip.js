@@ -3,11 +3,11 @@
 
    Ayuda desplegable junto a una etiqueta: un botón «?» con nombre
    accesible que muestra y oculta un texto corto. Se abre con clic o toque y
-   con Enter/espacio (no solo al pasar el cursor, que el dedo no tiene);
+   con Enter/espacio (no sólo al pasar el cursor, que el dedo no tiene);
    Escape lo cierra; el texto queda enlazado al botón con aria-describedby
    mientras está abierto. CUÁNDO NO: para instrucciones necesarias para
    llenar el campo (van en la ayuda visible), para repetir lo que la ayuda
-   visible ya dice (si basta, no hay icono; auditar-campos D5) ni para
+   visible ya dice (si basta, no hay ícono; auditar-campos D5) ni para
    textos largos.
 
      <span class="tooltip" data-tooltip>
@@ -26,18 +26,13 @@
       /* La lista se lee al momento: los tooltips que otro formulario de la
          misma página agregue después también se cierran con Escape o clic fuera. */
       const todos = () => $$('[data-tooltip]');
-      const prepara = () => {
-        for (const t of todos()) {
-          const b = t.querySelector('button'); const txt = t.querySelector('.tooltip-texto');
-          if (!b || !txt || t.dataset.listo !== undefined) continue;
-          t.dataset.listo = '';
-          txt.id = txt.id || FormKit.utilidades.idUnico('tt');
-          b.addEventListener('click', () => pon(t, txt.hidden));
-        }
-      };
-      prepara();
-      /* Las filas que se agregan después (repetibles) traen sus propias ayudas. */
-      form.addEventListener('formkit:fila', prepara);
+      for (const t of todos()) {
+        const b = t.querySelector('button'); const txt = t.querySelector('.tooltip-texto');
+        if (!b || !txt || t.dataset.listo !== undefined) continue;
+        t.dataset.listo = '';
+        txt.id = txt.id || FormKit.utilidades.idUnico('tt');
+        b.addEventListener('click', () => pon(t, txt.hidden));
+      }
       function pon(t, abrir) {
         const b = t.querySelector('button'); const txt = t.querySelector('.tooltip-texto');
         if (abrir) for (const o of todos()) if (o !== t) pon(o, false);

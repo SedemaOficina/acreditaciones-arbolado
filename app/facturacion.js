@@ -42,11 +42,14 @@
     const facturas = (datos.factura || []).slice().sort((x, y) => String(y.registrada_en || '').localeCompare(String(x.registrada_en || ''))).slice(0, 20);
     const filasF = facturas.map((f) => {
       const amparadas = datos.solicitud.filter((s) => s.factura_id === f.id);
+      // La de la cuota de una credencial repuesta (bloque 3): la carga el personal del Vivero al entregarla
+      const repuestas = (datos.reposicion || []).filter((r) => r.factura_id === f.id)
+        .map((r) => `reposición de la credencial ${((datos.acreditacion || []).find((a) => a.id === r.acreditacion_id) || {}).numero || ''}`.trim());
       return el('tr', { 'data-folio': f.folio_fiscal }, [
         el('td', {}, [el('span', { class: 'mono', texto: f.folio_fiscal })]),
         el('td', { texto: `${f.nombre_receptor} · ${f.rfc_receptor}` }),
         el('td', { texto: APD.moneda(f.total) }),
-        el('td', { texto: amparadas.map((s) => `${APD.nombreCompleto(persona[s.solicitante_id] || {})} (${s.folio})`).join('; ') || '—' })
+        el('td', { texto: amparadas.map((s) => `${APD.nombreCompleto(persona[s.solicitante_id] || {})} (${s.folio})`).concat(repuestas).join('; ') || '—' })
       ]);
     });
     $('[data-filas-facturadas]').replaceChildren(...filasF);

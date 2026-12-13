@@ -147,7 +147,7 @@
       pares.push(['Número de expediente', persona.numero_expediente]);
     }
 
-    // Con la cita, los datos para pagar: el comprobante se presenta en la cita y ahí se emite la factura. En una cita
+    // Con la cita, los datos para pagar: el comprobante se presenta en la cita y después la Secretaría emite la factura (D5). En una cita
     // nueva (no se presentó o no llevó el comprobante) la persona pudo haber pagado ya: los datos se repiten para quien
     // no ha pagado, con la advertencia de no pagar dos veces (auditoría integral, alta 3)
     const citaNueva = s.estado === 'validada_en_linea' && s.cita_motivo && s.cita_anterior;

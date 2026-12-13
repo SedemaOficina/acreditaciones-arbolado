@@ -5,10 +5,8 @@
      <button type="button" class="btn-enlace" data-copiar="#folio">Copiar folio</button>
      <button type="button" class="btn-enlace" data-compartir data-compartir-titulo="…" data-compartir-texto="…">Compartir</button>
    Si el portapapeles no está disponible, selecciona el texto y lo dice; si
-   compartir no existe, copia lo mismo que compartiría (texto y enlace). Con
-   data-compartir-url="" se comparte solo el texto (el acuse comparte su folio,
-   no la dirección del formulario). Los campos de solo lectura con
-   data-copiable reciben su botón «Copiar» automáticamente.
+   compartir no existe, cae en copiar el enlace. Los campos de solo lectura
+   con data-copiable reciben su botón «Copiar» automáticamente.
    ========================================================= */
 (function () {
   'use strict';
@@ -26,7 +24,7 @@
         const grupo = document.createElement('div'); grupo.className = 'copiar-grupo';
         ctl.parentNode.insertBefore(grupo, ctl); grupo.appendChild(ctl);
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-secundario copiar-btn'; b.dataset.copiar = `#${ctl.id}`;
-        b.append(icono('copiar'), document.createTextNode(M.copiarTexto));
+        b.append(icono('copiar'), document.createTextNode('Copiar'));
         grupo.appendChild(b);
       }
 
@@ -44,12 +42,9 @@
         }
         const sh = e.target.closest('[data-compartir]');
         if (sh) {
-          /* data-compartir-url="" comparte solo el texto (el acuse: el folio, no la dirección del formulario). */
-          const url = sh.dataset.compartirUrl !== undefined ? sh.dataset.compartirUrl : location.href;
-          const datos = { title: sh.dataset.compartirTitulo || document.title, text: sh.dataset.compartirTexto || '', ...(url ? { url } : {}) };
+          const datos = { title: sh.dataset.compartirTitulo || document.title, text: sh.dataset.compartirTexto || '', url: sh.dataset.compartirUrl || location.href };
           if (navigator.share) { try { await navigator.share(datos); confirma(sh, M.compartido, true); } catch (err) { /* la persona canceló */ } }
-          /* Sin la hoja de compartir del equipo, se copia lo mismo que se compartiría. */
-          else { const ok = await copia([datos.text, datos.url].filter(Boolean).join(' ')); confirma(sh, `${M.compartirFallo} ${ok ? M.copiado : M.copiarFallo}`, ok); }
+          else { const ok = await copia(datos.url); confirma(sh, ok ? `${M.compartirFallo} ${M.copiado}` : M.compartirFallo, ok); }
         }
       });
 
@@ -61,7 +56,7 @@
         }
       }
       /* Confirmación visible en el propio botón y anunciada; vuelve al texto
-         original pasado un momento. Se toca solo el último nodo de texto: el
+         original pasado un momento. Se toca sólo el último nodo de texto: el
          icono se conserva. */
       function confirma(b, texto, ok) {
         anuncia(texto, !ok);
