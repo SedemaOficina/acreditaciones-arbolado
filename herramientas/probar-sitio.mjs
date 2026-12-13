@@ -1827,7 +1827,9 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   const filaDe = async (f) => ((await p2.textContent(`[data-programados] tr[data-grupo="${f}"]`)) || '').replace(/\s+/g, ' ');
   const t005 = await filaDe('APD-G-2026-005');
   const t004 = await filaDe('APD-G-2026-004');
-  comprueba(!/Sin semana/.test(t005 + t004) && /Otra semana/.test(t005) && /Otra semana/.test(t004), t('un grupo con fecha pasada no va como «Sin semana»: le falta otra semana'));
+  // La fecha de un grupo confirmado no se cambia: si no inició, se inicia o se cancela (auditoría 2026-12-12, B2-02)
+  comprueba(!/Sin semana/.test(t005 + t004) && /Otra semana/.test(t005) && !/Otra semana/.test(t004) && /Iniciarlo o cancelarlo/.test(t004),
+    t('un grupo con fecha pasada no va como «Sin semana»: a la propuesta le falta otra semana; al confirmado, iniciarlo o cancelarlo'));
   comprueba(/Propuesta vencida/.test(t005) && !/Completar/.test(t005) && (await p2.getAttribute('[data-programados] tr[data-grupo="APD-G-2026-005"] a:has-text("Elegir otra semana")', 'href')) === 'grupos.html?grupo=APD-G-2026-005&paso=2'
     && /no inició/.test(t004), t('la propuesta vencida lo dice y lleva a «Elegir otra semana» (paso 2 con ese grupo); el confirmado dice que no inició'));
   await sinDesborde(p2, t('su fecha ya pasó'));
@@ -7918,9 +7920,11 @@ async function escritorioB(navegador) {
     // lista de avisos por teléfono; queda la entrada «Consultar un trámite»
     ['bandeja', 'revision.html', '[data-filas] tr', ['[data-indicadores]', '[role="tablist"]', '#buscar', '.tabla-bandeja thead', '[data-filas] tr:first-child .btn'], 5.16],
     ['grupos · 1 El curso', 'grupos.html?curso=poda-nueva&paso=1', '#paso-curso:not([hidden])', PANEL, 4.517],
-    ['grupos · 2 La semana', 'grupos.html?curso=poda-nueva&paso=2', '#paso-semana:not([hidden]) .arm-semana', PANEL, 5.675],
-    ['grupos · 3 Quiénes van', 'grupos.html?curso=poda-nueva&paso=3', '#paso-personas:not([hidden]) .plan-persona', [...PANEL, '[data-panel-cupo]'], 5.224],
-    ['grupos · 4 Confirmar', 'grupos.html?curso=poda-nueva&paso=4', '#paso-confirmar:not([hidden]) [data-resumen] .datos', [...PANEL, '[data-panel-cupo]'], 5.161]
+    // 13/12/2026 (auditoría 2026-12-12, B2-02): los pasos 2 a 4 crecen un renglón en teléfono porque APD-G-2026-006 ya
+    // dice «Terminó el 09/10/2026 · falta cerrarlo» en lugar de «En curso · día 5 de 5» (antes 5.675, 5.224 y 5.161)
+    ['grupos · 2 La semana', 'grupos.html?curso=poda-nueva&paso=2', '#paso-semana:not([hidden]) .arm-semana', PANEL, 5.70],
+    ['grupos · 3 Quiénes van', 'grupos.html?curso=poda-nueva&paso=3', '#paso-personas:not([hidden]) .plan-persona', [...PANEL, '[data-panel-cupo]'], 5.24],
+    ['grupos · 4 Confirmar', 'grupos.html?curso=poda-nueva&paso=4', '#paso-confirmar:not([hidden]) [data-resumen] .datos', [...PANEL, '[data-panel-cupo]'], 5.18]
   ];
   for (const [w, h] of [[1366, 768], [1440, 900], [1920, 1080]]) {
     const ctx = await navegador.newContext({ viewport: { width: w, height: h }, locale: 'es-MX', timezoneId: ZONA });
@@ -8068,6 +8072,95 @@ const texto26 = async (page, sel) => ((await page.textContent(sel)) || '').repla
 /* «Consultar un trámite» (ventanilla.html): busca por CURP, nombre, folio o expediente; dice en qué va y qué sigue, de tú y
    con lo de «Mis trámites»; sin cuentas asistidas, avisos por teléfono ni carga por el personal. Y que las piezas del
    registro asistido ya no están. */
+/* ── Cifras de grupos (auditoría 2026-12-12, bloque 3; SOLO=cifras) ──
+   B2-01: una fecha sin hora («2026-09-30») se leía como medianoche UTC y la espera contaba un día menos; con 14, 15 y 16
+   días exactos la pantalla debe decir lo mismo que la base (la alerta de dias_alerta_espera empieza en 15).
+   B2-02: «Grupos», «Capacitación» y la ficha dicen lo mismo de cada grupo confirmado o en curso, según la fecha. */
+async function cifrasGrupos(navegador) {
+  const t = (m) => `[cifras de grupos] ${m}`;
+  for (const zona of [ZONA, 'UTC']) {
+    const c2 = await navegador.newContext({ timezoneId: zona, locale: 'es-MX', viewport: { width: 1280, height: 900 } });
+    const pg = await c2.newPage();
+    const errores = [];
+    pg.on('pageerror', (e) => errores.push(String(e)));
+    await pg.goto(BASE + 'grupos.html');
+    await pg.waitForFunction(() => window.APD_PERSONAL && window.APD);
+    const r = await pg.evaluate(() => ['2026-09-30', '2026-09-29', '2026-09-28', '2026-10-14', '2026-09-30T07:00:00Z', '2026-09-30T23:30:00-06:00']
+      .map((d) => APD_PERSONAL.espera(d, '2026-10-14').n));
+    comprueba(JSON.stringify(r) === JSON.stringify([14, 15, 16, 0, 14, 14]),
+      t(`${zona}: 14, 15 y 16 días exactos al 14/10 (fecha sin hora) y la fecha con hora en la de la Ciudad (${r.join(', ')})`));
+    comprueba(errores.length === 0, t(`${zona}: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+    await c2.close();
+  }
+  // Las personas en espera con 14, 15 y 16 días (lista desde el 30, 29 y 28/09, por la mañana; corte 14/10): la alerta
+  // del paso 1 y la fila de la espera cuentan lo mismo que la base (bandeja_demanda.dias_espera)
+  const borde = JSON.parse(JSON.stringify(datos));
+  const enEspera = borde.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva')
+    .sort((a, b) => a.folio.localeCompare(b.folio));
+  comprueba(enEspera.length >= 3, t(`hay al menos 3 personas en espera de poda de primera vez (${enEspera.length})`));
+  if (enEspera.length >= 3) {
+    // Las demás, recientes, para que la alerta cuente sólo a estas
+    enEspera.forEach((s) => { s.lista_para_curso_en = s.estado_desde = '2026-10-13T10:30:00-06:00'; });
+    ['2026-09-30', '2026-09-29', '2026-09-28'].forEach((f, k) => { enEspera[k].lista_para_curso_en = enEspera[k].estado_desde = `${f}T10:30:00-06:00`; });
+    for (const zona of [ZONA, 'UTC']) {
+      const c3 = await navegador.newContext({ timezoneId: zona, viewport: { width: 1280, height: 900 } });
+      await c3.route('**/datos/ficticios.json*', (x) => x.fulfill({ body: JSON.stringify(borde), contentType: 'application/json' }));
+      const p3 = await c3.newPage();
+      await p3.goto(BASE + 'grupos.html');
+      await listoGrupos(p3);
+      const cuenta = await p3.evaluate(async (folios) => {
+        const d = await APD.cargar();
+        const l = APD_PERSONAL.enEspera(d, 'poda', 'nueva');
+        return folios.map((f) => { const x = l.find((y) => y.s.folio === f); return x ? [x.dias, x.prioritaria] : null; });
+      }, enEspera.slice(0, 3).map((s) => s.folio));
+      const alerta = ((await p3.textContent('[data-espera-curso="poda-nueva"]')) || '').replace(/\s+/g, ' ');
+      comprueba(JSON.stringify(cuenta) === JSON.stringify([[14, false], [15, true], [16, true]]) && /2 esperan 15 días o más/.test(alerta),
+        t(`${zona}: espera de grupo con 14 días sin alerta; con 15 y 16, prioritarias, y el paso 1 cuenta 2 (${JSON.stringify(cuenta)}; «${alerta}»)`));
+      await c3.close();
+    }
+  }
+  // La situación de los grupos: APD-G-2026-006 (del 5 al 9/10) sigue «en curso» el 14/10; APD-G-2026-004, confirmado
+  // para empezar el 14/10 (su primer día) y, en otra prueba, el 12/10 (ya debió empezar)
+  for (const [inicio004, esperado004, falta004] of [['2026-10-14', /Confirmado · empieza hoy/, /—/], ['2026-10-12', /Confirmado · no inició/, /Iniciarlo o cancelarlo/]]) {
+    const v = JSON.parse(JSON.stringify(datos));
+    Object.assign(v.grupo.find((g) => g.folio === 'APD-G-2026-004'), { estado: 'confirmado', fecha_inicio: inicio004, hora_entrada: '09:00:00', instructor: 'instructor2.ficticio' });
+    const c4 = await navegador.newContext({ timezoneId: ZONA, viewport: { width: 1280, height: 900 } });
+    await c4.route('**/datos/ficticios.json*', (x) => x.fulfill({ body: JSON.stringify(v), contentType: 'application/json' }));
+    const p4 = await c4.newPage();
+    const errores = [];
+    p4.on('pageerror', (e) => errores.push(String(e)));
+    p4.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    const limpio = async (sel) => ((await p4.textContent(sel)) || '').replace(/\s+/g, ' ').trim();
+    await p4.goto(BASE + 'grupos.html?curso=poda-nueva');
+    await listoGrupos(p4);
+    await aProgramados(p4);
+    const g006 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-006"]');
+    const g004 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-004"]');
+    const g003 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-003"]');
+    await p4.goto(BASE + 'capacitacion.html');
+    await p4.waitForSelector('[data-confirmados] tbody tr');
+    const k006 = await limpio('[data-confirmados] tr[data-grupo="APD-G-2026-006"]');
+    const k004 = await limpio('[data-confirmados] tr[data-grupo="APD-G-2026-004"]');
+    const k003 = await limpio('[data-confirmados] tr[data-grupo="APD-G-2026-003"]');
+    await p4.goto(BASE + 'grupo.html?folio=APD-G-2026-006&perfil=capacitacion');
+    await p4.waitForFunction(() => document.querySelector('[data-situacion]') && document.querySelector('[data-situacion]').textContent.trim());
+    const f006 = await limpio('[data-situacion]');
+    await p4.goto(BASE + 'grupo.html?folio=APD-G-2026-004&perfil=revision');
+    await p4.waitForFunction(() => document.querySelector('[data-situacion]') && document.querySelector('[data-situacion]').textContent.trim());
+    const f004 = await limpio('[data-situacion]');
+    const cuerpo004 = await limpio('main');
+    const termino = /Terminó el 09\/10\/2026 · falta cerrarlo/;
+    comprueba([g006, k006, f006].every((x) => termino.test(x) && !/día 5 de 5/.test(x)),
+      t(`${inicio004}: APD-G-2026-006 dice «Terminó el 09/10/2026 · falta cerrarlo» en «Grupos», «Capacitación» y su ficha («${f006}»)`));
+    comprueba([g003, k003].every((x) => /En curso · día 3 de 5/.test(x)), t(`${inicio004}: APD-G-2026-003 (desde el 12/10) dice «En curso · día 3 de 5» en las dos tablas`));
+    comprueba([g004, k004, f004].every((x) => esperado004.test(x)) && falta004.test(g004) && !/Otra semana/.test(g004),
+      t(`${inicio004}: APD-G-2026-004 confirmado dice lo mismo en las tres pantallas («${f004}»; en «Grupos»: «${g004}»)`));
+    comprueba(!/El curso ya empezó/.test(cuerpo004) && /ya no recibe personas: las recibió hasta el 13\/10\/2026|ya no recibe personas: las recibió hasta el 11\/10\/2026/.test(cuerpo004),
+      t(`${inicio004}: la ficha del confirmado dice hasta cuándo recibió personas, no «El curso ya empezó»`));
+    comprueba(errores.length === 0, t(`${inicio004}: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+    await c4.close();
+  }
+}
 async function consultaTramite(navegador) {
   const t = (m) => `[consultar un trámite] ${m}`;
   const revisaAxe = revisaAxe26(t);
@@ -9039,6 +9132,8 @@ try {
   // Decisiones de Liber del 26/10/2026: sin registro asistido («Consultar un trámite»), letreros de ayuda, perfil
   // «Directivo» y la cita de cotejo dentro de 20 días hábiles
   if (toca('consulta')) await parte('consultar un trámite', () => consultaTramite(navegador));
+  // Auditoría 2026-12-12, bloque 3: días de espera en los umbrales y la situación de los grupos según la fecha
+  if (toca('cifras')) await parte('cifras de grupos', () => cifrasGrupos(navegador));
   if (toca('ayuda')) await parte('letreros de ayuda', () => letrerosAyuda(navegador));
   if (toca('directivo')) await parte('perfil directivo', () => perfilDirectivo(navegador));
   if (toca('cita20')) await parte('cita en 20 días hábiles', () => citaVeinteDias(navegador));
