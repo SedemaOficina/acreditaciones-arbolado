@@ -37,7 +37,7 @@
     // Como las demás cerradas, dice qué puede hacer (auditoría 2026-10-18, D14)
     cancelada: { texto: 'Cancelada', tono: 'cerrado', sigue: 'Esta solicitud se canceló. Puedes iniciar una solicitud nueva.' },
     concluida_sin_atender: { texto: 'Cerrada: no se corrigió a tiempo', tono: 'error', sigue: 'Las observaciones no se atendieron a tiempo. Puedes iniciar una solicitud nueva.' },
-    rechazada: { texto: 'Rechazada', tono: 'error', sigue: 'Tu perfil no cumple los requisitos de esta acreditación. Abajo está el motivo.' }
+    rechazada: { texto: 'Rechazada', tono: 'error', sigue: 'Abajo está el motivo.' }
   };
   /* El nombre del estado para el personal */
   const nombrePersonal = (estado) => { const e = ESTADOS[estado]; return e ? e.personal || e.texto : estado; };
