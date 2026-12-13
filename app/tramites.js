@@ -88,6 +88,8 @@
     ]);
     const repos = reposicion(datos, a, lugares);
     ficha.append(...repos.partes);
+    // La credencial y su comprobante de recepción, para imprimir (13/12/2026)
+    ficha.append(el('p', { class: 'ficha-documentos' }, [el('a', { class: 'btn-enlace', href: `documento.html?numero=${encodeURIComponent(a.numero)}` }, [APD.icono('archivo'), document.createTextNode('Credencial y comprobante de recepción')])]));
     // Las acciones de la reposición van después de «Renovar» (la acción que toca, D26), en la misma fila
     const conReposicion = () => { if (repos.acciones.length) ficha.append(el('div', { class: 'ficha-acciones' }, repos.acciones)); return ficha; };
     const ultima = APD.acreditacionesDe(datos, { id: a.solicitante_id }).find((x) => x.tipo_acreditacion === a.tipo_acreditacion) === a;
@@ -414,7 +416,9 @@
       ...extra,
       datosLista(pares),
       motivo,
-      acciones.length ? el('div', { class: 'ficha-acciones' }, acciones) : null
+      acciones.length ? el('div', { class: 'ficha-acciones' }, acciones) : null,
+      // Los documentos del trámite (acuse, cita, factura, curso, resultado…; 13/12/2026), listos para imprimir o guardar
+      s.enviada_en ? el('p', { class: 'ficha-documentos' }, [el('a', { class: 'btn-enlace', href: `documento.html?folio=${encodeURIComponent(s.folio)}` }, [APD.icono('archivo'), document.createTextNode('Documentos de esta solicitud')])]) : null
     ]);
   }
 

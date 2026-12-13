@@ -108,6 +108,8 @@
         acciones.push(el('p', { class: 'texto-gris', texto: 'Sólo los instructores y los directivos pueden cancelar una acreditación.' }));
       }
     }
+    // Los documentos de la acreditación (credencial, comprobante de recepción y, si se canceló, el modelo de resolución; 13/12/2026)
+    acciones.push(el('a', { class: 'btn btn-secundario', href: `documento.html?numero=${encodeURIComponent(numero)}&perfil=${perfil}`, texto: 'Documentos de la acreditación' }));
     $('[data-acciones]').replaceChildren(...acciones);
     $('[data-acciones]').hidden = !acciones.length;
 

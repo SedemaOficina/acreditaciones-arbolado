@@ -424,6 +424,7 @@
       return;
     }
     const d = DOCUMENTOS.find((x) => x.clave === DOC);
+    if (d && d.de === 'personal' && !PERSONAL) return avisa('error', 'Ese documento es del personal', 'Lo consulta la Secretaría. Regresa a la lista de tus documentos.');
     if (!d || !lista.includes(d)) return avisa('advertencia', 'Ese documento todavía no existe', 'Aparece cuando el trámite llega a ese paso. Regresa a la lista de documentos.');
     const conFoto = d.clave === 'credencial' && window.APD_ARCHIVOS_PRUEBA && c.persona
       ? window.APD_ARCHIVOS_PRUEBA.foto(c.persona.curp).then((f) => (f && f.blob ? URL.createObjectURL(f.blob) : null)).catch(() => null)
