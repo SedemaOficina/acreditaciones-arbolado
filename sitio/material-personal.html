@@ -46,7 +46,7 @@
     <div class="grupo-cabeza">
       <div>
         <h2 class="titulo-paso" id="t-material">Material de estudio</h2>
-        <p class="bajada">Los documentos que cualquiera ve en la página pública «Material de estudio», sin cuenta, para preparar el examen. Sólo en PDF, hasta <span data-maximo>30 MB</span>.</p>
+        <p class="bajada">Lo que se ve en la página pública «Material de estudio». En PDF, hasta <span data-maximo>30 MB</span>.</p>
       </div>
       <a class="btn-enlace" href="material.html" target="_blank" rel="noopener">Ver la página pública<span class="solo-lector"> (se abre en otra pestaña)</span></a>
     </div>
@@ -63,7 +63,7 @@
     <div class="acciones-grupo">
       <button type="button" class="btn btn-secundario" data-agregar>Agregar un documento</button>
     </div>
-    <p class="ayuda">Reemplazar el archivo no borra el anterior: queda registrado en el sistema con quién lo cargó y cuándo, y el documento conserva si estaba publicado. <span class="pendiente">Pendiente (P136): quién mantiene el material y el temario del examen por tema.</span></p>
+    <p class="ayuda">Reemplazar el archivo no borra el anterior. <span class="pendiente">Pendiente (P136): quién mantiene el material y el temario del examen por tema.</span></p>
   </section>
 
   <!-- Agregar, editar o reemplazar: un solo formulario; «modo» decide qué se pide -->
@@ -82,13 +82,13 @@
         </div>
         <div class="campo" data-campo="edicion" data-requerido data-formato="texto" data-uso="Versión o fecha de publicación del documento (apd.material_estudio.edicion).">
           <label class="etiqueta" for="edicion">Edición o fecha de publicación</label>
-          <p class="ayuda" id="ay-edicion">Como la dice el documento, para que nadie estudie una versión anterior. Ejemplo: Texto vigente; última reforma publicada en la Gaceta Oficial el 23/07/2026.</p>
+          <p class="ayuda" id="ay-edicion">Como la dice el documento. Ejemplo: Texto vigente; última reforma publicada en la Gaceta Oficial el 23/07/2026.</p>
           <!-- autocomplete off: lo escribe el personal. -->
           <input class="control" id="edicion" name="edicion" type="text" minlength="3" maxlength="200" autocomplete="off" aria-describedby="ay-edicion">
         </div>
         <div class="campo" data-campo="descripcion" data-requerido data-formato="texto" data-uso="Para qué le sirve a quien estudia (apd.material_estudio.descripcion).">
           <label class="etiqueta" for="descripcion">Para qué sirve</label>
-          <p class="ayuda" id="ay-descripcion">Una o dos frases para la persona que estudia. Ejemplo: La guía ilustrada de la Secretaría: técnicas de poda y de corte, derribo, equipo y diagnóstico.</p>
+          <p class="ayuda" id="ay-descripcion">Una o dos frases. Ejemplo: La guía ilustrada de la Secretaría: técnicas de poda y de corte, derribo, equipo y diagnóstico.</p>
           <!-- autocomplete off: lo escribe el personal. -->
           <textarea class="control" id="descripcion" name="descripcion" rows="3" minlength="10" maxlength="400" autocomplete="off" aria-describedby="ay-descripcion"></textarea>
         </div>

@@ -62,9 +62,7 @@
     P.pintaSesion($('[data-sesion-personal]'), 'grupos');
     const hoy = APD.hoy(datos);
     const curso0 = datos.curso[0] || {};
-    $('[data-cupo-min]').textContent = curso0.cupo_minimo;
-    $('[data-cupo-max]').textContent = curso0.cupo_maximo;
-    $('[data-bajada]').textContent = `Hoy es ${fechaLarga(hoy)}. Arme un grupo en cuatro pasos: el curso, la semana, quiénes van y confirmar.`;
+    $('[data-bajada]').textContent = `Hoy es ${fechaLarga(hoy)}.`;
     const anticipacion = APD.parametro(datos, 'dias_anticipacion_grupo') || 7;
     const maxSimultaneos = APD.parametro(datos, 'grupos_simultaneos_maximo') || 2;
     const horaEntrada = APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00';
@@ -343,7 +341,7 @@
       if (!cc) return;
       const final = APD.diaFinal(cc).toLowerCase();
       $('[data-bajada-semana]').textContent = confirmadoYa ? `${APD.cursoLargo(...curso())} · el grupo ya está confirmado: su semana no cambia aquí.`
-        : `${APD.cursoLargo(...curso())} · ${dur() > 1 ? `lunes a viernes, de ${hm(horaEntrada)} a ${hm(horaSalida)}` : `un día, de ${hm(horaEntrada)} a ${hm(horaSalida)}`}. Puede haber ${maxSimultaneos} grupos al mismo tiempo, de cualquier curso; el curso empieza al menos ${anticipacion} días después de confirmarlo.`;
+        : `${APD.cursoLargo(...curso())} · ${dur() > 1 ? `lunes a viernes, de ${hm(horaEntrada)} a ${hm(horaSalida)}` : `un día, de ${hm(horaEntrada)} a ${hm(horaSalida)}`}.`;
       // De cinco días, el nombre del grupo («Del 2 al 6 de noviembre»); de un día, la fecha larga del día
       $('[data-elegida-nombre]').textContent = !inicio ? (gExistente ? 'Sin semana todavía' : 'Ninguna todavía') : dur() > 1 ? nombreSemana(inicio) : fechaLarga(inicio, { mayuscula: true });
       $('[data-elegida-horario]').textContent = !inicio ? (gExistente ? 'Toque «Libre» en la semana que quiere, o siga sin semana: el grupo la conserva como está.' : 'Toque «Libre» en la semana que quiere.')
@@ -455,8 +453,8 @@
         : !espera.length ? (propia ? 'Nadie de esa organización espera en este curso.' : 'Nadie espera en este curso por ahora.')
           : xG ? (propuestas.size ? `Se proponen ${propuestas.size === 1 ? 'la que más espera' : `las ${propuestas.size} que más esperan`} para llegar al mínimo de ${xG.g.cupo_minimo}. Quite o agregue a quien haga falta.` : 'Marque a quien quiera agregar de la espera.')
             // En renovación, primero las que ya vencieron (decisión 11 b, auditoría 2026-10-20, C1-03)
-            : renov ? `Se proponen hasta ${cc.cupo_maximo}: primero las que ya vencieron y después las que vencen antes, con las de una misma institución de gobierno juntas. Quite o agregue a quien haga falta.`
-              : `Se proponen ${propuestas.size === 1 ? 'la persona que más espera' : `las ${propuestas.size} personas que más esperan`}, primero las prioritarias y las de una misma institución de gobierno juntas. Quite o agregue a quien haga falta.`;
+            : renov ? `Se proponen hasta ${cc.cupo_maximo}, primero las que ya vencieron. Quite o agregue a quien haga falta.`
+              : `Se proponen ${propuestas.size === 1 ? 'la persona que más espera' : `las ${propuestas.size} personas que más esperan`}. Quite o agregue a quien haga falta.`;
       const ya = $('[data-ya-estan]');
       ya.hidden = !xG;
       if (xG) {
@@ -586,8 +584,8 @@
         const comb = $('input[name="integracion"][value="combinado"]', form);
         if (!comb.checked) { comb.checked = true; APD.avisa(comb); }
         porque.textContent = org
-          ? `${nombre} no es una institución de gobierno: su gente va a un grupo combinado. Sólo las dependencias de la Ciudad, las Alcaldías y las dependencias federales tienen grupo propio.`
-          : 'El grupo es combinado: las elegidas son de varias organizaciones o independientes. Sólo las dependencias de la Ciudad, las Alcaldías y las dependencias federales tienen grupo propio, con toda su gente.';
+          ? `${nombre} no es una institución de gobierno: su gente va a un grupo combinado.`
+          : 'El grupo es combinado: las elegidas son de varias organizaciones o independientes.';
         return;
       }
       $('[data-especifico-de]').textContent = `Sólo de ${nombre}`;
@@ -675,8 +673,8 @@
         const capacitacion = gExistente && gExistente.instructor ? 'el área de Instructores y Capacitación lo confirma' : 'el área de Instructores y Capacitación le asigna la persona instructora y lo confirma';
         queda.replaceChildren(estado(gExistente ? 'Sigue por confirmar' : 'Se crea por confirmar', 'pend'),
           el('p', { texto: falta.length
-            ? `Le falta: ${y(falta)}; después, ${capacitacion}. Lo puede completar en «Grupos programados» o en su ficha; mientras, las personas no ven la fecha como segura.`
-            : `Ya tiene lo que le toca a usted: ahora ${capacitacion}. Mientras, las personas no ven la fecha como segura.` }));
+            ? `Le falta: ${y(falta)}; después, ${capacitacion}.`
+            : `Listo de su parte: ahora ${capacitacion}.` }));
         crear.textContent = gExistente ? 'Guardar los cambios' : 'Crear el grupo';
       }
     }

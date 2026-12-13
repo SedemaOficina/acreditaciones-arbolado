@@ -92,14 +92,14 @@
     const fueraDeDia = G.fechaExamen(datos, g) !== hoy;
     if (fueraDeDia) {
       avisosFila.push(FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: `El examen de este grupo es el ${APD.fechaLarga(G.fechaExamen(datos, g))}, no hoy`,
-        texto: prueba ? 'Versión de prueba: se puede pasar lista para probar. En el sistema, los códigos sólo se generan el día del examen.'
+        texto: prueba ? 'Versión de prueba: puede pasar lista para probar.'
           : 'Los códigos se generan el día del examen. Si hoy presenta otro grupo, elíjalo arriba.' }));
     }
     // Días del curso sin capturar: la base los cuenta como falta (auditoría de tareas, A1)
     const conHuecos = G.personas(datos, g).filter((f) => f.simulada).length;
     if (conHuecos) {
       avisosFila.push(FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'bloqueo', titulo: 'Faltan días del curso por capturar en «Asistencia»',
-        texto: prueba ? 'Sin esos días, el sistema los cuenta como falta y nadie tendría derecho a examen. Versión de prueba: aquí se cuentan como asistidos para poder probar el examen.'
+        texto: prueba ? 'Versión de prueba: aquí se cuentan como asistidos.'
           : 'Sin esos días, el sistema los cuenta como falta y nadie tendría derecho a examen. Captúrelos antes de pasar lista.' }));
     }
     const c = G.curso(datos, g);
@@ -118,12 +118,12 @@
        ese día; si hoy no hay que pasar lista, lo dice. Después, el examen. */
     const ultimo = c.dias_duracion;
     const deUltimo = ultimo > 1 ? `del día ${ultimo}, «${APD.diaFinal(c)}», del ${APD.fechaLarga(G.fechaExamen(datos, g))}` : `del día del curso (curso y examen, ${APD.fechaLarga(G.fechaExamen(datos, g))})`;
-    const como = 'Compare a cada persona con su fotografía y con su identificación oficial, y márquela «Presente» o «No llegó»: a quien está presente se le cuenta el día y aparece su código.';
+    const como = 'Compare a cada persona con su fotografía y su identificación oficial, y márquela «Presente» o «No llegó».';
     $('[data-titulo-lista]').textContent = `Día ${ultimo} de ${ultimo} · Pase de lista en el salón de cómputo`;
     $('[data-lista-texto]').textContent = !prueba && fueraDeDia
       ? `Hoy no hay que pasar lista: ${ultimo > 1 ? `el día ${ultimo} de este grupo, «${APD.diaFinal(c)}», es el` : 'el curso y examen de este grupo es el'} ${APD.fechaLarga(G.fechaExamen(datos, g))}. Ese día, esta lista es su asistencia.`
       : !prueba && conHuecos ? `Primero capture en «Asistencia» los días del curso que faltan; después pase lista aquí: esta lista es la asistencia ${deUltimo}.`
-        : `Esta lista es la asistencia ${deUltimo}. ${como}${fueraDeDia ? ' Versión de prueba: hoy no es ese día, pero puede pasar lista para probar.' : ''}`;
+        : `Es la asistencia ${deUltimo}. ${como}`;
     // Fuera del sistema de prueba no se pasa lista otro día ni con días sin capturar
     const sinLista = !prueba && (fueraDeDia || conHuecos);
     if (sinLista) $('[data-tabla]').hidden = true;
