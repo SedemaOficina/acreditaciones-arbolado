@@ -428,7 +428,14 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1024, 768]]) {
   const d40 = JSON.parse(JSON.stringify(d));
   const base = d40.grupo.find((g) => g.folio === 'APD-G-2026-005');
   let n = 100;
-  const agrega = (cambios) => { n += 1; d40.grupo.push(Object.assign({}, base, { id: `prueba-volumen-${n}`, folio: `APD-G-2026-${n}`, instructor: null, hora_entrada: null, fecha_inicio: null }, cambios)); };
+  // Cada grupo guarda los cupos y las reglas de su curso al crearse (configuración, 13/12/2026): se copian del suyo, no del de base
+  const agrega = (cambios) => {
+    n += 1;
+    const g = Object.assign({}, base, { id: `prueba-volumen-${n}`, folio: `APD-G-2026-${n}`, instructor: null, hora_entrada: null, fecha_inicio: null }, cambios);
+    const k = d40.curso.find((x) => x.tipo_acreditacion === g.tipo_acreditacion && x.modalidad === g.modalidad);
+    for (const r of ['cupo_minimo', 'cupo_maximo', 'dias_duracion', 'dias_minimos_asistencia', 'calificacion_minima']) g[r] = k[r];
+    d40.grupo.push(g);
+  };
   const CURSOS = [['poda', 'nueva'], ['poda', 'renovacion'], ['dictaminador', 'nueva'], ['dictaminador', 'renovacion']];
   for (let i = 0; i < 20; i++) {
     const lunes = new Date(Date.UTC(2026, 2, 2 + 7 * i, 12)).toISOString().slice(0, 10);

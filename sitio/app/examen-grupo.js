@@ -29,7 +29,7 @@
   const LUGAR = 'Salón de cómputo del PILARES Vivero Nezahualcóyotl';
 
   function grupos(datos) { return datos.grupo.filter((g) => g.estado === 'en_curso' && g.fecha_inicio); }
-  function curso(datos, g) { return APD.curso(datos, g.tipo_acreditacion, g.modalidad); }
+  function curso(datos, g) { return APD.cursoDelGrupo(datos, g); }   // con las reglas que el grupo guardó al crearse
   function fechaExamen(datos, g) { return APD.sumaDias(g.fecha_inicio, curso(datos, g).dias_duracion - 1); }
 
   /* Personas inscritas (activas), en orden alfabético, con su asistencia de los días anteriores al examen y si pueden

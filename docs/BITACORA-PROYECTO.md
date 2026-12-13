@@ -1916,3 +1916,26 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   variable en `examen-servidor.js` y una variable sin declarar en `auditar-sitio.mjs`.
 - **Pruebas:** `probar-sitio` 3,001 y `volumen` 136 sin fallas, `probar-revelado` 70 (las expectativas pasan a «9:00» y a 24 páginas; lo guardado sigue en «09:00», también al confirmar un grupo en su ficha); `npm run lint` sin errores;
   `verificar-esquema`, `probar-esquemas`, `probar-lector` y `generar-pendientes --verificar` al día.
+
+## 2026-12-13 · Bloque 113 · Configuración, bloque 1: el grupo guarda las reglas de su curso
+
+- Liber (13/12) pidió que el personal pueda ajustar desde la plataforma las reglas del día a día. El inventario
+  (`planes/PLAN-CONFIGURACION-PARAMETROS.md`, en los documentos del Proyecto) encontró que la duración del curso, la
+  asistencia mínima y la calificación mínima se leían en vivo de `apd.curso`: cambiarlas con un grupo en marcha le movía
+  el día del examen, quién tenía derecho a presentarlo y quién aprobaba, contra los arts. 8 y 37 de los lineamientos.
+  Liber decidió los tres niveles de la configuración y empezar por esto al unirse los PR #25 a #31.
+- **Base:** `apd.grupo` tiene `dias_duracion`, `dias_minimos_asistencia` y `calificacion_minima` (con sus restricciones),
+  que `apd.grupo_alta` copia del curso al crearlo, antes de comprobar las fechas, igual que los cupos; no cambian después
+  (`campo_inmutable` y sin permiso de UPDATE para `apd_api`). Leen las del grupo: las fechas y los grupos simultáneos
+  (`apd.comprobar_fechas_grupo`), la asistencia, la captura del examen, su resultado, la conclusión del grupo y el resultado
+  de la solicitud. `apd.curso_cambio` lo explica en un comentario. `db/esquema.json` → `npm run esquema`.
+- **Pantallas:** `APD.cursoDelGrupo(datos, g)` da el curso con los cupos y las reglas que guardó el grupo; lo usan la ficha
+  y la asistencia del grupo, aplicar el examen, «Mis trámites», «Grupos» al completar uno existente, la regla de inicio de
+  un grupo existente (`razonNoInicio`), `APD.ultimoDia`, el recorrido, el menú de pruebas y la versión de prueba
+  (`archivos-prueba.js`, que también copia las reglas al crear un grupo). Un grupo nuevo sigue tomando las del curso hoy.
+- **Pruebas:** `probar-reglas` con tres casos nuevos (un grupo nuevo copia; las reglas de un grupo creado no cambian;
+  cambiar el curso con un grupo en marcha no le cambia examen, asistencia ni calificación), que fallan con la base
+  anterior; el de los días hábiles lee la duración del grupo. `probar-sitio` con la parte `SOLO=configuracion` (9
+  comprobaciones, teléfono y escritorio, con el curso cambiado a 3 días en los datos): falla sin el cambio.
+- **Ficticios:** regenerados; sólo agregan los tres campos a cada grupo.
+

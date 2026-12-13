@@ -585,6 +585,9 @@ CREATE TABLE apd.grupo (
   organizacion_id            uuid          NULL,
   cupo_minimo                smallint      NOT NULL,
   cupo_maximo                smallint      NOT NULL,
+  dias_duracion              smallint      NOT NULL,
+  dias_minimos_asistencia    smallint      NOT NULL,
+  calificacion_minima        numeric(3,1)  NOT NULL,
   instructor                 text          NULL,
   sede                       text          NULL,
   fecha_inicio               date          NULL,
@@ -601,13 +604,15 @@ CREATE TABLE apd.grupo (
   CONSTRAINT grupo_integracion_ck CHECK (integracion IN ('especifico', 'combinado')),
   CONSTRAINT grupo_especifico_ck CHECK ((integracion = 'especifico') = (organizacion_id IS NOT NULL)),
   CONSTRAINT grupo_cupo_ck CHECK (cupo_minimo >= 1 AND cupo_minimo <= cupo_maximo),
+  CONSTRAINT grupo_dias_ck CHECK (dias_duracion BETWEEN 1 AND 15 AND dias_minimos_asistencia BETWEEN 1 AND dias_duracion),
+  CONSTRAINT grupo_calificacion_ck CHECK (calificacion_minima BETWEEN 0 AND 10),
   CONSTRAINT grupo_estado_ck CHECK (estado IN ('en_integracion', 'confirmado', 'en_curso', 'concluido', 'cancelado')),
   CONSTRAINT grupo_confirmado_ck CHECK (estado IN ('en_integracion', 'cancelado') OR (instructor IS NOT NULL AND sede IS NOT NULL AND fecha_inicio IS NOT NULL AND hora_entrada IS NOT NULL)),
   CONSTRAINT grupo_cancelado_ck CHECK (estado <> 'cancelado' OR length(trim(coalesce(motivo_cancelacion, ''))) > 0)
 );
 CREATE INDEX grupo_curso_estado ON apd.grupo (tipo_acreditacion, modalidad, estado);
 CREATE INDEX grupo_organizacion ON apd.grupo (organizacion_id);
-COMMENT ON TABLE apd.grupo IS 'Grupo de un curso. Copia los cupos del curso al crearse. Sólo se confirma con el cupo mínimo y nunca pasa del máximo.';
+COMMENT ON TABLE apd.grupo IS 'Grupo de un curso. Copia del curso, al crearse, los cupos, la duración, la asistencia mínima y la calificación mínima: un cambio posterior del curso aplica a los grupos nuevos, no a los ya creados (lineamientos, arts. 8 y 37; configuración, 13/12/2026). Sólo se confirma con el cupo mínimo y nunca pasa del máximo.';
 COMMENT ON COLUMN apd.grupo.id IS 'Identificador interno';
 COMMENT ON COLUMN apd.grupo.folio IS 'Folio del grupo; lo asigna la base (APD-G-AAAA-NNN)';
 COMMENT ON COLUMN apd.grupo.tipo_acreditacion IS 'Curso';
@@ -616,6 +621,9 @@ COMMENT ON COLUMN apd.grupo.integracion IS 'especifico (una organización; sólo
 COMMENT ON COLUMN apd.grupo.organizacion_id IS 'Organización, sólo en grupos específicos';
 COMMENT ON COLUMN apd.grupo.cupo_minimo IS 'Copiado del curso al crearse; lo pone la base';
 COMMENT ON COLUMN apd.grupo.cupo_maximo IS 'Copiado del curso al crearse; lo pone la base';
+COMMENT ON COLUMN apd.grupo.dias_duracion IS 'Días de curso; copiado del curso al crearse, lo pone la base y no cambia. El examen es el último día';
+COMMENT ON COLUMN apd.grupo.dias_minimos_asistencia IS 'Días de asistencia necesarios para tener derecho a examen; copiado del curso al crearse, lo pone la base y no cambia';
+COMMENT ON COLUMN apd.grupo.calificacion_minima IS 'Calificación mínima aprobatoria, de 0 a 10; copiada del curso al crearse, la pone la base y no cambia';
 COMMENT ON COLUMN apd.grupo.instructor IS 'Cuenta del instructor responsable (acceso); obligatoria para confirmar. La asigna o la cambia, hasta concluir el grupo, el área de Instructores y Capacitación (perfiles de perfiles_asignan_instructor, ajustes del equipo del 25/10/2026)';
 COMMENT ON COLUMN apd.grupo.sede IS 'Instalación de la Secretaría; obligatoria para confirmar';
 COMMENT ON COLUMN apd.grupo.fecha_inicio IS 'Primer día; obligatoria para confirmar';

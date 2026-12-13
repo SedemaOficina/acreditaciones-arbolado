@@ -115,7 +115,8 @@
     // Lo elegido a mano sin guardar: salir lo advierte el navegador (auditoría 2026-10-19, B5-02)
     let sinGuardar = false;
     const curso = () => (clave ? P.deClave(clave) : null);
-    const c = () => (clave ? APD.curso(datos, ...curso()) : null);
+    // Un grupo que ya existe, con los cupos y las reglas que guardó al crearse; uno nuevo, con los del curso hoy
+    const c = () => (gExistente ? APD.cursoDelGrupo(datos, gExistente) : clave ? APD.curso(datos, ...curso()) : null);
     const dur = () => (c() ? c().dias_duracion : 5);
     const finDe = (d) => APD.sumaDias(d, dur() - 1);
     const razon = (d) => (clave ? P.razonNoInicio(datos, ...curso(), d, excepto) : null);

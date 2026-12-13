@@ -411,7 +411,7 @@
       const folio = new URLSearchParams(location.search).get('folio');
       const g = datos.grupo.find((x) => x.folio === folio);
       if (g && g.estado === 'confirmado') {
-        const c = APD.curso(datos, g.tipo_acreditacion, g.modalidad);
+        const c = APD.cursoDelGrupo(datos, g);
         const desde = APD_ARCHIVOS_PRUEBA.inicioSimulado(datos.fecha_corte, c ? c.dias_duracion : 1);
         aqui.push(acciones(boton('Iniciar el curso hoy (simulado)', (e) => {
           // Un doble clic no lo guarda dos veces (auditoría «intentar romperlo», bloque 2)
