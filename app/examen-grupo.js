@@ -75,7 +75,9 @@
       // curp: sólo para traer su fotografía en la versión de prueba (en el SIA, la API da la imagen); no se muestra
       persona: { nombre: APD.nombreCompleto(fila.persona), expediente: fila.persona.numero_expediente || '', curp: fila.persona.curp },
       grupo: { id: g.id, folio: g.folio, examen_en: fechaExamen(datos, g), lugar: lugar(datos) },
-      tipo: g.tipo_acreditacion, modalidad: g.modalidad, minima: Number(c.calificacion_minima), por
+      tipo: g.tipo_acreditacion, modalidad: g.modalidad, minima: Number(c.calificacion_minima), por,
+      // Preguntas y minutos de la configuración (bloque 5); el examen generado los conserva aunque cambien después
+      ...(({ preguntas, minutos }) => ({ preguntas, minutos }))(APD.examenDe(datos, g.tipo_acreditacion))
     });
   }
 

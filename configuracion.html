@@ -44,11 +44,19 @@
        conservan sus reglas (bloque 113) y las citas ya dadas, su hora. Lo llena app/configuracion.js. -->
   <section class="tarjeta" aria-labelledby="t-configuracion">
     <h2 class="titulo-paso" id="t-configuracion">Configuración</h2>
-    <p class="bajada" data-bajada-configuracion>Los horarios, lugares, plazos y días inhábiles que usa el sistema. Un cambio aplica desde que se guarda: los grupos ya creados conservan sus reglas y las citas ya dadas, su hora.</p>
+    <p class="bajada" data-bajada-configuracion>Los horarios, lugares, plazos, cupos, examen y días inhábiles que usa el sistema. Un cambio aplica desde que se guarda: los grupos ya creados conservan sus reglas y las citas ya dadas, su hora.</p>
     <p class="resumen-filtro" role="status" data-cuenta>Cargando la configuración…</p>
   </section>
 
   <div data-temas></div>
+
+  <!-- Cupos de cada curso (apd.curso; bloque 5, tarjeta del 13/12/2026: «Sí, en un bloque 5»): nivel B, sólo la
+       administración, con motivo y fundamento (apd.curso_cambio). Los grupos ya creados conservan su cupo. -->
+  <section class="tarjeta" aria-labelledby="t-cupos-cursos" data-cupos-cursos hidden>
+    <h2 class="titulo-paso" id="t-cupos-cursos">Cupos de cada curso</h2>
+    <p class="bajada">Cuántas personas, como mínimo y como máximo, lleva un grupo de cada curso. Se cambian con el acuerdo publicado en la Gaceta Oficial y aplican a los grupos que se creen desde ese día.</p>
+    <ul class="lista-config" data-cursos></ul>
+  </section>
 
   <!-- Calendario de días inhábiles (apd.dia_inhabil; tarjeta del 13/12/2026: «Sí, calendario vacío») -->
   <section class="tarjeta" aria-labelledby="t-calendario" data-calendario-inhabiles hidden>
@@ -92,6 +100,44 @@
       <div class="acciones">
         <button type="button" class="btn btn-secundario" data-cancelar>Cancelar</button>
         <button type="submit" class="btn btn-primario" data-accion="enviar">Guardar el cambio</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Cambiar los cupos de un curso (sólo administración, nivel B) -->
+  <section class="tarjeta" aria-labelledby="t-cupo-curso" data-editor-cupo hidden>
+    <h2 class="titulo-paso" id="t-cupo-curso" data-cupo-titulo>Cambiar los cupos</h2>
+    <p class="bajada" data-cupo-bajada></p>
+    <form id="form-cupo-curso" data-formkit="manual" action="#" method="post">
+      <input type="hidden" id="curso" name="curso" value="" data-campo="curso" data-auxiliar data-uso="Qué curso se cambia (apd.curso, tipo y modalidad); lo pone la página según el botón.">
+      <div class="campo" data-campo="cupo_minimo" data-requerido data-formato="texto" data-uso="Personas mínimas para confirmar un grupo del curso (apd.curso.cupo_minimo).">
+        <label class="etiqueta" for="cupo_minimo">Cupo mínimo</label>
+        <p class="ayuda" id="ay-cupo_minimo">Con cuántas personas, como mínimo, se confirma un grupo. Un número entero, de 1 en adelante.</p>
+        <!-- autocomplete off: lo decide el personal. -->
+        <input class="control control-corto" id="cupo_minimo" name="cupo_minimo" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="ay-cupo_minimo">
+      </div>
+      <div class="campo" data-campo="cupo_maximo" data-requerido data-formato="texto" data-uso="Personas máximas en un grupo del curso (apd.curso.cupo_maximo).">
+        <label class="etiqueta" for="cupo_maximo">Cupo máximo</label>
+        <p class="ayuda" id="ay-cupo_maximo">Cuántas personas, como máximo, lleva un grupo; no puede ser menor que el mínimo. Un grupo en integración puede subir hasta 4 más con motivo.</p>
+        <!-- autocomplete off: lo decide el personal. -->
+        <input class="control control-corto" id="cupo_maximo" name="cupo_maximo" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="ay-cupo_maximo">
+      </div>
+      <div class="campo" data-campo="motivo_cupo" data-requerido data-formato="texto" data-uso="Por qué se cambian los cupos: queda en el historial (bitácora, contexto apd.motivo).">
+        <label class="etiqueta" for="motivo_cupo">Motivo del cambio</label>
+        <p class="ayuda" id="ay-motivo_cupo">Queda en el historial con su nombre y la fecha. Ejemplo: El aula nueva recibe a más personas.</p>
+        <!-- autocomplete off: lo escribe el personal. -->
+        <textarea class="control" id="motivo_cupo" name="motivo_cupo" rows="2" minlength="5" maxlength="400" autocomplete="off" aria-describedby="ay-motivo_cupo"></textarea>
+      </div>
+      <div class="campo" data-campo="fundamento_cupo" data-requerido data-formato="texto" data-uso="Acuerdo publicado en la Gaceta Oficial que funda el cambio de cupos (contexto apd.fundamento).">
+        <label class="etiqueta" for="fundamento_cupo">Fundamento</label>
+        <p class="ayuda" id="ay-fundamento_cupo">Escriba el acuerdo publicado en la Gaceta Oficial que cambia los cupos, con su fecha de publicación.</p>
+        <!-- autocomplete off: lo escribe el personal. -->
+        <input class="control" id="fundamento_cupo" name="fundamento_cupo" type="text" minlength="5" maxlength="300" autocomplete="off" aria-describedby="ay-fundamento_cupo">
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones">
+        <button type="button" class="btn btn-secundario" data-cancelar-cupo>Cancelar</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Guardar los cupos</button>
       </div>
     </form>
   </section>

@@ -8512,6 +8512,26 @@
    "actualizado_por": ""
   },
   {
+   "tema": "examen",
+   "tipo": "entero",
+   "clave": "examen_dictaminador_minutos",
+   "nivel": "B",
+   "valor": "60",
+   "nombre": "Minutos del examen de dictaminador técnico",
+   "descripcion": "Minutos para contestar el examen de dictaminador técnico. Valor de prueba: lo confirma el área técnica (decisión 5 de Liber del 13/12/2026). Un examen ya generado conserva los minutos con que se generó.",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "examen",
+   "tipo": "entero",
+   "clave": "examen_dictaminador_preguntas",
+   "nivel": "B",
+   "valor": "10",
+   "nombre": "Preguntas del examen de dictaminador técnico",
+   "descripcion": "Preguntas del examen de dictaminador técnico (nueva y renovación). Valor de prueba igual al banco ficticio: lo confirma el área técnica con el banco real (decisión 5 de Liber del 13/12/2026).",
+   "actualizado_por": ""
+  },
+  {
    "tema": "curso_examen",
    "tipo": "hora_opcional",
    "clave": "examen_hora",
@@ -8529,6 +8549,26 @@
    "valor": "Salón de cómputo del PILARES Vivero Nezahualcóyotl",
    "nombre": "Lugar del examen",
    "descripcion": "Dónde se presenta el examen el último día del curso; se muestra a la persona y al personal con el grupo (lineamientos, arts. 8 y 38; configuración, 13/12/2026).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "examen",
+   "tipo": "entero",
+   "clave": "examen_poda_minutos",
+   "nivel": "B",
+   "valor": "60",
+   "nombre": "Minutos del examen de poda y derribo",
+   "descripcion": "Minutos para contestar el examen de poda y derribo. Valor de prueba: lo confirma el área técnica (decisión 5 de Liber del 13/12/2026). Un examen ya generado conserva los minutos con que se generó.",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "examen",
+   "tipo": "entero",
+   "clave": "examen_poda_preguntas",
+   "nivel": "B",
+   "valor": "10",
+   "nombre": "Preguntas del examen de poda y derribo",
+   "descripcion": "Preguntas del examen de poda y derribo (nueva y renovación). Valor de prueba igual al banco ficticio: lo confirma el área técnica con el banco real (decisión 5 de Liber del 13/12/2026: nivel B, administración con aval técnico).",
    "actualizado_por": ""
   },
   {
