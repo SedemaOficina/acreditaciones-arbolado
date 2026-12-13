@@ -499,6 +499,18 @@
         ].filter(Boolean)));
       });
     }
+    /* Factura a público en general (decisión de Liber del 11/12/2026): la persona no pidió factura con sus datos fiscales,
+       así que se emite con el RFC genérico. Se prellena si está vacío y se dice; la base no acepta otro RFC. */
+    if (s.factura_con_datos === false) {
+      for (const [id, valor] of [['factura_rfc', 'XAXX010101000'], ['factura_razon_social', 'PUBLICO EN GENERAL']]) {
+        const campo = document.getElementById(id);
+        if (campo && !campo.value) { campo.value = valor; APD.avisa(campo); }
+      }
+      const fila = $('[data-campo="factura_rfc"]') && $('[data-campo="factura_rfc"]').closest('.fila-escritorio');
+      if (fila && !$('[data-factura-general]')) {
+        fila.before(el('p', { class: 'ayuda', 'data-factura-general': '' }, [document.createTextNode('La persona pidió su factura a público en general: se emite con el RFC genérico XAXX010101000.')]));
+      }
+    }
     const instancia = FormKit.iniciar(form, {
       enviar(payload, { signal }) {
         return new Promise((ok, mal) => {
@@ -522,6 +534,11 @@
                   : abiertaAhora && abiertaAhora.resultado === 'en_pausa' ? 'la cita está en pausa' : 'la cita ya se cerró';
               return mal(APD.rechazo('Esta cita ya se registró', `Mientras tenía abierta esta página se registró lo que pasó en ella (en otra pestaña o por otra persona): ${ahoraEs}. No se guardó lo suyo.`,
                 { href: `cotejo.html?folio=${encodeURIComponent(folio)}`, texto: 'Abrir la cita otra vez' }, 'cita_cerrada'));
+            }
+            // A público en general, sólo el RFC genérico (la base: solicitud_factura_generica_ck)
+            if (resultado === 'terminado' && s2.factura_con_datos === false && String(d.factura_rfc || '').trim().toUpperCase() !== 'XAXX010101000') {
+              const mensaje = 'La persona pidió su factura a público en general: el RFC debe ser XAXX010101000.';
+              return mal({ mensaje, errores: [{ campo: 'factura_rfc', mensaje }] });
             }
             // Un folio fiscal no se repite (R20; la base: folio_fiscal_repetido; F2 A5): junto al campo, como lo dirá la API
             const ff = String(d.factura_folio_fiscal || '').trim().toUpperCase();
