@@ -2300,3 +2300,17 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
 - Pruebas: nueva SOLO=cuatro (los tres cursos nuevos de punta a punta en escritorio y dictaminador nueva en teléfono:
   menú, curso en cada pantalla, «Grupos» con un curso, grupo y solicitud del curso, acreditación PD o DT vigente, mínimo
   sólo si hacía falta); SOLO=recorrido 147, todas correctas.
+
+## 2026-12-13 · Bloque 128 · Visor de documentos compacto
+
+- Pedido de Liber (13/12, con captura de «Revisar una solicitud»): la barra del visor (−, 100 %, +, «Ajustar al ancho»,
+  «Girar», «Abrir en otra pestaña») ocupaba dos renglones encima del documento y estorbaba.
+- revisar.html y cotejo.html: sin «Ajustar al ancho» (el visor ya abre al 100 %, que es el ancho, y alejar o acercar
+  regresan a él); alejar, acercar, girar y «Hoja N de M» en una cápsula encima de las hojas, arriba al centro (abajo
+  quedaba fuera de la ventana mientras el visor no se fija); «Abrir en otra pestaña» como icono junto al título, con su
+  nombre para el lector de pantalla. Botones de 44 px con 8 px de aire en la cápsula. El JS del módulo «visor» del
+  estándar 1.8.0 no cambia: los mismos `data-visor-accion`.
+- apd.css: `.visor-icono`, `.visor-marco-hojas`, `.visor-flotante`, `.visor-separa`.
+- Pruebas: probar-sitio completo, 3,018 comprobaciones, todas correctas.
+- Queda decidir (ficha del 13/12) el acomodo único de «Revisar una solicitud» y «Cita de cotejo» (rama patron-revision).
+
