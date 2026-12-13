@@ -36,6 +36,22 @@
   <!-- Consulta del padrón para el personal (sesión de trabajo del 23/10/2026): desde aquí se abre la ficha de una
        acreditación para cancelarla (P120) o atender la reposición de su credencial (P140). No había otra pantalla del
        personal que mostrara las acreditaciones de una persona. -->
+  <!-- Credenciales por entregar (P203, 13/12/2026): quien aprobó el examen y todavía no recibe su credencial; se entrega el
+       mismo día del examen, en el Vivero. Cada fila abre «Entregar la credencial». El directivo no entrega (P201). -->
+  <section class="tarjeta" aria-labelledby="t-por-entregar" data-por-entregar>
+    <h2 class="titulo-paso" id="t-por-entregar">Credenciales por entregar</h2>
+    <p class="bajada">Quienes aprobaron el examen y todavía no reciben su credencial: compruebe su identidad, emita la acreditación, tome la fotografía y registre la entrega con el comprobante firmado.</p>
+    <p class="resumen-filtro" data-cuenta-por-entregar>Cargando las credenciales por entregar…</p>
+    <div class="tabla-marco" data-tabla data-clave="folio" data-por-entregar-tabla>
+      <table class="tabla tabla-bandeja">
+        <caption class="solo-lector">Credenciales por entregar</caption>
+        <thead><tr><th scope="col">Persona</th><th scope="col">Acreditación</th><th scope="col">Examen</th><th scope="col">Situación</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
+        <tbody data-filas-por-entregar></tbody>
+      </table>
+      <p class="tabla-vacia" data-tabla-vacia hidden>No hay credenciales por entregar.</p>
+    </div>
+  </section>
+
   <section class="tarjeta" aria-labelledby="t-reposiciones" data-reposiciones>
     <h2 class="titulo-paso" id="t-reposiciones">Reposiciones por atender</h2>
     <p class="bajada">Credenciales que sus titulares pidieron reponer por pérdida o robo: revise el acta y, cuando la persona llegue con su pago, valide la factura y entréguele su credencial.</p>

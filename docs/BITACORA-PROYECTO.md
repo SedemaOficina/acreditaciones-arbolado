@@ -2213,3 +2213,36 @@ un ensayo de punta a punta en el que viera salir los documentos, «todos los doc
   (`probar-reglas`: el calendario de días inhábiles, el tope de meses, la continuidad del art. 18, la lectura del XML de la
   factura, los ajustes de cupo; `probar-sitio`: el calendario de la configuración). Las fechas de la continuidad del
   art. 18 se movieron todas juntas para conservar los 30 y 31 días entre una poda y la siguiente.
+- **Verificado** (sobre la 0.79, main ac4e0f6): `probar-base` 446 de 446 casos, 30 de 30 escenarios y la exportación
+  igual a la guardada; `probar-sitio` 3,011 comprobaciones con axe-core 4.13.0, todas correctas; `probar-revelado` 70,
+  `probar-examen` 180, `volumen` 136 (sus fechas también se movieron 8 semanas), `probar-lector` y `lint` sin fallas.
+  Capturas de los 12 documentos a 1280 y 390 px sin errores en la consola ni desborde; la credencial y la cita salen en
+  PDF de una hoja. Ajustes de las pruebas: las fechas escritas dentro de expresiones (`16\/10\/2026`) y el reloj fijo de
+  «fuera de la prueba»; las pruebas de formato de fecha conservan sus fechas propias; el clasificador de formas de fecha
+  reconoce el nombre del grupo aunque el texto de la celda siga pegado («…4 de diciembreAPD-G-…»); el paso 2 de «Grupos»
+  en teléfono mide 5.79 pantallas (antes 5.70) porque los nombres de grupo cruzan de mes; «Lista de asistencia para
+  imprimir» no aparece en la ficha de sólo consulta del directivo.
+
+## 2026-12-13 · Bloque 125 · Entregar la credencial (P203)
+
+Liber (13/12/2026, tarjeta «¿Hacemos ya la pantalla para emitir y entregar la credencial?»): «Sí, en otro PR». Claude
+recomendaba esperar al estándar 1.8.0; Liber prefirió hacerla ya. Rama `entregar-credencial`, sobre la #39 (mundo de prueba
+al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del #42.
+
+- **«Entregar la credencial» (`entregar.html`, `app/entregar.js`, `app/config-entregar.js`):** el día del examen, a quien
+  aprobó (decisiones del 14/10 y del 17/10/2026). Cada parte aparece cuando se cumple la anterior: (1) comprobar la
+  identidad con la identificación oficial (casilla obligatoria) y emitir; (2) tomar la fotografía de la credencial (JPG o
+  PNG, hasta 5 MB); (3) imprimir la credencial, que ya lleva esa fotografía, y el comprobante de recepción; cargar el
+  comprobante firmado; (4) queda el resumen de la entrega. Si la persona no aprobó, la acreditación está cancelada o ya
+  se entregó, la pantalla lo dice y no ofrece formularios. El directivo sólo consulta (P201).
+- **De dónde se llega:** «Acreditaciones» → «Credenciales por entregar» (aprobadas por emitir y emitidas por entregar,
+  por fecha de examen; oculta para el directivo) y «Entregar la credencial» en la ficha de una acreditación del sistema
+  aún no entregada.
+- **Versión de prueba (`archivos-prueba.js`):** eventos «emitir» (emite sin entregar) y «entregada» (exige la fotografía y
+  el comprobante guardados en este navegador con el folio `entrega:<número>`, no antes del día de emisión). Son las mismas
+  reglas que ya tenía la base (`entrega_al_emitir`, `sin_foto_credencial`, `sin_acuse_entrega`); el evento «emitida» del
+  recorrido (emite y entrega de un golpe) se queda como atajo del paso 14, que ahora remite a esta pantalla.
+- **Queda para después:** con la facturación unida (#34), no entregar mientras haya saldo de parcialidades (decisión del
+  11/12/2026). El nombre de la persona titular de la credencial sigue como marcador visible (decisión del 13/12).
+- **Verificado:** `SOLO=entrega` 50 comprobaciones (teléfono y escritorio, con axe, sin desborde, sin errores en la
+  consola); la política de contenido cuenta 26 páginas.
