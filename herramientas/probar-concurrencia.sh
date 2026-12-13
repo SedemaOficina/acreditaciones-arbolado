@@ -261,9 +261,9 @@ REGLA_FOLIO="SELECT (SELECT count(*) FROM apd.factura WHERE folio_fiscal = '$FOL
 MIRA_FOLIO="SELECT 'facturas=' || (SELECT count(*) FROM apd.factura WHERE folio_fiscal = '$FOLIO') || ' reposiciones=' || (SELECT count(*) FROM apd.reposicion WHERE factura_folio_fiscal = '$FOLIO')"
 echo "== 6 · Folio fiscal entre solicitud y reposición"
 nueva; par "$F5" "$EN_SOLICITUD" "$EN_REPOSICION"
-verifica "6a · A carga la factura en el cotejo; B, el mismo en la reposición (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
+verifica "6a · A, facturación, carga la factura; B, el mismo folio en la reposición (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
 nueva; par "$F5" "$EN_REPOSICION" "$EN_SOLICITUD"
-verifica "6b · A captura el folio en la reposición; B carga esa factura en el cotejo (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
+verifica "6b · A captura el folio en la reposición; B, facturación, carga esa factura (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
 
 # ─────────────── 7 · Cancelar una acreditación mientras se renueva (auditoría 2026-12-12, E2-03) ───────────────
 # a y b) La persona inicia la renovación de PD-2025-K130 (por vencer) mientras un instructor la cancela: o la renovación

@@ -1460,10 +1460,14 @@ BEGIN
   -- Quien manda las fechas de control y la referencia de pago es la base
   NEW.pago_referencia := OLD.pago_referencia;
   NEW.pago_monto := OLD.pago_monto;
-  -- La factura la carga el personal en la cita, antes de concluir el cotejo (R20); sus reglas, en apd.comprobar_factura
+  -- La factura la carga el perfil de facturación después de la cita, con el pago ya verificado y antes del grupo
+  -- (decisión D5 de Liber, 13/12/2026); una vez ligada no se cambia. Sus reglas, en apd.comprobar_factura
   IF NEW.factura_id IS DISTINCT FROM OLD.factura_id THEN
-    IF OLD.estado <> 'validada_en_linea' OR apd.contexto('usuario_tipo') <> 'personal' THEN
-      PERFORM apd.error('factura_fuera_de_turno', 'La factura la carga el personal de la Secretaría en la cita');
+    IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'facturacion' THEN
+      PERFORM apd.error('factura_de_facturacion', 'La factura la carga el perfil de facturación');
+    END IF;
+    IF OLD.estado <> 'lista_para_curso' OR OLD.factura_id IS NOT NULL OR NEW.factura_id IS NULL THEN
+      PERFORM apd.error('factura_fuera_de_turno', 'La factura se liga una vez, después de la cita y antes de que la persona tenga grupo');
     END IF;
     IF NEW.factura_id IS NOT NULL THEN
       PERFORM apd.comprobar_factura(NEW);
@@ -1587,17 +1591,14 @@ BEGIN
       IF OLD.estado = 'inscrita' AND ins.id IS NOT NULL THEN
         PERFORM apd.error('sigue_inscrita', 'La solicitud vuelve a la espera de grupo sólo si se da de baja del grupo');
       END IF;
-      -- Sin factura no hay bandeja, y sin bandeja no hay grupo ni fecha de curso
+      -- Los documentos que se cargan en la cita (la factura ya no: la carga facturación después, decisión D5)
       IF OLD.estado = 'validada_en_linea' AND EXISTS (
            SELECT 1 FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
             WHERE rc.tipo_acreditacion = NEW.tipo_acreditacion AND rc.modalidad = NEW.modalidad
               AND rc.obligatorio AND r.forma = 'documento' AND r.momento = 'cotejo'
               AND NOT EXISTS (SELECT 1 FROM apd.documento d
                                WHERE d.solicitud_id = NEW.id AND d.requisito = rc.requisito AND d.vigente)) THEN
-        PERFORM apd.error('sin_factura', 'Cargue la factura del pago de derechos para concluir el cotejo');
-      END IF;
-      IF OLD.estado = 'validada_en_linea' AND NEW.factura_id IS NULL THEN
-        PERFORM apd.error('sin_datos_factura', 'Cargue el XML de la factura del pago para concluir el cotejo');
+        PERFORM apd.error('sin_factura', 'Cargue los documentos de la cita para concluir el cotejo');
       END IF;
       -- En el cotejo el personal confirma que la fotografía es de quien se presentó (en la cita no se toma otra)
       IF OLD.estado = 'validada_en_linea' AND NOT EXISTS (
@@ -1965,6 +1966,14 @@ BEGIN
   IF momento = 'cotejo' AND s.estado <> 'validada_en_linea' THEN
     PERFORM apd.error('carga_fuera_de_turno', 'Este documento se carga en la cita presencial');
   END IF;
+  -- La factura la carga el perfil de facturación después de la cita, antes de que la persona tenga grupo (decisión D5
+  -- de Liber, 13/12/2026)
+  IF momento = 'facturacion' AND (s.estado <> 'lista_para_curso' OR s.factura_id IS NOT NULL) THEN
+    PERFORM apd.error('carga_fuera_de_turno', 'La factura se carga después de la cita, mientras la persona espera su factura');
+  END IF;
+  IF momento = 'facturacion' AND (apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'facturacion') THEN
+    PERFORM apd.error('factura_de_facturacion', 'La factura la carga el perfil de facturación');
+  END IF;
   -- El comprobante de recepción y la foto de la credencial se cargan cuando la acreditación está emitida
   -- y todavía no se entrega
   IF momento = 'entrega' AND (s.estado <> 'acreditada' OR NOT EXISTS (
@@ -1993,7 +2002,7 @@ BEGIN
   NEW.cargado_en := apd.ahora();
   NEW.cargado_por := apd.contexto('usuario');
   -- Lo que carga el personal (cita y entrega) ya está revisado; lo que carga la persona espera revisión
-  IF momento IN ('cotejo', 'entrega') THEN
+  IF momento IN ('cotejo', 'facturacion', 'entrega') THEN
     NEW.estado := 'aceptado';
     NEW.revisado_por := NEW.cargado_por;
     NEW.revisado_en := NEW.cargado_en;
@@ -2433,6 +2442,10 @@ BEGIN
   IF s.estado <> 'lista_para_curso' THEN
     PERFORM apd.error('solicitud_no_lista', format('La solicitud %s no se puede agregar: sólo se agregan solicitudes con el cotejo terminado y sin grupo', s.folio));
   END IF;
+  -- El grupo se asigna con la factura ya cargada (decisión D5 de Liber, 13/12/2026)
+  IF s.factura_id IS NULL THEN
+    PERFORM apd.error('sin_factura_grupo', format('La solicitud %s todavía no tiene su factura: facturación la carga antes de asignarle grupo', s.folio));
+  END IF;
   IF (s.tipo_acreditacion, s.modalidad) <> (g.tipo_acreditacion, g.modalidad) THEN
     PERFORM apd.error('otro_curso', format('La solicitud %s es de otro curso', s.folio));
   END IF;
@@ -2720,8 +2733,29 @@ CREATE VIEW apd.bandeja_demanda AS
     JOIN apd.solicitante p ON p.id = s.solicitante_id
     LEFT JOIN apd.organizacion o ON o.id = s.organizacion_id
     LEFT JOIN apd.acreditacion a ON a.id = s.acreditacion_anterior_id
-   WHERE s.estado = 'lista_para_curso';
-COMMENT ON VIEW apd.bandeja_demanda IS 'Personas en espera de grupo, con días de espera, prioridad (alerta desde dias_alerta_espera), bloque (sólo gobierno local y federal) y, en renovación, días para el vencimiento.';
+   WHERE s.estado = 'lista_para_curso' AND s.factura_id IS NOT NULL;
+COMMENT ON VIEW apd.bandeja_demanda IS 'Personas en espera de grupo, ya con su factura (las que esperan factura están en apd.bandeja_facturacion), con días de espera, prioridad (alerta desde dias_alerta_espera), bloque (sólo gobierno local y federal) y, en renovación, días para el vencimiento.';
+
+-- Lo que ve el perfil de facturación (decisión D5 de Liber, 13/12/2026): con el pago verificado en la cita y todavía
+-- sin factura; lo más antiguo primero. La factura de gobierno puede amparar a varias personas de la misma institución.
+CREATE VIEW apd.bandeja_facturacion AS
+  SELECT s.id AS solicitud_id,
+         s.folio,
+         s.tipo_acreditacion,
+         s.modalidad,
+         concat_ws(' ', p.nombre, p.primer_apellido, p.segundo_apellido) AS nombre,
+         s.factura_con_datos,
+         s.pago_monto,
+         o.id AS organizacion_id,
+         coalesce(o.nombre, CASE s.adscripcion WHEN 'independiente' THEN 'Independiente' ELSE 'Sin adscripción' END) AS organizacion,
+         apd.es_gobierno(o.tipo) AS es_gobierno,
+         s.lista_para_curso_en AS pago_verificado_en,
+         apd.hoy() - (s.lista_para_curso_en AT TIME ZONE 'America/Mexico_City')::date AS dias_por_facturar
+    FROM apd.solicitud s
+    JOIN apd.solicitante p ON p.id = s.solicitante_id
+    LEFT JOIN apd.organizacion o ON o.id = s.organizacion_id
+   WHERE s.estado = 'lista_para_curso' AND s.factura_id IS NULL;
+COMMENT ON VIEW apd.bandeja_facturacion IS 'Solicitudes con el pago verificado en la cita y sin factura todavía: la bandeja del perfil de facturación (D5, 13/12/2026).';
 
 -- Indicador permanente (decisión 2026-10-14): personas cuya acreditación venció mientras esperan grupo.
 CREATE VIEW apd.vencidas_en_espera AS

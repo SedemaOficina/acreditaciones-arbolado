@@ -161,7 +161,7 @@ INSERT INTO apd.requisito (clave, nombre, descripcion, forma, momento) VALUES
   ('constancia_situacion_fiscal', 'Constancia de situación fiscal',
    'Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para la factura del pago. [pendiente P196: cuántos días de antigüedad se aceptan]', 'documento', 'en_linea'),
   ('factura_pago', 'Factura del pago de derechos',
-   'La emite la Secretaría en la cita presencial, después de verificar el pago. Su personal carga el PDF y captura RFC, nombre o razón social y folio fiscal. Sin factura no se asigna curso. Concepto y monto del derecho conforme a la Gaceta Oficial [pendiente].', 'documento', 'cotejo'),
+   'La emite la Secretaría después de verificar el pago en la cita presencial. El perfil de facturación carga el PDF y el XML desde su bandeja; los datos se leen del XML. Sin factura no se asigna grupo. Concepto y monto del derecho conforme a la Gaceta Oficial [pendiente].', 'documento', 'facturacion'),
   ('poda_anterior', 'Acreditación de poda y derribo a renovar',
    'El sistema la comprueba en su padrón.', 'registro', 'en_linea'),
   ('poda_vigente', 'Acreditación de poda y derribo vigente',

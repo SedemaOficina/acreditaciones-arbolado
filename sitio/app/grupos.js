@@ -1092,6 +1092,7 @@
       if (otro && otro.id === g.id) return [quien, 'ya estaba en el grupo'];
       if (otro) return [quien, `ya está en «${APD.nombreGrupo(otro, d)}» (${otro.folio})`];
       if (s.estado !== 'lista_para_curso') return [quien, `ya no está en espera («${APD.nombrePersonal(s.estado)}»)`];
+      if (!s.factura_id) return [quien, 'todavía no tiene su factura'];
       const z = P.grupo(d, g);
       if (z.n >= g.cupo_maximo) return [quien, `el grupo se llenó (${z.n} de ${g.cupo_maximo})`];
       if (!z.recibe) return [quien, `el grupo ya no recibe personas («${z.situacion.texto}»)`];
