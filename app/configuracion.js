@@ -20,13 +20,21 @@
   const TEMAS = [
     ['curso_examen', 'Curso y examen', 'Dónde y a qué hora. Capacitación también los cambia.'],
     ['cotejo', 'Citas de cotejo', 'El horario en que se dan las citas.'],
-    ['sede_informes', 'Sede e informes', 'Lo que la persona lee para llegar, pagar, recoger su credencial y pedir informes.'],
+    ['sede_informes', 'Sede e informes', 'Lo que la persona lee para llegar, pagar, recoger su credencial y pedir informes, y quién firma la credencial.'],
     ['grupos', 'Grupos', 'Cuándo puede empezar un grupo y cuántos van a la vez.'],
     ['plazos', 'Plazos de los lineamientos', 'Plazos y umbrales que fijan los lineamientos: se cambian con el acuerdo publicado en la Gaceta Oficial.'],
-    ['examen', 'Examen', 'Lo que pasa si se corta la luz o la red durante el examen.'],
+    ['examen', 'Examen', 'Cuántas preguntas y minutos tiene cada examen, con el aval del área técnica, y lo que pasa si se corta la luz o la red.'],
     ['archivos', 'Archivos', 'Lo más que puede pesar un archivo.'],
     ['sistema', 'Sólo consulta', 'Permisos, seguridad y requisitos de ley: los cambia una versión nueva del sistema, no esta pantalla.']
   ];
+
+  /* Cómo saldrá la firma en la credencial: con nombre y cargo, o pendiente mientras falte alguno */
+  function firmaEnCredencial(d) {
+    const f = APD.firmante(d);
+    return el('p', { class: 'ayuda-bloque', 'data-firma-credencial': '', texto: f
+      ? `La credencial sale firmada por ${f.nombre}, ${f.cargo}.`
+      : 'Falta el nombre o el cargo de quien firma la credencial: no se puede emitir con firma hasta que estén los dos.' });
+  }
 
   /* El valor como lo lee una persona: una hora como H:MM, los bytes en MB, lo vacío y lo pendiente dicho con palabras */
   function legible(p) {
@@ -55,11 +63,13 @@
     const hecho = params.get('hecho');
     if (hecho) {
       const p = parametros.find((x) => x.clave === params.get('clave'));
-      const RES = hecho === 'parametro' && p ? [`«${p.nombre}» cambiado`, `Ahora: ${legible(p)}. Aplica desde hoy; los grupos ya creados conservan sus reglas y las citas ya dadas, su hora.`]
+      const cc = hecho === 'cupo_curso' ? (datos.curso || []).find((x) => `${x.tipo_acreditacion}/${x.modalidad}` === params.get('curso')) : null;
+      const RES = cc ? [`Cupos de ${APD.cursoLargo(cc.tipo_acreditacion, cc.modalidad)} cambiados`, `Ahora: de ${cc.cupo_minimo} a ${cc.cupo_maximo} personas. Aplica a los grupos que se creen desde hoy; los ya creados conservan su cupo.`]
+        : hecho === 'parametro' && p ? [`«${p.nombre}» cambiado`, `Ahora: ${legible(p)}. Aplica desde hoy; los grupos ya creados conservan sus reglas y las citas ya dadas, su hora.`]
         : hecho === 'inhabil' ? [`${fechaCorta(params.get('fecha'))} agregado como día inhábil`, 'Ya no cuenta en los plazos en días hábiles, ni para citas ni para cursos. Las citas y los grupos ya dados ese día no se mueven solos: revíselos.']
           : hecho === 'desactivado' ? [`${fechaCorta(params.get('fecha'))} vuelve a ser hábil`, 'Cuenta otra vez en los plazos en días hábiles.'] : null;
       if (RES) FormKit.resultado($('[data-resultado]'), { tono: 'ok', titulo: RES[0], texto: RES[1], quien: quien.nombre });
-      ['hecho', 'clave', 'fecha'].forEach((k) => params.delete(k));
+      ['hecho', 'clave', 'fecha', 'curso'].forEach((k) => params.delete(k));
       history.replaceState(null, '', `${location.pathname}${params.toString() ? `?${params}` : ''}`);
     }
 
@@ -72,6 +82,7 @@
       return el('section', { class: 'tarjeta', 'aria-labelledby': idT, 'data-tema': tema }, [
         el('h2', { class: 'titulo-paso', id: idT, texto: titulo }),
         el('p', { class: 'bajada', texto: bajada }),
+        tema === 'sede_informes' ? firmaEnCredencial(datos) : document.createComment(' sin firma '),
         el('ul', { class: 'lista-config' }, lista.map((p) => {
           const cambios = ultimoCambio(datos, 'parametro', p.clave);
           const ultimo = cambios[cambios.length - 1];
@@ -92,8 +103,30 @@
       ]);
     }));
 
-    /* El calendario de días inhábiles: lo ven todos; lo llena y lo desactiva la administración */
+    /* Los cupos de cada curso (bloque 5, nivel B): los ven todos; los cambia la administración con motivo y fundamento */
     const admin = perfil === 'administracion';
+    const cursos = (datos.curso || []).slice().sort((a, b) => P.CURSOS.findIndex(([t, m]) => t === a.tipo_acreditacion && m === a.modalidad)
+      - P.CURSOS.findIndex(([t, m]) => t === b.tipo_acreditacion && m === b.modalidad));
+    const idCurso = (c) => `${c.tipo_acreditacion}/${c.modalidad}`;
+    $('[data-cupos-cursos]').hidden = !cursos.length;
+    $('[data-cursos]').replaceChildren(...cursos.map((c) => {
+      const cambios = ultimoCambio(datos, 'curso', idCurso(c));
+      const ultimo = cambios[cambios.length - 1];
+      const nombre = APD.cursoLargo(c.tipo_acreditacion, c.modalidad);
+      return el('li', { class: 'config-valor', 'data-curso': idCurso(c) }, [
+        el('div', { class: 'config-valor-cabeza' }, [
+          el('span', { class: 'config-valor-nombre', texto: nombre }),
+          el('span', { class: 'config-nivel', texto: 'Lineamientos: con acuerdo de la Gaceta' })
+        ]),
+        el('p', { class: 'config-valor-actual', 'data-cupo-curso': idCurso(c), texto: `De ${c.cupo_minimo} a ${c.cupo_maximo} personas` }),
+        el('p', { class: 'config-valor-cambio', texto: ultimo
+          ? `Último cambio: ${fechaCorta(ultimo.en)}, ${nombreDe(ultimo.por)}. Motivo: ${ultimo.motivo} Fundamento: ${ultimo.fundamento}`
+          : 'Sin cambios desde la instalación.' }),
+        admin ? el('button', { type: 'button', class: 'btn-enlace', 'data-cambiar-cupo': idCurso(c), 'aria-label': `Cambiar los cupos: ${nombre}`, texto: 'Cambiar' }) : null
+      ]);
+    }));
+
+    /* El calendario de días inhábiles: lo ven todos; lo llena y lo desactiva la administración */
     const dias = (datos.dia_inhabil || []).slice().sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
     const activos = dias.filter((x) => x.activo !== false);
     $('[data-calendario-inhabiles]').hidden = false;
@@ -153,6 +186,7 @@
       control.inputMode = p.tipo === 'entero' || p.tipo.startsWith('hora') ? 'numeric' : 'text';
       control.closest('.campo').toggleAttribute('data-requerido', !p.tipo.endsWith('_opcional'));
       $('[data-editor-inhabil]').hidden = true;
+      $('[data-editor-cupo]').hidden = true;
       $('[data-editor]').hidden = false;
       $('[data-editor]').scrollIntoView({ block: 'start' });
       $('#t-parametro').setAttribute('tabindex', '-1');
@@ -182,14 +216,56 @@
       alEnviar(r) { location.href = `configuracion.html?${perfil !== 'administracion' ? `perfil=${perfil}&` : ''}hecho=parametro&clave=${encodeURIComponent(r.clave)}`; }
     });
 
-    /* Agregar, desactivar o volver a marcar un día inhábil (administración) */
+    /* Cambiar los cupos de un curso (administración) */
     if (!admin) return;
+    const formCupo = $('#form-cupo-curso');
+    let cursoActual = null;
+    let origenCupo = null;
+    $('[data-cursos]').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cambiar-cupo]');
+      const c = b && cursos.find((x) => idCurso(x) === b.dataset.cambiarCupo);
+      if (!c) return;
+      cursoActual = c; origenCupo = b;
+      ponValor('curso', idCurso(c)); ponValor('cupo_minimo', String(c.cupo_minimo)); ponValor('cupo_maximo', String(c.cupo_maximo));
+      ponValor('motivo_cupo', ''); ponValor('fundamento_cupo', '');
+      $('[data-cupo-titulo]').textContent = `Cambiar los cupos de ${APD.cursoLargo(c.tipo_acreditacion, c.modalidad)}`;
+      $('[data-cupo-bajada]').textContent = `Ahora: de ${c.cupo_minimo} a ${c.cupo_maximo} personas. Aplica a los grupos que se creen desde que lo guarde; los ya creados conservan su cupo.`;
+      $('[data-editor]').hidden = true;
+      $('[data-editor-inhabil]').hidden = true;
+      $('[data-editor-cupo]').hidden = false;
+      $('[data-editor-cupo]').scrollIntoView({ block: 'start' });
+      $('#t-cupo-curso').setAttribute('tabindex', '-1');
+      $('#t-cupo-curso').focus();
+    });
+    $('[data-cancelar-cupo]').addEventListener('click', () => { $('[data-editor-cupo]').hidden = true; if (origenCupo) origenCupo.focus(); });
+    FormKit.iniciar(formCupo, {
+      enviar(payload) {
+        const d = payload.datos;
+        const c = cursoActual;
+        const entero = (v) => (/^\d{1,3}$/.test(String(v || '').trim()) ? Number(v) : NaN);
+        const min = entero(d.cupo_minimo);
+        const max = entero(d.cupo_maximo);
+        if (!(min >= 1)) return falla('cupo_minimo', 'Escriba un número entero de 1 en adelante, sin puntos ni comas.');
+        if (!(max >= 1)) return falla('cupo_maximo', 'Escriba un número entero, sin puntos ni comas.');
+        if (max < min) return falla('cupo_maximo', `El máximo no puede ser menor que el mínimo (${min}).`);
+        if (min === c.cupo_minimo && max === c.cupo_maximo) return falla('cupo_maximo', 'Son los mismos cupos que ya tiene: escriba los nuevos.');
+        return guardaYComprueba({ tipo: 'curso_cupo', tipo_acreditacion: c.tipo_acreditacion, modalidad: c.modalidad, cupo_minimo: min, cupo_maximo: max,
+          motivo: String(d.motivo_cupo || '').trim(), fundamento: String(d.fundamento_cupo || '').trim() },
+          (x) => (x.curso || []).some((y) => y.tipo_acreditacion === c.tipo_acreditacion && y.modalidad === c.modalidad && y.cupo_minimo === min && y.cupo_maximo === max),
+          `los cupos de ${APD.cursoLargo(c.tipo_acreditacion, c.modalidad)}`).then(() => ({ curso: idCurso(c) }));
+      },
+      alFallar(e) { APD.muestraRechazo(e, formCupo); },
+      alEnviar(r) { location.href = `configuracion.html?hecho=cupo_curso&curso=${encodeURIComponent(r.curso)}`; }
+    });
+
+    /* Agregar, desactivar o volver a marcar un día inhábil (administración) */
     const formDia = $('#form-inhabil');
     let origenDia = null;
     $('[data-inhabil-agregar]').addEventListener('click', (e) => {
       origenDia = e.currentTarget;
       ['fecha', 'motivo_dia', 'fundamento_dia'].forEach((k) => ponValor(k, ''));
       $('[data-editor]').hidden = true;
+      $('[data-editor-cupo]').hidden = true;
       $('[data-editor-inhabil]').hidden = false;
       $('[data-editor-inhabil]').scrollIntoView({ block: 'start' });
       $('#t-inhabil').setAttribute('tabindex', '-1');
