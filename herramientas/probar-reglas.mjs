@@ -74,8 +74,8 @@ const COTEJO_PERSONA = `(SELECT solicitante_id FROM apd.solicitud WHERE estado =
 const SIN_FOTO = `
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
      VALUES ('00000000-0000-4000-a000-000000000011', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x', true);
-     INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, nivel_estudios)
-     VALUES ('00000000-0000-4000-a000-000000000012', '00000000-0000-4000-a000-000000000011', 'poda', 'nueva', 'independiente', 'preparatoria');
+     INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, factura_con_datos, nivel_estudios)
+     VALUES ('00000000-0000-4000-a000-000000000012', '00000000-0000-4000-a000-000000000011', 'poda', 'nueva', 'independiente', true, 'preparatoria');
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
      SELECT '00000000-0000-4000-a000-000000000012', rc.requisito, 'prueba/' || gen_random_uuid(), 'x.pdf', 'application/pdf', 1000, repeat('a', 64)
        FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
@@ -156,8 +156,8 @@ const casos = [
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100'));`],
   ['Primera renovación de quien viene de Kobo: sin todos los documentos no se envía (decisión 2026-10-18)', { codigo: 'faltan_documentos_kobo' }, '2026-10-20 10:00', `
-     INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id, nivel_estudios)
-     VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100'), 'preparatoria');
+     INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id, factura_con_datos, nivel_estudios)
+     VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100'), true, 'preparatoria');
      CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud
       WHERE acreditacion_anterior_id = (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100') AND estado = 'borrador';
      ${DOC_PEQUENO('(SELECT id FROM s)', 'constancia_situacion_fiscal')}
@@ -177,8 +177,8 @@ const casos = [
   ['No se envía con documentos faltantes', { codigo: 'faltan_documentos' }, null, `
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
      VALUES ('00000000-0000-4000-a000-000000000001', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x', true);
-     INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
-     VALUES ('00000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001', 'poda', 'nueva', 'preparatoria');
+     INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, factura_con_datos, nivel_estudios)
+     VALUES ('00000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001', 'poda', 'nueva', true, 'preparatoria');
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000002';`],
   ['Sin factura no se concluye el cotejo ni se asigna curso', { codigo: 'sin_factura' }, null, `
      UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
@@ -805,6 +805,50 @@ const casos = [
      UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE id = '00000000-0000-4000-a000-000000000012';
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000012';
      DO $$ BEGIN ASSERT (SELECT adscripcion = 'alcaldia' FROM apd.solicitud WHERE id = '00000000-0000-4000-a000-000000000012'); END $$;`],
+  // Factura con datos fiscales o a público en general; la constancia sólo en el primer caso (decisión de Liber del 2026-12-11)
+  ['Sin decir cómo quiere su factura no se envía la solicitud', { codigo: 'sin_respuesta_factura' }, null, `${SIN_FOTO}
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     ${FOTO("'00000000-0000-4000-a000-000000000011'")}
+     UPDATE apd.solicitud SET factura_con_datos = NULL WHERE id = '00000000-0000-4000-a000-000000000012';
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000012';`],
+  ['Factura a público en general: se envía sin la constancia de situación fiscal', 'ok', null, `
+     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
+     VALUES ('00000000-0000-4000-a000-000000000241', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x', true);
+     INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, factura_con_datos, nivel_estudios)
+     VALUES ('00000000-0000-4000-a000-000000000242', '00000000-0000-4000-a000-000000000241', 'poda', 'nueva', 'independiente', false, 'preparatoria');
+     INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
+     SELECT '00000000-0000-4000-a000-000000000242', rc.requisito, 'prueba/' || gen_random_uuid(), 'x.pdf', 'application/pdf', 1000, repeat('a', 64)
+       FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
+      WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND rc.obligatorio AND r.forma = 'documento' AND r.momento = 'en_linea'
+        AND r.clave <> 'constancia_situacion_fiscal';
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     ${FOTO("'00000000-0000-4000-a000-000000000241'")}
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000242';
+     DO $$ BEGIN ASSERT (SELECT estado = 'enviada' FROM apd.solicitud WHERE id = '00000000-0000-4000-a000-000000000242'); END $$;`],
+  ['Factura con sus datos fiscales: sin la constancia no se envía', { codigo: 'faltan_documentos', mensaje: 'Faltan documentos: Constancia de situación fiscal' }, null, `
+     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
+     VALUES ('00000000-0000-4000-a000-000000000243', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x', true);
+     INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, factura_con_datos, nivel_estudios)
+     VALUES ('00000000-0000-4000-a000-000000000244', '00000000-0000-4000-a000-000000000243', 'poda', 'nueva', 'independiente', true, 'preparatoria');
+     INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
+     SELECT '00000000-0000-4000-a000-000000000244', rc.requisito, 'prueba/' || gen_random_uuid(), 'x.pdf', 'application/pdf', 1000, repeat('a', 64)
+       FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
+      WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND rc.obligatorio AND r.forma = 'documento' AND r.momento = 'en_linea'
+        AND r.clave <> 'constancia_situacion_fiscal';
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     ${FOTO("'00000000-0000-4000-a000-000000000243'")}
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000244';`],
+  ['Factura a público en general: un RFC que no es el genérico se rechaza', { sqlstate: '23514' }, null, `
+     UPDATE apd.solicitud SET factura_rfc = 'EJE010110AB1'
+      WHERE id = (SELECT id FROM apd.solicitud WHERE factura_con_datos = false AND estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
+  ['Factura a público en general: el RFC genérico XAXX010101000 se acepta', 'ok', null, `
+     UPDATE apd.solicitud SET factura_rfc = 'XAXX010101000'
+      WHERE id = (SELECT id FROM apd.solicitud WHERE factura_con_datos = false AND estado = 'validada_en_linea' ORDER BY folio LIMIT 1);
+     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.solicitud WHERE factura_con_datos = false AND factura_rfc = 'XAXX010101000' AND estado = 'validada_en_linea'); END $$;`],
+  ['Una vez enviada, cómo quiere su factura ya no cambia', { codigo: 'solicitud_cerrada' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     UPDATE apd.solicitud SET factura_con_datos = false
+      WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND factura_con_datos ORDER BY folio LIMIT 1);`],
   ['Una vez enviada, la adscripción de la solicitud ya no cambia', { codigo: 'solicitud_cerrada' }, null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan')
@@ -1358,8 +1402,8 @@ const casos = [
   ['Poda: la situación de la licenciatura no se guarda ni se pide (sesión del 23/10)', 'ok', null, `
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
      VALUES ('00000000-0000-4000-a000-000000000233', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x', true);
-     INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, nivel_estudios, carrera, estatus_estudios)
-     VALUES ('00000000-0000-4000-a000-000000000234', '00000000-0000-4000-a000-000000000233', 'poda', 'nueva', 'independiente', 'licenciatura', 'Arquitectura de Paisaje', 'trunco');
+     INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, factura_con_datos, nivel_estudios, carrera, estatus_estudios)
+     VALUES ('00000000-0000-4000-a000-000000000234', '00000000-0000-4000-a000-000000000233', 'poda', 'nueva', 'independiente', true, 'licenciatura', 'Arquitectura de Paisaje', 'trunco');
      DO $$ BEGIN ASSERT (SELECT estatus_estudios IS NULL AND carrera = 'Arquitectura de Paisaje' FROM apd.solicitud WHERE id = '00000000-0000-4000-a000-000000000234');
        ASSERT NOT EXISTS (SELECT 1 FROM apd.solicitud WHERE tipo_acreditacion = 'poda' AND estatus_estudios IS NOT NULL); END $$;
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)

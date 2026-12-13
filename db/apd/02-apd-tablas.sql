@@ -82,13 +82,15 @@ CREATE TABLE apd.requisito (
   enlace_texto               text          NULL,
   nombre_archivo             text          NULL,
   formatos                   text[]        NOT NULL DEFAULT ARRAY['application/pdf', 'image/jpeg', 'image/png']::text[],
+  condicion                  text          NULL,
   activo                     boolean       NOT NULL DEFAULT true,
   CONSTRAINT requisito_pk PRIMARY KEY (clave),
   CONSTRAINT requisito_forma_ck CHECK (forma IN ('documento', 'registro')),
   CONSTRAINT requisito_momento_ck CHECK (momento IN ('en_linea', 'cotejo', 'entrega')),
   CONSTRAINT requisito_enlace_ck CHECK ((enlace IS NULL) = (enlace_texto IS NULL) AND (enlace IS NULL OR enlace ~ '^https://')),
   CONSTRAINT requisito_nombre_archivo_ck CHECK (nombre_archivo IS NULL OR nombre_archivo ~ '^[A-Z0-9Ñ ]+$'),
-  CONSTRAINT requisito_formatos_ck CHECK (cardinality(formatos) > 0 AND formatos <@ ARRAY['application/pdf', 'image/jpeg', 'image/png']::text[])
+  CONSTRAINT requisito_formatos_ck CHECK (cardinality(formatos) > 0 AND formatos <@ ARRAY['application/pdf', 'image/jpeg', 'image/png']::text[]),
+  CONSTRAINT requisito_condicion_ck CHECK (condicion IS NULL OR condicion IN ('factura_con_datos'))
 );
 COMMENT ON TABLE apd.requisito IS 'Catálogo de requisitos. Un requisito es un documento que se carga o un registro que el sistema comprueba en su propio padrón.';
 COMMENT ON COLUMN apd.requisito.clave IS 'Identificador corto';
@@ -100,6 +102,7 @@ COMMENT ON COLUMN apd.requisito.enlace IS 'Dirección oficial donde la persona o
 COMMENT ON COLUMN apd.requisito.enlace_texto IS 'Texto del enlace';
 COMMENT ON COLUMN apd.requisito.nombre_archivo IS 'Tipo de documento con que se nombra el archivo guardado (por ejemplo CURP o IDENTIFICACION OFICIAL), en mayúsculas y sin acentos; si está vacío se usa el nombre del requisito';
 COMMENT ON COLUMN apd.requisito.formatos IS 'Tipos de archivo que admite: PDF, JPG o PNG; una fotografía sólo admite imagen';
+COMMENT ON COLUMN apd.requisito.condicion IS 'Cuándo se pide aunque el curso lo marque obligatorio: factura_con_datos = sólo si la persona pidió factura con sus datos fiscales (constancia de situación fiscal, decisión 2026-12-11). Vacía: siempre';
 COMMENT ON COLUMN apd.requisito.activo IS 'Si se pide en solicitudes nuevas';
 
 CREATE TABLE apd.requisito_curso (
@@ -393,6 +396,7 @@ CREATE TABLE apd.solicitud (
   adscripcion                text          NULL,
   organizacion_id            uuid          NULL,
   acreditacion_anterior_id   uuid          NULL,
+  factura_con_datos          boolean       NULL,
   factura_rfc                text          NULL,
   factura_razon_social       text          NULL,
   factura_folio_fiscal       text          NULL,
@@ -429,6 +433,7 @@ CREATE TABLE apd.solicitud (
   CONSTRAINT solicitud_renovacion_ck CHECK ((modalidad = 'renovacion') = (acreditacion_anterior_id IS NOT NULL)),
   CONSTRAINT solicitud_factura_folio_uk UNIQUE (factura_folio_fiscal),
   CONSTRAINT solicitud_factura_rfc_ck CHECK (factura_rfc IS NULL OR apd.rfc_valido(factura_rfc)),
+  CONSTRAINT solicitud_factura_generica_ck CHECK (factura_rfc IS NULL OR factura_con_datos IS DISTINCT FROM false OR factura_rfc = 'XAXX010101000'),
   CONSTRAINT solicitud_factura_folio_ck CHECK (factura_folio_fiscal IS NULL OR factura_folio_fiscal ~ '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$'),
   CONSTRAINT solicitud_nivel_ck CHECK (nivel_estudios IN ('ninguna', 'preescolar', 'primaria', 'secundaria', 'preparatoria', 'tecnica', 'licenciatura', 'maestria', 'doctorado')),
   CONSTRAINT solicitud_estatus_ck CHECK (estatus_estudios IN ('en_curso', 'trunco', 'concluido', 'titulado')),
@@ -454,7 +459,8 @@ COMMENT ON COLUMN apd.solicitud.modalidad IS 'Curso solicitado';
 COMMENT ON COLUMN apd.solicitud.adscripcion IS 'Para quién trabaja la persona en este trámite: independiente, privada, dependencia_cdmx, alcaldia, dependencia_federal o educativa. La responde en la solicitud (decisión 2026-12-11: ya no es dato de la cuenta); al crearla se propone la de su solicitud anterior. Se cambia mientras es borrador o tiene observaciones; obligatoria para enviar';
 COMMENT ON COLUMN apd.solicitud.organizacion_id IS 'Institución para la que trabaja en este trámite, del catálogo y de su mismo tipo; vacía si es independiente';
 COMMENT ON COLUMN apd.solicitud.acreditacion_anterior_id IS 'Acreditación que se renueva; obligatoria en renovación';
-COMMENT ON COLUMN apd.solicitud.factura_rfc IS 'RFC a cuyo favor se emitió la factura del pago; lo captura el personal en el cotejo';
+COMMENT ON COLUMN apd.solicitud.factura_con_datos IS 'Si la persona quiere su factura con sus datos fiscales (true: carga su constancia de situación fiscal) o a público en general (false: RFC genérico XAXX010101000, sin constancia). La responde en la solicitud y es obligatoria para enviar. La constancia dejó de ser obligatoria (entrevista con facturación, decisión de Liber del 2026-12-11)';
+COMMENT ON COLUMN apd.solicitud.factura_rfc IS 'RFC a cuyo favor se emitió la factura del pago; lo captura el personal en el cotejo. Sin datos fiscales, el RFC genérico XAXX010101000 (público en general)';
 COMMENT ON COLUMN apd.solicitud.factura_razon_social IS 'Nombre o razón social a cuyo favor se emitió la factura; lo captura el personal en el cotejo';
 COMMENT ON COLUMN apd.solicitud.factura_folio_fiscal IS 'Folio fiscal (UUID) de la factura, para seguimiento; lo captura el personal en el cotejo';
 COMMENT ON COLUMN apd.solicitud.nivel_estudios IS 'Último nivel o grado de estudios, en poda y en dictaminador (ninguna, preescolar, primaria, secundaria, preparatoria, tecnica, licenciatura, maestria, doctorado). En poda es dato del padrón; en dictaminador, requisito';

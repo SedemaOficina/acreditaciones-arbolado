@@ -87,10 +87,11 @@ INSERT INTO apd.requisito (clave, nombre, descripcion, forma, momento) VALUES
   ('comprobante_domicilio', 'Comprobante de domicilio',
    'De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses.', 'documento', 'en_linea'),
   -- La de la persona solicitante, reciente (sesión de trabajo del 23/10/2026, P196): de ella se toman nombre, régimen y
-  -- domicilio fiscal para la factura. Cuántos días de antigüedad se aceptan está pendiente (P196): mientras, «del mes en
+  -- domicilio fiscal para la factura. Sólo si la persona pide factura con sus datos fiscales (condicion, decisión del
+  -- 2026-12-11): sin ella, la factura sale a público en general. Cuántos días de antigüedad se aceptan está pendiente (P196): mientras, «del mes en
   -- curso», sin número en la base.
   ('constancia_situacion_fiscal', 'Constancia de situación fiscal',
-   'Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para la factura del pago. [pendiente P196: cuántos días de antigüedad se aceptan]', 'documento', 'en_linea'),
+   'Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para tu factura del pago. [pendiente P196: cuántos días de antigüedad se aceptan]', 'documento', 'en_linea'),
   ('factura_pago', 'Factura del pago de derechos',
    'La emite la Secretaría en la cita presencial, después de verificar el pago. Su personal carga el PDF y captura RFC, nombre o razón social y folio fiscal. Sin factura no se asigna curso. Concepto y monto del derecho conforme a la Gaceta Oficial [pendiente].', 'documento', 'cotejo'),
   ('poda_anterior', 'Acreditación de poda y derribo a renovar',
@@ -232,6 +233,8 @@ UPDATE apd.requisito SET nombre_archivo = v.nombre_archivo
 -- siendo imagen y la factura y el comprobante de recepción ya eran PDF.
 UPDATE apd.requisito SET formatos = ARRAY['application/pdf'] WHERE forma = 'documento' AND momento = 'en_linea';
 UPDATE apd.requisito SET formatos = ARRAY['application/pdf'] WHERE clave IN ('factura_pago', 'acuse_entrega');
+-- La constancia de situación fiscal sólo se pide a quien quiere factura con sus datos fiscales (decisión del 2026-12-11)
+UPDATE apd.requisito SET condicion = 'factura_con_datos' WHERE clave = 'constancia_situacion_fiscal';
 
 -- Dónde se obtiene un documento (decisión 2026-10-15, Liber): la CURP se consulta y descarga en gob.mx.
 UPDATE apd.requisito SET enlace = 'https://www.gob.mx/curp/', enlace_texto = 'Consulta y descarga tu CURP en gob.mx'
