@@ -664,6 +664,24 @@
         if (!['en_integracion', 'confirmado'].includes(g.estado) || !String(e.motivo || '').trim()) return;
         for (const ins of activas(g.id)) baja(ins, `Grupo cancelado: ${e.motivo}`, en);
         ponGrupo(g, { estado: 'cancelado', estado_desde: en, motivo_cancelacion: e.motivo });
+      } else if (e.tipo === 'cupo') {
+        // Ajuste de un caso (configuración, bloque 4; decisión de Liber del 13/12/2026), como apd.grupo_cambio: el área de
+        // Instructores y Capacitación o la administración, sólo en integración, con motivo, entre el cupo mínimo (o las
+        // inscritas) y el máximo del curso más cupo_ajuste_maximo
+        const c = curso(g.tipo_acreditacion, g.modalidad);
+        const tope = c ? Number(c.cupo_maximo) + Number(global.APD.parametro(d, 'cupo_ajuste_maximo') || 0) : 0;
+        const cupo = Number(e.cupo_maximo);
+        if (!global.APD.perfilesAsignan(d).includes(e.perfil) || g.estado !== 'en_integracion' || !String(e.motivo || '').trim()) return;
+        if (!Number.isInteger(cupo) || cupo > tope || cupo < Math.max(g.cupo_minimo, activas(g.id).length)) return;
+        ponGrupo(g, { cupo_maximo: cupo });
+      } else if (e.tipo === 'hora_examen') {
+        // La hora del examen de este grupo (vacía: la general), con motivo, hasta concluir, dentro del horario del curso
+        const h = e.examen_hora ? String(e.examen_hora).slice(0, 5) : null;
+        const entrada = String(global.APD.parametroTexto(d, 'curso_hora_entrada') || '09:00').slice(0, 5);
+        const salida = String(global.APD.parametroTexto(d, 'curso_hora_salida') || '15:00').slice(0, 5);
+        if (!global.APD.perfilesAsignan(d).includes(e.perfil) || ['concluido', 'cancelado'].includes(g.estado) || !String(e.motivo || '').trim()) return;
+        if (h && (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h) || h < entrada || h >= salida)) return;
+        ponGrupo(g, { examen_hora: h });
       } else if (e.tipo === 'asistencia') {
         const c = cursoDe(g);
         if (g.estado !== 'en_curso' || !c || e.dia < 1 || e.dia > c.dias_duracion) return;
