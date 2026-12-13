@@ -153,7 +153,9 @@
         ['personal', 'Revisar solicitudes', 'Revisar las solicitudes enviadas, un documento a la vez: validar con cita, observar o rechazar.', null, 'revision.html'],
         // La revisión de la segunda corrección (ajustes del equipo, 25/10/2026): es la última oportunidad de la persona
         ['personal-ultima-revision', 'Revisar una segunda corrección', 'Su última oportunidad: si algo sigue con observación, «Cerrar la solicitud».', null, 'revisar.html?folio=APD-S-2026-00062'],
-        ['personal-citas', 'Atender citas de cotejo', '¿Es la persona?, documentos originales, pago y factura, resultado (pausa, inasistencia).', null, 'citas.html'],
+        ['personal-citas', 'Atender citas de cotejo', '¿Es la persona?, documentos originales, pago, resultado (pausa, inasistencia). La factura la carga Facturación después.', null, 'citas.html'],
+        // Perfil «Facturación» (bloque 3 de facturación, decisión D5 de Liber, 13/12/2026)
+        ['personal-facturacion', 'Cargar la factura de un pago', 'Perfil «Facturación»: la persona que ya pasó su cita espera su factura; cargar el PDF y el XML. Sin factura no entra a la espera de grupo.', null, 'facturacion.html'],
         ['personal-ventanilla', 'Consultar un trámite', 'Buscar a una persona por CURP, nombre o folio y ver en qué va su trámite.', null, 'ventanilla.html']
       ]],
       ['Grupos y capacitación', [
