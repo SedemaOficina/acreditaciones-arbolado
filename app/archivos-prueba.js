@@ -882,6 +882,7 @@
               anios_experiencia: primero.anios_experiencia, perfil_academico: perfil ? perfil.perfil : null, experiencia_minima: perfil ? perfil.minimo : null,
               // La adscripción que respondió en la solicitud (decisión 2026-12-11); lo guardado antes la traía en la persona
               ...adscripcionDel(primero),
+              factura_con_datos: typeof primero.factura_con_datos === 'boolean' ? primero.factura_con_datos : null,
               acreditacion_anterior_id: primero.acreditacion_anterior_id || null, pago_referencia: primero.folio.replace(/-/g, ''), de_prueba: true });
             i = d.solicitud.length - 1;
           }
@@ -936,6 +937,7 @@
               for (const k of ['nivel_estudios', 'carrera', 'carrera_tecnica', 'estatus_estudios', 'anios_experiencia']) if (k in env) corregido[k] = env[k];
               const ads = adscripcionDel(env);
               if (ads.adscripcion) Object.assign(corregido, ads);
+              if (typeof env.factura_con_datos === 'boolean') corregido.factura_con_datos = env.factura_con_datos;
               // envio_real: la hora real del envío, que no depende de la fecha simulada; marca la vuelta de revisión (bloque 2)
               pon(Object.assign(conPerfil(Object.assign({}, s, corregido)), { estado: 'enviada', estado_desde: fecha(env.estado_desde || e.en), envio_real: e.r.guardada_en || null, de_prueba: true, cotejo_pausa: null }));
             } else if (e.tipo === 'revision') {

@@ -294,6 +294,11 @@
     ponValor('carrera_tecnica', s.carrera_tecnica);
     if (s.tipo_acreditacion === 'dictaminador') ponValor('anios_experiencia', s.anios_experiencia);
     APD.llenaAdscripcion(form, datos, s);
+    // Cómo quiere su factura (decisión 2026-12-11); lo que guardó antes de la pregunta queda sin responder
+    if (typeof s.factura_con_datos === 'boolean') {
+      const fd = radios('factura_datos').find((x) => x.value === (s.factura_con_datos ? 'si' : 'no'));
+      if (fd) { fd.checked = true; avisa(fd); }
+    }
 
     const docs = datos.documento.filter((d) => d.solicitud_id === s.id && d.vigente);
     const req = Object.fromEntries(datos.requisito.map((r) => [r.clave, r.nombre]));
