@@ -224,9 +224,9 @@
      (una lista de eventos, en orden) y APD.cargar lo aplica como la base (app/archivos-prueba.js, aplicaGrupos). */
   const GRUPOS = A.CLAVES.grupos;
   /* Instructores ficticios (cuentas del acceso del SIA en la etapa 3, perfil «instructor», P27). Son los mismos de las
-     listas cerradas de grupo.html y programar.html, que se quedan en el HTML porque de ahí sale el esquema con que el
+     listas cerradas de grupo.html y grupos.html, que se quedan en el HTML porque de ahí sale el esquema con que el
      servidor valida (esquema-desde-html del estándar); probar-sitio comprueba que coinciden (auditoría 2026-10-19,
-     R4-08). Las horas de entrada sólo están en esas dos listas. */
+     R4-08). Las horas de entrada sólo están en esas listas. */
   const INSTRUCTORES = [
     { usuario: 'instructor.ficticio', nombre: 'Laura Ejemplo Instructora' },
     { usuario: 'instructor2.ficticio', nombre: 'Instructor Ejemplo Dos' }

@@ -75,6 +75,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: ESLint (sólo errores reales; decisión del 13/12/2026)
+        run: npm run lint
       - name: Chromium de Playwright
         run: npx playwright install --with-deps chromium
       - name: sitio/ es lo que construye el generador (copia del estándar, política de contenido, textos)

@@ -63,8 +63,8 @@ const ESTADOS = [
   ['bandeja-revision', 'revision.html', null],
   ['agenda-citas', 'citas.html', null],
   // «Grupos» paso a paso (decisión del 24/10/2026): cada paso, el curso de un día y un grupo que ya existe. Lo que eran
-  // «programar» y «programar-sin-curso» son el paso 2 y el paso 1: programar.html sólo lleva a «Grupos» (como
-  // espera.html, no se recorre aquí: lo prueba probar-sitio)
+  // «programar» y «programar-sin-curso» son el paso 2 y el paso 1: programar.html y espera.html se retiraron
+  // el 13/12/2026)
   ['grupos', 'grupos.html', null],
   ['grupos-semana', 'grupos.html?curso=poda-nueva&paso=2', null],
   ['grupos-renovacion', 'grupos.html?curso=poda-renovacion&paso=2', null],
@@ -267,7 +267,7 @@ for (const [vistaNombre, vista] of Object.entries({ ...VISTAS, ...VISTAS_EXTRA }
     // Una pantalla con cambios sin guardar pregunta antes de salir («Grupos», antes «Programar un curso», B5-02): al volver a cargarla
     // para el botón siguiente se sale (sin esto, el diálogo se descartaba, la carga se cancelaba con ERR_ABORTED y la
     // auditoría se detenía desde la 0.59)
-    let huboDialogo = false;
+    let huboDialogo; // se pone en false antes de cada botón
     page.on('dialog', (d) => { if (d.type() === 'beforeunload') { d.accept().catch(() => {}); return; } huboDialogo = true; d.dismiss().catch(() => {}); });
     const consola = [];
     page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) consola.push(`${m.type()}: ${m.text()}`); });

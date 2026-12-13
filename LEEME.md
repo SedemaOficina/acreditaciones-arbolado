@@ -85,6 +85,7 @@ npm run auditar                                     # todas las pantallas en tel
 npm run volumen                                     # pantallas del personal con volumen real (sitio servido)
 npm run probar-lector                               # lectura automática de la CURP y de la constancia (reglas y en el sitio)
 npm run probar-revelado                             # revelado progresivo: nada condicional a la vista antes de tiempo, nada deshabilitado
+npm run lint                                        # ESLint, sólo reglas que marcan errores reales (eslint.config.mjs)
 npm run verificar-esquema                           # tablas y modelo de datos generados al día con db/esquema.json
 npm run pendientes -- --verificar                   # documentos generados de pendientes al día
 bash herramientas/publicar-sitio.sh                 # gh-pages = sitio/ (después del commit en main)
@@ -93,7 +94,7 @@ node herramientas/construir-artefacto.mjs <carpeta> # la misma versión de prueb
 
 Cada push y cada PR corren solos en GitHub (`.github/workflows/pruebas.yml`, pestaña «Actions»): la base en un
 PostgreSQL 16 desechable (`probar-base`, y que los ficticios regenerados sean los guardados), y el sitio con el
-estándar 1.5.1 (que `sitio/` sea lo que construye el generador, pendientes y esquemas al día, `probar-sitio` con axe,
+estándar 1.5.1 (ESLint, que `sitio/` sea lo que construye el generador, pendientes y esquemas al día, `probar-sitio` con axe,
 `probar-lector`, `probar-examen`, `probar-volumen` y `probar-revelado`). Si algo falla, el commit o el PR queda en rojo. No publica: la publicación sigue
 siendo `publicar-sitio.sh`, a mano. Las baterías anotan cada falla y siguen; una parte que se detiene cuenta como falla.
 
