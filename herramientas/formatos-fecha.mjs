@@ -29,7 +29,7 @@ export const PERMITIDAS = {
 // El orden importa: cada forma reconocida se cambia por una marca y lo que queda se revisa después
 const RECONOCIDAS = [
   // Nombre del grupo: rango sin día de la semana ni diagonales (sólo lo arma APD.nombreGrupo)
-  ['grupo', new RegExp(`\\b[Dd]el \\d{1,2}( de (${MES}))?( de \\d{4})? al \\d{1,2} de (${MES})( de \\d{4})?\\b(?! a las)`, 'g')],
+  ['grupo', new RegExp(`\\b[Dd]el \\d{1,2}( de (${MES}))?( de \\d{4})? al \\d{1,2} de (${MES})( de \\d{4})?(?![a-záéíóúñ])(?! a las)`, 'g')],
   // Nombre de un grupo de un solo día: «Poda renovación · 3 de noviembre», «Al curso 3 de noviembre», «(3 de noviembre, APD-G-…»
   ['grupo', new RegExp(`(?<=(nueva|renovación) · |[Aa]l curso |\\()\\d{1,2} de (${MES})( de \\d{4})?\\b(?! de \\d{4})(?=$| ·|,? APD-G-|\\)|[.:;]| ·)`, 'g')],
   ['acuseFuera', new RegExp(`(?<!(${DIA}|${DIA_MAYUSCULA}) )\\b\\d{1,2} de (${MES}) de \\d{4}(,| a las) \\d{2}:\\d{2}\\b`, 'g')],

@@ -1281,3 +1281,7 @@ body > main { flex: 1 0 auto; width: 100%; }
 .lectura-doc > .aviso { margin: 0.5rem 0 0; }
 .lectura-revision { margin: 0.75rem 0 0; }
 .lectura-revision .lectura-datos { margin: 0.25rem 0 0; }
+
+/* Enlace a los documentos del trámite en las tarjetas de «Mis trámites» (documento.html; 13/12/2026) */
+.ficha-documentos { margin: 0; }
+.ficha-documentos .btn-enlace { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--objetivo-min); }

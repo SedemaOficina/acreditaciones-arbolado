@@ -185,7 +185,7 @@
         await envia();
         return (await hasta(() => $('#formulario[hidden]'))) ? '' : 'No se pudo registrar la revisión: revisa el mensaje del formulario.';
       } },
-    { papel: PERSONA, quien: nombreDe, titulo: 'Mira tu cita y los datos de pago', que: () => 'En «Mis trámites», revisa la fecha y el lugar de la cita y la referencia para pagar.',
+    { papel: PERSONA, quien: nombreDe, titulo: 'Mira tu cita y los datos de pago', que: () => 'En «Mis trámites», revisa la fecha y el lugar de la cita y la referencia para pagar. En «Documentos de esta solicitud» están el acuse y la cita para imprimir.',
       pantalla: () => 'tramites.html', sesion: 'persona', vista: true, hecho: () => 'Viste tu cita y los datos de pago.' },
     { papel: 'Cotejo', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Atiende la cita',
       que: (st, datos) => `La persona llega a su cita: confirma que es ${nombreDe(st, datos)}, que los originales son iguales, el pago y la factura.`,
@@ -374,7 +374,7 @@
         return '';
       } },
     { papel: PERSONA, quien: nombreDe, titulo: 'Mira tu resultado y recoge tu credencial',
-      que: () => 'En «Mis trámites», mira tu resultado y lo que sigue para recoger tu credencial.',
+      que: () => 'En «Mis trámites», mira tu resultado y lo que sigue para recoger tu credencial. Con la credencial entregada, «Credencial y comprobante de recepción» la muestra lista para imprimir.',
       pantalla: () => 'tramites.html', sesion: 'persona',
       extra: (st, datos) => (acreditacionDe(st, datos) ? null : { nota: 'La entrega de la credencial todavía no tiene pantalla del personal (pendiente P203): aquí se simula que la Secretaría emite tu acreditación y te entrega la credencial.', boton: 'Simular la entrega de la credencial', accion: () => entrega(st) }),
       hecho: (st, datos) => {
