@@ -440,7 +440,7 @@
   const EN_LA_BASE = { terminado: 'atendida', pausa: 'en_pausa', con_observaciones: 'con_observaciones', otra_cita: 'sin_pago',
     no_se_presento: 'no_se_presento', cerrar: 'no_se_presento', no_es_la_persona: 'no_es_la_persona' };
 
-  /* Grupos, asistencia y examen de la prueba (grupos.html, programar.html, grupo.html, asistencia.html, aplicar.html,
+  /* Grupos, asistencia y examen de la prueba (grupos.html, grupo.html, asistencia.html, aplicar.html,
      examen.html): una lista de lo que pasó, en orden. Cada evento se aplica como lo dejaría la base (apd.grupo_cambio,
      apd.inscripcion_alta, apd.asistencia_captura, apd.examen_captura y apd.examen_aplicar): lo que la base rechazaría,
      aquí no cambia nada. */
@@ -462,6 +462,7 @@
     const hoy = d.fecha_corte;
     const sede = global.APD.sede(d).nombre || null;
     const curso = (tipo, m) => global.APD.curso(d, tipo, m);
+    const cursoDe = (g) => global.APD.cursoDelGrupo(d, g);   // con las reglas que el grupo guardó al crearse
     const activas = (gid) => d.inscripcion.filter((i) => i.grupo_id === gid && i.activa);
     const conExamen = (insId) => d.examen.some((x) => x.inscripcion_id === insId);
     const ponSol = (id, cambios) => { const i = d.solicitud.findIndex((x) => x.id === id); if (i >= 0) d.solicitud[i] = Object.assign({}, d.solicitud[i], cambios); };
@@ -471,14 +472,14 @@
        ni domingo y como máximo grupos_simultaneos_maximo grupos activos con clase el mismo día, de cualquier curso. Antes
        la prueba no lo revisaba y tres pestañas dejaban tres grupos en la misma semana. */
     function fechasNoValen(g, inicio) {
-      const c = curso(g.tipo_acreditacion, g.modalidad);
+      const c = cursoDe(g);
       if (!c || !inicio) return true;
       const fin = global.APD.sumaDias(inicio, c.dias_duracion - 1);
       const maximo = Number(global.APD.parametro(d, 'grupos_simultaneos_maximo')) || 2;
-      const otros = d.grupo.filter((o) => o.id !== g.id && ['en_integracion', 'confirmado', 'en_curso'].includes(o.estado) && o.fecha_inicio && curso(o.tipo_acreditacion, o.modalidad));
+      const otros = d.grupo.filter((o) => o.id !== g.id && ['en_integracion', 'confirmado', 'en_curso'].includes(o.estado) && o.fecha_inicio && cursoDe(o));
       for (let dia = inicio; dia <= fin; dia = global.APD.sumaDias(dia, 1)) {
         if (!global.APD.esHabil(dia)) return true;
-        const ese = otros.filter((o) => o.fecha_inicio <= dia && dia <= fechaExamen(o, curso(o.tipo_acreditacion, o.modalidad))).length;
+        const ese = otros.filter((o) => o.fecha_inicio <= dia && dia <= fechaExamen(o, cursoDe(o))).length;
         if (ese >= maximo) return true;
       }
       return false;
@@ -506,7 +507,7 @@
     const deInscripcion = (insId) => {
       const ins = d.inscripcion.find((i) => i.id === insId && i.activa);
       const g = ins && d.grupo.find((x) => x.id === ins.grupo_id);
-      const c = g && curso(g.tipo_acreditacion, g.modalidad);
+      const c = g && cursoDe(g);
       return c ? { ins, g, c } : null;
     };
     /* Cada evento por su cuenta (F4 A6): si uno no se puede aplicar, todo queda como estaba antes de él */
@@ -558,6 +559,7 @@
         if (e.integracion === 'especifico' && !(org && ['dependencia_cdmx', 'alcaldia', 'dependencia_federal'].includes(org.tipo))) return;
         const g = { id: e.grupo_id, folio: e.folio, tipo_acreditacion: e.tipo_acreditacion, modalidad: e.modalidad, integracion: e.integracion,
           organizacion_id: e.integracion === 'especifico' ? e.organizacion_id : null, cupo_minimo: c.cupo_minimo, cupo_maximo: c.cupo_maximo,
+          ...Object.fromEntries(global.APD.REGLAS_DEL_GRUPO.map((k) => [k, c[k]])),
           instructor: null, sede, fecha_inicio: null, hora_entrada: null, estado: 'en_integracion', estado_desde: en, creado_en: en,
           motivo_cancelacion: null, es_ficticio: true, de_prueba: true };
         d.grupo.push(g);
@@ -574,16 +576,16 @@
         if (!ins || conExamen(ins.id) || !String(e.motivo || '').trim()) return;
         baja(ins, e.motivo, en);
         // Un grupo confirmado que queda por debajo del mínimo regresa a integración, con su fecha (como la base)
-        if (g.estado === 'confirmado' && activas(g.id).length < g.cupo_minimo) g = ponGrupo(g, { estado: 'en_integracion', estado_desde: en });
+        if (g.estado === 'confirmado' && activas(g.id).length < g.cupo_minimo) ponGrupo(g, { estado: 'en_integracion', estado_desde: en });
       } else if (e.tipo === 'instructor') {
         // Asignar o cambiar la persona instructora (ajustes del equipo, 25/10/2026): sólo el área de Instructores y
         // Capacitación o la Dirección (la base: instructor_sin_permiso), hasta concluir el grupo, y siempre con alguien en
         // un grupo confirmado o en curso (sin_instructor). La base lo deja en la bitácora.
         if (!global.APD.perfilesAsignan(d).includes(e.perfil) || ['concluido', 'cancelado'].includes(g.estado)) return;
         if (!e.instructor && g.estado !== 'en_integracion') return;
-        g = ponGrupo(g, { instructor: e.instructor || null });
+        ponGrupo(g, { instructor: e.instructor || null });
       } else if (e.tipo === 'confirmar') {
-        const c = curso(g.tipo_acreditacion, g.modalidad);
+        const c = cursoDe(g);
         const anticipacion = Number(global.APD.parametro(d, 'dias_anticipacion_grupo') || 7);
         // Lo confirma el área de Instructores y Capacitación o la Dirección (la base: confirmacion_sin_permiso; 25/10/2026)
         if (!global.APD.perfilesAsignan(d).includes(e.perfil)) return;
@@ -591,14 +593,14 @@
         // Como la base: ni antes de la anticipación ni más de un año después de hoy (decisión 3, auditoría 2026-10-19)
         if (e.fecha_inicio < global.APD.sumaDias(hoy, anticipacion) || e.fecha_inicio > global.APD.sumaMeses(hoy, 12) || !c) return;
         if (fechasNoValen(g, e.fecha_inicio)) return;
-        g = ponGrupo(g, { estado: 'confirmado', estado_desde: en, fecha_inicio: e.fecha_inicio, hora_entrada: e.hora_entrada, instructor: e.instructor });
+        ponGrupo(g, { estado: 'confirmado', estado_desde: en, fecha_inicio: e.fecha_inicio, hora_entrada: e.hora_entrada, instructor: e.instructor });
       } else if (e.tipo === 'proponer') {
         // La semana de un grupo por confirmar (paso 2 de «Grupos»; 2026-10-18): la base admite primer día y hora de entrada
         // en un grupo en integración (apd.grupo_cambio sólo los exige al confirmar); el curso no cambia. La persona
         // instructora no se toca aquí: la asigna el área de Instructores y Capacitación (evento «instructor», 25/10/2026).
         if (g.estado !== 'en_integracion' || !e.fecha_inicio || e.fecha_inicio > global.APD.sumaMeses(hoy, 12)) return;
         if (fechasNoValen(g, e.fecha_inicio)) return;
-        g = ponGrupo(g, { fecha_inicio: e.fecha_inicio, hora_entrada: e.hora_entrada || null });
+        ponGrupo(g, { fecha_inicio: e.fecha_inicio, hora_entrada: e.hora_entrada || null });
       } else if (e.tipo === 'iniciar') {
         // Sólo en la versión de prueba (auditoría 2026-10-18, B5): la fecha simulada no avanza, así que un grupo
         // confirmado nunca llegaría a su primer día. «Iniciar el curso hoy» (menú de pruebas, en la ficha del grupo)
@@ -606,15 +608,15 @@
         // (apd.grupo_cambio: confirmado → en_curso desde su primer día, con el cupo mínimo). En el sistema el curso
         // empieza en la fecha confirmada; quién lo pasa a «en curso» está por decidir (P124). El primer día respeta
         // lunes a viernes (inicioSimulado; auditoría 2026-12-12, B8-01): antes era hoy y un miércoles daba examen en domingo.
-        const c = curso(g.tipo_acreditacion, g.modalidad);
+        const c = cursoDe(g);
         if (g.estado !== 'confirmado' || activas(g.id).length < g.cupo_minimo || !g.instructor || !c) return;
-        g = ponGrupo(g, { estado: 'en_curso', estado_desde: en, fecha_inicio: inicioSimulado(hoy, c.dias_duracion), inicio_simulado: true, fecha_inicio_confirmada: g.fecha_inicio });
+        ponGrupo(g, { estado: 'en_curso', estado_desde: en, fecha_inicio: inicioSimulado(hoy, c.dias_duracion), inicio_simulado: true, fecha_inicio_confirmada: g.fecha_inicio });
       } else if (e.tipo === 'cancelar') {
         if (!['en_integracion', 'confirmado'].includes(g.estado) || !String(e.motivo || '').trim()) return;
         for (const ins of activas(g.id)) baja(ins, `Grupo cancelado: ${e.motivo}`, en);
-        g = ponGrupo(g, { estado: 'cancelado', estado_desde: en, motivo_cancelacion: e.motivo });
+        ponGrupo(g, { estado: 'cancelado', estado_desde: en, motivo_cancelacion: e.motivo });
       } else if (e.tipo === 'asistencia') {
-        const c = curso(g.tipo_acreditacion, g.modalidad);
+        const c = cursoDe(g);
         if (g.estado !== 'en_curso' || !c || e.dia < 1 || e.dia > c.dias_duracion) return;
         // Un día que aún no llega sólo se captura en la prueba (la base lo rechaza: dia_futuro). Va marcado «simulada» y
         // se fecha el día capturado, a la hora real, como lo registraría la base ese día (C 3.4)
