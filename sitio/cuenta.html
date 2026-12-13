@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.84">
+<meta name="sia-version" content="0.85">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Crear tu cuenta · Acreditaciones de arbolado urbano</title>
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
-<link rel="stylesheet" href="app/apd.css?v=0.84">
+<link rel="stylesheet" href="app/apd.css?v=0.85">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -73,12 +73,12 @@
     <!-- 1 · Quién eres -->
     <section class="tarjeta" data-paso data-titulo="Quién eres" hidden>
       <h2 class="titulo-paso">¿Quién eres?</h2>
-      <p class="bajada">Una cuenta por persona, ligada a tu CURP. Escribe tus datos como vienen en tu CURP. Si ya tuviste una acreditación de la Secretaría, la verás en tu historial.</p>
+      <p class="bajada">Una cuenta por persona. Escribe tus datos como vienen en tu CURP.</p>
       <!-- Sólo en la versión de prueba (auditoría integral, alta 1): lo cargado se queda en este navegador. -->
       <div class="aviso aviso-advertencia">
         <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
         <div class="aviso-texto"><strong class="aviso-titulo">Versión de prueba: usa datos inventados</strong>
-          <p>No escribas tu CURP ni cargues tu fotografía real: el «Menú de pruebas» llena la cuenta con datos de ejemplo. Lo que cargues se guarda sólo en este navegador y se borra solo cuando pasan 7 días sin usar la prueba.</p></div>
+          <p>No escribas tu CURP ni cargues tu fotografía real: el «Menú de pruebas» llena la cuenta con datos de ejemplo.</p></div>
       </div>
       <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
       <div class="campo" data-campo="nombre" data-formato="nombre" data-requerido data-sensible
@@ -108,7 +108,7 @@
            data-cruzada-campos="curp=curp fecha=fecha_nacimiento nombre=nombre primer=primer_apellido segundo=segundo_apellido"
            data-finalidad="Identificar a la persona sin ambigüedad: una cuenta y un historial de acreditaciones por persona." data-uso="Identificador único de la cuenta y llave del historial de acreditaciones.">
         <label class="etiqueta" for="curp">CURP</label>
-        <p class="ayuda">18 caracteres. Si no la tienes a la mano, <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener">consúltala en gob.mx<span class="solo-lector"> (se abre en otra pestaña)</span></a>.</p>
+        <p class="ayuda">18 caracteres. <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener">Consúltala en gob.mx<span class="solo-lector"> (se abre en otra pestaña)</span></a>.</p>
         <!-- autocomplete off: el navegador no tiene un valor de autocompletado para la CURP; se escribe cada vez. -->
         <input class="control" id="curp" name="curp" type="text" maxlength="24" autocomplete="off" spellcheck="false">
       </div>
@@ -143,7 +143,7 @@
       <div class="aviso" data-ayuda>
         <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
         <div class="aviso-texto"><strong class="aviso-titulo">¿Necesitas ayuda para crear tu cuenta?</strong>
-          <p>Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude. También puedes ir al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span><span data-informes-contacto hidden></span>, y ahí te ayudamos.</p></div>
+          <p>Pídele ayuda a un familiar, a un amigo o al personal de la Secretaría, o ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span><span data-informes-contacto hidden></span>.</p></div>
       </div>
       <!-- ayuda:fin -->
     </section>
@@ -188,9 +188,8 @@
         <span class="etiqueta" id="et-foto">Fotografía de frente</span>
         <!-- Ayuda en tres renglones cortos (auditoría 2026-10-18, D30: eran 5 renglones en escritorio y 7 en teléfono). -->
         <div class="ayuda" id="ay-foto"><ul class="ayuda-lista">
-          <li>De frente, con el rostro descubierto (sin lentes oscuros, gorra ni cubrebocas), fondo claro y buena luz.</li>
-          <li>Con ella te reconocen en la cita, en el curso y el día del examen.</li>
-          <li>No es la de tu credencial: esa te la toman cuando la recoges.</li>
+          <li>De frente, sin lentes oscuros, gorra ni cubrebocas, con fondo claro y buena luz.</li>
+          <li>Con ella te reconocen en la cita, el curso y el examen.</li>
         </ul></div>
         <div data-archivos>
           <button type="button" class="zona-carga" aria-describedby="ay-foto">
@@ -222,7 +221,7 @@
         <div class="campo" data-campo="contrasena" data-formato="contrasena" data-requerido data-sensible
              data-finalidad="Proteger el acceso a la cuenta." data-uso="Acceso a la cuenta; se guarda cifrada, nunca en claro.">
           <label class="etiqueta" for="contrasena">Contraseña</label>
-          <p class="ayuda">Al menos 12 caracteres. Una frase que recuerdes es más segura que una palabra con símbolos.</p>
+          <p class="ayuda">Al menos 12 caracteres. Mejor una frase que recuerdes.</p>
           <!-- «Mostrar» lo pone el núcleo dentro del campo y dice de cuál es: «Mostrar: Contraseña» (estándar 1.3.2, P98). -->
           <input class="control" id="contrasena" name="contrasena" type="password" minlength="12" autocomplete="new-password">
         </div>
@@ -293,9 +292,9 @@
   <div class="dialogo-cierre"><button type="button" class="btn btn-primario" data-cierra-dialogo>Cerrar</button></div>
 </dialog>
 
-<script src="app/perfil-academico.js?v=0.84" defer></script>
-<script src="app/apd.js?v=0.84" defer></script>
-<script src="app/config-cuenta.js?v=0.84" defer></script>
+<script src="app/perfil-academico.js?v=0.85" defer></script>
+<script src="app/apd.js?v=0.85" defer></script>
+<script src="app/config-cuenta.js?v=0.85" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
@@ -305,12 +304,12 @@
 <script src="formkit/modulos/modal/modal.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/archivos/archivos.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/acuse/acuse.js?v=1.8.0" defer></script>
-<script src="app/cuenta.js?v=0.84" defer></script>
+<script src="app/cuenta.js?v=0.85" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/archivos-prueba.js?v=0.84" defer></script>
-<script src="app/casos-prueba.js?v=0.84" defer></script>
-<script src="app/pruebas.js?v=0.84" defer></script>
-<script src="app/recorrido.js?v=0.84" defer></script>
-<script src="app/version-visible.js?v=0.84" defer></script>
+<script src="app/archivos-prueba.js?v=0.85" defer></script>
+<script src="app/casos-prueba.js?v=0.85" defer></script>
+<script src="app/pruebas.js?v=0.85" defer></script>
+<script src="app/recorrido.js?v=0.85" defer></script>
+<script src="app/version-visible.js?v=0.85" defer></script>
 </body>
 </html>

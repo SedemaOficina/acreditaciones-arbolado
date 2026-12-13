@@ -2332,12 +2332,29 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
   fracc. II) y volver a cargar identificación y domicilio en dictaminador cuando ya se aceptaron en poda (Anexo 1).
 - Lineamientos: falta quitar la CURP como documento del Anexo 1.
 
-## 2026-12-13 · Bloque 130 · Facturación, bloque 3: perfil «Facturación», su bandeja y la credencial repuesta con XML
+## 2026-12-13 · Bloque 130 · Textos mínimos en toda la plataforma (PR #50)
+
+- Liber (13/12): «en toda la plataforma hay muchos textos que son un estorbo; el chiste es que sea fácil, operativo».
+- Herramienta nueva `herramientas/medir-textos.mjs`: mide el texto corrido visible al abrir 57 pantallas en teléfono y
+  escritorio (bajadas, ayudas, avisos y listas; no etiquetas, botones ni tablas). La lista de pantallas sale a
+  `herramientas/estados-sitio.mjs`, compartida con `auditar-sitio.mjs`.
+- Teléfono: 11,232 → 8,233 palabras (27 % menos) en la primera pasada; después, revisar, cotejo (sin la franja, los pasos
+  ni el visor, en la rama patron-revision), solicitud, aplicar el examen y el letrero de ayuda.
+- Criterios: fuera las bajadas que describen la pantalla y lo repetido (quién confirma un grupo se decía tres veces); ayudas
+  de un renglón; se conserva, más corto, lo legal o decidido (edad mínima, plazos de renovación, dictaminador, P49, quinto
+  día de repaso y examen, mapa de Google, pendientes, «los mismos documentos, impresos» mientras Liber decide el cotejo).
+- Letrero «¿Necesitas ayuda?»: de ~50 a ~30 palabras; conserva familiar, amigo, personal de la Secretaría y Vivero
+  (decisión del 26/10/2026).
+- Configuración: la descripción de cada valor, plegada en «Qué es»; ya no se escribe «Sin cambios desde la instalación».
+- Pruebas: probar-sitio 3,039 sin fallas (17 comprobaciones ajustadas a los textos nuevos); probar-revelado 71.
+  Inventario y capturas en la carpeta del Proyecto textos-minimos-2026-12-13/.
+
+## 2026-12-13 · Bloque 131 · Facturación, bloque 3: perfil «Facturación», su bandeja y la credencial repuesta con XML
 
 - Plan de facturación (PLAN-FACTURACION.md, en el Proyecto), bloque 3, con las decisiones de Liber del 13/12 (D5: la
   factura se carga después de la cita, desde la bandeja de facturación; «Sí, en el bloque 3»: la credencial repuesta con
-  XML). Liber: «haz los PRs y publica». Bloque 130: 125 a 129 son de `entregar-credencial`, la coherencia de contexto
-  (#44) `recorrido-cuatro-cursos` (#46), el visor compacto (#49) y la CURP sin documento (#48).
+  XML). Liber: «haz los PRs y publica». Bloque 131: 125 a 130 son de `entregar-credencial`, la coherencia de contexto
+  (#44) `recorrido-cuatro-cursos` (#46), el visor compacto (#49) la CURP sin documento (#48) y los textos mínimos (#50).
 - **Base:** el momento nuevo `facturacion` en los requisitos; `factura_pago` pasa a ese momento. Sólo el perfil
   `facturacion` carga el PDF y liga la factura (`factura_de_facturacion`), una vez y sólo con la solicitud lista para
   curso y sin factura (`carga_fuera_de_turno`, `factura_fuera_de_turno`). Concluir el cotejo ya no pide factura.

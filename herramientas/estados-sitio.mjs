@@ -1,0 +1,110 @@
+// ESTADOS DEL SITIO · la lista de pantallas y casos que recorren auditar-sitio.mjs y medir-textos.mjs (sacada de
+// auditar-sitio.mjs el 13/12/2026 para que las dos herramientas revisen exactamente las mismas pantallas).
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const datos = JSON.parse(readFileSync(join(raiz, 'datos/ficticios.json'), 'utf8'));
+// Estados a recorrer: [nombre, página, sesión (id de solicitante) o null]
+const sol = (estado, f = () => true) => datos.solicitud.find((s) => s.estado === estado && f(s));
+const activa = (s) => s && datos.solicitante.find((p) => p.id === s.solicitante_id && p.estado === 'activa');
+// «Consultar un trámite» (sin registro asistido, decisión del 26/10/2026): la ficha de una persona con observaciones
+const conObsConsulta = datos.solicitud.find((s) => s.estado === 'con_observaciones' && activa(s));
+const conPersona = (estado, f) => { const s = datos.solicitud.find((x) => x.estado === estado && (!f || f(x)) && activa(x)); return s ? [s, s.solicitante_id] : [null, null]; };
+const [borr, pBorr] = conPersona('borrador');
+const [obs, pObs] = conPersona('con_observaciones');
+const [cita, pCita] = conPersona('validada_en_linea');
+const [insc, pInsc] = conPersona('inscrita');
+const [acred, pAcred] = conPersona('acreditada');
+const [, pRech] = conPersona('rechazada');
+const enviadaDict = sol('enviada', (s) => s.tipo_acreditacion === 'dictaminador') || sol('enviada');
+const enviadaPoda = sol('enviada', (s) => s.tipo_acreditacion === 'poda');
+// Una persona sin trámite que puede iniciar una solicitud: sin la poda vigente por más de un mes (desde la sesión del
+// 23/10 hay personas con la poda vigente que todavía no pueden pedir nada: dos años de poda para la de dictaminador)
+const unMes = new Date(`${datos.fecha_corte}T12:00:00Z`); unMes.setUTCMonth(unMes.getUTCMonth() + 1);
+const sinTramite = datos.solicitante.find((p) => p.estado === 'activa' && !datos.solicitud.some((s) => s.solicitante_id === p.id)
+  && !datos.acreditacion.some((a) => a.solicitante_id === p.id && a.tipo_acreditacion === 'poda' && a.vence_en > unMes.toISOString().slice(0, 10)));
+const canc = datos.acreditacion.find((a) => a.cancelada_en);
+// Oportunidades para corregir (ajustes del equipo, 25/10/2026): revisiones en línea con observaciones de cada solicitud
+const obsDe = (s) => datos.revision.filter((r) => r.solicitud_id === s.id && r.resultado === 'con_observaciones').length;
+const segundaCorreccion = datos.solicitud.find((s) => s.estado === 'enviada' && obsDe(s) === 2);
+const ultimaOportunidad = datos.solicitud.find((s) => s.estado === 'con_observaciones' && obsDe(s) === 2);
+const sinOportunidades = datos.solicitud.find((s) => s.estado === 'concluida_sin_atender' && /^Se agotaron las oportunidades de corrección/.test(s.motivo_cierre || ''));
+const enPaso = (e) => { const r = (datos.reposicion || []).find((x) => x.estado === e); return r ? datos.acreditacion.find((a) => a.id === r.acreditacion_id) : null; };
+export const ESTADOS = [
+  ['inicio', 'index.html', null],
+  ['crear-cuenta', 'cuenta.html', null],
+  ['entrar', 'entrar.html', null],
+  ['verificar', 'verificar.html', null],
+  ['examen-entrar', 'examen.html', null],
+  ['aplicar-examen', 'aplicar.html', null],
+  ['bandeja-revision', 'revision.html', null],
+  ['agenda-citas', 'citas.html', null],
+  // «Grupos» paso a paso (decisión del 24/10/2026): cada paso, el curso de un día y un grupo que ya existe. Lo que eran
+  // «programar» y «programar-sin-curso» son el paso 2 y el paso 1: programar.html y espera.html se retiraron
+  // el 13/12/2026)
+  ['grupos', 'grupos.html', null],
+  ['grupos-semana', 'grupos.html?curso=poda-nueva&paso=2', null],
+  ['grupos-renovacion', 'grupos.html?curso=poda-renovacion&paso=2', null],
+  ['grupos-paso-3', 'grupos.html?curso=poda-nueva&paso=3', null],
+  ['grupos-paso-4', 'grupos.html?curso=poda-nueva&paso=4', null],
+  ['grupos-grupo-existente', 'grupos.html?grupo=APD-G-2026-004&paso=3', null],
+  ['grupo-integracion', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_integracion').folio}`, null],
+  ['grupo-en-curso', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`, null],
+  ['asistencia', 'asistencia.html', null],
+  // Un grupo cancelado (B1-02: su barra de cupo, marcada hidden, se veía) y la asistencia de un grupo en curso, también a
+  // 360 px (B1-04: «Corregir otro día» de 40.8 px; B1-05: encimado de la fila) (auditoría 2026-10-20)
+  ['grupo-cancelado', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'cancelado').folio}`, null],
+  ['asistencia-grupo', `asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio <= datos.fecha_corte).folio}`, null, ['telefono360']],
+  // Material de estudio, público y del personal (auditoría 2026-10-18, A 8.4)
+  ['material', 'material.html', null],
+  ['material-personal', 'material-personal.html', null],
+  // Configuración (bloque 3, 13/12/2026)
+  ['configuracion', 'configuracion.html', null],
+  enviadaDict && ['revisar-dictaminador', `revisar.html?folio=${enviadaDict.folio}`, null],
+  enviadaPoda && ['revisar-poda', `revisar.html?folio=${enviadaPoda.folio}`, null],
+  cita && ['cotejo', `cotejo.html?folio=${cita.folio}`, null],
+  pCita && ['tramites-cita', 'tramites.html', pCita],
+  pObs && ['tramites-observaciones', 'tramites.html', pObs],
+  pObs && ['corregir-observaciones', `solicitud.html?folio=${obs.folio}`, pObs],
+  pInsc && ['tramites-grupo', 'tramites.html', pInsc],
+  pAcred && ['tramites-acreditada', 'tramites.html', pAcred],
+  pRech && ['tramites-rechazada', 'tramites.html', pRech],
+  pBorr && ['solicitud-borrador', `solicitud.html?folio=${borr.folio}`, pBorr],
+  sinTramite && ['solicitud-nueva', 'solicitud.html', sinTramite.id],
+  (sinTramite || { id: pCita }) && ['mi-perfil', 'datos.html', (sinTramite || { id: pCita }).id],
+  pCita && ['corregir-sin-pausa', 'corregir.html', pCita],
+  // Cancelación (P120) y reposición de la credencial (P140), sesión de trabajo del 23/10/2026
+  ['acreditaciones', 'acreditaciones.html', null],
+  ['acreditacion-vigente-instructor', 'acreditacion.html?numero=PD-2026-K100&perfil=instructor', null],
+  canc && ['acreditacion-cancelada', `acreditacion.html?numero=${canc.numero}`, null],
+  enPaso('solicitada') && ['acreditacion-acta-por-revisar', `acreditacion.html?numero=${enPaso('solicitada').numero}`, null],
+  enPaso('acta_aceptada') && ['acreditacion-por-entregar', `acreditacion.html?numero=${enPaso('acta_aceptada').numero}`, null],
+  canc && ['tramites-cancelada', 'tramites.html', canc.solicitante_id],
+  enPaso('con_observaciones') && ['tramites-reposicion-observada', 'tramites.html', enPaso('con_observaciones').solicitante_id],
+  enPaso('acta_aceptada') && ['tramites-reposicion-aceptada', 'tramites.html', enPaso('acta_aceptada').solicitante_id],
+  enPaso('repuesta') && ['reposicion-pedir', `reposicion.html?numero=${enPaso('repuesta').numero}`, enPaso('repuesta').solicitante_id],
+  enPaso('con_observaciones') && ['reposicion-corregir', `reposicion.html?numero=${enPaso('con_observaciones').numero}`, enPaso('con_observaciones').solicitante_id],
+  // Ajustes del equipo, 25/10/2026: el inicio y la ficha del grupo del perfil «capacitación», la revisión de la segunda
+  // corrección y la persona en su última oportunidad o con la solicitud cerrada al agotarlas. Al corregir en su última
+  // oportunidad (solicitud.html?folio=) es la misma pantalla que «corregir-observaciones»: no se repite aquí (repetía su
+  // aviso conocido, «a.salto»); la línea de las oportunidades la prueba probar-sitio (SOLO=ajustes25), con axe
+  ['capacitacion', 'capacitacion.html', null],
+  ['grupo-capacitacion', `grupo.html?folio=${(datos.grupo.find((g) => g.estado === 'en_integracion' && g.fecha_inicio) || {}).folio}&perfil=capacitacion`, null],
+  ['grupo-en-curso-capacitacion', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}&perfil=capacitacion`, null],
+  segundaCorreccion && ['revisar-ultima-oportunidad', `revisar.html?folio=${segundaCorreccion.folio}`, null],
+  ultimaOportunidad && ['tramites-ultima-oportunidad', 'tramites.html', ultimaOportunidad.solicitante_id],
+  sinOportunidades && ['tramites-sin-oportunidades', 'tramites.html', sinOportunidades.solicitante_id],
+  // «Consultar un trámite» (sin registro asistido, decisión de Liber del 26/10/2026): la búsqueda y la ficha de una persona.
+  // Ya no están «Registrar a una persona», la solicitud capturada por el personal ni la etiqueta de «Revisar»
+  ['ventanilla', 'ventanilla.html', null],
+  conObsConsulta && ['ventanilla-ficha', `ventanilla.html?persona=${encodeURIComponent(conObsConsulta.solicitante_id)}`, null],
+  // Perfil «Directivo» (P201, decisión de Liber del 26/10/2026): su inicio («Acreditaciones») y la ficha de una vigente, con
+  // «Cancelar acreditación»
+  ['acreditaciones-directivo', 'acreditaciones.html?perfil=directivo', null],
+  ['acreditacion-directivo', 'acreditacion.html?numero=PD-2026-K100&perfil=directivo', null],
+  // Y lo que consulta (respuesta de Liber del 26/10/2026): sus grupos, sólo de lectura, y la ficha de uno en curso
+  ['grupos-directivo', 'capacitacion.html?perfil=directivo', null],
+  ['grupo-en-curso-directivo', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}&perfil=directivo`, null]
+].filter(Boolean);
