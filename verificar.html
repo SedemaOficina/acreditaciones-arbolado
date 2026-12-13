@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.84">
+<meta name="sia-version" content="0.85">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Verificar una acreditación · Acreditaciones de arbolado urbano</title>
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="formkit/css/base.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/css/nucleo.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
-<link rel="stylesheet" href="app/apd.css?v=0.84">
+<link rel="stylesheet" href="app/apd.css?v=0.85">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -32,11 +32,11 @@
 
   <form id="formulario" class="tarjeta" data-formkit action="#" method="post">
     <h2 class="titulo-paso">Verifica una acreditación</h2>
-    <p class="bajada">Antes de contratar a alguien para podar, derribar o dictaminar árboles, confirma que su acreditación esté vigente.</p>
+    <p class="bajada">Confirma que la acreditación de quien vas a contratar esté vigente.</p>
 
     <div class="campo" data-campo="numero" data-formato="numero-acreditacion" data-requerido data-uso="Buscar la acreditación que se quiere verificar.">
       <label class="etiqueta" for="numero">Número de acreditación</label>
-      <p class="ayuda">Viene impreso en la acreditación. Por ejemplo: <span class="sin-corte">PD-2026-0001</span>. Puedes escribirlo con o sin guiones.</p>
+      <p class="ayuda">Viene en la credencial. Ejemplo: <span class="sin-corte">PD-2026-0001</span>, con o sin guiones.</p>
       <input class="control" id="numero" name="numero" type="text" maxlength="20" autocomplete="off" spellcheck="false">
     </div>
 
@@ -55,19 +55,19 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.84" defer></script>
-<script src="app/apd.js?v=0.84" defer></script>
-<script src="app/formatos-propios.js?v=0.84" defer></script>
-<script src="app/config-verificar.js?v=0.84" defer></script>
+<script src="app/perfil-academico.js?v=0.85" defer></script>
+<script src="app/apd.js?v=0.85" defer></script>
+<script src="app/formatos-propios.js?v=0.85" defer></script>
+<script src="app/config-verificar.js?v=0.85" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/identificadores/identificadores.js?v=1.8.0" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/archivos-prueba.js?v=0.84" defer></script>
-<script src="app/casos-prueba.js?v=0.84" defer></script>
-<script src="app/pruebas.js?v=0.84" defer></script>
-<script src="app/recorrido.js?v=0.84" defer></script>
-<script src="app/version-visible.js?v=0.84" defer></script>
+<script src="app/archivos-prueba.js?v=0.85" defer></script>
+<script src="app/casos-prueba.js?v=0.85" defer></script>
+<script src="app/pruebas.js?v=0.85" defer></script>
+<script src="app/recorrido.js?v=0.85" defer></script>
+<script src="app/version-visible.js?v=0.85" defer></script>
 </body>
 </html>

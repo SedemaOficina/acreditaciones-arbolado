@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.84">
+<meta name="sia-version" content="0.85">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Atender una cita de cotejo · Personal · Acreditaciones de arbolado urbano</title>
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.8.0">
-<link rel="stylesheet" href="app/apd.css?v=0.84">
+<link rel="stylesheet" href="app/apd.css?v=0.85">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -132,7 +132,7 @@
       </fieldset>
       </div>
       <div data-si="pedir_identidad=si">
-      <p class="ayuda ayuda-bloque">Pídale su identificación oficial y compare su cara con la fotografía de su cuenta y con la de la identificación. El nombre debe ser <strong data-nombre-persona></strong>. Esa fotografía sólo sirve para reconocerla en el cotejo, el curso y el examen; la de su credencial se toma al entregársela.</p>
+      <p class="ayuda ayuda-bloque">Compare su cara con la fotografía de su cuenta y con su identificación oficial, a nombre de <strong data-nombre-persona></strong>.</p>
       <div class="cotejo-identidad">
         <figure class="cotejo-foto">
           <div class="perfil-foto perfil-foto-grande" data-foto-grande><span class="perfil-iniciales" aria-hidden="true" data-iniciales></span></div>
@@ -354,7 +354,7 @@
       <!-- Factura: con el pago verificado -->
       <div data-si="pedir_factura=si">
       <h3 class="titulo-bloque" id="t-factura">La factura</h3>
-      <p class="ayuda ayuda-bloque">Cargue la factura del pago en PDF y su XML. Los datos (RFC, nombre, folio fiscal, total y método de pago) se leen del XML: no se capturan. Si la factura de una institución de gobierno ampara a varias personas, cargue la misma en la cita de cada una.</p>
+      <p class="ayuda ayuda-bloque">Cargue la factura en PDF y su XML; los datos se leen del XML. Si una factura de gobierno ampara a varias personas, cárguela en la cita de cada una.</p>
       <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="constancia_situacion_fiscal">Ver la constancia de situación fiscal</button></p>
       <div class="campo" data-campo="factura_pago" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="FACTURA DEL PAGO"
            data-sensible data-finalidad="Comprobar el pago de derechos del trámite." data-uso="Guardar la factura del pago en el expediente (apd.documento, requisito factura_pago).">
@@ -375,7 +375,7 @@
       <div class="campo" data-campo="factura_xml" data-requerido data-max="1" data-extensiones="xml" data-mb="1" data-nombre-archivo="FACTURA DEL PAGO XML"
            data-sensible data-finalidad="Comprobar el pago de derechos del trámite y leer los datos de su factura." data-uso="Guardar el XML de la factura (apd.factura.xml); de él lee la base el folio fiscal, el receptor, el total, la fecha y el método de pago.">
         <span class="etiqueta" id="et-factura_xml">XML de la factura</span>
-        <p class="ayuda" id="ay-factura_xml">El archivo .xml que acompaña al PDF (CFDI 4.0, timbrado).</p>
+        <p class="ayuda" id="ay-factura_xml">El .xml timbrado que acompaña al PDF.</p>
         <div data-archivos>
           <button type="button" class="zona-carga" aria-describedby="ay-factura_xml">
             <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -410,7 +410,7 @@
                mínimo (mañana) lo pone la página en data-min. -->
           <div class="campo" data-campo="cita_fecha" data-formato="fecha-dma" data-requerido data-uso="Fijar el día de la cita nueva de cotejo (apd.solicitud.cita_en).">
             <label class="etiqueta" for="cita_fecha">Fecha de la cita nueva</label>
-            <p class="ayuda" id="ay-cita_fecha">Día, mes y año, de lunes a viernes, dentro de los <span data-cita-dias>20</span> días hábiles siguientes: del <span data-cita-desde></span> al <span data-cita-hasta></span>. Las diagonales se ponen solas. También puede elegirla en el calendario.</p>
+            <p class="ayuda" id="ay-cita_fecha">Día, mes y año, de lunes a viernes, dentro de los <span data-cita-dias>20</span> días hábiles siguientes: del <span data-cita-desde></span> al <span data-cita-hasta></span>.</p>
             <!-- autocomplete off: la fecha la elige quien atiende. -->
             <!-- Calendario (Liber, 18/10/2026): se escribe día/mes/año o se elige en el calendario del navegador, que llena
                  el campo en dd/mm/aaaa (app/apd.js, «Calendario»). La fecha de nacimiento no lo lleva. -->
@@ -446,7 +446,6 @@
         <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
         <button type="submit" class="btn btn-primario" data-accion="enviar">Registrar la cita</button>
       </div>
-      <p class="ayuda">El sistema guarda quién atendió la cita, cuándo y qué se registró.</p>
     </section>
   </form>
 
@@ -499,14 +498,14 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.84" defer></script>
-<script src="app/apd.js?v=0.84" defer></script>
+<script src="app/perfil-academico.js?v=0.85" defer></script>
+<script src="app/apd.js?v=0.85" defer></script>
 <!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.84" defer></script>
-<script src="app/personal.js?v=0.84" defer></script>
-<script src="app/config-cotejo.js?v=0.84" defer></script>
+<script src="app/archivos-prueba.js?v=0.85" defer></script>
+<script src="app/personal.js?v=0.85" defer></script>
+<script src="app/config-cotejo.js?v=0.85" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
-<script src="app/mensajes-usted.js?v=0.84" defer></script>
+<script src="app/mensajes-usted.js?v=0.85" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/pasos/pasos.js?v=1.8.0" defer></script>
@@ -516,13 +515,13 @@
 <script src="formkit/modulos/modal/modal.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/resultado/resultado.js?v=1.8.0" defer></script>
-<script src="app/lector-documentos.js?v=0.84" defer></script>
-<script src="app/lector-cfdi.js?v=0.84" defer></script>
-<script src="app/cotejo.js?v=0.84" defer></script>
+<script src="app/lector-documentos.js?v=0.85" defer></script>
+<script src="app/lector-cfdi.js?v=0.85" defer></script>
+<script src="app/cotejo.js?v=0.85" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.84" defer></script>
-<script src="app/pruebas.js?v=0.84" defer></script>
-<script src="app/recorrido.js?v=0.84" defer></script>
-<script src="app/version-visible.js?v=0.84" defer></script>
+<script src="app/casos-prueba.js?v=0.85" defer></script>
+<script src="app/pruebas.js?v=0.85" defer></script>
+<script src="app/recorrido.js?v=0.85" defer></script>
+<script src="app/version-visible.js?v=0.85" defer></script>
 </body>
 </html>

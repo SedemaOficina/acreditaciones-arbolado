@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.84">
+<meta name="sia-version" content="0.85">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Reposición de tu credencial · Acreditaciones de arbolado urbano</title>
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="formkit/modulos/archivos/archivos.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.8.0">
-<link rel="stylesheet" href="app/apd.css?v=0.84">
+<link rel="stylesheet" href="app/apd.css?v=0.85">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -40,7 +40,7 @@
        La credencial repuesta lleva el mismo número y la misma vigencia. -->
   <form id="formulario" class="tarjeta" data-formkit="manual" action="#" method="post" aria-labelledby="t-reposicion" hidden>
     <h2 class="titulo-paso" id="t-reposicion" data-titulo>Pide la reposición de tu credencial</h2>
-    <p class="bajada" data-bajada>Si perdiste tu credencial o te la robaron, carga el acta que levantaste. La Secretaría la revisa y te dice cuánto pagar y dónde recoger tu credencial nueva.</p>
+    <p class="bajada" data-bajada>Carga el acta que levantaste. La Secretaría la revisa y te dice cuánto pagar y dónde recoger la nueva.</p>
     <div data-acreditacion></div>
     <div data-observacion hidden></div>
     <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
@@ -57,7 +57,7 @@
     <div class="campo" data-campo="acta" data-requerido data-max="1" data-extensiones="pdf,jpg,jpeg,png" data-mb="5" data-nombre-archivo="ACTA DE PERDIDA O ROBO"
          data-uso="Comprobar la pérdida o el robo de la credencial (apd.reposicion.acta_archivo_clave)." data-finalidad="Reponer la credencial de una acreditación vigente." data-sensible>
       <span class="etiqueta" id="et-acta">Acta que levantaste por la pérdida o el robo</span>
-      <p class="ayuda" id="ay-acta">En PDF o en foto (JPG o PNG), de hasta 5 MB. Que se lean completos tu nombre, la fecha y los datos de quien la levantó.</p>
+      <p class="ayuda" id="ay-acta">PDF, JPG o PNG, hasta 5 MB. Que se lean tu nombre, la fecha y quién la levantó.</p>
       <div data-archivos>
         <button type="button" class="zona-carga" aria-describedby="ay-acta">
           <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -92,21 +92,21 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.84" defer></script>
-<script src="app/apd.js?v=0.84" defer></script>
+<script src="app/perfil-academico.js?v=0.85" defer></script>
+<script src="app/apd.js?v=0.85" defer></script>
 <!-- Versión de prueba: lo cargado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.84" defer></script>
-<script src="app/config-reposicion.js?v=0.84" defer></script>
+<script src="app/archivos-prueba.js?v=0.85" defer></script>
+<script src="app/config-reposicion.js?v=0.85" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/archivos/archivos.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/resultado/resultado.js?v=1.8.0" defer></script>
-<script src="app/reposicion.js?v=0.84" defer></script>
+<script src="app/reposicion.js?v=0.85" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.84" defer></script>
-<script src="app/pruebas.js?v=0.84" defer></script>
-<script src="app/recorrido.js?v=0.84" defer></script>
-<script src="app/version-visible.js?v=0.84" defer></script>
+<script src="app/casos-prueba.js?v=0.85" defer></script>
+<script src="app/pruebas.js?v=0.85" defer></script>
+<script src="app/recorrido.js?v=0.85" defer></script>
+<script src="app/version-visible.js?v=0.85" defer></script>
 </body>
 </html>

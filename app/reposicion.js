@@ -35,7 +35,7 @@
       ['Número de acreditación', a.numero],
       ['Vigente hasta el', fechaCorta(a.vence_en)],
       ['Cuota de reposición', cuota.texto || 'La fija la Secretaría de Administración y Finanzas', cuota.texto ? null : 'el monto vigente.']
-    ]), el('p', { class: 'texto-gris', texto: 'Tu credencial nueva lleva el mismo número y la misma vigencia. Pagas la cuota después de que la Secretaría acepte tu acta.' }));
+    ]), el('p', { class: 'texto-gris', texto: 'La nueva lleva el mismo número y la misma vigencia.' }));
     if (corrige) {
       $('[data-titulo]').textContent = 'Carga tu acta corregida';
       $('[data-bajada]').textContent = `Pediste la reposición de tu credencial el ${fechaCorta(abierta.solicitada_en)} por ${MOTIVO[abierta.motivo] || abierta.motivo}. La Secretaría revisó tu acta y te pide corregir lo que sigue.`;

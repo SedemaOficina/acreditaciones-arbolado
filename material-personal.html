@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.84">
+<meta name="sia-version" content="0.85">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Material de estudio · Personal · Acreditaciones de arbolado urbano</title>
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
-<link rel="stylesheet" href="app/apd.css?v=0.84">
+<link rel="stylesheet" href="app/apd.css?v=0.85">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -46,7 +46,7 @@
     <div class="grupo-cabeza">
       <div>
         <h2 class="titulo-paso" id="t-material">Material de estudio</h2>
-        <p class="bajada">Los documentos que cualquiera ve en la página pública «Material de estudio», sin cuenta, para preparar el examen. Sólo en PDF, hasta <span data-maximo>30 MB</span>.</p>
+        <p class="bajada">Lo que se ve en la página pública «Material de estudio». En PDF, hasta <span data-maximo>30 MB</span>.</p>
       </div>
       <a class="btn-enlace" href="material.html" target="_blank" rel="noopener">Ver la página pública<span class="solo-lector"> (se abre en otra pestaña)</span></a>
     </div>
@@ -63,7 +63,7 @@
     <div class="acciones-grupo">
       <button type="button" class="btn btn-secundario" data-agregar>Agregar un documento</button>
     </div>
-    <p class="ayuda">Reemplazar el archivo no borra el anterior: queda registrado en el sistema con quién lo cargó y cuándo, y el documento conserva si estaba publicado. <span class="pendiente">Pendiente (P136): quién mantiene el material y el temario del examen por tema.</span></p>
+    <p class="ayuda">Reemplazar el archivo no borra el anterior. <span class="pendiente">Pendiente (P136): quién mantiene el material y el temario del examen por tema.</span></p>
   </section>
 
   <!-- Agregar, editar o reemplazar: un solo formulario; «modo» decide qué se pide -->
@@ -82,13 +82,13 @@
         </div>
         <div class="campo" data-campo="edicion" data-requerido data-formato="texto" data-uso="Versión o fecha de publicación del documento (apd.material_estudio.edicion).">
           <label class="etiqueta" for="edicion">Edición o fecha de publicación</label>
-          <p class="ayuda" id="ay-edicion">Como la dice el documento, para que nadie estudie una versión anterior. Ejemplo: Texto vigente; última reforma publicada en la Gaceta Oficial el 23/07/2026.</p>
+          <p class="ayuda" id="ay-edicion">Como la dice el documento. Ejemplo: Texto vigente; última reforma publicada en la Gaceta Oficial el 23/07/2026.</p>
           <!-- autocomplete off: lo escribe el personal. -->
           <input class="control" id="edicion" name="edicion" type="text" minlength="3" maxlength="200" autocomplete="off" aria-describedby="ay-edicion">
         </div>
         <div class="campo" data-campo="descripcion" data-requerido data-formato="texto" data-uso="Para qué le sirve a quien estudia (apd.material_estudio.descripcion).">
           <label class="etiqueta" for="descripcion">Para qué sirve</label>
-          <p class="ayuda" id="ay-descripcion">Una o dos frases para la persona que estudia. Ejemplo: La guía ilustrada de la Secretaría: técnicas de poda y de corte, derribo, equipo y diagnóstico.</p>
+          <p class="ayuda" id="ay-descripcion">Una o dos frases. Ejemplo: La guía ilustrada de la Secretaría: técnicas de poda y de corte, derribo, equipo y diagnóstico.</p>
           <!-- autocomplete off: lo escribe el personal. -->
           <textarea class="control" id="descripcion" name="descripcion" rows="3" minlength="10" maxlength="400" autocomplete="off" aria-describedby="ay-descripcion"></textarea>
         </div>
@@ -148,13 +148,13 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.84" defer></script>
-<script src="app/apd.js?v=0.84" defer></script>
+<script src="app/perfil-academico.js?v=0.85" defer></script>
+<script src="app/apd.js?v=0.85" defer></script>
 <!-- Versión de prueba: lo que suba el personal se guarda en este navegador. -->
-<script src="app/archivos-prueba.js?v=0.84" defer></script>
-<script src="app/personal.js?v=0.84" defer></script>
+<script src="app/archivos-prueba.js?v=0.85" defer></script>
+<script src="app/personal.js?v=0.85" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
-<script src="app/mensajes-usted.js?v=0.84" defer></script>
+<script src="app/mensajes-usted.js?v=0.85" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/tabla/tabla.js?v=1.8.0" defer></script>
@@ -162,11 +162,11 @@
 <script src="formkit/modulos/modal/modal.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/resultado/resultado.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
-<script src="app/material-personal.js?v=0.84" defer></script>
+<script src="app/material-personal.js?v=0.85" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.84" defer></script>
-<script src="app/pruebas.js?v=0.84" defer></script>
-<script src="app/recorrido.js?v=0.84" defer></script>
-<script src="app/version-visible.js?v=0.84" defer></script>
+<script src="app/casos-prueba.js?v=0.85" defer></script>
+<script src="app/pruebas.js?v=0.85" defer></script>
+<script src="app/recorrido.js?v=0.85" defer></script>
+<script src="app/version-visible.js?v=0.85" defer></script>
 </body>
 </html>
