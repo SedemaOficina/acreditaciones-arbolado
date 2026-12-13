@@ -659,7 +659,6 @@ body > main { flex: 1 0 auto; width: 100%; }
 /* «Grupos que ya terminaron»: el plegable del estándar (details.plegable; C6-06) */
 .plan-terminados-lista { display: grid; margin: 0; padding: 0 var(--e-4) var(--e-2); list-style: none; }
 .plan-terminado { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); padding-block: var(--e-2); border-block-start: var(--b-1) solid var(--linea); }
-.plan-pie { margin-block-start: var(--e-5); }
 
 .prog-personas { display: grid; gap: var(--e-2); margin: 0 0 var(--e-3); padding: 0; list-style: none; }
 .prog-ya-titulo { margin: 0 0 var(--e-1); font-weight: var(--peso-fuerte); }
@@ -1313,3 +1312,9 @@ body > main { flex: 1 0 auto; width: 100%; }
 
 /* «Entregar la credencial» (P203, 13/12/2026): aire entre la fotografía guardada o la instrucción de imprimir y el campo */
 [data-parte] > .persona-con-foto, [data-imprimir] { margin-block-end: 1rem; }
+
+/* Una bajada vacía (la llena el script según el caso) no deja hueco (textos mínimos, 13/12/2026) */
+.bajada:empty { display: none; }
+/* «Qué es» de cada valor de la configuración: plegado, para que la lista se lea de un vistazo (textos mínimos, 13/12/2026) */
+.config-valor-mas > summary { display: inline-flex; align-items: center; min-height: var(--objetivo-min); color: var(--gris); font-size: var(--t-sm); cursor: pointer; }
+.config-valor-mas[open] > summary { margin-block-end: var(--e-1); }
