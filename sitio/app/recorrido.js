@@ -24,7 +24,18 @@
   if (!document.querySelector('.entorno-pruebas')) return;
   const CLAVE = 'apd.recorrido';
   const pagina = (location.pathname.split('/').pop() || 'index.html');
-  const lee = () => { try { return JSON.parse(global.localStorage.getItem(CLAVE) || 'null'); } catch (e) { return null; } };
+  /* Lo guardado sólo vale si tiene forma (auditoría 2026-12-12, B5-02 y B5-03): un objeto con un paso entero de 1 a 14
+     (un «4» de texto se vuelve 4). Lo de otra versión o dañado se ignora, como la mezcla ignora un registro dañado: el
+     menú vuelve a ofrecer «Recorrer el trámite completo». */
+  const lee = () => {
+    try {
+      const st = JSON.parse(global.localStorage.getItem(CLAVE) || 'null');
+      if (!st || typeof st !== 'object' || Array.isArray(st)) return null;
+      const paso = typeof st.paso === 'string' && st.paso.trim() !== '' ? Number(st.paso) : st.paso;
+      if (!Number.isInteger(paso) || paso < 1 || paso > PASOS.length) return null;
+      return Object.assign({}, st, { paso, cambio: st.cambio == null ? null : Number(st.cambio) });
+    } catch (e) { return null; }
+  };
   const escribe = (st) => { try { global.localStorage.setItem(CLAVE, JSON.stringify(st)); return true; } catch (e) { return false; } };
   const borra = () => { try { global.localStorage.removeItem(CLAVE); } catch (e) { /* sin almacenamiento */ } };
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -63,6 +74,7 @@
   const DESPUES_DE_REVISION = ['validada_en_linea', 'lista_para_curso', 'inscrita', 'aprobada', 'acreditada', 'no_acreditada', 'sin_derecho_examen'];
   const DESPUES_DE_COTEJO = ['lista_para_curso', 'inscrita', 'aprobada', 'acreditada', 'no_acreditada', 'sin_derecho_examen'];
   const PERSONA = 'Persona solicitante';
+  const INSTRUCTOR = 'Persona instructora';
   const INSTRUCTORA = () => (global.APD_PERSONAL ? APD_PERSONAL.INSTRUCTORA.nombre : 'Laura Ejemplo Instructora');
   const grupoDe = (st, datos) => (st.grupo ? datos.grupo.find((g) => g.folio === st.grupo) : null);
   // La inscripción activa de la solicitud del recorrido, con su grupo y su curso
@@ -130,7 +142,7 @@
         return (await hasta(() => $('[data-acuse]:not([hidden])'))) ? '' : 'No se pudo enviar: revisa el mensaje del formulario.';
       } },
     { papel: 'Revisión documental', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Revisa la solicitud y valídala con cita',
-      que: (st) => `Revisa los documentos de ${st.folio || 'la solicitud'} uno por uno, elige «Validar con cita» y pon la fecha de la cita.`,
+      que: (st) => `Revisa los documentos de ${st.folio || 'la solicitud'} uno por uno («Sí, está bien»), elige la fecha de la cita y presiona «Validar y dar la cita».`,
       pantalla: (st) => `revisar.html?folio=${encodeURIComponent(st.folio || '')}`, sesion: 'personal',
       hecho: (st, datos) => {
         const s = solicitudDe(st, datos);
@@ -170,8 +182,9 @@
     { papel: 'Cotejo', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Atiende la cita',
       que: (st, datos) => `La persona llega a su cita: confirma que es ${nombreDe(st, datos)}, que los originales son iguales, el pago y la factura.`,
       pantalla: (st) => `cotejo.html?folio=${encodeURIComponent(st.folio || '')}`, sesion: 'personal',
+      // Sin botón propio (auditoría 2026-12-12, C3-02): el de la pantalla ya hace eso, y dos a la vista confundían
       extra: () => ($('[data-atender-simulada]') && $('[data-atender-simulada]').offsetParent !== null
-        ? { nota: 'La cita es otro día y la fecha de la prueba no avanza: «Atender como si fuera ese día» la abre hoy.', boton: 'Atender como si fuera ese día', accion: () => { $('[data-atender-simulada]').click(); return ''; } } : null),
+        ? { nota: `La cita es otro día y la fecha de la prueba no avanza: abajo, «${$('[data-atender-simulada]').textContent.trim()}» la abre hoy.` } : null),
       hecho: (st, datos) => {
         const s = solicitudDe(st, datos);
         if (!s) return null;
@@ -242,7 +255,7 @@
         crear.click();
         return '';
       } },
-    { papel: 'Capacitación', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.CAPACITACION.nombre : 'Patricia Ejemplo Capacitadora'), titulo: 'Asigna instructor y confirma el grupo',
+    { papel: 'Capacitación', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.CAPACITACION.nombre : 'Patricia Ejemplo Capacitadora'), titulo: 'Asigna la persona instructora y confirma el grupo',
       que: (st) => `En la ficha del grupo ${st.grupo || ''}, elige a ${INSTRUCTORA()} como persona instructora (es quien pasa la asistencia en el paso 10) y confirma el grupo.`,
       pantalla: (st) => `grupo.html?folio=${encodeURIComponent(st.grupo || '')}&perfil=capacitacion`, sesion: 'personal',
       hecho: (st, datos) => {
@@ -265,12 +278,16 @@
       } },
     { papel: PERSONA, quien: nombreDe, titulo: 'Mira tu grupo confirmado', que: () => 'En «Mis trámites», revisa las fechas, el horario y el lugar de tu curso.',
       pantalla: () => 'tramites.html', sesion: 'persona', vista: true, hecho: () => 'Viste las fechas y el lugar de tu curso.' },
-    { papel: 'Instructor', quien: INSTRUCTORA, titulo: 'Captura la asistencia',
+    { papel: INSTRUCTOR, quien: INSTRUCTORA, titulo: 'Captura la asistencia',
       que: (st, datos) => { const x = inscripcionDe(st, datos); const n = x && x.c ? x.c.dias_duracion - 1 : 4; return `Captura la asistencia de los días 1 a ${n} del grupo ${st.grupo || ''}; marca a ${nombreDe(st, datos)} como presente. Al guardar un día, «Seguir con el día…» lleva al siguiente.`; },
       pantalla: (st) => `asistencia.html?folio=${encodeURIComponent(st.grupo || '')}`, sesion: 'personal',
       extra: (st, datos) => {
         const g = grupoDe(st, datos);
-        return g && g.estado === 'confirmado' ? { nota: `El curso empieza el ${APD.fechaCorta(g.fecha_inicio)} y la fecha de la prueba no avanza: «Empezar el curso como si fuera ese día» lo pasa a «En curso» desde hoy.`, boton: 'Empezar el curso como si fuera ese día', accion: () => inicia(g) } : null;
+                if (!g || g.estado !== 'confirmado') return null;
+        // De lunes a viernes (auditoría 2026-12-12, B8-01): el primer día simulado es el que da archivos-prueba.js
+        const x = inscripcionDe(st, datos);
+        const desde = global.APD_ARCHIVOS_PRUEBA && x && x.c ? APD_ARCHIVOS_PRUEBA.inicioSimulado(APD.hoy(datos), x.c.dias_duracion) : null;
+        return { nota: `El curso empieza el ${APD.fechaCorta(g.fecha_inicio)} y la fecha de la prueba no avanza: «Empezar el curso como si fuera ese día» lo pasa a «En curso» en esta semana${desde ? `, desde el ${APD.fechaCorta(desde)}` : ''}, de lunes a viernes.`, boton: 'Empezar el curso como si fuera ese día', accion: () => inicia(g) };
       },
       hecho: (st, datos) => {
         const x = inscripcionDe(st, datos);
@@ -299,7 +316,7 @@
         location.reload();
         return '';
       } },
-    { papel: 'Instructor', quien: INSTRUCTORA, titulo: 'Pasa lista y abre el examen',
+    { papel: INSTRUCTOR, quien: INSTRUCTORA, titulo: 'Pasa lista y abre el examen',
       que: (st, datos) => `Último día, en el salón de cómputo: en «Aplicar el examen», marca a ${nombreDe(st, datos)} como presente. Le sale su código para entrar al examen.`,
       pantalla: (st) => `aplicar.html?folio=${encodeURIComponent(st.grupo || '')}`, sesion: 'personal',
       hecho: (st, datos) => {
@@ -321,7 +338,7 @@
         b.click();
         return (await hasta(() => $(`[data-filas] tr[data-ins="${x.ins.id}"] .examen-codigo`))) ? '' : 'No se generó el código.';
       } },
-    { papel: 'Salón de cómputo', quien: nombreDe, titulo: 'Presenta el examen',
+    { papel: 'Persona solicitante, en el salón de cómputo', quien: nombreDe, titulo: 'Presenta el examen',
       que: (st, datos) => { const x = inscripcionDe(st, datos); const r = x && codigoDe(x); return `Ahora eres la persona frente a la computadora del salón. Escribe tu código${r ? ` ${r.codigo}` : ''}, presiona «Entrar al examen», contesta y envía. Con «Contestar todas bien» del menú de pruebas va más rápido.`; },
       pantalla: () => 'examen.html', sesion: 'ninguna',
       hecho: (st, datos) => {
@@ -374,19 +391,19 @@
   ];
 
   /* ── Moverse: cambia la sesión al papel del paso y abre su pantalla ── */
+  /* Primero se guarda el recorrido y sólo si quedó guardado se cambia la sesión (auditoría 2026-12-12, B5-04): antes,
+     con el almacenamiento bloqueado, cerraba la sesión de la persona aunque el recorrido no avanzara. */
   function irAl(st, n, cambio) {
     const paso = PASOS[n - 1];
-    st.paso = n;
-    st.cambio = cambio ? n : null;
-    st.auto = false;
-    if (paso.sesion === 'persona' && st.persona) APD.guardaSesion({ id: st.persona });
+    if (!paso) return false;
+    const nuevo = Object.assign({}, st, { paso: n, cambio: cambio ? n : null, auto: false });
+    if (!escribe(nuevo)) return false;
+    if (paso.sesion === 'persona' && nuevo.persona) APD.guardaSesion({ id: nuevo.persona });
     else if (paso.sesion !== 'persona') APD.cierraSesion();
-    if (!escribe(st)) return false;
-    location.href = paso.pantalla(st);
+    location.href = paso.pantalla(nuevo);
     return true;
   }
   function empieza() {
-    APD.cierraSesion();
     try { sessionStorage.removeItem('apd.prueba.caso'); } catch (e) { /* sin almacenamiento */ }
     return irAl({ paso: 1, persona: null, folio: null, vistos: {}, inicio: new Date().toISOString() }, 1, true);
   }
@@ -402,7 +419,8 @@
     const caja = el('section', { class: 'recorrido', 'aria-label': 'Recorrido del trámite (versión de prueba)', 'data-recorrido': String(st.paso) });
     const int = el('div', { class: 'recorrido-int' });
     caja.append(int);
-    const estado = el('p', { class: 'recorrido-estado', role: 'status' });
+    const estado = vivo(); // una sola región de estado, que pasa de una barra a la otra (B4-03)
+    const vigente = () => { if (lee()) return true; quita(); return false; }; // «Salir» en otra pestaña (B6-01)
     const boton = (texto, accion, clase = 'btn btn-secundario') => { const b = el('button', { type: 'button', class: clase, texto }); b.addEventListener('click', accion); return b; };
     if (paso.vista && enSuPantalla(paso, st)) { st.vistos = Object.assign({}, st.vistos, { [st.paso]: true }); escribe(st); }
     let hecho = paso.vista ? (st.vistos && st.vistos[st.paso] ? paso.hecho(st, datos) : null) : paso.hecho(st, datos);
@@ -423,42 +441,55 @@
       el('p', { class: 'recorrido-que' }, [el('strong', { texto: `${paso.titulo}. ` }), document.createTextNode(paso.que(st, datos))])
     );
     if (otro) int.append(el('p', { class: 'recorrido-simulado', texto: otro }));
-    if (hecho) int.append(el('p', { class: 'recorrido-hecho', role: 'status' }, [el('span', { 'aria-hidden': 'true', texto: '✓' }), document.createTextNode(`Hecho. ${hecho}`)]));
+    // Lo hecho se ve aquí y se anuncia en la región de estado, que ya estaba en la página (pinta → anuncia; B4-03)
+    if (hecho) {
+      int.append(el('p', { class: 'recorrido-hecho' }, [el('span', { 'aria-hidden': 'true', texto: '✓' }), document.createTextNode(`Hecho. ${hecho}`)]));
+      caja.dataset.hecho = hecho;
+      caja.dataset.anuncio = `Hecho. ${hecho}${sig ? ` Ya puedes seguir al paso ${st.paso + 1}: ${sig.titulo.toLocaleLowerCase('es-MX')}.` : ' Terminaste el recorrido.'}`;
+    }
+    const siguiente = (texto, accion) => { const b = boton(texto, accion, 'btn btn-primario'); b.dataset.recorridoSiguiente = ''; return b; };
     if (hecho && sig) {
-      acciones.append(boton(`Siguiente paso: ${sig.titulo.toLocaleLowerCase('es-MX')} →`, () => { if (!irAl(st, st.paso + 1, sig.papel !== paso.papel)) estado.textContent = APD.textoNoGuardo('el recorrido'); }, 'btn btn-primario'));
+      acciones.append(siguiente(`Siguiente paso: ${sig.titulo.toLocaleLowerCase('es-MX')} →`, () => { if (vigente() && !irAl(st, st.paso + 1, sig.papel !== paso.papel)) estado.textContent = APD.textoNoGuardo('el recorrido'); }));
     } else if (hecho && !sig) {
       int.append(el('p', { class: 'recorrido-que', texto: `Terminaste el recorrido: ${nombreDe(st, datos)} hizo el trámite completo, de crear su cuenta a tener su acreditación vigente.` }));
-      acciones.append(boton('Terminar el recorrido', termina, 'btn btn-primario'));
+      acciones.append(siguiente('Terminar el recorrido', termina));
     } else if (!enSuPantalla(paso, st)) {
-      acciones.append(boton(`Ir a la pantalla de este paso`, () => irAl(st, st.paso, false), 'btn btn-primario'));
+      // Con «Atrás» del navegador se puede llegar a otra pantalla: se dice (auditoría 2026-12-12, C4-03)
+      int.append(el('p', { class: 'recorrido-simulado', texto: `Esta pantalla no es la del paso ${st.paso}.` }));
+      acciones.append(boton('Ir a la pantalla de este paso', () => { if (vigente() && !irAl(st, st.paso, false)) estado.textContent = APD.textoNoGuardo('el recorrido'); }, 'btn btn-primario'));
     } else {
       // Lo que la prueba simula para seguir (la fecha no avanza; la entrega no tiene pantalla): nota y botón
       const extra = paso.extra && paso.extra(st, datos);
       if (extra) {
         int.append(el('p', { class: 'recorrido-simulado', texto: extra.nota }));
-        acciones.append(boton(extra.boton, (e) => {
-          const b = e.currentTarget;
-          b.disabled = true;
-          Promise.resolve().then(extra.accion).then((m) => { if (m) { estado.textContent = m; b.disabled = false; } else APD.cargar().then((d) => pinta(d)); },
-            () => { estado.textContent = 'No se pudo guardar en este navegador.'; b.disabled = false; });
-        }));
+        if (extra.boton) {
+          acciones.append(boton(extra.boton, (e) => {
+            if (!vigente()) return;
+            const b = e.currentTarget;
+            b.disabled = true;
+            // Si la barra no cambia (pinta no la sustituye), el botón vuelve a quedar disponible
+            Promise.resolve().then(extra.accion).then((m) => { if (m) { estado.textContent = m; b.disabled = false; return null; } return APD.cargar().then((d) => { pinta(d); b.disabled = false; }); },
+              () => { estado.textContent = 'No se pudo guardar en este navegador.'; b.disabled = false; });
+          }));
+        }
       }
       if (paso.haz) {
         acciones.append(boton('Hacerlo por mí', (e) => {
+          if (!vigente()) return;
           const b = e.currentTarget;
           b.disabled = true;
           estado.textContent = 'Haciendo el paso…';
           Promise.resolve().then(paso.haz).then((m) => {
             if (m) { estado.textContent = m; b.disabled = false; return null; }
             estado.textContent = 'Listo.';
-            return APD.cargar().then((d) => pinta(d));
+            return APD.cargar().then((d) => { pinta(d); b.disabled = false; });
           }, () => { estado.textContent = 'No se pudo hacer el paso en este navegador.'; b.disabled = false; });
         }, 'btn-enlace'));
       }
     }
-    if (st.paso > 1 && !hecho) acciones.append(boton('Volver al paso anterior', () => irAl(st, st.paso - 1, PASOS[st.paso - 2].papel !== paso.papel), 'btn-enlace'));
+    if (st.paso > 1 && !hecho) acciones.append(boton('Volver al paso anterior', () => { if (vigente() && !irAl(st, st.paso - 1, PASOS[st.paso - 2].papel !== paso.papel)) estado.textContent = APD.textoNoGuardo('el recorrido'); }, 'btn-enlace'));
     acciones.append(lista);
-    int.append(acciones, estado);
+    int.append(acciones); // la región de estado la pone pinta(), sólo si la barra cambió
     return caja;
   }
 
@@ -485,22 +516,104 @@
     return d;
   }
 
+  /* ── Pintar sin perder el lugar (auditoría 2026-12-12, B4-01, B4-03, B6-01 y C2-01) ──
+     · La barra sólo se sustituye si cambió lo que dice: antes, cualquier atributo hidden de la página (un «Siguiente» del
+       formulario) la rehacía, cerraba «Ver los 14 pasos» y el foco caía en <body>. Si cambió, la lista conserva si
+       estaba abierta y el foco vuelve al mismo control o, si ya no está, a «Siguiente paso».
+     · Una sola región de estado (role="status") pasa de una barra a otra y sólo cambia su texto: así «Hecho…» se anuncia.
+     · Sin recorrido guardado («Salir» en otra pestaña), la barra se quita y vuelve la línea de ubicación de la prueba.
+     · Propuesta de pantalla (C2-01, decide Liber): si el paso se cumplió y «Siguiente paso» quedó fuera de la vista (la
+       barra no es fija), abajo aparece un aviso compacto con «Hecho» y el mismo botón; se va cuando la barra se ve. */
   let actual = null;
+  let ubicacion = null;
+  let anunciado = '';
+  let focoClave = null;
+  let observador = null;
+  let region = null;
+  let fijoEl = null;
+  function vivo() {
+    if (!region) region = APD.el('p', { class: 'recorrido-estado', role: 'status' });
+    return region;
+  }
+  const clave = (e) => `${e.tagName}|${e.textContent.trim()}`;
+  function fijo() {
+    if (fijoEl) return fijoEl;
+    fijoEl = APD.el('div', { class: 'recorrido-fijo', hidden: '' }, [
+      APD.el('p', { class: 'recorrido-fijo-texto' }),
+      APD.el('button', { type: 'button', class: 'btn btn-primario' })
+    ]);
+    document.body.append(fijoEl);
+    return fijoEl;
+  }
+  function vigilaSiguiente(caja) {
+    if (observador) { observador.disconnect(); observador = null; }
+    if (fijoEl) fijoEl.hidden = true;
+    const b = caja && caja.querySelector('[data-recorrido-siguiente]');
+    if (!b || !('IntersectionObserver' in global)) return;
+    const f = fijo();
+    const texto = f.querySelector('.recorrido-fijo-texto');
+    texto.replaceChildren(APD.el('span', { 'aria-hidden': 'true', texto: '✓' }), document.createTextNode(` Hecho · paso ${caja.dataset.recorrido} de ${PASOS.length}`));
+    const fb = f.querySelector('button');
+    fb.textContent = b.textContent;
+    fb.onclick = () => b.click();
+    observador = new IntersectionObserver((entradas) => { f.hidden = entradas.some((x) => x.isIntersecting); });
+    observador.observe(b);
+  }
+  function quita() {
+    if (actual && actual.isConnected) {
+      if (ubicacion) { ubicacion.hidden = false; actual.replaceWith(ubicacion); } else actual.remove();
+    }
+    const oculta = document.querySelector('.ubicacion-prueba[hidden]');
+    if (oculta) oculta.hidden = false;
+    actual = null;
+    anunciado = '';
+    vigilaSiguiente(null);
+  }
+  function anuncia(caja) {
+    const k = caja.dataset.hecho ? `${caja.dataset.recorrido}|${caja.dataset.hecho}` : '';
+    if (!k) { anunciado = ''; return; }
+    if (k === anunciado) return;
+    anunciado = k;
+    // Después de que la barra entró: la región ya está en la página y lo que cambia es su texto
+    const texto = caja.dataset.anuncio;
+    setTimeout(() => { vivo().textContent = texto; }, 60);
+  }
   function pinta(datos) {
     const st = lee();
-    if (!st || !PASOS[st.paso - 1]) return;
+    if (!st || !PASOS[st.paso - 1]) { quita(); return; }
     const nueva = barra(datos, st);
+    const firma = `${st.paso}|${nueva.innerHTML}`;
+    if (actual && actual.isConnected && actual.dataset.firma === firma) return;
+    nueva.dataset.firma = firma;
+    const listaAntes = actual && actual.querySelector('details.recorrido-pasos');
+    const activo = document.activeElement;
+    const volverFoco = Boolean(focoClave) && (!activo || activo === document.body || Boolean(actual && actual.contains(activo)));
+    nueva.querySelector('.recorrido-int').append(vivo());
+    if (listaAntes && listaAntes.open) nueva.querySelector('details.recorrido-pasos').open = true;
     if (actual && actual.isConnected) actual.replaceWith(nueva);
     else {
       const ubic = document.querySelector('.ubicacion-prueba');
       const franja = document.querySelector('.entorno-pruebas');
-      if (ubic) ubic.replaceWith(nueva); else if (franja) franja.after(nueva);
+      if (ubic) { ubicacion = ubic; ubic.replaceWith(nueva); } else if (franja) franja.after(nueva);
+      // La ubicación que la prueba pone después (oculta) se queda fuera: vuelve si el recorrido termina
     }
     actual = nueva;
+    if (volverFoco) {
+      const igual = [...nueva.querySelectorAll('button, summary, a')].find((e) => clave(e) === focoClave && !e.disabled);
+      const destino = igual || nueva.querySelector('[data-recorrido-siguiente]') || nueva.querySelector('details.recorrido-pasos summary');
+      if (destino) destino.focus();
+    }
+    anuncia(nueva);
+    vigilaSiguiente(nueva);
   }
   function monta() {
     const st = lee();
     if (!st) return;
+    // El último control de la barra que tuvo el foco (un botón que se deshabilita deja el foco en <body> sin avisar)
+    document.addEventListener('focusin', (e) => {
+      if (fijoEl && fijoEl.contains(e.target)) return;
+      focoClave = actual && actual.contains(e.target) ? clave(e.target) : null;
+    });
     APD.cargar().then((datos) => {
       pinta(datos);
       if (st.cambio === st.paso) { const d = avisoCambio(datos, st); document.body.append(d); d.showModal(); }
@@ -508,8 +621,11 @@
       let pendiente = 0;
       const repinta = () => { clearTimeout(pendiente); pendiente = setTimeout(() => APD.cargar().then(pinta).catch(() => {}), 200); };
       if (global.APD_ARCHIVOS_PRUEBA && APD_ARCHIVOS_PRUEBA.alCambiar) APD_ARCHIVOS_PRUEBA.alCambiar(repinta);
+      // El recorrido mismo, cambiado en otra pestaña («Salir», «Siguiente paso»)
+      global.addEventListener('storage', (e) => { if (e.key === CLAVE || e.key === null) repinta(); });
       // En esta misma pestaña no llega aviso: el acuse o el resultado que aparece (atributo hidden) es la señal
-      new MutationObserver((cambios) => { if (cambios.some((c) => !(actual && actual.contains(c.target)))) repinta(); })
+      const propio = (n) => (actual && actual.contains(n)) || (fijoEl && fijoEl.contains(n));
+      new MutationObserver((cambios) => { if (cambios.some((c) => !propio(c.target))) repinta(); })
         .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
     }).catch(() => { /* sin datos: sin barra */ });
   }

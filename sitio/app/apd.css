@@ -143,6 +143,12 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .recorrido-cambio .recorrido-de-a strong { display: block; font-size: var(--t-md); }
 .recorrido-cambio .recorrido-flecha { color: var(--gris); font-size: var(--t-lg); }
 .recorrido-fila .btn-enlace { min-height: var(--objetivo-min); font-size: var(--t-sm); }
+/* Aviso fijo abajo cuando el paso se cumplió y «Siguiente paso» quedó fuera de la vista (auditoría 2026-12-12, C2-01;
+   propuesta para Liber). Va sobre el botón «Menú de pruebas», que también es fijo, para no taparlo */
+.recorrido-fijo { position: fixed; left: max(var(--e-3), env(safe-area-inset-left)); right: max(var(--e-3), env(safe-area-inset-right)); bottom: calc(max(var(--e-3), env(safe-area-inset-bottom)) + var(--objetivo-min) + var(--e-2)); z-index: var(--z-barra); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-3); max-width: var(--ancho-dialogo); margin-inline: auto; padding: var(--e-2) var(--e-3); border: var(--b-2) dashed var(--pend); border-radius: var(--r-caja); background: var(--pend-bg); color: var(--texto); box-shadow: var(--sombra-lista); }
+.recorrido-fijo[hidden] { display: none; }
+.recorrido-fijo p { margin: 0; font-size: var(--t-md); font-weight: var(--peso-fuerte); color: var(--ok-txt); }
+.recorrido-fijo .btn { width: auto; margin: 0; }
 .recorrido-papel { font-size: var(--t-base); }
 @media (max-width: 559px) { .recorrido-acciones .btn-primario { width: 100%; } .recorrido-hecho { padding-block: var(--e-1); } }
 .recorrido-estado { margin: 0; font-size: var(--t-sm); font-weight: var(--peso-medio); }

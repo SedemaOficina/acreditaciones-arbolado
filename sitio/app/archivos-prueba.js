@@ -444,6 +444,20 @@
      examen.html): una lista de lo que pasó, en orden. Cada evento se aplica como lo dejaría la base (apd.grupo_cambio,
      apd.inscripcion_alta, apd.asistencia_captura, apd.examen_captura y apd.examen_aplicar): lo que la base rechazaría,
      aquí no cambia nada. */
+  /* El primer día de un curso «iniciado hoy» en la prueba (auditoría 2026-12-12, B8-01): los cursos son de lunes a viernes
+     (decisión del 23/10/2026, P150), así que no empieza hoy a secas. Es el día más cercano a hoy, sin pasar de hoy, con el
+     que el curso cabe completo entre el lunes y el viernes de esta semana: hoy si cabe; si no, el que termina el viernes
+     (con cinco días, el lunes). En sábado o domingo, el curso es el de esa semana, ya pasado. */
+  function inicioSimulado(hoy, dias) {
+    const APD = global.APD;
+    const dow = new Date(`${hoy}T12:00:00Z`).getUTCDay();
+    const lunes = APD.sumaDias(hoy, -((dow + 6) % 7));
+    const viernes = APD.sumaDias(lunes, 4);
+    const n = Math.max(1, Number(dias) || 1);
+    if (dow >= 1 && dow <= 5 && APD.sumaDias(hoy, n - 1) <= viernes) return hoy;
+    const desde = APD.sumaDias(viernes, -(n - 1));
+    return desde > lunes ? desde : lunes;
+  }
   function aplicaGrupos(d, eventos, t, deshace) {
     const hoy = d.fecha_corte;
     const sede = global.APD.sede(d).nombre || null;
@@ -572,9 +586,11 @@
         // confirmado nunca llegaría a su primer día. «Iniciar el curso hoy» (menú de pruebas, en la ficha del grupo)
         // hace lo que la base permite: mover el primer día de un grupo confirmado a hoy y pasarlo a «en curso»
         // (apd.grupo_cambio: confirmado → en_curso desde su primer día, con el cupo mínimo). En el sistema el curso
-        // empieza en la fecha confirmada; quién lo pasa a «en curso» está por decidir (P124).
-        if (g.estado !== 'confirmado' || activas(g.id).length < g.cupo_minimo || !g.instructor) return;
-        g = ponGrupo(g, { estado: 'en_curso', estado_desde: en, fecha_inicio: hoy, inicio_simulado: true, fecha_inicio_confirmada: g.fecha_inicio });
+        // empieza en la fecha confirmada; quién lo pasa a «en curso» está por decidir (P124). El primer día respeta
+        // lunes a viernes (inicioSimulado; auditoría 2026-12-12, B8-01): antes era hoy y un miércoles daba examen en domingo.
+        const c = curso(g.tipo_acreditacion, g.modalidad);
+        if (g.estado !== 'confirmado' || activas(g.id).length < g.cupo_minimo || !g.instructor || !c) return;
+        g = ponGrupo(g, { estado: 'en_curso', estado_desde: en, fecha_inicio: inicioSimulado(hoy, c.dias_duracion), inicio_simulado: true, fecha_inicio_confirmada: g.fecha_inicio });
       } else if (e.tipo === 'cancelar') {
         if (!['en_integracion', 'confirmado'].includes(g.estado) || !String(e.motivo || '').trim()) return;
         for (const ins of activas(g.id)) baja(ins, `Grupo cancelado: ${e.motivo}`, en);
@@ -623,8 +639,13 @@
     function emite(e) {
       const s = d.solicitud.find((x) => x.folio === e.folio);
       if (!s || s.estado !== 'aprobada' || d.acreditacion.some((a) => a.solicitud_id === s.id)) return;
-      const en = t.alCorte(e.en);
-      const dia = APD.diaDe(en);
+      // Nunca antes del examen que la origina (auditoría 2026-12-12, B8-01): el examen simulado puede caer después de la
+      // fecha de la prueba (el viernes del curso); entonces se emite y entrega ese día
+      const corte = APD.diaDe(t.alCorte(e.en));
+      const ins = d.inscripcion.filter((i) => i.solicitud_id === s.id).map((i) => i.id);
+      const examen = d.examen.filter((x) => ins.includes(x.inscripcion_id)).map((x) => String(x.presentado_en).slice(0, 10)).sort().pop();
+      const dia = examen && examen > corte ? examen : corte;
+      const en = t.enSuDia(e.en, dia);
       const prefijo = `${s.tipo_acreditacion === 'dictaminador' ? 'DT' : 'PD'}-${dia.slice(0, 4)}-`;
       const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
       const numero = `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
@@ -1047,6 +1068,7 @@
     CLAVES, caduca, comoLista, listaPorFolio, eventosGrupos, alCambiar, avisaCambio, alCorte, PREGUNTAS_BANCO,
     guardaEnvio, retiraEnvio, guardaDocumento, quitaDocumento, documentos, borraDocumentos, guardaFoto, foto,
     guardaCuenta, cuenta, contrasenaValida, guardaPerfil, borraTodo, borraPestana, guardado, mezcla,
-    guardaMaterial, mezclaMaterial, ignorados, eventosAcreditaciones, guardaEventoAcreditacion, retiraEventoAcreditacion
+    guardaMaterial, mezclaMaterial, ignorados, eventosAcreditaciones, guardaEventoAcreditacion, retiraEventoAcreditacion,
+    inicioSimulado
   };
 }(window));
