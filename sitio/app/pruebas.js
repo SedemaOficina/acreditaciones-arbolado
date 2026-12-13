@@ -405,6 +405,20 @@
       ], 'h3');
     }
 
+    /* El recorrido con cada uno de los cuatro cursos (decisión de Liber del 13/12/2026) */
+    function vistaRecorrido() {
+      const ops = window.APD_RECORRIDO.opciones(datos);
+      muestra([
+        boton('‹ Volver', vistaInicio, 'btn-enlace menu-pruebas-volver'),
+        el('section', { class: 'menu-pruebas-seccion' }, [
+          titulo('¿Con qué curso recorres el trámite?'),
+          ayuda('Poda y derribo nueva empieza creando una cuenta. Los otros cursos usan una persona ficticia que ya cumple lo que piden.'),
+          tareas(ops.map((o) => tarea(null, o.nombre, o.desde, o.disponible ? () => { if (!window.APD_RECORRIDO.empieza(o.curso, datos)) di(APD.textoNoGuardo('el recorrido')); } : null, null,
+            { 'data-curso': o.curso, 'aria-disabled': o.disponible ? null : 'true' })))
+        ])
+      ], 'h3');
+    }
+
     /* Inicio: en esta pantalla y ¿qué quieres probar? */
     const aqui = [];
     if (form && (LLENA.includes(pagina) || pagina === 'entrar.html')) {
@@ -520,7 +534,7 @@
           // Recorrido del trámite con una sola persona, paso por paso (pedido de Liber del 12/12/2026; app/recorrido.js)
           typeof window.APD_RECORRIDO === 'undefined' ? null : window.APD_RECORRIDO.activo()
             ? tarea(null, `Seguir el recorrido del trámite (paso ${window.APD_RECORRIDO.paso()} de ${window.APD_RECORRIDO.total})`, 'La barra de arriba dice qué papel tienes y qué hacer. «Salir», en la barra, lo termina.', () => dialogo.close(), null, { 'data-tarea': 'recorrido' })
-            : tarea(null, 'Recorrer el trámite completo', 'Con una sola persona, de crear la cuenta a verificar su acreditación, en 14 pasos: en cada uno eres quien le toca (la persona, la revisión, el cotejo, la persona instructora…).', () => { if (!window.APD_RECORRIDO.empieza()) di(APD.textoNoGuardo('el recorrido')); }, null, { 'data-tarea': 'recorrido' })
+            : tarea(null, 'Recorrer el trámite completo', 'Con una sola persona, de crear la cuenta a verificar su acreditación, en 14 pasos: en cada uno eres quien le toca (la persona, la revisión, el cotejo, la persona instructora…). Eliges el curso.', vistaRecorrido, null, { 'data-tarea': 'recorrido' })
         ].filter(Boolean))]),
         pie
       ]);

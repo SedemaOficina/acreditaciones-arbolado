@@ -2157,3 +2157,24 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   los cuatro cursos.
 - Numeración: el 123 lo usa el PR #43 (configuración de cursos y examen).
 - Pruebas: nueva SOLO=tramite (22), recorrido 108, grupos 336, lint; CI en verde.
+
+## 2026-12-13 · Bloque 125 · El recorrido del trámite con los cuatro cursos
+
+- Decisión de Liber (13/12, ficha de la revisión de coherencia de contexto, C7-06): el recorrido de 14 pasos debe poder
+  hacerse con los cuatro cursos, no sólo con poda y derribo nueva.
+- Menú de pruebas: «Recorrer el trámite completo» pregunta el curso. Poda y derribo nueva empieza creando la cuenta, como
+  antes. Los otros tres no pueden empezar con una persona recién creada (dictaminador pide dos años de poda; renovar pide
+  una acreditación): el recorrido toma una persona ficticia que ya cumple. Si alguna puede iniciar la solicitud, empieza en
+  «Entra a tu cuenta» (CURP y contraseña de prueba); si no, la que va más atrás en un trámite de ese curso (en revisión,
+  con cita o en espera de curso), desde ese paso, sin «Volver al paso anterior» antes de él. Con los datos al 14/10:
+  poda renovación y dictaminador nueva desde el paso 1; dictaminador renovación desde el paso 7.
+- Cada paso dice el curso: el aviso al empezar, «Envía tu solicitud» (abre la solicitud con la acreditación elegida),
+  «Grupos» (sólo ese curso) y el cierre. Un curso de un día (renovación) no pide asistencia antes del examen.
+- «Hacerlo por mí» aprende el paso «Perfil» de la revisión de dictaminador (una carrera sin clasificar, como afín; si no
+  cumple el perfil, lo dice y no sigue).
+- Cupo mínimo: los cursos con poca gente en espera no juntan el mínimo para confirmar. El paso 8 lo dice y ofrece «Bajar el
+  mínimo de este grupo a N», sólo en la prueba (evento `minimo_prueba` de archivos-prueba.js, como «iniciar»; la base no lo
+  tiene). Sólo baja hasta las personas que ya tiene el grupo y sólo en integración.
+- Pruebas: nueva SOLO=cuatro (los tres cursos nuevos de punta a punta en escritorio y dictaminador nueva en teléfono:
+  menú, curso en cada pantalla, «Grupos» con un curso, grupo y solicitud del curso, acreditación PD o DT vigente, mínimo
+  sólo si hacía falta); SOLO=recorrido 147, todas correctas.
