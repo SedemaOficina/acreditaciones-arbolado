@@ -5562,7 +5562,10 @@ async function continuidad(navegador) {
     await marcar(page, 'input[name="aviso"]');
     await page.waitForFunction((curp) => (localStorage.getItem('apd.borrador.cuenta') || '').includes(curp), NUEVA.curp);
     const guardado = await page.evaluate(() => localStorage.getItem('apd.borrador.cuenta'));
-    comprueba(!guardado.includes(CONTRASENA) && !/"foto"|data:image/.test(guardado), t('B6-02: el borrador de «Crea tu cuenta» no guarda la contraseña ni la fotografía'));
+    // Desde el estándar 1.8.0 el borrador anota cuántos archivos no guardó (archivosSinGuardar: { foto: 1 }), para avisar
+    // al recuperar; eso no es la fotografía. Lo que no debe estar es su contenido ni un campo «foto» con valor.
+    const sinArchivos = JSON.stringify({ ...JSON.parse(guardado), archivosSinGuardar: undefined });
+    comprueba(!guardado.includes(CONTRASENA) && !/"foto"|data:image/.test(sinArchivos), t('B6-02: el borrador de «Crea tu cuenta» no guarda la contraseña ni la fotografía'));
     await page.reload();
     await page.waitForSelector('[data-franja-borrador]:not([hidden])');
     comprueba(dialogos.includes('beforeunload') && await page.inputValue('#curp') === '', t(`B6-02: recargar con la cuenta escrita avisa antes de salir y ofrece recuperarla (${dialogos.join(', ') || 'sin aviso'})`));
