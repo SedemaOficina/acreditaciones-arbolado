@@ -163,6 +163,14 @@
      …»), sin meterlo en una oración que le pida artículo. horaExamen: 'HH:MM' o '' (vacía: no se dice una hora aparte). */
   function lugarCurso(d) { return limpia(parametroTexto(d, 'curso_lugar') || '') || `Sede: ${sede(d).nombre}`; }
   function lugarExamen(d) { return limpia(parametroTexto(d, 'examen_lugar') || '') || `Sede: ${sede(d).nombre}`; }
+  /* Quien firma la credencial (parámetros credencial_firmante_nombre y _cargo; NADF-001-RNAT-2015, numeral 5.5, inciso f).
+     null mientras alguno siga «[pendiente]». La credencial guarda el que había al emitirse: un cambio no altera las ya
+     emitidas. */
+  function firmante(d) {
+    const nombre = limpia(parametroTexto(d, 'credencial_firmante_nombre') || '');
+    const cargo = limpia(parametroTexto(d, 'credencial_firmante_cargo') || '');
+    return nombre && cargo && !/^\[pendiente/i.test(nombre) && !/^\[pendiente/i.test(cargo) ? { nombre, cargo } : null;
+  }
   /* Preguntas y minutos del examen de un tipo de acreditación (parámetros examen_<tipo>_preguntas y _minutos; bloque 5,
      nivel B). En la versión de prueba no pasan del banco ficticio (examen-ficticio.js), que sólo tiene 10 preguntas. */
   function examenDe(d, tipo) {
@@ -1266,7 +1274,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, activa, limpia, opciones,
+    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,

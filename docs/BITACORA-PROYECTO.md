@@ -2158,6 +2158,10 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - **Pruebas:** `probar-reglas` 519 (casos de cupos y examen); concurrencia 30 (el escenario de cupo cambia el curso como
   administración); `probar-esquemas` con `config-cupo-curso`; `probar-sitio` con `SOLO=configuracion5`; la administración
   cambia 37 valores.
+- **Quien firma la credencial:** `credencial_firmante_nombre` y `credencial_firmante_cargo` (nivel B, «[pendiente]»);
+  `APD.firmante(datos)` da { nombre, cargo } o null mientras falten. Los lee la pantalla de emitir la credencial (P203,
+  otro hilo). La NADF-001, num. 5.5 f), pide a la persona titular de la Secretaría: si firma otra, citar el acuerdo
+  delegatorio. Las cuentas del personal siguen en el acceso del SIA (P27).
 - **Fuera:** duración, asistencia y calificación mínima de cada curso siguen sin pantalla (se cambian en la base con
   bitácora, sin pedir perfil ni motivo): proponerlas como nivel B si Liber lo quiere.
 

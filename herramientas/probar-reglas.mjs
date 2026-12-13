@@ -1998,6 +1998,16 @@ const casos = [
      ${CAMBIA('examen_dictaminador_minutos', '5')}`],
   ['Examen: el examen lleva al menos 1 pregunta', { codigo: 'parametro_forma' }, null, `
      ${CAMBIA('examen_poda_preguntas', '0')}`],
+  ['Credencial: quien firma (nombre y cargo) es del nivel B y cambia con motivo y fundamento', 'ok', null, `
+     ${CAMBIA('credencial_firmante_nombre', 'Fulana de Tal Ejemplo', 'Nombramiento de prueba')}
+     ${CAMBIA('credencial_firmante_cargo', 'Directora de prueba', 'Acuerdo delegatorio de prueba')}
+     DO $$ BEGIN
+       ASSERT (SELECT count(*) FROM apd.parametro WHERE clave LIKE 'credencial_firmante_%' AND nivel = 'B') = 2;
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_parametro' AND entidad_id = 'credencial_firmante_cargo' AND detalle LIKE '%Fundamento: Acuerdo delegatorio de prueba');
+     END $$;`],
+  ['Credencial: sin fundamento no cambia quien firma', { codigo: 'parametro_sin_fundamento' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Cambio de titular', true);
+     UPDATE apd.parametro SET valor = 'Otra Persona Ejemplo' WHERE clave = 'credencial_firmante_nombre';`],
   ['Examen: capacitación no cambia las preguntas del examen', { codigo: 'parametro_sin_permiso' }, null, `
      ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true), set_config('apd.fundamento', 'Gaceta', true);
      UPDATE apd.parametro SET valor = '20' WHERE clave = 'examen_poda_preguntas';`],
