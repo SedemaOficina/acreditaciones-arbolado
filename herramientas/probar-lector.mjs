@@ -142,6 +142,8 @@ if (iSitio > 0) {
     await page.screenshot({ path: join(CAPTURAS, `lector-01-aviso-${nombre}.png`) });
     a = await aviso('doc_poda_nueva_curp', 'curp-coincide.pdf');
     marca(/aviso-ok/.test(a.clase) && /coinciden con tu cuenta/.test(a.texto), t('CURP propia: «coinciden con tu cuenta» (el nombre con acento se compara sin él)'));
+    // Desde el bloque 1 de facturación la constancia es opcional: se pide si la persona quiere su factura con sus datos
+    await page.check('input[name="factura_datos"][value="si"]', { force: true });
     a = await aviso('doc_poda_nueva_constancia_situacion_fiscal', 'escaneado.pdf');
     marca(!/aviso-advertencia|aviso-ok/.test(a.clase) && /No pudimos leer/.test(a.texto), t('archivo sin texto: «no pudimos leer», lo revisa la Secretaría'));
     a = await aviso('doc_poda_nueva_constancia_situacion_fiscal', 'constancia-vieja.pdf');
