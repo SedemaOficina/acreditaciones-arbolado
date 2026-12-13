@@ -9,7 +9,7 @@
    Contrato HTML:
      <div class="campo fecha" data-campo="fecha_hechos" data-formato="fecha" data-no-futura>
        <label class="etiqueta" for="fecha_hechos">Fecha</label>
-       <p class="ayuda">Formato AAAA-MM-DD.</p>
+       <p class="ayuda">Día, mes y año.</p>
        <div class="fecha-grupo">
          <input class="control" id="fecha_hechos" name="fecha_hechos" type="date">
          <button type="button" class="btn btn-secundario fecha-hoy" data-hoy>Hoy</button>
@@ -29,7 +29,7 @@
   FormKit.registra('fecha', {
     selector: '[data-hoy],[data-ahora],[data-rango],[data-formato="fecha"][data-deriva],[data-formato="fecha-dma"]',
     iniciar(form, ctx) {
-      const { $, $$, cfg, M, plantilla, anuncia, envoltura, controlPrincipal, validaYPinta, programaBorrador } = ctx;
+      const { $$, cfg, M, plantilla, anuncia, envoltura, controlPrincipal, validaYPinta, programaBorrador } = ctx;
 
       form.addEventListener('click', (e) => {
         const b = e.target.closest('[data-hoy],[data-ahora],[data-atajo]');
@@ -38,12 +38,15 @@
         const campo = b.closest('[data-campo]');
         const ctl = campo && controlPrincipal(campo.dataset.campo);
         if (!ctl) return;
-        ctl.value = b.hasAttribute('data-hoy') ? cfg.hoyISO() : cfg.ahoraHM();
+        /* En una fecha día/mes/año, «Hoy» se escribe en ese formato. */
+        const hoy = campo.dataset.formato === 'fecha-dma' ? cfg.dmaDeIso(cfg.hoyISO()) : cfg.hoyISO();
+        ctl.value = b.hasAttribute('data-hoy') ? hoy : cfg.ahoraHM();
         ctl.dispatchEvent(new Event('input', { bubbles: true }));
         ctl.dispatchEvent(new Event('change', { bubbles: true }));
         ctx.estadoDe(campo.dataset.campo).tocado = true;
         validaYPinta(campo.dataset.campo);
-        anuncia(`${ctx.etiquetaDe(campo.dataset.campo)}: ${ctl.value}`);
+        /* Se anuncia como se lee: día/mes/año (FRM-30). */
+        anuncia(`${ctx.etiquetaDe(campo.dataset.campo)}: ${ctx.textoDeValor(campo.dataset.campo)}`);
         programaBorrador();
       });
 
@@ -52,7 +55,7 @@
       for (const b of $$('[data-ahora]', form)) if (!b.textContent.trim()) b.textContent = M.ahora;
       for (const campo of $$('[data-campo][data-formato="fecha"]', form)) {
         const ctl = controlPrincipal(campo.dataset.campo);
-        if (ctl && campo.hasAttribute('data-no-futura') && !ctl.max) ctl.max = cfg.hoyISO();
+        if (ctl && campo.hasAttribute('data-no-futura') && !ctl.max) { ctl.max = cfg.hoyISO(); ctl.dataset.maxHoy = ''; }
       }
 
       /* Edad cumplida desde la fecha de nacimiento, con «hoy» de la Ciudad de
@@ -65,6 +68,10 @@
         const ctl = controlPrincipal(campo.dataset.campo);
         if (!ctl || ctl.tagName !== 'INPUT') continue;
         ctl.addEventListener('input', (e) => {
+          /* Una fecha AAAA-MM-DD completa (pegada o del autocompletado) se pasa a
+             día/mes/año; la escritura guiada la leería como día 19, mes 85… */
+          const dma = /^\d{4}-\d{2}-\d{2}$/.test(ctl.value.trim()) ? cfg.dmaDeIso(ctl.value.trim()) : '';
+          if (dma) { ctl.value = dma; ctl.setSelectionRange(dma.length, dma.length); return; }
           if ((e.inputType && e.inputType.startsWith('delete')) || ctl.selectionStart !== ctl.value.length) return;
           const v = cfg.guiaFechaDma(ctl.value);
           if (v !== ctl.value) { ctl.value = v; ctl.setSelectionRange(v.length, v.length); }
