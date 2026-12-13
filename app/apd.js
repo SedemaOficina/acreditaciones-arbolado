@@ -163,6 +163,24 @@
      …»), sin meterlo en una oración que le pida artículo. horaExamen: 'HH:MM' o '' (vacía: no se dice una hora aparte). */
   function lugarCurso(d) { return limpia(parametroTexto(d, 'curso_lugar') || '') || `Sede: ${sede(d).nombre}`; }
   function lugarExamen(d) { return limpia(parametroTexto(d, 'examen_lugar') || '') || `Sede: ${sede(d).nombre}`; }
+  /* Quien firma la credencial (parámetros credencial_firmante_nombre y _cargo; NADF-001-RNAT-2015, numeral 5.5, inciso f).
+     null mientras alguno siga «[pendiente]». La credencial guarda el que había al emitirse: un cambio no altera las ya
+     emitidas. */
+  function firmante(d) {
+    const nombre = limpia(parametroTexto(d, 'credencial_firmante_nombre') || '');
+    const cargo = limpia(parametroTexto(d, 'credencial_firmante_cargo') || '');
+    return nombre && cargo && !/^\[pendiente/i.test(nombre) && !/^\[pendiente/i.test(cargo) ? { nombre, cargo } : null;
+  }
+  /* Preguntas y minutos del examen de un tipo de acreditación (parámetros examen_<tipo>_preguntas y _minutos; bloque 5,
+     nivel B). En la versión de prueba no pasan del banco ficticio (examen-ficticio.js), que sólo tiene 10 preguntas. */
+  function examenDe(d, tipo) {
+    const banco = global.APD_EXAMEN_BANCO;
+    const base = (banco && banco.examenDe(tipo)) || { preguntas: 10, minutos: 60 };
+    const n = Number(parametro(d, `examen_${tipo}_preguntas`)) || base.preguntas;
+    const minutos = Number(parametro(d, `examen_${tipo}_minutos`)) || base.minutos;
+    const tope = banco ? banco.reactivos.length : n;
+    return { preguntas: Math.min(n, tope), minutos, configuradas: n, banco: tope };
+  }
   // Con un grupo, su hora propia si el área la cambió para ese caso (apd.grupo.examen_hora; configuración, bloque 4)
   function horaExamen(d, g) {
     const v = String((g && g.examen_hora) || parametroTexto(d, 'examen_hora') || '').trim();
@@ -1270,7 +1288,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, activa, limpia, opciones,
+    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,

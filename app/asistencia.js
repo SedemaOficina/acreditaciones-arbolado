@@ -48,7 +48,7 @@
       }
       if (pedido) {
         $('#t-mis-grupos').textContent = 'Asistencia';
-        $('[data-sin-grupo-texto]').textContent = !APD.pareceClave(pedido) ? 'El enlace no trae un folio de grupo válido. Elija el grupo en «Mis grupos».' : `El grupo ${pedido} no está en curso: la asistencia se captura sólo mientras el curso está en marcha.`;
+        $('[data-sin-grupo-texto]').textContent = !APD.pareceClave(pedido) ? 'El enlace no trae un folio de grupo válido. Elija el grupo en «Mis grupos».' : !datos.grupo.some((g) => g.folio === pedido) ? `No hay un grupo con el folio ${pedido}. Elija el grupo en «Mis grupos».` : `El grupo ${pedido} no está en curso: la asistencia se captura sólo mientras el curso está en marcha.`;
         return;
       }
       $('[data-sin-grupo-texto]').textContent = misDeHoy.length ? `Hoy, ${fechaLarga(hoy)}, tiene ${plural(misDeHoy.length, 'grupo', 'grupos')}. Elija el grupo:` : `Hoy, ${fechaLarga(hoy)}, no tiene grupos con clase ni examen.`;
