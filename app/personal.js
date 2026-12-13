@@ -72,7 +72,10 @@
   /* Días naturales entre dos fechas ISO, en hora de la Ciudad de México */
   function dias(desde, hasta) {
     const d = (iso) => new Date(`${String(iso).slice(0, 10)}T12:00:00-06:00`);
-    const local = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
+    /* Una fecha sin hora («2026-10-01») ya es el día de la Ciudad: new Date() la leería como medianoche UTC y la
+       recorrería al día anterior (auditoría 2026-12-12, B2-01: «Grupos» contaba un día menos de espera) */
+    const local = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(String(iso)) ? String(iso)
+      : new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }));
     return Math.round((d(local(hasta)) - d(local(desde))) / 86400000);
   }
   /* Días de espera, nunca negativos: en la prueba, lo enviado en este navegador lleva la fecha real, que puede ser
@@ -349,18 +352,38 @@
     concluido: { texto: 'Concluido', tono: 'cerrado' },
     cancelado: { texto: 'Cancelado', tono: 'cerrado' }
   };
+  /* La situación de un grupo confirmado o en curso según la fecha: una sola cuenta para «Grupos», «Capacitación» y la
+     ficha del grupo (auditoría 2026-12-12, B2-02). Mientras nadie pase los grupos a «en curso» ni a «concluido» (P124),
+     las fechas mandan sobre el estado guardado:
+     · en curso, dentro de sus fechas: «En curso · día 2 de 5» o «En curso · día 5 de 5 · examen hoy»;
+     · en curso, después del último día: «Terminó el 09/10/2026 · falta cerrarlo» (antes seguía «día 5 de 5»);
+     · confirmado, el primer día: «Confirmado · empieza hoy» (cada pantalla decía algo distinto);
+     · confirmado, después del primer día: «Confirmado · no inició». */
+  function situacionPorFecha(datos, g, c, sit, hoy, ultimo) {
+    const base = { dia: null, texto: sit.texto, tono: sit.tono };
+    if (!g.fecha_inicio || !c) return base;
+    if (g.estado === 'en_curso') {
+      if (hoy > ultimo) return { dia: null, texto: `Terminó el ${APD.fechaCorta(ultimo)} · falta cerrarlo`, tono: 'pend' };
+      const d = diaDelCurso(datos, g);
+      return d ? { dia: d.n, texto: `${sit.texto} · ${d.texto.charAt(0).toLocaleLowerCase('es-MX')}${d.texto.slice(1)}`, tono: sit.tono } : base;
+    }
+    if (g.estado === 'confirmado') {
+      if (hoy === g.fecha_inicio) return { dia: null, texto: `${sit.texto} · empieza hoy`, tono: sit.tono };
+      if (hoy > g.fecha_inicio) return { dia: null, texto: `${sit.texto} · no inició`, tono: 'pend' };
+    }
+    return base;
+  }
   function grupo(datos, g) {
     const c = APD.curso(datos, g.tipo_acreditacion, g.modalidad);
     const inscritas = datos.inscripcion.filter((i) => i.grupo_id === g.id && i.activa);
     const hoy = APD.hoy(datos);
     const ultimo = g.fecha_inicio && c ? APD.sumaDias(g.fecha_inicio, c.dias_duracion - 1) : null;
-    const dia = g.estado === 'en_curso' && g.fecha_inicio ? Math.min(dias(g.fecha_inicio, hoy) + 1, c.dias_duracion) : null;
     const sit = SITUACION_GRUPO[g.estado] || { texto: g.estado, tono: '' };
-    const texto = dia ? `${sit.texto} · día ${dia} de ${c.dias_duracion}` : sit.texto;
+    const { dia, texto, tono } = situacionPorFecha(datos, g, c, sit, hoy, ultimo);
     // Recibe personas en integración o, confirmado, hasta el día anterior al inicio, sin pasar del máximo
     const recibe = (g.estado === 'en_integracion' || (g.estado === 'confirmado' && hoy < g.fecha_inicio)) && inscritas.length < g.cupo_maximo;
     const org = g.organizacion_id ? datos.organizacion.find((o) => o.id === g.organizacion_id) : null;
-    return { g, c, inscritas, n: inscritas.length, ultimo, dia, situacion: { texto, tono: sit.tono }, recibe, lugar: g.cupo_maximo - inscritas.length,
+    return { g, c, inscritas, n: inscritas.length, ultimo, dia, situacion: { texto, tono }, recibe, lugar: g.cupo_maximo - inscritas.length,
       integracion: g.integracion === 'especifico' ? `${INTEGRACION.especifico} · ${org ? org.nombre : ''}` : INTEGRACION.combinado,
       nombre: APD.cursoLargo(g.tipo_acreditacion, g.modalidad), calculado: APD.nombreGrupo(g, datos) };
   }
