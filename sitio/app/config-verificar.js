@@ -19,6 +19,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (numero) numero.addEventListener('input', oculta);
   const form = numero && numero.form;
   if (form) form.addEventListener('submit', oculta, true);
+  /* Con ?numero= (el código QR de la credencial, documento.html; 13/12/2026) el número llega escrito y se verifica solo,
+     después de que el estándar prepare el formulario */
+  const delQr = new URLSearchParams(location.search).get('numero');
+  if (numero && form && delQr) {
+    numero.value = delQr.slice(0, 20);
+    setTimeout(() => { const b = form.querySelector('[data-accion="enviar"]'); if (b) b.click(); }, 0);
+  }
 });
 
 window.FORMKIT_OPCIONES = {
