@@ -1002,20 +1002,20 @@
       const integra = g.estado === 'en_integracion';
       // Con fecha, pero ya pasó: una propuesta que nadie confirmó o un grupo confirmado que no inició (P124; R4-04 y RI-07)
       const pasada = Boolean(g.fecha_inicio) && g.estado !== 'en_curso' && g.fecha_inicio <= hoy;
-      const dia = P.diaDelCurso(datos, g);
-      const situacion = dia ? estado(`En curso · ${minus(dia.texto)}`, 'marcha')
-        : pasada && integra ? estado('Propuesta vencida', 'pend')
-          : pasada ? estado(`${x.situacion.texto} · no inició`, 'pend')
-            : integra && !g.fecha_inicio ? estado('Sin semana', 'pend') : estado(x.situacion.texto, x.situacion.tono);
+      // Confirmados y en curso: la situación según la fecha, la misma de la ficha y de «Capacitación» (B2-02)
+      const situacion = pasada && integra ? estado('Propuesta vencida', 'pend')
+        : integra && !g.fecha_inicio ? estado('Sin semana', 'pend') : estado(x.situacion.texto, x.situacion.tono);
       const faltaMin = g.cupo_minimo - x.n;
       const falta = [];
-      if (integra || pasada) {
+      if (integra) {
         if (!g.fecha_inicio) falta.push('semana'); else if (pasada) falta.push('otra semana');
         if (faltaMin > 0) falta.push(faltaMin === 1 ? '1 persona' : `${faltaMin} personas`);
         // La persona instructora y la confirmación son del área de Instructores y Capacitación (25/10/2026)
         if (!g.instructor) falta.push('persona instructora');
       }
-      const textoFalta = !integra && !pasada ? '—' : falta.length ? mayus(y(falta)) : 'Que Capacitación lo confirme';
+      // Un grupo confirmado que no inició ya no espera semana ni confirmación: se inicia o se cancela (B2-02)
+      const noInicio = g.estado === 'confirmado' && g.fecha_inicio < hoy;
+      const textoFalta = noInicio ? 'Iniciarlo o cancelarlo' : !integra ? '—' : falta.length ? mayus(y(falta)) : 'Que Capacitación lo confirme';
       const acciones = [];
       const nombre = `${x.calculado} · ${g.folio}`;
       if (x.recibe && faltaMin > 0 && !pasada) {
