@@ -2158,7 +2158,18 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Numeración: el 123 lo usa el PR #43 (configuración de cursos y examen).
 - Pruebas: nueva SOLO=tramite (22), recorrido 108, grupos 336, lint; CI en verde.
 
-## 2026-12-13 · Bloque 125 · El recorrido del trámite con los cuatro cursos
+## 2026-12-13 · Bloque 125 · Coherencia de contexto entre pantallas (PR #44)
+
+- Pedido de Liber (13/12), tras el reporte de «Grupos» (bloque 124): verificar que no se repita en otras pantallas. Se aplicó
+  la auditoría nueva C7 (coherencia de contexto entre pantallas): 14 pasos del recorrido, 74 enlaces con contexto y 13
+  direcciones con folios que no existen, con un caso de cada curso. Informe en los documentos del Proyecto
+  (coherencia-2026-12-13/).
+- Corregido: el material de estudio desde «Mis trámites» es el de la acreditación del trámite, con enlace a la otra
+  (C7-02); «Armar un grupo nuevo en su lugar» sólo ofrece el curso de ese grupo (`?curso=X&fijo=1`, C7-03); la asistencia
+  de un folio que no existe lo dice (C7-04); la ficha de un grupo que no existe no muestra la tabla vacía (C7-05).
+- Pruebas: nueva SOLO=coherencia (46); sitio completo 2,945, todas correctas.
+
+## 2026-12-13 · Bloque 126 · El recorrido del trámite con los cuatro cursos
 
 - Decisión de Liber (13/12, ficha de la revisión de coherencia de contexto, C7-06): el recorrido de 14 pasos debe poder
   hacerse con los cuatro cursos, no sólo con poda y derribo nueva.
