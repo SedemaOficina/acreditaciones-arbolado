@@ -17,6 +17,16 @@
   }
   const pedido = params.get('curso');
   if (TIPOS[pedido]) $(`input[name="curso"][value="${pedido}"]`).checked = true;
+  /* Desde «Mis trámites», el material es el de la acreditación del trámite (coherencia de contexto, 13/12/2026): no se
+     pregunta «¿Qué acreditación preparas?»; un enlace abre el de la otra para quien quiera consultarlo. */
+  if (params.get('desde') === 'tramites' && TIPOS[pedido]) {
+    const otro = pedido === 'poda' ? 'dictaminador' : 'poda';
+    const filtro = $('.material-curso');
+    filtro.hidden = true;
+    filtro.after(el('p', { class: 'material-de-tramite' }, [
+      document.createTextNode('Material para la acreditación de '), el('strong', { texto: TIPOS[pedido].toLocaleLowerCase('es-MX') }), document.createTextNode(', la de tu trámite. '),
+      el('a', { href: `material.html?curso=${otro}`, texto: `Ver el de ${TIPOS[otro].toLocaleLowerCase('es-MX')}` })]));
+  }
 
   APD.cargar().then((datos) => {
     APD.pintaCorte(datos);
