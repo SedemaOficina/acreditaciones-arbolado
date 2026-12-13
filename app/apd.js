@@ -193,7 +193,10 @@
   }
   /* La hora que acompaña a una fecha: opciones.hora = true toma la del mismo instante; un texto («09:00» o «09:00:00»,
      como hora_entrada o la hora elegida de una cita) se usa tal cual, en HH:MM */
-  const horaPedida = (p, hora) => (hora === true ? p.h : hora ? String(hora).slice(0, 5) : null);
+  const horaPedida = (p, hora) => sinCero(hora === true ? p.h : hora ? String(hora).slice(0, 5) : null);
+  /* Las horas que se leen van sin cero a la izquierda: «9:00», no «09:00» (decisión de Liber del 13/12/2026, auditoría
+     C5-04). Lo que se guarda o viaja sigue en HH:MM. */
+  function sinCero(h) { return h ? String(h).replace(/^0(\d):/, '$1:') : h; }
   /* LAS DOS FORMAS DE ESCRIBIR UNA FECHA (decisión de Liber del 20/10/2026, auditoría del 20/10, punto 16 b; C5-01).
      Todas las pantallas usan sólo estas dos; el acuse conserva la del estándar (FormKit.utilidades.fechaHora, punto 17 b).
      · fechaLarga: lo que la persona tiene que recordar (su cita, su curso, su examen) y, para el personal, el día y la
@@ -292,7 +295,7 @@
   /* Texto para buscar sin acentos ni mayúsculas (A 6.6: estaba repetida en la bandeja y en las citas) */
   const normalizaBusqueda = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
   /* Hora de 24 horas (HH:MM) en la Ciudad de México; la medianoche es 00:00 */
-  function hora(iso) { const p = partesCdmx(iso); return p && p.h ? p.h : ''; }
+  function hora(iso) { const p = partesCdmx(iso); return p && p.h ? sinCero(p.h) : ''; }
 
   /* ----- Sesión simulada ----- */
   /* La sesión simulada se guarda en este navegador (localStorage) y sobrevive a recargar u otra pestaña
@@ -591,6 +594,17 @@
     return { nombre: valor('sede'), direccion, referenciasPendientes: /\[pendiente/i.test(valor('sede_direccion')), mapa };
   }
   function curso(datos, tipo, modalidad) { return datos.curso.find((c) => c.tipo_acreditacion === tipo && c.modalidad === modalidad); }
+  /* El curso de un grupo con lo que el grupo guardó al crearse (configuración, 13/12/2026; apd.grupo): cupos, duración,
+     asistencia mínima y calificación mínima. Si la Secretaría cambia después el curso, el grupo ya creado conserva las suyas
+     (lineamientos, arts. 8 y 37). Para todo lo que es de un grupo se usa éste, no el curso a secas. */
+  const REGLAS_DEL_GRUPO = ['cupo_minimo', 'cupo_maximo', 'dias_duracion', 'dias_minimos_asistencia', 'calificacion_minima'];
+  function cursoDelGrupo(datos, g) {
+    const c = g && curso(datos, g.tipo_acreditacion, g.modalidad);
+    if (!c) return c;
+    const propio = Object.assign({}, c);
+    for (const k of REGLAS_DEL_GRUPO) if (g[k] != null) propio[k] = g[k];
+    return propio;
+  }
   function activa(solicitud) { return !FINALES.includes(solicitud.estado); }
   /* Las marcas internas de los catálogos y los motivos («[pendiente: …]») son para la Secretaría, no para la persona. */
   function limpia(texto) { return String(texto || '').replace(/\s*\[pendiente[^\]]*\][^.]*\.?/gi, '').trim(); }
@@ -739,8 +753,8 @@
   }
   /* Título de una secuencia «qué sigue» dentro de un aviso (FormKit.aviso no lo pone): va en su texto, antes de los pasos */
   const tituloPasos = (t) => el('p', { class: 'secuencia-titulo', texto: t || 'Qué sigue' });
-  /* Hora de la base (time: «09:00:00») como se escribe y se elige: «09:00» (auditoría de tareas, A5) */
-  const hhmm = (t) => (t ? String(t).slice(0, 5) : '');
+  /* Hora de la base (time: «09:00:00») como se lee: «9:00» (auditoría de tareas, A5; sin cero desde el 13/12/2026) */
+  const hhmm = (t) => (t ? sinCero(String(t).slice(0, 5)) : '');
   /* Pares [etiqueta, valor, porConfirmar]: con el tercero, el valor se marca en amarillo (.pendiente del estándar)
      con lo que falta confirmar; así se ve en cualquier versión hasta que la Secretaría lo confirme. El valor es un texto o
      un nodo (el nombre del grupo con su folio, APD.grupoTitulo). */
@@ -900,12 +914,12 @@
      Convención de los nombres de curso:
        · completo, donde hay espacio (títulos, selector de cursos, resúmenes): «Poda y derribo · nueva», «Poda y derribo ·
          renovación», «Dictaminador técnico · nueva», «Dictaminador técnico · renovación» (cursoLargo);
-       · corto, en el nombre del grupo y en las tarjetas: «Poda nueva», «Poda renovación», «Dictaminación nueva»,
-         «Dictaminación renovación» (cursoCorto): la actividad, como en «Acreditaciones de Poda y Dictaminación», con su
-         adjetivo en femenino. */
-  const CURSO_CORTO = { poda: 'Poda', dictaminador: 'Dictaminación' };
-  const cursoCorto = (t, m) => `${CURSO_CORTO[t] || TIPOS[t] || t} ${m === 'renovacion' ? 'renovación' : 'nueva'}`;
+       · corto, en el nombre del grupo y en las tarjetas: «Poda nueva», «Poda renovación» (cursoCorto). El de
+         dictaminador lleva el nombre de su curso, «Dictaminador técnico · nueva» y «Dictaminador técnico · renovación»
+         (decisión de Liber del 13/12/2026, auditoría C5-05: un solo nombre en todo el sistema; antes «Dictaminación
+         nueva»). */
   const cursoLargo = (t, m) => `${TIPOS[t] || t} · ${m === 'renovacion' ? 'renovación' : 'nueva'}`;
+  const cursoCorto = (t, m) => (t === 'dictaminador' ? cursoLargo(t, m) : `${t === 'poda' ? 'Poda' : TIPOS[t] || t} ${m === 'renovacion' ? 'renovación' : 'nueva'}`);
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   const piezas = (iso) => { const [a, m, d] = String(iso).slice(0, 10).split('-').map(Number); return { a, m, d }; };
@@ -922,9 +936,9 @@
     if (a.a === b.a) return `del ${diaMes(desde)} al ${diaMes(hasta)}${otroAnio ? ` de ${a.a}` : ''}`;
     return `del ${diaMes(desde, true)} al ${diaMes(hasta, true)}`;
   }
-  /* Último día de un grupo (el del examen), según la duración de su curso */
+  /* Último día de un grupo (el del examen), según la duración que guardó al crearse */
   function ultimoDia(datos, g) {
-    const c = datos ? curso(datos, g.tipo_acreditacion, g.modalidad) : null;
+    const c = datos ? cursoDelGrupo(datos, g) : null;
     const dur = c ? c.dias_duracion : (g.modalidad === 'renovacion' ? 1 : 5);
     return g.fecha_inicio ? sumaDias(g.fecha_inicio, dur - 1) : null;
   }
@@ -1131,7 +1145,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, sede, activa, limpia, opciones,
+    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, sede, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
