@@ -317,8 +317,8 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .doc-previo { margin: 0; font-size: var(--t-sm); color: var(--gris); }
 /* «Debe coincidir con lo que declaró» (patrón único de las pantallas de verificación, 13/12/2026): junto a cada documento,
    los datos de la persona con los que se compara */
-.cotejar-con { display: grid; gap: 0; padding: var(--e-2) var(--e-3); border-inline-start: var(--b-2) solid var(--dorado); border-radius: var(--r-ctrl); background: var(--fondo); font-size: var(--t-sm); }
-.cotejar-con > p { margin: 0; }
+.cotejar-con { margin: 0; padding: var(--e-1) var(--e-3); border-inline-start: var(--b-2) solid var(--dorado); border-radius: var(--r-ctrl); background: var(--fondo); font-size: var(--t-sm); }
+.cotejar-con > .linea-datos { display: inline; margin: 0; }
 .cotejar-etq { color: var(--gris); }
 .resumen-revision { font-weight: var(--peso-medio); margin-block-end: var(--e-4); }
 .acciones-izq { justify-content: flex-start; }
@@ -933,6 +933,13 @@ body > main { flex: 1 0 auto; width: 100%; }
   .area-trabajo .doc-paso > .doc-archivo { flex: 1 1 0; min-width: 0; order: 3; }
   .area-trabajo .doc-paso > .doc-ver { flex: none; order: 4; }
   .area-trabajo .doc-paso > [data-doc-pedido], .area-trabajo .doc-paso > [data-cotejar] { order: 5; }
+  /* «Revisar»: el nombre del archivo no se repite (lo dice el visor) y «Debe coincidir con lo que declaró» toma su lugar,
+     junto a «En el visor»; así el botón principal sigue a la vista sin bajar en 1366 × 768 */
+  .area-revisar .doc-archivo-nombre { display: none; }
+  .area-revisar .doc-paso > [data-cotejar] { flex: 1 1 0; min-width: 0; order: 3; }
+  .area-revisar .doc-paso > .doc-archivo { flex: 1 1 100%; order: 5; }
+  .area-revisar .doc-paso > .doc-archivo:not(:has(.doc-corregido)) { display: none; }
+  .area-revisar .doc-paso > .doc-ver { margin-inline-start: auto; }
   .area-trabajo .doc-paso > .ayuda { order: 6; }
   /* Perfil del dictaminador: los cuatro datos en rejilla de dos, el rótulo arriba del dato (regla general 8; propuesta al
      estándar E11) */

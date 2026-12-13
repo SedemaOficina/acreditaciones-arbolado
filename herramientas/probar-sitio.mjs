@@ -9547,7 +9547,10 @@ async function escritorioA(navegador) {
       await dosCuadros(pg);
       const persona = APD_NOMBRE(datos.solicitante.find((p) => p.id === conCita.solicitante_id));
       const fuera = [];
-      const columna = await pg.evaluate(() => { const f = document.querySelector('.franja-contexto .perfil-foto').getBoundingClientRect(); const b = document.querySelector('[data-franja] [data-barra]'); return { ancho: Math.round(f.width), alto: Math.round(f.height), barra: Boolean(b) }; });
+      // Patrón único de verificación (13/12/2026): desde 1280 px, el mismo marco que «Revisar»: la persona en la franja de arriba
+      // (≤ 80 px) y la barra de pasos vertical en su columna, a la izquierda del formulario (antes iba en la columna de la persona)
+      const columna = await pg.evaluate(() => { const f = document.querySelector('[data-franja]').getBoundingClientRect(); const b = document.querySelector('[data-con-formulario]'); const fo = document.getElementById('formulario').getBoundingClientRect(); const r = b.getBoundingClientRect();
+        return { franja: Math.round(f.height), barra: !document.querySelector('[data-franja] [data-barra]') && r.right <= fo.left + 1 && r.top >= f.bottom - 1 }; });
       for (let i = 0; i < 4; i++) {
         const m = await mide(pg);
         const caso = m.franja.arriba >= 0 && m.franja.arriba < alto / 2 && m.franja.texto.includes(persona) && m.franja.texto.includes(conCita.folio);
@@ -9578,8 +9581,8 @@ async function escritorioA(navegador) {
         if (!(await pg.evaluate(() => document.activeElement.matches('.titulo-paso'))) || (foco && foco.tapados)) fuera.push(`${await tituloPaso(pg)}: foco`);
       }
       const v = await axeSin(pg);
-      const columnaBien = ancho < 1280 || (columna.ancho >= 120 && columna.alto >= 150 && columna.barra);
-      comprueba(!fuera.length && columnaBien && !v.length && !errores.length, t(`Cita de cotejo: en cada paso la persona (nombre y folio) y el botón principal a la vista, lo fijo ≤ 25 %, sin desborde; documentos en filas de 100 px o menos con su grupo nombrado y la observación debajo de su fila; el pago en una línea de datos y RFC | nombre en un renglón${ancho >= 1280 ? `; fotografía de la cuenta de ${columna.ancho} × ${columna.alto} px y la barra de pasos en la columna de la persona` : ''}; axe${fuera.length ? ': ' + fuera.slice(0, 3).join(' · ') : ''}${v.length ? ' · axe: ' + v.join(', ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
+      const columnaBien = ancho < 1280 || (columna.franja <= 80 && columna.barra);
+      comprueba(!fuera.length && columnaBien && !v.length && !errores.length, t(`Cita de cotejo: en cada paso la persona (nombre y folio) y el botón principal a la vista, lo fijo ≤ 25 %, sin desborde; documentos en filas de 100 px o menos con su grupo nombrado y la observación debajo de su fila; el pago en una línea de datos y RFC | nombre en un renglón${ancho >= 1280 ? `; la persona en la franja de arriba (${columna.franja} px) y la barra de pasos a la izquierda del formulario` : ''}; axe${fuera.length ? ': ' + fuera.slice(0, 3).join(' · ') : ''}${v.length ? ' · axe: ' + v.join(', ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
       await c.close();
     }
   }
