@@ -252,17 +252,18 @@ verifica "5c · A entrega la credencial repuesta; B cancela la acreditación (P1
 # El personal captura en el cotejo de una solicitud y en la entrega de una credencial repuesta la misma factura: el candado
 # por folio (apd.folio_fiscal_repetido) hace que la segunda espere y vea la primera, en cualquier orden
 FOLIO='ABCDEF01-2345-4678-9ABC-DEF0123456CC'
-EN_SOLICITUD="UPDATE apd.solicitud SET factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO', factura_folio_fiscal = '$FOLIO'
-  WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);"
+# Desde el bloque 2 de facturación, el folio de una solicitud vive en apd.factura: lo lee la base del XML que se carga
+XML_FOLIO=$(node --input-type=module -e "import { cfdiFicticio } from '$(cd "$(dirname "$0")" && pwd)/cfdi-ficticio.mjs'; process.stdout.write(cfdiFicticio({ folio: '$FOLIO', rfcReceptor: 'XAXX010101000', nombre: 'PUBLICO EN GENERAL', total: 9999 }).replace(/'/g, \"''\"))")
+EN_SOLICITUD="INSERT INTO apd.factura (xml, xml_nombre_original) VALUES ('$XML_FOLIO'::xml, 'factura.xml');"
 EN_REPOSICION="UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
   factura_folio_fiscal = '$FOLIO' WHERE estado = 'acta_aceptada';"
-REGLA_FOLIO="SELECT (SELECT count(*) FROM apd.solicitud WHERE factura_folio_fiscal = '$FOLIO') + (SELECT count(*) FROM apd.reposicion WHERE factura_folio_fiscal = '$FOLIO') = 1"
-MIRA_FOLIO="SELECT 'solicitudes=' || (SELECT count(*) FROM apd.solicitud WHERE factura_folio_fiscal = '$FOLIO') || ' reposiciones=' || (SELECT count(*) FROM apd.reposicion WHERE factura_folio_fiscal = '$FOLIO')"
+REGLA_FOLIO="SELECT (SELECT count(*) FROM apd.factura WHERE folio_fiscal = '$FOLIO') + (SELECT count(*) FROM apd.reposicion WHERE factura_folio_fiscal = '$FOLIO') = 1"
+MIRA_FOLIO="SELECT 'facturas=' || (SELECT count(*) FROM apd.factura WHERE folio_fiscal = '$FOLIO') || ' reposiciones=' || (SELECT count(*) FROM apd.reposicion WHERE factura_folio_fiscal = '$FOLIO')"
 echo "== 6 · Folio fiscal entre solicitud y reposición"
 nueva; par "$F5" "$EN_SOLICITUD" "$EN_REPOSICION"
-verifica "6a · A captura el folio en el cotejo; B, el mismo en la reposición (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
+verifica "6a · A carga la factura en el cotejo; B, el mismo en la reposición (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
 nueva; par "$F5" "$EN_REPOSICION" "$EN_SOLICITUD"
-verifica "6b · A captura el folio en la reposición; B, el mismo en el cotejo (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
+verifica "6b · A captura el folio en la reposición; B carga esa factura en el cotejo (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
 
 # ─────────────── 7 · Cancelar una acreditación mientras se renueva (auditoría 2026-12-12, E2-03) ───────────────
 # a y b) La persona inicia la renovación de PD-2025-K130 (por vencer) mientras un instructor la cancela: o la renovación

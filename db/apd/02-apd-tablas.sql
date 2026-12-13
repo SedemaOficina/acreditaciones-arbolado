@@ -323,6 +323,50 @@ COMMENT ON COLUMN apd.acreditacion.origen IS 'sistema, kobo o papel';
 COMMENT ON COLUMN apd.acreditacion.folio_origen IS 'Folio en el sistema de origen, para las migradas';
 COMMENT ON COLUMN apd.acreditacion.es_ficticio IS 'Dato de prueba';
 
+CREATE TABLE apd.factura (
+  id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
+  xml                        xml           NOT NULL,
+  xml_nombre_original        text          NOT NULL,
+  xml_sha256                 text          NOT NULL DEFAULT '',
+  folio_fiscal               text          NOT NULL DEFAULT '',
+  rfc_emisor                 text          NOT NULL DEFAULT '',
+  rfc_receptor               text          NOT NULL DEFAULT '',
+  nombre_receptor            text          NOT NULL DEFAULT '',
+  total                      numeric(12,2) NOT NULL DEFAULT 0,
+  fecha_emision              timestamp     NOT NULL DEFAULT 'epoch',
+  metodo_pago                text          NOT NULL DEFAULT '',
+  forma_pago                 text          NULL,
+  registrada_por             text          NOT NULL DEFAULT '',
+  registrada_en              timestamptz   NOT NULL DEFAULT now(),
+  es_ficticio                boolean       NOT NULL DEFAULT false,
+  CONSTRAINT factura_pk PRIMARY KEY (id),
+  CONSTRAINT factura_folio_uk UNIQUE (folio_fiscal),
+  CONSTRAINT factura_folio_ck CHECK (folio_fiscal ~ '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$'),
+  CONSTRAINT factura_rfc_emisor_ck CHECK (apd.rfc_valido(rfc_emisor)),
+  CONSTRAINT factura_rfc_receptor_ck CHECK (rfc_receptor = 'XAXX010101000' OR apd.rfc_valido(rfc_receptor)),
+  CONSTRAINT factura_nombre_ck CHECK (length(trim(nombre_receptor)) > 0),
+  CONSTRAINT factura_total_ck CHECK (total > 0),
+  CONSTRAINT factura_metodo_ck CHECK (metodo_pago IN ('PUE', 'PPD')),
+  CONSTRAINT factura_forma_ck CHECK (forma_pago IS NULL OR forma_pago ~ '^[0-9]{2}$'),
+  CONSTRAINT factura_sha256_ck CHECK (xml_sha256 ~ '^[0-9a-f]{64}$')
+);
+COMMENT ON TABLE apd.factura IS 'Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si estaba mal, se carga otra.';
+COMMENT ON COLUMN apd.factura.id IS 'Identificador interno';
+COMMENT ON COLUMN apd.factura.xml IS 'El CFDI 4.0 completo, timbrado. De aquí lee la base las demás columnas';
+COMMENT ON COLUMN apd.factura.xml_nombre_original IS 'Nombre con que se cargó el XML';
+COMMENT ON COLUMN apd.factura.xml_sha256 IS 'Suma del XML; la calcula la base';
+COMMENT ON COLUMN apd.factura.folio_fiscal IS 'Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura ni el de una reposición. Lo lee la base del XML';
+COMMENT ON COLUMN apd.factura.rfc_emisor IS 'RFC de quien emitió la factura (la Secretaría). Lo lee la base del XML';
+COMMENT ON COLUMN apd.factura.rfc_receptor IS 'RFC a cuyo favor se emitió: el de la persona, el de su institución de gobierno o el genérico XAXX010101000 (público en general). Lo lee la base del XML';
+COMMENT ON COLUMN apd.factura.nombre_receptor IS 'Nombre o razón social del receptor. Lo lee la base del XML';
+COMMENT ON COLUMN apd.factura.total IS 'Total de la factura. Con pago en una sola exhibición (PUE) debe cubrir la cuota de cada solicitud que ampara. Lo lee la base del XML';
+COMMENT ON COLUMN apd.factura.fecha_emision IS 'Fecha y hora de emisión que trae el CFDI (hora de la Ciudad de México, sin zona, como la escribe el SAT). Lo lee la base del XML';
+COMMENT ON COLUMN apd.factura.metodo_pago IS 'PUE (una sola exhibición) o PPD (en parcialidades; sólo gobierno, decisión 11/12/2026). Lo lee la base del XML';
+COMMENT ON COLUMN apd.factura.forma_pago IS 'Clave del catálogo c_FormaPago del SAT (01 efectivo, 03 transferencia, 99 por definir…). Lo lee la base del XML';
+COMMENT ON COLUMN apd.factura.registrada_por IS 'Cuenta del personal que la cargó (acceso). Lo pone la base';
+COMMENT ON COLUMN apd.factura.registrada_en IS 'Cuándo se cargó. Lo pone la base';
+COMMENT ON COLUMN apd.factura.es_ficticio IS 'Dato de prueba';
+
 CREATE TABLE apd.reposicion (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
   acreditacion_id            uuid          NOT NULL,
@@ -397,9 +441,7 @@ CREATE TABLE apd.solicitud (
   organizacion_id            uuid          NULL,
   acreditacion_anterior_id   uuid          NULL,
   factura_con_datos          boolean       NULL,
-  factura_rfc                text          NULL,
-  factura_razon_social       text          NULL,
-  factura_folio_fiscal       text          NULL,
+  factura_id                 uuid          NULL,
   nivel_estudios             text          NULL,
   carrera                    text          NULL,
   carrera_id                 uuid          NULL,
@@ -431,10 +473,7 @@ CREATE TABLE apd.solicitud (
   CONSTRAINT solicitud_anterior_fk FOREIGN KEY (acreditacion_anterior_id) REFERENCES apd.acreditacion (id),
   CONSTRAINT solicitud_estado_ck CHECK (estado IN ('borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'lista_para_curso', 'inscrita', 'aprobada', 'acreditada', 'no_acreditada', 'sin_derecho_examen', 'cancelada', 'concluida_sin_atender', 'rechazada')),
   CONSTRAINT solicitud_renovacion_ck CHECK ((modalidad = 'renovacion') = (acreditacion_anterior_id IS NOT NULL)),
-  CONSTRAINT solicitud_factura_folio_uk UNIQUE (factura_folio_fiscal),
-  CONSTRAINT solicitud_factura_rfc_ck CHECK (factura_rfc IS NULL OR apd.rfc_valido(factura_rfc)),
-  CONSTRAINT solicitud_factura_generica_ck CHECK (factura_rfc IS NULL OR factura_con_datos IS DISTINCT FROM false OR factura_rfc = 'XAXX010101000'),
-  CONSTRAINT solicitud_factura_folio_ck CHECK (factura_folio_fiscal IS NULL OR factura_folio_fiscal ~ '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$'),
+  CONSTRAINT solicitud_factura_fk FOREIGN KEY (factura_id) REFERENCES apd.factura (id),
   CONSTRAINT solicitud_nivel_ck CHECK (nivel_estudios IN ('ninguna', 'preescolar', 'primaria', 'secundaria', 'preparatoria', 'tecnica', 'licenciatura', 'maestria', 'doctorado')),
   CONSTRAINT solicitud_estatus_ck CHECK (estatus_estudios IN ('en_curso', 'trunco', 'concluido', 'titulado')),
   CONSTRAINT solicitud_carrera_fk FOREIGN KEY (carrera_id) REFERENCES apd.carrera (id),
@@ -446,6 +485,7 @@ CREATE TABLE apd.solicitud (
 CREATE UNIQUE INDEX solicitud_una_activa ON apd.solicitud (solicitante_id, tipo_acreditacion) WHERE estado NOT IN ('acreditada', 'no_acreditada', 'sin_derecho_examen', 'cancelada', 'concluida_sin_atender', 'rechazada');
 CREATE INDEX solicitud_bandeja ON apd.solicitud (tipo_acreditacion, modalidad, estado, lista_para_curso_en);
 CREATE INDEX solicitud_organizacion ON apd.solicitud (organizacion_id);
+CREATE INDEX solicitud_factura ON apd.solicitud (factura_id);
 CREATE INDEX solicitud_anterior ON apd.solicitud (acreditacion_anterior_id);
 CREATE INDEX solicitud_revision ON apd.solicitud (estado, estado_desde);
 CREATE INDEX solicitud_persona ON apd.solicitud (solicitante_id, creada_en);
@@ -460,9 +500,7 @@ COMMENT ON COLUMN apd.solicitud.adscripcion IS 'Para quién trabaja la persona e
 COMMENT ON COLUMN apd.solicitud.organizacion_id IS 'Institución para la que trabaja en este trámite, del catálogo y de su mismo tipo; vacía si es independiente';
 COMMENT ON COLUMN apd.solicitud.acreditacion_anterior_id IS 'Acreditación que se renueva; obligatoria en renovación';
 COMMENT ON COLUMN apd.solicitud.factura_con_datos IS 'Si la persona quiere su factura con sus datos fiscales (true: carga su constancia de situación fiscal) o a público en general (false: RFC genérico XAXX010101000, sin constancia). La responde en la solicitud y es obligatoria para enviar. La constancia dejó de ser obligatoria (entrevista con facturación, decisión de Liber del 2026-12-11)';
-COMMENT ON COLUMN apd.solicitud.factura_rfc IS 'RFC a cuyo favor se emitió la factura del pago; lo captura el personal en el cotejo. Sin datos fiscales, el RFC genérico XAXX010101000 (público en general)';
-COMMENT ON COLUMN apd.solicitud.factura_razon_social IS 'Nombre o razón social a cuyo favor se emitió la factura; lo captura el personal en el cotejo';
-COMMENT ON COLUMN apd.solicitud.factura_folio_fiscal IS 'Folio fiscal (UUID) de la factura, para seguimiento; lo captura el personal en el cotejo';
+COMMENT ON COLUMN apd.solicitud.factura_id IS 'Factura del pago (apd.factura). La carga el personal antes de concluir el cotejo; una factura de gobierno puede ser la de varias solicitudes de la misma institución';
 COMMENT ON COLUMN apd.solicitud.nivel_estudios IS 'Último nivel o grado de estudios, en poda y en dictaminador (ninguna, preescolar, primaria, secundaria, preparatoria, tecnica, licenciatura, maestria, doctorado). En poda es dato del padrón; en dictaminador, requisito';
 COMMENT ON COLUMN apd.solicitud.carrera IS 'Con licenciatura o posgrado, en poda y en dictaminador: la carrera que estudió, elegida del catálogo o escrita';
 COMMENT ON COLUMN apd.solicitud.carrera_id IS 'Carrera en el catálogo apd.carrera; la pone la base (si la escrita no existe, la agrega sin grupo)';

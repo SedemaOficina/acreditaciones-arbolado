@@ -893,17 +893,118 @@ END $$;
 CREATE TRIGGER acreditacion_cancelada AFTER UPDATE ON apd.acreditacion
   FOR EACH ROW EXECUTE FUNCTION apd.acreditacion_cancelada();
 
--- Un folio fiscal ampara un solo trámite: ni dos solicitudes, ni dos reposiciones, ni una solicitud y una reposición
+-- Un folio fiscal ampara un solo pago: ni dos facturas, ni dos reposiciones, ni una factura y una reposición
 -- (auditoría 2026-12-12, E2-01: la reposición revisaba las solicitudes, pero la solicitud no revisaba las reposiciones).
+-- Desde el bloque 2 de facturación el folio de una solicitud vive en apd.factura (una factura de gobierno puede ser la de
+-- varias solicitudes: eso no es repetir el folio, es ligar la misma factura).
 -- El candado por folio hace que dos capturas del mismo folio al mismo tiempo, en cualquier tabla, se esperen: la segunda
 -- ve lo que confirmó la primera (escenario 13 de probar-concurrencia.sh).
-CREATE FUNCTION apd.folio_fiscal_repetido(p_folio text, p_solicitud uuid, p_reposicion uuid) RETURNS boolean
+CREATE FUNCTION apd.folio_fiscal_repetido(p_folio text, p_factura uuid, p_reposicion uuid) RETURNS boolean
   LANGUAGE plpgsql AS $$
 BEGIN
   IF p_folio IS NULL THEN RETURN false; END IF;
   PERFORM pg_advisory_xact_lock(hashtext('apd.folio_fiscal'), hashtext(p_folio));
-  RETURN EXISTS (SELECT 1 FROM apd.solicitud WHERE factura_folio_fiscal = p_folio AND id IS DISTINCT FROM p_solicitud)
+  RETURN EXISTS (SELECT 1 FROM apd.factura WHERE folio_fiscal = p_folio AND id IS DISTINCT FROM p_factura)
       OR EXISTS (SELECT 1 FROM apd.reposicion WHERE factura_folio_fiscal = p_folio AND id IS DISTINCT FROM p_reposicion);
+END $$;
+
+-- ───────────────────────────── Factura del pago (bloque 2 de facturación) ─────────────────────────────
+-- Decisiones de Liber del 11/12/2026: la factura siempre se emite; con los datos fiscales de la persona o a público en
+-- general (RFC genérico, una sola persona); sólo la de una institución de gobierno ampara a varias personas, a nombre de
+-- la institución; las parcialidades (método PPD), sólo gobierno. El personal carga el XML del CFDI y la base lee de él
+-- todos los datos: lo que mande el navegador en esas columnas se ignora. No se corrige ni se borra.
+CREATE FUNCTION apd.factura_alta() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  ns text[] := ARRAY[ARRAY['cfdi', 'http://www.sat.gob.mx/cfd/4'], ARRAY['tfd', 'http://www.sat.gob.mx/TimbreFiscalDigital']];
+  dato text;
+BEGIN
+  IF TG_OP <> 'INSERT' THEN
+    PERFORM apd.error('factura_inmutable', 'La factura no se corrige ni se borra: si estaba mal, cargue la correcta');
+  END IF;
+  IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('usuario') = '' THEN
+    PERFORM apd.error('factura_de_personal', 'La factura la carga el personal de la Secretaría');
+  END IF;
+  -- Sin declaración de tipo de documento: nada de entidades externas
+  IF NEW.xml::text ~* '<!DOCTYPE' THEN
+    PERFORM apd.error('factura_xml_invalido', 'El archivo no es el XML de una factura (CFDI 4.0)');
+  END IF;
+  dato := (xpath('/cfdi:Comprobante/@Version', NEW.xml, ns))[1]::text;
+  IF dato IS DISTINCT FROM '4.0' THEN
+    PERFORM apd.error('factura_xml_invalido', 'El archivo no es el XML de una factura (CFDI 4.0)');
+  END IF;
+  IF (xpath('/cfdi:Comprobante/@TipoDeComprobante', NEW.xml, ns))[1]::text IS DISTINCT FROM 'I' THEN
+    PERFORM apd.error('factura_no_ingreso', 'El XML no es de una factura de ingreso (tipo I): un complemento de pago o una nota de crédito no sirven aquí');
+  END IF;
+  NEW.folio_fiscal := upper((xpath('//tfd:TimbreFiscalDigital/@UUID', NEW.xml, ns))[1]::text);
+  IF NEW.folio_fiscal IS NULL THEN
+    PERFORM apd.error('factura_sin_timbre', 'El XML no trae el timbre del SAT (folio fiscal): cargue la factura ya timbrada');
+  END IF;
+  NEW.rfc_emisor := upper(coalesce((xpath('/cfdi:Comprobante/cfdi:Emisor/@Rfc', NEW.xml, ns))[1]::text, ''));
+  NEW.rfc_receptor := upper(coalesce((xpath('/cfdi:Comprobante/cfdi:Receptor/@Rfc', NEW.xml, ns))[1]::text, ''));
+  NEW.nombre_receptor := coalesce((xpath('/cfdi:Comprobante/cfdi:Receptor/@Nombre', NEW.xml, ns))[1]::text, '');
+  BEGIN
+    NEW.total := (xpath('/cfdi:Comprobante/@Total', NEW.xml, ns))[1]::text::numeric;
+    NEW.fecha_emision := (xpath('/cfdi:Comprobante/@Fecha', NEW.xml, ns))[1]::text::timestamp;
+  EXCEPTION WHEN invalid_text_representation OR invalid_datetime_format OR datetime_field_overflow THEN
+    PERFORM apd.error('factura_xml_invalido', 'El XML de la factura trae el total o la fecha con otra forma');
+  END;
+  NEW.metodo_pago := coalesce((xpath('/cfdi:Comprobante/@MetodoPago', NEW.xml, ns))[1]::text, '');
+  NEW.forma_pago := (xpath('/cfdi:Comprobante/@FormaPago', NEW.xml, ns))[1]::text;
+  IF NEW.total IS NULL OR NEW.fecha_emision IS NULL THEN
+    PERFORM apd.error('factura_xml_invalido', 'El XML de la factura no trae el total o la fecha');
+  END IF;
+  NEW.xml_sha256 := encode(sha256(convert_to(NEW.xml::text, 'UTF8')), 'hex');
+  NEW.registrada_por := apd.contexto('usuario');
+  NEW.registrada_en := apd.ahora();
+  -- Un folio fiscal no se repite: con su mensaje, no sólo la restricción única
+  IF apd.folio_fiscal_repetido(NEW.folio_fiscal, NEW.id, NULL) THEN
+    PERFORM apd.error('folio_fiscal_repetido', 'Ese folio fiscal ya está registrado: si es la factura de gobierno de varias personas, elíjala en lugar de cargarla otra vez');
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER factura_alta BEFORE INSERT OR UPDATE OR DELETE ON apd.factura
+  FOR EACH ROW EXECUTE FUNCTION apd.factura_alta();
+
+CREATE FUNCTION apd.factura_registrar() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM apd.registrar('factura', 'factura', NEW.id::text,
+    format('folio fiscal %s · %s · %s · total %s · %s · XML %s (%s)', NEW.folio_fiscal, NEW.rfc_receptor, NEW.nombre_receptor,
+           NEW.total, NEW.metodo_pago, NEW.xml_nombre_original, NEW.xml_sha256));
+  RETURN NULL;
+END $$;
+CREATE TRIGGER factura_registrar AFTER INSERT ON apd.factura
+  FOR EACH ROW EXECUTE FUNCTION apd.factura_registrar();
+
+-- Las reglas de la factura frente a la solicitud que ampara (y a las demás que ya ampara)
+CREATE FUNCTION apd.comprobar_factura(s apd.solicitud) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE
+  f apd.factura;
+  gob boolean := apd.es_gobierno(s.adscripcion);
+  otras integer;
+  suma numeric;
+BEGIN
+  SELECT * INTO f FROM apd.factura WHERE id = s.factura_id;
+  -- Dos personas de la misma institución en citas simultáneas: la segunda espera y ve a la primera
+  PERFORM pg_advisory_xact_lock(hashtext('apd.factura'), hashtext(f.id::text));
+  SELECT count(*), coalesce(sum(pago_monto), 0) INTO otras, suma
+    FROM apd.solicitud WHERE factura_id = f.id AND id <> s.id;
+  IF s.factura_con_datos IS NOT DISTINCT FROM false AND f.rfc_receptor <> 'XAXX010101000' THEN
+    PERFORM apd.error('factura_generica', 'La persona pidió su factura a público en general: el RFC de la factura debe ser el genérico XAXX010101000');
+  END IF;
+  IF otras > 0 AND f.rfc_receptor = 'XAXX010101000' THEN
+    PERFORM apd.error('factura_publico_una', 'Una factura a público en general ampara a una sola persona');
+  END IF;
+  IF otras > 0 AND (NOT gob OR EXISTS (SELECT 1 FROM apd.solicitud o WHERE o.factura_id = f.id AND o.id <> s.id
+                                         AND (NOT apd.es_gobierno(o.adscripcion) OR o.organizacion_id IS DISTINCT FROM s.organizacion_id))) THEN
+    PERFORM apd.error('factura_compartida', 'Sólo una factura de gobierno ampara a varias personas, y todas deben ser de la misma institución');
+  END IF;
+  IF f.metodo_pago = 'PPD' AND NOT gob THEN
+    PERFORM apd.error('factura_ppd', 'Sólo las instituciones de gobierno pagan en parcialidades (factura con método PPD)');
+  END IF;
+  IF f.metodo_pago = 'PUE' AND f.total < suma + coalesce(s.pago_monto, 0) THEN
+    PERFORM apd.error('factura_insuficiente', format('El total de la factura (%s) no cubre la cuota de las %s personas que ampararía (%s)',
+                                                      f.total, otras + 1, suma + coalesce(s.pago_monto, 0)));
+  END IF;
 END $$;
 
 -- ───────────────────────────── Reposición de la credencial ─────────────────────────────
@@ -1113,6 +1214,7 @@ BEGIN
   NEW.lista_para_curso_en := NULL;
   NEW.pago_referencia := NULL;
   NEW.pago_monto := NULL;
+  NEW.factura_id := NULL;
   RETURN NEW;
 END $$;
 CREATE TRIGGER solicitud_alta BEFORE INSERT ON apd.solicitud
@@ -1300,19 +1402,16 @@ BEGIN
   -- Quien manda las fechas de control y la referencia de pago es la base
   NEW.pago_referencia := OLD.pago_referencia;
   NEW.pago_monto := OLD.pago_monto;
-  -- Los datos de la factura los captura el personal en la cita, antes de concluir el cotejo (R20)
-  IF (NEW.factura_rfc, NEW.factura_razon_social, NEW.factura_folio_fiscal)
-     IS DISTINCT FROM (OLD.factura_rfc, OLD.factura_razon_social, OLD.factura_folio_fiscal) THEN
+  -- La factura la carga el personal en la cita, antes de concluir el cotejo (R20); sus reglas, en apd.comprobar_factura
+  IF NEW.factura_id IS DISTINCT FROM OLD.factura_id THEN
     IF OLD.estado <> 'validada_en_linea' OR apd.contexto('usuario_tipo') <> 'personal' THEN
-      PERFORM apd.error('factura_fuera_de_turno', 'Los datos de la factura los captura el personal de la Secretaría en la cita');
+      PERFORM apd.error('factura_fuera_de_turno', 'La factura la carga el personal de la Secretaría en la cita');
     END IF;
-    NEW.factura_rfc := upper(trim(NEW.factura_rfc));
-    NEW.factura_folio_fiscal := upper(trim(NEW.factura_folio_fiscal));
-    -- Un folio fiscal no se repite: con su mensaje, no sólo la restricción única (auditoría de tareas 2026-10-17)
-    -- Tampoco con el de una reposición de credencial (auditoría 2026-12-12, E2-01)
-    IF apd.folio_fiscal_repetido(NEW.factura_folio_fiscal, NEW.id, NULL) THEN
-      PERFORM apd.error('folio_fiscal_repetido', 'Ese folio fiscal ya está registrado en otro trámite: revise la factura');
+    IF NEW.factura_id IS NOT NULL THEN
+      PERFORM apd.comprobar_factura(NEW);
     END IF;
+    PERFORM apd.registrar('factura_ligada', 'solicitud', NEW.id::text,
+      coalesce((SELECT format('factura %s · %s', f.folio_fiscal, f.rfc_receptor) FROM apd.factura f WHERE f.id = NEW.factura_id), 'sin factura'));
   END IF;
   NEW.enviada_en := OLD.enviada_en;
   NEW.lista_para_curso_en := OLD.lista_para_curso_en;
@@ -1439,9 +1538,8 @@ BEGIN
                                WHERE d.solicitud_id = NEW.id AND d.requisito = rc.requisito AND d.vigente)) THEN
         PERFORM apd.error('sin_factura', 'Cargue la factura del pago de derechos para concluir el cotejo');
       END IF;
-      IF OLD.estado = 'validada_en_linea' AND (coalesce(NEW.factura_rfc, '') = '' OR coalesce(trim(NEW.factura_razon_social), '') = ''
-                                              OR coalesce(NEW.factura_folio_fiscal, '') = '') THEN
-        PERFORM apd.error('sin_datos_factura', 'Capture el RFC, el nombre o razón social y el folio fiscal de la factura');
+      IF OLD.estado = 'validada_en_linea' AND NEW.factura_id IS NULL THEN
+        PERFORM apd.error('sin_datos_factura', 'Cargue el XML de la factura del pago para concluir el cotejo');
       END IF;
       -- En el cotejo el personal confirma que la fotografía es de quien se presentó (en la cita no se toma otra)
       IF OLD.estado = 'validada_en_linea' AND NOT EXISTS (

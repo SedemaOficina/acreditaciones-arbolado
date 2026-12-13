@@ -66,9 +66,13 @@ GRANT UPDATE (estado, vigente) ON apd.fotografia TO apd_api;
 -- Trámite
 GRANT SELECT, INSERT ON apd.solicitud TO apd_api;
 GRANT UPDATE (tipo_acreditacion, modalidad, acreditacion_anterior_id, adscripcion, organizacion_id,
-              factura_con_datos, factura_rfc, factura_razon_social, factura_folio_fiscal,
+              factura_con_datos, factura_id,
               nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia, estado, cita_en, motivo_cierre)
   ON apd.solicitud TO apd_api;
+-- Factura del pago (bloque 2 de facturación): el personal la carga con su XML; la base lee sus datos. No se corrige ni
+-- se borra
+GRANT SELECT ON apd.factura TO apd_api;
+GRANT INSERT (id, xml, xml_nombre_original, es_ficticio) ON apd.factura TO apd_api;
 GRANT SELECT, INSERT ON apd.revision TO apd_api;
 -- Citas de cotejo: las crea la base al asignar la cita; el personal registra lo que pasó (nunca se borran)
 GRANT SELECT, INSERT ON apd.cita TO apd_api;
