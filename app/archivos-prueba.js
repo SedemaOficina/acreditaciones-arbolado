@@ -1090,7 +1090,7 @@
               const regla = global.APD.reglaFactura(d, s, xf);
               if (regla.error) return;
               facturaLigada = regla.factura || Object.assign({ id: `prueba-${ff}`, rfc_emisor: cd.factura_rfc_emisor || '', registrada_por: c.atendio,
-                registrada_en: c.en, xml_nombre_original: cd.factura_xml_nombre || 'factura.xml', es_ficticio: true, de_prueba: true }, xf);
+                registrada_en: c.en, xml_nombre_original: cd.factura_xml_nombre || 'factura.xml', de_prueba: true }, xf);
               if (!regla.factura) d.factura.push(facturaLigada);
               for (const k of coinciden) marcaDoc(k, { estado: 'aceptado' });
             }

@@ -32,6 +32,7 @@
   function legible(p) {
     const v = String(p.valor == null ? '' : p.valor);
     if (p.tipo === 'hora_opcional' && !v) return 'Sin hora aparte';
+    if (p.tipo === 'rfc_opcional' && !String(v).trim()) return 'Sin revisar';
     if (/^\[pendiente/i.test(v)) return 'Pendiente';
     if (p.tipo === 'hora' || p.tipo === 'hora_opcional') return v.replace(/^0(\d):/, '$1:');
     if (/_bytes$/.test(p.clave)) return APD.tamano(Number(v));
@@ -136,6 +137,7 @@
       entero: 'Un número entero, sin puntos ni comas.',
       hora: 'Como HH:MM, en 24 horas. Ejemplo: 09:00.',
       hora_opcional: 'Como HH:MM, en 24 horas, o vacía si no hay una hora aparte. Ejemplo: 10:30.',
+      rfc_opcional: 'El RFC de la Secretaría, de 12 caracteres; vacío, no se revisa el emisor de la factura.',
       lista: 'Las claves separadas por coma, sin espacios.',
       texto: 'Como lo leerá la persona.'
     };
@@ -149,7 +151,7 @@
       $('[data-valor-ayuda]').textContent = AYUDA[p.tipo] || AYUDA.texto;
       const control = document.getElementById('valor');
       control.inputMode = p.tipo === 'entero' || p.tipo.startsWith('hora') ? 'numeric' : 'text';
-      control.closest('.campo').toggleAttribute('data-requerido', p.tipo !== 'hora_opcional');
+      control.closest('.campo').toggleAttribute('data-requerido', !p.tipo.endsWith('_opcional'));
       $('[data-editor-inhabil]').hidden = true;
       $('[data-editor]').hidden = false;
       $('[data-editor]').scrollIntoView({ block: 'start' });
