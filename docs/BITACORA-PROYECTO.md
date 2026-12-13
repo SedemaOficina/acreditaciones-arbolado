@@ -1901,3 +1901,18 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - **Pruebas:** parte nueva `SOLO=carga` (las 26 páginas con `defer` y los scripts pedidos en paralelo en «Inicio» y la
   solicitud; con la 0.78, las dos de tiempo fallan). `SOLO=mapa` comprueba que antes de «Ver el mapa» no hay marco ni
   petición a Google y que el foco pasa al mapa; `SOLO=csp` abre el mapa con el botón. Mapa 67, CSP 33, carga 5, sin fallas.
+
+## 2026-12-13 · Bloque 111 · Respuestas de Liber del 13/12 a la lista de la auditoría (preguntas 5, 8, 9 y 10)
+
+- **Pregunta 5 · Retirar «En espera» y «Programar un curso» sueltos:** `sitio/espera.html`, `sitio/programar.html`,
+  `app/espera.js` y `app/programar.js` salen del sitio (siguen en el historial). Sus usos pasan a «Grupos» (paso 2 y 3);
+  se limpiaron las referencias en `pruebas.js`, `personal.js`, `grupos.js`, `grupos.html`, `archivos-prueba.js`,
+  `auditar-sitio.mjs`, `probar-sitio`, `probar-volumen` y ETAPA-2.
+- **Pregunta 8 · Nombre del grupo de dictaminación:** «Dictaminador técnico · nueva», igual que el curso (`APD.cursoCorto`).
+- **Pregunta 9 · Horas sin cero:** todo lo que se lee dice «9:00» (`APD.sinCero` en `horaPedida`, `hora` y `hhmm`; las
+  opciones de hora de revisar y cotejo). Lo que se guarda sigue en HH:MM.
+- **Pregunta 10 · ESLint:** `eslint.config.mjs` con 12 reglas que sólo señalan errores reales, `npm run lint` y un paso en
+  GitHub después de `npm ci`. Lo que encontró: seis asignaciones sin uso en `archivos-prueba.js`, un `catch` vacío con
+  variable en `examen-servidor.js` y una variable sin declarar en `auditar-sitio.mjs`.
+- **Pruebas:** `SOLO=fechas` 60 sin fallas (con las expectativas de «9:00»); `npm run lint` sin errores;
+  `verificar-esquema`, `probar-esquemas`, `probar-lector` y `generar-pendientes --verificar` al día.

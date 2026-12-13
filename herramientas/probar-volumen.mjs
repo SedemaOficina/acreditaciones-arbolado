@@ -157,12 +157,12 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
     await ir('grupo.html?folio=APD-G-2026-023', '[data-acciones] a, [data-acciones] p');
     comprueba((await texto('[data-acciones]')).includes(`Agregar personas de Iztapalapa (${enEsperaIzta} en espera)`), t(`grupo de Iztapalapa: cuenta sólo a su gente en espera (${enEsperaIzta})`));
     comprueba(/Recibe personas hasta el/.test(await texto('[data-cupo-texto]')), t('grupo confirmado: dice hasta cuándo recibe y cuántos lugares quedan'));
-    comprueba(/09:00/.test(await texto('[data-datos]')) && !/09:00:00/.test(await texto('[data-datos]')), t('grupo: la hora de entrada sin segundos'));
-    // Desde la ficha (la dirección vieja espera.html lleva a Grupos con el grupo, en el paso 3): sólo su gente
-    await ir('espera.html?curso=poda-nueva&grupo=APD-G-2026-023', '#paso-personas:not([hidden]) .plan-persona input');
+    comprueba(/(^|\D)9:00(?!:)/.test(await texto('[data-datos]')) && !/09:00/.test(await texto('[data-datos]')), t('grupo: la hora de entrada sin segundos ni cero a la izquierda («9:00», decisión del 13/12/2026)'));
+    // Desde la ficha («Agregar personas»: Grupos con el grupo, en el paso 3): sólo su gente
+    await ir('grupos.html?grupo=APD-G-2026-023&paso=3', '#paso-personas:not([hidden]) .plan-persona input');
     const orgs = await pg.$$eval('.plan-persona-org, .plan-bloque-nombre', (l) => l.map((x) => x.textContent));
     comprueba(/grupos\.html\?grupo=APD-G-2026-023/.test(pg.url()) && (await pg.$$('.plan-persona input')).length === enEsperaIzta && orgs.every((x) => /^Iztapalapa/.test(x)),
-      t('espera desde el grupo de Iztapalapa: lleva al paso 3 de Grupos con ese grupo y sólo muestra a su gente'));
+      t('Agregar personas al grupo de Iztapalapa: el paso 3 de Grupos con ese grupo sólo muestra a su gente'));
 
   });
 
@@ -214,8 +214,8 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
   // por su vencimiento más antiguo y, dentro, primero las vencidas; la propuesta toma primero a las vencidas (aunque
   // parta un bloque) y el encabezado dice ese orden
   await paso('espera de renovación', async () => {
-    for (const pantalla of ['grupos', 'programar']) {
-      await ir(pantalla === 'grupos' ? 'grupos.html?curso=poda-renovacion&paso=3' : 'programar.html?curso=poda-renovacion', '.plan-persona');
+    for (const pantalla of ['grupos']) {
+      await ir('grupos.html?curso=poda-renovacion&paso=3', '.plan-persona');
       const r = await pg.evaluate(() => {
         const unidades = [...document.querySelector('[data-personas]').children].map((n) => (n.matches('li') ? n.firstElementChild : n)).map((n) =>
           [...(n.matches('.plan-bloque') ? n.querySelectorAll('.plan-persona') : [n])].map((f) => { const m = f.textContent.match(/(Vencida|Vence) el (\d{2})\/(\d{2})\/(\d{4})/); return { vencida: m[1] === 'Vencida', iso: `${m[4]}-${m[3]}-${m[2]}` }; }));
@@ -263,13 +263,13 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
     // Dos de Jardines (empresa): sin la opción de grupo propio y con la línea que dice por qué (ajustes del equipo, 25/10/2026)
     const jardines = d.organizacion.find((o) => /Jardines/.test(o.nombre));
     const dosJardines = d.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva' && s.organizacion_id === jardines.id).slice(0, 2).map((s) => s.folio);
-    await ir(`programar.html?curso=poda-nueva&personas=${dosJardines.join(',')}`, '#paso-personas:not([hidden]) .plan-persona');
+    await ir(`grupos.html?curso=poda-nueva&personas=${dosJardines.join(',')}&paso=3`, '#paso-personas:not([hidden]) .plan-persona');
     comprueba(await pg.isHidden('[data-opcion-especifico]') && /no es una institución de gobierno/.test(await texto('[data-sin-grupo-propio]')) && await pg.isHidden('[data-su-grupo]'),
       t('paso 3: con dos de Jardines (empresa), sin la opción de grupo propio y una línea que dice por qué'));
     // … y, con gente de la CFE, el paso a paso avisa antes de crearle un segundo grupo, y ofrece agregarlas al suyo
     const cfe = d.organizacion.find((o) => /Comisión Federal/.test(o.nombre));
     const dosCfe = d.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva' && s.organizacion_id === cfe.id).slice(0, 2).map((s) => s.folio);
-    await ir(`programar.html?curso=poda-nueva&personas=${dosCfe.join(',')}`, '#paso-personas:not([hidden]) .plan-persona');
+    await ir(`grupos.html?curso=poda-nueva&personas=${dosCfe.join(',')}&paso=3`, '#paso-personas:not([hidden]) .plan-persona');
     comprueba(await pg.isVisible('[data-su-grupo] .aviso') && /ya tiene su grupo/.test(await texto('[data-su-grupo]')) && /APD-G-2026-021/.test(await texto('[data-su-grupo]')),
       t('paso 3: con personas de la CFE, avisa que ya tiene su grupo APD-G-2026-021'));
     await pg.check('input[name="integracion"][value="especifico"]');

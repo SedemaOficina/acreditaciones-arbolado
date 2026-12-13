@@ -4,6 +4,7 @@
   "description": "Sistema de Acreditaciones de Poda y Dictaminación (SEDEMA, para el SIA)",
   "type": "module",
   "scripts": {
+    "lint": "eslint",
     "esquema": "node herramientas/generar-esquema.mjs",
     "verificar-esquema": "node herramientas/generar-esquema.mjs --verificar",
     "probar-base": "bash herramientas/probar-base.sh",
@@ -22,6 +23,7 @@
     "node": ">=18"
   },
   "devDependencies": {
+    "eslint": "9.39.5",
     "playwright": "1.63.0"
   }
 }
