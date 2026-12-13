@@ -2,11 +2,11 @@
    26/10/2026)
 
    Busca a una persona por CURP, nombre, folio de solicitud o número de expediente, y muestra en qué va cada trámite y qué
-   sigue, en lenguaje sencillo y de tú, para decírselo a la persona cuando pregunta en el Vivero o por otro medio (con los
-   estados de «Mis trámites», APD.ESTADOS). Es sólo una consulta: el personal no carga nada por la persona; ella corrige y
+   sigue con las mismas tarjetas de «Mis trámites» (de tú), para decírselo a la persona cuando pregunta en el Vivero o por
+   otro medio. Es sólo una consulta: el personal no carga nada por la persona; ella corrige y
    envía en línea, con su propia cuenta. Era la ventanilla del registro asistido (25/10/2026), sin las cuentas asistidas,
-   los avisos por teléfono ni la captura por el personal. ?buscar=… abre con la búsqueda hecha; ?persona=<id>, con la
-   ficha de esa persona. Lee los datos ficticios; en la etapa 3 los da la API del personal. */
+   los avisos por teléfono ni la captura por el personal. ?persona=<id> abre con la ficha de esa persona; la búsqueda no
+   va en la dirección (F2-02). Lee los datos ficticios; en la etapa 3 los da la API del personal. */
 (function () {
   'use strict';
   const { el } = APD;
@@ -23,18 +23,27 @@
     const campos = [APD.nombreCompleto(p), p.curp, p.numero_expediente, ...folios].map(norm);
     return campos.some((c) => c && c.includes(q));
   }
+  /* Cuántas se muestran a la vez: con más, se dice cuántas coinciden y cómo afinar (auditoría 2026-12-12, C1-03: se
+     cortaba en 10 y decía «10 personas encontradas» con 98) */
+  const MAXIMO = 10;
   function buscar(datos) {
     const q = norm(entrada.value);
     const lista = $('[data-resultados]');
     if (q.length < 3) { APD.escribe($('[data-cuenta]'), 'Escriba al menos 3 caracteres para buscar.'); lista.hidden = true; lista.replaceChildren(); return []; }
-    const halladas = datos.solicitante.filter((p) => coincide(datos, p, q)).slice(0, 10);
-    APD.escribe($('[data-cuenta]'), halladas.length ? `${APD.plural(halladas.length, 'persona encontrada', 'personas encontradas')}.` : 'Nadie coincide con la búsqueda. Revise lo que escribió.');
+    const todas = datos.solicitante.filter((p) => coincide(datos, p, q));
+    const halladas = todas.slice(0, MAXIMO);
+    APD.escribe($('[data-cuenta]'), !todas.length ? 'Nadie coincide con la búsqueda. Revise lo que escribió.'
+      : todas.length > MAXIMO ? `${todas.length} personas coinciden; se muestran las primeras ${MAXIMO}. Escriba la CURP, el folio o más letras del nombre para encontrarla.`
+        : `${APD.plural(todas.length, 'persona encontrada', 'personas encontradas')}.`);
     lista.replaceChildren(...halladas.map((p) => {
       const b = el('button', { type: 'button', class: 'btn btn-secundario' }, [document.createTextNode('Ver su trámite'), el('span', { class: 'solo-lector', texto: `: ${APD.nombreCompleto(p)}` })]);
       b.addEventListener('click', () => ficha(datos, p, true));
+      // El folio y el estado de su solicitud más reciente, para distinguir entre personas con el mismo nombre (C1-03)
+      const s = APD.solicitudesDe(datos, p)[0];
       return el('li', { class: 'ficha' }, [
         el('div', { class: 'ficha-cabeza' }, [el('h3', { class: 'ficha-titulo', texto: APD.nombreCompleto(p) }), cuentaDe(p)]),
-        APD.lineaDatos([p.curp, p.telefono ? `Teléfono ${APD.telefonoTexto(p.telefono)}` : null]),
+        APD.lineaDatos([p.curp, s ? s.folio : 'Sin solicitudes', p.telefono ? `Teléfono ${APD.telefonoTexto(p.telefono)}` : null]),
+        s ? el('p', {}, [document.createTextNode('Su solicitud más reciente: '), APD.estadoSolicitud(s, true)]) : null,
         el('div', { class: 'ficha-acciones' }, [b])
       ]);
     }));
@@ -48,61 +57,20 @@
     return APD.estado('Cuenta en línea', 'ok');
   }
 
-  /* ----- En qué va el trámite y qué sigue, en lenguaje sencillo (de tú, para decírselo a la persona) ----- */
-  const nombreDoc = (datos, k) => ((datos.requisito || []).find((r) => r.clave === k) || {}).nombre || k;
-  /* Cuánto dura el curso y qué es el último día (ajustes del equipo, 25/10/2026: duración y quinto día), como «Mis trámites» */
-  function duracion(datos, s) {
-    const c = APD.curso(datos, s.tipo_acreditacion, s.modalidad);
-    if (!c) return '';
-    return c.dias_duracion > 1 ? ` Son ${c.dias_duracion} días, de lunes a viernes; el día ${c.dias_duracion} es de ${APD.diaFinal(c).toLowerCase()}.`
-      : ' Es un solo día y ese mismo día presentas el examen.';
+  /* ----- Lo que la persona ve en «Mis trámites» (auditoría 2026-12-12, C1-01, C1-02 y C1-04) -----
+     Las tarjetas son las mismas de «Mis trámites» (APD_TRAMITES, tramites.js): sus acreditaciones (vigencia, renovación,
+     cancelación y reposición) y sus solicitudes, con «qué sigue» escrito para ella. Antes la ventanilla armaba su propio
+     texto con el estado de la solicitud y mandaba, por ejemplo, a recoger una credencial ya entregada. Los botones y
+     enlaces de la persona (corregir, renovar, pedir la reposición) se quitan: los usa ella con su cuenta. */
+  function paraElPersonal(tarjeta) {
+    for (const n of tarjeta.querySelectorAll('.ficha-acciones, a.btn, a.btn-enlace, button, [data-nueva-tras-cierre]')) n.remove();
+    return tarjeta;
   }
-  function plano(x) {
-    if (!x) return [];
-    if (typeof x === 'string') return [x];
-    const o = Array.isArray(x) ? { pasos: x } : x;
-    return [o.texto, ...(o.pasos || [])].filter(Boolean);
-  }
-  function queDecir(datos, s) {
-    const e = APD.ESTADOS[s.estado] || {};
-    const sede = APD.sede(datos).nombre;
-    const obs = (datos.documento || []).filter((x) => x.solicitud_id === s.id && x.vigente && x.estado === 'con_observacion');
-    switch (s.estado) {
-      case 'borrador': return ['Tu solicitud todavía no se envía: termina de cargar tus documentos y envíala desde «Mis trámites».'];
-      case 'enviada': return ['La Secretaría está revisando tus documentos.', 'Si falta algo, te avisamos por correo y lo ves en «Mis trámites»; si todo está completo, te damos una cita de cotejo.'];
-      case 'con_observaciones': return [`A tu solicitud le falta corregir ${obs.length === 1 ? 'un documento' : 'algunos documentos'}:`,
-        ...obs.map((x) => APD.observacionDe(nombreDoc(datos, x.requisito), APD.paraTi(x.observacion))),
-        'Corrígelos en línea, en «Mis trámites», y vuelve a enviar tu solicitud. Hay un plazo para corregir.',
-        // Cuántas oportunidades le quedan, o que es la última (ajustes del equipo, 25/10/2026)
-        ...(() => { const op = APD.oportunidades(datos, s); return op ? [op.detalle ? `${op.texto} ${op.detalle}` : op.texto] : []; })()];
-      case 'concluida_sin_atender':
-        if (APD.cerradaSinOportunidades(s)) return ['Tu solicitud se cerró porque, después de tu última oportunidad para corregir, tus documentos siguieron con observaciones.', 'No pagaste nada y puedes iniciar una solicitud nueva en línea.'];
-        return plano(e.sigue);
-      case 'validada_en_linea': {
-        if (s.cotejo_pausa) return [`Tu cita está en pausa: carga hoy en «Mis trámites» el documento que no coincidió (${(s.cotejo_pausa.docs || []).map((k) => nombreDoc(datos, k)).join(', ')}).`];
-        const c = APD.curso(datos, s.tipo_acreditacion, s.modalidad) || {};
-        const monto = s.pago_monto != null ? s.pago_monto : c.pago_monto;
-        return [`Tu cita de cotejo es el ${APD.fechaLarga(s.cita_en, { hora: true })}, en el ${sede}.`,
-          'Trae los mismos documentos impresos y tu identificación oficial.',
-          monto ? `Paga ${APD.moneda(monto)} con la referencia ${s.pago_referencia} y trae tu comprobante.` : 'Trae el comprobante de tu pago.'];
-      }
-      case 'inscrita': {
-        const i = (datos.inscripcion || []).find((x) => x.solicitud_id === s.id && x.activa);
-        const g = i && datos.grupo.find((x) => x.id === i.grupo_id);
-        if (g && g.fecha_inicio && g.estado !== 'en_integracion') return [`Tu curso empieza el ${APD.fechaLarga(g.fecha_inicio)} a las ${APD.hhmm(g.hora_entrada)}, en el ${sede}.${duracion(datos, s)}`, 'Llega a tiempo todos los días del curso.'];
-        return ['Ya tienes grupo del curso; falta confirmar las fechas. Te avisamos por correo y lo ves en «Mis trámites».'];
-      }
-      case 'lista_para_curso': return ['Tu cotejo terminó. Estás en espera de un grupo del curso: te avisamos las fechas por correo y en «Mis trámites».'];
-      case 'rechazada': return [`Tu solicitud no se aceptó: ${APD.paraTi(s.motivo_cierre)}.`, ...plano(e.sigue).slice(1)];
-      default: return plano(e.sigue);
-    }
-  }
-
-  function tramite(datos, s) {
-    return el('article', { class: 'ficha' }, [
-      el('div', { class: 'ficha-cabeza' }, [el('h3', { class: 'ficha-titulo', texto: APD.TIPOS[s.tipo_acreditacion] || s.tipo_acreditacion }), APD.estadoSolicitud(s, true)]),
-      APD.lineaDatos([s.folio, APD.MODALIDADES[s.modalidad], s.enviada_en ? `Enviada el ${APD.fechaCorta(s.enviada_en)}` : 'Sin enviar']),
-      el('div', { class: 'ficha-sigue' }, [el('p', {}, [el('strong', { texto: 'Qué decirle:' })]), ...queDecir(datos, s).map((t) => el('p', { texto: t }))])
+  // Los mismos bloques y en el mismo orden que «Mis trámites»: lo que avanza, lo que ya tiene y lo que terminó
+  function grupo(titulo, tarjetas, vacio) {
+    return el('section', { class: 'seccion' }, [
+      el('h3', { class: 'titulo-bloque', texto: titulo }),
+      el('div', { class: 'seccion' }, tarjetas.length ? tarjetas.map(paraElPersonal) : [el('p', { class: 'vacio', texto: vacio })])
     ]);
   }
   function ficha(datos, p, enfoca) {
@@ -112,22 +80,42 @@
       ['CURP', p.curp], ['Teléfono', APD.telefonoTexto(p.telefono)], ['Correo electrónico', p.correo || ''],
       ['Expediente', p.numero_expediente || '']
     ]));
-    const sols = APD.solicitudesDe(datos, p);
-    $('[data-ficha-tramites]').replaceChildren(...(sols.length ? sols.map((s) => tramite(datos, s)) : [el('p', { class: 'vacio', texto: 'No tiene solicitudes.' })]));
+    const sols = APD_TRAMITES.solicitudes(datos, p);
+    $('[data-ficha-tramites]').replaceChildren(
+      grupo('Solicitudes en curso', sols.enCurso, 'No tiene solicitudes en curso.'),
+      grupo('Acreditaciones', APD_TRAMITES.acreditaciones(datos, p), 'No tiene acreditaciones.'),
+      ...(sols.anteriores.length ? [grupo('Solicitudes anteriores', sols.anteriores, '')] : []));
     caja.hidden = false;
+    // La persona abierta queda en la dirección (?persona=, un identificador interno, no un dato personal): con «Atrás» o al
+    // recargar sigue abierta (C4-02)
+    const url = new URL(location.href);
+    if (url.searchParams.get('persona') !== p.id) { url.searchParams.set('persona', p.id); history.replaceState(null, '', url); }
     if (enfoca) $('[data-ficha-nombre]').focus();
+  }
+
+  /* La búsqueda se conserva en esta pestaña (sessionStorage), no en la dirección: lleva un nombre o una CURP, que no deben
+     quedar en el historial ni en el registro del servidor (auditoría 2026-10-20, C4-03; 2026-12-12, F2-02 y C4-02) */
+  const CLAVE_BUSQUEDA = 'apd.ventanilla.buscar';
+  function guardaBusqueda() {
+    try { if (norm(entrada.value)) sessionStorage.setItem(CLAVE_BUSQUEDA, entrada.value); else sessionStorage.removeItem(CLAVE_BUSQUEDA); } catch (e) { /* sin almacenamiento */ }
   }
 
   APD.cargar().then((datos) => {
     // El perfil de la prueba (?perfil=): revisión y cotejo o, para consultar, el directivo (respuesta de Liber del 26/10/2026)
     APD_PERSONAL.pintaSesion($('[data-sesion-personal]'), 'ventanilla', APD_PERSONAL.perfilDePrueba());
     const u = new URLSearchParams(location.search);
-    if (u.get('buscar')) { entrada.value = u.get('buscar'); APD.avisa(entrada); }
-    let ultimos = buscar(datos);
+    // Sólo al volver con «Atrás» o al recargar; si se llega de nuevo (desde el menú), la consulta empieza sin búsqueda
+    const nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+    try { const b = sessionStorage.getItem(CLAVE_BUSQUEDA); if (b && ['back_forward', 'reload'].includes(nav)) { entrada.value = b; APD.avisa(entrada); } } catch (e) { /* sin almacenamiento */ }
+    buscar(datos);
     const porId = u.get('persona') && datos.solicitante.find((p) => p.id === u.get('persona'));
     if (porId) ficha(datos, porId, false);
-    else if (ultimos.length === 1 && u.get('buscar')) ficha(datos, ultimos[0], false);
     let t = 0;
-    entrada.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => APD.cargar().then((d) => { ultimos = buscar(d); }), 150); });
+    entrada.addEventListener('input', () => {
+      guardaBusqueda();
+      clearTimeout(t);
+      t = setTimeout(() => APD.cargar().then((d) => { buscar(d); })
+        .catch(() => APD.escribe($('[data-cuenta]'), 'No se pudo cargar la información. Recargue la página.')), 150);
+    });
   }).catch(() => APD.escribe($('[data-cuenta]'), 'No se pudo cargar la información. Recargue la página.'));
 }());

@@ -1,7 +1,7 @@
 /* tramites.js · «Mis trámites»: acreditaciones con su situación de vigencia y solicitudes con su estado,
    qué sigue y los datos que la persona necesita (cita, expediente, grupo, observaciones, resultado).
    Lee los datos ficticios exportados por la base; en la etapa 3 los da GET /apd/mis-tramites. */
-(function () {
+(function (global) {
   'use strict';
   const { el, estado, datosLista, fechaLarga, fechaCorta, sumaDias } = APD;
   /* Fechas (decisión 16 b, 20/10/2026): larga para lo que la persona tiene que recordar (su cita, su curso, su examen);
@@ -449,6 +449,31 @@
     return el('div', { class: 'ficha' }, hijos);
   }
 
+  /* En curso: las que todavía avanzan, y la acreditada cuya credencial no se ha recogido (aún hay un paso). Anteriores: las
+     terminadas (cerradas, rechazadas, no acreditadas o con la credencial ya entregada). */
+  function separaSolicitudes(datos, persona) {
+    const sols = APD.solicitudesDe(datos, persona);
+    const terminada = (s) => APD.FINALES.includes(s.estado)
+      && !(s.estado === 'acreditada' && !((datos.acreditacion.find((a) => a.solicitud_id === s.id) || {}).entregada_en));
+    return { enCurso: sols.filter((s) => !terminada(s)), anteriores: sols.filter(terminada) };
+  }
+  /* Las mismas tarjetas, para «Consultar un trámite» del personal (auditoría 2026-12-12, C1-01 y C1-02): la ventanilla le
+     dice a la persona lo mismo que ella ve aquí, con sus acreditaciones y reposiciones. */
+  global.APD_TRAMITES = {
+    acreditaciones: (datos, persona) => {
+      const op = APD.opciones(datos, persona, []);
+      return APD.acreditacionesDe(datos, persona).slice()
+        .sort((x, y) => Number(porRenovar(datos, y, op)) - Number(porRenovar(datos, x, op)))
+        .map((a) => fichaAcreditacion(datos, a, op, new Set()));
+    },
+    solicitudes: (datos, persona) => {
+      const { enCurso, anteriores } = separaSolicitudes(datos, persona);
+      return { enCurso: enCurso.map((s) => fichaSolicitud(datos, s, persona)), anteriores: anteriores.map((s) => fichaSolicitud(datos, s, persona)) };
+    }
+  };
+  // Sólo en «Mis trámites»: en otras pantallas este archivo sólo presta sus tarjetas
+  if (!document.querySelector('[data-acreditaciones]')) return;
+
   APD.cargar().then((datos) => {
     const persona = APD.requiereSesion(datos);
     if (!persona) return;
@@ -469,13 +494,7 @@
         { tono: 'neutro', titulo: 'Acreditación de dictaminador técnico', texto: op.dictaminador.motivo }));
     }
 
-    // En curso: las que todavía avanzan, y la acreditada cuya credencial no se ha recogido (aún hay un paso).
-    // Anteriores: las terminadas (cerradas, rechazadas, no acreditadas o con la credencial ya entregada).
-    const sols = APD.solicitudesDe(datos, persona);
-    const terminada = (s) => APD.FINALES.includes(s.estado)
-      && !(s.estado === 'acreditada' && !((datos.acreditacion.find((a) => a.solicitud_id === s.id) || {}).entregada_en));
-    const enCurso = sols.filter((s) => !terminada(s));
-    const anteriores = sols.filter(terminada);
+    const { enCurso, anteriores } = separaSolicitudes(datos, persona);
     // Una sola acción principal: iniciar una solicitud nueva, si hay algo que se pueda pedir como nueva
     const puedeNueva = ['poda', 'dictaminador'].some((t) => op[t].disponible && op[t].modalidad === 'nueva');
     // Un solo texto para «sin solicitudes en curso», con la guía de cómo empezar si se puede (D14)
@@ -515,4 +534,4 @@
   }).catch(() => {
     document.querySelector('[data-cargando]').textContent = 'No se pudo cargar tu información. Intenta de nuevo más tarde.';
   });
-}());
+}(typeof window !== 'undefined' ? window : globalThis));

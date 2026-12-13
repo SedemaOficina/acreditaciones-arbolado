@@ -29,8 +29,8 @@
 </header>
 
 <!-- «Consultar un trámite» (sin registro asistido, decisión de Liber del 26/10/2026): consulta general del personal de
-     revisión y cotejo. Busca a una persona por CURP, nombre o folio y dice en qué va su trámite y qué sigue, en lenguaje
-     sencillo (con los estados y textos de «Mis trámites», APD.ESTADOS). Sólo consulta: no carga nada por la persona. Era
+     revisión y cotejo. Busca a una persona por CURP, nombre o folio y dice en qué va su trámite y qué sigue con las mismas
+     tarjetas de «Mis trámites» (tramites.js), sus acreditaciones incluidas. Sólo consulta: no carga nada por la persona. Era
      la ventanilla del registro asistido del 25/10/2026; el archivo conserva su nombre. -->
 <main class="pagina pagina-amplia" id="contenido">
   <div class="sesion personal-sesion" data-sesion-personal></div>
@@ -38,7 +38,7 @@
 
   <section class="tarjeta" aria-labelledby="t-ventanilla">
     <h2 class="titulo-paso" id="t-ventanilla">Consultar un trámite</h2>
-    <p class="bajada">Busque a la persona y dígale en qué va su trámite. Lo de «Qué decirle» va escrito para ella, en palabras sencillas.</p>
+    <p class="bajada">Busque a la persona y dígale en qué va su trámite. Cada tarjeta es lo que ella ve en «Mis trámites», escrito para ella; los botones no aparecen porque los usa ella con su cuenta.</p>
     <!-- La búsqueda no se envía: sólo filtra la vista -->
     <form id="buscar-persona" class="filtros-bandeja" data-formkit role="search" aria-label="Buscar a una persona" action="#">
       <div class="campo" data-campo="buscar" data-uso="Encontrar a una persona; no se guarda.">
@@ -55,7 +55,7 @@
   <section class="tarjeta" data-ficha hidden aria-labelledby="t-persona">
     <h2 class="titulo-paso" id="t-persona" tabindex="-1" data-ficha-nombre></h2>
     <div data-ficha-datos></div>
-    <div class="lista-fichas" data-ficha-tramites></div>
+    <div data-ficha-tramites></div>
   </section>
 </main>
 
@@ -75,6 +75,7 @@
 <script src="formkit/js/iconos.js?v=1.5.1"></script>
 <script src="formkit/js/formkit.core.js?v=1.5.1"></script>
 <script src="formkit/modulos/estado/estado.js?v=1.5.1"></script>
+<script src="app/tramites.js?v=0.78"></script>
 <script src="app/ventanilla.js?v=0.78"></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/casos-prueba.js?v=0.78"></script>

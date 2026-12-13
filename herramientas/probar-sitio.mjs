@@ -1289,6 +1289,7 @@ async function caminosCotejo(navegador) {
   await entra(pg, p1.curp);
   const f2 = await pg.locator('[data-solicitudes] .ficha', { hasText: s1.folio }).textContent();
   comprueba(/No presentaste tu comprobante/.test(f2) && /no pagues otra vez/.test(f2) && !/Paga los derechos con los mismos datos/.test(f2), t('sin comprobante: «Si ya pagaste… no pagues otra vez» (alta 3)'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   // Un documento no coincide y no lo puede traer hoy: regresa con observaciones
@@ -1303,6 +1304,7 @@ async function caminosCotejo(navegador) {
   await entra(pg, p1.curp);
   const fPago = await pg.locator('[data-solicitudes] .ficha', { hasText: s1.folio }).textContent();
   comprueba(/Corrige y reenvía/.test(fPago) && /cita de cotejo/.test(fPago) && /otra fecha de expedición/.test(fPago), t('la persona ve que en su cotejo un documento no coincidió'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   // No es la persona: no se atiende, se confirma y la cuenta queda bloqueada
@@ -1827,7 +1829,9 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   const filaDe = async (f) => ((await p2.textContent(`[data-programados] tr[data-grupo="${f}"]`)) || '').replace(/\s+/g, ' ');
   const t005 = await filaDe('APD-G-2026-005');
   const t004 = await filaDe('APD-G-2026-004');
-  comprueba(!/Sin semana/.test(t005 + t004) && /Otra semana/.test(t005) && /Otra semana/.test(t004), t('un grupo con fecha pasada no va como «Sin semana»: le falta otra semana'));
+  // La fecha de un grupo confirmado no se cambia: si no inició, se inicia o se cancela (auditoría 2026-12-12, B2-02)
+  comprueba(!/Sin semana/.test(t005 + t004) && /Otra semana/.test(t005) && !/Otra semana/.test(t004) && /Iniciarlo o cancelarlo/.test(t004),
+    t('un grupo con fecha pasada no va como «Sin semana»: a la propuesta le falta otra semana; al confirmado, iniciarlo o cancelarlo'));
   comprueba(/Propuesta vencida/.test(t005) && !/Completar/.test(t005) && (await p2.getAttribute('[data-programados] tr[data-grupo="APD-G-2026-005"] a:has-text("Elegir otra semana")', 'href')) === 'grupos.html?grupo=APD-G-2026-005&paso=2'
     && /no inició/.test(t004), t('la propuesta vencida lo dice y lleva a «Elegir otra semana» (paso 2 con ese grupo); el confirmado dice que no inició'));
   await sinDesborde(p2, t('su fecha ya pasó'));
@@ -2406,14 +2410,18 @@ async function persistenciaPrueba(navegador) {
     if (folios.length) await APD_PERSONAL.guardaGrupo({ tipo: 'agregar', grupo_id: g.id, folios, por: 'revision.prueba' });
     await new Promise((r) => setTimeout(r, 20));
     // Lo confirma el área de Instructores y Capacitación (ajustes del equipo, 25/10/2026)
-    await APD_PERSONAL.guardaGrupo({ tipo: 'confirmar', grupo_id: g.id, fecha_inicio: APD.sumaDias(d.fecha_corte, 8), hora_entrada: '09:00', instructor: 'instructor.ficticio', perfil: 'capacitacion', por: 'capacitacion.prueba' });
+    await APD_PERSONAL.guardaGrupo({ tipo: 'confirmar', grupo_id: g.id, fecha_inicio: APD_PERSONAL.lunesDe(APD.sumaDias(d.fecha_corte, 13)), hora_entrada: '09:00', instructor: 'instructor.ficticio', perfil: 'capacitacion', por: 'capacitacion.prueba' });
   }, gi.folio);
   await pg.reload();
   await pg.click('.menu-pruebas-boton');
   await Promise.all([pg.waitForNavigation(), pg.click('dialog.menu-pruebas button:has-text("Iniciar el curso hoy")')]);
   await pg.goto(BASE + `asistencia.html?folio=${gi.folio}`);
   await pg.waitForLoadState('networkidle');
-  comprueba(await pg.isHidden('[data-sin-grupo]') && /Día 1 de/.test(await pg.textContent('main')), t(`B5: el grupo ${gi.folio} confirmado se inicia en la prueba y su asistencia se captura`));
+  // Desde la auditoría del 12/12/2026 (B8-01) el curso iniciado queda de lunes a viernes en la semana de la fecha simulada
+  // (miércoles 14/10): empieza el lunes 12 y hoy es su día 3
+  const diaHoy = ((await pg.textContent('main')) || '').match(/Día (\d) de (\d)/);
+  comprueba(await pg.isHidden('[data-sin-grupo]') && diaHoy && diaHoy[1] === '3' && diaHoy[2] === '5',
+    t(`B5: el grupo ${gi.folio} confirmado se inicia en la prueba, de lunes a viernes, y su asistencia se captura (${diaHoy ? diaHoy[0] : 'sin día'})`));
   comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
   await c.close();
 }
@@ -2651,6 +2659,7 @@ async function romper(navegador) {
   }, porClasificar.folio);
   comprueba(m3.estado === 'validada_en_linea' && m3.perfil !== 'por_clasificar' && m3.grupo === 'afin' && [2, 5].includes(m3.minimo),
     t(`F2 M3: la clasificación de la carrera queda en el catálogo y en el perfil de la solicitud (${JSON.stringify(m3)})`));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   // A6 · una cita que todavía no llega no se atiende; en la prueba, «como si fuera su día»
@@ -2702,6 +2711,7 @@ async function romper(navegador) {
     return { k, estado: d.solicitud.find((x) => x.folio === F).estado };
   }, [sPausa.folio, sPausa.cita_en]);
   comprueba(a7.estado === 'validada_en_linea', t(`F2 A7: retomar una pausa sin el documento nuevo no termina el cotejo con el que no coincidió (${a7.estado})`));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
   ({ c, pg, errores } = await contexto());
   await pg.goto(BASE + `cotejo.html?folio=${sPausa.folio}`);
@@ -2864,6 +2874,7 @@ async function romper(navegador) {
     comprueba(await pg.isVisible('[data-sin-grupo]') && await pg.isHidden('[data-con-grupo]') && /Este grupo lo da otra persona/.test(await pg.textContent('[data-sin-grupo-texto]'))
       && !(await pg.$$eval('main a[href*="APD-G-2026-003"]', (l) => l.length)), t(`E1-01: «${pagina}.html?folio=» de un grupo de otro instructor dice «Este grupo lo da otra persona» y no lo abre ni lo ofrece`));
   }
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
   // B5-03 (auditoría 2026-10-19): si el banco del examen no carga, un código válido no se da por inexistente
   ({ c, pg, errores } = await contexto());
@@ -2882,6 +2893,7 @@ async function romper(navegador) {
   const juntoB5 = await exB5.evaluate(() => document.querySelector('#codigo').closest('[data-campo]').innerText);
   comprueba(!/no existe/.test(juntoB5) && /No se pudo abrir el examen\. Avisa a quien aplica el examen\./.test(await exB5.textContent('#entrar [data-estado-envio]')),
     t('B5-03: sin banco del examen, el código válido no se da por inexistente: «No se pudo abrir el examen. Avisa a quien aplica el examen.»'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
   // B5-04 (auditoría 2026-10-19): un registro null en los datos no tumba las pantallas de grupos
   ({ c, pg, errores } = await contexto());
@@ -2905,6 +2917,7 @@ async function romper(navegador) {
   await pg.waitForTimeout(300);
   comprueba(await pg.isHidden('#armar') && !(await pg.$$eval('[data-armar], [data-accion="siguiente"]', (l) => l.filter((b) => b.offsetParent).length)) && /grupos\.html\?curso=poda-nueva&paso=2$/.test(pg.url())
     && !(await pg.evaluate(() => localStorage.getItem('apd.personal.grupos'))), t('B5-01: sin datos de grupos, «Grupos» oculta el paso a paso y sus botones, y no envía nada'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   /* ── F4 · datos, material y menú de pruebas ── */
@@ -2934,6 +2947,7 @@ async function romper(navegador) {
   // M7 · el acuse de la solicitud: el día simulado, en 24 horas
   const m7 = await pg.evaluate((corte) => new Date(APD_ARCHIVOS_PRUEBA.alCorte({ fecha_corte: corte }, new Date().toISOString())).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }), datos.fecha_corte);
   comprueba(m7 === datos.fecha_corte, t(`F4 M7: la fecha del acuse se lleva al día simulado (${m7})`));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   ({ c, pg, errores } = await contexto());
@@ -3291,7 +3305,7 @@ async function romperDos(navegador) {
     const repetido = datos.solicitud.find((x) => x.factura_folio_fiscal).factura_folio_fiscal;
     const a5 = await terminaCotejo(ca, repetido.toLowerCase());
     const err5 = (await ca.textContent('[data-campo="factura_folio_fiscal"] .err')) || '';
-    comprueba(!a5.hecho && /ya está registrado en otra solicitud/.test(err5) && (await estadoDe(ca, c42.folio)).estado === 'validada_en_linea',
+    comprueba(!a5.hecho && /ya está registrado en otro trámite/.test(err5) && (await estadoDe(ca, c42.folio)).estado === 'validada_en_linea',
       t(`F2 A5: el folio fiscal repetido se rechaza junto al campo («${err5.trim()}»)`));
     // Y la mezcla, como la base (folio_fiscal_repetido): un cotejo guardado directo con ese folio no termina
     const m5 = await ca.evaluate(async ([F, en, ff]) => {
@@ -3303,6 +3317,22 @@ async function romperDos(navegador) {
       return (await APD.cargar()).solicitud.find((x) => x.folio === F).estado;
     }, [c42.folio, c42.cita_en, repetido]);
     comprueba(m5 === 'validada_en_linea', t(`F2 A5: la mezcla no termina un cotejo con un folio fiscal repetido (${m5})`));
+    // Auditoría 2026-12-12, E2-01 y E2-05: tampoco el folio de una credencial repuesta; la reposición sigue repuesta
+    const deReposicion = datos.reposicion.find((r) => r.estado === 'repuesta' && r.factura_folio_fiscal).factura_folio_fiscal;
+    await abreCotejo(ca, c42.folio);
+    const r5 = await terminaCotejo(ca, deReposicion.toLowerCase());
+    const errR = (await ca.textContent('[data-campo="factura_folio_fiscal"] .err')) || '';
+    comprueba(!r5.hecho && /ya está registrado en otro trámite/.test(errR), t(`E2-01: el folio de una credencial repuesta se rechaza en el cotejo («${errR.trim()}»)`));
+    const mR = await ca.evaluate(async ([F, en, ff]) => {
+      const d0 = await APD.cargar();
+      const s = d0.solicitud.find((x) => x.folio === F);
+      const datosC = { pago: 'si', factura_rfc: 'XAXX010101000', factura_razon_social: 'Prueba', factura_folio_fiscal: ff };
+      for (const x of d0.documento.filter((y) => y.solicitud_id === s.id && y.vigente)) datosC[`coincide_${x.requisito}`] = 'si';
+      APD_PERSONAL.guardaCotejo(F, { resultado: 'terminado', datos: datosC, en: new Date().toISOString(), cita_en: en, simulada: true, atendio: 'revision.prueba' });
+      const d1 = await APD.cargar();
+      return [d1.solicitud.find((x) => x.folio === F).estado, d1.reposicion.filter((r) => r.factura_folio_fiscal === ff).map((r) => r.estado).join(',')];
+    }, [c42.folio, c42.cita_en, deReposicion]);
+    comprueba(mR[0] === 'validada_en_linea' && mR[1] === 'repuesta', t(`E2-05: la mezcla no termina el cotejo y la reposición sigue repuesta (${mR.join(' · ')})`));
   });
 
   /* ── F3 A1 y M6 · dos pestañas de «Grupos» (antes «Programar un curso») y doble clic en «Crear el grupo» ── */
@@ -3310,8 +3340,9 @@ async function romperDos(navegador) {
   const gruposPrueba = (pg) => pg.evaluate(() => APD.cargar().then((d) => d.grupo.filter((g) => g.de_prueba).map((g) => ({ folio: g.folio, inicio: g.fecha_inicio, instructor: g.instructor, hora: g.hora_entrada }))));
   await parte('F3 A1', async ({ pagina }) => {
     const pa = await pagina('grupos.html?curso=poda-nueva&paso=4');
-    // La segunda, otra semana: desde la sesión del 23/10 (P149) la del 26/10 ya queda con 2 grupos a la vez
-    const pb = await pagina('grupos.html?curso=poda-nueva&semana=2026-11-02&mes=2026-11&paso=4');
+    // La segunda, otra semana: desde la sesión del 23/10 (P149) la del 26/10 ya queda con 2 grupos a la vez, y desde la
+    // auditoría del 12/12/2026 (C4-01) la prueba también lo aplica a la del 02/11, que ocupa la primera
+    const pb = await pagina('grupos.html?curso=poda-nueva&semana=2026-11-09&mes=2026-11&paso=4');
     for (const pg of [pa, pb]) await listoGrupos(pg);
     await Promise.all([pa.waitForNavigation(), pa.click('[data-armar="crear"]')]);
     await pa.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
@@ -3320,10 +3351,11 @@ async function romperDos(navegador) {
     await pb.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso, [data-estado-envio]:not([hidden])');
     const gs = await gruposPrueba(pa);
     const aDespues = gs.find((g) => g.folio === deA.folio);
-    // El aviso de la segunda dice su propio folio; el de la primera sólo puede salir al explicar quién no entró (ya está en él)
-    const textoB = ((await pb.textContent('[data-hecho]:not(.pasos-btn) .aviso-texto p')) || '').split(' de las que eligió no ')[0];
-    comprueba(gs.length === 2 && new Set(gs.map((g) => g.folio)).size === 2 && JSON.stringify(aDespues) === JSON.stringify(deA) && !textoB.includes(deA.folio),
-      t(`F3 A1: la segunda pestaña de «Grupos» crea su propio grupo y no sobrescribe el de la primera (${gs.map((g) => `${g.folio} ${g.instructor} ${g.hora}`).join('; ')})`));
+    // Desde la auditoría del 12/12/2026 (C4-01): las personas que eligió la segunda ya están en el grupo de la primera, así
+    // que no se crea un grupo vacío; se dice por qué y el de la primera queda igual
+    const textoB = (await pb.textContent('[data-estado-envio]:not([hidden])').catch(() => '')) || '';
+    comprueba(gs.length === 1 && JSON.stringify(aDespues) === JSON.stringify(deA) && /No quedó nadie en el grupo/.test(textoB) && textoB.includes(deA.folio),
+      t(`F3 A1: la segunda pestaña de «Grupos» no sobrescribe el grupo de la primera ni crea uno vacío, y dice por qué (${gs.map((g) => g.folio).join('; ')})`));
     // La mezcla, como la base (grupo_folio_uk): un «crear» con el folio de otro grupo no se aplica, ni lo que lo acompaña
     const mA1 = await pa.evaluate(async () => {
       const en = new Date().toISOString();
@@ -3825,6 +3857,7 @@ async function fechas(navegador) {
   // Desde los ajustes del equipo (25/10/2026) se crea por confirmar: lo confirma Capacitación
   comprueba(/Grupo creado, por confirmar: Poda nueva · del 2 al 6 de noviembre/.test(await pg.textContent('[data-hecho]:not(.pasos-btn)')) && (await anioImposible(pg)).length === 0,
     t('grupos: el grupo se crea del 2 al 6 de noviembre (por confirmar), sin años imposibles'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
   ({ c, pg, errores } = await nuevo());
   await pg.goto(BASE + 'grupos.html?curso=poda-nueva&paso=2');
@@ -3851,6 +3884,7 @@ async function fechas(navegador) {
   comprueba((await errorDe(pg, 'cita_fecha')).includes(`posterior al ${hastaCita}`), t(`revisar: 01/01/2099 en la cita da el error «…posterior al ${hastaCita}»`));
   comprueba(await pega(pg, '#cita_fecha', ' 2026-11-09 ') === '09/11/2026', t('revisar: pegar « 2026-11-09 » en la cita deja 09/11/2026'));
   comprueba(await inserta(pg, '#cita_fecha', '2026-11-02') === '02/11/2026', t('revisar: «2026-11-02» insertado de golpe en la cita deja 02/11/2026'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
   // La ficha del grupo: con su semana (la del 2 de noviembre, elegida en «Grupos») y 5 personas, Capacitación lo confirma
   ({ c, pg, errores } = await nuevo());
@@ -3879,6 +3913,7 @@ async function fechas(navegador) {
   await pg.fill('#curp', NUEVA.curp);
   comprueba(await pg.inputValue('#fecha_nacimiento') === dma(NUEVA.nacimiento) && await pg.evaluate(() => document.getElementById('fecha_nacimiento').readOnly) && !(await errorDe(pg, 'fecha_nacimiento')),
     t(`cuenta: la fecha de nacimiento se toma de la CURP en día/mes/año, sin escribirla (${await pg.inputValue('#fecha_nacimiento')})`));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 
   // 6 · Acreditación que vence un 29 de febrero: se renueva hasta el 28 de febrero del año siguiente, como la base
@@ -3900,6 +3935,7 @@ async function fechas(navegador) {
     await pg.waitForSelector('.ficha-sigue');
     const ficha = await pg.locator('article.ficha', { hasText: numero }).first().textContent();
     comprueba(/renovarla hasta el 28\/02\/2029/.test(ficha), t(`${zona}: vence el 29/02/2028 → «Puedes renovarla hasta el 28/02/2029»`));
+    comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
     await c.close();
   }
 
@@ -3913,6 +3949,7 @@ async function fechas(navegador) {
     await pg.waitForSelector('[data-solicitudes] .ficha');
     const ficha = await pg.locator('[data-solicitudes] .ficha', { hasText: aprobada.folio }).textContent();
     comprueba(/hoy mismo/.test(ficha) === hoyMismo, t(`aprobó ${desde} (${hoyMismo ? '14' : '13'}/10 en la Ciudad): ${hoyMismo ? 'dice' : 'no dice'} «hoy mismo»`));
+    comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
     await c.close();
   }
 
@@ -4873,7 +4910,7 @@ async function focoAccesibilidad(navegador) {
     k = await nuevaMarca(page);
     await page.focus('#buscar');
     await page.keyboard.type('ana', { delay: 120 });
-    lista = await anunciosTras(page, k, { plazo: 5000 });
+    await anunciosTras(page, k, { plazo: 5000 }); // espera los anuncios; se cuentan después de la pausa
     await page.waitForTimeout(800);
     lista = await anunciosDe(page, k);
     comprueba(lista.length === 1 && /coincide/.test(lista[0].texto), `RI-04: en Citas, escribir «ana» da un solo anuncio, al terminar (${lista.length}: ${textosDe(lista)})`);
@@ -7294,7 +7331,7 @@ async function recorridoTramite(navegador, ancho, alto) {
   pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
   pg.on('dialog', (d) => d.dismiss().catch(() => {}));
   const PAPELES = ['Persona solicitante', 'Persona solicitante', 'Revisión documental', 'Persona solicitante', 'Cotejo', 'Persona solicitante', 'Grupos',
-    'Capacitación', 'Persona solicitante', 'Instructor', 'Instructor', 'Salón de cómputo', 'Persona solicitante', 'Público'];
+    'Capacitación', 'Persona solicitante', 'Persona instructora', 'Persona instructora', 'Persona solicitante, en el salón de cómputo', 'Persona solicitante', 'Público'];
   try {
     await pg.goto(BASE + 'index.html');
     await pg.click('.menu-pruebas-boton');
@@ -7324,8 +7361,320 @@ async function recorridoTramite(navegador, ancho, alto) {
     const verif = ((await pg.textContent('[data-verificacion]')) || '').replace(/\s+/g, ' ');
     comprueba(/Vigente hasta el/.test(verif) && /PD-2026-\d{4}/.test(verif) && /Terminaste el recorrido/.test(await pg.textContent('.recorrido')),
       t(`al final, la acreditación de la persona aparece vigente en «Verificar» y la barra dice que terminó («${verif.slice(0, 80)}»)`));
+    // Auditoría 2026-12-12, B8-01: el curso simulado va de lunes a viernes y la acreditación se emite después del examen
+    const fechas = await pg.evaluate(async () => {
+      const d = await APD.cargar();
+      const st = JSON.parse(localStorage.getItem('apd.recorrido'));
+      const s = d.solicitud.find((x) => x.folio === st.folio);
+      const ins = d.inscripcion.find((i) => i.solicitud_id === s.id && i.activa);
+      const g = d.grupo.find((x) => x.id === ins.grupo_id);
+      const c = APD.curso(d, g.tipo_acreditacion, g.modalidad);
+      const dias = Array.from({ length: c.dias_duracion }, (_, i) => APD.sumaDias(g.fecha_inicio, i));
+      const finde = dias.filter((x) => [0, 6].includes(new Date(`${x}T12:00:00Z`).getUTCDay()));
+      const asistencia = d.asistencia.filter((a) => a.inscripcion_id === ins.id).map((a) => String(a.fecha_dia || a.capturada_en).slice(0, 10));
+      const examen = d.examen.find((x) => x.inscripcion_id === ins.id);
+      const a = d.acreditacion.find((x) => x.solicitud_id === s.id);
+      return { dias, finde, asistencia, examen: examen && examen.presentado_en, emitida: a && a.emitida_en, entregada: a && a.entregada_en };
+    });
+    comprueba(fechas.finde.length === 0 && fechas.examen === fechas.dias[fechas.dias.length - 1],
+      t(`B8-01: ningún día del curso cae en sábado o domingo y el examen es el último día (${fechas.dias.join(', ')}; examen ${fechas.examen})`));
+    comprueba(fechas.emitida >= fechas.examen && fechas.entregada >= fechas.examen,
+      t(`B8-01: la acreditación se emite y entrega después del examen (examen ${fechas.examen}, emitida ${fechas.emitida})`));
     await Promise.all([pg.waitForNavigation(), pg.click('.recorrido >> text=Terminar el recorrido')]);
     comprueba(await pg.locator('.recorrido').count() === 0 && await pg.evaluate(() => !localStorage.getItem('apd.recorrido')), t('«Terminar el recorrido» quita la barra'));
+    comprueba(errores.length === 0, t(`sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+  } finally {
+    await c.close();
+  }
+}
+/* ── Recorrido: lo que corrigió la auditoría del 12/12/2026 (bloque 5; SOLO=recorrido) ──
+   B5-02 y B5-03 (lo guardado sin forma), B5-04 (almacenamiento bloqueado), B4-01 (la barra no se rehace sin cambio y
+   conserva la lista abierta y el foco), B4-03 («Hecho» en una región de estado que ya estaba), C2-01 (aviso fijo abajo
+   cuando «Siguiente paso» queda fuera de la vista), B6-01 («Salir» en otra pestaña), E3-04 y C4-03 («Atrás» a «Crea tu
+   cuenta»), C5-01 (cada «…» que cita un paso existe en las pantallas) y B8-01 (primer día simulado de lunes a viernes). */
+async function recorridoArreglos(navegador, ancho, alto) {
+  const t = (m) => `[recorrido arreglos ${ancho}] ${m}`;
+  const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
+  const pg = await c.newPage();
+  const errores = [];
+  pg.on('pageerror', (e) => errores.push(e.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  let avisosSalida = 0;
+  pg.on('dialog', (d) => { if (d.type() === 'beforeunload') avisosSalida++; d.accept().catch(() => {}); });
+  const barraLista = () => pg.waitForSelector('.recorrido [data-recorrido-siguiente], .recorrido .recorrido-que', { timeout: 15000 });
+  try {
+    // B5-02 y B5-03: lo guardado sin forma se ignora; el paso de texto se vuelve número
+    await pg.goto(BASE + 'index.html');
+    for (const raro of ['{"paso":15}', '{"paso":0}', '[1,2]', '"texto"', '{"paso":"x"}']) {
+      await pg.evaluate((v) => localStorage.setItem('apd.recorrido', v), raro);
+      await pg.reload();
+      await pg.waitForSelector('.ubicacion-prueba');
+      await pg.click('.menu-pruebas-boton');
+      const tarea = (await pg.textContent('dialog.menu-pruebas [data-tarea="recorrido"]')) || '';
+      comprueba(await pg.locator('.recorrido').count() === 0 && /Recorrer el trámite completo/.test(tarea),
+        t(`B5-02: con ${raro} guardado no hay barra, sigue la ubicación y el menú ofrece «Recorrer el trámite completo»`));
+      await pg.keyboard.press('Escape');
+    }
+    await pg.evaluate(() => localStorage.setItem('apd.recorrido', JSON.stringify({ paso: '14', persona: null, folio: null, vistos: {} })));
+    await pg.goto(BASE + 'verificar.html');
+    await pg.waitForSelector('[data-recorrido="14"]');
+    comprueba(await pg.evaluate(() => APD_RECORRIDO.paso() === 14), t('B5-03: un paso guardado como «14» (texto) se lee como el paso 14'));
+    await pg.evaluate(() => localStorage.removeItem('apd.recorrido'));
+    await pg.reload();
+    await pg.waitForSelector('.menu-pruebas-boton');
+
+    // B8-01: el primer día simulado, de lunes a viernes, sin pasar de hoy
+    const malos = await pg.evaluate(() => {
+      const fallas = [];
+      for (let i = 0; i < 14; i++) {
+        const hoy = APD.sumaDias('2026-10-12', i);
+        for (const n of [1, 3, 5]) {
+          const ini = APD_ARCHIVOS_PRUEBA.inicioSimulado(hoy, n);
+          const dias = Array.from({ length: n }, (_, k) => APD.sumaDias(ini, k));
+          const finde = dias.some((x) => [0, 6].includes(new Date(`${x}T12:00:00Z`).getUTCDay()));
+          const habil = ![0, 6].includes(new Date(`${hoy}T12:00:00Z`).getUTCDay());
+          if (finde || ini > hoy || (habil && !dias.includes(hoy))) fallas.push(`${hoy}/${n}→${ini}`);
+        }
+      }
+      return fallas;
+    });
+    comprueba(malos.length === 0, t(`B8-01: el curso iniciado «hoy» cabe de lunes a viernes y, en día hábil, incluye hoy (14 días × 1, 3 y 5 días${malos.length ? ': ' + malos.join(' ') : ''})`));
+
+    // C5-01: cada «…» que citan los 14 pasos existe en alguna pantalla (fuera del propio recorrido)
+    const citas = await pg.evaluate(() => {
+      const st = { paso: 1, persona: null, folio: 'SOL-PRUEBA', grupo: 'GR-PRUEBA', numero: 'PD-2026-0000', vistos: {} };
+      const d = { solicitante: [], solicitud: [], inscripcion: [], grupo: [], examen: [], asistencia: [], acreditacion: [] };
+      return APD_RECORRIDO.PASOS.flatMap((p) => [...p.que(st, d).matchAll(/«([^»]+)»/g)].map((m) => m[1]));
+    });
+    const fuentes = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html')).map((f) => join(raiz, 'sitio', f))
+      .concat(readdirSync(join(raiz, 'sitio', 'app')).filter((f) => f.endsWith('.js') && f !== 'recorrido.js').map((f) => join(raiz, 'sitio', 'app', f)))
+      .map((f) => readFileSync(f, 'utf8')).join('\n');
+    const faltan = [...new Set(citas)].filter((x) => !fuentes.includes(x.replace(/…$/, '').trim()));
+    comprueba(citas.length >= 10 && faltan.length === 0, t(`C5-01: los ${citas.length} textos citados en los pasos existen en las pantallas${faltan.length ? ` (faltan: ${faltan.join(', ')})` : ''}`));
+
+    // Paso 1 hecho por la pantalla real; «Hecho» se anuncia en la región que ya estaba (B4-03)
+    await pg.click('.menu-pruebas-boton');
+    await pg.click('dialog.menu-pruebas [data-tarea="recorrido"]');
+    await pg.waitForURL(/cuenta\.html/);
+    await pg.waitForSelector('.recorrido-cambio[open]');
+    await pg.click('.recorrido-cambio >> text=Continuar');
+    await pg.waitForFunction(() => Boolean(document.activeElement && document.activeElement.closest('section.recorrido')), null, { timeout: 2000 }).catch(() => {});
+    comprueba(await pg.evaluate(() => Boolean(document.activeElement && document.activeElement.closest('section.recorrido'))), t('B4-02: al cerrar «Ahora eres», el foco queda en la barra del recorrido'));
+    await pg.waitForSelector('[data-recorrido="1"] [role="status"]', { state: 'attached' });
+    await pg.evaluate(() => { window.__region = document.querySelector('.recorrido [role="status"]'); });
+    await pg.click('.recorrido >> text=Hacerlo por mí');
+    await pg.waitForSelector('.recorrido-hecho', { timeout: 40000 });
+    await pg.waitForFunction(() => /Hecho\./.test(document.querySelector('.recorrido [role="status"]').textContent), null, { timeout: 5000 }).catch(() => {});
+    const region = await pg.evaluate(() => ({ misma: document.querySelector('.recorrido [role="status"]') === window.__region,
+      n: document.querySelectorAll('.recorrido [role="status"]').length, texto: document.querySelector('.recorrido [role="status"]').textContent,
+      hechoSinRol: !document.querySelector('.recorrido-hecho').hasAttribute('role') }));
+    comprueba(region.misma && region.n === 1 && /^Hecho\. .*Ya puedes seguir al paso 2/.test(region.texto) && region.hechoSinRol,
+      t(`B4-03: «Hecho» llega como cambio de texto de la misma región de estado («${region.texto.slice(0, 70)}»)`));
+
+    // C2-01: con «Siguiente paso» fuera de la vista, el aviso fijo de abajo; con la barra a la vista, se va
+    await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await pg.waitForTimeout(300);
+    const abajo = await pg.evaluate(() => {
+      const b = document.querySelector('.recorrido [data-recorrido-siguiente]').getBoundingClientRect();
+      const f = document.querySelector('.recorrido-fijo');
+      const r = f && !f.hidden ? f.getBoundingClientRect() : null;
+      const menu = document.querySelector('.menu-pruebas-boton').getBoundingClientRect();
+      return { fuera: b.bottom < 0 || b.top > innerHeight, visible: Boolean(r) && r.bottom <= innerHeight && r.top >= 0,
+        boton: f && f.querySelector('button').textContent, encima: Boolean(r) && r.bottom > menu.top && r.right > menu.left };
+    });
+    comprueba(!abajo.fuera || (abajo.visible && /Siguiente paso/.test(abajo.boton) && !abajo.encima),
+      t(`C2-01: con «Siguiente paso» fuera de la vista, abajo sale «Hecho» con el mismo botón, sin tapar «Menú de pruebas» (fuera de la vista: ${abajo.fuera})`));
+    await pg.evaluate(() => window.scrollTo(0, 0));
+    await pg.waitForTimeout(300);
+    comprueba(await pg.evaluate(() => { const f = document.querySelector('.recorrido-fijo'); return !f || f.hidden; }), t('C2-01: con la barra a la vista, el aviso fijo no está'));
+    if (abajo.fuera) {
+      await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await pg.waitForSelector('.recorrido-fijo:not([hidden])');
+      await Promise.all([pg.waitForNavigation(), pg.click('.recorrido-fijo button')]);
+    } else {
+      await Promise.all([pg.waitForNavigation(), pg.click('.recorrido [data-recorrido-siguiente]')]);
+    }
+    await pg.waitForSelector('[data-recorrido="2"]');
+    comprueba(/solicitud\.html/.test(pg.url()), t('C2-01: el botón del aviso fijo lleva al paso 2, como el de la barra'));
+
+    // B4-01: un cambio de la página que no cambia la barra no la rehace; la lista sigue abierta y el foco en su lugar
+    await pg.evaluate(() => { window.__barra = document.querySelector('.recorrido'); });
+    await pg.focus('.recorrido details.recorrido-pasos summary');
+    await pg.keyboard.press('Enter');
+    await pg.evaluate(() => { const x = document.createElement('div'); document.body.append(x); x.hidden = true; setTimeout(() => { x.hidden = false; }, 50); });
+    await pg.waitForTimeout(800);
+    const quieta = await pg.evaluate(() => ({ misma: document.querySelector('.recorrido') === window.__barra, abierta: document.querySelector('.recorrido details').open,
+      foco: document.activeElement && document.activeElement.tagName }));
+    comprueba(quieta.misma && quieta.abierta && quieta.foco === 'SUMMARY', t(`B4-01: un atributo hidden de la página no rehace la barra; la lista sigue abierta y el foco en ella (${JSON.stringify(quieta)})`));
+
+    // E3-04 y C4-03: «Atrás» a «Crea tu cuenta» con la cuenta ya creada
+    avisosSalida = 0;
+    await pg.goBack();
+    await pg.waitForURL(/cuenta\.html/);
+    await pg.waitForSelector('[data-con-sesion]:not([hidden])');
+    await pg.waitForTimeout(300);
+    const atras = await pg.evaluate(() => ({ nombre: (document.getElementById('nombre') || {}).value || '', curp: (document.getElementById('curp') || {}).value || '',
+      barra: document.querySelector('.recorrido') ? document.querySelector('.recorrido').textContent : '' }));
+    comprueba(!atras.nombre && !atras.curp, t(`E3-04: con «Atrás», «Crea tu cuenta» no queda a medio llenar (nombre «${atras.nombre}»)`));
+    comprueba(/Esta pantalla no es la del paso 2/.test(atras.barra), t('C4-03: la barra dice que esa pantalla no es la del paso'));
+    await Promise.all([pg.waitForNavigation(), pg.click('.recorrido >> text=Ir a la pantalla de este paso')]);
+    comprueba(avisosSalida === 0 && /solicitud\.html/.test(pg.url()), t(`E3-04: salir de «Crea tu cuenta» con la sesión abierta no pide confirmar (${avisosSalida} avisos)`));
+    await pg.waitForSelector('[data-recorrido="2"]');
+
+    // B5-04: con el almacenamiento bloqueado, «Volver al paso anterior» no avanza ni cierra la sesión
+    const bloqueado = await pg.evaluate(async () => {
+      const antes = APD.leeSesion();
+      const orig = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) { if (k === 'apd.recorrido') throw new Error('lleno'); return orig.call(this, k, v); };
+      [...document.querySelectorAll('.recorrido button')].find((b) => /Volver al paso anterior/.test(b.textContent)).click();
+      await new Promise((r) => setTimeout(r, 300));
+      Storage.prototype.setItem = orig;
+      return { antes: Boolean(antes && antes.id), despues: Boolean(APD.leeSesion() && APD.leeSesion().id), paso: APD_RECORRIDO.paso(),
+        url: location.pathname, estado: document.querySelector('.recorrido [role="status"]').textContent };
+    });
+    comprueba(bloqueado.antes && bloqueado.despues && bloqueado.paso === 2 && /solicitud\.html/.test(bloqueado.url) && bloqueado.estado.length > 0,
+      t(`B5-04: con el almacenamiento bloqueado, la sesión sigue abierta, el recorrido no se mueve y se dice («${bloqueado.estado.slice(0, 60)}»)`));
+
+    // B6-01: «Salir» en otra pestaña quita la barra de esta y regresa la ubicación
+    const otra = await c.newPage();
+    await otra.goto(BASE + 'tramites.html');
+    await otra.waitForSelector('.recorrido');
+    await Promise.all([otra.waitForNavigation(), otra.click('.recorrido >> text=Salir')]);
+    await pg.waitForSelector('.recorrido', { state: 'detached', timeout: 3000 }).catch(() => {});
+    comprueba(await pg.locator('.recorrido').count() === 0 && await pg.locator('.ubicacion-prueba').count() === 1,
+      t('B6-01: «Salir» en otra pestaña quita la barra de ésta y vuelve la línea de ubicación'));
+    await otra.close();
+    comprueba(errores.length === 0, t(`sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+  } finally {
+    await c.close();
+  }
+}
+/* ── Grupos y «Acreditaciones»: lo que corrigió la auditoría del 12/12/2026 (bloque 6; SOLO=bloque6) ──
+   C4-01: la prueba aplica «como máximo 2 grupos al mismo tiempo» y «Crear el grupo» revisa la semana con lo guardado más
+   reciente; un grupo nuevo que se quedaría sin nadie no se crea. C3-01: «Acreditaciones» de 25 en 25 (propuesta).
+   C4-02: la búsqueda vuelve al recargar, con «Atrás» y desde la ficha. B5-01: sin datos, un solo mensaje. */
+async function bloque6(navegador, ancho, alto) {
+  const t = (m) => `[bloque 6 ${ancho}] ${m}`;
+  const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
+  const pg = await c.newPage();
+  const errores = [];
+  pg.on('pageerror', (e) => errores.push(e.message));
+  pg.on('dialog', (d) => d.accept().catch(() => {}));
+  try {
+    // C4-01 en la base simulada: tres grupos en la misma semana, de tres cursos; sólo dos quedan con esa semana
+    await pg.goto(BASE + 'grupos.html');
+    await listoGrupos(pg);
+    const tres = await pg.evaluate(async () => {
+      const d = await APD.cargar();
+      let lunes = APD_PERSONAL.lunesDe(APD.sumaDias(d.fecha_corte, 21));
+      while (APD_PERSONAL.razonNoInicio(d, 'poda', 'nueva', lunes)) lunes = APD.sumaDias(lunes, 7);
+      const cursos = [['poda', 'nueva'], ['poda', 'renovacion'], ['dictaminador', 'nueva']];
+      let k = 0;
+      for (const [tipo, modalidad] of cursos) {
+        const folio = APD_PERSONAL.siguienteFolioGrupo(await APD.cargar());
+        const id = `prueba-grupo:${folio}:tres${k++}`;
+        await APD_PERSONAL.guardaGrupo({ tipo: 'crear', grupo_id: id, folio, tipo_acreditacion: tipo, modalidad, integracion: 'combinado', organizacion_id: null, folios: [], por: 'revision.prueba' });
+        await APD_PERSONAL.guardaGrupo({ tipo: 'proponer', grupo_id: id, fecha_inicio: lunes, hora_entrada: '09:00', por: 'revision.prueba', perfil: 'revision_cotejo' });
+      }
+      const d2 = await APD.cargar();
+      return { lunes, conSemana: d2.grupo.filter((g) => /:tres\d$/.test(g.id) && g.fecha_inicio === lunes).length };
+    });
+    comprueba(tres.conSemana === 2, t(`C4-01: de tres grupos propuestos para la semana del ${tres.lunes}, la prueba sólo deja dos con esa semana (${tres.conSemana})`));
+
+    // C4-01 en la pantalla: la semana se ocupa en otra pestaña mientras se arma el grupo → «Crear el grupo» lo rechaza
+    await pg.evaluate(() => { localStorage.removeItem('apd.personal.grupos'); });
+    await pg.goto(BASE + 'grupos.html?curso=poda-nueva');
+    await listoGrupos(pg);
+    await siguientePaso(pg).catch(() => {});
+    let semana = null;
+    for (let m = 0; m < 4 && !semana; m++) {
+      semana = await pg.evaluate(() => { const b = [...document.querySelectorAll('.arm-semana-elegir')].find((x) => /2 lugares libres/.test(x.getAttribute('aria-label') || '')); return b ? b.dataset.lunes : null; });
+      if (!semana) await pg.click('[data-mes="1"]');
+    }
+    await pg.click(`.arm-semana-elegir[data-lunes="${semana}"]`);
+    await siguientePaso(pg);
+    const persona = await pg.evaluate(() => { const k = document.querySelector('[data-personas] input.plan-casilla'); if (k && !k.checked) k.click(); return k ? k.value : null; });
+    await siguientePaso(pg);
+    const otra = await c.newPage();
+    await otra.goto(BASE + 'grupos.html');
+    await listoGrupos(otra);
+    const antes = await otra.evaluate(async (lunes) => {
+      for (const [tipo, modalidad, k] of [['dictaminador', 'nueva', 'a'], ['dictaminador', 'renovacion', 'b']]) {
+        const folio = APD_PERSONAL.siguienteFolioGrupo(await APD.cargar());
+        const id = `prueba-grupo:${folio}:otra${k}`;
+        await APD_PERSONAL.guardaGrupo({ tipo: 'crear', grupo_id: id, folio, tipo_acreditacion: tipo, modalidad, integracion: 'combinado', organizacion_id: null, folios: [], por: 'revision.prueba' });
+        await APD_PERSONAL.guardaGrupo({ tipo: 'proponer', grupo_id: id, fecha_inicio: lunes, hora_entrada: '09:00', por: 'revision.prueba', perfil: 'revision_cotejo' });
+      }
+      return (await APD.cargar()).grupo.length;
+    }, semana);
+    await pg.click('[data-armar="crear"]');
+    await pg.waitForFunction(() => /No se creó el grupo/.test(document.querySelector('main').textContent), null, { timeout: 8000 }).catch(() => {});
+    const rechazo = await pg.evaluate(async () => ({ texto: document.querySelector('main').textContent.replace(/\s+/g, ' '), n: (await APD.cargar()).grupo.length, url: location.search }));
+    comprueba(/esa semana ya no se puede/i.test(rechazo.texto) && rechazo.n === antes && !/hecho=creado/.test(rechazo.url),
+      t(`C4-01: si otra pestaña ocupó la semana, «Crear el grupo» no lo crea y dice por qué (${persona}, semana ${semana}; ${rechazo.n}/${antes} ${rechazo.url} «${(rechazo.texto.match(/No se creó[^«]{0,160}/) || [""])[0]}»)`));
+
+    // C4-01: dos pestañas con la misma persona; la segunda no crea un grupo vacío
+    await otra.evaluate(() => localStorage.removeItem('apd.personal.grupos'));
+    const prepara = async (p) => {
+      await p.goto(BASE + 'grupos.html?curso=poda-nueva');
+      await listoGrupos(p);
+      await siguientePaso(p).catch(() => {});
+      for (let m = 0; m < 4; m++) {
+        const l = await p.evaluate(() => { const b = [...document.querySelectorAll('.arm-semana-elegir')].find((x) => /2 lugares libres/.test(x.getAttribute('aria-label') || '')); return b ? b.dataset.lunes : null; });
+        if (l) { await p.click(`.arm-semana-elegir[data-lunes="${l}"]`); break; }
+        await p.click('[data-mes="1"]');
+      }
+      await siguientePaso(p);
+      await soloA(p, [persona]);
+      await siguientePaso(p);
+    };
+    await prepara(pg);
+    await prepara(otra);
+    await Promise.all([pg.waitForURL(/hecho=creado/), pg.click('[data-armar="crear"]')]);
+    const n1 = await otra.evaluate(async () => (await APD.cargar()).grupo.length);
+    await otra.click('[data-armar="crear"]');
+    await otra.waitForFunction(() => /No se creó el grupo/.test(document.querySelector('main').textContent), null, { timeout: 8000 }).catch(() => {});
+    const vacio = await otra.evaluate(async () => ({ texto: document.querySelector('main').textContent.replace(/\s+/g, ' '), n: (await APD.cargar()).grupo.length }));
+    comprueba(/no quedó nadie en el grupo/i.test(vacio.texto) && vacio.n === n1, t(`C4-01: la segunda pestaña, con la misma persona ya en un grupo, no crea un grupo vacío y lo dice (${vacio.n}/${n1} «${(vacio.texto.match(/No se creó[^«]{0,160}/) || [""])[0]}»)`));
+    await otra.close();
+
+    // C3-01 y C4-02: «Acreditaciones» de 25 en 25 y la búsqueda que vuelve
+    await pg.evaluate(() => { localStorage.removeItem('apd.personal.grupos'); sessionStorage.clear(); });
+    await pg.goto(BASE + 'acreditaciones.html');
+    await pg.waitForFunction(() => /en el padrón/.test(document.querySelector('[data-cuenta]').textContent));
+    const pag = await pg.evaluate(() => ({ total: document.querySelectorAll('[data-filas] tr').length, vistas: document.querySelectorAll('[data-filas] tr:not([hidden])').length,
+      nav: !document.querySelector('[data-paginacion]').hidden }));
+    comprueba(pag.total > 25 && pag.vistas === 25 && pag.nav, t(`C3-01: «Acreditaciones» muestra 25 de ${pag.total} y la paginación del estándar`));
+    await pg.fill('#buscar', 'PD-2025');
+    await pg.waitForFunction(() => /coincid/.test(document.querySelector('[data-cuenta]').textContent));
+    const vistasBusqueda = await pg.locator('[data-filas] tr:not([hidden])').count();
+    await pg.reload();
+    await pg.waitForFunction(() => /coincid/.test(document.querySelector('[data-cuenta]').textContent));
+    comprueba(await pg.inputValue('#buscar') === 'PD-2025' && await pg.locator('[data-filas] tr:not([hidden])').count() === vistasBusqueda, t('C4-02: al recargar, la búsqueda y sus resultados siguen'));
+    const numero = await pg.getAttribute('[data-filas] tr:not([hidden])', 'data-numero');
+    await Promise.all([pg.waitForURL(/acreditacion\.html/), pg.click(`[data-filas] tr[data-numero="${numero}"] a`)]);
+    await Promise.all([pg.waitForURL(/acreditaciones\.html/), pg.click('[data-volver]')]);
+    await pg.waitForFunction(() => /coincid/.test(document.querySelector('[data-cuenta]').textContent));
+    comprueba(await pg.inputValue('#buscar') === 'PD-2025', t('C4-02: con «← Acreditaciones» desde la ficha, la búsqueda sigue'));
+    await pg.goBack();
+    await pg.goBack();
+    await pg.waitForFunction(() => /coincid|padrón/.test(document.querySelector('[data-cuenta]').textContent));
+    comprueba(await pg.inputValue('#buscar') === 'PD-2025', t('C4-02: con «Atrás», la búsqueda sigue'));
+    await pg.goto(BASE + 'revision.html');
+    await pg.goto(BASE + 'acreditaciones.html');
+    await pg.waitForFunction(() => /en el padrón/.test(document.querySelector('[data-cuenta]').textContent));
+    comprueba(await pg.inputValue('#buscar') === '', t('C4-02: si se llega de otra pantalla, empieza sin búsqueda'));
+
+    // B5-01: sin datos, un solo mensaje y ningún «No hay reposiciones» ni «Cargando»
+    for (const modo of ['caido', 'vacio']) {
+      await pg.route('**/datos/ficticios.json*', (r) => (modo === 'caido' ? r.abort() : r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })));
+      await pg.goto(BASE + 'acreditaciones.html');
+      await pg.waitForFunction(() => /No se pudieron cargar/.test(document.querySelector('main').innerText), null, { timeout: 8000 }).catch(() => {});
+      const vis = await pg.evaluate(() => document.querySelector('main').innerText);
+      comprueba(/No se pudieron cargar las reposiciones ni las acreditaciones/.test(vis) && !/No hay reposiciones|Cargando|Ninguna acreditación coincide/.test(vis),
+        t(`B5-01: con los datos ${modo === 'caido' ? 'caídos' : 'vacíos'}, «Acreditaciones» da un solo mensaje`));
+      await pg.unroute('**/datos/ficticios.json*');
+    }
     comprueba(errores.length === 0, t(`sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   } finally {
     await c.close();
@@ -7694,7 +8043,7 @@ async function perfilDirectivo(navegador) {
       await page.click('[data-resultados] .ficha .btn');
       await page.waitForSelector('[data-ficha]:not([hidden])');
       comprueba(/Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]')) && await page.getAttribute('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]', 'aria-current') === 'page'
-        && /Qué decirle:/.test(await texto26(page, '[data-ficha]')) && !(await page.$('[data-ficha] form, [data-ficha] .ficha-acciones')),
+        && /Solicitudes en curso/.test(await texto26(page, '[data-ficha]')) && !(await page.$('[data-ficha] form, [data-ficha] .ficha-acciones')),
         t(`${donde}: el directivo usa «Consultar un trámite» (busca y ve la ficha, sin acciones) con su perfil en la cabecera`));
       await revisaAxe(page, `${donde}, «Consultar un trámite» del directivo`);
       // Los grupos, sólo de lectura: la lista (en la página de Capacitación) y la ficha
@@ -7918,9 +8267,11 @@ async function escritorioB(navegador) {
     // lista de avisos por teléfono; queda la entrada «Consultar un trámite»
     ['bandeja', 'revision.html', '[data-filas] tr', ['[data-indicadores]', '[role="tablist"]', '#buscar', '.tabla-bandeja thead', '[data-filas] tr:first-child .btn'], 5.16],
     ['grupos · 1 El curso', 'grupos.html?curso=poda-nueva&paso=1', '#paso-curso:not([hidden])', PANEL, 4.517],
-    ['grupos · 2 La semana', 'grupos.html?curso=poda-nueva&paso=2', '#paso-semana:not([hidden]) .arm-semana', PANEL, 5.675],
-    ['grupos · 3 Quiénes van', 'grupos.html?curso=poda-nueva&paso=3', '#paso-personas:not([hidden]) .plan-persona', [...PANEL, '[data-panel-cupo]'], 5.224],
-    ['grupos · 4 Confirmar', 'grupos.html?curso=poda-nueva&paso=4', '#paso-confirmar:not([hidden]) [data-resumen] .datos', [...PANEL, '[data-panel-cupo]'], 5.161]
+    // 13/12/2026 (auditoría 2026-12-12, B2-02): los pasos 2 a 4 crecen un renglón en teléfono porque APD-G-2026-006 ya
+    // dice «Terminó el 09/10/2026 · falta cerrarlo» en lugar de «En curso · día 5 de 5» (antes 5.675, 5.224 y 5.161)
+    ['grupos · 2 La semana', 'grupos.html?curso=poda-nueva&paso=2', '#paso-semana:not([hidden]) .arm-semana', PANEL, 5.70],
+    ['grupos · 3 Quiénes van', 'grupos.html?curso=poda-nueva&paso=3', '#paso-personas:not([hidden]) .plan-persona', [...PANEL, '[data-panel-cupo]'], 5.24],
+    ['grupos · 4 Confirmar', 'grupos.html?curso=poda-nueva&paso=4', '#paso-confirmar:not([hidden]) [data-resumen] .datos', [...PANEL, '[data-panel-cupo]'], 5.18]
   ];
   for (const [w, h] of [[1366, 768], [1440, 900], [1920, 1080]]) {
     const ctx = await navegador.newContext({ viewport: { width: w, height: h }, locale: 'es-MX', timezoneId: ZONA });
@@ -8068,6 +8419,128 @@ const texto26 = async (page, sel) => ((await page.textContent(sel)) || '').repla
 /* «Consultar un trámite» (ventanilla.html): busca por CURP, nombre, folio o expediente; dice en qué va y qué sigue, de tú y
    con lo de «Mis trámites»; sin cuentas asistidas, avisos por teléfono ni carga por el personal. Y que las piezas del
    registro asistido ya no están. */
+/* ── Cifras de grupos (auditoría 2026-12-12, bloque 3; SOLO=cifras) ──
+   B2-01: una fecha sin hora («2026-09-30») se leía como medianoche UTC y la espera contaba un día menos; con 14, 15 y 16
+   días exactos la pantalla debe decir lo mismo que la base (la alerta de dias_alerta_espera empieza en 15).
+   B2-02: «Grupos», «Capacitación» y la ficha dicen lo mismo de cada grupo confirmado o en curso, según la fecha. */
+async function cifrasGrupos(navegador) {
+  const t = (m) => `[cifras de grupos] ${m}`;
+  for (const zona of [ZONA, 'UTC']) {
+    const c2 = await navegador.newContext({ timezoneId: zona, locale: 'es-MX', viewport: { width: 1280, height: 900 } });
+    const pg = await c2.newPage();
+    const errores = [];
+    pg.on('pageerror', (e) => errores.push(String(e)));
+    await pg.goto(BASE + 'grupos.html');
+    await pg.waitForFunction(() => window.APD_PERSONAL && window.APD);
+    const r = await pg.evaluate(() => ['2026-09-30', '2026-09-29', '2026-09-28', '2026-10-14', '2026-09-30T07:00:00Z', '2026-09-30T23:30:00-06:00']
+      .map((d) => APD_PERSONAL.espera(d, '2026-10-14').n));
+    comprueba(JSON.stringify(r) === JSON.stringify([14, 15, 16, 0, 14, 14]),
+      t(`${zona}: 14, 15 y 16 días exactos al 14/10 (fecha sin hora) y la fecha con hora en la de la Ciudad (${r.join(', ')})`));
+    comprueba(errores.length === 0, t(`${zona}: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+    await c2.close();
+  }
+  // Las personas en espera con 14, 15 y 16 días (lista desde el 30, 29 y 28/09, por la mañana; corte 14/10): la alerta
+  // del paso 1 y la fila de la espera cuentan lo mismo que la base (bandeja_demanda.dias_espera)
+  const borde = JSON.parse(JSON.stringify(datos));
+  const enEspera = borde.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva')
+    .sort((a, b) => a.folio.localeCompare(b.folio));
+  comprueba(enEspera.length >= 3, t(`hay al menos 3 personas en espera de poda de primera vez (${enEspera.length})`));
+  if (enEspera.length >= 3) {
+    // Las demás, recientes, para que la alerta cuente sólo a estas
+    enEspera.forEach((s) => { s.lista_para_curso_en = s.estado_desde = '2026-10-13T10:30:00-06:00'; });
+    ['2026-09-30', '2026-09-29', '2026-09-28'].forEach((f, k) => { enEspera[k].lista_para_curso_en = enEspera[k].estado_desde = `${f}T10:30:00-06:00`; });
+    for (const zona of [ZONA, 'UTC']) {
+      const c3 = await navegador.newContext({ timezoneId: zona, viewport: { width: 1280, height: 900 } });
+      await c3.route('**/datos/ficticios.json*', (x) => x.fulfill({ body: JSON.stringify(borde), contentType: 'application/json' }));
+      const p3 = await c3.newPage();
+      await p3.goto(BASE + 'grupos.html');
+      await listoGrupos(p3);
+      const cuenta = await p3.evaluate(async (folios) => {
+        const d = await APD.cargar();
+        const l = APD_PERSONAL.enEspera(d, 'poda', 'nueva');
+        return folios.map((f) => { const x = l.find((y) => y.s.folio === f); return x ? [x.dias, x.prioritaria] : null; });
+      }, enEspera.slice(0, 3).map((s) => s.folio));
+      const alerta = ((await p3.textContent('[data-espera-curso="poda-nueva"]')) || '').replace(/\s+/g, ' ');
+      comprueba(JSON.stringify(cuenta) === JSON.stringify([[14, false], [15, true], [16, true]]) && /2 esperan 15 días o más/.test(alerta),
+        t(`${zona}: espera de grupo con 14 días sin alerta; con 15 y 16, prioritarias, y el paso 1 cuenta 2 (${JSON.stringify(cuenta)}; «${alerta}»)`));
+      await c3.close();
+    }
+  }
+  // La situación de los grupos: APD-G-2026-006 (del 5 al 9/10) sigue «en curso» el 14/10; APD-G-2026-004, confirmado
+  // para empezar el 14/10 (su primer día) y, en otra prueba, el 12/10 (ya debió empezar)
+  for (const [inicio004, esperado004, falta004] of [['2026-10-14', /Confirmado · empieza hoy/, /—/], ['2026-10-12', /Confirmado · no inició/, /Iniciarlo o cancelarlo/]]) {
+    const v = JSON.parse(JSON.stringify(datos));
+    Object.assign(v.grupo.find((g) => g.folio === 'APD-G-2026-004'), { estado: 'confirmado', fecha_inicio: inicio004, hora_entrada: '09:00:00', instructor: 'instructor2.ficticio' });
+    const c4 = await navegador.newContext({ timezoneId: ZONA, viewport: { width: 1280, height: 900 } });
+    await c4.route('**/datos/ficticios.json*', (x) => x.fulfill({ body: JSON.stringify(v), contentType: 'application/json' }));
+    const p4 = await c4.newPage();
+    const errores = [];
+    p4.on('pageerror', (e) => errores.push(String(e)));
+    p4.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    const limpio = async (sel) => ((await p4.textContent(sel)) || '').replace(/\s+/g, ' ').trim();
+    await p4.goto(BASE + 'grupos.html?curso=poda-nueva');
+    await listoGrupos(p4);
+    await aProgramados(p4);
+    const g006 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-006"]');
+    const g004 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-004"]');
+    const g003 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-003"]');
+    await p4.goto(BASE + 'capacitacion.html');
+    await p4.waitForSelector('[data-confirmados] tbody tr');
+    const k006 = await limpio('[data-confirmados] tr[data-grupo="APD-G-2026-006"]');
+    const k004 = await limpio('[data-confirmados] tr[data-grupo="APD-G-2026-004"]');
+    const k003 = await limpio('[data-confirmados] tr[data-grupo="APD-G-2026-003"]');
+    await p4.goto(BASE + 'grupo.html?folio=APD-G-2026-006&perfil=capacitacion');
+    await p4.waitForFunction(() => document.querySelector('[data-situacion]') && document.querySelector('[data-situacion]').textContent.trim());
+    const f006 = await limpio('[data-situacion]');
+    await p4.goto(BASE + 'grupo.html?folio=APD-G-2026-004&perfil=revision');
+    await p4.waitForFunction(() => document.querySelector('[data-situacion]') && document.querySelector('[data-situacion]').textContent.trim());
+    const f004 = await limpio('[data-situacion]');
+    const cuerpo004 = await limpio('main');
+    const termino = /Terminó el 09\/10\/2026 · falta cerrarlo/;
+    comprueba([g006, k006, f006].every((x) => termino.test(x) && !/día 5 de 5/.test(x)),
+      t(`${inicio004}: APD-G-2026-006 dice «Terminó el 09/10/2026 · falta cerrarlo» en «Grupos», «Capacitación» y su ficha («${f006}»)`));
+    comprueba([g003, k003].every((x) => /En curso · día 3 de 5/.test(x)), t(`${inicio004}: APD-G-2026-003 (desde el 12/10) dice «En curso · día 3 de 5» en las dos tablas`));
+    comprueba([g004, k004, f004].every((x) => esperado004.test(x)) && falta004.test(g004) && !/Otra semana/.test(g004),
+      t(`${inicio004}: APD-G-2026-004 confirmado dice lo mismo en las tres pantallas («${f004}»; en «Grupos»: «${g004}»)`));
+    comprueba(!/El curso ya empezó/.test(cuerpo004) && /ya no recibe personas: las recibió hasta el 13\/10\/2026|ya no recibe personas: las recibió hasta el 11\/10\/2026/.test(cuerpo004),
+      t(`${inicio004}: la ficha del confirmado dice hasta cuándo recibió personas, no «El curso ya empezó»`));
+    comprueba(errores.length === 0, t(`${inicio004}: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+    await c4.close();
+  }
+}
+/* ── Reglas de la base en la versión de prueba (auditoría 2026-12-12, bloque 4; SOLO=reglas4) ──
+   E2-04: la renovación de una acreditación cancelada no se emite, y la verificación pública no la muestra «Vigente». */
+async function reglasNavegador(navegador) {
+  const t = (m) => `[reglas en el navegador] ${m}`;
+  const v = JSON.parse(JSON.stringify(datos));
+  const s = v.solicitud.find((x) => x.modalidad === 'renovacion' && x.estado === 'lista_para_curso' && x.acreditacion_anterior_id
+    && ['vigente', 'por_vencer'].includes(v.estado_acreditacion[(v.acreditacion.find((a) => a.id === x.acreditacion_anterior_id) || {}).numero]));
+  const anterior = s && v.acreditacion.find((a) => a.id === s.acreditacion_anterior_id);
+  comprueba(Boolean(s && anterior), t(`hay una renovación con su acreditación anterior vigente (${s && s.folio}, ${anterior && anterior.numero})`));
+  if (!s || !anterior) return;
+  s.estado = 'aprobada';
+  const c = await navegador.newContext({ timezoneId: ZONA, viewport: { width: 1280, height: 900 } });
+  await c.route('**/datos/ficticios.json*', (x) => x.fulfill({ body: JSON.stringify(v), contentType: 'application/json' }));
+  const pg = await c.newPage();
+  const errores = [];
+  pg.on('pageerror', (e) => errores.push(String(e)));
+  await pg.goto(BASE + 'verificar.html');
+  await pg.waitForFunction(() => window.APD && window.APD_ARCHIVOS_PRUEBA);
+  const r = await pg.evaluate(async ([folio, numero]) => {
+    const A = window.APD_ARCHIVOS_PRUEBA;
+    A.guardaEventoAcreditacion({ tipo: 'cancelar', numero, motivo: 'Motivo de la prueba automática.', fundamento: '[Art. __, fracc. __]', perfil: 'instructor', por: 'instructor.ficticio', en: '2026-12-13T10:00:00.000Z' });
+    A.guardaEventoAcreditacion({ tipo: 'emitida', folio, por: 'emision.prueba', en: '2026-12-13T10:05:00.000Z' });
+    const d = await APD.cargar();
+    const sol = d.solicitud.find((x) => x.folio === folio);
+    const nuevas = d.acreditacion.filter((a) => a.solicitud_id === sol.id);
+    return { estado: sol.estado, emitidas: nuevas.length, anterior: d.estado_acreditacion[numero],
+      vigentesNuevas: d.verificacion_publica.filter((x) => x.situacion === 'Vigente' && nuevas.some((a) => a.numero === x.numero)).length };
+  }, [s.folio, anterior.numero]);
+  comprueba(r.anterior === 'cancelada' && r.emitidas === 0 && r.vigentesNuevas === 0 && r.estado !== 'acreditada',
+    t(`E2-04: cancelada la anterior, la renovación aprobada no se emite ni aparece vigente en la verificación (${JSON.stringify(r)})`));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+  await c.close();
+}
 async function consultaTramite(navegador) {
   const t = (m) => `[consultar un trámite] ${m}`;
   const revisaAxe = revisaAxe26(t);
@@ -8075,6 +8548,11 @@ async function consultaTramite(navegador) {
   const sObs = datos.solicitud.find((s) => s.solicitante_id === conObsP.id && s.estado === 'con_observaciones');
   const conCitaP = datos.solicitante.find((p) => datos.solicitud.some((s) => s.solicitante_id === p.id && s.estado === 'validada_en_linea' && citaSencilla(s)));
   const migrada = datos.solicitante.find((p) => p.estado === 'sin_activar');
+  // Auditoría 2026-12-12: una credencial ya entregada, una acreditación del registro anterior sin solicitudes y cuántas
+  // personas tienen «EJEMPLO» en el nombre (recálculo propio, sin el código de la pantalla)
+  const entregada = datos.acreditacion.find((a) => a.entregada_en && a.estado !== 'cancelada' && a.origen !== 'kobo');
+  const kobo = datos.acreditacion.find((a) => a.origen === 'kobo' && a.estado !== 'cancelada' && !datos.solicitud.some((s) => s.solicitante_id === a.solicitante_id));
+  const muchos = datos.solicitante.filter((p) => [p.nombre, p.primer_apellido, p.segundo_apellido].join(' ').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes('EJEMPLO')).length;
   comprueba(Boolean(conObsP && sObs && conCitaP && migrada) && !datos.solicitante.some((p) => 'registro_asistido_en' in p || 'activada_en' in p)
     && !('aviso_telefono' in datos) && !datos.solicitud.some((s) => 'capturada_por' in s) && datos.solicitante.every((p) => p.correo),
     t('los ficticios ya no traen cuentas asistidas, avisos por teléfono ni solicitudes capturadas por el personal; toda cuenta tiene correo'));
@@ -8103,8 +8581,8 @@ async function consultaTramite(navegador) {
       await page.click('[data-resultados] .ficha .btn');
       await page.waitForSelector('[data-ficha]:not([hidden])');
       const f = await texto26(page, '[data-ficha]');
-      comprueba(/Cuenta en línea/.test(f) && /Qué decirle:/.test(f) && /Corrígelos en línea, en «Mis trámites», y vuelve a enviar tu solicitud/.test(f) && f.includes(conObsP.correo),
-        t(`${donde}: la ficha dice qué falta y que se corrige en línea, en «Mis trámites» (de tú), con el correo de la persona`));
+      comprueba(/Cuenta en línea/.test(f) && /Acreditaciones/.test(f) && /Solicitudes en curso/.test(f) && /Corrige/.test(f) && f.includes(conObsP.correo),
+        t(`${donde}: la ficha trae sus acreditaciones y sus solicitudes con la tarjeta de «Mis trámites» (qué corregir, de tú) y el correo de la persona`));
       comprueba(!/teléfono pendiente|avisos? por teléfono|Registro asistido|en el Vivero/i.test(f) && !(await page.$('[data-ficha] a[href*="asistida"], [data-ficha] .ficha-acciones')),
         t(`${donde}: sin avisos por teléfono, sin «registro asistido» y sin acciones para cargar por la persona`));
       comprueba(await page.evaluate(() => document.activeElement && document.activeElement.matches('[data-ficha-nombre]')), t(`${donde}: «Ver su trámite» lleva el foco al nombre de la persona`));
@@ -8113,7 +8591,36 @@ async function consultaTramite(navegador) {
       // Con cita y del registro anterior
       await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(conCitaP.id)}`);
       await page.waitForSelector('[data-ficha]:not([hidden])');
-      comprueba(/Tu cita de cotejo es el/.test(await texto26(page, '[data-ficha-tramites]')), t(`${donde}: con su cita, dice cuándo es y qué llevar`));
+      comprueba(/Cita de cotejo/.test(await texto26(page, '[data-ficha-tramites]')), t(`${donde}: con su cita, dice cuándo es y qué llevar`));
+      // Lo mismo que «Mis trámites» (auditoría 2026-12-12, C1-01 y C1-02): la credencial ya entregada no se manda a recoger y
+      // la acreditación del registro anterior se ve, aunque no tenga solicitudes
+      if (entregada) {
+        await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(entregada.solicitante_id)}`);
+        await page.waitForSelector('[data-ficha]:not([hidden])');
+        const fe = await texto26(page, '[data-ficha-tramites]');
+        comprueba(/Recogiste tu credencial/.test(fe) && !/Recoge tu credencial en persona/.test(fe) && /Vigente|Por vencer|Vencida/.test(fe),
+          t(`${donde}: con la credencial ya entregada dice «Recogiste tu credencial» y muestra su acreditación (C1-01)`));
+      }
+      await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(kobo.solicitante_id)}`);
+      await page.waitForSelector('[data-ficha]:not([hidden])');
+      const fk = await texto26(page, '[data-ficha-tramites]');
+      comprueba(fk.includes(kobo.numero) && /Registro anterior de la Secretaría/.test(fk) && !/No tiene solicitudes\./.test(fk) && !(await page.$('[data-ficha] .ficha-acciones, [data-ficha] a.btn, [data-ficha] button')),
+        t(`${donde}: la acreditación del registro anterior se ve en la ficha, sin los botones de la persona (C1-02)`));
+      // La búsqueda dice cuántas coinciden aunque se muestren 10 (C1-03), y se conserva al recargar sin ir en la dirección (C4-02, F2-02)
+      await page.goto(BASE + 'ventanilla.html');
+      await page.fill('#buscar', 'EJEMPLO');
+      await page.waitForFunction(() => /coinciden|encontrad/.test(document.querySelector('[data-cuenta]').textContent));
+      const cuenta = await texto26(page, '[data-cuenta]');
+      const n = Number((cuenta.match(/^(\d+) personas coinciden; se muestran las primeras 10\./) || [])[1]);
+      comprueba(n === muchos && await page.locator('[data-resultados] > li').count() === 10 && /APD-S-|Sin solicitudes/.test(await texto26(page, '[data-resultados]')),
+        t(`${donde}: «EJEMPLO» dice que coinciden ${muchos} y muestra 10, con folio y estado (C1-03; dice «${cuenta}»)`));
+      await page.click('[data-resultados] .ficha .btn');
+      await page.waitForSelector('[data-ficha]:not([hidden])');
+      const nombreAbierto = await texto26(page, '[data-ficha-nombre]');
+      await page.reload();
+      await page.waitForSelector('[data-ficha]:not([hidden])');
+      comprueba(await page.inputValue('#buscar') === 'EJEMPLO' && await texto26(page, '[data-ficha-nombre]') === nombreAbierto && !/buscar=|EJEMPLO/i.test(page.url()) && /persona=/.test(page.url()),
+        t(`${donde}: al recargar siguen la búsqueda y la persona abierta; la búsqueda no va en la dirección (C4-02, F2-02)`));
       await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(migrada.id)}`);
       await page.waitForSelector('[data-ficha]:not([hidden])');
       comprueba(/Registro anterior · sin cuenta en línea/.test(await texto26(page, '[data-ficha-datos]')), t(`${donde}: la persona del registro anterior sin activar se dice así`));
@@ -8242,6 +8749,110 @@ async function ajustesEquipo(navegador) {
       await c.close();
     }
   });
+}
+
+/* ── Bloque 7 de la corrección de la auditoría del 12/12/2026 (SOLO=bloque7) ──
+   F2-01: lo que llega en la dirección sólo se repite en pantalla si tiene forma de folio o número; un texto libre no.
+   E3-02: con el reloj del equipo atrasado, la revisión se registra (antes: «otra revisión al mismo tiempo»). */
+async function bloque7(navegador) {
+  const t = (m) => `[bloque 7] ${m}`;
+  const FALSO = 'Su cuenta fue suspendida llame al 5500000000';
+  const q = encodeURIComponent(FALSO);
+  const conAcred = datos.acreditacion.find((a) => a.solicitante_id && datos.solicitante.some((p) => p.id === a.solicitante_id));
+  const casos = [
+    [`reposicion.html?numero=${q}`, conAcred.solicitante_id],
+    [`acreditacion.html?numero=${q}&perfil=instructor`, null],
+    [`asistencia.html?folio=${q}`, null],
+    [`aplicar.html?folio=${q}`, null]
+  ];
+  for (const [url, sesion] of casos) {
+    const { c, page, errores } = await contexto26(navegador, 390, 844, sesion);
+    try {
+      await page.goto(BASE + url);
+      await page.waitForFunction(() => /no trae un (número|folio)/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      const cuerpo = await page.evaluate(() => document.body.innerText);
+      comprueba(!cuerpo.includes(FALSO) && /no trae un (número|folio)/.test(cuerpo), t(`${url.split('?')[0]}: un texto libre en la dirección no se repite en pantalla (F2-01)`));
+      comprueba(errores.length === 0, t(`${url.split('?')[0]}: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+  // Un folio con su forma sí se repite (se sigue diciendo cuál no se encontró)
+  {
+    const { c, page } = await contexto26(navegador, 390, 844);
+    try {
+      await page.goto(BASE + 'aplicar.html?folio=APD-G-2099-999');
+      await page.waitForFunction(() => /APD-G-2099-999/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      comprueba(/No hay un grupo con el folio APD-G-2099-999/.test(await page.evaluate(() => document.body.innerText)), t('aplicar: un folio con su forma sí se nombra («No hay un grupo con el folio …»)'));
+    } finally { await c.close(); }
+  }
+  // B1-01: el botón fijo «Menú de pruebas» no tapa ningún paso visible de la barra (zoom de 200 % y tableta de 768 px)
+  {
+    const dict = datos.solicitud.find((x) => x.estado === 'enviada' && x.tipo_acreditacion === 'dictaminador');
+    for (const [donde, vista, ruta] of [['cuenta a zoom 200 %', { viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 }, 'cuenta.html'],
+      ['revisar (10 pasos) a 768 px', { viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true }, `revisar.html?folio=${dict.folio}`]]) {
+      const c = await navegador.newContext(Object.assign({ timezoneId: ZONA, locale: 'es-MX', reducedMotion: 'reduce' }, vista));
+      const page = await c.newPage();
+      try {
+        await page.goto(BASE + ruta);
+        await page.waitForSelector('.menu-pruebas-boton');
+        await page.waitForSelector('.pasos-btn');
+        await page.waitForTimeout(300);
+        const tapa = await page.evaluate(() => {
+          const m = document.querySelector('.menu-pruebas-boton').getBoundingClientRect();
+          const lista = document.querySelector('ol.pasos');
+          const recorta = getComputedStyle(lista).overflowX !== 'visible';
+          const ol = recorta ? lista.getBoundingClientRect() : { left: -Infinity, right: Infinity };
+          return [...document.querySelectorAll('.pasos-btn')].filter((b) => b.offsetParent).map((b) => {
+            const r = b.getBoundingClientRect();
+            const izq = Math.max(r.left, ol.left); const der = Math.min(r.right, ol.right);   // lo que se ve dentro de la barra
+            return der > izq && der > m.left && izq < m.right && r.bottom > m.top && r.top < m.bottom ? b.textContent.trim().slice(0, 30) : null;
+          }).filter(Boolean);
+        });
+        comprueba(tapa.length === 0, t(`${donde}: el botón «Menú de pruebas» no tapa ningún paso visible (B1-01)${tapa.length ? `: tapa ${tapa.join(', ')}` : ''}`));
+      } finally { await c.close(); }
+    }
+  }
+  // E3-02: la persona envía con el reloj al día; después el reloj del equipo se atrasa (01/09/2026, antes del envío) y la
+  // revisora valida con cita (guion reloj-cambiado.mjs de la auditoría)
+  {
+    const { c, page, errores } = await contexto26(navegador, 1280, 900);
+    try {
+      await page.clock.install({ time: new Date('2026-12-12T12:00:00-06:00') });
+      await page.clock.resume();
+      await page.goto(BASE + 'entrar.html'); await page.fill('#curp', 'MUFF950802HNESCB08'); await page.fill('#contrasena', CONTRASENA);
+      await page.click('[data-accion="enviar"]'); await page.waitForURL(/tramites\.html/);
+      const visible = '#formulario section[data-paso]:not([hidden])';
+      await page.goto(BASE + 'solicitud.html?tipo=poda');
+      await page.waitForFunction(() => document.getElementById('tramite').value === 'poda_nueva');
+      await page.check('input[name="adscrito"][value="no"]', { force: true }); await page.selectOption('#nivel_estudios', 'preparatoria');
+      await page.click(`${visible} [data-accion="siguiente"]`);
+      for (const k of ['curp', 'constancia_situacion_fiscal', 'identificacion_oficial', 'comprobante_domicilio']) {
+        const campo = `doc_poda_nueva_${k}`;
+        await page.setInputFiles(`[data-campo="${campo}"] [data-archivos] > input[type="file"]`, join(raiz, 'verificacion/lector/escaneado.pdf'));
+        await page.waitForSelector(`[data-campo="${campo}"] .lista-arch li[data-estado="listo"]`);
+      }
+      await page.click(`${visible} [data-accion="siguiente"]`);
+      for (const n of ['protesta', 'aviso']) if (await page.$(`input[name="${n}"]`)) await page.check(`input[name="${n}"]`, { force: true });
+      await page.click('[data-accion="enviar"]'); await page.waitForSelector('[data-acuse]:not([hidden])', { timeout: 15000 });
+      const sol = { folio: ((await page.textContent('[data-acuse-folio]')) || '').trim() };
+      await page.clock.setSystemTime(new Date('2026-09-01T10:00:00-06:00'));
+      await page.goto(BASE + `revisar.html?folio=${sol.folio}`);
+      await page.waitForSelector('#formulario:not([hidden])');
+      await aceptaTodos(page);
+      await page.waitForSelector('#cita_fecha', { state: 'visible' });
+      const dia = await page.getAttribute('[data-campo="cita_fecha"]', 'data-min');
+      await page.fill('#cita_fecha', dia.split('-').reverse().join('/'));
+      if (await page.$('#cita_hora')) await page.selectOption('#cita_hora', { index: 1 }).catch(() => null);
+      await page.evaluate(() => { const b = document.querySelector('#formulario [data-accion="enviar"]'); const i = FormKit.pasos.elementos.findIndex((p) => p.contains(b)); if (i >= 0) FormKit.pasos.ir(i); });
+      await page.click('#formulario [data-accion="enviar"]');
+      await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden]), .aviso-error, [role="alert"]', { timeout: 8000 }).catch(() => null);
+      await page.waitForTimeout(600);
+      const quedo = await page.evaluate(async (f) => { const d = await APD.cargar(); const s = d.solicitud.find((x) => x.folio === f); return { estado: s.estado, revisiones: d.revision.filter((r) => r.solicitud_id === s.id).length }; }, sol.folio);
+      const msj = await page.evaluate(() => document.body.innerText);
+      comprueba(quedo.estado === 'validada_en_linea' && quedo.revisiones >= 1 && !/al mismo tiempo/.test(msj),
+        t(`reloj atrasado: la revisión se registra y no se culpa a «otra revisión al mismo tiempo» (E3-02; queda ${quedo.estado}, ${quedo.revisiones} revisión)`));
+      comprueba(errores.length === 0, t(`reloj atrasado: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
 }
 
 /* ── Escritorio, lo común de las partes A, B y C (integración del 25/10/2026; SOLO=escritorio) ──
@@ -8998,13 +9609,24 @@ try {
   // Ajustes del equipo, 25/10/2026: grupo propio sólo de gobierno, perfil Capacitación y dos oportunidades para corregir
   if (toca('ajustes25')) await parte('ajustes del equipo 25/10', () => ajustes25(navegador));
   // Recorrido del trámite paso a paso, los 14 pasos (decisión de Liber del 12/12/2026)
+  // Auditoría del 12/12/2026, bloque 6: grupos simultáneos, «Acreditaciones» paginada, búsqueda que vuelve y sin datos
+  if (toca('bloque6')) {
+    await parte('bloque 6 en teléfono', () => bloque6(navegador, 390, 844));
+    await parte('bloque 6 en escritorio', () => bloque6(navegador, 1280, 900));
+  }
   if (toca('recorrido')) {
     await parte('recorrido en teléfono', () => recorridoTramite(navegador, 390, 844));
     await parte('recorrido en escritorio', () => recorridoTramite(navegador, 1280, 900));
+    await parte('recorrido: arreglos de la auditoría del 12/12 en teléfono', () => recorridoArreglos(navegador, 390, 844));
+    await parte('recorrido: arreglos de la auditoría del 12/12 en escritorio', () => recorridoArreglos(navegador, 1280, 900));
   }
   // Decisiones de Liber del 26/10/2026: sin registro asistido («Consultar un trámite»), letreros de ayuda, perfil
   // «Directivo» y la cita de cotejo dentro de 20 días hábiles
   if (toca('consulta')) await parte('consultar un trámite', () => consultaTramite(navegador));
+  // Auditoría 2026-12-12, bloque 3: días de espera en los umbrales y la situación de los grupos según la fecha
+  if (toca('cifras')) await parte('cifras de grupos', () => cifrasGrupos(navegador));
+  // Auditoría 2026-12-12, bloque 4: la versión de prueba rechaza lo mismo que la base
+  if (toca('reglas4')) await parte('reglas de la base en el navegador', () => reglasNavegador(navegador));
   if (toca('ayuda')) await parte('letreros de ayuda', () => letrerosAyuda(navegador));
   if (toca('directivo')) await parte('perfil directivo', () => perfilDirectivo(navegador));
   if (toca('cita20')) await parte('cita en 20 días hábiles', () => citaVeinteDias(navegador));
@@ -9016,6 +9638,8 @@ try {
   if (toca('escritorio-b')) await parte('escritorio, parte B', () => escritorioB(navegador));
   // Acomodo de escritorio, parte C (25/10/2026): asistencia, aplicar el examen y ficha del grupo desde 1024 px
   if (toca('escritorio-c')) await parte('escritorio C', () => escritorioC(navegador));
+  // Corrección de la auditoría del 12/12/2026, bloque 7: texto libre en la dirección y reloj atrasado
+  if (toca('bloque7')) await parte('bloque 7 de la auditoría', () => bloque7(navegador));
   if (toca('accesibilidad')) {
     await parte('accesibilidad en teléfono', () => accesibilidad(navegador, 390, 844));
     await parte('accesibilidad en escritorio', () => accesibilidad(navegador, 1280, 900));

@@ -63,6 +63,26 @@ for (const [archivo, req, leido, alertas, senales] of CASOS) {
   if (!ok) fallas++;
   console.log(`${ok ? 'bien ' : 'FALLA'} datos de la factura: RFC ${d.rfc}, C.P. ${d.codigo_postal}, régimen «${d.regimenes.join('; ')}», emitida ${d.emitida}`);
 }
+// E3-03 (auditoría del 12/12): una fecha que no existe (mes 13) no se toma como fecha de emisión
+{
+  const { texto, info } = await lee('constancia-coincide.pdf');
+  const malo = texto.replace(/(Cadena Original Sello:\s*\|\|)\d{4}\/\d{2}\/\d{2}/, '$12026/13/14');
+  const d = L.revisa('constancia_situacion_fiscal', malo, info, persona, HOY).datos;
+  const ok = malo !== texto && d.emitida !== '2026-13-14' && !/-13-/.test(String(d.emitida));
+  if (!ok) fallas++;
+  console.log(`${ok ? 'bien ' : 'FALLA'} fecha con mes 13 en el sello: no se toma como fecha (emitida ${d.emitida})`);
+}
+// C5-02 (auditoría del 12/12): las fechas que escribe el lector, en las formas decididas (herramientas/formatos-fecha.mjs)
+{
+  const { fueraDeLoDecidido } = await import(pathToFileURL(join(raiz, 'herramientas/formatos-fecha.mjs')).href);
+  const { texto, info } = await lee('constancia-vieja.pdf');
+  const r = L.revisa('constancia_situacion_fiscal', texto, info, persona, HOY);
+  const renglones = r.alertas.flatMap((a) => [a.persona, a.personal]).filter(Boolean).map((t) => ({ texto: t }));
+  const malas = fueraDeLoDecidido(renglones);
+  const ok = renglones.length >= 2 && malas.length === 0;
+  if (!ok) fallas++;
+  console.log(`${ok ? 'bien ' : 'FALLA'} fechas del lector en las formas decididas${malas.length ? `: ${malas.map((m) => m.forma).join(', ')}` : ''}`);
+}
 // Reglas puras
 for (const [c, esperado] of [[persona.curp, true], [persona.curp.slice(0, 17) + ((Number(persona.curp[17]) + 1) % 10), false]]) {
   const ok = L.curpConDigitoValido(c) === esperado;

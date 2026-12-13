@@ -120,8 +120,10 @@ for (const vista of Object.keys(VISTAS)) {
 
 /* Pasada general: ningún control deshabilitado a la vista. Excepciones: los días del calendario de «Grupos» y sus flechas
    en el primer o último mes (un calendario necesita la cuadrícula completa; el motivo va en el nombre de cada día), y los
-   botones ocupados mientras guardan (decisión del 19/10/2026), que aquí no se presionan. */
-const EXCEPCION = '.arm-dia-curso, .arm-semana, [data-mes], [data-flechas]';
+   botones ocupados mientras guardan (decisión del 19/10/2026), que aquí no se presionan. También «Anterior» y «Siguiente»
+   de la paginación del estándar (módulo paginacion) en la primera o la última página: es del componente compartido, no
+   se parcha en la copia (auditoría 2026-12-12, C3-01; se anota para el equipo del estándar). */
+const EXCEPCION = '.arm-dia-curso, .arm-semana, [data-mes], [data-flechas], .paginacion';
 const pasada = ['index.html', 'cuenta.html', 'entrar.html', 'verificar.html', 'examen.html', 'aplicar.html', 'revision.html', 'citas.html', 'grupos.html',
   'asistencia.html', 'material.html', 'material-personal.html', 'acreditaciones.html', 'capacitacion.html', 'ventanilla.html',
   ...datos.grupo.filter((g) => g.estado !== 'cancelado').map((g) => `grupo.html?folio=${g.folio}&perfil=capacitacion`)];

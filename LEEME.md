@@ -63,25 +63,28 @@ PGHOST=... PGPORT=... PGUSER=... npm run probar-base   # base desechable: instal
 ```
 
 `probar-base` se niega a correr sobre una base cuyo nombre no contenga «prueba», y se detiene en el primer
-paso que falle. Los resultados de la última corrida de cada prueba están en la bitácora, bloque 50 y siguientes.
+paso que falle. Los resultados de la última corrida de cada prueba están en la bitácora, bloque 50 y siguientes (la más reciente, en el
+último bloque que anota una corrida completa).
 
 ## Cómo se construye y se prueba el sitio
 
 Requiere un clon de `SedemaOficina/estandares-sia` junto a este repositorio (el Estándar de formularios del SIA 1.5.1
-vive en su carpeta `formularios/`) y `npm install` (Playwright para las pruebas). `git clone --depth 1` baja la versión
-más reciente del estándar, no una fija: hay que comprobar que la primera versión de `formularios/CHANGELOG.md` sea la
-1.5.1 (`construir-sitio` la anota en `sitio/formkit/LEEME.md`). Playwright necesita su navegador:
+vive en su carpeta `formularios/`) y `npm install` (Playwright para las pruebas). Se clona la etiqueta
+`formularios-v1.5.1`, la misma que usa GitHub: la rama principal del estándar ya va en otra versión (1.8.0 el
+02/12/2026) y con ella el sitio saldría distinto. `construir-sitio` anota la versión en `sitio/formkit/LEEME.md`. Playwright necesita su navegador:
 `npx playwright install chromium`, o `CHROMIUM=<ruta a un Chromium>` en cada prueba. `npm run textos` requiere Python
 con `openpyxl`.
 
 ```sh
-git clone --depth 1 https://github.com/SedemaOficina/estandares-sia ../estandares-sia
+git clone --branch formularios-v1.5.1 --depth 1 https://github.com/SedemaOficina/estandares-sia ../estandares-sia
 npm run construir-sitio -- ../estandares-sia/formularios   # copia el estándar, la versión, los ficticios y genera los documentos
 npm run probar-esquemas -- ../estandares-sia/formularios   # esquemas del servidor y su validación con validar.mjs
 AXE=../estandares-sia/formularios/vendor/axe-core/axe.min.js npm run probar-sitio   # sirve sitio/ en el puerto 8765 mientras dura (herramientas/con-servidor.sh); teléfono y escritorio, consola, accesibilidad, capturas
 AXE=../estandares-sia/formularios/vendor/axe-core/axe.min.js npm run probar-examen  # examen en línea: aplicar.html y examen.html, de punta a punta
 npm run auditar                                     # todas las pantallas en teléfono y escritorio: consola, enlaces, encimados, objetivos táctiles, botones
 npm run volumen                                     # pantallas del personal con volumen real (sitio servido)
+npm run probar-lector                               # lectura automática de la CURP y de la constancia (reglas y en el sitio)
+npm run probar-revelado                             # revelado progresivo: nada condicional a la vista antes de tiempo, nada deshabilitado
 npm run verificar-esquema                           # tablas y modelo de datos generados al día con db/esquema.json
 npm run pendientes -- --verificar                   # documentos generados de pendientes al día
 bash herramientas/publicar-sitio.sh                 # gh-pages = sitio/ (después del commit en main)
@@ -91,7 +94,7 @@ node herramientas/construir-artefacto.mjs <carpeta> # la misma versión de prueb
 Cada push y cada PR corren solos en GitHub (`.github/workflows/pruebas.yml`, pestaña «Actions»): la base en un
 PostgreSQL 16 desechable (`probar-base`, y que los ficticios regenerados sean los guardados), y el sitio con el
 estándar 1.5.1 (que `sitio/` sea lo que construye el generador, pendientes y esquemas al día, `probar-sitio` con axe,
-`probar-examen` y `probar-volumen`). Si algo falla, el commit o el PR queda en rojo. No publica: la publicación sigue
+`probar-lector`, `probar-examen`, `probar-volumen` y `probar-revelado`). Si algo falla, el commit o el PR queda en rojo. No publica: la publicación sigue
 siendo `publicar-sitio.sh`, a mano. Las baterías anotan cada falla y siguen; una parte que se detiene cuenta como falla.
 
 ## Lo que este proyecto toca del SIA
@@ -102,7 +105,7 @@ siendo `publicar-sitio.sh`, a mano. Las baterías anotan cada falla y siguen; un
 
 ## Datos ficticios
 
-Unas 60 personas, solicitudes en todos los estados, 6 grupos (concluido, en curso, en integración —uno con fecha
+80 personas, solicitudes en todos los estados, 6 grupos (concluido, en curso, en integración —uno con fecha
 propuesta— y cancelado), una persona para cada caso del menú de pruebas, citas de cotejo en cada situación, acreditaciones en todas las situaciones de vigencia y los tres documentos del
 material de estudio (`datos/ficticios.json`).
 Nombres con apellidos de prueba («Ejemplo», «Muestra», «Prueba», «Ficticio», «Simulado», «Modelo»);

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="formkit/css/base.css?v=1.5.1">
 <link rel="stylesheet" href="formkit/css/nucleo.css?v=1.5.1">
 <link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.5.1">
+<link rel="stylesheet" href="formkit/modulos/paginacion/paginacion.css?v=1.5.1">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.5.1">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.5.1">
 <link rel="stylesheet" href="app/apd.css?v=0.78">
@@ -66,7 +67,7 @@
     <!-- La cuenta se anuncia una vez al terminar de escribir desde app/acreditaciones.js: no es región viva -->
     <p class="resumen-filtro" data-cuenta>Cargando las acreditaciones…</p>
 
-    <div class="tabla-marco" data-tabla data-clave="numero" data-acreditaciones-tabla>
+    <div class="tabla-marco" id="lista-acreditaciones" data-tabla data-clave="numero" data-acreditaciones-tabla>
       <table class="tabla tabla-bandeja">
         <caption class="solo-lector" data-leyenda>Acreditaciones</caption>
         <thead><tr><th scope="col">Número de acreditación</th><th scope="col">Titular</th><th scope="col">Acreditación</th><th scope="col">Situación</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
@@ -74,6 +75,9 @@
       </table>
       <p class="tabla-vacia" data-tabla-vacia hidden>Ninguna acreditación coincide con la búsqueda. Revise lo que escribió.</p>
     </div>
+    <!-- Paginación del estándar (módulo paginacion), de 25 en 25 y por número (auditoría 2026-12-12, C3-01; propuesta para
+         Liber): el padrón del registro anterior crece sin tope. Sólo se ve con más de 25 que coinciden. -->
+    <nav class="paginacion" data-paginacion data-total="0" data-pagina="1" data-tamano="25" data-tamanos="25,50,100" data-lista="#lista-acreditaciones" aria-label="Páginas de las acreditaciones" hidden></nav>
   </section>
 </main>
 
@@ -92,6 +96,7 @@
 <script src="formkit/js/iconos.js?v=1.5.1"></script>
 <script src="formkit/js/formkit.core.js?v=1.5.1"></script>
 <script src="formkit/modulos/tabla/tabla.js?v=1.5.1"></script>
+<script src="formkit/modulos/paginacion/paginacion.js?v=1.5.1"></script>
 <script src="formkit/modulos/estado/estado.js?v=1.5.1"></script>
 <script src="app/acreditaciones.js?v=0.78"></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
