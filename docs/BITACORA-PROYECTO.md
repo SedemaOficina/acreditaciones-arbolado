@@ -1712,3 +1712,19 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Lo que se nota al probar: «Empezar el curso como si fuera ese día» mueve el primer día a la fecha simulada (miércoles
   14/10), así que el examen cae en domingo; es el mismo comportamiento del menú de pruebas desde octubre.
 
+
+## 2026-12-13 · Pantallas encimadas: aviso de modo de prueba y tabla del cotejo
+
+- Liber (13/12) mandó dos capturas de la 0.78 en escritorio, perfil de revisión y cotejo.
+- **Menú del personal encima del aviso «Modo de prueba» (`app/pruebas.js`):** el aviso se ponía al principio de `<main>`,
+  antes de la sesión del personal. En computadora la sesión sube a la banda de la cabecera con un margen negativo
+  (`.pagina > .personal-sesion`), así que subía sobre el aviso y no sobre la cabecera. Ahora el aviso va después de la
+  sesión cuando la hay; en las demás pantallas sigue al principio de `<main>`. En teléfono el aviso queda debajo del
+  nombre y las secciones.
+- **Columna «Documento» de la cita de cotejo letra por letra (`app/apd.css`):** la fila era `minmax(0, 1fr) auto auto`.
+  Las columnas `auto` crecen hasta el ancho de su contenido en un renglón antes de repartir el `1fr`; en una cita en
+  pausa la nota «"Sí, es igual" aparece cuando…» de la columna de opciones medía casi todo el renglón y la columna del
+  documento se quedaba en 0 px (con el visor abierto, siempre). Ahora esa columna no baja de 192 px (o del 40 % de la
+  fila) y la nota se parte en renglones. La etiqueta «Todavía no carga el nuevo» se parte como pide el P126 del estándar.
+- **Verificación:** capturas de antes y después en teléfono (390), escritorio (1280) y escritorio ancho (1920), con y sin
+  visor; con el visor a 1280 px la columna pasó de 0 px a 187 px. `npm run probar-sitio` completo.
