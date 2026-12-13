@@ -371,6 +371,21 @@ Informe en los documentos del Proyecto (`auditoria-2026-12-12/`, fuera del repos
 | 2026-12-12 | El recorrido del trámite paso a paso (B8-01) respeta lunes a viernes en el curso y el examen, y la acreditación sale después del examen | Liber Saltijeral |
 | 2026-12-13 | Bloque 4, dentro de lo aprobado el 12/12: los parámetros que deciden permisos (`perfiles_*`, `intentos_maximos`, `minutos_bloqueo`) sólo los cambia el perfil de administración (E1-01); el perfil directivo sólo consulta las reposiciones también en la base, como en la pantalla (E1-02); la persona solicitante sólo toca su reposición y la adscripción de sus solicitudes, con el id de su cuenta en `apd.solicitante_id` (P170 en lo nuevo; el resto de las tablas, en la etapa 3); un folio fiscal no se repite entre solicitudes y reposiciones en ningún sentido, tampoco a la vez (E2-01); cancelar y renovar a la vez ya no deja una renovación viva de una cancelada (E2-03) | Corrección del plan aprobado por Liber Saltijeral |
 
+## Decisiones del 2026-12-13 (configuración de las reglas operativas)
+
+Liber pidió que el personal ajuste desde la plataforma las reglas que cambian en el día a día (horario del examen, cupos…)
+sin llamar a quien mantiene el código. Inventario y propuesta en los documentos del Proyecto
+(`planes/PLAN-CONFIGURACION-PARAMETROS.md`).
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-13 | La configuración se ordena en tres niveles: **A, operación** (horarios, lugares, cupos, cuotas y días inhábiles; los lineamientos, arts. 8, 37 y 51, ya dicen que la Secretaría los da a conocer y los cambia en la Plataforma); **B, plazos y umbrales de los lineamientos** (sólo administración, con el acuerdo publicado en la Gaceta que lo funda); **C, no se abre** (vigencia de un año, mayoría de edad, escala de calificación, permisos y seguridad) | Liber Saltijeral |
+| 2026-12-13 | El nivel A lo edita administración; Capacitación, sólo los horarios y lugares del curso y del examen | Liber Saltijeral |
+| 2026-12-13 | El cupo de un grupo en particular se puede ajustar con motivo, sólo mientras está en integración y hasta 4 por encima del cupo del curso | Liber Saltijeral |
+| 2026-12-13 | La continuidad de la acreditación de poda para la de dictaminador (art. 18) se corta con más de 30 días naturales entre una y otra, en un parámetro propio; ya no con la ventana de 12 meses de la renovación tardía | Liber Saltijeral |
+| 2026-12-13 | El número de preguntas y los minutos del examen son de nivel B: los cambia administración con el aval del área técnica | Liber Saltijeral |
+| 2026-12-13 | Un cambio de configuración aplica hacia adelante. Primer paso (bloque 110): el grupo guarda al crearse, además de los cupos, la duración, la asistencia mínima y la calificación mínima de su curso, y las reglas leen las del grupo; si el curso cambia, los grupos ya creados conservan las suyas (lineamientos, arts. 8 y 37) | Liber Saltijeral (empezar al unirse los PR #25 a #31) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

@@ -6705,7 +6705,7 @@ async function sesion23(navegador) {
       await r.c.close();
     }
     comprueba(datos.grupo.filter((g) => g.fecha_inicio).every((g) => {
-      const dur = datos.curso.find((x) => x.tipo_acreditacion === g.tipo_acreditacion && x.modalidad === g.modalidad).dias_duracion;
+      const dur = g.dias_duracion;   // la que el grupo guardó al crearse
       for (let k = 0; k < dur; k++) { const w = new Date(Date.parse(`${g.fecha_inicio}T12:00:00Z`) + k * 86400000).getUTCDay(); if (w === 0 || w === 6) return false; }
       return true;
     }), t('P151: ningún grupo ficticio tiene clase en sábado ni domingo'));
@@ -6742,7 +6742,7 @@ async function sesion23(navegador) {
       const P = APD_PERSONAL;
       const lunes = '2026-10-26';
       const uno = P.razonNoInicio(d, 'dictaminador', 'nueva', lunes);
-      const g = Object.assign({}, d.grupo.find((x) => x.folio === 'APD-G-2026-005'), { id: 'otro-de-prueba', folio: 'APD-G-2026-090', tipo_acreditacion: 'poda', modalidad: 'renovacion', fecha_inicio: '2026-10-28', estado: 'confirmado' });
+      const g = Object.assign({}, d.grupo.find((x) => x.folio === 'APD-G-2026-005'), { id: 'otro-de-prueba', folio: 'APD-G-2026-090', tipo_acreditacion: 'poda', modalidad: 'renovacion', fecha_inicio: '2026-10-28', estado: 'confirmado', dias_duracion: 1, dias_minimos_asistencia: 1 });   // un grupo de renovación guarda 1 día (configuración, 13/12/2026)
       d.grupo.push(g);
       const dos = P.razonNoInicio(d, 'dictaminador', 'nueva', lunes);
       const renovJueves = P.razonNoInicio(d, 'dictaminador', 'renovacion', '2026-10-29');
@@ -7279,7 +7279,7 @@ async function asistenciaDia5(navegador) {
   for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
     await bloque(`renovación a ${ancho}`, async () => {
       const { c, page, errores } = await nuevo(ancho, alto);
-      await conRuta(page, (j) => { const g = j.grupo.find((x) => x.folio === G3); g.modalidad = 'renovacion'; g.fecha_inicio = j.fecha_corte; });
+      await conRuta(page, (j) => { const g = j.grupo.find((x) => x.folio === G3); g.modalidad = 'renovacion'; g.dias_duracion = 1; g.dias_minimos_asistencia = 1; g.fecha_inicio = j.fecha_corte; });   // un grupo de renovación guarda 1 día (configuración, 13/12/2026)
       await page.goto(BASE + `asistencia.html?folio=${G3}`);
       await page.waitForSelector('[data-con-grupo]:not([hidden])');
       const boton = page.locator('[data-ir-aplicar] a.btn.btn-primario');
@@ -7368,7 +7368,7 @@ async function recorridoTramite(navegador, ancho, alto) {
       const s = d.solicitud.find((x) => x.folio === st.folio);
       const ins = d.inscripcion.find((i) => i.solicitud_id === s.id && i.activa);
       const g = d.grupo.find((x) => x.id === ins.grupo_id);
-      const c = APD.curso(d, g.tipo_acreditacion, g.modalidad);
+      const c = APD.cursoDelGrupo(d, g);
       const dias = Array.from({ length: c.dias_duracion }, (_, i) => APD.sumaDias(g.fecha_inicio, i));
       const finde = dias.filter((x) => [0, 6].includes(new Date(`${x}T12:00:00Z`).getUTCDay()));
       const asistencia = d.asistencia.filter((a) => a.inscripcion_id === ins.id).map((a) => String(a.fecha_dia || a.capturada_en).slice(0, 10));
@@ -9543,6 +9543,46 @@ async function parte(nombre, fn) {
     if (process.env.PILA) console.error(e.stack);
   }
 }
+/* ── Configuración, bloque 1 (13/12/2026; SOLO=configuracion) ──
+   El grupo guarda los cupos, la duración, la asistencia y la calificación mínima de su curso al crearse (apd.grupo). Si la
+   Secretaría cambia después el curso, el grupo ya creado conserva los suyos (lineamientos, arts. 8 y 37). Se simula el cambio
+   del curso en los datos que recibe la pantalla (3 días, los 3 obligatorios, 9.0, cupo 2 a 4) y se revisa un grupo en curso. */
+async function configuracionBloque1(navegador) {
+  const t = (m) => `[configuración 1] ${m}`;
+  const g = datos.grupo.find((x) => x.folio === 'APD-G-2026-003');
+  comprueba(datos.grupo.every((x) => x.dias_duracion >= 1 && x.dias_minimos_asistencia >= 1 && x.calificacion_minima != null),
+    t('cada grupo de los datos trae la duración, la asistencia y la calificación mínima que guardó al crearse'));
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    try {
+      await page.route(/datos\/ficticios\.json/, async (ruta) => {
+        const r = await ruta.fetch();
+        const d = await r.json();
+        for (const k of d.curso) if (k.tipo_acreditacion === 'poda' && k.modalidad === 'nueva') Object.assign(k, { dias_duracion: 3, dias_minimos_asistencia: 3, calificacion_minima: 9, cupo_minimo: 2, cupo_maximo: 4 });
+        await ruta.fulfill({ response: r, json: d });
+      });
+      await page.goto(BASE + `grupo.html?folio=${g.folio}&perfil=capacitacion`);
+      await page.waitForFunction(() => /Duración/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      const ficha = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+      comprueba(/Duración 5 días/.test(ficha), t(`${ancho} px: con el curso cambiado a 3 días, la ficha del grupo en curso sigue diciendo 5 días`));
+      const reglas = await page.evaluate(async (folio) => {
+        const d = await APD.cargar();
+        const gr = d.grupo.find((x) => x.folio === folio);
+        const r = APD.cursoDelGrupo(d, gr); const k = APD.curso(d, gr.tipo_acreditacion, gr.modalidad);
+        return [r.dias_duracion, r.dias_minimos_asistencia, Number(r.calificacion_minima), r.cupo_maximo, k.dias_duracion, APD.ultimoDia(d, gr)];
+      }, g.folio);
+      comprueba(reglas.slice(0, 5).join() === '5,4,7,25,3' && reglas[5] === APD_SUMA(g.fecha_inicio, 4),
+        t(`${ancho} px: APD.cursoDelGrupo da las del grupo (5 días, 4 de asistencia, 7.0, cupo 25) aunque el curso diga 3; el examen sigue el día 5 (${reglas.join(', ')})`));
+      await page.goto(BASE + `asistencia.html?folio=${g.folio}&perfil=instructor`);
+      await page.waitForFunction(() => /se necesitan/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      const asis = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+      comprueba(/se necesitan 4 de 5 días/.test(asis), t(`${ancho} px: la asistencia del grupo en curso sigue pidiendo 4 de 5 días`));
+      comprueba(errores.length === 0, t(`${ancho} px: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
+const APD_SUMA = (f, n) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+
 // SOLO=guardado corre sólo el recorrido guardado y los caminos del cotejo; SOLO=grupos, sólo grupos y asistencia (para depurar)
 const solo = process.env.SOLO || '';
 const toca = (...nombres) => !solo || nombres.includes(solo);
@@ -9640,6 +9680,8 @@ try {
   if (toca('escritorio-c')) await parte('escritorio C', () => escritorioC(navegador));
   // Corrección de la auditoría del 12/12/2026, bloque 7: texto libre en la dirección y reloj atrasado
   if (toca('bloque7')) await parte('bloque 7 de la auditoría', () => bloque7(navegador));
+  // Configuración, bloque 1 (13/12/2026): el grupo conserva las reglas que guardó al crearse aunque cambie el curso
+  if (toca('configuracion')) await parte('configuración, bloque 1', () => configuracionBloque1(navegador));
   if (toca('accesibilidad')) {
     await parte('accesibilidad en teléfono', () => accesibilidad(navegador, 390, 844));
     await parte('accesibilidad en escritorio', () => accesibilidad(navegador, 1280, 900));
