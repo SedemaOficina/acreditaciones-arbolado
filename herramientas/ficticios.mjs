@@ -376,7 +376,7 @@ emitir(`UPDATE apd.cuota SET monto = 88.00, vigente_desde = '2026-08-26',
   fundamento = 'Monto ficticio de prueba, vigente desde el 26/08/2026: el que cita el Aviso de la Gaceta Oficial No. 1548 del 14/02/2025 para «Reposición de acreditaciones», por tarjeta (clave 2.5.17.1) [pendiente P140: confirmar el monto vigente con Finanzas].'
   WHERE clave = 'reposicion_credencial'`);
 
-// 1 · Grupo de poda (nueva) combinado y concluido en septiembre: aprobados, uno reprobado, uno sin derecho a examen
+// 1 · Grupo de poda (nueva) combinado y concluido en noviembre: aprobados, uno reprobado, uno sin derecho a examen
 const g1 = [];
 const orgsG1 = ['norte', null, 'paisajes', null, 'energia', 'norte', null, 'uni', null, 'paisajes'];
 for (let i = 0; i < 10; i++) {
