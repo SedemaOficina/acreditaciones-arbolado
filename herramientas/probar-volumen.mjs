@@ -576,7 +576,7 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1024, 768]]) {
     await pg.waitForFunction(() => document.querySelector('[data-col-hora]').textContent === 'Hora');
     const horaDia = (await pg.textContent('[data-filas] tr:not([hidden]) td:first-child')).trim();
     const etiqueta = await pg.getAttribute('[data-filas] tr:not([hidden]) td:first-child', 'data-etiqueta');
-    comprueba(guardada === 'MODELO' && /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/.test(horaBusqueda) && /^\d{2}:\d{2}$/.test(horaDia) && etiqueta === 'Hora',
+    comprueba(guardada === 'MODELO' && /^\d{2}\/\d{2}\/\d{4} \d{1,2}:\d{2}$/.test(horaBusqueda) && /^\d{1,2}:\d{2}$/.test(horaDia) && !/^0/.test(horaDia) && etiqueta === 'Hora',
       `citas con volumen (D4-04): la búsqueda se guarda en la pestaña («${guardada}»); buscando, la hora lleva la fecha («${horaBusqueda}»); sin búsqueda, sólo la hora («${horaDia}», rótulo «${etiqueta}»)`);
   } catch (e) { comprueba(false, `citas con volumen (D4-04): se detuvo: ${String(e.message || e).split('\n')[0]}`); }
   await ctx.close();
