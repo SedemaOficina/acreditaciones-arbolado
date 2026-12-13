@@ -219,7 +219,8 @@
     } else if (abierto && x.n >= g.cupo_maximo) {
       acciones.push(el('p', { class: 'texto-gris', texto: `El grupo está lleno: ${g.cupo_maximo} personas.` }));
     } else if (g.estado === 'confirmado') {
-      acciones.push(el('p', { class: 'texto-gris', texto: 'El curso ya empezó: el grupo no recibe más personas.' }));
+      // Antes decía «El curso ya empezó» también el día en que empieza y cuando no inició (B2-02)
+      acciones.push(el('p', { class: 'texto-gris', texto: `El grupo ya no recibe personas: las recibió hasta el ${fechaCorta(APD.sumaDias(g.fecha_inicio, -1))}.` }));
     }
     // La semana en el calendario de «Grupos» (paso 2 del paso a paso, con este grupo; decisión del 24/10/2026)
     if (g.estado === 'en_integracion' && armaGrupos) {

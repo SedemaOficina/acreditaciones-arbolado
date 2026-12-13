@@ -1712,3 +1712,25 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Lo que se nota al probar: «Empezar el curso como si fuera ese día» mueve el primer día a la fecha simulada (miércoles
   14/10), así que el examen cae en domingo; es el mismo comportamiento del menú de pruebas desde octubre.
 
+
+## 2026-12-13 · Bloque 105 · Cifras de «Grupos»: días de espera y situación de los grupos (auditoría 2026-12-12, bloque 3)
+
+- Liber (12/12): corregir los bloques 1 a 4 del plan de la auditoría del 12/12/2026 (informe en los documentos del
+  Proyecto, `auditoria-2026-12-12/`). Este es el bloque 3: B2-01 y B2-02. B2-03 («Alcanza para» con 26 a 29 personas)
+  queda para decisión de Liber.
+- **B2-01 · `app/personal.js`, `dias()`:** una fecha sin hora (la fecha de corte, «2026-10-14») se leía como medianoche
+  UTC, que en la Ciudad es el día anterior, y la espera salía con un día menos: la prioridad «desde 15 días» (P143) se
+  aplicaba desde el día 16 y la pantalla no coincidía con la base (`bandeja_demanda.dias_espera`). Ahora una fecha sin
+  hora se toma tal cual; una con hora se pasa a la de la Ciudad, como antes.
+- **B2-02 · situación de los grupos según la fecha:** una sola función (`situacionPorFecha`, dentro de `P.grupo`) para
+  «Grupos», «Capacitación» y la ficha del grupo. Mientras nadie pase los grupos a «en curso» ni a «concluido» (P124):
+  - en curso, después de su último día: «Terminó el 09/10/2026 · falta cerrarlo» (antes seguía «En curso · día 5 de 5»);
+  - confirmado, su primer día: «Confirmado · empieza hoy» (antes «Grupos» decía «no inició», «Capacitación»
+    «Confirmado» y la ficha «El curso ya empezó»);
+  - confirmado, después del primer día: «Confirmado · no inició», y en «Lo que falta», «Iniciarlo o cancelarlo» (antes
+    «Otra semana», aunque la fecha de un grupo confirmado no se cambia);
+  - la ficha de un confirmado que ya no recibe personas dice hasta cuándo las recibió.
+- **Pruebas:** parte nueva `SOLO=cifras` (17): 14, 15 y 16 días exactos en las dos zonas horarias, la alerta del paso 1
+  y la fila de la espera, y las tres pantallas con APD-G-2026-006, 003 y 004 (confirmado el 14/10 y el 12/10). Fallan 10
+  en la 0.78 y pasan ahora. Se ajusta la comprobación de R4-04 y RI-07: al confirmado vencido ya no le falta «otra
+  semana».
