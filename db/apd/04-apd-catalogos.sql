@@ -42,6 +42,8 @@ INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
    'Años consecutivos con la acreditación de poda y derribo que se necesitan para solicitar por primera vez la de dictaminador; una renovación emitida dentro de dias_tolerancia_continuidad días después del vencimiento no corta la cuenta (sesión de trabajo del 23/10/2026; art. 18).'),
   ('dias_tolerancia_continuidad', '30',
    'Días naturales entre el vencimiento de una acreditación de poda y la emisión de la siguiente a partir de los que se interrumpe la cuenta de años consecutivos para la de dictaminador (lineamientos, art. 18, fracc. III; decisión de Liber del 13/12/2026: antes se usaba la ventana de 12 meses de renovación tardía).'),
+  ('tope_pausa_min', '30',
+   'Minutos de tiempo detenido que se le reponen como máximo a una persona durante cortes de luz o de red en el examen; al pasarlos, su tiempo vuelve a correr y el instructor decide si espera o suspende (P214, decisión de Liber del 26/10/2026; antes fijo en el servidor del examen; configuración, 13/12/2026).'),
   ('grupos_simultaneos_maximo', '2',
    'Grupos que puede haber al mismo tiempo, de cualquier curso (P149, sesión de trabajo del 23/10/2026).'),
   ('cita_hora_desde', '09:30',

@@ -1910,3 +1910,25 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   comprobaciones, teléfono y escritorio, con el curso cambiado a 3 días en los datos): falla sin el cambio.
 - **Ficticios:** regenerados; sólo agregan los tres campos a cada grupo.
 
+## 2026-12-13 · Bloque 115 · Configuración, bloque 2: parámetros nuevos y calendario de días inhábiles
+
+- Liber dijo «Si» al bloque 2 del plan de configuración y, en tarjeta, «Sí, calendario vacío» (matiza la decisión del
+  26/10/2026 de no cargar festivos; P150 lo registra).
+- **Base:** ocho parámetros nuevos en `04-apd-catalogos.sql`: `curso_lugar`, `examen_lugar`, `examen_hora` (vacía),
+  `informes_telefono` e `informes_correo` («[pendiente P132]»), `meses_tope_inicio_grupo` (12) y
+  `dias_tolerancia_continuidad` (30) y `tope_pausa_min` (30, P214; el examen de prueba sigue con el mismo valor fijo). Tabla `apd.dia_inhabil` (fecha, motivo, fundamento, activo; sólo de lunes a viernes),
+  vacía; `apd_api` inserta y cambia motivo, fundamento y activo, no borra. La regla `apd.dia_inhabil_cambio` la deja sólo a
+  administración, no cambia la fecha y escribe la bitácora. `apd.es_habil` excluye los días activos, así que los plazos en
+  días hábiles, la cita de cotejo y la semana del curso los respetan. `apd.comprobar_inicio_grupo` lee el tope de meses;
+  `apd.poda_continua_desde` corta la continuidad con más de 30 días naturales (art. 18; antes, la ventana de 12 meses).
+- **Pantallas:** `APD.cargar` llena en cualquier pantalla `[data-param]`, `[data-param-texto]`, `[data-informes-contacto]` y
+  `[data-sin-informes]`; `APD.lugarCurso`, `lugarExamen`, `horaExamen`, `informes` y `esHabil` (con el calendario) los
+  usan la ficha del grupo, «Grupos», «Mis grupos de hoy», aplicar el examen, «Mis trámites» y los mensajes de la cuenta. El
+  letrero de ayuda (`herramientas/plantillas/ayuda.html`) y «Mis datos» dan el teléfono y el correo en cuanto dejan de estar
+  pendientes. El calendario de «Grupos» marca el día inhábil con su motivo y el tope con los meses del parámetro. Inicio
+  explica la continuidad de poda con los días del parámetro. `inicio.js` ya no llena los parámetros por su cuenta.
+- **Pruebas:** `probar-reglas` con dos casos del art. 18 (30 días no corta; 31 sí) en lugar del de la ventana, y siete del
+  calendario y del tope. `probar-sitio` con la parte `SOLO=configuracion2` (19 comprobaciones, teléfono y escritorio, con
+  los parámetros cambiados en los datos); la prueba de P150 usa el calendario y las del texto de «Grupos», el lugar
+  completo del examen.
+- **Ficticios:** regenerados; agregan los ocho parámetros y `dia_inhabil: []`.

@@ -7959,6 +7959,11 @@
    "clave": "tamano_maximo_material_bytes",
    "valor": "31457280",
    "descripcion": "Tamaño máximo de cada PDF de material de estudio: 30 MB (el manual de poda publicado pesa 11.7 MB; decisión 2026-10-18)."
+  },
+  {
+   "clave": "tope_pausa_min",
+   "valor": "30",
+   "descripcion": "Minutos de tiempo detenido que se le reponen como máximo a una persona durante cortes de luz o de red en el examen; al pasarlos, su tiempo vuelve a correr y el instructor decide si espera o suspende (P214, decisión de Liber del 26/10/2026; antes fijo en el servidor del examen; configuración, 13/12/2026)."
   }
  ],
  "requisito": [

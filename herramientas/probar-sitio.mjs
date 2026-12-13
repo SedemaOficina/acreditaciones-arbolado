@@ -2042,13 +2042,13 @@ async function grupoPasoAPaso(navegador, ancho, alto, sufijo) {
   await c.close();
 
   // ── Las otras reglas del calendario, con datos propios: «Ya hay 2 grupos» (P149, de cualquier curso) y «Día inhábil»
-  // (P150, parámetro dias_inhabiles) ──
+  // (P150; desde el 13/12/2026, el calendario apd.dia_inhabil) ──
   if (ancho >= 1280) {
     const otros = JSON.parse(JSON.stringify(datos));
     const base5 = otros.grupo.find((g) => g.folio === 'APD-G-2026-005');
     otros.grupo.push(Object.assign({}, base5, { id: 'g-prueba-1', folio: 'APD-G-2026-091', fecha_inicio: '2026-11-09', estado: 'confirmado' }),
       Object.assign({}, base5, { id: 'g-prueba-2', folio: 'APD-G-2026-092', tipo_acreditacion: 'dictaminador', fecha_inicio: '2026-11-09', estado: 'en_integracion' }));
-    otros.parametro.push({ clave: 'dias_inhabiles', valor: '2026-11-18', descripcion: 'prueba' });
+    otros.dia_inhabil = [{ fecha: '2026-11-18', motivo: 'Día de prueba', fundamento: null, activo: true }];
     const c2 = await navegador.newContext({ timezoneId: ZONA, viewport: { width: ancho, height: alto } });
     await c2.route('**/datos/ficticios.json*', (r) => r.fulfill({ body: JSON.stringify(otros), contentType: 'application/json' }));
     const p2 = await c2.newPage();
@@ -6352,8 +6352,8 @@ async function sistemaVisual(navegador) {
     });
     const telefono = ancho < 760;
     const corto = curso.endsWith('renovacion');
-    const linea = corto ? /^El \S+ \d+ de \S+ de \d{4}, de 9:00 a 15:00, con el examen ese mismo día en el PILARES\.$/
-      : /^Del \S+ \d+ de \S+ de \d{4} al \S+ \d+ de \S+ de \d{4}, de 9:00 a 15:00\. El viernes, repaso de conocimientos y examen final en el PILARES\.$/;
+    const linea = corto ? /^El \S+ \d+ de \S+ de \d{4}, de 9:00 a 15:00, con el examen ese mismo día\. Lugar del examen: Salón de cómputo del PILARES Vivero Nezahualcóyotl\.$/
+      : /^Del \S+ \d+ de \S+ de \d{4} al \S+ \d+ de \S+ de \d{4}, de 9:00 a 15:00\. El viernes, repaso de conocimientos y examen final\. Lugar del examen: Salón de cómputo del PILARES Vivero Nezahualcóyotl\.$/;
     comprueba((telefono ? !r.notas.length && r.fechas >= 4 : r.notas.length >= (corto ? 1 : 2) && r.notas.every((x) => x.tam >= 12 && x.cabe) && !r.fechas)
       && linea.test(r.linea) && /^Semana elegida del /.test(r.lector) && !r.chicos.length && !errores.length,
     t(`decisión del 21/10 (C6-10 c): «Grupos» (${curso}) a ${ancho} px, ${telefono ? `lista de ${r.fechas} semanas sin notas en los días` : `notas ${r.notas.map((x) => `«${x.t}» ${x.tam} px${x.cabe ? '' : ' cortada'}`).join(', ')}`} y «${r.linea}»; texto a menos de 12 px: ${r.chicos.join(', ') || 'ninguno'}`));
@@ -6673,7 +6673,7 @@ async function sesion23(navegador) {
       t('P91 y quinto día: «Mis trámites» dice el horario del curso (de 09:00 a 15:00) y que el día 5 es de repaso de conocimientos y examen final'));
     await c.close();
     const perfil = await (await fetch(BASE + 'datos.html')).text();
-    comprueba(/Informes en la Secretaría: de lunes a viernes, de 9:00 a 15:00/.test(perfil) && /P132/.test(perfil), t('P132: «Mi perfil» da el horario de informes (9:00 a 15:00) y el teléfono y el correo siguen pendientes'));
+    comprueba(/Informes en la Secretaría: (<span[^>]*>)?de lunes a viernes, de 9:00 a 15:00/.test(perfil) && /P132/.test(perfil), t('P132: «Mi perfil» da el horario de informes (9:00 a 15:00) y el teléfono y el correo siguen pendientes'));
   });
 
   // P150 y P151: sábados y domingos inhábiles. En la revisión, un sábado como fecha de la cita se dice junto al campo y no
@@ -8269,7 +8269,9 @@ async function escritorioB(navegador) {
     ['grupos · 1 El curso', 'grupos.html?curso=poda-nueva&paso=1', '#paso-curso:not([hidden])', PANEL, 4.517],
     // 13/12/2026 (auditoría 2026-12-12, B2-02): los pasos 2 a 4 crecen un renglón en teléfono porque APD-G-2026-006 ya
     // dice «Terminó el 09/10/2026 · falta cerrarlo» en lugar de «En curso · día 5 de 5» (antes 5.675, 5.224 y 5.161)
-    ['grupos · 2 La semana', 'grupos.html?curso=poda-nueva&paso=2', '#paso-semana:not([hidden]) .arm-semana', PANEL, 5.70],
+    // 5.70 → 5.73 (configuración, 13/12/2026): la semana elegida da el lugar del examen completo (parámetro examen_lugar),
+    // no sólo «en el PILARES»: un renglón más en teléfono
+    ['grupos · 2 La semana', 'grupos.html?curso=poda-nueva&paso=2', '#paso-semana:not([hidden]) .arm-semana', PANEL, 5.73],
     ['grupos · 3 Quiénes van', 'grupos.html?curso=poda-nueva&paso=3', '#paso-personas:not([hidden]) .plan-persona', [...PANEL, '[data-panel-cupo]'], 5.24],
     ['grupos · 4 Confirmar', 'grupos.html?curso=poda-nueva&paso=4', '#paso-confirmar:not([hidden]) [data-resumen] .datos', [...PANEL, '[data-panel-cupo]'], 5.18]
   ];
@@ -9581,6 +9583,67 @@ async function configuracionBloque1(navegador) {
     } finally { await c.close(); }
   }
 }
+/* Configuración, bloque 2 (13/12/2026): lugar y hora del examen, lugar del curso, teléfono y correo de informes, tope de
+   meses para empezar un grupo, tolerancia de la continuidad de poda (art. 18) y calendario de días inhábiles salen de la
+   base: se cambian en los datos y las pantallas los siguen, sin tocar el código. */
+async function configuracionBloque2(navegador) {
+  const t = (m) => `[configuración 2] ${m}`;
+  const g = datos.grupo.find((x) => x.folio === 'APD-G-2026-003');
+  const claves = ['curso_lugar', 'examen_lugar', 'examen_hora', 'informes_telefono', 'informes_correo', 'meses_tope_inicio_grupo', 'dias_tolerancia_continuidad'];
+  comprueba(claves.every((k) => datos.parametro.some((p) => p.clave === k)) && Array.isArray(datos.dia_inhabil),
+    t('los datos traen los siete parámetros nuevos y el calendario de días inhábiles (vacío)'));
+  const cambia = { curso_lugar: 'Salón de prueba del Vivero', examen_lugar: 'Aula de cómputo de prueba', examen_hora: '10:30',
+    informes_telefono: '55 0000 0000', informes_correo: 'informes@ejemplo.local', meses_tope_inicio_grupo: '3', dias_tolerancia_continuidad: '45' };
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    try {
+      await page.route(/datos\/ficticios\.json/, async (ruta) => {
+        const r = await ruta.fetch();
+        const d = await r.json();
+        for (const p of d.parametro) if (p.clave in cambia) p.valor = cambia[p.clave];
+        d.dia_inhabil = [{ fecha: '2026-11-18', motivo: 'Día de prueba', fundamento: null, activo: true },
+          { fecha: '2026-11-25', motivo: 'Desactivado', fundamento: null, activo: false }];
+        await ruta.fulfill({ response: r, json: d });
+      });
+      await page.goto(BASE + 'index.html');
+      await page.waitForFunction(() => /ejemplo\.local/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      const inicio = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+      comprueba(/9:00 a 15:00 \(teléfono 55 0000 0000, correo informes@ejemplo\.local\), y ahí te ayudamos/.test(inicio),
+        t(`${ancho} px: la ayuda de inicio da el teléfono y el correo de informes en cuanto dejan de estar pendientes`));
+      comprueba(/a más tardar 45 días naturales después de que venció/.test(inicio), t(`${ancho} px: inicio explica la continuidad de poda con el parámetro (45 días)`));
+      const reglas = await page.evaluate(() => APD.cargar().then((d) => {
+        const ac = (id, emitida, vence) => ({ id, solicitante_id: 'p', tipo_acreditacion: 'poda', emitida_en: emitida, vence_en: vence });
+        const podas = { acreditacion: [ac('a1', '2023-01-10', '2024-01-10'), ac('a2', '2024-02-20', '2025-02-20')] };
+        const con = (dias) => APD.podaContinuaDesde(Object.assign({}, podas, { parametro: [{ clave: 'dias_tolerancia_continuidad', valor: String(dias) }] }), { id: 'p' }, '2024-06-01');
+        return [APD.esHabil('2026-11-18'), APD.esHabil('2026-11-25'), APD.esHabil('2026-11-19'), APD.diasInhabiles().join(), con(30), con(45),
+          APD.lugarExamen(d), APD.lugarCurso(d), APD.horaExamen(d), APD.informes(d)];
+      }));
+      comprueba(reglas[0] === false && reglas[1] === true && reglas[2] === true && reglas[3] === '2026-11-18',
+        t(`${ancho} px: el día activo del calendario es inhábil; el desactivado y los demás de lunes a viernes, hábiles (${reglas.slice(0, 4).join(', ')})`));
+      comprueba(reglas[4] === '2024-02-20' && reglas[5] === '2023-01-10',
+        t(`${ancho} px: art. 18: emitida 41 días después del vencimiento, corta la cuenta con 30 de tolerancia y no con 45 (${reglas[4]}, ${reglas[5]})`));
+      comprueba(reglas[6] === 'Aula de cómputo de prueba' && reglas[7] === 'Salón de prueba del Vivero' && reglas[8] === '10:30'
+        && reglas[9] === 'de lunes a viernes, de 9:00 a 15:00; teléfono 55 0000 0000, correo informes@ejemplo.local',
+        t(`${ancho} px: lugar del examen, del curso, hora del examen e informes salen de los parámetros (${reglas.slice(6).join(' | ')})`));
+      await page.goto(BASE + `grupo.html?folio=${g.folio}&perfil=capacitacion`);
+      await page.waitForFunction(() => /Lugar del examen/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      const ficha = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+      comprueba(/Lugar del curso:? Salón de prueba del Vivero/.test(ficha) && /Lugar del examen:? Aula de cómputo de prueba, a las 10:30/.test(ficha) && !/PILARES/.test(ficha),
+        t(`${ancho} px: la ficha del grupo da el lugar del curso y el lugar y la hora del examen de los parámetros`));
+      const razones = await page.evaluate(() => APD.cargar().then((d) => {
+        const P = window.APD_PERSONAL;
+        const r1 = P.razonNoInicio(d, 'poda', 'nueva', '2026-11-16');
+        const r2 = P.razonNoInicio(d, 'poda', 'nueva', APD.sumaDias(P.ultimoDiaPosible(d), 7));
+        return [r1 && r1.clave, r1 && r1.texto, r2 && r2.clave, r2 && r2.texto, P.ultimoDiaPosible(d) === APD.sumaMeses(APD.hoy(d), 3)];
+      }));
+      comprueba(razones[0] === 'inhabil' && /18\/11\/2026 es día inhábil \(Día de prueba\)/.test(razones[1]),
+        t(`${ancho} px: una semana con un día del calendario no se puede, con su motivo (${razones[1]})`));
+      comprueba(razones[2] === 'lejana' && /falta más de 3 meses/.test(razones[3]) && razones[4] === true,
+        t(`${ancho} px: el tope para empezar un grupo sale del parámetro (3 meses: ${razones[3]})`));
+      comprueba(errores.length === 0, t(`${ancho} px: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
 const APD_SUMA = (f, n) => new Date(Date.parse(`${f}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
 // SOLO=guardado corre sólo el recorrido guardado y los caminos del cotejo; SOLO=grupos, sólo grupos y asistencia (para depurar)
@@ -9682,6 +9745,7 @@ try {
   if (toca('bloque7')) await parte('bloque 7 de la auditoría', () => bloque7(navegador));
   // Configuración, bloque 1 (13/12/2026): el grupo conserva las reglas que guardó al crearse aunque cambie el curso
   if (toca('configuracion')) await parte('configuración, bloque 1', () => configuracionBloque1(navegador));
+  if (toca('configuracion', 'configuracion2')) await parte('configuración, bloque 2', () => configuracionBloque2(navegador));
   if (toca('accesibilidad')) {
     await parte('accesibilidad en teléfono', () => accesibilidad(navegador, 390, 844));
     await parte('accesibilidad en escritorio', () => accesibilidad(navegador, 1280, 900));

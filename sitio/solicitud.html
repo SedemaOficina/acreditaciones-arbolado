@@ -718,12 +718,13 @@
       <!-- Letrero de ayuda (decisión de Liber del 26/10/2026: sin registro asistido): quien no sabe leer ni escribir usa el sistema
            igual que todos y puede pedir ayuda. Aviso neutro del estándar (.aviso, ícono de información), una vez por pantalla y
            después de la acción principal, para no empujarla en teléfono. Fragmento compartido: herramientas/plantillas/ayuda.html;
-           lo inserta construir-sitio.mjs con la sede, su dirección y el horario de los parámetros de la base. Sin teléfono hasta
-           que P132 lo defina. -->
+           lo inserta construir-sitio.mjs con la sede, su dirección y el horario de los parámetros de la base. Al cargar los datos,
+           APD pone el horario vigente y, cuando dejan de estar pendientes (P132), el teléfono y el correo de informes
+           (configuración, 13/12/2026). -->
       <div class="aviso" data-ayuda>
         <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
         <div class="aviso-texto"><strong class="aviso-titulo">¿Necesitas ayuda con tus documentos?</strong>
-          <p>Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude. También puedes ir al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00, y ahí te ayudamos.</p></div>
+          <p>Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude. También puedes ir al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span><span data-informes-contacto hidden></span>, y ahí te ayudamos.</p></div>
       </div>
       <!-- ayuda:fin -->
     </section>

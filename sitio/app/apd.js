@@ -97,7 +97,8 @@
     if (!promesa) {
       promesa = fetch(URL_DATOS)
         .then((r) => { if (!r.ok) throw new Error('datos'); return r.json(); })
-        .then(soloRegistros);
+        .then(soloRegistros)
+        .then((d) => { conCalendario(d); return d; });
     }
     // Versión de prueba: lo registrado en este navegador (cuentas, solicitudes, documentos, cambios de perfil) se suma
     // cada vez, para que todas las pantallas vean lo último (app/archivos-prueba.js)
@@ -105,6 +106,7 @@
     // (se lee al resolver: archivos-prueba.js se carga después de la página que llama)
     // El material de estudio que subió el personal en este navegador, también (con la URL de cada archivo)
     return Promise.all([promesa, paginaLista]).then(([d]) => {
+      pintaParametros(d);
       const P = global.APD_ARCHIVOS_PRUEBA;
       const b = desdeCitas(d);
       if (!P) return Object.assign({}, b, { material_estudio: (b.material_estudio || []).map((m) => Object.assign({}, m, { url: m.archivo_clave })) });
@@ -113,6 +115,53 @@
       return P.caduca().then((vencida) => { if (vencida) marcaCaducada(); return P.mezcla(b); }).then((x) => P.mezclaMaterial(x));
     });
   }
+  /* ----- Configuración (13/12/2026) -----
+     Días inhábiles además de sábado y domingo (apd.dia_inhabil, lineamientos, art. 7): los activos, para esHabil y los
+     plazos en días hábiles, igual que apd.es_habil en la base. Se toman una vez, al recibir los datos. */
+  let INHABILES = new Set();
+  function conCalendario(d) {
+    INHABILES = new Set((d.dia_inhabil || []).filter((x) => x.activo !== false).map((x) => String(x.fecha).slice(0, 10)));
+  }
+  /* Los textos de la página que salen de un parámetro, en cualquier pantalla: [data-param] (número), [data-param-texto]
+     (texto; una hora como H:MM) y [data-informes-contacto] (teléfono y correo de informes, sólo los que ya no están
+     [pendiente]; sin ninguno, el nodo queda oculto). Lo marcado [pendiente] no se muestra: se queda el texto de la página. */
+  function pintaParametros(d) {
+    for (const nodo of document.querySelectorAll('[data-param]')) {
+      const v = parametro(d, nodo.dataset.param);
+      if (v !== null) nodo.textContent = String(v);
+    }
+    for (const nodo of document.querySelectorAll('[data-param-texto]')) {
+      const v = parametroTexto(d, nodo.dataset.paramTexto);
+      if (v && !/\[pendiente/i.test(v)) nodo.textContent = v.replace(/^0(\d):/, '$1:');
+    }
+    const contacto = informesContacto(d);
+    for (const nodo of document.querySelectorAll('[data-informes-contacto]')) {
+      nodo.textContent = contacto ? ` (${contacto})` : '';
+      nodo.hidden = !contacto;
+    }
+    // Lo que avisa que el teléfono y el correo siguen pendientes, sólo mientras lo estén
+    for (const nodo of document.querySelectorAll('[data-sin-informes]')) nodo.hidden = Boolean(contacto);
+  }
+  /* Teléfono y correo de informes (parámetros informes_telefono e informes_correo, P132): «teléfono 55 0000 0000, correo
+     informes@…», sólo lo que ya no está [pendiente]; '' si no hay ninguno */
+  function informesContacto(d) {
+    const t = (k) => { const v = String(parametroTexto(d, k) || '').trim(); return v && !/\[pendiente/i.test(v) ? v : ''; };
+    return [t('informes_telefono') && `teléfono ${t('informes_telefono')}`, t('informes_correo') && `correo ${t('informes_correo')}`].filter(Boolean).join(', ');
+  }
+  /* Los informes en una línea, para un mensaje: «de lunes a viernes, de 9:00 a 15:00» y, si ya los hay, «; teléfono …,
+     correo …» (parámetros informes_horario, informes_telefono e informes_correo) */
+  function informes(d) {
+    const horario = limpia(parametroTexto(d, 'informes_horario') || '') || 'de lunes a viernes, de 9:00 a 15:00';
+    const contacto = informesContacto(d);
+    return contacto ? `${horario}; ${contacto}` : horario;
+  }
+  /* Dónde es el curso y dónde y a qué hora el examen (parámetros curso_lugar, examen_lugar y examen_hora; lineamientos,
+     arts. 8 y 38). El lugar es un nombre propio que escribe el personal: se muestra tal cual, como dato («Lugar del examen:
+     …»), sin meterlo en una oración que le pida artículo. horaExamen: 'HH:MM' o '' (vacía: no se dice una hora aparte). */
+  function lugarCurso(d) { return limpia(parametroTexto(d, 'curso_lugar') || '') || `Sede: ${sede(d).nombre}`; }
+  function lugarExamen(d) { return limpia(parametroTexto(d, 'examen_lugar') || '') || `Sede: ${sede(d).nombre}`; }
+  function horaExamen(d) { const v = String(parametroTexto(d, 'examen_hora') || '').trim(); return /^\d{1,2}:\d{2}/.test(v) ? hhmm(v.padStart(5, '0')) : ''; }
+
   /* ----- Lo guardado en la prueba caducó (F4 B3) -----
      caduca() lo borra todo, también lo de esta pestaña, y devuelve si venció. La marca va en sessionStorage, para que la
      vea la pantalla a la que lleva la página (sin sesión, «Entrar»), y en memoria, por si sessionStorage está bloqueado.
@@ -513,11 +562,11 @@
   }
   function cumpleEdad(curp, anios) { const n = nacimientoDeCurp(curp); return n ? sumaMeses(n, anios * 12) : null; }
   /* Desde cuándo tiene la persona la poda sin interrupción hasta ese día (apd.poda_continua_desde): se parte de la vigente
-     y se va hacia atrás; la anterior cuenta si la siguiente se emitió a más tardar meses_despues_renovacion meses después
-     de su vencimiento. null sin poda vigente. */
+     y se va hacia atrás; la anterior cuenta si la siguiente se emitió a más tardar dias_tolerancia_continuidad días naturales
+     después de su vencimiento (art. 18, fracc. III; decisión del 13/12/2026). null sin poda vigente. */
   function podaContinuaDesde(datos, persona, fecha) {
     const f = fecha || hoy(datos);
-    const meses = parametro(datos, 'meses_despues_renovacion') || 12;
+    const tolerancia = parametro(datos, 'dias_tolerancia_continuidad') ?? 30;
     const podas = (datos.acreditacion || []).filter((a) => a.solicitante_id === persona.id && a.tipo_acreditacion === 'poda' && a.emitida_en <= f)
       .sort((a, b) => b.emitida_en.localeCompare(a.emitida_en));
     let desde = null;
@@ -525,7 +574,7 @@
       // Una cancelada corta la cuenta (P120): si es la de ese día, no hay poda vigente
       if (canceladaAl(a, f)) { if (!desde) return null; break; }
       if (!desde) { if (f > a.vence_en) return null; desde = a.emitida_en; continue; }
-      if (desde <= sumaMeses(a.vence_en, meses)) { if (a.emitida_en < desde) desde = a.emitida_en; } else break;
+      if (desde <= sumaDias(a.vence_en, tolerancia)) { if (a.emitida_en < desde) desde = a.emitida_en; } else break;
     }
     return desde;
   }
@@ -571,7 +620,9 @@
   const moneda = (n) => Number(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 
   /* Sábados y domingos inhábiles; sin calendario de días festivos (decisión del 26/10/2026, P150 resuelto) */
-  const esHabil = (iso) => { const d = new Date(`${String(iso).slice(0, 10)}T12:00:00Z`).getUTCDay(); return d !== 0 && d !== 6; };
+  // De lunes a viernes y sin un día inhábil del calendario (apd.es_habil; configuración, 13/12/2026)
+  const esHabil = (iso) => { const f = String(iso).slice(0, 10); const d = new Date(`${f}T12:00:00Z`).getUTCDay(); return d !== 0 && d !== 6 && !INHABILES.has(f); };
+  const diasInhabiles = () => [...INHABILES].sort();
   /* El quinto día del curso de primera vez es de repaso de conocimientos y examen final (sesión de trabajo del 23/10/2026);
      la renovación (un día) sigue siendo «curso y examen» */
   const DIA_FINAL_NUEVA = 'Repaso de conocimientos y examen final';
@@ -848,8 +899,8 @@
     return Boolean(c) && datos.solicitante.some((p) => p.estado !== 'sin_activar' && String(p.correo || '').toLowerCase() === c
       && (!propia || (p.id !== propia.id && p.curp !== propia.curp)));
   }
-  // Con el horario de informes (sesión de trabajo del 23/10/2026, parámetro informes_horario; teléfono y correo: P132)
-  const CORREO_EN_USO = 'Este correo ya está registrado en otra cuenta. Escribe otro; si es tuyo y no recuerdas esa cuenta, pide ayuda a la Secretaría (informes de lunes a viernes, de 9:00 a 15:00).';
+  // Con el horario de informes y, cuando ya los haya, el teléfono y el correo (parámetros informes_*; P132)
+  const correoEnUsoTexto = (datos) => `Este correo ya está registrado en otra cuenta. Escribe otro; si es tuyo y no recuerdas esa cuenta, pide ayuda a la Secretaría (informes ${informes(datos)}).`;
 
   /* Avisa al núcleo que la página cambió el valor de un control (input y change, como al escribir). Desde la 1.3.3 el
      combo del estándar ya no abre su lista cuando la página llena el campo (P99). */
@@ -1142,11 +1193,11 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, sede, activa, limpia, opciones,
+    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, informes, diasInhabiles, sede, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
-    perfilAcademico, SUPERIORES, correoEnUso, CORREO_EN_USO, avisa, materialPublico, tamano,
+    perfilAcademico, SUPERIORES, correoEnUso, correoEnUsoTexto, avisa, materialPublico, tamano,
     telefonoTexto
   };
 }(window));

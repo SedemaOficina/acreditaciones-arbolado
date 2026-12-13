@@ -1705,7 +1705,7 @@
     {
       "id": "P150",
       "titulo": "Calendario oficial de días inhábiles (sábados y domingos ya no se trabajan)",
-      "como": "Decisión de Liber del 26/10/2026 (respuestas a las preguntas del bloque 97): los días hábiles sólo excluyen sábados y domingos; no se carga un calendario de días festivos. Ya está así en la base (apd.es_habil, apd.suma_dias_habiles) y en la pantalla (APD.esHabil). Cerrado en la corrección de la auditoría del 12/12/2026 (D1-04), porque el texto seguía esperando el calendario de la Gaceta.",
+      "como": "Decisión de Liber del 26/10/2026 (respuestas a las preguntas del bloque 97): los días hábiles sólo excluyen sábados y domingos; no se carga un calendario de días festivos. Ya está así en la base (apd.es_habil, apd.suma_dias_habiles) y en la pantalla (APD.esHabil). Cerrado en la corrección de la auditoría del 12/12/2026 (D1-04), porque el texto seguía esperando el calendario de la Gaceta. Retomado el 13/12/2026 (configuración, bloque 115): Liber decidió dejar en la base un calendario de días inhábiles (apd.dia_inhabil) que se entrega vacío y sólo llena administración; mientras nadie lo llene, siguen siendo inhábiles sólo sábado y domingo. Los festivos oficiales no se cargan de antemano.",
       "fecha": "2026-10-26"
     }
   ],
