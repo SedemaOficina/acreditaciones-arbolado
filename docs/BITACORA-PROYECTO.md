@@ -1957,7 +1957,7 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   que no queda ninguna columna `es_ficticio`. Prueba nueva `herramientas/probar-vaciado.sh` (paso 8 de 9 de
   `probar-base`, sobre una copia), 12 comprobaciones: sin confirmación o con otra palabra no toca nada, `apd_api` no lo
   puede correr, borra y conserva lo debido, el disparador queda encendido, la constancia dice qué borró, `apd_api` no la
-  lee y después el primer folio es el 1. `datos/ficticios.json` regenerado (sólo sale la columna). Corrida: base 444
+  lee y después el primer folio es el 1. `datos/ficticios.json` regenerado (sólo sale la columna). Corrida (sobre la 0.79): base 447
   casos y 30 escenarios, vaciado 12, `probar-sitio` 2,988 y `volumen` 138 sin fallas.
 - **Documentos:** LEEME («Datos ficticios»), la copia de la guía del SIA y los permisos. El aviso de datos ficticios de
   los catálogos del formulario (`sitio/datos/catalogos.js`, convención del estándar) no es la columna y se queda.
