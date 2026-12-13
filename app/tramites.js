@@ -127,7 +127,9 @@
     let sigue = e.sigue;
     const pares = [['Folio de la solicitud', s.folio], ['Fecha en que enviaste la solicitud', fechaCorta(s.enviada_en, { hora: true })]];
     const extra = [];
-    const c = APD.curso(datos, s.tipo_acreditacion, s.modalidad);
+    // Con grupo, las reglas que guardó al crearse (duración, asistencia y calificación mínimas); sin grupo, las del curso hoy
+    const gIns = grupoDe(datos, s) || (() => { const i = datos.inscripcion.filter((x) => x.solicitud_id === s.id).pop(); return i ? { grupo: datos.grupo.find((g) => g.id === i.grupo_id) } : null; })();
+    const c = (gIns && gIns.grupo && APD.cursoDelGrupo(datos, gIns.grupo)) || APD.curso(datos, s.tipo_acreditacion, s.modalidad);
 
     const lugar = APD.sede(datos);
     // Dónde: la sede única; mientras no se confirme la dirección, se marca en amarillo

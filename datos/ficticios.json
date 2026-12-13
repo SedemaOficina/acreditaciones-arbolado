@@ -631,9 +631,12 @@
    "estado_desde": "2026-09-12T08:30:00-06:00",
    "fecha_inicio": "2026-09-07",
    "hora_entrada": "09:00:00",
+   "dias_duracion": 5,
    "organizacion_id": null,
    "tipo_acreditacion": "poda",
-   "motivo_cancelacion": null
+   "motivo_cancelacion": null,
+   "calificacion_minima": 7,
+   "dias_minimos_asistencia": 4
   },
   {
    "id": "531f4049-67de-4e9f-afca-7921f9495292",
@@ -650,9 +653,12 @@
    "estado_desde": "2026-10-12T08:30:00-06:00",
    "fecha_inicio": null,
    "hora_entrada": null,
+   "dias_duracion": 1,
    "organizacion_id": null,
    "tipo_acreditacion": "poda",
-   "motivo_cancelacion": "No se reunió el cupo mínimo en el plazo previsto; las personas regresan a la bandeja."
+   "motivo_cancelacion": "No se reunió el cupo mínimo en el plazo previsto; las personas regresan a la bandeja.",
+   "calificacion_minima": 7,
+   "dias_minimos_asistencia": 1
   },
   {
    "id": "e2707153-ffdb-4591-a555-a5b817368776",
@@ -669,9 +675,12 @@
    "estado_desde": "2026-10-12T08:30:00-06:00",
    "fecha_inicio": "2026-10-12",
    "hora_entrada": "09:00:00",
+   "dias_duracion": 5,
    "organizacion_id": "43a4d636-7b82-449c-844d-444762f97cb2",
    "tipo_acreditacion": "poda",
-   "motivo_cancelacion": null
+   "motivo_cancelacion": null,
+   "calificacion_minima": 7,
+   "dias_minimos_asistencia": 4
   },
   {
    "id": "3a6138be-b25a-4290-a971-1cb0a6dc4177",
@@ -688,9 +697,12 @@
    "estado_desde": "2026-10-07T09:00:00-06:00",
    "fecha_inicio": null,
    "hora_entrada": null,
+   "dias_duracion": 5,
    "organizacion_id": null,
    "tipo_acreditacion": "poda",
-   "motivo_cancelacion": null
+   "motivo_cancelacion": null,
+   "calificacion_minima": 7,
+   "dias_minimos_asistencia": 4
   },
   {
    "id": "d785038d-6cfc-42be-aec2-887b6fc2e24c",
@@ -707,9 +719,12 @@
    "estado_desde": "2026-10-05T09:00:00-06:00",
    "fecha_inicio": "2026-10-26",
    "hora_entrada": "09:00:00",
+   "dias_duracion": 5,
    "organizacion_id": null,
    "tipo_acreditacion": "poda",
-   "motivo_cancelacion": null
+   "motivo_cancelacion": null,
+   "calificacion_minima": 7,
+   "dias_minimos_asistencia": 4
   },
   {
    "id": "888540bf-7f07-45f3-a1f6-d92123af2fe4",
@@ -726,9 +741,12 @@
    "estado_desde": "2026-10-05T08:30:00-06:00",
    "fecha_inicio": "2026-10-05",
    "hora_entrada": "09:00:00",
+   "dias_duracion": 5,
    "organizacion_id": null,
    "tipo_acreditacion": "poda",
-   "motivo_cancelacion": null
+   "motivo_cancelacion": null,
+   "calificacion_minima": 7,
+   "dias_minimos_asistencia": 4
   }
  ],
  "examen": [
