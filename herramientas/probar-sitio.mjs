@@ -4194,8 +4194,8 @@ async function politicaContenido(navegador) {
   // 25 desde los ajustes del equipo (25/10/2026): el inicio de Capacitación (capacitacion.html); 27 con el registro
   // asistido (25/10/2026); 26 sin él (decisión del 26/10/2026): se quita asistido.html y queda ventanilla.html («Consultar
   // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber); 25 con «Configuración» (configuracion.html, 13/12/2026)
-  // y 26 con «Documentos del trámite» (documento.html, 13/12/2026)
-  comprueba(paginas.length === 26 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026)
+  comprueba(paginas.length === 27 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Excepción documentada (decisión del 23/10/2026, P68): la página con el mapa de Google de la sede (data-mapa-sede; sólo
      «Mis trámites») agrega frame-src con los dos dominios del mapa y nada más; las demás, la política estricta sin cambio */
   const conMapa = paginas.filter((p) => /\sdata-mapa-sede[\s>]/.test(readFileSync(join(raiz, 'sitio', p), 'utf8')));
@@ -10055,6 +10055,84 @@ async function documentosTramite(navegador) {
   }
 }
 
+/* ── Entregar la credencial (P203, decisión de Liber del 13/12/2026; SOLO=entrega) ──
+   «Acreditaciones» lista las credenciales por entregar (aprobadas sin emitir y emitidas sin entregar). «Entregar la
+   credencial» va por partes (revelado progresivo): comprobar la identidad y emitir; tomar la fotografía; imprimir y cargar el
+   comprobante firmado; registrar la entrega. La credencial impresa lleva la fotografía tomada. El directivo sólo consulta.
+   En teléfono (390 px) y computadora (1280 px), con axe, sin desborde y sin errores en la consola. */
+async function entregaCredencial(navegador, ancho, alto) {
+  const t = (m) => `[entrega ${ancho}] ${m}`;
+  const axe = revisaAxe26(t);
+  const FOTO_CRED = { name: 'foto-credencial.png', mimeType: 'image/png', buffer: pngFicticio(900, 1200) };
+  const visibles = (page) => page.$$eval('[data-parte]', (l) => l.filter((x) => !x.hidden).map((x) => x.dataset.parte).join());
+  const aprobada = datos.solicitud.find((s) => s.estado === 'aprobada' && !datos.acreditacion.some((a) => a.solicitud_id === s.id));
+  comprueba(Boolean(aprobada), t('ficticios: hay al menos una solicitud aprobada sin acreditación emitida'));
+  if (!aprobada) return;
+  const { c, page, errores } = await contexto26(navegador, ancho, alto);
+  try {
+    await page.goto(BASE + 'acreditaciones.html');
+    await page.waitForSelector('[data-filas-por-entregar] tr');
+    const filas = await page.locator('[data-filas-por-entregar] tr').count();
+    const cuenta = await texto26(page, '[data-cuenta-por-entregar]');
+    const n = (cuenta.match(/\d+/g) || []).reduce((x, y) => x + Number(y), 0);
+    comprueba(filas > 0 && n === filas && /por emitir/.test(cuenta), t(`«Acreditaciones» lista ${filas} credenciales por entregar y la cuenta coincide («${cuenta}»)`));
+    await sinDesborde(page, t('lista por entregar'));
+    await axe(page, 'lista por entregar');
+
+    await page.click(`[data-filas-por-entregar] tr[data-folio="${aprobada.folio}"] a`);
+    await page.waitForSelector('[data-parte="emitir"]:not([hidden])');
+    comprueba(await visibles(page) === 'emitir', t('al llegar sólo se ve «Comprobar la identidad y emitir»; la fotografía y el comprobante aún no'));
+    await page.click('#emitir [data-accion="enviar"]');
+    await page.waitForTimeout(300);
+    comprueba(!/hecho=emitida/.test(page.url()) && await visibles(page) === 'emitir', t('sin marcar la comprobación de identidad no se emite'));
+    await sinDesborde(page, t('emitir'));
+    await axe(page, 'emitir');
+    await page.check('#emitir input[name="identidad"]', { force: true });
+    await Promise.all([page.waitForURL(/entregar\.html/), page.click('#emitir [data-accion="enviar"]')]);
+    await page.waitForSelector('[data-parte="foto"]:not([hidden])');
+    const persona = await texto26(page, '[data-persona]');
+    const numero = (persona.match(/PD-\d{4}-\d{4}/) || [])[0];
+    comprueba(Boolean(numero) && /Acreditación emitida/.test(await texto26(page, '[data-hecho]')) && !(await visibles(page)).includes('comprobante'),
+      t(`al emitir sale el número (${numero}) y aparece la fotografía; el comprobante todavía no`));
+    await page.setInputFiles('#foto input[type="file"]', FOTO_CRED);
+    await Promise.all([page.waitForURL(/entregar\.html/), page.click('#foto [data-accion="enviar"]')]);
+    await page.waitForSelector('[data-parte="comprobante"]:not([hidden])');
+    comprueba(await page.locator('[data-imprimir] a[href*="doc=credencial"]').count() === 1 && await page.locator('[data-imprimir] a[href*="doc=recepcion"]').count() === 1,
+      t('con la fotografía guardada aparecen «Imprimir la credencial», «Imprimir el comprobante» y la carga del comprobante firmado'));
+    await sinDesborde(page, t('comprobante'));
+    await axe(page, 'comprobante');
+    await page.setInputFiles('#comprobante input[type="file"]', PDF);
+    await Promise.all([page.waitForURL(/entregar\.html/), page.click('#comprobante [data-accion="enviar"]')]);
+    await page.waitForSelector('[data-parte="entregada"]:not([hidden])');
+    const entregada = await texto26(page, '[data-parte="entregada"]');
+    comprueba(/09\/12\/2026/.test(entregada) && entregada.includes(numero) && await visibles(page) === 'entregada', t(`queda registrada la entrega el 09/12/2026 y sólo se ve el resumen («${entregada.slice(0, 90)}…»)`));
+    await sinDesborde(page, t('entregada'));
+    await axe(page, 'entregada');
+    const d = await page.evaluate(async (num) => { const x = await APD.cargar(); const a = x.acreditacion.find((y) => y.numero === num); return { entregada: a && a.entregada_en, docs: x.documento.filter((y) => y.vigente && y.solicitud_id === a.solicitud_id && ['foto_credencial', 'acuse_entrega'].includes(y.requisito)).map((y) => y.requisito).sort().join() }; }, numero);
+    comprueba(Boolean(d.entregada) && d.docs === 'acuse_entrega,foto_credencial', t(`los datos guardan entregada_en y los dos documentos de la entrega (${d.docs})`));
+
+    await page.goto(BASE + `documento.html?doc=credencial&numero=${numero}&perfil=revision_cotejo`);
+    await page.waitForSelector('.cred-foto');
+    comprueba(await page.locator('.cred-foto[src^="blob:"]').count() === 1, t('la credencial impresa lleva la fotografía tomada en la entrega'));
+    await page.goto(BASE + 'acreditaciones.html');
+    await page.waitForSelector('[data-filas-por-entregar] tr');
+    comprueba(await page.locator(`[data-filas-por-entregar] tr[data-folio="${aprobada.folio}"]`).count() === 0, t('ya entregada, sale de «Credenciales por entregar»'));
+
+    // El directivo sólo consulta: sin la lista por entregar y sin formularios en la pantalla
+    await page.goto(BASE + 'acreditaciones.html?perfil=directivo');
+    await page.waitForSelector('[data-filas] tr');
+    comprueba(await page.locator('[data-por-entregar]:not([hidden])').count() === 0, t('el directivo no ve «Credenciales por entregar»'));
+    const otra = datos.solicitud.find((s) => s.estado === 'aprobada' && s.folio !== aprobada.folio && !datos.acreditacion.some((a) => a.solicitud_id === s.id));
+    if (otra) {
+      await page.goto(BASE + `entregar.html?folio=${otra.folio}&perfil=directivo`);
+      await page.waitForSelector('[data-persona]');
+      await page.waitForTimeout(300);
+      comprueba(await page.locator('form:visible').count() === 0, t('en «Entregar la credencial» el directivo no tiene formularios'));
+    }
+    comprueba(!errores.length, t(`sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+  } finally { await c.close(); }
+}
+
 // SOLO=guardado corre sólo el recorrido guardado y los caminos del cotejo; SOLO=grupos, sólo grupos y asistencia (para depurar)
 const solo = process.env.SOLO || '';
 const toca = (...nombres) => !solo || nombres.includes(solo);
@@ -10165,6 +10243,11 @@ try {
   if (toca('configuracion', 'configuracion4')) await parte('configuración, bloque 4', () => configuracionBloque4(navegador));
   // Documentos del trámite (13/12/2026): la credencial y quién la firma
   if (toca('documentos')) await parte('documentos del trámite', () => documentosTramite(navegador));
+  // Entregar la credencial (P203, 13/12/2026): lista, emisión, fotografía, comprobante y entrega
+  if (toca('entrega')) {
+    await parte('entregar la credencial en teléfono', () => entregaCredencial(navegador, 390, 844));
+    await parte('entregar la credencial en escritorio', () => entregaCredencial(navegador, 1280, 900));
+  }
   if (toca('accesibilidad')) {
     await parte('accesibilidad en teléfono', () => accesibilidad(navegador, 390, 844));
     await parte('accesibilidad en escritorio', () => accesibilidad(navegador, 1280, 900));

@@ -15,8 +15,9 @@
 
    Bloque 1: pasos 1 a 6 (cuenta, solicitud, revisión, cita, cotejo, espera de curso). Bloque 2: pasos 7 a 14 (grupo,
    confirmación, asistencia, pase de lista, examen, credencial y verificación). Lo que la fecha simulada no deja (empezar
-   el curso, la cita otro día) y la entrega de la credencial, que no tiene pantalla (P203), se simulan con un botón que lo
-   dice. El estado vive en localStorage «apd.recorrido» («Empezar de cero» y «Borrar lo guardado» lo quitan).
+   el curso, la cita otro día) se simula con un botón que lo dice. La credencial se emite y entrega en «Entregar la
+   credencial» (entregar.html, P203); el paso 14 también ofrece el atajo simulado.
+   El estado vive en localStorage «apd.recorrido» («Empezar de cero» y «Borrar lo guardado» lo quitan).
    Se quita al pasar al SIA, junto con el menú de pruebas.
    ========================================================= */
 (function (global) {
@@ -100,7 +101,8 @@
   function inicia(g) {
     return APD_PERSONAL.guardaGrupo({ tipo: 'iniciar', grupo_id: g.id, por: APD_PERSONAL.REVISORA.usuario }).then(() => { location.reload(); return ''; });
   }
-  // Emisión y entrega simuladas (P203: no hay pantalla de entrega): evento «emitida» de la prueba (archivos-prueba.js)
+  // Emisión y entrega simuladas en un paso (el atajo; la pantalla del personal es «Entregar la credencial», P203):
+  // evento «emitida» de la prueba (archivos-prueba.js)
   async function entrega(st) {
     const A = global.APD_ARCHIVOS_PRUEBA;
     if (!A || !A.guardaEventoAcreditacion({ tipo: 'emitida', folio: st.folio, por: 'recorrido.prueba' })) return 'No se pudo guardar en este navegador.';
@@ -376,7 +378,7 @@
     { papel: PERSONA, quien: nombreDe, titulo: 'Mira tu resultado y recoge tu credencial',
       que: () => 'En «Mis trámites», mira tu resultado y lo que sigue para recoger tu credencial. Con la credencial entregada, «Credencial y comprobante de recepción» la muestra lista para imprimir.',
       pantalla: () => 'tramites.html', sesion: 'persona',
-      extra: (st, datos) => (acreditacionDe(st, datos) ? null : { nota: 'La entrega de la credencial todavía no tiene pantalla del personal (pendiente P203): aquí se simula que la Secretaría emite tu acreditación y te entrega la credencial.', boton: 'Simular la entrega de la credencial', accion: () => entrega(st) }),
+      extra: (st, datos) => (acreditacionDe(st, datos) ? null : { nota: 'La Secretaría emite tu acreditación y te entrega la credencial en «Entregar la credencial» del personal (Acreditaciones → Credenciales por entregar). Para seguir rápido, aquí se puede simular.', boton: 'Simular la entrega de la credencial', accion: () => entrega(st) }),
       hecho: (st, datos) => {
         const a = acreditacionDe(st, datos);
         if (!a) return null;
