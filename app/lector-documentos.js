@@ -43,9 +43,19 @@
     const m = String(t || '').match(/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})/i);
     if (!m) return null;
     const mes = MESES.indexOf(normaliza(m[2]).toLowerCase()) + 1;
-    return mes ? `${m[3]}-${String(mes).padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
+    return mes ? fechaValida(m[3], mes, m[1]) : null;
   }
-  const fechaLegible = (iso) => { if (!iso) return ''; const [a, m, d] = iso.split('-'); return `${Number(d)} de ${MESES[Number(m) - 1]} de ${a}`; };
+  // E3-03: sólo una fecha que existe (sin mes 13 ni 31 de febrero); si no, como si no viniera
+  function fechaValida(a, m, d) {
+    const iso = `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const f = new Date(`${iso}T12:00:00Z`);
+    return !Number.isNaN(f.getTime()) && f.toISOString().slice(0, 10) === iso ? iso : null;
+  }
+  // Las dos formas de fecha decididas (DECISIONES, 20/10; auditoría del 12/12, C5-02), las mismas de APD.fechaLarga y
+  // APD.fechaCorta: aquí sin APD, porque el lector también corre fuera del navegador (herramientas/probar-lector.mjs)
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const fechaLegible = (iso) => { if (!iso) return ''; const [a, m, d] = iso.split('-'); return `${DIAS[new Date(Date.UTC(+a, +m - 1, +d, 12)).getUTCDay()]} ${Number(d)} de ${MESES[Number(m) - 1]} de ${a}`; };
+  const fechaDato = (iso) => { if (!iso) return ''; const [a, m, d] = iso.split('-'); return `${d}/${m}/${a}`; };
   const valorDe = (texto, etiqueta) => { const m = texto.match(new RegExp(`${etiqueta}[ \\t]*([^\\n]*)`)); return m ? m[1].replace(/\s{2,}.*$/, '').trim() : ''; };
 
   /* ----- CURP (constancia de RENAPO) ----- */
@@ -85,7 +95,7 @@
     const rfc = (valorDe(texto, 'RFC:').match(PATRON_RFC) || [])[0] || '';
     const curp = ((valorDe(texto, 'CURP:').match(PATRON_CURP)) || [])[0] || '';
     const sello = texto.match(/Cadena Original Sello:\s*\|\|(\d{4})\/(\d{2})\/(\d{2})/);
-    const emitida = sello ? `${sello[1]}-${sello[2]}-${sello[3]}` : fechaEnTexto((texto.match(/Lugar y Fecha de Emisi[óo]n\s*\n?([^\n]+)/i) || [])[1]);
+    const emitida = sello ? fechaValida(sello[1], sello[2], sello[3]) : fechaEnTexto((texto.match(/Lugar y Fecha de Emisi[óo]n\s*\n?([^\n]+)/i) || [])[1]);
     // Regímenes: los renglones con fecha de inicio entre «Regímenes:» y la sección siguiente
     const seccion = (texto.split(/Reg[íi]menes:/i)[1] || '').split(/Obligaciones:|Sus datos personales/i)[0];
     const regimenes = seccion.split('\n').map((l) => l.match(/^\s*(.+?)\s+\d{2}\/\d{2}\/\d{4}/)).filter(Boolean).map((m) => m[1].trim()).filter((r) => !/^R[ée]gimen\s+Fecha/i.test(r));
@@ -125,7 +135,7 @@
     }
     // Del mes en curso (requisito actual; cuántos días se aceptan está pendiente, P196)
     if (d.emitida && hoy && d.emitida.slice(0, 7) !== hoy.slice(0, 7)) {
-      alertas.push({ clave: 'fuera_del_mes', persona: `Esta constancia es del ${fechaLegible(d.emitida)}. Se pide una emitida en el mes en curso: descárgala de nuevo en sat.gob.mx.`, personal: `La constancia se emitió el ${fechaLegible(d.emitida)}; se pide del mes en curso.` });
+      alertas.push({ clave: 'fuera_del_mes', persona: `Esta constancia es del ${fechaLegible(d.emitida)}. Se pide una emitida en el mes en curso: descárgala de nuevo en sat.gob.mx.`, personal: `La constancia se emitió el ${fechaDato(d.emitida)}; se pide del mes en curso.` });
     }
     if (d.estatus && d.estatus.toUpperCase() !== 'ACTIVO') senales.push({ clave: 'estatus', personal: `El RFC aparece como «${d.estatus}» en el padrón del SAT.` });
     if (!d.origen) senales.push({ clave: 'origen_distinto', personal: 'El PDF no lo generó el sistema del SAT (pudo guardarse o editarse con otro programa). Es una señal, no una prueba: compárala con atención.' });
@@ -240,8 +250,8 @@
       }
       const d = r.datos;
       const linea = r.requisito === 'curp'
-        ? [d.curp && `CURP ${d.curp}`, d.emitida && `emitida el ${fechaLegible(d.emitida)}`]
-        : [d.rfc && `RFC ${d.rfc}`, d.regimenes && d.regimenes.length && d.regimenes.join('; '), d.codigo_postal && `C.P. ${d.codigo_postal}`, d.emitida && `emitida el ${fechaLegible(d.emitida)}`];
+        ? [d.curp && `CURP ${d.curp}`, d.emitida && `emitida el ${fechaDato(d.emitida)}`]
+        : [d.rfc && `RFC ${d.rfc}`, d.regimenes && d.regimenes.length && d.regimenes.join('; '), d.codigo_postal && `C.P. ${d.codigo_postal}`, d.emitida && `emitida el ${fechaDato(d.emitida)}`];
       const datos = linea.filter(Boolean);
       if (datos.length) cuerpo.append(nodo('p', 'lectura-datos texto-gris', datos.join(' · ')));
       cuerpo.append(nodo('p', 'texto-gris', 'Es un apoyo: la decisión es de quien revisa.'));
