@@ -1712,3 +1712,29 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Lo que se nota al probar: «Empezar el curso como si fuera ese día» mueve el primer día a la fecha simulada (miércoles
   14/10), así que el examen cae en domingo; es el mismo comportamiento del menú de pruebas desde octubre.
 
+
+## 2026-12-12 · Bloque 108 · Corrección de la auditoría del 12/12/2026, bloque 6: Grupos y «Acreditaciones»
+
+- Liber (12/12): corregir sin detenerse; lo que cambia una pantalla va como propuesta en el PR, con antes y después.
+- **C4-01 · `app/archivos-prueba.js`:** la prueba aplica las fechas de un grupo como `apd.comprobar_fechas_grupo` al
+  proponer y al confirmar: ningún día en sábado o domingo y como máximo `grupos_simultaneos_maximo` grupos activos con
+  clase el mismo día. El evento «iniciar» (sólo de la prueba) no se revisa.
+- **C4-01 · `app/grupos.js`:** «Crear el grupo» vuelve a revisar la semana con lo guardado más reciente («Esa semana ya
+  no se puede: …»), y un grupo nuevo en el que no quedó nadie (otra pestaña les dio grupo) no se crea y se dice por qué.
+- **C3-01 (propuesta de pantalla, decide Liber) · `acreditaciones.html` y `app/acreditaciones.js`:** el padrón va de 25
+  en 25 con el módulo `paginacion` del estándar, como «Solicitudes por revisar». Con los 58 ficticios pasa de 21.6 a 10.8
+  pantallas en teléfono y de 5.3 a 3.1 en escritorio; la otra opción de la auditoría (la lista sólo al buscar, con
+  filtro por situación) va a la lista de decisiones. Capturas en `auditoria-2026-12-12/correccion/bloque6/` del Proyecto.
+- **C4-02 · `app/acreditaciones.js`:** la búsqueda y la página se guardan en la pestaña (no en la dirección: puede llevar
+  una CURP) y vuelven al recargar, con «Atrás» y con «← Acreditaciones» desde la ficha; desde otra pantalla empieza sin
+  búsqueda.
+- **B5-01 · `app/acreditaciones.js`:** sin datos (servidor caído o vacío), un solo mensaje «No se pudieron cargar las
+  reposiciones ni las acreditaciones», sin tablas ni «No hay reposiciones por atender».
+- **Pruebas:** parte nueva `SOLO=bloque6` en teléfono y escritorio: 22 comprobaciones; con `sitio/` de la 0.78, 6 fallan
+  y las dos partes se detienen. La parte «persistencia» confirmaba un curso de 5 días en jueves, que la prueba ya no
+  acepta: ahora lo confirma en lunes. La parte «romper 2» (F3 A1) esperaba que la segunda pestaña creara su grupo aunque
+  sus personas ya estuvieran en el de la primera, que es justo el grupo vacío de C4-01: ahora espera que no lo cree y
+  diga por qué. Corrida completa de `probar-sitio`: 2,885 comprobaciones con esa única falla, ya ajustada
+  (`SOLO=romper2` 39 de 39); `volumen` sin fallas. `probar-revelado` marcó «Anterior» deshabilitado en la primera
+  página: es del módulo `paginacion` del estándar (no se parcha en la copia), así que entra a sus excepciones con su
+  motivo y se anota para el equipo del estándar (regla de la casa: ocultar en lugar de deshabilitar).
