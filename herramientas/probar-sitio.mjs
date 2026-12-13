@@ -7425,6 +7425,8 @@ async function recorridoArreglos(navegador, ancho, alto) {
     await pg.waitForURL(/cuenta\.html/);
     await pg.waitForSelector('.recorrido-cambio[open]');
     await pg.click('.recorrido-cambio >> text=Continuar');
+    await pg.waitForFunction(() => Boolean(document.activeElement && document.activeElement.closest('section.recorrido')), null, { timeout: 2000 }).catch(() => {});
+    comprueba(await pg.evaluate(() => Boolean(document.activeElement && document.activeElement.closest('section.recorrido'))), t('B4-02: al cerrar «Ahora eres», el foco queda en la barra del recorrido'));
     await pg.waitForSelector('[data-recorrido="1"] [role="status"]', { state: 'attached' });
     await pg.evaluate(() => { window.__region = document.querySelector('.recorrido [role="status"]'); });
     await pg.click('.recorrido >> text=Hacerlo por mí');

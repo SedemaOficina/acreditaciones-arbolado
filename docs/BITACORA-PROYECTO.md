@@ -1734,6 +1734,7 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   - C5-01: el paso 3 cita los botones reales («Sí, está bien», «Validar y dar la cita»).
   - C3-02: el paso 5 ya no repite el botón de la pantalla; la nota lo nombra.
   - C4-03: fuera de la pantalla del paso, la barra lo dice («Esta pantalla no es la del paso N»).
+  - B4-02: al cerrar «Ahora eres», el foco va a la barra (a su botón principal) y no a <body>.
   - C5-05: «Persona instructora» en lugar de «Instructor»; «Persona solicitante, en el salón de cómputo» en el examen.
     El nombre del grupo («Dictaminación nueva») queda para la lista de decisiones.
 - **`app/archivos-prueba.js`:** B8-01: `inicioSimulado(hoy, días)` da el primer día del curso «iniciado hoy» dentro de
@@ -1745,7 +1746,7 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   y salir no pide confirmar.
 - **Pruebas:** `SOLO=recorrido` suma `recorridoArreglos` en teléfono y escritorio (B5-02 a B5-04, B4-01, B4-03, C2-01,
   B6-01, E3-04, C4-03, C5-01 y la tabla de 14 días × 1, 3 y 5 días de B8-01) y, al final del recorrido completo, que
-  ningún día del curso cae en fin de semana y que la acreditación sale después del examen: 106 comprobaciones. Con
+  ningún día del curso cae en fin de semana y que la acreditación sale después del examen: 108 comprobaciones (con B4-02). Con
   `sitio/` de la 0.78, 8 fallan y las dos partes nuevas se detienen. La parte «persistencia» esperaba «Día 1 de» al
   iniciar el curso; ahora el curso empieza el lunes de la semana simulada y espera «Día 3 de 5». Corrida completa de
   `probar-sitio`: 2,906 comprobaciones, con esa única falla ya ajustada (`SOLO=persistencia` en verde); `probar-revelado`
