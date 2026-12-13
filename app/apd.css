@@ -1,0 +1,1315 @@
+/* =========================================================
+   apd.css · Piezas propias del Sistema de Acreditaciones de Poda y Dictaminación
+
+   Sólo lo que el Estándar de formularios del SIA no trae: menú de inicio,
+   barra de sesión, tarjetas de trámite y de acreditación, verificación
+   pública, las pantallas del personal y el menú de pruebas.
+   Reglas del estándar: colores, tipografías, tamaños y espacios sólo con
+   los tokens de formkit/css/tokens.css; un selector, una declaración;
+   móvil primero (sólo min-width); sin !important.
+   Orden: componentes → estados → adaptaciones.
+   ========================================================= */
+
+/* ---------- Componentes ---------- */
+
+.menu-inicio { display: grid; gap: var(--e-4); margin-block: var(--e-5); }
+.menu-opcion { display: grid; gap: var(--e-2); padding: var(--e-seccion); background: var(--blanco); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); color: var(--texto); text-decoration: none; min-height: var(--objetivo-min); }
+.menu-opcion-titulo { font: var(--peso-fuerte) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
+.menu-opcion-texto { font-size: var(--t-md); color: var(--gris); }
+
+.sesion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-3); margin-block-end: var(--e-5); }
+.sesion-nombre { font-weight: var(--peso-medio); }
+/* Los enlaces de la sesión, juntos aunque pasen a otro renglón; «Salir» con su superficie mínima (D34) */
+.sesion-enlaces { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); }
+.sesion-enlaces .btn-enlace { min-width: var(--objetivo-min); justify-content: center; }
+/* «Consultar un trámite» en la cabecera del personal sólo desde 1024 px, donde cabe en el renglón de la sesión; en teléfono y
+   tableta agregaba un renglón a todas las pantallas del personal, y ahí su entrada está en el inicio (sin registro asistido,
+   decisión de Liber del 26/10/2026) */
+@media (max-width: 1023.98px) { .sesion-enlaces > [href="ventanilla.html"]:not([aria-current]) { display: none; } }
+/* El perfil del personal es un dato de la sesión, no un estado (B11, D6) */
+.sesion-perfil { display: block; font-size: var(--t-sm); font-weight: var(--peso-normal); color: var(--gris); }
+
+.seccion { display: grid; gap: var(--e-4); margin-block-end: var(--e-7); }
+.seccion[hidden] { display: none; }
+
+.ficha { display: grid; gap: var(--e-3); padding: var(--e-seccion); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
+.ficha-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e-2); }
+.ficha-titulo { font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); margin: 0; }
+.ficha-sigue { margin: 0; }
+.ficha-material { margin: 0; }
+.ficha-acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); }
+/* La cita de cotejo al principio de su ficha, antes de los datos de pago (auditoría 2026-10-18, D4) */
+.ficha-cita { padding: var(--e-1) var(--e-4); border-inline-start: var(--b-2) solid var(--dorado); background: var(--fondo); border-radius: var(--r-ctrl); }
+.ficha-cita .datos { border-block-start: 0; }
+.ficha-cita .datos-par:last-child { border-block-end: 0; }
+/* La reposición de la credencial dentro de la ficha de su acreditación (P140, sesión del 23/10/2026), como la cita */
+.ficha-reposicion { display: grid; gap: var(--e-2); padding: var(--e-3) var(--e-4); border-inline-start: var(--b-2) solid var(--dorado); background: var(--fondo); border-radius: var(--r-ctrl); }
+.ficha-reposicion p { margin: 0; }
+.ficha-subtitulo { font: var(--peso-semi) var(--t-base)/var(--interlineado-titulo) var(--fuente-titulo); margin: 0; }
+/* Mapa de Google de la sede, en «Dónde es» de «Mis trámites» (decisión 2026-10-23, P68): al ancho de su tarjeta, sin
+   desbordar a 320 px, y de alto fijo para que la página no salte cuando el mapa se carga (loading="lazy") */
+.mapa-sede { display: block; inline-size: 100%; block-size: clamp(16rem, 45vw, 24rem); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); background: var(--fondo); }
+
+/* Datos como ficha (opción B, decisión de Liber 2026-10-18): cada dato en su renglón, con una línea fina entre
+   renglones; el rótulo en una columna (gris claro, sin negritas) y el dato en otra (tinta, peso medio). En teléfono, el
+   rótulo va arriba del dato. Así el rótulo no se confunde con el dato ni con un texto de ayuda. */
+.datos { display: grid; margin: 0; border-block-start: var(--b-1) solid var(--linea); }
+.datos-par { display: grid; gap: var(--e-1); padding-block: var(--e-3); border-block-end: var(--b-1) solid var(--linea); }
+.datos-etq { font-size: var(--t-md); font-weight: var(--peso-normal); color: var(--gris-cl); }
+.datos-valor { margin: 0; font-weight: var(--peso-medio); line-height: var(--interlineado-compacto); overflow-wrap: anywhere; }
+@media (min-width: 560px) {
+  .datos-par { grid-template-columns: minmax(0, calc(var(--e-11) * 2 + var(--e-4))) minmax(0, 1fr); gap: var(--e-1) var(--e-5); align-items: baseline; }
+}
+
+.lista-obs { list-style: disc; margin: 0; padding-inline-start: var(--e-5); display: grid; gap: var(--e-1); }
+/* Lo que escribe el personal (observaciones, motivos) conserva sus renglones (auditoría «intentar romperlo», F2 B3) */
+.lista-obs > li, .con-renglones { white-space: pre-line; }
+
+.vacio { color: var(--gris); margin: 0; }
+
+.nota-prueba { margin: 0; padding: var(--e-3); border: var(--b-1) dashed var(--pend); border-radius: var(--r-caja); background: var(--pend-bg); color: var(--pend-txt); font-size: var(--t-sm); }
+/* Nota de prueba con un botón (cita futura atendida «como si fuera su día», auditoría «intentar romperlo», F2 A6) */
+.nota-prueba > p { margin: 0 0 var(--e-3); }
+.nota-prueba > .btn { width: auto; }
+
+.verificacion { display: grid; gap: var(--e-3); margin-block-start: var(--e-5); padding: var(--e-seccion); border-radius: var(--r-caja); border: var(--b-2) solid var(--borde); background: var(--blanco); }
+.verificacion-situacion { display: flex; align-items: center; gap: var(--e-2); font: var(--peso-fuerte) var(--t-xl)/var(--interlineado-titulo) var(--fuente-titulo); margin: 0; }
+
+.pasos-tramite { list-style: decimal; margin: 0; padding-inline-start: var(--e-6); display: grid; gap: var(--e-3); }
+
+/* Menú de pruebas: sólo en la versión de prueba (app/pruebas.js). El botón va fijo abajo a la derecha, chico en
+   teléfono; el pie le reserva su alto para que al final de la página no tape nada (D5, B15). */
+.menu-pruebas-boton { width: auto; min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3); font-size: var(--t-sm); position: fixed; right: max(var(--e-3), env(safe-area-inset-right)); bottom: max(var(--e-3), env(safe-area-inset-bottom)); z-index: var(--z-barra); border-style: dashed; border-color: var(--pend); background: var(--pend-bg); color: var(--pend-txt); box-shadow: var(--sombra-lista); }
+.menu-pruebas { width: min(100% - var(--e-6), var(--ancho-dialogo)); max-height: 90vh; padding: var(--e-seccion); border: var(--b-2) dashed var(--pend); border-radius: var(--r-caja); background: var(--blanco); color: var(--texto); }
+/* En «Asistencia» las opciones «Sí» y «No» van a la derecha de cada fila: el botón del menú pasa a la izquierda,
+   sobre las fotografías, para no tapar ninguno (auditoría «intentar romperlo», F3 B11) */
+body:has(.asistencia-fila) .menu-pruebas-boton { right: auto; left: max(var(--e-3), env(safe-area-inset-left)); }
+/* Al avanzar con el teclado, el control enfocado no queda debajo del botón fijo: la página reserva su lugar al pie mientras
+   el menú exista (auditoría 2026-10-20, B1-03, RI-05 y B4-09). En «Grupos», app/grupos.js reserva más cuando la barra de
+   elegidas va fija. */
+html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) + 2 * var(--e-3) + var(--safe-inf)); }
+.menu-pruebas::backdrop { background: var(--velo); }
+.menu-pruebas-cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
+.menu-pruebas-seccion { display: grid; gap: var(--e-2); padding-block: var(--e-4); border-top: var(--b-1) solid var(--linea); }
+.menu-pruebas-subtitulo { margin: 0; font: var(--peso-semi) var(--t-base)/var(--interlineado-titulo) var(--fuente-titulo); }
+.menu-pruebas-acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.menu-pruebas-lista { margin: 0; padding-inline-start: var(--e-5); display: grid; gap: var(--e-2); list-style: disc; }
+.menu-pruebas-estado { margin: 0; font-weight: var(--peso-medio); }
+.menu-pruebas-ahora { display: grid; gap: var(--e-1); margin-block: var(--e-3); padding: var(--e-3); border-radius: var(--r-caja); background: var(--fondo); }
+.menu-pruebas-ahora p { margin: 0; }
+.menu-pruebas-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.menu-pruebas-ayuda { margin: 0; font-size: var(--t-sm); color: var(--gris); }
+.menu-pruebas-rotulo { margin: var(--e-2) 0 0; font-weight: var(--peso-medio); }
+.menu-pruebas-envio { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.menu-pruebas-envio a { display: inline-flex; align-items: center; min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-pill); font-size: var(--t-sm); }
+.menu-pruebas-envio a[aria-current="true"] { border-color: var(--guinda); color: var(--guinda); font-weight: var(--peso-fuerte); }
+.menu-pruebas-grupos { display: grid; gap: var(--e-3); }
+.menu-pruebas-grupo { margin: 0 0 var(--e-1); font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--gris); }
+.menu-pruebas-lista [aria-current="page"] { font-weight: var(--peso-fuerte); }
+.menu-pruebas-ajuste { display: grid; gap: var(--e-1); }
+.menu-pruebas-ajuste p { margin: 0; }
+@media (min-width: 560px) { .menu-pruebas-grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Recorrido del trámite (sólo en la versión de prueba; app/recorrido.js, pedido de Liber del 12/12/2026): la barra bajo la
+   franja ocupa el lugar de la ubicación; el aviso de cambio de papel es un diálogo */
+.recorrido { border-block-end: var(--b-2) solid var(--pend); background: var(--pend-bg); color: var(--texto); }
+.recorrido-int { display: grid; gap: var(--e-1) var(--e-2); max-width: var(--ancho-pagina); margin: 0 auto; padding: var(--e-3) var(--e-pagina); }
+.recorrido p { margin: 0; }
+.recorrido-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.recorrido-paso { font-size: var(--t-sm); font-weight: var(--peso-fuerte); color: var(--pend-txt); }
+.recorrido-papel { font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); }
+.recorrido-papel span { font-family: var(--fuente-cuerpo); font-weight: var(--peso-normal); font-size: var(--t-md); color: var(--gris); }
+.recorrido-que { font-size: var(--t-md); }
+.recorrido-hecho { display: flex; gap: var(--e-2); align-items: flex-start; padding: var(--e-2) var(--e-3); border-inline-start: var(--b-4) solid var(--ok); background: var(--ok-bg); color: var(--ok-txt); font-size: var(--t-md); }
+.recorrido-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-4); }
+.recorrido-acciones .btn { width: auto; margin: 0; }
+.recorrido-progreso { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.recorrido-progreso li { flex: 1; height: 6px; border-radius: var(--r-pill); background: var(--blanco); border: var(--b-1) solid var(--borde); }
+.recorrido-progreso li[data-e="hecho"] { background: var(--ok); border-color: var(--ok); }
+.recorrido-progreso li[data-e="ahora"] { background: var(--guinda); border-color: var(--guinda); }
+.recorrido details summary { font-size: var(--t-sm); display: inline-flex; align-items: center; min-height: var(--objetivo-min); color: var(--azul); font-weight: var(--peso-medio); cursor: pointer; }
+.recorrido-lista { display: grid; gap: var(--e-1); margin: var(--e-2) 0 0; padding: var(--e-3); list-style: none; border-radius: var(--r-caja); background: var(--blanco); }
+.recorrido-lista li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-2); align-items: start; padding-block: var(--e-1); font-size: var(--t-md); }
+.recorrido-lista li[aria-current="step"] { font-weight: var(--peso-fuerte); }
+.recorrido-lista small { display: block; color: var(--gris); font-size: var(--t-sm); font-weight: var(--peso-normal); }
+.recorrido-num { display: inline-grid; place-items: center; width: var(--bolita); height: var(--bolita); border-radius: var(--r-pill); border: var(--b-2) solid var(--borde); background: var(--blanco); color: var(--gris); font-size: var(--t-sm); font-weight: var(--peso-fuerte); }
+.recorrido-num-hecho { border-color: var(--ok); background: var(--ok); color: var(--blanco); }
+.recorrido-num-ahora { border-color: var(--guinda); background: var(--guinda); color: var(--blanco); }
+.recorrido-simulado { font-size: var(--t-sm); color: var(--pend-txt); }
+/* Cambio de papel: diálogo entre un paso y otro */
+.recorrido-cambio { width: min(100% - var(--e-6), var(--ancho-dialogo)); padding: var(--e-seccion); border: var(--b-2) dashed var(--pend); border-radius: var(--r-caja); }
+.recorrido-cambio::backdrop { background: var(--velo); }
+.recorrido-cambio > * + * { margin-block-start: var(--e-3); }
+.recorrido-cambio .recorrido-de-a { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--e-2); padding: var(--e-3); border-radius: var(--r-caja); background: var(--fondo); font-size: var(--t-sm); }
+.recorrido-cambio .recorrido-de-a strong { display: block; font-size: var(--t-md); }
+.recorrido-cambio .recorrido-flecha { color: var(--gris); font-size: var(--t-lg); }
+.recorrido-fila .btn-enlace { min-height: var(--objetivo-min); font-size: var(--t-sm); }
+/* Aviso fijo abajo cuando el paso se cumplió y «Siguiente paso» quedó fuera de la vista (auditoría 2026-12-12, C2-01;
+   propuesta para Liber). Va sobre el botón «Menú de pruebas», que también es fijo, para no taparlo */
+.recorrido-fijo { position: fixed; left: max(var(--e-3), env(safe-area-inset-left)); right: max(var(--e-3), env(safe-area-inset-right)); bottom: calc(max(var(--e-3), env(safe-area-inset-bottom)) + var(--objetivo-min) + var(--e-2)); z-index: var(--z-barra); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-3); max-width: var(--ancho-dialogo); margin-inline: auto; padding: var(--e-2) var(--e-3); border: var(--b-2) dashed var(--pend); border-radius: var(--r-caja); background: var(--pend-bg); color: var(--texto); box-shadow: var(--sombra-lista); }
+.recorrido-fijo[hidden] { display: none; }
+.recorrido-fijo p { margin: 0; font-size: var(--t-md); font-weight: var(--peso-fuerte); color: var(--ok-txt); }
+.recorrido-fijo .btn { width: auto; margin: 0; }
+.recorrido-papel { font-size: var(--t-base); }
+@media (max-width: 559px) { .recorrido-acciones .btn-primario { width: 100%; } .recorrido-hecho { padding-block: var(--e-1); } }
+.recorrido-estado { margin: 0; font-size: var(--t-sm); font-weight: var(--peso-medio); }
+.recorrido-estado:empty { display: none; }
+
+/* Menú simplificado (decisión de Liber del 11/12/2026): una vista a la vez; tareas que se tocan completas; pasos numerados */
+.menu-pruebas-vista { display: grid; }
+.menu-pruebas-volver { justify-self: start; }
+/* En el menú, la acción principal va a la izquierda, junto a su texto (el núcleo la empuja a la derecha en escritorio) */
+.menu-pruebas-acciones .btn-primario { margin-left: 0; }
+.menu-pruebas-num { display: inline-grid; place-items: center; flex: none; width: var(--bolita); height: var(--bolita); border-radius: var(--r-pill); background: var(--guinda); color: var(--blanco); font-size: var(--t-sm); font-weight: var(--peso-fuerte); }
+.menu-pruebas-num-pend { background: var(--blanco); color: var(--gris); border: var(--b-2) solid var(--borde); }
+.menu-pruebas-num-ok { background: var(--ok); }
+.menu-pruebas-tareas { display: grid; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.menu-pruebas-tarea { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e-3); width: 100%; min-height: var(--alto-control); padding: var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); background: var(--blanco); color: var(--texto); font: inherit; text-align: start; cursor: pointer; }
+.menu-pruebas-tarea:hover { border-color: var(--azul); }
+.menu-pruebas-tarea:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
+.menu-pruebas-tarea[aria-current="true"] { border-color: var(--azul); background: var(--azul-cl); }
+.menu-pruebas-tarea strong { display: block; font: var(--peso-semi) var(--t-base)/var(--interlineado-titulo) var(--fuente-titulo); }
+.menu-pruebas-tarea .menu-pruebas-ayuda { display: block; margin-block-start: var(--e-1); }
+.menu-pruebas-flecha { color: var(--azul); font-size: var(--t-sm); white-space: nowrap; }
+.menu-pruebas-papel .menu-pruebas-tareas { gap: var(--e-1); }
+.menu-pruebas-papel .menu-pruebas-tarea { padding: var(--e-2) var(--e-3); min-height: var(--objetivo-min); }
+.menu-pruebas-papel .menu-pruebas-tarea strong { font: var(--peso-medio) var(--t-md)/var(--interlineado-compacto) var(--fuente-cuerpo); }
+.menu-pruebas-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: var(--e-3) 0; padding: 0; list-style: none; font-size: var(--t-sm); }
+.menu-pruebas-barra li { display: flex; align-items: center; gap: var(--e-1); }
+.menu-pruebas-barra li + li::before { content: ""; width: var(--e-4); height: var(--b-2); background: var(--linea); margin-inline-end: var(--e-1); }
+.menu-pruebas-barra [aria-current="step"] { font-weight: var(--peso-fuerte); }
+.menu-pruebas-pasos { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.menu-pruebas-pasos button { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3) var(--e-1) var(--e-1); border: var(--b-1) solid var(--borde); border-radius: var(--r-pill); background: var(--blanco); color: var(--texto); font: inherit; font-size: var(--t-sm); cursor: pointer; white-space: nowrap; }
+.menu-pruebas-pasos button[aria-current="step"] { border-color: var(--azul); background: var(--azul-cl); }
+.menu-pruebas-pasos button:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
+.menu-pruebas-casilla { display: flex; align-items: flex-start; gap: var(--e-2); min-height: var(--objetivo-min); padding-block: var(--e-2); }
+.menu-pruebas-casilla input { flex: none; width: var(--tam-casilla); height: var(--tam-casilla); margin: 2px 0 0; accent-color: var(--azul); }
+.menu-pruebas-casilla label { cursor: pointer; }
+.menu-pruebas-casilla .menu-pruebas-ayuda { display: block; }
+.menu-pruebas-situaciones { display: grid; gap: var(--e-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.menu-pruebas-situacion { display: flex; align-items: flex-start; gap: var(--e-3); padding: var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); cursor: pointer; }
+.menu-pruebas-situacion input { flex: none; width: var(--tam-casilla); height: var(--tam-casilla); margin: 2px 0 0; accent-color: var(--azul); }
+.menu-pruebas-situacion:has(input:checked) { border-color: var(--azul); background: var(--azul-cl); }
+.menu-pruebas-situacion:has(input:focus-visible) { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
+.menu-pruebas-situacion-texto { display: grid; gap: var(--e-1); min-width: 0; }
+.menu-pruebas-situacion strong { font-weight: var(--peso-medio); }
+.menu-pruebas-quien { font-size: var(--t-sm); color: var(--gris); }
+.menu-pruebas-tipo { display: inline-block; padding: 0 var(--e-2); border-radius: var(--r-pill); background: var(--guinda-cl); color: var(--guinda); font-size: var(--t-xs); font-weight: var(--peso-medio); }
+.menu-pruebas-pie { display: grid; justify-items: start; gap: var(--e-2); padding-block-start: var(--e-3); border-top: var(--b-1) solid var(--linea); }
+.menu-pruebas-mas { width: 100%; }
+.menu-pruebas-mas summary { display: flex; align-items: center; min-height: var(--objetivo-min); color: var(--azul); font-weight: var(--peso-medio); cursor: pointer; }
+.menu-pruebas-mas-int { display: grid; gap: var(--e-4); padding-block: var(--e-2); }
+
+/* «Consultar un trámite» (ventanilla.html): las fichas de las personas y de sus trámites, una debajo de otra */
+.lista-fichas { display: grid; gap: var(--e-3); margin-block: var(--e-4); }
+
+/* ---------- Estados ---------- */
+
+.verificacion[data-tono="ok"] { border-color: var(--ok); background: var(--ok-bg); }
+.verificacion[data-tono="error"] { border-color: var(--error); background: var(--error-bg); }
+/* «Vencida»: la familia «terminado» del módulo «estado» (gris, ícono de archivo), como en «Mis trámites» (C6-05 a) */
+.verificacion[data-tono="terminado"] { border-color: var(--borde); background: var(--aviso-bg); }
+.menu-opcion:hover { border-color: var(--guinda); }
+.menu-opcion:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
+/* Combo libre sin ninguna opción que coincida (falla del estándar 1.5.1, se rodea aquí): la lista sólo trae el renglón
+   que explica que lo escrito se guarda tal cual, pero tapa lo que está debajo y se queda con el toque (el estándar la cierra
+   al salir del campo y evita que el toque en la lista quite el foco). Con el renglón más largo de la carrera (ajustes del
+   equipo, 25/10/2026: carrera que no aparece en el catálogo), en teléfono tapaba «Continuar»: el toque pasa a lo de abajo. */
+.combo-lista:not(:has(.combo-opcion)) { pointer-events: none; }
+
+.lista-fichas[hidden] { display: none; }
+
+/* ---------- Adaptaciones ---------- */
+
+@media (min-width: 560px) {
+  .menu-inicio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* Revisión: nombre con que se guarda cada documento (TIPO_NOMBRE COMPLETO) y, debajo, el archivo que subió */
+.rev-archivo-nuevo { display: block; }
+.rev-archivo-original { display: block; font-size: var(--t-sm); color: var(--gris); }
+/* Solicitud que se continúa o se corrige (auditoría 2026-10-18, D1 y D2): el archivo que ya está cargado, con la forma
+   de la lista del módulo archivos; lo aceptado, plegado; lo observado, con su observación junto al campo */
+.doc-previo-archivo { margin-block-end: var(--e-3); }
+.doc-previo-titulo { margin: 0; font-size: var(--t-sm); color: var(--gris); }
+.doc-previo-archivo .lista-arch { margin-top: var(--e-2); }
+.arch-previo .btn-enlace { flex: none; }
+.doc-aceptado-estado { display: block; margin-block: var(--e-2); }
+.doc-reemplazo { margin-block-start: var(--e-3); }
+.doc-observacion { margin-block: var(--e-3); }
+.doc-observacion-archivo { font-size: var(--t-sm); overflow-wrap: anywhere; }
+/* Ayuda de un campo en renglones cortos («Crea tu cuenta», fotografía: D30) */
+.ayuda-lista { margin: 0; padding-inline-start: var(--e-5); list-style: disc; display: grid; gap: var(--e-1); }
+/* Borrador recuperado o descartado: lo que se anuncia también se lee (B2) */
+.nota-borrador { margin: 0 0 var(--e-4); font-size: var(--t-sm); color: var(--ok-txt); }
+/* Estilo de formularios (decisión 2026-10-16, Liber; S2-1 a S2-3): la ayuda por bloque (.ayuda-bloque) y las
+   respuestas cortas en línea (.opciones-lista.opciones-en-linea) son del estándar desde la 1.1.0; aquí, los anchos. */
+/* .titulo-primero («Tus datos» de «Crea tu cuenta») ya no hace falta: la cuenta va por pasos, cada uno con su título (24/10/2026) */
+.control-medio { max-width: var(--ancho-acuse); } /* en el envoltorio .select, para que la flecha quede dentro (auditoría 2026-10-17) */
+/* Falla del estándar, registrada como P173 (FC-1; auditoría 2026-10-20, A6-01): el estándar no da color al marcador de
+   posición y queda el del navegador, a 4.41:1 sobre el fondo de solo lectura y 4.23:1 sobre el de error. --gris-cl da
+   5.14:1 sobre blanco, 4.91:1 sobre --solo-lectura-bg y 4.71:1 sobre --error-bg; opacity 1, porque algún navegador lo
+   aclara. */
+.control::placeholder { color: var(--gris-cl); opacity: 1; }
+.tarjeta-angosta { max-width: var(--ancho-dialogo); margin-inline: auto; }
+/* Datos internos (decisión 2026-10-15): los que calcula el sistema y SE GUARDAN en la base, como el sexo tomado de
+   la CURP, no los ve la persona; los que sólo usa la página (data-auxiliar) no se marcan. En la versión de prueba (app/pruebas.js pone .modo-pruebas) se muestran en amarillo con su
+   nota, para revisarlos; al pasar al SIA se quita pruebas.js y quedan ocultos. */
+[data-interno] { display: none; }
+/* Dato que se muestra a la persona pero aún no está confirmado (concepto, monto y referencia de pago) */
+.datos-por-confirmar { display: block; }
+.datos-nota { display: block; font-size: var(--t-sm); font-weight: var(--peso-normal); color: var(--pend-txt); }
+.modo-pruebas [data-interno] {
+  display: block; position: static; width: auto; height: auto; margin: 0 0 var(--e-5); overflow: visible; clip: auto;
+  white-space: normal; padding: var(--e-3); background: var(--pend-bg); border: var(--b-1) dashed var(--pend); border-radius: var(--r-caja);
+}
+.nota-interna { margin: var(--e-2) 0 0; font-size: var(--t-sm); color: var(--pend-txt); }
+.interno-valor { display: block; font-family: var(--fuente-mono); color: var(--texto); }
+
+
+/* ───── Pantallas del personal (etapa 2): bandeja y revisión documental (decisiones 2026-10-16) ───── */
+.personal-sesion { padding-block-end: var(--e-3); border-block-end: var(--b-1) solid var(--linea); }
+/* La sección actual se distingue también sin color: subrayado más grueso (auditoría 2026-10-20, B4-05; WCAG 1.4.1) */
+.sesion-enlaces a[aria-current="page"] { font-weight: var(--peso-fuerte); color: var(--guinda); text-decoration-thickness: var(--b-3); text-underline-offset: var(--e-1); }
+/* Bandeja: búsqueda siempre a la vista; en teléfono los filtros se pliegan bajo «Filtrar» */
+.filtros-bandeja { display: grid; gap: 0 var(--e-4); margin-block-start: var(--e-4); }
+.btn-filtrar { justify-self: start; margin-block-end: var(--e-4); }
+.filtros-extra { display: grid; gap: 0 var(--e-4); }
+.filtros-extra[data-plegado="true"] { display: none; }
+@media (min-width: 760px) {
+  .filtros-bandeja { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: end; }
+  .btn-filtrar { display: none; }
+  .filtros-extra { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .filtros-extra[data-plegado="true"] { display: grid; }
+}
+.resumen-filtro { color: var(--gris); font-size: var(--t-sm); margin-block: 0 var(--e-2); }
+.tabla-bandeja { font-size: var(--t-sm); }
+.tabla-bandeja tr[hidden] { display: none; }
+/* Una columna que todavía no aplica (revelado progresivo, 11/12/2026: «Avance» en «Aplicar el examen»): el display de
+   .tabla td del estándar le gana al [hidden] del núcleo, con la misma especificidad. */
+.tabla-bandeja th[hidden], .tabla-bandeja td[hidden] { display: none; }
+/* Una opción que no aplica se oculta (revelado progresivo, 11/12/2026): el display:flex de .opcion-fila del estándar le gana al
+   [hidden] del núcleo. Lo mismo para la lista de un campo que se queda sin opciones. */
+.opcion-fila[hidden], .opcion[hidden], .select[hidden] { display: none; }
+/* Espera de 10 días o más (decisión 3 a de Liber, auditoría 2026-10-20, C6-04): la etiqueta de «te toca actuar» del
+   estándar (estado-atencion, con su icono de alerta) en rojo, con el texto «N días · atrasada»; no la de «cerrado sin
+   éxito», que es de rechazadas y canceladas. El estándar no trae un tono rojo para «atender»: es una variante del
+   proyecto por decisión del dueño, en un atributo y con los tokens del error (8.37:1, par C49). */
+.estado-atencion[data-plazo="atrasada"] { background: var(--error-bg); border-color: var(--error); color: var(--error-txt); }
+/* Folios, botones y fechas de las tablas del personal no se parten, y la etiqueta de estado se parte en teléfono y va en
+   un renglón en computadora: desde la 1.4.2 y la 1.5.0 lo hace el estándar (P126 y P145, módulos «estado» y «tabla»). */
+.senales { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.btn-chico { min-height: var(--objetivo-min); padding-block: var(--e-1); padding-inline: var(--e-3); font-size: var(--t-sm); }
+/* Revisión de una solicitud */
+.revision-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--e-3); margin-block-end: var(--e-4); }
+.revision-anterior { padding-block: var(--e-3); border-block-start: var(--b-1) solid var(--linea); }
+.doc-revision { display: grid; gap: var(--e-2); padding-block: var(--e-4); border-block-start: var(--b-1) solid var(--linea); }
+.doc-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e-2); }
+.doc-titulo { margin: 0; font: var(--peso-semi) var(--t-md)/var(--interlineado-titulo) var(--fuente-titulo); }
+.doc-archivo { margin: 0; color: var(--gris); font-size: var(--t-sm); overflow-wrap: anywhere; }
+.doc-corregido { display: inline-flex; margin-inline-start: var(--e-2); }
+/* «Ver documento»: botón secundario chico, a su medida (auditoría 2026-10-18, D19); el del documento abierto en el
+   visor dice «En el visor» y se marca con el borde y el texto azules de lo elegido (B16; auditoría 2026-10-20, C6-03) */
+.doc-ver { margin: 0; }
+.doc-ver .btn { width: auto; }
+.doc-ver .btn[aria-current] { border-color: var(--azul); color: var(--azul); }
+/* Aceptado en una revisión anterior: se ve, sin pedir decisión (2026-10-18) */
+.doc-previo { margin: 0; font-size: var(--t-sm); color: var(--gris); }
+.resumen-revision { font-weight: var(--peso-medio); margin-block-end: var(--e-4); }
+.acciones-izq { justify-content: flex-start; }
+
+/* ───── Visor de documentos (decisión 2026-10-16): es el módulo visor del estándar desde la 1.2.0 (P67) ───── */
+.pagina-amplia { max-width: calc(var(--ancho-pagina) * 1.6); }
+.doc-revision[data-viendo] { padding-inline: var(--e-3); border-inline-start: var(--b-4) solid var(--guinda); background: var(--fondo); }
+/* Visor compacto (pedido de Liber del 13/12/2026; propuesta al estándar, módulo «visor»): la barra de botones con texto
+   ocupaba dos renglones encima del documento. Ahora «Abrir en otra pestaña» es un icono junto al título y alejar, acercar,
+   girar y la hoja van en una cápsula encima de las hojas, arriba al centro (abajo quedaba fuera de la ventana mientras el visor no
+   se fija al desplazar). Sin «Ajustar al ancho»: el documento abre al
+   ancho (100 %) y basta alejar o acercar para volver. Cada botón conserva su objetivo de 44 px. */
+.visor-icono {
+  display: inline-grid; place-items: center; flex: none; inline-size: var(--objetivo-min); block-size: var(--objetivo-min); padding: 0;
+  border: 0; border-radius: var(--r-pill); background: transparent; color: var(--texto); cursor: pointer;
+}
+.visor-icono:hover { background: var(--azul-cl); color: var(--azul); }
+.visor-icono:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: calc(var(--foco-sep) * -1); }
+.visor-cabeza { align-items: center; }
+.visor-cabeza .visor-nombre { flex: 1 1 auto; }
+.visor-cabeza .visor-abrir { margin: 0; color: var(--azul); }
+.visor-marco-hojas { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-block-size: 0; }
+.visor-marco-hojas > .visor-hojas { padding-block-start: calc(var(--objetivo-min) + var(--e-2) * 4); }
+.visor-flotante {
+  position: absolute; inset-block-start: var(--e-2); inset-inline-start: 50%; transform: translateX(-50%); flex-wrap: nowrap; gap: 0;
+  padding: var(--e-2); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-pill); box-shadow: var(--sombra-lista);
+  white-space: nowrap;
+}
+.visor-flotante .visor-zoom { min-inline-size: calc(var(--e-8) + var(--e-2)); }
+.visor-flotante .visor-pagina { padding-inline: var(--e-2); font-size: var(--t-sm); }
+.visor-flotante .visor-pagina:empty, .visor-flotante .visor-pagina:empty + *, .visor-flotante .visor-separa:has(+ .visor-pagina:empty) { display: none; }
+.visor-separa { inline-size: var(--b-1); block-size: var(--e-5); margin-inline: var(--e-1); background: var(--linea); }
+
+/* Mi perfil (2026-10-17): fotografía y nombre arriba; cada parte se ve escrita y se edita con «Editar» */
+.perfil-cabeza { display: grid; gap: var(--e-4); justify-items: center; text-align: center; }
+.perfil-foto { position: relative; display: grid; place-items: center; width: calc(var(--e-11) * 1.5); aspect-ratio: 4 / 5; overflow: hidden; border: var(--b-2) solid var(--dorado); border-radius: var(--r-caja); background: var(--fondo); }
+.perfil-iniciales { font: var(--peso-fuerte) var(--t-xl)/1 var(--fuente-titulo); color: var(--guinda); }
+.perfil-imagen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.perfil-quien { display: grid; gap: var(--e-2); justify-items: center; }
+.perfil-quien p { margin: 0; }
+.perfil-nombre { font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); overflow-wrap: anywhere; }
+.perfil-guardado { width: 100%; text-align: start; margin-block-start: var(--e-4); }
+.perfil-form { width: 100%; text-align: start; }
+.perfil-seccion-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--e-2) var(--e-3); margin-block-end: var(--e-3); }
+.perfil-seccion-cabeza .titulo-bloque { margin-block: 0; }
+.perfil-seccion-cabeza .btn { width: auto; }
+/* La ayuda de una sección va bajo su título y separada de los datos (2026-10-18) */
+.perfil-seccion-cabeza + .ayuda { margin-block-end: var(--e-4); }
+/* Bajadas y ayudas de bloque a todo el ancho de su tarjeta (P134) y motivos frecuentes completos, sin parecer elegidos
+   al pasar el cursor (P135): desde la 1.4.4 lo hace el estándar. */
+@media (min-width: 560px) {
+  .perfil-cabeza { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; text-align: start; }
+  .perfil-quien { justify-items: start; }
+  .perfil-guardado, .perfil-form { grid-column: 1 / -1; }
+}
+
+/* Revisión del personal: fotografía de la persona junto a sus datos (2026-10-17) */
+.persona-con-foto { display: grid; gap: var(--e-4); }
+.perfil-foto-chica { width: var(--e-11); }
+@media (min-width: 560px) { .persona-con-foto { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
+
+/* ───── Tareas por pasos (decisión de Liber del 24/10/2026): «Revisar una solicitud», «Cita de cotejo» y «Crea tu
+   cuenta», con el módulo «pasos» del estándar. Antes aquí: «Listo, ir al siguiente» de la revisión (2026-10-17), que
+   ya no hace falta: cada documento es un paso con su «Siguiente documento». ───── */
+/* El documento de su paso: sin la raya que separaba los documentos de la lista ni el realce del que se ve en el visor
+   (en el paso sólo hay uno) */
+.doc-paso { padding-block-start: 0; border-block-start: 0; }
+.doc-paso[data-viendo] { padding-inline: 0; border-inline-start: 0; background: none; }
+/* Resumen antes de confirmar: una fila por respuesta, con su etiqueta de estado y, si la hay, lo que se le dirá */
+.resumen-pasos { display: grid; gap: var(--e-2); margin: 0 0 var(--e-4); padding: 0; list-style: none; }
+.resumen-pasos-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-1) var(--e-3); padding: var(--e-2) var(--e-3); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); }
+.resumen-pasos-nombre { overflow-wrap: anywhere; }
+.resumen-pasos-detalle { flex-basis: 100%; color: var(--gris); font-size: var(--t-sm); overflow-wrap: anywhere; white-space: pre-line; }
+/* «Revisa y crea» de la cuenta: cada dato con su «Cambiar» al lado (abajo en teléfono, si no cabe) */
+.resumen-cuenta-valor { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e-1) var(--e-3); }
+/* «¿Es la persona?» del cotejo: la fotografía de la cuenta con su pie */
+.cotejo-foto { display: grid; gap: var(--e-2); justify-items: center; margin: 0; }
+.cotejo-foto figcaption { font-size: var(--t-sm); }
+/* «Paso N de M · Título» a la vista también en computadora (criterio de la decisión del 24/10/2026); el estándar lo
+   muestra sólo en teléfono, donde sustituye a las etiquetas. Lo dice también el botón del paso (es aria-hidden). */
+@media (min-width: 760px) {
+  .barra-paso-visible .pasos-actual { display: block; }
+}
+/* Versión de prueba: el último paso no queda debajo del botón fijo «Menú de pruebas» cuando la barra está al pie de
+   la ventana (como «Así quedaría» de «Programar»; auditar-sitio, encimado). Desde 600 px, para que valga también en
+   tableta y con zoom de 200 %, con lo que mide el botón de verdad (app/pruebas.js; auditoría del 12/12, B1-01). */
+@media (min-width: 600px) {
+  .modo-pruebas .barra-paso-visible { padding-inline-end: var(--reserva-menu-pruebas, calc(var(--ancho-boton-min) + var(--e-6))); }
+  /* Con la reserva, una barra de muchos pasos (hasta diez) puede no caber: se desplaza dentro de la barra, como en teléfono */
+  .modo-pruebas .barra-pasos-larga .pasos { overflow-x: auto; }
+}
+/* Muchos pasos en teléfono (la revisión de un dictaminador lleva hasta diez): cada uno conserva su objetivo de 44 px y
+   la lista se desplaza dentro de la barra, no la página */
+@media (max-width: 759.98px) {
+  .barra-pasos-larga .pasos { overflow-x: auto; }
+  .barra-pasos-larga .pasos-item { flex: 1 0 var(--objetivo-min); }
+}
+
+/* Versión de prueba: dónde estás en el trámite, siempre a la vista bajo la franja (app/pruebas.js, 2026-10-17) */
+.ubicacion-prueba { border-block-end: var(--b-1) dashed var(--pend); background: var(--blanco); }
+.ubicacion-prueba-int { max-width: var(--ancho-pagina); margin: 0 auto; padding: var(--e-2) var(--e-pagina); font-size: var(--t-sm); text-align: center; }
+/* Avisos de la prueba bajo la ubicación: lo guardado caducó o hay registros que no se pudieron leer (bloque 3, 2026-10-19) */
+.aviso-prueba { max-width: var(--ancho-pagina); margin: var(--e-3) auto 0; padding-inline: var(--e-pagina); }
+
+/* ----- Citas de cotejo (etapa 2, 2026-10-17) ----- */
+.agenda-dia { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-3); margin-block: var(--e-4); }
+.agenda-fecha { margin: 0; font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); }
+.agenda-flechas { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.agenda-flechas[hidden] { display: none; }
+.agenda-flechas .btn { width: auto; }
+.fila-hecha td { color: var(--gris); }
+/* Identidad: la fotografía de la cuenta junto a la pregunta */
+.cotejo-identidad { display: grid; gap: var(--e-4); }
+@media (min-width: 560px) { .cotejo-identidad { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
+.perfil-foto-grande { width: calc(var(--e-11) * 1.4); }
+.pago-datos { padding: var(--e-3) var(--e-4); border-inline-start: var(--b-2) solid var(--dorado); background: var(--fondo); border-radius: var(--r-ctrl); }
+.pago-datos .datos { margin: 0; }
+
+/* Versión de prueba (auditorías 2026-10-17 y 2026-10-18): el visor fijo dejaba libre la esquina del botón «Menú de pruebas».
+   Desde el acomodo de escritorio (25/10/2026) el botón va abajo a la izquierda en las pantallas del personal, que son las que
+   tienen visor, y el visor, a la derecha: ya no se cruzan (sección «Escritorio», 1). */
+
+/* ───── Auditoría visual (2026-10-17) ───── */
+/* Lo oculto con el atributo hidden se oculta, aunque su clase declare display (el resultado de «Verificar» dejaba una
+   caja vacía). npm run auditar comprueba en todas las pantallas que nada con hidden se vea. */
+.verificacion[hidden] { display: none; }
+/* Encabezado y pie alineados con el contenido: el estándar los mide con --ancho-contenido (1.3.3, P102). Las pantallas
+   del personal usan todas una página más ancha (.pagina-amplia): ahí el token se ajusta a ese ancho. */
+body:has(.pagina-amplia) { --ancho-contenido: calc(var(--ancho-pagina) * 1.6 - var(--e-pagina) * 2); }
+/* El pie llega al fondo de la ventana en las páginas cortas */
+body { min-height: 100dvh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; width: 100%; }
+/* El distintivo de versión va en su lugar dentro del pie, sin flotar: ya no tapa contenido (D5, B15) */
+.pie > .version-sia { position: static; display: block; width: fit-content; margin: var(--e-3) auto 0; box-shadow: none; }
+/* El botón del menú de pruebas (fijo, abajo a la derecha) no tapa el final de la página */
+.modo-pruebas .pie { padding-block-end: calc(var(--e-7) + var(--objetivo-min) + var(--safe-inf)); }
+/* Texto que sigue a las acciones de un formulario: separado del botón */
+.acciones + p, .acciones + .texto-gris { margin-block-start: var(--e-4); }
+/* Folios, códigos y pesos: no se parten al final del renglón */
+.sin-corte { white-space: nowrap; }
+/* Tablas: la línea de la última celda y la alineación al centro en computadora ya son del estándar (1.3.3, P103 y P104).
+   En teléfono una celda vacía no se muestra. */
+.tabla td:empty { display: none; }
+@media (min-width: 760px) {
+  .tabla td:empty { display: table-cell; }
+}
+/* Avisos con varios bloques (datos de pago, motivo): separados entre sí */
+.aviso-pila { display: grid; gap: var(--e-3); }
+.aviso-pila > * { margin: 0; }
+/* Cabecera de la solicitud en revisión y cotejo: en teléfono la etiqueta de estado no queda pegada a la fotografía */
+.revision-cabeza .bajada { margin-block-end: 0; }
+
+/* ----- Grupos y asistencia (etapa 2, maqueta aprobada el 2026-10-17) ----- */
+/* Un grupo: encabezado con su situación, cupo y acciones */
+.grupo-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--e-3); }
+.grupo-cabeza .bajada { margin-block-end: 0; }
+/* Con :not([hidden]): con la misma especificidad, display: grid le ganaba al [hidden] del estándar (nucleo.css, que se carga
+   antes) y en un grupo cancelado se veía la barra vacía (auditoría 2026-10-20, B1-02) */
+.cupo:not([hidden]) { display: grid; }
+.cupo { gap: var(--e-1); margin-block: var(--e-4); }
+.cupo-barra { height: var(--e-2); border-radius: var(--r-pill); background: var(--linea); overflow: hidden; }
+.cupo-lleno { display: block; height: 100%; background: var(--dorado); }
+.cupo > p { margin: 0; }
+.acciones-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); margin-block-start: var(--e-4); }
+.acciones-grupo .btn { width: auto; }
+/* Asistencia: una fila por persona */
+/* En un teléfono angosto (menos de 400 px) «Sí» y «No» van en el renglón de abajo, bajo el nombre y a la derecha,
+   como en la fila ancha (el botón del menú de pruebas va a la izquierda, F3 B11): en la misma fila el nombre y «Ya no puede
+   faltar» se encimaban 33 px con «Asistió» a 360 px y 3 px a 390 (auditoría 2026-10-20, B1-05) */
+.asistencia-fila { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-3); align-items: center; padding-block: var(--e-3); border-bottom: var(--b-1) solid var(--linea); }
+/* La opción corta del estándar crece a lo ancho de su lugar: así Sí y No caben en un renglón (C6-09) */
+.asistencia-fila > .asis-opciones { grid-column: 2; justify-self: stretch; }
+@media (min-width: 400px) {
+  .asistencia-fila { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .asistencia-fila > .asis-opciones { grid-column: auto; justify-self: auto; }
+}
+.asistencia-foto { width: var(--objetivo-min); height: calc(var(--objetivo-min) * 1.25); object-fit: cover; border-radius: var(--r-ctrl); border: var(--b-1) solid var(--linea); }
+.acciones-grupo + .ayuda { margin-block-start: var(--e-4); }
+
+/* ───── Avisos, confirmaciones, etiquetas y «qué sigue» ─────
+   Desde la 1.4.0 y la 1.4.1 son del estándar: FormKit.aviso (P115), FormKit.confirma (P113), el módulo «resultado»
+   (P113), .btn-peligro relleno (P114), el módulo «estado» con cinco familias (P118) y .secuencia en el núcleo (P119).
+   Aquí sólo queda lo propio del proyecto. */
+/* Párrafos dentro del cuerpo de un aviso (div.aviso-texto de FormKit.aviso o escrito en el HTML) */
+.aviso-texto > p { margin: 0; }
+.aviso-texto > p:not(:first-child), .aviso-texto > .secuencia { margin-block-start: var(--e-2); }
+/* Título de «Qué sigue» antes de una secuencia, fuera del módulo «resultado» */
+.secuencia-titulo { margin: var(--e-3) 0 var(--e-2); font-family: var(--fuente-titulo); font-weight: var(--peso-fuerte); color: var(--texto); }
+/* Filas que faltan por marcar (asistencia, espera) */
+.falta-marcar { background: var(--error-bg); box-shadow: inset var(--b-4) 0 0 var(--error); }
+/* Un elemento que cambió en una fila (código repuesto): se señala un momento */
+.recien-cambiado { outline: var(--b-2) solid var(--ok); outline-offset: var(--b-2); border-radius: var(--r-ctrl); }
+/* Verificar: el desenlace lleva icono, no sólo color */
+.verificacion-icono { width: var(--e-6); height: var(--e-6); flex: none; }
+.verificacion[data-tono="ok"] .verificacion-situacion { color: var(--ok-txt); }
+.verificacion[data-tono="error"] .verificacion-situacion { color: var(--error-txt); }
+.verificacion[data-tono="terminado"] .verificacion-situacion { color: var(--texto); }
+/* Asistencia por día en la ficha del grupo (P.pintaConcentrado, propuesta A): ✓ en gris, ✗ en tinta y negritas; sólo
+   «Sin derecho» lleva color. El día sin capturar se lee por su texto. */
+.conc-si { text-align: center; font-size: var(--t-base); color: var(--gris); }
+.conc-no { text-align: center; font-size: var(--t-base); color: var(--texto); font-weight: var(--peso-fuerte); }
+.conc-sin-derecho { color: var(--error-txt); font-weight: var(--peso-fuerte); }
+.conc-hueco { color: var(--pend-txt); font-style: italic; }
+/* En teléfono (auditoría 2026-10-18, D18): una tarjeta corta por persona, no 8 renglones de rótulo | valor. Arriba el
+   nombre; abajo los días en un renglón (fecha chica sobre su ✓ o ✗) y, en el mismo flujo, «Días» y «Examen». Sin
+   centrar: el centrado es de la columna en computadora. */
+.tabla-concentrado tr { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-2) var(--e-3); }
+.tabla-concentrado td { display: grid; grid-template-columns: none; justify-items: start; gap: 0; padding: 0; border-bottom: 0; text-align: start; }
+.tabla-concentrado td::before { font-size: var(--t-xs); font-weight: var(--peso-normal); }
+.tabla-concentrado td:first-child { flex-basis: 100%; font-weight: var(--peso-fuerte); }
+.tabla-concentrado td:first-child::before { display: none; }
+@media (min-width: 760px) {
+  .tabla-concentrado tr { display: table-row; }
+  .tabla-concentrado td { display: table-cell; padding: var(--e-2) var(--e-3); border-bottom: var(--b-1) solid var(--linea); }
+  .tabla-concentrado td:first-child { font-weight: var(--peso-normal); }
+  .tabla-concentrado .conc-si, .tabla-concentrado .conc-no { text-align: center; }
+}
+
+/* Material de estudio (decisión 2026-10-18): un documento por bloque, con su archivo y los apartados que conviene
+   estudiar; cada apartado abre el PDF en su página. Sin tarjetas dentro de la tarjeta: una línea fina los separa. */
+.material-curso { margin-block: var(--e-5) var(--e-2); }
+.material-lista { display: grid; }
+.material-doc { display: grid; gap: var(--e-2); padding-block: var(--e-5); border-block-start: var(--b-1) solid var(--linea); }
+.material-doc > p { margin: 0; }
+.material-titulo { margin: 0; font: var(--peso-fuerte) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
+.material-edicion { color: var(--gris-cl); font-size: var(--t-md); }
+.material-archivo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-4); margin-block-start: var(--e-1); }
+.material-peso { color: var(--gris-cl); font-size: var(--t-sm); }
+.material-temas { margin-block-start: var(--e-1); }
+.material-temas-lista { margin: var(--e-2) 0 0; padding-inline-start: var(--e-5); display: grid; gap: var(--e-2); }
+.material-temas-lista a { display: inline; }
+.material-pagina { margin-inline-start: var(--e-2); color: var(--gris-cl); font-size: var(--t-sm); white-space: nowrap; }
+.material-solo { margin-inline-start: var(--e-2); padding: 0 var(--e-2); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); color: var(--gris); font-size: var(--t-xs); white-space: nowrap; }
+/* Material de estudio · personal: la edición y la fecha de carga bajo el dato; las acciones del renglón */
+.material-edicion-celda { display: block; color: var(--gris-cl); font-size: var(--t-sm); }
+.material-acciones { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-4); }
+
+/* Configuración (bloque 3, 13/12/2026): cada valor en un renglón con su nombre, el valor vigente (lo que se busca primero,
+   más grande), para qué sirve, su último cambio y «Cambiar». Una lista, no una tabla: en teléfono cada valor ocupa el
+   ancho y no hay columnas que recorrer. */
+.lista-config { list-style: none; margin: 0; padding: 0; }
+.config-valor { display: grid; gap: var(--e-1); padding: var(--e-3) 0; border-top: var(--b-1) solid var(--linea); }
+.config-valor:first-child { border-top: 0; }
+.config-valor-cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); }
+.config-valor-nombre { font-weight: var(--peso-fuerte); }
+.config-valor-actual { margin: 0; font-size: var(--t-md); overflow-wrap: anywhere; }
+.config-valor-desc, .config-valor-cambio { margin: 0; color: var(--gris); font-size: var(--t-sm); }
+.config-valor .btn-enlace { justify-self: start; min-height: var(--objetivo-min); }
+.config-nivel { font-size: var(--t-sm); color: var(--gris); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); padding: 0 var(--e-2); }
+/* En computadora, dos valores por renglón: la página mide la mitad y cada valor sigue completo */
+@media (min-width: 1024px) {
+  .lista-config { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--e-6); }
+  .config-valor:nth-child(2) { border-top: 0; }
+}
+
+/* Asistencia · propuesta A (decisión de Liber, 2026-10-18): la tira de los días y los dos botones del día. ✓ verde
+   asistió, ✗ rojo faltó, aro punteado sin marcar, «?» sin capturar; la forma distingue además del color, y la tira se
+   lee también por su texto (solo-lector). */
+.asis-leyenda:not([hidden]) { display: flex; } /* con :not([hidden]): display: flex le ganaba al [hidden] del estándar */
+.asis-leyenda { flex-wrap: wrap; gap: var(--e-1) var(--e-4); margin-block: var(--e-2) var(--e-3); color: var(--gris); font-size: var(--t-sm); }
+.asis-leyenda > span { display: inline-flex; align-items: center; gap: var(--e-2); }
+.asis-marca { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--e-4); height: var(--e-4); box-sizing: border-box; font-size: var(--t-base); font-weight: var(--peso-fuerte); line-height: 1; }
+.asis-si { color: var(--ok); }
+.asis-no { color: var(--error); }
+.asis-hoy { border: var(--b-2) dashed var(--guinda); border-radius: 50%; }
+.asis-sin { color: var(--pend); }
+.asis-quien { display: grid; gap: var(--e-1); min-width: 0; }
+.asis-quien p { margin: 0; }
+.asis-nombre { font-weight: var(--peso-fuerte); font-size: var(--t-md); line-height: var(--interlineado-compacto); overflow-wrap: anywhere; }
+.asis-marcas { display: flex; align-items: center; gap: var(--e-2); }
+.asis-historia { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); }
+.asis-riesgo:empty { display: none; }
+.asis-recorrido { margin-block-start: var(--e-4); }
+/* «¿Asistió?» con la opción corta Sí/No del estándar (módulo opciones: .opciones-cortas > .opcion.opcion-corta), que
+   marca lo elegido en azul con palomita y lleva su contorno en colores forzados; el verde y el rojo quedan sólo en la tira
+   (auditoría 2026-10-20, C6-09 y C6-03; decisión 4 a de Liber). Quien ya presentó el examen tiene las dos deshabilitadas
+   (F3 M8): el estándar las atenúa. Aquí sólo el lugar en la fila. */
+.asis-opciones { margin: 0; padding: 0; border: 0; min-width: 0; }
+.asis-pregunta { margin-block-end: var(--e-1); padding: 0; font-size: var(--t-sm); color: var(--gris); }
+.asis-cerrada { font-size: var(--t-sm); color: var(--gris); }
+/* Con :not([hidden]): display: grid le ganaba al [hidden] del estándar y «Guardar» se veía sin lista que guardar (renovación) */
+.asis-pie:not([hidden]) { display: grid; }
+.asis-pie { gap: var(--e-3); margin-block-start: var(--e-4); }
+.asis-totales { margin: 0; font-weight: var(--peso-medio); }
+.asis-otro-dia { margin-block: var(--e-4) var(--e-2); }
+/* Lo que se despliega como enlace («Corregir otro día», «Qué estudiar», «Cambiar este archivo»): un solo aspecto, azul y
+   subrayado como .btn-enlace, con objetivo de 44 px (auditoría 2026-10-20, C6-06 y B1-04). Las secciones plegables usan
+   el módulo acordeon tal cual (details.plegable > summary.plegable-titulo), sin redefinirlo. */
+.asis-otro-dia > summary, .material-temas > summary, .doc-reemplazo-titulo { display: flex; align-items: center; width: fit-content; min-height: var(--objetivo-min); padding-block: var(--e-2); box-sizing: border-box; color: var(--azul); text-decoration: underline; cursor: pointer; }
+
+/* Campo de fecha con calendario (revisión, cotejo y grupo; Liber, 18/10/2026): el texto dd/mm/aaaa y, pegado a su
+   derecha, el botón que abre el calendario del navegador. El <input type="date"> queda invisible bajo el botón, para que
+   el calendario se abra ahí. */
+.control-con-calendario { position: relative; }
+.control-con-calendario > .control { min-width: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
+.control-calendario {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: var(--objetivo-min); padding: 0 var(--e-3);
+  background: var(--fondo); color: var(--guinda);
+  border: var(--b-1) solid var(--borde); border-inline-start: 0;
+  border-radius: 0 var(--r-ctrl) var(--r-ctrl) 0; cursor: pointer;
+}
+.control-calendario:hover { background: var(--guinda-cl); border-color: var(--guinda); }
+.control-calendario-nativo { position: absolute; inset-inline-end: 0; inset-block-end: 0; width: var(--b-1); height: var(--b-1); padding: 0; border: 0; opacity: 0; pointer-events: none; }
+
+
+/* ───── Grupos como planeador por curso, «Programar un curso» y «Mis grupos de hoy» (propuestas A, B y D, aprobadas por
+   Liber el 2026-10-18) ───── */
+/* Nombre calculado del grupo y, debajo, su folio en chico (APD.grupoTitulo): el folio no cambia */
+.grupo-titulo { display: inline-grid; gap: var(--b-2); min-width: 0; }
+.grupo-nombre { overflow-wrap: anywhere; }
+/* Falla del estándar, registrada como P187 (B4-06; auditoría 2026-10-20): .linea-datos-item lleva white-space: nowrap y,
+   con el espaciado de texto de WCAG 1.4.12 a 320 px, un dato más ancho que toda su línea desborda la página (revisar,
+   cotejo y grupos, de 21 a 55 px). Sólo ese dato se parte (app/apd.js lo marca con [data-ancho]); los demás siguen
+   enteros y pasan completos al renglón siguiente (P134). */
+.linea-datos-item[data-ancho] { white-space: normal; overflow-wrap: anywhere; }
+.grupo-folio { font-size: var(--t-xs); font-weight: var(--peso-normal); color: var(--gris); letter-spacing: 0; }
+/* La línea de datos (.linea-datos del estándar) bajo el nombre del grupo, en Asistencia */
+.grupo-bajada-datos { margin-block-start: var(--e-1); }
+.titulo-paso .grupo-folio { font-size: var(--t-sm); }
+
+.plan-titulo { margin: 0; }
+.plan-hecho { margin-block-end: var(--e-4); }
+.plan-persona {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--e-3); row-gap: var(--e-1); align-items: center;
+  min-height: var(--objetivo-min); padding: var(--e-2) var(--e-3); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl);
+  background: var(--blanco); cursor: pointer;
+}
+.plan-persona > .casilla-input { grid-row: 1 / span 3; align-self: start; }
+.plan-persona-nombre { grid-column: 2; font-weight: var(--peso-medio); overflow-wrap: anywhere; }
+.plan-persona-espera { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-2); }
+.plan-persona-org { grid-column: 2; font-size: var(--t-sm); color: var(--gris); overflow-wrap: anywhere; }
+.plan-dias { font-size: var(--t-sm); color: var(--gris); white-space: nowrap; }
+.plan-persona:has(.casilla-input:checked) { border-color: var(--azul); background: var(--azul-cl); box-shadow: inset 0 0 0 var(--b-1) var(--azul); }
+/* Las de una misma organización, juntas en un bloque */
+/* El dorado, sólo como filete (tokens.css; auditoría 2026-10-20, C6-05) */
+.plan-bloque { display: grid; gap: var(--e-2); padding: var(--e-3); border: var(--b-1) solid var(--linea); border-inline-start: var(--b-4) solid var(--dorado); border-radius: var(--r-ctrl); background: var(--beige); }
+.plan-bloque-cabeza { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--e-1) var(--e-3); min-height: var(--objetivo-min); cursor: pointer; }
+/* «Su grupo …» o si alcanzan para uno propio, debajo del nombre de la organización (decisión 2, 2026-10-19) */
+.plan-bloque-cabeza > :nth-child(3) { grid-column: 2; justify-self: start; }
+.plan-bloque-cabeza > .casilla-input { margin: 0; }
+.plan-bloque-nombre { font: var(--peso-semi) var(--t-sm)/var(--interlineado-compacto) var(--fuente-titulo); color: var(--dorado-txt); overflow-wrap: anywhere; }
+/* «Grupos que ya terminaron»: el plegable del estándar (details.plegable; C6-06) */
+.plan-terminados-lista { display: grid; margin: 0; padding: 0 var(--e-4) var(--e-2); list-style: none; }
+.plan-terminado { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); padding-block: var(--e-2); border-block-start: var(--b-1) solid var(--linea); }
+.plan-pie { margin-block-start: var(--e-5); }
+
+.prog-personas { display: grid; gap: var(--e-2); margin: 0 0 var(--e-3); padding: 0; list-style: none; }
+.prog-ya-titulo { margin: 0 0 var(--e-1); font-weight: var(--peso-fuerte); }
+.prog-ya { margin: 0 0 var(--e-4); padding-inline-start: var(--e-5); list-style: disc; font-size: var(--t-sm); }
+/* Calendario del paso 2 de «Grupos»: cabeza con el mes y sus flechas, estado y leyenda (el resto, .arm-*) */
+.cal-cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.cal-mes { margin: 0; font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); text-align: center; }
+.cal-mes-boton[aria-disabled="true"] { opacity: var(--op-inactivo); cursor: not-allowed; }
+.cal-estado { margin: 0; padding: var(--e-2) var(--e-3); border-radius: var(--r-ctrl); background: var(--fondo); font-size: var(--t-sm); }
+.cal-leyenda { display: grid; gap: var(--e-1); margin: 0; padding: 0; list-style: none; font-size: var(--t-sm); color: var(--gris); }
+.cal-leyenda li { display: flex; align-items: center; gap: var(--e-2); }
+.cal-muestra { flex: none; width: var(--e-4); height: var(--e-4); border: var(--b-1) solid var(--borde); border-radius: var(--b-2); }
+.cal-muestra[data-muestra="no"] { border-style: dashed; border-color: var(--borde); background: var(--fondo); }
+.cal-muestra[data-muestra="inhabil"] { border-color: var(--pend); background: var(--pend-bg); }
+
+/* ───── «Grupos» paso a paso (opción B1 de la maqueta «Grupos: propuestas de rediseño», decisión de Liber del
+   24/10/2026): 1) el curso, 2) la semana en un calendario por mes con la columna «Semana», 3) quiénes van, 4) confirmar;
+   aparte, los grupos programados en una tabla por curso. La barra de pasos es la del estándar (módulo pasos), sin
+   .barra-fija: no queda pegada arriba (P177). En teléfono el calendario es una lista de semanas; desde 760 px, la
+   rejilla de la maqueta (columna «Semana» y lunes a domingo). ───── */
+.arm-cabeza { display: grid; gap: var(--e-1); margin-block-end: var(--e-2); }
+.arm-cabeza .bajada { margin-block-end: 0; }
+.arm-ir-programados { justify-self: start; }
+.arm-titulo { margin-block-start: var(--e-4); }
+.arm-barra { margin-block: var(--e-3) var(--e-4); }
+.arm-eleccion { margin-block-end: var(--e-3); }
+.arm-eleccion .linea-datos { margin: 0; font-size: var(--t-md); color: var(--texto); }
+/* Paso 1: cuántas esperan y la nota de cada curso, dentro de la descripción de la opción del estándar */
+.arm-curso-espera { display: block; font-size: var(--t-md); font-weight: var(--peso-medio); color: var(--texto); }
+.arm-curso-nota { display: block; }
+/* Paso 2: calendario y, al lado (debajo en teléfono), la semana elegida y la leyenda */
+.arm-semana-cuerpo { display: grid; gap: var(--e-5); }
+.arm-cal { display: grid; gap: var(--e-3); align-content: start; min-width: 0; }
+.arm-cal-cabeza { display: none; }
+.arm-cal-semanas { display: grid; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.arm-semana { min-width: 0; background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); }
+.arm-semana[data-elegida] { border-color: var(--azul); box-shadow: inset 0 0 0 var(--b-1) var(--azul); }
+.arm-semana-cabeza { display: grid; gap: var(--e-1); padding: var(--e-2) var(--e-3); min-width: 0; }
+.arm-semana-fechas { font-weight: var(--peso-semi); overflow-wrap: anywhere; }
+.arm-semana-elegir { display: grid; justify-items: start; min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3); background: var(--blanco); border: var(--b-2) solid var(--azul); border-radius: var(--r-ctrl); color: var(--azul); font: inherit; text-align: start; cursor: pointer; }
+.arm-semana-elegir:hover { background: var(--azul-cl); }
+.arm-semana-elegir[aria-pressed="true"] { background: var(--azul-cl); box-shadow: inset 0 0 0 var(--b-1) var(--azul); }
+.arm-semana-estado { display: inline-flex; align-items: center; gap: var(--e-1); font-weight: var(--peso-fuerte); }
+.arm-semana-marca { display: none; }
+.arm-semana-elegir[aria-pressed="true"] .arm-semana-marca { display: inline-block; }
+.arm-semana-lugares { font-size: var(--t-sm); }
+.arm-semana-no { display: grid; margin: 0; padding: var(--e-1) var(--e-3); background: var(--fondo); border: var(--b-1) dashed var(--borde); border-radius: var(--r-ctrl); color: var(--gris); }
+.arm-semana-grupos { margin: 0; font-size: var(--t-sm); color: var(--gris); overflow-wrap: anywhere; }
+.arm-semana-dias { display: none; }
+.arm-dia { display: flex; flex-direction: column; gap: var(--b-2); min-width: 0; min-height: calc(var(--e-9) + var(--e-4)); padding: var(--e-1); border-inline-start: var(--b-1) solid var(--linea); }
+.arm-dia[data-finde] { background: var(--fondo); }
+.arm-dia-num { font-size: var(--t-sm); font-weight: var(--peso-medio); line-height: var(--interlineado-compacto); }
+.arm-dia[data-fuera] .arm-dia-num { font-weight: var(--peso-normal); color: var(--gris-cl); }
+.arm-dia[data-hoy] .arm-dia-num { font-weight: var(--peso-fuerte); color: var(--guinda); }
+/* Cada grupo en sus días (su folio el primero, «Examen» el último), con el color de su situación */
+.arm-marca { display: block; min-height: var(--e-4); padding-inline: var(--e-1); border: var(--b-1) solid var(--borde); border-radius: var(--b-2); background: var(--aviso-bg); font-size: var(--t-xs); line-height: var(--interlineado-compacto); color: var(--gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arm-marca[data-situacion="en_integracion"] { border-color: var(--pend); background: var(--pend-bg); color: var(--pend-txt); }
+.arm-marca[data-situacion="confirmado"] { border-color: var(--ok); background: var(--ok-bg); color: var(--ok-txt); }
+.arm-marca[data-situacion="en_curso"] { border-color: var(--guinda); background: var(--guinda-cl); color: var(--guinda-osc); }
+.arm-marca[data-situacion="otro"] { border-style: dashed; background: var(--blanco); }
+.arm-marca[data-situacion="elegida"] { border: var(--b-2) solid var(--azul); background: var(--azul-cl); font-weight: var(--peso-fuerte); color: var(--azul); }
+.arm-hoy { font-size: var(--t-xs); font-weight: var(--peso-fuerte); color: var(--guinda); }
+.arm-inhabil { font-size: var(--t-xs); color: var(--pend-txt); }
+.arm-cal-lado { display: grid; gap: var(--e-4); align-content: start; min-width: 0; }
+.arm-elegida { display: grid; gap: var(--e-1); padding: var(--e-3) var(--e-4); border: var(--b-1) solid var(--linea); border-block-start: var(--b-4) solid var(--guinda); border-radius: var(--r-ctrl); }
+.arm-elegida > p { margin: 0; }
+.arm-elegida-rotulo { font-size: var(--t-sm); color: var(--gris); }
+.arm-elegida-nombre { font: var(--peso-fuerte) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
+.arm-elegida-horario { font-size: var(--t-md); }
+.arm-fecha { margin-block: var(--e-3) 0; }
+.arm-dias { display: grid; gap: var(--e-2); margin-block-start: var(--e-2); }
+.arm-dias[hidden] { display: none; }
+.arm-dias-titulo { margin: 0; font-weight: var(--peso-medio); }
+.arm-dias-lista { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.arm-dia-curso { min-width: var(--objetivo-min); min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3); background: var(--blanco); border: var(--b-1) solid var(--borde); border-radius: var(--r-ctrl); color: var(--azul); font: inherit; cursor: pointer; }
+.arm-dia-curso[aria-pressed="true"] { border-color: var(--azul); background: var(--azul-cl); box-shadow: inset 0 0 0 var(--b-1) var(--azul); font-weight: var(--peso-fuerte); }
+.arm-dia-curso[aria-disabled="true"] { border-style: dashed; background: var(--fondo); color: var(--gris); cursor: not-allowed; }
+.cal-muestra[data-muestra="libre"] { border: var(--b-2) solid var(--azul); }
+.cal-muestra[data-muestra="elegida"] { border: var(--b-2) solid var(--azul); background: var(--azul-cl); }
+.cal-muestra[data-muestra="en_integracion"] { border-color: var(--pend); background: var(--pend-bg); }
+.cal-muestra[data-muestra="confirmado"] { border-color: var(--ok); background: var(--ok-bg); }
+.cal-muestra[data-muestra="en_curso"] { border-color: var(--guinda); background: var(--guinda-cl); }
+.cal-muestra[data-muestra="concluido"] { background: var(--aviso-bg); }
+.cal-muestra[data-muestra="otro"] { border-style: dashed; background: var(--blanco); }
+.cal-muestra[data-muestra="finde"] { border-color: var(--linea); background: var(--fondo); }
+/* Paso 3 y paso 4 */
+.arm-cuenta { margin: 0 0 var(--e-3); font-weight: var(--peso-medio); }
+/* Falla del estándar, rodeada aquí: el módulo opciones declara display en .opcion-fila y se carga después del [hidden] del
+   núcleo, así que una opción con hidden seguía a la vista. La de grupo propio se oculta donde no aplica (sólo instituciones
+   de gobierno; ajustes del equipo, 25/10/2026). */
+.opcion-fila[hidden] { display: none; }
+.arm-queda { display: grid; gap: var(--e-1); justify-items: start; margin-block-start: var(--e-2); }
+.arm-queda p { margin: 0; }
+/* Grupos programados: una tabla por curso (módulo tabla del estándar) */
+.arm-programados { margin-block-start: var(--e-7); }
+.arm-prog { margin-block-end: var(--e-5); }
+.arm-prog-titulo { margin: 0 0 var(--e-2); font: var(--peso-semi) var(--t-base)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--texto); }
+.arm-prog-cuenta { font: var(--peso-normal) var(--t-sm)/var(--interlineado-compacto) var(--fuente-cuerpo); color: var(--gris); }
+.arm-prog-tipo { display: block; font-size: var(--t-sm); font-weight: var(--peso-normal); color: var(--gris); }
+.arm-prog-nuevo { display: block; font-size: var(--t-xs); font-weight: var(--peso-fuerte); color: var(--azul); }
+.arm-prog-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); }
+.arm-prog-acciones .btn { width: auto; }
+/* El grupo que se acaba de crear o cambiar, resaltado (más «Recién creado» en texto). Gana al rayado del estándar. */
+.tabla.arm-tabla tr[data-nuevo] { background: var(--azul-cl); box-shadow: inset var(--b-4) 0 0 var(--azul); }
+@media (min-width: 760px) {
+  .arm-cal-cabeza { display: grid; grid-template-columns: minmax(0, calc(var(--e-11) * 1.4)) repeat(7, minmax(0, 1fr)); padding-block: var(--e-2); background: var(--fondo); border-radius: var(--r-ctrl) var(--r-ctrl) 0 0; font-size: var(--t-xs); font-weight: var(--peso-fuerte); letter-spacing: var(--tracking-rotulo); text-transform: uppercase; text-align: center; color: var(--gris); }
+  .arm-cal-cabeza > :first-child { padding-inline-start: var(--e-3); text-align: start; }
+  .arm-cal-semanas { gap: 0; border: var(--b-1) solid var(--linea); border-radius: 0 0 var(--r-ctrl) var(--r-ctrl); }
+  .arm-cal-cabeza + .arm-cal-semanas { margin-block-start: calc(-1 * var(--e-3)); }
+  .arm-semana { display: grid; grid-template-columns: minmax(0, calc(var(--e-11) * 1.4)) minmax(0, 1fr); border: 0; border-block-start: var(--b-1) solid var(--linea); border-radius: 0; }
+  .arm-semana:first-child { border-block-start: 0; }
+  .arm-semana[data-elegida] { box-shadow: none; outline: var(--b-3) solid var(--azul); outline-offset: calc(-1 * var(--b-3)); }
+  .arm-semana-cabeza { align-content: center; padding: var(--e-2); }
+  /* En la rejilla, las fechas y los grupos de la semana se ven en sus días (el lector las tiene en .solo-lector) */
+  .arm-semana-fechas, .arm-semana-grupos { display: none; }
+  .arm-semana-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  /* Los botones de cada grupo pasan de renglón dentro de su celda (el estándar no parte la columna de acciones) */
+  .tabla.arm-tabla td[data-etiqueta-oculta] { white-space: normal; }
+}
+@media (min-width: 1024px) {
+  .arm-semana-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--e-11) * 3)); }
+}
+
+/* Mis grupos de hoy (asistencia y aplicar el examen): una tarjeta por grupo con la acción del día */
+.hoy-grupos { display: grid; gap: var(--e-3); margin: var(--e-3) 0 var(--e-2); padding: 0; list-style: none; }
+.hoy-grupo { display: grid; gap: var(--e-2); padding: var(--e-4); border: var(--b-1) solid var(--linea); border-inline-start: var(--b-4) solid var(--guinda); border-radius: var(--r-caja); background: var(--blanco); }
+.hoy-grupo-cabeza { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--e-2) var(--e-3); }
+.hoy-grupo-nombre { margin: 0; font: var(--peso-semi) var(--t-md)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--texto); min-width: 0; }
+.hoy-grupo .btn-primario { margin-inline-start: 0; }
+.hoy-proximos { display: grid; gap: var(--e-2); margin: 0; padding-inline-start: var(--e-5); list-style: disc; }
+.hoy-proximo-estado { display: block; font-size: var(--t-sm); color: var(--gris); }
+
+@media (min-width: 560px) {
+  .plan-persona { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .plan-persona-espera { grid-column: 3; grid-row: 1; justify-content: flex-end; }
+  .plan-persona-org { grid-column: 2 / 4; }
+  .hoy-grupo-accion { width: auto; justify-self: start; }
+}
+@media (min-width: 760px) {
+  .hoy-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Colores forzados (alto contraste): el sistema impone sus colores y lo que se distinguía por el fondo se pierde. Lo
+   elegido lleva el contorno del estándar (opciones.css, `Highlight`) también en las piezas propias (auditoría 2026-10-20,
+   C6-01; relacionado con P35). La opción Sí/No de «Asistencia» ya es del estándar y trae el suyo. */
+@media (forced-colors: active) {
+  .arm-semana-elegir[aria-pressed="true"], .arm-dia-curso[aria-pressed="true"], .plan-persona:has(.casilla-input:checked) { outline: var(--b-3) solid Highlight; outline-offset: calc(var(--b-1) * -1); }
+  .estado-atencion[data-plazo="atrasada"] { border-width: var(--b-2); }
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   Escritorio (acomodo aprobado por Liber el 25/10/2026; docs/diseno-escritorio/DIAGNOSTICO.md y docs/DECISIONES.md)
+   El teléfono y la tableta quedan como estaban: todo lo de aquí va en @media (min-width: 1024px) o (min-width: 1280px), y lo
+   fijo, además, con (min-height: 700px). Lo fijo de cada pantalla, sumado, nunca pasa del 25 % del alto de la ventana
+   (criterio de P177). Lo que el estándar de formularios 1.5.1 no trae se marca «propuesta al estándar E<n>» (sección 6 del
+   diagnóstico). Las piezas que cambian de lugar en computadora las mueven APD_PERSONAL.acomodaEscritorio (Revisar y Cita de
+   cotejo), app/escritorio.js (pestañas) y app/aplicar.js («Imprimir los códigos»), y regresan a su lugar debajo de 1024 px.
+     1 · Lo común: medidas; lo que sólo es de escritorio; cabecera compacta del personal; pestañas desde 1024 px; composición
+         con columna lateral; la barra de acciones y el botón «Menú de pruebas».
+     2 · Revisar una solicitud y Cita de cotejo.   3 · Inicio del personal.   4 · «Grupos».
+     5 · Asistencia.   6 · Aplicar el examen.   7 · Ficha del grupo.   8 · Lo fijo.
+   ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ───── 1 · Lo común ───── */
+:root {
+  --alto-cabecera-personal: calc(var(--e-9) + var(--e-8)); /* 88 px: logotipo, título, sesión y secciones en una banda */
+  --alto-franja: calc(var(--e-9) + var(--e-7)); /* 80 px como máximo: la franja de contexto */
+  --margen-fijo: var(--e-3); /* lo que queda entre una pieza fija y el borde de la ventana */
+  --ancho-pasos-vertical: calc(var(--e-11) * 2 + var(--e-6)); /* 216 px */
+  --ancho-decision: calc(var(--e-11) * 5 + var(--e-6)); /* 504 px */
+  --ancho-persona-cotejo: calc(var(--e-11) * 2 + var(--e-9)); /* 240 px */
+  /* El lugar del botón «Menú de pruebas» (versión de prueba), abajo a la izquierda en computadora: a lo ancho, para lo que
+     va a todo lo ancho abajo (la barra de acciones), y a lo alto, para lo que llega abajo por la izquierda (la columna de la
+     persona en la cita de cotejo) */
+  --reserva-menu-ancho: calc(var(--e-11) + var(--e-6)); /* 120 px */
+  --reserva-menu-alto: calc(var(--objetivo-min) + var(--e-3) + var(--e-3)); /* 68 px: el botón, su margen y el aire */
+}
+/* Lo que sólo es de escritorio no se ve en teléfono ni en tableta */
+.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .resumen-lateral, .cotejo-docs-cabeza, .pago-linea,
+.indicadores-inicio, .panel-grupo, .filtro-org, .espera-cabeza, .plan-persona-folio, .solo-en-pestana, .cuenta-corta { display: none; }
+
+/* Pestañas sólo desde 1024 px (app/escritorio.js: inicio del personal, «Grupos» y ficha del grupo). Debajo, la lista de
+   pestañas no se ve y cada panel es la sección de siempre. Propuesta al estándar E14 («pestañas desde un ancho»). */
+.pestanas-escritorio { margin-block-end: 0; }
+.pestanas-escritorio > .pestanas-lista { display: none; }
+.pestanas-escritorio .pestanas-panel:not(.tarjeta) { padding-block-start: 0; }
+
+@media (min-width: 1024px) {
+  /* Cabecera compacta del personal (regla general 2; propuesta al estándar E5: la regla «el logotipo va en su renglón y el
+     título debajo» es de base.css): logotipo y título a la izquierda, y la sesión con sus secciones, que está al principio de
+     <main>, sube a la misma banda, a la derecha. Sin mover nada en el documento: el orden de lectura y las regiones siguen
+     igual. */
+  body:has([data-sesion-personal]) .cabecera { box-sizing: border-box; block-size: var(--alto-cabecera-personal); padding-block: var(--e-2); }
+  body:has([data-sesion-personal]) .cabecera-int { block-size: 100%; justify-content: center; gap: var(--e-1); }
+  body:has([data-sesion-personal]) .cabecera-logo { max-height: var(--e-8); }
+  body:has([data-sesion-personal]) .cabecera-titulo { width: auto; padding-top: 0; border-top: 0; }
+  body:has([data-sesion-personal]) .cabecera .titulo-pagina { font-size: var(--t-base); line-height: var(--interlineado-titulo); }
+  /* La sesión: arriba el nombre y el perfil, abajo las secciones y «Salir». Sube lo que mide la cabecera más el relleno de
+     la página, y deja abajo el mismo espacio que había entre la cabecera y el contenido. */
+  .pagina > .personal-sesion {
+    box-sizing: border-box; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; justify-content: center; gap: 0;
+    inline-size: fit-content; max-inline-size: 72%; block-size: calc(var(--alto-cabecera-personal) - 2 * var(--e-2) - var(--b-3));
+    margin-block: calc(var(--e-2) - var(--alto-cabecera-personal) - var(--e-5)) calc(var(--e-2) + var(--b-3) + var(--e-5));
+    margin-inline-start: auto; padding: 0; border: 0;
+  }
+  .pagina > .personal-sesion .sesion-nombre { margin: 0; font-size: var(--t-sm); line-height: var(--interlineado-compacto); }
+  .pagina > .personal-sesion .sesion-perfil { display: inline; }
+  .pagina > .personal-sesion .sesion-perfil::before { content: "·" / ""; margin-inline: var(--e-2); }
+  .pagina > .personal-sesion .sesion-enlaces { flex-wrap: nowrap; justify-content: flex-end; column-gap: var(--e-2); }
+  /* Las franjas de la versión de prueba, compactas: un renglón cada una (se quitan al pasar al SIA) */
+  body:has([data-sesion-personal]) .entorno-pruebas { padding-block: var(--e-1); }
+  body:has([data-sesion-personal]) .ubicacion-prueba-int { padding-block: var(--e-1); }
+
+  /* Composición con columna lateral (propuesta al estándar E1, .con-lateral): el contenido y, a su derecha, la columna
+     lateral, cuando se ve. «Grupos»: el paso y el panel «Tu grupo» (384 px); ficha del grupo: la ficha y «Persona
+     instructora y confirmación» (480 px). */
+  .con-lateral { --ancho-lateral: calc(var(--e-11) * 4); --hueco-lateral: var(--e-6); }
+  .con-lateral:has(> :where(.columna-lateral:not([hidden]))) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--ancho-lateral)); gap: 0 var(--hueco-lateral); align-items: start; }
+
+  /* Pestañas desde 1024 px */
+  .pestanas-escritorio > .pestanas-lista { display: flex; margin-block-end: var(--e-4); }
+  .pestanas-escritorio [role="tabpanel"][hidden] { display: none; }
+  /* El título de un panel que repite su pestaña (.titulo-de-pestana: «Solicitudes por revisar», «Consultar un trámite»,
+     «Armar un grupo», «Grupos programados», «Personas del grupo», «Asistencia por día») se queda para el lector de pantalla
+     y como ancla: app/escritorio.js le pone .solo-lector del estándar desde 1024 px */
+
+  /* Barra de acciones (asistencia): ocupa todo el ancho de su tarjeta, con su filete arriba */
+  .barra-acciones-fija { margin-inline: calc(-1 * var(--e-seccion)); padding: var(--e-3) var(--e-seccion); background: var(--blanco); border-block-start: var(--b-2) solid var(--guinda); }
+
+  /* El botón «Menú de pruebas» (sólo en la versión de prueba), con un solo criterio en todas las pantallas del personal: en
+     computadora va abajo a la izquierda (como ya iba en «Asistencia», F3 B11), donde no hay nada fijo, y lo fijo que llega a
+     esa esquina le deja su lugar: la barra de acciones de abajo, a lo ancho (aquí), y la columna de la persona de la cita de
+     cotejo, a lo alto (sección 2). El visor y el panel «Tu grupo» van a la derecha. En teléfono y
+     tableta, donde estaba. */
+  body:has([data-sesion-personal]) .menu-pruebas-boton { right: auto; left: max(var(--e-3), env(safe-area-inset-left)); }
+  .modo-pruebas .barra-acciones-fija { padding-inline-start: var(--reserva-menu-ancho); }
+}
+/* ───── 2 · Revisar una solicitud y Cita de cotejo (DIAGNOSTICO 4.1 y 4.2) ───── */
+@media (min-width: 1024px) {
+  /* ── Área de trabajo: «tarea con documento» (regla general 3; propuesta al estándar E1). De 1024 a 1279 px, dos
+     columnas, decisión | visor, con la franja y la barra de pasos horizontal arriba; desde 1280 px, tres (abajo). El visor
+     del estándar y el formulario dejan su envoltorio (.visor-area) para entrar a esta rejilla. ── */
+  .area-trabajo {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--e-5); align-items: start;
+    grid-template-areas: "franja franja" "pasos pasos" "notas visor" "form visor"; grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+  .area-trabajo > .visor-area { display: contents; }
+  .area-trabajo > .franja-contexto { grid-area: franja; }
+  .area-trabajo > .barra-fija { grid-area: pasos; }
+  .area-trabajo > .avisos-escritorio { grid-area: notas; min-width: 0; }
+  .area-trabajo > [data-cargando], .area-trabajo > [data-futura], .area-trabajo #formulario { grid-area: form; min-width: 0; }
+  .area-trabajo .visor, .area-trabajo > .visor-area > .resumen-lateral { grid-area: visor; }
+  /* Columna vacía, no (regla general 11): si no hay documento en el visor ni resumen al lado, el formulario ocupa también
+     esa columna */
+  .area-trabajo:not(:has(.visor[open], .resumen-lateral:not([hidden]))) #formulario { grid-column: 1 / -1; }
+  .avisos-escritorio > .aviso, .avisos-escritorio > [data-ultima-oportunidad] { margin-block: 0 var(--e-4); }
+  /* La barra de pasos horizontal no queda pegada: lo fijo es la franja (con las dos pasaba del 25 % del alto, P177) */
+  .area-trabajo .barra-fija { position: static; margin-block-end: var(--e-4); }
+  .area-trabajo .barra-paso-visible { padding-inline-end: 0; }
+  /* La decisión cabe en la primera pantalla: tarjetas del paso con menos relleno y, en el documento, el archivo y «Ver
+     documento» en un renglón (el visor ya lo muestra al lado) */
+  .area-trabajo #formulario > .tarjeta { padding: var(--e-5); }
+  .area-trabajo #formulario .acciones { margin-top: var(--e-4); padding-top: var(--e-4); }
+  .area-trabajo .doc-paso { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); padding-block-end: 0; }
+  .area-trabajo .doc-paso > * { flex: 1 1 100%; order: 7; }
+  .area-trabajo .doc-paso > .doc-cabeza { order: 1; }
+  .area-trabajo .doc-paso > .leyenda-oblig { order: 2; }
+  .area-trabajo .doc-paso > .doc-archivo { flex: 1 1 0; min-width: 0; order: 3; }
+  .area-trabajo .doc-paso > .doc-ver { flex: none; order: 4; }
+  .area-trabajo .doc-paso > [data-doc-pedido] { order: 5; }
+  .area-trabajo .doc-paso > .ayuda { order: 6; }
+  /* Perfil del dictaminador: los cuatro datos en rejilla de dos, el rótulo arriba del dato (regla general 8; propuesta al
+     estándar E11) */
+  .area-trabajo [data-perfil-datos] .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-4); }
+  .area-trabajo [data-perfil-datos] .datos-par { grid-template-columns: none; gap: 0; padding-block: var(--e-2); }
+  /* y «Ver el comprobante de estudios» junto al título (el visor ya lo muestra al lado) */
+  .area-trabajo [data-perfil]:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--e-3); }
+  .area-trabajo [data-perfil] > * { flex: 1 1 100%; }
+  .area-trabajo [data-perfil] > .titulo-paso { flex: 1 1 0; min-width: 0; }
+  .area-trabajo [data-perfil] > .doc-ver { flex: none; order: -1; }
+  .area-trabajo [data-perfil] > .titulo-paso { order: -2; }
+
+  /* ── Franja de contexto (propuesta al estándar E2; fija desde 700 px de alto: .franja-fija, sección 8): el regreso y la cabeza de la
+     solicitud en una banda de 80 px como máximo. La cabeza es la misma tarjeta de siempre, en renglón: sus envoltorios se
+     vuelven transparentes. ── */
+  .franja-contexto {
+    position: relative; display: flex; align-items: center; gap: var(--e-4); box-sizing: border-box; max-block-size: var(--alto-franja);
+    margin-block-end: var(--e-3); padding: var(--e-2) var(--e-4); background: var(--blanco);
+    border: var(--b-1) solid var(--linea); border-inline-start: var(--b-4) solid var(--dorado); border-radius: var(--r-caja);
+  }
+  .franja-volver { flex: 0 1 auto; max-inline-size: calc(var(--e-11) + var(--e-7)); margin: 0; font-size: var(--t-sm); }
+  .franja-volver .btn-atras { line-height: var(--interlineado-compacto); }
+  .franja-contexto > [data-cabeza]:not([hidden]) {
+    display: grid; flex: 1 1 auto; align-items: center; column-gap: var(--e-3); min-width: 0; margin: 0; padding: 0; background: none; border: 0; box-shadow: none;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, max-content) auto; grid-template-rows: 1fr auto;
+    grid-template-areas: "foto quien caso estado datos" "foto quien caso ultima datos";
+  }
+  .franja-contexto .revision-cabeza, .franja-contexto [data-persona], .franja-contexto .persona-con-foto { display: contents; }
+  .franja-contexto .perfil-foto { grid-area: foto; flex: none; width: var(--e-9); border-width: var(--b-1); }
+  .franja-contexto .perfil-iniciales { font-size: var(--t-base); }
+  .franja-quien { grid-area: quien; display: grid; min-width: 0; gap: 0; }
+  .franja-quien > p { margin: 0; }
+  .franja-nombre { font-weight: var(--peso-fuerte); font-size: var(--t-sm); line-height: var(--interlineado-compacto); overflow-wrap: anywhere; }
+  .franja-dato { font-size: var(--t-sm); line-height: var(--interlineado-compacto); color: var(--gris); overflow-wrap: anywhere; }
+  .franja-contexto .revision-cabeza > div { grid-area: caso; min-width: 0; }
+  .franja-contexto .revision-cabeza .titulo-paso { margin: 0; font-size: var(--t-sm); line-height: var(--interlineado-compacto); color: var(--texto); }
+  .franja-contexto .linea-datos { margin: 0; line-height: var(--interlineado-compacto); }
+  /* En la franja, la línea corta («APD-S-… · 1.ª revisión» o «… · cita del …»); la completa sigue en la tarjeta de
+     teléfono */
+  .franja-contexto [data-bajada] { display: none; }
+  .franja-caso { display: block; }
+  .franja-contexto [data-estado] { grid-area: estado; margin: 0; }
+  .franja-etiqueta { grid-area: ultima; display: block; margin: var(--e-1) 0 0; }
+  /* «Datos de la persona»: plegable del estándar (acordeon) que se abre como lista desplegable bajo la franja */
+  .franja-datos { grid-area: datos; display: block; margin: 0; }
+  .franja-datos > .plegable-titulo { display: flex; align-items: center; box-sizing: border-box; max-inline-size: calc(var(--e-11) + var(--e-8)); padding: var(--e-1) var(--e-8) var(--e-1) var(--e-3); font-size: var(--t-sm); }
+  .franja-datos > .plegable-titulo::after { right: var(--e-4); }
+  .franja-datos[open] > .plegable-titulo { margin-bottom: 0; border-bottom: 0; }
+  .franja-datos-panel {
+    position: absolute; inset-inline-end: 0; inset-block-start: calc(100% + var(--e-1)); z-index: var(--z-lista);
+    display: grid; gap: var(--e-3); box-sizing: border-box; inline-size: min(100%, var(--ancho-dialogo) + var(--e-11));
+    max-block-size: calc(100dvh - var(--alto-franja) - var(--e-6)); overflow: auto; padding: var(--e-4);
+    background: var(--blanco); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); box-shadow: var(--sombra-lista);
+  }
+  .franja-datos-panel > * { margin: 0; }
+  [data-en-franja] { display: none; }
+
+  /* «Así queda la revisión» en la columna del visor (pasos «Resultado» y «Fecha de la cita»; regla general 11) */
+  .resumen-lateral:not([hidden]) { display: block; }
+  .resumen-lateral { align-self: start; padding: var(--e-seccion); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
+  .resumen-lateral .resumen-pasos { margin: 0; }
+  .resumen-lateral .titulo-bloque { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; }
+  .resumen-lateral[data-en-resultado] .resumen-lateral-titulo { display: none; }
+  .area-trabajo [data-paso] [data-resumen-lista] { display: none; }
+
+  /* ── Cita de cotejo: documentos originales como tabla compacta (DIAGNOSTICO.md, 4.2): una fila por documento con su
+     nombre, el archivo y «Ver lo que cargó» a la izquierda y «Sí, es igual / No es igual» a la derecha; si no es igual, su
+     observación se abre debajo de esa fila. La leyenda de cada grupo sigue siendo su nombre accesible (sólo se oculta a la
+     vista: la dice el encabezado). ── */
+  .cotejo-docs-cabeza {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-4); margin-block-start: var(--e-3);
+    padding: var(--e-2) 0; border-block-end: var(--b-2) solid var(--linea); font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--gris);
+  }
+  /* La columna del documento no baja de 192 px (o 40 % de la fila, si es más angosta): con «minmax(0, 1fr)» las columnas
+     «auto» crecían hasta el ancho de su contenido en un renglón (la nota «"Sí, es igual" aparece cuando…» de una cita en
+     pausa) y la del documento se quedaba en cero, con «lo cargó el…» y su etiqueta letra por letra (13/12/2026). */
+  .area-cotejo .doc-revision {
+    grid-template-columns: minmax(min(calc(var(--e-11) * 2), 40%), 1fr) auto auto; grid-template-areas: "cabeza ver opciones" "archivo ver opciones" "nota nota nota" "dif dif dif";
+    column-gap: var(--e-3); row-gap: 0; align-items: center; padding-block: var(--e-2); border-block-start: 0; border-block-end: var(--b-1) solid var(--linea);
+  }
+  .area-cotejo .doc-revision > .doc-cabeza { grid-area: cabeza; align-self: end; justify-content: flex-start; }
+  .area-cotejo .doc-revision > .doc-cabeza > .doc-titulo { font-size: var(--t-md); }
+  /* El nombre del archivo y la etiqueta «Por cotejar / Es igual» no se repiten en la fila: los dicen el visor y la opción
+     elegida (como en la maqueta aprobada) */
+  .area-cotejo .doc-revision > .doc-cabeza > .estado, .area-cotejo .doc-archivo-nombre { display: none; }
+  .area-cotejo .doc-revision > .doc-archivo { grid-area: archivo; align-self: start; }
+  .area-cotejo .doc-revision > .ayuda { grid-area: nota; margin: var(--e-2) 0 0; }
+  .area-cotejo .doc-revision > .doc-ver { grid-area: ver; }
+  .area-cotejo .doc-revision > .grupo { grid-area: opciones; margin: 0; }
+  /* El renglón del error, vacío, no ocupa lugar en la fila (aparece si hay error) */
+  .area-cotejo .doc-revision > .grupo > .err:not([data-nivel]) { display: none; }
+  .area-cotejo .doc-revision .opciones-en-linea { gap: var(--e-2); }
+  .area-cotejo .doc-revision .opcion-fila { align-items: center; gap: var(--e-2); padding: var(--e-1) var(--e-2); }
+  .area-cotejo .doc-revision .opcion-fila-input { margin: 0; }
+  .area-cotejo .doc-revision .opcion-nombre { font-size: var(--t-md); white-space: nowrap; }
+  .area-cotejo .doc-revision > .grupo > legend { position: absolute; width: var(--b-1); height: var(--b-1); margin: calc(var(--b-1) * -1); padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .area-cotejo .doc-revision > .campo { grid-area: dif; margin-block: var(--e-2) 0; }
+  .area-cotejo .doc-revision[data-viendo] { padding-inline: var(--e-3); }
+  /* Pago y factura: los datos del pago en una línea de datos */
+  .pago-linea { display: grid; gap: var(--e-1); padding: var(--e-3) var(--e-4); border-inline-start: var(--b-2) solid var(--dorado); background: var(--fondo); border-radius: var(--r-ctrl); }
+  .pago-linea > p { margin: 0; }
+  .pago-linea .linea-datos { color: var(--texto); }
+  .area-cotejo .pago-datos { display: none; }
+}
+@media (min-width: 1024px) and (min-height: 700px) {
+  /* Debajo de la franja fija, el visor con el alto que queda (propuesta al estándar E4: el del estándar queda fijo a
+     var(--e-3) del borde de arriba y no sabe de lo que está pegado encima: con la barra de pasos fija, su título y su
+     archivo quedaban 32 px debajo de ella; aquí no hay barra fija encima y el visor se pega debajo de la franja). */
+  .area-trabajo .visor, .area-trabajo > .visor-area > .resumen-lateral { position: sticky; top: calc(var(--alto-franja) + var(--e-3)); }
+  .area-trabajo .visor { height: calc(100dvh - var(--alto-franja) - var(--e-6)); }
+}
+@media (min-width: 1280px) {
+  /* En la página amplia del personal, el título más grande (en la angosta, «Consultar un trámite», no cabría junto a la sesión) */
+  body:has([data-sesion-personal]):has(.pagina-amplia) .cabecera .titulo-pagina { font-size: var(--t-lg); }
+  .franja-nombre, .franja-contexto .revision-cabeza .titulo-paso { font-size: var(--t-md); }
+  .franja-datos > .plegable-titulo { max-inline-size: none; white-space: nowrap; }
+  /* «Revisar una solicitud», tres columnas: pasos en barra vertical | decisión | visor */
+  .area-revisar {
+    grid-template-columns: minmax(0, var(--ancho-pasos-vertical)) minmax(0, var(--ancho-decision)) minmax(0, 1fr);
+    grid-template-areas: "franja franja franja" "pasos notas visor" "pasos form visor"; grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .area-trabajo:not(:has(.visor[open], .resumen-lateral:not([hidden]))) #formulario { grid-column: 2 / -1; }
+  /* «Cita de cotejo», tres columnas: la persona (con la barra de pasos debajo) | formulario | visor */
+  .area-cotejo {
+    grid-template-columns: minmax(0, var(--ancho-persona-cotejo)) minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: "franja notas visor" "franja form visor"; grid-template-rows: auto minmax(0, 1fr);
+  }
+  /* Barra de pasos vertical (propuesta al estándar E3): la misma barra del módulo «pasos», con las mismas etiquetas y
+     estados (palomita, alerta, actual), en columna; «Paso N de M · …» arriba. */
+  .area-trabajo .barra-fija { margin: 0; padding: var(--e-3); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
+  .area-trabajo .barra-fija nav { display: flex; flex-direction: column; }
+  .area-trabajo .barra-fija .pasos-actual { order: -1; margin: 0 0 var(--e-2); font-size: var(--t-xs); font-weight: var(--peso-medio); text-align: start; color: var(--gris); }
+  .area-trabajo .pasos { flex-direction: column; align-items: stretch; }
+  .area-trabajo .pasos-item { flex: none; }
+  .area-trabajo .pasos-item::before { top: calc(var(--bolita) / -2); left: calc(var(--e-2) + var(--bolita) / 2 - var(--b-1)); width: var(--b-2); height: 100%; }
+  .area-trabajo .pasos-btn { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--e-2); padding: var(--e-1) var(--e-2); text-align: start; }
+  .area-trabajo .pasos-btn[aria-current="step"] { background: var(--guinda-cl); }
+  .area-trabajo .pasos-bolita { flex: none; }
+  .area-trabajo .pasos-etq { font-size: var(--t-sm); text-align: start; }
+  /* La persona en su columna: la fotografía de la cuenta en grande (120 × 150), sus datos uno debajo de otro y la barra */
+  .area-cotejo > .franja-contexto { flex-direction: column; align-items: stretch; gap: var(--e-2); max-block-size: none; padding: var(--e-3); }
+  .area-cotejo .franja-volver { max-inline-size: none; }
+  .area-cotejo .franja-contexto > [data-cabeza]:not([hidden]) { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-2); }
+  .area-cotejo .franja-contexto .perfil-foto { order: 1; }
+  .area-cotejo .franja-quien { order: 2; }
+  .area-cotejo .franja-contexto .revision-cabeza > div { order: 3; }
+  .area-cotejo .franja-contexto [data-estado] { order: 4; }
+
+  .area-cotejo .franja-contexto .perfil-foto { width: calc(var(--e-11) + var(--e-6)); border-width: var(--b-2); }
+  .area-cotejo .franja-contexto .perfil-iniciales { font-size: var(--t-xl); }
+  .area-cotejo .franja-nombre { font-size: var(--t-base); }
+  .area-cotejo .franja-contexto .revision-cabeza > div { flex: none; }
+  .area-cotejo .franja-contexto .persona-con-foto > :last-child { order: 5; inline-size: 100%; }
+  .area-cotejo .franja-contexto .datos { font-size: var(--t-sm); }
+  .area-cotejo .franja-contexto .datos-par { grid-template-columns: none; gap: 0; padding-block: var(--e-1); }
+  .area-cotejo .franja-contexto .datos-valor { font-weight: var(--peso-normal); }
+  .area-cotejo [data-adscripcion] { display: none; }
+  .area-cotejo .franja-datos { display: none; }
+  .area-cotejo .franja-contexto .barra-fija { order: 9; margin-block-start: var(--e-2); padding: 0; border: 0; }
+}
+@media (min-width: 1280px) and (min-height: 700px) {
+  .area-revisar > .barra-fija { position: sticky; top: calc(var(--alto-franja) + var(--e-3)); }
+  /* La columna de la persona de la cita de cotejo es, desde 1280 px, una columna lateral fija (como .columna-lateral-fija,
+     sección 8); si no cabe en la ventana, se desplaza por dentro. En la versión de prueba termina arriba del botón «Menú de
+     pruebas», que está en su esquina. */
+  .area-cotejo > .franja-contexto { top: var(--margen-fijo); max-block-size: calc(100dvh - 2 * var(--margen-fijo)); overflow: auto; }
+  .modo-pruebas .area-cotejo > .franja-contexto { max-block-size: calc(100dvh - var(--margen-fijo) - var(--reserva-menu-alto)); }
+  .area-cotejo .visor, .area-cotejo > .visor-area > .resumen-lateral { top: var(--margen-fijo); }
+  .area-cotejo .visor { height: calc(100dvh - 2 * var(--margen-fijo)); }
+}
+
+/* ───── 3 · Inicio del personal (bandeja; DIAGNOSTICO 4.3) ───── */
+/* La paginación del estándar declara display: con [hidden] (25 o menos) no se ve */
+.paginacion[hidden] { display: none; }
+@media (min-width: 1024px) {
+  /* Búsqueda y filtros en una fila, sin el aire de un formulario de captura */
+  .filtros-compactos { margin-block-start: var(--e-3); }
+  .filtros-compactos .campo { margin-block-end: var(--e-3); }
+  .filtros-compactos + .resumen-filtro + .tabla-marco { margin-block-start: var(--e-2); }
+  /* Indicadores que son enlaces (propuesta al estándar E15: tablero de indicadores) */
+  .indicadores-inicio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-4); margin-block-end: var(--e-3); }
+  .indicador-inicio { display: grid; gap: 0; padding: var(--e-2) var(--e-4); background: var(--blanco); border: var(--b-1) solid var(--linea); border-block-start: var(--b-4) solid var(--guinda); border-radius: var(--r-ctrl); color: var(--texto); text-decoration: none; }
+  .indicador-inicio:hover { border-color: var(--azul); background: var(--azul-cl); }
+  .indicador-rotulo { font-size: var(--t-sm); color: var(--gris); }
+  .indicador-cifras { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e-1) var(--e-3); }
+  .indicador-numero { font: var(--peso-fuerte) var(--t-xl)/var(--interlineado-compacto) var(--fuente-titulo); color: var(--guinda); }
+  .indicador-detalle { font-size: var(--t-sm); color: var(--gris); }
+  /* Tabla compacta: filas de unos 44 px. Propuesta al estándar E6 (densidad compacta del módulo tabla). */
+  .tabla-compacta td { padding-block: var(--e-1); }
+  .tabla-compacta .btn-chico { min-height: calc(var(--e-7) + var(--e-1)); }
+  .tarjeta > .paginacion { margin-block-end: var(--e-3); }
+}
+/* Encabezado de la tabla fijo desde 1280 px y 700 px de alto, donde la tabla cabe sin desplazamiento propio (con él, el
+   encabezado quedaría fijo sólo dentro de su marco). Propuesta al estándar E6 (.tabla-encabezado-fijo). */
+@media (min-width: 1280px) and (min-height: 700px) {
+  .tabla-encabezado-fijo { overflow-x: visible; }
+  .tabla-compacta thead th { position: sticky; top: 0; z-index: 1; }
+}
+
+/* ───── 4 · «Grupos» (DIAGNOSTICO 4.4) ───── */
+@media (min-width: 1024px) {
+  /* El paso y, en la columna lateral (.con-lateral, sección 1), el panel «Tu grupo» */
+  .arm-paso-columna { min-width: 0; }
+  .arm-eleccion { display: none; }
+  /* «Ver los grupos programados (N)» repite la pestaña «Grupos programados (N)» */
+  .arm-ir-programados { display: none; }
+  .pestanas-escritorio .arm-barra { margin-block-start: 0; }
+  /* Columna lateral fija a 16 px del borde (sección 8) */
+  .panel-grupo { --margen-fijo: var(--e-4); }
+  .panel-grupo { display: flex; flex-direction: column; gap: var(--e-2); min-width: 0; padding: var(--e-3) var(--e-4); background: var(--blanco); border: var(--b-1) solid var(--linea); border-block-start: var(--b-4) solid var(--guinda); border-radius: var(--r-caja); }
+  .panel-grupo-titulo { margin: 0; font: var(--peso-fuerte) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
+  .panel-grupo-datos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--b-2) var(--e-3); margin: 0; font-size: var(--t-md); line-height: var(--interlineado-compacto); }
+  .panel-grupo-datos dt { color: var(--gris); }
+  .panel-grupo-datos dd { margin: 0; font-weight: var(--peso-medio); overflow-wrap: anywhere; }
+  .panel-grupo-cupo { margin: 0; font-size: var(--t-md); font-weight: var(--peso-medio); }
+  .panel-grupo-acciones { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-3); }
+  .panel-grupo-acciones .btn-primario { width: auto; margin-inline-start: auto; }
+  .panel-grupo-elegidas { display: grid; gap: 0; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; border-block-start: var(--b-1) solid var(--linea); font-size: var(--t-sm); }
+  .panel-grupo-elegidas[hidden] { display: none; }
+  .panel-grupo-elegidas li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); border-block-end: var(--b-1) solid var(--linea); }
+  .panel-grupo-nombre { min-width: 0; overflow-wrap: anywhere; }
+  .panel-grupo-elegidas .btn-enlace { min-width: var(--objetivo-min); min-height: var(--objetivo-min); }
+
+  /* Paso 1: los cuatro cursos en rejilla de 2 × 2 */
+  .arm-cursos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Paso 2: el calendario a lo ancho del paso; la semana elegida y su horario pasan al panel, y aquí quedan el primer día
+     (y el día, en el curso de un día) junto a la leyenda */
+  .arm-semana-cuerpo { grid-template-columns: minmax(0, 1fr); gap: var(--e-4); }
+  .arm-cal-lado { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+  .arm-elegida-rotulo, .arm-elegida-nombre, .arm-elegida-horario { display: none; }
+  .arm-elegida .arm-fecha { margin-block-start: 0; }
+  .arm-leyenda { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-4); }
+  /* Paso 3: la espera como tabla compacta con casilla (Persona · Organización · Espera · Folio) y filtro por organización.
+     Propuesta al estándar E6 (tabla compacta con casilla). */
+  .filtro-org:not([hidden]) { display: block; max-width: calc(var(--e-11) * 4); margin-block-end: var(--e-3); }
+  .espera-cabeza { display: grid; grid-template-columns: var(--e-6) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) calc(var(--e-11) * 1.6); column-gap: var(--e-3); padding: var(--e-2) var(--e-3); background: var(--guinda); border-radius: var(--r-ctrl) var(--r-ctrl) 0 0; font: var(--peso-fuerte) var(--t-sm)/var(--interlineado-compacto) var(--fuente-titulo); color: var(--blanco); }
+  #paso-personas .prog-personas { gap: 0; }
+  #paso-personas .plan-persona { grid-template-columns: var(--e-6) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) calc(var(--e-11) * 1.6); grid-template-areas: "casilla nombre org espera folio"; column-gap: var(--e-3); row-gap: 0; min-height: calc(var(--e-8) + var(--e-1)); padding-block: var(--e-1); border-width: 0 0 var(--b-1); border-radius: 0; }
+  #paso-personas .plan-persona > .casilla-input { grid-area: casilla; align-self: center; }
+  #paso-personas .plan-persona-nombre { grid-area: nombre; }
+  #paso-personas .plan-persona-org { grid-area: org; }
+  #paso-personas .plan-persona-espera { grid-area: espera; justify-content: flex-start; }
+  #paso-personas .plan-persona-folio { display: block; grid-area: folio; font-size: var(--t-sm); color: var(--gris); }
+  #paso-personas .plan-bloque { gap: 0; padding: 0; border-radius: 0; border-width: 0 0 var(--b-1); }
+  #paso-personas .plan-bloque-cabeza { padding: var(--e-1) var(--e-3); }
+  #paso-personas .plan-bloque .plan-persona { background: var(--blanco); }
+  #paso-personas .plan-bloque .plan-persona:has(.casilla-input:checked) { background: var(--azul-cl); }
+  #paso-personas [data-mas-espera] { margin-block-start: var(--e-3); }
+  /* Paso 4: el resumen en datos de dos columnas */
+  #paso-confirmar .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-6); }
+  #paso-confirmar .datos-par { grid-template-columns: minmax(0, calc(var(--e-11) * 1.5)) minmax(0, 1fr); }
+  /* Pestañas: «Ya terminaron» sin pestaña vacía */
+  .solo-en-pestana:not([hidden]) { display: block; }
+  .arm-programados.pestanas-panel { margin-block-start: 0; }
+}
+/* El panel «Tu grupo» es la columna lateral fija (sección 1) sólo con alto suficiente: las elegidas se desplazan dentro y los
+   botones quedan arriba de ellas, siempre a la vista */
+@media (min-width: 1024px) and (min-height: 700px) {
+  /* Con el panel fijo, sus botones son los principales del paso (siempre a la vista); los de abajo del paso siguen ahí,
+     como secundarios (un solo principal por pantalla, C6-02: app/grupos.js cambia su clase). Más bajo que 700 px, el panel
+     no es fijo y no lleva botones: los del paso son los principales, como antes. */
+  .panel-grupo-acciones { display: flex; }
+  /* El de abajo del paso, ya secundario, sigue a la derecha, donde estaba */
+  #armar .acciones > [data-accion="siguiente"], #armar .acciones > [data-accion="enviar"] { margin-inline-start: auto; }
+}
+
+/* ───── 5 · Asistencia (DIAGNOSTICO 4.5, con el cambio de Liber del 25/10/2026, 14:54: una persona por renglón) ───── */
+@media (min-width: 1024px) {
+  /* Franja del día: el día y el grupo a la izquierda; la regla de asistencia y la leyenda a la derecha. Propuesta al
+     estándar E2 (franja de contexto), aquí sin fijar: el día va también en «Guardar la asistencia del día N». */
+  .franja-dia { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-1) var(--e-6); align-items: baseline; margin-block-end: var(--e-4); }
+  .franja-dia > .titulo-paso { grid-column: 1; grid-row: 1; margin: 0; }
+  .franja-dia > .bajada { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--e-3); margin: 0; }
+  .franja-dia > [data-regla] { grid-column: 2; grid-row: 1; margin: 0; text-align: end; }
+  .franja-dia > .asis-leyenda { grid-column: 2; grid-row: 2; justify-content: flex-end; margin: 0; }
+  .franja-dia .grupo-titulo { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--e-2); }
+  .franja-dia .grupo-bajada-datos { margin: 0; }
+  /* Personas hacia abajo, una por renglón, como el pase de lista. Renglón compacto: fotografía de 64 × 80, el nombre con la
+     tira de días y la etiqueta de riesgo, y «¿Asistió? Sí / No» a la derecha, en el mismo renglón. */
+  .personas-renglon > .asistencia-fila { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--e-4); padding-block: var(--e-1); }
+  .personas-renglon > .asistencia-fila > .asistencia-foto { width: calc(var(--e-9) + var(--e-4)); height: calc((var(--e-9) + var(--e-4)) * 1.25); }
+  /* La pregunta a la izquierda de Sí y No (flotada deja de ser la leyenda que el navegador dibuja sobre el borde, pero
+     sigue siendo la leyenda del grupo: el nombre accesible no cambia) */
+  .personas-renglon .asis-pregunta { float: inline-start; display: flex; align-items: center; min-height: var(--alto-opcion); margin: 0 var(--e-3) 0 0; }
+  /* La barra de acciones (fija abajo desde 700 px de alto, sección 8): los totales a la izquierda y los dos botones a la
+     derecha; lo que no se pudo guardar, debajo, a todo lo ancho */
+  .barra-acciones-fija:not([hidden]) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .barra-acciones-fija > .asis-totales { grid-column: 1; grid-row: 1; }
+  .barra-acciones-fija > .acciones-grupo { grid-column: 2; grid-row: 1; margin: 0; }
+  .barra-acciones-fija > [data-falta-marcar] { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* ───── 6 · Aplicar el examen (DIAGNOSTICO 4.6, con el cambio de Liber del 25/10/2026: una persona por renglón) ───── */
+/* Los avisos del grupo, juntos con el mismo espacio que tenían sueltos en .grupo-examen */
+.avisos-grupo { display: grid; gap: var(--e-3); }
+@media (min-width: 1024px) {
+  /* Los datos del grupo en una línea: cada par rótulo y valor seguido (el rótulo en gris los separa); si no caben, el par
+     pasa completo al renglón siguiente. Propuesta al estándar E11 (datos de rótulo y valor en línea o en rejilla). */
+  .grupo-en-linea > .datos { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-6); padding-block: var(--e-2); border-block-end: var(--b-1) solid var(--linea); }
+  .grupo-en-linea > .datos > .datos-par { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--e-2); padding: 0; border: 0; }
+  .grupo-en-linea > .datos .datos-valor { font-size: var(--t-md); }
+  .grupo-en-linea .grupo-titulo { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--e-2); }
+  /* Los avisos del grupo en una sola fila */
+  .avisos-grupo { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--e-11) * 4)), 1fr)); }
+  /* Franja del pase de lista: título, cuenta corta e «Imprimir los códigos» en el primer renglón; la explicación, la cuenta
+     completa (role="status") y la lista debajo. Las tres piezas de la franja son celdas de la misma fila de la rejilla, con
+     el mismo fondo y el mismo filete: juntas se ven como una sola banda, fija desde 700 px de alto (.franja-fija, sección 8).
+     Propuesta al estándar E2 y E7. */
+  .pase-lista { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+  .pase-lista > * { grid-column: 1 / -1; }
+  .pase-lista > .titulo-bloque, .pase-lista > .cuenta-corta, .pase-lista > .franja-accion {
+    grid-row: 1; align-self: stretch; margin: var(--e-seccion) 0 var(--e-3); padding-block: var(--e-3); background: var(--blanco);
+    border-block-start: var(--b-2) solid var(--dorado); border-block-end: var(--b-1) solid var(--linea);
+  }
+  .pase-lista > .titulo-bloque { grid-column: 1; display: flex; align-items: center; }
+  .pase-lista > .cuenta-corta { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-2); padding-inline: var(--e-4); font-size: var(--t-md); color: var(--texto); }
+  .pase-lista > .franja-accion { grid-column: 3; display: flex; align-items: center; }
+  .franja-accion > .btn { width: auto; }
+  .cuenta-corta-dato { white-space: nowrap; }
+  .cuenta-corta strong { font-size: var(--t-lg); font-family: var(--fuente-titulo); }
+  /* Renglón de cada persona, más compacto: «Ampliar» a la derecha de la fotografía, no debajo. La fotografía conserva sus
+     96 px (es la verificación de identidad) y se sigue ampliando ahí mismo. El código, grande. */
+  .pase-lista .examen-foto-boton { grid-template-columns: auto auto; align-items: end; justify-items: start; }
+  .pase-lista .examen-codigo { font-size: var(--t-xl); }
+}
+@media (min-width: 1024px) and (min-height: 700px) {
+  /* El control enfocado no queda debajo de la franja fija */
+  html:has(.pase-lista) { scroll-padding-top: calc(var(--e-11) + var(--e-4)); }
+}
+
+/* ───── 7 · Ficha del grupo (DIAGNOSTICO 4.9) ───── */
+@media (min-width: 1024px) {
+  /* «Persona instructora y confirmación» en la columna lateral (.con-lateral, sección 1), de 480 px y no fija (mide más del
+     25 %): con ese ancho su botón queda a la vista sin bajar */
+  .ficha-grupo { --ancho-lateral: calc(var(--e-11) * 5); --hueco-lateral: var(--e-5); }
+  /* Con la cabecera compacta, a 1366 × 768 el botón principal de la columna terminaba justo en el borde de la ventana
+     (768,1 px): con el aire de los botones de la decisión de Revisar (sección 2) queda a la vista */
+  .ficha-grupo > .columna-lateral .acciones { margin-top: var(--e-4); padding-top: var(--e-4); }
+  /* Cabeza con el cupo a la derecha */
+  .grupo-cabeza-cupo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--e-11) * 3)); gap: var(--e-3) var(--e-6); align-items: start; }
+  .grupo-cabeza-cupo > .cupo { margin-block: 0; }
+  /* Los datos del curso en una rejilla de 2 columnas (3 desde 1280 px), cada rótulo sobre su valor. Propuesta al estándar
+     E11. */
+  .datos-rejilla > .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-5); margin-block-start: var(--e-4); }
+  .datos-rejilla > .datos > .datos-par { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  /* Pestañas «Personas del grupo» y «Asistencia por día» (las de la sección 1, app/grupo.js) */
+  .pestanas-ficha { margin-block: var(--e-seccion) 0; }
+  .pestanas-ficha .pestanas-panel > .tabla-marco:first-child, .pestanas-ficha .solo-lector + .tabla-marco { margin-block-start: 0; }
+}
+@media (min-width: 1280px) {
+  .datos-rejilla > .datos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ───── 8 · Lo fijo (común; al final para que gane a la presentación de cada pieza) ─────
+   Sólo con alto suficiente (P177). En cada pantalla, a lo más: la franja de arriba (Revisar, Cita de cotejo de 1024 a 1279 px,
+   pase de lista) o la barra de acciones de abajo (Asistencia), nunca las dos, y el encabezado de la tabla del inicio; las
+   columnas laterales cuentan por su ancho y caben en la ventana. Sumado, nunca más del 25 % del alto. */
+@media (min-width: 1024px) and (min-height: 700px) {
+  /* Franja fija arriba (propuesta al estándar E2: .franja-fija con su alto, --alto-franja, para que el visor y el foco lo
+     sepan): la franja de contexto de Revisar y de la cita de cotejo, y las tres celdas de la franja del pase de lista */
+  .franja-fija { position: sticky; top: 0; z-index: var(--z-barra); }
+  /* Columna lateral fija (E1): nunca más alta que la ventana; lo que no cabe se desplaza dentro («Tu grupo»: las elegidas).
+     La columna de la persona de la cita de cotejo es la misma pieza desde 1280 px (sección 2). */
+  .columna-lateral-fija { position: sticky; top: var(--margen-fijo); max-block-size: calc(100dvh - 2 * var(--margen-fijo)); }
+  /* Barra de acciones fija abajo (propuesta al estándar E7: hoy .acciones-fijas se vuelve estática desde 760 px). Queda
+     debajo del botón «Menú de pruebas», que va encima del lugar que ella le reserva a la izquierda. */
+  .barra-acciones-fija { position: sticky; bottom: 0; z-index: calc(var(--z-barra) - 1); box-shadow: var(--sombra-hoja); }
+  /* El control enfocado con el teclado no queda debajo de la barra (WCAG 2.4.11) */
+  html:has(.barra-acciones-fija:not([hidden])) { scroll-padding-bottom: calc(var(--objetivo-min) + var(--e-7) + var(--e-4)); }
+  html:has(.barra-acciones-fija [data-falta-marcar]:not([hidden])) { scroll-padding-bottom: calc(var(--objetivo-min) + var(--e-7) + var(--e-4) + var(--e-11)); }
+}
+
+/* Lectura automática de la CURP y de la constancia (P217, app/lector-documentos.js) */
+.lectura-doc > .aviso { margin: 0.5rem 0 0; }
+.lectura-revision { margin: 0.75rem 0 0; }
+.lectura-revision .lectura-datos { margin: 0.25rem 0 0; }
+
+/* Enlace a los documentos del trámite en las tarjetas de «Mis trámites» (documento.html; 13/12/2026) */
+.ficha-documentos { margin: 0; }
+.ficha-documentos .btn-enlace { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--objetivo-min); }
+
+/* «Entregar la credencial» (P203, 13/12/2026): aire entre la fotografía guardada o la instrucción de imprimir y el campo */
+[data-parte] > .persona-con-foto, [data-imprimir] { margin-block-end: 1rem; }

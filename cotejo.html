@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="sia-version" content="0.82">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Atender una cita de cotejo · Personal · Acreditaciones de arbolado urbano</title>
+<meta name="description" content="Cotejo presencial de una solicitud de acreditación, para el personal de la Secretaría. Versión de prueba con datos ficticios.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/archivos/archivos.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/visor/visor.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.8.0">
+<link rel="stylesheet" href="app/apd.css?v=0.82">
+</head>
+<body>
+<a class="salto" href="#contenido">Ir al contenido</a>
+<aside class="entorno-pruebas" aria-label="Aviso de entorno">Versión de prueba · datos ficticios · acceso del personal simulado · nada sale de este navegador · fecha simulada: <span data-corte></span></aside>
+
+<header class="cabecera">
+  <div class="cabecera-int">
+    <a href="https://www.sedema.cdmx.gob.mx/" class="cabecera-enlace"><img class="cabecera-logo" src="formkit/imagenes/logotipo-sedema.png" width="477" height="96" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente. Ir al sitio de la Secretaría"></a>
+    <div class="cabecera-titulo"><h1 class="titulo-pagina">Acreditaciones de arbolado urbano · Personal</h1></div>
+  </div>
+</header>
+
+<main class="pagina pagina-amplia" id="contenido">
+  <div class="sesion personal-sesion" data-sesion-personal></div>
+  <!-- Escritorio (decisión de Liber del 25/10/2026; docs/diseno-escritorio/DIAGNOSTICO.md, 4.2): desde 1024 px el área de
+       trabajo va en columnas (app/apd.css, «Escritorio»). De 1024 a 1279 px, la franja de contexto fija arriba y
+       formulario | visor; desde 1280 px, la persona en una columna fija a la izquierda (fotografía de la cuenta, datos y la
+       barra de pasos), el formulario al centro y el visor a la derecha. Debajo de 1024 px se ve como antes: estos
+       envoltorios no tienen estilo. -->
+  <div class="area-trabajo area-cotejo" data-area-trabajo>
+  <div class="franja-contexto franja-fija" data-franja>
+  <p class="franja-volver"><a class="btn-atras" href="citas.html" data-volver><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Citas de cotejo</a></p>
+
+  <!-- La cita: la solicitud y la persona. Lo pinta app/cotejo.js. -->
+  <section class="tarjeta" data-cabeza hidden aria-labelledby="t-cita">
+    <div class="revision-cabeza">
+      <div>
+        <h2 class="titulo-paso" id="t-cita" data-titulo></h2>
+        <div class="bajada" data-bajada></div>
+      </div>
+      <span data-estado></span>
+    </div>
+    <!-- Lo que cambia esta cita va antes de la ficha, a la vista sin desplazar (propuesta «Avisos y confirmaciones») -->
+    <div class="aviso aviso-advertencia" data-retoma hidden>
+      <svg class="icono" aria-hidden="true"><use href="#i-reloj"></use></svg>
+      <div class="aviso-texto" data-retoma-texto></div>
+    </div>
+    <div class="aviso aviso-advertencia" data-antecedente hidden>
+      <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
+      <div class="aviso-texto" data-antecedente-texto></div>
+    </div>
+    <div data-persona></div>
+  </section>
+  </div>
+  <p class="bajada" data-cargando>Cargando la cita…</p>
+
+  <!-- Una cita de un día que todavía no llega (auditoría «intentar romperlo», F2 A6): se atiende ese día; antes no se
+       registra si la persona se presentó ni su inasistencia (la base: cita_futura). Lo pinta app/cotejo.js. -->
+  <section class="tarjeta" data-futura hidden aria-labelledby="t-futura">
+    <h2 class="titulo-bloque" id="t-futura" tabindex="-1" data-futura-titulo></h2>
+    <p data-futura-texto></p>
+    <div class="nota-prueba" data-futura-prueba hidden>
+      <p>Versión de prueba: la fecha simulada no avanza. Para recorrer el cotejo puede atender la cita como si fuera su día; queda registrada en ese día.</p>
+      <button type="button" class="btn btn-secundario" data-atender-simulada></button>
+    </div>
+  </section>
+
+  <!-- El cotejo (decisiones 2026-10-17): llegada, identidad, documentos, pago y factura. Una sola acción principal,
+       cuyo texto cambia con el resultado. La página lo inicia con FormKit.iniciar cuando ya calculó los campos
+       auxiliares (data-formkit="manual" puede quedarse: desde la 1.3.4 un formulario se inicia una sola vez, P111). -->
+  <!-- Escritorio: los avisos de la cita (pausa, segunda cita) pasan aquí, arriba del formulario (app/cotejo.js) -->
+  <div class="avisos-escritorio" data-avisos-escritorio></div>
+  <!-- Avance de la cita (módulo «pasos» del estándar) -->
+  <div class="barra-fija barra-paso-visible" data-con-formulario hidden>
+    <div data-barra="Avance de la cita"></div>
+  </div>
+  <div class="visor-area">
+  <form id="formulario" data-formkit="manual" action="#" method="post" hidden>
+
+    <!-- Campos auxiliares: los calcula la página y el servidor los vuelve a calcular; no viajan. -->
+    <input type="hidden" id="pedir_llegada" name="pedir_llegada" value="si" data-campo="pedir_llegada" data-auxiliar data-uso="Preguntar si la persona se presentó, salvo al retomar un cotejo en pausa (la persona ya está); lo calculan la página y el servidor con apd.cita.">
+    <input type="hidden" id="pedir_identidad" name="pedir_identidad" value="no" data-campo="pedir_identidad" data-auxiliar data-uso="Preguntar por la identidad si la persona se presentó y no es un cotejo retomado (la identidad ya se comprobó); lo calculan la página y el servidor.">
+    <input type="hidden" id="pedir_documentos" name="pedir_documentos" value="no" data-campo="pedir_documentos" data-auxiliar data-uso="Cotejar documentos si la persona se presentó y es quien dice ser; lo calculan la página y el servidor.">
+    <input type="hidden" id="pedir_hoy" name="pedir_hoy" value="no" data-campo="pedir_hoy" data-auxiliar data-uso="Preguntar si la persona puede traer hoy el documento correcto cuando alguno no coincide; lo calculan la página y el servidor.">
+    <input type="hidden" id="pedir_pago" name="pedir_pago" value="no" data-campo="pedir_pago" data-auxiliar data-uso="Preguntar por el comprobante de pago cuando ningún documento dejó de coincidir; lo calculan la página y el servidor.">
+    <input type="hidden" id="pedir_factura" name="pedir_factura" value="no" data-campo="pedir_factura" data-auxiliar data-uso="Pedir la factura y sus datos cuando el pago está verificado; lo calculan la página y el servidor.">
+    <input type="hidden" id="resultado" name="resultado" value="" data-campo="resultado" data-auxiliar data-uso="Mostrar lo que pide el resultado (cita nueva, nota para la Dirección…); lo calculan la página y el servidor con las respuestas y las inasistencias de apd.cita.">
+    <!-- cotejo-auxiliares:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
+    <input type="hidden" id="cotejar_identificacion_oficial" name="cotejar_identificacion_oficial" value="no" data-campo="cotejar_identificacion_oficial" data-auxiliar data-uso="Pedir el cotejo de «Identificación oficial» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
+    <input type="hidden" id="cotejar_curp" name="cotejar_curp" value="no" data-campo="cotejar_curp" data-auxiliar data-uso="Pedir el cotejo de «Clave Única de Registro de Población (CURP)» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
+    <input type="hidden" id="cotejar_comprobante_domicilio" name="cotejar_comprobante_domicilio" value="no" data-campo="cotejar_comprobante_domicilio" data-auxiliar data-uso="Pedir el cotejo de «Comprobante de domicilio» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
+    <input type="hidden" id="cotejar_constancia_situacion_fiscal" name="cotejar_constancia_situacion_fiscal" value="no" data-campo="cotejar_constancia_situacion_fiscal" data-auxiliar data-uso="Pedir el cotejo de «Constancia de situación fiscal» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
+    <input type="hidden" id="cotejar_comprobante_estudios" name="cotejar_comprobante_estudios" value="no" data-campo="cotejar_comprobante_estudios" data-auxiliar data-uso="Pedir el cotejo de «Comprobante de estudios» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
+    <input type="hidden" id="cotejar_curriculum_vitae" name="cotejar_curriculum_vitae" value="no" data-campo="cotejar_curriculum_vitae" data-auxiliar data-uso="Pedir el cotejo de «Currículum vitae» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
+    <input type="hidden" id="cotejar_comprobantes_experiencia" name="cotejar_comprobantes_experiencia" value="no" data-campo="cotejar_comprobantes_experiencia" data-auxiliar data-uso="Pedir el cotejo de «Comprobantes de experiencia» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
+    <!-- cotejo-auxiliares:fin -->
+
+    <!-- Cita de cotejo por pasos (decisión de Liber del 24/10/2026; módulo «pasos» del Estándar 1.5.1): «¿Es la persona?»,
+         «Documentos originales», «Pago y factura» y «Resultado». Al retomar una pausa, app/cotejo.js quita el primero (la
+         persona ya está y su identidad ya se comprobó). Mismos campos y condiciones que antes: el esquema no cambia. -->
+
+    <!-- 1 · ¿Es la persona? (llegada e identidad) -->
+    <section class="tarjeta" data-paso data-titulo="¿Es la persona?" data-paso-persona hidden>
+      <h2 class="titulo-paso" id="t-persona">¿Es la persona?</h2>
+      <!-- La nota va dentro de la primera tarjeta del formulario (auditoría 2026-10-18, D33); al retomar una pausa, en la
+           de documentos (app/cotejo.js) -->
+      <p class="leyenda-oblig" data-leyenda-llegada>Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
+      <div data-si="pedir_llegada=si">
+      <fieldset class="grupo" data-campo="se_presento" data-requerido data-uso="Registrar si la persona se presentó a su cita (apd.cita.resultado).">
+        <legend class="etiqueta">¿La persona está aquí?</legend>
+        <!-- autocomplete off: decisión de quien atiende; el navegador no tiene un valor que proponer. Si no llegó, se registra
+             la inasistencia en «Resultado», con la cita nueva o el cierre (decisiones 2026-10-14 y 2026-10-17). -->
+        <div class="opciones-lista opciones-en-linea">
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="se_presento" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, está aquí</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="se_presento" autocomplete="off" value="no"><span><span class="opcion-nombre">No se presentó</span></span></label>
+        </div>
+      </fieldset>
+      </div>
+      <div data-si="pedir_identidad=si">
+      <p class="ayuda ayuda-bloque">Pídale su identificación oficial y compare su cara con la fotografía de su cuenta y con la de la identificación. El nombre debe ser <strong data-nombre-persona></strong>. Esa fotografía sólo sirve para reconocerla en el cotejo, el curso y el examen; la de su credencial se toma al entregársela.</p>
+      <div class="cotejo-identidad">
+        <figure class="cotejo-foto">
+          <div class="perfil-foto perfil-foto-grande" data-foto-grande><span class="perfil-iniciales" aria-hidden="true" data-iniciales></span></div>
+          <figcaption class="texto-gris">La que subió al crear su cuenta</figcaption>
+        </figure>
+        <fieldset class="grupo" data-campo="identidad" data-requerido data-uso="Confirmar que la fotografía es de quien se presentó o detener la cita (apd.fotografia.estado y apd.cita.resultado).">
+          <legend class="etiqueta">¿Es la misma persona de la fotografía y de la identificación?</legend>
+          <!-- autocomplete off: decisión de quien atiende. En la cita no se toma otra fotografía (decisión 2026-10-17, Liber). -->
+          <div class="opciones-lista">
+            <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="identidad" autocomplete="off" value="misma"><span><span class="opcion-nombre">Sí, es la persona</span></span></label>
+            <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="identidad" autocomplete="off" value="no_es"><span><span class="opcion-nombre">No es la persona</span><span class="opcion-desc">No es la de la fotografía ni la de la identificación.</span></span></label>
+          </div>
+        </fieldset>
+      </div>
+      <div data-si="identidad=no_es">
+        <div class="aviso aviso-bloqueo">
+          <svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg>
+          <div class="aviso-texto"><p><strong>La cita se detiene aquí.</strong> No continúe con los documentos: la cuenta queda bloqueada y se avisa a la Dirección para aclararlo.</p></div>
+        </div>
+        <div class="campo" data-campo="nota_identidad" data-requerido data-uso="Explicar a la Dirección por qué no se atendió la cita; no se muestra a la persona (bitácora de apd.cita).">
+          <label class="etiqueta" for="nota_identidad">¿Qué observó?</label>
+          <p class="ayuda">Lo lee la Dirección para aclarar el caso; la persona no lo ve.</p>
+          <!-- autocomplete off: texto de quien atiende. -->
+          <textarea class="control" id="nota_identidad" name="nota_identidad" rows="3" minlength="20" maxlength="600" autocomplete="off"></textarea>
+        </div>
+      </div>
+      </div>
+      <div class="acciones">
+        <button type="button" class="btn btn-primario" data-accion="siguiente">Siguiente</button>
+      </div>
+    </section>
+
+    <!-- 2 · Documentos originales -->
+    <section class="tarjeta" data-paso data-titulo="Documentos originales" hidden>
+      <h2 class="titulo-paso" id="t-documentos" data-docs-titulo>¿Los originales son iguales a lo que cargó?</h2>
+      <p class="leyenda-oblig" data-leyenda-docs hidden>Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
+      <p class="aviso" data-docs-no-hace-falta hidden><svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg><span class="aviso-texto">No hace falta cotejar los documentos: la cita no se atiende.</span></p>
+      <div data-si="pedir_documentos=si">
+      <p class="ayuda ayuda-bloque" data-docs-ayuda>Tome cada original que trae la persona y compárelo con el que cargó en línea («Ver lo que cargó»). Si alguno no es igual, escriba qué no es igual: la persona lo lee con el nombre del documento al inicio y dirigido a ella, de tú.</p>
+      <p class="texto-gris" data-ya-coincidieron hidden></p>
+      <!-- Escritorio: los documentos como tabla compacta, una fila por documento (app/apd.css). Este encabezado sólo se ve
+           desde 1024 px; cada grupo de opciones conserva su leyenda. -->
+      <div class="cotejo-docs-cabeza" aria-hidden="true"><span>Documento</span><span>¿Es igual al que cargó?</span></div>
+      <!-- cotejo-documentos:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
+      <div data-si="cotejar_identificacion_oficial=si">
+        <article class="doc-revision" data-doc="identificacion_oficial" data-contexto="Identificación oficial">
+          <div class="doc-cabeza">
+            <h3 class="doc-titulo">Identificación oficial</h3>
+            <span class="estado estado-atencion" data-doc-estado>Por cotejar</span>
+          </div>
+          <p class="doc-archivo" data-doc-archivo></p>
+          <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="identificacion_oficial">Ver lo que cargó<span class="solo-lector">: Identificación oficial</span></button></p>
+          <fieldset class="grupo" data-campo="coincide_identificacion_oficial" data-requerido data-uso="Registrar si «Identificación oficial» que trae la persona coincide con el que cargó en línea.">
+            <legend class="etiqueta">¿El original es igual al que cargó?</legend>
+            <!-- autocomplete off: decisión de quien atiende; el navegador no tiene un valor que proponer. -->
+            <div class="opciones-lista opciones-en-linea">
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_identificacion_oficial" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, es igual</span></span></label>
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_identificacion_oficial" autocomplete="off" value="no"><span><span class="opcion-nombre">No es igual</span></span></label>
+            </div>
+          </fieldset>
+          <div class="campo" data-campo="diferencia_identificacion_oficial" data-requerido data-si="coincide_identificacion_oficial=no" data-uso="Decirle a la persona qué no coincidió de «Identificación oficial»; se le muestra tal cual (apd.documento.observacion).">
+            <label class="etiqueta" for="diferencia_identificacion_oficial">¿Qué no es igual? Lo que le diremos a la persona</label>
+            <!-- autocomplete off: texto de quien atiende. -->
+            <textarea class="control" id="diferencia_identificacion_oficial" name="diferencia_identificacion_oficial" rows="2" minlength="10" maxlength="400" autocomplete="off"></textarea>
+          </div>
+        </article>
+      </div>
+      <div data-si="cotejar_curp=si">
+        <article class="doc-revision" data-doc="curp" data-contexto="Clave Única de Registro de Población (CURP)">
+          <div class="doc-cabeza">
+            <h3 class="doc-titulo">Clave Única de Registro de Población (CURP)</h3>
+            <span class="estado estado-atencion" data-doc-estado>Por cotejar</span>
+          </div>
+          <p class="doc-archivo" data-doc-archivo></p>
+          <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="curp">Ver lo que cargó<span class="solo-lector">: Clave Única de Registro de Población (CURP)</span></button></p>
+          <fieldset class="grupo" data-campo="coincide_curp" data-requerido data-uso="Registrar si «Clave Única de Registro de Población (CURP)» que trae la persona coincide con el que cargó en línea.">
+            <legend class="etiqueta">¿El original es igual al que cargó?</legend>
+            <!-- autocomplete off: decisión de quien atiende; el navegador no tiene un valor que proponer. -->
+            <div class="opciones-lista opciones-en-linea">
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_curp" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, es igual</span></span></label>
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_curp" autocomplete="off" value="no"><span><span class="opcion-nombre">No es igual</span></span></label>
+            </div>
+          </fieldset>
+          <div class="campo" data-campo="diferencia_curp" data-requerido data-si="coincide_curp=no" data-uso="Decirle a la persona qué no coincidió de «Clave Única de Registro de Población (CURP)»; se le muestra tal cual (apd.documento.observacion).">
+            <label class="etiqueta" for="diferencia_curp">¿Qué no es igual? Lo que le diremos a la persona</label>
+            <!-- autocomplete off: texto de quien atiende. -->
+            <textarea class="control" id="diferencia_curp" name="diferencia_curp" rows="2" minlength="10" maxlength="400" autocomplete="off"></textarea>
+          </div>
+        </article>
+      </div>
+      <div data-si="cotejar_comprobante_domicilio=si">
+        <article class="doc-revision" data-doc="comprobante_domicilio" data-contexto="Comprobante de domicilio">
+          <div class="doc-cabeza">
+            <h3 class="doc-titulo">Comprobante de domicilio</h3>
+            <span class="estado estado-atencion" data-doc-estado>Por cotejar</span>
+          </div>
+          <p class="doc-archivo" data-doc-archivo></p>
+          <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="comprobante_domicilio">Ver lo que cargó<span class="solo-lector">: Comprobante de domicilio</span></button></p>
+          <fieldset class="grupo" data-campo="coincide_comprobante_domicilio" data-requerido data-uso="Registrar si «Comprobante de domicilio» que trae la persona coincide con el que cargó en línea.">
+            <legend class="etiqueta">¿El original es igual al que cargó?</legend>
+            <!-- autocomplete off: decisión de quien atiende; el navegador no tiene un valor que proponer. -->
+            <div class="opciones-lista opciones-en-linea">
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_comprobante_domicilio" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, es igual</span></span></label>
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_comprobante_domicilio" autocomplete="off" value="no"><span><span class="opcion-nombre">No es igual</span></span></label>
+            </div>
+          </fieldset>
+          <div class="campo" data-campo="diferencia_comprobante_domicilio" data-requerido data-si="coincide_comprobante_domicilio=no" data-uso="Decirle a la persona qué no coincidió de «Comprobante de domicilio»; se le muestra tal cual (apd.documento.observacion).">
+            <label class="etiqueta" for="diferencia_comprobante_domicilio">¿Qué no es igual? Lo que le diremos a la persona</label>
+            <!-- autocomplete off: texto de quien atiende. -->
+            <textarea class="control" id="diferencia_comprobante_domicilio" name="diferencia_comprobante_domicilio" rows="2" minlength="10" maxlength="400" autocomplete="off"></textarea>
+          </div>
+        </article>
+      </div>
+      <div data-si="cotejar_constancia_situacion_fiscal=si">
+        <article class="doc-revision" data-doc="constancia_situacion_fiscal" data-contexto="Constancia de situación fiscal">
+          <div class="doc-cabeza">
+            <h3 class="doc-titulo">Constancia de situación fiscal</h3>
+            <span class="estado estado-atencion" data-doc-estado>Por cotejar</span>
+          </div>
+          <p class="doc-archivo" data-doc-archivo></p>
+          <p class="ayuda">Debe ser de la persona solicitante y reciente: del mes en curso <span class="pendiente">[pendiente P196: cuántos días de antigüedad se aceptan]</span>. De ella se toman su nombre, su régimen y su domicilio fiscal para la factura.</p>
+          <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="constancia_situacion_fiscal">Ver lo que cargó<span class="solo-lector">: Constancia de situación fiscal</span></button></p>
+          <fieldset class="grupo" data-campo="coincide_constancia_situacion_fiscal" data-requerido data-uso="Registrar si «Constancia de situación fiscal» que trae la persona coincide con el que cargó en línea.">
+            <legend class="etiqueta">¿El original es igual al que cargó?</legend>
+            <!-- autocomplete off: decisión de quien atiende; el navegador no tiene un valor que proponer. -->
+            <div class="opciones-lista opciones-en-linea">
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_constancia_situacion_fiscal" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, es igual</span></span></label>
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_constancia_situacion_fiscal" autocomplete="off" value="no"><span><span class="opcion-nombre">No es igual</span></span></label>
+            </div>
+          </fieldset>
+          <div class="campo" data-campo="diferencia_constancia_situacion_fiscal" data-requerido data-si="coincide_constancia_situacion_fiscal=no" data-uso="Decirle a la persona qué no coincidió de «Constancia de situación fiscal»; se le muestra tal cual (apd.documento.observacion).">
+            <label class="etiqueta" for="diferencia_constancia_situacion_fiscal">¿Qué no es igual? Lo que le diremos a la persona</label>
+            <!-- autocomplete off: texto de quien atiende. -->
+            <textarea class="control" id="diferencia_constancia_situacion_fiscal" name="diferencia_constancia_situacion_fiscal" rows="2" minlength="10" maxlength="400" autocomplete="off"></textarea>
+          </div>
+        </article>
+      </div>
+      <div data-si="cotejar_comprobante_estudios=si">
+        <article class="doc-revision" data-doc="comprobante_estudios" data-contexto="Comprobante de estudios">
+          <div class="doc-cabeza">
+            <h3 class="doc-titulo">Comprobante de estudios</h3>
+            <span class="estado estado-atencion" data-doc-estado>Por cotejar</span>
+          </div>
+          <p class="doc-archivo" data-doc-archivo></p>
+          <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="comprobante_estudios">Ver lo que cargó<span class="solo-lector">: Comprobante de estudios</span></button></p>
+          <fieldset class="grupo" data-campo="coincide_comprobante_estudios" data-requerido data-uso="Registrar si «Comprobante de estudios» que trae la persona coincide con el que cargó en línea.">
+            <legend class="etiqueta">¿El original es igual al que cargó?</legend>
+            <!-- autocomplete off: decisión de quien atiende; el navegador no tiene un valor que proponer. -->
+            <div class="opciones-lista opciones-en-linea">
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_comprobante_estudios" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, es igual</span></span></label>
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_comprobante_estudios" autocomplete="off" value="no"><span><span class="opcion-nombre">No es igual</span></span></label>
+            </div>
+          </fieldset>
+          <div class="campo" data-campo="diferencia_comprobante_estudios" data-requerido data-si="coincide_comprobante_estudios=no" data-uso="Decirle a la persona qué no coincidió de «Comprobante de estudios»; se le muestra tal cual (apd.documento.observacion).">
+            <label class="etiqueta" for="diferencia_comprobante_estudios">¿Qué no es igual? Lo que le diremos a la persona</label>
+            <!-- autocomplete off: texto de quien atiende. -->
+            <textarea class="control" id="diferencia_comprobante_estudios" name="diferencia_comprobante_estudios" rows="2" minlength="10" maxlength="400" autocomplete="off"></textarea>
+          </div>
+        </article>
+      </div>
+      <div data-si="cotejar_curriculum_vitae=si">
+        <article class="doc-revision" data-doc="curriculum_vitae" data-contexto="Currículum vitae">
+          <div class="doc-cabeza">
+            <h3 class="doc-titulo">Currículum vitae</h3>
+            <span class="estado estado-atencion" data-doc-estado>Por cotejar</span>
+          </div>
+          <p class="doc-archivo" data-doc-archivo></p>
+          <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="curriculum_vitae">Ver lo que cargó<span class="solo-lector">: Currículum vitae</span></button></p>
+          <fieldset class="grupo" data-campo="coincide_curriculum_vitae" data-requerido data-uso="Registrar si «Currículum vitae» que trae la persona coincide con el que cargó en línea.">
+            <legend class="etiqueta">¿El original es igual al que cargó?</legend>
+            <!-- autocomplete off: decisión de quien atiende; el navegador no tiene un valor que proponer. -->
+            <div class="opciones-lista opciones-en-linea">
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_curriculum_vitae" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, es igual</span></span></label>
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_curriculum_vitae" autocomplete="off" value="no"><span><span class="opcion-nombre">No es igual</span></span></label>
+            </div>
+          </fieldset>
+          <div class="campo" data-campo="diferencia_curriculum_vitae" data-requerido data-si="coincide_curriculum_vitae=no" data-uso="Decirle a la persona qué no coincidió de «Currículum vitae»; se le muestra tal cual (apd.documento.observacion).">
+            <label class="etiqueta" for="diferencia_curriculum_vitae">¿Qué no es igual? Lo que le diremos a la persona</label>
+            <!-- autocomplete off: texto de quien atiende. -->
+            <textarea class="control" id="diferencia_curriculum_vitae" name="diferencia_curriculum_vitae" rows="2" minlength="10" maxlength="400" autocomplete="off"></textarea>
+          </div>
+        </article>
+      </div>
+      <div data-si="cotejar_comprobantes_experiencia=si">
+        <article class="doc-revision" data-doc="comprobantes_experiencia" data-contexto="Comprobantes de experiencia">
+          <div class="doc-cabeza">
+            <h3 class="doc-titulo">Comprobantes de experiencia</h3>
+            <span class="estado estado-atencion" data-doc-estado>Por cotejar</span>
+          </div>
+          <p class="doc-archivo" data-doc-archivo></p>
+          <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="comprobantes_experiencia">Ver lo que cargó<span class="solo-lector">: Comprobantes de experiencia</span></button></p>
+          <fieldset class="grupo" data-campo="coincide_comprobantes_experiencia" data-requerido data-uso="Registrar si «Comprobantes de experiencia» que trae la persona coincide con el que cargó en línea.">
+            <legend class="etiqueta">¿El original es igual al que cargó?</legend>
+            <!-- autocomplete off: decisión de quien atiende; el navegador no tiene un valor que proponer. -->
+            <div class="opciones-lista opciones-en-linea">
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_comprobantes_experiencia" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, es igual</span></span></label>
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_comprobantes_experiencia" autocomplete="off" value="no"><span><span class="opcion-nombre">No es igual</span></span></label>
+            </div>
+          </fieldset>
+          <div class="campo" data-campo="diferencia_comprobantes_experiencia" data-requerido data-si="coincide_comprobantes_experiencia=no" data-uso="Decirle a la persona qué no coincidió de «Comprobantes de experiencia»; se le muestra tal cual (apd.documento.observacion).">
+            <label class="etiqueta" for="diferencia_comprobantes_experiencia">¿Qué no es igual? Lo que le diremos a la persona</label>
+            <!-- autocomplete off: texto de quien atiende. -->
+            <textarea class="control" id="diferencia_comprobantes_experiencia" name="diferencia_comprobantes_experiencia" rows="2" minlength="10" maxlength="400" autocomplete="off"></textarea>
+          </div>
+        </article>
+      </div>
+      <!-- cotejo-documentos:fin -->
+      <div data-si="pedir_hoy=si">
+        <fieldset class="grupo" data-campo="hoy_documento" data-requerido data-uso="Decidir si la cita queda en pausa para que la persona cargue hoy el documento correcto o si la solicitud regresa con observaciones (apd.cita.resultado).">
+          <legend class="etiqueta">¿La persona puede conseguir hoy el documento correcto y cargarlo en línea?</legend>
+          <!-- autocomplete off: decisión de quien atiende. -->
+          <div class="opciones-lista">
+            <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="hoy_documento" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí: la cita queda en pausa</span><span class="opcion-desc">Lo consigue hoy (en un café internet o en su teléfono) y lo carga en «Mis trámites». Usted retoma el cotejo de ese documento cuando regrese.</span></span></label>
+            <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="hoy_documento" autocomplete="off" value="no"><span><span class="opcion-nombre">No: regresa con observaciones</span><span class="opcion-desc">La persona lo corrige en línea; después de una nueva revisión recibe otra cita.</span></span></label>
+          </div>
+        </fieldset>
+      </div>
+      </div>
+      <div class="acciones">
+        <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
+        <button type="button" class="btn btn-primario" data-accion="siguiente">Siguiente</button>
+      </div>
+    </section>
+
+    <!-- 3 · Pago y factura -->
+    <section class="tarjeta" data-paso data-titulo="Pago y factura" hidden>
+      <h2 class="titulo-paso" id="t-pago">¿Trae su comprobante de pago?</h2>
+      <p class="aviso" data-pago-no-hace-falta hidden><svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg><span class="aviso-texto" data-pago-no-hace-falta-texto>No hace falta ver el pago todavía.</span></p>
+      <div data-si="pedir_pago=si">
+      <div class="pago-datos" data-pago-datos></div>
+      <!-- Escritorio: los mismos datos en una línea de datos (app/cotejo.js); debajo de 1024 px se ve la ficha de arriba -->
+      <div class="pago-linea" data-pago-linea></div>
+      <fieldset class="grupo" data-campo="pago" data-requerido data-uso="Registrar si la persona presentó el comprobante del pago de derechos por el monto y con la referencia que se le indicaron.">
+        <legend class="etiqueta">¿El comprobante es por ese monto y con esa referencia?</legend>
+        <!-- autocomplete off: decisión de quien atiende. -->
+        <div class="opciones-lista">
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="pago" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, el pago está bien</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="pago" autocomplete="off" value="no"><span><span class="opcion-nombre">No trae el pago o no coincide</span><span class="opcion-desc">No se termina el cotejo: se le da otra cita y conserva el monto.</span></span></label>
+        </div>
+      </fieldset>
+      </div>
+      <!-- Factura: con el pago verificado -->
+      <div data-si="pedir_factura=si">
+      <h3 class="titulo-bloque" id="t-factura">La factura</h3>
+      <p class="ayuda ayuda-bloque">Cargue la factura del pago en PDF y su XML. Los datos (RFC, nombre, folio fiscal, total y método de pago) se leen del XML: no se capturan. Si la factura de una institución de gobierno ampara a varias personas, cargue la misma en la cita de cada una.</p>
+      <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="constancia_situacion_fiscal">Ver la constancia de situación fiscal</button></p>
+      <div class="campo" data-campo="factura_pago" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="FACTURA DEL PAGO"
+           data-sensible data-finalidad="Comprobar el pago de derechos del trámite." data-uso="Guardar la factura del pago en el expediente (apd.documento, requisito factura_pago).">
+        <span class="etiqueta" id="et-factura_pago">Factura en PDF</span>
+        <p class="ayuda" id="ay-factura_pago">La que se entrega a la persona.</p>
+        <div data-archivos>
+          <button type="button" class="zona-carga" aria-describedby="ay-factura_pago">
+            <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
+            <span class="zona-carga-texto">Elegir archivo</span>
+            <span class="zona-carga-limite" data-limite-texto></span>
+          </button>
+          <!-- autocomplete off: es un archivo; el navegador no tiene nada que proponer. -->
+          <input type="file" hidden autocomplete="off">
+          <div data-rechazos></div>
+          <ul class="lista-arch"></ul>
+        </div>
+      </div>
+      <div class="campo" data-campo="factura_xml" data-requerido data-max="1" data-extensiones="xml" data-mb="1" data-nombre-archivo="FACTURA DEL PAGO XML"
+           data-sensible data-finalidad="Comprobar el pago de derechos del trámite y leer los datos de su factura." data-uso="Guardar el XML de la factura (apd.factura.xml); de él lee la base el folio fiscal, el receptor, el total, la fecha y el método de pago.">
+        <span class="etiqueta" id="et-factura_xml">XML de la factura</span>
+        <p class="ayuda" id="ay-factura_xml">El archivo .xml que acompaña al PDF (CFDI 4.0, timbrado).</p>
+        <div data-archivos>
+          <button type="button" class="zona-carga" aria-describedby="ay-factura_xml">
+            <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
+            <span class="zona-carga-texto">Elegir archivo</span>
+            <span class="zona-carga-limite" data-limite-texto></span>
+          </button>
+          <!-- autocomplete off: es un archivo; el navegador no tiene nada que proponer. -->
+          <input type="file" hidden autocomplete="off">
+          <div data-rechazos></div>
+          <ul class="lista-arch"></ul>
+        </div>
+      </div>
+      <!-- Lo que se leyó del XML (app/cotejo.js), con el aviso si algo no cuadra con la persona -->
+      <div class="factura-leida" data-factura-leida hidden aria-live="polite"></div>
+      </div>
+      <div class="acciones">
+        <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
+        <button type="button" class="btn btn-primario" data-accion="siguiente">Ver el resultado</button>
+      </div>
+    </section>
+
+    <!-- 4 · Resultado: el resumen antes de registrar -->
+    <section class="tarjeta" data-paso data-titulo="Resultado" hidden>
+      <h2 class="titulo-paso" id="t-resultado">Así queda la cita</h2>
+      <!-- Lo de cada paso, antes de registrar; no es región viva (B4-03): el módulo anuncia el paso -->
+      <ul class="resumen-pasos" data-resumen-lista></ul>
+      <p class="resumen-revision" data-resumen></p>
+      <div data-si="resultado=no_se_presento|otra_cita">
+        <p class="ayuda ayuda-bloque" data-cita-ayuda>Asígnele una cita nueva. Conserva el monto de pago que se le indicó.</p>
+        <div class="fila">
+          <!-- Fecha día/mes/año como en el resto del sitio (formato «fecha-dma» del estándar, auditoría 2026-10-18, D9). El
+               mínimo (mañana) lo pone la página en data-min. -->
+          <div class="campo" data-campo="cita_fecha" data-formato="fecha-dma" data-requerido data-uso="Fijar el día de la cita nueva de cotejo (apd.solicitud.cita_en).">
+            <label class="etiqueta" for="cita_fecha">Fecha de la cita nueva</label>
+            <p class="ayuda" id="ay-cita_fecha">Día, mes y año, de lunes a viernes, dentro de los <span data-cita-dias>20</span> días hábiles siguientes: del <span data-cita-desde></span> al <span data-cita-hasta></span>. Las diagonales se ponen solas. También puede elegirla en el calendario.</p>
+            <!-- autocomplete off: la fecha la elige quien atiende. -->
+            <!-- Calendario (Liber, 18/10/2026): se escribe día/mes/año o se elige en el calendario del navegador, que llena
+                 el campo en dd/mm/aaaa (app/apd.js, «Calendario»). La fecha de nacimiento no lo lleva. -->
+            <div class="control-grupo control-corto control-con-calendario"><input class="control" id="cita_fecha" name="cita_fecha" type="text" inputmode="numeric" maxlength="14" placeholder="dd/mm/aaaa" autocomplete="off" aria-describedby="ay-cita_fecha"><button type="button" class="control-calendario" data-calendario="cita_fecha" aria-label="Elegir en el calendario: Fecha de la cita nueva"><svg class="icono" aria-hidden="true"><use href="#i-fecha"></use></svg></button><input class="control-calendario-nativo" type="date" tabindex="-1" aria-hidden="true"></div>
+          </div>
+          <div class="campo" data-campo="cita_hora" data-formato="hora" data-requerido data-uso="Fijar la hora de la cita nueva de cotejo (apd.solicitud.cita_en).">
+            <label class="etiqueta" for="cita_hora">Hora</label>
+            <p class="ayuda" id="ay-cita-hora">De 24 horas, de 9:30 a 14:30. <span class="pendiente">Pendiente (P69): cuánto dura cada cita y cuántas caben por horario.</span></p>
+            <!-- Lista cerrada de horarios (Liber, 2026-10-17): sin texto libre. Sesión de trabajo del 23/10/2026 (P69): las
+                 citas de cotejo son de 9:30 a 14:30, de lunes a viernes (parámetros cita_hora_desde y cita_hora_hasta; la base
+                 rechaza otra hora y los sábados y domingos). autocomplete off: la hora la elige quien atiende. -->
+            <div class="select control-corto"><select class="control control-select" id="cita_hora" name="cita_hora" autocomplete="off" aria-describedby="ay-cita-hora">
+              <option value="">Elija</option>
+              <option value="09:30">9:30</option>
+              <option value="10:00">10:00</option>
+              <option value="10:30">10:30</option>
+              <option value="11:00">11:00</option>
+              <option value="11:30">11:30</option>
+              <option value="12:00">12:00</option>
+              <option value="12:30">12:30</option>
+              <option value="13:00">13:00</option>
+              <option value="13:30">13:30</option>
+              <option value="14:00">14:00</option>
+              <option value="14:30">14:30</option>
+            </select></div>
+          </div>
+        </div>
+        <!-- Cuántas citas hay ya ese día y a esa hora (auditoría de tareas, M5); el cupo por horario es P69 -->
+        <p class="ayuda" data-carga-cita aria-live="polite" hidden></p>
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones">
+        <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Registrar la cita</button>
+      </div>
+      <p class="ayuda">El sistema guarda quién atendió la cita, cuándo y qué se registró.</p>
+    </section>
+  </form>
+
+  <!-- Visor del documento que cargó la persona: todas las hojas. En computadora queda fijo a la derecha; en pantalla
+       chica se abre a pantalla completa (módulo visor del estándar). -->
+  <dialog class="visor" data-visor aria-labelledby="visor-titulo">
+    <div class="visor-cabeza">
+      <div class="visor-nombre">
+        <h3 class="visor-titulo" id="visor-titulo" data-visor-titulo>Documento</h3>
+        <p class="visor-archivo mono" data-visor-archivo></p>
+      </div>
+      <!-- Abrir en otra pestaña, como icono junto al título (pedido de Liber del 13/12/2026: la barra estorbaba) -->
+      <a class="visor-abrir visor-icono" data-visor-abrir href="#" target="_blank" rel="noopener" title="Abrir en otra pestaña"><svg class="icono" aria-hidden="true"><use href="#i-externo"></use></svg><span class="solo-lector">Abrir en otra pestaña (se abre en otra pestaña)</span></a>
+      <button type="button" class="btn-enlace visor-cerrar" data-visor-accion="cerrar">Cerrar</button>
+    </div>
+    <p class="aviso visor-aviso" data-visor-aviso hidden></p>
+    <!-- Las hojas con sus controles encima, arriba al centro (pedido de Liber del 13/12/2026): alejar, acercar, girar y la
+         hoja en la que se va. Sin «Ajustar al ancho»: el documento se abre ya al ancho (100 %). -->
+    <div class="visor-marco-hojas">
+      <div class="visor-hojas" data-visor-hojas tabindex="0" aria-label="Hojas del documento"></div>
+      <div class="visor-barra visor-flotante" role="toolbar" aria-label="Herramientas del visor">
+        <button type="button" class="visor-icono" data-visor-accion="alejar" aria-label="Alejar" title="Alejar"><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <output class="visor-zoom" data-visor-zoom aria-live="polite">100 %</output>
+        <button type="button" class="visor-icono" data-visor-accion="acercar" aria-label="Acercar" title="Acercar"><svg class="icono" aria-hidden="true"><use href="#i-mas"></use></svg></button>
+        <span class="visor-separa" aria-hidden="true"></span>
+        <button type="button" class="visor-icono" data-visor-accion="girar" aria-label="Girar" title="Girar"><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+        <span class="visor-separa" aria-hidden="true"></span>
+        <p class="visor-pagina" data-visor-pagina aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="visor-nota pendiente" data-visor-nota hidden></p>
+  </dialog>
+  </div>
+  </div>
+
+  <!-- Después de registrar: el resultado de la cita (módulo «resultado» del estándar, P113). Lo que va en
+       data-resultado-acciones se conserva al final. -->
+  <section class="tarjeta resultado" data-hecho data-resultado hidden>
+    <div data-resultado-acciones>
+      <p class="texto-gris">Versión de prueba: lo registrado se guarda sólo en este navegador; la persona lo ve en «Mis trámites» si entra en este mismo navegador.</p>
+      <div class="acciones acciones-izq" data-hecho-acciones>
+        <a class="btn-atras" href="citas.html"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Citas de cotejo</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
+  <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->
+  <div id="version-sia" data-testid="version-sia"></div>
+</footer>
+
+<script src="app/perfil-academico.js?v=0.82" defer></script>
+<script src="app/apd.js?v=0.82" defer></script>
+<!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
+<script src="app/archivos-prueba.js?v=0.82" defer></script>
+<script src="app/personal.js?v=0.82" defer></script>
+<script src="app/config-cotejo.js?v=0.82" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
+<script src="app/mensajes-usted.js?v=0.82" defer></script>
+<script src="formkit/js/iconos.js?v=1.8.0" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/pasos/pasos.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/visor/visor.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/archivos/archivos.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/fecha/fecha.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/resultado/resultado.js?v=1.8.0" defer></script>
+<script src="app/lector-documentos.js?v=0.82" defer></script>
+<script src="app/lector-cfdi.js?v=0.82" defer></script>
+<script src="app/cotejo.js?v=0.82" defer></script>
+<!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
+<script src="app/casos-prueba.js?v=0.82" defer></script>
+<script src="app/pruebas.js?v=0.82" defer></script>
+<script src="app/recorrido.js?v=0.82" defer></script>
+<script src="app/version-visible.js?v=0.82" defer></script>
+</body>
+</html>
