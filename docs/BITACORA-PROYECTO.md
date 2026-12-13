@@ -2268,3 +2268,35 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
   11/12/2026). El nombre de la persona titular de la credencial sigue como marcador visible (decisión del 13/12).
 - **Verificado:** `SOLO=entrega` 50 comprobaciones (teléfono y escritorio, con axe, sin desborde, sin errores en la
   consola); la política de contenido cuenta 26 páginas.
+
+## 2026-12-13 · Bloque 126 · Coherencia de contexto entre pantallas (PR #44)
+
+- Pedido de Liber (13/12), tras el reporte de «Grupos» (bloque 124): verificar que no se repita en otras pantallas. Se aplicó
+  la auditoría nueva C7 (coherencia de contexto entre pantallas): 14 pasos del recorrido, 74 enlaces con contexto y 13
+  direcciones con folios que no existen, con un caso de cada curso. Informe en los documentos del Proyecto
+  (coherencia-2026-12-13/).
+- Corregido: el material de estudio desde «Mis trámites» es el de la acreditación del trámite, con enlace a la otra
+  (C7-02); «Armar un grupo nuevo en su lugar» sólo ofrece el curso de ese grupo (`?curso=X&fijo=1`, C7-03); la asistencia
+  de un folio que no existe lo dice (C7-04); la ficha de un grupo que no existe no muestra la tabla vacía (C7-05).
+- Pruebas: nueva SOLO=coherencia (46); sitio completo 2,945, todas correctas.
+
+## 2026-12-13 · Bloque 127 · El recorrido del trámite con los cuatro cursos
+
+- Decisión de Liber (13/12, ficha de la revisión de coherencia de contexto, C7-06): el recorrido de 14 pasos debe poder
+  hacerse con los cuatro cursos, no sólo con poda y derribo nueva.
+- Menú de pruebas: «Recorrer el trámite completo» pregunta el curso. Poda y derribo nueva empieza creando la cuenta, como
+  antes. Los otros tres no pueden empezar con una persona recién creada (dictaminador pide dos años de poda; renovar pide
+  una acreditación): el recorrido toma una persona ficticia que ya cumple. Si alguna puede iniciar la solicitud, empieza en
+  «Entra a tu cuenta» (CURP y contraseña de prueba); si no, la que va más atrás en un trámite de ese curso (en revisión,
+  con cita o en espera de curso), desde ese paso, sin «Volver al paso anterior» antes de él. Con los datos de prueba (al 9/12/2026):
+  poda renovación y dictaminador nueva desde el paso 1; dictaminador renovación desde el paso 7.
+- Cada paso dice el curso: el aviso al empezar, «Envía tu solicitud» (abre la solicitud con la acreditación elegida),
+  «Grupos» (sólo ese curso) y el cierre. Un curso de un día (renovación) no pide asistencia antes del examen.
+- «Hacerlo por mí» aprende el paso «Perfil» de la revisión de dictaminador (una carrera sin clasificar, como afín; si no
+  cumple el perfil, lo dice y no sigue).
+- Cupo mínimo: los cursos con poca gente en espera no juntan el mínimo para confirmar. El paso 8 lo dice y ofrece «Bajar el
+  mínimo de este grupo a N», sólo en la prueba (evento `minimo_prueba` de archivos-prueba.js, como «iniciar»; la base no lo
+  tiene). Sólo baja hasta las personas que ya tiene el grupo y sólo en integración.
+- Pruebas: nueva SOLO=cuatro (los tres cursos nuevos de punta a punta en escritorio y dictaminador nueva en teléfono:
+  menú, curso en cada pantalla, «Grupos» con un curso, grupo y solicitud del curso, acreditación PD o DT vigente, mínimo
+  sólo si hacía falta); SOLO=recorrido 147, todas correctas.

@@ -7651,6 +7651,7 @@ async function recorridoTramite(navegador, ancho, alto) {
     await pg.goto(BASE + 'index.html');
     await pg.click('.menu-pruebas-boton');
     await pg.click('dialog.menu-pruebas [data-tarea="recorrido"]');
+    await pg.click('dialog.menu-pruebas [data-curso="poda-nueva"]');
     await pg.waitForURL(/cuenta\.html/);
     await pg.waitForSelector('.recorrido-cambio[open]');
     comprueba(/Ahora eres/.test(await pg.textContent('.recorrido-cambio')), t('al empezar, el aviso «Ahora eres» dice el papel'));
@@ -7700,6 +7701,75 @@ async function recorridoTramite(navegador, ancho, alto) {
     comprueba(errores.length === 0, t(`sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   } finally {
     await c.close();
+  }
+}
+/* ── Recorrido con los cuatro cursos (decisión de Liber del 13/12/2026; SOLO=recorrido o SOLO=cuatro) ──
+   El menú ofrece los cuatro cursos. Poda y derribo nueva es el recorrido de siempre (recorridoTramite). Los otros tres usan
+   una persona ficticia que ya cumple: desde «Entra a tu cuenta» o desde el paso de su trámite. En cada uno, hasta la
+   verificación: cada pantalla con contexto nombra el curso del recorrido (auditoría C7), «Grupos» sólo ofrece ese curso,
+   el mínimo del grupo se baja sólo si hace falta y lo dice, y la acreditación sale del tipo del curso. */
+async function recorridoCuatroCursos(navegador, ancho, alto, cursos) {
+  const t = (m) => `[recorrido cuatro cursos ${ancho}] ${m}`;
+  for (const curso of cursos) {
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
+    const pg = await c.newPage();
+    const errores = [];
+    pg.on('pageerror', (e) => errores.push(e.message));
+    pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    pg.on('dialog', (d) => d.dismiss().catch(() => {}));
+    try {
+      await pg.goto(BASE + 'index.html');
+      await pg.click('.menu-pruebas-boton');
+      await pg.click('dialog.menu-pruebas [data-tarea="recorrido"]');
+      const ops = await pg.$$eval('dialog.menu-pruebas [data-curso]', (bs) => bs.map((b) => b.dataset.curso));
+      comprueba(ops.join() === 'poda-nueva,poda-renovacion,dictaminador-nueva,dictaminador-renovacion', t(`el menú ofrece los cuatro cursos (${ops.join(', ')})`));
+      const nombre = await pg.evaluate((k) => APD.cursoLargo(...k.split('-')), curso);
+      const tipo = curso.split('-')[0];
+      await Promise.all([pg.waitForNavigation(), pg.click(`dialog.menu-pruebas [data-curso="${curso}"]`)]);
+      await pg.waitForSelector('.recorrido-cambio[open]');
+      comprueba(((await pg.textContent('.recorrido-cambio')) || '').includes(`Curso: ${nombre}`), t(`${curso}: el aviso al empezar dice el curso`));
+      await pg.click('.recorrido-cambio >> text=Continuar');
+      const desde = Number(await pg.getAttribute('[data-recorrido]', 'data-recorrido'));
+      if (desde > 1) comprueba(await pg.locator('.recorrido >> text=Volver al paso anterior').count() === 0, t(`${curso}: empieza en el paso ${desde} y no ofrece volver antes de él`));
+      let minimo = null;
+      for (let n = desde; n <= 14; n++) {
+        await pg.waitForSelector(`[data-recorrido="${n}"]`, { timeout: 20000 });
+        if (await pg.isVisible('.recorrido-cambio[open]')) await pg.click('.recorrido-cambio >> text=Continuar');
+        // Lo que la pantalla dice del curso (C7): la revisión, el cotejo y la ficha del grupo nombran el curso del recorrido
+        if ([3, 5, 8].includes(n)) {
+          await pg.waitForFunction((x) => (document.querySelector('main') || document.body).textContent.includes(x), nombre.replace(' · nueva', ''), { timeout: 15000 }).catch(() => {});
+          const txt = ((await pg.textContent('main')) || '').replace(/\s+/g, ' ');
+          comprueba(txt.includes(nombre.replace(' · nueva', '')), t(`${curso}, paso ${n}: la pantalla nombra «${nombre}»`));
+        }
+        if (n === 7) {
+          const v = await pg.evaluate(() => [...document.querySelectorAll('input[name="curso"]')].filter((r) => !r.closest('label').hidden).map((r) => r.value));
+          comprueba(v.join() === curso, t(`${curso}, paso 7: «Grupos» sólo ofrece ese curso (${v.join(', ')})`));
+        }
+        if (n === 8) minimo = await pg.locator('.recorrido .recorrido-simulado').textContent().catch(() => null);
+        if (!(await pg.isVisible('.recorrido-hecho'))) {
+          const haz = pg.locator('.recorrido >> text=Hacerlo por mí');
+          if (await haz.count()) await haz.click();
+        }
+        await pg.waitForSelector('.recorrido-hecho', { timeout: 45000 });
+        if (n < 14) await Promise.all([pg.waitForNavigation(), pg.locator('.recorrido .btn-primario').click()]);
+      }
+      const verif = ((await pg.textContent('[data-verificacion]')) || '').replace(/\s+/g, ' ');
+      const fin = ((await pg.textContent('.recorrido')) || '').replace(/\s+/g, ' ');
+      comprueba(/Vigente hasta el/.test(verif) && new RegExp(tipo === 'poda' ? 'PD-2026-\\d{4}' : 'DT-2026-\\d{4}').test(verif) && fin.includes(nombre.toLocaleLowerCase('es-MX')),
+        t(`${curso}: termina con su acreditación ${tipo === 'poda' ? 'PD' : 'DT'} vigente y la barra nombra el curso («${verif.slice(0, 70)}»)`));
+      const g = await pg.evaluate(async () => {
+        const d = await APD.cargar(); const st = JSON.parse(localStorage.getItem('apd.recorrido'));
+        const gr = d.grupo.find((x) => x.folio === st.grupo);
+        const s = d.solicitud.find((x) => x.folio === st.folio);
+        return { curso: `${gr.tipo_acreditacion}-${gr.modalidad}`, minimo: gr.cupo_minimo, n: d.inscripcion.filter((i) => i.grupo_id === gr.id).length, sol: `${s.tipo_acreditacion}-${s.modalidad}` };
+      });
+      comprueba(g.curso === curso && g.sol === curso, t(`${curso}: el grupo y la solicitud son de ese curso (${g.curso}, ${g.sol})`));
+      comprueba(g.minimo >= 5 ? !minimo || !/Bajar el mínimo/.test(minimo) : /Bajar el mínimo de este grupo/.test(minimo || ''),
+        t(`${curso}: el mínimo del grupo sólo se baja si faltaba gente, y se dice (mínimo ${g.minimo}, ${g.n} inscritas)`));
+      comprueba(errores.length === 0, t(`${curso}: sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+    } finally {
+      await c.close();
+    }
   }
 }
 /* ── Recorrido: lo que corrigió la auditoría del 12/12/2026 (bloque 5; SOLO=recorrido) ──
@@ -7770,6 +7840,7 @@ async function recorridoArreglos(navegador, ancho, alto) {
     // Paso 1 hecho por la pantalla real; «Hecho» se anuncia en la región que ya estaba (B4-03)
     await pg.click('.menu-pruebas-boton');
     await pg.click('dialog.menu-pruebas [data-tarea="recorrido"]');
+    await pg.click('dialog.menu-pruebas [data-curso="poda-nueva"]');
     await pg.waitForURL(/cuenta\.html/);
     await pg.waitForSelector('.recorrido-cambio[open]');
     await pg.click('.recorrido-cambio >> text=Continuar');
@@ -10387,6 +10458,10 @@ try {
     await parte('recorrido en escritorio', () => recorridoTramite(navegador, 1280, 900));
     await parte('recorrido: arreglos de la auditoría del 12/12 en teléfono', () => recorridoArreglos(navegador, 390, 844));
     await parte('recorrido: arreglos de la auditoría del 12/12 en escritorio', () => recorridoArreglos(navegador, 1280, 900));
+  }
+  if (toca('recorrido', 'cuatro')) {
+    await parte('recorrido con los cuatro cursos en escritorio', () => recorridoCuatroCursos(navegador, 1280, 900, ['poda-renovacion', 'dictaminador-nueva', 'dictaminador-renovacion']));
+    await parte('recorrido con los cuatro cursos en teléfono', () => recorridoCuatroCursos(navegador, 390, 844, ['dictaminador-nueva']));
   }
   // Decisiones de Liber del 26/10/2026: sin registro asistido («Consultar un trámite»), letreros de ayuda, perfil
   // «Directivo» y la cita de cotejo dentro de 20 días hábiles
