@@ -1,6 +1,6 @@
 /* grupos.js · «Grupos» como paso a paso (personal, etapa 2; opción B1 de la maqueta «Grupos: propuestas de rediseño»,
    decisión de Liber del 24/10/2026). Un solo camino para armar un grupo; sustituye al planeador por curso y a «Programar
-   un curso» (programar.html sólo trae aquí con sus datos).
+   un curso» (programar.html, que sólo traía aquí, se retiró el 13/12/2026).
      1. El curso: los cuatro cursos como opciones del estándar, cada uno con cuántas personas esperan y una nota
         (prioritarias desde dias_alerta_espera días, vencidas en renovación, si falta gente para un grupo o para cuántos
         alcanza).
@@ -849,7 +849,7 @@
             `Con dos grupos de la misma organización, ninguno llega al mínimo. Para agregarlas a ese grupo, elija «No» y use «Agregarlas a ${suyo.g.folio}» en el paso 3.`],
           si: 'Sí, crear otro grupo', no: 'No' });
         // La hora de entrada es la del curso (parámetro curso_hora_entrada; decisión de Liber del 24/10/2026)
-        return sigue.then((si) => (si ? guarda({ ini, hora: APD.hhmm(horaEntrada), tipoGrupo: integracion() }) : { rechazado: true }))
+        return sigue.then((si) => (si ? guarda({ ini, hora: String(horaEntrada).slice(0, 5), tipoGrupo: integracion() }) : { rechazado: true }))
           .finally(() => { if (libera) libera(); });
       },
       alEnviar(r) { if (r && r.rechazado) return; termina(r); },
