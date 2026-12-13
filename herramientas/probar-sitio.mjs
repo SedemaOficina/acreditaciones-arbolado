@@ -5488,6 +5488,78 @@ async function pasosTareas(navegador) {
   }
 }
 
+/* ── Pantallas encimadas (reporte de Liber del 13/12/2026; SOLO=encimados) ──
+   Lo que la auditoría del 12/12 no vio: (1) el aviso «Modo de prueba» sólo aparece con «Sin preguntas obligatorias»
+   encendido, y ninguna prueba lo encendía, así que nadie vio la sesión del personal encimada sobre él; (2) un texto que
+   se parte letra por letra (una columna de 0 px) no desborda ni se encima, así que la revisión automática no lo detectaba.
+   Aquí: las pantallas del personal con el modo encendido, en teléfono y computadora, y un detector de texto letra por
+   letra (un texto de 8 letras o más con un renglón por cada dos letras), también en la cita en pausa con y sin visor. */
+async function encimados(navegador) {
+  const t = (m) => `[encimados] ${m}`;
+  const sinErrores = (errores, que) => comprueba(errores.length === 0, t(`${que}: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+  const pausa = datos.cita.find((x) => x.resultado === 'en_pausa' && x.programada_en.startsWith(datos.fecha_corte));
+  const sPausa = datos.solicitud.find((x) => x.id === pausa.solicitud_id);
+  const paginas = ['revision.html', 'revisar.html?folio=APD-S-2026-00062', 'citas.html', `cotejo.html?folio=${sPausa.folio}`, 'grupos.html',
+    'material-personal.html', 'acreditaciones.html', 'aplicar.html', 'ventanilla.html'];
+  // Textos partidos letra por letra dentro de <main>: cuántos renglones ocupa cada texto visible contra cuántas letras tiene
+  const letraPorLetra = (pg) => pg.evaluate(() => {
+    const malos = [];
+    const recorre = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT);
+    for (let n = recorre.nextNode(); n; n = recorre.nextNode()) {
+      const letras = n.textContent.replace(/\s+/g, '');
+      if (letras.length < 8 || !n.parentElement.checkVisibility()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      const renglones = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
+      if (renglones >= letras.length / 2) malos.push(`«${n.textContent.trim().slice(0, 40)}» en ${renglones} renglones`);
+    }
+    return malos;
+  });
+  const encima = (pg) => pg.evaluate(() => {
+    const a = document.querySelector('main > .aviso-advertencia'), s = document.querySelector('main > [data-sesion-personal]');
+    if (!a || !s) return { hay: !!a };
+    const ra = a.getBoundingClientRect();
+    const tapan = [s, ...s.querySelectorAll('a, button, .sesion-nombre, .sesion-perfil')].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width && r.height && r.left < ra.right && r.right > ra.left && r.top < ra.bottom && r.bottom > ra.top;
+    });
+    return { hay: true, tapan: tapan.map((e) => e.textContent.trim().slice(0, 30)) };
+  });
+  for (const [ancho, alto] of [[390, 844], [1280, 900], [1920, 1000]]) {
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
+    await c.addInitScript(() => { try { sessionStorage.setItem('apd.pruebas.sinObligatorias', 'si'); } catch (e) { /* sin almacenamiento */ } });
+    const pg = await c.newPage();
+    const errores = [];
+    pg.on('pageerror', (e) => errores.push(String(e)));
+    let conAviso = 0;
+    for (const p of paginas) {
+      await pg.goto(BASE + p);
+      await pg.waitForLoadState('networkidle');
+      await pg.waitForTimeout(300);
+      const r = await encima(pg);
+      if (r.hay) conAviso++;
+      comprueba(!r.tapan || !r.tapan.length, t(`${ancho} px, ${p}: con «Sin preguntas obligatorias», la sesión del personal no tapa el aviso «Modo de prueba»${r.tapan && r.tapan.length ? ` (lo tapan: ${r.tapan.join(', ')})` : ''}`));
+      const malos = await letraPorLetra(pg);
+      comprueba(!malos.length, t(`${ancho} px, ${p}: ningún texto se parte letra por letra${malos.length ? ` (${malos.slice(0, 3).join('; ')})` : ''}`));
+    }
+    comprueba(conAviso >= 4, t(`${ancho} px: el aviso «Modo de prueba» aparece en las pantallas del personal con formulario (${conAviso} de ${paginas.length})`));
+    // La cita en pausa sin el documento nuevo, con el visor abierto: la columna «Documento» no se queda sin ancho
+    await pg.goto(BASE + `cotejo.html?folio=${sPausa.folio}`);
+    await pg.waitForSelector('#formulario:not([hidden])');
+    const fila = pg.locator('[data-doc]:has([data-sin-nuevo]:not([hidden]))').first();
+    const ver = fila.locator('.doc-ver button, .doc-ver a').first();
+    if (ancho >= 1024 && await ver.isVisible()) {
+      await ver.click();
+      await pg.waitForFunction(() => document.querySelector('[data-doc][data-viendo]'));
+      await pg.waitForTimeout(300);
+      const col = await fila.evaluate((e) => parseFloat(getComputedStyle(e).gridTemplateColumns));
+      const malos = await letraPorLetra(pg);
+      comprueba(col >= 150 && !malos.length, t(`${ancho} px: en la cita en pausa con el visor abierto, la columna «Documento» mide ${Math.round(col)} px y ningún texto se parte letra por letra${malos.length ? ` (${malos.slice(0, 3).join('; ')})` : ''}`));
+    }
+    sinErrores(errores, `encimados ${ancho}`);
+    await c.close();
+  }
+}
+
 /* ── Mensajes y continuidad (auditoría de seguimiento 2026-10-20, bloque 2; SOLO=continuidad) ──
    B6-01 (la sesión que terminó), B6-02 («Crea tu cuenta» avisa y recupera), B6-03 («Atrás» tras recuperar el borrador),
    B6-04/D4-03 (la versión escrita en la página), B1-02, B1-04, B1-05, C5-02 a C5-04 y el aviso de Citas (como RI-09). */
@@ -9660,6 +9732,7 @@ try {
   }
   if (toca('foco')) await parte('foco y accesibilidad', () => focoAccesibilidad(navegador));
   if (toca('continuidad')) await parte('mensajes y continuidad', () => continuidad(navegador));
+  if (toca('encimados')) await parte('pantallas encimadas', () => encimados(navegador));
   if (toca('tareas')) await parte('tareas y estados del personal', () => tareasPersonal(navegador));
   if (toca('visual')) await parte('sistema visual', () => sistemaVisual(navegador));
   if (toca('sesion23')) await parte('sesión del 23/10', () => sesion23(navegador));
