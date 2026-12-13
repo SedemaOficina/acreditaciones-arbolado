@@ -109,7 +109,7 @@
       ['Grupo', APD.grupoTitulo(g, datos)],
       ['Curso', `${APD.TIPOS[g.tipo_acreditacion]} · ${APD.MODALIDADES[g.modalidad].toLowerCase()}`],
       ['Fecha del examen', `${APD.fechaCorta(G.fechaExamen(datos, g))} · último día del curso (inició el ${APD.fechaCorta(g.fecha_inicio)})`],
-      ['Lugar', G.LUGAR],
+      ['Lugar', G.lugar(datos)],
       ['Examen', `${ex.preguntas} preguntas · ${ex.minutos} minutos · calificación mínima ${decimal(c.calificacion_minima)}`]
     ]), ...avisosGrupo, ...(avisosFila.length ? [el('div', { class: 'avisos-grupo' }, avisosFila)] : []));
     /* Primero el pase de lista, que es la asistencia del último día (reporte de Liber del 24/10/2026): su título dice qué

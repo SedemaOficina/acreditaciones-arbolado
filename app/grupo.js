@@ -125,7 +125,6 @@
     }
 
     /* Datos del curso */
-    const sede = APD.sede(datos).nombre;
     // Las horas del curso (parámetros curso_hora_entrada y curso_hora_salida, P91): fijas, no se eligen (24/10/2026)
     const horaEntrada = APD.hhmm(APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00');
     const horaSalida = APD.hhmm(APD.parametroTexto(datos, 'curso_hora_salida') || '15:00');
@@ -139,7 +138,7 @@
         ['Primer día', fechaCorta(g.fecha_inicio)], [`Último día (${APD.diaFinal(x.c).toLowerCase()})`, fechaCorta(x.ultimo)],
         ['Hora de entrada', APD.hhmm(g.hora_entrada) || horaEntrada], ['Hora de salida', horaSalida],
         ['Persona instructora', g.instructor ? P.nombreInstructor(g.instructor) : 'Sin asignar: la asigna el área de Instructores y Capacitación'],
-        ['Lugar del curso', `Aula de capacitación del ${sede}`], ['Lugar del examen', 'Salón de cómputo del PILARES Vivero Nezahualcóyotl, en el mismo predio']);
+        ['Lugar del curso', APD.lugarCurso(datos)], ['Lugar del examen', [APD.lugarExamen(datos), APD.horaExamen(datos) && `a las ${hm(APD.horaExamen(datos))}`].filter(Boolean).join(', ')]);
       // Texto neutro: la fecha puede venir de «Guardar sin confirmar» o de un grupo que dejó de estar confirmado
       // (auditoría «intentar romperlo», F3 M7)
       if (g.estado === 'en_integracion') pares.unshift(['Propuesta', 'Semana propuesta, todavía sin confirmar: el grupo lo confirma el área de Instructores y Capacitación']);
@@ -294,8 +293,9 @@
         sel.closest('.select').hidden = !opciones.length;
         if (g.instructor) sel.value = g.instructor;
         $('[data-horario]').textContent = `Horario: de ${hm(horaEntrada)} a ${hm(horaSalida)}${c.dias_duracion > 1 ? ', de lunes a viernes' : ''}.`;
-        $('[data-lugar]').replaceChildren(document.createTextNode('Lugar: aula de capacitación del '), el('strong', { texto: sede }),
-          document.createTextNode('; el examen, en el salón de cómputo del PILARES Vivero Nezahualcóyotl, en el mismo predio.'));
+        // Lugares del curso y del examen: parámetros curso_lugar y examen_lugar (configuración, 13/12/2026)
+        $('[data-lugar]').replaceChildren(document.createTextNode('Lugar del curso: '), el('strong', { texto: APD.lugarCurso(datos) }),
+          document.createTextNode(`. Lugar del examen: ${APD.lugarExamen(datos)}.`));
         const principal = $('[data-asignar="principal"]');
         const solo = $('[data-asignar="solo"]');
         if (cambiable) {

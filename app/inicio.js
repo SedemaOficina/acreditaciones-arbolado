@@ -5,15 +5,7 @@
   const { el } = APD;
 
   function pinta(datos) {
-    for (const nodo of document.querySelectorAll('[data-param]')) {
-      const v = APD.parametro(datos, nodo.dataset.param);
-      if (v !== null) nodo.textContent = String(v);
-    }
-    // Las horas del curso, como H:MM (parámetros curso_hora_entrada y curso_hora_salida, P91)
-    for (const nodo of document.querySelectorAll('[data-param-texto]')) {
-      const v = APD.parametroTexto(datos, nodo.dataset.paramTexto);
-      if (v) nodo.textContent = v.replace(/^0(\d):/, '$1:');
-    }
+    // Los [data-param] y [data-param-texto] los llena APD.cargar en todas las pantallas (configuración, 13/12/2026)
     const nueva = APD.curso(datos, 'poda', 'nueva');
     const renov = APD.curso(datos, 'poda', 'renovacion');
     const dur = document.querySelector('[data-duraciones]');

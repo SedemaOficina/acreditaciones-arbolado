@@ -34,7 +34,7 @@ window.APD_PERFIL = {
           let guarda = Promise.resolve();
           // Un correo, una cuenta (decisión 2026-10-17): el de otra cuenta activa no se acepta
           if (parte === 'contacto' && APD.correoEnUso(datos, d.correo, p)) {
-            return mal({ mensaje: APD.CORREO_EN_USO, errores: [{ campo: 'correo', mensaje: APD.CORREO_EN_USO }] });
+            return mal({ mensaje: APD.correoEnUsoTexto(datos), errores: [{ campo: 'correo', mensaje: APD.correoEnUsoTexto(datos) }] });
           }
           // Si el navegador no lo guarda (modo privado, almacenamiento bloqueado o lleno), se dice y no se da por guardado
           // (auditoría «intentar romperlo», F4 A8: «Se guardó tu contacto» con el teléfono anterior debajo)
