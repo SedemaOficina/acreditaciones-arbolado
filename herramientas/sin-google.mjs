@@ -18,13 +18,31 @@ export async function sinGoogle(contexto) {
   await contexto.route(GOOGLE, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: PAGINA_MAPA }));
 }
 
+// P220 · RUIDO DEL VISOR DEL ESTÁNDAR 1.8.0. Desde la 1.8.0 el visor cierra con destroy() la carga del PDF anterior al
+// abrir otro; si la carga todavía bajaba el archivo, el hilo de pdf.js lanza «Worker was terminated» y el navegador lo
+// cuenta como error de la página (3 de 3 al aceptar documentos seguidos en «Revisar», 13/12/2026). No se pierde nada:
+// ese documento ya se cerró a propósito, y el hilo no es del proyecto, así que no se puede atender desde aquí. Sólo ese
+// mensaje exacto se deja fuera de los errores de las pruebas; el arreglo de fondo queda pedido al estándar (P220).
+export const RUIDO_VISOR = /^Worker was terminated$/;
+export function sinRuidoDelVisor(pagina) {
+  const on = pagina.on.bind(pagina);
+  pagina.on = (evento, f) => on(evento, evento === 'pageerror' ? (e) => { if (!RUIDO_VISOR.test(e.message)) f(e); } : f);
+  return pagina;
+}
+
 export function navegadorSinGoogle(navegador) {
   const nuevoContexto = navegador.newContext.bind(navegador);
   const nuevaPagina = navegador.newPage.bind(navegador);
-  navegador.newContext = async (opciones) => { const c = await nuevoContexto(opciones); await sinGoogle(c); return c; };
+  navegador.newContext = async (opciones) => {
+    const c = await nuevoContexto(opciones);
+    await sinGoogle(c);
+    const pagina = c.newPage.bind(c);
+    c.newPage = async () => sinRuidoDelVisor(await pagina());
+    return c;
+  };
   // Con una ruta, Playwright apaga la caché HTTP del contexto. La prueba que mide la caché (SOLO=peso) usa este, sin ruta,
   // y bloquea a Google por el protocolo del navegador (Network.setBlockedURLs, con GOOGLE_BLOQUEO), que no la apaga.
   navegador.newContextConCache = nuevoContexto;
-  navegador.newPage = async (opciones) => { const p = await nuevaPagina(opciones); await sinGoogle(p.context()); return p; };
+  navegador.newPage = async (opciones) => { const p = await nuevaPagina(opciones); await sinGoogle(p.context()); return sinRuidoDelVisor(p); };
   return navegador;
 }
