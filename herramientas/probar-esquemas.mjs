@@ -304,31 +304,17 @@ caso('Revisión: una clasificación que no existe se rechaza', 'revisar', { _per
 
 // Cotejo presencial (personal, decisiones 2026-10-17)
 const coinciden = (lista) => Object.fromEntries(lista.map((k) => [`coincide_${k}`, 'si']));
-const factura = { factura_rfc: 'XAXX010101000', factura_razon_social: 'Persona Ejemplo Ficticia', factura_folio_fiscal: '6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F' };
-const conFactura = [pdf('factura_pago')];
+// La factura (bloque 2 de facturación): se cargan su PDF y su XML; sus datos se leen del XML (no se capturan) y los valida
+// la base (apd.factura_alta, probar-reglas)
+const factura = {};
+const xml = (n) => ({ nombre: `${n}.xml`, size: 6000, type: 'text/xml', campo: n });
+const conFactura = [pdf('factura_pago'), xml('factura_xml')];
 const llega = { _cargados: PODA, se_presento: 'si', identidad: 'misma' };
-caso('Cotejo: todo coincide, pago y factura → terminado', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', ...factura }, true, conFactura);
-caso('Cotejo: terminado sin la factura ni sus datos se rechaza', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si' }, ['factura_pago', 'factura_rfc', 'factura_razon_social', 'factura_folio_fiscal']);
-caso('Cotejo: un folio fiscal mal escrito y un RFC que no existe se rechazan', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', ...factura, factura_rfc: 'XAXX019901000', factura_folio_fiscal: '6F1C2D3E-4A5B' }, ['factura_rfc', 'factura_folio_fiscal'], conFactura);
-{
-  const m = (ultimo.errores.find((e) => e.campo === 'factura_folio_fiscal') || {}).mensaje || '';
-  const ok = /Cópielo/.test(m) && !/Cópialo/.test(m);
-  console.log(`${ok ? 'BIEN' : 'MAL '}  Cotejo: el servidor responde el folio fiscal mal escrito en usted${ok ? '' : ` → ${m}`}`);
-  if (!ok) fallas++;
-}
-// RFC con espacios o guiones (F2 M2): el largo se mide ya normalizado
-caso('Cotejo: el RFC con espacios y guiones se acepta (se normaliza)', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', ...factura, factura_rfc: 'XAXX-010101 000' }, true, conFactura);
-caso('Cotejo: un RFC de 14 caracteres se rechaza', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', ...factura, factura_rfc: 'MUPA800101AB12' }, ['factura_rfc'], conFactura);
-// P129 (estándar 1.4.2): el RFC conserva la Ñ también en el servidor, aunque llegue descompuesta (N + tilde combinante)
-caso('Cotejo: un RFC con Ñ se acepta', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', ...factura, factura_rfc: 'muño800101ab1' }, true, conFactura);
-{
-  const conEnie = JSON.stringify(ultimo.datos || ultimo.limpios || ultimo.valores || {}).includes('MUÑO800101AB1');
-  caso('Cotejo: un RFC con la Ñ descompuesta se acepta', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', ...factura, factura_rfc: 'MUN\u0303O800101AB1' }, true, conFactura);
-  const descompuesta = JSON.stringify(ultimo.datos || ultimo.limpios || ultimo.valores || {}).includes('MUÑO800101AB1');
-  console.log(`${conEnie && descompuesta ? 'BIEN' : 'MAL '}  Cotejo: el servidor guarda el RFC con su Ñ (MUÑO800101AB1), no con N`);
-  if (!(conEnie && descompuesta)) fallas++;
-}
-caso('Cotejo: el folio fiscal en minúsculas y sin guiones se acepta (se normaliza)', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', ...factura, factura_folio_fiscal: '6f1c2d3e4a5b4c6d8e7f9a0b1c2d3e4f' }, true, conFactura);
+caso('Cotejo: todo coincide, pago y factura (PDF y XML) → terminado', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', ...factura }, true, conFactura);
+caso('Cotejo: terminado sin la factura ni su XML se rechaza', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si' }, ['factura_pago', 'factura_xml']);
+caso('Cotejo: terminado sin el XML de la factura se rechaza', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si' }, ['factura_xml'], [pdf('factura_pago')]);
+caso('Cotejo: la factura en PDF no sirve como XML', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si' }, ['factura_xml'], [pdf('factura_pago'), { ...pdf('factura_xml') }]);
+caso('Cotejo: los datos de la factura ya no se capturan: el servidor rechaza un RFC escrito a mano', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', factura_rfc: 'XAXX010101000' }, ['factura_rfc'], conFactura);
 caso('Cotejo: un documento sin cotejar se rechaza', 'cotejo', { ...llega, ...coinciden(PODA.slice(1)), pago: 'si', ...factura }, ['coincide_identificacion_oficial'], conFactura);
 caso('Cotejo: sin pago no se pide factura, pero sí la cita nueva', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'no' }, ['cita_fecha', 'cita_hora']);
 caso('Cotejo: sin pago con su cita nueva se acepta', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'no', ...cita }, true);
@@ -423,6 +409,27 @@ caso('Reposición: observar el acta con lo que debe corregir se acepta', 'reposi
 caso('Reposición: entregar sin factura se rechaza', 'reposicion-entrega', {}, ['factura_rfc', 'factura_razon_social', 'factura_folio_fiscal']);
 caso('Reposición: entregar con la factura se acepta', 'reposicion-entrega', { factura_rfc: 'EJEM760707AB1', factura_razon_social: 'PERSONA EJEMPLO', factura_folio_fiscal: '0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D' }, true);
 caso('Reposición: un folio fiscal mal escrito se rechaza', 'reposicion-entrega', { factura_rfc: 'EJEM760707AB1', factura_razon_social: 'PERSONA EJEMPLO', factura_folio_fiscal: '12345' }, ['factura_folio_fiscal']);
+// Formatos del RFC y del folio fiscal (estándar 1.4.2, P129; F2 M2): desde el bloque 2 de facturación se capturan sólo en la
+// entrega de la credencial repuesta (en el cotejo se leen del XML)
+const repuesta = { factura_rfc: 'EJEM760707AB1', factura_razon_social: 'PERSONA EJEMPLO', factura_folio_fiscal: '0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D' };
+caso('Reposición: un folio fiscal mal escrito y un RFC que no existe se rechazan', 'reposicion-entrega', { ...repuesta, factura_rfc: 'XAXX019901000', factura_folio_fiscal: '6F1C2D3E-4A5B' }, ['factura_rfc', 'factura_folio_fiscal']);
+{
+  const m = (ultimo.errores.find((e) => e.campo === 'factura_folio_fiscal') || {}).mensaje || '';
+  const ok = /Cópielo/.test(m) && !/Cópialo/.test(m);
+  console.log(`${ok ? 'BIEN' : 'MAL '}  Reposición: el servidor responde el folio fiscal mal escrito en usted${ok ? '' : ` → ${m}`}`);
+  if (!ok) fallas++;
+}
+caso('Reposición: el RFC con espacios y guiones se acepta (se normaliza)', 'reposicion-entrega', { ...repuesta, factura_rfc: 'EJEM-760707 AB1' }, true);
+caso('Reposición: un RFC de 14 caracteres se rechaza', 'reposicion-entrega', { ...repuesta, factura_rfc: 'MUPA800101AB12' }, ['factura_rfc']);
+caso('Reposición: un RFC con Ñ se acepta', 'reposicion-entrega', { ...repuesta, factura_rfc: 'muño800101ab1' }, true);
+{
+  const conEnie = JSON.stringify(ultimo.datos || ultimo.limpios || ultimo.valores || {}).includes('MUÑO800101AB1');
+  caso('Reposición: un RFC con la Ñ descompuesta se acepta', 'reposicion-entrega', { ...repuesta, factura_rfc: 'MUN\u0303O800101AB1' }, true);
+  const descompuesta = JSON.stringify(ultimo.datos || ultimo.limpios || ultimo.valores || {}).includes('MUÑO800101AB1');
+  console.log(`${conEnie && descompuesta ? 'BIEN' : 'MAL '}  Reposición: el servidor guarda el RFC con su Ñ (MUÑO800101AB1), no con N`);
+  if (!(conEnie && descompuesta)) fallas++;
+}
+caso('Reposición: el folio fiscal en minúsculas y sin guiones se acepta (se normaliza)', 'reposicion-entrega', { ...repuesta, factura_folio_fiscal: '6f1c2d3e4a5b4c6d8e7f9a0b1c2d3e4f' }, true);
 
 console.log(fallas ? `\n${fallas} caso(s) fallido(s).` : '\nTodos los casos correctos.');
 process.exit(fallas ? 1 : 0);

@@ -377,13 +377,13 @@
       </div>
       <!-- Factura: con el pago verificado -->
       <div data-si="pedir_factura=si">
-      <h3 class="titulo-bloque" id="t-factura">Datos para la factura</h3>
-      <p class="ayuda ayuda-bloque">La Secretaría emite la factura del pago a nombre de la persona solicitante, con los datos de su constancia de situación fiscal (nombre, régimen y domicilio fiscal): revíselos con la persona. Cargue aquí la factura y capture sus datos como aparecen en ella.</p>
+      <h3 class="titulo-bloque" id="t-factura">La factura</h3>
+      <p class="ayuda ayuda-bloque">Cargue la factura del pago en PDF y su XML. Los datos (RFC, nombre, folio fiscal, total y método de pago) se leen del XML: no se capturan. Si la factura de una institución de gobierno ampara a varias personas, cargue la misma en la cita de cada una.</p>
       <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="constancia_situacion_fiscal">Ver la constancia de situación fiscal</button></p>
       <div class="campo" data-campo="factura_pago" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="FACTURA DEL PAGO"
            data-sensible data-finalidad="Comprobar el pago de derechos del trámite." data-uso="Guardar la factura del pago en el expediente (apd.documento, requisito factura_pago).">
-        <span class="etiqueta" id="et-factura_pago">Factura</span>
-        <p class="ayuda" id="ay-factura_pago">En PDF.</p>
+        <span class="etiqueta" id="et-factura_pago">Factura en PDF</span>
+        <p class="ayuda" id="ay-factura_pago">La que se entrega a la persona.</p>
         <div data-archivos>
           <button type="button" class="zona-carga" aria-describedby="ay-factura_pago">
             <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -396,26 +396,24 @@
           <ul class="lista-arch"></ul>
         </div>
       </div>
-      <!-- Escritorio: RFC y nombre en un renglón; el folio fiscal debajo -->
-      <div class="fila-escritorio">
-      <div class="campo" data-campo="factura_rfc" data-formato="rfc" data-requerido data-sensible data-finalidad="Registrar a favor de quién se emitió la factura del pago." data-uso="RFC de la factura (apd.solicitud.factura_rfc).">
-        <label class="etiqueta" for="factura_rfc">RFC a cuyo favor se emitió</label>
-        <p class="ayuda">El de la persona solicitante, como en su constancia de situación fiscal: 13 caracteres.</p>
-        <!-- autocomplete off: es el dato de la factura que tiene a la vista, no de quien llena. -->
-        <input class="control control-corto" id="factura_rfc" name="factura_rfc" type="text" maxlength="20" autocomplete="off" spellcheck="false">
+      <div class="campo" data-campo="factura_xml" data-requerido data-max="1" data-extensiones="xml" data-mb="1" data-nombre-archivo="FACTURA DEL PAGO XML"
+           data-sensible data-finalidad="Comprobar el pago de derechos del trámite y leer los datos de su factura." data-uso="Guardar el XML de la factura (apd.factura.xml); de él lee la base el folio fiscal, el receptor, el total, la fecha y el método de pago.">
+        <span class="etiqueta" id="et-factura_xml">XML de la factura</span>
+        <p class="ayuda" id="ay-factura_xml">El archivo .xml que acompaña al PDF (CFDI 4.0, timbrado).</p>
+        <div data-archivos>
+          <button type="button" class="zona-carga" aria-describedby="ay-factura_xml">
+            <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
+            <span class="zona-carga-texto">Elegir archivo</span>
+            <span class="zona-carga-limite" data-limite-texto></span>
+          </button>
+          <!-- autocomplete off: es un archivo; el navegador no tiene nada que proponer. -->
+          <input type="file" hidden autocomplete="off">
+          <div data-rechazos></div>
+          <ul class="lista-arch"></ul>
+        </div>
       </div>
-      <div class="campo" data-campo="factura_razon_social" data-requerido data-sensible data-finalidad="Registrar a favor de quién se emitió la factura del pago." data-uso="Nombre o razón social de la factura (apd.solicitud.factura_razon_social).">
-        <label class="etiqueta" for="factura_razon_social">Nombre</label>
-        <!-- autocomplete off: es el dato de la factura, no de quien llena. -->
-        <input class="control" id="factura_razon_social" name="factura_razon_social" type="text" maxlength="200" autocomplete="off">
-      </div>
-      </div>
-      <div class="campo" data-campo="factura_folio_fiscal" data-formato="folio-fiscal" data-requerido data-uso="Folio fiscal de la factura, para su seguimiento; no se repite (apd.solicitud.factura_folio_fiscal).">
-        <label class="etiqueta" for="factura_folio_fiscal">Folio fiscal</label>
-        <p class="ayuda">También se llama UUID (Identificador Universalmente Único). Son los 36 caracteres que trae la factura, con sus guiones.</p>
-        <!-- autocomplete off: es el dato de la factura. -->
-        <input class="control" id="factura_folio_fiscal" name="factura_folio_fiscal" type="text" maxlength="45" autocomplete="off" spellcheck="false">
-      </div>
+      <!-- Lo que se leyó del XML (app/cotejo.js), con el aviso si algo no cuadra con la persona -->
+      <div class="factura-leida" data-factura-leida hidden aria-live="polite"></div>
       </div>
       <div class="acciones">
         <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
@@ -537,6 +535,7 @@
 <script src="formkit/modulos/estado/estado.js?v=1.5.1"></script>
 <script src="formkit/modulos/resultado/resultado.js?v=1.5.1"></script>
 <script src="app/lector-documentos.js?v=0.78"></script>
+<script src="app/lector-cfdi.js?v=0.78"></script>
 <script src="app/cotejo.js?v=0.78"></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/casos-prueba.js?v=0.78"></script>

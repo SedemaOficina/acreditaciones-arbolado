@@ -191,7 +191,7 @@
             const r1 = APD.reposicionAbierta(d1, deAhora(d1));
             if (!r1 || r1.estado !== 'acta_aceptada') return Promise.reject(noSeHizo('No se registró la entrega', 'la reposición cambió'));
             // Un folio fiscal no se repite, tampoco con el de una solicitud (la base: folio_fiscal_repetido)
-            if (d1.solicitud.some((s) => s.factura_folio_fiscal === folio) || (d1.reposicion || []).some((x) => x.factura_folio_fiscal === folio)) {
+            if ((d1.factura || []).some((f) => f.folio_fiscal === folio) || (d1.reposicion || []).some((x) => x.factura_folio_fiscal === folio)) {
               return Promise.reject({ errores: [{ campo: 'factura_folio_fiscal', mensaje: 'Ese folio fiscal ya está registrado: revise la factura.' }] });
             }
             return guarda({ tipo: 'repuesta', factura_rfc: f.factura_rfc, factura_razon_social: f.factura_razon_social, factura_folio_fiscal: folio },
