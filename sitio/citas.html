@@ -34,13 +34,13 @@
 
   <section class="tarjeta" aria-labelledby="t-citas">
     <h2 class="titulo-paso" id="t-citas">Citas de cotejo</h2>
-    <p class="bajada">Las citas del día en el <span data-sede></span>, por hora. Cuando la persona llegue, búsquela por su nombre, su CURP o su folio y presione «Atender».</p>
+    <p class="bajada">Citas del día en el <span data-sede></span>. Cuando la persona llegue, presione «Atender».</p>
 
     <!-- La búsqueda no se envía: sólo ordena la vista. -->
     <form id="filtros" class="filtros-bandeja" data-formkit role="search" aria-label="Buscar una cita" action="#">
       <div class="campo" data-campo="buscar" data-uso="Encontrar una cita; no se guarda.">
         <label class="etiqueta" for="buscar">Buscar una cita</label>
-        <p class="ayuda">Nombre, CURP, folio de la solicitud (APD-S-…) o número de expediente (EXP-…). Busca en todos los días.</p>
+        <p class="ayuda">Nombre, CURP, folio (APD-S-…) o expediente (EXP-…). Busca en todos los días.</p>
         <!-- autocomplete off: búsqueda de quien atiende; no es un dato suyo. -->
         <input class="control" id="buscar" name="buscar" type="search" maxlength="60" autocomplete="off" spellcheck="false">
       </div>
@@ -48,7 +48,7 @@
            resultado. Queda en la dirección (?ver=por-atender), como el día. El registro en lote va con P69. -->
       <div class="campo" data-campo="ver" data-uso="Ver sólo las citas que aún no tienen resultado; no se guarda.">
         <label class="etiqueta" for="ver">Mostrar</label>
-        <p class="ayuda">«Por atender»: las que todavía no tienen resultado, para cerrar el día.</p>
+        <p class="ayuda">«Por atender»: las que aún no tienen resultado.</p>
         <!-- autocomplete off: filtro de la vista. -->
         <div class="select"><select class="control control-select" id="ver" name="ver" autocomplete="off"><option value="">Todas</option><option value="por-atender">Por atender</option></select></div>
       </div>

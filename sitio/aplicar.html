@@ -36,7 +36,7 @@
 
   <section class="tarjeta" aria-labelledby="t-aplicar" data-con-grupo hidden>
     <h2 class="titulo-paso" id="t-aplicar">Aplicar el examen</h2>
-    <p class="bajada">El último día del curso, en el salón de cómputo: primero se pasa lista, que es la asistencia de ese día, y después cada persona presente contesta el examen en línea con su código de un solo uso.</p>
+    <p class="bajada">Pase lista y entregue a cada persona presente su código del examen.</p>
     <!-- Desde 1024 px, los datos del grupo en una línea y los avisos en una fila (acomodo de escritorio, 25/10/2026) -->
     <div class="grupo-examen grupo-en-linea" data-grupo></div>
 
@@ -79,8 +79,8 @@
       <a class="btn-enlace" href="examen.html" target="_blank" rel="noopener">Abrir la pantalla del examen<span class="solo-lector"> (se abre en otra pestaña)</span><svg class="icono icono-sm" aria-hidden="true"><use href="#i-externo"></use></svg></a>
     </div>
     </div>
-    <div class="aviso aviso-ok" data-todos hidden><svg class="icono" aria-hidden="true"><use href="#i-ok"></use></svg><p class="aviso-texto">Todas las personas con derecho a examen terminaron. Las calificaciones quedaron registradas desde el examen en línea y ya no se pueden modificar. Sigue la entrega de credenciales a quienes aprobaron. <span class="pendiente">Pendiente: la pantalla de emisión y entrega es el siguiente bloque.</span></p></div>
-    <p class="ayuda">El pase de lista registra la asistencia del último día. Versión de prueba: la asistencia de los días anteriores que aún no se capturan se cuenta como cumplida, salvo a una persona a la que se le simula otra falta para ver el caso sin derecho a examen. Abra la pantalla del examen en otra pestaña de este navegador: el avance se ve aquí al momento. Un examen por acreditación, igual para nueva y renovación; aquí, los dos con 10 preguntas ficticias de opción múltiple, sólo para probar las pantallas. <span class="pendiente">Pendiente: el examen real y su página se construyen después.</span></p>
+    <div class="aviso aviso-ok" data-todos hidden><svg class="icono" aria-hidden="true"><use href="#i-ok"></use></svg><p class="aviso-texto">Todas las personas con derecho a examen terminaron. Las calificaciones quedaron registradas y no se pueden modificar. <span class="pendiente">Pendiente: la pantalla de emisión y entrega es el siguiente bloque.</span></p></div>
+    <p class="ayuda">Versión de prueba: los días sin capturar cuentan como asistidos, salvo una persona con otra falta simulada. Abra la pantalla del examen en otra pestaña: el avance se ve aquí. Preguntas ficticias. <span class="pendiente">Pendiente: el examen real y su página se construyen después.</span></p>
   </section>
 
   <!-- Sin ?folio=: «Mis grupos de hoy» (propuesta D, 2026-10-18), como en «Asistencia». Con un solo grupo hoy se entra
@@ -102,7 +102,7 @@
       <p class="dialogo-irreversible"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>No se puede deshacer.</p>
       <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué se suspendió el examen (bitácora); la persona lo lee tal cual.">
         <label class="etiqueta" for="motivo">Motivo</label>
-        <p class="ayuda" id="ay-motivo">Lo que vio, en una o dos frases. La persona lo lee en su pantalla. Ejemplo: Consultó su teléfono durante el examen.</p>
+        <p class="ayuda" id="ay-motivo">Lo que vio; la persona lo lee. Ejemplo: Consultó su teléfono durante el examen.</p>
         <!-- autocomplete off: lo escribe quien aplica; no hay nada que proponer. -->
         <textarea class="control" id="motivo" name="motivo" rows="3" maxlength="300" autocomplete="off" aria-describedby="ay-motivo"></textarea>
       </div>

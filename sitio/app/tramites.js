@@ -44,7 +44,7 @@
     if (r) {
       const caja = [el('div', { class: 'ficha-cabeza' }, [el('h5', { class: 'ficha-subtitulo', texto: 'Reposición de tu credencial' }), APD.estadoReposicion(r)]),
         el('p', { texto: `La pediste el ${fechaCorta(r.solicitada_en)} por ${MOTIVO_REPOSICION[r.motivo] || r.motivo}.` })];
-      if (r.estado === 'solicitada') caja.push(el('p', { class: 'ficha-sigue', texto: 'La Secretaría revisa tu acta. Si algo falta, te lo indica aquí; si está completa, te dice cuánto pagar y dónde recoger tu credencial.' }));
+      if (r.estado === 'solicitada') caja.push(el('p', { class: 'ficha-sigue', texto: 'La Secretaría revisa tu acta y te avisa aquí si falta algo o cuánto pagar.' }));
       if (r.estado === 'con_observaciones') {
         caja.push(el('p', { class: 'con-renglones', texto: APD.observacionDe('Tu acta', r.observacion) }),
           el('p', { class: 'ficha-sigue', texto: 'Carga el acta corregida para que la Secretaría la revise otra vez.' }));
@@ -142,7 +142,7 @@
     if (cita) lugares.add('cita');
     const acudeEl = s.cita_en ? `el ${fechaLarga(s.cita_en, { hora: true })}` : '';
     if (s.estado === 'validada_en_linea' && s.cita_en && !s.cotejo_pausa) {
-      sigue = { pasos: ['Imprime los mismos documentos que cargaste.', 'Paga los derechos e imprime tu comprobante de pago.', `Acude a tu cita ${acudeEl} con tus documentos y tu comprobante.`] };
+      sigue = { pasos: ['Imprime los mismos documentos que cargaste.', 'Paga los derechos e imprime tu comprobante de pago.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
     }
     // El expediente físico es de la persona y lo comparten todos sus trámites; se abre en el primer cotejo
     if (persona.numero_expediente && !['borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'cancelada', 'concluida_sin_atender', 'rechazada'].includes(s.estado)) {
@@ -171,8 +171,6 @@
           ]),
           s.pago_monto == null && c.pago_fundamento ? el('p', { class: 'texto-gris', texto: c.pago_fundamento }) : null,
           APD.limpia(instrucciones) ? el('p', { texto: APD.limpia(instrucciones) }) : el('p', { class: 'pendiente', texto: 'Pendiente: banco, cuenta y forma de pago.' }),
-          citaNueva ? null : el('p', { texto: 'Paga antes de tu cita y lleva el comprobante impreso. En la cita la Secretaría verifica tu pago y emite tu factura.' }),
-          el('p', { texto: 'Lleva también tu identificación oficial: con ella se confirma que la fotografía de tu cuenta es tuya.' })
         ])
       ]));
     }
@@ -221,10 +219,10 @@
           // De lunes a viernes, con el último día de repaso y examen (ajustes del equipo, 25/10/2026: duración y quinto día)
           sigue = { texto: `Tu curso dura ${c.dias_duracion} ${unDia ? 'día' : 'días, de lunes a viernes'}.`, pasos: [
             unDia ? 'Asiste al curso completo: sin esa asistencia no puedes presentar el examen.' : `Asiste al menos ${c.dias_minimos_asistencia} de los ${c.dias_duracion} días: con menos no puedes presentar el examen.`,
-            unDia ? `Al terminar el curso presentas el examen en computadora. Lugar del examen: ${APD.lugarExamen(datos)}.`
-              : `El día ${c.dias_duracion} es de ${final.toLowerCase()}: presentas el examen en computadora. Lugar del examen: ${APD.lugarExamen(datos)}.`,
-            'Lleva tu identificación oficial: sin ella no te dan tu código para el examen.',
-            `Para aprobar necesitas al menos ${Number(c.calificacion_minima).toFixed(1)}. Si apruebas, ese mismo día recoges tu credencial en la oficina del Vivero.`
+            unDia ? `Al terminar presentas el examen en ${APD.lugarExamen(datos)}.`
+              : `El día ${c.dias_duracion} presentas el examen en ${APD.lugarExamen(datos)}.`,
+            'Lleva tu identificación oficial: sin ella no hay examen.',
+            `Apruebas con ${Number(c.calificacion_minima).toFixed(1)} o más, y ese día recoges tu credencial.`
           ] };
         }
       } else {
@@ -272,7 +270,7 @@
     if (citaNueva) {
       // Sin pago, el aviso ya trae sus pasos; no se repiten abajo
       if (s.cita_motivo === 'sin_pago') sigue = '';
-      else sigue = { pasos: ['Imprime los mismos documentos que cargaste.', 'Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', `Acude a tu cita nueva ${acudeEl} con tus documentos y tu comprobante.`] };
+      else sigue = { pasos: ['Imprime los mismos documentos que cargaste.', 'Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', `Acude a tu cita nueva ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
       cambio.push(s.cita_motivo === 'sin_pago'
         ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: 'No presentaste tu comprobante de pago', texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, APD.tituloPasos()], pasos: ['Si ya pagaste, imprime el comprobante de ese pago: no pagues otra vez.', 'Si todavía no pagas, paga con los datos de abajo e imprime tu comprobante.', `Acude a tu cita nueva ${acudeEl} con el comprobante y tus documentos impresos.`] })
         : FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: `No te presentaste a tu cita del ${fechaCorta(s.cita_anterior)}`, texto: `Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}. Si tampoco te presentas, tu solicitud se cierra.` }));
@@ -515,7 +513,7 @@
     // Un solo texto para «sin solicitudes en curso», con la guía de cómo empezar si se puede (D14)
     document.querySelector('[data-solicitudes]').replaceChildren(...(enCurso.length
       ? enCurso.map((s) => fichaSolicitud(datos, s, persona, lugares))
-      : [el('p', { class: 'vacio', texto: `No tienes solicitudes en curso.${puedeNueva ? ' Para empezar, presiona «Iniciar una solicitud».' : op.poda.clave === 'menor_de_edad' ? ` ${op.poda.motivo}` : ''}` })]));
+      : [el('p', { class: 'vacio', texto: `No tienes solicitudes en curso.${puedeNueva ? '' : op.poda.clave === 'menor_de_edad' ? ` ${op.poda.motivo}` : ''}` })]));
     // Un solo «Dónde es» por pantalla, después de las solicitudes en curso (P68)
     const donde = document.querySelector('[data-mapa-sede]');
     donde.hidden = !lugares.size;
@@ -533,7 +531,7 @@
     const principales = ['[data-solicitudes]', '[data-acreditaciones]', '[data-anteriores]', '[data-nueva]']
       .flatMap((s) => [...document.querySelectorAll(`${s} .btn-primario`)]).filter((b) => !b.closest('[hidden]'));
     for (const b of principales.slice(1)) b.classList.replace('btn-primario', 'btn-secundario');
-    document.querySelector('[data-cargando]').textContent = 'Aquí ves tus acreditaciones y en qué va cada solicitud.';
+    document.querySelector('[data-cargando]').hidden = true;
 
     /* Si en otra pestaña se entró con otra cuenta (o se salió), esta lo dice al enterarse (evento storage o al volver a
        ella, APD.alCambiar) y deja de mostrar los trámites de antes, con el mismo texto que la solicitud y «Mi perfil»
