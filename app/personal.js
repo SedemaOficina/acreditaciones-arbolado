@@ -224,9 +224,9 @@
      (una lista de eventos, en orden) y APD.cargar lo aplica como la base (app/archivos-prueba.js, aplicaGrupos). */
   const GRUPOS = A.CLAVES.grupos;
   /* Instructores ficticios (cuentas del acceso del SIA en la etapa 3, perfil «instructor», P27). Son los mismos de las
-     listas cerradas de grupo.html y programar.html, que se quedan en el HTML porque de ahí sale el esquema con que el
+     listas cerradas de grupo.html y grupos.html, que se quedan en el HTML porque de ahí sale el esquema con que el
      servidor valida (esquema-desde-html del estándar); probar-sitio comprueba que coinciden (auditoría 2026-10-19,
-     R4-08). Las horas de entrada sólo están en esas dos listas. */
+     R4-08). Las horas de entrada sólo están en esas listas. */
   const INSTRUCTORES = [
     { usuario: 'instructor.ficticio', nombre: 'Laura Ejemplo Instructora' },
     { usuario: 'instructor2.ficticio', nombre: 'Instructor Ejemplo Dos' }
@@ -374,7 +374,7 @@
     return base;
   }
   function grupo(datos, g) {
-    const c = APD.curso(datos, g.tipo_acreditacion, g.modalidad);
+    const c = APD.cursoDelGrupo(datos, g);
     const inscritas = datos.inscripcion.filter((i) => i.grupo_id === g.id && i.activa);
     const hoy = APD.hoy(datos);
     const ultimo = g.fecha_inicio && c ? APD.sumaDias(g.fecha_inicio, c.dias_duracion - 1) : null;
@@ -441,7 +441,9 @@
      (el de 5 días empieza en lunes, P151) y como máximo grupos_simultaneos_maximo grupos al mismo tiempo (P149), como la base
      (apd.comprobar_fechas_grupo). */
   function razonNoInicio(datos, tipo, modalidad, inicio, exceptoId) {
-    const c = APD.curso(datos, tipo, modalidad);
+    // Un grupo que ya existe (exceptoId) conserva la duración que guardó al crearse; uno nuevo toma la del curso hoy
+    const ya = exceptoId ? datos.grupo.find((x) => x.id === exceptoId) : null;
+    const c = ya ? APD.cursoDelGrupo(datos, ya) : APD.curso(datos, tipo, modalidad);
     const fin = APD.sumaDias(inicio, c.dias_duracion - 1);
     const anticipacion = APD.parametro(datos, 'dias_anticipacion_grupo') || 7;
     if (inicio < primerDiaPosible(datos)) return { clave: 'anticipacion', texto: `faltan menos de ${anticipacion} días (el curso empieza al menos ${anticipacion} días después de confirmarlo)` };
@@ -537,7 +539,7 @@
   /* Situación de un grupo en una fecha: «Día 2 de 5», «Examen hoy» (en curso), o null */
   function diaDelCurso(datos, g) {
     if (g.estado !== 'en_curso' || !g.fecha_inicio) return null;
-    const c = APD.curso(datos, g.tipo_acreditacion, g.modalidad);
+    const c = APD.cursoDelGrupo(datos, g);
     const n = dias(g.fecha_inicio, APD.hoy(datos)) + 1;
     if (n < 1 || n > c.dias_duracion) return null;
     // El quinto día del curso de primera vez: repaso de conocimientos y examen final (sesión de trabajo del 23/10/2026)
