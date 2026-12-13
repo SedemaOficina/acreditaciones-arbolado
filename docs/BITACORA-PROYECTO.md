@@ -1914,5 +1914,5 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - **Pregunta 10 · ESLint:** `eslint.config.mjs` con 12 reglas que sólo señalan errores reales, `npm run lint` y un paso en
   GitHub después de `npm ci`. Lo que encontró: seis asignaciones sin uso en `archivos-prueba.js`, un `catch` vacío con
   variable en `examen-servidor.js` y una variable sin declarar en `auditar-sitio.mjs`.
-- **Pruebas:** `SOLO=fechas` 60 sin fallas (con las expectativas de «9:00»); `npm run lint` sin errores;
+- **Pruebas:** `probar-sitio` 3,001 comprobaciones sin fallas (las expectativas pasan a «9:00» y a 24 páginas; lo guardado sigue en «09:00», también al confirmar un grupo en su ficha); `npm run lint` sin errores;
   `verificar-esquema`, `probar-esquemas`, `probar-lector` y `generar-pendientes --verificar` al día.
