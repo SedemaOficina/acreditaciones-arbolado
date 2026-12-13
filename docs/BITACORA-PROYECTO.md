@@ -1727,4 +1727,4 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   documento se quedaba en 0 px (con el visor abierto, siempre). Ahora esa columna no baja de 192 px (o del 40 % de la
   fila) y la nota se parte en renglones. La etiqueta «Todavía no carga el nuevo» se parte como pide el P126 del estándar.
 - **Verificación:** capturas de antes y después en teléfono (390), escritorio (1280) y escritorio ancho (1920), con y sin
-  visor; con el visor a 1280 px la columna pasó de 0 px a 187 px. `npm run probar-sitio` completo.
+  visor; con el visor a 1280 px la columna pasó de 0 px a 187 px. `npm run probar-sitio` completo: 2,608 comprobaciones correctas (sin axe en este entorno).
