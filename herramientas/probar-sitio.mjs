@@ -624,7 +624,10 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await captura(page, `10-dictaminador-perfil-${sufijo}`);
   await siguiente(page);
   const nd = await cargaObligatorios(page);
-  const esperados = datos.requisito_curso.filter((rc) => rc.tipo_acreditacion === 'dictaminador' && rc.modalidad === 'nueva' && rc.obligatorio
+  // Obligatorios del catálogo, más los «si aplica» que la persona no tiene aceptados de un trámite anterior (P224)
+  const suyas = datos.solicitud.filter((s) => s.solicitante_id === paraDictaminador.id).map((s) => s.id);
+  const yaTiene = (req) => datos.documento.some((d) => suyas.includes(d.solicitud_id) && d.requisito === req && d.vigente && d.estado === 'aceptado');
+  const esperados = datos.requisito_curso.filter((rc) => rc.tipo_acreditacion === 'dictaminador' && rc.modalidad === 'nueva' && (rc.obligatorio || !yaTiene(rc.requisito))
     && datos.requisito.find((r) => r.clave === rc.requisito).forma === 'documento' && datos.requisito.find((r) => r.clave === rc.requisito).momento === 'en_linea').length;
   comprueba(nd === esperados, t(`dictaminador nueva: ${nd} documentos obligatorios (catálogo: ${esperados})`));
   await siguiente(page);

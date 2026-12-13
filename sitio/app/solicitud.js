@@ -208,6 +208,8 @@
   function vuelveObligatorio(campo) {
     const M = FormKit.config.mensajes;
     if (campo.hasAttribute('data-requerido')) return;
+    /* Menú de pruebas con «preguntas obligatorias desactivadas»: no se vuelve a pedir */
+    try { if (window.sessionStorage.getItem('apd.pruebas.sinObligatorias') === 'si') return; } catch (e) { /* sin almacenamiento */ }
     campo.setAttribute('data-requerido', '');
     const etq = campo.querySelector('.etiqueta');
     if (etq) {
@@ -226,8 +228,11 @@
     const persona = APD.personaDeSesion(datos);
     if (!persona) return;
     const propias = APD.solicitudesDe(datos, persona);
-    for (const campo of form.querySelectorAll(`[data-si="tramite=${tipo}_nueva"] [data-campo^="doc_"]:not([data-requerido])`)) {
-      const requisito = campo.dataset.campo.replace(`doc_${tipo}_nueva_`, '');
+    // Los «si aplica» del catálogo (no los que el menú de pruebas dejó sin obligatorio)
+    const siAplica = datos.requisito_curso.filter((rc) => rc.tipo_acreditacion === tipo && rc.modalidad === 'nueva' && !rc.obligatorio).map((rc) => rc.requisito);
+    for (const requisito of siAplica) {
+      const campo = form.querySelector(`[data-campo="doc_${tipo}_nueva_${requisito}"]`);
+      if (!campo) continue;
       const previa = propias.find((x) => datos.documento.some((d) => d.solicitud_id === x.id && d.requisito === requisito && d.vigente && d.estado === 'aceptado'));
       if (!previa) { vuelveObligatorio(campo); continue; }
       const ayuda = campo.querySelector('.ayuda');
