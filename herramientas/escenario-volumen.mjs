@@ -109,7 +109,7 @@ for (let i = 0; i < 100; i++) {
   const extra = { lista_para_curso_en: lpc };
   if (modalidad === 'renovacion') {
     const ant = { id: randomUUID(), numero: `${tipo === 'poda' ? 'PD' : 'DT'}-2024-${String(900 + i)}`, origen: 'sistema', vence_en: soloDia(Math.floor(azar() * 120) - 90),
-      emitida_en: '2024-10-01', es_ficticio: true, entregada_en: '2024-10-01', folio_origen: null, solicitud_id: null, solicitante_id: null, tipo_acreditacion: tipo };
+      emitida_en: '2024-10-01', entregada_en: '2024-10-01', folio_origen: null, solicitud_id: null, solicitante_id: null, tipo_acreditacion: tipo };
     d.acreditacion.push(ant);
     extra.acreditacion_anterior_id = ant.id;
   }
@@ -120,7 +120,7 @@ for (let i = 0; i < 100; i++) {
 
 // 4) Grupo de 25 que empezó el lunes de esta semana; asistencia de los días anteriores al corte, con faltas
 const g = { id: randomUUID(), sede: 'Vivero Nezahualcóyotl', folio: 'APD-G-2026-020', estado: 'en_curso', creado_en: dia(-20), modalidad: 'nueva', instructor: 'instructor.ficticio',
-  cupo_maximo: 25, cupo_minimo: 5, es_ficticio: true, integracion: 'combinado', estado_desde: dia(-desdeLunes, '08:30'), fecha_inicio: soloDia(-desdeLunes), hora_entrada: '09:00:00', organizacion_id: null,
+  cupo_maximo: 25, cupo_minimo: 5, integracion: 'combinado', estado_desde: dia(-desdeLunes, '08:30'), fecha_inicio: soloDia(-desdeLunes), hora_entrada: '09:00:00', organizacion_id: null,
   tipo_acreditacion: 'poda', motivo_cancelacion: null };
 d.grupo.push(g);
 for (let i = 0; i < 25; i++) {
@@ -135,7 +135,7 @@ for (let i = 0; i < 25; i++) {
 //    Jardines Ejemplo del Norte, una empresa, que ahora va a grupos combinados
 function grupoCon(folio, estado, integracion, o, k, fecha) {
   const gg = { id: randomUUID(), sede: 'Vivero Nezahualcóyotl', folio, estado, creado_en: dia(-6), modalidad: 'nueva', instructor: estado === 'confirmado' ? 'instructor2.ficticio' : null,
-    cupo_maximo: 25, cupo_minimo: 5, es_ficticio: true, integracion, estado_desde: dia(-3), fecha_inicio: fecha, hora_entrada: fecha ? '09:00:00' : null,
+    cupo_maximo: 25, cupo_minimo: 5, integracion, estado_desde: dia(-3), fecha_inicio: fecha, hora_entrada: fecha ? '09:00:00' : null,
     organizacion_id: o ? o.id : null, tipo_acreditacion: 'poda', motivo_cancelacion: null };
   d.grupo.push(gg);
   for (let i = 0; i < k; i++) {

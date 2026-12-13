@@ -114,8 +114,7 @@
         { "nombre": "clave", "tipo": "text", "nulo": true, "descripcion": "Clave estable de las que el formulario ofrece como opción (sobse, sedema, paot, cfe, una por alcaldía); vacía en las que se agregan escritas" },
         { "nombre": "nombre", "tipo": "text", "nulo": false, "descripcion": "Nombre oficial" },
         { "nombre": "nombre_normalizado", "tipo": "text", "nulo": false, "descripcion": "Nombre sin acentos, en minúsculas y sin espacios dobles; lo calcula la base y evita duplicados como «CFE» y «C.F.E.»" },
-        { "nombre": "activa", "tipo": "boolean", "nulo": false, "defecto": "true", "descripcion": "Si aparece al solicitar" },
-        { "nombre": "es_ficticio", "tipo": "boolean", "nulo": false, "defecto": "false", "descripcion": "Dato de prueba" }
+        { "nombre": "activa", "tipo": "boolean", "nulo": false, "defecto": "true", "descripcion": "Si aparece al solicitar" }
       ],
       "restricciones": [
         "CONSTRAINT organizacion_pk PRIMARY KEY (id)",
@@ -132,8 +131,7 @@
         { "nombre": "nombre", "tipo": "text", "nulo": false, "descripcion": "Nombre de la carrera" },
         { "nombre": "nombre_normalizado", "tipo": "text", "nulo": false, "descripcion": "Nombre sin acentos, en minúsculas y sin puntuación; lo calcula la base y evita duplicados" },
         { "nombre": "grupo", "tipo": "text", "nulo": true, "descripcion": "principal, afin, disciplina_afin o no_afin; vacío mientras la Secretaría no la clasifica" },
-        { "nombre": "activa", "tipo": "boolean", "nulo": false, "defecto": "true", "descripcion": "Si aparece en la lista al solicitar" },
-        { "nombre": "es_ficticio", "tipo": "boolean", "nulo": false, "defecto": "false", "descripcion": "Dato de prueba" }
+        { "nombre": "activa", "tipo": "boolean", "nulo": false, "defecto": "true", "descripcion": "Si aparece en la lista al solicitar" }
       ],
       "restricciones": [
         "CONSTRAINT carrera_pk PRIMARY KEY (id)",
@@ -160,8 +158,7 @@
         { "nombre": "bloqueada_hasta", "tipo": "timestamptz", "nulo": true, "descripcion": "Fin del bloqueo por intentos: lo pone la base al llegar a intentos_maximos, por minutos_bloqueo minutos (parámetros); poner o quitar un bloqueo queda en la bitácora" },
         { "nombre": "bloqueo_motivo", "tipo": "text", "nulo": true, "descripcion": "identidad: en su cita de cotejo no era la persona de la fotografía ni de la identificación; la cuenta queda bloqueada sin fecha de fin hasta que la Dirección lo aclare (decisión 2026-10-17, Liber). Lo pone la base" },
         { "nombre": "debe_cambiar_contrasena", "tipo": "boolean", "nulo": false, "defecto": "false", "descripcion": "Tiene una contraseña temporal de un solo uso" },
-        { "nombre": "creada_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Alta de la cuenta" },
-        { "nombre": "es_ficticio", "tipo": "boolean", "nulo": false, "defecto": "false", "descripcion": "Dato de prueba" }
+        { "nombre": "creada_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Alta de la cuenta" }
       ],
       "restricciones": [
         "CONSTRAINT solicitante_pk PRIMARY KEY (id)",
@@ -251,8 +248,7 @@
         { "nombre": "cancelacion_fundamento", "tipo": "text", "nulo": true, "descripcion": "Fundamento de la cancelación: lineamientos y artículo, mientras los fije la Dirección Jurídica escrito como «[Art. __, fracc. __]» (P120)" },
         { "nombre": "cancelada_por", "tipo": "text", "nulo": true, "descripcion": "Cuenta del personal que la canceló (acceso), con perfil instructor o directivo (parámetro perfiles_cancelan_acreditacion). La pone la base" },
         { "nombre": "origen", "tipo": "text", "nulo": false, "defecto": "'sistema'", "descripcion": "sistema, kobo o papel" },
-        { "nombre": "folio_origen", "tipo": "text", "nulo": true, "descripcion": "Folio en el sistema de origen, para las migradas" },
-        { "nombre": "es_ficticio", "tipo": "boolean", "nulo": false, "defecto": "false", "descripcion": "Dato de prueba" }
+        { "nombre": "folio_origen", "tipo": "text", "nulo": true, "descripcion": "Folio en el sistema de origen, para las migradas" }
       ],
       "restricciones": [
         "CONSTRAINT acreditacion_pk PRIMARY KEY (id)",
@@ -294,8 +290,7 @@
         { "nombre": "factura_razon_social", "tipo": "text", "nulo": true, "descripcion": "Nombre o razón social de la factura; lo captura el personal al entregar" },
         { "nombre": "factura_folio_fiscal", "tipo": "text", "nulo": true, "descripcion": "Folio fiscal (UUID) de la factura; no se repite con el de otra reposición ni el de una solicitud" },
         { "nombre": "repuesta_en", "tipo": "date", "nulo": true, "descripcion": "Entrega de la credencial repuesta (Ciudad de México). Lo pone la base" },
-        { "nombre": "repuesta_por", "tipo": "text", "nulo": true, "descripcion": "Cuenta del personal que la entregó. Lo pone la base" },
-        { "nombre": "es_ficticio", "tipo": "boolean", "nulo": false, "defecto": "false", "descripcion": "Dato de prueba" }
+        { "nombre": "repuesta_por", "tipo": "text", "nulo": true, "descripcion": "Cuenta del personal que la entregó. Lo pone la base" }
       ],
       "restricciones": [
         "CONSTRAINT reposicion_pk PRIMARY KEY (id)",
@@ -350,8 +345,7 @@
         { "nombre": "lista_para_curso_en", "tipo": "timestamptz", "nulo": true, "descripcion": "Inicio de la espera de grupo; no cambia si un grupo se cancela, para conservar la antigüedad" },
         { "nombre": "motivo_cierre", "tipo": "text", "nulo": true, "descripcion": "Motivo de cancelación, conclusión sin atender (también «Se agotaron las oportunidades de corrección», 25/10/2026) o rechazo" },
         { "nombre": "folio_origen", "tipo": "text", "nulo": true, "descripcion": "Folio en Kobo, para las migradas" },
-        { "nombre": "creada_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Alta" },
-        { "nombre": "es_ficticio", "tipo": "boolean", "nulo": false, "defecto": "false", "descripcion": "Dato de prueba" }
+        { "nombre": "creada_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Alta" }
       ],
       "restricciones": [
         "CONSTRAINT solicitud_pk PRIMARY KEY (id)",
@@ -495,8 +489,7 @@
         { "nombre": "estado", "tipo": "text", "nulo": false, "defecto": "'en_integracion'", "descripcion": "en_integracion, confirmado, en_curso, concluido o cancelado" },
         { "nombre": "estado_desde", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Desde cuándo; lo pone la base" },
         { "nombre": "motivo_cancelacion", "tipo": "text", "nulo": true, "descripcion": "Obligatorio al cancelar" },
-        { "nombre": "creado_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Alta" },
-        { "nombre": "es_ficticio", "tipo": "boolean", "nulo": false, "defecto": "false", "descripcion": "Dato de prueba" }
+        { "nombre": "creado_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Alta" }
       ],
       "restricciones": [
         "CONSTRAINT grupo_pk PRIMARY KEY (id)",
@@ -626,6 +619,20 @@
       ],
       "restricciones": [
         "CONSTRAINT folio_contador_pk PRIMARY KEY (serie, anio)"
+      ]
+    },
+    {
+      "nombre": "vaciado",
+      "descripcion": "Constancia de cada vaciado tras la prueba en el servidor definitivo (db/apd/vaciar-tras-prueba.sql): cuándo, quién y qué se borró. No va en la bitácora, que sólo guarda la operación real. La cuenta del servicio no la lee ni la escribe (decisión de Liber del 13/12/2026: sin bandera de dato de prueba, D1-06).",
+      "columnas": [
+        { "nombre": "id", "tipo": "uuid", "nulo": false, "defecto": "gen_random_uuid()", "descripcion": "Identificador interno" },
+        { "nombre": "hecho_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Cuándo se vació" },
+        { "nombre": "hecho_por", "tipo": "text", "nulo": false, "defecto": "current_user", "descripcion": "Cuenta de la base que corrió el guion" },
+        { "nombre": "registros", "tipo": "jsonb", "nulo": false, "descripcion": "Renglones borrados por tabla" },
+        { "nombre": "renglones_bitacora", "tipo": "integer", "nulo": false, "descripcion": "Renglones de la bitácora borrados (sólo los de la operación)" }
+      ],
+      "restricciones": [
+        "CONSTRAINT vaciado_pk PRIMARY KEY (id)"
       ]
     }
   ],

@@ -108,8 +108,8 @@ function alta(p, fecha) {
   en(fecha, '09:00');
   como(p.correo, 'solicitante');
   // La cuenta ya no pide adscripción (decisión 2026-12-11): se responde en cada solicitud (ver solicitud())
-  emitir(`INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, contrasena_hash, es_ficticio)
-  VALUES (${q(p.id)}, ${q(p.curp)}, ${q(p.nombre)}, ${q(p.primer)}, ${q(p.segundo)}, ${q(p.correo)}, ${q(p.telefono)}, ${q(hashContrasena(p.clave))}, true)`);
+  emitir(`INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, contrasena_hash)
+  VALUES (${q(p.id)}, ${q(p.curp)}, ${q(p.nombre)}, ${q(p.primer)}, ${q(p.segundo)}, ${q(p.correo)}, ${q(p.telefono)}, ${q(hashContrasena(p.clave))})`);
   fotografia(p);
 }
 // Fotografía de frente, obligatoria al crear la cuenta (la carga la persona; se confirma en el cotejo)
@@ -124,8 +124,8 @@ function altaMigrada(p) {
   p.sinActivar = true;
   en(CORTE_MIGRACION, '06:30');
   como('migracion-kobo', 'migracion');
-  emitir(`INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, estado, es_ficticio)
-  VALUES (${q(p.id)}, ${q(p.curp)}, ${q(p.nombre)}, ${q(p.primer)}, ${q(p.segundo)}, ${q(p.correo)}, ${q(p.telefono)}, 'sin_activar', true)`);
+  emitir(`INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, estado)
+  VALUES (${q(p.id)}, ${q(p.curp)}, ${q(p.nombre)}, ${q(p.primer)}, ${q(p.segundo)}, ${q(p.correo)}, ${q(p.telefono)}, 'sin_activar')`);
 }
 function activar(p, fecha) {
   en(fecha, '08:45');
@@ -142,8 +142,8 @@ function migrar(p, tipo, emitida) {
   const pref = tipo === 'poda' ? 'PD' : 'DT';
   en(CORTE_MIGRACION, '07:00');
   como('migracion-kobo', 'migracion');
-  emitir(`INSERT INTO apd.acreditacion (id, numero, solicitante_id, tipo_acreditacion, emitida_en, origen, folio_origen, es_ficticio)
-  VALUES (${q(id)}, ${q(`${pref}-${emitida.slice(0, 4)}-K${numeroKobo}`)}, ${q(p.id)}, ${q(tipo)}, ${q(emitida)}, 'kobo', ${q('KOBO-' + numeroKobo)}, true)`);
+  emitir(`INSERT INTO apd.acreditacion (id, numero, solicitante_id, tipo_acreditacion, emitida_en, origen, folio_origen)
+  VALUES (${q(id)}, ${q(`${pref}-${emitida.slice(0, 4)}-K${numeroKobo}`)}, ${q(p.id)}, ${q(tipo)}, ${q(emitida)}, 'kobo', ${q('KOBO-' + numeroKobo)})`);
   numeroKobo++;
   return id;
 }
@@ -168,9 +168,9 @@ function solicitud(clave, p, tipo, modalidad, opciones = {}) {
   if (opciones.org) p.org = opciones.org;
   const adscripcion = p.org ? `${q(ORG[p.org].tipo)}, ${orgId(p.org)}` : `'independiente', NULL`;
   emitir(`INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, organizacion_id, acreditacion_anterior_id,
-    nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia, es_ficticio)
+    nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia)
   VALUES (${q(s.id)}, ${q(p.id)}, ${q(tipo)}, ${q(modalidad)}, ${adscripcion},
-    ${q(opciones.anterior)}, ${q(perfil.nivel)}, ${q(perfil.carrera)}, ${q(perfil.tecnica)}, ${q(perfil.estatus)}, ${perfil.anios ?? 'NULL'}, true)`);
+    ${q(opciones.anterior)}, ${q(perfil.nivel)}, ${q(perfil.carrera)}, ${q(perfil.tecnica)}, ${q(perfil.estatus)}, ${perfil.anios ?? 'NULL'})`);
   // Documentos obligatorios que se cargan en línea, tomados del catálogo de la base (fuente única)
   emitir(`INSERT INTO apd.documento (id, solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
   SELECT md5('doc' || ${q(s.id)} || rc.requisito)::uuid, ${q(s.id)}, rc.requisito,
@@ -265,8 +265,8 @@ function grupo(clave, tipo, modalidad, fecha, org = null) {
   const g = { clave, id: uuid('grupo:' + clave) };
   en(fecha, '09:00');
   como(COTEJO, 'personal');
-  emitir(`INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, organizacion_id, es_ficticio)
-  VALUES (${q(g.id)}, ${q(tipo)}, ${q(modalidad)}, ${org ? "'especifico'" : "'combinado'"}, ${org ? orgId(org) : 'NULL'}, true)`);
+  emitir(`INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, organizacion_id)
+  VALUES (${q(g.id)}, ${q(tipo)}, ${q(modalidad)}, ${org ? "'especifico'" : "'combinado'"}, ${org ? orgId(org) : 'NULL'})`);
   return g;
 }
 function inscribir(g, lista, fecha) {
@@ -313,8 +313,8 @@ function emitirAcreditacion(s, fecha) {
   en(fecha, '11:00');
   como(EMISION, 'personal');
   s.acreditacion = uuid('acred:' + s.clave);
-  emitir(`INSERT INTO apd.acreditacion (id, solicitante_id, tipo_acreditacion, solicitud_id, es_ficticio)
-  VALUES (${q(s.acreditacion)}, ${q(s.persona.id)}, ${q(s.tipo)}, ${q(s.id)}, true)`);
+  emitir(`INSERT INTO apd.acreditacion (id, solicitante_id, tipo_acreditacion, solicitud_id)
+  VALUES (${q(s.acreditacion)}, ${q(s.persona.id)}, ${q(s.tipo)}, ${q(s.id)})`);
 }
 function entregar(s, fecha) {
   en(fecha, '12:00');
@@ -342,7 +342,7 @@ en('2026-07-01', '06:00');
 como('migracion-kobo', 'migracion');
 for (const [clave, o] of Object.entries(ORG)) {
   if (o.clave) continue; // del catálogo inicial
-  emitir(`INSERT INTO apd.organizacion (id, tipo, nombre, es_ficticio) VALUES (${q(uuid('org:' + clave))}, ${q(o.tipo)}, ${q(o.nombre)}, true)`);
+  emitir(`INSERT INTO apd.organizacion (id, tipo, nombre) VALUES (${q(uuid('org:' + clave))}, ${q(o.tipo)}, ${q(o.nombre)})`);
 }
 
 // 0 · Costo de cada curso, capturado por el personal como lo haría al publicarse en la Gaceta Oficial.
@@ -723,8 +723,8 @@ function pideReposicion(p, acred, fecha, motivo) {
   en(fecha, '18:30');
   como(p.correo, 'solicitante');
   const a = ACTA(p);
-  emitir(`INSERT INTO apd.reposicion (id, acreditacion_id, motivo, acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256, es_ficticio)
-  VALUES (${q(uuid('reposicion:' + p.clave))}, ${q(acred)}, ${q(motivo)}, ${q(a.clave)}, 'acta.pdf', 'application/pdf', 248311, ${a.sha}, true)`);
+  emitir(`INSERT INTO apd.reposicion (id, acreditacion_id, motivo, acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256)
+  VALUES (${q(uuid('reposicion:' + p.clave))}, ${q(acred)}, ${q(motivo)}, ${q(a.clave)}, 'acta.pdf', 'application/pdf', 248311, ${a.sha})`);
 }
 function revisaActa(p, fecha, estado, observacion = '') {
   en(fecha, '12:30');

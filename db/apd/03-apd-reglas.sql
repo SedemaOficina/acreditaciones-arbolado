@@ -352,7 +352,7 @@ BEGIN
   IF NEW.carrera IS NOT NULL THEN
     SELECT * INTO c FROM apd.carrera WHERE nombre_normalizado = apd.normalizar(NEW.carrera);
     IF c.id IS NULL THEN
-      INSERT INTO apd.carrera (nombre, es_ficticio) VALUES (NEW.carrera, NEW.es_ficticio) RETURNING * INTO c;
+      INSERT INTO apd.carrera (nombre) VALUES (NEW.carrera) RETURNING * INTO c;
     END IF;
     NEW.carrera_id := c.id;
   END IF;
@@ -483,8 +483,8 @@ BEGIN
   IF NEW.correo IS DISTINCT FROM OLD.correo OR (OLD.estado = 'sin_activar' AND NEW.estado <> 'sin_activar') THEN
     PERFORM apd.comprobar_correo(NEW);
   END IF;
-  IF NEW.creada_en IS DISTINCT FROM OLD.creada_en OR NEW.es_ficticio IS DISTINCT FROM OLD.es_ficticio THEN
-    PERFORM apd.error('campo_inmutable', 'La fecha de alta y la marca de dato de prueba no se cambian');
+  IF NEW.creada_en IS DISTINCT FROM OLD.creada_en THEN
+    PERFORM apd.error('campo_inmutable', 'La fecha de alta no se cambia');
   END IF;
   IF OLD.numero_expediente IS NOT NULL AND NEW.numero_expediente IS DISTINCT FROM OLD.numero_expediente THEN
     PERFORM apd.error('expediente_fijo', 'El número de expediente no cambia');
@@ -836,10 +836,10 @@ BEGIN
     NEW.cancelada_por := apd.contexto('usuario');
   END IF;
   IF (NEW.numero, NEW.solicitante_id, NEW.tipo_acreditacion, NEW.solicitud_id, NEW.emitida_en, NEW.vence_en,
-      NEW.origen, NEW.folio_origen, NEW.es_ficticio)
+      NEW.origen, NEW.folio_origen)
      IS DISTINCT FROM
      (OLD.numero, OLD.solicitante_id, OLD.tipo_acreditacion, OLD.solicitud_id, OLD.emitida_en, OLD.vence_en,
-      OLD.origen, OLD.folio_origen, OLD.es_ficticio) THEN
+      OLD.origen, OLD.folio_origen) THEN
     PERFORM apd.error('acreditacion_inmutable', 'Una acreditación emitida no se modifica; sólo se registra su entrega o su cancelación');
   END IF;
   IF OLD.entregada_en IS NOT NULL AND NEW.entregada_en IS DISTINCT FROM OLD.entregada_en THEN
@@ -958,7 +958,7 @@ DECLARE
                          IS DISTINCT FROM (OLD.acta_archivo_clave, OLD.acta_nombre_original, OLD.acta_tipo_mime, OLD.acta_tamano_bytes, OLD.acta_sha256);
   c apd.cuota;
 BEGIN
-  IF (NEW.id, NEW.acreditacion_id, NEW.solicitada_en, NEW.es_ficticio) IS DISTINCT FROM (OLD.id, OLD.acreditacion_id, OLD.solicitada_en, OLD.es_ficticio)
+  IF (NEW.id, NEW.acreditacion_id, NEW.solicitada_en) IS DISTINCT FROM (OLD.id, OLD.acreditacion_id, OLD.solicitada_en)
      OR NEW.motivo IS DISTINCT FROM OLD.motivo AND NOT (OLD.estado = 'con_observaciones' AND NEW.estado = 'solicitada') THEN
     PERFORM apd.error('campo_inmutable', 'La acreditación, el motivo y la fecha de la reposición no se cambian');
   END IF;
@@ -1266,8 +1266,7 @@ DECLARE
   cal        numeric;
   dias       integer;
 BEGIN
-  IF NEW.folio <> OLD.folio OR NEW.solicitante_id <> OLD.solicitante_id OR NEW.creada_en <> OLD.creada_en
-     OR NEW.es_ficticio <> OLD.es_ficticio THEN
+  IF NEW.folio <> OLD.folio OR NEW.solicitante_id <> OLD.solicitante_id OR NEW.creada_en <> OLD.creada_en THEN
     PERFORM apd.error('campo_inmutable', 'El folio, la persona y la fecha de alta de una solicitud no se cambian');
   END IF;
   IF OLD.estado NOT IN ('borrador', 'con_observaciones')
@@ -2050,10 +2049,10 @@ DECLARE
   pendientes text;
 BEGIN
   IF (NEW.folio, NEW.tipo_acreditacion, NEW.modalidad, NEW.integracion, NEW.organizacion_id, NEW.cupo_minimo,
-      NEW.cupo_maximo, NEW.dias_duracion, NEW.dias_minimos_asistencia, NEW.calificacion_minima, NEW.creado_en, NEW.es_ficticio)
+      NEW.cupo_maximo, NEW.dias_duracion, NEW.dias_minimos_asistencia, NEW.calificacion_minima, NEW.creado_en)
      IS DISTINCT FROM
      (OLD.folio, OLD.tipo_acreditacion, OLD.modalidad, OLD.integracion, OLD.organizacion_id, OLD.cupo_minimo,
-      OLD.cupo_maximo, OLD.dias_duracion, OLD.dias_minimos_asistencia, OLD.calificacion_minima, OLD.creado_en, OLD.es_ficticio) THEN
+      OLD.cupo_maximo, OLD.dias_duracion, OLD.dias_minimos_asistencia, OLD.calificacion_minima, OLD.creado_en) THEN
     PERFORM apd.error('campo_inmutable', 'El curso, el tipo de grupo (específico o combinado), los cupos y las reglas del curso (duración, asistencia y calificación mínimas) no cambian después de crearlo');
   END IF;
   IF OLD.estado IN ('en_curso', 'concluido', 'cancelado')
@@ -2483,8 +2482,7 @@ CREATE VIEW apd.bandeja_demanda AS
          (apd.hoy() - (s.lista_para_curso_en AT TIME ZONE 'America/Mexico_City')::date)
            >= apd.parametro_texto('dias_alerta_espera')::integer AS prioridad,
          CASE WHEN s.modalidad = 'renovacion' THEN a.vence_en
-              ELSE (s.lista_para_curso_en AT TIME ZONE 'America/Mexico_City')::date END AS orden_sugerido,
-         s.es_ficticio
+              ELSE (s.lista_para_curso_en AT TIME ZONE 'America/Mexico_City')::date END AS orden_sugerido
     FROM apd.solicitud s
     JOIN apd.solicitante p ON p.id = s.solicitante_id
     LEFT JOIN apd.organizacion o ON o.id = s.organizacion_id

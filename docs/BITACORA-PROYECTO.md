@@ -1939,3 +1939,25 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   comprobaciones, teléfono y escritorio, con el curso cambiado a 3 días en los datos): falla sin el cambio.
 - **Ficticios:** regenerados; sólo agregan los tres campos a cada grupo.
 
+## 2026-12-13 · Bloque 112 · Sin bandera de dato de prueba: guion de vaciado (auditoría del 12/12, D1-06)
+
+- Liber (13/12, respuesta 2): quitar `es_ficticio`, que la guía vigente del SIA prohíbe, y pasar a un guion de vaciado
+  antes de la etapa 3.
+- **Base:** sale `es_ficticio` de `organizacion`, `carrera`, `solicitante`, `acreditacion`, `reposicion`, `solicitud` y
+  `grupo` (en `db/esquema.json`, regenerados `02-apd-tablas.sql` y MODELO); las reglas que lo cuidaban ya no lo
+  nombran (`03-apd-reglas.sql`: alta de carrera, inmutables de cuenta, acreditación, reposición, solicitud y grupo, y la
+  vista `bandeja_demanda`). Tabla nueva `apd.vaciado` para la constancia, sin permisos para `apd_api`.
+- **`db/apd/vaciar-tras-prueba.sql`** (de la plantilla de la guía): se corre una vez como quien administra, con
+  `-v confirmar=VACIAR-APD`; sin ella no toca nada. En una transacción: vacía la operación y los contadores de folios,
+  borra sólo las instituciones sin clave y las carreras sin clasificar, y de la bitácora sólo lo que hablaba de lo
+  borrado (con su disparador apagado sólo dentro de la transacción); deja la constancia. Sin sello de datos, porque hoy
+  ningún cliente guarda operaciones para mandarlas después (P218 quedó para después); si eso cambia, se agrega.
+- **Ficticios y pruebas:** `ficticios.mjs`, `escenario-volumen.mjs`, `archivos-prueba.js` y `probar-reglas` sin la
+  columna; el caso «la administración no cambia la marca» pasa a «no cambia la fecha de alta», y uno nuevo comprueba
+  que no queda ninguna columna `es_ficticio`. Prueba nueva `herramientas/probar-vaciado.sh` (paso 8 de 9 de
+  `probar-base`, sobre una copia), 12 comprobaciones: sin confirmación o con otra palabra no toca nada, `apd_api` no lo
+  puede correr, borra y conserva lo debido, el disparador queda encendido, la constancia dice qué borró, `apd_api` no la
+  lee y después el primer folio es el 1. `datos/ficticios.json` regenerado (sólo sale la columna). Corrida: base 444
+  casos y 30 escenarios, vaciado 12, `probar-sitio` 2,988 y `volumen` 138 sin fallas.
+- **Documentos:** LEEME («Datos ficticios»), la copia de la guía del SIA y los permisos. El aviso de datos ficticios de
+  los catálogos del formulario (`sitio/datos/catalogos.js`, convención del estándar) no es la columna y se queda.

@@ -72,8 +72,8 @@ const PAUSA_CURP = `
 const COTEJO_PERSONA = `(SELECT solicitante_id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)`;
 // Una persona nueva sin fotografía, con una solicitud de poda nueva y todos sus documentos en línea
 const SIN_FOTO = `
-     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
-     VALUES ('00000000-0000-4000-a000-000000000011', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x', true);
+     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
+     VALUES ('00000000-0000-4000-a000-000000000011', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000012', '00000000-0000-4000-a000-000000000011', 'poda', 'nueva', 'independiente', 'preparatoria');
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
@@ -178,8 +178,8 @@ const casos = [
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad)
      SELECT solicitante_id, 'poda', 'nueva' FROM apd.solicitud WHERE id = ${BORRADOR};`],
   ['No se envía con documentos faltantes', { codigo: 'faltan_documentos' }, null, `
-     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
-     VALUES ('00000000-0000-4000-a000-000000000001', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x', true);
+     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
+     VALUES ('00000000-0000-4000-a000-000000000001', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001', 'poda', 'nueva', 'preparatoria');
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000002';`],
@@ -201,15 +201,15 @@ const casos = [
      UPDATE apd.solicitud SET factura_folio_fiscal = (SELECT factura_folio_fiscal FROM apd.solicitud WHERE factura_folio_fiscal IS NOT NULL LIMIT 1)
       WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1);`],
   ['Nombre y apellidos se guardan en mayúsculas, con acentos y Ñ', 'ok', null, `
-     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, contrasena_hash, es_ficticio)
-     VALUES ('00000000-0000-4000-a000-000000000021', 'XAXX991231HNEXXX09', '  maría   josé ', 'peña', 'güemes', 'Caso@Ejemplo.local', '0000000099', 'x', true);
+     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, contrasena_hash)
+     VALUES ('00000000-0000-4000-a000-000000000021', 'XAXX991231HNEXXX09', '  maría   josé ', 'peña', 'güemes', 'Caso@Ejemplo.local', '0000000099', 'x');
      DO $$ BEGIN ASSERT (SELECT (nombre, primer_apellido, segundo_apellido, correo) = ('MARÍA JOSÉ', 'PEÑA', 'GÜEMES', 'caso@ejemplo.local')
                           FROM apd.solicitante WHERE id = '00000000-0000-4000-a000-000000000021'); END $$;
      UPDATE apd.solicitante SET segundo_apellido = '' WHERE id = '00000000-0000-4000-a000-000000000021';
      DO $$ BEGIN ASSERT (SELECT segundo_apellido IS NULL FROM apd.solicitante WHERE id = '00000000-0000-4000-a000-000000000021'); END $$;`],
   ['Cada archivo se guarda como TIPO DE DOCUMENTO_NOMBRE COMPLETO, sin acentos y con Ñ', 'ok', null, `
-     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, contrasena_hash, es_ficticio)
-     VALUES ('00000000-0000-4000-a000-000000000031', 'XAXX991231HNEXXX09', 'maría josé', 'peña', 'güemes', 'caso@ejemplo.local', '0000000099', 'x', true);
+     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, contrasena_hash)
+     VALUES ('00000000-0000-4000-a000-000000000031', 'XAXX991231HNEXXX09', 'maría josé', 'peña', 'güemes', 'caso@ejemplo.local', '0000000099', 'x');
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000032', '00000000-0000-4000-a000-000000000031', 'poda', 'nueva', 'preparatoria');
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
@@ -284,13 +284,13 @@ const casos = [
      END $$;`],
   // ── Un correo, una cuenta (decisión 2026-10-17) ──
   ['Una cuenta nueva con el correo de otra cuenta activa se rechaza', { codigo: 'correo_registrado' }, null, `
-     INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
+     INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
      VALUES ('XAXX991231HNEXXX09', 'Caso', 'Prueba', (SELECT correo FROM apd.solicitante WHERE estado = 'activa' ORDER BY curp LIMIT 1),
-             '0000000099', 'x', true);`],
+             '0000000099', 'x');`],
   ['El correo se compara sin importar mayúsculas', { codigo: 'correo_registrado' }, null, `
-     INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
+     INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
      VALUES ('XAXX991231HNEXXX09', 'Caso', 'Prueba', upper((SELECT correo FROM apd.solicitante WHERE estado = 'activa' ORDER BY curp LIMIT 1)),
-             '0000000099', 'x', true);`],
+             '0000000099', 'x');`],
   ['Cambiar el correo al de otra cuenta activa se rechaza', { codigo: 'correo_registrado' }, null, `
      UPDATE apd.solicitante SET correo = (SELECT correo FROM apd.solicitante WHERE estado = 'activa' ORDER BY curp LIMIT 1)
       WHERE id = (SELECT id FROM apd.solicitante WHERE estado = 'activa' ORDER BY curp OFFSET 1 LIMIT 1);`],
@@ -1211,8 +1211,14 @@ const casos = [
      UPDATE apd.inscripcion SET activa = true WHERE ctid = (SELECT ctid FROM apd.inscripcion WHERE NOT activa LIMIT 1);`],
 
   // ── A1-03 · Un caso por cada regla con código que no tenía ninguno ──
-  ['Ni la administración cambia la marca de dato de prueba de una cuenta', { codigo: 'campo_inmutable' }, null, `
-     UPDATE apd.solicitante SET es_ficticio = false WHERE id = ${ACTIVA};`, 'admin'],
+  ['Ni la administración cambia la fecha de alta de una cuenta', { codigo: 'campo_inmutable' }, null, `
+     UPDATE apd.solicitante SET creada_en = creada_en - interval '1 day' WHERE id = ${ACTIVA};`, 'admin'],
+  // D1-06 (decisión de Liber del 13/12/2026): sin bandera de dato de prueba; la prueba en el servidor se vacía con
+  // db/apd/vaciar-tras-prueba.sql
+  ['La base no tiene la marca es_ficticio en ninguna tabla (D1-06)', 'ok', null, `DO $$ BEGIN
+     ASSERT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'apd' AND column_name = 'es_ficticio'),
+       'queda una columna es_ficticio';
+   END $$;`],
   ['Ni la administración cambia el número de expediente', { codigo: 'expediente_fijo' }, null, `
      UPDATE apd.solicitante SET numero_expediente = 'EXP-2026-9999' WHERE id = (SELECT id FROM apd.solicitante WHERE numero_expediente IS NOT NULL ORDER BY curp LIMIT 1);`, 'admin'],
   ['Ni la administración modifica una acreditación emitida', { codigo: 'acreditacion_inmutable' }, null, `
@@ -1336,8 +1342,8 @@ const casos = [
      SELECT set_config('apd.motivo', 'Prueba', true);
      UPDATE apd.solicitante SET curp = ${q(curpCon('EEMJ761307HNEJSN0'))} WHERE id = ${ACTIVA};`],
   ['CURP con nacimiento en el futuro: la base la rechaza (A1-01)', { sqlstate: '23514' }, null, `
-     INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
-     VALUES (${q(curpCon('EEMJ300707HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x', true);`],
+     INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
+     VALUES (${q(curpCon('EEMJ300707HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');`],
   ['Correo de más de 120 caracteres: la base lo rechaza (A1-01)', { sqlstate: '23514' }, null, `
      UPDATE apd.solicitante SET correo = repeat('a', 120) || '@ejemplo.mx' WHERE id = ${ACTIVA};`],
   ['Correo con terminación de una letra: la base lo rechaza (A1-01)', { sqlstate: '23514' }, null, `
@@ -1351,13 +1357,13 @@ const casos = [
   // ── Sesión de trabajo del 23/10/2026 (parte A) ──
   // Mayoría de edad (P138): 18 años cumplidos el día de la solicitud, con la fecha de nacimiento de la CURP
   ['Mayoría de edad: quien cumple 18 años mañana no solicita hoy (P138)', { codigo: 'menor_de_edad' }, '2026-10-14 10:00', `
-     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
-     VALUES ('00000000-0000-4000-a000-000000000231', ${q(curpCon('EEMJ081015HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x', true);
+     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
+     VALUES ('00000000-0000-4000-a000-000000000231', ${q(curpCon('EEMJ081015HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000231', 'poda', 'nueva', 'preparatoria');`],
   ['Mayoría de edad: quien cumple 18 años hoy sí solicita (P138)', 'ok', '2026-10-14 10:00', `
-     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
-     VALUES ('00000000-0000-4000-a000-000000000232', ${q(curpCon('EEMJ081014HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x', true);
+     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
+     VALUES ('00000000-0000-4000-a000-000000000232', ${q(curpCon('EEMJ081014HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000232', 'poda', 'nueva', 'preparatoria');
      DO $$ BEGIN ASSERT apd.curp_nacimiento(${q(curpCon('EEMJ081014HNEJSNA'))}) = '2008-10-14';
@@ -1386,8 +1392,8 @@ const casos = [
        ASSERT apd.poda_continua_desde((SELECT id FROM p), '2025-08-20') IS NULL; END $$;`],
   // En poda no se pregunta la situación de la licenciatura: la base no la guarda; en dictaminador sigue
   ['Poda: la situación de la licenciatura no se guarda ni se pide (sesión del 23/10)', 'ok', null, `
-     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
-     VALUES ('00000000-0000-4000-a000-000000000233', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x', true);
+     INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
+     VALUES ('00000000-0000-4000-a000-000000000233', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, nivel_estudios, carrera, estatus_estudios)
      VALUES ('00000000-0000-4000-a000-000000000234', '00000000-0000-4000-a000-000000000233', 'poda', 'nueva', 'independiente', 'licenciatura', 'Arquitectura de Paisaje', 'trunco');
      DO $$ BEGIN ASSERT (SELECT estatus_estudios IS NULL AND carrera = 'Arquitectura de Paisaje' FROM apd.solicitud WHERE id = '00000000-0000-4000-a000-000000000234');
@@ -1874,12 +1880,12 @@ const casos = [
   // ── Sin registro asistido (decisión de Liber del 26/10/2026): toda cuenta tiene correo y contraseña ──
   ['Sin registro asistido: una cuenta activa sin contraseña se rechaza (solicitante_contrasena_ck)', { sqlstate: '23514' }, '2026-10-14 10:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
-     INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, es_ficticio)
-     VALUES ('${CURP_NUEVA}', 'Caso', 'Supuesto', 'caso-sin-contrasena@ejemplo.local', '0000000098', true);`],
+     INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono)
+     VALUES ('${CURP_NUEVA}', 'Caso', 'Supuesto', 'caso-sin-contrasena@ejemplo.local', '0000000098');`],
   ['Sin registro asistido: una cuenta sin correo se rechaza (el correo es obligatorio)', { sqlstate: '23502' }, '2026-10-14 10:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
-     INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash, es_ficticio)
-     VALUES ('${CURP_NUEVA}', 'Caso', 'Supuesto', NULL, '0000000098', 'x', true);`],
+     INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
+     VALUES ('${CURP_NUEVA}', 'Caso', 'Supuesto', NULL, '0000000098', 'x');`],
   ['Sin registro asistido: la base ya no tiene sus columnas, la tabla de avisos por teléfono, sus funciones ni su parámetro', 'ok', null, `DO $$ BEGIN
      ASSERT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'apd'
                          AND ((table_name = 'solicitante' AND column_name IN ('registro_asistido_por', 'registro_asistido_en', 'activada_en'))

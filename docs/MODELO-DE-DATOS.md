@@ -29,6 +29,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`examen`](#examen) — Calificación del examen final: la captura el instructor o llega del sistema de examen en línea. Sólo se admite con la asistencia mínima, y una vez registrada no se modifica (el resultado es inapelable).
 - [`material_estudio`](#material_estudio) — Documentos de la Secretaría para preparar el examen (decisión 2026-10-18, Liber): los sube el personal y, publicados, los ve cualquiera en «Material de estudio», sin cuenta. El examen es a libro cerrado: se estudian antes. El archivo vive en el almacén; aquí sólo su clave. Una carga nueva del mismo documento no borra la anterior: la marca como no vigente.
 - [`folio_contador`](#folio_contador) — Último número asignado por serie y año. Lo usa sólo la base al asignar folios.
+- [`vaciado`](#vaciado) — Constancia de cada vaciado tras la prueba en el servidor definitivo (db/apd/vaciar-tras-prueba.sql): cuándo, quién y qué se borró. No va en la bitácora, que sólo guarda la operación real. La cuenta del servicio no la lee ni la escribe (decisión de Liber del 13/12/2026: sin bandera de dato de prueba, D1-06).
 
 ## parametro
 
@@ -152,7 +153,6 @@ Catálogo de instituciones de adscripción: empresas, consultorías o particular
 | `nombre` | `text` | Sí | Nombre oficial |
 | `nombre_normalizado` | `text` | Sí | Nombre sin acentos, en minúsculas y sin espacios dobles; lo calcula la base y evita duplicados como «CFE» y «C.F.E.» |
 | `activa` | `boolean` | Sí | Si aparece al solicitar (por omisión: `true`) |
-| `es_ficticio` | `boolean` | Sí | Dato de prueba (por omisión: `false`) |
 
 Restricciones e índices:
 
@@ -172,7 +172,6 @@ Catálogo de carreras para la pregunta «¿Qué carrera estudiaste?». No hay ca
 | `nombre_normalizado` | `text` | Sí | Nombre sin acentos, en minúsculas y sin puntuación; lo calcula la base y evita duplicados |
 | `grupo` | `text` | No | principal, afin, disciplina_afin o no_afin; vacío mientras la Secretaría no la clasifica |
 | `activa` | `boolean` | Sí | Si aparece en la lista al solicitar (por omisión: `true`) |
-| `es_ficticio` | `boolean` | Sí | Dato de prueba (por omisión: `false`) |
 
 Restricciones e índices:
 
@@ -202,7 +201,6 @@ Cuenta de la persona solicitante. Una por CURP, con su fotografía de frente (ap
 | `bloqueo_motivo` | `text` | No | identidad: en su cita de cotejo no era la persona de la fotografía ni de la identificación; la cuenta queda bloqueada sin fecha de fin hasta que la Dirección lo aclare (decisión 2026-10-17, Liber). Lo pone la base |
 | `debe_cambiar_contrasena` | `boolean` | Sí | Tiene una contraseña temporal de un solo uso (por omisión: `false`) |
 | `creada_en` | `timestamptz` | Sí | Alta de la cuenta (por omisión: `now()`) |
-| `es_ficticio` | `boolean` | Sí | Dato de prueba (por omisión: `false`) |
 
 Restricciones e índices:
 
@@ -293,7 +291,6 @@ Padrón de acreditaciones emitidas, del sistema o migradas de Kobo o papel. Su e
 | `cancelada_por` | `text` | No | Cuenta del personal que la canceló (acceso), con perfil instructor o directivo (parámetro perfiles_cancelan_acreditacion). La pone la base |
 | `origen` | `text` | Sí | sistema, kobo o papel (por omisión: `'sistema'`) |
 | `folio_origen` | `text` | No | Folio en el sistema de origen, para las migradas |
-| `es_ficticio` | `boolean` | Sí | Dato de prueba (por omisión: `false`) |
 
 Restricciones e índices:
 
@@ -336,7 +333,6 @@ Reposición de la credencial de una acreditación vigente por pérdida o robo (P
 | `factura_folio_fiscal` | `text` | No | Folio fiscal (UUID) de la factura; no se repite con el de otra reposición ni el de una solicitud |
 | `repuesta_en` | `date` | No | Entrega de la credencial repuesta (Ciudad de México). Lo pone la base |
 | `repuesta_por` | `text` | No | Cuenta del personal que la entregó. Lo pone la base |
-| `es_ficticio` | `boolean` | Sí | Dato de prueba (por omisión: `false`) |
 
 Restricciones e índices:
 
@@ -392,7 +388,6 @@ Un trámite: una persona, un curso. El expediente físico es de la persona (apd.
 | `motivo_cierre` | `text` | No | Motivo de cancelación, conclusión sin atender (también «Se agotaron las oportunidades de corrección», 25/10/2026) o rechazo |
 | `folio_origen` | `text` | No | Folio en Kobo, para las migradas |
 | `creada_en` | `timestamptz` | Sí | Alta (por omisión: `now()`) |
-| `es_ficticio` | `boolean` | Sí | Dato de prueba (por omisión: `false`) |
 
 Restricciones e índices:
 
@@ -537,7 +532,6 @@ Grupo de un curso. Copia del curso, al crearse, los cupos, la duración, la asis
 | `estado_desde` | `timestamptz` | Sí | Desde cuándo; lo pone la base (por omisión: `now()`) |
 | `motivo_cancelacion` | `text` | No | Obligatorio al cancelar |
 | `creado_en` | `timestamptz` | Sí | Alta (por omisión: `now()`) |
-| `es_ficticio` | `boolean` | Sí | Dato de prueba (por omisión: `false`) |
 
 Restricciones e índices:
 
@@ -674,6 +668,22 @@ Restricciones e índices:
 Restricciones e índices:
 
 - `CONSTRAINT folio_contador_pk PRIMARY KEY (serie, anio)`
+
+## vaciado
+
+Constancia de cada vaciado tras la prueba en el servidor definitivo (db/apd/vaciar-tras-prueba.sql): cuándo, quién y qué se borró. No va en la bitácora, que sólo guarda la operación real. La cuenta del servicio no la lee ni la escribe (decisión de Liber del 13/12/2026: sin bandera de dato de prueba, D1-06).
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | `uuid` | Sí | Identificador interno (por omisión: `gen_random_uuid()`) |
+| `hecho_en` | `timestamptz` | Sí | Cuándo se vació (por omisión: `now()`) |
+| `hecho_por` | `text` | Sí | Cuenta de la base que corrió el guion (por omisión: `current_user`) |
+| `registros` | `jsonb` | Sí | Renglones borrados por tabla |
+| `renglones_bitacora` | `integer` | Sí | Renglones de la bitácora borrados (sólo los de la operación) |
+
+Restricciones e índices:
+
+- `CONSTRAINT vaciado_pk PRIMARY KEY (id)`
 
 ## Llaves entre tablas que se agregan al final
 
