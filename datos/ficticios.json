@@ -8382,6 +8382,26 @@
    "actualizado_por": ""
   },
   {
+   "tema": "sede_informes",
+   "tipo": "texto",
+   "clave": "credencial_firmante_cargo",
+   "nivel": "B",
+   "valor": "[pendiente]",
+   "nombre": "Cargo de quien firma la credencial",
+   "descripcion": "Cargo de quien firma las credenciales, como se imprime debajo de la firma (NADF-001-RNAT-2015, numeral 5.5, inciso f). Cambia con la persona: se actualiza junto con el nombre.",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "sede_informes",
+   "tipo": "texto",
+   "clave": "credencial_firmante_nombre",
+   "nivel": "B",
+   "valor": "[pendiente]",
+   "nombre": "Nombre de quien firma la credencial",
+   "descripcion": "Nombre de la persona servidora pública que firma las credenciales. La NADF-001-RNAT-2015, numeral 5.5, inciso f), pide el nombre y la firma de la persona titular de la Secretaría; si firma otra persona (Liber, 13/12/2026: la Dirección de Infraestructura Verde), el fundamento debe citar el acuerdo que le delega la facultad. Cada credencial guarda el nombre con que se emitió.",
+   "actualizado_por": ""
+  },
+  {
    "tema": "grupos",
    "tipo": "entero",
    "clave": "cupo_ajuste_maximo",
