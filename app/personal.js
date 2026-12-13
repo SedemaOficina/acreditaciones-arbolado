@@ -1,0 +1,725 @@
+/* =========================================================
+   personal.js · Lo común de las pantallas del personal de la Secretaría (etapa 2)
+
+   A las personas del personal se les habla de usted (decisión 2026-10-16).
+
+   ACCESO SIMULADO: en la versión de prueba no hay cuentas del personal. Las
+   pantallas entran con un perfil ficticio: «revisión y cotejo» (la misma
+   persona revisa en línea, atiende las citas de cotejo, arma los grupos y sube
+   el material de estudio; decisión 2026-10-17, P27 y P92), «instructor»
+   (asistencia y examen, INSTRUCTORA) o «capacitación» (el área de Instructores y
+   Capacitación: asigna la persona instructora y confirma los grupos; ajustes del
+   equipo, 25/10/2026). Los perfiles de emisión y consulta se simulan cuando
+   existan sus pantallas. En la etapa 3 lo sustituye el acceso del SIA.
+
+   Las decisiones que se registran en una prueba sólo se recuerdan en este
+   navegador (localStorage, con las claves de APD_ARCHIVOS_PRUEBA.CLAVES):
+   revisiones («apd.personal.revisiones») y citas de cotejo atendidas
+   («apd.personal.cotejos»), una lista por folio, en orden; grupos y asistencia
+   («apd.personal.grupos», una lista de eventos); el pase de lista y los
+   exámenes los guarda el servidor simulado (app/examen-servidor.js).
+   APD.cargar las aplica a los datos (app/archivos-prueba.js, mezcla).
+   ========================================================= */
+(function (global) {
+  'use strict';
+  const { el, estado } = APD;
+  const A = global.APD_ARCHIVOS_PRUEBA;
+  const CLAVE = A.CLAVES.revisiones;
+  const COTEJOS = A.CLAVES.cotejos;
+
+  /* Perfil ficticio de quien revisa y coteja (no es una persona real) */
+  const REVISORA = { usuario: 'revision.prueba', nombre: 'María Ejemplo Revisora', perfil: 'Revisión y cotejo' };
+  /* La sesión del personal (auditoría «intentar romperlo», bloque 2, F1 1): en la prueba no hay cuentas del personal, el
+     perfil es fijo y no cambia en otra pestaña, así que no hay sesión que comprobar al guardar. En la etapa 3 cada
+     guardado del personal lleva el usuario del SIA con que se abrió la pantalla y la API lo compara con la sesión (409). */
+
+  /* Plazos de la bandeja: días de espera desde que la solicitud llegó a revisión.
+     Pendiente (P02): los fija la Dirección; mientras, estos valores de prueba. */
+  const UMBRAL = { ambar: 3, rojo: 10 };
+
+  /* Cada folio guarda su lista de revisiones (una solicitud puede revisarse varias veces: reenvíos, regreso del cotejo).
+     Lo guardado antes de 0.27 era una sola revisión por folio: se lee como lista de una. */
+  /* La última revisión APLICADA de cada folio, de las registradas en esta prueba: { texto, resultado, en }. Lo guardado que
+     la base habría rechazado (dos pestañas: otra revisión ya se registró) no cuenta (auditoría «intentar romperlo», F2 M1:
+     la bandeja y «Ya registró la revisión…» enseñaban una revisión que no se aplicó). */
+  function revisiones(datos) {
+    const folioDe = Object.fromEntries(datos.solicitud.map((s) => [s.id, s.folio]));
+    const r = {};
+    for (const x of datos.revision.filter((y) => y.de_prueba && y.registrada_en).sort((a, b) => String(a.registrada_en).localeCompare(String(b.registrada_en)))) {
+      if (folioDe[x.solicitud_id]) r[folioDe[x.solicitud_id]] = { texto: x.texto, resultado: x.resultado, en: x.registrada_en };
+    }
+    return r;
+  }
+  function agrega(clave, folio, registro) {
+    const t = A.listaPorFolio(clave);
+    t[folio] = (t[folio] || []).concat([registro]);
+    try { global.localStorage.setItem(clave, JSON.stringify(t)); return true; } catch (e) { return false; }
+  }
+  /* Retira un registro que la base no habría aplicado (se reconoce por su hora real «en») */
+  function retira(clave, folio, en) {
+    const t = A.listaPorFolio(clave);
+    if (!t[folio]) return;
+    t[folio] = t[folio].filter((x) => x.en !== en);
+    if (!t[folio].length) delete t[folio];
+    try { global.localStorage.setItem(clave, JSON.stringify(t)); } catch (e) { /* sin almacenamiento: la mezcla lo ignora */ }
+  }
+  function guardaRevision(folio, registro) { return agrega(CLAVE, folio, registro); }
+  /* Citas de cotejo atendidas en la prueba: { resultado, datos, en, cita_en, desde, pausa_real, atendio } por folio */
+  function guardaCotejo(folio, registro) { return agrega(COTEJOS, folio, registro); }
+  const retiraRevision = (folio, en) => retira(CLAVE, folio, en);
+  const retiraCotejo = (folio, en) => retira(COTEJOS, folio, en);
+
+  /* Días naturales entre dos fechas ISO, en hora de la Ciudad de México */
+  function dias(desde, hasta) {
+    const d = (iso) => new Date(`${String(iso).slice(0, 10)}T12:00:00-06:00`);
+    /* Una fecha sin hora («2026-10-01») ya es el día de la Ciudad: new Date() la leería como medianoche UTC y la
+       recorrería al día anterior (auditoría 2026-12-12, B2-01: «Grupos» contaba un día menos de espera) */
+    const local = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(String(iso)) ? String(iso)
+      : new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }));
+    return Math.round((d(local(hasta)) - d(local(desde))) / 86400000);
+  }
+  /* Días de espera, nunca negativos: en la prueba, lo enviado en este navegador lleva la fecha real, que puede ser
+     posterior a la fecha simulada (se veía «-1 días») */
+  function espera(desde, corte) {
+    const n = Math.max(0, dias(desde, corte));
+    /* Desde UMBRAL.rojo días, atrasada (decisión 3 a de Liber, auditoría 2026-10-20, C6-04): la etiqueta de «te toca
+       actuar» en rojo con «N días · atrasada», no la de «cerrado sin éxito» (APD.estado y [data-plazo] en app/apd.css) */
+    const atrasada = n >= UMBRAL.rojo;
+    return { n, atrasada, texto: n === 0 ? 'Hoy' : n === 1 ? '1 día' : `${n} días${atrasada ? ' · atrasada' : ''}`, tono: n >= UMBRAL.ambar ? 'pend' : '' };
+  }
+  const ORDINAL = ['', '1.ª', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª'];
+  function vuelta(datos, s) {
+    const n = datos.revision.filter((r) => r.solicitud_id === s.id).length + 1;
+    return { n, texto: n > 1 ? `${ORDINAL[n] || n + '.ª'} (reenviada)` : '1.ª' };
+  }
+  /* Documentos cargados de nuevo desde la última revisión: lo que la persona corrigió */
+  function corregidos(datos, s) {
+    const ult = datos.revision.filter((r) => r.solicitud_id === s.id).map((r) => r.revisada_en).sort().pop();
+    if (!ult) return [];
+    return datos.documento.filter((d) => d.solicitud_id === s.id && d.vigente && d.cargado_en > ult);
+  }
+  /* Lo que conviene revisar con atención */
+  function senales(datos, s) {
+    const lista = [];
+    if (s.perfil_academico === 'por_clasificar') lista.push(['Carrera por clasificar', 'pend']);
+    if (s.perfil_academico === 'no_cumple') lista.push(['Podría no cumplir el perfil', 'pend']);
+    const c = corregidos(datos, s).length;
+    if (c) lista.push([c === 1 ? '1 documento corregido' : `${c} documentos corregidos`, '']);
+    if (datos.documento.some((d) => d.solicitud_id === s.id && d.vigente && d.blob)) lista.push(['Archivos cargados en este navegador', 'ok']);
+    return lista;
+  }
+
+  /* ----- Citas de cotejo (decisiones 2026-10-17) -----
+     Las por atender son las solicitudes validadas con su cita; una cita en pausa espera el documento correcto que la
+     persona carga el mismo día. Las ya atendidas quedan como registro de la cita (apd.cita), con lo que pasó. */
+  const SITUACION = {
+    // Familias de etiqueta (propuesta «Avisos y confirmaciones», 2026-10-17): pend = le toca a usted, marcha = le toca a
+    // otra parte, ok = logro, error = cerrada sin acreditación
+    pendiente: { texto: 'Por atender', tono: 'pend' },
+    en_pausa: { texto: 'En pausa · esperando el documento', tono: 'marcha' },
+    documento_nuevo: { texto: 'Documento cargado · retomar', tono: 'pend' },
+    // Días anteriores que nadie registró (auditoría de tareas, A3 y M6)
+    sin_registrar: { texto: 'Sin registrar · el día ya pasó', tono: 'pend' },
+    pausa_vencida: { texto: 'Pausa vencida · regresa con observaciones', tono: 'cerrado' },
+    atendida: { texto: 'Atendida', tono: 'ok' },
+    no_se_presento: { texto: 'No se presentó · cita nueva', tono: 'pend' },
+    cerrada: { texto: 'No se presentó · solicitud cerrada', tono: 'error' },
+    sin_pago: { texto: 'Sin pago · cita nueva', tono: 'pend' },
+    con_observaciones: { texto: 'Regresó con observaciones', tono: 'marcha' },
+    no_es_la_persona: { texto: 'No era la persona · cuenta bloqueada', tono: 'error' },
+    // La solicitud se canceló con la cita abierta: la base la cierra así (decisión 8, 2026-10-19)
+    cancelada: { texto: 'Cancelada', tono: 'error' }
+  };
+  /* Documentos que la persona cargó después de que su cita quedó en pausa */
+  function cargadosEnPausa(datos, s) {
+    const pausa = s.cotejo_pausa;
+    if (!pausa) return [];
+    return datos.documento.filter((d) => d.solicitud_id === s.id && d.vigente && pausa.docs.includes(d.requisito) && APD.cargadoTras(d, pausa));
+  }
+  /* Todas las citas (apd.cita): las abiertas se atienden; las cerradas quedan como registro de su día */
+  function citas(datos) {
+    const persona = Object.fromEntries(datos.solicitante.map((p) => [p.id, p]));
+    const porId = Object.fromEntries(datos.solicitud.map((s) => [s.id, s]));
+    const lista = [];
+    for (const c of datos.cita || []) {
+      const s = porId[c.solicitud_id];
+      if (!s) continue;
+      const p = persona[s.solicitante_id];
+      const abierta = ['pendiente', 'en_pausa'].includes(c.resultado);
+      // Una cita abierta sólo se atiende con la solicitud validada y la cuenta activa
+      if (abierta && (s.estado !== 'validada_en_linea' || !p || p.estado === 'bloqueada')) continue;
+      // Una cita abierta de un día que ya pasó: si nadie registró nada, queda «sin registrar» (sin eso la persona no
+      // recibe cita nueva ni cuenta su inasistencia); una pausa sólo dura el día de la cita (la base la rechaza después)
+      const atrasada = abierta && diaDe(c.programada_en) < APD.hoy(datos);
+      const situacion = atrasada ? (c.resultado === 'en_pausa' ? 'pausa_vencida' : 'sin_registrar')
+        : c.resultado === 'en_pausa' ? (cargadosEnPausa(datos, s).length ? 'documento_nuevo' : 'en_pausa')
+          : c.resultado === 'no_se_presento' && (c.cierra || (s.estado === 'concluida_sin_atender' && s.estado_desde <= (c.atendida_en || ''))) ? 'cerrada'
+            : c.resultado;
+      lista.push({ s, p, en: c.programada_en, situacion, cita: c, pendiente: abierta && situacion !== 'pausa_vencida', atrasada });
+    }
+    return lista.sort((a, b) => String(a.en).localeCompare(String(b.en)) || Number(b.pendiente) - Number(a.pendiente));
+  }
+  /* Citas por atender ese día y a esa hora: se muestran al fijar una cita (auditoría de tareas, M5). El cupo por
+     horario lo define el área (P69); mientras, se dice cuántas hay. */
+  function cargaCitas(datos, dia, hora) {
+    const abiertas = citas(datos).filter((c) => c.pendiente && diaDe(c.en) === dia);
+    return { dia: abiertas.length, hora: hora ? abiertas.filter((c) => horaDe(c.en) === hora).length : null };
+  }
+  function pintaCargaCitas(datos, caja) {
+    const f = document.getElementById('cita_fecha');
+    const h = document.getElementById('cita_hora');
+    const pinta = () => {
+      // La fecha se escribe día/mes/año (campo «fecha-dma» del estándar, D9): se lleva a AAAA-MM-DD
+      const V = global.FORMKIT_VALIDACIONES;
+      const dia = (V && V.isoDeDma && V.isoDeDma(f.value)) || f.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) { caja.hidden = true; return; }
+      const n = cargaCitas(datos, dia, h.value);
+      caja.textContent = `Ese día ya hay ${n.dia === 1 ? '1 cita' : `${n.dia} citas`}${h.value ? `; ${n.hora} a las ${h.value}` : ''}.`;
+      caja.hidden = false;
+    };
+    f.addEventListener('input', pinta);
+    f.addEventListener('change', pinta);
+    h.addEventListener('change', pinta);
+    pinta();
+  }
+  /* Las citas de cotejo son de lunes a viernes (sesión de trabajo del 23/10/2026, P150; la base: cita_en_fin_de_semana). El
+     calendario del navegador no deja quitar sábados y domingos: un día así se dice junto al campo al elegirlo o escribirlo,
+     y al guardar se rechaza con su error. Devuelve el motivo para un día AAAA-MM-DD, o null. */
+  const CITA_FIN_DE_SEMANA = 'Las citas de cotejo son de lunes a viernes: elija otro día.';
+  const motivoDiaCita = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') && !APD.esHabil(iso) ? CITA_FIN_DE_SEMANA : null);
+  function vigilaDiaCita(form) {
+    const f = document.getElementById('cita_fecha');
+    if (!f || !form) return;
+    const revisa = () => {
+      const V = global.FORMKIT_VALIDACIONES;
+      const m = motivoDiaCita((V && V.isoDeDma && V.isoDeDma(f.value)) || '');
+      if (m) global.FormKit.marcaError('cita_fecha', m);
+    };
+    // Después de las validaciones del estándar (que se registraron antes, al iniciar el formulario)
+    for (const ev of ['change', 'focusout', 'input']) form.addEventListener(ev, (e) => { if (e.target === f) revisa(); });
+  }
+  /* Día de una cita (AAAA-MM-DD) y su hora (HH:MM), en hora de la Ciudad de México */
+  const diaDe = APD.diaDe;
+  const horaDe = APD.hora;
+  /* Número de expediente que se abriría hoy: consecutivo por año y sin huecos, como apd.asignar_expediente.
+     Formato provisional EXP-AAAA-NNNN. */
+  function siguienteExpediente(datos) {
+    const anio = String(datos.fecha_corte).slice(0, 4);
+    const n = datos.solicitante.map((p) => String(p.numero_expediente || '').match(new RegExp(`^EXP-${anio}-(\\d+)$`)))
+      .filter(Boolean).map((m) => Number(m[1]));
+    return `EXP-${anio}-${String((n.length ? Math.max(...n) : 0) + 1).padStart(4, '0')}`;
+  }
+
+  /* Solicitudes por revisar, en el orden de la bandeja: lo enviado en este navegador primero (para encontrarlo), luego
+     de la que más espera a la más reciente. La usan la bandeja y «Revisar la siguiente». */
+  function porRevisar(datos) {
+    return datos.solicitud.filter((s) => s.estado === 'enviada')
+      .sort((a, b) => Number(Boolean(b.de_prueba)) - Number(Boolean(a.de_prueba)) || a.estado_desde.localeCompare(b.estado_desde));
+  }
+
+  /* ----- Grupos (maqueta aprobada y decisiones del 2026-10-17) -----
+     La espera de cada curso, los grupos y su situación. Los arma el perfil «revisión y cotejo» (23/10, P92), que ya no
+     elige instructor; la persona instructora la asigna y el grupo lo confirma el área de Instructores y Capacitación
+     (perfil «capacitación», ajustes del equipo del 25/10/2026). Lo hecho en la prueba se guarda en «apd.personal.grupos»
+     (una lista de eventos, en orden) y APD.cargar lo aplica como la base (app/archivos-prueba.js, aplicaGrupos). */
+  const GRUPOS = A.CLAVES.grupos;
+  /* Instructores ficticios (cuentas del acceso del SIA en la etapa 3, perfil «instructor», P27). Son los mismos de las
+     listas cerradas de grupo.html y grupos.html, que se quedan en el HTML porque de ahí sale el esquema con que el
+     servidor valida (esquema-desde-html del estándar); probar-sitio comprueba que coinciden (auditoría 2026-10-19,
+     R4-08). Las horas de entrada sólo están en esas listas. */
+  const INSTRUCTORES = [
+    { usuario: 'instructor.ficticio', nombre: 'Laura Ejemplo Instructora' },
+    { usuario: 'instructor2.ficticio', nombre: 'Instructor Ejemplo Dos' }
+  ];
+  const INSTRUCTORA = Object.assign({ perfil: 'Instructor' }, INSTRUCTORES[0]);
+  /* Perfil ficticio de la administración del sistema (perfil «administración» del acceso del SIA, P27): ya no cancela
+     acreditaciones (P201, decisión de Liber del 26/10/2026); sigue en perfiles_asignan_instructor. No es una persona real. */
+  const DIRECTORA = { usuario: 'administracion.prueba', nombre: 'Alberto Ejemplo Administrador', perfil: 'Administración del sistema' };
+  /* Perfil ficticio «Directivo» (P201, decisión de Liber del 26/10/2026; perfil «directivo» del acceso del SIA, P27),
+     distinto de la administración del sistema: consulta «Acreditaciones» (lista y ficha) y cancela una acreditación con los
+     instructores (parámetro perfiles_cancelan_acreditacion). No atiende reposiciones. No es una persona real. */
+  const DIRECTIVO = { usuario: 'directivo.ficticio', nombre: 'Rosa Ejemplo Directiva', perfil: 'Directivo' };
+  /* Perfil ficticio del área de Instructores y Capacitación (perfil «capacitación» del acceso del SIA, P27; ajustes del
+     equipo, 25/10/2026): asigna o cambia la persona instructora de un grupo y lo confirma. No es una persona real. */
+  const CAPACITACION = { usuario: 'capacitacion.prueba', nombre: 'Patricia Ejemplo Capacitadora', perfil: 'Capacitación' };
+  /* El perfil con que entra una pantalla del personal en la prueba (?perfil=, lo pone el menú de pruebas): revisión y
+     cotejo, instructor, capacitación, directivo o administración. En la etapa 3 lo da el acceso del SIA. */
+  const PERFILES = { revision_cotejo: REVISORA, instructor: INSTRUCTORA, capacitacion: CAPACITACION, directivo: DIRECTIVO, administracion: DIRECTORA };
+  /* ¿Sólo consulta las reposiciones de credencial (no revisa el acta ni entrega)? El directivo (P201) */
+  const soloConsultaReposicion = (perfil) => perfil === 'directivo';
+  /* ¿Ve los grupos sólo para consultarlos, sin crearlos, cambiarlos, confirmarlos ni inscribir? Los perfiles del parámetro
+     perfiles_grupos_solo_lectura: el directivo (respuesta de Liber del 26/10/2026; la base: grupos_solo_lectura) */
+  const gruposSoloLectura = (datos, perfil) => String((datos && APD.parametroTexto(datos, 'perfiles_grupos_solo_lectura')) || 'directivo')
+    .split(',').map((x) => x.trim()).includes(perfil);
+  function perfilDePrueba(predeterminado) {
+    const p = new URLSearchParams(global.location.search).get('perfil');
+    return PERFILES[p] ? p : predeterminado || 'revision_cotejo';
+  }
+  const quienEs = (perfil) => PERFILES[perfil] || REVISORA;
+  /* ¿Ese perfil asigna la persona instructora y confirma grupos? (parámetro perfiles_asignan_instructor) */
+  const asignaInstructor = (datos, perfil) => APD.perfilesAsignan(datos).includes(perfil);
+  /* La dirección de la ficha de un grupo con el perfil de la prueba (el de revisión y cotejo no la lleva) */
+  const fichaGrupo = (folio, perfil) => `grupo.html?folio=${encodeURIComponent(folio)}${perfil && perfil !== 'revision_cotejo' ? `&perfil=${perfil}` : ''}`;
+  /* El nombre de una cuenta del personal (las ficticias de la prueba); si no es de ellas, la cuenta tal cual */
+  const nombreDeCuenta = (u) => ([REVISORA, DIRECTORA, DIRECTIVO, CAPACITACION].find((x) => x.usuario === u) || {}).nombre || nombreInstructor(u);
+  const nombreInstructor = (u) => (INSTRUCTORES.find((i) => i.usuario === u) || {}).nombre || u || '';
+  /* Cada evento lleva su uid, para retirarlo si la base no lo habría aplicado */
+  const uid = () => (global.crypto && global.crypto.randomUUID ? global.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  function guardaGrupo(evento) {
+    const lista = A.eventosGrupos().concat([Object.assign({ en: new Date().toISOString(), uid: uid() }, evento)]);
+    try { global.localStorage.setItem(GRUPOS, JSON.stringify(lista)); return Promise.resolve(lista[lista.length - 1]); } catch (e) { return Promise.reject(new Error('almacenamiento')); }
+  }
+  function retiraGrupo(uids) {
+    const quita = new Set(uids);
+    try { global.localStorage.setItem(GRUPOS, JSON.stringify(A.eventosGrupos().filter((e) => !quita.has(e.uid)))); } catch (e) { /* sin almacenamiento: la mezcla lo ignora */ }
+  }
+  /* Guarda eventos de grupos como lo haría la API, en una sola operación (auditoría «intentar romperlo», bloque 2):
+       1. vuelve a leer lo guardado más reciente y, si el cambio ya no procede, no guarda (antes(datos) → motivo o null);
+       2. guarda los eventos, con lo que se calcule en ese momento (eventos(datos) → lista; el folio de un grupo nuevo, por
+          ejemplo, con lo guardado de ahora y no con lo de cuando se abrió la página);
+       3. vuelve a leer y comprueba que se aplicó (comprueba(despues, antes) → motivo o null); si no, retira los eventos
+          (la base no habría guardado nada) y rechaza con el motivo.
+     Resuelve con { datos: despues, antes, eventos }. Los motivos van de usted y sin punto final: «el grupo tiene 4
+     personas y el mínimo es 5». */
+  function guardaGrupoComprobado({ antes, eventos, comprueba }) {
+    return APD.cargar().then((d1) => {
+      const motivo = antes ? antes(d1) : null;
+      if (motivo) return Promise.reject(Object.assign(new Error(motivo), { motivo }));
+      const lista = [].concat(eventos(d1)).filter(Boolean);
+      return lista.reduce((p, e) => p.then((hechos) => guardaGrupo(e).then((x) => hechos.concat([x]))), Promise.resolve([]))
+        .then((hechos) => APD.cargar().then((d2) => {
+          const falla = comprueba ? comprueba(d2, d1, hechos) : null;
+          if (falla) { retiraGrupo(hechos.map((x) => x.uid)); return Promise.reject(Object.assign(new Error(falla), { motivo: falla })); }
+          return { datos: d2, antes: d1, eventos: hechos };
+        }));
+    });
+  }
+  /* Por qué la base no confirmaría el grupo ahora (apd.grupo_cambio: estado, cupo_minimo, anticipacion, datos), o null */
+  function razonNoConfirma(datos, g, fechaInicio) {
+    if (!g) return 'el grupo ya no existe';
+    const x = grupo(datos, g);
+    if (g.estado !== 'en_integracion') return `el grupo ya está «${x.situacion.texto}»`;
+    if (x.n < g.cupo_minimo) return `el grupo tiene ${APD.plural(x.n, 'persona', 'personas')} y el mínimo es ${g.cupo_minimo}`;
+    if (fechaInicio && fechaInicio < primerDiaPosible(datos)) return `el curso debe empezar al menos ${APD.parametro(datos, 'dias_anticipacion_grupo') || 7} días después de confirmarlo`;
+    // Sábados y domingos sin curso y como máximo 2 grupos al mismo tiempo (sesión de trabajo del 23/10/2026)
+    const r = fechaInicio ? razonNoInicio(datos, g.tipo_acreditacion, g.modalidad, fechaInicio, g.id) : null;
+    if (r && ['fin_de_semana', 'simultaneos'].includes(r.clave)) return `el ${APD.fechaCorta(fechaInicio)} no se puede: ${r.texto}`;
+    return null;
+  }
+
+  const CURSOS = [['poda', 'nueva'], ['poda', 'renovacion'], ['dictaminador', 'nueva'], ['dictaminador', 'renovacion']];
+  const claveCurso = (t, m) => `${t}-${m}`;
+  const deClave = (k) => CURSOS.find(([t, m]) => claveCurso(t, m) === k) || null;
+  const INTEGRACION = { especifico: 'De una organización', combinado: 'Combinado' };
+
+  /* Adscripción con la que se envió la solicitud (copia de la de la cuenta) */
+  function organizacionDe(datos, s) {
+    if (!s.organizacion_id) return s.adscripcion && s.adscripcion !== 'independiente' && s.organizacion_nombre ? s.organizacion_nombre : 'Independiente';
+    const o = datos.organizacion.find((x) => x.id === s.organizacion_id);
+    return o ? o.nombre : s.organizacion_nombre || 'Independiente';
+  }
+
+  /* Personas en espera de grupo de un curso: de la que más espera a la más reciente; desde dias_alerta_espera días es
+     prioritaria (15 desde la sesión de trabajo del 23/10/2026, P143: la Secretaría asigna grupo en 15 días si se completa
+     el cupo mínimo; antes 31). En renovación, por la fecha en que vence su acreditación (decisión 2026-10-14). Cada una
+     dice si su institución es de gobierno local o federal: sólo ésas se agrupan en bloque (bloquesEspera). */
+  function enEspera(datos, tipo, modalidad) {
+    const hoy = APD.hoy(datos);
+    const alerta = APD.parametro(datos, 'dias_alerta_espera') || 15;
+    const tipoOrg = Object.fromEntries((datos.organizacion || []).map((o) => [o.id, o.tipo]));
+    const persona = Object.fromEntries(datos.solicitante.map((p) => [p.id, p]));
+    const lista = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === tipo && s.modalidad === modalidad).map((s) => {
+      const desde = s.lista_para_curso_en || s.estado_desde;
+      const n = Math.max(0, dias(desde, hoy));
+      const ant = s.acreditacion_anterior_id ? datos.acreditacion.find((a) => a.id === s.acreditacion_anterior_id) : null;
+      const vence = ant ? ant.vence_en : null;
+      return { s, p: persona[s.solicitante_id] || {}, organizacion: organizacionDe(datos, s), desde, dias: n, prioritaria: n >= alerta,
+        vence, vencida: vence ? vence < hoy : false, gobierno: esGobierno(tipoOrg[s.organizacion_id]) };
+    });
+    return lista.sort((a, b) => (modalidad === 'renovacion' && a.vence && b.vence ? a.vence.localeCompare(b.vence) : 0)
+      || String(a.desde).localeCompare(String(b.desde)) || a.s.folio.localeCompare(b.s.folio));
+  }
+
+  /* Gobierno local (dependencias de la Ciudad de México y alcaldías) o federal: el tipo de la institución en el catálogo
+     (apd.es_gobierno). Sólo éstas se agrupan en bloque en la espera (sesión de trabajo del 23/10/2026). */
+  const esGobierno = (tipo) => ['dependencia_cdmx', 'alcaldia', 'dependencia_federal'].includes(tipo);
+
+  /* Un grupo con su curso, sus personas y su situación */
+  const SITUACION_GRUPO = {
+    en_integracion: { texto: 'Por confirmar', tono: 'pend' },
+    confirmado: { texto: 'Confirmado', tono: 'ok' },
+    en_curso: { texto: 'En curso', tono: 'marcha' },
+    concluido: { texto: 'Concluido', tono: 'cerrado' },
+    cancelado: { texto: 'Cancelado', tono: 'cerrado' }
+  };
+  /* La situación de un grupo confirmado o en curso según la fecha: una sola cuenta para «Grupos», «Capacitación» y la
+     ficha del grupo (auditoría 2026-12-12, B2-02). Mientras nadie pase los grupos a «en curso» ni a «concluido» (P124),
+     las fechas mandan sobre el estado guardado:
+     · en curso, dentro de sus fechas: «En curso · día 2 de 5» o «En curso · día 5 de 5 · examen hoy»;
+     · en curso, después del último día: «Terminó el 09/10/2026 · falta cerrarlo» (antes seguía «día 5 de 5»);
+     · confirmado, el primer día: «Confirmado · empieza hoy» (cada pantalla decía algo distinto);
+     · confirmado, después del primer día: «Confirmado · no inició». */
+  function situacionPorFecha(datos, g, c, sit, hoy, ultimo) {
+    const base = { dia: null, texto: sit.texto, tono: sit.tono };
+    if (!g.fecha_inicio || !c) return base;
+    if (g.estado === 'en_curso') {
+      if (hoy > ultimo) return { dia: null, texto: `Terminó el ${APD.fechaCorta(ultimo)} · falta cerrarlo`, tono: 'pend' };
+      const d = diaDelCurso(datos, g);
+      return d ? { dia: d.n, texto: `${sit.texto} · ${d.texto.charAt(0).toLocaleLowerCase('es-MX')}${d.texto.slice(1)}`, tono: sit.tono } : base;
+    }
+    if (g.estado === 'confirmado') {
+      if (hoy === g.fecha_inicio) return { dia: null, texto: `${sit.texto} · empieza hoy`, tono: sit.tono };
+      if (hoy > g.fecha_inicio) return { dia: null, texto: `${sit.texto} · no inició`, tono: 'pend' };
+    }
+    return base;
+  }
+  function grupo(datos, g) {
+    const c = APD.cursoDelGrupo(datos, g);
+    const inscritas = datos.inscripcion.filter((i) => i.grupo_id === g.id && i.activa);
+    const hoy = APD.hoy(datos);
+    const ultimo = g.fecha_inicio && c ? APD.sumaDias(g.fecha_inicio, c.dias_duracion - 1) : null;
+    const sit = SITUACION_GRUPO[g.estado] || { texto: g.estado, tono: '' };
+    const { dia, texto, tono } = situacionPorFecha(datos, g, c, sit, hoy, ultimo);
+    // Recibe personas en integración o, confirmado, hasta el día anterior al inicio, sin pasar del máximo
+    const recibe = (g.estado === 'en_integracion' || (g.estado === 'confirmado' && hoy < g.fecha_inicio)) && inscritas.length < g.cupo_maximo;
+    const org = g.organizacion_id ? datos.organizacion.find((o) => o.id === g.organizacion_id) : null;
+    return { g, c, inscritas, n: inscritas.length, ultimo, dia, situacion: { texto, tono }, recibe, lugar: g.cupo_maximo - inscritas.length,
+      integracion: g.integracion === 'especifico' ? `${INTEGRACION.especifico} · ${org ? org.nombre : ''}` : INTEGRACION.combinado,
+      nombre: APD.cursoLargo(g.tipo_acreditacion, g.modalidad), calculado: APD.nombreGrupo(g, datos) };
+  }
+  const ORDEN_GRUPO = { en_curso: 0, confirmado: 1, en_integracion: 2, concluido: 3, cancelado: 4 };
+  function grupos(datos) {
+    return datos.grupo.map((g) => grupo(datos, g))
+      .sort((a, b) => ORDEN_GRUPO[a.g.estado] - ORDEN_GRUPO[b.g.estado] || String(b.g.folio).localeCompare(String(a.g.folio)));
+  }
+  /* Folio que la base le daría al siguiente grupo del año (APD-G-AAAA-NNN) */
+  function siguienteFolioGrupo(datos) {
+    const anio = String(APD.hoy(datos)).slice(0, 4);
+    const n = datos.grupo.map((g) => String(g.folio).match(new RegExp(`^APD-G-${anio}-(\\d+)$`))).filter(Boolean).map((m) => Number(m[1]));
+    return `APD-G-${anio}-${String((n.length ? Math.max(...n) : 0) + 1).padStart(3, '0')}`;
+  }
+
+  /* ----- Planear los cursos (propuestas A, B y D aprobadas por Liber el 2026-10-18) -----
+     Lo que comparten «Grupos» (planeador por curso), «Programar un curso» y «Mis grupos de hoy». */
+  /* Lunes de la semana de una fecha (las semanas van de lunes a domingo) */
+  function lunesDe(iso) {
+    const d = new Date(`${String(iso).slice(0, 10)}T12:00:00-06:00`);
+    return APD.sumaDias(String(iso).slice(0, 10), -((d.getUTCDay() + 6) % 7));
+  }
+  /* Primer día en que puede empezar un curso que se confirma hoy: dias_anticipacion_grupo días después (R25) */
+  const primerDiaPosible = (datos) => APD.sumaDias(APD.hoy(datos), APD.parametro(datos, 'dias_anticipacion_grupo') || 7);
+  /* Último día en que puede empezar un curso: meses_tope_inicio_grupo meses después de hoy (12), ese día incluido
+     (decisión 3 de la auditoría del 2026-10-19, Liber: en la pantalla y en la base; parámetro desde la configuración,
+     13/12/2026). En la prueba, «hoy» es la fecha simulada, como en el mínimo. */
+  const mesesTope = (datos) => APD.parametro(datos, 'meses_tope_inicio_grupo') || 12;
+  const ultimoDiaPosible = (datos) => APD.sumaMeses(APD.hoy(datos), mesesTope(datos));
+  /* Los días inhábiles del calendario (apd.dia_inhabil, activos; configuración, 13/12/2026), además de sábado y domingo:
+     [{ fecha, motivo }] por fecha. Sustituye el parámetro dias_inhabiles que P150 dejó previsto y nunca existió. */
+  function inhabilesDe(datos) {
+    return (datos.dia_inhabil || []).filter((x) => x.activo !== false).map((x) => ({ fecha: String(x.fecha).slice(0, 10), motivo: x.motivo || '' }))
+      .sort((a, b) => a.fecha.localeCompare(b.fecha));
+  }
+  const diasInhabiles = (datos) => inhabilesDe(datos).map((x) => x.fecha);
+  /* Los grupos activos (sin los cancelados ni los concluidos) */
+  const ACTIVOS = ['en_integracion', 'confirmado', 'en_curso'];
+  const traslapa = (a1, a2, b1, b2) => a1 <= b2 && b1 <= a2;
+  /* Los grupos que ese instructor da en esas fechas, de cualquier curso */
+  function ocupado(datos, usuario, desde, hasta, exceptoId) {
+    return datos.grupo.filter((g) => g.id !== exceptoId && g.instructor === usuario && ACTIVOS.includes(g.estado)
+      && g.fecha_inicio && traslapa(desde, hasta, g.fecha_inicio, APD.ultimoDia(datos, g)));
+  }
+  /* Los grupos activos, de cualquier curso, que tienen clase un día (P149: como máximo grupos_simultaneos_maximo a la vez) */
+  function delDia(datos, dia, exceptoId) {
+    return datos.grupo.filter((g) => g.id !== exceptoId && ACTIVOS.includes(g.estado) && g.fecha_inicio && g.fecha_inicio <= dia && dia <= APD.ultimoDia(datos, g));
+  }
+  /* El día más ocupado de esas fechas: los grupos que ya tienen clase ese día */
+  function simultaneos(datos, desde, hasta, exceptoId) {
+    let peor = [];
+    for (let d = desde; d <= hasta; d = APD.sumaDias(d, 1)) { const g = delDia(datos, d, exceptoId); if (g.length > peor.length) peor = g; }
+    return peor;
+  }
+  /* ¿Puede empezar ahí un curso? → null o la razón (para el calendario y para el error del formulario). La razón va sin «:»
+     propios, entre paréntesis: quien la usa la pone después de los suyos («El lunes ya no se puede: …»; auditoría
+     2026-10-20, C5-04, eran dos «:» seguidos). Sesión de trabajo del 23/10/2026: ningún día del curso en sábado ni domingo
+     (el de 5 días empieza en lunes, P151) y como máximo grupos_simultaneos_maximo grupos al mismo tiempo (P149), como la base
+     (apd.comprobar_fechas_grupo). */
+  function razonNoInicio(datos, tipo, modalidad, inicio, exceptoId) {
+    // Un grupo que ya existe (exceptoId) conserva la duración que guardó al crearse; uno nuevo toma la del curso hoy
+    const ya = exceptoId ? datos.grupo.find((x) => x.id === exceptoId) : null;
+    const c = ya ? APD.cursoDelGrupo(datos, ya) : APD.curso(datos, tipo, modalidad);
+    const fin = APD.sumaDias(inicio, c.dias_duracion - 1);
+    const anticipacion = APD.parametro(datos, 'dias_anticipacion_grupo') || 7;
+    if (inicio < primerDiaPosible(datos)) return { clave: 'anticipacion', texto: `faltan menos de ${anticipacion} días (el curso empieza al menos ${anticipacion} días después de confirmarlo)` };
+    if (inicio > ultimoDiaPosible(datos)) {
+      const plazo = mesesTope(datos) === 12 ? 'un año' : APD.plural(mesesTope(datos), 'mes', 'meses');
+      return { clave: 'lejana', texto: `falta más de ${plazo} (el curso empieza a más tardar ${plazo} después de hoy, el ${APD.fechaCorta(ultimoDiaPosible(datos))})` };
+    }
+    // Un día inhábil del calendario, antes que sábado y domingo: esHabil también lo excluye y el motivo sería otro
+    const inhabil = inhabilesDe(datos).find((x) => x.fecha >= inicio && x.fecha <= fin);
+    if (inhabil) return { clave: 'inhabil', texto: `el ${APD.fechaCorta(inhabil.fecha)} es día inhábil${inhabil.motivo ? ` (${inhabil.motivo})` : ''}` };
+    for (let d = inicio; d <= fin; d = APD.sumaDias(d, 1)) {
+      if (!APD.esHabil(d)) return { clave: 'fin_de_semana', texto: c.dias_duracion > 1 ? `el curso de ${c.dias_duracion} días va de lunes a viernes (empieza en lunes)` : 'no hay cursos en sábado ni domingo' };
+    }
+    const maximo = APD.parametro(datos, 'grupos_simultaneos_maximo') || 2;
+    const ocupan = simultaneos(datos, inicio, fin, exceptoId);
+    if (ocupan.length >= maximo) {
+      return { clave: 'simultaneos', texto: `ya hay ${APD.plural(ocupan.length, 'grupo', 'grupos')} esas fechas (${ocupan.map((g) => g.folio).join(', ')}) y como máximo hay ${maximo} al mismo tiempo`, grupo: ocupan[0] };
+    }
+    return null;
+  }
+  /* Bloques de la espera (propuesta A): las personas de una misma organización van juntas, en un bloque que ocupa el
+     lugar de quien más espera de ellas; las demás (independientes o solas de su organización), una por una, en su orden.
+     Desde la sesión de trabajo del 23/10/2026, sólo las instituciones de gobierno local y federal se agrupan en bloque
+     (x.gobierno, de enEspera): empresas, particulares e instituciones educativas van una por una en el orden general.
+     En renovación (decisión 11 b de Liber, auditoría 2026-10-20, C1-03) la lista ya va por vencimiento: cada bloque
+     ocupa el lugar de la primera de su gente en vencer (su vencimiento más antiguo) y, dentro, van primero las que ya
+     vencieron. Así conviven «por vencimiento» (DECISIONES, 14/10) y «agrupada por adscripción» (DECISIONES, 17/10). */
+  function bloquesEspera(lista) {
+    const cuenta = {};
+    for (const x of lista) if (x.s.organizacion_id && x.gobierno) cuenta[x.s.organizacion_id] = (cuenta[x.s.organizacion_id] || 0) + 1;
+    const bloques = [];
+    for (const x of lista) {
+      const org = x.gobierno ? x.s.organizacion_id : null;
+      if (org && cuenta[org] > 1) {
+        let b = bloques.find((y) => y.clave === org);
+        if (!b) { b = { clave: org, nombre: x.organizacion, junta: true, xs: [] }; bloques.push(b); }
+        b.xs.push(x);
+      } else bloques.push({ clave: `sola:${x.s.folio}`, nombre: x.organizacion, junta: false, xs: [x] });
+    }
+    // Dentro de cada bloque, primero las vencidas (sort estable: lo demás conserva su orden)
+    for (const b of bloques) b.xs.sort((a, c) => Number(Boolean(c.vencida)) - Number(Boolean(a.vencida)));
+    return bloques;
+  }
+  /* Las que más esperan, hasta n lugares: por bloques completos, para que una organización no se separe; un bloque que no
+     cabe se salta y sigue el siguiente. filtro (opcional) deja sólo a quien puede ir (un grupo de una organización).
+     En renovación, primero todas las que ya vencieron (no pueden trabajar mientras esperan), aunque eso parta el bloque
+     de su organización; después, las demás por bloques (decisión 11 b, auditoría 2026-10-20, C1-03). */
+  function lasQueMasEsperan(lista, n, filtro) {
+    const todas = filtro ? lista.filter(filtro) : lista;
+    const vencidas = todas.filter((x) => x.vencida).slice(0, Math.max(0, n));
+    if (vencidas.length) {
+      const resto = todas.filter((x) => !x.vencida);
+      // (con filtro, el resto también una por una: ya está filtrado)
+      return vencidas.concat(vencidas.length < n ? lasQueMasEsperan(resto, n - vencidas.length, filtro ? () => true : undefined) : []);
+    }
+    const candidatas = todas;
+    // En un grupo de una organización, o si todas las que esperan son de la misma, no hay a quién no separar: se toman
+    // una por una, en su orden (auditoría «intentar romperlo», F3 M4: un bloque de 13 no cabía en 2 lugares y no se
+    // proponía a nadie)
+    const orgs = new Set(candidatas.map((x) => (x.gobierno && x.s.organizacion_id) || null));
+    if (filtro || (orgs.size === 1 && !orgs.has(null))) return candidatas.slice(0, Math.max(0, n));
+    const elegidas = [];
+    for (const b of bloquesEspera(candidatas)) {
+      if (elegidas.length >= n) break;
+      if (elegidas.length + b.xs.length <= n) elegidas.push(...b.xs);
+    }
+    return elegidas;
+  }
+  /* ----- Personas de la espera con su casilla: la fila y el bloque que comparten «Grupos» y «Programar» (R4-08) -----
+     filaEspera: nombre, cuánto lleva esperando (prioritaria desde dias_alerta_espera), en renovación cuándo vence y, si va
+     sola, su organización; casilla es el <input type="checkbox"> que la elige. */
+  function filaEspera(x, casilla, conOrganizacion) {
+    const dias = x.dias === 0 ? 'Hoy' : x.dias === 1 ? '1 día' : `${x.dias} días`;
+    const espera = [x.prioritaria ? estado(`${dias} · prioritaria`, 'pend') : el('span', { class: 'plan-dias', texto: dias })];
+    // «Vencida el …» y «Vence el …», con la misma mayúscula (auditoría 2026-10-20, C5-04)
+    if (x.vence) espera.push(x.vencida ? estado(`Vencida el ${APD.fechaCorta(x.vence)}`, 'pend') : el('span', { class: 'plan-dias', texto: `Vence el ${APD.fechaCorta(x.vence)}` }));
+    return el('label', { class: 'plan-persona' }, [casilla,
+      el('span', { class: 'plan-persona-nombre', texto: APD.nombreCompleto(x.p) }),
+      el('span', { class: 'plan-persona-espera' }, espera),
+      conOrganizacion ? el('span', { class: 'plan-persona-org', texto: x.organizacion }) : null]);
+  }
+  /* El bloque de una organización (propuesta A): una casilla elige a todas y se marca a medias cuando sólo algunas lo
+     están. propias: las filas del bloque; casillas: sus casillas; extra: lo que va junto al nombre (su grupo);
+     alCambiar: después de marcar o desmarcar a todas. Devuelve { bloque, refleja }. */
+  function bloqueEspera(b, id, propias, casillas, extra, alCambiar) {
+    const todas = el('input', { class: 'casilla-input plan-casilla', type: 'checkbox', 'aria-label': `Elegir a las ${b.xs.length} personas de ${b.nombre}` });
+    const refleja = () => { const m = casillas.filter((k) => k.checked).length; todas.checked = m === casillas.length; todas.indeterminate = m > 0 && m < casillas.length; };
+    todas.addEventListener('change', () => { for (const k of casillas) k.checked = todas.checked; if (alCambiar) alCambiar(); });
+    const bloque = el('div', { class: 'plan-bloque', role: 'group', 'aria-labelledby': id }, [
+      el('label', { class: 'plan-bloque-cabeza' }, [todas, el('span', { class: 'plan-bloque-nombre', id, texto: `${b.nombre} · ${b.xs.length} personas, juntas` }), extra || null]),
+      ...propias
+    ]);
+    bloque.addEventListener('change', (e) => { if (e.target !== todas) refleja(); });
+    return { bloque, refleja };
+  }
+  /* Situación de un grupo en una fecha: «Día 2 de 5», «Examen hoy» (en curso), o null */
+  function diaDelCurso(datos, g) {
+    if (g.estado !== 'en_curso' || !g.fecha_inicio) return null;
+    const c = APD.cursoDelGrupo(datos, g);
+    const n = dias(g.fecha_inicio, APD.hoy(datos)) + 1;
+    if (n < 1 || n > c.dias_duracion) return null;
+    // El quinto día del curso de primera vez: repaso de conocimientos y examen final (sesión de trabajo del 23/10/2026)
+    const final = APD.diaFinal(c) === 'Examen' ? 'examen hoy' : `${APD.diaFinal(c).toLowerCase()} hoy`;
+    return { n, de: c.dias_duracion, examen: n === c.dias_duracion, texto: n === c.dias_duracion ? (c.dias_duracion > 1 ? `Día ${n} de ${n} · ${final}` : 'Curso y examen hoy') : `Día ${n} de ${c.dias_duracion}` };
+  }
+  /* «Mis grupos de hoy» del instructor: sus grupos en curso con clase o examen hoy; y los próximos (confirmados o por
+     confirmar con fecha) */
+  function gruposDeHoy(datos, usuario) {
+    return datos.grupo.filter((g) => g.instructor === usuario && diaDelCurso(datos, g))
+      .sort((a, b) => String(a.fecha_inicio).localeCompare(String(b.fecha_inicio)) || String(a.folio).localeCompare(String(b.folio)));
+  }
+  function proximosDe(datos, usuario) {
+    const hoy = APD.hoy(datos);
+    return datos.grupo.filter((g) => g.instructor === usuario && ['confirmado', 'en_integracion'].includes(g.estado) && g.fecha_inicio && g.fecha_inicio > hoy)
+      .sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio));
+  }
+  /* Pinta «Mis grupos de hoy» y «Próximos» (asistencia.html y aplicar.html sin ?folio=): una tarjeta por grupo con su
+     nombre calculado, folio, lugar, hora, personas y la acción del día: «Pasar asistencia» un día de curso, «Pasar lista y
+     aplicar» el día del examen. */
+  function pintaMisGrupos(contenedor, datos, usuario) {
+    /* Un solo botón principal por pantalla (auditoría 2026-10-20, C6-02; decisión 2 de Liber): el del grupo con examen hoy
+       (el primero, si hay varios) o, si ninguno tiene examen, el del primer grupo; los demás, secundarios */
+    let principal = -1;
+    const tarjeta = (g, i) => {
+      const x = grupo(datos, g);
+      const d = diaDelCurso(datos, g);
+      const idN = `mio-${i}`;
+      const lugar = d.examen ? APD.lugarExamen(datos) : APD.lugarCurso(datos);
+      const href = d.examen ? `aplicar.html?folio=${encodeURIComponent(g.folio)}` : `asistencia.html?folio=${encodeURIComponent(g.folio)}`;
+      return el('li', { class: 'hoy-grupo' }, [
+        el('div', { class: 'hoy-grupo-cabeza' }, [
+          el('h3', { class: 'hoy-grupo-nombre', id: idN }, [APD.grupoTitulo(g, datos)]),
+          estado(d.examen ? (APD.diaFinal(x.c) === 'Examen' ? 'Examen hoy' : `${APD.diaFinal(x.c)} hoy`) : d.texto, d.examen ? 'pend' : 'marcha')
+        ]),
+        APD.lineaDatos([lugar, APD.hhmm(g.hora_entrada), APD.plural(x.n, 'persona', 'personas')]),
+        el('a', { class: `btn ${i === principal ? 'btn-primario' : 'btn-secundario'} hoy-grupo-accion`, href, 'aria-describedby': idN }, [
+          document.createTextNode(d.examen ? 'Pasar lista y aplicar' : 'Pasar asistencia'), APD.icono('flecha-der')])
+      ]);
+    };
+    const hoyL = gruposDeHoy(datos, usuario);
+    principal = Math.max(0, hoyL.findIndex((g) => diaDelCurso(datos, g).examen));
+    const prox = proximosDe(datos, usuario);
+    const partes = [];
+    partes.push(hoyL.length ? el('ul', { class: 'hoy-grupos' }, hoyL.map(tarjeta)) : el('p', { texto: 'Hoy no tiene grupos con clase ni examen.' }));
+    partes.push(el('h3', { class: 'titulo-bloque', texto: 'Próximos' }));
+    partes.push(prox.length ? el('ul', { class: 'hoy-proximos' }, prox.map((g) => el('li', {}, [APD.grupoTitulo(g, datos),
+      el('span', { class: 'hoy-proximo-estado', texto: g.estado === 'confirmado' ? `Confirmado · entrada ${APD.hhmm(g.hora_entrada)}` : 'Por confirmar' })])))
+      : el('p', { class: 'texto-gris', texto: 'No tiene otros grupos programados.' }));
+    contenedor.replaceChildren(...partes);
+    return hoyL;
+  }
+
+  /* Cabecera de sesión del personal. El perfil «instructor» sólo ve sus grupos (asistencia y examen); el de «capacitación»,
+     su inicio con los grupos que esperan persona instructora o confirmación (ajustes del equipo, 25/10/2026). */
+  function pintaSesion(contenedor, actual, perfil) {
+    if (!contenedor) return;
+    const salir = el('a', { class: 'btn-enlace', href: 'index.html', texto: 'Salir' });
+    const quien = quienEs(perfil);
+    const enlace = (href, clave, texto) => el('a', { class: 'btn-enlace', href, 'aria-current': actual === clave ? 'page' : null, texto });
+    // «Acreditaciones» (consulta, cancelación y reposición; sesión de trabajo del 23/10/2026), con el perfil de la prueba
+    const acreditaciones = enlace(`acreditaciones.html${perfil && perfil !== 'revision_cotejo' ? `?perfil=${perfil}` : ''}`, 'acreditaciones', 'Acreditaciones');
+    const enlaces = perfil === 'instructor'
+      ? [enlace('asistencia.html', 'asistencia', 'Asistencia'), enlace('aplicar.html', 'aplicar', 'Aplicar el examen'), acreditaciones]
+      // Directivo (P201, 26/10/2026): «Acreditaciones», que es su inicio, y, para consultar (respuesta de Liber del
+      // 26/10/2026), «Consultar un trámite» y los grupos (en la página de Capacitación, sólo de lectura)
+      : perfil === 'directivo' ? [acreditaciones, enlace('ventanilla.html?perfil=directivo', 'ventanilla', 'Consultar un trámite'),
+        enlace('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos'), enlace('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
+      : perfil === 'capacitacion'
+        ? [enlace('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'), enlace('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
+        : [enlace('revision.html', 'revision', 'Revisión documental'), enlace('citas.html', 'citas', 'Citas de cotejo'), enlace('grupos.html', 'grupos', 'Grupos'),
+          enlace('material-personal.html', 'material', 'Material de estudio'), acreditaciones,
+          // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
+          enlace('ventanilla.html', 'ventanilla', 'Consultar un trámite')]
+          // «Configuración» (bloque 3, 13/12/2026): sólo la administración la ve en su menú; capacitación, con lo suyo
+          .concat(perfil === 'administracion' || actual === 'configuracion' ? [enlace('configuracion.html', 'configuracion', 'Configuración')] : []);
+    contenedor.replaceChildren(
+      // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
+      el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })]),
+      el('nav', { class: 'sesion-enlaces', 'aria-label': 'Secciones del personal' }, enlaces.concat([salir]))
+    );
+  }
+
+  /* Acomodo de escritorio (decisión de Liber del 25/10/2026; docs/diseno-escritorio/DIAGNOSTICO.md, 4.1 y 4.2): algunas
+     piezas cambian de lugar en computadora y regresan al suyo en pantallas más chicas, para que el teléfono y la tableta
+     queden exactamente como estaban (mismo orden, mismos textos). Por ejemplo, la ficha de la persona entra a «Datos de la
+     persona» de la franja de contexto. Cada pieza recuerda su lugar con un marcador vacío.
+     consulta: la de matchMedia (p. ej. «(min-width: 1024px)»); movimientos: [[nodo, destino], …], en orden. */
+  function acomodaEscritorio(consulta, movimientos) {
+    const mq = global.matchMedia(consulta);
+    const lista = movimientos.filter(([nodo, destino]) => nodo && destino);
+    const marcas = lista.map(([nodo]) => { const m = document.createComment(' lugar en pantallas chicas '); nodo.before(m); return m; });
+    const acomoda = () => lista.forEach(([nodo, destino], i) => {
+      if (mq.matches) { if (nodo.parentNode !== destino) destino.append(nodo); } else if (marcas[i].nextSibling !== nodo) marcas[i].after(nodo);
+    });
+    mq.addEventListener('change', acomoda);
+    acomoda();
+    return mq;
+  }
+
+  /* Concentrado de asistencia del grupo (pedido de Liber, 2026-10-18): una fila por persona y una columna por día, con
+     los días asistidos y si conserva el derecho a examen. La captura sigue siendo por día («Asistencia»); esto es la
+     vista de conjunto, en la ficha del grupo (en curso o concluido). El último día es el del examen:
+     su asistencia es el pase de lista del salón de cómputo. Sólo cuenta como falta lo marcado «No» (antes «Faltó»); un día que ya
+     pasó sin capturar se señala aparte («Sin capturar»), como en la captura.
+     marco: el [data-tabla] con [data-conc-encabezado], [data-conc-filas] y [data-conc-leyenda].
+     El pase de lista ya viene en datos.asistencia (en la prueba lo aplica APD.cargar; en el SIA, apd.asistencia). */
+  /* ¿Se quedó sin derecho a examen por faltas? Las faltas registradas antes del día del examen contra las permitidas
+     (dias_duracion − dias_minimos_asistencia). Lo usan el concentrado y la lista de personas de la ficha del grupo, para
+     que digan lo mismo (auditoría 2026-10-20, C4-07: la lista decía «Inscrita» a quien el concentrado marcaba «Sin
+     derecho»). */
+  function sinDerechoPorFaltas(datos, x, insId) {
+    const { c } = x;
+    if (!c) return false;
+    const ultimo = c.dias_duracion;
+    let faltas = 0;
+    for (let n = 1; n <= ultimo; n++) {
+      const a = datos.asistencia.find((r) => r.inscripcion_id === insId && r.dia === n);
+      if (a && a.asistio === false && !(n === ultimo && ultimo > 1)) faltas += 1;
+    }
+    return faltas > c.dias_duracion - c.dias_minimos_asistencia;
+  }
+  function pintaConcentrado(marco, datos, x) {
+    const { g, c } = x;
+    if (!marco || !c || !g.fecha_inicio) return;
+    const hoy = APD.hoy(datos);
+    const ultimo = c.dias_duracion;
+    const permitidas = c.dias_duracion - c.dias_minimos_asistencia;
+    const fechaDia = (n) => APD.sumaDias(g.fecha_inicio, n - 1);
+    const registro = (insId, n) => {
+      const a = datos.asistencia.find((r) => r.inscripcion_id === insId && r.dia === n);
+      return a ? a.asistio : null;
+    };
+    const $$ = (s) => marco.querySelector(s);
+    const dias = Array.from({ length: ultimo }, (_, k) => k + 1);
+    // El último día: «examen» o, en el curso de primera vez, «repaso de conocimientos y examen final» (sesión del 23/10/2026)
+    const final = APD.diaFinal(c).toLowerCase();
+    $$('[data-conc-encabezado]').replaceChildren(...['Persona', ...dias.map((n) => `${APD.fechaCorta(fechaDia(n))}${n === ultimo && ultimo > 1 ? ` · ${final}` : ''}`), 'Días', 'Examen']
+      .map((t) => el('th', { scope: 'col', texto: t })));
+    const persona = Object.fromEntries(datos.solicitante.map((p) => [p.id, p]));
+    const sols = Object.fromEntries(datos.solicitud.map((s) => [s.id, s]));
+    const inscritas = g.estado === 'cancelado' ? [] : x.inscritas;
+    const filas = inscritas.map((i) => {
+      const s = sols[i.solicitud_id] || {};
+      const quien = APD.nombreCompleto(persona[s.solicitante_id] || {});
+      let asistidos = 0;
+      let faltas = 0;
+      // Ficha compacta (propuesta A, 2026-10-18): ✓ y ✗ con su texto para el lector; sólo «Sin derecho» lleva color
+      const marca = (simbolo, texto, clase) => el('td', { class: clase }, [el('span', { 'aria-hidden': 'true', texto: simbolo }), el('span', { class: 'solo-lector', texto })]);
+      const celdas = dias.map((n) => {
+        const r = registro(i.id, n);
+        const examen = n === ultimo && ultimo > 1;
+        if (r === true) { asistidos += 1; return marca('✓', examen ? 'Presente' : 'Asistió', 'conc-si'); }
+        if (r === false) { if (!examen) faltas += 1; return marca('✗', examen ? 'No llegó' : 'Faltó', 'conc-no'); }
+        const f = fechaDia(n);
+        if (f < hoy) return el('td', {}, [el('span', { class: 'conc-hueco', texto: 'Sin capturar' })]);
+        return el('td', { class: 'texto-gris', texto: f === hoy ? 'Hoy' : '—' });
+      });
+      const sinDerecho = sinDerechoPorFaltas(datos, x, i.id);
+      const derecho = el('span', { class: sinDerecho ? 'conc-sin-derecho' : 'texto-gris',
+        texto: sinDerecho ? 'Sin derecho' : registro(i.id, ultimo) === true ? 'Lo presentó' : faltas === permitidas && faltas ? 'Ya no puede faltar' : 'Con derecho' });
+      return el('tr', {}, [el('td', { texto: quien }), ...celdas, el('td', { class: 'sin-corte', texto: `${asistidos} de ${ultimo}` }), el('td', {}, [derecho])]);
+    });
+    $$('[data-conc-filas]').replaceChildren(...filas);
+    const leyenda = $$('[data-conc-leyenda]');
+    if (leyenda) leyenda.textContent = `Asistencia del grupo ${g.folio} por persona y por día`;
+    const vacia = marco.querySelector('[data-conc-vacia]');
+    if (vacia) vacia.hidden = filas.length > 0;
+    marco.dispatchEvent(new CustomEvent('formkit:tabla'));
+  }
+
+  global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
+    delDia, motivoDiaCita, vigilaDiaCita,
+    diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
+    organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
+    retiraRevision, retiraCotejo, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio };
+}(window));
