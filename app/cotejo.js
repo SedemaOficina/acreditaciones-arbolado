@@ -521,15 +521,20 @@
     }
     let datosVivos = null;
     const xmlCampo = $('[data-campo="factura_xml"]');
-    const leeXml = (archivo) => {
-      if (!archivo || !window.APD_CFDI) return;
-      APD.cargar().then((d) => { datosVivos = d; return APD_CFDI.leeArchivo(archivo); }).then(pintaFactura);
+    /* Como el lector de documentos: se vigila la lista de archivos del campo (FormKit.archivos.de), no el evento del
+       control, que FormKit vacía al tomar el archivo */
+    let xmlVisto = null;
+    const revisaXml = () => {
+      const lista = FormKit.archivos ? FormKit.archivos.de(xmlCampo).filter((a) => a.estado !== 'error') : [];
+      const a = lista[lista.length - 1];
+      if (!a || !a.blob) { xmlVisto = null; pintaFactura(null); return; }
+      if (xmlVisto === a.blob || a.estado !== 'listo' || !window.APD_CFDI) return;
+      xmlVisto = a.blob;
+      APD.cargar().then((d) => { datosVivos = d; return APD_CFDI.leeArchivo(a.blob); }).then((r) => { if (xmlVisto === a.blob) pintaFactura(r); });
     };
     if (xmlCampo) {
-      xmlCampo.addEventListener('change', (e) => { if (e.target.matches('input[type="file"]')) leeXml(e.target.files && e.target.files[0]); });
-      xmlCampo.addEventListener('drop', (e) => leeXml(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]));
-      // Al quitar el archivo de la lista, se quita lo leído
-      new MutationObserver(() => { if (!xmlCampo.querySelector('.lista-arch li')) pintaFactura(null); }).observe(xmlCampo.querySelector('.lista-arch'), { childList: true });
+      const zona = xmlCampo.querySelector('[data-archivos]');
+      new MutationObserver(revisaXml).observe(zona.querySelector('.lista-arch') || zona, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-estado'] });
     }
     const instancia = FormKit.iniciar(form, {
       enviar(payload, { signal }) {
