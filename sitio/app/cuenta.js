@@ -21,6 +21,11 @@
   const form = document.getElementById('formulario');
   if (!form) return;
 
+  /* Estándar 1.8.0: el acuse se guarda en el dispositivo y vuelve a verse al recargar o con «Atrás» (24 horas). En «Crea tu
+     cuenta» se queda lo decidido en la auditoría del 12/12 (E3-04 y C4-03): de regreso, con la cuenta ya creada, se ve
+     «Ya entraste como…» con el formulario en blanco, no el acuse. Se olvida antes de que el estándar lo lea al iniciar. */
+  try { localStorage.removeItem(`${form.dataset.borrador}:acuse`); } catch (e) { /* sin almacén: no hay acuse guardado */ }
+
   const conSesion = document.querySelector('[data-con-sesion]');
   if (conSesion) {
     APD.cargar().then((datos) => {

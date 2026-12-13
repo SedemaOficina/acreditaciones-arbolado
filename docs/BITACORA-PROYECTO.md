@@ -2067,3 +2067,33 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   casos y 30 escenarios, vaciado 12, `probar-sitio` 2,988 y `volumen` 138 sin fallas.
 - **Documentos:** LEEME («Datos ficticios»), la copia de la guía del SIA y los permisos. El aviso de datos ficticios de
   los catálogos del formulario (`sitio/datos/catalogos.js`, convención del estándar) no es la columna y se queda.
+
+
+## 2026-12-13 · Bloque 121 · Corrección de la auditoría del 12/12/2026, bloque 8: Estándar de formularios 1.8.0
+
+- Liber (13/12, respuesta 1 de la lista) aprobó subir al estándar 1.8.0 en un bloque propio, después de unir los PR #25 a
+  #31 y del bloque corto de peso y mapa. No se publica: la publicación la decide Liber.
+- **Copia del estándar:** `sitio/formkit/` construido con la 1.8.0 (commit `0deb341` de `estandares-sia`, sin etiqueta).
+  GitHub (`.github/workflows/pruebas.yml`) y el LEEME usan ese mismo commit.
+- **Lo que cambió en el estándar y tocó al proyecto:**
+  - el módulo de pasos ya deja cada paso en el historial (C4-05): `solicitud.js` y `grupos.js` quitan su propia maquinaria
+    de historial y sólo abren un paso al cargar sin agregar entrada (`irAlCargar`; en «Grupos», `recuerda()` sólo
+    reemplaza la entrada y conserva el estado del estándar);
+  - el borrador se suscribe con `ctx.alBorrador({ restaura, escribe… })`: la solicitud pasó ahí lo que hacía al recuperar;
+  - la revisión va en un bloque por paso con un solo «Editar»: `revisionConNombres` busca cada documento por su etiqueta;
+  - el acuse se guarda 24 horas en el navegador: «Crea tu cuenta» lo borra al abrir, para que una cuenta nueva no muestre
+    el acuse de la anterior (se conserva lo de E3-04 y C4-03).
+- **Rodeos:** se quita el de P171 (el visor ya le pone rol a la caja de hojas). Se queda el de la fecha pegada (P152): la
+  1.8.0 acomoda «2026-10-20», pero no « 2026 - 10 - 21 ». Dos fallas nuevas de la 1.8.0, registradas para el equipo del
+  estándar: P220 («Worker was terminated» del visor al cambiar de documento rápido; no se puede atender desde el
+  proyecto y sólo las pruebas dejan fuera ese mensaje exacto, en `sin-google.mjs`) y P221 (al recargar con borrador, un
+  «Atrás» repetía el paso; rodeo `rodeaHistorialDelBorrador` en `solicitud.js`).
+- **Envío del acta de reposición:** la 1.8.0 (B5-05) entrega a `alEnviar` un `{}` cuando la respuesta no es un objeto;
+  la revisión del acta devolvía la decisión como texto y la página volvía a `acreditacion.html?hecho=[object Object]` sin
+  terminar. Ahora devuelve `{ decision }` (`acreditacion.js`). Los demás formularios ya respondían con objetos.
+- **«Atrás» del navegador en los pasos:** con la 1.8.0 regresa un paso en «Revisar», el cotejo y «Crea tu cuenta» en lugar
+  de salir de la página; las pruebas que esperaban el aviso de salir revisan ahora que regresa sin perder nada.
+- **Pruebas:** `probar-sitio` ajustada a la revisión por bloques (documentos por el título de su bloque, un «Editar» por
+  bloque centrado con su título), a la copia 1.8.0 y al borrador que anota `archivosSinGuardar` (B6-02 revisa que no
+  vaya la fotografía, no la palabra), y las medidas de «Grupos» en teléfono a las de la 1.8.0 (crecen de 0.03 a 0.06
+  pantallas con el mismo marcado). Pendientes: P171 a resueltos, P152 actualizado, P220 y P221 nuevos.

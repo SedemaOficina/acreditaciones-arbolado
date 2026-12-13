@@ -2,10 +2,11 @@
    pasos.css · Módulo «pasos» · nivel RECOMENDADO
 
    Barra de pasos fija y navegable. Que un paso esté hecho lo dicen la
-   palomita y el número; que tenga error, el icono de alerta: nunca sólo el
+   palomita y el número; que tenga error, el icono de alerta: nunca solo el
    color. En teléfono las etiquetas se ocultan y aparece «Paso X de N ·
    Título». La barra queda fija arriba y el desplazamiento automático la
-   respeta (scroll-padding-top en base.css).
+   respeta (scroll-padding-top en base.css, con el alto real que mide el
+   módulo); con menos de 500 px de alto deja de ser fija.
    También define la barra de acciones fija en teléfono (opcional, clase
    .acciones-fijas): queda al pie, respeta la franja segura y no tapa el
    campo enfocado porque el relleno inferior de la página lo compensa.
@@ -73,7 +74,7 @@
 .pasos-actual{display:block;margin-top:var(--e-2);font-size:var(--t-sm);font-weight:var(--peso-fuerte);text-align:center}
 
 /* Recordatorio de lo que se está haciendo, dentro de la barra fija. Se
-   oculta con [hidden]: por eso el display se declara sólo cuando no lo está
+   oculta con [hidden]: por eso el display se declara solo cuando no lo está
    (esta hoja carga después de nucleo.css y, a igual especificidad, ganaría). */
 .recordatorio:not([hidden]){
   display:flex;
@@ -88,18 +89,6 @@
   font-size:var(--t-md);
 }
 .recordatorio-texto{flex:1}
-
-/* Barra de acciones fija al pie en teléfono (opcional). */
-.acciones-fijas{
-  position:sticky;
-  bottom:0;
-  z-index:var(--z-barra);
-  margin:var(--e-6) calc(var(--e-seccion) * -1) calc(var(--e-seccion) * -1);
-  padding:var(--e-3) calc(var(--e-seccion) + var(--safe-izq)) calc(var(--e-3) + var(--safe-inf)) calc(var(--e-seccion) + var(--safe-der));
-  background:var(--blanco);
-  border-top:var(--b-1) solid var(--linea);
-  border-radius:0 0 var(--r-caja) var(--r-caja);
-}
 
 /* @bloque estados */
 
@@ -124,7 +113,11 @@
   .barra-fija{padding:var(--e-3) 0 var(--e-2)}
   .pasos-etq{display:block}
   .pasos-actual{display:none}
-  .acciones-fijas{position:static;margin:var(--e-6) 0 0;padding:var(--e-5) 0 0;border-radius:0}
+}
+
+/* Pantalla baja (teléfono acostado, zoom al 400 %): fija, la barra taparía más de la mitad. */
+@media (max-height: 499px){
+  .barra-fija{position:static}
 }
 
 @media (forced-colors: active){

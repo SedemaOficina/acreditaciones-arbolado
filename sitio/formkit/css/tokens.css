@@ -1,5 +1,5 @@
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.5.1
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.8.0
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -21,7 +21,7 @@
 /* @bloque variables */
 
 /* ---------- Tipografías autoalojadas ----------
-   Subconjunto latino (cubre á é í ó ú ñ ü ¿ ¡) y sólo los pesos que el
+   Subconjunto latino (cubre á é í ó ú ñ ü ¿ ¡) y solo los pesos que el
    estándar usa: Cabin 600 y 700 para títulos; Roboto 400, 500 y 700 para el
    cuerpo (decisión C12). Sin CDN: el formulario abre sin señal y no le dice
    a un tercero quién lo abrió (FRM-77). font-display:swap evita texto
@@ -41,7 +41,7 @@
      Seis familias y ninguna suelta. Los contrastes de cada par están medidos
      sobre cada fondo real en herramientas/pares-contraste.json.
        guinda → identidad, títulos y la ÚNICA acción principal por pantalla
-       dorado → filetes; como texto sólo en su variante oscura
+       dorado → filetes; como texto solo en su variante oscura
        azul   → lo que se toca y lo que quedó elegido
        rojo   → error: lo que impide continuar; acción destructiva
        ámbar  → atención sin bloqueo: advertencia a la persona y pendiente del proyecto
@@ -51,13 +51,13 @@
   /* Identidad */
   --guinda:#9D2148;
   --guinda-osc:#7A1A38;      /* acción principal al pasar el cursor o pulsar */
-  --guinda-cl:#F7F1F3;       /* fondo tenue de identidad y fila alterna de tabla */
+  --guinda-cl:#F7F1F3;       /* fondo suave: filas alternas de tabla, leyenda de obligatorios, número de «qué sigue» */
   --dorado:#B28E5C;          /* SÓLO filetes y rellenos decorativos (3.04:1) */
   --dorado-txt:#8C6C3E;      /* el dorado cuando debe leerse (4.85:1 sobre blanco) */
 
   /* Neutros */
   --texto:#2B2D2E;           /* cuerpo y respuesta de la persona */
-  --gris:#55585A;            /* texto secundario, marca de obligatorio */
+  --gris:#55585A;            /* texto secundario: rótulos, pies, notas */
   --gris-cl:#6B6E70;         /* ayudas, contadores, marcadores de campo */
   --linea:#DCDEE0;           /* separa; NUNCA delimita un control (1.35:1) */
   --borde:#878B8E;           /* delimita un control: 3:1 o más sobre blanco y página */
@@ -79,9 +79,9 @@
   /* Superficies auxiliares */
   --mapa-bg:#E8EAEC;
   --carga-bg:#FCFCFD;
-  --solo-lectura-bg:#F9FAFB; /* campo de solo lectura: se distingue del deshabilitado por el borde, no sólo por el fondo */
+  --solo-lectura-bg:#F9FAFB; /* campo de solo lectura: se distingue del deshabilitado por el borde, no solo por el fondo */
 
-  /* Transparencias derivadas (sólo aquí, nunca sueltas) */
+  /* Transparencias derivadas (solo aquí, nunca sueltas) */
   --velo:rgba(0,0,0,.55);
   --sombra-color:rgba(0,0,0,.12);
   --halo-foco:rgba(26,115,199,.18);
@@ -126,6 +126,8 @@
   --tam-casilla:20px;
   --icono:20px;              /* icono junto a texto */
   --icono-sm:16px;           /* icono dentro de un mensaje de error o ayuda */
+  --icono-trabajando:48px;   /* figura del aviso «trabajando» */
+  --ancho-hoja-trabajando:38px; /* hoja que sube en el aviso «trabajando» */
   --bolita:28px;             /* círculo de la barra de pasos */
   --alto-logo:48px;
   --marca-acuse:64px;
@@ -133,6 +135,7 @@
   --ancho-contenido:calc(var(--ancho-pagina) - 2 * var(--e-pagina)); /* lo que queda dentro de .pagina: cabecera y pie se alinean con él */
   --ancho-lectura:70ch;
   --ancho-dialogo:560px;
+  --ancho-trabajando:420px;  /* aviso «trabajando» al centro */
   --ancho-acuse:460px;
   --ancho-tarjeta-min:230px;
   --ancho-boton-min:96px;
@@ -140,6 +143,7 @@
   --alto-mapa:clamp(260px, 45vh, 420px);
   --alto-lista-max:320px;
   --alto-texto-min:130px;
+  --alto-texto-max:60vh;     /* el texto largo crece con lo escrito hasta 60 % de la pantalla; después, desplazamiento */
   --alto-barra-fija:150px;
   --alto-barra-fija-movil:112px;
   --alto-tooltip-max:200px;
@@ -153,19 +157,18 @@
 
   /* ---------- Área segura (teléfonos con muesca) ---------- */
   --safe-inf:env(safe-area-inset-bottom, 0px);
-  --safe-izq:env(safe-area-inset-left, 0px);
-  --safe-der:env(safe-area-inset-right, 0px);
 
   /* ---------- Capas de apilamiento ---------- */
   --z-base:0;
   --z-lista:30;      /* listas desplegables y tooltips */
-  --z-barra:40;      /* barra de pasos fija y barra de acciones fija */
+  --z-barra:40;      /* barra de pasos fija */
   --z-dialogo:50;    /* hoja inferior y diálogo con polyfill */
 
   /* ---------- Movimiento ---------- */
   --dur-rapida:.15s;
   --dur-media:.3s;
   --dur-nula:.01ms;
+  --dur-trabajando:1.2s;     /* una vuelta del aviso «trabajando» */
 
   /* ---------- Opacidad ---------- */
   --op-inactivo:.45;

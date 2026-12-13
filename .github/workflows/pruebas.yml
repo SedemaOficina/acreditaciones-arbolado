@@ -64,11 +64,12 @@ jobs:
       AXE: .estandares/formularios/vendor/axe-core/axe.min.js
     steps:
       - uses: actions/checkout@v4
-      - name: Estándar de formularios 1.5.1
+      # La 1.8.0 no tiene etiqueta en el repositorio del estándar: se fija su commit (13/12/2026)
+      - name: Estándar de formularios 1.8.0
         uses: actions/checkout@v4
         with:
           repository: SedemaOficina/estandares-sia
-          ref: formularios-v1.5.1
+          ref: 0deb341d2388ff24d7ae323068a28ec30e6fba6e
           path: .estandares
       - uses: actions/setup-node@v4
         with:

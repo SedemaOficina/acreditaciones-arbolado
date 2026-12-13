@@ -8,9 +8,9 @@
      · La opción lleva value="otro" (o el valor que declare data-otro-valor
        en el campo de texto) y va al final de la lista, nunca premarcada.
      · El campo de texto es un [data-campo] propio, con
-         data-si="<campo de opciones>=otro"   → sólo existe mientras «Otro» esté elegida
+         data-si="<campo de opciones>=otro"   → solo existe mientras «Otro» esté elegida
          data-otro-de="<campo de opciones>"   → este módulo lo gobierna
-         data-requerido                       → obligatorio sólo mientras exista
+         data-requerido                       → obligatorio solo mientras exista
        y una etiqueta visible («Especifica cuál»).
    La variante simple («Otro» sin especificación) no necesita este módulo:
    es una opción más.
@@ -25,7 +25,7 @@
        sugiere sin bloquear;
      · el mensaje de obligatorio es propio («Escribe cuál es la otra opción»).
 
-   El servidor repite las dos reglas: texto de «Otro» sólo si «Otro» fue
+   El servidor repite las dos reglas: texto de «Otro» solo si «Otro» fue
    elegida, y texto obligatorio cuando sí lo fue (ver codigo/servidor).
    ========================================================= */
 (function () {
@@ -55,7 +55,7 @@
           if (!g) return;
           const v = valorDe(nombreOpciones);
           const abierto = Array.isArray(v) ? v.includes(valorOtro) : v === valorOtro;
-          /* aria-expanded sólo lo admite el select (rol combobox); en un radio o
+          /* aria-expanded solo lo admite el select (rol combobox); en un radio o
              casilla no está permitido (axe aria-allowed-attr): ahí basta
              aria-controls, que es global, y el anuncio del bloque al aparecer. */
           if (g.tagName === 'SELECT') g.setAttribute('aria-expanded', String(abierto));

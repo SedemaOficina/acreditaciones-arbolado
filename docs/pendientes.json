@@ -527,7 +527,7 @@
       "bloquea": "no",
       "desde": "2026-10-18",
       "titulo": "Hallazgo del estándar: la escritura guiada de «fecha-dma» convierte una fecha pegada como AAAA-MM-DD en otra fecha válida",
-      "recomendacion": "guiaFechaDma acomoda los dígitos de lo pegado sin reconocer el formato: «2026-10-20» queda como 20/02/6102, que es una fecha real y pasa la validación (auditoría «intentar romperlo», F2-A1). También corta lo pegado con espacios alrededor por el maxlength. Solución provisional (desde la 0.56, app/apd.js): el proyecto normaliza lo pegado o insertado de golpe (AAAA-MM-DD, con espacios o guiones) antes de la escritura guiada; la cita tiene un máximo de meses (meses_adelanto_cita) y, desde la 0.57, el primer día del curso un máximo de un año (decisión del 19/10/2026). Sigue sin resolverse en el estándar 1.5.1. Propuesta para el estándar: reconocer AAAA-MM-DD y DD-MM-AAAA al pegar, quitar espacios antes de limitar el largo y aceptar un rango de años configurable. Sigue sin resolverse en la 1.5.1 (2026-10-19): la solución provisional de app/apd.js se queda."
+      "recomendacion": "guiaFechaDma acomoda los dígitos de lo pegado sin reconocer el formato: «2026-10-20» queda como 20/02/6102, que es una fecha real y pasa la validación (auditoría «intentar romperlo», F2-A1). También corta lo pegado con espacios alrededor por el maxlength. Solución provisional (desde la 0.56, app/apd.js): el proyecto normaliza lo pegado o insertado de golpe (AAAA-MM-DD, con espacios o guiones) antes de la escritura guiada; la cita tiene un máximo de meses (meses_adelanto_cita) y, desde la 0.57, el primer día del curso un máximo de un año (decisión del 19/10/2026). Sigue sin resolverse en el estándar 1.5.1. Propuesta para el estándar: reconocer AAAA-MM-DD y DD-MM-AAAA al pegar, quitar espacios antes de limitar el largo y aceptar un rango de años configurable. Sigue sin resolverse en la 1.5.1 (2026-10-19): la solución provisional de app/apd.js se queda. Estándar 1.8.0 (bloque 8, bitácora 121, 13/12/2026): la fecha pegada como AAAA-MM-DD sin espacios ya la acomoda el estándar, pero « 2026 - 10 - 21 » con espacios todavía no; el rodeo se queda."
     },
     {
       "id": "P153",
@@ -664,14 +664,6 @@
       "desde": "2026-10-19",
       "titulo": "Que una persona sólo pueda tocar sus propias filas (pertenencia en la base)",
       "recomendacion": "Seguridad 17/10, D-06, parcial desde la 0.57: la asistencia y el examen ya exigen sesión de personal y su propio nombre, pero la base no compara solicitud.solicitante_id con la persona de la sesión. En la etapa 3: contexto apd.solicitante_id y regla de pertenencia; pruebas de la API con dos personas (ver P159). Desde la auditoría del 12/12/2026 (bloque 4), la reposición de la credencial y la adscripción de la solicitud ya comparan la dueña con apd.solicitante_id (apd.comprobar_pertenencia, no_es_de_la_persona); falta el resto de las tablas."
-    },
-    {
-      "id": "P171",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-10-20",
-      "titulo": "Hallazgo del estándar: la caja de hojas del visor tiene nombre (aria-label) y no tiene rol",
-      "recomendacion": "El módulo visor 1.5.1 arma div.visor-hojas con tabindex=\"0\" y aria-label=\"Hojas del documento\" pero sin role; en un div genérico aria-label no está permitido y axe lo marca (aria-prohibited-attr). Lo vio la revisión de accesibilidad del cotejo con la factura, en escritorio, al esperar a que la pantalla terminara de pintarse (20/10/2026). Solución provisional: app/apd.js le pone role=\"region\" en las páginas con visor. Propuesta para el estándar: role=\"region\" en la plantilla del visor (codigo/modulos/visor/visor.js)."
     },
     {
       "id": "P172",
@@ -972,6 +964,22 @@
       "titulo": "Facturación: PDF y XML en el servidor, perfil «Facturación», factura de gobierno para varias personas y parcialidades",
       "recomendacion": "Entrevista de Liber con facturación (11/12/2026); plan en el Proyecto (PLAN-FACTURACION.md). Decidido: la factura siempre se emite; sólo la de gobierno ampara a varias personas y sale a nombre de la dependencia; a público en general, una por persona; parcialidades sólo para gobierno: cursan y presentan el examen, y la acreditación no se entrega hasta liquidar. Hecho: la constancia de situación fiscal es opcional (bloque 1). Falta: factura como registro propio con PDF y XML en el servidor y sus datos leídos del XML (bloque 2); perfil «Facturación» con su bandeja, fuera de la cita (3); parcialidades con complementos de pago y emisión al liquidar (4); folio del trámite en la factura (5); consulta del CFDI ante el SAT cuando el SIA tenga salida a internet (6). Por decidir: si facturación carga la factura días después de la cita, si se migran las facturas de su carpeta local y si con saldo la acreditación no se emite (recomendado) o sólo se retiene la credencial.",
       "lineamientos": "Momento del pago y factura; Alcance del pago; parcialidades y emisión (ver PLAN-FACTURACION.md, sección 5)"
+    },
+    {
+      "id": "P220",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-13",
+      "titulo": "Hallazgo del estándar 1.8.0: el visor deja «Worker was terminated» como error de la página al cambiar de documento rápido",
+      "recomendacion": "Desde la 1.8.0 el visor cierra con destroy() la carga del PDF anterior al abrir otro. Si esa carga todavía bajaba el archivo, el hilo de pdf.js lanza «Worker was terminated» y el navegador lo cuenta como error (3 de 3 al aceptar documentos seguidos en «Revisar»). No se pierde nada, pero ensucia la consola y las pruebas que exigen consola limpia. El error nace dentro del hilo de pdf.js y el proyecto no puede atenderlo; sólo las pruebas dejan fuera ese mensaje exacto (herramientas/sin-google.mjs, sinRuidoDelVisor). Propuesta para el estándar: esperar a que termine la carga anterior, o cancelarla con un AbortController antes de destroy()."
+    },
+    {
+      "id": "P221",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-13",
+      "titulo": "Hallazgo del estándar 1.8.0: al recargar con borrador, «Atrás» del navegador repite un paso",
+      "recomendacion": "El módulo de pasos 1.8.0, al iniciar, reescribe la entrada del historial con el primer paso aunque la página se recargó en otro, y al recuperar el borrador abre el paso con una entrada nueva (al descartar, las entradas de antes siguen ahí). Resultado: un «Atrás» no cambia nada (Documentos → Trámite → Trámite; continuidad B6-03). Rodeo en app/solicitud.js (rodeaHistorialDelBorrador): lee la entrada antes de que el estándar la reescriba; al recuperar, la entrada nueva sustituye a la recargada, y al descartar regresa a la primera entrada del formulario. Propuesta para el estándar: al iniciar, conservar el paso de la entrada recargada (history.state.formkitPaso) y, al restaurar, abrir el paso sin agregar entrada."
     }
   ],
   "resueltos": [
@@ -1721,6 +1729,12 @@
       "titulo": "Calendario oficial de días inhábiles (sábados y domingos ya no se trabajan)",
       "como": "Decisión de Liber del 26/10/2026 (respuestas a las preguntas del bloque 97): los días hábiles sólo excluyen sábados y domingos; no se carga un calendario de días festivos. Ya está así en la base (apd.es_habil, apd.suma_dias_habiles) y en la pantalla (APD.esHabil). Cerrado en la corrección de la auditoría del 12/12/2026 (D1-04), porque el texto seguía esperando el calendario de la Gaceta. Retomado el 13/12/2026 (configuración, bloque 115): Liber decidió dejar en la base un calendario de días inhábiles (apd.dia_inhabil) que se entrega vacío y sólo llena administración; mientras nadie lo llene, siguen siendo inhábiles sólo sábado y domingo. Los festivos oficiales no se cargan de antemano.",
       "fecha": "2026-10-26"
+    },
+    {
+      "id": "P171",
+      "titulo": "Hallazgo del estándar: la caja de hojas del visor tiene nombre (aria-label) y no tiene rol",
+      "como": "El estándar 1.8.0 le pone rol a la caja de hojas del visor. Se quitó el rodeo de app/apd.js en el bloque 8 (121, 13/12/2026); axe sigue sin marcarlo en el cotejo ni en «Revisar».",
+      "fecha": "2026-12-13"
     }
   ],
   "aplicado_hasta": "2026-10-27T05:59:59.000Z"
