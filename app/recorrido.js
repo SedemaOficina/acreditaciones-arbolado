@@ -512,7 +512,13 @@
       el('div', { class: 'recorrido-acciones' }, [continuar])
     ].filter(Boolean));
     continuar.addEventListener('click', () => d.close());
-    d.addEventListener('close', () => { const s = lee(); if (s) { s.cambio = null; escribe(s); } });
+    // Al cerrarlo, el foco va a la barra que el aviso acaba de explicar (auditoría 2026-12-12, B4-02): antes caía en <body>
+    d.addEventListener('close', () => {
+      const s = lee();
+      if (s) { s.cambio = null; escribe(s); }
+      const destino = actual && (actual.querySelector('[data-recorrido-siguiente], .recorrido-acciones .btn-primario, .recorrido-acciones button') || actual);
+      if (destino) { if (destino === actual) actual.tabIndex = -1; destino.focus(); }
+    });
     return d;
   }
 
