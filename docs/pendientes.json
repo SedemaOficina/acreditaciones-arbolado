@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-11",
+  "actualizado": "2026-12-13",
   "grupos": [
     {
       "id": "direccion",
@@ -182,8 +182,8 @@
       "grupo": "sia",
       "bloquea": "etapa 2",
       "desde": "2026-10-14",
-      "titulo": "Cuentas del personal en acceso, recurso apd, con seis perfiles",
-      "recomendacion": "Misma reunión con el SIA. Los perfiles: revisión y cotejo (la misma persona hace las dos cosas, decisión 2026-10-17; arma los grupos, 23/10), instructor, capacitación (área de Instructores y Capacitación: asigna o cambia la persona instructora de cada grupo y lo confirma; ajustes del equipo, 25/10/2026), emisión, consulta y administración (parámetros, montos, cupos, desbloqueos y correcciones con motivo). Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en las reglas reservadas (cancelar una acreditación; asignar la persona instructora y confirmar un grupo)."
+      "titulo": "Cuentas del personal en acceso, recurso apd, con siete perfiles",
+      "recomendacion": "Misma reunión con el SIA. Los perfiles: revisión y cotejo (la misma persona hace las dos cosas, decisión 2026-10-17; arma los grupos, 23/10), instructor, capacitación (área de Instructores y Capacitación: asigna o cambia la persona instructora de cada grupo y lo confirma; ajustes del equipo, 25/10/2026), emisión, consulta, directivo (P201, 26/10/2026: cancela acreditaciones con el instructor, consulta trámites y ve los grupos sólo de lectura) y administración (parámetros, montos, cupos, desbloqueos y correcciones con motivo). Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en las reglas reservadas (cancelar una acreditación; asignar la persona instructora y confirmar un grupo)."
     },
     {
       "id": "P28",
@@ -447,7 +447,7 @@
       "bloquea": "etapa 2",
       "desde": "2026-10-17",
       "titulo": "Quién y cuándo pasa un grupo a «en curso» y a «concluido»",
-      "recomendacion": "Hallazgo de la auditoría integral (coherencia). Ninguna pantalla ni la simulación cambian un grupo confirmado a «en curso» el primer día, ni a «concluido» después del examen; sin eso no hay captura de asistencia, examen, «sin derecho a examen» ni cierre del grupo. Opción recomendada: que la base lo haga sola con la fecha (una tarea diaria: al llegar el primer día pasa a en curso; terminado el último día y registradas las calificaciones, a concluido), y que el instructor vea el cambio. Definir qué pasa si el grupo no se presenta o se suspende.",
+      "recomendacion": "Hallazgo de la auditoría integral (coherencia). En el sistema, nadie pasa todavía un grupo confirmado a «en curso» el primer día ni a «concluido» después del examen; sin eso no hay captura de asistencia, examen, «sin derecho a examen» ni cierre del grupo. Sólo la versión de prueba lo simula: «Iniciar el curso hoy (simulado)» en el menú de pruebas y «Empezar el curso como si fuera ese día» en el recorrido (evento «iniciar» de archivos-prueba.js, desde el 18/10/2026; de lunes a viernes desde la auditoría del 12/12/2026). Al concluido no llega ni la prueba. Opción recomendada: que la base lo haga sola con la fecha (una tarea diaria: al llegar el primer día pasa a en curso; terminado el último día y registradas las calificaciones, a concluido), y que el instructor vea el cambio. Definir qué pasa si el grupo no se presenta o se suspende.",
       "lineamientos": "Anteproyecto 0.5: Art. 37. Agregado en 0.3: curso suspendido se reprograma."
     },
     {
@@ -520,15 +520,6 @@
       "titulo": "«Pago de derechos» → «cuota»",
       "recomendacion": "Sistema: textos, catálogo y base.",
       "lineamientos": "Anteproyecto 0.5: Cap. VII."
-    },
-    {
-      "id": "P150",
-      "grupo": "direccion",
-      "bloquea": "datos reales",
-      "desde": "2026-10-18",
-      "titulo": "Calendario oficial de días inhábiles (sábados y domingos ya no se trabajan)",
-      "recomendacion": "«Grupos» (paso 2, el calendario; antes «Programar un curso») ya marca los días inhábiles: la semana con uno dice «No disponible · Día inhábil» (lugar listo para un parámetro dias_inhabiles, previsto pero que todavía no existe en la base), pero hoy no tiene ninguna fecha: no se inventan. Pedir el calendario oficial de días inhábiles publicado en la Gaceta y capturarlo como parámetro; también sirve para el cómputo de plazos en días hábiles de los lineamientos. Sesión de trabajo del 23/10/2026: sábados y domingos no se trabaja; el sistema los trata como inhábiles. Falta el calendario oficial de días festivos de la Gaceta. En el sistema (23/10/2026): la base no acepta cursos ni citas de cotejo en sábado o domingo y cuenta los plazos en días hábiles sin ellos (apd.es_habil, apd.suma_dias_habiles); «Programar un curso» sólo ofrece lunes para el curso de cinco días. Cuando exista el calendario de festivos, se agrega en apd.es_habil y en APD.esHabil.",
-      "lineamientos": "Anteproyecto 0.5: Cómputo de plazos (Cap. I). Los inhábiles los fija la Secretaría por acuerdo en la Gaceta."
     },
     {
       "id": "P152",
@@ -1701,7 +1692,13 @@
       "titulo": "Adscripción en cada solicitud, no en la cuenta",
       "como": "Decisión de Liber del 11/12/2026 (opción A del análisis): la adscripción ya no se pide al crear la cuenta ni está en «Mi perfil»; se responde en el primer paso de cada solicitud, que propone la de la solicitud anterior. La base la guarda sólo en apd.solicitud, la exige al enviar (sin_adscripcion) y no deja cambiarla después. Los bloques de gobierno, el grupo propio y la estadística siguen igual, porque ya leían la de la solicitud.",
       "fecha": "2026-12-11"
+    },
+    {
+      "id": "P150",
+      "titulo": "Calendario oficial de días inhábiles (sábados y domingos ya no se trabajan)",
+      "como": "Decisión de Liber del 26/10/2026 (respuestas a las preguntas del bloque 97): los días hábiles sólo excluyen sábados y domingos; no se carga un calendario de días festivos. Ya está así en la base (apd.es_habil, apd.suma_dias_habiles) y en la pantalla (APD.esHabil). Cerrado en la corrección de la auditoría del 12/12/2026 (D1-04), porque el texto seguía esperando el calendario de la Gaceta.",
+      "fecha": "2026-10-26"
     }
   ],
-  "aplicado_hasta": "2026-10-24T05:59:59.000Z"
+  "aplicado_hasta": "2026-10-27T05:59:59.000Z"
 }

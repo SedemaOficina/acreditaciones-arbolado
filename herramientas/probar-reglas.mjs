@@ -1584,6 +1584,40 @@ const casos = [
      DO $$ BEGIN
        ASSERT (SELECT pago_monto = 88.00 AND revisada_por = 'prueba.automatica' AND revisada_en = '2026-10-14 12:00-06' FROM apd.reposicion WHERE acreditacion_id = (SELECT id FROM a));
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_monto' AND entidad = 'cuota' AND detalle LIKE '88.00 → 95.00%'); END $$;`],
+  // Restricciones de la tabla, aun sin disparadores (auditoría del 12/12/2026, A1-02): la última defensa si una regla falla
+  ['A1-02 · Reposición: el acta sólo como PDF, JPG o PNG (reposicion_mime_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.reposicion SET acta_tipo_mime = 'text/plain' WHERE acreditacion_id = ${REPOS('solicitada')};`, 'admin'],
+  ['A1-02 · Reposición: un acta de 0 bytes se rechaza (reposicion_tamano_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.reposicion SET acta_tamano_bytes = 0 WHERE acreditacion_id = ${REPOS('solicitada')};`, 'admin'],
+  ['A1-02 · Reposición: la huella del acta va en hexadecimal de 64 (reposicion_sha256_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.reposicion SET acta_sha256 = 'no-es-una-huella' WHERE acreditacion_id = ${REPOS('solicitada')};`, 'admin'],
+  ['A1-02 · Reposición: el motivo sólo es pérdida o robo (reposicion_motivo_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.reposicion SET motivo = 'extravio' WHERE acreditacion_id = ${REPOS('solicitada')};`, 'admin'],
+  ['A1-02 · Reposición: el folio fiscal con la forma del SAT (reposicion_folio_fiscal_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.reposicion SET factura_folio_fiscal = 'FOLIO-INVENTADO' WHERE acreditacion_id = ${REPOS('repuesta')};`, 'admin'],
+  ['A1-02 · Reposición: el RFC de la factura debe ser válido (reposicion_factura_rfc_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.reposicion SET factura_rfc = 'XXXX' WHERE acreditacion_id = ${REPOS('repuesta')};`, 'admin'],
+  ['A1-02 · Reposición: repuesta sin los datos de la factura se rechaza (reposicion_repuesta_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.reposicion SET factura_folio_fiscal = NULL WHERE acreditacion_id = ${REPOS('repuesta')};`, 'admin'],
+  ['A1-02 · Reposición: revisada sin quién ni cuándo se rechaza (reposicion_revisada_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.reposicion SET revisada_por = NULL WHERE acreditacion_id = ${REPOS('acta_aceptada')};`, 'admin'],
+  ['A1-02 · Reposición: dos reposiciones no comparten el archivo del acta (reposicion_acta_uk)', { sqlstate: '23505' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.reposicion SET acta_archivo_clave = (SELECT acta_archivo_clave FROM apd.reposicion WHERE estado = 'repuesta') WHERE acreditacion_id = ${REPOS('solicitada')};`, 'admin'],
+  ['A1-02 · Acreditación del sistema con un número fuera de la serie se rechaza (acreditacion_numero_serie_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.acreditacion SET numero = 'PD-2026-K999' WHERE id = (SELECT id FROM apd.acreditacion WHERE origen = 'sistema' ORDER BY numero LIMIT 1);`, 'admin'],
+  ['A1-02 · Cancelación sin motivo ni fundamento se rechaza (acreditacion_cancelacion_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.acreditacion SET cancelada_en = now(), cancelada_por = 'prueba.automatica' WHERE id = ${ACRED_VIGENTE};`, 'admin'],
   ['Reposición: la persona no revisa su propia acta (P140)', { codigo: 'reposicion_de_personal' }, '2026-10-14 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],

@@ -290,7 +290,7 @@ Padrón de acreditaciones emitidas, del sistema o migradas de Kobo o papel. Su e
 | `cancelada_en` | `timestamptz` | No | Cancelación de la acreditación (P120): desde ese día no es vigente. La pone la base al registrar el motivo y el fundamento |
 | `cancelacion_motivo` | `text` | No | Por qué se canceló, al menos 10 caracteres. Lo lee la persona en «Mis trámites»; «Verificar» no lo muestra |
 | `cancelacion_fundamento` | `text` | No | Fundamento de la cancelación: lineamientos y artículo, mientras los fije la Dirección Jurídica escrito como «[Art. __, fracc. __]» (P120) |
-| `cancelada_por` | `text` | No | Cuenta del personal que la canceló (acceso), con perfil instructor o administración (parámetro perfiles_cancelan_acreditacion). La pone la base |
+| `cancelada_por` | `text` | No | Cuenta del personal que la canceló (acceso), con perfil instructor o directivo (parámetro perfiles_cancelan_acreditacion). La pone la base |
 | `origen` | `text` | Sí | sistema, kobo o papel (por omisión: `'sistema'`) |
 | `folio_origen` | `text` | No | Folio en el sistema de origen, para las migradas |
 | `es_ficticio` | `boolean` | Sí | Dato de prueba (por omisión: `false`) |

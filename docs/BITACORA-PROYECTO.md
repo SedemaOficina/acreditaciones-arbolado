@@ -1712,3 +1712,50 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Lo que se nota al probar: «Empezar el curso como si fuera ese día» mueve el primer día a la fecha simulada (miércoles
   14/10), así que el examen cae en domingo; es el mismo comportamiento del menú de pruebas desde octubre.
 
+
+## 2026-12-13 · Bloque 109 · Corrección de la auditoría del 12/12/2026, bloque 7: documentos y pruebas
+
+- Liber (12/12): corregir sin detenerse; lo que pide una decisión suya se deja fuera y se anota para la lista final.
+- **Documentos (D1-01 a D1-10):**
+  - `db/esquema.json`: `cancelada_por` dice «instructor o directivo»; `npm run esquema` regenera `02-apd-tablas.sql` y
+    `MODELO-DE-DATOS.md`.
+  - `docs/pendientes.json`: P124 aclara que sólo la prueba simula «en curso»; P27 son siete perfiles (con directivo);
+    P150 pasa a resueltos (decisión del 26/10); `aplicado_hasta` al 27/10. PENDIENTES y tablero regenerados.
+  - ETAPA-1 y ETAPA-2: la acreditación que no se puede pedir «no se muestra» (decisión del 11/12); la lectura automática
+    de P217 en «Documentos», «Revisar» y el cotejo; «4. Lo que falta» apunta a PENDIENTES y al tablero, con la lista
+    correcta de los 27 pendientes del estándar. El panel de escritorio de «Grupos» se llama «Grupo en preparación».
+  - `LEEME.md`: el estándar se baja con `--branch formularios-v1.5.1`; lista `probar-lector` y `probar-revelado` y lo
+    que corre GitHub; «80 personas». `.github/workflows/pruebas.yml` corre también `probar-revelado`.
+  - Comentarios de `apd.js` y `personal.js`: los días inhábiles son sábado y domingo (sin festivos).
+  - `docs/APRENDIZAJES.md` (nuevo, D1-10): siete aprendizajes **propuestos**, que esperan el sí de Liber uno por uno.
+  - D1-09 ya quedó en el bloque 5 (PR #28). C1-05 (doble punto en el rechazo de la ventanilla) desaparece con el bloque 2
+    (PR #25), que rehízo ese texto.
+- **Pruebas que no revisaban (A1-02, A1-03, E2-06):**
+  - `probar-reglas.mjs`: 11 casos nuevos, uno por restricción de `apd.reposicion` y `apd.acreditacion` que no tenía
+    prueba, sin disparadores (`session_replication_role = replica`), para que la restricción sea la última defensa. Se
+    comprobó a mano que cada uno cae en su restricción y no en otra.
+  - `probar-sitio.mjs`: en 13 lugares se juntaban los errores de la consola y no se revisaban; ahora cada uno lo comprueba
+    («sin errores en la consola»). ESLint `no-useless-assignment` queda en 0.
+  - `probar-concurrencia.sh`: la base de cada escenario se llama `<plantilla>_concurrencia`; dos corridas sobre plantillas
+    distintas ya no se pisan.
+- **Pantallas y versión de prueba:**
+  - **F2-01:** reposición, acreditación, asistencia y aplicar el examen repetían en pantalla el texto libre de la dirección.
+    `APD.pareceClave` deja pasar sólo un folio o número con su forma (PD-2026-0001, DT-2025-K109, APD-G-2026-001); si no,
+    «El enlace no trae un número de acreditación (o folio de grupo) válido».
+  - **B1-01:** la barra de pasos reserva lo que mide de verdad el botón «Menú de pruebas» (`--reserva-menu-pruebas`, desde
+    `pruebas.js`) desde 600 px; una barra de diez pasos se desplaza dentro de la barra, como en teléfono.
+  - **B8-02:** el acuse de «Crea tu cuenta» lleva la hora del día simulado (`APD_ARCHIVOS_PRUEBA.alCorte`).
+  - **E3-02:** con el reloj del equipo atrasado, la revisión se registra un milisegundo después del envío que revisa (antes
+    no se aplicaba y el aviso culpaba a «otra revisión al mismo tiempo»).
+  - **E3-03:** el lector sólo toma una fecha que existe (sin mes 13 ni 31 de febrero).
+  - **C5:** el lector escribe las fechas en las dos formas decididas (larga para la persona, dd/mm/aaaa para el personal);
+    «Te proponemos lo que respondiste en tu solicitud …»; la franja dice «Pantalla: Acreditaciones» y «Una acreditación».
+- **Fuera de este bloque (decide Liber):** horas «09:00» frente a «9:00» (C5-04), el nombre del grupo de dictaminación
+  (C5-05), D2-02 (hora de entrada) y B2-03 (26 a 29 personas).
+- **Pruebas:** parte nueva `SOLO=bloque7` (13 comprobaciones; con `sitio/` de la 0.78 fallan 7: F2-01 en las cuatro
+  pantallas, E3-02 y B1-01 en las dos vistas); `probar-lector` con dos casos nuevos (mes 13 y formas de fecha), que fallan
+  sin el cambio.
+- **Corrida del 13/12:** `probar-sitio` 2,892 comprobaciones sin fallas; `probar-base` 430 casos y 24 escenarios de
+  concurrencia; `probar-revelado` 70; `volumen` 138; `probar-lector` 58 (con las pantallas); `verificar-esquema` y
+  `generar-pendientes --verificar` al día. Estas cifras son de esta rama sola: al unir los bloques 2 a 6 cambian, y quien
+  una vuelve a correr todo y `npm run pendientes`.
