@@ -1888,7 +1888,7 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   `generar-pendientes --verificar` al día. Estas cifras son de esta rama sola: al unir los bloques 2 a 6 cambian, y quien
   una vuelve a correr todo y `npm run pendientes`.
 
-## 2026-12-13 · Bloque 110 · Configuración, bloque 1: el grupo guarda las reglas de su curso
+## 2026-12-13 · Bloque 113 · Configuración, bloque 1: el grupo guarda las reglas de su curso
 
 - Liber (13/12) pidió que el personal pueda ajustar desde la plataforma las reglas del día a día. El inventario
   (`planes/PLAN-CONFIGURACION-PARAMETROS.md`, en los documentos del Proyecto) encontró que la duración del curso, la

@@ -384,7 +384,7 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-13 | El cupo de un grupo en particular se puede ajustar con motivo, sólo mientras está en integración y hasta 4 por encima del cupo del curso | Liber Saltijeral |
 | 2026-12-13 | La continuidad de la acreditación de poda para la de dictaminador (art. 18) se corta con más de 30 días naturales entre una y otra, en un parámetro propio; ya no con la ventana de 12 meses de la renovación tardía | Liber Saltijeral |
 | 2026-12-13 | El número de preguntas y los minutos del examen son de nivel B: los cambia administración con el aval del área técnica | Liber Saltijeral |
-| 2026-12-13 | Un cambio de configuración aplica hacia adelante. Primer paso (bloque 110): el grupo guarda al crearse, además de los cupos, la duración, la asistencia mínima y la calificación mínima de su curso, y las reglas leen las del grupo; si el curso cambia, los grupos ya creados conservan las suyas (lineamientos, arts. 8 y 37) | Liber Saltijeral (empezar al unirse los PR #25 a #31) |
+| 2026-12-13 | Un cambio de configuración aplica hacia adelante. Primer paso (bloque 113): el grupo guarda al crearse, además de los cupos, la duración, la asistencia mínima y la calificación mínima de su curso, y las reglas leen las del grupo; si el curso cambia, los grupos ya creados conservan las suyas (lineamientos, arts. 8 y 37) | Liber Saltijeral (empezar al unirse los PR #25 a #31) |
 
 ## Lineamientos
 
