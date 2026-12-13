@@ -1227,7 +1227,8 @@
     const emisora = String(parametroTexto(datos, 'factura_rfc_emisor') || '').trim().toUpperCase();
     if (emisora && x.rfc_emisor !== emisora) return { error: `La factura no la emitió la Secretaría: el XML trae el RFC emisor ${x.rfc_emisor} y se espera ${emisora}.` };
     const ya = facturas.find((f) => f.folio_fiscal === x.folio_fiscal);
-    if (!ya && (datos.reposicion || []).some((r) => String(r.factura_folio_fiscal || '').toUpperCase() === x.folio_fiscal)) {
+    // La factura de una credencial repuesta no ampara además una solicitud (la base: factura_de_otro_pago)
+    if (ya && (datos.reposicion || []).some((r) => r.factura_id === ya.id)) {
       return { error: 'Ese folio fiscal ya está registrado en una reposición de credencial: revise la factura.' };
     }
     const f = ya || x;
@@ -1246,6 +1247,19 @@
     }
     return { factura: ya || null, otras: otras.length };
   }
+  /* La factura de la cuota de una reposición, leída de su XML (bloque 3 de facturación, 13/12/2026), como la base
+     (apd.reposicion_cambio): emitida por la Secretaría, con un folio fiscal que no está registrado, en una sola exhibición
+     y por la cuota que se le indicó. */
+  function reglaFacturaReposicion(datos, r, x) {
+    const emisora = String(parametroTexto(datos, 'factura_rfc_emisor') || '').trim().toUpperCase();
+    if (emisora && x.rfc_emisor !== emisora) return { error: `La factura no la emitió la Secretaría: el XML trae el RFC emisor ${x.rfc_emisor} y se espera ${emisora}.` };
+    if ((datos.factura || []).some((f) => f.folio_fiscal === x.folio_fiscal)) return { error: 'Ese folio fiscal ya está registrado: cargue la factura de la cuota de esta reposición.' };
+    if (x.metodo_pago === 'PPD') return { error: 'La cuota de reposición se paga en una sola exhibición (factura con método PUE).' };
+    if (r.pago_monto != null && Number(x.total) < Number(r.pago_monto)) {
+      return { error: `El total de la factura (${moneda(Number(x.total))}) no cubre la cuota de reposición (${moneda(Number(r.pago_monto))}).` };
+    }
+    return {};
+  }
 
   global.APD = {
     fechaPegada, pdfConContrasena, formatoEnCombos, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
@@ -1261,6 +1275,6 @@
     perfilesCancelan, perfilesAsignan, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
     perfilAcademico, SUPERIORES, correoEnUso, correoEnUsoTexto, avisa, materialPublico, tamano,
-    telefonoTexto, reglaFactura, esGobierno
+    telefonoTexto, reglaFactura, reglaFacturaReposicion, esGobierno
   };
 }(window));

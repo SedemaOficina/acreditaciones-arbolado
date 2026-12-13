@@ -706,9 +706,17 @@
      apd.reposicion_alta y apd.reposicion_cambio); lo que la base rechazaría, aquí no cambia nada. Tipos:
        cancelar { numero, motivo, fundamento, perfil, por } · reposicion { numero, motivo, acta } · acta { numero,
        resultado: acta_aceptada | con_observaciones, observacion, por } · acta_corregida { numero, motivo, acta } ·
-       repuesta { numero, factura_rfc, factura_razon_social, factura_folio_fiscal, por }
+       repuesta { numero, factura: { datos, xml_nombre } (lo leído del XML de la factura; bloque 3 de facturación), por }
      acta: { nombre, tipo, tamano, en } (el archivo, en IndexedDB «documentos», folio «reposicion:<número>», requisito
      «acta_reposicion» y la hora en). */
+  /* Lo leído del XML de una factura ({ datos, xml_nombre }), con la forma de apd.factura; null si no trae folio fiscal */
+  function facturaDe(f) {
+    const fd = (f && f.datos) || {};
+    const ff = String(fd.folio_fiscal || '').trim().toUpperCase();
+    if (!ff) return null;
+    return { folio_fiscal: ff, rfc_emisor: String(fd.rfc_emisor || '').toUpperCase(), rfc_receptor: String(fd.rfc_receptor || '').toUpperCase(),
+      nombre_receptor: fd.nombre_receptor || '', total: Number(fd.total), metodo_pago: fd.metodo_pago || '', fecha_emision: fd.fecha || '', forma_pago: fd.forma_pago || null };
+  }
   const ABIERTAS_REPOSICION = ['solicitada', 'con_observaciones', 'acta_aceptada'];
   const CIERRA_RENOVACION = ['borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'lista_para_curso', 'inscrita'];
   function aplicaAcreditaciones(d, eventos, t, danado) {
@@ -783,8 +791,8 @@
           const x = acta(e.acta);
           if (!x || APD.porQueNoReponer(d, a) || !['perdida', 'robo'].includes(e.motivo)) break;
           d.reposicion.push(Object.assign({ id: `prueba:reposicion:${a.numero}:${e.en}`, acreditacion_id: a.id, motivo: e.motivo, estado: 'solicitada', estado_desde: en,
-            observacion: '', solicitada_en: en, revisada_por: null, revisada_en: null, pago_monto: null, factura_rfc: null, factura_razon_social: null,
-            factura_folio_fiscal: null, repuesta_en: null, repuesta_por: null, de_prueba: true }, x));
+            observacion: '', solicitada_en: en, revisada_por: null, revisada_en: null, pago_monto: null, factura_id: null,
+            repuesta_en: null, repuesta_por: null, de_prueba: true }, x));
           break;
         }
         case 'acta': {
@@ -801,12 +809,14 @@
         }
         case 'repuesta': {
           if (ri < 0 || d.reposicion[ri].estado !== 'acta_aceptada' || !vigente(a)) break;
-          const rfc = texto(e.factura_rfc).toUpperCase();
-          const folio = texto(e.factura_folio_fiscal).toUpperCase();
-          const razon = texto(e.factura_razon_social);
-          // Un folio fiscal no se repite, tampoco con el de una solicitud (apd.reposicion_cambio: folio_fiscal_repetido)
-          if (!rfc || !folio || !razon || (d.factura || []).some((f) => f.folio_fiscal === folio) || d.reposicion.some((r) => r.factura_folio_fiscal === folio)) break;
-          ponR({ estado: 'repuesta', factura_rfc: rfc, factura_razon_social: razon, factura_folio_fiscal: folio, repuesta_en: APD.diaDe(en), repuesta_por: e.por || '' });
+          // La factura con lo leído de su XML, como la base (apd.factura_alta y apd.reposicion_cambio): un folio fiscal que
+          // no está registrado, emitida por la Secretaría, en una sola exhibición y por la cuota indicada
+          const xf = facturaDe(e.factura);
+          if (!xf || APD.reglaFacturaReposicion(d, d.reposicion[ri], xf).error) break;
+          const factura = Object.assign({ id: `prueba-${xf.folio_fiscal}`, registrada_por: e.por || '', registrada_en: en,
+            xml_nombre_original: (e.factura && e.factura.xml_nombre) || 'factura.xml', de_prueba: true }, xf);
+          d.factura = (d.factura || []).concat([factura]);
+          ponR({ estado: 'repuesta', factura_id: factura.id, repuesta_en: APD.diaDe(en), repuesta_por: e.por || '' });
           break;
         }
         default:
@@ -855,9 +865,9 @@
         carrera: (datos.carrera || []).slice(), factura: (datos.factura || []).slice() });
       const t = reloj(datos);
       // ¿Ese folio fiscal ya amparó una credencial repuesta (en los ficticios o en esta prueba, antes de la hora dada)?
-      const folioDeReposicion = (ff, antesDe) => (datos.reposicion || []).some((r) => String(r.factura_folio_fiscal || '').trim().toUpperCase() === ff)
-        || eventosAcreditaciones().some((e) => esObjeto(e) && e.tipo === 'repuesta' && String(e.factura_folio_fiscal || '').trim().toUpperCase() === ff
-          && (!antesDe || t.ms(e.en) < t.ms(antesDe)));
+      // (Desde el bloque 3 de facturación la de los ficticios ya está en datos.factura; aquí, las de esta prueba.)
+      const folioDeReposicion = (ff, antesDe) => eventosAcreditaciones().some((e) => esObjeto(e) && e.tipo === 'repuesta'
+        && (facturaDe(e.factura) || {}).folio_fiscal === ff && (!antesDe || t.ms(e.en) < t.ms(antesDe)));
       const { alCorte, mayor } = t;
       // Cuentas: una del registro anterior queda activa; una nueva se agrega como persona de la prueba (la cuenta se
       // crea el día simulado, no después de su propia solicitud: C 5.3)
@@ -1057,10 +1067,8 @@
              y una factura ya registrada sólo se liga a otra persona si es de gobierno y de la misma institución. Si no se
              aplica, su PDF tampoco queda. */
           function aplicaFactura(f) {
-            const fd = f.datos || {};
-            const ff = String(fd.folio_fiscal || '').trim().toUpperCase();
-            const xf = { folio_fiscal: ff, rfc_emisor: String(fd.rfc_emisor || '').toUpperCase(), rfc_receptor: String(fd.rfc_receptor || '').toUpperCase(),
-              nombre_receptor: fd.nombre_receptor || '', total: Number(fd.total), metodo_pago: fd.metodo_pago || '', fecha_emision: fd.fecha || '', forma_pago: fd.forma_pago || null };
+            const xf = facturaDe(f) || {};
+            const ff = xf.folio_fiscal;
             const regla = ff && s.estado === 'lista_para_curso' && !s.factura_id && !folioDeReposicion(ff, f.en) ? global.APD.reglaFactura(d, s, xf) : { error: 'fuera de turno' };
             if (regla.error) {
               d.documento = d.documento.filter((x) => !(x.solicitud_id === id && x.requisito === 'factura_pago' && x.cargado_real === f.en));
