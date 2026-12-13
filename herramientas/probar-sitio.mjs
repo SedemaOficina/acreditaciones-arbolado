@@ -8573,8 +8573,8 @@ async function letrerosAyuda(navegador) {
         comprueba(r.todos === 1 && r.visibles === 1, t(`${d}: el letrero está y sólo una vez (${r.todos} en la página, ${r.visibles} a la vista)`));
         comprueba(r.titulo === titulo && r.clases === 'aviso' && !r.rol && r.icono === '#i-info',
           t(`${d}: «${r.titulo}», aviso neutro del estándar con el ícono de información, sin rol de alerta`));
-        comprueba(r.texto.includes('Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude.') && r.texto.includes(`También puedes ir al ${sede}`)
-          && r.texto.includes('Canal de Chalco s/n') && r.texto.includes(horario) && r.texto.endsWith('y ahí te ayudamos.') && !/\d{2}\s?\d{4}\s?\d{4}|tel[eé]fono|pendiente/i.test(r.texto),
+        comprueba(r.texto.includes('Pídele ayuda a un familiar, a un amigo o al personal de la Secretaría') && r.texto.includes(`o ve al ${sede}`)
+          && r.texto.includes('Canal de Chalco s/n') && r.texto.includes(horario) && r.texto.endsWith('.') && !/\d{2}\s?\d{4}\s?\d{4}|tel[eé]fono|pendiente/i.test(r.texto),
           t(`${d}: dice a quién pedir ayuda y que en el Vivero, con su dirección y su horario, le ayudan; de tú y sin teléfono`));
         // La acción principal no se mueve por el letrero
         const y = () => page.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => x.checkVisibility()); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; }, accion);
@@ -10000,7 +10000,7 @@ async function configuracionBloque2(navegador) {
       await page.goto(BASE + 'index.html');
       await page.waitForFunction(() => /ejemplo\.local/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
       const inicio = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
-      comprueba(/9:00 a 15:00 \(teléfono 55 0000 0000, correo informes@ejemplo\.local\), y ahí te ayudamos/.test(inicio),
+      comprueba(/9:00 a 15:00 \(teléfono 55 0000 0000, correo informes@ejemplo\.local\)\./.test(inicio),
         t(`${ancho} px: la ayuda de inicio da el teléfono y el correo de informes en cuanto dejan de estar pendientes`));
       comprueba(/a más tardar 45 días naturales después de que venza/.test(inicio), t(`${ancho} px: inicio explica la continuidad de poda con el parámetro (45 días)`));
       const reglas = await page.evaluate(() => APD.cargar().then((d) => {
