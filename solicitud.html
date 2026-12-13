@@ -86,7 +86,7 @@
     <!-- Paso 1 · Trámite -->
     <section class="tarjeta" data-paso data-titulo="Trámite" hidden>
       <h2 class="titulo-paso">¿Qué acreditación solicitas?</h2>
-      <p class="bajada" data-bajada-tramite>Elige la acreditación. Si es tu primera vez o una renovación lo sabe el sistema por tu historial; te lo indica al elegir.</p>
+      <p class="bajada" data-bajada-tramite>Elige la acreditación. El sistema sabe si es tu primera vez o una renovación.</p>
       <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
 
       <fieldset class="grupo" data-campo="tipo" data-requerido data-uso="Definir la acreditación, el curso y los documentos que corresponden a la solicitud.">
@@ -301,7 +301,7 @@
           <label class="etiqueta" for="carrera">¿Qué carrera estudiaste?</label>
           <!-- La carrera que no está en la lista se escribe (combo libre): llega a la revisión como «carrera por clasificar»
                (ajustes del equipo, 25/10/2026: carrera que no aparece en el catálogo). -->
-          <p class="ayuda">Al escribir aparecen las ya registradas. Si la tuya no aparece, escríbela completa, como viene en tu título o cédula: la Secretaría la revisa.<span data-ayuda-posgrado hidden> Escribe la de tu posgrado (por ejemplo, Ciencias Forestales): cuenta aunque tu licenciatura sea de otra área.</span></p>
+          <p class="ayuda">Si no aparece, escríbela como viene en tu título o cédula.<span data-ayuda-posgrado hidden> Escribe la de tu posgrado (por ejemplo, Ciencias Forestales): cuenta aunque tu licenciatura sea de otra área.</span></p>
           <div class="combo" data-combo data-catalogo="carreras" data-libre>
             <!-- autocomplete off: no hay un valor de autocompletado para la carrera. -->
             <input class="control" id="carrera" name="carrera" type="text" maxlength="120" autocomplete="off">
@@ -352,12 +352,12 @@
     <!-- Paso 2 · Documentos (los campos se generan del catálogo de requisitos de la base) -->
     <section class="tarjeta" data-paso data-titulo="Documentos" hidden>
       <h2 class="titulo-paso">Carga tus documentos</h2>
-      <p class="bajada">Un archivo por documento, sólo en PDF, de hasta 5 MB. Si tienes una foto del documento, conviértela a PDF; por ejemplo, con la función de escanear de tu teléfono. Que se lea completo: la Secretaría lo revisa antes de darte cita. En la cita llevas los mismos documentos, impresos.</p>
+      <p class="bajada">Un PDF por documento, de hasta 5 MB, que se lea completo (una foto conviértela con la función de escanear de tu teléfono). En la cita llevas los mismos documentos, impresos.</p>
       <!-- Sólo en la versión de prueba (auditoría integral, alta 1): lo cargado se queda en este navegador. -->
       <div class="aviso aviso-advertencia">
         <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
         <div class="aviso-texto"><strong class="aviso-titulo">Versión de prueba: usa datos inventados</strong>
-          <p>No cargues tus documentos reales: usa archivos de ejemplo. Nada se envía; los archivos sirven para verlos en la revisión del personal. Lo que cargues se guarda sólo en este navegador y se borra solo cuando pasan 7 días sin usar la prueba.</p></div>
+          <p>No cargues tus documentos reales: usa archivos de ejemplo. Nada se envía.</p></div>
       </div>
       <div class="aviso" data-kobo-docs hidden>
         <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
@@ -376,7 +376,7 @@
       <h3 class="titulo-bloque">Tu factura</h3>
       <fieldset class="grupo" data-campo="factura_datos" data-requerido data-uso="Saber si la factura del pago se emite con los datos fiscales de la persona, que entonces carga su constancia de situación fiscal, o a público en general.">
         <legend class="etiqueta">¿Quieres tu factura con tus datos fiscales?</legend>
-        <p class="ayuda">La Secretaría siempre te da factura de tu pago. Si la necesitas a tu nombre, carga tu constancia de situación fiscal; si no, sale a público en general.</p>
+        <p class="ayuda">Para que tu factura salga a tu nombre, carga tu constancia de situación fiscal; si no, sale a público en general.</p>
         <!-- autocomplete off: es una respuesta del trámite; el navegador no tiene nada que proponer. -->
         <div class="opciones-lista">
           <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="factura_datos" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, a mi nombre</span><span class="opcion-desc">Te pediremos tu constancia de situación fiscal.</span></span></label>
@@ -679,7 +679,7 @@
       <div class="aviso" data-ayuda>
         <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
         <div class="aviso-texto"><strong class="aviso-titulo">¿Necesitas ayuda con tus documentos?</strong>
-          <p>Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude. También puedes ir al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span><span data-informes-contacto hidden></span>, y ahí te ayudamos.</p></div>
+          <p>Pídele ayuda a un familiar, a un amigo o al personal de la Secretaría, o ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span><span data-informes-contacto hidden></span>.</p></div>
       </div>
       <!-- ayuda:fin -->
     </section>
@@ -687,7 +687,7 @@
     <!-- Paso 3 · Revisión y envío -->
     <section class="tarjeta" data-paso data-revision data-titulo="Revisión" hidden>
       <h2 class="titulo-paso">Revisa antes de enviar</h2>
-      <p class="bajada">Abre cada bloque para ver lo que capturaste. «Editar» te lleva al campo. Después de enviar ya no puedes cambiar tus documentos, salvo que la Secretaría te pida corregir alguno.</p>
+      <p class="bajada">«Editar» te lleva al campo. Después de enviar ya no puedes cambiar tus documentos, salvo que la Secretaría te pida corregir alguno.</p>
       <div data-revision-lista></div>
 
       <div class="priv">
