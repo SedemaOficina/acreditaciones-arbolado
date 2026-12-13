@@ -2165,3 +2165,16 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - **Fuera:** duración, asistencia y calificación mínima de cada curso siguen sin pantalla (se cambian en la base con
   bitácora, sin pedir perfil ni motivo): proponerlas como nivel B si Liber lo quiere.
 
+## 2026-12-13 · Bloque 124 · «Grupos» sólo ofrece el curso del trámite (PR #42)
+
+- Reporte de Liber (13/12): en el paso 7 del recorrido («Arma un grupo con ella»), «Grupos» ofrecía los cuatro cursos
+  aunque el trámite fuera de poda y derribo; la indicación decía siempre «poda y derribo nueva». Liber pidió que la
+  pantalla tenga lógica con el trámite de inicio.
+- `grupos.html?tramite=FOLIO`: fija el curso de ese trámite y oculta los otros tres (como al completar un grupo que ya
+  existe), marca a la persona entre las propuestas (con las que más esperan hasta el cupo) y avisa «Grupo para el trámite
+  … · curso», con «Ver los cuatro cursos». La dirección conserva el trámite al avanzar y al recargar. Un folio que no
+  existe lo dice y deja los cuatro cursos; lo que no tiene forma de folio no se repite (E1-02).
+- El recorrido abre esa dirección y su indicación nombra el curso real del trámite. Sin `tramite=`, «Grupos» sigue con
+  los cuatro cursos.
+- Numeración: el 123 lo usa el PR #43 (configuración de cursos y examen).
+- Pruebas: nueva SOLO=tramite (22), recorrido 108, grupos 336, lint; CI en verde.
