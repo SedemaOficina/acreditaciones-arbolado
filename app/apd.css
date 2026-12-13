@@ -949,8 +949,11 @@ body > main { flex: 1 0 auto; width: 100%; }
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-4); margin-block-start: var(--e-3);
     padding: var(--e-2) 0; border-block-end: var(--b-2) solid var(--linea); font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--gris);
   }
+  /* La columna del documento no baja de 192 px (o 40 % de la fila, si es más angosta): con «minmax(0, 1fr)» las columnas
+     «auto» crecían hasta el ancho de su contenido en un renglón (la nota «"Sí, es igual" aparece cuando…» de una cita en
+     pausa) y la del documento se quedaba en cero, con «lo cargó el…» y su etiqueta letra por letra (13/12/2026). */
   .area-cotejo .doc-revision {
-    grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "cabeza ver opciones" "archivo ver opciones" "nota nota nota" "dif dif dif";
+    grid-template-columns: minmax(min(calc(var(--e-11) * 2), 40%), 1fr) auto auto; grid-template-areas: "cabeza ver opciones" "archivo ver opciones" "nota nota nota" "dif dif dif";
     column-gap: var(--e-3); row-gap: 0; align-items: center; padding-block: var(--e-2); border-block-start: 0; border-block-end: var(--b-1) solid var(--linea);
   }
   .area-cotejo .doc-revision > .doc-cabeza { grid-area: cabeza; align-self: end; justify-content: flex-start; }
