@@ -2223,11 +2223,11 @@ un ensayo de punta a punta en el que viera salir los documentos, «todos los doc
   en teléfono mide 5.79 pantallas (antes 5.70) porque los nombres de grupo cruzan de mes; «Lista de asistencia para
   imprimir» no aparece en la ficha de sólo consulta del directivo.
 
-## 2026-12-13 · Bloque 123 · Entregar la credencial (P203)
+## 2026-12-13 · Bloque 125 · Entregar la credencial (P203)
 
 Liber (13/12/2026, tarjeta «¿Hacemos ya la pantalla para emitir y entregar la credencial?»): «Sí, en otro PR». Claude
 recomendaba esperar al estándar 1.8.0; Liber prefirió hacerla ya. Rama `entregar-credencial`, sobre la #39 (mundo de prueba
-al 9/12/2026 y documentos del trámite). Bloque 123: el siguiente libre después de la integración de la 0.80 (bloque 122).
+al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del #42.
 
 - **«Entregar la credencial» (`entregar.html`, `app/entregar.js`, `app/config-entregar.js`):** el día del examen, a quien
   aprobó (decisiones del 14/10 y del 17/10/2026). Cada parte aparece cuando se cumple la anterior: (1) comprobar la
