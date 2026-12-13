@@ -52,16 +52,6 @@
         "auxiliar": ""
       }
     },
-    "pedir_factura": {
-      "etiqueta": "pedir_factura",
-      "tipo": "auxiliar",
-      "requerido": false,
-      "sensible": false,
-      "uso": "Pedir la factura y sus datos cuando el pago está verificado; lo calculan la página y el servidor.",
-      "atributos": {
-        "auxiliar": ""
-      }
-    },
     "resultado": {
       "etiqueta": "resultado",
       "tipo": "auxiliar",
@@ -705,64 +695,6 @@
       "condiciones": [
         {
           "campo": "pedir_pago",
-          "valores": [
-            "si"
-          ]
-        }
-      ]
-    },
-    "factura_pago": {
-      "etiqueta": "Factura en PDF",
-      "tipo": "archivos",
-      "requerido": true,
-      "sensible": true,
-      "uso": "Guardar la factura del pago en el expediente (apd.documento, requisito factura_pago).",
-      "finalidad": "Comprobar el pago de derechos del trámite.",
-      "atributos": {
-        "max": "1",
-        "extensiones": "pdf",
-        "mb": "5",
-        "nombreArchivo": "FACTURA DEL PAGO"
-      },
-      "autocomplete": "off",
-      "si": {
-        "campo": "pedir_factura",
-        "valores": [
-          "si"
-        ]
-      },
-      "condiciones": [
-        {
-          "campo": "pedir_factura",
-          "valores": [
-            "si"
-          ]
-        }
-      ]
-    },
-    "factura_xml": {
-      "etiqueta": "XML de la factura",
-      "tipo": "archivos",
-      "requerido": true,
-      "sensible": true,
-      "uso": "Guardar el XML de la factura (apd.factura.xml); de él lee la base el folio fiscal, el receptor, el total, la fecha y el método de pago.",
-      "finalidad": "Comprobar el pago de derechos del trámite y leer los datos de su factura.",
-      "atributos": {
-        "max": "1",
-        "extensiones": "xml",
-        "mb": "1",
-        "nombreArchivo": "FACTURA DEL PAGO XML"
-      },
-      "autocomplete": "off",
-      "si": {
-        "campo": "pedir_factura",
-        "valores": [
-          "si"
-        ]
-      },
-      "condiciones": [
-        {
-          "campo": "pedir_factura",
           "valores": [
             "si"
           ]

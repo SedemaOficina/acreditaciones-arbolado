@@ -967,19 +967,18 @@ END $$;
 CREATE TRIGGER acreditacion_cancelada AFTER UPDATE ON apd.acreditacion
   FOR EACH ROW EXECUTE FUNCTION apd.acreditacion_cancelada();
 
--- Un folio fiscal ampara un solo pago: ni dos facturas, ni dos reposiciones, ni una factura y una reposición
--- (auditoría 2026-12-12, E2-01: la reposición revisaba las solicitudes, pero la solicitud no revisaba las reposiciones).
--- Desde el bloque 2 de facturación el folio de una solicitud vive en apd.factura (una factura de gobierno puede ser la de
--- varias solicitudes: eso no es repetir el folio, es ligar la misma factura).
--- El candado por folio hace que dos capturas del mismo folio al mismo tiempo, en cualquier tabla, se esperen: la segunda
--- ve lo que confirmó la primera (escenario 13 de probar-concurrencia.sh).
-CREATE FUNCTION apd.folio_fiscal_repetido(p_folio text, p_factura uuid, p_reposicion uuid) RETURNS boolean
+-- Un folio fiscal ampara un solo pago (auditoría 2026-12-12, E2-01). Desde el bloque 3 de facturación (13/12/2026) toda
+-- factura vive en apd.factura, la de una solicitud y la de una reposición: el folio no se repite ahí, y una factura ampara
+-- solicitudes o una reposición, nunca las dos (factura_de_otro_pago). Una factura de gobierno puede ser la de varias
+-- solicitudes: eso no es repetir el folio, es ligar la misma factura.
+-- El candado por folio hace que dos cargas del mismo folio al mismo tiempo se esperen: la segunda ve lo que confirmó la
+-- primera (escenario 6 de probar-concurrencia.sh).
+CREATE FUNCTION apd.folio_fiscal_repetido(p_folio text, p_factura uuid) RETURNS boolean
   LANGUAGE plpgsql AS $$
 BEGIN
   IF p_folio IS NULL THEN RETURN false; END IF;
   PERFORM pg_advisory_xact_lock(hashtext('apd.folio_fiscal'), hashtext(p_folio));
-  RETURN EXISTS (SELECT 1 FROM apd.factura WHERE folio_fiscal = p_folio AND id IS DISTINCT FROM p_factura)
-      OR EXISTS (SELECT 1 FROM apd.reposicion WHERE factura_folio_fiscal = p_folio AND id IS DISTINCT FROM p_reposicion);
+  RETURN EXISTS (SELECT 1 FROM apd.factura WHERE folio_fiscal = p_folio AND id IS DISTINCT FROM p_factura);
 END $$;
 
 -- ───────────────────────────── Factura del pago (bloque 2 de facturación) ─────────────────────────────
@@ -1037,7 +1036,7 @@ BEGIN
   NEW.registrada_por := apd.contexto('usuario');
   NEW.registrada_en := apd.ahora();
   -- Un folio fiscal no se repite: con su mensaje, no sólo la restricción única
-  IF apd.folio_fiscal_repetido(NEW.folio_fiscal, NEW.id, NULL) THEN
+  IF apd.folio_fiscal_repetido(NEW.folio_fiscal, NEW.id) THEN
     PERFORM apd.error('folio_fiscal_repetido', 'Ese folio fiscal ya está registrado: si es la factura de gobierno de varias personas, elíjala en lugar de cargarla otra vez');
   END IF;
   RETURN NEW;
@@ -1064,6 +1063,10 @@ DECLARE
   suma numeric;
 BEGIN
   SELECT * INTO f FROM apd.factura WHERE id = s.factura_id;
+  -- La factura de una credencial repuesta no ampara además una solicitud (bloque 3 de facturación)
+  IF EXISTS (SELECT 1 FROM apd.reposicion WHERE factura_id = f.id) THEN
+    PERFORM apd.error('factura_de_otro_pago', 'Esa factura ya ampara la reposición de una credencial: cargue la del pago de esta solicitud');
+  END IF;
   -- Dos personas de la misma institución en citas simultáneas: la segunda espera y ve a la primera
   PERFORM pg_advisory_xact_lock(hashtext('apd.factura'), hashtext(f.id::text));
   SELECT count(*), coalesce(sum(pago_monto), 0) INTO otras, suma
@@ -1093,7 +1096,7 @@ END $$;
 -- carga otra); con el acta aceptada, la persona paga la cuota de reposición (apd.cuota) y en el Vivero el personal valida
 -- la factura y le entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión, misma vigencia.
 --   solicitada → acta_aceptada | con_observaciones (personal) → (con observaciones) solicitada, con otra acta (la persona)
---   acta_aceptada → repuesta (personal, con la factura) · cualquiera abierta → cancelada (con motivo; la base, si se
+--   acta_aceptada → repuesta (personal, con la factura: el XML en apd.factura, desde el bloque 3 de facturación) · cualquiera abierta → cancelada (con motivo; la base, si se
 --   cancela la acreditación)
 CREATE FUNCTION apd.reposicion_alta() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE a apd.acreditacion;
@@ -1122,7 +1125,7 @@ BEGIN
   NEW.solicitada_en := apd.ahora();
   NEW.estado_desde := NEW.solicitada_en;
   NEW.revisada_por := NULL; NEW.revisada_en := NULL; NEW.pago_monto := NULL;
-  NEW.factura_rfc := NULL; NEW.factura_razon_social := NULL; NEW.factura_folio_fiscal := NULL;
+  NEW.factura_id := NULL;
   NEW.repuesta_en := NULL; NEW.repuesta_por := NULL;
   NEW.acta_nombre_archivo := apd.nombre_de_archivo('ACTA DE PERDIDA O ROBO', a.solicitante_id, NEW.acta_tipo_mime);
   RETURN NEW;
@@ -1136,6 +1139,7 @@ DECLARE
   acta_cambia boolean := (NEW.acta_archivo_clave, NEW.acta_nombre_original, NEW.acta_tipo_mime, NEW.acta_tamano_bytes, NEW.acta_sha256)
                          IS DISTINCT FROM (OLD.acta_archivo_clave, OLD.acta_nombre_original, OLD.acta_tipo_mime, OLD.acta_tamano_bytes, OLD.acta_sha256);
   c apd.cuota;
+  f apd.factura;
 BEGIN
   IF (NEW.id, NEW.acreditacion_id, NEW.solicitada_en) IS DISTINCT FROM (OLD.id, OLD.acreditacion_id, OLD.solicitada_en)
      OR NEW.motivo IS DISTINCT FROM OLD.motivo AND NOT (OLD.estado = 'con_observaciones' AND NEW.estado = 'solicitada') THEN
@@ -1159,9 +1163,8 @@ BEGIN
   IF acta_cambia AND NOT (OLD.estado = 'con_observaciones' AND NEW.estado = 'solicitada') THEN
     PERFORM apd.error('acta_fuera_de_turno', 'El acta sólo se cambia cuando tiene observaciones por corregir');
   END IF;
-  IF (NEW.factura_rfc, NEW.factura_razon_social, NEW.factura_folio_fiscal) IS DISTINCT FROM (OLD.factura_rfc, OLD.factura_razon_social, OLD.factura_folio_fiscal)
-     AND NOT (OLD.estado = 'acta_aceptada' AND NEW.estado = 'repuesta') THEN
-    PERFORM apd.error('factura_fuera_de_turno', 'Los datos de la factura se capturan al entregar la credencial repuesta');
+  IF NEW.factura_id IS DISTINCT FROM OLD.factura_id AND NOT (OLD.estado = 'acta_aceptada' AND NEW.estado = 'repuesta') THEN
+    PERFORM apd.error('factura_fuera_de_turno', 'La factura se carga al entregar la credencial repuesta');
   END IF;
   IF NEW.estado = OLD.estado THEN
     IF NEW.observacion IS DISTINCT FROM OLD.observacion THEN
@@ -1212,15 +1215,22 @@ BEGIN
       IF NOT apd.acreditacion_vigente(NEW.acreditacion_id) THEN
         PERFORM apd.error('reposicion_no_vigente', 'Sólo se repone la credencial de una acreditación vigente');
       END IF;
-      NEW.factura_rfc := upper(trim(NEW.factura_rfc));
-      NEW.factura_razon_social := trim(NEW.factura_razon_social);
-      NEW.factura_folio_fiscal := upper(trim(NEW.factura_folio_fiscal));
-      IF NEW.factura_rfc IS NULL OR NEW.factura_razon_social IS NULL OR NEW.factura_razon_social = '' OR NEW.factura_folio_fiscal IS NULL THEN
-        PERFORM apd.error('sin_factura', 'Capture el RFC, el nombre o razón social y el folio fiscal de la factura de la cuota');
+      -- La factura con su XML (bloque 3 de facturación, decisión de Liber del 13/12/2026): la base ya leyó de él los datos
+      IF NEW.factura_id IS NULL THEN
+        PERFORM apd.error('sin_factura', 'Cargue el XML de la factura de la cuota de reposición');
       END IF;
-      -- Un folio fiscal no se repite, tampoco con el de una solicitud (apd.folio_fiscal_repetido, E2-01)
-      IF apd.folio_fiscal_repetido(NEW.factura_folio_fiscal, NULL, NEW.id) THEN
-        PERFORM apd.error('folio_fiscal_repetido', 'Ese folio fiscal ya está registrado: revise la factura');
+      SELECT * INTO f FROM apd.factura WHERE id = NEW.factura_id;
+      -- Ampara sólo esta reposición: ni otra ni una solicitud (el folio fiscal ya no se repite en apd.factura)
+      IF EXISTS (SELECT 1 FROM apd.solicitud WHERE factura_id = f.id)
+         OR EXISTS (SELECT 1 FROM apd.reposicion WHERE factura_id = f.id AND id <> NEW.id) THEN
+        PERFORM apd.error('factura_de_otro_pago', 'Esa factura ya ampara otro pago: cargue la de la cuota de esta reposición');
+      END IF;
+      -- La reposición la paga la persona: en una sola exhibición, por la cuota que se le indicó
+      IF f.metodo_pago = 'PPD' THEN
+        PERFORM apd.error('factura_ppd', 'La cuota de reposición se paga en una sola exhibición (factura con método PUE)');
+      END IF;
+      IF NEW.pago_monto IS NOT NULL AND f.total < NEW.pago_monto THEN
+        PERFORM apd.error('factura_insuficiente', format('El total de la factura (%s) no cubre la cuota de reposición (%s)', f.total, NEW.pago_monto));
       END IF;
       NEW.repuesta_en := apd.hoy();
       NEW.repuesta_por := apd.contexto('usuario');
@@ -1247,7 +1257,8 @@ BEGIN
         CASE WHEN NEW.acta_archivo_clave <> OLD.acta_archivo_clave THEN format('acta %s (%s) en lugar de %s (%s)', NEW.acta_archivo_clave, NEW.acta_sha256, OLD.acta_archivo_clave, OLD.acta_sha256) END,
         nullif(NEW.observacion, ''),
         CASE WHEN NEW.estado = 'acta_aceptada' THEN format('cuota %s', coalesce(NEW.pago_monto::text, 'sin monto')) END,
-        CASE WHEN NEW.estado = 'repuesta' THEN format('factura %s · %s · %s; credencial repuesta el %s, mismo número y vigencia', NEW.factura_rfc, NEW.factura_razon_social, NEW.factura_folio_fiscal, NEW.repuesta_en) END));
+        CASE WHEN NEW.estado = 'repuesta' THEN format('factura %s; credencial repuesta el %s, mismo número y vigencia',
+          coalesce((SELECT format('%s · %s · %s', f.folio_fiscal, f.rfc_receptor, f.nombre_receptor) FROM apd.factura f WHERE f.id = NEW.factura_id), 'sin factura'), NEW.repuesta_en) END));
   END IF;
   RETURN NULL;
 END $$;
@@ -1481,10 +1492,14 @@ BEGIN
   -- Quien manda las fechas de control y la referencia de pago es la base
   NEW.pago_referencia := OLD.pago_referencia;
   NEW.pago_monto := OLD.pago_monto;
-  -- La factura la carga el personal en la cita, antes de concluir el cotejo (R20); sus reglas, en apd.comprobar_factura
+  -- La factura la carga el perfil de facturación después de la cita, con el pago ya verificado y antes del grupo
+  -- (decisión D5 de Liber, 13/12/2026); una vez ligada no se cambia. Sus reglas, en apd.comprobar_factura
   IF NEW.factura_id IS DISTINCT FROM OLD.factura_id THEN
-    IF OLD.estado <> 'validada_en_linea' OR apd.contexto('usuario_tipo') <> 'personal' THEN
-      PERFORM apd.error('factura_fuera_de_turno', 'La factura la carga el personal de la Secretaría en la cita');
+    IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'facturacion' THEN
+      PERFORM apd.error('factura_de_facturacion', 'La factura la carga el perfil de facturación');
+    END IF;
+    IF OLD.estado <> 'lista_para_curso' OR OLD.factura_id IS NOT NULL OR NEW.factura_id IS NULL THEN
+      PERFORM apd.error('factura_fuera_de_turno', 'La factura se liga una vez, después de la cita y antes de que la persona tenga grupo');
     END IF;
     IF NEW.factura_id IS NOT NULL THEN
       PERFORM apd.comprobar_factura(NEW);
@@ -1608,17 +1623,14 @@ BEGIN
       IF OLD.estado = 'inscrita' AND ins.id IS NOT NULL THEN
         PERFORM apd.error('sigue_inscrita', 'La solicitud vuelve a la espera de grupo sólo si se da de baja del grupo');
       END IF;
-      -- Sin factura no hay bandeja, y sin bandeja no hay grupo ni fecha de curso
+      -- Los documentos que se cargan en la cita (la factura ya no: la carga facturación después, decisión D5)
       IF OLD.estado = 'validada_en_linea' AND EXISTS (
            SELECT 1 FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
             WHERE rc.tipo_acreditacion = NEW.tipo_acreditacion AND rc.modalidad = NEW.modalidad
               AND rc.obligatorio AND r.forma = 'documento' AND r.momento = 'cotejo'
               AND NOT EXISTS (SELECT 1 FROM apd.documento d
                                WHERE d.solicitud_id = NEW.id AND d.requisito = rc.requisito AND d.vigente)) THEN
-        PERFORM apd.error('sin_factura', 'Cargue la factura del pago de derechos para concluir el cotejo');
-      END IF;
-      IF OLD.estado = 'validada_en_linea' AND NEW.factura_id IS NULL THEN
-        PERFORM apd.error('sin_datos_factura', 'Cargue el XML de la factura del pago para concluir el cotejo');
+        PERFORM apd.error('sin_factura', 'Cargue los documentos de la cita para concluir el cotejo');
       END IF;
       -- En el cotejo el personal confirma que la fotografía es de quien se presentó (en la cita no se toma otra)
       IF OLD.estado = 'validada_en_linea' AND NOT EXISTS (
@@ -1986,6 +1998,14 @@ BEGIN
   IF momento = 'cotejo' AND s.estado <> 'validada_en_linea' THEN
     PERFORM apd.error('carga_fuera_de_turno', 'Este documento se carga en la cita presencial');
   END IF;
+  -- La factura la carga el perfil de facturación después de la cita, antes de que la persona tenga grupo (decisión D5
+  -- de Liber, 13/12/2026)
+  IF momento = 'facturacion' AND (s.estado <> 'lista_para_curso' OR s.factura_id IS NOT NULL) THEN
+    PERFORM apd.error('carga_fuera_de_turno', 'La factura se carga después de la cita, mientras la persona espera su factura');
+  END IF;
+  IF momento = 'facturacion' AND (apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'facturacion') THEN
+    PERFORM apd.error('factura_de_facturacion', 'La factura la carga el perfil de facturación');
+  END IF;
   -- El comprobante de recepción y la foto de la credencial se cargan cuando la acreditación está emitida
   -- y todavía no se entrega
   IF momento = 'entrega' AND (s.estado <> 'acreditada' OR NOT EXISTS (
@@ -2014,7 +2034,7 @@ BEGIN
   NEW.cargado_en := apd.ahora();
   NEW.cargado_por := apd.contexto('usuario');
   -- Lo que carga el personal (cita y entrega) ya está revisado; lo que carga la persona espera revisión
-  IF momento IN ('cotejo', 'entrega') THEN
+  IF momento IN ('cotejo', 'facturacion', 'entrega') THEN
     NEW.estado := 'aceptado';
     NEW.revisado_por := NEW.cargado_por;
     NEW.revisado_en := NEW.cargado_en;
@@ -2454,6 +2474,10 @@ BEGIN
   IF s.estado <> 'lista_para_curso' THEN
     PERFORM apd.error('solicitud_no_lista', format('La solicitud %s no se puede agregar: sólo se agregan solicitudes con el cotejo terminado y sin grupo', s.folio));
   END IF;
+  -- El grupo se asigna con la factura ya cargada (decisión D5 de Liber, 13/12/2026)
+  IF s.factura_id IS NULL THEN
+    PERFORM apd.error('sin_factura_grupo', format('La solicitud %s todavía no tiene su factura: facturación la carga antes de asignarle grupo', s.folio));
+  END IF;
   IF (s.tipo_acreditacion, s.modalidad) <> (g.tipo_acreditacion, g.modalidad) THEN
     PERFORM apd.error('otro_curso', format('La solicitud %s es de otro curso', s.folio));
   END IF;
@@ -2741,8 +2765,29 @@ CREATE VIEW apd.bandeja_demanda AS
     JOIN apd.solicitante p ON p.id = s.solicitante_id
     LEFT JOIN apd.organizacion o ON o.id = s.organizacion_id
     LEFT JOIN apd.acreditacion a ON a.id = s.acreditacion_anterior_id
-   WHERE s.estado = 'lista_para_curso';
-COMMENT ON VIEW apd.bandeja_demanda IS 'Personas en espera de grupo, con días de espera, prioridad (alerta desde dias_alerta_espera), bloque (sólo gobierno local y federal) y, en renovación, días para el vencimiento.';
+   WHERE s.estado = 'lista_para_curso' AND s.factura_id IS NOT NULL;
+COMMENT ON VIEW apd.bandeja_demanda IS 'Personas en espera de grupo, ya con su factura (las que esperan factura están en apd.bandeja_facturacion), con días de espera, prioridad (alerta desde dias_alerta_espera), bloque (sólo gobierno local y federal) y, en renovación, días para el vencimiento.';
+
+-- Lo que ve el perfil de facturación (decisión D5 de Liber, 13/12/2026): con el pago verificado en la cita y todavía
+-- sin factura; lo más antiguo primero. La factura de gobierno puede amparar a varias personas de la misma institución.
+CREATE VIEW apd.bandeja_facturacion AS
+  SELECT s.id AS solicitud_id,
+         s.folio,
+         s.tipo_acreditacion,
+         s.modalidad,
+         concat_ws(' ', p.nombre, p.primer_apellido, p.segundo_apellido) AS nombre,
+         s.factura_con_datos,
+         s.pago_monto,
+         o.id AS organizacion_id,
+         coalesce(o.nombre, CASE s.adscripcion WHEN 'independiente' THEN 'Independiente' ELSE 'Sin adscripción' END) AS organizacion,
+         apd.es_gobierno(o.tipo) AS es_gobierno,
+         s.lista_para_curso_en AS pago_verificado_en,
+         apd.hoy() - (s.lista_para_curso_en AT TIME ZONE 'America/Mexico_City')::date AS dias_por_facturar
+    FROM apd.solicitud s
+    JOIN apd.solicitante p ON p.id = s.solicitante_id
+    LEFT JOIN apd.organizacion o ON o.id = s.organizacion_id
+   WHERE s.estado = 'lista_para_curso' AND s.factura_id IS NULL;
+COMMENT ON VIEW apd.bandeja_facturacion IS 'Solicitudes con el pago verificado en la cita y sin factura todavía: la bandeja del perfil de facturación (D5, 13/12/2026).';
 
 -- Indicador permanente (decisión 2026-10-14): personas cuya acreditación venció mientras esperan grupo.
 CREATE VIEW apd.vencidas_en_espera AS

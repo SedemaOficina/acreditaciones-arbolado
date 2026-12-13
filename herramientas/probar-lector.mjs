@@ -3,8 +3,8 @@
 // Lee con el mismo pdf.js del sitio (sitio/vendor/pdfjs-dist) los documentos ficticios de verificacion/lector/
 // (herramientas/documentos-lectura.py) y comprueba qué alertas y señales da cada uno.
 // Con --sitio (y la versión de prueba servida, como hace herramientas/con-servidor.sh) recorre además las pantallas: la
-// persona carga su constancia y ve los avisos; el personal ve la lectura en «Revisar» y, en el cotejo, el
-// RFC de la factura leído de su XML y comparado con el de la constancia. En teléfono y en escritorio, con capturas en verificacion/capturas/.
+// persona carga su constancia y ve los avisos; el personal ve la lectura en «Revisar» y, en «Cargar la factura»
+// (Facturación, después del cotejo), el RFC de la factura leído de su XML y comparado con el de la constancia. En teléfono y en escritorio, con capturas en verificacion/capturas/.
 // Uso: node herramientas/probar-lector.mjs [--sitio [http://localhost:8765/]]
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -182,12 +182,13 @@ if (iSitio > 0) {
     await page.evaluate(() => { const b = document.querySelector('#formulario [data-accion="enviar"]'); const i = FormKit.pasos.elementos.findIndex((p) => p.contains(b)); if (i >= 0) FormKit.pasos.ir(i); });
     await page.click('#formulario [data-accion="enviar"]');
     await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
-    // 3 · Cotejo: la factura se lee de su XML (bloque 2 de facturación) y su RFC se compara con el de la constancia
+    // 3 · Cotejo, y después Facturación: la factura se lee de su XML y su RFC se compara con el de la constancia (desde el
+    // bloque 3 de facturación, D5, la carga Facturación en «Cargar la factura»)
     await page.goto(BASE + `cotejo.html?folio=${folio}`);
     await page.waitForSelector('#formulario:not([hidden]), [data-futura]:not([hidden])');
     if (await page.isVisible('[data-atender-simulada]')) await page.click('[data-atender-simulada]');
     await page.waitForSelector('#formulario:not([hidden])');
-    // Se recorren los pasos como lo haría el personal, hasta «Pago y factura»
+    // Se recorren los pasos como lo haría el personal, hasta terminar el cotejo
     const sig = async () => { await page.click('#formulario section[data-paso]:not([hidden]) [data-accion="siguiente"]'); await page.waitForTimeout(300); };
     await page.check('input[name="se_presento"][value="si"]', { force: true });
     await page.check('input[name="identidad"][value="misma"]', { force: true });
@@ -195,20 +196,25 @@ if (iSitio > 0) {
     for (const k of await page.$$eval('article.doc-revision', (a) => a.filter((x) => x.offsetParent !== null).map((x) => x.dataset.doc))) await page.check(`input[name="coincide_${k}"][value="si"]`, { force: true });
     await sig();
     await page.check('input[name="pago"][value="si"]', { force: true });
+    await sig();
+    await page.click('#formulario [data-accion="enviar"]');
+    await page.waitForSelector('#formulario[hidden]', { state: 'attached' });
+    await page.goto(BASE + `factura.html?folio=${folio}`);
+    await page.waitForSelector('#factura:not([hidden])');
     const xml = (rfc, nombre, folio) => ({ name: 'factura.xml', mimeType: 'text/xml', buffer: Buffer.from(cfdiFicticio({ folio, rfcReceptor: rfc, nombre, total: 99999 })) });
     const rfcPersona = `${persona.curp.slice(0, 10)}AB1`;
     await page.setInputFiles('[data-campo="factura_xml"] [data-archivos] > input[type="file"]', xml(rfcPersona, 'FABIAN MUESTRA FICTICIO', '0A1B2C3D-0000-4000-8000-00000000AA01'));
     await page.waitForSelector('[data-factura-leida]:not([hidden]) .linea-datos');
     await page.waitForTimeout(1500);
     const leida = await page.textContent('[data-factura-leida]');
-    marca(leida.includes(rfcPersona) && leida.includes('FABIAN MUESTRA FICTICIO') && !/no es el de la constancia/.test(leida), t(`cotejo: lee la factura del XML y su RFC coincide con la constancia (${leida.trim().slice(0, 90)})`));
+    marca(leida.includes(rfcPersona) && leida.includes('FABIAN MUESTRA FICTICIO') && !/no es el de la constancia/.test(leida), t(`factura: lee la factura del XML y su RFC coincide con la constancia (${leida.trim().slice(0, 90)})`));
     await page.click('[data-campo="factura_xml"] .arch-quitar');
     await page.waitForSelector('[data-factura-leida]', { state: 'hidden' });
     await page.setInputFiles('[data-campo="factura_xml"] [data-archivos] > input[type="file"]', xml('EJE010110AB1', 'OTRA PERSONA', '0A1B2C3D-0000-4000-8000-00000000AA02'));
     await page.waitForFunction(() => /no es el de la constancia/.test(document.querySelector('[data-factura-leida]').textContent), null, { timeout: 10000 }).catch(() => {});
-    marca(/no es el de la constancia de situación fiscal que cargó la persona \(/.test(await page.textContent('[data-factura-leida]')), t('cotejo: avisa si el RFC de la factura no es el de la constancia'));
+    marca(/no es el de la constancia de situación fiscal que cargó la persona \(/.test(await page.textContent('[data-factura-leida]')), t('factura: avisa si el RFC de la factura no es el de la constancia'));
     await page.locator('[data-factura-leida]').scrollIntoViewIfNeeded();
-    await page.screenshot({ path: join(CAPTURAS, `lector-03-cotejo-${nombre}.png`) });
+    await page.screenshot({ path: join(CAPTURAS, `lector-03-factura-${nombre}.png`) });
     marca(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
     await contexto.close();
   }

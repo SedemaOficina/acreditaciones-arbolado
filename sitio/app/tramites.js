@@ -149,7 +149,7 @@
       pares.push(['Número de expediente', persona.numero_expediente]);
     }
 
-    // Con la cita, los datos para pagar: el comprobante se presenta en la cita y ahí se emite la factura. En una cita
+    // Con la cita, los datos para pagar: el comprobante se presenta en la cita y después la Secretaría emite la factura (D5). En una cita
     // nueva (no se presentó o no llevó el comprobante) la persona pudo haber pagado ya: los datos se repiten para quien
     // no ha pagado, con la advertencia de no pagar dos veces (auditoría integral, alta 3)
     const citaNueva = s.estado === 'validada_en_linea' && s.cita_motivo && s.cita_anterior;
@@ -283,6 +283,8 @@
         `La Secretaría te asigna un grupo del curso en un plazo de ${plazo} días, siempre que se reúnan al menos ${c.cupo_minimo} personas para abrirlo.`,
         `Te avisa las fechas y la hora: el curso es de lunes a viernes, de ${(APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00').replace(/^0/, '')} a ${APD.parametroTexto(datos, 'curso_hora_salida') || '15:00'}.`,
         c.dias_duracion > 1 ? `Asistes al curso y, el día ${c.dias_duracion}, ${APD.diaFinal(c).toLowerCase()}.` : 'Asistes al curso y ese mismo día presentas el examen.'] };
+      // Pago verificado y factura en proceso (decisión D5 de Liber, 13/12/2026): el grupo se asigna con la factura cargada
+      if (!s.factura_id) sigue.pasos.unshift('La Secretaría emite la factura de tu pago; en cuanto esté, entras a la espera de grupo.');
     }
     const ultimaIns = datos.inscripcion.filter((i) => i.solicitud_id === s.id).pop();
     // La persona espera el curso; el personal arma los grupos (decisión 2026-10-18; auditoría 2026-10-20, C5-02)

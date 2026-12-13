@@ -50,6 +50,8 @@ function como(usuario, tipo, perfil = '') {
 }
 const REVISION = 'revision.ficticia';
 const COTEJO = 'cotejo.ficticio';
+// Perfil «facturación» (decisión D5 de Liber, 13/12/2026): carga la factura después de la cita, desde su bandeja
+const FACTURACION = 'facturacion.ficticio';
 const EMISION = 'emision.ficticia';
 const INSTRUCTOR = 'instructor.ficticio';
 // Área de Instructores y Capacitación (perfil «capacitación»): asigna la persona instructora y confirma los grupos; quien
@@ -235,25 +237,30 @@ function rechazar(s, fecha, texto) {
 function cotejar(s, fecha) {
   en(fecha, '10:30');
   como(COTEJO, 'personal');
-  // En la cita se verifica el pago, la Secretaría emite la factura y su personal carga el PDF y el XML; la base lee los
-  // datos del XML (bloque 2 de facturación). Con datos fiscales, la factura es a nombre de la persona (su RFC ficticio
-  // sale de su CURP: las 4 letras y la fecha); sin ellos, a público en general con el RFC genérico (decisión 2026-12-11).
-  // El total es la cuota que se le indicó (apd.solicitud.pago_monto).
+  // Frente a la persona y su identificación, el personal confirma su fotografía (una vez por persona)
+  emitir(`UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${q(s.persona.id)} AND vigente AND estado = 'pendiente'`);
+  // Todo coincidió y el pago está verificado: la cita queda atendida (decisiones 2026-10-17)
+  emitir(`UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = ${q(s.id)} AND resultado = 'pendiente'`);
+  emitir(`UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = ${q(s.id)}`);
+}
+
+// Después de la cita, facturación carga el PDF y el XML de la factura (decisión D5 de Liber, 13/12/2026); la base lee los
+// datos del XML. Con datos fiscales, la factura es a nombre de la persona (su RFC ficticio sale de su CURP: las 4 letras y
+// la fecha); sin ellos, a público en general con el RFC genérico (decisión 2026-12-11). El total es la cuota que se le
+// indicó (apd.solicitud.pago_monto).
+function facturar(s, fecha, hora = '16:00') {
+  en(fecha, hora);
+  como(FACTURACION, 'personal', 'facturacion');
   emitir(`INSERT INTO apd.documento (id, solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
   VALUES (${q(uuid(`factura:${s.id}`))}, ${q(s.id)}, 'factura_pago', ${q(`ficticio/${s.id}/factura.pdf`)}, 'factura.pdf', 'application/pdf', 84211,
     encode(sha256(convert_to(${q(s.id + 'factura')}, 'UTF8')), 'hex'))`);
   const rfc = s.conDatos ? `${s.persona.curp.slice(0, 10)}AB1` : 'XAXX010101000';
   const razon = s.conDatos ? [s.persona.nombre, s.persona.primer, s.persona.segundo].filter(Boolean).join(' ').toUpperCase() : 'PUBLICO EN GENERAL';
-  const xml = cfdiFicticio({ folio: folioDe(s.id), rfcReceptor: rfc, nombre: razon, total: '{TOTAL}', fecha: `${fecha}T10:30:00` });
+  const xml = cfdiFicticio({ folio: folioDe(s.id), rfcReceptor: rfc, nombre: razon, total: '{TOTAL}', fecha: `${fecha}T${hora}:00` });
   const factura = uuid(`factura-cfdi:${s.id}`);
   emitir(`INSERT INTO apd.factura (id, xml, xml_nombre_original)
     SELECT ${q(factura)}, replace(${q(xml)}, '{TOTAL}', pago_monto::text)::xml, 'factura.xml' FROM apd.solicitud WHERE id = ${q(s.id)}`);
-  // Frente a la persona y su identificación, el personal confirma su fotografía (una vez por persona)
-  emitir(`UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${q(s.persona.id)} AND vigente AND estado = 'pendiente'`);
-  // Todo coincidió y el pago está verificado: la cita queda atendida (decisiones 2026-10-17)
-  emitir(`UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = ${q(s.id)} AND resultado = 'pendiente'`);
   emitir(`UPDATE apd.solicitud SET factura_id = ${q(factura)} WHERE id = ${q(s.id)}`);
-  emitir(`UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = ${q(s.id)}`);
 }
 
 // El recorrido completo hasta quedar en espera de grupo
@@ -266,6 +273,7 @@ function hastaLista(s, f) {
   }
   validar(s, f.validacion, f.cita);
   cotejar(s, f.cita);
+  if (!f.porFacturar) facturar(s, f.cita);
 }
 
 // ── Grupos ───────────────────────────────────────────────────────────────
@@ -761,13 +769,18 @@ const [rRepuesta, aRepuesta] = conReposicion('repos-repuesta', '2026-08-03', '20
 pideReposicion(rRepuesta, aRepuesta, '2026-11-23', 'robo');
 revisaActa(rRepuesta, '2026-11-24', 'acta_aceptada');
 {
-  // En el Vivero: la factura de la cuota, a nombre de la persona (RFC ficticio de su CURP, como en el cotejo)
+  // En el Vivero: la factura de la cuota con su XML, a nombre de la persona (RFC ficticio de su CURP, como en el cotejo;
+  // bloque 3 de facturación, 13/12/2026)
   en('2026-11-27', '11:00');
   como(REVISION, 'personal', 'revision_cotejo');
   const h = createHash('md5').update('folio-fiscal:reposicion:' + rRepuesta.id).digest('hex').toUpperCase();
-  emitir(`UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = ${q(`${rRepuesta.curp.slice(0, 10)}AB1`)},
-    factura_razon_social = ${q([rRepuesta.nombre, rRepuesta.primer, rRepuesta.segundo].filter(Boolean).join(' ').toUpperCase())},
-    factura_folio_fiscal = ${q(`${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`)}
+  const facturaR = uuid('factura-cfdi:reposicion:' + rRepuesta.clave);
+  const xmlR = cfdiFicticio({ folio: `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`,
+    rfcReceptor: `${rRepuesta.curp.slice(0, 10)}AB1`, nombre: [rRepuesta.nombre, rRepuesta.primer, rRepuesta.segundo].filter(Boolean).join(' ').toUpperCase(),
+    total: '{TOTAL}', fecha: '2026-11-27T11:00:00' });
+  emitir(`INSERT INTO apd.factura (id, xml, xml_nombre_original)
+    SELECT ${q(facturaR)}, replace(${q(xmlR)}, '{TOTAL}', coalesce(pago_monto, 1)::text)::xml, 'factura.xml' FROM apd.reposicion WHERE id = ${q(uuid('reposicion:' + rRepuesta.clave))}`);
+  emitir(`UPDATE apd.reposicion SET estado = 'repuesta', factura_id = ${q(facturaR)}
     WHERE id = ${q(uuid('reposicion:' + rRepuesta.clave))}`);
 }
 
@@ -912,6 +925,13 @@ como(DIRECTIVO, 'personal', 'directivo');
 emitir(`UPDATE apd.acreditacion SET cancelacion_motivo = 'Se comprobó que prestó su credencial a otra persona para trabajar en el arbolado.',
   cancelacion_fundamento = 'Lineamientos para la acreditación de podadores y dictaminadores técnicos, [Art. __, fracc. __] [pendiente P120: lo fija la Dirección Jurídica]'
   WHERE id = ${q(aCanceladaDirectivo)}`);
+
+// 5 bis · Por facturar (decisión D5 de Liber, 13/12/2026): el pago se verificó ayer en la cita y facturación todavía no
+//     carga su factura; no está en la espera de grupo hasta tenerla. Va al final para no mover los datos de los demás
+const porFacturar = persona('por-facturar', { nombre: 'Ofelia', primer: 'Supuesto', segundo: 'Factura', sexo: 'M' });
+alta(porFacturar, '2026-12-01');
+const sPorFacturar = solicitud('por-facturar', porFacturar, 'poda', 'nueva', { fecha: '2026-12-01' });
+hastaLista(sPorFacturar, { envio: '2026-12-01', validacion: '2026-12-03', cita: '2026-12-08', porFacturar: true });
 
 en(CORTE, '20:00');
 emitir(`SELECT set_config('apd.ahora_simulado', '', false)`);
