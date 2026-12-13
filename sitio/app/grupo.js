@@ -235,6 +235,10 @@
       acciones.push(el('a', { class: 'btn btn-secundario', href: `asistencia.html?folio=${encodeURIComponent(g.folio)}`, texto: 'Ver la asistencia' }));
       if (hoy === x.ultimo) acciones.push(el('a', { class: 'btn btn-secundario', href: `aplicar.html?folio=${encodeURIComponent(g.folio)}`, texto: 'Aplicar el examen' }));
     }
+    // La lista de asistencia para imprimir y firmar (13/12/2026), con lo capturado hasta hoy; no es del directivo (sólo consulta)
+    if (!soloLectura && g.fecha_inicio && ['confirmado', 'en_curso', 'concluido'].includes(g.estado)) {
+      acciones.push(el('a', { class: 'btn btn-secundario', href: `documento.html?doc=asistencia&grupo=${encodeURIComponent(g.folio)}&perfil=${perfil}`, texto: 'Lista de asistencia para imprimir' }));
+    }
     let cancelar = null;
     if (antesDeIniciar && armaGrupos) {
       cancelar = el('button', { type: 'button', class: 'btn btn-peligro-contorno', texto: 'Cancelar el grupo' });

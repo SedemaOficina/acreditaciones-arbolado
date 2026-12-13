@@ -1,0 +1,203 @@
+/* entregar.js · «Entregar la credencial» (personal; P203, 13/12/2026). ?folio=APD-S-… (la solicitud aprobada)
+   El día del examen, a quien aprobó (decisión 2026-10-17), en el Vivero (decisión 2026-10-18). Cada parte aparece cuando
+   se cumple la anterior (revelado progresivo):
+     1. comprobar la identidad con la identificación oficial y emitir la acreditación (apd.acreditacion_alta);
+     2. tomar la fotografía de la credencial (requisito foto_credencial, momento «entrega»);
+     3. imprimir la credencial (con esa fotografía) y el comprobante de recepción; cargar el comprobante firmado
+        (acuse_entrega) y registrar la entrega (apd.acreditacion_cambio: sin las dos cargas responde sin_foto_credencial o
+        sin_acuse_entrega; decisiones 2026-10-14).
+   En la prueba, lo emitido y lo entregado son eventos de app/archivos-prueba.js («emitir», «entregada») y los archivos se
+   guardan en este navegador con el folio «entrega:<número>». Después de guardar se vuelve a leer: si la base no lo habría
+   aplicado, se retira y se dice (nunca un éxito falso). El directivo sólo consulta (P201). */
+(function () {
+  'use strict';
+  const { el, estado, fechaCorta } = APD;
+  const P = APD_PERSONAL;
+  const A = typeof APD_ARCHIVOS_PRUEBA !== 'undefined' ? APD_ARCHIVOS_PRUEBA : null;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const params = new URLSearchParams(location.search);
+  const folio = params.get('folio') || '';
+  const perfil = P.perfilDePrueba();
+  const quien = P.quienEs(perfil);
+  const conPerfil = perfil !== 'revision_cotejo' ? `&perfil=${perfil}` : '';
+  const aqui = (hecho) => `entregar.html?folio=${encodeURIComponent(folio)}${conPerfil}${hecho ? `&hecho=${hecho}` : ''}`;
+  const parte = (n) => $(`[data-parte="${n}"]`);
+
+  function avisoHecho() {
+    const textos = {
+      emitida: ['ok', 'Acreditación emitida', 'Ya está vigente y «Verificar» la encuentra. Ahora tome la fotografía de la credencial.'],
+      foto: ['ok', 'Fotografía guardada', 'Imprima la credencial y el comprobante de recepción, pida a la persona que firme el comprobante y cárguelo.'],
+      entregada: ['ok', 'Entrega registrada', 'La persona ve en «Mis trámites» su credencial entregada y puede imprimir de nuevo su comprobante.']
+    };
+    const t = textos[params.get('hecho')];
+    if (!t) return;
+    APD.pintaAviso($('[data-hecho]'), t[0], t[1], t[2], true);
+    params.delete('hecho');
+    history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
+  }
+  const noSeHizo = (titulo, motivo) => APD.rechazo(titulo, `${motivo.charAt(0).toLocaleUpperCase('es-MX')}${motivo.slice(1)}.`,
+    { href: aqui(), texto: 'Ver la solicitud como está ahora' }, 'conflicto');
+  const noGuardo = (titulo) => APD.noGuardo(titulo, 'el registro de prueba', 'usted');
+  const falla = (form) => (err) => { if (APD.muestraRechazo(err, form)) return; const t = $('[data-estado-envio] .aviso-texto', form); if (err && err.mensaje && t) t.textContent = err.mensaje; };
+  const archivoDe = (payload, campo) => (payload.archivos || []).find((x) => x.campo === campo && x.blob);
+
+  const solicitudDe = (d) => d.solicitud.find((s) => s.folio === folio);
+  const acreditacionDe = (d, s) => (s ? d.acreditacion.find((a) => a.solicitud_id === s.id && a.origen === 'sistema') : null);
+  // La última carga de un requisito de la entrega, en este navegador
+  const ultima = (docs, req) => docs.filter((x) => x.requisito === req && x.blob).sort((x, y) => String(y.cargado_en).localeCompare(String(x.cargado_en)))[0] || null;
+  const cargasDe = (a) => (A && a ? A.documentos(`entrega:${a.numero}`) : Promise.resolve([]));
+
+  /* Guarda un evento de la acreditación y comprueba después que se aplicó; si no, lo retira y lo dice */
+  function guardaEvento(evento, aplicado, titulo) {
+    const ev = A && A.guardaEventoAcreditacion(Object.assign({ por: quien.usuario, perfil }, evento));
+    if (!ev) return Promise.reject(noGuardo(titulo));
+    return APD.cargar().then((d2) => {
+      const motivo = aplicado(d2);
+      if (!motivo) return d2;
+      A.retiraEventoAcreditacion(ev.en);
+      return Promise.reject(noSeHizo(titulo, motivo));
+    });
+  }
+
+  APD.cargar().then((datos) => {
+    P.pintaSesion($('[data-sesion-personal]'), 'acreditaciones', perfil);
+    $('[data-volver]').href = `acreditaciones.html${perfil !== 'revision_cotejo' ? `?perfil=${perfil}` : ''}`;
+    const s = solicitudDe(datos);
+    if (!s) { $('[data-bajada]').textContent = APD.pareceClave(folio) ? `No se encontró la solicitud ${folio}. Vuelva a «Acreditaciones».` : 'El enlace no trae un folio de solicitud válido. Vuelva a «Acreditaciones».'; return; }
+    const p = datos.solicitante.find((x) => x.id === s.solicitante_id) || {};
+    const a = acreditacionDe(datos, s);
+    const ins = datos.inscripcion.filter((i) => i.solicitud_id === s.id).map((i) => i.id);
+    const examen = datos.examen.filter((x) => ins.includes(x.inscripcion_id)).sort((x, y) => String(y.presentado_en).localeCompare(String(x.presentado_en)))[0];
+    const insG = datos.inscripcion.find((i) => i.solicitud_id === s.id && (i.activa || examen));
+    const g = insG && datos.grupo.find((x) => x.id === insG.grupo_id);
+    const nombre = APD.nombreCompleto(p);
+    avisoHecho();
+    document.title = `Entregar la credencial · ${nombre} · Personal · Acreditaciones de arbolado urbano`;
+    $('[data-bajada]').replaceChildren(APD.lineaDatos([nombre, `Solicitud ${s.folio}`]));
+
+    // La persona con la fotografía de su cuenta, para comprobar que es ella
+    const iniciales = `${(p.nombre || ' ')[0]}${(p.primer_apellido || ' ')[0]}`.trim();
+    const foto = el('div', { class: 'perfil-foto perfil-foto-chica' }, [el('span', { class: 'perfil-iniciales', 'aria-hidden': 'true', texto: iniciales })]);
+    if (A) A.foto(p.curp).then((r) => { if (r && r.blob) foto.replaceChildren(el('img', { class: 'perfil-imagen', src: URL.createObjectURL(r.blob), alt: `Fotografía de la cuenta de ${nombre}` })); });
+    $('[data-persona]').replaceChildren(el('div', { class: 'persona-con-foto' }, [foto, el('div', {}, [APD.datosLista([
+      ['Nombre', nombre],
+      ['CURP', p.curp || ''],
+      ['Acreditación', `${APD.TIPOS[s.tipo_acreditacion]} · ${(APD.MODALIDADES[s.modalidad] || '').toLocaleLowerCase('es-MX')}`],
+      ['Grupo', g ? APD.grupoTitulo(g, datos) : ''],
+      ['Calificación', examen ? `${examen.calificacion} (examen del ${fechaCorta(examen.presentado_en)})` : ''],
+      ['Número de acreditación', a ? a.numero : ''],
+      ['Vigente hasta el', a ? fechaCorta(a.vence_en) : '']
+    ])])]));
+
+    const soloConsulta = P.soloConsultaReposicion(perfil);
+    const pinta = (texto, tono) => $('[data-situacion]').replaceChildren(estado(texto, tono));
+    if (A && !soloConsulta) $('[data-nota-prueba]').hidden = false;
+
+    /* Ya entregada: lo que quedó, con sus documentos */
+    if (a && a.entregada_en) {
+      pinta('Credencial entregada', 'ok');
+      parte('entregada').hidden = false;
+      $('[data-entregada]').replaceChildren(APD.datosLista([['Entregada el', fechaCorta(a.entregada_en)], ['Número de acreditación', a.numero], ['Vigente hasta el', fechaCorta(a.vence_en)]]));
+      $('[data-entregada-acciones]').replaceChildren(
+        el('a', { class: 'btn btn-secundario', href: `documento.html?numero=${encodeURIComponent(a.numero)}&perfil=${perfil}`, texto: 'Documentos de la acreditación' }),
+        el('a', { class: 'btn btn-secundario', href: `acreditacion.html?numero=${encodeURIComponent(a.numero)}${conPerfil}`, texto: 'Ver la acreditación' }));
+      $('[data-nota-prueba]').hidden = true;
+      return;
+    }
+    if (a && a.cancelada_en) { pinta('Cancelada', 'terminado'); $('[data-bajada]').append(el('p', { class: 'texto-gris', texto: 'La acreditación se canceló antes de entregarse: ya no se entrega.' })); return; }
+    if (!a && s.estado !== 'aprobada') {
+      $('[data-situacion]').replaceChildren(APD.estadoSolicitud(s, true));
+      $('[data-persona]').append(el('p', { class: 'texto-gris', texto: 'Esta solicitud no tiene una acreditación por entregar: se entrega a quien aprobó el examen.' }));
+      return;
+    }
+    pinta(a ? 'Emitida · por entregar' : 'Aprobada · por emitir', 'marcha');
+    if (soloConsulta) { $('[data-persona]').append(el('p', { class: 'texto-gris', texto: 'La entrega la registra el personal del Vivero; aquí sólo se consulta.' })); return; }
+
+    /* 1 · Comprobar la identidad y emitir */
+    if (!a) {
+      parte('emitir').hidden = false;
+      const form = $('#emitir');
+      FormKit.iniciar(form, {
+        enviar() {
+          return APD.cargar().then((d1) => {
+            const s1 = solicitudDe(d1);
+            if (acreditacionDe(d1, s1)) return Promise.reject(noSeHizo('No se emitió la acreditación', 'ya estaba emitida'));
+            if (!s1 || s1.estado !== 'aprobada') return Promise.reject(noSeHizo('No se emitió la acreditación', 'la solicitud ya no está aprobada'));
+            return guardaEvento({ tipo: 'emitir', folio }, (d2) => (acreditacionDe(d2, solicitudDe(d2)) ? null : 'la base no la emitió'), 'No se emitió la acreditación');
+          });
+        },
+        alEnviar() { location.href = aqui('emitida'); },
+        alFallar: falla(form)
+      });
+      return;
+    }
+
+    /* 2 y 3 · Fotografía, impresión y comprobante firmado */
+    cargasDe(a).then((docs) => {
+      const tomada = ultima(docs, 'foto_credencial');
+      parte('foto').hidden = false;
+      const formF = $('#foto');
+      if (tomada) {
+        $('#t-foto').textContent = '2. Fotografía de la credencial';
+        formF.before(el('div', { class: 'persona-con-foto' }, [
+          el('div', { class: 'perfil-foto perfil-foto-chica' }, [el('img', { class: 'perfil-imagen', src: URL.createObjectURL(tomada.blob), alt: `Fotografía de la credencial de ${nombre}` })]),
+          el('p', { class: 'texto-gris', texto: `Guardada el ${fechaCorta(A.alCorte(datos, tomada.cargado_en), { hora: true })}. Si no salió bien, tome otra: sustituye a ésta.` })]));
+        $('[data-accion="enviar"]', formF).textContent = 'Guardar otra fotografía';
+        $('[data-accion="enviar"]', formF).classList.replace('btn-primario', 'btn-secundario');
+      }
+      FormKit.iniciar(formF, {
+        enviar(payload) {
+          const f = archivoDe(payload, 'foto_credencial');
+          if (!A) return Promise.reject(noGuardo('No se guardó la fotografía'));
+          return APD.cargar().then((d1) => {
+            const a1 = acreditacionDe(d1, solicitudDe(d1));
+            if (!a1 || a1.entregada_en || a1.cancelada_en) return Promise.reject(noSeHizo('No se guardó la fotografía', 'la credencial ya no está por entregar'));
+            return A.guardaDocumento(`entrega:${a1.numero}`, 'foto_credencial', f, { estado: 'aceptado', cargado_por: quien.usuario }).catch(() => Promise.reject(noGuardo('No se guardó la fotografía')));
+          });
+        },
+        alEnviar() { location.href = aqui('foto'); },
+        alFallar: falla(formF)
+      });
+      if (!tomada) return;
+
+      // Con la fotografía: imprimir y registrar la entrega
+      parte('comprobante').hidden = false;
+      const doc = (clave) => `documento.html?doc=${clave}&numero=${encodeURIComponent(a.numero)}&perfil=${perfil}`;
+      $('[data-imprimir]').replaceChildren(
+        document.createTextNode('Imprima la '), el('a', { href: doc('credencial'), texto: 'credencial' }),
+        document.createTextNode(' (ya con la fotografía) y el '), el('a', { href: doc('recepcion'), texto: 'comprobante de recepción' }),
+        document.createTextNode('. Entregue la credencial y pida a la persona que firme el comprobante.'));
+      const formC = $('#comprobante');
+      FormKit.iniciar(formC, {
+        enviar(payload) {
+          const f = archivoDe(payload, 'acuse_entrega');
+          if (!A) return Promise.reject(noGuardo('No se registró la entrega'));
+          let guardado = null;
+          return APD.cargar().then((d1) => {
+            const a1 = acreditacionDe(d1, solicitudDe(d1));
+            if (!a1 || a1.entregada_en || a1.cancelada_en) return Promise.reject(noSeHizo('No se registró la entrega', 'la credencial ya no está por entregar'));
+            return cargasDe(a1).then((docs1) => {
+              const foto1 = ultima(docs1, 'foto_credencial');
+              if (!foto1) return Promise.reject(noSeHizo('No se registró la entrega', 'falta la fotografía de la credencial'));
+              return A.guardaDocumento(`entrega:${a1.numero}`, 'acuse_entrega', f, { estado: 'aceptado', cargado_por: quien.usuario })
+                .catch(() => Promise.reject(noGuardo('No se registró la entrega')))
+                .then(() => A.documentos(`entrega:${a1.numero}`))
+                .then((docs2) => {
+                  guardado = ultima(docs2, 'acuse_entrega');
+                  return guardaEvento({ tipo: 'entregada', numero: a1.numero, foto_en: foto1.cargado_en, comprobante_en: guardado.cargado_en },
+                    (d2) => { const a2 = acreditacionDe(d2, solicitudDe(d2)); return a2 && a2.entregada_en ? null : 'la base no registró la entrega'; }, 'No se registró la entrega');
+                })
+                .catch((e) => {
+                  // La entrega no quedó: el comprobante tampoco (en la base, la carga y la entrega van juntas)
+                  if (guardado) A.quitaDocumento(`entrega:${a1.numero}`, 'acuse_entrega', guardado.cargado_en).catch(() => {});
+                  return Promise.reject(e);
+                });
+            });
+          });
+        },
+        alEnviar() { location.href = aqui('entregada'); },
+        alFallar: falla(formC)
+      });
+    });
+  }).catch(() => { $('[data-bajada]').textContent = 'No se pudo cargar la solicitud. Intente de nuevo más tarde.'; });
+}());
