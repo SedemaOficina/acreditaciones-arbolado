@@ -43,7 +43,7 @@
     if (!anterior || !APD.llenaAdscripcion(form, datos, anterior)) return;
     const nota = document.querySelector('[data-adscripcion-propuesta]');
     if (nota) {
-      nota.textContent = `Te la proponemos como la diste en tu solicitud ${anterior.folio}. Si cambiaste de trabajo, cámbiala.`;
+      nota.textContent = `Te proponemos lo que respondiste en tu solicitud ${anterior.folio}. Si cambiaste de trabajo, cámbialo.`;
       nota.hidden = false;
     }
   }

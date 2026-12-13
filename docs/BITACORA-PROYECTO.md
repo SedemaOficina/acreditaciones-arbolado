@@ -1712,3 +1712,196 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Lo que se nota al probar: «Empezar el curso como si fuera ese día» mueve el primer día a la fecha simulada (miércoles
   14/10), así que el examen cae en domingo; es el mismo comportamiento del menú de pruebas desde octubre.
 
+
+## 2026-12-12 · Bloque 104 · «Consultar un trámite» dice lo mismo que «Mis trámites» (auditoría 2026-12-12, bloque 2)
+
+- Liber (12/12): corregir los bloques 1 a 4 del plan de la auditoría del 12/12/2026 (informe en los documentos del
+  Proyecto, `auditoria-2026-12-12/`). Este es el bloque 2: C1-01 a C1-04, C4-02 (en esta pantalla) y F2-02.
+- **`app/tramites.js`:** presta sus tarjetas (`APD_TRAMITES.acreditaciones` y `.solicitudes`) y sólo arma «Mis
+  trámites» si la página tiene `[data-acreditaciones]`. La separación «en curso» y «anteriores» queda en una función.
+- **`app/ventanilla.js` y `ventanilla.html`:** la ficha muestra las mismas tarjetas que ve la persona, en el mismo orden
+  (solicitudes en curso, acreditaciones con su vigencia, cancelación y reposición, solicitudes anteriores), sin sus
+  botones ni enlaces. Se quita el texto propio de «Qué decirle», que mandaba a recoger credenciales ya entregadas o
+  canceladas, a pagar a quien ya pagó, y no mostraba acreditaciones (persona del registro anterior: «No tiene
+  solicitudes»). La búsqueda dice cuántas coinciden aunque muestre 10 («29 personas coinciden; se muestran las primeras
+  10…») y cada resultado lleva el folio y el estado de su solicitud más reciente. La búsqueda se guarda en la pestaña
+  (`sessionStorage`), no en la dirección (ya no se lee `?buscar=`); la persona abierta va en `?persona=`. La búsqueda al
+  teclear avisa si no carga.
+- **Pruebas:** `SOLO=consulta` 46 (antes 34): credencial entregada, acreditación del registro anterior, cuenta con más de
+  10 coincidencias y recarga. Las nuevas fallan en la 0.78 (5 fallas y la parte detenida) y pasan ahora. `SOLO=directivo`
+  45, con la ficha nueva.
+
+## 2026-12-13 · Bloque 105 · Cifras de «Grupos»: días de espera y situación de los grupos (auditoría 2026-12-12, bloque 3)
+
+- Liber (12/12): corregir los bloques 1 a 4 del plan de la auditoría del 12/12/2026 (informe en los documentos del
+  Proyecto, `auditoria-2026-12-12/`). Este es el bloque 3: B2-01 y B2-02. B2-03 («Alcanza para» con 26 a 29 personas)
+  queda para decisión de Liber.
+- **B2-01 · `app/personal.js`, `dias()`:** una fecha sin hora (la fecha de corte, «2026-10-14») se leía como medianoche
+  UTC, que en la Ciudad es el día anterior, y la espera salía con un día menos: la prioridad «desde 15 días» (P143) se
+  aplicaba desde el día 16 y la pantalla no coincidía con la base (`bandeja_demanda.dias_espera`). Ahora una fecha sin
+  hora se toma tal cual; una con hora se pasa a la de la Ciudad, como antes.
+- **B2-02 · situación de los grupos según la fecha:** una sola función (`situacionPorFecha`, dentro de `P.grupo`) para
+  «Grupos», «Capacitación» y la ficha del grupo. Mientras nadie pase los grupos a «en curso» ni a «concluido» (P124):
+  - en curso, después de su último día: «Terminó el 09/10/2026 · falta cerrarlo» (antes seguía «En curso · día 5 de 5»);
+  - confirmado, su primer día: «Confirmado · empieza hoy» (antes «Grupos» decía «no inició», «Capacitación»
+    «Confirmado» y la ficha «El curso ya empezó»);
+  - confirmado, después del primer día: «Confirmado · no inició», y en «Lo que falta», «Iniciarlo o cancelarlo» (antes
+    «Otra semana», aunque la fecha de un grupo confirmado no se cambia);
+  - la ficha de un confirmado que ya no recibe personas dice hasta cuándo las recibió.
+- **Pruebas:** parte nueva `SOLO=cifras` (17): 14, 15 y 16 días exactos en las dos zonas horarias, la alerta del paso 1
+  y la fila de la espera, y las tres pantallas con APD-G-2026-006, 003 y 004 (confirmado el 14/10 y el 12/10). Fallan 10
+  en la 0.78 y pasan ahora. Se ajusta la comprobación de R4-04 y RI-07: al confirmado vencido ya no le falta «otra
+  semana».
+
+## 2026-12-13 · Bloque 106 · Reglas de la base y su espejo en la versión de prueba (auditoría 2026-12-12, bloque 4)
+
+- Liber (12/12): corregir los bloques 1 a 4 del plan de la auditoría del 12/12/2026. Este es el bloque 4: E2-01, E2-03,
+  E2-04, E2-05, E1-01, E1-02 y P170 en lo nuevo. D2-02 (hora de entrada) espera su decisión.
+- **E2-01 · folio fiscal:** `apd.folio_fiscal_repetido` revisa solicitudes y reposiciones con un candado por folio; lo
+  usan el cotejo y la entrega de la credencial repuesta. Antes, la solicitud no revisaba las reposiciones, y con dos
+  conexiones pasaba en los dos órdenes.
+- **E2-03 · cancelar mientras se renueva:** iniciar la renovación (`apd.comprobar_elegibilidad`) y emitirla bloquean la
+  acreditación anterior (`FOR SHARE`). La segunda operación espera a la primera y ve lo que hizo.
+- **E1-01:** los parámetros `perfiles_*`, `intentos_maximos` y `minutos_bloqueo` sólo los cambia el perfil de
+  administración (`parametro_de_administracion`).
+- **E1-02:** el perfil directivo no revisa el acta ni entrega la credencial repuesta (`reposicion_solo_consulta`), como
+  ya decía la pantalla.
+- **P170 en lo nuevo:** `apd.comprobar_pertenencia` compara la dueña con `apd.solicitante_id`, que el backend declara
+  para la persona solicitante; lo piden la reposición y la adscripción de la solicitud (`no_es_de_la_persona`).
+  `ficticios.mjs` declara el id al cargar los ficticios.
+- **Versión de prueba:** no emite la renovación de una acreditación cancelada (E2-04) y el cotejo rechaza el folio de una
+  credencial repuesta, en la pantalla y en la mezcla (E2-05).
+- **Pruebas:** `probar-reglas` 432 (antes 419; las 13 nuevas fallan en la 0.78); `probar-concurrencia` 30 escenarios
+  (antes 24; 6a, 6b, 7a, 7b y 7c fallan en la 0.78); `SOLO=reglas4` (3) y 2 comprobaciones nuevas en `SOLO=romper2`.
+  Regenerar los ficticios no cambia `datos/`.
+
+## 2026-12-12 · Bloque 107 · Corrección de la auditoría del 12/12/2026, bloque 5: recorrido del trámite
+
+- Liber (12/12): corregir los bloques de la auditoría sin detenerse a preguntar; lo que cambia una pantalla va como
+  propuesta en el PR, con capturas de antes y después. B8-01 aplica su decisión del 12/12 (el recorrido respeta lunes a
+  viernes y la acreditación sale después del examen), que el bloque 4 (PR #27) registra en DECISIONES.md.
+- **`app/recorrido.js`:**
+  - B5-02 y B5-03: lo guardado sólo vale con un paso entero de 1 a 14 («4» de texto se vuelve 4); lo demás se ignora y
+    el menú vuelve a ofrecer «Recorrer el trámite completo».
+  - B5-04: se guarda el recorrido antes de cambiar la sesión; si no se pudo guardar, la sesión no se toca.
+  - B4-01: la barra sólo se sustituye si cambió lo que dice; si cambia, «Ver los 14 pasos» sigue abierta y el foco
+    vuelve al mismo control o a «Siguiente paso».
+  - B4-03: una sola región de estado pasa de una barra a otra; «Hecho… Ya puedes seguir al paso N» llega como cambio
+    de su texto.
+  - B6-01: sin recorrido guardado («Salir» en otra pestaña) la barra se quita y vuelve la línea de ubicación; sus
+    botones ya no actúan.
+  - C2-01 (propuesta de pantalla, decide Liber): con el paso cumplido y «Siguiente paso» fuera de la vista, abajo sale
+    un aviso fijo «Hecho · paso N de 14» con el mismo botón, encima de «Menú de pruebas». Capturas en
+    `auditoria-2026-12-12/correccion/bloque5/` del Proyecto.
+  - C5-01: el paso 3 cita los botones reales («Sí, está bien», «Validar y dar la cita»).
+  - C3-02: el paso 5 ya no repite el botón de la pantalla; la nota lo nombra.
+  - C4-03: fuera de la pantalla del paso, la barra lo dice («Esta pantalla no es la del paso N»).
+  - B4-02: al cerrar «Ahora eres», el foco va a la barra (a su botón principal) y no a <body>.
+  - C5-05: «Persona instructora» en lugar de «Instructor»; «Persona solicitante, en el salón de cómputo» en el examen.
+    El nombre del grupo («Dictaminación nueva») queda para la lista de decisiones.
+- **`app/archivos-prueba.js`:** B8-01: `inicioSimulado(hoy, días)` da el primer día del curso «iniciado hoy» dentro de
+  lunes a viernes (hoy si cabe; con cinco días, el lunes; en fin de semana, el curso de esa semana). La emisión simulada
+  nunca queda antes del examen: se fecha el día del examen si éste es posterior a la fecha de la prueba.
+- **`app/pruebas.js`:** la ayuda de «Iniciar el curso hoy (simulado)» dice el primer día que queda; la ubicación se pone
+  siempre (oculta durante el recorrido) para volver si el recorrido termina en otra pestaña.
+- **`app/cuenta.js`:** E3-04: con «Atrás» a «Crea tu cuenta» y la sesión abierta, se limpia lo que devolvió el navegador
+  y salir no pide confirmar.
+- **Pruebas:** `SOLO=recorrido` suma `recorridoArreglos` en teléfono y escritorio (B5-02 a B5-04, B4-01, B4-03, C2-01,
+  B6-01, E3-04, C4-03, C5-01 y la tabla de 14 días × 1, 3 y 5 días de B8-01) y, al final del recorrido completo, que
+  ningún día del curso cae en fin de semana y que la acreditación sale después del examen: 108 comprobaciones (con B4-02). Con
+  `sitio/` de la 0.78, 8 fallan y las dos partes nuevas se detienen. La parte «persistencia» esperaba «Día 1 de» al
+  iniciar el curso; ahora el curso empieza el lunes de la semana simulada y espera «Día 3 de 5». Corrida completa de
+  `probar-sitio`: 2,906 comprobaciones, con esa única falla ya ajustada (`SOLO=persistencia` en verde); `probar-revelado`
+  70 y `volumen` 138, sin fallas.
+- Queda fuera, para la lista de decisiones: el nombre del grupo de dictaminación (C5-05).
+
+## 2026-12-12 · Bloque 108 · Corrección de la auditoría del 12/12/2026, bloque 6: Grupos y «Acreditaciones»
+
+- Liber (12/12): corregir sin detenerse; lo que cambia una pantalla va como propuesta en el PR, con antes y después.
+- **C4-01 · `app/archivos-prueba.js`:** la prueba aplica las fechas de un grupo como `apd.comprobar_fechas_grupo` al
+  proponer y al confirmar: ningún día en sábado o domingo y como máximo `grupos_simultaneos_maximo` grupos activos con
+  clase el mismo día. El evento «iniciar» (sólo de la prueba) no se revisa.
+- **C4-01 · `app/grupos.js`:** «Crear el grupo» vuelve a revisar la semana con lo guardado más reciente («Esa semana ya
+  no se puede: …»), y un grupo nuevo en el que no quedó nadie (otra pestaña les dio grupo) no se crea y se dice por qué.
+- **C3-01 (propuesta de pantalla, decide Liber) · `acreditaciones.html` y `app/acreditaciones.js`:** el padrón va de 25
+  en 25 con el módulo `paginacion` del estándar, como «Solicitudes por revisar». Con los 58 ficticios pasa de 21.6 a 10.8
+  pantallas en teléfono y de 5.3 a 3.1 en escritorio; la otra opción de la auditoría (la lista sólo al buscar, con
+  filtro por situación) va a la lista de decisiones. Capturas en `auditoria-2026-12-12/correccion/bloque6/` del Proyecto.
+- **C4-02 · `app/acreditaciones.js`:** la búsqueda y la página se guardan en la pestaña (no en la dirección: puede llevar
+  una CURP) y vuelven al recargar, con «Atrás» y con «← Acreditaciones» desde la ficha; desde otra pantalla empieza sin
+  búsqueda.
+- **B5-01 · `app/acreditaciones.js`:** sin datos (servidor caído o vacío), un solo mensaje «No se pudieron cargar las
+  reposiciones ni las acreditaciones», sin tablas ni «No hay reposiciones por atender».
+- **Pruebas:** parte nueva `SOLO=bloque6` en teléfono y escritorio: 22 comprobaciones; con `sitio/` de la 0.78, 6 fallan
+  y las dos partes se detienen. La parte «persistencia» confirmaba un curso de 5 días en jueves, que la prueba ya no
+  acepta: ahora lo confirma en lunes. La parte «romper 2» (F3 A1) esperaba que la segunda pestaña creara su grupo aunque
+  sus personas ya estuvieran en el de la primera, que es justo el grupo vacío de C4-01: ahora espera que no lo cree y
+  diga por qué. Corrida completa de `probar-sitio`: 2,885 comprobaciones con esa única falla, ya ajustada
+  (`SOLO=romper2` 39 de 39); `volumen` sin fallas. `probar-revelado` marcó «Anterior» deshabilitado en la primera
+  página: es del módulo `paginacion` del estándar (no se parcha en la copia), así que entra a sus excepciones con su
+  motivo y se anota para el equipo del estándar (regla de la casa: ocultar en lugar de deshabilitar).
+
+## 2026-12-13 · Bloque 109 · Corrección de la auditoría del 12/12/2026, bloque 7: documentos y pruebas
+
+- Liber (12/12): corregir sin detenerse; lo que pide una decisión suya se deja fuera y se anota para la lista final.
+- **Documentos (D1-01 a D1-10):**
+  - `db/esquema.json`: `cancelada_por` dice «instructor o directivo»; `npm run esquema` regenera `02-apd-tablas.sql` y
+    `MODELO-DE-DATOS.md`.
+  - `docs/pendientes.json`: P124 aclara que sólo la prueba simula «en curso»; P27 son siete perfiles (con directivo);
+    P150 pasa a resueltos (decisión del 26/10); `aplicado_hasta` al 27/10. PENDIENTES y tablero regenerados.
+  - ETAPA-1 y ETAPA-2: la acreditación que no se puede pedir «no se muestra» (decisión del 11/12); la lectura automática
+    de P217 en «Documentos», «Revisar» y el cotejo; «4. Lo que falta» apunta a PENDIENTES y al tablero, con la lista
+    correcta de los 27 pendientes del estándar. El panel de escritorio de «Grupos» se llama «Grupo en preparación».
+  - `LEEME.md`: el estándar se baja con `--branch formularios-v1.5.1`; lista `probar-lector` y `probar-revelado` y lo
+    que corre GitHub; «80 personas». `.github/workflows/pruebas.yml` corre también `probar-revelado`.
+  - Comentarios de `apd.js` y `personal.js`: los días inhábiles son sábado y domingo (sin festivos).
+  - `docs/APRENDIZAJES.md` (nuevo, D1-10): siete aprendizajes **propuestos**, que esperan el sí de Liber uno por uno.
+  - D1-09 ya quedó en el bloque 5 (PR #28). C1-05 (doble punto en el rechazo de la ventanilla) desaparece con el bloque 2
+    (PR #25), que rehízo ese texto.
+- **Pruebas que no revisaban (A1-02, A1-03, E2-06):**
+  - `probar-reglas.mjs`: 11 casos nuevos, uno por restricción de `apd.reposicion` y `apd.acreditacion` que no tenía
+    prueba, sin disparadores (`session_replication_role = replica`), para que la restricción sea la última defensa. Se
+    comprobó a mano que cada uno cae en su restricción y no en otra.
+  - `probar-sitio.mjs`: en 13 lugares se juntaban los errores de la consola y no se revisaban; ahora cada uno lo comprueba
+    («sin errores en la consola»). ESLint `no-useless-assignment` queda en 0.
+  - `probar-concurrencia.sh`: la base de cada escenario se llama `<plantilla>_concurrencia`; dos corridas sobre plantillas
+    distintas ya no se pisan.
+- **Pantallas y versión de prueba:**
+  - **F2-01:** reposición, acreditación, asistencia y aplicar el examen repetían en pantalla el texto libre de la dirección.
+    `APD.pareceClave` deja pasar sólo un folio o número con su forma (PD-2026-0001, DT-2025-K109, APD-G-2026-001); si no,
+    «El enlace no trae un número de acreditación (o folio de grupo) válido».
+  - **B1-01:** la barra de pasos reserva lo que mide de verdad el botón «Menú de pruebas» (`--reserva-menu-pruebas`, desde
+    `pruebas.js`) desde 600 px; una barra de diez pasos se desplaza dentro de la barra, como en teléfono.
+  - **B8-02:** el acuse de «Crea tu cuenta» lleva la hora del día simulado (`APD_ARCHIVOS_PRUEBA.alCorte`).
+  - **E3-02:** con el reloj del equipo atrasado, la revisión se registra un milisegundo después del envío que revisa (antes
+    no se aplicaba y el aviso culpaba a «otra revisión al mismo tiempo»).
+  - **E3-03:** el lector sólo toma una fecha que existe (sin mes 13 ni 31 de febrero).
+  - **C5:** el lector escribe las fechas en las dos formas decididas (larga para la persona, dd/mm/aaaa para el personal);
+    «Te proponemos lo que respondiste en tu solicitud …»; la franja dice «Pantalla: Acreditaciones» y «Una acreditación».
+- **Fuera de este bloque (decide Liber):** horas «09:00» frente a «9:00» (C5-04), el nombre del grupo de dictaminación
+  (C5-05), D2-02 (hora de entrada) y B2-03 (26 a 29 personas).
+- **Pruebas:** parte nueva `SOLO=bloque7` (13 comprobaciones; con `sitio/` de la 0.78 fallan 7: F2-01 en las cuatro
+  pantallas, E3-02 y B1-01 en las dos vistas); `probar-lector` con dos casos nuevos (mes 13 y formas de fecha), que fallan
+  sin el cambio.
+- **Corrida del 13/12:** `probar-sitio` 2,892 comprobaciones sin fallas; `probar-base` 430 casos y 24 escenarios de
+  concurrencia; `probar-revelado` 70; `volumen` 138; `probar-lector` 58 (con las pantallas); `verificar-esquema` y
+  `generar-pendientes --verificar` al día. Estas cifras son de esta rama sola: al unir los bloques 2 a 6 cambian, y quien
+  una vuelve a correr todo y `npm run pendientes`.
+
+## 2026-12-13 · Bloque 111 · Facturación, bloque 1: constancia de situación fiscal opcional; factura siempre
+
+- Liber (11/12, tras su entrevista con facturación): la constancia de situación fiscal no es obligatoria; sin ella, la
+  factura sale a público en general (RFC genérico XAXX010101000). La factura se emite siempre. El 13/12 pidió empezar el
+  plan de facturación (PLAN-FACTURACION.md, en el Proyecto): éste es su bloque 1. Modifica la decisión del 14/10/2026.
+- **Base:** `requisito.condicion` (sólo `factura_con_datos`) y `solicitud.factura_con_datos`; `comprobar_envio` pide la
+  respuesta (`sin_respuesta_factura`) y exige la constancia sólo con factura a su nombre; con público en general el RFC de
+  la factura sólo puede ser el genérico (`solicitud_factura_generica_ck`); la respuesta se cambia sólo en borrador o con
+  observaciones. Permisos, catálogo (la constancia queda condicionada) y ficticios (tres solicitudes a público en general).
+  `probar-reglas`: 6 casos nuevos.
+- **Pantallas:** la solicitud pregunta «¿Quieres tu factura con tus datos fiscales?» antes de los documentos; la constancia
+  nace oculta y aparece sólo con «Sí, a mi nombre» (`construir-sitio.mjs` pone el `data-si`). El cotejo prellena el RFC
+  genérico y «PUBLICO EN GENERAL», lo explica, y no deja terminar con otro RFC. La versión de prueba guarda y copia la
+  respuesta en el reenvío; el menú de pruebas contesta «Sí».
+- **Pruebas:** `probar-esquemas` (4 casos nuevos), `probar-sitio` (la pregunta, la constancia oculta y visible).
+- Pendientes: P196 anotado; P219 nuevo con los bloques 2 a 6 de facturación (P218 es de la PR #24). Lineamientos a la
+  0.12 fuera del repositorio (requisitos, factura, alcance del pago, anexos).

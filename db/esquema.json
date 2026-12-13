@@ -251,7 +251,7 @@
         { "nombre": "cancelada_en", "tipo": "timestamptz", "nulo": true, "descripcion": "Cancelación de la acreditación (P120): desde ese día no es vigente. La pone la base al registrar el motivo y el fundamento" },
         { "nombre": "cancelacion_motivo", "tipo": "text", "nulo": true, "descripcion": "Por qué se canceló, al menos 10 caracteres. Lo lee la persona en «Mis trámites»; «Verificar» no lo muestra" },
         { "nombre": "cancelacion_fundamento", "tipo": "text", "nulo": true, "descripcion": "Fundamento de la cancelación: lineamientos y artículo, mientras los fije la Dirección Jurídica escrito como «[Art. __, fracc. __]» (P120)" },
-        { "nombre": "cancelada_por", "tipo": "text", "nulo": true, "descripcion": "Cuenta del personal que la canceló (acceso), con perfil instructor o administración (parámetro perfiles_cancelan_acreditacion). La pone la base" },
+        { "nombre": "cancelada_por", "tipo": "text", "nulo": true, "descripcion": "Cuenta del personal que la canceló (acceso), con perfil instructor o directivo (parámetro perfiles_cancelan_acreditacion). La pone la base" },
         { "nombre": "origen", "tipo": "text", "nulo": false, "defecto": "'sistema'", "descripcion": "sistema, kobo o papel" },
         { "nombre": "folio_origen", "tipo": "text", "nulo": true, "descripcion": "Folio en el sistema de origen, para las migradas" },
         { "nombre": "es_ficticio", "tipo": "boolean", "nulo": false, "defecto": "false", "descripcion": "Dato de prueba" }

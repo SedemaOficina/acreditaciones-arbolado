@@ -318,7 +318,7 @@ COMMENT ON COLUMN apd.acreditacion.entregada_en IS 'Entrega en persona';
 COMMENT ON COLUMN apd.acreditacion.cancelada_en IS 'Cancelación de la acreditación (P120): desde ese día no es vigente. La pone la base al registrar el motivo y el fundamento';
 COMMENT ON COLUMN apd.acreditacion.cancelacion_motivo IS 'Por qué se canceló, al menos 10 caracteres. Lo lee la persona en «Mis trámites»; «Verificar» no lo muestra';
 COMMENT ON COLUMN apd.acreditacion.cancelacion_fundamento IS 'Fundamento de la cancelación: lineamientos y artículo, mientras los fije la Dirección Jurídica escrito como «[Art. __, fracc. __]» (P120)';
-COMMENT ON COLUMN apd.acreditacion.cancelada_por IS 'Cuenta del personal que la canceló (acceso), con perfil instructor o administración (parámetro perfiles_cancelan_acreditacion). La pone la base';
+COMMENT ON COLUMN apd.acreditacion.cancelada_por IS 'Cuenta del personal que la canceló (acceso), con perfil instructor o directivo (parámetro perfiles_cancelan_acreditacion). La pone la base';
 COMMENT ON COLUMN apd.acreditacion.origen IS 'sistema, kobo o papel';
 COMMENT ON COLUMN apd.acreditacion.folio_origen IS 'Folio en el sistema de origen, para las migradas';
 COMMENT ON COLUMN apd.acreditacion.es_ficticio IS 'Dato de prueba';

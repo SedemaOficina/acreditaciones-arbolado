@@ -87,7 +87,9 @@ window.FORMKIT_OPCIONES = {
             if (!APD.guardaSesion({ id })) {
               return mal({ mensaje: `Tu cuenta de prueba quedó guardada, pero ${APD.textoNoGuardo('tu sesión').replace(/^Este/, 'este')}` });
             }
-            return ok({ folio: d.curp, fecha: new Date().toISOString(), historial: Boolean(existente) });
+            // B8-02: el acuse lleva la hora del día simulado, como las solicitudes (APD_ARCHIVOS_PRUEBA.alCorte)
+            const ahora = new Date().toISOString();
+            return ok({ folio: d.curp, fecha: P ? P.alCorte(datos, ahora) : ahora, historial: Boolean(existente) });
           }).catch(() => mal({ mensaje: APD.textoNoGuardo('tu cuenta de prueba') }));
         }).catch(mal);
       }, modo === 'lento' ? 20000 : 400);
