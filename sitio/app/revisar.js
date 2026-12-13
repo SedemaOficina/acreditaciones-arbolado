@@ -494,10 +494,14 @@
               con_observaciones: ultima ? `Cerrada: ${APD.MOTIVO_SIN_OPORTUNIDADES.toLocaleLowerCase('es-MX')}` : 'Con observaciones',
               rechazada: 'Rechazada'
             };
-            const en = new Date().toISOString();
+            // E3-02: con el reloj del equipo atrasado, la revisión quedaba antes del envío, no se aplicaba y el aviso culpaba a
+            // «otra revisión». Se registra, como mínimo, un milisegundo después del envío que se revisa.
+            const desde = s.envio_real || s.estado_desde;
+            const ahoraMs = Date.now();
+            const en = new Date(desde && new Date(desde).getTime() >= ahoraMs ? new Date(desde).getTime() + 1 : ahoraMs).toISOString();
             // Si el navegador no la guardó (almacenamiento bloqueado o lleno), se dice: decía «Quedó guardado» y la solicitud
             // seguía en la bandeja (auditoría «intentar romperlo», F4 A2)
-            if (!P.guardaRevision(folio, { resultado, texto: textos[resultado], datos: d, revisor: P.REVISORA.usuario, en, desde: s.envio_real || s.estado_desde })) {
+            if (!P.guardaRevision(folio, { resultado, texto: textos[resultado], datos: d, revisor: P.REVISORA.usuario, en, desde })) {
               return mal(APD.noGuardo('No se guardó su revisión', 'su revisión de prueba', 'usted'));
             }
             // Y después: la revisión se aplicó (como la respuesta de la API); si no, se retira y se dice, nunca un éxito falso

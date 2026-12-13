@@ -42,8 +42,10 @@ function en(fecha, hora = '10:00') {
   emitir(`SELECT set_config('apd.ahora_simulado', ${q(`${fecha} ${hora}:00-06`)}, false)`);
 }
 // perfil: el del acceso del SIA (P27), sólo para el personal; lo piden las reglas reservadas a ciertos perfiles (P120)
+// La persona solicitante lleva además el id de su cuenta, como lo declarará el backend (P170: reglas de pertenencia)
 function como(usuario, tipo, perfil = '') {
-  emitir(`SELECT set_config('apd.usuario', ${q(usuario)}, false), set_config('apd.usuario_tipo', ${q(tipo)}, false), set_config('apd.procedencia', '192.0.2.10', false), set_config('apd.perfil', ${q(perfil)}, false)`);
+  const id = tipo === 'solicitante' ? `coalesce((SELECT id::text FROM apd.solicitante WHERE correo = ${q(usuario)}), '')` : `''`;
+  emitir(`SELECT set_config('apd.usuario', ${q(usuario)}, false), set_config('apd.usuario_tipo', ${q(tipo)}, false), set_config('apd.procedencia', '192.0.2.10', false), set_config('apd.perfil', ${q(perfil)}, false), set_config('apd.solicitante_id', ${id}, false)`);
 }
 const REVISION = 'revision.ficticia';
 const COTEJO = 'cotejo.ficticio';

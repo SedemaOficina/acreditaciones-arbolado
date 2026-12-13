@@ -29,6 +29,10 @@
       if (!p || !document.querySelector('[data-acuse]').hidden) return;
       conSesion.querySelector('[data-con-sesion-nombre]').textContent = APD.nombreCompleto(p);
       conSesion.hidden = false;
+      /* Con «Atrás» después de crear la cuenta, el navegador devuelve lo que había en el formulario (auditoría 2026-12-12,
+         E3-04): no es algo que la persona esté escribiendo ahora, así que se limpia y no se advierte al salir. Quien va a
+         crear la cuenta de otra persona empieza en blanco con «Sal de esta cuenta» (B12). */
+      if (!form.hidden && hayCaptura()) { form.reset(); for (const c of form.querySelectorAll('[aria-invalid="true"]')) c.removeAttribute('aria-invalid'); }
     }).catch(() => { /* sin datos: el formulario sigue disponible */ });
     conSesion.querySelector('[data-salir-crear]').addEventListener('click', () => {
       APD.cierraSesion();
@@ -89,7 +93,8 @@
     if (c.type === 'file') return false;
     return Boolean(c.value);
   }) || Boolean(form.querySelector('[data-campo="foto"] .lista-arch li'));
-  window.addEventListener('beforeunload', (e) => { if (!form.hidden && hayCaptura()) { e.preventDefault(); e.returnValue = ''; } });
+  // Con la sesión abierta a la vista («Ya entraste como…») no hay nada que advertir: no se está creando una cuenta (E3-04)
+  window.addEventListener('beforeunload', (e) => { if (!form.hidden && (!conSesion || conSesion.hidden) && hayCaptura()) { e.preventDefault(); e.returnValue = ''; } });
 
   const MAYUSCULAS = ['nombre', 'primer_apellido', 'segundo_apellido', 'curp'];
   form.addEventListener('input', (e) => {

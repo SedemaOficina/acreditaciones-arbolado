@@ -444,6 +444,20 @@
      examen.html): una lista de lo que pasó, en orden. Cada evento se aplica como lo dejaría la base (apd.grupo_cambio,
      apd.inscripcion_alta, apd.asistencia_captura, apd.examen_captura y apd.examen_aplicar): lo que la base rechazaría,
      aquí no cambia nada. */
+  /* El primer día de un curso «iniciado hoy» en la prueba (auditoría 2026-12-12, B8-01): los cursos son de lunes a viernes
+     (decisión del 23/10/2026, P150), así que no empieza hoy a secas. Es el día más cercano a hoy, sin pasar de hoy, con el
+     que el curso cabe completo entre el lunes y el viernes de esta semana: hoy si cabe; si no, el que termina el viernes
+     (con cinco días, el lunes). En sábado o domingo, el curso es el de esa semana, ya pasado. */
+  function inicioSimulado(hoy, dias) {
+    const APD = global.APD;
+    const dow = new Date(`${hoy}T12:00:00Z`).getUTCDay();
+    const lunes = APD.sumaDias(hoy, -((dow + 6) % 7));
+    const viernes = APD.sumaDias(lunes, 4);
+    const n = Math.max(1, Number(dias) || 1);
+    if (dow >= 1 && dow <= 5 && APD.sumaDias(hoy, n - 1) <= viernes) return hoy;
+    const desde = APD.sumaDias(viernes, -(n - 1));
+    return desde > lunes ? desde : lunes;
+  }
   function aplicaGrupos(d, eventos, t, deshace) {
     const hoy = d.fecha_corte;
     const sede = global.APD.sede(d).nombre || null;
@@ -453,6 +467,22 @@
     const ponSol = (id, cambios) => { const i = d.solicitud.findIndex((x) => x.id === id); if (i >= 0) d.solicitud[i] = Object.assign({}, d.solicitud[i], cambios); };
     const ponGrupo = (g, cambios) => { const i = d.grupo.indexOf(g); const n = Object.assign({}, g, cambios); d.grupo[i] = n; return n; };
     const fechaExamen = (g, c) => global.APD.sumaDias(g.fecha_inicio, c.dias_duracion - 1);
+    /* Las fechas de un grupo, como apd.comprobar_fechas_grupo (auditoría 2026-12-12, C4-01): ningún día del curso en sábado
+       ni domingo y como máximo grupos_simultaneos_maximo grupos activos con clase el mismo día, de cualquier curso. Antes
+       la prueba no lo revisaba y tres pestañas dejaban tres grupos en la misma semana. */
+    function fechasNoValen(g, inicio) {
+      const c = curso(g.tipo_acreditacion, g.modalidad);
+      if (!c || !inicio) return true;
+      const fin = global.APD.sumaDias(inicio, c.dias_duracion - 1);
+      const maximo = Number(global.APD.parametro(d, 'grupos_simultaneos_maximo')) || 2;
+      const otros = d.grupo.filter((o) => o.id !== g.id && ['en_integracion', 'confirmado', 'en_curso'].includes(o.estado) && o.fecha_inicio && curso(o.tipo_acreditacion, o.modalidad));
+      for (let dia = inicio; dia <= fin; dia = global.APD.sumaDias(dia, 1)) {
+        if (!global.APD.esHabil(dia)) return true;
+        const ese = otros.filter((o) => o.fecha_inicio <= dia && dia <= fechaExamen(o, curso(o.tipo_acreditacion, o.modalidad))).length;
+        if (ese >= maximo) return true;
+      }
+      return false;
+    }
     function recibe(g) { return g.estado === 'en_integracion' || (g.estado === 'confirmado' && hoy < g.fecha_inicio); }
     function inscribe(g, folios, en) {
       for (const f of folios || []) {
@@ -560,21 +590,25 @@
         if (g.estado !== 'en_integracion' || activas(g.id).length < g.cupo_minimo || !e.fecha_inicio || !e.hora_entrada || !e.instructor) return;
         // Como la base: ni antes de la anticipación ni más de un año después de hoy (decisión 3, auditoría 2026-10-19)
         if (e.fecha_inicio < global.APD.sumaDias(hoy, anticipacion) || e.fecha_inicio > global.APD.sumaMeses(hoy, 12) || !c) return;
+        if (fechasNoValen(g, e.fecha_inicio)) return;
         g = ponGrupo(g, { estado: 'confirmado', estado_desde: en, fecha_inicio: e.fecha_inicio, hora_entrada: e.hora_entrada, instructor: e.instructor });
       } else if (e.tipo === 'proponer') {
         // La semana de un grupo por confirmar (paso 2 de «Grupos»; 2026-10-18): la base admite primer día y hora de entrada
         // en un grupo en integración (apd.grupo_cambio sólo los exige al confirmar); el curso no cambia. La persona
         // instructora no se toca aquí: la asigna el área de Instructores y Capacitación (evento «instructor», 25/10/2026).
         if (g.estado !== 'en_integracion' || !e.fecha_inicio || e.fecha_inicio > global.APD.sumaMeses(hoy, 12)) return;
+        if (fechasNoValen(g, e.fecha_inicio)) return;
         g = ponGrupo(g, { fecha_inicio: e.fecha_inicio, hora_entrada: e.hora_entrada || null });
       } else if (e.tipo === 'iniciar') {
         // Sólo en la versión de prueba (auditoría 2026-10-18, B5): la fecha simulada no avanza, así que un grupo
         // confirmado nunca llegaría a su primer día. «Iniciar el curso hoy» (menú de pruebas, en la ficha del grupo)
         // hace lo que la base permite: mover el primer día de un grupo confirmado a hoy y pasarlo a «en curso»
         // (apd.grupo_cambio: confirmado → en_curso desde su primer día, con el cupo mínimo). En el sistema el curso
-        // empieza en la fecha confirmada; quién lo pasa a «en curso» está por decidir (P124).
-        if (g.estado !== 'confirmado' || activas(g.id).length < g.cupo_minimo || !g.instructor) return;
-        g = ponGrupo(g, { estado: 'en_curso', estado_desde: en, fecha_inicio: hoy, inicio_simulado: true, fecha_inicio_confirmada: g.fecha_inicio });
+        // empieza en la fecha confirmada; quién lo pasa a «en curso» está por decidir (P124). El primer día respeta
+        // lunes a viernes (inicioSimulado; auditoría 2026-12-12, B8-01): antes era hoy y un miércoles daba examen en domingo.
+        const c = curso(g.tipo_acreditacion, g.modalidad);
+        if (g.estado !== 'confirmado' || activas(g.id).length < g.cupo_minimo || !g.instructor || !c) return;
+        g = ponGrupo(g, { estado: 'en_curso', estado_desde: en, fecha_inicio: inicioSimulado(hoy, c.dias_duracion), inicio_simulado: true, fecha_inicio_confirmada: g.fecha_inicio });
       } else if (e.tipo === 'cancelar') {
         if (!['en_integracion', 'confirmado'].includes(g.estado) || !String(e.motivo || '').trim()) return;
         for (const ins of activas(g.id)) baja(ins, `Grupo cancelado: ${e.motivo}`, en);
@@ -623,8 +657,16 @@
     function emite(e) {
       const s = d.solicitud.find((x) => x.folio === e.folio);
       if (!s || s.estado !== 'aprobada' || d.acreditacion.some((a) => a.solicitud_id === s.id)) return;
-      const en = t.alCorte(e.en);
-      const dia = APD.diaDe(en);
+      // La renovación de una acreditación cancelada no se emite (la base: renovacion_de_cancelada; auditoría 2026-12-12, E2-04)
+      const anterior = s.modalidad === 'renovacion' ? d.acreditacion.find((a) => a.id === s.acreditacion_anterior_id) : null;
+      if (anterior && anterior.cancelada_en) return;
+      // Nunca antes del examen que la origina (auditoría 2026-12-12, B8-01): el examen simulado puede caer después de la
+      // fecha de la prueba (el viernes del curso); entonces se emite y entrega ese día
+      const corte = APD.diaDe(t.alCorte(e.en));
+      const ins = d.inscripcion.filter((i) => i.solicitud_id === s.id).map((i) => i.id);
+      const examen = d.examen.filter((x) => ins.includes(x.inscripcion_id)).map((x) => String(x.presentado_en).slice(0, 10)).sort().pop();
+      const dia = examen && examen > corte ? examen : corte;
+      const en = t.enSuDia(e.en, dia);
       const prefijo = `${s.tipo_acreditacion === 'dictaminador' ? 'DT' : 'PD'}-${dia.slice(0, 4)}-`;
       const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
       const numero = `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
@@ -740,6 +782,10 @@
         grupo: datos.grupo.slice(), inscripcion: datos.inscripcion.slice(), asistencia: datos.asistencia.slice(), examen: (datos.examen || []).slice(),
         carrera: (datos.carrera || []).slice() });
       const t = reloj(datos);
+      // ¿Ese folio fiscal ya amparó una credencial repuesta (en los ficticios o en esta prueba, antes de la hora dada)?
+      const folioDeReposicion = (ff, antesDe) => (datos.reposicion || []).some((r) => String(r.factura_folio_fiscal || '').trim().toUpperCase() === ff)
+        || eventosAcreditaciones().some((e) => esObjeto(e) && e.tipo === 'repuesta' && String(e.factura_folio_fiscal || '').trim().toUpperCase() === ff
+          && (!antesDe || t.ms(e.en) < t.ms(antesDe)));
       const { alCorte, mayor } = t;
       // Cuentas: una del registro anterior queda activa; una nueva se agrega como persona de la prueba (la cuenta se
       // crea el día simulado, no después de su propia solicitud: C 5.3)
@@ -960,9 +1006,11 @@
               if (pausa && (pausa.docs || []).some((k) => !docsVigentes().some((x) => x.requisito === k && global.APD.cargadoTras(x, pausa)))) return;
               const coinciden = Object.keys(cd).filter((x) => x.startsWith('coincide_') && cd[x] === 'si').map((x) => x.slice(9));
               if (docsVigentes().some((x) => momentoDe(x.requisito) === 'en_linea' && x.estado !== 'aceptado' && !coinciden.includes(x.requisito))) return;
-              // Un folio fiscal no se repite entre solicitudes (la base: folio_fiscal_repetido, R20; F2 A5)
+              // Un folio fiscal no se repite entre solicitudes ni con el de una credencial repuesta antes que este cotejo (la base:
+              // folio_fiscal_repetido, R20; F2 A5; auditoría 2026-12-12, E2-05: el cotejo regresaba la reposición a «acta aceptada»)
               const ff = String(cd.factura_folio_fiscal || '').trim().toUpperCase();
               if (ff && d.solicitud.some((x) => x.id !== id && String(x.factura_folio_fiscal || '').trim().toUpperCase() === ff)) return;
+              if (ff && folioDeReposicion(ff, c.en)) return;
               for (const k of coinciden) marcaDoc(k, { estado: 'aceptado' });
             }
             const en = fecha(c.en, programada);
@@ -1047,6 +1095,7 @@
     CLAVES, caduca, comoLista, listaPorFolio, eventosGrupos, alCambiar, avisaCambio, alCorte, PREGUNTAS_BANCO,
     guardaEnvio, retiraEnvio, guardaDocumento, quitaDocumento, documentos, borraDocumentos, guardaFoto, foto,
     guardaCuenta, cuenta, contrasenaValida, guardaPerfil, borraTodo, borraPestana, guardado, mezcla,
-    guardaMaterial, mezclaMaterial, ignorados, eventosAcreditaciones, guardaEventoAcreditacion, retiraEventoAcreditacion
+    guardaMaterial, mezclaMaterial, ignorados, eventosAcreditaciones, guardaEventoAcreditacion, retiraEventoAcreditacion,
+    inicioSimulado
   };
 }(window));

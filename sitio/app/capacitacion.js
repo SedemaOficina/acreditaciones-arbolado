@@ -72,11 +72,11 @@
     const marcoC = $('[data-confirmados]');
     const filasC = todos.filter((x) => ['confirmado', 'en_curso'].includes(x.g.estado)).sort(porFecha).map((x) => {
       const nombre = `${x.calculado} · ${x.g.folio}`;
-      const dia = P.diaDelCurso(datos, x.g);
       return el('tr', { 'data-grupo': x.g.folio }, [
         grupoCelda(x),
         el('td', { texto: semana(x) }),
-        el('td', {}, [dia ? estado(`En curso · ${dia.texto.charAt(0).toLocaleLowerCase('es-MX')}${dia.texto.slice(1)}`, 'marcha') : estado(x.situacion.texto, x.situacion.tono)]),
+        // La situación según la fecha, la misma de «Grupos» y de la ficha (auditoría 2026-12-12, B2-02)
+        el('td', {}, [estado(x.situacion.texto, x.situacion.tono)]),
         instructorCelda(x),
         el('td', {}, [soloLectura ? el('a', { class: 'btn-enlace', href: P.fichaGrupo(x.g.folio, perfil), 'aria-label': `Ver: ${nombre}`, texto: 'Ver' })
           : el('a', { class: 'btn-enlace', href: `${P.fichaGrupo(x.g.folio, perfil)}#t-confirmar`, 'aria-label': `Cambiar la persona instructora: ${nombre}`, texto: 'Cambiar la persona instructora' })])
