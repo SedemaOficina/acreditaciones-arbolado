@@ -403,6 +403,7 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-13 | La credencial de prueba deja visible el marcador «[nombre de la persona titular]» en la firma hasta que se defina quién firma la versión real (no se pone un nombre en el sitio público) | Liber Saltijeral |
 | 2026-12-13 | La pantalla del personal para emitir y entregar la credencial (P203) se hace ya, en un PR aparte del de documentos de ensayo (Claude recomendaba esperar al estándar 1.8.0) | Liber Saltijeral |
 | 2026-12-13 | Quién firma la credencial no se fija en el código: probablemente la persona titular de la Dirección de Infraestructura Verde, pero es un cargo que cambia. Sale de los parámetros `credencial_firmante_nombre` y `credencial_firmante_cargo` (nivel B, PR #43); mientras sigan pendientes, el marcador visible. Si firma la Dirección y no la persona titular de la Secretaría, el fundamento del cambio debe citar la delegación (NADF-001-RNAT-2015, num. 5.5) | Liber Saltijeral |
+| 2026-12-13 | Visor de documentos del personal más compacto: sin «Ajustar al ancho» (el documento abre al ancho), alejar, acercar, girar y la hoja en una cápsula sobre las hojas, y «Abrir en otra pestaña» como icono junto al título. Cambia sólo el marcado del visor en revisar.html y cotejo.html; el módulo del estándar no se toca (queda como propuesta al estándar) | Liber Saltijeral (13/12/2026: «siento que es mucho estorbo») |
 
 ## Lineamientos
 
