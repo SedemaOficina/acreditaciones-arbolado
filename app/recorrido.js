@@ -54,6 +54,14 @@
     input.files = dt.files;
     avisa(input);
   }
+  function adjuntaXml(campo, texto) {
+    const input = campo && campo.querySelector('[data-archivos] > input[type="file"]');
+    if (!input || campo.querySelector('.lista-arch li')) return;
+    const dt = new DataTransfer();
+    dt.items.add(new File([texto], 'factura-ficticia.xml', { type: 'text/xml' }));
+    input.files = dt.files;
+    avisa(input);
+  }
   const pasos = () => (global.FormKit && FormKit.pasos ? FormKit.pasos.elementos : []);
   const alPasoDe = (sel) => { const i = pasos().findIndex((p) => p.querySelector(sel)); if (i >= 0) FormKit.pasos.ir(i); return i >= 0; };
   const alPaso = (titulo) => { const i = pasos().findIndex((p) => p.dataset.titulo === titulo); if (i >= 0) FormKit.pasos.ir(i); return i >= 0; };
@@ -211,9 +219,9 @@
         await espera(150);
         adjuntaPdf($('[data-campo="factura_pago"]'));
         await hasta(() => $('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]'));
-        pon('#factura_rfc', 'XAXX010101000');
-        pon('#factura_razon_social', 'PUBLICO EN GENERAL');
-        pon('#factura_folio_fiscal', (global.crypto && crypto.randomUUID ? crypto.randomUUID() : '6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F').toUpperCase());
+        // El XML de la factura (bloque 2 de facturación): ficticio, a público en general, por más de la cuota
+        adjuntaXml($('[data-campo="factura_xml"]'), global.APD_CFDI ? APD_CFDI.ficticio({ folio: (global.crypto && crypto.randomUUID ? crypto.randomUUID() : '6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F').toUpperCase(), total: 99999 }) : '');
+        await hasta(() => $('[data-campo="factura_xml"] .lista-arch li[data-estado="listo"]'));
         await envia();
         return (await hasta(() => $('#formulario[hidden]'))) ? '' : 'No se pudo registrar la cita: revisa el mensaje del formulario.';
       } },

@@ -1122,6 +1122,36 @@
   /* El último día de la revisión documental: dias_habiles_revision días hábiles después del envío o del reenvío (P199) */
   const limiteRevision = (datos, s) => sumaHabiles(diaDe(s.estado_desde), parametro(datos, 'dias_habiles_revision') || 10);
 
+  /* La factura del pago frente a la solicitud que ampararía (bloque 2 de facturación; decisiones de Liber del 11/12/2026),
+     igual que la base (apd.factura_alta y apd.comprobar_factura). x: lo que se leyó del XML (APD_CFDI.lee). Devuelve
+     { error, campo } o { factura } con la factura ya registrada que se va a ligar (la de gobierno de varias personas), o
+     { factura: null } si es nueva. */
+  const GOBIERNO = ['dependencia_cdmx', 'alcaldia', 'dependencia_federal'];
+  const esGobierno = (s) => GOBIERNO.includes(s && s.adscripcion);
+  function reglaFactura(datos, s, x) {
+    const GENERICO = 'XAXX010101000';
+    const facturas = datos.factura || [];
+    const ya = facturas.find((f) => f.folio_fiscal === x.folio_fiscal);
+    if (!ya && (datos.reposicion || []).some((r) => String(r.factura_folio_fiscal || '').toUpperCase() === x.folio_fiscal)) {
+      return { error: 'Ese folio fiscal ya está registrado en una reposición de credencial: revise la factura.' };
+    }
+    const f = ya || x;
+    if (s.factura_con_datos === false && f.rfc_receptor !== GENERICO) {
+      return { error: `La persona pidió su factura a público en general: el RFC de la factura debe ser el genérico ${GENERICO} (el XML trae ${f.rfc_receptor}).` };
+    }
+    if (f.metodo_pago === 'PPD' && !esGobierno(s)) return { error: 'Sólo las instituciones de gobierno pagan en parcialidades (factura con método PPD).' };
+    const otras = ya ? (datos.solicitud || []).filter((o) => o.factura_id === ya.id && o.id !== s.id) : [];
+    if (otras.length && f.rfc_receptor === GENERICO) return { error: 'Esa factura a público en general ya ampara a otra persona: cada una lleva la suya.' };
+    if (otras.length && (!esGobierno(s) || otras.some((o) => !esGobierno(o) || o.organizacion_id !== s.organizacion_id))) {
+      return { error: 'Ese folio fiscal ya está registrado en otro trámite: sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución.' };
+    }
+    const suma = otras.reduce((t, o) => t + Number(o.pago_monto || 0), 0) + Number(s.pago_monto || 0);
+    if (f.metodo_pago === 'PUE' && Number(f.total) < suma) {
+      return { error: `El total de la factura (${moneda(Number(f.total))}) no cubre la cuota de ${otras.length + 1 === 1 ? 'la persona' : `las ${otras.length + 1} personas que ampararía`} (${moneda(suma)}).` };
+    }
+    return { factura: ya || null, otras: otras.length };
+  }
+
   global.APD = {
     fechaPegada, pdfConContrasena, formatoEnCombos, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
@@ -1136,6 +1166,6 @@
     perfilesCancelan, perfilesAsignan, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
     perfilAcademico, SUPERIORES, correoEnUso, CORREO_EN_USO, avisa, materialPublico, tamano,
-    telefonoTexto
+    telefonoTexto, reglaFactura, esGobierno
   };
 }(window));

@@ -476,45 +476,66 @@
     });
     $('[data-cargando]').hidden = true;
     bloqueaSinNuevo();
-    /* Datos de la factura prellenados con la constancia de situación fiscal que cargó la persona (P217, aprobado por Liber
-       el 11/12/2026): RFC y nombre, si están vacíos; régimen y código postal, a la vista. Quien atiende los confirma
-       contra la factura. En la prueba, sólo con la constancia cargada en este navegador (la ficticia común no es de nadie). */
+    /* La factura (bloque 2 de facturación, decisiones de Liber del 11/12/2026): se cargan su PDF y su XML, y del XML se
+       leen el folio fiscal, el receptor, el total, la fecha y el método de pago (APD_CFDI). Lo leído se muestra con lo que
+       no cuadre con la persona, con las mismas reglas que la base (APD.reglaFactura). La constancia de situación fiscal que
+       cargó la persona (P217) ya no prellena nada: su RFC se compara con el de la factura. En la prueba, sólo con la
+       constancia cargada en este navegador (la ficticia común no es de nadie). */
+    let rfcConstancia = '';
     const csf = docs.find((x) => x.requisito === 'constancia_situacion_fiscal' && x.blob);
     if (csf && window.APD_LECTOR) {
       APD_LECTOR.analiza('constancia_situacion_fiscal', csf.blob, p, APD.hoy(datos)).then((r) => {
         const c = r.datos || {};
-        if (!r.leido || !c.es || !c.rfc) return;
-        const nombre = c.persona_moral ? c.razon_social : [c.nombre, c.primer_apellido, c.segundo_apellido].filter(Boolean).join(' ');
-        const llenos = [];
-        for (const [id, valor] of [['factura_rfc', c.rfc], ['factura_razon_social', nombre]]) {
-          const campo = document.getElementById(id);
-          if (campo && !campo.value && valor) { campo.value = valor; APD.avisa(campo); llenos.push(id); }
-        }
-        const fila = $('[data-campo="factura_rfc"]') && $('[data-campo="factura_rfc"]').closest('.fila-escritorio');
-        if (!fila || $('[data-lectura-factura]')) return;
-        const extra = [c.regimenes && c.regimenes.length ? `régimen: ${c.regimenes.join('; ')}` : '', c.codigo_postal ? `código postal: ${c.codigo_postal}` : ''].filter(Boolean).join(' · ');
-        fila.before(el('p', { class: 'ayuda', 'data-lectura-factura': '' }, [
-          document.createTextNode(llenos.length ? 'El RFC y el nombre se tomaron de la constancia de situación fiscal que cargó la persona: confírmelos contra la factura.' : 'Datos de la constancia de situación fiscal que cargó la persona, para compararlos con la factura.'),
-          extra ? document.createTextNode(` En la constancia, ${extra}.`) : null
-        ].filter(Boolean)));
+        if (r.leido && c.es && c.rfc) { rfcConstancia = String(c.rfc).toUpperCase(); if (ultimaLectura) pintaFactura(ultimaLectura); }
       });
     }
-    /* Factura a público en general (decisión de Liber del 11/12/2026): la persona no pidió factura con sus datos fiscales,
-       así que se emite con el RFC genérico. Se prellena si está vacío y se dice; la base no acepta otro RFC. */
-    if (s.factura_con_datos === false) {
-      for (const [id, valor] of [['factura_rfc', 'XAXX010101000'], ['factura_razon_social', 'PUBLICO EN GENERAL']]) {
-        const campo = document.getElementById(id);
-        if (campo && !campo.value) { campo.value = valor; APD.avisa(campo); }
+    let ultimaLectura = null;
+    const cajaFactura = $('[data-factura-leida]');
+    const METODO = { PUE: 'en una sola exhibición', PPD: 'en parcialidades' };
+    function pintaFactura(r) {
+      ultimaLectura = r;
+      if (!cajaFactura) return;
+      cajaFactura.replaceChildren();
+      if (!r) { cajaFactura.hidden = true; return; }
+      cajaFactura.hidden = false;
+      const aviso = (tono, titulo, texto) => {
+        const lugar = el('div', { 'data-factura-aviso': tono });
+        cajaFactura.append(lugar);
+        FormKit.aviso(lugar, { tono, titulo, texto });
+      };
+      if (!r.ok) { aviso('bloqueo', 'No se pudo leer el XML', r.motivo); return; }
+      const x = r.datos;
+      const [fe, ho] = x.fecha.split('T');
+      cajaFactura.append(el('p', { class: 'etiqueta' }, [document.createTextNode('Leído del XML')]),
+        APD.lineaDatos([x.rfc_receptor, x.nombre_receptor, `folio fiscal ${x.folio_fiscal}`, `total ${APD.moneda(x.total)}`, METODO[x.metodo_pago] || x.metodo_pago,
+          `emitida el ${fechaCorta(`${fe}T${ho}-06:00`)}`]));
+      const s2 = Object.assign({}, s);
+      const regla = APD.reglaFactura(datosVivos || datos, s2, x);
+      const avisos = [];
+      if (regla.error) avisos.push(regla.error);
+      else if (regla.factura) avisos.push(`Es la factura de gobierno que ya ampara a ${APD.plural(regla.otras, 'persona', 'personas')} de la misma institución: se agrega esta persona.`);
+      if (!regla.error && s.factura_con_datos !== false && !APD.esGobierno(s) && rfcConstancia && x.rfc_receptor !== rfcConstancia) {
+        avisos.push(`El RFC de la factura (${x.rfc_receptor}) no es el de la constancia de situación fiscal que cargó la persona (${rfcConstancia}): revíselo con ella.`);
       }
-      const fila = $('[data-campo="factura_rfc"]') && $('[data-campo="factura_rfc"]').closest('.fila-escritorio');
-      if (fila && !$('[data-factura-general]')) {
-        fila.before(el('p', { class: 'ayuda', 'data-factura-general': '' }, [document.createTextNode('La persona pidió su factura a público en general: se emite con el RFC genérico XAXX010101000.')]));
-      }
+      if (avisos.length) aviso(regla.error ? 'bloqueo' : 'neutro', regla.error ? 'La factura no se puede registrar' : '', avisos.join(' '));
+    }
+    let datosVivos = null;
+    const xmlCampo = $('[data-campo="factura_xml"]');
+    const leeXml = (archivo) => {
+      if (!archivo || !window.APD_CFDI) return;
+      APD.cargar().then((d) => { datosVivos = d; return APD_CFDI.leeArchivo(archivo); }).then(pintaFactura);
+    };
+    if (xmlCampo) {
+      xmlCampo.addEventListener('change', (e) => { if (e.target.matches('input[type="file"]')) leeXml(e.target.files && e.target.files[0]); });
+      xmlCampo.addEventListener('drop', (e) => leeXml(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]));
+      // Al quitar el archivo de la lista, se quita lo leído
+      new MutationObserver(() => { if (!xmlCampo.querySelector('.lista-arch li')) pintaFactura(null); }).observe(xmlCampo.querySelector('.lista-arch'), { childList: true });
     }
     const instancia = FormKit.iniciar(form, {
       enviar(payload, { signal }) {
         return new Promise((ok, mal) => {
-          const t = setTimeout(() => APD.cargar().then((ahora) => {
+          const xmlFactura = (payload.archivos || []).find((a) => a.campo === 'factura_xml' && a.blob);
+          const t = setTimeout(() => Promise.all([APD.cargar(), xmlFactura && window.APD_CFDI ? APD_CFDI.leeArchivo(xmlFactura.blob) : null]).then(([ahora, lectura]) => {
             const d = Object.assign({}, payload.datos, payload.datos.cita_fecha ? { cita_fecha: isoDe(payload.datos.cita_fecha) } : {});
             // Las citas de cotejo son de lunes a viernes (sesión de trabajo del 23/10/2026; la base: cita_en_fin_de_semana)
             const finDeSemana = d.cita_fecha ? P.motivoDiaCita(d.cita_fecha) : null;
@@ -535,18 +556,18 @@
               return mal(APD.rechazo('Esta cita ya se registró', `Mientras tenía abierta esta página se registró lo que pasó en ella (en otra pestaña o por otra persona): ${ahoraEs}. No se guardó lo suyo.`,
                 { href: `cotejo.html?folio=${encodeURIComponent(folio)}`, texto: 'Abrir la cita otra vez' }, 'cita_cerrada'));
             }
-            // A público en general, sólo el RFC genérico (la base: solicitud_factura_generica_ck)
-            if (resultado === 'terminado' && s2.factura_con_datos === false && String(d.factura_rfc || '').trim().toUpperCase() !== 'XAXX010101000') {
-              const mensaje = 'La persona pidió su factura a público en general: el RFC debe ser XAXX010101000.';
-              return mal({ mensaje, errores: [{ campo: 'factura_rfc', mensaje }] });
-            }
-            // Un folio fiscal no se repite (R20; la base: folio_fiscal_repetido; F2 A5): junto al campo, como lo dirá la API
-            const ff = String(d.factura_folio_fiscal || '').trim().toUpperCase();
-            // Tampoco con el de una credencial repuesta (auditoría 2026-12-12, E2-01 y E2-05)
-            if (resultado === 'terminado' && ff && (ahora.solicitud.some((x) => x.id !== s2.id && String(x.factura_folio_fiscal || '').trim().toUpperCase() === ff)
-                || (ahora.reposicion || []).some((r) => String(r.factura_folio_fiscal || '').trim().toUpperCase() === ff))) {
-              const mensaje = 'Ese folio fiscal ya está registrado en otro trámite: revise la factura.';
-              return mal({ mensaje, errores: [{ campo: 'factura_folio_fiscal', mensaje }] });
+            // La factura (bloque 2 de facturación): sus datos salen del XML, con las reglas de la base (apd.factura_alta y
+            // apd.comprobar_factura); el error va junto al XML, como lo dirá la API
+            if (resultado === 'terminado') {
+              const malXml = (mensaje) => mal({ mensaje, errores: [{ campo: 'factura_xml', mensaje }] });
+              if (!lectura) return malXml('Cargue el XML de la factura.');
+              if (!lectura.ok) return malXml(lectura.motivo);
+              const regla = APD.reglaFactura(ahora, s2, lectura.datos);
+              if (regla.error) return malXml(regla.error);
+              const x = lectura.datos;
+              Object.assign(d, { factura_folio_fiscal: x.folio_fiscal, factura_rfc: x.rfc_receptor, factura_razon_social: x.nombre_receptor, factura_total: x.total,
+                factura_metodo_pago: x.metodo_pago, factura_forma_pago: x.forma_pago || null, factura_fecha: x.fecha, factura_rfc_emisor: x.rfc_emisor,
+                factura_xml_nombre: xmlFactura.nombre });
             }
             if (retoma && s2 && s2.cotejo_pausa) {
               nuevos = new Set(P.cargadosEnPausa(ahora, s2).map((x) => x.requisito));
