@@ -454,12 +454,13 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await siguiente(page);
   await marcaCasillas(page);
   await captura(page, `04-solicitud-revision-${sufijo}`);
-  // «Editar» siempre a la altura del primer renglón del valor, aunque el nombre del archivo sea largo
-  const desparejos = await page.$$eval('.rev-dato-valor', (dds) => dds.filter((dd) => {
-    const v = dd.firstElementChild, b = dd.querySelector('.btn-enlace');
-    return v && b && b.getBoundingClientRect().top - v.getBoundingClientRect().top > 12;
-  }).length);
-  comprueba(desparejos === 0, t('revisión: «Editar» queda parejo, arriba a la derecha de cada dato'));
+  // Estándar 1.8.0 (1.6.2, C3-01): un solo «Editar» por bloque, centrado con su título, aunque el nombre del archivo sea largo
+  const desparejos = await page.$$eval('[data-revision-lista] .rev-bloque', (bs) => bs.filter((bq) => {
+    const h = bq.querySelector('.rev-rotulo'), b = bq.querySelectorAll('[data-editar]');
+    const centro = (x) => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; };
+    return !h || b.length !== 1 || Math.abs(centro(b[0]) - centro(h)) > 6;
+  }).map((bq) => `${(bq.querySelector('.rev-rotulo') || {}).textContent}: ${bq.querySelectorAll('[data-editar]').length} «Editar»`));
+  comprueba(desparejos.length === 0, t(`revisión: un solo «Editar» por bloque, parejo con su título${desparejos.length ? ` (${desparejos.join('; ')})` : ''}`));
   await page.click('[data-accion="enviar"]');
   await page.waitForSelector('[data-acuse]:not([hidden])');
   const folio = await page.textContent('[data-acuse-folio]');
@@ -878,7 +879,8 @@ async function solicitudRegresos(navegador, ancho, alto, sufijo) {
   }
   await page.click(`${pasoVisible} [data-accion="siguiente"]`);
   await page.waitForSelector('section[data-revision]:not([hidden])');
-  const docsRev = await page.$eval('[data-revision-lista] [data-editar^="doc_"]', (b) => b.closest('.rev-bloque').textContent);
+  // Estándar 1.8.0 (1.6.2, C3-01): un bloque por paso con un solo «Editar»; el de los documentos se busca por su título
+  const docsRev = await page.$$eval('[data-revision-lista] .rev-bloque', (bs) => (bs.find((b) => b.querySelector('.rev-rotulo').textContent.trim() === 'Documentos') || {}).textContent || '');
   comprueba(!/No indicado/.test(docsRev) && /Ya cargado:/.test(docsRev), t('D1: en «Revisa antes de enviar», lo que ya estaba cargado dice «Ya cargado: …», no «No indicado»'));
   await page.click('[data-sesion] button');
 
@@ -920,7 +922,7 @@ async function solicitudRegresos(navegador, ancho, alto, sufijo) {
   await page.click(`${pasoVisible} [data-accion="siguiente"]`);
   await page.waitForSelector('section[data-revision]:not([hidden])');
   // B13: después de «Editar», «Continuar» regresa directo a la revisión
-  await page.click('[data-revision-lista] [data-editar="nivel_estudios"]');
+  await page.locator('[data-revision-lista] .rev-bloque', { has: page.locator('.rev-rotulo', { hasText: 'Trámite' }) }).locator('[data-editar]').click();
   const boton = await page.textContent(`${pasoVisible} [data-accion="siguiente"]`);
   await page.click(`${pasoVisible} [data-accion="siguiente"]`);
   comprueba(/Volver a la revisión/.test(boton) && await enPaso('Revisa antes de enviar'), t('B13: después de «Editar», «Volver a la revisión» regresa directo, sin recorrer los pasos'));
@@ -4389,7 +4391,7 @@ async function estandarAlDia() {
   const leer = (r) => readFileSync(join(raiz, r), 'utf8');
   const paginas = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html'));
   const app = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js')).map((f) => leer(`sitio/app/${f}`)).join('\n');
-  comprueba(/versión 1\.5\.1 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.5.1'));
+  comprueba(/versión 1\.8\.0 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.8.0 (bloque 8, 13/12/2026)'));
   // P130: el <img> del logotipo dice el tamaño real del archivo (477 × 96), en todas las páginas
   const png = readFileSync(join(raiz, 'sitio/formkit/imagenes/logotipo-sedema.png'));
   const [ancho, alto] = [png.readUInt32BE(16), png.readUInt32BE(20)];

@@ -54,29 +54,37 @@
      de documento viene en data-nombre-archivo de cada campo (apd.requisito.nombre_archivo). */
   const archivoDe = (campo) => { const a = campo && campo.querySelector('[data-archivos] .arch:not([data-estado="error"]) .arch-nombre'); return a ? a.textContent : ''; };
   const nombreGuardado = (d, campo, persona) => d.nombre_archivo || APD.nombreDeArchivo(campo.dataset.nombreArchivo || d.requisito.toUpperCase(), persona, d.nombre_original);
+  /* La etiqueta de un campo como la escribe la revisión del estándar (sin la marca de obligatorio ni lo oculto) */
+  function etiquetaCampo(campo) {
+    const e = campo.querySelector('.etiqueta') || campo.querySelector('legend, label');
+    if (!e) return campo.dataset.etiqueta || campo.dataset.campo;
+    const c = e.cloneNode(true);
+    for (const x of c.querySelectorAll('.marca-oblig, .solo-lector, [data-tooltip]')) x.remove();
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+  /* Desde el estándar 1.8.0 (1.6.2, C3-01) la revisión trae un bloque abierto por paso, con un solo «Editar», y cada dato
+     como etiqueta (dt) y valor (dd): el valor de cada documento se busca por su etiqueta. */
   function revisionConNombres(persona) {
-    const nombres = [];
-    for (const b of form.querySelectorAll('[data-revision-lista] [data-editar^="doc_"]')) {
-      const campo = form.querySelector(`[data-campo="${b.dataset.editar}"]`);
-      if (!campo || !campo.dataset.nombreArchivo) continue;
+    const lista = form.querySelector('[data-revision-lista]');
+    if (!lista) return;
+    const etiquetas = [...lista.querySelectorAll('dt.rev-dato-etq')];
+    for (const campo of form.querySelectorAll('[data-campo^="doc_"][data-nombre-archivo]')) {
+      const texto = etiquetaCampo(campo);
+      const dt = etiquetas.find((x) => x.textContent.replace(/\s+/g, ' ').trim() === texto);
+      const val = dt && dt.nextElementSibling;
+      if (!val) continue;
       const original = archivoDe(campo);
-      const val = b.parentElement.firstElementChild;
       const previo = previos.get(campo.dataset.campo);
       if (original) {
         const nuevo = APD.nombreDeArchivo(campo.dataset.nombreArchivo, persona, original);
-        nombres.push(nuevo);
         val.replaceChildren(el('span', { class: 'rev-archivo-nuevo', texto: nuevo }), el('span', { class: 'rev-archivo-original', texto: `Archivo que subiste: ${original}` }));
       } else if (previo && previo.estado !== 'con_observacion') {
         // Lo que ya estaba cargado se envía con la solicitud: se dice así, no «No indicado» (D1)
         const guardado = nombreGuardado(previo, campo, persona);
-        nombres.push(guardado);
         val.replaceChildren(el('span', { class: 'rev-archivo-nuevo', texto: `Ya cargado: ${guardado}` }),
           el('span', { class: 'rev-archivo-original', texto: previo.estado === 'aceptado' ? 'La Secretaría ya lo aceptó; no lo vuelves a cargar.' : 'Se envía el que ya cargaste.' }));
       }
     }
-    const primero = form.querySelector('[data-revision-lista] [data-editar^="doc_"]');
-    const resumen = nombres.length && primero && primero.closest('.rev-bloque').querySelector('.rev-resumen');
-    if (resumen) resumen.textContent = nombres.length === 1 ? nombres[0] : `${nombres.length} documentos`;
   }
 
   function ponValor(id, valor) {
@@ -361,41 +369,12 @@
   }
 
   /* ----- Pasos en el historial del navegador (B2): «Atrás» regresa al paso anterior, no saca de la solicitud -----
-     Cada entrada lleva su paso (apdPaso) y su lugar en la página (apdN). Al recargar en un paso posterior la página empieza
-     en el primero, y la entrada de antes ya era de ese paso: el primer «Atrás» no hacía nada (auditoría 2026-10-20,
-     B6-03). Ahora el paso recuperado del borrador ocupa la misma entrada (no agrega otra) y, si la entrada de antes
-     muestra el mismo paso que ya se ve, «Atrás» la pasa de largo. */
-  const ESTADO_AL_CARGAR = history.state;
-  let entrada = ESTADO_AL_CARGAR;
-  let restaurando = false;
-  let desdeHistorial = false;
-  const ponEntrada = (estado, agrega) => { entrada = estado; history[agrega ? 'pushState' : 'replaceState'](estado, ''); };
-  function irSinHistorial(i) {
-    desdeHistorial = true;
-    try { FormKit.pasos.ir(i); } finally { desdeHistorial = false; }
-    ponEntrada({ ...(entrada || {}), apdPaso: FormKit.pasos.actual() }, false);
-  }
-  function historial() {
-    const previo = ESTADO_AL_CARGAR;
-    const n = previo && Number.isInteger(previo.apdN) ? previo.apdN : 0;
-    const repite = Boolean(previo && Number.isInteger(previo.apdPaso) && n > 0 && previo.apdPaso !== FormKit.pasos.actual());
-    ponEntrada({ apdPaso: FormKit.pasos.actual(), apdN: n, ...(repite ? { apdRepite: true } : {}) }, false);
-    form.addEventListener('formkit:paso', (e) => {
-      if (desdeHistorial || (history.state && history.state.apdPaso === e.detail.indice)) return;
-      if (restaurando) { ponEntrada({ ...(entrada || {}), apdPaso: e.detail.indice }, false); return; }
-      ponEntrada({ apdPaso: e.detail.indice, apdN: (entrada && Number.isInteger(entrada.apdN) ? entrada.apdN : 0) + 1 }, true);
-    });
-    window.addEventListener('popstate', (e) => {
-      // Enviada (acuse a la vista): «Atrás» lleva a «Mis trámites», no a un formulario que ya no se puede enviar
-      if (form.hidden) { location.replace('tramites.html'); return; }
-      const venia = entrada;
-      entrada = e.state;
-      // Un salto dentro de la página («Ir al contenido», enlaces #…) también dispara popstate, sin paso: se ignora
-      if (!e.state || !Number.isInteger(e.state.apdPaso)) return;
-      // La entrada de antes de recargar muestra el mismo paso que ya se ve: «Atrás» sigue a la anterior (B6-03)
-      if (venia && venia.apdRepite && e.state.apdN === venia.apdN - 1 && e.state.apdPaso === FormKit.pasos.actual()) { history.back(); return; }
-      irSinHistorial(e.state.apdPaso);
-    });
+     Desde el estándar 1.8.0 lo hace el módulo de pasos (1.6.2, C4-05): cada paso deja su entrada en el historial y, con
+     el acuse a la vista, «Atrás» sale de la página. Aquí sólo se abre un paso al cargar sin agregar entrada: la de la
+     página dice ese paso. */
+  function irAlCargar(i) {
+    FormKit.pasos.ir(i, { historial: false });
+    history.replaceState({ ...(history.state && typeof history.state === 'object' ? history.state : {}), formkitPaso: FormKit.pasos.actual() }, '');
   }
 
   /* ----- «Editar» desde la revisión (B13): «Continuar» regresa a la revisión, sin recorrer los pasos ----- */
@@ -462,12 +441,8 @@
     } });
     // La carrera escrita (combo libre) también revisa su formato (auditoría «intentar romperlo», F1 12)
     APD.formatoEnCombos(ctx);
-    const anterior = FormKit.ganchos.restauraBorrador;
-    FormKit.ganchos.restauraBorrador = (f, b) => {
-      // El paso recuperado ocupa la entrada del historial en la que se está (B6-03)
-      restaurando = f === form;
-      try { if (anterior) anterior(f, b); } finally { restaurando = false; }
-      if (f !== form) return;
+    // Después de que el módulo de pasos abre el paso recuperado (estándar 1.8.0: se suscribe con ctx.alBorrador)
+    ctx.alBorrador({ restaura() {
       for (const n of DECLARACIONES) for (const c of form.querySelectorAll(`input[name="${n}"]`)) c.checked = false;
       // El tipo restaurado vuelve a calcular el curso y sus documentos; uno que ya no se puede pedir no queda elegido
       for (const r of radios('tipo')) if (r.disabled) r.checked = false;
@@ -476,7 +451,7 @@
       FormKit.anuncia(FormKit.config.mensajes.borradorRecuperado, { visible: notaBorrador });
       // Los documentos llegan del proveedor después de restaurar los campos
       setTimeout(() => window.APD_SOLICITUD.borradorArchivos.leyendo().catch(() => {}).then(() => setTimeout(alRecuperar, 50)), 0);
-    };
+    } });
     if (franja) {
       franja.addEventListener('click', (e) => {
         const a = e.target.closest('[data-borrador="recuperar"], [data-borrador="descartar-si"]');
@@ -510,8 +485,7 @@
     experiencia(datos);
     if (!hayFormulario) { esperaFranja(); return; }
     // Corregir y reenviar abre donde está lo que hay que corregir: el paso de documentos (D2)
-    if (s && s.estado === 'con_observaciones') irSinHistorial(1);
-    historial();
+    if (s && s.estado === 'con_observaciones') irAlCargar(1);
     editarDesdeRevision();
     borrador(() => {
       alCambiarTipo();
@@ -520,7 +494,6 @@
       // Si lo recuperado deja a la persona en la revisión, se vuelve a pintar con lo de ahora
       const actual = FormKit.pasos.elementos[FormKit.pasos.actual()];
       if (actual && actual.hasAttribute('data-revision') && FormKit.revision) { FormKit.revision.pinta(); revisionConNombres(persona); }
-      ponEntrada({ ...(entrada || {}), apdPaso: FormKit.pasos.actual() }, false);
       // Si al repintar el paso el campo enfocado desapareció, el foco vuelve al primero del paso (RS-01)
       if (document.activeElement === document.body) alPrimerCampo();
     });
