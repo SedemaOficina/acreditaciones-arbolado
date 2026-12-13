@@ -75,6 +75,39 @@
     const persona = Object.fromEntries(datos.solicitante.map((p) => [p.id, p]));
     const porId = Object.fromEntries(datos.acreditacion.map((a) => [a.id, a]));
 
+    /* Credenciales por entregar (P203): aprobadas sin acreditación (por emitir) y emitidas en el sistema sin entregar ni
+       cancelar; primero las de examen más antiguo. El directivo no entrega (P201) */
+    if (P.soloConsultaReposicion(perfil)) $('[data-por-entregar]').hidden = true;
+    else {
+      const examenDe = (s) => {
+        const ins = datos.inscripcion.filter((i) => i.solicitud_id === s.id).map((i) => i.id);
+        return datos.examen.filter((x) => ins.includes(x.inscripcion_id)).map((x) => String(x.presentado_en).slice(0, 10)).sort().pop() || '';
+      };
+      const pendientes = datos.solicitud.map((s) => {
+        const a = datos.acreditacion.find((x) => x.solicitud_id === s.id && x.origen === 'sistema');
+        if (a ? a.entregada_en || a.cancelada_en : s.estado !== 'aprobada') return null;
+        return { s, a, examen: examenDe(s) };
+      }).filter(Boolean).sort((x, y) => x.examen.localeCompare(y.examen) || x.s.folio.localeCompare(y.s.folio));
+      const entregar = (s) => `entregar.html?folio=${encodeURIComponent(s.folio)}${perfil !== 'revision_cotejo' ? `&perfil=${perfil}` : ''}`;
+      const filasE = pendientes.map(({ s, a, examen }) => {
+        const quien = APD.nombreCompleto(persona[s.solicitante_id] || {});
+        return el('tr', { 'data-folio': s.folio }, [
+          el('td', { texto: quien }),
+          el('td', { texto: a ? `${APD.TIPOS[s.tipo_acreditacion]} · ${a.numero}` : APD.TIPOS[s.tipo_acreditacion] }),
+          el('td', { texto: examen ? APD.fechaCorta(examen) : '' }),
+          el('td', {}, [estado(a ? 'Emitida · por entregar' : 'Aprobada · por emitir', 'marcha')]),
+          el('td', {}, [el('a', { class: 'btn btn-secundario btn-chico', href: entregar(s), 'aria-label': `Entregar la credencial de ${quien}`, texto: 'Entregar' })])
+        ]);
+      });
+      $('[data-filas-por-entregar]').replaceChildren(...filasE);
+      const tablaE = $('[data-por-entregar-tabla]');
+      tablaE.querySelector('[data-tabla-vacia]').hidden = filasE.length > 0;
+      $('[data-cuenta-por-entregar]').textContent = filasE.length
+        ? `${APD.plural(pendientes.filter((x) => !x.a).length, 'por emitir', 'por emitir')} y ${APD.plural(pendientes.filter((x) => x.a).length, 'emitida por entregar', 'emitidas por entregar')}.`
+        : 'No hay credenciales por entregar.';
+      tablaE.dispatchEvent(new CustomEvent('formkit:tabla'));
+    }
+
     /* Reposiciones abiertas, primero las que esperan al personal (acta por revisar y por entregar), las más antiguas antes */
     const abiertas = (datos.reposicion || []).filter((r) => APD.REPOSICION_ABIERTA.includes(r.estado) && porId[r.acreditacion_id])
       .sort((x, y) => Number(x.estado === 'con_observaciones') - Number(y.estado === 'con_observaciones') || String(x.solicitada_en).localeCompare(String(y.solicitada_en)));
@@ -120,6 +153,7 @@
        sus textos de vacío y la búsqueda, y el aviso queda en la primera sección que se ve. */
     const msg = 'No se pudieron cargar las reposiciones ni las acreditaciones. Intente de nuevo más tarde.';
     for (const t of document.querySelectorAll('[data-reposiciones-tabla], [data-acreditaciones-tabla], #filtros, [data-paginacion]')) t.hidden = true;
+    $('[data-por-entregar]').hidden = true;
     const conReposiciones = !P.soloConsultaReposicion(perfil);
     if (conReposiciones) {
       $('[data-cuenta-reposiciones]').textContent = msg;

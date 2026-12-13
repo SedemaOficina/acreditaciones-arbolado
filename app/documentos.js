@@ -436,8 +436,14 @@
     const d = DOCUMENTOS.find((x) => x.clave === DOC);
     if (d && d.de === 'personal' && !PERSONAL) return avisa('error', 'Ese documento es del personal', 'Lo consulta la Secretaría. Regresa a la lista de tus documentos.');
     if (!d || !lista.includes(d)) return avisa('advertencia', 'Ese documento todavía no existe', 'Aparece cuando el trámite llega a ese paso. Regresa a la lista de documentos.');
-    const conFoto = d.clave === 'credencial' && window.APD_ARCHIVOS_PRUEBA && c.persona
-      ? window.APD_ARCHIVOS_PRUEBA.foto(c.persona.curp).then((f) => (f && f.blob ? URL.createObjectURL(f.blob) : null)).catch(() => null)
+    // La fotografía de la credencial es la que se tomó al entregarla («Entregar la credencial», P203; la última cargada);
+    // mientras no la hay, en la prueba se usa la de la cuenta para que el ensayo se vea completo
+    const A = window.APD_ARCHIVOS_PRUEBA;
+    const url = (x) => (x && x.blob ? URL.createObjectURL(x.blob) : null);
+    const conFoto = d.clave === 'credencial' && A && c.persona
+      ? (c.a ? A.documentos(`entrega:${c.a.numero}`) : Promise.resolve([]))
+        .then((docs) => docs.filter((x) => x.requisito === 'foto_credencial' && x.blob).sort((x, y) => String(y.cargado_en).localeCompare(String(x.cargado_en)))[0])
+        .then((tomada) => url(tomada) || A.foto(c.persona.curp).then(url)).catch(() => null)
       : Promise.resolve(null);
     return conFoto.then((url) => {
       const doc = d.arma(datos, c, url);
