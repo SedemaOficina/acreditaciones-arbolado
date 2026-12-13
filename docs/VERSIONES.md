@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.84 | 13/12/26, 1:40 p.m. | Merge pull request #48: no pedir dos veces la CURP (P223) |
 | 0.83 | 13/12/26, 1:33 p.m. | Merge pull request #49: visor de documentos compacto |
 | 0.82 | 13/12/26, 12:38 p.m. | Merge pull request #46: recorrido del trámite con los cuatro cursos |
 | 0.81 | 13/12/26, 11:57 a.m. | Une #43: configuración, bloque 5 (cupos, examen y firmante de la credencial) |
