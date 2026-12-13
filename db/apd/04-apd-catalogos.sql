@@ -217,8 +217,11 @@ INSERT INTO apd.requisito_curso (tipo_acreditacion, modalidad, requisito, orden,
   ('poda', 'renovacion', 'constancia_situacion_fiscal', 4, true,  ''),
   ('poda', 'renovacion', 'factura_pago',                5, true,  ''),
   ('poda', 'renovacion', 'poda_anterior',               6, true,  ''),
-  ('dictaminador', 'nueva',      'identificacion_oficial',      1, true,  ''),
-  ('dictaminador', 'nueva',      'comprobante_domicilio',       3, true,  ''),
+  -- Quien pide dictaminador ya tiene poda vigente: la identificación y el domicilio aceptados en su trámite de poda se
+  -- reutilizan; sólo los carga si cambiaron o vencieron (decisión de Liber del 13/12/2026, P224; LNETB art. 78). Si no
+  -- tiene ninguno aceptado (viene del registro de Kobo), la base los pide al enviar (faltan_documentos_previos).
+  ('dictaminador', 'nueva',      'identificacion_oficial',      1, false, 'Sólo si cambió o ya no está vigente.'),
+  ('dictaminador', 'nueva',      'comprobante_domicilio',       3, false, 'Sólo si cambió o ya no está vigente.'),
   ('dictaminador', 'nueva',      'constancia_situacion_fiscal', 4, true,  ''),
   ('dictaminador', 'nueva',      'factura_pago',                5, true,  ''),
   -- Y durante al menos dos años consecutivos (sesión de trabajo del 23/10/2026; parámetro anios_poda_dictaminador)

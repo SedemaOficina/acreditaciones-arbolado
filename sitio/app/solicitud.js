@@ -202,17 +202,43 @@
       && !datos.solicitud.some((s) => s.solicitante_id === a.solicitante_id && datos.documento.some((d) => d.solicitud_id === s.id));
     document.querySelector('[data-kobo-docs]').hidden = !sinArchivos;
     if (!sinArchivos) return;
+    for (const campo of form.querySelectorAll(`[data-si="tramite=${tipo}_renovacion"] [data-campo^="doc_"]`)) vuelveObligatorio(campo);
+  }
+  /* Un documento «si aplica» que se vuelve obligatorio: sin «(si aplica)» ni «Sólo si cambió…», con su marca */
+  function vuelveObligatorio(campo) {
     const M = FormKit.config.mensajes;
-    for (const campo of form.querySelectorAll(`[data-si="tramite=${tipo}_renovacion"] [data-campo^="doc_"]`)) {
-      if (campo.hasAttribute('data-requerido')) continue;
-      campo.setAttribute('data-requerido', '');
-      const etq = campo.querySelector('.etiqueta');
-      if (etq) {
-        for (const n of etq.childNodes) if (n.nodeType === 3) n.textContent = n.textContent.replace(' (si aplica)', '');
-        etq.append(el('span', { class: 'marca-oblig', 'aria-hidden': 'true', texto: '*' }), el('span', { class: 'solo-lector', texto: ` (${M.palabraObligatorio})` }));
-      }
+    if (campo.hasAttribute('data-requerido')) return;
+    /* Menú de pruebas con «preguntas obligatorias desactivadas»: no se vuelve a pedir */
+    try { if (window.sessionStorage.getItem('apd.pruebas.sinObligatorias') === 'si') return; } catch (e) { /* sin almacenamiento */ }
+    campo.setAttribute('data-requerido', '');
+    const etq = campo.querySelector('.etiqueta');
+    if (etq) {
+      for (const n of etq.childNodes) if (n.nodeType === 3) n.textContent = n.textContent.replace(' (si aplica)', '');
+      etq.append(el('span', { class: 'marca-oblig', 'aria-hidden': 'true', texto: '*' }), el('span', { class: 'solo-lector', texto: ` (${M.palabraObligatorio})` }));
+    }
+    const ayuda = campo.querySelector('.ayuda');
+    if (ayuda) for (const n of ayuda.childNodes) if (n.nodeType === 3) n.textContent = n.textContent.replace(' Sólo si cambió o ya no está vigente.', '');
+  }
+  /* Solicitud nueva con documentos «si aplica» (dictaminador: identificación y domicilio; decisión de Liber del
+     13/12/2026, P224): se reutiliza el que la Secretaría ya aceptó en otro trámite de la persona y se dice de cuál; si no
+     tiene ninguno aceptado (viene de Kobo), se vuelve obligatorio. La base lo vuelve a comprobar al enviar
+     (faltan_documentos_previos). */
+  function docsPrevios(datos, tipo, modalidad) {
+    if (modalidad !== 'nueva') return;
+    const persona = APD.personaDeSesion(datos);
+    if (!persona) return;
+    const propias = APD.solicitudesDe(datos, persona);
+    // Los «si aplica» del catálogo (no los que el menú de pruebas dejó sin obligatorio)
+    const siAplica = datos.requisito_curso.filter((rc) => rc.tipo_acreditacion === tipo && rc.modalidad === 'nueva' && !rc.obligatorio).map((rc) => rc.requisito);
+    for (const requisito of siAplica) {
+      const campo = form.querySelector(`[data-campo="doc_${tipo}_nueva_${requisito}"]`);
+      if (!campo) continue;
+      const previa = propias.find((x) => datos.documento.some((d) => d.solicitud_id === x.id && d.requisito === requisito && d.vigente && d.estado === 'aceptado'));
+      if (!previa) { vuelveObligatorio(campo); continue; }
       const ayuda = campo.querySelector('.ayuda');
-      if (ayuda) for (const n of ayuda.childNodes) if (n.nodeType === 3) n.textContent = n.textContent.replace(' Sólo si cambió o ya no está vigente.', '');
+      if (ayuda && !ayuda.querySelector('[data-doc-previo-solicitud]')) {
+        ayuda.append(' ', el('span', { 'data-doc-previo-solicitud': '', texto: `Ya tenemos el de tu solicitud ${previa.folio}.` }));
+      }
     }
   }
 
@@ -242,6 +268,7 @@
       : ' El curso es de un día y ese mismo día presentas el examen.';
     caja.hidden = false;
     docsKobo(datos, tipo, modalidad, anterior);
+    docsPrevios(datos, tipo, modalidad);
   }
 
   let alCambiarTipo = () => {};
@@ -299,7 +326,7 @@
     const pasos = acuse.querySelector('.secuencia');
     if (pasos) pasos.replaceChildren(...[
       'La Secretaría revisa los documentos que corregiste. Lo que ya te aceptó no lo vuelve a revisar.',
-      'Si lo corregido está en orden, te asigna una cita de cotejo: llevas tus documentos impresos y tu comprobante de pago.',
+      'Si lo corregido está en orden, te asigna una cita de cotejo: llevas los originales, sin copias, y tu comprobante de pago.',
       'Si todavía falta algo, te lo indica en «Mis trámites» y lo vuelves a corregir en línea.'
     ].map((texto) => el('li', { class: 'secuencia-item', texto })));
   }

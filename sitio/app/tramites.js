@@ -142,7 +142,7 @@
     if (cita) lugares.add('cita');
     const acudeEl = s.cita_en ? `el ${fechaLarga(s.cita_en, { hora: true })}` : '';
     if (s.estado === 'validada_en_linea' && s.cita_en && !s.cotejo_pausa) {
-      sigue = { pasos: ['Imprime los mismos documentos que cargaste.', 'Paga los derechos e imprime tu comprobante de pago.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
+      sigue = { pasos: ['Lleva los originales de tus documentos, sin copias.', 'Paga los derechos e imprime tu comprobante de pago.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
     }
     // El expediente físico es de la persona y lo comparten todos sus trámites; se abre en el primer cotejo
     if (persona.numero_expediente && !['borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'cancelada', 'concluida_sin_atender', 'rechazada'].includes(s.estado)) {
@@ -254,7 +254,7 @@
       const cargados = vigentes.filter((d) => APD.cargadoTras(d, pausa));
       sigue = cargados.length === pausa.docs.length
         ? { texto: 'Ya cargaste el documento correcto.', pasos: ['Imprímelo.', `Regresa con la persona que te atiende en el ${lugar.nombre}.`, 'Ahí termina tu cotejo.'] }
-        : { texto: 'Tu cita de cotejo está en pausa: un documento no coincidió con el que cargaste.', pasos: ['Consigue hoy el documento correcto.', 'Cárgalo aquí, en «Mis trámites».', 'Regresa con la persona que te atiende, con el documento impreso.'] };
+        : { texto: 'Tu cita de cotejo está en pausa: un documento no coincidió con el que cargaste.', pasos: ['Consigue hoy el documento correcto.', 'Cárgalo aquí, en «Mis trámites».', 'Regresa con la persona que te atiende, con el original.'] };
       if (cargados.length < pausa.docs.length) {
         extra.push(el('div', { class: 'aviso aviso-advertencia' }, [
           el('div', { class: 'aviso-texto' }, [
@@ -270,9 +270,9 @@
     if (citaNueva) {
       // Sin pago, el aviso ya trae sus pasos; no se repiten abajo
       if (s.cita_motivo === 'sin_pago') sigue = '';
-      else sigue = { pasos: ['Imprime los mismos documentos que cargaste.', 'Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', `Acude a tu cita nueva ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
+      else sigue = { pasos: ['Lleva los originales de tus documentos, sin copias.', 'Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', `Acude a tu cita nueva ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
       cambio.push(s.cita_motivo === 'sin_pago'
-        ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: 'No presentaste tu comprobante de pago', texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, APD.tituloPasos()], pasos: ['Si ya pagaste, imprime el comprobante de ese pago: no pagues otra vez.', 'Si todavía no pagas, paga con los datos de abajo e imprime tu comprobante.', `Acude a tu cita nueva ${acudeEl} con el comprobante y tus documentos impresos.`] })
+        ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: 'No presentaste tu comprobante de pago', texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, APD.tituloPasos()], pasos: ['Si ya pagaste, imprime el comprobante de ese pago: no pagues otra vez.', 'Si todavía no pagas, paga con los datos de abajo e imprime tu comprobante.', `Acude a tu cita nueva ${acudeEl} con el comprobante y los originales de tus documentos.`] })
         : FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: `No te presentaste a tu cita del ${fechaCorta(s.cita_anterior)}`, texto: `Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}. Si tampoco te presentas, tu solicitud se cierra.` }));
     }
     /* En espera de grupo (P143, sesión de trabajo del 23/10/2026): la Secretaría asigna grupo en un plazo de 15 días

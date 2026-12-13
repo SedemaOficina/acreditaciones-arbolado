@@ -1,6 +1,6 @@
 {
   "formulario": "solicitud.html",
-  "generado": "2026-12-13T18:36:39.679Z",
+  "generado": "2026-12-13T19:56:48.950Z",
   "campos": {
     "tramite": {
       "etiqueta": "tramite",
@@ -920,9 +920,9 @@
       ]
     },
     "doc_dictaminador_nueva_identificacion_oficial": {
-      "etiqueta": "Identificación oficial",
+      "etiqueta": "Identificación oficial (si aplica)",
       "tipo": "archivos",
-      "requerido": true,
+      "requerido": false,
       "sensible": true,
       "uso": "Comprobar el requisito «Identificación oficial» del trámite.",
       "finalidad": "Revisar que la persona cumple los requisitos de la acreditación.",
@@ -949,9 +949,9 @@
       ]
     },
     "doc_dictaminador_nueva_comprobante_domicilio": {
-      "etiqueta": "Comprobante de domicilio",
+      "etiqueta": "Comprobante de domicilio (si aplica)",
       "tipo": "archivos",
-      "requerido": true,
+      "requerido": false,
       "sensible": true,
       "uso": "Comprobar el requisito «Comprobante de domicilio» del trámite.",
       "finalidad": "Revisar que la persona cumple los requisitos de la acreditación.",

@@ -979,6 +979,14 @@
       "desde": "2026-12-13",
       "titulo": "Prórroga del plazo para corregir observaciones: falta que el sistema cierre sola la solicitud vencida",
       "recomendacion": "Decisión de Liber (tarjeta del 13/12/2026: «Dejarla pendiente»). Hoy el plazo de dias_habiles_correccion sólo se avisa a la persona («Mis trámites» dice hasta cuándo): ninguna tarea cierra la solicitud al vencer, así que no hay qué prorrogar. Primero, con la Dirección, decidir si la solicitud vencida se cierra sola (y con qué aviso); después, la prórroga para un caso, con motivo y bitácora, como los ajustes del bloque 4 de configuración."
+    },
+    {
+      "id": "P224",
+      "grupo": "direccion",
+      "bloquea": "no",
+      "desde": "2026-12-13",
+      "titulo": "Lineamientos: quitar la CURP como documento, las copias impresas del cotejo y repetir identificación y domicilio en dictaminador",
+      "recomendacion": "La plataforma ya lo aplica (decisiones de Liber del 13/12/2026, fichas). Falta llevarlo al anteproyecto: Anexo 1 sin la CURP como documento (basta la de la cuenta, LNETB art. 65) y con identificación y comprobante de domicilio de dictaminador nueva como «sólo si cambiaron o ya no están vigentes»; art. 33, fracc. II: «los originales de los documentos que cargó en la Plataforma», sin la copia impresa para el expediente."
     }
   ],
   "resueltos": [

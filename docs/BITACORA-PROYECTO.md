@@ -2384,3 +2384,16 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
   persona «por facturar» y las fechas de las pruebas nuevas se movieron 8 semanas; la política de contenido cuenta 29
   páginas; la hoja «Factura de la cuota (muestra)» de los documentos del trámite lee la factura ligada (`factura_id`) en
   lugar de los campos que la solicitud ya no tiene, por lo que vuelve a aparecer. `probar-base` 529 de 529 y 30 de 30; `volumen` cuenta en espera sólo a quien ya tiene factura (136). Con la 0.82 (#46, recorrido con los cuatro cursos), su prueba cuenta 15 pasos: «Grupos» es el 8 y la ficha del grupo, el 9.
+
+## 2026-12-13 · Bloque 132 · Cotejo sólo con originales y documentos de poda reutilizados en dictaminador (P224)
+
+- Decisiones de Liber (13/12, fichas de la revisión «no pedir dos veces»): «Sólo originales, sin copias» y «Sólo si
+  cambiaron, como renovación».
+- Cotejo: con textos cortos: inicio, solicitud (bajada de documentos y «Qué sigue»), «Mis trámites» (cita en pausa y cita
+  nueva sin pago), el documento de la cita («Lleva a tu cita») y la corrección del mismo día dicen «originales, sin
+  copias». El comprobante de pago no cambia.
+- Dictaminador nueva: identificación oficial y comprobante de domicilio pasan a «si aplica» («Sólo si cambió o ya no
+  está vigente»). La solicitud dice de qué solicitud se toman («Ya tenemos el de tu solicitud …»); a quien no tiene uno
+  aceptado (viene de Kobo) se le vuelven obligatorios. La base lo comprueba al enviar: regla nueva
+  `faltan_documentos_previos`, con sus dos casos; los ficticios los cargan sólo si no hay uno aceptado.
+- P224 (Dirección): llevar al anteproyecto el Anexo 1 y el art. 33, fracc. II, junto con la CURP de P223.

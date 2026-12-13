@@ -1546,6 +1546,22 @@ const casos = [
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);
      DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27')) = '2024-07-27'; END $$;`],
+  // P224 (decisión de Liber del 13/12/2026): en dictaminador nueva, identificación y domicilio se reutilizan de su poda;
+  // quien no tiene ninguno aceptado (viene de Kobo) los carga
+  ['Dictaminador: sin identificación ni domicilio aceptados antes (viene de Kobo), se piden al enviar (P224)', { codigo: 'faltan_documentos_previos', mensaje: 'No tenemos estos documentos de un trámite anterior: cárgalos ahora. Faltan: Identificación oficial, Comprobante de domicilio' }, '2026-12-09 10:00', `
+     CREATE TEMP TABLE s AS SELECT gen_random_uuid() AS id;
+     INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia, factura_con_datos, adscripcion)
+     SELECT (SELECT id FROM s), (SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3, false, 'independiente';
+     ${FOTO("(SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27')")}
+     ${['comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'].map((r) => DOC_PEQUENO('(SELECT id FROM s)', r)).join('\n')}
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE id = (SELECT id FROM s);`],
+  ['Dictaminador: quien viene de Kobo y los carga, envía (P224)', 'ok', '2026-12-09 10:00', `
+     CREATE TEMP TABLE s AS SELECT gen_random_uuid() AS id;
+     INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia, factura_con_datos, adscripcion)
+     SELECT (SELECT id FROM s), (SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3, false, 'independiente';
+     ${FOTO("(SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27')")}
+     ${['comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia', 'identificacion_oficial', 'comprobante_domicilio'].map((r) => DOC_PEQUENO('(SELECT id FROM s)', r)).join('\n')}
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE id = (SELECT id FROM s);`],
   ['Dictaminador: con la poda desde hace menos de 2 años no se solicita (sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-12-09 10:00', `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE origen = 'sistema' AND emitida_en = '2026-11-10' ORDER BY numero LIMIT 1), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
@@ -1668,7 +1684,9 @@ const casos = [
      ASSERT (SELECT nombre FROM apd.requisito WHERE clave = 'constancia_situacion_fiscal') = 'Constancia de situación fiscal';
      ASSERT (SELECT descripcion LIKE 'Tuya, como persona solicitante%régimen%domicilio fiscal%[pendiente P196%' FROM apd.requisito WHERE clave = 'constancia_situacion_fiscal');
      ASSERT (SELECT descripcion NOT LIKE '%pendiente%' AND activo FROM apd.requisito WHERE clave = 'comprobante_domicilio');
-     ASSERT (SELECT bool_and(obligatorio) FROM apd.requisito_curso WHERE requisito = 'comprobante_domicilio' AND modalidad = 'nueva'); END $$;`],
+     ASSERT (SELECT bool_and(obligatorio) FROM apd.requisito_curso WHERE requisito = 'comprobante_domicilio' AND modalidad = 'nueva' AND tipo_acreditacion = 'poda');
+     -- En dictaminador nueva se reutiliza el de su poda (P224)
+     ASSERT NOT (SELECT obligatorio FROM apd.requisito_curso WHERE requisito = 'comprobante_domicilio' AND modalidad = 'nueva' AND tipo_acreditacion = 'dictaminador'); END $$;`],
   // Montos (P16): cada concepto con su monto, su publicación y su fecha de inicio, editable sin programar
   ['Cada curso tiene su monto con la publicación que lo fija y desde cuándo aplica (P16)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT count(*) FROM apd.curso WHERE pago_monto > 0 AND coalesce(trim(pago_fundamento), '') <> '' AND pago_vigente_desde IS NOT NULL) = 4; END $$;`],

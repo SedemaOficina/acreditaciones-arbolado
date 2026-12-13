@@ -213,8 +213,9 @@ caso('Factura a público en general en renovación: no pide nada más', 'solicit
 caso('Solicitud con un documento en JPG se rechaza: sólo PDF', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva) }, ['doc_poda_nueva_comprobante_domicilio'],
   podaNueva.map((r) => (r === 'comprobante_domicilio' ? { nombre: 'domicilio.jpg', size: 200000, type: 'image/jpeg', campo: 'doc_poda_nueva_comprobante_domicilio' } : pdf(`doc_poda_nueva_${r}`))));
 caso('Solicitud poda nueva sin documentos pide sólo los de poda nueva', 'solicitud', { ...base, tipo: 'poda' }, podaNueva.map((r) => `doc_poda_nueva_${r}`));
-caso('Solicitud dictaminador nueva sin perfil ni documentos pide perfil y sus 6 documentos', 'solicitud', { ...base, nivel_estudios: undefined, tipo: 'dictaminador' },
-  ['nivel_estudios', 'anios_experiencia', ...['identificacion_oficial', 'comprobante_domicilio', 'constancia_situacion_fiscal', 'comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'].map((r) => `doc_dictaminador_nueva_${r}`)]);
+// Identificación y domicilio se reutilizan de su poda (P224): el formulario no los exige; la base, sólo si no tiene uno aceptado
+caso('Solicitud dictaminador nueva sin perfil ni documentos pide perfil y sus 4 documentos propios', 'solicitud', { ...base, nivel_estudios: undefined, tipo: 'dictaminador' },
+  ['nivel_estudios', 'anios_experiencia', ...['constancia_situacion_fiscal', 'comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'].map((r) => `doc_dictaminador_nueva_${r}`)]);
 caso('Solicitud poda renovación pide sólo la constancia de situación fiscal (lo demás es «si aplica»)', 'solicitud', { ...base, tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106' }, ['doc_poda_renovacion_constancia_situacion_fiscal']);
 // Perfil del dictaminador: carrera y situación sólo desde licenciatura
 const dictRenov = { ...base, tipo: 'dictaminador', _modalidad: 'renovacion', anterior: 'DT-2025-K109', anios_experiencia: '3', doc_dictaminador_renovacion_constancia_situacion_fiscal: 'c.pdf' };

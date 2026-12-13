@@ -192,7 +192,12 @@ function solicitud(clave, p, tipo, modalidad, opciones = {}) {
      AND (rc.obligatorio OR (${q(modalidad)} = 'renovacion'
           AND (SELECT origen FROM apd.acreditacion WHERE id = ${q(opciones.anterior)}) = 'kobo'
           AND NOT EXISTS (SELECT 1 FROM apd.documento d JOIN apd.solicitud o ON o.id = d.solicitud_id
-                           WHERE o.solicitante_id = ${q(p.id)} AND o.id <> ${q(s.id)})))`);
+                           WHERE o.solicitante_id = ${q(p.id)} AND o.id <> ${q(s.id)}))
+          -- Solicitud nueva con «si aplica» (dictaminador, P224): los carga quien no tiene uno aceptado en otro trámite
+          OR (${q(modalidad)} = 'nueva'
+          AND NOT EXISTS (SELECT 1 FROM apd.documento d JOIN apd.solicitud o ON o.id = d.solicitud_id
+                           WHERE o.solicitante_id = ${q(p.id)} AND o.id <> ${q(s.id)} AND d.requisito = rc.requisito
+                             AND d.vigente AND d.estado = 'aceptado')))`);
   return s;
 }
 
