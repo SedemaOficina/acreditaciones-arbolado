@@ -10031,8 +10031,11 @@ async function configuracionBloque5(navegador) {
         cursos: [...document.querySelectorAll('[data-curso]')].map((x) => x.dataset.curso),
         texto: document.querySelector('[data-cupo-curso="poda/nueva"]').textContent,
         examen: [...document.querySelectorAll('[data-tema="examen"] [data-cambiar]')].map((b) => b.dataset.cambiar).sort().join(),
-        oculto: document.querySelector('[data-editor-cupo]').hidden
+        oculto: document.querySelector('[data-editor-cupo]').hidden,
+        firma: document.querySelector('[data-tema="sede_informes"] [data-firma-credencial]')?.textContent || ''
       }));
+      comprueba(/^Falta el nombre o el cargo de quien firma/.test(vista.firma),
+        t(`${ancho} px: con nombre y cargo pendientes, «Sede e informes» dice que falta quien firma la credencial`));
       comprueba(vista.cursos.length === 4 && vista.texto === 'De 5 a 25 personas' && vista.oculto
         && vista.examen === 'examen_dictaminador_minutos,examen_dictaminador_preguntas,examen_poda_minutos,examen_poda_preguntas,tope_pausa_min',
         t(`${ancho} px: los 4 cursos con sus cupos; el examen con preguntas y minutos de cada uno; el formulario nace oculto (${vista.examen})`));

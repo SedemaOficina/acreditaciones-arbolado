@@ -28,6 +28,14 @@
     ['sistema', 'Sólo consulta', 'Permisos, seguridad y requisitos de ley: los cambia una versión nueva del sistema, no esta pantalla.']
   ];
 
+  /* Cómo saldrá la firma en la credencial: con nombre y cargo, o pendiente mientras falte alguno */
+  function firmaEnCredencial(d) {
+    const f = APD.firmante(d);
+    return el('p', { class: 'ayuda-bloque', 'data-firma-credencial': '', texto: f
+      ? `La credencial sale firmada por ${f.nombre}, ${f.cargo}.`
+      : 'Falta el nombre o el cargo de quien firma la credencial: no se puede emitir con firma hasta que estén los dos.' });
+  }
+
   /* El valor como lo lee una persona: una hora como H:MM, los bytes en MB, lo vacío y lo pendiente dicho con palabras */
   function legible(p) {
     const v = String(p.valor == null ? '' : p.valor);
@@ -74,6 +82,7 @@
       return el('section', { class: 'tarjeta', 'aria-labelledby': idT, 'data-tema': tema }, [
         el('h2', { class: 'titulo-paso', id: idT, texto: titulo }),
         el('p', { class: 'bajada', texto: bajada }),
+        tema === 'sede_informes' ? firmaEnCredencial(datos) : document.createComment(' sin firma '),
         el('ul', { class: 'lista-config' }, lista.map((p) => {
           const cambios = ultimoCambio(datos, 'parametro', p.clave);
           const ultimo = cambios[cambios.length - 1];
