@@ -1,4 +1,5 @@
 // Pruebas de las pantallas del personal con volumen real (auditoría de tareas, 2026-10-17).
+// «En espera» = lista para curso y con factura (bloque 3 de facturación: quien está «por facturar» no entra a un grupo).
 // Genera el escenario de herramientas/escenario-volumen.mjs (65 por revisar, 40 citas en un día, 112 en espera,
 // grupos de 25, un día sin capturar, citas atrasadas y una pausa vencida) y lo sirve en lugar de datos/ficticios.json.
 // «Grupos» paso a paso (24/10/2026) se prueba además con 40 grupos (abajo).
@@ -153,7 +154,7 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
   await paso('grupo de una organización', async () => {
     // M1, M10 y A5: grupo de una organización confirmado
     const izta = d.organizacion.find((o) => o.nombre === 'Iztapalapa');
-    const enEsperaIzta = d.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva' && s.organizacion_id === izta.id).length;
+    const enEsperaIzta = d.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.factura_id && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva' && s.organizacion_id === izta.id).length;
     await ir('grupo.html?folio=APD-G-2026-023', '[data-acciones] a, [data-acciones] p');
     comprueba((await texto('[data-acciones]')).includes(`Agregar personas de Iztapalapa (${enEsperaIzta} en espera)`), t(`grupo de Iztapalapa: cuenta sólo a su gente en espera (${enEsperaIzta})`));
     comprueba(/Recibe personas hasta el/.test(await texto('[data-cupo-texto]')), t('grupo confirmado: dice hasta cuándo recibe y cuántos lugares quedan'));
@@ -169,7 +170,7 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
   // A1-04 (auditoría 2026-10-19): armar un grupo con toda la espera del curso (paso 3 de «Grupos», antes «Programar»), antes
   // del paso que agrega personas a un grupo
   await paso('paso 3 con toda la espera', async () => {
-    const espera = d.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva').length;
+    const espera = d.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.factura_id && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva').length;
     await ir('grupos.html?curso=poda-nueva&paso=3', '#paso-personas:not([hidden]) [data-personas] .plan-casilla[value]');
     const casillas = await pg.$$eval('[data-personas] .plan-casilla[value]', (l) => [l.length, l.filter((k) => k.checked).length]);
     comprueba(casillas[0] === espera && casillas[1] > 0 && casillas[1] <= 25 && new RegExp(`^${casillas[1]} de 25 lugares`).test(await texto('[data-cuenta-personas]')),
@@ -202,7 +203,7 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
     const nuevos = Math.floor(n / 25) + (n % 25 >= 5 ? 1 : 0);
     const cuenta = (await texto('[data-espera-curso="poda-nueva"]')).replace(/\s+/g, ' ').trim();
     const dias = (x) => Math.round((Date.parse(`${hoy}T12:00:00-06:00`) - Date.parse(`${new Date(x.lista_para_curso_en || x.estado_desde).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' })}T12:00:00-06:00`)) / 86400000);
-    const esperan = d.solicitud.filter((x) => x.estado === 'lista_para_curso' && x.tipo_acreditacion === 'poda' && x.modalidad === 'nueva');
+    const esperan = d.solicitud.filter((x) => x.estado === 'lista_para_curso' && x.factura_id && x.tipo_acreditacion === 'poda' && x.modalidad === 'nueva');
     const prioDatos = esperan.filter((x) => dias(x) >= 15).length;
     comprueba(n === esperan.length && prio === prioDatos && cuenta.includes(`${n} personas en espera`) && cuenta.includes(`${prio} esperan 15 días o más`) && cuenta.includes(`Alcanza para ${nuevos} grupos nuevos de hasta 25`)
       && (await pg.evaluate(() => Boolean(document.querySelector('#paso-curso [data-espera-curso="poda-nueva"]')))),
@@ -262,13 +263,13 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
       t('paso 3: el bloque de una organización sin grupo dice si alcanzan para uno propio'));
     // Dos de Jardines (empresa): sin la opción de grupo propio y con la línea que dice por qué (ajustes del equipo, 25/10/2026)
     const jardines = d.organizacion.find((o) => /Jardines/.test(o.nombre));
-    const dosJardines = d.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva' && s.organizacion_id === jardines.id).slice(0, 2).map((s) => s.folio);
+    const dosJardines = d.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.factura_id && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva' && s.organizacion_id === jardines.id).slice(0, 2).map((s) => s.folio);
     await ir(`grupos.html?curso=poda-nueva&personas=${dosJardines.join(',')}&paso=3`, '#paso-personas:not([hidden]) .plan-persona');
     comprueba(await pg.isHidden('[data-opcion-especifico]') && /no es una institución de gobierno/.test(await texto('[data-sin-grupo-propio]')) && await pg.isHidden('[data-su-grupo]'),
       t('paso 3: con dos de Jardines (empresa), sin la opción de grupo propio y una línea que dice por qué'));
     // … y, con gente de la CFE, el paso a paso avisa antes de crearle un segundo grupo, y ofrece agregarlas al suyo
     const cfe = d.organizacion.find((o) => /Comisión Federal/.test(o.nombre));
-    const dosCfe = d.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva' && s.organizacion_id === cfe.id).slice(0, 2).map((s) => s.folio);
+    const dosCfe = d.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.factura_id && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva' && s.organizacion_id === cfe.id).slice(0, 2).map((s) => s.folio);
     await ir(`grupos.html?curso=poda-nueva&personas=${dosCfe.join(',')}&paso=3`, '#paso-personas:not([hidden]) .plan-persona');
     comprueba(await pg.isVisible('[data-su-grupo] .aviso') && /ya tiene su grupo/.test(await texto('[data-su-grupo]')) && /APD-G-2026-021/.test(await texto('[data-su-grupo]')),
       t('paso 3: con personas de la CFE, avisa que ya tiene su grupo APD-G-2026-021'));

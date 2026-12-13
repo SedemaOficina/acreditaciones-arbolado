@@ -2303,4 +2303,4 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
 - **Al poner al día con la 0.81** (mundo de prueba al 9/12/2026, «Entregar la credencial», bloque 5 de configuración): la
   persona «por facturar» y las fechas de las pruebas nuevas se movieron 8 semanas; la política de contenido cuenta 29
   páginas; la hoja «Factura de la cuota (muestra)» de los documentos del trámite lee la factura ligada (`factura_id`) en
-  lugar de los campos que la solicitud ya no tiene, por lo que vuelve a aparecer. `probar-base` 529 de 529 y 30 de 30.
+  lugar de los campos que la solicitud ya no tiene, por lo que vuelve a aparecer. `probar-base` 529 de 529 y 30 de 30; `volumen` cuenta en espera sólo a quien ya tiene factura (136).
