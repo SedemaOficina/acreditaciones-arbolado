@@ -803,7 +803,7 @@
           const folio = texto(e.factura_folio_fiscal).toUpperCase();
           const razon = texto(e.factura_razon_social);
           // Un folio fiscal no se repite, tampoco con el de una solicitud (apd.reposicion_cambio: folio_fiscal_repetido)
-          if (!rfc || !folio || !razon || d.solicitud.some((s) => s.factura_folio_fiscal === folio) || d.reposicion.some((r) => r.factura_folio_fiscal === folio)) break;
+          if (!rfc || !folio || !razon || (d.factura || []).some((f) => f.folio_fiscal === folio) || d.reposicion.some((r) => r.factura_folio_fiscal === folio)) break;
           ponR({ estado: 'repuesta', factura_rfc: rfc, factura_razon_social: razon, factura_folio_fiscal: folio, repuesta_en: APD.diaDe(en), repuesta_por: e.por || '' });
           break;
         }
@@ -849,7 +849,7 @@
       const d = Object.assign({}, datos, { solicitud: datos.solicitud.slice(), solicitante: datos.solicitante.slice(), documento: datos.documento.slice(),
         revision: datos.revision.slice(), fotografia: datos.fotografia.slice(), cita: (datos.cita || []).slice(),
         grupo: datos.grupo.slice(), inscripcion: datos.inscripcion.slice(), asistencia: datos.asistencia.slice(), examen: (datos.examen || []).slice(),
-        carrera: (datos.carrera || []).slice() });
+        carrera: (datos.carrera || []).slice(), factura: (datos.factura || []).slice() });
       const t = reloj(datos);
       // ¿Ese folio fiscal ya amparó una credencial repuesta (en los ficticios o en esta prueba, antes de la hora dada)?
       const folioDeReposicion = (ff, antesDe) => (datos.reposicion || []).some((r) => String(r.factura_folio_fiscal || '').trim().toUpperCase() === ff)
@@ -1068,6 +1068,7 @@
             // Lo que pasó en una cita se registra su día, no antes (la base: cita_futura; auditoría «intentar romperlo», F2
             // A6). Sólo la prueba atiende una cita futura «como si fuera su día», marcada simulada (la fecha no avanza).
             if (global.APD.diaDe(programada) > hoy && !c.simulada) return;
+            let facturaLigada = null;
             const noCoinciden = Object.keys(cd).filter((k) => k.startsWith('coincide_') && cd[k] === 'no').map((k) => k.slice(9));
             if (c.resultado === 'terminado') {
               // Terminar el cotejo exige que todos los documentos coincidan (la base: documentos_sin_cotejar). Al retomar una
@@ -1077,11 +1078,20 @@
               if (pausa && (pausa.docs || []).some((k) => !docsVigentes().some((x) => x.requisito === k && global.APD.cargadoTras(x, pausa)))) return;
               const coinciden = Object.keys(cd).filter((x) => x.startsWith('coincide_') && cd[x] === 'si').map((x) => x.slice(9));
               if (docsVigentes().some((x) => momentoDe(x.requisito) === 'en_linea' && x.estado !== 'aceptado' && !coinciden.includes(x.requisito))) return;
-              // Un folio fiscal no se repite entre solicitudes ni con el de una credencial repuesta antes que este cotejo (la base:
-              // folio_fiscal_repetido, R20; F2 A5; auditoría 2026-12-12, E2-05: el cotejo regresaba la reposición a «acta aceptada»)
+              // La factura (bloque 2 de facturación): lo que se leyó de su XML. Un folio fiscal no se repite con el de una
+              // credencial repuesta antes que este cotejo (folio_fiscal_repetido, R20; F2 A5; auditoría 2026-12-12, E2-05), y una
+              // factura ya registrada sólo se liga a otra persona si es de gobierno y de la misma institución (apd.comprobar_factura)
               const ff = String(cd.factura_folio_fiscal || '').trim().toUpperCase();
-              if (ff && d.solicitud.some((x) => x.id !== id && String(x.factura_folio_fiscal || '').trim().toUpperCase() === ff)) return;
-              if (ff && folioDeReposicion(ff, c.en)) return;
+              if (!ff) return;
+              if (folioDeReposicion(ff, c.en)) return;
+              d.factura = d.factura || [];
+              const xf = { folio_fiscal: ff, rfc_receptor: String(cd.factura_rfc || '').toUpperCase(), nombre_receptor: cd.factura_razon_social || '',
+                total: Number(cd.factura_total), metodo_pago: cd.factura_metodo_pago || '', fecha_emision: cd.factura_fecha || '', forma_pago: cd.factura_forma_pago || null };
+              const regla = global.APD.reglaFactura(d, s, xf);
+              if (regla.error) return;
+              facturaLigada = regla.factura || Object.assign({ id: `prueba-${ff}`, rfc_emisor: cd.factura_rfc_emisor || '', registrada_por: c.atendio,
+                registrada_en: c.en, xml_nombre_original: cd.factura_xml_nombre || 'factura.xml', es_ficticio: true, de_prueba: true }, xf);
+              if (!regla.factura) d.factura.push(facturaLigada);
               for (const k of coinciden) marcaDoc(k, { estado: 'aceptado' });
             }
             const en = fecha(c.en, programada);
@@ -1109,7 +1119,7 @@
                 else d.fotografia.push({ solicitante_id: s.solicitante_id, vigente: true, origen: 'en_linea', estado: 'confirmada', confirmada_en: en, confirmada_por: c.atendio, de_prueba: true });
                 cambiaPersona(s.solicitante_id, { foto_nueva: false });
                 pon({ estado: 'lista_para_curso', estado_desde: en, lista_para_curso_en: s.lista_para_curso_en || en, cotejo_pausa: null,
-                  factura_rfc: cd.factura_rfc || null, factura_razon_social: cd.factura_razon_social || null, factura_folio_fiscal: cd.factura_folio_fiscal || null });
+                  factura_id: facturaLigada ? facturaLigada.id : null });
                 break;
               }
               case 'pausa':
