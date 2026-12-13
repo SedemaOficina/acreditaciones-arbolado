@@ -591,6 +591,17 @@
     return { nombre: valor('sede'), direccion, referenciasPendientes: /\[pendiente/i.test(valor('sede_direccion')), mapa };
   }
   function curso(datos, tipo, modalidad) { return datos.curso.find((c) => c.tipo_acreditacion === tipo && c.modalidad === modalidad); }
+  /* El curso de un grupo con lo que el grupo guardó al crearse (configuración, 13/12/2026; apd.grupo): cupos, duración,
+     asistencia mínima y calificación mínima. Si la Secretaría cambia después el curso, el grupo ya creado conserva las suyas
+     (lineamientos, arts. 8 y 37). Para todo lo que es de un grupo se usa éste, no el curso a secas. */
+  const REGLAS_DEL_GRUPO = ['cupo_minimo', 'cupo_maximo', 'dias_duracion', 'dias_minimos_asistencia', 'calificacion_minima'];
+  function cursoDelGrupo(datos, g) {
+    const c = g && curso(datos, g.tipo_acreditacion, g.modalidad);
+    if (!c) return c;
+    const propio = Object.assign({}, c);
+    for (const k of REGLAS_DEL_GRUPO) if (g[k] != null) propio[k] = g[k];
+    return propio;
+  }
   function activa(solicitud) { return !FINALES.includes(solicitud.estado); }
   /* Las marcas internas de los catálogos y los motivos («[pendiente: …]») son para la Secretaría, no para la persona. */
   function limpia(texto) { return String(texto || '').replace(/\s*\[pendiente[^\]]*\][^.]*\.?/gi, '').trim(); }
@@ -922,9 +933,9 @@
     if (a.a === b.a) return `del ${diaMes(desde)} al ${diaMes(hasta)}${otroAnio ? ` de ${a.a}` : ''}`;
     return `del ${diaMes(desde, true)} al ${diaMes(hasta, true)}`;
   }
-  /* Último día de un grupo (el del examen), según la duración de su curso */
+  /* Último día de un grupo (el del examen), según la duración que guardó al crearse */
   function ultimoDia(datos, g) {
-    const c = datos ? curso(datos, g.tipo_acreditacion, g.modalidad) : null;
+    const c = datos ? cursoDelGrupo(datos, g) : null;
     const dur = c ? c.dias_duracion : (g.modalidad === 'renovacion' ? 1 : 5);
     return g.fecha_inicio ? sumaDias(g.fecha_inicio, dur - 1) : null;
   }
@@ -1131,7 +1142,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, sede, activa, limpia, opciones,
+    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, sede, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,

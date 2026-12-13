@@ -83,7 +83,7 @@
     if (!s) return null;
     const ins = datos.inscripcion.find((i) => i.solicitud_id === s.id && i.activa);
     const g = ins && datos.grupo.find((x) => x.id === ins.grupo_id && x.estado !== 'cancelado');
-    return g ? { s, ins, g, c: APD.curso(datos, g.tipo_acreditacion, g.modalidad) } : null;
+    return g ? { s, ins, g, c: APD.cursoDelGrupo(datos, g) } : null;
   }
   // El código de examen vigente de la persona (servidor simulado del examen; sólo en las páginas que lo cargan)
   const codigoDe = (x) => (global.APD_EXAMEN_API ? APD_EXAMEN_API.delGrupo(x.g.id).find((r) => r.inscripcion_id === x.ins.id && !r.reemplazado_por) : null);
