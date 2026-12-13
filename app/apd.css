@@ -526,6 +526,24 @@ body > main { flex: 1 0 auto; width: 100%; }
 .material-edicion-celda { display: block; color: var(--gris-cl); font-size: var(--t-sm); }
 .material-acciones { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-4); }
 
+/* Configuración (bloque 3, 13/12/2026): cada valor en un renglón con su nombre, el valor vigente (lo que se busca primero,
+   más grande), para qué sirve, su último cambio y «Cambiar». Una lista, no una tabla: en teléfono cada valor ocupa el
+   ancho y no hay columnas que recorrer. */
+.lista-config { list-style: none; margin: 0; padding: 0; }
+.config-valor { display: grid; gap: var(--e-1); padding: var(--e-3) 0; border-top: var(--b-1) solid var(--linea); }
+.config-valor:first-child { border-top: 0; }
+.config-valor-cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); }
+.config-valor-nombre { font-weight: var(--peso-fuerte); }
+.config-valor-actual { margin: 0; font-size: var(--t-md); overflow-wrap: anywhere; }
+.config-valor-desc, .config-valor-cambio { margin: 0; color: var(--gris); font-size: var(--t-sm); }
+.config-valor .btn-enlace { justify-self: start; min-height: var(--objetivo-min); }
+.config-nivel { font-size: var(--t-sm); color: var(--gris); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); padding: 0 var(--e-2); }
+/* En computadora, dos valores por renglón: la página mide la mitad y cada valor sigue completo */
+@media (min-width: 1024px) {
+  .lista-config { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--e-6); }
+  .config-valor:nth-child(2) { border-top: 0; }
+}
+
 /* Asistencia · propuesta A (decisión de Liber, 2026-10-18): la tira de los días y los dos botones del día. ✓ verde
    asistió, ✗ rojo faltó, aro punteado sin marcar, «?» sin capturar; la forma distingue además del color, y la tira se
    lee también por su texto (solo-lector). */

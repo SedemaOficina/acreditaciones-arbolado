@@ -74,7 +74,6 @@
     const maximo = P.ultimoDiaPosible(datos);
     const inhabiles = new Set(P.diasInhabiles(datos));
     const todos = P.grupos(datos);
-    const sede = APD.sede(datos).nombre;
     $('[data-leyenda-no]').textContent = `No disponible: ya pasó, faltan menos de ${anticipacion} días o ya hay ${maxSimultaneos} grupos`;
 
     /* ----- Un grupo que ya existe (?grupo=): completarlo o darle semana ----- */
@@ -217,7 +216,8 @@
       if (r.clave === 'anticipacion') return `Faltan menos de ${anticipacion} días`;
       if (r.clave === 'simultaneos') return `Ya hay ${maxSimultaneos} grupos`;
       if (r.clave === 'inhabil') return 'Día inhábil';
-      if (r.clave === 'lejana') return 'Falta más de un año';
+      // «Falta más de un año» (o de los meses del parámetro meses_tope_inicio_grupo)
+      if (r.clave === 'lejana') { const x = r.texto.split(' (')[0]; return x.charAt(0).toUpperCase() + x.slice(1); }
       return 'Sábado o domingo';
     }
     function semanaInfo(lunes) {
@@ -319,8 +319,8 @@
       // De cinco días, el nombre del grupo («Del 2 al 6 de noviembre»); de un día, la fecha larga del día
       $('[data-elegida-nombre]').textContent = !inicio ? (gExistente ? 'Sin semana todavía' : 'Ninguna todavía') : dur() > 1 ? nombreSemana(inicio) : fechaLarga(inicio, { mayuscula: true });
       $('[data-elegida-horario]').textContent = !inicio ? (gExistente ? 'Toque «Libre» en la semana que quiere, o siga sin semana: el grupo la conserva como está.' : 'Toque «Libre» en la semana que quiere.')
-        : dur() > 1 ? `Del ${fechaLarga(inicio)} al ${fechaLarga(finDe(inicio))}, de ${hm(horaEntrada)} a ${hm(horaSalida)}. El viernes, ${final} en el PILARES.`
-          : `El ${fechaLarga(inicio)}, de ${hm(horaEntrada)} a ${hm(horaSalida)}, con el examen ese mismo día en el PILARES.`;
+        : dur() > 1 ? `Del ${fechaLarga(inicio)} al ${fechaLarga(finDe(inicio))}, de ${hm(horaEntrada)} a ${hm(horaSalida)}. El viernes, ${final}. Lugar del examen: ${APD.lugarExamen(datos)}.`
+          : `El ${fechaLarga(inicio)}, de ${hm(horaEntrada)} a ${hm(horaSalida)}, con el examen ese mismo día. Lugar del examen: ${APD.lugarExamen(datos)}.`;
       fi.value = inicio ? V().dmaDeIso(inicio) : '';
       // El curso de un día: el día dentro de la semana elegida (de lunes a viernes; el que no se puede dice por qué)
       const caja = $('[data-dias-curso]');
@@ -627,8 +627,8 @@
         ['Semana', inicio ? (dur() > 1 ? `Del ${fechaLarga(inicio)} al ${fechaLarga(fin)}` : `El ${fechaLarga(inicio)}`) : 'Sin elegir'],
         // La hora es fija (decisión de Liber del 24/10/2026): se muestra como dato, no se elige
         ['Horario', `De ${hm(horaEntrada)} a ${hm(horaSalida)}${dur() > 1 ? ', de lunes a viernes' : ''}`],
-        ['Lugar del curso', `Aula de capacitación del ${sede}`],
-        [APD.diaFinal(cc) === 'Examen' ? 'Examen' : 'Examen final', inicio ? `El ${fechaLarga(fin)}, en el salón de cómputo del PILARES` : 'El último día del curso, en el PILARES'],
+        ['Lugar del curso', APD.lugarCurso(datos)],
+        [APD.diaFinal(cc) === 'Examen' ? 'Examen' : 'Examen final', inicio ? `El ${fechaLarga(fin)} · ${APD.lugarExamen(datos)}` : `El último día del curso · ${APD.lugarExamen(datos)}`],
         ['Personas', `${n} de ${cc.cupo_maximo}${xG && elegidas().length ? ` (${plural(elegidas().length, 'nueva', 'nuevas')})` : ''}${n > cc.cupo_maximo ? ` · sobran ${n - cc.cupo_maximo}` : ''}`],
         ['Tipo de grupo', gExistente ? xG.integracion : integracion() === 'especifico' ? `Sólo de ${(elegidas()[0] || {}).organizacion || 'una institución de gobierno'}` : 'Combinado'],
         ['Persona instructora', gExistente && gExistente.instructor ? P.nombreInstructor(gExistente.instructor) : 'La asigna el área de Instructores y Capacitación']
@@ -1121,7 +1121,7 @@
         if (quedo) {
           sigue.push('Cada persona ve en «Mis trámites» las fechas, la hora de entrada y dónde presentarse.',
             `El grupo sigue recibiendo personas hasta el ${fechaCorta(APD.sumaDias(g.fecha_inicio, -1))}, sin pasar de ${g.cupo_maximo}.`,
-            `A partir del ${fechaLarga(g.fecha_inicio)}, el instructor pasa asistencia cada día y aplica el examen el último, en el PILARES.`);
+            `A partir del ${fechaLarga(g.fecha_inicio)}, el instructor pasa asistencia cada día y aplica el examen el último. Lugar del examen: ${APD.lugarExamen(datos)}.`);
         } else {
           if (falta > 0) sigue.push(`Complete al menos ${g.cupo_minimo} personas (${falta === 1 ? 'falta 1' : `faltan ${falta}`}).`);
           if (!g.fecha_inicio) sigue.push('Elija su semana en el calendario.');

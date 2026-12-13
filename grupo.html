@@ -159,6 +159,56 @@
       </div>
     </form>
   </dialog>
+
+  <!-- Ajustes de un caso (configuración, bloque 4; decisión de Liber del 13/12/2026): el cupo de este grupo, sólo en
+       integración, y la hora del examen de este grupo, hasta concluir. Los hace el área de Instructores y Capacitación o la
+       administración (perfiles_asignan_instructor), con motivo; la base los vuelve a comprobar (apd.grupo_cambio) y los deja
+       en la bitácora. Las opciones las llena app/grupo.js con lo que la base acepta. -->
+  <dialog class="dialogo dialogo-confirma" id="dlg-cupo" aria-labelledby="t-cupo">
+    <form id="ajuste-cupo" data-formkit="manual" action="#" method="post">
+      <h2 class="titulo-bloque dialogo-titulo" id="t-cupo">Ajustar el cupo de este grupo</h2>
+      <p class="bajada" data-cupo-bajada></p>
+      <div class="campo" data-campo="cupo_maximo" data-requerido data-uso="Ajustar el cupo máximo de este grupo para este caso (apd.grupo.cupo_maximo); el curso y los demás grupos no cambian.">
+        <label class="etiqueta" for="cupo-maximo">Cupo máximo de este grupo</label>
+        <p class="ayuda" id="ay-cupo-maximo" data-ayuda-cupo></p>
+        <!-- autocomplete off: lo elige el personal. -->
+        <div class="select control-medio"><select class="control control-select" id="cupo-maximo" name="cupo_maximo" autocomplete="off" aria-describedby="ay-cupo-maximo"></select></div>
+      </div>
+      <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué se ajusta el cupo de este grupo (bitácora, cambio_cupo).">
+        <label class="etiqueta" for="motivo-cupo">Motivo</label>
+        <p class="ayuda" id="ay-motivo-cupo">Por qué se ajusta, en una frase. Queda registrado en el sistema. Ejemplo: La alcaldía pidió que su gente vaya junta.</p>
+        <textarea class="control" id="motivo-cupo" name="motivo" rows="3" maxlength="300" autocomplete="off" aria-describedby="ay-motivo-cupo"></textarea>
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones dialogo-acciones">
+        <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Guardar el cupo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialogo dialogo-confirma" id="dlg-hora-examen" aria-labelledby="t-hora-examen">
+    <form id="ajuste-hora-examen" data-formkit="manual" action="#" method="post">
+      <h2 class="titulo-bloque dialogo-titulo" id="t-hora-examen">Cambiar la hora del examen de este grupo</h2>
+      <p class="bajada" data-hora-bajada></p>
+      <div class="campo" data-campo="examen_hora" data-requerido data-uso="Cambiar la hora del examen de este grupo para este caso (apd.grupo.examen_hora); vacía, la general.">
+        <label class="etiqueta" for="examen-hora">Hora del examen</label>
+        <p class="ayuda" id="ay-examen-hora" data-ayuda-hora></p>
+        <!-- autocomplete off: la elige el personal. -->
+        <div class="select control-medio"><select class="control control-select" id="examen-hora" name="examen_hora" autocomplete="off" aria-describedby="ay-examen-hora"></select></div>
+      </div>
+      <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué cambia la hora del examen de este grupo (bitácora, cambio_hora_examen).">
+        <label class="etiqueta" for="motivo-hora">Motivo</label>
+        <p class="ayuda" id="ay-motivo-hora">Por qué cambia, en una frase. Queda registrado en el sistema. Ejemplo: El salón de cómputo está ocupado temprano.</p>
+        <textarea class="control" id="motivo-hora" name="motivo" rows="3" maxlength="300" autocomplete="off" aria-describedby="ay-motivo-hora"></textarea>
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones dialogo-acciones">
+        <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Guardar la hora</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 
 <footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>

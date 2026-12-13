@@ -200,7 +200,8 @@
            2026-10-20, C2-02: quedaba debajo de «Qué sigue», fuera de la primera pantalla del teléfono). La fecha larga,
            como lo que se recuerda (decisión 16 b): «martes 13 de octubre de 2026 a las 09:00» (APD.fechaLarga). */
         const larga = (iso, hora) => fechaLarga(iso, { hora });
-        const examen = ultimo ? `${larga(ultimo)}, en el salón de cómputo del PILARES Vivero Nezahualcóyotl` : '';
+        // Dónde (y a qué hora, si el área fijó una aparte): parámetros examen_lugar y examen_hora (configuración, 13/12/2026)
+        const examen = ultimo ? `${larga(ultimo, APD.horaExamen(datos, g.grupo) || undefined)} · ${APD.lugarExamen(datos)}` : '';
         // Primero cuándo y dónde; después en qué día va (o cuándo termina) y el examen
         cursoCaja = el('div', { class: 'ficha-cita' }, [datosLista([
           [empezo ? 'Tu curso empezó el' : 'Preséntate el', larga(g.grupo.fecha_inicio, g.grupo.hora_entrada), sinHora],
@@ -218,8 +219,8 @@
           // De lunes a viernes, con el último día de repaso y examen (ajustes del equipo, 25/10/2026: duración y quinto día)
           sigue = { texto: `Tu curso dura ${c.dias_duracion} ${unDia ? 'día' : 'días, de lunes a viernes'}.`, pasos: [
             unDia ? 'Asiste al curso completo: sin esa asistencia no puedes presentar el examen.' : `Asiste al menos ${c.dias_minimos_asistencia} de los ${c.dias_duracion} días: con menos no puedes presentar el examen.`,
-            unDia ? 'Al terminar el curso presentas el examen en computadora, en el salón de cómputo del PILARES Vivero Nezahualcóyotl.'
-              : `El día ${c.dias_duracion} es de ${final.toLowerCase()}: presentas el examen en computadora, en el salón de cómputo del PILARES Vivero Nezahualcóyotl.`,
+            unDia ? `Al terminar el curso presentas el examen en computadora. Lugar del examen: ${APD.lugarExamen(datos)}.`
+              : `El día ${c.dias_duracion} es de ${final.toLowerCase()}: presentas el examen en computadora. Lugar del examen: ${APD.lugarExamen(datos)}.`,
             'Lleva tu identificación oficial: sin ella no te dan tu código para el examen.',
             `Para aprobar necesitas al menos ${Number(c.calificacion_minima).toFixed(1)}. Si apruebas, ese mismo día recoges tu credencial en la oficina del Vivero.`
           ] };

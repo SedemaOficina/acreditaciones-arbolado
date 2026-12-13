@@ -76,7 +76,8 @@
   const PARAMS = 'apd.examen.prueba.parametros';      // sólo la prueba: parámetros cambiados
   /* Parámetros del reloj durante un corte (decisión de Liber del 25/10/2026; en el SIA, de apd.parametro): cada cuántos
      segundos manda la pantalla su señal de vida, cuántos segundos sin señal detienen el tiempo y el tope de la pausa
-     acumulada por persona, en minutos (P214) */
+     acumulada por persona, en minutos (P214; en la base, el parámetro tope_pausa_min desde la configuración del
+     13/12/2026). La versión de prueba usa aquí el mismo valor: la pantalla del examen no carga los datos. */
   const PARAMETROS = { senal_cada_s: 12, sin_senal_s: 30, tope_pausa_min: 30 };
   const BANCO = global.APD_EXAMEN_BANCO;
 
