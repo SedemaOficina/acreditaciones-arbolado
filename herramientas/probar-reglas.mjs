@@ -21,7 +21,7 @@ if (!base || !base.includes('prueba')) {
 }
 
 // Atajos de consulta: los casos buscan los datos por su situación, no por folio
-const PERSONA_VIGENTE = `(SELECT solicitante_id FROM apd.acreditacion WHERE numero = 'PD-2025-K100')`;
+const PERSONA_VIGENTE = `(SELECT solicitante_id FROM apd.acreditacion WHERE numero = 'PD-2026-K100')`;
 const ACRED_POR_VENCER = `(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K101')`;
 const ACRED_NO_RENOVABLE = `(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2024-K105')`;
 const PERSONA_NO_RENOVABLE = `(SELECT solicitante_id FROM apd.acreditacion WHERE numero = 'PD-2024-K105')`;
@@ -39,7 +39,7 @@ const PODA_ENVIADA = `(SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND
 // Deja la solicitud lista para validar: documentos aceptados y cita
 const LISTA_PARA_VALIDAR = (sol) => `
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${sol} AND vigente;
-     UPDATE apd.solicitud SET cita_en = '2026-10-21 10:00-06' WHERE id = ${sol};`;
+     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:00-06' WHERE id = ${sol};`;
 // La solicitud de dictaminador con observaciones, corregida a licenciatura trunca y reenviada por la persona
 const TRUNCA_ENVIADA = `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
@@ -79,9 +79,9 @@ const FOTO = (persona, mime = 'image/jpeg') =>
 // Cita de cotejo: la primera solicitud validada (su cita es el 20/10/2026 a las 10:00)
 // La solicitud con cita de los ficticios originales (enviada desde el 06/10); los casos del menú de pruebas, enviados
 // antes, ya traen otras citas. Fija: no depende de lo que el caso le haga a la cita.
-const CITA_SOL = `(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' AND enviada_en >= '2026-10-06' ORDER BY folio LIMIT 1)`;
+const CITA_SOL = `(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' AND enviada_en >= '2026-12-01' ORDER BY folio LIMIT 1)`;
 // Lo que pasó en una cita se registra su día (cita_futura): los casos que la atienden corren el día de la cita
-const DIA_CITA = '2026-10-20 10:30';
+const DIA_CITA = '2026-12-15 10:30';
 const NO_SE_PRESENTO = `UPDATE apd.cita SET resultado = 'no_se_presento' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`;
 // La CURP no coincide y la persona la trae ese día: se marca el documento y la cita queda en pausa
 const PAUSA_CURP = `
@@ -128,8 +128,8 @@ const CAMBIA = (clave, valor, fundamento = 'Acuerdo de prueba, Gaceta Oficial') 
      SELECT set_config('apd.perfil', 'administracion', true), set_config('apd.motivo', 'Prueba automática', true), set_config('apd.fundamento', '${fundamento}', true);
      UPDATE apd.parametro SET valor = '${valor}' WHERE clave = '${clave}';
      SELECT set_config('apd.perfil', '', true), set_config('apd.motivo', '', true), set_config('apd.fundamento', '', true);`;
-// PD-2025-K100: poda vigente del registro anterior, sin trámite (vence el 19/11/2026)
-const ACRED_VIGENTE = `(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100')`;
+// PD-2026-K100: poda vigente del registro anterior, sin trámite (vence el 19/11/2026)
+const ACRED_VIGENTE = `(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100')`;
 const ACRED_CANCELADA = `(SELECT id FROM apd.acreditacion WHERE cancelada_en IS NOT NULL ORDER BY numero LIMIT 1)`;
 // La acreditación de la reposición ficticia en ese paso
 const REPOS = (estado) => `(SELECT acreditacion_id FROM apd.reposicion WHERE estado = '${estado}' ORDER BY solicitada_en LIMIT 1)`;
@@ -154,19 +154,19 @@ const CURP_NUEVA = curpCon('SUEX800101HNESPJ0');
 const casos = [
   // ── Vigencia con fechas movidas (PD-2025-K101 se emitió el 25/10/2025 y vence el 24/10/2026) ──
   ['Vigente el día anterior a la ventana', 'ok', null, `DO $$ BEGIN
-     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-09-23') = 'vigente'; END $$;`],
+     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-11-18') = 'vigente'; END $$;`],
   ['Se puede renovar desde 30 días naturales antes del vencimiento', 'ok', null, `DO $$ BEGIN
-     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-09-24') = 'por_vencer'; END $$;`],
+     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-11-19') = 'por_vencer'; END $$;`],
   ['El día del vencimiento todavía es vigente y opera', 'ok', null, `DO $$ BEGIN
-     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-10-24') = 'por_vencer';
-     ASSERT apd.acreditacion_vigente(${ACRED_POR_VENCER}, '2026-10-24'); END $$;`],
+     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-12-19') = 'por_vencer';
+     ASSERT apd.acreditacion_vigente(${ACRED_POR_VENCER}, '2026-12-19'); END $$;`],
   ['Al día siguiente del vencimiento ya no opera, pero se renueva', 'ok', null, `DO $$ BEGIN
-     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-10-25') = 'vencida_renovable';
-     ASSERT NOT apd.acreditacion_vigente(${ACRED_POR_VENCER}, '2026-10-25'); END $$;`],
+     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-12-20') = 'vencida_renovable';
+     ASSERT NOT apd.acreditacion_vigente(${ACRED_POR_VENCER}, '2026-12-20'); END $$;`],
   ['Se renueva hasta un año después del vencimiento, inclusive', 'ok', null, `DO $$ BEGIN
-     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2027-10-24') = 'vencida_renovable';
-     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2027-10-25') = 'vencida_no_renovable'; END $$;`],
-  ['La verificación pública dice «No vigente» al día siguiente del vencimiento', 'ok', '2026-10-25 09:00', `DO $$ BEGIN
+     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2027-12-19') = 'vencida_renovable';
+     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2027-12-20') = 'vencida_no_renovable'; END $$;`],
+  ['La verificación pública dice «No vigente» al día siguiente del vencimiento', 'ok', '2026-12-20 09:00', `DO $$ BEGIN
      ASSERT (SELECT situacion FROM apd.verificacion_publica WHERE numero = 'PD-2025-K101') = 'No vigente'; END $$;`],
   ['La verificación pública no expone CURP ni contacto', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM information_schema.columns
@@ -177,17 +177,17 @@ const casos = [
      ASSERT (SELECT situacion FROM apd.verificacion_publica WHERE numero = 'DT-2026-K107') = 'Vigente'; END $$;`],
 
   // ── Elegibilidad al tramitar ──
-  ['Renovar antes de la ventana se rechaza', { codigo: 'renovacion_anticipada' }, '2026-10-14 10:00', `
+  ['Renovar antes de la ventana se rechaza', { codigo: 'renovacion_anticipada' }, '2026-12-09 10:00', `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
-     VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100'));`],
-  ['La misma renovación se acepta desde el primer día de la ventana', 'ok', '2026-10-20 10:00', `
+     VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100'));`],
+  ['La misma renovación se acepta desde el primer día de la ventana', 'ok', '2026-12-15 10:00', `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
-     VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100'));`],
-  ['Primera renovación de quien viene de Kobo: sin todos los documentos no se envía (decisión 2026-10-18)', { codigo: 'faltan_documentos_kobo' }, '2026-10-20 10:00', `
+     VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100'));`],
+  ['Primera renovación de quien viene de Kobo: sin todos los documentos no se envía (decisión 2026-10-18)', { codigo: 'faltan_documentos_kobo' }, '2026-12-15 10:00', `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id, factura_con_datos, nivel_estudios)
-     VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100'), true, 'preparatoria');
+     VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100'), true, 'preparatoria');
      CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud
-      WHERE acreditacion_anterior_id = (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100') AND estado = 'borrador';
+      WHERE acreditacion_anterior_id = (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100') AND estado = 'borrador';
      ${DOC_PEQUENO('(SELECT id FROM s)', 'constancia_situacion_fiscal')}
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = (SELECT id FROM s);`],
   ['Renovar una vencida hace más de un año se rechaza: va como nueva', { codigo: 'renovacion_vencida' }, null, `
@@ -335,28 +335,28 @@ const casos = [
               AND NOT EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = s.id AND c.resultado IN ('pendiente', 'en_pausa') AND c.programada_en = s.cita_en)) = 0; END $$;`],
   ['Primera inasistencia: se le da una cita nueva', 'ok', DIA_CITA, `
      ${NO_SE_PRESENTO}
-     UPDATE apd.solicitud SET cita_en = '2026-10-28 10:00-06' WHERE id = ${CITA_SOL};
+     UPDATE apd.solicitud SET cita_en = '2026-12-23 10:00-06' WHERE id = ${CITA_SOL};
      DO $$ BEGIN
        ASSERT (SELECT estado FROM apd.solicitud WHERE id = ${CITA_SOL}) = 'validada_en_linea';
-       ASSERT (SELECT count(*) FROM apd.cita WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente' AND programada_en = '2026-10-28 10:00-06') = 1;
+       ASSERT (SELECT count(*) FROM apd.cita WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente' AND programada_en = '2026-12-23 10:00-06') = 1;
      END $$;`],
   ['Segunda inasistencia: la solicitud se cierra como concluida sin atender', 'ok', DIA_CITA, `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
      ${NO_SE_PRESENTO}
-     UPDATE apd.solicitud SET cita_en = '2026-10-28 10:00-06' WHERE id = (SELECT id FROM s);
-     SELECT set_config('apd.ahora_simulado', '2026-10-28 18:00:00-06', true);
+     UPDATE apd.solicitud SET cita_en = '2026-12-23 10:00-06' WHERE id = (SELECT id FROM s);
+     SELECT set_config('apd.ahora_simulado', '2026-12-23 18:00:00-06', true);
      UPDATE apd.cita SET resultado = 'no_se_presento' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
      DO $$ BEGIN ASSERT (SELECT estado = 'concluida_sin_atender' AND motivo_cierre LIKE 'No se presentó a su cita de cotejo 2 veces%' FROM apd.solicitud WHERE id = (SELECT id FROM s)); END $$;`],
-  ['Con la cita abierta no se cambia la cita', { codigo: 'cita_abierta' }, '2026-10-14 10:00', `
-     UPDATE apd.solicitud SET cita_en = '2026-10-28 10:00-06' WHERE id = ${CITA_SOL};`],
+  ['Con la cita abierta no se cambia la cita', { codigo: 'cita_abierta' }, '2026-12-09 10:00', `
+     UPDATE apd.solicitud SET cita_en = '2026-12-23 10:00-06' WHERE id = ${CITA_SOL};`],
   ['La persona no cambia su cita', { codigo: 'cita_de_personal' }, DIA_CITA, `
      ${NO_SE_PRESENTO}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
-     UPDATE apd.solicitud SET cita_en = '2026-10-28 10:00-06' WHERE id = ${CITA_SOL};`],
+     UPDATE apd.solicitud SET cita_en = '2026-12-23 10:00-06' WHERE id = ${CITA_SOL};`],
   ['Sin pago: otra cita, con el mismo monto', 'ok', DIA_CITA, `
      CREATE TEMP TABLE s AS SELECT id, pago_monto, pago_referencia FROM apd.solicitud WHERE id = ${CITA_SOL};
      UPDATE apd.cita SET resultado = 'sin_pago' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
-     UPDATE apd.solicitud SET cita_en = '2026-10-28 10:00-06' WHERE id = (SELECT id FROM s);
+     UPDATE apd.solicitud SET cita_en = '2026-12-23 10:00-06' WHERE id = (SELECT id FROM s);
      DO $$ BEGIN ASSERT (SELECT x.pago_monto IS NOT DISTINCT FROM s.pago_monto AND x.pago_referencia = s.pago_referencia
                           FROM apd.solicitud x JOIN s ON s.id = x.id); END $$;`],
   ['La persona no registra lo que pasó en su cita', { codigo: 'cita_de_personal' }, null, `
@@ -364,7 +364,7 @@ const casos = [
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`],
   ['Pausar sin marcar qué documento no coincide se rechaza', { codigo: 'cotejo_sin_documento' }, DIA_CITA, `
      UPDATE apd.cita SET resultado = 'en_pausa', observacion = 'La CURP no coincide.' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`],
-  ['En pausa, la persona carga el mismo día el documento que no coincidió y el cotejo se retoma', 'ok', '2026-10-20 10:30', `
+  ['En pausa, la persona carga el mismo día el documento que no coincidió y el cotejo se retoma', 'ok', '2026-12-15 10:30', `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
      ${PAUSA_CURP}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
@@ -374,18 +374,18 @@ const casos = [
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'en_pausa';
      DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.documento WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'curp') = 2;
                   ASSERT (SELECT atendida_por = 'prueba.automatica' AND pausada_en IS NOT NULL FROM apd.cita WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'atendida'); END $$;`],
-  ['En pausa, sólo se carga el documento que no coincidió', { codigo: 'carga_fuera_de_turno' }, '2026-10-20 10:30', `
+  ['En pausa, sólo se carga el documento que no coincidió', { codigo: 'carga_fuera_de_turno' }, '2026-12-15 10:30', `
      ${PAUSA_CURP}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      ${DOC_PEQUENO(CITA_SOL, 'identificacion_oficial')}`],
-  ['La pausa no se retoma al día siguiente', { codigo: 'pausa_vencida' }, '2026-10-20 10:30', `
+  ['La pausa no se retoma al día siguiente', { codigo: 'pausa_vencida' }, '2026-12-15 10:30', `
      ${PAUSA_CURP}
-     SELECT set_config('apd.ahora_simulado', '2026-10-21 10:00:00-06', true);
+     SELECT set_config('apd.ahora_simulado', '2026-12-16 10:00:00-06', true);
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'en_pausa';`],
-  ['Una pausa que no se retomó el día de la cita regresa con observaciones', 'ok', '2026-10-20 10:30', `
+  ['Una pausa que no se retomó el día de la cita regresa con observaciones', 'ok', '2026-12-15 10:30', `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
      ${PAUSA_CURP}
-     SELECT set_config('apd.ahora_simulado', '2026-10-21 08:00:00-06', true);
+     SELECT set_config('apd.ahora_simulado', '2026-12-16 08:00:00-06', true);
      -- también cierra la pausa vencida de los casos de prueba («pausa-vencida»)
      DO $$ BEGIN ASSERT apd.cerrar_pausas_vencidas() >= 1;
                   ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT id FROM s)) = 'con_observaciones'; END $$;`],
@@ -421,7 +421,7 @@ const casos = [
   ['La cuenta no cambia la fecha de una cita: se asigna otra', { sqlstate: '42501' }, null, `UPDATE apd.cita SET programada_en = now();`],
   // Como administración: la cuenta del servicio ya no llama asignar_expediente (decisión 6, 2026-10-19); lo abre la regla del cotejo
   // Su segundo trámite es la renovación de su poda (la de dictaminador ya no: pide 2 años de poda, sesión del 23/10/2026)
-  ['Un segundo trámite de la misma persona usa su mismo expediente', 'ok', '2027-09-01 10:00', `
+  ['Un segundo trámite de la misma persona usa su mismo expediente', 'ok', '2027-10-27 10:00', `
      CREATE TEMP TABLE p AS SELECT s.solicitante_id, pe.numero_expediente, a.id AS acreditacion
        FROM apd.solicitud s JOIN apd.solicitante pe ON pe.id = s.solicitante_id JOIN apd.acreditacion a ON a.solicitud_id = s.id
       WHERE s.estado = 'acreditada' AND s.tipo_acreditacion = 'poda'
@@ -480,9 +480,9 @@ const casos = [
      UPDATE apd.documento SET estado = 'aceptado' WHERE solicitud_id = ${ENVIADA} AND vigente;`],
 
   // ── Grupos y cupos ──
-  ['Un grupo no se confirma por debajo del mínimo (4 de 5)', { codigo: 'cupo_minimo' }, '2026-10-20 10:00', `
+  ['Un grupo no se confirma por debajo del mínimo (4 de 5)', { codigo: 'cupo_minimo' }, '2026-12-15 10:00', `
      ${PERFIL('capacitacion')}
-     UPDATE apd.grupo SET instructor = 'i', sede = 's', fecha_inicio = '2026-11-02', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
+     UPDATE apd.grupo SET instructor = 'i', sede = 's', fecha_inicio = '2026-12-28', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${GRUPO_INTEGRACION};`],
   ['Un grupo nuevo copia los cupos vigentes del curso, y nunca pasa del máximo', { codigo: 'cupo_maximo' }, null, `
      UPDATE apd.curso SET cupo_minimo = 1, cupo_maximo = 2 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';
@@ -544,95 +544,95 @@ const casos = [
      END $$;`],
   // Decisiones 2026-10-17 (Liber): grupos combinados con cualquier mezcla; 7 días de anticipación; agregar personas a un
   // grupo confirmado hasta el día anterior al inicio
-  ['Un grupo combinado admite cualquier mezcla de organizaciones e independientes', 'ok', '2026-10-20 10:00', `
+  ['Un grupo combinado admite cualquier mezcla de organizaciones e independientes', 'ok', '2026-12-15 10:00', `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda
       WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' AND organizacion IN ('Independiente', 'Comisión Federal de Electricidad (CFE)')
          OR (tipo_acreditacion = 'poda' AND modalidad = 'nueva' AND organizacion LIKE 'Jardines%');
      DO $$ BEGIN ASSERT (SELECT count(DISTINCT coalesce(s.organizacion_id::text, 'independiente')) FROM apd.inscripcion i
                           JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE i.grupo_id = ${GRUPO_INTEGRACION} AND i.activa) >= 3; END $$;`],
-  ['Un grupo no se confirma con menos de 7 días de anticipación', { codigo: 'anticipacion' }, '2026-10-20 10:00', `
+  ['Un grupo no se confirma con menos de 7 días de anticipación', { codigo: 'anticipacion' }, '2026-12-15 10:00', `
      ${PERFIL('capacitacion')}
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
-     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-10-26', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
+     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-12-21', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${GRUPO_INTEGRACION};`],
-  ['Con 5 personas y 7 días de anticipación el grupo se confirma, y recibe personas hasta el día anterior', 'ok', '2026-10-20 10:00', `
+  ['Con 5 personas y 7 días de anticipación el grupo se confirma, y recibe personas hasta el día anterior', 'ok', '2026-12-15 10:00', `
      ${PERFIL('capacitacion')}
      CREATE TEMP TABLE g AS SELECT ${GRUPO_INTEGRACION} AS id;
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, (SELECT id FROM g) FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
-     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-11-02', hora_entrada = '09:00' WHERE id = (SELECT id FROM g);
+     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-12-28', hora_entrada = '09:00' WHERE id = (SELECT id FROM g);
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = (SELECT id FROM g);
-     SELECT set_config('apd.ahora_simulado', '2026-11-01 18:00:00-06', true);
+     SELECT set_config('apd.ahora_simulado', '2026-12-27 18:00:00-06', true);
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, (SELECT id FROM g) FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;`],
-  ['El día que empieza el curso ya no se agregan personas al grupo confirmado', { codigo: 'grupo_por_iniciar' }, '2026-10-20 10:00', `
+  ['El día que empieza el curso ya no se agregan personas al grupo confirmado', { codigo: 'grupo_por_iniciar' }, '2026-12-15 10:00', `
      ${PERFIL('capacitacion')}
      CREATE TEMP TABLE g AS SELECT ${GRUPO_INTEGRACION} AS id;
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, (SELECT id FROM g) FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
-     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-11-02', hora_entrada = '09:00' WHERE id = (SELECT id FROM g);
+     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-12-28', hora_entrada = '09:00' WHERE id = (SELECT id FROM g);
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = (SELECT id FROM g);
-     SELECT set_config('apd.ahora_simulado', '2026-11-02 08:00:00-06', true);
+     SELECT set_config('apd.ahora_simulado', '2026-12-28 08:00:00-06', true);
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, (SELECT id FROM g) FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;`],
-  ['Un grupo no se confirma sin hora de entrada (P91)', { codigo: 'datos_para_confirmar' }, '2026-10-20 10:00', `
+  ['Un grupo no se confirma sin hora de entrada (P91)', { codigo: 'datos_para_confirmar' }, '2026-12-15 10:00', `
      ${PERFIL('capacitacion')}
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
-     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-11-02' WHERE id = ${GRUPO_INTEGRACION};
+     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-12-28' WHERE id = ${GRUPO_INTEGRACION};
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${GRUPO_INTEGRACION};`],
-  ['Una baja que deja al grupo confirmado por debajo del mínimo lo regresa a integración, con su fecha', 'ok', '2026-10-20 10:00', `
+  ['Una baja que deja al grupo confirmado por debajo del mínimo lo regresa a integración, con su fecha', 'ok', '2026-12-15 10:00', `
      ${PERFIL('capacitacion')}
      CREATE TEMP TABLE g AS SELECT ${GRUPO_INTEGRACION} AS id;
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, (SELECT id FROM g) FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
-     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-11-02', hora_entrada = '09:00' WHERE id = (SELECT id FROM g);
+     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-12-28', hora_entrada = '09:00' WHERE id = (SELECT id FROM g);
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = (SELECT id FROM g);
      UPDATE apd.inscripcion SET activa = false, motivo_baja = 'Prueba' WHERE id = (SELECT id FROM apd.inscripcion WHERE grupo_id = (SELECT id FROM g) AND activa LIMIT 1);
      DO $$ BEGIN
        ASSERT (SELECT estado FROM apd.grupo WHERE id = (SELECT id FROM g)) = 'en_integracion';
-       ASSERT (SELECT fecha_inicio FROM apd.grupo WHERE id = (SELECT id FROM g)) = '2026-11-02';
+       ASSERT (SELECT fecha_inicio FROM apd.grupo WHERE id = (SELECT id FROM g)) = '2026-12-28';
      END $$;`],
   ['Cancelar un grupo exige motivo', { codigo: 'cancelacion_sin_motivo' }, null, `
      UPDATE apd.grupo SET estado = 'cancelado' WHERE id = ${GRUPO_INTEGRACION};`],
 
   // ── Asistencia y examen (grupo en curso desde el lunes 12/10; una persona faltó el día 1) ──
-  ['No se captura asistencia de un día que no ha ocurrido', { codigo: 'dia_futuro' }, '2026-10-14 10:00', `
+  ['No se captura asistencia de un día que no ha ocurrido', { codigo: 'dia_futuro' }, '2026-12-09 10:00', `
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT id, 4, true, 'i' FROM apd.inscripcion WHERE grupo_id = ${GRUPO_EN_CURSO} AND activa LIMIT 1;`],
-  ['Sin la asistencia mínima no hay examen', { codigo: 'sin_derecho_examen' }, '2026-10-15 19:00', `
+  ['Sin la asistencia mínima no hay examen', { codigo: 'sin_derecho_examen' }, '2026-12-10 19:00', `
      INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por)
-     SELECT i.id, '2026-10-15', 9, 'i' FROM apd.inscripcion i
+     SELECT i.id, '2026-12-10', 9, 'i' FROM apd.inscripcion i
       WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa
         AND EXISTS (SELECT 1 FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND NOT a.asistio) LIMIT 1;`],
-  ['Sin el pase de lista del día del examen no hay examen (P94)', { codigo: 'sin_pase_de_lista' }, '2026-10-16 20:00', `
+  ['Sin el pase de lista del día del examen no hay examen (P94)', { codigo: 'sin_pase_de_lista' }, '2026-12-11 20:00', `
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT i.id, d, true, 'i' FROM apd.inscripcion i, generate_series(3, 4) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa;
      INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por)
-     SELECT i.id, '2026-10-16', 9, 'i' FROM apd.inscripcion i
+     SELECT i.id, '2026-12-11', 9, 'i' FROM apd.inscripcion i
       WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa
         AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) = 4 LIMIT 1;`],
-  ['El examen se presenta el último día del curso', { codigo: 'fecha_examen' }, '2026-10-16 20:00', `
+  ['El examen se presenta el último día del curso', { codigo: 'fecha_examen' }, '2026-12-11 20:00', `
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT i.id, d, true, 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa;
      INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por)
-     SELECT i.id, '2026-10-15', 9, 'i' FROM apd.inscripcion i
+     SELECT i.id, '2026-12-10', 9, 'i' FROM apd.inscripcion i
       WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa
         AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) = 5 LIMIT 1;`],
-  ['No se concluye un grupo con calificaciones pendientes', { codigo: 'faltan_calificaciones' }, '2026-10-16 20:00', `
+  ['No se concluye un grupo con calificaciones pendientes', { codigo: 'faltan_calificaciones' }, '2026-12-11 20:00', `
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT i.id, d, true, 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa;
      UPDATE apd.grupo SET estado = 'concluido' WHERE id = ${GRUPO_EN_CURSO};`],
-  ['Recorrido completo: cinco días, examen, conclusión, emisión y verificación', 'ok', '2026-10-16 20:00', `
+  ['Recorrido completo: cinco días, examen, conclusión, emisión y verificación', 'ok', '2026-12-11 20:00', `
      CREATE TEMP TABLE g AS SELECT ${GRUPO_EN_CURSO} AS id; -- el grupo deja de estar «en curso» a la mitad del caso
      -- quien faltó el día 1 falta también el día 2: 3 de 5, sin derecho a examen; los demás asisten todo
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT i.id, d, NOT (d = 3 AND EXISTS (SELECT 1 FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND NOT a.asistio)), 'otro.instructor'
        FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = (SELECT id FROM g) AND i.activa;
      INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por)
-     SELECT i.id, '2026-10-16', 8, 'i' FROM apd.inscripcion i
+     SELECT i.id, '2026-12-11', 8, 'i' FROM apd.inscripcion i
       WHERE i.grupo_id = (SELECT id FROM g) AND i.activa
         AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) >= 4;
      UPDATE apd.grupo SET estado = 'concluido' WHERE id = (SELECT id FROM g);
@@ -643,10 +643,10 @@ const casos = [
                 WHERE i.grupo_id = (SELECT id FROM g) AND s.estado = 'acreditada') = 9;
        ASSERT (SELECT count(*) FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id
                 WHERE i.grupo_id = (SELECT id FROM g) AND s.estado = 'sin_derecho_examen') = 1;
-       ASSERT (SELECT bool_and(situacion = 'Vigente' AND vence_en = '2027-10-15') FROM apd.verificacion_publica
-                WHERE emitida_en = '2026-10-16');
+       ASSERT (SELECT bool_and(situacion = 'Vigente' AND vence_en = '2027-12-10') FROM apd.verificacion_publica
+                WHERE emitida_en = '2026-12-11');
      END $$;`],
-  ['Con 7.0 se aprueba poda; con 6.9 no (R34)', 'ok', '2026-10-16 20:00', `
+  ['Con 7.0 se aprueba poda; con 6.9 no (R34)', 'ok', '2026-12-11 20:00', `
      CREATE TEMP TABLE g AS SELECT ${GRUPO_EN_CURSO} AS id;
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT i.id, d, true, 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = (SELECT id FROM g) AND i.activa;
@@ -654,7 +654,7 @@ const casos = [
       WHERE i.grupo_id = (SELECT id FROM g) AND i.activa
         AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) = 5 LIMIT 2;
      INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por, origen)
-     SELECT id, '2026-10-16', CASE n WHEN 1 THEN 7.0 ELSE 6.9 END, 'sistema-examen', 'examen_web' FROM dos;
+     SELECT id, '2026-12-11', CASE n WHEN 1 THEN 7.0 ELSE 6.9 END, 'sistema-examen', 'examen_web' FROM dos;
      DO $$ BEGIN
        ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 1) = 'aprobada';
        ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 2) = 'no_acreditada';
@@ -677,8 +677,8 @@ const casos = [
               WHERE modalidad = 'renovacion' AND tipo_acreditacion = 'dictaminador' AND obligatorio AND forma = 'documento'
                 AND momento IN ('en_linea', 'cotejo'))
             = ARRAY['constancia_situacion_fiscal', 'factura_pago']; END $$;`],
-  ['La poda vigente se exige al iniciar, no al enviar (R05)', 'ok', '2027-06-01 10:00', `
-     -- La solicitud de dictaminador con observaciones se inició con poda vigente (vence el 10/05/2027).
+  ['La poda vigente se exige al iniciar, no al enviar (R05)', 'ok', '2027-07-27 10:00', `
+     -- La solicitud de dictaminador con observaciones se inició con poda vigente (vence el 05/07/2027).
      -- Se reenvía el 1/06/2027, con la poda ya vencida: el envío se acepta.
      CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador';
      DO $$ BEGIN ASSERT NOT apd.poda_vigente((SELECT solicitante_id FROM apd.solicitud WHERE id = (SELECT id FROM s))); END $$;
@@ -707,7 +707,7 @@ const casos = [
      UPDATE apd.acreditacion SET entregada_en = apd.hoy() WHERE id = (SELECT id FROM a);
      DO $$ BEGIN ASSERT (SELECT entregada_en IS NOT NULL FROM apd.acreditacion WHERE id = (SELECT id FROM a)); END $$;`],
   ['La entrega se registra una sola vez', { codigo: 'entrega_ya_registrada' }, null, `
-     UPDATE apd.acreditacion SET entregada_en = '2026-10-01' WHERE entregada_en IS NOT NULL AND numero LIKE 'PD-2026-%';`],
+     UPDATE apd.acreditacion SET entregada_en = '2026-11-26' WHERE entregada_en IS NOT NULL AND numero LIKE 'PD-2026-%';`],
 
   // ── Cuentas ──
   ['No hay dos cuentas con la misma CURP', { sqlstate: '23505' }, null, `
@@ -800,12 +800,12 @@ const casos = [
      DO $$ BEGIN ASSERT (SELECT perfil_academico = 'licenciatura_afin' AND experiencia_minima = 2
                            FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1); END $$;`],
   // Revisión documental del dictaminador (decisiones 2026-10-16): clasificar la carrera, validar, rechazar
-  ['Con la carrera sin clasificar no se valida', { codigo: 'carrera_sin_clasificar' }, '2026-10-14 19:00', `${LISTA_PARA_VALIDAR(POR_CLASIFICAR)}
+  ['Con la carrera sin clasificar no se valida', { codigo: 'carrera_sin_clasificar' }, '2026-12-09 19:00', `${LISTA_PARA_VALIDAR(POR_CLASIFICAR)}
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${POR_CLASIFICAR}, 'validada', 'prueba.automatica');`],
   ['La persona solicitante no clasifica carreras', { codigo: 'clasificacion_sin_permiso' }, null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.carrera SET grupo = 'afin' WHERE nombre = 'Ingeniería Ambiental';`],
-  ['Al clasificar la carrera como afín, la solicitud pide 2 años, se valida y queda en la bitácora', 'ok', '2026-10-14 19:00', `
+  ['Al clasificar la carrera como afín, la solicitud pide 2 años, se valida y queda en la bitácora', 'ok', '2026-12-09 19:00', `
      CREATE TEMP TABLE caso AS SELECT ${POR_CLASIFICAR} AS id;
      UPDATE apd.carrera SET grupo = 'afin' WHERE nombre = 'Ingeniería Ambiental';
      DO $$ BEGIN
@@ -829,7 +829,7 @@ const casos = [
      INSERT INTO apd.revision (solicitud_id, resultado, observacion_general, revisor) VALUES (${PODA_ENVIADA}, 'rechazada', 'x', 'prueba.automatica');`],
   ['Con la carrera sin clasificar tampoco se rechaza: primero se clasifica', { codigo: 'rechazo_sin_causa' }, null, `
      INSERT INTO apd.revision (solicitud_id, resultado, observacion_general, revisor) VALUES (${POR_CLASIFICAR}, 'rechazada', 'x', 'prueba.automatica');`],
-  ['Licenciatura trunca confirmada por el comprobante: no se valida', { codigo: 'perfil_no_cumple' }, '2026-10-14 19:00', `${TRUNCA_ENVIADA}
+  ['Licenciatura trunca confirmada por el comprobante: no se valida', { codigo: 'perfil_no_cumple' }, '2026-12-09 19:00', `${TRUNCA_ENVIADA}
      ${LISTA_PARA_VALIDAR('(SELECT id FROM caso)')}
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) SELECT id, 'validada', 'prueba.automatica' FROM caso;`],
   ['Licenciatura trunca confirmada por el comprobante: se rechaza, y la persona puede iniciar otra solicitud', 'ok', null, `${TRUNCA_ENVIADA}
@@ -906,7 +906,7 @@ const casos = [
   ['Factura: la base lee del XML el folio, el receptor, el total, la fecha y el método', 'ok', null, `
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { total: '1234.50', fecha: '2026-10-14T10:31:00', metodo: 'PUE', forma: '01', folio: 'abcdef01-2345-4678-9abc-def012345699' })}
      DO $$ BEGIN ASSERT (SELECT folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF012345699' AND rfc_emisor = 'EKU9003173C9' AND rfc_receptor = 'XAXX010101000'
-                                AND nombre_receptor = 'PUBLICO EN GENERAL' AND total = 1234.50 AND fecha_emision = '2026-10-14 10:31' AND metodo_pago = 'PUE'
+                                AND nombre_receptor = 'PUBLICO EN GENERAL' AND total = 1234.50 AND fecha_emision = '2026-12-09 10:31' AND metodo_pago = 'PUE'
                                 AND forma_pago = '01' AND xml_sha256 ~ '^[0-9a-f]{64}$' AND registrada_por = 'prueba.automatica'
                            FROM apd.factura WHERE id = '00000000-0000-4000-f000-000000000001');
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'factura' AND detalle LIKE 'folio fiscal ABCDEF01-%'); END $$;`],
@@ -1028,51 +1028,51 @@ const casos = [
   ['Ni la administración edita la bitácora', { codigo: null, mensaje: 'no se edita ni se borra' }, null,
      `UPDATE apd.bitacora SET detalle = 'x';`, 'admin'],
   // Auditoría «intentar romperlo» 2026-10-18, F2 A6 y M4
-  ['Una cita que todavía no llega no se registra: ni la inasistencia', { codigo: 'cita_futura' }, '2026-10-14 18:00', `
+  ['Una cita que todavía no llega no se registra: ni la inasistencia', { codigo: 'cita_futura' }, '2026-12-09 18:00', `
      ${NO_SE_PRESENTO}`],
-  ['Una cita que todavía no llega no se atiende antes de su día', { codigo: 'cita_futura' }, '2026-10-19 09:00', `
+  ['Una cita que todavía no llega no se atiende antes de su día', { codigo: 'cita_futura' }, '2026-12-14 09:00', `
      UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`],
-  ['El día de la cita sí se registra la inasistencia', 'ok', '2026-10-20 18:00', `
+  ['El día de la cita sí se registra la inasistencia', 'ok', '2026-12-15 18:00', `
      ${NO_SE_PRESENTO}
      DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.cita WHERE solicitud_id = ${CITA_SOL} AND resultado = 'no_se_presento'); END $$;`],
   // P205 (decisión de Liber del 26/10/2026): la cita, dentro de los 20 días hábiles siguientes (dias_habiles_cita), del
   // siguiente día hábil al último del plazo; ya no hasta 6 meses. Con hoy martes 20/10/2026: del 21/10 al 17/11
-  ['Cita nueva: el día 21 hábil (18/11/2026) ya no se acepta (P205)', { codigo: 'cita_fuera_de_plazo' }, DIA_CITA, `
+  ['Cita nueva: el día 21 hábil (13/01/2027) ya no se acepta (P205)', { codigo: 'cita_fuera_de_plazo' }, DIA_CITA, `
      ${NO_SE_PRESENTO}
-     UPDATE apd.solicitud SET cita_en = '2026-11-18 10:00-06' WHERE id = ${CITA_SOL};`],
-  ['Cita nueva: el día 20 hábil (17/11/2026) se acepta (P205)', 'ok', DIA_CITA, `
+     UPDATE apd.solicitud SET cita_en = '2027-01-13 10:00-06' WHERE id = ${CITA_SOL};`],
+  ['Cita nueva: el día 20 hábil (12/01/2027) se acepta (P205)', 'ok', DIA_CITA, `
      ${NO_SE_PRESENTO}
-     UPDATE apd.solicitud SET cita_en = '2026-11-17 10:00-06' WHERE id = ${CITA_SOL};`],
+     UPDATE apd.solicitud SET cita_en = '2027-01-12 10:00-06' WHERE id = ${CITA_SOL};`],
   ['Cita nueva: el mismo día ya no se da; desde el siguiente día hábil (P205)', { codigo: 'cita_fuera_de_plazo' }, DIA_CITA, `
      ${NO_SE_PRESENTO}
-     UPDATE apd.solicitud SET cita_en = '2026-10-20 14:00-06' WHERE id = ${CITA_SOL};`],
+     UPDATE apd.solicitud SET cita_en = '2026-12-15 14:00-06' WHERE id = ${CITA_SOL};`],
   // Cita reprogramada (respuesta de Liber del 26/10/2026): los 20 días hábiles se cuentan desde el día en que se da la cita
   // nueva, no desde la validación. La de CITA_SOL se validó el 06/10 o después: contado desde ahí, el 17/11 ya no cabría
   ['Cita reprogramada: el plazo cuenta desde que se da la nueva cita, no desde la validación (respuesta de Liber del 26/10)', 'ok', DIA_CITA, `
      ${NO_SE_PRESENTO}
      DO $$ BEGIN ASSERT apd.suma_dias_habiles((SELECT (min(fecha) AT TIME ZONE 'America/Mexico_City')::date FROM apd.bitacora
-                          WHERE entidad_id = ${CITA_SOL}::text AND accion = 'estado' AND detalle LIKE 'enviada → validada_en_linea%'), 20) < '2026-11-17'; END $$;
-     UPDATE apd.solicitud SET cita_en = '2026-11-17 10:00-06' WHERE id = ${CITA_SOL};`],
-  ['Cita nueva: el siguiente día hábil (21/10/2026) se acepta (P205)', 'ok', DIA_CITA, `
+                          WHERE entidad_id = ${CITA_SOL}::text AND accion = 'estado' AND detalle LIKE 'enviada → validada_en_linea%'), 20) < '2027-01-12'; END $$;
+     UPDATE apd.solicitud SET cita_en = '2027-01-12 10:00-06' WHERE id = ${CITA_SOL};`],
+  ['Cita nueva: el siguiente día hábil (16/12/2026) se acepta (P205)', 'ok', DIA_CITA, `
      ${NO_SE_PRESENTO}
-     UPDATE apd.solicitud SET cita_en = '2026-10-21 09:30-06' WHERE id = ${CITA_SOL};`],
-  ['Cita: el mensaje dice el plazo con sus fechas (P205)', { mensaje: 'dentro de los 20 días hábiles siguientes: del 21/10/2026 al 17/11/2026' }, DIA_CITA, `
+     UPDATE apd.solicitud SET cita_en = '2026-12-16 09:30-06' WHERE id = ${CITA_SOL};`],
+  ['Cita: el mensaje dice el plazo con sus fechas (P205)', { mensaje: 'dentro de los 20 días hábiles siguientes: del 16/12/2026 al 12/01/2027' }, DIA_CITA, `
      ${NO_SE_PRESENTO}
-     UPDATE apd.solicitud SET cita_en = '2027-04-20 10:00-06' WHERE id = ${CITA_SOL};`],
-  ['Al validar en «Revisar» (miércoles 14/10/2026, 19:00): el día 21 hábil (12/11/2026) se rechaza (P205)', { codigo: 'cita_fuera_de_plazo' }, '2026-10-14 19:00', `
+     UPDATE apd.solicitud SET cita_en = '2027-06-15 10:00-06' WHERE id = ${CITA_SOL};`],
+  ['Al validar en «Revisar» (miércoles 09/12/2026, 19:00): el día 21 hábil (07/01/2027) se rechaza (P205)', { codigo: 'cita_fuera_de_plazo' }, '2026-12-09 19:00', `
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND vigente;
-     UPDATE apd.solicitud SET cita_en = '2026-11-12 10:00-06' WHERE id = ${S44};
+     UPDATE apd.solicitud SET cita_en = '2027-01-07 10:00-06' WHERE id = ${S44};
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'validada', 'prueba.automatica');`],
-  ['Al validar en «Revisar»: el día 20 hábil (11/11/2026) se acepta y se valida (P205)', 'ok', '2026-10-14 19:00', `
+  ['Al validar en «Revisar»: el día 20 hábil (06/01/2027) se acepta y se valida (P205)', 'ok', '2026-12-09 19:00', `
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND vigente;
-     UPDATE apd.solicitud SET cita_en = '2026-11-11 10:00-06' WHERE id = ${S44};
+     UPDATE apd.solicitud SET cita_en = '2027-01-06 10:00-06' WHERE id = ${S44};
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'validada', 'prueba.automatica');
      DO $$ BEGIN ASSERT (SELECT estado = 'validada_en_linea' FROM apd.solicitud WHERE id = ${S44}); END $$;`],
-  ['El plazo de la cita es un parámetro editable y su cambio queda en la bitácora (P205)', 'ok', '2026-10-14 19:00', `${B0}
+  ['El plazo de la cita es un parámetro editable y su cambio queda en la bitácora (P205)', 'ok', '2026-12-09 19:00', `${B0}
      ${CAMBIA('dias_habiles_cita', '21')}
      ${MAS(1, 'cambio_parametro')}
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND vigente;
-     UPDATE apd.solicitud SET cita_en = '2026-11-12 10:00-06' WHERE id = ${S44};
+     UPDATE apd.solicitud SET cita_en = '2027-01-07 10:00-06' WHERE id = ${S44};
      DO $$ BEGIN ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_habiles_cita') = '21'
        AND EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_parametro' AND entidad_id = 'dias_habiles_cita' AND detalle = '20 → 21 · Motivo: Prueba automática · Fundamento: Acuerdo de prueba, Gaceta Oficial'); END $$;`],
   ['Plazos de P02 como parámetros: 20 días hábiles para la cita, 10 para revisar y 20 para corregir; ya no meses_adelanto_cita (P205, P199)', 'ok', null, `DO $$ BEGIN
@@ -1080,7 +1080,7 @@ const casos = [
      ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_habiles_revision') = '10';
      ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_habiles_correccion') = '20';
      ASSERT NOT EXISTS (SELECT 1 FROM apd.parametro WHERE clave = 'meses_adelanto_cita'); END $$;`],
-  ['En una base de producción, simular la fecha es un error', { codigo: 'simulacion_prohibida' }, '2026-10-20 10:00', `
+  ['En una base de producción, simular la fecha es un error', { codigo: 'simulacion_prohibida' }, '2026-12-15 10:00', `
      CREATE OR REPLACE FUNCTION apd.entorno() RETURNS text LANGUAGE sql STABLE AS $$ SELECT 'produccion'::text $$;
      SELECT apd.hoy();`, 'admin'],
 
@@ -1092,15 +1092,15 @@ const casos = [
   ['Bitácora · observar un documento deja un renglón (E2-04)', 'ok', null, `${B0}
      UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Ilegible', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND requisito = 'curp' AND vigente;
      ${MAS(1, 'documento')}`],
-  ['Bitácora · corregir la asistencia de un día deja un renglón con el valor anterior (E2-04)', 'ok', '2026-10-14 10:00', `${B0}
+  ['Bitácora · corregir la asistencia de un día deja un renglón con el valor anterior (E2-04)', 'ok', '2026-12-09 10:00', `${B0}
      UPDATE apd.asistencia SET asistio = false, capturada_por = 'prueba.automatica' WHERE dia = 1 AND inscripcion_id = ${INS21};
      ${MAS(1, 'asistencia')}
      DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'asistencia' AND usuario = 'prueba.automatica' AND detalle LIKE 'Día 1: % → faltó%'); END $$;`],
-  ['Bitácora · mover la fecha y la hora de un grupo por confirmar deja un renglón (E2-04)', 'ok', '2026-10-14 10:00', `${B0}
-     UPDATE apd.grupo SET fecha_inicio = '2026-11-30', hora_entrada = '10:00' WHERE id = ${GRUPO_INTEGRACION};
+  ['Bitácora · mover la fecha y la hora de un grupo por confirmar deja un renglón (E2-04)', 'ok', '2026-12-09 10:00', `${B0}
+     UPDATE apd.grupo SET fecha_inicio = '2027-01-25', hora_entrada = '10:00' WHERE id = ${GRUPO_INTEGRACION};
      ${MAS(1, 'cambio_programacion')}`],
-  ['Bitácora · cambiar la cita de una solicitud deja un renglón (E2-04)', 'ok', '2026-10-14 19:00', `${B0}
-     UPDATE apd.solicitud SET cita_en = '2026-11-02 10:00-06' WHERE id = ${S44};
+  ['Bitácora · cambiar la cita de una solicitud deja un renglón (E2-04)', 'ok', '2026-12-09 19:00', `${B0}
+     UPDATE apd.solicitud SET cita_en = '2026-12-28 10:00-06' WHERE id = ${S44};
      ${MAS(1, 'cita_asignada')}`],
   ['Bitácora · lo que la persona corrige de sus estudios después de enviar deja un renglón (E2-04)', 'ok', null, `${B0}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
@@ -1119,9 +1119,9 @@ const casos = [
   ['Bitácora · dar de baja una cuenta deja un renglón (E2-04)', 'ok', null, `${B0}
      UPDATE apd.solicitante SET estado = 'inactiva' WHERE id = (SELECT solicitante_id FROM apd.solicitud WHERE id = ${S44});
      ${MAS(1, 'estado')}`],
-  ['Bitácora · validar en línea deja un renglón por cada decisión: 4 documentos, la cita y el estado (E2-04)', 'ok', '2026-10-14 19:00', `${B0}
+  ['Bitácora · validar en línea deja un renglón por cada decisión: 4 documentos, la cita y el estado (E2-04)', 'ok', '2026-12-09 19:00', `${B0}
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND vigente;
-     UPDATE apd.solicitud SET cita_en = '2026-10-21 10:00-06' WHERE id = ${S44};
+     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:00-06' WHERE id = ${S44};
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'validada', 'prueba.automatica');
      ${MAS(6)}`],
 
@@ -1134,15 +1134,15 @@ const casos = [
      DO $$ BEGIN
        BEGIN
          INSERT INTO apd.bitacora (fecha, usuario, usuario_tipo, accion, entidad, entidad_id, detalle)
-         VALUES ('2025-01-01 09:00-06', 'otra.persona', 'migracion', 'emision', 'acreditacion', 'x', 'renglón inventado');
+         VALUES ('2025-02-26 09:00-06', 'otra.persona', 'migracion', 'emision', 'acreditacion', 'x', 'renglón inventado');
        EXCEPTION WHEN insufficient_privilege OR raise_exception THEN RETURN; END;
        ASSERT NOT EXISTS (SELECT 1 FROM apd.bitacora WHERE detalle = 'renglón inventado' AND (fecha < now() - interval '1 minute' OR usuario = 'otra.persona'));
      END $$;`],
-  ['Aun la administración: fecha, cuenta, tipo y procedencia de un renglón los pone la base (D-13)', 'ok', '2026-10-14 10:00', `
+  ['Aun la administración: fecha, cuenta, tipo y procedencia de un renglón los pone la base (D-13)', 'ok', '2026-12-09 10:00', `
      SELECT set_config('apd.procedencia', '192.0.2.99', true);
      INSERT INTO apd.bitacora (fecha, usuario, usuario_tipo, procedencia, accion, entidad, entidad_id, detalle)
-     VALUES ('2025-01-01 09:00-06', 'otra.persona', 'migracion', '10.0.0.1', 'emision', 'acreditacion', 'x', 'renglón inventado');
-     DO $$ BEGIN ASSERT (SELECT (fecha, usuario, usuario_tipo, procedencia) = ('2026-10-14 10:00-06'::timestamptz, 'prueba.automatica', 'personal', '192.0.2.99')
+     VALUES ('2025-02-26 09:00-06', 'otra.persona', 'migracion', '10.0.0.1', 'emision', 'acreditacion', 'x', 'renglón inventado');
+     DO $$ BEGIN ASSERT (SELECT (fecha, usuario, usuario_tipo, procedencia) = ('2026-12-09 10:00-06'::timestamptz, 'prueba.automatica', 'personal', '192.0.2.99')
                           FROM apd.bitacora WHERE detalle = 'renglón inventado'); END $$;`, 'admin'],
   ['apd.registrar corre con search_path fijo y los permisos de quien instala', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT prosecdef AND proconfig @> ARRAY['search_path=apd, pg_temp'] FROM pg_proc WHERE oid = 'apd.registrar(text, text, text, text)'::regprocedure); END $$;`],
@@ -1156,18 +1156,18 @@ const casos = [
   ['La cuenta del servicio no pide folios directamente (E2-07)', { sqlstate: '42501' }, null, `SELECT apd.siguiente_folio('PD', 2026::smallint);`],
   ['La cuenta del servicio no abre expedientes directamente (E2-07)', { sqlstate: '42501' }, null, `
      SELECT apd.asignar_expediente((SELECT id FROM apd.solicitante WHERE numero_expediente IS NULL AND estado = 'activa' ORDER BY curp LIMIT 1));`],
-  ['Las altas siguen recibiendo su folio sin huecos: solicitud y grupo (E2-07)', 'ok', '2026-10-14 10:00', `
+  ['Las altas siguen recibiendo su folio sin huecos: solicitud y grupo (E2-07)', 'ok', '2026-12-09 10:00', `
      INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000051', 'poda', 'nueva', 'combinado');
      DO $$ BEGIN ASSERT (SELECT folio FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000051')
                       = 'APD-G-2026-' || lpad((SELECT count(*) FROM apd.grupo WHERE folio LIKE 'APD-G-2026-%')::text, 3, '0'); END $$;`],
 
   // ── Decisión 3 · El primer día de un curso: a lo más dentro de un año ──
-  ['El primer día de un grupo no pasa de 12 meses desde hoy: con hoy 14/10/2026, el 15/10/2027 se rechaza (decisión 3)', { codigo: 'inicio_muy_lejano' }, '2026-10-14 10:00', `
-     UPDATE apd.grupo SET fecha_inicio = '2027-10-15' WHERE id = ${GRUPO_INTEGRACION};`],
+  ['El primer día de un grupo no pasa de 12 meses desde hoy: con hoy 09/12/2026, el 10/12/2027 se rechaza (decisión 3)', { codigo: 'inicio_muy_lejano' }, '2026-12-09 10:00', `
+     UPDATE apd.grupo SET fecha_inicio = '2027-12-10' WHERE id = ${GRUPO_INTEGRACION};`],
   // Con un lunes justo a los 12 meses: el curso de 5 días empieza en lunes (sesión del 23/10/2026)
-  ['El primer día puede ser justo a los 12 meses: con hoy 18/10/2026, el lunes 18/10/2027 pasa (decisión 3)', 'ok', '2026-10-18 10:00', `
-     UPDATE apd.grupo SET fecha_inicio = '2027-10-18' WHERE id = ${GRUPO_INTEGRACION};`],
-  ['Un grupo nuevo con el primer día en el año 6110 (fecha pegada) se rechaza (decisión 3)', { codigo: 'inicio_muy_lejano' }, '2026-10-14 10:00', `
+  ['El primer día puede ser justo a los 12 meses: con hoy 13/12/2026, el lunes 13/12/2027 pasa (decisión 3)', 'ok', '2026-12-13 10:00', `
+     UPDATE apd.grupo SET fecha_inicio = '2027-12-13' WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Un grupo nuevo con el primer día en el año 6110 (fecha pegada) se rechaza (decisión 3)', { codigo: 'inicio_muy_lejano' }, '2026-12-09 10:00', `
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'nueva', 'combinado', '6110-02-20');`],
 
   // ── A2-01 · Decisión 8: al cancelar, la cita abierta queda «cancelada» ──
@@ -1180,7 +1180,7 @@ const casos = [
                 WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'cancelada');
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE entidad_id = (SELECT id FROM s)::text AND accion = 'cita' AND detalle LIKE 'pendiente → cancelada%');
      END $$;`],
-  ['También la cita en pausa, aunque cancele la persona (decisión 8)', 'ok', '2026-10-20 10:30', `
+  ['También la cita en pausa, aunque cancele la persona (decisión 8)', 'ok', '2026-12-15 10:30', `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
      ${PAUSA_CURP}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
@@ -1200,31 +1200,31 @@ const casos = [
   ['D-01 · Una sesión de solicitante no da de alta una acreditación migrada', { codigo: 'migracion_sin_permiso' }, null, `
      ${COMO('solicitante')}
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
-     VALUES ('PD-2025-K900', ${SIN_ACRED}, 'poda', '2025-12-01', 'kobo');`],
+     VALUES ('PD-2025-K900', ${SIN_ACRED}, 'poda', '2026-01-26', 'kobo');`],
   ['D-01 · El personal tampoco: la migración es sólo de la cuenta de migración', { codigo: 'migracion_sin_permiso' }, null, `
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
-     VALUES ('PD-2025-K901', ${SIN_ACRED}, 'poda', '2025-12-01', 'papel');`],
+     VALUES ('PD-2025-K901', ${SIN_ACRED}, 'poda', '2026-01-26', 'papel');`],
   ['D-01 · Una migrada no usa la serie del sistema (PD-AAAA-NNNN): chocaría con la siguiente emisión', { codigo: 'migrada_con_serie' }, null, `
      ${COMO('migracion')}
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
-     VALUES ('PD-2026-0009', ${SIN_ACRED}, 'poda', '2026-10-01', 'kobo');`],
-  ['D-01 · Una migrada no se emite en el futuro', { codigo: 'migrada_futura' }, '2026-10-17 10:00', `
+     VALUES ('PD-2026-0009', ${SIN_ACRED}, 'poda', '2026-11-26', 'kobo');`],
+  ['D-01 · Una migrada no se emite en el futuro', { codigo: 'migrada_futura' }, '2026-12-12 10:00', `
      ${COMO('migracion')}
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
-     VALUES ('PD-2026-K902', ${SIN_ACRED}, 'dictaminador', '2026-12-01', 'kobo');`],
-  ['D-01 · La carga de migración da de alta una con su número original y su fecha', 'ok', '2026-10-17 10:00', `
+     VALUES ('PD-2026-K902', ${SIN_ACRED}, 'dictaminador', '2027-01-26', 'kobo');`],
+  ['D-01 · La carga de migración da de alta una con su número original y su fecha', 'ok', '2026-12-12 10:00', `
      ${COMO('migracion')}
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
-     VALUES ('PD-2025-K903', ${SIN_ACRED}, 'poda', '2025-12-01', 'kobo');
-     DO $$ BEGIN ASSERT (SELECT vence_en = '2026-11-30' FROM apd.acreditacion WHERE numero = 'PD-2025-K903'); END $$;`],
+     VALUES ('PD-2025-K903', ${SIN_ACRED}, 'poda', '2026-01-26', 'kobo');
+     DO $$ BEGIN ASSERT (SELECT vence_en = '2027-01-25' FROM apd.acreditacion WHERE numero = 'PD-2025-K903'); END $$;`],
   ['D-01 · Aun sin disparadores (administración), una migrada con la forma de la serie la rechaza la restricción', { sqlstate: '23514' }, null, `
      SET LOCAL session_replication_role = replica;
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, vence_en, origen)
-     VALUES ('PD-2026-0009', ${SIN_ACRED}, 'poda', '2026-10-01', '2027-09-30', 'kobo');`, 'admin'],
+     VALUES ('PD-2026-0009', ${SIN_ACRED}, 'poda', '2026-11-26', '2027-11-25', 'kobo');`, 'admin'],
   ['Una migrada sin número se rechaza', { codigo: 'migrada_sin_numero' }, null, `
      ${COMO('migracion')}
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
-     VALUES ('  ', ${SIN_ACRED}, 'poda', '2025-12-01', 'kobo');`],
+     VALUES ('  ', ${SIN_ACRED}, 'poda', '2026-01-26', 'kobo');`],
 
   // ── D-07 · Bloqueo por intentos fallidos ──
   ['D-07 · Existe el parámetro del número de intentos y del tiempo de bloqueo', 'ok', null, `DO $$ BEGIN
@@ -1241,35 +1241,35 @@ const casos = [
      UPDATE apd.solicitante SET intentos_fallidos = 0, bloqueada_hasta = NULL WHERE id = ${ACTIVA};
      DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE entidad_id = (SELECT id::text FROM apd.solicitante WHERE estado = 'activa' ORDER BY curp LIMIT 1)
                                  AND accion = 'desbloqueo_intentos'); END $$;`],
-  ['D-07 · Cinco intentos fallidos con apd.anotar_intento bloquean la entrada 15 minutos', 'ok', '2026-10-14 10:00', `
+  ['D-07 · Cinco intentos fallidos con apd.anotar_intento bloquean la entrada 15 minutos', 'ok', '2026-12-09 10:00', `
      ${COMO('sistema')}
      ${INTENTOS5}
      DO $$ BEGIN
        ASSERT (SELECT intentos FROM r WHERE n = 4) = 4 AND (SELECT bloqueada_hasta FROM r WHERE n = 4) IS NULL;
        ASSERT (SELECT intentos FROM r WHERE n = 5) = 5;
-       ASSERT (SELECT bloqueada_hasta FROM r WHERE n = 5) = '2026-10-14 10:15-06';
+       ASSERT (SELECT bloqueada_hasta FROM r WHERE n = 5) = '2026-12-09 10:15-06';
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'bloqueo_intentos' AND usuario = 'prueba.automatica');
      END $$;`],
-  ['D-07 · Más intentos durante el bloqueo no lo alargan', 'ok', '2026-10-14 10:00', `
+  ['D-07 · Más intentos durante el bloqueo no lo alargan', 'ok', '2026-12-09 10:00', `
      ${COMO('sistema')}
      ${INTENTOS5}
-     SELECT set_config('apd.ahora_simulado', '2026-10-14 10:10:00-06', true);
+     SELECT set_config('apd.ahora_simulado', '2026-12-09 10:10:00-06', true);
      DO $$ BEGIN ASSERT (SELECT bloqueada_hasta FROM apd.anotar_intento((SELECT curp FROM apd.solicitante WHERE estado = 'activa' ORDER BY curp LIMIT 1)))
-                      = '2026-10-14 10:15-06'; END $$;`],
-  ['D-07 · Con el bloqueo vigente, ni la contraseña correcta entra', { codigo: 'cuenta_bloqueada_intentos' }, '2026-10-14 10:00', `
+                      = '2026-12-09 10:15-06'; END $$;`],
+  ['D-07 · Con el bloqueo vigente, ni la contraseña correcta entra', { codigo: 'cuenta_bloqueada_intentos' }, '2026-12-09 10:00', `
      ${COMO('sistema')}
      ${INTENTOS5}
      SELECT apd.acceso_correcto((SELECT curp FROM apd.solicitante WHERE id = ${ACTIVA}));`],
-  ['D-07 · Pasado el bloqueo, el acceso correcto vuelve el contador a 0', 'ok', '2026-10-14 10:00', `
+  ['D-07 · Pasado el bloqueo, el acceso correcto vuelve el contador a 0', 'ok', '2026-12-09 10:00', `
      ${COMO('sistema')}
      ${INTENTOS5}
-     SELECT set_config('apd.ahora_simulado', '2026-10-14 10:16:00-06', true);
+     SELECT set_config('apd.ahora_simulado', '2026-12-09 10:16:00-06', true);
      DO $$ BEGIN ASSERT apd.acceso_correcto((SELECT curp FROM apd.solicitante WHERE estado = 'activa' ORDER BY curp LIMIT 1));
                   ASSERT (SELECT intentos_fallidos = 0 AND bloqueada_hasta IS NULL FROM apd.solicitante WHERE estado = 'activa' ORDER BY curp LIMIT 1); END $$;`],
-  ['D-07 · Un intento después de un bloqueo vencido empieza la cuenta de nuevo', 'ok', '2026-10-14 10:00', `
+  ['D-07 · Un intento después de un bloqueo vencido empieza la cuenta de nuevo', 'ok', '2026-12-09 10:00', `
      ${COMO('sistema')}
      ${INTENTOS5}
-     SELECT set_config('apd.ahora_simulado', '2026-10-14 10:20:00-06', true);
+     SELECT set_config('apd.ahora_simulado', '2026-12-09 10:20:00-06', true);
      DO $$ BEGIN ASSERT (SELECT intentos = 1 AND bloqueada_hasta IS NULL FROM apd.anotar_intento((SELECT curp FROM apd.solicitante WHERE estado = 'activa' ORDER BY curp LIMIT 1))); END $$;`],
   ['D-07 · Un intento con una CURP sin cuenta no devuelve nada', 'ok', null, `DO $$ BEGIN
      ASSERT NOT EXISTS (SELECT 1 FROM apd.anotar_intento('XAXX991231HNEXXX09')); END $$;`],
@@ -1286,30 +1286,30 @@ const casos = [
   // ── D-06 · Lo que se puede en la base: quién captura asistencia y examen ──
   // Pendiente (D-06, fuera de la base): la pertenencia de la fila a la persona de la sesión (contexto apd.solicitante_id o
   // RLS) y que las tablas con datos de personas tengan seguridad por renglón; se resuelve con el backend en la etapa 3.
-  ['D-06 · La asistencia la captura una sesión de personal, no de solicitante', { codigo: 'captura_de_personal' }, '2026-10-14 10:00', `
+  ['D-06 · La asistencia la captura una sesión de personal, no de solicitante', { codigo: 'captura_de_personal' }, '2026-12-09 10:00', `
      ${COMO('solicitante', 'instructor.ficticio')}
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT i.id, 3, true, 'otra.persona' FROM apd.inscripcion i JOIN apd.grupo g ON g.id = i.grupo_id
       WHERE g.estado = 'en_curso' AND i.activa
         AND NOT EXISTS (SELECT 1 FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.dia = 3) LIMIT 1;`],
-  ['D-06 · Quien captura la asistencia queda como la cuenta de la sesión (capturada_por = apd.usuario)', 'ok', '2026-10-14 10:00', `
+  ['D-06 · Quien captura la asistencia queda como la cuenta de la sesión (capturada_por = apd.usuario)', 'ok', '2026-12-09 10:00', `
      ${COMO('personal', 'instructor.ficticio')}
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT i.id, 3, true, 'otra.persona' FROM apd.inscripcion i JOIN apd.grupo g ON g.id = i.grupo_id
       WHERE g.estado = 'en_curso' AND i.activa
         AND NOT EXISTS (SELECT 1 FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.dia = 3) LIMIT 1;
      DO $$ BEGIN ASSERT NOT EXISTS (SELECT 1 FROM apd.asistencia WHERE capturada_por = 'otra.persona'); END $$;`],
-  ['D-06 · La calificación la captura una sesión de personal, a su propio nombre', { codigo: 'captura_de_personal' }, '2026-10-16 10:00', `
+  ['D-06 · La calificación la captura una sesión de personal, a su propio nombre', { codigo: 'captura_de_personal' }, '2026-12-11 10:00', `
      ${ASISTE21}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
-     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${INS21}, '2026-10-16', 9, 'otra.persona');`],
-  ['D-06 · Quien captura la calificación queda como la cuenta de la sesión', 'ok', '2026-10-16 10:00', `
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${INS21}, '2026-12-11', 9, 'otra.persona');`],
+  ['D-06 · Quien captura la calificación queda como la cuenta de la sesión', 'ok', '2026-12-11 10:00', `
      ${ASISTE21}
-     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${INS21}, '2026-10-16', 9, 'otra.persona');
-     DO $$ BEGIN ASSERT (SELECT capturado_por FROM apd.examen WHERE calificacion = 9 AND presentado_en = '2026-10-16') = 'prueba.automatica'; END $$;`],
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${INS21}, '2026-12-11', 9, 'otra.persona');
+     DO $$ BEGIN ASSERT (SELECT capturado_por FROM apd.examen WHERE calificacion = 9 AND presentado_en = '2026-12-11') = 'prueba.automatica'; END $$;`],
 
   // ── E2-01 a E2-03 en secuencia (con dos conexiones: herramientas/probar-concurrencia.sh) ──
-  ['Una segunda revisión de la misma vuelta se rechaza: ya la registró otra persona (E2-01)', { codigo: 'revision_ya_registrada' }, '2026-10-14 19:00', `
+  ['Una segunda revisión de la misma vuelta se rechaza: ya la registró otra persona (E2-01)', { codigo: 'revision_ya_registrada' }, '2026-12-09 19:00', `
      ${LISTA_PARA_VALIDAR(S44)}
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'validada', 'prueba.automatica');
      INSERT INTO apd.revision (solicitud_id, resultado, observacion_general, revisor) VALUES (${S44}, 'con_observaciones', 'Otra revisión.', 'otra.revisora');`],
@@ -1324,19 +1324,19 @@ const casos = [
                      WHERE s.estado = 'lista_para_curso' AND d.vigente ORDER BY s.folio LIMIT 1);`],
   ['Las observaciones necesitan un texto general o un documento observado', { codigo: 'observaciones_vacias' }, null, `
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'con_observaciones', 'prueba.automatica');`],
-  ['No se da de baja a quien ya presentó examen (E2-03)', { codigo: 'baja_con_examen' }, '2026-10-16 10:00', `
+  ['No se da de baja a quien ya presentó examen (E2-03)', { codigo: 'baja_con_examen' }, '2026-12-11 10:00', `
      ${ASISTE21}
-     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${INS21}, '2026-10-16', 9, 'x');
-     UPDATE apd.inscripcion SET activa = false, motivo_baja = 'Baja solicitada' WHERE id = (SELECT inscripcion_id FROM apd.examen WHERE calificacion = 9 AND presentado_en = '2026-10-16');`],
-  ['Con el examen capturado, la asistencia ya no cambia (E2-03)', { codigo: 'asistencia_cerrada' }, '2026-10-16 10:00', `
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${INS21}, '2026-12-11', 9, 'x');
+     UPDATE apd.inscripcion SET activa = false, motivo_baja = 'Baja solicitada' WHERE id = (SELECT inscripcion_id FROM apd.examen WHERE calificacion = 9 AND presentado_en = '2026-12-11');`],
+  ['Con el examen capturado, la asistencia ya no cambia (E2-03)', { codigo: 'asistencia_cerrada' }, '2026-12-11 10:00', `
      ${ASISTE21}
-     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${INS21}, '2026-10-16', 9, 'x');
-     UPDATE apd.asistencia SET asistio = false WHERE dia = 5 AND inscripcion_id = (SELECT inscripcion_id FROM apd.examen WHERE calificacion = 9 AND presentado_en = '2026-10-16');`],
-  ['Una inscripción dada de baja no recibe calificación', { codigo: 'inscripcion_inactiva' }, '2026-10-16 10:00', `
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${INS21}, '2026-12-11', 9, 'x');
+     UPDATE apd.asistencia SET asistio = false WHERE dia = 5 AND inscripcion_id = (SELECT inscripcion_id FROM apd.examen WHERE calificacion = 9 AND presentado_en = '2026-12-11');`],
+  ['Una inscripción dada de baja no recibe calificación', { codigo: 'inscripcion_inactiva' }, '2026-12-11 10:00', `
      ${ASISTE21}
      CREATE TEMP TABLE i AS SELECT ${INS21} AS id;
      UPDATE apd.inscripcion SET activa = false, motivo_baja = 'Baja solicitada' WHERE id = (SELECT id FROM i);
-     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES ((SELECT id FROM i), '2026-10-16', 9, 'x');`],
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES ((SELECT id FROM i), '2026-12-11', 9, 'x');`],
   ['Una baja necesita motivo', { codigo: 'baja_sin_motivo' }, null, `
      UPDATE apd.inscripcion SET activa = false WHERE id = (SELECT id FROM apd.inscripcion WHERE grupo_id = ${GRUPO_INTEGRACION} AND activa LIMIT 1);`],
   ['Una inscripción dada de baja no se reactiva', { codigo: 'inscripcion_inmutable' }, null, `
@@ -1357,8 +1357,8 @@ const casos = [
      UPDATE apd.acreditacion SET vence_en = vence_en + 30 WHERE numero = 'PD-2026-0001';`, 'admin'],
   ['Para pasar a observaciones hay que registrar la revisión', { codigo: 'sin_revision' }, null, `
      UPDATE apd.solicitud SET estado = 'con_observaciones' WHERE id = ${S44};`],
-  ['Validar sin todos los documentos aceptados se rechaza', { codigo: 'documentos_sin_aceptar' }, '2026-10-14 19:00', `
-     UPDATE apd.solicitud SET cita_en = '2026-10-21 10:00-06' WHERE id = ${S44};
+  ['Validar sin todos los documentos aceptados se rechaza', { codigo: 'documentos_sin_aceptar' }, '2026-12-09 19:00', `
+     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:00-06' WHERE id = ${S44};
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'validada', 'prueba.automatica');`],
   ['Validar sin cita de cotejo se rechaza', { codigo: 'sin_cita' }, null, `
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND vigente;
@@ -1374,24 +1374,24 @@ const casos = [
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};`],
   ['Una solicitud nace como borrador', { codigo: 'alta_fuera_de_borrador' }, null, `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, estado) VALUES (${SIN_ACRED}, 'poda', 'nueva', 'enviada');`],
-  ['La acreditación a renovar es de la persona', { codigo: 'anterior_no_corresponde' }, '2026-10-20 10:00', `
+  ['La acreditación a renovar es de la persona', { codigo: 'anterior_no_corresponde' }, '2026-12-15 10:00', `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', ${ACRED_POR_VENCER});`],
-  ['Sólo se renueva la acreditación más reciente', { codigo: 'anterior_no_es_la_ultima' }, '2026-10-20 10:00', `
+  ['Sólo se renueva la acreditación más reciente', { codigo: 'anterior_no_es_la_ultima' }, '2026-12-15 10:00', `
      ${COMO('migracion')}
      INSERT INTO apd.acreditacion (id, numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
-     VALUES ('00000000-0000-4000-a000-000000000052', 'PD-2024-K999', ${PERSONA_VIGENTE}, 'poda', '2024-11-20', 'kobo');
+     VALUES ('00000000-0000-4000-a000-000000000052', 'PD-2024-K999', ${PERSONA_VIGENTE}, 'poda', '2025-01-15', 'kobo');
      ${COMO('solicitante')}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', '00000000-0000-4000-a000-000000000052');`],
   ['Con la cita validada, pasar a observaciones exige decir qué no coincidió', { codigo: 'cotejo_sin_motivo' }, null, `
      UPDATE apd.solicitud SET estado = 'con_observaciones' WHERE id = ${CITA_SOL};`],
   ['Una cita sólo nace al asignarla a una solicitud validada', { codigo: 'cita_fuera_de_turno' }, null, `
-     INSERT INTO apd.cita (solicitud_id, programada_en) VALUES (${S44}, '2026-10-21 10:00-06');`],
-  ['Una cita en pausa no regresa a «Por atender»', { codigo: 'cita_transicion' }, '2026-10-20 10:30', `
+     INSERT INTO apd.cita (solicitud_id, programada_en) VALUES (${S44}, '2026-12-16 10:00-06');`],
+  ['Una cita en pausa no regresa a «Por atender»', { codigo: 'cita_transicion' }, '2026-12-15 10:30', `
      ${PAUSA_CURP}
      UPDATE apd.cita SET resultado = 'pendiente' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'en_pausa';`],
-  ['Con un documento que no coincidió no se concluye el cotejo', { codigo: 'documentos_sin_cotejar' }, '2026-10-20 10:30', `
+  ['Con un documento que no coincidió no se concluye el cotejo', { codigo: 'documentos_sin_cotejar' }, '2026-12-15 10:30', `
      CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
      ${DOC_PEQUENO('(SELECT id FROM s)', 'factura_pago')}
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = (SELECT solicitante_id FROM s) AND vigente AND estado = 'pendiente';
@@ -1406,26 +1406,26 @@ const casos = [
      UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00021');`],
   ['Sin calificación no hay resultado', { codigo: 'sin_examen' }, null, `
      UPDATE apd.solicitud SET estado = 'aprobada' WHERE id = (SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00021');`],
-  ['El resultado sale de la calificación', { codigo: 'resultado_no_corresponde' }, '2026-10-16 10:00', `
+  ['El resultado sale de la calificación', { codigo: 'resultado_no_corresponde' }, '2026-12-11 10:00', `
      ${ASISTE21}
      SET LOCAL session_replication_role = replica;
-     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${INS21}, '2026-10-16', 9, 'x');
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${INS21}, '2026-12-11', 9, 'x');
      SET LOCAL session_replication_role = origin;
      UPDATE apd.solicitud SET estado = 'no_acreditada' WHERE id = (SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00021');`, 'admin'],
-  ['Con la asistencia mínima no se marca «sin derecho a examen»', { codigo: 'con_derecho_examen' }, '2026-10-16 10:00', `
+  ['Con la asistencia mínima no se marca «sin derecho a examen»', { codigo: 'con_derecho_examen' }, '2026-12-11 10:00', `
      ${ASISTE21}
      UPDATE apd.solicitud SET estado = 'sin_derecho_examen' WHERE id = (SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00021');`],
   ['Sin acreditación emitida la solicitud no queda como acreditada', { codigo: 'sin_acreditacion' }, null, `
      UPDATE apd.solicitud SET estado = 'acreditada' WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'aprobada' ORDER BY folio LIMIT 1);`],
-  ['La acreditación corresponde a la persona de la solicitud', { codigo: 'acreditacion_no_corresponde' }, '2026-10-16 10:00', `
+  ['La acreditación corresponde a la persona de la solicitud', { codigo: 'acreditacion_no_corresponde' }, '2026-12-11 10:00', `
      INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id)
      SELECT ${SIN_ACRED}, 'poda', id FROM apd.solicitud WHERE estado = 'aprobada' ORDER BY folio LIMIT 1;`],
-  ['La acreditación se emite con la fecha del día', { codigo: 'emision_con_otra_fecha' }, '2026-10-16 10:00', `
+  ['La acreditación se emite con la fecha del día', { codigo: 'emision_con_otra_fecha' }, '2026-12-11 10:00', `
      INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id, emitida_en)
-     SELECT solicitante_id, 'poda', id, '2026-01-01' FROM apd.solicitud WHERE estado = 'aprobada' ORDER BY folio LIMIT 1;`],
-  ['La entrega no se registra al emitir', { codigo: 'entrega_al_emitir' }, '2026-10-16 10:00', `
+     SELECT solicitante_id, 'poda', id, '2026-02-26' FROM apd.solicitud WHERE estado = 'aprobada' ORDER BY folio LIMIT 1;`],
+  ['La entrega no se registra al emitir', { codigo: 'entrega_al_emitir' }, '2026-12-11 10:00', `
      INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id, entregada_en)
-     SELECT solicitante_id, 'poda', id, '2026-10-16' FROM apd.solicitud WHERE estado = 'aprobada' ORDER BY folio LIMIT 1;`],
+     SELECT solicitante_id, 'poda', id, '2026-12-11' FROM apd.solicitud WHERE estado = 'aprobada' ORDER BY folio LIMIT 1;`],
   ['La entrega no se registra con fecha futura', { codigo: 'entrega_futura' }, null, `
      UPDATE apd.acreditacion SET entregada_en = apd.hoy() + 5 WHERE origen = 'sistema' AND entregada_en IS NULL AND numero LIKE 'PD-2026-%';`],
   ['Un curso inactivo no abre grupos', { codigo: 'curso_inactivo' }, null, `
@@ -1436,7 +1436,7 @@ const casos = [
   ['Un grupo confirmado siempre tiene instructor', { codigo: 'sin_instructor' }, null, `
      ${PERFIL('capacitacion')}
      UPDATE apd.grupo SET instructor = NULL WHERE id = ${GRUPO_EN_CURSO};`],
-  ['El curso no empieza antes de su primer día', { codigo: 'antes_de_inicio' }, '2026-10-14 10:00', `
+  ['El curso no empieza antes de su primer día', { codigo: 'antes_de_inicio' }, '2026-12-09 10:00', `
      ${PERFIL('capacitacion')}
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT id, ${G5} FROM apd.solicitud
       WHERE folio IN ('APD-S-2026-00037', 'APD-S-2026-00038', 'APD-S-2026-00031', 'APD-S-2026-00036');
@@ -1444,10 +1444,10 @@ const casos = [
      UPDATE apd.grupo SET estado = 'en_curso' WHERE id = ${G5};`],
   ['Sólo se agregan solicitudes en espera de grupo', { codigo: 'solicitud_no_lista' }, null, `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES (${BORRADOR}, ${GRUPO_INTEGRACION});`],
-  ['La asistencia se captura mientras el curso está en marcha', { codigo: 'grupo_no_en_curso' }, '2026-10-14 10:00', `
+  ['La asistencia se captura mientras el curso está en marcha', { codigo: 'grupo_no_en_curso' }, '2026-12-09 10:00', `
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT id, 1, true, 'x' FROM apd.inscripcion WHERE grupo_id = ${G5} AND activa LIMIT 1;`],
-  ['No se captura asistencia de un día que el curso no tiene', { codigo: 'dia_inexistente' }, '2026-10-20 10:00', `
+  ['No se captura asistencia de un día que el curso no tiene', { codigo: 'dia_inexistente' }, '2026-12-15 10:00', `
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por) VALUES (${INS21}, 6, true, 'x');`],
   ['Ese documento no se pide para ese curso', { codigo: 'requisito_ajeno' }, null, DOC_PEQUENO(BORRADOR, 'comprobante_estudios')],
   ['Una carga sustituida no se revisa', { codigo: 'documento_sustituido' }, null, `
@@ -1488,51 +1488,51 @@ const casos = [
 
   // ── Sesión de trabajo del 23/10/2026 (parte A) ──
   // Mayoría de edad (P138): 18 años cumplidos el día de la solicitud, con la fecha de nacimiento de la CURP
-  ['Mayoría de edad: quien cumple 18 años mañana no solicita hoy (P138)', { codigo: 'menor_de_edad' }, '2026-10-14 10:00', `
+  ['Mayoría de edad: quien cumple 18 años mañana no solicita hoy (P138)', { codigo: 'menor_de_edad' }, '2026-12-09 10:00', `
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
-     VALUES ('00000000-0000-4000-a000-000000000231', ${q(curpCon('EEMJ081015HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
+     VALUES ('00000000-0000-4000-a000-000000000231', ${q(curpCon('EEMJ081210HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000231', 'poda', 'nueva', 'preparatoria');`],
-  ['Mayoría de edad: quien cumple 18 años hoy sí solicita (P138)', 'ok', '2026-10-14 10:00', `
+  ['Mayoría de edad: quien cumple 18 años hoy sí solicita (P138)', 'ok', '2026-12-09 10:00', `
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
-     VALUES ('00000000-0000-4000-a000-000000000232', ${q(curpCon('EEMJ081014HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
+     VALUES ('00000000-0000-4000-a000-000000000232', ${q(curpCon('EEMJ081209HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000232', 'poda', 'nueva', 'preparatoria');
-     DO $$ BEGIN ASSERT apd.curp_nacimiento(${q(curpCon('EEMJ081014HNEJSNA'))}) = '2008-10-14';
+     DO $$ BEGIN ASSERT apd.curp_nacimiento(${q(curpCon('EEMJ081209HNEJSNA'))}) = '2008-12-09';
        ASSERT apd.curp_nacimiento(${q(curpCon('EEMJ760707HNEJSN0'))}) = '1976-07-07'; END $$;`],
   ['Todas las personas ficticias son mayores de edad (P138)', 'ok', null, `DO $$ BEGIN
      ASSERT NOT EXISTS (SELECT 1 FROM apd.solicitante WHERE (apd.curp_nacimiento(curp) + interval '18 years')::date > apd.hoy()); END $$;`],
   // Dictaminador por primera vez: la poda durante al menos 2 años consecutivos
-  ['Dictaminador: con la poda 2 años o más sin corte, se solicita (sesión del 23/10)', 'ok', '2026-10-14 10:00', `
+  ['Dictaminador: con la poda 2 años o más sin corte, se solicita (sesión del 23/10)', 'ok', '2026-12-09 10:00', `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
-     VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-06-01'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);
-     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-06-01')) = '2024-06-01'; END $$;`],
-  ['Dictaminador: con la poda desde hace menos de 2 años no se solicita (sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-10-14 10:00', `
+     VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);
+     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27')) = '2024-07-27'; END $$;`],
+  ['Dictaminador: con la poda desde hace menos de 2 años no se solicita (sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-12-09 10:00', `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
-     VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE origen = 'sistema' AND emitida_en = '2026-09-15' ORDER BY numero LIMIT 1), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
-  ['Dictaminador: un corte (renovó fuera de la ventana) vuelve a empezar la cuenta (sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-10-14 10:00', `
-     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-03-06')) = '2025-05-05'; END $$;
+     VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE origen = 'sistema' AND emitida_en = '2026-11-10' ORDER BY numero LIMIT 1), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
+  ['Dictaminador: un corte (renovó fuera de la ventana) vuelve a empezar la cuenta (sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-12-09 10:00', `
+     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-05-01')) = '2025-06-30'; END $$;
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
-     VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-03-06'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
+     VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-05-01'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
   // Art. 18, fracc. III (decisión de Liber del 13/12/2026): más de dias_tolerancia_continuidad (30) días naturales entre el
   // vencimiento de una y la emisión de la siguiente interrumpen la cuenta; antes, la ventana de 12 meses de renovación tardía
-  ['Dictaminador: la siguiente poda emitida hasta 30 días naturales después del vencimiento no corta la cuenta (art. 18)', 'ok', '2026-10-14 10:00', `
+  ['Dictaminador: la siguiente poda emitida hasta 30 días naturales después del vencimiento no corta la cuenta (art. 18)', 'ok', '2026-12-09 10:00', `
      SELECT set_config('apd.usuario_tipo', 'migracion', true);
      CREATE TEMP TABLE p AS SELECT ${SIN_ACRED} AS id;
-     -- vence el 03/09/2024; la siguiente, el 03/10/2024 (día 30); vence el 02/10/2025 y la siguiente es del 20/10/2025 (día 18)
+     -- vence el 29/10/2024; la siguiente, el 28/11/2024 (día 30); vence el 27/11/2025 y la siguiente es del 15/12/2025 (día 18)
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
-     VALUES ('PD-2023-K950', (SELECT id FROM p), 'poda', '2023-09-04', 'kobo'), ('PD-2024-K951', (SELECT id FROM p), 'poda', '2024-10-03', 'kobo'),
-            ('PD-2025-K952', (SELECT id FROM p), 'poda', '2025-10-20', 'kobo');
-     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT id FROM p)) = '2023-09-04';
+     VALUES ('PD-2023-K950', (SELECT id FROM p), 'poda', '2023-10-30', 'kobo'), ('PD-2024-K951', (SELECT id FROM p), 'poda', '2024-11-28', 'kobo'),
+            ('PD-2025-K952', (SELECT id FROM p), 'poda', '2025-12-15', 'kobo');
+     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT id FROM p)) = '2023-10-30';
        ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_tolerancia_continuidad') = '30';
-       ASSERT apd.poda_continua_desde((SELECT id FROM p), '2024-09-20') IS NULL; END $$;`],
-  ['Dictaminador: con 31 días naturales o más entre una poda y la siguiente, la cuenta vuelve a empezar (art. 18)', 'ok', '2026-10-14 10:00', `
+       ASSERT apd.poda_continua_desde((SELECT id FROM p), '2024-11-15') IS NULL; END $$;`],
+  ['Dictaminador: con 31 días naturales o más entre una poda y la siguiente, la cuenta vuelve a empezar (art. 18)', 'ok', '2026-12-09 10:00', `
      SELECT set_config('apd.usuario_tipo', 'migracion', true);
      CREATE TEMP TABLE p AS SELECT ${SIN_ACRED} AS id;
-     -- vence el 03/09/2024 y la siguiente es del 04/10/2024 (día 31): antes, dentro de la ventana de 12 meses, no cortaba
+     -- vence el 29/10/2024 y la siguiente es del 29/11/2024 (día 31): antes, dentro de la ventana de 12 meses, no cortaba
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
-     VALUES ('PD-2023-K953', (SELECT id FROM p), 'poda', '2023-09-04', 'kobo'), ('PD-2024-K954', (SELECT id FROM p), 'poda', '2024-10-04', 'kobo');
-     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT id FROM p), '2025-01-10') = '2024-10-04'; END $$;`],
+     VALUES ('PD-2023-K953', (SELECT id FROM p), 'poda', '2023-10-30', 'kobo'), ('PD-2024-K954', (SELECT id FROM p), 'poda', '2024-11-29', 'kobo');
+     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT id FROM p), '2025-03-07') = '2024-11-29'; END $$;`],
   // En poda no se pregunta la situación de la licenciatura: la base no la guarda; en dictaminador sigue
   ['Poda: la situación de la licenciatura no se guarda ni se pide (sesión del 23/10)', 'ok', null, `
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
@@ -1549,69 +1549,69 @@ const casos = [
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000234';`],
   // Fines de semana (P150, P151): ni cursos ni citas en sábado o domingo; plazos en días hábiles
-  ['Curso de 5 días que empieza en martes (cae en sábado) se rechaza (P151)', { codigo: 'curso_en_fin_de_semana' }, '2026-10-14 10:00', `
-     UPDATE apd.grupo SET fecha_inicio = '2026-10-27' WHERE id = ${GRUPO_INTEGRACION};`],
-  ['Curso de 5 días que empieza en lunes se acepta; el de renovación (1 día), cualquier día de lunes a viernes (P151)', 'ok', '2026-10-14 10:00', `
-     UPDATE apd.grupo SET fecha_inicio = '2026-11-02' WHERE id = ${GRUPO_INTEGRACION};
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-11-04');`],
-  ['Curso de renovación en sábado se rechaza (P151)', { codigo: 'curso_en_fin_de_semana' }, '2026-10-14 10:00', `
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-11-07');`],
-  ['Hora de entrada fuera del horario del curso (9:00 a 15:00) se rechaza (P91)', { codigo: 'hora_fuera_de_horario' }, '2026-10-14 10:00', `
-     UPDATE apd.grupo SET fecha_inicio = '2026-11-02', hora_entrada = '08:00' WHERE id = ${GRUPO_INTEGRACION};`],
-  ['Cita de cotejo en sábado se rechaza (P150)', { codigo: 'cita_en_fin_de_semana' }, '2026-10-14 10:00', `
-     UPDATE apd.solicitud SET cita_en = '2026-10-24 10:00-06' WHERE id = ${ENVIADA};`],
-  ['Cita de cotejo a las 15:00 se rechaza: son de 9:30 a 14:30 (P69)', { codigo: 'cita_fuera_de_horario' }, '2026-10-14 10:00', `
-     UPDATE apd.solicitud SET cita_en = '2026-10-23 15:00-06' WHERE id = ${ENVIADA};`],
-  ['Cita de cotejo a las 9:30 y a las 14:30 de un viernes se aceptan (P69)', 'ok', '2026-10-14 10:00', `
-     UPDATE apd.solicitud SET cita_en = '2026-10-23 09:30-06' WHERE id = ${ENVIADA};
-     UPDATE apd.solicitud SET cita_en = '2026-10-23 14:30-06' WHERE id = ${ENVIADA};`],
+  ['Curso de 5 días que empieza en martes (cae en sábado) se rechaza (P151)', { codigo: 'curso_en_fin_de_semana' }, '2026-12-09 10:00', `
+     UPDATE apd.grupo SET fecha_inicio = '2026-12-22' WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Curso de 5 días que empieza en lunes se acepta; el de renovación (1 día), cualquier día de lunes a viernes (P151)', 'ok', '2026-12-09 10:00', `
+     UPDATE apd.grupo SET fecha_inicio = '2026-12-28' WHERE id = ${GRUPO_INTEGRACION};
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-12-30');`],
+  ['Curso de renovación en sábado se rechaza (P151)', { codigo: 'curso_en_fin_de_semana' }, '2026-12-09 10:00', `
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2027-01-02');`],
+  ['Hora de entrada fuera del horario del curso (9:00 a 15:00) se rechaza (P91)', { codigo: 'hora_fuera_de_horario' }, '2026-12-09 10:00', `
+     UPDATE apd.grupo SET fecha_inicio = '2026-12-28', hora_entrada = '08:00' WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Cita de cotejo en sábado se rechaza (P150)', { codigo: 'cita_en_fin_de_semana' }, '2026-12-09 10:00', `
+     UPDATE apd.solicitud SET cita_en = '2026-12-19 10:00-06' WHERE id = ${ENVIADA};`],
+  ['Cita de cotejo a las 15:00 se rechaza: son de 9:30 a 14:30 (P69)', { codigo: 'cita_fuera_de_horario' }, '2026-12-09 10:00', `
+     UPDATE apd.solicitud SET cita_en = '2026-12-18 15:00-06' WHERE id = ${ENVIADA};`],
+  ['Cita de cotejo a las 9:30 y a las 14:30 de un viernes se aceptan (P69)', 'ok', '2026-12-09 10:00', `
+     UPDATE apd.solicitud SET cita_en = '2026-12-18 09:30-06' WHERE id = ${ENVIADA};
+     UPDATE apd.solicitud SET cita_en = '2026-12-18 14:30-06' WHERE id = ${ENVIADA};`],
   ['Plazos en días hábiles: no cuentan sábados ni domingos (P150)', 'ok', null, `DO $$ BEGIN
-     ASSERT apd.suma_dias_habiles('2026-10-14', 10) = '2026-10-28';
-     ASSERT apd.suma_dias_habiles('2026-10-16', 1) = '2026-10-19';
-     ASSERT apd.dias_habiles_entre('2026-10-16', '2026-10-19') = 1;
+     ASSERT apd.suma_dias_habiles('2026-12-09', 10) = '2026-12-23';
+     ASSERT apd.suma_dias_habiles('2026-12-11', 1) = '2026-12-14';
+     ASSERT apd.dias_habiles_entre('2026-12-11', '2026-12-14') = 1;
      ASSERT NOT EXISTS (SELECT 1 FROM apd.grupo g, generate_series(g.fecha_inicio, g.fecha_inicio + g.dias_duracion - 1, interval '1 day') d
                          WHERE g.fecha_inicio IS NOT NULL AND NOT apd.es_habil(d::date));
      ASSERT NOT EXISTS (SELECT 1 FROM apd.cita WHERE NOT apd.es_habil((programada_en AT TIME ZONE 'America/Mexico_City')::date)); END $$;`],
   // Grupos al mismo tiempo (P149): como máximo 2, de cualquier curso
-  ['Un segundo grupo en la misma semana se acepta; un tercero no (P149)', { codigo: 'grupos_simultaneos' }, '2026-10-14 10:00', `
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('dictaminador', 'nueva', 'combinado', '2026-10-26');
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-10-28');`],
-  ['Dos grupos al mismo tiempo sí, y uno que no se encima con los dos también (P149)', 'ok', '2026-10-14 10:00', `
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-10-28');
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-11-03');
+  ['Un segundo grupo en la misma semana se acepta; un tercero no (P149)', { codigo: 'grupos_simultaneos' }, '2026-12-09 10:00', `
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('dictaminador', 'nueva', 'combinado', '2026-12-21');
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-12-23');`],
+  ['Dos grupos al mismo tiempo sí, y uno que no se encima con los dos también (P149)', 'ok', '2026-12-09 10:00', `
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-12-23');
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-12-29');
      DO $$ BEGIN ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'grupos_simultaneos_maximo') = '2'; END $$;`],
   // Calendario de días inhábiles (configuración, 13/12/2026; lineamientos, art. 7; P150): lo lleva la administración
-  ['Un día inhábil registrado no cuenta en los plazos en días hábiles ni admite citas de cotejo', { codigo: 'cita_en_fin_de_semana' }, '2026-10-14 10:00', `
+  ['Un día inhábil registrado no cuenta en los plazos en días hábiles ni admite citas de cotejo', { codigo: 'cita_en_fin_de_semana' }, '2026-12-09 10:00', `
      ${COMO('personal')} ${PERFIL('administracion')}
-     INSERT INTO apd.dia_inhabil (fecha, motivo, fundamento) VALUES ('2026-10-22', 'Prueba automática', 'Gaceta de prueba');
+     INSERT INTO apd.dia_inhabil (fecha, motivo, fundamento) VALUES ('2026-12-17', 'Prueba automática', 'Gaceta de prueba');
      DO $$ BEGIN
-       ASSERT apd.suma_dias_habiles('2026-10-21', 1) = '2026-10-23';
-       ASSERT apd.dias_habiles_entre('2026-10-21', '2026-10-23') = 1;
-       ASSERT (SELECT registrado_por FROM apd.dia_inhabil WHERE fecha = '2026-10-22') = 'prueba.automatica';
-       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'dia_inhabil' AND entidad_id = '2026-10-22');
+       ASSERT apd.suma_dias_habiles('2026-12-16', 1) = '2026-12-18';
+       ASSERT apd.dias_habiles_entre('2026-12-16', '2026-12-18') = 1;
+       ASSERT (SELECT registrado_por FROM apd.dia_inhabil WHERE fecha = '2026-12-17') = 'prueba.automatica';
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'dia_inhabil' AND entidad_id = '2026-12-17');
      END $$;
-     UPDATE apd.solicitud SET cita_en = '2026-10-22 10:00-06' WHERE id = ${ENVIADA};`],
-  ['Un curso no se programa en una semana con un día inhábil', { codigo: 'curso_en_fin_de_semana' }, '2026-10-14 10:00', `
+     UPDATE apd.solicitud SET cita_en = '2026-12-17 10:00-06' WHERE id = ${ENVIADA};`],
+  ['Un curso no se programa en una semana con un día inhábil', { codigo: 'curso_en_fin_de_semana' }, '2026-12-09 10:00', `
      ${COMO('personal')} ${PERFIL('administracion')}
-     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-11-04', 'Prueba automática');
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'nueva', 'combinado', '2026-11-02');`],
-  ['Un día inhábil desactivado vuelve a ser hábil, y el cambio queda en la bitácora', 'ok', '2026-10-14 10:00', `
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-12-30', 'Prueba automática');
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'nueva', 'combinado', '2026-12-28');`],
+  ['Un día inhábil desactivado vuelve a ser hábil, y el cambio queda en la bitácora', 'ok', '2026-12-09 10:00', `
      ${COMO('personal')} ${PERFIL('administracion')}
-     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-10-22', 'Prueba automática');
-     UPDATE apd.dia_inhabil SET activo = false WHERE fecha = '2026-10-22';
-     DO $$ BEGIN ASSERT apd.es_habil('2026-10-22');
-       ASSERT (SELECT count(*) FROM apd.bitacora WHERE accion = 'dia_inhabil' AND entidad_id = '2026-10-22') = 2; END $$;`],
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-12-17', 'Prueba automática');
+     UPDATE apd.dia_inhabil SET activo = false WHERE fecha = '2026-12-17';
+     DO $$ BEGIN ASSERT apd.es_habil('2026-12-17');
+       ASSERT (SELECT count(*) FROM apd.bitacora WHERE accion = 'dia_inhabil' AND entidad_id = '2026-12-17') = 2; END $$;`],
   ['El calendario de días inhábiles sólo lo cambia el perfil de administración', { codigo: 'dia_inhabil_de_administracion' }, null, `
      ${COMO('personal')} ${PERFIL('capacitacion')}
-     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-10-22', 'Prueba automática');`],
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-12-17', 'Prueba automática');`],
   ['Un sábado o domingo no se registra como día inhábil (ya lo es)', { sqlstate: '23514' }, null, `
      ${COMO('personal')} ${PERFIL('administracion')}
-     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-10-24', 'Prueba automática');`],
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-12-19', 'Prueba automática');`],
   ['Un día inhábil no se borra: se desactiva', { sqlstate: '42501' }, null, `
      DELETE FROM apd.dia_inhabil;`],
-  ['El tope para el primer día de un grupo sale de meses_tope_inicio_grupo (configuración, 13/12/2026)', { codigo: 'inicio_muy_lejano' }, '2026-10-14 10:00', `
+  ['El tope para el primer día de un grupo sale de meses_tope_inicio_grupo (configuración, 13/12/2026)', { codigo: 'inicio_muy_lejano' }, '2026-12-09 10:00', `
      ${CAMBIA('meses_tope_inicio_grupo', '3')}
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2027-02-15');`],
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2027-04-12');`],
   // Espera de grupo: 15 días (P143) y bloques sólo de gobierno local y federal
   ['La espera es prioritaria desde 15 días (P143)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_alerta_espera') = '15';
@@ -1636,99 +1636,99 @@ const casos = [
 
   // ── Cancelación de una acreditación (P120, sesión de trabajo del 23/10/2026): instructores y directivos, con motivo y
   //    fundamento; una cancelada no es vigente, no se renueva ni sirve de requisito ──
-  ['Cancelación: un instructor cancela una acreditación vigente con motivo y fundamento; la base pone quién y cuándo, y queda en la bitácora (P120)', 'ok', '2026-10-14 12:00', `
+  ['Cancelación: un instructor cancela una acreditación vigente con motivo y fundamento; la base pone quién y cuándo, y queda en la bitácora (P120)', 'ok', '2026-12-09 12:00', `
      ${PERFIL('instructor')} ${B0}
      UPDATE apd.acreditacion SET cancelacion_motivo = '  Motivo de la prueba automática.  ', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};
      DO $$ BEGIN
-       ASSERT (SELECT cancelada_por = 'prueba.automatica' AND cancelada_en = '2026-10-14 12:00-06' AND cancelacion_motivo = 'Motivo de la prueba automática.'
+       ASSERT (SELECT cancelada_por = 'prueba.automatica' AND cancelada_en = '2026-12-09 12:00-06' AND cancelacion_motivo = 'Motivo de la prueba automática.'
                  FROM apd.acreditacion WHERE id = ${ACRED_VIGENTE});
        ASSERT apd.estado_acreditacion(${ACRED_VIGENTE}) = 'cancelada' AND NOT apd.acreditacion_vigente(${ACRED_VIGENTE});
-       ASSERT apd.acreditacion_vigente(${ACRED_VIGENTE}, '2026-10-13') AND apd.estado_acreditacion(${ACRED_VIGENTE}, '2026-10-13') = 'vigente';
+       ASSERT apd.acreditacion_vigente(${ACRED_VIGENTE}, '2026-12-08') AND apd.estado_acreditacion(${ACRED_VIGENTE}, '2026-12-08') = 'vigente';
      END $$; ${MAS(1, 'cancelacion')}`],
   // P201 (decisión de Liber del 26/10/2026): cancelan los instructores y el perfil «directivo»; la administración del sistema ya no
-  ['Cancelación: el perfil directivo cancela una acreditación vigente; la base pone quién y cuándo (P201, P120)', 'ok', '2026-10-14 12:00', `
+  ['Cancelación: el perfil directivo cancela una acreditación vigente; la base pone quién y cuándo (P201, P120)', 'ok', '2026-12-09 12:00', `
      ${PERFIL('directivo')} ${B0}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};
-     DO $$ BEGIN ASSERT (SELECT cancelada_por = 'prueba.automatica' AND cancelada_en = '2026-10-14 12:00-06' FROM apd.acreditacion WHERE id = ${ACRED_VIGENTE}); END $$;
+     DO $$ BEGIN ASSERT (SELECT cancelada_por = 'prueba.automatica' AND cancelada_en = '2026-12-09 12:00-06' FROM apd.acreditacion WHERE id = ${ACRED_VIGENTE}); END $$;
      ${MAS(1, 'cancelacion')}`],
-  ['Cancelación: la administración del sistema ya no cancela (P201)', { codigo: 'cancelacion_sin_permiso' }, '2026-10-14 12:00', `
+  ['Cancelación: la administración del sistema ya no cancela (P201)', { codigo: 'cancelacion_sin_permiso' }, '2026-12-09 12:00', `
      ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};`],
-  ['Cancelación: la administración tampoco cancela con una acreditación por vencer (P201)', { codigo: 'cancelacion_sin_permiso' }, '2026-10-14 12:00', `
+  ['Cancelación: la administración tampoco cancela con una acreditación por vencer (P201)', { codigo: 'cancelacion_sin_permiso' }, '2026-12-09 12:00', `
      ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_POR_VENCER};`],
-  ['Cancelación: el directivo no cancela una vencida (las mismas reglas que el instructor)', { codigo: 'cancelacion_no_vigente' }, '2026-10-14 12:00', `
+  ['Cancelación: el directivo no cancela una vencida (las mismas reglas que el instructor)', { codigo: 'cancelacion_no_vigente' }, '2026-12-09 12:00', `
      ${PERFIL('directivo')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_NO_RENOVABLE};`],
-  ['Cancelación: el directivo no cambia una cancelación ya hecha', { codigo: 'acreditacion_ya_cancelada' }, '2026-10-14 12:00', `
+  ['Cancelación: el directivo no cambia una cancelación ya hecha', { codigo: 'acreditacion_ya_cancelada' }, '2026-12-09 12:00', `
      ${PERFIL('directivo')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Otro motivo de la prueba automática.' WHERE id = ${ACRED_CANCELADA};`],
-  ['Cancelación: un perfil sin permiso (revisión y cotejo) no cancela (P120, P27)', { codigo: 'cancelacion_sin_permiso' }, '2026-10-14 12:00', `
+  ['Cancelación: un perfil sin permiso (revisión y cotejo) no cancela (P120, P27)', { codigo: 'cancelacion_sin_permiso' }, '2026-12-09 12:00', `
      ${PERFIL('revision_cotejo')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};`],
-  ['Cancelación: el personal sin perfil declarado no cancela (P120)', { codigo: 'cancelacion_sin_permiso' }, '2026-10-14 12:00', `
+  ['Cancelación: el personal sin perfil declarado no cancela (P120)', { codigo: 'cancelacion_sin_permiso' }, '2026-12-09 12:00', `
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};`],
-  ['Cancelación: la persona solicitante no cancela, aunque declare un perfil (P120)', { codigo: 'cancelacion_sin_permiso' }, '2026-10-14 12:00', `
+  ['Cancelación: la persona solicitante no cancela, aunque declare un perfil (P120)', { codigo: 'cancelacion_sin_permiso' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${PERFIL('instructor')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};`],
-  ['Cancelación sin motivo (menos de 10 caracteres) se rechaza (P120)', { codigo: 'cancelacion_sin_motivo' }, '2026-10-14 12:00', `
+  ['Cancelación sin motivo (menos de 10 caracteres) se rechaza (P120)', { codigo: 'cancelacion_sin_motivo' }, '2026-12-09 12:00', `
      ${PERFIL('instructor')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Corto', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};`],
-  ['Cancelación sin fundamento se rechaza (P120)', { codigo: 'cancelacion_sin_fundamento' }, '2026-10-14 12:00', `
+  ['Cancelación sin fundamento se rechaza (P120)', { codigo: 'cancelacion_sin_fundamento' }, '2026-12-09 12:00', `
      ${PERFIL('instructor')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '  ' WHERE id = ${ACRED_VIGENTE};`],
-  ['Cancelación de una acreditación vencida se rechaza: sólo se cancela una vigente (P120)', { codigo: 'cancelacion_no_vigente' }, '2026-10-14 12:00', `
+  ['Cancelación de una acreditación vencida se rechaza: sólo se cancela una vigente (P120)', { codigo: 'cancelacion_no_vigente' }, '2026-12-09 12:00', `
      ${PERFIL('instructor')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_NO_RENOVABLE};`],
-  ['Una cancelación no se cambia ni se deshace (P120)', { codigo: 'acreditacion_ya_cancelada' }, '2026-10-14 12:00', `
+  ['Una cancelación no se cambia ni se deshace (P120)', { codigo: 'acreditacion_ya_cancelada' }, '2026-12-09 12:00', `
      ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = NULL, cancelacion_fundamento = NULL WHERE id = ${ACRED_CANCELADA};`],
   ['La fecha y quién canceló no los escribe la cuenta del servicio (P120)', { sqlstate: '42501' }, null, `
      UPDATE apd.acreditacion SET cancelada_en = now(), cancelada_por = 'otra' WHERE id = ${ACRED_VIGENTE};`],
-  ['La ficticia cancelada: «Verificar» dice «Cancelada» con su día y sin el motivo ni el fundamento (P120)', 'ok', '2026-10-14 12:00', `DO $$ BEGIN
-     ASSERT (SELECT situacion = 'Cancelada' AND cancelada_el = '2026-10-08' FROM apd.verificacion_publica WHERE numero = (SELECT numero FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}));
+  ['La ficticia cancelada: «Verificar» dice «Cancelada» con su día y sin el motivo ni el fundamento (P120)', 'ok', '2026-12-09 12:00', `DO $$ BEGIN
+     ASSERT (SELECT situacion = 'Cancelada' AND cancelada_el = '2026-12-03' FROM apd.verificacion_publica WHERE numero = (SELECT numero FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}));
      ASSERT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'apd' AND table_name = 'verificacion_publica'
                          AND (column_name LIKE '%motivo%' OR column_name LIKE '%fundamento%' OR column_name LIKE '%por'));
      ASSERT (SELECT count(*) FROM apd.verificacion_publica WHERE situacion = 'Cancelada') = (SELECT count(*) FROM apd.acreditacion WHERE cancelada_en IS NOT NULL);
      ASSERT (SELECT cancelada_por = 'instructor.ficticio' FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}); END $$;`],
-  ['No se renueva una cancelada, aunque esté en su ventana de renovación (P120)', { codigo: 'renovacion_cancelada' }, '2026-10-14 12:00', `
+  ['No se renueva una cancelada, aunque esté en su ventana de renovación (P120)', { codigo: 'renovacion_cancelada' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}), 'poda', 'renovacion', ${ACRED_CANCELADA});`],
-  ['Una cancelada no impide una solicitud nueva (si y cuándo puede volver a pedirla lo fija la Dirección Jurídica, P120)', 'ok', '2026-10-14 12:00', `
+  ['Una cancelada no impide una solicitud nueva (si y cuándo puede volver a pedirla lo fija la Dirección Jurídica, P120)', 'ok', '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}), 'poda', 'nueva', 'preparatoria');`],
-  ['Una poda cancelada no sirve de requisito para la de dictaminador (P120)', { codigo: 'sin_poda_vigente' }, '2026-10-14 12:00', `
+  ['Una poda cancelada no sirve de requisito para la de dictaminador (P120)', { codigo: 'sin_poda_vigente' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}), 'dictaminador', 'nueva', 'licenciatura');`],
-  ['Una cancelada corta la cuenta de los dos años de poda para pedir la de dictaminador (P120, sesión del 23/10)', 'ok', '2026-10-14 12:00', `
-     CREATE TEMP TABLE p AS SELECT solicitante_id AS id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2025-05-18' ORDER BY numero LIMIT 1;
-     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT id FROM p)) = '2024-05-18'; END $$;
+  ['Una cancelada corta la cuenta de los dos años de poda para pedir la de dictaminador (P120, sesión del 23/10)', 'ok', '2026-12-09 12:00', `
+     CREATE TEMP TABLE p AS SELECT solicitante_id AS id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2025-07-13' ORDER BY numero LIMIT 1;
+     DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT id FROM p)) = '2024-07-13'; END $$;
      -- La del 18/05/2025 se cancela mientras estaba vigente (01/06/2025); la de 2026 sigue vigente
-     SELECT set_config('apd.ahora_simulado', '2025-06-01 10:00-06', true); ${PERFIL('instructor')}
+     SELECT set_config('apd.ahora_simulado', '2025-07-27 10:00-06', true); ${PERFIL('instructor')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]'
-      WHERE solicitante_id = (SELECT id FROM p) AND emitida_en = '2025-05-18';
-     SELECT set_config('apd.ahora_simulado', '2026-10-14 12:00-06', true);
+      WHERE solicitante_id = (SELECT id FROM p) AND emitida_en = '2025-07-13';
+     SELECT set_config('apd.ahora_simulado', '2026-12-09 12:00-06', true);
      DO $$ BEGIN
        ASSERT apd.poda_vigente((SELECT id FROM p));
-       ASSERT apd.poda_continua_desde((SELECT id FROM p)) = '2026-05-18';
-       ASSERT apd.poda_continua_desde((SELECT id FROM p), '2025-05-20') = '2024-05-18'; END $$;`],
-  ['Con una cancelada en la cadena, la de dictaminador no se pide hasta juntar dos años después de ella (P120, sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-10-14 12:00', `
-     CREATE TEMP TABLE p AS SELECT solicitante_id AS id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2026-06-01' ORDER BY numero LIMIT 1;
-     SELECT set_config('apd.ahora_simulado', '2025-07-01 10:00-06', true); ${PERFIL('instructor')}
+       ASSERT apd.poda_continua_desde((SELECT id FROM p)) = '2026-07-13';
+       ASSERT apd.poda_continua_desde((SELECT id FROM p), '2025-07-15') = '2024-07-13'; END $$;`],
+  ['Con una cancelada en la cadena, la de dictaminador no se pide hasta juntar dos años después de ella (P120, sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-12-09 12:00', `
+     CREATE TEMP TABLE p AS SELECT solicitante_id AS id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2026-07-27' ORDER BY numero LIMIT 1;
+     SELECT set_config('apd.ahora_simulado', '2025-08-26 10:00-06', true); ${PERFIL('instructor')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]'
-      WHERE solicitante_id = (SELECT id FROM p) AND emitida_en = '2025-06-01';
-     SELECT set_config('apd.ahora_simulado', '2026-10-14 12:00-06', true); ${COMO('solicitante', 'persona@ejemplo.local')}
+      WHERE solicitante_id = (SELECT id FROM p) AND emitida_en = '2025-07-27';
+     SELECT set_config('apd.ahora_simulado', '2026-12-09 12:00-06', true); ${COMO('solicitante', 'persona@ejemplo.local')}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios) VALUES ((SELECT id FROM p), 'dictaminador', 'nueva', 'licenciatura');`],
-  ['La cancelación cierra la renovación que estaba en trámite, con el motivo (P120)', 'ok', '2026-10-14 12:00', `
+  ['La cancelación cierra la renovación que estaba en trámite, con el motivo (P120)', 'ok', '2026-12-09 12:00', `
      ${PERFIL('instructor')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_POR_VENCER};
      DO $$ BEGIN
        ASSERT (SELECT bool_and(estado = 'cancelada' AND motivo_cierre LIKE '%que se renovaba fue cancelada.') FROM apd.solicitud WHERE acreditacion_anterior_id = ${ACRED_POR_VENCER});
        ASSERT EXISTS (SELECT 1 FROM apd.solicitud WHERE acreditacion_anterior_id = ${ACRED_POR_VENCER}); END $$;`],
-  ['No se emite la renovación aprobada de una acreditación que se canceló (P120)', { codigo: 'renovacion_de_cancelada' }, '2026-10-14 12:00', `
+  ['No se emite la renovación aprobada de una acreditación que se canceló (P120)', { codigo: 'renovacion_de_cancelada' }, '2026-12-09 12:00', `
      SET LOCAL session_replication_role = replica;
      UPDATE apd.solicitud SET estado = 'aprobada' WHERE id = (SELECT id FROM apd.solicitud WHERE modalidad = 'renovacion' AND estado = 'lista_para_curso' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1);
      UPDATE apd.acreditacion SET cancelada_en = now(), cancelada_por = 'x', cancelacion_motivo = 'Motivo de la prueba.', cancelacion_fundamento = 'x'
@@ -1736,64 +1736,64 @@ const casos = [
      SET LOCAL session_replication_role = origin;
      INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id)
      SELECT solicitante_id, 'dictaminador', id FROM apd.solicitud WHERE modalidad = 'renovacion' AND estado = 'aprobada' AND tipo_acreditacion = 'dictaminador';`, 'admin'],
-  ['Una acreditación cancelada no se entrega (P120)', { codigo: 'entrega_de_cancelada' }, '2026-10-14 12:00', `
+  ['Una acreditación cancelada no se entrega (P120)', { codigo: 'entrega_de_cancelada' }, '2026-12-09 12:00', `
      CREATE TEMP TABLE a AS SELECT id FROM apd.acreditacion WHERE origen = 'sistema' AND entregada_en IS NULL ORDER BY numero LIMIT 1;
      ${PERFIL('instructor')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = (SELECT id FROM a);
      ${FOTO_DOC(`(SELECT solicitud_id FROM apd.acreditacion WHERE id = (SELECT id FROM a))`)}
-     UPDATE apd.acreditacion SET entregada_en = '2026-10-14' WHERE id = (SELECT id FROM a);`],
+     UPDATE apd.acreditacion SET entregada_en = '2026-12-09' WHERE id = (SELECT id FROM a);`],
   ['La ficticia cancelada por el directivo: la base anotó su cuenta (directivo.ficticio) y la bitácora, con su perfil (P201)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT count(*) FROM apd.acreditacion WHERE cancelada_por = 'directivo.ficticio' AND cancelada_en IS NOT NULL) = 1;
      ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cancelacion' AND usuario = 'directivo.ficticio'); END $$;`],
   // Directivo y grupos (respuesta de Liber del 26/10/2026): los consulta, sin crearlos, cambiarlos, confirmarlos ni inscribir
-  ['Directivo: no crea un grupo (sólo lectura)', { codigo: 'grupos_solo_lectura' }, '2026-10-14 10:00', `
+  ['Directivo: no crea un grupo (sólo lectura)', { codigo: 'grupos_solo_lectura' }, '2026-12-09 10:00', `
      ${PERFIL('directivo')}
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion) VALUES ('poda', 'nueva', 'combinado');`],
-  ['Directivo: no cambia la semana de un grupo (sólo lectura)', { codigo: 'grupos_solo_lectura' }, '2026-10-14 10:00', `
+  ['Directivo: no cambia la semana de un grupo (sólo lectura)', { codigo: 'grupos_solo_lectura' }, '2026-12-09 10:00', `
      ${PERFIL('directivo')}
-     UPDATE apd.grupo SET fecha_inicio = '2026-11-02' WHERE id = ${GRUPO_INTEGRACION};`],
-  ['Directivo: no confirma un grupo (sólo lectura)', { codigo: 'grupos_solo_lectura' }, '2026-10-14 10:00', `
+     UPDATE apd.grupo SET fecha_inicio = '2026-12-28' WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Directivo: no confirma un grupo (sólo lectura)', { codigo: 'grupos_solo_lectura' }, '2026-12-09 10:00', `
      ${PERFIL('directivo')}
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${GRUPO_INTEGRACION};`],
-  ['Directivo: no inscribe ni da de baja (sólo lectura)', { codigo: 'grupos_solo_lectura' }, '2026-10-14 10:00', `
+  ['Directivo: no inscribe ni da de baja (sólo lectura)', { codigo: 'grupos_solo_lectura' }, '2026-12-09 10:00', `
      ${PERFIL('directivo')}
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT solicitud_id, ${GRUPO_INTEGRACION}
        FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;`],
   ['Directivo: sí lee los grupos, sus inscripciones y la bandeja', 'ok', null, `
      ${PERFIL('directivo')}
      DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.grupo) > 0 AND (SELECT count(*) FROM apd.inscripcion) > 0 AND (SELECT count(*) FROM apd.bandeja_demanda) > 0; END $$;`],
-  ['Los grupos siguen abiertos para quien los arma (revisión y cotejo): el candado es sólo del directivo', 'ok', '2026-10-14 10:00', `
+  ['Los grupos siguen abiertos para quien los arma (revisión y cotejo): el candado es sólo del directivo', 'ok', '2026-12-09 10:00', `
      ${PERFIL('revision_cotejo')}
-     UPDATE apd.grupo SET fecha_inicio = '2026-11-02' WHERE id = ${GRUPO_INTEGRACION};`],
+     UPDATE apd.grupo SET fecha_inicio = '2026-12-28' WHERE id = ${GRUPO_INTEGRACION};`],
   ['Parámetro perfiles_grupos_solo_lectura = directivo', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'perfiles_grupos_solo_lectura') = 'directivo'; END $$;`],
   ['Pueden cancelar los perfiles instructor y directivo (parámetro editable, P120, P201)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'perfiles_cancelan_acreditacion') = 'instructor,directivo'; END $$;`],
 
   // ── Reposición de la credencial (P140, sesión de trabajo del 23/10/2026) ──
-  ['Reposición: la persona pide la de su credencial vigente con el acta; la base pone el estado, el nombre del acta y la bitácora (P140)', 'ok', '2026-10-14 12:00', `
+  ['Reposición: la persona pide la de su credencial vigente con el acta; la base pone el estado, el nombre del acta y la bitácora (P140)', 'ok', '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${B0}
      ${REPOSICION(ACRED_VIGENTE)}
      DO $$ BEGIN
-       ASSERT (SELECT estado = 'solicitada' AND acta_nombre_archivo LIKE 'ACTA DE PERDIDA O ROBO\\_%.pdf' AND solicitada_en = '2026-10-14 12:00-06' AND revisada_por IS NULL
+       ASSERT (SELECT estado = 'solicitada' AND acta_nombre_archivo LIKE 'ACTA DE PERDIDA O ROBO\\_%.pdf' AND solicitada_en = '2026-12-09 12:00-06' AND revisada_por IS NULL
                  FROM apd.reposicion WHERE acreditacion_id = ${ACRED_VIGENTE});
        ASSERT (SELECT count(*) FROM apd.bitacora) = (SELECT n FROM b0) + 1; END $$;`],
-  ['Reposición: el personal no la pide por la persona (P140)', { codigo: 'reposicion_de_la_persona' }, '2026-10-14 12:00', REPOSICION(ACRED_VIGENTE)],
-  ['Reposición de la credencial de una acreditación cancelada se rechaza (P140)', { codigo: 'reposicion_no_vigente' }, '2026-10-14 12:00', `
+  ['Reposición: el personal no la pide por la persona (P140)', { codigo: 'reposicion_de_la_persona' }, '2026-12-09 12:00', REPOSICION(ACRED_VIGENTE)],
+  ['Reposición de la credencial de una acreditación cancelada se rechaza (P140)', { codigo: 'reposicion_no_vigente' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${REPOSICION(ACRED_CANCELADA)}`],
-  ['Reposición de una credencial del sistema que todavía no se entrega se rechaza (P140)', { codigo: 'reposicion_sin_entrega' }, '2026-10-14 12:00', `
+  ['Reposición de una credencial del sistema que todavía no se entrega se rechaza (P140)', { codigo: 'reposicion_sin_entrega' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${REPOSICION(`(SELECT id FROM apd.acreditacion WHERE origen = 'sistema' AND entregada_en IS NULL ORDER BY numero LIMIT 1)`)}`],
-  ['Reposición: una sola abierta por credencial (P140)', { codigo: 'reposicion_en_curso' }, '2026-10-14 12:00', `
+  ['Reposición: una sola abierta por credencial (P140)', { codigo: 'reposicion_en_curso' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${REPOSICION(REPOS('solicitada'))}`],
-  ['Reposición: un acta de más de 5 MB se rechaza (P140)', { codigo: 'archivo_grande' }, '2026-10-14 12:00', `
+  ['Reposición: un acta de más de 5 MB se rechaza (P140)', { codigo: 'archivo_grande' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${REPOSICION(ACRED_VIGENTE, 5242881)}`],
-  ['Reposición: el personal acepta el acta y se fija la cuota vigente; un cambio de cuota posterior no la altera (P140)', 'ok', '2026-10-14 12:00', `
+  ['Reposición: el personal acepta el acta y se fija la cuota vigente; un cambio de cuota posterior no la altera (P140)', 'ok', '2026-12-09 12:00', `
      ${PERFIL('revision_cotejo')}
      CREATE TEMP TABLE a AS SELECT ${REPOS('solicitada')} AS id;
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = (SELECT id FROM a);
-     UPDATE apd.cuota SET monto = 95.00, vigente_desde = '2026-10-14', fundamento = 'Publicación de prueba.' WHERE clave = 'reposicion_credencial';
+     UPDATE apd.cuota SET monto = 95.00, vigente_desde = '2026-12-09', fundamento = 'Publicación de prueba.' WHERE clave = 'reposicion_credencial';
      DO $$ BEGIN
-       ASSERT (SELECT pago_monto = 88.00 AND revisada_por = 'prueba.automatica' AND revisada_en = '2026-10-14 12:00-06' FROM apd.reposicion WHERE acreditacion_id = (SELECT id FROM a));
+       ASSERT (SELECT pago_monto = 88.00 AND revisada_por = 'prueba.automatica' AND revisada_en = '2026-12-09 12:00-06' FROM apd.reposicion WHERE acreditacion_id = (SELECT id FROM a));
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_monto' AND entidad = 'cuota' AND detalle LIKE '88.00 → 95.00%'); END $$;`],
   // Restricciones de la tabla, aun sin disparadores (auditoría del 12/12/2026, A1-02): la última defensa si una regla falla
   ['A1-02 · Reposición: el acta sólo como PDF, JPG o PNG (reposicion_mime_ck)', { sqlstate: '23514' }, null, `
@@ -1829,12 +1829,12 @@ const casos = [
   ['A1-02 · Cancelación sin motivo ni fundamento se rechaza (acreditacion_cancelacion_ck)', { sqlstate: '23514' }, null, `
      SET LOCAL session_replication_role = replica;
      UPDATE apd.acreditacion SET cancelada_en = now(), cancelada_por = 'prueba.automatica' WHERE id = ${ACRED_VIGENTE};`, 'admin'],
-  ['Reposición: la persona no revisa su propia acta (P140)', { codigo: 'reposicion_de_personal' }, '2026-10-14 12:00', `
+  ['Reposición: la persona no revisa su propia acta (P140)', { codigo: 'reposicion_de_personal' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('solicitada'))}
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
-  ['Reposición: observar el acta sin decir qué corregir se rechaza (P140)', { codigo: 'observaciones_vacias' }, '2026-10-14 12:00', `
+  ['Reposición: observar el acta sin decir qué corregir se rechaza (P140)', { codigo: 'observaciones_vacias' }, '2026-12-09 12:00', `
      UPDATE apd.reposicion SET estado = 'con_observaciones', observacion = 'Corrige' WHERE acreditacion_id = ${REPOS('solicitada')};`],
-  ['Reposición: con observaciones, la persona carga otra acta y vuelve a revisión; la bitácora conserva la anterior (P140)', 'ok', '2026-10-14 12:00', `
+  ['Reposición: con observaciones, la persona carga otra acta y vuelve a revisión; la bitácora conserva la anterior (P140)', 'ok', '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('con_observaciones'))}
      CREATE TEMP TABLE antes AS SELECT acta_archivo_clave FROM apd.reposicion WHERE estado = 'con_observaciones';
      UPDATE apd.reposicion SET estado = 'solicitada', motivo = 'robo', acta_archivo_clave = 'prueba/acta-corregida.pdf', acta_nombre_original = 'acta2.pdf', acta_sha256 = repeat('e', 64)
@@ -1842,47 +1842,47 @@ const casos = [
      DO $$ BEGIN
        ASSERT (SELECT observacion = '' FROM apd.reposicion WHERE acta_archivo_clave = 'prueba/acta-corregida.pdf');
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'reposicion' AND detalle LIKE '%con_observaciones → solicitada%en lugar de ' || (SELECT acta_archivo_clave FROM antes) || '%'); END $$;`],
-  ['Reposición: volver a revisión sin cargar otra acta se rechaza (P140)', { codigo: 'acta_sin_cambio' }, '2026-10-14 12:00', `
+  ['Reposición: volver a revisión sin cargar otra acta se rechaza (P140)', { codigo: 'acta_sin_cambio' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('con_observaciones'))}
      UPDATE apd.reposicion SET estado = 'solicitada' WHERE estado = 'con_observaciones';`],
-  ['Reposición: el acta no se cambia si no tiene observaciones (P140)', { codigo: 'acta_fuera_de_turno' }, '2026-10-14 12:00', `
+  ['Reposición: el acta no se cambia si no tiene observaciones (P140)', { codigo: 'acta_fuera_de_turno' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('solicitada'))}
      UPDATE apd.reposicion SET acta_archivo_clave = 'prueba/otra.pdf' WHERE acreditacion_id = ${REPOS('solicitada')};`],
-  ['Reposición: credencial repuesta con la factura; la acreditación conserva número, emisión y vigencia (P140)', 'ok', '2026-10-14 12:00', `
+  ['Reposición: credencial repuesta con la factura; la acreditación conserva número, emisión y vigencia (P140)', 'ok', '2026-12-09 12:00', `
      CREATE TEMP TABLE a0 AS SELECT a.* FROM apd.acreditacion a WHERE id = ${REPOS('acta_aceptada')};
      CREATE TEMP TABLE n0 AS SELECT count(*) AS n FROM apd.acreditacion;
      UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'ejem760707ab1', factura_razon_social = ' PERSONA EJEMPLO ',
        factura_folio_fiscal = 'abcdef01-2345-4678-9abc-def012345678' WHERE estado = 'acta_aceptada';
      DO $$ BEGIN
-       ASSERT (SELECT repuesta_en = '2026-10-14' AND repuesta_por = 'prueba.automatica' AND factura_rfc = 'EJEM760707AB1' AND factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF012345678'
+       ASSERT (SELECT repuesta_en = '2026-12-09' AND repuesta_por = 'prueba.automatica' AND factura_rfc = 'EJEM760707AB1' AND factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF012345678'
                  FROM apd.reposicion WHERE acreditacion_id = (SELECT id FROM a0) AND estado = 'repuesta');
        ASSERT (SELECT (a.numero, a.emitida_en, a.vence_en, a.entregada_en, a.solicitud_id) IS NOT DISTINCT FROM (a0.numero, a0.emitida_en, a0.vence_en, a0.entregada_en, a0.solicitud_id)
                  FROM apd.acreditacion a, a0 WHERE a.id = a0.id);
        ASSERT (SELECT count(*) FROM apd.acreditacion) = (SELECT n FROM n0);
        ASSERT apd.estado_acreditacion((SELECT id FROM a0)) = 'vigente';
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'reposicion' AND entidad_id = (SELECT id FROM a0)::text AND detalle LIKE '%mismo número y vigencia'); END $$;`],
-  ['Reposición: sin los datos de la factura no se marca repuesta (P140)', { codigo: 'sin_factura' }, '2026-10-14 12:00', `
+  ['Reposición: sin los datos de la factura no se marca repuesta (P140)', { codigo: 'sin_factura' }, '2026-12-09 12:00', `
      UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1' WHERE estado = 'acta_aceptada';`],
-  ['Reposición: el folio fiscal de una solicitud no se repite en una reposición (P140)', { codigo: 'folio_fiscal_repetido' }, '2026-10-14 12:00', `
+  ['Reposición: el folio fiscal de una solicitud no se repite en una reposición (P140)', { codigo: 'folio_fiscal_repetido' }, '2026-12-09 12:00', `
      UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
        factura_folio_fiscal = (SELECT folio_fiscal FROM apd.factura ORDER BY folio_fiscal LIMIT 1) WHERE estado = 'acta_aceptada';`],
-  ['Reposición: la factura no se captura antes de aceptar el acta (P140)', { codigo: 'factura_fuera_de_turno' }, '2026-10-14 12:00', `
+  ['Reposición: la factura no se captura antes de aceptar el acta (P140)', { codigo: 'factura_fuera_de_turno' }, '2026-12-09 12:00', `
      UPDATE apd.reposicion SET factura_rfc = 'EJEM760707AB1' WHERE acreditacion_id = ${REPOS('solicitada')};`],
-  ['Reposición: del acta en revisión no se pasa directo a repuesta (P140)', { codigo: 'transicion_reposicion' }, '2026-10-14 12:00', `
+  ['Reposición: del acta en revisión no se pasa directo a repuesta (P140)', { codigo: 'transicion_reposicion' }, '2026-12-09 12:00', `
      UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
        factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF012345678' WHERE acreditacion_id = ${REPOS('solicitada')};`],
-  ['Reposición: una repuesta ya no cambia de estado (P140)', { codigo: 'transicion_reposicion' }, '2026-10-14 12:00', `
+  ['Reposición: una repuesta ya no cambia de estado (P140)', { codigo: 'transicion_reposicion' }, '2026-12-09 12:00', `
      UPDATE apd.reposicion SET estado = 'cancelada', observacion = 'Motivo de la prueba.' WHERE estado = 'repuesta';`],
-  ['Reposición: cancelarla sin decir por qué se rechaza (P140)', { codigo: 'reposicion_sin_motivo' }, '2026-10-14 12:00', `
+  ['Reposición: cancelarla sin decir por qué se rechaza (P140)', { codigo: 'reposicion_sin_motivo' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('solicitada'))}
      UPDATE apd.reposicion SET estado = 'cancelada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   // Auditoría 2026-12-12, bloque 4: pertenencia (P170), folio fiscal en los dos sentidos (E2-01), perfil directivo (E1-02)
-  ['Pertenencia: la persona no pide la reposición de la credencial de otra (P170)', { codigo: 'no_es_de_la_persona' }, '2026-10-14 12:00', `
+  ['Pertenencia: la persona no pide la reposición de la credencial de otra (P170)', { codigo: 'no_es_de_la_persona' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
      ${REPOSICION(ACRED_VIGENTE).replace(DUENA(ACRED_VIGENTE), `SELECT set_config('apd.solicitante_id', (SELECT id::text FROM apd.solicitante WHERE id <> ${PERSONA_VIGENTE} ORDER BY curp LIMIT 1), true);`)}`],
-  ['Pertenencia: sin el id de su cuenta en el contexto, la persona no pide la reposición (P170)', { codigo: 'no_es_de_la_persona' }, '2026-10-14 12:00', `
+  ['Pertenencia: sin el id de su cuenta en el contexto, la persona no pide la reposición (P170)', { codigo: 'no_es_de_la_persona' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${REPOSICION(ACRED_VIGENTE).replace(DUENA(ACRED_VIGENTE), '')}`],
-  ['Pertenencia: la persona no cancela la reposición de otra (P170)', { codigo: 'no_es_de_la_persona' }, '2026-10-14 12:00', `
+  ['Pertenencia: la persona no cancela la reposición de otra (P170)', { codigo: 'no_es_de_la_persona' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
      SELECT set_config('apd.solicitante_id', (SELECT id::text FROM apd.solicitante WHERE id <> (SELECT solicitante_id FROM apd.acreditacion WHERE id = ${REPOS('solicitada')}) ORDER BY curp LIMIT 1), true);
      UPDATE apd.reposicion SET estado = 'cancelada', observacion = 'Ya no la necesito.' WHERE acreditacion_id = ${REPOS('solicitada')};`],
@@ -1890,18 +1890,18 @@ const casos = [
      SELECT set_config('apd.usuario_tipo', 'solicitante', true),
             set_config('apd.solicitante_id', (SELECT id::text FROM apd.solicitante WHERE id <> (SELECT solicitante_id FROM apd.solicitud WHERE id = ${BORRADOR}) ORDER BY curp LIMIT 1), true);
      UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE id = ${BORRADOR};`],
-  ['Folio fiscal: una solicitud no repite el de una reposición (E2-01)', { codigo: 'folio_fiscal_repetido' }, '2026-10-14 12:00', `
+  ['Folio fiscal: una solicitud no repite el de una reposición (E2-01)', { codigo: 'folio_fiscal_repetido' }, '2026-12-09 12:00', `
      UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
        factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF0123456AA' WHERE estado = 'acta_aceptada';
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { folio: 'ABCDEF01-2345-4678-9ABC-DEF0123456AA' })}`],
-  ['Reposición: el perfil directivo no revisa el acta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-10-14 12:00', `
+  ['Reposición: el perfil directivo no revisa el acta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-12-09 12:00', `
      ${PERFIL('directivo')}
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
-  ['Reposición: el perfil directivo no entrega la credencial repuesta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-10-14 12:00', `
+  ['Reposición: el perfil directivo no entrega la credencial repuesta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-12-09 12:00', `
      ${PERFIL('directivo')}
      UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
        factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF0123456BB' WHERE estado = 'acta_aceptada';`],
-  ['Reposición: el perfil de revisión y cotejo sí revisa el acta (E1-02)', 'ok', '2026-10-14 12:00', `
+  ['Reposición: el perfil de revisión y cotejo sí revisa el acta (E1-02)', 'ok', '2026-12-09 12:00', `
      ${PERFIL('revision_cotejo')}
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   // E1-01 y configuración (13/12/2026): los que deciden permisos y el bloqueo de la cuenta son del nivel C: nadie los
@@ -1930,7 +1930,7 @@ const casos = [
   ['Configuración, nivel A: sin motivo no se cambia', { codigo: 'parametro_sin_motivo' }, null, `
      ${PERFIL('administracion')}
      UPDATE apd.parametro SET valor = 'Aula de prueba' WHERE clave = 'curso_lugar';`],
-  ['Configuración, nivel A: capacitación cambia el lugar del examen, con motivo, y queda quién y por qué', 'ok', '2026-10-14 10:00', `
+  ['Configuración, nivel A: capacitación cambia el lugar del examen, con motivo, y queda quién y por qué', 'ok', '2026-12-09 10:00', `
      ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Obra en el salón', true);
      UPDATE apd.parametro SET valor = 'Aula de prueba' WHERE clave = 'examen_lugar';
      DO $$ BEGIN ASSERT (SELECT actualizado_por = 'prueba.automatica' FROM apd.parametro WHERE clave = 'examen_lugar');
@@ -1975,7 +1975,7 @@ const casos = [
   ['Ajuste: el cupo no pasa del máximo del curso más 4', { codigo: 'cupo_fuera_de_rango' }, null, `
      ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
      UPDATE apd.grupo SET cupo_maximo = 30 WHERE id = ${GRUPO_INTEGRACION};`],
-  ['Ajuste: el cupo no baja de las personas ya inscritas', { codigo: 'cupo_fuera_de_rango' }, '2026-10-20 10:00', `
+  ['Ajuste: el cupo no baja de las personas ya inscritas', { codigo: 'cupo_fuera_de_rango' }, '2026-12-15 10:00', `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 6;
      ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
@@ -1998,7 +1998,7 @@ const casos = [
   ['Ajuste: el cupo mínimo sigue sin cambiar', { codigo: 'campo_inmutable' }, null, `
      ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
      UPDATE apd.grupo SET cupo_minimo = 3 WHERE id = ${GRUPO_INTEGRACION};`, 'postgres'],
-  ['Ajuste: con el cupo bajado a 5 el grupo se llena; al subirlo a 6, con motivo, recibe a una persona más', 'ok', '2026-10-20 10:00', `
+  ['Ajuste: con el cupo bajado a 5 el grupo se llena; al subirlo a 6, con motivo, recibe a una persona más', 'ok', '2026-12-15 10:00', `
      ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
      UPDATE apd.grupo SET cupo_maximo = 5 WHERE id = ${GRUPO_INTEGRACION};
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
@@ -2008,7 +2008,7 @@ const casos = [
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
      DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.inscripcion WHERE grupo_id = ${GRUPO_INTEGRACION} AND activa) = 6; END $$;`],
-  ['Ajuste: con el cupo en 5 y el grupo lleno, la sexta persona no entra', { codigo: 'cupo_maximo' }, '2026-10-20 10:00', `
+  ['Ajuste: con el cupo en 5 y el grupo lleno, la sexta persona no entra', { codigo: 'cupo_maximo' }, '2026-12-15 10:00', `
      ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
      UPDATE apd.grupo SET cupo_maximo = 5 WHERE id = ${GRUPO_INTEGRACION};
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
@@ -2040,12 +2040,12 @@ const casos = [
   ['Ajuste: un grupo nuevo nace con la hora del examen general (vacía)', 'ok', null, `
      INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, examen_hora) VALUES ('00000000-0000-4000-a000-000000000011', 'poda', 'nueva', 'combinado', '12:00');
      DO $$ BEGIN ASSERT (SELECT examen_hora IS NULL FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000011'); END $$;`],
-  ['Reposición: el motivo (pérdida o robo) sólo cambia al corregir el acta (P140)', { codigo: 'campo_inmutable' }, '2026-10-14 12:00', `
+  ['Reposición: el motivo (pérdida o robo) sólo cambia al corregir el acta (P140)', { codigo: 'campo_inmutable' }, '2026-12-09 12:00', `
      UPDATE apd.reposicion SET motivo = 'robo' WHERE acreditacion_id = ${REPOS('solicitada')};`],
-  ['Reposición: la acreditación y la fecha de la solicitud no las escribe la cuenta del servicio (P140)', { sqlstate: '42501' }, '2026-10-14 12:00', `
+  ['Reposición: la acreditación y la fecha de la solicitud no las escribe la cuenta del servicio (P140)', { sqlstate: '42501' }, '2026-12-09 12:00', `
      UPDATE apd.reposicion SET acreditacion_id = ${ACRED_VIGENTE}, solicitada_en = now() WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: nadie la borra (P140)', { sqlstate: '42501' }, null, `DELETE FROM apd.reposicion;`],
-  ['Cancelar la acreditación cancela la reposición abierta de su credencial (P120, P140)', 'ok', '2026-10-14 12:00', `
+  ['Cancelar la acreditación cancela la reposición abierta de su credencial (P120, P140)', 'ok', '2026-12-09 12:00', `
      CREATE TEMP TABLE a AS SELECT ${REPOS('acta_aceptada')} AS id;
      ${PERFIL('instructor')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = (SELECT id FROM a);
@@ -2056,7 +2056,7 @@ const casos = [
   ['Cuota de reposición: un monto sin la publicación que lo fija se rechaza (P140)', { sqlstate: '23514' }, null, `
      UPDATE apd.cuota SET monto = 90, fundamento = NULL WHERE clave = 'reposicion_credencial';`],
   ['Cuota de reposición: monto ficticio de $88.00 con su publicación, su fecha y la marca de confirmarlo con Finanzas (P140)', 'ok', null, `DO $$ BEGIN
-     ASSERT (SELECT monto = 88.00 AND vigente_desde = '2026-07-01' AND fundamento LIKE '%No. 1548 del 14/02/2025%[pendiente P140%Finanzas]%' FROM apd.cuota WHERE clave = 'reposicion_credencial');
+     ASSERT (SELECT monto = 88.00 AND vigente_desde = '2026-08-26' AND fundamento LIKE '%No. 1548 del 14/02/2025%[pendiente P140%Finanzas]%' FROM apd.cuota WHERE clave = 'reposicion_credencial');
      ASSERT (SELECT array_agg(estado ORDER BY estado) FROM apd.reposicion) = ARRAY['acta_aceptada', 'con_observaciones', 'repuesta', 'solicitada']; END $$;`],
 
   // ── Ajustes del equipo, 25/10/2026 ──
@@ -2071,7 +2071,7 @@ const casos = [
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, organizacion_id)
      SELECT 'dictaminador', 'nueva', 'especifico', id FROM apd.organizacion WHERE clave IN ('cfe', 'sedema_dgcorenadr', 'coyoacan');
      DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.grupo WHERE tipo_acreditacion = 'dictaminador' AND integracion = 'especifico') = 3; END $$;`],
-  ['Grupo propio: una empresa sigue entrando a un grupo combinado (ajustes del equipo, 25/10/2026)', 'ok', '2026-10-20 10:00', `
+  ['Grupo propio: una empresa sigue entrando a un grupo combinado (ajustes del equipo, 25/10/2026)', 'ok', '2026-12-15 10:00', `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda
       WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' AND organizacion_tipo = 'privada' ORDER BY folio LIMIT 1;
@@ -2089,19 +2089,19 @@ const casos = [
   ['Capacitación: un instructor tampoco se asigna un grupo', { codigo: 'instructor_sin_permiso' }, null, `
      ${PERFIL('instructor')}
      UPDATE apd.grupo SET instructor = 'instructor.ficticio' WHERE id = ${GRUPO_INTEGRACION};`],
-  ['Capacitación: cotejo elige la semana, pero no confirma el grupo', { codigo: 'confirmacion_sin_permiso' }, '2026-10-20 10:00', `
+  ['Capacitación: cotejo elige la semana, pero no confirma el grupo', { codigo: 'confirmacion_sin_permiso' }, '2026-12-15 10:00', `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
      ${PERFIL('revision_cotejo')}
-     UPDATE apd.grupo SET fecha_inicio = '2026-11-02', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
+     UPDATE apd.grupo SET fecha_inicio = '2026-12-28', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
      ${PERFIL('capacitacion')}
      UPDATE apd.grupo SET instructor = 'instructor.ficticio' WHERE id = ${GRUPO_INTEGRACION};
      ${PERFIL('revision_cotejo')}
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${GRUPO_INTEGRACION};`],
-  ['Capacitación: asigna la persona instructora y confirma el grupo; las dos cosas quedan en la bitácora a su nombre', 'ok', '2026-10-20 10:00', `
+  ['Capacitación: asigna la persona instructora y confirma el grupo; las dos cosas quedan en la bitácora a su nombre', 'ok', '2026-12-15 10:00', `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
-     UPDATE apd.grupo SET fecha_inicio = '2026-11-02', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
+     UPDATE apd.grupo SET fecha_inicio = '2026-12-28', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
      ${PERFIL('capacitacion')} ${B0}
      UPDATE apd.grupo SET instructor = 'instructor2.ficticio' WHERE id = ${GRUPO_INTEGRACION};
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${GRUPO_INTEGRACION};
@@ -2111,11 +2111,11 @@ const casos = [
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_instructor' AND usuario = 'prueba.automatica' AND detalle = 'sin instructor → instructor2.ficticio');
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'estado' AND entidad = 'grupo' AND usuario = 'prueba.automatica' AND detalle LIKE 'en_integracion → confirmado%');
      END $$;`],
-  ['Capacitación: la Dirección (administración), que ya podía hacerlo todo, también asigna y confirma', 'ok', '2026-10-20 10:00', `
+  ['Capacitación: la Dirección (administración), que ya podía hacerlo todo, también asigna y confirma', 'ok', '2026-12-15 10:00', `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
      ${PERFIL('administracion')}
-     UPDATE apd.grupo SET instructor = 'instructor.ficticio', fecha_inicio = '2026-11-02', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
+     UPDATE apd.grupo SET instructor = 'instructor.ficticio', fecha_inicio = '2026-12-28', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${GRUPO_INTEGRACION};`],
   ['Capacitación: cotejo no cambia la persona instructora durante el curso', { codigo: 'instructor_sin_permiso' }, null, `
      ${PERFIL('revision_cotejo')}
@@ -2133,7 +2133,7 @@ const casos = [
      ASSERT (SELECT apd.correcciones_usadas(id) FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'poda' ORDER BY folio LIMIT 1) = 1;
      ASSERT EXISTS (SELECT 1 FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.correcciones_usadas(id) = 2);
      ASSERT EXISTS (SELECT 1 FROM apd.solicitud WHERE estado = 'enviada' AND apd.correcciones_usadas(id) = 2); END $$;`],
-  ['Oportunidades: con observaciones en la revisión de la segunda corrección, la solicitud se cierra con su motivo y queda en la bitácora', 'ok', '2026-10-14 12:00', `
+  ['Oportunidades: con observaciones en la revisión de la segunda corrección, la solicitud se cierra con su motivo y queda en la bitácora', 'ok', '2026-12-09 12:00', `
      CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND apd.correcciones_usadas(id) = 2 ORDER BY folio LIMIT 1;
      UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Sigue sin corregirse.', revisado_por = 'prueba.automatica'
       WHERE solicitud_id = (SELECT id FROM s) AND vigente AND estado = 'pendiente';
@@ -2142,12 +2142,12 @@ const casos = [
        ASSERT (SELECT estado = 'concluida_sin_atender' AND motivo_cierre = 'Se agotaron las oportunidades de corrección' FROM apd.solicitud WHERE id = (SELECT id FROM s));
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE entidad_id = (SELECT id FROM s)::text AND accion = 'estado' AND detalle LIKE 'enviada → concluida_sin_atender%');
      END $$;`],
-  ['Oportunidades: en esa misma revisión, si todo está bien, se valida', 'ok', '2026-10-14 12:00', `
+  ['Oportunidades: en esa misma revisión, si todo está bien, se valida', 'ok', '2026-12-09 12:00', `
      CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND apd.correcciones_usadas(id) = 2 ORDER BY folio LIMIT 1;
      ${LISTA_PARA_VALIDAR('(SELECT id FROM s)')}
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES ((SELECT id FROM s), 'validada', 'prueba.automatica');
      DO $$ BEGIN ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT id FROM s)) = 'validada_en_linea'; END $$;`],
-  ['Oportunidades: con 3 oportunidades (parámetro), la misma revisión regresa la solicitud con observaciones', 'ok', '2026-10-14 12:00', `
+  ['Oportunidades: con 3 oportunidades (parámetro), la misma revisión regresa la solicitud con observaciones', 'ok', '2026-12-09 12:00', `
      ${CAMBIA('oportunidades_correccion', '3')}
      CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND apd.correcciones_usadas(id) = 2 ORDER BY folio LIMIT 1;
      UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Sigue sin corregirse.', revisado_por = 'prueba.automatica'
@@ -2165,18 +2165,18 @@ const casos = [
        ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT id FROM s)) = 'con_observaciones';
        ASSERT apd.correcciones_usadas((SELECT id FROM s)) = (SELECT n FROM s);
      END $$;`],
-  ['Oportunidades: la persona de una solicitud cerrada así inicia otra de inmediato (ninguna regla de «una solicitud activa» lo impide)', 'ok', '2026-10-14 12:00', `
+  ['Oportunidades: la persona de una solicitud cerrada así inicia otra de inmediato (ninguna regla de «una solicitud activa» lo impide)', 'ok', '2026-12-09 12:00', `
      CREATE TEMP TABLE p AS SELECT solicitante_id AS id, (SELECT correo FROM apd.solicitante WHERE id = solicitante_id) AS correo
        FROM apd.solicitud WHERE motivo_cierre = 'Se agotaron las oportunidades de corrección' AND estado = 'concluida_sin_atender' LIMIT 1;
      SELECT set_config('apd.usuario', (SELECT correo FROM p), true), set_config('apd.usuario_tipo', 'solicitante', true);
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios) VALUES ((SELECT id FROM p), 'poda', 'nueva', 'secundaria');
      DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.solicitud WHERE solicitante_id = (SELECT id FROM p) AND estado = 'borrador') = 1; END $$;`],
   // ── Sin registro asistido (decisión de Liber del 26/10/2026): toda cuenta tiene correo y contraseña ──
-  ['Sin registro asistido: una cuenta activa sin contraseña se rechaza (solicitante_contrasena_ck)', { sqlstate: '23514' }, '2026-10-14 10:00', `
+  ['Sin registro asistido: una cuenta activa sin contraseña se rechaza (solicitante_contrasena_ck)', { sqlstate: '23514' }, '2026-12-09 10:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
      INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono)
      VALUES ('${CURP_NUEVA}', 'Caso', 'Supuesto', 'caso-sin-contrasena@ejemplo.local', '0000000098');`],
-  ['Sin registro asistido: una cuenta sin correo se rechaza (el correo es obligatorio)', { sqlstate: '23502' }, '2026-10-14 10:00', `
+  ['Sin registro asistido: una cuenta sin correo se rechaza (el correo es obligatorio)', { sqlstate: '23502' }, '2026-12-09 10:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
      INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
      VALUES ('${CURP_NUEVA}', 'Caso', 'Supuesto', NULL, '0000000098', 'x');`],

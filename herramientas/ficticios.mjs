@@ -20,7 +20,7 @@ import { CORTE } from './corte-ficticios.mjs';
 import { cfdiFicticio, folioDe } from './cfdi-ficticio.mjs';
 await import('../sitio/formkit/js/validaciones.config.js'); // la regla nombre ↔ CURP del estándar (prefijoCurp), para formar las CURP ficticias
 
-const CORTE_MIGRACION = '2026-07-01';
+const CORTE_MIGRACION = '2026-08-26';
 const sql = [];
 const emitir = (s) => sql.push(s.trim().endsWith(';') ? s : s + ';');
 const q = (v) => (v === null || v === undefined ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`);
@@ -346,7 +346,7 @@ function cerrar(s, fecha, estado, motivo, quien = COTEJO) {
 // ═════════════════════════════ EL GUION ═════════════════════════════
 
 emitir(`-- Expedientes ficticios generados por herramientas/ficticios.mjs. Corte: ${CORTE}. No se edita a mano.`);
-en('2026-07-01', '06:00');
+en('2026-08-26', '06:00');
 como('migracion-kobo', 'migracion');
 for (const [clave, o] of Object.entries(ORG)) {
   if (o.clave) continue; // del catálogo inicial
@@ -364,16 +364,16 @@ function costo(tipo, modalidad, monto, desde) {
     pago_fundamento = 'Monto ficticio de prueba, vigente desde el ${desde.split('-').reverse().join('/')}. El real lo fija la Gaceta Oficial.'
     WHERE tipo_acreditacion = ${q(tipo)} AND modalidad = ${q(modalidad)}`);
 }
-costo('poda', 'nueva', 1200, '2026-07-01');
-costo('poda', 'renovacion', 800, '2026-07-01');
-costo('dictaminador', 'nueva', 1800, '2026-07-01');
-costo('dictaminador', 'renovacion', 1000, '2026-07-01');
+costo('poda', 'nueva', 1200, '2026-08-26');
+costo('poda', 'renovacion', 800, '2026-08-26');
+costo('dictaminador', 'nueva', 1800, '2026-08-26');
+costo('dictaminador', 'renovacion', 1000, '2026-08-26');
 // Cuota de reposición de la credencial (P140, sesión de trabajo del 23/10/2026). MONTO FICTICIO: el que cita para
 // «Reposición de acreditaciones» el Aviso de la Gaceta No. 1548 del 14/02/2025 (P140); el vigente lo confirma Finanzas
-en('2026-07-01', '08:00');
+en('2026-08-26', '08:00');
 como(ADMINISTRACION, 'personal', 'administracion');
-emitir(`UPDATE apd.cuota SET monto = 88.00, vigente_desde = '2026-07-01',
-  fundamento = 'Monto ficticio de prueba, vigente desde el 01/07/2026: el que cita el Aviso de la Gaceta Oficial No. 1548 del 14/02/2025 para «Reposición de acreditaciones», por tarjeta (clave 2.5.17.1) [pendiente P140: confirmar el monto vigente con Finanzas].'
+emitir(`UPDATE apd.cuota SET monto = 88.00, vigente_desde = '2026-08-26',
+  fundamento = 'Monto ficticio de prueba, vigente desde el 26/08/2026: el que cita el Aviso de la Gaceta Oficial No. 1548 del 14/02/2025 para «Reposición de acreditaciones», por tarjeta (clave 2.5.17.1) [pendiente P140: confirmar el monto vigente con Finanzas].'
   WHERE clave = 'reposicion_credencial'`);
 
 // 1 · Grupo de poda (nueva) combinado y concluido en septiembre: aprobados, uno reprobado, uno sin derecho a examen
@@ -384,139 +384,139 @@ for (let i = 0; i < 10; i++) {
     ? persona('g1-' + i, { nombre: 'María de los Ángeles Guadalupe', primer: 'Ejemplo-Muestra', segundo: 'de la Prueba y Ficticio' })
     : i === 6 ? persona('g1-' + i, { nombre: 'Juan', primer: 'Ejemplo', segundo: 'Muestra', sexo: 'H' })
     : persona('g1-' + i);
-  alta(p, '2026-08-03');
-  const s = solicitud('g1-' + i, p, 'poda', 'nueva', { fecha: '2026-08-03', org: orgsG1[i] });
+  alta(p, '2026-09-28');
+  const s = solicitud('g1-' + i, p, 'poda', 'nueva', { fecha: '2026-09-28', org: orgsG1[i] });
   hastaLista(s, {
-    envio: '2026-08-04',
+    envio: '2026-09-29',
     observacion: i === 2 || i === 7
-      ? { fecha: '2026-08-06', requisito: i === 2 ? 'comprobante_domicilio' : 'identificacion_oficial',
+      ? { fecha: '2026-10-01', requisito: i === 2 ? 'comprobante_domicilio' : 'identificacion_oficial',
           texto: i === 2 ? 'El comprobante tiene más de tres meses de antigüedad.' : 'La identificación está vencida; carga una vigente.',
-          recarga: '2026-08-09' }
+          recarga: '2026-10-04' }
       : null,
-    validacion: '2026-08-12',
-    cita: '2026-08-18'
+    validacion: '2026-10-07',
+    cita: '2026-10-13'
   });
   g1.push(s);
 }
-const G1 = grupo('g1', 'poda', 'nueva', '2026-08-20');
-inscribir(G1, g1, '2026-08-20');
-programar(G1, '2026-08-26', '2026-09-07');
-estadoGrupo(G1, '2026-09-07', 'en_curso');
+const G1 = grupo('g1', 'poda', 'nueva', '2026-10-15');
+inscribir(G1, g1, '2026-10-15');
+programar(G1, '2026-10-21', '2026-11-02');
+estadoGrupo(G1, '2026-11-02', 'en_curso');
 // Curso de cinco días (lunes a viernes). Una persona falta dos días: 3 de 5, sin derecho a examen.
-asistencia(g1, 1, '2026-09-07');
-asistencia(g1, 2, '2026-09-08', [g1[9]]);
-asistencia(g1, 3, '2026-09-09', [g1[9]]);
-asistencia(g1, 4, '2026-09-10', [g1[4]]);
-asistencia(g1, 5, '2026-09-11');
+asistencia(g1, 1, '2026-11-02');
+asistencia(g1, 2, '2026-11-03', [g1[9]]);
+asistencia(g1, 3, '2026-11-04', [g1[9]]);
+asistencia(g1, 4, '2026-11-05', [g1[4]]);
+asistencia(g1, 5, '2026-11-06');
 // Mínimo 7.0 en poda: una aprueba justo con 7.0 y otra reprueba con 6.8
 const calificaciones = [8.5, 9.6, 7.0, 8.4, 6.8, 9.0, 8.2, 8.8, 9.2];
-for (let i = 0; i < 9; i++) examen(g1[i], '2026-09-11', calificaciones[i]);
-estadoGrupo(G1, '2026-09-12', 'concluido');
-for (const i of [0, 1, 2, 3, 5, 6, 7, 8]) emitirAcreditacion(g1[i], '2026-09-15');
-for (const i of [0, 1, 2, 5, 6, 8]) entregar(g1[i], '2026-09-22');
+for (let i = 0; i < 9; i++) examen(g1[i], '2026-11-06', calificaciones[i]);
+estadoGrupo(G1, '2026-11-07', 'concluido');
+for (const i of [0, 1, 2, 3, 5, 6, 7, 8]) emitirAcreditacion(g1[i], '2026-11-10');
+for (const i of [0, 1, 2, 5, 6, 8]) entregar(g1[i], '2026-11-17');
 
 // 2 · Padrón migrado de Kobo: renovaciones en todas las situaciones y dictaminadores
 const vigenteSola = persona('padron-vigente');          // poda vigente, sin trámite
 altaMigrada(vigenteSola);
-migrar(vigenteSola, 'poda', '2025-11-20');
+migrar(vigenteSola, 'poda', '2026-01-15');
 
 const porVencerEnviada = persona('renov-por-vencer');    // vence el 24/10: renovación enviada, por revisar
 altaMigrada(porVencerEnviada);
-const a1 = migrar(porVencerEnviada, 'poda', '2025-10-25');
+const a1 = migrar(porVencerEnviada, 'poda', '2025-12-20');
 
 const vencidaEspera = persona('renov-vencida-espera', { segundo: null }); // venció en julio: espera grupo desde el 1/09
 altaMigrada(vencidaEspera);
-const a2 = migrar(vencidaEspera, 'poda', '2025-08-01');
+const a2 = migrar(vencidaEspera, 'poda', '2025-09-26');
 
 const renovB = persona('renov-b');                       // vence el 30/10
 altaMigrada(renovB);
-const a3 = migrar(renovB, 'poda', '2025-10-31');
+const a3 = migrar(renovB, 'poda', '2025-12-26');
 
 const renovC = persona('renov-c', { nombre: 'Juan', primer: 'Ejemplo', segundo: 'Muestra', sexo: 'H' }); // nombre repetido
 altaMigrada(renovC);
-const a4 = migrar(renovC, 'poda', '2025-11-06');
+const a4 = migrar(renovC, 'poda', '2026-01-01');
 
 const noRenovable = persona('vencida-no-renovable');     // venció hace más de un año: tramita como nueva
 altaMigrada(noRenovable);
-migrar(noRenovable, 'poda', '2024-05-10');
+migrar(noRenovable, 'poda', '2024-07-05');
 
 const dictSinPoda = persona('dictaminador-sin-poda');    // dictaminador vigente por fechas, pero su poda venció
 altaMigrada(dictSinPoda);
-migrar(dictSinPoda, 'poda', '2025-06-01');
-migrar(dictSinPoda, 'dictaminador', '2026-01-10');
+migrar(dictSinPoda, 'poda', '2025-07-27');
+migrar(dictSinPoda, 'dictaminador', '2026-03-07');
 
 const dictRenov = persona('dictaminador-renov');         // dictaminador por vencer, con poda vigente
 altaMigrada(dictRenov);
-migrar(dictRenov, 'poda', '2026-02-15');
-const a5 = migrar(dictRenov, 'dictaminador', '2025-10-30');
+migrar(dictRenov, 'poda', '2026-04-12');
+const a5 = migrar(dictRenov, 'dictaminador', '2025-12-25');
 
 // Quien pide la de dictaminador por primera vez tiene la de poda al menos 2 años consecutivos (sesión de trabajo del
 // 23/10/2026): el registro anterior trae sus acreditaciones de poda de cada año, renovadas sin corte
 const cadenaPoda = (p, ultima) => [-2, -1, 0].forEach((k) => migrar(p, 'poda', `${Number(ultima.slice(0, 4)) + k}${ultima.slice(4)}`));
 const dictNuevo1 = persona('dictaminador-nuevo-1');
 altaMigrada(dictNuevo1);
-cadenaPoda(dictNuevo1, '2026-03-02');
+cadenaPoda(dictNuevo1, '2026-04-27');
 const dictNuevo2 = persona('dictaminador-nuevo-2');
 altaMigrada(dictNuevo2);
-cadenaPoda(dictNuevo2, '2026-04-20');
+cadenaPoda(dictNuevo2, '2026-06-15');
 const dictObs = persona('dictaminador-observado');
 altaMigrada(dictObs);
-cadenaPoda(dictObs, '2026-05-11');
+cadenaPoda(dictObs, '2026-07-06');
 
 // Renovación vencida, en espera desde el 1 de septiembre: prioridad y «vencida en espera»
-const sVencida = solicitud('renov-vencida', vencidaEspera, 'poda', 'renovacion', { fecha: '2026-08-25', anterior: a2 });
-hastaLista(sVencida, { envio: '2026-08-25', validacion: '2026-08-27', cita: '2026-09-01' });
+const sVencida = solicitud('renov-vencida', vencidaEspera, 'poda', 'renovacion', { fecha: '2026-10-20', anterior: a2 });
+hastaLista(sVencida, { envio: '2026-10-20', validacion: '2026-10-22', cita: '2026-10-27' });
 
 // Dos renovaciones por vencer que estuvieron en un grupo que se canceló: regresan con su antigüedad
-const sRenovB = solicitud('renov-b', renovB, 'poda', 'renovacion', { fecha: '2026-10-01', anterior: a3, org: 'oriente' });
-hastaLista(sRenovB, { envio: '2026-10-01', validacion: '2026-10-02', cita: '2026-10-05' });
-const sRenovC = solicitud('renov-c', renovC, 'poda', 'renovacion', { fecha: '2026-10-07', anterior: a4 });
-hastaLista(sRenovC, { envio: '2026-10-07', validacion: '2026-10-07', cita: '2026-10-08' });
-const G3 = grupo('g3', 'poda', 'renovacion', '2026-10-08');
-inscribir(G3, [sVencida, sRenovB, sRenovC], '2026-10-09');
-estadoGrupo(G3, '2026-10-12', 'cancelado', 'No se reunió el cupo mínimo en el plazo previsto; las personas regresan a la bandeja.');
+const sRenovB = solicitud('renov-b', renovB, 'poda', 'renovacion', { fecha: '2026-11-26', anterior: a3, org: 'oriente' });
+hastaLista(sRenovB, { envio: '2026-11-26', validacion: '2026-11-27', cita: '2026-11-30' });
+const sRenovC = solicitud('renov-c', renovC, 'poda', 'renovacion', { fecha: '2026-12-02', anterior: a4 });
+hastaLista(sRenovC, { envio: '2026-12-02', validacion: '2026-12-02', cita: '2026-12-03' });
+const G3 = grupo('g3', 'poda', 'renovacion', '2026-12-03');
+inscribir(G3, [sVencida, sRenovB, sRenovC], '2026-12-04');
+estadoGrupo(G3, '2026-12-07', 'cancelado', 'No se reunió el cupo mínimo en el plazo previsto; las personas regresan a la bandeja.');
 
 // Renovación por vencer, enviada y sin revisar
-const sPorVencer = solicitud('renov-por-vencer', porVencerEnviada, 'poda', 'renovacion', { fecha: '2026-10-12', anterior: a1, org: 'energia' });
-enviar(sPorVencer, '2026-10-12');
+const sPorVencer = solicitud('renov-por-vencer', porVencerEnviada, 'poda', 'renovacion', { fecha: '2026-12-07', anterior: a1, org: 'energia' });
+enviar(sPorVencer, '2026-12-07');
 
 // Vencida hace más de un año: borrador de solicitud nueva
-solicitud('vencida-no-renovable', noRenovable, 'poda', 'nueva', { fecha: '2026-10-13' });
+solicitud('vencida-no-renovable', noRenovable, 'poda', 'nueva', { fecha: '2026-12-08' });
 
 // Dictaminadores
-const sDict1 = solicitud('dict-nuevo-1', dictNuevo1, 'dictaminador', 'nueva', { fecha: '2026-09-14', org: 'uni', carrera: 'Ingeniería Forestal', anios: 3 });
-hastaLista(sDict1, { envio: '2026-09-14', validacion: '2026-09-17', cita: '2026-09-23' });
-const sDict2 = solicitud('dict-nuevo-2', dictNuevo2, 'dictaminador', 'nueva', { fecha: '2026-10-05', nivel: 'tecnica', anios: 7 });
-hastaLista(sDict2, { envio: '2026-10-05', validacion: '2026-10-07', cita: '2026-10-09' });
-const sDictR = solicitud('dict-renov', dictRenov, 'dictaminador', 'renovacion', { fecha: '2026-10-01', anterior: a5, anios: 6, carrera: 'Agronomía' });
-hastaLista(sDictR, { envio: '2026-10-01', validacion: '2026-10-02', cita: '2026-10-06' });
-const sDictObs = solicitud('dict-observado', dictObs, 'dictaminador', 'nueva', { fecha: '2026-10-06', estatus: 'concluido', carrera: 'Biología', anios: 5.5 });
-enviar(sDictObs, '2026-10-06');
-observar(sDictObs, '2026-10-08', 'comprobantes_experiencia', 'Las constancias no indican el periodo ni las funciones realizadas en manejo de arbolado.');
+const sDict1 = solicitud('dict-nuevo-1', dictNuevo1, 'dictaminador', 'nueva', { fecha: '2026-11-09', org: 'uni', carrera: 'Ingeniería Forestal', anios: 3 });
+hastaLista(sDict1, { envio: '2026-11-09', validacion: '2026-11-12', cita: '2026-11-18' });
+const sDict2 = solicitud('dict-nuevo-2', dictNuevo2, 'dictaminador', 'nueva', { fecha: '2026-11-30', nivel: 'tecnica', anios: 7 });
+hastaLista(sDict2, { envio: '2026-11-30', validacion: '2026-12-02', cita: '2026-12-04' });
+const sDictR = solicitud('dict-renov', dictRenov, 'dictaminador', 'renovacion', { fecha: '2026-11-26', anterior: a5, anios: 6, carrera: 'Agronomía' });
+hastaLista(sDictR, { envio: '2026-11-26', validacion: '2026-11-27', cita: '2026-12-01' });
+const sDictObs = solicitud('dict-observado', dictObs, 'dictaminador', 'nueva', { fecha: '2026-12-01', estatus: 'concluido', carrera: 'Biología', anios: 5.5 });
+enviar(sDictObs, '2026-12-01');
+observar(sDictObs, '2026-12-03', 'comprobantes_experiencia', 'Las constancias no indican el periodo ni las funciones realizadas en manejo de arbolado.');
 // Del registro anterior, con maestría, pide dictaminador (con su poda desde 2024, sin corte). Hasta el 23/10/2026 lo pedía
 // un aprobado del grupo de septiembre, que ya no puede: su poda es de septiembre de 2026 (le faltan los 2 años)
 const dictMaestria = persona('dictaminador-maestria');
 altaMigrada(dictMaestria);
-cadenaPoda(dictMaestria, '2026-05-18');
-const sDictG1 = solicitud('dict-g1', dictMaestria, 'dictaminador', 'nueva', { fecha: '2026-10-10', nivel: 'maestria', carrera: 'Ingeniería Ambiental', anios: 5 });
-enviar(sDictG1, '2026-10-10');
+cadenaPoda(dictMaestria, '2026-07-13');
+const sDictG1 = solicitud('dict-g1', dictMaestria, 'dictaminador', 'nueva', { fecha: '2026-12-05', nivel: 'maestria', carrera: 'Ingeniería Ambiental', anios: 5 });
+enviar(sDictG1, '2026-12-05');
 
 // 3 · Grupo de poda específico de una alcaldía, en curso (cinco días, de lunes a viernes, desde el 12/10; hasta el
 //     23/10/2026 empezaba el martes 13/10, y el curso caía en sábado): días 1 y 2 capturados, una falta; hoy es el día 3
 const g4 = [];
 for (let i = 0; i < 11; i++) {
   const p = persona('g4-' + i);
-  alta(p, '2026-09-21');
-  const s = solicitud('g4-' + i, p, 'poda', 'nueva', { fecha: '2026-09-21', org: 'oriente' });
-  hastaLista(s, { envio: '2026-09-22', validacion: '2026-09-25', cita: '2026-09-30' });
+  alta(p, '2026-11-16');
+  const s = solicitud('g4-' + i, p, 'poda', 'nueva', { fecha: '2026-11-16', org: 'oriente' });
+  hastaLista(s, { envio: '2026-11-17', validacion: '2026-11-20', cita: '2026-11-25' });
   g4.push(s);
 }
-const G4 = grupo('g4', 'poda', 'nueva', '2026-10-01', 'oriente');
-inscribir(G4, g4.slice(0, 10), '2026-10-01');
-programar(G4, '2026-10-02', '2026-10-12');
-estadoGrupo(G4, '2026-10-12', 'en_curso');
-asistencia(g4.slice(0, 10), 1, '2026-10-12', [g4[4]]);
-asistencia(g4.slice(0, 10), 2, '2026-10-13');
+const G4 = grupo('g4', 'poda', 'nueva', '2026-11-26', 'oriente');
+inscribir(G4, g4.slice(0, 10), '2026-11-26');
+programar(G4, '2026-11-27', '2026-12-07');
+estadoGrupo(G4, '2026-12-07', 'en_curso');
+asistencia(g4.slice(0, 10), 1, '2026-12-07', [g4[4]]);
+asistencia(g4.slice(0, 10), 2, '2026-12-08');
 // El undécimo de la alcaldía queda en la bandeja: el grupo específico se llenó con diez por fecha de cita
 
 // 4 · Grupo combinado de poda en integración, por debajo del mínimo (4 de 5); dos más siguen en la bandeja
@@ -524,84 +524,84 @@ const g2 = [];
 const orgsG2 = [null, 'paisajes', 'norte', null, 'energia', null];
 for (let i = 0; i < 6; i++) {
   const p = persona('g2-' + i);
-  alta(p, '2026-09-28');
-  const s = solicitud('g2-' + i, p, 'poda', 'nueva', { fecha: '2026-09-28', org: orgsG2[i] });
-  hastaLista(s, { envio: '2026-09-28', validacion: '2026-10-01', cita: '2026-10-06' });
+  alta(p, '2026-11-23');
+  const s = solicitud('g2-' + i, p, 'poda', 'nueva', { fecha: '2026-11-23', org: orgsG2[i] });
+  hastaLista(s, { envio: '2026-11-23', validacion: '2026-11-26', cita: '2026-12-01' });
   g2.push(s);
 }
-const G2 = grupo('g2', 'poda', 'nueva', '2026-10-07');
-inscribir(G2, g2.slice(0, 4), '2026-10-07');
+const G2 = grupo('g2', 'poda', 'nueva', '2026-12-02');
+inscribir(G2, g2.slice(0, 4), '2026-12-02');
 
 // 5 · Bandeja de poda nueva: una particular esperando desde agosto (prioridad) y dos de una empresa
 const espera = persona('espera-larga');
-alta(espera, '2026-08-05');
-const sEspera = solicitud('espera-larga', espera, 'poda', 'nueva', { fecha: '2026-08-05', sinDatosFiscales: true });
-hastaLista(sEspera, { envio: '2026-08-06', validacion: '2026-08-10', cita: '2026-08-21' });
+alta(espera, '2026-09-30');
+const sEspera = solicitud('espera-larga', espera, 'poda', 'nueva', { fecha: '2026-09-30', sinDatosFiscales: true });
+hastaLista(sEspera, { envio: '2026-10-01', validacion: '2026-10-05', cita: '2026-10-16' });
 for (let i = 0; i < 2; i++) {
   const p = persona('norte-' + i);
-  alta(p, '2026-10-05');
-  const s = solicitud('norte-' + i, p, 'poda', 'nueva', { fecha: '2026-10-05', org: 'norte' });
-  hastaLista(s, { envio: '2026-10-05', validacion: '2026-10-08', cita: '2026-10-13' });
+  alta(p, '2026-11-30');
+  const s = solicitud('norte-' + i, p, 'poda', 'nueva', { fecha: '2026-11-30', org: 'norte' });
+  hastaLista(s, { envio: '2026-11-30', validacion: '2026-12-03', cita: '2026-12-08' });
 }
 
 // 6 · Etapas tempranas y cierres
 const obs = persona('con-observaciones');
-alta(obs, '2026-10-02');
-const sObs = solicitud('con-observaciones', obs, 'poda', 'nueva', { fecha: '2026-10-02', org: 'paisajes' });
-enviar(sObs, '2026-10-02');
-observar(sObs, '2026-10-06', 'constancia_situacion_fiscal', 'La constancia de situación fiscal no está actualizada.');
+alta(obs, '2026-11-27');
+const sObs = solicitud('con-observaciones', obs, 'poda', 'nueva', { fecha: '2026-11-27', org: 'paisajes' });
+enviar(sObs, '2026-11-27');
+observar(sObs, '2026-12-01', 'constancia_situacion_fiscal', 'La constancia de situación fiscal no está actualizada.');
 
 const cita = persona('cita-asignada-1');
-alta(cita, '2026-10-06');
-const sCita = solicitud('cita-1', cita, 'poda', 'nueva', { fecha: '2026-10-06' });
-enviar(sCita, '2026-10-06');
-validar(sCita, '2026-10-09', '2026-10-20');
+alta(cita, '2026-12-01');
+const sCita = solicitud('cita-1', cita, 'poda', 'nueva', { fecha: '2026-12-01' });
+enviar(sCita, '2026-12-01');
+validar(sCita, '2026-12-04', '2026-12-15');
 const cita2 = persona('cita-asignada-2');
-alta(cita2, '2026-10-07');
-const sCita2 = solicitud('cita-2', cita2, 'poda', 'nueva', { fecha: '2026-10-07', org: 'energia' });
-enviar(sCita2, '2026-10-07');
-validar(sCita2, '2026-10-12', '2026-10-21');
+alta(cita2, '2026-12-02');
+const sCita2 = solicitud('cita-2', cita2, 'poda', 'nueva', { fecha: '2026-12-02', org: 'energia' });
+enviar(sCita2, '2026-12-02');
+validar(sCita2, '2026-12-07', '2026-12-16');
 
 const recien = persona('recien-enviada');
-alta(recien, '2026-10-14');
-const sRecien = solicitud('recien-enviada', recien, 'poda', 'nueva', { fecha: '2026-10-14' });
-enviar(sRecien, '2026-10-14');
+alta(recien, '2026-12-09');
+const sRecien = solicitud('recien-enviada', recien, 'poda', 'nueva', { fecha: '2026-12-09' });
+enviar(sRecien, '2026-12-09');
 
 const desiste = persona('cancelada');
-alta(desiste, '2026-09-01');
-const sDesiste = solicitud('cancelada', desiste, 'poda', 'nueva', { fecha: '2026-09-01' });
-enviar(sDesiste, '2026-09-01');
-validar(sDesiste, '2026-09-03', '2026-09-08');
-cerrar(sDesiste, '2026-09-05', 'cancelada', 'La persona desistió del trámite por cambio de empleo.', desiste.correo);
+alta(desiste, '2026-10-27');
+const sDesiste = solicitud('cancelada', desiste, 'poda', 'nueva', { fecha: '2026-10-27' });
+enviar(sDesiste, '2026-10-27');
+validar(sDesiste, '2026-10-29', '2026-11-03');
+cerrar(sDesiste, '2026-10-31', 'cancelada', 'La persona desistió del trámite por cambio de empleo.', desiste.correo);
 
 const abandono = persona('sin-atender');
-alta(abandono, '2026-07-20');
-const sAbandono = solicitud('sin-atender', abandono, 'poda', 'nueva', { fecha: '2026-07-20' });
-enviar(sAbandono, '2026-07-21');
-observar(sAbandono, '2026-07-23', 'identificacion_oficial', 'La imagen de la identificación no es legible.');
-cerrar(sAbandono, '2026-09-23', 'concluida_sin_atender', 'Las observaciones no se atendieron en el plazo [pendiente: plazo de la Dirección].');
+alta(abandono, '2026-09-14');
+const sAbandono = solicitud('sin-atender', abandono, 'poda', 'nueva', { fecha: '2026-09-14' });
+enviar(sAbandono, '2026-09-15');
+observar(sAbandono, '2026-09-17', 'identificacion_oficial', 'La imagen de la identificación no es legible.');
+cerrar(sAbandono, '2026-11-18', 'concluida_sin_atender', 'Las observaciones no se atendieron en el plazo [pendiente: plazo de la Dirección].');
 
 // 7 · Bandeja de revisión documental (etapa 2): una reenviada con su corrección y un dictaminador con licenciatura trunca
 const reenvia = persona('reenviada');
-alta(reenvia, '2026-10-01');
-const sReenvia = solicitud('reenviada', reenvia, 'poda', 'nueva', { fecha: '2026-10-01', org: 'norte' });
-enviar(sReenvia, '2026-10-01');
-observar(sReenvia, '2026-10-05', 'comprobante_domicilio', 'El comprobante de domicilio tiene más de tres meses de antigüedad.');
-recargar(sReenvia, '2026-10-08', 'comprobante_domicilio');
-enviar(sReenvia, '2026-10-08', '19:00');
+alta(reenvia, '2026-11-26');
+const sReenvia = solicitud('reenviada', reenvia, 'poda', 'nueva', { fecha: '2026-11-26', org: 'norte' });
+enviar(sReenvia, '2026-11-26');
+observar(sReenvia, '2026-11-30', 'comprobante_domicilio', 'El comprobante de domicilio tiene más de tres meses de antigüedad.');
+recargar(sReenvia, '2026-12-03', 'comprobante_domicilio');
+enviar(sReenvia, '2026-12-03', '19:00');
 
 const dictTrunca = persona('dictaminador-trunca');
 altaMigrada(dictTrunca);
-cadenaPoda(dictTrunca, '2026-02-16');
-const sDictTrunca = solicitud('dict-trunca', dictTrunca, 'dictaminador', 'nueva', { fecha: '2026-10-13', estatus: 'trunco', carrera: 'Biología', anios: 6 });
-enviar(sDictTrunca, '2026-10-13');
+cadenaPoda(dictTrunca, '2026-04-13');
+const sDictTrunca = solicitud('dict-trunca', dictTrunca, 'dictaminador', 'nueva', { fecha: '2026-12-08', estatus: 'trunco', carrera: 'Biología', anios: 6 });
+enviar(sDictTrunca, '2026-12-08');
 
 const dictRechazo = persona('dictaminador-rechazado');
 altaMigrada(dictRechazo);
-cadenaPoda(dictRechazo, '2026-01-19');
-const sDictRechazo = solicitud('dict-rechazado', dictRechazo, 'dictaminador', 'nueva', { fecha: '2026-10-02', nivel: 'preparatoria', anios: 9 });
-enviar(sDictRechazo, '2026-10-02');
-rechazar(sDictRechazo, '2026-10-07', 'Tu comprobante de estudios confirma la preparatoria como último grado. Para la acreditación de dictaminador técnico se requiere al menos carrera técnica, carta de pasante o licenciatura. Puedes iniciar una solicitud nueva si cuentas con otro grado de estudios.');
+cadenaPoda(dictRechazo, '2026-03-16');
+const sDictRechazo = solicitud('dict-rechazado', dictRechazo, 'dictaminador', 'nueva', { fecha: '2026-11-27', nivel: 'preparatoria', anios: 9 });
+enviar(sDictRechazo, '2026-11-27');
+rechazar(sDictRechazo, '2026-12-02', 'Tu comprobante de estudios confirma la preparatoria como último grado. Para la acreditación de dictaminador técnico se requiere al menos carrera técnica, carta de pasante o licenciatura. Puedes iniciar una solicitud nueva si cuentas con otro grado de estudios.');
 
 // 8 · Casos para el menú de pruebas en dos pasos (2026-10-18): un caso por cada situación que la persona puede ver
 // Lo que pasó en la cita lo registra el personal (apd.cita_cambio); una cita nueva nace al cambiar cita_en
@@ -631,36 +631,36 @@ function conCita(clave, alta_, cita) {
 const sumaIso = (iso, n) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 // No se presentó: cita nueva
-const sNoVino = conCita('cita-inasistencia', '2026-10-01', '2026-10-08');
-citaResultado(sNoVino, '2026-10-08', '14:00', 'no_se_presento');
-otraCita(sNoVino, '2026-10-09', '2026-10-20');
+const sNoVino = conCita('cita-inasistencia', '2026-11-26', '2026-12-03');
+citaResultado(sNoVino, '2026-12-03', '14:00', 'no_se_presento');
+otraCita(sNoVino, '2026-12-04', '2026-12-15');
 // Sin comprobante de pago: cita nueva con el mismo monto
-const sSinPago = conCita('cita-sin-pago', '2026-10-02', '2026-10-09');
-citaResultado(sSinPago, '2026-10-09', '10:40', 'sin_pago', 'No presentó el comprobante de pago.');
-otraCita(sSinPago, '2026-10-09', '2026-10-22');
+const sSinPago = conCita('cita-sin-pago', '2026-11-27', '2026-12-04');
+citaResultado(sSinPago, '2026-12-04', '10:40', 'sin_pago', 'No presentó el comprobante de pago.');
+otraCita(sSinPago, '2026-12-04', '2026-12-17');
 // Cita en pausa hoy: un documento no coincidió y la persona puede cargar el correcto
-const sPausa = conCita('cita-pausa', '2026-10-05', '2026-10-14');
-noCoincide(sPausa, '2026-10-14', '10:20', 'comprobante_domicilio', 'El impreso es de otro mes que el que cargó.');
-citaResultado(sPausa, '2026-10-14', '10:25', 'en_pausa', 'El comprobante de domicilio impreso no coincide; lo trae hoy mismo.');
+const sPausa = conCita('cita-pausa', '2026-11-30', '2026-12-09');
+noCoincide(sPausa, '2026-12-09', '10:20', 'comprobante_domicilio', 'El impreso es de otro mes que el que cargó.');
+citaResultado(sPausa, '2026-12-09', '10:25', 'en_pausa', 'El comprobante de domicilio impreso no coincide; lo trae hoy mismo.');
 // Pausa de ayer que no se retomó: la pausa venció
-const sPausaVieja = conCita('pausa-vencida', '2026-10-05', '2026-10-13');
-noCoincide(sPausaVieja, '2026-10-13', '10:20', 'identificacion_oficial', 'La identificación impresa no es la misma que cargó.');
-citaResultado(sPausaVieja, '2026-10-13', '10:25', 'en_pausa', 'La identificación impresa no coincide; la trae hoy mismo.');
+const sPausaVieja = conCita('pausa-vencida', '2026-11-30', '2026-12-08');
+noCoincide(sPausaVieja, '2026-12-08', '10:20', 'identificacion_oficial', 'La identificación impresa no es la misma que cargó.');
+citaResultado(sPausaVieja, '2026-12-08', '10:25', 'en_pausa', 'La identificación impresa no coincide; la trae hoy mismo.');
 // Dos inasistencias: la solicitud se cierra sola
-const sDosFaltas = conCita('dos-inasistencias', '2026-09-22', '2026-09-29');
-citaResultado(sDosFaltas, '2026-09-29', '14:00', 'no_se_presento');
-otraCita(sDosFaltas, '2026-09-30', '2026-10-06');
-citaResultado(sDosFaltas, '2026-10-06', '14:00', 'no_se_presento');
+const sDosFaltas = conCita('dos-inasistencias', '2026-11-17', '2026-11-24');
+citaResultado(sDosFaltas, '2026-11-24', '14:00', 'no_se_presento');
+otraCita(sDosFaltas, '2026-11-25', '2026-12-01');
+citaResultado(sDosFaltas, '2026-12-01', '14:00', 'no_se_presento');
 
 // Grupo de nuevo por confirmar, con su fecha propuesta
 const porConfirmar = persona('grupo-por-confirmar');
-alta(porConfirmar, '2026-09-08');
-const sPorConfirmar = solicitud('grupo-por-confirmar', porConfirmar, 'poda', 'nueva', { fecha: '2026-09-08' });
-hastaLista(sPorConfirmar, { envio: '2026-09-08', validacion: '2026-09-10', cita: '2026-09-15' });
-const G5 = grupo('g5', 'poda', 'nueva', '2026-10-05');
-inscribir(G5, [sPorConfirmar], '2026-10-05');
-semana(G5, '2026-10-06', '2026-10-26');
-asignaInstructor(G5, '2026-10-06');
+alta(porConfirmar, '2026-11-03');
+const sPorConfirmar = solicitud('grupo-por-confirmar', porConfirmar, 'poda', 'nueva', { fecha: '2026-11-03' });
+hastaLista(sPorConfirmar, { envio: '2026-11-03', validacion: '2026-11-05', cita: '2026-11-10' });
+const G5 = grupo('g5', 'poda', 'nueva', '2026-11-30');
+inscribir(G5, [sPorConfirmar], '2026-11-30');
+semana(G5, '2026-12-01', '2026-12-21');
+asignaInstructor(G5, '2026-12-01');
 
 // Aprobada: grupo de cinco días, de lunes a viernes (5 al 9/10), con su examen el viernes; el personal todavía no lo
 // concluye. Hasta el 23/10/2026 empezaba el sábado 10/10 y terminaba en la fecha de corte (sábados y domingos ya no hay
@@ -668,60 +668,63 @@ asignaInstructor(G5, '2026-10-06');
 const g6 = [];
 for (let i = 0; i < 5; i++) {
   const p = persona('g6-' + i);
-  alta(p, '2026-09-01');
-  const s6 = solicitud('g6-' + i, p, 'poda', 'nueva', { fecha: '2026-09-01' });
-  hastaLista(s6, { envio: '2026-09-01', validacion: '2026-09-03', cita: '2026-09-09' });
+  alta(p, '2026-10-27');
+  const s6 = solicitud('g6-' + i, p, 'poda', 'nueva', { fecha: '2026-10-27' });
+  hastaLista(s6, { envio: '2026-10-27', validacion: '2026-10-29', cita: '2026-11-04' });
   g6.push(s6);
 }
-const G6 = grupo('g6', 'poda', 'nueva', '2026-09-25');
-inscribir(G6, g6, '2026-09-25');
-programar(G6, '2026-09-28', '2026-10-05');
-estadoGrupo(G6, '2026-10-05', 'en_curso');
-['2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08', '2026-10-09'].forEach((f, i) => asistencia(g6, i + 1, f));
-g6.forEach((s6, i) => examen(s6, '2026-10-09', i === 4 ? 6.5 : 8.5));
+const G6 = grupo('g6', 'poda', 'nueva', '2026-11-20');
+inscribir(G6, g6, '2026-11-20');
+programar(G6, '2026-11-23', '2026-11-30');
+estadoGrupo(G6, '2026-11-30', 'en_curso');
+['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'].forEach((f, i) => asistencia(g6, i + 1, f));
+g6.forEach((s6, i) => examen(s6, '2026-12-04', i === 4 ? 6.5 : 8.5));
+// Con el examen presentado y todas sus calificaciones, el grupo se concluye el día hábil siguiente, como G1 (13/12/2026:
+// seguía «en curso» después del examen)
+estadoGrupo(G6, '2026-12-07', 'concluido');
 
 // Podador con su acreditación por vencer y sin trámite: ve «Renovar». Desde la sesión del 23/10 tiene la poda desde
 // 2023, sin cortes: también puede iniciar la de dictaminador («Iniciar una solicitud» queda como secundario, P164)
 const porVencer = persona('por-vencer-libre');
 altaMigrada(porVencer);
-cadenaPoda(porVencer, '2025-11-02');
-activar(porVencer, '2026-10-01');
+cadenaPoda(porVencer, '2025-12-28');
+activar(porVencer, '2026-11-26');
 // Del registro anterior, sin cuenta y con la poda por vencer: activa su cuenta y hace su primera renovación con todos
 // los documentos (decisión 2026-10-18)
 const koboRenueva = persona('kobo-por-renovar');
 altaMigrada(koboRenueva);
-migrar(koboRenueva, 'poda', '2025-10-20');
+migrar(koboRenueva, 'poda', '2025-12-15');
 // Dictaminador vigente con la poda vencida (R43): no ve «Renovar» en la de dictaminador hasta renovar la de poda
 const dictPodaVencida = persona('dict-poda-vencida');
 altaMigrada(dictPodaVencida);
-migrar(dictPodaVencida, 'poda', '2025-09-01');
-migrar(dictPodaVencida, 'dictaminador', '2025-10-28');
-activar(dictPodaVencida, '2026-09-15');
+migrar(dictPodaVencida, 'poda', '2025-10-27');
+migrar(dictPodaVencida, 'dictaminador', '2025-12-23');
+activar(dictPodaVencida, '2026-11-10');
 
 // Para pedir la de dictaminador (sesión de trabajo del 23/10/2026), casos del menú de pruebas: con 2 años o más de poda
 // sin corte, puede; con un corte (renovó después de la ventana de renovación tardía), la cuenta empieza otra vez y todavía
 // no puede, aunque sume más de 2 años; con menos de 2 años, como las personas del grupo de septiembre, tampoco.
 const dosAnios = persona('poda-dos-anios');
 altaMigrada(dosAnios);
-cadenaPoda(dosAnios, '2026-06-01');
-activar(dosAnios, '2026-10-05');
+cadenaPoda(dosAnios, '2026-07-27');
+activar(dosAnios, '2026-11-30');
 const conCorte = persona('poda-con-corte');
 altaMigrada(conCorte);
-migrar(conCorte, 'poda', '2023-03-06');   // venció el 05/03/2024; la ventana de renovación cerraba el 05/03/2025
-migrar(conCorte, 'poda', '2025-05-05');   // nueva, fuera de la ventana: aquí empieza otra vez la cuenta
-migrar(conCorte, 'poda', '2026-05-04');
-activar(conCorte, '2026-10-05');
+migrar(conCorte, 'poda', '2023-05-01');   // venció el 05/03/2024; la ventana de renovación cerraba el 05/03/2025
+migrar(conCorte, 'poda', '2025-06-30');   // nueva, fuera de la ventana: aquí empieza otra vez la cuenta
+migrar(conCorte, 'poda', '2026-06-29');
+activar(conCorte, '2026-11-30');
 
 // 9 · Cancelación de una acreditación (P120) y reposición de la credencial (P140), sesión de trabajo del 23/10/2026.
 // Cancelada: su poda estaría por vencer (vence el 04/11/2026), pero la canceló un instructor el 08/10: no la renueva y
 // «Verificar» la muestra cancelada, sin el motivo. El fundamento queda con su marca mientras lo fija la Dirección Jurídica.
 const cancelada = persona('acred-cancelada', { nombre: 'Zacarías', primer: 'Simulado', segundo: 'Simulado', sexo: 'H' });
 altaMigrada(cancelada);
-const aCancelada = migrar(cancelada, 'poda', '2025-11-05');
-activar(cancelada, '2026-09-01');
-en('2026-10-08', '13:00');
+const aCancelada = migrar(cancelada, 'poda', '2025-12-31');
+activar(cancelada, '2026-10-27');
+en('2026-12-03', '13:00');
 como(INSTRUCTOR, 'personal', 'instructor');
-emitir(`UPDATE apd.acreditacion SET cancelacion_motivo = 'Se documentó un derribo sin la autorización de la Secretaría en la visita de inspección del 06/10/2026.',
+emitir(`UPDATE apd.acreditacion SET cancelacion_motivo = 'Se documentó un derribo sin la autorización de la Secretaría en la visita de inspección del 01/12/2026.',
   cancelacion_fundamento = 'Lineamientos para la acreditación de podadores y dictaminadores técnicos, [Art. __, fracc. __] [pendiente P120: lo fija la Dirección Jurídica]'
   WHERE id = ${q(aCancelada)}`);
 // Reposición de la credencial: cuatro personas con su poda y su dictaminador vigentes (del registro anterior), una en cada
@@ -744,23 +747,23 @@ const conReposicion = (clave, poda, dict) => {
   altaMigrada(p);
   const a = migrar(p, 'poda', poda);
   migrar(p, 'dictaminador', dict);
-  activar(p, '2026-09-15');
+  activar(p, '2026-11-10');
   return [p, a];
 };
-const [rSolicitada, aSolicitada] = conReposicion('repos-solicitada', '2026-03-09', '2026-03-23');
-pideReposicion(rSolicitada, aSolicitada, '2026-10-13', 'perdida');
-const [rObservada, aObservada] = conReposicion('repos-observada', '2026-04-13', '2026-04-27');
-pideReposicion(rObservada, aObservada, '2026-10-08', 'robo');
-revisaActa(rObservada, '2026-10-09', 'con_observaciones', 'El acta no trae el sello ni la firma de la autoridad que la levantó.');
-const [rAceptada, aAceptada] = conReposicion('repos-aceptada', '2026-05-11', '2026-05-25');
-pideReposicion(rAceptada, aAceptada, '2026-10-06', 'perdida');
-revisaActa(rAceptada, '2026-10-07', 'acta_aceptada');
-const [rRepuesta, aRepuesta] = conReposicion('repos-repuesta', '2026-06-08', '2026-06-22');
-pideReposicion(rRepuesta, aRepuesta, '2026-09-28', 'robo');
-revisaActa(rRepuesta, '2026-09-29', 'acta_aceptada');
+const [rSolicitada, aSolicitada] = conReposicion('repos-solicitada', '2026-05-04', '2026-05-18');
+pideReposicion(rSolicitada, aSolicitada, '2026-12-08', 'perdida');
+const [rObservada, aObservada] = conReposicion('repos-observada', '2026-06-08', '2026-06-22');
+pideReposicion(rObservada, aObservada, '2026-12-03', 'robo');
+revisaActa(rObservada, '2026-12-04', 'con_observaciones', 'El acta no trae el sello ni la firma de la autoridad que la levantó.');
+const [rAceptada, aAceptada] = conReposicion('repos-aceptada', '2026-07-06', '2026-07-20');
+pideReposicion(rAceptada, aAceptada, '2026-12-01', 'perdida');
+revisaActa(rAceptada, '2026-12-02', 'acta_aceptada');
+const [rRepuesta, aRepuesta] = conReposicion('repos-repuesta', '2026-08-03', '2026-08-17');
+pideReposicion(rRepuesta, aRepuesta, '2026-11-23', 'robo');
+revisaActa(rRepuesta, '2026-11-24', 'acta_aceptada');
 {
   // En el Vivero: la factura de la cuota, a nombre de la persona (RFC ficticio de su CURP, como en el cotejo)
-  en('2026-10-02', '11:00');
+  en('2026-11-27', '11:00');
   como(REVISION, 'personal', 'revision_cotejo');
   const h = createHash('md5').update('folio-fiscal:reposicion:' + rRepuesta.id).digest('hex').toUpperCase();
   emitir(`UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = ${q(`${rRepuesta.curp.slice(0, 10)}AB1`)},
@@ -774,37 +777,37 @@ revisaActa(rRepuesta, '2026-09-29', 'acta_aceptada');
 // con observaciones por segunda vez (su última oportunidad), reenviada con su segunda corrección (la revisión que puede
 // cerrarla) y cerrada porque en la revisión de la segunda corrección siguieron las observaciones.
 const ultimaOportunidad = persona('ultima-oportunidad');
-alta(ultimaOportunidad, '2026-09-14');
-const sUltima = solicitud('ultima-oportunidad', ultimaOportunidad, 'poda', 'nueva', { fecha: '2026-09-14' });
-enviar(sUltima, '2026-09-14');
-observar(sUltima, '2026-09-16', 'comprobante_domicilio', 'El comprobante de domicilio tiene más de tres meses de antigüedad.');
-recargar(sUltima, '2026-09-18', 'comprobante_domicilio');
-enviar(sUltima, '2026-09-18', '19:00');
-observar(sUltima, '2026-09-22', 'comprobante_domicilio', 'El comprobante de domicilio corregido no muestra la fecha de emisión.');
+alta(ultimaOportunidad, '2026-11-09');
+const sUltima = solicitud('ultima-oportunidad', ultimaOportunidad, 'poda', 'nueva', { fecha: '2026-11-09' });
+enviar(sUltima, '2026-11-09');
+observar(sUltima, '2026-11-11', 'comprobante_domicilio', 'El comprobante de domicilio tiene más de tres meses de antigüedad.');
+recargar(sUltima, '2026-11-13', 'comprobante_domicilio');
+enviar(sUltima, '2026-11-13', '19:00');
+observar(sUltima, '2026-11-17', 'comprobante_domicilio', 'El comprobante de domicilio corregido no muestra la fecha de emisión.');
 
 const segundaCorreccion = persona('segunda-correccion');
-alta(segundaCorreccion, '2026-09-07');
-const sSegunda = solicitud('segunda-correccion', segundaCorreccion, 'poda', 'nueva', { fecha: '2026-09-07' });
-enviar(sSegunda, '2026-09-07');
-observar(sSegunda, '2026-09-09', 'identificacion_oficial', 'La imagen de la identificación no es legible.');
-recargar(sSegunda, '2026-09-11', 'identificacion_oficial');
-enviar(sSegunda, '2026-09-11', '19:00');
-observar(sSegunda, '2026-09-15', 'identificacion_oficial', 'La identificación corregida está vencida.');
-recargar(sSegunda, '2026-09-17', 'identificacion_oficial', 3);
-enviar(sSegunda, '2026-09-17', '19:00');
+alta(segundaCorreccion, '2026-11-02');
+const sSegunda = solicitud('segunda-correccion', segundaCorreccion, 'poda', 'nueva', { fecha: '2026-11-02' });
+enviar(sSegunda, '2026-11-02');
+observar(sSegunda, '2026-11-04', 'identificacion_oficial', 'La imagen de la identificación no es legible.');
+recargar(sSegunda, '2026-11-06', 'identificacion_oficial');
+enviar(sSegunda, '2026-11-06', '19:00');
+observar(sSegunda, '2026-11-10', 'identificacion_oficial', 'La identificación corregida está vencida.');
+recargar(sSegunda, '2026-11-12', 'identificacion_oficial', 3);
+enviar(sSegunda, '2026-11-12', '19:00');
 
 const agotadas = persona('oportunidades-agotadas');
-alta(agotadas, '2026-08-31');
-const sAgotadas = solicitud('oportunidades-agotadas', agotadas, 'poda', 'nueva', { fecha: '2026-08-31' });
-enviar(sAgotadas, '2026-08-31');
-observar(sAgotadas, '2026-09-02', 'curp', 'La CURP no está en el formato actualizado.');
-recargar(sAgotadas, '2026-09-04', 'curp');
-enviar(sAgotadas, '2026-09-04', '19:00');
-observar(sAgotadas, '2026-09-08', 'curp', 'La CURP corregida sigue sin el formato actualizado.');
-recargar(sAgotadas, '2026-09-10', 'curp', 3);
-enviar(sAgotadas, '2026-09-10', '19:00');
+alta(agotadas, '2026-10-26');
+const sAgotadas = solicitud('oportunidades-agotadas', agotadas, 'poda', 'nueva', { fecha: '2026-10-26' });
+enviar(sAgotadas, '2026-10-26');
+observar(sAgotadas, '2026-10-28', 'curp', 'La CURP no está en el formato actualizado.');
+recargar(sAgotadas, '2026-10-30', 'curp');
+enviar(sAgotadas, '2026-10-30', '19:00');
+observar(sAgotadas, '2026-11-03', 'curp', 'La CURP corregida sigue sin el formato actualizado.');
+recargar(sAgotadas, '2026-11-05', 'curp', 3);
+enviar(sAgotadas, '2026-11-05', '19:00');
 // Tercera revisión con observaciones: la base la cierra («Se agotaron las oportunidades de corrección»)
-observar(sAgotadas, '2026-09-14', 'curp', 'La CURP cargada es de otra persona.');
+observar(sAgotadas, '2026-11-09', 'curp', 'La CURP cargada es de otra persona.');
 
 // ── Material de estudio (decisión 2026-10-18, Liber) ──────────────────────────────────
 // No es ficticio: son los documentos de la Secretaría que subió Liber. En la versión de prueba el archivo está en
@@ -847,7 +850,7 @@ const MATERIALES = [
       { titulo: 'Capítulo 8. Diagnóstico en especies arbóreas', pagina: 128 },
       { titulo: 'Definiciones', pagina: 154 }
     ] },
-  { clave: 'ley_ambiental', orden: 3, archivo: 'Ley-Ambiental-CDMX-2026-07-23.pdf', paginas: 117, bytes: 857028,
+  { clave: 'ley_ambiental', orden: 3, archivo: 'Ley-Ambiental-CDMX-2026-09-17.pdf', paginas: 117, bytes: 857028,
     sha256: '903ddf9fef233c680e03bcdf4e8a6ebd91bb1ebe40a0f864880571e3c07d9c4a',
     titulo: 'Ley Ambiental de la Ciudad de México',
     descripcion: 'Lo que la ley dispone sobre áreas verdes y arbolado: quién autoriza, la restitución, la acreditación del dictaminador y las sanciones.',
@@ -861,7 +864,7 @@ const MATERIALES = [
       { titulo: 'Título Sexto, Capítulo III «De las sanciones administrativas» (desde el artículo 300)', pagina: 102 }
     ] }
 ];
-en('2026-10-01', '09:30');
+en('2026-11-26', '09:30');
 como(MATERIAL, 'personal');
 for (const m of MATERIALES) {
   emitir(`INSERT INTO apd.material_estudio (clave, titulo, descripcion, edicion, tipo_acreditacion, temas, orden, publicado,
@@ -877,35 +880,35 @@ for (const m of MATERIALES) {
 // demás; el apellido «Supuesto» las ordena después de todas por CURP.
 // Con observaciones
 const ayudaObservada = persona('ayuda-observada', { nombre: 'Amalia', primer: 'Supuesto', segundo: 'Ejemplo', sexo: 'M' });
-alta(ayudaObservada, '2026-10-06');
-const sAyudaObservada = solicitud('ayuda-observada', ayudaObservada, 'poda', 'nueva', { fecha: '2026-10-06', nivel: 'primaria' });
-enviar(sAyudaObservada, '2026-10-06', '10:00');
-observar(sAyudaObservada, '2026-10-08', 'comprobante_domicilio', 'El comprobante de domicilio está a nombre de otra persona y no trae una carta de quien es titular.');
+alta(ayudaObservada, '2026-12-01');
+const sAyudaObservada = solicitud('ayuda-observada', ayudaObservada, 'poda', 'nueva', { fecha: '2026-12-01', nivel: 'primaria' });
+enviar(sAyudaObservada, '2026-12-01', '10:00');
+observar(sAyudaObservada, '2026-12-03', 'comprobante_domicilio', 'El comprobante de domicilio está a nombre de otra persona y no trae una carta de quien es titular.');
 // En revisión documental
 const ayudaRevision = persona('ayuda-revision', { nombre: 'Benito', primer: 'Supuesto', segundo: 'Muestra', sexo: 'H' });
-alta(ayudaRevision, '2026-10-13');
-const sAyudaRevision = solicitud('ayuda-revision', ayudaRevision, 'poda', 'nueva', { fecha: '2026-10-13', nivel: 'ninguna', sinDatosFiscales: true });
-enviar(sAyudaRevision, '2026-10-13', '10:00');
+alta(ayudaRevision, '2026-12-08');
+const sAyudaRevision = solicitud('ayuda-revision', ayudaRevision, 'poda', 'nueva', { fecha: '2026-12-08', nivel: 'ninguna', sinDatosFiscales: true });
+enviar(sAyudaRevision, '2026-12-08', '10:00');
 // Con su cita de cotejo
 const ayudaCita = persona('ayuda-cita', { nombre: 'Cirilo', primer: 'Supuesto', segundo: 'Prueba', sexo: 'H' });
-alta(ayudaCita, '2026-09-29');
-const sAyudaCita = solicitud('ayuda-cita', ayudaCita, 'poda', 'nueva', { fecha: '2026-09-29', nivel: 'primaria', sinDatosFiscales: true });
-enviar(sAyudaCita, '2026-09-29', '10:00');
-validar(sAyudaCita, '2026-10-05', '2026-10-21');
+alta(ayudaCita, '2026-11-24');
+const sAyudaCita = solicitud('ayuda-cita', ayudaCita, 'poda', 'nueva', { fecha: '2026-11-24', nivel: 'primaria', sinDatosFiscales: true });
+enviar(sAyudaCita, '2026-11-24', '10:00');
+validar(sAyudaCita, '2026-11-30', '2026-12-16');
 // Con observaciones en su identificación
 const ayudaIdentificacion = persona('ayuda-identificacion', { nombre: 'Dolores', primer: 'Supuesto', segundo: 'Simulado', sexo: 'M' });
-alta(ayudaIdentificacion, '2026-09-22');
-const sAyudaIdentificacion = solicitud('ayuda-identificacion', ayudaIdentificacion, 'poda', 'nueva', { fecha: '2026-09-22', nivel: 'secundaria' });
-enviar(sAyudaIdentificacion, '2026-09-22', '10:00');
-observar(sAyudaIdentificacion, '2026-09-24', 'identificacion_oficial', 'La identificación oficial está vencida: carga una vigente.');
+alta(ayudaIdentificacion, '2026-11-17');
+const sAyudaIdentificacion = solicitud('ayuda-identificacion', ayudaIdentificacion, 'poda', 'nueva', { fecha: '2026-11-17', nivel: 'secundaria' });
+enviar(sAyudaIdentificacion, '2026-11-17', '10:00');
+observar(sAyudaIdentificacion, '2026-11-19', 'identificacion_oficial', 'La identificación oficial está vencida: carga una vigente.');
 
 // Cancelada por el directivo (P201): poda del registro anterior, vigente hasta el 01/03/2027, cancelada el 13/10/2026.
 // Va al final para no mover los datos de los demás
 const canceladaDirectivo = persona('acred-cancelada-directivo', { nombre: 'Ernesto', primer: 'Supuesto', segundo: 'Ejemplo', sexo: 'H' });
 altaMigrada(canceladaDirectivo);
-const aCanceladaDirectivo = migrar(canceladaDirectivo, 'poda', '2026-03-02');
-activar(canceladaDirectivo, '2026-09-15');
-en('2026-10-13', '12:00');
+const aCanceladaDirectivo = migrar(canceladaDirectivo, 'poda', '2026-04-27');
+activar(canceladaDirectivo, '2026-11-10');
+en('2026-12-08', '12:00');
 como(DIRECTIVO, 'personal', 'directivo');
 emitir(`UPDATE apd.acreditacion SET cancelacion_motivo = 'Se comprobó que prestó su credencial a otra persona para trabajar en el arbolado.',
   cancelacion_fundamento = 'Lineamientos para la acreditación de podadores y dictaminadores técnicos, [Art. __, fracc. __] [pendiente P120: lo fija la Dirección Jurídica]'
