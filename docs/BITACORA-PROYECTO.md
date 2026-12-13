@@ -2143,3 +2143,21 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   - las medidas de «Grupos · 2» (5.75 pantallas) y los 33 valores que cambia la administración.
 - Pruebas: base 508/508 y 30/30, vaciado bien, sitio completo (3,119 más las partes corregidas), examen 180, volumen 136,
   revelado 71, lector, esquemas y lint en verde.
+
+## 2026-12-13 · Bloque 123 · Configuración, bloque 5: cupos de cada curso y preguntas y minutos del examen
+
+- Liber eligió en tarjeta «Sí, en un bloque 5» y confirmó «Sí, nivel C cerrado»; dejó pendiente la prórroga de la corrección (P222).
+- **Base:** `apd.curso_cambio` pide, para cambiar `cupo_minimo` o `cupo_maximo`, perfil de administración
+  (`cupo_curso_sin_permiso`), motivo (`cupo_curso_sin_motivo`) y fundamento (`cupo_curso_sin_fundamento`); la bitácora
+  `cambio_curso` los guarda. Cuatro parámetros del nivel B en el apartado del examen: preguntas y minutos de poda y de
+  dictaminador (10 y 60, de prueba); `apd.parametro_cambio` exige al menos 1 pregunta y de 10 a 240 minutos.
+- **Pantalla:** «Configuración» suma «Cupos de cada curso» (los cuatro cursos con su cupo e historial; «Cambiar» sólo para
+  administración, con mínimo, máximo, motivo y fundamento) y el apartado «Examen» muestra preguntas y minutos.
+  `APD.examenDe(datos, tipo)` los lee; el pase de lista genera el código con ellos (`examen-grupo.js`,
+  `examen-servidor.js`) y «Aplicar el examen» los muestra. En la prueba no pasan de las 10 preguntas del banco ficticio.
+- **Pruebas:** `probar-reglas` 519 (casos de cupos y examen); concurrencia 30 (el escenario de cupo cambia el curso como
+  administración); `probar-esquemas` con `config-cupo-curso`; `probar-sitio` con `SOLO=configuracion5`; la administración
+  cambia 37 valores.
+- **Fuera:** duración, asistencia y calificación mínima de cada curso siguen sin pantalla (se cambian en la base con
+  bitácora, sin pedir perfil ni motivo): proponerlas como nivel B si Liber lo quiere.
+

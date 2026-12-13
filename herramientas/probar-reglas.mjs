@@ -128,6 +128,12 @@ const CAMBIA = (clave, valor, fundamento = 'Acuerdo de prueba, Gaceta Oficial') 
      SELECT set_config('apd.perfil', 'administracion', true), set_config('apd.motivo', 'Prueba automática', true), set_config('apd.fundamento', '${fundamento}', true);
      UPDATE apd.parametro SET valor = '${valor}' WHERE clave = '${clave}';
      SELECT set_config('apd.perfil', '', true), set_config('apd.motivo', '', true), set_config('apd.fundamento', '', true);`;
+/* Cambia los cupos de un curso como la pantalla «Configuración» (bloque 5, nivel B): administración, motivo y fundamento */
+const CUPOS_CURSO = (tipo, modalidad, min, max) => `
+     SELECT set_config('apd.usuario_tipo', 'personal', true), set_config('apd.perfil', 'administracion', true),
+            set_config('apd.motivo', 'Prueba automática', true), set_config('apd.fundamento', 'Acuerdo de prueba, Gaceta Oficial', true);
+     UPDATE apd.curso SET cupo_minimo = ${min}, cupo_maximo = ${max} WHERE tipo_acreditacion = '${tipo}' AND modalidad = '${modalidad}';
+     SELECT set_config('apd.perfil', '', true), set_config('apd.motivo', '', true), set_config('apd.fundamento', '', true);`;
 // PD-2025-K100: poda vigente del registro anterior, sin trámite (vence el 19/11/2026)
 const ACRED_VIGENTE = `(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K100')`;
 const ACRED_CANCELADA = `(SELECT id FROM apd.acreditacion WHERE cancelada_en IS NOT NULL ORDER BY numero LIMIT 1)`;
@@ -485,7 +491,7 @@ const casos = [
      UPDATE apd.grupo SET instructor = 'i', sede = 's', fecha_inicio = '2026-11-02', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${GRUPO_INTEGRACION};`],
   ['Un grupo nuevo copia los cupos vigentes del curso, y nunca pasa del máximo', { codigo: 'cupo_maximo' }, null, `
-     UPDATE apd.curso SET cupo_minimo = 1, cupo_maximo = 2 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';
+     ${CUPOS_CURSO('poda', 'nueva', 1, 2)}
      INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000010', 'poda', 'nueva', 'combinado');
      DO $$ BEGIN ASSERT (SELECT cupo_maximo FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000010') = 2; END $$;
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT solicitud_id, '00000000-0000-4000-a000-000000000010'
@@ -1960,6 +1966,41 @@ const casos = [
        WHEN 'lista' THEN valor ~ '^[a-z_]+(,[a-z_]+)*$' ELSE btrim(valor) <> '' END); END $$;`],
   ['Configuración: la cuenta del servicio sólo cambia el valor, no el nivel', { sqlstate: '42501' }, null, `
      UPDATE apd.parametro SET nivel = 'A' WHERE clave = 'edad_minima';`],
+  // Cupos de cada curso y examen (configuración, bloque 5; decisiones de Liber del 13/12/2026)
+  ['Cursos: la administración cambia los cupos con motivo y fundamento; queda en la bitácora', 'ok', null, `
+     ${B0} ${CUPOS_CURSO('dictaminador', 'nueva', 6, 20)}
+     ${MAS(1, 'cambio_curso')}
+     DO $$ BEGIN
+       ASSERT (SELECT cupo_minimo = 6 AND cupo_maximo = 20 FROM apd.curso WHERE tipo_acreditacion = 'dictaminador' AND modalidad = 'nueva');
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_curso' AND detalle LIKE '%cupo 5-25→6-20%Motivo: Prueba automática · Fundamento: Acuerdo de prueba%');
+     END $$;`],
+  ['Cursos: capacitación no cambia los cupos de un curso', { codigo: 'cupo_curso_sin_permiso' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true), set_config('apd.fundamento', 'Gaceta', true);
+     UPDATE apd.curso SET cupo_maximo = 20 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';`],
+  ['Cursos: sin motivo no cambian los cupos', { codigo: 'cupo_curso_sin_motivo' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.fundamento', 'Gaceta', true);
+     UPDATE apd.curso SET cupo_maximo = 20 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';`],
+  ['Cursos: sin fundamento no cambian los cupos', { codigo: 'cupo_curso_sin_fundamento' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.curso SET cupo_maximo = 20 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';`],
+  ['Cursos: el cupo mínimo no pasa del máximo', { sqlstate: '23514' }, null, `
+     ${CUPOS_CURSO('poda', 'nueva', 26, 25)}`],
+  ['Cursos: los grupos ya creados conservan su cupo al cambiar el del curso', 'ok', null, `
+     ${CUPOS_CURSO('poda', 'nueva', 5, 20)}
+     DO $$ BEGIN ASSERT (SELECT cupo_maximo FROM apd.grupo WHERE id = ${GRUPO_INTEGRACION}) = 25; END $$;`],
+  ['Examen: preguntas y minutos de cada examen son del nivel B', 'ok', null, `DO $$ BEGIN
+     ASSERT (SELECT count(*) FROM apd.parametro WHERE clave IN ('examen_poda_preguntas', 'examen_poda_minutos', 'examen_dictaminador_preguntas', 'examen_dictaminador_minutos')
+             AND nivel = 'B' AND tema = 'examen' AND tipo = 'entero') = 4; END $$;`],
+  ['Examen: la administración cambia los minutos con motivo y fundamento', 'ok', null, `
+     ${CAMBIA('examen_poda_minutos', '90')}
+     DO $$ BEGIN ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'examen_poda_minutos') = '90'; END $$;`],
+  ['Examen: los minutos van de 10 a 240', { codigo: 'parametro_forma' }, null, `
+     ${CAMBIA('examen_dictaminador_minutos', '5')}`],
+  ['Examen: el examen lleva al menos 1 pregunta', { codigo: 'parametro_forma' }, null, `
+     ${CAMBIA('examen_poda_preguntas', '0')}`],
+  ['Examen: capacitación no cambia las preguntas del examen', { codigo: 'parametro_sin_permiso' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true), set_config('apd.fundamento', 'Gaceta', true);
+     UPDATE apd.parametro SET valor = '20' WHERE clave = 'examen_poda_preguntas';`],
   // Ajustes de un caso (configuración, bloque 4; decisión de Liber del 13/12/2026: cupo «hasta +4, en integración»)
   ['Ajuste: el parámetro cupo_ajuste_maximo es 4 y es del nivel A', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT valor = '4' AND nivel = 'A' AND tema = 'grupos' AND tipo = 'entero' FROM apd.parametro WHERE clave = 'cupo_ajuste_maximo'); END $$;`],
