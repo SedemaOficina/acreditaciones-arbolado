@@ -5291,8 +5291,14 @@ async function pasosTareas(navegador) {
         && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'Enviar las observaciones a la persona',
         `[pasos ${ancho}] revisar: con un problema, «Resultado» lo resume con lo que se le dirá y el botón es «Enviar las observaciones a la persona» (sin fecha de la cita)`);
       await revisaPaso(pg, 'revisar con problema', ancho);
+      // Estándar 1.8.0 (1.6.2, C4-05): «Atrás» del navegador regresa un paso y no saca de la revisión; «Adelante» vuelve
       await pg.goBack({ timeout: 3000 }).catch(() => {});
-      comprueba(dialogos.includes('beforeunload') && await pg.isVisible('#formulario'), `[pasos ${ancho}] revisar: «Atrás» del navegador con la revisión sin registrar avisa antes de salir`);
+      await pg.waitForFunction(() => document.querySelector('section[data-paso]:not([hidden])')?.dataset.titulo !== 'Resultado', null, { timeout: 3000 }).catch(() => {});
+      const trasAtras = await tituloPaso(pg);
+      await pg.goForward({ timeout: 3000 }).catch(() => {});
+      await pg.waitForFunction(() => document.querySelector('section[data-paso]:not([hidden])')?.dataset.titulo === 'Resultado', null, { timeout: 3000 }).catch(() => {});
+      comprueba(trasAtras !== 'Resultado' && /revisar\.html/.test(pg.url()) && await tituloPaso(pg) === 'Resultado' && (await pg.$$eval('[data-resumen-lista] li', (l) => l.map((x) => x.textContent))).some((x) => x.includes('Vuelve a escanearlo')),
+        `[pasos ${ancho}] revisar: «Atrás» del navegador con la revisión sin registrar regresa un paso sin salir, y «Adelante» vuelve a «Resultado» sin perder nada (${trasAtras})`);
       await pulsa(pg, `${pasoVisible} [data-accion="enviar"]`);
       await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
       comprueba(/Con observaciones: 1 documento regresa/.test(await pg.textContent('[data-hecho]:not(.pasos-btn)')), `[pasos ${ancho}] revisar: con el teclado se envían las observaciones`);
@@ -5374,10 +5380,11 @@ async function pasosTareas(navegador) {
       await escribe(pg, '#nota_identidad', 'La identificación es de otra persona.');
       await siguienteTeclado(pg, 'cotejo no es la persona', ancho);
       comprueba(await tituloPaso(pg) === 'Resultado' && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'No atender y avisar a la Dirección', `[pasos ${ancho}] cotejo: no es la persona → del primer paso al resultado, «No atender y avisar a la Dirección»`);
+      // Estándar 1.8.0 (1.6.2, C4-05): «Atrás» del navegador regresa al paso de antes («¿Es la persona?»), sin salir de la cita
       await pg.goBack({ timeout: 3000 }).catch(() => {});
-      comprueba(dialogos.includes('beforeunload') && await pg.isVisible('#formulario'), `[pasos ${ancho}] cotejo: «Atrás» del navegador con la cita sin registrar avisa antes de salir`);
-      await pulsa(pg, `${pasoVisible} [data-accion="atras"]`);
-      comprueba(await tituloPaso(pg) === '¿Es la persona?' && await pg.inputValue('#nota_identidad') === 'La identificación es de otra persona.', `[pasos ${ancho}] cotejo: «Atrás» regresa a «¿Es la persona?» sin perder la nota`);
+      await pg.waitForFunction(() => document.querySelector('section[data-paso]:not([hidden])')?.dataset.titulo !== 'Resultado', null, { timeout: 3000 }).catch(() => {});
+      comprueba(/cotejo\.html/.test(pg.url()) && await pg.isVisible('#formulario') && await tituloPaso(pg) === '¿Es la persona?' && await pg.inputValue('#nota_identidad') === 'La identificación es de otra persona.',
+        `[pasos ${ancho}] cotejo: «Atrás» del navegador con la cita sin registrar regresa a «¿Es la persona?» sin salir ni perder la nota`);
       // Cambia de idea: sí es; un documento no es igual y lo trae hoy → pausa
       await tabHasta(pg, 'input[name="identidad"]'); await pg.keyboard.press('ArrowUp');
       await siguienteTeclado(pg, 'cotejo con faltante', ancho);
@@ -5467,8 +5474,12 @@ async function pasosTareas(navegador) {
       await alPaso(pg, 'Revisa y crea');
       await pulsa(pg, '[data-resumen-cuenta] [data-editar="telefono"]');
       comprueba(await tituloPaso(pg) === 'Cómo te avisamos' && await pg.evaluate(() => document.activeElement.id === 'telefono'), `[pasos ${ancho}] cuenta: «Cambiar» del resumen abre su paso con el foco en el campo`);
+      // Estándar 1.8.0 (1.6.2, C4-05): «Atrás» del navegador regresa un paso y no saca de la cuenta escrita
       await pg.goBack({ timeout: 3000 }).catch(() => {});
-      comprueba(dialogos.includes('beforeunload') && await pg.isVisible('#formulario'), `[pasos ${ancho}] cuenta: «Atrás» del navegador con la cuenta escrita avisa antes de salir`);
+      await pg.waitForFunction(() => document.querySelector('section[data-paso]:not([hidden])')?.dataset.titulo !== 'Cómo te avisamos', null, { timeout: 3000 }).catch(() => {});
+      const trasAtrasCuenta = await tituloPaso(pg);
+      comprueba(/cuenta\.html/.test(pg.url()) && await pg.isVisible('#formulario') && trasAtrasCuenta !== 'Cómo te avisamos' && await pg.inputValue('#contrasena') === 'una frase larga de prueba',
+        `[pasos ${ancho}] cuenta: «Atrás» del navegador con la cuenta escrita regresa un paso sin salir ni perder nada (${trasAtrasCuenta})`);
       await alPaso(pg, 'Revisa y crea');
       comprueba((await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'Crear mi cuenta', `[pasos ${ancho}] cuenta: el botón con verbo, «Crear mi cuenta»`);
       await pulsa(pg, `${pasoVisible} [data-accion="enviar"]`);
@@ -8294,12 +8305,14 @@ async function escritorioB(navegador) {
     // A 390 px, 5.16 pantallas desde el 26/10/2026 (antes 6.201): sin registro asistido ya no están sus dos entradas ni la
     // lista de avisos por teléfono; queda la entrada «Consultar un trámite»
     ['bandeja', 'revision.html', '[data-filas] tr', ['[data-indicadores]', '[role="tablist"]', '#buscar', '.tabla-bandeja thead', '[data-filas] tr:first-child .btn'], 5.16],
-    ['grupos · 1 El curso', 'grupos.html?curso=poda-nueva&paso=1', '#paso-curso:not([hidden])', PANEL, 4.517],
+    // 13/12/2026 (bloque 8): con el estándar 1.8.0 los cuatro pasos de «Grupos» crecen de 0.03 a 0.06 pantallas en
+    // teléfono, con el mismo marcado del proyecto (antes 4.517, 5.70, 5.24 y 5.18)
+    ['grupos · 1 El curso', 'grupos.html?curso=poda-nueva&paso=1', '#paso-curso:not([hidden])', PANEL, 4.57],
     // 13/12/2026 (auditoría 2026-12-12, B2-02): los pasos 2 a 4 crecen un renglón en teléfono porque APD-G-2026-006 ya
     // dice «Terminó el 09/10/2026 · falta cerrarlo» en lugar de «En curso · día 5 de 5» (antes 5.675, 5.224 y 5.161)
-    ['grupos · 2 La semana', 'grupos.html?curso=poda-nueva&paso=2', '#paso-semana:not([hidden]) .arm-semana', PANEL, 5.70],
-    ['grupos · 3 Quiénes van', 'grupos.html?curso=poda-nueva&paso=3', '#paso-personas:not([hidden]) .plan-persona', [...PANEL, '[data-panel-cupo]'], 5.24],
-    ['grupos · 4 Confirmar', 'grupos.html?curso=poda-nueva&paso=4', '#paso-confirmar:not([hidden]) [data-resumen] .datos', [...PANEL, '[data-panel-cupo]'], 5.18]
+    ['grupos · 2 La semana', 'grupos.html?curso=poda-nueva&paso=2', '#paso-semana:not([hidden]) .arm-semana', PANEL, 5.73],
+    ['grupos · 3 Quiénes van', 'grupos.html?curso=poda-nueva&paso=3', '#paso-personas:not([hidden]) .plan-persona', [...PANEL, '[data-panel-cupo]'], 5.29],
+    ['grupos · 4 Confirmar', 'grupos.html?curso=poda-nueva&paso=4', '#paso-confirmar:not([hidden]) [data-resumen] .datos', [...PANEL, '[data-panel-cupo]'], 5.21]
   ];
   for (const [w, h] of [[1366, 768], [1440, 900], [1920, 1080]]) {
     const ctx = await navegador.newContext({ viewport: { width: w, height: h }, locale: 'es-MX', timezoneId: ZONA });

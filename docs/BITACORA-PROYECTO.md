@@ -1959,6 +1959,12 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   estándar: P220 («Worker was terminated» del visor al cambiar de documento rápido; no se puede atender desde el
   proyecto y sólo las pruebas dejan fuera ese mensaje exacto, en `sin-google.mjs`) y P221 (al recargar con borrador, un
   «Atrás» repetía el paso; rodeo `rodeaHistorialDelBorrador` en `solicitud.js`).
+- **Envío del acta de reposición:** la 1.8.0 (B5-05) entrega a `alEnviar` un `{}` cuando la respuesta no es un objeto;
+  la revisión del acta devolvía la decisión como texto y la página volvía a `acreditacion.html?hecho=[object Object]` sin
+  terminar. Ahora devuelve `{ decision }` (`acreditacion.js`). Los demás formularios ya respondían con objetos.
+- **«Atrás» del navegador en los pasos:** con la 1.8.0 regresa un paso en «Revisar», el cotejo y «Crea tu cuenta» en lugar
+  de salir de la página; las pruebas que esperaban el aviso de salir revisan ahora que regresa sin perder nada.
 - **Pruebas:** `probar-sitio` ajustada a la revisión por bloques (documentos por el título de su bloque, un «Editar» por
   bloque centrado con su título), a la copia 1.8.0 y al borrador que anota `archivosSinGuardar` (B6-02 revisa que no
-  vaya la fotografía, no la palabra). Pendientes: P171 a resueltos, P152 actualizado, P220 y P221 nuevos.
+  vaya la fotografía, no la palabra), y las medidas de «Grupos» en teléfono a las de la 1.8.0 (crecen de 0.03 a 0.06
+  pantallas con el mismo marcado). Pendientes: P171 a resueltos, P152 actualizado, P220 y P221 nuevos.
