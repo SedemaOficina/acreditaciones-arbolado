@@ -181,7 +181,7 @@
         parrafo('Paga antes de tu cita. En la cita la Secretaría verifica tu pago y emite tu factura.')]),
         seccion('Lleva a tu cita', el('ol', { class: 'doc-pasos' }, [
           el('li', { texto: 'Tu identificación oficial vigente.' }),
-          el('li', { texto: 'Impresos los mismos documentos que cargaste.' }),
+          el('li', { texto: 'Los originales de los documentos que cargaste (sólo para verlos: no lleves copias).' }),
           el('li', { texto: 'El comprobante de tu pago, impreso.' })
         ])),
         parrafo('Si no te presentas, se te asigna una cita nueva; si tampoco te presentas a esa, tu solicitud se cierra.', 'texto-gris')

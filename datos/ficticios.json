@@ -14846,19 +14846,19 @@
  ],
  "requisito_curso": [
   {
-   "nota": "",
+   "nota": "Sólo si cambió o ya no está vigente.",
    "orden": 1,
    "modalidad": "nueva",
    "requisito": "identificacion_oficial",
-   "obligatorio": true,
+   "obligatorio": false,
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "",
+   "nota": "Sólo si cambió o ya no está vigente.",
    "orden": 3,
    "modalidad": "nueva",
    "requisito": "comprobante_domicilio",
-   "obligatorio": true,
+   "obligatorio": false,
    "tipo_acreditacion": "dictaminador"
   },
   {
