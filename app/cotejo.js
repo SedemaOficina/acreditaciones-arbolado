@@ -125,22 +125,17 @@
       ['Acreditación que renueva', anterior ? `${anterior.numero}, vence el ${fechaCorta(anterior.vence_en)}` : '']
     ])])]));
     /* ----- Escritorio (decisión de Liber del 25/10/2026; DIAGNOSTICO.md, 4.2) -----
-       De 1024 a 1279 px la cabeza es la franja de contexto fija (como en «Revisar una solicitud») y la ficha entra a «Datos
-       de la persona»; desde 1280 px es la columna fija de la persona, con la fotografía de la cuenta en grande, su ficha y,
-       debajo, la barra de pasos vertical. Desde 1024 px los avisos de la cita (pausa, segunda cita) van arriba del
+       Desde 1024 px la cabeza es la franja de contexto fija, como en «Revisar una solicitud», y la ficha entra a «Datos de
+       la persona» (patrón único de las pantallas de verificación, pedido de Liber del 13/12/2026; antes, desde 1280 px, era
+       una columna con la fotografía en grande y la barra de pasos debajo). Desde 1024 px los avisos de la cita (pausa, segunda cita) van arriba del
        formulario. Debajo de 1024 px todo regresa a su lugar (APD_PERSONAL.acomodaEscritorio). */
     {
       const conFoto = $('[data-persona] .persona-con-foto');
       const ficha = conFoto.lastElementChild;
-      // La línea corta de la franja y de la columna de la persona: folio y cita (la completa queda en la tarjeta de teléfono)
+      // La línea corta de la franja: folio y cita (la completa queda en la tarjeta de teléfono)
       $('[data-bajada]').after(APD.lineaDatos([el('strong', { class: 'mono', texto: s.folio }), `cita del ${fechaCorta(s.cita_en, { hora: true })}`], 'franja-caso'));
       const pares = APD.adscripcionPares(datos, s, 'Adscripción');
-      for (const par of $$('.datos-par', ficha)) {
-        const etq = $('.datos-etq', par).textContent;
-        if (['Persona', 'CURP'].includes(etq)) par.setAttribute('data-en-franja', '');
-        // La adscripción ya la dice la franja: en la columna de la persona no se repite (sí en «Datos de la persona»)
-        if (pares.some(([r]) => r === etq)) par.setAttribute('data-adscripcion', '');
-      }
+      for (const par of $$('.datos-par', ficha)) if (['Persona', 'CURP'].includes($('.datos-etq', par).textContent)) par.setAttribute('data-en-franja', '');
       conFoto.firstElementChild.after(el('div', { class: 'franja-quien' }, [
         el('p', { class: 'franja-nombre', texto: nombre }),
         // CURP y adscripción, cada una en su renglón (en la franja angosta no caben en uno)
@@ -151,8 +146,7 @@
       const datosPersona = el('details', { class: 'plegable franja-datos' }, [el('summary', { class: 'plegable-titulo', texto: 'Datos de la persona' }), panel]);
       $('[data-cabeza]').append(datosPersona);
       P.acomodaEscritorio('(min-width: 1024px)', [[$('[data-retoma]'), $('[data-avisos-escritorio]')], [$('[data-antecedente]'), $('[data-avisos-escritorio]')]]);
-      P.acomodaEscritorio('(min-width: 1024px) and (max-width: 1279.98px)', [[ficha, panel]]);
-      P.acomodaEscritorio('(min-width: 1280px)', [[$('[data-con-formulario]'), $('[data-franja]')]]);
+      P.acomodaEscritorio('(min-width: 1024px)', [[ficha, panel]]);
       datosPersona.addEventListener('keydown', (e) => { if (e.key === 'Escape' && datosPersona.open) { datosPersona.open = false; $('summary', datosPersona).focus(); } });
       document.addEventListener('click', (e) => { if (datosPersona.open && !datosPersona.contains(e.target)) datosPersona.open = false; });
     }
