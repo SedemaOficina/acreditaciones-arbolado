@@ -542,8 +542,10 @@
             }
             // Un folio fiscal no se repite (R20; la base: folio_fiscal_repetido; F2 A5): junto al campo, como lo dirá la API
             const ff = String(d.factura_folio_fiscal || '').trim().toUpperCase();
-            if (resultado === 'terminado' && ff && ahora.solicitud.some((x) => x.id !== s2.id && String(x.factura_folio_fiscal || '').trim().toUpperCase() === ff)) {
-              const mensaje = 'Ese folio fiscal ya está registrado en otra solicitud: revise la factura.';
+            // Tampoco con el de una credencial repuesta (auditoría 2026-12-12, E2-01 y E2-05)
+            if (resultado === 'terminado' && ff && (ahora.solicitud.some((x) => x.id !== s2.id && String(x.factura_folio_fiscal || '').trim().toUpperCase() === ff)
+                || (ahora.reposicion || []).some((r) => String(r.factura_folio_fiscal || '').trim().toUpperCase() === ff))) {
+              const mensaje = 'Ese folio fiscal ya está registrado en otro trámite: revise la factura.';
               return mal({ mensaje, errores: [{ campo: 'factura_folio_fiscal', mensaje }] });
             }
             if (retoma && s2 && s2.cotejo_pausa) {

@@ -12,15 +12,52 @@
   const ficha = (numero) => `acreditacion.html?numero=${encodeURIComponent(numero)}${perfil !== 'revision_cotejo' ? `&perfil=${perfil}` : ''}`;
 
   /* La búsqueda no se envía: Enter sólo filtra */
-  form.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); filtra(true); }, true);
+  form.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); filtra(true, true); }, true);
   FormKit.iniciar(form, {});
   const norm = APD.normalizaBusqueda;
   let filas = [];
 
-  function filtra(anuncia) {
+  /* De 25 en 25, por número (auditoría 2026-12-12, C3-01; propuesta para Liber, como la bandeja de «Solicitudes por
+     revisar»). La cuenta de arriba sigue siendo la de todas las que coinciden. */
+  const nav = $('[data-paginacion]');
+  const POR_PAGINA = 25;
+  let pagina = 1;
+  nav.addEventListener('formkit:pagina', (e) => { pagina = e.detail.pagina; filtra(false); guardaBusqueda(); });
+
+  /* La búsqueda y la página se conservan en esta pestaña (auditoría 2026-12-12, C4-02), no en la dirección: la búsqueda
+     puede llevar un nombre o una CURP (decisión C4-03 del 20/10, como «Citas»). Vuelven al recargar, con «Atrás» y con
+     «← Acreditaciones» desde la ficha; si se llega de otra pantalla, empieza sin búsqueda. */
+  const CLAVE_BUSQUEDA = 'apd.acreditaciones.buscar';
+  function guardaBusqueda() {
+    const v = document.getElementById('buscar').value;
+    try {
+      if (norm(v) || pagina > 1) sessionStorage.setItem(CLAVE_BUSQUEDA, JSON.stringify({ v, pagina }));
+      else sessionStorage.removeItem(CLAVE_BUSQUEDA);
+    } catch (e) { /* sin almacenamiento */ }
+  }
+  {
+    const tipo = (performance.getEntriesByType('navigation')[0] || {}).type;
+    const deLaFicha = /\/acreditacion\.html/.test(document.referrer || '');
+    try {
+      const b = JSON.parse(sessionStorage.getItem(CLAVE_BUSQUEDA) || 'null');
+      if (b && typeof b.v === 'string' && (['back_forward', 'reload'].includes(tipo) || deLaFicha)) {
+        document.getElementById('buscar').value = b.v;
+        pagina = Math.max(1, Number(b.pagina) || 1);
+      } else sessionStorage.removeItem(CLAVE_BUSQUEDA);
+    } catch (e) { /* sin almacenamiento o dañado: sin búsqueda */ }
+  }
+
+  function filtra(anuncia, desdeUno) {
+    if (desdeUno) pagina = 1;
     const q = norm(document.getElementById('buscar').value);
-    let n = 0;
-    for (const f of filas) { const ve = !q || f.clave.includes(q); f.tr.hidden = !ve; if (ve) n += 1; }
+    const coinciden = filas.filter((f) => !q || f.clave.includes(q));
+    const n = coinciden.length;
+    const tam = Number(nav.dataset.tamano) || POR_PAGINA;
+    pagina = Math.min(Math.max(1, pagina), Math.max(1, Math.ceil(n / tam)));
+    const enPagina = new Set(coinciden.slice((pagina - 1) * tam, pagina * tam));
+    for (const f of filas) f.tr.hidden = !enPagina.has(f);
+    nav.hidden = n <= POR_PAGINA;
+    if (FormKit.paginacion) FormKit.paginacion(nav, { total: n, pagina });
     const tabla = $('[data-acreditaciones-tabla]');
     tabla.querySelector('[data-tabla-vacia]').hidden = n > 0;
     const texto = q ? `${APD.plural(n, 'acreditación coincide', 'acreditaciones coinciden')} con la búsqueda.` : `${APD.plural(filas.length, 'acreditación', 'acreditaciones')} en el padrón.`;
@@ -29,7 +66,7 @@
     tabla.dispatchEvent(new CustomEvent('formkit:tabla'));
   }
   let espera = 0;
-  document.getElementById('buscar').addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => filtra(true), 350); });
+  document.getElementById('buscar').addEventListener('input', () => { guardaBusqueda(); clearTimeout(espera); espera = setTimeout(() => { filtra(true, true); guardaBusqueda(); }, 350); });
 
   APD.cargar().then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'acreditaciones', perfil);
@@ -77,5 +114,19 @@
     });
     $('[data-filas]').replaceChildren(...filas.map((f) => f.tr));
     filtra(false);
-  }).catch(() => { $('[data-cuenta]').textContent = 'No se pudieron cargar las acreditaciones. Intente de nuevo más tarde.'; });
+  }).catch(() => {
+    /* Un solo mensaje (auditoría 2026-12-12, B5-01): antes decía a la vez «Cargando…», «No hay reposiciones por atender» y
+       «Ninguna acreditación coincide», y el personal podía creer que no había actas por revisar. Se quitan las tablas,
+       sus textos de vacío y la búsqueda, y el aviso queda en la primera sección que se ve. */
+    const msg = 'No se pudieron cargar las reposiciones ni las acreditaciones. Intente de nuevo más tarde.';
+    for (const t of document.querySelectorAll('[data-reposiciones-tabla], [data-acreditaciones-tabla], #filtros, [data-paginacion]')) t.hidden = true;
+    const conReposiciones = !P.soloConsultaReposicion(perfil);
+    if (conReposiciones) {
+      $('[data-cuenta-reposiciones]').textContent = msg;
+      $('[data-acreditaciones-tabla]').closest('section').hidden = true;
+    } else {
+      $('[data-reposiciones]').hidden = true;
+      $('[data-cuenta]').textContent = msg;
+    }
+  });
 }());
