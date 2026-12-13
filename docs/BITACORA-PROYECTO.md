@@ -1985,3 +1985,23 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   `SOLO=configuracion3` (19 comprobaciones, con axe). La página entra a las listas de revelado, auditoría y escritorio.
 - **Fuera de este bloque:** los cupos de cada curso y las cuotas (ya editables en la base, sin pantalla), las preguntas
   y minutos del examen como parámetros (viven en el banco ficticio) y los ajustes de un caso (bloque 4).
+
+## 2026-12-13 · Bloque 117 · Configuración, bloque 4: ajustes de un caso en la ficha del grupo
+
+- Sigue la petición de Liber de seguir con los bloques del plan, cada uno en su PR, sin unir ni publicar.
+- **Base:** parámetro `cupo_ajuste_maximo` (4, nivel A, grupos) y columna `apd.grupo.examen_hora` (vacía: la general).
+  `apd.grupo_cambio` deja cambiar `cupo_maximo` (sale de la tupla inmutable; `cupo_minimo` sigue fijo) sólo en
+  integración (`cupo_fuera_de_integracion`), con motivo (`ajuste_sin_motivo`), por quien asigna instructor
+  (`ajuste_sin_permiso`) y entre el mínimo o las inscritas y el máximo del curso + 4 (`cupo_fuera_de_rango`); y
+  `examen_hora` hasta concluir (`grupo_cerrado`), con motivo, dentro del horario del curso
+  (`hora_examen_fuera_de_horario`). Bitácora `cambio_cupo` y `cambio_hora_examen` con el motivo. `apd_api` gana
+  UPDATE de esas dos columnas. `apd.grupo_alta` deja `examen_hora` vacía.
+- **Pantalla:** en `grupo.html`, para capacitación y administración, «Ajustar el cupo» (en integración) y «Cambiar la
+  hora del examen» (hasta concluir), antes de «Cancelar el grupo»; cada uno abre un diálogo del estándar con una lista
+  de lo que la base acepta y el motivo. La ficha dice «a las 11:30 (hora de este grupo)» y «Mis trámites» usa la hora
+  del grupo (`APD.horaExamen(datos, g)`). El prototipo aplica los eventos `cupo` y `hora_examen` con las mismas reglas.
+- **Pruebas:** `probar-reglas` 483 (17 casos nuevos), concurrencia 30; `probar-sitio` con la parte `SOLO=configuracion4`
+  (con axe); la de la pantalla «Configuración» cuenta ahora 32 valores que cambia la administración.
+- **Fuera:** la prórroga del plazo de corrección (la base aún no cierra solas las solicitudes vencidas: sin regla que
+  prorrogar) y los cupos y cuotas de cada curso en pantalla. Quedan para decidir con Liber.
+

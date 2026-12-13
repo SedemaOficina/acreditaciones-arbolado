@@ -553,7 +553,7 @@ Grupo de un curso. Copia del curso, al crearse, los cupos, la duración, la asis
 | `integracion` | `text` | Sí | especifico (una organización; sólo instituciones de gobierno: dependencias de la Ciudad, Alcaldías y dependencias federales, ajustes del equipo del 25/10/2026) o combinado |
 | `organizacion_id` | `uuid` | No | Organización, sólo en grupos específicos |
 | `cupo_minimo` | `smallint` | Sí | Copiado del curso al crearse; lo pone la base |
-| `cupo_maximo` | `smallint` | Sí | Copiado del curso al crearse; lo pone la base |
+| `cupo_maximo` | `smallint` | Sí | Copiado del curso al crearse; lo pone la base. En integración se puede ajustar para este grupo, con motivo, entre el cupo mínimo (o las personas ya inscritas) y el máximo del curso más cupo_ajuste_maximo (decisión de Liber del 13/12/2026); queda en la bitácora |
 | `dias_duracion` | `smallint` | Sí | Días de curso; copiado del curso al crearse, lo pone la base y no cambia. El examen es el último día |
 | `dias_minimos_asistencia` | `smallint` | Sí | Días de asistencia necesarios para tener derecho a examen; copiado del curso al crearse, lo pone la base y no cambia |
 | `calificacion_minima` | `numeric(3,1)` | Sí | Calificación mínima aprobatoria, de 0 a 10; copiada del curso al crearse, la pone la base y no cambia |
@@ -561,6 +561,7 @@ Grupo de un curso. Copia del curso, al crearse, los cupos, la duración, la asis
 | `sede` | `text` | No | Instalación de la Secretaría; obligatoria para confirmar |
 | `fecha_inicio` | `date` | No | Primer día; obligatoria para confirmar |
 | `hora_entrada` | `time` | No | Hora de entrada del curso, la misma todos los días; obligatoria para confirmar. El curso es de 9:00 a 15:00 (P91, sesión de trabajo del 23/10/2026): entre curso_hora_entrada y antes de curso_hora_salida; la salida no se guarda por grupo |
+| `examen_hora` | `time` | No | Hora del examen de este grupo, el último día, cuando el área la cambia para este caso; vacía, la general (parámetro examen_hora). Entre curso_hora_entrada y antes de curso_hora_salida; la cambia, con motivo y hasta concluir el grupo, el área de Instructores y Capacitación o la administración, y queda en la bitácora (configuración, bloque 4, 13/12/2026) |
 | `estado` | `text` | Sí | en_integracion, confirmado, en_curso, concluido o cancelado (por omisión: `'en_integracion'`) |
 | `estado_desde` | `timestamptz` | Sí | Desde cuándo; lo pone la base (por omisión: `now()`) |
 | `motivo_cancelacion` | `text` | No | Obligatorio al cancelar |

@@ -2097,6 +2097,8 @@ BEGIN
   END IF;
   NEW.cupo_minimo := c.cupo_minimo;
   NEW.cupo_maximo := c.cupo_maximo;
+  -- La hora del examen de un grupo sólo se cambia después, como ajuste de un caso con motivo; al crearlo, la general
+  NEW.examen_hora := NULL;
   -- Las reglas del curso quedan con el grupo (configuración, 13/12/2026): si el curso cambia después, el grupo creado
   -- conserva las suyas, como piden los lineamientos (arts. 8 y 37: el cambio no afecta lo ya notificado). Se copian antes
   -- de comprobar las fechas, que usan la duración del grupo
@@ -2122,11 +2124,56 @@ DECLARE
   pendientes text;
 BEGIN
   IF (NEW.folio, NEW.tipo_acreditacion, NEW.modalidad, NEW.integracion, NEW.organizacion_id, NEW.cupo_minimo,
-      NEW.cupo_maximo, NEW.dias_duracion, NEW.dias_minimos_asistencia, NEW.calificacion_minima, NEW.creado_en, NEW.es_ficticio)
+      NEW.dias_duracion, NEW.dias_minimos_asistencia, NEW.calificacion_minima, NEW.creado_en, NEW.es_ficticio)
      IS DISTINCT FROM
      (OLD.folio, OLD.tipo_acreditacion, OLD.modalidad, OLD.integracion, OLD.organizacion_id, OLD.cupo_minimo,
-      OLD.cupo_maximo, OLD.dias_duracion, OLD.dias_minimos_asistencia, OLD.calificacion_minima, OLD.creado_en, OLD.es_ficticio) THEN
-    PERFORM apd.error('campo_inmutable', 'El curso, el tipo de grupo (específico o combinado), los cupos y las reglas del curso (duración, asistencia y calificación mínimas) no cambian después de crearlo');
+      OLD.dias_duracion, OLD.dias_minimos_asistencia, OLD.calificacion_minima, OLD.creado_en, OLD.es_ficticio) THEN
+    PERFORM apd.error('campo_inmutable', 'El curso, el tipo de grupo (específico o combinado), el cupo mínimo y las reglas del curso (duración, asistencia y calificación mínimas) no cambian después de crearlo');
+  END IF;
+  -- Ajustes de un caso (configuración, bloque 4; decisión de Liber del 13/12/2026). El cupo máximo de este grupo: sólo en
+  -- integración, con motivo, por el área de Instructores y Capacitación o la administración, entre el cupo mínimo (o las
+  -- personas ya inscritas) y el máximo del curso más cupo_ajuste_maximo. El curso no cambia: los demás grupos siguen igual.
+  IF NEW.cupo_maximo IS DISTINCT FROM OLD.cupo_maximo THEN
+    IF NOT apd.asigna_instructor() THEN
+      PERFORM apd.error('ajuste_sin_permiso', 'El cupo de un grupo lo ajusta el área de Instructores y Capacitación o la administración');
+    END IF;
+    IF OLD.estado <> 'en_integracion' THEN
+      PERFORM apd.error('cupo_fuera_de_integracion', 'El cupo sólo se ajusta mientras el grupo está en integración');
+    END IF;
+    IF trim(apd.contexto('motivo')) = '' THEN
+      PERFORM apd.error('ajuste_sin_motivo', 'Indique el motivo del ajuste');
+    END IF;
+    SELECT count(*) INTO inscritos FROM apd.inscripcion WHERE grupo_id = NEW.id AND activa;
+    IF NEW.cupo_maximo < greatest(NEW.cupo_minimo, inscritos)
+       OR NEW.cupo_maximo > (SELECT c.cupo_maximo FROM apd.curso c WHERE c.tipo_acreditacion = NEW.tipo_acreditacion AND c.modalidad = NEW.modalidad)
+                            + apd.parametro_texto('cupo_ajuste_maximo')::integer THEN
+      PERFORM apd.error('cupo_fuera_de_rango', format('El cupo de este grupo va de %s a %s personas', greatest(NEW.cupo_minimo, inscritos),
+        (SELECT c.cupo_maximo FROM apd.curso c WHERE c.tipo_acreditacion = NEW.tipo_acreditacion AND c.modalidad = NEW.modalidad)
+        + apd.parametro_texto('cupo_ajuste_maximo')::integer));
+    END IF;
+    PERFORM apd.registrar('cambio_cupo', 'grupo', NEW.id::text,
+      format('cupo máximo %s → %s · Motivo: %s', OLD.cupo_maximo, NEW.cupo_maximo, apd.contexto('motivo')));
+  END IF;
+  -- La hora del examen de este grupo (vacía: la general, parámetro examen_hora): con motivo, hasta concluir el grupo, dentro
+  -- del horario del curso
+  IF NEW.examen_hora IS DISTINCT FROM OLD.examen_hora THEN
+    IF NOT apd.asigna_instructor() THEN
+      PERFORM apd.error('ajuste_sin_permiso', 'La hora del examen de un grupo la cambia el área de Instructores y Capacitación o la administración');
+    END IF;
+    IF OLD.estado IN ('concluido', 'cancelado') THEN
+      PERFORM apd.error('grupo_cerrado', 'La hora del examen no cambia en un grupo concluido o cancelado');
+    END IF;
+    IF trim(apd.contexto('motivo')) = '' THEN
+      PERFORM apd.error('ajuste_sin_motivo', 'Indique el motivo del ajuste');
+    END IF;
+    IF NEW.examen_hora IS NOT NULL AND (NEW.examen_hora < apd.parametro_texto('curso_hora_entrada')::time
+       OR NEW.examen_hora >= apd.parametro_texto('curso_hora_salida')::time) THEN
+      PERFORM apd.error('hora_examen_fuera_de_horario', format('La hora del examen va de las %s a antes de las %s',
+        apd.parametro_texto('curso_hora_entrada'), apd.parametro_texto('curso_hora_salida')));
+    END IF;
+    PERFORM apd.registrar('cambio_hora_examen', 'grupo', NEW.id::text,
+      format('hora del examen %s → %s · Motivo: %s', coalesce(to_char(OLD.examen_hora, 'HH24:MI'), 'la general'),
+        coalesce(to_char(NEW.examen_hora, 'HH24:MI'), 'la general'), apd.contexto('motivo')));
   END IF;
   IF OLD.estado IN ('en_curso', 'concluido', 'cancelado')
      AND (NEW.sede, NEW.fecha_inicio, NEW.hora_entrada) IS DISTINCT FROM (OLD.sede, OLD.fecha_inicio, OLD.hora_entrada) THEN

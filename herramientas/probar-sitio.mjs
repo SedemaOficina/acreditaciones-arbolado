@@ -9686,8 +9686,8 @@ async function configuracionBloque3(navegador) {
         menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => a.textContent.trim()),
         actual: document.querySelector('[data-sesion-personal] a[aria-current="page"]')?.textContent.trim()
       }));
-      comprueba(vista.temas.length === 8 && vista.cambiar === 31 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
-        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 31 valores; los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
+      comprueba(vista.temas.length === 8 && vista.cambiar === 32 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
+        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 32 valores; los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
       if (process.env.AXE) {
         // Por el protocolo del navegador (la política de contenido no deja scripts en línea), las reglas de «accesibilidad»
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
@@ -9755,6 +9755,71 @@ async function configuracionBloque3(navegador) {
       comprueba(cap[0] === 'curso_hora_entrada,curso_hora_salida,curso_lugar,examen_hora,examen_lugar' && cap[1] && dir[0] === 0 && /sólo puede consultarlos/.test(dir[1]),
         t(`${ancho} px: capacitación sólo cambia los 5 valores del curso y del examen, sin el calendario; el directivo sólo consulta (${cap[0]})`));
       if (ancho === 390) await captura(page, 'configuracion-directivo-telefono');
+      comprueba(errores.length === 0, t(`${ancho} px: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
+/* ── Configuración, bloque 4 (SOLO=configuracion4): ajustes de un caso (decisión de Liber del 13/12/2026). En la ficha del
+   grupo, Capacitación ajusta el cupo de un grupo en integración (hasta el del curso + cupo_ajuste_maximo, sin bajar del
+   mínimo ni de las inscritas) y la hora del examen de un grupo, con motivo; quien arma los grupos y el directivo no ven
+   los botones. */
+async function configuracionBloque4(navegador) {
+  const t = (m) => `[configuración 4] ${m}`;
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    const botones = () => page.evaluate(() => [...document.querySelectorAll('[data-acciones] button')].map((b) => b.textContent.trim()));
+    try {
+      await page.goto(BASE + 'grupo.html?folio=APD-G-2026-004&perfil=capacitacion');
+      await page.waitForFunction(() => document.querySelector('[data-cupo-texto]')?.textContent);
+      const b0 = await botones();
+      const cerrados = await page.evaluate(() => !document.querySelector('#dlg-cupo').open && !document.querySelector('#dlg-hora-examen').open);
+      comprueba(b0.includes('Ajustar el cupo') && b0.includes('Cambiar la hora del examen') && cerrados,
+        t(`${ancho} px: Capacitación ve «Ajustar el cupo» y «Cambiar la hora del examen» en un grupo en integración; los diálogos nacen cerrados (${b0.join(', ')})`));
+      await page.click('[data-acciones] button:text-is("Ajustar el cupo")');
+      const ops = await page.evaluate(() => [...document.querySelectorAll('#cupo-maximo option')].map((o) => o.value).filter(Boolean));
+      comprueba(ops[0] === '5' && ops[ops.length - 1] === '29' && ops.length === 25, t(`${ancho} px: el cupo va de 5 (mínimo; tiene 4) a 29 (25 del curso + 4) (${ops[0]}–${ops[ops.length - 1]})`));
+      if (process.env.AXE) {
+        if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
+        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+          .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((m) => m.html.slice(0, 100)).join(' || ')}`));
+        comprueba(!v.length, t(`${ancho} px: axe sin fallas con el diálogo del cupo abierto${v.length ? `: ${v.join(', ')}` : ''}`));
+      }
+      if (ancho === 390) await captura(page, 'configuracion-ajuste-cupo-telefono');
+      await page.selectOption('#cupo-maximo', '29');
+      await page.click('#ajuste-cupo [data-accion="enviar"]');
+      await page.waitForTimeout(300);
+      const sinMotivo = await page.evaluate(() => document.querySelector('#ajuste-cupo').innerText.replace(/\s+/g, ' '));
+      comprueba(/Complete «Motivo»/.test(sinMotivo), t(`${ancho} px: sin motivo no se guarda el cupo y lo dice`));
+      await page.fill('#motivo-cupo', 'La alcaldía pidió que su gente vaya junta');
+      await Promise.all([page.waitForNavigation(), page.click('#ajuste-cupo [data-accion="enviar"]')]);
+      await page.waitForFunction(() => /Cupo del grupo ajustado/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      const tras = await page.evaluate(() => [document.body.innerText.replace(/\s+/g, ' '), document.querySelector('[data-cupo-texto]').textContent]);
+      comprueba(/Cupo del grupo ajustado/.test(tras[0]) && /de 29 personas/.test(tras[1]), t(`${ancho} px: el cupo se guarda y la ficha dice «${tras[1].slice(0, 40)}»`));
+      // La hora del examen de un grupo en curso
+      await page.goto(BASE + 'grupo.html?folio=APD-G-2026-003&perfil=capacitacion');
+      await page.waitForFunction(() => /Lugar del examen/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      const b1 = await botones();
+      await page.click('[data-acciones] button:text-is("Cambiar la hora del examen")');
+      const horas = await page.evaluate(() => [...document.querySelectorAll('#examen-hora option')].map((o) => o.value).filter(Boolean));
+      comprueba(!b1.includes('Ajustar el cupo') && horas[0] === 'general' && horas[1] === '09:00' && horas[horas.length - 1] === '14:30',
+        t(`${ancho} px: en curso ya no se ajusta el cupo; la hora va de la general y las 9:00 a las 14:30 (${horas.length} opciones)`));
+      if (ancho === 390) await captura(page, 'configuracion-ajuste-hora-telefono');
+      await page.selectOption('#examen-hora', '11:30');
+      await page.fill('#motivo-hora', 'El salón de cómputo está ocupado temprano');
+      await Promise.all([page.waitForNavigation(), page.click('#ajuste-hora-examen [data-accion="enviar"]')]);
+      await page.waitForFunction(() => /Hora del examen cambiada/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
+      const hora = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+      comprueba(/Hora del examen cambiada/.test(hora) && /a las 11:30 \(hora de este grupo\)/.test(hora), t(`${ancho} px: la hora se guarda y la ficha dice «a las 11:30 (hora de este grupo)»`));
+      if (ancho === 1280) await captura(page, 'configuracion-ajuste-hora-escritorio');
+      // Quien arma los grupos y el directivo: sin ajustes
+      await page.goto(BASE + 'grupo.html?folio=APD-G-2026-004');
+      await page.waitForFunction(() => document.querySelector('[data-cupo-texto]')?.textContent);
+      const arma = await botones();
+      await page.goto(BASE + 'grupo.html?folio=APD-G-2026-004&perfil=directivo');
+      await page.waitForFunction(() => document.querySelector('[data-cupo-texto]')?.textContent);
+      const dir = await botones();
+      comprueba(!arma.includes('Ajustar el cupo') && !arma.includes('Cambiar la hora del examen') && !dir.includes('Ajustar el cupo') && !dir.includes('Cambiar la hora del examen'),
+        t(`${ancho} px: quien arma los grupos y el directivo no ven los ajustes (${arma.join(', ')} · ${dir.join(', ') || 'ninguno'})`));
       comprueba(errores.length === 0, t(`${ancho} px: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
     } finally { await c.close(); }
   }
@@ -9863,6 +9928,7 @@ try {
   if (toca('configuracion')) await parte('configuración, bloque 1', () => configuracionBloque1(navegador));
   if (toca('configuracion', 'configuracion2')) await parte('configuración, bloque 2', () => configuracionBloque2(navegador));
   if (toca('configuracion', 'configuracion3')) await parte('configuración, bloque 3', () => configuracionBloque3(navegador));
+  if (toca('configuracion', 'configuracion4')) await parte('configuración, bloque 4', () => configuracionBloque4(navegador));
   if (toca('accesibilidad')) {
     await parte('accesibilidad en teléfono', () => accesibilidad(navegador, 390, 844));
     await parte('accesibilidad en escritorio', () => accesibilidad(navegador, 1280, 900));

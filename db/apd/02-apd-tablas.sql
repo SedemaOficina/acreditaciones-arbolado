@@ -624,6 +624,7 @@ CREATE TABLE apd.grupo (
   sede                       text          NULL,
   fecha_inicio               date          NULL,
   hora_entrada               time          NULL,
+  examen_hora                time          NULL,
   estado                     text          NOT NULL DEFAULT 'en_integracion',
   estado_desde               timestamptz   NOT NULL DEFAULT now(),
   motivo_cancelacion         text          NULL,
@@ -652,7 +653,7 @@ COMMENT ON COLUMN apd.grupo.modalidad IS 'Curso';
 COMMENT ON COLUMN apd.grupo.integracion IS 'especifico (una organización; sólo instituciones de gobierno: dependencias de la Ciudad, Alcaldías y dependencias federales, ajustes del equipo del 25/10/2026) o combinado';
 COMMENT ON COLUMN apd.grupo.organizacion_id IS 'Organización, sólo en grupos específicos';
 COMMENT ON COLUMN apd.grupo.cupo_minimo IS 'Copiado del curso al crearse; lo pone la base';
-COMMENT ON COLUMN apd.grupo.cupo_maximo IS 'Copiado del curso al crearse; lo pone la base';
+COMMENT ON COLUMN apd.grupo.cupo_maximo IS 'Copiado del curso al crearse; lo pone la base. En integración se puede ajustar para este grupo, con motivo, entre el cupo mínimo (o las personas ya inscritas) y el máximo del curso más cupo_ajuste_maximo (decisión de Liber del 13/12/2026); queda en la bitácora';
 COMMENT ON COLUMN apd.grupo.dias_duracion IS 'Días de curso; copiado del curso al crearse, lo pone la base y no cambia. El examen es el último día';
 COMMENT ON COLUMN apd.grupo.dias_minimos_asistencia IS 'Días de asistencia necesarios para tener derecho a examen; copiado del curso al crearse, lo pone la base y no cambia';
 COMMENT ON COLUMN apd.grupo.calificacion_minima IS 'Calificación mínima aprobatoria, de 0 a 10; copiada del curso al crearse, la pone la base y no cambia';
@@ -660,6 +661,7 @@ COMMENT ON COLUMN apd.grupo.instructor IS 'Cuenta del instructor responsable (ac
 COMMENT ON COLUMN apd.grupo.sede IS 'Instalación de la Secretaría; obligatoria para confirmar';
 COMMENT ON COLUMN apd.grupo.fecha_inicio IS 'Primer día; obligatoria para confirmar';
 COMMENT ON COLUMN apd.grupo.hora_entrada IS 'Hora de entrada del curso, la misma todos los días; obligatoria para confirmar. El curso es de 9:00 a 15:00 (P91, sesión de trabajo del 23/10/2026): entre curso_hora_entrada y antes de curso_hora_salida; la salida no se guarda por grupo';
+COMMENT ON COLUMN apd.grupo.examen_hora IS 'Hora del examen de este grupo, el último día, cuando el área la cambia para este caso; vacía, la general (parámetro examen_hora). Entre curso_hora_entrada y antes de curso_hora_salida; la cambia, con motivo y hasta concluir el grupo, el área de Instructores y Capacitación o la administración, y queda en la bitácora (configuración, bloque 4, 13/12/2026)';
 COMMENT ON COLUMN apd.grupo.estado IS 'en_integracion, confirmado, en_curso, concluido o cancelado';
 COMMENT ON COLUMN apd.grupo.estado_desde IS 'Desde cuándo; lo pone la base';
 COMMENT ON COLUMN apd.grupo.motivo_cancelacion IS 'Obligatorio al cancelar';

@@ -201,7 +201,7 @@
            como lo que se recuerda (decisión 16 b): «martes 13 de octubre de 2026 a las 09:00» (APD.fechaLarga). */
         const larga = (iso, hora) => fechaLarga(iso, { hora });
         // Dónde (y a qué hora, si el área fijó una aparte): parámetros examen_lugar y examen_hora (configuración, 13/12/2026)
-        const examen = ultimo ? `${larga(ultimo, APD.horaExamen(datos) || undefined)} · ${APD.lugarExamen(datos)}` : '';
+        const examen = ultimo ? `${larga(ultimo, APD.horaExamen(datos, g.grupo) || undefined)} · ${APD.lugarExamen(datos)}` : '';
         // Primero cuándo y dónde; después en qué día va (o cuándo termina) y el examen
         cursoCaja = el('div', { class: 'ficha-cita' }, [datosLista([
           [empezo ? 'Tu curso empezó el' : 'Preséntate el', larga(g.grupo.fecha_inicio, g.grupo.hora_entrada), sinHora],

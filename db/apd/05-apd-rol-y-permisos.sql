@@ -83,7 +83,8 @@ GRANT UPDATE (titulo, descripcion, edicion, tipo_acreditacion, temas, orden, pub
 
 -- Cursos
 GRANT SELECT, INSERT ON apd.grupo TO apd_api;
-GRANT UPDATE (instructor, sede, fecha_inicio, hora_entrada, estado, motivo_cancelacion) ON apd.grupo TO apd_api;
+-- cupo_maximo y examen_hora: ajustes de un caso, con motivo (configuración, bloque 4, 13/12/2026); la regla está en apd.grupo_cambio
+GRANT UPDATE (instructor, sede, fecha_inicio, hora_entrada, examen_hora, cupo_maximo, estado, motivo_cancelacion) ON apd.grupo TO apd_api;
 GRANT SELECT, INSERT ON apd.inscripcion TO apd_api;
 GRANT UPDATE (activa, motivo_baja) ON apd.inscripcion TO apd_api;
 GRANT SELECT, INSERT ON apd.asistencia TO apd_api;

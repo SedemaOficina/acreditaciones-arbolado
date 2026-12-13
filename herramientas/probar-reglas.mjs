@@ -1828,6 +1828,86 @@ const casos = [
        WHEN 'lista' THEN valor ~ '^[a-z_]+(,[a-z_]+)*$' ELSE btrim(valor) <> '' END); END $$;`],
   ['Configuración: la cuenta del servicio sólo cambia el valor, no el nivel', { sqlstate: '42501' }, null, `
      UPDATE apd.parametro SET nivel = 'A' WHERE clave = 'edad_minima';`],
+  // Ajustes de un caso (configuración, bloque 4; decisión de Liber del 13/12/2026: cupo «hasta +4, en integración»)
+  ['Ajuste: el parámetro cupo_ajuste_maximo es 4 y es del nivel A', 'ok', null, `DO $$ BEGIN
+     ASSERT (SELECT valor = '4' AND nivel = 'A' AND tema = 'grupos' AND tipo = 'entero' FROM apd.parametro WHERE clave = 'cupo_ajuste_maximo'); END $$;`],
+  ['Ajuste: Capacitación sube el cupo de un grupo en integración a 29 (25 + 4), con motivo; queda en la bitácora y el curso no cambia', 'ok', null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Cinco personas de la alcaldía', true); ${B0}
+     UPDATE apd.grupo SET cupo_maximo = 29 WHERE id = ${GRUPO_INTEGRACION};
+     ${MAS(1, 'cambio_cupo')}
+     DO $$ BEGIN
+       ASSERT (SELECT cupo_maximo FROM apd.grupo WHERE id = ${GRUPO_INTEGRACION}) = 29;
+       ASSERT (SELECT c.cupo_maximo FROM apd.curso c JOIN apd.grupo g ON g.tipo_acreditacion = c.tipo_acreditacion AND g.modalidad = c.modalidad WHERE g.id = ${GRUPO_INTEGRACION}) = 25;
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_cupo' AND detalle = 'cupo máximo 25 → 29 · Motivo: Cinco personas de la alcaldía');
+     END $$;`],
+  ['Ajuste: el cupo no pasa del máximo del curso más 4', { codigo: 'cupo_fuera_de_rango' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 30 WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: el cupo no baja de las personas ya inscritas', { codigo: 'cupo_fuera_de_rango' }, '2026-10-20 10:00', `
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
+     SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 6;
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = (SELECT count(*) - 1 FROM apd.inscripcion WHERE grupo_id = ${GRUPO_INTEGRACION} AND activa) WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: el cupo no baja del mínimo', { codigo: 'cupo_fuera_de_rango' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 4 WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: bajar el cupo, con motivo, también se puede', 'ok', null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'El salón es más chico', true);
+     UPDATE apd.grupo SET cupo_maximo = 20 WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: sin motivo no se ajusta el cupo', { codigo: 'ajuste_sin_motivo' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', '   ', true);
+     UPDATE apd.grupo SET cupo_maximo = 27 WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: quien arma los grupos (cotejo) no ajusta el cupo', { codigo: 'ajuste_sin_permiso' }, null, `
+     ${PERFIL('revision_cotejo')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 27 WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: el cupo de un grupo en curso ya no cambia', { codigo: 'cupo_fuera_de_integracion' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 27 WHERE id = ${GRUPO_EN_CURSO};`],
+  ['Ajuste: el cupo mínimo sigue sin cambiar', { codigo: 'campo_inmutable' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_minimo = 3 WHERE id = ${GRUPO_INTEGRACION};`, 'postgres'],
+  ['Ajuste: con el cupo bajado a 5 el grupo se llena; al subirlo a 6, con motivo, recibe a una persona más', 'ok', '2026-10-20 10:00', `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 5 WHERE id = ${GRUPO_INTEGRACION};
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
+     SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio
+      LIMIT 5 - (SELECT count(*) FROM apd.inscripcion WHERE grupo_id = ${GRUPO_INTEGRACION} AND activa);
+     UPDATE apd.grupo SET cupo_maximo = 6 WHERE id = ${GRUPO_INTEGRACION};
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
+     SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
+     DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.inscripcion WHERE grupo_id = ${GRUPO_INTEGRACION} AND activa) = 6; END $$;`],
+  ['Ajuste: con el cupo en 5 y el grupo lleno, la sexta persona no entra', { codigo: 'cupo_maximo' }, '2026-10-20 10:00', `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET cupo_maximo = 5 WHERE id = ${GRUPO_INTEGRACION};
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
+     SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio
+      LIMIT 5 - (SELECT count(*) FROM apd.inscripcion WHERE grupo_id = ${GRUPO_INTEGRACION} AND activa);
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
+     SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;`],
+  ['Ajuste: la hora del examen de un grupo en curso se cambia con motivo y queda en la bitácora', 'ok', null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Corte de luz en el salón de cómputo', true); ${B0}
+     UPDATE apd.grupo SET examen_hora = '11:30' WHERE id = ${GRUPO_EN_CURSO};
+     UPDATE apd.grupo SET examen_hora = NULL WHERE id = ${GRUPO_EN_CURSO};
+     ${MAS(2, 'cambio_hora_examen')}
+     DO $$ BEGIN
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_hora_examen' AND detalle = 'hora del examen la general → 11:30 · Motivo: Corte de luz en el salón de cómputo');
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_hora_examen' AND detalle LIKE 'hora del examen 11:30 → la general%');
+     END $$;`],
+  ['Ajuste: la hora del examen va dentro del horario del curso', { codigo: 'hora_examen_fuera_de_horario' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET examen_hora = '15:00' WHERE id = ${GRUPO_EN_CURSO};`],
+  ['Ajuste: sin motivo no cambia la hora del examen', { codigo: 'ajuste_sin_motivo' }, null, `
+     ${PERFIL('capacitacion')}
+     UPDATE apd.grupo SET examen_hora = '10:00' WHERE id = ${GRUPO_EN_CURSO};`],
+  ['Ajuste: un instructor no cambia la hora del examen', { codigo: 'ajuste_sin_permiso' }, null, `
+     ${PERFIL('instructor')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET examen_hora = '10:00' WHERE id = ${GRUPO_EN_CURSO};`],
+  ['Ajuste: la hora del examen de un grupo concluido ya no cambia', { codigo: 'grupo_cerrado' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.grupo SET examen_hora = '10:00' WHERE id = (SELECT id FROM apd.grupo WHERE estado = 'concluido' ORDER BY folio LIMIT 1);`],
+  ['Ajuste: un grupo nuevo nace con la hora del examen general (vacía)', 'ok', null, `
+     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, examen_hora) VALUES ('00000000-0000-4000-a000-000000000011', 'poda', 'nueva', 'combinado', '12:00');
+     DO $$ BEGIN ASSERT (SELECT examen_hora IS NULL FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000011'); END $$;`],
   ['Reposición: el motivo (pérdida o robo) sólo cambia al corregir el acta (P140)', { codigo: 'campo_inmutable' }, '2026-10-14 12:00', `
      UPDATE apd.reposicion SET motivo = 'robo' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: la acreditación y la fecha de la solicitud no las escribe la cuenta del servicio (P140)', { sqlstate: '42501' }, '2026-10-14 12:00', `

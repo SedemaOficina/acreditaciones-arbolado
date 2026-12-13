@@ -163,7 +163,11 @@
      …»), sin meterlo en una oración que le pida artículo. horaExamen: 'HH:MM' o '' (vacía: no se dice una hora aparte). */
   function lugarCurso(d) { return limpia(parametroTexto(d, 'curso_lugar') || '') || `Sede: ${sede(d).nombre}`; }
   function lugarExamen(d) { return limpia(parametroTexto(d, 'examen_lugar') || '') || `Sede: ${sede(d).nombre}`; }
-  function horaExamen(d) { const v = String(parametroTexto(d, 'examen_hora') || '').trim(); return /^\d{1,2}:\d{2}/.test(v) ? hhmm(v.padStart(5, '0')) : ''; }
+  // Con un grupo, su hora propia si el área la cambió para ese caso (apd.grupo.examen_hora; configuración, bloque 4)
+  function horaExamen(d, g) {
+    const v = String((g && g.examen_hora) || parametroTexto(d, 'examen_hora') || '').trim();
+    return /^\d{1,2}:\d{2}/.test(v) ? hhmm(v.padStart(5, '0')) : '';
+  }
   /* La pantalla «Configuración» (bloque 3, decisiones de Liber del 13/12/2026), con las mismas reglas que
      apd.parametro_cambio y apd.dia_inhabil_cambio: quién cambia qué, la forma del valor y las horas en pareja.
      puedeCambiar(p, perfil) → '' o por qué no; problemaDeValor(datos, p, valor) → '' o qué está mal. */

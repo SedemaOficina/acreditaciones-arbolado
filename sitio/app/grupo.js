@@ -49,7 +49,10 @@
       baja: ['ok', 'La persona salió del grupo', 'Regresó a la espera con su antigüedad.'],
       baja_integracion: ['pend', 'El grupo dejó de estar confirmado', { texto: 'La persona salió y el grupo quedó por debajo del mínimo. Conserva su fecha, hora y persona instructora como propuesta.', pasos: [
         'Agregue personas hasta completar el mínimo.', 'El área de Instructores y Capacitación vuelve a confirmar el grupo.'] }],
-      cancelado: ['info', 'Grupo cancelado', 'Las personas regresaron a la espera con su antigüedad.']
+      cancelado: ['info', 'Grupo cancelado', 'Las personas regresaron a la espera con su antigüedad.'],
+      // Ajustes de un caso (configuración, bloque 4)
+      cupo: ['ok', 'Cupo del grupo ajustado', 'El cambio queda en la bitácora con su motivo. El curso y los demás grupos no cambian.'],
+      hora_examen: ['ok', 'Hora del examen cambiada', 'El cambio queda en la bitácora con su motivo. Cada persona del grupo ve la hora en «Mis trámites».']
     };
     if (!textos[hecho]) return;
     const [tono, titulo, texto] = textos[hecho];
@@ -140,7 +143,7 @@
         ['Primer día', fechaCorta(g.fecha_inicio)], [`Último día (${APD.diaFinal(x.c).toLowerCase()})`, fechaCorta(x.ultimo)],
         ['Hora de entrada', APD.hhmm(g.hora_entrada) || horaEntrada], ['Hora de salida', horaSalida],
         ['Persona instructora', g.instructor ? P.nombreInstructor(g.instructor) : 'Sin asignar: la asigna el área de Instructores y Capacitación'],
-        ['Lugar del curso', APD.lugarCurso(datos)], ['Lugar del examen', [APD.lugarExamen(datos), APD.horaExamen(datos) && `a las ${hm(APD.horaExamen(datos))}`].filter(Boolean).join(', ')]);
+        ['Lugar del curso', APD.lugarCurso(datos)], ['Lugar del examen', [APD.lugarExamen(datos), APD.horaExamen(datos, g) && `a las ${hm(APD.horaExamen(datos, g))}${g.examen_hora ? ' (hora de este grupo)' : ''}`].filter(Boolean).join(', ')]);
       // Texto neutro: la fecha puede venir de «Guardar sin confirmar» o de un grupo que dejó de estar confirmado
       // (auditoría «intentar romperlo», F3 M7)
       if (g.estado === 'en_integracion') pares.unshift(['Propuesta', 'Semana propuesta, todavía sin confirmar: el grupo lo confirma el área de Instructores y Capacitación']);
@@ -242,6 +245,27 @@
         $('#dlg-cancelar').showModal();
       });
       acciones.push(cancelar);
+    }
+    /* Ajustes de un caso (configuración, bloque 4; decisión de Liber del 13/12/2026): el área de Instructores y
+       Capacitación o la administración ajusta el cupo de este grupo (en integración, hasta cupo_ajuste_maximo sobre el del
+       curso) o la hora de su examen (hasta concluir), siempre con motivo. Sólo se ofrece lo que la base acepta. */
+    const cursoBase = APD.curso(datos, g.tipo_acreditacion, g.modalidad);
+    const desdeCupo = Math.max(g.cupo_minimo, x.n);
+    const hastaCupo = cursoBase ? Number(cursoBase.cupo_maximo) + Number(APD.parametro(datos, 'cupo_ajuste_maximo') || 0) : g.cupo_maximo;
+    const ajustaCupo = asigna && !soloLectura && g.estado === 'en_integracion' && hastaCupo > desdeCupo;
+    const ajustaHora = asigna && !soloLectura && !['concluido', 'cancelado'].includes(g.estado);
+    let botonCupo = null;
+    let botonHora = null;
+    if (ajustaCupo) {
+      botonCupo = el('button', { type: 'button', class: 'btn btn-secundario', texto: 'Ajustar el cupo' });
+      botonCupo.addEventListener('click', () => $('#dlg-cupo').showModal());
+      // Antes de «Cancelar el grupo»: lo que no se puede deshacer va al final
+      acciones.splice(cancelar ? acciones.indexOf(cancelar) : acciones.length, 0, botonCupo);
+    }
+    if (ajustaHora) {
+      botonHora = el('button', { type: 'button', class: 'btn btn-secundario', texto: 'Cambiar la hora del examen' });
+      botonHora.addEventListener('click', () => $('#dlg-hora-examen').showModal());
+      acciones.splice(cancelar ? acciones.indexOf(cancelar) : acciones.length, 0, botonHora);
     }
     $('[data-acciones]').replaceChildren(...acciones);
 
@@ -375,6 +399,54 @@
       comprueba: (d2) => (deAhora(d2) && deAhora(d2).estado === 'cancelado' ? null : 'el grupo no se canceló')
     }).then(() => vuelve(g.folio, 'cancelado'), (e) => Promise.reject(e && e.motivo ? noSeHizo('No se canceló el grupo', e.motivo) : e)))
       .addEventListener('close', () => { if (cancelar && cancelar.isConnected) cancelar.focus(); });
+
+    /* Los dos ajustes, como formularios del estándar en diálogos: se comprueba después que la base los aplicó */
+    function dialogoAjuste(id, boton, campo, opciones, actual, guarda) {
+      const form = $(`#${id}`);
+      const dlg = form.closest('dialog');
+      const sel = $(`[name="${campo}"]`, form);
+      sel.replaceChildren(el('option', { value: '', texto: 'Elija' }), ...opciones.map(([v, t]) => el('option', { value: v, texto: t })));
+      sel.value = actual;
+      const inst = FormKit.iniciar(form, {
+        enviar(payload) {
+          if (payload.datos[campo] === actual) return Promise.reject({ errores: [{ campo, mensaje: 'Es el valor que ya tiene el grupo: elija otro.' }] });
+          return guarda(payload.datos[campo], payload.datos.motivo);
+        },
+        alFallar(err) { if (APD.muestraRechazo(err, form)) return; const a = $('[data-estado-envio] .aviso-texto', form); if (err && err.mensaje && a) a.textContent = err.mensaje; }
+      });
+      dlg.addEventListener('close', () => { form.reset(); sel.value = actual; inst.ctx.limpia('motivo'); if (boton && boton.isConnected) boton.focus(); });
+    }
+    if (ajustaCupo) {
+      $('[data-cupo-bajada]').textContent = `Sólo para este grupo, mientras está en integración. El curso recibe hasta ${cursoBase.cupo_maximo} personas por grupo; este grupo puede ir de ${desdeCupo} a ${hastaCupo}.`;
+      $('[data-ayuda-cupo]').textContent = `Ahora: ${g.cupo_maximo}. No baja del mínimo (${g.cupo_minimo}) ni de las personas que ya tiene (${x.n}).`;
+      const opciones = [];
+      for (let v = desdeCupo; v <= hastaCupo; v += 1) opciones.push([String(v), `${v} personas${v === g.cupo_maximo ? ' · el de ahora' : v === Number(cursoBase.cupo_maximo) ? ' · el del curso' : ''}`]);
+      dialogoAjuste('ajuste-cupo', botonCupo, 'cupo_maximo', opciones, String(g.cupo_maximo), (v, motivo) => P.guardaGrupoComprobado({
+        antes: (d1) => (deAhora(d1) && deAhora(d1).estado === 'en_integracion' ? null : 'el grupo ya no está en integración'),
+        eventos: () => ({ tipo: 'cupo', grupo_id: g.id, cupo_maximo: Number(v), motivo, perfil, por: quien.usuario }),
+        comprueba: (d2) => (deAhora(d2) && deAhora(d2).cupo_maximo === Number(v) ? null : 'el cupo no se guardó: el grupo cambió mientras tanto')
+      }).then(() => vuelve(g.folio, 'cupo'), (e) => Promise.reject(e && e.motivo ? noSeHizo('No se ajustó el cupo', e.motivo) : e)));
+    }
+    if (ajustaHora) {
+      const general = APD.horaExamen(datos);
+      $('[data-hora-bajada]').textContent = `Sólo para este grupo${g.fecha_inicio ? `, el ${fechaCorta(x.ultimo)}` : ''}. La hora general la cambia la administración en «Configuración».`;
+      $('[data-ayuda-hora]').textContent = `Entre las ${horaEntrada} y antes de las ${horaSalida}, en medias horas. Cada persona del grupo la ve en «Mis trámites».`;
+      const opciones = [['general', general ? `La general (${general})` : 'La general (sin hora aparte)']];
+      const [h0, m0] = horaEntradaGuardada.split(':').map(Number);
+      const fin = String(APD.parametroTexto(datos, 'curso_hora_salida') || '15:00').slice(0, 5);
+      for (let t = h0 * 60 + m0; ; t += 30) {
+        const v = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+        if (v >= fin) break;
+        opciones.push([v, APD.hhmm(v)]);
+      }
+      const actual = g.examen_hora ? String(g.examen_hora).slice(0, 5) : 'general';
+      if (!opciones.some(([v]) => v === actual)) opciones.push([actual, APD.hhmm(actual)]);
+      dialogoAjuste('ajuste-hora-examen', botonHora, 'examen_hora', opciones.map(([v, t]) => [v, v === actual ? `${t} · la de ahora` : t]), actual, (v, motivo) => P.guardaGrupoComprobado({
+        antes: (d1) => (deAhora(d1) && !['concluido', 'cancelado'].includes(deAhora(d1).estado) ? null : 'el grupo ya concluyó o se canceló'),
+        eventos: () => ({ tipo: 'hora_examen', grupo_id: g.id, examen_hora: v === 'general' ? null : v, motivo, perfil, por: quien.usuario }),
+        comprueba: (d2) => ((deAhora(d2) && (deAhora(d2).examen_hora || null) === (v === 'general' ? null : v)) ? null : 'la hora no se guardó: el grupo cambió mientras tanto')
+      }).then(() => vuelve(g.folio, 'hora_examen'), (e) => Promise.reject(e && e.motivo ? noSeHizo('No se cambió la hora del examen', e.motivo) : e)));
+    }
   }).catch(() => {
     $('[data-bajada]').textContent = 'No se pudo cargar el grupo. Intente de nuevo más tarde.';
   });
