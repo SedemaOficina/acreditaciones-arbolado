@@ -867,6 +867,10 @@
       return P.guardaGrupoComprobado({
         // Un grupo que ya existe: sigue como estaba (otra pestaña pudo confirmarlo o cancelarlo)
         antes: (d1) => {
+          // La semana se vuelve a revisar con lo guardado más reciente (auditoría 2026-12-12, C4-01): otra pestaña pudo
+          // ocuparla mientras se elegían las personas
+          const r = !confirmadoYa && ini ? P.razonNoInicio(d1, ...curso(), ini, gExistente ? gExistente.id : undefined) : null;
+          if (r) return `esa semana ya no se puede: ${r.texto}`;
           if (!gExistente) return null;
           const g1 = d1.grupo.find((x) => x.id === gExistente.id);
           return !g1 ? 'el grupo ya no existe' : g1.estado !== gExistente.estado ? `el grupo ya está «${P.grupo(d1, g1).situacion.texto}»` : null;
@@ -891,7 +895,11 @@
             const antes = activasEn(d1, id);
             if (!folios.some((f) => activasEn(d2, id).has(f) && !antes.has(f))) return `No se agregó a nadie: ${porQueNoEntraron(d2, g, folios)}`;
           }
-          return !ini || confirmadoYa || g.fecha_inicio === ini ? null : 'la fecha propuesta no se guardó';
+          // Un grupo nuevo sin nadie (otra pestaña les dio grupo al mismo tiempo) no se crea (C4-01)
+          if (!gExistente && !folios.some((f) => activasEn(d2, id).has(f))) return `no quedó nadie en el grupo: ${porQueNoEntraron(d2, g, folios)}`;
+          if (!ini || confirmadoYa || g.fecha_inicio === ini) return null;
+          const r = P.razonNoInicio(d2, ...curso(), ini, id);
+          return r ? `esa semana ya no se puede: ${r.texto}` : 'la fecha propuesta no se guardó';
         }
       }).then(({ datos: d2, antes: d1 }) => {
         const g = d2.grupo.find((x) => x.id === id);
