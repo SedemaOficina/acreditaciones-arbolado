@@ -623,6 +623,9 @@
     function emite(e) {
       const s = d.solicitud.find((x) => x.folio === e.folio);
       if (!s || s.estado !== 'aprobada' || d.acreditacion.some((a) => a.solicitud_id === s.id)) return;
+      // La renovación de una acreditación cancelada no se emite (la base: renovacion_de_cancelada; auditoría 2026-12-12, E2-04)
+      const anterior = s.modalidad === 'renovacion' ? d.acreditacion.find((a) => a.id === s.acreditacion_anterior_id) : null;
+      if (anterior && anterior.cancelada_en) return;
       const en = t.alCorte(e.en);
       const dia = APD.diaDe(en);
       const prefijo = `${s.tipo_acreditacion === 'dictaminador' ? 'DT' : 'PD'}-${dia.slice(0, 4)}-`;
@@ -740,6 +743,10 @@
         grupo: datos.grupo.slice(), inscripcion: datos.inscripcion.slice(), asistencia: datos.asistencia.slice(), examen: (datos.examen || []).slice(),
         carrera: (datos.carrera || []).slice() });
       const t = reloj(datos);
+      // ¿Ese folio fiscal ya amparó una credencial repuesta (en los ficticios o en esta prueba, antes de la hora dada)?
+      const folioDeReposicion = (ff, antesDe) => (datos.reposicion || []).some((r) => String(r.factura_folio_fiscal || '').trim().toUpperCase() === ff)
+        || eventosAcreditaciones().some((e) => esObjeto(e) && e.tipo === 'repuesta' && String(e.factura_folio_fiscal || '').trim().toUpperCase() === ff
+          && (!antesDe || t.ms(e.en) < t.ms(antesDe)));
       const { alCorte, mayor } = t;
       // Cuentas: una del registro anterior queda activa; una nueva se agrega como persona de la prueba (la cuenta se
       // crea el día simulado, no después de su propia solicitud: C 5.3)
@@ -960,9 +967,11 @@
               if (pausa && (pausa.docs || []).some((k) => !docsVigentes().some((x) => x.requisito === k && global.APD.cargadoTras(x, pausa)))) return;
               const coinciden = Object.keys(cd).filter((x) => x.startsWith('coincide_') && cd[x] === 'si').map((x) => x.slice(9));
               if (docsVigentes().some((x) => momentoDe(x.requisito) === 'en_linea' && x.estado !== 'aceptado' && !coinciden.includes(x.requisito))) return;
-              // Un folio fiscal no se repite entre solicitudes (la base: folio_fiscal_repetido, R20; F2 A5)
+              // Un folio fiscal no se repite entre solicitudes ni con el de una credencial repuesta antes que este cotejo (la base:
+              // folio_fiscal_repetido, R20; F2 A5; auditoría 2026-12-12, E2-05: el cotejo regresaba la reposición a «acta aceptada»)
               const ff = String(cd.factura_folio_fiscal || '').trim().toUpperCase();
               if (ff && d.solicitud.some((x) => x.id !== id && String(x.factura_folio_fiscal || '').trim().toUpperCase() === ff)) return;
+              if (ff && folioDeReposicion(ff, c.en)) return;
               for (const k of coinciden) marcaDoc(k, { estado: 'aceptado' });
             }
             const en = fecha(c.en, programada);
