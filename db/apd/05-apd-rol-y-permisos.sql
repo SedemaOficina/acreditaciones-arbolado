@@ -103,7 +103,7 @@ GRANT UPDATE (entregada_en, cancelacion_motivo, cancelacion_fundamento) ON apd.a
 -- Nunca se borra
 GRANT SELECT, INSERT ON apd.reposicion TO apd_api;
 GRANT UPDATE (estado, observacion, motivo, acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256,
-              factura_rfc, factura_razon_social, factura_folio_fiscal) ON apd.reposicion TO apd_api;
+              factura_id) ON apd.reposicion TO apd_api;
 
 -- Consultas
 GRANT SELECT ON apd.verificacion_publica, apd.bandeja_demanda, apd.bandeja_facturacion, apd.vencidas_en_espera, apd.material_publico TO apd_api;

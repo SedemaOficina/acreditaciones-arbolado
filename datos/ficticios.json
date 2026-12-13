@@ -1496,6 +1496,21 @@
    "xml_nombre_original": "factura.xml"
   },
   {
+   "id": "9aff0e3d-5c3e-4a78-a897-2a8f7407737b",
+   "total": 88,
+   "forma_pago": "03",
+   "rfc_emisor": "EKU9003173C9",
+   "xml_sha256": "30c9249f2fc5b39e8e1467be5a58510e4a94140362a0b1c76815e2ac66255c47",
+   "metodo_pago": "PUE",
+   "folio_fiscal": "E3BAD026-3EEE-0980-7E39-51884FC68DC0",
+   "rfc_receptor": "SIMW811218AB1",
+   "fecha_emision": "2026-10-02T11:00:00",
+   "registrada_en": "2026-10-02T11:00:00-06:00",
+   "registrada_por": "revision.ficticia",
+   "nombre_receptor": "WENDY SIMULADO MUESTRA",
+   "xml_nombre_original": "factura.xml"
+  },
+  {
    "id": "664e5015-4a18-4145-a9a9-7c1b5a1f53bd",
    "total": 1200,
    "forma_pago": "03",
@@ -13000,9 +13015,9 @@
    "id": "665c38c8-a17b-4cf6-aa8f-c572c67cffda",
    "estado": "solicitada",
    "motivo": "perdida",
+   "factura_id": null,
    "pago_monto": null,
    "acta_sha256": "8befd13a3e89bce04a71dafcfe64196b5611f29c2f50bb875b59c9ec631ada47",
-   "factura_rfc": null,
    "observacion": "",
    "repuesta_en": null,
    "revisada_en": null,
@@ -13015,17 +13030,15 @@
    "acta_tamano_bytes": 248311,
    "acta_archivo_clave": "ficticio/reposiciones/e9fb9452-a277-4bf3-a54b-e1eccc99b62c/acta-1.pdf",
    "acta_nombre_archivo": "ACTA DE PERDIDA O ROBO_TERESA PRUEBA MODELO.pdf",
-   "acta_nombre_original": "acta.pdf",
-   "factura_folio_fiscal": null,
-   "factura_razon_social": null
+   "acta_nombre_original": "acta.pdf"
   },
   {
    "id": "aa1f3ec5-5513-48c1-ad73-0057d8e1f418",
    "estado": "repuesta",
    "motivo": "robo",
+   "factura_id": "9aff0e3d-5c3e-4a78-a897-2a8f7407737b",
    "pago_monto": 88,
    "acta_sha256": "91dcb8e2bf1efda346c8a1d76b365c88d1e204f775792d29c98c7caa0cd28753",
-   "factura_rfc": "SIMW811218AB1",
    "observacion": "",
    "repuesta_en": "2026-10-02",
    "revisada_en": "2026-09-29T12:30:00-06:00",
@@ -13038,17 +13051,15 @@
    "acta_tamano_bytes": 248311,
    "acta_archivo_clave": "ficticio/reposiciones/f6bca90a-f7db-4faa-ab2f-5105abb2d225/acta-1.pdf",
    "acta_nombre_archivo": "ACTA DE PERDIDA O ROBO_WENDY SIMULADO MUESTRA.pdf",
-   "acta_nombre_original": "acta.pdf",
-   "factura_folio_fiscal": "E3BAD026-3EEE-0980-7E39-51884FC68DC0",
-   "factura_razon_social": "WENDY SIMULADO MUESTRA"
+   "acta_nombre_original": "acta.pdf"
   },
   {
    "id": "48271197-c218-42a2-a314-390168309a03",
    "estado": "con_observaciones",
    "motivo": "robo",
+   "factura_id": null,
    "pago_monto": null,
    "acta_sha256": "371ea8ca80e1f81d43eec43397494cc2bd52ef1b878a85bd0b9af389b2f071b6",
-   "factura_rfc": null,
    "observacion": "El acta no trae el sello ni la firma de la autoridad que la levantó.",
    "repuesta_en": null,
    "revisada_en": "2026-10-09T12:30:00-06:00",
@@ -13061,17 +13072,15 @@
    "acta_tamano_bytes": 248311,
    "acta_archivo_clave": "ficticio/reposiciones/d370e20c-46a8-48f6-a509-44c7e8470971/acta-1.pdf",
    "acta_nombre_archivo": "ACTA DE PERDIDA O ROBO_ULISES FICTICIO SIMULADO.pdf",
-   "acta_nombre_original": "acta.pdf",
-   "factura_folio_fiscal": null,
-   "factura_razon_social": null
+   "acta_nombre_original": "acta.pdf"
   },
   {
    "id": "5fa942cc-f3c9-4e7a-aea9-933baface4ac",
    "estado": "acta_aceptada",
    "motivo": "perdida",
+   "factura_id": null,
    "pago_monto": 88,
    "acta_sha256": "5f387080b8b7ea50b115bbd37e6dbec94071bbb0afe05e409c5a8c0b2531f6d0",
-   "factura_rfc": null,
    "observacion": "",
    "repuesta_en": null,
    "revisada_en": "2026-10-07T12:30:00-06:00",
@@ -13084,9 +13093,7 @@
    "acta_tamano_bytes": 248311,
    "acta_archivo_clave": "ficticio/reposiciones/16152929-f298-4f02-a66c-ff0f6fb13ad0/acta-1.pdf",
    "acta_nombre_archivo": "ACTA DE PERDIDA O ROBO_VALERIA MODELO EJEMPLO.pdf",
-   "acta_nombre_original": "acta.pdf",
-   "factura_folio_fiscal": null,
-   "factura_razon_social": null
+   "acta_nombre_original": "acta.pdf"
   }
  ],
  "dia_inhabil": [],

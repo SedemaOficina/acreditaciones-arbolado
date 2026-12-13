@@ -231,8 +231,11 @@ PIDE="SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('ap
 ACEPTADA="(SELECT acreditacion_id FROM apd.reposicion WHERE estado = 'acta_aceptada' ORDER BY solicitada_en LIMIT 1)"
 CANCELA="SELECT set_config('apd.perfil', 'instructor', true);
   UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba de concurrencia.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = $ACEPTADA;"
-REPONE="UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
-  factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF012345678' WHERE estado = 'acta_aceptada';"
+# La factura de la cuota se carga con su XML al entregar (bloque 3 de facturación, 13/12/2026)
+xml_de() { node --input-type=module -e "import { cfdiFicticio } from '$(cd "$(dirname "$0")" && pwd)/cfdi-ficticio.mjs'; process.stdout.write(cfdiFicticio({ folio: '$1', rfcReceptor: '$2', nombre: '$3', total: 9999 }).replace(/'/g, \"''\"))"; }
+XML_REPOS=$(xml_de 'ABCDEF01-2345-4678-9ABC-DEF012345678' 'EJEM760707AB1' 'PERSONA EJEMPLO')
+REPONE="INSERT INTO apd.factura (id, xml, xml_nombre_original) VALUES ('00000000-0000-4000-f000-000000000101', '$XML_REPOS'::xml, 'factura.xml');
+  UPDATE apd.reposicion SET estado = 'repuesta', factura_id = '00000000-0000-4000-f000-000000000101' WHERE estado = 'acta_aceptada';"
 REGLA_REPOS="SELECT NOT EXISTS (SELECT 1 FROM apd.reposicion r GROUP BY acreditacion_id HAVING count(*) FILTER (WHERE estado IN ('solicitada', 'con_observaciones', 'acta_aceptada')) > 1)
   AND NOT EXISTS (SELECT 1 FROM apd.reposicion r JOIN apd.acreditacion a ON a.id = r.acreditacion_id
                    WHERE r.estado = 'repuesta' AND a.cancelada_en IS NOT NULL AND r.estado_desde > a.cancelada_en)
@@ -249,21 +252,22 @@ verifica "5c · A entrega la credencial repuesta; B cancela la acreditación (P1
 
 
 # ─────────────── 6 · Un folio fiscal en una solicitud y en una reposición a la vez (auditoría 2026-12-12, E2-01) ───────────────
-# El personal captura en el cotejo de una solicitud y en la entrega de una credencial repuesta la misma factura: el candado
-# por folio (apd.folio_fiscal_repetido) hace que la segunda espere y vea la primera, en cualquier orden
+# Facturación carga la factura de una solicitud y, en el Vivero, el personal carga la de una credencial repuesta con el
+# mismo folio: el candado por folio (apd.folio_fiscal_repetido) hace que la segunda espere y vea la primera, en cualquier
+# orden. Desde el bloque 3 de facturación las dos viven en apd.factura, con el XML que se carga
 FOLIO='ABCDEF01-2345-4678-9ABC-DEF0123456CC'
-# Desde el bloque 2 de facturación, el folio de una solicitud vive en apd.factura: lo lee la base del XML que se carga
-XML_FOLIO=$(node --input-type=module -e "import { cfdiFicticio } from '$(cd "$(dirname "$0")" && pwd)/cfdi-ficticio.mjs'; process.stdout.write(cfdiFicticio({ folio: '$FOLIO', rfcReceptor: 'XAXX010101000', nombre: 'PUBLICO EN GENERAL', total: 9999 }).replace(/'/g, \"''\"))")
+XML_FOLIO=$(xml_de "$FOLIO" 'XAXX010101000' 'PUBLICO EN GENERAL')
 EN_SOLICITUD="INSERT INTO apd.factura (xml, xml_nombre_original) VALUES ('$XML_FOLIO'::xml, 'factura.xml');"
-EN_REPOSICION="UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
-  factura_folio_fiscal = '$FOLIO' WHERE estado = 'acta_aceptada';"
-REGLA_FOLIO="SELECT (SELECT count(*) FROM apd.factura WHERE folio_fiscal = '$FOLIO') + (SELECT count(*) FROM apd.reposicion WHERE factura_folio_fiscal = '$FOLIO') = 1"
-MIRA_FOLIO="SELECT 'facturas=' || (SELECT count(*) FROM apd.factura WHERE folio_fiscal = '$FOLIO') || ' reposiciones=' || (SELECT count(*) FROM apd.reposicion WHERE factura_folio_fiscal = '$FOLIO')"
+EN_REPOSICION="INSERT INTO apd.factura (id, xml, xml_nombre_original) VALUES ('00000000-0000-4000-f000-000000000102', '$XML_FOLIO'::xml, 'factura.xml');
+  UPDATE apd.reposicion SET estado = 'repuesta', factura_id = '00000000-0000-4000-f000-000000000102' WHERE estado = 'acta_aceptada';"
+REGLA_FOLIO="SELECT (SELECT count(*) FROM apd.factura WHERE folio_fiscal = '$FOLIO') = 1
+  AND NOT EXISTS (SELECT 1 FROM apd.reposicion WHERE estado = 'repuesta' AND factura_id IS NULL)"
+MIRA_FOLIO="SELECT 'facturas=' || (SELECT count(*) FROM apd.factura WHERE folio_fiscal = '$FOLIO') || ' reposiciones=' || (SELECT count(*) FROM apd.reposicion r JOIN apd.factura f ON f.id = r.factura_id WHERE f.folio_fiscal = '$FOLIO')"
 echo "== 6 · Folio fiscal entre solicitud y reposición"
 nueva; par "$F5" "$EN_SOLICITUD" "$EN_REPOSICION"
-verifica "6a · A, facturación, carga la factura; B, el mismo folio en la reposición (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
+verifica "6a · A, facturación, carga la factura; B carga la misma en la reposición (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
 nueva; par "$F5" "$EN_REPOSICION" "$EN_SOLICITUD"
-verifica "6b · A captura el folio en la reposición; B, facturación, carga esa factura (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
+verifica "6b · A carga la factura en la reposición; B, facturación, carga la misma (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
 
 # ─────────────── 7 · Cancelar una acreditación mientras se renueva (auditoría 2026-12-12, E2-03) ───────────────
 # a y b) La persona inicia la renovación de PD-2025-K130 (por vencer) mientras un instructor la cancela: o la renovación

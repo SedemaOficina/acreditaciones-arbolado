@@ -767,13 +767,18 @@ const [rRepuesta, aRepuesta] = conReposicion('repos-repuesta', '2026-06-08', '20
 pideReposicion(rRepuesta, aRepuesta, '2026-09-28', 'robo');
 revisaActa(rRepuesta, '2026-09-29', 'acta_aceptada');
 {
-  // En el Vivero: la factura de la cuota, a nombre de la persona (RFC ficticio de su CURP, como en el cotejo)
+  // En el Vivero: la factura de la cuota con su XML, a nombre de la persona (RFC ficticio de su CURP, como en el cotejo;
+  // bloque 3 de facturación, 13/12/2026)
   en('2026-10-02', '11:00');
   como(REVISION, 'personal', 'revision_cotejo');
   const h = createHash('md5').update('folio-fiscal:reposicion:' + rRepuesta.id).digest('hex').toUpperCase();
-  emitir(`UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = ${q(`${rRepuesta.curp.slice(0, 10)}AB1`)},
-    factura_razon_social = ${q([rRepuesta.nombre, rRepuesta.primer, rRepuesta.segundo].filter(Boolean).join(' ').toUpperCase())},
-    factura_folio_fiscal = ${q(`${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`)}
+  const facturaR = uuid('factura-cfdi:reposicion:' + rRepuesta.clave);
+  const xmlR = cfdiFicticio({ folio: `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`,
+    rfcReceptor: `${rRepuesta.curp.slice(0, 10)}AB1`, nombre: [rRepuesta.nombre, rRepuesta.primer, rRepuesta.segundo].filter(Boolean).join(' ').toUpperCase(),
+    total: '{TOTAL}', fecha: '2026-10-02T11:00:00' });
+  emitir(`INSERT INTO apd.factura (id, xml, xml_nombre_original)
+    SELECT ${q(facturaR)}, replace(${q(xmlR)}, '{TOTAL}', coalesce(pago_monto, 1)::text)::xml, 'factura.xml' FROM apd.reposicion WHERE id = ${q(uuid('reposicion:' + rRepuesta.clave))}`);
+  emitir(`UPDATE apd.reposicion SET estado = 'repuesta', factura_id = ${q(facturaR)}
     WHERE id = ${q(uuid('reposicion:' + rRepuesta.clave))}`);
 }
 

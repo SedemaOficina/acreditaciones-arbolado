@@ -249,7 +249,7 @@
   const CAPACITACION = { usuario: 'capacitacion.prueba', nombre: 'Patricia Ejemplo Capacitadora', perfil: 'Capacitación' };
   /* Perfil ficticio «Facturación» (decisión D5 de Liber, 13/12/2026): carga la factura del pago después de la cita, desde
      su bandeja; se puede dar a dos personas para la suplencia. No es una persona real. */
-  const FACTURACION = { usuario: 'facturacion.prueba', nombre: 'Laura Ejemplo Facturadora', perfil: 'Facturación' };
+  const FACTURACION = { usuario: 'facturacion.prueba', nombre: 'Sofía Ejemplo Facturadora', perfil: 'Facturación' };
   /* El perfil con que entra una pantalla del personal en la prueba (?perfil=, lo pone el menú de pruebas): revisión y
      cotejo, instructor, capacitación, directivo o administración. En la etapa 3 lo da el acceso del SIA. */
   const PERFILES = { revision_cotejo: REVISORA, instructor: INSTRUCTORA, capacitacion: CAPACITACION, directivo: DIRECTIVO, administracion: DIRECTORA, facturacion: FACTURACION };

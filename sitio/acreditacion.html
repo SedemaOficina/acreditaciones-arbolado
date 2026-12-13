@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="formkit/css/nucleo.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/archivos/archivos.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
 <link rel="stylesheet" href="app/apd.css?v=0.80">
@@ -82,28 +83,30 @@
       </div>
     </form>
 
-    <!-- Entregar la credencial repuesta en el Vivero: con la factura de la cuota validada (apd.reposicion_cambio) -->
+    <!-- Entregar la credencial repuesta en el Vivero: con el XML de la factura de la cuota (apd.factura, apd.reposicion_cambio;
+         bloque 3 de facturación, decisión de Liber del 13/12/2026: los datos se leen del XML, no se capturan) -->
     <form id="entrega" data-formkit="manual" action="#" method="post" aria-labelledby="t-entrega" hidden>
       <h3 class="titulo-bloque" id="t-entrega">Entregar la credencial repuesta</h3>
-      <p class="ayuda ayuda-bloque">Cuando la persona llegue con su pago: verifique su identificación oficial, valide la factura de la cuota de reposición y capture sus datos. La credencial repuesta lleva el mismo número y la misma vigencia.</p>
+      <p class="ayuda ayuda-bloque">Cuando la persona llegue con su pago: verifique su identificación oficial y cargue el XML de la factura de la cuota de reposición. El RFC, el nombre, el folio fiscal y el total se leen del XML. La credencial repuesta lleva el mismo número y la misma vigencia.</p>
       <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
-      <div class="campo" data-campo="factura_rfc" data-formato="rfc" data-requerido data-sensible data-finalidad="Registrar a favor de quién se emitió la factura de la cuota de reposición." data-uso="RFC de la factura (apd.reposicion.factura_rfc).">
-        <label class="etiqueta" for="factura_rfc">RFC a cuyo favor se emitió</label>
-        <p class="ayuda">El de la persona titular, como en su constancia de situación fiscal: 13 caracteres.</p>
-        <!-- autocomplete off: es el dato de la factura que tiene a la vista, no de quien llena. -->
-        <input class="control control-corto" id="factura_rfc" name="factura_rfc" type="text" maxlength="20" autocomplete="off" spellcheck="false">
+      <div class="campo" data-campo="factura_xml" data-requerido data-max="1" data-extensiones="xml" data-mb="1" data-nombre-archivo="FACTURA REPOSICION XML"
+           data-sensible data-finalidad="Comprobar el pago de la cuota de reposición y leer los datos de su factura." data-uso="Guardar el XML de la factura (apd.factura.xml, ligada en apd.reposicion.factura_id); de él lee la base el folio fiscal, el receptor, el total y el método de pago.">
+        <span class="etiqueta" id="et-factura_xml">XML de la factura</span>
+        <p class="ayuda" id="ay-factura_xml">El archivo .xml de la factura de la cuota (CFDI 4.0, timbrado).</p>
+        <div data-archivos>
+          <button type="button" class="zona-carga" aria-describedby="ay-factura_xml">
+            <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
+            <span class="zona-carga-texto">Elegir archivo</span>
+            <span class="zona-carga-limite" data-limite-texto></span>
+          </button>
+          <!-- autocomplete off: es un archivo; el navegador no tiene nada que proponer. -->
+          <input type="file" hidden autocomplete="off">
+          <div data-rechazos></div>
+          <ul class="lista-arch"></ul>
+        </div>
       </div>
-      <div class="campo" data-campo="factura_razon_social" data-requerido data-sensible data-finalidad="Registrar a favor de quién se emitió la factura de la cuota de reposición." data-uso="Nombre o razón social de la factura (apd.reposicion.factura_razon_social).">
-        <label class="etiqueta" for="factura_razon_social">Nombre</label>
-        <!-- autocomplete off: es el dato de la factura, no de quien llena. -->
-        <input class="control" id="factura_razon_social" name="factura_razon_social" type="text" maxlength="200" autocomplete="off">
-      </div>
-      <div class="campo" data-campo="factura_folio_fiscal" data-formato="folio-fiscal" data-requerido data-uso="Folio fiscal de la factura, para su seguimiento; no se repite (apd.reposicion.factura_folio_fiscal).">
-        <label class="etiqueta" for="factura_folio_fiscal">Folio fiscal</label>
-        <p class="ayuda">También se llama UUID (Identificador Universalmente Único). Son los 36 caracteres que trae la factura, con sus guiones.</p>
-        <!-- autocomplete off: es el dato de la factura. -->
-        <input class="control" id="factura_folio_fiscal" name="factura_folio_fiscal" type="text" maxlength="45" autocomplete="off" spellcheck="false">
-      </div>
+      <!-- Lo que se leyó del XML (app/acreditacion.js), con el aviso si no se puede registrar -->
+      <div class="factura-leida" data-factura-leida hidden aria-live="polite"></div>
       <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
       <div class="acciones acciones-izq">
         <button type="submit" class="btn btn-primario" data-accion="enviar">Registrar la entrega</button>
@@ -150,12 +153,15 @@
 <!-- Versión de prueba: lo registrado en este navegador, con sus archivos. -->
 <script src="app/archivos-prueba.js?v=0.80" defer></script>
 <script src="app/personal.js?v=0.80" defer></script>
+<script src="app/config-factura.js?v=0.80" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
 <script src="app/mensajes-usted.js?v=0.80" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/modal/modal.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/archivos/archivos.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
+<script src="app/lector-cfdi.js?v=0.80" defer></script>
 <script src="app/acreditacion.js?v=0.80" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/casos-prueba.js?v=0.80" defer></script>

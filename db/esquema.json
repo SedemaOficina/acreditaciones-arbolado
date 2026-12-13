@@ -301,7 +301,7 @@
         { "nombre": "xml", "tipo": "xml", "nulo": false, "descripcion": "El CFDI 4.0 completo, timbrado. De aquí lee la base las demás columnas" },
         { "nombre": "xml_nombre_original", "tipo": "text", "nulo": false, "descripcion": "Nombre con que se cargó el XML" },
         { "nombre": "xml_sha256", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "Suma del XML; la calcula la base" },
-        { "nombre": "folio_fiscal", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura ni el de una reposición. Lo lee la base del XML" },
+        { "nombre": "folio_fiscal", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura. Lo lee la base del XML" },
         { "nombre": "rfc_emisor", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "RFC de quien emitió la factura (la Secretaría). Lo lee la base del XML" },
         { "nombre": "rfc_receptor", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "RFC a cuyo favor se emitió: el de la persona, el de su institución de gobierno o el genérico XAXX010101000 (público en general). Lo lee la base del XML" },
         { "nombre": "nombre_receptor", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "Nombre o razón social del receptor. Lo lee la base del XML" },
@@ -327,7 +327,7 @@
     },
     {
       "nombre": "reposicion",
-      "descripcion": "Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero valida la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.",
+      "descripcion": "Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.",
       "columnas": [
         { "nombre": "id", "tipo": "uuid", "nulo": false, "defecto": "gen_random_uuid()", "descripcion": "Identificador interno" },
         { "nombre": "acreditacion_id", "tipo": "uuid", "nulo": false, "descripcion": "Acreditación cuya credencial se repone" },
@@ -345,9 +345,7 @@
         { "nombre": "revisada_por", "tipo": "text", "nulo": true, "descripcion": "Cuenta del personal que revisó el acta (acceso). Lo pone la base" },
         { "nombre": "revisada_en", "tipo": "timestamptz", "nulo": true, "descripcion": "Revisión del acta. Lo pone la base" },
         { "nombre": "pago_monto", "tipo": "numeric(10,2)", "nulo": true, "descripcion": "Monto de la cuota que se le indicó a la persona al aceptar su acta: el vigente ese día (apd.cuota). Un cambio posterior no lo altera. Lo pone la base" },
-        { "nombre": "factura_rfc", "tipo": "text", "nulo": true, "descripcion": "RFC de la factura de la cuota; lo captura el personal en el Vivero al entregar la credencial" },
-        { "nombre": "factura_razon_social", "tipo": "text", "nulo": true, "descripcion": "Nombre o razón social de la factura; lo captura el personal al entregar" },
-        { "nombre": "factura_folio_fiscal", "tipo": "text", "nulo": true, "descripcion": "Folio fiscal (UUID) de la factura; no se repite con el de otra reposición ni el de una solicitud" },
+        { "nombre": "factura_id", "tipo": "uuid", "nulo": true, "descripcion": "Factura de la cuota de reposición (apd.factura), cargada con su XML al entregar la credencial (bloque 3 de facturación, decisión de Liber del 13/12/2026); la base lee de él el RFC, el nombre, el folio fiscal y el total. Ampara sólo esta reposición: no la de otra ni la de una solicitud" },
         { "nombre": "repuesta_en", "tipo": "date", "nulo": true, "descripcion": "Entrega de la credencial repuesta (Ciudad de México). Lo pone la base" },
         { "nombre": "repuesta_por", "tipo": "text", "nulo": true, "descripcion": "Cuenta del personal que la entregó. Lo pone la base" }
       ],
@@ -361,14 +359,13 @@
         "CONSTRAINT reposicion_tamano_ck CHECK (acta_tamano_bytes > 0)",
         "CONSTRAINT reposicion_sha256_ck CHECK (acta_sha256 ~ '^[0-9a-f]{64}$')",
         "CONSTRAINT reposicion_observacion_ck CHECK (estado NOT IN ('con_observaciones', 'cancelada') OR length(trim(observacion)) > 0)",
-        "CONSTRAINT reposicion_factura_rfc_ck CHECK (factura_rfc IS NULL OR apd.rfc_valido(factura_rfc))",
-        "CONSTRAINT reposicion_folio_fiscal_ck CHECK (factura_folio_fiscal IS NULL OR factura_folio_fiscal ~ '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$')",
-        "CONSTRAINT reposicion_repuesta_ck CHECK ((estado = 'repuesta') = (repuesta_en IS NOT NULL AND repuesta_por IS NOT NULL AND factura_rfc IS NOT NULL AND coalesce(trim(factura_razon_social), '') <> '' AND factura_folio_fiscal IS NOT NULL))",
+        "CONSTRAINT reposicion_factura_fk FOREIGN KEY (factura_id) REFERENCES apd.factura (id)",
+        "CONSTRAINT reposicion_repuesta_ck CHECK ((estado = 'repuesta') = (repuesta_en IS NOT NULL AND repuesta_por IS NOT NULL AND factura_id IS NOT NULL))",
         "CONSTRAINT reposicion_revisada_ck CHECK (estado IN ('solicitada', 'cancelada') OR (revisada_por IS NOT NULL AND revisada_en IS NOT NULL))"
       ],
       "indices": [
         "CREATE UNIQUE INDEX reposicion_una_abierta ON apd.reposicion (acreditacion_id) WHERE estado IN ('solicitada', 'con_observaciones', 'acta_aceptada')",
-        "CREATE UNIQUE INDEX reposicion_folio_fiscal_uk ON apd.reposicion (factura_folio_fiscal) WHERE factura_folio_fiscal IS NOT NULL",
+        "CREATE UNIQUE INDEX reposicion_factura_uk ON apd.reposicion (factura_id) WHERE factura_id IS NOT NULL",
         "CREATE INDEX reposicion_acreditacion ON apd.reposicion (acreditacion_id, solicitada_en)"
       ]
     },

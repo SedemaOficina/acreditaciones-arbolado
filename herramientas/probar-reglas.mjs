@@ -60,6 +60,12 @@ const FACTURA_ALTA = (sol, { id = '00000000-0000-4000-f000-000000000001', total,
    SELECT '${id}', replace(replace(${q(xml ?? xmlFactura(folioSql ? { ...o, folio: '{FOLIO}' } : o))}, '{TOTAL}', ${total ? q(String(total)) : 'greatest(coalesce(pago_monto, 0), 1)::text'}),
                            '{FOLIO}', ${folioSql || "''"})::xml, 'factura.xml'
      FROM apd.solicitud WHERE id = ${sol};`;
+// La factura de la cuota de una reposición (bloque 3 de facturación): el personal carga su XML al entregar la credencial
+const FACTURA_REPOS = ({ id = '00000000-0000-4000-f000-000000000101', folio = 'ABCDEF01-2345-4678-9ABC-DEF012345678', total = '9999', ...o } = {}) =>
+  `INSERT INTO apd.factura (id, xml, xml_nombre_original)
+   VALUES ('${id}', ${q(xmlFactura({ folio, total, rfcReceptor: 'EJEM760707AB1', nombre: 'PERSONA EJEMPLO', ...o }))}::xml, 'factura.xml');`;
+const REPONE = (donde = "estado = 'acta_aceptada'", id = '00000000-0000-4000-f000-000000000101') =>
+  `UPDATE apd.reposicion SET estado = 'repuesta', factura_id = '${id}' WHERE ${donde};`;
 // La factura la liga el perfil de facturación, después de la cita (decisión D5, 13/12/2026)
 const COMO_FACTURACION = `SELECT set_config('apd.perfil', 'facturacion', true);`;
 // La solicitud por facturar de los ficticios: con el pago verificado en la cita y sin factura todavía
@@ -1833,15 +1839,13 @@ const casos = [
   ['A1-02 · Reposición: el motivo sólo es pérdida o robo (reposicion_motivo_ck)', { sqlstate: '23514' }, null, `
      SET LOCAL session_replication_role = replica;
      UPDATE apd.reposicion SET motivo = 'extravio' WHERE acreditacion_id = ${REPOS('solicitada')};`, 'admin'],
-  ['A1-02 · Reposición: el folio fiscal con la forma del SAT (reposicion_folio_fiscal_ck)', { sqlstate: '23514' }, null, `
+  ['A1-02 · Reposición: repuesta sin su factura se rechaza (reposicion_repuesta_ck)', { sqlstate: '23514' }, null, `
      SET LOCAL session_replication_role = replica;
-     UPDATE apd.reposicion SET factura_folio_fiscal = 'FOLIO-INVENTADO' WHERE acreditacion_id = ${REPOS('repuesta')};`, 'admin'],
-  ['A1-02 · Reposición: el RFC de la factura debe ser válido (reposicion_factura_rfc_ck)', { sqlstate: '23514' }, null, `
+     UPDATE apd.reposicion SET factura_id = NULL WHERE acreditacion_id = ${REPOS('repuesta')};`, 'admin'],
+  ['A1-02 · Reposición: dos reposiciones no comparten factura (reposicion_factura_uk)', { sqlstate: '23505' }, null, `
      SET LOCAL session_replication_role = replica;
-     UPDATE apd.reposicion SET factura_rfc = 'XXXX' WHERE acreditacion_id = ${REPOS('repuesta')};`, 'admin'],
-  ['A1-02 · Reposición: repuesta sin los datos de la factura se rechaza (reposicion_repuesta_ck)', { sqlstate: '23514' }, null, `
-     SET LOCAL session_replication_role = replica;
-     UPDATE apd.reposicion SET factura_folio_fiscal = NULL WHERE acreditacion_id = ${REPOS('repuesta')};`, 'admin'],
+     UPDATE apd.reposicion SET factura_id = (SELECT factura_id FROM apd.reposicion WHERE acreditacion_id = ${REPOS('repuesta')})
+      WHERE acreditacion_id = ${REPOS('solicitada')};`, 'admin'],
   ['A1-02 · Reposición: revisada sin quién ni cuándo se rechaza (reposicion_revisada_ck)', { sqlstate: '23514' }, null, `
      SET LOCAL session_replication_role = replica;
      UPDATE apd.reposicion SET revisada_por = NULL WHERE acreditacion_id = ${REPOS('acta_aceptada')};`, 'admin'],
@@ -1876,26 +1880,34 @@ const casos = [
   ['Reposición: credencial repuesta con la factura; la acreditación conserva número, emisión y vigencia (P140)', 'ok', '2026-10-14 12:00', `
      CREATE TEMP TABLE a0 AS SELECT a.* FROM apd.acreditacion a WHERE id = ${REPOS('acta_aceptada')};
      CREATE TEMP TABLE n0 AS SELECT count(*) AS n FROM apd.acreditacion;
-     UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'ejem760707ab1', factura_razon_social = ' PERSONA EJEMPLO ',
-       factura_folio_fiscal = 'abcdef01-2345-4678-9abc-def012345678' WHERE estado = 'acta_aceptada';
+     ${FACTURA_REPOS({ folio: 'abcdef01-2345-4678-9abc-def012345678' })}
+     ${REPONE()}
      DO $$ BEGIN
-       ASSERT (SELECT repuesta_en = '2026-10-14' AND repuesta_por = 'prueba.automatica' AND factura_rfc = 'EJEM760707AB1' AND factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF012345678'
-                 FROM apd.reposicion WHERE acreditacion_id = (SELECT id FROM a0) AND estado = 'repuesta');
+       ASSERT (SELECT r.repuesta_en = '2026-10-14' AND r.repuesta_por = 'prueba.automatica' AND f.rfc_receptor = 'EJEM760707AB1' AND f.folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF012345678'
+                 FROM apd.reposicion r JOIN apd.factura f ON f.id = r.factura_id WHERE r.acreditacion_id = (SELECT id FROM a0) AND r.estado = 'repuesta');
        ASSERT (SELECT (a.numero, a.emitida_en, a.vence_en, a.entregada_en, a.solicitud_id) IS NOT DISTINCT FROM (a0.numero, a0.emitida_en, a0.vence_en, a0.entregada_en, a0.solicitud_id)
                  FROM apd.acreditacion a, a0 WHERE a.id = a0.id);
        ASSERT (SELECT count(*) FROM apd.acreditacion) = (SELECT n FROM n0);
        ASSERT apd.estado_acreditacion((SELECT id FROM a0)) = 'vigente';
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'reposicion' AND entidad_id = (SELECT id FROM a0)::text AND detalle LIKE '%mismo número y vigencia'); END $$;`],
-  ['Reposición: sin los datos de la factura no se marca repuesta (P140)', { codigo: 'sin_factura' }, '2026-10-14 12:00', `
-     UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1' WHERE estado = 'acta_aceptada';`],
-  ['Reposición: el folio fiscal de una solicitud no se repite en una reposición (P140)', { codigo: 'folio_fiscal_repetido' }, '2026-10-14 12:00', `
-     UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
-       factura_folio_fiscal = (SELECT folio_fiscal FROM apd.factura ORDER BY folio_fiscal LIMIT 1) WHERE estado = 'acta_aceptada';`],
-  ['Reposición: la factura no se captura antes de aceptar el acta (P140)', { codigo: 'factura_fuera_de_turno' }, '2026-10-14 12:00', `
-     UPDATE apd.reposicion SET factura_rfc = 'EJEM760707AB1' WHERE acreditacion_id = ${REPOS('solicitada')};`],
+  ['Reposición: sin su factura no se marca repuesta (P140)', { codigo: 'sin_factura' }, '2026-10-14 12:00', `
+     UPDATE apd.reposicion SET estado = 'repuesta' WHERE estado = 'acta_aceptada';`],
+  ['Reposición: la factura de una solicitud no ampara una reposición (bloque 3 de facturación)', { codigo: 'factura_de_otro_pago' }, '2026-10-14 12:00', `
+     UPDATE apd.reposicion SET estado = 'repuesta', factura_id = (SELECT factura_id FROM apd.solicitud WHERE factura_id IS NOT NULL ORDER BY folio LIMIT 1) WHERE estado = 'acta_aceptada';`],
+  ['Reposición: la factura de otra reposición no se usa otra vez (bloque 3 de facturación)', { codigo: 'factura_de_otro_pago' }, '2026-10-14 12:00', `
+     UPDATE apd.reposicion SET estado = 'repuesta', factura_id = (SELECT factura_id FROM apd.reposicion WHERE estado = 'repuesta' LIMIT 1) WHERE estado = 'acta_aceptada';`],
+  ['Reposición: la cuota se paga en una sola exhibición, no en parcialidades (bloque 3 de facturación)', { codigo: 'factura_ppd' }, '2026-10-14 12:00', `
+     ${FACTURA_REPOS({ metodo: 'PPD' })}
+     ${REPONE()}`],
+  ['Reposición: una factura por menos de la cuota no la cubre (bloque 3 de facturación)', { codigo: 'factura_insuficiente' }, '2026-10-14 12:00', `
+     ${FACTURA_REPOS({ total: '0.50' })}
+     ${REPONE()}`],
+  ['Reposición: la factura no se liga antes de aceptar el acta (P140)', { codigo: 'factura_fuera_de_turno' }, '2026-10-14 12:00', `
+     ${FACTURA_REPOS()}
+     UPDATE apd.reposicion SET factura_id = '00000000-0000-4000-f000-000000000101' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: del acta en revisión no se pasa directo a repuesta (P140)', { codigo: 'transicion_reposicion' }, '2026-10-14 12:00', `
-     UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
-       factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF012345678' WHERE acreditacion_id = ${REPOS('solicitada')};`],
+     ${FACTURA_REPOS()}
+     ${REPONE(`acreditacion_id = ${REPOS('solicitada')}`)}`],
   ['Reposición: una repuesta ya no cambia de estado (P140)', { codigo: 'transicion_reposicion' }, '2026-10-14 12:00', `
      UPDATE apd.reposicion SET estado = 'cancelada', observacion = 'Motivo de la prueba.' WHERE estado = 'repuesta';`],
   ['Reposición: cancelarla sin decir por qué se rechaza (P140)', { codigo: 'reposicion_sin_motivo' }, '2026-10-14 12:00', `
@@ -1916,16 +1928,16 @@ const casos = [
             set_config('apd.solicitante_id', (SELECT id::text FROM apd.solicitante WHERE id <> (SELECT solicitante_id FROM apd.solicitud WHERE id = ${BORRADOR}) ORDER BY curp LIMIT 1), true);
      UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE id = ${BORRADOR};`],
   ['Folio fiscal: una solicitud no repite el de una reposición (E2-01)', { codigo: 'folio_fiscal_repetido' }, '2026-10-14 12:00', `
-     UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
-       factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF0123456AA' WHERE estado = 'acta_aceptada';
+     ${FACTURA_REPOS({ folio: 'ABCDEF01-2345-4678-9ABC-DEF0123456AA' })}
+     ${REPONE()}
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { folio: 'ABCDEF01-2345-4678-9ABC-DEF0123456AA' })}`],
   ['Reposición: el perfil directivo no revisa el acta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-10-14 12:00', `
      ${PERFIL('directivo')}
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: el perfil directivo no entrega la credencial repuesta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-10-14 12:00', `
      ${PERFIL('directivo')}
-     UPDATE apd.reposicion SET estado = 'repuesta', factura_rfc = 'EJEM760707AB1', factura_razon_social = 'PERSONA EJEMPLO',
-       factura_folio_fiscal = 'ABCDEF01-2345-4678-9ABC-DEF0123456BB' WHERE estado = 'acta_aceptada';`],
+     ${FACTURA_REPOS({ folio: 'ABCDEF01-2345-4678-9ABC-DEF0123456BB' })}
+     ${REPONE()}`],
   ['Reposición: el perfil de revisión y cotejo sí revisa el acta (E1-02)', 'ok', '2026-10-14 12:00', `
      ${PERFIL('revision_cotejo')}
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
