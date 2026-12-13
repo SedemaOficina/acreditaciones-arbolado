@@ -916,6 +916,7 @@ async function solicitudRegresos(navegador, ancho, alto, sufijo) {
   await page.selectOption('#nivel_estudios', 'tecnica');
   await page.fill('#carrera_tecnica', 'Técnico en jardinería');
   await page.click(`${pasoVisible} [data-accion="siguiente"]`);
+  await respondeFactura(page);
   const campos = await page.$$eval(`${pasoVisible} [data-campo^="doc_"][data-requerido]`, (els) => els.filter((e) => e.offsetParent !== null).map((e) => e.dataset.campo));
   for (const n of campos.slice(0, 2)) {
     await page.setInputFiles(`[data-campo="${n}"] [data-archivos] > input[type="file"]`, PDF);
@@ -8852,6 +8853,7 @@ async function bloque7(navegador) {
       await page.waitForFunction(() => document.getElementById('tramite').value === 'poda_nueva');
       await page.check('input[name="adscrito"][value="no"]', { force: true }); await page.selectOption('#nivel_estudios', 'preparatoria');
       await page.click(`${visible} [data-accion="siguiente"]`);
+      await page.check('input[name="factura_datos"][value="si"]', { force: true });
       for (const k of ['curp', 'constancia_situacion_fiscal', 'identificacion_oficial', 'comprobante_domicilio']) {
         const campo = `doc_poda_nueva_${k}`;
         await page.setInputFiles(`[data-campo="${campo}"] [data-archivos] > input[type="file"]`, join(raiz, 'verificacion/lector/escaneado.pdf'));
