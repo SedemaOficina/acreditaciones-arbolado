@@ -160,7 +160,8 @@
       ['Acta revisada el', r.revisada_en ? fechaCorta(r.revisada_en, { hora: true }) : ''],
       ['Cuota de reposición indicada', r.pago_monto != null ? APD.moneda(r.pago_monto) : r.estado === 'acta_aceptada' ? 'Sin monto vigente' : ''],
       ['Credencial repuesta el', r.repuesta_en ? fechaCorta(r.repuesta_en) : ''],
-      ['Factura', r.estado === 'repuesta' ? `${r.factura_rfc} · ${r.factura_razon_social} · ${r.factura_folio_fiscal}` : ''],
+      // La factura de la cuota, leída de su XML (bloque 3 de facturación)
+      ['Factura', r.estado === 'repuesta' ? ((f) => (f ? `${f.rfc_receptor} · ${f.nombre_receptor} · ${f.folio_fiscal}` : 'Registrada'))((datos.factura || []).find((x) => x.id === r.factura_id)) : ''],
       ['Cancelada', r.estado === 'cancelada' ? r.observacion : '']
     ]), el('p', {}, [verActa]),
     el('p', { class: 'ayuda', texto: r.acta_en ? 'Versión de prueba: el acta cargada en este navegador.' : 'Versión de prueba: acta ficticia, la misma para todas las reposiciones.' }),
@@ -187,28 +188,56 @@
       });
     }
 
-    /* Entregar la credencial repuesta, con la factura de la cuota */
+    /* Entregar la credencial repuesta, con el XML de la factura de la cuota (bloque 3 de facturación, decisión de Liber del
+       13/12/2026): los datos se leen del XML, como en «Cargar la factura»; la base los vuelve a leer y aplica sus reglas */
     const formE = $('#entrega');
     if (r.estado === 'acta_aceptada' && vigente(datos, a) && !P.soloConsultaReposicion(perfil)) {
       formE.hidden = false;
+      const METODO = { PUE: 'una sola exhibición', PPD: 'en parcialidades' };
+      const caja = $('[data-factura-leida]', formE);
+      const pintaFactura = (lectura, d) => {
+        caja.replaceChildren();
+        if (!lectura) { caja.hidden = true; return; }
+        caja.hidden = false;
+        const aviso = (titulo, texto) => { const lugar = el('div', { 'data-factura-aviso': 'bloqueo' }); caja.append(lugar); FormKit.aviso(lugar, { tono: 'bloqueo', titulo, texto }); };
+        if (!lectura.ok) { aviso('No se pudo leer el XML', lectura.motivo); return; }
+        const x = lectura.datos;
+        caja.append(el('p', { class: 'etiqueta', texto: 'Leído del XML' }),
+          APD.lineaDatos([x.rfc_receptor, x.nombre_receptor, `folio fiscal ${x.folio_fiscal}`, `total ${APD.moneda(x.total)}`, METODO[x.metodo_pago] || x.metodo_pago]));
+        const regla = APD.reglaFacturaReposicion(d, APD.reposicionAbierta(d, deAhora(d)) || r, x);
+        if (regla.error) aviso('La factura no se puede registrar', regla.error);
+      };
+      /* Se vigila la lista de archivos del campo (FormKit.archivos.de), no el evento del control, que FormKit vacía */
+      const xmlCampo = $('[data-campo="factura_xml"]', formE);
+      let xmlVisto = null;
+      const revisaXml = () => {
+        const lista = FormKit.archivos ? FormKit.archivos.de(xmlCampo).filter((x) => x.estado !== 'error') : [];
+        const ax = lista[lista.length - 1];
+        if (!ax || !ax.blob) { xmlVisto = null; pintaFactura(null); return; }
+        if (xmlVisto === ax.blob || ax.estado !== 'listo' || !window.APD_CFDI) return;
+        xmlVisto = ax.blob;
+        Promise.all([APD.cargar(), APD_CFDI.leeArchivo(ax.blob)]).then(([d, lectura]) => { if (xmlVisto === ax.blob) pintaFactura(lectura, d); });
+      };
+      const zona = xmlCampo.querySelector('[data-archivos]');
       FormKit.iniciar(formE, {
         enviar(payload) {
-          const f = payload.datos;
-          const folio = String(f.factura_folio_fiscal || '').trim().toUpperCase();
-          return APD.cargar().then((d1) => {
+          const xml = (payload.archivos || []).find((x) => x.campo === 'factura_xml' && x.blob);
+          return Promise.all([APD.cargar(), xml && window.APD_CFDI ? APD_CFDI.leeArchivo(xml.blob) : null]).then(([d1, lectura]) => {
+            const malXml = (mensaje) => Promise.reject({ mensaje, errores: [{ campo: 'factura_xml', mensaje }] });
             const r1 = APD.reposicionAbierta(d1, deAhora(d1));
             if (!r1 || r1.estado !== 'acta_aceptada') return Promise.reject(noSeHizo('No se registró la entrega', 'la reposición cambió'));
-            // Un folio fiscal no se repite, tampoco con el de una solicitud (la base: folio_fiscal_repetido)
-            if ((d1.factura || []).some((f) => f.folio_fiscal === folio) || (d1.reposicion || []).some((x) => x.factura_folio_fiscal === folio)) {
-              return Promise.reject({ errores: [{ campo: 'factura_folio_fiscal', mensaje: 'Ese folio fiscal ya está registrado: revise la factura.' }] });
-            }
-            return guarda({ tipo: 'repuesta', factura_rfc: f.factura_rfc, factura_razon_social: f.factura_razon_social, factura_folio_fiscal: folio },
+            if (!lectura) return malXml('Cargue el XML de la factura.');
+            if (!lectura.ok) return malXml(lectura.motivo);
+            const regla = APD.reglaFacturaReposicion(d1, r1, lectura.datos);
+            if (regla.error) return malXml(regla.error);
+            return guarda({ tipo: 'repuesta', factura: { datos: lectura.datos, xml_nombre: xml.nombre } },
               (d2) => (APD.reposicionesDe(d2, deAhora(d2))[0].estado === 'repuesta' ? null : 'la base no la registró'), 'No se registró la entrega');
           });
         },
         alEnviar() { location.href = aqui('repuesta'); },
         alFallar(err) { if (APD.muestraRechazo(err, formE)) return; const t = $('[data-estado-envio] .aviso-texto', formE); if (err && err.mensaje && t) t.textContent = err.mensaje; }
       });
+      new MutationObserver(revisaXml).observe(zona.querySelector('.lista-arch') || zona, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-estado'] });
     }
   }).catch(() => { $('[data-bajada]').textContent = 'No se pudo cargar la acreditación. Intente de nuevo más tarde.'; });
 }());

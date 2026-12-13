@@ -20,7 +20,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`sesion_solicitante`](#sesion_solicitante) — Sesiones de las personas solicitantes. Sólo se guarda el resumen sha256 del testigo, nunca el testigo.
 - [`acreditacion`](#acreditacion) — Padrón de acreditaciones emitidas, del sistema o migradas de Kobo o papel. Su estado de vigencia no se guarda: lo calcula apd.estado_acreditacion() con la fecha del día. Una cancelada (P120, sesión de trabajo del 23/10/2026) lo está desde su cancelada_en: ya no es vigente, no se renueva ni sirve de requisito. La credencial se repone sin cambiar la acreditación (apd.reposicion).
 - [`factura`](#factura) — Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si estaba mal, se carga otra.
-- [`reposicion`](#reposicion) — Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero valida la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
+- [`reposicion`](#reposicion) — Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
 - [`solicitud`](#solicitud) — Un trámite: una persona, un curso. El expediente físico es de la persona (apd.solicitante.numero_expediente), no del trámite. Sus cambios de estado los valida la base y quedan en la bitácora.
 - [`revision`](#revision) — Cada ronda de revisión documental en línea, con su resultado. Permite contar cuántas vueltas dio un expediente.
 - [`cita`](#cita) — Cada cita de cotejo presencial y lo que pasó en ella (decisiones 2026-10-17, Liber). La crea la base al validar la solicitud o al cambiar su cita; la cierra el personal: atendida, en pausa (un documento no coincidió y la persona trae el correcto ese mismo día), con observaciones, sin pago, no se presentó o no era la persona. Si la solicitud se cancela con la cita abierta, la base la cierra como cancelada, con el motivo (decisión 8, 2026-10-19). La solicitud guarda en cita_en la cita vigente.
@@ -134,7 +134,7 @@ Catálogo de requisitos. Un requisito es un documento que se carga o un registro
 | `nombre` | `text` | Sí | Nombre visible |
 | `descripcion` | `text` | Sí | Características que debe cumplir (por omisión: `''`) |
 | `forma` | `text` | Sí | documento: se carga un archivo; registro: el sistema lo comprueba en el padrón |
-| `momento` | `text` | Sí | en_linea: lo carga la persona al solicitar; cotejo: lo carga el personal de la Secretaría en la cita presencial; entrega: lo carga el personal al entregar la acreditación (comprobante de recepción firmado y fotografía de la credencial) |
+| `momento` | `text` | Sí | en_linea: lo carga la persona al solicitar; cotejo: lo carga el personal de la Secretaría en la cita presencial; facturacion: lo carga el perfil de facturación después de la cita (la factura del pago, decisión D5 del 13/12/2026); entrega: lo carga el personal al entregar la acreditación (comprobante de recepción firmado y fotografía de la credencial) |
 | `enlace` | `text` | No | Dirección oficial donde la persona obtiene el documento (por ejemplo, la CURP en gob.mx); se muestra con el requisito |
 | `enlace_texto` | `text` | No | Texto del enlace |
 | `nombre_archivo` | `text` | No | Tipo de documento con que se nombra el archivo guardado (por ejemplo CURP o IDENTIFICACION OFICIAL), en mayúsculas y sin acentos; si está vacío se usa el nombre del requisito |
@@ -146,7 +146,7 @@ Restricciones e índices:
 
 - `CONSTRAINT requisito_pk PRIMARY KEY (clave)`
 - `CONSTRAINT requisito_forma_ck CHECK (forma IN ('documento', 'registro'))`
-- `CONSTRAINT requisito_momento_ck CHECK (momento IN ('en_linea', 'cotejo', 'entrega'))`
+- `CONSTRAINT requisito_momento_ck CHECK (momento IN ('en_linea', 'cotejo', 'facturacion', 'entrega'))`
 - `CONSTRAINT requisito_enlace_ck CHECK ((enlace IS NULL) = (enlace_texto IS NULL) AND (enlace IS NULL OR enlace ~ '^https://'))`
 - `CONSTRAINT requisito_nombre_archivo_ck CHECK (nombre_archivo IS NULL OR nombre_archivo ~ '^[A-Z0-9Ñ ]+$')`
 - `CONSTRAINT requisito_formatos_ck CHECK (cardinality(formatos) > 0 AND formatos <@ ARRAY['application/pdf', 'image/jpeg', 'image/png']::text[])`
@@ -347,7 +347,7 @@ Factura del pago de derechos de una o varias solicitudes (decisiones de Liber de
 | `xml` | `xml` | Sí | El CFDI 4.0 completo, timbrado. De aquí lee la base las demás columnas |
 | `xml_nombre_original` | `text` | Sí | Nombre con que se cargó el XML |
 | `xml_sha256` | `text` | Sí | Suma del XML; la calcula la base (por omisión: `''`) |
-| `folio_fiscal` | `text` | Sí | Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura ni el de una reposición. Lo lee la base del XML (por omisión: `''`) |
+| `folio_fiscal` | `text` | Sí | Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura. Lo lee la base del XML (por omisión: `''`) |
 | `rfc_emisor` | `text` | Sí | RFC de quien emitió la factura (la Secretaría). Lo lee la base del XML (por omisión: `''`) |
 | `rfc_receptor` | `text` | Sí | RFC a cuyo favor se emitió: el de la persona, el de su institución de gobierno o el genérico XAXX010101000 (público en general). Lo lee la base del XML (por omisión: `''`) |
 | `nombre_receptor` | `text` | Sí | Nombre o razón social del receptor. Lo lee la base del XML (por omisión: `''`) |
@@ -373,7 +373,7 @@ Restricciones e índices:
 
 ## reposicion
 
-Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero valida la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
+Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
 
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
@@ -393,9 +393,7 @@ Reposición de la credencial de una acreditación vigente por pérdida o robo (P
 | `revisada_por` | `text` | No | Cuenta del personal que revisó el acta (acceso). Lo pone la base |
 | `revisada_en` | `timestamptz` | No | Revisión del acta. Lo pone la base |
 | `pago_monto` | `numeric(10,2)` | No | Monto de la cuota que se le indicó a la persona al aceptar su acta: el vigente ese día (apd.cuota). Un cambio posterior no lo altera. Lo pone la base |
-| `factura_rfc` | `text` | No | RFC de la factura de la cuota; lo captura el personal en el Vivero al entregar la credencial |
-| `factura_razon_social` | `text` | No | Nombre o razón social de la factura; lo captura el personal al entregar |
-| `factura_folio_fiscal` | `text` | No | Folio fiscal (UUID) de la factura; no se repite con el de otra reposición ni el de una solicitud |
+| `factura_id` | `uuid` | No | Factura de la cuota de reposición (apd.factura), cargada con su XML al entregar la credencial (bloque 3 de facturación, decisión de Liber del 13/12/2026); la base lee de él el RFC, el nombre, el folio fiscal y el total. Ampara sólo esta reposición: no la de otra ni la de una solicitud |
 | `repuesta_en` | `date` | No | Entrega de la credencial repuesta (Ciudad de México). Lo pone la base |
 | `repuesta_por` | `text` | No | Cuenta del personal que la entregó. Lo pone la base |
 
@@ -410,12 +408,11 @@ Restricciones e índices:
 - `CONSTRAINT reposicion_tamano_ck CHECK (acta_tamano_bytes > 0)`
 - `CONSTRAINT reposicion_sha256_ck CHECK (acta_sha256 ~ '^[0-9a-f]{64}$')`
 - `CONSTRAINT reposicion_observacion_ck CHECK (estado NOT IN ('con_observaciones', 'cancelada') OR length(trim(observacion)) > 0)`
-- `CONSTRAINT reposicion_factura_rfc_ck CHECK (factura_rfc IS NULL OR apd.rfc_valido(factura_rfc))`
-- `CONSTRAINT reposicion_folio_fiscal_ck CHECK (factura_folio_fiscal IS NULL OR factura_folio_fiscal ~ '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$')`
-- `CONSTRAINT reposicion_repuesta_ck CHECK ((estado = 'repuesta') = (repuesta_en IS NOT NULL AND repuesta_por IS NOT NULL AND factura_rfc IS NOT NULL AND coalesce(trim(factura_razon_social), '') <> '' AND factura_folio_fiscal IS NOT NULL))`
+- `CONSTRAINT reposicion_factura_fk FOREIGN KEY (factura_id) REFERENCES apd.factura (id)`
+- `CONSTRAINT reposicion_repuesta_ck CHECK ((estado = 'repuesta') = (repuesta_en IS NOT NULL AND repuesta_por IS NOT NULL AND factura_id IS NOT NULL))`
 - `CONSTRAINT reposicion_revisada_ck CHECK (estado IN ('solicitada', 'cancelada') OR (revisada_por IS NOT NULL AND revisada_en IS NOT NULL))`
 - `CREATE UNIQUE INDEX reposicion_una_abierta ON apd.reposicion (acreditacion_id) WHERE estado IN ('solicitada', 'con_observaciones', 'acta_aceptada')`
-- `CREATE UNIQUE INDEX reposicion_folio_fiscal_uk ON apd.reposicion (factura_folio_fiscal) WHERE factura_folio_fiscal IS NOT NULL`
+- `CREATE UNIQUE INDEX reposicion_factura_uk ON apd.reposicion (factura_id) WHERE factura_id IS NOT NULL`
 - `CREATE INDEX reposicion_acreditacion ON apd.reposicion (acreditacion_id, solicitada_en)`
 
 ## solicitud

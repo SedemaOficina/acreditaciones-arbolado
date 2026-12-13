@@ -63,7 +63,8 @@
     const grupo = GRUPO ? datos.grupo.find((g) => g.folio === GRUPO) : (ins ? datos.grupo.find((g) => g.id === ins.grupo_id) : null);
     const curso = sol ? APD.curso(datos, sol.tipo_acreditacion, sol.modalidad) : grupo ? APD.curso(datos, grupo.tipo_acreditacion, grupo.modalidad) : null;
     const examen = ins ? datos.examen.find((x) => x.inscripcion_id === ins.id) : null;
-    return { s: sol, a, persona, ins, grupo, curso, examen };
+    const fac = sol && sol.factura_id ? (datos.factura || []).find((x) => x.id === sol.factura_id) || null : null;
+    return { s: sol, a, persona, ins, grupo, curso, examen, fac };
   }
 
   /* ----- El catálogo de documentos: clave, título, para quién, cuándo existe y cómo se arma ----- */
@@ -72,7 +73,7 @@
     { clave: 'observaciones', titulo: 'Notificación de observaciones', de: 'persona', hay: (c) => c.s && c.s.estado === 'con_observaciones', arma: observaciones },
     { clave: 'cierre', titulo: 'Notificación de rechazo o cierre', de: 'persona', hay: (c) => c.s && ['rechazada', 'concluida_sin_atender', 'cancelada'].includes(c.s.estado), arma: cierre },
     { clave: 'cita', titulo: 'Cita de cotejo y datos de pago', de: 'persona', hay: (c) => c.s && c.s.cita_en, arma: cita },
-    { clave: 'factura', titulo: 'Factura de la cuota (muestra)', de: 'persona', hay: (c) => c.s && c.s.factura_folio_fiscal, arma: factura },
+    { clave: 'factura', titulo: 'Factura de la cuota (muestra)', de: 'persona', hay: (c) => c.s && c.fac, arma: factura },
     { clave: 'curso', titulo: 'Aviso del grupo y fechas del curso', de: 'persona', hay: (c) => c.s && c.grupo && c.grupo.fecha_inicio && ['confirmado', 'en_curso', 'concluido'].includes(c.grupo.estado) && c.ins && (c.ins.activa || c.examen), arma: curso },
     { clave: 'resultado', titulo: 'Resultado de la evaluación', de: 'persona', hay: (c) => c.s && (c.examen || c.s.estado === 'sin_derecho_examen'), arma: resultado },
     { clave: 'credencial', titulo: 'Credencial', de: 'persona', hay: (c) => c.a, arma: credencial },
@@ -188,18 +189,19 @@
       ] });
   }
 
-  /* 5 · Factura de la cuota: MUESTRA. La factura real (CFDI) la emite el sistema de facturación de la Secretaría y el
-     personal carga su PDF en el cotejo; esta hoja sólo muestra qué datos lleva, con los que se capturaron. */
+  /* 5 · Factura de la cuota: MUESTRA. La factura real (CFDI) la emite el sistema de facturación de la Secretaría y
+     Facturación carga su PDF y su XML desde su bandeja (bloque 3 de facturación); esta hoja muestra lo leído del XML. */
   function factura(datos, c) {
-    const importe = c.s.pago_monto != null ? c.s.pago_monto : c.curso && c.curso.pago_monto;
-    return hoja(datos, { titulo: 'FACTURA', subtitulo: 'MUESTRA SIN VALIDEZ FISCAL', clase: 'doc-muestra', folioDoc: c.s.factura_folio_fiscal,
+    const f = c.fac || {};
+    const importe = f.total != null ? f.total : c.s.pago_monto != null ? c.s.pago_monto : c.curso && c.curso.pago_monto;
+    return hoja(datos, { titulo: 'FACTURA', subtitulo: 'MUESTRA SIN VALIDEZ FISCAL', clase: 'doc-muestra', folioDoc: f.folio_fiscal,
       asunto: 'Pago de derechos por la acreditación.',
       cuerpo: [
-        el('p', { class: 'doc-marca', texto: 'Muestra. La factura real la emite el sistema de facturación de la Secretaría (CFDI) y el personal carga su PDF en la cita de cotejo.' }),
-        seccion('Emisor', APD.datosLista([['Nombre', 'Secretaría del Medio Ambiente de la Ciudad de México'], ['RFC', 'Sin dato en la prueba']])),
-        seccion('Receptor', APD.datosLista([['RFC', c.s.factura_rfc], ['Nombre o razón social', c.s.factura_razon_social]])),
+        el('p', { class: 'doc-marca', texto: 'Muestra. La factura real la emite el sistema de facturación de la Secretaría (CFDI) y Facturación carga su PDF y su XML después de la cita de cotejo.' }),
+        seccion('Emisor', APD.datosLista([['Nombre', 'Secretaría del Medio Ambiente de la Ciudad de México'], ['RFC', f.rfc_emisor || 'Sin dato en la prueba']])),
+        seccion('Receptor', APD.datosLista([['RFC', f.rfc_receptor], ['Nombre o razón social', f.nombre_receptor]])),
         tabla(['Cantidad', 'Concepto', 'Importe'], [['1', (c.curso && c.curso.pago_concepto) || 'Acreditación', importe != null ? APD.moneda(importe) : '—']]),
-        APD.datosLista([['Folio fiscal', c.s.factura_folio_fiscal], ['Solicitud', c.s.folio], ['Referencia de pago', c.s.pago_referencia]])
+        APD.datosLista([['Folio fiscal', f.folio_fiscal], ['Solicitud', c.s.folio], ['Referencia de pago', c.s.pago_referencia]])
       ] });
   }
 

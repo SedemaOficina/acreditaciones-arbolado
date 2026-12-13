@@ -118,7 +118,7 @@ CREATE TABLE apd.requisito (
   activo                     boolean       NOT NULL DEFAULT true,
   CONSTRAINT requisito_pk PRIMARY KEY (clave),
   CONSTRAINT requisito_forma_ck CHECK (forma IN ('documento', 'registro')),
-  CONSTRAINT requisito_momento_ck CHECK (momento IN ('en_linea', 'cotejo', 'entrega')),
+  CONSTRAINT requisito_momento_ck CHECK (momento IN ('en_linea', 'cotejo', 'facturacion', 'entrega')),
   CONSTRAINT requisito_enlace_ck CHECK ((enlace IS NULL) = (enlace_texto IS NULL) AND (enlace IS NULL OR enlace ~ '^https://')),
   CONSTRAINT requisito_nombre_archivo_ck CHECK (nombre_archivo IS NULL OR nombre_archivo ~ '^[A-Z0-9Ñ ]+$'),
   CONSTRAINT requisito_formatos_ck CHECK (cardinality(formatos) > 0 AND formatos <@ ARRAY['application/pdf', 'image/jpeg', 'image/png']::text[]),
@@ -129,7 +129,7 @@ COMMENT ON COLUMN apd.requisito.clave IS 'Identificador corto';
 COMMENT ON COLUMN apd.requisito.nombre IS 'Nombre visible';
 COMMENT ON COLUMN apd.requisito.descripcion IS 'Características que debe cumplir';
 COMMENT ON COLUMN apd.requisito.forma IS 'documento: se carga un archivo; registro: el sistema lo comprueba en el padrón';
-COMMENT ON COLUMN apd.requisito.momento IS 'en_linea: lo carga la persona al solicitar; cotejo: lo carga el personal de la Secretaría en la cita presencial; entrega: lo carga el personal al entregar la acreditación (comprobante de recepción firmado y fotografía de la credencial)';
+COMMENT ON COLUMN apd.requisito.momento IS 'en_linea: lo carga la persona al solicitar; cotejo: lo carga el personal de la Secretaría en la cita presencial; facturacion: lo carga el perfil de facturación después de la cita (la factura del pago, decisión D5 del 13/12/2026); entrega: lo carga el personal al entregar la acreditación (comprobante de recepción firmado y fotografía de la credencial)';
 COMMENT ON COLUMN apd.requisito.enlace IS 'Dirección oficial donde la persona obtiene el documento (por ejemplo, la CURP en gob.mx); se muestra con el requisito';
 COMMENT ON COLUMN apd.requisito.enlace_texto IS 'Texto del enlace';
 COMMENT ON COLUMN apd.requisito.nombre_archivo IS 'Tipo de documento con que se nombra el archivo guardado (por ejemplo CURP o IDENTIFICACION OFICIAL), en mayúsculas y sin acentos; si está vacío se usa el nombre del requisito';
@@ -378,7 +378,7 @@ COMMENT ON COLUMN apd.factura.id IS 'Identificador interno';
 COMMENT ON COLUMN apd.factura.xml IS 'El CFDI 4.0 completo, timbrado. De aquí lee la base las demás columnas';
 COMMENT ON COLUMN apd.factura.xml_nombre_original IS 'Nombre con que se cargó el XML';
 COMMENT ON COLUMN apd.factura.xml_sha256 IS 'Suma del XML; la calcula la base';
-COMMENT ON COLUMN apd.factura.folio_fiscal IS 'Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura ni el de una reposición. Lo lee la base del XML';
+COMMENT ON COLUMN apd.factura.folio_fiscal IS 'Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura. Lo lee la base del XML';
 COMMENT ON COLUMN apd.factura.rfc_emisor IS 'RFC de quien emitió la factura (la Secretaría). Lo lee la base del XML';
 COMMENT ON COLUMN apd.factura.rfc_receptor IS 'RFC a cuyo favor se emitió: el de la persona, el de su institución de gobierno o el genérico XAXX010101000 (público en general). Lo lee la base del XML';
 COMMENT ON COLUMN apd.factura.nombre_receptor IS 'Nombre o razón social del receptor. Lo lee la base del XML';
@@ -406,9 +406,7 @@ CREATE TABLE apd.reposicion (
   revisada_por               text          NULL,
   revisada_en                timestamptz   NULL,
   pago_monto                 numeric(10,2) NULL,
-  factura_rfc                text          NULL,
-  factura_razon_social       text          NULL,
-  factura_folio_fiscal       text          NULL,
+  factura_id                 uuid          NULL,
   repuesta_en                date          NULL,
   repuesta_por               text          NULL,
   CONSTRAINT reposicion_pk PRIMARY KEY (id),
@@ -420,15 +418,14 @@ CREATE TABLE apd.reposicion (
   CONSTRAINT reposicion_tamano_ck CHECK (acta_tamano_bytes > 0),
   CONSTRAINT reposicion_sha256_ck CHECK (acta_sha256 ~ '^[0-9a-f]{64}$'),
   CONSTRAINT reposicion_observacion_ck CHECK (estado NOT IN ('con_observaciones', 'cancelada') OR length(trim(observacion)) > 0),
-  CONSTRAINT reposicion_factura_rfc_ck CHECK (factura_rfc IS NULL OR apd.rfc_valido(factura_rfc)),
-  CONSTRAINT reposicion_folio_fiscal_ck CHECK (factura_folio_fiscal IS NULL OR factura_folio_fiscal ~ '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$'),
-  CONSTRAINT reposicion_repuesta_ck CHECK ((estado = 'repuesta') = (repuesta_en IS NOT NULL AND repuesta_por IS NOT NULL AND factura_rfc IS NOT NULL AND coalesce(trim(factura_razon_social), '') <> '' AND factura_folio_fiscal IS NOT NULL)),
+  CONSTRAINT reposicion_factura_fk FOREIGN KEY (factura_id) REFERENCES apd.factura (id),
+  CONSTRAINT reposicion_repuesta_ck CHECK ((estado = 'repuesta') = (repuesta_en IS NOT NULL AND repuesta_por IS NOT NULL AND factura_id IS NOT NULL)),
   CONSTRAINT reposicion_revisada_ck CHECK (estado IN ('solicitada', 'cancelada') OR (revisada_por IS NOT NULL AND revisada_en IS NOT NULL))
 );
 CREATE UNIQUE INDEX reposicion_una_abierta ON apd.reposicion (acreditacion_id) WHERE estado IN ('solicitada', 'con_observaciones', 'acta_aceptada');
-CREATE UNIQUE INDEX reposicion_folio_fiscal_uk ON apd.reposicion (factura_folio_fiscal) WHERE factura_folio_fiscal IS NOT NULL;
+CREATE UNIQUE INDEX reposicion_factura_uk ON apd.reposicion (factura_id) WHERE factura_id IS NOT NULL;
 CREATE INDEX reposicion_acreditacion ON apd.reposicion (acreditacion_id, solicitada_en);
-COMMENT ON TABLE apd.reposicion IS 'Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero valida la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.';
+COMMENT ON TABLE apd.reposicion IS 'Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.';
 COMMENT ON COLUMN apd.reposicion.id IS 'Identificador interno';
 COMMENT ON COLUMN apd.reposicion.acreditacion_id IS 'Acreditación cuya credencial se repone';
 COMMENT ON COLUMN apd.reposicion.motivo IS 'perdida o robo';
@@ -445,9 +442,7 @@ COMMENT ON COLUMN apd.reposicion.solicitada_en IS 'Cuándo la pidió la persona;
 COMMENT ON COLUMN apd.reposicion.revisada_por IS 'Cuenta del personal que revisó el acta (acceso). Lo pone la base';
 COMMENT ON COLUMN apd.reposicion.revisada_en IS 'Revisión del acta. Lo pone la base';
 COMMENT ON COLUMN apd.reposicion.pago_monto IS 'Monto de la cuota que se le indicó a la persona al aceptar su acta: el vigente ese día (apd.cuota). Un cambio posterior no lo altera. Lo pone la base';
-COMMENT ON COLUMN apd.reposicion.factura_rfc IS 'RFC de la factura de la cuota; lo captura el personal en el Vivero al entregar la credencial';
-COMMENT ON COLUMN apd.reposicion.factura_razon_social IS 'Nombre o razón social de la factura; lo captura el personal al entregar';
-COMMENT ON COLUMN apd.reposicion.factura_folio_fiscal IS 'Folio fiscal (UUID) de la factura; no se repite con el de otra reposición ni el de una solicitud';
+COMMENT ON COLUMN apd.reposicion.factura_id IS 'Factura de la cuota de reposición (apd.factura), cargada con su XML al entregar la credencial (bloque 3 de facturación, decisión de Liber del 13/12/2026); la base lee de él el RFC, el nombre, el folio fiscal y el total. Ampara sólo esta reposición: no la de otra ni la de una solicitud';
 COMMENT ON COLUMN apd.reposicion.repuesta_en IS 'Entrega de la credencial repuesta (Ciudad de México). Lo pone la base';
 COMMENT ON COLUMN apd.reposicion.repuesta_por IS 'Cuenta del personal que la entregó. Lo pone la base';
 

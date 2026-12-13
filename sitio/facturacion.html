@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="sia-version" content="0.86">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Facturación · Personal · Acreditaciones de arbolado urbano</title>
+<meta name="description" content="Bandeja de facturación: las solicitudes con el pago verificado en la cita que esperan su factura. Versión de prueba con datos ficticios.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
+<link rel="stylesheet" href="app/apd.css?v=0.86">
+</head>
+<body>
+<a class="salto" href="#contenido">Ir al contenido</a>
+<aside class="entorno-pruebas" aria-label="Aviso de entorno">Versión de prueba · datos ficticios · acceso del personal simulado · nada sale de este navegador · fecha simulada: <span data-corte></span></aside>
+
+<header class="cabecera">
+  <div class="cabecera-int">
+    <a href="https://www.sedema.cdmx.gob.mx/" class="cabecera-enlace"><img class="cabecera-logo" src="formkit/imagenes/logotipo-sedema.png" width="477" height="96" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente. Ir al sitio de la Secretaría"></a>
+    <div class="cabecera-titulo"><h1 class="titulo-pagina">Acreditaciones de arbolado urbano · Personal</h1></div>
+  </div>
+</header>
+
+<main class="pagina pagina-amplia" id="contenido">
+  <div class="sesion personal-sesion" data-sesion-personal></div>
+
+  <!-- Bandeja del perfil «Facturación» (decisión D5 de Liber, 13/12/2026): la cita verifica el pago y facturación carga
+       después la factura (PDF y XML). Con la factura cargada, la persona pasa a la espera de grupo. La base: la vista
+       apd.bandeja_facturacion; quien carga, el perfil facturacion (apd.documento_alta y apd.solicitud_cambio). -->
+  <section class="tarjeta" aria-labelledby="t-por-facturar">
+    <h2 class="titulo-paso" id="t-por-facturar">Por facturar</h2>
+    <p class="bajada">Personas con el pago verificado en su cita de cotejo. Cargue la factura del pago (PDF y XML): con ella pasan a la espera de grupo. Las más antiguas van primero.</p>
+    <!-- La cuenta se escribe al cargar (no es región viva) -->
+    <p class="resumen-filtro" data-cuenta>Cargando las solicitudes por facturar…</p>
+    <div class="tabla-marco" data-tabla data-clave="folio" data-por-facturar>
+      <table class="tabla tabla-bandeja">
+        <caption class="solo-lector">Solicitudes por facturar</caption>
+        <thead><tr><th scope="col">Persona</th><th scope="col">Folio</th><th scope="col">Factura a nombre de</th><th scope="col">Pago verificado</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
+        <tbody data-filas></tbody>
+      </table>
+      <p class="tabla-vacia" data-tabla-vacia hidden>No hay solicitudes por facturar.</p>
+    </div>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-facturadas">
+    <h2 class="titulo-paso" id="t-facturadas">Facturadas</h2>
+    <p class="bajada">Las últimas facturas cargadas, con la persona o las personas que amparan.</p>
+    <p class="resumen-filtro" data-cuenta-facturadas>Cargando las facturas…</p>
+    <div class="tabla-marco" data-tabla data-clave="folio" data-facturadas>
+      <table class="tabla tabla-bandeja">
+        <caption class="solo-lector">Facturas cargadas</caption>
+        <thead><tr><th scope="col">Folio fiscal</th><th scope="col">A nombre de</th><th scope="col">Total</th><th scope="col">Ampara a</th></tr></thead>
+        <tbody data-filas-facturadas></tbody>
+      </table>
+      <p class="tabla-vacia" data-tabla-vacia hidden>Todavía no hay facturas cargadas.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
+  <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->
+  <div id="version-sia" data-testid="version-sia"></div>
+</footer>
+
+<script src="app/perfil-academico.js?v=0.86" defer></script>
+<script src="app/apd.js?v=0.86" defer></script>
+<!-- Versión de prueba: lo registrado en este navegador. -->
+<script src="app/archivos-prueba.js?v=0.86" defer></script>
+<script src="app/personal.js?v=0.86" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
+<script src="app/mensajes-usted.js?v=0.86" defer></script>
+<script src="formkit/js/iconos.js?v=1.8.0" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/tabla/tabla.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
+<script src="app/facturacion.js?v=0.86" defer></script>
+<!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
+<script src="app/casos-prueba.js?v=0.86" defer></script>
+<script src="app/pruebas.js?v=0.86" defer></script>
+<script src="app/recorrido.js?v=0.86" defer></script>
+<script src="app/version-visible.js?v=0.86" defer></script>
+</body>
+</html>

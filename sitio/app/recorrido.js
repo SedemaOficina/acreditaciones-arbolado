@@ -10,7 +10,7 @@
        papel, al llegar sale el aviso «Ahora eres: …»;
      · «Hacerlo por mí» hace el paso con las pantallas reales (llena y envía como lo haría una persona), para saltar lo que
        no se quiere probar;
-     · «Ver los 14 pasos» despliega la lista.
+     · «Ver los pasos» despliega la lista (15 desde el bloque 3 de facturación, 13/12/2026: Facturación carga la factura).
    Un paso se da por cumplido leyendo los datos (APD.cargar), no por haber pulsado algo: la regla vive en los datos.
 
    Bloque 1: pasos 1 a 6 (cuenta, solicitud, revisión, cita, cotejo, espera de curso). Bloque 2: pasos 7 a 14 (grupo,
@@ -33,7 +33,7 @@
   const CLAVE = 'apd.recorrido';
   const SEGUIR = 'apd.recorrido.seguir'; // «Hacerlo por mí» que sigue después de recargar la pantalla
   const pagina = (location.pathname.split('/').pop() || 'index.html');
-  /* Lo guardado sólo vale si tiene forma (auditoría 2026-12-12, B5-02 y B5-03): un objeto con un paso entero de 1 a 14
+  /* Lo guardado sólo vale si tiene forma (auditoría 2026-12-12, B5-02 y B5-03): un objeto con un paso entero de 1 al último
      (un «4» de texto se vuelve 4). Lo de otra versión o dañado se ignora, como la mezcla ignora un registro dañado: el
      menú vuelve a ofrecer «Recorrer el trámite completo». */
   const lee = () => {
@@ -236,7 +236,7 @@
     { papel: PERSONA, quien: nombreDe, titulo: 'Mira tu cita y los datos de pago', que: () => 'En «Mis trámites», revisa la fecha y el lugar de la cita y la referencia para pagar. En «Documentos de esta solicitud» están el acuse y la cita para imprimir.',
       pantalla: () => 'tramites.html', sesion: 'persona', vista: true, hecho: () => 'Viste tu cita y los datos de pago.' },
     { papel: 'Cotejo', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Atiende la cita',
-      que: (st, datos) => `La persona llega a su cita: confirma que es ${nombreDe(st, datos)}, que los originales son iguales, el pago y la factura.`,
+      que: (st, datos) => `La persona llega a su cita: confirma que es ${nombreDe(st, datos)}, que los originales son iguales y el pago. La factura la carga Facturación después.`,
       pantalla: (st) => `cotejo.html?folio=${encodeURIComponent(st.folio || '')}`, sesion: 'personal',
       // Sin botón propio (auditoría 2026-12-12, C3-02): el de la pantalla ya hace eso, y dos a la vista confundían
       extra: () => ($('[data-atender-simulada]') && $('[data-atender-simulada]').offsetParent !== null
@@ -244,7 +244,7 @@
       hecho: (st, datos) => {
         const s = solicitudDe(st, datos);
         if (!s) return null;
-        if (DESPUES_DE_COTEJO.includes(s.estado)) return 'Cotejo terminado: queda en espera de curso.';
+        if (DESPUES_DE_COTEJO.includes(s.estado)) return 'Cotejo terminado: espera su factura.';
         if (s.estado === 'concluida_sin_atender' || s.cotejo_pausa) return { otro: 'El cotejo tomó otro camino (pausa o inasistencia). Por ahora el recorrido sigue el camino normal: los caminos alternos llegan después.' };
         return null;
       },
@@ -261,17 +261,33 @@
           await espera(60);
           marca(`input[name="coincide_${art.dataset.doc}"][value="si"]`);
         }
-        alPaso('Pago y factura');
+        alPaso('Pago');
         await espera(150);
         marca('input[name="pago"][value="si"]');
         await espera(150);
-        adjuntaPdf($('[data-campo="factura_pago"]'));
-        await hasta(() => $('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]'));
-        // El XML de la factura (bloque 2 de facturación): ficticio, a público en general, por más de la cuota
-        adjuntaXml($('[data-campo="factura_xml"]'), global.APD_CFDI ? APD_CFDI.ficticio({ folio: (global.crypto && crypto.randomUUID ? crypto.randomUUID() : '6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F').toUpperCase(), total: 99999 }) : '');
-        await hasta(() => $('[data-campo="factura_xml"] .lista-arch li[data-estado="listo"]'));
         await envia();
         return (await hasta(() => $('#formulario[hidden]'))) ? '' : 'No se pudo registrar la cita: revisa el mensaje del formulario.';
+      } },
+    /* Facturación (bloque 3, decisión D5 de Liber del 13/12/2026): carga el PDF y el XML después de la cita; sin factura
+       no entra a la espera de grupo */
+    { papel: 'Facturación', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.FACTURACION.nombre : 'Sofía Ejemplo Facturadora'), titulo: 'Carga la factura de su pago',
+      que: (st, datos) => `${nombreDe(st, datos)} ya pagó en su cita: carga el PDF y el XML de su factura y presiona «Registrar la factura».`,
+      pantalla: (st) => `factura.html?folio=${encodeURIComponent(st.folio || '')}`, sesion: 'personal',
+      hecho: (st, datos) => {
+        const s = solicitudDe(st, datos);
+        return s && s.factura_id ? 'Factura cargada: entra a la espera de grupo.' : null;
+      },
+      haz: async () => {
+        const form = await hasta(() => $('#factura:not([hidden])'));
+        if (!form) return 'Esta pantalla no tiene la factura.';
+        adjuntaPdf($('[data-campo="factura_pago"]'));
+        await hasta(() => $('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]'));
+        // XML ficticio, a público en general, por más de la cuota
+        adjuntaXml($('[data-campo="factura_xml"]'), global.APD_CFDI ? APD_CFDI.ficticio({ folio: (global.crypto && crypto.randomUUID ? crypto.randomUUID() : '6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F').toUpperCase(), total: 99999 }) : '');
+        await hasta(() => $('[data-campo="factura_xml"] .lista-arch li[data-estado="listo"]'));
+        await espera(150);
+        $('#factura [data-accion="enviar"]').click();
+        return (await hasta(() => $('#factura[hidden]'))) ? '' : 'No se pudo registrar la factura: revisa el mensaje del formulario.';
       } },
     { papel: PERSONA, quien: nombreDe, titulo: 'Mira que estás en espera de curso', que: () => 'En «Mis trámites», revisa qué sigue después del cotejo.',
       pantalla: () => 'tramites.html', sesion: 'persona', vista: true, hecho: () => 'Viste que estás en espera de curso.' },

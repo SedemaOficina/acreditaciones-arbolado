@@ -26,7 +26,7 @@ await import(pathToFileURL(join(raiz, 'sitio/app/perfil-academico.js')).href);
 // igual, con validaPayload(…, { mensajes })
 await import(pathToFileURL(join(raiz, 'sitio/app/mensajes-usted.js')).href);
 const PERSONAL = new Set(['revisar', 'cotejo', 'examen-suspender', 'grupo-crear', 'grupo-confirmar', 'grupo-baja', 'grupo-cancelar', 'material', 'config-parametro', 'config-inhabil', 'config-cupo-curso',
-  'acreditacion-cancelar', 'reposicion-acta', 'reposicion-entrega']);
+  'acreditacion-cancelar', 'reposicion-acta', 'reposicion-entrega', 'factura']);
 let ultimo = null;
 const cfgEstandar = globalThis.FORMKIT_VALIDACIONES;
 const config = { ...cfgEstandar, formatos: { ...cfgEstandar.formatos, ...globalThis.APD_FORMATOS } };
@@ -35,7 +35,8 @@ const salida = join(raiz, 'db/esquemas-formularios');
 mkdirSync(salida, { recursive: true });
 const esquema = {};
 // La reposición de la credencial (persona; P140, sesión de trabajo del 23/10/2026)
-for (const f of ['cuenta', 'entrar', 'solicitud', 'verificar', 'revisar', 'cotejo', 'corregir', 'reposicion']) {
+// «Cargar la factura» (perfil facturación; bloque 3 de facturación, 13/12/2026): una página de un solo formulario
+for (const f of ['cuenta', 'entrar', 'solicitud', 'verificar', 'revisar', 'cotejo', 'corregir', 'reposicion', 'factura']) {
   execFileSync('node', [join(estandar, 'herramientas/esquema-desde-html.mjs'), join(raiz, 'sitio', `${f}.html`), join(salida, `${f}.json`)]);
   esquema[f] = JSON.parse(readFileSync(join(salida, `${f}.json`), 'utf8'));
 }
@@ -134,7 +135,6 @@ function calcula(form, d, ctx) {
     for (const k of REQUISITOS_EN_LINEA) d[`cotejar_${k}`] = conDocs && aCotejar.includes(k) ? 'si' : 'no';
     d.pedir_hoy = conDocs && noCoinciden ? 'si' : 'no';
     d.pedir_pago = conDocs && !noCoinciden ? 'si' : 'no';
-    d.pedir_factura = conDocs && !noCoinciden && d.pago === 'si' ? 'si' : 'no';
     d.resultado = presente === 'no' ? (inasistencias >= 1 ? 'cerrar' : 'no_se_presento')
       : presente !== 'si' ? '' : ident === 'no_es' ? 'no_es_la_persona'
         : noCoinciden ? ({ si: 'pausa', no: 'con_observaciones' }[d.hoy_documento] || '') : ({ si: 'terminado', no: 'otra_cita' }[d.pago] || '');
@@ -311,27 +311,22 @@ caso('Revisión: una clasificación que no existe se rechaza', 'revisar', { _per
 
 // Cotejo presencial (personal, decisiones 2026-10-17)
 const coinciden = (lista) => Object.fromEntries(lista.map((k) => [`coincide_${k}`, 'si']));
-// La factura (bloque 2 de facturación): se cargan su PDF y su XML; sus datos se leen del XML (no se capturan) y los valida
-// la base (apd.factura_alta, probar-reglas)
-const factura = {};
+// La factura ya no se carga en la cita (bloque 3 de facturación, decisión D5 de Liber del 13/12/2026): la carga después el
+// perfil de facturación, con su PDF y su XML (formulario «factura», abajo)
 const xml = (n) => ({ nombre: `${n}.xml`, size: 6000, type: 'text/xml', campo: n });
-const conFactura = [pdf('factura_pago'), xml('factura_xml')];
 const llega = { _cargados: PODA, se_presento: 'si', identidad: 'misma' };
-caso('Cotejo: todo coincide, pago y factura (PDF y XML) → terminado', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', ...factura }, true, conFactura);
-caso('Cotejo: terminado sin la factura ni su XML se rechaza', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si' }, ['factura_pago', 'factura_xml']);
-caso('Cotejo: terminado sin el XML de la factura se rechaza', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si' }, ['factura_xml'], [pdf('factura_pago')]);
-caso('Cotejo: la factura en PDF no sirve como XML', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si' }, ['factura_xml'], [pdf('factura_pago'), { ...pdf('factura_xml') }]);
-caso('Cotejo: los datos de la factura ya no se capturan: el servidor rechaza un RFC escrito a mano', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', factura_rfc: 'XAXX010101000' }, ['factura_rfc'], conFactura);
-caso('Cotejo: un documento sin cotejar se rechaza', 'cotejo', { ...llega, ...coinciden(PODA.slice(1)), pago: 'si', ...factura }, ['coincide_identificacion_oficial'], conFactura);
-caso('Cotejo: sin pago no se pide factura, pero sí la cita nueva', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'no' }, ['cita_fecha', 'cita_hora']);
+caso('Cotejo: todo coincide y el pago → terminado, sin la factura', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si' }, true);
+caso('Cotejo: los datos de la factura no se capturan en la cita: el servidor rechaza un RFC escrito a mano', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'si', factura_rfc: 'XAXX010101000' }, ['factura_rfc']);
+caso('Cotejo: un documento sin cotejar se rechaza', 'cotejo', { ...llega, ...coinciden(PODA.slice(1)), pago: 'si' }, ['coincide_identificacion_oficial']);
+caso('Cotejo: sin pago pide la cita nueva', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'no' }, ['cita_fecha', 'cita_hora']);
 caso('Cotejo: sin pago con su cita nueva se acepta', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'no', ...cita }, true);
 caso('Cotejo: un documento que no coincide pide qué no coincide y si lo trae hoy (no el pago)', 'cotejo', { ...llega, ...coinciden(PODA), coincide_comprobante_domicilio: 'no' }, ['diferencia_comprobante_domicilio', 'hoy_documento']);
 caso('Cotejo: en pausa con lo que no coincide se acepta', 'cotejo', { ...llega, ...coinciden(PODA), coincide_comprobante_domicilio: 'no', diferencia_comprobante_domicilio: 'Trae un recibo de otro mes.', hoy_documento: 'si' }, true);
-caso('Cotejo: retomado, sólo se coteja lo que quedó en pausa', 'cotejo', { _cargados: PODA, _pausa: ['comprobante_domicilio'], coincide_comprobante_domicilio: 'si', pago: 'si', ...factura }, true, conFactura);
-caso('Cotejo: retomado, no se pregunta otra vez la llegada ni la identidad', 'cotejo', { _cargados: PODA, _pausa: ['comprobante_domicilio'], pago: 'si', ...factura }, ['coincide_comprobante_domicilio'], conFactura);
+caso('Cotejo: retomado, sólo se coteja lo que quedó en pausa', 'cotejo', { _cargados: PODA, _pausa: ['comprobante_domicilio'], coincide_comprobante_domicilio: 'si', pago: 'si' }, true);
+caso('Cotejo: retomado, no se pregunta otra vez la llegada ni la identidad', 'cotejo', { _cargados: PODA, _pausa: ['comprobante_domicilio'], pago: 'si' }, ['coincide_comprobante_domicilio']);
 caso('Cotejo: no se presentó por primera vez pide la cita nueva', 'cotejo', { _cargados: PODA, se_presento: 'no' }, ['cita_fecha', 'cita_hora']);
 caso('Cotejo: a la segunda inasistencia se cierra sin cita nueva', 'cotejo', { _cargados: PODA, _inasistencias: 1, se_presento: 'no' }, true);
-caso('Cotejo: en la cita no se toma otra fotografía (la opción no existe)', 'cotejo', { ...llega, identidad: 'otra_foto', ...coinciden(PODA), pago: 'si', ...factura }, ['identidad'], conFactura);
+caso('Cotejo: en la cita no se toma otra fotografía (la opción no existe)', 'cotejo', { ...llega, identidad: 'otra_foto', ...coinciden(PODA), pago: 'si' }, ['identidad']);
 caso('Cotejo: no es la persona pide la nota para la Dirección y no los documentos', 'cotejo', { _cargados: PODA, se_presento: 'si', identidad: 'no_es' }, ['nota_identidad']);
 caso('Cotejo: no es la persona, con su nota, se acepta', 'cotejo', { _cargados: PODA, se_presento: 'si', identidad: 'no_es', nota_identidad: 'La identificación muestra a otra persona.' }, true);
 caso('Corrección del mismo día: pide sólo el documento en pausa', 'corregir', { _pausa: ['comprobante_domicilio'] }, ['doc_comprobante_domicilio']);
@@ -421,30 +416,20 @@ caso('Reposición: un motivo fuera de la lista se rechaza', 'reposicion', { moti
 caso('Reposición: aceptar el acta se acepta', 'reposicion-acta', { decision: 'acta_aceptada' }, true);
 caso('Reposición: observar el acta sin decir qué corregir se rechaza', 'reposicion-acta', { decision: 'con_observaciones' }, ['observacion']);
 caso('Reposición: observar el acta con lo que debe corregir se acepta', 'reposicion-acta', { decision: 'con_observaciones', observacion: 'Falta la hoja de firmas del acta.' }, true);
-caso('Reposición: entregar sin factura se rechaza', 'reposicion-entrega', {}, ['factura_rfc', 'factura_razon_social', 'factura_folio_fiscal']);
-caso('Reposición: entregar con la factura se acepta', 'reposicion-entrega', { factura_rfc: 'EJEM760707AB1', factura_razon_social: 'PERSONA EJEMPLO', factura_folio_fiscal: '0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D' }, true);
-caso('Reposición: un folio fiscal mal escrito se rechaza', 'reposicion-entrega', { factura_rfc: 'EJEM760707AB1', factura_razon_social: 'PERSONA EJEMPLO', factura_folio_fiscal: '12345' }, ['factura_folio_fiscal']);
-// Formatos del RFC y del folio fiscal (estándar 1.4.2, P129; F2 M2): desde el bloque 2 de facturación se capturan sólo en la
-// entrega de la credencial repuesta (en el cotejo se leen del XML)
-const repuesta = { factura_rfc: 'EJEM760707AB1', factura_razon_social: 'PERSONA EJEMPLO', factura_folio_fiscal: '0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D' };
-caso('Reposición: un folio fiscal mal escrito y un RFC que no existe se rechazan', 'reposicion-entrega', { ...repuesta, factura_rfc: 'XAXX019901000', factura_folio_fiscal: '6F1C2D3E-4A5B' }, ['factura_rfc', 'factura_folio_fiscal']);
-{
-  const m = (ultimo.errores.find((e) => e.campo === 'factura_folio_fiscal') || {}).mensaje || '';
-  const ok = /Cópielo/.test(m) && !/Cópialo/.test(m);
-  console.log(`${ok ? 'BIEN' : 'MAL '}  Reposición: el servidor responde el folio fiscal mal escrito en usted${ok ? '' : ` → ${m}`}`);
-  if (!ok) fallas++;
-}
-caso('Reposición: el RFC con espacios y guiones se acepta (se normaliza)', 'reposicion-entrega', { ...repuesta, factura_rfc: 'EJEM-760707 AB1' }, true);
-caso('Reposición: un RFC de 14 caracteres se rechaza', 'reposicion-entrega', { ...repuesta, factura_rfc: 'MUPA800101AB12' }, ['factura_rfc']);
-caso('Reposición: un RFC con Ñ se acepta', 'reposicion-entrega', { ...repuesta, factura_rfc: 'muño800101ab1' }, true);
-{
-  const conEnie = JSON.stringify(ultimo.datos || ultimo.limpios || ultimo.valores || {}).includes('MUÑO800101AB1');
-  caso('Reposición: un RFC con la Ñ descompuesta se acepta', 'reposicion-entrega', { ...repuesta, factura_rfc: 'MUN\u0303O800101AB1' }, true);
-  const descompuesta = JSON.stringify(ultimo.datos || ultimo.limpios || ultimo.valores || {}).includes('MUÑO800101AB1');
-  console.log(`${conEnie && descompuesta ? 'BIEN' : 'MAL '}  Reposición: el servidor guarda el RFC con su Ñ (MUÑO800101AB1), no con N`);
-  if (!(conEnie && descompuesta)) fallas++;
-}
-caso('Reposición: el folio fiscal en minúsculas y sin guiones se acepta (se normaliza)', 'reposicion-entrega', { ...repuesta, factura_folio_fiscal: '6f1c2d3e4a5b4c6d8e7f9a0b1c2d3e4f' }, true);
+// La credencial repuesta se entrega con el XML de la factura de la cuota (bloque 3 de facturación, decisión de Liber del
+// 13/12/2026): sus datos se leen del XML, ya no se capturan; la base aplica sus reglas (apd.reposicion_cambio, probar-reglas)
+caso('Reposición: entregar sin el XML de la factura se rechaza', 'reposicion-entrega', {}, ['factura_xml']);
+caso('Reposición: entregar con el XML de la factura se acepta', 'reposicion-entrega', {}, true, [xml('factura_xml')]);
+caso('Reposición: la factura en PDF no sirve como XML', 'reposicion-entrega', {}, ['factura_xml'], [pdf('factura_xml')]);
+caso('Reposición: los datos de la factura ya no se capturan: el servidor rechaza un RFC escrito a mano', 'reposicion-entrega', { factura_rfc: 'EJEM760707AB1' }, ['factura_rfc'], [xml('factura_xml')]);
+
+// «Cargar la factura» (perfil facturación, decisión D5 de Liber del 13/12/2026): el PDF y el XML; los datos se leen del XML y
+// los valida la base (apd.factura_alta, apd.comprobar_factura; probar-reglas)
+caso('Factura: el PDF y el XML se aceptan', 'factura', {}, true, [pdf('factura_pago'), xml('factura_xml')]);
+caso('Factura: sin el PDF ni el XML se rechaza', 'factura', {}, ['factura_pago', 'factura_xml']);
+caso('Factura: sin el XML se rechaza', 'factura', {}, ['factura_xml'], [pdf('factura_pago')]);
+caso('Factura: el PDF no sirve como XML', 'factura', {}, ['factura_xml'], [pdf('factura_pago'), pdf('factura_xml')]);
+caso('Factura: los datos no se capturan: el servidor rechaza un RFC escrito a mano', 'factura', { factura_rfc: 'XAXX010101000' }, ['factura_rfc'], [pdf('factura_pago'), xml('factura_xml')]);
 
 console.log(fallas ? `\n${fallas} caso(s) fallido(s).` : '\nTodos los casos correctos.');
 process.exit(fallas ? 1 : 0);

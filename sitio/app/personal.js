@@ -68,6 +68,11 @@
   function guardaCotejo(folio, registro) { return agrega(COTEJOS, folio, registro); }
   const retiraRevision = (folio, en) => retira(CLAVE, folio, en);
   const retiraCotejo = (folio, en) => retira(COTEJOS, folio, en);
+  /* Facturas que carga facturación después de la cita (decisión D5 de Liber, 13/12/2026): { en, datos (lo leído del XML),
+     xml_nombre, por } por folio */
+  const FACTURAS = A.CLAVES.facturas;
+  function guardaFactura(folio, registro) { return agrega(FACTURAS, folio, registro); }
+  const retiraFactura = (folio, en) => retira(FACTURAS, folio, en);
 
   /* Días naturales entre dos fechas ISO, en hora de la Ciudad de México */
   function dias(desde, hasta) {
@@ -242,9 +247,12 @@
   /* Perfil ficticio del área de Instructores y Capacitación (perfil «capacitación» del acceso del SIA, P27; ajustes del
      equipo, 25/10/2026): asigna o cambia la persona instructora de un grupo y lo confirma. No es una persona real. */
   const CAPACITACION = { usuario: 'capacitacion.prueba', nombre: 'Patricia Ejemplo Capacitadora', perfil: 'Capacitación' };
+  /* Perfil ficticio «Facturación» (decisión D5 de Liber, 13/12/2026): carga la factura del pago después de la cita, desde
+     su bandeja; se puede dar a dos personas para la suplencia. No es una persona real. */
+  const FACTURACION = { usuario: 'facturacion.prueba', nombre: 'Sofía Ejemplo Facturadora', perfil: 'Facturación' };
   /* El perfil con que entra una pantalla del personal en la prueba (?perfil=, lo pone el menú de pruebas): revisión y
      cotejo, instructor, capacitación, directivo o administración. En la etapa 3 lo da el acceso del SIA. */
-  const PERFILES = { revision_cotejo: REVISORA, instructor: INSTRUCTORA, capacitacion: CAPACITACION, directivo: DIRECTIVO, administracion: DIRECTORA };
+  const PERFILES = { revision_cotejo: REVISORA, instructor: INSTRUCTORA, capacitacion: CAPACITACION, directivo: DIRECTIVO, administracion: DIRECTORA, facturacion: FACTURACION };
   /* ¿Sólo consulta las reposiciones de credencial (no revisa el acta ni entrega)? El directivo (P201) */
   const soloConsultaReposicion = (perfil) => perfil === 'directivo';
   /* ¿Ve los grupos sólo para consultarlos, sin crearlos, cambiarlos, confirmarlos ni inscribir? Los perfiles del parámetro
@@ -328,7 +336,8 @@
     const alerta = APD.parametro(datos, 'dias_alerta_espera') || 15;
     const tipoOrg = Object.fromEntries((datos.organizacion || []).map((o) => [o.id, o.tipo]));
     const persona = Object.fromEntries(datos.solicitante.map((p) => [p.id, p]));
-    const lista = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === tipo && s.modalidad === modalidad).map((s) => {
+    // Sin factura todavía no está en la espera de grupo (decisión D5 de Liber, 13/12/2026; la base: apd.bandeja_demanda)
+    const lista = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.factura_id && s.tipo_acreditacion === tipo && s.modalidad === modalidad).map((s) => {
       const desde = s.lista_para_curso_en || s.estado_desde;
       const n = Math.max(0, dias(desde, hoy));
       const ant = s.acreditacion_anterior_id ? datos.acreditacion.find((a) => a.id === s.acreditacion_anterior_id) : null;
@@ -616,6 +625,8 @@
         enlace('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos'), enlace('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
       : perfil === 'capacitacion'
         ? [enlace('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'), enlace('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
+      // Facturación (decisión D5 de Liber, 13/12/2026): sólo su bandeja
+      : perfil === 'facturacion' ? [enlace('facturacion.html', 'facturacion', 'Facturación')]
         : [enlace('revision.html', 'revision', 'Revisión documental'), enlace('citas.html', 'citas', 'Citas de cotejo'), enlace('grupos.html', 'grupos', 'Grupos'),
           enlace('material-personal.html', 'material', 'Material de estudio'), acreditaciones,
           // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
@@ -721,5 +732,5 @@
     delDia, motivoDiaCita, vigilaDiaCita,
     diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
-    retiraRevision, retiraCotejo, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio };
+    retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio };
 }(window));

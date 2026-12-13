@@ -2349,7 +2349,43 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
 - Pruebas: probar-sitio 3,039 sin fallas (17 comprobaciones ajustadas a los textos nuevos); probar-revelado 71.
   Inventario y capturas en la carpeta del Proyecto textos-minimos-2026-12-13/.
 
-## 2026-12-13 · Bloque 131 · Cotejo sólo con originales y documentos de poda reutilizados en dictaminador (P224)
+## 2026-12-13 · Bloque 131 · Facturación, bloque 3: perfil «Facturación», su bandeja y la credencial repuesta con XML
+
+- Plan de facturación (PLAN-FACTURACION.md, en el Proyecto), bloque 3, con las decisiones de Liber del 13/12 (D5: la
+  factura se carga después de la cita, desde la bandeja de facturación; «Sí, en el bloque 3»: la credencial repuesta con
+  XML). Liber: «haz los PRs y publica». Bloque 131: 125 a 130 son de `entregar-credencial`, la coherencia de contexto
+  (#44) `recorrido-cuatro-cursos` (#46), el visor compacto (#49) la CURP sin documento (#48) y los textos mínimos (#50).
+- **Base:** el momento nuevo `facturacion` en los requisitos; `factura_pago` pasa a ese momento. Sólo el perfil
+  `facturacion` carga el PDF y liga la factura (`factura_de_facturacion`), una vez y sólo con la solicitud lista para
+  curso y sin factura (`carga_fuera_de_turno`, `factura_fuera_de_turno`). Concluir el cotejo ya no pide factura.
+  «Por facturar» = `lista_para_curso` sin `factura_id` (sin estado nuevo). `bandeja_demanda` deja fuera a quien no tiene
+  factura e `inscripcion_alta` la exige (`sin_factura_grupo`). Vista nueva `apd.bandeja_facturacion`.
+  `reposicion.factura_id` (a `apd.factura`, única) sustituye a `factura_rfc`, `factura_razon_social` y
+  `factura_folio_fiscal`; al entregar se pide la factura (`sin_factura`), una sola exhibición (`factura_ppd`), que cubra
+  la cuota (`factura_insuficiente`) y que no ampare otro pago (`factura_de_otro_pago`, también al ligarla a una
+  solicitud). `folio_fiscal_repetido` ya sólo mira `apd.factura`. Ficticios: una persona «por facturar» al final
+  (Ofelia Supuesto Factura) y la credencial repuesta con su CFDI ficticio. `probar-reglas` 516/516 (P129: la Ñ del RFC
+  leído del XML se guarda), concurrencia 30/30 (el escenario 6 carga el mismo folio en una solicitud y en una reposición).
+- **Pantallas:** el cotejo pierde la sección de la factura (el paso se llama «Pago») y su resultado dice que sigue
+  Facturación. Nuevas `facturacion.html` («Por facturar» y «Facturadas») y `factura.html` (PDF y XML, lo leído en una
+  línea de datos, las reglas de `APD.reglaFactura`), con perfil ficticio «Sofía Ejemplo Facturadora» en el menú de
+  pruebas y en «Entrar como personal». La entrega de la credencial repuesta pide el XML y muestra lo leído
+  (`APD.reglaFacturaReposicion`). «Mis trámites» añade «La Secretaría emite la factura de tu pago» mientras no está.
+  «Grupos» y la espera no ofrecen a quien no tiene factura. Recorrido del trámite: 15 pasos (el 6, Facturación).
+  La versión de prueba guarda las facturas en `apd.personal.facturas` y las cuenta en «Lo guardado».
+- **Pruebas:** `probar-esquemas` (el cotejo sin factura; `factura` con 5 casos; la entrega con el XML), `probar-sitio`
+  (el cotejo termina sin factura y Facturación la carga; F2 A5 y E2-01/E2-05 en «Cargar la factura»; A3 con IndexedDB
+  lleno en «Cargar la factura»; P129 en «Cargar la factura»; la entrega de la credencial repuesta con XML: folio
+  repetido, total menor a la cuota y la buena; el recorrido en 15 pasos; 27 páginas), `probar-lector` (el aviso del RFC
+  distinto, ahora en «Cargar la factura»).
+- Pendiente P219: quedan las parcialidades con complementos de pago (4), el folio del trámite en la factura (5) y la
+  consulta ante el SAT (6), y que Finanzas confirme el RFC emisor. Sin cambio en los lineamientos (detalle operativo).
+- **Al poner al día con la 0.81** (mundo de prueba al 9/12/2026, «Entregar la credencial», bloque 5 de configuración): la
+  persona «por facturar» y las fechas de las pruebas nuevas se movieron 8 semanas; la política de contenido cuenta 29
+  páginas; la hoja «Factura de la cuota (muestra)» de los documentos del trámite lee la factura ligada (`factura_id`) en
+  lugar de los campos que la solicitud ya no tiene, por lo que vuelve a aparecer. `probar-base` 529 de 529 y 30 de 30; `volumen` cuenta en espera sólo a quien ya tiene factura (136). Con la 0.82 (#46, recorrido con los cuatro cursos), su prueba cuenta 15 pasos: «Grupos» es el 8 y la ficha del grupo, el 9.
+
+## 2026-12-13 · Bloque 132 · Cotejo sólo con originales y documentos de poda reutilizados en dictaminador (P224)
 
 - Decisiones de Liber (13/12, fichas de la revisión «no pedir dos veces»): «Sólo originales, sin copias» y «Sólo si
   cambiaron, como renovación».
