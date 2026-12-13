@@ -1712,3 +1712,21 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Lo que se nota al probar: «Empezar el curso como si fuera ese día» mueve el primer día a la fecha simulada (miércoles
   14/10), así que el examen cae en domingo; es el mismo comportamiento del menú de pruebas desde octubre.
 
+
+## 2026-12-12 · Bloque 104 · «Consultar un trámite» dice lo mismo que «Mis trámites» (auditoría 2026-12-12, bloque 2)
+
+- Liber (12/12): corregir los bloques 1 a 4 del plan de la auditoría del 12/12/2026 (informe en los documentos del
+  Proyecto, `auditoria-2026-12-12/`). Este es el bloque 2: C1-01 a C1-04, C4-02 (en esta pantalla) y F2-02.
+- **`app/tramites.js`:** presta sus tarjetas (`APD_TRAMITES.acreditaciones` y `.solicitudes`) y sólo arma «Mis
+  trámites» si la página tiene `[data-acreditaciones]`. La separación «en curso» y «anteriores» queda en una función.
+- **`app/ventanilla.js` y `ventanilla.html`:** la ficha muestra las mismas tarjetas que ve la persona, en el mismo orden
+  (solicitudes en curso, acreditaciones con su vigencia, cancelación y reposición, solicitudes anteriores), sin sus
+  botones ni enlaces. Se quita el texto propio de «Qué decirle», que mandaba a recoger credenciales ya entregadas o
+  canceladas, a pagar a quien ya pagó, y no mostraba acreditaciones (persona del registro anterior: «No tiene
+  solicitudes»). La búsqueda dice cuántas coinciden aunque muestre 10 («29 personas coinciden; se muestran las primeras
+  10…») y cada resultado lleva el folio y el estado de su solicitud más reciente. La búsqueda se guarda en la pestaña
+  (`sessionStorage`), no en la dirección (ya no se lee `?buscar=`); la persona abierta va en `?persona=`. La búsqueda al
+  teclear avisa si no carga.
+- **Pruebas:** `SOLO=consulta` 46 (antes 34): credencial entregada, acreditación del registro anterior, cuenta con más de
+  10 coincidencias y recarga. Las nuevas fallan en la 0.78 (5 fallas y la parte detenida) y pasan ahora. `SOLO=directivo`
+  45, con la ficha nueva.

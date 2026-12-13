@@ -7694,7 +7694,7 @@ async function perfilDirectivo(navegador) {
       await page.click('[data-resultados] .ficha .btn');
       await page.waitForSelector('[data-ficha]:not([hidden])');
       comprueba(/Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]')) && await page.getAttribute('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]', 'aria-current') === 'page'
-        && /Qué decirle:/.test(await texto26(page, '[data-ficha]')) && !(await page.$('[data-ficha] form, [data-ficha] .ficha-acciones')),
+        && /Solicitudes en curso/.test(await texto26(page, '[data-ficha]')) && !(await page.$('[data-ficha] form, [data-ficha] .ficha-acciones')),
         t(`${donde}: el directivo usa «Consultar un trámite» (busca y ve la ficha, sin acciones) con su perfil en la cabecera`));
       await revisaAxe(page, `${donde}, «Consultar un trámite» del directivo`);
       // Los grupos, sólo de lectura: la lista (en la página de Capacitación) y la ficha
@@ -8075,6 +8075,11 @@ async function consultaTramite(navegador) {
   const sObs = datos.solicitud.find((s) => s.solicitante_id === conObsP.id && s.estado === 'con_observaciones');
   const conCitaP = datos.solicitante.find((p) => datos.solicitud.some((s) => s.solicitante_id === p.id && s.estado === 'validada_en_linea' && citaSencilla(s)));
   const migrada = datos.solicitante.find((p) => p.estado === 'sin_activar');
+  // Auditoría 2026-12-12: una credencial ya entregada, una acreditación del registro anterior sin solicitudes y cuántas
+  // personas tienen «EJEMPLO» en el nombre (recálculo propio, sin el código de la pantalla)
+  const entregada = datos.acreditacion.find((a) => a.entregada_en && a.estado !== 'cancelada' && a.origen !== 'kobo');
+  const kobo = datos.acreditacion.find((a) => a.origen === 'kobo' && a.estado !== 'cancelada' && !datos.solicitud.some((s) => s.solicitante_id === a.solicitante_id));
+  const muchos = datos.solicitante.filter((p) => [p.nombre, p.primer_apellido, p.segundo_apellido].join(' ').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes('EJEMPLO')).length;
   comprueba(Boolean(conObsP && sObs && conCitaP && migrada) && !datos.solicitante.some((p) => 'registro_asistido_en' in p || 'activada_en' in p)
     && !('aviso_telefono' in datos) && !datos.solicitud.some((s) => 'capturada_por' in s) && datos.solicitante.every((p) => p.correo),
     t('los ficticios ya no traen cuentas asistidas, avisos por teléfono ni solicitudes capturadas por el personal; toda cuenta tiene correo'));
@@ -8103,8 +8108,8 @@ async function consultaTramite(navegador) {
       await page.click('[data-resultados] .ficha .btn');
       await page.waitForSelector('[data-ficha]:not([hidden])');
       const f = await texto26(page, '[data-ficha]');
-      comprueba(/Cuenta en línea/.test(f) && /Qué decirle:/.test(f) && /Corrígelos en línea, en «Mis trámites», y vuelve a enviar tu solicitud/.test(f) && f.includes(conObsP.correo),
-        t(`${donde}: la ficha dice qué falta y que se corrige en línea, en «Mis trámites» (de tú), con el correo de la persona`));
+      comprueba(/Cuenta en línea/.test(f) && /Acreditaciones/.test(f) && /Solicitudes en curso/.test(f) && /Corrige/.test(f) && f.includes(conObsP.correo),
+        t(`${donde}: la ficha trae sus acreditaciones y sus solicitudes con la tarjeta de «Mis trámites» (qué corregir, de tú) y el correo de la persona`));
       comprueba(!/teléfono pendiente|avisos? por teléfono|Registro asistido|en el Vivero/i.test(f) && !(await page.$('[data-ficha] a[href*="asistida"], [data-ficha] .ficha-acciones')),
         t(`${donde}: sin avisos por teléfono, sin «registro asistido» y sin acciones para cargar por la persona`));
       comprueba(await page.evaluate(() => document.activeElement && document.activeElement.matches('[data-ficha-nombre]')), t(`${donde}: «Ver su trámite» lleva el foco al nombre de la persona`));
@@ -8113,7 +8118,36 @@ async function consultaTramite(navegador) {
       // Con cita y del registro anterior
       await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(conCitaP.id)}`);
       await page.waitForSelector('[data-ficha]:not([hidden])');
-      comprueba(/Tu cita de cotejo es el/.test(await texto26(page, '[data-ficha-tramites]')), t(`${donde}: con su cita, dice cuándo es y qué llevar`));
+      comprueba(/Cita de cotejo/.test(await texto26(page, '[data-ficha-tramites]')), t(`${donde}: con su cita, dice cuándo es y qué llevar`));
+      // Lo mismo que «Mis trámites» (auditoría 2026-12-12, C1-01 y C1-02): la credencial ya entregada no se manda a recoger y
+      // la acreditación del registro anterior se ve, aunque no tenga solicitudes
+      if (entregada) {
+        await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(entregada.solicitante_id)}`);
+        await page.waitForSelector('[data-ficha]:not([hidden])');
+        const fe = await texto26(page, '[data-ficha-tramites]');
+        comprueba(/Recogiste tu credencial/.test(fe) && !/Recoge tu credencial en persona/.test(fe) && /Vigente|Por vencer|Vencida/.test(fe),
+          t(`${donde}: con la credencial ya entregada dice «Recogiste tu credencial» y muestra su acreditación (C1-01)`));
+      }
+      await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(kobo.solicitante_id)}`);
+      await page.waitForSelector('[data-ficha]:not([hidden])');
+      const fk = await texto26(page, '[data-ficha-tramites]');
+      comprueba(fk.includes(kobo.numero) && /Registro anterior de la Secretaría/.test(fk) && !/No tiene solicitudes\./.test(fk) && !(await page.$('[data-ficha] .ficha-acciones, [data-ficha] a.btn, [data-ficha] button')),
+        t(`${donde}: la acreditación del registro anterior se ve en la ficha, sin los botones de la persona (C1-02)`));
+      // La búsqueda dice cuántas coinciden aunque se muestren 10 (C1-03), y se conserva al recargar sin ir en la dirección (C4-02, F2-02)
+      await page.goto(BASE + 'ventanilla.html');
+      await page.fill('#buscar', 'EJEMPLO');
+      await page.waitForFunction(() => /coinciden|encontrad/.test(document.querySelector('[data-cuenta]').textContent));
+      const cuenta = await texto26(page, '[data-cuenta]');
+      const n = Number((cuenta.match(/^(\d+) personas coinciden; se muestran las primeras 10\./) || [])[1]);
+      comprueba(n === muchos && await page.locator('[data-resultados] > li').count() === 10 && /APD-S-|Sin solicitudes/.test(await texto26(page, '[data-resultados]')),
+        t(`${donde}: «EJEMPLO» dice que coinciden ${muchos} y muestra 10, con folio y estado (C1-03; dice «${cuenta}»)`));
+      await page.click('[data-resultados] .ficha .btn');
+      await page.waitForSelector('[data-ficha]:not([hidden])');
+      const nombreAbierto = await texto26(page, '[data-ficha-nombre]');
+      await page.reload();
+      await page.waitForSelector('[data-ficha]:not([hidden])');
+      comprueba(await page.inputValue('#buscar') === 'EJEMPLO' && await texto26(page, '[data-ficha-nombre]') === nombreAbierto && !/buscar=|EJEMPLO/i.test(page.url()) && /persona=/.test(page.url()),
+        t(`${donde}: al recargar siguen la búsqueda y la persona abierta; la búsqueda no va en la dirección (C4-02, F2-02)`));
       await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(migrada.id)}`);
       await page.waitForSelector('[data-ficha]:not([hidden])');
       comprueba(/Registro anterior · sin cuenta en línea/.test(await texto26(page, '[data-ficha-datos]')), t(`${donde}: la persona del registro anterior sin activar se dice así`));
