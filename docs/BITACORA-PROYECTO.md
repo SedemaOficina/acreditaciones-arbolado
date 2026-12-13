@@ -1774,3 +1774,43 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - **Pruebas:** `probar-reglas` 432 (antes 419; las 13 nuevas fallan en la 0.78); `probar-concurrencia` 30 escenarios
   (antes 24; 6a, 6b, 7a, 7b y 7c fallan en la 0.78); `SOLO=reglas4` (3) y 2 comprobaciones nuevas en `SOLO=romper2`.
   Regenerar los ficticios no cambia `datos/`.
+
+## 2026-12-12 · Bloque 107 · Corrección de la auditoría del 12/12/2026, bloque 5: recorrido del trámite
+
+- Liber (12/12): corregir los bloques de la auditoría sin detenerse a preguntar; lo que cambia una pantalla va como
+  propuesta en el PR, con capturas de antes y después. B8-01 aplica su decisión del 12/12 (el recorrido respeta lunes a
+  viernes y la acreditación sale después del examen), que el bloque 4 (PR #27) registra en DECISIONES.md.
+- **`app/recorrido.js`:**
+  - B5-02 y B5-03: lo guardado sólo vale con un paso entero de 1 a 14 («4» de texto se vuelve 4); lo demás se ignora y
+    el menú vuelve a ofrecer «Recorrer el trámite completo».
+  - B5-04: se guarda el recorrido antes de cambiar la sesión; si no se pudo guardar, la sesión no se toca.
+  - B4-01: la barra sólo se sustituye si cambió lo que dice; si cambia, «Ver los 14 pasos» sigue abierta y el foco
+    vuelve al mismo control o a «Siguiente paso».
+  - B4-03: una sola región de estado pasa de una barra a otra; «Hecho… Ya puedes seguir al paso N» llega como cambio
+    de su texto.
+  - B6-01: sin recorrido guardado («Salir» en otra pestaña) la barra se quita y vuelve la línea de ubicación; sus
+    botones ya no actúan.
+  - C2-01 (propuesta de pantalla, decide Liber): con el paso cumplido y «Siguiente paso» fuera de la vista, abajo sale
+    un aviso fijo «Hecho · paso N de 14» con el mismo botón, encima de «Menú de pruebas». Capturas en
+    `auditoria-2026-12-12/correccion/bloque5/` del Proyecto.
+  - C5-01: el paso 3 cita los botones reales («Sí, está bien», «Validar y dar la cita»).
+  - C3-02: el paso 5 ya no repite el botón de la pantalla; la nota lo nombra.
+  - C4-03: fuera de la pantalla del paso, la barra lo dice («Esta pantalla no es la del paso N»).
+  - B4-02: al cerrar «Ahora eres», el foco va a la barra (a su botón principal) y no a <body>.
+  - C5-05: «Persona instructora» en lugar de «Instructor»; «Persona solicitante, en el salón de cómputo» en el examen.
+    El nombre del grupo («Dictaminación nueva») queda para la lista de decisiones.
+- **`app/archivos-prueba.js`:** B8-01: `inicioSimulado(hoy, días)` da el primer día del curso «iniciado hoy» dentro de
+  lunes a viernes (hoy si cabe; con cinco días, el lunes; en fin de semana, el curso de esa semana). La emisión simulada
+  nunca queda antes del examen: se fecha el día del examen si éste es posterior a la fecha de la prueba.
+- **`app/pruebas.js`:** la ayuda de «Iniciar el curso hoy (simulado)» dice el primer día que queda; la ubicación se pone
+  siempre (oculta durante el recorrido) para volver si el recorrido termina en otra pestaña.
+- **`app/cuenta.js`:** E3-04: con «Atrás» a «Crea tu cuenta» y la sesión abierta, se limpia lo que devolvió el navegador
+  y salir no pide confirmar.
+- **Pruebas:** `SOLO=recorrido` suma `recorridoArreglos` en teléfono y escritorio (B5-02 a B5-04, B4-01, B4-03, C2-01,
+  B6-01, E3-04, C4-03, C5-01 y la tabla de 14 días × 1, 3 y 5 días de B8-01) y, al final del recorrido completo, que
+  ningún día del curso cae en fin de semana y que la acreditación sale después del examen: 108 comprobaciones (con B4-02). Con
+  `sitio/` de la 0.78, 8 fallan y las dos partes nuevas se detienen. La parte «persistencia» esperaba «Día 1 de» al
+  iniciar el curso; ahora el curso empieza el lunes de la semana simulada y espera «Día 3 de 5». Corrida completa de
+  `probar-sitio`: 2,906 comprobaciones, con esa única falla ya ajustada (`SOLO=persistencia` en verde); `probar-revelado`
+  70 y `volumen` 138, sin fallas.
+- Queda fuera, para la lista de decisiones: el nombre del grupo de dictaminación (C5-05).

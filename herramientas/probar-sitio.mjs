@@ -2415,7 +2415,11 @@ async function persistenciaPrueba(navegador) {
   await Promise.all([pg.waitForNavigation(), pg.click('dialog.menu-pruebas button:has-text("Iniciar el curso hoy")')]);
   await pg.goto(BASE + `asistencia.html?folio=${gi.folio}`);
   await pg.waitForLoadState('networkidle');
-  comprueba(await pg.isHidden('[data-sin-grupo]') && /Día 1 de/.test(await pg.textContent('main')), t(`B5: el grupo ${gi.folio} confirmado se inicia en la prueba y su asistencia se captura`));
+  // Desde la auditoría del 12/12/2026 (B8-01) el curso iniciado queda de lunes a viernes en la semana de la fecha simulada
+  // (miércoles 14/10): empieza el lunes 12 y hoy es su día 3
+  const diaHoy = ((await pg.textContent('main')) || '').match(/Día (\d) de (\d)/);
+  comprueba(await pg.isHidden('[data-sin-grupo]') && diaHoy && diaHoy[1] === '3' && diaHoy[2] === '5',
+    t(`B5: el grupo ${gi.folio} confirmado se inicia en la prueba, de lunes a viernes, y su asistencia se captura (${diaHoy ? diaHoy[0] : 'sin día'})`));
   comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
   await c.close();
 }
@@ -7312,7 +7316,7 @@ async function recorridoTramite(navegador, ancho, alto) {
   pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
   pg.on('dialog', (d) => d.dismiss().catch(() => {}));
   const PAPELES = ['Persona solicitante', 'Persona solicitante', 'Revisión documental', 'Persona solicitante', 'Cotejo', 'Persona solicitante', 'Grupos',
-    'Capacitación', 'Persona solicitante', 'Instructor', 'Instructor', 'Salón de cómputo', 'Persona solicitante', 'Público'];
+    'Capacitación', 'Persona solicitante', 'Persona instructora', 'Persona instructora', 'Persona solicitante, en el salón de cómputo', 'Persona solicitante', 'Público'];
   try {
     await pg.goto(BASE + 'index.html');
     await pg.click('.menu-pruebas-boton');
@@ -7342,8 +7346,189 @@ async function recorridoTramite(navegador, ancho, alto) {
     const verif = ((await pg.textContent('[data-verificacion]')) || '').replace(/\s+/g, ' ');
     comprueba(/Vigente hasta el/.test(verif) && /PD-2026-\d{4}/.test(verif) && /Terminaste el recorrido/.test(await pg.textContent('.recorrido')),
       t(`al final, la acreditación de la persona aparece vigente en «Verificar» y la barra dice que terminó («${verif.slice(0, 80)}»)`));
+    // Auditoría 2026-12-12, B8-01: el curso simulado va de lunes a viernes y la acreditación se emite después del examen
+    const fechas = await pg.evaluate(async () => {
+      const d = await APD.cargar();
+      const st = JSON.parse(localStorage.getItem('apd.recorrido'));
+      const s = d.solicitud.find((x) => x.folio === st.folio);
+      const ins = d.inscripcion.find((i) => i.solicitud_id === s.id && i.activa);
+      const g = d.grupo.find((x) => x.id === ins.grupo_id);
+      const c = APD.curso(d, g.tipo_acreditacion, g.modalidad);
+      const dias = Array.from({ length: c.dias_duracion }, (_, i) => APD.sumaDias(g.fecha_inicio, i));
+      const finde = dias.filter((x) => [0, 6].includes(new Date(`${x}T12:00:00Z`).getUTCDay()));
+      const asistencia = d.asistencia.filter((a) => a.inscripcion_id === ins.id).map((a) => String(a.fecha_dia || a.capturada_en).slice(0, 10));
+      const examen = d.examen.find((x) => x.inscripcion_id === ins.id);
+      const a = d.acreditacion.find((x) => x.solicitud_id === s.id);
+      return { dias, finde, asistencia, examen: examen && examen.presentado_en, emitida: a && a.emitida_en, entregada: a && a.entregada_en };
+    });
+    comprueba(fechas.finde.length === 0 && fechas.examen === fechas.dias[fechas.dias.length - 1],
+      t(`B8-01: ningún día del curso cae en sábado o domingo y el examen es el último día (${fechas.dias.join(', ')}; examen ${fechas.examen})`));
+    comprueba(fechas.emitida >= fechas.examen && fechas.entregada >= fechas.examen,
+      t(`B8-01: la acreditación se emite y entrega después del examen (examen ${fechas.examen}, emitida ${fechas.emitida})`));
     await Promise.all([pg.waitForNavigation(), pg.click('.recorrido >> text=Terminar el recorrido')]);
     comprueba(await pg.locator('.recorrido').count() === 0 && await pg.evaluate(() => !localStorage.getItem('apd.recorrido')), t('«Terminar el recorrido» quita la barra'));
+    comprueba(errores.length === 0, t(`sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+  } finally {
+    await c.close();
+  }
+}
+/* ── Recorrido: lo que corrigió la auditoría del 12/12/2026 (bloque 5; SOLO=recorrido) ──
+   B5-02 y B5-03 (lo guardado sin forma), B5-04 (almacenamiento bloqueado), B4-01 (la barra no se rehace sin cambio y
+   conserva la lista abierta y el foco), B4-03 («Hecho» en una región de estado que ya estaba), C2-01 (aviso fijo abajo
+   cuando «Siguiente paso» queda fuera de la vista), B6-01 («Salir» en otra pestaña), E3-04 y C4-03 («Atrás» a «Crea tu
+   cuenta»), C5-01 (cada «…» que cita un paso existe en las pantallas) y B8-01 (primer día simulado de lunes a viernes). */
+async function recorridoArreglos(navegador, ancho, alto) {
+  const t = (m) => `[recorrido arreglos ${ancho}] ${m}`;
+  const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
+  const pg = await c.newPage();
+  const errores = [];
+  pg.on('pageerror', (e) => errores.push(e.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  let avisosSalida = 0;
+  pg.on('dialog', (d) => { if (d.type() === 'beforeunload') avisosSalida++; d.accept().catch(() => {}); });
+  const barraLista = () => pg.waitForSelector('.recorrido [data-recorrido-siguiente], .recorrido .recorrido-que', { timeout: 15000 });
+  try {
+    // B5-02 y B5-03: lo guardado sin forma se ignora; el paso de texto se vuelve número
+    await pg.goto(BASE + 'index.html');
+    for (const raro of ['{"paso":15}', '{"paso":0}', '[1,2]', '"texto"', '{"paso":"x"}']) {
+      await pg.evaluate((v) => localStorage.setItem('apd.recorrido', v), raro);
+      await pg.reload();
+      await pg.waitForSelector('.ubicacion-prueba');
+      await pg.click('.menu-pruebas-boton');
+      const tarea = (await pg.textContent('dialog.menu-pruebas [data-tarea="recorrido"]')) || '';
+      comprueba(await pg.locator('.recorrido').count() === 0 && /Recorrer el trámite completo/.test(tarea),
+        t(`B5-02: con ${raro} guardado no hay barra, sigue la ubicación y el menú ofrece «Recorrer el trámite completo»`));
+      await pg.keyboard.press('Escape');
+    }
+    await pg.evaluate(() => localStorage.setItem('apd.recorrido', JSON.stringify({ paso: '14', persona: null, folio: null, vistos: {} })));
+    await pg.goto(BASE + 'verificar.html');
+    await pg.waitForSelector('[data-recorrido="14"]');
+    comprueba(await pg.evaluate(() => APD_RECORRIDO.paso() === 14), t('B5-03: un paso guardado como «14» (texto) se lee como el paso 14'));
+    await pg.evaluate(() => localStorage.removeItem('apd.recorrido'));
+    await pg.reload();
+    await pg.waitForSelector('.menu-pruebas-boton');
+
+    // B8-01: el primer día simulado, de lunes a viernes, sin pasar de hoy
+    const malos = await pg.evaluate(() => {
+      const fallas = [];
+      for (let i = 0; i < 14; i++) {
+        const hoy = APD.sumaDias('2026-10-12', i);
+        for (const n of [1, 3, 5]) {
+          const ini = APD_ARCHIVOS_PRUEBA.inicioSimulado(hoy, n);
+          const dias = Array.from({ length: n }, (_, k) => APD.sumaDias(ini, k));
+          const finde = dias.some((x) => [0, 6].includes(new Date(`${x}T12:00:00Z`).getUTCDay()));
+          const habil = ![0, 6].includes(new Date(`${hoy}T12:00:00Z`).getUTCDay());
+          if (finde || ini > hoy || (habil && !dias.includes(hoy))) fallas.push(`${hoy}/${n}→${ini}`);
+        }
+      }
+      return fallas;
+    });
+    comprueba(malos.length === 0, t(`B8-01: el curso iniciado «hoy» cabe de lunes a viernes y, en día hábil, incluye hoy (14 días × 1, 3 y 5 días${malos.length ? ': ' + malos.join(' ') : ''})`));
+
+    // C5-01: cada «…» que citan los 14 pasos existe en alguna pantalla (fuera del propio recorrido)
+    const citas = await pg.evaluate(() => {
+      const st = { paso: 1, persona: null, folio: 'SOL-PRUEBA', grupo: 'GR-PRUEBA', numero: 'PD-2026-0000', vistos: {} };
+      const d = { solicitante: [], solicitud: [], inscripcion: [], grupo: [], examen: [], asistencia: [], acreditacion: [] };
+      return APD_RECORRIDO.PASOS.flatMap((p) => [...p.que(st, d).matchAll(/«([^»]+)»/g)].map((m) => m[1]));
+    });
+    const fuentes = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html')).map((f) => join(raiz, 'sitio', f))
+      .concat(readdirSync(join(raiz, 'sitio', 'app')).filter((f) => f.endsWith('.js') && f !== 'recorrido.js').map((f) => join(raiz, 'sitio', 'app', f)))
+      .map((f) => readFileSync(f, 'utf8')).join('\n');
+    const faltan = [...new Set(citas)].filter((x) => !fuentes.includes(x.replace(/…$/, '').trim()));
+    comprueba(citas.length >= 10 && faltan.length === 0, t(`C5-01: los ${citas.length} textos citados en los pasos existen en las pantallas${faltan.length ? ` (faltan: ${faltan.join(', ')})` : ''}`));
+
+    // Paso 1 hecho por la pantalla real; «Hecho» se anuncia en la región que ya estaba (B4-03)
+    await pg.click('.menu-pruebas-boton');
+    await pg.click('dialog.menu-pruebas [data-tarea="recorrido"]');
+    await pg.waitForURL(/cuenta\.html/);
+    await pg.waitForSelector('.recorrido-cambio[open]');
+    await pg.click('.recorrido-cambio >> text=Continuar');
+    await pg.waitForFunction(() => Boolean(document.activeElement && document.activeElement.closest('section.recorrido')), null, { timeout: 2000 }).catch(() => {});
+    comprueba(await pg.evaluate(() => Boolean(document.activeElement && document.activeElement.closest('section.recorrido'))), t('B4-02: al cerrar «Ahora eres», el foco queda en la barra del recorrido'));
+    await pg.waitForSelector('[data-recorrido="1"] [role="status"]', { state: 'attached' });
+    await pg.evaluate(() => { window.__region = document.querySelector('.recorrido [role="status"]'); });
+    await pg.click('.recorrido >> text=Hacerlo por mí');
+    await pg.waitForSelector('.recorrido-hecho', { timeout: 40000 });
+    await pg.waitForFunction(() => /Hecho\./.test(document.querySelector('.recorrido [role="status"]').textContent), null, { timeout: 5000 }).catch(() => {});
+    const region = await pg.evaluate(() => ({ misma: document.querySelector('.recorrido [role="status"]') === window.__region,
+      n: document.querySelectorAll('.recorrido [role="status"]').length, texto: document.querySelector('.recorrido [role="status"]').textContent,
+      hechoSinRol: !document.querySelector('.recorrido-hecho').hasAttribute('role') }));
+    comprueba(region.misma && region.n === 1 && /^Hecho\. .*Ya puedes seguir al paso 2/.test(region.texto) && region.hechoSinRol,
+      t(`B4-03: «Hecho» llega como cambio de texto de la misma región de estado («${region.texto.slice(0, 70)}»)`));
+
+    // C2-01: con «Siguiente paso» fuera de la vista, el aviso fijo de abajo; con la barra a la vista, se va
+    await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await pg.waitForTimeout(300);
+    const abajo = await pg.evaluate(() => {
+      const b = document.querySelector('.recorrido [data-recorrido-siguiente]').getBoundingClientRect();
+      const f = document.querySelector('.recorrido-fijo');
+      const r = f && !f.hidden ? f.getBoundingClientRect() : null;
+      const menu = document.querySelector('.menu-pruebas-boton').getBoundingClientRect();
+      return { fuera: b.bottom < 0 || b.top > innerHeight, visible: Boolean(r) && r.bottom <= innerHeight && r.top >= 0,
+        boton: f && f.querySelector('button').textContent, encima: Boolean(r) && r.bottom > menu.top && r.right > menu.left };
+    });
+    comprueba(!abajo.fuera || (abajo.visible && /Siguiente paso/.test(abajo.boton) && !abajo.encima),
+      t(`C2-01: con «Siguiente paso» fuera de la vista, abajo sale «Hecho» con el mismo botón, sin tapar «Menú de pruebas» (fuera de la vista: ${abajo.fuera})`));
+    await pg.evaluate(() => window.scrollTo(0, 0));
+    await pg.waitForTimeout(300);
+    comprueba(await pg.evaluate(() => { const f = document.querySelector('.recorrido-fijo'); return !f || f.hidden; }), t('C2-01: con la barra a la vista, el aviso fijo no está'));
+    if (abajo.fuera) {
+      await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await pg.waitForSelector('.recorrido-fijo:not([hidden])');
+      await Promise.all([pg.waitForNavigation(), pg.click('.recorrido-fijo button')]);
+    } else {
+      await Promise.all([pg.waitForNavigation(), pg.click('.recorrido [data-recorrido-siguiente]')]);
+    }
+    await pg.waitForSelector('[data-recorrido="2"]');
+    comprueba(/solicitud\.html/.test(pg.url()), t('C2-01: el botón del aviso fijo lleva al paso 2, como el de la barra'));
+
+    // B4-01: un cambio de la página que no cambia la barra no la rehace; la lista sigue abierta y el foco en su lugar
+    await pg.evaluate(() => { window.__barra = document.querySelector('.recorrido'); });
+    await pg.focus('.recorrido details.recorrido-pasos summary');
+    await pg.keyboard.press('Enter');
+    await pg.evaluate(() => { const x = document.createElement('div'); document.body.append(x); x.hidden = true; setTimeout(() => { x.hidden = false; }, 50); });
+    await pg.waitForTimeout(800);
+    const quieta = await pg.evaluate(() => ({ misma: document.querySelector('.recorrido') === window.__barra, abierta: document.querySelector('.recorrido details').open,
+      foco: document.activeElement && document.activeElement.tagName }));
+    comprueba(quieta.misma && quieta.abierta && quieta.foco === 'SUMMARY', t(`B4-01: un atributo hidden de la página no rehace la barra; la lista sigue abierta y el foco en ella (${JSON.stringify(quieta)})`));
+
+    // E3-04 y C4-03: «Atrás» a «Crea tu cuenta» con la cuenta ya creada
+    avisosSalida = 0;
+    await pg.goBack();
+    await pg.waitForURL(/cuenta\.html/);
+    await pg.waitForSelector('[data-con-sesion]:not([hidden])');
+    await pg.waitForTimeout(300);
+    const atras = await pg.evaluate(() => ({ nombre: (document.getElementById('nombre') || {}).value || '', curp: (document.getElementById('curp') || {}).value || '',
+      barra: document.querySelector('.recorrido') ? document.querySelector('.recorrido').textContent : '' }));
+    comprueba(!atras.nombre && !atras.curp, t(`E3-04: con «Atrás», «Crea tu cuenta» no queda a medio llenar (nombre «${atras.nombre}»)`));
+    comprueba(/Esta pantalla no es la del paso 2/.test(atras.barra), t('C4-03: la barra dice que esa pantalla no es la del paso'));
+    await Promise.all([pg.waitForNavigation(), pg.click('.recorrido >> text=Ir a la pantalla de este paso')]);
+    comprueba(avisosSalida === 0 && /solicitud\.html/.test(pg.url()), t(`E3-04: salir de «Crea tu cuenta» con la sesión abierta no pide confirmar (${avisosSalida} avisos)`));
+    await pg.waitForSelector('[data-recorrido="2"]');
+
+    // B5-04: con el almacenamiento bloqueado, «Volver al paso anterior» no avanza ni cierra la sesión
+    const bloqueado = await pg.evaluate(async () => {
+      const antes = APD.leeSesion();
+      const orig = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) { if (k === 'apd.recorrido') throw new Error('lleno'); return orig.call(this, k, v); };
+      [...document.querySelectorAll('.recorrido button')].find((b) => /Volver al paso anterior/.test(b.textContent)).click();
+      await new Promise((r) => setTimeout(r, 300));
+      Storage.prototype.setItem = orig;
+      return { antes: Boolean(antes && antes.id), despues: Boolean(APD.leeSesion() && APD.leeSesion().id), paso: APD_RECORRIDO.paso(),
+        url: location.pathname, estado: document.querySelector('.recorrido [role="status"]').textContent };
+    });
+    comprueba(bloqueado.antes && bloqueado.despues && bloqueado.paso === 2 && /solicitud\.html/.test(bloqueado.url) && bloqueado.estado.length > 0,
+      t(`B5-04: con el almacenamiento bloqueado, la sesión sigue abierta, el recorrido no se mueve y se dice («${bloqueado.estado.slice(0, 60)}»)`));
+
+    // B6-01: «Salir» en otra pestaña quita la barra de esta y regresa la ubicación
+    const otra = await c.newPage();
+    await otra.goto(BASE + 'tramites.html');
+    await otra.waitForSelector('.recorrido');
+    await Promise.all([otra.waitForNavigation(), otra.click('.recorrido >> text=Salir')]);
+    await pg.waitForSelector('.recorrido', { state: 'detached', timeout: 3000 }).catch(() => {});
+    comprueba(await pg.locator('.recorrido').count() === 0 && await pg.locator('.ubicacion-prueba').count() === 1,
+      t('B6-01: «Salir» en otra pestaña quita la barra de ésta y vuelve la línea de ubicación'));
+    await otra.close();
     comprueba(errores.length === 0, t(`sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   } finally {
     await c.close();
@@ -9177,6 +9362,8 @@ try {
   if (toca('recorrido')) {
     await parte('recorrido en teléfono', () => recorridoTramite(navegador, 390, 844));
     await parte('recorrido en escritorio', () => recorridoTramite(navegador, 1280, 900));
+    await parte('recorrido: arreglos de la auditoría del 12/12 en teléfono', () => recorridoArreglos(navegador, 390, 844));
+    await parte('recorrido: arreglos de la auditoría del 12/12 en escritorio', () => recorridoArreglos(navegador, 1280, 900));
   }
   // Decisiones de Liber del 26/10/2026: sin registro asistido («Consultar un trámite»), letreros de ayuda, perfil
   // «Directivo» y la cita de cotejo dentro de 20 días hábiles
