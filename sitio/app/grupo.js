@@ -103,7 +103,12 @@
     const soloLectura = P.gruposSoloLectura(datos, perfil);
     if (soloLectura) { const atras = $('.btn-atras'); atras.href = `capacitacion.html?perfil=${perfil}`; atras.lastChild.textContent = 'Grupos'; }
     const g0 = datos.grupo.find((g) => g.folio === params.get('folio'));
-    if (!g0) { $('[data-bajada]').textContent = 'No se encontró el grupo. Vuelva a «Grupos».'; return; }
+    if (!g0) {
+      $('[data-bajada]').textContent = 'No se encontró el grupo. Vuelva a «Grupos».';
+      // Sin grupo no van «Personas del grupo» ni la tabla vacía (coherencia de contexto, 13/12/2026)
+      for (const n of $('[data-bajada]').closest('section').children) if (!n.classList.contains('grupo-cabeza-cupo')) n.hidden = true;
+      return;
+    }
     avisoHecho();
     const x = P.grupo(datos, g0);
     const { g, c } = x;

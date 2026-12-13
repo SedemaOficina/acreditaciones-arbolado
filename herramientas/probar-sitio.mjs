@@ -1985,6 +1985,105 @@ async function gruposSegunTramite(navegador, ancho, alto) {
   }
 }
 
+/* ── Coherencia de contexto entre pantallas (auditoría C7, 13/12/2026; SOLO=coherencia) ──
+   Tras el reporte de Liber sobre «Grupos», se revisaron las demás entradas que llevan un trámite, un curso o un grupo. En
+   cada una, con un caso de cada curso que tenga datos, lo que la pantalla ofrece y dice corresponde a ese contexto:
+     · «Mis trámites», la revisión documental y la ventanilla nombran el curso del trámite;
+     · el material de estudio abierto desde «Mis trámites» es el de la acreditación del trámite, sin preguntar cuál;
+     · «Armar un grupo nuevo en su lugar» sólo ofrece el curso del grupo de donde se viene, y lo conserva al avanzar y al
+       recargar;
+     · un folio que no existe lo dice, sin mostrar una ficha vacía ni un motivo falso. */
+async function coherenciaContexto(navegador, ancho, alto) {
+  const t = (m) => `[coherencia de contexto ${ancho}] ${m}`;
+  const nuevo = async (sesion) => {
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
+    if (sesion) await c.addInitScript((id) => { try { localStorage.setItem('apd.sesion', JSON.stringify({ id })); } catch (e) { /* sin almacenamiento */ } }, sesion);
+    const pg = await c.newPage();
+    const errores = [];
+    pg.on('pageerror', (e) => errores.push(e.message));
+    pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    return { c, pg, errores };
+  };
+  const visible = (pg, txt) => pg.evaluate((x) => [...document.querySelectorAll('main h2, main h3, main h4')].some((e) => e.getClientRects().length && e.textContent.replace(/\s+/g, ' ').includes(x)), txt);
+  const base = await nuevo(null);
+  const errores = base.errores;
+  try {
+    await base.pg.goto(BASE + 'revision.html');
+    const casos = await base.pg.evaluate(async () => {
+      const d = await APD.cargar();
+      const r = [];
+      for (const [ti, m] of APD_PERSONAL.CURSOS) {
+        const s = d.solicitud.find((x) => x.tipo_acreditacion === ti && x.modalidad === m && !['borrador', 'cancelada'].includes(x.estado));
+        if (s) r.push({ k: `${ti}-${m}`, folio: s.folio, estado: s.estado, persona: s.solicitante_id, curso: APD.cursoLargo(ti, m), tipo: ti });
+      }
+      return r;
+    });
+    comprueba(casos.length === 4, t(`hay un trámite de cada uno de los cuatro cursos (${casos.map((x) => x.k).join(', ')})`));
+    for (const x of casos) {
+      const etiqueta = x.curso.replace(' · nueva', ' · solicitud nueva');
+      // «Mis trámites» de la persona y la ventanilla nombran el curso del trámite
+      const p = await nuevo(x.persona);
+      await p.pg.goto(BASE + 'tramites.html');
+      await p.pg.waitForFunction(() => document.querySelector('main h4'), null, { timeout: 15000 });
+      comprueba(await visible(p.pg, etiqueta), t(`${x.folio} (${x.k}): «Mis trámites» nombra «${etiqueta}»`));
+      // El enlace al material lleva la acreditación del trámite
+      const material = await p.pg.evaluate(() => { const a = [...document.querySelectorAll('a[href^="material.html"]')].find((e) => e.getClientRects().length); return a ? a.getAttribute('href') : null; });
+      if (material) comprueba(material.includes(`curso=${x.tipo}`), t(`${x.folio}: el enlace al material lleva la acreditación del trámite (${material})`));
+      errores.push(...p.errores);
+      await p.c.close();
+      await base.pg.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(x.persona)}`);
+      await base.pg.waitForFunction(() => document.querySelector('main h4'), null, { timeout: 15000 });
+      comprueba(await visible(base.pg, etiqueta), t(`${x.folio}: la ventanilla nombra «${etiqueta}»`));
+      if (x.estado === 'enviada') {
+        await base.pg.goto(BASE + `revisar.html?folio=${encodeURIComponent(x.folio)}`);
+        await base.pg.waitForFunction(() => document.querySelector('main h2:not(#t-mis-grupos)') && /·/.test(document.querySelector('main').textContent), null, { timeout: 15000 });
+        comprueba(await visible(base.pg, etiqueta), t(`${x.folio}: la revisión documental nombra «${etiqueta}»`));
+      }
+    }
+    // Material desde «Mis trámites»: sólo el de la acreditación del trámite
+    for (const [tipo, otro] of [['poda', 'dictaminador'], ['dictaminador', 'poda']]) {
+      await base.pg.goto(BASE + `material.html?curso=${tipo}&desde=tramites`);
+      await base.pg.waitForSelector('.material-de-tramite');
+      const m = await base.pg.evaluate(() => ({ filtro: document.querySelector('.material-curso').hidden, texto: document.querySelector('.material-de-tramite').textContent, otro: document.querySelector('.material-de-tramite a').getAttribute('href'), resumen: document.querySelector('[data-resumen]').textContent }));
+      comprueba(m.filtro && new RegExp(tipo === 'poda' ? 'poda y derribo, la de tu trámite' : 'dictaminador técnico, la de tu trámite').test(m.texto) && m.otro === `material.html?curso=${otro}` && new RegExp(tipo === 'poda' ? '^Poda y derribo' : '^Dictaminador técnico').test(m.resumen),
+        t(`material desde «Mis trámites» (${tipo}): sin «¿Qué acreditación preparas?», dice cuál es y enlaza a la otra («${m.texto.trim()}»; ${m.resumen})`));
+    }
+    await base.pg.goto(BASE + 'material.html');
+    await base.pg.waitForSelector('[data-resumen]:not(:empty)');
+    comprueba(!(await base.pg.evaluate(() => document.querySelector('.material-curso').hidden)) && await base.pg.locator('.material-de-tramite').count() === 0, t('el material sin trámite sigue preguntando qué acreditación se prepara'));
+    // «Armar un grupo nuevo en su lugar»: sólo el curso del grupo de donde se viene
+    const cursos = () => base.pg.evaluate(() => [...document.querySelectorAll('input[name="curso"]')].filter((r) => !r.closest('label').hidden).map((r) => r.value));
+    await base.pg.goto(BASE + 'grupos.html?grupo=APD-G-2026-004&paso=2');
+    await listoGrupos(base.pg);
+    const enSuLugar = await base.pg.evaluate(() => { const a = [...document.querySelectorAll('[data-modo-grupo] a')].find((e) => /en su lugar/.test(e.textContent)); return a ? a.getAttribute('href') : null; });
+    comprueba(/curso=[a-z]+-[a-z]+&fijo=1$/.test(enSuLugar || ''), t(`«Armar un grupo nuevo en su lugar» lleva el curso fijo (${enSuLugar})`));
+    const k = (enSuLugar || '').match(/curso=([a-z]+-[a-z]+)/)[1];
+    await base.pg.goto(BASE + enSuLugar);
+    await listoGrupos(base.pg);
+    comprueba((await cursos()).join() === k && /Grupo nuevo/.test(await base.pg.textContent('[data-modo-grupo]')) && /Ver los cuatro cursos/.test(await base.pg.textContent('[data-modo-grupo]')),
+      t(`en lugar de un grupo, sólo su curso (${(await cursos()).join(', ')}) con «Ver los cuatro cursos»`));
+    await base.pg.click('#armar [data-paso]:not([hidden]) [data-accion="siguiente"]');
+    await base.pg.waitForFunction(() => FormKit.pasos.actual() === 1);
+    comprueba(/fijo=1/.test(base.pg.url()), t(`la dirección conserva el curso fijo al avanzar (${base.pg.url().split('?')[1]})`));
+    await base.pg.reload();
+    await listoGrupos(base.pg);
+    comprueba((await cursos()).join() === k, t('al recargar, sigue sólo ese curso'));
+    await base.pg.goto(BASE + `grupos.html?curso=${k}`);
+    await listoGrupos(base.pg);
+    comprueba((await cursos()).length === 4, t('con ?curso= sin «fijo», se preselecciona y se ven los cuatro (como antes)'));
+    // Folios que no existen
+    await base.pg.goto(BASE + 'grupo.html?folio=APD-G-2026-999');
+    await base.pg.waitForFunction(() => /No se encontró el grupo/.test(document.querySelector('[data-bajada]').textContent));
+    comprueba(!(await base.pg.isVisible('#t-personas')), t('la ficha de un grupo que no existe no muestra «Personas del grupo»'));
+    await base.pg.goto(BASE + 'asistencia.html?folio=APD-G-2026-999');
+    await base.pg.waitForSelector('[data-sin-grupo]:not([hidden])');
+    comprueba(/No hay un grupo con el folio APD-G-2026-999/.test(await base.pg.textContent('[data-sin-grupo-texto]')), t('la asistencia de un grupo que no existe lo dice, en lugar de «no está en curso»'));
+    comprueba(errores.length === 0, t(`sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+  } finally {
+    await base.c.close();
+  }
+}
+
 async function grupoPasoAPaso(navegador, ancho, alto, sufijo) {
   const t = (m) => `[paso a paso ${sufijo}] ${m}`;
   const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: ancho < 600, hasTouch: ancho < 600, reducedMotion: 'reduce' });
@@ -10051,6 +10150,10 @@ try {
     await parte('grupos paso a paso a 320 px', () => grupoPasoAPaso(navegador, 320, 700, '320'));
     await parte('grupos paso a paso a 390 px', () => grupoPasoAPaso(navegador, 390, 844, '390'));
     await parte('grupos paso a paso a 1280 px', () => grupoPasoAPaso(navegador, 1280, 900, '1280'));
+  }
+  if (toca('grupos', 'tramite', 'coherencia')) {
+    await parte('coherencia de contexto en teléfono', () => coherenciaContexto(navegador, 390, 844));
+    await parte('coherencia de contexto en escritorio', () => coherenciaContexto(navegador, 1280, 900));
   }
   if (toca('grupos', 'tramite')) {
     await parte('grupos según el trámite en teléfono', () => gruposSegunTramite(navegador, 390, 844));
