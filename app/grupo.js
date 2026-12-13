@@ -103,7 +103,12 @@
     const soloLectura = P.gruposSoloLectura(datos, perfil);
     if (soloLectura) { const atras = $('.btn-atras'); atras.href = `capacitacion.html?perfil=${perfil}`; atras.lastChild.textContent = 'Grupos'; }
     const g0 = datos.grupo.find((g) => g.folio === params.get('folio'));
-    if (!g0) { $('[data-bajada]').textContent = 'No se encontró el grupo. Vuelva a «Grupos».'; return; }
+    if (!g0) {
+      $('[data-bajada]').textContent = 'No se encontró el grupo. Vuelva a «Grupos».';
+      // Sin grupo no van «Personas del grupo» ni la tabla vacía (coherencia de contexto, 13/12/2026)
+      for (const n of $('[data-bajada]').closest('section').children) if (!n.classList.contains('grupo-cabeza-cupo')) n.hidden = true;
+      return;
+    }
     avisoHecho();
     const x = P.grupo(datos, g0);
     const { g, c } = x;
@@ -234,6 +239,10 @@
     if (g.estado === 'en_curso' && !soloLectura) {
       acciones.push(el('a', { class: 'btn btn-secundario', href: `asistencia.html?folio=${encodeURIComponent(g.folio)}`, texto: 'Ver la asistencia' }));
       if (hoy === x.ultimo) acciones.push(el('a', { class: 'btn btn-secundario', href: `aplicar.html?folio=${encodeURIComponent(g.folio)}`, texto: 'Aplicar el examen' }));
+    }
+    // La lista de asistencia para imprimir y firmar (13/12/2026), con lo capturado hasta hoy; no es del directivo (sólo consulta)
+    if (!soloLectura && g.fecha_inicio && ['confirmado', 'en_curso', 'concluido'].includes(g.estado)) {
+      acciones.push(el('a', { class: 'btn btn-secundario', href: `documento.html?doc=asistencia&grupo=${encodeURIComponent(g.folio)}&perfil=${perfil}`, texto: 'Lista de asistencia para imprimir' }));
     }
     let cancelar = null;
     if (antesDeIniciar && armaGrupos) {
