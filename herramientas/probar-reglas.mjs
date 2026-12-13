@@ -508,8 +508,8 @@ const casos = [
      END $$;`],
   ['Las reglas de un grupo creado no cambian', { sqlstate: '42501' }, null, `
      UPDATE apd.grupo SET calificacion_minima = 6 WHERE id = ${GRUPO_INTEGRACION};`],
-  ['Cambiar el curso con un grupo en marcha no le cambia el día del examen, la asistencia ni la calificación mínima', 'ok', '2026-10-16 20:00', `
-     -- Con las del curso nuevo (3 días, los 3 obligatorios, 9.0), el examen del 16/10 sería el día 5 de un curso de 3, nadie
+  ['Cambiar el curso con un grupo en marcha no le cambia el día del examen, la asistencia ni la calificación mínima', 'ok', '2026-12-11 20:00', `
+     -- Con las del curso nuevo (3 días, los 3 obligatorios, 9.0), el examen del 11/12 sería el día 5 de un curso de 3, nadie
      -- tendría derecho y un 8 reprobaría. El grupo conserva las suyas: 5 días, 4 de asistencia y 7.0
      UPDATE apd.curso SET dias_duracion = 3, dias_minimos_asistencia = 3, calificacion_minima = 9 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
@@ -517,7 +517,7 @@ const casos = [
      CREATE TEMP TABLE caso AS SELECT i.id, i.solicitud_id FROM apd.inscripcion i
       WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa
         AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) = 4 LIMIT 1;
-     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) SELECT id, '2026-10-16', 8, 'i' FROM caso;
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) SELECT id, '2026-12-11', 8, 'i' FROM caso;
      DO $$ BEGIN
        ASSERT (SELECT count(*) FROM caso) = 1;
        ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT solicitud_id FROM caso)) = 'aprobada';
