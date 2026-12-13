@@ -137,7 +137,8 @@ if (iSitio > 0) {
     await page.locator('[data-campo="doc_poda_nueva_constancia_situacion_fiscal"] [data-lectura]').evaluate((e) => e.scrollIntoView({ block: 'center' }));
     await page.screenshot({ path: join(CAPTURAS, `lector-01-aviso-${nombre}.png`) });
     a = await aviso('doc_poda_nueva_constancia_situacion_fiscal', 'constancia-coincide.pdf');
-    marca(/aviso-ok/.test(a.clase) && /están en orden/.test(a.texto), t('constancia propia: «están en orden» (el nombre con acento se compara sin él)'));
+    // La fecha del sitio de prueba no es la de la constancia ficticia (puede avisar del mes): aquí cuenta que no avise de la persona
+    marca(!/no es (la|el) de tu cuenta/.test(a.texto) && /aviso-(ok|advertencia)/.test(a.clase), t('constancia propia: no avisa de otra CURP ni de otro nombre (el nombre con acento se compara sin él)'));
     a = await aviso('doc_poda_nueva_constancia_situacion_fiscal', 'escaneado.pdf');
     marca(!/aviso-advertencia|aviso-ok/.test(a.clase) && /No pudimos leer/.test(a.texto), t('archivo sin texto: «no pudimos leer», lo revisa la Secretaría'));
     a = await aviso('doc_poda_nueva_constancia_situacion_fiscal', 'constancia-vieja.pdf');

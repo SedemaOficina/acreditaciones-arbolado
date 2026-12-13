@@ -571,7 +571,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(/renovación de tu acreditación PD-/.test(await page.textContent('[data-modalidad-texto]')), t('solicitud renovación: informa qué acreditación renueva'));
   await siguiente(page);
   // Decisión 2026-10-18: en su primera renovación, quien viene de Kobo (sin archivos) carga todos los documentos
-  comprueba(await page.isVisible('[data-kobo-docs]') && await page.locator('[data-si="tramite=poda_renovacion"] [data-campo^="doc_"][data-requerido]').count() === 4
+  comprueba(await page.isVisible('[data-kobo-docs]') && await page.locator('[data-si="tramite=poda_renovacion"] [data-campo^="doc_"][data-requerido]').count() === 3
     && !/si aplica/.test(await page.textContent('[data-campo="doc_poda_renovacion_identificacion_oficial"] .etiqueta')),
     t('primera renovación de quien viene del registro anterior: pide todos los documentos, como una nueva'));
   await cargaObligatorios(page);
@@ -629,7 +629,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(nd === esperados, t(`dictaminador nueva: ${nd} documentos obligatorios (catálogo: ${esperados})`));
   await siguiente(page);
   const rev = await page.textContent('[data-revision-lista]');
-  comprueba(/CURP_[A-ZÑ ]+\.pdf/.test(rev) && /Archivo que subiste:/.test(rev), t('revisión: muestra el nombre con que se guarda cada documento y, debajo, el archivo que subió'));
+  comprueba(/IDENTIFICACION OFICIAL_[A-ZÑ ]+\.pdf/.test(rev) && /Archivo que subiste:/.test(rev), t('revisión: muestra el nombre con que se guarda cada documento y, debajo, el archivo que subió'));
   await marcaCasillas(page);
   await page.click('[data-accion="enviar"]');
   await page.waitForSelector('[data-acuse]:not([hidden])');
@@ -5693,7 +5693,7 @@ async function pasosTareas(navegador) {
     await pg.goto(BASE + `revisar.html?folio=${dict.folio}`);
     await pg.waitForSelector('#formulario:not([hidden])');
     const r = await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-barra] .pasos-btn')].map((x) => x.getBoundingClientRect()); const l = document.querySelector('[data-barra] .pasos'); return { n: b.length, min: Math.min(...b.map((x) => Math.min(x.width, x.height))), desplaza: l.scrollWidth > l.clientWidth, pagina: document.documentElement.scrollWidth }; });
-    comprueba(r.n === 10 && r.min >= 44 && r.desplaza && r.pagina <= 321, `[pasos 320] revisar dictaminador: 10 pasos de ${Math.round(r.min)} px o más; la barra se desplaza dentro de sí y la página no (${r.pagina} px)`);
+    comprueba(r.n === 9 && r.min >= 44 && r.desplaza && r.pagina <= 321, `[pasos 320] revisar dictaminador: ${r.n} pasos de ${Math.round(r.min)} px o más; la barra se desplaza dentro de sí y la página no (${r.pagina} px)`);
     await c.close();
   }
 }
@@ -6184,7 +6184,7 @@ async function tareasPersonal(navegador) {
         humano: Boolean(document.querySelector('input[name="humano"]')), trampa: Boolean(document.querySelector('[data-trampa] input[name="sitio_web"]')) };
     });
     const [cuenta, corregir] = await page.evaluate(() => Promise.all(['cuenta.html', 'corregir.html'].map((u) => fetch(u).then((x) => x.text()))));
-    comprueba(r.zonas >= 20 && r.conLimite === 0 && r.bajada && !/data-limite-texto/.test(corregir.replace(/<!--[\s\S]*?-->/g, '')) && /Sólo PDF, de hasta 5 MB/.test(corregir),
+    comprueba(r.zonas >= 18 && r.conLimite === 0 && r.bajada && !/data-limite-texto/.test(corregir.replace(/<!--[\s\S]*?-->/g, '')) && /Sólo PDF, de hasta 5 MB/.test(corregir),
       t(`C3-02: ninguna de las ${r.zonas} zonas de carga de la solicitud repite el formato; la bajada y «Carga el documento correcto» lo dicen una vez`));
     comprueba(!r.humano && r.trampa && /name="humano"/.test(cuenta) && !errores.length, t('C3-03: la solicitud no pide «No soy un programa automático» (queda la trampa); «Crea tu cuenta» sí'));
     await c.close();
@@ -9220,7 +9220,7 @@ async function bloque7(navegador) {
       await page.check('input[name="adscrito"][value="no"]', { force: true }); await page.selectOption('#nivel_estudios', 'preparatoria');
       await page.click(`${visible} [data-accion="siguiente"]`);
       await page.check('input[name="factura_datos"][value="si"]', { force: true });
-      for (const k of ['curp', 'constancia_situacion_fiscal', 'identificacion_oficial', 'comprobante_domicilio']) {
+      for (const k of ['constancia_situacion_fiscal', 'identificacion_oficial', 'comprobante_domicilio']) {
         const campo = `doc_poda_nueva_${k}`;
         await page.setInputFiles(`[data-campo="${campo}"] [data-archivos] > input[type="file"]`, join(raiz, 'verificacion/lector/escaneado.pdf'));
         await page.waitForSelector(`[data-campo="${campo}"] .lista-arch li[data-estado="listo"]`);
