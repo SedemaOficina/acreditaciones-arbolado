@@ -108,6 +108,8 @@ GRANT SELECT ON apd.verificacion_publica, apd.bandeja_demanda, apd.vencidas_en_e
 -- disparador), con la fecha y el contexto que impone apd.bitacora_alta (D-13 y E2-06, auditoría 2026-10-19)
 GRANT SELECT ON apd.bitacora TO apd_api;
 GRANT SELECT ON apd.migraciones TO apd_api;
+-- La constancia del vaciado tras la prueba (apd.vaciado, decisión del 13/12/2026): ningún permiso; la escribe sólo
+-- db/apd/vaciar-tras-prueba.sql, que corre quien administra la base
 
 -- Folios y expedientes: ni el contador ni sus funciones (decisión 6, 2026-10-19; E2-07). Los piden sólo las reglas que
 -- dan de alta solicitudes, grupos y acreditaciones y la que concluye el cotejo, que corren con los permisos de quien

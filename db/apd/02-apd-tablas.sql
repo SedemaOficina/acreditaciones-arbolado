@@ -164,7 +164,6 @@ CREATE TABLE apd.organizacion (
   nombre                     text          NOT NULL,
   nombre_normalizado         text          NOT NULL,
   activa                     boolean       NOT NULL DEFAULT true,
-  es_ficticio                boolean       NOT NULL DEFAULT false,
   CONSTRAINT organizacion_pk PRIMARY KEY (id),
   CONSTRAINT organizacion_tipo_ck CHECK (tipo IN ('privada', 'dependencia_cdmx', 'alcaldia', 'dependencia_federal', 'educativa')),
   CONSTRAINT organizacion_clave_uk UNIQUE (clave),
@@ -177,7 +176,6 @@ COMMENT ON COLUMN apd.organizacion.clave IS 'Clave estable de las que el formula
 COMMENT ON COLUMN apd.organizacion.nombre IS 'Nombre oficial';
 COMMENT ON COLUMN apd.organizacion.nombre_normalizado IS 'Nombre sin acentos, en minúsculas y sin espacios dobles; lo calcula la base y evita duplicados como «CFE» y «C.F.E.»';
 COMMENT ON COLUMN apd.organizacion.activa IS 'Si aparece al solicitar';
-COMMENT ON COLUMN apd.organizacion.es_ficticio IS 'Dato de prueba';
 
 CREATE TABLE apd.carrera (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
@@ -185,7 +183,6 @@ CREATE TABLE apd.carrera (
   nombre_normalizado         text          NOT NULL,
   grupo                      text          NULL,
   activa                     boolean       NOT NULL DEFAULT true,
-  es_ficticio                boolean       NOT NULL DEFAULT false,
   CONSTRAINT carrera_pk PRIMARY KEY (id),
   CONSTRAINT carrera_grupo_ck CHECK (grupo IN ('principal', 'afin', 'disciplina_afin', 'no_afin')),
   CONSTRAINT carrera_nombre_uk UNIQUE (nombre_normalizado)
@@ -196,7 +193,6 @@ COMMENT ON COLUMN apd.carrera.nombre IS 'Nombre de la carrera';
 COMMENT ON COLUMN apd.carrera.nombre_normalizado IS 'Nombre sin acentos, en minúsculas y sin puntuación; lo calcula la base y evita duplicados';
 COMMENT ON COLUMN apd.carrera.grupo IS 'principal, afin, disciplina_afin o no_afin; vacío mientras la Secretaría no la clasifica';
 COMMENT ON COLUMN apd.carrera.activa IS 'Si aparece en la lista al solicitar';
-COMMENT ON COLUMN apd.carrera.es_ficticio IS 'Dato de prueba';
 
 CREATE TABLE apd.solicitante (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
@@ -215,7 +211,6 @@ CREATE TABLE apd.solicitante (
   bloqueo_motivo             text          NULL,
   debe_cambiar_contrasena    boolean       NOT NULL DEFAULT false,
   creada_en                  timestamptz   NOT NULL DEFAULT now(),
-  es_ficticio                boolean       NOT NULL DEFAULT false,
   CONSTRAINT solicitante_pk PRIMARY KEY (id),
   CONSTRAINT solicitante_curp_uk UNIQUE (curp),
   CONSTRAINT solicitante_expediente_uk UNIQUE (numero_expediente),
@@ -245,7 +240,6 @@ COMMENT ON COLUMN apd.solicitante.bloqueada_hasta IS 'Fin del bloqueo por intent
 COMMENT ON COLUMN apd.solicitante.bloqueo_motivo IS 'identidad: en su cita de cotejo no era la persona de la fotografía ni de la identificación; la cuenta queda bloqueada sin fecha de fin hasta que la Dirección lo aclare (decisión 2026-10-17, Liber). Lo pone la base';
 COMMENT ON COLUMN apd.solicitante.debe_cambiar_contrasena IS 'Tiene una contraseña temporal de un solo uso';
 COMMENT ON COLUMN apd.solicitante.creada_en IS 'Alta de la cuenta';
-COMMENT ON COLUMN apd.solicitante.es_ficticio IS 'Dato de prueba';
 
 CREATE TABLE apd.fotografia (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
@@ -325,7 +319,6 @@ CREATE TABLE apd.acreditacion (
   cancelada_por              text          NULL,
   origen                     text          NOT NULL DEFAULT 'sistema',
   folio_origen               text          NULL,
-  es_ficticio                boolean       NOT NULL DEFAULT false,
   CONSTRAINT acreditacion_pk PRIMARY KEY (id),
   CONSTRAINT acreditacion_numero_uk UNIQUE (numero),
   CONSTRAINT acreditacion_solicitante_fk FOREIGN KEY (solicitante_id) REFERENCES apd.solicitante (id),
@@ -353,7 +346,6 @@ COMMENT ON COLUMN apd.acreditacion.cancelacion_fundamento IS 'Fundamento de la c
 COMMENT ON COLUMN apd.acreditacion.cancelada_por IS 'Cuenta del personal que la canceló (acceso), con perfil instructor o directivo (parámetro perfiles_cancelan_acreditacion). La pone la base';
 COMMENT ON COLUMN apd.acreditacion.origen IS 'sistema, kobo o papel';
 COMMENT ON COLUMN apd.acreditacion.folio_origen IS 'Folio en el sistema de origen, para las migradas';
-COMMENT ON COLUMN apd.acreditacion.es_ficticio IS 'Dato de prueba';
 
 CREATE TABLE apd.reposicion (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
@@ -377,7 +369,6 @@ CREATE TABLE apd.reposicion (
   factura_folio_fiscal       text          NULL,
   repuesta_en                date          NULL,
   repuesta_por               text          NULL,
-  es_ficticio                boolean       NOT NULL DEFAULT false,
   CONSTRAINT reposicion_pk PRIMARY KEY (id),
   CONSTRAINT reposicion_acreditacion_fk FOREIGN KEY (acreditacion_id) REFERENCES apd.acreditacion (id),
   CONSTRAINT reposicion_acta_uk UNIQUE (acta_archivo_clave),
@@ -417,7 +408,6 @@ COMMENT ON COLUMN apd.reposicion.factura_razon_social IS 'Nombre o razón social
 COMMENT ON COLUMN apd.reposicion.factura_folio_fiscal IS 'Folio fiscal (UUID) de la factura; no se repite con el de otra reposición ni el de una solicitud';
 COMMENT ON COLUMN apd.reposicion.repuesta_en IS 'Entrega de la credencial repuesta (Ciudad de México). Lo pone la base';
 COMMENT ON COLUMN apd.reposicion.repuesta_por IS 'Cuenta del personal que la entregó. Lo pone la base';
-COMMENT ON COLUMN apd.reposicion.es_ficticio IS 'Dato de prueba';
 
 CREATE TABLE apd.solicitud (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
@@ -450,7 +440,6 @@ CREATE TABLE apd.solicitud (
   motivo_cierre              text          NULL,
   folio_origen               text          NULL,
   creada_en                  timestamptz   NOT NULL DEFAULT now(),
-  es_ficticio                boolean       NOT NULL DEFAULT false,
   CONSTRAINT solicitud_pk PRIMARY KEY (id),
   CONSTRAINT solicitud_folio_uk UNIQUE (folio),
   CONSTRAINT solicitud_pago_referencia_uk UNIQUE (pago_referencia),
@@ -513,7 +502,6 @@ COMMENT ON COLUMN apd.solicitud.lista_para_curso_en IS 'Inicio de la espera de g
 COMMENT ON COLUMN apd.solicitud.motivo_cierre IS 'Motivo de cancelación, conclusión sin atender (también «Se agotaron las oportunidades de corrección», 25/10/2026) o rechazo';
 COMMENT ON COLUMN apd.solicitud.folio_origen IS 'Folio en Kobo, para las migradas';
 COMMENT ON COLUMN apd.solicitud.creada_en IS 'Alta';
-COMMENT ON COLUMN apd.solicitud.es_ficticio IS 'Dato de prueba';
 
 CREATE TABLE apd.revision (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
@@ -635,7 +623,6 @@ CREATE TABLE apd.grupo (
   estado_desde               timestamptz   NOT NULL DEFAULT now(),
   motivo_cancelacion         text          NULL,
   creado_en                  timestamptz   NOT NULL DEFAULT now(),
-  es_ficticio                boolean       NOT NULL DEFAULT false,
   CONSTRAINT grupo_pk PRIMARY KEY (id),
   CONSTRAINT grupo_folio_uk UNIQUE (folio),
   CONSTRAINT grupo_curso_fk FOREIGN KEY (tipo_acreditacion, modalidad) REFERENCES apd.curso (tipo_acreditacion, modalidad),
@@ -672,7 +659,6 @@ COMMENT ON COLUMN apd.grupo.estado IS 'en_integracion, confirmado, en_curso, con
 COMMENT ON COLUMN apd.grupo.estado_desde IS 'Desde cuándo; lo pone la base';
 COMMENT ON COLUMN apd.grupo.motivo_cancelacion IS 'Obligatorio al cancelar';
 COMMENT ON COLUMN apd.grupo.creado_en IS 'Alta';
-COMMENT ON COLUMN apd.grupo.es_ficticio IS 'Dato de prueba';
 
 CREATE TABLE apd.inscripcion (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
@@ -803,6 +789,21 @@ COMMENT ON TABLE apd.folio_contador IS 'Último número asignado por serie y añ
 COMMENT ON COLUMN apd.folio_contador.serie IS 'S (solicitud), E (expediente físico), G (grupo), PD (acreditación de poda), DT (acreditación de dictaminador)';
 COMMENT ON COLUMN apd.folio_contador.anio IS 'Año';
 COMMENT ON COLUMN apd.folio_contador.ultimo IS 'Último número asignado';
+
+CREATE TABLE apd.vaciado (
+  id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
+  hecho_en                   timestamptz   NOT NULL DEFAULT now(),
+  hecho_por                  text          NOT NULL DEFAULT current_user,
+  registros                  jsonb         NOT NULL,
+  renglones_bitacora         integer       NOT NULL,
+  CONSTRAINT vaciado_pk PRIMARY KEY (id)
+);
+COMMENT ON TABLE apd.vaciado IS 'Constancia de cada vaciado tras la prueba en el servidor definitivo (db/apd/vaciar-tras-prueba.sql): cuándo, quién y qué se borró. No va en la bitácora, que sólo guarda la operación real. La cuenta del servicio no la lee ni la escribe (decisión de Liber del 13/12/2026: sin bandera de dato de prueba, D1-06).';
+COMMENT ON COLUMN apd.vaciado.id IS 'Identificador interno';
+COMMENT ON COLUMN apd.vaciado.hecho_en IS 'Cuándo se vació';
+COMMENT ON COLUMN apd.vaciado.hecho_por IS 'Cuenta de la base que corrió el guion';
+COMMENT ON COLUMN apd.vaciado.registros IS 'Renglones borrados por tabla';
+COMMENT ON COLUMN apd.vaciado.renglones_bitacora IS 'Renglones de la bitácora borrados (sólo los de la operación)';
 
 -- acreditacion y solicitud se refieren mutuamente (la renovación apunta a la acreditación anterior; la acreditación apunta a la solicitud que la originó): esta llave se agrega cuando ya existen las dos tablas.
 ALTER TABLE apd.acreditacion ADD CONSTRAINT acreditacion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id);

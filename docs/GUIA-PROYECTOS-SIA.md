@@ -165,8 +165,10 @@ El paquete trae el fragmento de configuración del sitio, y el SIA lo integra:
 
 - Estática cuando se pueda. Todo servido desde el propio sitio, sin CDN; una política de seguridad de
   contenido estricta; cada archivo con su versión en la dirección (`?v=`).
-- Datos de prueba separados de los reales desde el principio: una bandera que los distinga y una base del
-  navegador distinta para cada uno.
+- Datos de prueba separados de los reales desde el principio, **sin bandera de «es prueba» en las tablas**
+  (guía vigente del SIA, 28-10-2026): como no hay ambiente de pruebas, se prueba en el servidor definitivo con datos
+  ficticios y después se corre un guion de vaciado con su confirmación y su constancia (en este proyecto,
+  `db/apd/vaciar-tras-prueba.sql`, decisión del 13/12/2026). En el navegador, una base distinta para cada uno.
 - Teléfono primero: áreas de toque de 44 px o más, textos legibles en exterior, accesible con lector de
   pantalla.
 - Pruebas automáticas desde el primer día, que prueben lo que ve la persona; en más de un motor de
@@ -194,7 +196,7 @@ instaló el SIA.
 - **Si no se puede leer la versión**, el distintivo lo dice («Versión sin identificar») en lugar de
   esconderse.
 - **Una prueba automática** comprueba que el distintivo aparece y que dice lo mismo que `VERSION`.
-- Es distinto de la bandera de datos de prueba (arriba): una versión `1` puede tener datos de prueba en su
+- Es distinto de los datos de prueba (arriba): una versión `1` puede tener datos de prueba en su
   ambiente de ensayo, y una `0.N` nunca debe tener datos reales sin que se diga.
 
 La plantilla `plantillas/version/` trae el distintivo listo (`version-visible.js` y `version-visible.css`,

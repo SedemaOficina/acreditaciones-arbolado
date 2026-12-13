@@ -59,7 +59,7 @@ Requiere Node 18+ y un PostgreSQL 13+ **de pruebas** (no hace falta PostGIS).
 
 ```sh
 npm run esquema                                    # regenera tablas y documentación desde db/esquema.json
-PGHOST=... PGPORT=... PGUSER=... npm run probar-base   # base desechable: instala, carga ficticios, pruebas de reglas, concurrencia (dos conexiones) y respaldo con restauración
+PGHOST=... PGPORT=... PGUSER=... npm run probar-base   # base desechable: instala, carga ficticios, pruebas de reglas, concurrencia (dos conexiones), respaldo con restauración y guion de vaciado
 ```
 
 `probar-base` se niega a correr sobre una base cuyo nombre no contenga «prueba», y se detiene en el primer
@@ -113,6 +113,12 @@ Nombres con apellidos de prueba («Ejemplo», «Muestra», «Prueba», «Fictici
 correos `@ejemplo.local`; teléfonos de ceros; CURP formadas de su nombre y fecha ficticios con entidad `NE` (pasan las mismas comprobaciones que una real). La contraseña de las
 cuentas ficticias es `Prueba-ficticia-2026`. Se generan pasando por todas las reglas de la base: si un dato ficticio
 viola una regla, la carga falla.
+
+Las tablas no llevan una marca de «dato de prueba» (decisión del 13/12/2026, guía vigente del SIA): si se prueba en el
+servidor definitivo, al terminar se corre `db/apd/vaciar-tras-prueba.sql` como quien administra la base, con
+`-v confirmar=VACIAR-APD`. Borra la operación y los folios, conserva parámetros y catálogos y deja su constancia en
+`apd.vaciado`; la carpeta de archivos se vacía aparte. Su prueba es `herramientas/probar-vaciado.sh`, dentro de
+`probar-base`.
 
 ## Licencia
 

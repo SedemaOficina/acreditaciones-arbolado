@@ -610,7 +610,7 @@
           organizacion_id: e.integracion === 'especifico' ? e.organizacion_id : null, cupo_minimo: c.cupo_minimo, cupo_maximo: c.cupo_maximo,
           ...Object.fromEntries(global.APD.REGLAS_DEL_GRUPO.map((k) => [k, c[k]])),
           instructor: null, sede, fecha_inicio: null, hora_entrada: null, estado: 'en_integracion', estado_desde: en, creado_en: en,
-          motivo_cancelacion: null, es_ficticio: true, de_prueba: true };
+          motivo_cancelacion: null, de_prueba: true };
         d.grupo.push(g);
         inscribe(g, e.folios, en);
         return;
@@ -740,7 +740,7 @@
       const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
       const numero = `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
       const vence = APD.sumaDias(APD.sumaMeses(dia, 12), -1);
-      const a = { id: `prueba-${numero}`, numero, origen: 'sistema', vence_en: vence, emitida_en: dia, es_ficticio: true, de_prueba: true, cancelada_en: null,
+      const a = { id: `prueba-${numero}`, numero, origen: 'sistema', vence_en: vence, emitida_en: dia, de_prueba: true, cancelada_en: null,
         entregada_en: dia, folio_origen: null, solicitud_id: s.id, cancelada_por: null, solicitante_id: s.solicitante_id, tipo_acreditacion: s.tipo_acreditacion,
         cancelacion_motivo: null, cancelacion_fundamento: null };
       d.acreditacion.push(a);
@@ -782,7 +782,7 @@
           if (!x || APD.porQueNoReponer(d, a) || !['perdida', 'robo'].includes(e.motivo)) break;
           d.reposicion.push(Object.assign({ id: `prueba:reposicion:${a.numero}:${e.en}`, acreditacion_id: a.id, motivo: e.motivo, estado: 'solicitada', estado_desde: en,
             observacion: '', solicitada_en: en, revisada_por: null, revisada_en: null, pago_monto: null, factura_rfc: null, factura_razon_social: null,
-            factura_folio_fiscal: null, repuesta_en: null, repuesta_por: null, es_ficticio: true, de_prueba: true }, x));
+            factura_folio_fiscal: null, repuesta_en: null, repuesta_por: null, de_prueba: true }, x));
           break;
         }
         case 'acta': {
@@ -888,7 +888,7 @@
         if (!n || !['afin', 'disciplina_afin', 'no_afin'].includes(grupo)) return;
         const i = d.carrera.findIndex((x) => x.nombre_normalizado === n);
         if (i >= 0) d.carrera[i] = Object.assign({}, d.carrera[i], { grupo });
-        else d.carrera.push({ id: `prueba-carrera:${n}`, nombre: String(carrera).trim(), nombre_normalizado: n, grupo, activa: true, es_ficticio: true, de_prueba: true });
+        else d.carrera.push({ id: `prueba-carrera:${n}`, nombre: String(carrera).trim(), nombre_normalizado: n, grupo, activa: true, de_prueba: true });
         d.solicitud = d.solicitud.map((x) => (x.tipo_acreditacion === 'dictaminador' && ABIERTAS.includes(x.estado) && norm(x.carrera) === n ? conPerfil(x) : x));
       }
       const nombreReq = (k) => ((d.requisito || []).find((r) => r.clave === k) || {}).nombre || k;

@@ -1,0 +1,85 @@
+-- VACIAR EL SERVIDOR DESPUÉS DE LA PRUEBA EN EL DEFINITIVO · Acreditaciones de poda y dictaminación (esquema apd).
+-- El SIA no tiene un ambiente de pruebas aparte: se prueba en el servidor definitivo con datos ficticios y después se
+-- deja en blanco con este guion, sin bandera de «es prueba» en las tablas (guía del SIA vigente; decisión de Liber del
+-- 13/12/2026, auditoría del 12/12, D1-06). Se corre UNA vez, como quien administra la base (la dueña de las tablas),
+-- después de sacar un respaldo:
+--
+--   psql -d <base> -v ON_ERROR_STOP=on -v confirmar=VACIAR-APD -f vaciar-tras-prueba.sql
+--
+-- No va en instalar.sql ni por el mecanismo con que el SIA aplica los guiones (que no pasa variables).
+-- Sin la confirmación no toca nada. Va en una sola transacción: o se vacía todo o nada.
+--
+-- Borra la operación: personas, fotografías, sesiones, solicitudes, revisiones, citas, documentos, grupos,
+-- inscripciones, asistencia, exámenes, acreditaciones, reposiciones y los contadores de folios (los folios vuelven a
+-- empezar en 1); del catálogo, sólo las instituciones y carreras que escribieron las personas (sin clave o sin
+-- clasificar); de la bitácora, sólo lo que habla de lo borrado.
+-- Conserva: parámetros, cursos, cuotas, requisitos, el material de estudio, las instituciones con clave, las carreras
+-- clasificadas, el registro de migraciones y la bitácora de los catálogos.
+-- La constancia queda en apd.vaciado (no en la bitácora, que sólo guarda la operación real).
+--
+-- Sin sello de datos: hoy ningún cliente guarda operaciones para mandarlas después (operar sin internet, P218, quedó
+-- para después). Si eso cambia, este guion debe agregar el sello ordenado en el tiempo de la guía del SIA.
+--
+-- Los archivos en disco (fotografías, documentos, actas) no los borra la base: su carpeta se vacía en ese mismo momento.
+-- Prueba: herramientas/probar-vaciado.sh (la corre herramientas/probar-base.sh).
+
+\set ON_ERROR_STOP on
+\if :{?confirmar}
+\else
+  -- Sale con error: con \echo y \quit saldría con 0 y se podría tomar por un vaciado hecho
+  DO $$ BEGIN RAISE EXCEPTION 'No se vació nada: falta -v confirmar=VACIAR-APD'; END $$;
+  \quit
+\endif
+BEGIN;
+-- La confirmación vale sólo dentro de esta transacción
+SELECT set_config('apd.confirmar_vaciado', :'confirmar', true);
+
+DO $$
+DECLARE
+  -- De las hijas a las madres; TRUNCATE de todas juntas resuelve las llaves que se cruzan (solicitud y acreditación)
+  operacion text[] := ARRAY['examen', 'asistencia', 'inscripcion', 'documento', 'revision', 'cita', 'reposicion',
+                            'sesion_solicitante', 'fotografia', 'grupo', 'solicitud', 'acreditacion', 'solicitante',
+                            'folio_contador'];
+  t text;
+  n bigint;
+  registros jsonb := '{}';
+  n_bitacora integer;
+BEGIN
+  IF current_setting('apd.confirmar_vaciado', true) IS DISTINCT FROM 'VACIAR-APD' THEN
+    RAISE EXCEPTION 'No se vació nada: la confirmación debe ser exactamente VACIAR-APD';
+  END IF;
+
+  FOREACH t IN ARRAY operacion LOOP
+    EXECUTE format('SELECT count(*) FROM apd.%I', t) INTO n;
+    registros := registros || jsonb_build_object(t, n);
+  END LOOP;
+  SELECT count(*) INTO n FROM apd.organizacion WHERE clave IS NULL;
+  registros := registros || jsonb_build_object('organizacion', n);
+  SELECT count(*) INTO n FROM apd.carrera WHERE grupo IS NULL;
+  registros := registros || jsonb_build_object('carrera', n);
+
+  -- TRUNCATE no dispara las reglas por renglón de cada tabla (que impiden borrar lo emitido): sólo la dueña puede
+  EXECUTE 'TRUNCATE ' || (SELECT string_agg(format('apd.%I', x), ', ') FROM unnest(operacion) x);
+  DELETE FROM apd.organizacion o WHERE o.clave IS NULL;
+  DELETE FROM apd.carrera c WHERE c.grupo IS NULL;
+
+  -- El disparador de inmutabilidad de la bitácora se apaga sólo dentro de esta transacción. Sólo la dueña de la tabla
+  -- puede: la cuenta del servicio, no
+  ALTER TABLE apd.bitacora DISABLE TRIGGER bitacora_inmutable;
+  DELETE FROM apd.bitacora b
+   WHERE b.entidad IN ('solicitante', 'fotografia', 'sesion_solicitante', 'solicitud', 'revision', 'cita', 'documento',
+                       'grupo', 'inscripcion', 'asistencia', 'examen', 'acreditacion', 'reposicion')
+      OR (b.entidad = 'organizacion' AND NOT EXISTS (SELECT 1 FROM apd.organizacion o WHERE o.id::text = b.entidad_id))
+      OR (b.entidad = 'carrera' AND NOT EXISTS (SELECT 1 FROM apd.carrera c WHERE c.id::text = b.entidad_id));
+  GET DIAGNOSTICS n_bitacora = ROW_COUNT;
+  ALTER TABLE apd.bitacora ENABLE TRIGGER bitacora_inmutable;
+
+  INSERT INTO apd.vaciado (registros, renglones_bitacora) VALUES (registros, n_bitacora);
+  RAISE NOTICE 'Vaciado: % y % renglones de la bitácora. Los parámetros y los catálogos siguen.', registros, n_bitacora;
+END $$;
+
+COMMIT;
+
+-- Lo que debe quedar: la operación en 0 y la constancia
+SELECT (SELECT count(*) FROM apd.solicitud) AS solicitudes, (SELECT count(*) FROM apd.solicitante) AS personas,
+       (SELECT renglones_bitacora FROM apd.vaciado ORDER BY hecho_en DESC LIMIT 1) AS bitacora_borrada;
