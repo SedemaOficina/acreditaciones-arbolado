@@ -196,6 +196,8 @@ BEGIN
       format('%s → %s desde %s. %s', coalesce(OLD.pago_monto::text, 'sin monto'), coalesce(NEW.pago_monto::text, 'sin monto'),
              coalesce(NEW.pago_vigente_desde::text, '—'), coalesce(NEW.pago_fundamento, '')));
   END IF;
+  -- Duración, asistencia, calificación y cupos aplican a los grupos que se creen desde ahora: cada grupo guarda los suyos
+  -- al crearse (apd.grupo_alta), así que los ya creados no cambian de reglas a la mitad (configuración, 13/12/2026)
   PERFORM apd.registrar('cambio_curso', 'curso', NEW.tipo_acreditacion || '/' || NEW.modalidad,
     format('duración %s→%s; asistencia %s→%s; calificación %s→%s; cupo %s-%s→%s-%s; activo %s→%s',
       OLD.dias_duracion, NEW.dias_duracion, OLD.dias_minimos_asistencia, NEW.dias_minimos_asistencia,
@@ -1462,12 +1464,12 @@ BEGIN
       IF cal IS NULL THEN
         PERFORM apd.error('sin_examen', 'El resultado se registra a partir de la calificación del examen');
       END IF;
-      IF (NEW.estado = 'aprobada') <> (cal >= curso.calificacion_minima) THEN
+      IF (NEW.estado = 'aprobada') <> (cal >= (SELECT g.calificacion_minima FROM apd.grupo g WHERE g.id = ins.grupo_id)) THEN
         PERFORM apd.error('resultado_no_corresponde', 'El resultado no corresponde a la calificación');
       END IF;
     WHEN 'sin_derecho_examen' THEN
       SELECT count(*) INTO dias FROM apd.asistencia a WHERE a.inscripcion_id = ins.id AND a.asistio;
-      IF ins.id IS NULL OR dias >= curso.dias_minimos_asistencia THEN
+      IF ins.id IS NULL OR dias >= (SELECT g.dias_minimos_asistencia FROM apd.grupo g WHERE g.id = ins.grupo_id) THEN
         PERFORM apd.error('con_derecho_examen', 'La persona tiene la asistencia mínima: le corresponde examen');
       END IF;
     WHEN 'acreditada' THEN
@@ -1937,7 +1939,7 @@ DECLARE
   otros text;
 BEGIN
   IF g.fecha_inicio IS NULL THEN RETURN; END IF;
-  SELECT c.dias_duracion INTO duracion FROM apd.curso c WHERE c.tipo_acreditacion = g.tipo_acreditacion AND c.modalidad = g.modalidad;
+  duracion := g.dias_duracion;  -- la del grupo, copiada del curso al crearlo
   fin := g.fecha_inicio + duracion - 1;
   SELECT min(d::date) INTO dia FROM generate_series(g.fecha_inicio, fin, interval '1 day') d WHERE NOT apd.es_habil(d::date);
   IF dia IS NOT NULL THEN
@@ -1958,13 +1960,13 @@ BEGIN
       FROM generate_series(g.fecha_inicio, fin, interval '1 day') d
       JOIN apd.grupo o ON o.id <> g.id AND o.estado IN ('en_integracion', 'confirmado', 'en_curso') AND o.fecha_inicio IS NOT NULL
        AND d::date BETWEEN o.fecha_inicio
-                       AND o.fecha_inicio + (SELECT c.dias_duracion FROM apd.curso c WHERE c.tipo_acreditacion = o.tipo_acreditacion AND c.modalidad = o.modalidad) - 1
+                       AND o.fecha_inicio + o.dias_duracion - 1
      GROUP BY d) x;
   IF coalesce(ocupados, 0) >= maximo THEN
     SELECT string_agg(o.folio, ', ' ORDER BY o.folio) INTO otros FROM apd.grupo o
      WHERE o.id <> g.id AND o.estado IN ('en_integracion', 'confirmado', 'en_curso') AND o.fecha_inicio IS NOT NULL
        AND o.fecha_inicio <= fin
-       AND o.fecha_inicio + (SELECT c.dias_duracion FROM apd.curso c WHERE c.tipo_acreditacion = o.tipo_acreditacion AND c.modalidad = o.modalidad) - 1 >= g.fecha_inicio;
+       AND o.fecha_inicio + o.dias_duracion - 1 >= g.fecha_inicio;
     PERFORM apd.error('grupos_simultaneos', format('Puede haber como máximo %s grupos al mismo tiempo y en esas fechas ya hay %s (%s): elija otra semana',
       maximo, ocupados, otros));
   END IF;
@@ -2021,10 +2023,16 @@ BEGIN
   IF NEW.estado <> 'en_integracion' THEN
     PERFORM apd.error('alta_fuera_de_integracion', 'Un grupo nuevo se crea sin confirmar («En integración»)');
   END IF;
-  PERFORM apd.comprobar_inicio_grupo(NEW.fecha_inicio);
-  PERFORM apd.comprobar_fechas_grupo(NEW);
   NEW.cupo_minimo := c.cupo_minimo;
   NEW.cupo_maximo := c.cupo_maximo;
+  -- Las reglas del curso quedan con el grupo (configuración, 13/12/2026): si el curso cambia después, el grupo creado
+  -- conserva las suyas, como piden los lineamientos (arts. 8 y 37: el cambio no afecta lo ya notificado). Se copian antes
+  -- de comprobar las fechas, que usan la duración del grupo
+  NEW.dias_duracion := c.dias_duracion;
+  NEW.dias_minimos_asistencia := c.dias_minimos_asistencia;
+  NEW.calificacion_minima := c.calificacion_minima;
+  PERFORM apd.comprobar_inicio_grupo(NEW.fecha_inicio);
+  PERFORM apd.comprobar_fechas_grupo(NEW);
   -- Todos los cursos son en la sede única (Vivero Nezahualcóyotl, decisión 2026-10-16), salvo que se indique otra
   NEW.sede := coalesce(nullif(trim(NEW.sede), ''), apd.parametro_texto('sede'));
   NEW.folio := 'APD-G-' || anio || '-' || lpad(apd.siguiente_folio('G', anio)::text, 3, '0');
@@ -2042,11 +2050,11 @@ DECLARE
   pendientes text;
 BEGIN
   IF (NEW.folio, NEW.tipo_acreditacion, NEW.modalidad, NEW.integracion, NEW.organizacion_id, NEW.cupo_minimo,
-      NEW.cupo_maximo, NEW.creado_en, NEW.es_ficticio)
+      NEW.cupo_maximo, NEW.dias_duracion, NEW.dias_minimos_asistencia, NEW.calificacion_minima, NEW.creado_en, NEW.es_ficticio)
      IS DISTINCT FROM
      (OLD.folio, OLD.tipo_acreditacion, OLD.modalidad, OLD.integracion, OLD.organizacion_id, OLD.cupo_minimo,
-      OLD.cupo_maximo, OLD.creado_en, OLD.es_ficticio) THEN
-    PERFORM apd.error('campo_inmutable', 'El curso, el tipo de grupo (específico o combinado) y los cupos no cambian después de crearlo');
+      OLD.cupo_maximo, OLD.dias_duracion, OLD.dias_minimos_asistencia, OLD.calificacion_minima, OLD.creado_en, OLD.es_ficticio) THEN
+    PERFORM apd.error('campo_inmutable', 'El curso, el tipo de grupo (específico o combinado), los cupos y las reglas del curso (duración, asistencia y calificación mínimas) no cambian después de crearlo');
   END IF;
   IF OLD.estado IN ('en_curso', 'concluido', 'cancelado')
      AND (NEW.sede, NEW.fecha_inicio, NEW.hora_entrada) IS DISTINCT FROM (OLD.sede, OLD.fecha_inicio, OLD.hora_entrada) THEN
@@ -2129,10 +2137,9 @@ BEGIN
     SELECT string_agg(s.folio, ', ') INTO pendientes
       FROM apd.inscripcion i
       JOIN apd.solicitud s ON s.id = i.solicitud_id
-      JOIN apd.curso c ON c.tipo_acreditacion = NEW.tipo_acreditacion AND c.modalidad = NEW.modalidad
      WHERE i.grupo_id = NEW.id AND i.activa
        AND NOT EXISTS (SELECT 1 FROM apd.examen e WHERE e.inscripcion_id = i.id)
-       AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) >= c.dias_minimos_asistencia;
+       AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) >= NEW.dias_minimos_asistencia;
     IF pendientes IS NOT NULL THEN
       PERFORM apd.error('faltan_calificaciones', 'Falta capturar la calificación de: ' || pendientes);
     END IF;
@@ -2264,7 +2271,6 @@ CREATE TRIGGER inscripcion_aplicar AFTER INSERT OR UPDATE ON apd.inscripcion
 CREATE FUNCTION apd.asistencia_captura() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   g apd.grupo;
-  c apd.curso;
   activa boolean;
   sol uuid;
 BEGIN
@@ -2278,15 +2284,14 @@ BEGIN
     PERFORM apd.error('captura_de_personal', 'La asistencia la captura el personal de la Secretaría con su cuenta');
   END IF;
   NEW.capturada_por := apd.contexto('usuario');
-  SELECT * INTO c FROM apd.curso WHERE tipo_acreditacion = g.tipo_acreditacion AND modalidad = g.modalidad;
   IF NOT activa THEN
     PERFORM apd.error('inscripcion_inactiva', 'La persona ya no está en el grupo');
   END IF;
   IF g.estado <> 'en_curso' THEN
     PERFORM apd.error('grupo_no_en_curso', 'La asistencia se captura mientras el curso está en marcha');
   END IF;
-  IF NEW.dia > c.dias_duracion THEN
-    PERFORM apd.error('dia_inexistente', format('El curso dura %s días', c.dias_duracion));
+  IF NEW.dia > g.dias_duracion THEN
+    PERFORM apd.error('dia_inexistente', format('El curso dura %s días', g.dias_duracion));
   END IF;
   IF EXISTS (SELECT 1 FROM apd.examen WHERE inscripcion_id = NEW.inscripcion_id) THEN
     PERFORM apd.error('asistencia_cerrada', 'Con el examen capturado, la asistencia ya no cambia');
@@ -2313,7 +2318,6 @@ CREATE TRIGGER asistencia_captura BEFORE INSERT OR UPDATE ON apd.asistencia
 CREATE FUNCTION apd.examen_captura() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   g apd.grupo;
-  c apd.curso;
   activa boolean;
   asistidos integer;
 BEGIN
@@ -2326,7 +2330,6 @@ BEGIN
     PERFORM apd.error('captura_de_personal', 'La calificación la captura el personal de la Secretaría con su cuenta');
   END IF;
   NEW.capturado_por := apd.contexto('usuario');
-  SELECT * INTO c FROM apd.curso WHERE tipo_acreditacion = g.tipo_acreditacion AND modalidad = g.modalidad;
   IF NOT activa THEN
     PERFORM apd.error('inscripcion_inactiva', 'La persona ya no está en el grupo');
   END IF;
@@ -2334,16 +2337,16 @@ BEGIN
     PERFORM apd.error('grupo_no_en_curso', 'La calificación se captura mientras el curso está en marcha');
   END IF;
   SELECT count(*) INTO asistidos FROM apd.asistencia WHERE inscripcion_id = NEW.inscripcion_id AND asistio;
-  IF asistidos < c.dias_minimos_asistencia THEN
+  IF asistidos < g.dias_minimos_asistencia THEN
     PERFORM apd.error('sin_derecho_examen', format('Asistió %s de %s días; se necesitan %s para tener derecho a examen',
-      asistidos, c.dias_duracion, c.dias_minimos_asistencia));
+      asistidos, g.dias_duracion, g.dias_minimos_asistencia));
   END IF;
   -- El examen es el último día del curso, en el salón de cómputo (R36), y la asistencia de ese día se registra al
   -- pasar lista ahí, antes de dar el código (P94, decisión 2026-10-18): sin ese pase de lista no hay examen
-  IF NEW.presentado_en <> g.fecha_inicio + (c.dias_duracion - 1) THEN
-    PERFORM apd.error('fecha_examen', format('El examen se presenta el último día del curso (%s)', to_char(g.fecha_inicio + (c.dias_duracion - 1), 'DD/MM/YYYY')));
+  IF NEW.presentado_en <> g.fecha_inicio + (g.dias_duracion - 1) THEN
+    PERFORM apd.error('fecha_examen', format('El examen se presenta el último día del curso (%s)', to_char(g.fecha_inicio + (g.dias_duracion - 1), 'DD/MM/YYYY')));
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM apd.asistencia WHERE inscripcion_id = NEW.inscripcion_id AND dia = c.dias_duracion AND asistio) THEN
+  IF NOT EXISTS (SELECT 1 FROM apd.asistencia WHERE inscripcion_id = NEW.inscripcion_id AND dia = g.dias_duracion AND asistio) THEN
     PERFORM apd.error('sin_pase_de_lista', 'Sin el pase de lista del día del examen no hay examen: primero se registra su asistencia de ese día');
   END IF;
   NEW.capturado_en := apd.ahora();
@@ -2357,9 +2360,8 @@ DECLARE
   sol uuid;
   minima numeric;
 BEGIN
-  SELECT i.solicitud_id, c.calificacion_minima INTO sol, minima
+  SELECT i.solicitud_id, g.calificacion_minima INTO sol, minima
     FROM apd.inscripcion i JOIN apd.grupo g ON g.id = i.grupo_id
-    JOIN apd.curso c ON c.tipo_acreditacion = g.tipo_acreditacion AND c.modalidad = g.modalidad
    WHERE i.id = NEW.inscripcion_id;
   PERFORM apd.registrar('examen', 'solicitud', sol::text, format('Calificación %s (mínima %s)', NEW.calificacion, minima));
   UPDATE apd.solicitud SET estado = CASE WHEN NEW.calificacion >= minima THEN 'aprobada' ELSE 'no_acreditada' END

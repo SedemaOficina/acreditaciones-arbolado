@@ -23,7 +23,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`revision`](#revision) — Cada ronda de revisión documental en línea, con su resultado. Permite contar cuántas vueltas dio un expediente.
 - [`cita`](#cita) — Cada cita de cotejo presencial y lo que pasó en ella (decisiones 2026-10-17, Liber). La crea la base al validar la solicitud o al cambiar su cita; la cierra el personal: atendida, en pausa (un documento no coincidió y la persona trae el correcto ese mismo día), con observaciones, sin pago, no se presentó o no era la persona. Si la solicitud se cancela con la cita abierta, la base la cierra como cancelada, con el motivo (decisión 8, 2026-10-19). La solicitud guarda en cita_en la cita vigente.
 - [`documento`](#documento) — Archivos cargados por requisito. El archivo vive en el almacén, fuera de lo publicado; aquí sólo su clave. Una nueva carga no borra la anterior: la marca como no vigente.
-- [`grupo`](#grupo) — Grupo de un curso. Copia los cupos del curso al crearse. Sólo se confirma con el cupo mínimo y nunca pasa del máximo.
+- [`grupo`](#grupo) — Grupo de un curso. Copia del curso, al crearse, los cupos, la duración, la asistencia mínima y la calificación mínima: un cambio posterior del curso aplica a los grupos nuevos, no a los ya creados (lineamientos, arts. 8 y 37; configuración, 13/12/2026). Sólo se confirma con el cupo mínimo y nunca pasa del máximo.
 - [`inscripcion`](#inscripcion) — Una solicitud en un grupo. No se borra: una baja o una cancelación la deja inactiva y la solicitud regresa a la bandeja con su antigüedad.
 - [`asistencia`](#asistencia) — Asistencia por día de curso, capturada por el instructor; la del último día se registra al pasar lista en el examen (P94).
 - [`examen`](#examen) — Calificación del examen final: la captura el instructor o llega del sistema de examen en línea. Sólo se admite con la asistencia mínima, y una vez registrada no se modifica (el resultado es inapelable).
@@ -514,7 +514,7 @@ Restricciones e índices:
 
 ## grupo
 
-Grupo de un curso. Copia los cupos del curso al crearse. Sólo se confirma con el cupo mínimo y nunca pasa del máximo.
+Grupo de un curso. Copia del curso, al crearse, los cupos, la duración, la asistencia mínima y la calificación mínima: un cambio posterior del curso aplica a los grupos nuevos, no a los ya creados (lineamientos, arts. 8 y 37; configuración, 13/12/2026). Sólo se confirma con el cupo mínimo y nunca pasa del máximo.
 
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
@@ -526,6 +526,9 @@ Grupo de un curso. Copia los cupos del curso al crearse. Sólo se confirma con e
 | `organizacion_id` | `uuid` | No | Organización, sólo en grupos específicos |
 | `cupo_minimo` | `smallint` | Sí | Copiado del curso al crearse; lo pone la base |
 | `cupo_maximo` | `smallint` | Sí | Copiado del curso al crearse; lo pone la base |
+| `dias_duracion` | `smallint` | Sí | Días de curso; copiado del curso al crearse, lo pone la base y no cambia. El examen es el último día |
+| `dias_minimos_asistencia` | `smallint` | Sí | Días de asistencia necesarios para tener derecho a examen; copiado del curso al crearse, lo pone la base y no cambia |
+| `calificacion_minima` | `numeric(3,1)` | Sí | Calificación mínima aprobatoria, de 0 a 10; copiada del curso al crearse, la pone la base y no cambia |
 | `instructor` | `text` | No | Cuenta del instructor responsable (acceso); obligatoria para confirmar. La asigna o la cambia, hasta concluir el grupo, el área de Instructores y Capacitación (perfiles de perfiles_asignan_instructor, ajustes del equipo del 25/10/2026) |
 | `sede` | `text` | No | Instalación de la Secretaría; obligatoria para confirmar |
 | `fecha_inicio` | `date` | No | Primer día; obligatoria para confirmar |
@@ -545,6 +548,8 @@ Restricciones e índices:
 - `CONSTRAINT grupo_integracion_ck CHECK (integracion IN ('especifico', 'combinado'))`
 - `CONSTRAINT grupo_especifico_ck CHECK ((integracion = 'especifico') = (organizacion_id IS NOT NULL))`
 - `CONSTRAINT grupo_cupo_ck CHECK (cupo_minimo >= 1 AND cupo_minimo <= cupo_maximo)`
+- `CONSTRAINT grupo_dias_ck CHECK (dias_duracion BETWEEN 1 AND 15 AND dias_minimos_asistencia BETWEEN 1 AND dias_duracion)`
+- `CONSTRAINT grupo_calificacion_ck CHECK (calificacion_minima BETWEEN 0 AND 10)`
 - `CONSTRAINT grupo_estado_ck CHECK (estado IN ('en_integracion', 'confirmado', 'en_curso', 'concluido', 'cancelado'))`
 - `CONSTRAINT grupo_confirmado_ck CHECK (estado IN ('en_integracion', 'cancelado') OR (instructor IS NOT NULL AND sede IS NOT NULL AND fecha_inicio IS NOT NULL AND hora_entrada IS NOT NULL))`
 - `CONSTRAINT grupo_cancelado_ck CHECK (estado <> 'cancelado' OR length(trim(coalesce(motivo_cancelacion, ''))) > 0)`

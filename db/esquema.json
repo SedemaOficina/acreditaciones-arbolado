@@ -475,7 +475,7 @@
     },
     {
       "nombre": "grupo",
-      "descripcion": "Grupo de un curso. Copia los cupos del curso al crearse. Sólo se confirma con el cupo mínimo y nunca pasa del máximo.",
+      "descripcion": "Grupo de un curso. Copia del curso, al crearse, los cupos, la duración, la asistencia mínima y la calificación mínima: un cambio posterior del curso aplica a los grupos nuevos, no a los ya creados (lineamientos, arts. 8 y 37; configuración, 13/12/2026). Sólo se confirma con el cupo mínimo y nunca pasa del máximo.",
       "columnas": [
         { "nombre": "id", "tipo": "uuid", "nulo": false, "defecto": "gen_random_uuid()", "descripcion": "Identificador interno" },
         { "nombre": "folio", "tipo": "text", "nulo": false, "descripcion": "Folio del grupo; lo asigna la base (APD-G-AAAA-NNN)" },
@@ -485,6 +485,9 @@
         { "nombre": "organizacion_id", "tipo": "uuid", "nulo": true, "descripcion": "Organización, sólo en grupos específicos" },
         { "nombre": "cupo_minimo", "tipo": "smallint", "nulo": false, "descripcion": "Copiado del curso al crearse; lo pone la base" },
         { "nombre": "cupo_maximo", "tipo": "smallint", "nulo": false, "descripcion": "Copiado del curso al crearse; lo pone la base" },
+        { "nombre": "dias_duracion", "tipo": "smallint", "nulo": false, "descripcion": "Días de curso; copiado del curso al crearse, lo pone la base y no cambia. El examen es el último día" },
+        { "nombre": "dias_minimos_asistencia", "tipo": "smallint", "nulo": false, "descripcion": "Días de asistencia necesarios para tener derecho a examen; copiado del curso al crearse, lo pone la base y no cambia" },
+        { "nombre": "calificacion_minima", "tipo": "numeric(3,1)", "nulo": false, "descripcion": "Calificación mínima aprobatoria, de 0 a 10; copiada del curso al crearse, la pone la base y no cambia" },
         { "nombre": "instructor", "tipo": "text", "nulo": true, "descripcion": "Cuenta del instructor responsable (acceso); obligatoria para confirmar. La asigna o la cambia, hasta concluir el grupo, el área de Instructores y Capacitación (perfiles de perfiles_asignan_instructor, ajustes del equipo del 25/10/2026)" },
         { "nombre": "sede", "tipo": "text", "nulo": true, "descripcion": "Instalación de la Secretaría; obligatoria para confirmar" },
         { "nombre": "fecha_inicio", "tipo": "date", "nulo": true, "descripcion": "Primer día; obligatoria para confirmar" },
@@ -503,6 +506,8 @@
         "CONSTRAINT grupo_integracion_ck CHECK (integracion IN ('especifico', 'combinado'))",
         "CONSTRAINT grupo_especifico_ck CHECK ((integracion = 'especifico') = (organizacion_id IS NOT NULL))",
         "CONSTRAINT grupo_cupo_ck CHECK (cupo_minimo >= 1 AND cupo_minimo <= cupo_maximo)",
+        "CONSTRAINT grupo_dias_ck CHECK (dias_duracion BETWEEN 1 AND 15 AND dias_minimos_asistencia BETWEEN 1 AND dias_duracion)",
+        "CONSTRAINT grupo_calificacion_ck CHECK (calificacion_minima BETWEEN 0 AND 10)",
         "CONSTRAINT grupo_estado_ck CHECK (estado IN ('en_integracion', 'confirmado', 'en_curso', 'concluido', 'cancelado'))",
         "CONSTRAINT grupo_confirmado_ck CHECK (estado IN ('en_integracion', 'cancelado') OR (instructor IS NOT NULL AND sede IS NOT NULL AND fecha_inicio IS NOT NULL AND hora_entrada IS NOT NULL))",
         "CONSTRAINT grupo_cancelado_ck CHECK (estado <> 'cancelado' OR length(trim(coalesce(motivo_cancelacion, ''))) > 0)"
