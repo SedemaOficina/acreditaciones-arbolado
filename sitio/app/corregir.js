@@ -89,7 +89,7 @@
         // pasos son los de la corrección: quien te atiende revisa lo que corregiste y ahí sigue tu cotejo
         FormKit.resultado($('[data-hecho]'), { tono: 'ok', titulo: 'Recibimos la corrección de tus documentos',
           pasos: [pausa.docs.length === 1 ? 'Imprime el documento que corregiste.' : 'Imprime los documentos que corregiste.',
-            `Regresa hoy con la persona que te atiende en el ${APD.sede(datos).nombre}: revisa lo que corregiste contra el impreso.`,
+            `Regresa hoy con la persona que te atiende en el ${APD.sede(datos).nombre}: revisa lo que corregiste contra el original.`,
             'Si coincide, ahí mismo termina tu cotejo y quedas en espera de grupo del curso.'] });
       }
     });

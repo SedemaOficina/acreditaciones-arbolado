@@ -352,7 +352,7 @@
     <!-- Paso 2 · Documentos (los campos se generan del catálogo de requisitos de la base) -->
     <section class="tarjeta" data-paso data-titulo="Documentos" hidden>
       <h2 class="titulo-paso">Carga tus documentos</h2>
-      <p class="bajada">Un archivo por documento, sólo en PDF, de hasta 5 MB. Si tienes una foto del documento, conviértela a PDF; por ejemplo, con la función de escanear de tu teléfono. Que se lea completo: la Secretaría lo revisa antes de darte cita. En la cita llevas los mismos documentos, impresos.</p>
+      <p class="bajada">Un archivo por documento, sólo en PDF, de hasta 5 MB. Si tienes una foto del documento, conviértela a PDF; por ejemplo, con la función de escanear de tu teléfono. Que se lea completo: la Secretaría lo revisa antes de darte cita. En la cita muestras los originales; no lleves copias.</p>
       <!-- Sólo en la versión de prueba (auditoría integral, alta 1): lo cargado se queda en este navegador. -->
       <div class="aviso aviso-advertencia">
         <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
@@ -480,10 +480,10 @@
           </div>
         </div>
         <div data-si="tramite=dictaminador_nueva">
-          <div class="campo" data-campo="doc_dictaminador_nueva_identificacion_oficial" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="IDENTIFICACION OFICIAL"
+          <div class="campo" data-campo="doc_dictaminador_nueva_identificacion_oficial" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="IDENTIFICACION OFICIAL"
                data-uso="Comprobar el requisito «Identificación oficial» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
-            <span class="etiqueta" id="et-doc_dictaminador_nueva_identificacion_oficial">Identificación oficial</span>
-            <p class="ayuda" id="ay-doc_dictaminador_nueva_identificacion_oficial">Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional.</p>
+            <span class="etiqueta" id="et-doc_dictaminador_nueva_identificacion_oficial">Identificación oficial (si aplica)</span>
+            <p class="ayuda" id="ay-doc_dictaminador_nueva_identificacion_oficial">Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional. Sólo si cambió o ya no está vigente.</p>
             <div data-archivos>
               <button type="button" class="zona-carga" aria-describedby="ay-doc_dictaminador_nueva_identificacion_oficial">
                 <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -495,10 +495,10 @@
               <ul class="lista-arch"></ul>
             </div>
           </div>
-          <div class="campo" data-campo="doc_dictaminador_nueva_comprobante_domicilio" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="COMPROBANTE DE DOMICILIO"
+          <div class="campo" data-campo="doc_dictaminador_nueva_comprobante_domicilio" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="COMPROBANTE DE DOMICILIO"
                data-uso="Comprobar el requisito «Comprobante de domicilio» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
-            <span class="etiqueta" id="et-doc_dictaminador_nueva_comprobante_domicilio">Comprobante de domicilio</span>
-            <p class="ayuda" id="ay-doc_dictaminador_nueva_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses.</p>
+            <span class="etiqueta" id="et-doc_dictaminador_nueva_comprobante_domicilio">Comprobante de domicilio (si aplica)</span>
+            <p class="ayuda" id="ay-doc_dictaminador_nueva_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. Sólo si cambió o ya no está vigente.</p>
             <div data-archivos>
               <button type="button" class="zona-carga" aria-describedby="ay-doc_dictaminador_nueva_comprobante_domicilio">
                 <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -736,7 +736,7 @@
     <ol class="secuencia">
       <li class="secuencia-item">La Secretaría revisa tus documentos. <span class="pendiente">Pendiente (P02): plazo de la revisión.</span></li>
       <li class="secuencia-item">Si algo falta, te lo indica en «Mis trámites» y lo corriges en línea.</li>
-      <li class="secuencia-item">Si todo está completo, te asigna una cita de cotejo: llevas tus documentos impresos y tu comprobante de pago.</li>
+      <li class="secuencia-item">Si todo está completo, te asigna una cita de cotejo: llevas los originales de tus documentos, sin copias, y tu comprobante de pago.</li>
       <!-- La duración del curso que le corresponde la pone app/solicitud.js (ajustes del equipo, 25/10/2026: quinto día). -->
       <li class="secuencia-item">Después de la cita, la Secretaría te asigna un grupo del curso y te avisa las fechas.<span data-acuse-curso></span></li>
     </ol>

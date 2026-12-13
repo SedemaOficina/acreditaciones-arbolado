@@ -1423,6 +1423,22 @@ BEGIN
   IF faltan IS NOT NULL THEN
     PERFORM apd.error('faltan_documentos', 'Faltan documentos: ' || faltan);
   END IF;
+  -- Solicitud nueva con documentos «si aplica» (dictaminador: identificación y domicilio, decisión de Liber del 13/12/2026,
+  -- P224): se reutiliza el aceptado en otra solicitud de la persona; si no tiene ninguno aceptado, lo carga ahora
+  IF s.modalidad = 'nueva' THEN
+    SELECT string_agg(r.nombre, ', ' ORDER BY rc.orden) INTO faltan
+      FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
+     WHERE rc.tipo_acreditacion = s.tipo_acreditacion AND rc.modalidad = s.modalidad
+       AND NOT rc.obligatorio AND r.forma = 'documento' AND r.momento = 'en_linea'
+       AND NOT EXISTS (SELECT 1 FROM apd.documento d
+                        WHERE d.solicitud_id = s.id AND d.requisito = rc.requisito AND d.vigente)
+       AND NOT EXISTS (SELECT 1 FROM apd.documento d JOIN apd.solicitud o ON o.id = d.solicitud_id
+                        WHERE o.solicitante_id = s.solicitante_id AND o.id <> s.id AND d.requisito = rc.requisito
+                          AND d.vigente AND d.estado = 'aceptado');
+    IF faltan IS NOT NULL THEN
+      PERFORM apd.error('faltan_documentos_previos', 'No tenemos estos documentos de un trámite anterior: cárgalos ahora. Faltan: ' || faltan);
+    END IF;
+  END IF;
   -- Quien viene del registro anterior (Kobo), que no guardó archivos, en su primera renovación en el sistema carga todos
   -- los documentos, como una solicitud nueva (decisión 2026-10-18): los «si aplica» se vuelven obligatorios
   IF s.modalidad = 'renovacion'
