@@ -195,9 +195,15 @@ const docs = (t, lista) => Object.fromEntries(lista.map((r) => [`doc_${t}_${r}`,
 // «No soy un programa automático» ya no va en la solicitud: se marca al crear la cuenta (decisión 13 a, auditoría
 // 2026-10-20, C3-03)
 // La adscripción se responde en cada solicitud (decisión 2026-12-11)
-const base = { protesta: 'si', aviso: 'si', nivel_estudios: 'preparatoria', adscrito: 'no' };
+const base = { protesta: 'si', aviso: 'si', nivel_estudios: 'preparatoria', adscrito: 'no', factura_datos: 'si' };
 const podaNueva = ['identificacion_oficial', 'curp', 'comprobante_domicilio', 'constancia_situacion_fiscal'];
 caso('Solicitud poda nueva con sus 4 documentos se acepta', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva) }, true, podaNueva.map((r) => pdf(`doc_poda_nueva_${r}`)));
+// Factura con datos fiscales o a público en general (decisión de Liber del 11/12/2026): la constancia sólo en el primer caso
+const sinConstancia = podaNueva.filter((r) => r !== 'constancia_situacion_fiscal');
+caso('Solicitud sin decir cómo quiere su factura se rechaza', 'solicitud', { ...base, factura_datos: undefined, tipo: 'poda', ...docs('poda_nueva', sinConstancia) }, ['factura_datos'], sinConstancia.map((r) => pdf(`doc_poda_nueva_${r}`)));
+caso('Factura a público en general: se acepta sin la constancia de situación fiscal', 'solicitud', { ...base, factura_datos: 'no', tipo: 'poda', ...docs('poda_nueva', sinConstancia) }, true, sinConstancia.map((r) => pdf(`doc_poda_nueva_${r}`)));
+caso('Factura con sus datos fiscales: sin la constancia se rechaza', 'solicitud', { ...base, factura_datos: 'si', tipo: 'poda', ...docs('poda_nueva', sinConstancia) }, ['doc_poda_nueva_constancia_situacion_fiscal'], sinConstancia.map((r) => pdf(`doc_poda_nueva_${r}`)));
+caso('Factura a público en general en renovación: no pide nada más', 'solicitud', { ...base, factura_datos: 'no', tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106' }, true);
 caso('Solicitud con un documento en JPG se rechaza: sólo PDF', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva) }, ['doc_poda_nueva_curp'],
   podaNueva.map((r) => (r === 'curp' ? { nombre: 'curp.jpg', size: 200000, type: 'image/jpeg', campo: 'doc_poda_nueva_curp' } : pdf(`doc_poda_nueva_${r}`))));
 caso('Solicitud poda nueva sin documentos pide sólo los de poda nueva', 'solicitud', { ...base, tipo: 'poda' }, podaNueva.map((r) => `doc_poda_nueva_${r}`));

@@ -162,6 +162,7 @@
       if (!form.querySelector('input[name="tipo"]:checked')) elige('tipo');
       elige('adscrito', 'no'); // «Tu trabajo»: independiente
       pon('nivel_estudios', 'licenciatura'); pon('carrera', 'Biología'); elige('estatus_estudios', 'titulado'); pon('anios_experiencia', '3');
+      if (!form.querySelector('input[name="factura_datos"]:checked')) elige('factura_datos', 'si'); // factura a su nombre: pide la constancia
       for (const c of form.querySelectorAll('[data-campo^="doc_"]')) if (visible(c)) adjunta(c);
     }
     marca('protesta'); marca('aviso'); marca('humano');

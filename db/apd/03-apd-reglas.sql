@@ -1228,10 +1228,16 @@ BEGIN
       PERFORM apd.error('experiencia_insuficiente', format('Tu perfil pide al menos %s años de experiencia en manejo de arbolado', apd.experiencia_minima(perfil)));
     END IF;
   END IF;
+  -- La factura siempre se emite: con los datos fiscales de la persona o a público en general. Cuál, lo responde la persona
+  -- en la solicitud; la constancia de situación fiscal se pide sólo en el primer caso (decisión de Liber del 2026-12-11)
+  IF s.factura_con_datos IS NULL THEN
+    PERFORM apd.error('sin_respuesta_factura', 'Indica si quieres tu factura con tus datos fiscales o a público en general');
+  END IF;
   SELECT string_agg(r.nombre, ', ' ORDER BY rc.orden) INTO faltan
     FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
    WHERE rc.tipo_acreditacion = s.tipo_acreditacion AND rc.modalidad = s.modalidad
      AND rc.obligatorio AND r.forma = 'documento' AND r.momento = 'en_linea'
+     AND (r.condicion IS NULL OR (r.condicion = 'factura_con_datos' AND s.factura_con_datos))
      AND NOT EXISTS (SELECT 1 FROM apd.documento d
                       WHERE d.solicitud_id = s.id AND d.requisito = rc.requisito AND d.vigente);
   IF faltan IS NOT NULL THEN
@@ -1272,9 +1278,11 @@ BEGIN
   END IF;
   IF OLD.estado NOT IN ('borrador', 'con_observaciones')
      AND (NEW.tipo_acreditacion, NEW.modalidad, NEW.acreditacion_anterior_id, NEW.adscripcion, NEW.organizacion_id,
+          NEW.factura_con_datos,
           NEW.nivel_estudios, NEW.carrera, NEW.carrera_tecnica, NEW.estatus_estudios, NEW.anios_experiencia)
          IS DISTINCT FROM
          (OLD.tipo_acreditacion, OLD.modalidad, OLD.acreditacion_anterior_id, OLD.adscripcion, OLD.organizacion_id,
+          OLD.factura_con_datos,
           OLD.nivel_estudios, OLD.carrera, OLD.carrera_tecnica, OLD.estatus_estudios, OLD.anios_experiencia) THEN
     PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud sólo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
   END IF;

@@ -1,6 +1,6 @@
 {
   "formulario": "solicitud.html",
-  "generado": "2026-12-11T23:35:53.839Z",
+  "generado": "2026-12-13T05:24:28.309Z",
   "campos": {
     "tramite": {
       "etiqueta": "tramite",
@@ -720,6 +720,19 @@
         }
       ]
     },
+    "factura_datos": {
+      "etiqueta": "¿Quieres tu factura con tus datos fiscales?",
+      "tipo": "opcion",
+      "requerido": true,
+      "sensible": false,
+      "uso": "Saber si la factura del pago se emite con los datos fiscales de la persona, que entonces carga su constancia de situación fiscal, o a público en general.",
+      "atributos": {},
+      "opciones": [
+        "si",
+        "no"
+      ],
+      "autocomplete": "off"
+    },
     "doc_poda_nueva_identificacion_oficial": {
       "etiqueta": "Identificación oficial",
       "tipo": "archivos",
@@ -822,9 +835,9 @@
       },
       "autocomplete": "off",
       "si": {
-        "campo": "tramite",
+        "campo": "factura_datos",
         "valores": [
-          "poda_nueva"
+          "si"
         ]
       },
       "condiciones": [
@@ -832,6 +845,12 @@
           "campo": "tramite",
           "valores": [
             "poda_nueva"
+          ]
+        },
+        {
+          "campo": "factura_datos",
+          "valores": [
+            "si"
           ]
         }
       ]
@@ -938,9 +957,9 @@
       },
       "autocomplete": "off",
       "si": {
-        "campo": "tramite",
+        "campo": "factura_datos",
         "valores": [
-          "poda_renovacion"
+          "si"
         ]
       },
       "condiciones": [
@@ -948,6 +967,12 @@
           "campo": "tramite",
           "valores": [
             "poda_renovacion"
+          ]
+        },
+        {
+          "campo": "factura_datos",
+          "valores": [
+            "si"
           ]
         }
       ]
@@ -1054,9 +1079,9 @@
       },
       "autocomplete": "off",
       "si": {
-        "campo": "tramite",
+        "campo": "factura_datos",
         "valores": [
-          "dictaminador_nueva"
+          "si"
         ]
       },
       "condiciones": [
@@ -1064,6 +1089,12 @@
           "campo": "tramite",
           "valores": [
             "dictaminador_nueva"
+          ]
+        },
+        {
+          "campo": "factura_datos",
+          "valores": [
+            "si"
           ]
         }
       ]
@@ -1257,9 +1288,9 @@
       },
       "autocomplete": "off",
       "si": {
-        "campo": "tramite",
+        "campo": "factura_datos",
         "valores": [
-          "dictaminador_renovacion"
+          "si"
         ]
       },
       "condiciones": [
@@ -1267,6 +1298,12 @@
           "campo": "tramite",
           "valores": [
             "dictaminador_renovacion"
+          ]
+        },
+        {
+          "campo": "factura_datos",
+          "valores": [
+            "si"
           ]
         }
       ]

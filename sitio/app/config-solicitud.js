@@ -174,7 +174,10 @@ window.FORMKIT_OPCIONES = {
           // (modo privado, almacenamiento bloqueado o lleno), no se envía: se dice y no se da folio (auditoría «intentar
           // romperlo», F4 A1: el acuse salía con un folio que no existía en ninguna parte).
           const prefijo = `doc_${tipo}_${modalidad}_`;
+          // Factura a público en general: la constancia no se pide ni se guarda aunque se hubiera cargado antes (2026-12-11)
+          const conDatos = d.factura_datos === 'si' ? true : d.factura_datos === 'no' ? false : null;
           const archivos = (payload.archivos || []).filter((a) => a.campo.startsWith(prefijo) && a.blob)
+            .filter((a) => conDatos || a.campo !== `${prefijo}constancia_situacion_fiscal`)
             .map((a) => ({ requisito: a.campo.slice(prefijo.length), blob: a.blob, nombre: a.nombre, tipo: a.tipo, size: a.size }));
           const ant = d.anterior ? datos.acreditacion.find((a) => a.numero === d.anterior) : null;
           const registro = {
@@ -183,6 +186,7 @@ window.FORMKIT_OPCIONES = {
             enviada_en: previa ? previa.enviada_en : ahora, estado_desde: ahora,
             nivel_estudios: d.nivel_estudios || null, carrera: d.carrera || null, carrera_tecnica: d.carrera_tecnica || null, estatus_estudios: d.estatus_estudios || null,
             anios_experiencia: d.anios_experiencia ? Number(d.anios_experiencia) : null,
+            factura_con_datos: conDatos,
             // La adscripción que respondió en esta solicitud (decisión 2026-12-11), como la convierte la API
             ...APD.adscripcionDe(datos, d),
             persona: { id: p.id, nombre: p.nombre, primer_apellido: p.primer_apellido, segundo_apellido: p.segundo_apellido || null, curp: p.curp,

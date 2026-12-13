@@ -1960,3 +1960,21 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   texto de 8 letras o más ocupe un renglón por cada dos letras; en la cita en pausa abre el visor y mide la columna
   «Documento». Con el código anterior fallan 20 (las nueve pantallas en computadora y la columna en 0 px); con el arreglo
   pasan todas.
+
+## 2026-12-13 · Bloque 114 · Facturación, bloque 1: constancia de situación fiscal opcional; factura siempre
+
+- Liber (11/12, tras su entrevista con facturación): la constancia de situación fiscal no es obligatoria; sin ella, la
+  factura sale a público en general (RFC genérico XAXX010101000). La factura se emite siempre. El 13/12 pidió empezar el
+  plan de facturación (PLAN-FACTURACION.md, en el Proyecto): éste es su bloque 1. Modifica la decisión del 14/10/2026.
+- **Base:** `requisito.condicion` (sólo `factura_con_datos`) y `solicitud.factura_con_datos`; `comprobar_envio` pide la
+  respuesta (`sin_respuesta_factura`) y exige la constancia sólo con factura a su nombre; con público en general el RFC de
+  la factura sólo puede ser el genérico (`solicitud_factura_generica_ck`); la respuesta se cambia sólo en borrador o con
+  observaciones. Permisos, catálogo (la constancia queda condicionada) y ficticios (tres solicitudes a público en general).
+  `probar-reglas`: 6 casos nuevos.
+- **Pantallas:** la solicitud pregunta «¿Quieres tu factura con tus datos fiscales?» antes de los documentos; la constancia
+  nace oculta y aparece sólo con «Sí, a mi nombre» (`construir-sitio.mjs` pone el `data-si`). El cotejo prellena el RFC
+  genérico y «PUBLICO EN GENERAL», lo explica, y no deja terminar con otro RFC. La versión de prueba guarda y copia la
+  respuesta en el reenvío; el menú de pruebas contesta «Sí».
+- **Pruebas:** `probar-esquemas` (4 casos nuevos), `probar-sitio` (la pregunta, la constancia oculta y visible).
+- Pendientes: P196 anotado; P219 nuevo con los bloques 2 a 6 de facturación (P218 es de la PR #24). Lineamientos a la
+  0.12 fuera del repositorio (requisitos, factura, alcance del pago, anexos).

@@ -167,10 +167,13 @@ function solicitud(clave, p, tipo, modalidad, opciones = {}) {
   // solicitud anterior, como la propone el formulario; la primera vez, independiente
   if (opciones.org) p.org = opciones.org;
   const adscripcion = p.org ? `${q(ORG[p.org].tipo)}, ${orgId(p.org)}` : `'independiente', NULL`;
+  // Factura con sus datos fiscales (carga la constancia) o a público en general, sin constancia (decisión 2026-12-11).
+  // Casi todos la piden con sus datos; las que llevan sinDatosFiscales prueban el otro camino.
+  s.conDatos = !opciones.sinDatosFiscales;
   emitir(`INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, organizacion_id, acreditacion_anterior_id,
-    nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia, es_ficticio)
+    factura_con_datos, nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia, es_ficticio)
   VALUES (${q(s.id)}, ${q(p.id)}, ${q(tipo)}, ${q(modalidad)}, ${adscripcion},
-    ${q(opciones.anterior)}, ${q(perfil.nivel)}, ${q(perfil.carrera)}, ${q(perfil.tecnica)}, ${q(perfil.estatus)}, ${perfil.anios ?? 'NULL'}, true)`);
+    ${q(opciones.anterior)}, ${s.conDatos}, ${q(perfil.nivel)}, ${q(perfil.carrera)}, ${q(perfil.tecnica)}, ${q(perfil.estatus)}, ${perfil.anios ?? 'NULL'}, true)`);
   // Documentos obligatorios que se cargan en línea, tomados del catálogo de la base (fuente única)
   emitir(`INSERT INTO apd.documento (id, solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
   SELECT md5('doc' || ${q(s.id)} || rc.requisito)::uuid, ${q(s.id)}, rc.requisito,
@@ -181,6 +184,7 @@ function solicitud(clave, p, tipo, modalidad, opciones = {}) {
     FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
    WHERE rc.tipo_acreditacion = ${q(tipo)} AND rc.modalidad = ${q(modalidad)}
      AND r.forma = 'documento' AND r.momento = 'en_linea'
+     AND (r.condicion IS NULL OR ${s.conDatos})
      -- Primera renovación de quien viene de Kobo (sin archivos en el sistema): todos, como una nueva (decisión 2026-10-18)
      AND (rc.obligatorio OR (${q(modalidad)} = 'renovacion'
           AND (SELECT origen FROM apd.acreditacion WHERE id = ${q(opciones.anterior)}) = 'kobo'
@@ -236,8 +240,9 @@ function cotejar(s, fecha) {
   emitir(`INSERT INTO apd.documento (id, solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
   VALUES (${q(uuid(`factura:${s.id}`))}, ${q(s.id)}, 'factura_pago', ${q(`ficticio/${s.id}/factura.pdf`)}, 'factura.pdf', 'application/pdf', 84211,
     encode(sha256(convert_to(${q(s.id + 'factura')}, 'UTF8')), 'hex'))`);
-  const rfc = `${s.persona.curp.slice(0, 10)}AB1`;
-  const razon = [s.persona.nombre, s.persona.primer, s.persona.segundo].filter(Boolean).join(' ').toUpperCase();
+  // Sin datos fiscales, la factura sale a público en general con el RFC genérico (decisión 2026-12-11)
+  const rfc = s.conDatos ? `${s.persona.curp.slice(0, 10)}AB1` : 'XAXX010101000';
+  const razon = s.conDatos ? [s.persona.nombre, s.persona.primer, s.persona.segundo].filter(Boolean).join(' ').toUpperCase() : 'PUBLICO EN GENERAL';
   const h = createHash('md5').update('folio-fiscal:' + s.id).digest('hex').toUpperCase();
   const folio = `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
   // Frente a la persona y su identificación, el personal confirma su fotografía (una vez por persona)
@@ -527,7 +532,7 @@ inscribir(G2, g2.slice(0, 4), '2026-10-07');
 // 5 · Bandeja de poda nueva: una particular esperando desde agosto (prioridad) y dos de una empresa
 const espera = persona('espera-larga');
 alta(espera, '2026-08-05');
-const sEspera = solicitud('espera-larga', espera, 'poda', 'nueva', { fecha: '2026-08-05' });
+const sEspera = solicitud('espera-larga', espera, 'poda', 'nueva', { fecha: '2026-08-05', sinDatosFiscales: true });
 hastaLista(sEspera, { envio: '2026-08-06', validacion: '2026-08-10', cita: '2026-08-21' });
 for (let i = 0; i < 2; i++) {
   const p = persona('norte-' + i);
@@ -876,12 +881,12 @@ observar(sAyudaObservada, '2026-10-08', 'comprobante_domicilio', 'El comprobante
 // En revisión documental
 const ayudaRevision = persona('ayuda-revision', { nombre: 'Benito', primer: 'Supuesto', segundo: 'Muestra', sexo: 'H' });
 alta(ayudaRevision, '2026-10-13');
-const sAyudaRevision = solicitud('ayuda-revision', ayudaRevision, 'poda', 'nueva', { fecha: '2026-10-13', nivel: 'ninguna' });
+const sAyudaRevision = solicitud('ayuda-revision', ayudaRevision, 'poda', 'nueva', { fecha: '2026-10-13', nivel: 'ninguna', sinDatosFiscales: true });
 enviar(sAyudaRevision, '2026-10-13', '10:00');
 // Con su cita de cotejo
 const ayudaCita = persona('ayuda-cita', { nombre: 'Cirilo', primer: 'Supuesto', segundo: 'Prueba', sexo: 'H' });
 alta(ayudaCita, '2026-09-29');
-const sAyudaCita = solicitud('ayuda-cita', ayudaCita, 'poda', 'nueva', { fecha: '2026-09-29', nivel: 'primaria' });
+const sAyudaCita = solicitud('ayuda-cita', ayudaCita, 'poda', 'nueva', { fecha: '2026-09-29', nivel: 'primaria', sinDatosFiscales: true });
 enviar(sAyudaCita, '2026-09-29', '10:00');
 validar(sAyudaCita, '2026-10-05', '2026-10-21');
 // Con observaciones en su identificación
