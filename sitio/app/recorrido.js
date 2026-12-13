@@ -124,7 +124,7 @@
   const cursoDe = (st) => (st && CURSOS.includes(st.curso) ? st.curso : 'poda-nueva');
   const tipoDe = (st) => cursoDe(st).split('-')[0];
   const modalidadDe = (st) => cursoDe(st).split('-')[1];
-  const nombreCurso = (k) => APD.cursoLargo(k.split('-')[0], k.split('-')[1]);
+  const cursoDelRecorrido = (k) => APD.cursoLargo(k.split('-')[0], k.split('-')[1]);
   const existente = () => Boolean((lee() || {}).existente);
   const PASOS = [
     { papel: PERSONA, quien: (st, datos) => (st && st.existente ? nombreDe(st, datos) : 'tú, como la persona que solicita'),
@@ -356,7 +356,7 @@
     { papel: INSTRUCTOR, quien: INSTRUCTORA, titulo: 'Captura la asistencia',
       que: (st, datos) => { const x = inscripcionDe(st, datos); const n = x && x.c ? x.c.dias_duracion - 1 : 4;
         // El curso de renovación dura un día, el del examen: no hay asistencia que capturar antes (cuatro cursos, 13/12/2026)
-        if (n < 1) return `El curso de ${nombreCurso(cursoDe(st)).toLocaleLowerCase('es-MX')} dura un día, el del examen: no hay días de asistencia antes. Cuando el grupo ${st.grupo || ''} esté en curso, sigue al pase de lista.`;
+        if (n < 1) return `El curso de ${cursoDelRecorrido(cursoDe(st)).toLocaleLowerCase('es-MX')} dura un día, el del examen: no hay días de asistencia antes. Cuando el grupo ${st.grupo || ''} esté en curso, sigue al pase de lista.`;
         return `Captura la asistencia de los días 1 a ${n} del grupo ${st.grupo || ''}; marca a ${nombreDe(st, datos)} como presente. Al guardar un día, «Seguir con el día…» lleva al siguiente.`; },
       pantalla: (st) => `asistencia.html?folio=${encodeURIComponent(st.grupo || '')}`, sesion: 'personal',
       extra: (st, datos) => {
@@ -509,7 +509,7 @@
         : curso === 'poda-nueva' ? 'Desde crear la cuenta, con una persona nueva.'
           : a.paso === 1 ? `Con ${APD.nombreCompleto(p)}, que ya cumple lo que pide: desde entrar a su cuenta.`
             : `Con ${APD.nombreCompleto(p)}, cuyo trámite ${a.folio} ya va en el paso ${a.paso} de ${PASOS.length}: desde ahí.`;
-      return { curso, nombre: nombreCurso(curso), disponible: Boolean(a), desde };
+      return { curso, nombre: cursoDelRecorrido(curso), disponible: Boolean(a), desde };
     });
   }
   function empieza(curso, datos) {
@@ -562,7 +562,7 @@
     if (hecho && sig) {
       acciones.append(siguiente(`Siguiente paso: ${sig.titulo.toLocaleLowerCase('es-MX')} →`, () => { if (vigente() && !irAl(st, st.paso + 1, sig.papel !== paso.papel)) estado.textContent = APD.textoNoGuardo('el recorrido'); }));
     } else if (hecho && !sig) {
-      int.append(el('p', { class: 'recorrido-que', texto: `Terminaste el recorrido: ${nombreDe(st, datos)} hizo el trámite de ${nombreCurso(cursoDe(st)).toLocaleLowerCase('es-MX')}${(st.desde || 1) > 1 ? `, desde el paso ${st.desde},` : st.existente ? ', de entrar a su cuenta' : ', de crear su cuenta'} hasta tener su acreditación vigente.` }));
+      int.append(el('p', { class: 'recorrido-que', texto: `Terminaste el recorrido: ${nombreDe(st, datos)} hizo el trámite de ${cursoDelRecorrido(cursoDe(st)).toLocaleLowerCase('es-MX')}${(st.desde || 1) > 1 ? `, desde el paso ${st.desde},` : st.existente ? ', de entrar a su cuenta' : ', de crear su cuenta'} hasta tener su acreditación vigente.` }));
       acciones.append(siguiente('Terminar el recorrido', termina));
     } else if (!enSuPantalla(paso, st)) {
       // Con «Atrás» del navegador se puede llegar a otra pantalla: se dice (auditoría 2026-12-12, C4-03)
@@ -620,7 +620,7 @@
       el('p', { class: 'menu-pruebas-ayuda', texto: st.paso === (st.desde || 1) && !st.existente && st.paso === 1
         ? 'Vas a hacer todo el trámite con una sola persona ficticia, la que crees aquí. En cada paso la barra de arriba dice qué papel tienes y qué hacer.'
         : st.paso === (st.desde || 1)
-          ? `Curso: ${nombreCurso(cursoDe(st))}. Lo haces con ${nombreDe(st, datos)}, una persona ficticia que ya cumple lo que pide este curso${st.paso > 1 ? `; su trámite ya va en este punto, así que el recorrido empieza en el paso ${st.paso}` : ''}. En cada paso la barra de arriba dice qué papel tienes y qué hacer.`
+          ? `Curso: ${cursoDelRecorrido(cursoDe(st))}. Lo haces con ${nombreDe(st, datos)}, una persona ficticia que ya cumple lo que pide este curso${st.paso > 1 ? `; su trámite ya va en este punto, así que el recorrido empieza en el paso ${st.paso}` : ''}. En cada paso la barra de arriba dice qué papel tienes y qué hacer.`
         : `El recorrido cambió la sesión al papel de este paso. Lo que hizo ${nombreDe(st, datos)} queda guardado en este navegador.` }),
       el('div', { class: 'recorrido-acciones' }, [continuar])
     ].filter(Boolean));
