@@ -639,6 +639,12 @@
         baja(ins, e.motivo, en);
         // Un grupo confirmado que queda por debajo del mínimo regresa a integración, con su fecha (como la base)
         if (g.estado === 'confirmado' && activas(g.id).length < g.cupo_minimo) ponGrupo(g, { estado: 'en_integracion', estado_desde: en });
+      } else if (e.tipo === 'minimo_prueba') {
+        // Sólo en la prueba (recorrido con un curso de poca gente en espera, decisión de Liber del 13/12/2026): el mínimo
+        // de este grupo baja a las personas que ya tiene. La base no tiene este evento: es como «iniciar».
+        const n = Math.trunc(Number(e.cupo_minimo));
+        if (g.estado !== 'en_integracion' || !(n >= 1) || n > g.cupo_minimo || n < activas(g.id).length) return;
+        ponGrupo(g, { cupo_minimo: n });
       } else if (e.tipo === 'instructor') {
         // Asignar o cambiar la persona instructora (ajustes del equipo, 25/10/2026): sólo el área de Instructores y
         // Capacitación o la Dirección (la base: instructor_sin_permiso), hasta concluir el grupo, y siempre con alguien en
