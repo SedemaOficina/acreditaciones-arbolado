@@ -3165,6 +3165,8 @@ async function romperDos(navegador) {
   const envia = async (pg) => {
     await pg.click('[data-accion="enviar"]');
     await pg.waitForSelector('[data-acuse]:not([hidden]), [data-estado-envio]:not([hidden])', { timeout: 8000 }).catch(() => null);
+    // El núcleo pinta primero su aviso genérico y la página lo cambia por el rechazo que dio la regla: se espera ése
+    await pg.waitForFunction(() => !/^No se pudo enviar\. Lo que capturaste/.test(((document.querySelector('[data-estado-envio]') || {}).textContent || '').trim()), null, { timeout: 3000 }).catch(() => null);
     return { acuse: await pg.isVisible('[data-acuse]:not([hidden])'), aviso: await aviso(pg) };
   };
 
@@ -3356,7 +3358,8 @@ async function romperDos(navegador) {
     await pg.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
     await cargaFactura(pg, { folio: folioFiscal });
     await pg.click('#factura [data-accion="enviar"]');
-    await pg.waitForSelector('#factura[hidden], [data-campo="factura_xml"] .err:not(:empty), #factura [data-estado-envio]:not([hidden])', { state: 'attached', timeout: 8000 }).catch(() => null);
+    await pg.waitForFunction(() => document.getElementById('factura').hidden || /\S/.test((document.querySelector('[data-campo="factura_xml"] .err') || {}).textContent || '')
+      || !document.querySelector('#factura [data-estado-envio]').hidden, null, { timeout: 8000 }).catch(() => null);
     return { hecho: await pg.isHidden('#factura'), err: (await pg.textContent('[data-campo="factura_xml"] .err').catch(() => '')) || '' };
   };
   // La factura guardada directo, sin la pantalla (como la API): lo leído de un XML ficticio a público en general
