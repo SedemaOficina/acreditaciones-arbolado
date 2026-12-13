@@ -303,11 +303,11 @@
       if (!asigna) {
         // Quien arma los grupos: lo que le falta y quién lo confirma, sin formulario
         $('[data-confirmar-titulo]').textContent = 'Para confirmar el grupo';
-        $('[data-confirmar-bajada]').textContent = 'La persona instructora la asigna y el grupo lo confirma el área de Instructores y Capacitación.';
-        pintaFalta(falta.length ? `Le falta: ${y(falta)}. Ningún grupo abre con menos del mínimo.` : g.instructor ? 'Tiene lo necesario: falta que el área de Instructores y Capacitación lo confirme.' : 'Tiene lo que le toca a usted: falta que el área de Instructores y Capacitación le asigne la persona instructora y lo confirme.');
+        $('[data-confirmar-bajada]').textContent = 'Lo confirma el área de Instructores y Capacitación.';
+        pintaFalta(falta.length ? `Le falta: ${y(falta)}.` : g.instructor ? 'Sólo falta que lo confirme el área de Instructores y Capacitación.' : 'Listo de su parte: falta que el área de Instructores y Capacitación le asigne la persona instructora y lo confirme.');
       } else if (enIntegracion && !g.fecha_inicio) {
-        $('[data-confirmar-bajada]').textContent = 'Sólo se pueden elegir las personas instructoras libres esas fechas; después se confirma el grupo.';
-        pintaFalta(`Este grupo todavía no tiene semana: la elige quien arma los grupos, en «Grupos». Después podrá asignarle la persona instructora y confirmarlo.${faltaMin > 0 ? ` También le ${faltaMin === 1 ? 'falta 1 persona' : `faltan ${faltaMin} personas`} para el mínimo de ${g.cupo_minimo}.` : ''}`);
+        $('[data-confirmar-bajada]').textContent = '';
+        pintaFalta(`Sin semana todavía: la elige quien arma los grupos, en «Grupos».${faltaMin > 0 ? ` También le ${faltaMin === 1 ? 'falta 1 persona' : `faltan ${faltaMin} personas`} para el mínimo de ${g.cupo_minimo}.` : ''}`);
       } else {
         form.hidden = false;
         const puedeConfirmar = enIntegracion && !falta.length && g.fecha_inicio >= minimo;
@@ -323,8 +323,8 @@
         });
         sel.replaceChildren(el('option', { value: '', texto: 'Elija' }), ...opciones);
         $('[data-ayuda-instructor]').textContent = !opciones.length
-          ? 'Ninguna persona instructora está libre esas fechas. Cuando se libere alguna, aparecerá aquí.'
-          : `Sólo aparecen las personas instructoras libres esas fechas.${ocupadas ? ` ${ocupadas === 1 ? 'Otra tiene' : `Otras ${ocupadas} tienen`} otro curso esas fechas.` : ''}`;
+          ? 'Ninguna persona instructora está libre esas fechas.'
+          : `Sólo las libres esas fechas.${ocupadas ? ` ${ocupadas === 1 ? 'Otra tiene' : `Otras ${ocupadas} tienen`} otro curso.` : ''}`;
         sel.closest('.select').hidden = !opciones.length;
         if (g.instructor) sel.value = g.instructor;
         $('[data-horario]').textContent = `Horario: de ${hm(horaEntrada)} a ${hm(horaSalida)}${c.dias_duracion > 1 ? ', de lunes a viernes' : ''}.`;
@@ -335,15 +335,15 @@
         const solo = $('[data-asignar="solo"]');
         if (cambiable) {
           $('[data-confirmar-titulo]').textContent = 'Persona instructora';
-          $('[data-confirmar-bajada]').textContent = `Puede cambiarla ${g.estado === 'en_curso' ? 'durante el curso' : 'hasta que concluya el curso'}: el cambio queda en la bitácora, y cada día queda quién capturó la asistencia. Sólo se pueden elegir las personas libres esas fechas.`;
+          $('[data-confirmar-bajada]').textContent = `Puede cambiarla ${g.estado === 'en_curso' ? 'durante el curso' : 'hasta que concluya el curso'}.`;
           principal.textContent = 'Cambiar la persona instructora';
         } else if (puedeConfirmar) {
-          $('[data-confirmar-bajada]').textContent = `Tiene ${plural(x.n, 'persona', 'personas')} y su semana: elija a la persona instructora, libre esas fechas, y confirme el grupo. Al confirmarlo, cada persona ve en «Mis trámites» su grupo, las fechas del curso, la hora de entrada y dónde presentarse.`;
+          $('[data-confirmar-bajada]').textContent = `Tiene ${plural(x.n, 'persona', 'personas')} y su semana: elija a la persona instructora y confírmelo.`;
           principal.textContent = g.instructor ? 'Confirmar el grupo' : 'Asignar y confirmar el grupo';
           solo.textContent = g.instructor ? 'Cambiar la persona instructora, sin confirmar' : 'Sólo asignar, sin confirmar';
           solo.hidden = false;
         } else {
-          $('[data-confirmar-bajada]').textContent = 'Sólo se pueden elegir las personas instructoras libres esas fechas. El grupo se confirma cuando tenga lo que le falta.';
+          $('[data-confirmar-bajada]').textContent = '';
           principal.textContent = g.instructor ? 'Cambiar la persona instructora' : 'Asignar la persona instructora';
           pintaFalta(`Para confirmarlo le falta: ${y(falta.length ? falta : [`que el curso empiece al menos ${anticipacion} días después de confirmarlo`])}. Mientras, puede asignarle la persona instructora.`);
         }

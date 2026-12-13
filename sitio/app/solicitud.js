@@ -326,7 +326,7 @@
     const pasos = acuse.querySelector('.secuencia');
     if (pasos) pasos.replaceChildren(...[
       'La Secretaría revisa los documentos que corregiste. Lo que ya te aceptó no lo vuelve a revisar.',
-      'Si lo corregido está en orden, te asigna una cita de cotejo: llevas los originales de tus documentos, sin copias, y tu comprobante de pago.',
+      'Si lo corregido está en orden, te asigna una cita de cotejo: llevas los originales, sin copias, y tu comprobante de pago.',
       'Si todavía falta algo, te lo indica en «Mis trámites» y lo vuelves a corregir en línea.'
     ].map((texto) => el('li', { class: 'secuencia-item', texto })));
   }

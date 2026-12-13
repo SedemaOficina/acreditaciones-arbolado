@@ -2332,11 +2332,28 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
   fracc. II) y volver a cargar identificación y domicilio en dictaminador cuando ya se aceptaron en poda (Anexo 1).
 - Lineamientos: falta quitar la CURP como documento del Anexo 1.
 
-## 2026-12-13 · Bloque 130 · Cotejo sólo con originales y documentos de poda reutilizados en dictaminador (P224)
+## 2026-12-13 · Bloque 130 · Textos mínimos en toda la plataforma (PR #50)
+
+- Liber (13/12): «en toda la plataforma hay muchos textos que son un estorbo; el chiste es que sea fácil, operativo».
+- Herramienta nueva `herramientas/medir-textos.mjs`: mide el texto corrido visible al abrir 57 pantallas en teléfono y
+  escritorio (bajadas, ayudas, avisos y listas; no etiquetas, botones ni tablas). La lista de pantallas sale a
+  `herramientas/estados-sitio.mjs`, compartida con `auditar-sitio.mjs`.
+- Teléfono: 11,232 → 8,233 palabras (27 % menos) en la primera pasada; después, revisar, cotejo (sin la franja, los pasos
+  ni el visor, en la rama patron-revision), solicitud, aplicar el examen y el letrero de ayuda.
+- Criterios: fuera las bajadas que describen la pantalla y lo repetido (quién confirma un grupo se decía tres veces); ayudas
+  de un renglón; se conserva, más corto, lo legal o decidido (edad mínima, plazos de renovación, dictaminador, P49, quinto
+  día de repaso y examen, mapa de Google, pendientes, «los mismos documentos, impresos» mientras Liber decide el cotejo).
+- Letrero «¿Necesitas ayuda?»: de ~50 a ~30 palabras; conserva familiar, amigo, personal de la Secretaría y Vivero
+  (decisión del 26/10/2026).
+- Configuración: la descripción de cada valor, plegada en «Qué es»; ya no se escribe «Sin cambios desde la instalación».
+- Pruebas: probar-sitio 3,039 sin fallas (17 comprobaciones ajustadas a los textos nuevos); probar-revelado 71.
+  Inventario y capturas en la carpeta del Proyecto textos-minimos-2026-12-13/.
+
+## 2026-12-13 · Bloque 131 · Cotejo sólo con originales y documentos de poda reutilizados en dictaminador (P224)
 
 - Decisiones de Liber (13/12, fichas de la revisión «no pedir dos veces»): «Sólo originales, sin copias» y «Sólo si
   cambiaron, como renovación».
-- Cotejo: los textos de inicio, solicitud (bajada de documentos y «Qué sigue»), «Mis trámites» (cita en pausa y cita
+- Cotejo: con textos cortos: inicio, solicitud (bajada de documentos y «Qué sigue»), «Mis trámites» (cita en pausa y cita
   nueva sin pago), el documento de la cita («Lleva a tu cita») y la corrección del mismo día dicen «originales, sin
   copias». El comprobante de pago no cambia.
 - Dictaminador nueva: identificación oficial y comprobante de domicilio pasan a «si aplica» («Sólo si cambió o ya no

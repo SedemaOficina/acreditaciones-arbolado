@@ -853,7 +853,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
       // En el curso de primera vez el último día es «Día 5: repaso de conocimientos y examen final» (sesión del 23/10/2026)
       && /(Examen|examen final)\s*(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d{1,2} de [a-z]+ de \d{4}/.test(f) && /Lugar del curso/.test(f) && !/Duración|Inicia el/.test(f),
       t(`mis solicitudes: con grupo, dice ${empezo ? 'en qué día del curso va' : 'cuándo presentarse'}, la fecha del examen y dónde`));
-    comprueba(/identificación oficial/.test(f) && /examen/.test(f) && /al menos \d\.\d/.test(f) && await ficha.locator('ol.secuencia > li').count() >= 4,
+    comprueba(/identificación oficial/.test(f) && /examen/.test(f) && /\d\.\d o más/.test(f) && await ficha.locator('ol.secuencia > li').count() >= 4,
       t('mis solicitudes: con grupo, «Qué sigue» dice que lleve la identificación, cuándo es el examen y la calificación mínima'));
     comprueba(/a las \d{1,2}:\d{2}/.test(f) && await ficha.locator('.datos-por-confirmar', { hasText: 'hora de entrada' }).count() === 0, t('mis solicitudes: con grupo confirmado, dice la hora de entrada (apd.grupo.hora_entrada)'));
     await page.click('[data-sesion] button');
@@ -1714,7 +1714,7 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   // Capacitación en su ficha; la ficha ya no tiene el primer día. Quien arma los grupos ve lo que le falta, sin formulario.
   const fechaMas = (n) => { const d = new Date(`${datos.fecha_corte}T12:00:00-06:00`); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10).split('-').reverse().join('/'); };
   const isoMas = (n) => fechaMas(n).split('/').reverse().join('-');
-  comprueba(await pg.isVisible('[data-confirmar]') && await pg.isHidden('#confirmar') && /Le falta: la semana/.test(await texto('[data-falta]')) && /el grupo lo confirma el área de Instructores y Capacitación/.test(await texto('[data-confirmar]')),
+  comprueba(await pg.isVisible('[data-confirmar]') && await pg.isHidden('#confirmar') && /Le falta: la semana/.test(await texto('[data-falta]')) && /[Ll]o confirma el área de Instructores y Capacitación/.test(await texto('[data-confirmar]')),
     t('quien arma los grupos ve en la ficha lo que le falta (la semana) y quién lo confirma, sin formulario'));
   // Con menos de 7 días de anticipación (una semana propuesta a 5 días), Capacitación no lo puede confirmar: sólo asignar
   await pg.evaluate((x) => APD_PERSONAL.guardaGrupo({ tipo: 'proponer', grupo_id: x.id, fecha_inicio: x.inicio, hora_entrada: '09:00', por: 'revision.prueba', perfil: 'revision_cotejo' }), { id: integracion.id, inicio: isoMas(5) });
@@ -2205,9 +2205,9 @@ async function grupoPasoAPaso(navegador, ancho, alto, sufijo) {
   comprueba(/Curso\s*Poda y derribo · nueva/.test(resumen) && /Semana\s*Del lunes/.test(resumen) && /Horario\s*De 9:00 a 15:00, de lunes a viernes/.test(resumen) && await pg.locator('#hora_entrada').count() === 0 && /Examen final\s*El viernes/.test(resumen) && /Personas\s*5 de 25/.test(resumen)
     && /Persona instructora\s*La asigna el área de Instructores y Capacitación/.test(resumen) && await pg.locator('#instructor').count() === 0,
     t('paso 4: el resumen dice curso, semana, horario (fijo, sin menú de hora), examen y personas; sin elegir instructor ni «Por asignar»: la asigna el área de Instructores y Capacitación'));
-  comprueba(/Se crea por confirmar/.test(await texto('[data-queda]')) && /Instructores y Capacitación le asigna la persona instructora y lo confirma/.test(await texto('[data-queda]'))
-    && /La persona instructora la asigna el área de Instructores y Capacitación, que también confirma el grupo/.test(await texto('[data-quien-confirma]')),
-    t('paso 4: el paso de confirmar dice que la persona instructora la asigna el área de Instructores y Capacitación, que también confirma el grupo; se crea por confirmar'));
+  // Textos mínimos (13/12/2026): la bajada que lo repetía se quitó; lo dice «Cómo queda»
+  comprueba(/Se crea por confirmar/.test(await texto('[data-queda]')) && /Instructores y Capacitación le asigna la persona instructora y lo confirma/.test(await texto('[data-queda]')),
+    t('paso 4: el paso de confirmar dice que el área de Instructores y Capacitación asigna a la persona instructora y confirma el grupo; se crea por confirmar'));
   await revisaPaso(4);
   await pg.focus('[data-armar="crear"]');
   await Promise.all([pg.waitForNavigation(), pg.keyboard.press('Enter')]);
@@ -2232,7 +2232,7 @@ async function grupoPasoAPaso(navegador, ancho, alto, sufijo) {
   await siguientePaso(pg);
   await siguientePaso(pg);
   // Con semana y 5 personas, quien arma el grupo ya no lo confirma: lo guarda y lo confirma Capacitación (25/10/2026)
-  comprueba(/Sigue por confirmar/.test(await texto('[data-queda]')) && /Ya tiene lo que le toca a usted/.test(await texto('[data-queda]')) && (await texto('[data-armar="crear"]')) === 'Guardar los cambios',
+  comprueba(/Sigue por confirmar/.test(await texto('[data-queda]')) && /Listo de su parte/.test(await texto('[data-queda]')) && (await texto('[data-armar="crear"]')) === 'Guardar los cambios',
     t('paso 4 del grupo que ya existe: con semana y 5 personas, sigue por confirmar («Guardar los cambios»); lo confirma Capacitación'));
   await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-004/), pg.click('[data-armar="crear"]')]);
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
@@ -2391,7 +2391,7 @@ async function caminosProgramar(navegador, ancho, alto, sufijo) {
   await pg.waitForFunction(() => FormKit.pasos.actual() === 2);
   await soloA(pg, cinco);
   await siguientePaso(pg);
-  comprueba(/Se crea por confirmar/.test(await texto('[data-queda]')) && /Ya tiene lo que le toca a usted/.test(await texto('[data-queda]')) && (await texto('[data-armar="crear"]')) === 'Crear el grupo' && await pg.locator('[data-armar="sin-confirmar"]').count() === 0,
+  comprueba(/Se crea por confirmar/.test(await texto('[data-queda]')) && /Listo de su parte/.test(await texto('[data-queda]')) && (await texto('[data-armar="crear"]')) === 'Crear el grupo' && await pg.locator('[data-armar="sin-confirmar"]').count() === 0,
     t('con 5 personas y su semana: «Se crea por confirmar» (ya tiene lo que le toca a quien lo arma; lo confirma Capacitación), sin «Crear sin confirmar»'));
   await Promise.all([pg.waitForNavigation(), pg.click('[data-armar="crear"]')]);
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
@@ -3012,7 +3012,7 @@ async function romper(navegador) {
   const b9 = await pg.$$eval('#instructor option', (l) => l.filter((o) => o.value).map((o) => [o.value, o.disabled, o.textContent]));
   // Desde la revisión de revelado progresivo (11/12/2026) la ocupada ya no se lista deshabilitada: no se lista, y la ayuda lo cuenta
   comprueba(!b9.some(([v]) => v === 'instructor.ficticio') && b9.some(([v, dis, txt]) => v === 'instructor2.ficticio' && !dis && /libre esas fechas/.test(txt))
-    && /Otra tiene otro curso esas fechas/.test(await pg.textContent('[data-ayuda-instructor]')),
+    && /Otra tiene otro curso/.test(await pg.textContent('[data-ayuda-instructor]')),
     t('F3 B9: la persona instructora con un grupo por confirmar esas fechas no aparece en la lista y la ayuda lo dice; la libre, sí'));
   // M5 · al crear, recargar no reabre el grupo a medias ni repite el aviso: la dirección regresa al paso 1
   await pg.goto(BASE + 'grupos.html?curso=poda-nueva&paso=4');
@@ -6984,7 +6984,7 @@ async function sesion23(navegador) {
       t('P91 y quinto día: «Mis trámites» dice el horario del curso (de 9:00 a 15:00) y que el día 5 es de repaso de conocimientos y examen final'));
     await c.close();
     const perfil = await (await fetch(BASE + 'datos.html')).text();
-    comprueba(/Informes en la Secretaría: (<span[^>]*>)?de lunes a viernes, de 9:00 a 15:00/.test(perfil) && /P132/.test(perfil), t('P132: «Mi perfil» da el horario de informes (9:00 a 15:00) y el teléfono y el correo siguen pendientes'));
+    comprueba(/Informes: (<span[^>]*>)?de lunes a viernes, de 9:00 a 15:00/.test(perfil) && /P132/.test(perfil), t('P132: «Mi perfil» da el horario de informes (9:00 a 15:00) y el teléfono y el correo siguen pendientes'));
   });
 
   // P150 y P151: sábados y domingos inhábiles. En la revisión, un sábado como fecha de la cita se dice junto al campo y no
@@ -7333,7 +7333,7 @@ async function reposicionCredencial(navegador) {
     await page.waitForURL(/reposicion\.html\?numero=/);
     await page.waitForSelector('#formulario:not([hidden])');
     const form = await page.textContent('#formulario');
-    comprueba(/Pide la reposición de tu credencial/.test(form) && /\$88\.00/.test(form) && /mismo número y la misma vigencia/.test(form) && /En PDF o en foto \(JPG o PNG\), de hasta 5 MB/.test(form),
+    comprueba(/Pide la reposición de tu credencial/.test(form) && /\$88\.00/.test(form) && /mismo número y la misma vigencia/.test(form) && /PDF, JPG o PNG, hasta 5 MB/.test(form),
       t('teléfono: la reposición dice la cuota, que la nueva lleva el mismo número y vigencia, y los formatos del acta'));
     await page.click('[data-accion="enviar"]');
     await page.waitForSelector('[aria-invalid="true"]');
@@ -8119,7 +8119,7 @@ async function ajustes25(navegador) {
       await soloA(pg, [empresa[0]]);
       const nombreEmpresa = org(datos.solicitud.find((s) => s.folio === empresa[0]).organizacion_id).nombre;
       comprueba(await pg.isHidden('[data-opcion-especifico]') && await pg.isVisible('[data-sin-grupo-propio]') && (await texto(pg, '[data-sin-grupo-propio]')).startsWith(`${nombreEmpresa} no es una institución de gobierno`)
-        && /Sólo las dependencias de la Ciudad, las Alcaldías y las dependencias federales tienen grupo propio/.test(await texto(pg, '[data-sin-grupo-propio]')) && await pg.isChecked('input[name="integracion"][value="combinado"]'),
+        && await pg.isChecked('input[name="integracion"][value="combinado"]'),
         t(`${ancho} px: con gente de una empresa, sin la opción de grupo propio y una línea que dice por qué; el grupo queda combinado`));
       await sinDesborde(pg, t(`${ancho} px: paso 3 con la línea de por qué`));
       await conAxe(pg, `${ancho} px: paso 3 con la línea de por qué`);
@@ -8219,7 +8219,7 @@ async function ajustes25(navegador) {
     // Cambiar la persona instructora durante el curso (APD-G-2026-003, en curso): sólo Capacitación
     await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-003&perfil=capacitacion#t-confirmar');
     await pg.waitForSelector('#confirmar:not([hidden])');
-    comprueba((await texto(pg, '[data-confirmar-titulo]')) === 'Persona instructora' && /durante el curso: el cambio queda en la bitácora/.test(await texto(pg, '[data-confirmar-bajada]')) && (await texto(pg, '#confirmar [data-accion="enviar"]')) === 'Cambiar la persona instructora',
+    comprueba((await texto(pg, '[data-confirmar-titulo]')) === 'Persona instructora' && /durante el curso/.test(await texto(pg, '[data-confirmar-bajada]')) && (await texto(pg, '#confirmar [data-accion="enviar"]')) === 'Cambiar la persona instructora',
       t('ficha de un grupo en curso (Capacitación): «Cambiar la persona instructora», con el cambio en la bitácora'));
     await pg.selectOption('#instructor', 'instructor2.ficticio');
     const llegaX = pg.waitForURL(/hecho=instructor_cambiado/);
@@ -8231,7 +8231,7 @@ async function ajustes25(navegador) {
     // Quien arma los grupos ya no asigna ni confirma: en la ficha ve lo que falta y quién lo hace, sin formulario
     await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-005');
     await pg.waitForSelector('[data-confirmar]:not([hidden])');
-    comprueba(await pg.isHidden('#confirmar') && /Para confirmar el grupo/.test(await texto(pg, '[data-confirmar]')) && /lo confirma el área de Instructores y Capacitación/.test(await texto(pg, '[data-confirmar]')),
+    comprueba(await pg.isHidden('#confirmar') && /Para confirmar el grupo/.test(await texto(pg, '[data-confirmar]')) && /[Ll]o confirma el área de Instructores y Capacitación/.test(await texto(pg, '[data-confirmar]')),
       t('ficha (quien arma los grupos): sin formulario de persona instructora ni de confirmar; dice que lo hace el área de Instructores y Capacitación'));
     await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-003');
     await pg.waitForSelector('[data-situacion] .estado');
@@ -8440,7 +8440,7 @@ async function perfilDirectivo(navegador) {
       await page.goto(BASE + 'capacitacion.html?perfil=directivo');
       await page.waitForSelector('[data-por-confirmar] [data-filas] tr, [data-por-confirmar] [data-tabla-vacia]:not([hidden])');
       const acc = await page.$$eval('main tbody a, main tbody button', (l) => l.map((x) => x.textContent.trim()));
-      comprueba(await texto26(page, '#t-por-confirmar') === 'Grupos por confirmar' && /Es una consulta/.test(await texto26(page, '[data-bajada]')) && acc.length > 0 && acc.every((x) => x === 'Ver')
+      comprueba(await texto26(page, '#t-por-confirmar') === 'Grupos por confirmar' && /Sólo consulta/.test(await texto26(page, '[data-bajada]')) && acc.length > 0 && acc.every((x) => x === 'Ver')
         && await page.getAttribute('[data-sesion-personal] a[href="capacitacion.html?perfil=directivo"]', 'aria-current') === 'page',
         t(`${donde}: «Grupos» del directivo: por confirmar y confirmados, cada fila sólo con «Ver» (${acc.length} filas)`));
       await revisaAxe(page, `${donde}, «Grupos» del directivo`);
@@ -8576,8 +8576,8 @@ async function letrerosAyuda(navegador) {
         comprueba(r.todos === 1 && r.visibles === 1, t(`${d}: el letrero está y sólo una vez (${r.todos} en la página, ${r.visibles} a la vista)`));
         comprueba(r.titulo === titulo && r.clases === 'aviso' && !r.rol && r.icono === '#i-info',
           t(`${d}: «${r.titulo}», aviso neutro del estándar con el ícono de información, sin rol de alerta`));
-        comprueba(r.texto.includes('Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude.') && r.texto.includes(`También puedes ir al ${sede}`)
-          && r.texto.includes('Canal de Chalco s/n') && r.texto.includes(horario) && r.texto.endsWith('y ahí te ayudamos.') && !/\d{2}\s?\d{4}\s?\d{4}|tel[eé]fono|pendiente/i.test(r.texto),
+        comprueba(r.texto.includes('Pídele ayuda a un familiar, a un amigo o al personal de la Secretaría') && r.texto.includes(`o ve al ${sede}`)
+          && r.texto.includes('Canal de Chalco s/n') && r.texto.includes(horario) && r.texto.endsWith('.') && !/\d{2}\s?\d{4}\s?\d{4}|tel[eé]fono|pendiente/i.test(r.texto),
           t(`${d}: dice a quién pedir ayuda y que en el Vivero, con su dirección y su horario, le ayudan; de tú y sin teléfono`));
         // La acción principal no se mueve por el letrero
         const y = () => page.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => x.checkVisibility()); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; }, accion);
@@ -9066,7 +9066,7 @@ async function ajustesEquipo(navegador) {
     await page.selectOption('#nivel_estudios', 'licenciatura');
     await page.waitForSelector('#carrera', { state: 'visible' });
     const ayuda = (await page.textContent('[data-campo="carrera"] .ayuda')).replace(/\s+/g, ' ');
-    comprueba(/Si la tuya no aparece, escríbela completa, como viene en tu título o cédula: la Secretaría la revisa\./.test(ayuda), t(`la ayuda de «¿Qué carrera estudiaste?» dice que se puede escribir completa y que la Secretaría la revisa («${ayuda.trim()}»)`));
+    comprueba(/Si no aparece, escríbela como viene en tu título o cédula: la Secretaría la revisa\./.test(ayuda), t(`la ayuda de «¿Qué carrera estudiaste?» dice que se puede escribir completa y que la Secretaría la revisa («${ayuda.trim()}»)`));
     await page.click('#carrera');
     await page.keyboard.type(CARRERA);
     const renglon = await page.waitForSelector('[data-campo="carrera"] .combo-lista:not([hidden]) .combo-vacio').then((n) => n.textContent(), () => '');
@@ -10003,9 +10003,9 @@ async function configuracionBloque2(navegador) {
       await page.goto(BASE + 'index.html');
       await page.waitForFunction(() => /ejemplo\.local/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
       const inicio = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
-      comprueba(/9:00 a 15:00 \(teléfono 55 0000 0000, correo informes@ejemplo\.local\), y ahí te ayudamos/.test(inicio),
+      comprueba(/9:00 a 15:00 \(teléfono 55 0000 0000, correo informes@ejemplo\.local\)\./.test(inicio),
         t(`${ancho} px: la ayuda de inicio da el teléfono y el correo de informes en cuanto dejan de estar pendientes`));
-      comprueba(/a más tardar 45 días naturales después de que venció/.test(inicio), t(`${ancho} px: inicio explica la continuidad de poda con el parámetro (45 días)`));
+      comprueba(/a más tardar 45 días naturales después de que venza/.test(inicio), t(`${ancho} px: inicio explica la continuidad de poda con el parámetro (45 días)`));
       const reglas = await page.evaluate(() => APD.cargar().then((d) => {
         const ac = (id, emitida, vence) => ({ id, solicitante_id: 'p', tipo_acreditacion: 'poda', emitida_en: emitida, vence_en: vence });
         const podas = { acreditacion: [ac('a1', '2023-01-10', '2024-01-10'), ac('a2', '2024-02-20', '2025-02-20')] };
