@@ -1740,6 +1740,12 @@
       "titulo": "Pantalla del personal para emitir la acreditación y registrar la entrega",
       "como": "Decisión de Liber del 13/12/2026 («Sí, en otro PR»): «Entregar la credencial» (entregar.html), desde «Acreditaciones» → «Credenciales por entregar» y desde la ficha de la acreditación. Va por partes: comprobar la identidad con la identificación oficial y emitir; tomar la fotografía de la credencial; imprimir la credencial (con esa fotografía) y el comprobante de recepción; cargar el comprobante firmado y registrar la entrega. Sigue las reglas que la base ya tenía (sin_foto_credencial, sin_acuse_entrega, entrega_al_emitir). El directivo sólo consulta. Queda pendiente no entregar mientras haya saldo de parcialidades (decisión del 11/12/2026; bloques siguientes de facturación, P219).",
       "fecha": "2026-12-13"
+    },
+    {
+      "id": "P223",
+      "titulo": "La solicitud pedía el documento de la CURP, que ya está en la cuenta",
+      "como": "Liber lo vio al crear su cuenta e iniciar poda (13/12/2026) y pidió revisar toda la plataforma para no pedir nada dos veces. La Ley Nacional para Eliminar Trámites Burocráticos (art. 65) dice que basta con los 18 caracteres de la CURP: se quitó el requisito de los cuatro cursos, de la revisión, del cotejo, de la corrección del mismo día y de la lectura automática (queda la de la constancia). La solicitud nueva propone los estudios de la anterior. Quedan para decidir (fichas del 13/12): copias impresas en la cita de cotejo e identificación y domicilio de poda en dictaminador. Falta quitar la CURP del Anexo 1 de los lineamientos.",
+      "fecha": "2026-12-13"
     }
   ],
   "aplicado_hasta": "2026-10-27T05:59:59.000Z"

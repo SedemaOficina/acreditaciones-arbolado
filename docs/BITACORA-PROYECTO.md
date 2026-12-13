@@ -2300,3 +2300,22 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
 - Pruebas: nueva SOLO=cuatro (los tres cursos nuevos de punta a punta en escritorio y dictaminador nueva en teléfono:
   menú, curso en cada pantalla, «Grupos» con un curso, grupo y solicitud del curso, acreditación PD o DT vigente, mínimo
   sólo si hacía falta); SOLO=recorrido 147, todas correctas.
+
+## 2026-12-13 · Bloque 128 · No pedir dos veces lo que ya se tiene: sin documento de CURP (P223)
+
+- Liber (13/12) creó una cuenta, inició poda y la solicitud le volvió a pedir la CURP, esta vez como PDF. Pidió revisar
+  toda la plataforma para no pedir nada dos veces.
+- Fundamento: Ley Nacional para Eliminar Trámites Burocráticos (DOF 16/07/2025), art. 65, tercer párrafo («bastará que las
+  personas proporcionen los 18 caracteres alfanuméricos que integran su CURP») y art. 78 (no requerir documentación
+  digital que ya se tiene). Aplica a las dependencias de la Ciudad (art. 3, fracc. XXXIV).
+- Base: sin el requisito `curp` ni sus cuatro renglones de `requisito_curso`, ni su enlace ni su nombre de archivo. Prueba
+  nueva «Ningún curso pide el documento de la CURP». Las pruebas que usaban la CURP como documento de ejemplo usan el
+  comprobante de domicilio. Poda nueva queda con 3 documentos y dictaminador nueva con 6.
+- Sitio: lo generado del catálogo (solicitud, revisión, cotejo, corrección del mismo día y requisitos del inicio) ya no la
+  tiene. La lectura automática queda sólo para la constancia de situación fiscal. Sin `datos/documentos/curp.pdf`.
+- Estudios: la solicitud nueva propone los de la solicitud anterior y dice de cuál vienen, como la adscripción.
+- Revisión de toda la plataforma: la cuenta pide correo y contraseña dos veces sólo para confirmarlos; la renovación ya
+  pide sólo lo que cambió; la corrección sólo lo observado; Mi perfil no repite nada. Quedan dos duplicidades que cambian
+  requisitos de los lineamientos, en fichas para Liber: las copias impresas de cada documento en la cita de cotejo (art. 33,
+  fracc. II) y volver a cargar identificación y domicilio en dictaminador cuando ya se aceptaron en poda (Anexo 1).
+- Lineamientos: falta quitar la CURP como documento del Anexo 1.
