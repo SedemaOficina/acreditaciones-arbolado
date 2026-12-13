@@ -452,7 +452,7 @@ async function enviar(ex) {
   await ex.locator('.examen-numero').last().click();
   await enviar(ex);
   // dd/mm/aaaa y la hora, sin coma (decisión 16 b del 20/10; C5-01)
-  const enviado = (await ex.textContent('[data-resultado-datos]')).match(/Enviado\s*(\d{2}\/\d{2}\/\d{4}) (\d{2}):(\d{2})/);
+  const enviado = (await ex.textContent('[data-resultado-datos]')).match(/Enviado\s*(\d{2}\/\d{2}\/\d{4}) (\d{1,2}):(\d{2})/);
   const r = await ex.evaluate(async (codigo) => {
     const reg = JSON.parse(localStorage.getItem(`apd.examen.c.${codigo}`));
     const d = await APD.cargar();

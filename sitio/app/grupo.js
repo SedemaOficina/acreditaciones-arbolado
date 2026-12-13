@@ -126,7 +126,9 @@
 
     /* Datos del curso */
     // Las horas del curso (parámetros curso_hora_entrada y curso_hora_salida, P91): fijas, no se eligen (24/10/2026)
-    const horaEntrada = APD.hhmm(APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00');
+    // Se guarda en HH:MM («09:00»); se lee sin cero («9:00», decisión de Liber del 13/12/2026)
+    const horaEntradaGuardada = String(APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00').slice(0, 5);
+    const horaEntrada = APD.hhmm(horaEntradaGuardada);
     const horaSalida = APD.hhmm(APD.parametroTexto(datos, 'curso_hora_salida') || '15:00');
     const hm = (t) => String(t).replace(/^0/, '');
     const pares = [];
@@ -322,7 +324,7 @@
             // Como la API: con lo guardado de ahora (otra pestaña pudo cambiar el grupo) y comprobando después que quedó
             const eventos = [];
             if (instructor !== g.instructor) eventos.push({ tipo: 'instructor', grupo_id: g.id, instructor, perfil, por: quien.usuario });
-            if (confirmar) eventos.push({ tipo: 'confirmar', grupo_id: g.id, fecha_inicio: g.fecha_inicio, hora_entrada: horaEntrada, instructor, perfil, por: quien.usuario });
+            if (confirmar) eventos.push({ tipo: 'confirmar', grupo_id: g.id, fecha_inicio: g.fecha_inicio, hora_entrada: horaEntradaGuardada, instructor, perfil, por: quien.usuario });
             return P.guardaGrupoComprobado({
               antes: (d1) => {
                 const g1 = deAhora(d1);

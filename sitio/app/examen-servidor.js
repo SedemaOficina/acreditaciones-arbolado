@@ -118,7 +118,7 @@
   const sinConexion = () => { try { return global.sessionStorage.getItem(SIN_RED) === '1'; } catch (e) { return false; } };
   const NO_LLEGA = 'No hay conexión con el servidor en este momento.';
   /* El reloj del servidor: el de la computadora, más lo que la prueba lo haya adelantado */
-  const ahoraMs = () => { let d = 0; try { d = Number(global.localStorage.getItem(RELOJ)) || 0; } catch (e) { d = 0; } return Date.now() + d; };
+  const ahoraMs = () => { let d = 0; try { d = Number(global.localStorage.getItem(RELOJ)) || 0; } catch (e) { /* sin almacenamiento: sin adelanto */ } return Date.now() + d; };
   const ahora = () => new Date(ahoraMs()).toISOString();
   const iso = (ms) => new Date(ms).toISOString();
   const aMs = (x) => new Date(x).getTime();
