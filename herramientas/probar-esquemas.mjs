@@ -155,7 +155,7 @@ const auxiliaresDe = (form, ctx) => Object.fromEntries(Object.entries(esquema[fo
   .filter(([, c]) => c.tipo === 'auxiliar').map(([n]) => [n, (datos) => calcula(form, datos, ctx)[n]]));
 // El mínimo de experiencia según el perfil (data-min-segun="experiencia"), con la misma regla de la página
 const limitesSegun = { experiencia: (r) => globalThis.APD_PERFIL_ACADEMICO.minimoExperiencia(ficticiosPerfil, r) };
-const REQUISITOS_EN_LINEA = ['identificacion_oficial', 'curp', 'comprobante_domicilio', 'constancia_situacion_fiscal', 'comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'];
+const REQUISITOS_EN_LINEA = ['identificacion_oficial', 'comprobante_domicilio', 'constancia_situacion_fiscal', 'comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'];
 // El catálogo cerrado de alcaldías, como lo tendrá la API (el mismo que genera construir-sitio.mjs)
 const orgs = JSON.parse(readFileSync(join(raiz, 'datos/ficticios.json'), 'utf8')).organizacion;
 const ficticios = JSON.parse(readFileSync(join(raiz, 'datos/ficticios.json'), 'utf8'));
@@ -202,40 +202,40 @@ const docs = (t, lista) => Object.fromEntries(lista.map((r) => [`doc_${t}_${r}`,
 // 2026-10-20, C3-03)
 // La adscripción se responde en cada solicitud (decisión 2026-12-11)
 const base = { protesta: 'si', aviso: 'si', nivel_estudios: 'preparatoria', adscrito: 'no', factura_datos: 'si' };
-const podaNueva = ['identificacion_oficial', 'curp', 'comprobante_domicilio', 'constancia_situacion_fiscal'];
-caso('Solicitud poda nueva con sus 4 documentos se acepta', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva) }, true, podaNueva.map((r) => pdf(`doc_poda_nueva_${r}`)));
+const podaNueva = ['identificacion_oficial', 'comprobante_domicilio', 'constancia_situacion_fiscal'];
+caso('Solicitud poda nueva con sus 3 documentos se acepta', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva) }, true, podaNueva.map((r) => pdf(`doc_poda_nueva_${r}`)));
 // Factura con datos fiscales o a público en general (decisión de Liber del 11/12/2026): la constancia sólo en el primer caso
 const sinConstancia = podaNueva.filter((r) => r !== 'constancia_situacion_fiscal');
 caso('Solicitud sin decir cómo quiere su factura se rechaza', 'solicitud', { ...base, factura_datos: undefined, tipo: 'poda', ...docs('poda_nueva', sinConstancia) }, ['factura_datos'], sinConstancia.map((r) => pdf(`doc_poda_nueva_${r}`)));
 caso('Factura a público en general: se acepta sin la constancia de situación fiscal', 'solicitud', { ...base, factura_datos: 'no', tipo: 'poda', ...docs('poda_nueva', sinConstancia) }, true, sinConstancia.map((r) => pdf(`doc_poda_nueva_${r}`)));
 caso('Factura con sus datos fiscales: sin la constancia se rechaza', 'solicitud', { ...base, factura_datos: 'si', tipo: 'poda', ...docs('poda_nueva', sinConstancia) }, ['doc_poda_nueva_constancia_situacion_fiscal'], sinConstancia.map((r) => pdf(`doc_poda_nueva_${r}`)));
 caso('Factura a público en general en renovación: no pide nada más', 'solicitud', { ...base, factura_datos: 'no', tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106' }, true);
-caso('Solicitud con un documento en JPG se rechaza: sólo PDF', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva) }, ['doc_poda_nueva_curp'],
-  podaNueva.map((r) => (r === 'curp' ? { nombre: 'curp.jpg', size: 200000, type: 'image/jpeg', campo: 'doc_poda_nueva_curp' } : pdf(`doc_poda_nueva_${r}`))));
+caso('Solicitud con un documento en JPG se rechaza: sólo PDF', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva) }, ['doc_poda_nueva_comprobante_domicilio'],
+  podaNueva.map((r) => (r === 'comprobante_domicilio' ? { nombre: 'domicilio.jpg', size: 200000, type: 'image/jpeg', campo: 'doc_poda_nueva_comprobante_domicilio' } : pdf(`doc_poda_nueva_${r}`))));
 caso('Solicitud poda nueva sin documentos pide sólo los de poda nueva', 'solicitud', { ...base, tipo: 'poda' }, podaNueva.map((r) => `doc_poda_nueva_${r}`));
-caso('Solicitud dictaminador nueva sin perfil ni documentos pide perfil y sus 7 documentos', 'solicitud', { ...base, nivel_estudios: undefined, tipo: 'dictaminador' },
-  ['nivel_estudios', 'anios_experiencia', ...['identificacion_oficial', 'curp', 'comprobante_domicilio', 'constancia_situacion_fiscal', 'comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'].map((r) => `doc_dictaminador_nueva_${r}`)]);
+caso('Solicitud dictaminador nueva sin perfil ni documentos pide perfil y sus 6 documentos', 'solicitud', { ...base, nivel_estudios: undefined, tipo: 'dictaminador' },
+  ['nivel_estudios', 'anios_experiencia', ...['identificacion_oficial', 'comprobante_domicilio', 'constancia_situacion_fiscal', 'comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'].map((r) => `doc_dictaminador_nueva_${r}`)]);
 caso('Solicitud poda renovación pide sólo la constancia de situación fiscal (lo demás es «si aplica»)', 'solicitud', { ...base, tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106' }, ['doc_poda_renovacion_constancia_situacion_fiscal']);
 // Perfil del dictaminador: carrera y situación sólo desde licenciatura
 const dictRenov = { ...base, tipo: 'dictaminador', _modalidad: 'renovacion', anterior: 'DT-2025-K109', anios_experiencia: '3', doc_dictaminador_renovacion_constancia_situacion_fiscal: 'c.pdf' };
 const csf = [pdf('doc_dictaminador_renovacion_constancia_situacion_fiscal')];
 // La experiencia sólo se pide en la primera vez (decisión 2026-10-18): sus casos van con dictaminador nueva
-const dictSiete = ['identificacion_oficial', 'curp', 'comprobante_domicilio', 'constancia_situacion_fiscal', 'comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'];
-const dictNueva = { ...base, tipo: 'dictaminador', ...docs('dictaminador_nueva', dictSiete) };
-const sieteDocs = dictSiete.map((r) => pdf(`doc_dictaminador_nueva_${r}`));
+const dictSeis = ['identificacion_oficial', 'comprobante_domicilio', 'constancia_situacion_fiscal', 'comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'];
+const dictNueva = { ...base, tipo: 'dictaminador', ...docs('dictaminador_nueva', dictSeis) };
+const seisDocs = dictSeis.map((r) => pdf(`doc_dictaminador_nueva_${r}`));
 caso('Perfil: licenciatura pide carrera y situación de los estudios', 'solicitud', { ...dictRenov, nivel_estudios: 'licenciatura' }, ['carrera', 'estatus_estudios'], csf);
 caso('Perfil: carrera técnica pide cuál, no la carrera ni la situación', 'solicitud', { ...dictRenov, nivel_estudios: 'tecnica', anios_experiencia: '5' }, ['carrera_tecnica'], csf);
 caso('Perfil: carrera técnica escrita, sin catálogo, con cinco años se acepta', 'solicitud', { ...dictRenov, nivel_estudios: 'tecnica', carrera_tecnica: 'Técnico forestal', anios_experiencia: '5' }, true, csf);
 // Mínimo de experiencia según el perfil (data-min-segun, estándar 1.1.0, P61): el servidor lo calcula con la misma regla
-caso('Experiencia: con carrera técnica, tres años se rechazan (se piden cinco)', 'solicitud', { ...dictNueva, nivel_estudios: 'tecnica', carrera_tecnica: 'Técnico forestal', anios_experiencia: '3' }, ['anios_experiencia'], sieteDocs);
-caso('Experiencia: titulada en Biología, dos años se aceptan', 'solicitud', { ...dictNueva, nivel_estudios: 'licenciatura', carrera: 'Biología', estatus_estudios: 'titulado', anios_experiencia: '2' }, true, sieteDocs);
-caso('Experiencia fuera de rango se rechaza', 'solicitud', { ...dictNueva, nivel_estudios: 'licenciatura', carrera: 'Biología', estatus_estudios: 'titulado', anios_experiencia: '80' }, ['anios_experiencia'], sieteDocs);
+caso('Experiencia: con carrera técnica, tres años se rechazan (se piden cinco)', 'solicitud', { ...dictNueva, nivel_estudios: 'tecnica', carrera_tecnica: 'Técnico forestal', anios_experiencia: '3' }, ['anios_experiencia'], seisDocs);
+caso('Experiencia: titulada en Biología, dos años se aceptan', 'solicitud', { ...dictNueva, nivel_estudios: 'licenciatura', carrera: 'Biología', estatus_estudios: 'titulado', anios_experiencia: '2' }, true, seisDocs);
+caso('Experiencia fuera de rango se rechaza', 'solicitud', { ...dictNueva, nivel_estudios: 'licenciatura', carrera: 'Biología', estatus_estudios: 'titulado', anios_experiencia: '80' }, ['anios_experiencia'], seisDocs);
 // Un dato que calcula la página no se recibe: si el navegador lo manda, el envío se rechaza (estándar 1.1.0)
 caso('Solicitud: el curso calculado enviado por el navegador se rechaza', 'solicitud', { ...dictRenov, nivel_estudios: 'tecnica', carrera_tecnica: 'Técnico forestal', anios_experiencia: '5', tramite: 'poda_nueva' }, ['tramite'], csf);
 // En poda no se pregunta la situación de la licenciatura (sesión de trabajo del 23/10/2026): sólo la carrera
 caso('Poda: licenciatura pide la carrera, no su situación (sesión del 23/10)', 'solicitud', { ...base, tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106', nivel_estudios: 'licenciatura', doc_poda_renovacion_constancia_situacion_fiscal: 'c.pdf' }, ['carrera'], [pdf('doc_poda_renovacion_constancia_situacion_fiscal')]);
 caso('Poda: con licenciatura y su carrera se acepta sin la situación (sesión del 23/10)', 'solicitud', { ...base, tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106', nivel_estudios: 'licenciatura', carrera: 'Biología', doc_poda_renovacion_constancia_situacion_fiscal: 'c.pdf' }, true, [pdf('doc_poda_renovacion_constancia_situacion_fiscal')]);
-caso('Dictaminador: licenciatura sigue pidiendo su situación (sesión del 23/10)', 'solicitud', { ...dictNueva, nivel_estudios: 'licenciatura', carrera: 'Biología', anios_experiencia: '5' }, ['estatus_estudios'], sieteDocs);
+caso('Dictaminador: licenciatura sigue pidiendo su situación (sesión del 23/10)', 'solicitud', { ...dictNueva, nivel_estudios: 'licenciatura', carrera: 'Biología', anios_experiencia: '5' }, ['estatus_estudios'], seisDocs);
 caso('Poda: sin nivel de estudios se rechaza', 'solicitud', { ...base, nivel_estudios: undefined, tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106', doc_poda_renovacion_constancia_situacion_fiscal: 'c.pdf' }, ['nivel_estudios'], [pdf('doc_poda_renovacion_constancia_situacion_fiscal')]);
 caso('Posgrado: no se pregunta la situación del grado (se asume la licenciatura titulada)', 'solicitud', { ...dictRenov, nivel_estudios: 'doctorado', carrera: 'Biología', anios_experiencia: '2' }, true, csf);
 caso('Perfil: una carrera que no está en la lista se acepta (la clasifica la Secretaría)', 'solicitud', { ...dictRenov, nivel_estudios: 'maestria', carrera: 'Gestión Ambiental Urbana', estatus_estudios: 'en_curso', anios_experiencia: '5' }, true, csf);
@@ -277,7 +277,7 @@ caso('Mi perfil: cambiar la fotografía pide la fotografía', 'perfil-foto', {},
 caso('Mi perfil: una fotografía JPG se acepta', 'perfil-foto', {}, true, foto());
 
 // Revisión documental (personal): validar, observar o rechazar, con lo que cada resultado pide
-const PODA = ['identificacion_oficial', 'curp', 'comprobante_domicilio', 'constancia_situacion_fiscal'];
+const PODA = ['identificacion_oficial', 'comprobante_domicilio', 'constancia_situacion_fiscal'];
 const DICT = REQUISITOS_EN_LINEA;
 const acepta = (lista) => Object.fromEntries(lista.map((k) => [`decision_${k}`, 'aceptado']));
 // La fecha de la cita se escribe día/mes/año (formato «fecha-dma», auditoría 2026-10-18, D9)
@@ -297,8 +297,8 @@ caso('Revisión: un documento sin decidir se rechaza', 'revisar', { _cargados: P
 // 2.ª vuelta (2026-10-18): lo aceptado antes no se vuelve a decidir; sólo lo corregido
 caso('Revisión, 2.ª vuelta: con lo corregido aceptado se valida sin volver a decidir lo aceptado antes', 'revisar', { _cargados: PODA, _previos: PODA.slice(1), ...acepta(PODA.slice(0, 1)), ...cita }, true);
 caso('Revisión, 2.ª vuelta: lo corregido sigue pidiendo su decisión', 'revisar', { _cargados: PODA, _previos: PODA.slice(1), ...cita }, [`decision_${PODA[0]}`]);
-caso('Revisión: observar un documento sin decir qué corregir se rechaza', 'revisar', { _cargados: PODA, ...acepta(PODA), decision_curp: 'con_observacion' }, ['observacion_curp']);
-caso('Revisión: con una observación no se pide la cita', 'revisar', { _cargados: PODA, ...acepta(PODA), decision_curp: 'con_observacion', observacion_curp: 'No se lee completo.' }, true);
+caso('Revisión: observar un documento sin decir qué corregir se rechaza', 'revisar', { _cargados: PODA, ...acepta(PODA), decision_comprobante_domicilio: 'con_observacion' }, ['observacion_comprobante_domicilio']);
+caso('Revisión: con una observación no se pide la cita', 'revisar', { _cargados: PODA, ...acepta(PODA), decision_comprobante_domicilio: 'con_observacion', observacion_comprobante_domicilio: 'No se lee completo.' }, true);
 caso('Revisión: un documento que no está cargado no se revisa (renovación)', 'revisar', { _cargados: ['constancia_situacion_fiscal'], ...acepta(['constancia_situacion_fiscal']), ...cita }, true);
 caso('Revisión: carrera por clasificar sin clasificar se rechaza', 'revisar', { _perfil: 'por_clasificar', _cargados: DICT, ...acepta(DICT), ...cita }, ['clasificacion']);
 caso('Revisión: carrera afín con todo aceptado se valida', 'revisar', { _perfil: 'por_clasificar', _cargados: DICT, clasificacion: 'afin', ...acepta(DICT), ...cita }, true);
@@ -319,18 +319,18 @@ caso('Cotejo: los datos de la factura no se capturan en la cita: el servidor rec
 caso('Cotejo: un documento sin cotejar se rechaza', 'cotejo', { ...llega, ...coinciden(PODA.slice(1)), pago: 'si' }, ['coincide_identificacion_oficial']);
 caso('Cotejo: sin pago pide la cita nueva', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'no' }, ['cita_fecha', 'cita_hora']);
 caso('Cotejo: sin pago con su cita nueva se acepta', 'cotejo', { ...llega, ...coinciden(PODA), pago: 'no', ...cita }, true);
-caso('Cotejo: un documento que no coincide pide qué no coincide y si lo trae hoy (no el pago)', 'cotejo', { ...llega, ...coinciden(PODA), coincide_curp: 'no' }, ['diferencia_curp', 'hoy_documento']);
-caso('Cotejo: en pausa con lo que no coincide se acepta', 'cotejo', { ...llega, ...coinciden(PODA), coincide_curp: 'no', diferencia_curp: 'Trae otra versión de la CURP.', hoy_documento: 'si' }, true);
-caso('Cotejo: retomado, sólo se coteja lo que quedó en pausa', 'cotejo', { _cargados: PODA, _pausa: ['curp'], coincide_curp: 'si', pago: 'si' }, true);
-caso('Cotejo: retomado, no se pregunta otra vez la llegada ni la identidad', 'cotejo', { _cargados: PODA, _pausa: ['curp'], pago: 'si' }, ['coincide_curp']);
+caso('Cotejo: un documento que no coincide pide qué no coincide y si lo trae hoy (no el pago)', 'cotejo', { ...llega, ...coinciden(PODA), coincide_comprobante_domicilio: 'no' }, ['diferencia_comprobante_domicilio', 'hoy_documento']);
+caso('Cotejo: en pausa con lo que no coincide se acepta', 'cotejo', { ...llega, ...coinciden(PODA), coincide_comprobante_domicilio: 'no', diferencia_comprobante_domicilio: 'Trae un recibo de otro mes.', hoy_documento: 'si' }, true);
+caso('Cotejo: retomado, sólo se coteja lo que quedó en pausa', 'cotejo', { _cargados: PODA, _pausa: ['comprobante_domicilio'], coincide_comprobante_domicilio: 'si', pago: 'si' }, true);
+caso('Cotejo: retomado, no se pregunta otra vez la llegada ni la identidad', 'cotejo', { _cargados: PODA, _pausa: ['comprobante_domicilio'], pago: 'si' }, ['coincide_comprobante_domicilio']);
 caso('Cotejo: no se presentó por primera vez pide la cita nueva', 'cotejo', { _cargados: PODA, se_presento: 'no' }, ['cita_fecha', 'cita_hora']);
 caso('Cotejo: a la segunda inasistencia se cierra sin cita nueva', 'cotejo', { _cargados: PODA, _inasistencias: 1, se_presento: 'no' }, true);
 caso('Cotejo: en la cita no se toma otra fotografía (la opción no existe)', 'cotejo', { ...llega, identidad: 'otra_foto', ...coinciden(PODA), pago: 'si' }, ['identidad']);
 caso('Cotejo: no es la persona pide la nota para la Dirección y no los documentos', 'cotejo', { _cargados: PODA, se_presento: 'si', identidad: 'no_es' }, ['nota_identidad']);
 caso('Cotejo: no es la persona, con su nota, se acepta', 'cotejo', { _cargados: PODA, se_presento: 'si', identidad: 'no_es', nota_identidad: 'La identificación muestra a otra persona.' }, true);
-caso('Corrección del mismo día: pide sólo el documento en pausa', 'corregir', { _pausa: ['curp'] }, ['doc_curp']);
-caso('Corrección del mismo día: con el documento se acepta', 'corregir', { _pausa: ['curp'] }, true, [pdf('doc_curp')]);
-caso('Corrección del mismo día: un documento que no quedó en pausa no se recibe', 'corregir', { _pausa: ['curp'] }, ['doc_curp', 'doc_identificacion_oficial'], [pdf('doc_identificacion_oficial')]);
+caso('Corrección del mismo día: pide sólo el documento en pausa', 'corregir', { _pausa: ['comprobante_domicilio'] }, ['doc_comprobante_domicilio']);
+caso('Corrección del mismo día: con el documento se acepta', 'corregir', { _pausa: ['comprobante_domicilio'] }, true, [pdf('doc_comprobante_domicilio')]);
+caso('Corrección del mismo día: un documento que no quedó en pausa no se recibe', 'corregir', { _pausa: ['comprobante_domicilio'] }, ['doc_comprobante_domicilio', 'doc_identificacion_oficial'], [pdf('doc_identificacion_oficial')]);
 
 caso('Entrar con CURP y contraseña se acepta', 'entrar', { curp: curpNadia, contrasena: 'x' }, true);
 caso('Verificar con número válido se acepta', 'verificar', { numero: 'PD-2026-0001' }, true);

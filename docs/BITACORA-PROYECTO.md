@@ -2301,12 +2301,43 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
   menú, curso en cada pantalla, «Grupos» con un curso, grupo y solicitud del curso, acreditación PD o DT vigente, mínimo
   sólo si hacía falta); SOLO=recorrido 147, todas correctas.
 
-## 2026-12-13 · Bloque 128 · Facturación, bloque 3: perfil «Facturación», su bandeja y la credencial repuesta con XML
+## 2026-12-13 · Bloque 128 · Visor de documentos compacto
+
+- Pedido de Liber (13/12, con captura de «Revisar una solicitud»): la barra del visor (−, 100 %, +, «Ajustar al ancho»,
+  «Girar», «Abrir en otra pestaña») ocupaba dos renglones encima del documento y estorbaba.
+- revisar.html y cotejo.html: sin «Ajustar al ancho» (el visor ya abre al 100 %, que es el ancho, y alejar o acercar
+  regresan a él); alejar, acercar, girar y «Hoja N de M» en una cápsula encima de las hojas, arriba al centro (abajo
+  quedaba fuera de la ventana mientras el visor no se fija); «Abrir en otra pestaña» como icono junto al título, con su
+  nombre para el lector de pantalla. Botones de 44 px con 8 px de aire en la cápsula. El JS del módulo «visor» del
+  estándar 1.8.0 no cambia: los mismos `data-visor-accion`.
+- apd.css: `.visor-icono`, `.visor-marco-hojas`, `.visor-flotante`, `.visor-separa`.
+- Pruebas: probar-sitio completo, 3,018 comprobaciones, todas correctas.
+- Queda decidir (ficha del 13/12) el acomodo único de «Revisar una solicitud» y «Cita de cotejo» (rama patron-revision).
+## 2026-12-13 · Bloque 129 · No pedir dos veces lo que ya se tiene: sin documento de CURP (P223)
+
+- Liber (13/12) creó una cuenta, inició poda y la solicitud le volvió a pedir la CURP, esta vez como PDF. Pidió revisar
+  toda la plataforma para no pedir nada dos veces.
+- Fundamento: Ley Nacional para Eliminar Trámites Burocráticos (DOF 16/07/2025), art. 65, tercer párrafo («bastará que las
+  personas proporcionen los 18 caracteres alfanuméricos que integran su CURP») y art. 78 (no requerir documentación
+  digital que ya se tiene). Aplica a las dependencias de la Ciudad (art. 3, fracc. XXXIV).
+- Base: sin el requisito `curp` ni sus cuatro renglones de `requisito_curso`, ni su enlace ni su nombre de archivo. Prueba
+  nueva «Ningún curso pide el documento de la CURP». Las pruebas que usaban la CURP como documento de ejemplo usan el
+  comprobante de domicilio. Poda nueva queda con 3 documentos y dictaminador nueva con 6.
+- Sitio: lo generado del catálogo (solicitud, revisión, cotejo, corrección del mismo día y requisitos del inicio) ya no la
+  tiene. La lectura automática queda sólo para la constancia de situación fiscal. Sin `datos/documentos/curp.pdf`.
+- Estudios: la solicitud nueva propone los de la solicitud anterior y dice de cuál vienen, como la adscripción.
+- Revisión de toda la plataforma: la cuenta pide correo y contraseña dos veces sólo para confirmarlos; la renovación ya
+  pide sólo lo que cambió; la corrección sólo lo observado; Mi perfil no repite nada. Quedan dos duplicidades que cambian
+  requisitos de los lineamientos, en fichas para Liber: las copias impresas de cada documento en la cita de cotejo (art. 33,
+  fracc. II) y volver a cargar identificación y domicilio en dictaminador cuando ya se aceptaron en poda (Anexo 1).
+- Lineamientos: falta quitar la CURP como documento del Anexo 1.
+
+## 2026-12-13 · Bloque 130 · Facturación, bloque 3: perfil «Facturación», su bandeja y la credencial repuesta con XML
 
 - Plan de facturación (PLAN-FACTURACION.md, en el Proyecto), bloque 3, con las decisiones de Liber del 13/12 (D5: la
   factura se carga después de la cita, desde la bandeja de facturación; «Sí, en el bloque 3»: la credencial repuesta con
-  XML). Liber: «haz los PRs y publica». Bloque 128: 125 a 127 son de `entregar-credencial`, la coherencia de contexto
-  (#44) y `recorrido-cuatro-cursos` (#46).
+  XML). Liber: «haz los PRs y publica». Bloque 130: 125 a 129 son de `entregar-credencial`, la coherencia de contexto
+  (#44) `recorrido-cuatro-cursos` (#46), el visor compacto (#49) y la CURP sin documento (#48).
 - **Base:** el momento nuevo `facturacion` en los requisitos; `factura_pago` pasa a ese momento. Sólo el perfil
   `facturacion` carga el PDF y liga la factura (`factura_de_facturacion`), una vez y sólo con la solicitud lista para
   curso y sin factura (`carga_fuera_de_turno`, `factura_fuera_de_turno`). Concluir el cotejo ya no pide factura.

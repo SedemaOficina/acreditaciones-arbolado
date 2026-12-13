@@ -1,4 +1,4 @@
-"""Documentos ficticios para probar la lectura automática de la CURP y de la constancia de situación fiscal (P217).
+"""Documentos ficticios para probar la lectura automática de la constancia de situación fiscal (P217; la CURP, sólo como archivo equivocado desde P223).
 
 Imitan sólo lo que lee app/lector-documentos.js: el texto y su orden (en la constancia de RENAPO el dato va antes de su
 etiqueta; en la del SAT, «Etiqueta: valor») y quién generó el PDF. No son documentos de nadie: cada hoja dice
@@ -86,9 +86,8 @@ def escaneado(archivo):
 
 if __name__ == "__main__":
     SALIDA.mkdir(parents=True, exist_ok=True)
+    # La CURP ya no se carga como documento (P223): su constancia queda sólo como archivo equivocado
     curp("curp-coincide.pdf", UNA)
-    curp("curp-otra-persona.pdf", OTRA)
-    curp("curp-editada.pdf", UNA, origen=False)
     constancia("constancia-coincide.pdf", UNA)
     constancia("constancia-vieja.pdf", UNA, sello="2024/11/04")
     constancia("constancia-otra-persona.pdf", OTRA, estatus="SUSPENDIDO")

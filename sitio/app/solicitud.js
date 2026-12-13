@@ -48,6 +48,28 @@
     }
   }
 
+  /* Estudios: nivel y, con licenciatura o posgrado, carrera y situación (o la carrera técnica) */
+  function llenaEstudios(s) {
+    ponValor('nivel_estudios', s.nivel_estudios);
+    pideSituacion();
+    const st = radios('estatus_estudios').find((x) => x.value === s.estatus_estudios);
+    if (st) { st.checked = true; avisa(st); }
+    ponValor('carrera', s.carrera);
+    ponValor('carrera_tecnica', s.carrera_tecnica);
+  }
+  /* No pedir dos veces lo mismo (P223, 13/12/2026): en una solicitud nueva se proponen los estudios de su solicitud
+     anterior, como la adscripción, y se dice de cuál vienen. La persona los confirma o los cambia (pudo titularse). */
+  function proponEstudios(datos, persona) {
+    const anterior = APD.solicitudesDe(datos, persona).find((x) => x.nivel_estudios);
+    if (!anterior) return;
+    llenaEstudios(anterior);
+    const nota = document.querySelector('[data-estudios-propuestos]');
+    if (nota) {
+      nota.textContent = `Te proponemos lo que respondiste en tu solicitud ${anterior.folio}. Si estudiaste algo más o te titulaste, cámbialo.`;
+      nota.hidden = false;
+    }
+  }
+
   /* Nombres con que se guardan los archivos (decisión 2026-10-15, ajustada por Liber): el sistema renombra solo y no
      se avisa al cargar; en su revisión, la persona ve el nombre nuevo de cada documento y, debajo, el archivo que subió
      (el personal sólo ve el nombre nuevo, 2026-10-17). El tipo
@@ -294,12 +316,7 @@
     const ant = s.acreditacion_anterior_id ? datos.acreditacion.find((a) => a.id === s.acreditacion_anterior_id) : null;
     ponTramite(s.tipo_acreditacion, s.modalidad, ant ? ant.numero : '', datos);
     // Estudios en los dos tipos (nivel; con licenciatura o posgrado, carrera y situación); experiencia, en dictaminador
-    ponValor('nivel_estudios', s.nivel_estudios);
-    pideSituacion();
-    const st = radios('estatus_estudios').find((x) => x.value === s.estatus_estudios);
-    if (st) { st.checked = true; avisa(st); }
-    ponValor('carrera', s.carrera);
-    ponValor('carrera_tecnica', s.carrera_tecnica);
+    llenaEstudios(s);
     if (s.tipo_acreditacion === 'dictaminador') ponValor('anios_experiencia', s.anios_experiencia);
     APD.llenaAdscripcion(form, datos, s);
     // Cómo quiere su factura (decisión 2026-12-11); lo que guardó antes de la pregunta queda sin responder
@@ -510,13 +527,13 @@
       });
     }
     APD.pintaSesion(document.querySelector('[data-sesion]'), persona);
-    // Lectura automática de la CURP y de la constancia al cargarlas: avisa, nunca bloquea (P217, app/lector-documentos.js)
+    // Lectura automática de la constancia al cargarla: avisa, nunca bloquea (P217, app/lector-documentos.js)
     if (window.APD_LECTOR) APD_LECTOR.vigila(form, persona, APD.hoy(datos));
     form.addEventListener('formkit:paso', () => revisionConNombres(persona));
     const folio = new URLSearchParams(location.search).get('folio');
     const s = folio ? continua(datos, persona, folio) : null;
     const hayFormulario = folio ? Boolean(s) : nueva(datos, persona);
-    if (hayFormulario && !folio) proponAdscripcion(datos, persona);
+    if (hayFormulario && !folio) { proponAdscripcion(datos, persona); proponEstudios(datos, persona); }
     experiencia(datos);
     if (!hayFormulario) { esperaFranja(); return; }
     // Corregir y reenviar abre donde está lo que hay que corregir: el paso de documentos (D2)

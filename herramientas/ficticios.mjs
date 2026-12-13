@@ -812,14 +812,14 @@ const agotadas = persona('oportunidades-agotadas');
 alta(agotadas, '2026-10-26');
 const sAgotadas = solicitud('oportunidades-agotadas', agotadas, 'poda', 'nueva', { fecha: '2026-10-26' });
 enviar(sAgotadas, '2026-10-26');
-observar(sAgotadas, '2026-10-28', 'curp', 'La CURP no está en el formato actualizado.');
-recargar(sAgotadas, '2026-10-30', 'curp');
+observar(sAgotadas, '2026-10-28', 'comprobante_domicilio', 'El comprobante de domicilio no se lee completo.');
+recargar(sAgotadas, '2026-10-30', 'comprobante_domicilio');
 enviar(sAgotadas, '2026-10-30', '19:00');
-observar(sAgotadas, '2026-11-03', 'curp', 'La CURP corregida sigue sin el formato actualizado.');
-recargar(sAgotadas, '2026-11-05', 'curp', 3);
+observar(sAgotadas, '2026-11-03', 'comprobante_domicilio', 'El comprobante de domicilio corregido tiene más de tres meses de antigüedad.');
+recargar(sAgotadas, '2026-11-05', 'comprobante_domicilio', 3);
 enviar(sAgotadas, '2026-11-05', '19:00');
 // Tercera revisión con observaciones: la base la cierra («Se agotaron las oportunidades de corrección»)
-observar(sAgotadas, '2026-11-09', 'curp', 'La CURP cargada es de otra persona.');
+observar(sAgotadas, '2026-11-09', 'comprobante_domicilio', 'El comprobante de domicilio cargado está a nombre de otra persona.');
 
 // ── Material de estudio (decisión 2026-10-18, Liber) ──────────────────────────────────
 // No es ficticio: son los documentos de la Secretaría que subió Liber. En la versión de prueba el archivo está en

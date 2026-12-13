@@ -1,8 +1,9 @@
-// PRUEBA de la lectura automática de la CURP y de la constancia de situación fiscal (P217, sitio/app/lector-documentos.js).
+// PRUEBA de la lectura automática de la constancia de situación fiscal (P217, sitio/app/lector-documentos.js).
+// La CURP ya no se carga como documento (P223); su constancia sólo sirve aquí como archivo equivocado.
 // Lee con el mismo pdf.js del sitio (sitio/vendor/pdfjs-dist) los documentos ficticios de verificacion/lector/
 // (herramientas/documentos-lectura.py) y comprueba qué alertas y señales da cada uno.
 // Con --sitio (y la versión de prueba servida, como hace herramientas/con-servidor.sh) recorre además las pantallas: la
-// persona carga su CURP y su constancia y ve los avisos; el personal ve la lectura en «Revisar» y, en «Cargar la factura»
+// persona carga su constancia y ve los avisos; el personal ve la lectura en «Revisar» y, en «Cargar la factura»
 // (Facturación, después del cotejo), el RFC de la factura leído de su XML y comparado con el de la constancia. En teléfono y en escritorio, con capturas en verificacion/capturas/.
 // Uso: node herramientas/probar-lector.mjs [--sitio [http://localhost:8765/]]
 import { readFileSync } from 'node:fs';
@@ -35,15 +36,12 @@ async function lee(archivo) {
 
 // [archivo, requisito, leído, alertas esperadas, señales esperadas]
 const CASOS = [
-  ['curp-coincide.pdf', 'curp', true, [], []],
-  ['curp-otra-persona.pdf', 'curp', true, ['curp_distinta', 'nombre_distinto'], []],
-  ['curp-editada.pdf', 'curp', true, [], ['origen_distinto']],
-  ['constancia-coincide.pdf', 'curp', true, ['no_corresponde'], []],
   ['constancia-coincide.pdf', 'constancia_situacion_fiscal', true, [], []],
   ['constancia-vieja.pdf', 'constancia_situacion_fiscal', true, ['fuera_del_mes'], []],
   ['constancia-otra-persona.pdf', 'constancia_situacion_fiscal', true, ['curp_distinta', 'nombre_distinto'], ['estatus']],
   ['curp-coincide.pdf', 'constancia_situacion_fiscal', true, ['no_corresponde'], []],
-  ['escaneado.pdf', 'curp', false, [], []],
+  // Un requisito que no se lee (la CURP ya no se carga como documento, P223): sin lectura ni alertas
+  ['curp-coincide.pdf', 'curp', false, [], []],
   ['escaneado.pdf', 'constancia_situacion_fiscal', false, [], []]
 ];
 
@@ -85,11 +83,6 @@ for (const [archivo, req, leido, alertas, senales] of CASOS) {
   console.log(`${ok ? 'bien ' : 'FALLA'} fechas del lector en las formas decididas${malas.length ? `: ${malas.map((m) => m.forma).join(', ')}` : ''}`);
 }
 // Reglas puras
-for (const [c, esperado] of [[persona.curp, true], [persona.curp.slice(0, 17) + ((Number(persona.curp[17]) + 1) % 10), false]]) {
-  const ok = L.curpConDigitoValido(c) === esperado;
-  if (!ok) fallas++;
-  console.log(`${ok ? 'bien ' : 'FALLA'} dígito verificador de ${c}: ${esperado ? 'válido' : 'inválido'}`);
-}
 {
   const ok = L.normaliza('José Peña  Núñez') === L.normaliza('JOSE PENA NUNEZ');
   if (!ok) fallas++;
@@ -136,15 +129,16 @@ if (iSitio > 0) {
       await page.waitForTimeout(200);
       return page.$eval(`${sel} [data-lectura] .aviso`, (e) => ({ clase: e.className, texto: e.textContent.replace(/\s+/g, ' ').trim() }));
     };
-    let a = await aviso('doc_poda_nueva_curp', 'curp-otra-persona.pdf');
-    marca(/aviso-advertencia/.test(a.clase) && /no es la de tu cuenta/.test(a.texto) && /puedes enviarlo así/.test(a.texto), t('CURP de otra persona: avisa, sin bloquear'));
-    await page.locator('[data-campo="doc_poda_nueva_curp"]').scrollIntoViewIfNeeded();
-    await page.locator('[data-campo="doc_poda_nueva_curp"] [data-lectura]').evaluate((e) => e.scrollIntoView({ block: 'center' }));
-    await page.screenshot({ path: join(CAPTURAS, `lector-01-aviso-${nombre}.png`) });
-    a = await aviso('doc_poda_nueva_curp', 'curp-coincide.pdf');
-    marca(/aviso-ok/.test(a.clase) && /coinciden con tu cuenta/.test(a.texto), t('CURP propia: «coinciden con tu cuenta» (el nombre con acento se compara sin él)'));
+    marca(!(await page.$('[data-campo="doc_poda_nueva_curp"]')), t('la solicitud ya no pide el documento de la CURP (P223)'));
     // Desde el bloque 1 de facturación la constancia es opcional: se pide si la persona quiere su factura con sus datos
     await page.check('input[name="factura_datos"][value="si"]', { force: true });
+    let a = await aviso('doc_poda_nueva_constancia_situacion_fiscal', 'constancia-otra-persona.pdf');
+    marca(/aviso-advertencia/.test(a.clase) && /no es la de tu cuenta/.test(a.texto) && /puedes enviarlo así/.test(a.texto), t('constancia de otra persona: avisa, sin bloquear'));
+    await page.locator('[data-campo="doc_poda_nueva_constancia_situacion_fiscal"] [data-lectura]').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await page.screenshot({ path: join(CAPTURAS, `lector-01-aviso-${nombre}.png`) });
+    a = await aviso('doc_poda_nueva_constancia_situacion_fiscal', 'constancia-coincide.pdf');
+    // La fecha del sitio de prueba no es la de la constancia ficticia (puede avisar del mes): aquí cuenta que no avise de la persona
+    marca(!/no es (la|el) de tu cuenta/.test(a.texto) && /aviso-(ok|advertencia)/.test(a.clase), t('constancia propia: no avisa de otra CURP ni de otro nombre (el nombre con acento se compara sin él)'));
     a = await aviso('doc_poda_nueva_constancia_situacion_fiscal', 'escaneado.pdf');
     marca(!/aviso-advertencia|aviso-ok/.test(a.clase) && /No pudimos leer/.test(a.texto), t('archivo sin texto: «no pudimos leer», lo revisa la Secretaría'));
     a = await aviso('doc_poda_nueva_constancia_situacion_fiscal', 'constancia-vieja.pdf');
@@ -153,7 +147,7 @@ if (iSitio > 0) {
     for (const c of ['doc_poda_nueva_identificacion_oficial', 'doc_poda_nueva_comprobante_domicilio']) {
       await page.setInputFiles(`[data-campo="${c}"] [data-archivos] > input[type="file"]`, join(dir, 'escaneado.pdf'));
       await page.waitForSelector(`[data-campo="${c}"] .lista-arch li[data-estado="listo"]`);
-      marca(!(await page.$(`[data-campo="${c}"] [data-lectura]`)), t(`${c.replace('doc_poda_nueva_', '')}: no se lee (sólo CURP y constancia)`));
+      marca(!(await page.$(`[data-campo="${c}"] [data-lectura]`)), t(`${c.replace('doc_poda_nueva_', '')}: no se lee (sólo la constancia)`));
     }
     await page.click(`${paso} [data-accion="siguiente"]`);
     for (const n of ['protesta', 'aviso']) if (await page.$(`input[name="${n}"]`)) await page.check(`input[name="${n}"]`, { force: true });
@@ -164,19 +158,16 @@ if (iSitio > 0) {
     // 2 · El personal ve la lectura en «Revisar»
     await page.goto(BASE + `revisar.html?folio=${folio}`);
     await page.waitForSelector('#formulario:not([hidden])');
-    await page.waitForSelector('[data-doc="curp"] [data-lectura-revision]', { state: 'attached', timeout: 10000 });
     await page.waitForSelector('[data-doc="constancia_situacion_fiscal"] [data-lectura-revision]', { state: 'attached', timeout: 10000 });
     const rev = (k) => page.$eval(`[data-doc="${k}"] [data-lectura-revision]`, (e) => ({ clase: e.className, texto: e.textContent.replace(/\s+/g, ' ').trim() }));
-    const rc = await rev('curp');
-    marca(/aviso-ok/.test(rc.clase) && rc.texto.includes(persona.curp) && /la decisión es de quien revisa/.test(rc.texto), t('«Revisar»: la CURP coincide, con la clave leída y «la decisión es de quien revisa»'));
     const rf = await rev('constancia_situacion_fiscal');
-    marca(/aviso-advertencia/.test(rf.clase) && /mes en curso/.test(rf.texto) && /Régimen de Sueldos/.test(rf.texto), t('«Revisar»: la constancia vieja se señala, con RFC, régimen y código postal'));
+    marca(/aviso-advertencia/.test(rf.clase) && /mes en curso/.test(rf.texto) && /Régimen de Sueldos/.test(rf.texto) && /la decisión es de quien revisa/.test(rf.texto), t('«Revisar»: la constancia vieja se señala, con RFC, régimen, código postal y «la decisión es de quien revisa»'));
+    marca(!(await page.$('[data-doc="curp"]')), t('«Revisar»: no hay paso de CURP (P223)'));
     marca(!(await page.$('[data-doc="identificacion_oficial"] [data-lectura-revision]')), t('«Revisar»: la identificación no lleva lectura'));
-    // Se contesta la identificación para pasar a la CURP, como lo haría quien revisa
-    await page.check('input[name="decision_identificacion_oficial"][value="aceptado"]', { force: true }).catch(() => {});
-    await page.click('#formulario section[data-paso]:not([hidden]) [data-accion="siguiente"]').catch(() => {});
+    // Se va al paso de la constancia, como lo haría quien revisa
+    await irA(page, 'input[name="decision_constancia_situacion_fiscal"]');
     await page.waitForTimeout(300);
-    const caja = page.locator('[data-doc="curp"] [data-lectura-revision]');
+    const caja = page.locator('[data-doc="constancia_situacion_fiscal"] [data-lectura-revision]');
     if (await caja.isVisible()) await caja.evaluate((e) => e.scrollIntoView({ block: 'center' }));
     await page.screenshot({ path: join(CAPTURAS, `lector-02-revisar-${nombre}.png`) });
     // Se acepta todo y se da la cita, para ir al cotejo

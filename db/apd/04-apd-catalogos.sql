@@ -168,8 +168,8 @@ INSERT INTO apd.cuota (clave, concepto, monto) VALUES
 INSERT INTO apd.requisito (clave, nombre, descripcion, forma, momento) VALUES
   ('identificacion_oficial', 'Identificación oficial',
    'Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional.', 'documento', 'en_linea'),
-  ('curp', 'Clave Única de Registro de Población (CURP)',
-   'En formato actualizado.', 'documento', 'en_linea'),
+  -- Sin documento de CURP (13/12/2026): la Ley Nacional para Eliminar Trámites Burocráticos (DOF 16/07/2025), art. 65,
+  -- tercer párrafo, dice que basta con los 18 caracteres de la CURP, y la cuenta ya los tiene (P223).
   ('comprobante_domicilio', 'Comprobante de domicilio',
    'De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses.', 'documento', 'en_linea'),
   -- La de la persona solicitante, reciente (sesión de trabajo del 23/10/2026, P196): de ella se toman nombre, régimen y
@@ -206,21 +206,18 @@ INSERT INTO apd.requisito (clave, nombre, descripcion, forma, momento, formatos)
 -- obligatorio lo que cambia en cada trámite (la constancia fiscal y la factura del pago); se actualizan los
 -- documentos vencidos o que ya no estén vigentes, y los de estudios o experiencia que la persona quiera. Lo demás se carga sólo si la persona lo
 -- actualizó o si ya no está vigente (R46): si ya se le acreditó una vez, la Secretaría ya lo revisó. [pendiente] confirmar con Liber que
--- también aplica a identificación, CURP y domicilio, y qué pasa con quien viene de Kobo sin archivos.
+-- también aplica a identificación y domicilio, y qué pasa con quien viene de Kobo sin archivos.
 INSERT INTO apd.requisito_curso (tipo_acreditacion, modalidad, requisito, orden, obligatorio, nota) VALUES
   ('poda', 'nueva',      'identificacion_oficial',      1, true, ''),
-  ('poda', 'nueva',      'curp',                        2, true, ''),
   ('poda', 'nueva',      'comprobante_domicilio',       3, true, ''),
   ('poda', 'nueva',      'constancia_situacion_fiscal', 4, true, ''),
   ('poda', 'nueva',      'factura_pago',                5, true, ''),
   ('poda', 'renovacion', 'identificacion_oficial',      1, false, 'Sólo si cambió o ya no está vigente.'),
-  ('poda', 'renovacion', 'curp',                        2, false, 'Sólo si cambió o ya no está vigente.'),
   ('poda', 'renovacion', 'comprobante_domicilio',       3, false, 'Sólo si cambió o ya no está vigente.'),
   ('poda', 'renovacion', 'constancia_situacion_fiscal', 4, true,  ''),
   ('poda', 'renovacion', 'factura_pago',                5, true,  ''),
   ('poda', 'renovacion', 'poda_anterior',               6, true,  ''),
   ('dictaminador', 'nueva',      'identificacion_oficial',      1, true,  ''),
-  ('dictaminador', 'nueva',      'curp',                        2, true,  ''),
   ('dictaminador', 'nueva',      'comprobante_domicilio',       3, true,  ''),
   ('dictaminador', 'nueva',      'constancia_situacion_fiscal', 4, true,  ''),
   ('dictaminador', 'nueva',      'factura_pago',                5, true,  ''),
@@ -230,7 +227,6 @@ INSERT INTO apd.requisito_curso (tipo_acreditacion, modalidad, requisito, orden,
   ('dictaminador', 'nueva',      'curriculum_vitae',            8, true,  ''),
   ('dictaminador', 'nueva',      'comprobantes_experiencia',    9, true,  'Dos años con licenciatura titulada en Biología, Ingeniería Forestal, Ingeniería Agrónoma o carrera afín; cinco con carta de pasante, carrera técnica o disciplina afín.'),
   ('dictaminador', 'renovacion', 'identificacion_oficial',      1, false, 'Sólo si cambió o ya no está vigente.'),
-  ('dictaminador', 'renovacion', 'curp',                        2, false, 'Sólo si cambió o ya no está vigente.'),
   ('dictaminador', 'renovacion', 'comprobante_domicilio',       3, false, 'Sólo si cambió o ya no está vigente.'),
   ('dictaminador', 'renovacion', 'constancia_situacion_fiscal', 4, true,  ''),
   ('dictaminador', 'renovacion', 'factura_pago',                5, true,  ''),
@@ -301,10 +297,9 @@ INSERT INTO apd.carrera (nombre, grupo) VALUES
   ('Ciencias Forestales',              'afin');      -- posgrado afín (ejemplo de Liber, 2026-10-15)
 
 -- Cómo se nombra el archivo guardado de cada documento (decisión 2026-10-15, Liber): TIPO DE DOCUMENTO_NOMBRE
--- COMPLETO, p. ej. CURP_ANA EJEMPLO MUESTRA.pdf. Un requisito nuevo sin este dato usa su nombre en mayúsculas.
+-- COMPLETO, p. ej. IDENTIFICACION OFICIAL_ANA EJEMPLO MUESTRA.pdf. Un requisito nuevo sin este dato usa su nombre en mayúsculas.
 UPDATE apd.requisito SET nombre_archivo = v.nombre_archivo
   FROM (VALUES ('identificacion_oficial',      'IDENTIFICACION OFICIAL'),
-               ('curp',                        'CURP'),
                ('comprobante_domicilio',       'COMPROBANTE DE DOMICILIO'),
                ('constancia_situacion_fiscal', 'CONSTANCIA DE SITUACION FISCAL'),
                ('factura_pago',                'FACTURA'),
@@ -322,9 +317,8 @@ UPDATE apd.requisito SET formatos = ARRAY['application/pdf'] WHERE clave IN ('fa
 -- La constancia de situación fiscal sólo se pide a quien quiere factura con sus datos fiscales (decisión del 2026-12-11)
 UPDATE apd.requisito SET condicion = 'factura_con_datos' WHERE clave = 'constancia_situacion_fiscal';
 
--- Dónde se obtiene un documento (decisión 2026-10-15, Liber): la CURP se consulta y descarga en gob.mx.
-UPDATE apd.requisito SET enlace = 'https://www.gob.mx/curp/', enlace_texto = 'Consulta y descarga tu CURP en gob.mx'
- WHERE clave = 'curp';
+-- Dónde se obtiene un documento (decisión 2026-10-15, Liber). El enlace a gob.mx/curp queda sólo en «Crea tu cuenta»:
+-- la CURP ya no se carga como documento (P223).
 -- La constancia de situación fiscal se genera en el portal del SAT (decisión de Liber, 25/10/2026): para quien no la tiene.
 UPDATE apd.requisito SET enlace = 'https://www.gob.mx/sat/articulos/genera-tu-constancia-de-situacion-fiscal-csf',
        enlace_texto = 'Cómo generar tu constancia de situación fiscal en el SAT'

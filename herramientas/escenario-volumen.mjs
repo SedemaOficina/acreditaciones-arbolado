@@ -161,7 +161,7 @@ for (let i = 0; i < 4; i++) {
   const s = clona(base('validada_en_linea', 'poda', 'nueva'), { estado: 'validada_en_linea', tipo: 'poda', modalidad: 'nueva', o: null, enviada: dia(-15), desde: dia(-8), extra: { cita_en: en } });
   if (i === 3) {
     s.cita_en = dia(-1, '10:00');
-    s.cotejo_pausa = { desde: dia(-1, '10:20'), real: dia(-1, '10:20'), cita_en: s.cita_en, docs: ['curp'] };
+    s.cotejo_pausa = { desde: dia(-1, '10:20'), real: dia(-1, '10:20'), cita_en: s.cita_en, docs: ['comprobante_domicilio'] };
     d.cita.push({ creada_en: dia(-8), resultado: 'en_pausa', pausada_en: dia(-1, '10:20'), atendida_en: null, observacion: '', atendida_por: null, solicitud_id: s.id, programada_en: s.cita_en });
   } else {
     d.cita.push({ creada_en: dia(-8), resultado: 'pendiente', pausada_en: null, atendida_en: null, observacion: '', atendida_por: null, solicitud_id: s.id, programada_en: en });

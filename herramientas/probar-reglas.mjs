@@ -95,11 +95,11 @@ const CITA_SOL = `(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_line
 // Lo que pasó en una cita se registra su día (cita_futura): los casos que la atienden corren el día de la cita
 const DIA_CITA = '2026-12-15 10:30';
 const NO_SE_PRESENTO = `UPDATE apd.cita SET resultado = 'no_se_presento' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`;
-// La CURP no coincide y la persona la trae ese día: se marca el documento y la cita queda en pausa
-const PAUSA_CURP = `
-     UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Trae otra versión de la CURP.', revisado_por = 'prueba.automatica'
-      WHERE solicitud_id = ${CITA_SOL} AND requisito = 'curp' AND vigente;
-     UPDATE apd.cita SET resultado = 'en_pausa', observacion = 'CURP: trae otra versión.' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`;
+// El comprobante de domicilio no coincide y la persona lo trae ese día: se marca el documento y la cita queda en pausa
+const PAUSA_DOC = `
+     UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Trae un recibo de otro mes.', revisado_por = 'prueba.automatica'
+      WHERE solicitud_id = ${CITA_SOL} AND requisito = 'comprobante_domicilio' AND vigente;
+     UPDATE apd.cita SET resultado = 'en_pausa', observacion = 'Comprobante de domicilio: trae otro recibo.' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`;
 const COTEJO_PERSONA = `(SELECT solicitante_id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)`;
 // Una persona nueva sin fotografía, con una solicitud de poda nueva y todos sus documentos en línea
 const SIN_FOTO = `
@@ -280,20 +280,22 @@ const casos = [
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000032', '00000000-0000-4000-a000-000000000031', 'poda', 'nueva', 'preparatoria');
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
-     VALUES ('00000000-0000-4000-a000-000000000032', 'curp', 'prueba/curp', 'escaneo 0042 final.PDF', 'application/pdf', 1000, repeat('a', 64)),
+     VALUES ('00000000-0000-4000-a000-000000000032', 'comprobante_domicilio', 'prueba/domicilio', 'escaneo 0042 final.PDF', 'application/pdf', 1000, repeat('a', 64)),
             ('00000000-0000-4000-a000-000000000032', 'identificacion_oficial', 'prueba/ine', 'INE escaneada.pdf', 'application/pdf', 1000, repeat('a', 64));
      ${FOTO("'00000000-0000-4000-a000-000000000031'", 'image/png')}
      DO $$ BEGIN
-       ASSERT (SELECT nombre_archivo FROM apd.documento WHERE archivo_clave = 'prueba/curp') = 'CURP_MARIA JOSE PEÑA GUEMES.pdf';
+       ASSERT (SELECT nombre_archivo FROM apd.documento WHERE archivo_clave = 'prueba/domicilio') = 'COMPROBANTE DE DOMICILIO_MARIA JOSE PEÑA GUEMES.pdf';
        ASSERT (SELECT nombre_archivo FROM apd.documento WHERE archivo_clave = 'prueba/ine') = 'IDENTIFICACION OFICIAL_MARIA JOSE PEÑA GUEMES.pdf';
-       ASSERT (SELECT nombre_original FROM apd.documento WHERE archivo_clave = 'prueba/curp') = 'escaneo 0042 final.PDF';
+       ASSERT (SELECT nombre_original FROM apd.documento WHERE archivo_clave = 'prueba/domicilio') = 'escaneo 0042 final.PDF';
        ASSERT (SELECT nombre_archivo FROM apd.fotografia WHERE solicitante_id = '00000000-0000-4000-a000-000000000031') = 'FOTOGRAFIA_MARIA JOSE PEÑA GUEMES.png';
      END $$;`],
   ['Los documentos que carga la persona sólo se aceptan en PDF', { codigo: 'formato_no_admitido' }, null, `
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
-     VALUES (${BORRADOR}, 'curp', 'prueba/foto-curp', 'curp.jpg', 'image/jpeg', 1000, repeat('a', 64));`],
-  ['La CURP trae el enlace oficial para obtenerla', 'ok', null, `DO $$ BEGIN
-     ASSERT (SELECT enlace = 'https://www.gob.mx/curp/' FROM apd.requisito WHERE clave = 'curp'); END $$;`],
+     VALUES (${BORRADOR}, 'comprobante_domicilio', 'prueba/foto-domicilio', 'recibo.jpg', 'image/jpeg', 1000, repeat('a', 64));`],
+  // P223 (13/12/2026): la CURP no se carga como documento; basta con sus 18 caracteres, que ya están en la cuenta
+  ['Ningún curso pide el documento de la CURP', 'ok', null, `DO $$ BEGIN
+     ASSERT NOT EXISTS (SELECT 1 FROM apd.requisito WHERE clave = 'curp');
+     ASSERT NOT EXISTS (SELECT 1 FROM apd.requisito_curso WHERE requisito = 'curp'); END $$;`],
   ['La constancia de situación fiscal trae el enlace del SAT para generarla', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT enlace = 'https://www.gob.mx/sat/articulos/genera-tu-constancia-de-situacion-fiscal-csf' FROM apd.requisito WHERE clave = 'constancia_situacion_fiscal'); END $$;`],
   ['El nombre con que se guardó un archivo no se cambia', { sqlstate: '42501' }, null, `
@@ -396,28 +398,28 @@ const casos = [
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`],
   ['Pausar sin marcar qué documento no coincide se rechaza', { codigo: 'cotejo_sin_documento' }, DIA_CITA, `
-     UPDATE apd.cita SET resultado = 'en_pausa', observacion = 'La CURP no coincide.' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`],
+     UPDATE apd.cita SET resultado = 'en_pausa', observacion = 'El comprobante de domicilio no coincide.' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`],
   ['En pausa, la persona carga el mismo día el documento que no coincidió y el cotejo se retoma', 'ok', '2026-12-15 10:30', `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
-     ${PAUSA_CURP}
+     ${PAUSA_DOC}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
-     ${DOC_PEQUENO('(SELECT id FROM s)', 'curp')}
+     ${DOC_PEQUENO('(SELECT id FROM s)', 'comprobante_domicilio')}
      SELECT set_config('apd.usuario_tipo', 'personal', true);
-     UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'curp' AND vigente;
+     UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'comprobante_domicilio' AND vigente;
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'en_pausa';
-     DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.documento WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'curp') = 2;
+     DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.documento WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'comprobante_domicilio') = 2;
                   ASSERT (SELECT atendida_por = 'prueba.automatica' AND pausada_en IS NOT NULL FROM apd.cita WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'atendida'); END $$;`],
   ['En pausa, sólo se carga el documento que no coincidió', { codigo: 'carga_fuera_de_turno' }, '2026-12-15 10:30', `
-     ${PAUSA_CURP}
+     ${PAUSA_DOC}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      ${DOC_PEQUENO(CITA_SOL, 'identificacion_oficial')}`],
   ['La pausa no se retoma al día siguiente', { codigo: 'pausa_vencida' }, '2026-12-15 10:30', `
-     ${PAUSA_CURP}
+     ${PAUSA_DOC}
      SELECT set_config('apd.ahora_simulado', '2026-12-16 10:00:00-06', true);
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'en_pausa';`],
   ['Una pausa que no se retomó el día de la cita regresa con observaciones', 'ok', '2026-12-15 10:30', `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
-     ${PAUSA_CURP}
+     ${PAUSA_DOC}
      SELECT set_config('apd.ahora_simulado', '2026-12-16 08:00:00-06', true);
      -- también cierra la pausa vencida de los casos de prueba («pausa-vencida»)
      DO $$ BEGIN ASSERT apd.cerrar_pausas_vencidas() >= 1;
@@ -425,8 +427,8 @@ const casos = [
   ['Un documento que no coincide y no se trae hoy regresa con observaciones', 'ok', DIA_CITA, `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
      UPDATE apd.documento SET estado = 'con_observacion', observacion = 'El original tiene otra fecha.', revisado_por = 'prueba.automatica'
-      WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'curp' AND vigente;
-     UPDATE apd.cita SET resultado = 'con_observaciones', observacion = 'CURP: el original tiene otra fecha.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
+      WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'comprobante_domicilio' AND vigente;
+     UPDATE apd.cita SET resultado = 'con_observaciones', observacion = 'Comprobante de domicilio: el original tiene otra fecha.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
      DO $$ BEGIN ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT id FROM s)) = 'con_observaciones'; END $$;`],
   ['No era la persona: no se atiende y la cuenta queda bloqueada', 'ok', DIA_CITA, `
      CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
@@ -502,11 +504,11 @@ const casos = [
 
   // ── Documentos ──
   ['Un archivo de más de 5 MB se rechaza', { codigo: 'archivo_grande' }, null,
-     DOC_PEQUENO(BORRADOR, 'curp', 5242881)],
+     DOC_PEQUENO(BORRADOR, 'comprobante_domicilio', 5242881)],
   ['Un archivo de 5 MB exactos se acepta', 'ok', null,
-     DOC_PEQUENO(BORRADOR, 'curp', 5242880)],
+     DOC_PEQUENO(BORRADOR, 'comprobante_domicilio', 5242880)],
   ['No se cargan documentos en una solicitud enviada', { codigo: 'carga_fuera_de_turno' }, null,
-     DOC_PEQUENO(ENVIADA, 'curp')],
+     DOC_PEQUENO(ENVIADA, 'comprobante_domicilio')],
   ['La revisión de un documento registra quién la hizo', { codigo: 'revision_sin_responsable' }, null, `
      UPDATE apd.documento SET estado = 'aceptado' WHERE solicitud_id = ${ENVIADA} AND vigente;`],
 
@@ -1126,10 +1128,10 @@ const casos = [
   // ═══════════════ Correcciones de la auditoría del 19/10/2026 (bloque 2, base) ═══════════════
   // ── E2-04 · Cada decisión que cambia un trámite deja su renglón en la bitácora (las 11 acciones de r3/base-5) ──
   ['Bitácora · aceptar un documento en la revisión deja un renglón (E2-04)', 'ok', null, `${B0}
-     UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND requisito = 'curp' AND vigente;
+     UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND requisito = 'comprobante_domicilio' AND vigente;
      ${MAS(1, 'documento')}`],
   ['Bitácora · observar un documento deja un renglón (E2-04)', 'ok', null, `${B0}
-     UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Ilegible', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND requisito = 'curp' AND vigente;
+     UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Ilegible', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND requisito = 'comprobante_domicilio' AND vigente;
      ${MAS(1, 'documento')}`],
   ['Bitácora · corregir la asistencia de un día deja un renglón con el valor anterior (E2-04)', 'ok', '2026-12-09 10:00', `${B0}
      UPDATE apd.asistencia SET asistio = false, capturada_por = 'prueba.automatica' WHERE dia = 1 AND inscripcion_id = ${INS21};
@@ -1158,11 +1160,11 @@ const casos = [
   ['Bitácora · dar de baja una cuenta deja un renglón (E2-04)', 'ok', null, `${B0}
      UPDATE apd.solicitante SET estado = 'inactiva' WHERE id = (SELECT solicitante_id FROM apd.solicitud WHERE id = ${S44});
      ${MAS(1, 'estado')}`],
-  ['Bitácora · validar en línea deja un renglón por cada decisión: 4 documentos, la cita y el estado (E2-04)', 'ok', '2026-12-09 19:00', `${B0}
+  ['Bitácora · validar en línea deja un renglón por cada decisión: 3 documentos, la cita y el estado (E2-04)', 'ok', '2026-12-09 19:00', `${B0}
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND vigente;
      UPDATE apd.solicitud SET cita_en = '2026-12-16 10:00-06' WHERE id = ${S44};
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'validada', 'prueba.automatica');
-     ${MAS(6)}`],
+     ${MAS(5)}`],
 
   // ── D-13 y E2-06 · La bitácora la escriben sólo las reglas ──
   ['La cuenta del servicio no escribe renglones de bitácora directo (D-13)', { sqlstate: '42501' }, null, `
@@ -1221,7 +1223,7 @@ const casos = [
      END $$;`],
   ['También la cita en pausa, aunque cancele la persona (decisión 8)', 'ok', '2026-12-15 10:30', `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
-     ${PAUSA_CURP}
+     ${PAUSA_DOC}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Ya no puede asistir.' WHERE id = (SELECT id FROM s);
      DO $$ BEGIN ASSERT (SELECT resultado = 'cancelada' AND pausada_en IS NOT NULL FROM apd.cita
@@ -1353,8 +1355,8 @@ const casos = [
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'validada', 'prueba.automatica');
      INSERT INTO apd.revision (solicitud_id, resultado, observacion_general, revisor) VALUES (${S44}, 'con_observaciones', 'Otra revisión.', 'otra.revisora');`],
   ['Un documento ya decidido en esta vuelta no se vuelve a revisar (E2-01)', { codigo: 'revision_ya_registrada' }, null, `
-     INSERT INTO apd.revision (solicitud_id, resultado, observacion_general, revisor) VALUES (${S44}, 'con_observaciones', 'Corrige la CURP.', 'prueba.automatica');
-     UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'otra.revisora' WHERE solicitud_id = ${S44} AND requisito = 'curp' AND vigente;`],
+     INSERT INTO apd.revision (solicitud_id, resultado, observacion_general, revisor) VALUES (${S44}, 'con_observaciones', 'Corrige el comprobante de domicilio.', 'prueba.automatica');
+     UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'otra.revisora' WHERE solicitud_id = ${S44} AND requisito = 'comprobante_domicilio' AND vigente;`],
   ['Una solicitud que no está enviada no se revisa', { codigo: 'revision_fuera_de_turno' }, null, `
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${BORRADOR}, 'validada', 'prueba.automatica');`],
   ['Los documentos de una solicitud en espera de grupo ya no se revisan', { codigo: 'revision_fuera_de_turno' }, null, `
@@ -1428,13 +1430,13 @@ const casos = [
   ['Una cita sólo nace al asignarla a una solicitud validada', { codigo: 'cita_fuera_de_turno' }, null, `
      INSERT INTO apd.cita (solicitud_id, programada_en) VALUES (${S44}, '2026-12-16 10:00-06');`],
   ['Una cita en pausa no regresa a «Por atender»', { codigo: 'cita_transicion' }, '2026-12-15 10:30', `
-     ${PAUSA_CURP}
+     ${PAUSA_DOC}
      UPDATE apd.cita SET resultado = 'pendiente' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'en_pausa';`],
   ['Con un documento que no coincidió no se concluye el cotejo', { codigo: 'documentos_sin_cotejar' }, '2026-12-15 10:30', `
      CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = (SELECT solicitante_id FROM s) AND vigente AND estado = 'pendiente';
      UPDATE apd.documento SET estado = 'con_observacion', observacion = 'No coincide.', revisado_por = 'prueba.automatica'
-      WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'curp' AND vigente;
+      WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'comprobante_domicilio' AND vigente;
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
      UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);`],
   ['Sólo con una inscripción activa la solicitud queda con grupo', { codigo: 'sin_inscripcion' }, null, `
@@ -2251,9 +2253,9 @@ const casos = [
      UPDATE apd.solicitud SET estado = 'concluida_sin_atender', motivo_cierre = 'Se agotaron las oportunidades de corrección' WHERE id = ${PODA_ENVIADA};`],
   ['Oportunidades: el cotejo que regresa la solicitud con observaciones no cuenta como oportunidad', 'ok', DIA_CITA, `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id, apd.correcciones_usadas(${CITA_SOL}) AS n;
-     UPDATE apd.documento SET estado = 'con_observacion', observacion = 'La CURP original no coincide con la cargada.', revisado_por = 'prueba.automatica'
-      WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'curp' AND vigente;
-     UPDATE apd.cita SET resultado = 'con_observaciones', observacion = 'CURP: no coincide.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
+     UPDATE apd.documento SET estado = 'con_observacion', observacion = 'El comprobante de domicilio original no coincide con el cargado.', revisado_por = 'prueba.automatica'
+      WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'comprobante_domicilio' AND vigente;
+     UPDATE apd.cita SET resultado = 'con_observaciones', observacion = 'Comprobante de domicilio: no coincide.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
      DO $$ BEGIN
        ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT id FROM s)) = 'con_observaciones';
        ASSERT apd.correcciones_usadas((SELECT id FROM s)) = (SELECT n FROM s);
