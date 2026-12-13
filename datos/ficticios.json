@@ -7926,7 +7926,7 @@
     "application/pdf"
    ],
    "condicion": "factura_con_datos",
-   "descripcion": "Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para tu factura del pago. [pendiente P196: cuántos días de antigüedad se aceptan]",
+   "descripcion": "Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para la factura del pago. [pendiente P196: cuántos días de antigüedad se aceptan]",
    "enlace_texto": "Cómo generar tu constancia de situación fiscal en el SAT",
    "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL"
   },

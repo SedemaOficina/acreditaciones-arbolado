@@ -369,6 +369,20 @@
         <div class="aviso-texto"><strong class="aviso-titulo">Lo que debes corregir</strong><ul class="lista-obs" data-observaciones-lista></ul><p data-observaciones-nota></p></div>
       </div>
       <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
+      <!-- La factura siempre se emite: con los datos fiscales de la persona o a público en general. La constancia de situación
+           fiscal se pide sólo en el primer caso (entrevista con facturación, decisión de Liber del 11/12/2026); su campo, más
+           abajo, lleva data-si="factura_datos=si". -->
+      <h3 class="titulo-bloque">Tu factura</h3>
+      <fieldset class="grupo" data-campo="factura_datos" data-requerido data-uso="Saber si la factura del pago se emite con los datos fiscales de la persona, que entonces carga su constancia de situación fiscal, o a público en general.">
+        <legend class="etiqueta">¿Quieres tu factura con tus datos fiscales?</legend>
+        <p class="ayuda">La Secretaría siempre te da factura de tu pago. Si la necesitas a tu nombre, carga tu constancia de situación fiscal; si no, sale a público en general.</p>
+        <!-- autocomplete off: es una respuesta del trámite; el navegador no tiene nada que proponer. -->
+        <div class="opciones-lista">
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="factura_datos" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, a mi nombre</span><span class="opcion-desc">Te pediremos tu constancia de situación fiscal.</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="factura_datos" autocomplete="off" value="no"><span><span class="opcion-nombre">No, a público en general</span></span></label>
+        </div>
+      </fieldset>
+      <h3 class="titulo-bloque">Tus documentos</h3>
         <!-- documentos:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
         <div data-si="tramite=poda_nueva">
           <div class="campo" data-campo="doc_poda_nueva_identificacion_oficial" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="IDENTIFICACION OFICIAL"
@@ -416,7 +430,7 @@
               <ul class="lista-arch"></ul>
             </div>
           </div>
-          <div class="campo" data-campo="doc_poda_nueva_constancia_situacion_fiscal" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CONSTANCIA DE SITUACION FISCAL"
+          <div class="campo" data-campo="doc_poda_nueva_constancia_situacion_fiscal" data-si="factura_datos=si" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CONSTANCIA DE SITUACION FISCAL"
                data-uso="Comprobar el requisito «Constancia de situación fiscal» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-doc_poda_nueva_constancia_situacion_fiscal">Constancia de situación fiscal</span>
             <p class="ayuda" id="ay-doc_poda_nueva_constancia_situacion_fiscal">Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para la factura del pago. <a href="https://www.gob.mx/sat/articulos/genera-tu-constancia-de-situacion-fiscal-csf" target="_blank" rel="noopener">Cómo generar tu constancia de situación fiscal en el SAT<span class="solo-lector"> (se abre en otra pestaña)</span></a>.</p>
@@ -478,7 +492,7 @@
               <ul class="lista-arch"></ul>
             </div>
           </div>
-          <div class="campo" data-campo="doc_poda_renovacion_constancia_situacion_fiscal" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CONSTANCIA DE SITUACION FISCAL"
+          <div class="campo" data-campo="doc_poda_renovacion_constancia_situacion_fiscal" data-si="factura_datos=si" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CONSTANCIA DE SITUACION FISCAL"
                data-uso="Comprobar el requisito «Constancia de situación fiscal» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-doc_poda_renovacion_constancia_situacion_fiscal">Constancia de situación fiscal</span>
             <p class="ayuda" id="ay-doc_poda_renovacion_constancia_situacion_fiscal">Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para la factura del pago. <a href="https://www.gob.mx/sat/articulos/genera-tu-constancia-de-situacion-fiscal-csf" target="_blank" rel="noopener">Cómo generar tu constancia de situación fiscal en el SAT<span class="solo-lector"> (se abre en otra pestaña)</span></a>.</p>
@@ -540,7 +554,7 @@
               <ul class="lista-arch"></ul>
             </div>
           </div>
-          <div class="campo" data-campo="doc_dictaminador_nueva_constancia_situacion_fiscal" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CONSTANCIA DE SITUACION FISCAL"
+          <div class="campo" data-campo="doc_dictaminador_nueva_constancia_situacion_fiscal" data-si="factura_datos=si" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CONSTANCIA DE SITUACION FISCAL"
                data-uso="Comprobar el requisito «Constancia de situación fiscal» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-doc_dictaminador_nueva_constancia_situacion_fiscal">Constancia de situación fiscal</span>
             <p class="ayuda" id="ay-doc_dictaminador_nueva_constancia_situacion_fiscal">Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para la factura del pago. <a href="https://www.gob.mx/sat/articulos/genera-tu-constancia-de-situacion-fiscal-csf" target="_blank" rel="noopener">Cómo generar tu constancia de situación fiscal en el SAT<span class="solo-lector"> (se abre en otra pestaña)</span></a>.</p>
@@ -647,7 +661,7 @@
               <ul class="lista-arch"></ul>
             </div>
           </div>
-          <div class="campo" data-campo="doc_dictaminador_renovacion_constancia_situacion_fiscal" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CONSTANCIA DE SITUACION FISCAL"
+          <div class="campo" data-campo="doc_dictaminador_renovacion_constancia_situacion_fiscal" data-si="factura_datos=si" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CONSTANCIA DE SITUACION FISCAL"
                data-uso="Comprobar el requisito «Constancia de situación fiscal» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-doc_dictaminador_renovacion_constancia_situacion_fiscal">Constancia de situación fiscal</span>
             <p class="ayuda" id="ay-doc_dictaminador_renovacion_constancia_situacion_fiscal">Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para la factura del pago. <a href="https://www.gob.mx/sat/articulos/genera-tu-constancia-de-situacion-fiscal-csf" target="_blank" rel="noopener">Cómo generar tu constancia de situación fiscal en el SAT<span class="solo-lector"> (se abre en otra pestaña)</span></a>.</p>

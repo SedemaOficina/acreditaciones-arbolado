@@ -154,7 +154,9 @@ for (const [tipo, modalidad] of cursos) {
     const r = requisito[rc.requisito];
     const nombre = `doc_${tipo}_${modalidad}_${rc.requisito}`;
     const nota = limpia(rc.nota) ? ` ${limpia(rc.nota)}` : '';
-    return `          <div class="campo" data-campo="${nombre}"${rc.obligatorio ? ' data-requerido' : ''} data-max="1" data-extensiones="${extensionesDe(r)}" data-mb="5" data-nombre-archivo="${esc(r.nombre_archivo || limpia(r.nombre).toUpperCase())}"
+    // La constancia de situación fiscal sólo a quien pide factura con sus datos (requisito.condicion, decisión 2026-12-11)
+    const si = r.condicion === 'factura_con_datos' ? ' data-si="factura_datos=si"' : '';
+    return `          <div class="campo" data-campo="${nombre}"${si}${rc.obligatorio ? ' data-requerido' : ''} data-max="1" data-extensiones="${extensionesDe(r)}" data-mb="5" data-nombre-archivo="${esc(r.nombre_archivo || limpia(r.nombre).toUpperCase())}"
                data-uso="Comprobar el requisito «${esc(r.nombre)}» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-${nombre}">${esc(r.nombre)}${rc.obligatorio ? '' : ' (si aplica)'}</span>
             <p class="ayuda" id="ay-${nombre}">${esc(limpia(r.descripcion))}${esc(nota)}${enlaceDe(r)}</p>

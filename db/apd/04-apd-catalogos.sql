@@ -91,7 +91,7 @@ INSERT INTO apd.requisito (clave, nombre, descripcion, forma, momento) VALUES
   -- 2026-12-11): sin ella, la factura sale a público en general. Cuántos días de antigüedad se aceptan está pendiente (P196): mientras, «del mes en
   -- curso», sin número en la base.
   ('constancia_situacion_fiscal', 'Constancia de situación fiscal',
-   'Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para tu factura del pago. [pendiente P196: cuántos días de antigüedad se aceptan]', 'documento', 'en_linea'),
+   'Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para la factura del pago. [pendiente P196: cuántos días de antigüedad se aceptan]', 'documento', 'en_linea'),
   ('factura_pago', 'Factura del pago de derechos',
    'La emite la Secretaría en la cita presencial, después de verificar el pago. Su personal carga el PDF y captura RFC, nombre o razón social y folio fiscal. Sin factura no se asigna curso. Concepto y monto del derecho conforme a la Gaceta Oficial [pendiente].', 'documento', 'cotejo'),
   ('poda_anterior', 'Acreditación de poda y derribo a renovar',

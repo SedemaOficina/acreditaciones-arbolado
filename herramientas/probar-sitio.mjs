@@ -215,9 +215,26 @@ async function siguiente(page) {
   if (sinAdscripcion) await page.check('input[name="adscrito"][value="no"]', { force: true });
   // Los estudios se preguntan en poda y en dictaminador; donde la prueba no los revisa, preparatoria
   if (await page.isVisible(`${pasoVisible} #nivel_estudios`) && !(await page.inputValue('#nivel_estudios'))) await page.selectOption('#nivel_estudios', 'preparatoria');
+  // La factura (decisión 2026-12-11): donde la prueba no la revisa, «a su nombre», con la constancia si aún no la cargó
+  if (await page.$(`${pasoVisible} [data-campo="factura_datos"]:not(:has(input:checked))`)) {
+    await page.check('input[name="factura_datos"][value="si"]', { force: true });
+    for (const c of await page.$$(`${pasoVisible} [data-campo$="_constancia_situacion_fiscal"]`)) {
+      if (await c.isVisible() && !(await c.$('.lista-arch li'))) {
+        await (await c.$('[data-archivos] > input[type="file"]')).setInputFiles(PDF);
+        await c.waitForSelector('.lista-arch li');
+      }
+    }
+  }
   await page.click(`${pasoVisible} [data-accion="siguiente"]`);
 }
+// Factura con sus datos fiscales (decisión 2026-12-11): si la pregunta está a la vista y sin responder, contesta «Sí», que pide
+// la constancia, como hasta ahora
+async function respondeFactura(page, valor = 'si') {
+  const sinResponder = await page.$$eval(`${pasoVisible} input[name="factura_datos"]`, (els) => els.length > 0 && els[0].offsetParent !== null && !els.some((e) => e.checked));
+  if (sinResponder) await page.check(`input[name="factura_datos"][value="${valor}"]`, { force: true });
+}
 async function cargaObligatorios(page) {
+  await respondeFactura(page);
   const nombres = await page.$$eval(`${pasoVisible} [data-campo^="doc_"][data-requerido]`, (els) => els.filter((e) => e.offsetParent !== null).map((e) => e.dataset.campo));
   for (const n of nombres) {
     await page.setInputFiles(`[data-campo="${n}"] [data-archivos] > input[type="file"]`, PDF);
@@ -437,6 +454,15 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(await page.getAttribute('[data-campo="doc_poda_nueva_curp"]', 'data-extensiones') === 'pdf', t('documentos: sólo se aceptan en PDF'));
   await page.setInputFiles('[data-campo="doc_poda_nueva_curp"] [data-archivos] > input[type="file"]', FOTO);
   comprueba(await page.locator('[data-campo="doc_poda_nueva_curp"] [data-rechazos] *').count() > 0, t('documentos: una imagen se rechaza con su motivo'));
+  // La factura siempre se emite; la constancia sólo si la pide a su nombre (decisión de Liber del 11/12/2026)
+  const csfCampo = '[data-campo="doc_poda_nueva_constancia_situacion_fiscal"]';
+  comprueba(await page.isVisible('[data-campo="factura_datos"]') && !(await page.isVisible(csfCampo)),
+    t('factura: pregunta si la quiere con sus datos fiscales; la constancia no se pide antes de responder'));
+  await page.check('input[name="factura_datos"][value="no"]', { force: true });
+  comprueba(!(await page.isVisible(csfCampo)), t('factura: a público en general no pide la constancia de situación fiscal'));
+  await page.check('input[name="factura_datos"][value="si"]', { force: true });
+  comprueba(await page.isVisible(csfCampo) && !/si aplica/.test(await page.textContent(`${csfCampo} .etiqueta`)),
+    t('factura: a su nombre pide la constancia, como obligatoria'));
   const n = await cargaObligatorios(page);
   comprueba(!/Se guardará como|renombrar/.test(await page.textContent(pasoVisible)), t('documentos: no avisa del renombrado al cargar (lo hace el sistema)'));
   comprueba(n === 4, t(`solicitud poda nueva: ${n} documentos obligatorios`));
@@ -1004,6 +1030,7 @@ async function recorridoGuardado(navegador) {
   await page.selectOption('#nivel_estudios', 'tecnica');
   await page.fill('#carrera_tecnica', 'Técnico en jardinería');
   await siguiente(page);
+  await respondeFactura(page);
   const campos = await page.$$eval(`${pasoVisible} [data-campo^="doc_"][data-requerido]`, (els) => els.filter((e) => e.offsetParent !== null).map((e) => e.dataset.campo));
   for (const n of campos) {
     await page.setInputFiles(`[data-campo="${n}"] [data-archivos] > input[type="file"]`, real);
