@@ -175,10 +175,11 @@
         const problema = APD.problemaDeValor(datos, p, valor);
         if (problema) return falla('valor', problema);
         return guardaYComprueba({ tipo: 'parametro', clave: p.clave, valor, motivo: String(d.motivo || '').trim(), fundamento: String(d.fundamento || '').trim() },
-          (x) => APD.parametroTexto(x, p.clave) === valor, `el cambio de «${p.nombre}»`).then(() => p.clave);
+          (x) => APD.parametroTexto(x, p.clave) === valor, `el cambio de «${p.nombre}»`).then(() => ({ clave: p.clave }));
       },
       alFallar(e) { APD.muestraRechazo(e, form); },
-      alEnviar(clave) { location.href = `configuracion.html?${perfil !== 'administracion' ? `perfil=${perfil}&` : ''}hecho=parametro&clave=${encodeURIComponent(clave)}`; }
+      // Estándar 1.8.0 (B5-05): alEnviar recibe un objeto; un texto llegaría como {}
+      alEnviar(r) { location.href = `configuracion.html?${perfil !== 'administracion' ? `perfil=${perfil}&` : ''}hecho=parametro&clave=${encodeURIComponent(r.clave)}`; }
     });
 
     /* Agregar, desactivar o volver a marcar un día inhábil (administración) */
@@ -228,10 +229,10 @@
         const ya = (datos.dia_inhabil || []).find((x) => String(x.fecha).slice(0, 10) === iso);
         if (ya && ya.activo !== false) return falla('fecha', 'Ese día ya es inhábil.');
         return guardaYComprueba({ tipo: 'dia_inhabil', fecha: iso, activo: true, motivo: String(d.motivo_dia || '').trim(), fundamento: String(d.fundamento_dia || '').trim() },
-          (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === iso && y.activo !== false), `el día ${fechaCorta(iso)}`).then(() => iso);
+          (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === iso && y.activo !== false), `el día ${fechaCorta(iso)}`).then(() => ({ iso }));
       },
       alFallar(e) { APD.muestraRechazo(e, formDia); },
-      alEnviar(iso) { vuelveDia('inhabil', iso); }
+      alEnviar(r) { vuelveDia('inhabil', r.iso); }
     });
   }).catch(() => {
     $('[data-cuenta]').textContent = 'No se pudo cargar la configuración. Intente de nuevo más tarde.';

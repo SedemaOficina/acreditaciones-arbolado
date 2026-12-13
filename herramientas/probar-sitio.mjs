@@ -8431,7 +8431,8 @@ async function escritorioB(navegador) {
     // dice «Terminó el 09/10/2026 · falta cerrarlo» en lugar de «En curso · día 5 de 5» (antes 5.675, 5.224 y 5.161)
     // 5.70 → 5.73 (configuración, 13/12/2026): la semana elegida da el lugar del examen completo (parámetro examen_lugar),
     // no sólo «en el PILARES»: un renglón más en teléfono
-    ['grupos · 2 La semana', 'grupos.html?curso=poda-nueva&paso=2', '#paso-semana:not([hidden]) .arm-semana', PANEL, 5.73],
+    // 5.73 → 5.75 (13/12/2026): el lugar del examen completo (configuración) más los estilos del estándar 1.8.0
+    ['grupos · 2 La semana', 'grupos.html?curso=poda-nueva&paso=2', '#paso-semana:not([hidden]) .arm-semana', PANEL, 5.75],
     ['grupos · 3 Quiénes van', 'grupos.html?curso=poda-nueva&paso=3', '#paso-personas:not([hidden]) .plan-persona', [...PANEL, '[data-panel-cupo]'], 5.29],
     ['grupos · 4 Confirmar', 'grupos.html?curso=poda-nueva&paso=4', '#paso-confirmar:not([hidden]) [data-resumen] .datos', [...PANEL, '[data-panel-cupo]'], 5.21]
   ];
@@ -9822,8 +9823,8 @@ async function configuracionBloque3(navegador) {
         menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => a.textContent.trim()),
         actual: document.querySelector('[data-sesion-personal] a[aria-current="page"]')?.textContent.trim()
       }));
-      comprueba(vista.temas.length === 8 && vista.cambiar === 32 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
-        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 32 valores; los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
+      comprueba(vista.temas.length === 8 && vista.cambiar === 33 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
+        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 33 valores (con el RFC emisor de la factura); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
       if (process.env.AXE) {
         // Por el protocolo del navegador (la política de contenido no deja scripts en línea), las reglas de «accesibilidad»
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));

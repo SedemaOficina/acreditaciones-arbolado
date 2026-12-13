@@ -2125,3 +2125,21 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - **Respuestas de Liber a las fichas (13/12):** el RFC emisor se compara con el parámetro nuevo `factura_rfc_emisor`
   (`factura_emisor`; vacío no se revisa, hasta que Finanzas confirme el RFC), también en el espejo `APD.reglaFactura`;
   la credencial repuesta lleva XML en el bloque 3; el RFC distinto de la constancia sólo avisa. `probar-reglas` 470/470.
+
+## 2026-12-13 · Bloque 122 · Integración: se unen #29, #34, #35, #36, #37, #38, #40 y #41
+
+- Liber (13/12, «puedes unir lo que falta» y «publica también»). Se unieron en este orden: #29, #34, #35 a #40 (bloques 2 a
+  4 de configuración), #37, #41 y #36. El #39 (mundo de prueba al 9/12) queda para después: mueve todas las fechas 8
+  semanas y debe volver a aplicarse sobre las pruebas nuevas de configuración y facturación.
+- Numeración de la bitácora: los bloques que chocaban se renumeraron. Pantallas encimadas, de 110 a 119; mundo de prueba,
+  de 114 a 120 (cuando se una); estándar 1.8.0, de 116 a 121.
+- Ajustes de la unión:
+  - `factura_rfc_emisor` (facturación) queda en el nivel A de la configuración, apartado del cotejo, con una forma nueva,
+    `rfc_opcional` (vacío, no se revisa el emisor; si no, un RFC válido), en la base, la versión de prueba y la pantalla;
+  - la tabla `apd.factura` nace sin `es_ficticio` (D1-06);
+  - las pruebas del RFC emisor cambian el parámetro como la administración, con motivo;
+  - la pantalla «Configuración» responde a `alEnviar` con un objeto (la 1.8.0 convierte un texto en `{}`, B5-05), igual que
+    el acta de reposición del bloque 121;
+  - las medidas de «Grupos · 2» (5.75 pantallas) y los 33 valores que cambia la administración.
+- Pruebas: base 508/508 y 30/30, vaciado bien, sitio completo (3,119 más las partes corregidas), examen 180, volumen 136,
+  revelado 71, lector, esquemas y lint en verde.
