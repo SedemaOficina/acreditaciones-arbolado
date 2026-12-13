@@ -156,9 +156,13 @@ REGLA_GRUPOS="SELECT NOT EXISTS (SELECT 1 FROM apd.grupo g WHERE (g.estado IN ('
 MIRA_GRUPOS="SELECT string_agg(g.folio || ':' || g.estado || ':' || (SELECT count(*) FROM apd.inscripcion i WHERE i.grupo_id = g.id AND i.activa) || '/' || g.cupo_minimo || '-' || g.cupo_maximo, ' ' ORDER BY g.folio) FROM apd.grupo g"
 echo "== 2 · Grupos"
 # Cupo máximo: un grupo de poda renovación con cupo 1 a 2 (se baja el cupo del curso sólo para crearlo) y una persona
-CUPO2="UPDATE apd.curso SET cupo_minimo = 1, cupo_maximo = 2 WHERE tipo_acreditacion = 'poda' AND modalidad = 'renovacion';
+# Los cupos de un curso los cambia la administración con motivo y fundamento (configuración, bloque 5)
+CUPO2="SELECT set_config('apd.usuario_tipo', 'personal', true), set_config('apd.perfil', 'administracion', true),
+         set_config('apd.motivo', 'Prueba de concurrencia', true), set_config('apd.fundamento', 'Acuerdo de prueba', true);
+  UPDATE apd.curso SET cupo_minimo = 1, cupo_maximo = 2 WHERE tipo_acreditacion = 'poda' AND modalidad = 'renovacion';
   INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-d000-000000000001', 'poda', 'renovacion', 'combinado');
   UPDATE apd.curso SET cupo_minimo = 5, cupo_maximo = 25 WHERE tipo_acreditacion = 'poda' AND modalidad = 'renovacion';
+  SELECT set_config('apd.perfil', '', true);
   INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES ($(S 00011), '00000000-0000-4000-d000-000000000001');"
 GC="'00000000-0000-4000-d000-000000000001'"
 nueva; prepara "$F2" "$CUPO2"

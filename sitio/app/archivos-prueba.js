@@ -178,7 +178,8 @@
     const eventos = eventosConfiguracion().filter((e) => esObjeto(e) && conTexto(e, 'tipo') && conTexto(e, 'en'));
     const historial = [];
     if (!eventos.length) return Object.assign({}, datos, { configuracion_historial: historial });
-    const d = Object.assign({}, datos, { parametro: (datos.parametro || []).map((p) => Object.assign({}, p)), dia_inhabil: (datos.dia_inhabil || []).map((x) => Object.assign({}, x)) });
+    const d = Object.assign({}, datos, { parametro: (datos.parametro || []).map((p) => Object.assign({}, p)), dia_inhabil: (datos.dia_inhabil || []).map((x) => Object.assign({}, x)),
+      curso: (datos.curso || []).map((c) => Object.assign({}, c)) });
     const APDg = global.APD;
     for (const e of eventos) {
       const motivo = String(e.motivo || '').trim();
@@ -189,6 +190,16 @@
         if (!p || p.valor === valor || APDg.puedeCambiar(p, e.perfil) || !motivo || (p.nivel === 'B' && !fundamento) || APDg.problemaDeValor(d, p, valor)) continue;
         historial.push({ entidad: 'parametro', id: p.clave, antes: p.valor, despues: valor, motivo, fundamento, por: e.por || '', en: e.en });
         Object.assign(p, { valor, actualizado_en: e.en, actualizado_por: e.por || '' });
+      } else if (e.tipo === 'curso_cupo') {
+        // Los cupos de un curso (bloque 5, nivel B), como apd.curso_cambio y curso_cupo_ck: administración, motivo,
+        // fundamento y 1 ≤ mínimo ≤ máximo. Los grupos ya creados conservan su cupo (lo copiaron al crearse)
+        const c = d.curso.find((x) => x.tipo_acreditacion === e.tipo_acreditacion && x.modalidad === e.modalidad);
+        const min = Number(e.cupo_minimo);
+        const max = Number(e.cupo_maximo);
+        if (!c || e.perfil !== 'administracion' || !motivo || !fundamento || !Number.isInteger(min) || !Number.isInteger(max) || min < 1 || min > max || max > 999) continue;
+        if (c.cupo_minimo === min && c.cupo_maximo === max) continue;
+        historial.push({ entidad: 'curso', id: `${c.tipo_acreditacion}/${c.modalidad}`, antes: `${c.cupo_minimo}-${c.cupo_maximo}`, despues: `${min}-${max}`, motivo, fundamento, por: e.por || '', en: e.en });
+        Object.assign(c, { cupo_minimo: min, cupo_maximo: max, actualizado_en: e.en });
       } else if (e.tipo === 'dia_inhabil') {
         const f = String(e.fecha || '');
         const dia = new Date(`${f}T12:00:00Z`).getUTCDay();

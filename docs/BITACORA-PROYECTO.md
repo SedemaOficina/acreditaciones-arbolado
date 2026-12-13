@@ -2144,6 +2144,28 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Pruebas: base 508/508 y 30/30, vaciado bien, sitio completo (3,119 más las partes corregidas), examen 180, volumen 136,
   revelado 71, lector, esquemas y lint en verde.
 
+## 2026-12-13 · Bloque 123 · Configuración, bloque 5: cupos de cada curso y preguntas y minutos del examen
+
+- Liber eligió en tarjeta «Sí, en un bloque 5» y confirmó «Sí, nivel C cerrado»; dejó pendiente la prórroga de la corrección (P222).
+- **Base:** `apd.curso_cambio` pide, para cambiar `cupo_minimo` o `cupo_maximo`, perfil de administración
+  (`cupo_curso_sin_permiso`), motivo (`cupo_curso_sin_motivo`) y fundamento (`cupo_curso_sin_fundamento`); la bitácora
+  `cambio_curso` los guarda. Cuatro parámetros del nivel B en el apartado del examen: preguntas y minutos de poda y de
+  dictaminador (10 y 60, de prueba); `apd.parametro_cambio` exige al menos 1 pregunta y de 10 a 240 minutos.
+- **Pantalla:** «Configuración» suma «Cupos de cada curso» (los cuatro cursos con su cupo e historial; «Cambiar» sólo para
+  administración, con mínimo, máximo, motivo y fundamento) y el apartado «Examen» muestra preguntas y minutos.
+  `APD.examenDe(datos, tipo)` los lee; el pase de lista genera el código con ellos (`examen-grupo.js`,
+  `examen-servidor.js`) y «Aplicar el examen» los muestra. En la prueba no pasan de las 10 preguntas del banco ficticio.
+- **Pruebas:** `probar-reglas` 519 (casos de cupos y examen); concurrencia 30 (el escenario de cupo cambia el curso como
+  administración); `probar-esquemas` con `config-cupo-curso`; `probar-sitio` con `SOLO=configuracion5`; la administración
+  cambia 37 valores.
+- **Quien firma la credencial:** `credencial_firmante_nombre` y `credencial_firmante_cargo` (nivel B, «[pendiente]»);
+  `APD.firmante(datos)` da { nombre, cargo } o null mientras falten. Los lee la pantalla de emitir la credencial (P203,
+  otro hilo). La NADF-001, num. 5.5 f), pide a la persona titular de la Secretaría: si firma otra, citar el acuerdo
+  delegatorio. Las cuentas del personal siguen en el acceso del SIA (P27). «Configuración», en «Sede e informes», dice
+  con quién sale firmada la credencial o que falta el nombre o el cargo.
+- **Fuera:** duración, asistencia y calificación mínima de cada curso siguen sin pantalla (se cambian en la base con
+  bitácora, sin pedir perfil ni motivo): proponerlas como nivel B si Liber lo quiere.
+
 ## 2026-12-13 · Bloque 124 · «Grupos» sólo ofrece el curso del trámite (PR #42)
 
 - Reporte de Liber (13/12): en el paso 7 del recorrido («Arma un grupo con ella»), «Grupos» ofrecía los cuatro cursos

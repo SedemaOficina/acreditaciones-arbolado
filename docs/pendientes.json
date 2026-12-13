@@ -971,6 +971,14 @@
       "desde": "2026-12-13",
       "titulo": "Hallazgo del estándar 1.8.0: al recargar con borrador, «Atrás» del navegador repite un paso",
       "recomendacion": "El módulo de pasos 1.8.0, al iniciar, reescribe la entrada del historial con el primer paso aunque la página se recargó en otro, y al recuperar el borrador abre el paso con una entrada nueva (al descartar, las entradas de antes siguen ahí). Resultado: un «Atrás» no cambia nada (Documentos → Trámite → Trámite; continuidad B6-03). Rodeo en app/solicitud.js (rodeaHistorialDelBorrador): lee la entrada antes de que el estándar la reescriba; al recuperar, la entrada nueva sustituye a la recargada, y al descartar regresa a la primera entrada del formulario. Propuesta para el estándar: al iniciar, conservar el paso de la entrada recargada (history.state.formkitPaso) y, al restaurar, abrir el paso sin agregar entrada."
+    },
+    {
+      "id": "P222",
+      "grupo": "direccion",
+      "bloquea": "no",
+      "desde": "2026-12-13",
+      "titulo": "Prórroga del plazo para corregir observaciones: falta que el sistema cierre sola la solicitud vencida",
+      "recomendacion": "Decisión de Liber (tarjeta del 13/12/2026: «Dejarla pendiente»). Hoy el plazo de dias_habiles_correccion sólo se avisa a la persona («Mis trámites» dice hasta cuándo): ninguna tarea cierra la solicitud al vencer, así que no hay qué prorrogar. Primero, con la Dirección, decidir si la solicitud vencida se cierra sola (y con qué aviso); después, la prórroga para un caso, con motivo y bitácora, como los ajustes del bloque 4 de configuración."
     }
   ],
   "resueltos": [
