@@ -2266,7 +2266,7 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
   antes. Los otros tres no pueden empezar con una persona recién creada (dictaminador pide dos años de poda; renovar pide
   una acreditación): el recorrido toma una persona ficticia que ya cumple. Si alguna puede iniciar la solicitud, empieza en
   «Entra a tu cuenta» (CURP y contraseña de prueba); si no, la que va más atrás en un trámite de ese curso (en revisión,
-  con cita o en espera de curso), desde ese paso, sin «Volver al paso anterior» antes de él. Con los datos al 14/10:
+  con cita o en espera de curso), desde ese paso, sin «Volver al paso anterior» antes de él. Con los datos de prueba (al 9/12/2026):
   poda renovación y dictaminador nueva desde el paso 1; dictaminador renovación desde el paso 7.
 - Cada paso dice el curso: el aviso al empezar, «Envía tu solicitud» (abre la solicitud con la acreditación elegida),
   «Grupos» (sólo ese curso) y el cierre. Un curso de un día (renovación) no pide asistencia antes del examen.
