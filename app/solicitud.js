@@ -372,6 +372,28 @@
      Desde el estándar 1.8.0 lo hace el módulo de pasos (1.6.2, C4-05): cada paso deja su entrada en el historial y, con
      el acuse a la vista, «Atrás» sale de la página. Aquí sólo se abre un paso al cargar sin agregar entrada: la de la
      página dice ese paso. */
+  /* Falla del estándar 1.8.0, registrada como P221 (continuidad B6-03): al recargar, el módulo de pasos reescribe la
+     entrada del historial con el paso 1 y conserva su número; al recuperar el borrador abre el paso con una entrada
+     NUEVA, y al descartarlo deja atrás las entradas de antes. Cada «Atrás» ya no cambiaba nada una vez (Documentos →
+     Trámite → Trámite). Mientras el estándar lo corrige: se lee la entrada antes de que el estándar la reescriba (este
+     archivo corre antes de DOMContentLoaded); al recuperar, la entrada nueva sustituye a la recargada, y al descartar se
+     regresa a la primera entrada del formulario, que es su primer paso. */
+  const entradaAlCargar = ((st) => (st && st.formkitForm === form.id && Number.isInteger(st.formkitEntrada) ? st.formkitEntrada : 0))(history.state);
+  function rodeaHistorialDelBorrador(franjaDelBorrador) {
+    if (!franjaDelBorrador || entradaAlCargar < 1) return;
+    let pendiente = true;
+    franjaDelBorrador.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-borrador="recuperar"], [data-borrador="descartar-si"]');
+      if (!a || !pendiente) return;
+      pendiente = false;
+      if (a.dataset.borrador === 'recuperar') {
+        const push = history.pushState;
+        history.pushState = function (estado, titulo, url) { history.pushState = push; return history.replaceState(estado, titulo, url); };
+        setTimeout(() => { history.pushState = push; }, 0);
+      } else setTimeout(() => history.go(-entradaAlCargar), 0);
+    }, true);
+  }
+
   function irAlCargar(i) {
     FormKit.pasos.ir(i, { historial: false });
     history.replaceState({ ...(history.state && typeof history.state === 'object' ? history.state : {}), formkitPaso: FormKit.pasos.actual() }, '');
@@ -452,6 +474,7 @@
       // Los documentos llegan del proveedor después de restaurar los campos
       setTimeout(() => window.APD_SOLICITUD.borradorArchivos.leyendo().catch(() => {}).then(() => setTimeout(alRecuperar, 50)), 0);
     } });
+    rodeaHistorialDelBorrador(franja);
     if (franja) {
       franja.addEventListener('click', (e) => {
         const a = e.target.closest('[data-borrador="recuperar"], [data-borrador="descartar-si"]');
