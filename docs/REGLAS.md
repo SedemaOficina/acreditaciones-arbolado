@@ -183,8 +183,10 @@ calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación regis
   escrita que no está en el catálogo se agrega sin grupo («por clasificar»); al clasificarla, el perfil se recalcula.
 - **Adscripción**: es de cada solicitud (`solicitud.adscripcion` y `organizacion_id`), no de la cuenta (decisión
   2026-12-11: el trabajo cambia y lo que cuenta es el de cada trámite, con su fecha). Al darse de alta sin adscripción,
-  la base propone la de la solicitud anterior más reciente de la persona; se cambia mientras es borrador o tiene
-  observaciones, es obligatoria para enviar (`sin_adscripcion`) y después no se edita (`solicitud_cerrada`). La
+  la base propone la de la solicitud anterior más reciente de la persona; se cambia mientras es borrador, es obligatoria
+  para enviar (`sin_adscripcion`) y después no se edita (`solicitud_cerrada`). Al corregir observaciones sólo cambia lo
+  observado (Liber, 14/12/2026; `correccion_solo_observado`): la adscripción no; los estudios, sólo si se observó el
+  comprobante de estudios; la factura, sólo si se observó la constancia; un documento aceptado no se vuelve a cargar. La
   institución es del tipo elegido (`adscripcion_no_coincide`) y no hay institución si es independiente. Tipos: `independiente`, `privada`, `dependencia_cdmx`, `alcaldia`, `dependencia_federal` y
   `educativa` (UNAM en el catálogo; otras se agregan con su nombre).
 - **Sexo**: `solicitante.sexo` se calcula de la CURP (columna generada); no se captura. El catálogo trae las 16 alcaldías, SOBSE, SEDEMA

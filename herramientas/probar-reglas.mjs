@@ -34,6 +34,25 @@ const GRUPO_EN_CURSO = `(SELECT id FROM apd.grupo WHERE folio = 'APD-G-2026-003'
 const BORRADOR = `(SELECT id FROM apd.solicitud WHERE estado = 'borrador' LIMIT 1)`;
 const ENVIADA = `(SELECT id FROM apd.solicitud WHERE estado = 'enviada' ORDER BY folio LIMIT 1)`;
 const DICT_OBS = `(SELECT id FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1)`;
+// Al corregir sólo cambia lo observado (Liber, 14/12/2026): los casos que corrigen los estudios de DICT_OBS parten de su
+// comprobante de estudios observado, como en la revisión real (R53)
+const ESTUDIOS_OBSERVADOS = `
+     -- La preparación ocurre un minuto antes del caso: así su revisión no cuenta como la de la vuelta que el caso prueba
+     SELECT set_config('apd.prueba_ahora_previo', apd.contexto('ahora_simulado'), true);
+     SELECT set_config('apd.ahora_simulado', (apd.ahora() - interval '1 minute')::text, true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true),
+            set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE folio = 'APD-S-2026-00019'), true);
+     INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
+     VALUES ((SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00019'), 'comprobantes_experiencia', 'prueba/' || gen_random_uuid(), 'x.pdf', 'application/pdf', 1000, repeat('b', 64));
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE folio = 'APD-S-2026-00019';
+     SELECT set_config('apd.usuario_tipo', 'personal', true);
+     UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica'
+      WHERE solicitud_id = (SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00019') AND vigente AND requisito <> 'comprobante_estudios';
+     UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Prueba: el comprobante muestra otro grado.', revisado_por = 'prueba.automatica'
+      WHERE solicitud_id = (SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00019') AND vigente AND requisito = 'comprobante_estudios';
+     INSERT INTO apd.revision (solicitud_id, resultado, revisor)
+     SELECT id, 'con_observaciones', 'prueba.automatica' FROM apd.solicitud WHERE folio = 'APD-S-2026-00019';
+     SELECT set_config('apd.ahora_simulado', current_setting('apd.prueba_ahora_previo'), true);`;
 const POR_CLASIFICAR = `(SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND perfil_academico = 'por_clasificar' ORDER BY folio LIMIT 1)`;
 const PODA_ENVIADA = `(SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND tipo_acreditacion = 'poda' ORDER BY folio LIMIT 1)`;
 // Deja la solicitud lista para validar: documentos aceptados y cita
@@ -786,6 +805,24 @@ const casos = [
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};
      DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.solicitud WHERE tipo_acreditacion = 'dictaminador' AND perfil_academico = 'por_clasificar'
                                   AND anios_experiencia = 3 AND estado = 'enviada'); END $$;`],
+  // Al corregir sólo cambia lo observado (Liber, 14/12/2026). APD-S-2026-00061: poda con el domicilio observado y lo
+  // demás aceptado; APD-S-2026-00041: con la constancia de situación fiscal observada
+  ['Al corregir no cambia la adscripción', { codigo: 'correccion_solo_observado' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE folio = 'APD-S-2026-00041'), true);
+     UPDATE apd.solicitud SET adscripcion = 'independiente', organizacion_id = NULL WHERE folio = 'APD-S-2026-00041';`],
+  ['Al corregir no cambian los estudios si no se observó el comprobante de estudios', { codigo: 'correccion_solo_observado' }, null, `
+     UPDATE apd.solicitud SET nivel_estudios = 'preparatoria', carrera_tecnica = NULL WHERE folio = 'APD-S-2026-00061';`],
+  ['Al corregir, con el comprobante de estudios observado, sí cambian los estudios', 'ok', null, `
+     ${ESTUDIOS_OBSERVADOS}
+     UPDATE apd.solicitud SET nivel_estudios = 'maestria', estatus_estudios = 'titulado', carrera = 'Ciencias Forestales' WHERE id = ${DICT_OBS};`],
+  ['Al corregir no cambia la factura si no se observó la constancia', { codigo: 'correccion_solo_observado' }, null, `
+     UPDATE apd.solicitud SET factura_con_datos = false WHERE folio = 'APD-S-2026-00061';`],
+  ['Al corregir, con la constancia observada, la factura puede pasar a público en general', 'ok', null, `
+     UPDATE apd.solicitud SET factura_con_datos = false WHERE folio = 'APD-S-2026-00041';`],
+  ['Al corregir no se vuelve a cargar un documento aceptado', { codigo: 'correccion_solo_observado' }, null,
+    DOC_PEQUENO(`(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00061')`, 'identificacion_oficial')],
+  ['Al corregir se carga el documento observado', 'ok', null,
+    DOC_PEQUENO(`(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00061')`, 'comprobante_domicilio')],
   ['Licenciatura trunca queda «no cumple», pero se envía: la revisa el personal', 'ok', null, `
      UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', estatus_estudios = 'trunco', carrera = 'Biología' WHERE id = ${DICT_OBS};
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};
@@ -877,14 +914,13 @@ const casos = [
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad)
        SELECT solicitante_id, 'dictaminador', 'nueva' FROM apd.solicitud WHERE id = (SELECT id FROM caso);`],
-  ['El comprobante muestra otro grado: regresa con observaciones y la persona corrige sus estudios', 'ok', null, `${TRUNCA_ENVIADA}
-     UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Su comprobante es una carta de pasante: corrija la situación de sus estudios.',
-            revisado_por = 'prueba.automatica' WHERE solicitud_id = (SELECT id FROM caso) AND requisito = 'comprobante_estudios' AND vigente;
-     INSERT INTO apd.revision (solicitud_id, resultado, revisor) SELECT id, 'con_observaciones', 'prueba.automatica' FROM caso;
+  // Desde el 14/12/2026 al corregir sólo cambia lo observado: la revisión observa el comprobante de estudios (preparación
+  // ESTUDIOS_OBSERVADOS) y entonces la persona corrige su grado
+  ['El comprobante muestra otro grado: regresa con observaciones y la persona corrige sus estudios', 'ok', null, `${ESTUDIOS_OBSERVADOS}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
-     UPDATE apd.solicitud SET estatus_estudios = 'concluido' WHERE id = (SELECT id FROM caso);
+     UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', carrera = 'Biología', estatus_estudios = 'concluido' WHERE folio = 'APD-S-2026-00019';
      DO $$ BEGIN ASSERT (SELECT estado = 'con_observaciones' AND perfil_academico = 'pasante' AND experiencia_minima = 5
-                           FROM apd.solicitud WHERE id = (SELECT id FROM caso)); END $$;`],
+                           FROM apd.solicitud WHERE folio = 'APD-S-2026-00019'); END $$;`],
   ['Una persona de la UNAM queda adscrita a una institución educativa', 'ok', null, `
      UPDATE apd.solicitud SET adscripcion = 'educativa', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'unam') WHERE id = ${BORRADOR};`],
   ['Una institución educativa nueva se registra con su tipo', 'ok', null, `
@@ -2317,6 +2353,7 @@ for (const [nombre, espera, fecha, cuerpo, quien = 'apd_api'] of casos) {
     '\\set VERBOSITY verbose',
     'BEGIN;',
     `SELECT set_config('apd.usuario', 'prueba.automatica', true), set_config('apd.usuario_tipo', 'personal', true)${fecha ? `, set_config('apd.ahora_simulado', '${fecha}:00-06', true)` : ''};`,
+    cuerpo.includes(DICT_OBS) && !nombre.startsWith('Al corregir') ? ESTUDIOS_OBSERVADOS : '',
     cuerpo,
     'ROLLBACK;'
   ].join('\n');

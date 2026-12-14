@@ -1494,6 +1494,24 @@ BEGIN
           OLD.nivel_estudios, OLD.carrera, OLD.carrera_tecnica, OLD.estatus_estudios, OLD.anios_experiencia) THEN
     PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud sólo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
   END IF;
+  -- Al corregir, sólo lo observado (Liber, 14/12/2026): con observaciones no cambian la adscripción ni, salvo que se
+  -- observara su documento, los estudios (comprobante de estudios, R53) ni la factura (constancia de situación fiscal)
+  IF OLD.estado = 'con_observaciones' THEN
+    IF (NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id) THEN
+      PERFORM apd.error('correccion_solo_observado', 'Al corregir sólo cambia lo que la Secretaría observó: la adscripción de la solicitud no cambia');
+    END IF;
+    IF (NEW.nivel_estudios, NEW.carrera, NEW.carrera_tecnica, NEW.estatus_estudios, NEW.anios_experiencia)
+       IS DISTINCT FROM (OLD.nivel_estudios, OLD.carrera, OLD.carrera_tecnica, OLD.estatus_estudios, OLD.anios_experiencia)
+       AND NOT EXISTS (SELECT 1 FROM apd.documento d WHERE d.solicitud_id = OLD.id AND d.vigente
+                         AND d.requisito = 'comprobante_estudios' AND d.estado = 'con_observacion') THEN
+      PERFORM apd.error('correccion_solo_observado', 'Al corregir sólo cambia lo que la Secretaría observó: los estudios cambian sólo si se observó tu comprobante de estudios');
+    END IF;
+    IF NEW.factura_con_datos IS DISTINCT FROM OLD.factura_con_datos
+       AND NOT EXISTS (SELECT 1 FROM apd.documento d WHERE d.solicitud_id = OLD.id AND d.vigente
+                         AND d.requisito = 'constancia_situacion_fiscal' AND d.estado = 'con_observacion') THEN
+      PERFORM apd.error('correccion_solo_observado', 'Al corregir sólo cambia lo que la Secretaría observó: la factura cambia sólo si se observó tu constancia de situación fiscal');
+    END IF;
+  END IF;
   IF (NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id) THEN
     -- La adscripción de una solicitud la cambia sólo su dueña (P170, auditoría 2026-12-12)
     PERFORM apd.comprobar_pertenencia(OLD.solicitante_id);
@@ -2012,6 +2030,11 @@ BEGIN
               AND EXISTS (SELECT 1 FROM apd.documento d WHERE d.solicitud_id = s.id AND d.requisito = NEW.requisito
                             AND d.vigente AND d.estado = 'con_observacion')) THEN
     PERFORM apd.error('carga_fuera_de_turno', 'Sólo se cargan documentos en borrador, para atender observaciones o el que no coincidió en tu cita');
+  END IF;
+  -- Al corregir, lo aceptado no se vuelve a cargar (Liber, 14/12/2026)
+  IF s.estado = 'con_observaciones' AND EXISTS (SELECT 1 FROM apd.documento d WHERE d.solicitud_id = s.id
+       AND d.requisito = NEW.requisito AND d.vigente AND d.estado = 'aceptado') THEN
+    PERFORM apd.error('correccion_solo_observado', 'Al corregir sólo cambia lo que la Secretaría observó: este documento ya está aceptado');
   END IF;
   IF momento = 'cotejo' AND s.estado <> 'validada_en_linea' THEN
     PERFORM apd.error('carga_fuera_de_turno', 'Este documento se carga en la cita presencial');

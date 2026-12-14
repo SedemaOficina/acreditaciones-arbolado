@@ -270,7 +270,7 @@ for p, s, t, c, x, d in dinamicos:
 VE_PERSONA = {'anterior_no_corresponde', 'anterior_no_es_la_ultima', 'archivo_grande', 'curso_fijo', 'curso_inactivo',
               'debe_renovar', 'experiencia_insuficiente', 'falta_perfil', 'faltan_documentos', 'faltan_estudios',
               'formato_no_admitido', 'renovacion_vencida', 'requisito_ajeno', 'sin_adscripcion', 'sin_fotografia',
-              'sin_poda_vigente', 'solicitud_cerrada'}
+              'sin_poda_vigente', 'solicitud_cerrada', 'correccion_solo_observado'}
 sql = (RAIZ / 'db/apd/03-apd-reglas.sql').read_text(encoding='utf8')
 vistos = set()
 for archivo, texto_sql in (('03-apd-reglas.sql', sql),):
