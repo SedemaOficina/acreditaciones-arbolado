@@ -164,7 +164,6 @@
       ['Factura', r.estado === 'repuesta' ? ((f) => (f ? `${f.rfc_receptor} · ${f.nombre_receptor} · ${f.folio_fiscal}` : 'Registrada'))((datos.factura || []).find((x) => x.id === r.factura_id)) : ''],
       ['Cancelada', r.estado === 'cancelada' ? r.observacion : '']
     ]), el('p', {}, [verActa]),
-    el('p', { class: 'ayuda', texto: r.acta_en ? 'Versión de prueba: el acta cargada en este navegador.' : 'Versión de prueba: acta ficticia, la misma para todas las reposiciones.' }),
     r.estado === 'con_observaciones' ? el('p', { class: 'texto-gris', texto: 'Esperando el acta corregida de la persona.' }) : '');
 
     /* Revisar el acta */

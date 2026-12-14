@@ -75,8 +75,7 @@
   <section class="tarjeta" data-futura hidden aria-labelledby="t-futura">
     <h2 class="titulo-bloque" id="t-futura" tabindex="-1" data-futura-titulo></h2>
     <p data-futura-texto></p>
-    <div class="nota-prueba" data-futura-prueba hidden>
-      <p>Versión de prueba: puede atenderla como si fuera su día.</p>
+    <div data-futura-prueba hidden>
       <button type="button" class="btn btn-secundario" data-atender-simulada></button>
     </div>
   </section>
@@ -118,7 +117,6 @@
       <h2 class="titulo-paso" id="t-persona">¿Es la persona?</h2>
       <!-- La nota va dentro de la primera tarjeta del formulario (auditoría 2026-10-18, D33); al retomar una pausa, en la
            de documentos (app/cotejo.js) -->
-      <p class="leyenda-oblig" data-leyenda-llegada>Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
       <div data-si="pedir_llegada=si">
       <fieldset class="grupo" data-campo="se_presento" data-requerido data-uso="Registrar si la persona se presentó a su cita (apd.cita.resultado).">
         <legend class="etiqueta">¿La persona está aquí?</legend>
@@ -167,7 +165,6 @@
     <!-- 2 · Documentos originales -->
     <section class="tarjeta" data-paso data-titulo="Documentos originales" hidden>
       <h2 class="titulo-paso" id="t-documentos" data-docs-titulo>¿Los originales son iguales a lo que cargó?</h2>
-      <p class="leyenda-oblig" data-leyenda-docs hidden>Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
       <p class="aviso" data-docs-no-hace-falta hidden><svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg><span class="aviso-texto">No hace falta cotejar los documentos: la cita no se atiende.</span></p>
       <div data-si="pedir_documentos=si">
       <!-- Sin bajada (13/12/2026, patrón único de verificación): el título ya dice qué comparar y el campo de cada diferencia
@@ -445,7 +442,6 @@
        data-resultado-acciones se conserva al final. -->
   <section class="tarjeta resultado" data-hecho data-resultado hidden>
     <div data-resultado-acciones>
-      <p class="texto-gris">Versión de prueba: lo registrado se guarda sólo en este navegador; la persona lo ve en «Mis trámites» si entra en este mismo navegador.</p>
       <div class="acciones acciones-izq" data-hecho-acciones>
         <a class="btn-atras" href="citas.html"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Citas de cotejo</a>
       </div>

@@ -53,10 +53,10 @@
       if (r.estado === 'acta_aceptada') {
         const monto = r.pago_monto != null ? APD.moneda(r.pago_monto) : null;
         lugares.add('entrega');
-        caja.push(el('div', { class: 'ficha-sigue' }, APD.sigueEn({ texto: 'La Secretaría aceptó tu acta.', pasos: [
+        caja.push(el('div', { class: 'ficha-sigue' }, APD.sigueEn({ texto: 'Tu acta está aceptada.', pasos: [
           monto ? `Paga la cuota de reposición: ${monto}, e imprime tu comprobante.` : 'Paga la cuota de reposición e imprime tu comprobante.',
           `Acude a la oficina del ${APD.sede(datos).nombre} con tu identificación oficial y tu comprobante de pago.`,
-          'Ahí la Secretaría valida tu factura y te entrega tu credencial, con el mismo número y la misma vigencia.'] })),
+          'Ahí validan tu factura y te entregan tu credencial, con el mismo número y la misma vigencia.'] })),
         el('p', { class: 'pendiente', texto: 'Pendiente: días y horario para recoger la credencial repuesta.' }));
       }
       partes.push(el('div', { class: 'ficha-reposicion' }, caja));
@@ -238,7 +238,7 @@
       extra.push(el('p', { class: 'ficha-material' }, [
         document.createTextNode('El examen es a libro cerrado. Prepáralo con el '),
         el('a', { href: `material.html?curso=${encodeURIComponent(s.tipo_acreditacion)}&desde=tramites`, texto: 'material de estudio' }),
-        document.createTextNode(' de la Secretaría.')
+        document.createTextNode('.')
       ]));
     }
 
@@ -284,12 +284,13 @@
         `Te avisa las fechas y la hora: el curso es de lunes a viernes, de ${(APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00').replace(/^0/, '')} a ${APD.parametroTexto(datos, 'curso_hora_salida') || '15:00'}.`,
         c.dias_duracion > 1 ? `Asistes al curso y, el día ${c.dias_duracion}, ${APD.diaFinal(c).toLowerCase()}.` : 'Asistes al curso y ese mismo día presentas el examen.'] };
       // Pago verificado y factura en proceso (decisión D5 de Liber, 13/12/2026): el grupo se asigna con la factura cargada
-      if (!s.factura_id) sigue.pasos.unshift('La Secretaría emite la factura de tu pago; en cuanto esté, entras a la espera de grupo.');
+      // Sin repetir «la Secretaría» en dos pasos seguidos (Liber, 14/12/2026)
+      if (!s.factura_id) sigue.pasos.splice(0, 1, 'La Secretaría emite la factura de tu pago; en cuanto esté, entras a la espera de grupo.', sigue.pasos[0].replace(/^La Secretaría te asigna/, 'Después te asigna'));
     }
     const ultimaIns = datos.inscripcion.filter((i) => i.solicitud_id === s.id).pop();
     // La persona espera el curso; el personal arma los grupos (decisión 2026-10-18; auditoría 2026-10-20, C5-02)
     if (s.estado === 'lista_para_curso' && ultimaIns && !ultimaIns.activa && /^Grupo cancelado/.test(ultimaIns.motivo_baja || '')) {
-      cambio.push(FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: 'Tu grupo se canceló', texto: 'Sigues en espera de un curso con tu misma antigüedad. La Secretaría te asignará otro grupo y te avisará las fechas.' }));
+      cambio.push(FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: 'Tu grupo se canceló', texto: 'Sigues en espera de un curso con tu misma antigüedad.' }));
     }
     const porInasistencia = APD.cerradaPorInasistencia(s);
     if (porInasistencia) {
@@ -330,10 +331,11 @@
         .map((k) => (req[k] || k).toLocaleLowerCase('es-MX'));
       if (vueltas) {
         const n = vueltas + 1;
-        sigue = Object.assign({}, sigue, { texto: `${ORDINAL[n] || `${n}.ª`} revisión${corregidos.length ? `: corregiste ${comoLista(corregidos)}` : ''}. ${sigue.texto}` });
+        sigue = Object.assign({}, sigue, { texto: `${ORDINAL[n] || `${n}.ª`} revisión${corregidos.length ? `: corregiste ${comoLista(corregidos)}` : ''}.` });
       }
-      // El plazo de la revisión (P02, P199): dias_habiles_revision días hábiles desde que la enviaste o la reenviaste
-      extra.push(el('p', { texto: `La Secretaría la revisa en un máximo de ${APD.parametro(datos, 'dias_habiles_revision') || 10} días hábiles: a más tardar el ${fechaCorta(APD.limiteRevision(datos, s))}.` }));
+      // El plazo de la revisión (P02, P199): dias_habiles_revision días hábiles desde que la enviaste o la reenviaste. Va en
+      // el paso 1, no en un párrafo aparte que repetía «la Secretaría la revisa» (Liber, 14/12/2026)
+      sigue = Object.assign({}, sigue, { pasos: [`La Secretaría revisa que tus documentos estén completos y correctos en un máximo de ${APD.parametro(datos, 'dias_habiles_revision') || 10} días hábiles: a más tardar el ${fechaCorta(APD.limiteRevision(datos, s))}.`, ...sigue.pasos.slice(1)] });
     }
 
     const ins = datos.inscripcion.filter((i) => i.solicitud_id === s.id).pop();
