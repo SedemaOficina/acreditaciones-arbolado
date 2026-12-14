@@ -25,6 +25,7 @@
   let dias = [];
   let primera = true;
   const botones = Array.from(document.querySelectorAll('[data-ir]'));
+  const irDia = document.getElementById('ir-dia');
   function carga() {
     return APD.cargar().then((datos) => {
       if (primera) {
@@ -37,7 +38,7 @@
       // De entrada, hoy si tiene citas; si no, el siguiente día con citas (o el último, si ya pasaron todas)
       if (primera) {
         const pedido = new URLSearchParams(location.search).get('dia');
-        dia = dias.includes(pedido) ? pedido : dias.find((d) => d >= hoy) || dias[dias.length - 1] || hoy;
+        dia = /^\d{4}-\d{2}-\d{2}$/.test(pedido || '') ? pedido : dias.find((d) => d >= hoy) || dias[dias.length - 1] || hoy;
       }
       primera = false;
 
@@ -189,11 +190,12 @@
     pon($('[data-dia]'), q ? 'Resultados en todos los días' : diaLargo(dia));
     pon($('[data-leyenda]'), q ? 'Citas de cotejo que coinciden con la búsqueda' : `Citas de cotejo del ${APD.fechaLarga(dia)}`);
     $('[data-flechas]').hidden = Boolean(q);
-    const i = dias.indexOf(dia);
     // En el primer o el último día con citas el botón queda inactivo con aria-disabled, no con disabled: conserva el foco
-    // y el lector lo dice «no disponible» (auditoría 2026-10-20, RI-02; como programar.js con sus botones de envío)
-    inactivo(botones[0], i <= 0);
-    inactivo(botones[1], i < 0 || i >= dias.length - 1);
+    // y el lector lo dice «no disponible» (auditoría 2026-10-20, RI-02; como programar.js con sus botones de envío). El día
+    // elegido en el calendario puede no tener citas: las flechas van al día con citas de antes o de después.
+    inactivo(botones[0], !vecino(-1));
+    inactivo(botones[1], !vecino(1));
+    if (irDia.value !== dia) irDia.value = dia;
     // El módulo tabla vuelve a leer los encabezados cuando la columna de la hora cambia de nombre (sólo entonces: D4-04)
     if (cambiaColumna) $('[data-tabla]').dispatchEvent(new CustomEvent('formkit:tabla'));
     $('[data-tabla-vacia]').hidden = n > 0 || !(q || porAtender);
@@ -213,12 +215,25 @@
   for (const b of botones) {
     b.addEventListener('click', () => {
       if (b.getAttribute('aria-disabled') === 'true') return;
-      const i = dias.indexOf(dia) + Number(b.dataset.ir);
-      if (i < 0 || i >= dias.length) return;
-      dia = dias[i];
+      const otro = vecino(Number(b.dataset.ir));
+      if (!otro) return;
+      dia = otro;
       pinta('dia');
     });
   }
+  /* El día con citas antes (-1) o después (1) del que se ve */
+  function vecino(paso) { return paso < 0 ? dias.filter((d) => d < dia).pop() : dias.find((d) => d > dia); }
+  /* Ir a una fecha con el calendario (pedido de Liber del 14/12/2026): el botón abre el calendario del navegador (como
+     «Elegir en el calendario» de las fechas, app/apd.js); su campo no se ve, porque mostraría la fecha como mm/dd/aaaa */
+  document.querySelector('[data-ir-fecha]').addEventListener('click', () => {
+    try { irDia.showPicker(); } catch (err) { irDia.focus(); irDia.click(); }
+  });
+  irDia.addEventListener('change', () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(irDia.value) || irDia.value === dia) return;
+    dia = irDia.value;
+    document.getElementById('buscar').value = '';
+    pinta('dia');
+  });
   form.addEventListener('input', (e) => { if (e.target.id === 'ver') pinta('dia'); else alEscribir(); });
   APD.alCambiar(() => { carga().catch(() => {}); });
 

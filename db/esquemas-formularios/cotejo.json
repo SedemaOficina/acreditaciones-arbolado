@@ -1,6 +1,6 @@
 {
   "formulario": "cotejo.html",
-  "generado": "2026-12-13T18:36:39.844Z",
+  "generado": "2026-12-14T17:19:20.500Z",
   "campos": {
     "pedir_llegada": {
       "etiqueta": "pedir_llegada",
@@ -229,12 +229,6 @@
       },
       "condiciones": [
         {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
-        {
           "campo": "cotejar_identificacion_oficial",
           "valores": [
             "si"
@@ -261,12 +255,6 @@
         ]
       },
       "condiciones": [
-        {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
         {
           "campo": "cotejar_identificacion_oficial",
           "valores": [
@@ -301,12 +289,6 @@
       },
       "condiciones": [
         {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
-        {
           "campo": "cotejar_comprobante_domicilio",
           "valores": [
             "si"
@@ -333,12 +315,6 @@
         ]
       },
       "condiciones": [
-        {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
         {
           "campo": "cotejar_comprobante_domicilio",
           "valores": [
@@ -373,12 +349,6 @@
       },
       "condiciones": [
         {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
-        {
           "campo": "cotejar_constancia_situacion_fiscal",
           "valores": [
             "si"
@@ -405,12 +375,6 @@
         ]
       },
       "condiciones": [
-        {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
         {
           "campo": "cotejar_constancia_situacion_fiscal",
           "valores": [
@@ -445,12 +409,6 @@
       },
       "condiciones": [
         {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
-        {
           "campo": "cotejar_comprobante_estudios",
           "valores": [
             "si"
@@ -477,12 +435,6 @@
         ]
       },
       "condiciones": [
-        {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
         {
           "campo": "cotejar_comprobante_estudios",
           "valores": [
@@ -517,12 +469,6 @@
       },
       "condiciones": [
         {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
-        {
           "campo": "cotejar_curriculum_vitae",
           "valores": [
             "si"
@@ -549,12 +495,6 @@
         ]
       },
       "condiciones": [
-        {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
         {
           "campo": "cotejar_curriculum_vitae",
           "valores": [
@@ -589,12 +529,6 @@
       },
       "condiciones": [
         {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
-        {
           "campo": "cotejar_comprobantes_experiencia",
           "valores": [
             "si"
@@ -622,12 +556,6 @@
       },
       "condiciones": [
         {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
-        {
           "campo": "cotejar_comprobantes_experiencia",
           "valores": [
             "si"
@@ -637,39 +565,6 @@
           "campo": "coincide_comprobantes_experiencia",
           "valores": [
             "no"
-          ]
-        }
-      ]
-    },
-    "hoy_documento": {
-      "etiqueta": "¿La persona puede conseguir hoy el documento correcto y cargarlo en línea?",
-      "tipo": "opcion",
-      "requerido": true,
-      "sensible": false,
-      "uso": "Decidir si la cita queda en pausa para que la persona cargue hoy el documento correcto o si la solicitud regresa con observaciones (apd.cita.resultado).",
-      "atributos": {},
-      "opciones": [
-        "si",
-        "no"
-      ],
-      "autocomplete": "off",
-      "si": {
-        "campo": "pedir_hoy",
-        "valores": [
-          "si"
-        ]
-      },
-      "condiciones": [
-        {
-          "campo": "pedir_documentos",
-          "valores": [
-            "si"
-          ]
-        },
-        {
-          "campo": "pedir_hoy",
-          "valores": [
-            "si"
           ]
         }
       ]
@@ -695,6 +590,33 @@
       "condiciones": [
         {
           "campo": "pedir_pago",
+          "valores": [
+            "si"
+          ]
+        }
+      ]
+    },
+    "hoy_documento": {
+      "etiqueta": "¿La persona puede conseguir hoy el documento correcto y cargarlo en línea?",
+      "tipo": "opcion",
+      "requerido": true,
+      "sensible": false,
+      "uso": "Decidir si la cita queda en pausa para que la persona cargue hoy el documento correcto o si la solicitud regresa con observaciones (apd.cita.resultado).",
+      "atributos": {},
+      "opciones": [
+        "si",
+        "no"
+      ],
+      "autocomplete": "off",
+      "si": {
+        "campo": "pedir_hoy",
+        "valores": [
+          "si"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "pedir_hoy",
           "valores": [
             "si"
           ]

@@ -270,22 +270,26 @@ const auxiliares = enLinea.flatMap((r) => [
 // 4c · Cotejo presencial (etapa 2, decisiones 2026-10-17): un bloque por requisito que se carga en línea. Se coteja si la
 // solicitud lo tiene cargado y la persona se presentó y es quien dice ser; al retomar un cotejo en pausa, sólo los que no
 // coincidieron. Lo dice cotejar_<requisito>, que calculan la página y el servidor (una sola condición por campo, P38).
-// «Cita de cotejo» por pasos (decisión de Liber del 24/10/2026): los documentos van juntos en el paso «Documentos
-// originales», cada uno con «Sí, es igual» / «No es igual». Mismos campos que antes (coincide_<requisito>, diferencia_<requisito>).
+// «Cita de cotejo» por pasos: un paso por documento, como en «Revisar una solicitud» (pedido de Liber del 14/12/2026; antes,
+// desde el 24/10/2026, iban juntos en «Documentos originales»): en computadora el visor de al lado muestra el del paso. La
+// página quita, antes de iniciar, los pasos de lo que no se coteja (app/cotejo.js). Mismos campos que antes
+// (coincide_<requisito>, diferencia_<requisito>): el esquema no cambia.
 const cotejoDocs = enLinea.map((r) => {
   const k = r.clave;
-  return `      <div data-si="cotejar_${k}=si">
-        <article class="doc-revision" data-doc="${k}" data-contexto="${esc(r.nombre)}">
-          <div class="doc-cabeza">
-            <h3 class="doc-titulo">${esc(r.nombre)}</h3>
-            <span class="estado estado-atencion" data-doc-estado>Por cotejar</span>
-          </div>
-          <p class="doc-archivo" data-doc-archivo></p>${notaPersonal(k, '          ')}
-          <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="${k}">Ver lo que cargó<span class="solo-lector">: ${esc(r.nombre)}</span></button></p>
+  return `    <section class="tarjeta" data-paso data-titulo="${esc(corto(r.nombre))}" data-paso-doc="${k}" hidden>
+      <article class="doc-revision doc-paso" data-doc="${k}" data-contexto="${esc(r.nombre)}">
+        <div class="doc-cabeza">
+          <h2 class="titulo-paso doc-titulo" id="t-doc-${k}">${esc(r.nombre)}</h2>
+          <span class="estado estado-atencion" data-doc-estado>Por cotejar</span>
+        </div>
+        <p class="doc-archivo" data-doc-archivo></p>${notaPersonal(k, '        ')}
+        <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="${k}">Ver lo que cargó<span class="solo-lector">: ${esc(r.nombre)}</span></button></p>
+        <p class="aviso" data-docs-no-hace-falta hidden><svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg><span class="aviso-texto">No hace falta cotejar los documentos: la cita no se atiende.</span></p>
+        <div data-si="cotejar_${k}=si">
           <fieldset class="grupo" data-campo="coincide_${k}" data-requerido data-uso="Registrar si «${esc(r.nombre)}» que trae la persona coincide con el que cargó en línea.">
             <legend class="etiqueta">¿El original es igual al que cargó?</legend>
             <!-- autocomplete off: decisión de quien atiende; el navegador no tiene un valor que proponer. -->
-            <div class="opciones-lista opciones-en-linea">
+            <div class="opciones-lista">
               <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_${k}" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, es igual</span></span></label>
               <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="coincide_${k}" autocomplete="off" value="no"><span><span class="opcion-nombre">No es igual</span></span></label>
             </div>
@@ -293,10 +297,15 @@ const cotejoDocs = enLinea.map((r) => {
           <div class="campo" data-campo="diferencia_${k}" data-requerido data-si="coincide_${k}=no" data-uso="Decirle a la persona qué no coincidió de «${esc(r.nombre)}»; se le muestra tal cual (apd.documento.observacion).">
             <label class="etiqueta" for="diferencia_${k}">¿Qué no es igual? Lo que le diremos a la persona</label>
             <!-- autocomplete off: texto de quien atiende. -->
-            <textarea class="control" id="diferencia_${k}" name="diferencia_${k}" rows="2" minlength="10" maxlength="400" autocomplete="off"></textarea>
+            <textarea class="control" id="diferencia_${k}" name="diferencia_${k}" rows="3" minlength="10" maxlength="400" autocomplete="off"></textarea>
           </div>
-        </article>
-      </div>`;
+        </div>
+      </article>
+      <div class="acciones">
+        <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
+        <button type="button" class="btn btn-primario" data-accion="siguiente">Siguiente documento</button>
+      </div>
+    </section>`;
 });
 const cotejoAux = enLinea.map((r) => `    <input type="hidden" id="cotejar_${r.clave}" name="cotejar_${r.clave}" value="no" data-campo="cotejar_${r.clave}" data-auxiliar data-uso="Pedir el cotejo de «${esc(r.nombre)}» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">`);
 // 4d · Corrección del mismo día (decisión 2026-10-17): la persona carga en «Mis trámites» el documento que no coincidió

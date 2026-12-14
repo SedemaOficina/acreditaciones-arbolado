@@ -2526,7 +2526,24 @@ sólo mostraba la lista de las que faltan.
 - Pruebas: base 532/532 (con el caso «carrera por clasificar con 3 años se envía»), esquemas en verde, sitio con los
   recorridos ajustados al paso nuevo (helper aPerfil) y casos nuevos del acuse.
 
-## 2026-12-14 · Bloque 140 · Al corregir, sólo lo observado
+## 2026-12-14 · Bloque 140 · Pantallas de verificación del personal: persona arriba de los pasos y cotejo por documento
+
+- Pedidos de Liber del 14/12 en el hilo de la pantalla de revisión (capturas de «Revisar una solicitud», «Así queda la
+  revisión», «Citas de cotejo» y «Cita de cotejo»):
+  - Desde 1280 px, la persona (fotografía, nombre, CURP y adscripción) en la columna de los pasos, arriba de «Paso N de M»
+    (`APD_PERSONAL.personaLateral`, en Revisar y en Cotejo); la franja ya no la repite mientras se ven los pasos.
+  - El visor sin el nombre del archivo; sin «Ver documento», «Ver lo que cargó» ni «En el visor» en computadora (el visor
+    cambia solo con el paso; en teléfono el botón sigue). El documento del paso ya no se marca con el borde guinda.
+  - «Así queda la revisión» en la tarjeta del paso, con lo elegido en cada documento y «Le diremos: …»; en Cotejo, igual.
+  - Reenviada: lo aceptado antes y sin cambios ya no es un paso.
+  - Cita de cotejo con un paso por documento (generado en `construir-sitio.mjs`), con el mismo acomodo y las mismas columnas
+    que Revisar; «¿Puede conseguir hoy el documento?» pasa a «Resultado». Se quitó la tabla compacta de originales.
+  - «Citas de cotejo»: «Ir a una fecha» con el calendario del navegador; las flechas van al día con citas más cercano.
+  - Ayuda de la fecha de la cita sin «Día, mes y año».
+- Lo de que la persona sólo vea y corrija lo observado (lado de la solicitud) lo toma el hilo de la solicitud.
+- Pruebas del sitio ajustadas a los pasos por documento del cotejo y a la reenviada.
+
+## 2026-12-14 · Bloque 141 · Al corregir, sólo lo observado
 
 - Liber pidió, desde la revisión del personal, que al corregir sólo se pueda cambiar lo que está mal y, de ser posible, que
   sólo eso salga en pantalla. Eligió en ficha «Sólo los documentos observados».

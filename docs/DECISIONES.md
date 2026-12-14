@@ -438,6 +438,18 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-14 | **«¿Cómo te avisamos?» cubre todo:** «Aquí te llegarán todos los avisos y comunicaciones de tu trámite.» La fotografía, en primera persona del plural: «Con ella te reconoceremos…» (también en «Mi perfil») | Liber Saltijeral |
 | 2026-12-14 | **La contraseña sin «frase».** La única regla es el largo (12 caracteres); la ayuda dice «Puedes usar letras, números, espacios y signos» y el error sólo pide el largo (sustituye el texto del estándar que recomienda «una frase larga») | Liber Saltijeral |
 
+## Decisiones del 2026-12-14 (pantallas de verificación del personal)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-14 | **La persona arriba de los pasos.** En «Revisar una solicitud» y «Cita de cotejo», desde 1280 px, la fotografía, el nombre, la CURP y la adscripción van en la columna de los pasos, arriba de «Paso N de M»; la franja de arriba queda con el regreso, la solicitud, el estado y «Datos de la persona». De 1024 a 1279 px la persona sigue en la franja. Cambia la decisión del 2026-12-13 (persona en la franja) | Liber Saltijeral |
+| 2026-12-14 | **Sin el nombre del archivo en el visor y sin «Ver documento», «Ver lo que cargó» ni «En el visor» en computadora.** El visor de al lado cambia solo al llegar al paso de cada documento; en teléfono el botón sigue, porque ahí el visor se abre aparte | Liber Saltijeral |
+| 2026-12-14 | **«Así queda la revisión» dice lo decidido en cada documento** («Está bien» o «Tiene un problema») y, debajo, «Le diremos: …» con lo que escribió quien revisa; en el cotejo, igual con «Es igual» / «No es igual». El mensaje general para la persona sigue opcional y vacío: no repite las observaciones | Liber Saltijeral (Claude recomendó dejar vacío el mensaje general) |
+| 2026-12-14 | **Reenviada: sólo se recorre lo corregido.** En la revisión de una solicitud reenviada, lo aceptado en una vuelta anterior y que la persona no cambió ya no es un paso; queda en el resumen como «Aceptado antes» | Liber Saltijeral |
+| 2026-12-14 | **Cita de cotejo: un paso por documento**, como en «Revisar» (antes, todos juntos en «Documentos originales»). Si un original no es igual, la pregunta de si lo puede traer hoy va en «Resultado». Mismos campos: el esquema no cambia | Liber Saltijeral |
+| 2026-12-14 | **«Citas de cotejo»: «Ir a una fecha»** con el calendario, además de «Día anterior» y «Día siguiente» (que van al día con citas más cercano) | Liber Saltijeral |
+| 2026-12-14 | La ayuda de la fecha de la cita dice sólo «De lunes a viernes, dentro de los N días hábiles siguientes: del … al …» (sin «Día, mes y año») | Liber Saltijeral |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
