@@ -90,6 +90,8 @@ INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
    'Perfiles del personal (acceso del SIA, P27) que consultan los grupos sin crearlos, cambiarlos, confirmarlos ni inscribir, separados por coma: el directivo (P201, respuesta de Liber del 26/10/2026).'),
   ('perfiles_asignan_instructor', 'capacitacion,administracion',
    'Perfiles del personal (acceso del SIA, P27) que asignan o cambian la persona instructora de un grupo y lo confirman, separados por coma: el área de Instructores y Capacitación (capacitación) y la Dirección (administración), que ya podía hacerlo todo. Quien arma los grupos (revisión y cotejo) ya no lo hace (ajustes del equipo, 25/10/2026).'),
+  ('perfiles_material', 'capacitacion,administracion',
+   'Perfiles del personal (acceso del SIA, P27) que suben, reemplazan, editan, publican u ocultan el material de estudio, separados por coma: el área de Instructores y Capacitación (capacitación) y la administración. Revisión y cotejo ya no lo hace (decisión de Liber del 14/12/2026; cierra en esto P136).'),
   ('oportunidades_correccion', '2',
    'Veces que la persona puede corregir las observaciones de la revisión en línea. Si en la revisión de la última corrección siguen las observaciones, la solicitud se cierra («Se agotaron las oportunidades de corrección») y la persona puede iniciar una nueva. Que el cotejo regrese la solicitud con observaciones no cuenta (ajustes del equipo, 25/10/2026).'),
   ('minutos_bloqueo', '15',
@@ -145,7 +147,8 @@ UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, ti
   ('minutos_bloqueo', 'Minutos de bloqueo de la entrada', 'C', 'sistema', 'entero'),
   ('perfiles_cancelan_acreditacion', 'Perfiles que cancelan una acreditación', 'C', 'sistema', 'lista'),
   ('perfiles_grupos_solo_lectura', 'Perfiles que sólo consultan los grupos', 'C', 'sistema', 'lista'),
-  ('perfiles_asignan_instructor', 'Perfiles que asignan instructor y confirman grupos', 'C', 'sistema', 'lista')
+  ('perfiles_asignan_instructor', 'Perfiles que asignan instructor y confirman grupos', 'C', 'sistema', 'lista'),
+  ('perfiles_material', 'Perfiles que suben y publican el material de estudio', 'C', 'sistema', 'lista')
   ) AS c (clave, nombre, nivel, tema, tipo)
  WHERE p.clave = c.clave;
 

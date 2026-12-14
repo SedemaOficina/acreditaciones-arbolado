@@ -9615,7 +9615,9 @@ async function escritorioA(navegador) {
       const { c, pg, errores } = await nuevo(ancho, alto);
       const malas = [];
       for (const url of ['revision.html', 'revisar.html?folio=' + poda.folio, 'citas.html', 'cotejo.html?folio=' + conCita.folio, 'grupos.html', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`,
-        'asistencia.html', 'aplicar.html', 'capacitacion.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html']) {
+        'asistencia.html', 'aplicar.html', 'capacitacion.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html',
+        // El menú más largo: el de administración (revisión del menú, 14/12/2026)
+        'revision.html?perfil=administracion']) {
         await pg.goto(BASE + url);
         await pg.waitForSelector('[data-sesion-personal] a');
         const m = await pg.evaluate(() => {
@@ -10560,6 +10562,51 @@ async function entregaCredencial(navegador, ancho, alto) {
   } finally { await c.close(); }
 }
 
+/* ── Menú del personal por perfil (revisión de Liber del 14/12/2026; SOLO=menu) ──
+   Cada perfil ve sólo sus opciones, en el orden de su trabajo, y cada enlace conserva el perfil: la administración ya no
+   se vuelve «revisión y cotejo» al entrar a «Revisión documental», «Citas de cotejo», «Grupos» o «Material de estudio», y
+   tiene «Confirmar grupos» (perfiles_asignan_instructor). «Material de estudio» es de Capacitación y
+   administración (perfiles_material, decisión de Liber del 14/12/2026): revisión y cotejo no lo ve y, si abre la pantalla,
+   se le dice a quién le toca. Se prueba siguiendo cada enlace del menú. */
+const MENU_ESPERADO = {
+  revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo', 'Grupos', 'Acreditaciones', 'Consultar un trámite', 'Salir']],
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo', 'Grupos', 'Acreditaciones', 'Consultar un trámite', 'Confirmar grupos', 'Material', 'Configuración', 'Salir']],
+  capacitacion: ['capacitacion.html', ['Grupos por asignar y confirmar', 'Material de estudio', 'Configuración', 'Salir']],
+  instructor: ['asistencia.html', ['Asistencia', 'Aplicar el examen', 'Acreditaciones', 'Salir']],
+  directivo: ['acreditaciones.html?perfil=directivo', ['Acreditaciones', 'Consultar un trámite', 'Grupos', 'Configuración', 'Salir']],
+  facturacion: ['facturacion.html', ['Facturación', 'Salir']]
+};
+async function menuPorPerfil(navegador, ancho, alto) {
+  const t = (m) => `[menú por perfil ${ancho}] ${m}`;
+  const { c, page, errores } = await contexto26(navegador, ancho, alto);
+  const menu = () => page.evaluate(() => ({
+    perfil: document.querySelector('[data-sesion-personal] .sesion-perfil')?.textContent.trim(),
+    enlaces: [...document.querySelectorAll('[data-sesion-personal] nav a')].map((a) => [a.textContent.trim(), a.getAttribute('href')])
+  }));
+  try {
+    for (const [perfil, [entrada, esperado]] of Object.entries(MENU_ESPERADO)) {
+      await page.goto(BASE + entrada);
+      await page.waitForSelector('[data-sesion-personal] nav a');
+      const inicio = await menu();
+      comprueba(JSON.stringify(inicio.enlaces.map(([x]) => x)) === JSON.stringify(esperado),
+        t(`${perfil}: su menú es ${esperado.join(', ')} (${inicio.enlaces.map(([x]) => x).join(', ')})`));
+      // Cada enlace (salvo «Salir») abre una pantalla con el mismo perfil y el mismo menú
+      for (const [nombre, href] of inicio.enlaces.filter(([x]) => x !== 'Salir')) {
+        await page.goto(BASE + href);
+        await page.waitForSelector('[data-sesion-personal] nav a');
+        const ahi = await menu();
+        comprueba(ahi.perfil === inicio.perfil && JSON.stringify(ahi.enlaces.map(([x]) => x)) === JSON.stringify(esperado),
+          t(`${perfil}: «${nombre}» (${href}) conserva el perfil y el menú (${ahi.perfil})`));
+      }
+    }
+    await page.goto(BASE + 'material-personal.html?perfil=revision_cotejo');
+    await page.waitForSelector('#t-sin-material');
+    comprueba(!(await page.$('#form-material')) && /Capacitación y administración/.test(await texto26(page, '#contenido')),
+      t('revisión y cotejo: «Material de estudio» del personal dice a quién le toca y no ofrece cambios'));
+    comprueba(!errores.length, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+  } finally { await c.close(); }
+}
+
 // SOLO=guardado corre sólo el recorrido guardado y los caminos del cotejo; SOLO=grupos, sólo grupos y asistencia (para depurar)
 const solo = process.env.SOLO || '';
 const toca = (...nombres) => !solo || nombres.includes(solo);
@@ -10605,6 +10652,10 @@ try {
     await parte('grupos en escritorio', () => caminosGrupos(navegador, 1280, 900, 'escritorio'));
     await parte('programar en teléfono', () => caminosProgramar(navegador, 390, 844, 'telefono'));
     await parte('programar en escritorio', () => caminosProgramar(navegador, 1440, 900, 'escritorio'));
+  }
+  if (toca('menu')) {
+    await parte('menú por perfil en teléfono', () => menuPorPerfil(navegador, 390, 844));
+    await parte('menú por perfil en escritorio', () => menuPorPerfil(navegador, 1280, 900));
   }
   if (toca('material')) {
     await parte('material en teléfono', () => materialEstudio(navegador, 390, 844, 'telefono'));
