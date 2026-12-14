@@ -140,6 +140,17 @@
             el('p', { texto: `${nombre} pasa a la espera de grupo y lo ve en «Mis trámites».` }),
             el('p', {}, [el('a', { href: 'facturacion.html', texto: 'Volver a «Facturación»' })])
           ]), true);
+        // El correo de la factura (F1, propuesto; Liber, 14/12/2026): a la persona; en factura de gobierno, a cada persona
+        // que ampara
+        if (!f) return;
+        APD.cargar().then((d) => {
+          const amparadas = d.solicitud.filter((x) => x.factura_id === f.id);
+          const a = amparadas.map((x) => APD_CORREO.de(d.solicitante.find((y) => y.id === x.solicitante_id))).filter(Boolean);
+          APD_CORREO.muestra($('[data-hecho]'), { clave: 'F1', para: 'personal', a, asunto: amparadas.length > 1 ? 'Tu factura está disponible' : `Tu factura está disponible · ${folio}`,
+            lineas: [amparadas.length > 1 ? `La Secretaría cargó la factura de ${f.nombre_receptor}, que ampara tu solicitud.` : `Folio: ${folio}. La Secretaría cargó tu factura, a nombre de ${f.nombre_receptor}.`,
+              `Folio fiscal: ${f.folio_fiscal}.`, 'La encuentras, en PDF y XML, en «Documentos de esta solicitud», en «Mis trámites».',
+              'Qué sigue: la Secretaría te asigna un grupo del curso y te avisa las fechas.'] });
+        });
       }
     });
   }).catch(() => { $('[data-bajada]').textContent = 'No se pudo cargar la solicitud. Intente de nuevo más tarde.'; });

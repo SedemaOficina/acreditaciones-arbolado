@@ -343,14 +343,9 @@
     }
     const acred = acuse.querySelector('[data-acuse-acreditacion]');
     if (acred) acred.textContent = `${APD.TIPOS[tipo]} · ${modalidad === 'renovacion' ? 'renovación' : 'solicitud nueva'}`;
-    const correo = acuse.querySelector('[data-acuse-correo]');
-    if (correo && persona.correo) {
-      correo.querySelector('[data-acuse-correo-dir]').textContent = persona.correo;
-      correo.hidden = false;
-    }
-    const folio = (acuse.querySelector('[data-acuse-folio]') || {}).textContent || '';
+    const folio = ((acuse.querySelector('[data-acuse-folio]') || {}).textContent || '').trim();
     const descarga = acuse.querySelector('[data-acuse-descarga]');
-    if (descarga && folio.trim()) { descarga.href = `documento.html?doc=acuse&folio=${encodeURIComponent(folio.trim())}`; descarga.hidden = false; }
+    if (descarga && folio) { descarga.href = `documento.html?doc=acuse&folio=${encodeURIComponent(folio)}`; descarga.hidden = false; }
     const lista = form.querySelector('[data-revision-lista]');
     const resumen = acuse.querySelector('[data-acuse-resumen]');
     if (lista && resumen) {
@@ -359,6 +354,26 @@
       resumen.querySelector('[data-acuse-resumen-lista]').replaceChildren(...copia.childNodes);
       resumen.hidden = false;
     }
+    correoDelAcuse(acuse, resumen, persona, folio, tipo, modalidad);
+  }
+
+  /* El correo del acuse (Liber, 14/12/2026; app/correos.js): S1 al enviar la solicitud, S8 (propuesto) al reenviar una
+     corrección. Va entre los datos del acuse y «Lo que enviaste». */
+  function correoDelAcuse(acuse, resumen, persona, folio, tipo, modalidad) {
+    const fecha = ((acuse.querySelector('[data-acuse-fecha]') || {}).textContent || '').trim();
+    const tramite = `${APD.TIPOS[tipo]} · ${modalidad === 'renovacion' ? 'renovación' : 'solicitud nueva'}`;
+    const plazo = ((acuse.querySelector('[data-param="dias_habiles_revision"]') || {}).textContent || '10').trim();
+    APD_CORREO.muestra(acuse, Object.assign({ a: APD_CORREO.de(persona), antes: resumen }, acuse.dataset.correccion === 'si' ? {
+      clave: 'S8', asunto: `Recibimos la corrección de tu solicitud ${folio}`,
+      lineas: [`Folio: ${folio}. Acreditación: ${tramite}.`, fecha ? `Corrección recibida el ${fecha}.` : '',
+        'La Secretaría revisa los documentos que corregiste; lo que ya te aceptó no lo vuelve a revisar.',
+        'Si está en orden, te asigna una cita de cotejo. Si todavía falta algo, te lo indica por correo y en «Mis trámites».']
+    } : {
+      clave: 'S1', asunto: `Recibimos tu solicitud ${folio}`,
+      lineas: [`Folio: ${folio}. Acreditación: ${tramite}.`, fecha ? `Recibida el ${fecha}.` : '',
+        `La Secretaría revisa tus documentos en un plazo de hasta ${plazo} días hábiles.`,
+        'Va adjunto el acuse en PDF, con el resumen de lo que enviaste: tus datos y tus documentos.']
+    }));
   }
 
   /* Al reenviar con lo corregido, la confirmación es la de una corrección (sesión de trabajo del 23/10/2026, nuevo 6):
@@ -367,6 +382,7 @@
   function acuseDeCorreccion() {
     const acuse = document.querySelector('[data-acuse]');
     if (!acuse) return;
+    acuse.dataset.correccion = 'si';
     acuse.querySelector('.titulo-paso').textContent = 'Recibimos la corrección de tus documentos';
     const bajada = acuse.querySelector('.bajada');
     if (bajada) bajada.textContent = 'Tu solicitud conserva su folio: es la referencia de tu trámite.';

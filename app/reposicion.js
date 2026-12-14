@@ -93,6 +93,12 @@
         FormKit.resultado($('[data-hecho]'), { tono: 'ok', titulo: corrige ? 'Recibimos tu acta corregida' : 'Recibimos tu solicitud de reposición',
           pasos: ['La Secretaría revisa tu acta.', 'Te indica en «Mis trámites» si debes corregir algo o, si está completa, cuánto pagar.',
             `Pagas la cuota de reposición y recoges tu credencial en la oficina del ${APD.sede(datos).nombre}, con el mismo número y la misma vigencia.`] });
+        // El correo de lo recibido (A9, paso «solicitud recibida», propuesto; Liber, 14/12/2026)
+        APD_CORREO.muestra($('[data-hecho]'), { clave: 'A9', a: APD_CORREO.de(persona),
+          asunto: `${corrige ? 'Recibimos tu acta corregida' : 'Recibimos tu solicitud de reposición'} · acreditación ${a.numero}`,
+          lineas: [`Acreditación ${a.numero}. ${corrige ? 'Recibimos el acta corregida.' : 'Recibimos tu solicitud de reposición de la credencial, con el acta.'}`,
+            'La Secretaría revisa tu acta y te avisa por correo si debes corregir algo o, si está completa, cuánto pagar y dónde recoger tu credencial.',
+            'Tu credencial repuesta conserva el mismo número y la misma vigencia.'] });
       }
     });
   }).catch(() => falla('No se pudo cargar tu información. Intenta de nuevo más tarde.'));
