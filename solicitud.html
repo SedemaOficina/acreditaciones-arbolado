@@ -108,9 +108,16 @@
            se muestra en un campo bloqueado que repetía el número (revisión del 14/12/2026). La base la vuelve a comprobar. -->
       <input type="hidden" id="anterior" name="anterior" value="" data-campo="anterior" data-auxiliar data-uso="Ligar la renovación con la acreditación que se renueva; lo calcula la página.">
 
-      <!-- Revelado progresivo (revisión del 11/12/2026): «Tu trabajo» y «Tus estudios» aparecen al elegir la acreditación, porque
-           lo que se pregunta depende de ella (situación de la licenciatura y experiencia, sólo en dictaminador). Con una sola
-           acreditación disponible ya viene elegida (app/solicitud.js). -->
+      <div class="acciones">
+        <button type="button" class="btn btn-primario" data-accion="siguiente">Continuar</button>
+      </div>
+    </section>
+
+    <!-- Paso 2 · Tu perfil (decisión de Liber del 14/12/2026: el paso 1 mezclaba el trámite con el perfil y llegaba a 9
+         preguntas). Lo que se pregunta depende de la acreditación elegida (situación de la licenciatura y experiencia, sólo en
+         dictaminador). -->
+    <section class="tarjeta" data-paso data-titulo="Tu perfil" hidden>
+      <h2 class="titulo-paso">Tu trabajo y tus estudios</h2>
       <div data-si="tipo=poda|dictaminador">
       <!-- Adscripción (decisión 2026-12-11): es de cada solicitud, no de la cuenta. La página propone la de la solicitud
            anterior de la persona (app/solicitud.js); la base hace lo mismo al crearla y la exige al enviar. -->
@@ -340,11 +347,12 @@
       </div>
 
       <div class="acciones">
+        <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
         <button type="button" class="btn btn-primario" data-accion="siguiente">Continuar</button>
       </div>
     </section>
 
-    <!-- Paso 2 · Documentos (los campos se generan del catálogo de requisitos de la base) -->
+    <!-- Paso 3 · Documentos (los campos se generan del catálogo de requisitos de la base) -->
     <section class="tarjeta" data-paso data-titulo="Documentos" hidden>
       <h2 class="titulo-paso">Carga tus documentos</h2>
       <p class="bajada">Un archivo por documento, sólo en PDF, de hasta 5 MB, que se lea completo; una foto conviértela con el escáner de tu teléfono. En la cita sólo muestras los originales, sin copias.</p>
@@ -377,7 +385,7 @@
           <div class="campo" data-campo="doc_poda_nueva_identificacion_oficial" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="IDENTIFICACION OFICIAL"
                data-uso="Comprobar el requisito «Identificación oficial» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-doc_poda_nueva_identificacion_oficial">Identificación oficial (si aplica)</span>
-            <p class="ayuda" id="ay-doc_poda_nueva_identificacion_oficial">Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional. Sólo si cambió o ya no está vigente.</p>
+            <p class="ayuda" id="ay-doc_poda_nueva_identificacion_oficial">Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional. La primera vez se pide; después, sólo si cambió o ya no está vigente.</p>
             <div data-archivos>
               <button type="button" class="zona-carga" aria-describedby="ay-doc_poda_nueva_identificacion_oficial">
                 <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -392,7 +400,7 @@
           <div class="campo" data-campo="doc_poda_nueva_comprobante_domicilio" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="COMPROBANTE DE DOMICILIO"
                data-uso="Comprobar el requisito «Comprobante de domicilio» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-doc_poda_nueva_comprobante_domicilio">Comprobante de domicilio (si aplica)</span>
-            <p class="ayuda" id="ay-doc_poda_nueva_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. Sólo si cambiaste de domicilio.</p>
+            <p class="ayuda" id="ay-doc_poda_nueva_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. La primera vez se pide; después, sólo si cambiaste de domicilio.</p>
             <div data-archivos>
               <button type="button" class="zona-carga" aria-describedby="ay-doc_poda_nueva_comprobante_domicilio">
                 <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -672,7 +680,7 @@
       <!-- ayuda:fin -->
     </section>
 
-    <!-- Paso 3 · Revisión y envío -->
+    <!-- Paso 4 · Revisión y envío -->
     <section class="tarjeta" data-paso data-revision data-titulo="Revisión" hidden>
       <h2 class="titulo-paso">Revisa antes de enviar</h2>
       <p class="bajada">«Editar» te lleva al campo. Después de enviar ya no puedes cambiar tus documentos, salvo que la Secretaría te pida corregir alguno.</p>
@@ -720,7 +728,19 @@
         <div class="acuse-fila"><span class="acuse-valor" id="folio" data-acuse-folio></span><button type="button" class="btn-enlace" data-copiar="#folio"><svg class="icono icono-sm" aria-hidden="true"><use href="#i-copiar"></use></svg>Copiar folio</button></div>
       </div>
       <div class="acuse-dato"><span class="acuse-etq">Recibida el</span><span data-acuse-fecha></span></div>
+      <!-- Para qué es la solicitud (Liber, 14/12/2026): acreditación y modalidad; también en el título (app/solicitud.js) -->
+      <div class="acuse-dato"><span class="acuse-etq">Acreditación</span><span data-acuse-acreditacion></span></div>
     </div>
+    <!-- Correo S1 «Solicitud enviada» (lista de correos de la plataforma): el acuse dice que se manda y a dónde, y debajo va el
+         resumen de lo enviado, el mismo que lleva el correo (Liber, 14/12/2026). -->
+    <div class="aviso" data-acuse-correo hidden>
+      <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
+      <p class="aviso-texto">Te enviamos este acuse, con el resumen de lo que enviaste, a <strong data-acuse-correo-dir></strong>.</p>
+    </div>
+    <details class="acuse-resumen" data-acuse-resumen hidden>
+      <summary>Lo que enviaste</summary>
+      <div data-acuse-resumen-lista></div>
+    </details>
     <ol class="secuencia">
       <li class="secuencia-item">La Secretaría revisa tus documentos en un plazo de hasta <span data-param="dias_habiles_revision">10</span> días hábiles.</li>
       <li class="secuencia-item">Si algo falta, te lo indica en «Mis trámites» y lo corriges en línea.</li>
@@ -728,7 +748,8 @@
       <!-- La duración del curso que le corresponde la pone app/solicitud.js (ajustes del equipo, 25/10/2026: quinto día). -->
       <li class="secuencia-item">Después de la cita, la Secretaría te asigna un grupo del curso y te avisa las fechas.<span data-acuse-curso></span></li>
     </ol>
-    <div class="acuse-acciones"><a class="btn btn-primario" href="tramites.html">Ir a mis trámites</a></div>
+    <!-- El acuse para descargar, el mismo de «Documentos de esta solicitud» (Liber, 14/12/2026); el folio lo pone app/solicitud.js -->
+    <div class="acuse-acciones"><a class="btn btn-secundario" data-acuse-descarga href="documento.html?doc=acuse" hidden><svg class="icono" aria-hidden="true"><use href="#i-descarga"></use></svg>Descargar el acuse</a><a class="btn btn-primario" href="tramites.html">Ir a mis trámites</a></div>
   </section>
 </main>
 
