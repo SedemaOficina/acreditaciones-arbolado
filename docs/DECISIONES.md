@@ -454,6 +454,14 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-14 | **Los grupos los sigue armando revisión y cotejo** (P92, 23/10/2026); Capacitación asigna instructor y confirma. Se confirmó al revisar el menú del personal | Liber Saltijeral (ficha) |
 | 2026-12-14 | **Menú del personal por perfil:** cada enlace conserva el perfil de la prueba (la administración ya no se volvía «revisión y cotejo» al seguir su menú) y la administración tiene «Grupos por asignar y confirmar», porque asigna instructor (`perfiles_asignan_instructor`) | Liber Saltijeral (pidió revisarlo) |
 
+## Decisiones del 2026-12-14 («Grupos» ordenado)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-14 | **Al entrar a «Grupos», el tablero por curso.** Cada curso dice cuántas personas están listas para grupo (con factura), cuántas esperan su factura y qué grupos todavía reciben personas, con sus lugares libres y lo que sigue («Agregar personas» o «Elegir su semana»). Abajo, todos los grupos en «Reciben personas», «En curso» (con los que terminaron y falta cerrar) y «Terminados». «Nuevo grupo» es un botón que abre el paso a paso en su propia vista, con «Volver a Grupos». Cambia el acomodo del 25/10/2026 (pestaña «Armar un grupo» primero) | Liber Saltijeral (ficha, opción recomendada) |
+| 2026-12-14 | **Al armar un grupo, si ya hay otro del curso que recibe personas, se avisa y se ofrece llenarlo** («Agregar personas ahí» o «Elegir su semana»); se puede seguir con uno nuevo. No se impide | Liber Saltijeral (ficha, opción recomendada) |
+| 2026-12-14 | **Sin repetidos en el paso a paso.** «Siguiente» y «Atrás» van en un solo lugar: con el panel «Grupo en preparación» fijo (desde 1024 × 700), en el panel, siempre a la vista aunque la lista de espera sea larga, y los de abajo del paso no se ven; en pantallas menores, abajo del paso. El panel ya no lleva la lista de elegidas con «Quitar» (repetía las casillas) y no se ve en el paso 4, donde «Crear el grupo» va abajo; el campo «Primer día del curso» ya no se ve (lo llena el calendario) ni la línea «Elegida la semana…» (se anuncia al lector); la columna «Semana» dice «Cabe 1 grupo más» o «Caben 2 grupos» en lugar de «1 lugar libre de 2» | Liber Saltijeral (pedido del 14/12: «hay cosas repetidas») |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

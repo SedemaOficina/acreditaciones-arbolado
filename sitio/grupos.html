@@ -38,30 +38,23 @@
 <main class="pagina pagina-amplia" id="contenido">
   <div class="sesion personal-sesion" data-sesion-personal></div>
 
-  <!-- «Grupos» como paso a paso (opción B1 de la maqueta «Grupos: propuestas de rediseño», decisión de Liber del
-       24/10/2026): un solo camino para armar un grupo (1. el curso, 2. la semana en un calendario por mes, 3. quiénes van,
-       4. confirmar) y, aparte, los grupos ya programados de cada curso. Sustituye al planeador por curso y a «Programar un
-       curso» (programar.html, que sólo traía aquí, se retiró el 13/12/2026). La dirección guarda ?curso=&mes=&semana=&paso= (y ?grupo=
-       para completar o darle semana a un grupo que ya existe). -->
+  <!-- «Grupos» (decisiones de Liber del 14/12/2026, maqueta «Grupos ordenados»): al entrar, el tablero por curso (personas
+       listas para grupo, las que esperan su factura y los grupos que todavía reciben personas, con sus lugares libres) y
+       todos los grupos en pestañas; «Nuevo grupo» abre el paso a paso (1. el curso, 2. la semana, 3. quiénes van,
+       4. confirmar; opción B1 del 24/10/2026) en su propia vista. La vista la decide la dirección: ?nuevo=1, ?curso=,
+       ?grupo=, ?tramite= o ?paso= abren el paso a paso; ?hecho= y la dirección sola, el tablero. -->
   <div class="arm-cabeza">
-    <h2 class="titulo-paso plan-titulo" id="t-grupos">Grupos</h2>
-    <p class="bajada" data-bajada>Cargando los grupos…</p>
-    <a class="btn-enlace arm-ir-programados" href="#programados" data-ir-programados>Ver los grupos programados</a>
+    <div class="arm-cabeza-texto">
+      <h2 class="titulo-paso plan-titulo" id="t-grupos" data-titulo-vista>Grupos</h2>
+      <p class="bajada" data-bajada>Cargando los grupos…</p>
+    </div>
+    <a class="btn btn-primario arm-nuevo" href="grupos.html?nuevo=1" data-nuevo-grupo hidden>Nuevo grupo</a>
+    <a class="btn-atras arm-volver" href="grupos.html" data-volver hidden><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Volver a Grupos</a>
   </div>
 
-  <!-- Acomodo de escritorio (decisión de Liber del 25/10/2026, DIAGNOSTICO 4.4): desde 1024 px, pestañas del estándar
-       «Armar un grupo» | «Grupos programados (N)» | «Ya terminaron (N)» y, al armar, el paso a la izquierda y el panel
-       «Tu grupo» a la derecha (fijo desde 700 px de alto). En teléfono y tableta, todo como antes: una sección debajo de
-       otra y lo elegido en una línea arriba del paso (app/escritorio.js). -->
-  <div class="pestanas pestanas-escritorio" data-pestanas>
-    <div class="pestanas-lista" role="tablist" aria-label="Grupos">
-      <button type="button" class="pestana" role="tab" id="pe-armar" aria-controls="panel-armar" aria-selected="true">Armar un grupo</button>
-      <button type="button" class="pestana" role="tab" id="pe-programados" aria-controls="programados" aria-selected="false" tabindex="-1" data-pestana-cuenta="Grupos programados">Grupos programados</button>
-      <button type="button" class="pestana" role="tab" id="pe-terminados" aria-controls="panel-terminados" aria-selected="false" tabindex="-1" data-pestana-cuenta="Ya terminaron">Ya terminaron</button>
-    </div>
-
-  <section class="arm con-lateral pestanas-panel" id="panel-armar" aria-labelledby="t-armar">
-    <h3 class="titulo-bloque arm-titulo titulo-de-pestana" id="t-armar">Armar un grupo</h3>
+  <!-- El paso a paso: el paso a la izquierda y, desde 1024 px, el panel «Grupo en preparación» a la derecha (sólo resumen:
+       los botones van abajo de cada paso). En teléfono, lo elegido en una línea arriba del paso (app/escritorio.js). -->
+  <section class="arm con-lateral" id="panel-armar" aria-labelledby="t-grupos" data-vista-armar hidden>
     <div class="arm-paso-columna">
     <!-- Completar o darle semana a un grupo que ya existe (?grupo=), o un enlace guardado a uno que ya no recibe -->
     <div data-modo-grupo hidden></div>
@@ -85,6 +78,9 @@
             <label class="opcion"><input class="opcion-input" type="radio" name="curso" autocomplete="off" value="dictaminador-renovacion"><span class="opcion-nombre"><svg class="icono opcion-marca" aria-hidden="true"><use href="#i-palomita"></use></svg>Dictaminador técnico · renovación</span><span class="opcion-desc" data-espera-curso="dictaminador-renovacion"></span></label>
           </div>
         </fieldset>
+        <!-- Los grupos del curso elegido que todavía reciben personas, con «Agregar personas ahí» (decisión de Liber del
+             14/12/2026: se avisa y se ofrece llenarlos, sin impedir un grupo nuevo). Lo llena app/grupos.js. -->
+        <div data-abiertos hidden></div>
         <div class="acciones">
           <button type="button" class="btn btn-primario" data-accion="siguiente">Siguiente</button>
         </div>
@@ -204,9 +200,11 @@
     </form>
     </div>
 
-    <!-- Panel «Tu grupo» (escritorio, desde 1024 px): curso, semana, horario, tipo, cupo, elegidas con «Quitar» y los
-         botones del paso, que hacen lo mismo que los de abajo del paso. En teléfono no se ve: lo elegido va en la línea de
-         arriba del paso, como antes. Propuesta al estándar E1 (.con-lateral). Lo llena app/grupos.js. -->
+    <!-- Panel «Grupo en preparación» (escritorio, desde 1024 px): curso, semana, horario, tipo y cupo, y los botones del
+         paso. «Siguiente» y «Atrás» van en un solo lugar (decisión de Liber del 14/12/2026, «hay cosas repetidas»): con el
+         panel fijo (1024 px de ancho y 700 de alto), aquí, siempre a la vista aunque la lista sea larga, y los de abajo del
+         paso no se ven; si no, abajo del paso. Sin lista de elegidas: repetía las casillas del paso 3. En el paso 4 el panel
+         no se ve (el resumen del paso ya lo dice todo) y «Crear el grupo» va abajo. Lo llena app/grupos.js. -->
     <aside class="panel-grupo columna-lateral columna-lateral-fija" aria-labelledby="t-tu-grupo" data-panel-grupo>
       <h3 class="panel-grupo-titulo" id="t-tu-grupo">Grupo en preparación</h3>
       <dl class="panel-grupo-datos" data-panel-datos></dl>
@@ -218,26 +216,46 @@
         <button type="button" class="btn-atras" data-panel-atras hidden><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
         <button type="button" class="btn btn-primario" data-panel-siguiente>Siguiente</button>
       </div>
-      <ul class="panel-grupo-elegidas" data-panel-elegidas aria-label="Personas elegidas" hidden></ul>
     </aside>
   </section>
 
-  <section class="arm-programados pestanas-panel" id="programados" aria-labelledby="t-programados">
-    <h3 class="titulo-bloque titulo-de-pestana" id="t-programados" tabindex="-1">Grupos programados</h3>
-    <!-- Lo que se acaba de hacer (crear, completar, confirmar): aviso con su enlace a la ficha (FormKit.aviso) -->
+  <!-- El tablero: lo que se ve al entrar -->
+  <div class="arm-tablero" data-vista-tablero hidden>
+    <!-- Lo que se acaba de hacer (crear, completar): aviso con su enlace a la ficha (FormKit.aviso) -->
     <div class="plan-hecho" data-hecho hidden></div>
-    <p class="bajada" data-programados-bajada>Por confirmar, confirmados y en curso, con lo que les falta.</p>
-    <div data-programados></div>
-  </section>
-  <!-- «Ya terminaron»: en teléfono, el plegable de siempre al final de los grupos programados; en escritorio, su pestaña
-       (abierto) -->
-  <section class="pestanas-panel arm-terminados" id="panel-terminados">
-    <details class="plegable" data-terminados hidden>
-      <summary class="plegable-titulo" data-terminados-titulo>Grupos que ya terminaron</summary>
-      <div class="plegable-cuerpo"><ul class="plan-terminados-lista" data-terminados-lista></ul></div>
-    </details>
-    <p class="texto-gris solo-en-pestana" data-sin-terminados hidden>Todavía no hay grupos que hayan terminado.</p>
-  </section>
+    <section class="arm-por-asignar" aria-labelledby="t-por-asignar">
+      <h3 class="titulo-bloque" id="t-por-asignar">Personas por asignar, por curso</h3>
+      <p class="bajada">Sólo entra a un grupo quien ya tiene su factura.</p>
+      <div class="arm-cursos-tablero" data-tablero></div>
+    </section>
+
+    <h3 class="titulo-bloque arm-todos-titulo" id="t-todos">Todos los grupos</h3>
+    <!-- Desde 1024 px, pestañas del estándar; en teléfono y tableta, una sección debajo de otra (app/escritorio.js) -->
+    <div class="pestanas pestanas-escritorio" data-pestanas>
+      <div class="pestanas-lista" role="tablist" aria-labelledby="t-todos">
+        <button type="button" class="pestana" role="tab" id="pe-programados" aria-controls="programados" aria-selected="true" data-pestana-cuenta="Reciben personas">Reciben personas</button>
+        <button type="button" class="pestana" role="tab" id="pe-en-curso" aria-controls="panel-en-curso" aria-selected="false" tabindex="-1" data-pestana-cuenta="En curso">En curso</button>
+        <button type="button" class="pestana" role="tab" id="pe-terminados" aria-controls="panel-terminados" aria-selected="false" tabindex="-1" data-pestana-cuenta="Terminados">Terminados</button>
+      </div>
+      <section class="arm-programados pestanas-panel" id="programados" aria-labelledby="t-programados">
+        <h4 class="titulo-bloque titulo-de-pestana" id="t-programados" tabindex="-1">Reciben personas</h4>
+        <p class="bajada">Por confirmar y confirmados que todavía reciben personas, con sus lugares libres y lo que les falta.</p>
+        <div data-programados="reciben"></div>
+      </section>
+      <section class="arm-programados pestanas-panel" id="panel-en-curso" aria-labelledby="t-en-curso">
+        <h4 class="titulo-bloque titulo-de-pestana" id="t-en-curso">En curso</h4>
+        <p class="bajada">En curso, los que terminaron y falta cerrar, y los confirmados que ya no reciben personas.</p>
+        <div data-programados="en-curso"></div>
+      </section>
+      <!-- «Terminados»: en teléfono, el plegable de siempre al final; en escritorio, su pestaña (abierto) -->
+      <section class="pestanas-panel arm-terminados" id="panel-terminados">
+        <details class="plegable" data-terminados hidden>
+          <summary class="plegable-titulo" data-terminados-titulo>Grupos que ya terminaron</summary>
+          <div class="plegable-cuerpo"><ul class="plan-terminados-lista" data-terminados-lista></ul></div>
+        </details>
+        <p class="texto-gris solo-en-pestana" data-sin-terminados hidden>Todavía no hay grupos que hayan terminado.</p>
+      </section>
+    </div>
   </div>
 </main>
 

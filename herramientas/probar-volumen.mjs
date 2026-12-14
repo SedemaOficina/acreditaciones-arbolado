@@ -274,7 +274,8 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
     comprueba(await pg.isVisible('[data-su-grupo] .aviso') && /ya tiene su grupo/.test(await texto('[data-su-grupo]')) && /APD-G-2026-021/.test(await texto('[data-su-grupo]')),
       t('paso 3: con personas de la CFE, avisa que ya tiene su grupo APD-G-2026-021'));
     await pg.check('input[name="integracion"][value="especifico"]');
-    await pg.click('#paso-personas [data-accion="siguiente"]');
+    // Con el panel fijo (14/12/2026), «Siguiente» sólo está en el panel; más chico, abajo del paso
+    await pg.click(await pg.isVisible('#paso-personas [data-accion="siguiente"]') ? '#paso-personas [data-accion="siguiente"]' : '[data-panel-siguiente]');
     await pg.waitForSelector('#paso-confirmar:not([hidden])');
     await pg.click('[data-armar="crear"]');
     await pg.waitForSelector('dialog.dialogo-confirma[open]');
@@ -473,10 +474,12 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1024, 768]]) {
         desborde: document.documentElement.scrollWidth > innerWidth + 1 }));
       comprueba(d40.grupo.length === 40 && r.filas === activos && r.terminados === `Grupos que ya terminaron · ${terminados}` && r.sinSemana >= 3,
         `[${tam}] grupos con 40 grupos: «Grupos programados» con los ${r.filas} activos (de ${activos}; ${r.sinSemana} sin semana) y «${r.terminados}»`);
-      comprueba(/No disponible\s*Ya hay 2 grupos/.test(r.semana9) && /otro curso/.test(r.semana9) && /1 lugar libre de 2/.test(r.semana16),
-        `[${tam}] grupos con 40 grupos: la semana del 4 de enero de 2027 (2 grupos, uno de otro curso) no está disponible y la del 11 tiene 1 lugar libre de 2`);
+      comprueba(/No disponible\s*Ya hay 2 grupos/.test(r.semana9) && /otro curso/.test(r.semana9) && /Cabe 1 grupo más/.test(r.semana16),
+        `[${tam}] grupos con 40 grupos: la semana del 4 de enero de 2027 (2 grupos, uno de otro curso) no está disponible y en la del 11 cabe 1 grupo más`);
       comprueba(!r.desborde && ms < 6000 && !errores.length, `[${tam}] grupos con 40 grupos y 112 en espera: sin desborde, lista en ${ms} ms (tope 6 s)${errores.length ? `; errores: ${errores.slice(0, 2).join(' | ')}` : ''}`);
-      // En escritorio, «Ya terminaron» es una pestaña que se abre desplegada (acomodo de escritorio, parte B)
+      // Los grupos están en el tablero (14/12/2026); en escritorio, «Terminados» es una pestaña que se abre desplegada
+      await pg.goto(BASE + 'grupos.html');
+      await pg.waitForSelector('[data-tablero] .arm-tab');
       if (await pg.isVisible('#pe-terminados')) await pg.click('#pe-terminados'); else await pg.click('[data-terminados] > summary');
       comprueba((await pg.$$('[data-terminados-lista] li')).length === terminados && await pg.isVisible('[data-terminados-lista] li') && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         `[${tam}] grupos con 40 grupos: «Grupos que ya terminaron», desplegado, lista los ${terminados} sin desborde`);
