@@ -2426,3 +2426,16 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
   que pasa si algo sigue observado; cita futura sin la lista de lo que no se registra; nota de prueba en una línea.
 - La ayuda de cada documento en Revisar ya no empieza con «Lo que pide el requisito:» (construir-sitio.mjs).
 - Pruebas: probar-sitio completo sin fallas propias; sobre la 0.89 (#54 corrige P134), estándar 55, principal 421 y ajustes 25/10 77 sin fallas.
+
+## 2026-12-13 · Bloque 135 · Buscador en la bandeja de «Facturación»
+
+Liber (13/12/2026): con un volumen grande, las personas que facturan necesitan buscar por CURP o por nombre; la bandeja
+sólo mostraba la lista de las que faltan.
+
+- `facturacion.html` y `app/facturacion.js`: campo «Buscar» (nombre, CURP, folio APD-S-… o folio fiscal; sin acentos ni
+  mayúsculas, con `APD.normalizaBusqueda`) que filtra «Por facturar» y «Facturadas». Sin búsqueda, «Facturadas» sigue
+  con las 20 últimas; con búsqueda, busca entre todas. Cada lista dice cuántas coinciden y, si ninguna, lo dice con la
+  búsqueda. Como «Citas de cotejo»: Enter no envía, la búsqueda no va en la dirección y se conserva en la pestaña al
+  volver o recargar; la cuenta se anuncia una vez al dejar de escribir.
+- Pruebas: `SOLO=facturacion` (32: nombre, CURP, folio y folio fiscal fuera de las últimas 20, sin coincidencias, borrar,
+  recargar, Enter, desborde y axe a 390 y 1280 px).

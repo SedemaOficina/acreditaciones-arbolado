@@ -7801,6 +7801,66 @@ async function recorridoCuatroCursos(navegador, ancho, alto, cursos) {
     }
   }
 }
+/* ── Buscador de «Facturación» (Liber, 13/12/2026: con mucho volumen, encontrar a una persona por nombre, CURP o folio) ──
+   Filtra «Por facturar» y «Facturadas» (ésta, entre todas las facturas, no sólo las últimas 20); la búsqueda no va en
+   la dirección; la cuenta se anuncia al dejar de escribir. A 390 y 1280 px, con axe. SOLO=facturacion */
+async function buscadorFacturacion(navegador) {
+  const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
+  const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
+  const ofelia = datos.solicitante.find((p) => /^ofelia$/i.test(p.nombre) && /^supuesto$/i.test(p.primer_apellido));
+  const sOfelia = datos.solicitud.find((s) => s.solicitante_id === ofelia.id);
+  const porFacturar = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && !s.factura_id).length;
+  const vieja = datos.factura.slice().sort((x, y) => String(x.registrada_en || '').localeCompare(String(y.registrada_en || '')))[0];
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[buscador de facturación ${ancho}] ${m}`;
+    const movil = ancho < 600;
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil });
+    const page = await c.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    try {
+      const visibles = (sel) => page.$$eval(`${sel} tr:not([hidden])`, (l) => l.map((x) => x.dataset.folio));
+      const escribe = async (v) => { await page.fill('#buscar', v); await page.waitForTimeout(300); };
+      await page.goto(BASE + 'facturacion.html');
+      await page.waitForSelector(`[data-filas] tr[data-folio="${sOfelia.folio}"]`);
+      comprueba((await visibles('[data-filas]')).length === porFacturar && (await visibles('[data-filas-facturadas]')).length === Math.min(20, datos.factura.length),
+        t(`sin búsqueda: las ${porFacturar} por facturar y las últimas ${Math.min(20, datos.factura.length)} facturas`));
+      for (const [como, v] of [['nombre sin acentos ni mayúsculas', 'ofelia supuesto'], ['CURP', ofelia.curp.toLowerCase()], ['folio', sOfelia.folio]]) {
+        await escribe(v);
+        const f = await visibles('[data-filas]');
+        comprueba(f.length === 1 && f[0] === sOfelia.folio && /Se muestran 1 de/.test(await page.textContent('[data-cuenta]')), t(`por ${como} («${v}»): sólo ella en «Por facturar», y la cuenta lo dice`));
+      }
+      comprueba(!new URL(page.url()).search.includes('buscar') && !page.url().includes(sOfelia.folio), t('la búsqueda no queda en la dirección'));
+      await page.waitForTimeout(800);
+      comprueba(/Por facturar: 1\. Facturadas: 0\./.test(await page.textContent('[data-anuncio]')), t('la cuenta se anuncia al dejar de escribir'));
+      await escribe(vieja.folio_fiscal.toLowerCase());
+      const ff = await visibles('[data-filas-facturadas]');
+      comprueba(ff.length === 1 && ff[0] === vieja.folio_fiscal && (await visibles('[data-filas]')).length === 0 && /Ninguna solicitud por facturar coincide/.test(await page.textContent('[data-por-facturar] [data-tabla-vacia]')),
+        t('por folio fiscal: encuentra la factura más antigua (fuera de las últimas 20) y dice que ninguna por facturar coincide'));
+      await escribe('zzzz sin coincidencia');
+      comprueba(await page.isVisible('[data-facturadas] [data-tabla-vacia]') && /Ninguna factura coincide/.test(await page.textContent('[data-facturadas] [data-tabla-vacia]')), t('sin coincidencias: lo dice en las dos listas'));
+      await escribe('');
+      comprueba((await visibles('[data-filas]')).length === porFacturar && (await visibles('[data-filas-facturadas]')).length === Math.min(20, datos.factura.length), t('al borrar la búsqueda vuelve todo'));
+      await escribe('ofelia');
+      await page.reload();
+      await page.waitForSelector(`[data-filas] tr[data-folio="${sOfelia.folio}"]`);
+      comprueba(await page.inputValue('#buscar') === 'ofelia' && (await visibles('[data-filas]')).length === 1, t('al recargar se conserva la búsqueda en esta pestaña'));
+      await page.press('#buscar', 'Enter');
+      comprueba(new URL(page.url()).pathname.endsWith('facturacion.html') && !new URL(page.url()).search, t('Enter no envía nada'));
+      await sinDesborde(page, t('con búsqueda'));
+      if (axe) {
+        await page.evaluate(axe);
+        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+        comprueba(!v.length, t(`axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
+      }
+      await captura(page, `facturacion-buscador-${ancho}`);
+      comprueba(!errores.length, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+    } finally {
+      await c.close();
+    }
+  }
+}
 /* ── Recorrido: lo que corrigió la auditoría del 12/12/2026 (bloque 5; SOLO=recorrido) ──
    B5-02 y B5-03 (lo guardado sin forma), B5-04 (almacenamiento bloqueado), B4-01 (la barra no se rehace sin cambio y
    conserva la lista abierta y el foco), B4-03 («Hecho» en una región de estado que ya estaba), C2-01 (aviso fijo abajo
@@ -10472,6 +10532,7 @@ try {
   if (toca('ajustes')) await parte('ajustes del equipo', () => ajustesEquipo(navegador));
   if (toca('cancelacion')) await parte('cancelación de acreditaciones', () => cancelacion(navegador));
   if (toca('reposicion')) await parte('reposición de credenciales', () => reposicionCredencial(navegador));
+  if (toca('facturacion')) await parte('buscador de facturación', () => buscadorFacturacion(navegador));
   if (toca('pasos')) await parte('tareas por pasos', () => pasosTareas(navegador));
   // Asistencia día por día hasta el pase de lista del último día (reporte de Liber del 24/10/2026)
   if (toca('asistencia5')) await parte('asistencia hasta el día 5', () => asistenciaDia5(navegador));
