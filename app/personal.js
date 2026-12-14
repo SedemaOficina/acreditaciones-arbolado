@@ -610,13 +610,18 @@
 
   /* Cabecera de sesión del personal. El perfil «instructor» sólo ve sus grupos (asistencia y examen); el de «capacitación»,
      su inicio con los grupos que esperan persona instructora o confirmación (ajustes del equipo, 25/10/2026). */
-  function pintaSesion(contenedor, actual, perfil) {
+  function pintaSesion(contenedor, actual, perfilDado) {
     if (!contenedor) return;
+    // Sin perfil dado, el de la prueba (?perfil=): así la administración no se vuelve «revisión y cotejo» al entrar a
+    // «Revisión documental», «Citas de cotejo», «Grupos» o «Material de estudio» (revisión del menú, 14/12/2026)
+    const perfil = perfilDado || perfilDePrueba();
     const salir = el('a', { class: 'btn-enlace', href: 'index.html', texto: 'Salir' });
     const quien = quienEs(perfil);
-    const enlace = (href, clave, texto) => el('a', { class: 'btn-enlace', href, 'aria-current': actual === clave ? 'page' : null, texto });
+    // Los enlaces conservan el perfil de la prueba (el de revisión y cotejo no lo lleva)
+    const conPerfil = (href) => (perfil === 'revision_cotejo' || /[?&]perfil=/.test(href) ? href : `${href}${href.includes('?') ? '&' : '?'}perfil=${perfil}`);
+    const enlace = (href, clave, texto) => el('a', { class: 'btn-enlace', href: conPerfil(href), 'aria-current': actual === clave ? 'page' : null, texto });
     // «Acreditaciones» (consulta, cancelación y reposición; sesión de trabajo del 23/10/2026), con el perfil de la prueba
-    const acreditaciones = enlace(`acreditaciones.html${perfil && perfil !== 'revision_cotejo' ? `?perfil=${perfil}` : ''}`, 'acreditaciones', 'Acreditaciones');
+    const acreditaciones = enlace('acreditaciones.html', 'acreditaciones', 'Acreditaciones');
     const enlaces = perfil === 'instructor'
       ? [enlace('asistencia.html', 'asistencia', 'Asistencia'), enlace('aplicar.html', 'aplicar', 'Aplicar el examen'), acreditaciones]
       // Directivo (P201, 26/10/2026): «Acreditaciones», que es su inicio, y, para consultar (respuesta de Liber del
@@ -624,15 +629,19 @@
       : perfil === 'directivo' ? [acreditaciones, enlace('ventanilla.html?perfil=directivo', 'ventanilla', 'Consultar un trámite'),
         enlace('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos'), enlace('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
       : perfil === 'capacitacion'
-        ? [enlace('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'), enlace('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
+        // Material de estudio: lo suben Capacitación y administración (perfiles_material; decisión de Liber del 14/12/2026)
+        ? [enlace('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'), enlace('material-personal.html', 'material', 'Material de estudio'),
+          enlace('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
       // Facturación (decisión D5 de Liber, 13/12/2026): sólo su bandeja
       : perfil === 'facturacion' ? [enlace('facturacion.html', 'facturacion', 'Facturación')]
         : [enlace('revision.html', 'revision', 'Revisión documental'), enlace('citas.html', 'citas', 'Citas de cotejo'), enlace('grupos.html', 'grupos', 'Grupos'),
-          enlace('material-personal.html', 'material', 'Material de estudio'), acreditaciones,
+          acreditaciones,
           // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
           enlace('ventanilla.html', 'ventanilla', 'Consultar un trámite')]
-          // «Configuración» (bloque 3, 13/12/2026): sólo la administración la ve en su menú; capacitación, con lo suyo
-          .concat(perfil === 'administracion' || actual === 'configuracion' ? [enlace('configuracion.html', 'configuracion', 'Configuración')] : []);
+          // Administración: además asigna instructor y confirma grupos (perfiles_asignan_instructor) y lleva «Configuración»
+          // (bloque 3, 13/12/2026); revisión y cotejo no ve ninguna de las dos (revisión del menú, 14/12/2026)
+          .concat(perfil === 'administracion' ? [enlace('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'),
+            enlace('material-personal.html', 'material', 'Material de estudio'), enlace('configuracion.html', 'configuracion', 'Configuración')] : []);
     contenedor.replaceChildren(
       // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
       el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })]),

@@ -646,6 +646,9 @@
   /* Perfiles que asignan o cambian la persona instructora y confirman un grupo (parámetro perfiles_asignan_instructor:
      capacitación y administración; ajustes del equipo, 25/10/2026) */
   function perfilesAsignan(datos) { return String(parametroTexto(datos, 'perfiles_asignan_instructor') || 'capacitacion,administracion').split(',').map((x) => x.trim()).filter(Boolean); }
+  /* Perfiles que suben y publican el material de estudio (parámetro perfiles_material: capacitación y administración;
+     decisión de Liber del 14/12/2026) */
+  function perfilesMaterial(datos) { return String(parametroTexto(datos, 'perfiles_material') || 'capacitacion,administracion').split(',').map((x) => x.trim()).filter(Boolean); }
   /* Cada paso de la reposición, como lo ve la persona (de tú) y el personal (de usted) */
   const REPOSICION = {
     solicitada: { texto: 'Reposición: acta en revisión', personal: 'Acta por revisar', tono: 'marcha', tonoPersonal: 'pend' },
@@ -1291,7 +1294,7 @@
     leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
     solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
-    perfilesCancelan, perfilesAsignan, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
+    perfilesCancelan, perfilesAsignan, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
     perfilAcademico, SUPERIORES, correoEnUso, correoEnUsoTexto, avisa, materialPublico, tamano,
     telefonoTexto, reglaFactura, reglaFacturaReposicion, esGobierno
