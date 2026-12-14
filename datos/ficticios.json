@@ -14672,20 +14672,20 @@
    "nombre_normalizado": "sedema direccion general de vigilancia ambiental dgiva"
   },
   {
-   "id": "4d0ed6ed-72a2-459f-8ba8-6cb0d24cc166",
-   "tipo": "dependencia_cdmx",
-   "clave": "sedema_dgzcfs",
-   "activa": true,
-   "nombre": "SEDEMA · Dirección General de Zoológicos y Conservación de la Fauna Silvestre (DGZCFS)",
-   "nombre_normalizado": "sedema direccion general de zoologicos y conservacion de la fauna silvestre dgzcfs"
-  },
-  {
    "id": "d5000f2b-ce98-406c-8775-c6b5d451e9dc",
    "tipo": "dependencia_cdmx",
    "clave": "sedema_dgcorenadr",
    "activa": true,
    "nombre": "SEDEMA · Dirección General de la Comisión de Recursos Naturales y Desarrollo Rural (DGCORENADR)",
    "nombre_normalizado": "sedema direccion general de la comision de recursos naturales y desarrollo rural dgcorenadr"
+  },
+  {
+   "id": "6737e132-0e62-465d-8aea-eb08a08bcbff",
+   "tipo": "dependencia_cdmx",
+   "clave": "sedema_dgzcfs",
+   "activa": true,
+   "nombre": "SEDEMA · Dirección General de los Centros de Conservación de Vida Silvestre",
+   "nombre_normalizado": "sedema direccion general de los centros de conservacion de vida silvestre"
   },
   {
    "id": "ef54f8a5-77a8-4e0d-8c9f-5c1b657823fa",
@@ -14996,7 +14996,7 @@
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "Sólo si cambió o ya no está vigente.",
+   "nota": "Sólo si cambiaste de domicilio.",
    "orden": 3,
    "modalidad": "nueva",
    "requisito": "comprobante_domicilio",
@@ -15076,7 +15076,7 @@
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "Sólo si cambió o ya no está vigente.",
+   "nota": "Sólo si cambiaste de domicilio.",
    "orden": 3,
    "modalidad": "renovacion",
    "requisito": "comprobante_domicilio",
@@ -15156,19 +15156,19 @@
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "",
+   "nota": "Sólo si cambió o ya no está vigente.",
    "orden": 1,
    "modalidad": "nueva",
    "requisito": "identificacion_oficial",
-   "obligatorio": true,
+   "obligatorio": false,
    "tipo_acreditacion": "poda"
   },
   {
-   "nota": "",
+   "nota": "Sólo si cambiaste de domicilio.",
    "orden": 3,
    "modalidad": "nueva",
    "requisito": "comprobante_domicilio",
-   "obligatorio": true,
+   "obligatorio": false,
    "tipo_acreditacion": "poda"
   },
   {
@@ -15212,7 +15212,7 @@
    "tipo_acreditacion": "poda"
   },
   {
-   "nota": "Sólo si cambió o ya no está vigente.",
+   "nota": "Sólo si cambiaste de domicilio.",
    "orden": 3,
    "modalidad": "renovacion",
    "requisito": "comprobante_domicilio",

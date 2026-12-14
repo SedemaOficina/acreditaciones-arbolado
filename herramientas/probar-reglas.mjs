@@ -110,7 +110,7 @@ const SIN_FOTO = `
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
      SELECT '00000000-0000-4000-a000-000000000012', rc.requisito, 'prueba/' || gen_random_uuid(), 'x.pdf', 'application/pdf', 1000, repeat('a', 64)
        FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
-      WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND rc.obligatorio AND r.forma = 'documento' AND r.momento = 'en_linea';`;
+      WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND (rc.obligatorio OR rc.requisito IN ('identificacion_oficial', 'comprobante_domicilio')) AND r.forma = 'documento' AND r.momento = 'en_linea';`;
 
 const MATERIAL_NUEVO = (clave, mime = 'application/pdf', tam = 1000) =>
   `INSERT INTO apd.material_estudio (clave, titulo, descripcion, edicion, archivo_clave, nombre_archivo, tipo_mime, tamano_bytes, sha256, paginas)
@@ -780,6 +780,12 @@ const casos = [
   ['Con carta de pasante se piden 5 años: con menos no se envía', { codigo: 'experiencia_insuficiente' }, null, `
      UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', estatus_estudios = 'concluido', carrera = 'Biología', anios_experiencia = 3 WHERE id = ${DICT_OBS};
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};`],
+  // Decisión de Liber del 14/12/2026: con carrera por clasificar o perfil que no cumple, menos años no impiden enviar
+  ['Carrera por clasificar con 3 años se envía: el mínimo lo fija la Secretaría al revisar', 'ok', null, `
+     UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', estatus_estudios = 'titulado', carrera = 'Arboricultura Urbana Aplicada', anios_experiencia = 3 WHERE id = ${DICT_OBS};
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};
+     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.solicitud WHERE tipo_acreditacion = 'dictaminador' AND perfil_academico = 'por_clasificar'
+                                  AND anios_experiencia = 3 AND estado = 'enviada'); END $$;`],
   ['Licenciatura trunca queda «no cumple», pero se envía: la revisa el personal', 'ok', null, `
      UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', estatus_estudios = 'trunco', carrera = 'Biología' WHERE id = ${DICT_OBS};
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};
@@ -910,7 +916,7 @@ const casos = [
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
      SELECT '00000000-0000-4000-a000-000000000242', rc.requisito, 'prueba/' || gen_random_uuid(), 'x.pdf', 'application/pdf', 1000, repeat('a', 64)
        FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
-      WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND rc.obligatorio AND r.forma = 'documento' AND r.momento = 'en_linea'
+      WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND (rc.obligatorio OR rc.requisito IN ('identificacion_oficial', 'comprobante_domicilio')) AND r.forma = 'documento' AND r.momento = 'en_linea'
         AND r.clave <> 'constancia_situacion_fiscal';
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      ${FOTO("'00000000-0000-4000-a000-000000000241'")}
@@ -924,7 +930,7 @@ const casos = [
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
      SELECT '00000000-0000-4000-a000-000000000244', rc.requisito, 'prueba/' || gen_random_uuid(), 'x.pdf', 'application/pdf', 1000, repeat('a', 64)
        FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
-      WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND rc.obligatorio AND r.forma = 'documento' AND r.momento = 'en_linea'
+      WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND (rc.obligatorio OR rc.requisito IN ('identificacion_oficial', 'comprobante_domicilio')) AND r.forma = 'documento' AND r.momento = 'en_linea'
         AND r.clave <> 'constancia_situacion_fiscal';
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      ${FOTO("'00000000-0000-4000-a000-000000000243'")}
@@ -1599,7 +1605,7 @@ const casos = [
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
      SELECT '00000000-0000-4000-a000-000000000234', rc.requisito, 'prueba/' || gen_random_uuid(), 'x.pdf', 'application/pdf', 1000, repeat('a', 64)
        FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
-      WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND rc.obligatorio AND r.forma = 'documento' AND r.momento = 'en_linea';
+      WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND (rc.obligatorio OR rc.requisito IN ('identificacion_oficial', 'comprobante_domicilio')) AND r.forma = 'documento' AND r.momento = 'en_linea';
      ${FOTO("'00000000-0000-4000-a000-000000000233'")}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000234';`],
@@ -1684,9 +1690,9 @@ const casos = [
      ASSERT (SELECT nombre FROM apd.requisito WHERE clave = 'constancia_situacion_fiscal') = 'Constancia de situación fiscal';
      ASSERT (SELECT descripcion LIKE 'Tuya, como persona solicitante%régimen%domicilio fiscal%[pendiente P196%' FROM apd.requisito WHERE clave = 'constancia_situacion_fiscal');
      ASSERT (SELECT descripcion NOT LIKE '%pendiente%' AND activo FROM apd.requisito WHERE clave = 'comprobante_domicilio');
-     ASSERT (SELECT bool_and(obligatorio) FROM apd.requisito_curso WHERE requisito = 'comprobante_domicilio' AND modalidad = 'nueva' AND tipo_acreditacion = 'poda');
-     -- En dictaminador nueva se reutiliza el de su poda (P224)
-     ASSERT NOT (SELECT obligatorio FROM apd.requisito_curso WHERE requisito = 'comprobante_domicilio' AND modalidad = 'nueva' AND tipo_acreditacion = 'dictaminador'); END $$;`],
+     -- En dictaminador nueva (P224) y en poda nueva (14/12/2026) se reutiliza el aceptado en otro trámite; la primera vez la
+     -- base lo pide al enviar (faltan_documentos_previos)
+     ASSERT NOT (SELECT bool_or(obligatorio) FROM apd.requisito_curso WHERE requisito = 'comprobante_domicilio' AND modalidad = 'nueva'); END $$;`],
   // Montos (P16): cada concepto con su monto, su publicación y su fecha de inicio, editable sin programar
   ['Cada curso tiene su monto con la publicación que lo fija y desde cuándo aplica (P16)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT count(*) FROM apd.curso WHERE pago_monto > 0 AND coalesce(trim(pago_fundamento), '') <> '' AND pago_vigente_desde IS NOT NULL) = 4; END $$;`],

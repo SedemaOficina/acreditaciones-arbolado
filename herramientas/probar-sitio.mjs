@@ -441,9 +441,13 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(await page.isDisabled('input[name="tipo"][value="dictaminador"]') && await page.isHidden('label:has(input[name="tipo"][value="dictaminador"])')
     && await page.isVisible('[data-motivo-tipo]'), t('solicitud: sin poda vigente, dictaminador no se muestra y su motivo sí'));
   comprueba(/solicitud nueva/.test(await page.textContent('[data-modalidad-texto]')), t('solicitud: informa que le corresponde una solicitud nueva (no lo pregunta)'));
-  // El dato calculado «tramite» (data-auxiliar) se ve en la versión de prueba como dato interno, con su valor
-  comprueba(await page.waitForFunction(() => { const o = document.querySelector('#tramite').closest('[data-interno]').querySelector('[data-interno-valor]'); return o && o.textContent === 'poda_nueva'; }, null, { timeout: 3000 }).then(() => true, () => false),
-    t('datos internos: el curso calculado (poda_nueva) se ve en la versión de prueba'));
+  // Sin cajas de «dato interno» en la versión de prueba (Liber, 14/12/2026); el curso calculado sigue en el campo oculto
+  comprueba(await page.inputValue('#tramite') === 'poda_nueva' && await page.locator('[data-interno], .nota-interna').count() === 0,
+    t('solicitud: calcula el curso (poda_nueva) sin mostrar cajas de dato interno'));
+  // El aviso de lo que le corresponde va antes de las opciones y dice el motivo concreto (revisión del 14/12/2026)
+  comprueba(await page.$eval('[data-modalidad-info]', (a) => Boolean(a.compareDocumentPosition(document.querySelector('[data-campo="tipo"]')) & Node.DOCUMENT_POSITION_FOLLOWING))
+    && !/es tu primera vez o tu acreditación anterior/.test(await page.textContent('[data-modalidad-texto]')),
+    t('solicitud: el aviso de lo que corresponde va antes de las opciones y dice el motivo concreto'));
   // Primera solicitud: la adscripción se pregunta aquí, sin respuesta propuesta (no hay solicitud anterior)
   comprueba(!(await page.isChecked('input[name="adscrito"][value="si"]')) && !(await page.isChecked('input[name="adscrito"][value="no"]'))
     && await page.isHidden('[data-adscripcion-propuesta]'), t('solicitud: la primera vez pregunta la adscripción sin proponer nada'));
@@ -567,7 +571,8 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(await page.locator('[data-acreditaciones] a', { hasText: 'Renovar' }).count() >= 1, t('mis trámites: botón «Renovar» en la acreditación renovable'));
   await page.locator('[data-acreditaciones] a', { hasText: 'Renovar' }).first().click();
   await page.waitForFunction(() => document.getElementById('tramite').value === 'poda_renovacion');
-  comprueba(/^PD-/.test(await page.inputValue('#anterior')), t('solicitud renovación: acreditación anterior en sólo lectura'));
+  comprueba(/^PD-/.test(await page.inputValue('#anterior')) && await page.locator('input#anterior[type="hidden"]').count() === 1,
+    t('solicitud renovación: la acreditación anterior va en un dato oculto; el aviso la dice'));
   comprueba(/renovación de tu acreditación PD-/.test(await page.textContent('[data-modalidad-texto]')), t('solicitud renovación: informa qué acreditación renueva'));
   await siguiente(page);
   // Decisión 2026-10-18: en su primera renovación, quien viene de Kobo (sin archivos) carga todos los documentos
@@ -619,8 +624,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(/dos años/.test(await page.textContent('[data-experiencia-minima]')), t('perfil: posgrado en un área afín, dos años'));
   await page.selectOption('#nivel_estudios', 'licenciatura');
   await page.fill('#carrera', 'Biología');
-  const calculado = await page.waitForFunction(() => /licenciatura_afin/.test(document.querySelector('[data-interno-texto] [data-interno-valor]').textContent), null, { timeout: 3000 }).then(() => true, () => false);
-  comprueba(calculado, t('perfil: en pruebas, el perfil calculado se ve en amarillo'));
+  comprueba(/dos años/.test(await page.textContent('[data-experiencia-minima]')), t('perfil: licenciatura titulada en Biología, dos años'));
   await captura(page, `10-dictaminador-perfil-${sufijo}`);
   await siguiente(page);
   const nd = await cargaObligatorios(page);
@@ -9152,7 +9156,7 @@ async function ajustesEquipo(navegador) {
     await page.selectOption('#nivel_estudios', 'licenciatura');
     await page.waitForSelector('#carrera', { state: 'visible' });
     const ayuda = (await page.textContent('[data-campo="carrera"] .ayuda')).replace(/\s+/g, ' ');
-    comprueba(/Si no aparece, escríbela como viene en tu título o cédula: la Secretaría la revisa\./.test(ayuda), t(`la ayuda de «¿Qué carrera estudiaste?» dice que se puede escribir completa y que la Secretaría la revisa («${ayuda.trim()}»)`));
+    comprueba(/Elígela de la lista o, si no aparece, escríbela como viene en tu título o cédula: la Secretaría la revisa\./.test(ayuda), t(`la ayuda de «¿Qué carrera estudiaste?» dice que se puede escribir completa y que la Secretaría la revisa («${ayuda.trim()}»)`));
     await page.click('#carrera');
     await page.keyboard.type(CARRERA);
     const renglon = await page.waitForSelector('[data-campo="carrera"] .combo-lista:not([hidden]) .combo-vacio').then((n) => n.textContent(), () => '');

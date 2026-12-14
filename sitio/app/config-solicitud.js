@@ -179,7 +179,9 @@ window.FORMKIT_OPCIONES = {
           const archivos = (payload.archivos || []).filter((a) => a.campo.startsWith(prefijo) && a.blob)
             .filter((a) => conDatos || a.campo !== `${prefijo}constancia_situacion_fiscal`)
             .map((a) => ({ requisito: a.campo.slice(prefijo.length), blob: a.blob, nombre: a.nombre, tipo: a.tipo, size: a.size }));
-          const ant = d.anterior ? datos.acreditacion.find((a) => a.numero === d.anterior) : null;
+          // La acreditación que se renueva es un dato calculado (data-auxiliar, no viaja en datos): se lee del campo oculto
+          const numAnterior = document.getElementById('anterior').value;
+          const ant = numAnterior ? datos.acreditacion.find((a) => a.numero === numAnterior) : null;
           const registro = {
             folio, existente: Boolean(previa), tipo_acreditacion: tipo, modalidad,
             acreditacion_anterior_id: ant ? ant.id : (previa ? previa.acreditacion_anterior_id : null),

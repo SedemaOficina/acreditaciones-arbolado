@@ -170,6 +170,8 @@ INSERT INTO apd.requisito (clave, nombre, descripcion, forma, momento) VALUES
    'Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional.', 'documento', 'en_linea'),
   -- Sin documento de CURP (13/12/2026): la Ley Nacional para Eliminar Trámites Burocráticos (DOF 16/07/2025), art. 65,
   -- tercer párrafo, dice que basta con los 18 caracteres de la CURP, y la cuenta ya los tiene (P223).
+  -- Los tres meses valen para el que se carga; el aceptado en un trámite anterior se reutiliza mientras la persona no cambie
+  -- de domicilio (decisión de Liber del 14/12/2026: la acreditación dura un año y el aceptado siempre tendría más de tres meses).
   ('comprobante_domicilio', 'Comprobante de domicilio',
    'De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses.', 'documento', 'en_linea'),
   -- La de la persona solicitante, reciente (sesión de trabajo del 23/10/2026, P196): de ella se toman nombre, régimen y
@@ -208,12 +210,15 @@ INSERT INTO apd.requisito (clave, nombre, descripcion, forma, momento, formatos)
 -- actualizó o si ya no está vigente (R46): si ya se le acreditó una vez, la Secretaría ya lo revisó. [pendiente] confirmar con Liber que
 -- también aplica a identificación y domicilio, y qué pasa con quien viene de Kobo sin archivos.
 INSERT INTO apd.requisito_curso (tipo_acreditacion, modalidad, requisito, orden, obligatorio, nota) VALUES
-  ('poda', 'nueva',      'identificacion_oficial',      1, true, ''),
-  ('poda', 'nueva',      'comprobante_domicilio',       3, true, ''),
+  -- Quien ya tuvo poda (venció hace más de un año) reutiliza la identificación y el domicilio aceptados en un trámite
+  -- anterior, como en dictaminador; quien llega por primera vez los carga (la base los pide al enviar,
+  -- faltan_documentos_previos). Decisión de Liber del 14/12/2026.
+  ('poda', 'nueva',      'identificacion_oficial',      1, false, 'Sólo si cambió o ya no está vigente.'),
+  ('poda', 'nueva',      'comprobante_domicilio',       3, false, 'Sólo si cambiaste de domicilio.'),
   ('poda', 'nueva',      'constancia_situacion_fiscal', 4, true, ''),
   ('poda', 'nueva',      'factura_pago',                5, true, ''),
   ('poda', 'renovacion', 'identificacion_oficial',      1, false, 'Sólo si cambió o ya no está vigente.'),
-  ('poda', 'renovacion', 'comprobante_domicilio',       3, false, 'Sólo si cambió o ya no está vigente.'),
+  ('poda', 'renovacion', 'comprobante_domicilio',       3, false, 'Sólo si cambiaste de domicilio.'),
   ('poda', 'renovacion', 'constancia_situacion_fiscal', 4, true,  ''),
   ('poda', 'renovacion', 'factura_pago',                5, true,  ''),
   ('poda', 'renovacion', 'poda_anterior',               6, true,  ''),
@@ -221,7 +226,7 @@ INSERT INTO apd.requisito_curso (tipo_acreditacion, modalidad, requisito, orden,
   -- reutilizan; sólo los carga si cambiaron o vencieron (decisión de Liber del 13/12/2026, P224; LNETB art. 78). Si no
   -- tiene ninguno aceptado (viene del registro de Kobo), la base los pide al enviar (faltan_documentos_previos).
   ('dictaminador', 'nueva',      'identificacion_oficial',      1, false, 'Sólo si cambió o ya no está vigente.'),
-  ('dictaminador', 'nueva',      'comprobante_domicilio',       3, false, 'Sólo si cambió o ya no está vigente.'),
+  ('dictaminador', 'nueva',      'comprobante_domicilio',       3, false, 'Sólo si cambiaste de domicilio.'),
   ('dictaminador', 'nueva',      'constancia_situacion_fiscal', 4, true,  ''),
   ('dictaminador', 'nueva',      'factura_pago',                5, true,  ''),
   -- Y durante al menos dos años consecutivos (sesión de trabajo del 23/10/2026; parámetro anios_poda_dictaminador)
@@ -230,7 +235,7 @@ INSERT INTO apd.requisito_curso (tipo_acreditacion, modalidad, requisito, orden,
   ('dictaminador', 'nueva',      'curriculum_vitae',            8, true,  ''),
   ('dictaminador', 'nueva',      'comprobantes_experiencia',    9, true,  'Dos años con licenciatura titulada en Biología, Ingeniería Forestal, Ingeniería Agrónoma o carrera afín; cinco con carta de pasante, carrera técnica o disciplina afín.'),
   ('dictaminador', 'renovacion', 'identificacion_oficial',      1, false, 'Sólo si cambió o ya no está vigente.'),
-  ('dictaminador', 'renovacion', 'comprobante_domicilio',       3, false, 'Sólo si cambió o ya no está vigente.'),
+  ('dictaminador', 'renovacion', 'comprobante_domicilio',       3, false, 'Sólo si cambiaste de domicilio.'),
   ('dictaminador', 'renovacion', 'constancia_situacion_fiscal', 4, true,  ''),
   ('dictaminador', 'renovacion', 'factura_pago',                5, true,  ''),
   ('dictaminador', 'renovacion', 'poda_vigente',                6, true,  ''),
@@ -261,7 +266,7 @@ INSERT INTO apd.organizacion (tipo, clave, nombre) VALUES
   ('dependencia_cdmx',    'sobse',  'Secretaría de Obras y Servicios (SOBSE)'),
   ('dependencia_cdmx',    'sedema', 'Secretaría del Medio Ambiente (SEDEMA)'),
   ('dependencia_cdmx',    'sedema_dgeira', 'SEDEMA · Dirección General de Evaluación de Impacto y Regulación Ambiental (DGEIRA)'),
-  ('dependencia_cdmx',    'sedema_dgzcfs', 'SEDEMA · Dirección General de Zoológicos y Conservación de la Fauna Silvestre (DGZCFS)'),
+  ('dependencia_cdmx',    'sedema_dgzcfs', 'SEDEMA · Dirección General de los Centros de Conservación de Vida Silvestre'),
   ('dependencia_cdmx',    'sedema_dgsanpava', 'SEDEMA · Dirección General del Sistema de Áreas Naturales Protegidas y Áreas de Valor Ambiental (DGSANPAVA)'),
   ('dependencia_cdmx',    'sedema_dgcpca', 'SEDEMA · Dirección General de Coordinación de Políticas y Cultura Ambiental (DGCPCA)'),
   ('dependencia_cdmx',    'sedema_dgiva', 'SEDEMA · Dirección General de Vigilancia Ambiental (DGIVA)'),
