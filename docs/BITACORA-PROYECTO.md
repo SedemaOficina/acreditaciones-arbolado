@@ -2397,3 +2397,21 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
   aceptado (viene de Kobo) se le vuelven obligatorios. La base lo comprueba al enviar: regla nueva
   `faltan_documentos_previos`, con sus dos casos; los ficticios los cargan sólo si no hay uno aceptado.
 - P224 (Dirección): llevar al anteproyecto el Anexo 1 y el art. 33, fracc. II, junto con la CURP de P223.
+
+## 2026-12-13 · Bloque 133 · Un solo acomodo para verificar a la persona
+
+- Pedido de Liber (13/12): «Revisar una solicitud» llevaba la ficha arriba y la «Cita de cotejo», desde 1280 px, en una
+  columna a la izquierda con la barra de pasos debajo (en 1366 px los pasos quedaban bajo el pliegue). Pidió un solo estilo,
+  pensado para verificar los datos de la persona contra sus documentos. Eligió en ficha «Persona arriba + Debe coincidir».
+- cotejo.js y apd.css: el cotejo usa el marco de «Revisar»: la franja de la persona arriba (≤ 80 px) y la ficha en «Datos
+  de la persona» desde 1024 px; desde 1280 px, pasos | formulario (7fr) | visor (5fr). Se quitan la columna de la persona,
+  `--ancho-persona-cotejo` y la marca `data-adscripcion`. La fotografía grande sigue en el paso «¿Es la persona?».
+- revisar.js y apd.css: «Debe coincidir con lo que declaró» (`.cotejar-con`) junto a cada documento: nombre en la
+  identificación, la constancia (con la CURP) y el currículum; el grado en el comprobante de estudios; los años en los de
+  experiencia. El domicilio no se pide, así que su comprobante no lleva línea. En computadora el nombre y el peso del archivo
+  no se repiten (los dice el visor) y la línea va junto a «En el visor».
+- cotejo.html: el paso «Documentos originales» sin bajada (el título dice qué comparar y cada diferencia dice que se le
+  mostrará a la persona); así «Ver el pago» sigue a la vista en 1366 × 768.
+- Pruebas: la de escritorio A del cotejo comprueba el marco nuevo (franja ≤ 80 px y pasos a la izquierda del formulario)
+  en lugar de la columna con la fotografía de 120 × 150.
+

@@ -315,6 +315,13 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .doc-ver .btn[aria-current] { border-color: var(--azul); color: var(--azul); }
 /* Aceptado en una revisión anterior: se ve, sin pedir decisión (2026-10-18) */
 .doc-previo { margin: 0; font-size: var(--t-sm); color: var(--gris); }
+/* «Debe coincidir con lo que declaró» (patrón único de las pantallas de verificación, 13/12/2026): junto a cada documento,
+   los datos de la persona con los que se compara */
+.cotejar-con { margin: 0; padding: var(--e-1) var(--e-3); border-inline-start: var(--b-2) solid var(--dorado); border-radius: var(--r-ctrl); background: var(--fondo); font-size: var(--t-sm); }
+.cotejar-con > .linea-datos { display: inline; margin: 0; }
+/* Un nombre largo sí se parte (la línea de datos del estándar no parte cada dato): a 320 px con el texto espaciado desbordaba */
+.cotejar-con .linea-datos-item { white-space: normal; overflow-wrap: anywhere; }
+.cotejar-etq { color: var(--gris); }
 .resumen-revision { font-weight: var(--peso-medio); margin-block-end: var(--e-4); }
 .acciones-izq { justify-content: flex-start; }
 
@@ -829,7 +836,6 @@ body > main { flex: 1 0 auto; width: 100%; }
   --margen-fijo: var(--e-3); /* lo que queda entre una pieza fija y el borde de la ventana */
   --ancho-pasos-vertical: calc(var(--e-11) * 2 + var(--e-6)); /* 216 px */
   --ancho-decision: calc(var(--e-11) * 5 + var(--e-6)); /* 504 px */
-  --ancho-persona-cotejo: calc(var(--e-11) * 2 + var(--e-9)); /* 240 px */
   /* El lugar del botón «Menú de pruebas» (versión de prueba), abajo a la izquierda en computadora: a lo ancho, para lo que
      va a todo lo ancho abajo (la barra de acciones), y a lo alto, para lo que llega abajo por la izquierda (la columna de la
      persona en la cita de cotejo) */
@@ -928,7 +934,14 @@ body > main { flex: 1 0 auto; width: 100%; }
   .area-trabajo .doc-paso > .leyenda-oblig { order: 2; }
   .area-trabajo .doc-paso > .doc-archivo { flex: 1 1 0; min-width: 0; order: 3; }
   .area-trabajo .doc-paso > .doc-ver { flex: none; order: 4; }
-  .area-trabajo .doc-paso > [data-doc-pedido] { order: 5; }
+  .area-trabajo .doc-paso > [data-doc-pedido], .area-trabajo .doc-paso > [data-cotejar] { order: 5; }
+  /* «Revisar»: el nombre del archivo no se repite (lo dice el visor) y «Debe coincidir con lo que declaró» toma su lugar,
+     junto a «En el visor»; así el botón principal sigue a la vista sin bajar en 1366 × 768 */
+  .area-revisar .doc-archivo-nombre { display: none; }
+  .area-revisar .doc-paso > [data-cotejar] { flex: 1 1 0; min-width: 0; order: 3; }
+  .area-revisar .doc-paso > .doc-archivo { flex: 1 1 100%; order: 5; }
+  .area-revisar .doc-paso > .doc-archivo:not(:has(.doc-corregido)) { display: none; }
+  .area-revisar .doc-paso > .doc-ver { margin-inline-start: auto; }
   .area-trabajo .doc-paso > .ayuda { order: 6; }
   /* Perfil del dictaminador: los cuatro datos en rejilla de dos, el rótulo arriba del dato (regla general 8; propuesta al
      estándar E11) */
@@ -1051,10 +1064,13 @@ body > main { flex: 1 0 auto; width: 100%; }
     grid-template-areas: "franja franja franja" "pasos notas visor" "pasos form visor"; grid-template-rows: auto auto minmax(0, 1fr);
   }
   .area-trabajo:not(:has(.visor[open], .resumen-lateral:not([hidden]))) #formulario { grid-column: 2 / -1; }
-  /* «Cita de cotejo», tres columnas: la persona (con la barra de pasos debajo) | formulario | visor */
+  /* «Cita de cotejo», el mismo marco que «Revisar una solicitud» (patrón único de las pantallas de verificación, pedido de
+     Liber del 13/12/2026; antes, desde el 25/10/2026, la persona iba en una columna con la barra de pasos debajo): la
+     persona arriba, pasos | formulario | visor. El formulario es más ancho que en «Revisar», porque la tabla de originales
+     lleva sus opciones en el renglón. */
   .area-cotejo {
-    grid-template-columns: minmax(0, var(--ancho-persona-cotejo)) minmax(0, 7fr) minmax(0, 5fr);
-    grid-template-areas: "franja notas visor" "franja form visor"; grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, var(--ancho-pasos-vertical)) minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: "franja franja franja" "pasos notas visor" "pasos form visor"; grid-template-rows: auto auto minmax(0, 1fr);
   }
   /* Barra de pasos vertical (propuesta al estándar E3): la misma barra del módulo «pasos», con las mismas etiquetas y
      estados (palomita, alerta, actual), en columna; «Paso N de M · …» arriba. */
@@ -1068,36 +1084,9 @@ body > main { flex: 1 0 auto; width: 100%; }
   .area-trabajo .pasos-btn[aria-current="step"] { background: var(--guinda-cl); }
   .area-trabajo .pasos-bolita { flex: none; }
   .area-trabajo .pasos-etq { font-size: var(--t-sm); text-align: start; }
-  /* La persona en su columna: la fotografía de la cuenta en grande (120 × 150), sus datos uno debajo de otro y la barra */
-  .area-cotejo > .franja-contexto { flex-direction: column; align-items: stretch; gap: var(--e-2); max-block-size: none; padding: var(--e-3); }
-  .area-cotejo .franja-volver { max-inline-size: none; }
-  .area-cotejo .franja-contexto > [data-cabeza]:not([hidden]) { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-2); }
-  .area-cotejo .franja-contexto .perfil-foto { order: 1; }
-  .area-cotejo .franja-quien { order: 2; }
-  .area-cotejo .franja-contexto .revision-cabeza > div { order: 3; }
-  .area-cotejo .franja-contexto [data-estado] { order: 4; }
-
-  .area-cotejo .franja-contexto .perfil-foto { width: calc(var(--e-11) + var(--e-6)); border-width: var(--b-2); }
-  .area-cotejo .franja-contexto .perfil-iniciales { font-size: var(--t-xl); }
-  .area-cotejo .franja-nombre { font-size: var(--t-base); }
-  .area-cotejo .franja-contexto .revision-cabeza > div { flex: none; }
-  .area-cotejo .franja-contexto .persona-con-foto > :last-child { order: 5; inline-size: 100%; }
-  .area-cotejo .franja-contexto .datos { font-size: var(--t-sm); }
-  .area-cotejo .franja-contexto .datos-par { grid-template-columns: none; gap: 0; padding-block: var(--e-1); }
-  .area-cotejo .franja-contexto .datos-valor { font-weight: var(--peso-normal); }
-  .area-cotejo [data-adscripcion] { display: none; }
-  .area-cotejo .franja-datos { display: none; }
-  .area-cotejo .franja-contexto .barra-fija { order: 9; margin-block-start: var(--e-2); padding: 0; border: 0; }
 }
 @media (min-width: 1280px) and (min-height: 700px) {
-  .area-revisar > .barra-fija { position: sticky; top: calc(var(--alto-franja) + var(--e-3)); }
-  /* La columna de la persona de la cita de cotejo es, desde 1280 px, una columna lateral fija (como .columna-lateral-fija,
-     sección 8); si no cabe en la ventana, se desplaza por dentro. En la versión de prueba termina arriba del botón «Menú de
-     pruebas», que está en su esquina. */
-  .area-cotejo > .franja-contexto { top: var(--margen-fijo); max-block-size: calc(100dvh - 2 * var(--margen-fijo)); overflow: auto; }
-  .modo-pruebas .area-cotejo > .franja-contexto { max-block-size: calc(100dvh - var(--margen-fijo) - var(--reserva-menu-alto)); }
-  .area-cotejo .visor, .area-cotejo > .visor-area > .resumen-lateral { top: var(--margen-fijo); }
-  .area-cotejo .visor { height: calc(100dvh - 2 * var(--margen-fijo)); }
+  .area-trabajo > .barra-fija { position: sticky; top: calc(var(--alto-franja) + var(--e-3)); }
 }
 
 /* ───── 3 · Inicio del personal (bandeja; DIAGNOSTICO 4.3) ───── */
