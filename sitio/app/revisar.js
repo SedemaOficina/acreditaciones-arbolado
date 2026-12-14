@@ -266,7 +266,8 @@
       const contra = cotejarCon(k);
       if (contra.length) $('[data-doc-archivo]', art).after(el('div', { class: 'cotejar-con', 'data-cotejar': '' }, [
         el('span', { class: 'cotejar-etq', texto: 'Debe coincidir con lo que declaró:' }), ' ',
-        APD.lineaDatos(contra.map(([etq, valor]) => [document.createTextNode(`${etq} `), el('strong', { class: etq === 'CURP' ? 'mono' : null, texto: valor })]))
+        // No es una línea de datos del estándar (P134, cada dato entero): un nombre largo sí se parte, o desborda a 320 px
+        ...contra.flatMap(([etq, valor], i) => [i ? ' · ' : '', el('span', { class: 'cotejar-dato' }, [`${etq} `, el('strong', { class: etq === 'CURP' ? 'mono' : null, texto: valor })])])
       ]));
       /* Lectura automática de la constancia (P217, app/lector-documentos.js): un apoyo junto al documento,
          nunca la decisión. En la prueba sólo del archivo que se cargó en este navegador (el PDF ficticio común no es de

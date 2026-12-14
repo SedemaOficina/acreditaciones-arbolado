@@ -2414,4 +2414,7 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
   mostrará a la persona); así «Ver el pago» sigue a la vista en 1366 × 768.
 - Pruebas: la de escritorio A del cotejo comprueba el marco nuevo (franja ≤ 80 px y pasos a la izquierda del formulario)
   en lugar de la columna con la fotografía de 120 × 150.
+- Corrección (14/12): en la 0.88 la línea «Debe coincidir» era una `.linea-datos` y, para no desbordar a 320 px (B4-06), partía
+  el nombre, lo que rompía P134 (cada dato entero). Ahora no es línea de datos: sus datos (`.cotejar-dato`) sí se parten.
+  Suite completa: 3,053 comprobaciones, todas correctas.
 
