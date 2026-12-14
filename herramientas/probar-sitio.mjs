@@ -9615,7 +9615,9 @@ async function escritorioA(navegador) {
       const { c, pg, errores } = await nuevo(ancho, alto);
       const malas = [];
       for (const url of ['revision.html', 'revisar.html?folio=' + poda.folio, 'citas.html', 'cotejo.html?folio=' + conCita.folio, 'grupos.html', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`,
-        'asistencia.html', 'aplicar.html', 'capacitacion.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html']) {
+        'asistencia.html', 'aplicar.html', 'capacitacion.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html',
+        // El menú más largo: el de administración (revisión del menú, 14/12/2026)
+        'revision.html?perfil=administracion']) {
         await pg.goto(BASE + url);
         await pg.waitForSelector('[data-sesion-personal] a');
         const m = await pg.evaluate(() => {
@@ -10563,12 +10565,12 @@ async function entregaCredencial(navegador, ancho, alto) {
 /* ── Menú del personal por perfil (revisión de Liber del 14/12/2026; SOLO=menu) ──
    Cada perfil ve sólo sus opciones, en el orden de su trabajo, y cada enlace conserva el perfil: la administración ya no
    se vuelve «revisión y cotejo» al entrar a «Revisión documental», «Citas de cotejo», «Grupos» o «Material de estudio», y
-   tiene «Grupos por asignar y confirmar» (perfiles_asignan_instructor). «Material de estudio» es de Capacitación y
+   tiene «Confirmar grupos» (perfiles_asignan_instructor). «Material de estudio» es de Capacitación y
    administración (perfiles_material, decisión de Liber del 14/12/2026): revisión y cotejo no lo ve y, si abre la pantalla,
    se le dice a quién le toca. Se prueba siguiendo cada enlace del menú. */
 const MENU_ESPERADO = {
   revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo', 'Grupos', 'Acreditaciones', 'Consultar un trámite', 'Salir']],
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo', 'Grupos', 'Acreditaciones', 'Consultar un trámite', 'Grupos por asignar y confirmar', 'Material de estudio', 'Configuración', 'Salir']],
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo', 'Grupos', 'Acreditaciones', 'Consultar un trámite', 'Confirmar grupos', 'Material', 'Configuración', 'Salir']],
   capacitacion: ['capacitacion.html', ['Grupos por asignar y confirmar', 'Material de estudio', 'Configuración', 'Salir']],
   instructor: ['asistencia.html', ['Asistencia', 'Aplicar el examen', 'Acreditaciones', 'Salir']],
   directivo: ['acreditaciones.html?perfil=directivo', ['Acreditaciones', 'Consultar un trámite', 'Grupos', 'Configuración', 'Salir']],
