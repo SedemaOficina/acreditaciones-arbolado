@@ -1316,8 +1316,26 @@ body > main { flex: 1 0 auto; width: 100%; }
 
 /* Acuse de la solicitud (14/12/2026): el aviso del correo y el resumen de lo enviado, al ancho de los datos del acuse; el
    resumen plegable usa el mismo rótulo de enlace que los demás plegables de la plataforma. */
-.acuse > [data-acuse-correo], .acuse-resumen { max-width: var(--ancho-acuse); margin: var(--e-4) auto 0; text-align: left; }
+.acuse-resumen { max-width: var(--ancho-acuse); margin: var(--e-4) auto 0; text-align: left; }
 .acuse-resumen > summary { display: flex; align-items: center; width: fit-content; min-height: var(--objetivo-min); padding-block: var(--e-2); box-sizing: border-box; color: var(--azul); text-decoration: underline; cursor: pointer; }
+
+/* El correo de cada cierre de paso (Liber, 14/12/2026; app/correos.js): el aviso de a quién se manda y, plegado, el correo
+   como lo recibirá la persona, para revisarlo en pantalla. En el acuse va al ancho de sus datos; el rótulo del plegable es
+   el mismo enlace que «Lo que enviaste». */
+.correo { margin: var(--e-4) 0 0; text-align: left; }
+.acuse > .correo { max-width: var(--ancho-acuse); margin-inline: auto; }
+.correo-vista > summary { display: flex; align-items: center; width: fit-content; min-height: var(--objetivo-min); padding-block: var(--e-2); box-sizing: border-box; color: var(--azul); text-decoration: underline; cursor: pointer; }
+.correo-cuerpo { padding: var(--e-3) var(--e-4); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); background: var(--blanco); }
+.correo-cuerpo > p { margin: 0 0 var(--e-2); }
+.correo-cabeza { margin: 0 0 var(--e-3); padding-block-end: var(--e-2); border-block-end: var(--b-1) solid var(--borde); }
+.correo-cabeza > div { display: flex; flex-wrap: wrap; gap: 0 var(--e-2); }
+.correo-cabeza dt { font-weight: 700; color: var(--gris); }
+.correo-cabeza dt::after { content: ':'; }
+.correo-cabeza dd { margin: 0; overflow-wrap: anywhere; }
+.correo-lista { margin: 0 0 var(--e-2); padding-inline-start: 1.25rem; }
+.correo-cita { margin: 0 0 var(--e-2); padding-inline-start: var(--e-3); border-inline-start: var(--b-2) solid var(--borde); }
+.correo-pie, .correo-nota { color: var(--gris); font-size: var(--t-sm); }
+.correo-nota { margin: var(--e-2) 0 0; }
 
 /* Al corregir, sólo lo observado (Liber, 14/12/2026; app/solicitud.js soloLoObservado): lo fijo no se ve, pero sigue en el
    formulario (no con hidden, que lo dejaría fuera del envío). Sin observaciones de estudios no hay a dónde regresar: sin

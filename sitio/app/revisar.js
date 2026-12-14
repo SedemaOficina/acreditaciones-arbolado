@@ -105,6 +105,52 @@
     const ORDINALES = ['', 'primera', 'segunda', 'tercera', 'cuarta', 'quinta'];
     const cualCorreccion = ORDINALES[maxCorrecciones] || `${maxCorrecciones}.ª`;
 
+    /* El correo que sale con la revisión (Liber, 14/12/2026; app/correos.js): S5 validada con su cita, S2 con observaciones,
+       S6 rechazada, S7 cerrada sin más oportunidades. Lo que dice sale de lo recién guardado. */
+    function correoDeLaRevision(desenlace, d) {
+      const lugar = $('section[data-resultado]');
+      const a = APD_CORREO.de(p);
+      const tramite = `${APD.TIPOS[s.tipo_acreditacion]} · ${APD.MODALIDADES[s.modalidad].toLowerCase()}`;
+      if (desenlace === 'validada') {
+        APD.cargar().then((nuevos) => {
+          const s2 = nuevos.solicitud.find((x) => x.folio === folio) || s;
+          const c = APD.curso(nuevos, s.tipo_acreditacion, s.modalidad) || {};
+          const importe = s2.pago_monto != null ? s2.pago_monto : c.pago_monto;
+          const cita = fechaLarga(d.cita_fecha, { hora: d.cita_hora });
+          const sede = APD.sede(nuevos);
+          APD_CORREO.muestra(lugar, { clave: 'S5', para: 'personal', a, asunto: `Tu cita de cotejo: ${cita} · ${s.folio}`,
+            lineas: [`Tus documentos están completos. Folio: ${s.folio}. Acreditación: ${tramite}.`,
+              `Tu cita de cotejo: ${cita}, en el ${sede.nombre}${sede.direccion ? `, ${sede.direccion}` : ''}.`,
+              'Qué llevar:', APD_CORREO.vinetas(['Los originales de los documentos que cargaste, sin copias.', 'Tu identificación oficial.', 'Tu comprobante de pago.']),
+              'Datos para pagar:', APD_CORREO.vinetas([`Concepto: ${c.pago_concepto || 'por confirmar'}.`, `Monto: ${importe != null ? APD.moneda(importe) : 'por confirmar'}.`, `Referencia: ${s2.pago_referencia || 'por confirmar'}.`])] });
+        });
+        return;
+      }
+      const observados = Object.keys(d).filter((k) => k.startsWith('decision_') && d[k] === 'con_observacion').map((k) => k.slice('decision_'.length))
+        .map((k) => `${(req[k] || {}).nombre || k}: ${d[`observacion_${k}`] || 'sin observación escrita'}`);
+      if (desenlace === 'con_observaciones') {
+        APD.cargar().then((nuevos) => {
+          const op = APD.oportunidades(nuevos, nuevos.solicitud.find((x) => x.folio === folio) || s);
+          APD_CORREO.muestra(lugar, { clave: 'S2', para: 'personal', a, asunto: `Corrige tu solicitud ${s.folio}`,
+            lineas: [`Folio: ${s.folio}. Acreditación: ${tramite}.`, 'Qué corregir en cada documento:', APD_CORREO.vinetas(observados),
+              'Hay un plazo para corregir: si no reenvías tu solicitud a tiempo, se cierra.', op ? `${op.texto}${op.detalle ? ` ${op.detalle}` : ''}` : '',
+              'Corrige en línea, en «Mis trámites», y vuelve a enviar tu solicitud.'] });
+        });
+        return;
+      }
+      if (desenlace === 'rechazada') {
+        APD_CORREO.muestra(lugar, { clave: 'S6', para: 'personal', a, asunto: `Tu solicitud ${s.folio} no procede`,
+          lineas: [`Folio: ${s.folio}. Acreditación: ${tramite}.`, 'La Secretaría revisó tu solicitud y no procede por este motivo:', el('blockquote', { class: 'correo-cita', texto: d.motivo_rechazo || '' }),
+            'Puedes iniciar una solicitud nueva cuando cumplas el perfil.'] });
+        return;
+      }
+      if (desenlace === 'cerrada') {
+        APD_CORREO.muestra(lugar, { clave: 'S7', para: 'personal', a, asunto: `Se cerró tu solicitud ${s.folio}`,
+          lineas: [`Folio: ${s.folio}. Acreditación: ${tramite}.`, `${APD.MOTIVO_SIN_OPORTUNIDADES}. Siguió con observaciones:`, APD_CORREO.vinetas(observados),
+            'No pagaste nada por esta solicitud. Puedes iniciar una nueva de inmediato, desde «Mis trámites».'] });
+      }
+    }
+
     /* Lo que cada documento debe mostrar de lo que declaró la persona (ver «Con qué se compara», abajo) */
     const cotejarCon = (k) => {
       const nombreP = ['Nombre', APD.nombreCompleto(p)];
@@ -583,6 +629,7 @@
           acciones.before(el('p', { class: 'texto-gris', texto: `Siguiente en la bandeja: ${siguiente.folio}, en espera desde el ${fechaCorta(siguiente.estado_desde)}.` }));
         }
         FormKit.resultado($('section[data-resultado]') /* no [data-hecho]: el módulo «pasos» lo pone en los botones de su barra */, Object.assign({ quien: P.REVISORA.nombre }, desenlace));
+        correoDeLaRevision(resultado === 'con_observaciones' && ultima ? 'cerrada' : resultado, d);
       }
     });
     // Un sábado o un domingo se dice junto a la fecha de la cita (sesión de trabajo del 23/10/2026)

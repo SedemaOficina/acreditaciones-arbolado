@@ -527,8 +527,11 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(/^Recibimos tu solicitud de poda y derribo$/.test((await page.textContent('[data-acuse] .titulo-paso')).trim())
     && /^Poda y derribo · solicitud nueva$/.test(await page.textContent('[data-acuse-acreditacion]')),
     t('acuse de la solicitud: dice que es una solicitud nueva de poda'));
-  comprueba(await page.isVisible('[data-acuse-correo]') && /@/.test(await page.textContent('[data-acuse-correo-dir]')),
-    t('acuse de la solicitud: avisa que el acuse y el resumen llegan a su correo'));
+  comprueba(await page.isVisible('[data-acuse] [data-correo="S1"] .correo-aviso') && /@/.test(await page.textContent('[data-acuse] [data-correo="S1"] .correo-aviso strong')),
+    t('acuse de la solicitud: avisa que el acuse llega a su correo y a qué dirección (S1)'));
+  await page.click('[data-acuse] [data-correo="S1"] summary');
+  comprueba(new RegExp(`Asunto:?\\s*Recibimos tu solicitud ${folio}`).test(await page.textContent('[data-acuse] [data-correo="S1"] .correo-cabeza')),
+    t('acuse de la solicitud: «Ver el correo» muestra el asunto con el folio'));
   comprueba(await page.isVisible('[data-acuse-resumen]') && await page.locator('[data-acuse-resumen-lista] .rev-bloque').count() > 0
     && await page.locator('[data-acuse-resumen-lista] button, [data-acuse-resumen-lista] [id]').count() === 0,
     t('acuse de la solicitud: «Lo que enviaste» resume la revisión, sin botones de editar'));
