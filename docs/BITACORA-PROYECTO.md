@@ -2593,3 +2593,24 @@ sólo mostraba la lista de las que faltan.
   del material y los existentes con perfil de Capacitación.
 - Queda: las acciones de la administración en «Revisar», «Cotejo» y «Grupos» se registran todavía a nombre de la revisora
   ficticia (sólo en la prueba; en el SIA el usuario lo da el acceso).
+
+## 2026-12-14 · Bloque 144 · «Grupos» ordenado: tablero por curso y «Nuevo grupo»
+
+- Liber sintió «Grupos» repetido y confuso (captura del paso 2): «Siguiente» en el panel y abajo del paso, la semana
+  elegida dicha cuatro veces, no se veía cómo crear un grupo ni qué grupos tenían lugares libres. Revisión completa con
+  capturas y maqueta (`maquetas/grupos-ordenados/`); eligió en fichas el tablero por curso con «Nuevo grupo» y avisar
+  (sin impedir) cuando ya hay un grupo del curso que recibe personas.
+- Regla de la factura verificada: la base rechaza la inscripción sin factura (`sin_factura_grupo`) y la espera sólo
+  cuenta a quien ya la tiene (`APD_PERSONAL.enEspera`). Lo que faltaba era verlo: el tablero cuenta «Esperan su factura».
+- Sitio (`grupos.html`, `app/grupos.js`, `app/apd.css`):
+  - Dos vistas que decide la dirección: el tablero (sin parámetros o con `?hecho=`) y el paso a paso (`?nuevo=1`,
+    `?curso=`, `?grupo=`, `?tramite=`, `?paso=`). En el tablero la dirección no se reescribe con `?paso=`.
+  - Tablero: tarjeta por curso (listas para grupo, esperan su factura, espera más larga, grupos que reciben con lugares
+    libres y su siguiente acción, «Nuevo grupo de este curso»); pestañas «Reciben personas», «En curso» y «Terminados»
+    (desde 1024 px), con el curso debajo del folio y los lugares libres en «Personas».
+  - Paso 1: aviso con los grupos del curso que reciben personas. Paso 2: sin el campo del primer día (viaja oculto) ni la
+    línea «Elegida la semana…» (sólo se anuncia); «Cabe 1 grupo más» / «Caben 2 grupos». Con el panel fijo, «Siguiente»
+    y «Atrás» sólo en el panel (los de abajo del paso no se ven; con 66 en espera el botón sigue a la vista); sin lista de
+    elegidas con «Quitar»; el panel no se ve en el paso 4 y «Crear el grupo» va abajo.
+- Pruebas: `aProgramados` va al tablero si se está en el paso a paso; `pulsaPaso` usa el botón del panel cuando el del
+  paso no se ve; los pasos se abren con `?nuevo=1`; escritorio B revisa el botón único y las tres pestañas; textos de la columna «Semana» al día.
