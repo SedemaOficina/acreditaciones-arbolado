@@ -6,8 +6,8 @@
    herramientas/probar-esquemas.mjs), así que la regla es una sola (estándar 1.1.0, P61).
 
    perfilAcademico(datos, nivel, estatus, carrera) → { perfil, minimo } o null si aún faltan respuestas.
-   minimoExperiencia(catalogo, respuestas) → años que se piden (0 mientras el perfil no esté completo: la
-   Secretaría lo revisa). `catalogo` trae la lista de carreras (apd.carrera). */
+   minimoExperiencia(catalogo, respuestas) → años que se exigen para enviar (0 mientras el perfil no esté completo, o si
+   está por clasificar o no cumple: la Secretaría lo revisa). `catalogo` trae la lista de carreras (apd.carrera). */
 (function (global) {
   'use strict';
   /* Mismo criterio que apd.normalizar en la base: sin acentos, minúsculas, sólo letras, números y espacios. */
@@ -39,7 +39,10 @@
   function minimoExperiencia(catalogo, r) {
     const superior = SUPERIORES.includes(r.nivel_estudios);
     const p = perfilAcademico(catalogo, r.nivel_estudios, superior ? r.estatus_estudios || '' : '', superior ? r.carrera || '' : '');
-    return p && p.minimo ? p.minimo : 0;
+    // Con perfil por clasificar o que no cumple, menos años no impiden enviar: decide la Secretaría en la revisión
+    // documental (decisión de Liber del 14/12/2026). La pantalla sigue diciendo cuántos se piden.
+    if (!p || ['por_clasificar', 'no_cumple'].includes(p.perfil)) return 0;
+    return p.minimo || 0;
   }
   global.APD_PERFIL_ACADEMICO = { perfilAcademico, minimoExperiencia, normaliza, SUPERIORES };
 }(typeof window !== 'undefined' ? window : globalThis));
