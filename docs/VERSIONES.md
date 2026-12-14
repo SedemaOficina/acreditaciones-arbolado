@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.96 | 14/12/26, 2:31 p.m. | Merge pull request #61: al corregir, sólo lo observado |
 | 0.95 | 14/12/26, 1:29 p.m. | Merge pull request #60: pantallas de verificación del personal |
 | 0.94 | 14/12/26, 11:29 a.m. | Merge pull request #58: entrada única en el inicio y textos de «Crea tu cuenta» |
 | 0.93 | 13/12/26, 9:40 p.m. | Merge pull request #57: acomodos rotos en toda la plataforma |
