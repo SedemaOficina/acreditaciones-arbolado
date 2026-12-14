@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.89">
+<meta name="sia-version" content="0.92">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Facturación · Personal · Acreditaciones de arbolado urbano</title>
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
-<link rel="stylesheet" href="app/apd.css?v=0.89">
+<link rel="stylesheet" href="app/apd.css?v=0.92">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -38,6 +38,18 @@
   <section class="tarjeta" aria-labelledby="t-por-facturar">
     <h2 class="titulo-paso" id="t-por-facturar">Por facturar</h2>
     <p class="bajada">Personas con el pago verificado en su cita de cotejo. Cargue la factura del pago (PDF y XML): con ella pasan a la espera de grupo. Las más antiguas van primero.</p>
+    <!-- Búsqueda (Liber, 13/12/2026: con mucho volumen hay que encontrar a una persona). No se envía: sólo filtra las dos
+         listas, «Por facturar» y «Facturadas» (en ésta, entre todas las facturas, no sólo las últimas). -->
+    <form id="filtros" class="filtros-bandeja" data-formkit role="search" aria-label="Buscar en la bandeja de facturación" action="#">
+      <div class="campo" data-campo="buscar" data-uso="Encontrar a una persona o una factura; no se guarda.">
+        <label class="etiqueta" for="buscar">Buscar</label>
+        <p class="ayuda">Nombre, CURP, folio (APD-S-…) o folio fiscal. Busca también en «Facturadas».</p>
+        <!-- autocomplete off: búsqueda de quien factura; no es un dato suyo. -->
+        <input class="control" id="buscar" name="buscar" type="search" maxlength="60" autocomplete="off" spellcheck="false">
+      </div>
+    </form>
+    <!-- La cuenta de la búsqueda se anuncia una vez, cuando se deja de escribir -->
+    <p class="solo-lector" aria-live="polite" data-anuncio></p>
     <!-- La cuenta se escribe al cargar (no es región viva) -->
     <p class="resumen-filtro" data-cuenta>Cargando las solicitudes por facturar…</p>
     <div class="tabla-marco" data-tabla data-clave="folio" data-por-facturar>
@@ -52,7 +64,7 @@
 
   <section class="tarjeta" aria-labelledby="t-facturadas">
     <h2 class="titulo-paso" id="t-facturadas">Facturadas</h2>
-    <p class="bajada">Las últimas facturas cargadas, con la persona o las personas que amparan.</p>
+    <p class="bajada">Las últimas facturas cargadas, con la persona o las personas que amparan. Al buscar, entre todas.</p>
     <p class="resumen-filtro" data-cuenta-facturadas>Cargando las facturas…</p>
     <div class="tabla-marco" data-tabla data-clave="folio" data-facturadas>
       <table class="tabla tabla-bandeja">
@@ -70,22 +82,22 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.89" defer></script>
-<script src="app/apd.js?v=0.89" defer></script>
+<script src="app/perfil-academico.js?v=0.92" defer></script>
+<script src="app/apd.js?v=0.92" defer></script>
 <!-- Versión de prueba: lo registrado en este navegador. -->
-<script src="app/archivos-prueba.js?v=0.89" defer></script>
-<script src="app/personal.js?v=0.89" defer></script>
+<script src="app/archivos-prueba.js?v=0.92" defer></script>
+<script src="app/personal.js?v=0.92" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
-<script src="app/mensajes-usted.js?v=0.89" defer></script>
+<script src="app/mensajes-usted.js?v=0.92" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/tabla/tabla.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
-<script src="app/facturacion.js?v=0.89" defer></script>
+<script src="app/facturacion.js?v=0.92" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.89" defer></script>
-<script src="app/pruebas.js?v=0.89" defer></script>
-<script src="app/recorrido.js?v=0.89" defer></script>
-<script src="app/version-visible.js?v=0.89" defer></script>
+<script src="app/casos-prueba.js?v=0.92" defer></script>
+<script src="app/pruebas.js?v=0.92" defer></script>
+<script src="app/recorrido.js?v=0.92" defer></script>
+<script src="app/version-visible.js?v=0.92" defer></script>
 </body>
 </html>
