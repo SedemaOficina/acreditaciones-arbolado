@@ -187,8 +187,8 @@
       const k = art.dataset.doc;
       const nombreArchivo = d.nombre_archivo || APD.nombreDeArchivo((req[k] && req[k].nombre_archivo) || k.toUpperCase(), p, d.nombre_original);
       archivos[k] = d.blob
-        ? { url: URL.createObjectURL(d.blob), tipo: d.blob.type, titulo: req[k].nombre, archivo: nombreArchivo, nota: 'Versión de prueba: es el archivo que se cargó en este navegador.' }
-        : { url: `datos/documentos/${k}.pdf`, titulo: req[k].nombre, archivo: nombreArchivo, nota: 'Versión de prueba: documento ficticio, el mismo para todas las solicitudes con este requisito.' };
+        ? { url: URL.createObjectURL(d.blob), tipo: d.blob.type, titulo: req[k].nombre, archivo: nombreArchivo }
+        : { url: `datos/documentos/${k}.pdf`, titulo: req[k].nombre, archivo: nombreArchivo };
       // En la tabla de documentos de escritorio el nombre del archivo no se repite (lo dice el visor): va en su envoltorio
       const pie = [el('span', { class: 'doc-archivo-nombre' }, [el('span', { class: 'mono', texto: nombreArchivo }), document.createTextNode(' · ')]),
         document.createTextNode(`lo cargó el ${fechaCorta(d.cargado_en)}`)];
@@ -445,8 +445,6 @@
     $('[data-cita-dias]').textContent = String(plazo.dias);
     $('[data-cita-desde]').textContent = fechaCorta(plazo.desde);
     $('[data-cita-hasta]').textContent = fechaCorta(plazo.hasta);
-    // Retomar una pausa empieza en los documentos: la nota de obligatorias va en esa tarjeta (D33)
-    $('[data-leyenda-docs]').hidden = !retoma;
     P.pintaCargaCitas(datos, $('[data-carga-cita]'));
 
     form.hidden = pausaVencida || futura;

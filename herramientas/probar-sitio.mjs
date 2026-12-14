@@ -783,7 +783,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(await page.locator('form [data-requerido]').count() > 0, t('menú de pruebas: preguntas obligatorias activadas de nuevo'));
   // Entrar: la caja de personas de ejemplo ya no está; «Llenar con datos ficticios» llena CURP y contraseña de un caso
   await page.goto(BASE + 'entrar.html');
-  comprueba(await page.locator('[data-ejemplos], section.pruebas').count() === 0 && /Prueba-ficticia-2026/.test(await page.textContent('.nota-prueba')),
+  comprueba(await page.locator('[data-ejemplos], section.pruebas').count() === 0 && /Prueba-ficticia-2026/.test(await page.textContent('.nota-contrasena')),
     t('entrar: sin caja de pruebas; sólo la contraseña de las personas de ejemplo'));
   await page.click('.menu-pruebas-boton');
   await page.click('dialog.menu-pruebas >> text=Llenar con datos ficticios');
@@ -1596,8 +1596,8 @@ async function personal(navegador, ancho, alto, sufijo) {
   await page.click('[data-ver="comprobante_domicilio"]');
   await page.waitForFunction(() => document.querySelectorAll('.visor-lienzo').length === 3);
   const lineaDoc = await page.textContent('[data-doc="comprobante_domicilio"] [data-doc-archivo]');
-  comprueba(/se cargó en este navegador/.test(await page.textContent('[data-visor-nota]')) && /^COMPROBANTE DE DOMICILIO_/.test(lineaDoc.trim()) && !/constancia-escaneada/.test(lineaDoc),
-    t('el visor muestra el archivo real que se cargó, con sus tres hojas; la revisión muestra el nombre nuevo, no el original (decisión 2026-10-17)'));
+  comprueba(await page.$eval('[data-visor-nota]', (e) => e.hidden) && /^COMPROBANTE DE DOMICILIO_/.test(lineaDoc.trim()) && !/constancia-escaneada/.test(lineaDoc),
+    t('el visor muestra el archivo real que se cargó, con sus tres hojas y sin nota de prueba (Liber, 14/12/2026: basta la franja); la revisión muestra el nombre nuevo, no el original (decisión 2026-10-17)'));
   await captura(page, `44-personal-archivo-real-${sufijo}`);
 
   comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
@@ -5751,8 +5751,9 @@ async function encimados(navegador) {
     }
     return malos;
   });
+  // Desde el 14/12/2026 (Liber: «con que aparezca una vez arriba, basta») el modo ya no pone aviso propio: sólo la franja
   const encima = (pg) => pg.evaluate(() => {
-    const a = document.querySelector('main > .aviso-advertencia'), s = document.querySelector('main > [data-sesion-personal]');
+    const a = [...document.querySelectorAll('main .aviso')].find((x) => /Modo de prueba/.test(x.textContent)), s = document.querySelector('main > [data-sesion-personal]');
     if (!a || !s) return { hay: !!a };
     const ra = a.getBoundingClientRect();
     const tapan = [s, ...s.querySelectorAll('a, button, .sesion-nombre, .sesion-perfil')].filter((e) => {
@@ -5774,11 +5775,11 @@ async function encimados(navegador) {
       await pg.waitForTimeout(300);
       const r = await encima(pg);
       if (r.hay) conAviso++;
-      comprueba(!r.tapan || !r.tapan.length, t(`${ancho} px, ${p}: con «Sin preguntas obligatorias», la sesión del personal no tapa el aviso «Modo de prueba»${r.tapan && r.tapan.length ? ` (lo tapan: ${r.tapan.join(', ')})` : ''}`));
+      comprueba(!r.hay, t(`${ancho} px, ${p}: con «Sin preguntas obligatorias» no aparece el aviso «Modo de prueba» (basta la franja de arriba)`));
       const malos = await letraPorLetra(pg);
       comprueba(!malos.length, t(`${ancho} px, ${p}: ningún texto se parte letra por letra${malos.length ? ` (${malos.slice(0, 3).join('; ')})` : ''}`));
     }
-    comprueba(conAviso >= 4, t(`${ancho} px: el aviso «Modo de prueba» aparece en las pantallas del personal con formulario (${conAviso} de ${paginas.length})`));
+    comprueba(conAviso === 0, t(`${ancho} px: ninguna pantalla del personal repite el aviso de la versión de prueba (${conAviso} de ${paginas.length})`));
     // La cita en pausa sin el documento nuevo, con el visor abierto: la columna «Documento» no se queda sin ancho
     await pg.goto(BASE + `cotejo.html?folio=${sPausa.folio}`);
     await pg.waitForSelector('#formulario:not([hidden])');
