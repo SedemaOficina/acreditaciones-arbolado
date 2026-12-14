@@ -219,7 +219,6 @@ const revisionDocs = enLinea.map((r) => {
           <h2 class="titulo-paso doc-titulo" id="t-doc-${k}">${esc(r.nombre)}</h2>
           <span class="estado estado-atencion" data-doc-estado>Por revisar</span>
         </div>
-        <p class="leyenda-oblig" data-leyenda hidden>Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
         <p class="doc-archivo" data-doc-archivo></p>
         <p class="ayuda">${pideDe(r)}</p>
         <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="${k}">Ver documento<span class="solo-lector">: ${esc(r.nombre)}</span></button></p>
