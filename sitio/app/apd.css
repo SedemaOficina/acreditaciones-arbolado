@@ -404,6 +404,9 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .resumen-pasos-detalle { flex-basis: 100%; color: var(--gris); font-size: var(--t-sm); overflow-wrap: anywhere; white-space: pre-line; }
 /* «Revisa y crea» de la cuenta: cada dato con su «Cambiar» al lado (abajo en teléfono, si no cabe) */
 .resumen-cuenta-valor { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e-1) var(--e-3); }
+.resumen-cuenta-foto img { display: block; width: var(--vista-previa); height: var(--vista-previa); object-fit: cover; border-radius: var(--r-ctrl); background: var(--fondo); }
+.resumen-cuenta-valor:has(.resumen-cuenta-foto) { align-items: start; }
+.datos-par:has(.resumen-cuenta-foto) { align-items: start; }
 /* «¿Es la persona?» del cotejo: la fotografía de la cuenta con su pie */
 .cotejo-foto { display: grid; gap: var(--e-2); justify-items: center; margin: 0; }
 .cotejo-foto figcaption { font-size: var(--t-sm); }
