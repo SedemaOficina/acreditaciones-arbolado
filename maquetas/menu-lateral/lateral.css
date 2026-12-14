@@ -1,0 +1,46 @@
+/* MAQUETA (14/12/2026) · Menú lateral del personal por perfil. Se inyecta sobre las pantallas reales (capturas.mjs);
+   no forma parte del sitio. Parte del teléfono y sólo crece (min-width). */
+[data-sesion-personal] { display: none !important; }
+
+.menu-lateral { background: #fff; border-block-end: var(--b-1) solid var(--linea); }
+.ml-barra { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); padding: var(--e-2) var(--e-pagina); }
+.ml-quien { margin: 0; font-size: var(--t-sm); line-height: 1.3; }
+.ml-quien strong { display: block; font-size: var(--t-md); }
+.ml-quien span { color: var(--gris); }
+.ml-abrir { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--objetivo-min); padding-inline: var(--e-4);
+  border: var(--b-1) solid var(--gris); border-radius: var(--radio, 6px); background: #fff; color: var(--texto, #1F2326); font: inherit; font-weight: var(--peso-medio); cursor: pointer; }
+.ml-abrir[aria-expanded="true"] { border-color: var(--azul); color: var(--azul); }
+.ml-hamb { display: inline-grid; gap: 3px; }
+.ml-hamb i { display: block; inline-size: 16px; block-size: 2px; background: currentColor; }
+.ml-actual { font-weight: var(--peso-normal); color: var(--gris); }
+
+.ml-lista { padding: 0 var(--e-pagina) var(--e-4); }
+.ml-lista[hidden] { display: none; }
+.ml-grupo { margin: 0; padding-block-start: var(--e-3); }
+.ml-grupo-titulo { margin: 0 0 var(--e-1); padding-inline: var(--e-3); font-size: var(--t-xs); font-weight: var(--peso-fuerte); letter-spacing: .06em; text-transform: uppercase; color: var(--gris); }
+.ml-grupo ul { list-style: none; margin: 0; padding: 0; }
+.ml-enlace { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); min-height: var(--objetivo-min);
+  padding-inline: var(--e-3); border-radius: var(--radio, 6px); color: var(--texto, #1F2326); text-decoration: none; }
+.ml-enlace:hover { background: var(--fondo); text-decoration: underline; }
+/* Lo elegido: barra guinda a la izquierda, fondo tenue y negritas (se distingue sin color: barra y peso) */
+.ml-enlace[aria-current="page"] { background: var(--guinda-cl); color: var(--guinda); font-weight: var(--peso-fuerte); box-shadow: inset 4px 0 0 var(--guinda); }
+.ml-cifra { min-inline-size: 24px; padding: 0 var(--e-2); border-radius: 999px; background: var(--fondo); color: var(--gris); font-size: var(--t-xs); font-weight: var(--peso-fuerte); text-align: center; }
+.ml-salir { margin-block-start: var(--e-3); padding-block-start: var(--e-3); border-block-start: var(--b-1) solid var(--linea); }
+.ml-plegar { display: none; }
+
+@media (min-width: 1024px) {
+  .marco-lateral { display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: start; }
+  .marco-lateral[data-plegado="true"] { grid-template-columns: 56px minmax(0, 1fr); }
+  .menu-lateral { position: sticky; inset-block-start: 0; block-size: calc(100vh - var(--e-4)); overflow-y: auto; display: flex; flex-direction: column;
+    border-block-end: 0; border-inline-end: var(--b-1) solid var(--linea); }
+  .ml-barra { flex-direction: column; align-items: stretch; padding: var(--e-4) var(--e-4) var(--e-2); }
+  .ml-abrir { display: none; }
+  .ml-lista, .ml-lista[hidden] { display: block; flex: 1; padding: 0 var(--e-3) var(--e-4); }
+  .ml-plegar { display: flex; align-items: center; gap: var(--e-2); min-height: var(--objetivo-min); margin: 0 var(--e-3) var(--e-3); padding-inline: var(--e-3);
+    border: 0; background: none; color: var(--gris); font: inherit; font-size: var(--t-sm); cursor: pointer; }
+  .ml-plegar:hover { color: var(--azul); text-decoration: underline; }
+  .marco-lateral[data-plegado="true"] .ml-barra, .marco-lateral[data-plegado="true"] .ml-lista { display: none; }
+  .marco-lateral[data-plegado="true"] .ml-plegar { flex-direction: column; justify-content: flex-start; margin: var(--e-3) auto; padding: var(--e-2); }
+  .marco-lateral[data-plegado="true"] .ml-plegar .ml-texto { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .marco-lateral > .pagina { margin-inline: auto; }
+}
