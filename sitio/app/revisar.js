@@ -173,12 +173,15 @@
       // La línea corta de la franja: folio y vuelta (la completa queda en la tarjeta de teléfono)
       $('[data-bajada]').after(APD.lineaDatos([el('strong', { class: 'mono', texto: s.folio }), `${v.n}.ª revisión${v.n > 1 ? ' (reenviada)' : ''}`], 'franja-caso'));
       const pares = APD.adscripcionPares(datos, s, 'Adscripción');
-      conFoto.firstElementChild.after(el('div', { class: 'franja-quien' }, [
+      const quien = el('div', { class: 'franja-quien' }, [
         el('p', { class: 'franja-nombre', texto: APD.nombreCompleto(p) }),
         // CURP y adscripción, cada una en su renglón (en la franja angosta no caben en uno)
         el('p', { class: 'franja-dato mono', texto: p.curp }),
         pares.length ? el('p', { class: 'franja-dato', texto: pares[pares.length - 1][1] }) : null
-      ].filter(Boolean)));
+      ].filter(Boolean));
+      conFoto.firstElementChild.after(quien);
+      // Desde 1280 px la persona va arriba de los pasos (pedido de Liber del 14/12/2026)
+      P.personaLateral(conFoto.firstElementChild, quien);
       const panel = el('div', { class: 'franja-datos-panel' });
       const datosPersona = el('details', { class: 'plegable franja-datos' }, [el('summary', { class: 'plegable-titulo', texto: 'Datos de la persona' }), panel]);
       $('[data-cabeza]').append(ultima ? el('p', { class: 'franja-etiqueta' }, [APD.estado('Última oportunidad', 'atencion')]) : '', datosPersona);
@@ -247,6 +250,9 @@
       archivos[k] = d.blob
         ? { url: URL.createObjectURL(d.blob), tipo: d.blob.type, titulo: req[k] ? req[k].nombre : k, archivo: nombre }
         : { url: `datos/documentos/${k}.pdf`, titulo: req[k] ? req[k].nombre : k, archivo: nombre };
+      /* Reenviada (pedido de Liber del 14/12/2026): lo aceptado en una vuelta anterior y que la persona no cambió ya no es
+         un paso; sólo se recorre lo corregido. Queda en «Así queda la revisión» como «Aceptado antes». */
+      if (previos.has(k)) { art.closest('[data-paso]').remove(); continue; }
       const peso = d.tamano_bytes >= 1048576 ? `${(d.tamano_bytes / 1048576).toFixed(1)}\u00a0MB` : `${Math.round(d.tamano_bytes / 1024)}\u00a0KB`;
       $('[data-doc-archivo]', art).replaceChildren(...[
         // En computadora el nombre y el peso del archivo ya los dice el visor, al lado: no se repiten (como en la cita de cotejo)
@@ -366,7 +372,9 @@
         // La misma lista en la columna del visor, en escritorio (pasos «Resultado» y «Fecha de la cita»)
         for (const ul of [lista, $('[data-resumen-lista-lateral]')]) {
           ul.replaceChildren(...filas.map(([nombre, estado, tono, obs]) => el('li', { class: 'resumen-pasos-fila' }, [
-            el('span', { class: 'resumen-pasos-nombre', texto: nombre }), APD.estado(estado, tono), obs ? el('span', { class: 'resumen-pasos-detalle', texto: obs }) : null
+            el('span', { class: 'resumen-pasos-nombre', texto: nombre }), APD.estado(estado, tono),
+            // Lo que se le dirá a la persona, tal como lo escribió quien revisa (motivo frecuente y lo que agregó)
+            obs ? el('span', { class: 'resumen-pasos-detalle' }, [el('strong', { texto: 'Le diremos: ' }), document.createTextNode(obs)]) : null
           ].filter(Boolean))));
         }
         muestraResumenLateral();
@@ -472,7 +480,8 @@
     const lateral = $('[data-resumen-lateral]');
     let pasoActual = '';
     function muestraResumenLateral() {
-      const toca = ['Resultado', 'Fecha de la cita'].includes(pasoActual) && !form.hidden && $('[data-resumen-lista-lateral]').children.length > 0;
+      // En «Resultado» la lista ya está en la tarjeta del paso (pedido de Liber del 14/12/2026): la columna no la repite
+      const toca = pasoActual === 'Fecha de la cita' && !form.hidden && $('[data-resumen-lista-lateral]').children.length > 0;
       lateral.hidden = !toca;
       lateral.toggleAttribute('data-en-resultado', pasoActual === 'Resultado');
       lateral.setAttribute('aria-labelledby', pasoActual === 'Resultado' ? 't-resultado' : 't-resumen-lateral');

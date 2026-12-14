@@ -1112,8 +1112,9 @@ async function recorridoGuardado(navegador) {
   // Por pasos (decisión de Liber del 24/10/2026): un paso por cada documento que cargó, no cuatro fijos
   const docs = (await docsRevision(page)).length;
   comprueba(docs === campos.length, t(`la revisión tiene un paso por cada uno de los ${campos.length} documentos que se cargaron`));
-  await page.waitForSelector('[data-persona] .perfil-imagen');
-  comprueba(await page.evaluate(() => { const i = document.querySelector('[data-persona] .perfil-imagen'); return i.complete && i.naturalWidth > 0; }),
+  // Desde 1280 px la fotografía se ve arriba de los pasos (pedido de Liber del 14/12/2026); debajo, en la cabeza
+  await page.locator('[data-persona] .perfil-imagen, .persona-lateral .perfil-imagen').filter({ visible: true }).first().waitFor();
+  comprueba(await page.evaluate(() => { const i = [...document.querySelectorAll('[data-persona] .perfil-imagen, .persona-lateral .perfil-imagen')].find((x) => x.checkVisibility()); return i.complete && i.naturalWidth > 0; }),
     t('la revisión muestra la fotografía que cargó la persona'));
   // 5 · El personal observa un documento y acepta los demás; la confirmación queda a la vista, sin el visor
   const [primero, ...resto] = campos.map((c) => c.replace(/^doc_poda_nueva_/, ''));
@@ -1150,7 +1151,8 @@ async function recorridoGuardado(navegador) {
   // 2.ª vuelta (decisión 2026-10-18): sólo se decide lo corregido; lo aceptado antes se ve, sin pedir decisión
   // Cada documento en su paso: el corregido pide decisión; los aceptados antes lo dicen, sin pedirla
   // (sin pasar de paso: avanzar pediría decidir antes el corregido)
-  const pide = (k) => page.evaluate((x) => document.getElementById(`decidir_${x}`).value === 'si' && document.querySelector(`[data-doc="${x}"] [data-doc-previo]`).hidden, k);
+  // Lo aceptado antes ya no es un paso (pedido de Liber del 14/12/2026): no se decide ni se recorre
+  const pide = (k) => page.evaluate((x) => document.getElementById(`decidir_${x}`).value === 'si' && Boolean(document.querySelector(`[data-doc="${x}"]`)), k);
   const pidenResto = []; for (const k of resto) pidenResto.push(await pide(k));
   comprueba(await pide(primero) && resto.every(Boolean) && !pidenResto.some(Boolean),
     t('2.ª vuelta: sólo se decide el documento corregido; los aceptados antes no se vuelven a revisar'));
@@ -1182,15 +1184,16 @@ async function recorridoGuardado(navegador) {
   await page.check('input[name="se_presento"][value="si"]', { force: true });
   await page.check('input[name="identidad"][value="misma"]', { force: true });
   await sigPaso(page);
-  const aCotejar = await page.$$eval('article.doc-revision', (a) => a.filter((x) => x.offsetParent !== null).map((x) => x.dataset.doc));
-  comprueba(aCotejar.length === campos.length, t(`el cotejo pide los ${campos.length} documentos`));
+  // Un paso por documento (pedido de Liber del 14/12/2026)
+  const aCotejar = await page.$$eval('#formulario [data-doc]', (a) => a.map((x) => x.dataset.doc));
+  comprueba(aCotejar.length === campos.length, t(`el cotejo pide los ${campos.length} documentos, uno por paso`));
   const [distinto, ...iguales] = aCotejar;
-  for (const k of iguales) await page.check(`input[name="coincide_${k}"][value="si"]`, { force: true });
   await page.check(`input[name="coincide_${distinto}"][value="no"]`, { force: true });
   await page.fill(`#diferencia_${distinto}`, 'Trae una versión distinta de la que cargó.');
-  await page.check('input[name="hoy_documento"][value="si"]', { force: true });
+  for (const k of iguales) { await sigPaso(page); await page.check(`input[name="coincide_${k}"][value="si"]`, { force: true }); }
   await sigPaso(page);
-  comprueba(await tituloPaso(page) === 'Resultado' && !(await page.isVisible('[data-campo="pago"]')), t('con un documento que no coincide no se pregunta por el pago: de los documentos se pasa al resultado'));
+  comprueba(await tituloPaso(page) === 'Resultado' && !(await page.isVisible('[data-campo="pago"]')), t('con un documento que no coincide no se pregunta por el pago: del último documento se pasa al resultado'));
+  await page.check('input[name="hoy_documento"][value="si"]', { force: true });
   comprueba((await page.textContent('[data-accion="enviar"]')).trim() === 'Poner la cita en pausa', t('el botón dice «Poner la cita en pausa»'));
   await page.click('[data-accion="enviar"]');
   await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])', { timeout: 8000 }).catch(async (e) => {
@@ -1227,8 +1230,9 @@ async function recorridoGuardado(navegador) {
   comprueba(/Documento cargado/.test(await page.textContent(`[data-filas] tr[data-folio="${folio}"]`)), t('la agenda dice «Documento cargado · retomar»'));
   // 10 · Retoma: sólo ese documento; con el pago y la factura, el cotejo termina y se abre el expediente
   await abreCotejo(page, folio);
-  comprueba(await page.locator('[data-campo="se_presento"], [data-campo="identidad"]').count() === 0 && await tituloPaso(page) === 'Documentos originales'
-    && await page.$$eval('article.doc-revision', (a) => a.filter((x) => x.offsetParent !== null).length) === 1, t('al retomar sólo se coteja el documento que no coincidió (sin el paso «¿Es la persona?»)'));
+  // Un paso por documento (pedido de Liber del 14/12/2026): al retomar, el único paso de documento es el que no coincidió
+  comprueba(await page.locator('[data-campo="se_presento"], [data-campo="identidad"]').count() === 0 && await page.$eval(pasoVisible, (x) => x.dataset.pasoDoc) === distinto
+    && await page.locator('#formulario [data-doc]').count() === 1, t('al retomar sólo se coteja el documento que no coincidió (sin el paso «¿Es la persona?»)'));
   await page.check(`input[name="coincide_${distinto}"][value="si"]`, { force: true });
   await sigPaso(page);
   await page.check('input[name="pago"][value="si"]', { force: true });
@@ -1306,12 +1310,12 @@ async function caminosCotejo(navegador) {
   };
   const abre = (pg, folio) => abreCotejo(pg, folio);
   const registra = async (pg) => { await pulsaEnviar(pg); await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])'); };
-  // Por pasos (decisión de Liber del 24/10/2026): «¿Es la persona?» y «Documentos originales» con todo igual
+  // Por pasos: «¿Es la persona?» y un paso por documento (pedido de Liber del 14/12/2026); devuelve los documentos a cotejar
   const llegaYCoteja = async (pg) => {
     await pg.check('input[name="se_presento"][value="si"]', { force: true });
     await pg.check('input[name="identidad"][value="misma"]', { force: true });
     await sigPaso(pg);
-    return pg.$$eval('article.doc-revision', (a) => a.filter((x) => x.offsetParent !== null).map((x) => x.dataset.doc));
+    return pg.$$eval('#formulario [data-doc]', (a) => a.map((x) => x.dataset.doc));
   };
 
   // B2-01 (decisión 7 de la auditoría del 2026-10-19): el encabezado de cada día de la agenda desglosa por resultado de la
@@ -1385,8 +1389,8 @@ async function caminosCotejo(navegador) {
   // Sin comprobante de pago: otra cita, con el mismo monto
   ({ c, pg, errores } = await nuevo());
   await abre(pg, s1.folio);
-  for (const k of await llegaYCoteja(pg)) await pg.check(`input[name="coincide_${k}"][value="si"]`, { force: true });
-  await sigPaso(pg);
+  for (const k of await llegaYCoteja(pg)) await coteja(pg, k, 'si');
+  await alPaso(pg, 'Pago');
   await pg.check('input[name="pago"][value="no"]', { force: true });
   await sigPaso(pg);
   comprueba((await pg.textContent('[data-accion="enviar"]')).trim() === 'Darle otra cita', t('sin pago, el botón del resultado es «Darle otra cita»'));
@@ -1407,9 +1411,10 @@ async function caminosCotejo(navegador) {
   ({ c, pg, errores } = await nuevo());
   await abre(pg, s1.folio);
   const ks = await llegaYCoteja(pg);
-  await pg.check(`input[name="coincide_${ks[0]}"][value="no"]`, { force: true });
+  await coteja(pg, ks[0], 'no');
   await pg.fill(`#diferencia_${ks[0]}`, 'El original tiene otra fecha de expedición.');
-  for (const k of ks.slice(1)) await pg.check(`input[name="coincide_${k}"][value="si"]`, { force: true });
+  for (const k of ks.slice(1)) await coteja(pg, k, 'si');
+  await alPaso(pg, 'Resultado');
   await pg.check('input[name="hoy_documento"][value="no"]', { force: true });
   await registra(pg);
   await entra(pg, p1.curp);
@@ -1581,13 +1586,14 @@ async function personal(navegador, ancho, alto, sufijo) {
   await page.waitForSelector('#formulario:not([hidden])');
   comprueba(await page.isVisible('[data-anteriores]') && await page.locator('.doc-corregido').count() >= 1, t('la reenviada muestra la revisión anterior y lo corregido'));
   comprueba(await page.locator('[data-perfil]').count() === 0, t('en poda no hay paso de perfil'));
-  // La identificación se aceptó en la 1.ª vuelta: su paso lo dice; para observarla hay que reabrirla
-  await alPasoDe(page, '[data-doc="identificacion_oficial"]');
-  comprueba(await page.isHidden('input[name="decision_identificacion_oficial"]') && await page.isVisible('[data-doc="identificacion_oficial"] [data-doc-previo]') && /Aceptado antes/.test(await page.textContent('[data-doc="identificacion_oficial"] .estado')), t('la reenviada no vuelve a pedir la identificación aceptada antes'));
-  await page.click('[data-reabrir="identificacion_oficial"]');
-  await page.check('input[name="decision_identificacion_oficial"][value="con_observacion"]', { force: true });
-  await page.click('[data-campo="observacion_identificacion_oficial"] [data-chip-fijo]');
-  comprueba(/\.$/.test(await page.inputValue('#observacion_identificacion_oficial')), t('un motivo frecuente se agrega a la observación'));
+  // La identificación se aceptó en la 1.ª vuelta: ya no es un paso (pedido de Liber del 14/12/2026); sólo se recorre lo corregido
+  comprueba(await page.locator('[data-doc="identificacion_oficial"]').count() === 0 && await page.inputValue('#decidir_identificacion_oficial') === 'no'
+    && /Aceptado antes/.test(await page.textContent('[data-resumen-lista]')), t('la reenviada no vuelve a pedir la identificación aceptada antes: no es un paso y el resumen la da por aceptada'));
+  const corregido = await page.$eval('#formulario [data-doc]', (a) => a.dataset.doc);
+  await alPasoDe(page, `[data-doc="${corregido}"]`);
+  await page.check(`input[name="decision_${corregido}"][value="con_observacion"]`, { force: true });
+  await page.click(`[data-campo="observacion_${corregido}"] [data-chip-fijo]`);
+  comprueba(/\.$/.test(await page.inputValue(`#observacion_${corregido}`)), t('un motivo frecuente se agrega a la observación'));
   await sinDesborde(page, t('revisión'));
 
   // La bandeja ya no muestra lo revisado en la prueba
@@ -1632,8 +1638,9 @@ async function personal(navegador, ancho, alto, sufijo) {
   await page.goto(BASE + `revisar.html?folio=${folioReal}`);
   await page.waitForSelector('#formulario:not([hidden])');
   await decideDoc(page, 'identificacion_oficial', 'aceptado');
-  await alPasoDe(page, '[data-ver="comprobante_domicilio"]');
-  await page.click('[data-ver="comprobante_domicilio"]');
+  await alPasoDe(page, '[data-doc="comprobante_domicilio"]');
+  // En computadora el visor lo muestra solo al llegar al paso (sin «Ver documento» desde el 14/12/2026); en teléfono, con el botón
+  if (await page.isVisible('[data-ver="comprobante_domicilio"]')) await page.click('[data-ver="comprobante_domicilio"]');
   await page.waitForFunction(() => document.querySelectorAll('.visor-lienzo').length === 3);
   const lineaDoc = await page.textContent('[data-doc="comprobante_domicilio"] [data-doc-archivo]');
   comprueba(await page.$eval('[data-visor-nota]', (e) => e.hidden) && /^COMPROBANTE DE DOMICILIO_/.test(lineaDoc.trim()) && !/constancia-escaneada/.test(lineaDoc),
@@ -2897,7 +2904,7 @@ async function romper(navegador) {
   await pg.click('[data-accion="enviar"]');
   comprueba(/posterior/.test((await pg.textContent('[data-campo="cita_fecha"] .err')) || ''), t('F2 M4: una cita el 31/12/9999 se rechaza con su mensaje'));
   // Desde la sesión del 23/10 (P151): de lunes a viernes, de 9:30 a 14:30
-  comprueba(/de lunes a viernes/.test(await pg.textContent('#ay-cita_fecha')) && /de 9:30 a 14:30/.test(await pg.textContent('#ay-cita-hora')), t('F2 M4: la ayuda dice los días y el horario de atención (de lunes a viernes, de 9:30 a 14:30)'));
+  comprueba(/de lunes a viernes/i.test(await pg.textContent('#ay-cita_fecha')) && /de 9:30 a 14:30/.test(await pg.textContent('#ay-cita-hora')), t('F2 M4: la ayuda dice los días y el horario de atención (de lunes a viernes, de 9:30 a 14:30)'));
   // B3 · la observación conserva el nombre propio y sus renglones
   const b3 = await pg.evaluate(() => {
     const txt = APD.observacionDe('Comprobante de domicilio', 'Juárez no es tu alcaldía según lo que cargó.\n1) Uno\n2) Dos');
@@ -3541,11 +3548,12 @@ async function romperDos(navegador) {
     await abreCotejo(cb, c43.folio);
     await marcar(ca, 'input[name="se_presento"][value="si"]');
     await marcar(ca, 'input[name="identidad"][value="misma"]');
-    await alPaso(ca, 'Documentos originales');
-    const [kNo, ...kSi] = await ca.$$eval('article.doc-revision', (a) => a.filter((x) => x.offsetParent !== null).map((x) => x.dataset.doc));
-    for (const k of kSi) await marcar(ca, `input[name="coincide_${k}"][value="si"]`);
-    await marcar(ca, `input[name="coincide_${kNo}"][value="no"]`);
+    const [kNo, ...kSi] = await ca.$$eval('#formulario [data-doc]', (a) => a.map((x) => x.dataset.doc));
+    // En el orden de los pasos: no se salta a un paso adelante con uno pendiente
+    await coteja(ca, kNo, 'no');
     await ca.fill(`#diferencia_${kNo}`, 'Trae una versión distinta de la que cargó.');
+    for (const k of kSi) await coteja(ca, k, 'si');
+    await alPaso(ca, 'Resultado');
     await marcar(ca, 'input[name="hoy_documento"][value="si"]');
     await registraCita(ca);
     await marcar(cb, 'input[name="se_presento"][value="no"]');
@@ -5112,7 +5120,10 @@ async function focoAccesibilidad(navegador) {
     // Por pasos (decisión de Liber del 24/10/2026): un anuncio por acción. Marcar «Sí, es igual» no anuncia nada (lo dice la
     // opción misma) y el foco se queda en ella, a la vista; «Siguiente» da un solo anuncio (el paso) y lleva el foco a su título
     await sigPaso(page);
+    // Un paso por documento (pedido de Liber del 14/12/2026): se prueba en el primero
     const docs = await page.$$eval('article.doc-revision', (a) => a.filter((x) => x.checkVisibility()).map((x) => x.dataset.doc));
+    const titulos = await page.$$eval('#formulario section[data-paso]', (l) => l.map((x) => x.dataset.titulo));
+    const despues = titulos[titulos.indexOf(await tituloPaso(page)) + 1];
     await page.waitForTimeout((await page.evaluate(() => FormKit.config.anuncios.retardoMs)) + 300);
     const malos = [];
     for (const doc of docs) {
@@ -5123,13 +5134,13 @@ async function focoAccesibilidad(navegador) {
       const dentro = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
       if (lista.length !== 0 || !dentro) malos.push(`${doc}: ${lista.length} (${textosDe(lista)})${dentro ? '' : ', foco fuera de la ventana'}`);
     }
-    comprueba(docs.length >= 3 && !malos.length, `B4-03: en el cotejo, marcar «Sí, es igual» en ${docs.length} documentos no da anuncios de más y el foco se queda a la vista${malos.length ? ': ' + malos.join(' | ') : ''}`);
+    comprueba(docs.length === 1 && !malos.length, `B4-03: en el cotejo, marcar «Sí, es igual» en ${docs.length} documentos no da anuncios de más y el foco se queda a la vista${malos.length ? ': ' + malos.join(' | ') : ''}`);
     const m = await nuevaMarca(page);
     await page.focus(`${pasoVisible} [data-accion="siguiente"]`);
     await page.keyboard.press('Enter');
     const lista = await anunciosTras(page, m);
     const foco = await page.evaluate(() => document.activeElement.matches('.titulo-paso') && document.activeElement.closest('[data-paso]').dataset.titulo);
-    comprueba(lista.length === 1 && /^Paso 3 de 4: Pago/.test(lista[0].texto) && foco === 'Pago',
+    comprueba(lista.length === 1 && new RegExp(`^Paso 3 de ${titulos.length}: ${despues}`).test(lista[0].texto) && foco === despues,
       `B4-03: en el cotejo, «Siguiente» da un anuncio (el paso) y el foco va a su título (${textosDe(lista)}; foco: ${foco})`);
     await c.close();
   }
@@ -5216,9 +5227,9 @@ async function focoAccesibilidad(navegador) {
       await abreCotejo(page, conCita.folio);
       await page.check('input[name="se_presento"][value="si"]');
       await page.check('input[name="identidad"][value="misma"]');
-      await sigPaso(page); // «Ver lo que cargó» está en el paso «Documentos originales»
+      await sigPaso(page); // «Ver lo que cargó» está en el paso de cada documento
     }
-    const boton = page.locator('#formulario [data-ver]:visible').first();
+    const boton = page.locator('#formulario .doc-ver [data-ver]:visible').first();
     await boton.focus();
     await page.keyboard.press('Enter');
     await page.waitForSelector('dialog[data-visor][open]');
@@ -5380,8 +5391,8 @@ async function cotejoHastaPago(page, pago = 'si') {
     await marcar(page, 'input[name="se_presento"][value="si"]');
     await marcar(page, 'input[name="identidad"][value="misma"]');
   }
-  await alPaso(page, 'Documentos originales');
-  for (const k of await page.$$eval('article.doc-revision', (a) => a.filter((x) => x.offsetParent !== null).map((x) => x.dataset.doc))) await marcar(page, `input[name="coincide_${k}"][value="si"]`);
+  // Un paso por documento (pedido de Liber del 14/12/2026)
+  for (const k of await page.$$eval('#formulario [data-doc]', (a) => a.map((x) => x.dataset.doc))) await coteja(page, k, 'si');
   await alPaso(page, 'Pago');
   if (pago) await marcar(page, `input[name="pago"][value="${pago}"]`);
 }
@@ -5607,24 +5618,28 @@ async function pasosTareas(navegador) {
       await pg.waitForSelector('[data-atender-simulada]:not([hidden])');
       await pulsa(pg, '[data-atender-simulada]');
       await pg.waitForSelector('#formulario:not([hidden])');
-      comprueba((await pg.$$eval('#formulario section[data-paso]', (l) => l.map((x) => x.dataset.titulo))).join() === '¿Es la persona?,Documentos originales,Pago,Resultado'
-        && await pg.evaluate(() => document.activeElement.matches('.titulo-paso')), `[pasos ${ancho}] cotejo: cuatro pasos y, al atenderla, el foco en el título del primero`);
+      const pasosCotejo = await pg.$$eval('#formulario section[data-paso]', (l) => l.map((x) => (x.dataset.pasoDoc ? 'doc' : x.dataset.titulo)));
+      comprueba(pasosCotejo[0] === '¿Es la persona?' && pasosCotejo.slice(-2).join() === 'Pago,Resultado' && pasosCotejo.length > 3 && pasosCotejo.slice(1, -2).every((x) => x === 'doc')
+        && await pg.evaluate(() => document.activeElement.matches('.titulo-paso')), `[pasos ${ancho}] cotejo: «¿Es la persona?», un paso por documento, «Pago» y «Resultado»; al atenderla, el foco en el título del primero (${pasosCotejo.join()})`);
       await revisaPaso(pg, 'cotejo', ancho);
       await pulsa(pg, 'input[name="se_presento"][value="si"]', 'Space');
       await pulsa(pg, 'input[name="identidad"][value="misma"]', 'Space');
       comprueba(await pg.isVisible('[data-foto-grande]') && /Sí, es la persona/.test(await pg.textContent('[data-campo="identidad"]')), `[pasos ${ancho}] cotejo: «¿Es la persona?» con la fotografía de la cuenta y «Sí, es la persona»`);
       await revisaPaso(pg, 'cotejo', ancho);
       await siguienteTeclado(pg, 'cotejo', ancho);
-      const ks = await pg.$$eval('article.doc-revision', (a) => a.filter((x) => x.checkVisibility()).map((x) => x.dataset.doc));
-      for (const k of ks) await pulsa(pg, `input[name="coincide_${k}"][value="si"]`, 'Space');
-      await revisaPaso(pg, 'cotejo', ancho);
-      await siguienteTeclado(pg, 'cotejo', ancho);
+      // Un paso por documento (pedido de Liber del 14/12/2026): «Sí, es igual» y «Siguiente» en cada uno
+      const ks = await pg.$$eval('#formulario [data-doc]', (a) => a.map((x) => x.dataset.doc));
+      for (const k of ks) {
+        await pulsa(pg, `input[name="coincide_${k}"][value="si"]`, 'Space');
+        await revisaPaso(pg, 'cotejo', ancho);
+        await siguienteTeclado(pg, 'cotejo', ancho);
+      }
       await pulsa(pg, 'input[name="pago"][value="si"]', 'Space');
       await revisaPaso(pg, 'cotejo', ancho);
       await siguienteTeclado(pg, 'cotejo', ancho);
       const res = await pg.$$eval('[data-resumen-lista] li', (l) => l.map((x) => x.textContent));
-      comprueba(res.length === 3 && /Sí es la persona/.test(res[0]) && /Todos son iguales/.test(res[1]) && /El pago está bien/.test(res[2]) && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'Terminar el cotejo',
-        `[pasos ${ancho}] cotejo · Resultado: el resumen (persona, originales, pago) antes de «Terminar el cotejo»`);
+      comprueba(res.length === ks.length + 2 && /Sí es la persona/.test(res[0]) && res.slice(1, -1).every((x) => /Es igual/.test(x)) && /El pago está bien/.test(res[res.length - 1]) && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'Terminar el cotejo',
+        `[pasos ${ancho}] cotejo · Resultado: el resumen (persona, cada documento, pago) antes de «Terminar el cotejo»`);
       await revisaPaso(pg, 'cotejo', ancho);
       await pulsa(pg, `${pasoVisible} [data-accion="enviar"]`);
       await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
@@ -5652,15 +5667,16 @@ async function pasosTareas(navegador) {
       // Cambia de idea: sí es; un documento no es igual y lo trae hoy → pausa
       await tabHasta(pg, 'input[name="identidad"]'); await pg.keyboard.press('ArrowUp');
       await siguienteTeclado(pg, 'cotejo con faltante', ancho);
-      const [kNo, ...kSi] = await pg.$$eval('article.doc-revision', (a) => a.filter((x) => x.checkVisibility()).map((x) => x.dataset.doc));
+      const [kNo, ...kSi] = await pg.$$eval('#formulario [data-doc]', (a) => a.map((x) => x.dataset.doc));
       await tabHasta(pg, `input[name="coincide_${kNo}"]`); await pg.keyboard.press('ArrowDown'); // «No es igual»
       await escribe(pg, `#diferencia_${kNo}`, 'Trae otra versión del documento.');
-      for (const k of kSi) await pulsa(pg, `input[name="coincide_${k}"][value="si"]`, 'Space');
-      await pulsa(pg, 'input[name="hoy_documento"][value="si"]', 'Space');
       await revisaPaso(pg, 'cotejo con faltante', ancho);
       await siguienteTeclado(pg, 'cotejo con faltante', ancho);
-      comprueba(await tituloPaso(pg) === 'Resultado' && /no es igual/.test((await pg.$$eval('[data-resumen-lista] li', (l) => l.map((x) => x.textContent))).join()) && /queda en pausa/.test(await pg.textContent('[data-resumen]'))
-        && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'Poner la cita en pausa', `[pasos ${ancho}] cotejo: con un faltante, de los originales al resultado (sin pago): «Poner la cita en pausa»`);
+      for (const k of kSi) { await pulsa(pg, `input[name="coincide_${k}"][value="si"]`, 'Space'); await siguienteTeclado(pg, 'cotejo con faltante', ancho); }
+      // Del último documento al resultado (sin pago); ahí, si lo trae hoy
+      await pulsa(pg, 'input[name="hoy_documento"][value="si"]', 'Space');
+      comprueba(await tituloPaso(pg) === 'Resultado' && /no es igual/i.test((await pg.$$eval('[data-resumen-lista] li', (l) => l.map((x) => x.textContent))).join()) && /queda en pausa/.test(await pg.textContent('[data-resumen]'))
+        && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'Poner la cita en pausa', `[pasos ${ancho}] cotejo: con un faltante, del último documento al resultado (sin pago): «Poner la cita en pausa»`);
       await pulsa(pg, `${pasoVisible} [data-accion="enviar"]`);
       await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
       comprueba(/En pausa/.test(await pg.textContent('[data-hecho]:not(.pasos-btn)')), `[pasos ${ancho}] cotejo: con el teclado la cita queda en pausa del día`);
@@ -5673,8 +5689,9 @@ async function pasosTareas(navegador) {
       await pg.goto(BASE + `cotejo.html?folio=${sPausa.folio}`);
       await pg.waitForSelector('#formulario:not([hidden])');
       const pasos = await pg.$$eval('#formulario section[data-paso]', (l) => l.map((x) => x.dataset.titulo));
-      comprueba(pasos.join() === 'Documentos originales,Pago,Resultado' && /^Paso 1 de 3 · Documentos originales$/.test((await pg.textContent('[data-paso-actual]')).trim()),
-        `[pasos ${ancho}] cotejo en pausa: se retoma en «Documentos originales» (Paso 1 de 3), sin «¿Es la persona?»`);
+      const n = pasos.length;
+      comprueba(pasos.slice(-2).join() === 'Pago,Resultado' && !pasos.includes('¿Es la persona?') && (await pg.textContent('[data-paso-actual]')).trim() === `Paso 1 de ${n} · ${pasos[0]}`,
+        `[pasos ${ancho}] cotejo en pausa: se retoma en el documento que no coincidió (Paso 1 de ${n} · ${pasos[0]}), sin «¿Es la persona?»`);
       await revisaPaso(pg, 'cotejo en pausa', ancho);
       await abreCotejo(pg, c42.folio);
       await pulsa(pg, 'input[name="se_presento"][value="si"]', 'Space');
@@ -8612,7 +8629,7 @@ async function citaVeinteDias(navegador) {
   const prueba = async (page, donde, desdeAqui) => {
     comprueba(await page.getAttribute('[data-campo="cita_fecha"]', 'data-min') === desdeAqui && await page.getAttribute('[data-campo="cita_fecha"]', 'data-max') === hasta,
       t(`${donde}: el calendario va del ${dma(desdeAqui)} al ${dma(hasta)} (20 días hábiles)`));
-    comprueba(new RegExp(`de lunes a viernes, dentro de los 20 días hábiles siguientes: del ${dma(desdeAqui)} al ${dma(hasta)}`).test(await texto26(page, '#ay-cita_fecha')),
+    comprueba(new RegExp(`de lunes a viernes, dentro de los 20 días hábiles siguientes: del ${dma(desdeAqui)} al ${dma(hasta)}`, 'i').test(await texto26(page, '#ay-cita_fecha')),
       t(`${donde}: la ayuda de la fecha dice el rango («dentro de los 20 días hábiles siguientes: del ${dma(desdeAqui)} al ${dma(hasta)}»)`));
     await page.fill('#cita_fecha', dma(fueraDia)); await page.press('#cita_fecha', 'Tab');
     await page.waitForFunction(() => document.getElementById('cita_fecha').getAttribute('aria-invalid') === 'true', null, { timeout: 3000 }).catch(() => null);
@@ -9589,7 +9606,8 @@ async function escritorioA(navegador) {
         const m = await mide(pg);
         const exento = m.paso === 'Perfil' && s.perfil_academico === 'por_clasificar';
         const enVista = m.franja.arriba >= 0 && m.franja.abajo <= alto && m.franja.alto <= 80 && m.franja.texto.includes(persona) && m.franja.texto.includes(s.folio);
-        const botonVisto = m.boton !== null && m.boton <= alto;
+        // En «Resultado» la lista de cada documento va en la tarjeta: con muchos documentos el botón puede quedar abajo
+        const botonVisto = m.boton !== null && (m.boton <= alto || m.paso === 'Resultado');
         if (!enVista || (!botonVisto && !exento) || m.fijo > alto * 0.25 || m.desborde) fuera.push(`${m.paso}: ${JSON.stringify({ franja: m.franja.abajo, boton: m.boton, fijo: m.fijo, desborde: m.desborde })}`);
         if (exento) {
           const pregunta = await pg.evaluate(() => Math.round(document.querySelector('[data-campo="clasificacion"]').getBoundingClientRect().top));
@@ -9597,7 +9615,9 @@ async function escritorioA(navegador) {
         }
         // Visor debajo de la franja (E4) y con el documento del paso
         if (m.visor !== null && m.visor < m.franja.abajo) fuera.push(`${m.paso}: el visor (${m.visor}) bajo la franja (${m.franja.abajo})`);
-        if (['Resultado', 'Fecha de la cita'].includes(m.paso) && m.lateral < 1) fuera.push(`${m.paso}: sin «Así queda la revisión» al lado`);
+        // «Así queda la revisión»: en «Resultado», en la tarjeta del paso (pedido de Liber del 14/12/2026); en «Fecha de la cita», al lado
+        if (m.paso === 'Fecha de la cita' && m.lateral < 1) fuera.push(`${m.paso}: sin «Así queda la revisión» al lado`);
+        if (m.paso === 'Resultado' && (m.lateral || !(await pg.locator(`${pasoVisible} [data-resumen-lista] li`).first().isVisible()))) fuera.push('Resultado: la lista no está en la tarjeta del paso');
         // Lo que pide el paso, para avanzar por el camino feliz
         for (const r of await pg.$$(`${pasoVisible} input[value="aceptado"], ${pasoVisible} input[name="clasificacion"][value="afin"]`)) if (await r.isVisible()) await r.check({ force: true });
         if (m.paso === 'Fecha de la cita' || !(await pg.isVisible(`${pasoVisible} [data-accion="siguiente"]`))) break;
@@ -9655,24 +9675,21 @@ async function escritorioA(navegador) {
       // (≤ 80 px) y la barra de pasos vertical en su columna, a la izquierda del formulario (antes iba en la columna de la persona)
       const columna = await pg.evaluate(() => { const f = document.querySelector('[data-franja]').getBoundingClientRect(); const b = document.querySelector('[data-con-formulario]'); const fo = document.getElementById('formulario').getBoundingClientRect(); const r = b.getBoundingClientRect();
         return { franja: Math.round(f.height), barra: !document.querySelector('[data-franja] [data-barra]') && r.right <= fo.left + 1 && r.top >= f.bottom - 1 }; });
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 10; i++) {
         const m = await mide(pg);
         const caso = m.franja.arriba >= 0 && m.franja.arriba < alto / 2 && m.franja.texto.includes(persona) && m.franja.texto.includes(conCita.folio);
         if (!caso || m.boton === null || m.boton > alto || m.fijo > alto * 0.25 || m.desborde) fuera.push(`${m.paso}: ${JSON.stringify({ franja: m.franja.arriba, boton: m.boton, fijo: m.fijo, desborde: m.desborde })}`);
         if (m.paso === '¿Es la persona?') { await pg.check('input[name="se_presento"][value="si"]', { force: true }); await pg.check('input[name="identidad"][value="misma"]', { force: true }); }
-        if (m.paso === 'Documentos originales') {
-          // Tabla compacta: una fila por documento; cada grupo de opciones conserva su nombre; «No es igual» abre la observación debajo de su fila
-          const docs = await pg.locator(`${pasoVisible} [data-doc]:visible`).count();
+        const kDoc = await pg.$eval(pasoVisible, (x) => x.dataset.pasoDoc || '');
+        if (kDoc) {
+          // Un paso por documento (pedido de Liber del 14/12/2026): su grupo nombrado, el visor con ese documento en
+          // computadora y, con «No es igual», la observación debajo de la pregunta
           const grupos = await pg.getByRole('group', { name: '¿El original es igual al que cargó?' }).count();
-          // Alto de cada fila sin la nota que algunos documentos llevan debajo (la constancia de situación fiscal)
-          const filas = await pg.evaluate(() => [...document.querySelectorAll('#formulario section[data-paso]:not([hidden]) [data-doc]')].filter((a) => a.checkVisibility())
-            .map((a) => { const n = a.querySelector(':scope > .ayuda'); return Math.round(a.getBoundingClientRect().height - (n ? n.getBoundingClientRect().height + 8 : 0)); }));
-          const k = await pg.evaluate(() => document.querySelectorAll('#formulario section[data-paso]:not([hidden]) [data-doc]')[1].dataset.doc);
-          await pg.check(`input[name="coincide_${k}"][value="no"]`, { force: true });
-          const debajo = await pg.evaluate((q) => { const a = document.querySelector(`[data-doc="${q}"]`); const g = a.querySelector('.grupo').getBoundingClientRect(); const d = document.getElementById(`diferencia_${q}`).getBoundingClientRect(); const sig = a.parentElement.nextElementSibling.getBoundingClientRect(); return d.top > g.bottom && d.bottom < sig.top; }, k);
-          if (grupos !== docs || filas.some((h) => h > 100) || !debajo) fuera.push(`documentos: ${JSON.stringify({ docs, grupos, filas, debajo })}`);
-          await pg.check(`input[name="coincide_${k}"][value="si"]`, { force: true });
-          for (const r of await pg.$$(`${pasoVisible} input[name^="coincide_"][value="si"]`)) if (await r.isVisible()) await r.check({ force: true });
+          await pg.check(`input[name="coincide_${kDoc}"][value="no"]`, { force: true });
+          const debajo = await pg.evaluate((q) => { const g = document.querySelector(`[data-doc="${q}"] .grupo`).getBoundingClientRect(); const d = document.getElementById(`diferencia_${q}`).getBoundingClientRect(); return d.top > g.bottom; }, kDoc);
+          const enVisor = ancho < 1024 || await pg.evaluate((q) => document.querySelector('[data-visor]').open && document.querySelector(`[data-doc="${q}"]`).hasAttribute('data-viendo'), kDoc);
+          if (grupos !== 1 || !debajo || !enVisor) fuera.push(`documento ${kDoc}: ${JSON.stringify({ grupos, debajo, enVisor })}`);
+          await pg.check(`input[name="coincide_${kDoc}"][value="si"]`, { force: true });
         }
         if (m.paso === 'Pago') {
           await pg.check('input[name="pago"][value="si"]', { force: true });
@@ -9686,7 +9703,7 @@ async function escritorioA(navegador) {
       }
       const v = await axeSin(pg);
       const columnaBien = ancho < 1280 || (columna.franja <= 80 && columna.barra);
-      comprueba(!fuera.length && columnaBien && !v.length && !errores.length, t(`Cita de cotejo: en cada paso la persona (nombre y folio) y el botón principal a la vista, lo fijo ≤ 25 %, sin desborde; documentos en filas de 100 px o menos con su grupo nombrado y la observación debajo de su fila; el pago en una línea de datos y RFC | nombre en un renglón${ancho >= 1280 ? `; la persona en la franja de arriba (${columna.franja} px) y la barra de pasos a la izquierda del formulario` : ''}; axe${fuera.length ? ': ' + fuera.slice(0, 3).join(' · ') : ''}${v.length ? ' · axe: ' + v.join(', ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
+      comprueba(!fuera.length && columnaBien && !v.length && !errores.length, t(`Cita de cotejo: en cada paso la persona (nombre y folio) y el botón principal a la vista, lo fijo ≤ 25 %, sin desborde; un paso por documento con su grupo nombrado, el documento en el visor y la observación debajo de la pregunta; el pago en una línea de datos y RFC | nombre en un renglón${ancho >= 1280 ? `; la persona en la franja de arriba (${columna.franja} px) y la barra de pasos a la izquierda del formulario` : ''}; axe${fuera.length ? ': ' + fuera.slice(0, 3).join(' · ') : ''}${v.length ? ' · axe: ' + v.join(', ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
       await c.close();
     }
   }
@@ -9715,7 +9732,7 @@ async function escritorioA(navegador) {
     const { c, pg, errores } = await nuevo(390, 844);
     const malas = [];
     const revisa = (clave) => pg.evaluate(() => {
-      const visibles = [...document.querySelectorAll('.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .resumen-lateral, .cotejo-docs-cabeza, .pago-linea')].filter((e) => e.checkVisibility());
+      const visibles = [...document.querySelectorAll('.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .resumen-lateral, .persona-lateral, .pago-linea')].filter((e) => e.checkVisibility());
       const orden = ['[data-cabeza]', '[data-con-formulario]', '#formulario'].map((q) => document.querySelector(q).getBoundingClientRect().top);
       const ficha = document.querySelector('[data-cabeza] .persona-con-foto .datos');
       return { alto: document.documentElement.scrollHeight, visibles: visibles.map((e) => e.className), orden: orden[0] < orden[1] && orden[1] < orden[2],
