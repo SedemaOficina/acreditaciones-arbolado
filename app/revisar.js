@@ -111,7 +111,6 @@
       const grado = [NIVELES[s.nivel_estudios], s.carrera || s.carrera_tecnica, estatusDe(s.nivel_estudios, s.estatus_estudios)].filter(Boolean).join(' · ');
       return ({
         identificacion_oficial: [nombreP],
-        curp: [['CURP', p.curp], nombreP],
         constancia_situacion_fiscal: [nombreP, ['CURP', p.curp]],
         curriculum_vitae: [nombreP],
         comprobante_estudios: grado ? [['Último grado', grado]] : [],
