@@ -82,6 +82,7 @@ AXE=../estandares-sia/formularios/vendor/axe-core/axe.min.js npm run probar-siti
 AXE=../estandares-sia/formularios/vendor/axe-core/axe.min.js npm run probar-examen  # examen en línea: aplicar.html y examen.html, de punta a punta
 npm run auditar                                     # todas las pantallas en teléfono y escritorio: consola, enlaces, encimados, objetivos táctiles, botones
 npm run volumen                                     # pantallas del personal con volumen real (sitio servido)
+npm run acomodos                                    # todas las pantallas a 390, 1280 y 1920 px: avisos partidos, pasos corridos, columnas angostas, letra por letra
 npm run probar-lector                               # lectura automática de la CURP y de la constancia (reglas y en el sitio)
 npm run probar-revelado                             # revelado progresivo: nada condicional a la vista antes de tiempo, nada deshabilitado
 npm run lint                                        # ESLint, sólo reglas que marcan errores reales (eslint.config.mjs)

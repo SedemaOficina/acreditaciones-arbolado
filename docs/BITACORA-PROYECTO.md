@@ -2456,3 +2456,28 @@ sólo mostraba la lista de las que faltan.
   volver o recargar; la cuenta se anuncia una vez al dejar de escribir.
 - Pruebas: `SOLO=facturacion` (32: nombre, CURP, folio y folio fiscal fuera de las últimas 20, sin coincidencias, borrar,
   recargar, Enter, desborde y axe a 390 y 1280 px).
+
+## 2026-12-14 · Bloque 136 · Acomodos rotos en toda la plataforma
+
+- Reporte de Liber (14/12, captura de «Crea tu cuenta» con un borrador guardado): el aviso del borrador se repartía en
+  columnas (texto a la izquierda, botones a la derecha y la confirmación «¿Descartar…?» abajo a media columna) y los
+  círculos de los pasos quedaban corridos. Pidió revisar toda la plataforma, en teléfono y escritorio, por fallas parecidas.
+- Herramienta nueva, `herramientas/revisar-acomodos.mjs` (`npm run acomodos`, también en la verificación de GitHub): recorre
+  las 59 pantallas de `estados-sitio.mjs` más el borrador guardado de la cuenta y de la solicitud con la confirmación abierta,
+  a 390, 1280 y 1920 px. Marca una caja (aviso, tarjeta) sola en su renglón que no lo llena, un texto que se parte teniendo
+  lugar al lado, la barra de pasos fuera del centro de su franja o un círculo fuera del centro de su etiqueta, un párrafo
+  largo en menos de 220 px, texto letra por letra y desborde a los lados. Lo de un plegable cerrado no cuenta. Con la 0.89
+  encontró 12; después, ninguno. Se revisaron además a ojo las capturas de escritorio de todas las pantallas.
+- Correcciones (sólo apd.css):
+  - Franja del borrador (cuenta y solicitud): el texto en su renglón, los botones debajo y la confirmación a todo lo ancho.
+  - Barra de pasos con el «Menú de pruebas»: la reserva para el botón va a los dos lados; sólo a la derecha corría 71 px a la
+    izquierda los círculos y «Paso N de M» en «Crea tu cuenta».
+  - Cita de cotejo que todavía no es hoy: la tarjeta ocupa el ancho de la franja; se quedaba sola en la columna de en medio
+    de la rejilla de tres, con las otras dos vacías.
+  - Configuración: un valor por renglón, con «Cambiar» a la derecha; en dos columnas se emparejaban valores sin relación
+    («Lugar del curso» junto a «Hora del examen»).
+  - «Grupos», paso «Confirmar»: el resumen en una lista; en dos columnas cada valor se partía en tres o cuatro renglones.
+  - Ficha del grupo: los datos en hasta tres columnas según el ancho real de la tarjeta (con la columna lateral eran tres de
+    200 px y el texto largo se apretaba).
+  - Un título de bloque al principio de su tarjeta ya no lleva el filete ni el aire de arriba (raya corta en «Contacto» de
+    «Mi perfil», hueco arriba en la cita futura del cotejo).

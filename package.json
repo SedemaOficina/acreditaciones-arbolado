@@ -17,7 +17,8 @@
     "probar-examen": "bash herramientas/con-servidor.sh node herramientas/probar-examen.mjs http://localhost:8765/ verificacion/capturas",
     "probar-revelado": "bash herramientas/con-servidor.sh node herramientas/probar-revelado.mjs http://localhost:8765/",
     "auditar": "bash herramientas/con-servidor.sh node herramientas/auditar-sitio.mjs http://localhost:8765/ verificacion/auditoria",
-    "volumen": "bash herramientas/con-servidor.sh node herramientas/probar-volumen.mjs"
+    "volumen": "bash herramientas/con-servidor.sh node herramientas/probar-volumen.mjs",
+    "acomodos": "bash herramientas/con-servidor.sh node herramientas/revisar-acomodos.mjs http://localhost:8765/"
   },
   "engines": {
     "node": ">=18"
