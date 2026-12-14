@@ -91,7 +91,6 @@
 
     const soloConsulta = P.soloConsultaReposicion(perfil);
     const pinta = (texto, tono) => $('[data-situacion]').replaceChildren(estado(texto, tono));
-    if (A && !soloConsulta) $('[data-nota-prueba]').hidden = false;
 
     /* Ya entregada: lo que quedó, con sus documentos */
     if (a && a.entregada_en) {
@@ -101,7 +100,6 @@
       $('[data-entregada-acciones]').replaceChildren(
         el('a', { class: 'btn btn-secundario', href: `documento.html?numero=${encodeURIComponent(a.numero)}&perfil=${perfil}`, texto: 'Documentos de la acreditación' }),
         el('a', { class: 'btn btn-secundario', href: `acreditacion.html?numero=${encodeURIComponent(a.numero)}${conPerfil}`, texto: 'Ver la acreditación' }));
-      $('[data-nota-prueba]').hidden = true;
       return;
     }
     if (a && a.cancelada_en) { pinta('Cancelada', 'terminado'); $('[data-bajada]').append(el('p', { class: 'texto-gris', texto: 'La acreditación se canceló antes de entregarse: ya no se entrega.' })); return; }

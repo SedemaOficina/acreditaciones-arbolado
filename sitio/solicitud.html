@@ -87,7 +87,6 @@
     <section class="tarjeta" data-paso data-titulo="Trámite" hidden>
       <h2 class="titulo-paso">¿Qué acreditación solicitas?</h2>
       <p class="bajada" data-bajada-tramite>Elige la acreditación. El sistema sabe si es tu primera vez o una renovación.</p>
-      <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
 
       <fieldset class="grupo" data-campo="tipo" data-requerido data-uso="Definir la acreditación, el curso y los documentos que corresponden a la solicitud.">
         <legend class="etiqueta">Acreditación que solicitas</legend>
@@ -353,12 +352,6 @@
     <section class="tarjeta" data-paso data-titulo="Documentos" hidden>
       <h2 class="titulo-paso">Carga tus documentos</h2>
       <p class="bajada">Un archivo por documento, sólo en PDF, de hasta 5 MB, que se lea completo; una foto conviértela con el escáner de tu teléfono. En la cita sólo muestras los originales, sin copias.</p>
-      <!-- Sólo en la versión de prueba (auditoría integral, alta 1): lo cargado se queda en este navegador. -->
-      <div class="aviso aviso-advertencia">
-        <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
-        <div class="aviso-texto"><strong class="aviso-titulo">Versión de prueba: usa datos inventados</strong>
-          <p>No cargues tus documentos reales: usa archivos de ejemplo. Nada se envía.</p></div>
-      </div>
       <div class="aviso" data-kobo-docs hidden>
         <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
         <div class="aviso-texto"><strong class="aviso-titulo">Esta vez carga todos tus documentos</strong>
@@ -369,7 +362,6 @@
         <!-- Sólo los nombres, con enlace a cada uno: la observación va junto a su documento (auditoría 2026-10-18, D2) -->
         <div class="aviso-texto"><strong class="aviso-titulo">Lo que debes corregir</strong><ul class="lista-obs" data-observaciones-lista></ul><p data-observaciones-nota></p></div>
       </div>
-      <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
       <!-- La factura siempre se emite: con los datos fiscales de la persona o a público en general. La constancia de situación
            fiscal se pide sólo en el primer caso (entrevista con facturación, decisión de Liber del 11/12/2026); su campo, más
            abajo, lleva data-si="factura_datos=si". -->

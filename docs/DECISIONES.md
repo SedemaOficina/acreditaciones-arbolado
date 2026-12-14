@@ -410,6 +410,14 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-13 | **Cita de cotejo sólo con originales, sin copias (P224).** La persona muestra los originales de los documentos que cargó para cotejarlos; ya no lleva una copia impresa de cada uno: el expediente usa los PDF de la Plataforma (LNETB, art. 78). Cambia el art. 33, fracc. II, de los lineamientos. El comprobante de pago sigue igual | Liber Saltijeral (ficha del 13/12, «Sólo originales, sin copias») |
 | 2026-12-13 | **Dictaminador nueva: identificación y domicilio sólo si cambiaron (P224).** Quien pide dictaminador ya tiene poda vigente: se reutilizan la identificación oficial y el comprobante de domicilio que la Secretaría aceptó en otro trámite suyo, como en la renovación (R46). Si no tiene uno aceptado (viene de Kobo), los carga; la base lo comprueba al enviar (`faltan_documentos_previos`). Cambia el Anexo 1 | Liber Saltijeral (ficha del 13/12, «Sólo si cambiaron, como renovación») |
 
+## Decisiones del 2026-12-14 (menos texto en pantalla)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-14 | **Sin la leyenda «Las preguntas con * son obligatorias».** El asterisco basta y es universal; la marca ya lleva «(obligatorio)» para el lector de pantalla. Sustituye la nota de obligatorias del primer paso (D33). Viene del estándar (plantilla por pasos y `.leyenda-oblig` del núcleo): se quita en el proyecto y se propone al equipo del estándar hacerla opcional o quitarla | Liber Saltijeral |
+| 2026-12-14 | **La versión de prueba se anuncia una sola vez, en la franja de arriba.** Sin el aviso amarillo «Modo de prueba» al quitar las obligatorias, sin los avisos «usa datos inventados» de «Crea tu cuenta» y de los documentos de la solicitud (auditoría integral, alta 1: la franja ya lo dice) y sin las notas «se guarda sólo en este navegador». Lo que sirve para probar se queda, sin recuadro amarillo: la contraseña de ejemplo, los días del curso y «Atenderla como si fuera el…» | Liber Saltijeral |
+| 2026-12-14 | **En «Mis trámites» cada tarjeta nombra a la Secretaría una sola vez.** En revisión documental el plazo va en el primer paso y las observaciones se avisan por correo electrónico | Liber Saltijeral |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
