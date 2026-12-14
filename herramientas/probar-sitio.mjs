@@ -532,6 +532,8 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(await page.isVisible('[data-acuse-resumen]') && await page.locator('[data-acuse-resumen-lista] .rev-bloque').count() > 0
     && await page.locator('[data-acuse-resumen-lista] button, [data-acuse-resumen-lista] [id]').count() === 0,
     t('acuse de la solicitud: «Lo que enviaste» resume la revisión, sin botones de editar'));
+  const etqResumen = await page.$$eval('[data-acuse-resumen-lista] dt', (ds) => ds.map((d) => d.textContent.trim()));
+  comprueba(!etqResumen.some((x) => /^[a-z_]+$/.test(x)), t(`acuse de la solicitud: la revisión no muestra datos internos (${etqResumen.filter((x) => /^[a-z_]+$/.test(x)).join(', ') || 'ninguno'})`));
   comprueba(await page.isVisible('[data-acuse-descarga]') && (await page.getAttribute('[data-acuse-descarga]', 'href')).includes(folio),
     t('acuse de la solicitud: ofrece descargar el acuse con su folio'));
   comprueba(/hasta\s*10\s*días hábiles/.test(await page.textContent('[data-acuse]')) && !/P02/.test(await page.textContent('[data-acuse]')),
@@ -695,7 +697,32 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   const obligatorios = await page.$$eval(`${pasoVisible} [data-campo^="doc_"][data-requerido]`, (els) => els.filter((e) => e.offsetParent !== null).length);
   const observados = datos.documento.filter((d) => d.solicitud_id === conObs.id && d.vigente && d.estado === 'con_observacion').length;
   comprueba(obligatorios === observados, t(`corregir: sólo ${observados} documento(s) observado(s) obligatorio(s)`));
+  // Al corregir sólo cambia lo observado (Liber, 14/12/2026): lo aceptado no se ve; sin barra de pasos ni «Atrás» si no
+  // se observaron los estudios; la revisión del final lista sólo lo que se corrige
+  const solo = await page.evaluate(() => {
+    const docs = [...document.querySelectorAll('section[data-paso][data-titulo="Documentos"] [data-campo^="doc_"]')].filter((e) => !e.closest('[hidden]'));
+    const vis = (e) => Boolean(e && e.offsetParent !== null);
+    return { aceptadosVisibles: docs.filter((e) => e.classList.contains('doc-aceptado') && vis(e)).length,
+      visibles: docs.filter(vis).length, barra: vis(document.querySelector('[data-barra]')),
+      atras: vis(document.querySelector('section[data-paso][data-titulo="Documentos"] [data-accion="atras"]')),
+      factura: vis(document.querySelector('[data-campo="factura_datos"]')) };
+  });
+  const estudiosObs = datos.documento.some((d) => d.solicitud_id === conObs.id && d.vigente && d.estado === 'con_observacion' && d.requisito === 'comprobante_estudios');
+  comprueba(solo.aceptadosVisibles === 0 && solo.visibles === observados, t(`corregir: sólo se ven los ${observados} documento(s) observado(s); lo aceptado no aparece`));
+  comprueba(estudiosObs || (!solo.barra && !solo.atras), t('corregir: sin estudios observados no hay barra de pasos ni «Atrás» hacia «Tu perfil»'));
+  comprueba(!solo.factura || datos.documento.some((d) => d.solicitud_id === conObs.id && d.vigente && d.estado === 'con_observacion' && d.requisito === 'constancia_situacion_fiscal'),
+    t('corregir: la pregunta de la factura no aparece si la constancia no se observó'));
   await captura(page, `07-corregir-${sufijo}`);
+  for (const d of datos.documento.filter((x) => x.solicitud_id === conObs.id && x.vigente && x.estado === 'con_observacion')) {
+    const campo = `[data-campo="doc_${conObs.tipo_acreditacion}_${conObs.modalidad}_${d.requisito}"]`;
+    await page.setInputFiles(`${campo} [data-archivos] > input[type="file"]`, { name: 'corregido.pdf', mimeType: 'application/pdf', buffer: readFileSync(new URL('../datos/documentos/identificacion_oficial.pdf', import.meta.url)) });
+    await page.waitForSelector(`${campo} .lista-arch li[data-estado="listo"]`);
+  }
+  await siguiente(page);
+  await page.waitForSelector('[data-revision-lista] .rev-bloque');
+  const revCorr = await page.$$eval('[data-revision-lista] .rev-bloque', (bs) => bs.map((b) => ({ r: (b.querySelector('.rev-rotulo') || {}).textContent, n: b.querySelectorAll('dt.rev-dato-etq').length, e: [...b.querySelectorAll('dt.rev-dato-etq')].map((x) => x.textContent) })));
+  comprueba(!revCorr.some((b) => b.r === 'Trámite') && (estudiosObs || !revCorr.some((b) => b.r === 'Tu perfil')) && revCorr.some((b) => b.r === 'Documentos' && b.n === observados),
+    t(`corregir: la revisión lista sólo lo que se corrige (${JSON.stringify(revCorr)})`));
   await page.click('[data-sesion] button');
 
   // Inscrita: grupo visible
@@ -956,7 +983,9 @@ async function solicitudRegresos(navegador, ancho, alto, sufijo) {
   await page.waitForSelector('section[data-revision]:not([hidden])');
   // Estándar 1.8.0 (1.6.2, C3-01): un bloque por paso con un solo «Editar»; el de los documentos se busca por su título
   const docsRev = await page.$$eval('[data-revision-lista] .rev-bloque', (bs) => (bs.find((b) => b.querySelector('.rev-rotulo').textContent.trim() === 'Documentos') || {}).textContent || '');
-  comprueba(!/No indicado/.test(docsRev) && /Ya cargado:/.test(docsRev), t('D1: en «Revisa antes de enviar», lo que ya estaba cargado dice «Ya cargado: …», no «No indicado»'));
+  // Desde el 14/12/2026 (al corregir, sólo lo observado) lo aceptado ya no se lista: sólo lo que se vuelve a cargar
+  comprueba(!/No indicado|Ya cargado:/.test(docsRev) && docsRev.length > 0,
+    t('al corregir, «Revisa antes de enviar» lista sólo los documentos que se vuelven a cargar, sin «No indicado» ni lo ya aceptado'));
   await page.click('[data-sesion] button');
 
   // B2: «Atrás» del navegador regresa al paso anterior; al recargar, la franja ofrece seguir con lo capturado y los documentos

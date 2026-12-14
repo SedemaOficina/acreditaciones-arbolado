@@ -2543,3 +2543,19 @@ sólo mostraba la lista de las que faltan.
 - Lo de que la persona sólo vea y corrija lo observado (lado de la solicitud) lo toma el hilo de la solicitud.
 - Pruebas del sitio ajustadas a los pasos por documento del cotejo y a la reenviada.
 
+## 2026-12-14 · Bloque 141 · Al corregir, sólo lo observado
+
+- Liber pidió, desde la revisión del personal, que al corregir sólo se pueda cambiar lo que está mal y, de ser posible, que
+  sólo eso salga en pantalla. Eligió en ficha «Sólo los documentos observados».
+- Sitio (app/solicitud.js, soloLoObservado): con observaciones se ocultan los documentos aceptados, la pregunta de la
+  factura (salvo constancia observada) y «Tu perfil» completo (salvo comprobante de estudios observado: entonces sólo los
+  estudios); sin barra de pasos ni «Atrás» cuando no hay perfil que corregir; la revisión final lista sólo lo que cambia.
+  Se ocultan con clase y no con `hidden`, para que lo aceptado siga viajando en el envío.
+- Base (03-apd-reglas.sql): `correccion_solo_observado` impide, con observaciones, cambiar la adscripción, cambiar los
+  estudios sin el comprobante de estudios observado, cambiar la respuesta de la factura sin la constancia observada, y
+  cargar otra vez un documento aceptado. Cambia la decisión del 11/12/2026 (adscripción editable con observaciones).
+- Pruebas: 7 casos nuevos «Al corregir…»; los que corrigen estudios parten de una preparación que observa el comprobante de
+  estudios un minuto antes del caso (ESTUDIOS_OBSERVADOS). Base 539/539.
+- De paso: la revisión del final (y «Lo que enviaste» del acuse) listaba los datos auxiliares con su nombre interno
+  («anterior», «pedir_situacion»): el módulo de revisión del estándar no salta `data-auxiliar`. La página los quita
+  (revisionConNombres) y una prueba lo vigila; conviene llevarlo al estándar.

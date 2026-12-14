@@ -4492,7 +4492,7 @@
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «obligatorioArchivos»",
-  "texto": "Adjunta al menos un archivo en «{etiqueta}».",
+  "texto": "Agrega al menos un archivo en «{etiqueta}».",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
@@ -4580,7 +4580,7 @@
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «fmtNombre»",
-  "texto": "Escribe sólo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José",
+  "texto": "Escribe solo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
@@ -4624,11 +4624,33 @@
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «fmtCorreoDominio»",
-  "texto": "Revisa el dominio después de la arroba: debe llevar un punto. Ejemplo: nombre@dominio.mx",
+  "texto": "Revisa lo que va después de la arroba: nombres separados por un punto, sin puntos seguidos. Ejemplo: nombre@dominio.mx",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
   "id": "T421"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «fmtCorreoUsuario»",
+  "texto": "Revisa lo que va antes de la arroba: sin comas ni espacios, y sin un punto al principio, al final o dos seguidos. Ejemplo: nombre.apellido@dominio.mx",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T422"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «fmtCorreoEspacios»",
+  "texto": "El correo no lleva espacios: revísalo y quítalos. Ejemplo: nombre@dominio.mx",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T423"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4639,7 +4661,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T422"
+  "id": "T424"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4650,7 +4672,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T423"
+  "id": "T425"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4661,7 +4683,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T424"
+  "id": "T426"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4672,7 +4694,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T425"
+  "id": "T427"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4683,7 +4705,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T426"
+  "id": "T428"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4694,7 +4716,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T427"
+  "id": "T429"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4705,7 +4727,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T428"
+  "id": "T430"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4716,18 +4738,29 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T429"
+  "id": "T431"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «fmtNumero»",
-  "texto": "Escribe sólo números; para decimales usa punto. Ejemplo: 12.5",
+  "texto": "Escribe solo números; para decimales usa punto. Ejemplo: 12.5",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T430"
+  "id": "T432"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «fmtNumeroMiles»",
+  "texto": "Escribe el número sin comas, por ejemplo {numero}.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T433"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4738,7 +4771,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T431"
+  "id": "T434"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4749,7 +4782,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T432"
+  "id": "T435"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4760,7 +4793,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T433"
+  "id": "T436"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4771,18 +4804,29 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T434"
+  "id": "T437"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «fmtFecha»",
-  "texto": "Escribe una fecha real con el formato AAAA-MM-DD. Ejemplo: 2026-03-15",
+  "texto": "Escribe una fecha real como día/mes/año. Ejemplo: 15/03/2026",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T435"
+  "id": "T438"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «fmtFechaAnio»",
+  "texto": "Revisa el año: escribe una fecha entre 1900 y 2100.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T439"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4793,18 +4837,18 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T436"
+  "id": "T440"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «fmtFechaDmaAnio»",
-  "texto": "Revisa el año: escribe los cuatro dígitos, de 1900 en adelante. Ejemplo: 1985",
+  "texto": "Revisa el año: escribe los cuatro dígitos, entre 1900 y 2100. Ejemplo: 1985",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T437"
+  "id": "T441"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4815,7 +4859,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T438"
+  "id": "T442"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4826,7 +4870,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T439"
+  "id": "T443"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4837,7 +4881,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T440"
+  "id": "T444"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4848,7 +4892,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T441"
+  "id": "T445"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4859,7 +4903,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T442"
+  "id": "T446"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4870,7 +4914,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T443"
+  "id": "T447"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4881,7 +4925,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T444"
+  "id": "T448"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4892,7 +4936,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T445"
+  "id": "T449"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4903,7 +4947,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T446"
+  "id": "T450"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4914,7 +4958,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T447"
+  "id": "T451"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4925,7 +4969,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T448"
+  "id": "T452"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4936,7 +4980,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T449"
+  "id": "T453"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4947,7 +4991,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T450"
+  "id": "T454"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4958,7 +5002,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T451"
+  "id": "T455"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4969,7 +5013,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T452"
+  "id": "T456"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4980,7 +5024,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T453"
+  "id": "T457"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -4991,7 +5035,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T454"
+  "id": "T458"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5002,7 +5046,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T455"
+  "id": "T459"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5013,7 +5057,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T456"
+  "id": "T460"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5024,7 +5068,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T457"
+  "id": "T461"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5035,7 +5079,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T458"
+  "id": "T462"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5046,7 +5090,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T459"
+  "id": "T463"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5057,7 +5101,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T460"
+  "id": "T464"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5068,7 +5112,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T461"
+  "id": "T465"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5079,7 +5123,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T462"
+  "id": "T466"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5090,7 +5134,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T463"
+  "id": "T467"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5101,7 +5145,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T464"
+  "id": "T468"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5112,7 +5156,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T465"
+  "id": "T469"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5123,7 +5167,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T466"
+  "id": "T470"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5134,7 +5178,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T467"
+  "id": "T471"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5145,7 +5189,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T468"
+  "id": "T472"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5156,7 +5200,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T469"
+  "id": "T473"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5167,7 +5211,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T470"
+  "id": "T474"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5178,7 +5222,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T471"
+  "id": "T475"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5189,7 +5233,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T472"
+  "id": "T476"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5200,7 +5244,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T473"
+  "id": "T477"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5211,7 +5255,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T474"
+  "id": "T478"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5222,7 +5266,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T475"
+  "id": "T479"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5233,7 +5277,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T476"
+  "id": "T480"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5244,7 +5288,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T477"
+  "id": "T481"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5255,7 +5299,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T478"
+  "id": "T482"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5266,7 +5310,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T479"
+  "id": "T483"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5277,7 +5321,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T480"
+  "id": "T484"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5288,7 +5332,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T481"
+  "id": "T485"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5299,7 +5343,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T482"
+  "id": "T486"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5310,7 +5354,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T483"
+  "id": "T487"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5321,7 +5365,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T484"
+  "id": "T488"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5332,7 +5376,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T485"
+  "id": "T489"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5343,7 +5387,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T486"
+  "id": "T490"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5354,7 +5398,84 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T487"
+  "id": "T491"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «envioRecibido»",
+  "texto": "Tu envío se recibió. No lo envíes de nuevo.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T492"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «envioRecibidoFolio»",
+  "texto": "Tu envío se recibió con el folio {folio}. Guárdalo; no lo envíes de nuevo.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T493"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «borradorSinAlmacen»",
+  "texto": "Este equipo no permite guardar el borrador: si cierras la página antes de enviar, lo que capturaste se pierde.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T494"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «borradorDescartarTitulo»",
+  "texto": "¿Descartar el borrador?",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T495"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «borradorDescartarTexto»",
+  "texto": "Se borra lo que capturaste en este dispositivo y no se puede deshacer.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T496"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «borradorDescartarSi»",
+  "texto": "Descartar borrador",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T497"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «acuseSinFolio»",
+  "texto": "No llegó el folio. Guarda esta pantalla como constancia de tu envío.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T498"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5365,29 +5486,29 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T488"
+  "id": "T499"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «archOptimizada»",
-  "texto": "{peso} · optimizada",
+  "texto": "Se subirá al enviar · {peso} · optimizada",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T489"
+  "id": "T500"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «archPeso»",
-  "texto": "{peso}",
+  "texto": "Se subirá al enviar · {peso}",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T490"
+  "id": "T501"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5398,7 +5519,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T491"
+  "id": "T502"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5409,29 +5530,29 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T492"
+  "id": "T503"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «archRechazoMax»",
-  "texto": "sólo se admiten {max} archivos.",
+  "texto": "solo se admiten {max} archivos.",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T493"
+  "id": "T504"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «archRechazoMaxUno»",
-  "texto": "sólo se admite un archivo.",
+  "texto": "solo se admite un archivo.",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T494"
+  "id": "T505"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5442,7 +5563,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T495"
+  "id": "T506"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5453,7 +5574,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T496"
+  "id": "T507"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5464,7 +5585,40 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T497"
+  "id": "T508"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «archMasDe»",
+  "texto": "más de {mb} MB",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T509"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «archFalloAlEnviar»",
+  "texto": "No se agregó «{nombre}»: {motivo} Revísalo antes de enviar.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T510"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «archProveedorFallo»",
+  "texto": "No se pudieron recuperar los archivos que habías agregado. Agrégalos de nuevo.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T511"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5475,7 +5629,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T498"
+  "id": "T512"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5486,18 +5640,18 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T499"
+  "id": "T513"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «archRechazoDuplicado»",
-  "texto": "ya adjuntaste ese mismo archivo.",
+  "texto": "ya agregaste ese mismo archivo.",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T500"
+  "id": "T514"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5508,7 +5662,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T501"
+  "id": "T515"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5519,7 +5673,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T502"
+  "id": "T516"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5530,7 +5684,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T503"
+  "id": "T517"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5541,7 +5695,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T504"
+  "id": "T518"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5552,7 +5706,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T505"
+  "id": "T519"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5563,29 +5717,29 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T506"
+  "id": "T520"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «archLleno»",
-  "texto": "Ya adjuntaste los {max} archivos. Para cambiar uno, quítalo.",
+  "texto": "Ya agregaste los {max} archivos. Para cambiar uno, quítalo.",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T507"
+  "id": "T521"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «archLlenoUno»",
-  "texto": "Ya adjuntaste el archivo. Para cambiarlo, quítalo.",
+  "texto": "Ya agregaste el archivo. Para cambiarlo, quítalo.",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T508"
+  "id": "T522"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5596,7 +5750,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T509"
+  "id": "T523"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5607,7 +5761,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T510"
+  "id": "T524"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5618,7 +5772,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T511"
+  "id": "T525"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5629,7 +5783,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T512"
+  "id": "T526"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5640,7 +5794,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T513"
+  "id": "T527"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5651,7 +5805,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T514"
+  "id": "T528"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5662,7 +5816,18 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T515"
+  "id": "T529"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «comboSinLista»",
+  "texto": "La lista no cargó: escribe el nombre como lo conoces. Se revisará al recibir tu envío.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T530"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5673,7 +5838,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T516"
+  "id": "T531"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5684,7 +5849,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T517"
+  "id": "T532"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5695,7 +5860,95 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T518"
+  "id": "T533"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «tablaOrdenadaVista»",
+  "texto": "Ordenado: {vista}.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T534"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «cambiosTexto»",
+  "texto": "Hay cambios sin guardar. Si cierras, se pierden.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T535"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «cambiosSeguir»",
+  "texto": "Seguir editando",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T536"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «cambiosCerrar»",
+  "texto": "Cerrar sin guardar",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T537"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «trabajandoTexto»",
+  "texto": "Trabajando…",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T538"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «trabajandoDetalle»",
+  "texto": "No cierres esta ventana.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T539"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «trabajandoListo»",
+  "texto": "Listo.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T540"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «trabajandoQuitar»",
+  "texto": "Se cierra solo o con un clic.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T541"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5706,7 +5959,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "Texto momentáneo mientras cargan los datos.",
-  "id": "T519"
+  "id": "T542"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5717,7 +5970,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T520"
+  "id": "T543"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5728,7 +5981,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T521"
+  "id": "T544"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5739,7 +5992,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T522"
+  "id": "T545"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5750,7 +6003,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T523"
+  "id": "T546"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5761,7 +6014,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T524"
+  "id": "T547"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5772,7 +6025,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T525"
+  "id": "T548"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5783,7 +6036,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T526"
+  "id": "T549"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5794,7 +6047,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T527"
+  "id": "T550"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5805,7 +6058,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T528"
+  "id": "T551"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5816,7 +6069,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T529"
+  "id": "T552"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5827,7 +6080,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T530"
+  "id": "T553"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5838,18 +6091,18 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T531"
+  "id": "T554"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
   "seccion": "Validación y envío",
   "tipo": "Mensaje",
   "cuando": "Mensaje «curpDerivado»",
-  "texto": "{etiqueta}: {valor}, tomado de la CURP.",
+  "texto": "{etiqueta}: {valor}, según la CURP.",
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T532"
+  "id": "T555"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5860,7 +6113,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T533"
+  "id": "T556"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5871,7 +6124,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T534"
+  "id": "T557"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5882,7 +6135,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T535"
+  "id": "T558"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5893,7 +6146,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "Texto momentáneo mientras cargan los datos.",
-  "id": "T536"
+  "id": "T559"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5904,7 +6157,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T537"
+  "id": "T560"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5915,7 +6168,7 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T538"
+  "id": "T561"
  },
  {
   "pantalla": "Mensajes del formulario (estándar)",
@@ -5926,7 +6179,150 @@
   "quien": "Persona solicitante",
   "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
   "obs": "",
-  "id": "T539"
+  "id": "T562"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «borradorNoGuardar»",
+  "texto": "Nada se guarda en este equipo mientras esta pestaña siga abierta. Si la cierras antes de enviar, lo que capturaste se pierde.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T563"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «borradorRecuperadoPaso»",
+  "texto": "Sigues en el paso {n} de {total}: «{titulo}».",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T564"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «borradorRecuperadoFalta»",
+  "texto": "Por seguridad esto no se guarda en el equipo; vuelve a llenarlo: {campos}.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T565"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «borradorArchivosFalta»",
+  "texto": "Los archivos no se guardan en el equipo; vuelve a agregarlos en «{campos}».",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T566"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «borradorDescartado»",
+  "texto": "Se descartó el borrador: el formulario empieza vacío.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T567"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «borradorOtraPestana»",
+  "texto": "Este formulario también está abierto en otra pestaña o ventana. Usa solo una: lo que se guarda en una reemplaza el borrador de la otra.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T568"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «borradorEnviadoOtraPestana»",
+  "texto": "Este formulario ya se envió desde otra pestaña o ventana, y aquí ya no se guarda el borrador. Si lo envías también desde aquí, llegará dos veces.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T569"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «acuseCompartir»",
+  "texto": "Folio: {folio}. Recibido el {fecha}.",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T570"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «copiarTexto»",
+  "texto": "Copiar",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T571"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «pasosBarra»",
+  "texto": "Avance del formulario",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T572"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «progresoPorCiento»",
+  "texto": "{n} por ciento",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T573"
+ },
+ {
+  "pantalla": "Mensajes del formulario (estándar)",
+  "seccion": "Validación y envío",
+  "tipo": "Mensaje",
+  "cuando": "Mensaje «visorDocumento»",
+  "texto": "Documento",
+  "quien": "Persona solicitante",
+  "donde": "Estándar de formularios (validaciones.config.js); se cambia en el estándar o se sobrescribe en el proyecto",
+  "obs": "",
+  "id": "T574"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «no_es_de_la_persona»",
+  "texto": "Este trámite no es de tu cuenta",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T575"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -5937,7 +6333,84 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T540"
+  "id": "T576"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «parametro_no_editable»",
+  "texto": "Este valor no se cambia desde la plataforma: lo cambia una versión nueva del sistema",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T577"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «parametro_sin_motivo»",
+  "texto": "Escriba el motivo del cambio: queda en el historial",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T578"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «parametro_sin_fundamento»",
+  "texto": "Un plazo o umbral de los lineamientos se cambia con el acuerdo publicado en la Gaceta Oficial que lo funda: escríbalo",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T579"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «parametro_forma»",
+  "texto": "…: …",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T580"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «parametro_forma»",
+  "texto": "…: el examen lleva al menos 1 pregunta",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T581"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «parametro_forma»",
+  "texto": "…: entre 10 y 240 minutos",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T582"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «parametro_horas»",
+  "texto": "La hora de inicio debe ser anterior a la de fin",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T583"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -5948,7 +6421,40 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T541"
+  "id": "T584"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «cupo_curso_sin_permiso»",
+  "texto": "Los cupos de un curso sólo los cambia el perfil de administración",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T585"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «cupo_curso_sin_motivo»",
+  "texto": "Escriba el motivo del cambio: queda en el historial",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T586"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «cupo_curso_sin_fundamento»",
+  "texto": "Los cupos se cambian con el acuerdo publicado en la Gaceta Oficial que los funda: escríbalo",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T587"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -5959,7 +6465,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T542"
+  "id": "T588"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -5970,7 +6476,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T543"
+  "id": "T589"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -5981,7 +6487,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T544"
+  "id": "T590"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -5992,7 +6498,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T545"
+  "id": "T591"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6003,7 +6509,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T546"
+  "id": "T592"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6014,18 +6520,18 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T547"
+  "id": "T593"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
   "seccion": "Reglas de la base",
   "tipo": "Error",
   "cuando": "Regla «campo_inmutable»",
-  "texto": "La fecha de alta y la marca de dato de prueba no se cambian",
+  "texto": "La fecha de alta no se cambia",
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T548"
+  "id": "T594"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6036,7 +6542,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T549"
+  "id": "T595"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6047,7 +6553,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T550"
+  "id": "T596"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6058,7 +6564,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T551"
+  "id": "T597"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6069,7 +6575,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T552"
+  "id": "T598"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6080,7 +6586,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T553"
+  "id": "T599"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6091,7 +6597,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T554"
+  "id": "T600"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6102,7 +6608,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T555"
+  "id": "T601"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6113,7 +6619,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T556"
+  "id": "T602"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6124,7 +6630,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T557"
+  "id": "T603"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6135,7 +6641,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T558"
+  "id": "T604"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6146,7 +6652,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T559"
+  "id": "T605"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6157,7 +6663,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T560"
+  "id": "T606"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6168,7 +6674,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T561"
+  "id": "T607"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6179,7 +6685,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T562"
+  "id": "T608"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6190,7 +6696,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T563"
+  "id": "T609"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6201,7 +6707,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T564"
+  "id": "T610"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6212,7 +6718,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T565"
+  "id": "T611"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6223,7 +6729,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T566"
+  "id": "T612"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6234,7 +6740,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T567"
+  "id": "T613"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6245,7 +6751,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T568"
+  "id": "T614"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6256,7 +6762,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T569"
+  "id": "T615"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6267,7 +6773,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T570"
+  "id": "T616"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6278,7 +6784,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T571"
+  "id": "T617"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6289,7 +6795,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T572"
+  "id": "T618"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6300,7 +6806,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T573"
+  "id": "T619"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6311,7 +6817,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T574"
+  "id": "T620"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6322,7 +6828,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T575"
+  "id": "T621"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6333,7 +6839,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T576"
+  "id": "T622"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6344,7 +6850,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T577"
+  "id": "T623"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6355,7 +6861,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T578"
+  "id": "T624"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6366,7 +6872,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T579"
+  "id": "T625"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6377,7 +6883,172 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T580"
+  "id": "T626"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_inmutable»",
+  "texto": "La factura no se corrige ni se borra: si estaba mal, cargue la correcta",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T627"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_de_personal»",
+  "texto": "La factura la carga el personal de la Secretaría",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T628"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_xml_invalido»",
+  "texto": "El archivo no es el XML de una factura (CFDI 4.0)",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T629"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_no_ingreso»",
+  "texto": "El XML no es de una factura de ingreso (tipo I): un complemento de pago o una nota de crédito no sirven aquí",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T630"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_sin_timbre»",
+  "texto": "El XML no trae el timbre del SAT (folio fiscal): cargue la factura ya timbrada",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T631"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_emisor»",
+  "texto": "La factura no la emitió la Secretaría: el XML trae el RFC emisor … y se espera …",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T632"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_xml_invalido»",
+  "texto": "El XML de la factura trae el total o la fecha con otra forma",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T633"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_xml_invalido»",
+  "texto": "El XML de la factura no trae el total o la fecha",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T634"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «folio_fiscal_repetido»",
+  "texto": "Ese folio fiscal ya está registrado: si es la factura de gobierno de varias personas, elíjala en lugar de cargarla otra vez",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T635"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_de_otro_pago»",
+  "texto": "Esa factura ya ampara la reposición de una credencial: cargue la del pago de esta solicitud",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T636"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_generica»",
+  "texto": "La persona pidió su factura a público en general: el RFC de la factura debe ser el genérico XAXX010101000",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T637"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_publico_una»",
+  "texto": "Una factura a público en general ampara a una sola persona",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T638"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_compartida»",
+  "texto": "Sólo una factura de gobierno ampara a varias personas, y todas deben ser de la misma institución",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T639"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_ppd»",
+  "texto": "Sólo las instituciones de gobierno pagan en parcialidades (factura con método PPD)",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T640"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_insuficiente»",
+  "texto": "El total de la factura (…) no cubre la cuota de las … personas que ampararía (…)",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T641"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6388,7 +7059,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T581"
+  "id": "T642"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6399,7 +7070,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T582"
+  "id": "T643"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6410,7 +7081,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T583"
+  "id": "T644"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6421,7 +7092,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T584"
+  "id": "T645"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6432,7 +7103,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T585"
+  "id": "T646"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6443,7 +7114,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T586"
+  "id": "T647"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6454,7 +7125,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T587"
+  "id": "T648"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6465,18 +7136,18 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T588"
+  "id": "T649"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
   "seccion": "Reglas de la base",
   "tipo": "Error",
   "cuando": "Regla «factura_fuera_de_turno»",
-  "texto": "Los datos de la factura se capturan al entregar la credencial repuesta",
+  "texto": "La factura se carga al entregar la credencial repuesta",
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T589"
+  "id": "T650"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6487,7 +7158,18 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T590"
+  "id": "T651"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «reposicion_solo_consulta»",
+  "texto": "El perfil directivo consulta las reposiciones; las atiende el personal del Vivero",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T652"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6498,7 +7180,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T591"
+  "id": "T653"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6509,7 +7191,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T592"
+  "id": "T654"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6520,7 +7202,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T593"
+  "id": "T655"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6531,7 +7213,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T594"
+  "id": "T656"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6542,29 +7224,51 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T595"
+  "id": "T657"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
   "seccion": "Reglas de la base",
   "tipo": "Error",
   "cuando": "Regla «sin_factura»",
-  "texto": "Capture el RFC, el nombre o razón social y el folio fiscal de la factura de la cuota",
+  "texto": "Cargue el XML de la factura de la cuota de reposición",
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T596"
+  "id": "T658"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
   "seccion": "Reglas de la base",
   "tipo": "Error",
-  "cuando": "Regla «folio_fiscal_repetido»",
-  "texto": "Ese folio fiscal ya está registrado: revise la factura",
+  "cuando": "Regla «factura_de_otro_pago»",
+  "texto": "Esa factura ya ampara otro pago: cargue la de la cuota de esta reposición",
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T597"
+  "id": "T659"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_ppd»",
+  "texto": "La cuota de reposición se paga en una sola exhibición (factura con método PUE)",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T660"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_insuficiente»",
+  "texto": "El total de la factura (…) no cubre la cuota de reposición (…)",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T661"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6575,7 +7279,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T598"
+  "id": "T662"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6586,7 +7290,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T599"
+  "id": "T663"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6597,7 +7301,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T600"
+  "id": "T664"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6608,7 +7312,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T601"
+  "id": "T665"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6619,7 +7323,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T602"
+  "id": "T666"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6630,7 +7334,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T603"
+  "id": "T667"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6641,7 +7345,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T604"
+  "id": "T668"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6652,7 +7356,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T605"
+  "id": "T669"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6663,7 +7367,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T606"
+  "id": "T670"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6674,7 +7378,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T607"
+  "id": "T671"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6685,7 +7389,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T608"
+  "id": "T672"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6696,7 +7400,18 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T609"
+  "id": "T673"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «sin_respuesta_factura»",
+  "texto": "Indica si quieres tu factura con tus datos fiscales o a público en general",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T674"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6707,7 +7422,18 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T610"
+  "id": "T675"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «faltan_documentos_previos»",
+  "texto": "No tenemos estos documentos de un trámite anterior: cárgalos ahora. Faltan: ",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T676"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6718,7 +7444,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T611"
+  "id": "T677"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6729,7 +7455,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T612"
+  "id": "T678"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6740,7 +7466,40 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T613"
+  "id": "T679"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «correccion_solo_observado»",
+  "texto": "Al corregir sólo cambia lo que la Secretaría observó: la adscripción de la solicitud no cambia",
+  "quien": "Persona solicitante",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T680"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «correccion_solo_observado»",
+  "texto": "Al corregir sólo cambia lo que la Secretaría observó: los estudios cambian sólo si se observó tu comprobante de estudios",
+  "quien": "Persona solicitante",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T681"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «correccion_solo_observado»",
+  "texto": "Al corregir sólo cambia lo que la Secretaría observó: la factura cambia sólo si se observó tu constancia de situación fiscal",
+  "quien": "Persona solicitante",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T682"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6751,29 +7510,29 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T614"
+  "id": "T683"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «factura_de_facturacion»",
+  "texto": "La factura la carga el perfil de facturación",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T684"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
   "seccion": "Reglas de la base",
   "tipo": "Error",
   "cuando": "Regla «factura_fuera_de_turno»",
-  "texto": "Los datos de la factura los captura el personal de la Secretaría en la cita",
+  "texto": "La factura se liga una vez, después de la cita y antes de que la persona tenga grupo",
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T615"
- },
- {
-  "pantalla": "Mensajes al guardar o enviar",
-  "seccion": "Reglas de la base",
-  "tipo": "Error",
-  "cuando": "Regla «folio_fiscal_repetido»",
-  "texto": "Ese folio fiscal ya está registrado en otra solicitud: revise la factura",
-  "quien": "Personal de la Secretaría",
-  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
-  "obs": "",
-  "id": "T616"
+  "id": "T685"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6784,7 +7543,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T617"
+  "id": "T686"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6795,7 +7554,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T618"
+  "id": "T687"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6806,18 +7565,18 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T619"
+  "id": "T688"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
   "seccion": "Reglas de la base",
   "tipo": "Error",
   "cuando": "Regla «cita_en_fin_de_semana»",
-  "texto": "Las citas de cotejo son de lunes a viernes: elija otro día",
+  "texto": "Las citas de cotejo son de lunes a viernes, en días hábiles: elija otro día",
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T620"
+  "id": "T689"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6828,7 +7587,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T621"
+  "id": "T690"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6839,7 +7598,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T622"
+  "id": "T691"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6850,7 +7609,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T623"
+  "id": "T692"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6861,7 +7620,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T624"
+  "id": "T693"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6872,7 +7631,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T625"
+  "id": "T694"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6883,7 +7642,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T626"
+  "id": "T695"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6894,7 +7653,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T627"
+  "id": "T696"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6905,7 +7664,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T628"
+  "id": "T697"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6916,7 +7675,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T629"
+  "id": "T698"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6927,7 +7686,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T630"
+  "id": "T699"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6938,7 +7697,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T631"
+  "id": "T700"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6949,29 +7708,18 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T632"
+  "id": "T701"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
   "seccion": "Reglas de la base",
   "tipo": "Error",
   "cuando": "Regla «sin_factura»",
-  "texto": "Cargue la factura del pago de derechos para concluir el cotejo",
+  "texto": "Cargue los documentos de la cita para concluir el cotejo",
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T633"
- },
- {
-  "pantalla": "Mensajes al guardar o enviar",
-  "seccion": "Reglas de la base",
-  "tipo": "Error",
-  "cuando": "Regla «sin_datos_factura»",
-  "texto": "Capture el RFC, el nombre o razón social y el folio fiscal de la factura",
-  "quien": "Personal de la Secretaría",
-  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
-  "obs": "",
-  "id": "T634"
+  "id": "T702"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6982,7 +7730,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T635"
+  "id": "T703"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -6993,7 +7741,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T636"
+  "id": "T704"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7004,7 +7752,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T637"
+  "id": "T705"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7015,7 +7763,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T638"
+  "id": "T706"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7026,7 +7774,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T639"
+  "id": "T707"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7037,7 +7785,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T640"
+  "id": "T708"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7048,7 +7796,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T641"
+  "id": "T709"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7059,7 +7807,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T642"
+  "id": "T710"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7070,7 +7818,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T643"
+  "id": "T711"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7081,7 +7829,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T644"
+  "id": "T712"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7092,7 +7840,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T645"
+  "id": "T713"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7103,7 +7851,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T646"
+  "id": "T714"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7114,7 +7862,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T647"
+  "id": "T715"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7125,7 +7873,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T648"
+  "id": "T716"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7136,7 +7884,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T649"
+  "id": "T717"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7147,7 +7895,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T650"
+  "id": "T718"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7158,7 +7906,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T651"
+  "id": "T719"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7169,7 +7917,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T652"
+  "id": "T720"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7180,7 +7928,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T653"
+  "id": "T721"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7191,7 +7939,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T654"
+  "id": "T722"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7202,7 +7950,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T655"
+  "id": "T723"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7213,7 +7961,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T656"
+  "id": "T724"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7224,7 +7972,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T657"
+  "id": "T725"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7235,7 +7983,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T658"
+  "id": "T726"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7246,7 +7994,18 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T659"
+  "id": "T727"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «correccion_solo_observado»",
+  "texto": "Al corregir sólo cambia lo que la Secretaría observó: este documento ya está aceptado",
+  "quien": "Persona solicitante",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T728"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7257,7 +8016,18 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T660"
+  "id": "T729"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «carga_fuera_de_turno»",
+  "texto": "La factura se carga después de la cita, mientras la persona espera su factura",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T730"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7268,7 +8038,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T661"
+  "id": "T731"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7279,7 +8049,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T662"
+  "id": "T732"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7290,7 +8060,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T663"
+  "id": "T733"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7301,7 +8071,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T664"
+  "id": "T734"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7312,7 +8082,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T665"
+  "id": "T735"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7323,7 +8093,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T666"
+  "id": "T736"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7334,18 +8104,40 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T667"
+  "id": "T737"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
   "seccion": "Reglas de la base",
   "tipo": "Error",
   "cuando": "Regla «inicio_muy_lejano»",
-  "texto": "El primer día del curso puede ser, a lo más, dentro de 12 meses: a más tardar el …",
+  "texto": "El primer día del curso puede ser, a lo más, dentro de … meses: a más tardar el …",
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T668"
+  "id": "T738"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «dia_inhabil_de_administracion»",
+  "texto": "El calendario de días inhábiles lo lleva el perfil de administración",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T739"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «campo_inmutable»",
+  "texto": "La fecha de un día inhábil no cambia: desactívelo y registre la otra",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T740"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7356,7 +8148,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T669"
+  "id": "T741"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7367,7 +8159,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T670"
+  "id": "T742"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7378,7 +8170,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T671"
+  "id": "T743"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7389,7 +8181,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T672"
+  "id": "T744"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7400,7 +8192,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T673"
+  "id": "T745"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7411,7 +8203,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T674"
+  "id": "T746"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7422,18 +8214,95 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T675"
+  "id": "T747"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
   "seccion": "Reglas de la base",
   "tipo": "Error",
   "cuando": "Regla «campo_inmutable»",
-  "texto": "El curso, el tipo de grupo (específico o combinado) y los cupos no cambian después de crearlo",
+  "texto": "El curso, el tipo de grupo (específico o combinado), el cupo mínimo y las reglas del curso (duración, asistencia y calificación mínimas) no cambian después de crearlo",
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T676"
+  "id": "T748"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «ajuste_sin_permiso»",
+  "texto": "El cupo de un grupo lo ajusta el área de Instructores y Capacitación o la administración",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T749"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «cupo_fuera_de_integracion»",
+  "texto": "El cupo sólo se ajusta mientras el grupo está en integración",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T750"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «ajuste_sin_motivo»",
+  "texto": "Indique el motivo del ajuste",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T751"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «cupo_fuera_de_rango»",
+  "texto": "El cupo de este grupo va de … a … personas",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T752"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «ajuste_sin_permiso»",
+  "texto": "La hora del examen de un grupo la cambia el área de Instructores y Capacitación o la administración",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T753"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «grupo_cerrado»",
+  "texto": "La hora del examen no cambia en un grupo concluido o cancelado",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T754"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «hora_examen_fuera_de_horario»",
+  "texto": "La hora del examen va de las … a antes de las …",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T755"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7444,7 +8313,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T677"
+  "id": "T756"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7455,7 +8324,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T678"
+  "id": "T757"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7466,7 +8335,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T679"
+  "id": "T758"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7477,7 +8346,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T680"
+  "id": "T759"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7488,7 +8357,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T681"
+  "id": "T760"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7499,7 +8368,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T682"
+  "id": "T761"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7510,7 +8379,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T683"
+  "id": "T762"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7521,7 +8390,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T684"
+  "id": "T763"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7532,7 +8401,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T685"
+  "id": "T764"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7543,7 +8412,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T686"
+  "id": "T765"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7554,7 +8423,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T687"
+  "id": "T766"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7565,7 +8434,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T688"
+  "id": "T767"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7576,7 +8445,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T689"
+  "id": "T768"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7587,7 +8456,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T690"
+  "id": "T769"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7598,7 +8467,18 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T691"
+  "id": "T770"
+ },
+ {
+  "pantalla": "Mensajes al guardar o enviar",
+  "seccion": "Reglas de la base",
+  "tipo": "Error",
+  "cuando": "Regla «sin_factura_grupo»",
+  "texto": "La solicitud … todavía no tiene su factura: facturación la carga antes de asignarle grupo",
+  "quien": "Personal de la Secretaría",
+  "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
+  "obs": "",
+  "id": "T771"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7609,7 +8489,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T692"
+  "id": "T772"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7620,7 +8500,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T693"
+  "id": "T773"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7631,7 +8511,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T694"
+  "id": "T774"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7642,7 +8522,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T695"
+  "id": "T775"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7653,7 +8533,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T696"
+  "id": "T776"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7664,7 +8544,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T697"
+  "id": "T777"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7675,7 +8555,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T698"
+  "id": "T778"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7686,7 +8566,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T699"
+  "id": "T779"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7697,7 +8577,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T700"
+  "id": "T780"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7708,7 +8588,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T701"
+  "id": "T781"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7719,7 +8599,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T702"
+  "id": "T782"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7730,7 +8610,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T703"
+  "id": "T783"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7741,7 +8621,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T704"
+  "id": "T784"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7752,7 +8632,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T705"
+  "id": "T785"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7763,7 +8643,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T706"
+  "id": "T786"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7774,7 +8654,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T707"
+  "id": "T787"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7785,7 +8665,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T708"
+  "id": "T788"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7796,7 +8676,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T709"
+  "id": "T789"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7807,7 +8687,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T710"
+  "id": "T790"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7818,7 +8698,7 @@
   "quien": "Persona solicitante",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T711"
+  "id": "T791"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7829,7 +8709,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T712"
+  "id": "T792"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7840,7 +8720,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T713"
+  "id": "T793"
  },
  {
   "pantalla": "Mensajes al guardar o enviar",
@@ -7851,7 +8731,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Base de datos (db/apd/03-apd-reglas.sql)",
   "obs": "",
-  "id": "T714"
+  "id": "T794"
  },
  {
   "pantalla": "Mi perfil",
@@ -7862,7 +8742,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T715"
+  "id": "T795"
  },
  {
   "pantalla": "Mi perfil",
@@ -7873,7 +8753,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T716"
+  "id": "T796"
  },
  {
   "pantalla": "Mi perfil",
@@ -7884,7 +8764,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "Texto momentáneo mientras cargan los datos.",
-  "id": "T717"
+  "id": "T797"
  },
  {
   "pantalla": "Mi perfil",
@@ -7895,7 +8775,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T718"
+  "id": "T798"
  },
  {
   "pantalla": "Mi perfil",
@@ -7906,7 +8786,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T719"
+  "id": "T799"
  },
  {
   "pantalla": "Mi perfil",
@@ -7917,7 +8797,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T720"
+  "id": "T800"
  },
  {
   "pantalla": "Mi perfil",
@@ -7928,7 +8808,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T721"
+  "id": "T801"
  },
  {
   "pantalla": "Mi perfil",
@@ -7939,7 +8819,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T722"
+  "id": "T802"
  },
  {
   "pantalla": "Mi perfil",
@@ -7950,7 +8830,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T723"
+  "id": "T803"
  },
  {
   "pantalla": "Mi perfil",
@@ -7961,7 +8841,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T724"
+  "id": "T804"
  },
  {
   "pantalla": "Mi perfil",
@@ -7972,7 +8852,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T725"
+  "id": "T805"
  },
  {
   "pantalla": "Mi perfil",
@@ -7983,7 +8863,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T726"
+  "id": "T806"
  },
  {
   "pantalla": "Mi perfil",
@@ -7994,7 +8874,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T727"
+  "id": "T807"
  },
  {
   "pantalla": "Mi perfil",
@@ -8005,7 +8885,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T728"
+  "id": "T808"
  },
  {
   "pantalla": "Mi perfil",
@@ -8016,7 +8896,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T729"
+  "id": "T809"
  },
  {
   "pantalla": "Mi perfil",
@@ -8027,7 +8907,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T730"
+  "id": "T810"
  },
  {
   "pantalla": "Mi perfil",
@@ -8038,7 +8918,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T731"
+  "id": "T811"
  },
  {
   "pantalla": "Mi perfil",
@@ -8049,7 +8929,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T732"
+  "id": "T812"
  },
  {
   "pantalla": "Mi perfil",
@@ -8060,7 +8940,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T733"
+  "id": "T813"
  },
  {
   "pantalla": "Mi perfil",
@@ -8071,7 +8951,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T734"
+  "id": "T814"
  },
  {
   "pantalla": "Mi perfil",
@@ -8082,7 +8962,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/datos.html)",
   "obs": "",
-  "id": "T735"
+  "id": "T815"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8093,7 +8973,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/corregir.html)",
   "obs": "",
-  "id": "T736"
+  "id": "T816"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8104,7 +8984,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/corregir.html)",
   "obs": "Texto momentáneo mientras cargan los datos.",
-  "id": "T737"
+  "id": "T817"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8115,7 +8995,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/corregir.html)",
   "obs": "",
-  "id": "T738"
+  "id": "T818"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8126,7 +9006,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/corregir.html)",
   "obs": "",
-  "id": "T739"
+  "id": "T819"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8137,7 +9017,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/corregir.html)",
   "obs": "",
-  "id": "T740"
+  "id": "T820"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8148,7 +9028,7 @@
   "quien": "Persona solicitante",
   "donde": "Catálogo de requisitos de la base (db/apd/04-apd-catalogos.sql)",
   "obs": "",
-  "id": "T741"
+  "id": "T821"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8159,7 +9039,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/corregir.html)",
   "obs": "",
-  "id": "T742"
+  "id": "T822"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8170,7 +9050,7 @@
   "quien": "Persona solicitante",
   "donde": "Catálogo de requisitos de la base (db/apd/04-apd-catalogos.sql)",
   "obs": "",
-  "id": "T743"
+  "id": "T823"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8181,7 +9061,7 @@
   "quien": "Persona solicitante",
   "donde": "Catálogo de requisitos de la base (db/apd/04-apd-catalogos.sql)",
   "obs": "",
-  "id": "T744"
+  "id": "T824"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8192,7 +9072,7 @@
   "quien": "Persona solicitante",
   "donde": "Catálogo de requisitos de la base (db/apd/04-apd-catalogos.sql)",
   "obs": "",
-  "id": "T745"
+  "id": "T825"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8203,7 +9083,7 @@
   "quien": "Persona solicitante",
   "donde": "Catálogo de requisitos de la base (db/apd/04-apd-catalogos.sql)",
   "obs": "",
-  "id": "T746"
+  "id": "T826"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8214,7 +9094,7 @@
   "quien": "Persona solicitante",
   "donde": "Catálogo de requisitos de la base (db/apd/04-apd-catalogos.sql)",
   "obs": "",
-  "id": "T747"
+  "id": "T827"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8225,7 +9105,7 @@
   "quien": "Persona solicitante",
   "donde": "Catálogo de requisitos de la base (db/apd/04-apd-catalogos.sql)",
   "obs": "",
-  "id": "T748"
+  "id": "T828"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8236,7 +9116,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/corregir.html)",
   "obs": "",
-  "id": "T749"
+  "id": "T829"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8247,7 +9127,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/corregir.html)",
   "obs": "",
-  "id": "T750"
+  "id": "T830"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8258,7 +9138,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/corregir.html)",
   "obs": "",
-  "id": "T751"
+  "id": "T831"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -8269,7 +9149,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/corregir.html)",
   "obs": "",
-  "id": "T752"
+  "id": "T832"
  },
  {
   "pantalla": "Material de estudio",
@@ -8280,7 +9160,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/material.html)",
   "obs": "",
-  "id": "T753"
+  "id": "T833"
  },
  {
   "pantalla": "Material de estudio",
@@ -8291,7 +9171,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/material.html)",
   "obs": "",
-  "id": "T754"
+  "id": "T834"
  },
  {
   "pantalla": "Material de estudio",
@@ -8302,7 +9182,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/material.html)",
   "obs": "",
-  "id": "T755"
+  "id": "T835"
  },
  {
   "pantalla": "Material de estudio",
@@ -8313,7 +9193,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/material.html)",
   "obs": "",
-  "id": "T756"
+  "id": "T836"
  },
  {
   "pantalla": "Material de estudio",
@@ -8324,7 +9204,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/material.html)",
   "obs": "",
-  "id": "T757"
+  "id": "T837"
  },
  {
   "pantalla": "Material de estudio",
@@ -8335,7 +9215,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/material.html)",
   "obs": "",
-  "id": "T758"
+  "id": "T838"
  },
  {
   "pantalla": "Material de estudio",
@@ -8346,7 +9226,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/material.html)",
   "obs": "",
-  "id": "T759"
+  "id": "T839"
  },
  {
   "pantalla": "Material de estudio",
@@ -8357,7 +9237,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/material.html)",
   "obs": "",
-  "id": "T760"
+  "id": "T840"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8368,7 +9248,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T761"
+  "id": "T841"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8379,7 +9259,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "Texto momentáneo mientras cargan los datos.",
-  "id": "T762"
+  "id": "T842"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8390,7 +9270,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T763"
+  "id": "T843"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8401,7 +9281,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T764"
+  "id": "T844"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8412,7 +9292,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T765"
+  "id": "T845"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8423,7 +9303,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T766"
+  "id": "T846"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8434,7 +9314,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T767"
+  "id": "T847"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8445,7 +9325,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T768"
+  "id": "T848"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8456,7 +9336,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T769"
+  "id": "T849"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8467,7 +9347,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T770"
+  "id": "T850"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8478,7 +9358,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T771"
+  "id": "T851"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8489,7 +9369,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T772"
+  "id": "T852"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8500,7 +9380,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T773"
+  "id": "T853"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -8511,7 +9391,7 @@
   "quien": "Persona solicitante",
   "donde": "Página (sitio/reposicion.html)",
   "obs": "",
-  "id": "T774"
+  "id": "T854"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8522,7 +9402,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T775"
+  "id": "T855"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8533,7 +9413,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "Texto momentáneo mientras cargan los datos.",
-  "id": "T776"
+  "id": "T856"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8544,7 +9424,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T777"
+  "id": "T857"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8555,7 +9435,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T778"
+  "id": "T858"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8566,7 +9446,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T779"
+  "id": "T859"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8577,7 +9457,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T780"
+  "id": "T860"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8588,7 +9468,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T781"
+  "id": "T861"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8599,7 +9479,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T782"
+  "id": "T862"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8610,7 +9490,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T783"
+  "id": "T863"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8621,7 +9501,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T784"
+  "id": "T864"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8632,7 +9512,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T785"
+  "id": "T865"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8643,7 +9523,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T786"
+  "id": "T866"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8654,7 +9534,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T787"
+  "id": "T867"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8665,7 +9545,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T788"
+  "id": "T868"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8676,7 +9556,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T789"
+  "id": "T869"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8687,7 +9567,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T790"
+  "id": "T870"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8698,7 +9578,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T791"
+  "id": "T871"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8709,7 +9589,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T792"
+  "id": "T872"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8720,7 +9600,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T793"
+  "id": "T873"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8731,7 +9611,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T794"
+  "id": "T874"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8742,7 +9622,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T795"
+  "id": "T875"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8753,7 +9633,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T796"
+  "id": "T876"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8764,7 +9644,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T797"
+  "id": "T877"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8775,7 +9655,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T798"
+  "id": "T878"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8786,7 +9666,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T799"
+  "id": "T879"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8797,7 +9677,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T800"
+  "id": "T880"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8808,7 +9688,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T801"
+  "id": "T881"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8819,7 +9699,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T802"
+  "id": "T882"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8830,7 +9710,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T803"
+  "id": "T883"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8841,7 +9721,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T804"
+  "id": "T884"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8852,7 +9732,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T805"
+  "id": "T885"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8863,7 +9743,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T806"
+  "id": "T886"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8874,7 +9754,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T807"
+  "id": "T887"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8885,7 +9765,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T808"
+  "id": "T888"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8896,7 +9776,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T809"
+  "id": "T889"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8907,7 +9787,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T810"
+  "id": "T890"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8918,7 +9798,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T811"
+  "id": "T891"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8929,7 +9809,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T812"
+  "id": "T892"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8940,7 +9820,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T813"
+  "id": "T893"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8951,7 +9831,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T814"
+  "id": "T894"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8962,7 +9842,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T815"
+  "id": "T895"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8973,7 +9853,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T816"
+  "id": "T896"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8984,7 +9864,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T817"
+  "id": "T897"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -8995,7 +9875,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T818"
+  "id": "T898"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9006,7 +9886,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T819"
+  "id": "T899"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9017,7 +9897,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T820"
+  "id": "T900"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9028,7 +9908,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T821"
+  "id": "T901"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9039,7 +9919,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T822"
+  "id": "T902"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9050,7 +9930,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T823"
+  "id": "T903"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9061,7 +9941,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/grupos.html)",
   "obs": "",
-  "id": "T824"
+  "id": "T904"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9072,7 +9952,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T825"
+  "id": "T905"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9083,7 +9963,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T826"
+  "id": "T906"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9094,7 +9974,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "Texto momentáneo mientras cargan los datos.",
-  "id": "T827"
+  "id": "T907"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9105,7 +9985,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T828"
+  "id": "T908"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9116,7 +9996,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T829"
+  "id": "T909"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9127,7 +10007,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T830"
+  "id": "T910"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9138,7 +10018,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T831"
+  "id": "T911"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9149,7 +10029,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T832"
+  "id": "T912"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9160,7 +10040,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T833"
+  "id": "T913"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9171,7 +10051,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T834"
+  "id": "T914"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9182,7 +10062,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T835"
+  "id": "T915"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9193,7 +10073,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T836"
+  "id": "T916"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9204,7 +10084,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T837"
+  "id": "T917"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9215,7 +10095,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T838"
+  "id": "T918"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9226,7 +10106,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T839"
+  "id": "T919"
  },
  {
   "pantalla": "Grupos por asignar y confirmar (personal)",
@@ -9237,7 +10117,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/capacitacion.html)",
   "obs": "",
-  "id": "T840"
+  "id": "T920"
  },
  {
   "pantalla": "Consultar un trámite (personal)",
@@ -9248,7 +10128,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/ventanilla.html)",
   "obs": "",
-  "id": "T841"
+  "id": "T921"
  },
  {
   "pantalla": "Consultar un trámite (personal)",
@@ -9259,7 +10139,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/ventanilla.html)",
   "obs": "",
-  "id": "T842"
+  "id": "T922"
  },
  {
   "pantalla": "Consultar un trámite (personal)",
@@ -9270,7 +10150,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/ventanilla.html)",
   "obs": "",
-  "id": "T843"
+  "id": "T923"
  },
  {
   "pantalla": "Consultar un trámite (personal)",
@@ -9281,7 +10161,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/ventanilla.html)",
   "obs": "",
-  "id": "T844"
+  "id": "T924"
  },
  {
   "pantalla": "Consultar un trámite (personal)",
@@ -9292,7 +10172,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/ventanilla.html)",
   "obs": "",
-  "id": "T845"
+  "id": "T925"
  },
  {
   "pantalla": "Consultar un trámite (personal)",
@@ -9303,7 +10183,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Página (sitio/ventanilla.html)",
   "obs": "",
-  "id": "T846"
+  "id": "T926"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -9314,7 +10194,7 @@
   "quien": "Persona solicitante",
   "donde": "Código del sitio (sitio/app/reposicion.js)",
   "obs": "",
-  "id": "T847"
+  "id": "T927"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -9325,7 +10205,7 @@
   "quien": "Persona solicitante",
   "donde": "Código del sitio (sitio/app/reposicion.js)",
   "obs": "",
-  "id": "T848"
+  "id": "T928"
  },
  {
   "pantalla": "Reposición de tu credencial",
@@ -9336,7 +10216,7 @@
   "quien": "Persona solicitante",
   "donde": "Código del sitio (sitio/app/reposicion.js)",
   "obs": "",
-  "id": "T849"
+  "id": "T929"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9347,7 +10227,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T850"
+  "id": "T930"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9358,7 +10238,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T851"
+  "id": "T931"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9369,7 +10249,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T852"
+  "id": "T932"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9380,7 +10260,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T853"
+  "id": "T933"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9391,7 +10271,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T854"
+  "id": "T934"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9402,7 +10282,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T855"
+  "id": "T935"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9413,7 +10293,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T856"
+  "id": "T936"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9424,7 +10304,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T857"
+  "id": "T937"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9435,7 +10315,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T858"
+  "id": "T938"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9446,7 +10326,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T859"
+  "id": "T939"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9457,7 +10337,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T860"
+  "id": "T940"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9468,7 +10348,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T861"
+  "id": "T941"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9479,7 +10359,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T862"
+  "id": "T942"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9490,7 +10370,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T863"
+  "id": "T943"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9501,7 +10381,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T864"
+  "id": "T944"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9512,7 +10392,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T865"
+  "id": "T945"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9523,7 +10403,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T866"
+  "id": "T946"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9534,7 +10414,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T867"
+  "id": "T947"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9545,7 +10425,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T868"
+  "id": "T948"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9556,7 +10436,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T869"
+  "id": "T949"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9567,7 +10447,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T870"
+  "id": "T950"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9578,7 +10458,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T871"
+  "id": "T951"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9589,7 +10469,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T872"
+  "id": "T952"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9600,7 +10480,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T873"
+  "id": "T953"
  },
  {
   "pantalla": "Grupos (personal)",
@@ -9611,7 +10491,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",
-  "id": "T874"
+  "id": "T954"
  },
  {
   "pantalla": "Consultar un trámite (personal)",
@@ -9622,7 +10502,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/ventanilla.js)",
   "obs": "",
-  "id": "T875"
+  "id": "T955"
  },
  {
   "pantalla": "Consultar un trámite (personal)",
@@ -9633,7 +10513,7 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/ventanilla.js)",
   "obs": "",
-  "id": "T876"
+  "id": "T956"
  },
  {
   "pantalla": "Consultar un trámite (personal)",
@@ -9644,6 +10524,6 @@
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/ventanilla.js)",
   "obs": "",
-  "id": "T877"
+  "id": "T957"
  }
 ]

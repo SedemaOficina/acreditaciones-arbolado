@@ -1318,3 +1318,10 @@ body > main { flex: 1 0 auto; width: 100%; }
    resumen plegable usa el mismo rótulo de enlace que los demás plegables de la plataforma. */
 .acuse > [data-acuse-correo], .acuse-resumen { max-width: var(--ancho-acuse); margin: var(--e-4) auto 0; text-align: left; }
 .acuse-resumen > summary { display: flex; align-items: center; width: fit-content; min-height: var(--objetivo-min); padding-block: var(--e-2); box-sizing: border-box; color: var(--azul); text-decoration: underline; cursor: pointer; }
+
+/* Al corregir, sólo lo observado (Liber, 14/12/2026; app/solicitud.js soloLoObservado): lo fijo no se ve, pero sigue en el
+   formulario (no con hidden, que lo dejaría fuera del envío). Sin observaciones de estudios no hay a dónde regresar: sin
+   barra de pasos ni «Atrás» en «Documentos». */
+.oculto-correccion { display: none !important; }
+.correccion-sin-perfil [data-barra],
+.correccion-sin-perfil section[data-paso][data-titulo="Documentos"] [data-accion="atras"] { display: none !important; }
