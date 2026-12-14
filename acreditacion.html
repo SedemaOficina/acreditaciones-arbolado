@@ -62,7 +62,6 @@
     <!-- Revisar el acta: aceptarla o decir qué debe corregir la persona (apd.reposicion_cambio) -->
     <form id="acta" data-formkit="manual" action="#" method="post" aria-labelledby="t-acta" hidden>
       <h3 class="titulo-bloque" id="t-acta">Revisar el acta</h3>
-      <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
       <fieldset class="grupo" data-campo="decision" data-requerido data-uso="Registrar si el acta comprueba la pérdida o el robo (apd.reposicion.estado).">
         <legend class="etiqueta">¿El acta comprueba la pérdida o el robo?</legend>
         <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
@@ -88,7 +87,6 @@
     <form id="entrega" data-formkit="manual" action="#" method="post" aria-labelledby="t-entrega" hidden>
       <h3 class="titulo-bloque" id="t-entrega">Entregar la credencial repuesta</h3>
       <p class="ayuda ayuda-bloque">Cuando llegue con su pago: verifique su identificación oficial y cargue el XML de la factura; sus datos se leen de ahí.</p>
-      <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
       <div class="campo" data-campo="factura_xml" data-requerido data-max="1" data-extensiones="xml" data-mb="1" data-nombre-archivo="FACTURA REPOSICION XML"
            data-sensible data-finalidad="Comprobar el pago de la cuota de reposición y leer los datos de su factura." data-uso="Guardar el XML de la factura (apd.factura.xml, ligada en apd.reposicion.factura_id); de él lee la base el folio fiscal, el receptor, el total y el método de pago.">
         <span class="etiqueta" id="et-factura_xml">XML de la factura</span>

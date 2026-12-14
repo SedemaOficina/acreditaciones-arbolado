@@ -63,14 +63,7 @@
   if (sinObligatorias && form) {
     for (const c of document.querySelectorAll('form [data-requerido]')) c.removeAttribute('data-requerido');
     for (const c of document.querySelectorAll('form [required]')) c.removeAttribute('required');
-    for (const l of document.querySelectorAll('.leyenda-oblig')) l.hidden = true;
-    const main = document.querySelector('main');
-    const avisoPrueba = APD.el('p', { class: 'aviso aviso-advertencia', role: 'status' }, [APD.icono('alerta'), APD.el('span', { class: 'aviso-texto', texto: 'Modo de prueba: las preguntas obligatorias están desactivadas. Los formatos y las comprobaciones de la CURP siguen activos.' })]);
-    /* En las pantallas del personal el aviso va DESPUÉS de la sesión: en computadora la sesión sube a la banda de la
-       cabecera con un margen negativo, y si el aviso iba antes, la sesión subía sobre el aviso y lo tapaba (13/12/2026) */
-    const sesionPersonal = main && main.querySelector(':scope > [data-sesion-personal]');
-    if (sesionPersonal) sesionPersonal.after(avisoPrueba);
-    else if (main) main.prepend(avisoPrueba);
+    // Sin aviso propio: basta la franja de la versión de prueba de arriba (Liber, 14/12/2026)
   }
 
   /* ----- Utilidades de llenado ----- */
