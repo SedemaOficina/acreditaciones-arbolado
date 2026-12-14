@@ -89,6 +89,12 @@
   function revisionConNombres(persona) {
     const lista = form.querySelector('[data-revision-lista]');
     if (!lista) return;
+    // Los datos auxiliares (calculados y ocultos, como «anterior» o «pedir_situacion») no son respuestas de la persona: el
+    // módulo de revisión del estándar los lista con su nombre interno; aquí se quitan
+    const auxiliares = new Set([...form.querySelectorAll('[data-campo][data-auxiliar]')].map((c) => c.dataset.campo));
+    for (const dt of [...lista.querySelectorAll('dt.rev-dato-etq')]) {
+      if (auxiliares.has(dt.textContent.trim())) { dt.nextElementSibling.remove(); dt.remove(); }
+    }
     const etiquetas = [...lista.querySelectorAll('dt.rev-dato-etq')];
     for (const campo of form.querySelectorAll('[data-campo^="doc_"][data-nombre-archivo]')) {
       const texto = etiquetaCampo(campo);
@@ -410,7 +416,7 @@
     // Lo observado va primero en su paso, en el mismo orden entre sí (D2)
     for (const campo of observados.slice().reverse()) campo.parentElement.prepend(campo);
     const obs = docs.filter((d) => d.estado === 'con_observacion');
-    if (s.estado === 'con_observaciones') acuseDeCorreccion();
+    if (s.estado === 'con_observaciones') { acuseDeCorreccion(); soloLoObservado(s, docs); }
     if (obs.length) {
       document.querySelector('[data-observaciones-lista]').replaceChildren(...obs.map((d) => {
         const campo = form.querySelector(`[data-campo="doc_${s.tipo_acreditacion}_${s.modalidad}_${d.requisito}"]`);
@@ -419,8 +425,8 @@
         return el('li', {}, [etq && etq.id ? el('a', { href: `#${etq.id}`, texto: nombre }) : document.createTextNode(nombre)]);
       }));
       document.querySelector('[data-observaciones-nota]').textContent = obs.length === 1
-        ? 'Va primero, con lo que debes corregir junto al documento. Lo demás ya está aceptado.'
-        : 'Van primero, cada uno con lo que debes corregir. Lo demás ya está aceptado.';
+        ? 'Abajo está, con lo que debes corregir. Lo demás ya está aceptado y no cambia.'
+        : 'Abajo están, cada uno con lo que debes corregir. Lo demás ya está aceptado y no cambia.';
       // Cuántas oportunidades le quedan para corregir, contando ésta, o que es la última (ajustes del equipo, 25/10/2026; lo
       // del cotejo no cuenta y lo dice). Va en el aviso de lo que debe corregir, sin cambiar el HTML de la página.
       const oport = APD.oportunidades(datos, s);
@@ -433,6 +439,57 @@
       if (bajada) bajada.textContent = `Corriges la solicitud ${s.folio}: ${obs.length === 1 ? 'tienes 1 observación' : `tienes ${obs.length} observaciones`} en «Documentos» (paso 3). La acreditación ya no cambia.`;
     }
     return s;
+  }
+
+  /* Al corregir, sólo lo observado (Liber, 14/12/2026): la pantalla muestra los documentos con observación y nada más; lo
+     aceptado, el trámite, «Tu trabajo» y la factura quedan fijos y no se ven. Excepciones: si se observó el comprobante de
+     estudios, se abren los estudios (la persona corrige su grado, R53); si se observó la constancia de situación fiscal, la
+     pregunta de la factura. Lo fijo no se oculta con hidden: un campo oculto así no viaja y el envío lo perdería; se oculta
+     a la vista (clase) y la base lo vuelve a fijar (solicitud_cambio). */
+  function soloLoObservado(s, docs) {
+    const observado = (req) => docs.some((d) => d.requisito === req && d.estado === 'con_observacion');
+    const estudios = observado('comprobante_estudios');
+    const factura = observado('constancia_situacion_fiscal');
+    document.body.classList.add('correccion-solo-observado');
+    const oculta = (x) => { if (x) x.classList.add('oculto-correccion'); };
+    // Documentos: fuera lo que no tiene observación
+    for (const campo of form.querySelectorAll(`[data-si="tramite=${s.tipo_acreditacion}_${s.modalidad}"] [data-campo^="doc_"]`)) {
+      const req = campo.dataset.campo.replace(`doc_${s.tipo_acreditacion}_${s.modalidad}_`, '');
+      if (!observado(req)) oculta(campo);
+    }
+    // La factura: su pregunta y su título, salvo que se observara la constancia
+    if (!factura) { const f = form.querySelector('[data-campo="factura_datos"]'); oculta(f); oculta(f && f.previousElementSibling); }
+    // Sin observaciones de estudios, la corrección empieza y termina en «Documentos»: sin barra de pasos ni «Atrás» hacia
+    // «Tu perfil». Con ellas, «Tu perfil» muestra sólo los estudios.
+    const perfil = form.querySelector('section[data-paso][data-titulo="Tu perfil"]');
+    if (estudios && perfil) {
+      for (const x of perfil.querySelectorAll('[data-campo="adscrito"], [data-campo="tipo_adscripcion"], [data-adscripcion-propuesta]')) oculta(x);
+      for (const h of perfil.querySelectorAll('h3.titulo-bloque')) if (/Tu trabajo/.test(h.textContent)) oculta(h);
+    } else {
+      document.body.classList.add('correccion-sin-perfil');
+    }
+    // La revisión del final: sólo los bloques y los documentos que se corrigen
+    form.addEventListener('formkit:paso', () => {
+      const lista = form.querySelector('[data-revision-lista]');
+      if (!lista) return;
+      for (const b of lista.querySelectorAll('.rev-bloque')) {
+        const t = (b.querySelector('.rev-rotulo') || {}).textContent || '';
+        if (t === 'Trámite' || (t === 'Tu perfil' && !estudios)) { b.remove(); continue; }
+        if (t === 'Tu perfil') {
+          // Sólo lo de los estudios
+          const dts = [...b.querySelectorAll('dt.rev-dato-etq')];
+          const deEstudios = new Set(['nivel_estudios', 'carrera', 'carrera_tecnica', 'estatus_estudios', 'anios_experiencia']
+            .map((n) => { const c = form.querySelector(`[data-campo="${n}"]`); return c ? etiquetaCampo(c) : ''; }).filter(Boolean));
+          for (const dt of dts) if (!deEstudios.has(dt.textContent.replace(/\s+/g, ' ').trim())) { dt.nextElementSibling.remove(); dt.remove(); }
+          continue;
+        }
+        if (t === 'Documentos') {
+          const visibles = new Set([...form.querySelectorAll('section[data-paso][data-titulo="Documentos"] [data-campo]:not(.oculto-correccion)')]
+            .filter((c) => !c.closest('.oculto-correccion') && !c.closest('[hidden]:not([data-paso])')).map((c) => etiquetaCampo(c)));
+          for (const dt of [...b.querySelectorAll('dt.rev-dato-etq')]) if (!visibles.has(dt.textContent.replace(/\s+/g, ' ').trim())) { dt.nextElementSibling.remove(); dt.remove(); }
+        }
+      }
+    });
   }
 
   /* Experiencia mínima según el perfil: el mínimo lo calcula el núcleo con FORMKIT_CONFIG.limitesSegun.experiencia
