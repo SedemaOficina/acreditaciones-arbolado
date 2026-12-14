@@ -2576,6 +2576,7 @@ sólo mostraba la lista de las que faltan.
 - Fuera: «Mi perfil» (C3 y C4 piden confirmar con código, que la versión de prueba no tiene) y «Entrar» (C2, sin
   restablecer contraseña en la versión de prueba); D1 a la Dirección sigue sin buzón (P79).
 - La lista de correos de la plataforma (documentos del Proyecto) pasa a 38 correos: S8 y T4 propuestos; A9 suma el paso.
+
 ## 2026-12-14 · Bloque 143 · Menú del personal por perfil
 
 - Liber pidió revisar el menú del personal: con «revisión y cotejo» veía «Grupos» y «Material de estudio» y creía que no le
