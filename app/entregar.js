@@ -23,7 +23,7 @@
   const aqui = (hecho) => `entregar.html?folio=${encodeURIComponent(folio)}${conPerfil}${hecho ? `&hecho=${hecho}` : ''}`;
   const parte = (n) => $(`[data-parte="${n}"]`);
 
-  function avisoHecho() {
+  function avisoHecho(p, a) {
     const textos = {
       emitida: ['ok', 'Acreditación emitida', 'Ya está vigente y «Verificar» la encuentra. Ahora tome la fotografía de la credencial.'],
       foto: ['ok', 'Fotografía guardada', 'Imprima la credencial y el comprobante de recepción, pida a la persona que firme el comprobante y cárguelo.'],
@@ -32,6 +32,13 @@
     const t = textos[params.get('hecho')];
     if (!t) return;
     APD.pintaAviso($('[data-hecho]'), t[0], t[1], t[2], true);
+    // La entrega manda el correo A1 (Liber, 14/12/2026; app/correos.js)
+    if (params.get('hecho') === 'entregada' && a) {
+      APD_CORREO.muestra($('[data-hecho]'), { clave: 'A1', para: 'personal', a: APD_CORREO.de(p), asunto: `Tu acreditación ${a.numero} quedó entregada`,
+        lineas: [`Recibiste tu credencial de ${APD.TIPOS[a.tipo_acreditacion].toLowerCase()}.`, APD_CORREO.vinetas([`Número de acreditación: ${a.numero}.`, `Vigente hasta el ${APD.fechaLarga(a.vence_en)}.`]),
+          'Cualquier persona puede comprobar que está vigente en «Verificar una acreditación», con su número.',
+          'Tu credencial y tu comprobante de recepción están en «Mis trámites».'] });
+    }
     params.delete('hecho');
     history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
   }
@@ -71,7 +78,7 @@
     const insG = datos.inscripcion.find((i) => i.solicitud_id === s.id && (i.activa || examen));
     const g = insG && datos.grupo.find((x) => x.id === insG.grupo_id);
     const nombre = APD.nombreCompleto(p);
-    avisoHecho();
+    avisoHecho(p, a);
     document.title = `Entregar la credencial · ${nombre} · Personal · Acreditaciones de arbolado urbano`;
     $('[data-bajada]').replaceChildren(APD.lineaDatos([nombre, `Solicitud ${s.folio}`]));
 

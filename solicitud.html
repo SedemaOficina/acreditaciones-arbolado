@@ -731,12 +731,8 @@
       <!-- Para qué es la solicitud (Liber, 14/12/2026): acreditación y modalidad; también en el título (app/solicitud.js) -->
       <div class="acuse-dato"><span class="acuse-etq">Acreditación</span><span data-acuse-acreditacion></span></div>
     </div>
-    <!-- Correo S1 «Solicitud enviada» (lista de correos de la plataforma): el acuse dice que se manda y a dónde, y debajo va el
-         resumen de lo enviado, el mismo que lleva el correo (Liber, 14/12/2026). -->
-    <div class="aviso" data-acuse-correo hidden>
-      <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
-      <p class="aviso-texto">Te enviamos este acuse, con el resumen de lo que enviaste, a <strong data-acuse-correo-dir></strong>.</p>
-    </div>
+    <!-- Correo S1 «Solicitud enviada» (S8 al reenviar una corrección; lista de correos de la plataforma): el acuse dice que se
+         manda, a qué dirección y qué dice (app/correos.js), y debajo va el resumen de lo enviado (Liber, 14/12/2026). -->
     <details class="acuse-resumen" data-acuse-resumen hidden>
       <summary>Lo que enviaste</summary>
       <div data-acuse-resumen-lista></div>
@@ -768,6 +764,7 @@
 
 <script src="app/perfil-academico.js?v=0.96" defer></script>
 <script src="app/apd.js?v=0.96" defer></script>
+<script src="app/correos.js?v=0.96" defer></script>
 <script src="datos/catalogos.js?v=0.96" defer></script>
 <!-- Versión de prueba: guarda en este navegador los archivos enviados, para verlos en la revisión del personal. -->
 <script src="app/archivos-prueba.js?v=0.96" defer></script>

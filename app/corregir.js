@@ -91,6 +91,12 @@
           pasos: [pausa.docs.length === 1 ? 'Imprime el documento que corregiste.' : 'Imprime los documentos que corregiste.',
             `Regresa hoy con la persona que te atiende en el ${APD.sede(datos).nombre}: revisa lo que corregiste contra el original.`,
             'Si coincide, ahí mismo termina tu cotejo y quedas en espera de grupo del curso.'] });
+        // El correo de lo cargado (T4, propuesto; Liber, 14/12/2026: cada cierre de paso dice qué correo llega y a dónde)
+        const nombres = pausa.docs.map((k) => (datos.requisito.find((r) => r.clave === k) || {}).nombre || k);
+        APD_CORREO.muestra($('[data-hecho]'), { clave: 'T4', a: APD_CORREO.de(persona),
+          asunto: `Recibimos ${nombres.length === 1 ? 'el documento correcto' : 'los documentos correctos'} · ${s.folio}`,
+          lineas: [`Folio: ${s.folio}. Cargaste hoy:`, APD_CORREO.vinetas(nombres),
+            `Regresa hoy con la persona que te atiende en el ${APD.sede(datos).nombre}: revisa lo que cargaste contra el original y, si coincide, termina tu cotejo.`] });
       }
     });
   }).catch(() => falla('No se pudo cargar tu información. Intenta de nuevo más tarde.'));
