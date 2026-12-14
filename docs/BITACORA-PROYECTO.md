@@ -2457,7 +2457,7 @@ sólo mostraba la lista de las que faltan.
 - Pruebas: `SOLO=facturacion` (32: nombre, CURP, folio y folio fiscal fuera de las últimas 20, sin coincidencias, borrar,
   recargar, Enter, desborde y axe a 390 y 1280 px).
 
-## 2026-12-14 · Bloque 136 · Acomodos rotos en toda la plataforma
+## 2026-12-14 · Bloque 137 · Acomodos rotos en toda la plataforma
 
 - Reporte de Liber (14/12, captura de «Crea tu cuenta» con un borrador guardado): el aviso del borrador se repartía en
   columnas (texto a la izquierda, botones a la derecha y la confirmación «¿Descartar…?» abajo a media columna) y los
