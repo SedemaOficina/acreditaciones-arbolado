@@ -314,7 +314,7 @@
         // Una semana sin otros grupos: la persona instructora de la prueba está libre (se buscan hasta tres meses)
         let semana = null;
         for (let m = 0; m < 4 && !semana; m++) {
-          semana = [...document.querySelectorAll('.arm-semana-elegir')].find((b) => /2 lugares libres/.test(b.getAttribute('aria-label') || ''));
+          semana = [...document.querySelectorAll('.arm-semana-elegir')].find((b) => /Caben 2 grupos/.test(b.getAttribute('aria-label') || ''));
           if (!semana && $('[data-mes="1"]')) { $('[data-mes="1"]').click(); await espera(250); }
         }
         if (!semana) return 'No hay una semana libre en los próximos meses: elígela tú.';

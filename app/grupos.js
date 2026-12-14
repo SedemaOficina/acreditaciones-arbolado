@@ -72,6 +72,18 @@
     const maximo = P.ultimoDiaPosible(datos);
     const inhabiles = new Set(P.diasInhabiles(datos));
     const todos = P.grupos(datos);
+    /* ----- La vista (decisión de Liber del 14/12/2026): el tablero al entrar; el paso a paso con «Nuevo grupo» o cuando la
+       dirección trae un curso, un grupo, un trámite o un paso. Lo que se acaba de hacer (?hecho=) se ve en el tablero. ----- */
+    const armando = !params.get('hecho') && ['nuevo', 'curso', 'grupo', 'tramite', 'paso', 'semana'].some((k) => params.has(k));
+    $('[data-vista-armar]').hidden = !armando;
+    $('[data-vista-tablero]').hidden = armando;
+    $('[data-nuevo-grupo]').hidden = armando;
+    $('[data-volver]').hidden = !armando;
+    if (armando) {
+      const g0 = params.get('grupo') ? datos.grupo.find((g) => g.folio === params.get('grupo')) : null;
+      $('[data-titulo-vista]').textContent = g0 && ['en_integracion', 'confirmado'].includes(g0.estado) ? `Grupo ${g0.folio}` : 'Nuevo grupo';
+      document.title = `${$('[data-titulo-vista]').textContent} · ${document.title}`;
+    }
     $('[data-leyenda-no]').textContent = `No disponible: ya pasó, faltan menos de ${anticipacion} días o ya hay ${maxSimultaneos} grupos`;
 
     /* ----- Un grupo que ya existe (?grupo=): completarlo o darle semana ----- */
@@ -263,7 +275,8 @@
       const libres = motivo ? 0 : Math.max(0, maxSimultaneos - (dur() > 1 ? Math.max(0, ...ocupados) : Math.min(...ocupados)));
       return { lunes, viernes, motivo, libres };
     }
-    const lugaresTexto = (n) => (n >= maxSimultaneos ? `${n} lugares libres` : `${plural(n, 'lugar libre', 'lugares libres')} de ${maxSimultaneos}`);
+    // Cuántos grupos más caben esa semana (antes «1 lugar libre de 2», que se leía como lugares para personas; 14/12/2026)
+    const lugaresTexto = (n) => (n === 1 ? 'Cabe 1 grupo más' : `Caben ${n} grupos`);
 
     function pintaCalendario() {
       const [a, m] = mes.split('-').map(Number);
@@ -373,7 +386,12 @@
       fi.removeAttribute('aria-invalid');
       pintaTodo();
       recuerda(false);
-      diga(dur() > 1 ? `Elegida la semana ${minus(nombreSemana(d))}: del ${fechaLarga(d)} al ${fechaLarga(finDe(d))}.` : `Elegido el ${fechaLarga(d)}, con su examen.`);
+      // Lo elegido ya se ve en el calendario (y en el panel o en «Semana elegida»): sólo se anuncia, no se repite en pantalla
+      // debajo del calendario (decisión de Liber del 14/12/2026)
+      const dicho = dur() > 1 ? `Elegida la semana ${minus(nombreSemana(d))}: del ${fechaLarga(d)} al ${fechaLarga(finDe(d))}.` : `Elegido el ${fechaLarga(d)}, con su examen.`;
+      estadoCal.textContent = dicho;
+      estadoCal.hidden = true;
+      FormKit.anuncia(dicho);
       return true;
     }
     $('[data-semanas]').addEventListener('click', (e) => {
@@ -686,7 +704,21 @@
       caja.hidden = paso === 1 || !partes.length;
       caja.replaceChildren(...(caja.hidden ? [] : [APD.lineaDatos(partes)]));
     }
+    /* ----- Paso 1: los grupos del curso elegido que todavía reciben personas (decisión de Liber del 14/12/2026: se avisa y
+       se ofrece llenarlos antes de abrir otro, sin impedir el grupo nuevo). No aplica al completar un grupo que ya existe. */
+    function pintaAbiertos() {
+      const caja = $('[data-abiertos]');
+      const lista = clave && !gExistente ? abiertosDe(...curso()) : [];
+      caja.hidden = !lista.length;
+      caja.replaceChildren();
+      if (!lista.length) return;
+      FormKit.aviso(caja, { tono: 'neutro',
+        titulo: lista.length === 1 ? 'Ya hay un grupo de este curso que recibe personas' : `Ya hay ${lista.length} grupos de este curso que reciben personas`,
+        texto: [el('p', { texto: 'Antes de abrir uno nuevo, conviene llenarlos. Si de todos modos necesita otro, toque «Siguiente».' }),
+          el('ul', { class: 'arm-tab-abiertos' }, lista.map((x) => itemAbierto(x)))] });
+    }
     function pintaTodo() {
+      pintaAbiertos();
       if (!clave) { pintaPanel(); return; }
       pintaCalendario();
       pintaElegida();
@@ -698,8 +730,9 @@
       pintaPanel();
     }
 
-    /* ----- Panel «Tu grupo» (escritorio, DIAGNOSTICO 4.4): lo elegido, el cupo, las elegidas con «Quitar» y los botones del
-       paso. Sus botones pulsan los del paso, así que hacen lo mismo (y revisan lo mismo) que los de abajo. ----- */
+    /* ----- Panel «Grupo en preparación» (escritorio, DIAGNOSTICO 4.4): lo elegido, el cupo y los botones del paso, que
+       pulsan los de abajo del paso (hacen y revisan lo mismo). Con el panel fijo, los de abajo no se ven: un solo lugar
+       para «Siguiente» (app/apd.css; decisión de Liber del 14/12/2026). Sin lista de elegidas: repetía las casillas. ----- */
     const panel = $('[data-panel-grupo]');
     function pintaPanel() {
       const cc = c();
@@ -719,32 +752,13 @@
         $('[data-panel-cupo-texto]', panel).textContent = $('[data-cuenta-personas]').textContent;
         $('[data-panel-cupo-lleno]', panel).style.width = `${Math.min(100, Math.round((n / cc.cupo_maximo) * 100))}%`;
       }
-      const lista = $('[data-panel-elegidas]', panel);
-      const quienes = conPersonas ? elegidas() : [];
-      lista.hidden = !quienes.length;
-      lista.replaceChildren(...quienes.map((x) => {
-        const nombre = APD.nombreCompleto(x.p);
-        const hijos = [el('span', { class: 'panel-grupo-nombre', texto: nombre })];
-        if (paso === 3) hijos.push(el('button', { type: 'button', class: 'btn-enlace', 'data-quitar': x.s.folio, 'aria-label': `Quitar a ${nombre}`, texto: 'Quitar' }));
-        return el('li', {}, hijos);
-      }));
       // Los botones: los del paso que se ve
       const actual = pasos[paso - 1];
       const real = actual && actual.querySelector('[data-accion="siguiente"], [data-accion="enviar"]');
       $('[data-panel-siguiente]', panel).textContent = real ? real.textContent : 'Siguiente';
       $('[data-panel-atras]', panel).hidden = paso === 1;
     }
-    /* Un solo principal por pantalla (C6-02, decisión 2 de Liber): con el panel fijo (desde 1024 px de ancho y 700 px de alto,
-       app/apd.css) el principal es el del panel y el de abajo del paso pasa a secundario; si no, como antes */
-    const conPanelFijo = window.matchMedia('(min-width: 1024px) and (min-height: 700px)');
-    function principalDelPaso() {
-      for (const b of $$('[data-accion="siguiente"], [data-accion="enviar"]', form)) {
-        b.classList.toggle('btn-primario', !conPanelFijo.matches);
-        b.classList.toggle('btn-secundario', conPanelFijo.matches);
-      }
-    }
-    conPanelFijo.addEventListener('change', principalDelPaso);
-    principalDelPaso();
+
     $('[data-panel-siguiente]', panel).addEventListener('click', () => {
       const b = pasos[paso - 1] && pasos[paso - 1].querySelector('[data-accion="siguiente"], [data-accion="enviar"]');
       if (b) b.click();
@@ -752,22 +766,6 @@
     $('[data-panel-atras]', panel).addEventListener('click', () => {
       const b = pasos[paso - 1] && pasos[paso - 1].querySelector('[data-accion="atras"]');
       if (b) b.click();
-    });
-    // «Quitar»: desmarca su casilla en la lista (y su bloque), anuncia la cuenta como al desmarcar y deja el foco en la
-    // siguiente de la lista o, si no hay, en el título del panel
-    $('[data-panel-elegidas]', panel).addEventListener('click', (e) => {
-      const b = e.target.closest('[data-quitar]');
-      if (!b) return;
-      const f = filas.find((z) => z.x.s.folio === b.dataset.quitar);
-      if (!f) return;
-      const siguiente = b.closest('li').nextElementSibling || b.closest('li').previousElementSibling;
-      const folioSig = siguiente ? siguiente.querySelector('[data-quitar]').dataset.quitar : null;
-      f.k.checked = false;
-      f.k.dispatchEvent(new Event('change', { bubbles: true }));
-      sinGuardar = true;
-      FormKit.anuncia($('[data-cuenta-personas]').textContent);
-      const destino = folioSig && $(`[data-panel-elegidas] [data-quitar="${CSS.escape(folioSig)}"]`);
-      if (destino) destino.focus(); else { const t = $('#t-tu-grupo'); t.tabIndex = -1; t.focus(); }
     });
 
     /* ----- La dirección: ?curso=&mes=&semana=&paso= (y ?grupo=) ----- */
@@ -785,6 +783,8 @@
     // La entrada del historial de cada paso la pone el estándar (1.6.2, C4-05: «Atrás» del navegador regresa un paso);
     // aquí sólo se escribe la dirección de esa entrada, sin quitarle lo que guardó el estándar
     function recuerda() {
+      // En el tablero la dirección se queda como está (sin ?paso=): recargar sigue en el tablero
+      if (!armando) return;
       const url = direccion();
       if (url === `${location.pathname}${location.search}`) return;
       history.replaceState({ ...(history.state && typeof history.state === 'object' ? history.state : {}), paso }, '', url);
@@ -815,6 +815,8 @@
         APD.pintaAviso(caja, 'error', f.aviso[0], f.aviso[1], true);
         return;
       }
+      // La semana: el campo del primer día no se ve (lo llena el calendario), así que el mensaje va junto al calendario
+      if (f.campo === 'fecha_inicio') { diga(f.mensaje); estadoCal.tabIndex = -1; estadoCal.focus(); return; }
       inst.marcaError(f.campo, f.mensaje);
       inst.ctx.muestraResumen(pasos[i], [f]);
     }
@@ -984,36 +986,35 @@
     }
     recuerda();
 
-    /* ----- Grupos programados ----- */
+    /* ----- Todos los grupos (decisión de Liber del 14/12/2026): «Reciben personas» (por confirmar y confirmados que todavía
+       reciben), «En curso» (también los que terminaron y falta cerrar, y los confirmados que ya no reciben) y «Terminados»,
+       con el curso en su columna ----- */
+    pintaTablero();
     pintaProgramados();
     avisoHecho();
 
+    function tabla(lista, rotulo) {
+      return el('div', { class: 'tabla-marco', 'data-tabla': '', 'data-clave': 'grupo' }, [
+        el('table', { class: 'tabla tabla-bandeja arm-tabla' }, [
+          el('caption', { class: 'solo-lector', texto: rotulo }),
+          el('thead', {}, [el('tr', {}, ['Grupo', 'Semana', 'Personas', 'Situación', 'Lo que falta'].map((h) => el('th', { scope: 'col', texto: h }))
+            .concat([el('th', { scope: 'col' }, [el('span', { class: 'solo-lector', texto: 'Acciones' })])]))]),
+          el('tbody', {}, lista.map((x) => filaProgramado(x, P.enEspera(datos, x.g.tipo_acreditacion, x.g.modalidad))))
+        ])
+      ]);
+    }
     function pintaProgramados() {
-      const activos = todos.filter((x) => ACTIVOS.includes(x.g.estado));
-      const link = $('[data-ir-programados]');
-      link.textContent = `Ver los grupos programados (${activos.length})`;
-      const tabP = $('#pe-programados');
-      tabP.textContent = `${tabP.dataset.pestanaCuenta} (${activos.length})`;
-      const secciones = P.CURSOS.map(([t, m]) => {
-        const k = P.claveCurso(t, m);
-        const suyos = activos.filter((x) => x.g.tipo_acreditacion === t && x.g.modalidad === m)
-          .sort((a, b) => String(a.g.fecha_inicio || '9999').localeCompare(String(b.g.fecha_inicio || '9999')) || a.g.folio.localeCompare(b.g.folio));
-        const id = `t-prog-${k}`;
-        const titulo = el('h4', { class: 'arm-prog-titulo', id }, [document.createTextNode(APD.cursoLargo(t, m)), el('span', { class: 'arm-prog-cuenta', texto: ` · ${plural(suyos.length, 'grupo', 'grupos')}` })]);
-        if (!suyos.length) return el('section', { class: 'arm-prog', 'aria-labelledby': id, 'data-programados': k }, [titulo, el('p', { class: 'texto-gris', texto: 'Sin grupos programados.' })]);
-        const espera = P.enEspera(datos, t, m);
-        const filasT = suyos.map((x) => filaProgramado(x, espera));
-        const marco = el('div', { class: 'tabla-marco', 'data-tabla': '', 'data-clave': 'grupo' }, [
-          el('table', { class: 'tabla tabla-bandeja arm-tabla' }, [
-            el('caption', { class: 'solo-lector', texto: `Grupos programados de ${APD.cursoLargo(t, m)}` }),
-            el('thead', {}, [el('tr', {}, ['Grupo', 'Semana', 'Personas', 'Situación', 'Lo que falta'].map((h) => el('th', { scope: 'col', texto: h }))
-              .concat([el('th', { scope: 'col' }, [el('span', { class: 'solo-lector', texto: 'Acciones' })])]))]),
-            el('tbody', {}, filasT)
-          ])
-        ]);
-        return el('section', { class: 'arm-prog', 'aria-labelledby': id, 'data-programados': k }, [titulo, marco]);
-      });
-      $('[data-programados]').replaceChildren(...secciones);
+      const porFecha = (a, b) => String(a.g.fecha_inicio || '9999').localeCompare(String(b.g.fecha_inicio || '9999')) || a.g.folio.localeCompare(b.g.folio);
+      const activos = todos.filter((x) => ACTIVOS.includes(x.g.estado)).sort(porFecha);
+      const reciben = activos.filter(recibePersonas);
+      const enCurso = activos.filter((x) => !recibePersonas(x));
+      for (const [sel, tab, lista, rotulo, vacio] of [
+        ['[data-programados="reciben"]', '#pe-programados', reciben, 'Grupos que reciben personas', 'Ningún grupo recibe personas por ahora. Use «Nuevo grupo».'],
+        ['[data-programados="en-curso"]', '#pe-en-curso', enCurso, 'Grupos en curso', 'Ningún grupo está en curso.']]) {
+        const t = $(tab);
+        t.textContent = `${t.dataset.pestanaCuenta} (${lista.length})`;
+        $(sel).replaceChildren(lista.length ? tabla(lista, rotulo) : el('p', { class: 'texto-gris', texto: vacio }));
+      }
       if (FormKit.tabla && FormKit.tabla.inicia) FormKit.tabla.inicia();
       for (const m of $$('[data-programados] [data-tabla]')) m.dispatchEvent(new CustomEvent('formkit:tabla'));
 
@@ -1028,6 +1029,63 @@
         APD.grupoTitulo(x.g, datos), estado(x.situacion.texto, x.situacion.tono),
         el('a', { class: 'btn-enlace', href: `grupo.html?folio=${encodeURIComponent(x.g.folio)}`, 'aria-label': `Ver el grupo ${x.calculado} · ${x.g.folio}`, texto: 'Ver' })
       ])));
+    }
+
+    /* ----- El tablero por curso (decisión de Liber del 14/12/2026): quién está lista para grupo (con factura), quién espera
+       su factura (sin ella no entra a un grupo: decisión D5 del 13/12/2026) y qué grupos del curso todavía reciben
+       personas, con sus lugares libres y lo que sigue ----- */
+    function pintaTablero() {
+      const alerta = APD.parametro(datos, 'dias_alerta_espera') || 15;
+      $('[data-tablero]').replaceChildren(...P.CURSOS.map(([t, m]) => {
+        const k = P.claveCurso(t, m);
+        const cc = APD.curso(datos, t, m);
+        const lista = P.enEspera(datos, t, m);
+        const sinFactura = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && !s.factura_id && s.tipo_acreditacion === t && s.modalidad === m).length;
+        const larga = lista.length ? Math.max(...lista.map((x) => x.dias)) : 0;
+        const abiertos = abiertosDe(t, m);
+        const id = `t-tab-${k}`;
+        const cifras = [['Listas para grupo', String(lista.length)], ['Esperan su factura', String(sinFactura)]];
+        if (lista.length) cifras.push(['Espera más larga', plural(larga, 'día', 'días')]);
+        const hijos = [el('h4', { class: 'arm-tab-curso', id, texto: APD.cursoLargo(t, m) }),
+          el('dl', { class: 'arm-tab-cifras' }, cifras.map(([dt, dd]) => el('div', { 'data-cifra': dt === 'Espera más larga' && larga >= alerta ? 'alerta' : null }, [el('dt', { texto: dt }), el('dd', { texto: dd })])))];
+        if (abiertos.length) {
+          hijos.push(el('p', { class: 'arm-tab-nota', texto: abiertos.length === 1 ? 'Grupo que todavía recibe personas:' : 'Grupos que todavía reciben personas:' }),
+            el('ul', { class: 'arm-tab-abiertos' }, abiertos.map((x) => itemAbierto(x))));
+        } else {
+          const falta = cc.cupo_minimo - lista.length;
+          hijos.push(el('p', { class: 'arm-tab-nota', texto: `Ningún grupo recibe personas.${falta > 0 ? ` ${falta === 1 ? 'Falta 1 persona' : `Faltan ${falta} personas`} para el mínimo de un grupo (${cc.cupo_minimo}).` : ''}` }));
+        }
+        hijos.push(el('p', { class: 'arm-tab-acciones' }, [el('a', { href: `grupos.html?curso=${k}`, 'aria-label': `Nuevo grupo de ${APD.cursoLargo(t, m)}`, texto: 'Nuevo grupo de este curso' })]));
+        return el('section', { class: 'tarjeta arm-tab', 'aria-labelledby': id, 'data-tablero-curso': k }, hijos);
+      }));
+    }
+    // Un grupo que todavía recibe personas: por confirmar (con o sin semana) o confirmado antes de empezar, con lugar
+    function recibePersonas(x) { return x.g.estado === 'en_integracion' || x.recibe; }
+    function abiertosDe(t, m) {
+      return todos.filter((x) => x.g.tipo_acreditacion === t && x.g.modalidad === m && recibePersonas(x) && x.lugar > 0)
+        .sort((a, b) => String(a.g.fecha_inicio || '9999').localeCompare(String(b.g.fecha_inicio || '9999')) || a.g.folio.localeCompare(b.g.folio));
+    }
+    // Lo que sigue con un grupo que recibe: elegir su semana si no tiene o ya pasó; si no, agregar personas
+    function siguienteDe(x) {
+      const { g } = x;
+      const pasada = Boolean(g.fecha_inicio) && g.fecha_inicio <= hoy;
+      if (g.estado === 'en_integracion' && (!g.fecha_inicio || pasada)) return { texto: pasada ? 'Elegir otra semana' : 'Elegir su semana', href: `grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=2` };
+      return { texto: 'Agregar personas', href: `grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=3` };
+    }
+    function itemAbierto(x) {
+      const { g } = x;
+      const fin = APD.ultimoDia(datos, g);
+      const semana = !g.fecha_inicio ? 'Sin semana' : fin && fin !== g.fecha_inicio ? `Del ${fechaCorta(g.fecha_inicio)} al ${fechaCorta(fin)}` : `El ${fechaCorta(g.fecha_inicio)}`;
+      const faltaMin = g.cupo_minimo - x.n;
+      const sit = g.estado === 'en_integracion' ? (faltaMin > 0 ? `Por confirmar · ${faltaMin === 1 ? 'falta 1' : `faltan ${faltaMin}`}` : 'Por confirmar') : x.situacion.texto;
+      const sig = siguienteDe(x);
+      return el('li', { 'data-grupo': g.folio }, [
+        el('span', { class: 'arm-tab-grupo' }, [el('a', { class: 'mono', href: `grupo.html?folio=${encodeURIComponent(g.folio)}`, 'aria-label': `${g.folio}: ver la ficha de ${x.calculado}`, texto: g.folio }),
+          el('span', { texto: `${semana} · ${g.integracion === 'especifico' ? x.integracion.replace('De una organización · ', '') : 'Combinado'}` })]),
+        el('span', { class: 'arm-tab-libres', texto: plural(x.lugar, 'lugar libre', 'lugares libres') }),
+        estado(sit, g.estado === 'en_integracion' ? 'pend' : x.situacion.tono),
+        el('a', { href: sig.href, 'aria-label': `${sig.texto}: ${x.calculado} · ${g.folio}`, texto: sig.texto })
+      ]);
     }
 
     /* La fila de un grupo: folio con su ficha, semana, personas, situación, lo que falta y sus acciones */
@@ -1080,9 +1138,10 @@
       const semana = g.fecha_inicio ? (fin && fin !== g.fecha_inicio ? `Del ${fechaCorta(g.fecha_inicio)} al ${fechaCorta(fin)}` : `El ${fechaCorta(g.fecha_inicio)}`) : 'Sin semana';
       return el('tr', { 'data-grupo': g.folio, 'data-situacion': g.estado }, [
         el('td', {}, [el('a', { class: 'btn-enlace mono', href: `grupo.html?folio=${encodeURIComponent(g.folio)}`, 'aria-label': `${g.folio}: ver la ficha de ${x.calculado}`, texto: g.folio }),
-          el('span', { class: 'arm-prog-tipo', texto: g.integracion === 'especifico' ? x.integracion.replace('De una organización · ', '') : 'Combinado' })]),
+          // El curso, debajo del folio con su tipo de grupo: la tabla junta los cuatro cursos (14/12/2026) sin una columna más
+          el('span', { class: 'arm-prog-tipo', texto: `${APD.cursoLargo(g.tipo_acreditacion, g.modalidad)} · ${g.integracion === 'especifico' ? x.integracion.replace('De una organización · ', '') : 'Combinado'}` })]),
         el('td', { texto: semana }),
-        el('td', { texto: `${x.n} de ${g.cupo_maximo}${x.lugar <= 0 ? ' · lleno' : ''}` }),
+        el('td', { texto: `${x.n} de ${g.cupo_maximo}${x.lugar <= 0 ? ' · lleno' : recibePersonas(x) ? ` · ${plural(x.lugar, 'libre', 'libres')}` : ''}` }),
         el('td', {}, [situacion]),
         el('td', { texto: textoFalta }),
         el('td', { 'data-etiqueta-oculta': '' }, [el('div', { class: 'arm-prog-acciones' }, acciones)])
@@ -1179,7 +1238,7 @@
         (celda.querySelector('.tabla-valor') || celda).append(el('span', { class: 'arm-prog-nuevo', texto: hecho === 'creado' ? 'Recién creado' : 'Recién cambiado' }));
       }
       // Que recargar la página no repita el aviso
-      history.replaceState({ ...(history.state && typeof history.state === 'object' ? history.state : {}), paso }, '', direccion());
+      history.replaceState({ ...(history.state && typeof history.state === 'object' ? history.state : {}), paso }, '', location.pathname);
     }
   }).catch(() => {
     $('[data-bajada]').textContent = 'No se pudieron cargar los grupos. Intente de nuevo más tarde.';
