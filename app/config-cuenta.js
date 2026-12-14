@@ -25,7 +25,9 @@
 /* Las cruzadas CURP ↔ nombre, apellidos y fecha (curp-nombre, curp-segundo-apellido, curp-fecha-dma) y el formato
    fecha-dma son del estándar desde la 1.1.0 y la 1.2.0: no hay nada que configurar. */
 // El acuse ya escribe la hora en 24 horas y en la zona de la Ciudad (estándar 1.4.2, P128): no hay nada que configurar.
-window.FORMKIT_CONFIG = {};
+/* Sin «frase» en el error de la contraseña (Liber, 14/12/2026): la única regla es el largo, y la ayuda ya dice qué se
+   puede usar. El texto del estándar recomienda «una frase larga». */
+window.FORMKIT_CONFIG = { mensajes: { fmtContrasenaMin: 'La contraseña necesita al menos {min} caracteres.' } };
 /* Nombre comparable con el registro anterior: mayúsculas, sin acentos ni signos. */
 const limpiaNombre = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
 /* Letras distintas entre dos textos (distancia de edición: cambiar, sobrar o faltar una letra cuenta 1) */
