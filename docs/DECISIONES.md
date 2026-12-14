@@ -449,6 +449,7 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-14 | **Cita de cotejo: un paso por documento**, como en «Revisar» (antes, todos juntos en «Documentos originales»). Si un original no es igual, la pregunta de si lo puede traer hoy va en «Resultado». Mismos campos: el esquema no cambia | Liber Saltijeral |
 | 2026-12-14 | **«Citas de cotejo»: «Ir a una fecha»** con el calendario, además de «Día anterior» y «Día siguiente» (que van al día con citas más cercano) | Liber Saltijeral |
 | 2026-12-14 | La ayuda de la fecha de la cita dice sólo «De lunes a viernes, dentro de los N días hábiles siguientes: del … al …» (sin «Día, mes y año») | Liber Saltijeral |
+| 2026-12-14 | **Cada cierre de paso dice qué correo sale, a qué dirección y qué dice.** Como el acuse de la solicitud: la pantalla de la persona dice «Te enviamos un correo con esto a …»; la del personal, «Se envió un correo con esto a [nombre] ([correo])» (o «a cada una de las N personas»). En la versión de prueba, «Ver el correo» muestra asunto y texto para revisarlo; en el definitivo se quita y queda el aviso. Las claves son las de la lista de correos de la plataforma (`app/correos.js`). Se proponen S8 (corrección recibida) y T4 (documento correcto recibido en la pausa del cotejo), y A9 suma «solicitud o acta corregida recibida» | Liber Saltijeral |
 
 ## Lineamientos
 

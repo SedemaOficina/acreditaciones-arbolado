@@ -2559,3 +2559,20 @@ sólo mostraba la lista de las que faltan.
 - De paso: la revisión del final (y «Lo que enviaste» del acuse) listaba los datos auxiliares con su nombre interno
   («anterior», «pedir_situacion»): el módulo de revisión del estándar no salta `data-auxiliar`. La página los quita
   (revisionConNombres) y una prueba lo vigila; conviene llevarlo al estándar.
+
+## 2026-12-14 · Bloque 142 · El correo de cada cierre de paso, en pantalla
+
+- Liber pidió (desde la captura del acuse de la solicitud) llevar a toda la plataforma lo que ya hacía el acuse de la 0.96:
+  que cada pantalla que cierra un paso diga que llega un correo, a qué dirección y qué dice, para revisarlo en pantalla
+  antes de que exista el servicio de correo.
+- `app/correos.js` (nuevo, `APD_CORREO.muestra`): el aviso («Te enviamos un correo con esto a …» en la pantalla de la
+  persona; «Se envió un correo con esto a …» en la del personal) y, plegado, «Ver el correo» con Para, Asunto, el texto
+  y el pie, más la nota de que en la versión de prueba no sale y su clave en la lista de correos.
+- Pantallas y correos: solicitud (S1; S8 al reenviar corregida), «Crea tu cuenta» (C6), cargar el documento correcto en la
+  pausa del cotejo (T4), reposición (A9: solicitud o acta corregida recibida), resultado del examen (G4), revisión documental
+  (S5, S2, S6, S7), cita de cotejo (T2 en cada caso; T3 si no era la persona), factura (F1, a cada persona que ampara),
+  grupo (G1 al confirmar y al agregar a un grupo confirmado; G2 al cambiar la hora del examen, al cancelar y en una baja),
+  entrega de la credencial (A1), acreditación (A8 al cancelar; A9 en cada paso de la reposición).
+- Fuera: «Mi perfil» (C3 y C4 piden confirmar con código, que la versión de prueba no tiene) y «Entrar» (C2, sin
+  restablecer contraseña en la versión de prueba); D1 a la Dirección sigue sin buzón (P79).
+- La lista de correos de la plataforma (documentos del Proyecto) pasa a 38 correos: S8 y T4 propuestos; A9 suma el paso.

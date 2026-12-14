@@ -28,8 +28,39 @@
   // «Inscrita»: el curso está en marcha, no terminado (auditoría 2026-10-18, D6)
   const ESTADO_SOLICITUD = { inscrita: ['Inscrita', 'marcha'], aprobada: ['Aprobada', 'ok'], acreditada: ['Acreditada', 'ok'], no_acreditada: ['No acreditada', 'error'], sin_derecho_examen: ['Sin derecho a examen', 'error'] };
 
+  /* El correo que sale con lo que se acaba de hacer (Liber, 14/12/2026; app/correos.js): G1 al confirmar el grupo (a cada
+     persona) o al agregar personas a un grupo confirmado (a las que entraron); G2 al cambiar la hora del examen (a cada
+     persona), al cancelar el grupo (a las que salieron) o a la persona que salió. */
+  function correoDelGrupo(hecho, datos, g) {
+    const lugar = $('[data-hecho]');
+    const ins = datos.inscripcion.filter((i) => i.grupo_id === g.id);
+    const personaDe = (i) => { const s = datos.solicitud.find((x) => x.id === i.solicitud_id); return s && APD_CORREO.de(datos.solicitante.find((p) => p.id === s.solicitante_id)); };
+    const activas = ins.filter((i) => i.activa).map(personaDe).filter(Boolean);
+    const c = APD.cursoDelGrupo(datos, g) || {};
+    const ultimo = APD.ultimoDia(datos, g);
+    const hora = (datos.parametro.find((x) => x.clave === 'curso_hora_entrada') || {}).valor;
+    const fechas = g.fecha_inicio ? `del ${APD.fechaLarga(g.fecha_inicio)} al ${APD.fechaLarga(ultimo)}` : '';
+    const examen = [APD.lugarExamen(datos), APD.horaExamen(datos, g) && `a las ${APD.horaExamen(datos, g)}`].filter(Boolean).join(', ');
+    const curso = `${APD.TIPOS[g.tipo_acreditacion]} · ${APD.MODALIDADES[g.modalidad].toLowerCase()}`;
+    const G1 = (a) => APD_CORREO.muestra(lugar, { clave: 'G1', para: 'personal', a, asunto: `Tu grupo del curso: ${fechas}`,
+      lineas: [`Curso de ${curso}. Grupo ${g.folio}.`,
+        APD_CORREO.vinetas([`Fechas: ${fechas}${hora ? `; hora de entrada, ${APD.hhmm(hora)}` : ''}.`, `Lugar del curso: ${APD.lugarCurso(datos)}.`, `Examen: el último día; ${examen}.`,
+          c.dias_minimos_asistencia ? `Asistencia mínima para presentar el examen: ${APD.plural(c.dias_minimos_asistencia, 'día', 'días')}.` : '']),
+        'El material de estudio está en «Mis trámites».'] });
+    if (hecho === 'confirmado') return G1(activas);
+    // Las que entraron al grupo confirmado: las últimas n inscripciones activas
+    const porFecha = (k) => (a, b) => String(a[k] || '').localeCompare(String(b[k] || ''));
+    if (hecho === 'agregadas' && g.estado === 'confirmado') return G1(ins.filter((i) => i.activa).sort(porFecha('inscrita_en')).slice(-(Number(params.get('n')) || 0)).map(personaDe).filter(Boolean));
+    const G2 = (a, asunto, lineas) => APD_CORREO.muestra(lugar, { clave: 'G2', para: 'personal', a, asunto, lineas: [`Curso de ${curso}. Grupo ${g.folio}.`, ...lineas] });
+    if (hecho === 'hora_examen') return G2(activas, 'Cambió la hora de tu examen', [`Tu examen será ${examen}.`]);
+    const fuera = ins.filter((i) => !i.activa).sort(porFecha('baja_en'));
+    if (hecho === 'cancelado') return G2(fuera.filter((i) => String(i.motivo_baja || '').startsWith('Grupo cancelado')).map(personaDe).filter(Boolean), 'Se canceló tu grupo del curso', ['La Secretaría canceló tu grupo.', 'Vuelves a la espera de grupo y conservas tu lugar por antigüedad. Te avisamos cuando tengas grupo nuevo.']);
+    if (['baja', 'baja_integracion'].includes(hecho)) return G2(fuera.slice(-1).map(personaDe).filter(Boolean), 'Saliste de tu grupo del curso', ['La Secretaría te dio de baja de tu grupo.', 'Vuelves a la espera de grupo y conservas tu lugar por antigüedad. Te avisamos cuando tengas grupo nuevo.']);
+    return null;
+  }
+
   /* Aviso de lo que se acaba de hacer (llega en la dirección desde la espera o tras guardar aquí) */
-  function avisoHecho() {
+  function avisoHecho(datos, g0) {
     const hecho = params.get('hecho');
     const n = Number(params.get('n')) || 0;
     // [tono, título, texto]: aviso con título e icono (propuesta «Avisos y confirmaciones», 2026-10-17)
@@ -59,6 +90,7 @@
     // Un texto con sus pasos ({ texto, pasos }) va como la secuencia «Qué sigue» (APD.sigueEn): FormKit.aviso no recibe
     // objetos y escribía «[object Object]» en «Grupo creado» y «El grupo dejó de estar confirmado»
     APD.pintaAviso($('[data-hecho]'), tono, titulo, texto && typeof texto === 'object' ? APD.sigueEn(texto) : texto, true);
+    correoDelGrupo(hecho, datos, g0);
     // Que recargar la página no repita el aviso
     params.delete('hecho'); params.delete('n'); params.delete('no');
     history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
@@ -109,7 +141,7 @@
       for (const n of $('[data-bajada]').closest('section').children) if (!n.classList.contains('grupo-cabeza-cupo')) n.hidden = true;
       return;
     }
-    avisoHecho();
+    avisoHecho(datos, g0);
     const x = P.grupo(datos, g0);
     const { g, c } = x;
     const deAhora = (d) => d.grupo.find((y) => y.id === g.id);

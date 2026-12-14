@@ -18,8 +18,33 @@
   const MOTIVO = { perdida: 'Pérdida', robo: 'Robo' };
   const ORIGEN = { sistema: 'Emitida en este sistema', kobo: 'Registro anterior de la Secretaría (Kobo)', papel: 'Registro anterior de la Secretaría (papel)' };
 
+  /* El correo que sale con lo que se acaba de hacer (Liber, 14/12/2026; app/correos.js): A8 al cancelar la acreditación;
+     A9 en cada paso de la reposición (acta con observaciones, acta aceptada, credencial repuesta) */
+  function correoDeLaAcreditacion(hecho, datos, a) {
+    const p = datos.solicitante.find((x) => x.id === a.solicitante_id);
+    const lugar = $('[data-hecho]');
+    const tipo = APD.TIPOS[a.tipo_acreditacion].toLowerCase();
+    if (hecho === 'cancelada') {
+      APD_CORREO.muestra(lugar, { clave: 'A8', para: 'personal', a: APD_CORREO.de(p), asunto: `Tu acreditación ${a.numero} fue cancelada`,
+        lineas: [`Tu acreditación de ${tipo} ${a.numero} quedó cancelada desde el ${APD.fechaLarga(a.cancelada_en || APD.hoy(datos))}.`,
+          `Motivo: ${a.cancelacion_motivo || ''}`, `Fundamento: ${a.cancelacion_fundamento || ''}`,
+          'Desde hoy no puedes ejercerla. Si tenías una renovación o una reposición en trámite, también se cancelaron.',
+          el('p', { class: 'pendiente', texto: 'Pendiente (P120): la forma de notificación la fija la Dirección Jurídica.' })] });
+      return;
+    }
+    const r = APD.reposicionesDe(datos, a)[0] || {};
+    const A9 = {
+      con_observaciones: [`Corrige el acta de tu reposición · ${a.numero}`, ['Tu acta tiene observaciones:', el('blockquote', { class: 'correo-cita', texto: r.observacion || '' }), 'Carga el acta corregida desde «Mis trámites».']],
+      acta_aceptada: [`Tu reposición sigue: paga y recoge tu credencial · ${a.numero}`, ['La Secretaría aceptó tu acta.',
+        `Paga la cuota de reposición${r.pago_monto != null ? `: ${APD.moneda(r.pago_monto)}` : ''} y recoge tu credencial en la oficina del ${APD.sede(datos).nombre}.`]],
+      repuesta: [`Tu credencial ${a.numero} fue repuesta`, [`Recibiste tu credencial repuesta: conserva el número ${a.numero} y la vigencia hasta el ${APD.fechaLarga(a.vence_en)}.`]]
+    }[hecho];
+    if (!A9) return;
+    APD_CORREO.muestra(lugar, { clave: 'A9', para: 'personal', a: APD_CORREO.de(p), asunto: A9[0], lineas: [`Acreditación de ${tipo} ${a.numero}.`, ...A9[1]] });
+  }
+
   /* Aviso de lo que se acaba de hacer (llega en la dirección tras guardar aquí) */
-  function avisoHecho() {
+  function avisoHecho(datos, a) {
     const textos = {
       cancelada: ['info', 'Acreditación cancelada', '«Verificar» ya la muestra como «Cancelada», sin el motivo. La persona la ve cancelada en «Mis trámites», con el motivo y el fundamento.'],
       acta_aceptada: ['ok', 'Acta aceptada', 'La persona ve en «Mis trámites» cuánto pagar y dónde recoger su credencial.'],
@@ -29,6 +54,7 @@
     const t = textos[params.get('hecho')];
     if (!t) return;
     APD.pintaAviso($('[data-hecho]'), t[0], t[1], t[2], true);
+    correoDeLaAcreditacion(params.get('hecho'), datos, a);
     params.delete('hecho');
     history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
   }
@@ -56,7 +82,7 @@
     $('[data-volver]').href = `acreditaciones.html${perfil !== 'revision_cotejo' ? `?perfil=${perfil}` : ''}`;
     const a = deAhora(datos);
     if (!a) { $('[data-bajada]').textContent = APD.pareceClave(numero) ? `No se encontró la acreditación ${numero}. Vuelva a «Acreditaciones».` : 'El enlace no trae un número de acreditación válido. Vuelva a «Acreditaciones».'; return; }
-    avisoHecho();
+    avisoHecho(datos, a);
     const p = datos.solicitante.find((x) => x.id === a.solicitante_id) || {};
     const sit = APD.situacion(datos, a);
     document.title = `${a.numero} · Personal · Acreditaciones de arbolado urbano`;
