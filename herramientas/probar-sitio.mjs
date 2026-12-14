@@ -4303,7 +4303,12 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
       await page.click('#paso-curso [data-accion="siguiente"]');
       await page.waitForSelector('#paso-curso .resumen-errores');
     }
-    else if (estado === 'visor') { await page.click('[data-ver="comprobante_estudios"]'); await page.waitForSelector('.visor-lienzo'); }
+    else if (estado === 'visor') {
+      // En computadora el botón «Ver documento» va oculto (14/12/2026): el visor sigue al paso; en teléfono se pulsa
+      const b = page.locator('[data-ver="comprobante_estudios"]').first();
+      if (await b.isVisible()) await b.click(); else await b.evaluate((x) => x.click());
+      await page.waitForSelector('.visor-lienzo');
+    }
     else if (estado === 'cita futura') await page.waitForSelector('[data-futura]:not([hidden])');
     else if (estado === 'diálogo de cancelación' || estado === 'cancelación con errores') {
       await page.click('button:has-text("Cancelar acreditación")');
