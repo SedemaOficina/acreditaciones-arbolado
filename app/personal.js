@@ -657,6 +657,20 @@
     return mq;
   }
 
+  /* La persona arriba de los pasos (pedido de Liber del 14/12/2026, «Revisar una solicitud» y «Cita de cotejo»): desde
+     1280 px, con la barra de pasos vertical, la fotografía, el nombre, la CURP y la adscripción van en la columna de los
+     pasos, arriba de «Paso 1 de N», y ya no en la franja (app/apd.css). Es una copia de lo que la franja muestra entre 1024
+     y 1279 px; sólo se ve una de las dos. La fotografía llega después (archivo de prueba): se copia cuando aparece. */
+  function personaLateral(foto, quien) {
+    const barra = document.querySelector('[data-con-formulario]');
+    if (!foto || !quien || !barra) return null;
+    const copiaFoto = foto.cloneNode(true);
+    const lado = el('div', { class: 'persona-lateral' }, [copiaFoto, quien.cloneNode(true)]);
+    new MutationObserver(() => copiaFoto.replaceChildren(...[...foto.childNodes].map((n) => n.cloneNode(true)))).observe(foto, { childList: true });
+    barra.prepend(lado);
+    return lado;
+  }
+
   /* Concentrado de asistencia del grupo (pedido de Liber, 2026-10-18): una fila por persona y una columna por día, con
      los días asistidos y si conserva el derecho a examen. La captura sigue siendo por día («Asistencia»); esto es la
      vista de conjunto, en la ficha del grupo (en curso o concluido). El último día es el del examen:
@@ -732,5 +746,5 @@
     delDia, motivoDiaCita, vigilaDiaCita,
     diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
-    retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio };
+    retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral };
 }(window));
