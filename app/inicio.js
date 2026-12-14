@@ -46,17 +46,17 @@
     caja.replaceChildren(...bloques);
   }
 
-  /* Con la sesión abierta (B12): en lugar de «Crea tu cuenta» y «Entra», «Mis trámites» */
+  /* Con la sesión abierta (B12): en lugar del bloque para entrar o crear la cuenta, «Mis trámites» (entrada única, 14/12/2026) */
   function conSesion(datos) {
     const p = APD.personaDeSesion(datos);
-    const cuenta = document.querySelector('.menu-inicio a[href="cuenta.html"]');
-    const entrar = document.querySelector('.menu-inicio a[href="entrar.html"]');
-    if (!p || !cuenta || !entrar) return;
-    cuenta.replaceWith(el('a', { class: 'menu-opcion', href: 'tramites.html' }, [
+    const entrada = document.querySelector('[data-entrada]');
+    const menu = document.querySelector('.menu-inicio');
+    if (!p || !entrada || !menu) return;
+    entrada.hidden = true;
+    menu.prepend(el('a', { class: 'menu-opcion', href: 'tramites.html' }, [
       el('span', { class: 'menu-opcion-titulo', texto: 'Mis trámites' }),
       el('span', { class: 'menu-opcion-texto', texto: `Entraste como ${APD.nombreCompleto(p)}. Consulta en qué va tu trámite o inicia uno.` })
     ]));
-    entrar.remove();
   }
 
   APD.cargar().then((datos) => { conSesion(datos); pinta(datos); }).catch(() => {

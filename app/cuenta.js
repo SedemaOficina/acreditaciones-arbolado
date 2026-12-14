@@ -122,7 +122,17 @@
     return APD.el('button', { type: 'button', class: 'btn-enlace', 'data-editar': campo }, ['Cambiar', APD.el('span', { class: 'solo-lector', texto: `: ${que}` })]);
   }
   function dato(que, texto, campo) {
-    return [que, APD.el('span', { class: 'resumen-cuenta-valor' }, [APD.el('span', { texto: texto || 'Sin escribir' }), cambiar(campo, que)])];
+    const valor = texto instanceof Node ? texto : APD.el('span', { texto: texto || 'Sin escribir' });
+    return [que, APD.el('span', { class: 'resumen-cuenta-valor' }, [valor, cambiar(campo, que)])];
+  }
+  /* La fotografía se ve en el resumen (Liber, 14/12/2026): la misma vista previa del módulo de archivos */
+  function fotoResumen(li) {
+    const vista = li.querySelector('img.arch-vista');
+    if (!vista) return 'Lista';
+    return APD.el('span', { class: 'resumen-cuenta-foto' }, [
+      APD.el('img', { src: vista.src, alt: 'Tu fotografía', width: '96', height: '96' }),
+      APD.el('span', { class: 'solo-lector', texto: 'Lista' })
+    ]);
   }
   function pintaResumen() {
     if (form.dataset.formkit !== 'listo') { setTimeout(pintaResumen, 0); return; } // al recuperar el borrador durante el arranque
@@ -133,7 +143,7 @@
       dato('Fecha de nacimiento', valor('fecha_nacimiento'), 'curp'),
       dato('Correo electrónico', valor('correo'), 'correo'),
       dato('Teléfono', valor('telefono'), 'telefono'),
-      dato('Fotografía', foto ? 'Lista' : '', 'foto'),
+      dato('Fotografía', foto ? fotoResumen(foto) : '', 'foto'),
       dato('Contraseña', valor('contrasena') ? 'Ya la escribiste (no se muestra)' : '', 'contrasena')
     ]));
   }
