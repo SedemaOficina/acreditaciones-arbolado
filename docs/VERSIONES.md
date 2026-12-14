@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.89 | 13/12/26, 7:25 p.m. | Merge pull request #54: «Debe coincidir» sin romper P134 |
 | 0.88 | 13/12/26, 6:53 p.m. | Merge pull request #52: un solo acomodo para verificar a la persona |
 | 0.87 | 13/12/26, 4:15 p.m. | Merge pull request #51: cita sólo con originales; dictaminador reutiliza documentos de poda (P224) |
 | 0.86 | 13/12/26, 3:43 p.m. | Merge pull request #47: facturación, bloque 3 (perfil Facturación y credencial repuesta con XML) |
