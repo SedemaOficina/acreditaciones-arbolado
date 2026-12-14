@@ -245,8 +245,8 @@
       const nombre = d.nombre_archivo || APD.nombreDeArchivo((req[k] && req[k].nombre_archivo) || k.toUpperCase(), p, d.nombre_original);
       // Un archivo cargado en este navegador (versión de prueba) se ve tal cual; si no, el PDF ficticio del requisito
       archivos[k] = d.blob
-        ? { url: URL.createObjectURL(d.blob), tipo: d.blob.type, titulo: req[k] ? req[k].nombre : k, archivo: nombre, nota: 'Versión de prueba: es el archivo que se cargó en este navegador.' }
-        : { url: `datos/documentos/${k}.pdf`, titulo: req[k] ? req[k].nombre : k, archivo: nombre, nota: 'Versión de prueba: documento ficticio, el mismo para todas las solicitudes con este requisito.' };
+        ? { url: URL.createObjectURL(d.blob), tipo: d.blob.type, titulo: req[k] ? req[k].nombre : k, archivo: nombre }
+        : { url: `datos/documentos/${k}.pdf`, titulo: req[k] ? req[k].nombre : k, archivo: nombre };
       const peso = d.tamano_bytes >= 1048576 ? `${(d.tamano_bytes / 1048576).toFixed(1)}\u00a0MB` : `${Math.round(d.tamano_bytes / 1024)}\u00a0KB`;
       $('[data-doc-archivo]', art).replaceChildren(...[
         // En computadora el nombre y el peso del archivo ya los dice el visor, al lado: no se repiten (como en la cita de cotejo)
@@ -456,13 +456,11 @@
 
     /* ----- Los pasos (decisión de Liber del 24/10/2026) -----
        Antes de iniciar el formulario: ya se quitaron los pasos que no aplican (perfil y documentos que no trae). El
-       primer paso no lleva «Atrás» y lleva la nota de obligatorias (D33); el último documento lleva a «Resultado». */
+       primer paso no lleva «Atrás» (la nota de obligatorias de D33 se quitó el 14/12/2026: basta el asterisco); el último documento lleva a «Resultado». */
     const pasosDom = () => $$('[data-paso]', form);
     const primerPaso = pasosDom()[0];
     const atrasPrimero = $('[data-accion="atras"]', primerPaso);
     if (atrasPrimero) atrasPrimero.remove();
-    const leyenda = $('[data-leyenda]', primerPaso);
-    if (leyenda) leyenda.hidden = false;
     const pasosDoc = $$('[data-paso-doc]', form);
     if (pasosDoc.length) $('[data-accion="siguiente"]', pasosDoc[pasosDoc.length - 1]).textContent = 'Ver el resultado';
     const iResultado = pasosDom().findIndex((x) => x.dataset.titulo === 'Resultado');

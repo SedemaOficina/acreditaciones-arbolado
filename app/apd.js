@@ -21,8 +21,9 @@
      ve el personal cuando el de la persona le habla a ella («Acude a tu cita»). */
   const ESTADOS = {
     borrador: { texto: 'Borrador', tono: 'pend', sigue: 'Termina de cargar tus documentos y envía tu solicitud.' },
-    // Qué sigue mientras se revisa (auditoría 2026-10-18, D12): la revisión, su resultado y dónde se ve; el plazo es P02
-    enviada: { texto: 'En revisión documental', tono: 'marcha', sigue: { texto: 'La Secretaría revisa que tus documentos estén completos y correctos.', pasos: ['La Secretaría revisa tus documentos.', 'Si algo falta, te indica qué corregir; si todo está completo, te asigna una cita de cotejo.', 'Lo ves aquí, en «Mis trámites».'] } },
+    // Qué sigue mientras se revisa (auditoría 2026-10-18, D12; Liber, 14/12/2026: sin repetir «la Secretaría» y el aviso
+    // de qué corregir, por correo electrónico): la revisión y su resultado; tramites.js pone el plazo (P02) en el paso 1
+    enviada: { texto: 'En revisión documental', tono: 'marcha', sigue: { pasos: ['La Secretaría revisa que tus documentos estén completos y correctos.', 'Si algo falta, te indica por correo electrónico qué corregir.', 'Si todo está completo, te asigna una cita de cotejo.'] } },
     // Hay un plazo para corregir (P02: lo fija la Dirección); mientras no esté, se dice que existe (auditoría integral, alta 10)
     con_observaciones: { texto: 'Corrige y reenvía', personal: 'Con observaciones', tono: 'pend', sigue: { texto: 'Hay un plazo para corregir: si no reenvías tu solicitud a tiempo, se cierra.', pasos: ['Corrige lo que se indica arriba.', 'Vuelve a enviar tu solicitud.', 'La Secretaría la revisa otra vez.'] } },
     validada_en_linea: { texto: 'Acude a tu cita', personal: 'Cita asignada', tono: 'pend', sigue: { pasos: ['Lleva los originales de tus documentos, sin copias.', 'Paga los derechos e imprime tu comprobante de pago.', 'Acude a tu cita con tus documentos, tu comprobante y tu identificación oficial.'] } },
