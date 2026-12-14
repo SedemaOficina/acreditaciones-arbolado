@@ -882,7 +882,7 @@ const MATERIALES = [
     ] }
 ];
 en('2026-11-26', '09:30');
-como(MATERIAL, 'personal');
+como(MATERIAL, 'personal', 'capacitacion');
 for (const m of MATERIALES) {
   emitir(`INSERT INTO apd.material_estudio (clave, titulo, descripcion, edicion, tipo_acreditacion, temas, orden, publicado,
     archivo_clave, nombre_archivo, tipo_mime, tamano_bytes, sha256, paginas)

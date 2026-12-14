@@ -2576,3 +2576,19 @@ sólo mostraba la lista de las que faltan.
 - Fuera: «Mi perfil» (C3 y C4 piden confirmar con código, que la versión de prueba no tiene) y «Entrar» (C2, sin
   restablecer contraseña en la versión de prueba); D1 a la Dirección sigue sin buzón (P79).
 - La lista de correos de la plataforma (documentos del Proyecto) pasa a 38 correos: S8 y T4 propuestos; A9 suma el paso.
+## 2026-12-14 · Bloque 143 · Menú del personal por perfil
+
+- Liber pidió revisar el menú del personal: con «revisión y cotejo» veía «Grupos» y «Material de estudio» y creía que no le
+  tocaban. Se comparó el menú (personal.js, pintaSesion) con las reglas por perfil de la base y la matriz del Mapa.
+- Fichas: el material de estudio pasa a Capacitación y administración (parámetro nuevo `perfiles_material`, nivel C; la
+  base rechaza a otro perfil con `material_de_capacitacion`); los grupos los sigue armando revisión y cotejo (P92).
+- Error encontrado: «Revisión documental», «Citas de cotejo», «Grupos», «Material de estudio», «Revisar» y «Cotejo» no
+  leían `?perfil=` y sus enlaces no lo llevaban, así que la administración se volvía «revisión y cotejo» al seguir su menú.
+  pintaSesion toma ahora el perfil de la prueba cuando la pantalla no lo da, y cada enlace del menú lo conserva. La
+  administración gana «Grupos por asignar y confirmar» (ya asignaba instructor).
+- «Material de estudio» del personal entra con Capacitación (su predeterminado) y, con un perfil que no sube material, dice
+  a quién le toca sin ofrecer cambios. Menú de pruebas: la pantalla pasa al grupo «Instructores y Capacitación».
+- Pruebas: SOLO=menu (cada perfil, su menú, y cada enlace conserva perfil y menú, a 390 y 1280 px); base, 3 casos nuevos
+  del material y los existentes con perfil de Capacitación.
+- Queda: las acciones de la administración en «Revisar», «Cotejo» y «Grupos» se registran todavía a nombre de la revisora
+  ficticia (sólo en la prueba; en el SIA el usuario lo da el acceso).

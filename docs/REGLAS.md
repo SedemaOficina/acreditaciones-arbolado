@@ -199,7 +199,8 @@ calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación regis
   verse clara: el día del examen, quien lo aplica la usa para confirmar que es la persona y tomarle asistencia
   (decisión 2026-10-17).
 - **Material de estudio** (`apd.material_estudio`, decisión 2026-10-18): lo carga y lo cambia sólo el personal
-  (`carga_de_personal`); sólo PDF, hasta 30 MB (parámetro `tamano_maximo_material_bytes`); una carga vigente por documento
+  (`carga_de_personal`) con un perfil del parámetro `perfiles_material`: capacitación y administración
+  (`material_de_capacitacion`; decisión de Liber del 14/12/2026, revisión y cotejo ya no lo sube); sólo PDF, hasta 30 MB (parámetro `tamano_maximo_material_bytes`); una carga vigente por documento
   (`material_estudio_vigente_uk`); el archivo cargado no se modifica (`documento_inmutable`); reemplazar no borra el
   archivo anterior y conserva si estaba publicado; el público lo ve en `apd.material_publico` (sólo lo publicado y
   vigente).

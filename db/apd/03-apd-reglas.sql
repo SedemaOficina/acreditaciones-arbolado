@@ -2698,6 +2698,13 @@ CREATE TRIGGER examen_aplicar AFTER INSERT ON apd.examen
 -- Decisión 2026-10-18 (Liber): los documentos para preparar el examen (la norma ambiental, la Ley Ambiental y el
 -- manual de poda) los sube el personal; publicados, los ve cualquiera, sin cuenta. Sólo PDF. Una carga nueva del
 -- mismo documento sustituye a la anterior sin borrarla y conserva si estaba publicado.
+-- Del personal, sólo los perfiles del parámetro perfiles_material: Capacitación y administración (decisión de Liber del
+-- 14/12/2026; revisión y cotejo ya no lo sube).
+
+CREATE FUNCTION apd.sube_material() RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_material'), ' ', ''), ','))
+$$;
+COMMENT ON FUNCTION apd.sube_material() IS 'El perfil de quien escribe está en perfiles_material (capacitación o administración): sube y publica el material de estudio.';
 
 CREATE FUNCTION apd.material_alta() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
@@ -2705,6 +2712,9 @@ DECLARE
 BEGIN
   IF apd.contexto('usuario_tipo') <> 'personal' THEN
     PERFORM apd.error('carga_de_personal', 'El material de estudio lo carga el personal de la Secretaría');
+  END IF;
+  IF NOT apd.sube_material() THEN
+    PERFORM apd.error('material_de_capacitacion', 'El material de estudio lo suben Capacitación y administración');
   END IF;
   IF NEW.tipo_mime <> 'application/pdf' THEN
     PERFORM apd.error('formato_no_admitido', 'El material de estudio se carga en PDF');
@@ -2752,6 +2762,9 @@ BEGIN
     END IF;
     IF apd.contexto('usuario_tipo') <> 'personal' THEN
       PERFORM apd.error('carga_de_personal', 'El material de estudio lo cambia el personal de la Secretaría');
+    END IF;
+    IF NOT apd.sube_material() THEN
+      PERFORM apd.error('material_de_capacitacion', 'El material de estudio lo cambian Capacitación y administración');
     END IF;
     NEW.actualizado_en := apd.ahora();
     NEW.actualizado_por := apd.contexto('usuario');

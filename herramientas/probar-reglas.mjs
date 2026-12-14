@@ -1082,9 +1082,15 @@ const casos = [
   ['Una persona solicitante no sube material de estudio', { codigo: 'carga_de_personal' }, null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      ${MATERIAL_NUEVO('prueba_material')}`],
-  ['El material de estudio sólo se carga en PDF', { codigo: 'formato_no_admitido' }, null, MATERIAL_NUEVO('prueba_material', 'image/jpeg')],
-  ['El material de estudio no pasa del máximo de 30 MB', { codigo: 'archivo_grande' }, null, MATERIAL_NUEVO('prueba_material', 'application/pdf', 40000000)],
+  // Lo suben Capacitación y administración (perfiles_material; decisión de Liber del 14/12/2026)
+  ['Revisión y cotejo no sube material de estudio', { codigo: 'material_de_capacitacion' }, null, `${PERFIL('revision_cotejo')} ${MATERIAL_NUEVO('prueba_material')}`],
+  ['Sin perfil del parámetro tampoco se publica u oculta el material', { codigo: 'material_de_capacitacion' }, null, `${PERFIL('directivo')}
+     UPDATE apd.material_estudio SET publicado = false WHERE clave = 'ley_ambiental' AND vigente;`],
+  ['La administración sube material de estudio', 'ok', null, `${PERFIL('administracion')} ${MATERIAL_NUEVO('prueba_material')}`],
+  ['El material de estudio sólo se carga en PDF', { codigo: 'formato_no_admitido' }, null, `${PERFIL('capacitacion')} ${MATERIAL_NUEVO('prueba_material', 'image/jpeg')}`],
+  ['El material de estudio no pasa del máximo de 30 MB', { codigo: 'archivo_grande' }, null, `${PERFIL('capacitacion')} ${MATERIAL_NUEVO('prueba_material', 'application/pdf', 40000000)}`],
   ['Reemplazar el archivo deja la carga anterior sin borrar y conserva la publicación', 'ok', null, `
+     ${PERFIL('capacitacion')}
      ${MATERIAL_NUEVO('norma_poda')}
      DO $$ BEGIN
        ASSERT (SELECT count(*) FROM apd.material_estudio WHERE clave = 'norma_poda') = 2;
@@ -1098,6 +1104,7 @@ const casos = [
      SELECT set_config('apd.usuario_tipo', 'personal', true);
      UPDATE apd.material_estudio SET sha256 = repeat('e', 64) WHERE clave = 'manual_poda' AND vigente;`, 'admin'],
   ['Ocultar un documento lo quita de la página pública y deja constancia', 'ok', null, `
+     ${PERFIL('capacitacion')}
      UPDATE apd.material_estudio SET publicado = false WHERE clave = 'ley_ambiental' AND vigente;
      DO $$ BEGIN
        ASSERT NOT EXISTS (SELECT 1 FROM apd.material_publico WHERE clave = 'ley_ambiental');

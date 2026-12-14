@@ -450,6 +450,9 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-14 | **«Citas de cotejo»: «Ir a una fecha»** con el calendario, además de «Día anterior» y «Día siguiente» (que van al día con citas más cercano) | Liber Saltijeral |
 | 2026-12-14 | La ayuda de la fecha de la cita dice sólo «De lunes a viernes, dentro de los N días hábiles siguientes: del … al …» (sin «Día, mes y año») | Liber Saltijeral |
 | 2026-12-14 | **Cada cierre de paso dice qué correo sale, a qué dirección y qué dice.** Como el acuse de la solicitud: la pantalla de la persona dice «Te enviamos un correo con esto a …»; la del personal, «Se envió un correo con esto a [nombre] ([correo])» (o «a cada una de las N personas»). En la versión de prueba, «Ver el correo» muestra asunto y texto para revisarlo; en el definitivo se quita y queda el aviso. Las claves son las de la lista de correos de la plataforma (`app/correos.js`). Se proponen S8 (corrección recibida) y T4 (documento correcto recibido en la pausa del cotejo), y A9 suma «solicitud o acta corregida recibida» | Liber Saltijeral |
+| 2026-12-14 | **El material de estudio lo suben y publican Capacitación y administración**, ya no revisión y cotejo (parámetro `perfiles_material`, nivel C; la base responde `material_de_capacitacion`). Cierra en esto el punto (2) de P136: el banco de práctica sigue abierto | Liber Saltijeral (ficha) |
+| 2026-12-14 | **Los grupos los sigue armando revisión y cotejo** (P92, 23/10/2026); Capacitación asigna instructor y confirma. Se confirmó al revisar el menú del personal | Liber Saltijeral (ficha) |
+| 2026-12-14 | **Menú del personal por perfil:** cada enlace conserva el perfil de la prueba (la administración ya no se volvía «revisión y cotejo» al seguir su menú) y la administración tiene «Grupos por asignar y confirmar», porque asigna instructor (`perfiles_asignan_instructor`) | Liber Saltijeral (pidió revisarlo) |
 
 ## Lineamientos
 
