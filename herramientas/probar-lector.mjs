@@ -196,8 +196,11 @@ if (iSitio > 0) {
     await page.check('input[name="se_presento"][value="si"]', { force: true });
     await page.check('input[name="identidad"][value="misma"]', { force: true });
     await sig();
-    for (const k of await page.$$eval('article.doc-revision', (a) => a.filter((x) => x.offsetParent !== null).map((x) => x.dataset.doc))) await page.check(`input[name="coincide_${k}"][value="si"]`, { force: true });
-    await sig();
+    // Un paso por documento (14/12/2026): se coteja cada uno y se pasa al siguiente
+    for (const k of await page.$$eval('#formulario [data-paso-doc]', (l) => l.map((x) => x.dataset.pasoDoc))) {
+      await page.check(`input[name="coincide_${k}"][value="si"]`, { force: true });
+      await sig();
+    }
     await page.check('input[name="pago"][value="si"]', { force: true });
     await sig();
     await page.click('#formulario [data-accion="enviar"]');
