@@ -13,9 +13,9 @@
        bandeja, decisión D5 del 13/12/2026; después pasa a «En espera de grupo») y se abre el expediente de la
        persona (si es su primer trámite).
    Por pasos (decisión de Liber del 24/10/2026; módulo «pasos» del Estándar 1.5.1): «¿Es la persona?» (llegada e
-   identidad), «Documentos originales», «Pago» y «Resultado», con el resumen antes de registrar. Si no se
-   presentó o no es la persona, de «¿Es la persona?» se pasa a «Resultado»; si un documento no es igual, de «Documentos
-   originales» también. Al retomar una pausa no hay primer paso. Una sola acción para registrar, en «Resultado», cuyo
+   identidad), un paso por cada documento original, «Pago» y «Resultado», con el resumen antes de registrar. Si no se
+   presentó o no es la persona, de «¿Es la persona?» se pasa a «Resultado»; si un documento no es igual, del último
+   documento también. Al retomar una pausa no hay primer paso. Una sola acción para registrar, en «Resultado», cuyo
    texto cambia con el resultado. Cerrar la solicitud o no atender a la persona piden confirmación.
 
    Campos auxiliares que calcula la página (y el servidor por su cuenta, con apd.cita y los documentos):
@@ -136,12 +136,15 @@
       $('[data-bajada]').after(APD.lineaDatos([el('strong', { class: 'mono', texto: s.folio }), `cita del ${fechaCorta(s.cita_en, { hora: true })}`], 'franja-caso'));
       const pares = APD.adscripcionPares(datos, s, 'Adscripción');
       for (const par of $$('.datos-par', ficha)) if (['Persona', 'CURP'].includes($('.datos-etq', par).textContent)) par.setAttribute('data-en-franja', '');
-      conFoto.firstElementChild.after(el('div', { class: 'franja-quien' }, [
+      const quien = el('div', { class: 'franja-quien' }, [
         el('p', { class: 'franja-nombre', texto: nombre }),
         // CURP y adscripción, cada una en su renglón (en la franja angosta no caben en uno)
         el('p', { class: 'franja-dato mono', texto: p.curp }),
         pares.length ? el('p', { class: 'franja-dato', texto: pares[pares.length - 1][1] }) : null
-      ].filter(Boolean)));
+      ].filter(Boolean));
+      conFoto.firstElementChild.after(quien);
+      // Desde 1280 px la persona va arriba de los pasos (pedido de Liber del 14/12/2026)
+      P.personaLateral(conFoto.firstElementChild, quien);
       const panel = el('div', { class: 'franja-datos-panel' });
       const datosPersona = el('details', { class: 'plegable franja-datos' }, [el('summary', { class: 'plegable-titulo', texto: 'Datos de la persona' }), panel]);
       $('[data-cabeza]').append(datosPersona);
@@ -246,7 +249,6 @@
     if (retoma) {
       const ya = docs.map((d) => d.requisito).filter((k) => !pausa.docs.includes(k)).map((k) => req[k].nombre);
       if (ya.length) { $('[data-ya-coincidieron]').textContent = `Ya coincidieron en la cita: ${lista(ya)}.`; $('[data-ya-coincidieron]').hidden = false; }
-      $('[data-docs-titulo]').textContent = '¿Los originales que no coincidieron ya son iguales?';
       // La persona ya está y su identidad ya se comprobó: no hay paso «¿Es la persona?»
       $('[data-paso-persona]').remove();
     }
@@ -325,28 +327,34 @@
       const resumen = faltan.length && ['', 'terminado', 'otra_cita'].includes(resultado) ? `Falta indicar ${lista(faltan)}.` : TEXTOS[resultado] || '';
       if ($('[data-resumen]').textContent !== resumen) $('[data-resumen]').textContent = resumen;
       // Lo de cada paso, antes de registrar
-      const iguales = coinciden.filter((x) => x === 'si').length;
       const filas = [
         retoma ? null : ['¿Es la persona?', presente === 'no' ? 'No se presentó' : ident === 'misma' ? 'Sí es la persona' : ident === 'no_es' ? 'No es la persona' : 'Por revisar', presente === 'no' || ident === 'no_es' ? 'cerrado' : ident === 'misma' ? 'ok' : 'pend'],
-        conDocs ? ['Documentos originales', sinCotejar ? `${iguales + noCoinciden} de ${aCotejar.length} cotejados` : noCoinciden ? (noCoinciden === 1 ? '1 no es igual' : `${noCoinciden} no son iguales`) : 'Todos son iguales', !sinCotejar && !noCoinciden ? 'ok' : 'pend'] : null,
+        // Cada documento con lo elegido y, si no es igual, lo que se le dirá (como en «Revisar», pedido de Liber del 14/12/2026)
+        ...(conDocs ? aCotejar.map((k) => {
+          const v = elegido(`coincide_${k}`);
+          const dif = v === 'no' ? (document.getElementById(`diferencia_${k}`) || {}).value || '' : '';
+          return [req[k] ? req[k].nombre : k, v === 'si' ? 'Es igual' : v === 'no' ? 'No es igual' : 'Por cotejar', v === 'si' ? 'ok' : 'pend', dif];
+        }) : []),
         conDocs && !noCoinciden ? ['Pago', elegido('pago') === 'si' ? 'El pago está bien' : elegido('pago') === 'no' ? 'No trae el pago o no coincide' : 'Por revisar', elegido('pago') === 'si' ? 'ok' : 'pend'] : null
       ].filter(Boolean);
       const firma = JSON.stringify(filas);
       const ul = $('[data-resumen-lista]');
       if (ul.dataset.firma !== firma) { // sin cambios no se vuelve a escribir
         ul.dataset.firma = firma;
-        ul.replaceChildren(...filas.map(([que, como, tono]) => el('li', { class: 'resumen-pasos-fila' }, [el('span', { class: 'resumen-pasos-nombre', texto: que }), APD.estado(como, tono)])));
+        ul.replaceChildren(...filas.map(([que, como, tono, dif]) => el('li', { class: 'resumen-pasos-fila' }, [el('span', { class: 'resumen-pasos-nombre', texto: que }), APD.estado(como, tono),
+          dif ? el('span', { class: 'resumen-pasos-detalle' }, [el('strong', { texto: 'Le diremos: ' }), document.createTextNode(dif)]) : null].filter(Boolean))));
       }
       // Los pasos que no hacen falta lo dicen (si se abren desde la barra)
       const sinAtender = presente === 'no' || ident === 'no_es';
-      $('[data-docs-no-hace-falta]').hidden = !sinAtender;
+      for (const n of $$('[data-docs-no-hace-falta]', form)) n.hidden = !sinAtender;
       $('[data-pago-no-hace-falta]').hidden = !(sinAtender || noCoinciden);
       $('[data-pago-no-hace-falta-texto]').textContent = sinAtender ? 'No hace falta ver el pago: la cita no se atiende.'
         : 'No hace falta ver el pago todavía: un documento no es igual. El pago se ve cuando todos lo sean.';
       // El botón de cada paso dice a dónde lleva
       const sigPersona = $('[data-paso-persona] [data-accion="siguiente"]', form);
       if (sigPersona) sigPersona.textContent = sinAtender ? 'Ver el resultado' : 'Cotejar los documentos';
-      const sigDocs = $('[data-paso][data-titulo="Documentos originales"] [data-accion="siguiente"]', form);
+      const pasosDocs = $$('[data-paso-doc]', form);
+      const sigDocs = pasosDocs.length ? $('[data-accion="siguiente"]', pasosDocs[pasosDocs.length - 1]) : null;
       if (sigDocs) sigDocs.textContent = noCoinciden ? 'Ver el resultado' : 'Ver el pago';
       // Sin nada que cotejar (no se presentó o no es la persona), el visor no sigue mostrando un documento (D32)
       if ((presente === 'no' || ident === 'no_es') && hayVisor()) {
@@ -379,7 +387,7 @@
       for (const a of $$('[data-doc]', form)) {
         const viendo = a.dataset.doc === k;
         a.toggleAttribute('data-viendo', viendo);
-        const b = $('[data-ver]', a);
+        const b = $('.doc-ver [data-ver]', a);
         if (b) { b.toggleAttribute('aria-current', viendo); b.firstChild.textContent = viendo ? 'En el visor' : 'Ver lo que cargó'; }
       }
       FormKit.visor.abre(archivos[k], boton);
@@ -400,14 +408,13 @@
       if (visorDialogo.open) return;
       for (const a of $$('[data-doc]', form)) {
         a.removeAttribute('data-viendo');
-        const b = $('[data-ver]', a);
+        const b = $('.doc-ver [data-ver]', a);
         if (b) { b.removeAttribute('aria-current'); b.firstChild.textContent = 'Ver lo que cargó'; }
       }
     });
 
-    /* Los documentos van juntos en su paso «Documentos originales» (decisión de Liber del 24/10/2026): al marcar uno ya no
-       se mueve el foco ni el visor (cada uno tiene su «Ver lo que cargó»); el visor anunciaba «Cargando el documento…»
-       con cada respuesta (un anuncio por acción, B4-03; P181). */
+    /* Un paso por documento (pedido de Liber del 14/12/2026): al marcar uno no se mueve el foco ni el visor; el visor
+       cambia al cambiar de paso (un anuncio por acción, B4-03; P181). */
 
     /* Una cita de un día que todavía no llega se atiende ese día (auditoría «intentar romperlo», F2 A6; la base:
        cita_futura): sin formulario, con su fecha. En la versión de prueba la fecha simulada no avanza: se puede atender
@@ -451,18 +458,17 @@
     $('[data-con-formulario]').hidden = form.hidden;
     /* ----- Los pasos (decisión de Liber del 24/10/2026) ----- */
     const pasosDom = () => $$('[data-paso]', form);
+    // Un paso por documento que se coteja: los de lo que no cargó o que ya coincidió (al retomar una pausa) no aparecen
+    for (const sec of $$('[data-paso-doc]', form)) if (!aCotejar.includes(sec.dataset.pasoDoc)) sec.remove();
     const atrasPrimero = $('[data-accion="atras"]', pasosDom()[0]);
     if (atrasPrimero) atrasPrimero.remove();
     const indice = (titulo) => pasosDom().findIndex((x) => x.dataset.titulo === titulo);
-    /* En computadora, al llegar a «Documentos originales» el visor muestra el primero por cotejar; en los demás pasos se
-       cierra. La página lo abre sola: no se anuncia (P181). */
+    /* En computadora, al llegar al paso de un documento el visor lo muestra al lado; en los demás pasos se cierra. La página
+       lo abre sola: no se anuncia (P181). */
     form.addEventListener('formkit:paso', (e) => {
       if (!hayVisor() || !FormKit.visor.enComputadora()) return;
-      if (e.detail.paso.dataset.titulo === 'Documentos originales' && document.getElementById('pedir_documentos').value === 'si') {
-        const k = aCotejar.find((x) => archivos[x] && !elegido(`coincide_${x}`)) || aCotejar.find((x) => archivos[x]);
-        if (k) ver(k, null);
-        return;
-      }
+      const k = e.detail.paso.dataset.pasoDoc;
+      if (k && archivos[k] && document.getElementById('pedir_documentos').value === 'si') { ver(k, null); return; }
       const visor = $('[data-visor]');
       if (visor && visor.open) visor.close();
     });
@@ -603,7 +609,7 @@
       return true;
     };
     /* Lo que no hace falta se salta: si no se presentó o no es la persona, de «¿Es la persona?» a «Resultado»; si un
-       documento no es igual, de «Documentos originales» a «Resultado» (sin pago). «Atrás» regresa por el mismo camino. */
+       documento no es igual, del último documento a «Resultado» (sin pago). «Atrás» regresa por el mismo camino. */
     form.addEventListener('click', (e) => {
       const b = e.target.closest('[data-accion="siguiente"],[data-accion="atras"]');
       if (!b) return;
@@ -612,11 +618,13 @@
       const sinAtender = ['no_se_presento', 'cerrar', 'no_es_la_persona'].includes(resultado);
       const sinPago = document.getElementById('pedir_pago').value !== 'si' && document.getElementById('pedir_documentos').value === 'si';
       const iRes = indice('Resultado');
+      const docsPasos = $$('[data-paso-doc]', form);
+      const ultimoDoc = docsPasos[docsPasos.length - 1];
       let destino = -1;
       if (b.dataset.accion === 'siguiente' && paso.hasAttribute('data-paso-persona') && sinAtender) destino = iRes;
-      else if (b.dataset.accion === 'siguiente' && paso.dataset.titulo === 'Documentos originales' && sinPago) destino = iRes;
+      else if (b.dataset.accion === 'siguiente' && paso === ultimoDoc && sinPago) destino = iRes;
       else if (b.dataset.accion === 'atras' && paso.dataset.titulo === 'Resultado' && sinAtender) destino = 0;
-      else if (b.dataset.accion === 'atras' && paso.dataset.titulo === 'Resultado' && sinPago) destino = indice('Documentos originales');
+      else if (b.dataset.accion === 'atras' && paso.dataset.titulo === 'Resultado' && sinPago && ultimoDoc) destino = pasosDom().indexOf(ultimoDoc);
       if (destino < 0) return;
       e.stopPropagation();
       FormKit.pasos.ir(destino);
