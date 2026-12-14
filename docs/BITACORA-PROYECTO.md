@@ -2481,3 +2481,15 @@ sólo mostraba la lista de las que faltan.
     200 px y el texto largo se apretaba).
   - Un título de bloque al principio de su tarjeta ya no lleva el filete ni el aire de arriba (raya corta en «Contacto» de
     «Mi perfil», hueco arriba en la cita futura del cotejo).
+
+## 2026-12-14 · Bloque 138 · Entrada única y textos de «Crea tu cuenta»
+
+- Pedido de Liber (14/12): revisar los textos de «Crea tu cuenta» y explorar una sola entrada, como la de Google, en lugar
+  de las dos tarjetas del inicio. Se le entregó la lista de todos los letreros de la pantalla (documento aparte) y una
+  maqueta (`maquetas/entrada-unica`); escogió la entrada única.
+- Inicio: el formulario para entrar va a la vista, con el mismo envío que `entrar.html` (`config-entrar.js` y el módulo
+  identificadores), y abajo «¿Es tu primera vez? Necesitas tu CURP y un correo» con «Crear cuenta». Con la sesión abierta
+  el bloque se oculta y el inicio ofrece «Mis trámites» (B12). Estilos `.entrada*` en apd.css.
+- «Crea tu cuenta»: bajada de «¿Cómo te avisamos?», «te reconoceremos» (también en «Mi perfil») y la ayuda y el error de
+  la contraseña sin «frase» (`config-cuenta.js` sustituye `fmtContrasenaMin`). «Revisa tus datos» muestra la fotografía en
+  miniatura (antes decía «Lista»). «Escribe otra vez tu correo» sigue sin autocompletado: Liber lo dejó así a propósito.

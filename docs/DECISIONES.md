@@ -419,6 +419,14 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-14 | **La versión de prueba se anuncia una sola vez, en la franja de arriba.** Sin el aviso amarillo «Modo de prueba» al quitar las obligatorias, sin los avisos «usa datos inventados» de «Crea tu cuenta» y de los documentos de la solicitud (auditoría integral, alta 1: la franja ya lo dice) y sin las notas «se guarda sólo en este navegador». Lo que sirve para probar se queda, sin recuadro amarillo: la contraseña de ejemplo, los días del curso y «Atenderla como si fuera el…» | Liber Saltijeral |
 | 2026-12-14 | **En «Mis trámites» cada tarjeta nombra a la Secretaría una sola vez.** En revisión documental el plazo va en el primer paso y las observaciones se avisan por correo electrónico | Liber Saltijeral |
 
+## Decisiones del 2026-12-14 (entrada y «Crea tu cuenta»)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-14 | **Entrada única en el inicio.** El inicio lleva el formulario para entrar (CURP y contraseña) y, abajo, «¿Es tu primera vez?» con «Crear cuenta»; ya no hay dos tarjetas «Crea tu cuenta» y «Entra a tu cuenta». No se pide primero la CURP para decir después si tiene cuenta: revelaría qué CURP están registradas. `entrar.html` se queda para volver a una pantalla (`?volver=`) y para los enlaces «Entra aquí». Maqueta: `maquetas/entrada-unica` | Liber Saltijeral |
+| 2026-12-14 | **«¿Cómo te avisamos?» cubre todo:** «Aquí te llegarán todos los avisos y comunicaciones de tu trámite.» La fotografía, en primera persona del plural: «Con ella te reconoceremos…» (también en «Mi perfil») | Liber Saltijeral |
+| 2026-12-14 | **La contraseña sin «frase».** La única regla es el largo (12 caracteres); la ayuda dice «Puedes usar letras, números, espacios y signos» y el error sólo pide el largo (sustituye el texto del estándar que recomienda «una frase larga») | Liber Saltijeral |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

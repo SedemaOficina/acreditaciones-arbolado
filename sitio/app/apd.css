@@ -16,6 +16,12 @@
 .menu-opcion { display: grid; gap: var(--e-2); padding: var(--e-seccion); background: var(--blanco); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); color: var(--texto); text-decoration: none; min-height: var(--objetivo-min); }
 .menu-opcion-titulo { font: var(--peso-fuerte) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
 .menu-opcion-texto { font-size: var(--t-md); color: var(--gris); }
+/* Entrada única del inicio (decisión de Liber del 14/12/2026): entrar con CURP y contraseña y, abajo, «Crear cuenta» */
+.entrada { display: grid; gap: var(--e-5); margin-block: var(--e-5); }
+.entrada-titulo { margin: 0 0 var(--e-2); font: var(--peso-fuerte) var(--t-xl)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
+.entrada-acciones { display: grid; margin-block: var(--e-4); }
+.entrada-nueva { display: grid; gap: var(--e-3); margin-top: var(--e-5); padding-top: var(--e-5); border-top: var(--b-1) solid var(--borde); }
+.entrada-nueva p { margin: 0; }
 
 .sesion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-3); margin-block-end: var(--e-5); }
 .sesion-nombre { font-weight: var(--peso-medio); }
@@ -212,11 +218,17 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .combo-lista:not(:has(.combo-opcion)) { pointer-events: none; }
 
 .lista-fichas[hidden] { display: none; }
+.entrada[hidden] { display: none; }
 
 /* ---------- Adaptaciones ---------- */
 
 @media (min-width: 560px) {
   .menu-inicio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) {
+  .entrada { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
+  .entrada-acciones { justify-content: end; }
+  .entrada-nueva { grid-template-columns: 1fr auto; align-items: center; }
 }
 
 /* Revisión: nombre con que se guarda cada documento (TIPO_NOMBRE COMPLETO) y, debajo, el archivo que subió */
@@ -392,6 +404,9 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .resumen-pasos-detalle { flex-basis: 100%; color: var(--gris); font-size: var(--t-sm); overflow-wrap: anywhere; white-space: pre-line; }
 /* «Revisa y crea» de la cuenta: cada dato con su «Cambiar» al lado (abajo en teléfono, si no cabe) */
 .resumen-cuenta-valor { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e-1) var(--e-3); }
+.resumen-cuenta-foto img { display: block; width: var(--vista-previa); height: var(--vista-previa); object-fit: cover; border-radius: var(--r-ctrl); background: var(--fondo); }
+.resumen-cuenta-valor:has(.resumen-cuenta-foto) { align-items: start; }
+.datos-par:has(.resumen-cuenta-foto) { align-items: start; }
 /* «¿Es la persona?» del cotejo: la fotografía de la cuenta con su pie */
 .cotejo-foto { display: grid; gap: var(--e-2); justify-items: center; margin: 0; }
 .cotejo-foto figcaption { font-size: var(--t-sm); }
