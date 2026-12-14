@@ -160,12 +160,12 @@
   const PANTALLAS = [
     ['Público', [['index.html', 'Inicio'], ['verificar.html', 'Verificar una acreditación'], ['material.html', 'Material de estudio']]],
     ['Persona solicitante', [['cuenta.html', 'Crear cuenta'], ['entrar.html', 'Entrar'], ['tramites.html', 'Mis trámites'], ['datos.html', 'Mi perfil'], ['solicitud.html', 'Solicitud']]],
-    ['Personal', [['revision.html', 'Solicitudes por revisar'], ['citas.html', 'Citas de cotejo'], ['grupos.html', 'Grupos (armar un grupo)'], ['material-personal.html', 'Material de estudio (personal)'],
+    ['Personal', [['revision.html', 'Solicitudes por revisar'], ['citas.html', 'Citas de cotejo'], ['grupos.html', 'Grupos (armar un grupo)'],
       // Consulta general del trámite de una persona (sin registro asistido, decisión del 26/10/2026)
       ['ventanilla.html', 'Consultar un trámite']]],
     ['Instructor', [['asistencia.html', 'Asistencia'], ['aplicar.html', 'Aplicar el examen']]],
     // Perfil «capacitación» (ajustes del equipo, 25/10/2026): asigna instructores y confirma los grupos
-    ['Instructores y Capacitación', [['capacitacion.html', 'Grupos por asignar y confirmar']]],
+    ['Instructores y Capacitación', [['capacitacion.html', 'Grupos por asignar y confirmar'], ['material-personal.html', 'Material de estudio (personal)']]],
     // Perfil «Facturación» (bloque 3 de facturación, 13/12/2026): carga la factura después de la cita
     ['Facturación', [['facturacion.html', 'Por facturar']]],
     // Perfil «Directivo» (P201, decisión de Liber del 26/10/2026): su inicio es «Acreditaciones», con «Cancelar acreditación»
@@ -259,8 +259,8 @@
       : persona ? (elegido && elegido.persona && !elegido.migrada && elegido.persona.id === persona.id ? elegido : casos.find((c) => c.persona && !c.migrada && c.persona.id === persona.id))
         : migrada ? casos.find((c) => c.migrada && c.persona && c.persona.id === migrada) || null : null;
     // Perfil «capacitación»: su inicio y la ficha de un grupo con ?perfil=capacitacion (ajustes del equipo, 25/10/2026)
-    const capacitacion = pagina === 'capacitacion.html' || (pagina === 'grupo.html' && new URLSearchParams(location.search).get('perfil') === 'capacitacion');
-    const quien = capacitacion ? `${typeof APD_PERSONAL !== 'undefined' ? APD_PERSONAL.CAPACITACION.nombre : 'Patricia Ejemplo Capacitadora'} · personal, Instructores y Capacitación (asigna a la persona instructora y confirma el grupo)`
+    const capacitacion = pagina === 'capacitacion.html' || (pagina === 'material-personal.html' && ['', 'capacitacion'].includes(new URLSearchParams(location.search).get('perfil') || '')) || (pagina === 'grupo.html' && new URLSearchParams(location.search).get('perfil') === 'capacitacion');
+    const quien = capacitacion ? `${typeof APD_PERSONAL !== 'undefined' ? APD_PERSONAL.CAPACITACION.nombre : 'Patricia Ejemplo Capacitadora'} · personal, Instructores y Capacitación (${pagina === 'material-personal.html' ? 'sube y publica el material de estudio' : 'asigna a la persona instructora y confirma el grupo'})`
       : ['aplicar.html', 'asistencia.html'].includes(pagina) ? `Laura Ejemplo Instructora · personal, instructor (${pagina === 'aplicar.html' ? 'aplica el examen' : 'captura la asistencia'})`
       : pagina === 'examen.html' ? 'persona en el salón de cómputo (entra con su código, sin cuenta)'
       // Configuración (bloque 3): con el perfil de la dirección (administración si no se dice)

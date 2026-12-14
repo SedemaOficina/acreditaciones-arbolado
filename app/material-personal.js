@@ -3,6 +3,8 @@
    reemplazar su archivo y publicarlo u ocultarlo. Como la base (apd.material_alta y apd.material_cambio): reemplazar el
    archivo no borra el anterior y conserva si estaba publicado; el archivo cargado no se modifica.
    Un solo formulario; el campo auxiliar «modo» (nuevo, editar, reemplazar) decide qué se pide.
+   Lo usan los perfiles del parámetro perfiles_material: Capacitación (el predeterminado de esta pantalla) y administración
+   (decisión de Liber del 14/12/2026); con otro perfil la pantalla dice a quién le toca y no ofrece cambios.
    ACCESO SIMULADO (P27). En la prueba lo subido se guarda en este navegador (archivos-prueba.js, almacén «material»);
    las páginas del PDF se cuentan con pdf.js, que en el SIA cuenta el servidor. */
 (function () {
@@ -12,6 +14,8 @@
   const A = window.APD_ARCHIVOS_PRUEBA;
   const $ = (s, r) => (r || document).querySelector(s);
   const params = new URLSearchParams(location.search);
+  const perfil = P.perfilDePrueba('capacitacion');
+  const quien = P.quienEs(perfil);
   const PARA = { ambas: 'Ambas acreditaciones', poda: 'Poda y derribo', dictaminador: 'Dictaminador técnico' };
   const form = $('#form-material');
   const nuevaPestana = () => el('span', { class: 'solo-lector', texto: ' (se abre en otra pestaña)' });
@@ -55,7 +59,16 @@
   }
 
   APD.cargar().then((datos) => {
-    P.pintaSesion($('[data-sesion-personal]'), 'material');
+    P.pintaSesion($('[data-sesion-personal]'), 'material', perfil);
+    // Con un perfil que no sube material (como la base, material_de_capacitacion): lo dice y no ofrece cambios
+    if (!APD.perfilesMaterial(datos).includes(perfil)) {
+      $('#contenido').replaceChildren($('[data-sesion-personal]'), el('section', { class: 'tarjeta', 'aria-labelledby': 't-sin-material' }, [
+        el('h2', { id: 't-sin-material', texto: 'Material de estudio' }),
+        el('p', { texto: 'El material de estudio lo suben y publican Capacitación y administración. Con su perfil puede consultarlo en la página pública.' }),
+        el('div', { class: 'acciones' }, [el('a', { class: 'btn btn-secundario', href: 'material.html', texto: 'Ver el material de estudio' })])
+      ]));
+      return;
+    }
     const maximo = Number(APD.parametro(datos, 'tamano_maximo_material_bytes')) || 31457280;
     // El máximo por archivo y el total del campo, del parámetro (un solo archivo): sin el total, el estándar aplicaba sus
     // 25 MB y un PDF de 26 a 30 MB se rechazaba (auditoría «intentar romperlo», F4 A7)
@@ -89,7 +102,7 @@
       }[hecho];
       if (HECHO) {
         FormKit.resultado($('[data-resultado]'), { tono: hecho === 'oculto' ? 'terminado' : 'ok', titulo: HECHO[0], texto: HECHO[1], pasos: HECHO[2],
-          quien: P.REVISORA.nombre });
+          quien: quien.nombre });
       }
       params.delete('hecho'); params.delete('doc');
       history.replaceState(null, '', `${location.pathname}${params.toString() ? `?${params}` : ''}`);
@@ -152,7 +165,7 @@
     $('[data-cancelar]').addEventListener('click', cierra);
     const vuelve = (que, clave) => { location.href = `material-personal.html?hecho=${que}&doc=${encodeURIComponent(clave)}`; };
     // Un cambio lleva sólo lo que cambia: archivos-prueba.js lo combina con lo guardado del documento (C4)
-    const guardaCambio = (m, cambios) => A.guardaMaterial(Object.assign({ id: m.id, actualizado_en: ahora(), actualizado_por: P.REVISORA.usuario }, cambios));
+    const guardaCambio = (m, cambios) => A.guardaMaterial(Object.assign({ id: m.id, actualizado_en: ahora(), actualizado_por: quien.usuario }, cambios));
     /* El navegador no guardó (sin IndexedDB, bloqueado o lleno): se dice arriba de la lista y el botón se libera (auditoría
        «intentar romperlo», F4 M2: no pasaba nada y quedaba un rechazo de promesa sin atender) */
     const noGuardo = (libera, que) => () => {
@@ -214,7 +227,7 @@
             tipo_acreditacion: base ? base.tipo_acreditacion : tipo, temas, orden: base ? base.orden : Math.max(0, ...vigentes.map((m) => m.orden)) + 1,
             publicado: base ? base.publicado : d.publicar === 'si',
             archivo_clave: `prueba/material/${id}.pdf`, nombre_archivo: archivo.nombre, tipo_mime: 'application/pdf', tamano_bytes: archivo.size,
-            sha256: suma, paginas, cargado_en: ahora(), cargado_por: P.REVISORA.usuario, actualizado_en: null, actualizado_por: null,
+            sha256: suma, paginas, cargado_en: ahora(), cargado_por: quien.usuario, actualizado_en: null, actualizado_por: null,
             blob: archivo.blob
           };
           return A.guardaMaterial(registro).then(() => ({ modo, clave: registro.clave }), sinGuardar(base ? 'el archivo nuevo' : 'el documento'));
