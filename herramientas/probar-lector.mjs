@@ -117,6 +117,9 @@ if (iSitio > 0) {
     // 1 · La persona carga sus documentos y ve los avisos
     await page.goto(BASE + 'solicitud.html?tipo=poda');
     await page.waitForFunction(() => document.getElementById('tramite').value === 'poda_nueva');
+    // «Trámite» → «Tu perfil» (ficha D4, 14/12/2026)
+    await page.click(`${paso} [data-accion="siguiente"]`);
+    await page.waitForSelector(`${paso} #nivel_estudios`);
     if (await page.$(`${paso} [data-campo="adscrito"]`)) await page.check('input[name="adscrito"][value="no"]', { force: true });
     await page.selectOption('#nivel_estudios', 'preparatoria');
     await page.click(`${paso} [data-accion="siguiente"]`);

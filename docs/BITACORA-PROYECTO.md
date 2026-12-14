@@ -2493,3 +2493,35 @@ sólo mostraba la lista de las que faltan.
 - «Crea tu cuenta»: bajada de «¿Cómo te avisamos?», «te reconoceremos» (también en «Mi perfil») y la ayuda y el error de
   la contraseña sin «frase» (`config-cuenta.js` sustituye `fmtContrasenaMin`). «Revisa tus datos» muestra la fotografía en
   miniatura (antes decía «Lista»). «Escribe otra vez tu correo» sigue sin autocompletado: Liber lo dejó así a propósito.
+
+## 2026-12-14 · Bloque 139 · Revisión de la pantalla de solicitud
+
+- Liber pidió revisar la solicitud que sigue a crear la cuenta, con sus cuatro cursos y sus reglas. Se armó un documento de
+  revisión (Claude Doc «Solicitud de acreditación: tipos, requisitos, reglas y letreros») con los cursos lado a lado,
+  quién puede pedir qué y con qué letrero, lo que pregunta el paso 1, los documentos por curso y todos los letreros.
+- Cambios que pidió en la revisión (sitio y catálogo):
+  - Sin cajas de «dato interno» en la versión de prueba: fuera el recuadro amarillo del curso calculado y del perfil
+    académico (app/pruebas.js, apd.css, solicitud.html, solicitud.js). Los datos se siguen calculando igual.
+  - La Dirección General de Zoológicos y Conservación de la Fauna Silvestre se llama ahora Dirección General de los Centros
+    de Conservación de Vida Silvestre (plantilla de adscripción, apd.organizacion, ficticios). La clave `sedema_dgzcfs` y el
+    valor `dgzcfs` no cambian.
+  - El aviso de lo que le corresponde va antes de las opciones y dice el motivo concreto (primera de ese tipo; cuál venció y
+    cuándo; cuál fue cancelada; en renovación, cuál y cuándo vence). «Acreditación que renuevas» pasa a dato calculado
+    oculto (data-auxiliar): ya no se repite en un campo bloqueado. El esquema del formulario y sus casos se pusieron al día.
+  - «¿Quieres la factura con tus datos fiscales?» y su ayuda sin repetir «tu».
+  - Carrera: la ayuda dice primero que se puede escribir. Se registra P225 para el estándar (fila «Usar lo que escribiste»).
+  - Acuse: «La Secretaría revisa tus documentos en un plazo de hasta 10 días hábiles» (parámetro dias_habiles_revision; el
+    «Pendiente (P02)» seguía visible aunque P02 se resolvió el 23/10/2026).
+- Fichas que decidió Liber (todas con la opción recomendada):
+  - D1: el comprobante de domicilio se vuelve a cargar sólo si cambió («Sólo si cambiaste de domicilio.»).
+  - D2: poda nueva reutiliza identificación y domicilio aceptados antes (como dictaminador, P224); la primera vez se piden
+    («La primera vez se pide; después, sólo si…»). apd.requisito_curso los deja en «si aplica» y la base los exige con
+    faltan_documentos_previos cuando no hay solicitud anterior aceptada.
+  - D3: con carrera por clasificar o perfil que no cumple, la experiencia corta es aviso: experiencia_insuficiente sólo
+    aplica a perfiles clasificados (03-apd-reglas.sql); perfil-academico.js no exige mínimo en esos perfiles.
+  - D4: la solicitud va en cuatro pasos («Trámite», «Tu perfil», «Documentos», «Revisión»).
+- Acuse de la solicitud: título y dato «Acreditación» con el trámite, aviso del correo S1 con la dirección, «Lo que enviaste»
+  (copia de la revisión sin «Editar») y «Descargar el acuse» (documento.html?doc=acuse&folio=). Se engancha con el alEnviar
+  de la página, que el módulo del acuse encadena (con el módulo cargado, el núcleo no lanza formkit:enviado).
+- Pruebas: base 532/532 (con el caso «carrera por clasificar con 3 años se envía»), esquemas en verde, sitio con los
+  recorridos ajustados al paso nuevo (helper aPerfil) y casos nuevos del acuse.

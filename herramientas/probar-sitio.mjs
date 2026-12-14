@@ -220,6 +220,16 @@ async function abreCotejo(page, folio) {
   await page.waitForSelector('#formulario:not([hidden])');
 }
 const pasoVisible = 'section[data-paso]:not([hidden])';
+// Paso 1 dividido en «Trámite» y «Tu perfil» (ficha D4, 14/12/2026): la adscripción y los estudios están en el segundo paso.
+// Si la solicitud está en «Trámite», pasa a «Tu perfil»; si ya está ahí (o más adelante), no hace nada.
+async function aPerfil(page) {
+  await page.waitForSelector(pasoVisible);
+  await page.waitForFunction(() => document.getElementById('tramite') && document.getElementById('tramite').value, null, { timeout: 5000 }).catch(() => {});
+  const titulo = await page.$eval(pasoVisible, (p) => p.dataset.titulo || '');
+  if (titulo !== 'Trámite') return;
+  await page.click(`${pasoVisible} [data-accion="siguiente"]`);
+  await page.waitForFunction(() => document.querySelector('section[data-paso]:not([hidden])')?.dataset.titulo === 'Tu perfil');
+}
 async function siguiente(page) {
   // La adscripción es obligatoria en el primer paso; donde la prueba no la revisa, se responde «No»
   const sinAdscripcion = await page.$(`${pasoVisible} [data-campo="adscrito"]:not(:has(input:checked))`);
@@ -441,10 +451,15 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(await page.isDisabled('input[name="tipo"][value="dictaminador"]') && await page.isHidden('label:has(input[name="tipo"][value="dictaminador"])')
     && await page.isVisible('[data-motivo-tipo]'), t('solicitud: sin poda vigente, dictaminador no se muestra y su motivo sí'));
   comprueba(/solicitud nueva/.test(await page.textContent('[data-modalidad-texto]')), t('solicitud: informa que le corresponde una solicitud nueva (no lo pregunta)'));
-  // El dato calculado «tramite» (data-auxiliar) se ve en la versión de prueba como dato interno, con su valor
-  comprueba(await page.waitForFunction(() => { const o = document.querySelector('#tramite').closest('[data-interno]').querySelector('[data-interno-valor]'); return o && o.textContent === 'poda_nueva'; }, null, { timeout: 3000 }).then(() => true, () => false),
-    t('datos internos: el curso calculado (poda_nueva) se ve en la versión de prueba'));
-  // Primera solicitud: la adscripción se pregunta aquí, sin respuesta propuesta (no hay solicitud anterior)
+  // Sin cajas de «dato interno» en la versión de prueba (Liber, 14/12/2026); el curso calculado sigue en el campo oculto
+  comprueba(await page.inputValue('#tramite') === 'poda_nueva' && await page.locator('[data-interno], .nota-interna').count() === 0,
+    t('solicitud: calcula el curso (poda_nueva) sin mostrar cajas de dato interno'));
+  // El aviso de lo que le corresponde va antes de las opciones y dice el motivo concreto (revisión del 14/12/2026)
+  comprueba(await page.$eval('[data-modalidad-info]', (a) => Boolean(a.compareDocumentPosition(document.querySelector('[data-campo="tipo"]')) & Node.DOCUMENT_POSITION_FOLLOWING))
+    && !/es tu primera vez o tu acreditación anterior/.test(await page.textContent('[data-modalidad-texto]')),
+    t('solicitud: el aviso de lo que corresponde va antes de las opciones y dice el motivo concreto'));
+  // Primera solicitud: la adscripción se pregunta en «Tu perfil», sin respuesta propuesta (no hay solicitud anterior)
+  await aPerfil(page);
   comprueba(!(await page.isChecked('input[name="adscrito"][value="si"]')) && !(await page.isChecked('input[name="adscrito"][value="no"]'))
     && await page.isHidden('[data-adscripcion-propuesta]'), t('solicitud: la primera vez pregunta la adscripción sin proponer nada'));
   await revisaAdscripcion(page, t);
@@ -508,7 +523,24 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   const [ac, mc, dc] = datos.fecha_corte.split('-').map(Number);
   comprueba(recibido.includes(`${dc} de ${['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][mc - 1]} de ${ac}`) && /\b([01]\d|2[0-3]):[0-5]\d\b/.test(recibido) && !/[ap]\.\s?m\./.test(recibido),
     t(`F4 M7: el acuse dice el día simulado y la hora en 24 horas («${recibido.trim()}»)`));
+  // Acuse de la solicitud (Liber, 14/12/2026): dice para qué es, avisa del correo, resume lo enviado y se descarga
+  comprueba(/^Recibimos tu solicitud de poda y derribo$/.test((await page.textContent('[data-acuse] .titulo-paso')).trim())
+    && /^Poda y derribo · solicitud nueva$/.test(await page.textContent('[data-acuse-acreditacion]')),
+    t('acuse de la solicitud: dice que es una solicitud nueva de poda'));
+  comprueba(await page.isVisible('[data-acuse-correo]') && /@/.test(await page.textContent('[data-acuse-correo-dir]')),
+    t('acuse de la solicitud: avisa que el acuse y el resumen llegan a su correo'));
+  comprueba(await page.isVisible('[data-acuse-resumen]') && await page.locator('[data-acuse-resumen-lista] .rev-bloque').count() > 0
+    && await page.locator('[data-acuse-resumen-lista] button, [data-acuse-resumen-lista] [id]').count() === 0,
+    t('acuse de la solicitud: «Lo que enviaste» resume la revisión, sin botones de editar'));
+  comprueba(await page.isVisible('[data-acuse-descarga]') && (await page.getAttribute('[data-acuse-descarga]', 'href')).includes(folio),
+    t('acuse de la solicitud: ofrece descargar el acuse con su folio'));
+  comprueba(/hasta\s*10\s*días hábiles/.test(await page.textContent('[data-acuse]')) && !/P02/.test(await page.textContent('[data-acuse]')),
+    t('acuse de la solicitud: el plazo de revisión sale del parámetro (10 días hábiles), sin «pendiente P02»'));
   await captura(page, `05-solicitud-acuse-${sufijo}`);
+  await page.click('[data-acuse-descarga]');
+  await page.waitForURL(/documento\.html\?doc=acuse/);
+  comprueba(await page.waitForFunction((f) => /acuse de recibo/i.test(document.body.textContent) && document.body.textContent.includes(f), folio, { timeout: 5000 }).then(() => true, () => false),
+    t('acuse de la solicitud: «Descargar el acuse» abre el acuse con su folio, listo para guardar'));
   await page.goto(BASE + 'tramites.html');
   await page.waitForSelector('[data-solicitudes] .ficha');
   comprueba((await page.textContent('[data-solicitudes]')).includes(folio), t('mis trámites: aparece la solicitud enviada, «En revisión documental»'));
@@ -567,8 +599,10 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(await page.locator('[data-acreditaciones] a', { hasText: 'Renovar' }).count() >= 1, t('mis trámites: botón «Renovar» en la acreditación renovable'));
   await page.locator('[data-acreditaciones] a', { hasText: 'Renovar' }).first().click();
   await page.waitForFunction(() => document.getElementById('tramite').value === 'poda_renovacion');
-  comprueba(/^PD-/.test(await page.inputValue('#anterior')), t('solicitud renovación: acreditación anterior en sólo lectura'));
+  comprueba(/^PD-/.test(await page.inputValue('#anterior')) && await page.locator('input#anterior[type="hidden"]').count() === 1,
+    t('solicitud renovación: la acreditación anterior va en un dato oculto; el aviso la dice'));
   comprueba(/renovación de tu acreditación PD-/.test(await page.textContent('[data-modalidad-texto]')), t('solicitud renovación: informa qué acreditación renueva'));
+  await aPerfil(page);
   await siguiente(page);
   // Decisión 2026-10-18: en su primera renovación, quien viene de Kobo (sin archivos) carga todos los documentos
   comprueba(await page.isVisible('[data-kobo-docs]') && await page.locator('[data-si="tramite=poda_renovacion"] [data-campo^="doc_"][data-requerido]').count() === 3
@@ -587,8 +621,9 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await page.goto(BASE + 'solicitud.html?tipo=dictaminador');
   await page.waitForFunction(() => document.getElementById('tramite').value === 'dictaminador_nueva');
   // La barra de pasos 1-2-3 del estándar queda en un renglón (en 0.38 un estilo del proyecto con el mismo nombre la rompió)
-  comprueba(await page.evaluate(() => { const l = [...document.querySelectorAll('.pasos .pasos-item')]; return l.length === 3 && new Set(l.map((x) => Math.round(x.getBoundingClientRect().top))).size === 1; }),
-    t('solicitud: la barra de pasos 1-2-3 queda en un renglón'));
+  comprueba(await page.evaluate(() => { const l = [...document.querySelectorAll('.pasos .pasos-item')]; return l.length === 4 && new Set(l.map((x) => Math.round(x.getBoundingClientRect().top))).size === 1; }),
+    t('solicitud: la barra de pasos 1-2-3-4 queda en un renglón'));
+  await aPerfil(page);
   await siguiente(page);
   comprueba(await page.isVisible('[data-campo="anios_experiencia"]'), t('dictaminador: sin perfil no avanza'));
   comprueba(!(await page.isVisible('[data-campo="carrera"]')), t('perfil: la carrera no se pregunta antes del nivel de estudios'));
@@ -619,8 +654,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(/dos años/.test(await page.textContent('[data-experiencia-minima]')), t('perfil: posgrado en un área afín, dos años'));
   await page.selectOption('#nivel_estudios', 'licenciatura');
   await page.fill('#carrera', 'Biología');
-  const calculado = await page.waitForFunction(() => /licenciatura_afin/.test(document.querySelector('[data-interno-texto] [data-interno-valor]').textContent), null, { timeout: 3000 }).then(() => true, () => false);
-  comprueba(calculado, t('perfil: en pruebas, el perfil calculado se ve en amarillo'));
+  comprueba(/dos años/.test(await page.textContent('[data-experiencia-minima]')), t('perfil: licenciatura titulada en Biología, dos años'));
   await captura(page, `10-dictaminador-perfil-${sufijo}`);
   await siguiente(page);
   const nd = await cargaObligatorios(page);
@@ -772,7 +806,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await page.waitForSelector('.menu-pruebas-boton');
   comprueba(await page.locator('form [data-requerido]').count() === 0, t('menú de pruebas: preguntas obligatorias desactivadas'));
   await page.click('.menu-pruebas-boton');
-  await page.click('dialog.menu-pruebas .menu-pruebas-pasos [data-paso="3"]');
+  await page.click('dialog.menu-pruebas .menu-pruebas-pasos [data-paso="4"]');
   await page.waitForSelector('section[data-paso][data-revision]:not([hidden])');
   bien(t('menú de pruebas: salta al paso de revisión sin llenar'));
   await page.click('.menu-pruebas-boton');
@@ -930,18 +964,22 @@ async function solicitudRegresos(navegador, ancho, alto, sufijo) {
   await page.goto(BASE + 'solicitud.html');
   await page.waitForFunction(() => document.getElementById('tramite').value === 'poda_nueva');
   comprueba(await page.isHidden('[data-franja-borrador]'), t('B2: sin nada capturado no hay borrador que ofrecer'));
+  await aPerfil(page);
   await page.selectOption('#nivel_estudios', 'tecnica');
   await page.fill('#carrera_tecnica', 'Técnico en jardinería');
   await page.click(`${pasoVisible} [data-accion="siguiente"]`);
   await respondeFactura(page);
   const campos = await page.$$eval(`${pasoVisible} [data-campo^="doc_"][data-requerido]`, (els) => els.filter((e) => e.offsetParent !== null).map((e) => e.dataset.campo));
-  for (const n of campos.slice(0, 2)) {
+  // Con una solicitud anterior aceptada, identificación y domicilio no se piden otra vez (ficha D2, 14/12/2026): se cargan
+  // los obligatorios que haya, hasta dos
+  const cargados = campos.slice(0, 2);
+  for (const n of cargados) {
     await page.setInputFiles(`[data-campo="${n}"] [data-archivos] > input[type="file"]`, PDF);
     await page.waitForSelector(`[data-campo="${n}"] .lista-arch li[data-estado="listo"]`);
   }
   await page.waitForTimeout(1000);
   await page.goBack();
-  comprueba(await enPaso('Qué acreditación') && /solicitud\.html/.test(page.url()), t('B2: «Atrás» del navegador regresa al paso anterior, sin salir de la solicitud'));
+  comprueba(await enPaso('Tu trabajo y tus estudios') && /solicitud\.html/.test(page.url()), t('B2: «Atrás» del navegador regresa al paso anterior, sin salir de la solicitud'));
   await page.goForward();
   comprueba(await enPaso('Carga tus documentos'), t('B2: «Adelante» vuelve al paso de documentos'));
   await page.reload();
@@ -952,9 +990,9 @@ async function solicitudRegresos(navegador, ancho, alto, sufijo) {
   comprueba(recuperar.texto === 'Recuperar borrador' && /btn-secundario/.test(recuperar.clase) && !/btn-primario/.test(recuperar.clase),
     t(`1.5.1: «Recuperar borrador» es un botón secundario (${recuperar.texto} · ${recuperar.clase})`));
   await page.click('[data-borrador="recuperar"]');
-  const recuperados = await page.waitForFunction(() => document.querySelectorAll('[data-archivos] .lista-arch li[data-estado="listo"]').length === 2, null, { timeout: 5000 }).then(() => true, () => false);
-  comprueba(recuperados && await enPaso('Carga tus documentos') && await page.inputValue('#carrera_tecnica') === 'Técnico en jardinería',
-    t('B2: «Recuperar borrador» recupera el paso, lo escrito y los 2 documentos cargados'));
+  const recuperados = await page.waitForFunction((n) => document.querySelectorAll('[data-archivos] .lista-arch li[data-estado="listo"]').length === n, cargados.length, { timeout: 5000 }).then(() => true, () => false);
+  comprueba(recuperados && cargados.length > 0 && await enPaso('Carga tus documentos') && await page.inputValue('#carrera_tecnica') === 'Técnico en jardinería',
+    t(`B2: «Recuperar borrador» recupera el paso, lo escrito y los ${cargados.length} documentos cargados`));
   comprueba(/Borrador recuperado/.test(await page.textContent('[data-borrador-recuperado]')) && await page.isVisible('[data-borrador-recuperado]'),
     t('B2: la recuperación se dice también en pantalla'));
   for (const n of campos.slice(2)) {
@@ -1045,6 +1083,7 @@ async function recorridoGuardado(navegador) {
   // 3 · Envía una solicitud de poda nueva con documentos reales
   await page.goto(BASE + 'solicitud.html?tipo=poda');
   await page.waitForFunction(() => document.getElementById('tramite').value === 'poda_nueva');
+  await aPerfil(page);
   await page.selectOption('#nivel_estudios', 'tecnica');
   await page.fill('#carrera_tecnica', 'Técnico en jardinería');
   await siguiente(page);
@@ -1568,6 +1607,7 @@ async function personal(navegador, ancho, alto, sufijo) {
   await entra(page, paraDictaminador.curp);
   await page.goto(BASE + 'solicitud.html?tipo=dictaminador');
   await page.waitForFunction(() => document.getElementById('tramite').value === 'dictaminador_nueva');
+  await aPerfil(page);
   await page.selectOption('#nivel_estudios', 'licenciatura');
   await page.fill('#carrera', 'Biología');
   await page.check('input[name="estatus_estudios"][value="titulado"]', { force: true });
@@ -2695,7 +2735,7 @@ async function romper(navegador) {
   await pg.goto(BASE + 'index.html');
   await sesion(pg, libre.id);
   await pg.goto(BASE + 'solicitud.html');
-  await pg.waitForSelector(`${pasoVisible} #nivel_estudios`);
+  await aPerfil(pg);
   // 12 · la carrera escrita lleva letras
   await pg.selectOption('#nivel_estudios', 'licenciatura');
   // En poda no se pregunta la situación de la licenciatura (sesión de trabajo del 23/10/2026)
@@ -2795,7 +2835,7 @@ async function romper(navegador) {
   else {
     await sesion(pg, conAnterior.id);
     await pg.goto(BASE + 'solicitud.html');
-    await pg.waitForSelector('[data-adscripcion-propuesta]:not([hidden])');
+    await pg.waitForSelector('[data-adscripcion-propuesta]:not([hidden])', { state: 'attached' });
     comprueba(await pg.isChecked('input[name="adscrito"][value="si"]') && await pg.isChecked(`input[name="tipo_adscripcion"][value="${conAnterior.tipo}"]`)
       && (await pg.textContent('[data-adscripcion-propuesta]')).includes(conAnterior.folio),
       t(`solicitud nueva: propone la adscripción de su solicitud anterior (${conAnterior.folio}, ${conAnterior.tipo}) y lo dice`));
@@ -3246,7 +3286,7 @@ async function romperDos(navegador) {
   // Una solicitud nueva de poda llevada hasta la revisión (paso final), sin enviarla
   const hastaRevision = async (pg) => {
     await pg.goto(BASE + 'solicitud.html');
-    await pg.waitForSelector(`${pasoVisible} #nivel_estudios`);
+    await aPerfil(pg);
     await pg.selectOption('#nivel_estudios', 'licenciatura');
     await pg.fill('#carrera', 'Biología');
     await pg.keyboard.press('Escape');
@@ -3708,7 +3748,7 @@ async function romperTres(navegador) {
   };
   const hastaRevision = async (pg) => {
     await pg.goto(BASE + 'solicitud.html');
-    await pg.waitForSelector(`${pasoVisible} #nivel_estudios`);
+    await aPerfil(pg);
     await pg.selectOption('#nivel_estudios', 'licenciatura');
     await pg.fill('#carrera', 'Biología');
     await pg.keyboard.press('Escape');
@@ -4997,7 +5037,7 @@ async function focoAccesibilidad(navegador) {
     for (const accion of ['recuperar', 'descartar']) {
       const { c, page, errores } = await nuevo(w, h, sinTramite.id);
       await page.goto(BASE + 'solicitud.html');
-      await page.waitForSelector('#nivel_estudios');
+      await aPerfil(page);
       await page.focus('#nivel_estudios');
       await page.keyboard.press('ArrowDown');
       await page.waitForFunction(() => Object.keys(localStorage).some((k) => /borrador/i.test(k)));
@@ -5023,7 +5063,7 @@ async function focoAccesibilidad(navegador) {
   {
     const { c, page } = await nuevo(390, 844, sinTramite.id);
     await page.goto(BASE + 'solicitud.html');
-    await page.waitForSelector('#nivel_estudios');
+    await aPerfil(page);
     const k = await nuevaMarca(page);
     for (const tecla of ['ArrowDown', 'ArrowDown', 'ArrowUp']) {
       const antes = await page.evaluate(() => localStorage.getItem(Object.keys(localStorage).find((x) => /borrador/i.test(x)) || '') || '');
@@ -5919,7 +5959,7 @@ async function continuidad(navegador) {
     const paso = () => page.evaluate(() => { const x = [...document.querySelectorAll('section[data-paso]')].find((p) => !p.hidden); return x ? x.dataset.titulo : location.pathname.split('/').pop(); });
     await page.goto(BASE + 'tramites.html');
     await page.goto(BASE + 'solicitud.html');
-    await page.waitForSelector(`${pasoVisible} #nivel_estudios`);
+    await aPerfil(page);
     await page.selectOption('#nivel_estudios', 'licenciatura');
     await page.fill('#carrera', 'Biología');
     await page.keyboard.press('Escape');
@@ -5928,7 +5968,7 @@ async function continuidad(navegador) {
     await siguiente(page);
     const enDocumentos = () => page.waitForFunction(() => { const x = [...document.querySelectorAll('section[data-paso]')].find((p) => !p.hidden); return x && x.dataset.titulo === 'Documentos'; });
     await enDocumentos();
-    await page.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith('apd.borrador.solicitud.') && /"paso":1/.test(localStorage.getItem(k))));
+    await page.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith('apd.borrador.solicitud.') && /"paso":2/.test(localStorage.getItem(k))));
     await page.reload();
     await page.waitForSelector('[data-franja-borrador]:not([hidden])');
     if (accion === 'recuperar') {
@@ -5940,13 +5980,13 @@ async function continuidad(navegador) {
       await page.waitForSelector('[data-franja-borrador]', { state: 'hidden' });
     }
     const vistos = [await paso()];
-    for (let k = 0; k < (accion === 'recuperar' ? 2 : 1); k++) {
+    for (let k = 0; k < (accion === 'recuperar' ? 3 : 1); k++) {
       const antes = page.url() + vistos[vistos.length - 1];
       await page.goBack();
       await page.waitForFunction((a) => location.href + ([...document.querySelectorAll('section[data-paso]')].find((p) => !p.hidden) || { dataset: { titulo: location.pathname.split('/').pop() } }).dataset.titulo !== a, antes, { timeout: 5000 }).catch(() => {});
       vistos.push(await paso());
     }
-    const esperado = accion === 'recuperar' ? ['Documentos', 'Trámite', 'tramites.html'] : ['Trámite', 'tramites.html'];
+    const esperado = accion === 'recuperar' ? ['Documentos', 'Tu perfil', 'Trámite', 'tramites.html'] : ['Trámite', 'tramites.html'];
     comprueba(JSON.stringify(vistos) === JSON.stringify(esperado) && !errores.length,
       t(`B6-03: al ${accion} el borrador después de recargar, cada «Atrás» cambia de paso o de página (${vistos.join(' → ')})`));
     await c.close();
@@ -6889,8 +6929,8 @@ async function sesion23(navegador) {
     await page.goto(BASE + 'index.html');
     await page.waitForSelector('[data-requisitos] details');
     const req = await page.textContent('[data-requisitos]');
-    comprueba(/Constancia de situación fiscal\. Tuya, como persona solicitante/.test(req) && !/\[pendiente/.test(req) && /Comprobante de domicilio\. De luz/.test(req) && !errores.length,
-      t('nuevos 4 y 5 y P03: el inicio lista la constancia de la persona solicitante y el comprobante de domicilio, sin marcas'));
+    comprueba(/Constancia de situación fiscal\. Tuya, como persona solicitante/.test(req) && !/\[pendiente/.test(req) && /Comprobante de domicilio \(si aplica\)\. De luz.*La primera vez se pide; después, sólo si cambiaste de domicilio\./.test(req) && !errores.length,
+      t('nuevos 4 y 5 y P03: el inicio lista la constancia de la persona solicitante y el comprobante de domicilio, que se pide la primera vez (ficha D2, 14/12/2026)'));
     await c.close();
   });
 
@@ -6911,6 +6951,7 @@ async function sesion23(navegador) {
       }
       await page.waitForSelector('#formulario:not([hidden])');
       await page.waitForFunction((t) => document.getElementById('tramite').value === `${t}_nueva`, tipo);
+      await aPerfil(page);
       await page.selectOption('#nivel_estudios', 'licenciatura');
       await page.waitForSelector('[data-campo="carrera"]', { state: 'visible' });
       const ve = await page.isVisible('[data-campo="estatus_estudios"]');
@@ -9149,10 +9190,11 @@ async function ajustesEquipo(navegador) {
     await page.waitForFunction(() => document.getElementById('tramite').value === 'dictaminador_nueva');
     const fuera = await page.evaluate((x) => { const cat = (window.FORMKIT_CATALOGOS || {}).carreras || []; const filas = Array.isArray(cat) ? cat : cat.filas || []; return filas.length > 0 && !filas.some((o) => APD_PERFIL_ACADEMICO.normaliza(o.nombre || o) === APD_PERFIL_ACADEMICO.normaliza(x)); }, CARRERA);
     comprueba(fuera, t('la carrera de la prueba no está en el catálogo de carreras'));
+    await aPerfil(page);
     await page.selectOption('#nivel_estudios', 'licenciatura');
     await page.waitForSelector('#carrera', { state: 'visible' });
     const ayuda = (await page.textContent('[data-campo="carrera"] .ayuda')).replace(/\s+/g, ' ');
-    comprueba(/Si no aparece, escríbela como viene en tu título o cédula: la Secretaría la revisa\./.test(ayuda), t(`la ayuda de «¿Qué carrera estudiaste?» dice que se puede escribir completa y que la Secretaría la revisa («${ayuda.trim()}»)`));
+    comprueba(/Elígela de la lista o, si no aparece, escríbela como viene en tu título o cédula: la Secretaría la revisa\./.test(ayuda), t(`la ayuda de «¿Qué carrera estudiaste?» dice que se puede escribir completa y que la Secretaría la revisa («${ayuda.trim()}»)`));
     await page.click('#carrera');
     await page.keyboard.type(CARRERA);
     const renglon = await page.waitForSelector('[data-campo="carrera"] .combo-lista:not([hidden]) .combo-vacio').then((n) => n.textContent(), () => '');
@@ -9161,7 +9203,7 @@ async function ajustesEquipo(navegador) {
     await captura(page, 'ajustes-carrera-escrita-telefono');
     await page.keyboard.press('Escape');
     await page.check('input[name="estatus_estudios"][value="titulado"]', { force: true });
-    comprueba(/la Secretaría revisará tu carrera/.test(await page.textContent('[data-experiencia-minima]')), t('con la carrera escrita, la experiencia dice que la Secretaría revisará la carrera'));
+    comprueba(/Dos años si tu carrera es de las que piden los lineamientos o afín; cinco si no\. La Secretaría la revisa con tus documentos\./.test(await page.textContent('[data-experiencia-minima]')), t('con la carrera escrita, la experiencia dice que la Secretaría revisará la carrera'));
     await page.fill('#anios_experiencia', '6');
     await siguiente(page);
     comprueba(await page.inputValue('#carrera') === CARRERA && await tituloPaso(page) !== '' && !(await page.isVisible('[data-campo="carrera"] .err:not(:empty)')), t('la carrera escrita se acepta y el formulario avanza'));
@@ -9306,6 +9348,7 @@ async function bloque7(navegador) {
       const visible = '#formulario section[data-paso]:not([hidden])';
       await page.goto(BASE + 'solicitud.html?tipo=poda');
       await page.waitForFunction(() => document.getElementById('tramite').value === 'poda_nueva');
+      await aPerfil(page);
       await page.check('input[name="adscrito"][value="no"]', { force: true }); await page.selectOption('#nivel_estudios', 'preparatoria');
       await page.click(`${visible} [data-accion="siguiente"]`);
       await page.check('input[name="factura_datos"][value="si"]', { force: true });

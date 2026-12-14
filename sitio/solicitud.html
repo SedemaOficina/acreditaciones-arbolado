@@ -77,16 +77,21 @@
     <!-- Curso que corresponde (tipo + nueva o renovación). No es una pregunta: lo calcula app/solicitud.js a
          partir del tipo elegido y del historial, y de él dependen los documentos. El servidor lo calcula por su
          cuenta. Va fuera de los pasos para no aparecer en la revisión. -->
-    <!-- El dato calculado es el input (contrato data-auxiliar del estándar); la caja que lo envuelve sólo lo muestra en la
-         versión de prueba como dato interno (app/pruebas.js). -->
-    <div data-interno="Lo calcula el sistema con la acreditación elegida y el historial de la persona. Se guarda en la base como apd.solicitud.tipo_acreditacion y modalidad." data-interno-etiqueta="Curso que corresponde (calculado)">
-      <input type="hidden" id="tramite" name="tramite" value="" data-campo="tramite" data-auxiliar data-uso="Mostrar los documentos del curso que corresponde; lo calcula la página.">
-    </div>
+    <!-- El dato calculado es el input (contrato data-auxiliar del estándar). Sin caja de «dato interno» en la versión de prueba
+         (Liber, 14/12/2026: ya no quiere esos avisos de prueba). -->
+    <input type="hidden" id="tramite" name="tramite" value="" data-campo="tramite" data-auxiliar data-uso="Mostrar los documentos del curso que corresponde; lo calcula la página.">
 
     <!-- Paso 1 · Trámite -->
     <section class="tarjeta" data-paso data-titulo="Trámite" hidden>
       <h2 class="titulo-paso">¿Qué acreditación solicitas?</h2>
       <p class="bajada" data-bajada-tramite>Elige la acreditación. El sistema sabe si es tu primera vez o una renovación.</p>
+
+      <!-- Si es nueva o renovación no se pregunta: lo decide el historial de la persona y aquí sólo se informa, con el motivo
+           concreto. Va antes de las opciones (Liber, 14/12/2026): explica por qué sólo aparece lo que le corresponde. -->
+      <div class="aviso" data-modalidad-info aria-live="polite" hidden>
+        <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
+        <p class="aviso-texto" data-modalidad-texto></p>
+      </div>
 
       <fieldset class="grupo" data-campo="tipo" data-requerido data-uso="Definir la acreditación, el curso y los documentos que corresponden a la solicitud.">
         <legend class="etiqueta">Acreditación que solicitas</legend>
@@ -99,21 +104,20 @@
         </div>
       </fieldset>
 
-      <!-- Si es nueva o renovación no se pregunta: lo decide el historial de la persona y aquí sólo se informa. -->
-      <div class="aviso" data-modalidad-info aria-live="polite" hidden>
-        <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
-        <p class="aviso-texto" data-modalidad-texto></p>
-      </div>
+      <!-- La acreditación que se renueva la calcula la página (la más reciente de ese tipo) y la dice el aviso de arriba; ya no
+           se muestra en un campo bloqueado que repetía el número (revisión del 14/12/2026). La base la vuelve a comprobar. -->
+      <input type="hidden" id="anterior" name="anterior" value="" data-campo="anterior" data-auxiliar data-uso="Ligar la renovación con la acreditación que se renueva; lo calcula la página.">
 
-      <div class="campo" data-campo="anterior" data-si="tramite=poda_renovacion|dictaminador_renovacion" data-uso="Ligar la renovación con la acreditación que se renueva.">
-        <label class="etiqueta" for="anterior">Acreditación que renuevas</label>
-        <p class="ayuda">Es la más reciente de este tipo. Si no es la tuya, avisa a la Secretaría.</p>
-        <input class="control" id="anterior" name="anterior" type="text" readonly autocomplete="off">
+      <div class="acciones">
+        <button type="button" class="btn btn-primario" data-accion="siguiente">Continuar</button>
       </div>
+    </section>
 
-      <!-- Revelado progresivo (revisión del 11/12/2026): «Tu trabajo» y «Tus estudios» aparecen al elegir la acreditación, porque
-           lo que se pregunta depende de ella (situación de la licenciatura y experiencia, sólo en dictaminador). Con una sola
-           acreditación disponible ya viene elegida (app/solicitud.js). -->
+    <!-- Paso 2 · Tu perfil (decisión de Liber del 14/12/2026: el paso 1 mezclaba el trámite con el perfil y llegaba a 9
+         preguntas). Lo que se pregunta depende de la acreditación elegida (situación de la licenciatura y experiencia, sólo en
+         dictaminador). -->
+    <section class="tarjeta" data-paso data-titulo="Tu perfil" hidden>
+      <h2 class="titulo-paso">Tu trabajo y tus estudios</h2>
       <div data-si="tipo=poda|dictaminador">
       <!-- Adscripción (decisión 2026-12-11): es de cada solicitud, no de la cuenta. La página propone la de la solicitud
            anterior de la persona (app/solicitud.js); la base hace lo mismo al crearla y la exige al enviar. -->
@@ -182,7 +186,7 @@
           <!-- autocomplete off: es el nombre de una dependencia; el navegador no tiene nada que proponer. -->
           <input class="control" id="dependencia_cdmx_otra" name="dependencia_cdmx_otra" type="text" maxlength="160" autocomplete="off">
         </div>
-        <!-- Si es la SEDEMA, la Dirección General (decisión 2026-10-15), en el orden que fijó Liber el 2026-10-17: DGSANPAVA, DGCORENADR, DGEIRA, DGIVA, DGCPCA, DGZCFS. -->
+        <!-- Si es la SEDEMA, la Dirección General (decisión 2026-10-15), en el orden que fijó Liber el 2026-10-17: DGSANPAVA, DGCORENADR, DGEIRA, DGIVA, DGCPCA y la de los Centros de Conservación de Vida Silvestre (antes DGZCFS; nombre nuevo dado por Liber el 14/12/2026, la clave dgzcfs no cambia para no perder respuestas). -->
         <div data-si="dependencia_cdmx=sedema">
           <fieldset class="grupo" data-campo="direccion_sedema" data-requerido data-uso="Identificar la Dirección General de la SEDEMA para integrar grupos.">
             <legend class="etiqueta">¿A qué Dirección General de la SEDEMA perteneces?</legend>
@@ -193,7 +197,7 @@
               <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="direccion_sedema" autocomplete="off" value="dgeira"><span><span class="opcion-nombre">Dirección General de Evaluación de Impacto y Regulación Ambiental (DGEIRA)</span></span></label>
               <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="direccion_sedema" autocomplete="off" value="dgiva"><span><span class="opcion-nombre">Dirección General de Vigilancia Ambiental (DGIVA)</span></span></label>
               <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="direccion_sedema" autocomplete="off" value="dgcpca"><span><span class="opcion-nombre">Dirección General de Coordinación de Políticas y Cultura Ambiental (DGCPCA)</span></span></label>
-              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="direccion_sedema" autocomplete="off" value="dgzcfs"><span><span class="opcion-nombre">Dirección General de Zoológicos y Conservación de la Fauna Silvestre (DGZCFS)</span></span></label>
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="direccion_sedema" autocomplete="off" value="dgzcfs"><span><span class="opcion-nombre">Dirección General de los Centros de Conservación de Vida Silvestre</span></span></label>
             </div>
           </fieldset>
         </div>
@@ -300,7 +304,7 @@
           <label class="etiqueta" for="carrera">¿Qué carrera estudiaste?</label>
           <!-- La carrera que no está en la lista se escribe (combo libre): llega a la revisión como «carrera por clasificar»
                (ajustes del equipo, 25/10/2026: carrera que no aparece en el catálogo). -->
-          <p class="ayuda">Si no aparece, escríbela como viene en tu título o cédula: la Secretaría la revisa.<span data-ayuda-posgrado hidden> Escribe la de tu posgrado (por ejemplo, Ciencias Forestales): cuenta aunque tu licenciatura sea de otra área.</span></p>
+          <p class="ayuda">Elígela de la lista o, si no aparece, escríbela como viene en tu título o cédula: la Secretaría la revisa.<span data-ayuda-posgrado hidden> Escribe la de tu posgrado (por ejemplo, Ciencias Forestales): cuenta aunque tu licenciatura sea de otra área.</span></p>
           <div class="combo" data-combo data-catalogo="carreras" data-libre>
             <!-- autocomplete off: no hay un valor de autocompletado para la carrera. -->
             <input class="control" id="carrera" name="carrera" type="text" maxlength="120" autocomplete="off">
@@ -326,8 +330,7 @@
       </div>
       <input type="hidden" id="pedir_situacion" name="pedir_situacion" value="no" data-campo="pedir_situacion" data-auxiliar data-uso="Preguntar la situación de la licenciatura sólo en dictaminador (en poda no se pregunta); lo calculan la página y el servidor.">
       <div data-si="tipo=dictaminador">
-        <!-- Lo que calcula la base con las respuestas; la persona ve la experiencia que se le pide (abajo). -->
-        <div data-interno="Lo calcula la base con el nivel, la situación de los estudios y el grupo de la carrera (apd.perfil_academico). Se guarda en apd.solicitud.perfil_academico y experiencia_minima." data-interno-etiqueta="Perfil y experiencia mínima (calculados)" data-interno-texto=""></div>
+        <!-- El perfil y la experiencia mínima los calcula la base (apd.perfil_academico); la persona ve la experiencia que se le pide (abajo). -->
         <!-- Experiencia: sólo en la primera vez; la renovación no la vuelve a pedir (decisión 2026-10-18). -->
         <div data-si="tramite=dictaminador_nueva">
         <div class="aviso aviso-advertencia" data-perfil-no-cumple hidden>
@@ -344,11 +347,12 @@
       </div>
 
       <div class="acciones">
+        <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
         <button type="button" class="btn btn-primario" data-accion="siguiente">Continuar</button>
       </div>
     </section>
 
-    <!-- Paso 2 · Documentos (los campos se generan del catálogo de requisitos de la base) -->
+    <!-- Paso 3 · Documentos (los campos se generan del catálogo de requisitos de la base) -->
     <section class="tarjeta" data-paso data-titulo="Documentos" hidden>
       <h2 class="titulo-paso">Carga tus documentos</h2>
       <p class="bajada">Un archivo por documento, sólo en PDF, de hasta 5 MB, que se lea completo; una foto conviértela con el escáner de tu teléfono. En la cita sólo muestras los originales, sin copias.</p>
@@ -367,8 +371,8 @@
            abajo, lleva data-si="factura_datos=si". -->
       <h3 class="titulo-bloque">Tu factura</h3>
       <fieldset class="grupo" data-campo="factura_datos" data-requerido data-uso="Saber si la factura del pago se emite con los datos fiscales de la persona, que entonces carga su constancia de situación fiscal, o a público en general.">
-        <legend class="etiqueta">¿Quieres tu factura con tus datos fiscales?</legend>
-        <p class="ayuda">Para que tu factura salga a tu nombre, carga tu constancia de situación fiscal; si no, sale a público en general.</p>
+        <legend class="etiqueta">¿Quieres la factura con tus datos fiscales?</legend>
+        <p class="ayuda">Para que salga a tu nombre, carga tu constancia de situación fiscal; si no, sale a público en general.</p>
         <!-- autocomplete off: es una respuesta del trámite; el navegador no tiene nada que proponer. -->
         <div class="opciones-lista">
           <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="factura_datos" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, a mi nombre</span><span class="opcion-desc">Te pediremos tu constancia de situación fiscal.</span></span></label>
@@ -378,10 +382,10 @@
       <h3 class="titulo-bloque">Tus documentos</h3>
         <!-- documentos:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
         <div data-si="tramite=poda_nueva">
-          <div class="campo" data-campo="doc_poda_nueva_identificacion_oficial" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="IDENTIFICACION OFICIAL"
+          <div class="campo" data-campo="doc_poda_nueva_identificacion_oficial" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="IDENTIFICACION OFICIAL"
                data-uso="Comprobar el requisito «Identificación oficial» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
-            <span class="etiqueta" id="et-doc_poda_nueva_identificacion_oficial">Identificación oficial</span>
-            <p class="ayuda" id="ay-doc_poda_nueva_identificacion_oficial">Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional.</p>
+            <span class="etiqueta" id="et-doc_poda_nueva_identificacion_oficial">Identificación oficial (si aplica)</span>
+            <p class="ayuda" id="ay-doc_poda_nueva_identificacion_oficial">Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional. La primera vez se pide; después, sólo si cambió o ya no está vigente.</p>
             <div data-archivos>
               <button type="button" class="zona-carga" aria-describedby="ay-doc_poda_nueva_identificacion_oficial">
                 <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -393,10 +397,10 @@
               <ul class="lista-arch"></ul>
             </div>
           </div>
-          <div class="campo" data-campo="doc_poda_nueva_comprobante_domicilio" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="COMPROBANTE DE DOMICILIO"
+          <div class="campo" data-campo="doc_poda_nueva_comprobante_domicilio" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="COMPROBANTE DE DOMICILIO"
                data-uso="Comprobar el requisito «Comprobante de domicilio» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
-            <span class="etiqueta" id="et-doc_poda_nueva_comprobante_domicilio">Comprobante de domicilio</span>
-            <p class="ayuda" id="ay-doc_poda_nueva_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses.</p>
+            <span class="etiqueta" id="et-doc_poda_nueva_comprobante_domicilio">Comprobante de domicilio (si aplica)</span>
+            <p class="ayuda" id="ay-doc_poda_nueva_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. La primera vez se pide; después, sólo si cambiaste de domicilio.</p>
             <div data-archivos>
               <button type="button" class="zona-carga" aria-describedby="ay-doc_poda_nueva_comprobante_domicilio">
                 <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -443,7 +447,7 @@
           <div class="campo" data-campo="doc_poda_renovacion_comprobante_domicilio" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="COMPROBANTE DE DOMICILIO"
                data-uso="Comprobar el requisito «Comprobante de domicilio» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-doc_poda_renovacion_comprobante_domicilio">Comprobante de domicilio (si aplica)</span>
-            <p class="ayuda" id="ay-doc_poda_renovacion_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. Sólo si cambió o ya no está vigente.</p>
+            <p class="ayuda" id="ay-doc_poda_renovacion_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. Sólo si cambiaste de domicilio.</p>
             <div data-archivos>
               <button type="button" class="zona-carga" aria-describedby="ay-doc_poda_renovacion_comprobante_domicilio">
                 <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -490,7 +494,7 @@
           <div class="campo" data-campo="doc_dictaminador_nueva_comprobante_domicilio" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="COMPROBANTE DE DOMICILIO"
                data-uso="Comprobar el requisito «Comprobante de domicilio» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-doc_dictaminador_nueva_comprobante_domicilio">Comprobante de domicilio (si aplica)</span>
-            <p class="ayuda" id="ay-doc_dictaminador_nueva_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. Sólo si cambió o ya no está vigente.</p>
+            <p class="ayuda" id="ay-doc_dictaminador_nueva_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. Sólo si cambiaste de domicilio.</p>
             <div data-archivos>
               <button type="button" class="zona-carga" aria-describedby="ay-doc_dictaminador_nueva_comprobante_domicilio">
                 <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -582,7 +586,7 @@
           <div class="campo" data-campo="doc_dictaminador_renovacion_comprobante_domicilio" data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="COMPROBANTE DE DOMICILIO"
                data-uso="Comprobar el requisito «Comprobante de domicilio» del trámite." data-finalidad="Revisar que la persona cumple los requisitos de la acreditación." data-sensible>
             <span class="etiqueta" id="et-doc_dictaminador_renovacion_comprobante_domicilio">Comprobante de domicilio (si aplica)</span>
-            <p class="ayuda" id="ay-doc_dictaminador_renovacion_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. Sólo si cambió o ya no está vigente.</p>
+            <p class="ayuda" id="ay-doc_dictaminador_renovacion_comprobante_domicilio">De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. Sólo si cambiaste de domicilio.</p>
             <div data-archivos>
               <button type="button" class="zona-carga" aria-describedby="ay-doc_dictaminador_renovacion_comprobante_domicilio">
                 <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -676,7 +680,7 @@
       <!-- ayuda:fin -->
     </section>
 
-    <!-- Paso 3 · Revisión y envío -->
+    <!-- Paso 4 · Revisión y envío -->
     <section class="tarjeta" data-paso data-revision data-titulo="Revisión" hidden>
       <h2 class="titulo-paso">Revisa antes de enviar</h2>
       <p class="bajada">«Editar» te lleva al campo. Después de enviar ya no puedes cambiar tus documentos, salvo que la Secretaría te pida corregir alguno.</p>
@@ -724,15 +728,28 @@
         <div class="acuse-fila"><span class="acuse-valor" id="folio" data-acuse-folio></span><button type="button" class="btn-enlace" data-copiar="#folio"><svg class="icono icono-sm" aria-hidden="true"><use href="#i-copiar"></use></svg>Copiar folio</button></div>
       </div>
       <div class="acuse-dato"><span class="acuse-etq">Recibida el</span><span data-acuse-fecha></span></div>
+      <!-- Para qué es la solicitud (Liber, 14/12/2026): acreditación y modalidad; también en el título (app/solicitud.js) -->
+      <div class="acuse-dato"><span class="acuse-etq">Acreditación</span><span data-acuse-acreditacion></span></div>
     </div>
+    <!-- Correo S1 «Solicitud enviada» (lista de correos de la plataforma): el acuse dice que se manda y a dónde, y debajo va el
+         resumen de lo enviado, el mismo que lleva el correo (Liber, 14/12/2026). -->
+    <div class="aviso" data-acuse-correo hidden>
+      <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
+      <p class="aviso-texto">Te enviamos este acuse, con el resumen de lo que enviaste, a <strong data-acuse-correo-dir></strong>.</p>
+    </div>
+    <details class="acuse-resumen" data-acuse-resumen hidden>
+      <summary>Lo que enviaste</summary>
+      <div data-acuse-resumen-lista></div>
+    </details>
     <ol class="secuencia">
-      <li class="secuencia-item">La Secretaría revisa tus documentos. <span class="pendiente">Pendiente (P02): plazo de la revisión.</span></li>
+      <li class="secuencia-item">La Secretaría revisa tus documentos en un plazo de hasta <span data-param="dias_habiles_revision">10</span> días hábiles.</li>
       <li class="secuencia-item">Si algo falta, te lo indica en «Mis trámites» y lo corriges en línea.</li>
       <li class="secuencia-item">Si todo está completo, te asigna una cita de cotejo: llevas los originales, sin copias, y tu comprobante de pago.</li>
       <!-- La duración del curso que le corresponde la pone app/solicitud.js (ajustes del equipo, 25/10/2026: quinto día). -->
       <li class="secuencia-item">Después de la cita, la Secretaría te asigna un grupo del curso y te avisa las fechas.<span data-acuse-curso></span></li>
     </ol>
-    <div class="acuse-acciones"><a class="btn btn-primario" href="tramites.html">Ir a mis trámites</a></div>
+    <!-- El acuse para descargar, el mismo de «Documentos de esta solicitud» (Liber, 14/12/2026); el folio lo pone app/solicitud.js -->
+    <div class="acuse-acciones"><a class="btn btn-secundario" data-acuse-descarga href="documento.html?doc=acuse" hidden><svg class="icono" aria-hidden="true"><use href="#i-descarga"></use></svg>Descargar el acuse</a><a class="btn btn-primario" href="tramites.html">Ir a mis trámites</a></div>
   </section>
 </main>
 

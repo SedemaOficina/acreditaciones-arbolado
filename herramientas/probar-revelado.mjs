@@ -24,6 +24,7 @@ const ok = (cond, texto) => { if (cond) { bien += 1; console.log(`BIEN     ${tex
 const navegador = navegadorSinGoogle(await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}));
 const VISTAS = { telefono: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, escritorio: { viewport: { width: 1366, height: 900 } } };
 
+const aPerfil = async (page) => { await page.click('#formulario section[data-paso]:not([hidden]) [data-accion="siguiente"]'); await page.waitForTimeout(300); };
 async function abre(vista, ruta, sesion) {
   const ctx = await navegador.newContext(Object.assign({ timezoneId: 'America/Mexico_City' }, VISTAS[vista]));
   if (sesion) await ctx.addInitScript((id) => { try { localStorage.setItem('apd.sesion', JSON.stringify({ id })); } catch (e) { /* sin almacenamiento */ } }, sesion);
@@ -73,13 +74,17 @@ for (const vista of Object.keys(VISTAS)) {
     ok(await visible(page, '[data-campo="adscrito"], [data-campo="nivel_estudios"]') === 0, `[${vista}] solicitud: sin elegir la acreditación no se ven «Tu trabajo» ni «Tus estudios»`);
     await page.locator('label:has(input[name="tipo"][value="poda"])').click();
     await page.waitForTimeout(200);
-    ok(await visible(page, '[data-campo="adscrito"]') === 1 && await visible(page, '[data-campo="nivel_estudios"]') === 1, `[${vista}] solicitud: al elegir la acreditación aparecen «Tu trabajo» y «Tus estudios»`);
+    // «Tu trabajo» y «Tus estudios» van en el paso «Tu perfil» (ficha D4, 14/12/2026)
+    await aPerfil(page);
+    ok(await visible(page, '[data-campo="adscrito"]') === 1 && await visible(page, '[data-campo="nivel_estudios"]') === 1, `[${vista}] solicitud: al elegir la acreditación y continuar aparecen «Tu trabajo» y «Tus estudios»`);
     await cierra(page, vista, 'solicitud con dos acreditaciones');
   }
   if (sinTramite) {
     page = await abre(vista, 'solicitud.html', sinTramite.id);
     // Con una sola acreditación disponible ya viene elegida: las preguntas siguientes se ven de entrada
-    if (await page.locator('input[name="tipo"]:checked').count()) ok(await visible(page, '[data-campo="adscrito"]') === 1, `[${vista}] solicitud: con una sola acreditación disponible, ya elegida, se ve «Tu trabajo»`);
+    if (await page.locator('input[name="tipo"]:checked').count()) {
+      ok(await visible(page, '[data-motivo-tipo]') === 1, `[${vista}] solicitud: con una sola acreditación disponible, ya elegida, dice por qué`);
+    }
     /* Hallazgo 1 (decisión de Liber del 11/12/2026): la acreditación que no se puede pedir no se muestra; su motivo sí */
     ok(await visible(page, '[data-campo="tipo"] label') === 1 && await visible(page, '[data-motivo-tipo]') === 1,
       `[${vista}] solicitud: la acreditación que no se puede pedir no se muestra, y su motivo sí`);
@@ -90,7 +95,8 @@ for (const vista of Object.keys(VISTAS)) {
   if (borrador) {
     page = await abre(vista, `solicitud.html?folio=${borrador.folio}`, borrador.solicitante_id);
     ok(await visible(page, '[data-campo="tipo"] label') === 1, `[${vista}] solicitud continuada: sólo se ve la acreditación de la solicitud`);
-    ok(await visible(page, '[data-campo="adscrito"]') === 1, `[${vista}] solicitud continuada: «Tu trabajo» se ve, con la acreditación ya elegida`);
+    await aPerfil(page);
+    ok(await visible(page, '[data-campo="adscrito"]') === 1, `[${vista}] solicitud continuada: «Tu trabajo» se ve al continuar, con la acreditación ya elegida`);
     await cierra(page, vista, 'solicitud continuada');
   }
 

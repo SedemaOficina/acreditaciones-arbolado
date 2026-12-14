@@ -209,16 +209,18 @@ const sinConstancia = podaNueva.filter((r) => r !== 'constancia_situacion_fiscal
 caso('Solicitud sin decir cómo quiere su factura se rechaza', 'solicitud', { ...base, factura_datos: undefined, tipo: 'poda', ...docs('poda_nueva', sinConstancia) }, ['factura_datos'], sinConstancia.map((r) => pdf(`doc_poda_nueva_${r}`)));
 caso('Factura a público en general: se acepta sin la constancia de situación fiscal', 'solicitud', { ...base, factura_datos: 'no', tipo: 'poda', ...docs('poda_nueva', sinConstancia) }, true, sinConstancia.map((r) => pdf(`doc_poda_nueva_${r}`)));
 caso('Factura con sus datos fiscales: sin la constancia se rechaza', 'solicitud', { ...base, factura_datos: 'si', tipo: 'poda', ...docs('poda_nueva', sinConstancia) }, ['doc_poda_nueva_constancia_situacion_fiscal'], sinConstancia.map((r) => pdf(`doc_poda_nueva_${r}`)));
-caso('Factura a público en general en renovación: no pide nada más', 'solicitud', { ...base, factura_datos: 'no', tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106' }, true);
+caso('Factura a público en general en renovación: no pide nada más', 'solicitud', { ...base, factura_datos: 'no', tipo: 'poda', _modalidad: 'renovacion' }, true);
 caso('Solicitud con un documento en JPG se rechaza: sólo PDF', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva) }, ['doc_poda_nueva_comprobante_domicilio'],
   podaNueva.map((r) => (r === 'comprobante_domicilio' ? { nombre: 'domicilio.jpg', size: 200000, type: 'image/jpeg', campo: 'doc_poda_nueva_comprobante_domicilio' } : pdf(`doc_poda_nueva_${r}`))));
-caso('Solicitud poda nueva sin documentos pide sólo los de poda nueva', 'solicitud', { ...base, tipo: 'poda' }, podaNueva.map((r) => `doc_poda_nueva_${r}`));
+// Poda nueva reutiliza identificación y domicilio ya aceptados (ficha D2, 14/12/2026): el formulario no los exige; la base
+// los exige con faltan_documentos_previos cuando es la primera vez
+caso('Solicitud poda nueva sin documentos pide sólo la constancia (identificación y domicilio, «si aplica»)', 'solicitud', { ...base, tipo: 'poda' }, ['doc_poda_nueva_constancia_situacion_fiscal']);
 // Identificación y domicilio se reutilizan de su poda (P224): el formulario no los exige; la base, sólo si no tiene uno aceptado
 caso('Solicitud dictaminador nueva sin perfil ni documentos pide perfil y sus 4 documentos propios', 'solicitud', { ...base, nivel_estudios: undefined, tipo: 'dictaminador' },
   ['nivel_estudios', 'anios_experiencia', ...['constancia_situacion_fiscal', 'comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'].map((r) => `doc_dictaminador_nueva_${r}`)]);
-caso('Solicitud poda renovación pide sólo la constancia de situación fiscal (lo demás es «si aplica»)', 'solicitud', { ...base, tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106' }, ['doc_poda_renovacion_constancia_situacion_fiscal']);
+caso('Solicitud poda renovación pide sólo la constancia de situación fiscal (lo demás es «si aplica»)', 'solicitud', { ...base, tipo: 'poda', _modalidad: 'renovacion' }, ['doc_poda_renovacion_constancia_situacion_fiscal']);
 // Perfil del dictaminador: carrera y situación sólo desde licenciatura
-const dictRenov = { ...base, tipo: 'dictaminador', _modalidad: 'renovacion', anterior: 'DT-2025-K109', anios_experiencia: '3', doc_dictaminador_renovacion_constancia_situacion_fiscal: 'c.pdf' };
+const dictRenov = { ...base, tipo: 'dictaminador', _modalidad: 'renovacion', anios_experiencia: '3', doc_dictaminador_renovacion_constancia_situacion_fiscal: 'c.pdf' };
 const csf = [pdf('doc_dictaminador_renovacion_constancia_situacion_fiscal')];
 // La experiencia sólo se pide en la primera vez (decisión 2026-10-18): sus casos van con dictaminador nueva
 const dictSeis = ['identificacion_oficial', 'comprobante_domicilio', 'constancia_situacion_fiscal', 'comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'];
@@ -234,14 +236,14 @@ caso('Experiencia fuera de rango se rechaza', 'solicitud', { ...dictNueva, nivel
 // Un dato que calcula la página no se recibe: si el navegador lo manda, el envío se rechaza (estándar 1.1.0)
 caso('Solicitud: el curso calculado enviado por el navegador se rechaza', 'solicitud', { ...dictRenov, nivel_estudios: 'tecnica', carrera_tecnica: 'Técnico forestal', anios_experiencia: '5', tramite: 'poda_nueva' }, ['tramite'], csf);
 // En poda no se pregunta la situación de la licenciatura (sesión de trabajo del 23/10/2026): sólo la carrera
-caso('Poda: licenciatura pide la carrera, no su situación (sesión del 23/10)', 'solicitud', { ...base, tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106', nivel_estudios: 'licenciatura', doc_poda_renovacion_constancia_situacion_fiscal: 'c.pdf' }, ['carrera'], [pdf('doc_poda_renovacion_constancia_situacion_fiscal')]);
-caso('Poda: con licenciatura y su carrera se acepta sin la situación (sesión del 23/10)', 'solicitud', { ...base, tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106', nivel_estudios: 'licenciatura', carrera: 'Biología', doc_poda_renovacion_constancia_situacion_fiscal: 'c.pdf' }, true, [pdf('doc_poda_renovacion_constancia_situacion_fiscal')]);
+caso('Poda: licenciatura pide la carrera, no su situación (sesión del 23/10)', 'solicitud', { ...base, tipo: 'poda', _modalidad: 'renovacion', nivel_estudios: 'licenciatura', doc_poda_renovacion_constancia_situacion_fiscal: 'c.pdf' }, ['carrera'], [pdf('doc_poda_renovacion_constancia_situacion_fiscal')]);
+caso('Poda: con licenciatura y su carrera se acepta sin la situación (sesión del 23/10)', 'solicitud', { ...base, tipo: 'poda', _modalidad: 'renovacion', nivel_estudios: 'licenciatura', carrera: 'Biología', doc_poda_renovacion_constancia_situacion_fiscal: 'c.pdf' }, true, [pdf('doc_poda_renovacion_constancia_situacion_fiscal')]);
 caso('Dictaminador: licenciatura sigue pidiendo su situación (sesión del 23/10)', 'solicitud', { ...dictNueva, nivel_estudios: 'licenciatura', carrera: 'Biología', anios_experiencia: '5' }, ['estatus_estudios'], seisDocs);
-caso('Poda: sin nivel de estudios se rechaza', 'solicitud', { ...base, nivel_estudios: undefined, tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106', doc_poda_renovacion_constancia_situacion_fiscal: 'c.pdf' }, ['nivel_estudios'], [pdf('doc_poda_renovacion_constancia_situacion_fiscal')]);
+caso('Poda: sin nivel de estudios se rechaza', 'solicitud', { ...base, nivel_estudios: undefined, tipo: 'poda', _modalidad: 'renovacion', doc_poda_renovacion_constancia_situacion_fiscal: 'c.pdf' }, ['nivel_estudios'], [pdf('doc_poda_renovacion_constancia_situacion_fiscal')]);
 caso('Posgrado: no se pregunta la situación del grado (se asume la licenciatura titulada)', 'solicitud', { ...dictRenov, nivel_estudios: 'doctorado', carrera: 'Biología', anios_experiencia: '2' }, true, csf);
 caso('Perfil: una carrera que no está en la lista se acepta (la clasifica la Secretaría)', 'solicitud', { ...dictRenov, nivel_estudios: 'maestria', carrera: 'Gestión Ambiental Urbana', estatus_estudios: 'en_curso', anios_experiencia: '5' }, true, csf);
 caso('Perfil: un nivel que no existe se rechaza', 'solicitud', { ...dictRenov, nivel_estudios: 'posdoctorado' }, ['nivel_estudios'], csf);
-caso('Solicitud sin la declaración bajo protesta de decir verdad se rechaza', 'solicitud', { ...base, protesta: undefined, tipo: 'poda', _modalidad: 'renovacion', anterior: 'PD-2025-K106', doc_poda_renovacion_constancia_situacion_fiscal: 'c.pdf' }, ['protesta'], [pdf('doc_poda_renovacion_constancia_situacion_fiscal')]);
+caso('Solicitud sin la declaración bajo protesta de decir verdad se rechaza', 'solicitud', { ...base, protesta: undefined, tipo: 'poda', _modalidad: 'renovacion', doc_poda_renovacion_constancia_situacion_fiscal: 'c.pdf' }, ['protesta'], [pdf('doc_poda_renovacion_constancia_situacion_fiscal')]);
 caso('Solicitud con una acreditación que no existe se rechaza', 'solicitud', { ...base, tipo: 'otra' }, ['tipo']);
 caso('Renovación de dictaminador: no vuelve a pedir los años de experiencia', 'solicitud', { ...dictRenov, nivel_estudios: 'tecnica', carrera_tecnica: 'Técnico forestal', anios_experiencia: '' }, true, csf);
 

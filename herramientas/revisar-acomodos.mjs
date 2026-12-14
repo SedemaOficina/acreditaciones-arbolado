@@ -37,6 +37,8 @@ const nueva = ESTADOS.find(([n]) => n === 'solicitud-nueva');
 // «Empezar de nuevo» para que salga la confirmación
 const borrador = async (page) => {
   // Con la mano de la persona (el núcleo sólo guarda lo que hace ella, isTrusted), como B2 de probar-sitio
+  // La solicitud empieza en «Trámite»; estudios en «Tu perfil» (ficha D4, 14/12/2026)
+  if (await page.$('#nivel_estudios') && !(await page.isVisible('#nivel_estudios'))) await page.click('#formulario section[data-paso]:not([hidden]) [data-accion="siguiente"]');
   if (await page.$('#nivel_estudios')) { await page.selectOption('#nivel_estudios', 'tecnica'); await page.fill('#carrera_tecnica', 'Técnico en jardinería'); }
   else await page.fill('#nombre', 'Ana');
   await page.waitForTimeout(1500);

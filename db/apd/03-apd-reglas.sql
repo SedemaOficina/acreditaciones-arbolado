@@ -1414,8 +1414,10 @@ BEGIN
     perfil := apd.perfil_academico(s.nivel_estudios, s.estatus_estudios,
                 (SELECT grupo FROM apd.carrera WHERE nombre_normalizado = apd.normalizar(s.carrera)));
     -- Un perfil que no cumple (hasta preparatoria, licenciatura en curso o trunca, carrera no afín) SÍ se envía: lo
-    -- revisa y decide el personal en la revisión documental (decisión 2026-10-15, Liber)
-    IF s.anios_experiencia < apd.experiencia_minima(perfil) THEN
+    -- revisa y decide el personal en la revisión documental (decisión 2026-10-15, Liber). Con perfil por clasificar o que no
+    -- cumple, tener menos años tampoco impide enviar: el mínimo real lo fija la Secretaría al revisar (decisión de Liber del
+    -- 14/12/2026). En los perfiles ciertos el mínimo se exige.
+    IF perfil NOT IN ('por_clasificar', 'no_cumple') AND s.anios_experiencia < apd.experiencia_minima(perfil) THEN
       PERFORM apd.error('experiencia_insuficiente', format('Tu perfil pide al menos %s años de experiencia en manejo de arbolado', apd.experiencia_minima(perfil)));
     END IF;
   END IF;

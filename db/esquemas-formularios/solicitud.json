@@ -1,6 +1,6 @@
 {
   "formulario": "solicitud.html",
-  "generado": "2026-12-13T19:56:48.950Z",
+  "generado": "2026-12-14T17:28:38.344Z",
   "campos": {
     "tramite": {
       "etiqueta": "tramite",
@@ -25,29 +25,14 @@
       ]
     },
     "anterior": {
-      "etiqueta": "Acreditación que renuevas",
-      "tipo": "texto",
+      "etiqueta": "anterior",
+      "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Ligar la renovación con la acreditación que se renueva.",
-      "atributos": {},
-      "autocomplete": "off",
-      "si": {
-        "campo": "tramite",
-        "valores": [
-          "poda_renovacion",
-          "dictaminador_renovacion"
-        ]
-      },
-      "condiciones": [
-        {
-          "campo": "tramite",
-          "valores": [
-            "poda_renovacion",
-            "dictaminador_renovacion"
-          ]
-        }
-      ]
+      "uso": "Ligar la renovación con la acreditación que se renueva; lo calcula la página.",
+      "atributos": {
+        "auxiliar": ""
+      }
     },
     "adscrito": {
       "etiqueta": "¿Trabajas para alguna empresa, institución o dependencia?",
@@ -721,7 +706,7 @@
       ]
     },
     "factura_datos": {
-      "etiqueta": "¿Quieres tu factura con tus datos fiscales?",
+      "etiqueta": "¿Quieres la factura con tus datos fiscales?",
       "tipo": "opcion",
       "requerido": true,
       "sensible": false,
@@ -734,9 +719,9 @@
       "autocomplete": "off"
     },
     "doc_poda_nueva_identificacion_oficial": {
-      "etiqueta": "Identificación oficial",
+      "etiqueta": "Identificación oficial (si aplica)",
       "tipo": "archivos",
-      "requerido": true,
+      "requerido": false,
       "sensible": true,
       "uso": "Comprobar el requisito «Identificación oficial» del trámite.",
       "finalidad": "Revisar que la persona cumple los requisitos de la acreditación.",
@@ -763,9 +748,9 @@
       ]
     },
     "doc_poda_nueva_comprobante_domicilio": {
-      "etiqueta": "Comprobante de domicilio",
+      "etiqueta": "Comprobante de domicilio (si aplica)",
       "tipo": "archivos",
-      "requerido": true,
+      "requerido": false,
       "sensible": true,
       "uso": "Comprobar el requisito «Comprobante de domicilio» del trámite.",
       "finalidad": "Revisar que la persona cumple los requisitos de la acreditación.",
