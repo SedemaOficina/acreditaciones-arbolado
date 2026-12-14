@@ -210,7 +210,7 @@ const notaPersonal = (k, sangria) => (NOTA_PERSONAL[k] ? `\n${sangria}<p class="
 // requisito. Mismos campos y condiciones que antes (decision_<requisito>, observacion_<requisito>): el esquema no cambia.
 // En la barra de pasos, el nombre corto: la sigla entre paréntesis si la tiene («CURP»).
 const corto = (n) => { const m = String(n).match(/\(([^)]+)\)\s*$/); return m ? m[1] : n; };
-const pideDe = (r) => (NOTA_PERSONAL[r.clave] ? NOTA_PERSONAL[r.clave] : `Lo que pide el requisito: ${esc(limpia(r.descripcion))}`);
+const pideDe = (r) => (NOTA_PERSONAL[r.clave] ? NOTA_PERSONAL[r.clave] : esc(limpia(r.descripcion)));
 const revisionDocs = enLinea.map((r) => {
   const k = r.clave;
   return `    <section class="tarjeta" data-paso data-titulo="${esc(corto(r.nombre))}" data-paso-doc="${k}" hidden>

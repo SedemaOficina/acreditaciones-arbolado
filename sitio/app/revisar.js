@@ -138,7 +138,7 @@
     $('[data-persona]').replaceChildren(el('div', { class: 'persona-con-foto' }, [foto, el('div', {}, [datosLista([
       ['Persona', APD.nombreCompleto(p)],
       ['CURP', p.curp],
-      ['Número de expediente', p.numero_expediente || 'Todavía no tiene: el expediente físico se abre en su primer cotejo'],
+      ['Número de expediente', p.numero_expediente || 'Se abre en su primer cotejo'],
       ...APD.adscripcionPares(datos, s, 'Adscripción'),
       ['Acreditación que renueva', anterior ? `${anterior.numero}, vence el ${fechaCorta(anterior.vence_en)}` : ''],
       // Se comprueba que siga vigente antes de decirlo (auditoría de tareas)
@@ -154,7 +154,7 @@
       const caja = $('[data-ultima-oportunidad]');
       caja.hidden = false;
       FormKit.aviso(caja, { tono: 'advertencia', titulo: `Es la revisión de la ${cualCorreccion} corrección: la última oportunidad`,
-        texto: `${APD.nombreCompleto(p)} ya corrigió ${APD.plural(APD.correccionesUsadas(datos, s), 'vez', 'veces')}. Si algo sigue con observación, la solicitud se cierra («${APD.MOTIVO_SIN_OPORTUNIDADES}») y la persona tendrá que iniciar una nueva; si todo está bien, se valida como siempre.` });
+        texto: `Si algo sigue con observación, la solicitud se cierra («${APD.MOTIVO_SIN_OPORTUNIDADES}»).` });
       $('[data-cierre] .aviso-texto p').replaceChildren(el('strong', { texto: 'La solicitud se cerrará' }),
         document.createTextNode(` porque es la revisión de la ${cualCorreccion} corrección y siguen las observaciones. Motivo: «${APD.MOTIVO_SIN_OPORTUNIDADES}». La persona lo verá en «Mis trámites» y podrá iniciar una solicitud nueva de inmediato.`));
     }
