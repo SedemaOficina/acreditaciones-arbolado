@@ -120,7 +120,7 @@
     $('[data-persona]').replaceChildren(el('div', { class: 'persona-con-foto' }, [foto, el('div', {}, [datosLista([
       ['Persona', nombre],
       ['CURP', p.curp],
-      ['Número de expediente', p.numero_expediente || 'Todavía no tiene: el expediente físico se abre al terminar este cotejo (es su primer trámite)'],
+      ['Número de expediente', p.numero_expediente || 'Se abre al terminar este cotejo'],
       ...APD.adscripcionPares(datos, s, 'Adscripción'),
       ['Acreditación que renueva', anterior ? `${anterior.numero}, vence el ${fechaCorta(anterior.vence_en)}` : '']
     ])])]));
@@ -419,7 +419,7 @@
     const prueba = Boolean(datos.fecha_corte) && typeof APD_ARCHIVOS_PRUEBA !== 'undefined';
     if (futura && !pausaVencida) {
       $('[data-futura-titulo]').textContent = `La cita es el ${fechaLarga(s.cita_en, { hora: true })}`;
-      $('[data-futura-texto]').textContent = `Se atiende ese día: hasta entonces no se registra si ${nombre} se presentó, el cotejo ni una inasistencia. Hoy es ${fechaLarga(hoy)}.`;
+      $('[data-futura-texto]').textContent = `Se atiende ese día. Hoy es ${fechaLarga(hoy)}.`;
       const b = $('[data-atender-simulada]');
       b.textContent = `Atenderla como si fuera el ${fechaCorta(diaCita)}`;
       $('[data-futura-prueba]').hidden = !prueba;
