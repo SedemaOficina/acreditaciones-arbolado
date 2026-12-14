@@ -38,6 +38,18 @@
   <section class="tarjeta" aria-labelledby="t-por-facturar">
     <h2 class="titulo-paso" id="t-por-facturar">Por facturar</h2>
     <p class="bajada">Personas con el pago verificado en su cita de cotejo. Cargue la factura del pago (PDF y XML): con ella pasan a la espera de grupo. Las más antiguas van primero.</p>
+    <!-- Búsqueda (Liber, 13/12/2026: con mucho volumen hay que encontrar a una persona). No se envía: sólo filtra las dos
+         listas, «Por facturar» y «Facturadas» (en ésta, entre todas las facturas, no sólo las últimas). -->
+    <form id="filtros" class="filtros-bandeja" data-formkit role="search" aria-label="Buscar en la bandeja de facturación" action="#">
+      <div class="campo" data-campo="buscar" data-uso="Encontrar a una persona o una factura; no se guarda.">
+        <label class="etiqueta" for="buscar">Buscar</label>
+        <p class="ayuda">Nombre, CURP, folio (APD-S-…) o folio fiscal. Busca también en «Facturadas».</p>
+        <!-- autocomplete off: búsqueda de quien factura; no es un dato suyo. -->
+        <input class="control" id="buscar" name="buscar" type="search" maxlength="60" autocomplete="off" spellcheck="false">
+      </div>
+    </form>
+    <!-- La cuenta de la búsqueda se anuncia una vez, cuando se deja de escribir -->
+    <p class="solo-lector" aria-live="polite" data-anuncio></p>
     <!-- La cuenta se escribe al cargar (no es región viva) -->
     <p class="resumen-filtro" data-cuenta>Cargando las solicitudes por facturar…</p>
     <div class="tabla-marco" data-tabla data-clave="folio" data-por-facturar>
@@ -52,7 +64,7 @@
 
   <section class="tarjeta" aria-labelledby="t-facturadas">
     <h2 class="titulo-paso" id="t-facturadas">Facturadas</h2>
-    <p class="bajada">Las últimas facturas cargadas, con la persona o las personas que amparan.</p>
+    <p class="bajada">Las últimas facturas cargadas, con la persona o las personas que amparan. Al buscar, entre todas.</p>
     <p class="resumen-filtro" data-cuenta-facturadas>Cargando las facturas…</p>
     <div class="tabla-marco" data-tabla data-clave="folio" data-facturadas>
       <table class="tabla tabla-bandeja">

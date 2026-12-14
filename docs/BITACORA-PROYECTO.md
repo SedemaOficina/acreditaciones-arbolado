@@ -2444,3 +2444,15 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
   recuadro amarillo; `.nota-prueba` sale de apd.css.
 - Pruebas: SOLO=encimados ahora comprueba que ninguna pantalla repite el aviso; el visor del archivo cargado, sin nota.
 
+## 2026-12-13 · Bloque 136 · Buscador en la bandeja de «Facturación»
+
+Liber (13/12/2026): con un volumen grande, las personas que facturan necesitan buscar por CURP o por nombre; la bandeja
+sólo mostraba la lista de las que faltan.
+
+- `facturacion.html` y `app/facturacion.js`: campo «Buscar» (nombre, CURP, folio APD-S-… o folio fiscal; sin acentos ni
+  mayúsculas, con `APD.normalizaBusqueda`) que filtra «Por facturar» y «Facturadas». Sin búsqueda, «Facturadas» sigue
+  con las 20 últimas; con búsqueda, busca entre todas. Cada lista dice cuántas coinciden y, si ninguna, lo dice con la
+  búsqueda. Como «Citas de cotejo»: Enter no envía, la búsqueda no va en la dirección y se conserva en la pestaña al
+  volver o recargar; la cuenta se anuncia una vez al dejar de escribir.
+- Pruebas: `SOLO=facturacion` (32: nombre, CURP, folio y folio fiscal fuera de las últimas 20, sin coincidencias, borrar,
+  recargar, Enter, desborde y axe a 390 y 1280 px).
