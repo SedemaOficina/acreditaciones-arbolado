@@ -610,6 +610,9 @@
 
   /* Cabecera de sesión del personal. El perfil «instructor» sólo ve sus grupos (asistencia y examen); el de «capacitación»,
      su inicio con los grupos que esperan persona instructora o confirmación (ajustes del equipo, 25/10/2026). */
+  // El perfil con que entra cada pantalla del personal cuando no se dice (perfilDePrueba de cada una); las demás, revisión y cotejo
+  const PERFIL_DE_PANTALLA = { 'capacitacion.html': 'capacitacion', 'material-personal.html': 'capacitacion', 'configuracion.html': 'administracion',
+    'asistencia.html': 'instructor', 'aplicar.html': 'instructor', 'facturacion.html': 'facturacion' };
   function pintaSesion(contenedor, actual, perfilDado) {
     if (!contenedor) return;
     // Sin perfil dado, el de la prueba (?perfil=): así la administración no se vuelve «revisión y cotejo» al entrar a
@@ -617,8 +620,9 @@
     const perfil = perfilDado || perfilDePrueba();
     const salir = el('a', { class: 'btn-enlace', href: 'index.html', texto: 'Salir' });
     const quien = quienEs(perfil);
-    // Los enlaces conservan el perfil de la prueba (el de revisión y cotejo no lo lleva)
-    const conPerfil = (href) => (perfil === 'revision_cotejo' || /[?&]perfil=/.test(href) ? href : `${href}${href.includes('?') ? '&' : '?'}perfil=${perfil}`);
+    // Los enlaces conservan el perfil de la prueba, salvo cuando es el que la pantalla toma sin que se diga
+    const conPerfil = (href) => (perfil === (PERFIL_DE_PANTALLA[href.split('?')[0]] || 'revision_cotejo') || /[?&]perfil=/.test(href)
+      ? href : `${href}${href.includes('?') ? '&' : '?'}perfil=${perfil}`);
     const enlace = (href, clave, texto) => el('a', { class: 'btn-enlace', href: conPerfil(href), 'aria-current': actual === clave ? 'page' : null, texto });
     // «Acreditaciones» (consulta, cancelación y reposición; sesión de trabajo del 23/10/2026), con el perfil de la prueba
     const acreditaciones = enlace('acreditaciones.html', 'acreditaciones', 'Acreditaciones');
@@ -640,8 +644,11 @@
           enlace('ventanilla.html', 'ventanilla', 'Consultar un trámite')]
           // Administración: además asigna instructor y confirma grupos (perfiles_asignan_instructor) y lleva «Configuración»
           // (bloque 3, 13/12/2026); revisión y cotejo no ve ninguna de las dos (revisión del menú, 14/12/2026)
-          .concat(perfil === 'administracion' ? [enlace('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'),
-            enlace('material-personal.html', 'material', 'Material de estudio'), enlace('configuracion.html', 'configuracion', 'Configuración')] : []);
+          // (en su menú, «Confirmar grupos» y «Material», más cortos, para que sus ocho enlaces quepan en la cabecera de
+          // computadora desde 1366 px; el nombre accesible del material sigue completo)
+          .concat(perfil === 'administracion' ? [enlace('capacitacion.html', 'capacitacion', 'Confirmar grupos'),
+            ((a) => { a.setAttribute('aria-label', 'Material de estudio'); return a; })(enlace('material-personal.html', 'material', 'Material')),
+            enlace('configuracion.html', 'configuracion', 'Configuración')] : []);
     contenedor.replaceChildren(
       // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
       el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })]),
