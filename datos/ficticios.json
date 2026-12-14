@@ -15156,7 +15156,7 @@
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "Sólo si cambió o ya no está vigente.",
+   "nota": "La primera vez se pide; después, sólo si cambió o ya no está vigente.",
    "orden": 1,
    "modalidad": "nueva",
    "requisito": "identificacion_oficial",
@@ -15164,7 +15164,7 @@
    "tipo_acreditacion": "poda"
   },
   {
-   "nota": "Sólo si cambiaste de domicilio.",
+   "nota": "La primera vez se pide; después, sólo si cambiaste de domicilio.",
    "orden": 3,
    "modalidad": "nueva",
    "requisito": "comprobante_domicilio",

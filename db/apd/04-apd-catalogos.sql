@@ -213,8 +213,8 @@ INSERT INTO apd.requisito_curso (tipo_acreditacion, modalidad, requisito, orden,
   -- Quien ya tuvo poda (venció hace más de un año) reutiliza la identificación y el domicilio aceptados en un trámite
   -- anterior, como en dictaminador; quien llega por primera vez los carga (la base los pide al enviar,
   -- faltan_documentos_previos). Decisión de Liber del 14/12/2026.
-  ('poda', 'nueva',      'identificacion_oficial',      1, false, 'Sólo si cambió o ya no está vigente.'),
-  ('poda', 'nueva',      'comprobante_domicilio',       3, false, 'Sólo si cambiaste de domicilio.'),
+  ('poda', 'nueva',      'identificacion_oficial',      1, false, 'La primera vez se pide; después, sólo si cambió o ya no está vigente.'),
+  ('poda', 'nueva',      'comprobante_domicilio',       3, false, 'La primera vez se pide; después, sólo si cambiaste de domicilio.'),
   ('poda', 'nueva',      'constancia_situacion_fiscal', 4, true, ''),
   ('poda', 'nueva',      'factura_pago',                5, true, ''),
   ('poda', 'renovacion', 'identificacion_oficial',      1, false, 'Sólo si cambió o ya no está vigente.'),

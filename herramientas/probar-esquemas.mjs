@@ -212,7 +212,9 @@ caso('Factura con sus datos fiscales: sin la constancia se rechaza', 'solicitud'
 caso('Factura a público en general en renovación: no pide nada más', 'solicitud', { ...base, factura_datos: 'no', tipo: 'poda', _modalidad: 'renovacion' }, true);
 caso('Solicitud con un documento en JPG se rechaza: sólo PDF', 'solicitud', { ...base, tipo: 'poda', ...docs('poda_nueva', podaNueva) }, ['doc_poda_nueva_comprobante_domicilio'],
   podaNueva.map((r) => (r === 'comprobante_domicilio' ? { nombre: 'domicilio.jpg', size: 200000, type: 'image/jpeg', campo: 'doc_poda_nueva_comprobante_domicilio' } : pdf(`doc_poda_nueva_${r}`))));
-caso('Solicitud poda nueva sin documentos pide sólo los de poda nueva', 'solicitud', { ...base, tipo: 'poda' }, podaNueva.map((r) => `doc_poda_nueva_${r}`));
+// Poda nueva reutiliza identificación y domicilio ya aceptados (ficha D2, 14/12/2026): el formulario no los exige; la base
+// los exige con faltan_documentos_previos cuando es la primera vez
+caso('Solicitud poda nueva sin documentos pide sólo la constancia (identificación y domicilio, «si aplica»)', 'solicitud', { ...base, tipo: 'poda' }, ['doc_poda_nueva_constancia_situacion_fiscal']);
 // Identificación y domicilio se reutilizan de su poda (P224): el formulario no los exige; la base, sólo si no tiene uno aceptado
 caso('Solicitud dictaminador nueva sin perfil ni documentos pide perfil y sus 4 documentos propios', 'solicitud', { ...base, nivel_estudios: undefined, tipo: 'dictaminador' },
   ['nivel_estudios', 'anios_experiencia', ...['constancia_situacion_fiscal', 'comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'].map((r) => `doc_dictaminador_nueva_${r}`)]);

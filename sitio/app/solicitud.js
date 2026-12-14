@@ -217,7 +217,7 @@
       etq.append(el('span', { class: 'marca-oblig', 'aria-hidden': 'true', texto: '*' }), el('span', { class: 'solo-lector', texto: ` (${M.palabraObligatorio})` }));
     }
     const ayuda = campo.querySelector('.ayuda');
-    if (ayuda) for (const n of ayuda.childNodes) if (n.nodeType === 3) n.textContent = n.textContent.replace(/ Sólo si (cambió o ya no está vigente|cambiaste de domicilio)\./, '');
+    if (ayuda) for (const n of ayuda.childNodes) if (n.nodeType === 3) n.textContent = n.textContent.replace(/ (?:La primera vez se pide; después, s|S)ólo si (cambió o ya no está vigente|cambiaste de domicilio)\./, '');
   }
   /* Solicitud nueva con documentos «si aplica» (dictaminador: identificación y domicilio; decisión de Liber del
      13/12/2026, P224): se reutiliza el que la Secretaría ya aceptó en otro trámite de la persona y se dice de cuál; si no
@@ -323,6 +323,38 @@
     return true;
   }
 
+  /* Acuse (Liber, 14/12/2026): dice para qué es la solicitud (título y dato «Acreditación»), que se manda por correo y a
+     qué dirección (correo S1), y debajo el resumen de lo enviado: la revisión del último paso, sin «Editar». */
+  function acuseDeLaSolicitud(datos, persona) {
+    const acuse = document.querySelector('[data-acuse]');
+    if (!acuse) return;
+    const [tipo, modalidad] = document.getElementById('tramite').value.split('_');
+    if (!APD.TIPOS[tipo]) return;
+    const nombre = APD.TIPOS[tipo].toLowerCase();
+    const titulo = acuse.querySelector('.titulo-paso');
+    if (titulo && !document.querySelector('[data-observaciones]:not([hidden])')) {
+      titulo.textContent = modalidad === 'renovacion' ? `Recibimos tu solicitud de renovación de ${nombre}` : `Recibimos tu solicitud de ${nombre}`;
+    }
+    const acred = acuse.querySelector('[data-acuse-acreditacion]');
+    if (acred) acred.textContent = `${APD.TIPOS[tipo]} · ${modalidad === 'renovacion' ? 'renovación' : 'solicitud nueva'}`;
+    const correo = acuse.querySelector('[data-acuse-correo]');
+    if (correo && persona.correo) {
+      correo.querySelector('[data-acuse-correo-dir]').textContent = persona.correo;
+      correo.hidden = false;
+    }
+    const folio = (acuse.querySelector('[data-acuse-folio]') || {}).textContent || '';
+    const descarga = acuse.querySelector('[data-acuse-descarga]');
+    if (descarga && folio.trim()) { descarga.href = `documento.html?doc=acuse&folio=${encodeURIComponent(folio.trim())}`; descarga.hidden = false; }
+    const lista = form.querySelector('[data-revision-lista]');
+    const resumen = acuse.querySelector('[data-acuse-resumen]');
+    if (lista && resumen) {
+      const copia = lista.cloneNode(true);
+      for (const x of copia.querySelectorAll('[data-editar], button, [id]')) { if (x.matches('[data-editar], button')) x.remove(); else x.removeAttribute('id'); }
+      resumen.querySelector('[data-acuse-resumen-lista]').replaceChildren(...copia.childNodes);
+      resumen.hidden = false;
+    }
+  }
+
   /* Al reenviar con lo corregido, la confirmación es la de una corrección (sesión de trabajo del 23/10/2026, nuevo 6):
      «Recibimos la corrección de tus documentos», no «Recibimos tu solicitud», con los pasos que siguen a una corrección.
      El acuse del estándar sólo llena el folio y la fecha; el título, la etiqueta de la fecha y los pasos son de la página. */
@@ -398,7 +430,7 @@
       }
       document.querySelector('[data-observaciones]').hidden = false;
       const bajada = document.querySelector('[data-bajada-tramite]');
-      if (bajada) bajada.textContent = `Corriges la solicitud ${s.folio}: ${obs.length === 1 ? 'tienes 1 observación' : `tienes ${obs.length} observaciones`} en «Documentos» (paso 2). La acreditación ya no cambia.`;
+      if (bajada) bajada.textContent = `Corriges la solicitud ${s.folio}: ${obs.length === 1 ? 'tienes 1 observación' : `tienes ${obs.length} observaciones`} en «Documentos» (paso 3). La acreditación ya no cambia.`;
     }
     return s;
   }
@@ -564,6 +596,9 @@
     // Lectura automática de la constancia al cargarla: avisa, nunca bloquea (P217, app/lector-documentos.js)
     if (window.APD_LECTOR) APD_LECTOR.vigila(form, persona, APD.hoy(datos));
     form.addEventListener('formkit:paso', () => revisionConNombres(persona));
+    // El módulo del acuse encadena el alEnviar de la página y pinta el acuse después: lo propio va al terminar de pintarlo
+    // (el acuse estándar no lanza formkit:enviado cuando el módulo está cargado)
+    window.FORMKIT_OPCIONES.alEnviar = () => setTimeout(() => acuseDeLaSolicitud(datos, persona), 0);
     const folio = new URLSearchParams(location.search).get('folio');
     const s = folio ? continua(datos, persona, folio) : null;
     const hayFormulario = folio ? Boolean(s) : nueva(datos, persona);
@@ -571,7 +606,7 @@
     experiencia(datos);
     if (!hayFormulario) { esperaFranja(); return; }
     // Corregir y reenviar abre donde está lo que hay que corregir: el paso de documentos (D2)
-    if (s && s.estado === 'con_observaciones') irAlCargar(1);
+    if (s && s.estado === 'con_observaciones') irAlCargar(2);
     editarDesdeRevision();
     borrador(() => {
       alCambiarTipo();

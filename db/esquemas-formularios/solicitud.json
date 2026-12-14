@@ -1,6 +1,6 @@
 {
   "formulario": "solicitud.html",
-  "generado": "2026-12-14T16:33:53.446Z",
+  "generado": "2026-12-14T17:28:38.344Z",
   "campos": {
     "tramite": {
       "etiqueta": "tramite",
@@ -719,9 +719,9 @@
       "autocomplete": "off"
     },
     "doc_poda_nueva_identificacion_oficial": {
-      "etiqueta": "Identificación oficial",
+      "etiqueta": "Identificación oficial (si aplica)",
       "tipo": "archivos",
-      "requerido": true,
+      "requerido": false,
       "sensible": true,
       "uso": "Comprobar el requisito «Identificación oficial» del trámite.",
       "finalidad": "Revisar que la persona cumple los requisitos de la acreditación.",
@@ -748,9 +748,9 @@
       ]
     },
     "doc_poda_nueva_comprobante_domicilio": {
-      "etiqueta": "Comprobante de domicilio",
+      "etiqueta": "Comprobante de domicilio (si aplica)",
       "tipo": "archivos",
-      "requerido": true,
+      "requerido": false,
       "sensible": true,
       "uso": "Comprobar el requisito «Comprobante de domicilio» del trámite.",
       "finalidad": "Revisar que la persona cumple los requisitos de la acreditación.",

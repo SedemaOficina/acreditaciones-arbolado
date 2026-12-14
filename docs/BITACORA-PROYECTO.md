@@ -2500,3 +2500,16 @@ sólo mostraba la lista de las que faltan.
   - Carrera: la ayuda dice primero que se puede escribir. Se registra P225 para el estándar (fila «Usar lo que escribiste»).
   - Acuse: «La Secretaría revisa tus documentos en un plazo de hasta 10 días hábiles» (parámetro dias_habiles_revision; el
     «Pendiente (P02)» seguía visible aunque P02 se resolvió el 23/10/2026).
+- Fichas que decidió Liber (todas con la opción recomendada):
+  - D1: el comprobante de domicilio se vuelve a cargar sólo si cambió («Sólo si cambiaste de domicilio.»).
+  - D2: poda nueva reutiliza identificación y domicilio aceptados antes (como dictaminador, P224); la primera vez se piden
+    («La primera vez se pide; después, sólo si…»). apd.requisito_curso los deja en «si aplica» y la base los exige con
+    faltan_documentos_previos cuando no hay solicitud anterior aceptada.
+  - D3: con carrera por clasificar o perfil que no cumple, la experiencia corta es aviso: experiencia_insuficiente sólo
+    aplica a perfiles clasificados (03-apd-reglas.sql); perfil-academico.js no exige mínimo en esos perfiles.
+  - D4: la solicitud va en cuatro pasos («Trámite», «Tu perfil», «Documentos», «Revisión»).
+- Acuse de la solicitud: título y dato «Acreditación» con el trámite, aviso del correo S1 con la dirección, «Lo que enviaste»
+  (copia de la revisión sin «Editar») y «Descargar el acuse» (documento.html?doc=acuse&folio=). Se engancha con el alEnviar
+  de la página, que el módulo del acuse encadena (con el módulo cargado, el núcleo no lanza formkit:enviado).
+- Pruebas: base 532/532 (con el caso «carrera por clasificar con 3 años se envía»), esquemas en verde, sitio con los
+  recorridos ajustados al paso nuevo (helper aPerfil) y casos nuevos del acuse.

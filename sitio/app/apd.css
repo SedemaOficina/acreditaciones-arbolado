@@ -1308,3 +1308,8 @@ body > main { flex: 1 0 auto; width: 100%; }
 /* «Qué es» de cada valor de la configuración: plegado, para que la lista se lea de un vistazo (textos mínimos, 13/12/2026) */
 .config-valor-mas > summary { display: inline-flex; align-items: center; min-height: var(--objetivo-min); color: var(--gris); font-size: var(--t-sm); cursor: pointer; }
 .config-valor-mas[open] > summary { margin-block-end: var(--e-1); }
+
+/* Acuse de la solicitud (14/12/2026): el aviso del correo y el resumen de lo enviado, al ancho de los datos del acuse; el
+   resumen plegable usa el mismo rótulo de enlace que los demás plegables de la plataforma. */
+.acuse > [data-acuse-correo], .acuse-resumen { max-width: var(--ancho-acuse); margin: var(--e-4) auto 0; text-align: left; }
+.acuse-resumen > summary { display: flex; align-items: center; width: fit-content; min-height: var(--objetivo-min); padding-block: var(--e-2); box-sizing: border-box; color: var(--azul); text-decoration: underline; cursor: pointer; }
