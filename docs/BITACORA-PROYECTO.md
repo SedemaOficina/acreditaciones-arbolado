@@ -2419,7 +2419,45 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
   Suite completa: 3,053 comprobaciones, todas correctas.
 
 
-## 2026-12-14 · Bloque 134 · Acomodos rotos en toda la plataforma
+## 2026-12-14 · Bloque 134 · Textos mínimos en Revisar y Cita de cotejo
+
+- Sigue del bloque 130, una vez unido el acomodo único de Revisar y Cita de cotejo (#52).
+- Número de expediente sin explicación larga («Se abre en su primer cotejo»); aviso de la última oportunidad sólo con lo
+  que pasa si algo sigue observado; cita futura sin la lista de lo que no se registra; nota de prueba en una línea.
+- La ayuda de cada documento en Revisar ya no empieza con «Lo que pide el requisito:» (construir-sitio.mjs).
+- Pruebas: probar-sitio completo sin fallas propias; sobre la 0.89 (#54 corrige P134), estándar 55, principal 421 y ajustes 25/10 77 sin fallas.
+
+## 2026-12-14 · Bloque 135 · Sin repetir: «la Secretaría», el asterisco y la versión de prueba
+
+- Pedidos de Liber (14/12): la tarjeta «En revisión documental» de «Mis trámites» decía tres veces «la Secretaría» y la
+  bajada repetía el primer paso; quitar en todas las pantallas «Las preguntas con * son obligatorias»; y quitar los avisos
+  amarillos de modo de prueba, porque basta la franja de arriba. Decisiones en DECISIONES.md (14/12).
+- apd.js y tramites.js: en revisión, tres pasos sin bajada (el plazo en el primero; «Si algo falta, te indica por correo
+  electrónico qué corregir»; «Si todo está completo, te asigna una cita de cotejo»). En espera de curso, el aviso del grupo
+  cancelado ya no repite que se asigna otro y el material de estudio va sin «de la Secretaría»; sin factura, «Después te
+  asigna un grupo». Reposición aceptada: «Tu acta está aceptada» y «Ahí validan tu factura y te entregan tu credencial».
+- `.leyenda-oblig` fuera de 13 pantallas y de los pasos de Revisar (construir-sitio.mjs); fuera su manejo en revisar.js,
+  cotejo.js y pruebas.js. Propuesta para el estándar: plantilla por pasos sin la leyenda (o con ella opcional).
+- pruebas.js sin el aviso «Modo de prueba»; cuenta y solicitud sin «usa datos inventados»; sin las notas «se guarda sólo en
+  este navegador» (corregir, reposición, cotejo, revisar, entregar), sin la nota del acta en la ficha de la acreditación ni la
+  del visor. La contraseña de ejemplo, el recorrido de días de la asistencia y «Atenderla como si fuera el…» se quedan sin
+  recuadro amarillo; `.nota-prueba` sale de apd.css.
+- Pruebas: SOLO=encimados ahora comprueba que ninguna pantalla repite el aviso; el visor del archivo cargado, sin nota.
+
+## 2026-12-13 · Bloque 136 · Buscador en la bandeja de «Facturación»
+
+Liber (13/12/2026): con un volumen grande, las personas que facturan necesitan buscar por CURP o por nombre; la bandeja
+sólo mostraba la lista de las que faltan.
+
+- `facturacion.html` y `app/facturacion.js`: campo «Buscar» (nombre, CURP, folio APD-S-… o folio fiscal; sin acentos ni
+  mayúsculas, con `APD.normalizaBusqueda`) que filtra «Por facturar» y «Facturadas». Sin búsqueda, «Facturadas» sigue
+  con las 20 últimas; con búsqueda, busca entre todas. Cada lista dice cuántas coinciden y, si ninguna, lo dice con la
+  búsqueda. Como «Citas de cotejo»: Enter no envía, la búsqueda no va en la dirección y se conserva en la pestaña al
+  volver o recargar; la cuenta se anuncia una vez al dejar de escribir.
+- Pruebas: `SOLO=facturacion` (32: nombre, CURP, folio y folio fiscal fuera de las últimas 20, sin coincidencias, borrar,
+  recargar, Enter, desborde y axe a 390 y 1280 px).
+
+## 2026-12-14 · Bloque 136 · Acomodos rotos en toda la plataforma
 
 - Reporte de Liber (14/12, captura de «Crea tu cuenta» con un borrador guardado): el aviso del borrador se repartía en
   columnas (texto a la izquierda, botones a la derecha y la confirmación «¿Descartar…?» abajo a media columna) y los

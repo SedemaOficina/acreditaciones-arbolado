@@ -120,7 +120,7 @@
     $('[data-persona]').replaceChildren(el('div', { class: 'persona-con-foto' }, [foto, el('div', {}, [datosLista([
       ['Persona', nombre],
       ['CURP', p.curp],
-      ['Número de expediente', p.numero_expediente || 'Todavía no tiene: el expediente físico se abre al terminar este cotejo (es su primer trámite)'],
+      ['Número de expediente', p.numero_expediente || 'Se abre al terminar este cotejo'],
       ...APD.adscripcionPares(datos, s, 'Adscripción'),
       ['Acreditación que renueva', anterior ? `${anterior.numero}, vence el ${fechaCorta(anterior.vence_en)}` : '']
     ])])]));
@@ -187,8 +187,8 @@
       const k = art.dataset.doc;
       const nombreArchivo = d.nombre_archivo || APD.nombreDeArchivo((req[k] && req[k].nombre_archivo) || k.toUpperCase(), p, d.nombre_original);
       archivos[k] = d.blob
-        ? { url: URL.createObjectURL(d.blob), tipo: d.blob.type, titulo: req[k].nombre, archivo: nombreArchivo, nota: 'Versión de prueba: es el archivo que se cargó en este navegador.' }
-        : { url: `datos/documentos/${k}.pdf`, titulo: req[k].nombre, archivo: nombreArchivo, nota: 'Versión de prueba: documento ficticio, el mismo para todas las solicitudes con este requisito.' };
+        ? { url: URL.createObjectURL(d.blob), tipo: d.blob.type, titulo: req[k].nombre, archivo: nombreArchivo }
+        : { url: `datos/documentos/${k}.pdf`, titulo: req[k].nombre, archivo: nombreArchivo };
       // En la tabla de documentos de escritorio el nombre del archivo no se repite (lo dice el visor): va en su envoltorio
       const pie = [el('span', { class: 'doc-archivo-nombre' }, [el('span', { class: 'mono', texto: nombreArchivo }), document.createTextNode(' · ')]),
         document.createTextNode(`lo cargó el ${fechaCorta(d.cargado_en)}`)];
@@ -419,7 +419,7 @@
     const prueba = Boolean(datos.fecha_corte) && typeof APD_ARCHIVOS_PRUEBA !== 'undefined';
     if (futura && !pausaVencida) {
       $('[data-futura-titulo]').textContent = `La cita es el ${fechaLarga(s.cita_en, { hora: true })}`;
-      $('[data-futura-texto]').textContent = `Se atiende ese día: hasta entonces no se registra si ${nombre} se presentó, el cotejo ni una inasistencia. Hoy es ${fechaLarga(hoy)}.`;
+      $('[data-futura-texto]').textContent = `Se atiende ese día. Hoy es ${fechaLarga(hoy)}.`;
       const b = $('[data-atender-simulada]');
       b.textContent = `Atenderla como si fuera el ${fechaCorta(diaCita)}`;
       $('[data-futura-prueba]').hidden = !prueba;
@@ -445,8 +445,6 @@
     $('[data-cita-dias]').textContent = String(plazo.dias);
     $('[data-cita-desde]').textContent = fechaCorta(plazo.desde);
     $('[data-cita-hasta]').textContent = fechaCorta(plazo.hasta);
-    // Retomar una pausa empieza en los documentos: la nota de obligatorias va en esa tarjeta (D33)
-    $('[data-leyenda-docs]').hidden = !retoma;
     P.pintaCargaCitas(datos, $('[data-carga-cita]'));
 
     form.hidden = pausaVencida || futura;

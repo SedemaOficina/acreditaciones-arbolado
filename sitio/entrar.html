@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.89">
+<meta name="sia-version" content="0.92">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Entrar · Acreditaciones de arbolado urbano</title>
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="formkit/css/base.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/css/nucleo.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
-<link rel="stylesheet" href="app/apd.css?v=0.89">
+<link rel="stylesheet" href="app/apd.css?v=0.92">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -32,7 +32,6 @@
 
   <form id="formulario" class="tarjeta tarjeta-angosta" data-formkit action="#" method="post">
     <h2 class="titulo-paso">Entra a tu cuenta</h2>
-    <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
 
     <!-- autocomplete username: la CURP es el nombre de usuario de la cuenta; así el gestor de contraseñas la recuerda. -->
     <div class="campo" data-campo="curp" data-formato="curp" data-requerido data-sensible
@@ -73,7 +72,7 @@
   </form>
 
   <!-- Sólo en la versión de prueba: todo lo de prueba (escoger un caso, llenar el formulario) está en el menú de pruebas. -->
-  <p class="nota-prueba">Versión de prueba: todas las personas de ejemplo tienen la contraseña <span class="mono" data-contrasena-ficticia></span>. Para escoger una, abre el «Menú de pruebas».</p>
+  <p class="ayuda nota-contrasena">Las personas de ejemplo tienen la contraseña <span class="mono" data-contrasena-ficticia></span>. Para escoger una, abre el «Menú de pruebas».</p>
 </main>
 
 <footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
@@ -81,19 +80,19 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.89" defer></script>
-<script src="app/apd.js?v=0.89" defer></script>
-<script src="app/config-entrar.js?v=0.89" defer></script>
+<script src="app/perfil-academico.js?v=0.92" defer></script>
+<script src="app/apd.js?v=0.92" defer></script>
+<script src="app/config-entrar.js?v=0.92" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/identificadores/identificadores.js?v=1.8.0" defer></script>
-<script src="app/entrar.js?v=0.89" defer></script>
+<script src="app/entrar.js?v=0.92" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/archivos-prueba.js?v=0.89" defer></script>
-<script src="app/casos-prueba.js?v=0.89" defer></script>
-<script src="app/pruebas.js?v=0.89" defer></script>
-<script src="app/recorrido.js?v=0.89" defer></script>
-<script src="app/version-visible.js?v=0.89" defer></script>
+<script src="app/archivos-prueba.js?v=0.92" defer></script>
+<script src="app/casos-prueba.js?v=0.92" defer></script>
+<script src="app/pruebas.js?v=0.92" defer></script>
+<script src="app/recorrido.js?v=0.92" defer></script>
+<script src="app/version-visible.js?v=0.92" defer></script>
 </body>
 </html>

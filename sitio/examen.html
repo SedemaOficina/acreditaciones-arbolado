@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.89">
+<meta name="sia-version" content="0.92">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Examen de acreditación · Acreditaciones de arbolado urbano</title>
@@ -17,8 +17,8 @@
 <link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
-<link rel="stylesheet" href="app/apd.css?v=0.89">
-<link rel="stylesheet" href="app/examen.css?v=0.89">
+<link rel="stylesheet" href="app/apd.css?v=0.92">
+<link rel="stylesheet" href="app/examen.css?v=0.92">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -43,7 +43,6 @@
       <p class="bajada">Escribe el código del papel con tu nombre.</p>
       <!-- Lectura en voz alta (ajustes del equipo, 25/10/2026): la muestra app/examen.js sólo si hay voz en español -->
       <div class="examen-voz" data-voz hidden><button type="button" class="btn btn-secundario btn-chico" data-leer="entrar">Escuchar las instrucciones</button><button type="button" class="btn btn-secundario btn-chico" data-detener>Detener la lectura</button></div>
-      <p class="leyenda-oblig">Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
 
       <div class="campo" data-campo="codigo" data-formato="codigo-examen" data-requerido
            data-uso="Abrir el examen de la persona a quien se le entregó el código; no es un dato personal.">
@@ -174,25 +173,25 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.89" defer></script>
-<script src="app/apd.js?v=0.89" defer></script>
-<script src="app/codigo-examen.js?v=0.89" defer></script>
-<script src="app/config-examen.js?v=0.89" defer></script>
+<script src="app/perfil-academico.js?v=0.92" defer></script>
+<script src="app/apd.js?v=0.92" defer></script>
+<script src="app/codigo-examen.js?v=0.92" defer></script>
+<script src="app/config-examen.js?v=0.92" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/modal/modal.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
 <!-- Versión de prueba: banco ficticio y servidor simulado en el navegador (en el SIA, la API del módulo). -->
-<script src="datos/examen-ficticio.js?v=0.89" defer></script>
-<script src="app/examen-servidor.js?v=0.89" defer></script>
-<script src="app/examen-grupo.js?v=0.89" defer></script>
-<script src="app/examen.js?v=0.89" defer></script>
+<script src="datos/examen-ficticio.js?v=0.92" defer></script>
+<script src="app/examen-servidor.js?v=0.92" defer></script>
+<script src="app/examen-grupo.js?v=0.92" defer></script>
+<script src="app/examen.js?v=0.92" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/archivos-prueba.js?v=0.89" defer></script>
-<script src="app/casos-prueba.js?v=0.89" defer></script>
-<script src="app/pruebas.js?v=0.89" defer></script>
-<script src="app/recorrido.js?v=0.89" defer></script>
-<script src="app/version-visible.js?v=0.89" defer></script>
+<script src="app/archivos-prueba.js?v=0.92" defer></script>
+<script src="app/casos-prueba.js?v=0.92" defer></script>
+<script src="app/pruebas.js?v=0.92" defer></script>
+<script src="app/recorrido.js?v=0.92" defer></script>
+<script src="app/version-visible.js?v=0.92" defer></script>
 </body>
 </html>

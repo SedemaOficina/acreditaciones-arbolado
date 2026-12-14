@@ -210,7 +210,7 @@ const notaPersonal = (k, sangria) => (NOTA_PERSONAL[k] ? `\n${sangria}<p class="
 // requisito. Mismos campos y condiciones que antes (decision_<requisito>, observacion_<requisito>): el esquema no cambia.
 // En la barra de pasos, el nombre corto: la sigla entre paréntesis si la tiene («CURP»).
 const corto = (n) => { const m = String(n).match(/\(([^)]+)\)\s*$/); return m ? m[1] : n; };
-const pideDe = (r) => (NOTA_PERSONAL[r.clave] ? NOTA_PERSONAL[r.clave] : `Lo que pide el requisito: ${esc(limpia(r.descripcion))}`);
+const pideDe = (r) => (NOTA_PERSONAL[r.clave] ? NOTA_PERSONAL[r.clave] : esc(limpia(r.descripcion)));
 const revisionDocs = enLinea.map((r) => {
   const k = r.clave;
   return `    <section class="tarjeta" data-paso data-titulo="${esc(corto(r.nombre))}" data-paso-doc="${k}" hidden>
@@ -219,7 +219,6 @@ const revisionDocs = enLinea.map((r) => {
           <h2 class="titulo-paso doc-titulo" id="t-doc-${k}">${esc(r.nombre)}</h2>
           <span class="estado estado-atencion" data-doc-estado>Por revisar</span>
         </div>
-        <p class="leyenda-oblig" data-leyenda hidden>Las preguntas con <span aria-hidden="true">*</span> son obligatorias.</p>
         <p class="doc-archivo" data-doc-archivo></p>
         <p class="ayuda">${pideDe(r)}</p>
         <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="${k}">Ver documento<span class="solo-lector">: ${esc(r.nombre)}</span></button></p>
