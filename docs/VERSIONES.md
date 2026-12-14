@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.93 | 13/12/26, 9:40 p.m. | Merge pull request #57: acomodos rotos en toda la plataforma |
 | 0.92 | 13/12/26, 9:03 p.m. | Merge pull request #55: buscador en «Facturación» |
 | 0.91 | 13/12/26, 8:17 p.m. | Merge pull request #56 from SedemaOficina/textos-liber-2 |
 | 0.90 | 13/12/26, 7:54 p.m. | Merge pull request #53 from SedemaOficina/textos-revision |
