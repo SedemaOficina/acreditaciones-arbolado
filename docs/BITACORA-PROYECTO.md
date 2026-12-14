@@ -2528,6 +2528,8 @@ sólo mostraba la lista de las que faltan.
 
 ## 2026-12-14 · Bloque 139 · Pantallas de verificación del personal: persona arriba de los pasos y cotejo por documento
 
+## 2026-12-14 · Bloque 140 · Pantallas de verificación del personal: persona arriba de los pasos y cotejo por documento
+
 - Pedidos de Liber del 14/12 en el hilo de la pantalla de revisión (capturas de «Revisar una solicitud», «Así queda la
   revisión», «Citas de cotejo» y «Cita de cotejo»):
   - Desde 1280 px, la persona (fotografía, nombre, CURP y adscripción) en la columna de los pasos, arriba de «Paso N de M»
