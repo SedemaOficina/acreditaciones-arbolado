@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maqueta · Grupos ordenados</title>
+<!-- MAQUETA (2026-12-14): propuesta para ordenar «Grupos» del personal. Al entrar se ve, por curso, quién está lista para
+     grupo (con factura), quién espera su factura y qué grupos todavía reciben personas con sus lugares libres; «Nuevo
+     grupo» es un botón que abre el paso a paso, ya sin botones ni datos repetidos. Usa las hojas reales del sitio. -->
+<link rel="stylesheet" href="../../sitio/formkit/css/tokens.css">
+<link rel="stylesheet" href="../../sitio/formkit/css/base.css">
+<link rel="stylesheet" href="../../sitio/formkit/css/nucleo.css">
+<link rel="stylesheet" href="../../sitio/formkit/modulos/estado/estado.css">
+<link rel="stylesheet" href="../../sitio/app/apd.css">
+<link rel="stylesheet" href="maqueta.css">
+</head>
+<body>
+<aside class="entorno-pruebas" aria-label="Aviso de maqueta">Maqueta para aprobar · datos ficticios al 9 de diciembre de 2026 · los botones no hacen nada</aside>
+<header class="cabecera">
+  <div class="cabecera-int">
+    <a href="#" class="cabecera-enlace"><img class="cabecera-logo" src="../../sitio/formkit/imagenes/logotipo-sedema.png" width="477" height="96" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente"></a>
+    <div class="cabecera-titulo"><h1 class="titulo-pagina">Acreditaciones de arbolado urbano · Personal</h1></div>
+  </div>
+</header>
+<main class="pagina pagina-amplia" id="contenido">
+
+  <!-- ═════════ PANTALLA 1 · lo que se ve al entrar a «Grupos» ═════════ -->
+  <div class="mq-cabeza">
+    <div>
+      <h2 class="titulo-paso">Grupos</h2>
+      <p class="bajada">Hoy es miércoles 9 de diciembre de 2026.</p>
+    </div>
+    <button type="button" class="btn btn-primario">Nuevo grupo</button>
+  </div>
+
+  <h3 class="titulo-bloque">Personas por asignar, por curso</h3>
+  <div class="mq-cursos">
+    <section class="tarjeta mq-curso">
+      <h4>Poda y derribo · nueva</h4>
+      <dl class="mq-cifras">
+        <div><dt>Listas para grupo</dt><dd>6</dd></div>
+        <div><dt>Esperan su factura</dt><dd>1</dd></div>
+        <div><dt>Espera más larga</dt><dd>54 días</dd></div>
+      </dl>
+      <p class="mq-nota">Grupos que todavía reciben personas:</p>
+      <ul class="mq-abiertos">
+        <li><span class="mq-g"><a href="#" class="mono">APD-G-2026-005</a><span>Del 21 al 25 de diciembre · Combinado</span></span>
+            <span class="mq-libres">24 lugares libres</span><span class="estado estado-atencion">Por confirmar · faltan 4</span>
+            <a href="#">Agregar personas</a></li>
+        <li><span class="mq-g"><a href="#" class="mono">APD-G-2026-004</a><span>Sin semana · Combinado</span></span>
+            <span class="mq-libres">21 lugares libres</span><span class="estado estado-atencion">Sin semana</span>
+            <a href="#">Elegir semana</a></li>
+      </ul>
+      <div class="mq-acciones"><a href="#">Nuevo grupo de este curso</a></div>
+    </section>
+    <section class="tarjeta mq-curso">
+      <h4>Poda y derribo · renovación</h4>
+      <dl class="mq-cifras">
+        <div><dt>Listas para grupo</dt><dd>3</dd></div>
+        <div><dt>Esperan su factura</dt><dd>0</dd></div>
+        <div><dt>Espera más larga</dt><dd>16 días</dd></div>
+      </dl>
+      <p class="mq-nota">Ningún grupo recibe personas. Faltan 2 personas para el mínimo de un grupo (5).</p>
+      <div class="mq-acciones"><a href="#">Nuevo grupo de este curso</a></div>
+    </section>
+    <section class="tarjeta mq-curso">
+      <h4>Dictaminador técnico · nueva</h4>
+      <dl class="mq-cifras">
+        <div><dt>Listas para grupo</dt><dd>2</dd></div>
+        <div><dt>Esperan su factura</dt><dd>0</dd></div>
+      </dl>
+      <p class="mq-nota">Ningún grupo recibe personas. Faltan 3 personas para el mínimo de un grupo (5).</p>
+      <div class="mq-acciones"><a href="#">Nuevo grupo de este curso</a></div>
+    </section>
+    <section class="tarjeta mq-curso">
+      <h4>Dictaminador técnico · renovación</h4>
+      <dl class="mq-cifras">
+        <div><dt>Listas para grupo</dt><dd>1</dd></div>
+        <div><dt>Esperan su factura</dt><dd>0</dd></div>
+      </dl>
+      <p class="mq-nota">Ningún grupo recibe personas. Faltan 4 personas para el mínimo de un grupo (5).</p>
+      <div class="mq-acciones"><a href="#">Nuevo grupo de este curso</a></div>
+    </section>
+  </div>
+
+  <h3 class="titulo-bloque">Todos los grupos</h3>
+  <div class="mq-pestanas" role="presentation"><span aria-selected="true">Reciben personas (2)</span><span>En curso (2)</span><span>Terminados (2)</span></div>
+  <table class="mq-tabla">
+    <thead><tr><th>Grupo</th><th>Curso</th><th>Semana</th><th>Lugares libres</th><th>Situación</th><th>Lo que falta</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#" class="mono">APD-G-2026-005</a></td><td>Poda nueva</td><td>Del 21 al 25 de diciembre</td><td class="mq-libres">24 de 25</td><td><span class="estado estado-atencion">Por confirmar</span></td><td>4 personas</td></tr>
+      <tr><td><a href="#" class="mono">APD-G-2026-004</a></td><td>Poda nueva</td><td>Sin semana</td><td class="mq-libres">21 de 25</td><td><span class="estado estado-atencion">Sin semana</span></td><td>Semana, 1 persona y persona instructora</td></tr>
+    </tbody>
+  </table>
+  <p class="mq-nota">«En curso» incluye los que terminaron y falta cerrar (APD-G-2026-006). Cada fila lleva a la ficha del grupo, donde están sus acciones.</p>
+
+  <!-- ═════════ PANTALLA 2 · «Nuevo grupo» ═════════ -->
+  <div class="mq-sep"><h2 class="titulo-paso">Al tocar «Nuevo grupo»</h2><p>El paso a paso de siempre (curso, semana, quiénes van, confirmar), en su propia vista y con «Volver a Grupos». Lo que cambia:</p></div>
+
+  <section class="tarjeta">
+    <h4 class="titulo-paso">1 · ¿Para qué curso?</h4>
+    <p>Poda y derribo · nueva (elegido)</p>
+    <div class="mq-aviso">
+      <p><strong>Ya hay 2 grupos de este curso que reciben personas.</strong> Antes de abrir uno nuevo, conviene llenarlos:</p>
+      <p>APD-G-2026-005 · del 21 al 25 de diciembre · 24 lugares libres, faltan 4 para confirmarlo · <a href="#">Agregar personas ahí</a></p>
+      <p>APD-G-2026-004 · sin semana · 21 lugares libres · <a href="#">Elegir su semana</a></p>
+    </div>
+    <div class="acciones"><button type="button" class="btn-atras">Volver a Grupos</button><button type="button" class="btn btn-primario">Sí, abrir un grupo nuevo</button></div>
+  </section>
+
+  <div class="mq-dos" style="margin-top: var(--e-5)">
+    <section class="tarjeta">
+      <h4 class="titulo-paso">2 · ¿Qué semana?</h4>
+      <p class="mq-nota">El mismo calendario de hoy. Se quitan, porque repetían la semana elegida:</p>
+      <ul>
+        <li><span class="mq-tacha">el campo «Primer día del curso»</span> (no se podía escribir; lo llena el calendario)</li>
+        <li><span class="mq-tacha">la línea «Elegida la semana del…»</span> debajo del calendario</li>
+        <li><span class="mq-tacha">«1 lugar libre de 2»</span> en la columna Semana; ahora dice <strong>«Cabe 1 grupo más»</strong>, para no confundir con los lugares de personas</li>
+      </ul>
+      <ul class="mq-semanas">
+        <li data-no><span>14 al 18 de diciembre</span><span>No disponible · faltan menos de 7 días</span></li>
+        <li><span>21 al 25 de diciembre</span><span>Libre · cabe 1 grupo más</span></li>
+        <li data-elegida><span>28 de diciembre al 1 de enero</span><span>✓ Elegida</span></li>
+      </ul>
+      <div class="acciones"><button type="button" class="btn-atras">Atrás</button><button type="button" class="btn btn-primario">Siguiente</button></div>
+    </section>
+    <aside class="tarjeta mq-panel">
+      <h4 class="panel-grupo-titulo">Grupo en preparación</h4>
+      <dl><dt>Curso</dt><dd>Poda y derribo · nueva</dd><dt>Semana</dt><dd>Del 28 de diciembre al 1 de enero</dd><dt>Horario</dt><dd>9:00 a 15:00, lunes a viernes</dd></dl>
+      <p class="mq-nota" style="margin-top: var(--e-3)">Sólo resumen: <span class="mq-tacha">sin «Siguiente» ni «Atrás»</span> (estaban también abajo del paso) y <span class="mq-tacha">sin la lista de elegidas con «Quitar»</span> (ya se marcan en la tabla del paso 3).</p>
+    </aside>
+  </div>
+</main>
+</body>
+</html>
