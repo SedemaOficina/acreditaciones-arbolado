@@ -2425,4 +2425,4 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
 - Número de expediente sin explicación larga («Se abre en su primer cotejo»); aviso de la última oportunidad sólo con lo
   que pasa si algo sigue observado; cita futura sin la lista de lo que no se registra; nota de prueba en una línea.
 - La ayuda de cada documento en Revisar ya no empieza con «Lo que pide el requisito:» (construir-sitio.mjs).
-- Pruebas: probar-sitio sin fallas propias; las 2 de P134 en la línea «Debe coincidir» vienen del #52 y las corrige su hilo.
+- Pruebas: probar-sitio completo sin fallas propias; sobre la 0.89 (#54 corrige P134), estándar 55, principal 421 y ajustes 25/10 77 sin fallas.
