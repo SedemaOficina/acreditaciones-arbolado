@@ -138,7 +138,7 @@
     $('[data-persona]').replaceChildren(el('div', { class: 'persona-con-foto' }, [foto, el('div', {}, [datosLista([
       ['Persona', APD.nombreCompleto(p)],
       ['CURP', p.curp],
-      ['Número de expediente', p.numero_expediente || 'Todavía no tiene: el expediente físico se abre en su primer cotejo'],
+      ['Número de expediente', p.numero_expediente || 'Se abre en su primer cotejo'],
       ...APD.adscripcionPares(datos, s, 'Adscripción'),
       ['Acreditación que renueva', anterior ? `${anterior.numero}, vence el ${fechaCorta(anterior.vence_en)}` : ''],
       // Se comprueba que siga vigente antes de decirlo (auditoría de tareas)
@@ -154,7 +154,7 @@
       const caja = $('[data-ultima-oportunidad]');
       caja.hidden = false;
       FormKit.aviso(caja, { tono: 'advertencia', titulo: `Es la revisión de la ${cualCorreccion} corrección: la última oportunidad`,
-        texto: `${APD.nombreCompleto(p)} ya corrigió ${APD.plural(APD.correccionesUsadas(datos, s), 'vez', 'veces')}. Si algo sigue con observación, la solicitud se cierra («${APD.MOTIVO_SIN_OPORTUNIDADES}») y la persona tendrá que iniciar una nueva; si todo está bien, se valida como siempre.` });
+        texto: `Si algo sigue con observación, la solicitud se cierra («${APD.MOTIVO_SIN_OPORTUNIDADES}»).` });
       $('[data-cierre] .aviso-texto p').replaceChildren(el('strong', { texto: 'La solicitud se cerrará' }),
         document.createTextNode(` porque es la revisión de la ${cualCorreccion} corrección y siguen las observaciones. Motivo: «${APD.MOTIVO_SIN_OPORTUNIDADES}». La persona lo verá en «Mis trámites» y podrá iniciar una solicitud nueva de inmediato.`));
     }
@@ -245,8 +245,8 @@
       const nombre = d.nombre_archivo || APD.nombreDeArchivo((req[k] && req[k].nombre_archivo) || k.toUpperCase(), p, d.nombre_original);
       // Un archivo cargado en este navegador (versión de prueba) se ve tal cual; si no, el PDF ficticio del requisito
       archivos[k] = d.blob
-        ? { url: URL.createObjectURL(d.blob), tipo: d.blob.type, titulo: req[k] ? req[k].nombre : k, archivo: nombre, nota: 'Versión de prueba: es el archivo que se cargó en este navegador.' }
-        : { url: `datos/documentos/${k}.pdf`, titulo: req[k] ? req[k].nombre : k, archivo: nombre, nota: 'Versión de prueba: documento ficticio, el mismo para todas las solicitudes con este requisito.' };
+        ? { url: URL.createObjectURL(d.blob), tipo: d.blob.type, titulo: req[k] ? req[k].nombre : k, archivo: nombre }
+        : { url: `datos/documentos/${k}.pdf`, titulo: req[k] ? req[k].nombre : k, archivo: nombre };
       const peso = d.tamano_bytes >= 1048576 ? `${(d.tamano_bytes / 1048576).toFixed(1)}\u00a0MB` : `${Math.round(d.tamano_bytes / 1024)}\u00a0KB`;
       $('[data-doc-archivo]', art).replaceChildren(...[
         // En computadora el nombre y el peso del archivo ya los dice el visor, al lado: no se repiten (como en la cita de cotejo)
@@ -456,13 +456,11 @@
 
     /* ----- Los pasos (decisión de Liber del 24/10/2026) -----
        Antes de iniciar el formulario: ya se quitaron los pasos que no aplican (perfil y documentos que no trae). El
-       primer paso no lleva «Atrás» y lleva la nota de obligatorias (D33); el último documento lleva a «Resultado». */
+       primer paso no lleva «Atrás» (la nota de obligatorias de D33 se quitó el 14/12/2026: basta el asterisco); el último documento lleva a «Resultado». */
     const pasosDom = () => $$('[data-paso]', form);
     const primerPaso = pasosDom()[0];
     const atrasPrimero = $('[data-accion="atras"]', primerPaso);
     if (atrasPrimero) atrasPrimero.remove();
-    const leyenda = $('[data-leyenda]', primerPaso);
-    if (leyenda) leyenda.hidden = false;
     const pasosDoc = $$('[data-paso-doc]', form);
     if (pasosDoc.length) $('[data-accion="siguiente"]', pasosDoc[pasosDoc.length - 1]).textContent = 'Ver el resultado';
     const iResultado = pasosDom().findIndex((x) => x.dataset.titulo === 'Resultado');
