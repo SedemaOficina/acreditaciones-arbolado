@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.91 | 13/12/26, 8:17 p.m. | Merge pull request #56 from SedemaOficina/textos-liber-2 |
 | 0.90 | 13/12/26, 7:54 p.m. | Merge pull request #53 from SedemaOficina/textos-revision |
 | 0.89 | 13/12/26, 7:25 p.m. | Merge pull request #54: «Debe coincidir» sin romper P134 |
 | 0.88 | 13/12/26, 6:53 p.m. | Merge pull request #52: un solo acomodo para verificar a la persona |
