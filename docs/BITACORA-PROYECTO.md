@@ -2491,4 +2491,5 @@ sólo mostraba la lista de las que faltan.
   identificadores), y abajo «¿Es tu primera vez? Necesitas tu CURP y un correo» con «Crear cuenta». Con la sesión abierta
   el bloque se oculta y el inicio ofrece «Mis trámites» (B12). Estilos `.entrada*` en apd.css.
 - «Crea tu cuenta»: bajada de «¿Cómo te avisamos?», «te reconoceremos» (también en «Mi perfil») y la ayuda y el error de
-  la contraseña sin «frase» (`config-cuenta.js` sustituye `fmtContrasenaMin`).
+  la contraseña sin «frase» (`config-cuenta.js` sustituye `fmtContrasenaMin`). «Revisa tus datos» muestra la fotografía en
+  miniatura (antes decía «Lista»). «Escribe otra vez tu correo» sigue sin autocompletado: Liber lo dejó así a propósito.
