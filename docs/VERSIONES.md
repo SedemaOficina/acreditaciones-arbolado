@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.99 | 14/12/26, 4:44 p.m. | Merge pull request #64: «Grupos» ordenado |
 | 0.98 | 14/12/26, 4:20 p.m. | Merge pull request #63: menú del personal por perfil |
 | 0.97 | 14/12/26, 3:17 p.m. | El correo de cada cierre de paso, en pantalla (#62, bloque 142) |
 | 0.96 | 14/12/26, 2:31 p.m. | Merge pull request #61: al corregir, sólo lo observado |
