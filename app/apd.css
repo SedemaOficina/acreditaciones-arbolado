@@ -319,6 +319,8 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
    los datos de la persona con los que se compara */
 .cotejar-con { margin: 0; padding: var(--e-1) var(--e-3); border-inline-start: var(--b-2) solid var(--dorado); border-radius: var(--r-ctrl); background: var(--fondo); font-size: var(--t-sm); }
 .cotejar-con > .linea-datos { display: inline; margin: 0; }
+/* Un nombre largo sí se parte (la línea de datos del estándar no parte cada dato): a 320 px con el texto espaciado desbordaba */
+.cotejar-con .linea-datos-item { white-space: normal; overflow-wrap: anywhere; }
 .cotejar-etq { color: var(--gris); }
 .resumen-revision { font-weight: var(--peso-medio); margin-block-end: var(--e-4); }
 .acciones-izq { justify-content: flex-start; }
