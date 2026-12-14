@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maqueta · Entrada única en el inicio</title>
+<!-- MAQUETA (2026-12-14): propuesta para juntar «Crea tu cuenta» y «Entra a tu cuenta» en un solo bloque del inicio, con
+     los campos para entrar a la vista y «Crear cuenta» como segunda acción. Usa las hojas reales del sitio. -->
+<link rel="stylesheet" href="../../sitio/formkit/css/tokens.css">
+<link rel="stylesheet" href="../../sitio/formkit/css/base.css">
+<link rel="stylesheet" href="../../sitio/formkit/css/nucleo.css">
+<link rel="stylesheet" href="../../sitio/app/apd.css">
+<link rel="stylesheet" href="maqueta.css">
+</head>
+<body>
+<aside class="entorno-pruebas" aria-label="Aviso de maqueta">Maqueta para aprobar · datos ficticios · los botones no hacen nada</aside>
+<header class="cabecera">
+  <div class="cabecera-int">
+    <a href="#" class="cabecera-enlace"><img class="cabecera-logo" src="../../sitio/formkit/imagenes/logotipo-sedema.png" width="477" height="96" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente"></a>
+    <div class="cabecera-titulo"><h1 class="titulo-pagina">Acreditaciones de arbolado urbano</h1></div>
+  </div>
+</header>
+<main class="pagina" id="contenido">
+  <h2 class="titulo-paso">Acreditación de poda y derribo, y de dictaminador técnico</h2>
+  <p class="bajada">Solicita o renueva tu acreditación para trabajar en el arbolado urbano, y sigue tu trámite.</p>
+
+  <form class="tarjeta entrada" action="#" onsubmit="return false">
+    <div class="entrada-texto">
+      <h2 class="entrada-titulo">Entra a tu cuenta</h2>
+      <p>Con tu CURP y tu contraseña.</p>
+    </div>
+    <div class="entrada-campos">
+      <div class="campo">
+        <label class="etiqueta" for="curp">CURP</label>
+        <input class="control" id="curp" type="text" autocomplete="username" spellcheck="false">
+      </div>
+      <div class="campo">
+        <label class="etiqueta" for="contrasena">Contraseña</label>
+        <input class="control" id="contrasena" type="password" autocomplete="current-password">
+        <p class="entrada-olvido"><a href="#">¿Olvidaste tu contraseña?</a></p>
+      </div>
+      <div class="entrada-acciones">
+        <button type="submit" class="btn btn-primario">Entrar</button>
+      </div>
+      <div class="entrada-nueva">
+        <p><strong>¿Es tu primera vez?</strong> Necesitas tu CURP y un correo.</p>
+        <a class="btn btn-secundario" href="#">Crear cuenta</a>
+      </div>
+    </div>
+  </form>
+
+  <nav class="menu-inicio" aria-label="Sin cuenta">
+    <a class="menu-opcion" href="#">
+      <span class="menu-opcion-titulo">Verifica una acreditación</span>
+      <span class="menu-opcion-texto">Consulta si una acreditación está vigente. No necesitas cuenta.</span>
+    </a>
+    <a class="menu-opcion" href="#">
+      <span class="menu-opcion-titulo">Material de estudio</span>
+      <span class="menu-opcion-texto">Los documentos para preparar el examen. No necesitas cuenta.</span>
+    </a>
+  </nav>
+
+  <div class="aviso">
+    <div class="aviso-texto"><strong class="aviso-titulo">¿Necesitas ayuda?</strong>
+      <p>Pídele ayuda a un familiar, a un amigo o al personal de la Secretaría, o ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00.</p></div>
+  </div>
+</main>
+</body>
+</html>

@@ -429,6 +429,14 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-14 | **La solicitud va en cuatro pasos: «Trámite», «Tu perfil», «Documentos» y «Revisión»** (ficha D4). El primero sólo dice qué le corresponde; el segundo pregunta su trabajo, estudios y experiencia | Liber Saltijeral |
 | 2026-12-14 | **El acuse de la solicitud dice para qué es** («Recibimos tu solicitud de [renovación de] poda y derribo», dato «Acreditación»), **avisa que llega por correo y a qué dirección, resume lo enviado** («Lo que enviaste», la revisión sin «Editar») **y ofrece «Descargar el acuse»** (el mismo de «Documentos de esta solicitud»). Primero en la solicitud; el patrón se llevará al resto de la plataforma en un hilo aparte | Liber Saltijeral |
 
+## Decisiones del 2026-12-14 (entrada y «Crea tu cuenta»)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-14 | **Entrada única en el inicio.** El inicio lleva el formulario para entrar (CURP y contraseña) y, abajo, «¿Es tu primera vez?» con «Crear cuenta»; ya no hay dos tarjetas «Crea tu cuenta» y «Entra a tu cuenta». No se pide primero la CURP para decir después si tiene cuenta: revelaría qué CURP están registradas. `entrar.html` se queda para volver a una pantalla (`?volver=`) y para los enlaces «Entra aquí». Maqueta: `maquetas/entrada-unica` | Liber Saltijeral |
+| 2026-12-14 | **«¿Cómo te avisamos?» cubre todo:** «Aquí te llegarán todos los avisos y comunicaciones de tu trámite.» La fotografía, en primera persona del plural: «Con ella te reconoceremos…» (también en «Mi perfil») | Liber Saltijeral |
+| 2026-12-14 | **La contraseña sin «frase».** La única regla es el largo (12 caracteres); la ayuda dice «Puedes usar letras, números, espacios y signos» y el error sólo pide el largo (sustituye el texto del estándar que recomienda «una frase larga») | Liber Saltijeral |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
