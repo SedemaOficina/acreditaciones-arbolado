@@ -1529,5 +1529,12 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
    llegan hasta el borde de abajo del visor */
 @media (min-width: 1280px) {
   .area-revisar > .barra-fija, .area-cotejo > .barra-fija, .area-revisar #formulario, .area-cotejo #formulario { min-block-size: calc(100dvh - var(--alto-franja) - var(--e-6)); }
+  /* Versión de prueba: el botón fijo «Menú de pruebas» va abajo a la izquierda; la columna de pasos le deja su lugar */
+  body:has(.menu-pruebas-boton) :is(.area-revisar, .area-cotejo) > .barra-fija { min-block-size: calc(100dvh - var(--alto-franja) - var(--e-6) - var(--e-9) - var(--e-6)); }
 }
 
+/* En pantallas bajas (≤ 860 px de alto) la fotografía más chica, para que la lista de pasos de un dictaminador (10 pasos)
+   quepa sin llegar al botón fijo de abajo */
+@media (min-width: 1280px) and (max-height: 860px) {
+  .persona-lateral .perfil-foto { width: calc(var(--e-11) * 0.75); }
+}
