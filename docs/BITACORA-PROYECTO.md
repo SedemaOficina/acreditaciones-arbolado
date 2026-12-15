@@ -2659,3 +2659,27 @@ sólo mostraba la lista de las que faltan.
 - Resultado local: probar-sitio 3,506 comprobaciones; las 23 que fallaron se corrigieron y sus partes pasaron al volver a
   correrlas; acomodos (177 pantallas, 0), examen (180), revelado (71), lector y volumen (136) en verde.
 
+## 2026-12-15 · Bloque 146 · «Crea tu cuenta» sin barra de pasos ni contraseña en el resumen
+
+- Pedido de Liber (15/12/2026, con capturas): quitar la contraseña de «Revisa tus datos», mejoras generales a esa
+  pantalla, quitar la barra de pasos de «Crea tu cuenta» y la bajada del primer paso de la solicitud.
+- `cuenta.html`: sin `[data-barra]` ni su contenedor fijo; el módulo «pasos» funciona igual sin barra.
+- `app/cuenta.js`: el resumen ya no lista la contraseña; el teléfono va con `APD.telefonoTexto`. Al recuperar o descartar
+  el borrador se veían dos mensajes (la nota de arriba y el recuadro del núcleo, «Se descartó el borrador: el formulario
+  empieza vacío.»): se queda sólo la nota.
+- `app/apd.css`: el último dato del resumen sin raya inferior (con la de los botones se veían dos rayas y un hueco).
+- `solicitud.html` / `app/solicitud.js`: la bajada del paso «Trámite» empieza vacía y oculta; sólo se llena y se ve al
+  continuar o corregir una solicitud.
+- `solicitud.html`, textos (fichas de Liber): bajada de «Documentos», «Sólo se aceptan archivos PDF de hasta 5 MB, un
+  archivo por documento.»; el bloque «Tu factura» pasa a «Facturación» con la pregunta «¿A nombre de quién sale tu
+  factura?» y una descripción en cada opción.
+- `app/apd.css`: «Ya agregaste el archivo. Para cambiarlo, quítalo.» (`.arch-lleno` del módulo archivos) ya no se ve; el
+  lector de pantalla lo sigue oyendo.
+- `app/solicitud.js`, revisión de la solicitud: en «Archivo que subiste: …» el nombre del archivo original va en cursivas
+  (Liber, 15/12/2026).
+- Acuse de la solicitud sin «Lo que enviaste» (`solicitud.html`, `app/solicitud.js`; se quitan sus reglas de `app/apd.css`); el
+  aviso del correo va antes de «Qué sigue».
+- P226 (nuevo): catálogo de empresas a partir de las facturas históricas, sin personas físicas.
+- P227 (nuevo): preguntar al área si en la cita de cotejo bastan los originales o también se piden copias.
+- Pruebas: «Revisa y crea» comprueba el teléfono en grupos, que no aparezca «Contraseña», que no haya barra y que el
+  último dato no lleve raya; el acuse comprueba que el formulario ya no se ve (antes, la barra).

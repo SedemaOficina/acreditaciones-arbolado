@@ -472,6 +472,19 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-14 | **Plegable.** «Ocultar menú» lo deja en una barra de iconos con sus globitos y se recuerda; en Revisar, Cotejo, Factura y Entregar (tres columnas desde 1280 px) empieza plegado | Liber Saltijeral (ficha, opción recomendada) |
 | 2026-12-14 | **Ancho donde la columna empuja.** Desde 1600 px abierta y empujando el contenido; entre 1024 y 1599 px empieza plegada y se abre encima del contenido, sin moverlo. También empiezan plegados el paso a paso de «Grupos» y la ficha del grupo (llevan su propia columna lateral) | Ajuste al probar (las tablas y el calendario no cabían junto a la columna abierta a 1280–1440 px) |
 
+## Decisiones del 2026-12-15 («Crea tu cuenta» e inicio del trámite)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-15 | **«Crea tu cuenta» sin barra de pasos.** Cinco pantallas cortas, cada una con su título; la barra («Paso N de 5» y sus círculos) no hacía falta | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **«Revisa tus datos» ya no lista la contraseña** (antes: «Ya la escribiste (no se muestra)»). El teléfono se lee en grupos («55 3331 2276») y el último dato no cierra con una segunda raya | Liber Saltijeral (pedido del 15/12: «quita el campo contraseña» y mejoras generales) |
+| 2026-12-15 | **Al iniciar un trámite, sin bajada** bajo «¿Qué acreditación solicitas?» (antes: «Elige la acreditación. El sistema sabe si es tu primera vez o una renovación.»). Al continuar o corregir una solicitud se sigue diciendo cuál | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **Bajada de «Documentos»:** «Sólo se aceptan archivos PDF de hasta 5 MB, un archivo por documento.» (se quitan «que se lea completo», lo del escáner y lo de los originales en la cita) | Liber Saltijeral (ficha, opción recomendada) |
+| 2026-12-15 | **El bloque de la factura se llama «Facturación»** y la pregunta es «¿A nombre de quién sale tu factura?»: «A mi nombre» (Carga tu constancia de situación fiscal) o «A público en general» (No necesitas constancia), sin párrafo de ayuda | Liber Saltijeral (ficha, opción recomendada) |
+| 2026-12-15 | **Sin «Ya agregaste el archivo. Para cambiarlo, quítalo.» a la vista** en ninguna pantalla: el archivo en la lista con su «Quitar» ya lo dice. Se sigue anunciando al lector de pantalla. Excepción a FRM-40 del estándar (lo anunciado también se ve) | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **El acuse de la solicitud ya no lleva «Lo que enviaste»** (el resumen plegable de lo enviado, del 14/12). Lo enviado sigue en el acuse descargable en PDF | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **En la revisión de la solicitud, el nombre original del archivo va en cursivas** («Archivo que subiste: *…*») | Liber Saltijeral (pedido del 15/12) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

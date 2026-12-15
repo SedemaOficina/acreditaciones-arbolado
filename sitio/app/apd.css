@@ -431,6 +431,12 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .resumen-cuenta-foto img { display: block; width: var(--vista-previa); height: var(--vista-previa); object-fit: cover; border-radius: var(--r-ctrl); background: var(--fondo); }
 .resumen-cuenta-valor:has(.resumen-cuenta-foto) { align-items: start; }
 .datos-par:has(.resumen-cuenta-foto) { align-items: start; }
+/* «Ya agregaste el archivo. Para cambiarlo, quítalo.» no se ve en ninguna pantalla (Liber, 15/12/2026): el archivo en la
+   lista con su «Quitar» ya lo dice. Se sigue anunciando al lector de pantalla (el botón «Elegir archivo» desaparece y
+   así sabe por qué). Excepción a FRM-40 del estándar (lo anunciado también se ve), anotada en DECISIONES. */
+.arch-lleno { display: none; }
+/* El último dato sin raya: la de los botones de abajo ya cierra la lista (antes se veían dos rayas con un hueco) */
+[data-resumen-cuenta] .datos-par:last-child { border-block-end: 0; }
 /* «¿Es la persona?» del cotejo: la fotografía de la cuenta con su pie */
 .cotejo-foto { display: grid; gap: var(--e-2); justify-items: center; margin: 0; }
 .cotejo-foto figcaption { font-size: var(--t-sm); }
@@ -1386,14 +1392,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .config-valor-mas > summary { display: inline-flex; align-items: center; min-height: var(--objetivo-min); color: var(--gris); font-size: var(--t-sm); cursor: pointer; }
 .config-valor-mas[open] > summary { margin-block-end: var(--e-1); }
 
-/* Acuse de la solicitud (14/12/2026): el aviso del correo y el resumen de lo enviado, al ancho de los datos del acuse; el
-   resumen plegable usa el mismo rótulo de enlace que los demás plegables de la plataforma. */
-.acuse-resumen { max-width: var(--ancho-acuse); margin: var(--e-4) auto 0; text-align: left; }
-.acuse-resumen > summary { display: flex; align-items: center; width: fit-content; min-height: var(--objetivo-min); padding-block: var(--e-2); box-sizing: border-box; color: var(--azul); text-decoration: underline; cursor: pointer; }
-
 /* El correo de cada cierre de paso (Liber, 14/12/2026; app/correos.js): el aviso de a quién se manda y, plegado, el correo
    como lo recibirá la persona, para revisarlo en pantalla. En el acuse va al ancho de sus datos; el rótulo del plegable es
-   el mismo enlace que «Lo que enviaste». */
+   un enlace, como los demás plegables de la plataforma. */
 .correo { margin: var(--e-4) 0 0; text-align: left; }
 .acuse > .correo { max-width: var(--ancho-acuse); margin-inline: auto; }
 .correo-vista > summary { display: flex; align-items: center; width: fit-content; min-height: var(--objetivo-min); padding-block: var(--e-2); box-sizing: border-box; color: var(--azul); text-decoration: underline; cursor: pointer; }

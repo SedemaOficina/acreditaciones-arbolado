@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-13",
+  "actualizado": "2026-12-15",
   "grupos": [
     {
       "id": "direccion",
@@ -995,6 +995,22 @@
       "desde": "2026-12-14",
       "titulo": "Hallazgo del estándar 1.8.0: la lista con opción de escribir (combo data-libre) no se distingue de una lista cerrada",
       "recomendacion": "Liber (14/12/2026, «¿Qué carrera estudiaste?»): con la lista abierta nada dice que se puede escribir algo que no está; el aviso «No está en la lista: se guarda como lo escribiste» sale hasta escribir algo que no coincide. En el proyecto la ayuda ya lo dice primero. Propuesta para el estándar: en un combo data-libre, mientras lo escrito no coincide con ninguna opción, una última fila elegible «Usar «…»» (como los selectores con «crear opción»), anunciada con el número de resultados. Aplica también a empresa y otros catálogos abiertos."
+    },
+    {
+      "id": "P226",
+      "grupo": "finanzas",
+      "bloquea": "no",
+      "desde": "2026-12-15",
+      "titulo": "Catálogo de empresas a partir de la lista histórica de facturas",
+      "recomendacion": "Liber (15/12/2026): la lista de «Nombre de la empresa, consultoría o persona física» de la solicitud debe salir de las facturas emitidas antes, no de captura a mano. Falta: (1) tener la base histórica de facturas (hoy en la carpeta local de facturación; ver D6 de PLAN-FACTURACION.md); (2) limpiarla: quitar a las personas físicas y dejar sólo empresas y consultorías (personas morales: RFC de 12 caracteres), juntar variantes de un mismo nombre o razón social y conservar el RFC de cada una; (3) cargarla como catálogo inicial. Las personas físicas no van al catálogo: se escriben al llenar la solicitud."
+    },
+    {
+      "id": "P227",
+      "grupo": "direccion",
+      "bloquea": "no",
+      "desde": "2026-12-15",
+      "titulo": "Confirmar con el área si en la cita de cotejo bastan los originales o también se piden copias",
+      "recomendacion": "Liber (15/12/2026): hay que preguntarlo. Hoy la plataforma y el anteproyecto dicen «sólo los originales, sin copias» (decisión del 13/12/2026, PR #51, ver P224), en el acuse y los avisos de la cita. Si el área necesita copias para el expediente, cambian esos textos, la lista de lo que se lleva a la cita y el art. 33, fracc. II del anteproyecto."
     }
   ],
   "resueltos": [

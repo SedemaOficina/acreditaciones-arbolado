@@ -430,13 +430,16 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await alPaso(page, 'Revisa y crea');
   // Resumen antes de crear: lo que escribió, sin la contraseña
   const resumenCuenta = await page.textContent('[data-resumen-cuenta]');
-  comprueba(resumenCuenta.includes(NUEVA.curp) && resumenCuenta.includes(dma(NUEVA.nacimiento)) && !resumenCuenta.includes('una frase larga de prueba') && /no se muestra/.test(resumenCuenta),
-    t('cuenta: «Revisa y crea» resume lo escrito y no muestra la contraseña'));
+  comprueba(resumenCuenta.includes(NUEVA.curp) && resumenCuenta.includes(dma(NUEVA.nacimiento)) && resumenCuenta.includes('00 0000 0077') && !resumenCuenta.includes('una frase larga de prueba') && !/Contraseña/.test(resumenCuenta),
+    t('cuenta: «Revisa y crea» resume lo escrito (teléfono en grupos) y no lista la contraseña (Liber, 15/12/2026)'));
+  // Sin barra de pasos en «Crea tu cuenta» (Liber, 15/12/2026); el resumen no cierra con dos rayas
+  comprueba(await page.locator('[data-barra], .pasos-btn').count() === 0 && await page.$eval('[data-resumen-cuenta] .datos-par:last-child', (e) => getComputedStyle(e).borderBottomStyle) === 'none',
+    t('cuenta: sin barra de pasos y el último dato del resumen sin raya'));
   await captura(page, `02-cuenta-${sufijo}`);
   await pulsaEnviar(page);
   await page.waitForSelector('[data-acuse]:not([hidden])');
   bien(t('cuenta nueva: acuse visible'));
-  comprueba(await page.isHidden('[data-con-formulario]'), t('cuenta nueva: con el acuse, la barra de pasos ya no se ve'));
+  comprueba(await page.isHidden('#formulario'), t('cuenta nueva: con el acuse, el formulario ya no se ve'));
   await sinDesborde(page, t('cuenta acuse'));
   await page.click('[data-acuse] a[href="tramites.html"]');
   await page.waitForSelector('[data-solicitudes] .vacio');
@@ -499,8 +502,8 @@ async function recorrido(navegador, ancho, alto, sufijo) {
     t('documentos: con el archivo cargado ya no se ofrece «Elegir archivo»'));
   await page.click('[data-campo="doc_poda_nueva_comprobante_domicilio"] .arch-quitar');
   // El formato y el tamaño los dice una vez la bajada del paso, no cada zona (auditoría 2026-10-20, C3-02)
-  comprueba(await page.isVisible(zonaDoc) && !(await page.$(`${zonaDoc} [data-limite-texto]`)) && /sólo en PDF, de hasta 5 MB/.test(await page.textContent('[data-paso]:not([hidden]) .bajada')),
-    t('documentos: al quitarlo vuelve «Elegir archivo»; «sólo en PDF, de hasta 5 MB» lo dice una vez la bajada del paso'));
+  comprueba(await page.isVisible(zonaDoc) && !(await page.$(`${zonaDoc} [data-limite-texto]`)) && /archivos PDF de hasta 5 MB/.test(await page.textContent('[data-paso]:not([hidden]) .bajada')),
+    t('documentos: al quitarlo vuelve «Elegir archivo»; «archivos PDF de hasta 5 MB» lo dice una vez la bajada del paso'));
   await page.setInputFiles('[data-campo="doc_poda_nueva_comprobante_domicilio"] [data-archivos] > input[type="file"]', PDF);
   await page.waitForSelector('[data-campo="doc_poda_nueva_comprobante_domicilio"] .lista-arch li[data-estado="listo"]');
   await captura(page, `03-solicitud-documentos-${sufijo}`);
@@ -532,11 +535,8 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await page.click('[data-acuse] [data-correo="S1"] summary');
   comprueba(new RegExp(`Asunto:?\\s*Recibimos tu solicitud ${folio}`).test(await page.textContent('[data-acuse] [data-correo="S1"] .correo-cabeza')),
     t('acuse de la solicitud: «Ver el correo» muestra el asunto con el folio'));
-  comprueba(await page.isVisible('[data-acuse-resumen]') && await page.locator('[data-acuse-resumen-lista] .rev-bloque').count() > 0
-    && await page.locator('[data-acuse-resumen-lista] button, [data-acuse-resumen-lista] [id]').count() === 0,
-    t('acuse de la solicitud: «Lo que enviaste» resume la revisión, sin botones de editar'));
-  const etqResumen = await page.$$eval('[data-acuse-resumen-lista] dt', (ds) => ds.map((d) => d.textContent.trim()));
-  comprueba(!etqResumen.some((x) => /^[a-z_]+$/.test(x)), t(`acuse de la solicitud: la revisión no muestra datos internos (${etqResumen.filter((x) => /^[a-z_]+$/.test(x)).join(', ') || 'ninguno'})`));
+  comprueba(await page.locator('[data-acuse-resumen]').count() === 0 && !/Lo que enviaste/.test(await page.textContent('[data-acuse]')),
+    t('acuse de la solicitud: sin el resumen «Lo que enviaste» (Liber, 15/12/2026)'));
   comprueba(await page.isVisible('[data-acuse-descarga]') && (await page.getAttribute('[data-acuse-descarga]', 'href')).includes(folio),
     t('acuse de la solicitud: ofrece descargar el acuse con su folio'));
   comprueba(/hasta\s*10\s*días hábiles/.test(await page.textContent('[data-acuse]')) && !/P02/.test(await page.textContent('[data-acuse]')),
@@ -5514,7 +5514,9 @@ async function pasosTareas(navegador) {
         .filter((x) => x.w < 44 || x.h < 44);
       return { titulo: paso ? paso.dataset.titulo : '', actual: actual && actual.checkVisibility() ? actual.textContent.trim() : '', chicos, ancho: document.documentElement.scrollWidth, ventana: innerWidth };
     });
-    comprueba(new RegExp(`^Paso \\d+ de \\d+ · ${r.titulo.replace(/[?¿]/g, '.')}$`).test(r.actual), `[pasos ${ancho}] ${donde} · ${r.titulo}: «Paso N de M» a la vista («${r.actual}»)`);
+    // «Crea tu cuenta» va sin barra de pasos (Liber, 15/12/2026): cada paso se reconoce por su título
+    if (donde === 'cuenta') comprueba(!r.actual && !(await pg.$('[data-barra]')), `[pasos ${ancho}] ${donde} · ${r.titulo}: sin barra de pasos`);
+    else comprueba(new RegExp(`^Paso \\d+ de \\d+ · ${r.titulo.replace(/[?¿]/g, '.')}$`).test(r.actual), `[pasos ${ancho}] ${donde} · ${r.titulo}: «Paso N de M» a la vista («${r.actual}»)`);
     comprueba(!r.chicos.length, `[pasos ${ancho}] ${donde} · ${r.titulo}: objetivos de 44 px o más${r.chicos.length ? ': ' + r.chicos.map((x) => `${x.e} ${x.w}×${x.h}`).join('; ') : ''}`);
     comprueba(r.ancho <= r.ventana + 1, `[pasos ${ancho}] ${donde} · ${r.titulo}: sin desborde a lo ancho (${r.ancho} px)`);
     if (axe && ancho !== 320) {
@@ -5815,7 +5817,7 @@ async function pasosTareas(navegador) {
       comprueba((await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'Crear mi cuenta', `[pasos ${ancho}] cuenta: el botón con verbo, «Crear mi cuenta»`);
       await pulsa(pg, `${pasoVisible} [data-accion="enviar"]`);
       await pg.waitForSelector('[data-acuse]:not([hidden])');
-      comprueba(await pg.isHidden('[data-con-formulario]') && await pg.evaluate(() => localStorage.getItem('apd.borrador.cuenta')) === null, `[pasos ${ancho}] cuenta: con el teclado se crea; el acuse sin la barra de pasos y sin borrador`);
+      comprueba(await pg.isHidden('#formulario') && await pg.evaluate(() => localStorage.getItem('apd.borrador.cuenta')) === null, `[pasos ${ancho}] cuenta: con el teclado se crea; el acuse sin el formulario y sin borrador`);
       sinErr(errores, ancho, 'cuenta');
       await c.close();
     }
@@ -6315,7 +6317,7 @@ async function tareasPersonal(navegador) {
     const r = await page.evaluate(() => {
       const zonas = [...document.querySelectorAll('[data-campo^="doc_"]')];
       return { zonas: zonas.length, conLimite: zonas.filter((z) => /Formato admitido|Un archivo de hasta/.test(z.textContent)).length,
-        bajada: [...document.querySelectorAll('.bajada')].some((b) => /sólo en PDF, de hasta 5 MB/.test(b.textContent)),
+        bajada: [...document.querySelectorAll('.bajada')].some((b) => /archivos PDF de hasta 5 MB/.test(b.textContent)),
         humano: Boolean(document.querySelector('input[name="humano"]')), trampa: Boolean(document.querySelector('[data-trampa] input[name="sitio_web"]')) };
     });
     const [cuenta, corregir] = await page.evaluate(() => Promise.all(['cuenta.html', 'corregir.html'].map((u) => fetch(u).then((x) => x.text()))));
@@ -9397,7 +9399,8 @@ async function bloque7(navegador) {
   // B1-01: el botón fijo «Menú de pruebas» no tapa ningún paso visible de la barra (zoom de 200 % y tableta de 768 px)
   {
     const dict = datos.solicitud.find((x) => x.estado === 'enviada' && x.tipo_acreditacion === 'dictaminador');
-    for (const [donde, vista, ruta] of [['cuenta a zoom 200 %', { viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 }, 'cuenta.html'],
+    // «Crea tu cuenta» ya no lleva barra de pasos (Liber, 15/12/2026): queda la de «Revisar», la más larga
+    for (const [donde, vista, ruta] of [
       ['revisar (10 pasos) a 768 px', { viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true }, `revisar.html?folio=${dict.folio}`]]) {
       const c = await navegador.newContext(Object.assign({ timezoneId: ZONA, locale: 'es-MX', reducedMotion: 'reduce' }, vista));
       const page = await c.newPage();
