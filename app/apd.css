@@ -1526,7 +1526,7 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 
 /* La persona arriba de los pasos: la fotografía arriba del nombre y más grande (pedido de Liber del 15/12/2026) */
 @media (min-width: 1280px) {
-  .area-trabajo .persona-lateral { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .area-trabajo .persona-lateral { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
   .persona-lateral .perfil-foto { width: calc(var(--e-11) * 1.25); border-width: var(--b-2); }
   .persona-lateral .perfil-iniciales { font-size: var(--t-xl, 1.5rem); }
 }
