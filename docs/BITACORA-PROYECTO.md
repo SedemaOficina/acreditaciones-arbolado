@@ -2768,7 +2768,7 @@ sólo mostraba la lista de las que faltan.
   «Salir» como acción) y los nuevos anchos (abierto 320–350 px, plegado ≤ 76 px). La página nueva entra en accesibilidad,
   revelado y estados.
 
-## 2026-12-15 · Bloque 148 · Bandeja «Solicitudes por revisar» y «Qué revisar» en cada documento
+## 2026-12-15 · Bloque 151 · Bandeja «Solicitudes por revisar» y «Qué revisar» en cada documento
 
 - Observaciones de Liber (15/12/2026, con captura de la bandeja): el buscador ofrecía buscar por expediente, que en este
   paso aún no existe; «1 documento corregido» salía como texto suelto y las demás señales como etiqueta; la recién enviada
