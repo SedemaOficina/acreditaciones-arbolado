@@ -403,7 +403,7 @@ async function enviar(ex) {
   ok(/Aprobada/.test(await p.textContent('[data-solicitudes]')), 'B3: «Mis trámites» dice que aprobó');
   // Con examen ya no se da de baja (la base: baja_con_examen)
   await p.goto(`${BASE}grupo.html?folio=APD-G-2026-003`);
-  await p.waitForSelector('[data-sesion-personal] a');
+  await p.waitForSelector('[data-sesion-personal] a', { state: 'attached' });
   const baja = await p.evaluate(async ({ folio, grupo }) => {
     await APD_PERSONAL.guardaGrupo({ tipo: 'baja', grupo_id: grupo, folio, motivo: 'Prueba de la auditoría', por: 'revision.prueba' });
     const d = await APD.cargar();

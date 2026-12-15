@@ -31,8 +31,11 @@
   </div>
 </header>
 
+<!-- Menú lateral del personal por perfil (decisión de Liber del 14/12/2026): fuera de <main>, antes; lo pinta
+     APD_PERSONAL.pintaSesion. Desde 1024 px, columna a la izquierda; en teléfono y tableta, renglón con el botón «Menú». -->
+<div class="marco-personal">
+<aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
 <main class="pagina pagina-amplia" id="contenido">
-  <div class="sesion personal-sesion" data-sesion-personal></div>
 
   <!-- Acomodo de escritorio (decisión de Liber del 25/10/2026, DIAGNOSTICO 4.3): desde 1024 px, arriba los indicadores
        (enlaces) y debajo las pestañas del estándar; en teléfono y tableta no se ven los indicadores ni la lista de
@@ -118,6 +121,7 @@
   </section>
   </div>
 </main>
+</div>
 
 <footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
   <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->

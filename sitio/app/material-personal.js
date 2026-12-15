@@ -62,7 +62,7 @@
     P.pintaSesion($('[data-sesion-personal]'), 'material', perfil);
     // Con un perfil que no sube material (como la base, material_de_capacitacion): lo dice y no ofrece cambios
     if (!APD.perfilesMaterial(datos).includes(perfil)) {
-      $('#contenido').replaceChildren($('[data-sesion-personal]'), el('section', { class: 'tarjeta', 'aria-labelledby': 't-sin-material' }, [
+      $('#contenido').replaceChildren(el('section', { class: 'tarjeta', 'aria-labelledby': 't-sin-material' }, [
         el('h2', { id: 't-sin-material', texto: 'Material de estudio' }),
         el('p', { texto: 'El material de estudio lo suben y publican Capacitación y administración. Con su perfil puede consultarlo en la página pública.' }),
         el('div', { class: 'acciones' }, [el('a', { class: 'btn btn-secundario', href: 'material.html', texto: 'Ver el material de estudio' })])

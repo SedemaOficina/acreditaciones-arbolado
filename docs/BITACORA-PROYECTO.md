@@ -2614,3 +2614,48 @@ sólo mostraba la lista de las que faltan.
     elegidas con «Quitar»; el panel no se ve en el paso 4 y «Crear el grupo» va abajo.
 - Pruebas: `aProgramados` va al tablero si se está en el paso a paso; `pulsaPaso` usa el botón del panel cuando el del
   paso no se ve; los pasos se abren con `?nuevo=1`; escritorio B revisa el botón único y las tres pestañas; textos de la columna «Semana» al día.
+
+## 2026-12-14 · Bloque 145 · Menú lateral del personal por perfil
+
+- Liber pidió evaluar un menú lateral «como muchas páginas modernas» con las opciones de cada perfil, y después iconos,
+  globitos de conteo y agrupar por categorías o fases. Evaluación y maqueta sobre las pantallas reales
+  (`maquetas/menu-lateral/`); eligió en fichas: lateral con «Menú» en teléfono, por categorías, plegado en las pantallas
+  de trabajo.
+- Sitio:
+  - 17 pantallas del personal: el contenedor del menú sale de `<main>` y va antes, como `<aside aria-label="Sesión del
+    personal">`, dentro de `.marco-personal` (dos columnas desde 1024 px). El salto «Ir al contenido» lo brinca.
+  - `app/personal.js`, `pintaSesion`: mismas secciones por perfil, agrupadas (`CATEGORIAS_MENU`), con icono de trazo
+    (`ICONOS_MENU`, decorativos) y nombres completos («Grupos por asignar y confirmar», «Material de estudio»); botón
+    «Menú» (teléfono, `aria-expanded`, Escape cierra y regresa el foco) y «Ocultar menú» (computadora; se recuerda en
+    `apd.personal.menu`, aparte para las pantallas de trabajo, que empiezan plegadas). Globitos con `pendientesMenu`
+    (las mismas cuentas que los indicadores). El marco lee el estado en `data-menu` (con `:has()` Chromium no recalculaba
+    la rejilla al plegar).
+  - `app/apd.css`: estilos del menú; se quita el acomodo E5 de la sesión en la cabecera (margen negativo, causa del
+    encimado del 13/12) y la regla que escondía «Consultar un trámite» en teléfono. La columna reserva abajo el lugar del
+    «Menú de pruebas»; la barra del recorrido se corre a la derecha de la columna.
+  - `app/material-personal.js`: el aviso sin material ya no mete el menú dentro de `<main>`.
+- Ajustes al probar en todos los anchos:
+  - Entre 1024 y 1599 px la columna empieza plegada y, al abrirla, va encima del contenido sin moverlo (Escape, un clic
+    fuera o cambiar de pantalla la pliegan; no se recuerda). Desde 1600 px abierta empuja el contenido y se recuerda.
+    Motivo: `.pagina-amplia` mide hasta 1568 px; con la columna abierta a 1280–1440 px la tabla de la bandeja de revisión
+    desbordaba la página, el calendario de «Grupos» cortaba sus notas y los datos del grupo en «Aplicar el examen» pasaban
+    a tres renglones. Con la columna plegada, el contenido empieza donde empezaba y crece a la derecha.
+  - También empiezan plegadas las pantallas con su propia columna lateral: el paso a paso de «Grupos» y la ficha del grupo.
+  - Con menos de 700 px de alto la columna no queda fija (regla del proyecto: nada fijo en pantallas bajas).
+  - Las categorías son grupos (`role="group"`), no regiones: «Acreditaciones» repetía el nombre de una región (axe,
+    landmark-unique). `<main>` dentro del marco: `width: 100%` y `min-inline-size: 0`.
+  - `app/apd.js`, línea de datos (P187): el ancho disponible se medía restando dos veces el margen izquierdo; una línea que
+    empieza más adentro (la cita de cotejo, ya con la columna) marcaba sus datos para partirse. Ahora se mide hasta el
+    margen derecho de la página.
+  - «Menú de pruebas» en «Asistencia», más angosto que la columna de la fotografía: no queda sobre «Sí» ni «No».
+- De paso, lo que main ya traía en rojo desde la 0.99 (47 fallas en GitHub): los títulos del paso a paso de «Grupos» pasan
+  de h4 a h3 (y el mes del calendario de h5 a h4) por el orden de encabezados (axe, heading-order); las 3 de «recorrido 390,
+  sin desborde» ya no salen.
+- Pruebas: `SOLO=menu` suma «menú lateral» a 390, 1280 y 1920 (fuera de `<main>`, categorías, iconos, globitos y su texto,
+  plegar y recordar desde 1600 px, encima y sin mover el contenido a 1280, Revisar empieza plegado, facturación sin
+  columna, «Menú» y Escape, axe). Se pusieron al día B4-05 (rasgo de la sección actual), encimados, cabecera compacta,
+  directivo y configuración (orden y nombres del menú), «lo fijo» (la columna no cubre el contenido), P126 en una tabla
+  que se desplaza (cuenta la orilla del marco) y la espera del menú (`state: 'attached'`).
+- Resultado local: probar-sitio 3,506 comprobaciones; las 23 que fallaron se corrigieron y sus partes pasaron al volver a
+  correrlas; acomodos (177 pantallas, 0), examen (180), revelado (71), lector y volumen (136) en verde.
+
