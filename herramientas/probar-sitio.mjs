@@ -10730,12 +10730,12 @@ async function menuLateral(navegador, ancho, alto) {
       t(`globitos sólo donde hay trabajo (${JSON.stringify(e.cifras)}); el de revisión en guinda por la atrasada y el lector oye «${e.lector}»`));
     const izquierdaMain = () => page.evaluate(() => Math.round(document.querySelector('main').getBoundingClientRect().left));
     if (ancho >= 1600) {
-      comprueba(e.visible && e.izquierda && e.columna >= 240 && e.columna <= 280 && e.plegado === 'false' && e.plegarExp === 'true',
+      comprueba(e.visible && e.izquierda && e.columna >= 320 && e.columna <= 350 && e.plegado === 'false' && e.plegarExp === 'true',
         t(`bandeja: columna de ${e.columna} px a la izquierda del contenido, abierta`));
       await page.click('.menu-plegar');
       await page.waitForTimeout(400);
       e = await estado();
-      comprueba(e.plegado === 'true' && e.columna <= 60 && e.plegarExp === 'false' && e.izquierda, t(`«Ocultar menú» la pliega a ${e.columna} px`));
+      comprueba(e.plegado === 'true' && e.columna <= 76 && e.plegarExp === 'false' && e.izquierda, t(`«Ocultar menú» la pliega a ${e.columna} px`));
       const enfoque = await page.evaluate(() => document.activeElement?.classList.contains('menu-plegar'));
       comprueba(enfoque, t('el foco se queda en el botón de plegar'));
       await espera('citas.html?perfil=administracion');
@@ -10744,7 +10744,7 @@ async function menuLateral(navegador, ancho, alto) {
       await page.click('.menu-plegar');
       await espera('revisar.html?folio=' + (await page.evaluate(() => APD.cargar().then((d) => d.solicitud.find((x) => x.estado === 'enviada').folio))));
       e = await estado();
-      comprueba(e.plegado === 'true' && e.columna <= 60, t('«Revisar una solicitud» empieza con el menú plegado'));
+      comprueba(e.plegado === 'true' && e.columna <= 76, t('«Revisar una solicitud» empieza con el menú plegado'));
       await page.click('.menu-plegar');
       await page.reload();
       await page.waitForSelector('[data-sesion-personal] .menu-plegar');
@@ -10753,7 +10753,7 @@ async function menuLateral(navegador, ancho, alto) {
     } else if (ancho >= 1024) {
       // Entre 1024 y 1599 px: empieza plegada; al abrirla va encima del contenido, que no se mueve; Escape o un clic fuera la pliegan
       const antes = await izquierdaMain();
-      comprueba(e.plegado === 'true' && e.columna <= 60 && e.izquierda && !e.desborde, t(`bandeja: empieza plegada (${e.columna} px) y nada se desborda`));
+      comprueba(e.plegado === 'true' && e.columna <= 76 && e.izquierda && !e.desborde, t(`bandeja: empieza plegada (${e.columna} px) y nada se desborda`));
       await page.click('.menu-plegar');
       await page.waitForTimeout(400);
       e = await estado();

@@ -496,6 +496,17 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-15 | **La persona instructora ya no cancela acreditaciones; la administración del sistema puede hacerlo todo, también cancelar y cargar facturas.** `perfiles_cancelan_acreditacion` = directivo, administracion (antes instructor, directivo; sustituye esa parte de P201). La factura la carga facturación o la administración | Liber Saltijeral |
 | 2026-12-15 | **Instructor(a) sin «Acreditaciones».** Su menú queda en Asistencia y Aplicar el examen; no entrega credenciales ni atiende reposiciones (las atienden atención de trámites y la administración) | Liber Saltijeral |
 
+## Decisiones del 2026-12-15 (cuenta en el menú del personal)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-15 | **La cuenta va al final del menú lateral:** icono de usuario, nombre y perfil, y debajo «Salir». El icono de usuario abre «Mi perfil» (con globito «Mi perfil» al pasar el cursor); no hay botón aparte de «Mi perfil» | Liber Saltijeral (pedidos del 15/12, sobre maquetas por perfil) |
+| 2026-12-15 | **Página «Mi perfil» (`perfil-personal.html`), sólo de consulta:** nombre, perfil, usuario y lo que ese perfil puede hacer. La cuenta y la contraseña se administran en el SIA (P27) | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **Sin botones encerrados en el menú:** «Salir» es un renglón de texto con icono, como las secciones | Liber Saltijeral (pedido del 15/12, con imagen de ejemplo) |
+| 2026-12-15 | **Todo en un renglón:** la columna abierta mide 336 px y ningún nombre de sección, nombre de persona ni perfil se parte | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **Plegar con una flecha en el borde derecho del menú**, en lugar del botón «Ocultar menú» de arriba | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **Menú plegado de 72 px**, con iconos centrados, globitos pequeños en la esquina del icono y un solo globito de ayuda oscuro a la derecha que dice sólo el nombre de la sección (sin la cifra; el lector la sigue oyendo) | Liber Saltijeral (pedidos del 15/12: «intuitivo y profesional», «en los tooltips no pongas el conteo») |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
