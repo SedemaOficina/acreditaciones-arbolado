@@ -1138,7 +1138,8 @@ async function recorridoGuardado(navegador) {
   page = vigila(await contexto.newPage());
   await page.goto(BASE + 'revision.html');
   await page.waitForSelector(`[data-filas] tr[data-folio="${folio}"]`);
-  comprueba(await page.getAttribute('[data-filas] tr:first-child', 'data-folio') === folio, t('la solicitud llega primero a la bandeja del personal'));
+  // Orden sólo por espera (Liber, 15/12/2026): la recién enviada es la más reciente y va al final
+  comprueba(await page.getAttribute('[data-filas] tr:last-child', 'data-folio') === folio, t('la solicitud llega a la bandeja del personal, al final (la que menos espera)'));
   await page.goto(BASE + `revisar.html?folio=${folio}`);
   await page.waitForSelector('#formulario:not([hidden])');
   // Por pasos (decisión de Liber del 24/10/2026): un paso por cada documento que cargó, no cuatro fijos
@@ -1663,10 +1664,11 @@ async function personal(navegador, ancho, alto, sufijo) {
   const folioReal = (await page.textContent('[data-acuse-folio]')).trim();
   await page.goto(BASE + 'revision.html');
   await page.waitForSelector(`[data-filas] tr[data-folio="${folioReal}"]`);
-  comprueba(/Archivos cargados en este navegador/.test(await page.textContent(`[data-filas] tr[data-folio="${folioReal}"]`)),
-    t('la solicitud enviada en este navegador llega a la bandeja, señalada'));
-  comprueba(await page.getAttribute('[data-filas] tr:first-child', 'data-folio') === folioReal && !/-\d+ día/.test(await page.textContent(`[data-filas] tr[data-folio="${folioReal}"]`)),
-    t('lo enviado en este navegador va primero en la bandeja y su espera no sale negativa'));
+  // Sin la señal «Archivos cargados en este navegador» y sin ir primero (Liber, 15/12/2026): orden sólo por espera
+  comprueba(!/Archivos cargados en este navegador/.test(await page.textContent(`[data-filas] tr[data-folio="${folioReal}"]`)),
+    t('la solicitud enviada en este navegador llega a la bandeja, sin señal de prueba'));
+  comprueba(await page.getAttribute('[data-filas] tr:last-child', 'data-folio') === folioReal && !/-\d+ día/.test(await page.textContent(`[data-filas] tr[data-folio="${folioReal}"]`)),
+    t('lo enviado en este navegador va al final de la bandeja (la que menos espera) y su espera no sale negativa'));
   await page.goto(BASE + `revisar.html?folio=${folioReal}`);
   await page.waitForSelector('#formulario:not([hidden])');
   await decideDoc(page, 'identificacion_oficial', 'aceptado');
@@ -6993,8 +6995,11 @@ async function sesion23(navegador) {
     for (const [pagina, sel] of [['revisar.html', '[data-doc="constancia_situacion_fiscal"]'], ['cotejo.html', '[data-doc="constancia_situacion_fiscal"]']]) {
       const h = await (await fetch(BASE + pagina)).text();
       const bloque = h.slice(h.indexOf(sel.slice(1, -1)), h.indexOf(sel.slice(1, -1)) + 1500);
-      comprueba(/Constancia de situación fiscal<\/h[234]>/.test(bloque) && /de la persona solicitante y reciente: del mes en curso <span class="pendiente">\[pendiente P196/.test(bloque) && /nombre, su régimen y su domicilio fiscal/.test(bloque),
-        t(`nuevos 4 y 5: en ${pagina}, la constancia dice al personal que es de la persona solicitante, del mes en curso (pendiente P196) y qué se toma de ella`));
+      // En «Revisar», desde el 15/12/2026, la caja «Qué revisar» (nombre y CURP los pone la página; aquí, el mes en curso)
+      const ok = pagina === 'revisar.html'
+        ? /Constancia de situación fiscal<\/h[234]>/.test(bloque) && /data-que-revisar/.test(bloque) && /Que sea del mes en curso\. <span class="pendiente">\[pendiente P196/.test(bloque)
+        : /Constancia de situación fiscal<\/h[234]>/.test(bloque) && /de la persona solicitante y reciente: del mes en curso <span class="pendiente">\[pendiente P196/.test(bloque) && /nombre, su régimen y su domicilio fiscal/.test(bloque);
+      comprueba(ok, t(`nuevos 4 y 5: en ${pagina}, la constancia dice al personal que sea del mes en curso (pendiente P196)${pagina === 'cotejo.html' ? ', de la persona solicitante y qué se toma de ella' : ', en «Qué revisar»'}`));
     }
     const { c, page, errores } = await nuevo(1280, 900);
     await page.goto(BASE + 'index.html');
@@ -8877,7 +8882,7 @@ async function escritorioB(navegador) {
     // Con la cabecera compacta de la parte A (integración), también la primera fila con su «Revisar», a 1366 × 768
     // A 390 px, 5.16 pantallas desde el 26/10/2026 (antes 6.201): sin registro asistido ya no están sus dos entradas ni la
     // lista de avisos por teléfono; queda la entrada «Consultar un trámite»
-    ['bandeja', 'revision.html', '[data-filas] tr', ['[data-indicadores]', '[role="tablist"]', '#buscar', '.tabla-bandeja thead', '[data-filas] tr:first-child .btn'], 5.16],
+    ['bandeja', 'revision.html', '[data-filas] tr', ['[data-indicadores]', '#t-bandeja', '#buscar', '.tabla-bandeja thead', '[data-filas] tr:first-child .btn'], 5.16],
     // 13/12/2026 (bloque 8): con el estándar 1.8.0 los cuatro pasos de «Grupos» crecen de 0.03 a 0.06 pantallas en
     // teléfono, con el mismo marcado del proyecto (antes 4.517, 5.70, 5.24 y 5.18)
     ['grupos · 1 El curso', 'grupos.html?curso=poda-nueva&paso=1', '#paso-curso:not([hidden])', PANEL, 4.57],
@@ -8921,32 +8926,33 @@ async function escritorioB(navegador) {
       await sinDesborde(page, t(d));
       await revisaAxe(page, d);
     }
-    // Las pestañas: con el teclado (flechas) y desde un indicador que lleva a otra pestaña; la página 1 de la bandeja
+    // Sin pestañas (Liber, 15/12/2026: «Consultar un trámite» está en el menú lateral); los indicadores y la cuenta del título
     if (w === 1440) {
       await page.goto(BASE + 'revision.html');
       await page.waitForSelector('[data-filas] tr');
-      await page.focus('#pe-solicitudes');
-      await page.keyboard.press('ArrowRight');
-      // Sin registro asistido (decisión del 26/10/2026): dos pestañas, la bandeja y «Consultar un trámite»
-      comprueba(await page.evaluate(() => document.activeElement.id === 'pe-consulta' && document.getElementById('pe-consulta').getAttribute('aria-selected') === 'true'
-        && document.getElementById('panel-solicitudes').hidden && !document.getElementById('panel-consulta').hidden
-        && document.querySelectorAll('[data-pestanas] [role="tab"]').length === 2),
-      t('bandeja: la flecha derecha pasa a «Consultar un trámite» y muestra su panel (módulo pestanas del estándar); son dos pestañas'));
-      await revisaAxe(page, 'bandeja con la pestaña «Consultar un trámite»');
-      comprueba(await page.getAttribute('#panel-consulta .menu-opcion', 'href') === 'ventanilla.html', t('bandeja: «Consultar un trámite» lleva a la búsqueda (ventanilla.html)'));
-      await page.keyboard.press('Home');
-      comprueba(await page.isVisible('#panel-solicitudes') && !(await page.isVisible('#panel-consulta')), t('bandeja: Inicio regresa a «Solicitudes por revisar»'));
-      await page.click('#pe-solicitudes');
-      const ind = (await page.textContent('[data-indicadores]')).replace(/\s+/g, ' ').trim();
       const enviadas = datos.solicitud.filter((x) => x.estado === 'enviada').length;
-      comprueba(new RegExp(`^Por revisar ${enviadas} `).test(ind) && /Citas de hoy \d+ /.test(ind) && !/Avisos por teléfono/.test(ind) && /En espera de grupo \d+ en \d curso/.test(ind)
-        && (await page.textContent('#pe-solicitudes')) === `Solicitudes por revisar (${enviadas})`,
-      t(`bandeja: los indicadores («${ind}») y la cuenta de la pestaña`));
+      comprueba(!(await page.$('[role="tablist"]')) && !(await page.$('#panel-consulta')) && await page.isVisible('#t-bandeja')
+        && (await page.textContent('#t-bandeja')) === `Solicitudes por revisar (${enviadas})`,
+      t('bandeja: sin pestañas ni «Consultar un trámite»; el título se ve y lleva la cuenta'));
+      const ind = (await page.textContent('[data-indicadores]')).replace(/\s+/g, ' ').trim();
+      comprueba(new RegExp(`^Por revisar ${enviadas} `).test(ind) && /Citas de hoy \d+ /.test(ind) && !/Avisos por teléfono/.test(ind) && /En espera de grupo \d+ en \d curso/.test(ind),
+        t(`bandeja: los indicadores («${ind}»)`));
       comprueba((await page.$$('.indicador-inicio')).length === 3, t('bandeja: tres indicadores (sin «Avisos por teléfono»)'));
-      await page.goto(BASE + 'revision.html#t-consulta');
-      await page.waitForSelector('#panel-consulta .menu-opcion');
-      comprueba(await page.isVisible('#panel-consulta .menu-opcion') && (await page.getAttribute('#pe-consulta', 'aria-selected')) === 'true',
-        t('bandeja: revision.html#t-consulta abre la pestaña «Consultar un trámite»'));
+      const orden = await page.$$eval('[data-filas] tr', (trs) => trs.map((tr) => tr.children[3].textContent.split('/').reverse().join('')));
+      comprueba(orden.every((x, i) => !i || orden[i - 1] <= x), t('bandeja: de la que más espera a la más reciente, sin excepciones'));
+      // «Qué revisar» en cada documento (Liber, 15/12/2026): lo que debe coincidir primero, con el valor en su renglón
+      const sol44 = datos.solicitud.find((x) => x.folio === 'APD-S-2026-00044');
+      const per44 = datos.solicitante.find((x) => x.id === sol44.solicitante_id);
+      await page.goto(BASE + 'revisar.html?folio=APD-S-2026-00044');
+      await page.waitForSelector('#formulario:not([hidden])');
+      const qr = await page.$eval('[data-doc="identificacion_oficial"] [data-que-revisar]', (e) => ({
+        valor: e.querySelector('.que-revisar-dato .que-revisar-valor')?.textContent,
+        bloque: getComputedStyle(e.querySelector('.que-revisar-valor')).display,
+        items: e.querySelectorAll('li').length }));
+      comprueba(qr.valor === [per44.nombre, per44.primer_apellido, per44.segundo_apellido].filter(Boolean).join(' ').toUpperCase() && qr.bloque === 'block' && qr.items === 3 && !(await page.$('.cotejar-con')),
+        t(`Revisar: «Qué revisar» de la identificación con el nombre en su renglón y dos reglas (${JSON.stringify(qr)})`));
+      const desde = await page.textContent('[data-doc="comprobante_domicilio"] [data-desde-tres-meses]');
+      comprueba(/^\d{2}\/\d{2}\/\d{4}$/.test(desde), t(`Revisar: el comprobante de domicilio dice desde qué fecha se acepta (${desde})`));
       comprueba(await page.isHidden('[data-paginacion]'), t('bandeja: con 25 solicitudes o menos no hay paginación'));
       // «Grupos»: «Siguiente» y «Atrás» sólo en el panel (los del paso no se ven), sin lista de elegidas con «Quitar»
       // (14/12/2026); en el paso 4 el panel no se ve y «Crear el grupo» va abajo; marcar en la lista anuncia «n de 25»
@@ -8995,7 +9001,7 @@ async function escritorioB(navegador) {
     const orden = await page.evaluate(() => {
       const y = (s) => { const e = document.querySelector(s); return e && e.checkVisibility() ? e.getBoundingClientRect().top + scrollY : null; };
       const sinEscritorio = ['[data-indicadores]', '.pestanas-lista', '[data-panel-grupo]', '.espera-cabeza', '[data-filtro-org]'].every((s) => y(s) === null);
-      if (document.querySelector('#panel-solicitudes')) return sinEscritorio && y('#panel-solicitudes') < y('#panel-consulta .menu-opcion');
+      if (document.querySelector('#panel-solicitudes')) return sinEscritorio && y('#t-bandeja') < y('#buscar');
       const paso = [...document.querySelectorAll('#armar [data-paso]')].findIndex((s) => !s.hidden) + 1;
       // El paso a paso va en su propia vista (14/12/2026): sin los grupos debajo
       return sinEscritorio && y('#panel-armar') !== null && y('#programados') === null && (paso === 1 || y('[data-eleccion]') < y('#armar'));
@@ -9242,11 +9248,11 @@ async function consultaTramite(navegador) {
       await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(migrada.id)}`);
       await page.waitForSelector('[data-ficha]:not([hidden])');
       comprueba(/Registro anterior · sin cuenta en línea/.test(await texto26(page, '[data-ficha-datos]')), t(`${donde}: la persona del registro anterior sin activar se dice así`));
-      // Su entrada en el inicio del personal
+      // Su entrada: en el menú del personal (desde el 15/12/2026 ya no es pestaña del inicio)
       await page.goto(BASE + 'revision.html');
       await page.waitForSelector('[data-filas] tr');
-      comprueba(await page.isVisible('#panel-consulta .menu-opcion[href="ventanilla.html"]') || (ancho >= 1024 && await page.isVisible('#pe-consulta')),
-        t(`${donde}: el inicio del personal tiene la entrada «Consultar un trámite»`));
+      comprueba(Boolean(await page.$('[data-sesion-personal] a[href="ventanilla.html"]')) && !(await page.$('#pe-consulta, #panel-consulta')),
+        t(`${donde}: «Consultar un trámite» está en el menú del personal y ya no es pestaña del inicio`));
       comprueba(!/asistid|avisos? por teléfono/i.test(await texto26(page, 'main')), t(`${donde}: el inicio del personal ya no habla del registro asistido ni de avisos por teléfono`));
       comprueba(!errores.length, t(`${donde}: sin errores en la consola${errores.length ? ': ' + errores.slice(0, 2).join(' | ') : ''}`));
     } finally { await c.close(); }

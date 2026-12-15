@@ -340,12 +340,6 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .doc-ver .btn[aria-current] { border-color: var(--azul); color: var(--azul); }
 /* Aceptado en una revisión anterior: se ve, sin pedir decisión (2026-10-18) */
 .doc-previo { margin: 0; font-size: var(--t-sm); color: var(--gris); }
-/* «Debe coincidir con lo que declaró» (patrón único de las pantallas de verificación, 13/12/2026): junto a cada documento,
-   los datos de la persona con los que se compara */
-.cotejar-con { margin: 0; padding: var(--e-1) var(--e-3); border-inline-start: var(--b-2) solid var(--dorado); border-radius: var(--r-ctrl); background: var(--fondo); font-size: var(--t-sm); }
-/* Un nombre largo sí se parte: a 320 px con el texto espaciado desbordaba (por eso no es .linea-datos, cuyos datos no se parten) */
-.cotejar-dato { overflow-wrap: anywhere; }
-.cotejar-etq { color: var(--gris); }
 .resumen-revision { font-weight: var(--peso-medio); margin-block-end: var(--e-4); }
 .acciones-izq { justify-content: flex-start; }
 
@@ -909,8 +903,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   --alto-cabecera-personal: calc(var(--e-9) + var(--e-8)); /* 88 px: logotipo y título (el menú va en la columna lateral) */
   --alto-franja: calc(var(--e-9) + var(--e-7)); /* 80 px como máximo: la franja de contexto */
   --margen-fijo: var(--e-3); /* lo que queda entre una pieza fija y el borde de la ventana */
-  --ancho-pasos-vertical: calc(var(--e-11) * 2 + var(--e-6)); /* 216 px */
-  --ancho-decision: calc(var(--e-11) * 5 + var(--e-6)); /* 504 px */
+  --ancho-pasos-vertical: calc(var(--e-11) * 2 + var(--e-9) + var(--e-6)); /* 264 px: ningún paso en dos renglones (Liber, 15/12/2026) */
+  --ancho-decision: calc(var(--e-11) * 4 + var(--e-9) + var(--e-6)); /* 456 px: el visor conserva su ancho (Liber, 15/12/2026) */
   /* El lugar del botón «Menú de pruebas» (versión de prueba), abajo a la izquierda en computadora: a lo ancho, para lo que
      va a todo lo ancho abajo (la barra de acciones), y a lo alto, para lo que llega abajo por la izquierda (la columna de la
      persona en la cita de cotejo) */
@@ -1515,3 +1509,32 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
 /* Versión de prueba: el botón fijo «Menú de pruebas» va abajo a la izquierda; la columna del menú termina arriba de él para
    que no tape la cuenta ni «Salir» (personal.js resta --reserva-abajo del alto de la columna) */
 body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9) + var(--e-6)); }
+
+/* «Qué revisar» por documento en «Revisar una solicitud» (pedido de Liber del 15/12/2026): una caja con lo que hay que
+   comprobar; lo que debe coincidir con lo declarado va primero y su valor en un renglón propio (un nombre largo ya no se
+   corta junto a la etiqueta). Sustituye la ayuda gris y la caja «Debe coincidir con lo que declaró». */
+.que-revisar { margin: 0; padding: var(--e-2) var(--e-3); font-size: var(--t-sm); border-inline-start: var(--b-2) solid var(--dorado); border-radius: var(--r-ctrl); background: var(--fondo); }
+.que-revisar-titulo { margin: 0 0 var(--e-1); font-weight: 700; }
+.que-revisar-lista { margin: 0; padding-inline-start: var(--e-5); list-style: disc; display: grid; gap: 0; }
+.que-revisar-valor { display: block; overflow-wrap: anywhere; }
+
+/* La persona arriba de los pasos: la fotografía arriba del nombre y más grande (pedido de Liber del 15/12/2026) */
+@media (min-width: 1280px) {
+  .area-trabajo .persona-lateral { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .persona-lateral .perfil-foto { width: calc(var(--e-11) * 1.25); border-width: var(--b-2); }
+  .persona-lateral .perfil-iniciales { font-size: var(--t-xl, 1.5rem); }
+}
+
+/* Las tres columnas de Revisar y del cotejo terminan a la misma altura (Liber, 15/12/2026): la de pasos y la de la decisión
+   llegan hasta el borde de abajo del visor */
+@media (min-width: 1280px) {
+  .area-revisar > .barra-fija, .area-cotejo > .barra-fija, .area-revisar #formulario, .area-cotejo #formulario { min-block-size: calc(100dvh - var(--alto-franja) - var(--e-6)); }
+  /* Versión de prueba: el botón fijo «Menú de pruebas» va abajo a la izquierda; la columna de pasos le deja su lugar */
+  body:has(.menu-pruebas-boton) :is(.area-revisar, .area-cotejo) > .barra-fija { min-block-size: calc(100dvh - var(--alto-franja) - var(--e-6) - var(--e-9) - var(--e-6)); }
+}
+
+/* En pantallas bajas (≤ 860 px de alto) la fotografía más chica, para que la lista de pasos de un dictaminador (10 pasos)
+   quepa sin llegar al botón fijo de abajo */
+@media (min-width: 1280px) and (max-height: 860px) {
+  .persona-lateral .perfil-foto { width: calc(var(--e-11) * 0.75); }
+}

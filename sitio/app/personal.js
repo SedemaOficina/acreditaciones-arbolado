@@ -109,8 +109,9 @@
     if (s.perfil_academico === 'por_clasificar') lista.push(['Carrera por clasificar', 'pend']);
     if (s.perfil_academico === 'no_cumple') lista.push(['Podría no cumplir el perfil', 'pend']);
     const c = corregidos(datos, s).length;
-    if (c) lista.push([c === 1 ? '1 documento corregido' : `${c} documentos corregidos`, '']);
-    if (datos.documento.some((d) => d.solicitud_id === s.id && d.vigente && d.blob)) lista.push(['Archivos cargados en este navegador', 'ok']);
+    // Todas como etiqueta (Liber, 15/12/2026): «corregidos» en la familia informativa; ya no se avisa «Archivos cargados en
+    // este navegador», que sólo existía en la prueba y no es motivo de atención
+    if (c) lista.push([c === 1 ? '1 documento corregido' : `${c} documentos corregidos`, 'marcha', 'sin-icono']);
     return lista;
   }
 
@@ -215,11 +216,12 @@
     return `EXP-${anio}-${String((n.length ? Math.max(...n) : 0) + 1).padStart(4, '0')}`;
   }
 
-  /* Solicitudes por revisar, en el orden de la bandeja: lo enviado en este navegador primero (para encontrarlo), luego
-     de la que más espera a la más reciente. La usan la bandeja y «Revisar la siguiente». */
+  /* Solicitudes por revisar, en el orden de la bandeja: de la que más espera a la más reciente, sin excepciones (Liber,
+     15/12/2026; antes, lo enviado en este navegador iba primero, decisión 2026-10-17). La usan la bandeja y «Revisar la
+     siguiente». */
   function porRevisar(datos) {
     return datos.solicitud.filter((s) => s.estado === 'enviada')
-      .sort((a, b) => Number(Boolean(b.de_prueba)) - Number(Boolean(a.de_prueba)) || a.estado_desde.localeCompare(b.estado_desde));
+      .sort((a, b) => a.estado_desde.localeCompare(b.estado_desde) || a.folio.localeCompare(b.folio));
   }
 
   /* ----- Grupos (maqueta aprobada y decisiones del 2026-10-17) -----

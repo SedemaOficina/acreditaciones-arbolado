@@ -507,6 +507,19 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-15 | **Plegar con una flecha en el borde derecho del menú**, en lugar del botón «Ocultar menú» de arriba | Liber Saltijeral (pedido del 15/12) |
 | 2026-12-15 | **Menú plegado de 72 px**, con iconos centrados, globitos pequeños en la esquina del icono y un solo globito de ayuda oscuro a la derecha que dice sólo el nombre de la sección (sin la cifra; el lector la sigue oyendo) | Liber Saltijeral (pedidos del 15/12: «intuitivo y profesional», «en los tooltips no pongas el conteo») |
 
+## Decisiones del 2026-12-15 (bandeja «Solicitudes por revisar» y «Revisar una solicitud»)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-15 | **Sin la pestaña «Consultar un trámite»** en la pantalla de inicio de revisión: ya está en el menú lateral. La bandeja queda sola, con su título visible y la cuenta («Solicitudes por revisar (8)») | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **Orden sólo por espera:** de la que más tiempo lleva en revisión a la más reciente (en una reenviada, desde el reenvío). Ya no va primero lo enviado en este navegador (deja sin efecto esa parte de la decisión del 2026-10-17); también «Revisar la siguiente» sigue este orden | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **La ayuda del buscador ya no menciona el expediente** («Nombre, CURP o folio (APD-S-…)»): el número de expediente se asigna al terminar el cotejo. Una renovación que ya lo tenga se sigue encontrando por él | Liber Saltijeral (observación del 15/12) |
+| 2026-12-15 | **«A revisar con atención», todas como etiqueta:** «Carrera por clasificar» y «Podría no cumplir el perfil» (ámbar) y «N documentos corregidos» (informativa, azul y sin el reloj, para no confundirla con la espera). Se quita «Archivos cargados en este navegador», que sólo existía en la prueba | Liber Saltijeral (observación del 15/12) |
+| 2026-12-15 | **Revisar: la persona centrada arriba de los pasos,** con la fotografía arriba del nombre y más grande; debajo, el nombre, la CURP y la adscripción, también centrados. Vale también para la cita de cotejo (mismo acomodo) | Liber Saltijeral (pedidos del 15/12, sobre maqueta) |
+| 2026-12-15 | **«Qué revisar» por documento** en «Revisar una solicitud»: una caja con lo que hay que comprobar, en lista. Primero lo que debe coincidir con lo declarado, con el valor en su propio renglón (un nombre largo ya no se corta); luego las reglas del documento (p. ej., identificación: tipo, vigencia y que la fotografía sea de la persona; comprobante de domicilio: luz, agua, telefonía o internet y no más de tres meses, con la fecha desde la que se acepta). Sustituye la ayuda gris y la caja «Debe coincidir con lo que declaró» | Liber Saltijeral (pedido del 15/12, sobre maqueta) |
+| 2026-12-15 | **Lectura automática de la constancia, sólo lo que sirve para cotejar:** nombre, CURP y fecha de emisión leídos. Ya no muestra RFC, régimen ni código postal | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **Columnas de Revisar y del cotejo:** pasos de 216 a 264 px (ningún paso en dos renglones), decisión de 504 a 456 px (el visor conserva su ancho) y las tres tarjetas con el mismo borde de abajo | Liber Saltijeral (ficha, opción recomendada) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

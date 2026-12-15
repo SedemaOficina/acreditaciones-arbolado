@@ -211,6 +211,21 @@ const notaPersonal = (k, sangria) => (NOTA_PERSONAL[k] ? `\n${sangria}<p class="
 // En la barra de pasos, el nombre corto: la sigla entre paréntesis si la tiene («CURP»).
 const corto = (n) => { const m = String(n).match(/\(([^)]+)\)\s*$/); return m ? m[1] : n; };
 const pideDe = (r) => (NOTA_PERSONAL[r.clave] ? NOTA_PERSONAL[r.clave] : esc(limpia(r.descripcion)));
+/* «Qué revisar» por documento en «Revisar una solicitud» (pedido de Liber del 15/12/2026): lo que hay que comprobar, en
+   lista. app/revisar.js antepone lo que debe coincidir con lo declarado (nombre, CURP, grado, experiencia) y pone la fecha
+   desde la que se acepta el comprobante de domicilio. Un requisito sin lista aquí usa su descripción. */
+const QUE_REVISAR = {
+  identificacion_oficial: ['Que sea credencial para votar, pasaporte, cartilla militar o cédula profesional, vigente.',
+    'Que la fotografía sea de la persona: compárela con la de su cuenta.'],
+  comprobante_domicilio: ['Que sea de luz, agua, telefonía o internet.',
+    'Que no tenga más de tres meses: emitido del <span data-desde-tres-meses>…</span> en adelante.'],
+  constancia_situacion_fiscal: ['Que sea del mes en curso. <span class="pendiente">[pendiente P196: cuántos días de antigüedad se aceptan]</span>'],
+  comprobante_estudios: ['Que corresponda a ese grado: título o cédula profesional (titulado); carta de pasante o constancia de 100 % de créditos (concluido); certificado o título de carrera técnica.'],
+  curriculum_vitae: ['Que esté actualizado.', 'Que muestre experiencia en manejo de arbolado acorde con su perfil académico.'],
+  comprobantes_experiencia: ['Que sean constancias laborales, contratos, informes técnicos, actas, registros o constancias de capacitación.',
+    'Que acrediten experiencia en manejo de arbolado urbano.']
+};
+const queRevisar = (r) => `<div class="que-revisar" data-que-revisar><p class="que-revisar-titulo">Qué revisar</p><ul class="que-revisar-lista">${(QUE_REVISAR[r.clave] || [pideDe(r)]).map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
 const revisionDocs = enLinea.map((r) => {
   const k = r.clave;
   return `    <section class="tarjeta" data-paso data-titulo="${esc(corto(r.nombre))}" data-paso-doc="${k}" hidden>
@@ -220,7 +235,7 @@ const revisionDocs = enLinea.map((r) => {
           <span class="estado estado-atencion" data-doc-estado>Por revisar</span>
         </div>
         <p class="doc-archivo" data-doc-archivo></p>
-        <p class="ayuda">${pideDe(r)}</p>
+        ${queRevisar(r)}
         <p class="doc-ver"><button type="button" class="btn btn-secundario btn-chico" data-ver="${k}">Ver documento<span class="solo-lector">: ${esc(r.nombre)}</span></button></p>
         <!-- Si la solicitud se rechaza por el perfil, sus documentos no se revisan (revisar_${k}=no) -->
         <p class="aviso" data-doc-sin-revision hidden><svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg><span class="aviso-texto">No hace falta revisar este documento: la solicitud se rechaza por el perfil.</span></p>

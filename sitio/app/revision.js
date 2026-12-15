@@ -1,6 +1,6 @@
 /* revision.js · «Solicitudes por revisar» (personal, etapa 2): las solicitudes enviadas, de la que más tiempo
-   lleva esperando a la más reciente, con búsqueda por nombre, CURP, folio de la solicitud o número de
-   expediente y filtros por acreditación, nueva o renovación y vuelta de revisión.
+   lleva esperando a la más reciente, con búsqueda por nombre, CURP o folio de la solicitud (el
+   expediente se asigna al terminar el cotejo; una renovación puede traer el anterior y también se encuentra) y filtros por acreditación, nueva o renovación y vuelta de revisión.
    Lee los datos ficticios exportados por la base; en la etapa 3 los da la API del personal. */
 (function () {
   'use strict';
@@ -12,9 +12,8 @@
   /* Los filtros no se envían: Enter en la búsqueda no hace nada más que filtrar */
   form.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); }, true);
   FormKit.iniciar(form, {});
-  /* Acomodo de escritorio (decisión de Liber del 25/10/2026, DIAGNOSTICO 4.3): pestañas desde 1024 px (app/escritorio.js),
-     indicadores arriba y paginación de 25 en 25 */
-  APD_ESCRITORIO.pestanas($('[data-pestanas]'));
+  /* Acomodo de escritorio (decisión de Liber del 25/10/2026, DIAGNOSTICO 4.3): indicadores arriba y paginación de 25 en
+     25. Sin pestañas desde el 15/12/2026: «Consultar un trámite» está en el menú lateral (pedido de Liber) */
   const nav = $('[data-paginacion]');
   const POR_PAGINA = 25;
   let pagina = 1;
@@ -117,7 +116,12 @@
         el('td', { class: 'sin-corte', texto: fechaCorta(s.estado_desde) }),
         el('td', {}, [plazo(e)]),
         el('td', { texto: v.texto }),
-        el('td', {}, sen.length ? el('span', { class: 'senales' }, sen.map(([t, tono]) => (tono ? estado(t, tono) : el('span', { texto: t })))) : el('span', { class: 'texto-gris', texto: '—' })),
+        el('td', {}, sen.length ? el('span', { class: 'senales' }, sen.map(([t, tono, sinIcono]) => {
+          // «Documentos corregidos» sin el reloj de la familia «marcha»: no se confunde con la espera (Liber, 15/12/2026)
+          const etq = estado(t, tono);
+          if (sinIcono) etq.querySelector('.icono')?.remove();
+          return etq;
+        })) : el('span', { class: 'texto-gris', texto: '—' })),
         el('td', {}, [enlace])
       ]);
       return {
@@ -189,14 +193,14 @@
     $(`[data-ind="${clave}"]`).textContent = String(numero);
     $(`[data-ind-detalle="${clave}"]`).textContent = detalle;
   }
-  function cuentaPestana(id, n) {
-    const t = document.getElementById(id);
-    t.textContent = `${t.dataset.pestanaCuenta} (${n})`;
+  function cuentaTitulo(n) {
+    const t = $('[data-cuenta-titulo]');
+    t.textContent = `${t.dataset.cuentaTitulo} (${n})`;
   }
   function pintaIndicadores(datos) {
     const atrasadas = filas.filter((f) => f.tono === 'atrasada').length;
     escribeIndicador('revisar', filas.length, atrasadas ? plural(atrasadas, 'atrasada', 'atrasadas') : 'ninguna atrasada');
-    cuentaPestana('pe-solicitudes', filas.length);
+    cuentaTitulo(filas.length);
     const hoy = APD.hoy(datos);
     const deHoy = P.citas(datos).filter((c) => P.diaDe(c.en) === hoy);
     const porAtender = deHoy.filter((c) => c.pendiente).length;
