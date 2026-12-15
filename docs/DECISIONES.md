@@ -519,6 +519,7 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-15 | **«Qué revisar» por documento** en «Revisar una solicitud»: una caja con lo que hay que comprobar, en lista. Primero lo que debe coincidir con lo declarado, con el valor en su propio renglón (un nombre largo ya no se corta); luego las reglas del documento (p. ej., identificación: tipo, vigencia y que la fotografía sea de la persona; comprobante de domicilio: luz, agua, telefonía o internet y no más de tres meses, con la fecha desde la que se acepta). Sustituye la ayuda gris y la caja «Debe coincidir con lo que declaró» | Liber Saltijeral (pedido del 15/12, sobre maqueta) |
 | 2026-12-15 | **Lectura automática de la constancia, sólo lo que sirve para cotejar:** nombre, CURP y fecha de emisión leídos. Ya no muestra RFC, régimen ni código postal | Liber Saltijeral (pedido del 15/12) |
 | 2026-12-15 | **Columnas de Revisar y del cotejo:** pasos de 216 a 264 px (ningún paso en dos renglones), decisión de 504 a 456 px (el visor conserva su ancho) y las tres tarjetas con el mismo borde de abajo | Liber Saltijeral (ficha, opción recomendada) |
+| 2026-12-15 | **«Fecha de la cita» sin «Así queda la revisión» al lado:** la lista de lo decidido en cada documento va sólo en el paso «Resultado»; en la cita queda sólo «¿Qué día viene a su cita de cotejo documental?», con el formulario a todo lo ancho (deja sin efecto la columna lateral del 14/12) | Liber Saltijeral (pedido del 15/12, sobre maqueta) |
 
 ## Lineamientos
 

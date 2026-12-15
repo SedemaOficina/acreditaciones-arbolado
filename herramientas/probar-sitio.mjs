@@ -9715,8 +9715,8 @@ async function escritorioA(navegador) {
         }
         // Visor debajo de la franja (E4) y con el documento del paso
         if (m.visor !== null && m.visor < m.franja.abajo) fuera.push(`${m.paso}: el visor (${m.visor}) bajo la franja (${m.franja.abajo})`);
-        // «Así queda la revisión»: en «Resultado», en la tarjeta del paso (pedido de Liber del 14/12/2026); en «Fecha de la cita», al lado
-        if (m.paso === 'Fecha de la cita' && m.lateral < 1) fuera.push(`${m.paso}: sin «Así queda la revisión» al lado`);
+        // «Así queda la revisión»: sólo en la tarjeta de «Resultado» (Liber, 14/12/2026); en «Fecha de la cita» ya no se repite (15/12/2026)
+        if (m.paso === 'Fecha de la cita' && (m.lateral || await pg.getByText('Así queda la revisión', { exact: true }).first().isVisible())) fuera.push(`${m.paso}: repite «Así queda la revisión»`);
         if (m.paso === 'Resultado' && (m.lateral || !(await pg.locator(`${pasoVisible} [data-resumen-lista] li`).first().isVisible()))) fuera.push('Resultado: la lista no está en la tarjeta del paso');
         // Lo que pide el paso, para avanzar por el camino feliz
         for (const r of await pg.$$(`${pasoVisible} input[value="aceptado"], ${pasoVisible} input[name="clasificacion"][value="afin"]`)) if (await r.isVisible()) await r.check({ force: true });

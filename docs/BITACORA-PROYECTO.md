@@ -2791,3 +2791,17 @@ sólo mostraba la lista de las que faltan.
   agotaron las oportunidades de corrección»). Que el cotejo la regrese no gasta oportunidad.
 - Pruebas: la recién enviada llega al final de la bandeja, sin señal de prueba; la bandeja no tiene pestañas, el título
   lleva la cuenta y las filas van en orden de llegada.
+
+## 2026-12-15 · Bloque 152 · «Fecha de la cita» sin «Así queda la revisión» al lado
+
+Pedido de Liber (15/12/2026, sobre maqueta): en «Revisar una solicitud», el paso «Fecha de la cita» repetía al lado la lista
+«Así queda la revisión», que ya se vio en «Resultado».
+
+- `revisar.html`: se retira la columna `aside.resumen-lateral` (`[data-resumen-lateral]`).
+- `app/revisar.js`: la lista se pinta sólo en la tarjeta de «Resultado»; se retira `muestraResumenLateral`.
+- `app/apd.css`: se retiran las reglas de `.resumen-lateral`; sin documento en el visor, el formulario ocupa también esa
+  columna (en la cita, a todo lo ancho, como en «Resultado»).
+- Prueba (escritorio A): en «Fecha de la cita» no aparece «Así queda la revisión»; en «Resultado» la lista sigue en la tarjeta.
+- Limpieza: el bloque 151 subió por error un enlace `node_modules` al repositorio; se quita y `.gitignore` pasa de
+  `node_modules/` a `node_modules` para que tampoco entre un enlace.
+- Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla).
