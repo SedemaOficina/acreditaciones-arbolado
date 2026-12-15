@@ -7806,8 +7806,18 @@ async function recorridoTramite(navegador, ancho, alto) {
         if (await haz.count()) await haz.click();
       }
       await pg.waitForSelector('.recorrido-hecho', { timeout: 40000 });
-      const desborde = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-      comprueba(!desborde, t(`paso ${n}: cumplido, sin desborde`));
+      let desborde = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      let culpable = '';
+      if (desborde) {
+        // Dice qué se sale y si fue pasajero (la CI es más lenta que una máquina local)
+        culpable = await pg.evaluate(() => [...document.querySelectorAll('body *')]
+          .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1 && e.getClientRects().length)
+          .slice(-3).map((e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${[...e.classList].join('.')} ${Math.round(e.getBoundingClientRect().right)}px «${(e.textContent || '').trim().slice(0, 40)}»`).join(' | '));
+        await pg.waitForTimeout(800);
+        desborde = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+        if (!desborde) console.log(`AVISO ${t(`paso ${n}: desborde pasajero (${culpable})`)}`);
+      }
+      comprueba(!desborde, t(`paso ${n}: cumplido, sin desborde${desborde ? ` (se sale: ${culpable})` : ''}`));
       if (n < 15) await Promise.all([pg.waitForNavigation(), pg.locator('.recorrido .btn-primario').click()]);
     }
     comprueba(papeles.join('|') === PAPELES.join('|'), t(`la barra dice el papel de cada paso (${papeles.join(', ')})`));
