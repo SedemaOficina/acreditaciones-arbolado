@@ -1239,8 +1239,8 @@ const casos = [
   ['Toda función del esquema que corre con los permisos de quien instala tiene search_path fijo', 'ok', null, `DO $$ BEGIN
      ASSERT NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef
                          AND NOT coalesce(proconfig @> ARRAY['search_path=apd, pg_temp'], false));
-     -- 7: sin registro asistido (decisión del 26/10/2026) ya no está apd.avisar_por_telefono
-     ASSERT (SELECT count(*) FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef) = 7; END $$;`],
+     -- 8: sin registro asistido (decisión del 26/10/2026) ya no está apd.avisar_por_telefono; + apd.catalogo_cambiado (Catálogos, 15/12/2026)
+     ASSERT (SELECT count(*) FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef) = 8; END $$;`],
 
   // ── E2-07 · Decisión 6: la cuenta del servicio no pide folios ni abre expedientes directamente ──
   ['La cuenta del servicio no pide folios directamente (E2-07)', { sqlstate: '42501' }, null, `SELECT apd.siguiente_folio('PD', 2026::smallint);`],
@@ -2333,6 +2333,59 @@ const casos = [
      SELECT set_config('apd.usuario', (SELECT correo FROM p), true), set_config('apd.usuario_tipo', 'solicitante', true);
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios) VALUES ((SELECT id FROM p), 'poda', 'nueva', 'secundaria');
      DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.solicitud WHERE solicitante_id = (SELECT id FROM p) AND estado = 'borrador') = 1; END $$;`],
+  // ── Catálogos de empresas y carreras (pantalla «Catálogos», decisión de Liber del 15/12/2026) ──
+  ['Catálogos: un perfil que no es de administración no corrige un nombre', { codigo: 'catalogo_sin_permiso' }, null, `
+     ${PERFIL('revision_cotejo')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.carrera SET nombre = 'Biologia General' WHERE nombre = 'Biología';`],
+  ['Catálogos: sin motivo no se corrige un nombre', { codigo: 'catalogo_sin_motivo' }, null, `
+     ${PERFIL('administracion')}
+     UPDATE apd.carrera SET nombre = 'Biología General' WHERE nombre = 'Biología';`],
+  ['Catálogos: un nombre corregido no puede ser el de otra (se juntan)', { codigo: 'catalogo_nombre_en_uso' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.carrera SET nombre = 'agronomia' WHERE nombre = 'Biología';`],
+  ['Catálogos: corregir un nombre deja el anterior como alias; quien lo vuelve a escribir llega a la corregida, sin duplicar', 'ok', '2026-12-09 10:00', `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Ortografía', true);
+     UPDATE apd.carrera SET nombre = 'Ingeniería en Ambiental' WHERE nombre = 'Ingeniería Ambiental';
+     DO $$ BEGIN
+       ASSERT (SELECT nombre_normalizado = 'ingenieria en ambiental' FROM apd.carrera WHERE nombre = 'Ingeniería en Ambiental');
+       ASSERT (apd.carrera_de('ingenieria  AMBIENTAL')).nombre = 'Ingeniería en Ambiental';
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'corregir_nombre' AND entidad = 'carrera' AND detalle LIKE 'Ingeniería Ambiental → Ingeniería en Ambiental. Motivo: Ortografía');
+     END $$;
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', carrera = 'Ingenieria Ambiental' WHERE id = ${BORRADOR};
+     DO $$ BEGIN ASSERT (SELECT carrera_id = (SELECT id FROM apd.carrera WHERE nombre = 'Ingeniería en Ambiental') FROM apd.solicitud WHERE id = ${BORRADOR});
+       ASSERT (SELECT count(*) FROM apd.carrera WHERE nombre_normalizado LIKE 'ingenieria%ambiental') = 1; END $$;`],
+  ['Catálogos: juntar una carrera con otra la saca de la lista y su nombre lleva a la que queda, con su clasificación', 'ok', '2026-12-09 10:00', `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Es la misma carrera', true);
+     UPDATE apd.carrera SET fusionada_en = (SELECT id FROM apd.carrera WHERE nombre = 'Agronomía') WHERE nombre = 'Ingeniería Agrónoma';
+     DO $$ BEGIN
+       ASSERT (SELECT NOT activa FROM apd.carrera WHERE nombre = 'Ingeniería Agrónoma');
+       ASSERT (apd.carrera_de('Ingenieria Agronoma')).nombre = 'Agronomía';
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'juntar' AND entidad = 'carrera' AND detalle LIKE 'Ingeniería Agrónoma → Agronomía. Motivo: Es la misma carrera');
+     END $$;`],
+  ['Catálogos: una ya juntada no se vuelve a cambiar (los cambios van en la que quedó)', { codigo: 'catalogo_ya_juntada' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.carrera SET fusionada_en = (SELECT id FROM apd.carrera WHERE nombre = 'Agronomía') WHERE nombre = 'Ingeniería Agrónoma';
+     UPDATE apd.carrera SET activa = true, fusionada_en = NULL WHERE nombre = 'Ingeniería Agrónoma';`],
+  ['Catálogos: no se junta y corrige el nombre a la vez', { codigo: 'catalogo_juntar_y_corregir' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.carrera SET nombre = 'Otra cosa', fusionada_en = (SELECT id FROM apd.carrera WHERE nombre = 'Agronomía') WHERE nombre = 'Ingeniería Agrónoma';`],
+  ['Catálogos: no se junta con una oculta', { codigo: 'catalogo_destino_no_valido' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.carrera SET activa = false WHERE nombre = 'Agronomía';
+     UPDATE apd.carrera SET fusionada_en = (SELECT id FROM apd.carrera WHERE nombre = 'Agronomía') WHERE nombre = 'Ingeniería Agrónoma';`],
+  ['Catálogos: ocultar una empresa queda en la bitácora; juntarla con otra empresa también', 'ok', '2026-12-09 10:00', `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Depuración', true);
+     UPDATE apd.organizacion SET activa = false WHERE nombre = 'Jardines Ejemplo del Norte, S.A. de C.V.';
+     UPDATE apd.organizacion SET activa = true WHERE nombre = 'Jardines Ejemplo del Norte, S.A. de C.V.';
+     UPDATE apd.organizacion SET fusionada_en = (SELECT id FROM apd.organizacion WHERE nombre LIKE 'Podas y Paisajes Muestra%')
+      WHERE nombre = 'Jardines Ejemplo del Norte, S.A. de C.V.';
+     DO $$ BEGIN
+       ASSERT (SELECT count(*) FROM apd.bitacora WHERE entidad = 'organizacion' AND accion IN ('ocultar', 'mostrar', 'juntar')) = 3;
+       ASSERT (apd.organizacion_de('jardines ejemplo del norte sa de cv')).nombre LIKE 'Podas y Paisajes Muestra%';
+     END $$;`],
+  ['Catálogos: la cuenta del servicio no escribe los nombres anteriores directamente', { sqlstate: '42501' }, null, `
+     INSERT INTO apd.catalogo_alias (catalogo, nombre_normalizado, destino_id) VALUES ('carrera', 'x', gen_random_uuid());`],
   // ── Sin registro asistido (decisión de Liber del 26/10/2026): toda cuenta tiene correo y contraseña ──
   ['Sin registro asistido: una cuenta activa sin contraseña se rechaza (solicitante_contrasena_ck)', { sqlstate: '23514' }, '2026-12-09 10:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}

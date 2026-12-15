@@ -15,6 +15,20 @@
   const BASICOS = ['ninguna', 'preescolar', 'primaria', 'secundaria', 'preparatoria'];
   const SUPERIORES = ['licenciatura', 'maestria', 'doctorado'];
   const MINIMOS = { licenciatura_afin: 2, disciplina_afin: 5, pasante: 5, tecnica: 5 };
+  /* El renglón vigente de un nombre escrito, como apd.catalogo_destino en la base (pantalla «Catálogos», 15/12/2026): el
+     que tiene ese nombre o al que lleva como nombre anterior (catalogo_alias), siguiendo las fusiones (fusionada_en). */
+  function destinoDe(datos, catalogo, texto) {
+    const n = normaliza(texto);
+    if (!n) return null;
+    const lista = (datos && datos[catalogo]) || [];
+    let r = lista.find((x) => x.nombre_normalizado === n) || null;
+    if (!r) {
+      const a = ((datos && datos.catalogo_alias) || []).find((x) => x.catalogo === catalogo && x.nombre_normalizado === n);
+      r = a ? lista.find((x) => x.id === a.destino_id) || null : null;
+    }
+    for (let i = 0; r && r.fusionada_en && i < 20; i++) r = lista.find((x) => x.id === r.fusionada_en) || r;
+    return r;
+  }
   function perfilAcademico(datos, nivel, estatus, carrera) {
     if (!nivel) return null;
     // Con posgrado no se pregunta la situación: se asume la licenciatura titulada (decisión 2026-10-18)
@@ -26,7 +40,7 @@
     else if (nivel === 'licenciatura' && ['en_curso', 'trunco'].includes(estatus)) perfil = 'no_cumple';
     else {
       if (!normaliza(carrera)) return null;
-      const c = ((datos && datos.carrera) || []).find((x) => x.nombre_normalizado === normaliza(carrera));
+      const c = destinoDe(datos, 'carrera', carrera);
       const grupo = c ? c.grupo : null;
       if (!grupo) perfil = 'por_clasificar';
       else if (grupo === 'no_afin') perfil = 'no_cumple';
@@ -44,5 +58,5 @@
     if (!p || ['por_clasificar', 'no_cumple'].includes(p.perfil)) return 0;
     return p.minimo || 0;
   }
-  global.APD_PERFIL_ACADEMICO = { perfilAcademico, minimoExperiencia, normaliza, SUPERIORES };
+  global.APD_PERFIL_ACADEMICO = { perfilAcademico, minimoExperiencia, normaliza, destinoDe, SUPERIORES };
 }(typeof window !== 'undefined' ? window : globalThis));

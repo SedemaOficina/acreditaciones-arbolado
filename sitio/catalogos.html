@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="sia-version" content="0.102">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Catálogos · Personal · Acreditaciones de arbolado urbano</title>
+<meta name="description" content="Empresas y carreras que escriben las personas: corregir un nombre, juntar las repetidas u ocultarlas de la lista, con motivo e historial. Personal de la Secretaría. Versión de prueba.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
+<link rel="stylesheet" href="app/apd.css?v=0.102">
+</head>
+<body>
+<a class="salto" href="#contenido">Ir al contenido</a>
+<aside class="entorno-pruebas" aria-label="Aviso de entorno">Versión de prueba · datos ficticios · acceso del personal simulado · nada sale de este navegador · fecha simulada: <span data-corte></span></aside>
+
+<header class="cabecera">
+  <div class="cabecera-int">
+    <a href="https://www.sedema.cdmx.gob.mx/" class="cabecera-enlace"><img class="cabecera-logo" src="formkit/imagenes/logotipo-sedema.png" width="477" height="96" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente. Ir al sitio de la Secretaría"></a>
+    <div class="cabecera-titulo"><h1 class="titulo-pagina">Acreditaciones de arbolado urbano · Personal</h1></div>
+  </div>
+</header>
+
+<!-- Menú lateral del personal por perfil (decisión de Liber del 14/12/2026): fuera de <main>, antes; lo pinta
+     APD_PERSONAL.pintaSesion. Desde 1024 px, columna a la izquierda; en teléfono y tableta, renglón con el botón «Menú». -->
+<div class="marco-personal">
+<aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
+<main class="pagina pagina-amplia" id="contenido">
+  <!-- Lo que se acaba de hacer (módulo resultado del estándar) -->
+  <section class="resultado" data-resultado hidden></section>
+
+  <!-- Catálogos (decisión de Liber del 15/12/2026): las empresas y las carreras se llenan con lo que escriben las personas;
+       aquí la administración las depura. Corregir un nombre, juntar dos que son la misma u ocultar una de la lista, con
+       motivo, que queda en el historial (apd.catalogo_cambio y apd.catalogo_cambiado). Las solicitudes no cambian: el
+       nombre que se deja de usar lleva a la que queda (apd.catalogo_alias). Lo llena app/catalogos.js. -->
+  <section class="tarjeta" aria-labelledby="t-catalogos">
+    <h2 class="titulo-paso" id="t-catalogos">Catálogos</h2>
+    <p class="bajada">Las empresas y las carreras que escriben las personas al solicitar. Corrija la ortografía, junte las que son la misma u oculte las que no deben aparecer en la lista. Las solicitudes ya enviadas no cambian.</p>
+    <form id="filtros" class="filtros-bandeja" data-formkit role="search" aria-label="Buscar en los catálogos" action="#">
+      <div class="campo" data-campo="buscar" data-uso="Encontrar una empresa o una carrera; no se guarda.">
+        <label class="etiqueta" for="buscar">Buscar</label>
+        <!-- autocomplete off: búsqueda del personal; no es un dato suyo. -->
+        <input class="control" id="buscar" name="buscar" type="search" maxlength="60" autocomplete="off" spellcheck="false">
+      </div>
+    </form>
+    <p class="solo-lector" aria-live="polite" data-anuncio></p>
+    <p class="resumen-filtro" data-cuenta>Cargando los catálogos…</p>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-empresas" data-catalogo="organizacion">
+    <h2 class="titulo-paso" id="t-empresas">Empresas, consultorías y personas físicas</h2>
+    <p class="resumen-filtro" data-cuenta-catalogo></p>
+    <ul class="lista-config" data-lista></ul>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-carreras" data-catalogo="carrera">
+    <h2 class="titulo-paso" id="t-carreras">Carreras</h2>
+    <p class="resumen-filtro" data-cuenta-catalogo></p>
+    <ul class="lista-config" data-lista></ul>
+  </section>
+
+  <!-- Un solo formulario para los tres cambios; la página pone el catálogo, el renglón y la acción según el botón -->
+  <section class="tarjeta" aria-labelledby="t-cambio" data-editor hidden>
+    <h2 class="titulo-paso" id="t-cambio" data-editor-titulo>Cambiar</h2>
+    <p class="bajada" data-editor-bajada></p>
+    <form id="form-catalogo" data-formkit="manual" action="#" method="post">
+      <input type="hidden" id="accion" name="accion" value="corregir" data-campo="accion" data-auxiliar data-uso="Qué cambio se hace (corregir, juntar, ocultar o mostrar); lo pone la página según el botón.">
+      <div data-si="accion=corregir">
+        <div class="campo" data-campo="nombre" data-requerido data-formato="texto" data-uso="El nombre correcto (apd.organizacion.nombre o apd.carrera.nombre).">
+          <label class="etiqueta" for="nombre">Nombre correcto</label>
+          <p class="ayuda" id="ay-nombre" data-nombre-ayuda>Como debe aparecer en la lista.</p>
+          <!-- autocomplete off: lo corrige el personal; no es un dato suyo. -->
+          <input class="control" id="nombre" name="nombre" type="text" maxlength="200" autocomplete="off" aria-describedby="ay-nombre">
+        </div>
+      </div>
+      <div data-si="accion=juntar">
+        <div class="campo" data-campo="destino" data-requerido data-uso="Con cuál se junta: la que queda (fusionada_en).">
+          <label class="etiqueta" for="destino">¿Con cuál se junta?</label>
+          <p class="ayuda" id="ay-destino">La que queda en la lista. Quien escriba el nombre que se junta llegará a ésta.</p>
+          <!-- autocomplete off: lo elige el personal. -->
+          <select class="control" id="destino" name="destino" autocomplete="off" aria-describedby="ay-destino"></select>
+        </div>
+      </div>
+      <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Por qué se cambia: queda en el historial (bitácora, contexto apd.motivo).">
+        <label class="etiqueta" for="motivo">Motivo del cambio</label>
+        <p class="ayuda" id="ay-motivo">Queda en el historial con su nombre y la fecha. Ejemplo: Es la misma empresa escrita sin acentos.</p>
+        <!-- autocomplete off: lo escribe el personal. -->
+        <textarea class="control" id="motivo" name="motivo" rows="2" minlength="5" maxlength="400" autocomplete="off" aria-describedby="ay-motivo"></textarea>
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones">
+        <button type="button" class="btn btn-secundario" data-cancelar>Cancelar</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar" data-editor-boton>Guardar el cambio</button>
+      </div>
+    </form>
+  </section>
+</main>
+</div>
+
+<footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
+  <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->
+  <div id="version-sia" data-testid="version-sia"></div>
+</footer>
+
+<script src="app/perfil-academico.js?v=0.102" defer></script>
+<script src="app/apd.js?v=0.102" defer></script>
+<!-- Versión de prueba: los cambios se guardan en este navegador. -->
+<script src="app/archivos-prueba.js?v=0.102" defer></script>
+<script src="app/personal.js?v=0.102" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
+<script src="app/mensajes-usted.js?v=0.102" defer></script>
+<script src="formkit/js/iconos.js?v=1.8.0" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/resultado/resultado.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
+<script src="app/catalogos.js?v=0.102" defer></script>
+<!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
+<script src="app/casos-prueba.js?v=0.102" defer></script>
+<script src="app/pruebas.js?v=0.102" defer></script>
+<script src="app/recorrido.js?v=0.102" defer></script>
+<script src="app/version-visible.js?v=0.102" defer></script>
+</body>
+</html>

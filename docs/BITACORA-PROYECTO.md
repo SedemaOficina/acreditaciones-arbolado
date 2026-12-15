@@ -2684,7 +2684,26 @@ sólo mostraba la lista de las que faltan.
 - Pruebas: «Revisa y crea» comprueba el teléfono en grupos, que no aparezca «Contraseña», que no haya barra y que el
   último dato no lleve raya; el acuse comprueba que el formulario ya no se ve (antes, la barra).
 
-## 2026-12-15 · Bloque 147 · «Cotejo» se llama «cotejo documental» en toda la plataforma
+## 2026-12-15 · Bloque 147 · Pantalla «Catálogos»: depurar empresas y carreras
+
+- Pregunta de Liber (15/12/2026): cómo ir limpiando con el tiempo los catálogos abiertos de empresa y carrera (ortografía,
+  espacios, repetidas). La base ya normalizaba (espacios, acentos, mayúsculas) pero no había dónde corregir, juntar ni
+  ocultar. Ficha: «Hacerla ya, en otra rama».
+- Base (`db/esquema.json` → `02-apd-tablas.sql`): `fusionada_en` en `apd.organizacion` y `apd.carrera` (la juntada no
+  puede estar activa ni apuntarse a sí misma) y tabla `apd.catalogo_alias` (nombre normalizado → la que queda).
+- Reglas (`03-apd-reglas.sql`): `apd.catalogo_destino`, `apd.carrera_de`, `apd.organizacion_de` (nombre, alias y
+  `fusionada_en`); `apd.catalogo_cambio` (antes: sólo administración y con motivo; una juntada no cambia; se junta con una
+  vigente del mismo catálogo y tipo; el nombre corregido no puede ser de otra) y `apd.catalogo_cambiado` (después, SECURITY
+  DEFINER: alias, reapunta alias al juntar, vuelve a clasificar las solicitudes abiertas por carrera y deja la bitácora:
+  corregir_nombre, juntar, ocultar, mostrar). `solicitud_perfil` usa `apd.carrera_de`. Permisos y vaciado al día.
+- `probar-reglas`: diez casos «Catálogos:»; las funciones SECURITY DEFINER pasan de 7 a 8. `probar-base`: 552 de 552.
+- Sitio: `catalogos.html` y `app/catalogos.js` (lista con solicitudes, «Sin clasificar», otros nombres y último cambio;
+  buscar sin acentos; un formulario para los cuatro cambios); en el menú de Administración. `archivos-prueba.js` aplica los
+  cambios con las mismas reglas; `perfil-academico.js` (`destinoDe`) y `apd.js` resuelven por alias y juntada; la solicitud
+  ya no sugiere las ocultas ni las juntadas.
+- Pruebas: parte `SOLO=catalogos` (teléfono y escritorio, y el directivo sólo consulta), menú de administración con
+  «Catálogos», y la pantalla en las listas de escritorio, accesibilidad, revelado y estados.
+## 2026-12-15 · Bloque 148 · «Cotejo» se llama «cotejo documental» en toda la plataforma
 
 - Pedido de Liber (15/12/2026): donde diga «citas de cotejo», «Citas de cotejo documental»; donde diga sólo «cotejo»,
   «cotejo documental», en toda la plataforma.

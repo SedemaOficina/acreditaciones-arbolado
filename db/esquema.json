@@ -141,10 +141,13 @@
         { "nombre": "clave", "tipo": "text", "nulo": true, "descripcion": "Clave estable de las que el formulario ofrece como opción (sobse, sedema, paot, cfe, una por alcaldía); vacía en las que se agregan escritas" },
         { "nombre": "nombre", "tipo": "text", "nulo": false, "descripcion": "Nombre oficial" },
         { "nombre": "nombre_normalizado", "tipo": "text", "nulo": false, "descripcion": "Nombre sin acentos, en minúsculas y sin espacios dobles; lo calcula la base y evita duplicados como «CFE» y «C.F.E.»" },
-        { "nombre": "activa", "tipo": "boolean", "nulo": false, "defecto": "true", "descripcion": "Si aparece al solicitar" }
+        { "nombre": "activa", "tipo": "boolean", "nulo": false, "defecto": "true", "descripcion": "Si aparece al solicitar" },
+        { "nombre": "fusionada_en", "tipo": "uuid", "nulo": true, "descripcion": "Si la administración la juntó con otra (pantalla «Catálogos», 15/12/2026): la que queda. Sus solicitudes conservan su liga; quien la vuelva a escribir llega a la que queda (apd.organizacion_de)" }
       ],
       "restricciones": [
         "CONSTRAINT organizacion_pk PRIMARY KEY (id)",
+        "CONSTRAINT organizacion_fusionada_fk FOREIGN KEY (fusionada_en) REFERENCES apd.organizacion (id)",
+        "CONSTRAINT organizacion_fusionada_ck CHECK (fusionada_en IS DISTINCT FROM id AND (fusionada_en IS NULL OR NOT activa))",
         "CONSTRAINT organizacion_tipo_ck CHECK (tipo IN ('privada', 'dependencia_cdmx', 'alcaldia', 'dependencia_federal', 'educativa'))",
         "CONSTRAINT organizacion_clave_uk UNIQUE (clave)",
         "CONSTRAINT organizacion_nombre_uk UNIQUE (nombre_normalizado)"
@@ -158,12 +161,29 @@
         { "nombre": "nombre", "tipo": "text", "nulo": false, "descripcion": "Nombre de la carrera" },
         { "nombre": "nombre_normalizado", "tipo": "text", "nulo": false, "descripcion": "Nombre sin acentos, en minúsculas y sin puntuación; lo calcula la base y evita duplicados" },
         { "nombre": "grupo", "tipo": "text", "nulo": true, "descripcion": "principal, afin, disciplina_afin o no_afin; vacío mientras la Secretaría no la clasifica" },
-        { "nombre": "activa", "tipo": "boolean", "nulo": false, "defecto": "true", "descripcion": "Si aparece en la lista al solicitar" }
+        { "nombre": "activa", "tipo": "boolean", "nulo": false, "defecto": "true", "descripcion": "Si aparece en la lista al solicitar" },
+        { "nombre": "fusionada_en", "tipo": "uuid", "nulo": true, "descripcion": "Si la administración la juntó con otra (pantalla «Catálogos», 15/12/2026): la que queda. Quien la vuelva a escribir llega a la que queda (apd.carrera_de)" }
       ],
       "restricciones": [
         "CONSTRAINT carrera_pk PRIMARY KEY (id)",
+        "CONSTRAINT carrera_fusionada_fk FOREIGN KEY (fusionada_en) REFERENCES apd.carrera (id)",
+        "CONSTRAINT carrera_fusionada_ck CHECK (fusionada_en IS DISTINCT FROM id AND (fusionada_en IS NULL OR NOT activa))",
         "CONSTRAINT carrera_grupo_ck CHECK (grupo IN ('principal', 'afin', 'disciplina_afin', 'no_afin'))",
         "CONSTRAINT carrera_nombre_uk UNIQUE (nombre_normalizado)"
+      ]
+    },
+    {
+      "nombre": "catalogo_alias",
+      "descripcion": "Nombres anteriores de empresas y carreras (pantalla «Catálogos», 15/12/2026): al corregir un nombre o juntar dos, el que se deja de usar sigue llevando a su renglón, para que quien lo vuelva a escribir no cree un duplicado. Lo escriben sólo las reglas de la base (apd.catalogo_cambiado).",
+      "columnas": [
+        { "nombre": "catalogo", "tipo": "text", "nulo": false, "descripcion": "organizacion o carrera" },
+        { "nombre": "nombre_normalizado", "tipo": "text", "nulo": false, "descripcion": "El nombre anterior, normalizado como apd.normalizar" },
+        { "nombre": "destino_id", "tipo": "uuid", "nulo": false, "descripcion": "El renglón al que lleva (apd.organizacion.id o apd.carrera.id)" },
+        { "nombre": "creado_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Cuándo se registró" }
+      ],
+      "restricciones": [
+        "CONSTRAINT catalogo_alias_pk PRIMARY KEY (catalogo, nombre_normalizado)",
+        "CONSTRAINT catalogo_alias_catalogo_ck CHECK (catalogo IN ('organizacion', 'carrera'))"
       ]
     },
     {
