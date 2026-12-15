@@ -188,7 +188,7 @@
     const cambiaColumna = $('[data-col-hora]').textContent !== columna;
     if (cambiaColumna) $('[data-col-hora]').textContent = columna;
     pon($('[data-dia]'), q ? 'Resultados en todos los días' : diaLargo(dia));
-    pon($('[data-leyenda]'), q ? 'Citas de cotejo que coinciden con la búsqueda' : `Citas de cotejo del ${APD.fechaLarga(dia)}`);
+    pon($('[data-leyenda]'), q ? 'Citas de cotejo documental que coinciden con la búsqueda' : `Citas de cotejo documental del ${APD.fechaLarga(dia)}`);
     $('[data-flechas]').hidden = Boolean(q);
     // En el primer o el último día con citas el botón queda inactivo con aria-disabled, no con disabled: conserva el foco
     // y el lector lo dice «no disponible» (auditoría 2026-10-20, RI-02; como programar.js con sus botones de envío). El día

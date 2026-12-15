@@ -40,7 +40,7 @@
     // se confirma en la cita, no le toca hacer nada antes (D6)
     $('[data-foto-estado]').replaceChildren(confirmada
       ? APD.estado(`Fotografía confirmada el ${APD.fechaCorta(f.confirmada_en)}`, 'ok')
-      : APD.estado('Fotografía por confirmar en tu cita de cotejo', 'marcha'));
+      : APD.estado('Fotografía por confirmar en tu cita de cotejo documental', 'marcha'));
     $('[data-foto-cambio]').hidden = Boolean(confirmada);
     const caja = $('[data-perfil-foto]');
     $('[data-perfil-iniciales]').textContent = `${(p.nombre || '').charAt(0)}${(p.primer_apellido || '').charAt(0)}`;
@@ -119,7 +119,7 @@
     pinta(datos, p);
     const TEXTOS = {
       contacto: ['Se guardó tu contacto', ''],
-      foto: ['Se guardó tu nueva fotografía', 'Se confirma en tu cita de cotejo.']
+      foto: ['Se guardó tu nueva fotografía', 'Se confirma en tu cita de cotejo documental.']
     };
     for (const k of SECCIONES) {
       const f = formDe(k);

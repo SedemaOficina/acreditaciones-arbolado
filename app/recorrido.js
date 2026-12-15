@@ -235,7 +235,7 @@
       } },
     { papel: PERSONA, quien: nombreDe, titulo: 'Mira tu cita y los datos de pago', que: () => 'En «Mis trámites», revisa la fecha y el lugar de la cita y la referencia para pagar. En «Documentos de esta solicitud» están el acuse y la cita para imprimir.',
       pantalla: () => 'tramites.html', sesion: 'persona', vista: true, hecho: () => 'Viste tu cita y los datos de pago.' },
-    { papel: 'Cotejo', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Atiende la cita',
+    { papel: 'Cotejo documental', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Atiende la cita',
       que: (st, datos) => `La persona llega a su cita: confirma que es ${nombreDe(st, datos)}, que los originales son iguales y el pago. La factura la carga Facturación después.`,
       pantalla: (st) => `cotejo.html?folio=${encodeURIComponent(st.folio || '')}`, sesion: 'personal',
       // Sin botón propio (auditoría 2026-12-12, C3-02): el de la pantalla ya hace eso, y dos a la vista confundían
@@ -244,8 +244,8 @@
       hecho: (st, datos) => {
         const s = solicitudDe(st, datos);
         if (!s) return null;
-        if (DESPUES_DE_COTEJO.includes(s.estado)) return 'Cotejo terminado: espera su factura.';
-        if (s.estado === 'concluida_sin_atender' || s.cotejo_pausa) return { otro: 'El cotejo tomó otro camino (pausa o inasistencia). Por ahora el recorrido sigue el camino normal: los caminos alternos llegan después.' };
+        if (DESPUES_DE_COTEJO.includes(s.estado)) return 'Cotejo documental terminado: espera su factura.';
+        if (s.estado === 'concluida_sin_atender' || s.cotejo_pausa) return { otro: 'El cotejo documental tomó otro camino (pausa o inasistencia). Por ahora el recorrido sigue el camino normal: los caminos alternos llegan después.' };
         return null;
       },
       haz: async () => {
@@ -289,7 +289,7 @@
         $('#factura [data-accion="enviar"]').click();
         return (await hasta(() => $('#factura[hidden]'))) ? '' : 'No se pudo registrar la factura: revisa el mensaje del formulario.';
       } },
-    { papel: PERSONA, quien: nombreDe, titulo: 'Mira que estás en espera de curso', que: () => 'En «Mis trámites», revisa qué sigue después del cotejo.',
+    { papel: PERSONA, quien: nombreDe, titulo: 'Mira que estás en espera de curso', que: () => 'En «Mis trámites», revisa qué sigue después del cotejo documental.',
       pantalla: () => 'tramites.html', sesion: 'persona', vista: true, hecho: () => 'Viste que estás en espera de curso.' },
     { papel: 'Grupos', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Arma un grupo con ella',
       /* La pantalla abre ya con el curso del trámite y sólo ése (reporte de Liber del 13/12/2026: si el trámite es de poda

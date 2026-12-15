@@ -48,8 +48,8 @@
         ['reenviada-ultima', 'Reenviada con su segunda corrección', 'Ver la solicitud en su última revisión: si siguen las observaciones, se cierra.',
           (p, s, acs, d) => A().revisionDeLaUltima(d, s)]
       ]],
-      ['Cita de cotejo', [
-        ['cita', 'Cita de cotejo asignada', 'Ver la fecha, el lugar y los datos de pago.',
+      ['Cita de cotejo documental', [
+        ['cita', 'Cita de cotejo documental asignada', 'Ver la fecha, el lugar y los datos de pago.',
           (p, s) => s && s.estado === 'validada_en_linea' && !s.cita_motivo && !s.cotejo_pausa],
         ['cita-inasistencia', 'Cita nueva: no se presentó a la primera', 'Ver el aviso de la cita nueva y que no pague dos veces.',
           (p, s) => s && s.estado === 'validada_en_linea' && s.cita_motivo === 'inasistencia'],
@@ -61,7 +61,7 @@
           (p, s, acs, d) => s && A().pausaVencida(d, s)]
       ]],
       ['Curso', [
-        ['espera', 'En espera de curso', 'Ver qué sigue después del cotejo: que se le asigne un grupo del curso.',
+        ['espera', 'En espera de curso', 'Ver qué sigue después del cotejo documental: que se le asigne un grupo del curso.',
           (p, s, acs, d) => s && s.estado === 'lista_para_curso' && s.modalidad !== 'renovacion' && !/^Grupo cancelado/.test((d.inscripcion.filter((i) => i.solicitud_id === s.id).pop() || {}).motivo_baja || '')],
         ['grupo-cancelado', 'Su grupo se canceló: de vuelta en espera', 'Ver el aviso de grupo cancelado y que conserva su antigüedad.',
           (p, s, acs, d) => s && s.estado === 'lista_para_curso' && /^Grupo cancelado/.test((d.inscripcion.filter((i) => i.solicitud_id === s.id).pop() || {}).motivo_baja || '')],
@@ -81,7 +81,7 @@
           (p, s, acs, d) => sit(d, de(acs, 'poda')) === 'por_vencer' && !activa(d, p)],
         ['renov-enviada', 'Renovación enviada, en revisión', 'Ver una renovación mientras se revisa.',
           (p, s) => s && s.modalidad === 'renovacion' && s.tipo_acreditacion === 'poda' && s.estado === 'enviada'],
-        ['renov-espera', 'Renovación con cotejo terminado, en espera de curso', 'Ver una renovación que ya pasó el cotejo.',
+        ['renov-espera', 'Renovación con cotejo documental terminado, en espera de curso', 'Ver una renovación que ya pasó el cotejo documental.',
           (p, s) => s && s.modalidad === 'renovacion' && s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda'],
         ['no-renovable', 'Vencida hace más de un año', 'Ver que ya no se renueva: se tramita como solicitud nueva.',
           (p, s, acs, d) => acs.some((a) => sit(d, a) === 'vencida_no_renovable')],
@@ -149,11 +149,11 @@
     ]],
     /* Personal, por papel (menú simplificado, decisión de Liber del 11/12/2026): cada caso abre su pantalla con su perfil */
     ['personal', 'Personal de la Secretaría', [
-      ['Revisión y cotejo', [
+      ['Revisión y cotejo documental', [
         ['personal', 'Revisar solicitudes', 'Revisar las solicitudes enviadas, un documento a la vez: validar con cita, observar o rechazar.', null, 'revision.html'],
         // La revisión de la segunda corrección (ajustes del equipo, 25/10/2026): es la última oportunidad de la persona
         ['personal-ultima-revision', 'Revisar una segunda corrección', 'Su última oportunidad: si algo sigue con observación, «Cerrar la solicitud».', null, 'revisar.html?folio=APD-S-2026-00062'],
-        ['personal-citas', 'Atender citas de cotejo', '¿Es la persona?, documentos originales, pago, resultado (pausa, inasistencia). La factura la carga Facturación después.', null, 'citas.html'],
+        ['personal-citas', 'Atender citas de cotejo documental', '¿Es la persona?, documentos originales, pago, resultado (pausa, inasistencia). La factura la carga Facturación después.', null, 'citas.html'],
         // Perfil «Facturación» (bloque 3 de facturación, decisión D5 de Liber, 13/12/2026)
         ['personal-facturacion', 'Cargar la factura de un pago', 'Perfil «Facturación»: la persona que ya pasó su cita espera su factura; cargar el PDF y el XML. Sin factura no entra a la espera de grupo.', null, 'facturacion.html'],
         ['personal-ventanilla', 'Consultar un trámite', 'Buscar a una persona por CURP, nombre o folio y ver en qué va su trámite.', null, 'ventanilla.html']
@@ -192,7 +192,7 @@
   const ETAPAS = [
     ['Cuenta y solicitud', ['nueva', 'kobo-vigente', 'kobo-renovar', 'borrador', 'dict-puede', 'dict-menos-dos', 'dict-corte']],
     ['Revisión en línea', ['enviada', 'reenviada', 'obs-poda', 'obs-ultima', 'reenviada-ultima', 'obs-dict', 'perfil', 'rechazada', 'renov-enviada']],
-    ['Cotejo y pago', ['cita', 'cita-inasistencia', 'cita-sin-pago', 'cita-pausa', 'pausa-vencida']],
+    ['Cotejo documental y pago', ['cita', 'cita-inasistencia', 'cita-sin-pago', 'cita-pausa', 'pausa-vencida']],
     ['Bandeja y grupos', ['espera', 'grupo-cancelado', 'grupo-por-confirmar', 'grupo', 'renov-espera']],
     ['Curso y examen', ['aprobada', 'no-acreditada', 'sin-examen']],
     ['Emisión y entrega', ['por-recoger', 'acreditada']],

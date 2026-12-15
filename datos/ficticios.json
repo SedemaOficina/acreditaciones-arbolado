@@ -7248,8 +7248,8 @@
    "clave": "cita_hora_desde",
    "nivel": "A",
    "valor": "09:30",
-   "nombre": "Primera hora de las citas de cotejo",
-   "descripcion": "Primera hora de las citas de cotejo, de lunes a viernes (P69, sesión de trabajo del 23/10/2026).",
+   "nombre": "Primera hora de las citas de cotejo documental",
+   "descripcion": "Primera hora de las citas de cotejo documental, de lunes a viernes (P69, sesión de trabajo del 23/10/2026).",
    "actualizado_por": ""
   },
   {
@@ -7258,8 +7258,8 @@
    "clave": "cita_hora_hasta",
    "nivel": "A",
    "valor": "14:30",
-   "nombre": "Última hora de las citas de cotejo",
-   "descripcion": "Última hora de las citas de cotejo, de lunes a viernes (P69, sesión de trabajo del 23/10/2026).",
+   "nombre": "Última hora de las citas de cotejo documental",
+   "descripcion": "Última hora de las citas de cotejo documental, de lunes a viernes (P69, sesión de trabajo del 23/10/2026).",
    "actualizado_por": ""
   },
   {
@@ -7358,8 +7358,8 @@
    "clave": "dias_habiles_cita",
    "nivel": "B",
    "valor": "20",
-   "nombre": "Días hábiles para dar la cita de cotejo",
-   "descripcion": "Días hábiles (de lunes a viernes) dentro de los que se da la cita de cotejo: al validar la solicitud y al dar una cita nueva, del siguiente día hábil a este número de días hábiles después (P205, decisión de Liber del 26/10/2026, como dicen los lineamientos; P02). Sustituye al límite de 6 meses (meses_adelanto_cita).",
+   "nombre": "Días hábiles para dar la cita de cotejo documental",
+   "descripcion": "Días hábiles (de lunes a viernes) dentro de los que se da la cita de cotejo documental: al validar la solicitud y al dar una cita nueva, del siguiente día hábil a este número de días hábiles después (P205, decisión de Liber del 26/10/2026, como dicen los lineamientos; P02). Sustituye al límite de 6 meses (meses_adelanto_cita).",
    "actualizado_por": ""
   },
   {
@@ -7498,8 +7498,8 @@
    "clave": "inasistencias_cotejo_maximas",
    "nivel": "B",
    "valor": "2",
-   "nombre": "Inasistencias a la cita de cotejo, como máximo",
-   "descripcion": "Inasistencias a la cita de cotejo con las que la solicitud se cierra como concluida sin atender: a la primera se da una cita nueva, una sola vez (decisión 2026-10-17, Liber).",
+   "nombre": "Inasistencias a la cita de cotejo documental, como máximo",
+   "descripcion": "Inasistencias a la cita de cotejo documental con las que la solicitud se cierra como concluida sin atender: a la primera se da una cita nueva, una sola vez (decisión 2026-10-17, Liber).",
    "actualizado_por": ""
   },
   {
@@ -7579,7 +7579,7 @@
    "nivel": "B",
    "valor": "2",
    "nombre": "Oportunidades para corregir",
-   "descripcion": "Veces que la persona puede corregir las observaciones de la revisión en línea. Si en la revisión de la última corrección siguen las observaciones, la solicitud se cierra («Se agotaron las oportunidades de corrección») y la persona puede iniciar una nueva. Que el cotejo regrese la solicitud con observaciones no cuenta (ajustes del equipo, 25/10/2026).",
+   "descripcion": "Veces que la persona puede corregir las observaciones de la revisión en línea. Si en la revisión de la última corrección siguen las observaciones, la solicitud se cierra («Se agotaron las oportunidades de corrección») y la persona puede iniciar una nueva. Que el cotejo documental regrese la solicitud con observaciones no cuenta (ajustes del equipo, 25/10/2026).",
    "actualizado_por": ""
   },
   {
@@ -7599,7 +7599,7 @@
    "nivel": "C",
    "valor": "capacitacion,administracion",
    "nombre": "Perfiles que asignan instructor y confirman grupos",
-   "descripcion": "Perfiles del personal (acceso del SIA, P27) que asignan o cambian la persona instructora de un grupo y lo confirman, separados por coma: el área de Instructores y Capacitación (capacitación) y la Dirección (administración), que ya podía hacerlo todo. Quien arma los grupos (revisión y cotejo) ya no lo hace (ajustes del equipo, 25/10/2026).",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que asignan o cambian la persona instructora de un grupo y lo confirman, separados por coma: el área de Instructores y Capacitación (capacitación) y la Dirección (administración), que ya podía hacerlo todo. Quien arma los grupos (revisión y cotejo documental) ya no lo hace (ajustes del equipo, 25/10/2026).",
    "actualizado_por": ""
   },
   {
@@ -7629,7 +7629,7 @@
    "nivel": "C",
    "valor": "capacitacion,administracion",
    "nombre": "Perfiles que suben y publican el material de estudio",
-   "descripcion": "Perfiles del personal (acceso del SIA, P27) que suben, reemplazan, editan, publican u ocultan el material de estudio, separados por coma: el área de Instructores y Capacitación (capacitación) y la administración. Revisión y cotejo ya no lo hace (decisión de Liber del 14/12/2026; cierra en esto P136).",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que suben, reemplazan, editan, publican u ocultan el material de estudio, separados por coma: el área de Instructores y Capacitación (capacitación) y la administración. Revisión y cotejo documental ya no lo hace (decisión de Liber del 14/12/2026; cierra en esto P136).",
    "actualizado_por": ""
   },
   {
@@ -7639,7 +7639,7 @@
    "nivel": "A",
    "valor": "Vivero Nezahualcóyotl",
    "nombre": "Sede",
-   "descripcion": "Lugar único de la cita de cotejo, del curso y de la entrega de acreditaciones (decisión 2026-10-16, Liber).",
+   "descripcion": "Lugar único de la cita de cotejo documental, del curso y de la entrega de acreditaciones (decisión 2026-10-16, Liber).",
    "actualizado_por": ""
   },
   {
@@ -9488,7 +9488,7 @@
    "adscripcion": "independiente",
    "estado_desde": "2026-12-01T14:00:00-06:00",
    "folio_origen": null,
-   "motivo_cierre": "No se presentó a su cita de cotejo 2 veces.",
+   "motivo_cierre": "No se presentó a su cita de cotejo documental 2 veces.",
    "nivel_estudios": "preparatoria",
    "solicitante_id": "15839f19-7331-4b9f-a6e3-4d635a887ac1",
    "carrera_tecnica": null,

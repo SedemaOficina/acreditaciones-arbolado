@@ -360,7 +360,7 @@
       clave: 'S8', asunto: `Recibimos la corrección de tu solicitud ${folio}`,
       lineas: [`Folio: ${folio}. Acreditación: ${tramite}.`, fecha ? `Corrección recibida el ${fecha}.` : '',
         'La Secretaría revisa los documentos que corregiste; lo que ya te aceptó no lo vuelve a revisar.',
-        'Si está en orden, te asigna una cita de cotejo. Si todavía falta algo, te lo indica por correo y en «Mis trámites».']
+        'Si está en orden, te asigna una cita de cotejo documental. Si todavía falta algo, te lo indica por correo y en «Mis trámites».']
     } : {
       clave: 'S1', asunto: `Recibimos tu solicitud ${folio}`,
       lineas: [`Folio: ${folio}. Acreditación: ${tramite}.`, fecha ? `Recibida el ${fecha}.` : '',
@@ -385,7 +385,7 @@
     const pasos = acuse.querySelector('.secuencia');
     if (pasos) pasos.replaceChildren(...[
       'La Secretaría revisa los documentos que corregiste. Lo que ya te aceptó no lo vuelve a revisar.',
-      'Si lo corregido está en orden, te asigna una cita de cotejo: llevas los originales, sin copias, y tu comprobante de pago.',
+      'Si lo corregido está en orden, te asigna una cita de cotejo documental: llevas los originales, sin copias, y tu comprobante de pago.',
       'Si todavía falta algo, te lo indica en «Mis trámites» y lo vuelves a corregir en línea.'
     ].map((texto) => el('li', { class: 'secuencia-item', texto })));
   }
