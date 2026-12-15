@@ -208,10 +208,12 @@
       } else {
         tono = 'ok';
         caja.classList.add('aviso-ok');
-        cuerpo.append(nodo('p', '', 'Lectura automática: el RFC, la CURP, el nombre y la fecha están en orden.'));
+        cuerpo.append(nodo('p', '', 'Lectura automática: el nombre, la CURP y la fecha coinciden.'));
       }
       const d = r.datos;
-      const linea = [d.rfc && `RFC ${d.rfc}`, d.regimenes && d.regimenes.length && d.regimenes.join('; '), d.codigo_postal && `C.P. ${d.codigo_postal}`, d.emitida && `emitida el ${fechaDato(d.emitida)}`];
+      // Sólo lo que sirve para cotejar (Liber, 15/12/2026): sin RFC, régimen ni código postal
+      const leido = [d.nombre, d.primer_apellido, d.segundo_apellido].filter(Boolean).join(' ');
+      const linea = [leido && `Nombre ${leido}`, d.curp && `CURP ${d.curp}`, d.emitida && `emitida el ${fechaDato(d.emitida)}`];
       const datos = linea.filter(Boolean);
       if (datos.length) cuerpo.append(nodo('p', 'lectura-datos texto-gris', datos.join(' · ')));
       cuerpo.append(nodo('p', 'texto-gris', 'Es un apoyo: la decisión es de quien revisa.'));
