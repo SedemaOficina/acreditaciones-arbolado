@@ -912,7 +912,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   --reserva-menu-alto: calc(var(--objetivo-min) + var(--e-3) + var(--e-3)); /* 68 px: el botón, su margen y el aire */
 }
 /* Lo que sólo es de escritorio no se ve en teléfono ni en tableta */
-.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .resumen-lateral, .pago-linea,
+.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .pago-linea,
 .indicadores-inicio, .panel-grupo, .filtro-org, .espera-cabeza, .plan-persona-folio, .solo-en-pestana, .cuenta-corta { display: none; }
 
 /* Pestañas sólo desde 1024 px (app/escritorio.js: inicio del personal, «Grupos» y ficha del grupo). Debajo, la lista de
@@ -1010,10 +1010,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .area-trabajo > .barra-fija { grid-area: pasos; }
   .area-trabajo > .avisos-escritorio { grid-area: notas; min-width: 0; }
   .area-trabajo > [data-cargando], .area-trabajo > [data-futura], .area-trabajo #formulario { grid-area: form; min-width: 0; }
-  .area-trabajo .visor, .area-trabajo > .visor-area > .resumen-lateral { grid-area: visor; }
-  /* Columna vacía, no (regla general 11): si no hay documento en el visor ni resumen al lado, el formulario ocupa también
-     esa columna */
-  .area-trabajo:not(:has(.visor[open], .resumen-lateral:not([hidden]))) #formulario { grid-column: 1 / -1; }
+  .area-trabajo .visor { grid-area: visor; }
+  /* Columna vacía, no (regla general 11): si no hay documento en el visor, el formulario ocupa también esa columna */
+  .area-trabajo:not(:has(.visor[open])) #formulario { grid-column: 1 / -1; }
   .avisos-escritorio > .aviso, .avisos-escritorio > [data-ultima-oportunidad] { margin-block: 0 var(--e-4); }
   /* La barra de pasos horizontal no queda pegada: lo fijo es la franja (con las dos pasaba del 25 % del alto, P177) */
   .area-trabajo .barra-fija { position: static; margin-block-end: var(--e-4); }
@@ -1096,12 +1095,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .franja-datos-panel > * { margin: 0; }
   [data-en-franja] { display: none; }
 
-  /* «Así queda la revisión» en la columna del visor (pasos «Resultado» y «Fecha de la cita»; regla general 11) */
-  .resumen-lateral:not([hidden]) { display: block; }
-  .resumen-lateral { align-self: start; padding: var(--e-seccion); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
-  .resumen-lateral .resumen-pasos { margin: 0; }
-  .resumen-lateral .titulo-bloque { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; }
-  .resumen-lateral[data-en-resultado] .resumen-lateral-titulo { display: none; }
 
   /* ── Cita de cotejo: un paso por documento, con el mismo acomodo que «Revisar» (pedido de Liber del 14/12/2026; antes,
      tabla compacta con todos los documentos en un paso). Se ve cuándo lo cargó; el nombre del archivo, no. ── */
@@ -1116,7 +1109,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   /* Debajo de la franja fija, el visor con el alto que queda (propuesta al estándar E4: el del estándar queda fijo a
      var(--e-3) del borde de arriba y no sabe de lo que está pegado encima: con la barra de pasos fija, su título y su
      archivo quedaban 32 px debajo de ella; aquí no hay barra fija encima y el visor se pega debajo de la franja). */
-  .area-trabajo .visor, .area-trabajo > .visor-area > .resumen-lateral { position: sticky; top: calc(var(--alto-franja) + var(--e-3)); }
+  .area-trabajo .visor { position: sticky; top: calc(var(--alto-franja) + var(--e-3)); }
   .area-trabajo .visor { height: calc(100dvh - var(--alto-franja) - var(--e-6)); }
 }
 @media (min-width: 1280px) {
@@ -1131,7 +1124,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
     grid-template-columns: minmax(0, var(--ancho-pasos-vertical)) minmax(0, var(--ancho-decision)) minmax(0, 1fr);
     grid-template-areas: "franja franja franja" "pasos notas visor" "pasos form visor"; grid-template-rows: auto auto minmax(0, 1fr);
   }
-  .area-trabajo:not(:has(.visor[open], .resumen-lateral:not([hidden]))) #formulario { grid-column: 2 / -1; }
+  .area-trabajo:not(:has(.visor[open])) #formulario { grid-column: 2 / -1; }
   /* La cita que todavía no es hoy (y «Cargando…») no tiene pasos ni visor: ocupa el ancho de la franja, con el texto al
      largo de lectura, y no se queda sola en la columna de en medio (revisión de acomodos, 14/12/2026) */
   .area-trabajo > [data-futura], .area-trabajo > [data-cargando] { grid-column: 1 / -1; }
