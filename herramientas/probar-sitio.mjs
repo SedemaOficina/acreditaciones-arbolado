@@ -8937,6 +8937,19 @@ async function escritorioB(navegador) {
       comprueba((await page.$$('.indicador-inicio')).length === 3, t('bandeja: tres indicadores (sin «Avisos por teléfono»)'));
       const orden = await page.$$eval('[data-filas] tr', (trs) => trs.map((tr) => tr.children[3].textContent.split('/').reverse().join('')));
       comprueba(orden.every((x, i) => !i || orden[i - 1] <= x), t('bandeja: de la que más espera a la más reciente, sin excepciones'));
+      // «Qué revisar» en cada documento (Liber, 15/12/2026): lo que debe coincidir primero, con el valor en su renglón
+      const sol44 = datos.solicitud.find((x) => x.folio === 'APD-S-2026-00044');
+      const per44 = datos.solicitante.find((x) => x.id === sol44.solicitante_id);
+      await page.goto(BASE + 'revisar.html?folio=APD-S-2026-00044');
+      await page.waitForSelector('#formulario:not([hidden])');
+      const qr = await page.$eval('[data-doc="identificacion_oficial"] [data-que-revisar]', (e) => ({
+        valor: e.querySelector('.que-revisar-dato .que-revisar-valor')?.textContent,
+        bloque: getComputedStyle(e.querySelector('.que-revisar-valor')).display,
+        items: e.querySelectorAll('li').length }));
+      comprueba(qr.valor === [per44.nombre, per44.primer_apellido, per44.segundo_apellido].filter(Boolean).join(' ').toUpperCase() && qr.bloque === 'block' && qr.items === 4 && !(await page.$('.cotejar-con')),
+        t(`Revisar: «Qué revisar» de la identificación con el nombre en su renglón y tres reglas (${JSON.stringify(qr)})`));
+      const desde = await page.textContent('[data-doc="comprobante_domicilio"] [data-desde-tres-meses]');
+      comprueba(/^\d{2}\/\d{2}\/\d{4}$/.test(desde), t(`Revisar: el comprobante de domicilio dice desde qué fecha se acepta (${desde})`));
       comprueba(await page.isHidden('[data-paginacion]'), t('bandeja: con 25 solicitudes o menos no hay paginación'));
       // «Grupos»: «Siguiente» y «Atrás» sólo en el panel (los del paso no se ven), sin lista de elegidas con «Quitar»
       // (14/12/2026); en el paso 4 el panel no se ve y «Crear el grupo» va abajo; marcar en la lista anuncia «n de 25»

@@ -164,7 +164,7 @@ if (iSitio > 0) {
     await page.waitForSelector('[data-doc="constancia_situacion_fiscal"] [data-lectura-revision]', { state: 'attached', timeout: 10000 });
     const rev = (k) => page.$eval(`[data-doc="${k}"] [data-lectura-revision]`, (e) => ({ clase: e.className, texto: e.textContent.replace(/\s+/g, ' ').trim() }));
     const rf = await rev('constancia_situacion_fiscal');
-    marca(/aviso-advertencia/.test(rf.clase) && /mes en curso/.test(rf.texto) && /Régimen de Sueldos/.test(rf.texto) && /la decisión es de quien revisa/.test(rf.texto), t('«Revisar»: la constancia vieja se señala, con RFC, régimen, código postal y «la decisión es de quien revisa»'));
+    marca(/aviso-advertencia/.test(rf.clase) && /mes en curso/.test(rf.texto) && /CURP [A-Z0-9]{18}/.test(rf.texto) && /emitida el/.test(rf.texto) && !/Régimen|C\.P\.|RFC /.test(rf.texto) && /la decisión es de quien revisa/.test(rf.texto), t('«Revisar»: la constancia vieja se señala, sólo con nombre, CURP y fecha (sin RFC, régimen ni código postal; Liber, 15/12/2026) y «la decisión es de quien revisa»'));
     marca(!(await page.$('[data-doc="curp"]')), t('«Revisar»: no hay paso de CURP (P223)'));
     marca(!(await page.$('[data-doc="identificacion_oficial"] [data-lectura-revision]')), t('«Revisar»: la identificación no lleva lectura'));
     // Se va al paso de la constancia, como lo haría quien revisa

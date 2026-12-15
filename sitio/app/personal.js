@@ -111,7 +111,7 @@
     const c = corregidos(datos, s).length;
     // Todas como etiqueta (Liber, 15/12/2026): «corregidos» en la familia informativa; ya no se avisa «Archivos cargados en
     // este navegador», que sólo existía en la prueba y no es motivo de atención
-    if (c) lista.push([c === 1 ? '1 documento corregido' : `${c} documentos corregidos`, 'marcha']);
+    if (c) lista.push([c === 1 ? '1 documento corregido' : `${c} documentos corregidos`, 'marcha', 'sin-icono']);
     return lista;
   }
 
