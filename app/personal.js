@@ -706,7 +706,10 @@
     const tip = el('div', { class: 'menu-tip', 'aria-hidden': 'true', hidden: '' });
     contenedor.append(tip);
     const oculta = () => { tip.hidden = true; };
+    // Sólo en computadora (desde 1024 px): en teléfono el menú es una lista desplegable con los nombres a la vista
+    const conColumna = global.matchMedia('(min-width: 1024px)');
     const muestra = (a) => {
+      if (!conColumna.matches) return oculta();
       const plegado = contenedor.dataset.plegado === 'true';
       const lado = plegado || a.classList.contains('menu-plegar');
       if (!lado && !a.classList.contains('menu-avatar')) return oculta();
