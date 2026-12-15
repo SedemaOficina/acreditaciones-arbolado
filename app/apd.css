@@ -1421,3 +1421,46 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .oculto-correccion { display: none !important; }
 .correccion-sin-perfil [data-barra],
 .correccion-sin-perfil section[data-paso][data-titulo="Documentos"] [data-accion="atras"] { display: none !important; }
+
+/* Cuenta de quien entró, al final del menú del personal (pedidos de Liber del 15/12/2026): el icono de usuario abre «Mi
+   perfil» (con tooltip), junto al nombre y el perfil; debajo, «Salir». En teléfono, al final del menú desplegado. */
+.menu-pie-cuenta { padding: var(--e-3) var(--e-pagina) var(--e-4); border-block-start: var(--b-1) solid var(--linea); }
+.menu-personal:not(.menu-simple):not([data-abierto="true"]) .menu-pie-cuenta { display: none; }
+.menu-cuenta { display: flex; align-items: center; gap: var(--e-3); min-inline-size: 0; }
+.menu-avatar { flex: none; display: inline-grid; place-items: center; inline-size: var(--e-8); block-size: var(--e-8); border-radius: var(--r-pill);
+  background: var(--guinda-cl); color: var(--guinda); }
+.menu-avatar .menu-icono { inline-size: var(--e-6); block-size: var(--e-6); }
+a.menu-avatar { min-inline-size: var(--objetivo-min); min-block-size: var(--objetivo-min); inline-size: var(--objetivo-min); block-size: var(--objetivo-min); text-decoration: none; }
+a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guinda); color: var(--blanco); }
+/* Tooltip «Mi perfil»: al pasar el cursor o con el foco del teclado (el nombre accesible ya lo dice). Fijo, porque la
+   columna lateral recorta lo que se sale de ella; personal.js lo pone arriba del icono o, plegado, a su derecha */
+.menu-tip { position: fixed; inset-block-start: var(--tip-y, 0); inset-inline-start: var(--tip-x, 0); transform: translateY(-100%); z-index: var(--z-barra); padding: var(--e-1) var(--e-2);
+  border-radius: var(--r-ctrl); background: var(--texto); color: var(--blanco); font-size: var(--t-xs); font-weight: var(--peso-medio); white-space: nowrap;
+  pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s; }
+a.menu-avatar[data-tip="lado"] .menu-tip { transform: translateY(-50%); }
+a.menu-avatar:is(:hover, :focus-visible) .menu-tip { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .menu-tip { transition: none; } }
+.menu-cuenta-acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); padding-block-start: var(--e-3); }
+.menu-cuenta-accion { display: inline-flex; align-items: center; gap: var(--e-2); min-block-size: var(--objetivo-min); padding-inline: var(--e-3);
+  border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); color: var(--texto); font-size: var(--t-sm); text-decoration: none; }
+.menu-cuenta-accion .menu-icono { color: var(--gris); }
+.menu-cuenta-accion:hover { background: var(--fondo); text-decoration: underline; }
+.menu-simple .menu-cuenta-acciones { padding: 0; }
+.perfil-personal-cabeza { display: flex; align-items: center; gap: var(--e-4); margin-block-end: var(--e-4); }
+.perfil-personal-avatar { display: inline-grid; place-items: center; inline-size: var(--e-11); block-size: var(--e-11); border-radius: var(--r-pill); background: var(--guinda-cl); color: var(--guinda); }
+.perfil-personal-avatar .menu-icono { inline-size: 60%; block-size: 60%; }
+.perfil-personal .rev-datos { margin: 0 0 var(--e-5); }
+@media (min-width: 1024px) {
+  /* La cabeza sólo lleva el botón «Menú» del teléfono; la cuenta va al final de la columna */
+  .menu-personal:not(.menu-simple) .menu-cabeza { display: none; }
+  .menu-personal:not(.menu-simple)[data-abierto] .menu-pie-cuenta { display: block; margin-block-start: auto; padding: var(--e-3) var(--e-4) var(--e-4); }
+  /* Plegado: el icono de usuario y, debajo, el icono de «Salir» */
+  .menu-personal[data-plegado="true"] .sesion-nombre,
+  .menu-personal[data-plegado="true"] .menu-cuenta-texto { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .menu-personal:not(.menu-simple)[data-plegado="true"] .menu-pie-cuenta { padding: var(--e-3) 0; }
+  .menu-personal[data-plegado="true"] .menu-cuenta { flex-direction: column; }
+  .menu-personal[data-plegado="true"] .menu-cuenta-acciones { justify-content: center; padding-block-start: var(--e-1); }
+  .menu-personal[data-plegado="true"] .menu-cuenta-accion { justify-content: center; inline-size: var(--objetivo-min); padding: 0; border-color: transparent; }
+}
+.perfil-personal [data-puede] { margin: var(--e-2) 0 var(--e-4); padding-inline-start: var(--e-5); list-style: disc; }
+.perfil-personal [data-puede] li + li { margin-block-start: var(--e-1); }

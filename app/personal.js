@@ -648,6 +648,8 @@
     catalogos: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
     configuracion: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
     salir: '<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/>',
+    // Cuenta de quien entró (pedido de Liber del 15/12/2026): el icono de usuario junto al nombre y «Mi perfil»
+    usuario: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     plegar: '<path d="m15 6-6 6 6 6"/>',
     desplegar: '<path d="m9 6 6 6-6 6"/>'
@@ -736,9 +738,28 @@
               seccion('catalogos.html', 'catalogos', 'Catálogos')] : []);
     const enlace = (s) => el('a', { class: 'menu-enlace', href: s.href, 'data-seccion': s.clave, 'aria-current': actual === s.clave ? 'page' : null },
       [iconoMenu(s.clave), el('span', { class: 'menu-nombre', texto: s.texto })]);
-    const salir = el('a', { class: 'menu-enlace menu-enlace-salir', href: 'index.html' }, [iconoMenu('salir'), el('span', { class: 'menu-nombre', texto: 'Salir' })]);
+    // La cuenta de quien entró (pedido de Liber del 15/12/2026): icono de usuario junto al nombre y, debajo, «Mi perfil» y
+    // «Salir» (antes «Salir» iba al final de la lista)
+    const accion = (clase, href, icono, texto, seccion) => el('a', { class: `menu-cuenta-accion ${clase}`, href, title: texto, 'data-seccion': seccion || null,
+      'aria-current': seccion && actual === seccion ? 'page' : null }, [iconoMenu(icono), el('span', { class: 'menu-cuenta-texto', texto })]);
+    const acciones = el('div', { class: 'menu-cuenta-acciones' }, [accion('menu-cuenta-salir', 'index.html', 'salir', 'Salir')]);
+    // El icono de usuario abre «Mi perfil» (sin botón aparte, pedido de Liber del 15/12/2026), con su tooltip al pasar el
+    // cursor o llegar con el teclado
+    const avatar = el('a', { class: 'menu-avatar', href: conPerfil('perfil-personal.html'), 'aria-label': 'Mi perfil', 'aria-describedby': 'menu-tip-perfil',
+      'aria-current': actual === 'perfil' ? 'page' : null }, [iconoMenu('usuario'), el('span', { class: 'menu-tip', id: 'menu-tip-perfil', role: 'tooltip', texto: 'Mi perfil' })]);
+    // Con el menú plegado, a la derecha del icono; abierto, arriba (a la derecha taparía el nombre)
+    const colocaTip = () => {
+      const r = avatar.getBoundingClientRect();
+      const lado = contenedor.dataset.plegado === 'true';
+      avatar.dataset.tip = lado ? 'lado' : 'arriba';
+      avatar.style.setProperty('--tip-x', `${lado ? r.right + 8 : r.left}px`);
+      avatar.style.setProperty('--tip-y', `${lado ? r.top + r.height / 2 : r.top - 6}px`);
+    };
+    avatar.addEventListener('mouseenter', colocaTip);
+    avatar.addEventListener('focus', colocaTip);
     // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
-    const nombre = el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })]);
+    const nombre = el('div', { class: 'menu-cuenta' }, [avatar,
+      el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })])]);
     const simple = secciones.length < 2;
     contenedor.classList.toggle('menu-simple', simple);
     // El marco de dos columnas lee el estado del menú en su propio atributo (con :has() Chromium no siempre recalculaba
@@ -747,8 +768,8 @@
     const ponMarco = (v) => { if (marco) marco.dataset.menu = v; };
     ponMarco(simple ? 'simple' : 'abierto');
     if (simple) {
-      contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [nombre,
-        el('nav', { class: 'menu-secciones', 'aria-label': 'Secciones del personal' }, [el('ul', { class: 'menu-lista' }, secciones.map((s) => el('li', {}, [enlace(s)])).concat([el('li', {}, [salir])]))])]));
+      contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [nombre, acciones,
+        el('nav', { class: 'menu-secciones', 'aria-label': 'Secciones del personal' }, [el('ul', { class: 'menu-lista' }, secciones.map((s) => el('li', {}, [enlace(s)])))])]));
       return;
     }
     const categorias = CATEGORIAS_MENU.map(([titulo, claves], i) => {
@@ -759,8 +780,7 @@
       return el('div', { class: 'menu-grupo', role: 'group', 'aria-labelledby': id }, [el('p', { class: 'menu-grupo-titulo', id, texto: titulo }),
         el('ul', { class: 'menu-lista' }, suyas.map((s) => el('li', {}, [enlace(s)])))]);
     }).filter(Boolean);
-    const nav = el('nav', { class: 'menu-secciones', id: 'menu-secciones', 'aria-label': 'Secciones del personal' },
-      categorias.concat([el('ul', { class: 'menu-lista menu-salir' }, [el('li', {}, [salir])])]));
+    const nav = el('nav', { class: 'menu-secciones', id: 'menu-secciones', 'aria-label': 'Secciones del personal' }, categorias);
     // Teléfono y tableta: «Menú» despliega la lista debajo, en la página; Escape la cierra y regresa al botón
     const abrir = el('button', { type: 'button', class: 'btn btn-secundario menu-abrir', 'aria-expanded': 'false', 'aria-controls': 'menu-secciones' },
       [iconoMenu('menu'), el('span', { texto: 'Menú' })]);
@@ -799,7 +819,21 @@
     const inicial = () => (encima() ? true : typeof guardado === 'boolean' ? guardado : tipo === 'trabajo');
     ponPlegado(inicial());
     empuja.addEventListener('change', () => ponPlegado(inicial()));
-    contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [nombre, abrir]), plegar, nav);
+    // La cuenta va al final de la columna (pedido de Liber del 15/12/2026); en teléfono, al final del menú desplegado
+    contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [abrir]), plegar, nav, el('div', { class: 'menu-pie-cuenta' }, [nombre, acciones]));
+    // La columna mide lo que queda de la ventana debajo de la cabecera (y toda la ventana al bajar), para que la cuenta se
+    // vea al final sin tener que bajar la página; con menos de 700 px de alto la columna se va con la página (apd.css)
+    const fija = global.matchMedia('(min-width: 1024px) and (min-height: 700px)');
+    const mide = () => {
+      if (!fija.matches) { contenedor.style.removeProperty('block-size'); return; }
+      const arriba = Math.max(0, (marco || contenedor).getBoundingClientRect().top);
+      contenedor.style.blockSize = `calc(100vh - ${Math.round(arriba)}px)`;
+    };
+    let pendiente = false;
+    const pide = () => { if (!pendiente) { pendiente = true; global.requestAnimationFrame(() => { pendiente = false; mide(); }); } };
+    global.addEventListener('scroll', pide, { passive: true });
+    global.addEventListener('resize', pide);
+    mide();
     pintaPendientesMenu(contenedor, perfil);
   }
 
@@ -907,7 +941,7 @@
 
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita,
-    diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
+    iconoMenu, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral };
 }(window));
