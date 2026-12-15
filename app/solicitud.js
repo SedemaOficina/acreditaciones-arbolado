@@ -653,6 +653,13 @@
     const persona = APD.requiereSesion(datos);
     if (!persona) return;
     window.APD_SOLICITUD.usaCatalogo(datos);
+    // Catálogos depurados por la administración (pantalla «Catálogos», 15/12/2026): las listas de empresas y carreras que se
+    // sugieren salen de los datos ya con los cambios aplicados (sin las ocultas ni las juntadas), como las serviría la base
+    const cat = window.FORMKIT_CATALOGOS || {};
+    const ordena = (l) => l.map((x) => x.nombre).sort((a, b) => a.localeCompare(b, 'es'));
+    if (cat.empresas) cat.empresas = Object.assign({}, cat.empresas, { filas: ordena((datos.organizacion || []).filter((o) => o.activa && o.tipo === 'privada' && !o.fusionada_en)) });
+    if (cat.carreras) cat.carreras = Object.assign({}, cat.carreras, { filas: ordena((datos.carrera || []).filter((c) => c.activa && !c.fusionada_en && ['principal', 'afin', 'disciplina_afin'].includes(c.grupo))) });
+    if (FormKit.combo) FormKit.combo.recarga();
     for (const ev of ['input', 'change']) {
       form.addEventListener(ev, (e) => {
         if (e.target.name === 'nivel_estudios') pideSituacion();
