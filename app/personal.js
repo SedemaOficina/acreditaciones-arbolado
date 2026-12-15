@@ -853,7 +853,8 @@
       // La flechita de plegar va fija en el borde derecho de la columna, a la altura de su inicio (apd.css)
       contenedor.style.setProperty('--menu-arriba', `${Math.round(arriba)}px`);
       if (!fija.matches) { contenedor.style.removeProperty('block-size'); return; }
-      contenedor.style.blockSize = `calc(100vh - ${Math.round(arriba)}px)`;
+      // --reserva-abajo: en la versión de prueba, el lugar del botón fijo «Menú de pruebas» (apd.css)
+      contenedor.style.blockSize = `calc(100vh - ${Math.round(arriba)}px - var(--reserva-abajo, 0px))`;
     };
     let pendiente = false;
     const pide = () => { if (!pendiente) { pendiente = true; global.requestAnimationFrame(() => { pendiente = false; mide(); }); } };
