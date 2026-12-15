@@ -1506,3 +1506,9 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
   .menu-personal[data-plegado="true"] .menu-cuenta-accion { inline-size: var(--e-9); }
   .menu-personal[data-plegado="true"] a.menu-avatar { inline-size: var(--e-8); block-size: var(--e-8); min-inline-size: var(--e-8); min-block-size: var(--e-8); }
 }
+/* En teléfono, un texto sólo para el lector (posición absoluta, 1 px) puede quedar justo en el borde derecho y ensanchar la
+   página unos píxeles (lo vio la CI en el recorrido a 390 px, 15/12/2026): el marco del personal no deja que se salga.
+   clip, no hidden: no vuelve al marco un contenedor con desplazamiento y lo pegajoso sigue funcionando */
+@media (max-width: 1023.98px) {
+  .marco-personal { overflow-x: clip; }
+}
