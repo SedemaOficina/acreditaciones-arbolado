@@ -6,16 +6,18 @@
   'use strict';
   const global = window;
   const $ = (s, r = document) => r.querySelector(s);
+  // Al día con las decisiones del 15/12/2026 (bloque 149): la persona instructora ya no cancela ni entrega credenciales
+  // repuestas; la administración del sistema puede hacerlo todo, también cancelar y cargar facturas
   const PUEDE = {
-    revision_cotejo: ['Revisar las solicitudes y validarlas con la cita de cotejo', 'Atender las citas de cotejo: identidad, originales y pago',
+    revision_cotejo: ['Revisar las solicitudes y validarlas con la cita de cotejo documental', 'Atender las citas de cotejo documental: identidad, originales y pago',
       'Armar los grupos e inscribir a las personas', 'Entregar la credencial y atender las reposiciones', 'Consultar trámites y acreditaciones'],
-    instructor: ['Capturar la asistencia de sus grupos', 'Pasar lista el último día y aplicar el examen', 'Entregar la credencial y atender las reposiciones',
-      'Cancelar una acreditación, con motivo y fundamento'],
+    instructor: ['Capturar la asistencia de sus grupos', 'Pasar lista el último día y aplicar el examen'],
     capacitacion: ['Asignar la persona instructora y confirmar los grupos', 'Ajustar, con motivo, el cupo y la hora del examen de un grupo',
       'Subir y publicar el material de estudio', 'Cambiar los horarios y lugares del curso y del examen'],
     directivo: ['Consultar acreditaciones, trámites, grupos y configuración', 'Cancelar una acreditación, con motivo y fundamento'],
-    administracion: ['Todo lo de revisión y cotejo', 'Asignar la persona instructora y confirmar los grupos', 'Subir y publicar el material de estudio',
-      'Cambiar la configuración de nivel A y B, los cupos de cada curso y los días inhábiles'],
+    administracion: ['Todo lo de atención de trámites', 'Asignar la persona instructora y confirmar los grupos', 'Subir y publicar el material de estudio',
+      'Cancelar una acreditación, con motivo y fundamento', 'Cargar la factura del pago (PDF y XML)',
+      'Cambiar la configuración de nivel A y B, los cupos de cada curso, los días inhábiles y los catálogos'],
     facturacion: ['Cargar la factura del pago (PDF y XML) desde su bandeja']
   };
   function iniciar() {
