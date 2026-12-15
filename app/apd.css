@@ -909,8 +909,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   --alto-cabecera-personal: calc(var(--e-9) + var(--e-8)); /* 88 px: logotipo y título (el menú va en la columna lateral) */
   --alto-franja: calc(var(--e-9) + var(--e-7)); /* 80 px como máximo: la franja de contexto */
   --margen-fijo: var(--e-3); /* lo que queda entre una pieza fija y el borde de la ventana */
-  --ancho-pasos-vertical: calc(var(--e-11) * 2 + var(--e-6)); /* 216 px */
-  --ancho-decision: calc(var(--e-11) * 5 + var(--e-6)); /* 504 px */
+  --ancho-pasos-vertical: calc(var(--e-11) * 2 + var(--e-9) + var(--e-6)); /* 264 px: ningún paso en dos renglones (Liber, 15/12/2026) */
+  --ancho-decision: calc(var(--e-11) * 4 + var(--e-9) + var(--e-6)); /* 456 px: el visor conserva su ancho (Liber, 15/12/2026) */
   /* El lugar del botón «Menú de pruebas» (versión de prueba), abajo a la izquierda en computadora: a lo ancho, para lo que
      va a todo lo ancho abajo (la barra de acciones), y a lo alto, para lo que llega abajo por la izquierda (la columna de la
      persona en la cita de cotejo) */
@@ -1529,5 +1529,11 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
   .area-trabajo .persona-lateral { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
   .persona-lateral .perfil-foto { width: calc(var(--e-11) * 1.25); border-width: var(--b-2); }
   .persona-lateral .perfil-iniciales { font-size: var(--t-xl, 1.5rem); }
+}
+
+/* Las tres columnas de Revisar y del cotejo terminan a la misma altura (Liber, 15/12/2026): la de pasos y la de la decisión
+   llegan hasta el borde de abajo del visor */
+@media (min-width: 1280px) {
+  .area-revisar > .barra-fija, .area-cotejo > .barra-fija, .area-revisar #formulario, .area-cotejo #formulario { align-self: stretch; }
 }
 

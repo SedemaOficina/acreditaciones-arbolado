@@ -116,7 +116,12 @@
         el('td', { class: 'sin-corte', texto: fechaCorta(s.estado_desde) }),
         el('td', {}, [plazo(e)]),
         el('td', { texto: v.texto }),
-        el('td', {}, sen.length ? el('span', { class: 'senales' }, sen.map(([t, tono]) => (tono ? estado(t, tono) : el('span', { texto: t })))) : el('span', { class: 'texto-gris', texto: '—' })),
+        el('td', {}, sen.length ? el('span', { class: 'senales' }, sen.map(([t, tono, sinIcono]) => {
+          // «Documentos corregidos» sin el reloj de la familia «marcha»: no se confunde con la espera (Liber, 15/12/2026)
+          const etq = estado(t, tono);
+          if (sinIcono) etq.querySelector('.icono')?.remove();
+          return etq;
+        })) : el('span', { class: 'texto-gris', texto: '—' })),
         el('td', {}, [enlace])
       ]);
       return {
