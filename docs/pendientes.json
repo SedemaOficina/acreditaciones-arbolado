@@ -53,8 +53,8 @@
       "grupo": "direccion",
       "bloquea": "etapa 2",
       "desde": "2026-10-14",
-      "titulo": "Secciones «Del pago» y «Del curso» del borrador, y visto bueno del check list del cotejo",
-      "recomendacion": "El check list del cotejo ya lo genera el sistema desde los requisitos de cada curso (cotejo.html); falta que la Dirección lo confirme y entregue las secciones «Del pago» y «Del curso». (El Anexo 1 del borrador del área, de carreras afines, ya no se necesita: la carrera la valida el personal.) El anteproyecto de lineamientos ya redacta el pago (Cap. VII), el curso y la evaluación (Cap. V, secciones cuarta y quinta) y la lista de cotejo (Anexo 2): falta el visto bueno del área.",
+      "titulo": "Secciones «Del pago» y «Del curso» del borrador, y visto bueno del check list del cotejo documental",
+      "recomendacion": "El check list del cotejo documental ya lo genera el sistema desde los requisitos de cada curso (cotejo.html); falta que la Dirección lo confirme y entregue las secciones «Del pago» y «Del curso». (El Anexo 1 del borrador del área, de carreras afines, ya no se necesita: la carrera la valida el personal.) El anteproyecto de lineamientos ya redacta el pago (Cap. VII), el curso y la evaluación (Cap. V, secciones cuarta y quinta) y la lista de cotejo documental (Anexo 2): falta el visto bueno del área.",
       "lineamientos": "Anteproyecto 0.5: Cap. V, secciones tercera a quinta; Cap. VII; Anexo 2. Redactadas en el anteproyecto."
     },
     {
@@ -90,7 +90,7 @@
       "bloquea": "no",
       "desde": "2026-10-14",
       "titulo": "Contrastar la CURP con el servicio de consulta de RENAPO",
-      "recomendacion": "Hacerlo sólo si el SIA ya tiene acceso al servicio. No bloquea: el cotejo presencial ya confirma la identidad."
+      "recomendacion": "Hacerlo sólo si el SIA ya tiene acceso al servicio. No bloquea: el cotejo documental presencial ya confirma la identidad."
     },
     {
       "id": "P16",
@@ -142,7 +142,7 @@
       "bloquea": "etapa 2",
       "desde": "2026-10-14",
       "titulo": "Si Kobo tenía números de expediente físico que deban conservarse",
-      "recomendacion": "Si existen, se migran a la persona con su número original y no se abre otro. Si no, se abre en su primer cotejo, como a todos."
+      "recomendacion": "Si existen, se migran a la persona con su número original y no se abre otro. Si no, se abre en su primer cotejo documental, como a todos."
     },
     {
       "id": "P23",
@@ -183,7 +183,7 @@
       "bloquea": "etapa 2",
       "desde": "2026-10-14",
       "titulo": "Cuentas del personal en acceso, recurso apd, con siete perfiles",
-      "recomendacion": "Misma reunión con el SIA. Los perfiles: revisión y cotejo (la misma persona hace las dos cosas, decisión 2026-10-17; arma los grupos, 23/10), instructor, capacitación (área de Instructores y Capacitación: asigna o cambia la persona instructora de cada grupo y lo confirma; ajustes del equipo, 25/10/2026), emisión, consulta, directivo (P201, 26/10/2026: cancela acreditaciones con el instructor, consulta trámites y ve los grupos sólo de lectura) y administración (parámetros, montos, cupos, desbloqueos y correcciones con motivo). Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en las reglas reservadas (cancelar una acreditación; asignar la persona instructora y confirmar un grupo)."
+      "recomendacion": "Misma reunión con el SIA. Los perfiles: revisión y cotejo documental (la misma persona hace las dos cosas, decisión 2026-10-17; arma los grupos, 23/10), instructor, capacitación (área de Instructores y Capacitación: asigna o cambia la persona instructora de cada grupo y lo confirma; ajustes del equipo, 25/10/2026), emisión, consulta, directivo (P201, 26/10/2026: cancela acreditaciones con el instructor, consulta trámites y ve los grupos sólo de lectura) y administración (parámetros, montos, cupos, desbloqueos y correcciones con motivo). Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en las reglas reservadas (cancelar una acreditación; asignar la persona instructora y confirmar un grupo)."
     },
     {
       "id": "P28",
@@ -301,7 +301,7 @@
       "bloquea": "datos reales",
       "desde": "2026-10-16",
       "titulo": "Referencias para llegar al Vivero Nezahualcóyotl",
-      "recomendacion": "Falta sólo confirmar las referencias para llegar: puerta de acceso al público, transporte y área donde se atiende. Se agregan al parámetro sede_direccion en lugar de su marca «[pendiente: referencias para llegar …]»; mientras, «Dónde es» dice «Pendiente: referencias para llegar (puerta de acceso y transporte)». Ya confirmado por Liber el 23/10/2026: la dirección escrita, «Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco», en sede_direccion (se muestra con la cita, el curso y la entrega), y la ubicación de su enlace de Google Maps (https://maps.app.goo.gl/j9izbz3PHUuXz9VL6; 19.2893657, -99.075447), en el parámetro sede_mapa. «Mis trámites» muestra un mapa de Google dentro de la página, en el bloque «Dónde es», una sola vez, cuando la persona tiene cita de cotejo, curso o credencial por recoger, con el enlace «Abrir en Google Maps» y la línea «El mapa lo muestra Google»; la política de contenido de esa página permite sólo el marco de Google (frame-src). Falta también ver en un teléfono real, con red, que el mapa de Google carga (en las pruebas se sustituye por una página mínima).",
+      "recomendacion": "Falta sólo confirmar las referencias para llegar: puerta de acceso al público, transporte y área donde se atiende. Se agregan al parámetro sede_direccion en lugar de su marca «[pendiente: referencias para llegar …]»; mientras, «Dónde es» dice «Pendiente: referencias para llegar (puerta de acceso y transporte)». Ya confirmado por Liber el 23/10/2026: la dirección escrita, «Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco», en sede_direccion (se muestra con la cita, el curso y la entrega), y la ubicación de su enlace de Google Maps (https://maps.app.goo.gl/j9izbz3PHUuXz9VL6; 19.2893657, -99.075447), en el parámetro sede_mapa. «Mis trámites» muestra un mapa de Google dentro de la página, en el bloque «Dónde es», una sola vez, cuando la persona tiene cita de cotejo documental, curso o credencial por recoger, con el enlace «Abrir en Google Maps» y la línea «El mapa lo muestra Google»; la política de contenido de esa página permite sólo el marco de Google (frame-src). Falta también ver en un teléfono real, con red, que el mapa de Google carga (en las pruebas se sustituye por una página mínima).",
       "lineamientos": "Anteproyecto 0.5: Art. 6. La sede no se fija en el texto."
     },
     {
@@ -309,8 +309,8 @@
       "grupo": "direccion",
       "bloquea": "datos reales",
       "desde": "2026-10-16",
-      "titulo": "Duración y cupo de las citas de cotejo (el horario ya está: 9:30 a 14:30)",
-      "recomendacion": "Preguntar qué días y en qué horario se atienden citas, cuánto dura cada una y cuántas personas caben por franja (por ejemplo, de lunes a viernes, de 9:00 a 14:00, en bloques de 30 minutos). Con eso la revisión sólo ofrece horas dentro de las ventanas, avisa si una franja ya está llena y puede proponer la primera libre (se liga a P64). Desde el 2026-10-17 (Liber) la hora de la cita se elige de una lista cerrada de 24 horas, sin texto libre; mientras el área define los horarios, la lista de prueba va de 09:00 a 14:00 cada 30 minutos (revisión y cotejo). Preguntar al área: días de atención, horarios de citas y cuántas citas caben en cada uno. Sesión de trabajo del 23/10/2026: las citas de cotejo son de 9:30 a 14:30, de lunes a viernes; la lista de horas del sistema va de 9:30 a 14:30. Falta cuánto dura cada cita y cuántas caben por franja. En el sistema (23/10/2026): la lista de horas de la revisión y del cotejo va de 09:30 a 14:30, la fecha de la cita no acepta sábados ni domingos y la base rechaza otra hora u otro día (parámetros cita_hora_desde y cita_hora_hasta).",
+      "titulo": "Duración y cupo de las citas de cotejo documental (el horario ya está: 9:30 a 14:30)",
+      "recomendacion": "Preguntar qué días y en qué horario se atienden citas, cuánto dura cada una y cuántas personas caben por franja (por ejemplo, de lunes a viernes, de 9:00 a 14:00, en bloques de 30 minutos). Con eso la revisión sólo ofrece horas dentro de las ventanas, avisa si una franja ya está llena y puede proponer la primera libre (se liga a P64). Desde el 2026-10-17 (Liber) la hora de la cita se elige de una lista cerrada de 24 horas, sin texto libre; mientras el área define los horarios, la lista de prueba va de 09:00 a 14:00 cada 30 minutos (revisión y cotejo documental). Preguntar al área: días de atención, horarios de citas y cuántas citas caben en cada uno. Sesión de trabajo del 23/10/2026: las citas de cotejo documental son de 9:30 a 14:30, de lunes a viernes; la lista de horas del sistema va de 9:30 a 14:30. Falta cuánto dura cada cita y cuántas caben por franja. En el sistema (23/10/2026): la lista de horas de la revisión y del cotejo documental va de 09:30 a 14:30, la fecha de la cita no acepta sábados ni domingos y la base rechaza otra hora u otro día (parámetros cita_hora_desde y cita_hora_hasta).",
       "lineamientos": "Anteproyecto 0.5: Art. 6. La sede no se fija en el texto."
     },
     {
@@ -351,7 +351,7 @@
       "grupo": "direccion",
       "bloquea": "etapa 3",
       "desde": "2026-10-17",
-      "titulo": "Aviso a la Dirección cuando en el cotejo no es la persona, y cómo se aclara",
+      "titulo": "Aviso a la Dirección cuando en el cotejo documental no es la persona, y cómo se aclara",
       "recomendacion": "Cuando el personal marca «No es la persona» la cuenta queda bloqueada (apd.solicitante.bloqueo_motivo = identidad) y la nota queda en la bitácora de la cita. Ya construido: el aviso de cuenta bloqueada al entrar y el bloqueo, que sólo pone o quita la Secretaría con motivo en la bitácora. Falta decidir a quién de la Dirección le llega el aviso (D1) y por qué medio (recomendación: correo institucional a una cuenta de la Dirección, con folio y nota), y cómo se aclara el caso antes de levantar el bloqueo.",
       "lineamientos": "Anteproyecto 0.5: Art. 34. Incorporado: bloqueo y vista."
     },
@@ -361,7 +361,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-10-17",
       "titulo": "Tarea nocturna que cierra las citas en pausa no retomadas",
-      "recomendacion": "La pausa del cotejo sólo dura el día de la cita. apd.cerrar_pausas_vencidas() regresa con observaciones las que no se retomaron; hay que programarla cada noche (cron del servidor o pg_cron) con la cuenta del servicio. Pedirlo al SIA junto con el despliegue."
+      "recomendacion": "La pausa del cotejo documental sólo dura el día de la cita. apd.cerrar_pausas_vencidas() regresa con observaciones las que no se retomaron; hay que programarla cada noche (cron del servidor o pg_cron) con la cuenta del servicio. Pedirlo al SIA junto con el despliegue."
     },
     {
       "id": "P83",
@@ -412,7 +412,7 @@
       "bloquea": "etapa 2",
       "desde": "2026-10-17",
       "titulo": "Cómo se actualiza una fotografía ya confirmada (renovación, cambio de aspecto)",
-      "recomendacion": "Ya confirmada, la persona no la cambia y en la cita no se toma otra (decisión 2026-10-17); pero debe verse clara para el pase de lista del examen. Recomendación: al iniciar una renovación la persona puede cargar una fotografía nueva, que se vuelve a confirmar contra la identificación en la cita de cotejo. La base conserva la carga por el personal (origen cotejo) por si se prefiere que la tome la Secretaría. Liber lo dejó pendiente (2026-10-17); no detiene grupos ni asistencia. Los lineamientos (Anexo 1 del anteproyecto) suponen que en la renovación se puede cargar una fotografía nueva; si se decide otra cosa, corregir el anexo.",
+      "recomendacion": "Ya confirmada, la persona no la cambia y en la cita no se toma otra (decisión 2026-10-17); pero debe verse clara para el pase de lista del examen. Recomendación: al iniciar una renovación la persona puede cargar una fotografía nueva, que se vuelve a confirmar contra la identificación en la cita de cotejo documental. La base conserva la carga por el personal (origen cotejo documental) por si se prefiere que la tome la Secretaría. Liber lo dejó pendiente (2026-10-17); no detiene grupos ni asistencia. Los lineamientos (Anexo 1 del anteproyecto) suponen que en la renovación se puede cargar una fotografía nueva; si se decide otra cosa, corregir el anexo.",
       "lineamientos": "Anteproyecto 0.5: Anexo 1, fila 1. El anexo supone que sí se actualiza."
     },
     {
@@ -864,7 +864,7 @@
       "bloquea": "datos reales",
       "desde": "2026-10-23",
       "titulo": "Constancia de situación fiscal: cuándo se considera vigente",
-      "recomendacion": "Sesión de trabajo del 23/10/2026: la constancia debe estar vigente y de ella se usan nombre, régimen y domicilio fiscal para la factura (la nota también dice «monto»: confirmar a qué se refiere). La constancia del SAT no tiene vencimiento: hay que fijar cuántos días de antigüedad se aceptan desde su fecha de emisión. Recomendación: emitida en los 30 días naturales anteriores a la solicitud. Mientras (provisional, 23/10/2026): la ayuda de la solicitud dice que la constancia es de la persona solicitante, «emitida en el mes en curso», y que de ella se toman su nombre, su régimen y su domicilio fiscal para la factura; la base no guarda ningún número de días (el catálogo lo marca [pendiente P196]); la revisión y el cotejo se lo recuerdan al personal, marcado pendiente, y la observan con el motivo «está vencido». La factura se emite a nombre de la persona solicitante. Desde el 11/12/2026 la constancia es opcional: sólo la carga quien pide factura con sus datos fiscales; la vigencia aplica sólo a quien la presenta."
+      "recomendacion": "Sesión de trabajo del 23/10/2026: la constancia debe estar vigente y de ella se usan nombre, régimen y domicilio fiscal para la factura (la nota también dice «monto»: confirmar a qué se refiere). La constancia del SAT no tiene vencimiento: hay que fijar cuántos días de antigüedad se aceptan desde su fecha de emisión. Recomendación: emitida en los 30 días naturales anteriores a la solicitud. Mientras (provisional, 23/10/2026): la ayuda de la solicitud dice que la constancia es de la persona solicitante, «emitida en el mes en curso», y que de ella se toman su nombre, su régimen y su domicilio fiscal para la factura; la base no guarda ningún número de días (el catálogo lo marca [pendiente P196]); la revisión y el cotejo documental se lo recuerdan al personal, marcado pendiente, y la observan con el motivo «está vencido». La factura se emite a nombre de la persona solicitante. Desde el 11/12/2026 la constancia es opcional: sólo la carga quien pide factura con sus datos fiscales; la vigencia aplica sólo a quien la presenta."
     },
     {
       "id": "P197",
@@ -881,7 +881,7 @@
       "bloquea": "no",
       "desde": "2026-10-24",
       "titulo": "Siguiente pantalla del personal que pasa a paso a paso",
-      "recomendacion": "Ya están por pasos «Grupos», «Revisar una solicitud», «Cita de cotejo» y «Crea tu cuenta», y la asistencia avanza día por día hasta el pase de lista del día 5. Opciones: (a) «Aplicar el examen» completo (pase de lista, abrir el examen, seguir el avance, cerrar y ver resultados); (b) «Entregar la credencial» (hecha el 13/12/2026, P203); (c) «Corregir documentos» y «Reposición» de la persona. Recomendación: (a), porque es la pantalla que se usa el día de más presión, con el grupo completo en el salón.",
+      "recomendacion": "Ya están por pasos «Grupos», «Revisar una solicitud», «Cita de cotejo documental» y «Crea tu cuenta», y la asistencia avanza día por día hasta el pase de lista del día 5. Opciones: (a) «Aplicar el examen» completo (pase de lista, abrir el examen, seguir el avance, cerrar y ver resultados); (b) «Entregar la credencial» (hecha el 13/12/2026, P203); (c) «Corregir documentos» y «Reposición» de la persona. Recomendación: (a), porque es la pantalla que se usa el día de más presión, con el grupo completo en el salón.",
       "lineamientos": ""
     },
     {
@@ -916,8 +916,8 @@
       "grupo": "liber",
       "bloquea": "no",
       "desde": "2026-12-11",
-      "titulo": "Comprobar en el cotejo la adscripción de gobierno",
-      "recomendacion": "La adscripción la declara la persona en cada solicitud y nadie la comprueba; quien dice ser de una alcaldía o una dependencia entra al bloque de gobierno y a su grupo propio. Recomendación: en la cita de cotejo, si la solicitud dice gobierno, el personal la confirma con el gafete o una constancia laboral, y si no coincide la cambia a la que corresponda, con motivo en la bitácora. Las demás adscripciones sólo son estadística y no se comprueban.",
+      "titulo": "Comprobar en el cotejo documental la adscripción de gobierno",
+      "recomendacion": "La adscripción la declara la persona en cada solicitud y nadie la comprueba; quien dice ser de una alcaldía o una dependencia entra al bloque de gobierno y a su grupo propio. Recomendación: en la cita de cotejo documental, si la solicitud dice gobierno, el personal la confirma con el gafete o una constancia laboral, y si no coincide la cambia a la que corresponda, con motivo en la bitácora. Las demás adscripciones sólo son estadística y no se comprueban.",
       "lineamientos": "Art. de grupos en bloque (Cap. V): agregar que la Secretaría puede pedir el documento que acredite la relación laboral"
     },
     {
@@ -926,7 +926,7 @@
       "bloquea": "no",
       "desde": "2026-12-11",
       "titulo": "Cambio de trabajo después de enviar la solicitud",
-      "recomendacion": "Una vez enviada, la solicitud conserva la adscripción con que se envió (la base no deja cambiarla). Si la persona cambia de trabajo antes de su grupo, hoy no hay cómo corregirla. Recomendación: que sólo el personal la corrija, con motivo en la bitácora (por ejemplo, en el cotejo, junto con P215); la persona no la cambia después de enviar.",
+      "recomendacion": "Una vez enviada, la solicitud conserva la adscripción con que se envió (la base no deja cambiarla). Si la persona cambia de trabajo antes de su grupo, hoy no hay cómo corregirla. Recomendación: que sólo el personal la corrija, con motivo en la bitácora (por ejemplo, en el cotejo documental, junto con P215); la persona no la cambia después de enviar.",
       "lineamientos": ""
     },
     {
@@ -935,7 +935,7 @@
       "bloquea": "no",
       "desde": "2026-12-11",
       "titulo": "Validaciones deterministas de documentos al cargar (sin IA): faltan las de PDF, fechas y servidor",
-      "recomendacion": "Propuesta del 11/12/2026, a pedido de Liber, como primer paso del plan de validación con OCR e IA (fuera del repositorio: PLAN-VALIDACION-DOCUMENTOS-OCR-IA.md en los archivos del Proyecto). Reglas fijas en el código, sin IA ni nube: (1) al cargar, que el PDF abra, no tenga contraseña y traiga las páginas esperadas; (2) CURP de gob.mx: leer del texto del PDF la CURP y el nombre y avisar si no coinciden con la cuenta; (3) constancia de situación fiscal del SAT: leer RFC, nombre y fecha de emisión y avisar si no es del mes en curso (P196) o si el nombre no coincide; (4) comprobante de domicilio e identificación: la persona captura la fecha del recibo o la vigencia al cargar, la base revisa los tres meses o la vigencia y quien revisa sólo confirma que la fecha coincide; (5) un PDF escaneado sin texto se deja a la revisión normal. Son avisos, nunca bloqueos: la persona puede enviar de todos modos y el personal decide. Cubre «Está vencido» y «No coincide con el nombre de la cuenta»; no cubre legibilidad ni tipo de documento. Falta decidir dónde se lee el texto del PDF (en el navegador o en el servidor, con una librería que el SIA tendría que aceptar). Prueba del 11/12/2026 con 3 constancias CURP y 3 constancias de situación fiscal reales (no se guardan en el repositorio; las pruebas usarán copias ficticias con el mismo formato): las 6 traen texto. CURP de RENAPO: CURP, dígito verificador, nombre y fecha de emisión salieron en las 3; en el texto el valor va antes de su etiqueta, así que se busca por patrón, no por etiqueta. Constancia del SAT: RFC, CURP (concuerdan entre sí), nombre por partes, código postal, régimen, estatus en el padrón e idCIF salieron en las 3, y la fecha exacta viene en «Cadena Original Sello: ||AAAA/MM/DD»; dos eran de 2024 (habrían recibido el aviso) y una decía SUSPENDIDO (decide Finanzas si importa para la factura). La huella del generador (RENAPO: JasperReports/iText; SAT: Oracle XML Publisher) sirve como señal de «revisar con atención» si cambia, no como prueba de falsificación. Aprobado por Liber el 11/12/2026: (6) en el cotejo, prellenar los datos de la factura (nombre, RFC, régimen y código postal) con los de la constancia, para que el personal los confirme en lugar de copiarlos. Junto con esto, agregar la hora de apertura de la revisión (apd.revision.abierta_en) para medir el tiempo de revisión. Hecho en la versión de prueba el 11/12/2026 (rama pendiente-validacion-determinista, a pedido de Liber: «eso podemos ya incorporarlo al menos para CURP y constancia»): (2), (3) y (6). La lectura corre en el navegador con el pdf.js que ya usa el visor (sitio/app/lector-documentos.js), sin dependencias nuevas: la persona ve un aviso al cargar, que nunca bloquea; quien revisa ve en «Revisar» un recuadro con lo leído y «la decisión es de quien revisa»; en el cotejo el RFC y el nombre de la factura llegaban llenos, con régimen y código postal a la vista (desde el 13/12/2026, bloque 2 de facturación, la factura se lee de su XML y el punto (6) queda sustituido: el RFC de la constancia sólo se compara con el del XML y avisa si no coincide). Pruebas: herramientas/probar-lector.mjs con documentos ficticios del mismo formato (herramientas/documentos-lectura.py). Sigue pendiente: (1), (4), la hora de apertura de la revisión y repetir la lectura en el servidor del SIA (el aviso del navegador se puede saltar; el SIA tendría que aceptar la librería). Siguientes que valen la pena: el XML de la factura en el cotejo (folio fiscal, RFC y total contra el monto), la cédula profesional electrónica (hacen falta muestras) y el comprobante de domicilio sólo cuando es el PDF descargado; no valen sin IA la identificación, el currículum ni los comprobantes de experiencia.",
+      "recomendacion": "Propuesta del 11/12/2026, a pedido de Liber, como primer paso del plan de validación con OCR e IA (fuera del repositorio: PLAN-VALIDACION-DOCUMENTOS-OCR-IA.md en los archivos del Proyecto). Reglas fijas en el código, sin IA ni nube: (1) al cargar, que el PDF abra, no tenga contraseña y traiga las páginas esperadas; (2) CURP de gob.mx: leer del texto del PDF la CURP y el nombre y avisar si no coinciden con la cuenta; (3) constancia de situación fiscal del SAT: leer RFC, nombre y fecha de emisión y avisar si no es del mes en curso (P196) o si el nombre no coincide; (4) comprobante de domicilio e identificación: la persona captura la fecha del recibo o la vigencia al cargar, la base revisa los tres meses o la vigencia y quien revisa sólo confirma que la fecha coincide; (5) un PDF escaneado sin texto se deja a la revisión normal. Son avisos, nunca bloqueos: la persona puede enviar de todos modos y el personal decide. Cubre «Está vencido» y «No coincide con el nombre de la cuenta»; no cubre legibilidad ni tipo de documento. Falta decidir dónde se lee el texto del PDF (en el navegador o en el servidor, con una librería que el SIA tendría que aceptar). Prueba del 11/12/2026 con 3 constancias CURP y 3 constancias de situación fiscal reales (no se guardan en el repositorio; las pruebas usarán copias ficticias con el mismo formato): las 6 traen texto. CURP de RENAPO: CURP, dígito verificador, nombre y fecha de emisión salieron en las 3; en el texto el valor va antes de su etiqueta, así que se busca por patrón, no por etiqueta. Constancia del SAT: RFC, CURP (concuerdan entre sí), nombre por partes, código postal, régimen, estatus en el padrón e idCIF salieron en las 3, y la fecha exacta viene en «Cadena Original Sello: ||AAAA/MM/DD»; dos eran de 2024 (habrían recibido el aviso) y una decía SUSPENDIDO (decide Finanzas si importa para la factura). La huella del generador (RENAPO: JasperReports/iText; SAT: Oracle XML Publisher) sirve como señal de «revisar con atención» si cambia, no como prueba de falsificación. Aprobado por Liber el 11/12/2026: (6) en el cotejo documental, prellenar los datos de la factura (nombre, RFC, régimen y código postal) con los de la constancia, para que el personal los confirme en lugar de copiarlos. Junto con esto, agregar la hora de apertura de la revisión (apd.revision.abierta_en) para medir el tiempo de revisión. Hecho en la versión de prueba el 11/12/2026 (rama pendiente-validacion-determinista, a pedido de Liber: «eso podemos ya incorporarlo al menos para CURP y constancia»): (2), (3) y (6). La lectura corre en el navegador con el pdf.js que ya usa el visor (sitio/app/lector-documentos.js), sin dependencias nuevas: la persona ve un aviso al cargar, que nunca bloquea; quien revisa ve en «Revisar» un recuadro con lo leído y «la decisión es de quien revisa»; en el cotejo documental el RFC y el nombre de la factura llegaban llenos, con régimen y código postal a la vista (desde el 13/12/2026, bloque 2 de facturación, la factura se lee de su XML y el punto (6) queda sustituido: el RFC de la constancia sólo se compara con el del XML y avisa si no coincide). Pruebas: herramientas/probar-lector.mjs con documentos ficticios del mismo formato (herramientas/documentos-lectura.py). Sigue pendiente: (1), (4), la hora de apertura de la revisión y repetir la lectura en el servidor del SIA (el aviso del navegador se puede saltar; el SIA tendría que aceptar la librería). Siguientes que valen la pena: el XML de la factura en el cotejo documental (folio fiscal, RFC y total contra el monto), la cédula profesional electrónica (hacen falta muestras) y el comprobante de domicilio sólo cuando es el PDF descargado; no valen sin IA la identificación, el currículum ni los comprobantes de experiencia.",
       "lineamientos": ""
     },
     {
@@ -944,7 +944,7 @@
       "bloquea": "datos reales",
       "desde": "2026-12-13",
       "titulo": "Operar en el Vivero con internet intermitente o lento, o sin luz, sin perder datos ni quedar inutilizado",
-      "recomendacion": "Pedido de Liber (13/12/2026): en el Vivero la señal es muy intermitente y ahí ocurren el cotejo, el curso, la asistencia, el pase de lista, el examen y la entrega. Análisis completo fuera del repositorio: PLAN-OPERACION-SIN-INTERNET-NI-LUZ.md en los archivos del Proyecto. Hoy sólo el examen resiste un corte (guarda cada respuesta en la computadora, la envía al volver y detiene el reloj hasta 30 minutos, P214); la asistencia, el pase de lista y el cotejo conservan lo marcado sólo mientras la página siga abierta, sin red no se generan códigos de examen ni se emite la credencial, y el cotejo no abre los PDF de la persona. Contradice la decisión SIA 8 (14/10/2026, «siempre con conexión»): si se aprueba, cambiarla a «sí, sólo las pantallas del personal en sede» y avisar al SIA. Recomendación por prioridades. (1) Antes del primer grupo real, sin código: medir la señal en oficina, aula y salón con chips de dos o tres compañías; enrutador con dos chips de compañías distintas y antena exterior, o internet satelital si ninguna sirve; no-break para el enrutador, laptops cargadas y baterías externas; en la visita al salón (P75), comprobar si las computadoras restauran el equipo al reiniciar o si Safe Exam Browser borra los datos del navegador (si lo hacen, un corte de luz sí borra lo no enviado del examen) y si hay no-break; protocolo de contingencia en papel (lista del día con fotos, lista de cotejo, bitácora de incidencias) con captura posterior; y que la Dirección fije qué pasa con un examen interrumpido más de 30 minutos (P89) y con la credencial que no se emite el mismo día (P10). (2) En la versión de prueba, con visto bueno de Liber: guardado local con cola de envío en asistencia, pase de lista y cotejo, como el examen, con aviso permanente y contador de lo pendiente; cada envío con identificador único (reenviar no duplica) y con la hora real del hecho; lo que la base rechace al reenviar queda a la vista con su motivo, no se descarta; aviso de red lenta; imprimir la lista del día y la de cotejo; captura posterior desde papel, marcada como tal. (3) Al pasar al SIA: aplicación instalable sólo para las pantallas del personal (service worker y cola en IndexedDB con el sello de los datos que pide la guía del SIA), sólo los datos personales del día y en equipos institucionales (mencionarlo en el aviso de privacidad, P31), sesión más larga para el personal en sede y el examen de localStorage a IndexedDB. No se recomiendan un servidor local en el Vivero ni empezar el examen sin conexión (las preguntas quedarían en equipos públicos). Liber lo deja para después (12/12/2026): no se trabaja hasta que lo retome. Cuando lo retome, falta que decida el alcance (recomendado: prioridades 1 y 2) y el cambio de la decisión SIA 8.",
+      "recomendacion": "Pedido de Liber (13/12/2026): en el Vivero la señal es muy intermitente y ahí ocurren el cotejo documental, el curso, la asistencia, el pase de lista, el examen y la entrega. Análisis completo fuera del repositorio: PLAN-OPERACION-SIN-INTERNET-NI-LUZ.md en los archivos del Proyecto. Hoy sólo el examen resiste un corte (guarda cada respuesta en la computadora, la envía al volver y detiene el reloj hasta 30 minutos, P214); la asistencia, el pase de lista y el cotejo documental conservan lo marcado sólo mientras la página siga abierta, sin red no se generan códigos de examen ni se emite la credencial, y el cotejo documental no abre los PDF de la persona. Contradice la decisión SIA 8 (14/10/2026, «siempre con conexión»): si se aprueba, cambiarla a «sí, sólo las pantallas del personal en sede» y avisar al SIA. Recomendación por prioridades. (1) Antes del primer grupo real, sin código: medir la señal en oficina, aula y salón con chips de dos o tres compañías; enrutador con dos chips de compañías distintas y antena exterior, o internet satelital si ninguna sirve; no-break para el enrutador, laptops cargadas y baterías externas; en la visita al salón (P75), comprobar si las computadoras restauran el equipo al reiniciar o si Safe Exam Browser borra los datos del navegador (si lo hacen, un corte de luz sí borra lo no enviado del examen) y si hay no-break; protocolo de contingencia en papel (lista del día con fotos, lista de cotejo documental, bitácora de incidencias) con captura posterior; y que la Dirección fije qué pasa con un examen interrumpido más de 30 minutos (P89) y con la credencial que no se emite el mismo día (P10). (2) En la versión de prueba, con visto bueno de Liber: guardado local con cola de envío en asistencia, pase de lista y cotejo documental, como el examen, con aviso permanente y contador de lo pendiente; cada envío con identificador único (reenviar no duplica) y con la hora real del hecho; lo que la base rechace al reenviar queda a la vista con su motivo, no se descarta; aviso de red lenta; imprimir la lista del día y la de cotejo documental; captura posterior desde papel, marcada como tal. (3) Al pasar al SIA: aplicación instalable sólo para las pantallas del personal (service worker y cola en IndexedDB con el sello de los datos que pide la guía del SIA), sólo los datos personales del día y en equipos institucionales (mencionarlo en el aviso de privacidad, P31), sesión más larga para el personal en sede y el examen de localStorage a IndexedDB. No se recomiendan un servidor local en el Vivero ni empezar el examen sin conexión (las preguntas quedarían en equipos públicos). Liber lo deja para después (12/12/2026): no se trabaja hasta que lo retome. Cuando lo retome, falta que decida el alcance (recomendado: prioridades 1 y 2) y el cambio de la decisión SIA 8.",
       "lineamientos": ""
     },
     {
@@ -985,7 +985,7 @@
       "grupo": "direccion",
       "bloquea": "no",
       "desde": "2026-12-13",
-      "titulo": "Lineamientos: quitar la CURP como documento, las copias impresas del cotejo y repetir identificación y domicilio en dictaminador",
+      "titulo": "Lineamientos: quitar la CURP como documento, las copias impresas del cotejo documental y repetir identificación y domicilio en dictaminador",
       "recomendacion": "La plataforma ya lo aplica (decisiones de Liber del 13/12/2026, fichas). Falta llevarlo al anteproyecto: Anexo 1 sin la CURP como documento (basta la de la cuenta, LNETB art. 65) y con identificación y comprobante de domicilio de dictaminador nueva como «sólo si cambiaron o ya no están vigentes»; art. 33, fracc. II: «los originales de los documentos que cargó en la Plataforma», sin la copia impresa para el expediente."
     },
     {
@@ -1009,7 +1009,7 @@
       "grupo": "direccion",
       "bloquea": "no",
       "desde": "2026-12-15",
-      "titulo": "Confirmar con el área si en la cita de cotejo bastan los originales o también se piden copias",
+      "titulo": "Confirmar con el área si en la cita de cotejo documental bastan los originales o también se piden copias",
       "recomendacion": "Liber (15/12/2026): hay que preguntarlo. Hoy la plataforma y el anteproyecto dicen «sólo los originales, sin copias» (decisión del 13/12/2026, PR #51, ver P224), en el acuse y los avisos de la cita. Si el área necesita copias para el expediente, cambian esos textos, la lista de lo que se lleva a la cita y el art. 33, fracc. II del anteproyecto."
     }
   ],
@@ -1021,7 +1021,7 @@
     },
     {
       "titulo": "Expediente físico",
-      "como": "Uno por CURP, abierto en el primer cotejo y compartido por todos sus trámites",
+      "como": "Uno por CURP, abierto en el primer cotejo documental y compartido por todos sus trámites",
       "fecha": "2026-10-14"
     },
     {
@@ -1056,7 +1056,7 @@
     },
     {
       "titulo": "Fotografía de la persona",
-      "como": "Obligatoria al crear la cuenta; el personal la confirma en el cotejo contra la identificación (desde el 2026-10-17 en la cita no se toma otra); sin ella no se envía la solicitud ni se concluye el cotejo. Tiene que verse clara: quien aplica el examen la usa para confirmar la identidad y la asistencia.",
+      "como": "Obligatoria al crear la cuenta; el personal la confirma en el cotejo documental contra la identificación (desde el 2026-10-17 en la cita no se toma otra); sin ella no se envía la solicitud ni se concluye el cotejo documental. Tiene que verse clara: quien aplica el examen la usa para confirmar la identidad y la asistencia.",
       "fecha": "2026-10-14"
     },
     {
@@ -1334,7 +1334,7 @@
     {
       "id": "P48",
       "titulo": "¿La credencial se imprime en el lugar de entrega? (P48)",
-      "como": "Se unió a P10 (entrega el mismo día del examen), 2026-10-17. La foto de la credencial se toma el día del examen; en el cotejo no se toma ninguna.",
+      "como": "Se unió a P10 (entrega el mismo día del examen), 2026-10-17. La foto de la credencial se toma el día del examen; en el cotejo documental no se toma ninguna.",
       "fecha": "2026-10-17"
     },
     {
@@ -1346,7 +1346,7 @@
     {
       "id": "P14",
       "titulo": "Titularidad al activar una cuenta del registro de Kobo: ¿basta CURP coherente con nombre y fecha, más el nombre del registro? (P14)",
-      "como": "Decidido por Liber (2026-10-18): la CURP debe coincidir con el registro y el nombre se compara sin acentos, admitiendo una letra distinta; la identidad se confirma en el cotejo. Falta aplicarlo en «Crea tu cuenta» y en la base.",
+      "como": "Decidido por Liber (2026-10-18): la CURP debe coincidir con el registro y el nombre se compara sin acentos, admitiendo una letra distinta; la identidad se confirma en el cotejo documental. Falta aplicarlo en «Crea tu cuenta» y en la base.",
       "fecha": "2026-10-18"
     },
     {
@@ -1357,7 +1357,7 @@
     },
     {
       "id": "P123",
-      "titulo": "¿La cuenta de inasistencias a la cita de cotejo se reinicia cuando la solicitud se vuelve a validar? (P123)",
+      "titulo": "¿La cuenta de inasistencias a la cita de cotejo documental se reinicia cuando la solicitud se vuelve a validar? (P123)",
       "como": "Decidido por Liber (2026-10-18): se cuentan todas las inasistencias de la solicitud; a la segunda se cierra, aunque se haya vuelto a validar. Así funcionan ya la base y la pantalla.",
       "fecha": "2026-10-18"
     },
@@ -1670,7 +1670,7 @@
     {
       "id": "P92",
       "titulo": "Quién arma y programa los grupos (preguntar al Vivero Nezahualcóyotl) (P92)",
-      "como": "Revisión con el equipo (25/10/2026): la persona responsable del cotejo arma y programa los grupos (sesión del 23/10) y el área de Instructores y Capacitación, con su perfil «Capacitación», asigna la persona instructora y confirma el grupo.",
+      "como": "Revisión con el equipo (25/10/2026): la persona responsable del cotejo documental arma y programa los grupos (sesión del 23/10) y el área de Instructores y Capacitación, con su perfil «Capacitación», asigna la persona instructora y confirma el grupo.",
       "fecha": "2026-10-25"
     },
     {
@@ -1729,14 +1729,14 @@
     },
     {
       "id": "P205",
-      "titulo": "Cita de cotejo: ¿hasta cuántos meses después se puede dar? (P205)",
+      "titulo": "Cita de cotejo documental: ¿hasta cuántos meses después se puede dar? (P205)",
       "como": "Decisión de Liber del 26/10/2026: (a) dentro de los 20 días hábiles siguientes a la validación, como dicen los lineamientos. Parámetro dias_habiles_cita = 20 (editable, el cambio queda en la bitácora); al validar y al dar una cita nueva, del siguiente día hábil al último del plazo, sin sábados ni domingos (la base: cita_fuera_de_plazo; el calendario y su ayuda dicen el rango). Se quitó el límite de 6 meses (meses_adelanto_cita).",
       "fecha": "2026-10-26"
     },
     {
       "id": "P206",
-      "titulo": "Oportunidades para corregir: ¿cuenta el cotejo que regresa con observaciones? (P206)",
-      "como": "Decisión de Liber del 26/10/2026: el cotejo que regresa con observaciones no gasta una oportunidad de corrección, como está construido (sólo cuentan las revisiones en línea, apd.correcciones_usadas; «Mis trámites» dice que lo del cotejo no cuenta).",
+      "titulo": "Oportunidades para corregir: ¿cuenta el cotejo documental que regresa con observaciones? (P206)",
+      "como": "Decisión de Liber del 26/10/2026: el cotejo documental que regresa con observaciones no gasta una oportunidad de corrección, como está construido (sólo cuentan las revisiones en línea, apd.correcciones_usadas; «Mis trámites» dice que lo del cotejo documental no cuenta).",
       "fecha": "2026-10-26"
     },
     {
@@ -1752,7 +1752,7 @@
     },
     {
       "titulo": "Constancia de situación fiscal opcional; factura siempre",
-      "como": "Decisión de Liber del 11/12/2026, tras la entrevista con facturación: en la solicitud la persona dice si quiere factura con sus datos fiscales (carga su constancia) o a público en general (sin constancia). La base lo guarda en apd.solicitud.factura_con_datos, lo exige al enviar (sin_respuesta_factura), pide la constancia sólo en el primer caso (requisito.condicion) y, a público en general, sólo acepta el RFC genérico XAXX010101000. El cotejo lo prellena y lo dice. La revisión y el cotejo de la constancia ya sólo ocurrían si estaba cargada.",
+      "como": "Decisión de Liber del 11/12/2026, tras la entrevista con facturación: en la solicitud la persona dice si quiere factura con sus datos fiscales (carga su constancia) o a público en general (sin constancia). La base lo guarda en apd.solicitud.factura_con_datos, lo exige al enviar (sin_respuesta_factura), pide la constancia sólo en el primer caso (requisito.condicion) y, a público en general, sólo acepta el RFC genérico XAXX010101000. El cotejo documental lo prellena y lo dice. La revisión y el cotejo documental de la constancia ya sólo ocurrían si estaba cargada.",
       "fecha": "2026-12-13"
     },
     {
@@ -1764,7 +1764,7 @@
     {
       "id": "P171",
       "titulo": "Hallazgo del estándar: la caja de hojas del visor tiene nombre (aria-label) y no tiene rol",
-      "como": "El estándar 1.8.0 le pone rol a la caja de hojas del visor. Se quitó el rodeo de app/apd.js en el bloque 8 (121, 13/12/2026); axe sigue sin marcarlo en el cotejo ni en «Revisar».",
+      "como": "El estándar 1.8.0 le pone rol a la caja de hojas del visor. Se quitó el rodeo de app/apd.js en el bloque 8 (121, 13/12/2026); axe sigue sin marcarlo en el cotejo documental ni en «Revisar».",
       "fecha": "2026-12-13"
     },
     {
@@ -1776,7 +1776,7 @@
     {
       "id": "P223",
       "titulo": "La solicitud pedía el documento de la CURP, que ya está en la cuenta",
-      "como": "Liber lo vio al crear su cuenta e iniciar poda (13/12/2026) y pidió revisar toda la plataforma para no pedir nada dos veces. La Ley Nacional para Eliminar Trámites Burocráticos (art. 65) dice que basta con los 18 caracteres de la CURP: se quitó el requisito de los cuatro cursos, de la revisión, del cotejo, de la corrección del mismo día y de la lectura automática (queda la de la constancia). La solicitud nueva propone los estudios de la anterior. Quedan para decidir (fichas del 13/12): copias impresas en la cita de cotejo e identificación y domicilio de poda en dictaminador. Falta quitar la CURP del Anexo 1 de los lineamientos.",
+      "como": "Liber lo vio al crear su cuenta e iniciar poda (13/12/2026) y pidió revisar toda la plataforma para no pedir nada dos veces. La Ley Nacional para Eliminar Trámites Burocráticos (art. 65) dice que basta con los 18 caracteres de la CURP: se quitó el requisito de los cuatro cursos, de la revisión, del cotejo documental, de la corrección del mismo día y de la lectura automática (queda la de la constancia). La solicitud nueva propone los estudios de la anterior. Quedan para decidir (fichas del 13/12): copias impresas en la cita de cotejo documental e identificación y domicilio de poda en dictaminador. Falta quitar la CURP del Anexo 1 de los lineamientos.",
       "fecha": "2026-12-13"
     }
   ],

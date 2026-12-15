@@ -2715,7 +2715,9 @@ sólo mostraba la lista de las que faltan.
   (`04-apd-catalogos.sql`). «Cotejo de documentos» pasa a «cotejo documental» (sin repetir «documentos»).
 - No cambian las claves internas (`cotejo.html`, `config-cotejo.js`, `revision_cotejo`, `cotejo_pausa`, momento y sección
   `cotejo`, `inasistencias_cotejo_maximas`), los `data-uso`, los comentarios ni el verbo «cotejar».
-- `docs/AVISOS-POR-CORREO.md` (S5, sección 3 y T2) y `docs/DECISIONES.md` al día; `datos/ficticios.json`,
+- Documentación viva al día: `docs/AVISOS-POR-CORREO.md` (S5, sección 3 y T2), `docs/DECISIONES.md`, `docs/pendientes.json`
+  (32 textos; `PENDIENTES.md` y el tablero regenerados), `LEEME.md`, `docs/ETAPA-1-PANTALLAS.md`, `docs/ETAPA-2-PANTALLAS.md`,
+  `docs/REGLAS.md` y `docs/DECISIONES-SIA.md`. La bitácora, las auditorías y las decisiones anteriores no se reescriben (registro); `datos/ficticios.json`,
   `datos/bitacora-ficticia.json` y `db/esquemas-formularios/` regenerados.
 - Pruebas: las que buscaban el texto anterior se pusieron al día (mapa de la sede, menú por perfil, B4-05, pasos del
   cotejo, ajustes 25/10, recorrido y el cierre por segunda inasistencia en la base). Base 542/542; probar-sitio 3,227
