@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.104 | 15/12/26, 1:07 p.m. | Une #67: funciones y nombres de los perfiles del personal (bloque 149) |
 | 0.103 | 15/12/26, 12:16 p.m. | Merge pull request #69 from SedemaOficina/cotejo-documental |
 | 0.102 | 15/12/26, 11:35 a.m. | Pantalla «Catálogos» (#68) |
 | 0.101 | 15/12/26, 10:14 a.m. | Une #66: «Crea tu cuenta» sin barra ni contraseña; textos de la solicitud (bloque 146) |
