@@ -316,11 +316,21 @@
          documento, sólo lo que declaró la persona y ese documento debe mostrar, para no abrir «Datos de la persona» en
          cada paso. El comprobante de domicilio no tiene con qué compararse: el domicilio no se pide. */
       const contra = cotejarCon(k);
-      if (contra.length) $('[data-doc-archivo]', art).after(el('div', { class: 'cotejar-con', 'data-cotejar': '' }, [
-        el('span', { class: 'cotejar-etq', texto: 'Debe coincidir con lo que declaró:' }), ' ',
-        // No es una línea de datos del estándar (P134, cada dato entero): un nombre largo sí se parte, o desborda a 320 px
-        ...contra.flatMap(([etq, valor], i) => [i ? ' · ' : '', el('span', { class: 'cotejar-dato' }, [`${etq} `, el('strong', { class: etq === 'CURP' ? 'mono' : null, texto: valor })])])
-      ]));
+      /* «Qué revisar» (pedido de Liber del 15/12/2026): una sola caja por documento con lo que hay que comprobar. Lo que debe
+         coincidir con lo declarado va primero, con el valor en su propio renglón para que un nombre largo no se corte. */
+      const lista = $('[data-que-revisar] .que-revisar-lista', art);
+      if (lista && contra.length) {
+        lista.prepend(...contra.map(([etq, valor]) => el('li', { class: 'que-revisar-dato', 'data-cotejar': '' }, [
+          `${etq} igual al que declaró:`,
+          el('strong', { class: `que-revisar-valor${etq === 'CURP' ? ' mono' : ''}`, texto: valor })
+        ])));
+      }
+      const desde = $('[data-desde-tres-meses]', art);
+      if (desde) {
+        const [a, m, dd] = String(datos.fecha_corte).slice(0, 10).split('-').map(Number);
+        const f = new Date(Date.UTC(a, m - 4, dd));
+        desde.textContent = `${String(f.getUTCDate()).padStart(2, '0')}/${String(f.getUTCMonth() + 1).padStart(2, '0')}/${f.getUTCFullYear()}`;
+      }
       /* Lectura automática de la constancia (P217, app/lector-documentos.js): un apoyo junto al documento,
          nunca la decisión. En la prueba sólo del archivo que se cargó en este navegador (el PDF ficticio común no es de
          nadie); en la etapa 3 la API guarda la lectura al recibir el archivo. */

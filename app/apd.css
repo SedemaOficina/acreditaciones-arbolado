@@ -1515,3 +1515,19 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
 /* Versión de prueba: el botón fijo «Menú de pruebas» va abajo a la izquierda; la columna del menú termina arriba de él para
    que no tape la cuenta ni «Salir» (personal.js resta --reserva-abajo del alto de la columna) */
 body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9) + var(--e-6)); }
+
+/* «Qué revisar» por documento en «Revisar una solicitud» (pedido de Liber del 15/12/2026): una caja con lo que hay que
+   comprobar; lo que debe coincidir con lo declarado va primero y su valor en un renglón propio (un nombre largo ya no se
+   corta junto a la etiqueta). Sustituye la ayuda gris y la caja «Debe coincidir con lo que declaró». */
+.que-revisar { margin: 0; padding: var(--e-2) var(--e-3); border-inline-start: var(--b-2) solid var(--dorado); border-radius: var(--r-ctrl); background: var(--fondo); }
+.que-revisar-titulo { margin: 0 0 var(--e-1); font-weight: 700; }
+.que-revisar-lista { margin: 0; padding-inline-start: var(--e-5); list-style: disc; display: grid; gap: var(--e-1); }
+.que-revisar-valor { display: block; overflow-wrap: anywhere; }
+
+/* La persona arriba de los pasos: la fotografía arriba del nombre y más grande (pedido de Liber del 15/12/2026) */
+@media (min-width: 1280px) {
+  .area-trabajo .persona-lateral { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .persona-lateral .perfil-foto { width: calc(var(--e-11) * 1.25); border-width: var(--b-2); }
+  .persona-lateral .perfil-iniciales { font-size: var(--t-xl, 1.5rem); }
+}
+
