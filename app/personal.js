@@ -608,52 +608,191 @@
     return hoyL;
   }
 
-  /* Cabecera de sesión del personal. El perfil «instructor» sólo ve sus grupos (asistencia y examen); el de «capacitación»,
-     su inicio con los grupos que esperan persona instructora o confirmación (ajustes del equipo, 25/10/2026). */
+  /* Menú del personal por perfil (pintaSesion). El perfil «instructor» sólo ve sus grupos (asistencia y examen); el de
+     «capacitación», su inicio con los grupos que esperan persona instructora o confirmación (ajustes del equipo, 25/10/2026).
+     Menú lateral (decisiones de Liber del 14/12/2026, maqueta en maquetas/menu-lateral/): desde 1024 px, columna a la
+     izquierda con las secciones agrupadas por categoría, con icono, nombre completo y, donde hay trabajo, un globito con lo
+     pendiente; desde 1600 px abierta y empujando el contenido (se pliega a una barra de iconos y recuerda la elección); entre
+     1024 y 1599 px empieza plegada y se abre encima del contenido, que no se mueve. En Revisar, Cotejo, Factura y Entregar (tres columnas
+     desde 1280 px) empieza plegado. En teléfono y tableta, un renglón con el nombre y el botón «Menú», que despliega la
+     lista en la página, sin cubrir nada. Un perfil con una sola sección (facturación) no lleva columna. */
   // El perfil con que entra cada pantalla del personal cuando no se dice (perfilDePrueba de cada una); las demás, revisión y cotejo
   const PERFIL_DE_PANTALLA = { 'capacitacion.html': 'capacitacion', 'material-personal.html': 'capacitacion', 'configuracion.html': 'administracion',
     'asistencia.html': 'instructor', 'aplicar.html': 'instructor', 'facturacion.html': 'facturacion' };
+  // Categorías del menú, en el orden del trámite; cada sección por su clave (la «actual» de cada pantalla)
+  const CATEGORIAS_MENU = [
+    ['Trámites', ['revision', 'citas', 'ventanilla']],
+    ['Capacitación', ['grupos', 'capacitacion', 'material', 'asistencia', 'aplicar']],
+    ['Acreditaciones', ['acreditaciones']],
+    ['Facturación', ['facturacion']],
+    ['Administración', ['configuracion']]
+  ];
+  // Pantallas de trabajo sobre un trámite: el menú empieza plegado (decisión de Liber del 14/12/2026; más abajo, las que
+  // llevan su propia columna lateral)
+  const PANTALLAS_DE_TRABAJO = ['revisar.html', 'cotejo.html', 'factura.html', 'entregar.html'];
+  const CLAVE_MENU = 'apd.personal.menu';
+  // Iconos de trazo (24 × 24, del color del texto), uno por acción; decorativos: el nombre va siempre en texto
+  const ICONOS_MENU = {
+    revision: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/>',
+    citas: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
+    ventanilla: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    grupos: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21 19"/>',
+    capacitacion: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
+    material: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2"/><path d="M9 7h6"/>',
+    asistencia: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+    aplicar: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+    acreditaciones: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16a3 3 0 0 1 6 0M14 10h5M14 14h3"/>',
+    facturacion: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+    configuracion: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    salir: '<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    plegar: '<path d="m15 6-6 6 6 6"/>',
+    desplegar: '<path d="m9 6 6 6-6 6"/>'
+  };
+  function iconoMenu(clave) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.setAttribute('class', 'menu-icono');
+    svg.innerHTML = ICONOS_MENU[clave] || '';
+    return svg;
+  }
+  const leeMenu = () => { try { return JSON.parse(global.localStorage.getItem(CLAVE_MENU)) || {}; } catch (e) { return {}; } };
+  const guardaMenu = (cambio) => { try { global.localStorage.setItem(CLAVE_MENU, JSON.stringify({ ...leeMenu(), ...cambio })); } catch (e) { /* sin almacenamiento */ } };
+
+  /* Lo pendiente de cada sección, para el globito: sólo donde hay trabajo que atender, con las mismas cuentas que los
+     indicadores de «Revisión documental» y «Grupos por asignar y confirmar». [número, texto para el lector, urgente] */
+  function pendientesMenu(datos, perfil) {
+    const hoy = APD.hoy(datos);
+    const enviadas = porRevisar(datos);
+    const atrasadas = enviadas.filter((s) => espera(s.estado_desde, `${datos.fecha_corte}T20:00:00-06:00`).atrasada).length;
+    const porAtender = citas(datos).filter((c) => diaDe(c.en) === hoy && c.pendiente).length;
+    const enEsperaTotal = CURSOS.reduce((n, [t, m]) => n + enEspera(datos, t, m).length, 0);
+    const porConfirmar = grupos(datos).filter((x) => x.g.estado === 'en_integracion').length;
+    return {
+      revision: [enviadas.length, `por revisar${atrasadas ? `, ${APD.plural(atrasadas, 'atrasada', 'atrasadas')}` : ''}`, atrasadas > 0],
+      citas: [porAtender, 'por atender hoy', false],
+      grupos: [enEsperaTotal, 'en espera de grupo', false],
+      // El directivo ve los grupos sólo para consultar: sin globito
+      capacitacion: perfil === 'directivo' ? [0] : [porConfirmar, 'por asignar o confirmar', false]
+    };
+  }
+  function pintaPendientesMenu(contenedor, perfil) {
+    APD.cargar().then((datos) => {
+      const cuentas = pendientesMenu(datos, perfil);
+      contenedor.querySelectorAll('.menu-enlace[data-seccion]').forEach((a) => {
+        a.querySelector('.menu-cifra')?.remove();
+        const [n, texto, urgente] = cuentas[a.dataset.seccion] || [0];
+        const nombre = a.querySelector('.menu-nombre').textContent;
+        a.title = nombre;
+        if (!n) return;
+        a.title = `${nombre}: ${n} ${texto}`;
+        a.append(el('span', { class: `menu-cifra${urgente ? ' menu-cifra-urgente' : ''}` }, [document.createTextNode(String(n)), el('span', { class: 'solo-lector', texto: ` ${texto}` })]));
+      });
+    }).catch(() => { /* sin datos, el menú se queda sin globitos */ });
+  }
+
   function pintaSesion(contenedor, actual, perfilDado) {
     if (!contenedor) return;
     // Sin perfil dado, el de la prueba (?perfil=): así la administración no se vuelve «revisión y cotejo» al entrar a
     // «Revisión documental», «Citas de cotejo», «Grupos» o «Material de estudio» (revisión del menú, 14/12/2026)
     const perfil = perfilDado || perfilDePrueba();
-    const salir = el('a', { class: 'btn-enlace', href: 'index.html', texto: 'Salir' });
     const quien = quienEs(perfil);
     // Los enlaces conservan el perfil de la prueba, salvo cuando es el que la pantalla toma sin que se diga
     const conPerfil = (href) => (perfil === (PERFIL_DE_PANTALLA[href.split('?')[0]] || 'revision_cotejo') || /[?&]perfil=/.test(href)
       ? href : `${href}${href.includes('?') ? '&' : '?'}perfil=${perfil}`);
-    const enlace = (href, clave, texto) => el('a', { class: 'btn-enlace', href: conPerfil(href), 'aria-current': actual === clave ? 'page' : null, texto });
+    const seccion = (href, clave, texto) => ({ href: conPerfil(href), clave, texto });
     // «Acreditaciones» (consulta, cancelación y reposición; sesión de trabajo del 23/10/2026), con el perfil de la prueba
-    const acreditaciones = enlace('acreditaciones.html', 'acreditaciones', 'Acreditaciones');
-    const enlaces = perfil === 'instructor'
-      ? [enlace('asistencia.html', 'asistencia', 'Asistencia'), enlace('aplicar.html', 'aplicar', 'Aplicar el examen'), acreditaciones]
+    const acreditaciones = seccion('acreditaciones.html', 'acreditaciones', 'Acreditaciones');
+    const secciones = perfil === 'instructor'
+      ? [seccion('asistencia.html', 'asistencia', 'Asistencia'), seccion('aplicar.html', 'aplicar', 'Aplicar el examen'), acreditaciones]
       // Directivo (P201, 26/10/2026): «Acreditaciones», que es su inicio, y, para consultar (respuesta de Liber del
       // 26/10/2026), «Consultar un trámite» y los grupos (en la página de Capacitación, sólo de lectura)
-      : perfil === 'directivo' ? [acreditaciones, enlace('ventanilla.html?perfil=directivo', 'ventanilla', 'Consultar un trámite'),
-        enlace('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos'), enlace('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
+      : perfil === 'directivo' ? [acreditaciones, seccion('ventanilla.html?perfil=directivo', 'ventanilla', 'Consultar un trámite'),
+        seccion('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos'), seccion('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
       : perfil === 'capacitacion'
         // Material de estudio: lo suben Capacitación y administración (perfiles_material; decisión de Liber del 14/12/2026)
-        ? [enlace('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'), enlace('material-personal.html', 'material', 'Material de estudio'),
-          enlace('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
-      // Facturación (decisión D5 de Liber, 13/12/2026): sólo su bandeja
-      : perfil === 'facturacion' ? [enlace('facturacion.html', 'facturacion', 'Facturación')]
-        : [enlace('revision.html', 'revision', 'Revisión documental'), enlace('citas.html', 'citas', 'Citas de cotejo'), enlace('grupos.html', 'grupos', 'Grupos'),
-          acreditaciones,
-          // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
-          enlace('ventanilla.html', 'ventanilla', 'Consultar un trámite')]
-          // Administración: además asigna instructor y confirma grupos (perfiles_asignan_instructor) y lleva «Configuración»
-          // (bloque 3, 13/12/2026); revisión y cotejo no ve ninguna de las dos (revisión del menú, 14/12/2026)
-          // (en su menú, «Confirmar grupos» y «Material», más cortos, para que sus ocho enlaces quepan en la cabecera de
-          // computadora desde 1366 px; el nombre accesible del material sigue completo)
-          .concat(perfil === 'administracion' ? [enlace('capacitacion.html', 'capacitacion', 'Confirmar grupos'),
-            ((a) => { a.setAttribute('aria-label', 'Material de estudio'); return a; })(enlace('material-personal.html', 'material', 'Material')),
-            enlace('configuracion.html', 'configuracion', 'Configuración')] : []);
-    contenedor.replaceChildren(
-      // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
-      el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })]),
-      el('nav', { class: 'sesion-enlaces', 'aria-label': 'Secciones del personal' }, enlaces.concat([salir]))
-    );
+        ? [seccion('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'), seccion('material-personal.html', 'material', 'Material de estudio'),
+          seccion('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
+        // Facturación (decisión D5 de Liber, 13/12/2026): sólo su bandeja
+        : perfil === 'facturacion' ? [seccion('facturacion.html', 'facturacion', 'Facturación')]
+          : [seccion('revision.html', 'revision', 'Revisión documental'), seccion('citas.html', 'citas', 'Citas de cotejo'), seccion('grupos.html', 'grupos', 'Grupos'),
+            acreditaciones,
+            // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
+            seccion('ventanilla.html', 'ventanilla', 'Consultar un trámite')]
+            // Administración: además asigna instructor y confirma grupos (perfiles_asignan_instructor) y lleva «Configuración»
+            // (bloque 3, 13/12/2026); revisión y cotejo no ve ninguna de las dos (revisión del menú, 14/12/2026). En la columna
+            // lateral los nombres ya van completos (en la cabecera se acortaban para caber)
+            .concat(perfil === 'administracion' ? [seccion('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'),
+              seccion('material-personal.html', 'material', 'Material de estudio'), seccion('configuracion.html', 'configuracion', 'Configuración')] : []);
+    const enlace = (s) => el('a', { class: 'menu-enlace', href: s.href, 'data-seccion': s.clave, 'aria-current': actual === s.clave ? 'page' : null },
+      [iconoMenu(s.clave), el('span', { class: 'menu-nombre', texto: s.texto })]);
+    const salir = el('a', { class: 'menu-enlace menu-enlace-salir', href: 'index.html' }, [iconoMenu('salir'), el('span', { class: 'menu-nombre', texto: 'Salir' })]);
+    // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
+    const nombre = el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })]);
+    const simple = secciones.length < 2;
+    contenedor.classList.toggle('menu-simple', simple);
+    // El marco de dos columnas lee el estado del menú en su propio atributo (con :has() Chromium no siempre recalculaba
+    // la rejilla al plegar)
+    const marco = contenedor.closest('.marco-personal');
+    const ponMarco = (v) => { if (marco) marco.dataset.menu = v; };
+    ponMarco(simple ? 'simple' : 'abierto');
+    if (simple) {
+      contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [nombre,
+        el('nav', { class: 'menu-secciones', 'aria-label': 'Secciones del personal' }, [el('ul', { class: 'menu-lista' }, secciones.map((s) => el('li', {}, [enlace(s)])).concat([el('li', {}, [salir])]))])]));
+      return;
+    }
+    const categorias = CATEGORIAS_MENU.map(([titulo, claves], i) => {
+      const suyas = secciones.filter((s) => claves.includes(s.clave));
+      if (!suyas.length) return null;
+      const id = `menu-cat-${i}`;
+      // Grupo con nombre, no región: «Acreditaciones» repetía el nombre de una región de la página (axe, landmark-unique)
+      return el('div', { class: 'menu-grupo', role: 'group', 'aria-labelledby': id }, [el('p', { class: 'menu-grupo-titulo', id, texto: titulo }),
+        el('ul', { class: 'menu-lista' }, suyas.map((s) => el('li', {}, [enlace(s)])))]);
+    }).filter(Boolean);
+    const nav = el('nav', { class: 'menu-secciones', id: 'menu-secciones', 'aria-label': 'Secciones del personal' },
+      categorias.concat([el('ul', { class: 'menu-lista menu-salir' }, [el('li', {}, [salir])])]));
+    // Teléfono y tableta: «Menú» despliega la lista debajo, en la página; Escape la cierra y regresa al botón
+    const abrir = el('button', { type: 'button', class: 'btn btn-secundario menu-abrir', 'aria-expanded': 'false', 'aria-controls': 'menu-secciones' },
+      [iconoMenu('menu'), el('span', { texto: 'Menú' })]);
+    const ponAbierto = (si) => { contenedor.dataset.abierto = String(si); abrir.setAttribute('aria-expanded', String(si)); };
+    abrir.addEventListener('click', () => ponAbierto(contenedor.dataset.abierto !== 'true'));
+    const computadora = global.matchMedia('(min-width: 1024px)');
+    // Desde 1600 px la columna abierta empuja el contenido y se recuerda; entre 1024 y 1599 px empieza plegada y, al
+    // abrirla, se pone encima del contenido sin moverlo (las tablas de las bandejas no caben junto a la columna) y se
+    // vuelve a plegar con Escape, al hacer clic fuera o al cambiar de pantalla
+    const empuja = global.matchMedia('(min-width: 1600px)');
+    const encima = () => computadora.matches && !empuja.matches;
+    contenedor.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!computadora.matches && contenedor.dataset.abierto === 'true') { ponAbierto(false); abrir.focus(); }
+      else if (encima() && contenedor.dataset.plegado === 'false') { ponPlegado(true); plegar.focus(); }
+    });
+    document.addEventListener('click', (e) => { if (encima() && contenedor.dataset.plegado === 'false' && !e.composedPath().includes(contenedor)) ponPlegado(true); });
+    // Computadora: «Ocultar menú» lo pliega a la barra de iconos; se recuerda por separado en las pantallas de trabajo
+    const pantalla = (global.location.pathname.split('/').pop() || 'index.html');
+    // También son de trabajo las que llevan su propia columna lateral: el paso a paso de «Grupos» (panel «Grupo en
+    // preparación» y calendario) y la ficha del grupo
+    const deTrabajo = PANTALLAS_DE_TRABAJO.includes(pantalla) || pantalla === 'grupo.html'
+      || (pantalla === 'grupos.html' && /[?&](nuevo|curso|grupo|tramite|paso)=/.test(global.location.search));
+    const tipo = deTrabajo ? 'trabajo' : 'bandeja';
+    const guardado = leeMenu()[tipo];
+    const plegar = el('button', { type: 'button', class: 'menu-plegar', 'aria-controls': 'menu-secciones' }, [iconoMenu('plegar'), el('span', { class: 'menu-plegar-texto' })]);
+    const ponPlegado = (si) => {
+      contenedor.dataset.plegado = String(si);
+      ponMarco(si ? 'plegado' : encima() ? 'encima' : 'abierto');
+      plegar.setAttribute('aria-expanded', String(!si));
+      plegar.replaceChildren(iconoMenu(si ? 'desplegar' : 'plegar'), el('span', { class: 'menu-plegar-texto', texto: si ? 'Mostrar menú' : 'Ocultar menú' }));
+      plegar.title = si ? 'Mostrar menú' : '';
+    };
+    plegar.addEventListener('click', () => { const si = contenedor.dataset.plegado !== 'true'; ponPlegado(si); if (!encima()) guardaMenu({ [tipo]: si }); plegar.focus(); });
+    ponAbierto(false);
+    const inicial = () => (encima() ? true : typeof guardado === 'boolean' ? guardado : tipo === 'trabajo');
+    ponPlegado(inicial());
+    empuja.addEventListener('change', () => ponPlegado(inicial()));
+    contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [nombre, abrir]), plegar, nav);
+    pintaPendientesMenu(contenedor, perfil);
   }
 
   /* Acomodo de escritorio (decisión de Liber del 25/10/2026; docs/diseno-escritorio/DIAGNOSTICO.md, 4.1 y 4.2): algunas

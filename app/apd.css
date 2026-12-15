@@ -28,10 +28,6 @@
 /* Los enlaces de la sesión, juntos aunque pasen a otro renglón; «Salir» con su superficie mínima (D34) */
 .sesion-enlaces { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); }
 .sesion-enlaces .btn-enlace { min-width: var(--objetivo-min); justify-content: center; }
-/* «Consultar un trámite» en la cabecera del personal sólo desde 1024 px, donde cabe en el renglón de la sesión; en teléfono y
-   tableta agregaba un renglón a todas las pantallas del personal, y ahí su entrada está en el inicio (sin registro asistido,
-   decisión de Liber del 26/10/2026) */
-@media (max-width: 1023.98px) { .sesion-enlaces > [href="ventanilla.html"]:not([aria-current]) { display: none; } }
 /* El perfil del personal es un dato de la sesión, no un estado (B11, D6) */
 .sesion-perfil { display: block; font-size: var(--t-sm); font-weight: var(--peso-normal); color: var(--gris); }
 
@@ -85,6 +81,9 @@
 /* En «Asistencia» las opciones «Sí» y «No» van a la derecha de cada fila: el botón del menú pasa a la izquierda,
    sobre las fotografías, para no tapar ninguno (auditoría «intentar romperlo», F3 B11) */
 body:has(.asistencia-fila) .menu-pruebas-boton { right: auto; left: max(var(--e-3), env(safe-area-inset-left)); }
+/* En «Asistencia», más angosto que la columna de la fotografía: así nunca queda sobre «Sí» o «No», esté donde esté la
+   lista (con el menú lateral del 14/12/2026 el contenido sube y una fila quedaba debajo del botón al entrar) */
+body:has(.asistencia-fila) .menu-pruebas-boton { max-inline-size: calc(var(--e-8) + var(--e-6)); padding-inline: var(--e-2); line-height: var(--interlineado-compacto); white-space: normal; }
 /* Al avanzar con el teclado, el control enfocado no queda debajo del botón fijo: la página reserva su lugar al pie mientras
    el menú exista (auditoría 2026-10-20, B1-03, RI-05 y B4-09). En «Grupos», app/grupos.js reserva más cuando la barra de
    elegidas va fija. */
@@ -263,7 +262,37 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .datos-nota { display: block; font-size: var(--t-sm); font-weight: var(--peso-normal); color: var(--pend-txt); }
 
 /* ───── Pantallas del personal (etapa 2): bandeja y revisión documental (decisiones 2026-10-16) ───── */
-.personal-sesion { padding-block-end: var(--e-3); border-block-end: var(--b-1) solid var(--linea); }
+/* Menú del personal por perfil (decisiones de Liber del 14/12/2026; personal.js, pintaSesion). Teléfono y tableta: un
+   renglón con el nombre y el botón «Menú», que despliega la lista agrupada en la página (no cubre nada). Desde 1024 px,
+   columna a la izquierda (más abajo). */
+.marco-personal { --ancho-menu: calc(var(--e-11) * 2.75); --ancho-menu-plegado: calc(var(--e-8) + var(--e-4)); }
+.menu-personal { background: var(--blanco); border-block-end: var(--b-1) solid var(--linea); }
+.menu-cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); padding: var(--e-2) var(--e-pagina); }
+.menu-personal .sesion-nombre { margin: 0; font-size: var(--t-md); line-height: var(--interlineado-compacto); overflow-wrap: anywhere; }
+.menu-abrir { flex: none; width: auto; gap: var(--e-2); }
+.menu-icono { flex: none; inline-size: var(--e-5); block-size: var(--e-5); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.menu-secciones { padding: 0 var(--e-pagina) var(--e-4); }
+.menu-personal:not(.menu-simple):not([data-abierto="true"]) .menu-secciones { display: none; }
+.menu-grupo { padding-block-start: var(--e-3); }
+.menu-grupo-titulo { margin: 0 0 var(--e-1); padding-inline: var(--e-3); font-size: var(--t-xs); font-weight: var(--peso-fuerte); letter-spacing: .06em; text-transform: uppercase; color: var(--gris); }
+.menu-lista { list-style: none; margin: 0; padding: 0; }
+.menu-enlace { display: flex; align-items: center; gap: var(--e-3); min-block-size: var(--objetivo-min); padding-inline: var(--e-3); border-radius: var(--r-ctrl); color: var(--texto); text-decoration: none; }
+.menu-enlace .menu-icono { color: var(--gris); }
+.menu-enlace:hover { background: var(--fondo); }
+.menu-enlace:hover .menu-nombre { text-decoration: underline; }
+.menu-nombre { flex: 1; line-height: var(--interlineado-compacto); }
+/* La sección actual se distingue también sin color: barra a la izquierda y negritas (auditoría 2026-10-20, B4-05; WCAG 1.4.1) */
+.menu-enlace[aria-current="page"] { background: var(--guinda-cl); color: var(--guinda); font-weight: var(--peso-fuerte); box-shadow: inset var(--e-1) 0 0 var(--guinda); }
+.menu-enlace[aria-current="page"] .menu-icono { color: var(--guinda); }
+/* Globito con lo pendiente de la sección (sólo donde hay trabajo); guinda si algo está atrasado, que el lector también oye */
+.menu-cifra { flex: none; min-inline-size: var(--e-6); padding: 0 var(--e-2); border: var(--b-1) solid var(--linea); border-radius: var(--r-pill); background: var(--fondo); color: var(--texto); font-size: var(--t-xs); font-weight: var(--peso-fuerte); line-height: var(--e-5); text-align: center; }
+.menu-cifra-urgente { border-color: var(--guinda); background: var(--guinda); color: var(--blanco); }
+.menu-salir { margin-block-start: var(--e-3); padding-block-start: var(--e-3); border-block-start: var(--b-1) solid var(--linea); }
+.menu-plegar { display: none; }
+/* Un perfil con una sola sección (facturación): nombre, su sección y «Salir» en un renglón, sin columna */
+.menu-simple .menu-cabeza { flex-wrap: wrap; }
+.menu-simple .menu-secciones { padding: 0; }
+.menu-simple .menu-lista { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-2); }
 /* La sección actual se distingue también sin color: subrayado más grueso (auditoría 2026-10-20, B4-05; WCAG 1.4.1) */
 .sesion-enlaces a[aria-current="page"] { font-weight: var(--peso-fuerte); color: var(--guinda); text-decoration-thickness: var(--b-3); text-underline-offset: var(--e-1); }
 /* Bandeja: búsqueda siempre a la vista; en teléfono los filtros se pliegan bajo «Filtrar» */
@@ -461,7 +490,8 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 body:has(.pagina-amplia) { --ancho-contenido: calc(var(--ancho-pagina) * 1.6 - var(--e-pagina) * 2); }
 /* El pie llega al fondo de la ventana en las páginas cortas */
 body { min-height: 100dvh; display: flex; flex-direction: column; }
-body > main { flex: 1 0 auto; width: 100%; }
+body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
+.marco-personal > main { width: 100%; }
 /* El distintivo de versión va en su lugar dentro del pie, sin flotar: ya no tapa contenido (D5, B15) */
 .pie > .version-sia { position: static; display: block; width: fit-content; margin: var(--e-3) auto 0; box-shadow: none; }
 /* El botón del menú de pruebas (fijo, abajo a la derecha) no tapa el final de la página */
@@ -868,7 +898,7 @@ body > main { flex: 1 0 auto; width: 100%; }
 
 /* ───── 1 · Lo común ───── */
 :root {
-  --alto-cabecera-personal: calc(var(--e-9) + var(--e-8)); /* 88 px: logotipo, título, sesión y secciones en una banda */
+  --alto-cabecera-personal: calc(var(--e-9) + var(--e-8)); /* 88 px: logotipo y título (el menú va en la columna lateral) */
   --alto-franja: calc(var(--e-9) + var(--e-7)); /* 80 px como máximo: la franja de contexto */
   --margen-fijo: var(--e-3); /* lo que queda entre una pieza fija y el borde de la ventana */
   --ancho-pasos-vertical: calc(var(--e-11) * 2 + var(--e-6)); /* 216 px */
@@ -891,26 +921,51 @@ body > main { flex: 1 0 auto; width: 100%; }
 
 @media (min-width: 1024px) {
   /* Cabecera compacta del personal (regla general 2; propuesta al estándar E5: la regla «el logotipo va en su renglón y el
-     título debajo» es de base.css): logotipo y título a la izquierda, y la sesión con sus secciones, que está al principio de
-     <main>, sube a la misma banda, a la derecha. Sin mover nada en el documento: el orden de lectura y las regiones siguen
-     igual. */
+     título debajo» es de base.css): logotipo y título en una banda baja. Desde el 14/12/2026 la sesión y sus secciones ya no
+     suben a esta banda: van en el menú lateral (más abajo). */
   body:has([data-sesion-personal]) .cabecera { box-sizing: border-box; block-size: var(--alto-cabecera-personal); padding-block: var(--e-2); }
   body:has([data-sesion-personal]) .cabecera-int { block-size: 100%; justify-content: center; gap: var(--e-1); }
   body:has([data-sesion-personal]) .cabecera-logo { max-height: var(--e-8); }
   body:has([data-sesion-personal]) .cabecera-titulo { width: auto; padding-top: 0; border-top: 0; }
   body:has([data-sesion-personal]) .cabecera .titulo-pagina { font-size: var(--t-base); line-height: var(--interlineado-titulo); }
-  /* La sesión: arriba el nombre y el perfil, abajo las secciones y «Salir». Sube lo que mide la cabecera más el relleno de
-     la página, y deja abajo el mismo espacio que había entre la cabecera y el contenido. */
-  .pagina > .personal-sesion {
-    box-sizing: border-box; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; justify-content: center; gap: 0;
-    inline-size: fit-content; max-inline-size: 72%; block-size: calc(var(--alto-cabecera-personal) - 2 * var(--e-2) - var(--b-3));
-    margin-block: calc(var(--e-2) - var(--alto-cabecera-personal) - var(--e-5)) calc(var(--e-2) + var(--b-3) + var(--e-5));
-    margin-inline-start: auto; padding: 0; border: 0;
-  }
-  .pagina > .personal-sesion .sesion-nombre { margin: 0; font-size: var(--t-sm); line-height: var(--interlineado-compacto); }
-  .pagina > .personal-sesion .sesion-perfil { display: inline; }
-  .pagina > .personal-sesion .sesion-perfil::before { content: "·" / ""; margin-inline: var(--e-2); }
-  .pagina > .personal-sesion .sesion-enlaces { flex-wrap: nowrap; justify-content: flex-end; column-gap: var(--e-2); }
+  /* Menú lateral del personal (decisiones de Liber del 14/12/2026; sustituye la sesión subida a la cabecera, E5): columna a
+     la izquierda, fija al desplazar, con las secciones por categoría; plegada, sólo los iconos con su globito y el nombre en
+     «title» y para el lector. Orden visual = orden del código (nombre, plegar, secciones). */
+  .marco-personal { display: grid; grid-template-columns: var(--ancho-menu) minmax(0, 1fr); align-items: start; }
+  /* El contenido se ajusta a su columna (sin esto, <main> tomaba el ancho de su contenido y ensanchaba la página) */
+  .marco-personal > main { min-inline-size: 0; }
+  /* Con la columna plegada, el contenido gana su ancho: empieza donde empezaba sin menú y crece a la derecha */
+  .marco-personal:is([data-menu="plegado"], [data-menu="encima"]) > .pagina-amplia { max-width: calc(var(--ancho-pagina) * 1.6 + var(--ancho-menu-plegado)); }
+  .marco-personal[data-menu="plegado"] { grid-template-columns: var(--ancho-menu-plegado) minmax(0, 1fr); }
+  .marco-personal[data-menu="simple"] { display: block; }
+  .menu-personal:not(.menu-simple) { position: sticky; inset-block-start: 0; display: flex; flex-direction: column; block-size: 100vh; overflow-y: auto;
+    border-block-end: 0; border-inline-end: var(--b-1) solid var(--linea); }
+  /* Con menos de 700 px de alto nada queda fijo (regla del proyecto): la columna se va con la página */
+  @media (max-height: 699.98px) { .menu-personal:not(.menu-simple) { position: static; block-size: auto; } }
+  .menu-personal:not(.menu-simple) .menu-cabeza { display: block; padding: var(--e-4) var(--e-4) 0; }
+  .menu-personal:not(.menu-simple)[data-abierto] .menu-secciones { display: block; padding: 0 var(--e-3) var(--e-4); }
+  .menu-abrir { display: none; }
+  .menu-plegar { display: flex; align-items: center; gap: var(--e-2); align-self: flex-start; min-block-size: var(--objetivo-min); margin: 0 var(--e-3); padding-inline: var(--e-3);
+    border: 0; border-radius: var(--r-ctrl); background: none; color: var(--gris); font: inherit; font-size: var(--t-sm); cursor: pointer; }
+  .menu-plegar:hover { color: var(--azul); text-decoration: underline; }
+  .menu-personal[data-plegado="true"] .menu-cabeza,
+  .menu-personal[data-plegado="true"] .menu-grupo-titulo,
+  .menu-personal[data-plegado="true"] .menu-nombre,
+  .menu-personal[data-plegado="true"] .menu-plegar-texto { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .menu-personal[data-plegado="true"] .menu-plegar { align-self: center; justify-content: center; margin: var(--e-3) 0 0; padding: 0; min-inline-size: var(--objetivo-min); }
+  .menu-personal[data-plegado="true"] .menu-secciones { padding-inline: var(--e-1); }
+  .menu-personal[data-plegado="true"] .menu-grupo { padding-block-start: var(--e-2); }
+  .menu-personal[data-plegado="true"] .menu-grupo + .menu-grupo { margin-block-start: var(--e-2); border-block-start: var(--b-1) solid var(--linea); }
+  .menu-personal[data-plegado="true"] .menu-enlace { position: relative; justify-content: center; padding-inline: 0; }
+  .menu-personal[data-plegado="true"] .menu-cifra { position: absolute; inset-block-start: var(--b-2); inset-inline-end: 0; min-inline-size: var(--e-5); padding: 0 var(--e-1); font-size: var(--t-xs); line-height: var(--e-4); }
+  /* Entre 1024 y 1599 px la columna abierta va encima del contenido (que se queda en su lugar) */
+  .marco-personal[data-menu="encima"] { grid-template-columns: var(--ancho-menu-plegado) minmax(0, 1fr); }
+  .marco-personal[data-menu="encima"] > .menu-personal { position: sticky; z-index: var(--z-barra); inline-size: var(--ancho-menu); box-shadow: var(--sombra-lista); }
+  /* El botón «Menú de pruebas» va abajo a la izquierda (más abajo): la columna le reserva ese lugar al final, para que no
+     tape «Salir» ni la última sección. La barra del recorrido, fuera de la columna. */
+  .modo-pruebas .menu-personal:not(.menu-simple) { padding-block-end: calc(var(--objetivo-min) + 2 * var(--e-3)); }
+  body:has(.marco-personal[data-menu="abierto"]) .recorrido-fijo { left: calc(var(--ancho-menu) + var(--e-3)); }
+  body:has(.marco-personal[data-menu="plegado"]) .recorrido-fijo { left: calc(var(--ancho-menu-plegado) + var(--e-3)); }
   /* Las franjas de la versión de prueba, compactas: un renglón cada una (se quitan al pasar al SIA) */
   body:has([data-sesion-personal]) .entorno-pruebas { padding-block: var(--e-1); }
   body:has([data-sesion-personal]) .ubicacion-prueba-int { padding-block: var(--e-1); }
