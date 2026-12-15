@@ -6995,8 +6995,11 @@ async function sesion23(navegador) {
     for (const [pagina, sel] of [['revisar.html', '[data-doc="constancia_situacion_fiscal"]'], ['cotejo.html', '[data-doc="constancia_situacion_fiscal"]']]) {
       const h = await (await fetch(BASE + pagina)).text();
       const bloque = h.slice(h.indexOf(sel.slice(1, -1)), h.indexOf(sel.slice(1, -1)) + 1500);
-      comprueba(/Constancia de situación fiscal<\/h[234]>/.test(bloque) && /de la persona solicitante y reciente: del mes en curso <span class="pendiente">\[pendiente P196/.test(bloque) && /nombre, su régimen y su domicilio fiscal/.test(bloque),
-        t(`nuevos 4 y 5: en ${pagina}, la constancia dice al personal que es de la persona solicitante, del mes en curso (pendiente P196) y qué se toma de ella`));
+      // En «Revisar», desde el 15/12/2026, la caja «Qué revisar» (nombre y CURP los pone la página; aquí, el mes en curso)
+      const ok = pagina === 'revisar.html'
+        ? /Constancia de situación fiscal<\/h[234]>/.test(bloque) && /data-que-revisar/.test(bloque) && /Que sea del mes en curso\. <span class="pendiente">\[pendiente P196/.test(bloque)
+        : /Constancia de situación fiscal<\/h[234]>/.test(bloque) && /de la persona solicitante y reciente: del mes en curso <span class="pendiente">\[pendiente P196/.test(bloque) && /nombre, su régimen y su domicilio fiscal/.test(bloque);
+      comprueba(ok, t(`nuevos 4 y 5: en ${pagina}, la constancia dice al personal que sea del mes en curso (pendiente P196)${pagina === 'cotejo.html' ? ', de la persona solicitante y qué se toma de ella' : ', en «Qué revisar»'}`));
     }
     const { c, page, errores } = await nuevo(1280, 900);
     await page.goto(BASE + 'index.html');
@@ -9245,11 +9248,11 @@ async function consultaTramite(navegador) {
       await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(migrada.id)}`);
       await page.waitForSelector('[data-ficha]:not([hidden])');
       comprueba(/Registro anterior · sin cuenta en línea/.test(await texto26(page, '[data-ficha-datos]')), t(`${donde}: la persona del registro anterior sin activar se dice así`));
-      // Su entrada en el inicio del personal
+      // Su entrada: en el menú del personal (desde el 15/12/2026 ya no es pestaña del inicio)
       await page.goto(BASE + 'revision.html');
       await page.waitForSelector('[data-filas] tr');
-      comprueba(await page.isVisible('#panel-consulta .menu-opcion[href="ventanilla.html"]') || (ancho >= 1024 && await page.isVisible('#pe-consulta')),
-        t(`${donde}: el inicio del personal tiene la entrada «Consultar un trámite»`));
+      comprueba(Boolean(await page.$('[data-sesion-personal] a[href="ventanilla.html"]')) && !(await page.$('#pe-consulta, #panel-consulta')),
+        t(`${donde}: «Consultar un trámite» está en el menú del personal y ya no es pestaña del inicio`));
       comprueba(!/asistid|avisos? por teléfono/i.test(await texto26(page, 'main')), t(`${donde}: el inicio del personal ya no habla del registro asistido ni de avisos por teléfono`));
       comprueba(!errores.length, t(`${donde}: sin errores en la consola${errores.length ? ': ' + errores.slice(0, 2).join(' | ') : ''}`));
     } finally { await c.close(); }
