@@ -2644,6 +2644,9 @@ sólo mostraba la lista de las que faltan.
   - Con menos de 700 px de alto la columna no queda fija (regla del proyecto: nada fijo en pantallas bajas).
   - Las categorías son grupos (`role="group"`), no regiones: «Acreditaciones» repetía el nombre de una región (axe,
     landmark-unique). `<main>` dentro del marco: `width: 100%` y `min-inline-size: 0`.
+  - `app/apd.js`, línea de datos (P187): el ancho disponible se medía restando dos veces el margen izquierdo; una línea que
+    empieza más adentro (la cita de cotejo, ya con la columna) marcaba sus datos para partirse. Ahora se mide hasta el
+    margen derecho de la página.
   - «Menú de pruebas» en «Asistencia», más angosto que la columna de la fotografía: no queda sobre «Sí» ni «No».
 - De paso, lo que main ya traía en rojo desde la 0.99 (47 fallas en GitHub): los títulos del paso a paso de «Grupos» pasan
   de h4 a h3 (y el mes del calendario de h5 a h4) por el orden de encabezados (axe, heading-order); las 3 de «recorrido 390,

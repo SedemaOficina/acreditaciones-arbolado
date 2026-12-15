@@ -891,9 +891,13 @@
   const vigilaLinea = typeof ResizeObserver === 'function' ? new ResizeObserver((entradas) => {
     for (const { target: linea } of entradas) {
       // La línea puede ensancharse con su contenido (una rejilla que crece con lo que no se parte): se mide también contra
-      // la ventana, con el mismo margen a los dos lados
+      // la ventana, desde donde empieza hasta el margen derecho de la página (antes se restaba dos veces el margen izquierdo,
+      // y una línea que empieza más adentro, como la de la cita de cotejo con el menú lateral del 14/12/2026, se partía)
       const izq = linea.getBoundingClientRect().left;
-      const caja = Math.min(linea.clientWidth, document.documentElement.clientWidth - 2 * Math.max(0, izq));
+      const ancho = document.documentElement.clientWidth;
+      const pagina = linea.closest('main');
+      const der = pagina ? Math.max(0, ancho - pagina.getBoundingClientRect().right + parseFloat(getComputedStyle(pagina).paddingRight)) : Math.max(0, izq);
+      const caja = Math.min(linea.clientWidth, ancho - Math.max(0, izq) - der);
       if (!linea.clientWidth || caja <= 0) continue;
       for (const i of linea.querySelectorAll('.linea-datos-item')) {
         const pide = i.hasAttribute('data-ancho') ? anchoEntero.get(i) || 0 : i.getBoundingClientRect().width;
