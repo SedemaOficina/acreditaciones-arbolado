@@ -215,7 +215,7 @@ const pideDe = (r) => (NOTA_PERSONAL[r.clave] ? NOTA_PERSONAL[r.clave] : esc(lim
    lista. app/revisar.js antepone lo que debe coincidir con lo declarado (nombre, CURP, grado, experiencia) y pone la fecha
    desde la que se acepta el comprobante de domicilio. Un requisito sin lista aquí usa su descripción. */
 const QUE_REVISAR = {
-  identificacion_oficial: ['Que sea credencial para votar, pasaporte, cartilla militar o cédula profesional.', 'Que esté vigente.',
+  identificacion_oficial: ['Que sea credencial para votar, pasaporte, cartilla militar o cédula profesional, vigente.',
     'Que la fotografía sea de la persona: compárela con la de su cuenta.'],
   comprobante_domicilio: ['Que sea de luz, agua, telefonía o internet.',
     'Que no tenga más de tres meses: emitido del <span data-desde-tres-meses>…</span> en adelante.'],

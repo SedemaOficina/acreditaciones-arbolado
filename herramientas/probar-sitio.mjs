@@ -8949,8 +8949,8 @@ async function escritorioB(navegador) {
         valor: e.querySelector('.que-revisar-dato .que-revisar-valor')?.textContent,
         bloque: getComputedStyle(e.querySelector('.que-revisar-valor')).display,
         items: e.querySelectorAll('li').length }));
-      comprueba(qr.valor === [per44.nombre, per44.primer_apellido, per44.segundo_apellido].filter(Boolean).join(' ').toUpperCase() && qr.bloque === 'block' && qr.items === 4 && !(await page.$('.cotejar-con')),
-        t(`Revisar: «Qué revisar» de la identificación con el nombre en su renglón y tres reglas (${JSON.stringify(qr)})`));
+      comprueba(qr.valor === [per44.nombre, per44.primer_apellido, per44.segundo_apellido].filter(Boolean).join(' ').toUpperCase() && qr.bloque === 'block' && qr.items === 3 && !(await page.$('.cotejar-con')),
+        t(`Revisar: «Qué revisar» de la identificación con el nombre en su renglón y dos reglas (${JSON.stringify(qr)})`));
       const desde = await page.textContent('[data-doc="comprobante_domicilio"] [data-desde-tres-meses]');
       comprueba(/^\d{2}\/\d{2}\/\d{4}$/.test(desde), t(`Revisar: el comprobante de domicilio dice desde qué fecha se acepta (${desde})`));
       comprueba(await page.isHidden('[data-paginacion]'), t('bandeja: con 25 solicitudes o menos no hay paginación'));
