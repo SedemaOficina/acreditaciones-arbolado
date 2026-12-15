@@ -181,7 +181,8 @@
     const historial = [];
     if (!eventos.length) return Object.assign({}, datos, { configuracion_historial: historial });
     const d = Object.assign({}, datos, { parametro: (datos.parametro || []).map((p) => Object.assign({}, p)), dia_inhabil: (datos.dia_inhabil || []).map((x) => Object.assign({}, x)),
-      curso: (datos.curso || []).map((c) => Object.assign({}, c)) });
+      curso: (datos.curso || []).map((c) => Object.assign({}, c)), organizacion: (datos.organizacion || []).map((o) => Object.assign({}, o)),
+      carrera: (datos.carrera || []).map((c) => Object.assign({}, c)), catalogo_alias: (datos.catalogo_alias || []).map((a) => Object.assign({}, a)) });
     const APDg = global.APD;
     for (const e of eventos) {
       const motivo = String(e.motivo || '').trim();
@@ -216,10 +217,55 @@
           d.dia_inhabil.push({ fecha: f, motivo, fundamento: fundamento || null, activo: true });
         }
         historial.push({ entidad: 'dia_inhabil', id: f, activo, motivo, fundamento, por: e.por || '', en: e.en });
+      } else if (e.tipo === 'catalogo') {
+        const h = cambioDeCatalogo(d, e, motivo);
+        if (h) historial.push(Object.assign(h, { motivo, por: e.por || '', en: e.en }));
       }
     }
     d.dia_inhabil.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
     return Object.assign(d, { configuracion_historial: historial });
+  }
+  /* Corregir, juntar, ocultar o volver a mostrar una empresa o una carrera (pantalla «Catálogos», 15/12/2026), con las
+     reglas de la base (apd.catalogo_cambio y apd.catalogo_cambiado): administración y motivo; una ya juntada no cambia;
+     se junta con una vigente del mismo catálogo (y, en las empresas, del mismo tipo); un nombre corregido no puede ser el
+     de otra. El nombre que se deja de usar queda en catalogo_alias. Devuelve el renglón del historial, o null si no aplica. */
+  function cambioDeCatalogo(d, e, motivo) {
+    const cat = e.catalogo === 'carrera' ? 'carrera' : e.catalogo === 'organizacion' ? 'organizacion' : '';
+    const norm = global.APD_PERFIL_ACADEMICO.normaliza;
+    const lista = cat ? d[cat] : null;
+    const r = lista && lista.find((x) => x.id === e.id);
+    if (!r || e.perfil !== 'administracion' || !motivo || r.fusionada_en) return null;
+    const alias = (n, destino) => {
+      d.catalogo_alias = d.catalogo_alias.filter((a) => !(a.catalogo === cat && a.nombre_normalizado === n));
+      d.catalogo_alias.push({ catalogo: cat, nombre_normalizado: n, destino_id: destino });
+    };
+    if (e.accion === 'corregir') {
+      const nombre = String(e.nombre || '').trim().replace(/\s+/g, ' ');
+      const n = norm(nombre);
+      if (!n || nombre === r.nombre) return null;
+      const otra = lista.some((x) => x.id !== r.id && x.nombre_normalizado === n)
+        || d.catalogo_alias.some((a) => a.catalogo === cat && a.nombre_normalizado === n && a.destino_id !== r.id);
+      if (otra) return null;
+      const antes = r.nombre;
+      if (n !== r.nombre_normalizado) { d.catalogo_alias = d.catalogo_alias.filter((a) => !(a.catalogo === cat && a.nombre_normalizado === n)); alias(r.nombre_normalizado, r.id); }
+      Object.assign(r, { nombre, nombre_normalizado: n });
+      return { entidad: cat, id: r.id, accion: 'corregir', antes, despues: nombre };
+    }
+    if (e.accion === 'juntar') {
+      const destino = lista.find((x) => x.id === e.destino);
+      if (!destino || destino.id === r.id || !destino.activa || destino.fusionada_en || (cat === 'organizacion' && destino.tipo !== r.tipo)) return null;
+      d.catalogo_alias.forEach((a) => { if (a.catalogo === cat && a.destino_id === r.id) a.destino_id = destino.id; });
+      alias(r.nombre_normalizado, destino.id);
+      Object.assign(r, { activa: false, fusionada_en: destino.id });
+      return { entidad: cat, id: r.id, accion: 'juntar', antes: r.nombre, despues: destino.nombre, destino: destino.id };
+    }
+    if (e.accion === 'ocultar' || e.accion === 'mostrar') {
+      const activa = e.accion === 'mostrar';
+      if (r.activa === activa) return null;
+      r.activa = activa;
+      return { entidad: cat, id: r.id, accion: e.accion, antes: r.nombre, despues: r.nombre };
+    }
+    return null;
   }
   const paseDeLista = () => { const v = leeLs(CLAVES.lista, {}); return esObjeto(v) ? v : {}; };
   function clavesLs(prefijo) { try { return Object.keys(global.localStorage).filter((k) => k.startsWith(prefijo)); } catch (e) { return []; } }
