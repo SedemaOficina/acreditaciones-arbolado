@@ -9543,7 +9543,18 @@ async function escritorioComun(navegador) {
     const cruza = (r) => rb && r.width > 0 && r.height > 0 && r.left < rb.right - 1 && rb.left < r.right - 1 && r.top < rb.bottom - 1 && rb.top < r.bottom - 1;
     const tapa = piezas.filter((e) => {
       const hojas = [...e.querySelectorAll('*')].filter((x) => (!x.children.length || x.matches('button, a, input, select, textarea, img, svg, canvas, iframe, embed, object, label')) && x.checkVisibility());
-      return hojas.length ? hojas.some((x) => cruza(x.getBoundingClientRect())) : cruza(e.getBoundingClientRect());
+      // Lo que queda oculto por el desplazamiento de su contenedor (la columna del menú con overflow) no se ve: se recorta
+      const visible = (x) => {
+        let r = x.getBoundingClientRect();
+        for (let a = x.parentElement; a && a !== document.body; a = a.parentElement) {
+          if (getComputedStyle(a).overflowY === 'visible') continue;
+          const c = a.getBoundingClientRect();
+          r = new DOMRect(Math.max(r.left, c.left), Math.max(r.top, c.top), Math.min(r.right, c.right) - Math.max(r.left, c.left), Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top));
+          if (a === e) break;
+        }
+        return r;
+      };
+      return hojas.length ? hojas.some((x) => cruza(visible(x))) : cruza(e.getBoundingClientRect());
     }).map(nombre);
     const banda = (e) => { const b = e.getBoundingClientRect(); return b.width > innerWidth * 0.6 || b.height <= innerHeight * 0.25; };
     const tramos = piezas.filter(banda).map((e) => { const b = e.getBoundingClientRect(); return [Math.max(0, b.top), Math.min(innerHeight, b.bottom)]; }).sort((a, b) => a[0] - b[0]);

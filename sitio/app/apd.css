@@ -1512,3 +1512,6 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
 @media (max-width: 1023.98px) {
   .marco-personal { overflow-x: clip; }
 }
+/* Versión de prueba: el botón fijo «Menú de pruebas» va abajo a la izquierda; la columna del menú termina arriba de él para
+   que no tape la cuenta ni «Salir» (personal.js resta --reserva-abajo del alto de la columna) */
+body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9) + var(--e-6)); }
