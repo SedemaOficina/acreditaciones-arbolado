@@ -118,9 +118,9 @@
           const importe = s2.pago_monto != null ? s2.pago_monto : c.pago_monto;
           const cita = fechaLarga(d.cita_fecha, { hora: d.cita_hora });
           const sede = APD.sede(nuevos);
-          APD_CORREO.muestra(lugar, { clave: 'S5', para: 'personal', a, asunto: `Tu cita de cotejo: ${cita} · ${s.folio}`,
+          APD_CORREO.muestra(lugar, { clave: 'S5', para: 'personal', a, asunto: `Tu cita de cotejo documental: ${cita} · ${s.folio}`,
             lineas: [`Tus documentos están completos. Folio: ${s.folio}. Acreditación: ${tramite}.`,
-              `Tu cita de cotejo: ${cita}, en el ${sede.nombre}${sede.direccion ? `, ${sede.direccion}` : ''}.`,
+              `Tu cita de cotejo documental: ${cita}, en el ${sede.nombre}${sede.direccion ? `, ${sede.direccion}` : ''}.`,
               'Qué llevar:', APD_CORREO.vinetas(['Los originales de los documentos que cargaste, sin copias.', 'Tu identificación oficial.', 'Tu comprobante de pago.']),
               'Datos para pagar:', APD_CORREO.vinetas([`Concepto: ${c.pago_concepto || 'por confirmar'}.`, `Monto: ${importe != null ? APD.moneda(importe) : 'por confirmar'}.`, `Referencia: ${s2.pago_referencia || 'por confirmar'}.`])] });
         });
@@ -184,7 +184,7 @@
     $('[data-persona]').replaceChildren(el('div', { class: 'persona-con-foto' }, [foto, el('div', {}, [datosLista([
       ['Persona', APD.nombreCompleto(p)],
       ['CURP', p.curp],
-      ['Número de expediente', p.numero_expediente || 'Se abre en su primer cotejo'],
+      ['Número de expediente', p.numero_expediente || 'Se abre en su primer cotejo documental'],
       ...APD.adscripcionPares(datos, s, 'Adscripción'),
       ['Acreditación que renueva', anterior ? `${anterior.numero}, vence el ${fechaCorta(anterior.vence_en)}` : ''],
       // Se comprueba que siga vigente antes de decirlo (auditoría de tareas)
@@ -249,8 +249,8 @@
         const obs = datos.documento.filter((d) => d.solicitud_id === s.id && d.estado === 'con_observacion' && d.revisado_en && d.revisado_en <= r.revisada_en && (anteriores[i - 1] ? d.revisado_en > anteriores[i - 1].revisada_en : true));
         return el('div', { class: 'revision-anterior' }, [
           // Una vuelta puede venir del cotejo: un documento que no coincidió con el que trajo la persona
-          el('p', {}, [el('strong', { texto: r.en_cotejo ? `Cotejo · ${fechaCorta(r.revisada_en, { hora: true })}` : `${i + 1}.ª revisión · ${fechaCorta(r.revisada_en, { hora: true })}` }),
-            document.createTextNode(` · ${r.en_cotejo ? 'regresó con observaciones: un documento no coincidió' : r.resultado === 'validada' ? 'validada, con cita de cotejo' : r.resultado === 'rechazada' ? 'rechazada' : 'con observaciones'}`)]),
+          el('p', {}, [el('strong', { texto: r.en_cotejo ? `Cotejo documental · ${fechaCorta(r.revisada_en, { hora: true })}` : `${i + 1}.ª revisión · ${fechaCorta(r.revisada_en, { hora: true })}` }),
+            document.createTextNode(` · ${r.en_cotejo ? 'regresó con observaciones: un documento no coincidió' : r.resultado === 'validada' ? 'validada, con cita de cotejo documental' : r.resultado === 'rechazada' ? 'rechazada' : 'con observaciones'}`)]),
           obs.length ? el('ul', { class: 'lista-obs' }, obs.map((d) => el('li', { texto: `${nombre(d.requisito)}: ${d.observacion}${corregidos.has(d.requisito) ? ' — la persona cargó uno nuevo' : ''}` }))) : null,
           r.observacion_general && !obs.some((d) => d.observacion === r.observacion_general) ? el('p', { class: 'texto-gris', texto: `Mensaje general: ${r.observacion_general}` }) : null
         ]);
@@ -600,9 +600,9 @@
         const desenlace = {
           // Con su «Qué sigue», como el de observaciones (auditoría 2026-10-18, D21)
           validada: { tono: 'ok', titulo: `Validada: cita el ${fechaLarga(d.cita_fecha, { hora: d.cita_hora })}`,
-            texto: `${nombre} ya ve en «Mis trámites» su cita de cotejo en el ${APD.sede(datos).nombre} y los datos para pagar.`,
+            texto: `${nombre} ya ve en «Mis trámites» su cita de cotejo documental en el ${APD.sede(datos).nombre} y los datos para pagar.`,
             pasos: [`${nombre} paga los derechos e imprime su comprobante.`, `Acude a su cita el ${fechaLarga(d.cita_fecha, { hora: d.cita_hora })} con sus documentos y su comprobante.`,
-              'En la cita, el personal coteja sus documentos y su pago en «Citas de cotejo».'] },
+              'En la cita, el personal coteja sus documentos y su pago en «Citas de cotejo documental».'] },
           con_observaciones: { tono: 'atencion', titulo: `Con observaciones: ${observados === 1 ? '1 documento regresa' : `${observados} documentos regresan`} a la persona`,
             texto: `${nombre} ya ve en «Mis trámites» qué debe corregir.`,
             pasos: [`${nombre} corrige y reenvía su solicitud.`, 'La solicitud vuelve a «Solicitudes por revisar», marcada como reenviada.'] },

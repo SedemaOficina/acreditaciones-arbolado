@@ -34,7 +34,7 @@
   const folio = new URLSearchParams(location.search).get('folio') || '';
 
   const RESULTADOS = {
-    terminado: { boton: 'Terminar el cotejo', clase: 'btn-primario' },
+    terminado: { boton: 'Terminar el cotejo documental', clase: 'btn-primario' },
     pausa: { boton: 'Poner la cita en pausa', clase: 'btn-primario' },
     con_observaciones: { boton: 'Regresar con observaciones', clase: 'btn-primario' },
     otra_cita: { boton: 'Darle otra cita', clase: 'btn-primario' },
@@ -62,11 +62,11 @@
   APD.cargar().then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'citas');
     const s = datos.solicitud.find((x) => x.folio === folio);
-    if (!s) return falla('No se encontró esa cita. Vuelva a las citas de cotejo y elíjala de nuevo.');
+    if (!s) return falla('No se encontró esa cita. Vuelva a las citas de cotejo documental y elíjala de nuevo.');
     const p = datos.solicitante.find((x) => x.id === s.solicitante_id);
     if (p.estado === 'bloqueada' || s.cotejo_bloqueado) return falla('Esta cita no se atendió: no era la persona de la fotografía. La cuenta está bloqueada hasta que la Dirección lo aclare.');
     if (s.estado !== 'validada_en_linea' || !s.cita_en) {
-      return falla(`Esta solicitud no tiene una cita de cotejo por atender. Su situación actual es «${APD.nombrePersonal(s.estado)}».`);
+      return falla(`Esta solicitud no tiene una cita de cotejo documental por atender. Su situación actual es «${APD.nombrePersonal(s.estado)}».`);
     }
     const req = Object.fromEntries(datos.requisito.map((r) => [r.clave, r]));
     const docs = datos.documento.filter((d) => d.solicitud_id === s.id && d.vigente && req[d.requisito] && req[d.requisito].momento === 'en_linea');
@@ -109,15 +109,15 @@
         return;
       }
       const T2 = {
-        terminado: [`Terminó tu cotejo · ${s.folio}`, [encabezado, `Tu cotejo terminó. Tu número de expediente es ${expediente}.`,
+        terminado: [`Terminó tu cotejo documental · ${s.folio}`, [encabezado, `Tu cotejo documental terminó. Tu número de expediente es ${expediente}.`,
           'Qué sigue:', APD_CORREO.vinetas(['La Secretaría carga tu factura; te avisamos por correo.', 'Después te asigna un grupo del curso y te avisa las fechas.'])]],
-        pausa: [`Tu cotejo está en pausa: carga el documento correcto · ${s.folio}`, [encabezado, 'En tu cita, esto no coincidió con el original:', APD_CORREO.vinetas(noCoinciden),
+        pausa: [`Tu cotejo documental está en pausa: carga el documento correcto · ${s.folio}`, [encabezado, 'En tu cita, esto no coincidió con el original:', APD_CORREO.vinetas(noCoinciden),
           `Cárgalo hoy desde «Mis trámites» y regresa con la persona que te atiende en el ${sede}. La pausa sólo dura el día de tu cita.`]],
         con_observaciones: [`Corrige tu solicitud ${s.folio}`, [encabezado, 'En tu cita, esto no coincidió con el original:', APD_CORREO.vinetas(noCoinciden),
           'Corrígelo en línea, en «Mis trámites», y vuelve a enviar tu solicitud.']],
-        otra_cita: [`Tu cita nueva de cotejo: ${cita} · ${s.folio}`, [encabezado, 'En tu cita no presentaste tu comprobante de pago.',
+        otra_cita: [`Tu cita nueva de cotejo documental: ${cita} · ${s.folio}`, [encabezado, 'En tu cita no presentaste tu comprobante de pago.',
           `Tu cita nueva: ${cita}, en el ${sede}. Lleva los originales, tu identificación oficial y tu comprobante de pago. Si ya pagaste, no pagues otra vez.`]],
-        no_se_presento: [`Tu cita nueva de cotejo: ${cita} · ${s.folio}`, [encabezado, 'No te presentaste a tu cita.',
+        no_se_presento: [`Tu cita nueva de cotejo documental: ${cita} · ${s.folio}`, [encabezado, 'No te presentaste a tu cita.',
           `Tu cita nueva: ${cita}, en el ${sede}. Si tampoco te presentas, tu solicitud se cierra.`]],
         cerrar: [`Se cerró tu solicitud ${s.folio}`, [encabezado, 'Tu solicitud se cerró porque no te presentaste a tu cita por segunda vez.', 'Puedes iniciar una solicitud nueva desde «Mis trámites».']]
       }[resultado];
@@ -152,7 +152,7 @@
     $('[data-persona]').replaceChildren(el('div', { class: 'persona-con-foto' }, [foto, el('div', {}, [datosLista([
       ['Persona', nombre],
       ['CURP', p.curp],
-      ['Número de expediente', p.numero_expediente || 'Se abre al terminar este cotejo'],
+      ['Número de expediente', p.numero_expediente || 'Se abre al terminar este cotejo documental'],
       ...APD.adscripcionPares(datos, s, 'Adscripción'),
       ['Acreditación que renueva', anterior ? `${anterior.numero}, vence el ${fechaCorta(anterior.vence_en)}` : '']
     ])])]));
@@ -201,7 +201,7 @@
       const nombres = pausa.docs.map((k) => (req[k] ? req[k].nombre : k));
       const faltan = pausa.docs.filter((k) => !nuevos.has(k)).map((k) => (req[k] ? req[k].nombre : k));
       $('[data-retoma-texto]').replaceChildren(
-        el('p', { class: 'aviso-titulo', texto: `Cotejo en pausa desde el ${fechaLarga(diaPausa, { hora: APD.hora(pausa.real) })}` }),
+        el('p', { class: 'aviso-titulo', texto: `Cotejo documental en pausa desde el ${fechaLarga(diaPausa, { hora: APD.hora(pausa.real) })}` }),
         el('p', { texto: `No coincidió: ${lista(nombres)}. La identidad y los demás documentos ya se cotejaron.` }),
         el('p', { texto: faltan.length
           ? `La persona todavía no carga: ${lista(faltan)}. Mientras no lo cargue, sólo puede marcar «No es igual»; si no lo carga hoy, marque «No: regresa con observaciones».`
@@ -347,9 +347,9 @@
       const nuevo = p.numero_expediente ? `esta solicitud se agrega a su expediente físico ${expediente}` : 'se abre su expediente físico (el sistema le da el número al terminar)';
       const TEXTOS = {
         terminado: `Todo coincide y el pago está verificado. Al terminar, ${nuevo} y el siguiente paso es asignarle un grupo del curso.`,
-        pausa: `${noCoinciden === 1 ? 'Un documento no coincide' : `${noCoinciden} documentos no coinciden`}: la cita queda en pausa. La persona carga hoy en «Mis trámites» el documento correcto y usted retoma el cotejo cuando regrese.`,
+        pausa: `${noCoinciden === 1 ? 'Un documento no coincide' : `${noCoinciden} documentos no coinciden`}: la cita queda en pausa. La persona carga hoy en «Mis trámites» el documento correcto y usted retoma el cotejo documental cuando regrese.`,
         con_observaciones: `${noCoinciden === 1 ? 'Un documento no coincide' : `${noCoinciden} documentos no coinciden`}: la solicitud regresa con observaciones. La persona corrige en línea y, después de una nueva revisión, recibe otra cita. El pago y la factura se ven en esa cita.`,
-        otra_cita: 'Sin el comprobante de pago no se termina el cotejo: se le da otra cita y conserva el monto que se le indicó.',
+        otra_cita: 'Sin el comprobante de pago no se termina el cotejo documental: se le da otra cita y conserva el monto que se le indicó.',
         no_se_presento: 'Es su primera inasistencia: se le da una cita nueva, una sola vez. Si tampoco se presenta, la solicitud se cierra.',
         cerrar: 'Es su segunda inasistencia: la solicitud se cierra y el trámite termina sin acreditación. La persona puede iniciar una solicitud nueva.',
         no_es_la_persona: 'No se atiende la cita. La cuenta queda bloqueada y se avisa a la Dirección para aclararlo.'
@@ -580,7 +580,7 @@
         // que sigue en varias acciones va en la secuencia «Qué sigue» (P119)
         const curso = `${APD.TIPOS[s.tipo_acreditacion].toLowerCase()} · ${APD.MODALIDADES[s.modalidad].toLowerCase()}`;
         const HECHO = {
-          terminado: ['ok', `Cotejo terminado: expediente físico ${expediente}`, `Número de expediente: ${expediente}. ${nombre} ya lo ve en «Mis trámites».`, [
+          terminado: ['ok', `Cotejo documental terminado: expediente físico ${expediente}`, `Número de expediente: ${expediente}. ${nombre} ya lo ve en «Mis trámites».`, [
             `${p.numero_expediente ? 'Agregue esta solicitud al expediente físico' : 'Abra el expediente físico'} de ${nombre} con el número ${expediente}.`,
             'Facturación carga su factura desde su bandeja; la persona lo ve en «Mis trámites».',
             `Con la factura cargada, asígnele un grupo del curso de ${curso}: aparece en «Grupos», entre las personas en espera.`,
@@ -588,7 +588,7 @@
           pausa: ['proceso', 'En pausa: espera el documento correcto', `${nombre} ya ve en «Mis trámites» qué no coincidió.`, [
             `${nombre} carga el documento correcto desde «Mis trámites».`,
             'Cuando regrese, búsquela en las citas del día.',
-            'Retome el cotejo: sólo se coteja el documento que no coincidió.']],
+            'Retome el cotejo documental: sólo se coteja el documento que no coincidió.']],
           con_observaciones: ['atencion', 'Regresa con observaciones', `${nombre} ya ve en «Mis trámites» qué no coincidió.`, [
             `${nombre} corrige y reenvía su solicitud.`,
             'La solicitud aparece de nuevo en «Revisión documental», marcada como reenviada.']],

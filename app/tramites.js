@@ -138,7 +138,7 @@
     const sedeTexto = (nombre) => [lugar.direccion ? `${nombre}, ${lugar.direccion}` : nombre, lugar.direccion ? null : 'dirección y referencias para llegar.'];
     // La cita (fecha, hora y lugar) va al principio de la ficha, antes de los datos de pago (auditoría 2026-10-18, D4)
     const cita = s.estado === 'validada_en_linea' && s.cita_en
-      ? el('div', { class: 'ficha-cita' }, [datosLista([['Cita de cotejo', fechaLarga(s.cita_en, { hora: true })], ['Lugar de la cita', ...sedeTexto(lugar.nombre)]])]) : null;
+      ? el('div', { class: 'ficha-cita' }, [datosLista([['Cita de cotejo documental', fechaLarga(s.cita_en, { hora: true })], ['Lugar de la cita', ...sedeTexto(lugar.nombre)]])]) : null;
     if (cita) lugares.add('cita');
     const acudeEl = s.cita_en ? `el ${fechaLarga(s.cita_en, { hora: true })}` : '';
     if (s.estado === 'validada_en_linea' && s.cita_en && !s.cotejo_pausa) {
@@ -253,8 +253,8 @@
       const vigentes = datos.documento.filter((d) => d.solicitud_id === s.id && d.vigente && pausa.docs.includes(d.requisito));
       const cargados = vigentes.filter((d) => APD.cargadoTras(d, pausa));
       sigue = cargados.length === pausa.docs.length
-        ? { texto: 'Ya cargaste el documento correcto.', pasos: ['Imprímelo.', `Regresa con la persona que te atiende en el ${lugar.nombre}.`, 'Ahí termina tu cotejo.'] }
-        : { texto: 'Tu cita de cotejo está en pausa: un documento no coincidió con el que cargaste.', pasos: ['Consigue hoy el documento correcto.', 'Cárgalo aquí, en «Mis trámites».', 'Regresa con la persona que te atiende, con el original.'] };
+        ? { texto: 'Ya cargaste el documento correcto.', pasos: ['Imprímelo.', `Regresa con la persona que te atiende en el ${lugar.nombre}.`, 'Ahí termina tu cotejo documental.'] }
+        : { texto: 'Tu cita de cotejo documental está en pausa: un documento no coincidió con el que cargaste.', pasos: ['Consigue hoy el documento correcto.', 'Cárgalo aquí, en «Mis trámites».', 'Regresa con la persona que te atiende, con el original.'] };
       if (cargados.length < pausa.docs.length) {
         extra.push(el('div', { class: 'aviso aviso-advertencia' }, [
           el('div', { class: 'aviso-texto' }, [
@@ -279,7 +279,7 @@
        (parámetro dias_alerta_espera), siempre que se reúna el cupo mínimo para abrirlo */
     if (s.estado === 'lista_para_curso' && c) {
       const plazo = APD.parametro(datos, 'dias_alerta_espera') || 15;
-      sigue = { texto: 'Tu cotejo terminó.', pasos: [
+      sigue = { texto: 'Tu cotejo documental terminó.', pasos: [
         `La Secretaría te asigna un grupo del curso en un plazo de ${plazo} días, siempre que se reúnan al menos ${c.cupo_minimo} personas para abrirlo.`,
         `Te avisa las fechas y la hora: el curso es de lunes a viernes, de ${(APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00').replace(/^0/, '')} a ${APD.parametroTexto(datos, 'curso_hora_salida') || '15:00'}.`,
         c.dias_duracion > 1 ? `Asistes al curso y, el día ${c.dias_duracion}, ${APD.diaFinal(c).toLowerCase()}.` : 'Asistes al curso y ese mismo día presentas el examen.'] };
@@ -294,7 +294,7 @@
     }
     const porInasistencia = APD.cerradaPorInasistencia(s);
     if (porInasistencia) {
-      sigue = 'No te presentaste a tu cita de cotejo por segunda vez y tu solicitud se cerró. Puedes iniciar una solicitud nueva.';
+      sigue = 'No te presentaste a tu cita de cotejo documental por segunda vez y tu solicitud se cerró. Puedes iniciar una solicitud nueva.';
     }
     // Se agotaron las oportunidades de corrección (ajustes del equipo, 25/10/2026): el motivo y una sola acción principal,
     // «Iniciar una solicitud nueva»; todavía no había pagado, así que la nueva se puede iniciar de inmediato
@@ -309,7 +309,7 @@
       // lo deja la base (apd.cita; APD.observadaEnCotejo); la marca en_cotejo del documento queda como respaldo de la prueba
       const enCotejo = APD.observadaEnCotejo(datos, s) || obs.some((d) => d.en_cotejo);
       if (obs.length) {
-        cambio.push(FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: enCotejo ? 'En tu cita de cotejo esto no coincidió con lo que cargaste' : 'Lo que debes corregir',
+        cambio.push(FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: enCotejo ? 'En tu cita de cotejo documental esto no coincidió con lo que cargaste' : 'Lo que debes corregir',
           texto: el('ul', { class: 'lista-obs' }, obs.map((d) => el('li', { texto: APD.observacionDe(req[d.requisito] || d.requisito, d.observacion) }))) }));
       }
       // Cuántas oportunidades le quedan para corregir, contando ésta (ajustes del equipo, 25/10/2026; lo del cotejo no cuenta)
@@ -431,7 +431,7 @@
      (referrerpolicy="no-referrer"); la política de contenido de esta página permite ese marco y nada más de Google
      (frame-src, herramientas/construir-sitio.mjs). Google recibe los datos de conexión de quien lo carga: se dice junto al
      mapa y va en el aviso de privacidad (P31). La ubicación sale del parámetro sede_mapa (APD.sede). */
-  const A_QUE = { cita: 'tu cita de cotejo', curso: 'tu curso', entrega: 'la entrega de tu credencial' };
+  const A_QUE = { cita: 'tu cita de cotejo documental', curso: 'tu curso', entrega: 'la entrega de tu credencial' };
   function dondeEs(datos, lugares) {
     const lugar = APD.sede(datos);
     const a = ['cita', 'curso', 'entrega'].filter((k) => lugares.has(k)).map((k) => A_QUE[k]);
