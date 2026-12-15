@@ -10001,7 +10001,8 @@ async function escritorioC(navegador) {
       comprueba(await page.locator('[data-grupo] .aviso').count() === 0, t(`${d}: el día del examen, con los días capturados, no hay avisos del grupo`));
       // Los datos del grupo en una línea de datos (uno o dos renglones), no en cinco
       const datosAlto = await page.evaluate(() => Math.round(document.querySelector('.grupo-en-linea > .datos').getBoundingClientRect().height));
-      comprueba(datosAlto <= 80, t(`${d}: los cinco datos del grupo en una línea de datos (${datosAlto} px; antes ≈ 240)`));
+      // ≤ 100 px desde el 15/12/2026: con el menú plegado de 72 px (antes 56) y la letra de la CI, a 1366 px caben en tres renglones
+      comprueba(datosAlto <= 100, t(`${d}: los cinco datos del grupo en una línea de datos (${datosAlto} px; antes ≈ 240)`));
       // Franja: título y cuenta corta a la vista; «Imprimir los códigos» va en ella, pero sin presentes no se ve (revelado
       // progresivo, 11/12/2026: aparece con la primera persona presente; se revisa a la vista más abajo, a media lista)
       await revisaVista(page, ['#t-pase-lista', '[data-cuenta-corta]'], `aplicar ${d}`);
