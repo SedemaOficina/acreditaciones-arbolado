@@ -521,7 +521,8 @@
   function adscripcionDe(datos, d) {
     if (d.adscrito !== 'si') return { adscripcion: 'independiente', organizacion_id: null, organizacion_nombre: '' };
     const porClave = (c) => datos.organizacion.find((o) => o.clave === c);
-    const porNombre = (n) => datos.organizacion.find((o) => o.nombre_normalizado === normaliza(n));
+    // También por un nombre anterior o una juntada (pantalla «Catálogos», 15/12/2026; apd.organizacion_de en la base)
+    const porNombre = (n) => global.APD_PERFIL_ACADEMICO.destinoDe(datos, 'organizacion', n);
     let o = null; let nombre = '';
     if (d.tipo_adscripcion === 'privada') nombre = d.empresa_nombre;
     else if (d.tipo_adscripcion === 'alcaldia') o = porClave(d.alcaldia);
