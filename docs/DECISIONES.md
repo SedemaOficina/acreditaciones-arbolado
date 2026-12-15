@@ -484,6 +484,7 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-15 | **Sin «Ya agregaste el archivo. Para cambiarlo, quítalo.» a la vista** en ninguna pantalla: el archivo en la lista con su «Quitar» ya lo dice. Se sigue anunciando al lector de pantalla. Excepción a FRM-40 del estándar (lo anunciado también se ve) | Liber Saltijeral (pedido del 15/12) |
 | 2026-12-15 | **El acuse de la solicitud ya no lleva «Lo que enviaste»** (el resumen plegable de lo enviado, del 14/12). Lo enviado sigue en el acuse descargable en PDF | Liber Saltijeral (pedido del 15/12) |
 | 2026-12-15 | **En la revisión de la solicitud, el nombre original del archivo va en cursivas** («Archivo que subiste: *…*») | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **«Cotejo» se llama «cotejo documental» en toda la plataforma**: «Citas de cotejo documental» (menú, título y agenda), «Cita de cotejo documental», «Terminar el cotejo documental», correos, documentos imprimibles, mensajes de la base y nombres de los parámetros. Las claves internas (`cotejo.html`, `revision_cotejo`, `cotejo_pausa`, momento `cotejo`) no cambian. El verbo «cotejar» se queda | Liber Saltijeral (pedido del 15/12) |
 
 ## Lineamientos
 

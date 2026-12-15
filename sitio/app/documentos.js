@@ -72,7 +72,7 @@
     { clave: 'acuse', titulo: 'Acuse de la solicitud', de: 'persona', hay: (c) => c.s && c.s.enviada_en, arma: acuse },
     { clave: 'observaciones', titulo: 'Notificación de observaciones', de: 'persona', hay: (c) => c.s && c.s.estado === 'con_observaciones', arma: observaciones },
     { clave: 'cierre', titulo: 'Notificación de rechazo o cierre', de: 'persona', hay: (c) => c.s && ['rechazada', 'concluida_sin_atender', 'cancelada'].includes(c.s.estado), arma: cierre },
-    { clave: 'cita', titulo: 'Cita de cotejo y datos de pago', de: 'persona', hay: (c) => c.s && c.s.cita_en, arma: cita },
+    { clave: 'cita', titulo: 'Cita de cotejo documental y datos de pago', de: 'persona', hay: (c) => c.s && c.s.cita_en, arma: cita },
     { clave: 'factura', titulo: 'Factura de la cuota (muestra)', de: 'persona', hay: (c) => c.s && c.fac, arma: factura },
     { clave: 'curso', titulo: 'Aviso del grupo y fechas del curso', de: 'persona', hay: (c) => c.s && c.grupo && c.grupo.fecha_inicio && ['confirmado', 'en_curso', 'concluido'].includes(c.grupo.estado) && c.ins && (c.ins.activa || c.examen), arma: curso },
     { clave: 'resultado', titulo: 'Resultado de la evaluación', de: 'persona', hay: (c) => c.s && (c.examen || c.s.estado === 'sin_derecho_examen'), arma: resultado },
@@ -130,7 +130,7 @@
           : parrafo('Sin documentos registrados.', 'texto-gris')),
         seccion('Qué sigue', el('ol', { class: 'doc-pasos' }, [
           el('li', { texto: `La Secretaría revisa tu solicitud en un máximo de ${APD.parametro(datos, 'dias_habiles_revision') || 10} días hábiles.` }),
-          el('li', { texto: 'Si algo falta, recibes observaciones en «Mis trámites»; si todo está bien, tu cita de cotejo.' })
+          el('li', { texto: 'Si algo falta, recibes observaciones en «Mis trámites»; si todo está bien, tu cita de cotejo documental.' })
         ]))
       ] });
   }
@@ -167,7 +167,7 @@
   function cita(datos, c) {
     const importe = c.s.pago_monto != null ? c.s.pago_monto : c.curso && c.curso.pago_monto;
     const instrucciones = APD.limpia(APD.parametroTexto(datos, 'pago_instrucciones') || '');
-    return hoja(datos, { titulo: 'CITA DE COTEJO', subtitulo: 'Y DATOS PARA EL PAGO', folioDoc: c.s.folio, asunto: 'Cita para el cotejo de documentos y verificación del pago.',
+    return hoja(datos, { titulo: 'CITA DE COTEJO DOCUMENTAL', subtitulo: 'Y DATOS PARA EL PAGO', folioDoc: c.s.folio, asunto: 'Cita para el cotejo documental y verificación del pago.',
       cuerpo: [
         datosPersona(datos, c),
         el('div', { class: 'doc-recuadro' }, [APD.datosLista([
@@ -197,7 +197,7 @@
     return hoja(datos, { titulo: 'FACTURA', subtitulo: 'MUESTRA SIN VALIDEZ FISCAL', clase: 'doc-muestra', folioDoc: f.folio_fiscal,
       asunto: 'Pago de derechos por la acreditación.',
       cuerpo: [
-        el('p', { class: 'doc-marca', texto: 'Muestra. La factura real la emite el sistema de facturación de la Secretaría (CFDI) y Facturación carga su PDF y su XML después de la cita de cotejo.' }),
+        el('p', { class: 'doc-marca', texto: 'Muestra. La factura real la emite el sistema de facturación de la Secretaría (CFDI) y Facturación carga su PDF y su XML después de la cita de cotejo documental.' }),
         seccion('Emisor', APD.datosLista([['Nombre', 'Secretaría del Medio Ambiente de la Ciudad de México'], ['RFC', f.rfc_emisor || 'Sin dato en la prueba']])),
         seccion('Receptor', APD.datosLista([['RFC', f.rfc_receptor], ['Nombre o razón social', f.nombre_receptor]])),
         tabla(['Cantidad', 'Concepto', 'Importe'], [['1', (c.curso && c.curso.pago_concepto) || 'Acreditación', importe != null ? APD.moneda(importe) : '—']]),

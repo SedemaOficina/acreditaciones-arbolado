@@ -27,7 +27,7 @@
     C6: 'Bienvenida',
     S1: 'Solicitud enviada',
     S2: 'Solicitud con observaciones',
-    S5: 'Documentos validados: cita de cotejo',
+    S5: 'Documentos validados: cita de cotejo documental',
     S6: 'Solicitud rechazada',
     S7: 'Solicitud cerrada: se agotaron las oportunidades de corrección',
     S8: 'Corrección recibida',

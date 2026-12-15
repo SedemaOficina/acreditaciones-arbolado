@@ -1208,7 +1208,7 @@
               case 'cerrar':
                 // El mismo motivo que escribe la base (03-apd-reglas.sql): «Mis trámites» lo distingue por él (alta 5)
                 pon({ estado: 'concluida_sin_atender', estado_desde: en, inasistencias: (s.inasistencias || 0) + 1,
-                  motivo_cierre: `No se presentó a su cita de cotejo ${(s.inasistencias || 0) + 1} veces.` });
+                  motivo_cierre: `No se presentó a su cita de cotejo documental ${(s.inasistencias || 0) + 1} veces.` });
                 break;
               case 'no_es_la_persona':
                 // No se atiende la cita; se avisa a la Dirección y la cuenta queda bloqueada hasta aclararlo

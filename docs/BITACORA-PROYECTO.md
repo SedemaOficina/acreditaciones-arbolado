@@ -2683,3 +2683,22 @@ sólo mostraba la lista de las que faltan.
 - P227 (nuevo): preguntar al área si en la cita de cotejo bastan los originales o también se piden copias.
 - Pruebas: «Revisa y crea» comprueba el teléfono en grupos, que no aparezca «Contraseña», que no haya barra y que el
   último dato no lleve raya; el acuse comprueba que el formulario ya no se ve (antes, la barra).
+
+## 2026-12-15 · Bloque 147 · «Cotejo» se llama «cotejo documental» en toda la plataforma
+
+- Pedido de Liber (15/12/2026): donde diga «citas de cotejo», «Citas de cotejo documental»; donde diga sólo «cotejo»,
+  «cotejo documental», en toda la plataforma.
+- Se cambió todo texto que se ve: menú del personal, títulos y agenda de «Citas de cotejo documental», «Atender una cita
+  de cotejo documental», «Terminar el cotejo documental», avisos y resultados de la cita, «Mis trámites», solicitud,
+  datos de la cuenta, facturación, recorrido y menú de pruebas, correos (S5, T2 y la pausa), el documento imprimible
+  «CITA DE COTEJO DOCUMENTAL», el nombre visible del perfil («Revisión y cotejo documental»), los mensajes de error de la
+  base (`03-apd-reglas.sql`), el motivo de cierre por inasistencias y el nombre y la descripción de los parámetros
+  (`04-apd-catalogos.sql`). «Cotejo de documentos» pasa a «cotejo documental» (sin repetir «documentos»).
+- No cambian las claves internas (`cotejo.html`, `config-cotejo.js`, `revision_cotejo`, `cotejo_pausa`, momento y sección
+  `cotejo`, `inasistencias_cotejo_maximas`), los `data-uso`, los comentarios ni el verbo «cotejar».
+- `docs/AVISOS-POR-CORREO.md` (S5, sección 3 y T2) y `docs/DECISIONES.md` al día; `datos/ficticios.json`,
+  `datos/bitacora-ficticia.json` y `db/esquemas-formularios/` regenerados.
+- Pruebas: las que buscaban el texto anterior se pusieron al día (mapa de la sede, menú por perfil, B4-05, pasos del
+  cotejo, ajustes 25/10, recorrido y el cierre por segunda inasistencia en la base). Base 542/542; probar-sitio 3,227
+  (las 46 que buscaban el texto viejo pasan al volver a correr sus partes); revelado 71, examen 169, lector, esquemas y
+  acomodos (177 pantallas, 0) en verde.

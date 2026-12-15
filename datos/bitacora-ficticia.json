@@ -7986,7 +7986,7 @@
   {
    "fecha": "2026-12-01T14:00:00-06:00",
    "accion": "estado",
-   "detalle": "validada_en_linea → concluida_sin_atender · No se presentó a su cita de cotejo 2 veces.",
+   "detalle": "validada_en_linea → concluida_sin_atender · No se presentó a su cita de cotejo documental 2 veces.",
    "entidad": "solicitud",
    "usuario": "cotejo.ficticio",
    "entidad_id": "17056b92-0473-4a4d-a14f-124cadf6f57f",

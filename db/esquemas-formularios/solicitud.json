@@ -1,6 +1,6 @@
 {
   "formulario": "solicitud.html",
-  "generado": "2026-12-14T17:28:38.344Z",
+  "generado": "2026-12-15T16:34:06.277Z",
   "campos": {
     "tramite": {
       "etiqueta": "tramite",
@@ -706,7 +706,7 @@
       ]
     },
     "factura_datos": {
-      "etiqueta": "¿Quieres la factura con tus datos fiscales?",
+      "etiqueta": "¿A nombre de quién sale tu factura?",
       "tipo": "opcion",
       "requerido": true,
       "sensible": false,

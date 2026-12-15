@@ -160,7 +160,7 @@
   const PANTALLAS = [
     ['Público', [['index.html', 'Inicio'], ['verificar.html', 'Verificar una acreditación'], ['material.html', 'Material de estudio']]],
     ['Persona solicitante', [['cuenta.html', 'Crear cuenta'], ['entrar.html', 'Entrar'], ['tramites.html', 'Mis trámites'], ['datos.html', 'Mi perfil'], ['solicitud.html', 'Solicitud']]],
-    ['Personal', [['revision.html', 'Solicitudes por revisar'], ['citas.html', 'Citas de cotejo'], ['grupos.html', 'Grupos (armar un grupo)'],
+    ['Personal', [['revision.html', 'Solicitudes por revisar'], ['citas.html', 'Citas de cotejo documental'], ['grupos.html', 'Grupos (armar un grupo)'],
       // Consulta general del trámite de una persona (sin registro asistido, decisión del 26/10/2026)
       ['ventanilla.html', 'Consultar un trámite']]],
     ['Instructor', [['asistencia.html', 'Asistencia'], ['aplicar.html', 'Aplicar el examen']]],
@@ -175,13 +175,13 @@
     ['Administración del sistema', [['configuracion.html', 'Configuración'], ['configuracion.html?perfil=capacitacion', 'Configuración (capacitación)']]],
     ['Salón de cómputo', [['examen.html', 'Examen en línea']]]
   ];
-  const NOMBRES = Object.assign({ 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo', 'corregir.html': 'Cargar el documento correcto', 'grupo.html': 'Un grupo', 'acreditaciones.html': 'Acreditaciones', 'acreditacion.html': 'Una acreditación', 'factura.html': 'Cargar una factura', 'entregar.html': 'Entregar la credencial' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
+  const NOMBRES = Object.assign({ 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo documental', 'corregir.html': 'Cargar el documento correcto', 'grupo.html': 'Un grupo', 'acreditaciones.html': 'Acreditaciones', 'acreditacion.html': 'Una acreditación', 'factura.html': 'Cargar una factura', 'entregar.html': 'Entregar la credencial' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
   const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'grupo.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html', 'factura.html'];
   const LLENA = ['cuenta.html', 'solicitud.html', 'verificar.html'];           // «Llenar con datos ficticios»
   const ENVIO = ['cuenta.html', 'datos.html', 'entrar.html', 'solicitud.html']; // aceptan ?simular= (config-*.js)
   /* Mapa del trámite («Quién hace qué, fase por fase»): siempre a la mano para ubicarse (decisión 2026-10-17) */
   const MAPA = 'https://claude.ai/artifact/UzM6bcm2uZz6rKMwLTKrzc';
-  const FASES = ['Cuenta y solicitud', 'Revisión en línea', 'Cotejo y pago', 'Bandeja y grupos', 'Curso y examen', 'Emisión y entrega', 'Vigencia y renovación'];
+  const FASES = ['Cuenta y solicitud', 'Revisión en línea', 'Cotejo documental y pago', 'Bandeja y grupos', 'Curso y examen', 'Emisión y entrega', 'Vigencia y renovación'];
   const FASE_PANTALLA = { 'index.html': 1, 'cuenta.html': 1, 'ventanilla.html': 1, 'entrar.html': 1, 'datos.html': 1, 'solicitud.html': 1, 'revision.html': 2, 'revisar.html': 2, 'citas.html': 3, 'cotejo.html': 3, 'corregir.html': 3, 'facturacion.html': 3, 'factura.html': 3, 'grupos.html': 4, 'grupo.html': 4, 'capacitacion.html': 4, 'asistencia.html': 5, 'aplicar.html': 5, 'examen.html': 5, 'material.html': 5, 'material-personal.html': 5, 'verificar.html': 7,
     'acreditaciones.html': 7, 'acreditacion.html': 7, 'reposicion.html': 7, 'entregar.html': 6 };
   const FASE_ESTADO = { borrador: 1, enviada: 2, con_observaciones: 2, rechazada: 2, cancelada: 1, concluida_sin_atender: 2, validada_en_linea: 3,
@@ -200,7 +200,7 @@
     ['documentos', '1 documento cargado aparte', 'documentos cargados aparte'],
     // El borrador con sus archivos, aparte de los envíos (auditoría «intentar romperlo», F4 M6)
     ['borradores', '1 borrador de solicitud', 'borradores de solicitud'],
-    ['revisiones', '1 revisión', 'revisiones'], ['cotejos', '1 cita de cotejo atendida', 'citas de cotejo atendidas'],
+    ['revisiones', '1 revisión', 'revisiones'], ['cotejos', '1 cita de cotejo documental atendida', 'citas de cotejo documental atendidas'],
     ['facturas', '1 factura cargada', 'facturas cargadas'],
     ['grupos', '1 cambio en grupos o asistencia', 'cambios en grupos o asistencia'],
     ['lista', '1 pase de lista del examen', 'pases de lista del examen'], ['examenes', '1 código de examen', 'códigos de examen'],
@@ -267,7 +267,7 @@
       : pagina === 'configuracion.html' && typeof APD_PERSONAL !== 'undefined'
         ? ((q) => `${q.nombre} · personal, ${q.perfil.toLowerCase()} (configuración del sistema)`)(APD_PERSONAL.quienEs(APD_PERSONAL.perfilDePrueba('administracion')))
       : ['facturacion.html', 'factura.html'].includes(pagina) ? `${typeof APD_PERSONAL !== 'undefined' ? APD_PERSONAL.FACTURACION.nombre : 'Sofía Ejemplo Facturadora'} · personal, Facturación (carga las facturas)`
-      : enPersonal ? `${APD_PERSONAL_NOMBRE()} · personal, ${['citas.html', 'cotejo.html'].includes(pagina) ? 'citas de cotejo' : ['grupos.html', 'grupo.html'].includes(pagina) ? 'grupos del curso' : pagina === 'material-personal.html' ? 'material de estudio' : pagina === 'ventanilla.html' ? 'consulta de trámites' : 'revisión documental'}`
+      : enPersonal ? `${APD_PERSONAL_NOMBRE()} · personal, ${['citas.html', 'cotejo.html'].includes(pagina) ? 'citas de cotejo documental' : ['grupos.html', 'grupo.html'].includes(pagina) ? 'grupos del curso' : pagina === 'material-personal.html' ? 'material de estudio' : pagina === 'ventanilla.html' ? 'consulta de trámites' : 'revisión documental'}`
       : persona ? `${APD.nombreCompleto(persona)} · persona solicitante${persona.de_prueba ? ' (cuenta creada en la prueba)' : ''}` : 'nadie (sin sesión)';
     const etapaActual = actual && !enPersonal ? APD_CASOS_PRUEBA.etapaDe(actual.clave) : null;
     const ahora = el('div', { class: 'menu-pruebas-ahora' }, [
@@ -506,7 +506,7 @@
           // Recorrido del trámite con una sola persona, paso por paso (pedido de Liber del 12/12/2026; app/recorrido.js)
           typeof window.APD_RECORRIDO === 'undefined' ? null : window.APD_RECORRIDO.activo()
             ? tarea(null, `Seguir el recorrido del trámite (paso ${window.APD_RECORRIDO.paso()} de ${window.APD_RECORRIDO.total})`, 'La barra de arriba dice qué papel tienes y qué hacer. «Salir», en la barra, lo termina.', () => dialogo.close(), null, { 'data-tarea': 'recorrido' })
-            : tarea(null, 'Recorrer el trámite completo', 'Con una sola persona, de crear la cuenta a verificar su acreditación, en 15 pasos: en cada uno eres quien le toca (la persona, la revisión, el cotejo, facturación, la persona instructora…). Eliges el curso.', vistaRecorrido, null, { 'data-tarea': 'recorrido' })
+            : tarea(null, 'Recorrer el trámite completo', 'Con una sola persona, de crear la cuenta a verificar su acreditación, en 15 pasos: en cada uno eres quien le toca (la persona, la revisión, el cotejo documental, facturación, la persona instructora…). Eliges el curso.', vistaRecorrido, null, { 'data-tarea': 'recorrido' })
         ].filter(Boolean))]),
         pie
       ]);

@@ -4557,7 +4557,7 @@ async function mapaSede(navegador) {
   }
 
   // 2. Cita, curso y entrega, en teléfono y en escritorio: el marco, el enlace, el aviso de Google y la política
-  const casos = [['cita', conLugar('cita'), 'Tu cita de cotejo es'], ['curso', conLugar('curso'), 'Tu curso es'], ['entrega', conLugar('entrega'), 'La entrega de tu credencial es']];
+  const casos = [['cita', conLugar('cita'), 'Tu cita de cotejo documental es'], ['curso', conLugar('curso'), 'Tu curso es'], ['entrega', conLugar('entrega'), 'La entrega de tu credencial es']];
   for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
     for (const [k, p, frase] of casos) {
       if (!p) { mal(t(`no hay en los datos una persona sólo con ${k}`)); continue; }
@@ -4604,7 +4604,7 @@ async function mapaSede(navegador) {
       const r = await lee(page);
       const despues = await page.evaluate(() => Boolean(document.querySelector('[data-solicitudes]').compareDocumentPosition(document.querySelector('[data-mapa-sede]')) & Node.DOCUMENT_POSITION_FOLLOWING));
       const fichas = await page.$$eval('[data-solicitudes] > .ficha', (l) => l.length);
-      comprueba(fichas === 2 && r.marcos === 1 && r.bloques === 1 && r.visible && despues && r.frase === `Tu cita de cotejo y tu curso son en el ${nombre}, ${direccion}.` && !errores.length,
+      comprueba(fichas === 2 && r.marcos === 1 && r.bloques === 1 && r.visible && despues && r.frase === `Tu cita de cotejo documental y tu curso son en el ${nombre}, ${direccion}.` && !errores.length,
         t(`cita y curso a la vez a ${ancho} px: ${fichas} tarjetas y ${r.marcos} mapa, después de ellas: «${r.frase}»`));
       comprueba(r.marco && r.marco.ancho <= r.marco.anchoFicha + 0.5, t(`cita y curso a ${ancho} px: el mapa cabe en su tarjeta (${r.marco && Math.round(r.marco.ancho)} px)`));
       await sinDesborde(page, t(`cita y curso a ${ancho} px`));
@@ -4626,7 +4626,7 @@ async function mapaSede(navegador) {
     const { c, page, errores, aGoogle } = await nuevo(390, 844, { sesion: conLugar('cita').id, datosDe });
     await abre(page);
     const r = await lee(page);
-    comprueba(r.visible && !r.marcos && !r.enlace && !r.aviso && !aGoogle.length && r.frase === `Tu cita de cotejo es en el ${nombre}.`
+    comprueba(r.visible && !r.marcos && !r.enlace && !r.aviso && !aGoogle.length && r.frase === `Tu cita de cotejo documental es en el ${nombre}.`
       && r.pendientes.join() === 'Pendiente: dirección y referencias para llegar.' && !errores.length,
       t(`con sede_mapa y sede_direccion vacíos: «Dónde es» con «${r.frase}» y «${r.pendientes.join(' ')}», sin mapa, sin enlace y sin pedir nada a Google`));
     await c.close();
@@ -5336,7 +5336,7 @@ async function focoAccesibilidad(navegador) {
       const otros = [...document.querySelectorAll('.menu-enlace:not([aria-current])')];
       return { actual: actual.querySelector('.menu-nombre').textContent, rasgo: rasgo(actual), otros: [...new Set(otros.map(rasgo))] };
     });
-    comprueba(r.actual === 'Citas de cotejo' && r.otros.length > 0 && !r.otros.includes(r.rasgo), `B4-05: «${r.actual}» lleva aria-current y un rasgo que no es color (${r.rasgo} frente a ${r.otros.join(' | ')})`);
+    comprueba(r.actual === 'Citas de cotejo documental' && r.otros.length > 0 && !r.otros.includes(r.rasgo), `B4-05: «${r.actual}» lleva aria-current y un rasgo que no es color (${r.rasgo} frente a ${r.otros.join(' | ')})`);
     await c.close();
   }
 
@@ -5690,12 +5690,12 @@ async function pasosTareas(navegador) {
       await revisaPaso(pg, 'cotejo', ancho);
       await siguienteTeclado(pg, 'cotejo', ancho);
       const res = await pg.$$eval('[data-resumen-lista] li', (l) => l.map((x) => x.textContent));
-      comprueba(res.length === ks.length + 2 && /Sí es la persona/.test(res[0]) && res.slice(1, -1).every((x) => /Es igual/.test(x)) && /El pago está bien/.test(res[res.length - 1]) && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'Terminar el cotejo',
+      comprueba(res.length === ks.length + 2 && /Sí es la persona/.test(res[0]) && res.slice(1, -1).every((x) => /Es igual/.test(x)) && /El pago está bien/.test(res[res.length - 1]) && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'Terminar el cotejo documental',
         `[pasos ${ancho}] cotejo · Resultado: el resumen (persona, cada documento, pago) antes de «Terminar el cotejo»`);
       await revisaPaso(pg, 'cotejo', ancho);
       await pulsa(pg, `${pasoVisible} [data-accion="enviar"]`);
       await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
-      comprueba(/Cotejo terminado/.test(await pg.textContent('[data-hecho]:not(.pasos-btn)')) && await pg.isHidden('[data-con-formulario]'), `[pasos ${ancho}] cotejo: con el teclado se termina; pasa a la espera de grupo`);
+      comprueba(/Cotejo documental terminado/.test(await pg.textContent('[data-hecho]:not(.pasos-btn)')) && await pg.isHidden('[data-con-formulario]'), `[pasos ${ancho}] cotejo: con el teclado se termina; pasa a la espera de grupo`);
       sinErr(errores, ancho, 'cotejo');
       await c.close();
     }
@@ -7784,7 +7784,7 @@ async function recorridoTramite(navegador, ancho, alto) {
   pg.on('pageerror', (e) => errores.push(e.message));
   pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
   pg.on('dialog', (d) => d.dismiss().catch(() => {}));
-  const PAPELES = ['Persona solicitante', 'Persona solicitante', 'Revisión documental', 'Persona solicitante', 'Cotejo', 'Facturación', 'Persona solicitante', 'Grupos',
+  const PAPELES = ['Persona solicitante', 'Persona solicitante', 'Revisión documental', 'Persona solicitante', 'Cotejo documental', 'Facturación', 'Persona solicitante', 'Grupos',
     'Capacitación', 'Persona solicitante', 'Persona instructora', 'Persona instructora', 'Persona solicitante, en el salón de cómputo', 'Persona solicitante', 'Público'];
   try {
     await pg.goto(BASE + 'index.html');
@@ -8528,7 +8528,7 @@ async function ajustes25(navegador) {
     await como(pg, conCitaP.solicitante_id);
     await pg.goto(BASE + 'tramites.html');
     await pg.waitForSelector('[data-solicitudes] .ficha [data-oportunidades]');
-    comprueba((await texto(pg, '[data-solicitudes] [data-oportunidades]')) === 'Corregir lo que no coincidió en tu cita de cotejo no cuenta entre tus oportunidades para corregir.' && !errores.length,
+    comprueba((await texto(pg, '[data-solicitudes] [data-oportunidades]')) === 'Corregir lo que no coincidió en tu cita de cotejo documental no cuenta entre tus oportunidades para corregir.' && !errores.length,
       t('lo que no coincidió en el cotejo no cuenta entre las oportunidades para corregir, y se dice'));
     await c.close();
   }
@@ -10608,8 +10608,8 @@ async function entregaCredencial(navegador, ancho, alto) {
 const MENU_ESPERADO = {
   // Menú lateral por categorías (decisión de Liber del 14/12/2026): Trámites, Capacitación, Acreditaciones, Facturación y
   // Administración, con los nombres completos
-  revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo', 'Consultar un trámite', 'Grupos', 'Acreditaciones', 'Salir']],
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo', 'Consultar un trámite', 'Grupos', 'Grupos por asignar y confirmar', 'Material de estudio', 'Acreditaciones', 'Configuración', 'Salir']],
+  revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Acreditaciones', 'Salir']],
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Grupos por asignar y confirmar', 'Material de estudio', 'Acreditaciones', 'Configuración', 'Salir']],
   capacitacion: ['capacitacion.html', ['Grupos por asignar y confirmar', 'Material de estudio', 'Configuración', 'Salir']],
   instructor: ['asistencia.html', ['Asistencia', 'Aplicar el examen', 'Acreditaciones', 'Salir']],
   directivo: ['acreditaciones.html?perfil=directivo', ['Consultar un trámite', 'Grupos', 'Acreditaciones', 'Configuración', 'Salir']],

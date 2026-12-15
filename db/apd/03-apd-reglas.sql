@@ -508,7 +508,7 @@ BEGIN
   NEW.curp := upper(trim(NEW.curp));
   NEW.correo := lower(trim(NEW.correo));
   NEW.creada_en := apd.ahora();
-  NEW.numero_expediente := NULL;  -- se abre en el primer cotejo
+  NEW.numero_expediente := NULL;  -- se abre en el primer cotejo documental
   PERFORM apd.comprobar_correo(NEW);
   RETURN NEW;
 END $$;
@@ -1550,7 +1550,7 @@ BEGIN
   -- se cerró sin cotejo: la persona no se presentó o no trajo el pago (decisiones 2026-10-17)
   IF NEW.cita_en IS DISTINCT FROM OLD.cita_en THEN
     IF apd.contexto('usuario_tipo') <> 'personal' THEN
-      PERFORM apd.error('cita_de_personal', 'La cita de cotejo la asigna la Secretaría');
+      PERFORM apd.error('cita_de_personal', 'La cita de cotejo documental la asigna la Secretaría');
     END IF;
     IF OLD.estado = 'validada_en_linea' AND EXISTS (
          SELECT 1 FROM apd.cita c WHERE c.solicitud_id = NEW.id AND c.resultado IN ('pendiente', 'en_pausa')) THEN
@@ -1561,18 +1561,18 @@ BEGIN
     -- meses_adelanto_cita, que venía de la auditoría «intentar romperlo» 2026-10-18, F2 M4: se aceptaba el 31/12/9999).
     IF NEW.cita_en IS NOT NULL AND ((NEW.cita_en AT TIME ZONE 'America/Mexico_City')::date <= apd.hoy()
          OR (NEW.cita_en AT TIME ZONE 'America/Mexico_City')::date > apd.suma_dias_habiles(apd.hoy(), apd.parametro_texto('dias_habiles_cita')::integer)) THEN
-      PERFORM apd.error('cita_fuera_de_plazo', format('La cita de cotejo se da dentro de los %s días hábiles siguientes: del %s al %s',
+      PERFORM apd.error('cita_fuera_de_plazo', format('La cita de cotejo documental se da dentro de los %s días hábiles siguientes: del %s al %s',
         apd.parametro_texto('dias_habiles_cita'), to_char(apd.suma_dias_habiles(apd.hoy(), 1), 'DD/MM/YYYY'),
         to_char(apd.suma_dias_habiles(apd.hoy(), apd.parametro_texto('dias_habiles_cita')::integer), 'DD/MM/YYYY')));
     END IF;
     -- Las citas de cotejo son de lunes a viernes, de cita_hora_desde a cita_hora_hasta (sesión de trabajo del 23/10/2026:
     -- 9:30 a 14:30, P69; sábados y domingos inhábiles, P150)
     IF NEW.cita_en IS NOT NULL AND NOT apd.es_habil((NEW.cita_en AT TIME ZONE 'America/Mexico_City')::date) THEN
-      PERFORM apd.error('cita_en_fin_de_semana', 'Las citas de cotejo son de lunes a viernes, en días hábiles: elija otro día');
+      PERFORM apd.error('cita_en_fin_de_semana', 'Las citas de cotejo documental son de lunes a viernes, en días hábiles: elija otro día');
     END IF;
     IF NEW.cita_en IS NOT NULL AND ((NEW.cita_en AT TIME ZONE 'America/Mexico_City')::time < apd.parametro_texto('cita_hora_desde')::time
          OR (NEW.cita_en AT TIME ZONE 'America/Mexico_City')::time > apd.parametro_texto('cita_hora_hasta')::time) THEN
-      PERFORM apd.error('cita_fuera_de_horario', format('Las citas de cotejo son de %s a %s', apd.parametro_texto('cita_hora_desde'), apd.parametro_texto('cita_hora_hasta')));
+      PERFORM apd.error('cita_fuera_de_horario', format('Las citas de cotejo documental son de %s a %s', apd.parametro_texto('cita_hora_desde'), apd.parametro_texto('cita_hora_hasta')));
     END IF;
   END IF;
 
@@ -1625,7 +1625,7 @@ BEGIN
         NEW.motivo_cierre := 'Se agotaron las oportunidades de corrección';
       END IF;
       IF OLD.estado = 'validada_en_linea' AND apd.contexto('motivo') = '' THEN
-        PERFORM apd.error('cotejo_sin_motivo', 'Indique qué no coincidió en el cotejo');
+        PERFORM apd.error('cotejo_sin_motivo', 'Indique qué no coincidió en el cotejo documental');
       END IF;
     WHEN 'validada_en_linea' THEN
       IF ultima IS DISTINCT FROM 'validada' THEN
@@ -1635,7 +1635,7 @@ BEGIN
         PERFORM apd.error('documentos_sin_aceptar', 'Para validar, todos los documentos deben estar aceptados');
       END IF;
       IF NEW.cita_en IS NULL THEN
-        PERFORM apd.error('sin_cita', 'Para validar hay que asignar la cita de cotejo');
+        PERFORM apd.error('sin_cita', 'Para validar hay que asignar la cita de cotejo documental');
       END IF;
       -- Dictaminador: el perfil tiene que estar resuelto. Se calcula aquí porque el disparador del perfil corre
       -- después que éste. Con la carrera sin clasificar, primero se clasifica; si no cumple, se rechaza o se regresa
@@ -1666,12 +1666,12 @@ BEGIN
               AND rc.obligatorio AND r.forma = 'documento' AND r.momento = 'cotejo'
               AND NOT EXISTS (SELECT 1 FROM apd.documento d
                                WHERE d.solicitud_id = NEW.id AND d.requisito = rc.requisito AND d.vigente)) THEN
-        PERFORM apd.error('sin_factura', 'Cargue los documentos de la cita para concluir el cotejo');
+        PERFORM apd.error('sin_factura', 'Cargue los documentos de la cita para concluir el cotejo documental');
       END IF;
       -- En el cotejo el personal confirma que la fotografía es de quien se presentó (en la cita no se toma otra)
       IF OLD.estado = 'validada_en_linea' AND NOT EXISTS (
            SELECT 1 FROM apd.fotografia f WHERE f.solicitante_id = NEW.solicitante_id AND f.vigente AND f.estado = 'confirmada') THEN
-        PERFORM apd.error('foto_sin_confirmar', 'Confirme que la fotografía de la cuenta corresponde a la persona para concluir el cotejo');
+        PERFORM apd.error('foto_sin_confirmar', 'Confirme que la fotografía de la cuenta corresponde a la persona para concluir el cotejo documental');
       END IF;
       -- Todos los documentos en línea coincidieron con los que trajo la persona, y la cita quedó atendida
       IF OLD.estado = 'validada_en_linea' AND EXISTS (
@@ -1680,7 +1680,7 @@ BEGIN
       END IF;
       IF OLD.estado = 'validada_en_linea' AND NOT EXISTS (
            SELECT 1 FROM apd.cita c WHERE c.solicitud_id = NEW.id AND c.resultado = 'atendida' AND c.atendida_en >= OLD.estado_desde) THEN
-        PERFORM apd.error('cotejo_sin_cita', 'Registre la cita de cotejo como atendida para concluir el cotejo');
+        PERFORM apd.error('cotejo_sin_cita', 'Registre la cita de cotejo documental como atendida para concluir el cotejo documental');
       END IF;
       -- El expediente físico es de la persona: se abre en su primer cotejo y lo usan todos sus trámites (lo abre
       -- apd.solicitud_expediente, después de este disparador)
@@ -1814,7 +1814,7 @@ DECLARE s apd.solicitud;
 BEGIN
   SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id;
   IF s.estado <> 'validada_en_linea' OR s.cita_en IS DISTINCT FROM NEW.programada_en THEN
-    PERFORM apd.error('cita_fuera_de_turno', 'Una cita de cotejo sólo se crea al asignarla a una solicitud con sus documentos validados');
+    PERFORM apd.error('cita_fuera_de_turno', 'Una cita de cotejo documental sólo se crea al asignarla a una solicitud con sus documentos validados');
   END IF;
   NEW.resultado := 'pendiente';
   NEW.observacion := '';
@@ -1904,13 +1904,13 @@ BEGIN
     concat_ws(' · ', format('%s → %s', OLD.resultado, NEW.resultado), nullif(NEW.observacion, '')));
   CASE NEW.resultado
     WHEN 'con_observaciones' THEN
-      PERFORM set_config('apd.motivo', 'Cotejo: ' || NEW.observacion, true);
+      PERFORM set_config('apd.motivo', 'Cotejo documental: ' || NEW.observacion, true);
       UPDATE apd.solicitud SET estado = 'con_observaciones' WHERE id = NEW.solicitud_id;
     WHEN 'no_se_presento' THEN
       SELECT count(*) INTO inasistencias FROM apd.cita WHERE solicitud_id = NEW.solicitud_id AND resultado = 'no_se_presento';
       IF inasistencias >= apd.parametro_texto('inasistencias_cotejo_maximas')::integer THEN
         UPDATE apd.solicitud SET estado = 'concluida_sin_atender',
-               motivo_cierre = format('No se presentó a su cita de cotejo %s veces.', inasistencias)
+               motivo_cierre = format('No se presentó a su cita de cotejo documental %s veces.', inasistencias)
          WHERE id = NEW.solicitud_id;
       END IF;
     WHEN 'no_es_la_persona' THEN
@@ -1983,7 +1983,7 @@ CREATE TRIGGER revision_alta BEFORE INSERT ON apd.revision
 CREATE FUNCTION apd.correcciones_usadas(p_solicitud uuid) RETURNS integer LANGUAGE sql STABLE AS $$
   SELECT count(*)::integer FROM apd.revision r WHERE r.solicitud_id = p_solicitud AND r.resultado = 'con_observaciones'
 $$;
-COMMENT ON FUNCTION apd.correcciones_usadas(uuid) IS 'Revisiones en línea con observaciones de una solicitud: las oportunidades para corregir que ya recibió (parámetro oportunidades_correccion). El cotejo con observaciones no cuenta.';
+COMMENT ON FUNCTION apd.correcciones_usadas(uuid) IS 'Revisiones en línea con observaciones de una solicitud: las oportunidades para corregir que ya recibió (parámetro oportunidades_correccion). El cotejo documental con observaciones no cuenta.';
 CREATE FUNCTION apd.oportunidades_agotadas(p_solicitud uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT apd.correcciones_usadas(p_solicitud) > apd.parametro_texto('oportunidades_correccion')::integer
 $$;
@@ -2112,7 +2112,7 @@ BEGIN
     IF s.estado <> 'enviada'
        AND NOT (s.estado = 'validada_en_linea'
                 AND EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = NEW.solicitud_id AND c.resultado IN ('pendiente', 'en_pausa'))) THEN
-      PERFORM apd.fuera_de_turno(s, 'Sólo se revisan documentos de una solicitud enviada o en su cita de cotejo');
+      PERFORM apd.fuera_de_turno(s, 'Sólo se revisan documentos de una solicitud enviada o en su cita de cotejo documental');
     END IF;
     IF coalesce(NEW.revisado_por, '') = '' THEN
       PERFORM apd.error('revision_sin_responsable', 'La revisión de un documento registra quién la hizo');
@@ -2513,7 +2513,7 @@ BEGIN
     PERFORM apd.error('grupo_por_iniciar', 'A un grupo confirmado se agregan personas hasta el día anterior al inicio del curso');
   END IF;
   IF s.estado <> 'lista_para_curso' THEN
-    PERFORM apd.error('solicitud_no_lista', format('La solicitud %s no se puede agregar: sólo se agregan solicitudes con el cotejo terminado y sin grupo', s.folio));
+    PERFORM apd.error('solicitud_no_lista', format('La solicitud %s no se puede agregar: sólo se agregan solicitudes con el cotejo documental terminado y sin grupo', s.folio));
   END IF;
   -- El grupo se asigna con la factura ya cargada (decisión D5 de Liber, 13/12/2026)
   IF s.factura_id IS NULL THEN
