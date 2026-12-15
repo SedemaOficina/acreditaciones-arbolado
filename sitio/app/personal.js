@@ -812,7 +812,8 @@
       ponMarco(si ? 'plegado' : encima() ? 'encima' : 'abierto');
       plegar.setAttribute('aria-expanded', String(!si));
       plegar.replaceChildren(iconoMenu(si ? 'desplegar' : 'plegar'), el('span', { class: 'menu-plegar-texto', texto: si ? 'Mostrar menú' : 'Ocultar menú' }));
-      plegar.title = si ? 'Mostrar menú' : '';
+      plegar.title = si ? 'Mostrar menú' : 'Ocultar menú';
+      plegar.setAttribute('aria-label', si ? 'Mostrar menú' : 'Ocultar menú');
     };
     plegar.addEventListener('click', () => { const si = contenedor.dataset.plegado !== 'true'; ponPlegado(si); if (!encima()) guardaMenu({ [tipo]: si }); plegar.focus(); });
     ponAbierto(false);
@@ -825,14 +826,19 @@
     // vea al final sin tener que bajar la página; con menos de 700 px de alto la columna se va con la página (apd.css)
     const fija = global.matchMedia('(min-width: 1024px) and (min-height: 700px)');
     const mide = () => {
-      if (!fija.matches) { contenedor.style.removeProperty('block-size'); return; }
       const arriba = Math.max(0, (marco || contenedor).getBoundingClientRect().top);
+      // La flechita de plegar va fija en el borde derecho de la columna, a la altura de su inicio (apd.css)
+      contenedor.style.setProperty('--menu-arriba', `${Math.round(arriba)}px`);
+      if (!fija.matches) { contenedor.style.removeProperty('block-size'); return; }
       contenedor.style.blockSize = `calc(100vh - ${Math.round(arriba)}px)`;
     };
     let pendiente = false;
     const pide = () => { if (!pendiente) { pendiente = true; global.requestAnimationFrame(() => { pendiente = false; mide(); }); } };
     global.addEventListener('scroll', pide, { passive: true });
     global.addEventListener('resize', pide);
+    // La cabecera cambia de alto al cargar las letras y las franjas de prueba: se vuelve a medir
+    global.addEventListener('load', pide);
+    if (global.ResizeObserver) new global.ResizeObserver(pide).observe(document.body);
     mide();
     pintaPendientesMenu(contenedor, perfil);
   }
