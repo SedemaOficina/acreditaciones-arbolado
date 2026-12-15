@@ -690,9 +690,10 @@
         a.querySelector('.menu-cifra')?.remove();
         const [n, texto, urgente] = cuentas[a.dataset.seccion] || [0];
         const nombre = a.querySelector('.menu-nombre').textContent;
+        // El tooltip dice sólo el nombre de la sección (pedido de Liber del 15/12/2026); la cifra la dice el globito y,
+        // al lector de pantalla, su texto oculto
         a.dataset.tip = nombre;
         if (!n) return;
-        a.dataset.tip = `${nombre}: ${n} ${texto}`;
         a.append(el('span', { class: `menu-cifra${urgente ? ' menu-cifra-urgente' : ''}` }, [document.createTextNode(String(n)), el('span', { class: 'solo-lector', texto: ` ${texto}` })]));
       });
     }).catch(() => { /* sin datos, el menú se queda sin globitos */ });
