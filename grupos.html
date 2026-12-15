@@ -35,8 +35,11 @@
   </div>
 </header>
 
+<!-- Menú lateral del personal por perfil (decisión de Liber del 14/12/2026): fuera de <main>, antes; lo pinta
+     APD_PERSONAL.pintaSesion. Desde 1024 px, columna a la izquierda; en teléfono y tableta, renglón con el botón «Menú». -->
+<div class="marco-personal">
+<aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
 <main class="pagina pagina-amplia" id="contenido">
-  <div class="sesion personal-sesion" data-sesion-personal></div>
 
   <!-- «Grupos» (decisiones de Liber del 14/12/2026, maqueta «Grupos ordenados»): al entrar, el tablero por curso (personas
        listas para grupo, las que esperan su factura y los grupos que todavía reciben personas, con sus lugares libres) y
@@ -67,7 +70,7 @@
     <form id="armar" class="arm-form" data-formkit="manual" action="#" method="post">
       <!-- Paso 1 · el curso -->
       <section class="tarjeta arm-paso" data-paso data-titulo="El curso" id="paso-curso" hidden>
-        <h4 class="titulo-paso">¿Para qué curso?</h4>
+        <h3 class="titulo-paso">¿Para qué curso?</h3>
         <fieldset class="grupo" data-campo="curso" data-requerido data-uso="Fijar el curso del grupo (apd.grupo.tipo_acreditacion y apd.grupo.modalidad).">
           <legend class="etiqueta solo-lector">Curso</legend>
           <!-- autocomplete off: lo elige quien arma el grupo. Cuántas esperan y la nota de cada curso las pone app/grupos.js -->
@@ -89,13 +92,13 @@
       <!-- Paso 2 · la semana: calendario por mes con la columna «Semana» (Libre / No disponible y su motivo) y los grupos
            pintados en sus días; a la derecha, la semana elegida con su horario y la leyenda -->
       <section class="tarjeta arm-paso" data-paso data-titulo="La semana" id="paso-semana" hidden>
-        <h4 class="titulo-paso">¿Qué semana?</h4>
+        <h3 class="titulo-paso">¿Qué semana?</h3>
         <p class="bajada" data-bajada-semana></p>
         <div class="arm-semana-cuerpo">
           <div class="arm-cal" data-calendario-curso>
             <div class="cal-cabeza">
               <button type="button" class="btn-icono cal-mes-boton" data-mes="-1" aria-label="Mes anterior"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg></button>
-              <h5 class="cal-mes" id="cal-mes" data-mes-nombre></h5>
+              <h4 class="cal-mes" id="cal-mes" data-mes-nombre></h4>
               <button type="button" class="btn-icono cal-mes-boton" data-mes="1" aria-label="Mes siguiente"><svg class="icono" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button>
             </div>
             <!-- Los nombres de los días son sólo para la vista: cada semana dice sus fechas, si está libre o por qué no, y
@@ -144,7 +147,7 @@
       <!-- Paso 3 · quiénes van: elegir personas es una acción sobre una lista, no un dato del formulario (la base la revisa:
            apd.inscripcion_alta) -->
       <section class="tarjeta arm-paso" data-paso data-titulo="Quiénes van" id="paso-personas" hidden>
-        <h4 class="titulo-paso">¿Quiénes van?</h4>
+        <h3 class="titulo-paso">¿Quiénes van?</h3>
         <p class="bajada" data-propuesta></p>
         <div data-ya-estan hidden></div>
         <!-- Escritorio (desde 1024 px): filtro por organización y la espera como tabla compacta con su encabezado (sólo
@@ -185,7 +188,7 @@
            instructora y la asigna, y confirma el grupo, el área de Instructores y Capacitación (ajustes del equipo,
            25/10/2026). -->
       <section class="tarjeta arm-paso" data-paso data-titulo="Confirmar" id="paso-confirmar" hidden>
-        <h4 class="titulo-paso" data-titulo-confirmar>Revise y confirme</h4>
+        <h3 class="titulo-paso" data-titulo-confirmar>Revise y confirme</h3>
         <div data-resumen></div>
         <!-- Cómo queda el grupo al guardarlo (confirmado o por confirmar, y qué le falta): cambia con lo que se elige -->
         <div class="arm-queda" data-queda></div>
@@ -258,6 +261,7 @@
     </div>
   </div>
 </main>
+</div>
 
 <footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
   <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->

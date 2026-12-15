@@ -31,8 +31,11 @@
   </div>
 </header>
 
+<!-- Menú lateral del personal por perfil (decisión de Liber del 14/12/2026): fuera de <main>, antes; lo pinta
+     APD_PERSONAL.pintaSesion. Desde 1024 px, columna a la izquierda; en teléfono y tableta, renglón con el botón «Menú». -->
+<div class="marco-personal">
+<aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
 <main class="pagina pagina-amplia" id="contenido">
-  <div class="sesion personal-sesion" data-sesion-personal></div>
 
   <section class="tarjeta" aria-labelledby="t-aplicar" data-con-grupo hidden>
     <h2 class="titulo-paso" id="t-aplicar">Aplicar el examen</h2>
@@ -114,6 +117,7 @@
     </form>
   </dialog>
 </main>
+</div>
 
 <!-- Papeletas para imprimir: una por persona con código vigente -->
 <div class="papeletas" data-papeletas aria-hidden="true"></div>
