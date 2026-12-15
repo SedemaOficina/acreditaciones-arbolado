@@ -76,8 +76,11 @@
     if (curp && curp.value) curp.dispatchEvent(new Event('input', { bubbles: true }));
     for (const n of ['aviso', 'humano']) for (const c of form.querySelectorAll(`input[name="${n}"]`)) c.checked = false;
     // Después del anuncio del núcleo, que así queda sustituido: se dice una vez, con lo que falta poner otra vez
-    setTimeout(() => FormKit.anuncia(`${FormKit.config.mensajes.borradorRecuperado} Pon otra vez tu fotografía y tu contraseña.`, { visible: notaBorrador }), 0);
+    setTimeout(() => { FormKit.anuncia(`${FormKit.config.mensajes.borradorRecuperado} Pon otra vez tu fotografía y tu contraseña.`, { visible: notaBorrador }); sinAvisoDelNucleo(); }, 0);
   };
+  /* Al recuperar o descartar, el núcleo pone además su propio recuadro arriba del formulario («Se descartó el borrador: el
+     formulario empieza vacío.»): con la nota de arriba se leía dos veces lo mismo (Liber, 15/12/2026). Se queda sólo la nota. */
+  function sinAvisoDelNucleo() { const a = form.querySelector(':scope > [data-aviso-formkit]'); if (a) a.hidden = true; }
   /* Falla del estándar, registrada como P179 (RS-01, como en la solicitud): al recuperar o descartar, el núcleo oculta
      la franja con el botón enfocado y el foco cae en <body>. Mientras, el foco va al primer campo del paso en que se
      quedó (el borrador recuerda el paso). */
@@ -86,7 +89,7 @@
     franja.addEventListener('click', (e) => {
       const a = e.target.closest('[data-borrador="recuperar"], [data-borrador="descartar-si"]');
       if (!a) return;
-      if (a.dataset.borrador === 'descartar-si') FormKit.anuncia('Se descartó lo que habías escrito.', { visible: notaBorrador });
+      if (a.dataset.borrador === 'descartar-si') { FormKit.anuncia('Se descartó lo que habías escrito.', { visible: notaBorrador }); setTimeout(sinAvisoDelNucleo, 0); }
       setTimeout(() => { const c = form.querySelector('[data-paso]:not([hidden]) input:not([type="hidden"]):not([readonly])'); if (c) c.focus(); }, 0);
     });
   }
@@ -114,8 +117,8 @@
 
   /* ----- «Revisa y crea»: el resumen antes de crear la cuenta -----
      Lo que escribió, por paso, con «Cambiar», que lleva al campo (data-editar: lo atiende el módulo «pasos»). La
-     contraseña no se muestra: sólo que ya está escrita. No es el módulo «revision» del estándar porque ése mostraría la
-     contraseña tal cual. */
+     contraseña no se lista (Liber, 15/12/2026: antes decía «Ya la escribiste»; el paso «Tu contraseña» ya no deja seguir
+     sin ella). No es el módulo «revision» del estándar porque ése mostraría la contraseña tal cual. */
   const resumen = form.querySelector('[data-resumen-cuenta]');
   const valor = (id) => { const c = document.getElementById(id); return c ? c.value.trim() : ''; };
   function cambiar(campo, que) {
@@ -142,9 +145,8 @@
       dato('CURP', valor('curp'), 'curp'),
       dato('Fecha de nacimiento', valor('fecha_nacimiento'), 'curp'),
       dato('Correo electrónico', valor('correo'), 'correo'),
-      dato('Teléfono', valor('telefono'), 'telefono'),
-      dato('Fotografía', foto ? fotoResumen(foto) : '', 'foto'),
-      dato('Contraseña', valor('contrasena') ? 'Ya la escribiste (no se muestra)' : '', 'contrasena')
+      dato('Teléfono', APD.telefonoTexto(valor('telefono')), 'telefono'),
+      dato('Fotografía', foto ? fotoResumen(foto) : '', 'foto')
     ]));
   }
   if (resumen) form.addEventListener('formkit:paso', (e) => { if (e.detail.paso.contains(resumen)) pintaResumen(); });

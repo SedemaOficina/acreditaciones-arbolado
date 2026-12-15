@@ -105,7 +105,7 @@
       const previo = previos.get(campo.dataset.campo);
       if (original) {
         const nuevo = APD.nombreDeArchivo(campo.dataset.nombreArchivo, persona, original);
-        val.replaceChildren(el('span', { class: 'rev-archivo-nuevo', texto: nuevo }), el('span', { class: 'rev-archivo-original', texto: `Archivo que subiste: ${original}` }));
+        val.replaceChildren(el('span', { class: 'rev-archivo-nuevo', texto: nuevo }), el('span', { class: 'rev-archivo-original' }, ['Archivo que subiste: ', el('em', { texto: original })]));
       } else if (previo && previo.estado !== 'con_observacion') {
         // Lo que ya estaba cargado se envía con la solicitud: se dice así, no «No indicado» (D1)
         const guardado = nombreGuardado(previo, campo, persona);
@@ -346,19 +346,12 @@
     const folio = ((acuse.querySelector('[data-acuse-folio]') || {}).textContent || '').trim();
     const descarga = acuse.querySelector('[data-acuse-descarga]');
     if (descarga && folio) { descarga.href = `documento.html?doc=acuse&folio=${encodeURIComponent(folio)}`; descarga.hidden = false; }
-    const lista = form.querySelector('[data-revision-lista]');
-    const resumen = acuse.querySelector('[data-acuse-resumen]');
-    if (lista && resumen) {
-      const copia = lista.cloneNode(true);
-      for (const x of copia.querySelectorAll('[data-editar], button, [id]')) { if (x.matches('[data-editar], button')) x.remove(); else x.removeAttribute('id'); }
-      resumen.querySelector('[data-acuse-resumen-lista]').replaceChildren(...copia.childNodes);
-      resumen.hidden = false;
-    }
-    correoDelAcuse(acuse, resumen, persona, folio, tipo, modalidad);
+    // Sin el resumen «Lo que enviaste» (Liber, 15/12/2026): el correo va antes de «Qué sigue»
+    correoDelAcuse(acuse, acuse.querySelector('.secuencia'), persona, folio, tipo, modalidad);
   }
 
   /* El correo del acuse (Liber, 14/12/2026; app/correos.js): S1 al enviar la solicitud, S8 (propuesto) al reenviar una
-     corrección. Va entre los datos del acuse y «Lo que enviaste». */
+     corrección. Va entre los datos del acuse y «Qué sigue». */
   function correoDelAcuse(acuse, resumen, persona, folio, tipo, modalidad) {
     const fecha = ((acuse.querySelector('[data-acuse-fecha]') || {}).textContent || '').trim();
     const tramite = `${APD.TIPOS[tipo]} · ${modalidad === 'renovacion' ? 'renovación' : 'solicitud nueva'}`;
@@ -404,7 +397,7 @@
       sinOpciones([`No encontramos la solicitud ${folio} entre tus trámites, o ya no se puede modificar.`]);
       return null;
     }
-    document.querySelector('[data-bajada-tramite]').textContent = `Continúas la solicitud ${s.folio}. La acreditación ya no cambia.`;
+    Object.assign(document.querySelector('[data-bajada-tramite]'), { textContent: `Continúas la solicitud ${s.folio}. La acreditación ya no cambia.`, hidden: false });
     fija('tipo', s.tipo_acreditacion);
     const ant = s.acreditacion_anterior_id ? datos.acreditacion.find((a) => a.id === s.acreditacion_anterior_id) : null;
     ponTramite(s.tipo_acreditacion, s.modalidad, ant ? ant.numero : '', datos);
@@ -452,6 +445,7 @@
       }
       document.querySelector('[data-observaciones]').hidden = false;
       const bajada = document.querySelector('[data-bajada-tramite]');
+      if (bajada) bajada.hidden = false;
       if (bajada) bajada.textContent = `Corriges la solicitud ${s.folio}: ${obs.length === 1 ? 'tienes 1 observación' : `tienes ${obs.length} observaciones`} en «Documentos» (paso 3). La acreditación ya no cambia.`;
     }
     return s;
