@@ -1513,9 +1513,9 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 /* «Qué revisar» por documento en «Revisar una solicitud» (pedido de Liber del 15/12/2026): una caja con lo que hay que
    comprobar; lo que debe coincidir con lo declarado va primero y su valor en un renglón propio (un nombre largo ya no se
    corta junto a la etiqueta). Sustituye la ayuda gris y la caja «Debe coincidir con lo que declaró». */
-.que-revisar { margin: 0; padding: var(--e-2) var(--e-3); border-inline-start: var(--b-2) solid var(--dorado); border-radius: var(--r-ctrl); background: var(--fondo); }
+.que-revisar { margin: 0; padding: var(--e-2) var(--e-3); font-size: var(--t-sm); border-inline-start: var(--b-2) solid var(--dorado); border-radius: var(--r-ctrl); background: var(--fondo); }
 .que-revisar-titulo { margin: 0 0 var(--e-1); font-weight: 700; }
-.que-revisar-lista { margin: 0; padding-inline-start: var(--e-5); list-style: disc; display: grid; gap: var(--e-1); }
+.que-revisar-lista { margin: 0; padding-inline-start: var(--e-5); list-style: disc; display: grid; gap: 0; }
 .que-revisar-valor { display: block; overflow-wrap: anywhere; }
 
 /* La persona arriba de los pasos: la fotografía arriba del nombre y más grande (pedido de Liber del 15/12/2026) */
