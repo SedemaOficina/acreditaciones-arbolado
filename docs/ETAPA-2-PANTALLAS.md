@@ -12,9 +12,9 @@ sólo se cuida que funcionen. La asistencia y el examen se cuidan en los dos tam
 |---|---|---|
 | Solicitudes por revisar | `sitio/revision.html` · `app/revision.js` | Bandeja de las solicitudes enviadas, de la que más espera a la más reciente. Búsqueda por nombre, CURP, folio de la solicitud o número de expediente; filtros por acreditación, nueva o renovación y vuelta de revisión (plegados en teléfono bajo «Filtrar»). Señala carrera por clasificar, perfil que podría no cumplir y documentos corregidos. **Escritorio** (desde 1024 px; acomodo aprobado por Liber el 25/10/2026, DIAGNOSTICO 4.3): arriba, cuatro indicadores que son enlaces («Por revisar» con las atrasadas, «Citas de hoy» con las que faltan por atender, «Avisos por teléfono» pendientes y «En espera de grupo» en cuántos cursos) y, debajo, las pestañas del estándar (módulo `pestanas`) «Solicitudes por revisar (N)» | «Avisos por teléfono (N)» | «Registro asistido»; búsqueda y filtros en una fila, filas compactas de unos 44 px y, desde 1280 px y 700 px de alto, el encabezado de la tabla fijo. Con más de 25, paginación del estándar (módulo `paginacion`) de 25 en 25 (o 50 o 100) en el mismo orden: la página 1 es la de más espera; una búsqueda o un filtro regresa a la página 1. En teléfono y tableta, todo como antes (sin indicadores ni pestañas, las secciones una debajo de otra), salvo la paginación con más de 25 |
 | Revisar una solicitud | `sitio/revisar.html?folio=…` · `app/revisar.js` | En la revisión de la segunda corrección (la última oportunidad para corregir, parámetro `oportunidades_correccion`; ajustes del equipo, 25/10/2026), un aviso desde el inicio («Es la revisión de la segunda corrección: la última oportunidad») y, en «Resultado», si algo queda con observación, la acción es «Cerrar la solicitud» (con contorno de peligro, confirmación y el motivo ya escrito, «Se agotaron las oportunidades de corrección»), no regresar con observaciones; si todo está bien, se valida como siempre. Por pasos (decisión de Liber del 24/10/2026; módulo «pasos» del estándar): «Perfil» (sólo dictaminador: carrera, experiencia, «Carrera por clasificar» o perfil que podría no cumplir), un paso por cada documento que trae la solicitud con «¿El documento está bien?» («Sí, está bien» / «No, tiene un problema», con los motivos frecuentes y lo que se le dirá a la persona) y el visor al lado (en teléfono, «Ver documento» a pantalla completa), «Resultado» con el resumen antes de confirmar (validar, enviar observaciones o rechazar, con confirmación) y «Fecha de la cita» sólo si todo está bien (días hábiles, de 9:30 a 14:30, con el calendario). Si se rechaza por el perfil, del perfil se pasa al resultado. Arriba, los datos de la persona y de la solicitud y las revisiones anteriores. En una 2.ª revisión, lo aceptado antes y sin cambios dice «Aceptado antes» en su paso y cuenta como aceptado; se puede reabrir; lo corregido dice qué se le pidió Lo que leyó la lectura automática de la CURP y de la constancia de situación fiscal se ve en un recuadro junto a su documento (P217): apoya, no decide. |
-| Citas de cotejo | `sitio/citas.html` · `app/citas.js` | Agenda del día por hora (sede única), con la situación de cada cita: por atender, en pausa, documento cargado (retomar), atendida con su expediente, no se presentó, sin pago, regresó con observaciones, no era la persona. Día anterior y siguiente con citas; la búsqueda (nombre, CURP, folio o expediente) busca en todos los días |
-| Atender una cita de cotejo | `sitio/cotejo.html?folio=…` · `app/cotejo.js` | Por pasos (decisión de Liber del 24/10/2026): «¿Es la persona?» (si llegó y, con la fotografía de la cuenta, si es ella; «No es la persona» detiene la cita y bloquea la cuenta), «Documentos originales» (cada requisito con «Sí, es igual» / «No es igual», con «Ver lo que cargó» en el visor y, si alguno no es igual, si lo trae hoy), «Pago» (el comprobante por el monto y la referencia; desde el bloque 3 de facturación, 13/12/2026, la factura ya no se carga en la cita: la carga Facturación después) y «Resultado» con el resumen: terminar (abre el expediente y pasa a la espera de grupo), pausa del día, regresar con observaciones, otra cita (sin pago o primera inasistencia), cerrar (segunda inasistencia) o no atender (no es la persona). Lo que no hace falta se salta: sin la persona, del primer paso al resultado; con un documento que no es igual, de los originales al resultado. Retomar una pausa empieza en «Documentos originales» y coteja sólo lo que no coincidió. |
-| Facturación (bloque 3 de facturación, decisión D5 de Liber del 13/12/2026) | `sitio/facturacion.html` · `app/facturacion.js` | Perfil «Facturación». «Por facturar»: las solicitudes con el cotejo terminado y sin factura (`apd.bandeja_facturacion`), las más antiguas primero, con a nombre de quién va (la persona con su constancia, público en general o su institución de gobierno) y desde cuándo esperan; «Cargar factura» abre la de cada una. «Facturadas»: las últimas 20, con a quién amparan (varias personas de gobierno o una credencial repuesta). |
+| Citas de cotejo documental | `sitio/citas.html` · `app/citas.js` | Agenda del día por hora (sede única), con la situación de cada cita: por atender, en pausa, documento cargado (retomar), atendida con su expediente, no se presentó, sin pago, regresó con observaciones, no era la persona. Día anterior y siguiente con citas; la búsqueda (nombre, CURP, folio o expediente) busca en todos los días |
+| Atender una cita de cotejo documental | `sitio/cotejo.html?folio=…` · `app/cotejo.js` | Por pasos (decisión de Liber del 24/10/2026): «¿Es la persona?» (si llegó y, con la fotografía de la cuenta, si es ella; «No es la persona» detiene la cita y bloquea la cuenta), «Documentos originales» (cada requisito con «Sí, es igual» / «No es igual», con «Ver lo que cargó» en el visor y, si alguno no es igual, si lo trae hoy), «Pago» (el comprobante por el monto y la referencia; desde el bloque 3 de facturación, 13/12/2026, la factura ya no se carga en la cita: la carga Facturación después) y «Resultado» con el resumen: terminar (abre el expediente y pasa a la espera de grupo), pausa del día, regresar con observaciones, otra cita (sin pago o primera inasistencia), cerrar (segunda inasistencia) o no atender (no es la persona). Lo que no hace falta se salta: sin la persona, del primer paso al resultado; con un documento que no es igual, de los originales al resultado. Retomar una pausa empieza en «Documentos originales» y coteja sólo lo que no coincidió. |
+| Facturación (bloque 3 de facturación, decisión D5 de Liber del 13/12/2026) | `sitio/facturacion.html` · `app/facturacion.js` | Perfil «Facturación». «Por facturar»: las solicitudes con el cotejo documental terminado y sin factura (`apd.bandeja_facturacion`), las más antiguas primero, con a nombre de quién va (la persona con su constancia, público en general o su institución de gobierno) y desde cuándo esperan; «Cargar factura» abre la de cada una. «Facturadas»: las últimas 20, con a quién amparan (varias personas de gobierno o una credencial repuesta). |
 | Cargar la factura | `sitio/factura.html?folio=…` · `app/factura.js` | El PDF y el XML (CFDI 4.0). Lo leído del XML (RFC, nombre, folio fiscal, total, método de pago y fecha) en una línea de datos, con las reglas de la base (`APD.reglaFactura`): bloquea lo que la base rechazaría y sólo avisa si el RFC no es el de la constancia. Al registrarla, la persona entra a la espera de grupo. |
 | Cargar el documento correcto (persona) | `sitio/corregir.html?folio=…` · `app/corregir.js` | Con la cita en pausa, la persona carga ese mismo día el documento que no coincidió; se pide sólo ése |
 | Grupos (paso a paso) | `sitio/grupos.html?curso=…&mes=…&semana=…&paso=…` · `app/grupos.js` | Opción B1 de la maqueta «Grupos: propuestas de rediseño» (decisión de Liber del 24/10/2026; sustituye al planeador por curso de la propuesta A y a «Programar un curso» de la B: un solo camino para armar un grupo). En usted. Título «Grupos», la fecha de hoy y el paso a paso «Armar un grupo» con la barra de pasos del estándar (módulo `pasos`, con `aria-current="step"` y el foco al título de cada paso; sin `.barra-fija`, P177) y, debajo, lo elegido hasta ahora (curso · semana · personas). **1. El curso**: los cuatro cursos como opciones del estándar, cada uno con cuántas personas esperan y su nota (prioritarias desde 15 días, P143; vencidas en renovación; «Falta gente para un grupo (mínimo 5)» o para cuántos grupos nuevos alcanza). **2. La semana**: calendario por mes (flechas «Mes anterior» y «Mes siguiente», de este mes a tres más, inactivas con `aria-disabled` en sus límites) con la columna «Semana»: «Libre» con «2 lugares libres» o «1 lugar libre de 2» (botón con `aria-pressed` y nombre completo: «Elegir la semana del 2 al 6 de noviembre de 2026: 2 lugares libres») o «No disponible» con su motivo (ya pasó, ya empezó, faltan menos de 7 días, ya hay 2 grupos, día inhábil); todas las reglas son las de `APD_PERSONAL.razonNoInicio` y `delDia` (P149, P150, P151), como la base. Los grupos se pintan en sus días con el color de su situación (por confirmar, confirmado, en curso, ya terminó; los de otro curso aparte, porque cuentan para el máximo), su folio el primer día y «Examen» el último; sábado y domingo sombreados; «Hoy» marcado; la semana elegida, resaltada con «Nuevo grupo». En teléfono (menos de 760 px) el calendario es una lista de semanas con sus fechas y sus grupos. A la derecha, la semana elegida con su horario (lunes a viernes, 9:00 a 15:00; el viernes del curso de primera vez, repaso de conocimientos y examen final en el PILARES), el «Primer día del curso» (dd/mm/aaaa, de sólo lectura: sale de la semana) y la leyenda. El curso de un día (renovación) elige además el día de la semana (lunes a viernes; el que no se puede dice por qué). Se propone la primera semana que se puede. **3. Quiénes van**: la espera del curso con las que más esperan ya marcadas hasta el cupo (`APD_PERSONAL.lasQueMasEsperan`: prioridad, renovación por vencimiento con vencidas primero, bloques sólo de gobierno local y federal con «Su grupo …» o si alcanzan para uno propio), «n de 25 lugares · se confirma con al menos 5 personas» (se anuncia al marcar o desmarcar), las propuestas a la vista y el resto en «Cambiar a quiénes van (N más en espera)» (C3-01), el tipo de grupo (el grupo propio sólo para instituciones de gobierno: dependencias de la Ciudad, Alcaldías y dependencias federales; con gente de una empresa, consultoría, particular, institución educativa o independiente la opción no se ofrece y una línea dice por qué; no se pide oficio: ajustes del equipo, 25/10/2026) y el aviso «… ya tiene su grupo» con «Agregarlas a APD-G-…». **4. Confirmar**: resumen (grupo con su nombre calculado y el folio que tendrá, curso, semana, horario, lugar, examen final, personas, tipo y «Persona instructora: la asigna el área de Instructores y Capacitación»; la hora de entrada no se elige: el horario, de 9:00 a 15:00 de lunes a viernes, va en el resumen como dato y el grupo toma la hora del parámetro `curso_hora_entrada`, decisión de Liber del 24/10/2026), la línea «La persona instructora la asigna el área de Instructores y Capacitación, que también confirma el grupo» y cómo queda antes de guardarlo («Se crea por confirmar» con lo que le falta). Desde los ajustes del equipo (25/10/2026) quien arma el grupo no elige instructor ni hay «Por asignar», propuesta automática ni «Crear sin confirmar»: «Crear el grupo» siempre lo crea por confirmar, sin persona instructora. Al crear, regresa a «Grupos programados» con un aviso (con «Qué sigue» y la ficha) y la fila del grupo nuevo resaltada («Recién creado»). La dirección guarda el curso, el mes, la semana y el paso: «Atrás» regresa al paso anterior y recargar lo conserva; las elegidas de cada curso, en la pestaña (C4-04, F3 B7). **Grupos programados**: una tabla por curso (módulo `tabla`; folio con enlace a su ficha, semana, personas de 25, situación —en curso con su día, confirmado, por confirmar, sin semana, propuesta vencida, no inició— y lo que le falta: semana, personas y persona instructora, o «Que Capacitación lo confirme») con «Completar con las N que más esperan» (ya no «Confirmar el grupo»: lo confirma Capacitación en la ficha), «Elegir semana»/«Cambiar la semana»/«Elegir otra semana» (abre el paso 2 con ese grupo) y «Agregar personas» (paso 3); «Grupos que ya terminaron», plegado. Con `?grupo=APD-G-…` el paso a paso completa ese grupo (curso y tipo fijos, «Ya están en el grupo (n)»; uno sin semana puede seguir sin ella; uno confirmado sólo recibe personas) y termina en su ficha. **Escritorio** (desde 1024 px; acomodo aprobado por Liber el 25/10/2026, DIAGNOSTICO 4.4): pestañas del estándar «Armar un grupo» | «Grupos programados (N)» | «Ya terminaron (N)» (abierto); al armar, el paso a la izquierda y a la derecha el panel «Grupo en preparación» (antes «Tu grupo»; unos 380 px; fijo desde 700 px de alto, nunca más alto que la ventana): curso, semana, horario, tipo de grupo, el cupo con su barra («6 de 25 lugares · se confirma con al menos 5 personas»), «Atrás» y «Siguiente» (o «Crear el grupo»; pulsan los del paso) y las elegidas con «Quitar» (anuncia «n de 25» como al desmarcar). Paso 1, los cuatro cursos en 2 × 2; paso 2, el calendario a lo ancho, con el primer día y la leyenda debajo (la semana elegida y su horario, en el panel); paso 3, la espera como tabla compacta con casilla (Persona · Organización · Espera · Folio; los bloques de una institución de gobierno con su casilla de bloque) y un filtro por organización; paso 4, el resumen en dos columnas. «Ver los grupos programados» no se ve (lo dice la pestaña). En teléfono y tableta, todo como antes |
@@ -25,11 +25,11 @@ sólo se cuida que funcionen. La asistencia y el examen se cuidan en los dos tam
 | Examen en línea (persona) | `sitio/examen.html` · `app/examen.js` | En las computadoras del salón, sin cuenta: entrar con el código → ¿eres tú? → instrucciones → una pregunta por pantalla (reloj, avance, mapa de preguntas, marcar para revisar) → revisar y enviar → calificación y qué sigue. Una recarga o el cambio de computadora vuelven al examen con lo contestado. Por ahora sólo se diseña la interfaz: todas las preguntas son de opción múltiple con cuatro opciones de texto; el examen real y su página se construyen después (decisión de Liber, 18/10/2026) |
 | Lo común del examen | `app/examen-servidor.js` · `app/examen-grupo.js` · `app/codigo-examen.js` · `datos/examen-ficticio.js` | Servidor simulado del examen (códigos, orden por persona, respuestas, tiempo, calificación, suspensión, reposición), quién presenta el examen de un grupo, formato propio del código y banco ficticio (10 preguntas de cultura general en los dos exámenes, 60 minutos; el real nunca entra al repositorio, P85) |
 | Material de estudio (personal) | `sitio/material-personal.html` · `app/material-personal.js` | Agregar un PDF (hasta 30 MB), editar datos y apartados, reemplazar el archivo (no borra el anterior), publicar u ocultar (ocultar pide confirmación) |
-| Acreditaciones (sesión de trabajo del 23/10/2026) | `sitio/acreditaciones.html` · `app/acreditaciones.js` | Pantalla nueva: no había otra del personal que mostrara las acreditaciones de una persona. «Reposiciones por atender» (acta por revisar, por entregar y esperando el acta corregida) y el padrón, con búsqueda por número, nombre o CURP; cada fila abre la ficha. En la prueba, el perfil llega en `?perfil=` (`instructor` o `administracion`; sin él, revisión y cotejo) |
+| Acreditaciones (sesión de trabajo del 23/10/2026) | `sitio/acreditaciones.html` · `app/acreditaciones.js` | Pantalla nueva: no había otra del personal que mostrara las acreditaciones de una persona. «Reposiciones por atender» (acta por revisar, por entregar y esperando el acta corregida) y el padrón, con búsqueda por número, nombre o CURP; cada fila abre la ficha. En la prueba, el perfil llega en `?perfil=` (`instructor` o `administracion`; sin él, revisión y cotejo documental) |
 | Una acreditación | `sitio/acreditacion.html?numero=…` · `app/acreditacion.js` | Situación, titular, fechas, origen y entrega. «Cancelar acreditación» (P120) sólo para instructores y directivos (P201, 26/10/2026; la administración del sistema ya no) y sólo si está vigente: diálogo de confirmación con sus consecuencias, motivo (10 caracteres o más) y fundamento, con el foco en el motivo (excepción del 20/10/2026). Cancelada: cuándo, quién, el motivo y el fundamento. Reposición de la credencial (P140): el acta (ver), revisarla (aceptarla u observaciones) y, con el acta aceptada, entregar la credencial repuesta con el XML de la factura de la cuota (bloque 3 de facturación: lo leído en una línea de datos, con `APD.reglaFacturaReposicion`; ya no se capturan RFC, nombre ni folio) |
 | Reposición de tu credencial (persona) | `sitio/reposicion.html?numero=…` · `app/reposicion.js` | Desde «Mis trámites» («Pedir la reposición de tu credencial»), de tú: qué pasó (pérdida o robo) y el acta (PDF, JPG o PNG de hasta 5 MB, módulo `archivos`); con observaciones, carga el acta corregida. «Mis trámites» muestra cada paso y, con el acta aceptada, la cuota y «Dónde es» |
-| Consultar un trámite (sin registro asistido, decisión de Liber del 26/10/2026) | `sitio/ventanilla.html?buscar=…` · `app/ventanilla.js` | Consulta general del personal de revisión y cotejo (era la ventanilla del registro asistido; el archivo conserva su nombre). Buscar por CURP, nombre, folio o expediente. Ficha en lenguaje sencillo, de tú, para decírsela a la persona: qué cuenta tiene, en qué va cada trámite y qué sigue, con los estados de «Mis trámites». Sólo consulta: no carga nada por la persona ni tiene avisos por teléfono. Entrada en el inicio del personal (pestaña «Consultar un trámite» en escritorio) y en la cabecera desde 1024 px (en teléfono agregaba un renglón a todas las pantallas del personal) |
-| Lo común | `app/personal.js` | Perfiles ficticios «revisión y cotejo», «instructor», «capacitación» (Instructores y Capacitación, 25/10/2026) «facturación» (bloque 3 de facturación, 13/12/2026: sólo «Facturación»), «directivo» (P201, 26/10/2026: «Acreditaciones» con «Cancelar acreditación», sin la cola de reposiciones) y «administración del sistema», cabecera del personal (con «Acreditaciones»), espera y vuelta de cada solicitud, citas de cotejo y su situación, siguiente expediente, decisiones de la prueba en el navegador |
+| Consultar un trámite (sin registro asistido, decisión de Liber del 26/10/2026) | `sitio/ventanilla.html?buscar=…` · `app/ventanilla.js` | Consulta general del personal de revisión y cotejo documental (era la ventanilla del registro asistido; el archivo conserva su nombre). Buscar por CURP, nombre, folio o expediente. Ficha en lenguaje sencillo, de tú, para decírsela a la persona: qué cuenta tiene, en qué va cada trámite y qué sigue, con los estados de «Mis trámites». Sólo consulta: no carga nada por la persona ni tiene avisos por teléfono. Entrada en el inicio del personal (pestaña «Consultar un trámite» en escritorio) y en la cabecera desde 1024 px (en teléfono agregaba un renglón a todas las pantallas del personal) |
+| Lo común | `app/personal.js` | Perfiles ficticios «revisión y cotejo documental», «instructor», «capacitación» (Instructores y Capacitación, 25/10/2026) «facturación» (bloque 3 de facturación, 13/12/2026: sólo «Facturación»), «directivo» (P201, 26/10/2026: «Acreditaciones» con «Cancelar acreditación», sin la cola de reposiciones) y «administración del sistema», cabecera del personal (con «Acreditaciones»), espera y vuelta de cada solicitud, citas de cotejo documental y su situación, siguiente expediente, decisiones de la prueba en el navegador |
 
 En el menú de pruebas, «¿Quién?» → «Personal de la Secretaría» abre la pantalla de cada papel; también está en «Ir a otra pantalla».
 
@@ -62,7 +62,7 @@ pasar del 25 % del alto. Estilos en `sitio/app/apd.css`, sección «Escritorio»
 - **Máximo dos oportunidades para corregir** (ajustes del equipo, 25/10/2026; parámetro `oportunidades_correccion`): cada
   revisión en línea con observaciones da una oportunidad. Si en la revisión de la segunda corrección siguen las
   observaciones, la solicitud se cierra como «concluida sin atender», con el motivo «Se agotaron las oportunidades de
-  corrección» (lo hace la base), y la persona puede iniciar una nueva de inmediato. Que el cotejo regrese la solicitud con
+  corrección» (lo hace la base), y la persona puede iniciar una nueva de inmediato. Que el cotejo documental regrese la solicitud con
   observaciones no cuenta (P206). La persona ve en «Mis trámites» y al corregir «Te quedan 2 oportunidades para corregir»
   o «Esta es tu última oportunidad para corregir».
 - **Carrera por clasificar** (dictaminador): afín (2 años), disciplina afín (5) o no afín → se rechaza.
@@ -74,14 +74,14 @@ pasar del 25 % del alto. Estilos en `sitio/app/apd.css`, sección «Escritorio»
   es en el Vivero Nezahualcóyotl (sede única).
 - La base vuelve a aplicar todo: ver `docs/REGLAS.md` («→ rechazada», «Clasificar una carrera»).
 
-## 2a. Reglas del cotejo (decisiones 2026-10-17)
+## 2a. Reglas del cotejo documental (decisiones 2026-10-17)
 
 - **No se presenta**: cita nueva una sola vez; a la segunda inasistencia la solicitud se cierra como «concluida sin
   atender» (parámetro `inasistencias_cotejo_maximas`).
 - **No es la persona** de la fotografía ni de la identificación: no se atiende, nota para la Dirección y la cuenta queda
   bloqueada (P79).
 - **Un documento no coincide**: si la persona consigue el correcto ese día, la cita queda en pausa; lo carga en
-  «Mis trámites» y se retoma el cotejo de ese documento. Si no, regresa con observaciones y, tras una nueva revisión,
+  «Mis trámites» y se retoma el cotejo documental de ese documento. Si no, regresa con observaciones y, tras una nueva revisión,
   recibe otra cita. La pausa vence ese día (P80).
 - **Sin comprobante de pago**: otra cita, con el mismo monto.
 - **Todo en orden**: fotografía de la cuenta confirmada (en la cita no se toma otra), cita atendida → «En
@@ -172,7 +172,7 @@ pasar del 25 % del alto. Estilos en `sitio/app/apd.css`, sección «Escritorio»
   «Poda nueva», «Poda renovación», «Dictaminador técnico · nueva», «Dictaminador técnico · renovación» (`APD.cursoCorto`; decisión del 13/12/2026); completos:
   «Poda y derribo · nueva», «Dictaminador técnico · renovación» (`APD.cursoLargo`). El folio no cambia y va en chico
   debajo. En «Mis trámites», sólo con el grupo confirmado.
-- Quién arma los grupos: el perfil de revisión y cotejo (23/10/2026, P92), que ya no elige instructor ni confirma. La
+- Quién arma los grupos: el perfil de revisión y cotejo documental (23/10/2026, P92), que ya no elige instructor ni confirma. La
   persona instructora la asigna o la cambia, también durante el curso, y el grupo lo confirma el área de Instructores y
   Capacitación con su perfil «capacitación» (ajustes del equipo, 25/10/2026; la base: `perfiles_asignan_instructor`, con
   administración, que ya podía hacerlo todo). Sólo las instituciones de gobierno tienen grupo propio
@@ -183,7 +183,7 @@ pasar del 25 % del alto. Estilos en `sitio/app/apd.css`, sección «Escritorio»
 ## 2d. Avisos y confirmaciones (decisión del 2026-10-17, versión 0.37; con el estándar 1.4.1 desde el 2026-10-18 y la 1.5.1 desde el 2026-10-19)
 
 - Desenlace de cada acción del personal con el módulo `resultado` del estándar (`FormKit.resultado`: tono, título, hora,
-  quién, motivo y pasos; P113): revisión (validada, con observaciones, rechazada por perfil), cotejo (terminado, en
+  quién, motivo y pasos; P113): revisión (validada, con observaciones, rechazada por perfil), cotejo documental (terminado, en
   pausa, con observaciones, otra cita, no se presentó, cerrado, no es la persona), corrección y material de estudio. En
   la revisión, «Revisar la siguiente» con la que sigue en la bandeja.
 - Confirmación con `FormKit.confirma` (consecuencias, irreversible, `si`; P113-P114) en rechazar por perfil, cerrar la
@@ -191,15 +191,15 @@ pasar del 25 % del alto. Estilos en `sitio/app/apd.css`, sección «Escritorio»
   material de estudio. Dar de baja, cancelar un grupo y suspender un examen usan su propio diálogo, porque piden motivo.
 - Avisos con `FormKit.aviso`, también los que llevan pasos o enlaces (estándar 1.4.2, P131; `APD.pintaAviso` sólo vacía
   y muestra el contenedor y traduce el tono del proyecto), en grupos (paso a paso y grupos programados), asistencia,
-  aplicar el examen, citas, cotejo, datos, verificar, entrar y «Mis trámites»; el error de una acción sin elegir o sin marcar se ve junto a los
+  aplicar el examen, citas, cotejo documental, datos, verificar, entrar y «Mis trámites»; el error de una acción sin elegir o sin marcar se ve junto a los
   botones y señala en rojo las filas que faltan.
 - Líneas de datos (folio · fechas · revisión) con `.linea-datos` del estándar (1.4.4, P134; `APD.lineaDatos`): en la
-  revisión documental, el cotejo, la ficha del grupo, «Asistencia», lo elegido en el paso a paso de «Grupos» y «Mis
+  revisión documental, el cotejo documental, la ficha del grupo, «Asistencia», lo elegido en el paso a paso de «Grupos» y «Mis
   grupos de hoy».
 - Etiquetas con `APD.estado`, que delega en `FormKit.estado` (P118), y `APD.estadoSolicitud` y `APD.nombrePersonal`, en
   todas las bandejas y fichas.
 - Examen: «Aprobaste» / «No aprobaste» con icono, calificación y mínimo; el aviso del último minuto se ve junto al reloj.
-- «Qué sigue» en `ol.secuencia` (`APD.sigueEn`, P119) cuando son dos o más acciones en orden: cotejo terminado, en
+- «Qué sigue» en `ol.secuencia` (`APD.sigueEn`, P119) cuando son dos o más acciones en orden: cotejo documental terminado, en
   pausa y con observaciones; revisión con observaciones; corregir; grupo creado y grupo que dejó de estar confirmado;
   examen aprobado; y en «Mis trámites», cita asignada, cita sin pago, cita en pausa, espera de grupo, aprobada y
   acreditación lista.
@@ -216,20 +216,20 @@ vuelve a leer antes de guardar y comprueba después). La API tiene que dar lo mi
   cambió, sin guardar nada:
   - revisión: la solicitud (`estado` y `estado_desde`, o una versión) y los documentos vigentes que se vieron (id de cada
     carga): si la persona reenvió o ya hay otra revisión, 409 `conflicto` («La solicitud cambió desde que la abrió»);
-  - cotejo: la cita (`id` o `programada_en`), su resultado de partida (pendiente o en pausa) y, al retomar, `pausada_en`:
+  - cotejo documental: la cita (`id` o `programada_en`), su resultado de partida (pendiente o en pausa) y, al retomar, `pausada_en`:
     409 `cita_cerrada` o `cita_transicion` (una cita en pausa no pasa a «no se presentó» ni a «no era la persona»);
   - grupos: el grupo y su estado; confirmar vuelve a revisar cupo mínimo, anticipación y datos (`apd.grupo_cambio`).
 - **Transiciones.** Las de la base (`docs/REGLAS.md`): un reenvío sólo desde `borrador` o `con_observaciones`
   (`transicion_invalida`); una carga sólo en su turno (`carga_fuera_de_turno`).
 - **Unicidad y números que asigna la base.** Una solicitud activa por persona y tipo (`solicitud_activa`; el 23505 del
   índice `solicitud_una_activa`, si dos altas llegan a la vez, se responde con el mismo mensaje); folio de solicitud y de
-  grupo (`apd.siguiente_folio`) y número de expediente (`apd.asignar_expediente`, al terminar el cotejo): la API devuelve
+  grupo (`apd.siguiente_folio`) y número de expediente (`apd.asignar_expediente`, al terminar el cotejo documental): la API devuelve
   el asignado y la pantalla sólo muestra ése, nunca uno calculado al abrir; folio fiscal único (`folio_fiscal_repetido`;
   en «Cargar la factura» y en la credencial repuesta, 422 con `errores: [{ campo: 'factura_xml', mensaje }]`, porque el
   folio se lee del XML de la factura), que el núcleo pinta junto al campo.
 - **La respuesta es lo que quedó.** La API responde con el estado resultante y la pantalla dice eso, no lo que pidió:
   agregar a un grupo devuelve a quién inscribió y a quién no, con su razón (`solicitud_no_lista`, `cupo_maximo`,
-  `otra_organizacion`, `grupo_cerrado`); confirmar devuelve el estado del grupo; el cotejo, el expediente asignado.
+  `otra_organizacion`, `grupo_cerrado`); confirmar devuelve el estado del grupo; el cotejo documental, el expediente asignado.
 - **Doble clic e idempotencia.** Los formularios del estándar mandan `Idempotency-Key` (la misma mientras no se logre
   enviar); los botones propios que guardan también deben mandarla, y la API responde a un repetido con la primera
   respuesta. La pantalla, además, deshabilita el botón mientras guarda (`APD.ocupa`).
@@ -245,7 +245,7 @@ abre de entrada el primer documento (el comprobante de estudios si hay que decid
 pantalla completa. Al aceptar un documento, el visor y la lista pasan al siguiente sin decidir; con todo decidido, la
 página baja al resultado. PDF ficticios: `herramientas/documentos-ficticios.py`.
 
-## 2 ter. Escritorio · parte A: cabecera compacta, «Revisar una solicitud» y «Cita de cotejo»
+## 2 ter. Escritorio · parte A: cabecera compacta, «Revisar una solicitud» y «Cita de cotejo documental»
 
 Decisión de Liber del 25/10/2026 (diagnóstico y maquetas en `docs/diseno-escritorio/`, secciones 4.1, 4.2 y regla general
 2). Todo va en `app/apd.css`, sección «Escritorio» (1, 2 y 8), con `@media (min-width: 1024px)` o 1280 px (lo fijo, además,
@@ -257,7 +257,7 @@ más chicas.
   izquierda; nombre, perfil, secciones y «Salir» a la derecha, en una banda de 88 px. La sesión sigue al principio de
   `<main>` (mismo orden de lectura y mismas regiones): sube a la banda con un margen negativo. Las dos franjas de la
   versión de prueba, en un renglón cada una.
-- **Franja de contexto fija** (≤ 80 px): «← Solicitudes por revisar» o «← Citas de cotejo», fotografía o iniciales,
+- **Franja de contexto fija** (≤ 80 px): «← Solicitudes por revisar» o «← Citas de cotejo documental», fotografía o iniciales,
   nombre, CURP, adscripción, «Poda y derribo · renovación», folio y vuelta («1.ª revisión», «3.ª revisión (reenviada)») o
   cita, estado y, si aplica, «Última oportunidad». «Datos de la persona» (plegable del estándar, se
   abre como lista bajo la franja; Escape o un clic fuera lo cierran) lleva la ficha completa y la nota de la renovación.
@@ -266,7 +266,7 @@ más chicas.
   visor. El aviso de la última oportunidad y «Revisiones anteriores» van arriba de la decisión. En «Resultado» y «Fecha
   de la cita» la columna del visor muestra «Así queda la revisión». El visor queda debajo de la franja con el alto que
   queda de la ventana (rodeo de E4: el del estándar se pega a 12 px del borde y quedaba 32 px debajo de la barra fija).
-- **Cita de cotejo**: de 1024 a 1279 px como «Revisar»; desde 1280 px, la persona en una columna fija a la izquierda
+- **Cita de cotejo documental**: de 1024 a 1279 px como «Revisar»; desde 1280 px, la persona en una columna fija a la izquierda
   (fotografía de la cuenta de 120 × 150 px, nombre, CURP, folio, cita, expediente y la barra de pasos vertical) |
   formulario | visor. «Documentos originales» como tabla compacta: una fila por documento con «Ver lo que cargó» y
   «Sí, es igual / No es igual» (cada grupo conserva su leyenda como nombre); «No es igual» abre su observación debajo de
@@ -281,18 +281,18 @@ Prueba permanente: `SOLO=escritorio-a node herramientas/probar-sitio.mjs …` (1
 
 - **Una sola sección «Escritorio» en `app/apd.css`**: 1 · lo común (medidas, lo que sólo es de escritorio, cabecera
   compacta, pestañas desde 1024 px, composición con columna lateral, barra de acciones y el botón «Menú de pruebas»);
-  2 · Revisar y Cita de cotejo; 3 · inicio del personal; 4 · «Grupos»; 5 · Asistencia; 6 · Aplicar el examen; 7 · ficha
+  2 · Revisar y Cita de cotejo documental; 3 · inicio del personal; 4 · «Grupos»; 5 · Asistencia; 6 · Aplicar el examen; 7 · ficha
   del grupo; 8 · lo fijo. Cada pieza que el estándar 1.5.1 no trae lleva su «propuesta al estándar E<n>»
   (`docs/diseno-escritorio/DIAGNOSTICO.md`, sección 6). Nombres del contenido, sin prefijo de parte.
 - **Piezas comunes**: `.pestanas-escritorio` y `.titulo-de-pestana` con `APD_ESCRITORIO.pestanas` (`app/escritorio.js`:
   inicio del personal, «Grupos» y ficha del grupo; debajo de 1024 px, las secciones de siempre); `.con-lateral` con
   `.columna-lateral` («Tu grupo», 384 px; «Persona instructora y confirmación», 480 px); `.columna-lateral-fija` («Tu
-  grupo»; la persona de la cita de cotejo usa sus medidas desde 1280 px); `.franja-fija` (franja de contexto de Revisar y
-  del cotejo, celdas de la franja del pase de lista); `.barra-acciones-fija` (Asistencia). Medidas: `--alto-cabecera-personal`,
+  grupo»; la persona de la cita de cotejo documental usa sus medidas desde 1280 px); `.franja-fija` (franja de contexto de Revisar y
+  del cotejo documental, celdas de la franja del pase de lista); `.barra-acciones-fija` (Asistencia). Medidas: `--alto-cabecera-personal`,
   `--alto-franja`, `--margen-fijo`, `--reserva-menu-ancho` y `--reserva-menu-alto`.
 - **Botón «Menú de pruebas»** (sólo en la versión de prueba): en computadora, abajo a la izquierda en todas las pantallas
   del personal; lo fijo que llega a esa esquina le deja su lugar (la barra de acciones de Asistencia, a lo ancho; la columna
-  de la persona del cotejo, a lo alto). En teléfono y tableta, donde estaba (a la izquierda sólo en Asistencia, F3 B11).
+  de la persona del cotejo documental, a lo alto). En teléfono y tableta, donde estaba (a la izquierda sólo en Asistencia, F3 B11).
 - **Lo fijo**: en cada pantalla, a lo más la franja de arriba o la barra de acciones de abajo, y el encabezado de la tabla
   del inicio; sumado, nunca más del 25 % del alto. Las columnas laterales fijas caben en la ventana.
 - **Revisar**: «Contacto» dice el correo y el teléfono (sin registro asistido, 26/10/2026, toda cuenta tiene correo).
@@ -317,7 +317,7 @@ generan del catálogo de requisitos en `herramientas/construir-sitio.mjs` (marca
 (bandeja). El esquema del servidor es `db/esquemas-formularios/revisar.json`; `herramientas/probar-esquemas.mjs` lo
 prueba con el cálculo de los auxiliares que hará la API (17 casos).
 
-El cotejo sigue el mismo patrón: auxiliares `pedir_llegada`, `pedir_identidad`, `pedir_documentos`, `cotejar_<requisito>`,
+El cotejo documental sigue el mismo patrón: auxiliares `pedir_llegada`, `pedir_identidad`, `pedir_documentos`, `cotejar_<requisito>`,
 `pedir_hoy`, `pedir_pago` y `resultado` (`pedir_factura` se fue con el bloque 3 de facturación); bloques generados entre los marcadores `cotejo-documentos` y
 `cotejo-auxiliares` (y `corregir-*` para la corrección de la persona). Formato `folio-fiscal` del
 estándar (1.3.0, P82). Esquemas `cotejo.json` y `corregir.json` (19 casos). El examen tiene dos formularios del estándar: «Entra a tu examen» (formato propio `codigo-examen`, `app/codigo-examen.js`) y «Suspender el examen» (diálogo en `aplicar.html`); esquemas `examen-entrar.json` y `examen-suspender.json` (6 casos). Las condiciones van en `div[data-si]`; desde la 1.3.0
@@ -358,7 +358,7 @@ de `docs/pendientes.json`; aquí sólo se resume lo que toca a estas pantallas (
   etapa 3 la API entrega el archivo de cada solicitud.
 - Emisión y entrega el mismo día (P10) y su pantalla del personal (P203). Examen: tablas en la base y API (etapa 3),
   banco real (P74), regla con la práctica (P83), redondeo (P88) y tiempo adicional (P89).
-- Cotejo: aviso a la Dirección y desbloqueo (P79); tarea nocturna de pausas vencidas (P80); duración y cupo de las citas
+- Cotejo documental: aviso a la Dirección y desbloqueo (P79); tarea nocturna de pausas vencidas (P80); duración y cupo de las citas
   (P69; el horario, de 9:30 a 14:30 de lunes a viernes, ya está).
 - Sin registro asistido (26/10/2026): P207 a P213 ya no aplican; los letreros de ayuda no llevan teléfono hasta P132.
   Plazos: la bandeja todavía marca la espera en días naturales (P199).
@@ -381,6 +381,6 @@ de `docs/pendientes.json`; aquí sólo se resume lo que toca a estas pantallas (
   «Consultar un trámite» (`ventanilla.html?perfil=directivo`) y ve los grupos sólo de lectura: la lista en
   `capacitacion.html?perfil=directivo` («Grupos por confirmar» y confirmados, cada fila con «Ver») y la ficha del grupo sin
   formularios ni botones para cambiarlo. Prueba: `SOLO=directivo`.
-- **Cita de cotejo** (P205): en «Revisar» y en la cita nueva de «Cita de cotejo», del siguiente día hábil a 20 días hábiles
+- **Cita de cotejo documental** (P205): en «Revisar» y en la cita nueva de «Cita de cotejo documental», del siguiente día hábil a 20 días hábiles
   después (`dias_habiles_cita`), sin sábados ni domingos; la ayuda de la fecha dice el rango. «Mis trámites» dice «Corrige
   antes del …» (20 días hábiles) y hasta cuándo se revisa (10) (P199). Prueba: `SOLO=cita20`.

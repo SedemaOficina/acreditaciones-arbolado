@@ -23,12 +23,12 @@
     borrador: { texto: 'Borrador', tono: 'pend', sigue: 'Termina de cargar tus documentos y envía tu solicitud.' },
     // Qué sigue mientras se revisa (auditoría 2026-10-18, D12; Liber, 14/12/2026: sin repetir «la Secretaría» y el aviso
     // de qué corregir, por correo electrónico): la revisión y su resultado; tramites.js pone el plazo (P02) en el paso 1
-    enviada: { texto: 'En revisión documental', tono: 'marcha', sigue: { pasos: ['La Secretaría revisa que tus documentos estén completos y correctos.', 'Si algo falta, te indica por correo electrónico qué corregir.', 'Si todo está completo, te asigna una cita de cotejo.'] } },
+    enviada: { texto: 'En revisión documental', tono: 'marcha', sigue: { pasos: ['La Secretaría revisa que tus documentos estén completos y correctos.', 'Si algo falta, te indica por correo electrónico qué corregir.', 'Si todo está completo, te asigna una cita de cotejo documental.'] } },
     // Hay un plazo para corregir (P02: lo fija la Dirección); mientras no esté, se dice que existe (auditoría integral, alta 10)
     con_observaciones: { texto: 'Corrige y reenvía', personal: 'Con observaciones', tono: 'pend', sigue: { texto: 'Hay un plazo para corregir: si no reenvías tu solicitud a tiempo, se cierra.', pasos: ['Corrige lo que se indica arriba.', 'Vuelve a enviar tu solicitud.', 'La Secretaría la revisa otra vez.'] } },
     validada_en_linea: { texto: 'Acude a tu cita', personal: 'Cita asignada', tono: 'pend', sigue: { pasos: ['Lleva los originales de tus documentos, sin copias.', 'Paga los derechos e imprime tu comprobante de pago.', 'Acude a tu cita con tus documentos, tu comprobante y tu identificación oficial.'] } },
     // La persona espera el curso; el personal arma grupos con esa lista (decisión 2026-10-18)
-    lista_para_curso: { texto: 'En espera de curso', personal: 'En espera de grupo', tono: 'marcha', sigue: { texto: 'Tu cotejo terminó.', pasos: ['La Secretaría te asigna un grupo del curso.', 'Te avisa las fechas, la hora de entrada y la sede.', 'Asistes al curso y, el último día, presentas el examen.'] } },
+    lista_para_curso: { texto: 'En espera de curso', personal: 'En espera de grupo', tono: 'marcha', sigue: { texto: 'Tu cotejo documental terminó.', pasos: ['La Secretaría te asigna un grupo del curso.', 'Te avisa las fechas, la hora de entrada y la sede.', 'Asistes al curso y, el último día, presentas el examen.'] } },
     // Con grupo el curso está en marcha (por empezar o en curso), no terminado (auditoría 2026-10-18, D6)
     inscrita: { texto: 'Con grupo asignado', tono: 'marcha', sigue: 'Asiste a tu curso en las fechas indicadas.' },
     aprobada: { texto: 'Aprobada', tono: 'ok', sigue: 'La Secretaría emite tu acreditación.' },
@@ -348,7 +348,7 @@
   }
   /* Cerrada por no presentarse dos veces a la cita de cotejo: se distingue por el motivo que guarda la base
      («No se presentó a su cita de cotejo N veces.», 03-apd-reglas.sql), no por un dato propio de la prueba (alta 5) */
-  const cerradaPorInasistencia = (s) => s && s.estado === 'concluida_sin_atender' && /^No se presentó a su cita de cotejo/.test(s.motivo_cierre || '');
+  const cerradaPorInasistencia = (s) => s && s.estado === 'concluida_sin_atender' && /^No se presentó a su cita de cotejo documental/.test(s.motivo_cierre || '');
   /* Máximo de oportunidades para corregir (ajustes del equipo, 25/10/2026; la base: apd.correcciones_usadas y el parámetro
      oportunidades_correccion, 2). Cada revisión en línea con observaciones es una oportunidad; que el cotejo regrese la
      solicitud con observaciones no cuenta. Si la revisión de la última corrección vuelve a tener observaciones, la base
@@ -368,7 +368,7 @@
      la de ahora («Te quedan 2 oportunidades para corregir»), o que es la última. Lo del cotejo no cuenta y lo dice. */
   function oportunidades(datos, s) {
     if (!s || s.estado !== 'con_observaciones') return null;
-    if (observadaEnCotejo(datos, s)) return { cotejo: true, texto: 'Corregir lo que no coincidió en tu cita de cotejo no cuenta entre tus oportunidades para corregir.' };
+    if (observadaEnCotejo(datos, s)) return { cotejo: true, texto: 'Corregir lo que no coincidió en tu cita de cotejo documental no cuenta entre tus oportunidades para corregir.' };
     const quedan = Math.max(1, oportunidadesCorreccion(datos) - correccionesUsadas(datos, s) + 1);
     return quedan === 1
       ? { quedan, ultima: true, texto: 'Esta es tu última oportunidad para corregir.', detalle: 'Si en la revisión siguen las observaciones, tu solicitud se cierra y tienes que iniciar una nueva.' }

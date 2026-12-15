@@ -2,7 +2,7 @@
 
 Control del trámite para obtener o renovar la acreditación de **poda y derribo** o de **dictaminador
 técnico** de arbolado urbano de la Ciudad de México: solicitud en línea con cuenta, revisión documental,
-cotejo, integración de grupos de capacitación a demanda, asistencia y examen, emisión de la acreditación,
+cotejo documental, integración de grupos de capacitación a demanda, asistencia y examen, emisión de la acreditación,
 vigencia, renovación y verificación pública.
 
 Sustituye por completo el uso de Kobo ToolBox. Se construye para instalarse en el Sistema de Información
@@ -17,7 +17,7 @@ principio.
 |---|---|---|
 | 0. Decisiones previas | Nueve decisiones del SIA, reglas del trámite validadas en el mapa, modelo de datos, base y datos ficticios | **Cerrada** el 14/10/2026, con pendientes que no bloquean |
 | 1. Cascarón | Pantallas públicas y de la persona solicitante, con el Estándar de formularios del SIA y datos ficticios, publicadas y probadas en teléfono | **Construida** el 14/10/2026; falta revisión en dispositivos reales (`docs/ETAPA-1-PANTALLAS.md`) |
-| 2. Administración | Revisión, cotejo, bandeja de demanda, grupos, asistencia, examen, emisión; carga del padrón de Kobo | **En construcción**: revisión documental, citas y cotejo, grupos (paso a paso con calendario y grupos programados, desde el 24/10/2026), asistencia, examen en línea y material de estudio; faltan emisión y entrega, y carga del padrón de Kobo (`docs/ETAPA-2-PANTALLAS.md`) |
+| 2. Administración | Revisión, cotejo documental, bandeja de demanda, grupos, asistencia, examen, emisión; carga del padrón de Kobo | **En construcción**: revisión documental, citas y cotejo documental, grupos (paso a paso con calendario y grupos programados, desde el 24/10/2026), asistencia, examen en línea y material de estudio; faltan emisión y entrega, y carga del padrón de Kobo (`docs/ETAPA-2-PANTALLAS.md`) |
 | 3. Datos reales | Backend `crearRutasApd(pool)` sobre la base | — |
 | 4–6 | Trámites, indicadores, cierre y paquete para el SIA | — |
 
@@ -42,7 +42,7 @@ principio.
 | `sitio/material/` | PDF del material de estudio (documentos públicos de la Secretaría) |
 | `db/esquemas-formularios/` | Esquema de cada formulario para la validación en el servidor (generado del HTML) |
 | `docs/ETAPA-1-PANTALLAS.md` | Pantallas, archivos del estándar, configuración, validación en el servidor y lista de cierre |
-| `docs/ETAPA-2-PANTALLAS.md` | Pantallas del personal (revisión, citas, cotejo, examen), sus reglas, formularios y lo que falta |
+| `docs/ETAPA-2-PANTALLAS.md` | Pantallas del personal (revisión, citas, cotejo documental, examen), sus reglas, formularios y lo que falta |
 | `docs/AVISOS-POR-CORREO.md` | Catálogo de avisos por correo a la persona y a la Dirección (condición de lanzamiento, P23) |
 | `docs/BITACORA-PROYECTO.md` | Bitácora del proyecto por bloques, con los resultados de cada corrida de pruebas |
 | `docs/VERSIONES.md` | Historial de versiones de prueba (generado) |
@@ -107,7 +107,7 @@ siendo `publicar-sitio.sh`, a mano. Las baterías anotan cada falla y siguen; un
 ## Datos ficticios
 
 80 personas, solicitudes en todos los estados, 6 grupos (concluido, en curso, en integración —uno con fecha
-propuesta— y cancelado), una persona para cada caso del menú de pruebas, citas de cotejo en cada situación, acreditaciones en todas las situaciones de vigencia y los tres documentos del
+propuesta— y cancelado), una persona para cada caso del menú de pruebas, citas de cotejo documental en cada situación, acreditaciones en todas las situaciones de vigencia y los tres documentos del
 material de estudio (`datos/ficticios.json`).
 Nombres con apellidos de prueba («Ejemplo», «Muestra», «Prueba», «Ficticio», «Simulado», «Modelo»);
 correos `@ejemplo.local`; teléfonos de ceros; CURP formadas de su nombre y fecha ficticios con entidad `NE` (pasan las mismas comprobaciones que una real). La contraseña de las

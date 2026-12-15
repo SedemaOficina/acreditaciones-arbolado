@@ -49,7 +49,7 @@
     <!-- Sólo mientras la Secretaría no la confirme. Cómo se actualiza una fotografía ya confirmada: P100 (en la cita no se toma otra). -->
     <form id="form-foto" class="perfil-form" data-formkit="manual" data-seccion="foto" action="#" method="post" aria-label="Cambiar fotografía" hidden>
       <div class="campo" data-campo="foto" data-max="1" data-extensiones="jpg,jpeg,png" data-mb="5" data-sensible
-           data-finalidad="Reconocer a la persona en la cita de cotejo y en el curso, y confirmar su identidad y su asistencia el día del examen." data-requerido data-uso="Sustituir la fotografía de la persona antes de que se confirme en la cita.">
+           data-finalidad="Reconocer a la persona en la cita de cotejo documental y en el curso, y confirmar su identidad y su asistencia el día del examen." data-requerido data-uso="Sustituir la fotografía de la persona antes de que se confirme en la cita.">
         <span class="etiqueta" id="et-foto">Tu nueva fotografía</span>
         <p class="ayuda" id="ay-foto">De frente, sin lentes oscuros, gorra ni cubrebocas, con fondo claro y buena luz. Con ella te reconoceremos el día del examen.</p>
         <div data-archivos>
@@ -82,7 +82,7 @@
     <!-- Dónde se corrige (auditoría 2026-10-18, D22): en la cita de cotejo se revisa la identificación oficial. El horario de
          informes es de 9:00 a 15:00, de lunes a viernes (sesión de trabajo del 23/10/2026, parámetro informes_horario); el
          teléfono y el correo para aclaraciones siguen pendientes (P132): no se inventan. -->
-    <p class="ayuda">Si alguno está mal, dilo en tu cita de cotejo. Informes: <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span><span data-informes-contacto hidden></span>. <span class="pendiente" data-sin-informes>Pendiente (P132): teléfono y correo para aclaraciones antes de la cita.</span></p>
+    <p class="ayuda">Si alguno está mal, dilo en tu cita de cotejo documental. Informes: <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span><span data-informes-contacto hidden></span>. <span class="pendiente" data-sin-informes>Pendiente (P132): teléfono y correo para aclaraciones antes de la cita.</span></p>
     <div data-identidad></div>
   </section>
 
@@ -109,7 +109,7 @@
       </div>
 
       <div class="campo" data-campo="telefono" data-formato="telefono" data-requerido data-sensible
-           data-finalidad="Confirmar o reprogramar la cita de cotejo y avisar cambios del curso." data-uso="Contacto por la cita de cotejo y el curso.">
+           data-finalidad="Confirmar o reprogramar la cita de cotejo documental y avisar cambios del curso." data-uso="Contacto por la cita de cotejo y el curso.">
         <label class="etiqueta" for="telefono">Teléfono</label>
         <p class="ayuda">Diez dígitos, de preferencia un celular.</p>
         <input class="control control-corto" id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel-national">

@@ -28,7 +28,7 @@
   const COTEJOS = A.CLAVES.cotejos;
 
   /* Perfil ficticio de quien revisa y coteja (no es una persona real) */
-  const REVISORA = { usuario: 'revision.prueba', nombre: 'María Ejemplo Revisora', perfil: 'Revisión y cotejo' };
+  const REVISORA = { usuario: 'revision.prueba', nombre: 'María Ejemplo Revisora', perfil: 'Revisión y cotejo documental' };
   /* La sesión del personal (auditoría «intentar romperlo», bloque 2, F1 1): en la prueba no hay cuentas del personal, el
      perfil es fijo y no cambia en otra pestaña, así que no hay sesión que comprobar al guardar. En la etapa 3 cada
      guardado del personal lleva el usuario del SIA con que se abrió la pantalla y la API lo compara con la sesión (409). */
@@ -190,7 +190,7 @@
   /* Las citas de cotejo son de lunes a viernes (sesión de trabajo del 23/10/2026, P150; la base: cita_en_fin_de_semana). El
      calendario del navegador no deja quitar sábados y domingos: un día así se dice junto al campo al elegirlo o escribirlo,
      y al guardar se rechaza con su error. Devuelve el motivo para un día AAAA-MM-DD, o null. */
-  const CITA_FIN_DE_SEMANA = 'Las citas de cotejo son de lunes a viernes: elija otro día.';
+  const CITA_FIN_DE_SEMANA = 'Las citas de cotejo documental son de lunes a viernes: elija otro día.';
   const motivoDiaCita = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') && !APD.esHabil(iso) ? CITA_FIN_DE_SEMANA : null);
   function vigilaDiaCita(form) {
     const f = document.getElementById('cita_fecha');
@@ -718,7 +718,7 @@
           seccion('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
         // Facturación (decisión D5 de Liber, 13/12/2026): sólo su bandeja
         : perfil === 'facturacion' ? [seccion('facturacion.html', 'facturacion', 'Facturación')]
-          : [seccion('revision.html', 'revision', 'Revisión documental'), seccion('citas.html', 'citas', 'Citas de cotejo'), seccion('grupos.html', 'grupos', 'Grupos'),
+          : [seccion('revision.html', 'revision', 'Revisión documental'), seccion('citas.html', 'citas', 'Citas de cotejo documental'), seccion('grupos.html', 'grupos', 'Grupos'),
             acreditaciones,
             // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
             seccion('ventanilla.html', 'ventanilla', 'Consultar un trámite')]

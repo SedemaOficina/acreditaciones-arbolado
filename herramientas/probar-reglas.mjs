@@ -400,7 +400,7 @@ const casos = [
      UPDATE apd.solicitud SET cita_en = '2026-12-23 10:00-06' WHERE id = (SELECT id FROM s);
      SELECT set_config('apd.ahora_simulado', '2026-12-23 18:00:00-06', true);
      UPDATE apd.cita SET resultado = 'no_se_presento' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
-     DO $$ BEGIN ASSERT (SELECT estado = 'concluida_sin_atender' AND motivo_cierre LIKE 'No se presentó a su cita de cotejo 2 veces%' FROM apd.solicitud WHERE id = (SELECT id FROM s)); END $$;`],
+     DO $$ BEGIN ASSERT (SELECT estado = 'concluida_sin_atender' AND motivo_cierre LIKE 'No se presentó a su cita de cotejo documental 2 veces%' FROM apd.solicitud WHERE id = (SELECT id FROM s)); END $$;`],
   ['Con la cita abierta no se cambia la cita', { codigo: 'cita_abierta' }, '2026-12-09 10:00', `
      UPDATE apd.solicitud SET cita_en = '2026-12-23 10:00-06' WHERE id = ${CITA_SOL};`],
   ['La persona no cambia su cita', { codigo: 'cita_de_personal' }, DIA_CITA, `

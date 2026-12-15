@@ -385,7 +385,7 @@
       <p class="resumen-revision" data-resumen></p>
       <ul class="resumen-pasos" data-resumen-lista></ul>
       <div data-si="resultado=validada">
-        <div class="aviso aviso-ok"><svg class="icono" aria-hidden="true"><use href="#i-ok"></use></svg><div class="aviso-texto"><p><strong>La solicitud queda validada.</strong> En el siguiente paso elija la fecha de su cita de cotejo.</p></div></div>
+        <div class="aviso aviso-ok"><svg class="icono" aria-hidden="true"><use href="#i-ok"></use></svg><div class="aviso-texto"><p><strong>La solicitud queda validada.</strong> En el siguiente paso elija la fecha de su cita de cotejo documental.</p></div></div>
       </div>
       <div data-si="resultado=con_observaciones">
         <!-- En la revisión de la segunda corrección, con algo observado, la solicitud se cierra en lugar de regresar (ajustes
@@ -421,10 +421,10 @@
     </section>
 
     <section class="tarjeta" data-paso data-titulo="Fecha de la cita" hidden>
-      <h2 class="titulo-paso" id="t-cita">¿Qué día viene a su cita de cotejo?</h2>
+      <h2 class="titulo-paso" id="t-cita">¿Qué día viene a su cita de cotejo documental?</h2>
       <p class="aviso" data-cita-no-hace-falta hidden><svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg><span class="aviso-texto">No hace falta cita: la solicitud no queda validada. Regrese al resultado para terminar la revisión.</span></p>
       <div data-si="resultado=validada">
-        <p class="ayuda ayuda-bloque">Al validar, la persona recibe su cita de cotejo y los datos para pagar.</p>
+        <p class="ayuda ayuda-bloque">Al validar, la persona recibe su cita de cotejo documental y los datos para pagar.</p>
         <div class="fila">
           <!-- Fecha día/mes/año como en el resto del sitio (formato «fecha-dma» del estándar, auditoría 2026-10-18, D9): el
                calendario del navegador la mostraba como mm/dd/aaaa. El mínimo (mañana) lo pone la página en data-min. -->

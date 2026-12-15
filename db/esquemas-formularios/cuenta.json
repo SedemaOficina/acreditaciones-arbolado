@@ -1,6 +1,6 @@
 {
   "formulario": "cuenta.html",
-  "generado": "2026-12-11T21:43:28.817Z",
+  "generado": "2026-12-15T16:34:06.144Z",
   "campos": {
     "nombre": {
       "etiqueta": "Nombre o nombres",
@@ -156,7 +156,7 @@
       "formato": "telefono",
       "sensible": true,
       "uso": "Contacto por la cita de cotejo y el curso.",
-      "finalidad": "Confirmar o reprogramar la cita de cotejo y avisar cambios del curso.",
+      "finalidad": "Confirmar o reprogramar la cita de cotejo documental y avisar cambios del curso.",
       "atributos": {},
       "autocomplete": "tel-national"
     },
@@ -166,7 +166,7 @@
       "requerido": true,
       "sensible": true,
       "uso": "Fotografía de la persona en su expediente; el personal la confirma en la cita de cotejo.",
-      "finalidad": "Reconocer a la persona en la cita de cotejo y en el curso, y confirmar su identidad y su asistencia el día del examen.",
+      "finalidad": "Reconocer a la persona en la cita de cotejo documental y en el curso, y confirmar su identidad y su asistencia el día del examen.",
       "atributos": {
         "max": "1",
         "extensiones": "jpg,jpeg,png",
