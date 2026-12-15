@@ -61,10 +61,8 @@
   <!-- Sin rol de región viva: FormKit.anuncia lo escribe aquí y lo anuncia una sola vez (como la solicitud, RI-03) -->
   <p class="nota-borrador" data-borrador-recuperado hidden></p>
 
-  <!-- Avance de la cuenta (módulo «pasos» del estándar) -->
-  <div class="barra-fija barra-paso-visible" data-con-formulario>
-    <div data-barra="Avance de tu cuenta"></div>
-  </div>
+  <!-- Sin barra de pasos (Liber, 15/12/2026): cinco pantallas cortas, cada una con su título; la barra no hacía falta.
+       El módulo «pasos» funciona igual sin [data-barra]. -->
 
   <!-- «Crea tu cuenta» por pasos (decisión de Liber del 24/10/2026; módulo «pasos» del Estándar 1.5.1): quién eres, cómo te
        avisamos, tu fotografía, tu contraseña y revisa y crea. Una pregunta por pantalla, de tú. Mismos campos que antes. -->
@@ -242,7 +240,7 @@
       </div>
     </section>
 
-    <!-- 5 · Revisa y crea: el resumen antes de crear la cuenta (lo pinta app/cuenta.js: sin la contraseña) -->
+    <!-- 5 · Revisa y crea: el resumen antes de crear la cuenta (lo pinta app/cuenta.js; la contraseña no se lista) -->
     <section class="tarjeta" data-paso data-titulo="Revisa y crea" hidden>
       <h2 class="titulo-paso">Revisa tus datos</h2>
       <p class="bajada">Si algo no está bien, cámbialo antes de crear tu cuenta.</p>

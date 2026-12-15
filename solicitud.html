@@ -84,7 +84,8 @@
     <!-- Paso 1 · Trámite -->
     <section class="tarjeta" data-paso data-titulo="Trámite" hidden>
       <h2 class="titulo-paso">¿Qué acreditación solicitas?</h2>
-      <p class="bajada" data-bajada-tramite>Elige la acreditación. El sistema sabe si es tu primera vez o una renovación.</p>
+      <!-- Sin bajada al iniciar (Liber, 15/12/2026): la pregunta y el aviso de lo que corresponde bastan. Sólo se llena al continuar o corregir. -->
+      <p class="bajada" data-bajada-tramite hidden></p>
 
       <!-- Si es nueva o renovación no se pregunta: lo decide el historial de la persona y aquí sólo se informa, con el motivo
            concreto. Va antes de las opciones (Liber, 14/12/2026): explica por qué sólo aparece lo que le corresponde. -->
@@ -355,7 +356,7 @@
     <!-- Paso 3 · Documentos (los campos se generan del catálogo de requisitos de la base) -->
     <section class="tarjeta" data-paso data-titulo="Documentos" hidden>
       <h2 class="titulo-paso">Carga tus documentos</h2>
-      <p class="bajada">Un archivo por documento, sólo en PDF, de hasta 5 MB, que se lea completo; una foto conviértela con el escáner de tu teléfono. En la cita sólo muestras los originales, sin copias.</p>
+      <p class="bajada">Sólo se aceptan archivos PDF de hasta 5 MB, un archivo por documento.</p>
       <div class="aviso" data-kobo-docs hidden>
         <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
         <div class="aviso-texto"><strong class="aviso-titulo">Esta vez carga todos tus documentos</strong>
@@ -369,14 +370,13 @@
       <!-- La factura siempre se emite: con los datos fiscales de la persona o a público en general. La constancia de situación
            fiscal se pide sólo en el primer caso (entrevista con facturación, decisión de Liber del 11/12/2026); su campo, más
            abajo, lleva data-si="factura_datos=si". -->
-      <h3 class="titulo-bloque">Tu factura</h3>
+      <h3 class="titulo-bloque">Facturación</h3>
       <fieldset class="grupo" data-campo="factura_datos" data-requerido data-uso="Saber si la factura del pago se emite con los datos fiscales de la persona, que entonces carga su constancia de situación fiscal, o a público en general.">
-        <legend class="etiqueta">¿Quieres la factura con tus datos fiscales?</legend>
-        <p class="ayuda">Para que salga a tu nombre, carga tu constancia de situación fiscal; si no, sale a público en general.</p>
+        <legend class="etiqueta">¿A nombre de quién sale tu factura?</legend>
         <!-- autocomplete off: es una respuesta del trámite; el navegador no tiene nada que proponer. -->
         <div class="opciones-lista">
-          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="factura_datos" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí, a mi nombre</span><span class="opcion-desc">Te pediremos tu constancia de situación fiscal.</span></span></label>
-          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="factura_datos" autocomplete="off" value="no"><span><span class="opcion-nombre">No, a público en general</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="factura_datos" autocomplete="off" value="si"><span><span class="opcion-nombre">A mi nombre</span><span class="opcion-desc">Carga tu constancia de situación fiscal.</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="factura_datos" autocomplete="off" value="no"><span><span class="opcion-nombre">A público en general</span><span class="opcion-desc">No necesitas constancia.</span></span></label>
         </div>
       </fieldset>
       <h3 class="titulo-bloque">Tus documentos</h3>
@@ -732,11 +732,7 @@
       <div class="acuse-dato"><span class="acuse-etq">Acreditación</span><span data-acuse-acreditacion></span></div>
     </div>
     <!-- Correo S1 «Solicitud enviada» (S8 al reenviar una corrección; lista de correos de la plataforma): el acuse dice que se
-         manda, a qué dirección y qué dice (app/correos.js), y debajo va el resumen de lo enviado (Liber, 14/12/2026). -->
-    <details class="acuse-resumen" data-acuse-resumen hidden>
-      <summary>Lo que enviaste</summary>
-      <div data-acuse-resumen-lista></div>
-    </details>
+         manda, a qué dirección y qué dice (app/correos.js). Sin el resumen «Lo que enviaste» (Liber, 15/12/2026). -->
     <ol class="secuencia">
       <li class="secuencia-item">La Secretaría revisa tus documentos en un plazo de hasta <span data-param="dias_habiles_revision">10</span> días hábiles.</li>
       <li class="secuencia-item">Si algo falta, te lo indica en «Mis trámites» y lo corriges en línea.</li>
