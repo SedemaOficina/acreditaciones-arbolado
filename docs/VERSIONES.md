@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.106 | 15/12/26, 3:06 p.m. | Bloque 151: bandeja «Solicitudes por revisar» y «Revisar una solicitud» (#71) |
 | 0.105 | 15/12/26, 2:36 p.m. | Bloque 150: cuenta al final del menú del personal y «Mi perfil» (#70) |
 | 0.104 | 15/12/26, 1:07 p.m. | Une #67: funciones y nombres de los perfiles del personal (bloque 149) |
 | 0.103 | 15/12/26, 12:16 p.m. | Merge pull request #69 from SedemaOficina/cotejo-documental |
