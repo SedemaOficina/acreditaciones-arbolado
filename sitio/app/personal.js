@@ -690,12 +690,39 @@
         a.querySelector('.menu-cifra')?.remove();
         const [n, texto, urgente] = cuentas[a.dataset.seccion] || [0];
         const nombre = a.querySelector('.menu-nombre').textContent;
-        a.title = nombre;
+        a.dataset.tip = nombre;
         if (!n) return;
-        a.title = `${nombre}: ${n} ${texto}`;
+        a.dataset.tip = `${nombre}: ${n} ${texto}`;
         a.append(el('span', { class: `menu-cifra${urgente ? ' menu-cifra-urgente' : ''}` }, [document.createTextNode(String(n)), el('span', { class: 'solo-lector', texto: ` ${texto}` })]));
       });
     }).catch(() => { /* sin datos, el menú se queda sin globitos */ });
+  }
+
+  /* Un solo tooltip para todo el menú (pedido de Liber del 15/12/2026): con la columna plegada, a la derecha de cada icono
+     (sección con su cifra, «Mi perfil», «Salir»); abierta, sólo en el icono de usuario (arriba) y en la flechita. Fijo,
+     porque la columna recorta lo que se sale de ella. Es apoyo visual: cada enlace ya dice su nombre al lector. */
+  function tooltipsMenu(contenedor) {
+    const tip = el('div', { class: 'menu-tip', 'aria-hidden': 'true', hidden: '' });
+    contenedor.append(tip);
+    const oculta = () => { tip.hidden = true; };
+    const muestra = (a) => {
+      const plegado = contenedor.dataset.plegado === 'true';
+      const lado = plegado || a.classList.contains('menu-plegar');
+      if (!lado && !a.classList.contains('menu-avatar')) return oculta();
+      const r = a.getBoundingClientRect();
+      tip.textContent = a.dataset.tip || a.getAttribute('aria-label') || a.textContent.trim();
+      tip.dataset.lado = lado ? 'derecha' : 'arriba';
+      tip.style.left = `${Math.round(lado ? r.right + 10 : r.left)}px`;
+      tip.style.top = `${Math.round(lado ? r.top + r.height / 2 : r.top - 8)}px`;
+      tip.hidden = false;
+    };
+    const objetivo = (e) => e.target.closest && e.target.closest('.menu-enlace, .menu-cuenta-accion, a.menu-avatar, .menu-plegar');
+    contenedor.addEventListener('mouseover', (e) => { const a = objetivo(e); if (a) muestra(a); else oculta(); });
+    contenedor.addEventListener('mouseleave', oculta);
+    contenedor.addEventListener('focusin', (e) => { const a = objetivo(e); if (a && a.matches(':focus-visible')) muestra(a); });
+    contenedor.addEventListener('focusout', oculta);
+    contenedor.addEventListener('click', oculta);
+    global.addEventListener('scroll', oculta, { passive: true });
   }
 
   function pintaSesion(contenedor, actual, perfilDado) {
@@ -746,17 +773,7 @@
     // El icono de usuario abre «Mi perfil» (sin botón aparte, pedido de Liber del 15/12/2026), con su tooltip al pasar el
     // cursor o llegar con el teclado
     const avatar = el('a', { class: 'menu-avatar', href: conPerfil('perfil-personal.html'), 'aria-label': 'Mi perfil', 'aria-describedby': 'menu-tip-perfil',
-      'aria-current': actual === 'perfil' ? 'page' : null }, [iconoMenu('usuario'), el('span', { class: 'menu-tip', id: 'menu-tip-perfil', role: 'tooltip', texto: 'Mi perfil' })]);
-    // Con el menú plegado, a la derecha del icono; abierto, arriba (a la derecha taparía el nombre)
-    const colocaTip = () => {
-      const r = avatar.getBoundingClientRect();
-      const lado = contenedor.dataset.plegado === 'true';
-      avatar.dataset.tip = lado ? 'lado' : 'arriba';
-      avatar.style.setProperty('--tip-x', `${lado ? r.right + 8 : r.left}px`);
-      avatar.style.setProperty('--tip-y', `${lado ? r.top + r.height / 2 : r.top - 6}px`);
-    };
-    avatar.addEventListener('mouseenter', colocaTip);
-    avatar.addEventListener('focus', colocaTip);
+      'aria-current': actual === 'perfil' ? 'page' : null }, [iconoMenu('usuario'), el('span', { class: 'solo-lector', id: 'menu-tip-perfil', texto: 'Mi perfil' })]);
     // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
     const nombre = el('div', { class: 'menu-cuenta' }, [avatar,
       el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })])]);
@@ -770,6 +787,7 @@
     if (simple) {
       contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [nombre, acciones,
         el('nav', { class: 'menu-secciones', 'aria-label': 'Secciones del personal' }, [el('ul', { class: 'menu-lista' }, secciones.map((s) => el('li', {}, [enlace(s)])))])]));
+      tooltipsMenu(contenedor);
       return;
     }
     const categorias = CATEGORIAS_MENU.map(([titulo, claves], i) => {
@@ -812,7 +830,7 @@
       ponMarco(si ? 'plegado' : encima() ? 'encima' : 'abierto');
       plegar.setAttribute('aria-expanded', String(!si));
       plegar.replaceChildren(iconoMenu(si ? 'desplegar' : 'plegar'), el('span', { class: 'menu-plegar-texto', texto: si ? 'Mostrar menú' : 'Ocultar menú' }));
-      plegar.title = si ? 'Mostrar menú' : 'Ocultar menú';
+      plegar.dataset.tip = si ? 'Mostrar menú' : 'Ocultar menú';
       plegar.setAttribute('aria-label', si ? 'Mostrar menú' : 'Ocultar menú');
     };
     plegar.addEventListener('click', () => { const si = contenedor.dataset.plegado !== 'true'; ponPlegado(si); if (!encima()) guardaMenu({ [tipo]: si }); plegar.focus(); });
@@ -822,6 +840,7 @@
     empuja.addEventListener('change', () => ponPlegado(inicial()));
     // La cuenta va al final de la columna (pedido de Liber del 15/12/2026); en teléfono, al final del menú desplegado
     contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [abrir]), plegar, nav, el('div', { class: 'menu-pie-cuenta' }, [nombre, acciones]));
+    tooltipsMenu(contenedor);
     // La columna mide lo que queda de la ventana debajo de la cabecera (y toda la ventana al bajar), para que la cuenta se
     // vea al final sin tener que bajar la página; con menos de 700 px de alto la columna se va con la página (apd.css)
     const fija = global.matchMedia('(min-width: 1024px) and (min-height: 700px)');
