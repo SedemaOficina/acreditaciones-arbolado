@@ -617,7 +617,7 @@
      desde 1280 px) empieza plegado. En teléfono y tableta, un renglón con el nombre y el botón «Menú», que despliega la
      lista en la página, sin cubrir nada. Un perfil con una sola sección (facturación) no lleva columna. */
   // El perfil con que entra cada pantalla del personal cuando no se dice (perfilDePrueba de cada una); las demás, revisión y cotejo
-  const PERFIL_DE_PANTALLA = { 'capacitacion.html': 'capacitacion', 'material-personal.html': 'capacitacion', 'configuracion.html': 'administracion',
+  const PERFIL_DE_PANTALLA = { 'capacitacion.html': 'capacitacion', 'material-personal.html': 'capacitacion', 'configuracion.html': 'administracion', 'catalogos.html': 'administracion',
     'asistencia.html': 'instructor', 'aplicar.html': 'instructor', 'facturacion.html': 'facturacion' };
   // Categorías del menú, en el orden del trámite; cada sección por su clave (la «actual» de cada pantalla)
   const CATEGORIAS_MENU = [
@@ -625,7 +625,7 @@
     ['Capacitación', ['grupos', 'capacitacion', 'material', 'asistencia', 'aplicar']],
     ['Acreditaciones', ['acreditaciones']],
     ['Facturación', ['facturacion']],
-    ['Administración', ['configuracion']]
+    ['Administración', ['configuracion', 'catalogos']]
   ];
   // Pantallas de trabajo sobre un trámite: el menú empieza plegado (decisión de Liber del 14/12/2026; más abajo, las que
   // llevan su propia columna lateral)
@@ -643,6 +643,7 @@
     aplicar: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
     acreditaciones: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16a3 3 0 0 1 6 0M14 10h5M14 14h3"/>',
     facturacion: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+    catalogos: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
     configuracion: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
     salir: '<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -725,7 +726,9 @@
             // (bloque 3, 13/12/2026); revisión y cotejo no ve ninguna de las dos (revisión del menú, 14/12/2026). En la columna
             // lateral los nombres ya van completos (en la cabecera se acortaban para caber)
             .concat(perfil === 'administracion' ? [seccion('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'),
-              seccion('material-personal.html', 'material', 'Material de estudio'), seccion('configuracion.html', 'configuracion', 'Configuración')] : []);
+              seccion('material-personal.html', 'material', 'Material de estudio'), seccion('configuracion.html', 'configuracion', 'Configuración'),
+              // Catálogos de empresas y carreras (decisión de Liber del 15/12/2026): sólo la administración los depura
+              seccion('catalogos.html', 'catalogos', 'Catálogos')] : []);
     const enlace = (s) => el('a', { class: 'menu-enlace', href: s.href, 'data-seccion': s.clave, 'aria-current': actual === s.clave ? 'page' : null },
       [iconoMenu(s.clave), el('span', { class: 'menu-nombre', texto: s.texto })]);
     const salir = el('a', { class: 'menu-enlace menu-enlace-salir', href: 'index.html' }, [iconoMenu('salir'), el('span', { class: 'menu-nombre', texto: 'Salir' })]);

@@ -624,6 +624,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .config-valor > [data-cambiar] { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 }
 
+/* Catálogos (15/12/2026): las tres acciones de cada renglón, juntas y partiéndose completas si no caben */
+.acciones-catalogo { display: flex; flex-wrap: wrap; gap: 0 var(--e-4); }
+
 /* Franja del borrador guardado («Crea tu cuenta» y la solicitud): el texto ocupa su renglón, los dos botones van debajo y la
    confirmación «¿Descartar…?» ocupa también el renglón completo. Con el texto a un lado y los botones al otro, la
    confirmación caía abajo a media columna (reporte de Liber del 14/12/2026, revisión de acomodos). */
