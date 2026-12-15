@@ -507,6 +507,15 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-15 | **Plegar con una flecha en el borde derecho del menú**, en lugar del botón «Ocultar menú» de arriba | Liber Saltijeral (pedido del 15/12) |
 | 2026-12-15 | **Menú plegado de 72 px**, con iconos centrados, globitos pequeños en la esquina del icono y un solo globito de ayuda oscuro a la derecha que dice sólo el nombre de la sección (sin la cifra; el lector la sigue oyendo) | Liber Saltijeral (pedidos del 15/12: «intuitivo y profesional», «en los tooltips no pongas el conteo») |
 
+## Decisiones del 2026-12-15 (bandeja «Solicitudes por revisar»)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-15 | **Sin la pestaña «Consultar un trámite»** en la pantalla de inicio de revisión: ya está en el menú lateral. La bandeja queda sola, con su título visible y la cuenta («Solicitudes por revisar (8)») | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **Orden sólo por espera:** de la que más tiempo lleva en revisión a la más reciente (en una reenviada, desde el reenvío). Ya no va primero lo enviado en este navegador (deja sin efecto esa parte de la decisión del 2026-10-17); también «Revisar la siguiente» sigue este orden | Liber Saltijeral (pedido del 15/12) |
+| 2026-12-15 | **La ayuda del buscador ya no menciona el expediente** («Nombre, CURP o folio (APD-S-…)»): el número de expediente se asigna al terminar el cotejo. Una renovación que ya lo tenga se sigue encontrando por él | Liber Saltijeral (observación del 15/12) |
+| 2026-12-15 | **«A revisar con atención», todas como etiqueta:** «Carrera por clasificar» y «Podría no cumplir el perfil» (ámbar) y «N documentos corregidos» (informativa, azul). Se quita «Archivos cargados en este navegador», que sólo existía en la prueba | Liber Saltijeral (observación del 15/12) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

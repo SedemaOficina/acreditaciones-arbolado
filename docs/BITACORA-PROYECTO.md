@@ -2767,3 +2767,18 @@ sólo mostraba la lista de las que faltan.
 - Pruebas: «Salir» ya no está en las listas de secciones; se comprueba la cuenta (icono a «Mi perfil», globito, sólo
   «Salir» como acción) y los nuevos anchos (abierto 320–350 px, plegado ≤ 76 px). La página nueva entra en accesibilidad,
   revelado y estados.
+
+## 2026-12-15 · Bloque 148 · Bandeja «Solicitudes por revisar» sin pestañas y en orden de espera
+
+- Observaciones de Liber (15/12/2026, con captura de la bandeja): el buscador ofrecía buscar por expediente, que en este
+  paso aún no existe; «1 documento corregido» salía como texto suelto y las demás señales como etiqueta; la recién enviada
+  salía primero aunque el orden debe ser por espera; «Consultar un trámite» ya está en el menú lateral.
+- `revision.html`: sin la lista de pestañas ni el panel «Consultar un trámite»; el título «Solicitudes por revisar (N)» se ve
+  y lleva la cuenta (`app/revision.js`, `cuentaTitulo`). Ayuda del buscador: «Nombre, CURP o folio (APD-S-…)».
+- `app/personal.js`: `porRevisar` ordena sólo por la fecha en que llegó a revisión (y por folio si empatan); `senales` da
+  a «documentos corregidos» el tono informativo y ya no agrega «Archivos cargados en este navegador».
+- Respuesta a Liber sobre las vueltas: `oportunidades_correccion` = 2 (Configuración), 20 días hábiles para cada corrección
+  (`dias_habiles_correccion`): hasta tres vueltas; si en la tercera siguen las observaciones, la solicitud se cierra («Se
+  agotaron las oportunidades de corrección»). Que el cotejo la regrese no gasta oportunidad.
+- Pruebas: la recién enviada llega al final de la bandeja, sin señal de prueba; la bandeja no tiene pestañas, el título
+  lleva la cuenta y las filas van en orden de llegada.
