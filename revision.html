@@ -38,8 +38,7 @@
 <main class="pagina pagina-amplia" id="contenido">
 
   <!-- Acomodo de escritorio (decisión de Liber del 25/10/2026, DIAGNOSTICO 4.3): desde 1024 px, arriba los indicadores
-       (enlaces) y debajo las pestañas del estándar; en teléfono y tableta no se ven los indicadores ni la lista de
-       pestañas, y las secciones van una debajo de otra, como antes (app/escritorio.js). Las cifras las pone
+       (enlaces) y debajo la bandeja; en teléfono y tableta no se ven los indicadores (app/escritorio.js). Las cifras las pone
        app/revision.js. -->
   <nav class="indicadores-inicio" aria-label="Resumen del día" data-indicadores>
     <a class="indicador-inicio" href="#t-bandeja"><span class="indicador-rotulo">Por revisar</span> <span class="indicador-cifras"><strong class="indicador-numero" data-ind="revisar">…</strong> <span class="indicador-detalle" data-ind-detalle="revisar"></span></span></a>
@@ -47,21 +46,16 @@
     <a class="indicador-inicio" href="grupos.html"><span class="indicador-rotulo">En espera de grupo</span> <span class="indicador-cifras"><strong class="indicador-numero" data-ind="espera">…</strong> <span class="indicador-detalle" data-ind-detalle="espera"></span></span></a>
   </nav>
 
-  <div class="pestanas pestanas-escritorio" data-pestanas>
-    <div class="pestanas-lista" role="tablist" aria-label="Inicio del personal">
-      <button type="button" class="pestana" role="tab" id="pe-solicitudes" aria-controls="panel-solicitudes" aria-selected="true" data-pestana-cuenta="Solicitudes por revisar">Solicitudes por revisar</button>
-      <button type="button" class="pestana" role="tab" id="pe-consulta" aria-controls="panel-consulta" aria-selected="false" tabindex="-1">Consultar un trámite</button>
-    </div>
-
-  <section class="tarjeta pestanas-panel" id="panel-solicitudes" aria-labelledby="t-bandeja">
-    <h2 class="titulo-paso titulo-de-pestana" id="t-bandeja">Solicitudes por revisar</h2>
+  <!-- Sin pestañas desde el 15/12/2026: «Consultar un trámite» está en el menú lateral (pedido de Liber) -->
+  <section class="tarjeta" id="panel-solicitudes" aria-labelledby="t-bandeja">
+    <h2 class="titulo-paso" id="t-bandeja" data-cuenta-titulo="Solicitudes por revisar">Solicitudes por revisar</h2>
     <p class="bajada">La que más espera va primero.</p>
 
     <!-- Búsqueda y filtros: no se envían, sólo ordenan la vista. En teléfono, los filtros quedan plegados bajo «Filtrar». -->
     <form id="filtros" class="filtros-bandeja filtros-compactos" data-formkit role="search" aria-label="Buscar y filtrar las solicitudes" action="#">
       <div class="campo" data-campo="buscar" data-uso="Encontrar una solicitud; no se guarda.">
         <label class="etiqueta" for="buscar">Buscar una solicitud</label>
-        <p class="ayuda">Nombre, CURP, folio (APD-S-…) o expediente (EXP-…).</p>
+        <p class="ayuda">Nombre, CURP o folio (APD-S-…).</p>
         <!-- autocomplete off: búsqueda de quien revisa; no es un dato suyo. -->
         <input class="control" id="buscar" name="buscar" type="search" maxlength="60" autocomplete="off" spellcheck="false">
       </div>
@@ -107,19 +101,6 @@
     </div>
   </section>
 
-  <!-- Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026): la búsqueda
-       que antes era la ventanilla del registro asistido, para el personal de revisión y cotejo (ventanilla.html). -->
-  <section class="tarjeta pestanas-panel" id="panel-consulta" aria-labelledby="t-consulta">
-    <h2 class="titulo-paso titulo-de-pestana" id="t-consulta">Consultar un trámite</h2>
-    <p class="bajada">Cuando una persona pregunta en qué va su trámite.</p>
-    <nav class="menu-inicio" aria-label="Consultar un trámite">
-      <a class="menu-opcion" href="ventanilla.html">
-        <span class="menu-opcion-titulo">Buscar a una persona</span>
-        <span class="menu-opcion-texto">Por CURP, nombre o folio: en qué va su trámite y qué sigue, en palabras sencillas.</span>
-      </a>
-    </nav>
-  </section>
-  </div>
 </main>
 </div>
 
