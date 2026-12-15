@@ -7614,9 +7614,9 @@
    "tipo": "lista",
    "clave": "perfiles_cancelan_acreditacion",
    "nivel": "C",
-   "valor": "instructor,directivo",
+   "valor": "directivo,administracion",
    "nombre": "Perfiles que cancelan una acreditación",
-   "descripcion": "Perfiles del personal (acceso del SIA, P27) que pueden cancelar una acreditación vigente, separados por coma: los instructores y los directivos (P120, sesión de trabajo del 23/10/2026). El perfil «directivo» es distinto de la administración del sistema, que ya no cancela (P201, decisión de Liber del 26/10/2026).",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que pueden cancelar una acreditación vigente, separados por coma: la Dirección (directivo) y la administración, que puede hacerlo todo; la persona instructora ya no cancela (P120 y P201; decisión de Liber del 15/12/2026).",
    "actualizado_por": ""
   },
   {
@@ -14152,7 +14152,7 @@
    "entregada_en": null,
    "folio_origen": "KOBO-140",
    "solicitud_id": null,
-   "cancelada_por": "instructor.ficticio",
+   "cancelada_por": "directivo.ficticio",
    "solicitante_id": "5b0c933d-a037-4ac1-a7c4-3809d1e1350a",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": "Se documentó un derribo sin la autorización de la Secretaría en la visita de inspección del 01/12/2026.",

@@ -488,6 +488,14 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-15 | **Pantalla «Catálogos» para depurar empresas y carreras** (menú del personal, Administración): corregir el nombre, juntar dos que son la misma y ocultar o volver a mostrar, cada cambio con motivo y en el historial. Sólo la administración cambia; los demás perfiles consultan | Liber Saltijeral (ficha: «Hacerla ya, en otra rama») |
 | 2026-12-15 | **Juntar no reescribe las solicitudes ya enviadas** (la base no deja cambiarlas): la juntada se oculta, queda `fusionada_en` la que se queda y su nombre normalizado pasa a `apd.catalogo_alias`; quien lo escriba después llega a la que queda, y las solicitudes abiertas se vuelven a clasificar con ella. Corregir un nombre deja el anterior como alias. Un nombre corregido no puede ser el de otra: se propone juntarlas | Claude (al construirla; se informa a Liber) |
 
+## Decisiones del 2026-12-15 (perfiles del personal)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-15 | **Nombres de los perfiles del personal** (lo que se lee en «Perfil:» y en el menú de pruebas): Atención de trámites (antes «Revisión y cotejo»), Instructor(a), Coordinador(a) de capacitación (antes «Capacitación»), Directivo, Administración del sistema y Facturación. Las claves internas no cambian | Liber Saltijeral |
+| 2026-12-15 | **La persona instructora ya no cancela acreditaciones; la administración del sistema puede hacerlo todo, también cancelar y cargar facturas.** `perfiles_cancelan_acreditacion` = directivo, administracion (antes instructor, directivo; sustituye esa parte de P201). La factura la carga facturación o la administración | Liber Saltijeral |
+| 2026-12-15 | **Instructor(a) sin «Acreditaciones».** Su menú queda en Asistencia y Aplicar el examen; no entrega credenciales ni atiende reposiciones (las atienden atención de trámites y la administración) | Liber Saltijeral |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

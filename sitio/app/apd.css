@@ -1399,6 +1399,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
    como lo recibirá la persona, para revisarlo en pantalla. En el acuse va al ancho de sus datos; el rótulo del plegable es
    un enlace, como los demás plegables de la plataforma. */
 .correo { margin: var(--e-4) 0 0; text-align: left; }
+/* La dirección de correo del aviso no tiene dónde partirse: en teléfono ensanchaba la página unos píxeles (CI, 15/12/2026) */
+.correo-aviso strong { overflow-wrap: anywhere; }
 .acuse > .correo { max-width: var(--ancho-acuse); margin-inline: auto; }
 .correo-vista > summary { display: flex; align-items: center; width: fit-content; min-height: var(--objetivo-min); padding-block: var(--e-2); box-sizing: border-box; color: var(--azul); text-decoration: underline; cursor: pointer; }
 .correo-cuerpo { padding: var(--e-3) var(--e-4); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); background: var(--blanco); }

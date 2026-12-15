@@ -281,6 +281,15 @@ const casos = [
                 WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'factura_pago' AND vigente);
        ASSERT EXISTS (SELECT 1 FROM apd.bandeja_demanda WHERE solicitud_id = (SELECT id FROM s));
        ASSERT NOT EXISTS (SELECT 1 FROM apd.bandeja_facturacion WHERE solicitud_id = (SELECT id FROM s)); END $$;`],
+  // La administración del sistema puede hacerlo todo (decisión de Liber del 15/12/2026): también carga la factura
+  ['La administración del sistema también carga la factura y la persona pasa a la espera de grupo', 'ok', null, `
+     CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud WHERE id = ${POR_FACTURAR};
+     ${PERFIL('administracion')}
+     ${DOC_PEQUENO('(SELECT id FROM s)', 'factura_pago')}
+     ${FACTURA_ALTA('(SELECT id FROM s)')}
+     ${PERFIL('administracion')}
+     UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = (SELECT id FROM s);
+     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bandeja_demanda WHERE solicitud_id = (SELECT id FROM s)); END $$;`],
   ['La persona solicitante no carga facturas', { codigo: 'factura_de_personal' }, null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}`],
@@ -1741,9 +1750,10 @@ const casos = [
      ASSERT (SELECT count(*) FROM apd.curso WHERE pago_monto > 0 AND coalesce(trim(pago_fundamento), '') <> '' AND pago_vigente_desde IS NOT NULL) = 4; END $$;`],
 
   // ── Cancelación de una acreditación (P120, sesión de trabajo del 23/10/2026): instructores y directivos, con motivo y
-  //    fundamento; una cancelada no es vigente, no se renueva ni sirve de requisito ──
-  ['Cancelación: un instructor cancela una acreditación vigente con motivo y fundamento; la base pone quién y cuándo, y queda en la bitácora (P120)', 'ok', '2026-12-09 12:00', `
-     ${PERFIL('instructor')} ${B0}
+  //    fundamento; una cancelada no es vigente, no se renueva ni sirve de requisito. Desde el 15/12/2026 (Liber) cancelan
+  //    el directivo y la administración del sistema; la persona instructora ya no ──
+  ['Cancelación: la administración cancela una acreditación vigente con motivo y fundamento; la base pone quién y cuándo, y queda en la bitácora (P120)', 'ok', '2026-12-09 12:00', `
+     ${PERFIL('administracion')} ${B0}
      UPDATE apd.acreditacion SET cancelacion_motivo = '  Motivo de la prueba automática.  ', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};
      DO $$ BEGIN
        ASSERT (SELECT cancelada_por = 'prueba.automatica' AND cancelada_en = '2026-12-09 12:00-06' AND cancelacion_motivo = 'Motivo de la prueba automática.'
@@ -1751,19 +1761,19 @@ const casos = [
        ASSERT apd.estado_acreditacion(${ACRED_VIGENTE}) = 'cancelada' AND NOT apd.acreditacion_vigente(${ACRED_VIGENTE});
        ASSERT apd.acreditacion_vigente(${ACRED_VIGENTE}, '2026-12-08') AND apd.estado_acreditacion(${ACRED_VIGENTE}, '2026-12-08') = 'vigente';
      END $$; ${MAS(1, 'cancelacion')}`],
-  // P201 (decisión de Liber del 26/10/2026): cancelan los instructores y el perfil «directivo»; la administración del sistema ya no
+  // P201 (26/10/2026) y decisión de Liber del 15/12/2026: cancelan el perfil «directivo» y la administración; la persona instructora ya no
   ['Cancelación: el perfil directivo cancela una acreditación vigente; la base pone quién y cuándo (P201, P120)', 'ok', '2026-12-09 12:00', `
      ${PERFIL('directivo')} ${B0}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};
      DO $$ BEGIN ASSERT (SELECT cancelada_por = 'prueba.automatica' AND cancelada_en = '2026-12-09 12:00-06' FROM apd.acreditacion WHERE id = ${ACRED_VIGENTE}); END $$;
      ${MAS(1, 'cancelacion')}`],
-  ['Cancelación: la administración del sistema ya no cancela (P201)', { codigo: 'cancelacion_sin_permiso' }, '2026-12-09 12:00', `
-     ${PERFIL('administracion')}
+  ['Cancelación: la persona instructora ya no cancela (15/12/2026)', { codigo: 'cancelacion_sin_permiso' }, '2026-12-09 12:00', `
+     ${PERFIL('instructor')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};`],
-  ['Cancelación: la administración tampoco cancela con una acreditación por vencer (P201)', { codigo: 'cancelacion_sin_permiso' }, '2026-12-09 12:00', `
-     ${PERFIL('administracion')}
+  ['Cancelación: la persona instructora tampoco cancela una acreditación por vencer (15/12/2026)', { codigo: 'cancelacion_sin_permiso' }, '2026-12-09 12:00', `
+     ${PERFIL('instructor')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_POR_VENCER};`],
-  ['Cancelación: el directivo no cancela una vencida (las mismas reglas que el instructor)', { codigo: 'cancelacion_no_vigente' }, '2026-12-09 12:00', `
+  ['Cancelación: el directivo no cancela una vencida (las mismas reglas que la administración)', { codigo: 'cancelacion_no_vigente' }, '2026-12-09 12:00', `
      ${PERFIL('directivo')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_NO_RENOVABLE};`],
   ['Cancelación: el directivo no cambia una cancelación ya hecha', { codigo: 'acreditacion_ya_cancelada' }, '2026-12-09 12:00', `
@@ -1775,16 +1785,16 @@ const casos = [
   ['Cancelación: el personal sin perfil declarado no cancela (P120)', { codigo: 'cancelacion_sin_permiso' }, '2026-12-09 12:00', `
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};`],
   ['Cancelación: la persona solicitante no cancela, aunque declare un perfil (P120)', { codigo: 'cancelacion_sin_permiso' }, '2026-12-09 12:00', `
-     ${COMO('solicitante', 'persona@ejemplo.local')} ${PERFIL('instructor')}
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};`],
   ['Cancelación sin motivo (menos de 10 caracteres) se rechaza (P120)', { codigo: 'cancelacion_sin_motivo' }, '2026-12-09 12:00', `
-     ${PERFIL('instructor')}
+     ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Corto', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_VIGENTE};`],
   ['Cancelación sin fundamento se rechaza (P120)', { codigo: 'cancelacion_sin_fundamento' }, '2026-12-09 12:00', `
-     ${PERFIL('instructor')}
+     ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '  ' WHERE id = ${ACRED_VIGENTE};`],
   ['Cancelación de una acreditación vencida se rechaza: sólo se cancela una vigente (P120)', { codigo: 'cancelacion_no_vigente' }, '2026-12-09 12:00', `
-     ${PERFIL('instructor')}
+     ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_NO_RENOVABLE};`],
   ['Una cancelación no se cambia ni se deshace (P120)', { codigo: 'acreditacion_ya_cancelada' }, '2026-12-09 12:00', `
      ${PERFIL('administracion')}
@@ -1796,7 +1806,7 @@ const casos = [
      ASSERT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'apd' AND table_name = 'verificacion_publica'
                          AND (column_name LIKE '%motivo%' OR column_name LIKE '%fundamento%' OR column_name LIKE '%por'));
      ASSERT (SELECT count(*) FROM apd.verificacion_publica WHERE situacion = 'Cancelada') = (SELECT count(*) FROM apd.acreditacion WHERE cancelada_en IS NOT NULL);
-     ASSERT (SELECT cancelada_por = 'instructor.ficticio' FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}); END $$;`],
+     ASSERT (SELECT cancelada_por = 'directivo.ficticio' FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}); END $$;`],
   ['No se renueva una cancelada, aunque esté en su ventana de renovación (P120)', { codigo: 'renovacion_cancelada' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
@@ -1813,7 +1823,7 @@ const casos = [
      CREATE TEMP TABLE p AS SELECT solicitante_id AS id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2025-07-13' ORDER BY numero LIMIT 1;
      DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT id FROM p)) = '2024-07-13'; END $$;
      -- La del 18/05/2025 se cancela mientras estaba vigente (01/06/2025); la de 2026 sigue vigente
-     SELECT set_config('apd.ahora_simulado', '2025-07-27 10:00-06', true); ${PERFIL('instructor')}
+     SELECT set_config('apd.ahora_simulado', '2025-07-27 10:00-06', true); ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]'
       WHERE solicitante_id = (SELECT id FROM p) AND emitida_en = '2025-07-13';
      SELECT set_config('apd.ahora_simulado', '2026-12-09 12:00-06', true);
@@ -1823,13 +1833,13 @@ const casos = [
        ASSERT apd.poda_continua_desde((SELECT id FROM p), '2025-07-15') = '2024-07-13'; END $$;`],
   ['Con una cancelada en la cadena, la de dictaminador no se pide hasta juntar dos años después de ella (P120, sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-12-09 12:00', `
      CREATE TEMP TABLE p AS SELECT solicitante_id AS id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2026-07-27' ORDER BY numero LIMIT 1;
-     SELECT set_config('apd.ahora_simulado', '2025-08-26 10:00-06', true); ${PERFIL('instructor')}
+     SELECT set_config('apd.ahora_simulado', '2025-08-26 10:00-06', true); ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]'
       WHERE solicitante_id = (SELECT id FROM p) AND emitida_en = '2025-07-27';
      SELECT set_config('apd.ahora_simulado', '2026-12-09 12:00-06', true); ${COMO('solicitante', 'persona@ejemplo.local')}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios) VALUES ((SELECT id FROM p), 'dictaminador', 'nueva', 'licenciatura');`],
   ['La cancelación cierra la renovación que estaba en trámite, con el motivo (P120)', 'ok', '2026-12-09 12:00', `
-     ${PERFIL('instructor')}
+     ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${ACRED_POR_VENCER};
      DO $$ BEGIN
        ASSERT (SELECT bool_and(estado = 'cancelada' AND motivo_cierre LIKE '%que se renovaba fue cancelada.') FROM apd.solicitud WHERE acreditacion_anterior_id = ${ACRED_POR_VENCER});
@@ -1844,12 +1854,12 @@ const casos = [
      SELECT solicitante_id, 'dictaminador', id FROM apd.solicitud WHERE modalidad = 'renovacion' AND estado = 'aprobada' AND tipo_acreditacion = 'dictaminador';`, 'admin'],
   ['Una acreditación cancelada no se entrega (P120)', { codigo: 'entrega_de_cancelada' }, '2026-12-09 12:00', `
      CREATE TEMP TABLE a AS SELECT id FROM apd.acreditacion WHERE origen = 'sistema' AND entregada_en IS NULL ORDER BY numero LIMIT 1;
-     ${PERFIL('instructor')}
+     ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = (SELECT id FROM a);
      ${FOTO_DOC(`(SELECT solicitud_id FROM apd.acreditacion WHERE id = (SELECT id FROM a))`)}
      UPDATE apd.acreditacion SET entregada_en = '2026-12-09' WHERE id = (SELECT id FROM a);`],
-  ['La ficticia cancelada por el directivo: la base anotó su cuenta (directivo.ficticio) y la bitácora, con su perfil (P201)', 'ok', null, `DO $$ BEGIN
-     ASSERT (SELECT count(*) FROM apd.acreditacion WHERE cancelada_por = 'directivo.ficticio' AND cancelada_en IS NOT NULL) = 1;
+  ['Las dos ficticias canceladas por el directivo: la base anotó su cuenta (directivo.ficticio) y la bitácora, con su perfil (P201)', 'ok', null, `DO $$ BEGIN
+     ASSERT (SELECT count(*) FROM apd.acreditacion WHERE cancelada_por = 'directivo.ficticio' AND cancelada_en IS NOT NULL) = 2;
      ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cancelacion' AND usuario = 'directivo.ficticio'); END $$;`],
   // Directivo y grupos (respuesta de Liber del 26/10/2026): los consulta, sin crearlos, cambiarlos, confirmarlos ni inscribir
   ['Directivo: no crea un grupo (sólo lectura)', { codigo: 'grupos_solo_lectura' }, '2026-12-09 10:00', `
@@ -1873,8 +1883,8 @@ const casos = [
      UPDATE apd.grupo SET fecha_inicio = '2026-12-28' WHERE id = ${GRUPO_INTEGRACION};`],
   ['Parámetro perfiles_grupos_solo_lectura = directivo', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'perfiles_grupos_solo_lectura') = 'directivo'; END $$;`],
-  ['Pueden cancelar los perfiles instructor y directivo (parámetro editable, P120, P201)', 'ok', null, `DO $$ BEGIN
-     ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'perfiles_cancelan_acreditacion') = 'instructor,directivo'; END $$;`],
+  ['Pueden cancelar los perfiles directivo y administración (P120, P201; Liber, 15/12/2026)', 'ok', null, `DO $$ BEGIN
+     ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'perfiles_cancelan_acreditacion') = 'directivo,administracion'; END $$;`],
 
   // ── Reposición de la credencial (P140, sesión de trabajo del 23/10/2026) ──
   ['Reposición: la persona pide la de su credencial vigente con el acta; la base pone el estado, el nombre del acta y la bitácora (P140)', 'ok', '2026-12-09 12:00', `
@@ -2013,6 +2023,9 @@ const casos = [
      ${FACTURA_ALTA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", { folio: 'ABCDEF01-2345-4678-9ABC-DEF0123456AA' })}`],
   ['Reposición: el perfil directivo no revisa el acta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-12-09 12:00', `
      ${PERFIL('directivo')}
+     UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
+  ['Reposición: la persona instructora tampoco revisa el acta (Liber, 15/12/2026)', { codigo: 'reposicion_solo_consulta' }, '2026-12-09 12:00', `
+     ${PERFIL('instructor')}
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: el perfil directivo no entrega la credencial repuesta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-12-09 12:00', `
      ${PERFIL('directivo')}
@@ -2209,7 +2222,7 @@ const casos = [
   ['Reposición: nadie la borra (P140)', { sqlstate: '42501' }, null, `DELETE FROM apd.reposicion;`],
   ['Cancelar la acreditación cancela la reposición abierta de su credencial (P120, P140)', 'ok', '2026-12-09 12:00', `
      CREATE TEMP TABLE a AS SELECT ${REPOS('acta_aceptada')} AS id;
-     ${PERFIL('instructor')}
+     ${PERFIL('administracion')}
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = (SELECT id FROM a);
      DO $$ BEGIN ASSERT (SELECT estado = 'cancelada' AND observacion = 'La acreditación se canceló.' FROM apd.reposicion WHERE acreditacion_id = (SELECT id FROM a)); END $$;`],
   ['Cuota de reposición: la persona no la cambia (P140)', { codigo: 'cuota_de_personal' }, null, `
