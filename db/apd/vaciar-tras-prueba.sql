@@ -60,8 +60,26 @@ BEGIN
 
   -- TRUNCATE no dispara las reglas por renglón de cada tabla (que impiden borrar lo emitido): sólo la dueña puede
   EXECUTE 'TRUNCATE ' || (SELECT string_agg(format('apd.%I', x), ', ') FROM unnest(operacion) x);
+  -- Lo que se conserva y estaba juntado con algo que se borra deja de apuntarle (pantalla «Catálogos», 15/12/2026); las
+  -- reglas de los catálogos piden el perfil de administración y no se deshace una fusión: se apagan sólo aquí
+  ALTER TABLE apd.organizacion DISABLE TRIGGER organizacion_cambio;
+  ALTER TABLE apd.organizacion DISABLE TRIGGER organizacion_cambiada;
+  ALTER TABLE apd.carrera DISABLE TRIGGER carrera_cambio;
+  ALTER TABLE apd.carrera DISABLE TRIGGER carrera_cambiada;
+  UPDATE apd.organizacion o SET fusionada_en = NULL
+   WHERE o.clave IS NOT NULL AND o.fusionada_en IN (SELECT x.id FROM apd.organizacion x WHERE x.clave IS NULL);
+  UPDATE apd.carrera c SET fusionada_en = NULL
+   WHERE c.grupo IS NOT NULL AND c.fusionada_en IN (SELECT x.id FROM apd.carrera x WHERE x.grupo IS NULL);
+  ALTER TABLE apd.organizacion ENABLE TRIGGER organizacion_cambio;
+  ALTER TABLE apd.organizacion ENABLE TRIGGER organizacion_cambiada;
+  ALTER TABLE apd.carrera ENABLE TRIGGER carrera_cambio;
+  ALTER TABLE apd.carrera ENABLE TRIGGER carrera_cambiada;
   DELETE FROM apd.organizacion o WHERE o.clave IS NULL;
   DELETE FROM apd.carrera c WHERE c.grupo IS NULL;
+  -- Los nombres anteriores que llevaban a lo borrado
+  DELETE FROM apd.catalogo_alias a
+   WHERE (a.catalogo = 'organizacion' AND NOT EXISTS (SELECT 1 FROM apd.organizacion o WHERE o.id = a.destino_id))
+      OR (a.catalogo = 'carrera' AND NOT EXISTS (SELECT 1 FROM apd.carrera c WHERE c.id = a.destino_id));
 
   -- El disparador de inmutabilidad de la bitácora se apaga sólo dentro de esta transacción. Sólo la dueña de la tabla
   -- puede: la cuenta del servicio, no

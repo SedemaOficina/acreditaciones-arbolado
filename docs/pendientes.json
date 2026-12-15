@@ -1002,7 +1002,7 @@
       "bloquea": "no",
       "desde": "2026-12-15",
       "titulo": "Catálogo de empresas a partir de la lista histórica de facturas",
-      "recomendacion": "Liber (15/12/2026): la lista de «Nombre de la empresa, consultoría o persona física» de la solicitud debe salir de las facturas emitidas antes, no de captura a mano. Falta: (1) tener la base histórica de facturas (hoy en la carpeta local de facturación; ver D6 de PLAN-FACTURACION.md); (2) limpiarla: quitar a las personas físicas y dejar sólo empresas y consultorías (personas morales: RFC de 12 caracteres), juntar variantes de un mismo nombre o razón social y conservar el RFC de cada una; (3) cargarla como catálogo inicial. Las personas físicas no van al catálogo: se escriben al llenar la solicitud."
+      "recomendacion": "Liber (15/12/2026): la lista de «Nombre de la empresa, consultoría o persona física» de la solicitud debe salir de las facturas emitidas antes, no de captura a mano. Falta: (1) tener la base histórica de facturas (hoy en la carpeta local de facturación; ver D6 de PLAN-FACTURACION.md); (2) limpiarla: quitar a las personas físicas y dejar sólo empresas y consultorías (personas morales: RFC de 12 caracteres), juntar variantes de un mismo nombre o razón social y conservar el RFC de cada una; (3) cargarla como catálogo inicial. Las personas físicas no van al catálogo: se escriben al llenar la solicitud. Ya cargado, se depura en la pantalla «Catálogos» (15/12/2026): corregir, juntar y ocultar."
     },
     {
       "id": "P227",

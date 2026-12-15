@@ -372,6 +372,138 @@ END $$;
 CREATE TRIGGER carrera_clasificada AFTER UPDATE OF grupo ON apd.carrera
   FOR EACH ROW EXECUTE FUNCTION apd.carrera_clasificada();
 
+-- ===== Catálogos de empresas y carreras (pantalla «Catálogos», decisión de Liber del 15/12/2026) =====
+-- Los catálogos se llenan con lo que escriben las personas. La administración los depura: corrige un nombre, junta dos
+-- que son el mismo u oculta uno de la lista (activa). Cada cambio pide el motivo y queda en la bitácora. Las
+-- solicitudes no se tocan (sus datos no cambian después de enviarse): un nombre que se deja de usar queda en
+-- apd.catalogo_alias y lleva al renglón que lo sustituyó; uno juntado lleva a la que queda (fusionada_en).
+
+-- El renglón vigente de un nombre escrito: el que tiene ese nombre, o al que lleva como nombre anterior, siguiendo
+-- las fusiones hasta la que queda. Sin coincidencia, vacío.
+CREATE FUNCTION apd.catalogo_destino(p_catalogo text, p_texto text) RETURNS uuid
+  LANGUAGE plpgsql STABLE AS $$
+DECLARE
+  n text := apd.normalizar(coalesce(p_texto, ''));
+  r uuid;
+  sig uuid;
+  vueltas integer := 0;
+BEGIN
+  IF n = '' THEN RETURN NULL; END IF;
+  IF p_catalogo = 'carrera' THEN
+    SELECT id INTO r FROM apd.carrera WHERE nombre_normalizado = n;
+  ELSE
+    SELECT id INTO r FROM apd.organizacion WHERE nombre_normalizado = n;
+  END IF;
+  IF r IS NULL THEN
+    SELECT destino_id INTO r FROM apd.catalogo_alias WHERE catalogo = p_catalogo AND nombre_normalizado = n;
+  END IF;
+  LOOP
+    EXIT WHEN r IS NULL OR vueltas > 20;
+    IF p_catalogo = 'carrera' THEN SELECT fusionada_en INTO sig FROM apd.carrera WHERE id = r;
+    ELSE SELECT fusionada_en INTO sig FROM apd.organizacion WHERE id = r; END IF;
+    EXIT WHEN sig IS NULL;
+    r := sig; vueltas := vueltas + 1;
+  END LOOP;
+  RETURN r;
+END $$;
+CREATE FUNCTION apd.carrera_de(p_texto text) RETURNS apd.carrera
+  LANGUAGE sql STABLE AS $$ SELECT c FROM apd.carrera c WHERE c.id = apd.catalogo_destino('carrera', p_texto) $$;
+-- Para la API: la organización que corresponde a un nombre escrito (antes de agregar una nueva)
+CREATE FUNCTION apd.organizacion_de(p_texto text) RETURNS apd.organizacion
+  LANGUAGE sql STABLE AS $$ SELECT o FROM apd.organizacion o WHERE o.id = apd.catalogo_destino('organizacion', p_texto) $$;
+
+-- Corregir, juntar u ocultar: sólo la administración, con motivo. Juntar se hace una vez y no se deshace; la que queda
+-- es otra del mismo catálogo, vigente; la juntada deja de aparecer. Un nombre corregido no puede ser el de otra.
+CREATE FUNCTION apd.catalogo_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  cat text := TG_ARGV[0];
+  n text;
+  otra uuid;
+  destino_ok boolean;
+BEGIN
+  IF (NEW.nombre, NEW.activa, NEW.fusionada_en) IS NOT DISTINCT FROM (OLD.nombre, OLD.activa, OLD.fusionada_en) THEN
+    RETURN NEW;
+  END IF;
+  IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
+    PERFORM apd.error('catalogo_sin_permiso', 'Los catálogos de empresas y carreras los depura el perfil de administración');
+  END IF;
+  IF btrim(apd.contexto('motivo')) = '' THEN
+    PERFORM apd.error('catalogo_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
+  END IF;
+  IF OLD.fusionada_en IS NOT NULL THEN
+    PERFORM apd.error('catalogo_ya_juntada', 'Ya se juntó con otra: los cambios se hacen en la que quedó');
+  END IF;
+  IF NEW.fusionada_en IS NOT NULL THEN
+    IF NEW.nombre IS DISTINCT FROM OLD.nombre THEN
+      PERFORM apd.error('catalogo_juntar_y_corregir', 'Junte primero y después corrija el nombre de la que queda');
+    END IF;
+    IF cat = 'carrera' THEN
+      SELECT c.activa AND c.fusionada_en IS NULL INTO destino_ok FROM apd.carrera c WHERE c.id = NEW.fusionada_en;
+    ELSE
+      SELECT o.activa AND o.fusionada_en IS NULL AND o.tipo = OLD.tipo INTO destino_ok FROM apd.organizacion o WHERE o.id = NEW.fusionada_en;
+    END IF;
+    IF NOT coalesce(destino_ok, false) THEN
+      PERFORM apd.error('catalogo_destino_no_valido', 'Elija una que siga en la lista (y, en las empresas, del mismo tipo)');
+    END IF;
+    NEW.activa := false;
+  END IF;
+  IF NEW.nombre IS DISTINCT FROM OLD.nombre THEN
+    n := apd.normalizar(regexp_replace(trim(NEW.nombre), '\s+', ' ', 'g'));
+    IF cat = 'carrera' THEN SELECT id INTO otra FROM apd.carrera WHERE nombre_normalizado = n AND id <> OLD.id;
+    ELSE SELECT id INTO otra FROM apd.organizacion WHERE nombre_normalizado = n AND id <> OLD.id; END IF;
+    IF otra IS NULL THEN
+      SELECT destino_id INTO otra FROM apd.catalogo_alias WHERE catalogo = cat AND nombre_normalizado = n AND destino_id <> OLD.id;
+    END IF;
+    IF otra IS NOT NULL THEN
+      PERFORM apd.error('catalogo_nombre_en_uso', 'Ese nombre ya lo tiene otra de la lista: si son la misma, júntelas');
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER organizacion_cambio BEFORE UPDATE ON apd.organizacion
+  FOR EACH ROW EXECUTE FUNCTION apd.catalogo_cambio('organizacion');
+CREATE TRIGGER carrera_cambio BEFORE UPDATE ON apd.carrera
+  FOR EACH ROW EXECUTE FUNCTION apd.catalogo_cambio('carrera');
+
+-- Después del cambio: el nombre anterior queda como alias; al juntar, sus alias pasan a la que queda; en carreras, las
+-- solicitudes abiertas con la juntada recalculan su perfil con la clasificación de la que queda. Todo, a la bitácora.
+-- SECURITY DEFINER: la cuenta del servicio no escribe apd.catalogo_alias directamente.
+CREATE FUNCTION apd.catalogo_cambiado() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = apd, pg_temp AS $$
+DECLARE
+  cat text := TG_ARGV[0];
+  motivo text := btrim(apd.contexto('motivo'));
+  destino_nombre text;
+BEGIN
+  IF NEW.nombre_normalizado IS DISTINCT FROM OLD.nombre_normalizado THEN
+    DELETE FROM apd.catalogo_alias WHERE catalogo = cat AND nombre_normalizado = NEW.nombre_normalizado;
+    INSERT INTO apd.catalogo_alias (catalogo, nombre_normalizado, destino_id) VALUES (cat, OLD.nombre_normalizado, OLD.id)
+      ON CONFLICT (catalogo, nombre_normalizado) DO UPDATE SET destino_id = EXCLUDED.destino_id;
+  END IF;
+  IF NEW.nombre IS DISTINCT FROM OLD.nombre THEN
+    PERFORM apd.registrar('corregir_nombre', cat, NEW.id::text, format('%s → %s. Motivo: %s', OLD.nombre, NEW.nombre, motivo));
+  END IF;
+  IF NEW.fusionada_en IS NOT NULL AND OLD.fusionada_en IS NULL THEN
+    UPDATE apd.catalogo_alias SET destino_id = NEW.fusionada_en WHERE catalogo = cat AND destino_id = OLD.id;
+    INSERT INTO apd.catalogo_alias (catalogo, nombre_normalizado, destino_id) VALUES (cat, OLD.nombre_normalizado, NEW.fusionada_en)
+      ON CONFLICT (catalogo, nombre_normalizado) DO UPDATE SET destino_id = EXCLUDED.destino_id;
+    IF cat = 'carrera' THEN
+      SELECT nombre INTO destino_nombre FROM apd.carrera WHERE id = NEW.fusionada_en;
+      UPDATE apd.solicitud SET carrera = carrera
+       WHERE carrera_id = OLD.id AND estado IN ('borrador', 'enviada', 'con_observaciones');
+    ELSE
+      SELECT nombre INTO destino_nombre FROM apd.organizacion WHERE id = NEW.fusionada_en;
+    END IF;
+    PERFORM apd.registrar('juntar', cat, OLD.id::text, format('%s → %s. Motivo: %s', OLD.nombre, destino_nombre, motivo));
+  ELSIF NEW.activa IS DISTINCT FROM OLD.activa THEN
+    PERFORM apd.registrar(CASE WHEN NEW.activa THEN 'mostrar' ELSE 'ocultar' END, cat, NEW.id::text, format('%s. Motivo: %s', NEW.nombre, motivo));
+  END IF;
+  RETURN NULL;
+END $$;
+CREATE TRIGGER organizacion_cambiada AFTER UPDATE OF nombre, activa, fusionada_en ON apd.organizacion
+  FOR EACH ROW EXECUTE FUNCTION apd.catalogo_cambiado('organizacion');
+CREATE TRIGGER carrera_cambiada AFTER UPDATE OF nombre, activa, fusionada_en ON apd.carrera
+  FOR EACH ROW EXECUTE FUNCTION apd.catalogo_cambiado('carrera');
+
 -- Perfil académico del dictaminador según los lineamientos (decisión 2026-10-15, Liber):
 --   a) licenciatura titulada en Biología, Ingeniería Forestal, Ingeniería Agrónoma o carrera afín → 2 años;
 --   c) carta de pasante, carrera técnica o disciplina afín → 5 años.
@@ -422,7 +554,8 @@ BEGIN
   NEW.carrera := nullif(regexp_replace(trim(coalesce(NEW.carrera, '')), '\s+', ' ', 'g'), '');
   NEW.carrera_id := NULL;
   IF NEW.carrera IS NOT NULL THEN
-    SELECT * INTO c FROM apd.carrera WHERE nombre_normalizado = apd.normalizar(NEW.carrera);
+    -- La que corresponde, también por un nombre anterior o una juntada (pantalla «Catálogos», 15/12/2026)
+    c := apd.carrera_de(NEW.carrera);
     IF c.id IS NULL THEN
       INSERT INTO apd.carrera (nombre) VALUES (NEW.carrera) RETURNING * INTO c;
     END IF;
@@ -1412,7 +1545,7 @@ BEGIN
     END IF;
     -- Se calcula aquí, no se lee de la columna: el disparador del perfil corre después que el de cambio
     perfil := apd.perfil_academico(s.nivel_estudios, s.estatus_estudios,
-                (SELECT grupo FROM apd.carrera WHERE nombre_normalizado = apd.normalizar(s.carrera)));
+                (apd.carrera_de(s.carrera)).grupo);
     -- Un perfil que no cumple (hasta preparatoria, licenciatura en curso o trunca, carrera no afín) SÍ se envía: lo
     -- revisa y decide el personal en la revisión documental (decisión 2026-10-15, Liber). Con perfil por clasificar o que no
     -- cumple, tener menos años tampoco impide enviar: el mínimo real lo fija la Secretaría al revisar (decisión de Liber del
@@ -1642,7 +1775,7 @@ BEGIN
       -- con observaciones cuando el comprobante muestra otro grado (decisión 2026-10-16, Liber).
       IF NEW.tipo_acreditacion = 'dictaminador' THEN
         CASE apd.perfil_academico(NEW.nivel_estudios, NEW.estatus_estudios,
-               (SELECT grupo FROM apd.carrera WHERE nombre_normalizado = apd.normalizar(NEW.carrera)))
+               (apd.carrera_de(NEW.carrera)).grupo)
           WHEN 'por_clasificar' THEN
             PERFORM apd.error('carrera_sin_clasificar', 'Clasifique la carrera antes de validar la solicitud');
           WHEN 'no_cumple' THEN
@@ -1715,7 +1848,7 @@ BEGIN
       END IF;
       IF NEW.tipo_acreditacion <> 'dictaminador'
          OR apd.perfil_academico(NEW.nivel_estudios, NEW.estatus_estudios,
-              (SELECT grupo FROM apd.carrera WHERE nombre_normalizado = apd.normalizar(NEW.carrera))) IS DISTINCT FROM 'no_cumple' THEN
+              (apd.carrera_de(NEW.carrera)).grupo) IS DISTINCT FROM 'no_cumple' THEN
         PERFORM apd.error('rechazo_sin_causa', 'Sólo se rechaza una solicitud de dictaminador cuyo perfil no cumple');
       END IF;
     WHEN 'cancelada', 'concluida_sin_atender' THEN

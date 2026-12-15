@@ -164,7 +164,10 @@ CREATE TABLE apd.organizacion (
   nombre                     text          NOT NULL,
   nombre_normalizado         text          NOT NULL,
   activa                     boolean       NOT NULL DEFAULT true,
+  fusionada_en               uuid          NULL,
   CONSTRAINT organizacion_pk PRIMARY KEY (id),
+  CONSTRAINT organizacion_fusionada_fk FOREIGN KEY (fusionada_en) REFERENCES apd.organizacion (id),
+  CONSTRAINT organizacion_fusionada_ck CHECK (fusionada_en IS DISTINCT FROM id AND (fusionada_en IS NULL OR NOT activa)),
   CONSTRAINT organizacion_tipo_ck CHECK (tipo IN ('privada', 'dependencia_cdmx', 'alcaldia', 'dependencia_federal', 'educativa')),
   CONSTRAINT organizacion_clave_uk UNIQUE (clave),
   CONSTRAINT organizacion_nombre_uk UNIQUE (nombre_normalizado)
@@ -176,6 +179,7 @@ COMMENT ON COLUMN apd.organizacion.clave IS 'Clave estable de las que el formula
 COMMENT ON COLUMN apd.organizacion.nombre IS 'Nombre oficial';
 COMMENT ON COLUMN apd.organizacion.nombre_normalizado IS 'Nombre sin acentos, en minúsculas y sin espacios dobles; lo calcula la base y evita duplicados como «CFE» y «C.F.E.»';
 COMMENT ON COLUMN apd.organizacion.activa IS 'Si aparece al solicitar';
+COMMENT ON COLUMN apd.organizacion.fusionada_en IS 'Si la administración la juntó con otra (pantalla «Catálogos», 15/12/2026): la que queda. Sus solicitudes conservan su liga; quien la vuelva a escribir llega a la que queda (apd.organizacion_de)';
 
 CREATE TABLE apd.carrera (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
@@ -183,7 +187,10 @@ CREATE TABLE apd.carrera (
   nombre_normalizado         text          NOT NULL,
   grupo                      text          NULL,
   activa                     boolean       NOT NULL DEFAULT true,
+  fusionada_en               uuid          NULL,
   CONSTRAINT carrera_pk PRIMARY KEY (id),
+  CONSTRAINT carrera_fusionada_fk FOREIGN KEY (fusionada_en) REFERENCES apd.carrera (id),
+  CONSTRAINT carrera_fusionada_ck CHECK (fusionada_en IS DISTINCT FROM id AND (fusionada_en IS NULL OR NOT activa)),
   CONSTRAINT carrera_grupo_ck CHECK (grupo IN ('principal', 'afin', 'disciplina_afin', 'no_afin')),
   CONSTRAINT carrera_nombre_uk UNIQUE (nombre_normalizado)
 );
@@ -193,6 +200,21 @@ COMMENT ON COLUMN apd.carrera.nombre IS 'Nombre de la carrera';
 COMMENT ON COLUMN apd.carrera.nombre_normalizado IS 'Nombre sin acentos, en minúsculas y sin puntuación; lo calcula la base y evita duplicados';
 COMMENT ON COLUMN apd.carrera.grupo IS 'principal, afin, disciplina_afin o no_afin; vacío mientras la Secretaría no la clasifica';
 COMMENT ON COLUMN apd.carrera.activa IS 'Si aparece en la lista al solicitar';
+COMMENT ON COLUMN apd.carrera.fusionada_en IS 'Si la administración la juntó con otra (pantalla «Catálogos», 15/12/2026): la que queda. Quien la vuelva a escribir llega a la que queda (apd.carrera_de)';
+
+CREATE TABLE apd.catalogo_alias (
+  catalogo                   text          NOT NULL,
+  nombre_normalizado         text          NOT NULL,
+  destino_id                 uuid          NOT NULL,
+  creado_en                  timestamptz   NOT NULL DEFAULT now(),
+  CONSTRAINT catalogo_alias_pk PRIMARY KEY (catalogo, nombre_normalizado),
+  CONSTRAINT catalogo_alias_catalogo_ck CHECK (catalogo IN ('organizacion', 'carrera'))
+);
+COMMENT ON TABLE apd.catalogo_alias IS 'Nombres anteriores de empresas y carreras (pantalla «Catálogos», 15/12/2026): al corregir un nombre o juntar dos, el que se deja de usar sigue llevando a su renglón, para que quien lo vuelva a escribir no cree un duplicado. Lo escriben sólo las reglas de la base (apd.catalogo_cambiado).';
+COMMENT ON COLUMN apd.catalogo_alias.catalogo IS 'organizacion o carrera';
+COMMENT ON COLUMN apd.catalogo_alias.nombre_normalizado IS 'El nombre anterior, normalizado como apd.normalizar';
+COMMENT ON COLUMN apd.catalogo_alias.destino_id IS 'El renglón al que lleva (apd.organizacion.id o apd.carrera.id)';
+COMMENT ON COLUMN apd.catalogo_alias.creado_en IS 'Cuándo se registró';
 
 CREATE TABLE apd.solicitante (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
