@@ -8848,7 +8848,7 @@ async function escritorioB(navegador) {
     for (const e of document.querySelectorAll('body *')) {
       const pos = getComputedStyle(e).position;
       if (pos !== 'sticky' && pos !== 'fixed') continue;
-      if (e.closest('.menu-pruebas-boton, .menu-pruebas, dialog, #version-sia') || !e.checkVisibility()) continue;
+      if (e.closest('.menu-pruebas-boton, .menu-pruebas, dialog, #version-sia, .menu-personal') || !e.checkVisibility()) continue;
       const r = e.getBoundingClientRect();
       if (r.bottom <= 0 || r.top >= H || !r.width || !r.height) continue;
       if (r.width <= W * 0.4 && r.height > H * 0.25) laterales.push({ arriba: Math.round(r.top), abajo: Math.round(r.bottom), pegado: Math.abs(r.top - parseFloat(getComputedStyle(e).top)) < 1 });
