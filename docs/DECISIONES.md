@@ -462,6 +462,16 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-14 | **Al armar un grupo, si ya hay otro del curso que recibe personas, se avisa y se ofrece llenarlo** («Agregar personas ahí» o «Elegir su semana»); se puede seguir con uno nuevo. No se impide | Liber Saltijeral (ficha, opción recomendada) |
 | 2026-12-14 | **Sin repetidos en el paso a paso.** «Siguiente» y «Atrás» van en un solo lugar: con el panel «Grupo en preparación» fijo (desde 1024 × 700), en el panel, siempre a la vista aunque la lista de espera sea larga, y los de abajo del paso no se ven; en pantallas menores, abajo del paso. El panel ya no lleva la lista de elegidas con «Quitar» (repetía las casillas) y no se ve en el paso 4, donde «Crear el grupo» va abajo; el campo «Primer día del curso» ya no se ve (lo llena el calendario) ni la línea «Elegida la semana…» (se anuncia al lector); la columna «Semana» dice «Cabe 1 grupo más» o «Caben 2 grupos» en lugar de «1 lugar libre de 2» | Liber Saltijeral (pedido del 14/12: «hay cosas repetidas») |
 
+## Decisiones del 2026-12-14 (menú lateral del personal)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-14 | **El menú del personal pasa a una columna lateral por perfil.** Desde 1024 px, a la izquierda del contenido y fija al desplazar: nombre y perfil, las secciones agrupadas por categoría (Trámites, Capacitación, Acreditaciones, Facturación, Administración) con icono y nombre completo, y «Salir» al final. En teléfono y tableta, un renglón con el nombre y el botón «Menú», que despliega la lista en la página. Sustituye la sesión subida a la cabecera (E5, con margen negativo). Un perfil con una sola sección (facturación) no lleva columna | Liber Saltijeral (ficha, opción recomendada; evaluación y maqueta en `maquetas/menu-lateral/`) |
+| 2026-12-14 | **Agrupado por categorías**, no por fases del trámite (la fase ya está en la franja de cada pantalla y por fases el menú no cabía a 768 px de alto) | Liber Saltijeral (ficha, opción recomendada) |
+| 2026-12-14 | **Iconos y globitos de conteo.** Cada sección con un icono decorativo; un globito con lo pendiente sólo donde hay trabajo: por revisar (en guinda si hay alguna atrasada), citas por atender hoy, en espera de grupo y grupos por asignar o confirmar. El lector oye el número con su texto | Liber Saltijeral (pedido del 14/12) |
+| 2026-12-14 | **Plegable.** «Ocultar menú» lo deja en una barra de iconos con sus globitos y se recuerda; en Revisar, Cotejo, Factura y Entregar (tres columnas desde 1280 px) empieza plegado | Liber Saltijeral (ficha, opción recomendada) |
+| 2026-12-14 | **Ancho donde la columna empuja.** Desde 1600 px abierta y empujando el contenido; entre 1024 y 1599 px empieza plegada y se abre encima del contenido, sin moverlo. También empiezan plegados el paso a paso de «Grupos» y la ficha del grupo (llevan su propia columna lateral) | Ajuste al probar (las tablas y el calendario no cabían junto a la columna abierta a 1280–1440 px) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

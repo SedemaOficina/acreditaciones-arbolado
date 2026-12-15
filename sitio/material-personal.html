@@ -33,8 +33,11 @@
   </div>
 </header>
 
+<!-- Menú lateral del personal por perfil (decisión de Liber del 14/12/2026): fuera de <main>, antes; lo pinta
+     APD_PERSONAL.pintaSesion. Desde 1024 px, columna a la izquierda; en teléfono y tableta, renglón con el botón «Menú». -->
+<div class="marco-personal">
+<aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
 <main class="pagina pagina-amplia" id="contenido">
-  <div class="sesion personal-sesion" data-sesion-personal></div>
   <!-- Lo que se acaba de hacer (módulo resultado del estándar) -->
   <section class="resultado" data-resultado hidden>
     <div class="acciones" data-resultado-acciones><a class="btn btn-secundario" href="material.html" target="_blank" rel="noopener">Ver la página pública<span class="solo-lector"> (se abre en otra pestaña)</span></a></div>
@@ -142,6 +145,7 @@
     </form>
   </section>
 </main>
+</div>
 
 <footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
   <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->

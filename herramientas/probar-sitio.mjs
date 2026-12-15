@@ -2713,7 +2713,7 @@ async function persistenciaPrueba(navegador) {
   // B5: un grupo confirmado en la prueba se inicia desde el menú de pruebas y ya admite asistencia
   const gi = datos.grupo.find((g) => g.estado === 'en_integracion' && g.fecha_inicio);
   await pg.goto(BASE + `grupo.html?folio=${gi.folio}`);
-  await pg.waitForSelector('[data-sesion-personal] a');
+  await pg.waitForSelector('[data-sesion-personal] a', { state: 'attached' });
   await pg.evaluate(async (folio) => {
     const d = await APD.cargar();
     const g = d.grupo.find((x) => x.folio === folio);
@@ -4788,7 +4788,10 @@ async function estandarPantallas(navegador, ancho, alto, sufijo) {
       if (!e) return null;
       const texto = [...e.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
       (texto || e).textContent = 'Confirmado · no inició · la Dirección de Infraestructura Verde lo revisa con el instructor';
-      const caja = e.closest('.plan-grupo, .plan-persona, tr, .tarjeta') || e.parentElement;
+      // Dentro de una tabla que se desplaza a lo ancho (.tabla-marco), la fila puede pasar de la orilla: cuenta la orilla del
+      // marco, que es lo que se ve (con el menú lateral del 14/12/2026 la tabla empieza 56 px más a la derecha)
+      const marco = e.closest('.tabla-marco');
+      const caja = (marco && /auto|scroll/.test(getComputedStyle(marco).overflowX) ? marco : null) || e.closest('.plan-grupo, .plan-persona, tr, .tarjeta') || e.parentElement;
       const rects = [...e.getClientRects()];
       return { renglones: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight || 20)), ancho: e.getBoundingClientRect().width,
         caja: caja.getBoundingClientRect().right, pantalla: document.documentElement.clientWidth, desborde: document.documentElement.scrollWidth > window.innerWidth + 1, rects: rects.length };
@@ -5321,16 +5324,17 @@ async function focoAccesibilidad(navegador) {
     await c.close();
   }
 
-  // B4-05: la sección actual de la cabecera del personal se distingue también sin color (subrayado más grueso)
+  // B4-05: la sección actual del menú del personal se distingue también sin color (barra a la izquierda y negritas; menú
+  // lateral desde el 14/12/2026)
   {
     const { c, page } = await nuevo(1440, 900);
     await page.goto(BASE + 'citas.html');
-    await page.waitForSelector('.sesion-enlaces a[aria-current="page"]');
+    await page.waitForSelector('.menu-enlace[aria-current="page"]');
     const r = await page.evaluate(() => {
-      const rasgo = (a) => { const cs = getComputedStyle(a); return `${cs.textDecorationLine} ${cs.textDecorationThickness} ${cs.borderBottomWidth} ${cs.borderBottomStyle}`; };
-      const actual = document.querySelector('.sesion-enlaces a[aria-current="page"]');
-      const otros = [...document.querySelectorAll('.sesion-enlaces a:not([aria-current])')];
-      return { actual: actual.textContent, rasgo: rasgo(actual), otros: [...new Set(otros.map(rasgo))] };
+      const rasgo = (a) => { const cs = getComputedStyle(a); return `${cs.fontWeight} ${cs.boxShadow}`; };
+      const actual = document.querySelector('.menu-enlace[aria-current="page"]');
+      const otros = [...document.querySelectorAll('.menu-enlace:not([aria-current])')];
+      return { actual: actual.querySelector('.menu-nombre').textContent, rasgo: rasgo(actual), otros: [...new Set(otros.map(rasgo))] };
     });
     comprueba(r.actual === 'Citas de cotejo' && r.otros.length > 0 && !r.otros.includes(r.rasgo), `B4-05: «${r.actual}» lleva aria-current y un rasgo que no es color (${r.rasgo} frente a ${r.otros.join(' | ')})`);
     await c.close();
@@ -5856,7 +5860,7 @@ async function encimados(navegador) {
   });
   // Desde el 14/12/2026 (Liber: «con que aparezca una vez arriba, basta») el modo ya no pone aviso propio: sólo la franja
   const encima = (pg) => pg.evaluate(() => {
-    const a = [...document.querySelectorAll('main .aviso')].find((x) => /Modo de prueba/.test(x.textContent)), s = document.querySelector('main > [data-sesion-personal]');
+    const a = [...document.querySelectorAll('main .aviso')].find((x) => /Modo de prueba/.test(x.textContent)), s = document.querySelector('[data-sesion-personal]');
     if (!a || !s) return { hay: !!a };
     const ra = a.getBoundingClientRect();
     const tapan = [s, ...s.querySelectorAll('a, button, .sesion-nombre, .sesion-perfil')].filter((e) => {
@@ -8580,8 +8584,10 @@ async function perfilDirectivo(navegador) {
     try {
       await page.goto(BASE + 'acreditaciones.html?perfil=directivo');
       await page.waitForSelector('[data-filas] tr');
-      const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [a.textContent.trim(), a.getAttribute('aria-current')]));
-      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Acreditaciones', 'page'], ['Consultar un trámite', null], ['Grupos', null], ['Configuración', null], ['Salir', null]])
+      const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [(a.querySelector('.menu-nombre') || a).textContent.trim(), a.getAttribute('aria-current')]));
+      // En teléfono las secciones están tras el botón «Menú» (menú lateral, 14/12/2026)
+      if (ancho < 1024) await page.click('.menu-abrir');
+      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consultar un trámite', null], ['Grupos', null], ['Acreditaciones', 'page'], ['Configuración', null], ['Salir', null]])
         && /Rosa Ejemplo Directiva/.test(await texto26(page, '[data-sesion-personal]')) && /Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]'))
         && await page.isVisible('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]') && await page.isVisible('[data-sesion-personal] a[href="capacitacion.html?perfil=directivo"]'),
         t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consultar un trámite», «Grupos», «Configuración» (consulta) y «Salir», a la vista`));
@@ -8616,7 +8622,7 @@ async function perfilDirectivo(navegador) {
       }
       // «Consultar un trámite» con su perfil (respuesta de Liber del 26/10/2026)
       await page.goto(BASE + 'ventanilla.html?perfil=directivo');
-      await page.waitForSelector('[data-sesion-personal] a');
+      await page.waitForSelector('[data-sesion-personal] a', { state: 'attached' });
       const qp = datos.solicitud.find((s) => s.estado === 'con_observaciones');
       await page.fill('#buscar', qp.folio);
       await page.waitForSelector('[data-resultados] .ficha .btn');
@@ -9151,7 +9157,7 @@ async function consultaTramite(navegador) {
       comprueba(r && r.status() === 404, t(`${donde}: asistido.html ya no existe (${r && r.status()})`));
       errores.length = 0; // el 404 de esa página no es un error de las pantallas
       await page.goto(BASE + 'ventanilla.html');
-      await page.waitForSelector('[data-sesion-personal] a');
+      await page.waitForSelector('[data-sesion-personal] a', { state: 'attached' });
       comprueba(await page.title() === 'Consultar un trámite · Personal · Acreditaciones de arbolado urbano' && await texto26(page, '#t-ventanilla') === 'Consultar un trámite'
         && !/asistid|ventanilla/i.test(await texto26(page, 'main')),
         t(`${donde}: la página se llama «Consultar un trámite» y no dice «asistido» ni «ventanilla»`));
@@ -9324,7 +9330,7 @@ async function ajustesEquipo(navegador) {
       const tram = (await page.textContent('[data-solicitudes]')).replace(/\s+/g, ' ');
       comprueba(/Tu curso dura 5 días, de lunes a viernes\./.test(tram) && /Día 5: repaso de conocimientos y examen final/.test(tram), t(`${donde}: «Mis trámites» con grupo asignado dice 5 días, de lunes a viernes, y el día 5`));
       await page.goto(BASE + 'grupo.html?folio=APD-G-2026-003');
-      await page.waitForSelector('[data-sesion-personal] a');
+      await page.waitForSelector('[data-sesion-personal] a', { state: 'attached' });
       const ficha = (await page.textContent('main')).replace(/\s+/g, ' ');
       comprueba(/Duración\s?5 días, de lunes a viernes/.test(ficha) && /Último día \(repaso de conocimientos y examen final\)/.test(ficha), t(`${donde}: la ficha del grupo dice «Duración: 5 días, de lunes a viernes» y el último día de repaso y examen final`));
       await page.goto(BASE + 'asistencia.html?folio=APD-G-2026-003');
@@ -9628,17 +9634,19 @@ async function escritorioA(navegador) {
         // El menú más largo: el de administración (revisión del menú, 14/12/2026)
         'revision.html?perfil=administracion']) {
         await pg.goto(BASE + url);
-        await pg.waitForSelector('[data-sesion-personal] a');
+        await pg.waitForSelector('[data-sesion-personal] a', { state: 'attached' });
         const m = await pg.evaluate(() => {
           const r = (q) => document.querySelector(q).getBoundingClientRect();
           const cab = r('.cabecera'); const ses = r('[data-sesion-personal]'); const tit = r('.cabecera-titulo'); const logo = r('.cabecera-logo');
           const franjas = [...document.querySelectorAll('.entorno-pruebas, .ubicacion-prueba')].map((e) => Math.round(e.getBoundingClientRect().height));
-          return { cab: Math.round(cab.height), dentro: ses.top >= cab.top - 1 && ses.bottom <= cab.bottom + 1 && logo.bottom <= cab.bottom && tit.bottom <= cab.bottom,
-            choca: tit.right > ses.left && tit.bottom > ses.top, franjas, desborde: document.documentElement.scrollWidth > innerWidth + 1 };
+          // Desde el 14/12/2026 el menú va en la columna lateral, debajo de la cabecera y a la izquierda del contenido
+          const main = r('main');
+          return { cab: Math.round(cab.height), dentro: logo.bottom <= cab.bottom && tit.bottom <= cab.bottom && ses.top >= cab.bottom - 1,
+            choca: document.querySelector('[data-sesion-personal]').classList.contains('menu-simple') ? ses.bottom > main.top + 1 : ses.width > 0 && ses.right > main.left + 1, franjas, desborde: document.documentElement.scrollWidth > innerWidth + 1 };
         });
         if (m.cab > 88 || !m.dentro || m.choca || m.desborde || m.franjas.some((h) => h > 30)) malas.push(`${url}: ${JSON.stringify(m)}`);
       }
-      comprueba(!malas.length && !errores.length, t(`cabecera compacta en 14 pantallas del personal: logotipo, título, sesión y secciones en una banda de 88 px o menos, sin encimarse, y cada franja de prueba en un renglón${malas.length ? ': ' + malas.slice(0, 3).join(' · ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
+      comprueba(!malas.length && !errores.length, t(`cabecera compacta en 14 pantallas del personal: logotipo y título en una banda de 88 px o menos y el menú lateral debajo, a la izquierda del contenido sin encimarse, y cada franja de prueba en un renglón${malas.length ? ': ' + malas.slice(0, 3).join(' · ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
       await c.close();
     }
 
@@ -9891,7 +9899,8 @@ async function escritorioC(navegador) {
   const fijo = (page) => page.evaluate(() => {
     const piezas = [...document.querySelectorAll('body *')].filter((e) => {
       const p = getComputedStyle(e).position;
-      if (!['sticky', 'fixed'].includes(p) || e.closest('.menu-pruebas-boton, dialog')) return false;
+      // El menú lateral del personal (14/12/2026) es una columna al lado del contenido: no lo cubre
+      if (!['sticky', 'fixed'].includes(p) || e.closest('.menu-pruebas-boton, dialog, .menu-personal')) return false;
       const b = e.getBoundingClientRect();
       return b.height > 0 && b.bottom > 0 && b.top < innerHeight;
     }).filter((e, _, l) => !l.some((o) => o !== e && o.contains(e)));
@@ -10249,8 +10258,8 @@ async function configuracionBloque3(navegador) {
         cambiar: document.querySelectorAll('[data-cambiar]').length,
         c: [...document.querySelectorAll('[data-tema="sistema"] [data-cambiar]')].length,
         editor: document.querySelector('[data-editor]').hidden,
-        menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => a.textContent.trim()),
-        actual: document.querySelector('[data-sesion-personal] a[aria-current="page"]')?.textContent.trim()
+        menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => (a.querySelector('.menu-nombre') || a).textContent.trim()),
+        actual: (document.querySelector('[data-sesion-personal] a[aria-current="page"] .menu-nombre') || {}).textContent?.trim()
       }));
       comprueba(vista.temas.length === 8 && vista.cambiar === 39 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
         t(`${ancho} px: administración ve los 8 apartados y puede cambiar 39 valores (con el RFC emisor de la factura, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
@@ -10578,31 +10587,137 @@ async function entregaCredencial(navegador, ancho, alto) {
    administración (perfiles_material, decisión de Liber del 14/12/2026): revisión y cotejo no lo ve y, si abre la pantalla,
    se le dice a quién le toca. Se prueba siguiendo cada enlace del menú. */
 const MENU_ESPERADO = {
-  revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo', 'Grupos', 'Acreditaciones', 'Consultar un trámite', 'Salir']],
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo', 'Grupos', 'Acreditaciones', 'Consultar un trámite', 'Confirmar grupos', 'Material', 'Configuración', 'Salir']],
+  // Menú lateral por categorías (decisión de Liber del 14/12/2026): Trámites, Capacitación, Acreditaciones, Facturación y
+  // Administración, con los nombres completos
+  revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo', 'Consultar un trámite', 'Grupos', 'Acreditaciones', 'Salir']],
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo', 'Consultar un trámite', 'Grupos', 'Grupos por asignar y confirmar', 'Material de estudio', 'Acreditaciones', 'Configuración', 'Salir']],
   capacitacion: ['capacitacion.html', ['Grupos por asignar y confirmar', 'Material de estudio', 'Configuración', 'Salir']],
   instructor: ['asistencia.html', ['Asistencia', 'Aplicar el examen', 'Acreditaciones', 'Salir']],
-  directivo: ['acreditaciones.html?perfil=directivo', ['Acreditaciones', 'Consultar un trámite', 'Grupos', 'Configuración', 'Salir']],
+  directivo: ['acreditaciones.html?perfil=directivo', ['Consultar un trámite', 'Grupos', 'Acreditaciones', 'Configuración', 'Salir']],
   facturacion: ['facturacion.html', ['Facturación', 'Salir']]
 };
+/* Menú lateral del personal (decisiones de Liber del 14/12/2026; SOLO=menu): en computadora, columna a la izquierda del
+   contenido, por categorías, con iconos y globitos de lo pendiente; se pliega a una barra de iconos y lo recuerda; en
+   Revisar, Cotejo, Factura y Entregar empieza plegado; facturación (una sección) sin columna. En teléfono, botón «Menú»
+   que despliega la lista y Escape la cierra. */
+async function menuLateral(navegador, ancho, alto) {
+  const t = (m) => `[menú lateral ${ancho}] ${m}`;
+  const revisaAxe = revisaAxe26(t);
+  const { c, page, errores } = await contexto26(navegador, ancho, alto);
+  const estado = () => page.evaluate(() => {
+    const m = document.querySelector('[data-sesion-personal]');
+    const r = (e) => e.getBoundingClientRect();
+    const sec = m.querySelector('.menu-secciones');
+    const ancho = (e) => Math.round(r(e).width);
+    const cifras = Object.fromEntries([...m.querySelectorAll('.menu-enlace[data-seccion]')].filter((a) => a.querySelector('.menu-cifra'))
+      .map((a) => [a.dataset.seccion, a.querySelector('.menu-cifra').firstChild.textContent.trim()]));
+    return {
+      fuera: !m.closest('main'), antes: Boolean(m.compareDocumentPosition(document.querySelector('main')) & Node.DOCUMENT_POSITION_FOLLOWING),
+      columna: ancho(m), izquierda: r(m).right <= r(document.querySelector('main')).left + 1 && r(m).top < r(document.querySelector('main')).bottom,
+      visible: getComputedStyle(sec).display !== 'none' && r(sec).height > 0,
+      plegado: m.dataset.plegado, abierto: m.dataset.abierto,
+      titulos: [...m.querySelectorAll('.menu-grupo-titulo')].map((x) => x.textContent.trim()),
+      iconos: [...m.querySelectorAll('.menu-enlace')].every((a) => a.querySelector('svg.menu-icono[aria-hidden="true"]')),
+      cifras, urgente: Boolean(m.querySelector('.menu-enlace[data-seccion="revision"] .menu-cifra-urgente')),
+      lector: m.querySelector('.menu-enlace[data-seccion="revision"] .menu-cifra .solo-lector')?.textContent.trim() || '',
+      plegarExp: m.querySelector('.menu-plegar')?.getAttribute('aria-expanded'), abrirExp: m.querySelector('.menu-abrir')?.getAttribute('aria-expanded'),
+      desborde: document.documentElement.scrollWidth > innerWidth + 1
+    };
+  });
+  const espera = async (url) => { await page.goto(BASE + url); await page.waitForSelector('[data-sesion-personal] .menu-cifra', { state: 'attached' }); };
+  try {
+    await espera('revision.html?perfil=administracion');
+    let e = await estado();
+    comprueba(e.fuera && e.antes, t('el menú va fuera de <main> y antes (el salto «Ir al contenido» lo brinca)'));
+    comprueba(JSON.stringify(e.titulos) === JSON.stringify(['Trámites', 'Capacitación', 'Acreditaciones', 'Administración']) && e.iconos,
+      t(`administración: categorías ${e.titulos.join(', ')}, y cada sección con su icono decorativo`));
+    comprueba(Number(e.cifras.revision) > 0 && Number(e.cifras.grupos) > 0 && !('acreditaciones' in e.cifras) && !('configuracion' in e.cifras)
+      && e.urgente && /^por revisar, \d+ atrasadas?$/.test(e.lector),
+      t(`globitos sólo donde hay trabajo (${JSON.stringify(e.cifras)}); el de revisión en guinda por la atrasada y el lector oye «${e.lector}»`));
+    const izquierdaMain = () => page.evaluate(() => Math.round(document.querySelector('main').getBoundingClientRect().left));
+    if (ancho >= 1600) {
+      comprueba(e.visible && e.izquierda && e.columna >= 240 && e.columna <= 280 && e.plegado === 'false' && e.plegarExp === 'true',
+        t(`bandeja: columna de ${e.columna} px a la izquierda del contenido, abierta`));
+      await page.click('.menu-plegar');
+      await page.waitForTimeout(400);
+      e = await estado();
+      comprueba(e.plegado === 'true' && e.columna <= 60 && e.plegarExp === 'false' && e.izquierda, t(`«Ocultar menú» la pliega a ${e.columna} px`));
+      const enfoque = await page.evaluate(() => document.activeElement?.classList.contains('menu-plegar'));
+      comprueba(enfoque, t('el foco se queda en el botón de plegar'));
+      await espera('citas.html?perfil=administracion');
+      e = await estado();
+      comprueba(e.plegado === 'true', t('se recuerda plegado al cambiar de bandeja'));
+      await page.click('.menu-plegar');
+      await espera('revisar.html?folio=' + (await page.evaluate(() => APD.cargar().then((d) => d.solicitud.find((x) => x.estado === 'enviada').folio))));
+      e = await estado();
+      comprueba(e.plegado === 'true' && e.columna <= 60, t('«Revisar una solicitud» empieza con el menú plegado'));
+      await page.click('.menu-plegar');
+      await page.reload();
+      await page.waitForSelector('[data-sesion-personal] .menu-plegar');
+      e = await estado();
+      comprueba(e.plegado === 'false', t('en las pantallas de trabajo se recuerda si se abrió'));
+    } else if (ancho >= 1024) {
+      // Entre 1024 y 1599 px: empieza plegada; al abrirla va encima del contenido, que no se mueve; Escape o un clic fuera la pliegan
+      const antes = await izquierdaMain();
+      comprueba(e.plegado === 'true' && e.columna <= 60 && e.izquierda && !e.desborde, t(`bandeja: empieza plegada (${e.columna} px) y nada se desborda`));
+      await page.click('.menu-plegar');
+      await page.waitForTimeout(400);
+      e = await estado();
+      comprueba(e.plegado === 'false' && e.columna >= 240 && await izquierdaMain() === antes && !e.desborde,
+        t(`al abrirla (${e.columna} px) va encima: el contenido no se mueve (${antes} px)`));
+      await page.keyboard.press('Escape');
+      e = await estado();
+      const vuelve = await page.evaluate(() => document.activeElement?.classList.contains('menu-plegar'));
+      comprueba(e.plegado === 'true' && vuelve, t('Escape la pliega y el foco queda en «Mostrar menú»'));
+      await page.click('.menu-plegar');
+      await page.mouse.click(ancho - 40, alto - 40);
+      e = await estado();
+      comprueba(e.plegado === 'true', t('un clic fuera la pliega'));
+      await espera('citas.html?perfil=administracion');
+      e = await estado();
+      comprueba(e.plegado === 'true', t('al cambiar de pantalla vuelve a empezar plegada'));
+      await page.goto(BASE + 'facturacion.html');
+      await page.waitForSelector('[data-sesion-personal] a');
+      const f = await page.evaluate(() => {
+        const m = document.querySelector('[data-sesion-personal]'); const main = document.querySelector('main').getBoundingClientRect();
+        return { simple: m.classList.contains('menu-simple'), arriba: m.getBoundingClientRect().bottom <= main.top + 1, plegar: !m.querySelector('.menu-plegar') };
+      });
+      comprueba(f.simple && f.arriba && f.plegar, t('facturación (una sola sección): sin columna, un renglón arriba del contenido'));
+    } else {
+      comprueba(!e.visible && e.abrirExp === 'false' && !e.desborde, t('teléfono: las secciones esperan tras el botón «Menú»'));
+      await page.click('.menu-abrir');
+      e = await estado();
+      comprueba(e.visible && e.abrirExp === 'true' && !e.desborde, t('«Menú» despliega la lista en la página, sin desbordar'));
+      await revisaAxe(page, 'menú abierto en teléfono');
+      await page.focus('.menu-enlace[data-seccion="citas"]');
+      await page.keyboard.press('Escape');
+      e = await estado();
+      const vuelve = await page.evaluate(() => document.activeElement?.classList.contains('menu-abrir'));
+      comprueba(!e.visible && e.abrirExp === 'false' && vuelve, t('Escape cierra la lista y el foco regresa a «Menú»'));
+    }
+    await espera('revision.html');
+    await revisaAxe(page, 'bandeja de revisión con el menú');
+    comprueba(!errores.length, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+  } finally { await c.close(); }
+}
 async function menuPorPerfil(navegador, ancho, alto) {
   const t = (m) => `[menú por perfil ${ancho}] ${m}`;
   const { c, page, errores } = await contexto26(navegador, ancho, alto);
   const menu = () => page.evaluate(() => ({
     perfil: document.querySelector('[data-sesion-personal] .sesion-perfil')?.textContent.trim(),
-    enlaces: [...document.querySelectorAll('[data-sesion-personal] nav a')].map((a) => [a.textContent.trim(), a.getAttribute('href')])
+    enlaces: [...document.querySelectorAll('[data-sesion-personal] nav a')].map((a) => [(a.querySelector('.menu-nombre') || a).textContent.trim(), a.getAttribute('href')])
   }));
   try {
     for (const [perfil, [entrada, esperado]] of Object.entries(MENU_ESPERADO)) {
       await page.goto(BASE + entrada);
-      await page.waitForSelector('[data-sesion-personal] nav a');
+      await page.waitForSelector('[data-sesion-personal] nav a', { state: 'attached' });
       const inicio = await menu();
       comprueba(JSON.stringify(inicio.enlaces.map(([x]) => x)) === JSON.stringify(esperado),
         t(`${perfil}: su menú es ${esperado.join(', ')} (${inicio.enlaces.map(([x]) => x).join(', ')})`));
       // Cada enlace (salvo «Salir») abre una pantalla con el mismo perfil y el mismo menú
       for (const [nombre, href] of inicio.enlaces.filter(([x]) => x !== 'Salir')) {
         await page.goto(BASE + href);
-        await page.waitForSelector('[data-sesion-personal] nav a');
+        await page.waitForSelector('[data-sesion-personal] nav a', { state: 'attached' });
         const ahi = await menu();
         comprueba(ahi.perfil === inicio.perfil && JSON.stringify(ahi.enlaces.map(([x]) => x)) === JSON.stringify(esperado),
           t(`${perfil}: «${nombre}» (${href}) conserva el perfil y el menú (${ahi.perfil})`));
@@ -10665,6 +10780,9 @@ try {
   if (toca('menu')) {
     await parte('menú por perfil en teléfono', () => menuPorPerfil(navegador, 390, 844));
     await parte('menú por perfil en escritorio', () => menuPorPerfil(navegador, 1280, 900));
+    await parte('menú lateral en teléfono', () => menuLateral(navegador, 390, 844));
+    await parte('menú lateral en escritorio', () => menuLateral(navegador, 1280, 900));
+    await parte('menú lateral en pantalla grande', () => menuLateral(navegador, 1920, 1080));
   }
   if (toca('material')) {
     await parte('material en teléfono', () => materialEstudio(navegador, 390, 844, 'telefono'));
