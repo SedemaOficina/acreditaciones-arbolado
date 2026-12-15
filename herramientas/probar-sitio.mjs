@@ -4305,7 +4305,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     ['grupos.html'], ['grupos.html?nuevo=1', 'sin curso'], ['grupos.html?curso=poda-nueva&paso=2'], ['grupos.html?curso=poda-renovacion&paso=2'], ['grupos.html?curso=poda-nueva&paso=3'],
     ['grupos.html?curso=poda-nueva&paso=3', 'sin personas'], ['grupos.html?curso=poda-nueva&paso=4'], ['grupos.html?grupo=APD-G-2026-004&paso=3'], ['asistencia.html'], ['aplicar.html'], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_integracion').folio}`], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`],
     [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`], [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`, 'sin marcar'],
-    ['material.html'], ['material-personal.html'], ['citas.html'], [`cotejo.html?folio=${conCita.folio}`], [`cotejo.html?folio=${conCita.folio}`, 'cita futura'], [`cotejo.html?folio=${conCita.folio}`, 'con errores'], [`cotejo.html?folio=${conCita.folio}`, 'factura'],
+    ['material.html'], ['material-personal.html'], ['perfil-personal.html'], ['citas.html'], [`cotejo.html?folio=${conCita.folio}`], [`cotejo.html?folio=${conCita.folio}`, 'cita futura'], [`cotejo.html?folio=${conCita.folio}`, 'con errores'], [`cotejo.html?folio=${conCita.folio}`, 'factura'],
     ['solicitud.html', 'menú de pruebas'], ['cuenta.html', 'menú de pruebas'], ['entrar.html', 'menú de pruebas'],
     // Catálogos de empresas y carreras (15/12/2026)
     ['catalogos.html']];
@@ -8607,7 +8607,7 @@ async function perfilDirectivo(navegador) {
       const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [(a.querySelector('.menu-nombre') || a).textContent.trim(), a.getAttribute('aria-current')]));
       // En teléfono las secciones están tras el botón «Menú» (menú lateral, 14/12/2026)
       if (ancho < 1024) await page.click('.menu-abrir');
-      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consultar un trámite', null], ['Grupos', null], ['Acreditaciones', 'page'], ['Configuración', null], ['Salir', null]])
+      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consultar un trámite', null], ['Grupos', null], ['Acreditaciones', 'page'], ['Configuración', null]])
         && /Rosa Ejemplo Directiva/.test(await texto26(page, '[data-sesion-personal]')) && /Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]'))
         && await page.isVisible('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]') && await page.isVisible('[data-sesion-personal] a[href="capacitacion.html?perfil=directivo"]'),
         t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consultar un trámite», «Grupos», «Configuración» (consulta) y «Salir», a la vista`));
@@ -10683,12 +10683,12 @@ async function catalogosPantalla(navegador) {
 const MENU_ESPERADO = {
   // Menú lateral por categorías (decisión de Liber del 14/12/2026): Trámites, Capacitación, Acreditaciones, Facturación y
   // Administración, con los nombres completos
-  revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Acreditaciones', 'Salir']],
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Grupos por asignar y confirmar', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos', 'Salir']],
-  capacitacion: ['capacitacion.html', ['Grupos por asignar y confirmar', 'Material de estudio', 'Configuración', 'Salir']],
-  instructor: ['asistencia.html', ['Asistencia', 'Aplicar el examen', 'Salir']],
-  directivo: ['acreditaciones.html?perfil=directivo', ['Consultar un trámite', 'Grupos', 'Acreditaciones', 'Configuración', 'Salir']],
-  facturacion: ['facturacion.html', ['Facturación', 'Salir']]
+  revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Acreditaciones']],
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Grupos por asignar y confirmar', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos']],
+  capacitacion: ['capacitacion.html', ['Grupos por asignar y confirmar', 'Material de estudio', 'Configuración']],
+  instructor: ['asistencia.html', ['Asistencia', 'Aplicar el examen']],
+  directivo: ['acreditaciones.html?perfil=directivo', ['Consultar un trámite', 'Grupos', 'Acreditaciones', 'Configuración']],
+  facturacion: ['facturacion.html', ['Facturación']]
 };
 /* Menú lateral del personal (decisiones de Liber del 14/12/2026; SOLO=menu): en computadora, columna a la izquierda del
    contenido, por categorías, con iconos y globitos de lo pendiente; se pliega a una barra de iconos y lo recuerda; en
@@ -10808,6 +10808,16 @@ async function menuPorPerfil(navegador, ancho, alto) {
       const inicio = await menu();
       comprueba(JSON.stringify(inicio.enlaces.map(([x]) => x)) === JSON.stringify(esperado),
         t(`${perfil}: su menú es ${esperado.join(', ')} (${inicio.enlaces.map(([x]) => x).join(', ')})`));
+      // Cuenta de quien entró (pedido de Liber del 15/12/2026): el icono de usuario abre «Mi perfil», con su tooltip, y
+      // «Salir» va junto al nombre, fuera de la lista de secciones
+      const cuenta = await page.evaluate(() => {
+        const m = document.querySelector('[data-sesion-personal]');
+        const a = m.querySelector('a.menu-avatar');
+        return { href: a && a.getAttribute('href'), nombre: a && a.getAttribute('aria-label'), tip: a && (document.getElementById(a.getAttribute('aria-describedby')) || {}).textContent,
+          salir: [...m.querySelectorAll('.menu-cuenta-acciones a')].map((x) => x.textContent.trim()), botonPerfil: [...m.querySelectorAll('a')].some((x) => x !== a && /Mi perfil/.test(x.textContent)) };
+      });
+      comprueba(/^perfil-personal\.html/.test(cuenta.href || '') && cuenta.nombre === 'Mi perfil' && cuenta.tip === 'Mi perfil' && JSON.stringify(cuenta.salir) === '["Salir"]' && !cuenta.botonPerfil,
+        t(`${perfil}: el icono de usuario abre «Mi perfil» con su tooltip y «Salir» va junto al nombre (${JSON.stringify(cuenta)})`));
       // Cada enlace (salvo «Salir») abre una pantalla con el mismo perfil y el mismo menú
       for (const [nombre, href] of inicio.enlaces.filter(([x]) => x !== 'Salir')) {
         await page.goto(BASE + href);

@@ -60,6 +60,8 @@ export const ESTADOS = [
   // Material de estudio, público y del personal (auditoría 2026-10-18, A 8.4)
   ['material', 'material.html', null],
   ['material-personal', 'material-personal.html', null],
+  // «Mi perfil» del personal (15/12/2026)
+  ['perfil-personal', 'perfil-personal.html', null],
   // Configuración (bloque 3, 13/12/2026)
   ['configuracion', 'configuracion.html', null],
   // Catálogos de empresas y carreras (decisión de Liber del 15/12/2026)
