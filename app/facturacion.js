@@ -24,9 +24,12 @@
     try { const b = sessionStorage.getItem(CLAVE_BUSQUEDA); if (b && ['back_forward', 'reload'].includes(nav)) buscar.value = b; } catch (e) { /* sin almacenamiento */ }
   }
   const ULTIMAS = 20;
+  const perfil = P.perfilDePrueba('facturacion');
+  const conPerfil = perfil !== 'facturacion' ? `&perfil=${perfil}` : '';
 
   APD.cargar().then((datos) => {
-    P.pintaSesion($('[data-sesion-personal]'), 'facturacion', 'facturacion');
+    // Facturación o la administración del sistema, que puede hacerlo todo (Liber, 15/12/2026)
+    P.pintaSesion($('[data-sesion-personal]'), 'facturacion', perfil);
     const persona = Object.fromEntries(datos.solicitante.map((p) => [p.id, p]));
     const org = Object.fromEntries((datos.organizacion || []).map((o) => [o.id, o]));
     const hoy = APD.hoy(datos);
@@ -46,7 +49,7 @@
         el('td', {}, [el('span', { class: 'mono', texto: s.folio })]),
         el('td', { texto: nombre }),
         el('td', { texto: `${APD.fechaCorta(desde)} · ${dias ? `hace ${APD.plural(dias, 'día', 'días')}` : 'hoy'}` }),
-        el('td', {}, [el('a', { class: 'btn btn-secundario btn-chico', href: `factura.html?folio=${encodeURIComponent(s.folio)}`, 'aria-label': `Cargar la factura de ${quien}`, texto: 'Cargar factura' })])
+        el('td', {}, [el('a', { class: 'btn btn-secundario btn-chico', href: `factura.html?folio=${encodeURIComponent(s.folio)}${conPerfil}`, 'aria-label': `Cargar la factura de ${quien}`, texto: 'Cargar factura' })])
       ]);
       const p = persona[s.solicitante_id] || {};
       return { tr, texto: norm([quien, p.curp, s.folio, s.numero_expediente].join(' ')) };

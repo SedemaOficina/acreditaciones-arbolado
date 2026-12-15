@@ -1,5 +1,5 @@
 /* acreditacion.js · Ficha de una acreditación (personal; sesión de trabajo del 23/10/2026). ?numero=PD-…
-   Su situación y su titular; «Cancelar acreditación» (P120) para los instructores y la Dirección (perfiles del parámetro
+   Su situación y su titular; «Cancelar acreditación» (P120) para la Dirección y la administración (perfiles del parámetro
    perfiles_cancelan_acreditacion, P27), con motivo y fundamento en un diálogo de confirmación; y la reposición de su
    credencial (P140): revisar el acta y, con el acta aceptada, entregar la credencial repuesta con la factura de la cuota.
    La base vuelve a aplicar todo (apd.acreditacion_cambio, apd.acreditacion_cancelada, apd.reposicion_cambio); en la prueba,
@@ -111,7 +111,7 @@
       ]));
     }
 
-    /* Cancelar (P120): sólo de una vigente, sólo instructores y directivos (perfiles_cancelan_acreditacion; P201) */
+    /* Cancelar (P120): sólo de una vigente, sólo la Dirección y la administración (perfiles_cancelan_acreditacion; Liber, 15/12/2026) */
     const acciones = [];
     let cancelar = null;
     const abierta = APD.reposicionAbierta(datos, a);
@@ -131,7 +131,7 @@
         });
         acciones.push(cancelar);
       } else {
-        acciones.push(el('p', { class: 'texto-gris', texto: 'Sólo los instructores y los directivos pueden cancelar una acreditación.' }));
+        acciones.push(el('p', { class: 'texto-gris', texto: 'Sólo el perfil directivo y la administración del sistema pueden cancelar una acreditación.' }));
       }
     }
     // Emitida y todavía sin entregar: «Entregar la credencial» (P203, 13/12/2026); el directivo sólo consulta (P201)

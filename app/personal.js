@@ -28,7 +28,7 @@
   const COTEJOS = A.CLAVES.cotejos;
 
   /* Perfil ficticio de quien revisa y coteja (no es una persona real) */
-  const REVISORA = { usuario: 'revision.prueba', nombre: 'María Ejemplo Revisora', perfil: 'Revisión y cotejo documental' };
+  const REVISORA = { usuario: 'revision.prueba', nombre: 'María Ejemplo Revisora', perfil: 'Atención de trámites' };
   /* La sesión del personal (auditoría «intentar romperlo», bloque 2, F1 1): en la prueba no hay cuentas del personal, el
      perfil es fijo y no cambia en otra pestaña, así que no hay sesión que comprobar al guardar. En la etapa 3 cada
      guardado del personal lleva el usuario del SIA con que se abrió la pantalla y la API lo compara con la sesión (409). */
@@ -236,17 +236,18 @@
     { usuario: 'instructor.ficticio', nombre: 'Laura Ejemplo Instructora' },
     { usuario: 'instructor2.ficticio', nombre: 'Instructor Ejemplo Dos' }
   ];
-  const INSTRUCTORA = Object.assign({ perfil: 'Instructor' }, INSTRUCTORES[0]);
-  /* Perfil ficticio de la administración del sistema (perfil «administración» del acceso del SIA, P27): ya no cancela
-     acreditaciones (P201, decisión de Liber del 26/10/2026); sigue en perfiles_asignan_instructor. No es una persona real. */
+  const INSTRUCTORA = Object.assign({ perfil: 'Instructor(a)' }, INSTRUCTORES[0]);
+  /* Perfil ficticio de la administración del sistema (perfil «administración» del acceso del SIA, P27): puede hacerlo todo,
+     también cancelar acreditaciones (decisión de Liber del 15/12/2026; perfiles_cancelan_acreditacion y
+     perfiles_asignan_instructor). No es una persona real. */
   const DIRECTORA = { usuario: 'administracion.prueba', nombre: 'Alberto Ejemplo Administrador', perfil: 'Administración del sistema' };
   /* Perfil ficticio «Directivo» (P201, decisión de Liber del 26/10/2026; perfil «directivo» del acceso del SIA, P27),
-     distinto de la administración del sistema: consulta «Acreditaciones» (lista y ficha) y cancela una acreditación con los
-     instructores (parámetro perfiles_cancelan_acreditacion). No atiende reposiciones. No es una persona real. */
+     distinto de la administración del sistema: consulta «Acreditaciones» (lista y ficha) y cancela una acreditación con la
+     administración (parámetro perfiles_cancelan_acreditacion; la persona instructora ya no, 15/12/2026). No atiende reposiciones. No es una persona real. */
   const DIRECTIVO = { usuario: 'directivo.ficticio', nombre: 'Rosa Ejemplo Directiva', perfil: 'Directivo' };
   /* Perfil ficticio del área de Instructores y Capacitación (perfil «capacitación» del acceso del SIA, P27; ajustes del
      equipo, 25/10/2026): asigna o cambia la persona instructora de un grupo y lo confirma. No es una persona real. */
-  const CAPACITACION = { usuario: 'capacitacion.prueba', nombre: 'Patricia Ejemplo Capacitadora', perfil: 'Capacitación' };
+  const CAPACITACION = { usuario: 'capacitacion.prueba', nombre: 'Patricia Ejemplo Capacitadora', perfil: 'Coordinador(a) de capacitación' };
   /* Perfil ficticio «Facturación» (decisión D5 de Liber, 13/12/2026): carga la factura del pago después de la cita, desde
      su bandeja; se puede dar a dos personas para la suplencia. No es una persona real. */
   const FACTURACION = { usuario: 'facturacion.prueba', nombre: 'Sofía Ejemplo Facturadora', perfil: 'Facturación' };
@@ -254,7 +255,8 @@
      cotejo, instructor, capacitación, directivo o administración. En la etapa 3 lo da el acceso del SIA. */
   const PERFILES = { revision_cotejo: REVISORA, instructor: INSTRUCTORA, capacitacion: CAPACITACION, directivo: DIRECTIVO, administracion: DIRECTORA, facturacion: FACTURACION };
   /* ¿Sólo consulta las reposiciones de credencial (no revisa el acta ni entrega)? El directivo (P201) */
-  const soloConsultaReposicion = (perfil) => perfil === 'directivo';
+  // El directivo y, desde el 15/12/2026 (Liber), la persona instructora no entregan credenciales ni atienden reposiciones
+  const soloConsultaReposicion = (perfil) => perfil === 'directivo' || perfil === 'instructor';
   /* ¿Ve los grupos sólo para consultarlos, sin crearlos, cambiarlos, confirmarlos ni inscribir? Los perfiles del parámetro
      perfiles_grupos_solo_lectura: el directivo (respuesta de Liber del 26/10/2026; la base: grupos_solo_lectura) */
   const gruposSoloLectura = (datos, perfil) => String((datos && APD.parametroTexto(datos, 'perfiles_grupos_solo_lectura')) || 'directivo')
@@ -707,7 +709,8 @@
     // «Acreditaciones» (consulta, cancelación y reposición; sesión de trabajo del 23/10/2026), con el perfil de la prueba
     const acreditaciones = seccion('acreditaciones.html', 'acreditaciones', 'Acreditaciones');
     const secciones = perfil === 'instructor'
-      ? [seccion('asistencia.html', 'asistencia', 'Asistencia'), seccion('aplicar.html', 'aplicar', 'Aplicar el examen'), acreditaciones]
+      // Instructor(a): sólo sus grupos; sin «Acreditaciones» (decisión de Liber del 15/12/2026)
+      ? [seccion('asistencia.html', 'asistencia', 'Asistencia'), seccion('aplicar.html', 'aplicar', 'Aplicar el examen')]
       // Directivo (P201, 26/10/2026): «Acreditaciones», que es su inicio, y, para consultar (respuesta de Liber del
       // 26/10/2026), «Consultar un trámite» y los grupos (en la página de Capacitación, sólo de lectura)
       : perfil === 'directivo' ? [acreditaciones, seccion('ventanilla.html?perfil=directivo', 'ventanilla', 'Consultar un trámite'),
@@ -726,7 +729,9 @@
             // (bloque 3, 13/12/2026); revisión y cotejo no ve ninguna de las dos (revisión del menú, 14/12/2026). En la columna
             // lateral los nombres ya van completos (en la cabecera se acortaban para caber)
             .concat(perfil === 'administracion' ? [seccion('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'),
-              seccion('material-personal.html', 'material', 'Material de estudio'), seccion('configuracion.html', 'configuracion', 'Configuración'),
+              seccion('material-personal.html', 'material', 'Material de estudio'),
+              // También carga facturas: la administración puede hacerlo todo (decisión de Liber del 15/12/2026)
+              seccion('facturacion.html', 'facturacion', 'Facturación'), seccion('configuracion.html', 'configuracion', 'Configuración'),
               // Catálogos de empresas y carreras (decisión de Liber del 15/12/2026): sólo la administración los depura
               seccion('catalogos.html', 'catalogos', 'Catálogos')] : []);
     const enlace = (s) => el('a', { class: 'menu-enlace', href: s.href, 'data-seccion': s.clave, 'aria-current': actual === s.clave ? 'page' : null },

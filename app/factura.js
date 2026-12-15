@@ -16,10 +16,14 @@
   const folio = new URLSearchParams(location.search).get('folio') || '';
   const form = $('#factura');
   const METODO = { PUE: 'en una sola exhibición', PPD: 'en parcialidades' };
-  const quien = P.FACTURACION;
+  // Facturación o la administración del sistema, que puede hacerlo todo (Liber, 15/12/2026)
+  const perfil = P.perfilDePrueba('facturacion');
+  const quien = P.quienEs(perfil);
+  const conPerfil = perfil !== 'facturacion' ? `&perfil=${perfil}` : '';
 
   APD.cargar().then((datos) => {
-    P.pintaSesion($('[data-sesion-personal]'), 'facturacion', 'facturacion');
+    P.pintaSesion($('[data-sesion-personal]'), 'facturacion', perfil);
+    if (conPerfil) $('[data-volver]').href = `facturacion.html?perfil=${perfil}`;
     const s = datos.solicitud.find((x) => x.folio === folio);
     if (!s) {
       $('[data-bajada]').textContent = APD.pareceClave(folio) ? `No se encontró la solicitud ${folio}. Vuelva a «Facturación».` : 'El enlace no trae un folio de solicitud válido. Vuelva a «Facturación».';
@@ -97,7 +101,7 @@
 
     const noGuardo = () => APD.noGuardo('No se registró la factura', 'el registro de prueba', 'usted');
     const otraVez = (motivo) => APD.rechazo('No se registró la factura', `${motivo} No se guardó lo suyo.`,
-      { href: `factura.html?folio=${encodeURIComponent(folio)}`, texto: 'Abrir la solicitud otra vez' }, 'conflicto');
+      { href: `factura.html?folio=${encodeURIComponent(folio)}${conPerfil}`, texto: 'Abrir la solicitud otra vez' }, 'conflicto');
     FormKit.iniciar(form, {
       enviar(payload) {
         const archivo = (campo) => (payload.archivos || []).find((a) => a.campo === campo && a.blob);
@@ -138,7 +142,7 @@
           el('div', {}, [
             el('p', { texto: f ? `Folio fiscal ${f.folio_fiscal}, a nombre de ${f.nombre_receptor}${r.otras ? `; ampara también a ${APD.plural(r.otras, 'persona', 'personas')} de la misma institución` : ''}.` : 'Se registró la factura.' }),
             el('p', { texto: `${nombre} pasa a la espera de grupo y lo ve en «Mis trámites».` }),
-            el('p', {}, [el('a', { href: 'facturacion.html', texto: 'Volver a «Facturación»' })])
+            el('p', {}, [el('a', { href: `facturacion.html${conPerfil.replace('&', '?')}`, texto: 'Volver a «Facturación»' })])
           ]), true);
         // El correo de la factura (F1, propuesto; Liber, 14/12/2026): a la persona; en factura de gobierno, a cada persona
         // que ampara
