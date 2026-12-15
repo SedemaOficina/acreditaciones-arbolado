@@ -340,12 +340,6 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .doc-ver .btn[aria-current] { border-color: var(--azul); color: var(--azul); }
 /* Aceptado en una revisión anterior: se ve, sin pedir decisión (2026-10-18) */
 .doc-previo { margin: 0; font-size: var(--t-sm); color: var(--gris); }
-/* «Debe coincidir con lo que declaró» (patrón único de las pantallas de verificación, 13/12/2026): junto a cada documento,
-   los datos de la persona con los que se compara */
-.cotejar-con { margin: 0; padding: var(--e-1) var(--e-3); border-inline-start: var(--b-2) solid var(--dorado); border-radius: var(--r-ctrl); background: var(--fondo); font-size: var(--t-sm); }
-/* Un nombre largo sí se parte: a 320 px con el texto espaciado desbordaba (por eso no es .linea-datos, cuyos datos no se parten) */
-.cotejar-dato { overflow-wrap: anywhere; }
-.cotejar-etq { color: var(--gris); }
 .resumen-revision { font-weight: var(--peso-medio); margin-block-end: var(--e-4); }
 .acciones-izq { justify-content: flex-start; }
 
