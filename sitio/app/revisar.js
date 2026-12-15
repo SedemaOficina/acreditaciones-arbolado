@@ -613,7 +613,6 @@
         }[resultado === 'con_observaciones' && ultima ? 'cerrada' : resultado];
         form.hidden = true;
         $('[data-con-formulario]').hidden = true;
-        lateral.hidden = true;
         sinGuardar = false;
         // La cabecera dice la situación nueva, no «En revisión documental» (auditoría 2026-10-18, D8)
         const nueva = resultado === 'con_observaciones' && ultima ? 'concluida_sin_atender' : { validada: 'validada_en_linea', con_observaciones: 'con_observaciones', rechazada: 'rechazada' }[resultado];
