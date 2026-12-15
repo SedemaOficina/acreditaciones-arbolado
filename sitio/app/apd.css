@@ -1440,11 +1440,13 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
 a.menu-avatar[data-tip="lado"] .menu-tip { transform: translateY(-50%); }
 a.menu-avatar:is(:hover, :focus-visible) .menu-tip { opacity: 1; visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .menu-tip { transition: none; } }
-.menu-cuenta-acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); padding-block-start: var(--e-3); }
-.menu-cuenta-accion { display: inline-flex; align-items: center; gap: var(--e-2); min-block-size: var(--objetivo-min); padding-inline: var(--e-3);
-  border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); color: var(--texto); font-size: var(--t-sm); text-decoration: none; }
-.menu-cuenta-accion .menu-icono { color: var(--gris); }
-.menu-cuenta-accion:hover { background: var(--fondo); text-decoration: underline; }
+/* «Salir» sin recuadro (pedido de Liber del 15/12/2026): un renglón con icono, como las secciones, en guinda */
+.menu-cuenta-acciones { display: flex; flex-direction: column; padding-block-start: var(--e-2); }
+.menu-cuenta-accion { display: flex; align-items: center; gap: var(--e-3); min-block-size: var(--objetivo-min); padding-inline: var(--e-3);
+  border-radius: var(--r-ctrl); color: var(--guinda); text-decoration: none; }
+.menu-cuenta-accion .menu-icono { color: var(--guinda); }
+.menu-cuenta-accion:hover { background: var(--fondo); }
+.menu-cuenta-accion:hover .menu-cuenta-texto { text-decoration: underline; }
 .menu-simple .menu-cuenta-acciones { padding: 0; }
 .perfil-personal-cabeza { display: flex; align-items: center; gap: var(--e-4); margin-block-end: var(--e-4); }
 .perfil-personal-avatar { display: inline-grid; place-items: center; inline-size: var(--e-11); block-size: var(--e-11); border-radius: var(--r-pill); background: var(--guinda-cl); color: var(--guinda); }
@@ -1460,7 +1462,12 @@ a.menu-avatar:is(:hover, :focus-visible) .menu-tip { opacity: 1; visibility: vis
   .menu-personal:not(.menu-simple)[data-plegado="true"] .menu-pie-cuenta { padding: var(--e-3) 0; }
   .menu-personal[data-plegado="true"] .menu-cuenta { flex-direction: column; }
   .menu-personal[data-plegado="true"] .menu-cuenta-acciones { justify-content: center; padding-block-start: var(--e-1); }
-  .menu-personal[data-plegado="true"] .menu-cuenta-accion { justify-content: center; inline-size: var(--objetivo-min); padding: 0; border-color: transparent; }
+  .menu-personal[data-plegado="true"] .menu-cuenta-accion { justify-content: center; padding: 0; }
 }
 .perfil-personal [data-puede] { margin: var(--e-2) 0 var(--e-4); padding-inline-start: var(--e-5); list-style: disc; }
 .perfil-personal [data-puede] li + li { margin-block-start: var(--e-1); }
+/* Textos del menú en un solo renglón (pedido de Liber del 15/12/2026): la columna se ensancha para el más largo */
+@media (min-width: 1024px) {
+  .marco-personal { --ancho-menu: calc(var(--e-11) * 3.5); }
+  .menu-personal .menu-nombre, .menu-personal .sesion-nombre, .menu-personal .sesion-perfil, .menu-cuenta-texto { white-space: nowrap; }
+}
