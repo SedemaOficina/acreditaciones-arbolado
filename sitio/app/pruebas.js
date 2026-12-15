@@ -176,7 +176,7 @@
     ['Administración del sistema', [['configuracion.html', 'Configuración'], ['configuracion.html?perfil=capacitacion', 'Configuración (capacitación)']]],
     ['Salón de cómputo', [['examen.html', 'Examen en línea']]]
   ];
-  const NOMBRES = Object.assign({ 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo documental', 'corregir.html': 'Cargar el documento correcto', 'grupo.html': 'Un grupo', 'acreditaciones.html': 'Acreditaciones', 'acreditacion.html': 'Una acreditación', 'factura.html': 'Cargar una factura', 'entregar.html': 'Entregar la credencial' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
+  const NOMBRES = Object.assign({ 'perfil-personal.html': 'Mi perfil', 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo documental', 'corregir.html': 'Cargar el documento correcto', 'grupo.html': 'Un grupo', 'acreditaciones.html': 'Acreditaciones', 'acreditacion.html': 'Una acreditación', 'factura.html': 'Cargar una factura', 'entregar.html': 'Entregar la credencial' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
   const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'grupo.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html', 'factura.html'];
   const LLENA = ['cuenta.html', 'solicitud.html', 'verificar.html'];           // «Llenar con datos ficticios»
   const ENVIO = ['cuenta.html', 'datos.html', 'entrar.html', 'solicitud.html']; // aceptan ?simular= (config-*.js)

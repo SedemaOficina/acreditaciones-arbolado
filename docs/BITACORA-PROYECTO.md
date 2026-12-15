@@ -2749,3 +2749,21 @@ sólo mostraba la lista de las que faltan.
   hechos), DECISIONES y Mapa del trámite.
 - Aviso del correo en pantalla: la dirección se parte en teléfono (`.correo-aviso strong`); a 390 px ensanchaba la página
   2 px en la CI («recorrido», pasos 3, 5 y 6).
+
+## 2026-12-15 · Bloque 150 · Cuenta al final del menú del personal y «Mi perfil»
+
+- Pedidos de Liber (15/12/2026), con maquetas por perfil antes de unir: icono de usuario junto al nombre, «Salir» y
+  «Mi perfil»; después, sin botón «Mi perfil» (lo abre el icono), cuenta al final de la columna, sin botones con borde,
+  textos en un renglón, flecha para plegar y menú plegado más ordenado. «Adelante» para unir y publicar.
+- `app/personal.js` (`pintaSesion`): la cuenta (`.menu-pie-cuenta`: `a.menu-avatar` a `perfil-personal.html`, nombre,
+  perfil y «Salir» como renglón) va al final; el «Salir» de la lista de secciones se quita. La columna mide
+  `calc(100vh - arriba)` medido por JS para que la cuenta siempre se vea. `tooltipsMenu`: un solo globito de ayuda
+  (`.menu-tip`, fijo) para el icono de usuario, la flecha y las secciones con el menú plegado; dice sólo el nombre.
+  `pintaPendientesMenu` guarda el nombre sin la cifra en `data-tip`.
+- `app/apd.css`: columna de 336 px sin cortes de renglón; flecha circular en el borde (`.menu-plegar`, fija); plegado de
+  72 px con globitos pequeños y separadores entre grupos.
+- `perfil-personal.html` y `app/perfil-personal.js` (nuevos): «Mi perfil», sólo consulta, con lo que puede hacer cada
+  perfil. Si cambian las funciones de un perfil, actualizar la lista `PUEDE`.
+- Pruebas: «Salir» ya no está en las listas de secciones; se comprueba la cuenta (icono a «Mi perfil», globito, sólo
+  «Salir» como acción) y los nuevos anchos (abierto 320–350 px, plegado ≤ 76 px). La página nueva entra en accesibilidad,
+  revelado y estados.

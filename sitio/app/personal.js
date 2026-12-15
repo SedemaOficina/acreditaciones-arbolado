@@ -648,6 +648,8 @@
     catalogos: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
     configuracion: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
     salir: '<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/>',
+    // Cuenta de quien entró (pedido de Liber del 15/12/2026): el icono de usuario junto al nombre y «Mi perfil»
+    usuario: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     plegar: '<path d="m15 6-6 6 6 6"/>',
     desplegar: '<path d="m9 6 6 6-6 6"/>'
@@ -688,12 +690,43 @@
         a.querySelector('.menu-cifra')?.remove();
         const [n, texto, urgente] = cuentas[a.dataset.seccion] || [0];
         const nombre = a.querySelector('.menu-nombre').textContent;
-        a.title = nombre;
+        // El tooltip dice sólo el nombre de la sección (pedido de Liber del 15/12/2026); la cifra la dice el globito y,
+        // al lector de pantalla, su texto oculto
+        a.dataset.tip = nombre;
         if (!n) return;
-        a.title = `${nombre}: ${n} ${texto}`;
         a.append(el('span', { class: `menu-cifra${urgente ? ' menu-cifra-urgente' : ''}` }, [document.createTextNode(String(n)), el('span', { class: 'solo-lector', texto: ` ${texto}` })]));
       });
     }).catch(() => { /* sin datos, el menú se queda sin globitos */ });
+  }
+
+  /* Un solo tooltip para todo el menú (pedido de Liber del 15/12/2026): con la columna plegada, a la derecha de cada icono
+     (sección con su cifra, «Mi perfil», «Salir»); abierta, sólo en el icono de usuario (arriba) y en la flechita. Fijo,
+     porque la columna recorta lo que se sale de ella. Es apoyo visual: cada enlace ya dice su nombre al lector. */
+  function tooltipsMenu(contenedor) {
+    const tip = el('div', { class: 'menu-tip', 'aria-hidden': 'true', hidden: '' });
+    contenedor.append(tip);
+    const oculta = () => { tip.hidden = true; };
+    // Sólo en computadora (desde 1024 px): en teléfono el menú es una lista desplegable con los nombres a la vista
+    const conColumna = global.matchMedia('(min-width: 1024px)');
+    const muestra = (a) => {
+      if (!conColumna.matches) return oculta();
+      const plegado = contenedor.dataset.plegado === 'true';
+      const lado = plegado || a.classList.contains('menu-plegar');
+      if (!lado && !a.classList.contains('menu-avatar')) return oculta();
+      const r = a.getBoundingClientRect();
+      tip.textContent = a.dataset.tip || a.getAttribute('aria-label') || a.textContent.trim();
+      tip.dataset.lado = lado ? 'derecha' : 'arriba';
+      tip.style.left = `${Math.round(lado ? r.right + 10 : r.left)}px`;
+      tip.style.top = `${Math.round(lado ? r.top + r.height / 2 : r.top - 8)}px`;
+      tip.hidden = false;
+    };
+    const objetivo = (e) => e.target.closest && e.target.closest('.menu-enlace, .menu-cuenta-accion, a.menu-avatar, .menu-plegar');
+    contenedor.addEventListener('mouseover', (e) => { const a = objetivo(e); if (a) muestra(a); else oculta(); });
+    contenedor.addEventListener('mouseleave', oculta);
+    contenedor.addEventListener('focusin', (e) => { const a = objetivo(e); if (a && a.matches(':focus-visible')) muestra(a); });
+    contenedor.addEventListener('focusout', oculta);
+    contenedor.addEventListener('click', oculta);
+    global.addEventListener('scroll', oculta, { passive: true });
   }
 
   function pintaSesion(contenedor, actual, perfilDado) {
@@ -736,9 +769,18 @@
               seccion('catalogos.html', 'catalogos', 'Catálogos')] : []);
     const enlace = (s) => el('a', { class: 'menu-enlace', href: s.href, 'data-seccion': s.clave, 'aria-current': actual === s.clave ? 'page' : null },
       [iconoMenu(s.clave), el('span', { class: 'menu-nombre', texto: s.texto })]);
-    const salir = el('a', { class: 'menu-enlace menu-enlace-salir', href: 'index.html' }, [iconoMenu('salir'), el('span', { class: 'menu-nombre', texto: 'Salir' })]);
+    // La cuenta de quien entró (pedido de Liber del 15/12/2026): icono de usuario junto al nombre y, debajo, «Mi perfil» y
+    // «Salir» (antes «Salir» iba al final de la lista)
+    const accion = (clase, href, icono, texto, seccion) => el('a', { class: `menu-cuenta-accion ${clase}`, href, title: texto, 'data-seccion': seccion || null,
+      'aria-current': seccion && actual === seccion ? 'page' : null }, [iconoMenu(icono), el('span', { class: 'menu-cuenta-texto', texto })]);
+    const acciones = el('div', { class: 'menu-cuenta-acciones' }, [accion('menu-cuenta-salir', 'index.html', 'salir', 'Salir')]);
+    // El icono de usuario abre «Mi perfil» (sin botón aparte, pedido de Liber del 15/12/2026), con su tooltip al pasar el
+    // cursor o llegar con el teclado
+    const avatar = el('a', { class: 'menu-avatar', href: conPerfil('perfil-personal.html'), 'aria-label': 'Mi perfil', 'aria-describedby': 'menu-tip-perfil',
+      'aria-current': actual === 'perfil' ? 'page' : null }, [iconoMenu('usuario'), el('span', { class: 'solo-lector', id: 'menu-tip-perfil', texto: 'Mi perfil' })]);
     // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
-    const nombre = el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })]);
+    const nombre = el('div', { class: 'menu-cuenta' }, [avatar,
+      el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })])]);
     const simple = secciones.length < 2;
     contenedor.classList.toggle('menu-simple', simple);
     // El marco de dos columnas lee el estado del menú en su propio atributo (con :has() Chromium no siempre recalculaba
@@ -747,8 +789,9 @@
     const ponMarco = (v) => { if (marco) marco.dataset.menu = v; };
     ponMarco(simple ? 'simple' : 'abierto');
     if (simple) {
-      contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [nombre,
-        el('nav', { class: 'menu-secciones', 'aria-label': 'Secciones del personal' }, [el('ul', { class: 'menu-lista' }, secciones.map((s) => el('li', {}, [enlace(s)])).concat([el('li', {}, [salir])]))])]));
+      contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [nombre, acciones,
+        el('nav', { class: 'menu-secciones', 'aria-label': 'Secciones del personal' }, [el('ul', { class: 'menu-lista' }, secciones.map((s) => el('li', {}, [enlace(s)])))])]));
+      tooltipsMenu(contenedor);
       return;
     }
     const categorias = CATEGORIAS_MENU.map(([titulo, claves], i) => {
@@ -759,8 +802,7 @@
       return el('div', { class: 'menu-grupo', role: 'group', 'aria-labelledby': id }, [el('p', { class: 'menu-grupo-titulo', id, texto: titulo }),
         el('ul', { class: 'menu-lista' }, suyas.map((s) => el('li', {}, [enlace(s)])))]);
     }).filter(Boolean);
-    const nav = el('nav', { class: 'menu-secciones', id: 'menu-secciones', 'aria-label': 'Secciones del personal' },
-      categorias.concat([el('ul', { class: 'menu-lista menu-salir' }, [el('li', {}, [salir])])]));
+    const nav = el('nav', { class: 'menu-secciones', id: 'menu-secciones', 'aria-label': 'Secciones del personal' }, categorias);
     // Teléfono y tableta: «Menú» despliega la lista debajo, en la página; Escape la cierra y regresa al botón
     const abrir = el('button', { type: 'button', class: 'btn btn-secundario menu-abrir', 'aria-expanded': 'false', 'aria-controls': 'menu-secciones' },
       [iconoMenu('menu'), el('span', { texto: 'Menú' })]);
@@ -792,14 +834,36 @@
       ponMarco(si ? 'plegado' : encima() ? 'encima' : 'abierto');
       plegar.setAttribute('aria-expanded', String(!si));
       plegar.replaceChildren(iconoMenu(si ? 'desplegar' : 'plegar'), el('span', { class: 'menu-plegar-texto', texto: si ? 'Mostrar menú' : 'Ocultar menú' }));
-      plegar.title = si ? 'Mostrar menú' : '';
+      plegar.dataset.tip = si ? 'Mostrar menú' : 'Ocultar menú';
+      plegar.setAttribute('aria-label', si ? 'Mostrar menú' : 'Ocultar menú');
     };
     plegar.addEventListener('click', () => { const si = contenedor.dataset.plegado !== 'true'; ponPlegado(si); if (!encima()) guardaMenu({ [tipo]: si }); plegar.focus(); });
     ponAbierto(false);
     const inicial = () => (encima() ? true : typeof guardado === 'boolean' ? guardado : tipo === 'trabajo');
     ponPlegado(inicial());
     empuja.addEventListener('change', () => ponPlegado(inicial()));
-    contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [nombre, abrir]), plegar, nav);
+    // La cuenta va al final de la columna (pedido de Liber del 15/12/2026); en teléfono, al final del menú desplegado
+    contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [abrir]), plegar, nav, el('div', { class: 'menu-pie-cuenta' }, [nombre, acciones]));
+    tooltipsMenu(contenedor);
+    // La columna mide lo que queda de la ventana debajo de la cabecera (y toda la ventana al bajar), para que la cuenta se
+    // vea al final sin tener que bajar la página; con menos de 700 px de alto la columna se va con la página (apd.css)
+    const fija = global.matchMedia('(min-width: 1024px) and (min-height: 700px)');
+    const mide = () => {
+      const arriba = Math.max(0, (marco || contenedor).getBoundingClientRect().top);
+      // La flechita de plegar va fija en el borde derecho de la columna, a la altura de su inicio (apd.css)
+      contenedor.style.setProperty('--menu-arriba', `${Math.round(arriba)}px`);
+      if (!fija.matches) { contenedor.style.removeProperty('block-size'); return; }
+      // --reserva-abajo: en la versión de prueba, el lugar del botón fijo «Menú de pruebas» (apd.css)
+      contenedor.style.blockSize = `calc(100vh - ${Math.round(arriba)}px - var(--reserva-abajo, 0px))`;
+    };
+    let pendiente = false;
+    const pide = () => { if (!pendiente) { pendiente = true; global.requestAnimationFrame(() => { pendiente = false; mide(); }); } };
+    global.addEventListener('scroll', pide, { passive: true });
+    global.addEventListener('resize', pide);
+    // La cabecera cambia de alto al cargar las letras y las franjas de prueba: se vuelve a medir
+    global.addEventListener('load', pide);
+    if (global.ResizeObserver) new global.ResizeObserver(pide).observe(document.body);
+    mide();
     pintaPendientesMenu(contenedor, perfil);
   }
 
@@ -907,7 +971,7 @@
 
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita,
-    diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
+    iconoMenu, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral };
 }(window));

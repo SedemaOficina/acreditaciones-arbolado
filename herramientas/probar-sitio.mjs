@@ -4305,7 +4305,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     ['grupos.html'], ['grupos.html?nuevo=1', 'sin curso'], ['grupos.html?curso=poda-nueva&paso=2'], ['grupos.html?curso=poda-renovacion&paso=2'], ['grupos.html?curso=poda-nueva&paso=3'],
     ['grupos.html?curso=poda-nueva&paso=3', 'sin personas'], ['grupos.html?curso=poda-nueva&paso=4'], ['grupos.html?grupo=APD-G-2026-004&paso=3'], ['asistencia.html'], ['aplicar.html'], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_integracion').folio}`], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`],
     [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`], [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`, 'sin marcar'],
-    ['material.html'], ['material-personal.html'], ['citas.html'], [`cotejo.html?folio=${conCita.folio}`], [`cotejo.html?folio=${conCita.folio}`, 'cita futura'], [`cotejo.html?folio=${conCita.folio}`, 'con errores'], [`cotejo.html?folio=${conCita.folio}`, 'factura'],
+    ['material.html'], ['material-personal.html'], ['perfil-personal.html'], ['citas.html'], [`cotejo.html?folio=${conCita.folio}`], [`cotejo.html?folio=${conCita.folio}`, 'cita futura'], [`cotejo.html?folio=${conCita.folio}`, 'con errores'], [`cotejo.html?folio=${conCita.folio}`, 'factura'],
     ['solicitud.html', 'menú de pruebas'], ['cuenta.html', 'menú de pruebas'], ['entrar.html', 'menú de pruebas'],
     // Catálogos de empresas y carreras (15/12/2026)
     ['catalogos.html']];
@@ -4417,8 +4417,8 @@ async function politicaContenido(navegador) {
   // asistido (25/10/2026); 26 sin él (decisión del 26/10/2026): se quita asistido.html y queda ventanilla.html («Consultar
   // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber); 25 con «Configuración» (configuracion.html, 13/12/2026)
   // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026); 29 con «Facturación» y «Cargar la factura»
-  // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026)
-  comprueba(paginas.length === 30 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026)
+  comprueba(paginas.length === 31 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Excepción documentada (decisión del 23/10/2026, P68): la página con el mapa de Google de la sede (data-mapa-sede; sólo
      «Mis trámites») agrega frame-src con los dos dominios del mapa y nada más; las demás, la política estricta sin cambio */
   const conMapa = paginas.filter((p) => /\sdata-mapa-sede[\s>]/.test(readFileSync(join(raiz, 'sitio', p), 'utf8')));
@@ -7821,7 +7821,12 @@ async function recorridoTramite(navegador, ancho, alto) {
             .map((e) => [e, Math.max(e.getBoundingClientRect().right, e.getBoundingClientRect().left + e.scrollWidth)])
             .sort((a, b) => b[1] - a[1]).slice(0, 4)
             .map(([e, r]) => `${nombre(e)} ${Math.round(r)}px ${getComputedStyle(e).position} «${(e.textContent || '').trim().slice(0, 30)}»`);
-          return `scrollWidth ${d.scrollWidth}, innerWidth ${window.innerWidth}, clientWidth ${d.clientWidth}, body ${document.body.scrollWidth}; ${mas.join(' | ')}`;
+          // Las hojas que se salen (sin hijos que también se salgan), sin lo que es sólo para el lector
+          const W = window.innerWidth + 1;
+          const sale = (e) => e.getBoundingClientRect().right > W && e.checkVisibility() && !e.closest('.solo-lector');
+          const hojas = [...document.querySelectorAll('body *')].filter((e) => sale(e) && ![...e.children].some(sale)).slice(0, 5)
+            .map((e) => `${nombre(e)} ${Math.round(e.getBoundingClientRect().left)}–${Math.round(e.getBoundingClientRect().right)} ${getComputedStyle(e).position} ${getComputedStyle(e).whiteSpace} «${(e.textContent || '').trim().slice(0, 40)}»`);
+          return `scrollWidth ${d.scrollWidth}, innerWidth ${window.innerWidth}, clientWidth ${d.clientWidth}, body ${document.body.scrollWidth}; hojas: ${hojas.join(' | ') || 'ninguna'}; ${mas.join(' | ')}`;
         });
         await pg.waitForTimeout(800);
         desborde = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
@@ -8607,7 +8612,7 @@ async function perfilDirectivo(navegador) {
       const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [(a.querySelector('.menu-nombre') || a).textContent.trim(), a.getAttribute('aria-current')]));
       // En teléfono las secciones están tras el botón «Menú» (menú lateral, 14/12/2026)
       if (ancho < 1024) await page.click('.menu-abrir');
-      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consultar un trámite', null], ['Grupos', null], ['Acreditaciones', 'page'], ['Configuración', null], ['Salir', null]])
+      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consultar un trámite', null], ['Grupos', null], ['Acreditaciones', 'page'], ['Configuración', null]])
         && /Rosa Ejemplo Directiva/.test(await texto26(page, '[data-sesion-personal]')) && /Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]'))
         && await page.isVisible('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]') && await page.isVisible('[data-sesion-personal] a[href="capacitacion.html?perfil=directivo"]'),
         t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consultar un trámite», «Grupos», «Configuración» (consulta) y «Salir», a la vista`));
@@ -8848,7 +8853,7 @@ async function escritorioB(navegador) {
     for (const e of document.querySelectorAll('body *')) {
       const pos = getComputedStyle(e).position;
       if (pos !== 'sticky' && pos !== 'fixed') continue;
-      if (e.closest('.menu-pruebas-boton, .menu-pruebas, dialog, #version-sia') || !e.checkVisibility()) continue;
+      if (e.closest('.menu-pruebas-boton, .menu-pruebas, dialog, #version-sia, .menu-personal') || !e.checkVisibility()) continue;
       const r = e.getBoundingClientRect();
       if (r.bottom <= 0 || r.top >= H || !r.width || !r.height) continue;
       if (r.width <= W * 0.4 && r.height > H * 0.25) laterales.push({ arriba: Math.round(r.top), abajo: Math.round(r.bottom), pegado: Math.abs(r.top - parseFloat(getComputedStyle(e).top)) < 1 });
@@ -9538,7 +9543,18 @@ async function escritorioComun(navegador) {
     const cruza = (r) => rb && r.width > 0 && r.height > 0 && r.left < rb.right - 1 && rb.left < r.right - 1 && r.top < rb.bottom - 1 && rb.top < r.bottom - 1;
     const tapa = piezas.filter((e) => {
       const hojas = [...e.querySelectorAll('*')].filter((x) => (!x.children.length || x.matches('button, a, input, select, textarea, img, svg, canvas, iframe, embed, object, label')) && x.checkVisibility());
-      return hojas.length ? hojas.some((x) => cruza(x.getBoundingClientRect())) : cruza(e.getBoundingClientRect());
+      // Lo que queda oculto por el desplazamiento de su contenedor (la columna del menú con overflow) no se ve: se recorta
+      const visible = (x) => {
+        let r = x.getBoundingClientRect();
+        for (let a = x.parentElement; a && a !== document.body; a = a.parentElement) {
+          if (getComputedStyle(a).overflowY === 'visible') continue;
+          const c = a.getBoundingClientRect();
+          r = new DOMRect(Math.max(r.left, c.left), Math.max(r.top, c.top), Math.min(r.right, c.right) - Math.max(r.left, c.left), Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top));
+          if (a === e) break;
+        }
+        return r;
+      };
+      return hojas.length ? hojas.some((x) => cruza(visible(x))) : cruza(e.getBoundingClientRect());
     }).map(nombre);
     const banda = (e) => { const b = e.getBoundingClientRect(); return b.width > innerWidth * 0.6 || b.height <= innerHeight * 0.25; };
     const tramos = piezas.filter(banda).map((e) => { const b = e.getBoundingClientRect(); return [Math.max(0, b.top), Math.min(innerHeight, b.bottom)]; }).sort((a, b) => a[0] - b[0]);
@@ -10001,7 +10017,8 @@ async function escritorioC(navegador) {
       comprueba(await page.locator('[data-grupo] .aviso').count() === 0, t(`${d}: el día del examen, con los días capturados, no hay avisos del grupo`));
       // Los datos del grupo en una línea de datos (uno o dos renglones), no en cinco
       const datosAlto = await page.evaluate(() => Math.round(document.querySelector('.grupo-en-linea > .datos').getBoundingClientRect().height));
-      comprueba(datosAlto <= 80, t(`${d}: los cinco datos del grupo en una línea de datos (${datosAlto} px; antes ≈ 240)`));
+      // ≤ 100 px desde el 15/12/2026: con el menú plegado de 72 px (antes 56) y la letra de la CI, a 1366 px caben en tres renglones
+      comprueba(datosAlto <= 100, t(`${d}: los cinco datos del grupo en una línea de datos (${datosAlto} px; antes ≈ 240)`));
       // Franja: título y cuenta corta a la vista; «Imprimir los códigos» va en ella, pero sin presentes no se ve (revelado
       // progresivo, 11/12/2026: aparece con la primera persona presente; se revisa a la vista más abajo, a media lista)
       await revisaVista(page, ['#t-pase-lista', '[data-cuenta-corta]'], `aplicar ${d}`);
@@ -10683,12 +10700,12 @@ async function catalogosPantalla(navegador) {
 const MENU_ESPERADO = {
   // Menú lateral por categorías (decisión de Liber del 14/12/2026): Trámites, Capacitación, Acreditaciones, Facturación y
   // Administración, con los nombres completos
-  revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Acreditaciones', 'Salir']],
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Grupos por asignar y confirmar', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos', 'Salir']],
-  capacitacion: ['capacitacion.html', ['Grupos por asignar y confirmar', 'Material de estudio', 'Configuración', 'Salir']],
-  instructor: ['asistencia.html', ['Asistencia', 'Aplicar el examen', 'Salir']],
-  directivo: ['acreditaciones.html?perfil=directivo', ['Consultar un trámite', 'Grupos', 'Acreditaciones', 'Configuración', 'Salir']],
-  facturacion: ['facturacion.html', ['Facturación', 'Salir']]
+  revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Acreditaciones']],
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Grupos por asignar y confirmar', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos']],
+  capacitacion: ['capacitacion.html', ['Grupos por asignar y confirmar', 'Material de estudio', 'Configuración']],
+  instructor: ['asistencia.html', ['Asistencia', 'Aplicar el examen']],
+  directivo: ['acreditaciones.html?perfil=directivo', ['Consultar un trámite', 'Grupos', 'Acreditaciones', 'Configuración']],
+  facturacion: ['facturacion.html', ['Facturación']]
 };
 /* Menú lateral del personal (decisiones de Liber del 14/12/2026; SOLO=menu): en computadora, columna a la izquierda del
    contenido, por categorías, con iconos y globitos de lo pendiente; se pliega a una barra de iconos y lo recuerda; en
@@ -10730,12 +10747,12 @@ async function menuLateral(navegador, ancho, alto) {
       t(`globitos sólo donde hay trabajo (${JSON.stringify(e.cifras)}); el de revisión en guinda por la atrasada y el lector oye «${e.lector}»`));
     const izquierdaMain = () => page.evaluate(() => Math.round(document.querySelector('main').getBoundingClientRect().left));
     if (ancho >= 1600) {
-      comprueba(e.visible && e.izquierda && e.columna >= 240 && e.columna <= 280 && e.plegado === 'false' && e.plegarExp === 'true',
+      comprueba(e.visible && e.izquierda && e.columna >= 320 && e.columna <= 350 && e.plegado === 'false' && e.plegarExp === 'true',
         t(`bandeja: columna de ${e.columna} px a la izquierda del contenido, abierta`));
       await page.click('.menu-plegar');
       await page.waitForTimeout(400);
       e = await estado();
-      comprueba(e.plegado === 'true' && e.columna <= 60 && e.plegarExp === 'false' && e.izquierda, t(`«Ocultar menú» la pliega a ${e.columna} px`));
+      comprueba(e.plegado === 'true' && e.columna <= 76 && e.plegarExp === 'false' && e.izquierda, t(`«Ocultar menú» la pliega a ${e.columna} px`));
       const enfoque = await page.evaluate(() => document.activeElement?.classList.contains('menu-plegar'));
       comprueba(enfoque, t('el foco se queda en el botón de plegar'));
       await espera('citas.html?perfil=administracion');
@@ -10744,7 +10761,7 @@ async function menuLateral(navegador, ancho, alto) {
       await page.click('.menu-plegar');
       await espera('revisar.html?folio=' + (await page.evaluate(() => APD.cargar().then((d) => d.solicitud.find((x) => x.estado === 'enviada').folio))));
       e = await estado();
-      comprueba(e.plegado === 'true' && e.columna <= 60, t('«Revisar una solicitud» empieza con el menú plegado'));
+      comprueba(e.plegado === 'true' && e.columna <= 76, t('«Revisar una solicitud» empieza con el menú plegado'));
       await page.click('.menu-plegar');
       await page.reload();
       await page.waitForSelector('[data-sesion-personal] .menu-plegar');
@@ -10753,7 +10770,7 @@ async function menuLateral(navegador, ancho, alto) {
     } else if (ancho >= 1024) {
       // Entre 1024 y 1599 px: empieza plegada; al abrirla va encima del contenido, que no se mueve; Escape o un clic fuera la pliegan
       const antes = await izquierdaMain();
-      comprueba(e.plegado === 'true' && e.columna <= 60 && e.izquierda && !e.desborde, t(`bandeja: empieza plegada (${e.columna} px) y nada se desborda`));
+      comprueba(e.plegado === 'true' && e.columna <= 76 && e.izquierda && !e.desborde, t(`bandeja: empieza plegada (${e.columna} px) y nada se desborda`));
       await page.click('.menu-plegar');
       await page.waitForTimeout(400);
       e = await estado();
@@ -10808,6 +10825,16 @@ async function menuPorPerfil(navegador, ancho, alto) {
       const inicio = await menu();
       comprueba(JSON.stringify(inicio.enlaces.map(([x]) => x)) === JSON.stringify(esperado),
         t(`${perfil}: su menú es ${esperado.join(', ')} (${inicio.enlaces.map(([x]) => x).join(', ')})`));
+      // Cuenta de quien entró (pedido de Liber del 15/12/2026): el icono de usuario abre «Mi perfil», con su tooltip, y
+      // «Salir» va junto al nombre, fuera de la lista de secciones
+      const cuenta = await page.evaluate(() => {
+        const m = document.querySelector('[data-sesion-personal]');
+        const a = m.querySelector('a.menu-avatar');
+        return { href: a && a.getAttribute('href'), nombre: a && a.getAttribute('aria-label'), tip: a && (document.getElementById(a.getAttribute('aria-describedby')) || {}).textContent,
+          salir: [...m.querySelectorAll('.menu-cuenta-acciones a')].map((x) => x.textContent.trim()), botonPerfil: [...m.querySelectorAll('a')].some((x) => x !== a && /Mi perfil/.test(x.textContent)) };
+      });
+      comprueba(/^perfil-personal\.html/.test(cuenta.href || '') && cuenta.nombre === 'Mi perfil' && cuenta.tip === 'Mi perfil' && JSON.stringify(cuenta.salir) === '["Salir"]' && !cuenta.botonPerfil,
+        t(`${perfil}: el icono de usuario abre «Mi perfil» con su tooltip y «Salir» va junto al nombre (${JSON.stringify(cuenta)})`));
       // Cada enlace (salvo «Salir») abre una pantalla con el mismo perfil y el mismo menú
       for (const [nombre, href] of inicio.enlaces.filter(([x]) => x !== 'Salir')) {
         await page.goto(BASE + href);

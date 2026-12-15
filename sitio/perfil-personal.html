@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="sia-version" content="0.104">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Mi perfil · Personal · Acreditaciones de arbolado urbano</title>
+<meta name="description" content="Los datos de su cuenta del personal y lo que su perfil le permite hacer. Versión de prueba con datos ficticios.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/revision/revision.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
+<link rel="stylesheet" href="app/apd.css?v=0.104">
+</head>
+<body>
+<a class="salto" href="#contenido">Ir al contenido</a>
+<aside class="entorno-pruebas" aria-label="Aviso de entorno">Versión de prueba · datos ficticios · acceso del personal simulado · nada sale de este navegador · fecha simulada: <span data-corte></span></aside>
+
+<header class="cabecera">
+  <div class="cabecera-int">
+    <a href="https://www.sedema.cdmx.gob.mx/" class="cabecera-enlace"><img class="cabecera-logo" src="formkit/imagenes/logotipo-sedema.png" width="477" height="96" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente. Ir al sitio de la Secretaría"></a>
+    <div class="cabecera-titulo"><h1 class="titulo-pagina">Acreditaciones de arbolado urbano · Personal</h1></div>
+  </div>
+</header>
+
+<!-- «Consultar un trámite» (sin registro asistido, decisión de Liber del 26/10/2026): consulta general del personal de
+     revisión y cotejo. Busca a una persona por CURP, nombre o folio y dice en qué va su trámite y qué sigue con las mismas
+     tarjetas de «Mis trámites» (tramites.js), sus acreditaciones incluidas. Sólo consulta: no carga nada por la persona. Era
+     la ventanilla del registro asistido del 25/10/2026; el archivo conserva su nombre. -->
+<!-- Menú lateral del personal por perfil (decisión de Liber del 14/12/2026): fuera de <main>, antes; lo pinta
+     APD_PERSONAL.pintaSesion. Desde 1024 px, columna a la izquierda; en teléfono y tableta, renglón con el botón «Menú». -->
+<div class="marco-personal">
+<aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
+<main class="pagina" id="contenido">
+  <!-- «Mi perfil» del personal (pedido de Liber del 15/12/2026): sólo consulta. En la etapa 3 el nombre, el perfil y la
+       contraseña los da el acceso del SIA (P27); aquí no se cambia nada. Lo pinta app/perfil-personal.js. -->
+  <section class="tarjeta perfil-personal" aria-labelledby="t-perfil">
+    <div class="perfil-personal-cabeza">
+      <span class="perfil-personal-avatar" aria-hidden="true" data-avatar></span>
+      <div>
+        <h2 class="titulo-paso" id="t-perfil" data-nombre>Mi perfil</h2>
+        <p class="bajada" data-perfil></p>
+      </div>
+    </div>
+    <dl class="rev-datos" data-datos></dl>
+    <h3>Lo que puede hacer</h3>
+    <ul data-puede></ul>
+    <p class="ayuda">Su nombre, su perfil y su contraseña los da el acceso del Sistema de Información Ambiental. <span class="pendiente">Pendiente (P27): cuentas del personal en el SIA.</span></p>
+    <div class="acciones-grupo"><a class="btn btn-secundario" href="index.html" data-salir>Salir</a></div>
+  </section>
+</main>
+</div>
+
+<footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
+  <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->
+  <div id="version-sia" data-testid="version-sia"></div>
+</footer>
+
+<script src="app/perfil-academico.js?v=0.104" defer></script>
+<script src="app/apd.js?v=0.104" defer></script>
+<!-- Versión de prueba: lo enviado y registrado en este navegador. -->
+<script src="app/archivos-prueba.js?v=0.104" defer></script>
+<script src="app/personal.js?v=0.104" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
+<!-- Textos del estándar en usted, como en las demás pantallas del personal -->
+<script src="app/mensajes-usted.js?v=0.104" defer></script>
+<script src="formkit/js/iconos.js?v=1.8.0" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
+<script src="app/perfil-personal.js?v=0.104" defer></script>
+<!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
+<script src="app/casos-prueba.js?v=0.104" defer></script>
+<script src="app/pruebas.js?v=0.104" defer></script>
+<script src="app/recorrido.js?v=0.104" defer></script>
+<script src="app/version-visible.js?v=0.104" defer></script>
+</body>
+</html>
