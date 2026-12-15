@@ -425,15 +425,14 @@
       const firma = JSON.stringify(filas);
       if (lista.dataset.firma !== firma) { // sin cambios no se vuelve a escribir
         lista.dataset.firma = firma;
-        // La misma lista en la columna del visor, en escritorio (pasos «Resultado» y «Fecha de la cita»)
-        for (const ul of [lista, $('[data-resumen-lista-lateral]')]) {
-          ul.replaceChildren(...filas.map(([nombre, estado, tono, obs]) => el('li', { class: 'resumen-pasos-fila' }, [
+        // Sólo en la tarjeta de «Resultado»: en «Fecha de la cita» ya no se repite al lado (pedido de Liber del 15/12/2026)
+        {
+          lista.replaceChildren(...filas.map(([nombre, estado, tono, obs]) => el('li', { class: 'resumen-pasos-fila' }, [
             el('span', { class: 'resumen-pasos-nombre', texto: nombre }), APD.estado(estado, tono),
             // Lo que se le dirá a la persona, tal como lo escribió quien revisa (motivo frecuente y lo que agregó)
             obs ? el('span', { class: 'resumen-pasos-detalle' }, [el('strong', { texto: 'Le diremos: ' }), document.createTextNode(obs)]) : null
           ].filter(Boolean))));
         }
-        muestraResumenLateral();
       }
       // El botón para registrar va en el paso donde termina la revisión: «Fecha de la cita» si se valida; «Resultado» si
       // regresa con observaciones o se rechaza. Con él va el aviso de envío fallido, que el núcleo busca en el formulario.
@@ -531,18 +530,8 @@
     /* Al llegar a un documento, en computadora el visor lo muestra al lado (P171; en teléfono se abre con «Ver
        documento», a pantalla completa). En el perfil, el comprobante de estudios, con el que se decide. En «Resultado» y
        en la cita, el visor se cierra. La página lo abre sola: el visor no se anuncia (P181, RS-03). */
-    /* Escritorio: en «Resultado» y «Fecha de la cita» el visor se cierra y su columna muestra «Así queda la revisión» (la
-       lista de lo decidido en cada documento), en lugar de quedar vacía. En «Resultado» el título ya lo dice el paso. */
-    const lateral = $('[data-resumen-lateral]');
-    let pasoActual = '';
-    function muestraResumenLateral() {
-      // En «Resultado» la lista ya está en la tarjeta del paso (pedido de Liber del 14/12/2026): la columna no la repite
-      const toca = pasoActual === 'Fecha de la cita' && !form.hidden && $('[data-resumen-lista-lateral]').children.length > 0;
-      lateral.hidden = !toca;
-      lateral.toggleAttribute('data-en-resultado', pasoActual === 'Resultado');
-      lateral.setAttribute('aria-labelledby', pasoActual === 'Resultado' ? 't-resultado' : 't-resumen-lateral');
-    }
-    form.addEventListener('formkit:paso', (e) => { pasoActual = e.detail.paso.dataset.titulo; muestraResumenLateral(); });
+    /* Escritorio: en «Resultado» y «Fecha de la cita» el visor se cierra y el formulario ocupa también su columna. «Así
+       queda la revisión» va sólo en la tarjeta de «Resultado»; en la cita ya no se repite al lado (Liber, 15/12/2026). */
     form.addEventListener('formkit:paso', (e) => {
       const paso = e.detail.paso;
       const k = paso.dataset.pasoDoc || (paso.hasAttribute('data-perfil') && ['por_clasificar', 'no_cumple'].includes(perfil) ? 'comprobante_estudios' : '');
