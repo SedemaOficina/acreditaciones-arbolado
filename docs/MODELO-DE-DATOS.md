@@ -15,6 +15,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`requisito_curso`](#requisito_curso) — Qué requisitos pide cada curso, en qué orden. Editable: agregar o quitar un documento no requiere programar.
 - [`organizacion`](#organizacion) — Catálogo de instituciones de adscripción: empresas, consultorías o particulares; dependencias de la Ciudad de México; alcaldías; dependencias federales; instituciones educativas. Sirve para agrupar la demanda; no inscribe ni paga. Las 16 alcaldías y las dependencias que el formulario ofrece por nombre (SOBSE, SEDEMA y sus Direcciones Generales, PAOT, CFE, UNAM) vienen en el catálogo inicial con su clave; las demás las agrega la base cuando una persona escribe un nombre nuevo.
 - [`carrera`](#carrera) — Catálogo de carreras para la pregunta «¿Qué carrera estudiaste?». No hay catálogo de carreras afines (decisión 2026-10-15, Liber): la carrera es un campo abierto que el personal valida en la revisión documental. Empieza con las que nombran los lineamientos (principal) y crece con las que la Secretaría acepta de manera explícita. El grupo decide la experiencia mínima del dictaminador: principal y afín, dos años con licenciatura; disciplina afín, cinco; no afín, no cumple. Las que escribe una persona entran sin grupo; sólo las aceptadas se sugieren al escribir.
+- [`catalogo_alias`](#catalogo_alias) — Nombres anteriores de empresas y carreras (pantalla «Catálogos», 15/12/2026): al corregir un nombre o juntar dos, el que se deja de usar sigue llevando a su renglón, para que quien lo vuelva a escribir no cree un duplicado. Lo escriben sólo las reglas de la base (apd.catalogo_cambiado).
 - [`solicitante`](#solicitante) — Cuenta de la persona solicitante. Una por CURP, con su fotografía de frente (apd.fotografia) y con un solo expediente físico para todos sus trámites. La contraseña se guarda derivada con scrypt (parámetros de acceso), nunca en claro. Las personas del padrón migrado quedan sin activar hasta que se registran con su CURP.
 - [`fotografia`](#fotografia) — Fotografía de frente de la persona, para reconocerla en la cita de cotejo y en el curso; quien aplica el examen la usa para confirmar su identidad y su asistencia, por eso debe verse clara. La carga ella al crear su cuenta; en el cotejo el personal confirma que corresponde a quien se presenta (en la cita no se toma otra). No es la foto de la credencial: esa se toma al entregar la acreditación y se guarda como documento de la solicitud. El archivo vive en el almacén, fuera de lo publicado; aquí sólo su clave. Una nueva carga no borra la anterior: la marca como no vigente.
 - [`sesion_solicitante`](#sesion_solicitante) — Sesiones de las personas solicitantes. Sólo se guarda el resumen sha256 del testigo, nunca el testigo.
@@ -184,10 +185,13 @@ Catálogo de instituciones de adscripción: empresas, consultorías o particular
 | `nombre` | `text` | Sí | Nombre oficial |
 | `nombre_normalizado` | `text` | Sí | Nombre sin acentos, en minúsculas y sin espacios dobles; lo calcula la base y evita duplicados como «CFE» y «C.F.E.» |
 | `activa` | `boolean` | Sí | Si aparece al solicitar (por omisión: `true`) |
+| `fusionada_en` | `uuid` | No | Si la administración la juntó con otra (pantalla «Catálogos», 15/12/2026): la que queda. Sus solicitudes conservan su liga; quien la vuelva a escribir llega a la que queda (apd.organizacion_de) |
 
 Restricciones e índices:
 
 - `CONSTRAINT organizacion_pk PRIMARY KEY (id)`
+- `CONSTRAINT organizacion_fusionada_fk FOREIGN KEY (fusionada_en) REFERENCES apd.organizacion (id)`
+- `CONSTRAINT organizacion_fusionada_ck CHECK (fusionada_en IS DISTINCT FROM id AND (fusionada_en IS NULL OR NOT activa))`
 - `CONSTRAINT organizacion_tipo_ck CHECK (tipo IN ('privada', 'dependencia_cdmx', 'alcaldia', 'dependencia_federal', 'educativa'))`
 - `CONSTRAINT organizacion_clave_uk UNIQUE (clave)`
 - `CONSTRAINT organizacion_nombre_uk UNIQUE (nombre_normalizado)`
@@ -203,12 +207,31 @@ Catálogo de carreras para la pregunta «¿Qué carrera estudiaste?». No hay ca
 | `nombre_normalizado` | `text` | Sí | Nombre sin acentos, en minúsculas y sin puntuación; lo calcula la base y evita duplicados |
 | `grupo` | `text` | No | principal, afin, disciplina_afin o no_afin; vacío mientras la Secretaría no la clasifica |
 | `activa` | `boolean` | Sí | Si aparece en la lista al solicitar (por omisión: `true`) |
+| `fusionada_en` | `uuid` | No | Si la administración la juntó con otra (pantalla «Catálogos», 15/12/2026): la que queda. Quien la vuelva a escribir llega a la que queda (apd.carrera_de) |
 
 Restricciones e índices:
 
 - `CONSTRAINT carrera_pk PRIMARY KEY (id)`
+- `CONSTRAINT carrera_fusionada_fk FOREIGN KEY (fusionada_en) REFERENCES apd.carrera (id)`
+- `CONSTRAINT carrera_fusionada_ck CHECK (fusionada_en IS DISTINCT FROM id AND (fusionada_en IS NULL OR NOT activa))`
 - `CONSTRAINT carrera_grupo_ck CHECK (grupo IN ('principal', 'afin', 'disciplina_afin', 'no_afin'))`
 - `CONSTRAINT carrera_nombre_uk UNIQUE (nombre_normalizado)`
+
+## catalogo_alias
+
+Nombres anteriores de empresas y carreras (pantalla «Catálogos», 15/12/2026): al corregir un nombre o juntar dos, el que se deja de usar sigue llevando a su renglón, para que quien lo vuelva a escribir no cree un duplicado. Lo escriben sólo las reglas de la base (apd.catalogo_cambiado).
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `catalogo` | `text` | Sí | organizacion o carrera |
+| `nombre_normalizado` | `text` | Sí | El nombre anterior, normalizado como apd.normalizar |
+| `destino_id` | `uuid` | Sí | El renglón al que lleva (apd.organizacion.id o apd.carrera.id) |
+| `creado_en` | `timestamptz` | Sí | Cuándo se registró (por omisión: `now()`) |
+
+Restricciones e índices:
+
+- `CONSTRAINT catalogo_alias_pk PRIMARY KEY (catalogo, nombre_normalizado)`
+- `CONSTRAINT catalogo_alias_catalogo_ck CHECK (catalogo IN ('organizacion', 'carrera'))`
 
 ## solicitante
 

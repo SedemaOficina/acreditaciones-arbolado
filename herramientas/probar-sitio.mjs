@@ -4306,7 +4306,9 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     ['grupos.html?curso=poda-nueva&paso=3', 'sin personas'], ['grupos.html?curso=poda-nueva&paso=4'], ['grupos.html?grupo=APD-G-2026-004&paso=3'], ['asistencia.html'], ['aplicar.html'], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_integracion').folio}`], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`],
     [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`], [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`, 'sin marcar'],
     ['material.html'], ['material-personal.html'], ['citas.html'], [`cotejo.html?folio=${conCita.folio}`], [`cotejo.html?folio=${conCita.folio}`, 'cita futura'], [`cotejo.html?folio=${conCita.folio}`, 'con errores'], [`cotejo.html?folio=${conCita.folio}`, 'factura'],
-    ['solicitud.html', 'menú de pruebas'], ['cuenta.html', 'menú de pruebas'], ['entrar.html', 'menú de pruebas']];
+    ['solicitud.html', 'menú de pruebas'], ['cuenta.html', 'menú de pruebas'], ['entrar.html', 'menú de pruebas'],
+    // Catálogos de empresas y carreras (15/12/2026)
+    ['catalogos.html']];
   // «Cargar el documento correcto» de una cita en pausa, con la sesión de su persona (al final: cambia la sesión)
   const pausaHoy = datos.cita.find((x) => x.resultado === 'en_pausa' && x.programada_en.startsWith(datos.fecha_corte));
   const sCorregir = datos.solicitud.find((x) => x.id === pausaHoy.solicitud_id);
@@ -4415,8 +4417,8 @@ async function politicaContenido(navegador) {
   // asistido (25/10/2026); 26 sin él (decisión del 26/10/2026): se quita asistido.html y queda ventanilla.html («Consultar
   // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber); 25 con «Configuración» (configuracion.html, 13/12/2026)
   // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026); 29 con «Facturación» y «Cargar la factura»
-  // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026)
-  comprueba(paginas.length === 29 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026)
+  comprueba(paginas.length === 30 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Excepción documentada (decisión del 23/10/2026, P68): la página con el mapa de Google de la sede (data-mapa-sede; sólo
      «Mis trámites») agrega frame-src con los dos dominios del mapa y nada más; las demás, la política estricta sin cambio */
   const conMapa = paginas.filter((p) => /\sdata-mapa-sede[\s>]/.test(readFileSync(join(raiz, 'sitio', p), 'utf8')));
@@ -9506,6 +9508,7 @@ async function escritorioComun(navegador) {
     ['acreditaciones', 'acreditaciones.html', '[data-sesion-personal] a', false],
     ['material del personal', 'material-personal.html', '[data-sesion-personal] a', false],
     ['configuración', 'configuracion.html', '[data-sesion-personal] a', false],
+    ['catálogos', 'catalogos.html', '[data-sesion-personal] a', false],
     ['facturación', 'facturacion.html', '[data-sesion-personal] a', false],
     ['cargar la factura', `factura.html?folio=${(datos.solicitud.find((x) => x.estado === 'lista_para_curso' && !x.factura_id) || {}).folio}`, '#factura:not([hidden])', false],
     ['consultar un trámite', 'ventanilla.html', '[data-sesion-personal] a', false]
@@ -9649,7 +9652,7 @@ async function escritorioA(navegador) {
       const { c, pg, errores } = await nuevo(ancho, alto);
       const malas = [];
       for (const url of ['revision.html', 'revisar.html?folio=' + poda.folio, 'citas.html', 'cotejo.html?folio=' + conCita.folio, 'grupos.html', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`,
-        'asistencia.html', 'aplicar.html', 'capacitacion.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html',
+        'asistencia.html', 'aplicar.html', 'capacitacion.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'facturacion.html',
         // El menú más largo: el de administración (revisión del menú, 14/12/2026)
         'revision.html?perfil=administracion']) {
         await pg.goto(BASE + url);
@@ -10599,6 +10602,78 @@ async function entregaCredencial(navegador, ancho, alto) {
   } finally { await c.close(); }
 }
 
+/* ── Catálogos de empresas y carreras (decisión de Liber del 15/12/2026; SOLO=catalogos) ──
+   La administración corrige un nombre, junta dos que son la misma y oculta o vuelve a mostrar, con motivo; los demás
+   perfiles sólo consultan. Juntar no cambia las solicitudes: se cuentan con la que queda y el nombre juntado lleva a ella;
+   la solicitud deja de sugerir la juntada y la oculta. Un nombre corregido no puede ser el de otra. */
+async function catalogosPantalla(navegador) {
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[catálogos ${ancho} px] ${m}`;
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    try {
+      await page.goto(BASE + 'catalogos.html');
+      await page.waitForSelector('[data-catalogo="carrera"] li[data-id]');
+      const carrera = (nombre) => page.locator('[data-catalogo="carrera"] li[data-id]', { has: page.locator('.config-valor-nombre', { hasText: new RegExp(`^${nombre}$`) }) });
+      const empresas = await page.locator('[data-catalogo="organizacion"] li[data-id]').count();
+      comprueba(empresas === datos.organizacion.filter((o) => o.tipo === 'privada').length && await page.locator('[data-catalogo="carrera"] li[data-id]').count() === datos.carrera.length,
+        t('lista las empresas (tipo privada) y todas las carreras'));
+      comprueba(/12 solicitudes/.test(await carrera('Arquitectura de Paisaje').innerText()) && /Sin clasificar/.test(await carrera('Arquitectura de Paisaje').innerText()),
+        t('cada carrera dice cuántas solicitudes la tienen y si falta clasificarla'));
+      await sinDesborde(page, t('sin desborde'));
+      // Buscar sin acentos
+      await page.fill('#buscar', 'agronoma');
+      comprueba(await page.locator('[data-catalogo] li[data-id]:not([hidden])').count() === 1, t('buscar sin acentos deja sólo lo que coincide'));
+      await page.fill('#buscar', '');
+      // Corregir: un nombre de otra no se acepta
+      await carrera('Ingeniería Ambiental').getByRole('button', { name: /Corregir el nombre/ }).click();
+      await page.fill('#nombre', 'BIOLOGIA');
+      await page.fill('#motivo', 'Prueba de choque.');
+      await page.click('[data-editor-boton]');
+      await page.waitForFunction(() => /ya lo tiene «Biología»/.test(document.querySelector('#form-catalogo').innerText), null, { timeout: 5000 }).catch(() => null);
+      comprueba(/ya lo tiene «Biología»: si son la misma, júntelas/.test(await page.locator('#form-catalogo').innerText()), t('corregir al nombre de otra se rechaza y propone juntarlas'));
+      await page.fill('#nombre', 'Ingeniería en Medio Ambiente');
+      await page.fill('#motivo', 'Nombre oficial de la carrera.');
+      await page.click('[data-editor-boton]');
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      comprueba(/Nombre corregido: «Ingeniería en Medio Ambiente»/.test(await page.locator('[data-resultado]').innerText()), t('corregir el nombre lo confirma'));
+      comprueba(/También se escribió: Ingeniería Ambiental/.test(await carrera('Ingeniería en Medio Ambiente').innerText())
+        && /Motivo: Nombre oficial de la carrera\./.test(await carrera('Ingeniería en Medio Ambiente').innerText()), t('el renglón guarda el nombre anterior y el motivo'));
+      // Juntar: la juntada sale de la lista y sus solicitudes se cuentan con la que queda
+      await carrera('Arquitectura de Paisaje').getByRole('button', { name: /Juntar con otra/ }).click();
+      await page.click('[data-editor-boton]');
+      await page.waitForFunction(() => /Elija una opción en «¿Con cuál se junta\?»/.test(document.querySelector('#form-catalogo').innerText), null, { timeout: 5000 }).catch(() => null);
+      comprueba(/Elija una opción en «¿Con cuál se junta\?»/.test(await page.locator('#form-catalogo').innerText()), t('juntar sin elegir con cuál se rechaza'));
+      await page.selectOption('#destino', { label: 'Biología' });
+      await page.fill('#motivo', 'Prueba de juntar.');
+      await page.click('[data-editor-boton]');
+      await page.waitForFunction(() => /quedó junto con «Biología»/.test((document.querySelector('[data-resultado]') || {}).innerText || ''), null, { timeout: 8000 }).catch(() => null);
+      comprueba(/quedó junto con «Biología»/.test(await page.locator('[data-resultado]').innerText()) && await carrera('Arquitectura de Paisaje').count() === 0
+        && /14 solicitudes/.test(await carrera('Biología').innerText()), t('juntar la quita de la lista y suma sus solicitudes a la que queda'));
+      // Ocultar y la solicitud
+      await carrera('Agronomía').getByRole('button', { name: /Ocultar de la lista/ }).click();
+      await page.fill('#motivo', 'Prueba de ocultar.');
+      await page.click('[data-editor-boton]');
+      await page.waitForFunction(() => /ya no aparece en la lista/.test((document.querySelector('[data-resultado]') || {}).innerText || ''), null, { timeout: 8000 }).catch(() => null);
+      comprueba(/Oculta/.test(await carrera('Agronomía').innerText()) && await carrera('Agronomía').getByRole('button', { name: /Volver a mostrar/ }).count() === 1,
+        t('ocultar la marca y ofrece volver a mostrarla'));
+      const sugeridas = await page.evaluate(async () => {
+        const d = await APD.cargar();
+        return [APD_PERFIL_ACADEMICO.destinoDe(d, 'carrera', 'arquitectura de paisaje').nombre, d.carrera.filter((x) => x.activa && !x.fusionada_en).map((x) => x.nombre).join('|')];
+      });
+      comprueba(sugeridas[0] === 'Biología' && !/Agronomía|Arquitectura/.test(sugeridas[1]), t(`el nombre juntado lleva a la que queda y las listas ya no tienen la juntada ni la oculta (${sugeridas.join(' · ')})`));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+  // Los demás perfiles sólo consultan
+  const { c, page } = await contexto26(navegador, 1280, 900);
+  try {
+    await page.goto(BASE + 'catalogos.html?perfil=directivo');
+    await page.waitForSelector('[data-catalogo="carrera"] li[data-id]');
+    comprueba(await page.locator('[data-accion-catalogo]').count() === 0 && /sólo puede consultarlos/.test(await page.locator('[data-cuenta]').innerText()),
+      '[catálogos] el perfil directivo sólo consulta: sin botones para cambiar');
+  } finally { await c.close(); }
+}
+
 /* ── Menú del personal por perfil (revisión de Liber del 14/12/2026; SOLO=menu) ──
    Cada perfil ve sólo sus opciones, en el orden de su trabajo, y cada enlace conserva el perfil: la administración ya no
    se vuelve «revisión y cotejo» al entrar a «Revisión documental», «Citas de cotejo», «Grupos» o «Material de estudio», y
@@ -10609,7 +10684,7 @@ const MENU_ESPERADO = {
   // Menú lateral por categorías (decisión de Liber del 14/12/2026): Trámites, Capacitación, Acreditaciones, Facturación y
   // Administración, con los nombres completos
   revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo', 'Consultar un trámite', 'Grupos', 'Acreditaciones', 'Salir']],
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo', 'Consultar un trámite', 'Grupos', 'Grupos por asignar y confirmar', 'Material de estudio', 'Acreditaciones', 'Configuración', 'Salir']],
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo', 'Consultar un trámite', 'Grupos', 'Grupos por asignar y confirmar', 'Material de estudio', 'Acreditaciones', 'Configuración', 'Catálogos', 'Salir']],
   capacitacion: ['capacitacion.html', ['Grupos por asignar y confirmar', 'Material de estudio', 'Configuración', 'Salir']],
   instructor: ['asistencia.html', ['Asistencia', 'Aplicar el examen', 'Acreditaciones', 'Salir']],
   directivo: ['acreditaciones.html?perfil=directivo', ['Consultar un trámite', 'Grupos', 'Acreditaciones', 'Configuración', 'Salir']],
@@ -10875,6 +10950,8 @@ try {
   if (toca('configuracion', 'configuracion3')) await parte('configuración, bloque 3', () => configuracionBloque3(navegador));
   if (toca('configuracion', 'configuracion4')) await parte('configuración, bloque 4', () => configuracionBloque4(navegador));
   if (toca('configuracion', 'configuracion5')) await parte('configuración, bloque 5', () => configuracionBloque5(navegador));
+  // Catálogos de empresas y carreras (15/12/2026)
+  if (toca('catalogos')) await parte('catálogos de empresas y carreras', () => catalogosPantalla(navegador));
   // Documentos del trámite (13/12/2026): la credencial y quién la firma
   if (toca('documentos')) await parte('documentos del trámite', () => documentosTramite(navegador));
   // Entregar la credencial (P203, 13/12/2026): lista, emisión, fotografía, comprobante y entrega

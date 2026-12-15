@@ -879,6 +879,7 @@
    "grupo": "principal",
    "activa": true,
    "nombre": "Agronomía",
+   "fusionada_en": null,
    "nombre_normalizado": "agronomia"
   },
   {
@@ -886,6 +887,7 @@
    "grupo": null,
    "activa": true,
    "nombre": "Arquitectura de Paisaje",
+   "fusionada_en": null,
    "nombre_normalizado": "arquitectura de paisaje"
   },
   {
@@ -893,6 +895,7 @@
    "grupo": "principal",
    "activa": true,
    "nombre": "Biología",
+   "fusionada_en": null,
    "nombre_normalizado": "biologia"
   },
   {
@@ -900,6 +903,7 @@
    "grupo": "afin",
    "activa": true,
    "nombre": "Ciencias Forestales",
+   "fusionada_en": null,
    "nombre_normalizado": "ciencias forestales"
   },
   {
@@ -907,6 +911,7 @@
    "grupo": "principal",
    "activa": true,
    "nombre": "Ingeniería Agrónoma",
+   "fusionada_en": null,
    "nombre_normalizado": "ingenieria agronoma"
   },
   {
@@ -914,6 +919,7 @@
    "grupo": null,
    "activa": true,
    "nombre": "Ingeniería Ambiental",
+   "fusionada_en": null,
    "nombre_normalizado": "ingenieria ambiental"
   },
   {
@@ -921,6 +927,7 @@
    "grupo": "principal",
    "activa": true,
    "nombre": "Ingeniería Forestal",
+   "fusionada_en": null,
    "nombre_normalizado": "ingenieria forestal"
   }
  ],
@@ -14543,6 +14550,7 @@
    "clave": "azcapotzalco",
    "activa": true,
    "nombre": "Azcapotzalco",
+   "fusionada_en": null,
    "nombre_normalizado": "azcapotzalco"
   },
   {
@@ -14551,6 +14559,7 @@
    "clave": "benito_juarez",
    "activa": true,
    "nombre": "Benito Juárez",
+   "fusionada_en": null,
    "nombre_normalizado": "benito juarez"
   },
   {
@@ -14559,6 +14568,7 @@
    "clave": "cfe",
    "activa": true,
    "nombre": "Comisión Federal de Electricidad (CFE)",
+   "fusionada_en": null,
    "nombre_normalizado": "comision federal de electricidad cfe"
   },
   {
@@ -14567,6 +14577,7 @@
    "clave": "coyoacan",
    "activa": true,
    "nombre": "Coyoacán",
+   "fusionada_en": null,
    "nombre_normalizado": "coyoacan"
   },
   {
@@ -14575,6 +14586,7 @@
    "clave": "cuajimalpa",
    "activa": true,
    "nombre": "Cuajimalpa de Morelos",
+   "fusionada_en": null,
    "nombre_normalizado": "cuajimalpa de morelos"
   },
   {
@@ -14583,6 +14595,7 @@
    "clave": "cuauhtemoc",
    "activa": true,
    "nombre": "Cuauhtémoc",
+   "fusionada_en": null,
    "nombre_normalizado": "cuauhtemoc"
   },
   {
@@ -14591,6 +14604,7 @@
    "clave": "gustavo_a_madero",
    "activa": true,
    "nombre": "Gustavo A. Madero",
+   "fusionada_en": null,
    "nombre_normalizado": "gustavo a madero"
   },
   {
@@ -14599,6 +14613,7 @@
    "clave": "iztacalco",
    "activa": true,
    "nombre": "Iztacalco",
+   "fusionada_en": null,
    "nombre_normalizado": "iztacalco"
   },
   {
@@ -14607,6 +14622,7 @@
    "clave": "iztapalapa",
    "activa": true,
    "nombre": "Iztapalapa",
+   "fusionada_en": null,
    "nombre_normalizado": "iztapalapa"
   },
   {
@@ -14615,6 +14631,7 @@
    "clave": null,
    "activa": true,
    "nombre": "Jardines Ejemplo del Norte, S.A. de C.V.",
+   "fusionada_en": null,
    "nombre_normalizado": "jardines ejemplo del norte sa de cv"
   },
   {
@@ -14623,6 +14640,7 @@
    "clave": "magdalena_contreras",
    "activa": true,
    "nombre": "La Magdalena Contreras",
+   "fusionada_en": null,
    "nombre_normalizado": "la magdalena contreras"
   },
   {
@@ -14631,6 +14649,7 @@
    "clave": "miguel_hidalgo",
    "activa": true,
    "nombre": "Miguel Hidalgo",
+   "fusionada_en": null,
    "nombre_normalizado": "miguel hidalgo"
   },
   {
@@ -14639,6 +14658,7 @@
    "clave": "milpa_alta",
    "activa": true,
    "nombre": "Milpa Alta",
+   "fusionada_en": null,
    "nombre_normalizado": "milpa alta"
   },
   {
@@ -14647,6 +14667,7 @@
    "clave": null,
    "activa": true,
    "nombre": "Podas y Paisajes Muestra, Sociedad Cooperativa de Producción de Servicios Ambientales Urbanos",
+   "fusionada_en": null,
    "nombre_normalizado": "podas y paisajes muestra sociedad cooperativa de produccion de servicios ambientales urbanos"
   },
   {
@@ -14655,6 +14676,7 @@
    "clave": "paot",
    "activa": true,
    "nombre": "Procuraduría Ambiental y del Ordenamiento Territorial (PAOT)",
+   "fusionada_en": null,
    "nombre_normalizado": "procuraduria ambiental y del ordenamiento territorial paot"
   },
   {
@@ -14663,6 +14685,7 @@
    "clave": "sedema_dgcpca",
    "activa": true,
    "nombre": "SEDEMA · Dirección General de Coordinación de Políticas y Cultura Ambiental (DGCPCA)",
+   "fusionada_en": null,
    "nombre_normalizado": "sedema direccion general de coordinacion de politicas y cultura ambiental dgcpca"
   },
   {
@@ -14671,6 +14694,7 @@
    "clave": "sedema_dgeira",
    "activa": true,
    "nombre": "SEDEMA · Dirección General de Evaluación de Impacto y Regulación Ambiental (DGEIRA)",
+   "fusionada_en": null,
    "nombre_normalizado": "sedema direccion general de evaluacion de impacto y regulacion ambiental dgeira"
   },
   {
@@ -14679,6 +14703,7 @@
    "clave": "sedema_dgiva",
    "activa": true,
    "nombre": "SEDEMA · Dirección General de Vigilancia Ambiental (DGIVA)",
+   "fusionada_en": null,
    "nombre_normalizado": "sedema direccion general de vigilancia ambiental dgiva"
   },
   {
@@ -14687,6 +14712,7 @@
    "clave": "sedema_dgcorenadr",
    "activa": true,
    "nombre": "SEDEMA · Dirección General de la Comisión de Recursos Naturales y Desarrollo Rural (DGCORENADR)",
+   "fusionada_en": null,
    "nombre_normalizado": "sedema direccion general de la comision de recursos naturales y desarrollo rural dgcorenadr"
   },
   {
@@ -14695,6 +14721,7 @@
    "clave": "sedema_dgzcfs",
    "activa": true,
    "nombre": "SEDEMA · Dirección General de los Centros de Conservación de Vida Silvestre",
+   "fusionada_en": null,
    "nombre_normalizado": "sedema direccion general de los centros de conservacion de vida silvestre"
   },
   {
@@ -14703,6 +14730,7 @@
    "clave": "sedema_dgsanpava",
    "activa": true,
    "nombre": "SEDEMA · Dirección General del Sistema de Áreas Naturales Protegidas y Áreas de Valor Ambiental (DGSANPAVA)",
+   "fusionada_en": null,
    "nombre_normalizado": "sedema direccion general del sistema de areas naturales protegidas y areas de valor ambiental dgsanpava"
   },
   {
@@ -14711,6 +14739,7 @@
    "clave": "sobse",
    "activa": true,
    "nombre": "Secretaría de Obras y Servicios (SOBSE)",
+   "fusionada_en": null,
    "nombre_normalizado": "secretaria de obras y servicios sobse"
   },
   {
@@ -14719,6 +14748,7 @@
    "clave": "sedema",
    "activa": true,
    "nombre": "Secretaría del Medio Ambiente (SEDEMA)",
+   "fusionada_en": null,
    "nombre_normalizado": "secretaria del medio ambiente sedema"
   },
   {
@@ -14727,6 +14757,7 @@
    "clave": "tlalpan",
    "activa": true,
    "nombre": "Tlalpan",
+   "fusionada_en": null,
    "nombre_normalizado": "tlalpan"
   },
   {
@@ -14735,6 +14766,7 @@
    "clave": "tlahuac",
    "activa": true,
    "nombre": "Tláhuac",
+   "fusionada_en": null,
    "nombre_normalizado": "tlahuac"
   },
   {
@@ -14743,6 +14775,7 @@
    "clave": "chapingo",
    "activa": true,
    "nombre": "Universidad Autónoma Chapingo",
+   "fusionada_en": null,
    "nombre_normalizado": "universidad autonoma chapingo"
   },
   {
@@ -14751,6 +14784,7 @@
    "clave": "unam",
    "activa": true,
    "nombre": "Universidad Nacional Autónoma de México (UNAM)",
+   "fusionada_en": null,
    "nombre_normalizado": "universidad nacional autonoma de mexico unam"
   },
   {
@@ -14759,6 +14793,7 @@
    "clave": "venustiano_carranza",
    "activa": true,
    "nombre": "Venustiano Carranza",
+   "fusionada_en": null,
    "nombre_normalizado": "venustiano carranza"
   },
   {
@@ -14767,6 +14802,7 @@
    "clave": "xochimilco",
    "activa": true,
    "nombre": "Xochimilco",
+   "fusionada_en": null,
    "nombre_normalizado": "xochimilco"
   },
   {
@@ -14775,6 +14811,7 @@
    "clave": "alvaro_obregon",
    "activa": true,
    "nombre": "Álvaro Obregón",
+   "fusionada_en": null,
    "nombre_normalizado": "alvaro obregon"
   }
  ],

@@ -52,8 +52,10 @@ GRANT SELECT, INSERT, DELETE ON apd.requisito_curso TO apd_api;
 GRANT UPDATE (orden, obligatorio, nota) ON apd.requisito_curso TO apd_api;
 GRANT SELECT, INSERT ON apd.organizacion TO apd_api;
 GRANT SELECT, INSERT ON apd.carrera TO apd_api;
-GRANT UPDATE (nombre, grupo, activa) ON apd.carrera TO apd_api;
-GRANT UPDATE (tipo, nombre, activa) ON apd.organizacion TO apd_api;
+GRANT UPDATE (nombre, grupo, activa, fusionada_en) ON apd.carrera TO apd_api;
+GRANT UPDATE (tipo, nombre, activa, fusionada_en) ON apd.organizacion TO apd_api;
+-- Nombres anteriores de los catálogos: la cuenta del servicio sólo los lee; los escriben las reglas (apd.catalogo_cambiado)
+GRANT SELECT ON apd.catalogo_alias TO apd_api;
 
 -- Cuentas y sesiones de solicitantes
 GRANT SELECT, INSERT ON apd.solicitante TO apd_api;
