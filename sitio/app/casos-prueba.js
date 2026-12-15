@@ -149,7 +149,7 @@
     ]],
     /* Personal, por papel (menú simplificado, decisión de Liber del 11/12/2026): cada caso abre su pantalla con su perfil */
     ['personal', 'Personal de la Secretaría', [
-      ['Revisión y cotejo documental', [
+      ['Atención de trámites', [
         ['personal', 'Revisar solicitudes', 'Revisar las solicitudes enviadas, un documento a la vez: validar con cita, observar o rechazar.', null, 'revision.html'],
         // La revisión de la segunda corrección (ajustes del equipo, 25/10/2026): es la última oportunidad de la persona
         ['personal-ultima-revision', 'Revisar una segunda corrección', 'Su última oportunidad: si algo sigue con observación, «Cerrar la solicitud».', null, 'revisar.html?folio=APD-S-2026-00062'],
@@ -168,7 +168,7 @@
         // Configuración (bloque 3, 13/12/2026)
         ['personal-configuracion', 'Cambiar horarios, lugares y plazos', 'Perfil «Administración»: el valor nuevo con su motivo; los plazos de los lineamientos, con el acuerdo de la Gaceta. Días inhábiles.', null, 'configuracion.html']
       ]],
-      ['Instructor', [
+      ['Instructor(a)', [
         ['personal-asistencia', 'Capturar la asistencia', 'La asistencia de cada día del curso.', null, 'asistencia.html'],
         ['personal-examen', 'Aplicar el examen', 'Pasar lista el último día (cuenta como asistencia) y seguir el examen.', null, 'aplicar.html'],
         // Sesión de trabajo del 23/10/2026: cancelación por instructores y directivos (P120)

@@ -642,7 +642,7 @@
   /* ----- Cancelación (P120) y reposición de la credencial (P140), sesión de trabajo del 23/10/2026 -----
      ¿Estaba cancelada ese día? (apd.cancelada_al: el día de la cancelación, en la Ciudad de México, ya cuenta) */
   function canceladaAl(a, fecha) { return Boolean(a && a.cancelada_en) && diaDe(a.cancelada_en) <= fecha; }
-  /* Perfiles del personal que pueden cancelar (parámetro perfiles_cancelan_acreditacion: instructor y administración) */
+  /* Perfiles del personal que pueden cancelar (parámetro perfiles_cancelan_acreditacion: directivo y administración; Liber, 15/12/2026) */
   function perfilesCancelan(datos) { return String(parametroTexto(datos, 'perfiles_cancelan_acreditacion') || '').split(',').map((x) => x.trim()).filter(Boolean); }
   /* Perfiles que asignan o cambian la persona instructora y confirman un grupo (parámetro perfiles_asignan_instructor:
      capacitación y administración; ajustes del equipo, 25/10/2026) */

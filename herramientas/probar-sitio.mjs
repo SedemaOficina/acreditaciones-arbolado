@@ -4317,8 +4317,8 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
   // persona, con la sesión de quien está en cada paso (tercer elemento)
   const enPaso = (e) => datos.acreditacion.find((a) => a.id === datos.reposicion.find((r) => r.estado === e).acreditacion_id);
   const canc = datos.acreditacion.find((a) => a.cancelada_en);
-  pantallas.push(['acreditaciones.html'], ['acreditacion.html?numero=PD-2026-K100&perfil=instructor'], ['acreditacion.html?numero=PD-2026-K100&perfil=instructor', 'diálogo de cancelación'],
-    ['acreditacion.html?numero=PD-2026-K100&perfil=instructor', 'cancelación con errores'], [`acreditacion.html?numero=${canc.numero}`],
+  pantallas.push(['acreditaciones.html'], ['acreditacion.html?numero=PD-2026-K100&perfil=administracion'], ['acreditacion.html?numero=PD-2026-K100&perfil=administracion', 'diálogo de cancelación'],
+    ['acreditacion.html?numero=PD-2026-K100&perfil=administracion', 'cancelación con errores'], [`acreditacion.html?numero=${canc.numero}`],
     [`acreditacion.html?numero=${enPaso('solicitada').numero}`], [`acreditacion.html?numero=${enPaso('solicitada').numero}`, 'acta con errores'],
     [`acreditacion.html?numero=${enPaso('acta_aceptada').numero}`], [`acreditacion.html?numero=${enPaso('acta_aceptada').numero}`, 'entrega con errores'],
     ['verificar.html', 'cancelada'],
@@ -7222,9 +7222,9 @@ async function sesion23(navegador) {
 }
 
 /* ── Cancelación de una acreditación (P120, P49; sesión de trabajo del 23/10/2026, parte B; SOLO=cancelacion) ──
-   Los instructores y los directivos (perfil «directivo», P201, decisión del 26/10/2026; antes, la administración) cancelan
+   El perfil directivo (P201) y la administración del sistema (decisión de Liber del 15/12/2026: puede hacerlo todo) cancelan
    una acreditación vigente desde su ficha («Acreditaciones»), con motivo y fundamento en un diálogo de confirmación (foco
-   en el motivo, de usted); el perfil de revisión y cotejo y la administración del sistema no pueden.
+   en el motivo, de usted); atención de trámites y la persona instructora (ya no, desde el 15/12/2026) no pueden.
    «Verificar» la muestra «Cancelada» (gris, sin el motivo); la persona la ve en «Mis trámites» cancelada, con el motivo,
    de tú, y sin «Renovar»; una renovación en trámite se cancela. La credencial ya no menciona huella ni antigüedad (P49). */
 async function cancelacion(navegador) {
@@ -7292,35 +7292,35 @@ async function cancelacion(navegador) {
     const { c, page, errores } = await nuevo(1280, 900);
     await page.goto(BASE + `acreditacion.html?numero=${vigente.numero}`);
     await page.waitForSelector('[data-situacion] .estado');
-    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0 && /Sólo los instructores y los directivos pueden cancelar una acreditación/.test(await page.textContent('[data-acciones]')) && !errores.length,
+    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0 && /Sólo el perfil directivo y la administración del sistema pueden cancelar una acreditación/.test(await page.textContent('[data-acciones]')) && !errores.length,
       t('perfil de revisión y cotejo: no ve «Cancelar acreditación» y la ficha dice quién puede'));
-    // La administración del sistema ya no cancela (P201)
-    await page.goto(BASE + `acreditacion.html?numero=${vigente.numero}&perfil=administracion`);
+    // La persona instructora ya no cancela (decisión de Liber del 15/12/2026)
+    await page.goto(BASE + `acreditacion.html?numero=${vigente.numero}&perfil=instructor`);
     await page.waitForSelector('[data-situacion] .estado');
-    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0 && /Sólo los instructores y los directivos/.test(await page.textContent('[data-acciones]')),
-      t('administración del sistema: ya no ve «Cancelar acreditación» (P201)'));
-    await page.goto(BASE + `acreditacion.html?numero=${vencida.numero}&perfil=instructor`);
+    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0 && /Sólo el perfil directivo y la administración del sistema/.test(await page.textContent('[data-acciones]')),
+      t('instructor(a): ya no ve «Cancelar acreditación» (15/12/2026)'));
+    await page.goto(BASE + `acreditacion.html?numero=${vencida.numero}&perfil=administracion`);
     await page.waitForSelector('[data-situacion] .estado');
-    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0, t(`instructor: una vencida (${vencida.numero}) no se cancela`));
+    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0, t(`administración: una vencida (${vencida.numero}) no se cancela`));
     await page.goto(BASE + `acreditacion.html?numero=${cancelada.numero}&perfil=directivo`);
     await page.waitForSelector('[data-situacion] .estado');
     const ficha = await page.textContent('main');
-    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0 && /Cancelación/.test(ficha) && /Laura Ejemplo Instructora/.test(ficha) && ficha.includes(cancelada.cancelacion_motivo),
+    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0 && /Cancelación/.test(ficha) && /Rosa Ejemplo Directiva/.test(ficha) && ficha.includes(cancelada.cancelacion_motivo),
       t('directivo: la cancelada muestra cuándo, quién, el motivo y el fundamento, y ya no se cancela otra vez'));
     await c.close();
   });
 
-  // Un instructor cancela una vigente: diálogo del estándar, foco en el motivo, motivo y fundamento obligatorios, de usted;
+  // La administración del sistema cancela una vigente (decisión de Liber del 15/12/2026; antes, la persona instructora): diálogo del estándar, foco en el motivo, motivo y fundamento obligatorios, de usted;
   // luego «Verificar», la ficha y «Mis trámites» la muestran cancelada
   for (const [ancho, alto, donde] of [[390, 844, 'teléfono'], [1280, 900, 'escritorio']]) {
-    await bloque(`instructor cancela ${donde}`, async () => {
+    await bloque(`administración cancela ${donde}`, async () => {
       const { c, page, errores } = await nuevo(ancho, alto);
-      await page.goto(BASE + 'acreditaciones.html?perfil=instructor');
+      await page.goto(BASE + 'acreditaciones.html?perfil=administracion');
       await page.waitForSelector('[data-filas] tr');
       await page.fill('#buscar', vigente.numero);
       await page.waitForFunction((n) => [...document.querySelectorAll('[data-filas] tr')].filter((x) => !x.hidden).length === 1 && document.querySelector('[data-filas] tr:not([hidden])').dataset.numero === n, vigente.numero);
       await page.click(`[data-filas] tr[data-numero="${vigente.numero}"] a`);
-      await page.waitForURL(/acreditacion\.html\?numero=.*perfil=instructor/);
+      await page.waitForURL(/acreditacion\.html\?numero=.*perfil=administracion/);
       const boton = page.locator('button', { hasText: 'Cancelar acreditación' });
       await boton.click();
       await page.waitForSelector('#dlg-cancelar[open]');
@@ -7346,9 +7346,9 @@ async function cancelacion(navegador) {
       await page.waitForURL(/acreditacion\.html\?numero=PD-2026-K100/);
       await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
       const ficha = await page.textContent('main');
-      comprueba(/Acreditación cancelada/.test(ficha) && await page.locator('[data-situacion] .estado-terminado', { hasText: 'Cancelada' }).count() === 1 && /Laura Ejemplo Instructora/.test(ficha)
+      comprueba(/Acreditación cancelada/.test(ficha) && await page.locator('[data-situacion] .estado-terminado', { hasText: 'Cancelada' }).count() === 1 && /Alberto Ejemplo Administrador/.test(ficha)
         && /Podó sin autorización/.test(ficha) && await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0 && !errores.length,
-        t(`${donde}: cancelada por el instructor; la ficha dice «Cancelada», quién y el motivo`));
+        t(`${donde}: cancelada por la administración; la ficha dice «Cancelada», quién y el motivo`));
       const v = await verifica(page, vigente.numero);
       comprueba(/^Cancelada/.test(v.texto.trim()) && v.tono === 'terminado' && !/Podó sin autorización/.test(v.texto), t(`${donde}: «Verificar» ya la muestra «Cancelada», sin el motivo`));
       // Su titular la ve cancelada en «Mis trámites» (en la prueba, el mismo navegador)
@@ -7576,7 +7576,7 @@ async function reposicionCredencial(navegador) {
   await bloque('cancelar con reposición', async () => {
     const a = enEstado('acta_aceptada');
     const { c, page, errores } = await nuevo(1280, 900);
-    await page.goto(BASE + `acreditacion.html?numero=${a.numero}&perfil=instructor`);
+    await page.goto(BASE + `acreditacion.html?numero=${a.numero}&perfil=administracion`);
     await page.click('button:has-text("Cancelar acreditación")');
     await page.waitForSelector('#dlg-cancelar[open]');
     comprueba(/La reposición de su credencial que está en trámite se cancela/.test(await page.textContent('#dlg-cancelar')), t('el diálogo avisa que la reposición en trámite se cancela'));
@@ -8370,7 +8370,7 @@ async function ajustes25(navegador) {
     const opciones = await pg.$$eval('dialog.menu-pruebas [data-caso]', (l) => l.map((o) => o.dataset.caso));
     await Promise.all([pg.waitForURL(/capacitacion\.html\?perfil=capacitacion/), pg.click('dialog.menu-pruebas [data-caso="personal-capacitacion"]')]);
     await pg.waitForSelector('[data-por-confirmar] tbody tr');
-    comprueba(opciones.includes('personal-capacitacion') && /Perfil: capacitación/.test(await texto(pg, '[data-sesion-personal]'))
+    comprueba(opciones.includes('personal-capacitacion') && /Perfil: coordinador\(a\) de capacitación/.test(await texto(pg, '[data-sesion-personal]'))
       && (await pg.getAttribute('[data-sesion-personal] a[href="capacitacion.html"]', 'aria-current')) === 'page',
       t('menú de pruebas: «Capacitación» entra a su inicio, «Grupos por asignar y confirmar», con el perfil capacitación'));
     // Del más próximo al más lejano: se agregan dos grupos por confirmar con semana (el 16/11 y el 02/11)
@@ -8597,8 +8597,8 @@ async function perfilDirectivo(navegador) {
   const conRepos = (datos.reposicion || []).find((r) => r.estado === 'solicitada');
   const aRepos = conRepos && datos.acreditacion.find((a) => a.id === conRepos.acreditacion_id);
   const deDirectivo = datos.acreditacion.find((a) => a.cancelada_por === 'directivo.ficticio');
-  comprueba(Boolean(deDirectivo) && datos.estado_acreditacion[deDirectivo.numero] === 'cancelada' && (datos.parametro.find((x) => x.clave === 'perfiles_cancelan_acreditacion') || {}).valor === 'instructor,directivo',
-    t('ficticios: una acreditación cancelada por directivo.ficticio; perfiles_cancelan_acreditacion = instructor,directivo'));
+  comprueba(Boolean(deDirectivo) && datos.estado_acreditacion[deDirectivo.numero] === 'cancelada' && (datos.parametro.find((x) => x.clave === 'perfiles_cancelan_acreditacion') || {}).valor === 'directivo,administracion',
+    t('ficticios: una acreditación cancelada por directivo.ficticio; perfiles_cancelan_acreditacion = directivo,administracion'));
   for (const [ancho, alto, donde, k] of [[390, 844, 'teléfono', 0], [1280, 900, 'computadora', 1]]) {
     const { c, page, errores } = await contexto26(navegador, ancho, alto);
     try {
@@ -9141,7 +9141,7 @@ async function reglasNavegador(navegador) {
   await pg.waitForFunction(() => window.APD && window.APD_ARCHIVOS_PRUEBA);
   const r = await pg.evaluate(async ([folio, numero]) => {
     const A = window.APD_ARCHIVOS_PRUEBA;
-    A.guardaEventoAcreditacion({ tipo: 'cancelar', numero, motivo: 'Motivo de la prueba automática.', fundamento: '[Art. __, fracc. __]', perfil: 'instructor', por: 'instructor.ficticio', en: '2026-12-13T10:00:00.000Z' });
+    A.guardaEventoAcreditacion({ tipo: 'cancelar', numero, motivo: 'Motivo de la prueba automática.', fundamento: '[Art. __, fracc. __]', perfil: 'directivo', por: 'directivo.ficticio', en: '2026-12-13T10:00:00.000Z' });
     A.guardaEventoAcreditacion({ tipo: 'emitida', folio, por: 'emision.prueba', en: '2026-12-13T10:05:00.000Z' });
     const d = await APD.cargar();
     const sol = d.solicitud.find((x) => x.folio === folio);
@@ -10684,9 +10684,9 @@ const MENU_ESPERADO = {
   // Menú lateral por categorías (decisión de Liber del 14/12/2026): Trámites, Capacitación, Acreditaciones, Facturación y
   // Administración, con los nombres completos
   revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Acreditaciones', 'Salir']],
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Grupos por asignar y confirmar', 'Material de estudio', 'Acreditaciones', 'Configuración', 'Catálogos', 'Salir']],
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo documental', 'Consultar un trámite', 'Grupos', 'Grupos por asignar y confirmar', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos', 'Salir']],
   capacitacion: ['capacitacion.html', ['Grupos por asignar y confirmar', 'Material de estudio', 'Configuración', 'Salir']],
-  instructor: ['asistencia.html', ['Asistencia', 'Aplicar el examen', 'Acreditaciones', 'Salir']],
+  instructor: ['asistencia.html', ['Asistencia', 'Aplicar el examen', 'Salir']],
   directivo: ['acreditaciones.html?perfil=directivo', ['Consultar un trámite', 'Grupos', 'Acreditaciones', 'Configuración', 'Salir']],
   facturacion: ['facturacion.html', ['Facturación', 'Salir']]
 };
@@ -10723,7 +10723,7 @@ async function menuLateral(navegador, ancho, alto) {
     await espera('revision.html?perfil=administracion');
     let e = await estado();
     comprueba(e.fuera && e.antes, t('el menú va fuera de <main> y antes (el salto «Ir al contenido» lo brinca)'));
-    comprueba(JSON.stringify(e.titulos) === JSON.stringify(['Trámites', 'Capacitación', 'Acreditaciones', 'Administración']) && e.iconos,
+    comprueba(JSON.stringify(e.titulos) === JSON.stringify(['Trámites', 'Capacitación', 'Acreditaciones', 'Facturación', 'Administración']) && e.iconos,
       t(`administración: categorías ${e.titulos.join(', ')}, y cada sección con su icono decorativo`));
     comprueba(Number(e.cifras.revision) > 0 && Number(e.cifras.grupos) > 0 && !('acreditaciones' in e.cifras) && !('configuracion' in e.cifras)
       && e.urgente && /^por revisar, \d+ atrasadas?$/.test(e.lector),

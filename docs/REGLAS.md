@@ -65,10 +65,10 @@ No se guarda: se calcula con la fecha del día (`apd.estado_acreditacion`, `apd.
 
 ## Cancelación de una acreditación (P120, sesión de trabajo del 23/10/2026)
 
-- La registran los instructores y los directivos: el backend declara el perfil del personal (`apd.perfil`) y la base sólo
-  admite los del parámetro `perfiles_cancelan_acreditacion` (`instructor,directivo`, P27). El perfil `directivo` es distinto
-  de la administración del sistema, que ya no cancela (P201, decisión de Liber del 26/10/2026; en la base no hay una regla
-  que le permita todo a la administración). La persona solicitante y los demás perfiles reciben `cancelacion_sin_permiso`.
+- La registran el perfil directivo y la administración del sistema: el backend declara el perfil del personal
+  (`apd.perfil`) y la base sólo admite los del parámetro `perfiles_cancelan_acreditacion` (`directivo,administracion`, P27).
+  La persona instructora ya no cancela y la administración puede hacerlo todo (decisión de Liber del 15/12/2026; antes,
+  P201: instructor y directivo). La persona solicitante y los demás perfiles reciben `cancelacion_sin_permiso`.
 - Sólo de una acreditación vigente ese día (`cancelacion_no_vigente`), con motivo de al menos 10 caracteres
   (`cancelacion_sin_motivo`) y fundamento (`cancelacion_sin_fundamento`; mientras la Dirección Jurídica fija las causas,
   «[Art. __, fracc. __]»). La base pone el día y quién (`cancelada_en`, `cancelada_por`: la cuenta del servicio no los
@@ -264,7 +264,7 @@ La bandeja de revisión todavía marca la espera en días naturales con los valo
 Los perfiles del personal (acceso del SIA, P27) los declara el backend en `apd.perfil`: `revision_cotejo`, `instructor`,
 `capacitacion` (área de Instructores y Capacitación, ajustes del equipo del 25/10/2026), `emision`, `consulta`,
 `directivo` (P201, 26/10/2026) y `administracion`. Las reglas reservadas a ciertos perfiles los leen de parámetros
-editables: cancelar una acreditación (`perfiles_cancelan_acreditacion`: instructor y directivo), consultar los grupos sin
+editables: cancelar una acreditación (`perfiles_cancelan_acreditacion`: directivo y administración, 15/12/2026), consultar los grupos sin
 escribirlos (`perfiles_grupos_solo_lectura`: directivo; `grupos_solo_lectura` al crear, cambiar, confirmar o inscribir;
 respuesta de Liber del 26/10/2026) y asignar o cambiar la persona instructora y confirmar un
 grupo (`perfiles_asignan_instructor`: capacitación y administración). Quien no está en la lista recibe

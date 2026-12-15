@@ -1013,9 +1013,9 @@ CREATE TRIGGER acreditacion_emitida AFTER INSERT ON apd.acreditacion
 CREATE FUNCTION apd.acreditacion_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE falta text;
 BEGIN
-  -- Cancelación (P120, sesión de trabajo del 23/10/2026): la registran instructores y directivos (los perfiles del
-  -- parámetro perfiles_cancelan_acreditacion, P27; el perfil «directivo» es distinto de la administración del sistema, que
-  -- ya no cancela: P201, decisión de Liber del 26/10/2026), con motivo y fundamento; sólo de una acreditación vigente ese día. La
+  -- Cancelación (P120, sesión de trabajo del 23/10/2026): la registran la Dirección y la administración (los perfiles del
+  -- parámetro perfiles_cancelan_acreditacion, P27: directivo y administracion; decisión de Liber del 15/12/2026: la persona
+  -- instructora ya no cancela y la administración puede todo), con motivo y fundamento; sólo de una acreditación vigente ese día. La
   -- base pone el día y quién; ya no se deshace ni se cambia.
   IF (NEW.cancelada_en, NEW.cancelada_por, NEW.cancelacion_motivo, NEW.cancelacion_fundamento)
      IS DISTINCT FROM (OLD.cancelada_en, OLD.cancelada_por, OLD.cancelacion_motivo, OLD.cancelacion_fundamento) THEN
@@ -1024,7 +1024,7 @@ BEGIN
     END IF;
     IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('usuario') = ''
        OR NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_cancelan_acreditacion'), ' ', ''), ',')) THEN
-      PERFORM apd.error('cancelacion_sin_permiso', 'Sólo los instructores y los directivos pueden cancelar una acreditación');
+      PERFORM apd.error('cancelacion_sin_permiso', 'Sólo el perfil directivo y la administración del sistema pueden cancelar una acreditación');
     END IF;
     IF length(trim(coalesce(NEW.cancelacion_motivo, ''))) < 10 THEN
       PERFORM apd.error('cancelacion_sin_motivo', 'Escriba el motivo de la cancelación (al menos 10 caracteres)');
@@ -1307,8 +1307,9 @@ BEGIN
   END IF;
   -- El perfil directivo sólo consulta las reposiciones, como en la pantalla (P.soloConsultaReposicion en
   -- sitio/app/personal.js; auditoría 2026-12-12, E1-02): no revisa el acta ni entrega la credencial repuesta
-  IF NEW.estado IN ('acta_aceptada', 'con_observaciones', 'repuesta') AND tipo = 'personal' AND apd.contexto('perfil') = 'directivo' THEN
-    PERFORM apd.error('reposicion_solo_consulta', 'El perfil directivo consulta las reposiciones; las atiende el personal del Vivero');
+  IF NEW.estado IN ('acta_aceptada', 'con_observaciones', 'repuesta') AND tipo = 'personal' AND apd.contexto('perfil') IN ('directivo', 'instructor') THEN
+    -- La persona instructora tampoco las atiende (decisión de Liber del 15/12/2026)
+    PERFORM apd.error('reposicion_solo_consulta', 'Las reposiciones las atiende atención de trámites o la administración del sistema');
   END IF;
   CASE NEW.estado
     WHEN 'acta_aceptada', 'con_observaciones' THEN
@@ -1662,10 +1663,11 @@ BEGIN
   NEW.pago_referencia := OLD.pago_referencia;
   NEW.pago_monto := OLD.pago_monto;
   -- La factura la carga el perfil de facturación después de la cita, con el pago ya verificado y antes del grupo
-  -- (decisión D5 de Liber, 13/12/2026); una vez ligada no se cambia. Sus reglas, en apd.comprobar_factura
+  -- (decisión D5 de Liber, 13/12/2026), o la administración del sistema, que puede hacerlo todo (Liber, 15/12/2026); una
+  -- vez ligada no se cambia. Sus reglas, en apd.comprobar_factura
   IF NEW.factura_id IS DISTINCT FROM OLD.factura_id THEN
-    IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'facturacion' THEN
-      PERFORM apd.error('factura_de_facturacion', 'La factura la carga el perfil de facturación');
+    IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') NOT IN ('facturacion', 'administracion') THEN
+      PERFORM apd.error('factura_de_facturacion', 'La factura la carga el perfil de facturación o la administración del sistema');
     END IF;
     IF OLD.estado <> 'lista_para_curso' OR OLD.factura_id IS NOT NULL OR NEW.factura_id IS NULL THEN
       PERFORM apd.error('factura_fuera_de_turno', 'La factura se liga una vez, después de la cita y antes de que la persona tenga grupo');
@@ -2177,8 +2179,8 @@ BEGIN
   IF momento = 'facturacion' AND (s.estado <> 'lista_para_curso' OR s.factura_id IS NOT NULL) THEN
     PERFORM apd.error('carga_fuera_de_turno', 'La factura se carga después de la cita, mientras la persona espera su factura');
   END IF;
-  IF momento = 'facturacion' AND (apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'facturacion') THEN
-    PERFORM apd.error('factura_de_facturacion', 'La factura la carga el perfil de facturación');
+  IF momento = 'facturacion' AND (apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') NOT IN ('facturacion', 'administracion')) THEN
+    PERFORM apd.error('factura_de_facturacion', 'La factura la carga el perfil de facturación o la administración del sistema');
   END IF;
   -- El comprobante de recepción y la foto de la credencial se cargan cuando la acreditación está emitida
   -- y todavía no se entrega

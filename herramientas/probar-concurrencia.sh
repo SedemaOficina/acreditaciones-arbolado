@@ -224,7 +224,7 @@ verifica "4d · A corrige el día del examen a «faltó»; B captura el examen" 
 # ─────────────── 5 · Reposición de la credencial y cancelación (P120, P140; sesión de trabajo del 23/10/2026) ───────────────
 # a) La persona pide la reposición desde dos pestañas a la vez: sólo una queda abierta (candado sobre la acreditación en
 #    apd.reposicion_alta; el índice reposicion_una_abierta es la última defensa)
-# b) Un instructor cancela la acreditación mientras el personal entrega la credencial repuesta: o se entrega antes de la
+# b) La administración cancela la acreditación mientras el personal entrega la credencial repuesta: o se entrega antes de la
 #    cancelación o la reposición queda cancelada, nunca repuesta después de cancelada (candado sobre la acreditación en
 #    apd.reposicion_cambio)
 F5='2026-12-09 12:00-06'
@@ -233,7 +233,7 @@ PIDE="SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('ap
   INSERT INTO apd.reposicion (acreditacion_id, motivo, acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256)
   VALUES ($K100, 'perdida', 'prueba/' || gen_random_uuid(), 'acta.pdf', 'application/pdf', 1000, repeat('f', 64));"
 ACEPTADA="(SELECT acreditacion_id FROM apd.reposicion WHERE estado = 'acta_aceptada' ORDER BY solicitada_en LIMIT 1)"
-CANCELA="SELECT set_config('apd.perfil', 'instructor', true);
+CANCELA="SELECT set_config('apd.perfil', 'administracion', true);
   UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba de concurrencia.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = $ACEPTADA;"
 # La factura de la cuota se carga con su XML al entregar (bloque 3 de facturación, 13/12/2026)
 xml_de() { node --input-type=module -e "import { cfdiFicticio } from '$(cd "$(dirname "$0")" && pwd)/cfdi-ficticio.mjs'; process.stdout.write(cfdiFicticio({ folio: '$1', rfcReceptor: '$2', nombre: '$3', total: 9999 }).replace(/'/g, \"''\"))"; }
@@ -274,7 +274,7 @@ nueva; par "$F5" "$EN_REPOSICION" "$EN_SOLICITUD"
 verifica "6b · A carga la factura en la reposición; B, facturación, carga la misma (E2-01)" folio_fiscal_repetido "$REGLA_FOLIO" "$MIRA_FOLIO"
 
 # ─────────────── 7 · Cancelar una acreditación mientras se renueva (auditoría 2026-12-12, E2-03) ───────────────
-# a y b) La persona inicia la renovación de PD-2025-K130 (por vencer) mientras un instructor la cancela: o la renovación
+# a y b) La persona inicia la renovación de PD-2025-K130 (por vencer) mientras la administración la cancela: o la renovación
 #   ve la cancelación, o la cancelación cierra la renovación ya confirmada (candado sobre la acreditación en
 #   apd.comprobar_elegibilidad)
 # c y d) El personal emite la renovación ya aprobada mientras se cancela la anterior: la emisión ve la cancelación, o se
@@ -283,7 +283,7 @@ K130="(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K130')"
 RENUEVA="SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.acreditacion WHERE id = $K130), true);
   INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
   VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE id = $K130), 'poda', 'renovacion', $K130);"
-CANCELA_DE() { echo "SELECT set_config('apd.perfil', 'instructor', true);
+CANCELA_DE() { echo "SELECT set_config('apd.perfil', 'administracion', true);
   UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba de concurrencia.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = $1;"; }
 REGLA_RENUEVA="SELECT NOT EXISTS (SELECT 1 FROM apd.solicitud s JOIN apd.acreditacion a ON a.id = s.acreditacion_anterior_id
    WHERE a.cancelada_en IS NOT NULL AND s.modalidad = 'renovacion' AND s.estado NOT IN ('cancelada', 'concluida_sin_atender', 'rechazada', 'acreditada', 'no_acreditada', 'sin_derecho_examen'))"

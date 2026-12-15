@@ -8718,7 +8718,7 @@
    "accion": "cancelacion",
    "detalle": "PD-2025-K140 cancelada · motivo: Se documentó un derribo sin la autorización de la Secretaría en la visita de inspección del 01/12/2026. · fundamento: Lineamientos para la acreditación de podadores y dictaminadores técnicos, [Art. __, fracc. __] [pendiente P120: lo fija la Dirección Jurídica]",
    "entidad": "acreditacion",
-   "usuario": "instructor.ficticio",
+   "usuario": "directivo.ficticio",
    "entidad_id": "d390e6ec-b2af-4054-a6ad-e68047becb97",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"

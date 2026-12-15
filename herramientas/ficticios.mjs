@@ -58,7 +58,7 @@ const INSTRUCTOR = 'instructor.ficticio';
 // los arma (cotejo) ya no lo hace (ajustes del equipo, 25/10/2026)
 const CAPACITACION = 'capacitacion.ficticia';
 // Perfil «Directivo» (P201, decisión de Liber del 26/10/2026), distinto de la administración del sistema: cancela
-// acreditaciones con los instructores (parámetro perfiles_cancelan_acreditacion)
+// acreditaciones con la administración (parámetro perfiles_cancelan_acreditacion; el instructor ya no, 15/12/2026)
 const DIRECTIVO = 'directivo.ficticio';
 
 // ── Instituciones de adscripción ─────────────────────────────────────────
@@ -728,14 +728,14 @@ migrar(conCorte, 'poda', '2026-06-29');
 activar(conCorte, '2026-11-30');
 
 // 9 · Cancelación de una acreditación (P120) y reposición de la credencial (P140), sesión de trabajo del 23/10/2026.
-// Cancelada: su poda estaría por vencer (vence el 04/11/2026), pero la canceló un instructor el 08/10: no la renueva y
+// Cancelada: su poda estaría por vencer (vence el 04/11/2026), pero la canceló la Dirección el 03/12 (antes, un instructor; ya no cancela desde el 15/12/2026): no la renueva y
 // «Verificar» la muestra cancelada, sin el motivo. El fundamento queda con su marca mientras lo fija la Dirección Jurídica.
 const cancelada = persona('acred-cancelada', { nombre: 'Zacarías', primer: 'Simulado', segundo: 'Simulado', sexo: 'H' });
 altaMigrada(cancelada);
 const aCancelada = migrar(cancelada, 'poda', '2025-12-31');
 activar(cancelada, '2026-10-27');
 en('2026-12-03', '13:00');
-como(INSTRUCTOR, 'personal', 'instructor');
+como(DIRECTIVO, 'personal', 'directivo');
 emitir(`UPDATE apd.acreditacion SET cancelacion_motivo = 'Se documentó un derribo sin la autorización de la Secretaría en la visita de inspección del 01/12/2026.',
   cancelacion_fundamento = 'Lineamientos para la acreditación de podadores y dictaminadores técnicos, [Art. __, fracc. __] [pendiente P120: lo fija la Dirección Jurídica]'
   WHERE id = ${q(aCancelada)}`);

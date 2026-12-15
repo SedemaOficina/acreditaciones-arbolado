@@ -2723,3 +2723,29 @@ sólo mostraba la lista de las que faltan.
   cotejo, ajustes 25/10, recorrido y el cierre por segunda inasistencia en la base). Base 542/542; probar-sitio 3,227
   (las 46 que buscaban el texto viejo pasan al volver a correr sus partes); revelado 71, examen 169, lector, esquemas y
   acomodos (177 pantallas, 0) en verde.
+
+## 2026-12-15 · Bloque 149 · Funciones y nombres de los perfiles del personal
+
+- Liber pidió revisar qué hace cada perfil y cómo se llama. Inventario de los seis perfiles (menú, acciones, parámetros
+  `perfiles_*`) y fichas con recomendación.
+- Decisiones de Liber (15/12/2026):
+  - La persona instructora ya no cancela acreditaciones. `perfiles_cancelan_acreditacion` = `directivo,administracion`
+    (antes `instructor,directivo`, P201).
+  - La administración del sistema puede hacerlo todo: además de lo que ya hacía, cancela acreditaciones y carga facturas
+    (la base acepta `facturacion` o `administracion` en `factura_de_facturacion`; su menú suma «Facturación»).
+  - Nombres que se leen en «Perfil:» y en el menú de pruebas: Atención de trámites (antes «Revisión y cotejo documental», bloque 148),
+    Instructor(a), Coordinador(a) de capacitación (antes «Capacitación»), Directivo, Administración del sistema y
+    Facturación. Las claves internas (`revision_cotejo`, `instructor`, `capacitacion`, …) no cambian.
+- Datos ficticios: la acreditación cancelada el 03/12 la cancela ahora el directivo (antes un instructor).
+- `facturacion.html` y `factura.html` leen `?perfil=` y lo conservan en sus enlaces.
+- Pruebas: base (casos de cancelación con administración, instructor rechazado, administración carga factura) y
+  concurrencia (5b, 5c, 7a-7d cancelan con administración); sitio (cancelación, directivo, menú por perfil y lateral).
+- Ficha 3 (15/12/2026, 17:20 UTC): Liber eligió quitarle «Acreditaciones» a Instructor(a). Su menú queda en Asistencia y
+  Aplicar el examen; en las pantallas de acreditaciones la persona instructora sólo consulta, como el directivo
+  (`soloConsultaReposicion`), y la base rechaza que revise actas o entregue credenciales repuestas
+  (`reposicion_solo_consulta`).
+- Documentos al día: pendientes (P120 y P201), anteproyecto de lineamientos 0.13 (art. de quién determina la
+  cancelación: sólo cargos directivos; la persona que administra la Plataforma la registra; las instructoras informan los
+  hechos), DECISIONES y Mapa del trámite.
+- Aviso del correo en pantalla: la dirección se parte en teléfono (`.correo-aviso strong`); a 390 px ensanchaba la página
+  2 px en la CI («recorrido», pasos 3, 5 y 6).
