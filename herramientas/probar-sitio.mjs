@@ -7810,9 +7810,15 @@ async function recorridoTramite(navegador, ancho, alto) {
       let culpable = '';
       if (desborde) {
         // Dice qué se sale y si fue pasajero (la CI es más lenta que una máquina local)
-        culpable = await pg.evaluate(() => [...document.querySelectorAll('body *')]
-          .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1 && e.getClientRects().length)
-          .slice(-3).map((e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${[...e.classList].join('.')} ${Math.round(e.getBoundingClientRect().right)}px «${(e.textContent || '').trim().slice(0, 40)}»`).join(' | '));
+        culpable = await pg.evaluate(() => {
+          const d = document.documentElement;
+          const nombre = (e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${[...e.classList].join('.')}`;
+          const mas = [...document.querySelectorAll('body *')]
+            .map((e) => [e, Math.max(e.getBoundingClientRect().right, e.getBoundingClientRect().left + e.scrollWidth)])
+            .sort((a, b) => b[1] - a[1]).slice(0, 4)
+            .map(([e, r]) => `${nombre(e)} ${Math.round(r)}px ${getComputedStyle(e).position} «${(e.textContent || '').trim().slice(0, 30)}»`);
+          return `scrollWidth ${d.scrollWidth}, innerWidth ${window.innerWidth}, clientWidth ${d.clientWidth}, body ${document.body.scrollWidth}; ${mas.join(' | ')}`;
+        });
         await pg.waitForTimeout(800);
         desborde = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
         if (!desborde) console.log(`AVISO ${t(`paso ${n}: desborde pasajero (${culpable})`)}`);
