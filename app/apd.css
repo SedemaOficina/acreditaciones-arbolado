@@ -1528,6 +1528,6 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 /* Las tres columnas de Revisar y del cotejo terminan a la misma altura (Liber, 15/12/2026): la de pasos y la de la decisión
    llegan hasta el borde de abajo del visor */
 @media (min-width: 1280px) {
-  .area-revisar > .barra-fija, .area-cotejo > .barra-fija, .area-revisar #formulario, .area-cotejo #formulario { align-self: stretch; }
+  .area-revisar > .barra-fija, .area-cotejo > .barra-fija, .area-revisar #formulario, .area-cotejo #formulario { min-block-size: calc(100dvh - var(--alto-franja) - var(--e-6)); }
 }
 
