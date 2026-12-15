@@ -7821,7 +7821,12 @@ async function recorridoTramite(navegador, ancho, alto) {
             .map((e) => [e, Math.max(e.getBoundingClientRect().right, e.getBoundingClientRect().left + e.scrollWidth)])
             .sort((a, b) => b[1] - a[1]).slice(0, 4)
             .map(([e, r]) => `${nombre(e)} ${Math.round(r)}px ${getComputedStyle(e).position} «${(e.textContent || '').trim().slice(0, 30)}»`);
-          return `scrollWidth ${d.scrollWidth}, innerWidth ${window.innerWidth}, clientWidth ${d.clientWidth}, body ${document.body.scrollWidth}; ${mas.join(' | ')}`;
+          // Las hojas que se salen (sin hijos que también se salgan), sin lo que es sólo para el lector
+          const W = window.innerWidth + 1;
+          const sale = (e) => e.getBoundingClientRect().right > W && e.checkVisibility() && !e.closest('.solo-lector');
+          const hojas = [...document.querySelectorAll('body *')].filter((e) => sale(e) && ![...e.children].some(sale)).slice(0, 5)
+            .map((e) => `${nombre(e)} ${Math.round(e.getBoundingClientRect().left)}–${Math.round(e.getBoundingClientRect().right)} ${getComputedStyle(e).position} ${getComputedStyle(e).whiteSpace} «${(e.textContent || '').trim().slice(0, 40)}»`);
+          return `scrollWidth ${d.scrollWidth}, innerWidth ${window.innerWidth}, clientWidth ${d.clientWidth}, body ${document.body.scrollWidth}; hojas: ${hojas.join(' | ') || 'ninguna'}; ${mas.join(' | ')}`;
         });
         await pg.waitForTimeout(800);
         desborde = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
