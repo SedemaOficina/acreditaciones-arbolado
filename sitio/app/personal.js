@@ -271,6 +271,8 @@
   /* ¿Ese perfil asigna la persona instructora y confirma grupos? (parámetro perfiles_asignan_instructor) */
   const asignaInstructor = (datos, perfil) => APD.perfilesAsignan(datos).includes(perfil);
   /* La dirección de la ficha de un grupo con el perfil de la prueba (el de revisión y cotejo no la lleva) */
+  /* Una dirección del personal con el perfil de la prueba (el de revisión y cotejo no lo lleva) */
+  const conPerfil = (href, perfil) => (!perfil || perfil === 'revision_cotejo' || /[?&]perfil=/.test(href) ? href : `${href}${href.includes('?') ? '&' : '?'}perfil=${perfil}`);
   const fichaGrupo = (folio, perfil) => `grupo.html?folio=${encodeURIComponent(folio)}${perfil && perfil !== 'revision_cotejo' ? `&perfil=${perfil}` : ''}`;
   /* El nombre de una cuenta del personal (las ficticias de la prueba); si no es de ellas, la cuenta tal cual */
   const nombreDeCuenta = (u) => ([REVISORA, DIRECTORA, DIRECTIVO, CAPACITACION].find((x) => x.usuario === u) || {}).nombre || nombreInstructor(u);
@@ -681,9 +683,9 @@
       revision: [enviadas.length, `por revisar${atrasadas ? `, ${APD.plural(atrasadas, 'atrasada', 'atrasadas')}` : ''}`, atrasadas > 0,
         atrasadas ? APD.plural(atrasadas, 'atrasada', 'atrasadas') : ''],
       citas: [porAtender, 'por atender hoy', false],
-      grupos: [enEsperaTotal, 'en espera de grupo', false],
-      // El directivo ve los grupos sólo para consultar: sin globito
-      capacitacion: perfil === 'directivo' ? [0] : [porConfirmar, 'por asignar o confirmar', false]
+      // «Grupos», uno solo para todos (16/12/2026): Capacitación cuenta los grupos por asignar o confirmar; quien arma los
+      // grupos, las personas en espera; el directivo, sólo consulta: sin globito
+      grupos: perfil === 'directivo' ? [0] : perfil === 'capacitacion' ? [porConfirmar, 'por asignar o confirmar', false] : [enEsperaTotal, 'en espera de grupo', false]
     };
   }
   function pintaPendientesMenu(contenedor, perfil) {
@@ -753,12 +755,13 @@
       // Instructor(a): sólo sus grupos; sin «Acreditaciones» (decisión de Liber del 15/12/2026)
       ? [seccion('asistencia.html', 'asistencia', 'Asistencia'), seccion('aplicar.html', 'aplicar', 'Aplicación de examen')]
       // Directivo (P201, 26/10/2026): «Acreditaciones», que es su inicio, y, para consultar (respuesta de Liber del
-      // 26/10/2026), «Consulta de trámites» y los grupos (en la página de Capacitación, sólo de lectura)
+      // 26/10/2026), «Consulta de trámites» y «Grupos», sólo de lectura. Una sola entrada «Grupos» para todos los perfiles
+      // (decisión de Liber del 16/12/2026): antes el directivo y Capacitación entraban a «Grupos por confirmar»
       : perfil === 'directivo' ? [acreditaciones, seccion('ventanilla.html?perfil=directivo', 'ventanilla', 'Consulta de trámites'),
-        seccion('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos por confirmar'), seccion('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
+        seccion('grupos.html?perfil=directivo', 'grupos', 'Grupos'), seccion('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
       : perfil === 'capacitacion'
         // Material de estudio: lo suben Capacitación y administración (perfiles_material; decisión de Liber del 14/12/2026)
-        ? [seccion('capacitacion.html', 'capacitacion', 'Grupos por confirmar'), seccion('material-personal.html', 'material', 'Material de estudio'),
+        ? [seccion('grupos.html?perfil=capacitacion', 'grupos', 'Grupos'), seccion('material-personal.html', 'material', 'Material de estudio'),
           seccion('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
         // Facturación (decisión D5 de Liber, 13/12/2026): sólo su bandeja
         : perfil === 'facturacion' ? [seccion('facturacion.html', 'facturacion', 'Facturación')]
@@ -769,8 +772,8 @@
             // Administración: además asigna instructor y confirma grupos (perfiles_asignan_instructor) y lleva «Configuración»
             // (bloque 3, 13/12/2026); revisión y cotejo no ve ninguna de las dos (revisión del menú, 14/12/2026). En la columna
             // lateral los nombres ya van completos (en la cabecera se acortaban para caber)
-            .concat(perfil === 'administracion' ? [seccion('capacitacion.html', 'capacitacion', 'Grupos por confirmar'),
-              seccion('material-personal.html', 'material', 'Material de estudio'),
+            // «Grupos» es uno solo: ahí también asigna instructor y confirma (decisión de Liber del 16/12/2026)
+            .concat(perfil === 'administracion' ? [seccion('material-personal.html', 'material', 'Material de estudio'),
               // También carga facturas: la administración puede hacerlo todo (decisión de Liber del 15/12/2026)
               seccion('facturacion.html', 'facturacion', 'Facturación'), seccion('configuracion.html', 'configuracion', 'Configuración'),
               // Catálogos de empresas y carreras (decisión de Liber del 15/12/2026): sólo la administración los depura
@@ -979,7 +982,7 @@
 
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita,
-    iconoMenu, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
+    iconoMenu, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral };
 }(window));
