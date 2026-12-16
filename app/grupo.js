@@ -126,14 +126,14 @@
     { href: location.pathname.split('/').pop() + location.search, texto: 'Ver el grupo como está ahora' }, 'conflicto');
 
   APD.cargar().then((datos) => {
-    P.pintaSesion($('[data-sesion-personal]'), ['capacitacion', 'directivo'].includes(perfil) ? 'capacitacion' : 'grupos', perfil);
+    // Una sola entrada «Grupos» para todos los perfiles (decisión de Liber del 16/12/2026): todos regresan a grupos.html con
+    // su perfil (antes Capacitación y el directivo regresaban a capacitacion.html, «Grupos por confirmar»)
+    P.pintaSesion($('[data-sesion-personal]'), 'grupos', perfil);
     // ¿Asigna la persona instructora y confirma grupos? (capacitación y administración, parámetro perfiles_asignan_instructor)
     const asigna = P.asignaInstructor(datos, perfil);
-    // Capacitación regresa a su inicio, «Grupos por confirmar»
-    if (perfil === 'capacitacion') { const atras = $('.btn-atras'); atras.href = 'capacitacion.html'; atras.lastChild.textContent = 'Grupos por confirmar'; }
-    // El directivo consulta los grupos sin cambiarlos (respuesta de Liber del 26/10/2026): regresa a su lista de grupos
+    $('.btn-atras').href = P.conPerfil('grupos.html', perfil);
+    // El directivo consulta los grupos sin cambiarlos (respuesta de Liber del 26/10/2026)
     const soloLectura = P.gruposSoloLectura(datos, perfil);
-    if (soloLectura) { const atras = $('.btn-atras'); atras.href = `capacitacion.html?perfil=${perfil}`; atras.lastChild.textContent = 'Grupos'; }
     const g0 = datos.grupo.find((g) => g.folio === params.get('folio'));
     if (!g0) {
       $('[data-bajada]').textContent = 'No se encontró el grupo. Vuelva a «Grupos».';
@@ -254,7 +254,7 @@
       const org = propia ? x.integracion.replace('De una organización · ', '') : '';
       const espera = P.enEspera(datos, g.tipo_acreditacion, g.modalidad).filter((y) => !propia || y.s.organizacion_id === g.organizacion_id).length;
       // El paso 3 («Quiénes van») del paso a paso de «Grupos», con este grupo (decisión del 24/10/2026, opción B1)
-      if (espera) acciones.push(el('a', { class: 'btn btn-secundario', href: `grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=3`,
+      if (espera) acciones.push(el('a', { class: 'btn btn-secundario', href: P.conPerfil(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=3`, perfil),
         texto: propia ? `Agregar personas de ${org} (${espera} en espera)` : `Agregar personas de la espera (${espera} en espera)` }));
       else acciones.push(el('p', { class: 'texto-gris', texto: propia ? `Nadie de ${org} espera grupo en este curso por ahora.` : 'Nadie espera grupo en este curso por ahora.' }));
     } else if (abierto && x.n >= g.cupo_maximo) {
@@ -265,7 +265,7 @@
     }
     // La semana en el calendario de «Grupos» (paso 2 del paso a paso, con este grupo; decisión del 24/10/2026)
     if (g.estado === 'en_integracion' && armaGrupos) {
-      acciones.push(el('a', { class: 'btn btn-secundario', href: `grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=2`, texto: g.fecha_inicio ? 'Cambiar la semana en el calendario' : 'Elegir la semana en el calendario' }));
+      acciones.push(el('a', { class: 'btn btn-secundario', href: P.conPerfil(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=2`, perfil), texto: g.fecha_inicio ? 'Cambiar la semana' : 'Elegir la semana' }));
     }
     // La captura de la asistencia y el examen no son del directivo: el concentrado de asistencia ya está en la ficha
     if (g.estado === 'en_curso' && !soloLectura) {
