@@ -537,6 +537,16 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-16 | **Los globitos de lo pendiente del menú del personal van en ámbar de pendiente** (fondo y borde `--pend-bg`, número `--pend-txt`), también en la columna plegada, donde la insignia lleva borde `--pend` de 2 px para que su forma se distinga (con el borde blanco quedaba en 1.11:1); con algo atrasado, ámbar fuerte (`--pend`) con el número en blanco, en lugar de guinda: el guinda queda para la sección actual | Liber Saltijeral (bloque 2 de la migración de la barra lateral) |
 | 2026-12-16 | **«N atrasadas» a la vista bajo «Revisión documental»**, en ámbar fuerte y letra chica en negritas, cuando hay solicitudes atrasadas; el lector de pantalla no lo repite (ya lo oye en el globito) y el tooltip sigue diciendo sólo el nombre de la sección | Liber Saltijeral (bloque 2 de la migración de la barra lateral) |
 
+## Decisiones del 2026-12-16 («Grupos» en un solo lugar)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-16 | **Una sola entrada «Grupos» para todos los perfiles** (`grupos.html`): Atención de trámites arma los grupos, Capacitación asigna a la persona instructora y confirma, la administración hace las dos cosas y el directivo consulta. Se quita «Grupos por confirmar» del menú (deja sin efecto ese nombre, del bloque 1 de la barra lateral del mismo día); `capacitacion.html` sólo lleva a «Grupos» con el mismo perfil. El globito de «Grupos» cuenta, para Capacitación, los grupos por asignar o confirmar; para quien arma, las personas en espera | Liber Saltijeral (ficha 1, opción recomendada) |
+| 2026-12-16 | **Cada grupo sale una sola vez, en la tabla de «Todos los grupos», con un solo botón «Lo que sigue»** según el perfil, en el orden del trámite: «Elegir la semana» o «Agregar personas» (quien arma), «Asignar instructor» (Capacitación, con semana) y «Confirmar» (Capacitación, sin nada pendiente); si no le toca nada, «Ver» y quién sigue. Las tarjetas por curso sólo cuentan personas (listas, esperan factura, espera más larga). Se quitan «Nuevo grupo de este curso» y la lista de grupos de cada tarjeta: un grupo nuevo, sólo con «Nuevo grupo» | Liber Saltijeral (ficha 2, opción recomendada) |
+| 2026-12-16 | **«Agregar personas» y «Cambiar la semana» de un grupo que ya existe, en pantalla corta:** sólo la lista (con las que más esperan ya propuestas) y «Guardar», o sólo el calendario y «Guardar la semana»; sin la barra de cuatro pasos ni el panel «Grupo en preparación». Se quita «Armar un grupo nuevo en su lugar» (y la dirección `?fijo=1`) | Liber Saltijeral (ficha 3, opción recomendada) |
+| 2026-12-16 | **Se quita «Completar con las N que más esperan»:** agregaba con un clic sin enseñar a quién; «Agregar personas» ya las propone marcadas | Liber Saltijeral (ficha 4, opción recomendada) |
+| 2026-12-16 | **Al llenar un grupo, primero el que está más cerca del mínimo:** el aviso del paso 1 de «Nuevo grupo» los ordena así | Propuesta del análisis, aprobada con la maqueta («sí, así me gusta») |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
