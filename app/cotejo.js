@@ -663,7 +663,7 @@
       FormKit.pasos.ir(destino);
     }, true);
 
-    /* «No se presentó» (pedido de Liber del 16/12/2026, maqueta): marca la inasistencia y lleva a «Resultado»; al regresar
+    /* «No se presentó» (pedido de Liber del 16/12/2026): marca la inasistencia y lleva a «Resultado»; al regresar
        con «Atrás», la persona vuelve a contar como presente */
     const noVino = $('[data-no-se-presento]', form);
     if (noVino) {
