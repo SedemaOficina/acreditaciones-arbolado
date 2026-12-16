@@ -669,7 +669,7 @@
   const guardaMenu = (cambio) => { try { global.localStorage.setItem(CLAVE_MENU, JSON.stringify({ ...leeMenu(), ...cambio })); } catch (e) { /* sin almacenamiento */ } };
 
   /* Lo pendiente de cada sección, para el globito: sólo donde hay trabajo que atender, con las mismas cuentas que los
-     indicadores de «Revisión documental» y «Asignación de grupos». [número, texto para el lector, urgente] */
+     indicadores de «Revisión documental» y «Grupos por confirmar». [número, texto para el lector, urgente] */
   function pendientesMenu(datos, perfil) {
     const hoy = APD.hoy(datos);
     const enviadas = porRevisar(datos);
@@ -749,21 +749,21 @@
       // Directivo (P201, 26/10/2026): «Acreditaciones», que es su inicio, y, para consultar (respuesta de Liber del
       // 26/10/2026), «Consulta de trámites» y los grupos (en la página de Capacitación, sólo de lectura)
       : perfil === 'directivo' ? [acreditaciones, seccion('ventanilla.html?perfil=directivo', 'ventanilla', 'Consulta de trámites'),
-        seccion('capacitacion.html?perfil=directivo', 'capacitacion', 'Asignación de grupos'), seccion('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
+        seccion('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos por confirmar'), seccion('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
       : perfil === 'capacitacion'
         // Material de estudio: lo suben Capacitación y administración (perfiles_material; decisión de Liber del 14/12/2026)
-        ? [seccion('capacitacion.html', 'capacitacion', 'Asignación de grupos'), seccion('material-personal.html', 'material', 'Material de estudio'),
+        ? [seccion('capacitacion.html', 'capacitacion', 'Grupos por confirmar'), seccion('material-personal.html', 'material', 'Material de estudio'),
           seccion('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
         // Facturación (decisión D5 de Liber, 13/12/2026): sólo su bandeja
         : perfil === 'facturacion' ? [seccion('facturacion.html', 'facturacion', 'Facturación')]
-          : [seccion('revision.html', 'revision', 'Revisión documental'), seccion('citas.html', 'citas', 'Citas de cotejo'), seccion('grupos.html', 'grupos', 'Grupos'),
+          : [seccion('revision.html', 'revision', 'Revisión documental'), seccion('citas.html', 'citas', 'Cotejo documental'), seccion('grupos.html', 'grupos', 'Grupos'),
             acreditaciones,
             // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
             seccion('ventanilla.html', 'ventanilla', 'Consulta de trámites')]
             // Administración: además asigna instructor y confirma grupos (perfiles_asignan_instructor) y lleva «Configuración»
             // (bloque 3, 13/12/2026); revisión y cotejo no ve ninguna de las dos (revisión del menú, 14/12/2026). En la columna
             // lateral los nombres ya van completos (en la cabecera se acortaban para caber)
-            .concat(perfil === 'administracion' ? [seccion('capacitacion.html', 'capacitacion', 'Asignación de grupos'),
+            .concat(perfil === 'administracion' ? [seccion('capacitacion.html', 'capacitacion', 'Grupos por confirmar'),
               seccion('material-personal.html', 'material', 'Material de estudio'),
               // También carga facturas: la administración puede hacerlo todo (decisión de Liber del 15/12/2026)
               seccion('facturacion.html', 'facturacion', 'Facturación'), seccion('configuracion.html', 'configuracion', 'Configuración'),
