@@ -1,7 +1,7 @@
 """INVENTARIO DE TEXTOS PARA REVISIÓN (2026-10-15, Liber)
 
 Junta en una sola hoja todo texto que ve la persona solicitante (y, desde el 24/10/2026, el paso a paso de «Grupos» del
-personal; desde el 25/10/2026, también «Asignación de grupos», de Capacitación), con la pantalla, la sección, el tipo, la condición
+personal; desde el 25/10/2026, también «Grupos por confirmar», de Capacitación), con la pantalla, la sección, el tipo, la condición
 en que aparece y dónde se cambia:
   · docs/textos/estaticos.json (lo saca herramientas/inventario-textos.mjs de las páginas, sin ejecutar scripts);
   · los textos que pintan los scripts del sitio según el perfil, el estado o la respuesta (lista curada abajo);

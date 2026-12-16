@@ -21,7 +21,7 @@ const PAGINAS = [
   // «Grupos» paso a paso, del personal (decisión del 24/10/2026: sustituye al planeador y a «Programar un curso»)
   ['grupos.html', 'Grupos (personal)'],
   // Inicio del área de Instructores y Capacitación (ajustes del equipo, 25/10/2026)
-  ['capacitacion.html', 'Asignación de grupos (personal)'],
+  ['capacitacion.html', 'Grupos por confirmar (personal)'],
   // Consulta general del personal (sin registro asistido, decisión de Liber del 26/10/2026)
   ['ventanilla.html', 'Consulta de trámites (personal)']
 ];

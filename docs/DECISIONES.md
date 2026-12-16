@@ -525,7 +525,7 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 
 | Fecha | Decisión | Quién |
 |---|---|---|
-| 2026-12-16 | **Nombres del menú del personal, como sustantivos:** «Aplicación de examen» (antes «Aplicar el examen»), «Consulta de trámites» («Consultar un trámite»), «Citas de cotejo» («Citas de cotejo documental») y «Asignación de grupos» («Grupos por asignar y confirmar»; también la sección de grupos del directivo, que decía «Grupos»). Las pantallas a las que llevan se llaman igual (título de la pestaña y título visible). Las claves internas no cambian | Liber Saltijeral (bloque 1 de la migración de la barra lateral) |
+| 2026-12-16 | **Nombres del menú del personal, como sustantivos:** «Aplicación de examen» (antes «Aplicar el examen»), «Consulta de trámites» («Consultar un trámite»), «Cotejo documental» («Citas de cotejo documental»: respeta la decisión del 15/12, dos palabras, sustantivo primero y en par con «Revisión documental») y «Grupos por confirmar» («Grupos por asignar y confirmar»; también la sección de grupos del directivo, que decía «Grupos»: nombra el estado, no la acción, y sirve a Capacitación, que asigna y confirma, y al directivo, que consulta). Las pantallas a las que llevan se llaman igual (título de la pestaña y título visible). Las claves internas no cambian | Liber Saltijeral (bloque 1 de la migración de la barra lateral) |
 | 2026-12-16 | **«Cerrar sesión» en lugar de «Salir»** en la cuenta del menú del personal y en «Mi perfil»; texto e icono en el color de las secciones (texto y gris), ya no en guinda | Liber Saltijeral (bloque 1 de la migración de la barra lateral) |
 
 ## Lineamientos

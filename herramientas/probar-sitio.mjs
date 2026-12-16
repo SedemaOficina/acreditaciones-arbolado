@@ -5340,7 +5340,7 @@ async function focoAccesibilidad(navegador) {
       const otros = [...document.querySelectorAll('.menu-enlace:not([aria-current])')];
       return { actual: actual.querySelector('.menu-nombre').textContent, rasgo: rasgo(actual), otros: [...new Set(otros.map(rasgo))] };
     });
-    comprueba(r.actual === 'Citas de cotejo' && r.otros.length > 0 && !r.otros.includes(r.rasgo), `B4-05: «${r.actual}» lleva aria-current y un rasgo que no es color (${r.rasgo} frente a ${r.otros.join(' | ')})`);
+    comprueba(r.actual === 'Cotejo documental' && r.otros.length > 0 && !r.otros.includes(r.rasgo), `B4-05: «${r.actual}» lleva aria-current y un rasgo que no es color (${r.rasgo} frente a ${r.otros.join(' | ')})`);
     await c.close();
   }
 
@@ -8382,7 +8382,7 @@ async function ajustes25(navegador) {
     await pg.waitForSelector('[data-por-confirmar] tbody tr');
     comprueba(opciones.includes('personal-capacitacion') && /Perfil: coordinador\(a\) de capacitación/.test(await texto(pg, '[data-sesion-personal]'))
       && (await pg.getAttribute('[data-sesion-personal] a[href="capacitacion.html"]', 'aria-current')) === 'page',
-      t('menú de pruebas: «Capacitación» entra a su inicio, «Asignación de grupos», con el perfil capacitación'));
+      t('menú de pruebas: «Capacitación» entra a su inicio, «Grupos por confirmar», con el perfil capacitación'));
     // Del más próximo al más lejano: se agregan dos grupos por confirmar con semana (el 16/11 y el 02/11)
     await pg.evaluate(() => APD.cargar().then(async (d) => {
       for (const inicio of ['2027-01-11', '2026-12-28']) {
@@ -8416,7 +8416,7 @@ async function ajustes25(navegador) {
     await pg.waitForSelector('#confirmar:not([hidden])');
     const ops = await pg.$$eval('#instructor option', (l) => l.filter((o) => o.value).map((o) => [o.value, o.disabled]));
     comprueba((await texto(pg, '#confirmar [data-accion="enviar"]')) === 'Asignar y confirmar el grupo' && await pg.isVisible('[data-asignar="solo"]') && ops.every(([, dis]) => !dis)
-      && /Asignación de grupos/.test(await texto(pg, '.btn-atras')),
+      && /Grupos por confirmar/.test(await texto(pg, '.btn-atras')),
       t('ficha (Capacitación): con su semana y el mínimo, «Asignar y confirmar el grupo» y «Sólo asignar, sin confirmar»; las dos personas instructoras libres esas fechas'));
     await sinDesborde(pg, t('ficha del grupo de Capacitación a 1280 px'));
     await conAxe(pg, 'ficha del grupo de Capacitación a 1280 px');
@@ -8617,10 +8617,10 @@ async function perfilDirectivo(navegador) {
       const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [(a.querySelector('.menu-nombre') || a).textContent.trim(), a.getAttribute('aria-current')]));
       // En teléfono las secciones están tras el botón «Menú» (menú lateral, 14/12/2026)
       if (ancho < 1024) await page.click('.menu-abrir');
-      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consulta de trámites', null], ['Asignación de grupos', null], ['Acreditaciones', 'page'], ['Configuración', null]])
+      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consulta de trámites', null], ['Grupos por confirmar', null], ['Acreditaciones', 'page'], ['Configuración', null]])
         && /Rosa Ejemplo Directiva/.test(await texto26(page, '[data-sesion-personal]')) && /Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]'))
         && await page.isVisible('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]') && await page.isVisible('[data-sesion-personal] a[href="capacitacion.html?perfil=directivo"]'),
-        t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consulta de trámites», «Asignación de grupos», «Configuración» (consulta) y «Cerrar sesión», a la vista`));
+        t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consulta de trámites», «Grupos por confirmar», «Configuración» (consulta) y «Cerrar sesión», a la vista`));
       comprueba(await page.isHidden('[data-reposiciones]') && await page.isVisible('[data-acreditaciones-tabla]'), t(`${donde}: ve la lista de acreditaciones y no la cola de reposiciones`));
       await revisaAxe(page, `${donde}, «Acreditaciones»`);
       await sinDesborde(page, t(`${donde}, «Acreditaciones»`));
@@ -10706,11 +10706,11 @@ async function catalogosPantalla(navegador) {
 const MENU_ESPERADO = {
   // Menú lateral por categorías (decisión de Liber del 14/12/2026): Trámites, Capacitación, Acreditaciones, Facturación y
   // Administración, con los nombres completos
-  revision_cotejo: ['revision.html', ['Revisión documental', 'Citas de cotejo', 'Consulta de trámites', 'Grupos', 'Acreditaciones']],
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Citas de cotejo', 'Consulta de trámites', 'Grupos', 'Asignación de grupos', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos']],
-  capacitacion: ['capacitacion.html', ['Asignación de grupos', 'Material de estudio', 'Configuración']],
+  revision_cotejo: ['revision.html', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Acreditaciones']],
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Grupos por confirmar', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos']],
+  capacitacion: ['capacitacion.html', ['Grupos por confirmar', 'Material de estudio', 'Configuración']],
   instructor: ['asistencia.html', ['Asistencia', 'Aplicación de examen']],
-  directivo: ['acreditaciones.html?perfil=directivo', ['Consulta de trámites', 'Asignación de grupos', 'Acreditaciones', 'Configuración']],
+  directivo: ['acreditaciones.html?perfil=directivo', ['Consulta de trámites', 'Grupos por confirmar', 'Acreditaciones', 'Configuración']],
   facturacion: ['facturacion.html', ['Facturación']]
 };
 /* Menú lateral del personal (decisiones de Liber del 14/12/2026; SOLO=menu): en computadora, columna a la izquierda del
