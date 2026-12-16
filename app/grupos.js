@@ -158,14 +158,6 @@
           : `Sólo se ofrece el curso de ese trámite. La persona que lo pidió, ${nombre}, ya no está en espera de curso.`);
       $('.aviso-texto', modo).append(el('p', {}, [el('a', { href: 'grupos.html', texto: 'Ver los cuatro cursos' })]));
     }
-    /* ----- Un grupo nuevo en lugar de otro (?curso=X&fijo=1), coherencia de contexto del 13/12/2026 -----
-       «Armar un grupo nuevo en su lugar» es del mismo curso que el grupo de donde se viene: sólo se ofrece ése, como con el
-       trámite de una persona. «Ver los cuatro cursos» regresa a la pantalla de siempre. */
-    const claveFija = !pedido && !sTramite && params.get('fijo') === '1' && P.deClave(params.get('curso')) ? params.get('curso') : null;
-    if (claveFija) {
-      APD.pintaAviso(modo, 'info', `Grupo nuevo · ${APD.cursoLargo(...P.deClave(claveFija))}`, 'Sólo se ofrece el curso del grupo de donde viene.');
-      $('.aviso-texto', modo).append(el('p', {}, [el('a', { href: 'grupos.html', texto: 'Ver los cuatro cursos' })]));
-    }
 
     /* ----- Estado del paso a paso (lo que guarda la dirección) ----- */
     const form = $('#armar');
@@ -249,7 +241,7 @@
       // El curso de un grupo que ya existe no cambia
       // (revelado progresivo, 11/12/2026: los otros cursos no se muestran, en lugar de verse deshabilitados)
       // Lo mismo con el trámite de una persona: sólo su curso (reporte de Liber del 13/12/2026)
-      if (gExistente || claveTramite || claveFija) r.closest('label').hidden = r.value !== clave;
+      if (gExistente || claveTramite) r.closest('label').hidden = r.value !== clave;
     }
     form.addEventListener('change', (e) => {
       if (e.target.name !== 'curso' || e.target.value === clave) return;
@@ -805,7 +797,6 @@
       if (gExistente) q.set('grupo', gExistente.folio);
       else if (sTramite) q.set('tramite', sTramite.folio);
       else if (clave) q.set('curso', clave);
-      if (claveFija) q.set('fijo', '1');
       if (clave && mes) q.set('mes', mes);
       if (clave && inicio) q.set('semana', inicio);
       q.set('paso', String(paso));
@@ -873,7 +864,9 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         const i = FormKit.pasos.actual();
-        const f = impide(i);
+        // «Guardar la semana» sin semana elegida no guarda nada: se pide (un grupo sin semana puede seguir así sólo al
+        // agregar personas)
+        const f = corto === 'semana' && !inicio ? { campo: 'fecha_inicio', mensaje: 'Elija una semana libre en el calendario: toque «Libre» en la semana que quiere.' } : impide(i);
         if (f) { muestraImpide(i, f); return; }
         // Cambiar la semana no agrega a nadie: las propuestas del paso 3 no se guardan
         if (corto === 'semana') for (const x of filas) x.k.checked = false;
