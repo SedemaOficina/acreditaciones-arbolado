@@ -64,13 +64,13 @@
     <div class="agenda-dia">
       <h3 class="agenda-fecha"><span data-dia></span> <span class="agenda-cuando" data-cuando hidden></span></h3>
       <div class="agenda-flechas" data-flechas>
-        <button type="button" class="btn btn-secundario" data-ir="-1"><svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Día anterior</button>
-        <button type="button" class="btn btn-secundario" data-ir="1">Día siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button>
+        <button type="button" class="btn btn-secundario btn-chico" data-ir="-1"><svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Día anterior</button>
+        <button type="button" class="btn btn-secundario btn-chico" data-ir="1">Día siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button>
         <!-- «Hoy» (maqueta del 16/12/2026): regresa al día actual desde cualquier otro; inactivo si ya se ve hoy. -->
-        <button type="button" class="btn btn-secundario" data-hoy>Hoy</button>
+        <button type="button" class="btn btn-secundario btn-chico" data-hoy>Hoy</button>
         <!-- Ir a una fecha (pedido de Liber del 14/12/2026): el calendario del navegador; las flechas siguen yendo al día con
              citas anterior o siguiente. autocomplete off: navegación de la vista. -->
-        <span class="agenda-ir"><button type="button" class="btn btn-secundario" data-ir-fecha><svg class="icono icono-sm" aria-hidden="true"><use href="#i-fecha"></use></svg>Ir a una fecha</button><input class="control-calendario-nativo" type="date" id="ir-dia" tabindex="-1" aria-hidden="true" autocomplete="off"></span>
+        <span class="agenda-ir"><button type="button" class="btn btn-secundario btn-chico" data-ir-fecha><svg class="icono icono-sm" aria-hidden="true"><use href="#i-fecha"></use></svg>Ir a una fecha</button><input class="control-calendario-nativo" type="date" id="ir-dia" tabindex="-1" aria-hidden="true" autocomplete="off"></span>
       </div>
     </div>
     <!-- El día y su cuenta se anuncian una vez por acción desde app/citas.js (auditoría 2026-10-20, RI-04): no son regiones vivas -->
