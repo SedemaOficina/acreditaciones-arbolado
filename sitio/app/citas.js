@@ -245,8 +245,7 @@
       const nombre = d === hoy ? 'Hoy' : DIA_CORTO[f.getUTCDay()];
       const b = el('button', { type: 'button', class: `agenda-semana-dia${n ? '' : ' agenda-semana-vacio'}`, 'data-ir-dia': d,
         'aria-label': `${d === hoy ? 'Hoy, ' : ''}${APD.fechaLarga(d)}: ${n === 0 ? 'sin citas por atender' : n === 1 ? '1 cita por atender' : `${n} citas por atender`}` }, [
-        el('span', { class: 'agenda-semana-nombre', texto: nombre }),
-        el('span', { class: 'agenda-semana-fecha', texto: `${f.getUTCDate()} ${MES_CORTO[f.getUTCMonth()]}` }),
+        el('span', { class: 'agenda-semana-nombre', texto: `${nombre} ${f.getUTCDate()} ${MES_CORTO[f.getUTCMonth()]}` }),
         el('span', { class: 'agenda-semana-n', texto: n === 0 ? 'Sin citas' : n === 1 ? '1 cita' : `${n} citas` })
       ]);
       b.addEventListener('click', () => { document.getElementById('buscar').value = ''; dia = d; pinta('dia'); });
