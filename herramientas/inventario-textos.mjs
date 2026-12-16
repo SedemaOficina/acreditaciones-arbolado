@@ -21,9 +21,9 @@ const PAGINAS = [
   // «Grupos» paso a paso, del personal (decisión del 24/10/2026: sustituye al planeador y a «Programar un curso»)
   ['grupos.html', 'Grupos (personal)'],
   // Inicio del área de Instructores y Capacitación (ajustes del equipo, 25/10/2026)
-  ['capacitacion.html', 'Grupos por asignar y confirmar (personal)'],
+  ['capacitacion.html', 'Asignación de grupos (personal)'],
   // Consulta general del personal (sin registro asistido, decisión de Liber del 26/10/2026)
-  ['ventanilla.html', 'Consultar un trámite (personal)']
+  ['ventanilla.html', 'Consulta de trámites (personal)']
 ];
 // Bloques que sólo aparecen en ciertos casos (atributo → condición en palabras)
 const OCULTOS = {
@@ -41,7 +41,7 @@ const OCULTOS = {
   'data-foto-cambio': 'Mientras la fotografía no está confirmada',
   'data-recordatorio': 'Después de elegir la acreditación (recordatorio arriba de cada paso)',
   'data-camara': 'En teléfono o equipo con cámara',
-  // «Consultar un trámite» (personal)
+  // «Consulta de trámites» (personal)
   'data-ficha': 'Al abrir el trámite de una persona'
 };
 

@@ -13,7 +13,7 @@
   form.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); }, true);
   FormKit.iniciar(form, {});
   /* Acomodo de escritorio (decisión de Liber del 25/10/2026, DIAGNOSTICO 4.3): indicadores arriba y paginación de 25 en
-     25. Sin pestañas desde el 15/12/2026: «Consultar un trámite» está en el menú lateral (pedido de Liber) */
+     25. Sin pestañas desde el 15/12/2026: «Consulta de trámites» está en el menú lateral (pedido de Liber) */
   const nav = $('[data-paginacion]');
   const POR_PAGINA = 25;
   let pagina = 1;

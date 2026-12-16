@@ -199,7 +199,7 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .menu-pruebas-mas summary { display: flex; align-items: center; min-height: var(--objetivo-min); color: var(--azul); font-weight: var(--peso-medio); cursor: pointer; }
 .menu-pruebas-mas-int { display: grid; gap: var(--e-4); padding-block: var(--e-2); }
 
-/* «Consultar un trámite» (ventanilla.html): las fichas de las personas y de sus trámites, una debajo de otra */
+/* «Consulta de trámites» (ventanilla.html): las fichas de las personas y de sus trámites, una debajo de otra */
 .lista-fichas { display: grid; gap: var(--e-3); margin-block: var(--e-4); }
 
 /* ---------- Estados ---------- */
@@ -288,7 +288,7 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .menu-cifra { flex: none; min-inline-size: var(--e-6); padding: 0 var(--e-2); border: var(--b-1) solid var(--linea); border-radius: var(--r-pill); background: var(--fondo); color: var(--texto); font-size: var(--t-xs); font-weight: var(--peso-fuerte); line-height: var(--e-5); text-align: center; }
 .menu-cifra-urgente { border-color: var(--guinda); background: var(--guinda); color: var(--blanco); }
 .menu-plegar { display: none; }
-/* Un perfil con una sola sección (facturación): nombre, su sección y «Salir» en un renglón, sin columna */
+/* Un perfil con una sola sección (facturación): nombre, su sección y «Cerrar sesión» en un renglón, sin columna */
 .menu-simple .menu-cabeza { flex-wrap: wrap; }
 .menu-simple .menu-secciones { padding: 0; }
 .menu-simple .menu-lista { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-2); }
@@ -964,7 +964,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .marco-personal[data-menu="encima"] { grid-template-columns: var(--ancho-menu-plegado) minmax(0, 1fr); }
   .marco-personal[data-menu="encima"] > .menu-personal { position: sticky; z-index: var(--z-barra); inline-size: var(--ancho-menu); box-shadow: var(--sombra-lista); }
   /* El botón «Menú de pruebas» va abajo a la izquierda (más abajo): la columna le reserva ese lugar al final, para que no
-     tape «Salir» ni la última sección. La barra del recorrido, fuera de la columna. */
+     tape «Cerrar sesión» ni la última sección. La barra del recorrido, fuera de la columna. */
   .modo-pruebas .menu-personal:not(.menu-simple) { padding-block-end: calc(var(--objetivo-min) + 2 * var(--e-3)); }
   body:has(.marco-personal[data-menu="abierto"]) .recorrido-fijo { left: calc(var(--ancho-menu) + var(--e-3)); }
   body:has(.marco-personal[data-menu="plegado"]) .recorrido-fijo { left: calc(var(--ancho-menu-plegado) + var(--e-3)); }
@@ -1409,7 +1409,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .correccion-sin-perfil section[data-paso][data-titulo="Documentos"] [data-accion="atras"] { display: none !important; }
 
 /* Cuenta de quien entró, al final del menú del personal (pedidos de Liber del 15/12/2026): el icono de usuario abre «Mi
-   perfil» (con tooltip), junto al nombre y el perfil; debajo, «Salir». En teléfono, al final del menú desplegado. */
+   perfil» (con tooltip), junto al nombre y el perfil; debajo, «Cerrar sesión». En teléfono, al final del menú desplegado. */
 .menu-pie-cuenta { padding: var(--e-3) var(--e-pagina) var(--e-4); border-block-start: var(--b-1) solid var(--linea); }
 .menu-personal:not(.menu-simple):not([data-abierto="true"]) .menu-pie-cuenta { display: none; }
 .menu-cuenta { display: flex; align-items: center; gap: var(--e-3); min-inline-size: 0; }
@@ -1427,11 +1427,12 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
 .menu-tip[data-lado="derecha"]::before { inset-inline-end: 100%; inset-block-start: 50%; margin-block-start: calc(-1 * var(--e-1)); border-inline-end-color: var(--texto); }
 .menu-tip[data-lado="arriba"]::before { inset-block-start: 100%; inset-inline-start: var(--e-4); border-block-start-color: var(--texto); }
 .menu-tip[hidden] { display: none; }
-/* «Salir» sin recuadro (pedido de Liber del 15/12/2026): un renglón con icono, como las secciones, en guinda */
+/* «Cerrar sesión» sin recuadro (pedido de Liber del 15/12/2026): un renglón con icono, como las secciones; texto y icono como
+   ellas (bloque 1 de la migración de la barra lateral, 16/12/2026: antes en guinda) */
 .menu-cuenta-acciones { display: flex; flex-direction: column; padding-block-start: var(--e-2); }
 .menu-cuenta-accion { display: flex; align-items: center; gap: var(--e-3); min-block-size: var(--objetivo-min); padding-inline: var(--e-3);
-  border-radius: var(--r-ctrl); color: var(--guinda); text-decoration: none; }
-.menu-cuenta-accion .menu-icono { color: var(--guinda); }
+  border-radius: var(--r-ctrl); color: var(--texto); text-decoration: none; }
+.menu-cuenta-accion .menu-icono { color: var(--gris); }
 .menu-cuenta-accion:hover { background: var(--fondo); }
 .menu-cuenta-accion:hover .menu-cuenta-texto { text-decoration: underline; }
 .menu-simple .menu-cuenta-acciones { padding: 0; }
@@ -1443,7 +1444,7 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
   /* La cabeza sólo lleva el botón «Menú» del teléfono; la cuenta va al final de la columna */
   .menu-personal:not(.menu-simple) .menu-cabeza { display: none; }
   .menu-personal:not(.menu-simple)[data-abierto] .menu-pie-cuenta { display: block; margin-block-start: auto; padding: var(--e-3) var(--e-4) var(--e-4); }
-  /* Plegado: el icono de usuario y, debajo, el icono de «Salir» */
+  /* Plegado: el icono de usuario y, debajo, el icono de «Cerrar sesión» */
   .menu-personal[data-plegado="true"] .sesion-nombre,
   .menu-personal[data-plegado="true"] .menu-cuenta-texto { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .menu-personal:not(.menu-simple)[data-plegado="true"] .menu-pie-cuenta { padding: var(--e-3) 0; }
@@ -1500,7 +1501,7 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
   .marco-personal { overflow-x: clip; }
 }
 /* Versión de prueba: el botón fijo «Menú de pruebas» va abajo a la izquierda; la columna del menú termina arriba de él para
-   que no tape la cuenta ni «Salir» (personal.js resta --reserva-abajo del alto de la columna) */
+   que no tape la cuenta ni «Cerrar sesión» (personal.js resta --reserva-abajo del alto de la columna) */
 body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9) + var(--e-6)); }
 
 /* «Qué revisar» por documento en «Revisar una solicitud» (pedido de Liber del 15/12/2026): una caja con lo que hay que

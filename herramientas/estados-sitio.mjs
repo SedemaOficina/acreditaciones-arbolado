@@ -9,7 +9,7 @@ export const datos = JSON.parse(readFileSync(join(raiz, 'datos/ficticios.json'),
 // Estados a recorrer: [nombre, página, sesión (id de solicitante) o null]
 const sol = (estado, f = () => true) => datos.solicitud.find((s) => s.estado === estado && f(s));
 const activa = (s) => s && datos.solicitante.find((p) => p.id === s.solicitante_id && p.estado === 'activa');
-// «Consultar un trámite» (sin registro asistido, decisión del 26/10/2026): la ficha de una persona con observaciones
+// «Consulta de trámites» (sin registro asistido, decisión del 26/10/2026): la ficha de una persona con observaciones
 const conObsConsulta = datos.solicitud.find((s) => s.estado === 'con_observaciones' && activa(s));
 const conPersona = (estado, f) => { const s = datos.solicitud.find((x) => x.estado === estado && (!f || f(x)) && activa(x)); return s ? [s, s.solicitante_id] : [null, null]; };
 const [borr, pBorr] = conPersona('borrador');
@@ -100,7 +100,7 @@ export const ESTADOS = [
   segundaCorreccion && ['revisar-ultima-oportunidad', `revisar.html?folio=${segundaCorreccion.folio}`, null],
   ultimaOportunidad && ['tramites-ultima-oportunidad', 'tramites.html', ultimaOportunidad.solicitante_id],
   sinOportunidades && ['tramites-sin-oportunidades', 'tramites.html', sinOportunidades.solicitante_id],
-  // «Consultar un trámite» (sin registro asistido, decisión de Liber del 26/10/2026): la búsqueda y la ficha de una persona.
+  // «Consulta de trámites» (sin registro asistido, decisión de Liber del 26/10/2026): la búsqueda y la ficha de una persona.
   // Ya no están «Registrar a una persona», la solicitud capturada por el personal ni la etiqueta de «Revisar»
   ['ventanilla', 'ventanilla.html', null],
   conObsConsulta && ['ventanilla-ficha', `ventanilla.html?persona=${encodeURIComponent(conObsConsulta.solicitante_id)}`, null],

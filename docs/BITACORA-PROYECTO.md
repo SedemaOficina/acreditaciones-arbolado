@@ -2805,3 +2805,32 @@ Pedido de Liber (15/12/2026, sobre maqueta): en «Revisar una solicitud», el pa
 - Limpieza: el bloque 151 subió por error un enlace `node_modules` al repositorio; se quita y `.gitignore` pasa de
   `node_modules/` a `node_modules` para que tampoco entre un enlace.
 - Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla).
+
+## 2026-12-16 · Bloque 153 · Barra lateral, bloque 1 de la migración al estándar: nombres y «Cerrar sesión»
+
+Pedido de Liber (16/12/2026), primer bloque de la migración de la barra lateral del personal al estándar nuevo de SEDEMA,
+en la rama `barra-lateral-estandar` (sin unir ni publicar hasta que él lo diga). Sólo texto y un color.
+
+- `app/personal.js` (`pintaSesion`): «Aplicar el examen» → «Aplicación de examen»; «Consultar un trámite» → «Consulta de
+  trámites» (directivo y perfil general); «Citas de cotejo documental» → «Citas de cotejo»; «Grupos por asignar y
+  confirmar» → «Asignación de grupos» (capacitación y administración) y, en el directivo, «Grupos» → «Asignación de
+  grupos»; «Salir» → «Cerrar sesión» en la cuenta y en sus comentarios. Claves (`aplicar`, `ventanilla`, `citas`,
+  `capacitacion`, `menu-cuenta-salir`, `salir`) sin cambio.
+- `app/apd.css`: `.menu-cuenta-accion` de guinda a `var(--texto)` y su icono a `var(--gris)`, como las secciones. Los
+  comentarios del menú que decían «Salir» dicen «Cerrar sesión». Tamaños e insignias sin cambio.
+- Las pantallas se llaman como su entrada del menú (título de la pestaña y título visible): `aplicar.html`,
+  `ventanilla.html`, `capacitacion.html` y `citas.html`; «← Citas de cotejo» en `cotejo.html`; el regreso de la ficha del
+  grupo para Capacitación (`grupo.js`); «Cerrar sesión» en `perfil-personal.html`. Textos que nombran esas pantallas:
+  `asistencia.js` y `asistencia.html` (pase de lista en «Aplicación de examen»), `recorrido.js`, `revisar.js`, `citas.js`
+  (leyenda de la tabla), `configuracion.js` (grupo «Citas de cotejo»), menú de pruebas (`pruebas.js`, `casos-prueba.js`)
+  y comentarios de `revision.js`, `ventanilla.js`, `tramites.js` y `aplicar.js`.
+- Se quedan igual a propósito: el botón de acción «Aplicar el examen» de la ficha del grupo (`grupo.js`, es un verbo de
+  acción, no el nombre del menú); el «Salir» del menú de pruebas y del recorrido (salen del modo de prueba, no de la
+  sesión) y el de las personas solicitantes (`apd.js`) y del examen; los registros históricos (bitácora, decisiones
+  anteriores, auditorías, diagnóstico de escritorio) y los comentarios de sección de `apd.css`.
+- Pruebas: `probar-sitio.mjs` (menús esperados por perfil, directivo con «Asignación de grupos», cuenta con
+  «Cerrar sesión», título de «Consulta de trámites», B4-05 con «Citas de cotejo», regreso de la ficha a «Asignación de
+  grupos» y los rótulos), `inventario-textos.mjs` y `.py`, `estados-sitio.mjs`, `probar-revelado.mjs`,
+  `probar-volumen.mjs`. `docs/ETAPA-2-PANTALLAS.md`: nombres de las pantallas en la tabla.
+- Mapa del trámite, lista de correos y lineamientos: sin cambios en este bloque (no se publica). Al publicar, revisar los
+  nombres de pantalla del Mapa. `docs/textos/*.json` (inventario generado) se regenera con `npm run textos`.
