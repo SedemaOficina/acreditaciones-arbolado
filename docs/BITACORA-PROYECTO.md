@@ -2842,3 +2842,17 @@ en la rama `barra-lateral-estandar` (sin unir ni publicar hasta que él lo diga)
   la decisión del 15/12 y hace par con «Revisión documental») y «Grupos por confirmar» en lugar de «Asignación de grupos»
   (nombra el estado: sirve a Capacitación y al directivo). La leyenda de la tabla de citas y el grupo de horario de
   Configuración siguen diciendo «Citas de cotejo documental»: describen citas, no nombran la pantalla.
+## 2026-12-16 · Bloque 155 · Cotejo sin «¿La persona está aquí?»
+
+Pedido de Liber (16/12/2026, sobre maqueta): en «¿Es la persona?» sobraba la primera pregunta; basta «¿Es la misma persona
+de la fotografía y de la identificación?».
+
+- `cotejo.html`: el campo `se_presento` se queda oculto y con «sí» de entrada (el esquema no cambia); el paso abre en la
+  fotografía y la pregunta de identidad. «No se presentó» pasa a ser un botón secundario del paso, junto a «Cotejar los
+  documentos».
+- `app/cotejo.js`: el botón marca la inasistencia y lleva a «Resultado» (cita nueva o cierre, como antes); «Atrás» desde
+  «Resultado» vuelve a contar a la persona como presente.
+- Pruebas: dejan de marcar «Sí, está aquí»; la inasistencia se registra con el botón (también con el teclado). Se agrega
+  que el paso abre sin la pregunta de llegada. `app/recorrido.js` y `probar-lector` tampoco la marcan.
+- Capturas: `maquetas/cotejo-sin-llegada/capturas.mjs`.
+- Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla; las reglas de inasistencia no cambian).
