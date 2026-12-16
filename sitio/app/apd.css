@@ -469,7 +469,7 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .agenda-flechas .btn { width: auto; }
 .agenda-ir { position: relative; display: inline-flex; }
 .fila-hecha td { color: var(--gris); }
-/* Agenda de citas (maqueta del 16/12/2026, rama agenda-citas): «Hoy» junto a la fecha y franja de próximos días */
+/* Agenda de citas (decisión de Liber del 16/12/2026, sobre maqueta): «Hoy» junto a la fecha y franja de próximos días */
 .agenda-cuando { display: inline-block; margin-inline-start: var(--e-2); padding: 0 var(--e-2); border-radius: var(--r-pill); background: var(--guinda-cl); color: var(--guinda); font: var(--peso-semi) var(--t-sm)/1.8 var(--fuente-cuerpo); vertical-align: middle; }
 .agenda-cuando[hidden] { display: none; }
 .agenda-semana { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-block: var(--e-4) 0; }

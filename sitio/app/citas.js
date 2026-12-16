@@ -44,7 +44,7 @@
       primera = false;
 
       /* Dentro de cada día, primero las que están por atender y abajo, atenuadas, las que ya tienen resultado; cada grupo,
-         por hora (maqueta del 16/12/2026). Al buscar en todos los días se conserva el orden por fecha. */
+         por hora (decisión de Liber del 16/12/2026). Al buscar en todos los días se conserva el orden por fecha. */
       citas.sort((a, b) => P.diaDe(a.en).localeCompare(P.diaDe(b.en)) || Number(b.pendiente) - Number(a.pendiente) || String(a.en).localeCompare(String(b.en)));
       filas = citas.map((c) => {
         const s = c.s;
@@ -232,7 +232,7 @@
     if (d === APD.sumaDias(hoy, -1)) return 'Ayer';
     return d < hoy ? 'Día pasado' : '';
   }
-  /* Hoy y los cinco días hábiles siguientes, con las citas por atender de cada uno (maqueta del 16/12/2026): para ver la
+  /* Hoy y los cinco días hábiles siguientes, con las citas por atender de cada uno (decisión de Liber del 16/12/2026): para ver la
      semana sin pasar día por día. Un día sin citas también se muestra, para que se vea el hueco. */
   const DIA_CORTO = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
