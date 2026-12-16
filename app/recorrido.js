@@ -414,7 +414,7 @@
         return '';
       } },
     { papel: INSTRUCTOR, quien: INSTRUCTORA, titulo: 'Pasa lista y abre el examen',
-      que: (st, datos) => `Último día, en el salón de cómputo: en «Aplicar el examen», marca a ${nombreDe(st, datos)} como presente. Le sale su código para entrar al examen.`,
+      que: (st, datos) => `Último día, en el salón de cómputo: en «Aplicación de examen», marca a ${nombreDe(st, datos)} como presente. Le sale su código para entrar al examen.`,
       pantalla: (st) => `aplicar.html?folio=${encodeURIComponent(st.grupo || '')}`, sesion: 'personal',
       hecho: (st, datos) => {
         const x = inscripcionDe(st, datos);

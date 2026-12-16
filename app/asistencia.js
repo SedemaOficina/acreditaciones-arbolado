@@ -6,7 +6,7 @@
    ficha del grupo (P.pintaConcentrado).
    Sin folio, el grupo en curso del instructor (si tiene varios, los lista). Los días que ya pasaron se capturan y se
    pueden corregir mientras el curso siga; los que no han ocurrido no se capturan (como la base, apd.asistencia_captura).
-   El último día es el del examen: su asistencia se registra al pasar lista en el salón de cómputo («Aplicar el examen»),
+   El último día es el del examen: su asistencia se registra al pasar lista en el salón de cómputo («Aplicación de examen»),
    no aquí (P94). Al guardar un día, el aviso trae lo que sigue como un paso a paso: «Seguir con el día N» o, antes del
    último, «Ir al día 5: pase de lista en el salón de cómputo» (reporte de Liber del 24/10/2026). No se guarda un día con alguien sin marcar. Asistencia mínima del curso: R33 y R35.
    ACCESO SIMULADO: perfil ficticio «instructor» (P27). En la prueba se guarda en «apd.personal.grupos»; un día que aún no
@@ -115,15 +115,15 @@
       avisos.push(falta);
     }
     $('[data-avisos]').replaceChildren(...avisos);
-    /* El último día: su asistencia es el pase de lista del salón de cómputo, en «Aplicar el examen» (P94). Se dice aquí
+    /* El último día: su asistencia es el pase de lista del salón de cómputo, en «Aplicación de examen» (P94). Se dice aquí
        cuando es hoy y, si ya se pasó lista, cuánto quedó: cuenta como la asistencia de ese día (reporte de Liber del
        24/10/2026). La renovación (curso de un día) sólo tiene ese día: se va directo a «Aplicar» con un botón. */
     const aplicarHref = `aplicar.html?folio=${encodeURIComponent(g.folio)}`;
     const nombreFinal = APD.diaFinal(c) === 'Examen' ? 'examen' : APD.diaFinal(c).toLowerCase();
     const enLista = personas.map((f) => capturada(f.i.id, ultimoDia)).filter((v) => v !== null);
     const notas = [];
-    if (examenHoy) notas.push(ultimoDia === 1 ? 'Hoy es el curso y el examen: la asistencia de hoy se registra al pasar lista en el salón de cómputo, en «Aplicar el examen».'
-      : `Hoy es el día ${ultimoDia}, ${nombreFinal}: la asistencia de hoy se registra al pasar lista en el salón de cómputo, en «Aplicar el examen».`);
+    if (examenHoy) notas.push(ultimoDia === 1 ? 'Hoy es el curso y el examen: la asistencia de hoy se registra al pasar lista en el salón de cómputo, en «Aplicación de examen».'
+      : `Hoy es el día ${ultimoDia}, ${nombreFinal}: la asistencia de hoy se registra al pasar lista en el salón de cómputo, en «Aplicación de examen».`);
     if (enLista.length) {
       const si = enLista.filter(Boolean).length;
       const no = enLista.length - si;
@@ -168,14 +168,14 @@
     }
 
     /* Hecho: aviso tras guardar, con lo que sigue como un paso a paso (reporte de Liber del 24/10/2026): el día siguiente
-       si ya ocurrió (o en la versión de prueba) o, si el siguiente es el último, su pase de lista en «Aplicar el examen»;
+       si ya ocurrió (o en la versión de prueba) o, si el siguiente es el último, su pase de lista en «Aplicación de examen»;
        un botón principal y el foco en él. Fuera de la prueba, un día que todavía no llega dice cuándo se captura. */
     function loQueSigue(n) {
       const m = n + 1;
       const llego = diaDe(m) <= hoy || prueba;
       if (m >= ultimoDia) {
         return llego ? { boton: [aplicarHref, `Ir al día ${ultimoDia}: pase de lista en el salón de cómputo`] }
-          : { texto: `El día ${ultimoDia} (${nombreFinal}) es el ${fechaLarga(diaDe(ultimoDia))}: ese día se pasa lista en el salón de cómputo, en «Aplicar el examen».` };
+          : { texto: `El día ${ultimoDia} (${nombreFinal}) es el ${fechaLarga(diaDe(ultimoDia))}: ese día se pasa lista en el salón de cómputo, en «Aplicación de examen».` };
       }
       // El día de hoy, sin ?dia (F3 B1: al corregir un día anterior se vuelve al de hoy, sin «(simulado)»)
       if (llego) return { boton: [m === deHoy ? `asistencia.html?folio=${encodeURIComponent(g.folio)}` : `asistencia.html?folio=${encodeURIComponent(g.folio)}&dia=${m}`, `Seguir con el día ${m}${m === deHoy ? ' (hoy)' : ''}`] };

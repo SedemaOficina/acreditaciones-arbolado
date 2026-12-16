@@ -1,5 +1,5 @@
 /* =========================================================
-   aplicar.js · «Aplicar el examen» (personal, etapa 2): quien aplica el examen
+   aplicar.js · «Aplicación de examen» (personal, etapa 2): quien aplica el examen
    en el salón de cómputo del PILARES genera el código de cada persona, sigue
    su avance al momento, repone un código perdido y, si hace falta, suspende
    un examen con su motivo (decisiones 2026-10-17, P75 a P78).

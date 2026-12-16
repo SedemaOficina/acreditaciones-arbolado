@@ -669,7 +669,7 @@
   const guardaMenu = (cambio) => { try { global.localStorage.setItem(CLAVE_MENU, JSON.stringify({ ...leeMenu(), ...cambio })); } catch (e) { /* sin almacenamiento */ } };
 
   /* Lo pendiente de cada sección, para el globito: sólo donde hay trabajo que atender, con las mismas cuentas que los
-     indicadores de «Revisión documental» y «Grupos por asignar y confirmar». [número, texto para el lector, urgente] */
+     indicadores de «Revisión documental» y «Asignación de grupos». [número, texto para el lector, urgente] */
   function pendientesMenu(datos, perfil) {
     const hoy = APD.hoy(datos);
     const enviadas = porRevisar(datos);
@@ -702,7 +702,7 @@
   }
 
   /* Un solo tooltip para todo el menú (pedido de Liber del 15/12/2026): con la columna plegada, a la derecha de cada icono
-     (sección con su cifra, «Mi perfil», «Salir»); abierta, sólo en el icono de usuario (arriba) y en la flechita. Fijo,
+     (sección con su cifra, «Mi perfil», «Cerrar sesión»); abierta, sólo en el icono de usuario (arriba) y en la flechita. Fijo,
      porque la columna recorta lo que se sale de ella. Es apoyo visual: cada enlace ya dice su nombre al lector. */
   function tooltipsMenu(contenedor) {
     const tip = el('div', { class: 'menu-tip', 'aria-hidden': 'true', hidden: '' });
@@ -745,25 +745,25 @@
     const acreditaciones = seccion('acreditaciones.html', 'acreditaciones', 'Acreditaciones');
     const secciones = perfil === 'instructor'
       // Instructor(a): sólo sus grupos; sin «Acreditaciones» (decisión de Liber del 15/12/2026)
-      ? [seccion('asistencia.html', 'asistencia', 'Asistencia'), seccion('aplicar.html', 'aplicar', 'Aplicar el examen')]
+      ? [seccion('asistencia.html', 'asistencia', 'Asistencia'), seccion('aplicar.html', 'aplicar', 'Aplicación de examen')]
       // Directivo (P201, 26/10/2026): «Acreditaciones», que es su inicio, y, para consultar (respuesta de Liber del
-      // 26/10/2026), «Consultar un trámite» y los grupos (en la página de Capacitación, sólo de lectura)
-      : perfil === 'directivo' ? [acreditaciones, seccion('ventanilla.html?perfil=directivo', 'ventanilla', 'Consultar un trámite'),
-        seccion('capacitacion.html?perfil=directivo', 'capacitacion', 'Grupos'), seccion('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
+      // 26/10/2026), «Consulta de trámites» y los grupos (en la página de Capacitación, sólo de lectura)
+      : perfil === 'directivo' ? [acreditaciones, seccion('ventanilla.html?perfil=directivo', 'ventanilla', 'Consulta de trámites'),
+        seccion('capacitacion.html?perfil=directivo', 'capacitacion', 'Asignación de grupos'), seccion('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
       : perfil === 'capacitacion'
         // Material de estudio: lo suben Capacitación y administración (perfiles_material; decisión de Liber del 14/12/2026)
-        ? [seccion('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'), seccion('material-personal.html', 'material', 'Material de estudio'),
+        ? [seccion('capacitacion.html', 'capacitacion', 'Asignación de grupos'), seccion('material-personal.html', 'material', 'Material de estudio'),
           seccion('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
         // Facturación (decisión D5 de Liber, 13/12/2026): sólo su bandeja
         : perfil === 'facturacion' ? [seccion('facturacion.html', 'facturacion', 'Facturación')]
-          : [seccion('revision.html', 'revision', 'Revisión documental'), seccion('citas.html', 'citas', 'Citas de cotejo documental'), seccion('grupos.html', 'grupos', 'Grupos'),
+          : [seccion('revision.html', 'revision', 'Revisión documental'), seccion('citas.html', 'citas', 'Citas de cotejo'), seccion('grupos.html', 'grupos', 'Grupos'),
             acreditaciones,
             // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
-            seccion('ventanilla.html', 'ventanilla', 'Consultar un trámite')]
+            seccion('ventanilla.html', 'ventanilla', 'Consulta de trámites')]
             // Administración: además asigna instructor y confirma grupos (perfiles_asignan_instructor) y lleva «Configuración»
             // (bloque 3, 13/12/2026); revisión y cotejo no ve ninguna de las dos (revisión del menú, 14/12/2026). En la columna
             // lateral los nombres ya van completos (en la cabecera se acortaban para caber)
-            .concat(perfil === 'administracion' ? [seccion('capacitacion.html', 'capacitacion', 'Grupos por asignar y confirmar'),
+            .concat(perfil === 'administracion' ? [seccion('capacitacion.html', 'capacitacion', 'Asignación de grupos'),
               seccion('material-personal.html', 'material', 'Material de estudio'),
               // También carga facturas: la administración puede hacerlo todo (decisión de Liber del 15/12/2026)
               seccion('facturacion.html', 'facturacion', 'Facturación'), seccion('configuracion.html', 'configuracion', 'Configuración'),
@@ -772,10 +772,10 @@
     const enlace = (s) => el('a', { class: 'menu-enlace', href: s.href, 'data-seccion': s.clave, 'aria-current': actual === s.clave ? 'page' : null },
       [iconoMenu(s.clave), el('span', { class: 'menu-nombre', texto: s.texto })]);
     // La cuenta de quien entró (pedido de Liber del 15/12/2026): icono de usuario junto al nombre y, debajo, «Mi perfil» y
-    // «Salir» (antes «Salir» iba al final de la lista)
+    // «Cerrar sesión» (antes «Salir» iba al final de la lista)
     const accion = (clase, href, icono, texto, seccion) => el('a', { class: `menu-cuenta-accion ${clase}`, href, title: texto, 'data-seccion': seccion || null,
       'aria-current': seccion && actual === seccion ? 'page' : null }, [iconoMenu(icono), el('span', { class: 'menu-cuenta-texto', texto })]);
-    const acciones = el('div', { class: 'menu-cuenta-acciones' }, [accion('menu-cuenta-salir', 'index.html', 'salir', 'Salir')]);
+    const acciones = el('div', { class: 'menu-cuenta-acciones' }, [accion('menu-cuenta-salir', 'index.html', 'salir', 'Cerrar sesión')]);
     // El icono de usuario abre «Mi perfil» (sin botón aparte, pedido de Liber del 15/12/2026), con su tooltip al pasar el
     // cursor o llegar con el teclado
     const avatar = el('a', { class: 'menu-avatar', href: conPerfil('perfil-personal.html'), 'aria-label': 'Mi perfil', 'aria-describedby': 'menu-tip-perfil',

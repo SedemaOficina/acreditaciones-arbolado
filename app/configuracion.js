@@ -19,7 +19,7 @@
   const quien = P.quienEs(perfil);
   const TEMAS = [
     ['curso_examen', 'Curso y examen', 'Dónde y a qué hora. Capacitación también los cambia.'],
-    ['cotejo', 'Citas de cotejo documental', 'El horario en que se dan las citas.'],
+    ['cotejo', 'Citas de cotejo', 'El horario en que se dan las citas.'],
     ['sede_informes', 'Sede e informes', 'Lo que la persona lee para llegar, pagar, recoger su credencial y pedir informes, y quién firma la credencial.'],
     ['grupos', 'Grupos', 'Cuándo puede empezar un grupo y cuántos van a la vez.'],
     ['plazos', 'Plazos de los lineamientos', 'Plazos y umbrales que fijan los lineamientos: se cambian con el acuerdo publicado en la Gaceta Oficial.'],

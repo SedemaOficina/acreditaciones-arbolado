@@ -1,4 +1,4 @@
-/* ventanilla.js · «Consultar un trámite» del personal de revisión y cotejo (sin registro asistido, decisión de Liber del
+/* ventanilla.js · «Consulta de trámites» del personal de revisión y cotejo (sin registro asistido, decisión de Liber del
    26/10/2026)
 
    Busca a una persona por CURP, nombre, folio de solicitud o número de expediente, y muestra en qué va cada trámite y qué
