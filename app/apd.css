@@ -1278,7 +1278,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
    queda abajo. Más bajo que 700 px, el panel no es fijo ni lleva botones: los del paso, como en teléfono. */
 @media (min-width: 1024px) and (min-height: 700px) {
   .panel-grupo-acciones { display: flex; }
-  #armar [data-paso]:not(#paso-confirmar) > .acciones { display: none; }
+  /* Salvo en la pantalla corta de un grupo que ya existe (.arm-corto, 16/12/2026): sin panel, «Guardar» va abajo */
+  .arm:not(.arm-corto) #armar [data-paso]:not(#paso-confirmar) > .acciones { display: none; }
 }
 
 /* ───── 5 · Asistencia (DIAGNOSTICO 4.5, con el cambio de Liber del 25/10/2026, 14:54: una persona por renglón) ───── */
