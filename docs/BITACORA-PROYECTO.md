@@ -2828,9 +2828,14 @@ en la rama `barra-lateral-estandar` (sin unir ni publicar hasta que él lo diga)
   acción, no el nombre del menú); el «Salir» del menú de pruebas y del recorrido (salen del modo de prueba, no de la
   sesión) y el de las personas solicitantes (`apd.js`) y del examen; los registros históricos (bitácora, decisiones
   anteriores, auditorías, diagnóstico de escritorio) y los comentarios de sección de `apd.css`.
+- Resultados (local, con axe y el estándar 1.8.0 fijado en la CI): lint, construir-sitio y probar-esquemas en verde;
+  probar-sitio 3,551/3,551; revelado 73/73; acomodos 183 pantallas, 0; examen 180; volumen 136; lector, todo bien. El
+  auditor da los mismos 421 hallazgos que `main` (comparado uno por uno; sólo cambia el nombre de la sección del
+  directivo): son previos a este bloque y casi todos del menú plegado (texto oculto a la vista, flecha de 32 px).
 - Pruebas: `probar-sitio.mjs` (menús esperados por perfil, directivo con «Asignación de grupos», cuenta con
   «Cerrar sesión», título de «Consulta de trámites», B4-05 con «Citas de cotejo», regreso de la ficha a «Asignación de
   grupos» y los rótulos), `inventario-textos.mjs` y `.py`, `estados-sitio.mjs`, `probar-revelado.mjs`,
   `probar-volumen.mjs`. `docs/ETAPA-2-PANTALLAS.md`: nombres de las pantallas en la tabla.
 - Mapa del trámite, lista de correos y lineamientos: sin cambios en este bloque (no se publica). Al publicar, revisar los
-  nombres de pantalla del Mapa. `docs/textos/*.json` (inventario generado) se regenera con `npm run textos`.
+  nombres de pantalla del Mapa. `docs/textos/` (inventario generado) no se regeneró aquí: ya venía atrasado de bloques
+  anteriores y regenerarlo mezclaría esos cambios con éste.
