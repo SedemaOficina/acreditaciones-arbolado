@@ -9615,7 +9615,8 @@ async function escritorioA(navegador) {
   // Alto de la página a 390 px en la versión 0.70 (antes del acomodo de escritorio): no debe crecer
   // Altos medidos en la 0.70 en esta máquina. En la verificación de GitHub la tipografía mide distinto (hasta ≈ 9 % más),
   // así que se admite un 10 %: lo que asegura que a 390 px nada de escritorio se aplica es la revisión de piezas y orden.
-  const ALTO_390 = { [poda.folio]: 2589, [dict.folio]: 2810, [reenviada.folio]: 3114, cotejo: 1999 };
+  // El cotejo abre ya con la fotografía y la identidad, sin «¿La persona está aquí?» (bloque 155, 16/12/2026): 2249 px
+  const ALTO_390 = { [poda.folio]: 2589, [dict.folio]: 2810, [reenviada.folio]: 3114, cotejo: 2249 };
   const TOLERANCIA_390 = 1.10;
   const nuevo = async (ancho, alto) => {
     const movil = ancho < 600;

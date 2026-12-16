@@ -2852,6 +2852,9 @@ de la fotografía y de la identificación?».
   documentos».
 - `app/cotejo.js`: el botón marca la inasistencia y lleva a «Resultado» (cita nueva o cierre, como antes); «Atrás» desde
   «Resultado» vuelve a contar a la persona como presente.
+- Acomodo: «Sí, es la persona» y «No es la persona» van lado a lado (como la pregunta de llegada) y, de 1024 a 1279 px, la
+  fotografía es algo menor, para que el botón del paso siga a la vista a 768 px de alto. A 390 px el paso mide 2,249 px
+  (nuevo punto de comparación de la prueba «como en la 0.70»).
 - Pruebas: dejan de marcar «Sí, está aquí»; la inasistencia se registra con el botón (también con el teclado). Se agrega
   que el paso abre sin la pregunta de llegada. `app/recorrido.js` y `probar-lector` tampoco la marcan.
 - Capturas: `maquetas/cotejo-sin-llegada/capturas.mjs`.

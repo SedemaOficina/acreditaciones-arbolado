@@ -142,8 +142,9 @@
         </figure>
         <fieldset class="grupo" data-campo="identidad" data-requerido data-uso="Confirmar que la fotografía es de quien se presentó o detener la cita (apd.fotografia.estado y apd.cita.resultado).">
           <legend class="etiqueta">¿Es la misma persona de la fotografía y de la identificación?</legend>
-          <!-- autocomplete off: decisión de quien atiende. En la cita no se toma otra fotografía (decisión 2026-10-17, Liber). -->
-          <div class="opciones-lista">
+          <!-- autocomplete off: decisión de quien atiende. En la cita no se toma otra fotografía (decisión 2026-10-17, Liber).
+               Las dos opciones lado a lado, como la pregunta de llegada que sustituye (bloque 155). -->
+          <div class="opciones-lista opciones-en-linea">
             <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="identidad" autocomplete="off" value="misma"><span><span class="opcion-nombre">Sí, es la persona</span></span></label>
             <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="identidad" autocomplete="off" value="no_es"><span><span class="opcion-nombre">No es la persona</span><span class="opcion-desc">No es la de la fotografía ni la de la identificación.</span></span></label>
           </div>
