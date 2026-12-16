@@ -1,7 +1,7 @@
 """INVENTARIO DE TEXTOS PARA REVISIÓN (2026-10-15, Liber)
 
 Junta en una sola hoja todo texto que ve la persona solicitante (y, desde el 24/10/2026, el paso a paso de «Grupos» del
-personal; desde el 25/10/2026, también «Grupos por asignar y confirmar», de Capacitación), con la pantalla, la sección, el tipo, la condición
+personal; desde el 25/10/2026, también «Grupos por confirmar», de Capacitación), con la pantalla, la sección, el tipo, la condición
 en que aparece y dónde se cambia:
   · docs/textos/estaticos.json (lo saca herramientas/inventario-textos.mjs de las páginas, sin ejecutar scripts);
   · los textos que pintan los scripts del sitio según el perfil, el estado o la respuesta (lista curada abajo);
@@ -253,9 +253,9 @@ dinamicos += [
     (G, 'Grupos programados', 'Botón o enlace', 'Acciones de cada grupo', 'Completar con las N que más esperan · Elegir semana / Cambiar la semana / Elegir otra semana · Agregar personas', D('grupos.js')),
     (G, 'Grupos programados', 'Texto', 'Lo que falta', 'Semana, N personas, hora y persona instructora / Que Capacitación lo confirme / —', D('grupos.js')),
 ]
-# «Consultar un trámite» del personal (sin registro asistido, decisión de Liber del 26/10/2026): lo que pintan sus scripts
+# «Consulta de trámites» del personal (sin registro asistido, decisión de Liber del 26/10/2026): lo que pintan sus scripts
 # (de usted) y lo que se le dice a la persona (de tú)
-VE = 'Consultar un trámite (personal)'
+VE = 'Consulta de trámites (personal)'
 dinamicos += [
     (VE, 'Búsqueda', 'Texto', 'Al buscar', 'Escriba al menos 3 caracteres para buscar. / N personas encontradas. / Nadie coincide con la búsqueda. Revise lo que escribió.', D('ventanilla.js')),
     (VE, 'Ficha', 'Estado', 'Según la cuenta', 'Registro anterior · sin cuenta en línea / Cuenta bloqueada / Cuenta en línea', D('ventanilla.js')),

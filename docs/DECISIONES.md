@@ -521,6 +521,13 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-15 | **Columnas de Revisar y del cotejo:** pasos de 216 a 264 px (ningún paso en dos renglones), decisión de 504 a 456 px (el visor conserva su ancho) y las tres tarjetas con el mismo borde de abajo | Liber Saltijeral (ficha, opción recomendada) |
 | 2026-12-15 | **«Fecha de la cita» sin «Así queda la revisión» al lado:** la lista de lo decidido en cada documento va sólo en el paso «Resultado»; en la cita queda sólo «¿Qué día viene a su cita de cotejo documental?», con el formulario a todo lo ancho (deja sin efecto la columna lateral del 14/12) | Liber Saltijeral (pedido del 15/12, sobre maqueta) |
 
+## Decisiones del 2026-12-16 (barra lateral: bloque 1 de la migración al estándar SEDEMA)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-16 | **Nombres del menú del personal, como sustantivos:** «Aplicación de examen» (antes «Aplicar el examen»), «Consulta de trámites» («Consultar un trámite»), «Cotejo documental» («Citas de cotejo documental»: respeta la decisión del 15/12, dos palabras, sustantivo primero y en par con «Revisión documental») y «Grupos por confirmar» («Grupos por asignar y confirmar»; también la sección de grupos del directivo, que decía «Grupos»: nombra el estado, no la acción, y sirve a Capacitación, que asigna y confirma, y al directivo, que consulta). Las pantallas a las que llevan se llaman igual (título de la pestaña y título visible). Las claves internas no cambian | Liber Saltijeral (bloque 1 de la migración de la barra lateral) |
+| 2026-12-16 | **«Cerrar sesión» en lugar de «Salir»** en la cuenta del menú del personal y en «Mi perfil»; texto e icono en el color de las secciones (texto y gris), ya no en guinda | Liber Saltijeral (bloque 1 de la migración de la barra lateral) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

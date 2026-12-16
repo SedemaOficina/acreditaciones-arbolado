@@ -129,8 +129,8 @@
     P.pintaSesion($('[data-sesion-personal]'), ['capacitacion', 'directivo'].includes(perfil) ? 'capacitacion' : 'grupos', perfil);
     // ¿Asigna la persona instructora y confirma grupos? (capacitación y administración, parámetro perfiles_asignan_instructor)
     const asigna = P.asignaInstructor(datos, perfil);
-    // Capacitación regresa a su inicio, «Grupos por asignar y confirmar»
-    if (perfil === 'capacitacion') { const atras = $('.btn-atras'); atras.href = 'capacitacion.html'; atras.lastChild.textContent = 'Grupos por asignar y confirmar'; }
+    // Capacitación regresa a su inicio, «Grupos por confirmar»
+    if (perfil === 'capacitacion') { const atras = $('.btn-atras'); atras.href = 'capacitacion.html'; atras.lastChild.textContent = 'Grupos por confirmar'; }
     // El directivo consulta los grupos sin cambiarlos (respuesta de Liber del 26/10/2026): regresa a su lista de grupos
     const soloLectura = P.gruposSoloLectura(datos, perfil);
     if (soloLectura) { const atras = $('.btn-atras'); atras.href = `capacitacion.html?perfil=${perfil}`; atras.lastChild.textContent = 'Grupos'; }

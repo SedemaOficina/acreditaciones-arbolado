@@ -49,7 +49,7 @@ const grupoConExamen = datos.grupo.find((g) => g.estado === 'en_curso' && datos.
 const grupoSinFecha = datos.grupo.find((g) => g.estado === 'en_integracion' && !g.fecha_inicio);
 
 for (const vista of Object.keys(VISTAS)) {
-  /* Hallazgo 4 · Aplicar el examen: el examen, después del pase de lista */
+  /* Hallazgo 4 · Aplicación de examen: el examen, después del pase de lista */
   let page = await abre(vista, 'aplicar.html');
   ok(await visible(page, '[data-despues-lista]') === 0, `[${vista}] aplicar el examen: sin presentes no se ven los pasos del examen`);
   ok(await visible(page, '[data-imprimir]') === 0, `[${vista}] aplicar el examen: sin presentes no se ve «Imprimir los códigos»`);

@@ -44,7 +44,7 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
 
   await paso('aplicar: mis grupos de hoy', async () => {
     // A2 y propuesta D (2026-10-18): sin ?folio=, «Mis grupos de hoy»: una tarjeta por grupo del instructor con clase o
-    // examen hoy; los que presentan examen llevan a «Aplicar el examen», que deja cambiar a los otros grupos en curso
+    // examen hoy; los que presentan examen llevan a «Aplicación de examen», que deja cambiar a los otros grupos en curso
     await ir('aplicar.html', '.hoy-grupo');
     const tarjetas = await pg.$$eval('.hoy-grupo', (l) => l.map((x) => [x.querySelector('.grupo-folio').textContent, x.querySelector('a.btn').getAttribute('href')]));
     // Sesión de trabajo del 23/10/2026: cursos de lunes a viernes y como máximo 2 grupos a la vez. Con el corte en miércoles,
