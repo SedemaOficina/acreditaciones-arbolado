@@ -474,7 +474,7 @@
       && !(s.estado === 'acreditada' && !((datos.acreditacion.find((a) => a.solicitud_id === s.id) || {}).entregada_en));
     return { enCurso: sols.filter((s) => !terminada(s)), anteriores: sols.filter(terminada) };
   }
-  /* Las mismas tarjetas, para «Consultar un trámite» del personal (auditoría 2026-12-12, C1-01 y C1-02): la ventanilla le
+  /* Las mismas tarjetas, para «Consulta de trámites» del personal (auditoría 2026-12-12, C1-01 y C1-02): la ventanilla le
      dice a la persona lo mismo que ella ve aquí, con sus acreditaciones y reposiciones. */
   global.APD_TRAMITES = {
     acreditaciones: (datos, persona) => {

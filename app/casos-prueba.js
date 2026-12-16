@@ -156,7 +156,7 @@
         ['personal-citas', 'Atender citas de cotejo documental', '¿Es la persona?, documentos originales, pago, resultado (pausa, inasistencia). La factura la carga Facturación después.', null, 'citas.html'],
         // Perfil «Facturación» (bloque 3 de facturación, decisión D5 de Liber, 13/12/2026)
         ['personal-facturacion', 'Cargar la factura de un pago', 'Perfil «Facturación»: la persona que ya pasó su cita espera su factura; cargar el PDF y el XML. Sin factura no entra a la espera de grupo.', null, 'facturacion.html'],
-        ['personal-ventanilla', 'Consultar un trámite', 'Buscar a una persona por CURP, nombre o folio y ver en qué va su trámite.', null, 'ventanilla.html']
+        ['personal-ventanilla', 'Consulta de trámites', 'Buscar a una persona por CURP, nombre o folio y ver en qué va su trámite.', null, 'ventanilla.html']
       ]],
       ['Grupos y capacitación', [
         // «Grupos» paso a paso (decisión del 24/10/2026): un solo camino para armar un grupo; «Programar un curso» lleva ahí
@@ -170,7 +170,7 @@
       ]],
       ['Instructor(a)', [
         ['personal-asistencia', 'Capturar la asistencia', 'La asistencia de cada día del curso.', null, 'asistencia.html'],
-        ['personal-examen', 'Aplicar el examen', 'Pasar lista el último día (cuenta como asistencia) y seguir el examen.', null, 'aplicar.html'],
+        ['personal-examen', 'Aplicación de examen', 'Pasar lista el último día (cuenta como asistencia) y seguir el examen.', null, 'aplicar.html'],
         // Sesión de trabajo del 23/10/2026: cancelación por instructores y directivos (P120)
         ['personal-cancelar-instructor', 'Cancelar una acreditación (instructor)', 'Cancelar una acreditación vigente, con motivo y fundamento.', null, 'acreditaciones.html?perfil=instructor']
       ]],
