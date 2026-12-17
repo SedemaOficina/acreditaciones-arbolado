@@ -651,6 +651,20 @@
       b.addEventListener('click', () => agregaASuGrupo(suyo, b));
       $('.aviso-texto', cajaSuGrupo).append(el('p', {}, [b]));
     }
+    /* Agregar a un grupo como lo haría la API (F3 M1 y B10): se guarda, se vuelve a leer y se cuenta a quién inscribió de
+       verdad la base; si no entró nadie, no queda nada guardado y se dice por qué. Resuelve con { n, no }. Lo usa «Agregarlas a su grupo». */
+    function agrega(g, folios) {
+      let entraron = [];
+      return P.guardaGrupoComprobado({
+        eventos: () => ({ tipo: 'agregar', grupo_id: g.id, folios, por: P.REVISORA.usuario }),
+        comprueba(d2, d1) {
+          const antes = activasEn(d1, g.id);
+          const ahora = activasEn(d2, g.id);
+          entraron = folios.filter((f) => ahora.has(f) && !antes.has(f));
+          return entraron.length ? null : `No se agregó a nadie: ${porQueNoEntraron(d2, d2.grupo.find((z) => z.id === g.id) || g, folios)}`;
+        }
+      }).then(() => ({ n: entraron.length, no: folios.filter((f) => !entraron.includes(f)) }));
+    }
     function agregaASuGrupo(suyo, boton) {
       const folios = elegidas().map((x) => x.s.folio);
       if (folios.length > suyo.lugar) {

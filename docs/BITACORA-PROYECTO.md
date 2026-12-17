@@ -2916,7 +2916,7 @@ recomendación (elegidas las cuatro recomendadas) y maqueta sobre las pantallas 
   «Nuevo grupo» y la tabla; Capacitación y el directivo, sólo la tabla, y nunca el paso a paso. Las tarjetas por curso
   sólo cuentan personas; sin la lista de grupos ni «Nuevo grupo de este curso». La tabla lleva la columna «Lo que sigue»
   con **un solo botón**: «Elegir la semana», «Agregar personas», «Asignar instructor», «Confirmar» o «Ver» con quién sigue.
-  Se quita «Completar con las N que más esperan» (y su `agrega`/`irConAviso`).
+  Se quita «Completar con las N que más esperan» (y su `irConAviso`; `agrega` se queda para «Agregarlas a su grupo»).
 - **Pantalla corta** para un grupo que ya existe (`?grupo=…&paso=3` «Agregar personas»; `&paso=2` «Elegir/Cambiar la
   semana»): sin barra de pasos ni panel «Grupo en preparación» (`.arm-corto` en `apd.css`), «Guardar» o «Guardar la
   semana» guardan desde ahí (pasan a «Confirmar» sin foco y envían). «Guardar la semana» sin elegirla la pide; al cambiar
@@ -2925,7 +2925,7 @@ recomendación (elegidas las cuatro recomendadas) y maqueta sobre las pantallas 
   la administración ya no se vuelve revisión y cotejo al abrir una ficha desde «Grupos».
 - El aviso del paso 1 de «Nuevo grupo» ordena los grupos abiertos del que está más cerca del mínimo al más lejano.
 - Pruebas (`probar-sitio.mjs`): paso a paso, caminos de grupos, coherencia de contexto, programar, «romper» F3 M1/M3/B10,
-  P131, menú por perfil y menú de pruebas, ajustes del 25/10 (Capacitación), cifras de grupos y perfil directivo, adaptados
+  P131, menú por perfil y menú de pruebas, `probar-volumen` (un solo botón por grupo), ajustes del 25/10 (Capacitación), cifras de grupos y perfil directivo, adaptados
   a lo anterior; `estados-sitio`, `probar-revelado` e `inventario-textos` apuntan a `grupos.html?perfil=`. `capacitacion.html`
   queda como página que lleva a «Grupos» (sin tablas). Para el directivo, la bajada de «Grupos» dice «Sólo consulta».
   `DECISIONES.md` y `ETAPA-2-PANTALLAS.md` al día.
