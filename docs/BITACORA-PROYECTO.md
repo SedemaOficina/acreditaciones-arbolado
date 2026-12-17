@@ -2925,4 +2925,9 @@ recomendación (elegidas las cuatro recomendadas) y maqueta sobre las pantallas 
   la administración ya no se vuelve revisión y cotejo al abrir una ficha desde «Grupos».
 - El aviso del paso 1 de «Nuevo grupo» ordena los grupos abiertos del que está más cerca del mínimo al más lejano.
 - Pruebas (`probar-sitio.mjs`): paso a paso, caminos de grupos, coherencia de contexto, programar, «romper» F3 M1/M3/B10,
-  P131, menú por perfil y menú de pruebas, adaptados a lo anterior. `DECISIONES.md` y `ETAPA-2-PANTALLAS.md` al día.
+  P131, menú por perfil y menú de pruebas, ajustes del 25/10 (Capacitación), cifras de grupos y perfil directivo, adaptados
+  a lo anterior; `estados-sitio`, `probar-revelado` e `inventario-textos` apuntan a `grupos.html?perfil=`. `capacitacion.html`
+  queda como página que lleva a «Grupos» (sin tablas). Para el directivo, la bajada de «Grupos» dice «Sólo consulta».
+  `DECISIONES.md` y `ETAPA-2-PANTALLAS.md` al día.
+- Mapa del trámite: Capacitación y el directivo entran a «Grupos» (perfiles y pantallas). Lista de correos, pendientes y
+  lineamientos sin cambios (no cambia quién hace qué, sólo dónde se hace).
