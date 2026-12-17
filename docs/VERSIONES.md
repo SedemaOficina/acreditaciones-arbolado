@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.113 | 17/12/26, 10:47 a.m. | Merge pull request #78 from SedemaOficina/barra-lateral-estandar |
 | 0.112 | 16/12/26, 8:26 p.m. | Bloque 157: «Grupos» en un solo lugar (#77) |
 | 0.111 | 16/12/26, 7:22 p.m. | Barra lateral, bloque 2: insignias en ámbar y aviso «N atrasadas» (#76) |
 | 0.110 | 16/12/26, 6:37 p.m. | Bloque 155: cotejo sin «¿La persona está aquí?» (#75) |
