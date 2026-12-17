@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.109 | 16/12/26, 6:05 p.m. | Bloque 154: agenda de citas con «Hoy» y próximos días (#74) |
 | 0.108 | 16/12/26, 5:18 p.m. | Barra lateral, bloque 1: nombres del menú y «Cerrar sesión» (#73) |
 | 0.107 | 15/12/26, 4:29 p.m. | Bloque 152: «Fecha de la cita» sin «Así queda la revisión» al lado (#72) |
 | 0.106 | 15/12/26, 3:06 p.m. | Bloque 151: bandeja «Solicitudes por revisar» y «Revisar una solicitud» (#71) |
