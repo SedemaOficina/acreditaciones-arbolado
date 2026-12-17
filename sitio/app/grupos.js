@@ -59,10 +59,19 @@
   };
 
   APD.cargar().then((datos) => {
-    P.pintaSesion($('[data-sesion-personal]'), 'grupos');
+    /* Una sola entrada «Grupos» para todos los perfiles (decisión de Liber del 16/12/2026): Atención de trámites arma los
+       grupos (crear, agregar personas, semana); Capacitación asigna a la persona instructora y confirma; la administración
+       hace las dos cosas; el directivo sólo consulta. Cada grupo lleva un solo botón, el de lo que le sigue para ese perfil. */
+    const perfil = P.perfilDePrueba();
+    P.pintaSesion($('[data-sesion-personal]'), 'grupos', perfil);
+    const soloLectura = P.gruposSoloLectura(datos, perfil);
+    const arma = !soloLectura && ['revision_cotejo', 'administracion'].includes(perfil);
+    const asigna = !soloLectura && P.asignaInstructor(datos, perfil);
+    const conP = (href) => P.conPerfil(href, perfil);
+    const ficha = (folio) => P.fichaGrupo(folio, perfil);
     const hoy = APD.hoy(datos);
     const curso0 = datos.curso[0] || {};
-    $('[data-bajada]').textContent = `Hoy es ${fechaLarga(hoy)}.`;
+    $('[data-bajada]').textContent = `Hoy es ${fechaLarga(hoy)}.${soloLectura ? ' Sólo consulta.' : ''}`;
     const anticipacion = APD.parametro(datos, 'dias_anticipacion_grupo') || 7;
     const maxSimultaneos = APD.parametro(datos, 'grupos_simultaneos_maximo') || 2;
     const horaEntrada = APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00';
@@ -74,16 +83,16 @@
     const todos = P.grupos(datos);
     /* ----- La vista (decisión de Liber del 14/12/2026): el tablero al entrar; el paso a paso con «Nuevo grupo» o cuando la
        dirección trae un curso, un grupo, un trámite o un paso. Lo que se acaba de hacer (?hecho=) se ve en el tablero. ----- */
-    const armando = !params.get('hecho') && ['nuevo', 'curso', 'grupo', 'tramite', 'paso', 'semana'].some((k) => params.has(k));
+    // Quien no arma grupos (Capacitación, el directivo) ve siempre el tablero
+    const armando = arma && !params.get('hecho') && ['nuevo', 'curso', 'grupo', 'tramite', 'paso', 'semana'].some((k) => params.has(k));
     $('[data-vista-armar]').hidden = !armando;
     $('[data-vista-tablero]').hidden = armando;
-    $('[data-nuevo-grupo]').hidden = armando;
+    $('[data-nuevo-grupo]').hidden = armando || !arma;
+    $('[data-nuevo-grupo]').href = conP('grupos.html?nuevo=1');
     $('[data-volver]').hidden = !armando;
-    if (armando) {
-      const g0 = params.get('grupo') ? datos.grupo.find((g) => g.folio === params.get('grupo')) : null;
-      $('[data-titulo-vista]').textContent = g0 && ['en_integracion', 'confirmado'].includes(g0.estado) ? `Grupo ${g0.folio}` : 'Nuevo grupo';
-      document.title = `${$('[data-titulo-vista]').textContent} · ${document.title}`;
-    }
+    $('[data-volver]').href = conP('grupos.html');
+    // Las personas por asignar, por curso, sólo para quien arma los grupos
+    $('.arm-por-asignar').hidden = !arma;
     $('[data-leyenda-no]').textContent = `No disponible: ya pasó, faltan menos de ${anticipacion} días o ya hay ${maxSimultaneos} grupos`;
 
     /* ----- Un grupo que ya existe (?grupo=): completarlo o darle semana ----- */
@@ -103,12 +112,32 @@
       // Un enlace guardado a un grupo que ya no recibe (concluido, en curso, lleno): se dice, con su ficha (F3 B6)
       APD.pintaAviso(modo, 'info', `«${xPedido.calculado}» ya no recibe personas`,
         `Su situación es «${xPedido.situacion.texto}»${xPedido.lugar <= 0 ? ' y está lleno' : ''}. Puede armar otro grupo del curso aquí.`);
-      $('.aviso-texto', modo).append(el('p', {}, [el('a', { href: `grupo.html?folio=${encodeURIComponent(gPedido.folio)}`, texto: 'Ver la ficha del grupo' })]));
-    } else if (gExistente) {
-      APD.pintaAviso(modo, 'info', `${confirmadoYa ? 'Agregando personas a' : 'Completando'} «${xG.calculado}» · ${gExistente.folio}`,
-        confirmadoYa ? `Está confirmado: su semana no cambia aquí. Caben ${xG.lugar}.` : `Tiene ${plural(xG.n, 'persona', 'personas')}. Su curso y su tipo de grupo no cambian.`);
-      $('.aviso-texto', modo).append(el('p', {}, [el('a', { href: `grupos.html?curso=${P.claveCurso(gExistente.tipo_acreditacion, gExistente.modalidad)}&fijo=1`, texto: 'Armar un grupo nuevo en su lugar' })]));
+      $('.aviso-texto', modo).append(el('p', {}, [el('a', { href: ficha(gPedido.folio), texto: 'Ver la ficha del grupo' })]));
     }
+    /* ----- Pantalla corta de un grupo que ya existe (decisión de Liber del 16/12/2026): «Agregar personas» (?paso=3) sólo
+       con la lista y «Guardar»; «Cambiar la semana» (?paso=2) sólo con el calendario y «Guardar la semana». Sin la barra de
+       cuatro pasos ni el panel «Grupo en preparación»: no parece que se arma un grupo nuevo. ----- */
+    let panelFuera = null;
+    const corto = gExistente ? ((Number(params.get('paso')) || (gExistente.fecha_inicio || confirmadoYa ? 3 : 2)) === 2 && !confirmadoYa ? 'semana' : 'personas') : null;
+    if (corto) {
+      $('[data-titulo-vista]').textContent = corto === 'personas' ? 'Agregar personas' : gExistente.fecha_inicio ? 'Cambiar la semana' : 'Elegir la semana';
+      $('[data-bajada]').textContent = `${xG.calculado} · ${gExistente.folio} · ${plural(xG.n, 'persona', 'personas')} de ${gExistente.cupo_maximo}${confirmadoYa ? ' · confirmado' : ''}`;
+      $('[data-barra]').hidden = true;
+      // Fuera el panel: su «Siguiente» y su «Atrás» son del paso a paso (la columna lateral lo mostraría aunque esté oculto)
+      panelFuera = $('[data-panel-grupo]');
+      panelFuera.remove();
+      $('#panel-armar').classList.remove('con-lateral');
+      $('#panel-armar').classList.add('arm-corto');
+      const volver = $('[data-volver]');
+      volver.href = ficha(gExistente.folio);
+      volver.lastChild.textContent = 'Volver al grupo';
+      const enPaso = $(corto === 'personas' ? '#paso-personas' : '#paso-semana');
+      $('[data-accion="atras"]', enPaso).hidden = true;
+      $('[data-accion="siguiente"]', enPaso).textContent = corto === 'personas' ? 'Guardar' : 'Guardar la semana';
+    } else if (armando) {
+      $('[data-titulo-vista]').textContent = 'Nuevo grupo';
+    }
+    if (armando) document.title = `${$('[data-titulo-vista]').textContent} · ${document.title}`;
 
     /* ----- El trámite de una persona (?tramite=FOLIO), reporte de Liber del 13/12/2026 -----
        Quien llega a armar el grupo de un trámite (el paso 7 del recorrido) sólo ve el curso de ese trámite: si es de poda
@@ -127,14 +156,6 @@
       APD.pintaAviso(modo, 'info', `Grupo para el trámite ${sTramite.folio} · ${APD.cursoLargo(sTramite.tipo_acreditacion, sTramite.modalidad)}`,
         enEsperaTramite ? `Sólo se ofrece el curso de ese trámite. La persona que lo pidió, ${nombre}, queda marcada entre las propuestas.`
           : `Sólo se ofrece el curso de ese trámite. La persona que lo pidió, ${nombre}, ya no está en espera de curso.`);
-      $('.aviso-texto', modo).append(el('p', {}, [el('a', { href: 'grupos.html', texto: 'Ver los cuatro cursos' })]));
-    }
-    /* ----- Un grupo nuevo en lugar de otro (?curso=X&fijo=1), coherencia de contexto del 13/12/2026 -----
-       «Armar un grupo nuevo en su lugar» es del mismo curso que el grupo de donde se viene: sólo se ofrece ése, como con el
-       trámite de una persona. «Ver los cuatro cursos» regresa a la pantalla de siempre. */
-    const claveFija = !pedido && !sTramite && params.get('fijo') === '1' && P.deClave(params.get('curso')) ? params.get('curso') : null;
-    if (claveFija) {
-      APD.pintaAviso(modo, 'info', `Grupo nuevo · ${APD.cursoLargo(...P.deClave(claveFija))}`, 'Sólo se ofrece el curso del grupo de donde viene.');
       $('.aviso-texto', modo).append(el('p', {}, [el('a', { href: 'grupos.html', texto: 'Ver los cuatro cursos' })]));
     }
 
@@ -220,7 +241,7 @@
       // El curso de un grupo que ya existe no cambia
       // (revelado progresivo, 11/12/2026: los otros cursos no se muestran, en lugar de verse deshabilitados)
       // Lo mismo con el trámite de una persona: sólo su curso (reporte de Liber del 13/12/2026)
-      if (gExistente || claveTramite || claveFija) r.closest('label').hidden = r.value !== clave;
+      if (gExistente || claveTramite) r.closest('label').hidden = r.value !== clave;
     }
     form.addEventListener('change', (e) => {
       if (e.target.name !== 'curso' || e.target.value === clave) return;
@@ -630,6 +651,20 @@
       b.addEventListener('click', () => agregaASuGrupo(suyo, b));
       $('.aviso-texto', cajaSuGrupo).append(el('p', {}, [b]));
     }
+    /* Agregar a un grupo como lo haría la API (F3 M1 y B10): se guarda, se vuelve a leer y se cuenta a quién inscribió de
+       verdad la base; si no entró nadie, no queda nada guardado y se dice por qué. Resuelve con { n, no }. Lo usa «Agregarlas a su grupo». */
+    function agrega(g, folios) {
+      let entraron = [];
+      return P.guardaGrupoComprobado({
+        eventos: () => ({ tipo: 'agregar', grupo_id: g.id, folios, por: P.REVISORA.usuario }),
+        comprueba(d2, d1) {
+          const antes = activasEn(d1, g.id);
+          const ahora = activasEn(d2, g.id);
+          entraron = folios.filter((f) => ahora.has(f) && !antes.has(f));
+          return entraron.length ? null : `No se agregó a nadie: ${porQueNoEntraron(d2, d2.grupo.find((z) => z.id === g.id) || g, folios)}`;
+        }
+      }).then(() => ({ n: entraron.length, no: folios.filter((f) => !entraron.includes(f)) }));
+    }
     function agregaASuGrupo(suyo, boton) {
       const folios = elegidas().map((x) => x.s.folio);
       if (folios.length > suyo.lugar) {
@@ -640,7 +675,7 @@
       if (!libera) return;
       agrega(suyo.g, folios).then(({ n, no }) => {
         sinGuardar = false;
-        location.href = `grupo.html?folio=${encodeURIComponent(suyo.g.folio)}&hecho=agregadas&n=${n}${no.length ? `&no=${no.map(encodeURIComponent).join(',')}` : ''}`;
+        location.href = `${ficha(suyo.g.folio)}&hecho=agregadas&n=${n}${no.length ? `&no=${no.map(encodeURIComponent).join(',')}` : ''}`;
       }).catch((e) => {
         libera();
         APD.pintaAviso(cajaSuGrupo, 'error', `No se agregó a nadie a «${suyo.calculado}»`, e && e.motivo ? `${mayus(e.motivo.replace(/^No se agregó a nadie: /, ''))}. Vuelva a cargar la página para ver la espera de ahora.` : 'No se pudo guardar; intente de nuevo.', true);
@@ -708,7 +743,9 @@
        se ofrece llenarlos antes de abrir otro, sin impedir el grupo nuevo). No aplica al completar un grupo que ya existe. */
     function pintaAbiertos() {
       const caja = $('[data-abiertos]');
-      const lista = clave && !gExistente ? abiertosDe(...curso()) : [];
+      // El que está más cerca del mínimo, primero: es el que conviene llenar (16/12/2026)
+      const faltan = (x) => Math.max(0, x.g.cupo_minimo - x.n);
+      const lista = clave && !gExistente ? abiertosDe(...curso()).sort((a, b) => faltan(a) - faltan(b)) : [];
       caja.hidden = !lista.length;
       caja.replaceChildren();
       if (!lista.length) return;
@@ -733,7 +770,7 @@
     /* ----- Panel «Grupo en preparación» (escritorio, DIAGNOSTICO 4.4): lo elegido, el cupo y los botones del paso, que
        pulsan los de abajo del paso (hacen y revisan lo mismo). Con el panel fijo, los de abajo no se ven: un solo lugar
        para «Siguiente» (app/apd.css; decisión de Liber del 14/12/2026). Sin lista de elegidas: repetía las casillas. ----- */
-    const panel = $('[data-panel-grupo]');
+    const panel = panelFuera || $('[data-panel-grupo]');
     function pintaPanel() {
       const cc = c();
       const pares = [['Curso', clave ? APD.cursoLargo(...curso()) : 'Sin elegir']];
@@ -774,7 +811,6 @@
       if (gExistente) q.set('grupo', gExistente.folio);
       else if (sTramite) q.set('tramite', sTramite.folio);
       else if (clave) q.set('curso', clave);
-      if (claveFija) q.set('fijo', '1');
       if (clave && mes) q.set('mes', mes);
       if (clave && inicio) q.set('semana', inicio);
       q.set('paso', String(paso));
@@ -836,7 +872,25 @@
     }
     form.addEventListener('click', (e) => {
       const b = e.target.closest('[data-accion="siguiente"]');
-      if (b && form.contains(b)) antesDeAvanzar(e, FormKit.pasos.actual() + 1);
+      if (!b || !form.contains(b)) return;
+      // Pantalla corta: «Guardar» revisa el paso y guarda sin pasar por «Confirmar» (16/12/2026)
+      if (corto) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const i = FormKit.pasos.actual();
+        // «Guardar la semana» sin semana elegida no guarda nada: se pide (un grupo sin semana puede seguir así sólo al
+        // agregar personas)
+        const f = corto === 'semana' && !inicio ? { campo: 'fecha_inicio', mensaje: 'Elija una semana libre en el calendario: toque «Libre» en la semana que quiere.' } : impide(i);
+        if (f) { muestraImpide(i, f); return; }
+        // Cambiar la semana no agrega a nadie: las propuestas del paso 3 no se guardan
+        if (corto === 'semana') for (const x of filas) x.k.checked = false;
+        // El estándar sólo envía desde el último paso: se pasa a «Confirmar» sin foco ni historial (si algo falta al
+        // guardar, ahí se ve qué) y se guarda
+        FormKit.pasos.ir(pasos.length - 1, { foco: false, historial: false });
+        $('[data-armar="crear"]').click();
+        return;
+      }
+      antesDeAvanzar(e, FormKit.pasos.actual() + 1);
     }, true);
     $('[data-barra]').addEventListener('click', (e) => {
       const b = e.target.closest('[data-ir]');
@@ -952,9 +1006,9 @@
       sinGuardar = false;
       try { sessionStorage.removeItem(CLAVE_ELEGIDAS); } catch (e) { /* sin almacenamiento */ }
       const no = fuera.length ? `&no=${fuera.map(encodeURIComponent).join(',')}` : '';
-      if (!gExistente) { location.replace(`grupos.html?curso=${clave}&hecho=creado&a=${encodeURIComponent(g.folio)}${no}`); return; }
+      if (!gExistente) { location.replace(conP(`grupos.html?curso=${clave}&hecho=creado&a=${encodeURIComponent(g.folio)}${no}`)); return; }
       const hecho = entraron.length && (confirmadoYa || (g.fecha_inicio || null) === (gExistente.fecha_inicio || null)) ? 'agregadas' : 'propuesto';
-      location.replace(`grupo.html?folio=${encodeURIComponent(g.folio)}&hecho=${hecho}&n=${entraron.length}${no}`);
+      location.replace(`${ficha(g.folio)}&hecho=${hecho}&n=${entraron.length}${no}`);
     }
 
     /* ----- Arranque del paso a paso ----- */
@@ -998,8 +1052,8 @@
         el('table', { class: 'tabla tabla-bandeja arm-tabla' }, [
           el('caption', { class: 'solo-lector', texto: rotulo }),
           el('thead', {}, [el('tr', {}, ['Grupo', 'Semana', 'Personas', 'Situación', 'Lo que falta'].map((h) => el('th', { scope: 'col', texto: h }))
-            .concat([el('th', { scope: 'col' }, [el('span', { class: 'solo-lector', texto: 'Acciones' })])]))]),
-          el('tbody', {}, lista.map((x) => filaProgramado(x, P.enEspera(datos, x.g.tipo_acreditacion, x.g.modalidad))))
+            .concat([el('th', { scope: 'col', texto: 'Lo que sigue' })]))]),
+          el('tbody', {}, lista.map((x) => filaProgramado(x)))
         ])
       ]);
     }
@@ -1009,7 +1063,7 @@
       const reciben = activos.filter(recibePersonas);
       const enCurso = activos.filter((x) => !recibePersonas(x));
       for (const [sel, tab, lista, rotulo, vacio] of [
-        ['[data-programados="reciben"]', '#pe-programados', reciben, 'Grupos que reciben personas', 'Ningún grupo recibe personas por ahora. Use «Nuevo grupo».'],
+        ['[data-programados="reciben"]', '#pe-programados', reciben, 'Grupos que reciben personas', arma ? 'Ningún grupo recibe personas por ahora. Use «Nuevo grupo».' : 'Ningún grupo recibe personas por ahora.'],
         ['[data-programados="en-curso"]', '#pe-en-curso', enCurso, 'Grupos en curso', 'Ningún grupo está en curso.']]) {
         const t = $(tab);
         t.textContent = `${t.dataset.pestanaCuenta} (${lista.length})`;
@@ -1027,7 +1081,7 @@
       $('[data-terminados-titulo]').textContent = `Grupos que ya terminaron · ${hechos.length}`;
       $('[data-terminados-lista]').replaceChildren(...hechos.map((x) => el('li', { class: 'plan-terminado', 'data-grupo': x.g.folio }, [
         APD.grupoTitulo(x.g, datos), estado(x.situacion.texto, x.situacion.tono),
-        el('a', { class: 'btn-enlace', href: `grupo.html?folio=${encodeURIComponent(x.g.folio)}`, 'aria-label': `Ver el grupo ${x.calculado} · ${x.g.folio}`, texto: 'Ver' })
+        el('a', { class: 'btn-enlace', href: ficha(x.g.folio), 'aria-label': `Ver el grupo ${x.calculado} · ${x.g.folio}`, texto: 'Ver' })
       ])));
     }
 
@@ -1048,14 +1102,12 @@
         if (lista.length) cifras.push(['Espera más larga', plural(larga, 'día', 'días')]);
         const hijos = [el('h4', { class: 'arm-tab-curso', id, texto: APD.cursoLargo(t, m) }),
           el('dl', { class: 'arm-tab-cifras' }, cifras.map(([dt, dd]) => el('div', { 'data-cifra': dt === 'Espera más larga' && larga >= alerta ? 'alerta' : null }, [el('dt', { texto: dt }), el('dd', { texto: dd })])))];
-        if (abiertos.length) {
-          hijos.push(el('p', { class: 'arm-tab-nota', texto: abiertos.length === 1 ? 'Grupo que todavía recibe personas:' : 'Grupos que todavía reciben personas:' }),
-            el('ul', { class: 'arm-tab-abiertos' }, abiertos.map((x) => itemAbierto(x))));
-        } else {
-          const falta = cc.cupo_minimo - lista.length;
-          hijos.push(el('p', { class: 'arm-tab-nota', texto: `Ningún grupo recibe personas.${falta > 0 ? ` ${falta === 1 ? 'Falta 1 persona' : `Faltan ${falta} personas`} para el mínimo de un grupo (${cc.cupo_minimo}).` : ''}` }));
-        }
-        hijos.push(el('p', { class: 'arm-tab-acciones' }, [el('a', { href: `grupos.html?curso=${k}`, 'aria-label': `Nuevo grupo de ${APD.cursoLargo(t, m)}`, texto: 'Nuevo grupo de este curso' })]));
+        // Sólo las personas (decisión de Liber del 16/12/2026): los grupos salen una vez, en «Todos los grupos», y se crean
+        // con «Nuevo grupo»
+        const falta = cc.cupo_minimo - lista.length;
+        hijos.push(el('p', { class: 'arm-tab-nota', texto: abiertos.length
+          ? `${abiertos.length === 1 ? '1 grupo de este curso recibe' : `${abiertos.length} grupos de este curso reciben`} personas: está${abiertos.length === 1 ? '' : 'n'} en «Todos los grupos».`
+          : `Ningún grupo recibe personas.${falta > 0 ? ` ${falta === 1 ? 'Falta 1 persona' : `Faltan ${falta} personas`} para el mínimo de un grupo (${cc.cupo_minimo}).` : ''}` }));
         return el('section', { class: 'tarjeta arm-tab', 'aria-labelledby': id, 'data-tablero-curso': k }, hijos);
       }));
     }
@@ -1069,8 +1121,8 @@
     function siguienteDe(x) {
       const { g } = x;
       const pasada = Boolean(g.fecha_inicio) && g.fecha_inicio <= hoy;
-      if (g.estado === 'en_integracion' && (!g.fecha_inicio || pasada)) return { texto: pasada ? 'Elegir otra semana' : 'Elegir su semana', href: `grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=2` };
-      return { texto: 'Agregar personas', href: `grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=3` };
+      if (g.estado === 'en_integracion' && (!g.fecha_inicio || pasada)) return { texto: pasada ? 'Elegir otra semana' : 'Elegir la semana', href: conP(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=2`) };
+      return { texto: 'Agregar personas', href: conP(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=3`) };
     }
     function itemAbierto(x) {
       const { g } = x;
@@ -1080,7 +1132,7 @@
       const sit = g.estado === 'en_integracion' ? (faltaMin > 0 ? `Por confirmar · ${faltaMin === 1 ? 'falta 1' : `faltan ${faltaMin}`}` : 'Por confirmar') : x.situacion.texto;
       const sig = siguienteDe(x);
       return el('li', { 'data-grupo': g.folio }, [
-        el('span', { class: 'arm-tab-grupo' }, [el('a', { class: 'mono', href: `grupo.html?folio=${encodeURIComponent(g.folio)}`, 'aria-label': `${g.folio}: ver la ficha de ${x.calculado}`, texto: g.folio }),
+        el('span', { class: 'arm-tab-grupo' }, [el('a', { class: 'mono', href: ficha(g.folio), 'aria-label': `${g.folio}: ver la ficha de ${x.calculado}`, texto: g.folio }),
           el('span', { texto: `${semana} · ${g.integracion === 'especifico' ? x.integracion.replace('De una organización · ', '') : 'Combinado'}` })]),
         el('span', { class: 'arm-tab-libres', texto: plural(x.lugar, 'lugar libre', 'lugares libres') }),
         estado(sit, g.estado === 'en_integracion' ? 'pend' : x.situacion.tono),
@@ -1089,14 +1141,13 @@
     }
 
     /* La fila de un grupo: folio con su ficha, semana, personas, situación, lo que falta y sus acciones */
-    function filaProgramado(x, espera) {
+    function filaProgramado(x) {
       const { g } = x;
-      const k = P.claveCurso(g.tipo_acreditacion, g.modalidad);
       const fin = APD.ultimoDia(datos, g);
       const integra = g.estado === 'en_integracion';
       // Con fecha, pero ya pasó: una propuesta que nadie confirmó o un grupo confirmado que no inició (P124; R4-04 y RI-07)
       const pasada = Boolean(g.fecha_inicio) && g.estado !== 'en_curso' && g.fecha_inicio <= hoy;
-      // Confirmados y en curso: la situación según la fecha, la misma de la ficha y de «Capacitación» (B2-02)
+      // Confirmados y en curso: la situación según la fecha, la misma de la ficha (B2-02)
       const situacion = pasada && integra ? estado('Propuesta vencida', 'pend')
         : integra && !g.fecha_inicio ? estado('Sin semana', 'pend') : estado(x.situacion.texto, x.situacion.tono);
       const faltaMin = g.cupo_minimo - x.n;
@@ -1109,35 +1160,31 @@
       }
       // Un grupo confirmado que no inició ya no espera semana ni confirmación: se inicia o se cancela (B2-02)
       const noInicio = g.estado === 'confirmado' && g.fecha_inicio < hoy;
-      const textoFalta = noInicio ? 'Iniciarlo o cancelarlo' : !integra ? '—' : falta.length ? mayus(y(falta)) : 'Que Capacitación lo confirme';
-      const acciones = [];
+      const textoFalta = noInicio ? 'Iniciarlo o cancelarlo' : !integra ? '—' : falta.length ? mayus(y(falta)) : 'Nada: listo para confirmar';
       const nombre = `${x.calculado} · ${g.folio}`;
-      if (x.recibe && faltaMin > 0 && !pasada) {
-        const propia = g.integracion === 'especifico';
-        const van = P.lasQueMasEsperan(espera, Math.min(faltaMin, x.lugar), propia ? (z) => z.s.organizacion_id === g.organizacion_id : null);
-        if (van.length) {
-          const b = el('button', { type: 'button', class: 'btn btn-secundario btn-chico', 'aria-label': `${van.length === 1 ? 'Completar con la que más espera' : `Completar con las ${van.length} que más esperan`}: ${nombre}`,
-            texto: van.length === 1 ? 'Completar con la que más espera' : `Completar con las ${van.length} que más esperan` });
-          b.addEventListener('click', () => {
-            // Deshabilitado mientras guarda (F3 B10); el aviso dice cuántas entraron de verdad (F3 M1)
-            const libera = APD.ocupa(b);
-            if (!libera) return;
-            agrega(g, van.map((z) => z.s.folio))
-              .then(({ n, no }) => irConAviso('agregadas', g.folio, n, no, k))
-              .catch((e) => { libera(); APD.pintaAviso($('[data-hecho]'), 'error', e && e.motivo ? `No se agregó a nadie a «${x.calculado}»` : 'No se pudo guardar',
-                e && e.motivo ? `${mayus(e.motivo.replace(/^No se agregó a nadie: /, ''))}. Vuelva a cargar la página para ver la espera de ahora.` : 'Intente de nuevo.', true); });
-          });
-          acciones.push(b);
-        }
-      }
+      /* Lo que sigue (decisión de Liber del 16/12/2026): un solo botón por grupo, el primero que le toca a este perfil, en el
+         orden del trámite: la semana y las personas (quien arma los grupos), la persona instructora (Capacitación, con
+         semana) y confirmar (Capacitación, sin nada pendiente). Si no le toca nada, «Ver» y quién sigue. */
+      const enGrupos = (n) => conP(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=${n}`);
+      let sigue = null;
+      let quien = '';
       if (integra) {
-        const texto = pasada ? 'Elegir otra semana' : g.fecha_inicio ? 'Cambiar la semana' : 'Elegir semana';
-        acciones.push(el('a', { class: 'btn-enlace', href: `grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=2`, 'aria-label': `${texto}: ${nombre}`, texto }));
-      }
-      if (x.recibe) acciones.push(el('a', { class: 'btn-enlace', href: `grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=3`, 'aria-label': `Agregar personas: ${nombre}`, texto: 'Agregar personas' }));
+        const sinSemana = !g.fecha_inicio || pasada;
+        if (sinSemana && arma) sigue = { texto: pasada ? 'Elegir otra semana' : 'Elegir la semana', href: enGrupos(2) };
+        else if (faltaMin > 0 && x.lugar > 0 && arma && !sinSemana) sigue = { texto: 'Agregar personas', href: enGrupos(3) };
+        else if (!sinSemana && !g.instructor && asigna) sigue = { texto: 'Asignar instructor', href: `${ficha(g.folio)}#t-confirmar` };
+        else if (!falta.length && asigna) sigue = { texto: 'Confirmar', href: `${ficha(g.folio)}#t-confirmar`, principal: true };
+        else if (faltaMin > 0 && arma) sigue = { texto: 'Agregar personas', href: enGrupos(3) };
+        if (!sigue) quien = sinSemana || faltaMin > 0 ? 'Lo hace Atención de trámites' : 'Lo hace Capacitación';
+      } else if (x.recibe && x.lugar > 0 && arma) sigue = { texto: 'Agregar personas', href: enGrupos(3) };
+      if (soloLectura) quien = '';
+      const accion = sigue
+        ? el('a', { class: `btn ${sigue.principal ? 'btn-primario' : 'btn-secundario'} btn-chico`, href: sigue.href, 'aria-label': `${sigue.texto}: ${nombre}`, texto: sigue.texto })
+        : el('a', { class: 'btn-enlace', href: ficha(g.folio), 'aria-label': `Ver el grupo ${nombre}`, texto: 'Ver' });
+      const acciones = [accion].concat(quien ? [el('span', { class: 'arm-prog-quien texto-gris', texto: quien })] : []);
       const semana = g.fecha_inicio ? (fin && fin !== g.fecha_inicio ? `Del ${fechaCorta(g.fecha_inicio)} al ${fechaCorta(fin)}` : `El ${fechaCorta(g.fecha_inicio)}`) : 'Sin semana';
       return el('tr', { 'data-grupo': g.folio, 'data-situacion': g.estado }, [
-        el('td', {}, [el('a', { class: 'btn-enlace mono', href: `grupo.html?folio=${encodeURIComponent(g.folio)}`, 'aria-label': `${g.folio}: ver la ficha de ${x.calculado}`, texto: g.folio }),
+        el('td', {}, [el('a', { class: 'btn-enlace mono', href: ficha(g.folio), 'aria-label': `${g.folio}: ver la ficha de ${x.calculado}`, texto: g.folio }),
           // El curso, debajo del folio con su tipo de grupo: la tabla junta los cuatro cursos (14/12/2026) sin una columna más
           el('span', { class: 'arm-prog-tipo', texto: `${APD.cursoLargo(g.tipo_acreditacion, g.modalidad)} · ${g.integracion === 'especifico' ? x.integracion.replace('De una organización · ', '') : 'Combinado'}` })]),
         el('td', { texto: semana }),
@@ -1170,23 +1217,6 @@
       for (const f of folios) { const [quien, r] = porQueNo(d, g, f); porRazon.set(r, (porRazon.get(r) || []).concat([quien])); }
       return [...porRazon].map(([r, quienes]) => `${quienes.join(', ')}: ${r}`).join('; ');
     }
-    /* Agregar a un grupo como lo haría la API (F3 M1 y B10): se guarda, se vuelve a leer y se cuenta a quién inscribió de
-       verdad la base; si no entró nadie, no queda nada guardado y se dice por qué. Resuelve con { n, no }. */
-    function agrega(g, folios) {
-      let entraron = [];
-      return P.guardaGrupoComprobado({
-        eventos: () => ({ tipo: 'agregar', grupo_id: g.id, folios, por: P.REVISORA.usuario }),
-        comprueba(d2, d1) {
-          const antes = activasEn(d1, g.id);
-          const ahora = activasEn(d2, g.id);
-          entraron = folios.filter((f) => ahora.has(f) && !antes.has(f));
-          return entraron.length ? null : `No se agregó a nadie: ${porQueNoEntraron(d2, d2.grupo.find((z) => z.id === g.id) || g, folios)}`;
-        }
-      }).then(() => ({ n: entraron.length, no: folios.filter((f) => !entraron.includes(f)) }));
-    }
-    function irConAviso(hecho, folio, n, no, k) {
-      location.href = `grupos.html?curso=${k || clave || ''}&hecho=${hecho}&a=${encodeURIComponent(folio)}${n ? `&n=${n}` : ''}${no && no.length ? `&no=${no.map(encodeURIComponent).join(',')}` : ''}`;
-    }
     /* ----- Aviso de lo que se acaba de hacer (llega en la dirección): crear, completar, confirmar ----- */
     function avisoHecho() {
       const hecho = params.get('hecho');
@@ -1195,7 +1225,7 @@
       const x = P.grupo(datos, g);
       const n = Number(params.get('n')) || 0;
       const no = (params.get('no') || '').split(',').filter(Boolean);
-      const enlace = el('p', {}, [el('a', { href: `grupo.html?folio=${encodeURIComponent(g.folio)}`, texto: 'Ver la ficha del grupo' })]);
+      const enlace = el('p', {}, [el('a', { href: ficha(g.folio), texto: 'Ver la ficha del grupo' })]);
       // Sin fecha, dos grupos se llaman igual: el aviso lleva el folio (auditoría «intentar romperlo», F3 B5)
       const cual = g.fecha_inicio ? x.calculado : `${x.calculado} · ${g.folio}`;
       const falta = g.cupo_minimo - x.n;

@@ -233,11 +233,12 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
 
   await paso('grupos programados y su grupo', async () => {
     // M2, M3, M4 y M7 desde el paso a paso (24/10/2026; antes, el planeador): todos los grupos que reciben están en «Grupos
-    // programados», cada uno con «Agregar personas» que dice cuál es
+    // programados», cada uno con un solo botón («Lo que sigue», 16/12/2026) que dice cuál es
     await ir('grupos.html?curso=poda-nueva&paso=3', '#paso-personas:not([hidden]) .plan-persona');
-    const destinos = await pg.$$eval('[data-programados] a', (l) => l.filter((a) => /^Agregar personas/.test(a.textContent)).map((a) => a.getAttribute('aria-label')));
-    comprueba(destinos.length === 5 && destinos.some((x) => /Iztapalapa/.test(x)) && destinos.some((x) => /Comisión Federal de Electricidad/.test(x) && /APD-G-2026-021/.test(x)),
-      t('Grupos programados: cada grupo que recibe lleva «Agregar personas», con su nombre (de quién es y sus fechas)'));
+    const destinos = await pg.$$eval('[data-programados="reciben"] tbody tr', (l) => l.map((tr) => [...tr.querySelectorAll('.arm-prog-acciones a')].map((a) => a.getAttribute('aria-label'))));
+    comprueba(destinos.length === 5 && destinos.every((x) => x.length === 1) && destinos.some(([x]) => /Iztapalapa/.test(x)) && destinos.some(([x]) => /Comisión Federal de Electricidad/.test(x) && /APD-G-2026-021/.test(x))
+      && destinos.some(([x]) => /^Agregar personas/.test(x)),
+      t('Grupos programados: cada grupo que recibe lleva un solo botón, con su nombre (de quién es y sus fechas)'));
     comprueba((await Promise.all(['APD-G-2026-004', 'APD-G-2026-005', 'APD-G-2026-021', 'APD-G-2026-022', 'APD-G-2026-023'].map((f) => pg.locator(`[data-programados] tr[data-grupo="${f}"]`).count()))).every((n) => n === 1), t('Grupos programados: están todos los grupos que reciben'));
     const semana26 = await texto('.arm-semana[data-lunes="2026-12-21"]');
     comprueba(/APD-G-2026-005/.test(semana26) && /APD-G-2026-023/.test(semana26) && /No disponible\s*Ya hay 2 grupos/.test(semana26), t('calendario: una semana con dos grupos los nombra a los dos y ya no está disponible («Ya hay 2 grupos»)'));

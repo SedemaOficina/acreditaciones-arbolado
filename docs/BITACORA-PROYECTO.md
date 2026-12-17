@@ -2901,3 +2901,33 @@ tamaños y «Ayuda» sin cambio.
   lint en verde; probar-sitio 3,554/3,554; revelado 73/73; acomodos 183 pantallas, 0; volumen 136. Auditor: los mismos
   421 hallazgos que `main` (378 texto recortado, 36 controles de menos de 44 px, 6 botones sin efecto, 1 encimado).
 - Mapa del trámite, lista de correos y lineamientos: sin cambios (sólo color y un aviso del menú).
+
+## 2026-12-17 · Bloque 157 · «Grupos» en un solo lugar
+
+Pedido de Liber (16/12/2026): el módulo de grupos era confuso (botones repetidos, restos de versiones, no se sabía por
+dónde empezar). Análisis en el hilo («ANALISIS-GRUPOS-2026-12-16.md» en los archivos del proyecto), cuatro fichas con
+recomendación (elegidas las cuatro recomendadas) y maqueta sobre las pantallas reales aprobada («sí, así me gusta»).
+
+- **Una sola entrada «Grupos»** para todos los perfiles (`personal.js`, `pintaSesion`): Capacitación y el directivo ya no
+  entran a «Grupos por confirmar»; la administración ya no tiene dos entradas. El globito cuenta, para Capacitación, los
+  grupos por asignar o confirmar. `capacitacion.js` sólo lleva a `grupos.html?perfil=` (un enlace guardado sigue
+  funcionando). Nuevo `APD_PERSONAL.conPerfil(href, perfil)`.
+- **`grupos.html` según el perfil** (`grupos.js`): quien arma (revisión y cotejo, administración) ve las personas por curso,
+  «Nuevo grupo» y la tabla; Capacitación y el directivo, sólo la tabla, y nunca el paso a paso. Las tarjetas por curso
+  sólo cuentan personas; sin la lista de grupos ni «Nuevo grupo de este curso». La tabla lleva la columna «Lo que sigue»
+  con **un solo botón**: «Elegir la semana», «Agregar personas», «Asignar instructor», «Confirmar» o «Ver» con quién sigue.
+  Se quita «Completar con las N que más esperan» (y su `irConAviso`; `agrega` se queda para «Agregarlas a su grupo»).
+- **Pantalla corta** para un grupo que ya existe (`?grupo=…&paso=3` «Agregar personas»; `&paso=2` «Elegir/Cambiar la
+  semana»): sin barra de pasos ni panel «Grupo en preparación» (`.arm-corto` en `apd.css`), «Guardar» o «Guardar la
+  semana» guardan desde ahí (pasan a «Confirmar» sin foco y envían). «Guardar la semana» sin elegirla la pide; al cambiar
+  la semana no se agrega a nadie. Se quitan «Armar un grupo nuevo en su lugar» y la dirección `?fijo=1`.
+- **Los enlaces conservan `?perfil=`** (fichas, «Nuevo grupo», «Volver», tras crear o guardar, y el regreso de la ficha):
+  la administración ya no se vuelve revisión y cotejo al abrir una ficha desde «Grupos».
+- El aviso del paso 1 de «Nuevo grupo» ordena los grupos abiertos del que está más cerca del mínimo al más lejano.
+- Pruebas (`probar-sitio.mjs`): paso a paso, caminos de grupos, coherencia de contexto, programar, «romper» F3 M1/M3/B10,
+  P131, menú por perfil y menú de pruebas, `probar-volumen` (un solo botón por grupo), ajustes del 25/10 (Capacitación), cifras de grupos y perfil directivo, adaptados
+  a lo anterior; `estados-sitio`, `probar-revelado` e `inventario-textos` apuntan a `grupos.html?perfil=`. `capacitacion.html`
+  queda como página que lleva a «Grupos» (sin tablas). Para el directivo, la bajada de «Grupos» dice «Sólo consulta».
+  `DECISIONES.md` y `ETAPA-2-PANTALLAS.md` al día.
+- Mapa del trámite: Capacitación y el directivo entran a «Grupos» (perfiles y pantallas). Lista de correos, pendientes y
+  lineamientos sin cambios (no cambia quién hace qué, sólo dónde se hace).

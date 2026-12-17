@@ -779,7 +779,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .arm-tab-cifras > div { display: grid; }
 .arm-tab-cifras dt { font-size: var(--t-sm); color: var(--gris); }
 .arm-tab-cifras dd { margin: 0; font: var(--peso-fuerte) var(--t-lg)/var(--interlineado-compacto) var(--fuente-titulo); }
-.arm-tab-nota, .arm-tab-acciones { margin: 0; }
+.arm-tab-nota { margin: 0; }
 .arm-tab-nota { font-size: var(--t-md); color: var(--gris); }
 .arm-tab-abiertos { display: grid; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
 .arm-tab-abiertos li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-1) var(--e-3); padding: var(--e-2) var(--e-3); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); }
@@ -1278,7 +1278,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
    queda abajo. Más bajo que 700 px, el panel no es fijo ni lleva botones: los del paso, como en teléfono. */
 @media (min-width: 1024px) and (min-height: 700px) {
   .panel-grupo-acciones { display: flex; }
-  #armar [data-paso]:not(#paso-confirmar) > .acciones { display: none; }
+  /* Salvo en la pantalla corta de un grupo que ya existe (.arm-corto, 16/12/2026): sin panel, «Guardar» va abajo */
+  .arm:not(.arm-corto) #armar [data-paso]:not(#paso-confirmar) > .acciones { display: none; }
 }
 
 /* ───── 5 · Asistencia (DIAGNOSTICO 4.5, con el cambio de Liber del 25/10/2026, 14:54: una persona por renglón) ───── */

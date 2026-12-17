@@ -94,7 +94,7 @@ export const ESTADOS = [
   // corrección y la persona en su última oportunidad o con la solicitud cerrada al agotarlas. Al corregir en su última
   // oportunidad (solicitud.html?folio=) es la misma pantalla que «corregir-observaciones»: no se repite aquí (repetía su
   // aviso conocido, «a.salto»); la línea de las oportunidades la prueba probar-sitio (SOLO=ajustes25), con axe
-  ['capacitacion', 'capacitacion.html', null],
+  ['capacitacion', 'grupos.html?perfil=capacitacion', null],
   ['grupo-capacitacion', `grupo.html?folio=${(datos.grupo.find((g) => g.estado === 'en_integracion' && g.fecha_inicio) || {}).folio}&perfil=capacitacion`, null],
   ['grupo-en-curso-capacitacion', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}&perfil=capacitacion`, null],
   segundaCorreccion && ['revisar-ultima-oportunidad', `revisar.html?folio=${segundaCorreccion.folio}`, null],
@@ -109,6 +109,6 @@ export const ESTADOS = [
   ['acreditaciones-directivo', 'acreditaciones.html?perfil=directivo', null],
   ['acreditacion-directivo', 'acreditacion.html?numero=PD-2026-K100&perfil=directivo', null],
   // Y lo que consulta (respuesta de Liber del 26/10/2026): sus grupos, sólo de lectura, y la ficha de uno en curso
-  ['grupos-directivo', 'capacitacion.html?perfil=directivo', null],
+  ['grupos-directivo', 'grupos.html?perfil=directivo', null],
   ['grupo-en-curso-directivo', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}&perfil=directivo`, null]
 ].filter(Boolean);

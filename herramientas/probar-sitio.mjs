@@ -1741,29 +1741,37 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   await aProgramados(pg);
   await Promise.all([pg.waitForNavigation(), pg.click(`[data-programados] tr[data-grupo="${g005.folio}"] a:has-text("Agregar personas")`)]);
   await listoGrupos(pg);
-  comprueba(/grupo=APD-G-2026-005/.test(pg.url()) && await pasoDe(pg) === 3 && /Completando «Poda nueva · del 21 al 25 de diciembre» · APD-G-2026-005/.test(await texto('[data-modo-grupo]')),
-    t('«Agregar personas» de la tabla abre el paso 3 con ese grupo'));
+  // Pantalla corta (decisión de Liber del 16/12/2026): sin la barra de cuatro pasos ni el panel «Grupo en preparación»
+  comprueba(/grupo=APD-G-2026-005/.test(pg.url()) && await pasoDe(pg) === 3 && (await texto('[data-titulo-vista]')) === 'Agregar personas' && /APD-G-2026-005/.test(await texto('[data-bajada]'))
+    && await pg.isHidden('[data-barra]') && await pg.locator('[data-panel-grupo]').count() === 0 && await pg.locator('[data-modo-grupo] a:has-text("Armar un grupo nuevo")').count() === 0,
+    t('«Agregar personas» de la tabla abre la pantalla corta de ese grupo: sin barra de pasos, sin panel y sin «Armar un grupo nuevo en su lugar»'));
   await soloA(pg, [primeraEspera]);
   comprueba(/^2 de 25 lugares/.test(await texto('[data-cuenta-personas]')), t('la cuenta del paso 3 suma a las que ya están en el grupo («2 de 25 lugares»)'));
-  await siguientePaso(pg);
-  comprueba(/Sigue por confirmar/.test(await texto('[data-queda]')) && (await texto('[data-armar="crear"]')) === 'Guardar los cambios', t('paso 4 de un grupo que ya existe: dice que sigue por confirmar y el botón guarda los cambios'));
-  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-005/), pg.click('[data-armar="crear"]')]);
+  comprueba((await texto('#paso-personas [data-accion="siguiente"]')) === 'Guardar' && await pg.isHidden('#paso-personas [data-accion="atras"]'), t('pantalla corta: un solo botón, «Guardar», sin «Atrás»'));
+  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-005/), pg.click('#paso-personas [data-accion="siguiente"]')]);
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
   comprueba(/Se agregó 1 persona al grupo/.test(await texto('[data-hecho]:not(.pasos-btn)')) && await pg.isVisible(`[data-filas] tr[data-folio="${primeraEspera}"]`), t('agregar a un grupo desde el paso a paso: aviso en su ficha y la persona ya está en el grupo'));
   await pg.goto(BASE + 'grupos.html?curso=poda-nueva&paso=3');
   await listoGrupos(pg);
   comprueba((await pg.$$('[data-personas] .plan-persona input')).length === enEsperaPoda - 1 && /2 de 25/.test(await texto(`[data-programados] tr[data-grupo="${g005.folio}"]`)), t('la persona sale de la espera y el grupo suma'));
-  // Completar con las que más esperan y confirmar ahí mismo (ya tiene fecha, hora e instructor)
+  // Completar hasta el mínimo: «Agregar personas» propone a las que más esperan («Completar con las N» se quitó: agregaba
+  // sin enseñar a quién, decisión de Liber del 16/12/2026)
   await aProgramados(pg);
-  const completar = pg.locator(`[data-programados] tr[data-grupo="${g005.folio}"] button:has-text("Completar con las 3 que más esperan")`);
-  comprueba(await completar.count() === 1, t('«Completar con las 3 que más esperan» dice cuántas faltan para el mínimo'));
-  await Promise.all([pg.waitForNavigation(), completar.click()]);
+  const filaG5 = `[data-programados] tr[data-grupo="${g005.folio}"]`;
+  comprueba(await pg.locator(`${filaG5} :is(a, button)`).filter({ hasText: /^(Agregar personas|Completar|Elegir|Cambiar|Confirmar|Asignar)/ }).count() === 1
+    && await pg.locator(`${filaG5} button:has-text("Completar")`).count() === 0, t('cada grupo de la tabla lleva un solo botón, el que sigue («Agregar personas»); ya no hay «Completar con las N»'));
+  await Promise.all([pg.waitForNavigation(), pg.click(`${filaG5} a:has-text("Agregar personas")`)]);
+  await listoGrupos(pg);
+  comprueba(/^5 de 25 lugares/.test(await texto('[data-cuenta-personas]')), t('«Agregar personas» propone a las que más esperan hasta el mínimo («5 de 25 lugares»)'));
+  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-005/), pg.click('#paso-personas [data-accion="siguiente"]')]);
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
-  comprueba(/Se agregaron 3 personas a «Poda nueva · del 21 al 25 de diciembre»/.test(await texto('[data-hecho]:not(.pasos-btn)')) && /5 de 25/.test(await texto(`[data-programados] tr[data-grupo="${g005.folio}"]`))
-    && await pg.locator(`[data-programados] tr[data-grupo="${g005.folio}"][data-nuevo]`).count() === 1, t('completar llena el grupo hasta el mínimo con las que más esperan; el aviso lo dice y la fila queda resaltada'));
-  // Quien arma los grupos ya no confirma (ajustes del equipo, 25/10/2026): la fila dice que lo confirma Capacitación
-  comprueba(await pg.locator(`[data-programados] tr[data-grupo="${g005.folio}"] :is(button, a):has-text("Confirmar el grupo")`).count() === 0
-    && /Que Capacitación lo confirme/.test(await texto(`[data-programados] tr[data-grupo="${g005.folio}"]`)), t('cotejo ya no confirma desde la tabla: la fila dice que falta que Capacitación lo confirme'));
+  comprueba(/Se agregaron 3 personas al grupo/.test(await texto('[data-hecho]:not(.pasos-btn)')), t('guardar llena el grupo hasta el mínimo y la ficha lo dice'));
+  await pg.goto(BASE + 'grupos.html');
+  await listoGrupos(pg);
+  await aProgramados(pg);
+  // Quien arma los grupos no confirma (ajustes del equipo, 25/10/2026): la fila dice que lo hace Capacitación
+  comprueba(/5 de 25/.test(await texto(filaG5)) && await pg.locator(`${filaG5} :is(button, a):has-text("Confirmar")`).count() === 0
+    && /Lo hace Capacitación/.test(await texto(filaG5)), t('cotejo no confirma desde la tabla: la fila dice que lo hace Capacitación'));
   // Capacitación lo confirma en la ficha (ya tiene persona instructora: «Confirmar el grupo»)
   await pg.goto(BASE + `grupo.html?folio=${g005.folio}&perfil=capacitacion`);
   await pg.waitForSelector('#confirmar:not([hidden])');
@@ -1789,18 +1797,23 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   await agregar.waitFor();
   await Promise.all([pg.waitForURL(/grupos\.html/), agregar.click()]);
   await listoGrupos(pg);
-  comprueba(new RegExp(`grupos\\.html\\?grupo=${integracion.folio}&`).test(pg.url()) && /paso=3/.test(pg.url()) && await pasoDe(pg) === 3 && /Completando «Poda nueva · sin fecha» · APD-G-2026-004/.test(await texto('[data-modo-grupo]'))
+  comprueba(new RegExp(`grupos\\.html\\?grupo=${integracion.folio}&`).test(pg.url()) && /paso=3/.test(pg.url()) && await pasoDe(pg) === 3 && (await texto('[data-titulo-vista]')) === 'Agregar personas' && /APD-G-2026-004/.test(await texto('[data-bajada]'))
     && await pg.$$eval('label:has(input[name="curso"])', (l) => l.filter((x) => x.hidden).length) === 3, t('R4-14: «Agregar personas de la espera» de la ficha abre el paso 3 de Grupos con ese grupo; su curso no cambia (los otros no se muestran)'));
   // Grupos con el grupo y sin paso (antes, la dirección vieja espera.html; se retiró el 13/12/2026)
   await pg.goto(BASE + `grupos.html?curso=poda-nueva&grupo=${integracion.folio}`);
   await listoGrupos(pg);
-  comprueba(/Completando «Poda nueva · sin fecha»/.test(await texto('[data-modo-grupo]')) && await pasoDe(pg) === 2, t('Grupos con ?grupo= abre ese grupo (paso 2: no tiene semana)'));
-  // Sin semana todavía: se puede seguir sin elegirla y sólo agregar personas
-  await siguientePaso(pg);
+  comprueba((await texto('[data-titulo-vista]')) === 'Elegir la semana' && await pasoDe(pg) === 2 && (await texto('#paso-semana [data-accion="siguiente"]')) === 'Guardar la semana',
+    t('Grupos con ?grupo= y sin paso abre ese grupo en «Elegir la semana» (no tiene semana), con «Guardar la semana»'));
+  // «Guardar la semana» sin elegir una: se pide y no se guarda nada (16/12/2026)
+  await pg.click('#paso-semana [data-accion="siguiente"]');
+  await pg.waitForSelector('[data-cal-estado]:not([hidden])');
+  comprueba(/Elija una semana libre/.test(await texto('[data-cal-estado]')) && /grupos\.html/.test(pg.url()), t('«Guardar la semana» sin elegirla: pide una semana libre y no guarda'));
+  // Sin semana todavía: «Agregar personas» agrega sin elegirla
+  await pg.goto(BASE + `grupos.html?grupo=${integracion.folio}&paso=3`);
+  await listoGrupos(pg);
   const primero = await pg.getAttribute('[data-personas] .plan-persona input', 'value');
   await soloA(pg, [primero]);
-  await siguientePaso(pg);
-  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-004/), pg.click('[data-armar="crear"]')]);
+  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-004/), pg.click('#paso-personas [data-accion="siguiente"]')]);
   await pg.waitForSelector('[data-filas] tr');
   comprueba(await pg.isVisible(`[data-filas] tr[data-folio="${primero}"]`) && /Poda nueva · sin fecha/.test(await texto('#t-grupo .grupo-nombre')), t('sin elegir semana, la persona elegida queda en el grupo y el grupo sigue sin fecha'));
   comprueba((await texto('#t-grupo .grupo-folio')) === integracion.folio, t('la ficha del grupo se titula con su nombre calculado y su folio en chico'));
@@ -1823,9 +1836,7 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   await listoGrupos(pg);
   await pg.click('[data-mes="1"]');
   await pg.click(`.arm-semana-elegir[data-lunes="${isoMas(19)}"]`);
-  await siguientePaso(pg);
-  await siguientePaso(pg);
-  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-004/), pg.click('[data-armar="crear"]')]);
+  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-004/), pg.click('#paso-semana [data-accion="siguiente"]')]);
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
   comprueba(/Se guardaron los cambios del grupo/.test(await texto('[data-hecho]:not(.pasos-btn)')) && /Instructores y Capacitación le asigna la persona instructora y lo confirma/.test(await texto('[data-hecho]:not(.pasos-btn)')),
     t('la semana elegida en «Grupos» queda como propuesta y el aviso dice que Capacitación le asigna la persona instructora y lo confirma'));
@@ -2159,26 +2170,15 @@ async function coherenciaContexto(navegador, ancho, alto) {
     await base.pg.goto(BASE + 'material.html');
     await base.pg.waitForSelector('[data-resumen]:not(:empty)');
     comprueba(!(await base.pg.evaluate(() => document.querySelector('.material-curso').hidden)) && await base.pg.locator('.material-de-tramite').count() === 0, t('el material sin trámite sigue preguntando qué acreditación se prepara'));
-    // «Armar un grupo nuevo en su lugar»: sólo el curso del grupo de donde se viene
+    // Un grupo que ya existe ya no ofrece «Armar un grupo nuevo en su lugar» (decisión de Liber del 16/12/2026: un grupo
+    // nuevo, sólo con «Nuevo grupo»); con ?curso= se preselecciona ese curso y se ven los cuatro
     const cursos = () => base.pg.evaluate(() => [...document.querySelectorAll('input[name="curso"]')].filter((r) => !r.closest('label').hidden).map((r) => r.value));
     await base.pg.goto(BASE + 'grupos.html?grupo=APD-G-2026-004&paso=2');
     await listoGrupos(base.pg);
-    const enSuLugar = await base.pg.evaluate(() => { const a = [...document.querySelectorAll('[data-modo-grupo] a')].find((e) => /en su lugar/.test(e.textContent)); return a ? a.getAttribute('href') : null; });
-    comprueba(/curso=[a-z]+-[a-z]+&fijo=1$/.test(enSuLugar || ''), t(`«Armar un grupo nuevo en su lugar» lleva el curso fijo (${enSuLugar})`));
-    const k = (enSuLugar || '').match(/curso=([a-z]+-[a-z]+)/)[1];
-    await base.pg.goto(BASE + enSuLugar);
+    comprueba(await base.pg.locator('main a:has-text("en su lugar")').count() === 0, t('un grupo que ya existe no ofrece «Armar un grupo nuevo en su lugar»'));
+    await base.pg.goto(BASE + 'grupos.html?curso=poda-nueva');
     await listoGrupos(base.pg);
-    comprueba((await cursos()).join() === k && /Grupo nuevo/.test(await base.pg.textContent('[data-modo-grupo]')) && /Ver los cuatro cursos/.test(await base.pg.textContent('[data-modo-grupo]')),
-      t(`en lugar de un grupo, sólo su curso (${(await cursos()).join(', ')}) con «Ver los cuatro cursos»`));
-    await pulsaPaso(base.pg, 'siguiente');
-    await base.pg.waitForFunction(() => FormKit.pasos.actual() === 1);
-    comprueba(/fijo=1/.test(base.pg.url()), t(`la dirección conserva el curso fijo al avanzar (${base.pg.url().split('?')[1]})`));
-    await base.pg.reload();
-    await listoGrupos(base.pg);
-    comprueba((await cursos()).join() === k, t('al recargar, sigue sólo ese curso'));
-    await base.pg.goto(BASE + `grupos.html?curso=${k}`);
-    await listoGrupos(base.pg);
-    comprueba((await cursos()).length === 4, t('con ?curso= sin «fijo», se preselecciona y se ven los cuatro (como antes)'));
+    comprueba((await cursos()).length === 4 && await base.pg.isChecked('input[name="curso"][value="poda-nueva"]'), t('con ?curso= se preselecciona y se ven los cuatro'));
     // Folios que no existen
     await base.pg.goto(BASE + 'grupo.html?folio=APD-G-2026-999');
     await base.pg.waitForFunction(() => /No se encontró el grupo/.test(document.querySelector('[data-bajada]').textContent));
@@ -2321,24 +2321,30 @@ async function grupoPasoAPaso(navegador, ancho, alto, sufijo) {
     t(`crear: avisa (con el foco ahí), regresa a «Grupos programados» con el grupo nuevo resaltado (${nuevo && nuevo.folio}) y el paso a paso empieza de nuevo`));
   await sinDesborde(pg, t('grupo creado'));
 
-  // ── Completar uno que ya existe desde la tabla: «Completar con la que más espera» y, para darle semana, el paso 2 ──
+  // ── Un grupo que ya existe desde la tabla (decisión de Liber del 16/12/2026): un solo botón, lo que sigue. Sin semana,
+  // «Elegir la semana» (pantalla corta con el calendario); después, «Agregar personas» (pantalla corta con la lista) ──
   const fila4 = '[data-programados] tr[data-grupo="APD-G-2026-004"]';
   comprueba(/Sin semana/.test(await texto(fila4)) && /Semana, 1 persona y persona instructora/.test(await texto(fila4)) && !/hora/i.test(await texto(fila4)), t(`la tabla dice la situación («Sin semana») y lo que le falta al grupo («${await texto(fila4)}»)`));
-  await Promise.all([pg.waitForNavigation(), pg.click(`${fila4} button:has-text("Completar con la que más espera")`)]);
-  await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
-  comprueba(/Se agregó 1 persona a «Poda nueva · sin fecha · APD-G-2026-004»/.test(await texto('[data-hecho]:not(.pasos-btn)')) && /5 de 25/.test(await texto(fila4)) && /Semana y persona instructora/.test(await texto(fila4)),
-    t(`«Completar con la que más espera» la agrega, lo dice y la fila queda con lo que le falta («${await texto('[data-hecho]:not(.pasos-btn)')}» · «${await texto(fila4)}»)`));
-  await Promise.all([pg.waitForNavigation(), pg.click(`${fila4} a:has-text("Elegir semana")`)]);
+  comprueba(await pg.locator(`${fila4} button`).count() === 0 && await pg.locator(`${fila4} a.btn`).count() === 1 && (await texto(`${fila4} a.btn`)) === 'Elegir la semana',
+    t('sin semana, la fila lleva un solo botón: «Elegir la semana»'));
+  await Promise.all([pg.waitForNavigation(), pg.click(`${fila4} a:has-text("Elegir la semana")`)]);
   await listoGrupos(pg);
-  comprueba(await pasoDe(pg) === 2 && /grupo=APD-G-2026-004/.test(pg.url()) && await pg.$$eval('label:has(input[name="curso"])', (l) => l.filter((x) => x.hidden).length) === 3, t('«Elegir semana» abre el paso 2 con ese grupo y su curso fijo (los otros no se muestran)'));
+  comprueba(await pasoDe(pg) === 2 && /grupo=APD-G-2026-004/.test(pg.url()) && (await texto('[data-titulo-vista]')) === 'Elegir la semana' && await pg.isHidden('[data-barra]'),
+    t('«Elegir la semana» abre la pantalla corta del calendario de ese grupo, sin la barra de pasos'));
   await pg.click('[data-mes="1"]');
   await pg.click('.arm-semana-elegir[data-lunes="2027-01-25"]');
-  await siguientePaso(pg);
-  await siguientePaso(pg);
-  // Con semana y 5 personas, quien arma el grupo ya no lo confirma: lo guarda y lo confirma Capacitación (25/10/2026)
-  comprueba(/Sigue por confirmar/.test(await texto('[data-queda]')) && /Listo de su parte/.test(await texto('[data-queda]')) && (await texto('[data-armar="crear"]')) === 'Guardar los cambios',
-    t('paso 4 del grupo que ya existe: con semana y 5 personas, sigue por confirmar («Guardar los cambios»); lo confirma Capacitación'));
-  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-004/), pg.click('[data-armar="crear"]')]);
+  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-004/), pg.click('#paso-semana [data-accion="siguiente"]')]);
+  await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
+  comprueba(await pg.evaluate(() => APD.cargar().then((d) => { const g = d.grupo.find((x) => x.folio === 'APD-G-2026-004'); return g.fecha_inicio === '2027-01-25' && d.inscripcion.filter((i) => i.grupo_id === g.id && i.activa).length === 4; })),
+    t('«Guardar la semana» guarda sólo la semana: no agrega a nadie'));
+  await pg.goto(BASE + 'grupos.html');
+  await listoGrupos(pg);
+  await aProgramados(pg);
+  comprueba((await texto(`${fila4} a.btn`)) === 'Agregar personas', t('con semana y sin el mínimo, el botón que sigue es «Agregar personas»'));
+  await Promise.all([pg.waitForNavigation(), pg.click(`${fila4} a:has-text("Agregar personas")`)]);
+  await listoGrupos(pg);
+  comprueba(/^5 de 25 lugares/.test(await texto('[data-cuenta-personas]')), t('propone a la que más espera para llegar al mínimo («5 de 25 lugares»)'));
+  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-004/), pg.click('#paso-personas [data-accion="siguiente"]')]);
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
   // Capacitación, en la ficha: asigna a la persona instructora (libre esas fechas) y confirma
   await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-004&perfil=capacitacion');
@@ -2508,26 +2514,26 @@ async function caminosProgramar(navegador, ancho, alto, sufijo) {
   comprueba(/Por confirmar/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-007"]')) && /Persona instructora/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-007"]'))
     && /Del 11\/01\/2027 al 15\/01\/2027/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-007"]')) && await pg.isHidden('[data-hecho]:not(.pasos-btn)'),
     t('al recargar, el grupo nuevo está por confirmar en su semana (le falta la persona instructora, de Capacitación) y el aviso no se repite'));
-  // Un grupo sin fecha que ya existe: «Elegir semana» abre el paso 2 con ese grupo (sus personas ya están; se agregan más)
+  // Un grupo sin fecha que ya existe: «Elegir la semana» abre la pantalla corta del calendario; después, «Agregar
+  // personas» (decisión de Liber del 16/12/2026: cada cosa en su pantalla, sin el paso a paso de cuatro pasos)
   await aProgramados(pg);
-  await Promise.all([pg.waitForNavigation(), pg.click(`[data-programados] tr[data-grupo="${sinFecha.folio}"] a:has-text("Elegir semana")`)]);
+  await Promise.all([pg.waitForNavigation(), pg.click(`[data-programados] tr[data-grupo="${sinFecha.folio}"] a:has-text("Elegir la semana")`)]);
   await listoGrupos(pg);
-  comprueba(await pasoDe(pg) === 2 && new RegExp(`grupo=${sinFecha.folio}`).test(pg.url()), t('«Elegir semana» de la tabla abre el paso 2 con ese grupo'));
+  comprueba(await pasoDe(pg) === 2 && new RegExp(`grupo=${sinFecha.folio}`).test(pg.url()), t('«Elegir la semana» de la tabla abre el calendario de ese grupo'));
   await pg.click('[data-mes="1"]');
   await pg.click('.arm-semana-elegir[data-lunes="2027-01-18"]');
-  await siguientePaso(pg);
-  comprueba(/Ya están en el grupo \(4\)/.test(await texto('[data-ya-estan]')) && await pg.isHidden('[data-campo="integracion"]'), t('completar un grupo que existe: muestra a quienes ya están y no cambia su tipo'));
-  await soloA(pg, []);
-  await siguientePaso(pg);
-  comprueba(/1 persona más/i.test(await texto('[data-queda]')) && (await texto('[data-armar="crear"]')) === 'Guardar los cambios', t('con 4 personas el grupo no se confirma: le falta una, y se dice antes'));
-  await pg.click('#paso-confirmar [data-accion="atras"]');
-  await pg.waitForFunction(() => FormKit.pasos.actual() === 2);
-  await marcar(pg, '[data-personas] .plan-persona input');
-  await siguientePaso(pg);
-  await Promise.all([pg.waitForURL(/grupo\.html\?folio=/), pg.click('[data-armar="crear"]')]);
+  await Promise.all([pg.waitForURL(/grupo\.html\?folio=/), pg.click('#paso-semana [data-accion="siguiente"]')]);
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
   comprueba(/Se guardaron los cambios del grupo/.test(await texto('[data-hecho]:not(.pasos-btn)')) && /del 18 al 22 de enero de 2027/.test(await texto('#t-grupo .grupo-nombre')) && (await texto('#t-grupo .grupo-folio')) === sinFecha.folio,
     t('el grupo sin fecha queda programado, con su mismo folio, por confirmar (lo confirma Capacitación)'));
+  await pg.goto(BASE + `grupos.html?grupo=${sinFecha.folio}&paso=3`);
+  await listoGrupos(pg);
+  comprueba(/Ya están en el grupo \(4\)/.test(await texto('[data-ya-estan]')) && await pg.isHidden('[data-campo="integracion"]'), t('agregar personas a un grupo que existe: muestra a quienes ya están y no cambia su tipo'));
+  await soloA(pg, []);
+  await marcar(pg, '[data-personas] .plan-persona input');
+  await Promise.all([pg.waitForURL(/grupo\.html\?folio=/), pg.click('#paso-personas [data-accion="siguiente"]')]);
+  await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
+  comprueba(/Se agregó 1 persona al grupo/.test(await texto('[data-hecho]:not(.pasos-btn)')), t('«Guardar» agrega a la persona elegida y la ficha lo dice'));
 
   // «Mis grupos de hoy» del instructor: Asistencia y Aplicación de examen sin ?folio=. Desde la sesión del 23/10 (P150 y
   // P151) los cursos de cinco días van de lunes a viernes: al corte (miércoles 14/10) el instructor tiene un solo grupo
@@ -3045,8 +3051,8 @@ async function romper(navegador) {
   await pg.waitForSelector('[data-programados] tr[data-grupo="APD-G-2026-004"]');
   const lleno = await pg.textContent('[data-programados] tr[data-grupo="APD-G-2026-004"]');
   // Desde los ajustes del equipo (25/10/2026) quien arma los grupos ya no lo confirma: lo dice la fila, sin el botón
-  comprueba(!/Confirmar el grupo/.test(lleno) && /Elegir semana/.test(lleno) && /lleno/.test(lleno) && /persona instructora/i.test(lleno),
-    t('F3 M3: el grupo por confirmar lleno ofrece «Elegir semana», con su cupo, y dice que le falta la persona instructora (Capacitación); ya no «Confirmar el grupo»'));
+  comprueba(!/Confirmar/.test(lleno) && /Elegir la semana/.test(lleno) && /lleno/.test(lleno) && /persona instructora/i.test(lleno),
+    t('F3 M3: el grupo por confirmar lleno ofrece «Elegir la semana», con su cupo, y dice que le falta la persona instructora (Capacitación); ya no «Confirmar»'));
   await pg.unroute('**/datos/ficticios.json*');
   // M4 · en un grupo de una organización (o si todas son de la misma) se completa con las que caben, una por una
   const m4 = await pg.evaluate(() => {
@@ -3684,16 +3690,17 @@ async function romperDos(navegador) {
     comprueba(crear === 1 && /por confirmar/.test(await pd.textContent('[data-hecho]:not(.pasos-btn)')), t(`F3 M6: doble clic en «Crear el grupo» crea un solo grupo, por confirmar (${crear} creaciones)`));
   });
 
-  /* ── F3 M1 y B10 · agregar desde dos pestañas y doble clic en «Completar» ── */
+  /* ── F3 M1 y B10 · agregar desde dos pestañas y doble clic en «Guardar» de «Agregar personas» (antes, «Completar») ── */
   await parte('F3 M1', async ({ pagina }) => {
     // Dos pestañas con la misma persona: una la agrega a APD-G-2026-004 y la otra intenta agregarla a APD-G-2026-005
     const ga = await pagina('grupos.html?grupo=APD-G-2026-004&paso=3');
     const gb = await pagina('grupos.html?grupo=APD-G-2026-005&paso=3');
     for (const pg of [ga, gb]) await listoGrupos(pg);
     const folioX = await ga.getAttribute('[data-personas] input.plan-casilla[value]', 'value');
-    for (const pg of [ga, gb]) { await soloA(pg, [folioX]); await siguientePaso(pg); }
-    await Promise.all([ga.waitForNavigation(), ga.click('[data-armar="crear"]')]);
-    await gb.click('[data-armar="crear"]');
+    // Pantalla corta (16/12/2026): «Guardar» guarda desde la lista
+    for (const pg of [ga, gb]) await soloA(pg, [folioX]);
+    await Promise.all([ga.waitForNavigation(), ga.click('#paso-personas [data-accion="siguiente"]')]);
+    await gb.click('#paso-personas [data-accion="siguiente"]');
     await gb.waitForSelector('#armar [data-estado-envio]:not([hidden])', { timeout: 8000 }).catch(() => null);
     const m1g = await aviso(gb, '#armar [data-estado-envio]');
     const en005 = await gb.evaluate(() => APD.cargar().then((d) => d.inscripcion.filter((i) => i.activa && i.grupo_id === d.grupo.find((g) => g.folio === 'APD-G-2026-005').id).length));
@@ -3701,14 +3708,12 @@ async function romperDos(navegador) {
       t(`F3 M1: si la persona ya tiene grupo, no dice «Se agregó 1 persona»: dice quién no entró y por qué («${m1g.slice(0, 90)}»)`));
   });
   await parte('F3 B10', async ({ pagina }) => {
-    const gc = await pagina('grupos.html?curso=poda-nueva');
-    const completar = '[data-programados] tr[data-grupo="APD-G-2026-005"] button:has-text("Completar")';
-    await aProgramados(gc);
-    await gc.waitForSelector(completar);
-    await Promise.all([gc.waitForNavigation(), gc.dblclick(completar)]);
+    const gc = await pagina('grupos.html?grupo=APD-G-2026-005&paso=3');
+    await listoGrupos(gc);
+    await Promise.all([gc.waitForNavigation(), gc.dblclick('#paso-personas [data-accion="siguiente"]')]);
     await gc.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
     const agregar = (await eventosG(gc)).filter((e) => e.tipo === 'agregar').length;
-    comprueba(agregar === 1, t(`F3 B10: doble clic en «Completar con las que más esperan» guarda una sola vez (${agregar})`));
+    comprueba(agregar === 1, t(`F3 B10: doble clic en «Guardar» de «Agregar personas» guarda una sola vez (${agregar})`));
   });
   // Doble clic en «Guardar la asistencia» (botón propio): una sola captura
   await parte('asistencia doble clic', async ({ pagina }) => {
@@ -4890,11 +4895,12 @@ async function estandarPantallas(navegador, ancho, alto, sufijo) {
   // P131: avisos con pasos (secuencia numerada) y con enlace, en div.aviso-texto, con el icono de su tono
   const aviso = (sel) => pg.$eval(sel, (a) => ({ cuerpo: a.querySelector('.aviso-texto') && a.querySelector('.aviso-texto').tagName, icono: Boolean(a.querySelector(':scope > svg.icono')),
     pasos: a.querySelectorAll('ol.secuencia > li.secuencia-item').length, enlaces: a.querySelectorAll('.aviso-texto a').length, titulo: (a.querySelector('.aviso-titulo') || {}).textContent }));
-  const enIntegracion = datos.grupo.find((g) => g.estado === 'en_integracion');
-  await pg.goto(BASE + `grupos.html?curso=${enIntegracion.tipo_acreditacion}-${enIntegracion.modalidad}&grupo=${enIntegracion.folio}`);
+  // Desde el 16/12/2026 un grupo que recibe ya no lleva aviso («Completando …»): el de un grupo que ya no recibe, sí
+  const terminado = datos.grupo.find((g) => g.estado === 'concluido');
+  await pg.goto(BASE + `grupos.html?grupo=${terminado.folio}`);
   await pg.waitForSelector('[data-modo-grupo] .aviso');
   const conEnlace = await aviso('[data-modo-grupo] .aviso');
-  comprueba(conEnlace.cuerpo === 'DIV' && conEnlace.icono && conEnlace.enlaces === 1, t(`P131: el aviso «Completando …» lleva su enlace en div.aviso-texto, con icono (${JSON.stringify(conEnlace)})`));
+  comprueba(conEnlace.cuerpo === 'DIV' && conEnlace.icono && conEnlace.enlaces === 1, t(`P131: el aviso «… ya no recibe personas» lleva su enlace en div.aviso-texto, con icono (${JSON.stringify(conEnlace)})`));
   await captura(pg, `151-aviso-con-enlace-${sufijo}`);
   const sinPago = await pg.evaluate(async () => { const d = await APD.cargar(); const s = d.solicitud.find((x) => x.estado === 'validada_en_linea' && x.cita_motivo === 'sin_pago'); return s ? d.solicitante.find((p) => p.id === s.solicitante_id).curp : null; });
   await entra(pg, sinPago);
@@ -8401,11 +8407,14 @@ async function ajustes25(navegador) {
     await pg.click('.menu-pruebas-boton');
     await pg.click('dialog.menu-pruebas [data-tarea="personal"]');
     const opciones = await pg.$$eval('dialog.menu-pruebas [data-caso]', (l) => l.map((o) => o.dataset.caso));
-    await Promise.all([pg.waitForURL(/capacitacion\.html\?perfil=capacitacion/), pg.click('dialog.menu-pruebas [data-caso="personal-capacitacion"]')]);
-    await pg.waitForSelector('[data-por-confirmar] tbody tr');
+    // Una sola entrada «Grupos» para todos los perfiles (decisión de Liber del 16/12/2026)
+    const reciben = '[data-programados="reciben"] tbody tr';
+    await Promise.all([pg.waitForURL(/grupos\.html\?perfil=capacitacion/), pg.click('dialog.menu-pruebas [data-caso="personal-capacitacion"]')]);
+    await pg.waitForSelector(reciben);
     comprueba(opciones.includes('personal-capacitacion') && /Perfil: coordinador\(a\) de capacitación/.test(await texto(pg, '[data-sesion-personal]'))
-      && (await pg.getAttribute('[data-sesion-personal] a[href="capacitacion.html"]', 'aria-current')) === 'page',
-      t('menú de pruebas: «Capacitación» entra a su inicio, «Grupos por confirmar», con el perfil capacitación'));
+      && (await pg.getAttribute('[data-sesion-personal] a[href="grupos.html?perfil=capacitacion"]', 'aria-current')) === 'page'
+      && await pg.isHidden('[data-nuevo-grupo]') && await pg.isHidden('.arm-por-asignar'),
+      t('menú de pruebas: «Capacitación» entra a «Grupos» con el perfil capacitación, sin «Nuevo grupo» ni las personas por curso'));
     // Del más próximo al más lejano: se agregan dos grupos por confirmar con semana (el 16/11 y el 02/11)
     await pg.evaluate(() => APD.cargar().then(async (d) => {
       for (const inicio of ['2027-01-11', '2026-12-28']) {
@@ -8418,13 +8427,12 @@ async function ajustes25(navegador) {
       return d;
     }));
     await pg.reload();
-    await pg.waitForSelector('[data-por-confirmar] tbody tr');
-    const orden = await pg.$$eval('[data-por-confirmar] tbody tr', (l) => l.map((x) => x.dataset.grupo));
+    await pg.waitForSelector(reciben);
+    const orden = await pg.$$eval(reciben, (l) => l.map((x) => x.dataset.grupo));
     comprueba(orden.join() === 'APD-G-2026-005,APD-G-2026-008,APD-G-2026-007,APD-G-2026-004',
       t(`inicio: los grupos que esperan, del más próximo al más lejano y los que no tienen semana al final (${orden.join(', ')})`));
-    const confirmados = await pg.$$eval('[data-confirmados] tbody tr', (l) => l.map((x) => x.dataset.grupo));
-    comprueba(confirmados.join() === 'APD-G-2026-006,APD-G-2026-003' && /Cambiar la persona instructora/.test(await texto(pg, '[data-confirmados]')),
-      t('inicio: los confirmados y en curso, para cambiar a la persona instructora'));
+    const confirmados = await pg.$$eval('[data-programados="en-curso"] tbody tr', (l) => l.map((x) => x.dataset.grupo));
+    comprueba(confirmados.join() === 'APD-G-2026-006,APD-G-2026-003', t(`«En curso»: los grupos en curso, con su ficha para cambiar a la persona instructora (${confirmados.join(', ')})`));
     await sinDesborde(pg, t('inicio de Capacitación a 1280 px'));
     await conAxe(pg, 'inicio de Capacitación a 1280 px');
     await pg.setViewportSize({ width: 390, height: 844 });
@@ -8439,7 +8447,7 @@ async function ajustes25(navegador) {
     await pg.waitForSelector('#confirmar:not([hidden])');
     const ops = await pg.$$eval('#instructor option', (l) => l.filter((o) => o.value).map((o) => [o.value, o.disabled]));
     comprueba((await texto(pg, '#confirmar [data-accion="enviar"]')) === 'Asignar y confirmar el grupo' && await pg.isVisible('[data-asignar="solo"]') && ops.every(([, dis]) => !dis)
-      && /Grupos por confirmar/.test(await texto(pg, '.btn-atras')),
+      && (await texto(pg, '.btn-atras')).trim() === 'Grupos' && (await pg.getAttribute('.btn-atras', 'href')) === 'grupos.html?perfil=capacitacion',
       t('ficha (Capacitación): con su semana y el mínimo, «Asignar y confirmar el grupo» y «Sólo asignar, sin confirmar»; las dos personas instructoras libres esas fechas'));
     await sinDesborde(pg, t('ficha del grupo de Capacitación a 1280 px'));
     await conAxe(pg, 'ficha del grupo de Capacitación a 1280 px');
@@ -8450,11 +8458,14 @@ async function ajustes25(navegador) {
     await pg.waitForSelector('[data-hecho] .aviso');
     comprueba(/Persona instructora asignada/.test(await texto(pg, '[data-hecho]')) && /Por confirmar/.test(await texto(pg, '[data-situacion]')) && /Instructor Ejemplo Dos/.test(await texto(pg, '[data-datos]')),
       t('«Sólo asignar, sin confirmar»: la persona instructora queda asignada y el grupo sigue por confirmar'));
+    // Un enlace guardado a la página de antes («Grupos por confirmar») lleva a «Grupos» con el mismo perfil
     await pg.goto(BASE + 'capacitacion.html');
-    await pg.waitForSelector('[data-por-confirmar] tbody tr');
-    const fila8 = await texto(pg, '[data-por-confirmar] tr[data-grupo="APD-G-2026-008"]');
-    comprueba(/Lista para confirmar/.test(fila8) && /Confirmar el grupo/.test(fila8) && /Instructor Ejemplo Dos/.test(fila8), t(`inicio: el grupo con todo dice «Lista para confirmar» («${fila8}»)`));
-    await pg.click('[data-por-confirmar] tr[data-grupo="APD-G-2026-008"] a');
+    await pg.waitForURL(/grupos\.html\?perfil=capacitacion/);
+    await pg.waitForSelector(reciben);
+    const fila8 = await texto(pg, '[data-programados="reciben"] tr[data-grupo="APD-G-2026-008"]');
+    comprueba(/listo para confirmar/.test(fila8) && (await texto(pg, '[data-programados="reciben"] tr[data-grupo="APD-G-2026-008"] a.btn')) === 'Confirmar',
+      t(`capacitacion.html lleva a «Grupos»; el grupo con todo dice «listo para confirmar» y su botón es «Confirmar» («${fila8}»)`));
+    await pg.click('[data-programados="reciben"] tr[data-grupo="APD-G-2026-008"] a.btn');
     await pg.waitForSelector('#confirmar:not([hidden])');
     comprueba((await texto(pg, '#confirmar [data-accion="enviar"]')) === 'Confirmar el grupo' && (await pg.inputValue('#instructor')) === 'instructor2.ficticio', t('ficha: con la persona instructora ya asignada, «Confirmar el grupo»'));
     const llegaC = pg.waitForURL(/hecho=confirmado/);
@@ -8640,10 +8651,10 @@ async function perfilDirectivo(navegador) {
       const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [(a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim(), a.getAttribute('aria-current')]));
       // En teléfono las secciones están tras el botón «Menú» (menú lateral, 14/12/2026)
       if (ancho < 1024) await page.click('.menu-abrir');
-      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consulta de trámites', null], ['Grupos por confirmar', null], ['Acreditaciones', 'page'], ['Configuración', null]])
+      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consulta de trámites', null], ['Grupos', null], ['Acreditaciones', 'page'], ['Configuración', null]])
         && /Rosa Ejemplo Directiva/.test(await texto26(page, '[data-sesion-personal]')) && /Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]'))
-        && await page.isVisible('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]') && await page.isVisible('[data-sesion-personal] a[href="capacitacion.html?perfil=directivo"]'),
-        t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consulta de trámites», «Grupos por confirmar», «Configuración» (consulta) y «Cerrar sesión», a la vista`));
+        && await page.isVisible('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]') && await page.isVisible('[data-sesion-personal] a[href="grupos.html?perfil=directivo"]'),
+        t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consulta de trámites», «Grupos», «Configuración» (consulta) y «Cerrar sesión», a la vista`));
       comprueba(await page.isHidden('[data-reposiciones]') && await page.isVisible('[data-acreditaciones-tabla]'), t(`${donde}: ve la lista de acreditaciones y no la cola de reposiciones`));
       await revisaAxe(page, `${donde}, «Acreditaciones»`);
       await sinDesborde(page, t(`${donde}, «Acreditaciones»`));
@@ -8685,13 +8696,13 @@ async function perfilDirectivo(navegador) {
         && /Solicitudes en curso/.test(await texto26(page, '[data-ficha]')) && !(await page.$('[data-ficha] form, [data-ficha] .ficha-acciones')),
         t(`${donde}: el directivo usa «Consulta de trámites» (busca y ve la ficha, sin acciones) con su perfil en la cabecera`));
       await revisaAxe(page, `${donde}, «Consulta de trámites» del directivo`);
-      // Los grupos, sólo de lectura: la lista (en la página de Capacitación) y la ficha
-      await page.goto(BASE + 'capacitacion.html?perfil=directivo');
-      await page.waitForSelector('[data-por-confirmar] [data-filas] tr, [data-por-confirmar] [data-tabla-vacia]:not([hidden])');
-      const acc = await page.$$eval('main tbody a, main tbody button', (l) => l.map((x) => x.textContent.trim()));
-      comprueba(await texto26(page, '#t-por-confirmar') === 'Grupos por confirmar' && /Sólo consulta/.test(await texto26(page, '[data-bajada]')) && acc.length > 0 && acc.every((x) => x === 'Ver')
-        && await page.getAttribute('[data-sesion-personal] a[href="capacitacion.html?perfil=directivo"]', 'aria-current') === 'page',
-        t(`${donde}: «Grupos» del directivo: por confirmar y confirmados, cada fila sólo con «Ver» (${acc.length} filas)`));
+      // Los grupos, sólo de lectura: la lista («Grupos», la misma de todos los perfiles, 16/12/2026) y la ficha
+      await page.goto(BASE + 'grupos.html?perfil=directivo');
+      await page.waitForSelector('[data-programados="reciben"] tbody tr', { state: 'attached' });
+      const acc = await page.$$eval('[data-programados] .arm-prog-acciones a, [data-programados] tbody button', (l) => l.map((x) => x.textContent.trim()));
+      comprueba(await texto26(page, '#t-grupos') === 'Grupos' && /Sólo consulta/.test(await texto26(page, '[data-bajada]')) && acc.length > 0 && acc.every((x) => x === 'Ver')
+        && await page.isHidden('[data-nuevo-grupo]') && await page.isHidden('.arm-por-asignar') && await page.getAttribute('[data-sesion-personal] a[href="grupos.html?perfil=directivo"]', 'aria-current') === 'page',
+        t(`${donde}: «Grupos» del directivo: sin «Nuevo grupo» ni personas por asignar, cada fila sólo con «Ver» (${acc.length} filas)`));
       await revisaAxe(page, `${donde}, «Grupos» del directivo`);
       await sinDesborde(page, t(`${donde}, «Grupos» del directivo`));
       for (const g of [datos.grupo.find((x) => x.estado === 'en_integracion'), datos.grupo.find((x) => x.estado === 'en_curso')]) {
@@ -8700,7 +8711,7 @@ async function perfilDirectivo(navegador) {
         await page.waitForTimeout(100);
         const escribe = await page.evaluate(() => [...document.querySelectorAll('main form, main button, main a.btn')].filter((e) => e.checkVisibility()
           && !e.closest('.pestanas-lista, .plegable-titulo, [data-visor]') && !e.matches('.btn-atras, .pestana')).map((e) => (e.textContent || e.id).trim().slice(0, 40)));
-        comprueba(!escribe.length && await page.getAttribute('.btn-atras', 'href') === 'capacitacion.html?perfil=directivo',
+        comprueba(!escribe.length && await page.getAttribute('.btn-atras', 'href') === 'grupos.html?perfil=directivo',
           t(`${donde}: la ficha del grupo ${g.folio} (${g.estado}) es de consulta: sin formularios ni botones para cambiarlo${escribe.length ? ' · hay: ' + escribe.join(' | ') : ''}; regresa a «Grupos»`));
         await revisaAxe(page, `${donde}, ficha del grupo ${g.estado} del directivo`);
       }
@@ -9131,11 +9142,13 @@ async function cifrasGrupos(navegador) {
     const g006 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-006"]');
     const g004 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-004"]');
     const g003 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-003"]');
-    await p4.goto(BASE + 'capacitacion.html');
-    await p4.waitForSelector('[data-confirmados] tbody tr');
-    const k006 = await limpio('[data-confirmados] tr[data-grupo="APD-G-2026-006"]');
-    const k004 = await limpio('[data-confirmados] tr[data-grupo="APD-G-2026-004"]');
-    const k003 = await limpio('[data-confirmados] tr[data-grupo="APD-G-2026-003"]');
+    // La misma tabla con el perfil de Capacitación (desde el 16/12/2026 ya no tiene página propia)
+    await p4.goto(BASE + 'grupos.html?curso=poda-nueva&perfil=capacitacion');
+    await listoGrupos(p4);
+    await aProgramados(p4);
+    const k006 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-006"]');
+    const k004 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-004"]');
+    const k003 = await limpio('[data-programados] tr[data-grupo="APD-G-2026-003"]');
     await p4.goto(BASE + 'grupo.html?folio=APD-G-2026-006&perfil=capacitacion');
     await p4.waitForFunction(() => document.querySelector('[data-situacion]') && document.querySelector('[data-situacion]').textContent.trim());
     const f006 = await limpio('[data-situacion]');
@@ -9145,7 +9158,7 @@ async function cifrasGrupos(navegador) {
     const cuerpo004 = await limpio('main');
     const termino = /Terminó el 04\/12\/2026 · falta cerrarlo/;
     comprueba([g006, k006, f006].every((x) => termino.test(x) && !/día 5 de 5/.test(x)),
-      t(`${inicio004}: APD-G-2026-006 dice «Terminó el 04/12/2026 · falta cerrarlo» en «Grupos», «Capacitación» y su ficha («${f006}»)`));
+      t(`${inicio004}: APD-G-2026-006 dice «Terminó el 04/12/2026 · falta cerrarlo» en «Grupos» (con los dos perfiles) y su ficha («${f006}»)`));
     comprueba([g003, k003].every((x) => /En curso · día 3 de 5/.test(x)), t(`${inicio004}: APD-G-2026-003 (desde el 12/10) dice «En curso · día 3 de 5» en las dos tablas`));
     comprueba([g004, k004, f004].every((x) => esperado004.test(x)) && falta004.test(g004) && !/Otra semana/.test(g004),
       t(`${inicio004}: APD-G-2026-004 confirmado dice lo mismo en las tres pantallas («${f004}»; en «Grupos»: «${g004}»)`));
@@ -9538,7 +9551,7 @@ async function escritorioComun(navegador) {
     ['ficha del grupo (25)', 'grupo.html?folio=APD-G-2026-020', '[data-filas] tr', true],
     ['ficha del grupo (capacitación)', `grupo.html?folio=${conPrimer}&perfil=capacitacion`, '[data-filas] tr', false],
     ['ficha del grupo en curso', `grupo.html?folio=${enCurso}`, '[data-filas] tr', false],
-    ['capacitación', 'capacitacion.html?perfil=capacitacion', '[data-sesion-personal] a', false],
+    ['grupos (capacitación)', 'grupos.html?perfil=capacitacion', '[data-sesion-personal] a', false],
     ['acreditaciones', 'acreditaciones.html', '[data-sesion-personal] a', false],
     ['material del personal', 'material-personal.html', '[data-sesion-personal] a', false],
     ['configuración', 'configuracion.html', '[data-sesion-personal] a', false],
@@ -9698,7 +9711,7 @@ async function escritorioA(navegador) {
       const { c, pg, errores } = await nuevo(ancho, alto);
       const malas = [];
       for (const url of ['revision.html', 'revisar.html?folio=' + poda.folio, 'citas.html', 'cotejo.html?folio=' + conCita.folio, 'grupos.html', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`,
-        'asistencia.html', 'aplicar.html', 'capacitacion.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'facturacion.html',
+        'asistencia.html', 'aplicar.html', 'grupos.html?perfil=capacitacion', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'facturacion.html',
         // El menú más largo: el de administración (revisión del menú, 14/12/2026)
         'revision.html?perfil=administracion']) {
         await pg.goto(BASE + url);
@@ -10731,10 +10744,11 @@ const MENU_ESPERADO = {
   // Menú lateral por categorías (decisión de Liber del 14/12/2026): Trámites, Capacitación, Acreditaciones, Facturación y
   // Administración, con los nombres completos
   revision_cotejo: ['revision.html', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Acreditaciones']],
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Grupos por confirmar', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos']],
-  capacitacion: ['capacitacion.html', ['Grupos por confirmar', 'Material de estudio', 'Configuración']],
+  // Una sola entrada «Grupos» para todos los perfiles (decisión de Liber del 16/12/2026)
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos']],
+  capacitacion: ['grupos.html?perfil=capacitacion', ['Grupos', 'Material de estudio', 'Configuración']],
   instructor: ['asistencia.html', ['Asistencia', 'Aplicación de examen']],
-  directivo: ['acreditaciones.html?perfil=directivo', ['Consulta de trámites', 'Grupos por confirmar', 'Acreditaciones', 'Configuración']],
+  directivo: ['acreditaciones.html?perfil=directivo', ['Consulta de trámites', 'Grupos', 'Acreditaciones', 'Configuración']],
   facturacion: ['facturacion.html', ['Facturación']]
 };
 /* Menú lateral del personal (decisiones de Liber del 14/12/2026; SOLO=menu): en computadora, columna a la izquierda del
