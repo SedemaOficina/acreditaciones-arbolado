@@ -3029,3 +3029,6 @@ Pedido de Liber (17/12/2026), después del bloque 4 de la barra lateral.
   lateral a 1024», que sin el arreglo falla (la bandeja «empieza plegada y nada se desborda»).
 - Para el estándar: el módulo de tabla (`formkit/modulos/tabla/tabla.css`) no da `position: relative` a `.tabla-marco`;
   cualquier proyecto con textos sólo para el lector en celdas de una tabla desplazable puede ensanchar su página.
+- Resultados (local, con axe, sobre la 0.115): lint en verde; probar-sitio 3,603/3,603; revelado 74/74; acomodos 189
+  pantallas, 0; auditor: los mismos 468 hallazgos que la 0.115, ninguno nuevo. Mapa del trámite, lista de correos,
+  pendientes y lineamientos sin cambios.
