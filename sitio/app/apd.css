@@ -1481,11 +1481,6 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
 }
 .perfil-personal [data-puede] { margin: var(--e-2) 0 var(--e-4); padding-inline-start: var(--e-5); list-style: disc; }
 .perfil-personal [data-puede] li + li { margin-block-start: var(--e-1); }
-/* Textos del menú en un solo renglón (pedido de Liber del 15/12/2026): la columna se ensancha para el más largo */
-@media (min-width: 1024px) {
-  .marco-personal { --ancho-menu: calc(var(--e-11) * 3.5); }
-  .menu-personal .menu-nombre, .menu-personal .sesion-nombre, .menu-personal .sesion-perfil, .menu-cuenta-texto { white-space: nowrap; }
-}
 /* Plegar y desplegar con una flechita en el borde derecho de la columna (pedido de Liber del 15/12/2026), en lugar del
    renglón «Ocultar menú» arriba. De 44 × 44 px y centrada en el borde (bloque 3 de la barra lateral, 16/12/2026). Fija (la columna recorta lo que se sale de ella); personal.js da --menu-arriba. */
 @media (min-width: 1024px) {
@@ -1501,10 +1496,11 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
   .menu-personal:not(.menu-simple)[data-plegado="true"] .menu-secciones { padding-block-start: calc(var(--e-5) + var(--objetivo-min) + var(--e-2)); }
 }
 
-/* Menú plegado, ordenado (pedido de Liber del 15/12/2026): columna de 72 px, cada icono en su casilla de 48 × 44 px con aire
+/* Menú plegado, ordenado (pedido de Liber del 15/12/2026): columna de 72 px (48 + 24; bloque 4 de la barra lateral,
+   17/12/2026: antes medía 68, 48 + 20, aunque aquí decía 72), cada icono en su casilla de 48 × 44 px con aire
    entre una y otra, el globito chico en la esquina del icono (sin tocar al de abajo) y separadores parejos entre grupos */
 @media (min-width: 1024px) {
-  .marco-personal { --ancho-menu-plegado: calc(var(--e-9) + var(--e-5)); }
+  .marco-personal { --ancho-menu-plegado: calc(var(--e-9) + var(--e-6)); }
   .menu-personal:not(.menu-simple)[data-abierto][data-plegado="true"] .menu-secciones { padding-inline: 0; }
   .menu-personal[data-plegado="true"] .menu-grupo { padding-block: var(--e-2); }
   .menu-personal[data-plegado="true"] .menu-grupo { align-self: stretch; }

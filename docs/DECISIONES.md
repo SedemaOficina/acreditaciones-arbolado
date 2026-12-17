@@ -563,6 +563,13 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-17 | **El icono de «Mi perfil» plegado conserva sus 44 × 44 px** (se quita la regla que lo bajaba a 40) | Liber Saltijeral (bloque 3 de la migración de la barra lateral) |
 | 2026-12-17 | **Sin nombres repetidos para el lector de pantalla:** «Cerrar sesión» sin `title` (su texto ya lo nombra) y «Mi perfil» sólo con `aria-label` (sin descripción oculta que repita lo mismo); el globo visual al pasar el cursor se queda | Liber Saltijeral (bloque 3 de la migración de la barra lateral) |
 
+
+## Decisiones del 2026-12-17 (barra lateral: bloque 4, ancho de la barra)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-17 | **La columna del menú del personal vuelve a su ancho base, 264 px abierta, y mide 72 px plegada.** Se deja el ensanche a 336 px del 15/12/2026: los nombres largos pasan a dos renglones en lugar de ensanchar la columna (sustituye «textos del menú en un solo renglón») | Liber Saltijeral (bloque 4 de la migración de la barra lateral) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
