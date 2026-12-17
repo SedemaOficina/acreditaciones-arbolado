@@ -226,25 +226,26 @@
   <div class="arm-tablero" data-vista-tablero hidden>
     <!-- Lo que se acaba de hacer (crear, completar): aviso con su enlace a la ficha (FormKit.aviso) -->
     <div class="plan-hecho" data-hecho hidden></div>
+    <!-- Primero, los grupos que todavía reciben personas: se completan antes de abrir otro (decisión de Liber del 17/12/2026) -->
+    <section class="arm-programados arm-por-completar" id="programados" aria-labelledby="t-programados">
+      <h3 class="titulo-bloque" id="t-programados" tabindex="-1" data-titulo-reciben>Grupos por completar</h3>
+      <p class="bajada" data-bajada-reciben>Agrega aquí a las personas listas antes de abrir un grupo nuevo del mismo curso.</p>
+      <div data-programados="reciben"></div>
+    </section>
+
     <section class="arm-por-asignar" aria-labelledby="t-por-asignar">
       <h3 class="titulo-bloque" id="t-por-asignar">Personas por asignar, por curso</h3>
       <p class="bajada">Sólo entra a un grupo quien ya tiene su factura.</p>
       <div class="arm-cursos-tablero" data-tablero></div>
     </section>
 
-    <h3 class="titulo-bloque arm-todos-titulo" id="t-todos">Todos los grupos</h3>
+    <h3 class="titulo-bloque arm-todos-titulo" id="t-todos">Otros grupos</h3>
     <!-- Desde 1024 px, pestañas del estándar; en teléfono y tableta, una sección debajo de otra (app/escritorio.js) -->
     <div class="pestanas pestanas-escritorio" data-pestanas>
       <div class="pestanas-lista" role="tablist" aria-labelledby="t-todos">
-        <button type="button" class="pestana" role="tab" id="pe-programados" aria-controls="programados" aria-selected="true" data-pestana-cuenta="Reciben personas">Reciben personas</button>
-        <button type="button" class="pestana" role="tab" id="pe-en-curso" aria-controls="panel-en-curso" aria-selected="false" tabindex="-1" data-pestana-cuenta="En curso">En curso</button>
+        <button type="button" class="pestana" role="tab" id="pe-en-curso" aria-controls="panel-en-curso" aria-selected="true" data-pestana-cuenta="En curso">En curso</button>
         <button type="button" class="pestana" role="tab" id="pe-terminados" aria-controls="panel-terminados" aria-selected="false" tabindex="-1" data-pestana-cuenta="Terminados">Terminados</button>
       </div>
-      <section class="arm-programados pestanas-panel" id="programados" aria-labelledby="t-programados">
-        <h4 class="titulo-bloque titulo-de-pestana" id="t-programados" tabindex="-1">Reciben personas</h4>
-        <p class="bajada">Por confirmar y confirmados que todavía reciben personas, con sus lugares libres y lo que les falta.</p>
-        <div data-programados="reciben"></div>
-      </section>
       <section class="arm-programados pestanas-panel" id="panel-en-curso" aria-labelledby="t-en-curso">
         <h4 class="titulo-bloque titulo-de-pestana" id="t-en-curso">En curso</h4>
         <p class="bajada">En curso, los que terminaron y falta cerrar, y los confirmados que ya no reciben personas.</p>
