@@ -10798,7 +10798,8 @@ async function menuLateral(navegador, ancho, alto) {
       t(`bajo «Revisión documental» se lee «${e.aviso?.texto}», oculto al lector, y el tooltip dice «${e.tipRevision}»`));
     const izquierdaMain = () => page.evaluate(() => Math.round(document.querySelector('main').getBoundingClientRect().left));
     if (ancho >= 1600) {
-      comprueba(e.visible && e.izquierda && e.columna >= 320 && e.columna <= 350 && e.plegado === 'false' && e.plegarExp === 'true',
+      // Bloque 4 de la barra lateral (Liber, 17/12/2026): la columna vuelve al ancho base, 264 px (antes 336, un renglón por nombre)
+      comprueba(e.visible && e.izquierda && e.columna >= 256 && e.columna <= 272 && e.plegado === 'false' && e.plegarExp === 'true',
         t(`bandeja: columna de ${e.columna} px a la izquierda del contenido, abierta`));
       await page.click('.menu-plegar');
       await page.waitForTimeout(400);

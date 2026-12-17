@@ -2985,3 +2985,31 @@ cambios de nombres, colores ni anchos.
 - Auditor, comparado con el de la 0.113 corrido el mismo día: 468 hallazgos contra 505; la diferencia son los 37
   «control de menos de 44 px de alto» de la flechita (medía 32 × 32), que ya no salen. Ningún hallazgo nuevo.
 - Mapa del trámite, lista de correos, pendientes y lineamientos sin cambios (sólo tamaños de la barra).
+
+## 2026-12-17 · Bloque 160 · Barra lateral, bloque 4 de la migración al estándar: ancho de la barra
+
+Pedido de Liber (17/12/2026), en la rama `barra-lateral-estandar` (sin PR ni publicar hasta que él lo diga). Sin
+cambios de nombres, colores ni tamaños de controles.
+
+- `app/apd.css`: se borra el bloque «Textos del menú en un solo renglón» del 15/12/2026 (`--ancho-menu` a
+  `calc(var(--e-11) * 3.5)`, 336 px, y `white-space: nowrap` en `.menu-nombre`, `.sesion-nombre`, `.sesion-perfil` y
+  `.menu-cuenta-texto`; estaba en las líneas 1485–1488, no en 605–608). La columna abierta queda en el valor base,
+  `calc(var(--e-11) * 2.75)` = 264 px. Plegada, `--ancho-menu-plegado` pasa de `calc(var(--e-9) + var(--e-5))` (68 px,
+  aunque el comentario decía 72) a `calc(var(--e-9) + var(--e-6))` = 72 px, y el comentario lo dice.
+- Mediciones (Playwright, administración, 9 pantallas con columna, a 1024, 1280 y 1700 px, abierta y plegada): la
+  columna mide 264 px abierta y 72 plegada en todas; ningún texto de la barra se corta, lleva puntos suspensivos ni se
+  sale de la columna. Pasan a dos renglones (abierta): «Revisión documental» (con su globito y «1 atrasada»), «Alberto
+  Ejemplo Administrador» y «Perfil: administración del sistema». En los demás perfiles, a 1280: revisión y cotejo,
+  «Revisión documental»; Capacitación, su nombre y «Perfil: coordinador(a) de capacitación»; instructor y directivo,
+  ninguno. Antes, con 336 px, ninguno. La flechita sigue centrada en el borde (abierta 242–286, plegada 50–94) sin tapar
+  textos de la barra.
+- A 390 px no cambia nada (esas reglas sólo valían desde 1024): menú desplegado sin desborde ni textos recortados.
+  Tablas de bandeja a 1280 (empiezan plegadas): 1065 px de ancho (antes 1069), sin desborde ni celdas recortadas.
+  Previo, no de este bloque: a 1024 px la tabla de «Solicitudes por revisar» ya desbordaba la página (1041 px; ahora
+  1045 por los 4 px de la columna plegada).
+- Pruebas: la del menú lateral a 1920 px espera la columna abierta entre 256 y 272 px (antes 320–350). Resultados
+  (local, con axe): lint en verde; probar-sitio 3,589/3,591 en la corrida completa: una, la del ancho, ya ajustada
+  (SOLO=menu 136/136), y otra, `RenderingCancelledException` del visor en «Revisar», la intermitente ya conocida
+  (SOLO=principal 447/447 al repetir); revelado 74/74; acomodos 189 pantallas, 0.
+- Auditor: los mismos 468 hallazgos que la 0.114 (comparados uno por uno: ninguno nuevo ni ninguno menos).
+- Mapa del trámite, lista de correos, pendientes y lineamientos sin cambios (sólo el ancho de la barra).
