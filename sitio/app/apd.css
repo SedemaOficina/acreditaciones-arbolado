@@ -496,6 +496,9 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .cotejo-identidad { display: grid; gap: var(--e-4); }
 @media (min-width: 560px) { .cotejo-identidad { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
 .perfil-foto-grande { width: calc(var(--e-11) * 1.4); }
+/* De 1024 a 1279 px, la fotografía del cotejo algo menor para que el botón del paso siga a la vista a 768 px de alto
+   (bloque 155: el paso abre ya con la identidad) */
+@media (min-width: 1024px) and (max-width: 1279px) { .cotejo-identidad .perfil-foto-grande { width: var(--e-11); } }
 .pago-datos { padding: var(--e-3) var(--e-4); border-inline-start: var(--b-2) solid var(--dorado); background: var(--fondo); border-radius: var(--r-ctrl); }
 .pago-datos .datos { margin: 0; }
 

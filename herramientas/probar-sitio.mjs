@@ -1214,7 +1214,6 @@ async function recorridoGuardado(navegador) {
   await page.waitForFunction(() => /todos los días/.test(document.querySelector('[data-dia]').textContent));
   comprueba(await page.isVisible(`[data-filas] tr[data-folio="${folio}"]`) && /todos los días/.test(await page.textContent('[data-dia]')), t('la búsqueda por CURP la encuentra en todos los días'));
   await abreCotejo(page, folio);
-  await page.check('input[name="se_presento"][value="si"]', { force: true });
   await page.check('input[name="identidad"][value="misma"]', { force: true });
   await sigPaso(page);
   // Un paso por documento (pedido de Liber del 14/12/2026)
@@ -1345,7 +1344,6 @@ async function caminosCotejo(navegador) {
   const registra = async (pg) => { await pulsaEnviar(pg); await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])'); };
   // Por pasos: «¿Es la persona?» y un paso por documento (pedido de Liber del 14/12/2026); devuelve los documentos a cotejar
   const llegaYCoteja = async (pg) => {
-    await pg.check('input[name="se_presento"][value="si"]', { force: true });
     await pg.check('input[name="identidad"][value="misma"]', { force: true });
     await sigPaso(pg);
     return pg.$$eval('#formulario [data-doc]', (a) => a.map((x) => x.dataset.doc));
@@ -1390,9 +1388,9 @@ async function caminosCotejo(navegador) {
   let { c, pg, errores } = await nuevo(390);
   await abre(pg, s1.folio);
   await sinDesborde(pg, t('cotejo en teléfono'));
-  await pg.check('input[name="se_presento"][value="no"]', { force: true });
+  comprueba(!(await pg.isVisible('[data-campo="se_presento"]')) && await pg.isVisible('[data-campo="identidad"]'), t('el paso abre en «¿Es la misma persona…?», sin «¿La persona está aquí?»'));
+  await pg.click('[data-no-se-presento]');
   comprueba(!(await pg.isVisible('[data-campo="identidad"]')), t('si no se presentó no se pregunta la identidad'));
-  await sigPaso(pg);
   comprueba(await tituloPaso(pg) === 'Resultado' && await pg.isVisible('#cita_fecha'), t('si no se presentó, de «¿Es la persona?» se pasa al resultado, que sólo pide la cita nueva'));
   await pg.fill('#cita_fecha', manana);
   await pg.selectOption('#cita_hora', '09:30');
@@ -1404,8 +1402,7 @@ async function caminosCotejo(navegador) {
   comprueba(/no pagues otra vez/.test(f1) && !/Paga los derechos e imprime/.test(f1), t('cita nueva: si ya pagó, se le dice que no pague otra vez (alta 3)'));
   await abre(pg, s1.folio);
   comprueba(/No se presentó a su cita/.test(await pg.textContent('[data-antecedente]')), t('la segunda cita avisa la inasistencia anterior'));
-  await pg.check('input[name="se_presento"][value="no"]', { force: true });
-  await sigPaso(pg);
+  await pg.click('[data-no-se-presento]');
   comprueba((await pg.textContent('[data-accion="enviar"]')).trim() === 'Cerrar la solicitud', t('a la segunda inasistencia el botón es «Cerrar la solicitud»'));
   await pg.click('[data-accion="enviar"]');
   await pg.waitForSelector('dialog[open] .btn-peligro, .modal [data-si], dialog[open]');
@@ -1459,7 +1456,6 @@ async function caminosCotejo(navegador) {
   // No es la persona: no se atiende, se confirma y la cuenta queda bloqueada
   ({ c, pg, errores } = await nuevo());
   await abre(pg, s1.folio);
-  await pg.check('input[name="se_presento"][value="si"]', { force: true });
   await pg.check('input[name="identidad"][value="no_es"]', { force: true });
   await pg.fill('#nota_identidad', 'La identificación muestra a otra persona distinta de la fotografía.');
   await sigPaso(pg);
@@ -3573,7 +3569,7 @@ async function romperDos(navegador) {
     const cb = await pagina();
     await abreCotejo(ca, c43.folio);
     await abreCotejo(cb, c43.folio);
-    await marcar(ca, 'input[name="se_presento"][value="no"]');
+    await ca.click('[data-no-se-presento]');
     await alPaso(ca, 'Resultado');
     await ca.fill('#cita_fecha', '17/12/2026');
     await ca.selectOption('#cita_hora', '09:30');
@@ -3589,7 +3585,6 @@ async function romperDos(navegador) {
     const cb = await pagina();
     await abreCotejo(ca, c43.folio);
     await abreCotejo(cb, c43.folio);
-    await marcar(ca, 'input[name="se_presento"][value="si"]');
     await marcar(ca, 'input[name="identidad"][value="misma"]');
     const [kNo, ...kSi] = await ca.$$eval('#formulario [data-doc]', (a) => a.map((x) => x.dataset.doc));
     // En el orden de los pasos: no se salta a un paso adelante con uno pendiente
@@ -3599,7 +3594,7 @@ async function romperDos(navegador) {
     await alPaso(ca, 'Resultado');
     await marcar(ca, 'input[name="hoy_documento"][value="si"]');
     await registraCita(ca);
-    await marcar(cb, 'input[name="se_presento"][value="no"]');
+    await cb.click('[data-no-se-presento]');
     await alPaso(cb, 'Resultado');
     await cb.fill('#cita_fecha', '18/12/2026');
     await cb.selectOption('#cita_hora', '09:30');
@@ -3853,7 +3848,7 @@ async function romperTres(navegador) {
   await parte('A3 localStorage lleno', [HOSTIL.cuotaLs()], async ({ pagina }) => {
     const pg = await pagina();
     await abreCotejo(pg, conCita.folio);
-    await marcar(pg, 'input[name="se_presento"][value="no"]');
+    await pg.click('[data-no-se-presento]');
     await alPaso(pg, 'Resultado');
     await pg.fill('#cita_fecha', dma(await pg.getAttribute('[data-campo="cita_fecha"]', 'data-min')));
     await pg.selectOption('#cita_hora', '09:30');
@@ -4142,7 +4137,7 @@ async function fechas(navegador) {
   await pg.waitForSelector('[data-atender-simulada]:not([hidden]), #formulario:not([hidden])');
   if (await pg.isVisible('[data-atender-simulada]')) await pg.click('[data-atender-simulada]');
   await pg.waitForSelector('#formulario:not([hidden])');
-  await marcar(pg, 'input[name="se_presento"][value="no"]');
+  await pg.click('[data-no-se-presento]');
   await alPaso(pg, 'Resultado');
   comprueba(await inserta(pg, '#cita_fecha', '2026-12-28') === '28/12/2026', t('cotejo: «2026-12-28» insertado de golpe en la cita nueva deja 28/12/2026'));
   comprueba(await pega(pg, '#cita_fecha', '28.12.2026') === '28/12/2026' && await inserta(pg, '#cita_fecha', '28-12-2026') === '28/12/2026', t('cotejo: dd.mm.aaaa y dd-mm-aaaa también quedan en 28/12/2026'));
@@ -5195,7 +5190,6 @@ async function focoAccesibilidad(navegador) {
   {
     const { c, page } = await nuevo(1440, 900);
     await abreCotejo(page, conCita.folio);
-    await page.check('input[name="se_presento"][value="si"]');
     await page.check('input[name="identidad"][value="misma"]');
     await page.waitForFunction(() => document.querySelector('[data-resumen]').textContent.trim() !== '');
     const k = await nuevaMarca(page);
@@ -5311,7 +5305,6 @@ async function focoAccesibilidad(navegador) {
     const { c, page } = await nuevo(390, 844);
     if (listo) { await page.goto(BASE + pagina); await page.waitForSelector(listo); } else {
       await abreCotejo(page, conCita.folio);
-      await page.check('input[name="se_presento"][value="si"]');
       await page.check('input[name="identidad"][value="misma"]');
       await sigPaso(page); // «Ver lo que cargó» está en el paso de cada documento
     }
@@ -5475,7 +5468,6 @@ async function aceptaTodos(page) {
 // «Pago» (desde el bloque 3 de facturación la factura la carga Facturación después)
 async function cotejoHastaPago(page, pago = 'si') {
   if (await page.$('input[name="se_presento"]')) {
-    await marcar(page, 'input[name="se_presento"][value="si"]');
     await marcar(page, 'input[name="identidad"][value="misma"]');
   }
   // Un paso por documento (pedido de Liber del 14/12/2026)
@@ -5711,7 +5703,6 @@ async function pasosTareas(navegador) {
       comprueba(pasosCotejo[0] === '¿Es la persona?' && pasosCotejo.slice(-2).join() === 'Pago,Resultado' && pasosCotejo.length > 3 && pasosCotejo.slice(1, -2).every((x) => x === 'doc')
         && await pg.evaluate(() => document.activeElement.matches('.titulo-paso')), `[pasos ${ancho}] cotejo: «¿Es la persona?», un paso por documento, «Pago» y «Resultado»; al atenderla, el foco en el título del primero (${pasosCotejo.join()})`);
       await revisaPaso(pg, 'cotejo', ancho);
-      await pulsa(pg, 'input[name="se_presento"][value="si"]', 'Space');
       await pulsa(pg, 'input[name="identidad"][value="misma"]', 'Space');
       comprueba(await pg.isVisible('[data-foto-grande]') && /Sí, es la persona/.test(await pg.textContent('[data-campo="identidad"]')), `[pasos ${ancho}] cotejo: «¿Es la persona?» con la fotografía de la cuenta y «Sí, es la persona»`);
       await revisaPaso(pg, 'cotejo', ancho);
@@ -5741,7 +5732,6 @@ async function pasosTareas(navegador) {
     {
       const { c, pg, errores, dialogos } = await nuevo(ancho);
       await abreCotejo(pg, c42.folio);
-      await pulsa(pg, 'input[name="se_presento"][value="si"]', 'Space');
       await tabHasta(pg, 'input[name="identidad"]');
       await pg.keyboard.press('ArrowDown'); // «No es la persona»
       comprueba(await pg.isChecked('input[name="identidad"][value="no_es"]') && /La cita se detiene aquí/.test(await pg.textContent(`${pasoVisible}`)), `[pasos ${ancho}] cotejo: «No es la persona» dice que la cita se detiene`);
@@ -5783,9 +5773,9 @@ async function pasosTareas(navegador) {
         `[pasos ${ancho}] cotejo en pausa: se retoma en el documento que no coincidió (Paso 1 de ${n} · ${pasos[0]}), sin «¿Es la persona?»`);
       await revisaPaso(pg, 'cotejo en pausa', ancho);
       await abreCotejo(pg, c42.folio);
-      await pulsa(pg, 'input[name="se_presento"][value="si"]', 'Space');
-      await pg.keyboard.press('ArrowRight'); // «No se presentó»
-      await siguienteTeclado(pg, 'cotejo inasistencia', ancho);
+      // «No se presentó» es un botón del paso (pedido de Liber del 16/12/2026): lleva directo a «Resultado»
+      await pulsa(pg, '[data-no-se-presento]');
+      await pg.waitForFunction(() => document.querySelector('#formulario section[data-paso]:not([hidden])')?.dataset.titulo === 'Resultado');
       comprueba(await tituloPaso(pg) === 'Resultado' && await pg.isVisible('#cita_fecha') && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'Registrar la inasistencia y la cita nueva',
         `[pasos ${ancho}] cotejo: «No se presentó» → resultado con la cita nueva («Registrar la inasistencia y la cita nueva»)`);
       await revisaPaso(pg, 'cotejo inasistencia', ancho);
@@ -9658,7 +9648,8 @@ async function escritorioA(navegador) {
   // Alto de la página a 390 px en la versión 0.70 (antes del acomodo de escritorio): no debe crecer
   // Altos medidos en la 0.70 en esta máquina. En la verificación de GitHub la tipografía mide distinto (hasta ≈ 9 % más),
   // así que se admite un 10 %: lo que asegura que a 390 px nada de escritorio se aplica es la revisión de piezas y orden.
-  const ALTO_390 = { [poda.folio]: 2589, [dict.folio]: 2810, [reenviada.folio]: 3114, cotejo: 1999 };
+  // El cotejo abre ya con la fotografía y la identidad, sin «¿La persona está aquí?» (bloque 155, 16/12/2026): 2249 px
+  const ALTO_390 = { [poda.folio]: 2589, [dict.folio]: 2810, [reenviada.folio]: 3114, cotejo: 2249 };
   const TOLERANCIA_390 = 1.10;
   const nuevo = async (ancho, alto) => {
     const movil = ancho < 600;
@@ -9812,7 +9803,7 @@ async function escritorioA(navegador) {
         const m = await mide(pg);
         const caso = m.franja.arriba >= 0 && m.franja.arriba < alto / 2 && m.franja.texto.includes(persona) && m.franja.texto.includes(conCita.folio);
         if (!caso || m.boton === null || m.boton > alto || m.fijo > alto * 0.25 || m.desborde) fuera.push(`${m.paso}: ${JSON.stringify({ franja: m.franja.arriba, boton: m.boton, fijo: m.fijo, desborde: m.desborde })}`);
-        if (m.paso === '¿Es la persona?') { await pg.check('input[name="se_presento"][value="si"]', { force: true }); await pg.check('input[name="identidad"][value="misma"]', { force: true }); }
+        if (m.paso === '¿Es la persona?') { await pg.check('input[name="identidad"][value="misma"]', { force: true }); }
         const kDoc = await pg.$eval(pasoVisible, (x) => x.dataset.pasoDoc || '');
         if (kDoc) {
           // Un paso por documento (pedido de Liber del 14/12/2026): su grupo nombrado, el visor con ese documento en

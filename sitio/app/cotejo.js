@@ -663,6 +663,23 @@
       FormKit.pasos.ir(destino);
     }, true);
 
+    /* «No se presentó» (pedido de Liber del 16/12/2026): marca la inasistencia y lleva a «Resultado»; al regresar
+       con «Atrás», la persona vuelve a contar como presente */
+    const noVino = $('[data-no-se-presento]', form);
+    if (noVino) {
+      noVino.hidden = retoma;
+      noVino.addEventListener('click', () => {
+        $('input[name="se_presento"][value="no"]', form).checked = true;
+        recalcula();
+        FormKit.pasos.ir(indice('Resultado'));
+      });
+    }
+    form.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-accion="atras"]');
+      if (b && b.closest('[data-paso]').dataset.titulo === 'Resultado' && elegido('se_presento') === 'no') {
+        setTimeout(() => { $('input[name="se_presento"][value="si"]', form).checked = true; recalcula(); }, 0);
+      }
+    });
     form.addEventListener('change', recalcula);
     form.addEventListener('input', (e) => { if (e.target.type === 'radio') recalcula(); });
     /* Recargar o salir a mitad del cotejo pierde lo capturado: el navegador lo advierte mientras haya algo sin registrar

@@ -2860,8 +2860,25 @@ tabla con todas las citas), con lo que le faltaba para operar y planear.
   cuenta de la franja coincide con las por atender del día, «Hoy» regresa y el orden por atender primero.
 - Capturas: `maquetas/agenda-citas/capturas.mjs` (antes y después, teléfono y escritorio).
 - Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla).
+## 2026-12-16 · Bloque 155 · Cotejo sin «¿La persona está aquí?»
 
-## 2026-12-16 · Bloque 155 · Barra lateral, bloque 2 de la migración al estándar: colores de las insignias
+Pedido de Liber (16/12/2026, sobre maqueta): en «¿Es la persona?» sobraba la primera pregunta; basta «¿Es la misma persona
+de la fotografía y de la identificación?».
+
+- `cotejo.html`: el campo `se_presento` se queda oculto y con «sí» de entrada (el esquema no cambia); el paso abre en la
+  fotografía y la pregunta de identidad. «No se presentó» pasa a ser un botón secundario del paso, junto a «Cotejar los
+  documentos».
+- `app/cotejo.js`: el botón marca la inasistencia y lleva a «Resultado» (cita nueva o cierre, como antes); «Atrás» desde
+  «Resultado» vuelve a contar a la persona como presente.
+- Acomodo: «Sí, es la persona» y «No es la persona» van lado a lado (como la pregunta de llegada) y, de 1024 a 1279 px, la
+  fotografía es algo menor, para que el botón del paso siga a la vista a 768 px de alto. A 390 px el paso mide 2,249 px
+  (nuevo punto de comparación de la prueba «como en la 0.70»).
+- Pruebas: dejan de marcar «Sí, está aquí»; la inasistencia se registra con el botón (también con el teclado). Se agrega
+  que el paso abre sin la pregunta de llegada. `app/recorrido.js` y `probar-lector` tampoco la marcan.
+- Capturas: `maquetas/cotejo-sin-llegada/capturas.mjs`.
+- Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla; las reglas de inasistencia no cambian).
+
+## 2026-12-16 · Bloque 156 · Barra lateral, bloque 2 de la migración al estándar: colores de las insignias
 
 Pedido de Liber (16/12/2026), en la rama `barra-lateral-estandar`; Liber pidió unirlo y publicarlo en la ficha del 16/12/2026. Nombres,
 tamaños y «Ayuda» sin cambio.

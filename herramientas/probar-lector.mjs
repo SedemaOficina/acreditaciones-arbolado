@@ -193,7 +193,6 @@ if (iSitio > 0) {
     await page.waitForSelector('#formulario:not([hidden])');
     // Se recorren los pasos como lo haría el personal, hasta terminar el cotejo
     const sig = async () => { await page.click('#formulario section[data-paso]:not([hidden]) [data-accion="siguiente"]'); await page.waitForTimeout(300); };
-    await page.check('input[name="se_presento"][value="si"]', { force: true });
     await page.check('input[name="identidad"][value="misma"]', { force: true });
     await sig();
     // Un paso por documento (14/12/2026): se coteja cada uno y se pasa al siguiente
