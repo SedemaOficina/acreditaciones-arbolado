@@ -823,13 +823,13 @@
       [iconoMenu(s.clave), el('span', { class: 'menu-nombre', texto: s.texto })]);
     // La cuenta de quien entró (pedido de Liber del 15/12/2026): icono de usuario junto al nombre y, debajo, «Mi perfil» y
     // «Cerrar sesión» (antes «Salir» iba al final de la lista)
-    const accion = (clase, href, icono, texto, seccion) => el('a', { class: `menu-cuenta-accion ${clase}`, href, title: texto, 'data-seccion': seccion || null,
+    const accion = (clase, href, icono, texto, seccion) => el('a', { class: `menu-cuenta-accion ${clase}`, href, 'data-seccion': seccion || null,
       'aria-current': seccion && actual === seccion ? 'page' : null }, [iconoMenu(icono), el('span', { class: 'menu-cuenta-texto', texto })]);
     const acciones = el('div', { class: 'menu-cuenta-acciones' }, [accion('menu-cuenta-salir', 'index.html', 'salir', 'Cerrar sesión')]);
     // El icono de usuario abre «Mi perfil» (sin botón aparte, pedido de Liber del 15/12/2026), con su tooltip al pasar el
     // cursor o llegar con el teclado
-    const avatar = el('a', { class: 'menu-avatar', href: enlaceDelPerfil('perfil-personal.html', perfil), 'aria-label': 'Mi perfil', 'aria-describedby': 'menu-tip-perfil',
-      'aria-current': actual === 'perfil' ? 'page' : null }, [iconoMenu('usuario'), el('span', { class: 'solo-lector', id: 'menu-tip-perfil', texto: 'Mi perfil' })]);
+    const avatar = el('a', { class: 'menu-avatar', href: enlaceDelPerfil('perfil-personal.html', perfil), 'aria-label': 'Mi perfil',
+      'aria-current': actual === 'perfil' ? 'page' : null }, [iconoMenu('usuario')]);
     // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
     const nombre = el('div', { class: 'menu-cuenta' }, [avatar,
       el('p', { class: 'sesion-nombre' }, [document.createTextNode(quien.nombre), el('span', { class: 'sesion-perfil', texto: `Perfil: ${quien.perfil.toLowerCase()}` })])]);

@@ -1487,18 +1487,18 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
   .menu-personal .menu-nombre, .menu-personal .sesion-nombre, .menu-personal .sesion-perfil, .menu-cuenta-texto { white-space: nowrap; }
 }
 /* Plegar y desplegar con una flechita en el borde derecho de la columna (pedido de Liber del 15/12/2026), en lugar del
-   renglón «Ocultar menú» arriba. Fija (la columna recorta lo que se sale de ella); personal.js da --menu-arriba. */
+   renglón «Ocultar menú» arriba. De 44 × 44 px y centrada en el borde (bloque 3 de la barra lateral, 16/12/2026). Fija (la columna recorta lo que se sale de ella); personal.js da --menu-arriba. */
 @media (min-width: 1024px) {
   .menu-personal:not(.menu-simple) .menu-plegar { position: fixed; z-index: calc(var(--z-barra) + 1); inset-block-start: calc(var(--menu-arriba, 0px) + var(--e-5));
-    inset-inline-start: calc(var(--ancho-menu) - var(--e-4)); inline-size: var(--e-7); block-size: var(--e-7); min-block-size: 0; min-inline-size: 0; margin: 0; padding: 0;
+    inset-inline-start: calc(var(--ancho-menu) - var(--objetivo-min) / 2); inline-size: var(--objetivo-min); block-size: var(--objetivo-min); min-block-size: 0; min-inline-size: 0; margin: 0; padding: 0;
     justify-content: center; border: var(--b-1) solid var(--linea); border-radius: var(--r-pill); background: var(--blanco); color: var(--gris); box-shadow: var(--sombra-lista); }
   .menu-personal:not(.menu-simple) .menu-plegar:hover { color: var(--guinda); border-color: var(--guinda); text-decoration: none; }
   .menu-personal:not(.menu-simple) .menu-plegar .menu-icono { inline-size: var(--e-4); block-size: var(--e-4); }
   .menu-personal:not(.menu-simple) .menu-plegar-texto { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .menu-personal[data-plegado="true"]:not(.menu-simple) .menu-plegar { inset-inline-start: calc(var(--ancho-menu-plegado) - var(--e-4)); margin: 0; }
+  .menu-personal[data-plegado="true"]:not(.menu-simple) .menu-plegar { inset-inline-start: calc(var(--ancho-menu-plegado) - var(--objetivo-min) / 2); margin: 0; }
   .menu-personal:not(.menu-simple) .menu-secciones { padding-block-start: var(--e-3); }
   /* Plegado, la flechita va arriba de la primera sección, sin taparla */
-  .menu-personal:not(.menu-simple)[data-plegado="true"] .menu-secciones { padding-block-start: calc(var(--e-5) + var(--e-7) + var(--e-2)); }
+  .menu-personal:not(.menu-simple)[data-plegado="true"] .menu-secciones { padding-block-start: calc(var(--e-5) + var(--objetivo-min) + var(--e-2)); }
 }
 
 /* Menú plegado, ordenado (pedido de Liber del 15/12/2026): columna de 72 px, cada icono en su casilla de 48 × 44 px con aire
@@ -1519,7 +1519,6 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
   .menu-personal[data-plegado="true"] .menu-pie-cuenta { display: flex; flex-direction: column; align-items: center; gap: var(--e-1); }
   .menu-personal[data-plegado="true"] .menu-cuenta-acciones { align-items: center; padding: 0; }
   .menu-personal[data-plegado="true"] .menu-cuenta-accion { inline-size: var(--e-9); }
-  .menu-personal[data-plegado="true"] a.menu-avatar { inline-size: var(--e-8); block-size: var(--e-8); min-inline-size: var(--e-8); min-block-size: var(--e-8); }
 }
 /* En teléfono, un texto sólo para el lector (posición absoluta, 1 px) puede quedar justo en el borde derecho y ensanchar la
    página unos píxeles (lo vio la CI en el recorrido a 390 px, 15/12/2026): el marco del personal no deja que se salga.
