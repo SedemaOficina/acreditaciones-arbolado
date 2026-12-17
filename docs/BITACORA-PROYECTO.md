@@ -2863,21 +2863,22 @@ tabla con todas las citas), con lo que le faltaba para operar y planear.
 
 ## 2026-12-16 · Bloque 155 · Barra lateral, bloque 2 de la migración al estándar: colores de las insignias
 
-Pedido de Liber (16/12/2026), en la rama `barra-lateral-estandar` (sin PR ni publicar hasta que él lo diga). Nombres,
+Pedido de Liber (16/12/2026), en la rama `barra-lateral-estandar`; Liber pidió unirlo y publicarlo en la ficha del 16/12/2026. Nombres,
 tamaños y «Ayuda» sin cambio.
 
 - `app/apd.css`: `.menu-cifra` en ámbar de pendiente (fondo y borde `--pend-bg`, número `--pend-txt`);
   `.menu-cifra-urgente` en `--pend` con número blanco (antes guinda); en la columna plegada, la insignia no urgente pasa de
-  gris con número blanco a `--pend-bg` con `--pend-txt` (conserva su borde blanco de 2 px). Nueva `.menu-aviso` después de
+  gris con número blanco a `--pend-bg` con `--pend-txt`, y su borde de 2 px pasa de blanco a `--pend` (ficha de Liber del
+  16/12/2026: con el borde blanco la forma quedaba en 1.11:1). Nueva `.menu-aviso` después de
   `.menu-nombre` (bloque, `--t-xs`, negritas, `--pend`). Comentario del globito al día.
 - `app/personal.js`: `pendientesMenu` agrega a la fila `revision` un cuarto elemento, el aviso visible («N atrasadas» o
   vacío); `pintaPendientesMenu` toma el nombre de la sección del primer nodo de texto de `.menu-nombre` para `data-tip`,
   quita un `.menu-aviso` previo y, si hay aviso, agrega `<span class="menu-aviso" aria-hidden="true">` al final de
   `.menu-nombre`. El lector ya lo oye en el texto oculto del globito.
 - Contraste medido en pantalla con Playwright (colores calculados): `--pend-txt`/`--pend-bg` 7.28:1; blanco/`--pend`
-  6.39:1; `--pend`/blanco 6.39:1; `--pend`/`--guinda-cl` 5.73:1; plegada, número 7.28:1 y urgente 6.39:1; la forma de la
-  insignia plegada no urgente contra su borde blanco y contra la columna, 1.11:1 (el número sí se lee; antes, en gris,
-  la forma se distinguía). `pares-contraste.json` es del estándar, no de este proyecto: no se agregó.
+  6.39:1; `--pend`/blanco 6.39:1; `--pend`/`--guinda-cl` 5.73:1; plegada, número 7.28:1 y urgente 6.39:1; con el borde blanco pedido,
+  la forma de la insignia plegada no urgente quedaba en 1.11:1 contra él y contra la columna; con el borde `--pend` que
+  eligió Liber, el borde contra la columna da 6.39:1 y el relleno contra el borde 5.77:1. `pares-contraste.json` es del estándar, no de este proyecto: no se agregó.
 - Pruebas: `probar-sitio.mjs` comprueba el aviso («N atrasadas», oculto al lector, tooltip sólo con el nombre) y lee el
   nombre de la sección del primer nodo de texto donde antes tomaba todo `.menu-nombre`. Resultados (local, con axe):
   lint en verde; probar-sitio 3,554/3,554; revelado 73/73; acomodos 183 pantallas, 0; volumen 136. Auditor: los mismos

@@ -533,7 +533,7 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 
 | Fecha | Decisión | Quién |
 |---|---|---|
-| 2026-12-16 | **Los globitos de lo pendiente del menú del personal van en ámbar de pendiente** (fondo y borde `--pend-bg`, número `--pend-txt`), también en la columna plegada; con algo atrasado, ámbar fuerte (`--pend`) con el número en blanco, en lugar de guinda: el guinda queda para la sección actual | Liber Saltijeral (bloque 2 de la migración de la barra lateral) |
+| 2026-12-16 | **Los globitos de lo pendiente del menú del personal van en ámbar de pendiente** (fondo y borde `--pend-bg`, número `--pend-txt`), también en la columna plegada, donde la insignia lleva borde `--pend` de 2 px para que su forma se distinga (con el borde blanco quedaba en 1.11:1); con algo atrasado, ámbar fuerte (`--pend`) con el número en blanco, en lugar de guinda: el guinda queda para la sección actual | Liber Saltijeral (bloque 2 de la migración de la barra lateral) |
 | 2026-12-16 | **«N atrasadas» a la vista bajo «Revisión documental»**, en ámbar fuerte y letra chica en negritas, cuando hay solicitudes atrasadas; el lector de pantalla no lo repite (ya lo oye en el globito) y el tooltip sigue diciendo sólo el nombre de la sección | Liber Saltijeral (bloque 2 de la migración de la barra lateral) |
 
 ## Lineamientos
