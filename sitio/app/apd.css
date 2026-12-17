@@ -469,6 +469,26 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .agenda-flechas .btn { width: auto; }
 .agenda-ir { position: relative; display: inline-flex; }
 .fila-hecha td { color: var(--gris); }
+/* Agenda de citas (decisión de Liber del 16/12/2026, sobre maqueta): «Hoy» junto a la fecha y franja de próximos días */
+.agenda-cuando { display: inline-block; margin-inline-start: var(--e-2); padding: 0 var(--e-2); border-radius: var(--r-pill); background: var(--guinda-cl); color: var(--guinda); font: var(--peso-semi) var(--t-sm)/1.8 var(--fuente-cuerpo); vertical-align: middle; }
+.agenda-cuando[hidden] { display: none; }
+.agenda-semana { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-block: var(--e-4) 0; }
+.agenda-semana[hidden] { display: none; }
+/* Botones compactos de dos renglones: «Jue 10 dic» y su cuenta; 44 px de alto como mínimo (objetivo táctil) */
+.agenda-semana-dia { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: var(--objetivo-min); min-width: 88px; padding: var(--e-1) var(--e-3); border: 1px solid var(--linea); border-radius: var(--r-ctrl); background: var(--blanco); color: var(--texto); font: inherit; font-size: var(--t-sm); line-height: 1.3; text-align: start; cursor: pointer; }
+.agenda-semana-dia:hover { border-color: var(--guinda); }
+.agenda-semana-dia:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
+.agenda-semana-dia[aria-current="date"] { border: 2px solid var(--guinda); background: var(--guinda-cl); }
+.agenda-semana-nombre { font-weight: var(--peso-semi); }
+.agenda-semana-n { font-weight: var(--peso-semi); color: var(--guinda); }
+.agenda-semana-vacio .agenda-semana-n { font-weight: var(--peso-normal); color: var(--gris); }
+@media (max-width: 719px) {
+  .agenda-semana { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* En teléfono, dos y dos: «Día anterior» y «Día siguiente»; abajo «Hoy» e «Ir a una fecha» */
+  .agenda-flechas { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .agenda-flechas .btn, .agenda-ir, .agenda-ir .btn { width: 100%; }
+  .agenda-flechas .btn { padding-inline: var(--e-2); white-space: nowrap; }
+}
 /* Identidad: la fotografía de la cuenta junto a la pregunta */
 .cotejo-identidad { display: grid; gap: var(--e-4); }
 @media (min-width: 560px) { .cotejo-identidad { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
