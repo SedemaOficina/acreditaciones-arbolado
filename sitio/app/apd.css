@@ -1559,3 +1559,10 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 @media (min-width: 1280px) and (max-height: 860px) {
   .persona-lateral .perfil-foto { width: calc(var(--e-11) * 0.75); }
 }
+/* «Ayuda» del personal (bloque 1B de la barra lateral, 16/12/2026): cada sección con su línea debajo */
+.ayuda-secciones { display: grid; gap: var(--e-1); margin: 0; }
+.ayuda-seccion { font-weight: var(--peso-fuerte); }
+/* Enlace suelto, no dentro de un párrafo: con alto de objetivo táctil (el auditor lo pedía de 24 px o más) */
+.ayuda-seccion a { display: inline-flex; align-items: center; min-block-size: var(--objetivo-min); }
+.ayuda-seccion:not(:first-child) { margin-block-start: var(--e-2); }
+.ayuda-descripcion { margin: 0; color: var(--texto); }

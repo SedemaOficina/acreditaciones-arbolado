@@ -131,7 +131,7 @@ for (const vista of Object.keys(VISTAS)) {
    se parcha en la copia (auditoría 2026-12-12, C3-01; se anota para el equipo del estándar). */
 const EXCEPCION = '.arm-dia-curso, .arm-semana, [data-mes], [data-flechas], .paginacion';
 const pasada = ['index.html', 'cuenta.html', 'entrar.html', 'verificar.html', 'examen.html', 'aplicar.html', 'revision.html', 'citas.html', 'grupos.html',
-  'asistencia.html', 'material.html', 'material-personal.html', 'acreditaciones.html', 'grupos.html?perfil=capacitacion', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'perfil-personal.html',
+  'asistencia.html', 'material.html', 'material-personal.html', 'acreditaciones.html', 'grupos.html?perfil=capacitacion', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'perfil-personal.html', 'ayuda.html',
   ...datos.grupo.filter((g) => g.estado !== 'cancelado').map((g) => `grupo.html?folio=${g.folio}&perfil=capacitacion`)];
 for (const ruta of pasada) {
   const page = await abre('telefono', ruta);

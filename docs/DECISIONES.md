@@ -547,6 +547,13 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-16 | **Se quita «Completar con las N que más esperan»:** agregaba con un clic sin enseñar a quién; «Agregar personas» ya las propone marcadas | Liber Saltijeral (ficha 4, opción recomendada) |
 | 2026-12-16 | **Al llenar un grupo, primero el que está más cerca del mínimo:** el aviso del paso 1 de «Nuevo grupo» los ordena así | Propuesta del análisis, aprobada con la maqueta («sí, así me gusta») |
 
+
+## Decisiones del 2026-12-16 (barra lateral: bloque 1B, «Ayuda»)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-16 | **«Ayuda» en el menú de todos los perfiles del personal**, al final y con el icono de interrogación: en la columna, en un grupo propio, «Sistema»; en facturación, que no lleva columna, como segundo enlace de su renglón. «Ayuda» no cuenta para decidir si un perfil lleva columna | Liber Saltijeral (bloque 1B de la migración de la barra lateral) |
+| 2026-12-16 | **Pantalla «Ayuda» (`ayuda.html`)**: una línea por cada sección del menú del perfil, con su enlace, y un bloque «Soporte» con el marcador «[contacto de soporte: __]» hasta que la Secretaría confirme a quién se pide soporte (no se inventan datos) | Liber Saltijeral (bloque 1B de la migración de la barra lateral) |
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

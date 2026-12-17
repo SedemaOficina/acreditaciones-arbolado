@@ -4307,7 +4307,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     ['grupos.html'], ['grupos.html?nuevo=1', 'sin curso'], ['grupos.html?curso=poda-nueva&paso=2'], ['grupos.html?curso=poda-renovacion&paso=2'], ['grupos.html?curso=poda-nueva&paso=3'],
     ['grupos.html?curso=poda-nueva&paso=3', 'sin personas'], ['grupos.html?curso=poda-nueva&paso=4'], ['grupos.html?grupo=APD-G-2026-004&paso=3'], ['asistencia.html'], ['aplicar.html'], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_integracion').folio}`], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`],
     [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`], [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`, 'sin marcar'],
-    ['material.html'], ['material-personal.html'], ['perfil-personal.html'], ['citas.html'], [`cotejo.html?folio=${conCita.folio}`], [`cotejo.html?folio=${conCita.folio}`, 'cita futura'], [`cotejo.html?folio=${conCita.folio}`, 'con errores'], [`cotejo.html?folio=${conCita.folio}`, 'factura'],
+    ['material.html'], ['material-personal.html'], ['perfil-personal.html'], ['ayuda.html'], ['ayuda.html?perfil=facturacion'], ['citas.html'], [`cotejo.html?folio=${conCita.folio}`], [`cotejo.html?folio=${conCita.folio}`, 'cita futura'], [`cotejo.html?folio=${conCita.folio}`, 'con errores'], [`cotejo.html?folio=${conCita.folio}`, 'factura'],
     ['solicitud.html', 'menú de pruebas'], ['cuenta.html', 'menú de pruebas'], ['entrar.html', 'menú de pruebas'],
     // Catálogos de empresas y carreras (15/12/2026)
     ['catalogos.html']];
@@ -4419,8 +4419,8 @@ async function politicaContenido(navegador) {
   // asistido (25/10/2026); 26 sin él (decisión del 26/10/2026): se quita asistido.html y queda ventanilla.html («Consultar
   // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber); 25 con «Configuración» (configuracion.html, 13/12/2026)
   // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026); 29 con «Facturación» y «Cargar la factura»
-  // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026)
-  comprueba(paginas.length === 31 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026); 32 con «Ayuda» (ayuda.html, 16/12/2026)
+  comprueba(paginas.length === 32 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Excepción documentada (decisión del 23/10/2026, P68): la página con el mapa de Google de la sede (data-mapa-sede; sólo
      «Mis trámites») agrega frame-src con los dos dominios del mapa y nada más; las demás, la política estricta sin cambio */
   const conMapa = paginas.filter((p) => /\sdata-mapa-sede[\s>]/.test(readFileSync(join(raiz, 'sitio', p), 'utf8')));
@@ -8651,10 +8651,10 @@ async function perfilDirectivo(navegador) {
       const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [(a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim(), a.getAttribute('aria-current')]));
       // En teléfono las secciones están tras el botón «Menú» (menú lateral, 14/12/2026)
       if (ancho < 1024) await page.click('.menu-abrir');
-      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consulta de trámites', null], ['Grupos', null], ['Acreditaciones', 'page'], ['Configuración', null]])
+      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consulta de trámites', null], ['Grupos', null], ['Acreditaciones', 'page'], ['Configuración', null], ['Ayuda', null]])
         && /Rosa Ejemplo Directiva/.test(await texto26(page, '[data-sesion-personal]')) && /Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]'))
         && await page.isVisible('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]') && await page.isVisible('[data-sesion-personal] a[href="grupos.html?perfil=directivo"]'),
-        t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consulta de trámites», «Grupos», «Configuración» (consulta) y «Cerrar sesión», a la vista`));
+        t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consulta de trámites», «Grupos», «Configuración» (consulta), «Ayuda» y «Cerrar sesión», a la vista`));
       comprueba(await page.isHidden('[data-reposiciones]') && await page.isVisible('[data-acreditaciones-tabla]'), t(`${donde}: ve la lista de acreditaciones y no la cola de reposiciones`));
       await revisaAxe(page, `${donde}, «Acreditaciones»`);
       await sinDesborde(page, t(`${donde}, «Acreditaciones»`));
@@ -10741,15 +10741,16 @@ async function catalogosPantalla(navegador) {
    administración (perfiles_material, decisión de Liber del 14/12/2026): revisión y cotejo no lo ve y, si abre la pantalla,
    se le dice a quién le toca. Se prueba siguiendo cada enlace del menú. */
 const MENU_ESPERADO = {
+  // «Ayuda» al final, en todos los perfiles (bloque 1B, 16/12/2026; en columna, grupo «Sistema»)
   // Menú lateral por categorías (decisión de Liber del 14/12/2026): Trámites, Capacitación, Acreditaciones, Facturación y
   // Administración, con los nombres completos
-  revision_cotejo: ['revision.html', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Acreditaciones']],
+  revision_cotejo: ['revision.html', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Acreditaciones', 'Ayuda']],
   // Una sola entrada «Grupos» para todos los perfiles (decisión de Liber del 16/12/2026)
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos']],
-  capacitacion: ['grupos.html?perfil=capacitacion', ['Grupos', 'Material de estudio', 'Configuración']],
-  instructor: ['asistencia.html', ['Asistencia', 'Aplicación de examen']],
-  directivo: ['acreditaciones.html?perfil=directivo', ['Consulta de trámites', 'Grupos', 'Acreditaciones', 'Configuración']],
-  facturacion: ['facturacion.html', ['Facturación']]
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos', 'Ayuda']],
+  capacitacion: ['grupos.html?perfil=capacitacion', ['Grupos', 'Material de estudio', 'Configuración', 'Ayuda']],
+  instructor: ['asistencia.html', ['Asistencia', 'Aplicación de examen', 'Ayuda']],
+  directivo: ['acreditaciones.html?perfil=directivo', ['Consulta de trámites', 'Grupos', 'Acreditaciones', 'Configuración', 'Ayuda']],
+  facturacion: ['facturacion.html', ['Facturación', 'Ayuda']]
 };
 /* Menú lateral del personal (decisiones de Liber del 14/12/2026; SOLO=menu): en computadora, columna a la izquierda del
    contenido, por categorías, con iconos y globitos de lo pendiente; se pliega a una barra de iconos y lo recuerda; en
@@ -10786,7 +10787,7 @@ async function menuLateral(navegador, ancho, alto) {
     await espera('revision.html?perfil=administracion');
     let e = await estado();
     comprueba(e.fuera && e.antes, t('el menú va fuera de <main> y antes (el salto «Ir al contenido» lo brinca)'));
-    comprueba(JSON.stringify(e.titulos) === JSON.stringify(['Trámites', 'Capacitación', 'Acreditaciones', 'Facturación', 'Administración']) && e.iconos,
+    comprueba(JSON.stringify(e.titulos) === JSON.stringify(['Trámites', 'Capacitación', 'Acreditaciones', 'Facturación', 'Administración', 'Sistema']) && e.iconos,
       t(`administración: categorías ${e.titulos.join(', ')}, y cada sección con su icono decorativo`));
     comprueba(Number(e.cifras.revision) > 0 && Number(e.cifras.grupos) > 0 && !('acreditaciones' in e.cifras) && !('configuracion' in e.cifras)
       && e.urgente && /^por revisar, \d+ atrasadas?$/.test(e.lector),
@@ -10894,6 +10895,33 @@ async function menuPorPerfil(navegador, ancho, alto) {
           t(`${perfil}: «${nombre}» (${href}) conserva el perfil y el menú (${ahi.perfil})`));
       }
     }
+    // «Ayuda» (bloque 1B de la barra lateral, 16/12/2026): una línea por cada sección del menú del perfil, sin «Ayuda», y
+    // «Soporte» sin datos inventados; facturación sigue sin columna, con «Ayuda» como segundo enlace de su renglón
+    for (const [perfil, [, esperado]] of Object.entries(MENU_ESPERADO)) {
+      await page.goto(BASE + `ayuda.html?perfil=${perfil}`);
+      await page.waitForSelector('[data-secciones] dt');
+      const a = await page.evaluate(() => ({
+        secciones: [...document.querySelectorAll('[data-secciones] dt')].map((x) => x.textContent.trim()),
+        lineas: [...document.querySelectorAll('[data-secciones] dd')].map((x) => x.textContent.trim()),
+        enlaces: [...document.querySelectorAll('[data-secciones] dt a')].map((x) => x.getAttribute('href')),
+        menu: [...document.querySelectorAll('[data-sesion-personal] nav a')].map((x) => [(x.querySelector('.menu-nombre')?.firstChild || x).textContent.trim(), x.getAttribute('href')]),
+        actual: document.querySelector('[data-sesion-personal] a[aria-current="page"]')?.dataset.seccion,
+        soporte: document.querySelector('.ayuda-soporte')?.textContent.trim(),
+        grupo: [...document.querySelectorAll('[data-sesion-personal] .menu-grupo-titulo')].map((x) => x.textContent.trim()).pop() || ''
+      }));
+      const sinAyuda = esperado.filter((x) => x !== 'Ayuda');
+      comprueba(JSON.stringify(a.secciones) === JSON.stringify(sinAyuda) && a.lineas.length === sinAyuda.length && a.lineas.every((x) => x.length > 20)
+        && JSON.stringify(a.enlaces) === JSON.stringify(a.menu.filter(([x]) => x !== 'Ayuda').map(([, h]) => h)) && a.actual === 'ayuda'
+        && a.soporte === '[contacto de soporte: __]' && (perfil === 'facturacion' || a.grupo === 'Sistema'),
+        t(`${perfil}: «Ayuda» describe ${a.secciones.join(', ')} con los enlaces del menú, va en «${a.grupo || 'el renglón'}» y «Soporte» sin datos`));
+    }
+    await page.goto(BASE + 'facturacion.html');
+    await page.waitForSelector('[data-sesion-personal] nav a', { state: 'attached' });
+    const fact = await page.evaluate(() => ({ simple: document.querySelector('[data-sesion-personal]').classList.contains('menu-simple'),
+      columna: Boolean(document.querySelector('[data-sesion-personal] .menu-plegar')), marco: document.querySelector('.marco-personal')?.dataset.menu,
+      enlaces: [...document.querySelectorAll('[data-sesion-personal] nav a')].map((x) => x.textContent.trim()) }));
+    comprueba(fact.simple && !fact.columna && fact.marco === 'simple' && JSON.stringify(fact.enlaces) === '["Facturación","Ayuda"]',
+      t(`facturación: sin columna, con «Ayuda» como segundo enlace del renglón (${JSON.stringify(fact)})`));
     await page.goto(BASE + 'material-personal.html?perfil=revision_cotejo');
     await page.waitForSelector('#t-sin-material');
     comprueba(!(await page.$('#form-material')) && /Capacitación y administración/.test(await texto26(page, '#contenido')),

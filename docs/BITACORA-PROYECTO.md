@@ -2931,3 +2931,31 @@ recomendación (elegidas las cuatro recomendadas) y maqueta sobre las pantallas 
   `DECISIONES.md` y `ETAPA-2-PANTALLAS.md` al día.
 - Mapa del trámite: Capacitación y el directivo entran a «Grupos» (perfiles y pantallas). Lista de correos, pendientes y
   lineamientos sin cambios (no cambia quién hace qué, sólo dónde se hace).
+
+## 2026-12-16 · Bloque 158 · Barra lateral, bloque 1B de la migración al estándar: «Ayuda»
+
+Pedido de Liber (16/12/2026), en la rama `barra-lateral-estandar` (sin PR ni publicar hasta que él lo diga).
+
+- Primero, sin cambiar comportamiento: la lista de secciones de `pintaSesion` pasa a una función pura,
+  `seccionesDelPerfil(perfil)` (`app/personal.js`), con `enlaceDelPerfil(href, perfil)` para conservar el perfil de la
+  prueba en los enlaces (también el de «Mi perfil»). Las pruebas del sitio sobre ese cambio solo: 3,559/3,560; la única falla, de limpieza, era la
+  función exportada que todavía no usaba nadie (la usa «Ayuda»).
+- `ICONOS_MENU.ayuda` (interrogación en un círculo) y `CATEGORIAS_MENU` con `['Sistema', ['ayuda']]` al final.
+  `pintaSesion` decide si hay columna con las secciones del perfil sin «Ayuda» y pinta `todas` (las del perfil más
+  «Ayuda»): en columna, «Ayuda» va en el grupo «Sistema»; en facturación sigue el renglón sin columna, con «Ayuda» como
+  segundo enlace.
+- `sitio/ayuda.html` + `app/ayuda.js`, con el marco de las pantallas del personal: título «Ayuda» (h2 `titulo-paso`,
+  como las demás: el h1 de todas es el nombre del sitio), una línea por sección del perfil con su enlace y en el orden
+  del menú (`seccionesDelPerfil`, `CATEGORIAS_MENU` y `descripcionDe`, que lee `DESCRIPCIONES_MENU`), y «Soporte» con
+  «[contacto de soporte: __]», sin datos inventados. Las descripciones se escribieron comprobando cada pantalla (título,
+  bajada y lo que hace cada perfil en ella); «Grupos», «Acreditaciones» y «Configuración» llevan una línea por perfil.
+- Pruebas: menú por perfil con «Ayuda» al final y, en «Ayuda», las secciones del menú con sus enlaces, el grupo
+  «Sistema», «Soporte» sin datos y facturación sin columna; categorías de administración con «Sistema»; 32 páginas en la
+  política de contenido; `ayuda.html` en axe, en los estados del auditor y en revelado. Resultados (local, con axe): lint en verde; probar-sitio
+  3,589/3,591 en la corrida completa, con las 2 del directivo que esperaban su menú sin «Ayuda» ya ajustadas (SOLO=directivo
+  45/45; SOLO=menu 136/136 después del último cambio); revelado 74/74; acomodos 189 pantallas, 0; volumen 136. Auditor:
+  fuera de «Ayuda», los mismos hallazgos previos más 72 del mismo patrón del menú plegado («Sistema» y «Ayuda» ocultos a
+  la vista en cada pantalla); en «Ayuda», además de ese patrón, los enlaces de las secciones medían 19 px de alto
+  (objetivo chico): ahora miden 44 px.
+- Pendiente: a quién pide soporte el personal (teléfono, correo o área). Mapa del trámite, lista de correos y
+  lineamientos sin cambios (no cambia quién hace qué).
