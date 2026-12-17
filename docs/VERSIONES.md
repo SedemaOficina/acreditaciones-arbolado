@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.111 | 16/12/26, 7:22 p.m. | Barra lateral, bloque 2: insignias en ámbar y aviso «N atrasadas» (#76) |
 | 0.110 | 16/12/26, 6:37 p.m. | Bloque 155: cotejo sin «¿La persona está aquí?» (#75) |
 | 0.109 | 16/12/26, 6:05 p.m. | Bloque 154: agenda de citas con «Hoy» y próximos días (#74) |
 | 0.108 | 16/12/26, 5:18 p.m. | Barra lateral, bloque 1: nombres del menú y «Cerrar sesión» (#73) |
