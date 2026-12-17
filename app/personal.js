@@ -669,7 +669,7 @@
   const guardaMenu = (cambio) => { try { global.localStorage.setItem(CLAVE_MENU, JSON.stringify({ ...leeMenu(), ...cambio })); } catch (e) { /* sin almacenamiento */ } };
 
   /* Lo pendiente de cada sección, para el globito: sólo donde hay trabajo que atender, con las mismas cuentas que los
-     indicadores de «Revisión documental» y «Grupos por confirmar». [número, texto para el lector, urgente] */
+     indicadores de «Revisión documental» y «Grupos por confirmar». [número, texto para el lector, urgente, aviso visible] */
   function pendientesMenu(datos, perfil) {
     const hoy = APD.hoy(datos);
     const enviadas = porRevisar(datos);
@@ -678,7 +678,8 @@
     const enEsperaTotal = CURSOS.reduce((n, [t, m]) => n + enEspera(datos, t, m).length, 0);
     const porConfirmar = grupos(datos).filter((x) => x.g.estado === 'en_integracion').length;
     return {
-      revision: [enviadas.length, `por revisar${atrasadas ? `, ${APD.plural(atrasadas, 'atrasada', 'atrasadas')}` : ''}`, atrasadas > 0],
+      revision: [enviadas.length, `por revisar${atrasadas ? `, ${APD.plural(atrasadas, 'atrasada', 'atrasadas')}` : ''}`, atrasadas > 0,
+        atrasadas ? APD.plural(atrasadas, 'atrasada', 'atrasadas') : ''],
       citas: [porAtender, 'por atender hoy', false],
       grupos: [enEsperaTotal, 'en espera de grupo', false],
       // El directivo ve los grupos sólo para consultar: sin globito
@@ -690,11 +691,16 @@
       const cuentas = pendientesMenu(datos, perfil);
       contenedor.querySelectorAll('.menu-enlace[data-seccion]').forEach((a) => {
         a.querySelector('.menu-cifra')?.remove();
-        const [n, texto, urgente] = cuentas[a.dataset.seccion] || [0];
-        const nombre = a.querySelector('.menu-nombre').textContent;
+        const [n, texto, urgente, aviso] = cuentas[a.dataset.seccion] || [0];
+        const caja = a.querySelector('.menu-nombre');
+        caja.querySelector('.menu-aviso')?.remove();
+        // El nombre de la sección es el primer texto de .menu-nombre, sin el aviso
+        const nombre = [...caja.childNodes].find((x) => x.nodeType === 3)?.textContent.trim() || caja.textContent;
         // El tooltip dice sólo el nombre de la sección (pedido de Liber del 15/12/2026); la cifra la dice el globito y,
         // al lector de pantalla, su texto oculto
         a.dataset.tip = nombre;
+        // «N atrasadas» a la vista bajo el nombre; el lector ya lo oye en el texto oculto del globito
+        if (n && aviso) caja.append(el('span', { class: 'menu-aviso', 'aria-hidden': 'true', texto: aviso }));
         if (!n) return;
         a.append(el('span', { class: `menu-cifra${urgente ? ' menu-cifra-urgente' : ''}` }, [document.createTextNode(String(n)), el('span', { class: 'solo-lector', texto: ` ${texto}` })]));
       });
