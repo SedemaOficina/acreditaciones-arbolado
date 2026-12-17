@@ -10897,7 +10897,7 @@ async function menuPorPerfil(navegador, ancho, alto) {
       }
     }
     // «Ayuda» (bloque 1B de la barra lateral, 16/12/2026): una línea por cada sección del menú del perfil, sin «Ayuda», y
-    // «Soporte» sin datos inventados; facturación sigue sin columna, con «Ayuda» como segundo enlace de su renglón
+    // «Soporte» con el correo que dio Liber (17/12/2026); facturación sigue sin columna, con «Ayuda» como segundo enlace de su renglón
     for (const [perfil, [, esperado]] of Object.entries(MENU_ESPERADO)) {
       await page.goto(BASE + `ayuda.html?perfil=${perfil}`);
       await page.waitForSelector('[data-secciones] dt');
@@ -10907,14 +10907,14 @@ async function menuPorPerfil(navegador, ancho, alto) {
         enlaces: [...document.querySelectorAll('[data-secciones] dt a')].map((x) => x.getAttribute('href')),
         menu: [...document.querySelectorAll('[data-sesion-personal] nav a')].map((x) => [(x.querySelector('.menu-nombre')?.firstChild || x).textContent.trim(), x.getAttribute('href')]),
         actual: document.querySelector('[data-sesion-personal] a[aria-current="page"]')?.dataset.seccion,
-        soporte: document.querySelector('.ayuda-soporte')?.textContent.trim(),
+        soporte: document.querySelector('.ayuda-soporte')?.textContent.replace(/\s+/g, ' ').trim(), correo: document.querySelector('.ayuda-soporte a')?.getAttribute('href'),
         grupo: [...document.querySelectorAll('[data-sesion-personal] .menu-grupo-titulo')].map((x) => x.textContent.trim()).pop() || ''
       }));
       const sinAyuda = esperado.filter((x) => x !== 'Ayuda');
       comprueba(JSON.stringify(a.secciones) === JSON.stringify(sinAyuda) && a.lineas.length === sinAyuda.length && a.lineas.every((x) => x.length > 20)
         && JSON.stringify(a.enlaces) === JSON.stringify(a.menu.filter(([x]) => x !== 'Ayuda').map(([, h]) => h)) && a.actual === 'ayuda'
-        && a.soporte === '[contacto de soporte: __]' && (perfil === 'facturacion' || a.grupo === 'Sistema'),
-        t(`${perfil}: «Ayuda» describe ${a.secciones.join(', ')} con los enlaces del menú, va en «${a.grupo || 'el renglón'}» y «Soporte» sin datos`));
+        && a.soporte === 'Si algo no funciona o tiene una duda sobre la plataforma, escriba a soporte.sedema.cdmx@gmail.com.' && a.correo === 'mailto:soporte.sedema.cdmx@gmail.com' && (perfil === 'facturacion' || a.grupo === 'Sistema'),
+        t(`${perfil}: «Ayuda» describe ${a.secciones.join(', ')} con los enlaces del menú, va en «${a.grupo || 'el renglón'}» y «Soporte» con el correo de soporte`));
     }
     await page.goto(BASE + 'facturacion.html');
     await page.waitForSelector('[data-sesion-personal] nav a', { state: 'attached' });
@@ -10981,6 +10981,8 @@ try {
     await parte('menú por perfil en teléfono', () => menuPorPerfil(navegador, 390, 844));
     await parte('menú por perfil en escritorio', () => menuPorPerfil(navegador, 1280, 900));
     await parte('menú lateral en teléfono', () => menuLateral(navegador, 390, 844));
+    // A 1024 px, el ancho más angosto con columna: la bandeja no se desborda (una tabla ensanchaba la página, 17/12/2026)
+    await parte('menú lateral a 1024', () => menuLateral(navegador, 1024, 768));
     await parte('menú lateral en escritorio', () => menuLateral(navegador, 1280, 900));
     await parte('menú lateral en pantalla grande', () => menuLateral(navegador, 1920, 1080));
   }

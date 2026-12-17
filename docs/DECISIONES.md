@@ -570,6 +570,13 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 |---|---|---|
 | 2026-12-17 | **La columna del menú del personal vuelve a su ancho base, 264 px abierta, y mide 72 px plegada.** Se deja el ensanche a 336 px del 15/12/2026: los nombres largos pasan a dos renglones en lugar de ensanchar la columna (sustituye «textos del menú en un solo renglón») | Liber Saltijeral (bloque 4 de la migración de la barra lateral) |
 
+
+## Decisiones del 2026-12-17 (contacto de soporte)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-17 | **El personal pide soporte a soporte.sedema.cdmx@gmail.com**, que «Ayuda» muestra como enlace de correo (sustituye el marcador «[contacto de soporte: __]» del bloque 1B) | Liber Saltijeral |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

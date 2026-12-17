@@ -3013,3 +3013,22 @@ cambios de nombres, colores ni tamaños de controles.
   (SOLO=principal 447/447 al repetir); revelado 74/74; acomodos 189 pantallas, 0.
 - Auditor: los mismos 468 hallazgos que la 0.114 (comparados uno por uno: ninguno nuevo ni ninguno menos).
 - Mapa del trámite, lista de correos, pendientes y lineamientos sin cambios (sólo el ancho de la barra).
+
+## 2026-12-17 · Bloque 161 · Contacto de soporte en «Ayuda» y bandeja sin desborde a 1024 px
+
+Pedido de Liber (17/12/2026), después del bloque 4 de la barra lateral.
+
+- «Ayuda» → «Soporte»: el marcador «[contacto de soporte: __]» se cambia por el correo que dio Liber,
+  soporte.sedema.cdmx@gmail.com, como enlace de correo («Si algo no funciona o tiene una duda sobre la plataforma,
+  escriba a …»). La prueba de «Ayuda» por perfil comprueba ese texto y el enlace.
+- A 1024 px, «Solicitudes por revisar» ensanchaba la página a 1045 px (1041 antes del bloque 4). La tabla sí se
+  desplazaba dentro de su marco (`.tabla-marco`, `overflow-x: auto`, del módulo de tabla del estándar), pero un texto
+  sólo para el lector dentro de una celda (posición absoluta) se medía contra la página y quedaba fuera del marco. En
+  `app/apd.css`, `.tabla-marco { position: relative; }`: ese texto se queda dentro y se recorta con la tabla. Revisadas
+  16 pantallas del personal a 1024, 1100, 1280, 1440 y 1700 px: ninguna se desborda. Nueva parte de pruebas, «menú
+  lateral a 1024», que sin el arreglo falla (la bandeja «empieza plegada y nada se desborda»).
+- Para el estándar: el módulo de tabla (`formkit/modulos/tabla/tabla.css`) no da `position: relative` a `.tabla-marco`;
+  cualquier proyecto con textos sólo para el lector en celdas de una tabla desplazable puede ensanchar su página.
+- Resultados (local, con axe, sobre la 0.115): lint en verde; probar-sitio 3,603/3,603; revelado 74/74; acomodos 189
+  pantallas, 0; auditor: los mismos 468 hallazgos que la 0.115, ninguno nuevo. Mapa del trámite, lista de correos,
+  pendientes y lineamientos sin cambios.
