@@ -23,6 +23,7 @@
   let dia = null;
   let filas = [];
   let dias = [];
+  let hoy = null;
   let primera = true;
   const botones = Array.from(document.querySelectorAll('[data-ir]'));
   const irDia = document.getElementById('ir-dia');
@@ -34,7 +35,7 @@
       }
       const citas = P.citas(datos);
       dias = [...new Set(citas.map((c) => P.diaDe(c.en)))].sort();
-      const hoy = APD.hoy(datos);
+      hoy = APD.hoy(datos);
       // De entrada, hoy si tiene citas; si no, el siguiente día con citas (o el último, si ya pasaron todas)
       if (primera) {
         const pedido = new URLSearchParams(location.search).get('dia');
@@ -42,6 +43,9 @@
       }
       primera = false;
 
+      /* Dentro de cada día, primero las que están por atender y abajo, atenuadas, las que ya tienen resultado; cada grupo,
+         por hora (decisión de Liber del 16/12/2026). Al buscar en todos los días se conserva el orden por fecha. */
+      citas.sort((a, b) => P.diaDe(a.en).localeCompare(P.diaDe(b.en)) || Number(b.pendiente) - Number(a.pendiente) || String(a.en).localeCompare(String(b.en)));
       filas = citas.map((c) => {
         const s = c.s;
         const p = c.p || {};
@@ -68,16 +72,18 @@
           horaSola: APD.hora(c.en), horaConFecha: APD.fechaCorta(c.en, { hora: true }), conFecha: false };
       });
       $('[data-filas]').replaceChildren(...filas.map((f) => f.tr));
+      pintaSemana(citas);
 
       /* Citas de días anteriores sin registrar (auditoría de tareas, A3): arriba, con un botón por día. Sin registrar si
          la persona se presentó, no recibe cita nueva ni cuenta su inasistencia. */
       const previa = document.querySelector('[data-atrasadas]');
+      // Arriba de la franja de próximos días: es lo primero que hay que resolver al abrir la agenda
       if (previa) previa.remove();
       const sinRegistrar = citas.filter((c) => c.situacion === 'sin_registrar');
       const porDia = [...new Set(sinRegistrar.map((c) => P.diaDe(c.en)))].sort();
       if (sinRegistrar.length) {
         const caja = el('div', { 'data-atrasadas': '' });
-        $('[data-cuenta]').before(caja);
+        $('[data-semana]').before(caja);
         const ir = porDia.map((d) => {
           const n = sinRegistrar.filter((c) => P.diaDe(c.en) === d).length;
           const b = el('button', { type: 'button', class: 'btn btn-secundario', texto: `Ver el ${APD.fechaCorta(d)} (${n})` });
@@ -188,6 +194,14 @@
     const cambiaColumna = $('[data-col-hora]').textContent !== columna;
     if (cambiaColumna) $('[data-col-hora]').textContent = columna;
     pon($('[data-dia]'), q ? 'Resultados en todos los días' : diaLargo(dia));
+    const cuando = q ? '' : cuandoEs(dia);
+    pon($('[data-cuando]'), cuando);
+    $('[data-cuando]').hidden = !cuando;
+    $('[data-semana]').hidden = Boolean(q);
+    for (const b of document.querySelectorAll('[data-semana] [data-ir-dia]')) {
+      if (b.dataset.irDia === dia && !q) b.setAttribute('aria-current', 'date'); else b.removeAttribute('aria-current');
+    }
+    inactivo(botonHoy, dia === hoy);
     pon($('[data-leyenda]'), q ? 'Citas de cotejo documental que coinciden con la búsqueda' : `Citas de cotejo documental del ${APD.fechaLarga(dia)}`);
     $('[data-flechas]').hidden = Boolean(q);
     // En el primer o el último día con citas el botón queda inactivo con aria-disabled, no con disabled: conserva el foco
@@ -211,7 +225,42 @@
   }
   /* Un texto sólo se escribe si cambió (D4-04) */
   function pon(nodo, texto) { if (nodo.textContent !== texto) nodo.textContent = texto; }
+  /* «Hoy», «Mañana» o «Ayer» junto a la fecha del encabezado: dice de un vistazo si se ve el día actual */
+  function cuandoEs(d) {
+    if (d === hoy) return 'Hoy';
+    if (d === APD.sumaDias(hoy, 1)) return 'Mañana';
+    if (d === APD.sumaDias(hoy, -1)) return 'Ayer';
+    return d < hoy ? 'Día pasado' : '';
+  }
+  /* Hoy y los cinco días hábiles siguientes, con las citas por atender de cada uno (decisión de Liber del 16/12/2026): para ver la
+     semana sin pasar día por día. Un día sin citas también se muestra, para que se vea el hueco. */
+  const DIA_CORTO = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function pintaSemana(citas) {
+    const lista = [hoy];
+    for (let d = hoy; lista.length < 6;) { d = APD.sumaDias(d, 1); if (APD.esHabil(d)) lista.push(d); }
+    const botonesDia = lista.map((d) => {
+      const n = citas.filter((c) => c.pendiente && P.diaDe(c.en) === d).length;
+      const f = new Date(`${d}T12:00:00Z`);
+      const nombre = d === hoy ? 'Hoy' : DIA_CORTO[f.getUTCDay()];
+      const b = el('button', { type: 'button', class: `agenda-semana-dia${n ? '' : ' agenda-semana-vacio'}`, 'data-ir-dia': d,
+        'aria-label': `${d === hoy ? 'Hoy, ' : ''}${APD.fechaLarga(d)}: ${n === 0 ? 'sin citas por atender' : n === 1 ? '1 cita por atender' : `${n} citas por atender`}` }, [
+        el('span', { class: 'agenda-semana-nombre', texto: `${nombre} ${f.getUTCDate()} ${MES_CORTO[f.getUTCMonth()]}` }),
+        el('span', { class: 'agenda-semana-n', texto: n === 0 ? 'Sin citas' : n === 1 ? '1 cita' : `${n} citas` })
+      ]);
+      b.addEventListener('click', () => { document.getElementById('buscar').value = ''; dia = d; pinta('dia'); });
+      return b;
+    });
+    $('[data-semana]').replaceChildren(...botonesDia);
+  }
   function inactivo(b, si) { if (si) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); }
+  const botonHoy = document.querySelector('[data-hoy]');
+  botonHoy.addEventListener('click', () => {
+    if (botonHoy.getAttribute('aria-disabled') === 'true') return;
+    document.getElementById('buscar').value = '';
+    dia = hoy;
+    pinta('dia');
+  });
   for (const b of botones) {
     b.addEventListener('click', () => {
       if (b.getAttribute('aria-disabled') === 'true') return;

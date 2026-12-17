@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.108">
+<meta name="sia-version" content="0.109">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Cotejo documental · Personal · Acreditaciones de arbolado urbano</title>
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
-<link rel="stylesheet" href="app/apd.css?v=0.108">
+<link rel="stylesheet" href="app/apd.css?v=0.109">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -57,14 +57,20 @@
       </div>
     </form>
 
+    <!-- Próximos días (decisión de Liber del 16/12/2026, sobre maqueta): hoy y los cinco días hábiles siguientes, cada uno con sus
+         citas por atender; un clic lleva a ese día. Es navegación, no filtro: el día elegido queda marcado. -->
+    <nav class="agenda-semana" aria-label="Hoy y los próximos días hábiles" data-semana></nav>
+
     <div class="agenda-dia">
-      <h3 class="agenda-fecha" data-dia></h3>
+      <h3 class="agenda-fecha"><span data-dia></span> <span class="agenda-cuando" data-cuando hidden></span></h3>
       <div class="agenda-flechas" data-flechas>
-        <button type="button" class="btn btn-secundario" data-ir="-1"><svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Día anterior</button>
-        <button type="button" class="btn btn-secundario" data-ir="1">Día siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button>
+        <button type="button" class="btn btn-secundario btn-chico" data-ir="-1"><svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Día anterior</button>
+        <button type="button" class="btn btn-secundario btn-chico" data-ir="1">Día siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button>
+        <!-- «Hoy» (decisión de Liber del 16/12/2026): regresa al día actual desde cualquier otro; inactivo si ya se ve hoy. -->
+        <button type="button" class="btn btn-secundario btn-chico" data-hoy>Hoy</button>
         <!-- Ir a una fecha (pedido de Liber del 14/12/2026): el calendario del navegador; las flechas siguen yendo al día con
              citas anterior o siguiente. autocomplete off: navegación de la vista. -->
-        <span class="agenda-ir"><button type="button" class="btn btn-secundario" data-ir-fecha><svg class="icono icono-sm" aria-hidden="true"><use href="#i-fecha"></use></svg>Ir a una fecha</button><input class="control-calendario-nativo" type="date" id="ir-dia" tabindex="-1" aria-hidden="true" autocomplete="off"></span>
+        <span class="agenda-ir"><button type="button" class="btn btn-secundario btn-chico" data-ir-fecha><svg class="icono icono-sm" aria-hidden="true"><use href="#i-fecha"></use></svg>Ir a una fecha</button><input class="control-calendario-nativo" type="date" id="ir-dia" tabindex="-1" aria-hidden="true" autocomplete="off"></span>
       </div>
     </div>
     <!-- El día y su cuenta se anuncian una vez por acción desde app/citas.js (auditoría 2026-10-20, RI-04): no son regiones vivas -->
@@ -88,22 +94,22 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.108" defer></script>
-<script src="app/apd.js?v=0.108" defer></script>
+<script src="app/perfil-academico.js?v=0.109" defer></script>
+<script src="app/apd.js?v=0.109" defer></script>
 <!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.108" defer></script>
-<script src="app/personal.js?v=0.108" defer></script>
+<script src="app/archivos-prueba.js?v=0.109" defer></script>
+<script src="app/personal.js?v=0.109" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.8.0" defer></script>
-<script src="app/mensajes-usted.js?v=0.108" defer></script>
+<script src="app/mensajes-usted.js?v=0.109" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/tabla/tabla.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
-<script src="app/citas.js?v=0.108" defer></script>
+<script src="app/citas.js?v=0.109" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.108" defer></script>
-<script src="app/pruebas.js?v=0.108" defer></script>
-<script src="app/recorrido.js?v=0.108" defer></script>
-<script src="app/version-visible.js?v=0.108" defer></script>
+<script src="app/casos-prueba.js?v=0.109" defer></script>
+<script src="app/pruebas.js?v=0.109" defer></script>
+<script src="app/recorrido.js?v=0.109" defer></script>
+<script src="app/version-visible.js?v=0.109" defer></script>
 </body>
 </html>
