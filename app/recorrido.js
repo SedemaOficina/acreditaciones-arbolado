@@ -253,7 +253,6 @@
         const simulada = await hasta(() => $('[data-atender-simulada]:not([hidden])') || $('#formulario:not([hidden])'));
         if (simulada && simulada.matches('[data-atender-simulada]') && simulada.offsetParent !== null) simulada.click();
         if (!(await hasta(() => $('#formulario:not([hidden])')))) return 'La cita no se pudo abrir.';
-        marca('input[name="se_presento"][value="si"]');
         marca('input[name="identidad"][value="misma"]');
         await espera(150);
         for (const art of document.querySelectorAll('article.doc-revision')) {
