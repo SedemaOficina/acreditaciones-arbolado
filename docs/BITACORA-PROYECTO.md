@@ -2959,3 +2959,29 @@ Pedido de Liber (16/12/2026), en la rama `barra-lateral-estandar` (sin PR ni pub
   (objetivo chico): ahora miden 44 px.
 - Pendiente: a quién pide soporte el personal (teléfono, correo o área). Mapa del trámite, lista de correos y
   lineamientos sin cambios (no cambia quién hace qué).
+
+## 2026-12-17 · Bloque 159 · Barra lateral, bloque 3 de la migración al estándar: tamaños y repeticiones
+
+Pedido de Liber (17/12/2026), en la rama `barra-lateral-estandar` (sin PR ni publicar hasta que él lo diga). Sin
+cambios de nombres, colores ni anchos.
+
+- `app/apd.css`: la flechita para plegar y mostrar el menú (computadora) pasa de `--e-7` (32 px) a `--objetivo-min`
+  (44 px) de ancho y alto, centrada en el borde: abierta en `calc(var(--ancho-menu) - var(--objetivo-min) / 2)` y
+  plegada en `calc(var(--ancho-menu-plegado) - var(--objetivo-min) / 2)`. La primera sección plegada empieza en
+  `calc(var(--e-5) + var(--objetivo-min) + var(--e-2))` para no quedar debajo. Se quita la regla que bajaba a 40 px
+  (`--e-8`) el icono de «Mi perfil» con el menú plegado: queda en 44 × 44.
+- `app/personal.js`: «Cerrar sesión» ya no lleva `title` (repetía su texto) y «Mi perfil» se nombra sólo con
+  `aria-label` (fuera `aria-describedby` y el texto oculto `menu-tip-perfil`, que decían lo mismo). El globo que se ve
+  al pasar el cursor o llegar con el teclado sigue saliendo en los dos (lo arma `tooltipsMenu` con el `aria-label` o el
+  texto del enlace).
+- Mediciones (Playwright, 15 pantallas del personal y varios perfiles, a 1024, 1280 y 1700 px, abierta y plegada):
+  todos los enlaces y botones de la barra miden 44 × 44 px o más. Flechita: abierta de x 314 a 358 (borde en 336),
+  plegada de 46 a 90 (borde en 68), siempre en y 166–210. No tapa ningún texto, icono ni insignia de la barra. Sobre la
+  pantalla: plegada y abierta a 1700 px no tapa nada; abierta entre 1024 y 1599 px (la columna va encima del contenido)
+  sale 22 px sobre el contenido junto al borde (antes 16), donde la columna abierta ya tapa lo demás.
+- Pruebas: la del menú por perfil comprueba que «Mi perfil» no tenga descripción ni texto oculto repetidos y que
+  «Cerrar sesión» no lleve `title`. Resultados (local, con axe): lint en verde; probar-sitio 3,591/3,591; revelado
+  74/74; acomodos 189 pantallas, 0.
+- Auditor, comparado con el de la 0.113 corrido el mismo día: 468 hallazgos contra 505; la diferencia son los 37
+  «control de menos de 44 px de alto» de la flechita (medía 32 × 32), que ya no salen. Ningún hallazgo nuevo.
+- Mapa del trámite, lista de correos, pendientes y lineamientos sin cambios (sólo tamaños de la barra).
