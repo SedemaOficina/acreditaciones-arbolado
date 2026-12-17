@@ -739,16 +739,13 @@
     global.addEventListener('scroll', oculta, { passive: true });
   }
 
-  function pintaSesion(contenedor, actual, perfilDado) {
-    if (!contenedor) return;
-    // Sin perfil dado, el de la prueba (?perfil=): así la administración no se vuelve «revisión y cotejo» al entrar a
-    // «Revisión documental», «Citas de cotejo», «Grupos» o «Material de estudio» (revisión del menú, 14/12/2026)
-    const perfil = perfilDado || perfilDePrueba();
-    const quien = quienEs(perfil);
-    // Los enlaces conservan el perfil de la prueba, salvo cuando es el que la pantalla toma sin que se diga
-    const conPerfil = (href) => (perfil === (PERFIL_DE_PANTALLA[href.split('?')[0]] || 'revision_cotejo') || /[?&]perfil=/.test(href)
-      ? href : `${href}${href.includes('?') ? '&' : '?'}perfil=${perfil}`);
-    const seccion = (href, clave, texto) => ({ href: conPerfil(href), clave, texto });
+  /* Las secciones del menú de un perfil, en orden: [{ href, clave, texto }]. Función pura (sólo depende del perfil): la
+     usan el menú (pintaSesion) y la pantalla «Ayuda» (bloque 1B de la barra lateral, 16/12/2026). No incluye «Ayuda». */
+  // Los enlaces del menú conservan el perfil de la prueba, salvo cuando es el que la pantalla toma sin que se diga
+  const enlaceDelPerfil = (href, perfil) => (perfil === (PERFIL_DE_PANTALLA[href.split('?')[0]] || 'revision_cotejo') || /[?&]perfil=/.test(href)
+    ? href : `${href}${href.includes('?') ? '&' : '?'}perfil=${perfil}`);
+  function seccionesDelPerfil(perfil) {
+    const seccion = (href, clave, texto) => ({ href: enlaceDelPerfil(href, perfil), clave, texto });
     // «Acreditaciones» (consulta, cancelación y reposición; sesión de trabajo del 23/10/2026), con el perfil de la prueba
     const acreditaciones = seccion('acreditaciones.html', 'acreditaciones', 'Acreditaciones');
     const secciones = perfil === 'instructor'
@@ -778,6 +775,15 @@
               seccion('facturacion.html', 'facturacion', 'Facturación'), seccion('configuracion.html', 'configuracion', 'Configuración'),
               // Catálogos de empresas y carreras (decisión de Liber del 15/12/2026): sólo la administración los depura
               seccion('catalogos.html', 'catalogos', 'Catálogos')] : []);
+    return secciones;
+  }
+  function pintaSesion(contenedor, actual, perfilDado) {
+    if (!contenedor) return;
+    // Sin perfil dado, el de la prueba (?perfil=): así la administración no se vuelve «revisión y cotejo» al entrar a
+    // «Revisión documental», «Citas de cotejo», «Grupos» o «Material de estudio» (revisión del menú, 14/12/2026)
+    const perfil = perfilDado || perfilDePrueba();
+    const quien = quienEs(perfil);
+    const secciones = seccionesDelPerfil(perfil);
     const enlace = (s) => el('a', { class: 'menu-enlace', href: s.href, 'data-seccion': s.clave, 'aria-current': actual === s.clave ? 'page' : null },
       [iconoMenu(s.clave), el('span', { class: 'menu-nombre', texto: s.texto })]);
     // La cuenta de quien entró (pedido de Liber del 15/12/2026): icono de usuario junto al nombre y, debajo, «Mi perfil» y
@@ -787,7 +793,7 @@
     const acciones = el('div', { class: 'menu-cuenta-acciones' }, [accion('menu-cuenta-salir', 'index.html', 'salir', 'Cerrar sesión')]);
     // El icono de usuario abre «Mi perfil» (sin botón aparte, pedido de Liber del 15/12/2026), con su tooltip al pasar el
     // cursor o llegar con el teclado
-    const avatar = el('a', { class: 'menu-avatar', href: conPerfil('perfil-personal.html'), 'aria-label': 'Mi perfil', 'aria-describedby': 'menu-tip-perfil',
+    const avatar = el('a', { class: 'menu-avatar', href: enlaceDelPerfil('perfil-personal.html', perfil), 'aria-label': 'Mi perfil', 'aria-describedby': 'menu-tip-perfil',
       'aria-current': actual === 'perfil' ? 'page' : null }, [iconoMenu('usuario'), el('span', { class: 'solo-lector', id: 'menu-tip-perfil', texto: 'Mi perfil' })]);
     // El perfil no es un estado (auditoría 2026-10-18, B11 y D6): va como texto, no como etiqueta de estado
     const nombre = el('div', { class: 'menu-cuenta' }, [avatar,
@@ -982,7 +988,7 @@
 
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita,
-    iconoMenu, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
+    iconoMenu, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral };
 }(window));
