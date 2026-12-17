@@ -1062,13 +1062,21 @@
       const activos = todos.filter((x) => ACTIVOS.includes(x.g.estado)).sort(porFecha);
       const reciben = activos.filter(recibePersonas);
       const enCurso = activos.filter((x) => !recibePersonas(x));
-      for (const [sel, tab, lista, rotulo, vacio] of [
-        ['[data-programados="reciben"]', '#pe-programados', reciben, 'Grupos que reciben personas', arma ? 'Ningún grupo recibe personas por ahora. Use «Nuevo grupo».' : 'Ningún grupo recibe personas por ahora.'],
-        ['[data-programados="en-curso"]', '#pe-en-curso', enCurso, 'Grupos en curso', 'Ningún grupo está en curso.']]) {
-        const t = $(tab);
-        t.textContent = `${t.dataset.pestanaCuenta} (${lista.length})`;
-        $(sel).replaceChildren(lista.length ? tabla(lista, rotulo) : el('p', { class: 'texto-gris', texto: vacio }));
+      // Arriba de todo, los que reciben personas (decisión de Liber del 17/12/2026): se completan antes de abrir otro grupo
+      if (!arma) {
+        $('[data-titulo-reciben]').textContent = 'Grupos que reciben personas';
+        $('[data-bajada-reciben]').textContent = 'Por confirmar y confirmados que todavía reciben personas, con sus lugares libres.';
       }
+      const conLugar = reciben.filter((x) => x.lugar > 0);
+      $('[data-bajada-reciben]').hidden = arma && !conLugar.length;
+      // Mientras un grupo tenga lugares, «Nuevo grupo» se ve secundario: lo primero es completarlo
+      $('[data-nuevo-grupo]').classList.toggle('btn-primario', !conLugar.length);
+      $('[data-nuevo-grupo]').classList.toggle('btn-secundario', Boolean(conLugar.length));
+      $('[data-programados="reciben"]').replaceChildren(reciben.length ? tabla(reciben, 'Grupos que reciben personas')
+        : el('p', { class: 'texto-gris', texto: arma ? 'Ningún grupo recibe personas por ahora. Use «Nuevo grupo».' : 'Ningún grupo recibe personas por ahora.' }));
+      const tEnCurso = $('#pe-en-curso');
+      tEnCurso.textContent = `${tEnCurso.dataset.pestanaCuenta} (${enCurso.length})`;
+      $('[data-programados="en-curso"]').replaceChildren(enCurso.length ? tabla(enCurso, 'Grupos en curso') : el('p', { class: 'texto-gris', texto: 'Ningún grupo está en curso.' }));
       if (FormKit.tabla && FormKit.tabla.inicia) FormKit.tabla.inicia();
       for (const m of $$('[data-programados] [data-tabla]')) m.dispatchEvent(new CustomEvent('formkit:tabla'));
 
@@ -1102,12 +1110,14 @@
         if (lista.length) cifras.push(['Espera más larga', plural(larga, 'día', 'días')]);
         const hijos = [el('h4', { class: 'arm-tab-curso', id, texto: APD.cursoLargo(t, m) }),
           el('dl', { class: 'arm-tab-cifras' }, cifras.map(([dt, dd]) => el('div', { 'data-cifra': dt === 'Espera más larga' && larga >= alerta ? 'alerta' : null }, [el('dt', { texto: dt }), el('dd', { texto: dd })])))];
-        // Sólo las personas (decisión de Liber del 16/12/2026): los grupos salen una vez, en «Todos los grupos», y se crean
+        // Sólo las personas (decisión de Liber del 16/12/2026): los grupos salen una vez, en «Grupos por completar» u «Otros grupos», y se crean
         // con «Nuevo grupo»
         const falta = cc.cupo_minimo - lista.length;
-        hijos.push(el('p', { class: 'arm-tab-nota', texto: abiertos.length
-          ? `${abiertos.length === 1 ? '1 grupo de este curso recibe' : `${abiertos.length} grupos de este curso reciben`} personas: está${abiertos.length === 1 ? '' : 'n'} en «Todos los grupos».`
-          : `Ningún grupo recibe personas.${falta > 0 ? ` ${falta === 1 ? 'Falta 1 persona' : `Faltan ${falta} personas`} para el mínimo de un grupo (${cc.cupo_minimo}).` : ''}` }));
+        const libres = abiertos.reduce((n, x) => n + x.lugar, 0);
+        hijos.push(abiertos.length
+          ? el('p', { class: 'arm-tab-nota' }, [`${abiertos.length === 1 ? '1 grupo de este curso tiene' : `${abiertos.length} grupos de este curso tienen`} ${plural(libres, 'lugar libre', 'lugares libres')}: `,
+            el('a', { href: '#programados', texto: abiertos.length === 1 ? 'complétalo primero' : 'complétalos primero' }), '.'])
+          : el('p', { class: 'arm-tab-nota', texto: `Ningún grupo recibe personas.${falta > 0 ? ` ${falta === 1 ? 'Falta 1 persona' : `Faltan ${falta} personas`} para el mínimo de un grupo (${cc.cupo_minimo}).` : ''}` }));
         return el('section', { class: 'tarjeta arm-tab', 'aria-labelledby': id, 'data-tablero-curso': k }, hijos);
       }));
     }
@@ -1255,8 +1265,9 @@
       }
       if (!aviso) return;
       const caja = $('[data-hecho]');
-      // En escritorio, el aviso está en la pestaña «Grupos programados»: se abre antes de enfocarlo
-      pes.activa($('#pe-programados'));
+      // El grupo recién creado o cambiado recibe personas (arriba) o está en «En curso» (su pestaña se abre)
+      const filaHecha = $(`[data-programados] tr[data-grupo="${CSS.escape(g.folio)}"]`);
+      if (filaHecha) pes.muestra(filaHecha);
       caja.hidden = false;
       caja.replaceChildren();
       FormKit.aviso(caja, Object.assign(aviso, { foco: true }));

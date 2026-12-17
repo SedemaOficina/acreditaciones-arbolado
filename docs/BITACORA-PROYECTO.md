@@ -3032,3 +3032,17 @@ Pedido de Liber (17/12/2026), después del bloque 4 de la barra lateral.
 - Resultados (local, con axe, sobre la 0.115): lint en verde; probar-sitio 3,603/3,603; revelado 74/74; acomodos 189
   pantallas, 0; auditor: los mismos 468 hallazgos que la 0.115, ninguno nuevo. Mapa del trámite, lista de correos,
   pendientes y lineamientos sin cambios.
+## 2026-12-17 · Bloque 162 · «Grupos»: completar antes de abrir
+
+- Liber: en «Grupos» no quedaba claro si ya había grupos abiertos que necesitan personas, «que sería lo primero antes de
+  abrir un nuevo grupo». En la 0.114 los grupos que reciben personas estaban hasta abajo, en una pestaña, y lo más
+  visible era «Nuevo grupo». Eligió en ficha «Arriba y Nuevo grupo secundario».
+- `grupos.html`: «Grupos por completar» (`#programados`, sin pestaña) va primero; luego los cuatro cursos; luego «Otros
+  grupos» con las pestañas «En curso» y «Terminados». Para Capacitación y el directivo, el título es «Grupos que reciben
+  personas».
+- `grupos.js`: «Nuevo grupo» cambia a `btn-secundario` mientras haya un grupo con lugares; la tarjeta de cada curso dice
+  «N grupos de este curso tienen X lugares libres: complétalos primero» con enlace a la tabla. El aviso de lo recién
+  hecho abre la pestaña sólo si el grupo está en «En curso».
+- Pruebas: `aProgramados` ya no busca la pestaña «Reciben personas»; escritorio B revisa el orden, el botón secundario y
+  el enlace del curso. SOLO=grupos 386, escritorio-b 108, menu 132 en verde.
+- Mapa del trámite sin cambios (sólo pantalla).
