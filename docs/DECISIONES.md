@@ -529,6 +529,13 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-16 | **Nombres del menú del personal, como sustantivos:** «Aplicación de examen» (antes «Aplicar el examen»), «Consulta de trámites» («Consultar un trámite»), «Cotejo documental» («Citas de cotejo documental»: respeta la decisión del 15/12, dos palabras, sustantivo primero y en par con «Revisión documental») y «Grupos por confirmar» («Grupos por asignar y confirmar»; también la sección de grupos del directivo, que decía «Grupos»: nombra el estado, no la acción, y sirve a Capacitación, que asigna y confirma, y al directivo, que consulta). Las pantallas a las que llevan se llaman igual (título de la pestaña y título visible). Las claves internas no cambian | Liber Saltijeral (bloque 1 de la migración de la barra lateral) |
 | 2026-12-16 | **«Cerrar sesión» en lugar de «Salir»** en la cuenta del menú del personal y en «Mi perfil»; texto e icono en el color de las secciones (texto y gris), ya no en guinda | Liber Saltijeral (bloque 1 de la migración de la barra lateral) |
 
+## Decisiones del 2026-12-16 (barra lateral: bloque 2, colores de las insignias)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-16 | **Los globitos de lo pendiente del menú del personal van en ámbar de pendiente** (fondo y borde `--pend-bg`, número `--pend-txt`), también en la columna plegada; con algo atrasado, ámbar fuerte (`--pend`) con el número en blanco, en lugar de guinda: el guinda queda para la sección actual | Liber Saltijeral (bloque 2 de la migración de la barra lateral) |
+| 2026-12-16 | **«N atrasadas» a la vista bajo «Revisión documental»**, en ámbar fuerte y letra chica en negritas, cuando hay solicitudes atrasadas; el lector de pantalla no lo repite (ya lo oye en el globito) y el tooltip sigue diciendo sólo el nombre de la sección | Liber Saltijeral (bloque 2 de la migración de la barra lateral) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
