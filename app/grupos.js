@@ -71,7 +71,7 @@
     const ficha = (folio) => P.fichaGrupo(folio, perfil);
     const hoy = APD.hoy(datos);
     const curso0 = datos.curso[0] || {};
-    $('[data-bajada]').textContent = `Hoy es ${fechaLarga(hoy)}.`;
+    $('[data-bajada]').textContent = `Hoy es ${fechaLarga(hoy)}.${soloLectura ? ' Sólo consulta.' : ''}`;
     const anticipacion = APD.parametro(datos, 'dias_anticipacion_grupo') || 7;
     const maxSimultaneos = APD.parametro(datos, 'grupos_simultaneos_maximo') || 2;
     const horaEntrada = APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00';
