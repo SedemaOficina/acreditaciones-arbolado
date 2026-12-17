@@ -5364,7 +5364,7 @@ async function focoAccesibilidad(navegador) {
       const rasgo = (a) => { const cs = getComputedStyle(a); return `${cs.fontWeight} ${cs.boxShadow}`; };
       const actual = document.querySelector('.menu-enlace[aria-current="page"]');
       const otros = [...document.querySelectorAll('.menu-enlace:not([aria-current])')];
-      return { actual: actual.querySelector('.menu-nombre').textContent, rasgo: rasgo(actual), otros: [...new Set(otros.map(rasgo))] };
+      return { actual: actual.querySelector('.menu-nombre').firstChild.textContent, rasgo: rasgo(actual), otros: [...new Set(otros.map(rasgo))] };
     });
     comprueba(r.actual === 'Cotejo documental' && r.otros.length > 0 && !r.otros.includes(r.rasgo), `B4-05: «${r.actual}» lleva aria-current y un rasgo que no es color (${r.rasgo} frente a ${r.otros.join(' | ')})`);
     await c.close();
@@ -8637,7 +8637,7 @@ async function perfilDirectivo(navegador) {
     try {
       await page.goto(BASE + 'acreditaciones.html?perfil=directivo');
       await page.waitForSelector('[data-filas] tr');
-      const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [(a.querySelector('.menu-nombre') || a).textContent.trim(), a.getAttribute('aria-current')]));
+      const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [(a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim(), a.getAttribute('aria-current')]));
       // En teléfono las secciones están tras el botón «Menú» (menú lateral, 14/12/2026)
       if (ancho < 1024) await page.click('.menu-abrir');
       comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consulta de trámites', null], ['Grupos por confirmar', null], ['Acreditaciones', 'page'], ['Configuración', null]])
@@ -10327,8 +10327,8 @@ async function configuracionBloque3(navegador) {
         cambiar: document.querySelectorAll('[data-cambiar]').length,
         c: [...document.querySelectorAll('[data-tema="sistema"] [data-cambiar]')].length,
         editor: document.querySelector('[data-editor]').hidden,
-        menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => (a.querySelector('.menu-nombre') || a).textContent.trim()),
-        actual: (document.querySelector('[data-sesion-personal] a[aria-current="page"] .menu-nombre') || {}).textContent?.trim()
+        menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => (a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim()),
+        actual: (document.querySelector('[data-sesion-personal] a[aria-current="page"] .menu-nombre')?.firstChild || {}).textContent?.trim()
       }));
       comprueba(vista.temas.length === 8 && vista.cambiar === 39 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
         t(`${ancho} px: administración ve los 8 apartados y puede cambiar 39 valores (con el RFC emisor de la factura, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
@@ -10761,6 +10761,8 @@ async function menuLateral(navegador, ancho, alto) {
       iconos: [...m.querySelectorAll('.menu-enlace')].every((a) => a.querySelector('svg.menu-icono[aria-hidden="true"]')),
       cifras, urgente: Boolean(m.querySelector('.menu-enlace[data-seccion="revision"] .menu-cifra-urgente')),
       lector: m.querySelector('.menu-enlace[data-seccion="revision"] .menu-cifra .solo-lector')?.textContent.trim() || '',
+      aviso: (() => { const x = m.querySelector('.menu-enlace[data-seccion="revision"] .menu-nombre .menu-aviso'); return x ? { texto: x.textContent.trim(), oculto: x.getAttribute('aria-hidden') } : null; })(),
+      tipRevision: m.querySelector('.menu-enlace[data-seccion="revision"]')?.dataset.tip || '',
       plegarExp: m.querySelector('.menu-plegar')?.getAttribute('aria-expanded'), abrirExp: m.querySelector('.menu-abrir')?.getAttribute('aria-expanded'),
       desborde: document.documentElement.scrollWidth > innerWidth + 1
     };
@@ -10774,7 +10776,11 @@ async function menuLateral(navegador, ancho, alto) {
       t(`administración: categorías ${e.titulos.join(', ')}, y cada sección con su icono decorativo`));
     comprueba(Number(e.cifras.revision) > 0 && Number(e.cifras.grupos) > 0 && !('acreditaciones' in e.cifras) && !('configuracion' in e.cifras)
       && e.urgente && /^por revisar, \d+ atrasadas?$/.test(e.lector),
-      t(`globitos sólo donde hay trabajo (${JSON.stringify(e.cifras)}); el de revisión en guinda por la atrasada y el lector oye «${e.lector}»`));
+      t(`globitos sólo donde hay trabajo (${JSON.stringify(e.cifras)}); el de revisión en ámbar fuerte por la atrasada y el lector oye «${e.lector}»`));
+    // Bloque 2 de la barra lateral (Liber, 16/12/2026): «N atrasadas» a la vista bajo el nombre, oculto al lector (ya lo oye
+    // en el globito), y el tooltip sigue diciendo sólo el nombre de la sección
+    comprueba(e.aviso && /^\d+ atrasadas?$/.test(e.aviso.texto) && e.aviso.oculto === 'true' && e.tipRevision === 'Revisión documental',
+      t(`bajo «Revisión documental» se lee «${e.aviso?.texto}», oculto al lector, y el tooltip dice «${e.tipRevision}»`));
     const izquierdaMain = () => page.evaluate(() => Math.round(document.querySelector('main').getBoundingClientRect().left));
     if (ancho >= 1600) {
       comprueba(e.visible && e.izquierda && e.columna >= 320 && e.columna <= 350 && e.plegado === 'false' && e.plegarExp === 'true',
@@ -10846,7 +10852,7 @@ async function menuPorPerfil(navegador, ancho, alto) {
   const { c, page, errores } = await contexto26(navegador, ancho, alto);
   const menu = () => page.evaluate(() => ({
     perfil: document.querySelector('[data-sesion-personal] .sesion-perfil')?.textContent.trim(),
-    enlaces: [...document.querySelectorAll('[data-sesion-personal] nav a')].map((a) => [(a.querySelector('.menu-nombre') || a).textContent.trim(), a.getAttribute('href')])
+    enlaces: [...document.querySelectorAll('[data-sesion-personal] nav a')].map((a) => [(a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim(), a.getAttribute('href')])
   }));
   try {
     for (const [perfil, [entrada, esperado]] of Object.entries(MENU_ESPERADO)) {

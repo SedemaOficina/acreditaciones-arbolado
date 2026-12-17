@@ -281,12 +281,15 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .menu-enlace:hover { background: var(--fondo); }
 .menu-enlace:hover .menu-nombre { text-decoration: underline; }
 .menu-nombre { flex: 1; line-height: var(--interlineado-compacto); }
+/* Aviso visible bajo el nombre de la sección cuando algo está atrasado (bloque 2 de la barra lateral); el lector ya lo oye en el globito */
+.menu-aviso { display: block; font-size: var(--t-xs); font-weight: var(--peso-fuerte); color: var(--pend); }
 /* La sección actual se distingue también sin color: barra a la izquierda y negritas (auditoría 2026-10-20, B4-05; WCAG 1.4.1) */
 .menu-enlace[aria-current="page"] { background: var(--guinda-cl); color: var(--guinda); font-weight: var(--peso-fuerte); box-shadow: inset var(--e-1) 0 0 var(--guinda); }
 .menu-enlace[aria-current="page"] .menu-icono { color: var(--guinda); }
-/* Globito con lo pendiente de la sección (sólo donde hay trabajo); guinda si algo está atrasado, que el lector también oye */
-.menu-cifra { flex: none; min-inline-size: var(--e-6); padding: 0 var(--e-2); border: var(--b-1) solid var(--linea); border-radius: var(--r-pill); background: var(--fondo); color: var(--texto); font-size: var(--t-xs); font-weight: var(--peso-fuerte); line-height: var(--e-5); text-align: center; }
-.menu-cifra-urgente { border-color: var(--guinda); background: var(--guinda); color: var(--blanco); }
+/* Globito con lo pendiente de la sección (sólo donde hay trabajo), en ámbar de pendiente; ámbar fuerte si algo está atrasado,
+   que se lee también bajo el nombre («N atrasadas») y que el lector oye en el texto oculto del globito */
+.menu-cifra { flex: none; min-inline-size: var(--e-6); padding: 0 var(--e-2); border: var(--b-1) solid var(--pend-bg); border-radius: var(--r-pill); background: var(--pend-bg); color: var(--pend-txt); font-size: var(--t-xs); font-weight: var(--peso-fuerte); line-height: var(--e-5); text-align: center; }
+.menu-cifra-urgente { border-color: var(--pend); background: var(--pend); color: var(--blanco); }
 .menu-plegar { display: none; }
 /* Un perfil con una sola sección (facturación): nombre, su sección y «Cerrar sesión» en un renglón, sin columna */
 .menu-simple .menu-cabeza { flex-wrap: wrap; }
@@ -1511,7 +1514,7 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
   .menu-personal[data-plegado="true"] .menu-enlace[aria-current="page"] { box-shadow: inset 0 0 0 var(--b-1) var(--guinda); }
   .menu-personal[data-plegado="true"] .menu-cifra { inset-block-start: var(--e-1); inset-inline-end: auto; inset-inline-start: calc(50% + var(--e-1)); min-inline-size: var(--e-5);
     padding: 0 var(--e-1); border: var(--b-2) solid var(--blanco); font-size: var(--t-xs); line-height: calc(var(--e-4) - var(--b-2)); }
-  .menu-personal[data-plegado="true"] .menu-cifra:not(.menu-cifra-urgente) { background: var(--gris); color: var(--blanco); }
+  .menu-personal[data-plegado="true"] .menu-cifra:not(.menu-cifra-urgente) { border-color: var(--pend); background: var(--pend-bg); color: var(--pend-txt); }
   .menu-personal[data-plegado="true"] .menu-pie-cuenta { display: flex; flex-direction: column; align-items: center; gap: var(--e-1); }
   .menu-personal[data-plegado="true"] .menu-cuenta-acciones { align-items: center; padding: 0; }
   .menu-personal[data-plegado="true"] .menu-cuenta-accion { inline-size: var(--e-9); }
