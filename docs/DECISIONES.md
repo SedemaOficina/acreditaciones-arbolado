@@ -554,6 +554,15 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 |---|---|---|
 | 2026-12-16 | **«Ayuda» en el menú de todos los perfiles del personal**, al final y con el icono de interrogación: en la columna, en un grupo propio, «Sistema»; en facturación, que no lleva columna, como segundo enlace de su renglón. «Ayuda» no cuenta para decidir si un perfil lleva columna | Liber Saltijeral (bloque 1B de la migración de la barra lateral) |
 | 2026-12-16 | **Pantalla «Ayuda» (`ayuda.html`)**: una línea por cada sección del menú del perfil, con su enlace, y un bloque «Soporte» con el marcador «[contacto de soporte: __]» hasta que la Secretaría confirme a quién se pide soporte (no se inventan datos) | Liber Saltijeral (bloque 1B de la migración de la barra lateral) |
+
+## Decisiones del 2026-12-17 (barra lateral: bloque 3, tamaños y repeticiones)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-17 | **La flechita para plegar y mostrar el menú mide 44 × 44 px** (`--objetivo-min`) y va centrada en el borde de la columna, abierta y plegada; la primera sección plegada baja lo necesario para no quedar debajo de ella | Liber Saltijeral (bloque 3 de la migración de la barra lateral) |
+| 2026-12-17 | **El icono de «Mi perfil» plegado conserva sus 44 × 44 px** (se quita la regla que lo bajaba a 40) | Liber Saltijeral (bloque 3 de la migración de la barra lateral) |
+| 2026-12-17 | **Sin nombres repetidos para el lector de pantalla:** «Cerrar sesión» sin `title` (su texto ya lo nombra) y «Mi perfil» sólo con `aria-label` (sin descripción oculta que repita lo mismo); el globo visual al pasar el cursor se queda | Liber Saltijeral (bloque 3 de la migración de la barra lateral) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

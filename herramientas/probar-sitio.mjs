@@ -10881,11 +10881,11 @@ async function menuPorPerfil(navegador, ancho, alto) {
       const cuenta = await page.evaluate(() => {
         const m = document.querySelector('[data-sesion-personal]');
         const a = m.querySelector('a.menu-avatar');
-        return { href: a && a.getAttribute('href'), nombre: a && a.getAttribute('aria-label'), tip: a && (document.getElementById(a.getAttribute('aria-describedby')) || {}).textContent,
+        return { href: a && a.getAttribute('href'), nombre: a && a.getAttribute('aria-label'), sinRepetir: Boolean(a) && !a.hasAttribute('aria-describedby') && !a.querySelector('.solo-lector') && ![...m.querySelectorAll('.menu-cuenta-accion')].some((x) => x.hasAttribute('title')),
           salir: [...m.querySelectorAll('.menu-cuenta-acciones a')].map((x) => x.textContent.trim()), botonPerfil: [...m.querySelectorAll('a')].some((x) => x !== a && /Mi perfil/.test(x.textContent)) };
       });
-      comprueba(/^perfil-personal\.html/.test(cuenta.href || '') && cuenta.nombre === 'Mi perfil' && cuenta.tip === 'Mi perfil' && JSON.stringify(cuenta.salir) === '["Cerrar sesión"]' && !cuenta.botonPerfil,
-        t(`${perfil}: el icono de usuario abre «Mi perfil» con su tooltip y «Cerrar sesión» va junto al nombre (${JSON.stringify(cuenta)})`));
+      comprueba(/^perfil-personal\.html/.test(cuenta.href || '') && cuenta.nombre === 'Mi perfil' && cuenta.sinRepetir && JSON.stringify(cuenta.salir) === '["Cerrar sesión"]' && !cuenta.botonPerfil,
+        t(`${perfil}: el icono de usuario abre «Mi perfil» (su nombre, sólo en aria-label: sin descripción ni title que lo repitan; bloque 3, 16/12/2026) y «Cerrar sesión» va junto al nombre (${JSON.stringify(cuenta)})`));
       // Cada enlace (salvo «Cerrar sesión») abre una pantalla con el mismo perfil y el mismo menú
       for (const [nombre, href] of inicio.enlaces.filter(([x]) => x !== 'Cerrar sesión')) {
         await page.goto(BASE + href);
