@@ -631,8 +631,39 @@
     ['Capacitación', ['grupos', 'capacitacion', 'material', 'asistencia', 'aplicar']],
     ['Acreditaciones', ['acreditaciones']],
     ['Facturación', ['facturacion']],
-    ['Administración', ['configuracion', 'catalogos']]
+    ['Administración', ['configuracion', 'catalogos']],
+    // «Ayuda», al final y para todos los perfiles (bloque 1B de la barra lateral, 16/12/2026)
+    ['Sistema', ['ayuda']]
   ];
+  /* Una línea por sección para la pantalla «Ayuda» (bloque 1B de la barra lateral, 16/12/2026), comprobada contra cada
+     pantalla. Donde la sección hace cosas distintas según el perfil, una línea por perfil (general = atención de trámites). */
+  const DESCRIPCIONES_MENU = {
+    revision: 'Revise las solicitudes enviadas, documento por documento, y valídelas con una cita o envíe observaciones; la que más espera va primero.',
+    citas: 'Atienda las citas de cotejo documental del día: identidad, documentos originales y pago.',
+    ventanilla: 'Busque a una persona por CURP, nombre o folio y vea en qué va su trámite, como ella lo ve en «Mis trámites».',
+    grupos: {
+      general: 'Arme los grupos de cada curso con las personas que esperan e inscríbalas.',
+      capacitacion: 'Asigne la persona instructora, confirme los grupos y ajuste, con motivo, su cupo y la hora del examen.',
+      administracion: 'Arme los grupos, asigne la persona instructora, confírmelos y ajuste, con motivo, su cupo y la hora del examen.',
+      directivo: 'Consulte los grupos de cada curso, sólo de lectura.'
+    },
+    material: 'Suba, reemplace, publique u oculte los documentos del material de estudio que se ven en la página pública.',
+    asistencia: 'Capture la asistencia de sus grupos, día por día.',
+    aplicar: 'El último día, pase lista en el salón de cómputo y entregue a cada persona presente su código del examen.',
+    acreditaciones: {
+      general: 'Entregue las credenciales, atienda las reposiciones y consulte el padrón de acreditaciones.',
+      administracion: 'Entregue las credenciales, atienda las reposiciones, consulte el padrón y cancele una acreditación con motivo y fundamento.',
+      directivo: 'Consulte el padrón y la ficha de cada acreditación; desde la ficha, cancele una con motivo y fundamento.'
+    },
+    facturacion: 'Cargue la factura del pago (PDF y XML) de quienes ya pagaron en su cita; con ella pasan a la espera de grupo.',
+    configuracion: {
+      general: 'Cambie, con motivo, los horarios, lugares, plazos, cupos, examen y días inhábiles que usa el sistema.',
+      capacitacion: 'Cambie, con motivo, los horarios y lugares del curso y del examen.',
+      directivo: 'Consulte la configuración del sistema, sólo de lectura.'
+    },
+    catalogos: 'Corrija, junte u oculte las empresas y las carreras que escriben las personas al solicitar.'
+  };
+  const descripcionDe = (clave, perfil) => { const d = DESCRIPCIONES_MENU[clave]; return typeof d === 'string' ? d : d ? (d[perfil] || d.general) : ''; };
   // Pantallas de trabajo sobre un trámite: el menú empieza plegado (decisión de Liber del 14/12/2026; más abajo, las que
   // llevan su propia columna lateral)
   const PANTALLAS_DE_TRABAJO = ['revisar.html', 'cotejo.html', 'factura.html', 'entregar.html'];
@@ -651,6 +682,7 @@
     facturacion: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
     catalogos: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
     configuracion: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    ayuda: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.8"/><path d="M12 17h.01"/>',
     salir: '<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/>',
     // Cuenta de quien entró (pedido de Liber del 15/12/2026): el icono de usuario junto al nombre y «Mi perfil»
     usuario: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
@@ -784,6 +816,9 @@
     const perfil = perfilDado || perfilDePrueba();
     const quien = quienEs(perfil);
     const secciones = seccionesDelPerfil(perfil);
+    // «Ayuda» va en todos los perfiles (bloque 1B, 16/12/2026), pero no cuenta para decidir si lleva columna: facturación,
+    // con una sola sección, sigue en un renglón
+    const todas = secciones.concat({ href: enlaceDelPerfil('ayuda.html', perfil), clave: 'ayuda', texto: 'Ayuda' });
     const enlace = (s) => el('a', { class: 'menu-enlace', href: s.href, 'data-seccion': s.clave, 'aria-current': actual === s.clave ? 'page' : null },
       [iconoMenu(s.clave), el('span', { class: 'menu-nombre', texto: s.texto })]);
     // La cuenta de quien entró (pedido de Liber del 15/12/2026): icono de usuario junto al nombre y, debajo, «Mi perfil» y
@@ -807,12 +842,12 @@
     ponMarco(simple ? 'simple' : 'abierto');
     if (simple) {
       contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [nombre, acciones,
-        el('nav', { class: 'menu-secciones', 'aria-label': 'Secciones del personal' }, [el('ul', { class: 'menu-lista' }, secciones.map((s) => el('li', {}, [enlace(s)])))])]));
+        el('nav', { class: 'menu-secciones', 'aria-label': 'Secciones del personal' }, [el('ul', { class: 'menu-lista' }, todas.map((s) => el('li', {}, [enlace(s)])))])]));
       tooltipsMenu(contenedor);
       return;
     }
     const categorias = CATEGORIAS_MENU.map(([titulo, claves], i) => {
-      const suyas = secciones.filter((s) => claves.includes(s.clave));
+      const suyas = todas.filter((s) => claves.includes(s.clave));
       if (!suyas.length) return null;
       const id = `menu-cat-${i}`;
       // Grupo con nombre, no región: «Acreditaciones» repetía el nombre de una región de la página (axe, landmark-unique)
@@ -988,7 +1023,7 @@
 
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita,
-    iconoMenu, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
+    iconoMenu, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral };
 }(window));
