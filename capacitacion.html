@@ -7,13 +7,12 @@
 <meta name="sia-version" content="0.111">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Grupos por confirmar · Personal · Acreditaciones de arbolado urbano</title>
-<meta name="description" content="Inicio del área de Instructores y Capacitación: los grupos que esperan persona instructora o confirmación, del más próximo al más lejano. Personal de la Secretaría. Versión de prueba con datos ficticios.">
+<title>Grupos · Personal · Acreditaciones de arbolado urbano</title>
+<meta name="description" content="Lleva a «Grupos», donde Capacitación asigna a la persona instructora y confirma cada grupo. Personal de la Secretaría. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="formkit/css/tokens.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/css/base.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/css/nucleo.css?v=1.8.0">
-<link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.8.0">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.8.0">
 <link rel="stylesheet" href="app/apd.css?v=0.111">
@@ -35,35 +34,11 @@
 <aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
 <main class="pagina pagina-amplia" id="contenido">
 
-  <!-- Inicio del área de Instructores y Capacitación (perfil «capacitación»; ajustes del equipo, 25/10/2026): asigna o cambia
-       la persona instructora de cada grupo y lo confirma, en la ficha del grupo. Quien arma los grupos (revisión y cotejo) ya
-       no lo hace. -->
-  <section class="tarjeta" aria-labelledby="t-por-confirmar">
-    <h2 class="titulo-paso" id="t-por-confirmar">Grupos por confirmar</h2>
-    <p class="bajada" data-bajada>Del que empieza antes al más lejano. Abra uno para asignar a la persona instructora y confirmarlo.</p>
-    <!-- La cuenta se escribe al cargar (no es región viva) -->
-    <p class="resumen-filtro" data-cuenta>Cargando los grupos…</p>
-    <div class="tabla-marco" data-tabla data-clave="grupo" data-por-confirmar>
-      <table class="tabla tabla-bandeja">
-        <caption class="solo-lector">Grupos que esperan persona instructora o confirmación</caption>
-        <thead><tr><th scope="col">Grupo</th><th scope="col">Semana</th><th scope="col">Personas</th><th scope="col">Persona instructora</th><th scope="col">Lo que falta</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
-        <tbody data-filas></tbody>
-      </table>
-      <p class="tabla-vacia" data-tabla-vacia hidden>Ningún grupo espera persona instructora ni confirmación.</p>
-    </div>
-  </section>
-
-  <section class="tarjeta" aria-labelledby="t-confirmados">
-    <h2 class="titulo-paso" id="t-confirmados">Grupos confirmados y en curso</h2>
-    <p class="bajada" data-bajada-confirmados>Puede cambiar a la persona instructora, también durante el curso.</p>
-    <div class="tabla-marco" data-tabla data-clave="grupo" data-confirmados>
-      <table class="tabla tabla-bandeja">
-        <caption class="solo-lector">Grupos confirmados y en curso</caption>
-        <thead><tr><th scope="col">Grupo</th><th scope="col">Semana</th><th scope="col">Situación</th><th scope="col">Persona instructora</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
-        <tbody data-filas></tbody>
-      </table>
-      <p class="tabla-vacia" data-tabla-vacia hidden>No hay grupos confirmados ni en curso.</p>
-    </div>
+  <!-- Antes, «Grupos por confirmar» de Capacitación. Desde el 16/12/2026 (decisión de Liber) hay una sola entrada «Grupos»
+       para todos los perfiles: capacitacion.js lleva ahí con el mismo perfil a quien tenga un enlace guardado. -->
+  <section class="tarjeta" aria-labelledby="t-grupos">
+    <h2 class="titulo-paso" id="t-grupos">Grupos</h2>
+    <p class="bajada">Los grupos están en <a href="grupos.html?perfil=capacitacion">«Grupos»</a>.</p>
   </section>
 </main>
 </div>
@@ -82,7 +57,6 @@
 <script src="app/mensajes-usted.js?v=0.111" defer></script>
 <script src="formkit/js/iconos.js?v=1.8.0" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.8.0" defer></script>
-<script src="formkit/modulos/tabla/tabla.js?v=1.8.0" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.8.0" defer></script>
 <script src="app/capacitacion.js?v=0.111" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
