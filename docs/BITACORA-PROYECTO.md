@@ -2842,6 +2842,24 @@ en la rama `barra-lateral-estandar` (sin unir ni publicar hasta que él lo diga)
   la decisión del 15/12 y hace par con «Revisión documental») y «Grupos por confirmar» en lugar de «Asignación de grupos»
   (nombra el estado: sirve a Capacitación y al directivo). La leyenda de la tabla de citas y el grupo de horario de
   Configuración siguen diciendo «Citas de cotejo documental»: describen citas, no nombran la pantalla.
+## 2026-12-16 · Bloque 154 · Agenda de citas con «Hoy» y próximos días
+
+Pedido de Liber (16/12/2026, sobre maqueta): la pantalla de citas de cotejo documental se queda como agenda del día (no una
+tabla con todas las citas), con lo que le faltaba para operar y planear.
+
+- `citas.html`: botón «Hoy» entre «Día siguiente» e «Ir a una fecha» (inactivo con `aria-disabled` si ya se ve hoy);
+  etiqueta «Hoy», «Mañana», «Ayer» o «Día pasado» junto a la fecha; franja `nav[data-semana]` con hoy y los cinco días
+  hábiles siguientes, cada uno con sus citas por atender (también los días sin citas, para que se vea el hueco).
+- `app/citas.js`: dentro de cada día, primero las citas por atender y abajo, atenuadas, las que ya tienen resultado; el
+  aviso de citas de días anteriores sin registrar sube arriba de la franja.
+- `app/apd.css`: franja de botones compactos de dos renglones (44 px de alto como mínimo); en teléfono, la franja en tres
+  columnas y los botones del día dos y dos. Los botones del día usan `.btn-chico` (Liber: «están muy grandes»).
+- Por qué la agenda abría en el 15/12: en la versión de prueba «hoy» es la fecha simulada (09/12); el día visto queda en
+  la dirección (`?dia=`), y volver de «Ver la cita» lleva al día de esa cita. «Hoy» regresa al día actual.
+- Pruebas (foco y accesibilidad): franja con hoy y cinco días hábiles, «Hoy» inactivo al abrir y activo en otro día, la
+  cuenta de la franja coincide con las por atender del día, «Hoy» regresa y el orden por atender primero.
+- Capturas: `maquetas/agenda-citas/capturas.mjs` (antes y después, teléfono y escritorio).
+- Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla).
 ## 2026-12-16 · Bloque 155 · Cotejo sin «¿La persona está aquí?»
 
 Pedido de Liber (16/12/2026, sobre maqueta): en «¿Es la persona?» sobraba la primera pregunta; basta «¿Es la misma persona

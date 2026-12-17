@@ -5058,6 +5058,39 @@ async function focoAccesibilidad(navegador) {
     await c.close();
   }
 
+  // Agenda de citas (decisión de Liber del 16/12/2026): abre en hoy con su etiqueta, «Hoy» inactivo; la franja trae hoy y
+  // los cinco días hábiles siguientes con sus citas por atender; un día de la franja lleva a él y «Hoy» regresa; dentro
+  // del día, las por atender van antes que las que ya tienen resultado
+  {
+    const { c, page } = await nuevo(1280, 720);
+    await page.goto(BASE + 'citas.html');
+    await page.waitForFunction(() => !/Cargando/.test(document.querySelector('[data-cuenta]').textContent));
+    const hoy = await page.evaluate(async () => APD.hoy(await APD.cargar()));
+    const franja = await page.$$eval('[data-semana] [data-ir-dia]', (a) => a.map((b) => [b.dataset.irDia, b.getAttribute('aria-current'), b.textContent]));
+    comprueba(franja.length === 6 && franja[0][0] === hoy && franja[0][1] === 'date' && /^Hoy/.test(franja[0][2])
+      && franja.slice(1).every(([d]) => ![0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay())),
+      'agenda: la franja trae hoy (marcado) y los cinco días hábiles siguientes');
+    comprueba(await page.textContent('[data-cuando]') === 'Hoy' && await page.getAttribute('[data-hoy]', 'aria-disabled') === 'true',
+      'agenda: abre en hoy, con la etiqueta «Hoy» y el botón «Hoy» inactivo');
+    const conCitas = franja.slice(1).find(([, , t]) => /\d+ citas?$/.test(t));
+    if (conCitas) {
+      await page.click(`[data-semana] [data-ir-dia="${conCitas[0]}"]`);
+      comprueba(new URL(page.url()).searchParams.get('dia') === conCitas[0] && await page.getAttribute(`[data-ir-dia="${conCitas[0]}"]`, 'aria-current') === 'date'
+        && !(await page.getAttribute('[data-hoy]', 'aria-disabled')), 'agenda: un día de la franja lleva a ese día y activa «Hoy»');
+      const n = Number(conCitas[2].match(/(\d+) citas?$/)[1]);
+      const porAtender = await page.$$eval('[data-filas] tr:not([hidden]):not(.fila-hecha)', (a) => a.length);
+      comprueba(porAtender === n, `agenda: la cuenta de la franja (${n}) es la de citas por atender de ese día (${porAtender})`);
+      await page.click('[data-hoy]');
+      comprueba(new URL(page.url()).searchParams.get('dia') === hoy, 'agenda: «Hoy» regresa al día actual');
+    } else bien('agenda: (sin días con citas en la franja)');
+    await page.goto(BASE + 'citas.html?dia=2026-12-01');
+    await page.waitForFunction(() => !/Cargando/.test(document.querySelector('[data-cuenta]').textContent));
+    const visibles = await page.$$eval('[data-filas] tr:not([hidden])', (a) => a.map((tr) => tr.classList.contains('fila-hecha')));
+    const primeraHecha = visibles.indexOf(true);
+    comprueba(primeraHecha === -1 || !visibles.slice(primeraHecha).includes(false), 'agenda: en el día, las citas por atender van antes que las que ya tienen resultado');
+    await c.close();
+  }
+
   // RI-02: «Día siguiente» de Citas y «Mes anterior/siguiente» de Grupos (paso 2), al llegar a su límite, quedan inactivos sin
   // perder el foco (aria-disabled), y en el límite no hacen nada
   {
