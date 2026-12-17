@@ -310,6 +310,10 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 }
 .resumen-filtro { color: var(--gris); font-size: var(--t-sm); margin-block: 0 var(--e-2); }
 .tabla-bandeja { font-size: var(--t-sm); }
+/* Una tabla más ancha que su marco se desplaza dentro de él, pero un texto sólo para el lector (posición absoluta) dentro
+   de una celda se medía contra la página y la ensanchaba: a 1024 px, «Solicitudes por revisar» medía 1045 px (17/12/2026).
+   Con el marco como referencia, ese texto se queda dentro y se recorta con la tabla. */
+.tabla-marco { position: relative; }
 .tabla-bandeja tr[hidden] { display: none; }
 /* Una columna que todavía no aplica (revelado progresivo, 11/12/2026: «Avance» en «Aplicar el examen»): el display de
    .tabla td del estándar le gana al [hidden] del núcleo, con la misma especificidad. */
