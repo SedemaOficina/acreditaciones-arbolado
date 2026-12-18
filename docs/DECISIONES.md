@@ -459,7 +459,7 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | Fecha | Decisión | Quién |
 |---|---|---|
 | 2026-12-14 | **Al entrar a «Grupos», el tablero por curso.** Cada curso dice cuántas personas están listas para grupo (con factura), cuántas esperan su factura y qué grupos todavía reciben personas, con sus lugares libres y lo que sigue («Agregar personas» o «Elegir su semana»). Abajo, todos los grupos en «Reciben personas», «En curso» (con los que terminaron y falta cerrar) y «Terminados». «Nuevo grupo» es un botón que abre el paso a paso en su propia vista, con «Volver a Grupos». Cambia el acomodo del 25/10/2026 (pestaña «Armar un grupo» primero) | Liber Saltijeral (ficha, opción recomendada) |
-| 2026-12-14 | **Al armar un grupo, si ya hay otro del curso que recibe personas, se avisa y se ofrece llenarlo** («Agregar personas ahí» o «Elegir su semana»); se puede seguir con uno nuevo. No se impide | Liber Saltijeral (ficha, opción recomendada) |
+| 2026-12-14 | **Al armar un grupo, si ya hay otro del curso que recibe personas, se avisa y se ofrece llenarlo** («Agregar personas ahí» o «Elegir su semana»); se puede seguir con uno nuevo. No se impide. *Cambió el 17/12/2026: entre combinados del mismo curso, sí se impide (ver abajo)* | Liber Saltijeral (ficha, opción recomendada) |
 | 2026-12-14 | **Sin repetidos en el paso a paso.** «Siguiente» y «Atrás» van en un solo lugar: con el panel «Grupo en preparación» fijo (desde 1024 × 700), en el panel, siempre a la vista aunque la lista de espera sea larga, y los de abajo del paso no se ven; en pantallas menores, abajo del paso. El panel ya no lleva la lista de elegidas con «Quitar» (repetía las casillas) y no se ve en el paso 4, donde «Crear el grupo» va abajo; el campo «Primer día del curso» ya no se ve (lo llena el calendario) ni la línea «Elegida la semana…» (se anuncia al lector); la columna «Semana» dice «Cabe 1 grupo más» o «Caben 2 grupos» en lugar de «1 lugar libre de 2» | Liber Saltijeral (pedido del 14/12: «hay cosas repetidas») |
 
 ## Decisiones del 2026-12-14 (menú lateral del personal)
@@ -582,6 +582,12 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | Fecha | Decisión | Quién |
 |---|---|---|
 | 2026-12-17 | **Los grupos que todavía reciben personas van primero:** «Grupos por completar» abre la pantalla, arriba de «Personas por asignar, por curso»; «En curso» y «Terminados» quedan en «Otros grupos». Cada curso con grupo abierto dice cuántos lugares libres tiene y enlaza a esa tabla («complétalo primero»). Mientras haya un grupo con lugares, «Nuevo grupo» se ve secundario. Motivo: lo primero es llenar los grupos abiertos antes de abrir otro | Liber Saltijeral (ficha del 17/12/2026, «Arriba y Nuevo grupo secundario») |
+
+## Decisiones del 2026-12-17 (no se abre otro combinado con lugares)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-17 | **Mientras un grupo combinado de un curso reciba personas y tenga lugares, no se abre otro combinado de ese curso**: primero se llena. Cada curso va por separado (poda nueva, poda renovación, dictaminador nuevo, dictaminador renovación). Sí se abre el grupo propio de una institución de gobierno (dependencias de la Ciudad, Alcaldías y dependencias federales); las empresas siguen sin grupo propio (25/10/2026). Lo aplica la base (`combinado_con_lugares`) y la pantalla lo dice en el paso 1 y en «¿De quiénes es el grupo?», con el folio y los lugares libres del grupo abierto. Cambia la decisión del 14/12/2026 («avisar sin impedir») sólo entre combinados. Motivo: grupos más llenos y sin dos combinados del mismo curso a medias | Liber Saltijeral (ficha del 17/12/2026, «Impedir, salvo de organización», con la precisión de que sólo dependencias de gobierno tienen grupo propio) |
 
 ## Lineamientos
 

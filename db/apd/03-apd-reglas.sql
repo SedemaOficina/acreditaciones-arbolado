@@ -2418,6 +2418,24 @@ BEGIN
      AND NOT apd.es_gobierno((SELECT o.tipo FROM apd.organizacion o WHERE o.id = NEW.organizacion_id)) THEN
     PERFORM apd.error('grupo_propio_sin_gobierno', 'Sólo las instituciones de gobierno (dependencias de la Ciudad, Alcaldías y dependencias federales) tienen grupo propio: empresas, consultorías, particulares, instituciones educativas e independientes van a grupos combinados');
   END IF;
+  -- Primero se completan los grupos abiertos (decisión de Liber del 17/12/2026): no se abre otro grupo combinado de un
+  -- curso mientras uno combinado del mismo curso reciba personas y tenga lugares. El grupo propio de una institución de
+  -- gobierno sí se abre. Los dos que arman a la vez se forman en fila por curso. En el entorno de pruebas, los grupos
+  -- ficticios de antes de la regla se cargan como están (apd.historial_previo, herramientas/ficticios.mjs)
+  IF NEW.integracion = 'combinado' AND NOT (apd.entorno() = 'pruebas' AND apd.contexto('historial_previo') = 'si') THEN
+    PERFORM pg_advisory_xact_lock(hashtext('apd.grupo.combinado'), hashtext(NEW.tipo_acreditacion || '/' || NEW.modalidad));
+    IF EXISTS (SELECT 1 FROM apd.grupo g
+               WHERE g.tipo_acreditacion = NEW.tipo_acreditacion AND g.modalidad = NEW.modalidad AND g.integracion = 'combinado'
+                 AND (g.estado = 'en_integracion' OR (g.estado = 'confirmado' AND apd.hoy() < g.fecha_inicio))
+                 AND (SELECT count(*) FROM apd.inscripcion i WHERE i.grupo_id = g.id AND i.activa) < g.cupo_maximo) THEN
+      PERFORM apd.error('combinado_con_lugares', (SELECT format('El grupo combinado %s de este curso todavía tiene lugares: agregue ahí a las personas. Mientras tenga lugares, sólo se abre un grupo propio de una institución de gobierno', g.folio)
+        FROM apd.grupo g
+        WHERE g.tipo_acreditacion = NEW.tipo_acreditacion AND g.modalidad = NEW.modalidad AND g.integracion = 'combinado'
+          AND (g.estado = 'en_integracion' OR (g.estado = 'confirmado' AND apd.hoy() < g.fecha_inicio))
+          AND (SELECT count(*) FROM apd.inscripcion i WHERE i.grupo_id = g.id AND i.activa) < g.cupo_maximo
+        ORDER BY g.folio LIMIT 1));
+    END IF;
+  END IF;
   -- Quien arma el grupo lo crea sin persona instructora: la asigna el área de Instructores y Capacitación
   IF NEW.instructor IS NOT NULL AND NOT apd.asigna_instructor() THEN
     PERFORM apd.error('instructor_sin_permiso', 'La persona instructora la asigna el área de Instructores y Capacitación: cree el grupo sin ella');

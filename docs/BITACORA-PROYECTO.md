@@ -3046,3 +3046,20 @@ Pedido de Liber (17/12/2026), después del bloque 4 de la barra lateral.
 - Pruebas: `aProgramados` ya no busca la pestaña «Reciben personas»; escritorio B revisa el orden, el botón secundario y
   el enlace del curso. SOLO=grupos 386, escritorio-b 108, menu 132 en verde.
 - Mapa del trámite sin cambios (sólo pantalla).
+
+## 2026-12-17 · Bloque 163 · No se abre otro grupo combinado mientras uno del curso tenga lugares
+
+- Liber: «¿no sería bueno que no te deje armar otro grupo si todavía hay espacios en un grupo ya abierto?», por tipo de
+  curso. Eligió en ficha «Impedir, salvo de organización», precisando que sólo las dependencias de gobierno tienen grupo
+  propio (ya era la regla `grupo_propio_sin_gobierno` del 25/10/2026). Cambia la decisión del 14/12 sólo entre combinados.
+- Base (`db/apd/03-apd-reglas.sql`, `apd.grupo_alta`): regla `combinado_con_lugares`, con candado por curso para dos que
+  arman a la vez. Los grupos ficticios son de antes de la regla (poda nueva conserva APD-G-2026-004 y 005 abiertos): se
+  cargan con `apd.historial_previo`, sólo en el entorno de pruebas (`herramientas/ficticios.mjs`).
+- Simulación (`archivos-prueba.js`): el «crear» de un combinado con otro abierto del curso no se aplica, como la base.
+- Pantalla (`grupos.js`): en el paso 1, aviso «Primero complete el grupo combinado de este curso» con los grupos abiertos;
+  en el paso 3, «Combinado» no pasa y dice el folio y los lugares libres; al guardar, si otra pestaña abrió el combinado
+  mientras tanto, lo dice con su folio.
+- Pruebas: reglas 557 (3 casos nuevos: se rechaza, gobierno y otro curso sí, lleno sí), concurrencia 30 (2f con poda
+  renovación). En el sitio, los recorridos que creaban otro combinado de poda nueva prueban ahora el alto y siguen con
+  dictaminador nueva (paso a paso, programar, fechas, F3 A1/M5/M6, vistas del paso 4).
+- Mapa del trámite: regla nueva.

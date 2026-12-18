@@ -546,21 +546,21 @@ const casos = [
      UPDATE apd.grupo SET instructor = 'i', sede = 's', fecha_inicio = '2026-12-28', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${GRUPO_INTEGRACION};`],
   ['Un grupo nuevo copia los cupos vigentes del curso, y nunca pasa del máximo', { codigo: 'cupo_maximo' }, null, `
-     ${CUPOS_CURSO('poda', 'nueva', 1, 2)}
-     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000010', 'poda', 'nueva', 'combinado');
-     DO $$ BEGIN ASSERT (SELECT cupo_maximo FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000010') = 2; END $$;
+     ${CUPOS_CURSO('dictaminador', 'nueva', 1, 1)}
+     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000010', 'dictaminador', 'nueva', 'combinado');
+     DO $$ BEGIN ASSERT (SELECT cupo_maximo FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000010') = 1; END $$;
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT solicitud_id, '00000000-0000-4000-a000-000000000010'
-       FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 3;`],
+       FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'dictaminador' AND modalidad = 'nueva' ORDER BY folio LIMIT 2;`],
   ['Un grupo nuevo es en la sede única, el Vivero Nezahualcóyotl (decisión 2026-10-16)', 'ok', null, `
-     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000013', 'poda', 'nueva', 'combinado');
+     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000013', 'dictaminador', 'nueva', 'combinado');
      DO $$ BEGIN ASSERT (SELECT sede FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000013') = 'Vivero Nezahualcóyotl'; END $$;`],
   ['Los cupos de un grupo creado no cambian', { sqlstate: '42501' }, null, `
      UPDATE apd.grupo SET cupo_minimo = 1 WHERE id = ${GRUPO_INTEGRACION};`],
   // Configuración (13/12/2026): las reglas del curso quedan con el grupo al crearlo; un cambio del curso aplica a los grupos
   // nuevos y no a los ya creados (lineamientos, arts. 8 y 37)
   ['Un grupo nuevo copia la duración, la asistencia y la calificación del curso; los ya creados conservan las suyas', 'ok', null, `
-     UPDATE apd.curso SET dias_duracion = 3, dias_minimos_asistencia = 2, calificacion_minima = 9 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';
-     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000014', 'poda', 'nueva', 'combinado');
+     UPDATE apd.curso SET dias_duracion = 3, dias_minimos_asistencia = 2, calificacion_minima = 9 WHERE modalidad = 'nueva';
+     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000014', 'dictaminador', 'nueva', 'combinado');
      DO $$ BEGIN
        ASSERT (SELECT (dias_duracion, dias_minimos_asistencia, calificacion_minima) FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000014')
             = (3::smallint, 2::smallint, 9.0::numeric(3,1));
@@ -1256,7 +1256,7 @@ const casos = [
   ['La cuenta del servicio no abre expedientes directamente (E2-07)', { sqlstate: '42501' }, null, `
      SELECT apd.asignar_expediente((SELECT id FROM apd.solicitante WHERE numero_expediente IS NULL AND estado = 'activa' ORDER BY curp LIMIT 1));`],
   ['Las altas siguen recibiendo su folio sin huecos: solicitud y grupo (E2-07)', 'ok', '2026-12-09 10:00', `
-     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000051', 'poda', 'nueva', 'combinado');
+     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000051', 'dictaminador', 'nueva', 'combinado');
      DO $$ BEGIN ASSERT (SELECT folio FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000051')
                       = 'APD-G-2026-' || lpad((SELECT count(*) FROM apd.grupo WHERE folio LIKE 'APD-G-2026-%')::text, 3, '0'); END $$;`],
 
@@ -1267,7 +1267,7 @@ const casos = [
   ['El primer día puede ser justo a los 12 meses: con hoy 13/12/2026, el lunes 13/12/2027 pasa (decisión 3)', 'ok', '2026-12-13 10:00', `
      UPDATE apd.grupo SET fecha_inicio = '2027-12-13' WHERE id = ${GRUPO_INTEGRACION};`],
   ['Un grupo nuevo con el primer día en el año 6110 (fecha pegada) se rechaza (decisión 3)', { codigo: 'inicio_muy_lejano' }, '2026-12-09 10:00', `
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'nueva', 'combinado', '6110-02-20');`],
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('dictaminador', 'nueva', 'combinado', '6110-02-20');`],
 
   // ── A2-01 · Decisión 8: al cancelar, la cita abierta queda «cancelada» ──
   ['Al cancelar con la cita por atender, la cita queda «cancelada» con el motivo y en la bitácora (decisión 8)', 'ok', null, `
@@ -1529,7 +1529,7 @@ const casos = [
      UPDATE apd.curso SET activo = false WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion) VALUES ('poda', 'nueva', 'combinado');`],
   ['Un grupo nuevo nace en integración', { codigo: 'alta_fuera_de_integracion' }, null, `
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, estado) VALUES ('poda', 'nueva', 'combinado', 'confirmado');`],
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, estado) VALUES ('dictaminador', 'nueva', 'combinado', 'confirmado');`],
   ['Un grupo confirmado siempre tiene instructor', { codigo: 'sin_instructor' }, null, `
      ${PERFIL('capacitacion')}
      UPDATE apd.grupo SET instructor = NULL WHERE id = ${GRUPO_EN_CURSO};`],
@@ -1691,7 +1691,7 @@ const casos = [
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-12-23');`],
   ['Dos grupos al mismo tiempo sí, y uno que no se encima con los dos también (P149)', 'ok', '2026-12-09 10:00', `
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-12-23');
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2026-12-29');
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('dictaminador', 'renovacion', 'combinado', '2026-12-29');
      DO $$ BEGIN ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'grupos_simultaneos_maximo') = '2'; END $$;`],
   // Calendario de días inhábiles (configuración, 13/12/2026; lineamientos, art. 7; P150): lo lleva la administración
   ['Un día inhábil registrado no cuenta en los plazos en días hábiles ni admite citas de cotejo', { codigo: 'cita_en_fin_de_semana' }, '2026-12-09 10:00', `
@@ -1707,7 +1707,7 @@ const casos = [
   ['Un curso no se programa en una semana con un día inhábil', { codigo: 'curso_en_fin_de_semana' }, '2026-12-09 10:00', `
      ${COMO('personal')} ${PERFIL('administracion')}
      INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-12-30', 'Prueba automática');
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'nueva', 'combinado', '2026-12-28');`],
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('dictaminador', 'nueva', 'combinado', '2026-12-28');`],
   ['Un día inhábil desactivado vuelve a ser hábil, y el cambio queda en la bitácora', 'ok', '2026-12-09 10:00', `
      ${COMO('personal')} ${PERFIL('administracion')}
      INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-12-17', 'Prueba automática');
@@ -2213,7 +2213,7 @@ const casos = [
      ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
      UPDATE apd.grupo SET examen_hora = '10:00' WHERE id = (SELECT id FROM apd.grupo WHERE estado = 'concluido' ORDER BY folio LIMIT 1);`],
   ['Ajuste: un grupo nuevo nace con la hora del examen general (vacía)', 'ok', null, `
-     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, examen_hora) VALUES ('00000000-0000-4000-a000-000000000011', 'poda', 'nueva', 'combinado', '12:00');
+     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, examen_hora) VALUES ('00000000-0000-4000-a000-000000000011', 'dictaminador', 'nueva', 'combinado', '12:00');
      DO $$ BEGIN ASSERT (SELECT examen_hora IS NULL FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000011'); END $$;`],
   ['Reposición: el motivo (pérdida o robo) sólo cambia al corregir el acta (P140)', { codigo: 'campo_inmutable' }, '2026-12-09 12:00', `
      UPDATE apd.reposicion SET motivo = 'robo' WHERE acreditacion_id = ${REPOS('solicitada')};`],
@@ -2233,6 +2233,20 @@ const casos = [
   ['Cuota de reposición: monto ficticio de $88.00 con su publicación, su fecha y la marca de confirmarlo con Finanzas (P140)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT monto = 88.00 AND vigente_desde = '2026-08-26' AND fundamento LIKE '%No. 1548 del 14/02/2025%[pendiente P140%Finanzas]%' FROM apd.cuota WHERE clave = 'reposicion_credencial');
      ASSERT (SELECT array_agg(estado ORDER BY estado) FROM apd.reposicion) = ARRAY['acta_aceptada', 'con_observaciones', 'repuesta', 'solicitada']; END $$;`],
+
+  // ── Primero se completan los grupos abiertos (decisión de Liber del 17/12/2026) ──
+  ['Con un combinado de poda nueva que recibe personas y tiene lugares, no se abre otro combinado de ese curso (17/12/2026)', { codigo: 'combinado_con_lugares' }, '2026-12-09 10:00', `
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion) VALUES ('poda', 'nueva', 'combinado');`],
+  ['Con un combinado de poda nueva con lugares, el grupo propio de una institución de gobierno sí se abre, y otro curso también (17/12/2026)', 'ok', '2026-12-09 10:00', `
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, organizacion_id) SELECT 'poda', 'nueva', 'especifico', id FROM apd.organizacion WHERE clave = 'coyoacan';
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion) VALUES ('dictaminador', 'nueva', 'combinado');
+     DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.grupo WHERE tipo_acreditacion = 'dictaminador' AND modalidad = 'nueva') = 1; END $$;`],
+  ['Con el combinado de dictaminador nueva sin lugares (lleno), sí se abre otro combinado de ese curso (17/12/2026)', 'ok', '2026-12-09 10:00', `
+     ${CUPOS_CURSO('dictaminador', 'nueva', 1, 1)}
+     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000071', 'dictaminador', 'nueva', 'combinado');
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT solicitud_id, '00000000-0000-4000-a000-000000000071'
+       FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'dictaminador' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion) VALUES ('dictaminador', 'nueva', 'combinado');`],
 
   // ── Ajustes del equipo, 25/10/2026 ──
   // 1 · Grupo propio de una organización sólo para instituciones de gobierno; las demás van a grupos combinados
@@ -2257,7 +2271,7 @@ const casos = [
      ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'perfiles_asignan_instructor') = 'capacitacion,administracion'; END $$;`],
   ['Capacitación: quien arma los grupos (cotejo) crea el grupo sin persona instructora; con ella se rechaza', { codigo: 'instructor_sin_permiso' }, null, `
      ${PERFIL('revision_cotejo')}
-     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, instructor) VALUES ('poda', 'nueva', 'combinado', 'instructor.ficticio');`],
+     INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, instructor) VALUES ('dictaminador', 'nueva', 'combinado', 'instructor.ficticio');`],
   ['Capacitación: cotejo no asigna la persona instructora a un grupo', { codigo: 'instructor_sin_permiso' }, null, `
      ${PERFIL('revision_cotejo')}
      UPDATE apd.grupo SET instructor = 'instructor.ficticio' WHERE id = ${GRUPO_INTEGRACION};`],

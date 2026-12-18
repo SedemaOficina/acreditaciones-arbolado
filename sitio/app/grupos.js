@@ -749,11 +749,19 @@
       caja.hidden = !lista.length;
       caja.replaceChildren();
       if (!lista.length) return;
-      FormKit.aviso(caja, { tono: 'neutro',
+      // Con un combinado con lugares no se abre otro combinado (decisión de Liber del 17/12/2026; la base:
+      // combinado_con_lugares): sólo el grupo propio de una institución de gobierno
+      const comb = lista.some((x) => x.g.integracion === 'combinado');
+      FormKit.aviso(caja, comb ? { tono: 'advertencia',
+        titulo: 'Primero complete el grupo combinado de este curso',
+        texto: [el('p', { texto: 'Mientras tenga lugares no se abre otro grupo combinado: agregue ahí a las personas. Sólo puede abrir un grupo propio de una institución de gobierno.' }),
+          el('ul', { class: 'arm-tab-abiertos' }, lista.map((x) => itemAbierto(x)))] } : { tono: 'neutro',
         titulo: lista.length === 1 ? 'Ya hay un grupo de este curso que recibe personas' : `Ya hay ${lista.length} grupos de este curso que reciben personas`,
         texto: [el('p', { texto: 'Antes de abrir uno nuevo, conviene llenarlos. Si de todos modos necesita otro, toque «Siguiente».' }),
           el('ul', { class: 'arm-tab-abiertos' }, lista.map((x) => itemAbierto(x)))] });
     }
+    // El combinado del curso que todavía recibe personas y tiene lugares (el primero por fecha), si hay
+    const combinadoAbierto = () => (clave && !gExistente ? abiertosDe(...curso()).find((x) => x.g.integracion === 'combinado') || null : null);
     function pintaTodo() {
       pintaAbiertos();
       if (!clave) { pintaPanel(); return; }
@@ -841,6 +849,8 @@
         if (confirmadoYa && !elegidas().length) return { aviso: ['Elija a quién agregar', 'Marque la casilla junto al nombre de cada persona que quiere agregar al grupo.'] };
         if (n > cc.cupo_maximo) return { aviso: ['Eligió más personas de las que caben', `Un grupo recibe hasta ${cc.cupo_maximo}; ${xG ? `ya tiene ${xG.n} y ` : ''}eligió ${elegidas().length}. Quite ${plural(n - cc.cupo_maximo, 'persona', 'personas')}.`] };
         if (integracion() === 'especifico' && !gExistente && !deGobierno(orgDeElegidas())) return { campo: 'integracion', mensaje: 'Un grupo propio es sólo de una institución de gobierno, con toda su gente. Elija «Combinado» o quite a quien no sea de esa institución.' };
+        const ab = integracion() === 'combinado' && combinadoAbierto();
+        if (ab) return { campo: 'integracion', mensaje: `El grupo combinado ${ab.g.folio} todavía tiene ${plural(ab.lugar, 'lugar libre', 'lugares libres')}: agregue ahí a estas personas. Mientras tenga lugares, sólo se abre un grupo propio de una institución de gobierno.` };
       }
       return null;
     }
@@ -960,6 +970,12 @@
           // ocuparla mientras se elegían las personas
           const r = !confirmadoYa && ini ? P.razonNoInicio(d1, ...curso(), ini, gExistente ? gExistente.id : undefined) : null;
           if (r) return `esa semana ya no se puede: ${r.texto}`;
+          // Otra pestaña pudo abrir un combinado del curso mientras tanto (la base: combinado_con_lugares; 17/12/2026)
+          if (!gExistente && tipoGrupo === 'combinado') {
+            const [t, m] = curso();
+            const ab = P.grupos(d1).find((x) => x.g.tipo_acreditacion === t && x.g.modalidad === m && x.g.integracion === 'combinado' && recibePersonas(x) && x.lugar > 0);
+            if (ab) return `ya hay un grupo combinado de este curso con lugares, ${ab.g.folio}: agregue ahí a las personas`;
+          }
           if (!gExistente) return null;
           const g1 = d1.grupo.find((x) => x.id === gExistente.id);
           return !g1 ? 'el grupo ya no existe' : g1.estado !== gExistente.estado ? `el grupo ya está «${P.grupo(d1, g1).situacion.texto}»` : null;
