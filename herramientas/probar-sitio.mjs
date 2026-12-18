@@ -3691,8 +3691,8 @@ async function romperDos(navegador) {
     // Desde el 17/12/2026 (combinado_con_lugares) la segunda ya no abre otro combinado del curso: el de la primera tiene
     // lugares. No se crea nada, se dice por qué con su folio y el de la primera queda igual
     const textoB = (await pb.textContent('[data-estado-envio]:not([hidden])').catch(() => '')) || '';
-    comprueba(gs.length === 1 && JSON.stringify(aDespues) === JSON.stringify(deA) && /ya hay un grupo combinado de este curso con lugares/.test(textoB) && textoB.includes(deA.folio),
-      t(`F3 A1: la segunda pestaña de «Grupos» no sobrescribe el grupo de la primera ni crea uno vacío, y dice por qué (${gs.map((g) => g.folio).join('; ')})`));
+    comprueba(gs.length === 1 && JSON.stringify(aDespues) === JSON.stringify(deA) && /ya hay un grupo combinado de este curso con lugares/i.test(textoB) && textoB.includes(deA.folio),
+      t(`F3 A1: la segunda pestaña de «Grupos» no sobrescribe el grupo de la primera ni crea uno vacío, y dice por qué (${gs.map((g) => g.folio).join("; ")} · «${textoB.slice(0, 160)}»)`));
     // La mezcla, como la base (grupo_folio_uk): un «crear» con el folio de otro grupo no se aplica, ni lo que lo acompaña
     const mA1 = await pa.evaluate(async () => {
       const en = new Date().toISOString();
@@ -8236,8 +8236,9 @@ async function bloque6(navegador, ancho, alto) {
     const tres = await pg.evaluate(async () => {
       const d = await APD.cargar();
       let lunes = APD_PERSONAL.lunesDe(APD.sumaDias(d.fecha_corte, 21));
-      while (APD_PERSONAL.razonNoInicio(d, 'poda', 'nueva', lunes)) lunes = APD.sumaDias(lunes, 7);
-      const cursos = [['poda', 'nueva'], ['poda', 'renovacion'], ['dictaminador', 'nueva']];
+      while (APD_PERSONAL.razonNoInicio(d, 'poda', 'renovacion', lunes)) lunes = APD.sumaDias(lunes, 7);
+      // Cursos sin combinado abierto: en poda nueva, G-004 y G-005 tienen lugares (combinado_con_lugares, 17/12/2026)
+      const cursos = [['poda', 'renovacion'], ['dictaminador', 'nueva'], ['dictaminador', 'renovacion']];
       let k = 0;
       for (const [tipo, modalidad] of cursos) {
         const folio = APD_PERSONAL.siguienteFolioGrupo(await APD.cargar());
@@ -8252,7 +8253,7 @@ async function bloque6(navegador, ancho, alto) {
 
     // C4-01 en la pantalla: la semana se ocupa en otra pestaña mientras se arma el grupo → «Crear el grupo» lo rechaza
     await pg.evaluate(() => { localStorage.removeItem('apd.personal.grupos'); });
-    await pg.goto(BASE + 'grupos.html?curso=poda-nueva');
+    await pg.goto(BASE + 'grupos.html?curso=dictaminador-nueva');
     await listoGrupos(pg);
     await siguientePaso(pg).catch(() => {});
     let semana = null;
@@ -8268,7 +8269,7 @@ async function bloque6(navegador, ancho, alto) {
     await otra.goto(BASE + 'grupos.html');
     await listoGrupos(otra);
     const antes = await otra.evaluate(async (lunes) => {
-      for (const [tipo, modalidad, k] of [['dictaminador', 'nueva', 'a'], ['dictaminador', 'renovacion', 'b']]) {
+      for (const [tipo, modalidad, k] of [['poda', 'renovacion', 'a'], ['dictaminador', 'renovacion', 'b']]) {
         const folio = APD_PERSONAL.siguienteFolioGrupo(await APD.cargar());
         const id = `prueba-grupo:${folio}:otra${k}`;
         await APD_PERSONAL.guardaGrupo({ tipo: 'crear', grupo_id: id, folio, tipo_acreditacion: tipo, modalidad, integracion: 'combinado', organizacion_id: null, folios: [], por: 'revision.prueba' });
@@ -8285,7 +8286,7 @@ async function bloque6(navegador, ancho, alto) {
     // C4-01: dos pestañas con la misma persona; la segunda no crea un grupo vacío
     await otra.evaluate(() => localStorage.removeItem('apd.personal.grupos'));
     const prepara = async (p) => {
-      await p.goto(BASE + 'grupos.html?curso=poda-nueva');
+      await p.goto(BASE + 'grupos.html?curso=dictaminador-nueva');
       await listoGrupos(p);
       await siguientePaso(p).catch(() => {});
       for (let m = 0; m < 4; m++) {
@@ -8304,7 +8305,8 @@ async function bloque6(navegador, ancho, alto) {
     await otra.click('[data-armar="crear"]');
     await otra.waitForFunction(() => /No se creó el grupo/.test(document.querySelector('main').textContent), null, { timeout: 8000 }).catch(() => {});
     const vacio = await otra.evaluate(async () => ({ texto: document.querySelector('main').textContent.replace(/\s+/g, ' '), n: (await APD.cargar()).grupo.length }));
-    comprueba(/no quedó nadie en el grupo/i.test(vacio.texto) && vacio.n === n1, t(`C4-01: la segunda pestaña, con la misma persona ya en un grupo, no crea un grupo vacío y lo dice (${vacio.n}/${n1} «${(vacio.texto.match(/No se creó[^«]{0,160}/) || [""])[0]}»)`));
+    // Con el combinado de la primera abierto, la segunda se detiene antes por combinado_con_lugares; las dos razones valen
+    comprueba(/no quedó nadie en el grupo|ya hay un grupo combinado de este curso con lugares/i.test(vacio.texto) && vacio.n === n1, t(`C4-01: la segunda pestaña, con la misma persona ya en un grupo, no crea un grupo vacío y lo dice (${vacio.n}/${n1} «${(vacio.texto.match(/No se creó[^«]{0,160}/) || [""])[0]}»)`));
     await otra.close();
 
     // C3-01 y C4-02: «Acreditaciones» de 25 en 25 y la búsqueda que vuelve
@@ -8427,6 +8429,9 @@ async function ajustes25(navegador) {
   // ── 2 · Perfil «capacitación» ──
   {
     const { c, pg, errores } = await nuevo(1280, 900);
+    // Dictaminador nueva con mínimo de 2 (sólo hay 2 listas en los ficticios) para confirmar el grupo de abajo
+    await c.route('**/datos/ficticios.json*', async (r) => { const res = await r.fetch(); const j = await res.json();
+      j.curso.find((x) => x.tipo_acreditacion === 'dictaminador' && x.modalidad === 'nueva').cupo_minimo = 2; await r.fulfill({ response: res, json: j }); });
     // El menú de pruebas: «Personal de la Secretaría» → «Capacitación: asignar instructores y confirmar»
     await pg.goto(BASE + 'revision.html');
     await pg.waitForSelector('.menu-pruebas-boton');
@@ -8443,11 +8448,12 @@ async function ajustes25(navegador) {
       t('menú de pruebas: «Capacitación» entra a «Grupos» con el perfil capacitación, sin «Nuevo grupo» ni las personas por curso'));
     // Del más próximo al más lejano: se agregan dos grupos por confirmar con semana (el 16/11 y el 02/11)
     await pg.evaluate(() => APD.cargar().then(async (d) => {
-      for (const inicio of ['2027-01-11', '2026-12-28']) {
+      // De otros cursos: mientras G-004 y G-005 tengan lugares no se abre otro combinado de poda nueva (combinado_con_lugares)
+      for (const [inicio, tipo, modalidad] of [['2027-01-11', 'poda', 'renovacion'], ['2026-12-28', 'dictaminador', 'nueva']]) {
         const d1 = await APD.cargar();
         const folio = APD_PERSONAL.siguienteFolioGrupo(d1);
         const id = `prueba-grupo:${folio}:orden`;
-        await APD_PERSONAL.guardaGrupo({ tipo: 'crear', grupo_id: id, folio, tipo_acreditacion: 'poda', modalidad: 'nueva', integracion: 'combinado', organizacion_id: null, folios: [], por: 'revision.prueba' });
+        await APD_PERSONAL.guardaGrupo({ tipo: 'crear', grupo_id: id, folio, tipo_acreditacion: tipo, modalidad, integracion: 'combinado', organizacion_id: null, folios: [], por: 'revision.prueba' });
         await APD_PERSONAL.guardaGrupo({ tipo: 'proponer', grupo_id: id, fecha_inicio: inicio, hora_entrada: '09:00', por: 'revision.prueba', perfil: 'revision_cotejo' });
       }
       return d;
@@ -8467,7 +8473,7 @@ async function ajustes25(navegador) {
     await pg.setViewportSize({ width: 1280, height: 900 });
 
     // Un grupo completo con su semana: Capacitación le asigna la persona instructora (sin confirmar) y luego lo confirma
-    const cinco = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva').slice(0, 5).map((s) => s.folio);
+    const cinco = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'dictaminador' && s.modalidad === 'nueva' && s.factura_id).map((s) => s.folio);
     await pg.evaluate((fs) => APD.cargar().then((d) => APD_PERSONAL.guardaGrupo({ tipo: 'agregar', grupo_id: d.grupo.find((g) => g.folio === 'APD-G-2026-008').id, folios: fs, por: 'revision.prueba' })), cinco);
     await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-008&perfil=capacitacion');
     await pg.waitForSelector('#confirmar:not([hidden])');
@@ -9033,6 +9039,10 @@ async function escritorioB(navegador) {
       await page.selectOption('#filtro_org', org);
       comprueba(await page.$$eval('[data-personas] li[data-org]', (l, o) => l.filter((x) => x.checkVisibility()).every((x) => x.dataset.org === o) && l.some((x) => x.checkVisibility()), org),
         t(`grupos: el filtro por organización deja sólo «${org}»`));
+      // Al paso 4, con un curso sin combinado abierto (en poda nueva, G-004 y G-005 tienen lugares: combinado_con_lugares)
+      await page.goto(BASE + 'grupos.html?curso=dictaminador-nueva&paso=3');
+      await page.waitForSelector('#paso-personas:not([hidden]) .plan-persona');
+      await asientaPestanas(page);
       await page.click('[data-panel-siguiente]');
       await page.waitForSelector('#paso-confirmar:not([hidden])');
       comprueba(await page.isHidden('[data-panel-grupo]') && await page.isVisible('#paso-confirmar [data-armar="crear"]') && await page.evaluate(() => document.activeElement.matches('#paso-confirmar .titulo-paso')),
