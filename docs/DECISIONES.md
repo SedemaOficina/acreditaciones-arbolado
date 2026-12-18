@@ -577,6 +577,12 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 |---|---|---|
 | 2026-12-17 | **El personal pide soporte a soporte.sedema.cdmx@gmail.com**, que «Ayuda» muestra como enlace de correo (sustituye el marcador «[contacto de soporte: __]» del bloque 1B) | Liber Saltijeral |
 
+## Decisiones del 2026-12-17 («Grupos»: completar antes de abrir)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-17 | **Los grupos que todavía reciben personas van primero:** «Grupos por completar» abre la pantalla, arriba de «Personas por asignar, por curso»; «En curso» y «Terminados» quedan en «Otros grupos». Cada curso con grupo abierto dice cuántos lugares libres tiene y enlaza a esa tabla («complétalo primero»). Mientras haya un grupo con lugares, «Nuevo grupo» se ve secundario. Motivo: lo primero es llenar los grupos abiertos antes de abrir otro | Liber Saltijeral (ficha del 17/12/2026, «Arriba y Nuevo grupo secundario») |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

@@ -2014,8 +2014,9 @@ const pasoDe = (pg) => pg.evaluate(() => FormKit.pasos.actual() + 1);
 async function aProgramados(pg) {
   // Desde el 14/12/2026 los grupos están en el tablero (grupos.html sin curso ni paso); desde el paso a paso se va ahí
   if (await pg.isHidden('[data-vista-tablero]')) { await pg.goto(BASE + 'grupos.html'); await listoGrupos(pg); }
-  await pg.waitForSelector('#pe-programados', { state: 'attached' });
-  if (await pg.isVisible('#pe-programados') && (await pg.getAttribute('#pe-programados', 'aria-selected')) !== 'true') await pg.click('#pe-programados');
+  // Desde el 17/12/2026 los que reciben personas van arriba, sin pestaña; los demás, en la pestaña «En curso»
+  await pg.waitForSelector('#programados', { state: 'attached' });
+  if (await pg.isVisible('#pe-en-curso') && (await pg.getAttribute('#pe-en-curso', 'aria-selected')) !== 'true') await pg.click('#pe-en-curso');
 }
 // Desde el 14/12/2026, con el panel fijo (1024 × 700 o más) «Siguiente» y «Atrás» del paso a paso sólo están en el panel
 // «Grupo en preparación»; más chico, abajo del paso
@@ -9011,13 +9012,20 @@ async function escritorioB(navegador) {
       await page.waitForSelector('#paso-confirmar:not([hidden])');
       comprueba(await page.isHidden('[data-panel-grupo]') && await page.isVisible('#paso-confirmar [data-armar="crear"]') && await page.evaluate(() => document.activeElement.matches('#paso-confirmar .titulo-paso')),
         t('grupos: «Siguiente» del panel lleva al paso 4 con el foco en su título; ahí el panel no se ve y «Crear el grupo» va abajo'));
-      // El tablero (14/12/2026): los cuatro cursos y las pestañas «Reciben personas», «En curso» y «Terminados»
+      // El tablero (14/12/2026; 17/12/2026): primero «Grupos por completar», luego los cuatro cursos, y las pestañas «En curso»
+      // y «Terminados»; con lugares libres, «Nuevo grupo» se ve secundario y cada curso con grupo abierto enlaza a ellos
       await page.goto(BASE + 'grupos.html');
       await page.waitForSelector('[data-tablero] .arm-tab');
-      comprueba(await page.isHidden('#panel-armar') && (await page.$$('[data-tablero] .arm-tab')).length === 4 && await page.isVisible('[data-programados="reciben"] table'),
-        t('grupos: al entrar, el tablero de los cuatro cursos y la pestaña «Reciben personas» con su tabla; el paso a paso no se ve'));
+      const arriba = await page.evaluate(() => document.querySelector('#programados').getBoundingClientRect().top < document.querySelector('.arm-por-asignar').getBoundingClientRect().top);
+      comprueba(await page.isHidden('#panel-armar') && (await page.$$('[data-tablero] .arm-tab')).length === 4 && await page.isVisible('[data-programados="reciben"] table') && arriba
+        && (await page.textContent('#t-programados')) === 'Grupos por completar' && !(await page.$('#pe-programados')),
+        t('grupos: al entrar, «Grupos por completar» con su tabla arriba de los cuatro cursos; el paso a paso no se ve'));
+      comprueba(await page.$eval('[data-nuevo-grupo]', (a) => a.classList.contains('btn-secundario') && !a.classList.contains('btn-primario'))
+        && /2 grupos de este curso tienen 45 lugares libres: complétalos primero/.test(await page.textContent('[data-tablero-curso="poda-nueva"]'))
+        && (await page.getAttribute('[data-tablero-curso="poda-nueva"] a', 'href')) === '#programados',
+        t('grupos: con lugares libres, «Nuevo grupo» es secundario y el curso dice «complétalos primero» con enlace a la tabla'));
       await page.click('#pe-en-curso');
-      comprueba(await page.isVisible('[data-programados="en-curso"] table') && await page.isHidden('[data-programados="reciben"]'), t('grupos: la pestaña «En curso» muestra su tabla'));
+      comprueba(await page.isVisible('[data-programados="en-curso"] table') && await page.isVisible('[data-programados="reciben"] table'), t('grupos: la pestaña «En curso» muestra su tabla; «Grupos por completar» sigue arriba'));
       await page.click('#pe-terminados');
       comprueba(await page.isVisible('[data-terminados-lista] li'), t('grupos: la pestaña «Terminados» se ve abierta'));
     }
