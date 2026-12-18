@@ -665,6 +665,11 @@
         // ajustes del equipo, 25/10/2026)
         const org = e.integracion === 'especifico' ? (d.organizacion || []).find((o) => o.id === e.organizacion_id) : null;
         if (e.integracion === 'especifico' && !(org && ['dependencia_cdmx', 'alcaldia', 'dependencia_federal'].includes(org.tipo))) return;
+        // Primero se completan los abiertos (la base: combinado_con_lugares; decisión de Liber del 17/12/2026): no se crea
+        // otro combinado del curso mientras uno combinado reciba personas y tenga lugares
+        if (e.integracion !== 'especifico' && d.grupo.some((x) => x.tipo_acreditacion === e.tipo_acreditacion && x.modalidad === e.modalidad
+          && x.integracion === 'combinado' && (x.estado === 'en_integracion' || (x.estado === 'confirmado' && hoy < x.fecha_inicio))
+          && activas(x.id).length < x.cupo_maximo)) return;
         const g = { id: e.grupo_id, folio: e.folio, tipo_acreditacion: e.tipo_acreditacion, modalidad: e.modalidad, integracion: e.integracion,
           organizacion_id: e.integracion === 'especifico' ? e.organizacion_id : null, cupo_minimo: c.cupo_minimo, cupo_maximo: c.cupo_maximo,
           ...Object.fromEntries(global.APD.REGLAS_DEL_GRUPO.map((k) => [k, c[k]])),
