@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.117 | 17/12/26, 6:18 p.m. | Merge pull request #80: «Grupos», completar antes de abrir |
 | 0.116 | 17/12/26, 2:51 p.m. | Merge pull request #82 from SedemaOficina/barra-lateral-estandar |
 | 0.115 | 17/12/26, 1:33 p.m. | Merge pull request #81 from SedemaOficina/barra-lateral-estandar |
 | 0.114 | 17/12/26, 12:05 p.m. | Merge pull request #79 from SedemaOficina/barra-lateral-estandar |
