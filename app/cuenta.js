@@ -81,8 +81,8 @@
   /* Al recuperar o descartar, el núcleo pone además su propio recuadro arriba del formulario («Se descartó el borrador: el
      formulario empieza vacío.»): con la nota de arriba se leía dos veces lo mismo (Liber, 15/12/2026). Se queda sólo la nota. */
   function sinAvisoDelNucleo() { const a = form.querySelector(':scope > [data-aviso-formkit]'); if (a) a.hidden = true; }
-  /* Falla del estándar, registrada como P179 (RS-01, como en la solicitud): al recuperar o descartar, el núcleo oculta
-     la franja con el botón enfocado y el foco cae en <body>. Mientras, el foco va al primer campo del paso en que se
+  /* Foco al recuperar o descartar (P179, resuelto en el estándar 1.8.0): el núcleo lleva el foco a su aviso, pero aquí
+     ese aviso se oculta (arriba) y el foco caería en <body>. Por eso el foco va al primer campo del paso en que se
      quedó (el borrador recuerda el paso). */
   const franja = document.querySelector('[data-franja-borrador]');
   if (franja) {
