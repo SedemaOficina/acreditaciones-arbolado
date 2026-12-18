@@ -185,14 +185,15 @@ par "$F2" "$(BAJA 00037)" "$(BAJA 00038)"
 verifica "2e · Dos bajas a la vez en un grupo confirmado de 6 (RI-01)" ok "$REGLA_GRUPOS" "$MIRA_GRUPOS"
 # Sesión de trabajo del 23/10/2026 (P149): como máximo 2 grupos al mismo tiempo. APD-G-2026-005 ya tiene la semana del
 # 26/10; dos personas crean a la vez otro grupo esa semana: sin el candado de apd.comprobar_fechas_grupo, cada una contaría
-# un solo grupo y quedarían tres
-OTRO_GRUPO() { echo "INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('$1', 'nueva', 'combinado', '2026-12-21');"; }
+# un solo grupo y quedarían tres. La segunda es de poda renovación: otro combinado de poda nueva lo impide antes la regla
+# combinado_con_lugares (17/12/2026)
+OTRO_GRUPO() { echo "INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('$1', '${2:-nueva}', 'combinado', '2026-12-21');"; }
 REGLA_SIMULTANEOS="SELECT NOT EXISTS (SELECT 1 FROM generate_series('2026-11-26'::date, '2027-02-25'::date, interval '1 day') d
    WHERE (SELECT count(*) FROM apd.grupo g JOIN apd.curso c USING (tipo_acreditacion, modalidad)
            WHERE g.estado IN ('en_integracion', 'confirmado', 'en_curso') AND g.fecha_inicio IS NOT NULL
              AND d::date BETWEEN g.fecha_inicio AND g.fecha_inicio + c.dias_duracion - 1) > 2)"
 MIRA_SIMULTANEOS="SELECT string_agg(folio || ':' || estado || ':' || coalesce(fecha_inicio::text, '-'), ' ' ORDER BY folio) FROM apd.grupo WHERE fecha_inicio >= '2026-12-14'"
-nueva; par "$F2" "$(OTRO_GRUPO dictaminador)" "$(OTRO_GRUPO poda)"
+nueva; par "$F2" "$(OTRO_GRUPO dictaminador)" "$(OTRO_GRUPO poda renovacion)"
 verifica "2f · Dos personas crean a la vez otro grupo en una semana que ya tiene uno (P149)" grupos_simultaneos "$REGLA_SIMULTANEOS" "$MIRA_SIMULTANEOS"
 
 # ─────────────── 4 · Examen frente a baja y frente a corrección de asistencia (APD-S-2026-00021, grupo 003) ───────────────

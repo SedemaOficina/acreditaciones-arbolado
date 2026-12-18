@@ -286,8 +286,12 @@ function grupo(clave, tipo, modalidad, fecha, org = null) {
   const g = { clave, id: uuid('grupo:' + clave) };
   en(fecha, '09:00');
   como(COTEJO, 'personal');
+  // Los grupos ficticios son de antes de la regla «combinado_con_lugares» (17/12/2026): poda nueva conserva dos combinados
+  // que reciben personas (APD-G-2026-004 y 005), como los datos que ya existan al aplicarla. Sólo en el entorno de pruebas
+  emitir(`SELECT set_config('apd.historial_previo', 'si', false)`);
   emitir(`INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, organizacion_id)
   VALUES (${q(g.id)}, ${q(tipo)}, ${q(modalidad)}, ${org ? "'especifico'" : "'combinado'"}, ${org ? orgId(org) : 'NULL'})`);
+  emitir(`SELECT set_config('apd.historial_previo', '', false)`);
   return g;
 }
 function inscribir(g, lista, fecha) {

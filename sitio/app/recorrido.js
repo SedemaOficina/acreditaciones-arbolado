@@ -93,6 +93,11 @@
   const PERSONA = 'Persona solicitante';
   const INSTRUCTOR = 'Persona instructora';
   const INSTRUCTORA = () => (global.APD_PERSONAL ? APD_PERSONAL.INSTRUCTORA.nombre : 'Laura Ejemplo Instructora');
+  // El grupo combinado del curso de la solicitud que todavía recibe personas (el de semana más próxima; sin semana, al final)
+  const combinadoAbierto = (s, datos) => (s && global.APD_PERSONAL ? APD_PERSONAL.grupos(datos)
+    .filter((x) => x.g.tipo_acreditacion === s.tipo_acreditacion && x.g.modalidad === s.modalidad && x.g.integracion === 'combinado'
+      && (x.g.estado === 'en_integracion' || x.recibe) && x.lugar > 0)
+    .sort((a, b) => String(a.g.fecha_inicio || '9999').localeCompare(String(b.g.fecha_inicio || '9999')))[0] || null : null);
   const grupoDe = (st, datos) => (st.grupo ? datos.grupo.find((g) => g.folio === st.grupo) : null);
   // La inscripción activa de la solicitud del recorrido, con su grupo y su curso
   function inscripcionDe(st, datos) {
@@ -290,10 +295,13 @@
       } },
     { papel: PERSONA, quien: nombreDe, titulo: 'Mira que estás en espera de curso', que: () => 'En «Mis trámites», revisa qué sigue después del cotejo documental.',
       pantalla: () => 'tramites.html', sesion: 'persona', vista: true, hecho: () => 'Viste que estás en espera de curso.' },
-    { papel: 'Grupos', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Arma un grupo con ella',
+    { papel: 'Grupos', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.REVISORA.nombre : 'María Ejemplo Revisora'), titulo: 'Ponla en un grupo',
       /* La pantalla abre ya con el curso del trámite y sólo ése (reporte de Liber del 13/12/2026: si el trámite es de poda
-         y derribo, no se ofrecen grupos de dictaminador) */
-      que: (st, datos) => { const s = solicitudDe(st, datos); return `En «Grupos», confirma el curso ${s ? `de ${APD.cursoLargo(s.tipo_acreditacion, s.modalidad).toLocaleLowerCase('es-MX')}` : 'del trámite'}, elige una semana sin otros grupos (la persona instructora debe estar libre), deja marcada a ${nombreDe(st, datos)} y presiona «Crear el grupo».`; },
+         y derribo, no se ofrecen grupos de dictaminador). Si el curso tiene un grupo combinado con lugares, va ahí: mientras
+         tenga lugares no se abre otro (combinado_con_lugares, decisión de Liber del 17/12/2026) */
+      que: (st, datos) => { const s = solicitudDe(st, datos); const ab = combinadoAbierto(s, datos);
+        if (ab) return `En «Grupos», el curso ${APD.cursoLargo(s.tipo_acreditacion, s.modalidad).toLocaleLowerCase('es-MX')} ya tiene el grupo combinado ${ab.g.folio} con lugares: presiona «Agregar personas» en ese grupo, marca a ${nombreDe(st, datos)} y presiona «Guardar».`;
+        return `En «Grupos», confirma el curso ${s ? `de ${APD.cursoLargo(s.tipo_acreditacion, s.modalidad).toLocaleLowerCase('es-MX')}` : 'del trámite'}, elige una semana sin otros grupos (la persona instructora debe estar libre), deja marcada a ${nombreDe(st, datos)} y presiona «Crear el grupo».`; },
       pantalla: (st) => `grupos.html?tramite=${encodeURIComponent(st.folio || '')}`, sesion: 'personal',
       hecho: (st, datos) => {
         const x = inscripcionDe(st, datos);
@@ -306,7 +314,24 @@
         const datos = await APD.cargar();
         const s = solicitudDe(st, datos);
         if (!s || !$('#armar')) return 'Esta pantalla no tiene «Grupos».';
+        const ab = combinadoAbierto(s, datos);
+        if (ab && new URLSearchParams(location.search).get('grupo') !== ab.g.folio) {
+          // A la pantalla corta «Agregar personas» de ese grupo; «Hacerlo por mí» sigue al llegar (monta lo retoma)
+          try { sessionStorage.setItem(SEGUIR, String(st.paso)); } catch (e) { /* sin almacenamiento: se pulsa otra vez */ }
+          location.href = `grupos.html?grupo=${encodeURIComponent(ab.g.folio)}&paso=3`;
+          return '';
+        }
         await hasta(() => global.FormKit && FormKit.pasos && $('#armar[data-formkit="listo"]'));
+        if (ab) {
+          const k = await hasta(() => $(`[data-personas] input.plan-casilla[value="${s.folio}"]`));
+          if (!k) return `${s.folio} no está en la espera de este curso.`;
+          if (!k.checked) k.click();
+          await espera(150);
+          const g = $('#armar [data-paso]:not([hidden]) [data-accion="siguiente"]');
+          if (!g) return 'No se encontró «Guardar».';
+          g.click();
+          return '';
+        }
         const siguiente = async () => { const b = $('#armar [data-paso]:not([hidden]) [data-accion="siguiente"]'); if (b) { b.click(); await espera(250); } return Boolean(b); };
         if (!marca(`input[name="curso"][value="${s.tipo_acreditacion}-${s.modalidad}"]`) && !$(`input[name="curso"][value="${s.tipo_acreditacion}-${s.modalidad}"]`)) return 'No está el curso de esta solicitud.';
         await siguiente();

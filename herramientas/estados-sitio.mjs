@@ -48,7 +48,7 @@ export const ESTADOS = [
   ['grupos-semana', 'grupos.html?curso=poda-nueva&paso=2', null],
   ['grupos-renovacion', 'grupos.html?curso=poda-renovacion&paso=2', null],
   ['grupos-paso-3', 'grupos.html?curso=poda-nueva&paso=3', null],
-  ['grupos-paso-4', 'grupos.html?curso=poda-nueva&paso=4', null],
+  ['grupos-paso-4', 'grupos.html?curso=dictaminador-nueva&paso=4', null],
   ['grupos-grupo-existente', 'grupos.html?grupo=APD-G-2026-004&paso=3', null],
   ['grupo-integracion', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_integracion').folio}`, null],
   ['grupo-en-curso', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`, null],
