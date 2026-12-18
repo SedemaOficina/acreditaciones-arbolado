@@ -3061,5 +3061,7 @@ Pedido de Liber (17/12/2026), después del bloque 4 de la barra lateral.
   mientras tanto, lo dice con su folio.
 - Pruebas: reglas 557 (3 casos nuevos: se rechaza, gobierno y otro curso sí, lleno sí), concurrencia 30 (2f con poda
   renovación). En el sitio, los recorridos que creaban otro combinado de poda nueva prueban ahora el alto y siguen con
-  dictaminador nueva (paso a paso, programar, fechas, F3 A1/M5/M6, vistas del paso 4).
+  dictaminador nueva (paso a paso, programar, fechas, F3 A1/M5/M6, vistas del paso 4, Capacitación, bloque 6, escritorio B).
+- Recorrido del trámite (`recorrido.js`), paso 8 «Ponla en un grupo»: si el curso tiene un combinado con lugares, pide
+  «Agregar personas» en ese grupo (el de semana más próxima) y «Hacerlo por mí» lo hace; si no, se arma uno como antes.
 - Mapa del trámite: regla nueva.
