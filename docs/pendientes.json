@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-15",
+  "actualizado": "2026-12-18",
   "grupos": [
     {
       "id": "direccion",
@@ -543,7 +543,7 @@
       "bloquea": "no",
       "desde": "2026-10-19",
       "titulo": "Hallazgo del estándar: con un solo archivo se aplica el total por omisión de 25 MB, y el mensaje de peso redondea mal",
-      "recomendacion": "Sin data-total-mb, un archivo de 26 a 30 MB se rechaza por «superar los 25 MB en total» aunque su máximo sea 30 MB; y pesoTxt dice «pesa 30.0 MB y el máximo es 30 MB» para uno apenas mayor. Solución provisional: el material de estudio declara el total desde su parámetro y el proyecto usa sus propios mensajes. Propuesta: con un solo archivo, el total es el máximo por archivo; redondear hacia arriba al mostrar el peso. Sigue igual en la 1.5.1."
+      "recomendacion": "Sin data-total-mb, un archivo de 26 a 30 MB se rechaza por «superar los 25 MB en total» aunque su máximo sea 30 MB; y pesoTxt dice «pesa 30.0 MB y el máximo es 30 MB» para uno apenas mayor. Solución provisional: el material de estudio declara el total desde su parámetro y el proyecto usa sus propios mensajes. Propuesta: con un solo archivo, el total es el máximo por archivo; redondear hacia arriba al mostrar el peso. Sigue igual en la 1.5.1. Estándar 1.8.0 (revisión del 18/12/2026): el peso ya se redondea bien («más de N MB»), pero con un solo archivo sigue aplicando el total por omisión; el rodeo se queda."
     },
     {
       "id": "P155",
@@ -567,7 +567,7 @@
       "bloquea": "no",
       "desde": "2026-10-19",
       "titulo": "Hallazgo del estándar: botonEnviar() sólo bloquea el primer botón de envío",
-      "recomendacion": "En un formulario con dos botones de envío (por ejemplo «Crear el grupo» y «Crear sin confirmar» en el paso 4 de «Grupos»; antes «Crear y confirmar» y «Guardar sin confirmar» en «Programar un curso»), el segundo queda activo mientras se guarda y un doble clic manda dos envíos. Solución provisional: APD.ocupa en el proyecto. Propuesta: bloquear todos los botones de envío del formulario mientras se guarda. Sigue igual en la 1.5.1."
+      "recomendacion": "En un formulario con dos botones de envío (por ejemplo «Crear el grupo» y «Crear sin confirmar» en el paso 4 de «Grupos»; antes «Crear y confirmar» y «Guardar sin confirmar» en «Programar un curso»), el segundo queda activo mientras se guarda y un doble clic manda dos envíos. Solución provisional: APD.ocupa en el proyecto. Propuesta: bloquear todos los botones de envío del formulario mientras se guarda. Sigue igual en la 1.5.1. Estándar 1.8.0 (revisión del 18/12/2026): el doble envío ya no ocurre (enviandoAhora), pero sólo el primer botón se marca ocupado; APD.ocupa se queda."
     },
     {
       "id": "P158",
@@ -575,7 +575,7 @@
       "bloquea": "no",
       "desde": "2026-10-19",
       "titulo": "Hallazgo del estándar: un rechazo del servidor con mensaje y sin errores por campo se muestra como «No se pudo enviar»",
-      "recomendacion": "Cuando la API rechaza algo que no es de un campo (por ejemplo, la sesión cambió o la solicitud ya cambió de estado), el estándar pinta el mensaje genérico y se pierde la razón. Solución provisional: APD.muestraRechazo. Propuesta: mostrar el mensaje del rechazo y, si trae, un enlace. Sigue igual en la 1.5.1."
+      "recomendacion": "Cuando la API rechaza algo que no es de un campo (por ejemplo, la sesión cambió o la solicitud ya cambió de estado), el estándar pinta el mensaje genérico y se pierde la razón. Solución provisional: APD.muestraRechazo. Propuesta: mostrar el mensaje del rechazo y, si trae, un enlace. Sigue igual en la 1.5.1. Estándar 1.8.0 (revisión del 18/12/2026): un rechazo sin campo se muestra con sus palabras si llega dentro de errores[]; un {mensaje} suelto o con enlace sigue cayendo en el mensaje genérico; APD.muestraRechazo se queda."
     },
     {
       "id": "P159",
@@ -688,7 +688,7 @@
       "bloquea": "no",
       "desde": "2026-10-20",
       "titulo": "Hallazgo del estándar: usa Roboto 600, un peso que la fuente no trae",
-      "recomendacion": "nucleo.css:204-216 y 341, estado.css:23 y tabla.css:27 piden font-weight 600; el estándar sólo incluye Roboto 400 y 700, y el navegador sintetiza o redondea (FC-2, auditoría del 20/10/2026). Propuesta: usar 700 o incluir el 600."
+      "recomendacion": "nucleo.css:204-216 y 341, estado.css:23 y tabla.css:27 piden font-weight 600; el estándar sólo incluye Roboto 400 y 700, y el navegador sintetiza o redondea (FC-2, auditoría del 20/10/2026). Propuesta: usar 700 o incluir el 600. Estándar 1.8.0 (revisión del 18/12/2026): ya incluye Roboto 500, pero --peso-semi (600) sigue en textos de Roboto y el navegador pinta 700."
     },
     {
       "id": "P175",
@@ -707,36 +707,12 @@
       "recomendacion": "nucleo.css:439-443 (FC-4, auditoría del 20/10/2026). No se ve, pero los eventos de transición siguen ocurriendo. Propuesta: transition: none."
     },
     {
-      "id": "P177",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-10-20",
-      "titulo": "Hallazgo del estándar: la barra de pasos pegajosa ocupa del 31 al 34 % del alto en teléfono horizontal y con zoom",
-      "recomendacion": "Módulo pasos (C-01, auditoría del 20/10/2026). Propuesta: que deje de ser pegajosa cuando su alto pase de un cuarto de la ventana, como se hizo con la barra de elegidas de «Grupos» (B4-01). «Grupos» paso a paso (24/10/2026) usa la barra de pasos sin .barra-fija (no queda pegada) y ya no tiene barra de elegidas."
-    },
-    {
       "id": "P178",
       "grupo": "estandar",
       "bloquea": "no",
       "desde": "2026-10-20",
       "titulo": "Hallazgo del estándar: en la bandeja, un .solo-lector absoluto se sale de .tabla-marco y desborda la página",
       "recomendacion": "Módulo tabla: 891 px de ancho en una ventana de 768 (C-02, auditoría del 20/10/2026). Propuesta: position: relative en .tabla-marco."
-    },
-    {
-      "id": "P179",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-10-20",
-      "titulo": "Hallazgo del estándar: recuperar o descartar el borrador deja el foco en <body>",
-      "recomendacion": "formkit.core.js:754 y 756 (RS-01 y B4-02, auditoría del 20/10/2026). Solución provisional: app/solicitud.js y app/cuenta.js llevan el foco al primer campo del paso. Propuesta: el núcleo mueve el foco al terminar."
-    },
-    {
-      "id": "P180",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-10-20",
-      "titulo": "Hallazgo del estándar: a 390 px la barra de pasos mide 141 px y scroll-padding-top reserva 112",
-      "recomendacion": "Módulo pasos (RS-02, auditoría del 20/10/2026): el campo enfocado puede quedar debajo de la barra. Propuesta: medir la barra y reservar su alto real."
     },
     {
       "id": "P181",
@@ -752,31 +728,7 @@
       "bloquea": "no",
       "desde": "2026-10-20",
       "titulo": "Hallazgo del estándar: ayudas a 13 px y bajadas a 14 px en teléfono",
-      "recomendacion": "tokens.css (B4-04, auditoría del 20/10/2026). Decisión de Liber del 20/10: pedirlo al estándar. Propuesta: mínimo 14 px para ayudas y 16 px para texto corrido."
-    },
-    {
-      "id": "P183",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-10-20",
-      "titulo": "Hallazgo del estándar: el módulo de revisión pinta los bloques abiertos y la plantilla dice «Abre cada bloque»",
-      "recomendacion": "revision.js:39 y plantillas/por-pasos.html:294 (FC-01, auditoría del 20/10/2026). Propuesta: ajustar el texto de la plantilla o el estado inicial."
-    },
-    {
-      "id": "P184",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-10-20",
-      "titulo": "Hallazgo del estándar: fechaHora sólo escribe la fecha larga y sin «a las»",
-      "recomendacion": "formkit.core.js (F-fecha, auditoría del 20/10/2026): el CHANGELOG promete «17 de octubre de 2026 a las 23:27» y Chromium escribe coma. Se atiende con el bloque 6 (fechas). Propuesta: armar la cadena con formatToParts."
-    },
-    {
-      "id": "P185",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-10-20",
-      "titulo": "Hallazgo del estándar: el mensaje envioLimite habla en primera persona del plural",
-      "recomendacion": "validaciones.config.js (F-envio, auditoría del 20/10/2026). El trato con la persona es de tú, sin «nosotros». Propuesta: redacción impersonal."
+      "recomendacion": "tokens.css (B4-04, auditoría del 20/10/2026). Decisión de Liber del 20/10: pedirlo al estándar. Propuesta: mínimo 14 px para ayudas y 16 px para texto corrido. Estándar 1.8.0 (revisión del 18/12/2026): las ayudas ya van a 14 px; las bajadas siguen a 14 px en teléfono."
     },
     {
       "id": "P186",
@@ -1778,6 +1730,42 @@
       "titulo": "La solicitud pedía el documento de la CURP, que ya está en la cuenta",
       "como": "Liber lo vio al crear su cuenta e iniciar poda (13/12/2026) y pidió revisar toda la plataforma para no pedir nada dos veces. La Ley Nacional para Eliminar Trámites Burocráticos (art. 65) dice que basta con los 18 caracteres de la CURP: se quitó el requisito de los cuatro cursos, de la revisión, del cotejo documental, de la corrección del mismo día y de la lectura automática (queda la de la constancia). La solicitud nueva propone los estudios de la anterior. Quedan para decidir (fichas del 13/12): copias impresas en la cita de cotejo documental e identificación y domicilio de poda en dictaminador. Falta quitar la CURP del Anexo 1 de los lineamientos.",
       "fecha": "2026-12-13"
+    },
+    {
+      "id": "P177",
+      "titulo": "Estándar: la barra de pasos pegajosa ocupaba del 31 al 34 % del alto en teléfono horizontal y con zoom (P177)",
+      "como": "Revisado el 18/12/2026 contra el código del Estándar de formularios 1.8.0 (commit 0deb341), que el proyecto usa desde el 13/12/2026 (bloque 122). Lo resolvió el estándar: pasos.css deja la barra sin fijar con max-height: 499px (teléfono acostado, zoom al 400 %). El proyecto conserva por decisión propia sus pantallas sin .barra-fija y el criterio de un cuarto del alto en app/apd.css.",
+      "fecha": "2026-12-18"
+    },
+    {
+      "id": "P179",
+      "titulo": "Estándar: recuperar o descartar el borrador dejaba el foco en <body> (P179)",
+      "como": "Revisado el 18/12/2026 contra el código del Estándar de formularios 1.8.0 (commit 0deb341), que el proyecto usa desde el 13/12/2026 (bloque 122). Lo resolvió el estándar: restauraBorrador y descarta llevan el foco al aviso del núcleo. El proyecto conserva su propio manejo del foco: en «Crea tu cuenta» oculta ese aviso (decisión de Liber del 15/12/2026, se leía dos veces) y el foco volvería a <body>; en la solicitud lleva el foco al primer campo del paso recuperado, que es más útil. Se actualizaron los comentarios de app/cuenta.js y app/solicitud.js.",
+      "fecha": "2026-12-18"
+    },
+    {
+      "id": "P180",
+      "titulo": "Estándar: a 390 px la barra de pasos medía 141 px y scroll-padding-top reservaba 112 (P180)",
+      "como": "Revisado el 18/12/2026 contra el código del Estándar de formularios 1.8.0 (commit 0deb341), que el proyecto usa desde el 13/12/2026 (bloque 122). Lo resolvió el estándar: pasos.js mide el alto real de la barra y lo pone en --alto-barra-fija-movil, que usa scroll-padding-top. Sin solución provisional que quitar.",
+      "fecha": "2026-12-18"
+    },
+    {
+      "id": "P183",
+      "titulo": "Estándar: el módulo de revisión pintaba los bloques abiertos y la plantilla decía «Abre cada bloque» (P183)",
+      "como": "Revisado el 18/12/2026 contra el código del Estándar de formularios 1.8.0 (commit 0deb341), que el proyecto usa desde el 13/12/2026 (bloque 122). Lo resolvió el estándar: la plantilla por pasos ya no trae ese texto. Sin solución provisional que quitar.",
+      "fecha": "2026-12-18"
+    },
+    {
+      "id": "P184",
+      "titulo": "Estándar: fechaHora sólo escribía la fecha larga y sin «a las» (P184)",
+      "como": "Revisado el 18/12/2026 contra el código del Estándar de formularios 1.8.0 (commit 0deb341), que el proyecto usa desde el 13/12/2026 (bloque 122). Lo resolvió el estándar: fechaHora arma la cadena con formatToParts y la plantilla «{fecha} a las {hora}». El proyecto conserva sus dos formas de escribir fechas (APD.fechaLarga y la corta, decisión de Liber del 20/10/2026); herramientas/formatos-fecha.mjs ya aceptaba «a las».",
+      "fecha": "2026-12-18"
+    },
+    {
+      "id": "P185",
+      "titulo": "Estándar: el mensaje envioLimite hablaba en primera persona del plural (P185)",
+      "como": "Revisado el 18/12/2026 contra el código del Estándar de formularios 1.8.0 (commit 0deb341), que el proyecto usa desde el 13/12/2026 (bloque 122). Lo resolvió el estándar: «Por ahora no se reciben más envíos desde este dispositivo…». El proyecto conserva su versión en usted en app/mensajes-usted.js.",
+      "fecha": "2026-12-18"
     }
   ],
   "aplicado_hasta": "2026-10-27T05:59:59.000Z"
