@@ -599,10 +599,9 @@
   let franjaEnEspera = false;
   const esperaFranja = () => { if (franja && !franja.hidden && !solicitudLista) { franja.hidden = true; franjaEnEspera = true; } };
   document.addEventListener('DOMContentLoaded', esperaFranja);
-  /* Falla del estándar, registrada como P179 (RS-01; auditoría 2026-10-20, también B4-02): al recuperar o descartar el
-     borrador, el núcleo (formkit.core.js, iniciaFranja) oculta la franja con el botón enfocado y el foco cae en <body>.
-     Mientras el estándar lo corrige, el foco va al primer campo del paso que queda a la vista (el recuperado, o el primero
-     al descartar); lo recuperado se anuncia una vez en la región de anuncios del estándar. */
+  /* Foco al recuperar o descartar el borrador (P179, resuelto en el estándar 1.8.0, que lo lleva a su aviso): aquí el
+     foco va al primer campo del paso que queda a la vista (el recuperado, o el primero al descartar), para seguir
+     llenando sin buscarlo; lo recuperado se anuncia una vez en la región de anuncios del estándar. */
   function alPrimerCampo() {
     const paso = (FormKit.pasos && FormKit.pasos.elementos && FormKit.pasos.elementos[FormKit.pasos.actual()]) || form;
     const campos = [...paso.querySelectorAll('input:not([type="hidden"]), select, textarea')].filter((c) => !c.disabled && c.checkVisibility());

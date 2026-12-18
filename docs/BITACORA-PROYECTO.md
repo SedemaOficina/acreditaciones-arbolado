@@ -3065,3 +3065,18 @@ Pedido de Liber (17/12/2026), después del bloque 4 de la barra lateral.
 - Recorrido del trámite (`recorrido.js`), paso 8 «Ponla en un grupo»: si el curso tiene un combinado con lugares, pide
   «Agregar personas» en ese grupo (el de semana más próxima) y «Hacerlo por mí» lo hace; si no, se arma uno como antes.
 - Mapa del trámite: regla nueva.
+
+## 2026-12-18 · Bloque 164 · Hallazgos del estándar revisados contra la 1.8.0 y propuesta para la 1.9.0
+
+- Liber pidió poner el proyecto al día con el estándar. Ya lo estaba: usa formularios 1.8.0 (`0deb341`, bloque 122), la
+  última versión; `construir-sitio` sobre el estándar de hoy (`1b080db`, sólo suma `barra-lateral/`) no cambia nada.
+- Los 29 hallazgos del grupo «Estándar de formularios» se revisaron contra el código de la 1.8.0 (casi todos se habían
+  visto por última vez en la 1.5.1). Ya resueltos y pasados a «Resueltos»: P177, P179, P180, P183, P184 y P185. Resueltos
+  en parte, con nota en su pendiente: P152 (ya la tenía), P154, P157, P158, P174 y P182. Siguen abiertos 15 y quedan 2
+  propuestas de pieza nueva (P191, P192).
+- Ningún rodeo se quita: el de P179 (foco al primer campo en `app/cuenta.js` y `app/solicitud.js`) sigue haciendo falta
+  porque «Crea tu cuenta» oculta el aviso del núcleo (15/12) y la solicitud prefiere el primer campo; sólo se corrigieron
+  sus comentarios. P177/P180 y P184 tienen criterios propios del proyecto (sin `.barra-fija`, dos formas de fecha).
+- Liber eligió en ficha «Cerrar los 6 y empezar la 1.9.0»: la propuesta queda en `docs/PROPUESTA-ESTANDAR-1.9.0.md`
+  (bloques A, B y C); el bloque A se hace en `estandares-sia`.
+- Sin cambio de pantalla ni de versión de prueba. Mapa del trámite, correos, DECISIONES y lineamientos sin cambios.
