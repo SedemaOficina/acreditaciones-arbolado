@@ -1,6 +1,6 @@
 {
   "formulario": "material.html",
-  "generado": "2026-10-19T06:02:08.229Z",
+  "generado": "2026-12-19T15:34:19.177Z",
   "campos": {
     "modo": {
       "etiqueta": "modo",
@@ -166,8 +166,7 @@
       "atributos": {
         "max": "1",
         "extensiones": "pdf",
-        "mb": "30",
-        "totalMb": "30"
+        "mb": "30"
       },
       "autocomplete": "off",
       "si": {

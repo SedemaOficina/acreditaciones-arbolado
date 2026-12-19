@@ -25,6 +25,8 @@
     'numero-acreditacion': {
       descripcion: 'Número de acreditación: PD o DT, el año y el consecutivo, separados por guiones',
       inputmode: 'text', autocomplete: 'off',
+      // Lo pegado llega sin espacios a los lados (desde la 1.9.0, P152: limpiaPegado de cada formato; antes, rodeo de apd.js)
+      limpiaPegado: (t) => String(t ?? '').trim(),
       normaliza: (v) => {
         const t = String(v ?? '').toUpperCase().replace(/[\s\-–—_.]/g, '');
         const m = t.match(/^(PD|DT)(\d{4})([A-Z0-9]+)$/);

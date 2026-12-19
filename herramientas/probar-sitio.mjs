@@ -2836,11 +2836,12 @@ async function romper(navegador) {
   await pg.waitForTimeout(200);
   const foco = await pg.evaluate(() => ({ tag: document.activeElement.tagName, clase: document.activeElement.className, dentro: Boolean(document.activeElement.closest('[data-campo="doc_poda_nueva_comprobante_domicilio"]')) }));
   comprueba(foco.tag !== 'BODY' && /arch-quitar/.test(foco.clase) && foco.dentro, t(`F1 13: después de cargar, el foco queda en «Quitar» del archivo (${foco.tag}.${foco.clase})`));
-  // 8 · un PDF con contraseña se rechaza al cargarlo, con su mensaje de tú
+  // 8 · un PDF con contraseña se rechaza al cargarlo, con su mensaje de tú (desde la 1.9.0 lo rechaza el estándar, P153:
+  // queda en la lista del campo como archivo con error, con su motivo y «Quitar»; nunca como listo)
   await pg.setInputFiles('[data-campo="doc_poda_nueva_identificacion_oficial"] [data-archivos] > input[type="file"]', PDF_PROTEGIDO);
-  const rechazado = await pg.waitForSelector('[data-campo="doc_poda_nueva_identificacion_oficial"] [data-rechazos] .arch-rechazo', { timeout: 5000 }).then(() => true, () => false);
-  const motivo = rechazado ? await pg.textContent('[data-campo="doc_poda_nueva_identificacion_oficial"] [data-rechazos]') : '';
-  comprueba(rechazado && /contraseña/.test(motivo) && /Guárdalo/.test(motivo) && await pg.locator('[data-campo="doc_poda_nueva_identificacion_oficial"] .lista-arch li').count() === 0,
+  const rechazado = await pg.waitForSelector('[data-campo="doc_poda_nueva_identificacion_oficial"] .lista-arch li[data-estado="error"]', { timeout: 5000 }).then(() => true, () => false);
+  const motivo = rechazado ? await pg.textContent('[data-campo="doc_poda_nueva_identificacion_oficial"] .lista-arch li[data-estado="error"]') : '';
+  comprueba(rechazado && /contraseña/.test(motivo) && /Guárdalo/.test(motivo) && await pg.locator('[data-campo="doc_poda_nueva_identificacion_oficial"] .lista-arch li[data-estado="listo"]').count() === 0,
     t(`F1 8: un PDF con contraseña se rechaza al cargarlo («${motivo.trim()}»)`));
   // F1 7 y F4 M6 · el borrador guarda el documento aparte, el menú lo cuenta como borrador y «Empezar de nuevo» lo borra
   const folioB = `borrador:${libre.id}:nueva`;
@@ -4741,7 +4742,7 @@ async function estandarAlDia() {
   const leer = (r) => readFileSync(join(raiz, r), 'utf8');
   const paginas = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html'));
   const app = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js')).map((f) => leer(`sitio/app/${f}`)).join('\n');
-  comprueba(/versión 1\.8\.0 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.8.0 (bloque 8, 13/12/2026)'));
+  comprueba(/versión 1\.9\.1 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.9.1 (bloque 165, 19/12/2026)'));
   // P130: el <img> del logotipo dice el tamaño real del archivo (477 × 96), en todas las páginas
   const png = readFileSync(join(raiz, 'sitio/formkit/imagenes/logotipo-sedema.png'));
   const [ancho, alto] = [png.readUInt32BE(16), png.readUInt32BE(20)];
@@ -4857,7 +4858,14 @@ async function estandarPantallas(navegador, ancho, alto, sufijo) {
     const r = await pg.evaluate(() => [...document.querySelectorAll('.linea-datos')].filter((e) => e.offsetParent !== null).map((e) => {
       const items = [...e.querySelectorAll('.linea-datos-item')];
       const tops = new Set(items.map((i) => Math.round(i.getBoundingClientRect().top)));
-      const partidos = items.filter((i) => new Set([...i.getClientRects()].map((x) => Math.round(x.top))).size > 1 || getComputedStyle(i).whiteSpace !== 'nowrap').length;
+      // Desde la 1.9.0 (P187) cada dato es inline-block: pasa entero al renglón siguiente y sólo se parte por dentro el que
+      // no cabe ni en un renglón completo. Partido = ocupa más de un renglón aunque entero cabría en la línea.
+      const partidos = items.filter((i) => {
+        const alto = i.getBoundingClientRect().height, renglon = parseFloat(getComputedStyle(i).lineHeight) || 20;
+        if (alto <= renglon * 1.5) return false;
+        const antes = i.style.whiteSpace; i.style.whiteSpace = 'nowrap'; const entero = i.getBoundingClientRect().width; i.style.whiteSpace = antes;
+        return entero <= e.clientWidth;
+      }).length;
       const r = document.createRange(); r.selectNodeContents(e);
       const necesita = items.reduce((s, i) => s + i.getBoundingClientRect().width, 0) + (items.length - 1) * 12;
       return { items: items.length, renglones: tops.size, partidos, cabe: necesita <= e.getBoundingClientRect().width, texto: e.textContent.trim().slice(0, 60) };
@@ -9376,8 +9384,9 @@ async function ajustesEquipo(navegador) {
     comprueba(/Elígela de la lista o, si no aparece, escríbela como viene en tu título o cédula: la Secretaría la revisa\./.test(ayuda), t(`la ayuda de «¿Qué carrera estudiaste?» dice que se puede escribir completa y que la Secretaría la revisa («${ayuda.trim()}»)`));
     await page.click('#carrera');
     await page.keyboard.type(CARRERA);
-    const renglon = await page.waitForSelector('[data-campo="carrera"] .combo-lista:not([hidden]) .combo-vacio').then((n) => n.textContent(), () => '');
-    comprueba(renglon === 'No está en la lista: puedes dejarla así. Escríbela completa, como aparece en tu título o cédula; la Secretaría la revisa.',
+    // Desde la 1.9.0 (P225) el combo libre ofrece al final «Usar «…»», con el texto de la página
+    const renglon = await page.waitForSelector('[data-campo="carrera"] .combo-lista:not([hidden]) .combo-usar').then((n) => n.textContent(), () => '');
+    comprueba(renglon === `Usar «${CARRERA}» (no está en la lista; la Secretaría la revisa)`,
       t(`el combo, con una carrera que no está en la lista, dice que puede dejarla así y que la Secretaría la revisa («${renglon}»)`));
     await captura(page, 'ajustes-carrera-escrita-telefono');
     await page.keyboard.press('Escape');

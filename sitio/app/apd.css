@@ -251,11 +251,7 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
    respuestas cortas en línea (.opciones-lista.opciones-en-linea) son del estándar desde la 1.1.0; aquí, los anchos. */
 /* .titulo-primero («Tus datos» de «Crea tu cuenta») ya no hace falta: la cuenta va por pasos, cada uno con su título (24/10/2026) */
 .control-medio { max-width: var(--ancho-acuse); } /* en el envoltorio .select, para que la flecha quede dentro (auditoría 2026-10-17) */
-/* Falla del estándar, registrada como P173 (FC-1; auditoría 2026-10-20, A6-01): el estándar no da color al marcador de
-   posición y queda el del navegador, a 4.41:1 sobre el fondo de solo lectura y 4.23:1 sobre el de error. --gris-cl da
-   5.14:1 sobre blanco, 4.91:1 sobre --solo-lectura-bg y 4.71:1 sobre --error-bg; opacity 1, porque algún navegador lo
-   aclara. */
-.control::placeholder { color: var(--gris-cl); opacity: 1; }
+/* Marcador de posición con contraste (P173): desde la 1.9.0 lo hace el estándar. */
 .tarjeta-angosta { max-width: var(--ancho-dialogo); margin-inline: auto; }
 /* Dato que se muestra a la persona pero aún no está confirmado (concepto, monto y referencia de pago) */
 .datos-por-confirmar { display: block; }
@@ -310,10 +306,8 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 }
 .resumen-filtro { color: var(--gris); font-size: var(--t-sm); margin-block: 0 var(--e-2); }
 .tabla-bandeja { font-size: var(--t-sm); }
-/* Una tabla más ancha que su marco se desplaza dentro de él, pero un texto sólo para el lector (posición absoluta) dentro
-   de una celda se medía contra la página y la ensanchaba: a 1024 px, «Solicitudes por revisar» medía 1045 px (17/12/2026).
-   Con el marco como referencia, ese texto se queda dentro y se recorta con la tabla. */
-.tabla-marco { position: relative; }
+/* El marco de la tabla como referencia del texto sólo para el lector (a 1024 px «Solicitudes por revisar» medía 1045 px,
+   17/12/2026): desde la 1.9.0 lo hace el estándar (P178, módulo «tabla»). */
 .tabla-bandeja tr[hidden] { display: none; }
 /* Una columna que todavía no aplica (revelado progresivo, 11/12/2026: «Avance» en «Aplicar el examen»): el display de
    .tabla td del estándar le gana al [hidden] del núcleo, con la misma especificidad. */
@@ -321,11 +315,9 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 /* Una opción que no aplica se oculta (revelado progresivo, 11/12/2026): el display:flex de .opcion-fila del estándar le gana al
    [hidden] del núcleo. Lo mismo para la lista de un campo que se queda sin opciones. */
 .opcion-fila[hidden], .opcion[hidden], .select[hidden] { display: none; }
-/* Espera de 10 días o más (decisión 3 a de Liber, auditoría 2026-10-20, C6-04): la etiqueta de «te toca actuar» del
-   estándar (estado-atencion, con su icono de alerta) en rojo, con el texto «N días · atrasada»; no la de «cerrado sin
-   éxito», que es de rechazadas y canceladas. El estándar no trae un tono rojo para «atender»: es una variante del
-   proyecto por decisión del dueño, en un atributo y con los tokens del error (8.37:1, par C49). */
-.estado-atencion[data-plazo="atrasada"] { background: var(--error-bg); border-color: var(--error); color: var(--error-txt); }
+/* Espera de 10 días o más (decisión 3 a de Liber, auditoría 2026-10-20, C6-04): «te toca actuar» atrasada, en rojo con el
+   texto «N días · atrasada». Desde la 1.9.0 es pieza del estándar (P191, data-plazo="atrasada" del módulo «estado», también
+   con colores forzados). */
 /* Folios, botones y fechas de las tablas del personal no se parten, y la etiqueta de estado se parte en teléfono y va en
    un renglón en computadora: desde la 1.4.2 y la 1.5.0 lo hace el estándar (P126 y P145, módulos «estado» y «tabla»). */
 .senales { display: flex; flex-wrap: wrap; gap: var(--e-1); }
@@ -711,11 +703,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 /* Nombre calculado del grupo y, debajo, su folio en chico (APD.grupoTitulo): el folio no cambia */
 .grupo-titulo { display: inline-grid; gap: var(--b-2); min-width: 0; }
 .grupo-nombre { overflow-wrap: anywhere; }
-/* Falla del estándar, registrada como P187 (B4-06; auditoría 2026-10-20): .linea-datos-item lleva white-space: nowrap y,
-   con el espaciado de texto de WCAG 1.4.12 a 320 px, un dato más ancho que toda su línea desborda la página (revisar,
-   cotejo y grupos, de 21 a 55 px). Sólo ese dato se parte (app/apd.js lo marca con [data-ancho]); los demás siguen
-   enteros y pasan completos al renglón siguiente (P134). */
-.linea-datos-item[data-ancho] { white-space: normal; overflow-wrap: anywhere; }
+/* Línea de datos sin desborde con el espaciado de WCAG 1.4.12 (P187, B4-06): desde la 1.9.0 lo hace el estándar. */
 .grupo-folio { font-size: var(--t-xs); font-weight: var(--peso-normal); color: var(--gris); letter-spacing: 0; }
 /* La línea de datos (.linea-datos del estándar) bajo el nombre del grupo, en Asistencia */
 .grupo-bajada-datos { margin-block-start: var(--e-1); }
@@ -912,7 +900,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
    C6-01; relacionado con P35). La opción Sí/No de «Asistencia» ya es del estándar y trae el suyo. */
 @media (forced-colors: active) {
   .arm-semana-elegir[aria-pressed="true"], .arm-dia-curso[aria-pressed="true"], .plan-persona:has(.casilla-input:checked) { outline: var(--b-3) solid Highlight; outline-offset: calc(var(--b-1) * -1); }
-  .estado-atencion[data-plazo="atrasada"] { border-width: var(--b-2); }
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

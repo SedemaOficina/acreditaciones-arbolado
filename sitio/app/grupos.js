@@ -913,7 +913,8 @@
     // Salir a mitad pierde lo elegido: el navegador lo advierte mientras haya algo sin guardar (auditoría 2026-10-19, B5-02)
     window.addEventListener('beforeunload', (e) => { if (sinGuardar) { e.preventDefault(); e.returnValue = ''; } });
     const botones = $$('[data-armar]');
-    // Mientras guarda, ninguno de los dos botones vuelve a guardar: el estándar sólo bloquea el primero (P157, F3 M6)
+    // Cada botón dice qué acción guarda. Mientras guarda, ninguno vuelve a guardar: desde la 1.9.0 el estándar ocupa los dos
+    // (P157, F3 M6); esta guarda en captura queda porque aquí además se elige la acción antes de enviar
     for (const b of botones) b.addEventListener('click', (e) => { if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); e.stopImmediatePropagation(); return; } accion = b.dataset.armar; }, true);
     const avisoFalta = $('[data-falta]');
     const inst = FormKit.iniciar(form, {
