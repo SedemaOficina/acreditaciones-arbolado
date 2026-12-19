@@ -4876,8 +4876,9 @@ async function estandarPantallas(navegador, ancho, alto, sufijo) {
   };
   const porRevisar = datos.solicitud.find((s) => s.estado === 'enviada');
   await pg.goto(BASE + `revisar.html?folio=${porRevisar.folio}`);
-  // Desde 1024 px la línea de la cabeza es la corta de la franja de contexto (escritorio, parte A, 25/10/2026)
-  await pg.waitForSelector('[data-cabeza] .linea-datos:visible');
+  // Desde 1024 px la línea de la cabeza es la corta de la franja de contexto (escritorio, parte A, 25/10/2026); desde 1280 px
+  // va debajo de la persona, en la columna de los pasos (sin franja, 19/12/2026)
+  await pg.waitForSelector('[data-cabeza] .linea-datos:visible, .persona-lateral-caso .linea-datos:visible');
   await lineas('la revisión documental');
   // P135: motivos frecuentes completos (un renglón cada uno, sin encogerse) y al pasar el cursor sólo cambia el borde
   const doc = await pg.$eval('[data-doc]:not([hidden]) input[value="con_observacion"]', (i) => i.name);
@@ -9730,13 +9731,17 @@ async function escritorioA(navegador) {
     const vis = (e) => e && e.checkVisibility() && e.getBoundingClientRect().width > 0;
     const paso = document.querySelector('#formulario section[data-paso]:not([hidden])');
     const boton = paso && [...paso.querySelectorAll('.acciones .btn-primario, .acciones .btn-peligro-contorno')].find(vis);
-    const franja = document.querySelector('[data-franja]');
+    // Desde 1280 px, con los pasos a la vista, no hay franja (19/12/2026): el contexto (persona, solicitud y folio) va en la
+    // columna de los pasos, arriba
+    const franjaArriba = document.querySelector('[data-franja]');
+    const sinFranja = !vis(franjaArriba);
+    const franja = sinFranja ? document.querySelector('.persona-lateral') : franjaArriba;
     const rf = franja.getBoundingClientRect();
     const bandas = [...document.querySelectorAll('body *')].filter((e) => vis(e) && /sticky|fixed/.test(getComputedStyle(e).position) && e.getBoundingClientRect().width > innerWidth / 2);
     const visor = document.querySelector('[data-visor]');
     return {
       paso: paso ? paso.dataset.titulo : '', boton: boton ? Math.round(boton.getBoundingClientRect().bottom) : null, botonTexto: boton ? boton.textContent.trim() : '',
-      franja: { arriba: Math.round(rf.top), abajo: Math.round(rf.bottom), alto: Math.round(rf.height), texto: franja.textContent.replace(/\s+/g, ' ') },
+      franja: { arriba: Math.round(rf.top), abajo: Math.round(rf.bottom), alto: Math.round(rf.height), texto: franja.textContent.replace(/\s+/g, ' '), sinFranja },
       fijo: Math.round(bandas.reduce((s, e) => s + e.getBoundingClientRect().height, 0)), alto: innerHeight,
       desborde: document.documentElement.scrollWidth > innerWidth + 1,
       visor: visor && visor.open ? Math.round(visor.getBoundingClientRect().top) : null,
@@ -9794,7 +9799,7 @@ async function escritorioA(navegador) {
       for (let i = 0; i < 12; i++) {
         const m = await mide(pg);
         const exento = m.paso === 'Perfil' && s.perfil_academico === 'por_clasificar';
-        const enVista = m.franja.arriba >= 0 && m.franja.abajo <= alto && m.franja.alto <= 80 && m.franja.texto.includes(persona) && m.franja.texto.includes(s.folio);
+        const enVista = m.franja.arriba >= 0 && m.franja.abajo <= alto && (m.franja.sinFranja || m.franja.alto <= 80) && m.franja.texto.includes(persona) && m.franja.texto.includes(s.folio);
         // En «Resultado» la lista de cada documento va en la tarjeta: con muchos documentos el botón puede quedar abajo
         const botonVisto = m.boton !== null && (m.boton <= alto || m.paso === 'Resultado');
         if (!enVista || (!botonVisto && !exento) || m.fijo > alto * 0.25 || m.desborde) fuera.push(`${m.paso}: ${JSON.stringify({ franja: m.franja.abajo, boton: m.boton, fijo: m.fijo, desborde: m.desborde })}`);
@@ -9803,7 +9808,7 @@ async function escritorioA(navegador) {
           if (pregunta > alto) fuera.push(`Perfil: la pregunta empieza en ${pregunta}`);
         }
         // Visor debajo de la franja (E4) y con el documento del paso
-        if (m.visor !== null && m.visor < m.franja.abajo) fuera.push(`${m.paso}: el visor (${m.visor}) bajo la franja (${m.franja.abajo})`);
+        if (!m.franja.sinFranja && m.visor !== null && m.visor < m.franja.abajo) fuera.push(`${m.paso}: el visor (${m.visor}) bajo la franja (${m.franja.abajo})`);
         // «Así queda la revisión»: sólo en la tarjeta de «Resultado» (Liber, 14/12/2026); en «Fecha de la cita» ya no se repite (15/12/2026)
         if (m.paso === 'Fecha de la cita' && (m.lateral || await pg.getByText('Así queda la revisión', { exact: true }).first().isVisible())) fuera.push(`${m.paso}: repite «Así queda la revisión»`);
         if (m.paso === 'Resultado' && (m.lateral || !(await pg.locator(`${pasoVisible} [data-resumen-lista] li`).first().isVisible()))) fuera.push('Resultado: la lista no está en la tarjeta del paso');

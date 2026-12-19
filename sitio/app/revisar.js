@@ -227,10 +227,13 @@
       ].filter(Boolean));
       conFoto.firstElementChild.after(quien);
       // Desde 1280 px la persona va arriba de los pasos (pedido de Liber del 14/12/2026)
-      P.personaLateral(conFoto.firstElementChild, quien);
+      const lado = P.personaLateral(conFoto.firstElementChild, quien);
       const panel = el('div', { class: 'franja-datos-panel' });
       const datosPersona = el('details', { class: 'plegable franja-datos' }, [el('summary', { class: 'plegable-titulo', texto: 'Datos de la persona' }), panel]);
-      $('[data-cabeza]').append(ultima ? el('p', { class: 'franja-etiqueta' }, [APD.estado('Última oportunidad', 'atencion')]) : '', datosPersona);
+      const etiquetaUltima = ultima ? el('p', { class: 'franja-etiqueta' }, [APD.estado('Última oportunidad', 'atencion')]) : null;
+      $('[data-cabeza]').append(etiquetaUltima || '', datosPersona);
+      // Desde 1280 px, sin franja: la solicitud y «Datos de la persona» van debajo de la persona (pedido de Liber del 19/12/2026)
+      P.franjaEnColumna(lado, [$('.revision-cabeza > div'), etiquetaUltima, datosPersona]);
       // El aviso de la última oportunidad se ve desde el inicio (ajustes del equipo, 25/10/2026): va arriba de la decisión, con
       // las revisiones anteriores
       const avisos = $('[data-avisos-escritorio]');

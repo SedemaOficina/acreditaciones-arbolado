@@ -180,7 +180,10 @@
       const dia = (V && V.isoDeDma && V.isoDeDma(f.value)) || f.value;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) { caja.hidden = true; return; }
       const n = cargaCitas(datos, dia, h.value);
-      caja.textContent = `Ese día ya hay ${n.dia === 1 ? '1 cita' : `${n.dia} citas`}${h.value ? `; ${n.hora} a las ${h.value}` : ''}.`;
+      // «Ese día ya hay 0 citas» confundía (Liber, 19/12/2026): sin citas se dice así, y la hora sólo si se eligió
+      const cuantas = (k) => (k === 1 ? '1 cita' : `${k} citas`);
+      caja.textContent = n.dia === 0 ? 'Ese día todavía no hay citas.'
+        : `Ese día hay ${cuantas(n.dia)}${h.value ? `; a las ${h.value}, ${n.hora === 0 ? 'ninguna' : cuantas(n.hora)}` : ''}.`;
       caja.hidden = false;
     };
     f.addEventListener('input', pinta);
@@ -950,6 +953,28 @@
     return lado;
   }
 
+  /* Sin franja arriba mientras se ven los pasos (pedido de Liber del 19/12/2026, «Revisar una solicitud» y «Cita de
+     cotejo»): desde 1280 px, con la barra de pasos a la vista, la solicitud (tipo, folio y vuelta o cita), la etiqueta de
+     la última oportunidad y «Datos de la persona» pasan a la columna de los pasos, debajo de la persona, y la franja no se
+     muestra (app/apd.css). El estado no se lleva: mientras se revisa siempre dice lo mismo; al registrar, la barra se
+     oculta, todo regresa a la franja y ella muestra el estado nuevo. */
+  function franjaEnColumna(lado, nodos) {
+    const barra = document.querySelector('[data-con-formulario]');
+    if (!lado || !barra) return;
+    const lista = nodos.filter(Boolean);
+    const marcas = lista.map((n) => { const m = document.createComment(' lugar en la franja '); n.before(m); return m; });
+    const caja = el('div', { class: 'persona-lateral-caso' });
+    lado.append(caja);
+    const mq = global.matchMedia('(min-width: 1280px)');
+    const acomoda = () => {
+      const enColumna = mq.matches && !barra.hidden;
+      lista.forEach((n, i) => { if (enColumna) { if (n.parentNode !== caja) caja.append(n); } else if (marcas[i].nextSibling !== n) marcas[i].after(n); });
+    };
+    mq.addEventListener('change', acomoda);
+    new MutationObserver(acomoda).observe(barra, { attributes: true, attributeFilter: ['hidden'] });
+    acomoda();
+  }
+
   /* Concentrado de asistencia del grupo (pedido de Liber, 2026-10-18): una fila por persona y una columna por día, con
      los días asistidos y si conserva el derecho a examen. La captura sigue siendo por día («Asistencia»); esto es la
      vista de conjunto, en la ficha del grupo (en curso o concluido). El último día es el del examen:
@@ -1025,5 +1050,5 @@
     delDia, motivoDiaCita, vigilaDiaCita,
     iconoMenu, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
-    retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral };
+    retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral, franjaEnColumna };
 }(window));

@@ -311,7 +311,7 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
     await pg.evaluate((v) => { const f = document.getElementById('cita_fecha'); f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); }, dia.split('-').reverse().join('/'));
     // Los campos de la cita se muestran al validar; aquí se llenan directo para leer la carga
     await pg.evaluate(() => { const h = document.getElementById('cita_hora'); h.value = '09:30'; h.dispatchEvent(new Event('change', { bubbles: true })); });
-    comprueba((await texto('[data-carga-cita]')).includes(`Ese día ya hay ${nDia} citas`), t(`revisar: al fijar la cita se ve que ese día ya hay ${nDia}`));
+    comprueba((await texto('[data-carga-cita]')).includes(`Ese día hay ${nDia} citas`), t(`revisar: al fijar la cita se ve que ese día ya hay ${nDia}`));
 
   });
 

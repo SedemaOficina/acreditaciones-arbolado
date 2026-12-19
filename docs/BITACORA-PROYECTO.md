@@ -3103,3 +3103,23 @@ Pedido de Liber (17/12/2026), después del bloque 4 de la barra lateral.
 - Cambio de pantalla: Roboto semi negrita en 600 (antes se pintaba en 700), bajadas a 16 px y el combo de la carrera.
   Capturas antes y después en `/mnt/project-files/estandar-1.9.0/capturas/`. Mapa del trámite, correos y lineamientos
   sin cambios.
+
+## 2026-12-19 · Bloque 166 · Revisar y Cotejo sin franja arriba; «¿Qué debe corregir?»
+
+Pedido de Liber (19/12/2026, fichas y capturas): la franja de arriba repetía lo que ya está en el menú (el regreso) o lo
+que siempre dice lo mismo mientras se revisa (el estado); y la ayuda de la observación no se entendía.
+
+- `app/personal.js`: `franjaEnColumna(lado, nodos)`. Desde 1280 px y con la barra de pasos a la vista, mueve a la columna
+  de los pasos (`.persona-lateral-caso`, debajo de la persona) la cabeza de la solicitud, la etiqueta de la última
+  oportunidad y «Datos de la persona»; al ocultarse la barra (al registrar) o debajo de 1280 px, los regresa a la franja.
+- `app/revisar.js` y `app/cotejo.js`: lo llaman con `personaLateral`.
+- `app/apd.css`: con la barra a la vista, desde 1280 px la franja no se muestra, `--alto-franja` vale 0 y la rejilla queda
+  sin su renglón; estilos de `.persona-lateral-caso` (centrado, datos con la etiqueta arriba, plegable en la columna).
+  Motivos frecuentes de 32 px desde 1024 px con mouse (`hover: hover`).
+- `herramientas/construir-sitio.mjs`: «¿Qué debe corregir?» y ayuda con ejemplo por documento (`EJEMPLO_OBSERVACION`).
+- Fecha de la cita (Revisar y cotejo): pendiente P228 en amarillo junto a la regla de días y plazo; sin la línea de la
+  sede; `pintaCargaCitas` dice «Ese día todavía no hay citas» o «Ese día hay N citas; a las HH:MM, ninguna|N».
+  Explicado a Liber que hoy no hay cupo por horario (P69 abierto); ficha de cómo controlarlo.
+- Pruebas: escritorio A toma como contexto la columna de la persona cuando no hay franja; motivos más bajos con
+  `.chips-fijos > .chip` (no repite la regla del estándar, sólo cambia la altura en computadora).
+- Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla).
