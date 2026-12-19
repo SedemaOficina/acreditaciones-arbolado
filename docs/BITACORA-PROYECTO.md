@@ -3085,9 +3085,9 @@ Pedido de Liber (17/12/2026), después del bloque 4 de la barra lateral.
 
 - Liber dijo «si» a seguir con el bloque C de la propuesta y unir el PR #3 de `estandares-sia`. El estándar quedó en la
   1.9.0 (bloques A, B y C, `9ba2254`) y, al adoptarla aquí, salieron dos fallas que se corrigieron en la 1.9.1 (PR #4,
-  `f8bc895`): el servidor aplicaba otro total que el navegador a un campo de un archivo (P154) y «Atrás» tras descartar
+  `2b74058`): el servidor aplicaba otro total que el navegador a un campo de un archivo (P154) y «Atrás» tras descartar
   el borrador después de recargar no cambiaba nada (P221, la prueba B6-03 lo detectó).
-- `sitio/formkit/` es la copia de la 1.9.1; GitHub la construye con el commit `f8bc895` (LEEME y `pruebas.yml`).
+- `sitio/formkit/` es la copia de la 1.9.1; GitHub la construye con el commit `2b74058` (LEEME y `pruebas.yml`).
 - Rodeos quitados: el pegado de CURP, RFC, folio fiscal y fecha (`app/apd.js`; el autocompletado de la fecha se queda),
   el PDF con contraseña al cargar (el envío simulado lo sigue repitiendo), `APD.formatoEnCombos`, el ResizeObserver de la
   línea de datos y su regla, el silencio del visor en `revisar.js` y `cotejo.js`, el anuncio único de «Borrador guardado»

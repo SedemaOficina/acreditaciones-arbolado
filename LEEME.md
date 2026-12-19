@@ -70,12 +70,12 @@ paso que falle. Los resultados de la última corrida de cada prueba están en la
 
 Requiere un clon de `SedemaOficina/estandares-sia` junto a este repositorio (el Estándar de formularios del SIA 1.9.1
 vive en su carpeta `formularios/`) y `npm install` (Playwright para las pruebas). La 1.9.1 no tiene etiqueta: se usa su
-commit `f8bc895`, el mismo que usa GitHub; con otra versión del estándar el sitio saldría distinto. `construir-sitio` anota la versión en `sitio/formkit/LEEME.md`. Playwright necesita su navegador:
+commit `2b74058`, el mismo que usa GitHub; con otra versión del estándar el sitio saldría distinto. `construir-sitio` anota la versión en `sitio/formkit/LEEME.md`. Playwright necesita su navegador:
 `npx playwright install chromium`, o `CHROMIUM=<ruta a un Chromium>` en cada prueba. `npm run textos` requiere Python
 con `openpyxl`.
 
 ```sh
-git clone https://github.com/SedemaOficina/estandares-sia ../estandares-sia && git -C ../estandares-sia checkout f8bc895
+git clone https://github.com/SedemaOficina/estandares-sia ../estandares-sia && git -C ../estandares-sia checkout 2b74058
 npm run construir-sitio -- ../estandares-sia/formularios   # copia el estándar, la versión, los ficticios y genera los documentos
 npm run probar-esquemas -- ../estandares-sia/formularios   # esquemas del servidor y su validación con validar.mjs
 AXE=../estandares-sia/formularios/vendor/axe-core/axe.min.js npm run probar-sitio   # sirve sitio/ en el puerto 8765 mientras dura (herramientas/con-servidor.sh); teléfono y escritorio, consola, accesibilidad, capturas
