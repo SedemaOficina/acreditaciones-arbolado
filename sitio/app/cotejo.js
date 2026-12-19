@@ -176,10 +176,12 @@
       ].filter(Boolean));
       conFoto.firstElementChild.after(quien);
       // Desde 1280 px la persona va arriba de los pasos (pedido de Liber del 14/12/2026)
-      P.personaLateral(conFoto.firstElementChild, quien);
+      const lado = P.personaLateral(conFoto.firstElementChild, quien);
       const panel = el('div', { class: 'franja-datos-panel' });
       const datosPersona = el('details', { class: 'plegable franja-datos' }, [el('summary', { class: 'plegable-titulo', texto: 'Datos de la persona' }), panel]);
       $('[data-cabeza]').append(datosPersona);
+      // Desde 1280 px, sin franja: la solicitud y «Datos de la persona» van debajo de la persona (pedido de Liber del 19/12/2026)
+      P.franjaEnColumna(lado, [$('.revision-cabeza > div'), datosPersona]);
       P.acomodaEscritorio('(min-width: 1024px)', [[$('[data-retoma]'), $('[data-avisos-escritorio]')], [$('[data-antecedente]'), $('[data-avisos-escritorio]')]]);
       P.acomodaEscritorio('(min-width: 1024px)', [[ficha, panel]]);
       datosPersona.addEventListener('keydown', (e) => { if (e.key === 'Escape' && datosPersona.open) { datosPersona.open = false; $('summary', datosPersona).focus(); } });

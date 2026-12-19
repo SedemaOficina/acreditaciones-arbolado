@@ -192,6 +192,14 @@ writeFileSync(ruta, html.slice(0, a + inicio.length) + '\n' + bloques.join('\n')
 // catálogo. Se revisa sólo si la solicitud lo tiene cargado y no se rechaza por perfil: lo dice revisar_<requisito>,
 // que calculan la página y el servidor (una sola condición por campo, P38).
 // Motivos frecuentes de observación (decisión 2026-10-16; la Dirección puede ajustarlos).
+// Ejemplo de observación por documento, para la ayuda de «¿Qué debe corregir?» (pedido de Liber del 19/12/2026)
+const EJEMPLO_OBSERVACION = {
+  identificacion_oficial: 'Está vencido. Sube una identificación vigente.',
+  comprobante_domicilio: 'No se lee completo. Sube una foto donde se vea todo el recibo.',
+  constancia_situacion_fiscal: 'Está vencido. Descarga tu constancia del mes en curso.',
+  comprobante_estudios: 'Falta una página. Sube el documento completo, por los dos lados.'
+};
+const EJEMPLO_OBSERVACION_GENERAL = 'Falta una página. Sube el documento completo.';
 const MOTIVOS = ['No se lee completo', 'Está vencido', 'No corresponde al requisito', 'Falta una página', 'No coincide con el nombre de la cuenta'];
 const enLinea = [...new Map(datos.requisito_curso
   .filter((rc) => requisito[rc.requisito].forma === 'documento' && requisito[rc.requisito].momento === 'en_linea')
@@ -252,8 +260,8 @@ const revisionDocs = enLinea.map((r) => {
             </div>
           </fieldset>
           <div class="campo" data-campo="observacion_${k}" data-requerido data-si="decision_${k}=con_observacion" data-chips-fijos="${MOTIVOS.map(esc).join('|')}" data-chips-etiqueta="${esc(r.nombre)}" data-uso="Decirle a la persona qué debe corregir de «${esc(r.nombre)}»; se le muestra tal cual (apd.documento.observacion).">
-            <label class="etiqueta" for="observacion_${k}">¿Qué problema tiene? Lo que le diremos a la persona</label>
-            <p class="ayuda" id="ay-observacion_${k}">Elija un motivo frecuente y complételo; al menos 10 caracteres. La persona lo lee con el nombre del documento al inicio y dirigido a ella, de tú («cargaste»); sus renglones se conservan.</p>
+            <label class="etiqueta" for="observacion_${k}">¿Qué debe corregir?</label>
+            <p class="ayuda" id="ay-observacion_${k}">Toque un motivo y agregue qué debe hacer, de tú. Por ejemplo: «${esc(EJEMPLO_OBSERVACION[k] || EJEMPLO_OBSERVACION_GENERAL)}» La persona lo recibirá como «${esc(r.nombre)}: ${esc(EJEMPLO_OBSERVACION[k] || EJEMPLO_OBSERVACION_GENERAL)}»</p>
             <!-- autocomplete off: texto de quien revisa; el navegador no tiene un valor que proponer. -->
             <textarea class="control" id="observacion_${k}" name="observacion_${k}" rows="3" minlength="10" maxlength="400" autocomplete="off"></textarea>
           </div>

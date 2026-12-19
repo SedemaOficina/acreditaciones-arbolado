@@ -795,6 +795,14 @@
       "desde": "2026-12-15",
       "titulo": "Confirmar con el área si en la cita de cotejo documental bastan los originales o también se piden copias",
       "recomendacion": "Liber (15/12/2026): hay que preguntarlo. Hoy la plataforma y el anteproyecto dicen «sólo los originales, sin copias» (decisión del 13/12/2026, PR #51, ver P224), en el acuse y los avisos de la cita. Si el área necesita copias para el expediente, cambian esos textos, la lista de lo que se lleva a la cita y el art. 33, fracc. II del anteproyecto."
+    },
+    {
+      "id": "P228",
+      "grupo": "direccion",
+      "bloquea": "datos reales",
+      "desde": "2026-12-19",
+      "titulo": "Validar con el área los días y el plazo de la cita de cotejo documental (lunes a viernes, dentro de los 20 días hábiles siguientes a la validación)",
+      "recomendacion": "Liber (19/12/2026): la regla está en la plataforma (parámetro dias_habiles_cita = 20, decisión del 26/10/2026, P205; sábados y domingos se rechazan, P150) pero falta validarla con el área. Si cambia, se ajusta el parámetro desde Configuración y el anteproyecto. Se liga a P69 (cupo y duración de cada cita)."
     }
   ],
   "resueltos": [
