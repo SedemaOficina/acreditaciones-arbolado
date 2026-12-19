@@ -1,6 +1,6 @@
 {
   "formulario": "revisar.html",
-  "generado": "2026-12-13T18:36:39.788Z",
+  "generado": "2026-12-19T20:42:25.415Z",
   "campos": {
     "perfil_revision": {
       "etiqueta": "perfil_revision",
@@ -231,7 +231,7 @@
       ]
     },
     "observacion_identificacion_oficial": {
-      "etiqueta": "¿Qué problema tiene? Lo que le diremos a la persona",
+      "etiqueta": "¿Qué debe corregir?",
       "tipo": "textarea",
       "requerido": true,
       "formato": "texto",
@@ -305,7 +305,7 @@
       ]
     },
     "observacion_comprobante_domicilio": {
-      "etiqueta": "¿Qué problema tiene? Lo que le diremos a la persona",
+      "etiqueta": "¿Qué debe corregir?",
       "tipo": "textarea",
       "requerido": true,
       "formato": "texto",
@@ -379,7 +379,7 @@
       ]
     },
     "observacion_constancia_situacion_fiscal": {
-      "etiqueta": "¿Qué problema tiene? Lo que le diremos a la persona",
+      "etiqueta": "¿Qué debe corregir?",
       "tipo": "textarea",
       "requerido": true,
       "formato": "texto",
@@ -453,7 +453,7 @@
       ]
     },
     "observacion_comprobante_estudios": {
-      "etiqueta": "¿Qué problema tiene? Lo que le diremos a la persona",
+      "etiqueta": "¿Qué debe corregir?",
       "tipo": "textarea",
       "requerido": true,
       "formato": "texto",
@@ -527,7 +527,7 @@
       ]
     },
     "observacion_curriculum_vitae": {
-      "etiqueta": "¿Qué problema tiene? Lo que le diremos a la persona",
+      "etiqueta": "¿Qué debe corregir?",
       "tipo": "textarea",
       "requerido": true,
       "formato": "texto",
@@ -601,7 +601,7 @@
       ]
     },
     "observacion_comprobantes_experiencia": {
-      "etiqueta": "¿Qué problema tiene? Lo que le diremos a la persona",
+      "etiqueta": "¿Qué debe corregir?",
       "tipo": "textarea",
       "requerido": true,
       "formato": "texto",
