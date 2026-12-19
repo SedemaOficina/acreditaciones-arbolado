@@ -117,13 +117,15 @@ a{color:var(--azul)}
 /* Bajada del título de paso: dice qué se pide y para qué. Ocupa el ancho de su
    tarjeta: limitada a 70ch, una bajada de una oración pasaba al segundo renglón
    aunque sobrara espacio. El límite de lectura es para el texto corrido. */
-.bajada{margin-bottom:var(--e-5);font-size:var(--t-md);color:var(--gris)}
+.bajada{margin-bottom:var(--e-5);font-size:var(--t-base);color:var(--gris)}
 /* Texto corrido (varios párrafos que se leen de seguido): hasta 70 caracteres por renglón. */
 .texto-corrido{max-width:var(--ancho-lectura)}
 /* Línea de datos (folio · fechas · revisión): cada dato, en .linea-datos-item, no se parte;
-   si no cabe, pasa completo al renglón siguiente. Los puntos medios van en el HTML. */
+   si no cabe, pasa completo al renglón siguiente. Los puntos medios van en el HTML. Solo el
+   dato que no cabe ni en un renglón entero se parte (P187: con nowrap se desbordaba a 320 px
+   o con el espaciado de texto de WCAG 1.4.12). */
 .linea-datos{font-size:var(--t-sm);color:var(--gris)}
-.linea-datos-item{white-space:nowrap}
+.linea-datos-item{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 
 /* ---------- Encabezado y pie institucionales ----------
    El logotipo es ancho (Gobierno · Secretaría): va en su renglón y el título

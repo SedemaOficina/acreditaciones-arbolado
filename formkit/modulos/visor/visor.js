@@ -26,13 +26,13 @@
          </div>
          <div class="visor-barra" role="toolbar" aria-label="Herramientas del visor">
            <button type="button" class="btn btn-secundario" data-visor-accion="alejar" aria-label="Alejar"><span class="visor-paso" aria-hidden="true">−</span></button>
-           <output class="visor-zoom" data-visor-zoom aria-live="polite">100 %</output>
+           <output class="visor-zoom" data-visor-zoom aria-live="off">100 %</output>
            <button type="button" class="btn btn-secundario" data-visor-accion="acercar" aria-label="Acercar"><span class="visor-paso" aria-hidden="true">+</span></button>
            <button type="button" class="btn btn-secundario" data-visor-accion="ajustar">Ajustar al ancho</button>
            <button type="button" class="btn btn-secundario" data-visor-accion="girar">Girar</button>
            <a class="btn-enlace visor-abrir" data-visor-abrir target="_blank" rel="noopener">Abrir en otra pestaña …</a>
          </div>
-         <p class="visor-pagina" data-visor-pagina aria-live="polite"></p>
+         <p class="visor-pagina" data-visor-pagina aria-live="off"></p>
          <div class="aviso visor-aviso" data-visor-aviso hidden></div>
          <div class="visor-hojas" data-visor-hojas role="region" tabindex="0" aria-label="Hojas del documento"></div>
          <p class="visor-nota" data-visor-nota hidden></p>
@@ -74,6 +74,19 @@
       pdfjs = m;
       return m;
     });
+  }
+
+  /* Cierra una carga de pdf.js cuando termina, bien o mal (P220). */
+  function cierra(carga) {
+    const fin = () => carga.destroy().catch(() => {});
+    carga.promise.then(fin, fin);
+  }
+
+  /* Repintar a pedido (acercar, girar, cambiar el ancho) no deja una promesa rechazada sin atender:
+     si el documento se cerró a medio pintar, no pasa nada; si falla el que se ve, se dice. */
+  function repinta() {
+    const doc = estado.doc;
+    pinta().catch(() => { if (doc && estado.doc === doc) di(M.visorError); });
   }
 
   /* Pinta todas las hojas al ancho disponible por el acercamiento elegido. */
@@ -160,8 +173,10 @@
     abreDialogo();
     if (url === estado.url && (estado.doc || estado.imagen)) return;
     if (observador) observador.disconnect();
-    /* El documento anterior se cierra, con su hilo de pdf.js: abrir varios no los deja vivos. */
-    if (estado.carga) estado.carga.destroy().catch(() => {});
+    /* El documento anterior se cierra, con su hilo de pdf.js: abrir varios no los deja vivos. Si su
+       carga sigue en curso, se cierra cuando termine: cerrarla a media carga dejaba «Worker was
+       terminated» como error de la página (P220). */
+    if (estado.carga) cierra(estado.carga);
     estado = { doc: null, carga: null, imagen: false, url, zoom: AJUSTAR, giro: 0, tarea: estado.tarea + 1 };
     hojas.replaceChildren();
     contador.textContent = '';
@@ -175,7 +190,7 @@
       img.src = url;
       hojas.replaceChildren(img);
       di('');
-      pinta();
+      repinta();
       return;
     }
     di(M.visorCargando);
@@ -211,6 +226,9 @@
     if (!hojas.hasAttribute('role')) hojas.setAttribute('role', 'region');
     aviso = d.querySelector('[data-visor-aviso]');
     contador = d.querySelector('[data-visor-pagina]');
+    /* El acercamiento y la hoja no se anuncian cada vez que carga un documento (P181): solo se
+       anuncia el acercamiento que pide la persona. <output> es región viva por omisión. */
+    for (const el of [d.querySelector('[data-visor-zoom]'), contador]) if (el) el.setAttribute('aria-live', 'off');
     ancho = global.matchMedia(cfg.visor.fijoDesde);
 
     /* Botones que abren un documento, en cualquier parte de la página. */
@@ -231,13 +249,14 @@
       if (a === 'alejar') estado.zoom = Math.max(estado.zoom - 1, 0);
       if (a === 'ajustar') estado.zoom = AJUSTAR;
       if (a === 'girar') estado.giro = (estado.giro + 90) % 360;
-      pinta();
+      repinta();
+      if (a !== 'girar') FormKit.anuncia(FormKit.config.plantilla(M.visorZoom, { zoom: `${Math.round(ZOOMS[estado.zoom] * 100)} %` }));
     });
     d.addEventListener('close', () => { if (origen && origen.focus) origen.focus(); });
     /* Al pasar de computadora a pantalla chica (o al revés), el visor cambia de forma. */
     ancho.addEventListener('change', () => { if (d.open) { d.close(); abreDialogo(); } });
     let espera = 0;
-    global.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (d.open && estado.doc) pinta(); }, cfg.visor.retardoMs); });
+    global.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (d.open && estado.doc) repinta(); }, cfg.visor.retardoMs); });
     return true;
   }
 

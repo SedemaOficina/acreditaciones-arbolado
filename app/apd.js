@@ -884,29 +884,8 @@
      <p class="linea-datos"> con cada dato en <span class="linea-datos-item">, que no se parte (si no cabe, pasa completo al
      renglón siguiente), y los puntos medios en el texto. Una parte es texto o una lista de nodos; clase, la propia de la
      pantalla, si la lleva. */
-  /* B4-06 (auditoría 2026-10-20; falla del estándar, P187): un dato que no cabe ni en una línea entera
-     (con el espaciado de texto de WCAG 1.4.12 en 320 px) se marca [data-ancho] y se parte por dentro (app/apd.css); los
-     demás siguen enteros. Se revisa cada vez que la línea cambia de tamaño. Se recuerda el ancho que pedía el dato entero
-     para no marcarlo y desmarcarlo sin fin. */
-  const anchoEntero = new WeakMap();
-  const vigilaLinea = typeof ResizeObserver === 'function' ? new ResizeObserver((entradas) => {
-    for (const { target: linea } of entradas) {
-      // La línea puede ensancharse con su contenido (una rejilla que crece con lo que no se parte): se mide también contra
-      // la ventana, desde donde empieza hasta el margen derecho de la página (antes se restaba dos veces el margen izquierdo,
-      // y una línea que empieza más adentro, como la de la cita de cotejo con el menú lateral del 14/12/2026, se partía)
-      const izq = linea.getBoundingClientRect().left;
-      const ancho = document.documentElement.clientWidth;
-      const pagina = linea.closest('main');
-      const der = pagina ? Math.max(0, ancho - pagina.getBoundingClientRect().right + parseFloat(getComputedStyle(pagina).paddingRight)) : Math.max(0, izq);
-      const caja = Math.min(linea.clientWidth, ancho - Math.max(0, izq) - der);
-      if (!linea.clientWidth || caja <= 0) continue;
-      for (const i of linea.querySelectorAll('.linea-datos-item')) {
-        const pide = i.hasAttribute('data-ancho') ? anchoEntero.get(i) || 0 : i.getBoundingClientRect().width;
-        if (!i.hasAttribute('data-ancho') && pide > caja + 0.5) { anchoEntero.set(i, pide); i.setAttribute('data-ancho', ''); }
-        else if (i.hasAttribute('data-ancho') && pide <= caja) i.removeAttribute('data-ancho');
-      }
-    }
-  }) : null;
+  /* B4-06 (auditoría 2026-10-20): un dato que no cabe ni en una línea entera se parte por dentro y los demás siguen
+     enteros; desde la 1.9.0 lo hace el estándar (P187, .linea-datos-item en inline-block). */
   /* F2-01: lo que llega en la dirección sólo se repite en pantalla si tiene forma de folio o número
      (PD-2026-0001, DT-2025-K109, APD-G-2026-001). Un texto libre no se muestra: alguien podría mandar un
      enlace con un mensaje falso. */
@@ -918,7 +897,6 @@
       hijos.push(el('span', { class: 'linea-datos-item' }, typeof p === 'string' ? [document.createTextNode(p)] : p));
     });
     const linea = el('p', { class: clase ? `linea-datos ${clase}` : 'linea-datos' }, hijos);
-    if (vigilaLinea) vigilaLinea.observe(linea);
     return linea;
   }
 
@@ -1082,12 +1060,10 @@
   /* ===== Lo que el proyecto rodea del estándar 1.4.1 (auditoría «intentar romperlo», 18/10/2026) =====
      Cada pieza dice qué hallazgo atiende; el arreglo de fondo queda pedido al estándar. */
 
-  /* ----- Lo que se pega o pone el autocompletado, antes de la escritura guiada y del maxlength (F2 A1, B2, M2; F1 11) -----
-     La escritura guiada de «fecha-dma» corre en cada «input» con el cursor al final, también al pegar: «2026-10-20» se
-     volvía 20/02/6102. Y el maxlength corta lo pegado antes de que el formato quite espacios y guiones («MUPA 800101 AB1»
-     quedaba en MUPA800101A; una CURP con un espacio perdía su último carácter). Aquí, en la fase de captura (antes que el
-     estándar), lo pegado se limpia como lo haría su formato y la fecha AAAA-MM-DD, con espacios o con guiones, se vuelve
-     dd/mm/aaaa. El largo lo revisa la validación del formato, ya con el texto limpio. */
+  /* ----- Lo que pone el autocompletado, antes de la escritura guiada (F2 A1, B2, M2; F1 11) -----
+     Lo PEGADO ya lo limpia el estándar desde la 1.9.0 (P152, P155: limpiaPegado de cada formato, antes del maxlength). Queda
+     aquí sólo lo que el estándar no ve como pegado: el autocompletado, el dictado o arrastrar texto ponen la fecha completa
+     de una vez (a veces como AAAA-MM-DD o con espacios), y se acomoda a dd/mm/aaaa antes de la escritura guiada. */
   const dos = (n) => String(n).padStart(2, '0');
   function fechaPegada(texto) {
     const t = String(texto || '').trim();
@@ -1097,13 +1073,6 @@
     if (m) return `${dos(m[1])}/${dos(m[2])}/${m[3]}`;
     return t.replace(/\s+/g, '');
   }
-  const PEGADO = {
-    'fecha-dma': fechaPegada,
-    curp: (t) => String(t).replace(/\s+/g, ''),
-    rfc: (t) => String(t).replace(/[\s-]+/g, ''),
-    'folio-fiscal': (t) => String(t).replace(/\s+/g, ''),
-    'numero-acreditacion': (t) => String(t).trim()
-  };
   /* Sólo el control donde se escribe: el <input type="date"> oculto del calendario vive dentro del mismo campo y no se
      acomoda. Error 7 de la sesión del 23/10/2026: al elegir un día, el calendario del navegador manda «input» con
      AAAA-MM-DD; esto lo tomaba por una fecha pegada y le escribía dd/mm/aaaa, que un campo de fecha no admite: el valor
@@ -1114,22 +1083,6 @@
     const campo = c.closest('[data-campo][data-formato]');
     return campo ? campo.dataset.formato : '';
   };
-  document.addEventListener('paste', (e) => {
-    const c = e.target;
-    if (!(c instanceof global.HTMLInputElement)) return;
-    const f = PEGADO[formatoDe(c)];
-    const texto = e.clipboardData ? e.clipboardData.getData('text') : null;
-    if (!f || texto == null) return;
-    e.preventDefault();
-    const ini = c.selectionStart == null ? c.value.length : c.selectionStart;
-    const fin = c.selectionEnd == null ? c.value.length : c.selectionEnd;
-    let v = c.value.slice(0, ini) + f(texto) + c.value.slice(fin);
-    if (formatoDe(c) === 'fecha-dma') v = fechaPegada(v);
-    c.value = v;
-    try { c.setSelectionRange(v.length, v.length); } catch (err) { /* control sin selección */ }
-    c.dispatchEvent(new global.InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
-    c.dispatchEvent(new Event('change', { bubbles: true }));
-  }, true);
   // El autocompletado, el dictado o arrastrar texto ponen la fecha completa de una vez (a veces como AAAA-MM-DD o con
   // espacios): se acomoda antes de la escritura guiada. El maxlength de estos campos deja lugar a los espacios.
   document.addEventListener('input', (e) => {
@@ -1161,58 +1114,15 @@
   }
 
   /* ----- PDF con contraseña (F1 8) -----
-     El módulo «archivos» sólo revisa la firma %PDF: un PDF protegido se aceptaba y el personal no lo podía abrir en la
-     revisión. Un PDF que trae /Encrypt (contraseña para abrirlo o para cambiarlo) se rechaza al cargarlo, con su mensaje
-     en la lista del campo; el envío simulado lo vuelve a revisar (la API deberá repetirlo en el servidor). */
+     Desde la 1.9.0 el estándar lo rechaza al cargarlo (P153, cfg.pdfCifrado). Esto queda sólo para el envío simulado, que
+     lo vuelve a revisar como lo hará la API sobre los bytes recibidos (en el servidor, pdfCifrado de validar.mjs). */
   function pdfConContrasena(blob) {
     if (!blob || typeof blob.arrayBuffer !== 'function') return Promise.resolve(false);
     return blob.arrayBuffer().then((b) => new TextDecoder('latin1').decode(new Uint8Array(b)).includes('/Encrypt')).catch(() => false);
   }
-  const revisados = new WeakSet();
-  function vigilaContrasena(zona) {
-    const campo = zona.closest('[data-campo]');
-    if (!campo) return;
-    new MutationObserver(() => {
-      if (!global.FormKit || !global.FormKit.archivos) return;
-      const lista = global.FormKit.archivos.de(campo);
-      lista.forEach((a) => {
-        if (a.estado !== 'listo' || !a.blob || revisados.has(a.blob) || !/\.pdf$/i.test(a.nombre || '')) return;
-        revisados.add(a.blob);
-        pdfConContrasena(a.blob).then((protegido) => {
-          if (!protegido) return;
-          const i = global.FormKit.archivos.de(campo).indexOf(a);
-          const quitar = i >= 0 ? zona.querySelector(`[data-quitar="${i}"]`) : null;
-          if (quitar) quitar.click();
-          const M = (global.FormKit.config && global.FormKit.config.mensajes) || {};
-          const usted = Boolean(global.APD_MENSAJES_USTED);
-          const motivo = usted ? 'el PDF tiene contraseña o protección. Guárdelo sin protección (por ejemplo, imprímalo como PDF) y vuelva a cargarlo.'
-            : 'tu PDF tiene contraseña o protección. Guárdalo sin protección (por ejemplo, imprímelo como PDF) y vuelve a cargarlo.';
-          const dest = zona.querySelector('[data-rechazos]');
-          if (!dest) return;
-          const titulo = (M.archRechazoTitulo || 'No se agregó «{nombre}»:').replace('{nombre}', a.nombre);
-          dest.replaceChildren(el('p', { class: 'arch-rechazo', role: 'alert' }, [icono('error', 'icono icono-sm'), el('strong', { texto: titulo }), document.createTextNode(` ${motivo}`)]));
-        });
-      });
-    }).observe(zona.querySelector('.lista-arch') || zona, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-estado'] });
-  }
   document.addEventListener('DOMContentLoaded', () => {
-    for (const zona of document.querySelectorAll('[data-archivos]')) { vigilaFocoArchivos(zona); vigilaContrasena(zona); }
+    for (const zona of document.querySelectorAll('[data-archivos]')) vigilaFocoArchivos(zona);
   });
-
-  /* ----- Formato de un combo libre (F1 12) -----
-     El tipo «combo» del estándar no aplica data-formato: con data-libre acepta cualquier texto («🌳🌳🌳»). Después de
-     FormKit.iniciar, la página pasa su contexto y el combo también revisa su formato, como un campo de texto. */
-  function formatoEnCombos(ctx) {
-    const t = ctx && ctx.tipos && ctx.tipos.get('combo');
-    if (!t || t.apdFormato) return;
-    const original = t.valida;
-    t.valida = (envoltura, v, a) => {
-      const m = original ? original(envoltura, v, a) : '';
-      const f = !m && envoltura.dataset.formato && ctx.cfg.formatos[envoltura.dataset.formato];
-      return m || (f ? f.valida(f.normaliza(v), a || {}, ctx.cfg) : '');
-    };
-    t.apdFormato = true;
-  }
 
   /* Lo guardado cambió en otra pestaña o la pestaña volvió a tener el foco (versión de prueba: APD_ARCHIVOS_PRUEBA;
      con la API, al volver el foco). F2 B1 y A7. */
@@ -1289,7 +1199,7 @@
   }
 
   global.APD = {
-    fechaPegada, pdfConContrasena, formatoEnCombos, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
+    fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
     pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES,
     cursoLargo, MESES, ultimoDia, nombreGrupo, grupoTitulo,
