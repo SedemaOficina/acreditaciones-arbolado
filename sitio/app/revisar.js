@@ -460,7 +460,6 @@
        nada visible (auditoría 2026-10-18, B16). */
     function ver(k, boton) {
       if (!archivos[k] || !global_visor()) return;
-      callaVisor(!boton);
       const yaAbierto = boton && $(`[data-doc="${k}"]`, form).hasAttribute('data-viendo') && FormKit.visor.enComputadora() && $('[data-visor]').open;
       for (const a of $$('[data-doc]', form)) {
         const viendo = a.dataset.doc === k;
@@ -476,14 +475,8 @@
       }
     }
     const global_visor = () => Boolean(window.FormKit && FormKit.visor);
-    /* Falla del estándar, registrada como P181 (RS-03): el visor anuncia su acercamiento y «Hoja 1 de N» (aria-live)
-       cada vez que carga un documento. Cuando lo abre la página sola (al llegar al paso de un documento), se
-       callan: ya se anuncia el paso (RI-04, un anuncio por acción). Vuelven a anunciarse en cuanto quien
-       revisa usa el visor o pide un documento con su botón. */
-    const vivasVisor = $$('[data-visor-pagina], [data-visor-zoom]');
-    function callaVisor(si) { for (const n of vivasVisor) n.setAttribute('aria-live', si ? 'off' : 'polite'); }
-    const visorNodo = $('[data-visor]');
-    if (visorNodo) for (const ev of ['pointerdown', 'keydown', 'wheel', 'focusin']) visorNodo.addEventListener(ev, () => callaVisor(false));
+    /* El visor no anuncia su acercamiento ni «Hoja 1 de N» al cargar un documento; sólo el acercamiento que pide quien
+       revisa: desde la 1.9.0 lo hace el estándar (P181, RS-03). */
     form.addEventListener('click', (e) => {
       const b = e.target.closest('[data-ver]');
       if (b) ver(b.dataset.ver, b);

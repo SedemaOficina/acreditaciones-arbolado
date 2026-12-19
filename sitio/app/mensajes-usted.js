@@ -79,6 +79,9 @@
     // «pesa 30.0 MB y el máximo es 30 MB» parecía que sí cabía (redondeo del estándar; auditoría «intentar romperlo», F4 B6)
     archRechazoPeso: 'pasa del máximo de {mb} MB (pesa {peso}). Reduzca su tamaño o elija otro.',
     archRechazoDuplicado: 'ya adjuntó ese mismo archivo.',
+    // Desde la 1.9.0 (P153 y P166)
+    archRechazoContrasena: 'el PDF tiene contraseña o protección. Guárdelo sin protección (por ejemplo, imprímalo como PDF) y vuelva a cargarlo.',
+    archRechazoFotoEnorme: 'pesa {peso}, demasiado para procesarla (el máximo es {mb} MB). Elija otra foto o redúzcala antes.',
     archLleno: 'Ya adjuntó los {max} archivos. Para cambiar uno, quítelo.',
     archLlenoUno: 'Ya adjuntó el archivo. Para cambiarlo, quítelo.',
     comboLibre: 'No está en la lista: se guarda como lo escribió.',

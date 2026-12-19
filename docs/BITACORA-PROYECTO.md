@@ -3080,3 +3080,26 @@ Pedido de Liber (17/12/2026), después del bloque 4 de la barra lateral.
 - Liber eligió en ficha «Cerrar los 6 y empezar la 1.9.0»: la propuesta queda en `docs/PROPUESTA-ESTANDAR-1.9.0.md`
   (bloques A, B y C); el bloque A se hace en `estandares-sia`.
 - Sin cambio de pantalla ni de versión de prueba. Mapa del trámite, correos, DECISIONES y lineamientos sin cambios.
+
+## 2026-12-19 · Bloque 165 · Estándar de formularios 1.9.1: la propuesta del proyecto, ya en el estándar
+
+- Liber dijo «si» a seguir con el bloque C de la propuesta y unir el PR #3 de `estandares-sia`. El estándar quedó en la
+  1.9.0 (bloques A, B y C, `9ba2254`) y, al adoptarla aquí, salieron dos fallas que se corrigieron en la 1.9.1 (PR #4,
+  `2b74058`): el servidor aplicaba otro total que el navegador a un campo de un archivo (P154) y «Atrás» tras descartar
+  el borrador después de recargar no cambiaba nada (P221, la prueba B6-03 lo detectó).
+- `sitio/formkit/` es la copia de la 1.9.1; GitHub la construye con el commit `2b74058` (LEEME y `pruebas.yml`).
+- Rodeos quitados: el pegado de CURP, RFC, folio fiscal y fecha (`app/apd.js`; el autocompletado de la fecha se queda),
+  el PDF con contraseña al cargar (el envío simulado lo sigue repitiendo), `APD.formatoEnCombos`, el ResizeObserver de la
+  línea de datos y su regla, el silencio del visor en `revisar.js` y `cotejo.js`, el anuncio único de «Borrador guardado»
+  y el rodeo del historial en `solicitud.js`, el marcador de posición, `.tabla-marco` y la etiqueta atrasada en
+  `app/apd.css`, `data-total-mb` en material de estudio y el filtro de «Worker was terminated» de las pruebas (P220: el
+  sitio completo sin filtro no lo registró).
+- Textos: «numero-acreditacion» declara su `limpiaPegado`; el PDF con contraseña conserva su mensaje (tú y usted); la
+  carrera que no está en la lista dice «Usar «…» (no está en la lista; la Secretaría la revisa)» (comboUsar, P225).
+- Pruebas ajustadas: copia 1.9.1, PDF con contraseña en la lista del campo, P134 con la línea de datos nueva y el combo
+  de la carrera.
+- Pendientes: 21 a «Resueltos» (P152, P154-P158, P166, P173-P176, P178, P181, P182, P186-P188, P191, P220, P221, P225).
+  P153 queda por el foco al cargar un archivo; P192 queda como adoptar `.btn-compacto` (cambio de pantalla, con capturas).
+- Cambio de pantalla: Roboto semi negrita en 600 (antes se pintaba en 700), bajadas a 16 px y el combo de la carrera.
+  Capturas antes y después en `/mnt/project-files/estandar-1.9.0/capturas/`. Mapa del trámite, correos y lineamientos
+  sin cambios.

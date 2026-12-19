@@ -90,9 +90,11 @@
 
       function configDe(el) {
         const d = el.dataset;
+        const mb = Number(d.mb || A.mb), max = Number(d.max || A.max);
         return {
           extensiones: d.extensiones ? d.extensiones.split(',').map((s) => s.trim().toLowerCase()) : A.extensiones,
-          mb: Number(d.mb || A.mb), mbTotal: Number(d.totalMb || A.mbTotal), max: Number(d.max || A.max),
+          /* Con un solo archivo, el total es su máximo, salvo que la página declare otro (P154). */
+          mb, max, mbTotal: d.totalMb ? Number(d.totalMb) : (max === 1 ? mb : A.mbTotal),
           conservarExif: d.conservarExif !== undefined ? d.conservarExif !== 'false' : A.conservarExif
         };
       }
@@ -216,6 +218,8 @@
         a.promesa = f.arrayBuffer().then(async (buf) => {
           const e = ext(f.name);
           if (!firmaCoincide(buf, e)) throw Object.assign(new Error('firma'), { motivo: M.archRechazoFirma });
+          /* Un PDF con contraseña se rechaza al cargarlo (P153): el visor y quien revisa no podrían abrirlo. */
+          if (e === 'pdf' && cfg.pdfCifrado(buf)) throw Object.assign(new Error('contrasena'), { motivo: M.archRechazoContrasena });
           a.sha256_original = await huellaDe(buf);
           if (a.sha256_original && lista.some((x) => x !== a && x.estado !== 'error' && x.sha256_original === a.sha256_original)) throw Object.assign(new Error('duplicado'), { motivo: M.archRechazoDuplicado });
           const esFoto = A.optimiza.tipos.includes(e);
@@ -268,6 +272,7 @@
           if (f.size < A.minBytes) { rechazos.push({ nombre, motivo: M.archRechazoVacio }); continue; }
           const esFoto = A.optimiza.tipos.includes(ext(f.name));
           if (!esFoto && f.size > c.mb * BYTES_POR_MB) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoPeso, { peso: pesoSobre(f.size, c.mb), mb: c.mb }) }); continue; }
+          if (esFoto && A.optimiza.topePrevio && f.size > c.mb * A.optimiza.topePrevio * BYTES_POR_MB) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoFotoEnorme, { peso: pesoTxt(f.size), mb: c.mb }) }); continue; }
           const a = { nombre, size: f.size, original: f.size, tipo: f.type, fuente: f };
           lista.push(a);
           procesa(f, a, el, c);
@@ -310,7 +315,7 @@
           cuerpo.append(n, e);
           li.appendChild(cuerpo);
           /* Reintentar solo tiene sentido ante un fallo de proceso, no ante un rechazo de regla. */
-          if (a.estado === 'error' && a.archivoOriginal && !['firma', 'duplicado', 'dimension', 'peso', 'total'].includes(a.codigo)) {
+          if (a.estado === 'error' && a.archivoOriginal && !['firma', 'contrasena', 'duplicado', 'dimension', 'peso', 'total'].includes(a.codigo)) {
             const r = document.createElement('button'); r.type = 'button'; r.className = 'btn-enlace'; r.dataset.reintentar = String(i); r.textContent = M.archReintentar; li.appendChild(r);
           }
           const q = document.createElement('button'); q.type = 'button'; q.className = 'btn-icono arch-quitar'; q.dataset.quitar = String(i);

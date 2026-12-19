@@ -10,7 +10,7 @@
 
 /* @bloque componentes */
 
-.tabla-marco{margin:var(--e-4) 0;overflow-x:auto}
+.tabla-marco{position:relative;margin:var(--e-4) 0;overflow-x:auto} /* relative: lo .solo-lector de adentro no la desborda (P178) */
 .tabla{width:100%;border-collapse:collapse;font-size:var(--t-md)}
 .tabla-titulo{padding:var(--e-2) 0 var(--e-3);font-family:var(--fuente-titulo);font-size:var(--t-lg);font-weight:var(--peso-semi);text-align:left;color:var(--guinda)}
 /* Teléfono: el encabezado se oculta visualmente (sigue para el lector) y las celdas se apilan. */
