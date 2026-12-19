@@ -527,34 +527,8 @@
      Desde el estándar 1.8.0 lo hace el módulo de pasos (1.6.2, C4-05): cada paso deja su entrada en el historial y, con
      el acuse a la vista, «Atrás» sale de la página. Aquí sólo se abre un paso al cargar sin agregar entrada: la de la
      página dice ese paso. */
-  /* Falla del estándar 1.8.0, registrada como P221 (continuidad B6-03): al recargar, el módulo de pasos reescribe la
-     entrada del historial con el paso 1 y conserva su número; al recuperar el borrador abre el paso con una entrada
-     NUEVA, y al descartarlo deja atrás las entradas de antes. Cada «Atrás» ya no cambiaba nada una vez (Documentos →
-     Trámite → Trámite). Mientras el estándar lo corrige: se lee la entrada antes de que el estándar la reescriba (este
-     archivo corre antes de DOMContentLoaded); al recuperar, la entrada nueva sustituye a la recargada (con su número), y al descartar se
-     regresa a la primera entrada del formulario, que es su primer paso. */
-  const entradaAlCargar = ((st) => (st && st.formkitForm === form.id && Number.isInteger(st.formkitEntrada) ? st.formkitEntrada : 0))(history.state);
-  function rodeaHistorialDelBorrador(franjaDelBorrador) {
-    if (!franjaDelBorrador || entradaAlCargar < 1) return;
-    let pendiente = true;
-    franjaDelBorrador.addEventListener('click', (e) => {
-      const a = e.target.closest('[data-borrador="recuperar"], [data-borrador="descartar-si"]');
-      if (!a || !pendiente) return;
-      pendiente = false;
-      if (a.dataset.borrador === 'recuperar') {
-        const push = history.pushState;
-        /* La entrada sustituida conserva su número; el módulo de pasos se pone al día con él como cuando llega con «Atrás»
-           (si no, el acuse calculaba mal cuántas entradas regresar y «Atrás» se pasaba de «Mis trámites»). */
-        history.pushState = function (estado, titulo, url) {
-          history.pushState = push;
-          const corregido = { ...estado, formkitEntrada: entradaAlCargar };
-          history.replaceState(corregido, titulo, url);
-          window.dispatchEvent(new PopStateEvent('popstate', { state: corregido }));
-        };
-        setTimeout(() => { history.pushState = push; }, 0);
-      } else setTimeout(() => history.go(-entradaAlCargar), 0);
-    }, true);
-  }
+  /* Al recuperar o descartar el borrador tras recargar, el paso se abre en la entrada actual del historial, sin agregar
+     otra: desde la 1.9.0 lo hace el estándar (P221). */
 
   function irAlCargar(i) {
     FormKit.pasos.ir(i, { historial: false });
@@ -611,19 +585,8 @@
   function borrador(alRecuperar) {
     const { ctx } = FormKit.iniciar(form);
     esperaFranja();
-    /* Falla del estándar, registrada como P186 (auditoría 2026-10-20, B4-03): el núcleo vuelve a escribir «Borrador
-       guardado en este dispositivo.» en su indicador (aria-live) con cada cambio, y se anunciaba cada vez (5 veces en el
-       paso de documentos). El indicador de la página ya no es región viva: se ve como siempre y se anuncia una sola vez,
-       la primera que se guarda. */
-    const indicador = document.querySelector('[data-guardado]');
-    let guardadoDicho = false;
-    if (indicador && ctx.alBorrador) ctx.alBorrador({ escribe() {
-      if (guardadoDicho) return;
-      // El núcleo avisa antes de pintar el indicador, y lo pinta sólo si de verdad se guardó
-      queueMicrotask(() => { if (!guardadoDicho && indicador.hasAttribute('data-visible')) { guardadoDicho = true; FormKit.anuncia(indicador.textContent); } });
-    } });
-    // La carrera escrita (combo libre) también revisa su formato (auditoría «intentar romperlo», F1 12)
-    APD.formatoEnCombos(ctx);
+    /* «Borrador guardado» se ve en cada guardado y se anuncia una sola vez, y la carrera escrita (combo libre) revisa su
+       formato: desde la 1.9.0 los dos los hace el estándar (P186 y P156; antes, rodeos de este archivo y de apd.js). */
     // Después de que el módulo de pasos abre el paso recuperado (estándar 1.8.0: se suscribe con ctx.alBorrador)
     ctx.alBorrador({ restaura() {
       for (const n of DECLARACIONES) for (const c of form.querySelectorAll(`input[name="${n}"]`)) c.checked = false;
@@ -635,7 +598,6 @@
       // Los documentos llegan del proveedor después de restaurar los campos
       setTimeout(() => window.APD_SOLICITUD.borradorArchivos.leyendo().catch(() => {}).then(() => setTimeout(alRecuperar, 50)), 0);
     } });
-    rodeaHistorialDelBorrador(franja);
     if (franja) {
       franja.addEventListener('click', (e) => {
         const a = e.target.closest('[data-borrador="recuperar"], [data-borrador="descartar-si"]');

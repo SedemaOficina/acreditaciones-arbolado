@@ -1,5 +1,5 @@
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.8.0
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.1
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -712,10 +712,13 @@
       if (!fallos.length) return null;
       const r = document.createElement('div');
       r.className = 'resumen-errores';
-      r.setAttribute('role', 'alert');
+      /* Recibe el foco, y con eso se lee: con role=alert además se anunciaba otra vez (P188). */
+      r.setAttribute('role', 'group');
       r.tabIndex = -1;
       const tit = document.createElement('p');
       tit.className = 'resumen-errores-titulo';
+      tit.id = idUnico('resumen-titulo');
+      r.setAttribute('aria-labelledby', tit.id);
       const n = fallos.length;
       const titulo = origen === 'servidor'
         ? (n === 1 ? M.resumenServidorUno : plantilla(M.resumenServidorVarios, { n }))
@@ -800,6 +803,10 @@
     let arrancado = false;
     let terminado = false;
     const indicador = $('[data-guardado]');
+    /* «Borrador guardado» se ve en cada guardado, pero se anuncia una sola vez (P186): como región
+       viva sonaba en cada tecla o casilla. Vuelve a anunciarse tras descartar el borrador. */
+    let guardadoDicho = false;
+    if (indicador) indicador.setAttribute('aria-live', 'off');
     const franja = $('[data-franja-borrador]');
     /* Lo que la página escribe sola (al precargar una solicitud para continuarla) no es
        un borrador de la persona: el borrador empieza con su primer gesto en el formulario
@@ -894,9 +901,10 @@
       const ok = almacen.escribe(claveBorrador, JSON.stringify({ v: versionBorrador, t: Date.now(), datos: datosBorrador(), ...extra }));
       avisaBorrador('escribe');
       /* Sin almacén (lleno o bloqueado), se dice una vez y queda a la vista: la persona sabe que no hay borrador. */
-      if (!ok && !sinAlmacenAvisado) { sinAlmacenAvisado = true; if (indicador) { indicador.textContent = M.borradorSinAlmacen; indicador.setAttribute('data-visible', ''); } else aviso(form, { tono: 'advertencia', texto: M.borradorSinAlmacen }); }
+      if (!ok && !sinAlmacenAvisado) { sinAlmacenAvisado = true; if (indicador) { indicador.textContent = M.borradorSinAlmacen; indicador.setAttribute('data-visible', ''); anuncia(M.borradorSinAlmacen); } else aviso(form, { tono: 'advertencia', texto: M.borradorSinAlmacen }); }
       if (ok && indicador) {
         indicador.textContent = M.borradorGuardado;
+        if (!guardadoDicho) { guardadoDicho = true; anuncia(M.borradorGuardado); }
         indicador.setAttribute('data-visible', '');
         clearTimeout(temporizadorGuardado);
         temporizadorGuardado = setTimeout(() => indicador.removeAttribute('data-visible'), cfg.borrador.visibleMs);
@@ -972,6 +980,7 @@
       borraBorrador();
       form.reset();
       resincroniza();
+      guardadoDicho = false;
       avisaBorrador('descarta');
       aviso(form, { tono: 'neutro', texto: M.borradorDescartado, foco: true });
     }
@@ -1042,6 +1051,10 @@
             const e = new Error(`HTTP ${r.status}`);
             const cuerpo = await r.json().catch(() => null);
             if (cuerpo && Array.isArray(cuerpo.errores)) e.errores = cuerpo.errores;
+            /* Un rechazo que no es de un campo («La solicitud ya cambió de estado») puede venir como
+               {mensaje, enlace: {href, texto}}: se muestra con sus palabras y su enlace (P158). */
+            else if (cuerpo && typeof cuerpo.mensaje === 'string' && cuerpo.mensaje) e.errores = [{ mensaje: cuerpo.mensaje }];
+            if (cuerpo && cuerpo.enlace) e.enlace = cuerpo.enlace;
             throw e;
           }
           /* Un 2xx es un envío recibido aunque no traiga JSON (204, «OK»): no se le dice a la persona que falló. */
@@ -1061,12 +1074,15 @@
     }
 
     function botonEnviar() { return $('[data-accion="enviar"],button[type="submit"]', form); }
+    /* Todos los botones de envío del formulario («Crear» y «Crear sin confirmar»): mientras se
+       envía, todos se marcan ocupados (P157). El que se pulsó dice «Enviando…». */
+    function botonesEnviar() { return $$('[data-accion="enviar"],button[type="submit"]', form); }
 
     /* Un envío a la vez: mientras uno está en curso, otro clic o Enter no lo repite. Los
        módulos se enteran con formkit:enviando ({enviando}): el de pasos no deja cambiar de paso. */
     let enviandoAhora = false;
     const avisaEnviando = (enviando) => form.dispatchEvent(new CustomEvent('formkit:enviando', { detail: { enviando } }));
-    async function enviar() {
+    async function enviar(pulsado = null) {
       if (enviandoAhora) return false;
       /* Al enviar, la contraseña vuelve a ocultarse: que el navegador no la guarde ni la muestre como texto. */
       for (const b of $$('[data-ver-contrasena][aria-pressed="true"]', form)) verContrasena(b, false);
@@ -1074,7 +1090,8 @@
       const porModulo = FormKit.ganchos.validaTodo ? FormKit.ganchos.validaTodo(form) : null;
       const fallos = porModulo || validaContenedor(form);
       if (fallos.length) { if (!porModulo) muestraResumen(form, fallos); return false; }
-      const boton = botonEnviar();
+      const boton = (pulsado && botonesEnviar().includes(pulsado)) ? pulsado : botonEnviar();
+      const otros = botonesEnviar().filter((b) => b !== boton);
       const avisoEnvio = $('[data-estado-envio]', form);
       if (avisoEnvio) avisoEnvio.hidden = true;
       let textoOriginal = '';
@@ -1082,17 +1099,26 @@
       avisaEnviando(true);
       /* «Enviando…» se ve en el botón y se anuncia: el cambio de texto solo no lo oye el lector. */
       if (boton) { boton.setAttribute('aria-disabled', 'true'); boton.setAttribute('aria-busy', 'true'); textoOriginal = textoBoton(boton, M.enviando); }
+      for (const b of otros) b.setAttribute('aria-disabled', 'true');
       anuncia(M.enviando);
       const control = new AbortController();
       let plazo = 0;
       /* El aviso de envío, con su texto (si el HTML no trae .aviso-texto, se crea). Si quedó en
          una parte que no se ve (la persona cambió de paso mientras se enviaba), los módulos la
          abren antes (formkit:muestra). */
-      const pintaAvisoEnvio = (texto) => {
-        if (!avisoEnvio) { anuncia(texto, true); return; }
+      /* El enlace de un rechazo solo se pinta si va a una página http(s); el texto, siempre como texto. */
+      const enlaceSeguro = (x) => {
+        if (!x || typeof x.href !== 'string' || typeof x.texto !== 'string' || !x.texto.trim()) return null;
+        try { const u = new URL(x.href, global.location.href); return /^https?:$/.test(u.protocol) ? { href: u.href, texto: x.texto.trim() } : null; } catch (err) { return null; }
+      };
+      const pintaAvisoEnvio = (texto, enlace = null) => {
+        const ir = enlaceSeguro(enlace);
+        if (!avisoEnvio) { anuncia(ir ? `${texto} ${ir.texto}` : texto, true); return; }
         let t = $('.aviso-texto', avisoEnvio);
         if (!t) { t = document.createElement('span'); t.className = 'aviso-texto'; avisoEnvio.appendChild(t); }
-        t.textContent = texto; avisoEnvio.hidden = false;
+        t.textContent = texto;
+        if (ir) { const a = document.createElement('a'); a.href = ir.href; a.textContent = ir.texto; t.append(' ', a); }
+        avisoEnvio.hidden = false;
         form.dispatchEvent(new CustomEvent('formkit:muestra', { detail: { elemento: avisoEnvio } }));
         avisoEnvio.focus();
       };
@@ -1114,11 +1140,11 @@
         if (porCampo.length) {
           const fallos = porCampo.map((x) => ({ campo: x.campo, mensaje: x.mensaje }));
           if (!(FormKit.ganchos.erroresServidor && FormKit.ganchos.erroresServidor(form, fallos))) muestraResumen(form, fallos, 'servidor');
-          if (sinCampo) pintaAvisoEnvio(sinCampo);
+          if (sinCampo) pintaAvisoEnvio(sinCampo, e && e.enlace);
           if (opciones.alFallar) opciones.alFallar(e, form);
           return false;
         }
-        pintaAvisoEnvio(sinCampo || (e && e.limite ? M.envioLimite : control.signal.aborted ? M.envioTimeout : M.envioError));
+        pintaAvisoEnvio(sinCampo || (e && e.limite ? M.envioLimite : control.signal.aborted ? M.envioTimeout : M.envioError), sinCampo ? e && e.enlace : null);
         if (opciones.alFallar) opciones.alFallar(e, form);
         return false;
       } finally {
@@ -1126,6 +1152,7 @@
         enviandoAhora = false;
         avisaEnviando(false);
         if (boton) { boton.removeAttribute('aria-disabled'); boton.removeAttribute('aria-busy'); textoBoton(boton, textoOriginal); }
+        for (const b of otros) b.removeAttribute('aria-disabled');
       }
       /* Recibido. Desde aquí nada cuenta como envío fallido: si la página falla al
          mostrar el acuse, la persona no debe reenviar. El borrador se borra después
@@ -1148,8 +1175,7 @@
     }
 
     /* ----- Eventos (todos aquí; ninguno en el HTML) ----- */
-    form.addEventListener('submit', (e) => { e.preventDefault(); if (!(FormKit.ganchos.submit && FormKit.ganchos.submit(form, enviar))) enviar(); });
-
+    form.addEventListener('submit', (e) => { e.preventDefault(); const envia = () => enviar(e.submitter); if (!(FormKit.ganchos.submit && FormKit.ganchos.submit(form, envia))) envia(); });
     /* Después de validar n: las cruzadas que otro campo declara con n se
        repiten si ese campo ya tiene valor (la CURP escrita y luego otra
        fecha), y los límites que dependen de otras respuestas se recalculan
@@ -1179,7 +1205,7 @@
       if (!b || !form.contains(b)) return;
       if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); e.stopImmediatePropagation(); return; }
       if (b.dataset.irCampo) { e.preventDefault(); enfocaCampo(b.dataset.irCampo); return; }
-      if (b.dataset.accion === 'enviar' && b.type !== 'submit') enviar();
+      if (b.dataset.accion === 'enviar' && b.type !== 'submit') enviar(b);
     });
 
     /* Decisión C5: el error aparece al salir del campo la primera vez; una vez
@@ -1255,6 +1281,30 @@
     };
     form.addEventListener('input', ajustaAlEscribir, true);
     form.addEventListener('change', ajustaAlEscribir, true);
+
+    /* Lo pegado se limpia antes de medir el largo (P152, P155): en un formato con limpiaPegado
+       (CURP, RFC, folio fiscal, fecha día/mes/año) se quitan espacios y guiones de lo pegado y
+       después se aplica maxlength. Antes, el navegador cortaba lo pegado por el largo máximo y
+       la fecha « 2026 - 10 - 21 » se convertía en otra fecha válida. Lo demás se pega como siempre. */
+    form.addEventListener('paste', (e) => {
+      const c = e.target;
+      const el = c && c.closest && c.closest('[data-campo]');
+      if (!el || !form.contains(el) || c.readOnly || c.disabled || !c.matches('input[type="text"],input[type="search"],input:not([type])')) return;
+      const f = cfg.formatos[el.dataset.formato];
+      const texto = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
+      if (!f || !f.limpiaPegado || !texto) return;
+      e.preventDefault();
+      const ini = c.selectionStart ?? c.value.length;
+      const fin = c.selectionEnd ?? ini;
+      const alFinal = fin >= c.value.length;
+      const antes = f.limpiaPegado(c.value.slice(0, ini), cfg) + f.limpiaPegado(texto, cfg);
+      let v = f.limpiaPegado(c.value.slice(0, ini) + texto + c.value.slice(fin), cfg);
+      if (c.maxLength > 0) v = v.slice(0, c.maxLength);
+      c.value = v;
+      const pos = alFinal ? v.length : Math.min(v.length, antes.length);
+      try { c.setSelectionRange(pos, pos); } catch (x) { /* tipos sin selección */ }
+      c.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: texto }));
+    });
     for (const c of $$('[data-enteros] input', form)) if (!c.hasAttribute('inputmode')) c.setAttribute('inputmode', 'numeric');
     for (const c of $$('[data-mayusculas] input,[data-mayusculas] textarea', form)) if (!c.hasAttribute('autocapitalize')) c.setAttribute('autocapitalize', 'characters');
 

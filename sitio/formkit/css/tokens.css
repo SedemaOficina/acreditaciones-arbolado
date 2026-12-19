@@ -1,5 +1,5 @@
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.8.0
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.1
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -30,6 +30,7 @@
 @font-face{font-family:'Cabin';font-style:normal;font-weight:700;font-display:swap;src:url('../fuentes/cabin-latin-700-normal.woff2') format('woff2')}
 @font-face{font-family:'Roboto';font-style:normal;font-weight:400;font-display:swap;src:url('../fuentes/roboto-latin-400-normal.woff2') format('woff2')}
 @font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url('../fuentes/roboto-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:600;font-display:swap;src:url('../fuentes/roboto-latin-600-normal.woff2') format('woff2')}
 @font-face{font-family:'Roboto';font-style:normal;font-weight:700;font-display:swap;src:url('../fuentes/roboto-latin-700-normal.woff2') format('woff2')}
 
 :root{
@@ -120,6 +121,7 @@
   --foco-sep:2px;
 
   /* ---------- Tamaños ---------- */
+  --objetivo-compacto:32px;  /* botón compacto en computadora con ratón (P192); AA 2.5.8 pide 24 */
   --objetivo-min:44px;       /* mínimo de cualquier control que se toca (decisión del estándar; AA exige 24) */
   --alto-control:48px;       /* campos y botones */
   --alto-opcion:40px;        /* opción corta con ratón; con el dedo sube a --alto-control */

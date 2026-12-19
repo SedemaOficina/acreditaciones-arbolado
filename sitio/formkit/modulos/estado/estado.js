@@ -13,6 +13,10 @@
      terminado  · gris  · archivo  · terminado: concluido, archivado.
    La palabra dice el estado; el color y el icono solo lo refuerzan. Un
    sistema no inventa tonos: cada estado suyo cae en una de las cinco.
+   Urgencia (P191): «te toca actuar» con el plazo vencido lleva
+   data-plazo="atrasada" y va en rojo, con la palabra que lo dice
+   («12 días · atrasada»); FormKit.estado(el, { plazo: 'atrasada' }) la pone
+   y { plazo: null } la quita.
 
    Se inicia solo al cargar la página: a la etiqueta que no trae su icono se
    le pone el de su familia. FormKit.estado(el, { tono, texto, anuncia }) la
@@ -21,6 +25,7 @@
 
    Contrato HTML:
      <span class="estado estado-proceso">En revisión</span>
+     <span class="estado estado-atencion" data-plazo="atrasada">12 días · atrasada</span>
    ========================================================= */
 (function () {
   'use strict';
@@ -39,12 +44,13 @@
     if (previo) previo.replaceWith(nuevo); else el.prepend(nuevo);
   }
 
-  function estado(el, { tono, texto, anuncia = false } = {}) {
+  function estado(el, { tono, texto, plazo, anuncia = false } = {}) {
     if (tono && ICONOS[tono]) {
       for (const t of Object.keys(ICONOS)) el.classList.remove(`estado-${t}`);
       el.classList.add(`estado-${tono}`);
     }
     if (texto !== undefined) el.replaceChildren(document.createTextNode(texto));
+    if (plazo !== undefined) { if (plazo === 'atrasada') el.dataset.plazo = plazo; else delete el.dataset.plazo; }
     el.classList.add('estado');
     pinta(el);
     if (anuncia) FormKit.anuncia(el.textContent.trim());
