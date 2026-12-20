@@ -942,6 +942,101 @@ alta(porFacturar, '2026-12-01');
 const sPorFacturar = solicitud('por-facturar', porFacturar, 'poda', 'nueva', { fecha: '2026-12-01' });
 hastaLista(sPorFacturar, { envio: '2026-12-01', validacion: '2026-12-03', cita: '2026-12-08', porFacturar: true });
 
+// 9 · Excepciones del trámite (decisiones del 20/12/2026: «Corregir un dato», factura en la cita y auditoría C8), para
+//     verlas en el sitio de prueba. Van al final para no mover los datos de los demás; el apellido «Supuesto» las ordena
+//     después de todas por CURP. El motivo y dónde lo pidió la persona van en el contexto, como los manda la pantalla.
+function conMotivo(motivo, pedida = '') {
+  emitir(`SELECT set_config('apd.motivo', ${q(motivo)}, false), set_config('apd.pedida_en', ${q(pedida)}, false)`);
+}
+const sinMotivo = () => emitir(`SELECT set_config('apd.motivo', '', false), set_config('apd.pedida_en', '', false)`);
+
+// La persona cancela en línea con su cita ya asignada (C8-A, D1: hasta antes de su cotejo documental). La cita queda «cancelada»
+const cancelaEnLinea = persona('cancela-en-linea', { nombre: 'Fausto', primer: 'Supuesto', segundo: 'Cancela', sexo: 'H' });
+alta(cancelaEnLinea, '2026-11-30');
+const sCancelaEnLinea = solicitud('cancela-en-linea', cancelaEnLinea, 'poda', 'nueva', { fecha: '2026-11-30' });
+enviar(sCancelaEnLinea, '2026-11-30');
+validar(sCancelaEnLinea, '2026-12-02', '2026-12-18');
+cerrar(sCancelaEnLinea, '2026-12-07', 'cancelada', 'Cancelada por la persona: Me equivoqué de curso; voy a pedir la de dictaminador.', cancelaEnLinea.correo);
+
+// El personal la cancela después del cotejo documental, a petición de la persona (C8-A, D1: el personal siempre, con causa)
+const cancelaPersonal = persona('cancela-personal', { nombre: 'Genoveva', primer: 'Supuesto', segundo: 'Retira', sexo: 'M' });
+alta(cancelaPersonal, '2026-11-23');
+const sCancelaPersonal = solicitud('cancela-personal', cancelaPersonal, 'poda', 'nueva', { fecha: '2026-11-23' });
+hastaLista(sCancelaPersonal, { envio: '2026-11-23', validacion: '2026-11-25', cita: '2026-12-02' });
+en('2026-12-04', '12:00');
+como(COTEJO, 'personal', 'revision_cotejo');
+emitir(`UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'La persona lo pidió: avisó en el Vivero que su empresa ya no le pagará el curso.' WHERE id = ${q(sCancelaPersonal.id)}`);
+
+// Cita reprogramada antes de su día (C8-B, D2): la anterior queda «reprogramada» y no cuenta como inasistencia. Con la cita
+// reabierta de abajo, el horario del jueves 17/12 a las 13:30 queda lleno (citas_por_horario = 2, decisión del 19/12/2026)
+const reprograma = persona('reprograma-cita', { nombre: 'Hilario', primer: 'Supuesto', segundo: 'Reprograma', sexo: 'H' });
+alta(reprograma, '2026-11-30');
+const sReprograma = solicitud('reprograma-cita', reprograma, 'poda', 'nueva', { fecha: '2026-11-30' });
+enviar(sReprograma, '2026-11-30');
+validar(sReprograma, '2026-12-03', '2026-12-11');
+en('2026-12-08', '11:00');
+como(COTEJO, 'personal', 'revision_cotejo');
+conMotivo('Avisó por teléfono que el viernes 11 tiene trabajo en campo.', 'soporte');
+emitir(`UPDATE apd.solicitud SET cita_en = '2026-12-17 13:30:00-06' WHERE id = ${q(sReprograma.id)}`);
+sinMotivo();
+
+// Concluida por inasistencias que en realidad fue un error de quien atendió: la Dirección la reabre dentro de los 10 días
+// hábiles, con motivo, y le da una cita nueva (C8-C, D3). La última inasistencia deja de contar
+const reabierta = persona('reabierta', { nombre: 'Inés', primer: 'Supuesto', segundo: 'Reabre', sexo: 'M' });
+alta(reabierta, '2026-11-13');
+const sReabierta = solicitud('reabierta', reabierta, 'poda', 'nueva', { fecha: '2026-11-13' });
+enviar(sReabierta, '2026-11-13');
+validar(sReabierta, '2026-11-17', '2026-11-23');
+citaResultado(sReabierta, '2026-11-23', '14:00', 'no_se_presento');
+otraCita(sReabierta, '2026-11-24', '2026-11-30');
+citaResultado(sReabierta, '2026-11-30', '14:00', 'no_se_presento');
+en('2026-12-04', '10:00');
+como(DIRECTIVO, 'personal', 'directivo');
+conMotivo('Sí se presentó el 30/11: quien atendió registró la inasistencia en la solicitud de otra persona.', 'error_personal');
+emitir(`UPDATE apd.solicitud SET estado = 'validada_en_linea', cita_en = '2026-12-17 13:30:00-06' WHERE id = ${q(sReabierta.id)}`);
+sinMotivo();
+
+// «No es la persona» en el cotejo documental: la solicitud se concluye (art. 36) y la cuenta queda bloqueada (C8-D, D4)
+const suplantada = persona('no-es-la-persona', { nombre: 'Julián', primer: 'Supuesto', segundo: 'Bloqueo', sexo: 'H' });
+alta(suplantada, '2026-11-24');
+const sSuplantada = solicitud('no-es-la-persona', suplantada, 'poda', 'nueva', { fecha: '2026-11-24' });
+enviar(sSuplantada, '2026-11-24');
+validar(sSuplantada, '2026-11-26', '2026-12-02');
+citaResultado(sSuplantada, '2026-12-02', '10:20', 'no_es_la_persona', 'La fotografía de la identificación y la de la cuenta no son de quien se presentó.');
+
+// Otra, ya aclarada: la Dirección desbloqueó la cuenta con motivo (C8-D, D4); la solicitud sigue concluida
+const desbloqueada = persona('desbloqueada', { nombre: 'Leticia', primer: 'Supuesto', segundo: 'Desbloqueo', sexo: 'M' });
+alta(desbloqueada, '2026-11-19');
+const sDesbloqueada = solicitud('desbloqueada', desbloqueada, 'poda', 'nueva', { fecha: '2026-11-19' });
+enviar(sDesbloqueada, '2026-11-19');
+validar(sDesbloqueada, '2026-11-20', '2026-11-25');
+citaResultado(sDesbloqueada, '2026-11-25', '10:20', 'no_es_la_persona', 'Se presentó su hermana con la identificación de la titular.');
+en('2026-12-03', '13:00');
+como(DIRECTIVO, 'personal', 'directivo');
+conMotivo('Se presentó en la Dirección con su identificación original; puede iniciar una solicitud nueva.');
+emitir(`UPDATE apd.solicitante SET bloqueo_motivo = NULL, estado = 'activa' WHERE id = ${q(desbloqueada.id)}`);
+sinMotivo();
+
+// En su cita de cotejo documental: el personal corrige un apellido mal escrito («Corregir un dato», D1-D2) y, como trae su
+// constancia, cambia la factura de público en general a su nombre (factura en la cita, 20/12/2026). Queda por facturar
+const corrige = persona('corrige-y-factura', { nombre: 'Mauricio', primer: 'Supuesto', segundo: 'Prueva', sexo: 'H' });
+alta(corrige, '2026-11-25');
+const sCorrige = solicitud('corrige-y-factura', corrige, 'poda', 'nueva', { fecha: '2026-11-25', sinDatosFiscales: true });
+enviar(sCorrige, '2026-11-25');
+validar(sCorrige, '2026-11-27', '2026-12-08');
+en('2026-12-08', '10:10');
+como(COTEJO, 'personal', 'revision_cotejo');
+conMotivo('El segundo apellido se escribe con «b», como en su identificación.', 'cita');
+emitir(`UPDATE apd.solicitante SET segundo_apellido = 'Prueba' WHERE id = ${q(corrige.id)}`);
+sinMotivo();
+corrige.segundo = 'Prueba';
+emitir(`UPDATE apd.solicitud SET factura_con_datos = true WHERE id = ${q(sCorrige.id)}`);
+emitir(`INSERT INTO apd.documento (id, solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
+  VALUES (${q(uuid(`csf-cita:${sCorrige.id}`))}, ${q(sCorrige.id)}, 'constancia_situacion_fiscal', ${q(`ficticio/${sCorrige.id}/constancia-en-cita.pdf`)}, 'constancia.pdf', 'application/pdf', 96512,
+    encode(sha256(convert_to(${q(sCorrige.id + 'csf-cita')}, 'UTF8')), 'hex'))`);
+sCorrige.conDatos = true;
+cotejar(sCorrige, '2026-12-08');
+
 en(CORTE, '20:00');
 emitir(`SELECT set_config('apd.ahora_simulado', '', false)`);
 

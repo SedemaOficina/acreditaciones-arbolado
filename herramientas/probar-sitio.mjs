@@ -1364,7 +1364,8 @@ async function caminosCotejo(navegador) {
       (porDia[d] ||= {})[k] = (porDia[d][k] || 0) + 1;
     }
     const ORDEN = [['atendida', 'atendida', 'atendidas'], ['no_se_presento', 'no se presentó', 'no se presentaron'], ['sin_pago', 'sin pago', 'sin pago'],
-      ['pausa_vencida', 'pausa vencida', 'pausas vencidas'], ['cancelada', 'cancelada', 'canceladas'], ['pendiente', 'por atender', 'por atender'], ['en_pausa', 'en pausa', 'en pausa']];
+      ['pausa_vencida', 'pausa vencida', 'pausas vencidas'], ['no_es_la_persona', 'no era la persona', 'no eran la persona'],
+      ['reprogramada', 'reprogramada', 'reprogramadas'], ['cancelada', 'cancelada', 'canceladas'], ['pendiente', 'por atender', 'por atender'], ['en_pausa', 'en pausa', 'en pausa']];
     let iguales = 0;
     const distintos = [];
     for (const [d, k] of Object.entries(porDia).sort()) {

@@ -917,8 +917,9 @@ const casos = [
                            FROM apd.correccion WHERE dato = 'nombre' AND solicitante_id = ${PERSONA_VIGENTE});
      ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'correccion_nombre' AND entidad_id = (${PERSONA_VIGENTE})::text); END $$;`],
   ['Cambiar el correo o el teléfono no es una corrección: no pide motivo ni deja renglón', 'ok', null, `
+     CREATE TEMP TABLE antes AS SELECT count(*) AS n FROM apd.correccion;
      UPDATE apd.solicitante SET telefono = '5512345678' WHERE id = ${PERSONA_VIGENTE};
-     DO $$ BEGIN ASSERT NOT EXISTS (SELECT 1 FROM apd.correccion); END $$;`],
+     DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.correccion) = (SELECT n FROM antes); END $$;`],
   ['La cuenta del servicio no escribe correcciones a mano ni llama la función', { sqlstate: '42501' }, null, `
      INSERT INTO apd.correccion (solicitante_id, dato, motivo, pedida_en, corregida_por)
      VALUES (${PERSONA_VIGENTE}, 'nombre', 'Prueba de escritura directa', 'cita', 'x');`],

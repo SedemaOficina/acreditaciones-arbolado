@@ -769,7 +769,8 @@
       "bloquea": "no",
       "desde": "2026-12-13",
       "titulo": "Lineamientos: quitar la CURP como documento, las copias impresas del cotejo documental y repetir identificación y domicilio en dictaminador",
-      "recomendacion": "La plataforma ya lo aplica (decisiones de Liber del 13/12/2026, fichas). Falta llevarlo al anteproyecto: Anexo 1 sin la CURP como documento (basta la de la cuenta, LNETB art. 65) y con identificación y comprobante de domicilio de dictaminador nueva como «sólo si cambiaron o ya no están vigentes»; art. 33, fracc. II: «los originales de los documentos que cargó en la Plataforma», sin la copia impresa para el expediente."
+      "recomendacion": "La plataforma ya lo aplica (decisiones de Liber del 13/12/2026, fichas). Falta llevarlo al anteproyecto: Anexo 1 sin la CURP como documento (basta la de la cuenta, LNETB art. 65) y con identificación y comprobante de domicilio de dictaminador nueva como «sólo si cambiaron o ya no están vigentes»; art. 33, fracc. II: «los originales de los documentos que cargó en la Plataforma», sin la copia impresa para el expediente.",
+      "lineamientos": "Anteproyecto 0.15 (20/12/2026): incorporado. Art. 33, fracc. II, sólo los originales (el expediente se integra con lo cargado en la Plataforma); Anexo 1 sin la constancia de CURP y, en dictaminador nueva, identificación y comprobante de domicilio «si cambió o venció»; Anexo 2, fila 3, sin copia impresa. Queda entre corchetes la confirmación del área (P227)."
     },
     {
       "id": "P226",
@@ -785,7 +786,8 @@
       "bloquea": "no",
       "desde": "2026-12-15",
       "titulo": "Confirmar con el área si en la cita de cotejo documental bastan los originales o también se piden copias",
-      "recomendacion": "Liber (15/12/2026): hay que preguntarlo. Hoy la plataforma y el anteproyecto dicen «sólo los originales, sin copias» (decisión del 13/12/2026, PR #51, ver P224), en el acuse y los avisos de la cita. Si el área necesita copias para el expediente, cambian esos textos, la lista de lo que se lleva a la cita y el art. 33, fracc. II del anteproyecto."
+      "recomendacion": "Liber (15/12/2026): hay que preguntarlo. Hoy la plataforma y el anteproyecto dicen «sólo los originales, sin copias» (decisión del 13/12/2026, PR #51, ver P224), en el acuse y los avisos de la cita. Si el área necesita copias para el expediente, cambian esos textos, la lista de lo que se lleva a la cita y el art. 33, fracc. II del anteproyecto.",
+      "lineamientos": "Anteproyecto 0.15: art. 33, fracc. II (sólo originales), con la confirmación del área entre corchetes."
     },
     {
       "id": "P228",
@@ -793,7 +795,8 @@
       "bloquea": "datos reales",
       "desde": "2026-12-19",
       "titulo": "Validar con el área los días y el plazo de la cita de cotejo documental (lunes a viernes, dentro de los 20 días hábiles siguientes a la validación)",
-      "recomendacion": "Liber (19/12/2026): la regla está en la plataforma (parámetro dias_habiles_cita = 20, decisión del 26/10/2026, P205; sábados y domingos se rechazan, P150) pero falta validarla con el área. Si cambia, se ajusta el parámetro desde Configuración y el anteproyecto. Se liga a P69 (cupo y duración de cada cita)."
+      "recomendacion": "Liber (19/12/2026): la regla está en la plataforma (parámetro dias_habiles_cita = 20, decisión del 26/10/2026, P205; sábados y domingos se rechazan, P150) pero falta validarla con el área. Si cambia, se ajusta el parámetro desde Configuración y el anteproyecto. Se liga a P69 (cupo y duración de cada cita).",
+      "lineamientos": "Anteproyecto 0.15: art. 32 (veinte días, en un horario con lugar)."
     },
     {
       "id": "P229",
@@ -802,7 +805,7 @@
       "desde": "2026-12-20",
       "titulo": "Confirmar con el área si de verdad se abre un expediente físico por persona, o si basta el expediente electrónico",
       "recomendacion": "Liber (20/12/2026): revisar si el área realmente abre y archiva un expediente físico; quizá ni siquiera es necesario. Hoy el sistema lo supone (decisiones del 14/10/2026: la cita presencial existe porque «la Secretaría necesita expedientes físicos», y el expediente es uno por CURP, EXP-AAAA-NNNN, que asigna la base al terminar el primer cotejo documental). Desde P224 (13/12/2026) la persona ya no lleva copias: el expediente usa los PDF de la Plataforma, así que en papel sólo quedaría el acuse firmado de la entrega de la credencial. Preguntar al área: (1) si hoy abre carpetas en papel, dónde las guarda y quién las consulta; (2) si alguna norma, auditoría o el archivo de concentración le exige conservarlas en papel; (3) si el acuse de entrega puede firmarse y guardarse sólo en digital. Si no hace falta: el número de expediente se quita o pasa a ser sólo electrónico (apd.solicitante.numero_expediente, apd.asignar_expediente, serie E de folios, «Número de expediente» en «Mis trámites», el cotejo documental y la bandeja, y el correo «Terminó tu cotejo documental»), se revisan la decisión del 14/10/2026 sobre la cita y la del acuse escaneado, y se ajusta el anteproyecto. La cita presencial se queda de todos modos para verificar identidad, originales y pago.",
-      "lineamientos": "Anteproyecto 0.14: Art. 3, fraccs. VI y XII (definición de expediente: documentos físicos y electrónicos); Art. 31; Art. 33, fracc. II (aún dice «copia impresa … para su expediente»: revisar contra P224); Art. 46 (comprobante de recepción al expediente)."
+      "lineamientos": "Anteproyecto 0.15: art. 3, fracc. XII (definición de expediente: aún «documentos físicos y electrónicos»); art. 33 (desde la 0.15 el expediente se integra con lo cargado en la Plataforma, con la duda entre corchetes); art. 46 (comprobante de recepción)."
     },
     {
       "id": "P230",
@@ -810,7 +813,8 @@
       "bloquea": "datos reales",
       "desde": "2026-12-20",
       "titulo": "Llevar a los lineamientos cómo se corrige un dato que la persona registró mal («Corregir un dato»)",
-      "recomendacion": "Decisiones D1-D2 de Liber (20/12/2026): la persona lo pide en su cita de cotejo documental o por soporte, y el personal de revisión y cotejo documental o la administración lo corrige con motivo, que queda en el historial; no se pide un documento que la Secretaría ya tiene (LNETB, art. 78). Falta el artículo del anteproyecto que lo diga: [Art. __, fracc. __]. Hoy aplica a CURP y nombre (bloque 171); la factura, la adscripción y los estudios se agregan en los bloques 2 y 3."
+      "recomendacion": "Decisiones D1-D2 de Liber (20/12/2026): la persona lo pide en su cita de cotejo documental o por soporte, y el personal de revisión y cotejo documental o la administración lo corrige con motivo, que queda en el historial; no se pide un documento que la Secretaría ya tiene (LNETB, art. 78). Falta el artículo del anteproyecto que lo diga: [Art. __, fracc. __]. Hoy aplica a CURP y nombre (bloque 171); la factura, la adscripción y los estudios se agregan en los bloques 2 y 3.",
+      "lineamientos": "Anteproyecto 0.15 (20/12/2026): art. 71, «Cambio y corrección de datos», párrafo segundo: nombre, CURP, adscripción y datos de la factura los corrige la Secretaría a petición de la persona, en la cita de cotejo documental o por los medios de atención del art. 73, con constancia del dato anterior, el corregido, el motivo, quién y cuándo, sin pedir documentos que ya tiene. Falta la revisión de la Dirección Jurídica."
     },
     {
       "id": "P231",
@@ -818,7 +822,8 @@
       "bloquea": "datos reales",
       "desde": "2026-12-20",
       "titulo": "Confirmar con Facturación cómo cancela y sustituye una factura ya emitida con datos equivocados, y quién paga la reposición de una credencial con error",
-      "recomendacion": "Decisión D3 de Liber (20/12/2026): se incluye en el bloque 4 de «Corregir un dato» (factura sustituta ligada a la anterior; tercer motivo de reposición, «error en los datos», sin acta). Antes de programarlo: si Facturación hoy cancela y sustituye CFDI, en qué plazo, y si la reposición por error de la persona paga cuota y la de error de la Secretaría no."
+      "recomendacion": "Decisión D3 de Liber (20/12/2026): se incluye en el bloque 4 de «Corregir un dato» (factura sustituta ligada a la anterior; tercer motivo de reposición, «error en los datos», sin acta). Antes de programarlo: si Facturación hoy cancela y sustituye CFDI, en qué plazo, y si la reposición por error de la persona paga cuota y la de error de la Secretaría no.",
+      "lineamientos": "Anteproyecto 0.15: art. 15 (reposición por error en los datos, sin acta; cuota entre corchetes) y art. 52, párrafo tercero (factura sustituta relacionada con la anterior; procedimiento y plazo entre corchetes)."
     },
     {
       "id": "P232",
@@ -826,7 +831,8 @@
       "bloquea": "datos reales",
       "desde": "2026-12-20",
       "titulo": "Llevar a los lineamientos la cancelación de la solicitud: la persona en línea hasta antes de su cotejo documental y el personal siempre, con causa",
-      "recomendacion": "Decisión D1 de Liber (20/12/2026), programada en el bloque 173 (C8-A). El anteproyecto 0.14 prevé concluir por documento falso (art. 31) pero no el desistimiento de la persona: falta el artículo que lo diga, [Art. __, fracc. __]. Confirmar también que la cancelación no impide iniciar otra solicitud de inmediato."
+      "recomendacion": "Decisión D1 de Liber (20/12/2026), programada en el bloque 173 (C8-A). El anteproyecto 0.14 prevé concluir por documento falso (art. 31) pero no el desistimiento de la persona: falta el artículo que lo diga, [Art. __, fracc. __]. Confirmar también que la cancelación no impide iniciar otra solicitud de inmediato.",
+      "lineamientos": "Anteproyecto 0.15 (20/12/2026): art. 31, «Cancelación y reapertura de la solicitud», párrafos primero a tercero: la persona cancela en la Plataforma hasta antes de su cita de cotejo documental, con confirmación expresa; la Secretaría, en cualquier etapa antes de la emisión, fundada y motivada (a petición de la persona, documento falso o alterado u otra causa justificada); no impide una nueva solicitud y el pago sigue el art. 53. Falta la revisión de la Dirección Jurídica."
     },
     {
       "id": "P233",
@@ -834,7 +840,8 @@
       "bloquea": "datos reales",
       "desde": "2026-12-20",
       "titulo": "Definir con Finanzas qué pasa con el pago de una solicitud que se cancela después de pagar",
-      "recomendacion": "Hoy la plataforma dice que el pago queda con esa solicitud y no se usa en otra (lineamientos, art. 53: el pago ampara una solicitud; devoluciones marcadas [Verificar]). Confirmar si procede devolución, en qué plazo y con qué documento, o si puede aplicarse a una solicitud nueva. Auditoría C8, C8-11."
+      "recomendacion": "Hoy la plataforma dice que el pago queda con esa solicitud y no se usa en otra (lineamientos, art. 53: el pago ampara una solicitud; devoluciones marcadas [Verificar]). Confirmar si procede devolución, en qué plazo y con qué documento, o si puede aplicarse a una solicitud nueva. Auditoría C8, C8-11.",
+      "lineamientos": "Anteproyecto 0.15: art. 53 (el pago ampara una sola solicitud; devoluciones entre corchetes), al que remite el art. 31."
     },
     {
       "id": "P234",
@@ -850,7 +857,8 @@
       "bloquea": "datos reales",
       "desde": "2026-12-20",
       "titulo": "Llevar a los lineamientos la reprogramación de la cita de cotejo documental antes de su día, sin que cuente como inasistencia",
-      "recomendacion": "Decisión D2 de Liber (20/12/2026), programada en el bloque 174 (C8-B): el personal la cambia a petición de la persona, con motivo, una vez por solicitud (parámetro reprogramaciones_cita). El art. 35 del anteproyecto 0.14 cuenta las inasistencias pero no prevé reprogramar: falta la fracción que lo diga, [Art. 35, fracc. __]. Confirmar con el área si una vez basta."
+      "recomendacion": "Decisión D2 de Liber (20/12/2026), programada en el bloque 174 (C8-B): el personal la cambia a petición de la persona, con motivo, una vez por solicitud (parámetro reprogramaciones_cita). El art. 35 del anteproyecto 0.14 cuenta las inasistencias pero no prevé reprogramar: falta la fracción que lo diga, [Art. 35, fracc. __]. Confirmar con el área si una vez basta.",
+      "lineamientos": "Anteproyecto 0.15 (20/12/2026): art. 35, párrafo tercero: a petición de la persona, antes del día de su cita, la Secretaría la reprograma por [una] sola ocasión, con motivo; no cuenta como inasistencia. Falta que el área confirme si una vez basta."
     },
     {
       "id": "P236",
@@ -858,7 +866,8 @@
       "bloquea": "datos reales",
       "desde": "2026-12-20",
       "titulo": "Llevar a los lineamientos la reapertura de una solicitud cerrada por un error del personal, con plazo de días hábiles",
-      "recomendacion": "Decisión D3 de Liber (20/12/2026), bloque 175 (C8-C): la Dirección o la administración reabre dentro de 10 días hábiles (parámetro dias_habiles_reabrir) con motivo, y la solicitud regresa al paso en que estaba; si se cerró por inasistencias, la última deja de contar. Falta el artículo que lo prevea, [Art. __, fracc. __], y confirmar el plazo con Jurídica."
+      "recomendacion": "Decisión D3 de Liber (20/12/2026), bloque 175 (C8-C): la Dirección o la administración reabre dentro de 10 días hábiles (parámetro dias_habiles_reabrir) con motivo, y la solicitud regresa al paso en que estaba; si se cerró por inasistencias, la última deja de contar. Falta el artículo que lo prevea, [Art. __, fracc. __], y confirmar el plazo con Jurídica.",
+      "lineamientos": "Anteproyecto 0.15 (20/12/2026): art. 31, párrafo cuarto: lo concluido, cancelado o registrado por error de la Secretaría (inasistencia, asistencia, resultado) se reabre dentro de [diez] días, con motivo; regresa a la etapa en que estaba y el registro erróneo no cuenta; no procede si ya hay otra solicitud del mismo tipo. Falta que la Dirección Jurídica confirme el plazo."
     }
   ],
   "resueltos": [
