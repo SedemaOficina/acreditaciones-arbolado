@@ -3311,8 +3311,32 @@ C8-04: al marcar «no es la persona» la solicitud seguía validada y el desbloq
   dice que la solicitud se concluyó.
 - probar-base: 610 de 610 casos; concurrencia 31 de 31. `SOLO=excepciones` y los caminos del cotejo cubren las pantallas.
 
+## 2026-12-20 · Bloque 177 · Sin franja también al registrar (Revisar y cotejo documental)
 
-## 2026-12-20 · Bloque 177 · Datos de prueba con las excepciones del trámite y lineamientos 0.15
+Liber reportó con captura que, al terminar un cotejo documental, la franja de arriba (regreso «Cotejo documental», la
+persona, el folio y la cita, «Atendida» y «Datos de la persona») volvía a salir, aunque el 19/12 se había quitado. Era el
+diseño de la 0.120: la franja sólo se ocultaba mientras la barra de pasos estaba a la vista y, al registrar, regresaba con
+el estado nuevo.
+
+- `app/apd.css`: desde 1280 px, con la tarjeta del resultado a la vista (`[data-resultado]:not([hidden])`), la franja no se
+  muestra y `--alto-franja` vale 0. Aplica igual a «Revisar una solicitud». De 1024 a 1279 px no cambia.
+- `app/personal.js`: el comentario de `franjaEnColumna` dice el comportamiento nuevo.
+- Prueba nueva `SOLO=franja` (registra de verdad en Revisar y en el cotejo, a 1100 y 1440 px): a 1440 no hay franja, el
+  resultado queda hasta arriba y conserva su regreso; a 1100 la franja sigue. Sin el cambio, las dos de 1440 fallan.
+
+## 2026-12-20 · Bloque 178 · La calificación no se escribe a mano: la recalcula el examen en línea
+
+- Liber (ficha, 20/12/2026 15:52 UTC): con el examen automatizado, que el personal escriba una calificación abre una
+  puerta. Eligió «Recalcular, sin escribir números». Sustituye la parte de calificación del bloque 175.
+- Base: `apd.examen_correccion` rechaza cualquier cambio de calificación que no venga del examen en línea
+  (`usuario_tipo` sistema, origen `examen_web`): `calificacion_no_se_escribe`. Siguen el plazo y la emisión.
+  `apd.anotar_correccion` registra el recálculo con `pedida_en = recalculo` (nuevo valor del CHECK de `apd.correccion`).
+- Pantalla: se quitó «Corregir la calificación» de «Consulta de trámites»; la tarjeta dice que el examen en línea la
+  recalcula con las respuestas guardadas. El contrato para el servidor real va en docs/EXAMEN-SEB.md, sección 6.
+- Reponer el examen por falla del equipo ya existía (suspender y código nuevo, sin perder respuestas ni tiempo).
+- probar-base: 613 de 613; concurrencia 31 de 31. `SOLO=excepciones` 78 de 78.
+
+## 2026-12-20 · Bloque 179 · Datos de prueba con las excepciones del trámite y lineamientos 0.15
 
 Liber pidió que lineamientos, artefactos y datos de prueba contemplen las últimas actualizaciones y todos los casos.
 
@@ -3326,4 +3350,4 @@ Liber pidió que lineamientos, artefactos y datos de prueba contemplen las últi
 - Pendientes: campo `lineamientos` de P224, P227-P233, P235 y P236 apunta a la versión de trabajo 0.15 (fuera del repositorio).
   La 0.15 mete los cambios dentro de los artículos existentes (31, 33, 35, 36, 42, 52, 71) para no recorrer la numeración.
 - Agenda de citas: el encabezado del día cuenta aparte «reprogramada» (C8-B), como ya contaba «no era la persona».
-- probar-base: 610 de 610 casos.
+- probar-base: 613 de 613 casos (sobre la 0.130).

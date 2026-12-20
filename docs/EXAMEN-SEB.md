@@ -130,3 +130,21 @@ cumplir esto:
 Lo prueban, con el reloj del servidor simulado adelantado, las pruebas «reloj durante un corte» de
 `herramientas/probar-examen.mjs` (teléfono y escritorio): sin señal no avanza, con señal avanza, el tope se respeta, quien
 aplica ve «Sin conexión desde…», lo pendiente se envía antes de reanudar, la pausa queda en la bitácora y el corte de luz.
+
+## 6. Contrato del servidor real: recalcular una calificación
+
+Decisión de Liber del 20/12/2026: nadie del personal escribe una calificación. Si una pregunta del banco tenía mal la
+respuesta correcta, se corrige la clave y el servidor del examen recalcula a cada persona que la contestó con las
+respuestas que guardó (aciertos / preguntas × 10, un decimal, sin redondear hacia arriba) y actualiza `apd.examen`:
+
+- Con la cuenta del servicio y el contexto `usuario_tipo = sistema`, `usuario` = la cuenta del examen en línea,
+  `pedida_en = recalculo` y `motivo` con la pregunta y la clave corregidas (al menos 10 caracteres).
+- Sólo calificaciones con origen `examen_web`, antes de emitir la acreditación y dentro de `dias_habiles_reabrir` días
+  hábiles desde la captura. La base rechaza lo demás (`calificacion_no_se_escribe`, `calificacion_emitida`,
+  `calificacion_fuera_de_plazo`).
+- La base recalcula el resultado (aprobada ↔ no acreditada) y deja el valor anterior, el nuevo y el motivo en
+  `apd.correccion` y en la bitácora.
+
+Si falla el equipo durante el examen, no se recalcula: quien aplica lo suspende y da un código nuevo; la persona sigue
+con sus respuestas y el tiempo que le quedaba.
+

@@ -8254,18 +8254,11 @@ async function excepcionesC8(navegador) {
       await page.click('#reabrir [data-accion="enviar"]');
       await page.waitForSelector('[data-excepcion-hecha]');
       comprueba(/Cita nueva: .*18 de diciembre/.test(await page.textContent('[data-excepcion-hecha]')), t('reabierta con su cita nueva'));
-      // Corregir la calificación (P07)
+      // La calificación no se escribe a mano (decisión de Liber del 20/12/2026): sin botón ni campo; se explica el recálculo
       await page.goto(BASE + `ventanilla.html?perfil=directivo&persona=${noAcreditada.solicitante_id}`);
-      await page.waitForSelector(`[data-corregir-calificacion="${noAcreditada.folio}"]`);
-      await page.click(`[data-corregir-calificacion="${noAcreditada.folio}"]`);
-      await page.waitForSelector('#dlg-calificacion[open]');
-      await page.fill('#calificacion-nueva', '8.5');
-      await page.check('#calificacion input[name="origen"][value="error_personal"]', { force: true });
-      await page.fill('#motivo-calificacion', 'Se capturó 6.5 en lugar de 8.5 del examen calificado.');
-      await conAxe('diálogo de calificación');
-      await page.click('#calificacion [data-accion="enviar"]');
-      await page.waitForSelector('[data-excepcion-hecha]');
-      comprueba(/De 6.5 a 8.5: aprobó/.test(await page.textContent('[data-excepcion-hecha]')), t('la calificación corregida cambia el resultado a aprobada'));
+      await page.waitForSelector(`[data-calificacion-recalculo="${noAcreditada.folio}"]`);
+      comprueba(!(await page.$('[data-corregir-calificacion]')) && !(await page.$('#dlg-calificacion')) && /recalcula con las respuestas guardadas/.test(await page.textContent(`[data-calificacion-recalculo="${noAcreditada.folio}"]`)),
+        t('la calificación no se escribe: no hay botón ni campo, y se explica que el examen en línea la recalcula'));
       // El perfil de capacitación no cancela
       await page.goto(BASE + `ventanilla.html?perfil=capacitacion&persona=${trasCotejo.solicitante_id}`);
       await page.waitForTimeout(1000);
@@ -11088,6 +11081,52 @@ const MENU_ESPERADO = {
    contenido, por categorías, con iconos y globitos de lo pendiente; se pliega a una barra de iconos y lo recuerda; en
    Revisar, Cotejo, Factura y Entregar empieza plegado; facturación (una sección) sin columna. En teléfono, botón «Menú»
    que despliega la lista y Escape la cierra. */
+/* ── Sin franja al registrar (reporte de Liber del 20/12/2026; SOLO=franja): desde 1280 px, «Revisar una solicitud» y
+   «Cita de cotejo documental» ya no tenían franja arriba mientras se ven los pasos (19/12/2026), pero al registrar regresaba
+   con el regreso, la persona, el folio, el estado y «Datos de la persona». Ahora el resultado queda solo, con su regreso; de
+   1024 a 1279 px la franja sigue (ahí es el contexto de todo el trabajo). ── */
+async function sinFranjaAlRegistrar(navegador, ancho, alto) {
+  const t = (m) => `[sin franja al registrar ${ancho}] ${m}`;
+  const conFranja = ancho < 1280;
+  const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
+  const pg = await c.newPage();
+  const errores = [];
+  pg.on('pageerror', (e) => errores.push(e.message));
+  const mira = () => pg.evaluate(() => {
+    const franja = document.querySelector('[data-franja]');
+    const hecho = document.querySelector('section[data-resultado]');
+    return { franja: franja.checkVisibility(), arriba: Math.round(hecho.getBoundingClientRect().top - document.querySelector('main').getBoundingClientRect().top),
+      regreso: [...hecho.querySelectorAll('a')].some((a) => a.checkVisibility() && /revision\.html|citas\.html/.test(a.getAttribute('href'))) };
+  });
+  try {
+    // Revisar: acepta todo y da la cita
+    await pg.goto(BASE + 'revisar.html?folio=APD-S-2026-00044');
+    await pg.waitForSelector('#formulario:not([hidden])');
+    await aceptaTodos(pg);
+    await pg.fill('#cita_fecha', '28/12/2026');
+    await pg.check('input[name="cita_hora"][value="10:00"]');
+    await pg.click('[data-accion="enviar"]');
+    await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
+    const r = await mira();
+    comprueba(r.franja === conFranja && r.regreso && (conFranja || r.arriba < 60),
+      t(`Revisar: al registrar, ${conFranja ? 'la franja sigue arriba' : 'no regresa la franja y el resultado queda hasta arriba'}, con su regreso (${JSON.stringify(r)})`));
+    // Cotejo: no se presentó y cita nueva
+    await pg.goto(BASE + `cotejo.html?folio=${conCita.folio}`);
+    await pg.waitForSelector('[data-atender-simulada]:not([hidden]), #formulario:not([hidden])');
+    if (await pg.isVisible('[data-atender-simulada]')) await pg.click('[data-atender-simulada]');
+    await pg.waitForSelector('#formulario:not([hidden])');
+    await pg.click('[data-no-se-presento]');
+    await alPaso(pg, 'Resultado');
+    await pg.fill('#cita_fecha', '28/12/2026');
+    await pg.check('input[name="cita_hora"][value="09:30"]');
+    await pg.click('[data-accion="enviar"]');
+    await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
+    const k = await mira();
+    comprueba(k.franja === conFranja && k.regreso && (conFranja || k.arriba < 60),
+      t(`cotejo documental: al registrar, ${conFranja ? 'la franja sigue arriba' : 'no regresa la franja y el resultado queda hasta arriba'}, con su regreso (${JSON.stringify(k)})`));
+    comprueba(!errores.length, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 2).join(' | ') : ''}`));
+  } finally { await c.close(); }
+}
 /* ── Menú lateral sin encimados (reporte de Liber del 19/12/2026): al plegar y desplegar, nada de la página queda encima
    de la columna ni de su flechita. Antes la franja fija de Revisar y del cotejo (z-barra, igual que la columna abierta
    encima) tapaba el menú abierto entre 1024 y 1599 px. Se revisa con la página bajada, en varias pantallas. ── */
@@ -11361,6 +11400,10 @@ try {
     await parte('menú sin encimados a 1024', () => menuSinEncimados(navegador, 1024, 768));
     await parte('menú sin encimados a 1280', () => menuSinEncimados(navegador, 1280, 900));
     await parte('menú sin encimados a 1680', () => menuSinEncimados(navegador, 1680, 1000));
+  }
+  if (toca('franja')) {
+    await parte('sin franja al registrar a 1100', () => sinFranjaAlRegistrar(navegador, 1100, 800));
+    await parte('sin franja al registrar a 1440', () => sinFranjaAlRegistrar(navegador, 1440, 900));
   }
   if (toca('material')) {
     await parte('material en teléfono', () => materialEstudio(navegador, 390, 844, 'telefono'));

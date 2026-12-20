@@ -203,10 +203,6 @@
     const ins = (datos.inscripcion || []).find((i) => i.solicitud_id === s.id && i.activa);
     return ins ? (datos.examen || []).find((e) => e.inscripcion_id === ins.id) : null;
   };
-  const seCorrigeCalificacion = (datos, s) => {
-    const e = ['aprobada', 'no_acreditada'].includes(s.estado) && APD.reabre(datos, PERFIL) ? examenDe(datos, s) : null;
-    return Boolean(e) && APD.hoy(datos) <= APD.limiteReabrir(datos, e.capturado_en);
-  };
   const vivoReabrir = {};
   let reabriendo = null;
   let cargaReabrir = false;
@@ -264,34 +260,6 @@
   });
   if (dReabrir) APD_PERSONAL.vigilaDiaCita(dReabrir.form, 'nueva_fecha');
 
-  /* Corregir la calificación (P07; D3): antes de emitir la acreditación, dentro del plazo desde la captura */
-  let calificando = null;
-  const dCalificacion = X && X.dialogo('calificacion', {
-    alAbrir(datos, p, s) {
-      const e = examenDe(datos, s);
-      const g = (datos.grupo || []).find((x) => x.id === ((datos.inscripcion || []).find((i) => i.solicitud_id === s.id && i.activa) || {}).grupo_id) || {};
-      calificando = { p, s, anterior: e.calificacion, minima: Number(g.calificacion_minima) };
-      dCalificacion.form.querySelector('[data-calificacion-titulo]').textContent = `Corregir la calificación de ${APD.nombreCompleto(p)}`;
-      dCalificacion.form.querySelector('[data-calificacion-ayuda]').textContent = `Capturada: ${e.calificacion} (mínima para aprobar: ${g.calificacion_minima}). Se corrige hasta el ${APD.fechaCorta(APD.limiteReabrir(datos, e.capturado_en))}, antes de emitir la acreditación; el resultado se recalcula.`;
-    },
-    enviar(d) {
-      const { p, s, anterior } = calificando;
-      const cal = Number(String(d.calificacion).replace(',', '.'));
-      if (cal === Number(anterior)) return Promise.reject({ errores: [{ campo: 'calificacion', mensaje: 'Es la misma calificación que ya está capturada.' }] });
-      return X.guardaComprobado({
-        folio: s.folio,
-        antes: (d1) => { const x = d1.solicitud.find((y) => y.folio === s.folio); return x && seCorrigeCalificacion(d1, x) ? null : 'la solicitud ya cambió o pasó el plazo: recargue la página para verla como está'; },
-        evento: () => ({ tipo: 'corregir_calificacion', calificacion: cal, motivo: String(d.motivo || '').trim(), origen: d.origen, perfil: PERFIL, por: quien.usuario }),
-        comprueba: (d2) => { const x = d2.solicitud.find((y) => y.folio === s.folio); const e = x && examenDe(d2, x); return e && Number(e.calificacion) === cal ? null : 'la calificación no se corrigió: recargue la página'; }
-      }).catch(mensajeGuardado('No se corrigió la calificación', 'la calificación'))
-        .then(({ datos: d2 }) => {
-          hecho = { tipo: 'calificacion', folio: s.folio, anterior, nueva: cal };
-          dCalificacion.dlg.close();
-          ficha(d2, d2.solicitante.find((x) => x.id === p.id) || p, true);
-        });
-    }
-  });
-
   /* C8-D · Desbloquear la cuenta (decisión D4): la Dirección o la administración, con motivo */
   let desbloqueando = null;
   const dDesbloquear = X && X.dialogo('desbloquear', {
@@ -346,10 +314,6 @@
           lineas: [`La Secretaría reabrió tu solicitud ${s.folio} (${APD.TIPOS[s.tipo_acreditacion]}).`, `Ahora está en «${(APD.ESTADOS[s.estado] || {}).texto || s.estado}».`,
             conCita ? `Tu cita de cotejo documental es el ${APD.fechaLarga(s.cita_en, { hora: true })}.` : null, `Motivo: ${APD.paraTi(s.reabierta_motivo)}`].filter(Boolean) });
       }
-      if (s && hecho.tipo === 'calificacion') {
-        $('[data-ficha-datos]').before(FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: `Se corrigió la calificación de ${s.folio}`,
-          texto: `De ${hecho.anterior} a ${hecho.nueva}: ${s.estado === 'aprobada' ? 'aprobó el examen' : 'no aprobó el examen'}.` }));
-      }
       if (s && hecho.tipo === 'desbloqueada' && p.estado === 'activa') {
         $('[data-ficha-datos]').before(FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: 'Se desbloqueó la cuenta', texto: `Motivo: ${p.desbloqueo_motivo}` }));
         if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'C7', para: 'personal', a: { nombre: APD.nombreCompleto(p), correo: p.correo },
@@ -358,7 +322,7 @@
       }
       hecho = null;
     }
-    // Lo de la Dirección y la administración (C8-C y C8-D): reabrir, corregir la calificación y desbloquear la cuenta
+    // Lo de la Dirección y la administración (C8-C y C8-D): reabrir y desbloquear la cuenta
     const previaCuenta = $('[data-ficha] [data-cuenta-excepciones]');
     if (previaCuenta) previaCuenta.remove();
     if (X && APD.reabre(datos, PERFIL)) {
@@ -372,10 +336,10 @@
           b.addEventListener('click', () => dReabrir.abre(datos, p, s));
           botones.push(b);
         }
-        if (seCorrigeCalificacion(datos, s)) {
-          const b = el('button', { type: 'button', class: 'btn btn-secundario', 'data-corregir-calificacion': s.folio, texto: 'Corregir la calificación' });
-          b.addEventListener('click', () => dCalificacion.abre(datos, p, s));
-          botones.push(b);
+        // La calificación no se escribe a mano (decisión de Liber del 20/12/2026): la recalcula el examen en línea
+        if (['aprobada', 'no_acreditada'].includes(s.estado) && examenDe(datos, s) && !tarjeta.querySelector('[data-calificacion-recalculo]')) {
+          tarjeta.append(el('p', { class: 'ayuda', 'data-calificacion-recalculo': s.folio,
+            texto: 'La calificación no se escribe a mano. Si una pregunta del examen tenía mal la respuesta correcta, el examen en línea la recalcula con las respuestas guardadas.' }));
         }
         if (botones.length && APD.FINALES.concat(['aprobada']).includes(s.estado)) tarjeta.append(el('div', { class: 'ficha-excepciones', 'data-excepciones': s.folio }, botones));
         else if (botones.length) (tarjeta.querySelector('[data-excepciones]') || tarjeta.appendChild(el('div', { class: 'ficha-excepciones', 'data-excepciones': s.folio }))).prepend(...botones);

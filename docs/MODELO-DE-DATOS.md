@@ -804,7 +804,7 @@ Cada dato que el personal corrigió a petición de la persona: antes, después, 
 | `valor_anterior` | `text` | Sí | Valor antes de corregir (por omisión: `''`) |
 | `valor_nuevo` | `text` | Sí | Valor corregido (por omisión: `''`) |
 | `motivo` | `text` | Sí | Por qué se corrigió (al menos 10 caracteres) |
-| `pedida_en` | `text` | Sí | Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir o calificación; auditoría C8, D3) |
+| `pedida_en` | `text` | Sí | Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir; auditoría C8, D3); recalculo cuando el examen en línea recalcula una calificación con la clave corregida (decisión de Liber del 20/12/2026: nadie la escribe a mano) |
 | `corregida_por` | `text` | Sí | Cuenta del personal que corrigió; la pone la base |
 | `perfil` | `text` | Sí | Perfil con el que corrigió; lo pone la base (por omisión: `''`) |
 | `corregida_en` | `timestamptz` | Sí | Cuándo se corrigió; lo pone la base (por omisión: `now()`) |
@@ -815,7 +815,7 @@ Restricciones e índices:
 - `CONSTRAINT correccion_solicitante_fk FOREIGN KEY (solicitante_id) REFERENCES apd.solicitante (id)`
 - `CONSTRAINT correccion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id)`
 - `CONSTRAINT correccion_dato_fk FOREIGN KEY (dato) REFERENCES apd.dato_corregible (clave)`
-- `CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte', 'error_personal'))`
+- `CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte', 'error_personal', 'recalculo'))`
 - `CONSTRAINT correccion_motivo_ck CHECK (length(trim(motivo)) >= 10)`
 - `CREATE INDEX correccion_persona ON apd.correccion (solicitante_id, corregida_en)`
 - `CREATE INDEX correccion_dato ON apd.correccion (dato, corregida_en)`

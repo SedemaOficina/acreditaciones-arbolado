@@ -1196,8 +1196,6 @@
                · reabrir { motivo, origen, fecha, hora, perfil, por } (apd.solicitud_cambio; decisión D3): la Dirección o la
                  administración, dentro del plazo, de vuelta al paso en que estaba; si regresa a la cita, con una nueva, y si
                  se cerró por inasistencias, la última deja de contar.
-               · corregir_calificacion { calificacion, motivo, perfil, por } (apd.examen_correccion; P07): antes de emitir,
-                 dentro del plazo desde la captura; el resultado se recalcula.
                · desbloquear { motivo, perfil, por } (apd.solicitante_cambio; decisión D4): la Dirección o la administración. */
           function aplicaExcepcion(x) {
             if (x.tipo === 'cancelar_solicitud') {
@@ -1253,18 +1251,6 @@
                 d.inscripcion = d.inscripcion.map((i) => (i.solicitud_id === id && i.activa ? Object.assign({}, i, { activa: false, baja_en: en, motivo_baja: `Solicitud reabierta: ${motivo}` }) : i));
               }
               pon(cambios);
-            } else if (x.tipo === 'corregir_calificacion') {
-              const motivo = String(x.motivo || '').trim();
-              const cal = Number(x.calificacion);
-              if (!['aprobada', 'no_acreditada'].includes(s.estado) || !global.APD.reabre(d, x.perfil) || motivo.length < 10 || !(cal >= 0 && cal <= 10)) return;
-              const ins = d.inscripcion.find((i) => i.solicitud_id === id && i.activa);
-              const ei = ins ? d.examen.findIndex((e) => e.inscripcion_id === ins.id) : -1;
-              if (ei < 0 || hoy > global.APD.limiteReabrir(d, d.examen[ei].capturado_en)) return;
-              const g = d.grupo.find((y) => y.id === ins.grupo_id) || {};
-              const anterior = d.examen[ei].calificacion;
-              d.examen[ei] = Object.assign({}, d.examen[ei], { calificacion: cal, corregida_de: anterior, corregida_motivo: motivo });
-              const estado = cal >= Number(g.calificacion_minima) ? 'aprobada' : 'no_acreditada';
-              if (estado !== s.estado) pon({ estado, estado_desde: fecha(x.en), estado_antes_cierre: estado === 'no_acreditada' ? 'inscrita' : null });
             } else if (x.tipo === 'desbloquear') {
               const p = d.solicitante[persona(s.solicitante_id)];
               if (!p || p.bloqueo_motivo !== 'identidad' || !global.APD.reabre(d, x.perfil) || String(x.motivo || '').trim().length < 10) return;

@@ -31,6 +31,15 @@ const DICT_SIN_PODA = `(SELECT id FROM apd.acreditacion WHERE numero = 'DT-2026-
 const GRUPO_INTEGRACION = `(SELECT id FROM apd.grupo WHERE folio = 'APD-G-2026-004')`;
 // El grupo de la alcaldía (APD-G-2026-003), en curso desde el lunes 12/10: hay otro en curso, el del caso «aprobó», sin concluir
 const GRUPO_EN_CURSO = `(SELECT id FROM apd.grupo WHERE folio = 'APD-G-2026-003')`;
+/* Dos calificaciones del examen en línea (7.0 y 6.9) el último día del grupo en curso, para el recálculo */
+const EXAMEN_WEB = `
+     INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
+     SELECT i.id, d, true, 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa;
+     CREATE TEMP TABLE dos AS SELECT i.id, row_number() OVER (ORDER BY i.id) AS n FROM apd.inscripcion i
+      WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa
+        AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) = 5 LIMIT 2;
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por, origen)
+     SELECT id, '2026-12-11', CASE n WHEN 1 THEN 7.0 ELSE 6.9 END, 'sistema-examen', 'examen_web' FROM dos;`;
 const BORRADOR = `(SELECT id FROM apd.solicitud WHERE estado = 'borrador' LIMIT 1)`;
 const ENVIADA = `(SELECT id FROM apd.solicitud WHERE estado = 'enviada' ORDER BY folio LIMIT 1)`;
 const DICT_OBS = `(SELECT id FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1)`;
@@ -164,6 +173,9 @@ const COMO = (tipo, usuario = 'prueba.automatica') => `SELECT set_config('apd.us
 // Perfil del personal en el acceso del SIA (P27), como lo declara el backend
 // «Corregir un dato» (D1-D3, 20/12/2026): perfil, motivo y dónde lo pidió la persona
 const CORRIGE = (perfil, pedida) => `SELECT set_config('apd.perfil', '${perfil}', true), set_config('apd.motivo', 'Error de captura comprobado con la identificación', true), set_config('apd.pedida_en', '${pedida}', true);`;
+/* Recálculo del examen en línea (decisión de Liber del 20/12/2026): lo hace el sistema de examen, no una persona */
+const RECALCULA = `SELECT set_config('apd.usuario', 'sistema-examen', true), set_config('apd.usuario_tipo', 'sistema', true), set_config('apd.perfil', '', true),
+  set_config('apd.motivo', 'Se corrigió la respuesta correcta de la pregunta 7 del banco', true), set_config('apd.pedida_en', 'recalculo', true);`;
 const PERFIL = (perfil) => `SELECT set_config('apd.perfil', '${perfil}', true);`;
 /* Cambia un parámetro como lo haría la pantalla «Configuración» (decisiones del 13/12/2026): la administración, con motivo
    y, en los del nivel B, con el fundamento; después deja el contexto como estaba (sin perfil) */
@@ -759,26 +771,41 @@ const casos = [
        ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 1) = 'aprobada';
        ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 2) = 'no_acreditada';
      END $$;`],
-  // Corregir la calificación (P07; auditoría C8, D3): la Dirección, con motivo, antes de emitir y dentro del plazo
-  ['Con la acreditación emitida la calificación ya no se corrige', { codigo: 'calificacion_emitida' }, null, `
-     ${CORRIGE('directivo', 'error_personal')}
+  // Recalcular la calificación (P07; decisión de Liber del 20/12/2026, «Recalcular, sin escribir números»): nadie del
+  // personal la escribe; sólo el examen en línea la recalcula con las respuestas guardadas, con motivo y dentro del plazo
+  ['Con la acreditación emitida la calificación ya no se recalcula', { codigo: 'calificacion_emitida' }, null, `
+     ${RECALCULA}
      UPDATE apd.examen SET calificacion = 10 WHERE inscripcion_id IN (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.estado = 'acreditada');`],
-  ['La Dirección corrige una calificación mal capturada: el resultado cambia y queda en «Corregir un dato»', 'ok', '2026-12-09 10:00', `
+  ['La Dirección no escribe una calificación: la recalcula el examen en línea', { codigo: 'calificacion_no_se_escribe' }, '2026-12-09 10:00', `
      ${CORRIGE('directivo', 'error_personal')}
-     UPDATE apd.examen SET calificacion = 8.5 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);
+     UPDATE apd.examen SET calificacion = 8.5 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);`],
+  ['La administración tampoco escribe una calificación', { codigo: 'calificacion_no_se_escribe' }, '2026-12-09 10:00', `
+     ${CORRIGE('administracion', 'error_personal')}
+     UPDATE apd.examen SET calificacion = 8.5 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);`],
+  ['Una calificación capturada a mano no se recalcula', { codigo: 'calificacion_no_se_escribe' }, '2026-12-09 10:00', `
+     ${RECALCULA}
+     UPDATE apd.examen SET calificacion = 8.5 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);`],
+  ['El examen en línea recalcula con la clave corregida: el resultado cambia y queda en «Corregir un dato»', 'ok', '2026-12-11 20:00', `
+     ${EXAMEN_WEB}
+     ${RECALCULA}
+     UPDATE apd.examen SET calificacion = 7.5 WHERE inscripcion_id = (SELECT id FROM dos WHERE n = 2);
      DO $$ BEGIN
-       ASSERT (SELECT estado FROM apd.solicitud WHERE folio = 'APD-S-2026-00060') = 'aprobada';
-       ASSERT EXISTS (SELECT 1 FROM apd.correccion WHERE dato = 'calificacion' AND valor_anterior = '6.5' AND valor_nuevo = '8.5' AND pedida_en = 'error_personal');
+       ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 2) = 'aprobada';
+       ASSERT EXISTS (SELECT 1 FROM apd.correccion WHERE dato = 'calificacion' AND valor_anterior = '6.9' AND valor_nuevo = '7.5' AND pedida_en = 'recalculo' AND corregida_por = 'sistema-examen');
      END $$;`],
-  ['Capacitación no corrige una calificación ya capturada', { codigo: 'reabrir_sin_permiso' }, '2026-12-09 10:00', `
-     ${CORRIGE('capacitacion', 'error_personal')}
-     UPDATE apd.examen SET calificacion = 8.5 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);`],
-  ['Pasado el plazo la calificación ya no se corrige', { codigo: 'calificacion_fuera_de_plazo' }, '2027-01-15 10:00', `
-     ${CORRIGE('directivo', 'error_personal')}
-     UPDATE apd.examen SET calificacion = 8.5 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);`],
+  ['El recálculo pide motivo', { codigo: 'correccion_sin_motivo' }, '2026-12-11 20:00', `
+     ${EXAMEN_WEB}
+     ${RECALCULA}
+     SELECT set_config('apd.motivo', 'corta', true);
+     UPDATE apd.examen SET calificacion = 7.5 WHERE inscripcion_id = (SELECT id FROM dos WHERE n = 2);`],
+  ['Pasado el plazo la calificación ya no se recalcula', { codigo: 'calificacion_fuera_de_plazo' }, '2026-12-11 20:00', `
+     ${EXAMEN_WEB}
+     SELECT set_config('apd.ahora_simulado', '2027-01-15 10:00', true);
+     ${RECALCULA}
+     UPDATE apd.examen SET calificacion = 7.5 WHERE inscripcion_id = (SELECT id FROM dos WHERE n = 2);`],
   ['Del examen sólo se corrige la calificación', { codigo: 'campo_inmutable' }, '2026-12-09 10:00', `
      UPDATE apd.examen SET presentado_en = presentado_en - 1 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);`, 'admin'],
-  ['El resultado del examen no se cambia sin corregir la calificación', { codigo: 'transicion_invalida' }, '2026-12-09 10:00', `
+  ['El resultado del examen no se cambia sin recalcular la calificación', { codigo: 'transicion_invalida' }, '2026-12-09 10:00', `
      UPDATE apd.solicitud SET estado = 'aprobada' WHERE folio = 'APD-S-2026-00060';`, 'admin'],
   // Reabrir una solicitud cerrada por un error del personal (auditoría C8, D3, 20/12/2026)
   ['La Dirección reabre una rechazada por error: regresa a revisión y queda en «Corregir un dato»', 'ok', '2026-12-09 10:00', `

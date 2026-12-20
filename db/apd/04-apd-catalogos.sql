@@ -182,8 +182,10 @@ INSERT INTO apd.dato_corregible (clave, nombre, entidad, hasta, evidencia) VALUE
   -- Errores del propio personal (auditoría C8, D3): los corrige la Dirección o la administración (perfiles_reabren)
   ('estado_solicitud', 'Estado de la solicitud (reabrir)', 'solicitud', 'Dentro de los dias_habiles_reabrir días hábiles siguientes al cierre',
    'Lo registrado en el historial de la solicitud que muestra el error'),
-  ('calificacion', 'Calificación del examen', 'solicitud', 'Antes de emitir la acreditación y dentro de los dias_habiles_reabrir días hábiles siguientes a la captura',
-   'El examen calificado o el reporte del examen en línea');
+  -- La calificación no la escribe nadie (decisión de Liber del 20/12/2026): sólo la recalcula el examen en línea con las
+  -- respuestas guardadas cuando se corrige la clave de una pregunta
+  ('calificacion', 'Calificación del examen (recálculo)', 'solicitud', 'Antes de emitir la acreditación y dentro de los dias_habiles_reabrir días hábiles siguientes a la captura',
+   'Las respuestas guardadas en el examen en línea y la pregunta cuya clave se corrigió');
 
 INSERT INTO apd.curso (tipo_acreditacion, modalidad, nombre, dias_duracion, dias_minimos_asistencia, calificacion_minima, cupo_minimo, cupo_maximo, pago_concepto, pago_monto) VALUES
   ('poda',         'nueva',      'Poda y derribo · solicitud nueva',      5, 4, 7.0, 5, 25, 'Acreditación de poda y derribo de arbolado urbano', NULL),
