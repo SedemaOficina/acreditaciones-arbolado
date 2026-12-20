@@ -6,7 +6,8 @@
 //   · pasos-corridos: la barra de pasos no queda centrada en su franja, o el círculo no queda centrado sobre su etiqueta;
 //   · columna-angosta: un párrafo largo apretado en una columna de menos de 220 px en computadora;
 //   · letra-por-letra: un texto que se parte en renglones de una o dos letras;
-//   · desborde: algo se sale de la pantalla a los lados.
+//   · desborde: algo se sale de la pantalla a los lados;
+//   · aviso-cortado: en una rejilla, un aviso más angosto que lo que tiene debajo (reporte de Liber del 19/12/2026).
 // Además abre los estados que sólo aparecen al usar la pantalla: el borrador guardado de «Crea tu cuenta» y de la
 // solicitud, con la confirmación «¿Descartar…?» abierta.
 //
@@ -16,7 +17,7 @@ import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ESTADOS } from './estados-sitio.mjs';
+import { datos, ESTADOS } from './estados-sitio.mjs';
 import { navegadorSinGoogle } from './sin-google.mjs';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,9 +48,16 @@ const borrador = async (page) => {
   await page.click('[data-franja-borrador] [data-borrador="descartar"]');
   await page.waitForTimeout(200);
 };
+// La cita de cotejo con el aviso «Es su segunda cita» (reporte de Liber del 19/12/2026): antes del día de la cita y al
+// atenderla como si fuera ese día
+const segundaCita = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && ((s.inasistencias || 0) > 0
+  || (datos.cita || []).some((c) => c.solicitud_id === s.id && c.resultado === 'no_se_presento')));
+const atender = async (page) => { if (await page.isVisible('[data-atender-simulada]')) { await page.click('[data-atender-simulada]'); await page.waitForTimeout(400); } };
 const INTERACTIVOS = [
   ['cuenta-borrador-descartar', 'cuenta.html', null, borrador],
-  nueva && ['solicitud-borrador-descartar', 'solicitud.html', nueva[2], borrador]
+  nueva && ['solicitud-borrador-descartar', 'solicitud.html', nueva[2], borrador],
+  segundaCita && ['cotejo-segunda-cita', `cotejo.html?folio=${segundaCita.folio}`, null, async () => {}],
+  segundaCita && ['cotejo-segunda-cita-atender', `cotejo.html?folio=${segundaCita.folio}`, null, atender]
 ].filter(Boolean);
 
 function revisa() {
@@ -145,6 +153,27 @@ function revisa() {
     const range = document.createRange(); range.selectNodeContents(n);
     const rects = [...range.getClientRects()].filter((x) => x.width > 0);
     if (rects.length >= 4 && rects.length >= t.length / 3 && rects.every((x) => x.width < 30)) r.push(['letra-por-letra', `«${t.slice(0, 40)}» en ${rects.length} renglones (${nombre(n.parentElement).slice(0, 60)})`]);
+  }
+
+  // 6 · Aviso cortado (reporte de Liber del 19/12/2026): en una rejilla, un aviso que empieza donde empieza lo que tiene
+  //     debajo pero termina mucho antes (los avisos de la cita a media columna sobre un formulario a todo lo ancho)
+  for (const p of document.querySelectorAll('body *')) {
+    if (!visible(p) || !getComputedStyle(p).display.includes('grid')) continue;
+    // Los hijos de un envoltorio con display: contents (.visor-area) también son celdas de la rejilla
+    const celdas = (el) => [...el.children].flatMap((h) => (getComputedStyle(h).display === 'contents' ? celdas(h) : [h]));
+    const hijos = celdas(p).filter((h) => visible(h) && !['absolute', 'fixed'].includes(getComputedStyle(h).position));
+    for (const a of hijos) {
+      const aviso = a.matches('.aviso') ? a : [...a.querySelectorAll('.aviso')].find(visible);
+      if (!aviso) continue;
+      const ba = a.getBoundingClientRect();
+      // Lo de abajo: lo que empieza en su mismo borde izquierdo o, si el aviso está solo en su renglón, lo que le queda debajo
+      const solo = !hijos.some((o) => o !== a && Math.min(o.getBoundingClientRect().bottom, ba.bottom) - Math.max(o.getBoundingClientRect().top, ba.top) > 4);
+      const debajo = hijos.filter((o) => { const c = o.getBoundingClientRect(); return o !== a && c.top >= ba.bottom - 2 && (Math.abs(c.left - ba.left) < 3 || (solo && c.left < ba.right && c.right > ba.left)); })
+        .sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0];
+      if (!debajo) continue;
+      const bd = debajo.getBoundingClientRect();
+      if (bd.right - ba.right > 100 || ba.left - bd.left > 100) r.push(['aviso-cortado', `${nombre(aviso).slice(0, 70)} mide ${Math.round(ba.width)} px y lo de abajo, ${Math.round(bd.width)} px (${nombre(debajo).slice(0, 50)})`]);
+    }
   }
 
   // 5 · Desborde horizontal

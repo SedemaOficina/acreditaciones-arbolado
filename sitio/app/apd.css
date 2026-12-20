@@ -1030,6 +1030,10 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .area-trabajo .visor { grid-area: visor; }
   /* Columna vacía, no (regla general 11): si no hay documento en el visor, el formulario ocupa también esa columna */
   .area-trabajo:not(:has(.visor[open])) #formulario { grid-column: 1 / -1; }
+  /* Los avisos de la cita (segunda cita, pausa, última oportunidad, revisiones anteriores) y la cita que todavía no es hoy
+     van al ancho de lo que tienen debajo: sin visor abierto, a todo lo ancho, no a media columna (reporte de Liber del
+     19/12/2026: el aviso amarillo se veía cortado) */
+  .area-trabajo:not(:has(.visor[open])) > :is(.avisos-escritorio, [data-futura], [data-cargando]) { grid-column: 1 / -1; }
   .avisos-escritorio > .aviso, .avisos-escritorio > [data-ultima-oportunidad] { margin-block: 0 var(--e-4); }
   /* La barra de pasos horizontal no queda pegada: lo fijo es la franja (con las dos pasaba del 25 % del alto, P177) */
   .area-trabajo .barra-fija { position: static; margin-block-end: var(--e-4); }
@@ -1142,10 +1146,12 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
     grid-template-areas: "franja franja franja" "pasos notas visor" "pasos form visor"; grid-template-rows: auto auto minmax(0, 1fr);
   }
   .area-trabajo:not(:has(.visor[open])) #formulario { grid-column: 2 / -1; }
+  .area-trabajo:not(:has(.visor[open])) > .avisos-escritorio { grid-column: 2 / -1; }
   /* La cita que todavía no es hoy (y «Cargando…») no tiene pasos ni visor: ocupa el ancho de la franja, con el texto al
      largo de lectura, y no se queda sola en la columna de en medio (revisión de acomodos, 14/12/2026) */
   .area-trabajo > [data-futura], .area-trabajo > [data-cargando] { grid-column: 1 / -1; }
   .area-trabajo > [data-futura] > * { max-inline-size: var(--ancho-lectura); }
+  .area-trabajo:has(> :is([data-futura], [data-cargando]):not([hidden])) > .avisos-escritorio { grid-column: 1 / -1; }
   /* Barra de pasos vertical (propuesta al estándar E3): la misma barra del módulo «pasos», con las mismas etiquetas y
      estados (palomita, alerta, actual), en columna; «Paso N de M · …» arriba. */
   .area-trabajo .barra-fija { margin: 0; padding: var(--e-3); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }

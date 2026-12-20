@@ -3123,3 +3123,20 @@ que siempre dice lo mismo mientras se revisa (el estado); y la ayuda de la obser
 - Pruebas: escritorio A toma como contexto la columna de la persona cuando no hay franja; motivos más bajos con
   `.chips-fijos > .chip` (no repite la regla del estándar, sólo cambia la altura en computadora).
 - Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla).
+
+## 2026-12-19 · Bloque 167 · Avisos de la cita a todo lo ancho
+
+Reporte de Liber (19/12/2026, captura de «Es su segunda cita»): en varias pantallas el recuadro amarillo del aviso se
+veía cortado, a media columna, sobre un formulario a todo lo ancho.
+
+- Causa: desde 1024 px los avisos de la cita (`.avisos-escritorio`: segunda cita, pausa, última oportunidad, revisiones
+  anteriores) van en la celda `notas` de la rejilla de «Revisar una solicitud» y «Cita de cotejo documental», que es la
+  columna de la decisión. Cuando no hay documento en el visor (paso «¿Es la persona?», cita que todavía no es hoy), el
+  formulario y la cita futura ocupaban también la columna del visor (regla general 11), pero los avisos no.
+- `app/apd.css`: sin visor abierto, los avisos van al mismo ancho que lo que tienen debajo: de 1024 a 1279 px, toda la
+  fila (también la cita futura y «Cargando…», que se quedaban en la primera columna); desde 1280 px, de la decisión al
+  borde derecho, y toda la fila con la cita futura. Con el visor abierto siguen en la columna de la decisión.
+- `herramientas/revisar-acomodos.mjs` (`npm run acomodos`): revisión nueva «aviso-cortado» (en una rejilla, un aviso más
+  angosto que lo que tiene debajo; cuenta las celdas dentro de `display: contents`) y dos estados nuevos, la cita con
+  «Es su segunda cita» antes del día y al atenderla. Con el CSS anterior encuentra 4; con el nuevo, 0 en 195 pantallas.
+- Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla).
