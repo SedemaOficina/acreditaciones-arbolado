@@ -211,6 +211,8 @@
   function problemaDeValor(datos, p, valor) {
     const [re, texto] = FORMAS[p.tipo] || FORMAS.texto;
     if (!re.test(String(valor))) return `${p.nombre || p.clave}: ${texto}`;
+    // Citas por horario: entre 1 y 50 (con 0 no se podría dar ninguna cita; la base: parametro_forma)
+    if (p.clave === 'citas_por_horario' && (Number(valor) < 1 || Number(valor) > 50)) return `${p.nombre || p.clave}: entre 1 y 50 citas`;
     const par = PAREJA[p.clave];
     if (par) {
       const otra = String(parametroTexto(datos, par[0]) || '');

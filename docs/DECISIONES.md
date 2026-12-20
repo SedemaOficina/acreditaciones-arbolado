@@ -598,6 +598,12 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 | 2026-12-19 | **«¿Qué debe corregir?»** sustituye «¿Qué problema tiene? Lo que le diremos a la persona», con una ayuda que pone un ejemplo por documento y cómo lo recibe la persona («Identificación oficial: Está vencido. Sube una identificación vigente.»). Los motivos frecuentes miden 32 px de alto en computadora (con mouse); en teléfono y tableta conservan los 44 px de toque | Liber Saltijeral (ficha del 19/12, opción recomendada) |
 | 2026-12-19 | **Fecha de la cita:** la regla «de lunes a viernes, dentro de los 20 días hábiles siguientes» queda marcada como pendiente (P228, validarla con el área) en Revisar y en el cotejo; ya no se dice la sede («En el Vivero Nezahualcóyotl»: todas las citas son ahí); la carga del día se dice «Ese día todavía no hay citas» o «Ese día hay 2 citas; a las 11:00, ninguna» (antes «Ese día ya hay 0 citas») | Liber Saltijeral (observaciones del 19/12) |
 
+## Decisiones del 2026-12-19 (cupo por horario en las citas de cotejo documental)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-19 | **Cupo por horario** en las citas de cotejo documental: en cada horario de la lista (de 9:30 a 14:30, cada 30 minutos) caben `citas_por_horario` citas abiertas, un parámetro del nivel A que la administración cambia en «Configuración» (entre 1 y 50; de prueba, 2, hasta que el área confirme el número, P69). En «Fecha de la cita» (Revisar y cita nueva del cotejo) la hora es un botón por horario que dice «Quedan N lugares», «Queda 1 lugar» o «Lleno»; el lleno no se puede elegir, y debajo se lee «Ese día hay N citas; quedan M lugares». Al guardar se vuelve a revisar con lo guardado de ahora, y la base rechaza un horario lleno (`cita_horario_lleno`, con un candado por horario para que dos personas no tomen a la vez el último lugar). Se descartaron el cupo por día sin hora y sólo informar | Liber Saltijeral (ficha del 19/12, opción recomendada, y visto bueno de las maquetas) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

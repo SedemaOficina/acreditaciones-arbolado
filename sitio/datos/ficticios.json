@@ -7270,6 +7270,16 @@
    "actualizado_por": ""
   },
   {
+   "tema": "cotejo",
+   "tipo": "entero",
+   "clave": "citas_por_horario",
+   "nivel": "A",
+   "valor": "2",
+   "nombre": "Citas de cotejo documental por horario",
+   "descripcion": "Citas de cotejo documental que caben en cada horario de la lista (de cita_hora_desde a cita_hora_hasta, cada 30 minutos); el horario lleno ya no se puede elegir (decisión de Liber del 19/12/2026; valor de prueba: lo confirma el área, P69).",
+   "actualizado_por": ""
+  },
+  {
    "tema": "sede_informes",
    "tipo": "texto",
    "clave": "credencial_firmante_cargo",

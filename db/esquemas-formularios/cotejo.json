@@ -1,6 +1,6 @@
 {
   "formulario": "cotejo.html",
-  "generado": "2026-12-14T17:19:20.500Z",
+  "generado": "2026-12-20T01:57:46.644Z",
   "campos": {
     "pedir_llegada": {
       "etiqueta": "pedir_llegada",
@@ -653,7 +653,7 @@
     },
     "cita_hora": {
       "etiqueta": "Hora",
-      "tipo": "select",
+      "tipo": "opcion",
       "requerido": true,
       "formato": "hora",
       "sensible": false,

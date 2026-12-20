@@ -58,7 +58,7 @@ const PODA_ENVIADA = `(SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND
 // Deja la solicitud lista para validar: documentos aceptados y cita
 const LISTA_PARA_VALIDAR = (sol) => `
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${sol} AND vigente;
-     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:00-06' WHERE id = ${sol};`;
+     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:30-06' WHERE id = ${sol};`;
 // La solicitud de dictaminador con observaciones, corregida a licenciatura trunca y reenviada por la persona
 const TRUNCA_ENVIADA = `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
@@ -1220,7 +1220,7 @@ const casos = [
      ${MAS(1, 'estado')}`],
   ['Bitácora · validar en línea deja un renglón por cada decisión: 3 documentos, la cita y el estado (E2-04)', 'ok', '2026-12-09 19:00', `${B0}
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND vigente;
-     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:00-06' WHERE id = ${S44};
+     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:30-06' WHERE id = ${S44};
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'validada', 'prueba.automatica');
      ${MAS(5)}`],
 
@@ -1457,7 +1457,7 @@ const casos = [
   ['Para pasar a observaciones hay que registrar la revisión', { codigo: 'sin_revision' }, null, `
      UPDATE apd.solicitud SET estado = 'con_observaciones' WHERE id = ${S44};`],
   ['Validar sin todos los documentos aceptados se rechaza', { codigo: 'documentos_sin_aceptar' }, '2026-12-09 19:00', `
-     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:00-06' WHERE id = ${S44};
+     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:30-06' WHERE id = ${S44};
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'validada', 'prueba.automatica');`],
   ['Validar sin cita de cotejo se rechaza', { codigo: 'sin_cita' }, null, `
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND vigente;
@@ -1678,6 +1678,16 @@ const casos = [
   ['Cita de cotejo a las 9:30 y a las 14:30 de un viernes se aceptan (P69)', 'ok', '2026-12-09 10:00', `
      UPDATE apd.solicitud SET cita_en = '2026-12-18 09:30-06' WHERE id = ${ENVIADA};
      UPDATE apd.solicitud SET cita_en = '2026-12-18 14:30-06' WHERE id = ${ENVIADA};`],
+  // Cupo por horario (decisión de Liber del 19/12/2026): el martes 15/12/2026 a las 10:00 ya hay 2 citas abiertas
+  ['Cita de cotejo en un horario lleno se rechaza: caben 2 por horario', { codigo: 'cita_horario_lleno' }, '2026-12-09 10:00', `
+     UPDATE apd.solicitud SET cita_en = '2026-12-15 10:00-06' WHERE id = ${ENVIADA};`],
+  ['Cita de cotejo en un horario con un lugar se acepta (17/12/2026, 10:00: hay 1)', 'ok', '2026-12-09 10:00', `
+     UPDATE apd.solicitud SET cita_en = '2026-12-17 10:00-06' WHERE id = ${ENVIADA};`],
+  ['Con 1 cita por horario, ese mismo horario ya está lleno', { codigo: 'cita_horario_lleno' }, '2026-12-09 10:00', `
+     ${CAMBIA('citas_por_horario', '1')}
+     UPDATE apd.solicitud SET cita_en = '2026-12-17 10:00-06' WHERE id = ${ENVIADA};`],
+  ['Citas por horario: 0 no se acepta (no se podría dar ninguna cita)', { codigo: 'parametro_forma' }, '2026-12-09 10:00', `
+     ${CAMBIA('citas_por_horario', '0')}`],
   ['Plazos en días hábiles: no cuentan sábados ni domingos (P150)', 'ok', null, `DO $$ BEGIN
      ASSERT apd.suma_dias_habiles('2026-12-09', 10) = '2026-12-23';
      ASSERT apd.suma_dias_habiles('2026-12-11', 1) = '2026-12-14';

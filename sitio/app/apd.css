@@ -1589,3 +1589,10 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
   .chips-fijos { gap: var(--e-1) var(--e-2); }
   .chips-fijos > .chip { min-height: var(--e-7); padding-block: 0; }
 }
+
+/* Hora de la cita de cotejo: un botón por horario, con los lugares que quedan (cupo por horario, Liber, 19/12/2026).
+   Las que quepan por renglón, dos en teléfono; el lleno queda inactivo (estándar: opacidad) y dice «Lleno». */
+.opciones-horario { grid-template-columns: repeat(auto-fill, minmax(min(8rem, calc(50% - var(--e-3))), 1fr)); }
+.opciones-horario .opcion-corta { flex-direction: column; padding: var(--e-2); }
+.opciones-horario .opcion-nombre { justify-content: center; font-size: var(--t-base); }
+.opciones-horario .opcion-desc:empty { display: none; }

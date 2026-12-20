@@ -510,6 +510,9 @@
             // Las citas de cotejo son de lunes a viernes (sesión de trabajo del 23/10/2026; la base: cita_en_fin_de_semana)
             const finDeSemana = d.cita_fecha ? P.motivoDiaCita(d.cita_fecha) : null;
             if (finDeSemana) return mal({ mensaje: finDeSemana, errores: [{ campo: 'cita_fecha', mensaje: finDeSemana }] });
+            // Cupo por horario (Liber, 19/12/2026; la base: cita_horario_lleno), con lo guardado de ahora
+            const lleno = d.cita_fecha ? P.motivoHoraLlena(ahora, d.cita_fecha, d.cita_hora) : null;
+            if (lleno) return mal({ mensaje: lleno, errores: [{ campo: 'cita_hora', mensaje: lleno }] });
             const resultado = document.getElementById('resultado').value;
             // Como lo hará la API: una cita que todavía no llega no se registra (F2 A6), y al retomar una pausa sólo
             // «coincide» el documento que la persona volvió a cargar, leído ahora, no al abrir la página (F2 A7)
