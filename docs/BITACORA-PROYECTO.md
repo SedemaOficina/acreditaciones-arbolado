@@ -3311,7 +3311,20 @@ C8-04: al marcar «no es la persona» la solicitud seguía validada y el desbloq
   dice que la solicitud se concluyó.
 - probar-base: 610 de 610 casos; concurrencia 31 de 31. `SOLO=excepciones` y los caminos del cotejo cubren las pantallas.
 
-## 2026-12-20 · Bloque 177 · La calificación no se escribe a mano: la recalcula el examen en línea
+## 2026-12-20 · Bloque 177 · Sin franja también al registrar (Revisar y cotejo documental)
+
+Liber reportó con captura que, al terminar un cotejo documental, la franja de arriba (regreso «Cotejo documental», la
+persona, el folio y la cita, «Atendida» y «Datos de la persona») volvía a salir, aunque el 19/12 se había quitado. Era el
+diseño de la 0.120: la franja sólo se ocultaba mientras la barra de pasos estaba a la vista y, al registrar, regresaba con
+el estado nuevo.
+
+- `app/apd.css`: desde 1280 px, con la tarjeta del resultado a la vista (`[data-resultado]:not([hidden])`), la franja no se
+  muestra y `--alto-franja` vale 0. Aplica igual a «Revisar una solicitud». De 1024 a 1279 px no cambia.
+- `app/personal.js`: el comentario de `franjaEnColumna` dice el comportamiento nuevo.
+- Prueba nueva `SOLO=franja` (registra de verdad en Revisar y en el cotejo, a 1100 y 1440 px): a 1440 no hay franja, el
+  resultado queda hasta arriba y conserva su regreso; a 1100 la franja sigue. Sin el cambio, las dos de 1440 fallan.
+
+## 2026-12-20 · Bloque 178 · La calificación no se escribe a mano: la recalcula el examen en línea
 
 - Liber (ficha, 20/12/2026 15:52 UTC): con el examen automatizado, que el personal escriba una calificación abre una
   puerta. Eligió «Recalcular, sin escribir números». Sustituye la parte de calificación del bloque 175.

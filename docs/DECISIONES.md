@@ -636,9 +636,15 @@ error no tenía salida.
 | 2026-12-20 | **D1. Quién cancela una solicitud y hasta cuándo.** La persona, en «Mis trámites», sólo la suya y hasta antes de su cotejo documental (donde presenta su pago); el personal (revisión y cotejo documental, Dirección, administración), en «Consulta de trámites», en cualquier estado abierto, con causa (la persona lo pidió, documento falso o alterado conforme al art. 31, otra) y motivo. Programada en el bloque 173 (C8-A). | Liber (ficha) |
 | 2026-12-20 | **D2.** El personal reprograma la cita de cotejo documental antes de su día, una vez por solicitud, sin que cuente como inasistencia (bloque C8-B). | Liber (ficha) |
 | 2026-12-20 | **D3.** Reabren un trámite cerrado por error del personal la Dirección y la administración, con motivo, dentro de 10 días hábiles, por el registro de «Corregir un dato»; incluye corregir la calificación (P07) (bloque C8-C). | Liber (ficha) |
-| 2026-12-20 | **La calificación no se escribe a mano: se recalcula.** Con el examen automatizado, escribir una calificación abriría una puerta. Si una pregunta tenía mal la respuesta correcta, se corrige la clave y el examen en línea recalcula con las respuestas guardadas, con motivo, antes de emitir y dentro de los 10 días hábiles; si falla el equipo, se repone el examen (suspender y código nuevo). Sustituye la parte de calificación de D3 (bloque 177). | Liber (ficha) |
+| 2026-12-20 | **La calificación no se escribe a mano: se recalcula.** Con el examen automatizado, escribir una calificación abriría una puerta. Si una pregunta tenía mal la respuesta correcta, se corrige la clave y el examen en línea recalcula con las respuestas guardadas, con motivo, antes de emitir y dentro de los 10 días hábiles; si falla el equipo, se repone el examen (suspender y código nuevo). Sustituye la parte de calificación de D3 (bloque 178). | Liber (ficha) |
 | 2026-12-20 | **D4.** Al marcar «no es la persona» la solicitud se concluye (art. 36) y la Dirección desbloquea la cuenta con pantalla y motivo (bloque C8-D). | Liber (ficha) |
 | 2026-12-20 | **Confirmación escrita en lo que no se deshace**, como en GitHub al borrar: escribir CANCELAR para cancelar una solicitud (persona y personal) y BLOQUEAR para «no es la persona». Reprogramar, reabrir y desbloquear sólo piden motivo. El estándar no la trae: va como propuesta (P234). | Liber (maqueta aprobada) |
+
+## Decisiones del 2026-12-20 (sin franja también al registrar)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-20 | **La franja tampoco regresa al registrar** en «Revisar una solicitud» y «Cita de cotejo documental», desde 1280 px: la tarjeta del resultado queda hasta arriba, sola, porque ya dice cómo quedó, a quién, qué sigue y trae el regreso («Cotejo documental» o «Volver a las solicitudes por revisar»). Sustituye la parte de la decisión del 19/12 que decía «al registrar, la franja regresa con el estado nuevo». De 1024 a 1279 px se queda como estaba | Liber Saltijeral (reporte del 20/12 con captura) |
 
 ## Lineamientos
 
