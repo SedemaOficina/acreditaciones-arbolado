@@ -98,6 +98,10 @@ INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
    'Perfiles del personal (acceso del SIA, P27) que corrigen un dato a petición de la persona («Corregir un dato»), separados por coma: revisión y cotejo documental, que la atiende en la cita, y la administración (decisión D1 de Liber del 20/12/2026).'),
   ('reprogramaciones_cita', '1',
    'Veces que el personal puede cambiar la cita de cotejo documental de una solicitud antes de su día, a petición de la persona y con motivo, sin que cuente como inasistencia (auditoría C8, decisión D2 de Liber del 20/12/2026; falta que el art. 35 de los lineamientos lo prevea, P235).'),
+  ('perfiles_reabren', 'directivo,administracion',
+   'Perfiles del personal (acceso del SIA, P27) que reabren una solicitud cerrada por un error del personal o corrigen una calificación, separados por coma: la Dirección (directivo) y la administración (auditoría C8, decisión D3 de Liber del 20/12/2026).'),
+  ('dias_habiles_reabrir', '10',
+   'Días hábiles, contados desde el cierre (o desde la captura de la calificación), en que la Dirección puede reabrir una solicitud o corregir una calificación (auditoría C8, decisión D3 de Liber del 20/12/2026; falta que los lineamientos lo prevean, P236).'),
   ('oportunidades_correccion', '2',
    'Veces que la persona puede corregir las observaciones de la revisión en línea. Si en la revisión de la última corrección siguen las observaciones, la solicitud se cierra («Se agotaron las oportunidades de corrección») y la persona puede iniciar una nueva. Que el cotejo documental regrese la solicitud con observaciones no cuenta (ajustes del equipo, 25/10/2026).'),
   ('minutos_bloqueo', '15',
@@ -142,6 +146,8 @@ UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, ti
   ('dias_habiles_cita', 'Días hábiles para dar la cita de cotejo documental', 'B', 'plazos', 'entero'),
   ('inasistencias_cotejo_maximas', 'Inasistencias a la cita de cotejo documental, como máximo', 'B', 'plazos', 'entero'),
   ('reprogramaciones_cita', 'Veces que se reprograma la cita de cotejo documental antes de su día', 'B', 'plazos', 'entero'),
+  ('perfiles_reabren', 'Perfiles que reabren una solicitud o corrigen una calificación', 'C', 'sistema', 'lista'),
+  ('dias_habiles_reabrir', 'Días hábiles para reabrir una solicitud o corregir una calificación', 'B', 'plazos', 'entero'),
   ('anios_poda_dictaminador', 'Años de poda para la de dictaminador', 'B', 'plazos', 'entero'),
   ('dias_tolerancia_continuidad', 'Días naturales que no interrumpen la continuidad de poda', 'B', 'plazos', 'entero'),
   ('tamano_maximo_archivo_bytes', 'Tamaño máximo de un documento de la solicitud (bytes)', 'B', 'archivos', 'entero'),
@@ -172,7 +178,12 @@ INSERT INTO apd.dato_corregible (clave, nombre, entidad, hasta, evidencia) VALUE
   ('curp', 'CURP', 'solicitante', 'En cualquier momento; si ya hay credencial impresa, se repone',
    'La constancia de CURP vigente que presente la persona'),
   ('nombre', 'Nombre y apellidos', 'solicitante', 'En cualquier momento; si ya hay credencial impresa, se repone',
-   'La identificación que ya está en su expediente');
+   'La identificación que ya está en su expediente'),
+  -- Errores del propio personal (auditoría C8, D3): los corrige la Dirección o la administración (perfiles_reabren)
+  ('estado_solicitud', 'Estado de la solicitud (reabrir)', 'solicitud', 'Dentro de los dias_habiles_reabrir días hábiles siguientes al cierre',
+   'Lo registrado en el historial de la solicitud que muestra el error'),
+  ('calificacion', 'Calificación del examen', 'solicitud', 'Antes de emitir la acreditación y dentro de los dias_habiles_reabrir días hábiles siguientes a la captura',
+   'El examen calificado o el reporte del examen en línea');
 
 INSERT INTO apd.curso (tipo_acreditacion, modalidad, nombre, dias_duracion, dias_minimos_asistencia, calificacion_minima, cupo_minimo, cupo_maximo, pago_concepto, pago_monto) VALUES
   ('poda',         'nueva',      'Poda y derribo · solicitud nueva',      5, 4, 7.0, 5, 25, 'Acreditación de poda y derribo de arbolado urbano', NULL),

@@ -152,6 +152,118 @@
       </div>
     </form>
   </dialog>
+  <!-- Reabrir una solicitud cerrada por un error del personal (auditoría C8, decisión D3 de Liber del 20/12/2026): la
+       Dirección o la administración, dentro de los días hábiles del plazo, con origen y motivo. Regresa al paso en que estaba;
+       si es la cita de cotejo documental, con una cita nueva. Se puede volver a cerrar: sólo pide motivo. -->
+  <dialog class="dialogo" id="dlg-reabrir" aria-labelledby="t-reabrir">
+    <form id="reabrir" data-formkit="manual" action="#" method="post">
+      <h2 class="titulo-bloque dialogo-titulo" id="t-reabrir" data-reabrir-titulo>Reabrir la solicitud</h2>
+      <p class="dialogo-consecuencias-titulo">Qué pasará:</p>
+      <ul class="dialogo-consecuencias" data-reabrir-consecuencias></ul>
+      <fieldset class="grupo" data-campo="origen" data-requerido data-uso="Dónde se pidió o si fue un error del personal (apd.correccion.pedida_en).">
+        <legend class="etiqueta">Origen</legend>
+        <!-- autocomplete off: decisión del personal en el momento. -->
+        <div class="opciones-lista">
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="origen" autocomplete="off" value="error_personal"><span><span class="opcion-nombre">Error del personal</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="origen" autocomplete="off" value="soporte"><span><span class="opcion-nombre">La persona lo pidió por soporte</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="origen" autocomplete="off" value="cita"><span><span class="opcion-nombre">La persona lo pidió en el Vivero</span></span></label>
+        </div>
+      </fieldset>
+      <div data-reabrir-cita hidden>
+        <div class="fila">
+          <div class="campo" data-campo="nueva_fecha" data-formato="fecha-dma" data-requerido data-uso="Fijar el día de la cita nueva de cotejo al reabrir (apd.solicitud.cita_en).">
+            <label class="etiqueta" for="nueva_fecha">Fecha de la cita nueva</label>
+            <p class="ayuda" id="ay-nueva_fecha">De lunes a viernes, del <span data-cita-desde></span> al <span data-cita-hasta></span>.</p>
+            <!-- autocomplete off: la fecha la elige quien atiende. -->
+            <div class="control-grupo control-corto control-con-calendario"><input class="control" id="nueva_fecha" name="nueva_fecha" type="text" inputmode="numeric" maxlength="14" placeholder="dd/mm/aaaa" autocomplete="off" aria-describedby="ay-nueva_fecha"><button type="button" class="control-calendario" data-calendario="nueva_fecha" aria-label="Elegir en el calendario: Fecha de la cita nueva"><svg class="icono" aria-hidden="true"><use href="#i-fecha"></use></svg></button><input class="control-calendario-nativo" type="date" tabindex="-1" aria-hidden="true"></div>
+          </div>
+        </div>
+        <!-- autocomplete off: la hora la elige quien atiende. -->
+        <fieldset class="grupo" data-campo="nueva_hora" data-formato="hora" data-requerido data-uso="Fijar la hora de la cita nueva de cotejo al reabrir (apd.solicitud.cita_en).">
+          <legend class="etiqueta">Hora</legend>
+          <p class="ayuda">De 9:30 a 14:30. Caben <span data-cupo-horario>2</span> citas por horario.</p>
+          <div class="opciones opciones-horario">
+              <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="nueva_hora" autocomplete="off" value="09:30"><span><span class="opcion-nombre">9:30</span><span class="opcion-desc" data-lugares></span></span></label>
+              <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="nueva_hora" autocomplete="off" value="10:00"><span><span class="opcion-nombre">10:00</span><span class="opcion-desc" data-lugares></span></span></label>
+              <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="nueva_hora" autocomplete="off" value="10:30"><span><span class="opcion-nombre">10:30</span><span class="opcion-desc" data-lugares></span></span></label>
+              <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="nueva_hora" autocomplete="off" value="11:00"><span><span class="opcion-nombre">11:00</span><span class="opcion-desc" data-lugares></span></span></label>
+              <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="nueva_hora" autocomplete="off" value="11:30"><span><span class="opcion-nombre">11:30</span><span class="opcion-desc" data-lugares></span></span></label>
+              <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="nueva_hora" autocomplete="off" value="12:00"><span><span class="opcion-nombre">12:00</span><span class="opcion-desc" data-lugares></span></span></label>
+              <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="nueva_hora" autocomplete="off" value="12:30"><span><span class="opcion-nombre">12:30</span><span class="opcion-desc" data-lugares></span></span></label>
+              <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="nueva_hora" autocomplete="off" value="13:00"><span><span class="opcion-nombre">13:00</span><span class="opcion-desc" data-lugares></span></span></label>
+              <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="nueva_hora" autocomplete="off" value="13:30"><span><span class="opcion-nombre">13:30</span><span class="opcion-desc" data-lugares></span></span></label>
+              <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="nueva_hora" autocomplete="off" value="14:00"><span><span class="opcion-nombre">14:00</span><span class="opcion-desc" data-lugares></span></span></label>
+              <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="nueva_hora" autocomplete="off" value="14:30"><span><span class="opcion-nombre">14:30</span><span class="opcion-desc" data-lugares></span></span></label>
+          </div>
+        </fieldset>
+        <p class="ayuda" data-carga-cita aria-live="polite" hidden></p>
+      </div>
+      <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué se reabre; queda en «Corregir un dato» (apd.correccion) y la persona lo lee en «Mis trámites».">
+        <label class="etiqueta" for="motivo-reabrir">Motivo</label>
+        <p class="ayuda" id="ay-motivo-reabrir">Al menos 10 caracteres. Queda en el historial y la persona lo lee en «Mis trámites».</p>
+        <!-- autocomplete off: texto del personal. -->
+        <textarea class="control" id="motivo-reabrir" name="motivo" rows="3" minlength="10" maxlength="300" autocomplete="off" aria-describedby="ay-motivo-reabrir"></textarea>
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones dialogo-acciones">
+        <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Reabrir la solicitud</button>
+      </div>
+    </form>
+  </dialog>
+  <!-- Corregir la calificación (P07; auditoría C8, decisión D3): la Dirección o la administración, antes de emitir la
+       acreditación y dentro del plazo desde la captura. El resultado se recalcula. -->
+  <dialog class="dialogo" id="dlg-calificacion" aria-labelledby="t-calificacion">
+    <form id="calificacion" data-formkit="manual" action="#" method="post">
+      <h2 class="titulo-bloque dialogo-titulo" id="t-calificacion" data-calificacion-titulo>Corregir la calificación</h2>
+      <p class="ayuda ayuda-bloque" data-calificacion-ayuda></p>
+      <div class="campo" data-campo="calificacion" data-requerido data-formato="numero" data-uso="La calificación correcta del examen (apd.examen.calificacion).">
+        <label class="etiqueta" for="calificacion-nueva">Calificación correcta</label>
+        <p class="ayuda" id="ay-calificacion-nueva">De 0 a 10, con un decimal.</p>
+        <!-- autocomplete off: dato del examen. -->
+        <input class="control control-corto" id="calificacion-nueva" name="calificacion" type="text" inputmode="decimal" min="0" max="10" step="0.1" maxlength="4" autocomplete="off" aria-describedby="ay-calificacion-nueva">
+      </div>
+      <fieldset class="grupo" data-campo="origen" data-requerido data-uso="Dónde se pidió o si fue un error del personal (apd.correccion.pedida_en).">
+        <legend class="etiqueta">Origen</legend>
+        <!-- autocomplete off: decisión del personal en el momento. -->
+        <div class="opciones-lista">
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="origen" autocomplete="off" value="error_personal"><span><span class="opcion-nombre">Error del personal</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="origen" autocomplete="off" value="soporte"><span><span class="opcion-nombre">La persona lo pidió por soporte</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="origen" autocomplete="off" value="cita"><span><span class="opcion-nombre">La persona lo pidió en el Vivero</span></span></label>
+        </div>
+      </fieldset>
+      <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué se corrige; queda en «Corregir un dato» (apd.correccion).">
+        <label class="etiqueta" for="motivo-calificacion">Motivo</label>
+        <p class="ayuda" id="ay-motivo-calificacion">Al menos 10 caracteres. Queda en el historial.</p>
+        <!-- autocomplete off: texto del personal. -->
+        <textarea class="control" id="motivo-calificacion" name="motivo" rows="3" minlength="10" maxlength="300" autocomplete="off" aria-describedby="ay-motivo-calificacion"></textarea>
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones dialogo-acciones">
+        <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Corregir la calificación</button>
+      </div>
+    </form>
+  </dialog>
+  <!-- Desbloquear la cuenta (auditoría C8, decisión D4): la Dirección o la administración, con motivo, una vez aclarada la
+       identidad. La solicitud concluida no se reabre: la persona inicia otra. -->
+  <dialog class="dialogo" id="dlg-desbloquear" aria-labelledby="t-desbloquear">
+    <form id="desbloquear" data-formkit="manual" action="#" method="post">
+      <h2 class="titulo-bloque dialogo-titulo" id="t-desbloquear" data-desbloquear-titulo>Desbloquear la cuenta</h2>
+      <p class="ayuda ayuda-bloque">La persona vuelve a entrar con su cuenta y puede iniciar una solicitud nueva.</p>
+      <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar cómo se aclaró la identidad (bitácora de la cuenta).">
+        <label class="etiqueta" for="motivo-desbloquear">Motivo</label>
+        <p class="ayuda" id="ay-motivo-desbloquear">Cómo se aclaró la identidad. Al menos 10 caracteres.</p>
+        <!-- autocomplete off: texto del personal. -->
+        <textarea class="control" id="motivo-desbloquear" name="motivo" rows="3" minlength="10" maxlength="300" autocomplete="off" aria-describedby="ay-motivo-desbloquear"></textarea>
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones dialogo-acciones">
+        <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Desbloquear la cuenta</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 </div>
 

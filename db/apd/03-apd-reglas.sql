@@ -675,14 +675,22 @@ BEGIN
   IF d.clave IS NULL OR NOT d.activo THEN
     PERFORM apd.error('dato_no_corregible', format('Este dato no se corrige con «Corregir un dato»: %s', p_dato));
   END IF;
-  IF NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_corrigen_datos'), ' ', ''), ',')) THEN
+  -- Los errores del propio personal (reabrir una solicitud, corregir una calificación; auditoría C8, D3) los corrige la
+  -- Dirección o la administración (perfiles_reabren); los demás datos, quien atiende la cita (perfiles_corrigen_datos)
+  IF p_dato IN ('estado_solicitud', 'calificacion') THEN
+    IF NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_reabren'), ' ', ''), ',')) THEN
+      PERFORM apd.error('reabrir_sin_permiso', 'Reabre una solicitud o corrige una calificación la Dirección o la administración');
+    END IF;
+  ELSIF NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_corrigen_datos'), ' ', ''), ',')) THEN
     PERFORM apd.error('correccion_sin_permiso', 'Corrige los datos de una persona el personal de revisión y cotejo documental o la administración');
   END IF;
   IF length(motivo) < 10 THEN
     PERFORM apd.error('correccion_sin_motivo', 'Escriba por qué se corrige (al menos 10 caracteres): queda en el historial');
   END IF;
-  IF pedida NOT IN ('cita', 'soporte') THEN
-    PERFORM apd.error('correccion_sin_origen', 'Indique dónde lo pidió la persona: en su cita o por soporte');
+  IF pedida NOT IN ('cita', 'soporte') AND NOT (pedida = 'error_personal' AND p_dato IN ('estado_solicitud', 'calificacion')) THEN
+    PERFORM apd.error('correccion_sin_origen', CASE WHEN p_dato IN ('estado_solicitud', 'calificacion')
+      THEN 'Indique el origen: la persona lo pidió en su cita o por soporte, o fue un error del personal'
+      ELSE 'Indique dónde lo pidió la persona: en su cita o por soporte' END);
   END IF;
   INSERT INTO apd.correccion (solicitante_id, solicitud_id, dato, valor_anterior, valor_nuevo, motivo, pedida_en, corregida_por, perfil, corregida_en)
   VALUES (p_solicitante, p_solicitud, p_dato, coalesce(p_antes, ''), coalesce(p_despues, ''), motivo, pedida,
@@ -742,6 +750,16 @@ BEGIN
   IF NEW.bloqueo_motivo IS DISTINCT FROM OLD.bloqueo_motivo THEN
     IF apd.contexto('usuario_tipo') <> 'personal' THEN
       PERFORM apd.error('bloqueo_de_personal', 'Sólo la Secretaría bloquea o desbloquea una cuenta por identidad');
+    END IF;
+    -- Desbloquear (auditoría C8, decisión D4 de Liber del 20/12/2026): la Dirección o la administración (perfiles_reabren),
+    -- con motivo, una vez aclarada la identidad
+    IF OLD.bloqueo_motivo IS NOT NULL AND NEW.bloqueo_motivo IS NULL THEN
+      IF NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_reabren'), ' ', ''), ',')) THEN
+        PERFORM apd.error('desbloqueo_sin_permiso', 'Desbloquea una cuenta la Dirección o la administración');
+      END IF;
+      IF length(trim(apd.contexto('motivo'))) < 10 THEN
+        PERFORM apd.error('desbloqueo_sin_motivo', 'Escriba cómo se aclaró la identidad (al menos 10 caracteres): queda en el historial');
+      END IF;
     END IF;
     PERFORM apd.registrar('bloqueo', 'solicitante', NEW.id::text,
       concat_ws(' · ', coalesce(NEW.bloqueo_motivo, 'desbloqueo'), cambio_estado, nullif(apd.contexto('motivo'), '')));
@@ -1654,6 +1672,37 @@ END $$;
 
 -- Máquina de estados de la solicitud. Cada transición se comprueba contra los datos, no contra quién la
 -- pide: «inscrita» exige una inscripción activa, «aprobada» un examen aprobatorio, etcétera.
+-- A dónde regresa una solicitud cerrada si la Dirección la reabre (auditoría C8, D3): la rechazada, a revisión; la que se
+-- quedó sin derecho a examen, a la espera de grupo; la cancelada o concluida, al paso en que estaba (si tenía grupo, a la
+-- espera: su lugar ya se liberó). Sin estado anterior registrado (cerrada antes de esta regla), no se reabre.
+CREATE FUNCTION apd.destino_reapertura(s apd.solicitud) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT CASE
+    WHEN s.estado = 'rechazada' THEN 'enviada'
+    WHEN s.estado = 'sin_derecho_examen' THEN 'lista_para_curso'
+    WHEN s.estado IN ('cancelada', 'concluida_sin_atender') THEN
+      CASE WHEN s.estado_antes_cierre IN ('inscrita', 'lista_para_curso') THEN 'lista_para_curso'
+           WHEN s.estado_antes_cierre IN ('borrador', 'enviada', 'con_observaciones', 'validada_en_linea') THEN s.estado_antes_cierre END
+  END $$;
+
+-- Lo que mueve reabrir, con los permisos de quien instala (la cuenta del servicio no anula citas a mano): la última
+-- inasistencia deja de contar si se cerró por inasistencias, y sale del grupo concluido si se quedó sin derecho a examen.
+-- Sólo desde apd.solicitud_cambio.
+CREATE FUNCTION apd.reabrir_aplicar(s apd.solicitud) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = apd, pg_temp AS $$
+BEGIN
+  IF pg_trigger_depth() = 0 THEN
+    PERFORM apd.error('bitacora_directa', 'Esto sólo lo hacen las reglas de la base');
+  END IF;
+  IF s.estado = 'concluida_sin_atender' AND s.estado_antes_cierre = 'validada_en_linea' THEN
+    UPDATE apd.cita SET anulada = true
+     WHERE id = (SELECT c.id FROM apd.cita c WHERE c.solicitud_id = s.id AND c.resultado = 'no_se_presento' AND NOT c.anulada
+                  ORDER BY c.programada_en DESC LIMIT 1);
+  END IF;
+  IF s.estado = 'sin_derecho_examen' THEN
+    UPDATE apd.inscripcion SET activa = false, motivo_baja = 'Solicitud reabierta: ' || trim(apd.contexto('motivo'))
+     WHERE solicitud_id = s.id AND activa;
+  END IF;
+END $$;
+
 CREATE FUNCTION apd.solicitud_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   permitidas text[];
@@ -1739,6 +1788,7 @@ BEGIN
   NEW.enviada_en := OLD.enviada_en;
   NEW.lista_para_curso_en := OLD.lista_para_curso_en;
   NEW.estado_desde := OLD.estado_desde;
+  NEW.estado_antes_cierre := OLD.estado_antes_cierre;
   -- La cita de cotejo la asigna el personal. Con la solicitud ya validada, sólo se cambia cuando la cita vigente
   -- se cerró sin cotejo: la persona no se presentó o no trajo el pago (decisiones 2026-10-17)
   IF NEW.cita_en IS DISTINCT FROM OLD.cita_en THEN
@@ -1794,6 +1844,64 @@ BEGIN
   END IF;
 
   IF NEW.estado = OLD.estado THEN RETURN NEW; END IF;
+
+  -- Calificación corregida (P07; auditoría C8, D3): la regla del examen (apd.examen_corregida) recalcula el resultado,
+  -- aprobada ↔ no acreditada, antes de emitir la acreditación. Nadie más lo cambia así.
+  IF OLD.estado IN ('aprobada', 'no_acreditada') AND NEW.estado IN ('aprobada', 'no_acreditada') THEN
+    IF pg_trigger_depth() < 2 THEN
+      PERFORM apd.error('transicion_invalida', 'El resultado del examen cambia sólo al corregir la calificación');
+    END IF;
+    SELECT e.calificacion INTO cal FROM apd.examen e JOIN apd.inscripcion i ON i.id = e.inscripcion_id
+     WHERE i.solicitud_id = NEW.id AND i.activa;
+    IF (NEW.estado = 'aprobada') <> (cal >= (SELECT g.calificacion_minima FROM apd.inscripcion i JOIN apd.grupo g ON g.id = i.grupo_id
+                                              WHERE i.solicitud_id = NEW.id AND i.activa)) THEN
+      PERFORM apd.error('resultado_no_corresponde', 'El resultado no corresponde a la calificación');
+    END IF;
+    NEW.estado_antes_cierre := CASE WHEN NEW.estado = 'no_acreditada' THEN 'inscrita' END;
+    NEW.estado_desde := apd.ahora();
+    RETURN NEW;
+  END IF;
+
+  -- Reabrir (auditoría C8, decisión D3 de Liber del 20/12/2026): una solicitud cerrada por un error del personal (o
+  -- cancelada por error) la reabre la Dirección o la administración (perfiles_reabren), con motivo, dentro de los
+  -- dias_habiles_reabrir días hábiles siguientes al cierre, y regresa a donde estaba (apd.destino_reapertura). Queda en
+  -- «Corregir un dato» (apd.correccion, dato estado_solicitud). Si regresa a «Cita asignada», con una cita nueva; si se
+  -- cerró por inasistencias, la última deja de contar; si estaba en un grupo concluido, sale de él y espera otro.
+  IF OLD.estado IN ('rechazada', 'cancelada', 'concluida_sin_atender', 'sin_derecho_examen') THEN
+    IF apd.contexto('usuario_tipo') <> 'personal' THEN
+      PERFORM apd.error('transicion_invalida', format('Este cambio no está permitido: una solicitud «%s» no puede pasar a «%s»', apd.nombre_estado(OLD.estado), apd.nombre_estado(NEW.estado)));
+    END IF;
+    IF NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_reabren'), ' ', ''), ',')) THEN
+      PERFORM apd.error('reabrir_sin_permiso', 'Reabre una solicitud la Dirección o la administración');
+    END IF;
+    IF apd.destino_reapertura(OLD) IS NULL THEN
+      PERFORM apd.error('reabrir_sin_destino', 'No se sabe en qué paso estaba esta solicitud al cerrarse: no se reabre');
+    END IF;
+    IF NEW.estado <> apd.destino_reapertura(OLD) THEN
+      PERFORM apd.error('reabrir_destino', format('Al reabrirla, la solicitud regresa a «%s»', apd.nombre_estado(apd.destino_reapertura(OLD))));
+    END IF;
+    IF apd.hoy() > apd.suma_dias_habiles((OLD.estado_desde AT TIME ZONE 'America/Mexico_City')::date, apd.parametro_texto('dias_habiles_reabrir')::integer) THEN
+      PERFORM apd.error('reabrir_fuera_de_plazo', format('Se reabre dentro de los %s días hábiles siguientes al cierre: la persona puede iniciar una solicitud nueva',
+        apd.parametro_texto('dias_habiles_reabrir')));
+    END IF;
+    IF length(trim(apd.contexto('motivo'))) < 10 THEN
+      PERFORM apd.error('reabrir_sin_motivo', 'Escriba por qué se reabre (al menos 10 caracteres): queda en el historial');
+    END IF;
+    IF EXISTS (SELECT 1 FROM apd.solicitud o WHERE o.solicitante_id = NEW.solicitante_id AND o.tipo_acreditacion = NEW.tipo_acreditacion
+                AND o.id <> NEW.id AND o.estado NOT IN ('aprobada', 'acreditada', 'no_acreditada', 'sin_derecho_examen', 'cancelada', 'concluida_sin_atender', 'rechazada')) THEN
+      PERFORM apd.error('reabrir_con_otra_activa', 'La persona ya inició otra solicitud de esa acreditación: siga con ésa');
+    END IF;
+    IF NEW.estado = 'validada_en_linea' AND (NEW.cita_en IS NULL OR NEW.cita_en IS NOT DISTINCT FROM OLD.cita_en) THEN
+      PERFORM apd.error('reabrir_sin_cita', 'Para reabrirla con la cita de cotejo documental, asigne una cita nueva');
+    END IF;
+    PERFORM apd.reabrir_aplicar(OLD);
+    PERFORM apd.anotar_correccion(OLD.solicitante_id, NEW.id, 'estado_solicitud',
+      format('%s (%s)', apd.nombre_estado(OLD.estado), OLD.motivo_cierre), apd.nombre_estado(NEW.estado));
+    NEW.motivo_cierre := NULL;
+    NEW.estado_antes_cierre := NULL;
+    NEW.estado_desde := apd.ahora();
+    RETURN NEW;
+  END IF;
 
   permitidas := CASE OLD.estado
     WHEN 'borrador'          THEN ARRAY['enviada', 'cancelada']
@@ -1957,6 +2065,9 @@ BEGIN
       NULL;
   END CASE;
 
+  -- A dónde regresaría si la reabren (C8-C)
+  NEW.estado_antes_cierre := CASE WHEN NEW.estado IN ('cancelada', 'concluida_sin_atender', 'rechazada', 'sin_derecho_examen', 'no_acreditada')
+                                  THEN OLD.estado END;
   NEW.estado_desde := apd.ahora();
   RETURN NEW;
 END $$;
@@ -2074,6 +2185,14 @@ BEGIN
   IF (NEW.solicitud_id, NEW.programada_en, NEW.creada_en) IS DISTINCT FROM (OLD.solicitud_id, OLD.programada_en, OLD.creada_en) THEN
     PERFORM apd.error('campo_inmutable', 'La solicitud y la fecha de una cita no cambian: se asigna una cita nueva');
   END IF;
+  -- Inasistencia anulada (C8-C): sólo al reabrir la solicitud (apd.reabrir_aplicar), y nada más cambia
+  IF NEW.anulada IS DISTINCT FROM OLD.anulada THEN
+    IF pg_trigger_depth() < 2 OR NOT NEW.anulada OR OLD.resultado <> 'no_se_presento'
+       OR (NEW.resultado, NEW.observacion) IS DISTINCT FROM (OLD.resultado, OLD.observacion) THEN
+      PERFORM apd.error('inasistencia_anulada', 'Una inasistencia sólo deja de contar al reabrir la solicitud');
+    END IF;
+    RETURN NEW;
+  END IF;
   -- «Cancelada» no lo registra nadie: lo pone la base cuando la solicitud se cancela con la cita abierta (decisión 8,
   -- 2026-10-19), la cancele la persona o el personal
   IF NEW.resultado = 'cancelada' AND OLD.resultado IS DISTINCT FROM 'cancelada' THEN
@@ -2157,13 +2276,18 @@ BEGIN
       PERFORM set_config('apd.motivo', 'Cotejo documental: ' || NEW.observacion, true);
       UPDATE apd.solicitud SET estado = 'con_observaciones' WHERE id = NEW.solicitud_id;
     WHEN 'no_se_presento' THEN
-      SELECT count(*) INTO inasistencias FROM apd.cita WHERE solicitud_id = NEW.solicitud_id AND resultado = 'no_se_presento';
+      SELECT count(*) INTO inasistencias FROM apd.cita WHERE solicitud_id = NEW.solicitud_id AND resultado = 'no_se_presento' AND NOT anulada;
       IF inasistencias >= apd.parametro_texto('inasistencias_cotejo_maximas')::integer THEN
         UPDATE apd.solicitud SET estado = 'concluida_sin_atender',
                motivo_cierre = format('No se presentó a su cita de cotejo documental %s veces.', inasistencias)
          WHERE id = NEW.solicitud_id;
       END IF;
     WHEN 'no_es_la_persona' THEN
+      -- La solicitud se da por concluida (lineamientos, art. 36; auditoría C8, decisión D4 de Liber del 20/12/2026) y la
+      -- cuenta queda bloqueada hasta que la Dirección la desbloquee con motivo (apd.solicitante_cambio)
+      UPDATE apd.solicitud SET estado = 'concluida_sin_atender',
+             motivo_cierre = 'No era la persona en su cita de cotejo documental (lineamientos, art. 36).'
+       WHERE id = NEW.solicitud_id;
       UPDATE apd.solicitante SET estado = 'bloqueada', bloqueo_motivo = 'identidad'
        WHERE id = (SELECT solicitante_id FROM apd.solicitud WHERE id = NEW.solicitud_id);
     ELSE
@@ -2962,6 +3086,46 @@ BEGIN
 END $$;
 CREATE TRIGGER examen_aplicar AFTER INSERT ON apd.examen
   FOR EACH ROW EXECUTE FUNCTION apd.examen_aplicar();
+
+-- Corregir la calificación (P07; auditoría C8, decisión D3 de Liber del 20/12/2026): la Dirección o la administración
+-- (perfiles_reabren), con motivo y origen, antes de emitir la acreditación y dentro de los dias_habiles_reabrir días
+-- hábiles siguientes a la captura. Queda en «Corregir un dato» (dato calificacion) y el resultado se recalcula.
+CREATE FUNCTION apd.examen_correccion() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE s apd.solicitud;
+BEGIN
+  IF (NEW.inscripcion_id, NEW.presentado_en, NEW.capturado_por, NEW.origen, NEW.capturado_en)
+     IS DISTINCT FROM (OLD.inscripcion_id, OLD.presentado_en, OLD.capturado_por, OLD.origen, OLD.capturado_en) THEN
+    PERFORM apd.error('campo_inmutable', 'Del examen sólo se corrige la calificación');
+  END IF;
+  IF NEW.calificacion = OLD.calificacion THEN RETURN NEW; END IF;
+  SELECT so.* INTO s FROM apd.solicitud so JOIN apd.inscripcion i ON i.solicitud_id = so.id WHERE i.id = NEW.inscripcion_id FOR UPDATE OF so;
+  IF s.estado NOT IN ('aprobada', 'no_acreditada') THEN
+    PERFORM apd.error('calificacion_emitida', 'La calificación ya no se corrige: la acreditación ya se emitió');
+  END IF;
+  IF apd.hoy() > apd.suma_dias_habiles((OLD.capturado_en AT TIME ZONE 'America/Mexico_City')::date, apd.parametro_texto('dias_habiles_reabrir')::integer) THEN
+    PERFORM apd.error('calificacion_fuera_de_plazo', format('La calificación se corrige dentro de los %s días hábiles siguientes a su captura',
+      apd.parametro_texto('dias_habiles_reabrir')));
+  END IF;
+  PERFORM apd.anotar_correccion(s.solicitante_id, s.id, 'calificacion', OLD.calificacion::text, NEW.calificacion::text);
+  RETURN NEW;
+END $$;
+CREATE TRIGGER examen_correccion BEFORE UPDATE ON apd.examen
+  FOR EACH ROW EXECUTE FUNCTION apd.examen_correccion();
+
+CREATE FUNCTION apd.examen_corregida() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  sol uuid;
+  minima numeric;
+BEGIN
+  IF NEW.calificacion = OLD.calificacion THEN RETURN NULL; END IF;
+  SELECT i.solicitud_id, g.calificacion_minima INTO sol, minima
+    FROM apd.inscripcion i JOIN apd.grupo g ON g.id = i.grupo_id WHERE i.id = NEW.inscripcion_id;
+  UPDATE apd.solicitud SET estado = CASE WHEN NEW.calificacion >= minima THEN 'aprobada' ELSE 'no_acreditada' END
+   WHERE id = sol AND estado <> CASE WHEN NEW.calificacion >= minima THEN 'aprobada' ELSE 'no_acreditada' END;
+  RETURN NULL;
+END $$;
+CREATE TRIGGER examen_corregida AFTER UPDATE ON apd.examen
+  FOR EACH ROW EXECUTE FUNCTION apd.examen_corregida();
 
 -- ───────────────────────────── Bandeja de demanda e indicador ─────────────────────────────
 -- Decisiones (2026-10-14): alerta de prioridad a los dias_alerta_espera (31) días; en renovación, la

@@ -268,7 +268,8 @@
     const solicitud = d.solicitud.map((s) => {
       const cs = (porSol[s.id] || []).slice().sort((a, b) => String(a.programada_en).localeCompare(String(b.programada_en)));
       if (!cs.length) return s;
-      const x = Object.assign({}, s, { inasistencias: cs.filter((c) => c.resultado === 'no_se_presento').length });
+      // Una inasistencia anulada al reabrir la solicitud ya no cuenta (auditoría C8, D3)
+      const x = Object.assign({}, s, { inasistencias: cs.filter((c) => c.resultado === 'no_se_presento' && !c.anulada).length });
       const actual = cs[cs.length - 1];
       const previa = cs[cs.length - 2];
       if (s.estado === 'validada_en_linea' && actual.resultado === 'pendiente' && previa && ['no_se_presento', 'sin_pago', 'reprogramada'].includes(previa.resultado)) {
@@ -1153,6 +1154,21 @@
     const h = hoy(datos);
     return { dias, desde: sumaHabiles(desde && desde > h ? desde : h, 1), hasta: sumaHabiles(h, dias) };
   }
+  /* Reabrir una solicitud cerrada por un error del personal (auditoría C8, D3; la base: apd.destino_reapertura y
+     apd.solicitud_cambio): a dónde regresa, hasta cuándo y quién lo hace. null: no se reabre (sin estado anterior). */
+  const MOTIVO_NO_ES_LA_PERSONA = 'No era la persona en su cita de cotejo documental (lineamientos, art. 36).';
+  const REABRIBLES = ['rechazada', 'cancelada', 'concluida_sin_atender', 'sin_derecho_examen'];
+  function destinoReapertura(s) {
+    if (!s || !REABRIBLES.includes(s.estado)) return null;
+    if (s.estado === 'rechazada') return 'enviada';
+    if (s.estado === 'sin_derecho_examen') return 'lista_para_curso';
+    if (['inscrita', 'lista_para_curso'].includes(s.estado_antes_cierre)) return 'lista_para_curso';
+    return ['borrador', 'enviada', 'con_observaciones', 'validada_en_linea'].includes(s.estado_antes_cierre) ? s.estado_antes_cierre : null;
+  }
+  const diasReabrir = (datos) => parametro(datos, 'dias_habiles_reabrir') || 10;
+  /* Último día para reabrir (desde el cierre) o corregir una calificación (desde su captura) */
+  const limiteReabrir = (datos, desde) => sumaHabiles(diaDe(desde), diasReabrir(datos));
+  const reabre = (datos, perfil) => String(parametroTexto(datos, 'perfiles_reabren') || 'directivo,administracion').split(',').map((x) => x.trim()).includes(perfil);
   /* El último día para corregir las observaciones: dias_habiles_correccion días hábiles después de recibirlas (P199) */
   const limiteCorreccion = (datos, s) => sumaHabiles(diaDe(s.estado_desde), parametro(datos, 'dias_habiles_correccion') || 20);
   /* El último día de la revisión documental: dias_habiles_revision días hábiles después del envío o del reenvío (P199) */
@@ -1208,7 +1224,7 @@
   global.APD = {
     fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
-    pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA,
+    pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre,
     cursoLargo, MESES, ultimoDia, nombreGrupo, grupoTitulo,
     cargar, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,

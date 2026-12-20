@@ -305,6 +305,9 @@
     if (sinOportunidades) {
       sigue = 'En la revisión de tu última corrección siguieron las observaciones y tu solicitud se cerró. Puedes iniciar una solicitud nueva de inmediato.';
     }
+    // No era la persona en su cita (art. 36; auditoría C8, D4): la solicitud se concluyó y la cuenta queda bloqueada
+    const noEra = s.estado === 'concluida_sin_atender' && s.motivo_cierre === APD.MOTIVO_NO_ES_LA_PERSONA;
+    if (noEra) sigue = 'En tu cita de cotejo documental no se pudo confirmar tu identidad y tu solicitud se concluyó. Comunícate con la Secretaría para aclararlo.';
 
     if (s.estado === 'con_observaciones') {
       const obs = datos.documento.filter((d) => d.solicitud_id === s.id && d.vigente && d.estado === 'con_observacion' && d.observacion);
@@ -378,7 +381,7 @@
     // El motivo es un párrafo: va a todo el ancho, como aviso, después de los datos (auditoría 2026-10-17)
     // Cerrada sin atender (por inasistencia o por plazo), el motivo de la base ya lo dice el texto de arriba
     // Cerrada por oportunidades agotadas, el motivo sí se muestra (ajustes del equipo, 25/10/2026)
-    const motivo = s.motivo_cierre && (s.estado !== 'concluida_sin_atender' || sinOportunidades) ? el('div', { class: 'aviso' }, [APD.icono('info'), el('div', { class: 'aviso-texto aviso-pila' }, [
+    const motivo = s.motivo_cierre && (s.estado !== 'concluida_sin_atender' || sinOportunidades || noEra) ? el('div', { class: 'aviso' }, [APD.icono('info'), el('div', { class: 'aviso-texto aviso-pila' }, [
       el('p', {}, [el('strong', { texto: s.estado === 'rechazada' ? 'Motivo del rechazo' : s.estado === 'cancelada' ? 'Motivo de la cancelación' : sinOportunidades ? 'Motivo del cierre' : 'Motivo' })]),
       el('p', { class: 'con-renglones', texto: APD.paraTi(s.motivo_cierre) })])]) : null;
 
@@ -407,6 +410,7 @@
           ? estado('Cita en pausa: documento cargado', 'marcha') : estado('Cita en pausa: carga el documento', 'pend'))
       : s.estado === 'validada_en_linea' && s.cita_motivo ? estado('Acude a tu cita nueva', 'pend')
         : porInasistencia ? estado('Cerrada: no te presentaste', 'error')
+          : noEra ? estado('Concluida: identidad sin confirmar', 'error')
           : s.estado === 'inscrita' && g && g.grupo && g.grupo.estado === 'en_integracion' ? estado('Grupo por confirmar', 'marcha')
           : APD.estadoSolicitud(s);
     return el('article', { class: 'ficha', 'data-folio': s.folio }, [

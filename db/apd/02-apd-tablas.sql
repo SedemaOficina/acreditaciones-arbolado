@@ -495,6 +495,7 @@ CREATE TABLE apd.solicitud (
   pago_referencia            text          NULL,
   lista_para_curso_en        timestamptz   NULL,
   motivo_cierre              text          NULL,
+  estado_antes_cierre        text          NULL,
   folio_origen               text          NULL,
   creada_en                  timestamptz   NOT NULL DEFAULT now(),
   CONSTRAINT solicitud_pk PRIMARY KEY (id),
@@ -553,6 +554,7 @@ COMMENT ON COLUMN apd.solicitud.pago_monto IS 'Monto que se le indicó a la pers
 COMMENT ON COLUMN apd.solicitud.pago_referencia IS 'Referencia del pago de derechos que se da a la persona con su cita. La asigna la base al validar en línea. Formato provisional (folio sin guiones) hasta definir con Finanzas la referencia o línea de captura';
 COMMENT ON COLUMN apd.solicitud.lista_para_curso_en IS 'Inicio de la espera de grupo; no cambia si un grupo se cancela, para conservar la antigüedad';
 COMMENT ON COLUMN apd.solicitud.motivo_cierre IS 'Motivo de cancelación, conclusión sin atender (también «Se agotaron las oportunidades de corrección», 25/10/2026) o rechazo';
+COMMENT ON COLUMN apd.solicitud.estado_antes_cierre IS 'Estado en que estaba al cerrarse (cancelada, concluida sin atender, rechazada o sin derecho a examen): dice a dónde regresa si la Dirección la reabre (auditoría C8, D3). Lo pone la base';
 COMMENT ON COLUMN apd.solicitud.folio_origen IS 'Folio en Kobo, para las migradas';
 COMMENT ON COLUMN apd.solicitud.creada_en IS 'Alta';
 
@@ -585,6 +587,7 @@ CREATE TABLE apd.cita (
   pausada_en                 timestamptz   NULL,
   atendida_por               text          NULL,
   atendida_en                timestamptz   NULL,
+  anulada                    boolean       NOT NULL DEFAULT false,
   creada_en                  timestamptz   NOT NULL DEFAULT now(),
   CONSTRAINT cita_pk PRIMARY KEY (id),
   CONSTRAINT cita_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id),
@@ -605,6 +608,7 @@ COMMENT ON COLUMN apd.cita.observacion IS 'En pausa o con observaciones: qué no
 COMMENT ON COLUMN apd.cita.pausada_en IS 'Cuándo quedó en pausa; la pausa sólo dura ese día. Lo pone la base';
 COMMENT ON COLUMN apd.cita.atendida_por IS 'Cuenta del personal que la cerró (acceso). Lo pone la base';
 COMMENT ON COLUMN apd.cita.atendida_en IS 'Cuándo se cerró. Lo pone la base';
+COMMENT ON COLUMN apd.cita.anulada IS 'Inasistencia anulada por la Dirección al reabrir la solicitud por un error del personal: ya no cuenta (auditoría C8, D3). La pone la base';
 COMMENT ON COLUMN apd.cita.creada_en IS 'Alta. Lo pone la base';
 
 CREATE TABLE apd.documento (
@@ -892,7 +896,7 @@ CREATE TABLE apd.correccion (
   CONSTRAINT correccion_solicitante_fk FOREIGN KEY (solicitante_id) REFERENCES apd.solicitante (id),
   CONSTRAINT correccion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id),
   CONSTRAINT correccion_dato_fk FOREIGN KEY (dato) REFERENCES apd.dato_corregible (clave),
-  CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte')),
+  CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte', 'error_personal')),
   CONSTRAINT correccion_motivo_ck CHECK (length(trim(motivo)) >= 10)
 );
 CREATE INDEX correccion_persona ON apd.correccion (solicitante_id, corregida_en);
@@ -905,7 +909,7 @@ COMMENT ON COLUMN apd.correccion.dato IS 'Dato corregido (apd.dato_corregible)';
 COMMENT ON COLUMN apd.correccion.valor_anterior IS 'Valor antes de corregir';
 COMMENT ON COLUMN apd.correccion.valor_nuevo IS 'Valor corregido';
 COMMENT ON COLUMN apd.correccion.motivo IS 'Por qué se corrigió (al menos 10 caracteres)';
-COMMENT ON COLUMN apd.correccion.pedida_en IS 'Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2)';
+COMMENT ON COLUMN apd.correccion.pedida_en IS 'Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir o calificación; auditoría C8, D3)';
 COMMENT ON COLUMN apd.correccion.corregida_por IS 'Cuenta del personal que corrigió; la pone la base';
 COMMENT ON COLUMN apd.correccion.perfil IS 'Perfil con el que corrigió; lo pone la base';
 COMMENT ON COLUMN apd.correccion.corregida_en IS 'Cuándo se corrigió; lo pone la base';

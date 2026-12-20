@@ -1461,9 +1461,13 @@ async function caminosCotejo(navegador) {
   await pg.fill('#nota_identidad', 'La identificación muestra a otra persona distinta de la fotografía.');
   await sigPaso(pg);
   comprueba(await tituloPaso(pg) === 'Resultado' && await pg.evaluate(() => document.getElementById('pedir_documentos').value === 'no'), t('si no es la persona no se cotejan documentos: se pasa al resultado'));
-  await pg.click('[data-accion="enviar"]');
-  await pg.waitForSelector('dialog[open] .btn-peligro');
-  await pg.click('dialog[open] .btn-peligro');
+  await pg.click('#formulario [data-accion="enviar"]');
+  // Auditoría C8, D4: se escribe BLOQUEAR; antes de escribirla el botón no hace nada
+  await pg.waitForSelector('#dlg-bloquear[open]');
+  comprueba(await pg.getAttribute('#bloquear [data-accion="enviar"]', 'aria-disabled') === 'true' && /por concluida/.test(await pg.textContent('#dlg-bloquear')),
+    t('«no es la persona» pide escribir BLOQUEAR y dice que la solicitud se concluye'));
+  await pg.fill('#confirmacion-bloquear', 'BLOQUEAR');
+  await pg.click('#bloquear [data-accion="enviar"]');
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
   await pg.goto(BASE + 'entrar.html');
   await pg.fill('#curp', p1.curp);
@@ -1471,6 +1475,17 @@ async function caminosCotejo(navegador) {
   await pg.click('[data-accion="enviar"]');
   await pg.waitForSelector('[data-estado-envio]:not([hidden])');
   comprueba(/bloqueada/.test(await pg.textContent('[data-estado-envio]')), t('la cuenta queda bloqueada: al entrar se le dice'));
+  // C8-D: la solicitud quedó concluida (art. 36) y la Dirección desbloquea la cuenta con motivo
+  await pg.goto(BASE + `ventanilla.html?perfil=directivo&persona=${p1.id}`);
+  await pg.waitForSelector('[data-desbloquear]');
+  comprueba(/art\. 36/.test(await pg.textContent('[data-ficha-tramites]')), t('la solicitud quedó concluida por el art. 36'));
+  await pg.click('[data-desbloquear]');
+  await pg.waitForSelector('#dlg-desbloquear[open]');
+  await pg.fill('#motivo-desbloquear', 'Se presentó en la Dirección con su identificación original.');
+  await pg.click('#desbloquear [data-accion="enviar"]');
+  await pg.waitForSelector('[data-excepcion-hecha]');
+  comprueba(/Se desbloqueó la cuenta/.test(await pg.textContent('[data-excepcion-hecha]')) && await pg.isVisible('[data-ficha] [data-correo="C7"]') && !(await pg.$('[data-desbloquear]')),
+    t('la Dirección desbloquea la cuenta con motivo y sale el correo C7'));
   comprueba(errores.length === 0, t(`caminos del cotejo sin errores${errores.length ? ': ' + errores.join(' | ') : ''}`));
   await c.close();
 }
@@ -8092,6 +8107,12 @@ async function excepcionesC8(navegador) {
   const aReprogramar = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && s !== conCita && s.solicitante_id !== conCita.solicitante_id && s.solicitante_id !== enRevision.solicitante_id
     && citaDe(s).length === 1 && citaDe(s)[0].resultado === 'pendiente' && citaDe(s)[0].programada_en.slice(0, 10) > datos.fecha_corte);
   const enPausa = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && citaDe(s).some((x) => x.resultado === 'en_pausa'));
+  // C8-C: cerradas dentro del plazo (al 09/12) y una fuera; una no acreditada con su examen del 05/12
+  const porFolio = (f) => datos.solicitud.find((s) => s.folio === f);
+  const rechazada = porFolio('APD-S-2026-00049');
+  const porInasistencias = porFolio('APD-S-2026-00054');
+  const fueraDePlazo = porFolio('APD-S-2026-00063');
+  const noAcreditada = porFolio('APD-S-2026-00060');
   for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
     const t = (m) => `[excepciones C8 ${ancho}] ${m}`;
     const movil = ancho < 600;
@@ -8200,6 +8221,50 @@ async function excepcionesC8(navegador) {
       const avisoP = await page.textContent('[data-cita-reprogramada]');
       comprueba(/La Secretaría cambió tu cita/.test(avisoP) && /18 de diciembre/.test(avisoP) && /consulta médica/.test(avisoP) && !/No te presentaste/.test(await page.textContent(`article[data-folio="${aReprogramar.folio}"]`)), t('la persona ve su cita nueva y el motivo, sin aviso de inasistencia'));
       await page.evaluate(() => localStorage.removeItem('apd.sesion'));
+      // C8-C · Reabrir (Dirección y administración, dentro del plazo, con origen y motivo)
+      await page.goto(BASE + `ventanilla.html?persona=${rechazada.solicitante_id}`);
+      await page.waitForSelector('[data-ficha]:not([hidden])');
+      comprueba(!(await page.$('[data-reabrir]')), t('revisión y cotejo documental no reabre solicitudes'));
+      await page.goto(BASE + `ventanilla.html?perfil=directivo&persona=${fueraDePlazo.solicitante_id}`);
+      await page.waitForSelector('[data-ficha]:not([hidden])');
+      comprueba(!(await page.$(`[data-reabrir="${fueraDePlazo.folio}"]`)), t('pasado el plazo ya no se ofrece reabrir'));
+      await page.goto(BASE + `ventanilla.html?perfil=directivo&persona=${rechazada.solicitante_id}`);
+      await page.waitForSelector(`[data-reabrir="${rechazada.folio}"]`);
+      await page.click(`[data-reabrir="${rechazada.folio}"]`);
+      await page.waitForSelector('#dlg-reabrir[open]');
+      comprueba(/Regresa a «En revisión documental»/.test(await page.textContent('[data-reabrir-consecuencias]')) && await page.isHidden('[data-reabrir-cita]'), t('reabrir una rechazada dice que regresa a revisión, sin cita'));
+      await page.check('#reabrir input[name="origen"][value="error_personal"]', { force: true });
+      await page.fill('#motivo-reabrir', 'Se rechazó por error: la carrera sí es afín.');
+      await sinDesborde(page, t('diálogo de reabrir'));
+      await conAxe('diálogo de reabrir');
+      await captura(page, `c8-reabrir-${ancho}`);
+      await page.click('#reabrir [data-accion="enviar"]');
+      await page.waitForSelector('[data-excepcion-hecha]');
+      comprueba(/Se reabrió la solicitud/.test(await page.textContent('[data-excepcion-hecha]')) && await page.isVisible('[data-ficha] [data-correo="S10"]'), t('la Dirección ve la solicitud reabierta y el correo S10'));
+      await page.goto(BASE + `ventanilla.html?perfil=directivo&persona=${porInasistencias.solicitante_id}`);
+      await page.waitForSelector(`[data-reabrir="${porInasistencias.folio}"]`);
+      await page.click(`[data-reabrir="${porInasistencias.folio}"]`);
+      await page.waitForSelector('#dlg-reabrir[open]');
+      comprueba(await page.isVisible('[data-reabrir-cita]') && /última inasistencia deja de contar/.test(await page.textContent('[data-reabrir-consecuencias]')), t('cerrada por inasistencias: pide cita nueva y dice que la última inasistencia deja de contar'));
+      await page.check('#reabrir input[name="origen"][value="error_personal"]', { force: true });
+      await page.fill('#nueva_fecha', '18/12/2026');
+      await page.check('#reabrir input[name="nueva_hora"][value="12:00"]', { force: true });
+      await page.fill('#motivo-reabrir', 'Sí se presentó: la inasistencia se registró por error.');
+      await page.click('#reabrir [data-accion="enviar"]');
+      await page.waitForSelector('[data-excepcion-hecha]');
+      comprueba(/Cita nueva: .*18 de diciembre/.test(await page.textContent('[data-excepcion-hecha]')), t('reabierta con su cita nueva'));
+      // Corregir la calificación (P07)
+      await page.goto(BASE + `ventanilla.html?perfil=directivo&persona=${noAcreditada.solicitante_id}`);
+      await page.waitForSelector(`[data-corregir-calificacion="${noAcreditada.folio}"]`);
+      await page.click(`[data-corregir-calificacion="${noAcreditada.folio}"]`);
+      await page.waitForSelector('#dlg-calificacion[open]');
+      await page.fill('#calificacion-nueva', '8.5');
+      await page.check('#calificacion input[name="origen"][value="error_personal"]', { force: true });
+      await page.fill('#motivo-calificacion', 'Se capturó 6.5 en lugar de 8.5 del examen calificado.');
+      await conAxe('diálogo de calificación');
+      await page.click('#calificacion [data-accion="enviar"]');
+      await page.waitForSelector('[data-excepcion-hecha]');
+      comprueba(/De 6.5 a 8.5: aprobó/.test(await page.textContent('[data-excepcion-hecha]')), t('la calificación corregida cambia el resultado a aprobada'));
       // El perfil de capacitación no cancela
       await page.goto(BASE + `ventanilla.html?perfil=capacitacion&persona=${trasCotejo.solicitante_id}`);
       await page.waitForTimeout(1000);
@@ -10605,8 +10670,8 @@ async function configuracionBloque3(navegador) {
         menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => (a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim()),
         actual: (document.querySelector('[data-sesion-personal] a[aria-current="page"] .menu-nombre')?.firstChild || {}).textContent?.trim()
       }));
-      comprueba(vista.temas.length === 8 && vista.cambiar === 41 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
-        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 41 valores (con el RFC emisor de la factura, las citas de cotejo por horario, las reprogramaciones de la cita, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
+      comprueba(vista.temas.length === 8 && vista.cambiar === 42 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
+        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 42 valores (con el RFC emisor de la factura, las citas de cotejo por horario, las reprogramaciones de la cita, los días para reabrir, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
       if (process.env.AXE) {
         // Por el protocolo del navegador (la política de contenido no deja scripts en línea), las reglas de «accesibilidad»
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));

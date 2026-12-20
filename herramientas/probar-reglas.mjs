@@ -480,12 +480,36 @@ const casos = [
   ['No era la persona: sin lo que observó se rechaza', { sqlstate: '23514' }, DIA_CITA, `
      UPDATE apd.cita SET resultado = 'no_es_la_persona' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`],
   ['La persona no se desbloquea a sí misma', { codigo: 'bloqueo_de_personal' }, DIA_CITA, `
-     UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';
+     CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
+     UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
-     UPDATE apd.solicitante SET bloqueo_motivo = NULL, estado = 'activa' WHERE id = (SELECT solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL});`],
+     UPDATE apd.solicitante SET bloqueo_motivo = NULL, estado = 'activa' WHERE id = (SELECT solicitante_id FROM s);`],
   ['Bloqueada por identidad, la cuenta no se reactiva sin quitar el bloqueo', { codigo: 'bloqueo_por_identidad' }, DIA_CITA, `
-     UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';
-     UPDATE apd.solicitante SET estado = 'activa' WHERE id = (SELECT solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL});`],
+     CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
+     UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
+     UPDATE apd.solicitante SET estado = 'activa' WHERE id = (SELECT solicitante_id FROM s);`],
+  // Auditoría C8, D4 (20/12/2026): «no es la persona» concluye la solicitud (art. 36) y la Dirección desbloquea con motivo
+  ['No era la persona: la solicitud se concluye (art. 36)', 'ok', DIA_CITA, `
+     CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
+     UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
+     DO $$ BEGIN ASSERT (SELECT estado = 'concluida_sin_atender' AND motivo_cierre LIKE 'No era la persona%art. 36%' AND estado_antes_cierre = 'validada_en_linea'
+                         FROM apd.solicitud WHERE id = (SELECT id FROM s)); END $$;`],
+  ['La Dirección desbloquea la cuenta con motivo y queda en la bitácora', 'ok', DIA_CITA, `
+     CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
+     UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
+     SELECT set_config('apd.perfil', 'directivo', true), set_config('apd.motivo', 'Se presentó con su identificación original en la Dirección', true);
+     UPDATE apd.solicitante SET bloqueo_motivo = NULL, estado = 'activa' WHERE id = (SELECT solicitante_id FROM s);
+     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'bloqueo' AND detalle LIKE 'desbloqueo%identificación original%'); END $$;`],
+  ['Quien atiende el cotejo documental no desbloquea la cuenta', { codigo: 'desbloqueo_sin_permiso' }, DIA_CITA, `
+     CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
+     UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
+     SELECT set_config('apd.perfil', 'revision_cotejo', true), set_config('apd.motivo', 'Se presentó con su identificación original', true);
+     UPDATE apd.solicitante SET bloqueo_motivo = NULL, estado = 'activa' WHERE id = (SELECT solicitante_id FROM s);`],
+  ['Sin motivo la Dirección no desbloquea la cuenta', { codigo: 'desbloqueo_sin_motivo' }, DIA_CITA, `
+     CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
+     UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
+     SELECT set_config('apd.perfil', 'directivo', true), set_config('apd.motivo', 'Ya', true);
+     UPDATE apd.solicitante SET bloqueo_motivo = NULL, estado = 'activa' WHERE id = (SELECT solicitante_id FROM s);`],
   ['Una cita cerrada no se reabre', { codigo: 'cita_cerrada' }, DIA_CITA, `
      ${NO_SE_PRESENTO}
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'no_se_presento';`],
@@ -735,8 +759,77 @@ const casos = [
        ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 1) = 'aprobada';
        ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 2) = 'no_acreditada';
      END $$;`],
-  ['Una calificación registrada no se modifica (resultado inapelable)', { sqlstate: '42501' }, null, `
-     UPDATE apd.examen SET calificacion = 10;`],
+  // Corregir la calificación (P07; auditoría C8, D3): la Dirección, con motivo, antes de emitir y dentro del plazo
+  ['Con la acreditación emitida la calificación ya no se corrige', { codigo: 'calificacion_emitida' }, null, `
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.examen SET calificacion = 10 WHERE inscripcion_id IN (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.estado = 'acreditada');`],
+  ['La Dirección corrige una calificación mal capturada: el resultado cambia y queda en «Corregir un dato»', 'ok', '2026-12-09 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.examen SET calificacion = 8.5 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);
+     DO $$ BEGIN
+       ASSERT (SELECT estado FROM apd.solicitud WHERE folio = 'APD-S-2026-00060') = 'aprobada';
+       ASSERT EXISTS (SELECT 1 FROM apd.correccion WHERE dato = 'calificacion' AND valor_anterior = '6.5' AND valor_nuevo = '8.5' AND pedida_en = 'error_personal');
+     END $$;`],
+  ['Capacitación no corrige una calificación ya capturada', { codigo: 'reabrir_sin_permiso' }, '2026-12-09 10:00', `
+     ${CORRIGE('capacitacion', 'error_personal')}
+     UPDATE apd.examen SET calificacion = 8.5 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);`],
+  ['Pasado el plazo la calificación ya no se corrige', { codigo: 'calificacion_fuera_de_plazo' }, '2027-01-15 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.examen SET calificacion = 8.5 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);`],
+  ['Del examen sólo se corrige la calificación', { codigo: 'campo_inmutable' }, '2026-12-09 10:00', `
+     UPDATE apd.examen SET presentado_en = presentado_en - 1 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);`, 'admin'],
+  ['El resultado del examen no se cambia sin corregir la calificación', { codigo: 'transicion_invalida' }, '2026-12-09 10:00', `
+     UPDATE apd.solicitud SET estado = 'aprobada' WHERE folio = 'APD-S-2026-00060';`, 'admin'],
+  // Reabrir una solicitud cerrada por un error del personal (auditoría C8, D3, 20/12/2026)
+  ['La Dirección reabre una rechazada por error: regresa a revisión y queda en «Corregir un dato»', 'ok', '2026-12-09 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE folio = 'APD-S-2026-00049';
+     DO $$ BEGIN
+       ASSERT (SELECT estado = 'enviada' AND motivo_cierre IS NULL AND estado_antes_cierre IS NULL FROM apd.solicitud WHERE folio = 'APD-S-2026-00049');
+       ASSERT EXISTS (SELECT 1 FROM apd.correccion WHERE dato = 'estado_solicitud' AND valor_anterior LIKE 'Rechazada (%' AND valor_nuevo = 'En revisión documental' AND pedida_en = 'error_personal');
+     END $$;`],
+  ['Quien revisa no reabre una solicitud', { codigo: 'reabrir_sin_permiso' }, '2026-12-09 10:00', `
+     ${CORRIGE('revision_cotejo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE folio = 'APD-S-2026-00049';`],
+  ['La persona no reabre su solicitud', { codigo: 'transicion_invalida' }, '2026-12-09 10:00', `
+     ${COMO('solicitante')}
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE folio = 'APD-S-2026-00049';`],
+  ['Al reabrir, la solicitud regresa a donde estaba', { codigo: 'reabrir_destino' }, '2026-12-09 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'validada_en_linea', cita_en = '2026-12-14 10:00-06' WHERE folio = 'APD-S-2026-00049';`],
+  ['Sin motivo no se reabre', { codigo: 'reabrir_sin_motivo' }, '2026-12-09 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     SELECT set_config('apd.motivo', 'Error', true);
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE folio = 'APD-S-2026-00049';`],
+  ['Pasados los días hábiles del plazo ya no se reabre', { codigo: 'reabrir_fuera_de_plazo' }, '2026-12-09 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE folio = 'APD-S-2026-00063';`],
+  ['Cerrada por oportunidades agotadas, dentro del plazo regresa a revisión', 'ok', '2026-11-12 10:00', `
+     ${CORRIGE('administracion', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE folio = 'APD-S-2026-00063';`],
+  ['Cerrada por inasistencias, se reabre con una cita nueva', { codigo: 'reabrir_sin_cita' }, '2026-12-09 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'validada_en_linea' WHERE folio = 'APD-S-2026-00054';`],
+  ['Reabierta por inasistencias, la última deja de contar y nace la cita nueva', 'ok', '2026-12-09 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'validada_en_linea', cita_en = '2026-12-14 10:00-06' WHERE folio = 'APD-S-2026-00054';
+     DO $$ BEGIN
+       ASSERT (SELECT count(*) FROM apd.cita c JOIN apd.solicitud s ON s.id = c.solicitud_id WHERE s.folio = 'APD-S-2026-00054' AND c.anulada) = 1;
+       ASSERT (SELECT count(*) FROM apd.cita c JOIN apd.solicitud s ON s.id = c.solicitud_id WHERE s.folio = 'APD-S-2026-00054' AND c.resultado = 'no_se_presento' AND NOT c.anulada)
+              < (SELECT valor::integer FROM apd.parametro WHERE clave = 'inasistencias_cotejo_maximas');
+       ASSERT EXISTS (SELECT 1 FROM apd.cita c JOIN apd.solicitud s ON s.id = c.solicitud_id WHERE s.folio = 'APD-S-2026-00054' AND c.resultado = 'pendiente');
+     END $$;`],
+  ['Una inasistencia no se anula a mano', { codigo: 'inasistencia_anulada' }, '2026-12-09 10:00', `
+     UPDATE apd.cita SET anulada = true WHERE resultado = 'no_se_presento';`, 'admin'],
+  ['Sin derecho a examen por un error de asistencia, regresa a la espera de grupo y sale del grupo concluido', 'ok', '2026-11-10 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE folio = 'APD-S-2026-00010';
+     DO $$ BEGIN ASSERT NOT EXISTS (SELECT 1 FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00010' AND i.activa); END $$;`],
+  ['Si la persona ya inició otra solicitud de esa acreditación, no se reabre', { codigo: 'reabrir_con_otra_activa' }, '2026-12-09 10:00', `
+     INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, adscripcion, factura_con_datos, nivel_estudios)
+     SELECT solicitante_id, tipo_acreditacion, modalidad, 'independiente', true, nivel_estudios FROM apd.solicitud WHERE folio = 'APD-S-2026-00049';
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE folio = 'APD-S-2026-00049';`],
   ['El instructor puede cambiar durante el curso (lo cambia Capacitación) y queda en la bitácora (R26)', 'ok', null, `
      ${PERFIL('capacitacion')}
      UPDATE apd.grupo SET instructor = 'instructor.suplente' WHERE id = ${GRUPO_EN_CURSO};
@@ -1297,8 +1390,8 @@ const casos = [
      ASSERT NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef
                          AND NOT coalesce(proconfig @> ARRAY['search_path=apd, pg_temp'], false));
      -- 9: sin registro asistido (decisión del 26/10/2026) ya no está apd.avisar_por_telefono; + apd.catalogo_cambiado (Catálogos, 15/12/2026);
-     -- + apd.anotar_correccion («Corregir un dato», 20/12/2026)
-     ASSERT (SELECT count(*) FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef) = 9; END $$;`],
+     -- + apd.anotar_correccion («Corregir un dato», 20/12/2026); + apd.reabrir_aplicar (auditoría C8, 20/12/2026)
+     ASSERT (SELECT count(*) FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef) = 10; END $$;`],
 
   // ── E2-07 · Decisión 6: la cuenta del servicio no pide folios ni abre expedientes directamente ──
   ['La cuenta del servicio no pide folios directamente (E2-07)', { sqlstate: '42501' }, null, `SELECT apd.siguiente_folio('PD', 2026::smallint);`],
@@ -2661,7 +2754,11 @@ informa(['curp_valida(', 'correo_valido(', 'rfc_valido('].every((f) => (rd.stdou
 
 // ── A1-03 · Cada regla con código tiene un caso que la provoca. Las que todavía no lo tienen se anotan aquí con su
 // porqué; una regla nueva sin caso hace fallar la prueba. Cuentan también los casos de probar-concurrencia.sh. ──
-const SIN_CASO_ANOTADAS = {};
+const SIN_CASO_ANOTADAS = {
+  // Sólo una solicitud cerrada antes de que la base guardara su estado anterior (estado_antes_cierre, C8-C): en la base de
+  // prueba todas pasan por las reglas y lo tienen
+  reabrir_sin_destino: 'sin solicitudes cerradas antes de la regla'
+};
 const reglas = readFileSync(new URL('../db/apd/03-apd-reglas.sql', import.meta.url), 'utf8');
 const concurrencia = readFileSync(new URL('./probar-concurrencia.sh', import.meta.url), 'utf8');
 const codigos = [...new Set([...reglas.matchAll(/apd\.error\('([a-z_]+)'/g)].map((m) => m[1]))].sort();

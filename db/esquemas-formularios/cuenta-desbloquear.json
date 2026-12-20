@@ -1,0 +1,21 @@
+{
+  "formulario": "cuenta-desbloquear.html",
+  "generado": "2026-12-20T06:44:50.069Z",
+  "campos": {
+    "motivo": {
+      "etiqueta": "Motivo",
+      "tipo": "textarea",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Registrar cómo se aclaró la identidad (bitácora de la cuenta).",
+      "atributos": {
+        "minlength": "10",
+        "maxlength": "300"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

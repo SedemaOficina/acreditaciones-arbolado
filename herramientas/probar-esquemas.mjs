@@ -36,8 +36,11 @@ mkdirSync(salida, { recursive: true });
 const esquema = {};
 // La reposición de la credencial (persona; P140, sesión de trabajo del 23/10/2026)
 // «Cargar la factura» (perfil facturación; bloque 3 de facturación, 13/12/2026): una página de un solo formulario
+// El cotejo lleva además el diálogo de BLOQUEAR (auditoría C8, D4), con su propio esquema: sólo su formulario principal
+const soloCotejo = join(mkdtempSync(join(tmpdir(), 'cotejo-')), 'cotejo.html');
+writeFileSync(soloCotejo, readFileSync(join(raiz, 'sitio/cotejo.html'), 'utf8').replace(/\s*<dialog class="dialogo dialogo-confirma" id="dlg-bloquear"[\s\S]*?<\/dialog>/, ''));
 for (const f of ['cuenta', 'entrar', 'solicitud', 'verificar', 'revisar', 'cotejo', 'corregir', 'reposicion', 'factura']) {
-  execFileSync('node', [join(estandar, 'herramientas/esquema-desde-html.mjs'), join(raiz, 'sitio', `${f}.html`), join(salida, `${f}.json`)]);
+  execFileSync('node', [join(estandar, 'herramientas/esquema-desde-html.mjs'), f === 'cotejo' ? soloCotejo : join(raiz, 'sitio', `${f}.html`), join(salida, `${f}.json`)]);
   esquema[f] = JSON.parse(readFileSync(join(salida, `${f}.json`), 'utf8'));
 }
 // «Mi perfil» tiene un formulario por parte (contacto y fotografía; la adscripción va en la solicitud desde el 2026-12-11): cada uno con su esquema, como
@@ -79,7 +82,9 @@ for (const [archivo, id, nombre] of [['grupos.html', 'armar', 'grupo-crear'], ['
   ['acreditacion.html', 'cancelar', 'acreditacion-cancelar'], ['acreditacion.html', 'acta', 'reposicion-acta'], ['acreditacion.html', 'entrega', 'reposicion-entrega'],
   // Excepciones del trámite (auditoría C8, 20/12/2026): cancelar la solicitud, la persona y el personal. La base revisa
   // además a quién pertenece, hasta cuándo cancela la persona y el estado (apd.solicitud_cambio).
-  ['tramites.html', 'cancelar-solicitud', 'solicitud-cancelar'], ['ventanilla.html', 'cancelar-personal', 'solicitud-cancelar-personal'], ['ventanilla.html', 'reprogramar', 'cita-reprogramar']]) {
+  ['tramites.html', 'cancelar-solicitud', 'solicitud-cancelar'], ['ventanilla.html', 'cancelar-personal', 'solicitud-cancelar-personal'], ['ventanilla.html', 'reprogramar', 'cita-reprogramar'],
+  ['ventanilla.html', 'reabrir', 'solicitud-reabrir'], ['ventanilla.html', 'calificacion', 'examen-corregir'], ['ventanilla.html', 'desbloquear', 'cuenta-desbloquear'],
+  ['cotejo.html', 'bloquear', 'cita-bloquear']]) {
   const m = readFileSync(join(raiz, 'sitio', archivo), 'utf8').match(new RegExp(`<form id="${id}"[\\s\\S]*?</form>`));
   const html = join(temporal, `${nombre}.html`);
   writeFileSync(html, `<!DOCTYPE html><html lang="es-MX"><body>${m[0]}</body></html>`);

@@ -58,15 +58,6 @@
       "lineamientos": "Anteproyecto 0.5: Cap. V, secciones tercera a quinta; Cap. VII; Anexo 2. Redactadas en el anteproyecto."
     },
     {
-      "id": "P07",
-      "grupo": "direccion",
-      "bloquea": "etapa 2",
-      "desde": "2026-10-14",
-      "titulo": "Cómo corregir una calificación mal capturada (hoy el resultado es inapelable y no se modifica)",
-      "recomendacion": "Distinguir el examen de la captura. El resultado del examen es inapelable; un error de captura se corrige sólo antes de emitir, con el perfil de administración, con motivo y en la bitácora. Con el examen en línea el escrito no se captura: la regla aplica a la evaluación práctica (P83) y a calificaciones con origen captura.",
-      "lineamientos": "Anteproyecto 0.5: Art. 40. Incorporado."
-    },
-    {
       "id": "P08",
       "grupo": "direccion",
       "bloquea": "datos reales",
@@ -860,6 +851,14 @@
       "desde": "2026-12-20",
       "titulo": "Llevar a los lineamientos la reprogramación de la cita de cotejo documental antes de su día, sin que cuente como inasistencia",
       "recomendacion": "Decisión D2 de Liber (20/12/2026), programada en el bloque 174 (C8-B): el personal la cambia a petición de la persona, con motivo, una vez por solicitud (parámetro reprogramaciones_cita). El art. 35 del anteproyecto 0.14 cuenta las inasistencias pero no prevé reprogramar: falta la fracción que lo diga, [Art. 35, fracc. __]. Confirmar con el área si una vez basta."
+    },
+    {
+      "id": "P236",
+      "grupo": "direccion",
+      "bloquea": "datos reales",
+      "desde": "2026-12-20",
+      "titulo": "Llevar a los lineamientos la reapertura de una solicitud cerrada por un error del personal, con plazo de días hábiles",
+      "recomendacion": "Decisión D3 de Liber (20/12/2026), bloque 175 (C8-C): la Dirección o la administración reabre dentro de 10 días hábiles (parámetro dias_habiles_reabrir) con motivo, y la solicitud regresa al paso en que estaba; si se cerró por inasistencias, la última deja de contar. Falta el artículo que lo prevea, [Art. __, fracc. __], y confirmar el plazo con Jurídica."
     }
   ],
   "resueltos": [
@@ -1789,6 +1788,12 @@
       "titulo": "Hallazgo del estándar 1.8.0: la lista con opción de escribir (combo data-libre) no se distingue de una lista cerrada",
       "como": "Lo resolvió el Estándar de formularios 1.9.0/1.9.1 (19/12/2026, bloque 165), con la propuesta del proyecto (docs/PROPUESTA-ESTANDAR-1.9.0.md). El combo libre ofrece «Usar «…»» al final de la lista. En la solicitud dice además «la Secretaría la revisa» (comboUsar en app/config-solicitud.js).",
       "fecha": "2026-12-19"
+    },
+    {
+      "id": "P07",
+      "titulo": "Cómo corregir una calificación mal capturada (hoy el resultado es inapelable y no se modifica)",
+      "como": "Decisión D3 de Liber (20/12/2026), bloque 175 (auditoría C8, C8-C): la Dirección o la administración (perfiles_reabren) corrige la calificación antes de emitir la acreditación, dentro de los dias_habiles_reabrir días hábiles siguientes a la captura, con motivo y origen; queda en «Corregir un dato» (dato calificacion) y el resultado se recalcula (apd.examen_correccion). Pantalla: «Corregir la calificación» en «Consulta de trámites». El art. 40 del anteproyecto 0.5 ya lo incorporaba.",
+      "fecha": "2026-12-20"
     }
   ],
   "aplicado_hasta": "2026-10-27T05:59:59.000Z"

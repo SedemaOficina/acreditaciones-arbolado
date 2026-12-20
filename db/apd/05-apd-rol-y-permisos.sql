@@ -96,6 +96,8 @@ GRANT UPDATE (activa, motivo_baja) ON apd.inscripcion TO apd_api;
 GRANT SELECT, INSERT ON apd.asistencia TO apd_api;
 GRANT UPDATE (asistio, capturada_por) ON apd.asistencia TO apd_api;
 GRANT SELECT, INSERT ON apd.examen TO apd_api;
+-- La calificación se corrige con motivo (P07; auditoría C8, D3): la regla está en apd.examen_correccion
+GRANT UPDATE (calificacion) ON apd.examen TO apd_api;
 
 -- Padrón: se emite, se registra la entrega y se cancela con motivo y fundamento (P120; el día y quién los pone la base);
 -- nada más

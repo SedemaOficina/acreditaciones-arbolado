@@ -357,7 +357,7 @@
         otra_cita: 'Sin el comprobante de pago no se termina el cotejo documental: se le da otra cita y conserva el monto que se le indicó.',
         no_se_presento: 'Es su primera inasistencia: se le da una cita nueva, una sola vez. Si tampoco se presenta, la solicitud se cierra.',
         cerrar: 'Es su segunda inasistencia: la solicitud se cierra y el trámite termina sin acreditación. La persona puede iniciar una solicitud nueva.',
-        no_es_la_persona: 'No se atiende la cita. La cuenta queda bloqueada y se avisa a la Dirección para aclararlo.'
+        no_es_la_persona: 'No se atiende la cita. La solicitud se da por concluida (lineamientos, art. 36), la cuenta queda bloqueada y se avisa a la Dirección, que la desbloquea al aclararlo.'
       };
       // Un anuncio por acción (auditoría 2026-10-20, B4-03): el resumen no es región viva; se lee al llegar a «Resultado»,
       // que el módulo de pasos anuncia
@@ -608,7 +608,7 @@
           otra_cita: ['atencion', `Sin pago: cita nueva el ${cita}`, `${nombre} la ve en «Mis trámites», con los mismos datos para pagar.`],
           no_se_presento: ['atencion', `No se presentó: cita nueva el ${cita}`, `${nombre} la ve en «Mis trámites». Si tampoco se presenta, la solicitud se cierra.`],
           cerrar: ['rechazo', 'Solicitud cerrada: no se presentó por segunda vez', `${nombre} ve en «Mis trámites» que su solicitud se cerró. Puede iniciar una solicitud nueva.`],
-          no_es_la_persona: ['rechazo', 'No se atendió: la cuenta quedó bloqueada', `${nombre} no puede entrar a su cuenta hasta que se aclare su identidad. Se avisa a la Dirección.`]
+          no_es_la_persona: ['rechazo', 'No se atendió: solicitud concluida y cuenta bloqueada', `La solicitud se dio por concluida (art. 36). ${nombre} no puede entrar a su cuenta hasta que la Dirección aclare su identidad y la desbloquee.`]
         };
         const [tono, titulo, texto, pasos] = HECHO[resultado];
         form.hidden = true;
@@ -638,6 +638,22 @@
     /* Registrar es el último paso («Resultado»); Enter en un paso intermedio avanza (módulo «pasos»). Cerrar la solicitud o
        no atender a la persona no tiene vuelta atrás: se confirma (módulo modal del estándar) */
     const submitPasos = FormKit.ganchos.submit;
+    /* Confirmación escrita de «no es la persona» (auditoría C8, D4): el diálogo dlg-bloquear con la palabra BLOQUEAR */
+    let registraNoEs = null;
+    const dBloquear = typeof APD_EXCEPCIONES !== 'undefined' ? APD_EXCEPCIONES.dialogo('bloquear', {
+      palabra: 'BLOQUEAR',
+      textoPalabra: 'Escriba BLOQUEAR, en mayúsculas, para confirmar.',
+      alAbrir(enviarCotejo) {
+        registraNoEs = enviarCotejo;
+        $('[data-bloquear-titulo]').textContent = `¿No atender a ${nombre}?`;
+      },
+      enviar() {
+        const sigue = registraNoEs;
+        dBloquear.dlg.close();
+        if (sigue) sigue();
+        return Promise.resolve();
+      }
+    }) : null;
     FormKit.ganchos.submit = (f, enviar) => {
       if (f !== form) return submitPasos ? submitPasos(f, enviar) : false;
       const resultado = document.getElementById('resultado').value;
@@ -651,6 +667,8 @@
         no_es_la_persona: { titulo: `¿No atender a ${nombre}?`, si: 'Sí, no atender y bloquear la cuenta',
           consecuencias: ['La cuenta queda bloqueada: la persona no podrá entrar hasta que se aclare su identidad.', 'Se avisa a la Dirección con su nota.'] }
       }[resultado];
+      // «No es la persona» no se deshace (la solicitud se concluye): se escribe BLOQUEAR (Liber, 20/12/2026, «como GitHub»)
+      if (resultado === 'no_es_la_persona' && dBloquear) { dBloquear.abre(enviar); return true; }
       FormKit.confirma(boton, Object.assign({ peligro: true, irreversible: resultado === 'cerrar' }, CONFIRMA)).then((si) => { if (si) enviar(); });
       return true;
     };

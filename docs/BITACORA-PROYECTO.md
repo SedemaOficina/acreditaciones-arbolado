@@ -3283,3 +3283,31 @@ la reprograma antes del día, una vez por solicitud, sin que cuente como inasist
 - Prueba: la mezcla aplica el evento `reprogramar` con las mismas reglas (día hábil, plazo, cupo del horario).
   `SOLO=excepciones` pasa de 19 a 29 comprobaciones por ancho. Esquema nuevo `cita-reprogramar`.
 - Pendiente nuevo: P235 (art. 35 de los lineamientos). Correo nuevo T5 «Cita reprogramada».
+
+## 2026-12-20 · Bloque 175 · Reabrir una solicitud y corregir la calificación (auditoría C8, C8-C)
+
+La auditoría C8 encontró que los errores del personal que cierran una solicitud (rechazo, inasistencia, cancelación,
+asistencia, calificación) no tenían salida (C8-03, P07). Liber eligió D3: reabren la Dirección y la administración, con
+motivo, dentro de 10 días hábiles, por «Corregir un dato».
+
+- Base: columna `solicitud.estado_antes_cierre` (la pone la base al cerrar) y `cita.anulada`. `apd.destino_reapertura`
+  dice a dónde regresa; `apd.solicitud_cambio` exige perfil (`perfiles_reabren`), plazo (`dias_habiles_reabrir`), motivo,
+  destino, cita nueva si regresa a la cita y que no haya otra solicitud activa de esa acreditación. `apd.reabrir_aplicar`
+  (con los permisos de quien instala) anula la última inasistencia o saca del grupo concluido. Calificación:
+  `apd.examen_correccion` y `apd.examen_corregida` (permiso de cambiar sólo `calificacion`). Todo queda en
+  `apd.correccion` (datos `estado_solicitud` y `calificacion`; origen nuevo `error_personal`).
+- Pantallas: «Consulta de trámites» tiene «Reabrir la solicitud» (con fecha y hora si regresa a la cita) y «Corregir la
+  calificación» para la Dirección y la administración, dentro del plazo. Correo S10.
+- Resuelve P07. Pendiente nuevo: P236 (lineamientos).
+
+## 2026-12-20 · Bloque 176 · «No es la persona» concluye la solicitud y la Dirección desbloquea (auditoría C8, C8-D)
+
+C8-04: al marcar «no es la persona» la solicitud seguía validada y el desbloqueo no tenía pantalla. Liber eligió D4.
+
+- Base: `apd.cita_aplicar` concluye la solicitud con el motivo del art. 36 y bloquea la cuenta; `apd.solicitante_cambio`
+  pide perfil (`desbloqueo_sin_permiso`) y motivo (`desbloqueo_sin_motivo`) para desbloquear.
+- Pantallas: en el cotejo documental, «no es la persona» se confirma escribiendo BLOQUEAR (Liber, 20/12/2026). En «Consulta
+  de trámites», «Desbloquear la cuenta» con motivo para la Dirección y la administración (correo C7). «Mis trámites»
+  dice que la solicitud se concluyó.
+- probar-base: 610 de 610 casos; concurrencia 31 de 31. `SOLO=excepciones` y los caminos del cotejo cubren las pantallas.
+
