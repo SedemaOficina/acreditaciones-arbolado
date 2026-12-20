@@ -114,6 +114,9 @@ GRANT SELECT ON apd.verificacion_publica, apd.bandeja_demanda, apd.bandeja_factu
 -- disparador), con la fecha y el contexto que impone apd.bitacora_alta (D-13 y E2-06, auditoría 2026-10-19)
 GRANT SELECT ON apd.bitacora TO apd_api;
 GRANT SELECT ON apd.migraciones TO apd_api;
+-- Corrección de datos (D1, 20/12/2026): el catálogo y el registro sólo se leen; el registro lo escriben las reglas
+-- (apd.anotar_correccion, SECURITY DEFINER, sólo desde un disparador)
+GRANT SELECT ON apd.dato_corregible, apd.correccion TO apd_api;
 -- La constancia del vaciado tras la prueba (apd.vaciado, decisión del 13/12/2026): ningún permiso; la escribe sólo
 -- db/apd/vaciar-tras-prueba.sql, que corre quien administra la base
 

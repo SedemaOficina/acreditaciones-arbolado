@@ -652,8 +652,47 @@ END $$;
 CREATE TRIGGER solicitante_alta BEFORE INSERT ON apd.solicitante
   FOR EACH ROW EXECUTE FUNCTION apd.solicitante_alta();
 
--- La CURP identifica la cuenta. La Secretaría puede corregirla, con motivo en la bitácora (decisión de
--- cuentas, 2026-10-14). Quien solicita no la cambia: si se equivocó, lo pide a la Secretaría.
+-- «Corregir un dato» (D1-D3 de Liber, 20/12/2026): cuando el personal corrige un dato a petición de la persona, la regla
+-- de su tabla llama esta función, que comprueba quién, el motivo y dónde lo pidió (apd.contexto: motivo y pedida_en) y
+-- deja un renglón en apd.correccion y otro en la bitácora. Como apd.registrar, corre con los permisos de quien instala y
+-- sólo desde un disparador: nadie fabrica correcciones a mano.
+CREATE FUNCTION apd.anotar_correccion(p_solicitante uuid, p_solicitud uuid, p_dato text, p_antes text, p_despues text)
+  RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = apd, pg_temp AS $$
+DECLARE
+  d apd.dato_corregible;
+  motivo text := trim(apd.contexto('motivo'));
+  pedida text := apd.contexto('pedida_en');
+BEGIN
+  IF pg_trigger_depth() = 0 THEN
+    PERFORM apd.error('bitacora_directa', 'La bitácora sólo la escriben las reglas de la base');
+  END IF;
+  SELECT * INTO d FROM apd.dato_corregible WHERE clave = p_dato;
+  IF apd.contexto('usuario_tipo') <> 'personal' THEN
+    PERFORM apd.error('dato_de_la_secretaria', format('Tu %s sólo lo corrige la Secretaría: pídelo en tu cita de cotejo documental o a soporte',
+                                                     lower(coalesce(d.nombre, p_dato))));
+  END IF;
+  IF d.clave IS NULL OR NOT d.activo THEN
+    PERFORM apd.error('dato_no_corregible', format('Este dato no se corrige con «Corregir un dato»: %s', p_dato));
+  END IF;
+  IF NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_corrigen_datos'), ' ', ''), ',')) THEN
+    PERFORM apd.error('correccion_sin_permiso', 'Corrige los datos de una persona el personal de revisión y cotejo documental o la administración');
+  END IF;
+  IF length(motivo) < 10 THEN
+    PERFORM apd.error('correccion_sin_motivo', 'Escriba por qué se corrige (al menos 10 caracteres): queda en el historial');
+  END IF;
+  IF pedida NOT IN ('cita', 'soporte') THEN
+    PERFORM apd.error('correccion_sin_origen', 'Indique dónde lo pidió la persona: en su cita o por soporte');
+  END IF;
+  INSERT INTO apd.correccion (solicitante_id, solicitud_id, dato, valor_anterior, valor_nuevo, motivo, pedida_en, corregida_por, perfil, corregida_en)
+  VALUES (p_solicitante, p_solicitud, p_dato, coalesce(p_antes, ''), coalesce(p_despues, ''), motivo, pedida,
+          apd.contexto('usuario'), apd.contexto('perfil'), apd.ahora());
+  PERFORM apd.registrar('correccion_' || p_dato, coalesce(d.entidad, 'solicitante'), coalesce(p_solicitud, p_solicitante)::text,
+    format('%s → %s. Motivo: %s (pedida en %s)', coalesce(p_antes, ''), coalesce(p_despues, ''), motivo, pedida));
+END $$;
+
+-- La CURP y el nombre identifican a la persona. Quien solicita no los cambia: si se equivocó, lo pide a la Secretaría en
+-- su cita o por soporte, y el personal los corrige con «Corregir un dato» (decisión de cuentas, 2026-10-14; D1-D2,
+-- 20/12/2026). Antes de esto, el nombre no tenía control ni rastro.
 CREATE FUNCTION apd.solicitante_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   cambio_estado text := CASE WHEN NEW.estado IS DISTINCT FROM OLD.estado THEN format('%s → %s', OLD.estado, NEW.estado) END;
@@ -717,8 +756,12 @@ BEGIN
     IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('motivo') = '' THEN
       PERFORM apd.error('curp_sin_motivo', 'Sólo la Secretaría corrige una CURP, y con motivo');
     END IF;
-    PERFORM apd.registrar('correccion_curp', 'solicitante', NEW.id::text,
-      format('%s → %s. Motivo: %s', OLD.curp, NEW.curp, apd.contexto('motivo')));
+    PERFORM apd.anotar_correccion(NEW.id, NULL, 'curp', OLD.curp, NEW.curp);
+  END IF;
+  -- El nombre lo captura la persona al crear su cuenta; después sólo lo corrige la Secretaría (antes, sin rastro)
+  IF (NEW.nombre, NEW.primer_apellido, NEW.segundo_apellido) IS DISTINCT FROM (OLD.nombre, OLD.primer_apellido, OLD.segundo_apellido) THEN
+    PERFORM apd.anotar_correccion(NEW.id, NULL, 'nombre', concat_ws(' ', OLD.nombre, OLD.primer_apellido, OLD.segundo_apellido),
+                                  concat_ws(' ', NEW.nombre, NEW.primer_apellido, NEW.segundo_apellido));
   END IF;
   RETURN NEW;
 END $$;

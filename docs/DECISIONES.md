@@ -610,6 +610,19 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 |---|---|---|
 | 2026-12-19 | **Sin «Revisadas en esta prueba»** al final de «Solicitudes por revisar»: era una ayuda de la versión de prueba (2026-10-17) que repetía lo que da «Consulta de trámites» y traía un pendiente ya caducado (la entrega de la credencial existe desde la 0.81). Lo revisado sólo sale de la bandeja | Liber Saltijeral (ficha del 19/12, opción recomendada) |
 
+## Decisiones del 2026-12-20 («Corregir un dato»)
+
+Análisis: «Corrección de datos a petición de la persona» (doc del proyecto, 20/12/2026). Hoy cuatro datos no se podían
+corregir en pantalla aunque la persona lo pidiera (nombre, CURP, institución y factura ya emitida) y la credencial con
+error no tenía salida.
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-20 | **D1. Una sola acción, «Corregir un dato»**, y no caso por caso: una regla en la base, un catálogo de datos corregibles (`apd.dato_corregible`) y un solo registro (`apd.correccion`: antes, después, motivo, dónde lo pidió, quién y cuándo). Se entra desde la ficha de la persona y desde atajos en el paso donde aparece el error; la factura en la cita (rama factura-en-cita) se pasa a esta acción en el bloque 2 | Liber (ficha) |
+| 2026-12-20 | **D2. La persona lo pide en su cita de cotejo documental o por soporte**; no hay petición en línea ni bandeja nueva. El registro dice cuántas correcciones hay antes de decidir otra cosa | Liber (ficha) |
+| 2026-12-20 | **D3. Factura ya emitida y credencial con error entran** en el bloque 4: factura sustituta ligada a la anterior y tercer motivo de reposición, «error en los datos», sin acta. Antes se confirma con Facturación (P231) | Liber (ficha) |
+| 2026-12-20 | Bloque 1 (bloque 171): el nombre y la CURP ya sólo los corrige el personal de `perfiles_corrigen_datos` (revisión y cotejo documental, administración), con motivo de al menos 10 caracteres y dónde lo pidió la persona; antes el nombre no tenía control ni rastro. Correo y teléfono los sigue cambiando la persona | Propuesta aprobada con D1 |
+
 ## Decisiones del 2026-12-20 (factura a su nombre pedida en la cita)
 
 | Fecha | Decisión | Quién |
