@@ -508,6 +508,31 @@
       </div>
     </div>
   </section>
+  <!-- «No es la persona» (auditoría C8, decisión D4 de Liber del 20/12/2026): la solicitud se concluye (art. 36) y la cuenta
+       queda bloqueada; no se deshace desde aquí, así que se escribe BLOQUEAR (Liber, 20/12/2026). -->
+  <dialog class="dialogo dialogo-confirma" id="dlg-bloquear" aria-labelledby="t-bloquear">
+    <form id="bloquear" data-formkit="manual" action="#" method="post">
+      <h2 class="titulo-bloque dialogo-titulo" id="t-bloquear" data-bloquear-titulo>¿No atender a la persona?</h2>
+      <p class="dialogo-consecuencias-titulo">Qué pasará:</p>
+      <ul class="dialogo-consecuencias">
+        <li>La solicitud se da por concluida (lineamientos, art. 36).</li>
+        <li>La cuenta queda bloqueada: la persona no podrá entrar hasta que la Dirección aclare su identidad y la desbloquee.</li>
+        <li>Se avisa a la Dirección con su nota.</li>
+      </ul>
+      <p class="dialogo-irreversible"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>No se puede deshacer desde aquí.</p>
+      <div class="campo" data-campo="confirmacion" data-requerido data-formato="texto" data-uso="Confirmación escrita de que no es la persona; no se guarda (la API la comprueba y la descarta).">
+        <label class="etiqueta" for="confirmacion-bloquear">Para confirmar, escriba <strong>BLOQUEAR</strong></label>
+        <p class="ayuda" id="ay-confirmacion-bloquear">El botón se activa cuando la palabra coincide.</p>
+        <!-- autocomplete off: es una confirmación; el navegador no debe proponerla. -->
+        <input class="control" id="confirmacion-bloquear" name="confirmacion" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ay-confirmacion-bloquear">
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones dialogo-acciones">
+        <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
+        <button type="submit" class="btn btn-peligro" data-accion="enviar">Sí, no atender y bloquear</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 </div>
 
@@ -532,6 +557,7 @@
 <script src="formkit/modulos/archivos/archivos.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/fecha/fecha.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/modal/modal.js?v=1.9.1" defer></script>
+<script src="app/excepciones.js?v=0.126" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/resultado/resultado.js?v=1.9.1" defer></script>
 <script src="app/lector-documentos.js?v=0.126" defer></script>

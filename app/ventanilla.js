@@ -164,7 +164,7 @@
       f.dataset.max = plazo.hasta;
       dReprogramar.form.querySelector('[data-cita-desde]').textContent = APD.fechaCorta(plazo.desde);
       dReprogramar.form.querySelector('[data-cita-hasta]').textContent = APD.fechaCorta(plazo.hasta);
-      if (!cargaPintada) { APD_PERSONAL.pintaCargaCitas(vivo, dReprogramar.form.querySelector('[data-carga-cita]')); cargaPintada = true; }
+      if (!cargaPintada) { APD_PERSONAL.pintaCargaCitas(vivo, dReprogramar.form.querySelector('[data-carga-cita]'), dReprogramar.form); cargaPintada = true; }
     },
     enviar(d) {
       const { p, s } = reprogramando;
@@ -193,6 +193,128 @@
   });
   if (dReprogramar) APD_PERSONAL.vigilaDiaCita(dReprogramar.form);
 
+  /* C8-C · Reabrir una solicitud cerrada por un error del personal (decisión D3): la Dirección o la administración, dentro
+     de los días hábiles del plazo, con origen y motivo; regresa al paso en que estaba (APD.destinoReapertura). Si regresa a
+     la cita de cotejo documental, con una cita nueva (fecha y hora como al reprogramar). */
+  const mensajeGuardado = (titulo, que) => (e) => Promise.reject(e && e.almacenamiento ? APD.noGuardo(titulo, que, 'usted')
+    : e && e.motivo ? APD.rechazo(titulo, `${e.motivo.charAt(0).toLocaleUpperCase('es-MX')}${e.motivo.slice(1)}.`) : e);
+  const sePuedeReabrir = (datos, s) => APD.reabre(datos, PERFIL) && Boolean(APD.destinoReapertura(s)) && APD.hoy(datos) <= APD.limiteReabrir(datos, s.estado_desde);
+  const examenDe = (datos, s) => {
+    const ins = (datos.inscripcion || []).find((i) => i.solicitud_id === s.id && i.activa);
+    return ins ? (datos.examen || []).find((e) => e.inscripcion_id === ins.id) : null;
+  };
+  const seCorrigeCalificacion = (datos, s) => {
+    const e = ['aprobada', 'no_acreditada'].includes(s.estado) && APD.reabre(datos, PERFIL) ? examenDe(datos, s) : null;
+    return Boolean(e) && APD.hoy(datos) <= APD.limiteReabrir(datos, e.capturado_en);
+  };
+  const vivoReabrir = {};
+  let reabriendo = null;
+  let cargaReabrir = false;
+  const dReabrir = X && X.dialogo('reabrir', {
+    alAbrir(datos, p, s) {
+      reabriendo = { p, s, destino: APD.destinoReapertura(s) };
+      const f = dReabrir.form;
+      const conCita = reabriendo.destino === 'validada_en_linea';
+      f.querySelector('[data-reabrir-titulo]').textContent = `¿Reabrir la solicitud ${s.folio} de ${APD.nombreCompleto(p)}?`;
+      f.querySelector('[data-reabrir-consecuencias]').replaceChildren(...[
+        `Regresa a «${(APD.ESTADOS[reabriendo.destino] || {}).texto || reabriendo.destino}».`,
+        conCita ? 'Se le da una cita nueva de cotejo documental.' : null,
+        s.estado === 'concluida_sin_atender' && conCita && /No se presentó/.test(s.motivo_cierre || '') ? 'Su última inasistencia deja de contar.' : null,
+        s.estado === 'sin_derecho_examen' ? 'Sale del grupo concluido y espera otro grupo.' : null,
+        `Queda en «Corregir un dato» con su motivo. Se reabre hasta el ${APD.fechaCorta(APD.limiteReabrir(datos, s.estado_desde))}.`
+      ].filter(Boolean).map((t) => el('li', { texto: t })));
+      f.querySelector('[data-reabrir-cita]').hidden = !conCita;
+      if (conCita) {
+        for (const k of Object.keys(vivoReabrir)) delete vivoReabrir[k];
+        Object.assign(vivoReabrir, datos);
+        const plazo = APD.plazoCita(datos);
+        const campo = f.querySelector('[data-campo="nueva_fecha"]');
+        campo.dataset.min = plazo.desde;
+        campo.dataset.max = plazo.hasta;
+        f.querySelector('[data-cita-desde]').textContent = APD.fechaCorta(plazo.desde);
+        f.querySelector('[data-cita-hasta]').textContent = APD.fechaCorta(plazo.hasta);
+        if (!cargaReabrir) { APD_PERSONAL.pintaCargaCitas(vivoReabrir, f.querySelector('[data-carga-cita]'), f, { fecha: 'nueva_fecha', hora: 'nueva_hora' }); cargaReabrir = true; }
+      }
+    },
+    enviar(d) {
+      const { p, s, destino } = reabriendo;
+      const conCita = destino === 'validada_en_linea';
+      const fecha = conCita ? isoDe(d.nueva_fecha) : null;
+      const finDeSemana = conCita ? APD_PERSONAL.motivoDiaCita(fecha) : null;
+      if (finDeSemana) return Promise.reject({ errores: [{ campo: 'nueva_fecha', mensaje: finDeSemana }] });
+      return X.guardaComprobado({
+        folio: s.folio,
+        antes: (d1) => {
+          const x = d1.solicitud.find((y) => y.folio === s.folio);
+          if (!x || !sePuedeReabrir(d1, x)) return 'la solicitud ya cambió o pasó el plazo: recargue la página para verla como está';
+          if (d1.solicitud.some((o) => o.id !== x.id && o.solicitante_id === x.solicitante_id && o.tipo_acreditacion === x.tipo_acreditacion && !APD.FINALES.includes(o.estado) && o.estado !== 'aprobada')) {
+            return 'la persona ya inició otra solicitud de esa acreditación: siga con ésa';
+          }
+          return conCita && APD_PERSONAL.motivoHoraLlena(d1, fecha, d.nueva_hora) ? 'ese horario ya se llenó: elija otro' : null;
+        },
+        evento: () => ({ tipo: 'reabrir', motivo: String(d.motivo || '').trim(), origen: d.origen, fecha, hora: conCita ? d.nueva_hora : null, perfil: PERFIL, por: quien.usuario }),
+        comprueba: (d2) => ((d2.solicitud.find((y) => y.folio === s.folio) || {}).estado === destino ? null : 'la solicitud no se reabrió: recargue la página para verla como está')
+      }).catch(mensajeGuardado('No se reabrió la solicitud', 'la reapertura'))
+        .then(({ datos: d2 }) => {
+          hecho = { tipo: 'reabierta', folio: s.folio };
+          dReabrir.dlg.close();
+          ficha(d2, d2.solicitante.find((x) => x.id === p.id) || p, true);
+        });
+    }
+  });
+  if (dReabrir) APD_PERSONAL.vigilaDiaCita(dReabrir.form, 'nueva_fecha');
+
+  /* Corregir la calificación (P07; D3): antes de emitir la acreditación, dentro del plazo desde la captura */
+  let calificando = null;
+  const dCalificacion = X && X.dialogo('calificacion', {
+    alAbrir(datos, p, s) {
+      const e = examenDe(datos, s);
+      const g = (datos.grupo || []).find((x) => x.id === ((datos.inscripcion || []).find((i) => i.solicitud_id === s.id && i.activa) || {}).grupo_id) || {};
+      calificando = { p, s, anterior: e.calificacion, minima: Number(g.calificacion_minima) };
+      dCalificacion.form.querySelector('[data-calificacion-titulo]').textContent = `Corregir la calificación de ${APD.nombreCompleto(p)}`;
+      dCalificacion.form.querySelector('[data-calificacion-ayuda]').textContent = `Capturada: ${e.calificacion} (mínima para aprobar: ${g.calificacion_minima}). Se corrige hasta el ${APD.fechaCorta(APD.limiteReabrir(datos, e.capturado_en))}, antes de emitir la acreditación; el resultado se recalcula.`;
+    },
+    enviar(d) {
+      const { p, s, anterior } = calificando;
+      const cal = Number(String(d.calificacion).replace(',', '.'));
+      if (cal === Number(anterior)) return Promise.reject({ errores: [{ campo: 'calificacion', mensaje: 'Es la misma calificación que ya está capturada.' }] });
+      return X.guardaComprobado({
+        folio: s.folio,
+        antes: (d1) => { const x = d1.solicitud.find((y) => y.folio === s.folio); return x && seCorrigeCalificacion(d1, x) ? null : 'la solicitud ya cambió o pasó el plazo: recargue la página para verla como está'; },
+        evento: () => ({ tipo: 'corregir_calificacion', calificacion: cal, motivo: String(d.motivo || '').trim(), origen: d.origen, perfil: PERFIL, por: quien.usuario }),
+        comprueba: (d2) => { const x = d2.solicitud.find((y) => y.folio === s.folio); const e = x && examenDe(d2, x); return e && Number(e.calificacion) === cal ? null : 'la calificación no se corrigió: recargue la página'; }
+      }).catch(mensajeGuardado('No se corrigió la calificación', 'la calificación'))
+        .then(({ datos: d2 }) => {
+          hecho = { tipo: 'calificacion', folio: s.folio, anterior, nueva: cal };
+          dCalificacion.dlg.close();
+          ficha(d2, d2.solicitante.find((x) => x.id === p.id) || p, true);
+        });
+    }
+  });
+
+  /* C8-D · Desbloquear la cuenta (decisión D4): la Dirección o la administración, con motivo */
+  let desbloqueando = null;
+  const dDesbloquear = X && X.dialogo('desbloquear', {
+    alAbrir(datos, p, s) {
+      desbloqueando = { p, s };
+      dDesbloquear.form.querySelector('[data-desbloquear-titulo]').textContent = `¿Desbloquear la cuenta de ${APD.nombreCompleto(p)}?`;
+    },
+    enviar(d) {
+      const { p, s } = desbloqueando;
+      return X.guardaComprobado({
+        folio: s.folio,
+        antes: (d1) => ((d1.solicitante.find((x) => x.id === p.id) || {}).bloqueo_motivo === 'identidad' ? null : 'la cuenta ya cambió: recargue la página'),
+        evento: () => ({ tipo: 'desbloquear', motivo: String(d.motivo || '').trim(), perfil: PERFIL, por: quien.usuario }),
+        comprueba: (d2) => ((d2.solicitante.find((x) => x.id === p.id) || {}).bloqueo_motivo ? 'la cuenta no se desbloqueó: recargue la página' : null)
+      }).catch(mensajeGuardado('No se desbloqueó la cuenta', 'el desbloqueo'))
+        .then(({ datos: d2 }) => {
+          hecho = { tipo: 'desbloqueada', folio: s.folio };
+          dDesbloquear.dlg.close();
+          ficha(d2, d2.solicitante.find((x) => x.id === p.id) || p, true);
+        });
+    }
+  });
+
   function accionesDelPersonal(datos, p, sols) {
     // El aviso de lo que se acaba de hacer, con el correo que se le manda a la persona
     const previo = $('[data-ficha] [data-excepcion-hecha]');
@@ -215,7 +337,57 @@
           asunto: `Tu cita de cotejo documental cambió: ${APD.fechaCorta(s.cita_en)}`, antes: $('[data-ficha-datos]'),
           lineas: [`La Secretaría cambió tu cita del ${APD.fechaCorta(s.cita_anterior)}.`, `Tu cita nueva es el ${APD.fechaLarga(s.cita_en, { hora: true })}.`, `Motivo: ${APD.paraTi(s.reprogramada_motivo)}`, 'Lleva los originales de tus documentos, tu comprobante de pago y tu identificación oficial.'] });
       }
+      if (s && hecho.tipo === 'reabierta' && !APD.FINALES.includes(s.estado)) {
+        const conCita = s.estado === 'validada_en_linea';
+        $('[data-ficha-datos]').before(FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: `Se reabrió la solicitud ${s.folio}`,
+          texto: [`Regresó a «${(APD.ESTADOS[s.estado] || {}).texto || s.estado}».`, conCita ? `Cita nueva: ${APD.fechaLarga(s.cita_en, { hora: true })}.` : null, `Motivo: ${s.reabierta_motivo}`].filter(Boolean) }));
+        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'S10', para: 'personal', a: { nombre: APD.nombreCompleto(p), correo: p.correo },
+          asunto: `Tu solicitud ${s.folio} sigue en trámite`, antes: $('[data-ficha-datos]'),
+          lineas: [`La Secretaría reabrió tu solicitud ${s.folio} (${APD.TIPOS[s.tipo_acreditacion]}).`, `Ahora está en «${(APD.ESTADOS[s.estado] || {}).texto || s.estado}».`,
+            conCita ? `Tu cita de cotejo documental es el ${APD.fechaLarga(s.cita_en, { hora: true })}.` : null, `Motivo: ${APD.paraTi(s.reabierta_motivo)}`].filter(Boolean) });
+      }
+      if (s && hecho.tipo === 'calificacion') {
+        $('[data-ficha-datos]').before(FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: `Se corrigió la calificación de ${s.folio}`,
+          texto: `De ${hecho.anterior} a ${hecho.nueva}: ${s.estado === 'aprobada' ? 'aprobó el examen' : 'no aprobó el examen'}.` }));
+      }
+      if (s && hecho.tipo === 'desbloqueada' && p.estado === 'activa') {
+        $('[data-ficha-datos]').before(FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: 'Se desbloqueó la cuenta', texto: `Motivo: ${p.desbloqueo_motivo}` }));
+        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'C7', para: 'personal', a: { nombre: APD.nombreCompleto(p), correo: p.correo },
+          asunto: 'Tu cuenta está desbloqueada', antes: $('[data-ficha-datos]'),
+          lineas: ['La Secretaría aclaró tu identidad y desbloqueó tu cuenta.', 'Ya puedes entrar y, si lo necesitas, iniciar una solicitud nueva.'] });
+      }
       hecho = null;
+    }
+    // Lo de la Dirección y la administración (C8-C y C8-D): reabrir, corregir la calificación y desbloquear la cuenta
+    const previaCuenta = $('[data-ficha] [data-cuenta-excepciones]');
+    if (previaCuenta) previaCuenta.remove();
+    if (X && APD.reabre(datos, PERFIL)) {
+      const tarjetaDe = (s) => [...sols.enCurso, ...sols.anteriores].find((t) => t.dataset.folio === s.folio);
+      for (const s of APD.solicitudesDe(datos, p)) {
+        const tarjeta = tarjetaDe(s);
+        if (!tarjeta) continue;
+        const botones = [];
+        if (APD.REABRIBLES.includes(s.estado) && sePuedeReabrir(datos, s)) {
+          const b = el('button', { type: 'button', class: 'btn btn-secundario', 'data-reabrir': s.folio, texto: 'Reabrir la solicitud' });
+          b.addEventListener('click', () => dReabrir.abre(datos, p, s));
+          botones.push(b);
+        }
+        if (seCorrigeCalificacion(datos, s)) {
+          const b = el('button', { type: 'button', class: 'btn btn-secundario', 'data-corregir-calificacion': s.folio, texto: 'Corregir la calificación' });
+          b.addEventListener('click', () => dCalificacion.abre(datos, p, s));
+          botones.push(b);
+        }
+        if (botones.length && APD.FINALES.concat(['aprobada']).includes(s.estado)) tarjeta.append(el('div', { class: 'ficha-excepciones', 'data-excepciones': s.folio }, botones));
+        else if (botones.length) (tarjeta.querySelector('[data-excepciones]') || tarjeta.appendChild(el('div', { class: 'ficha-excepciones', 'data-excepciones': s.folio }))).prepend(...botones);
+      }
+      if (p.bloqueo_motivo === 'identidad') {
+        const s = APD.solicitudesDe(datos, p).find((x) => x.motivo_cierre === APD.MOTIVO_NO_ES_LA_PERSONA) || APD.solicitudesDe(datos, p)[0];
+        if (s) {
+          const b = el('button', { type: 'button', class: 'btn btn-secundario', 'data-desbloquear': p.id, texto: 'Desbloquear la cuenta' });
+          b.addEventListener('click', () => dDesbloquear.abre(datos, p, s));
+          $('[data-ficha-datos]').append(el('div', { class: 'ficha-excepciones', 'data-cuenta-excepciones': '' }, [el('p', { class: 'ayuda', texto: 'Cuenta bloqueada: en su cita de cotejo documental no era la persona.' }), b]));
+        }
+      }
     }
     if (!X || !ATIENDEN.includes(PERFIL)) return;
     for (const s of APD.solicitudesDe(datos, p)) {
