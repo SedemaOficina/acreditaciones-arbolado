@@ -423,7 +423,9 @@ const casos = [
      SELECT set_config('apd.ahora_simulado', '2026-12-23 18:00:00-06', true);
      UPDATE apd.cita SET resultado = 'no_se_presento' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
      DO $$ BEGIN ASSERT (SELECT estado = 'concluida_sin_atender' AND motivo_cierre LIKE 'No se presentó a su cita de cotejo documental 2 veces%' FROM apd.solicitud WHERE id = (SELECT id FROM s)); END $$;`],
-  ['Con la cita abierta no se cambia la cita', { codigo: 'cita_abierta' }, '2026-12-09 10:00', `
+  ['Con la cita en pausa no se cambia la cita (ni con motivo: C8-B sólo reprograma la cita por atender)', { codigo: 'cita_abierta' }, DIA_CITA, `
+     ${PAUSA_DOC}
+     SELECT set_config('apd.motivo', 'Avisó por teléfono que ese día tiene trabajo.', true);
      UPDATE apd.solicitud SET cita_en = '2026-12-23 10:00-06' WHERE id = ${CITA_SOL};`],
   ['La persona no cambia su cita', { codigo: 'cita_de_personal' }, DIA_CITA, `
      ${NO_SE_PRESENTO}
@@ -1329,10 +1331,66 @@ const casos = [
   ['También la cita en pausa, aunque cancele la persona (decisión 8)', 'ok', '2026-12-15 10:30', `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
      ${PAUSA_DOC}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE id = (SELECT id FROM s)), true);
      UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Ya no puede asistir.' WHERE id = (SELECT id FROM s);
      DO $$ BEGIN ASSERT (SELECT resultado = 'cancelada' AND pausada_en IS NOT NULL FROM apd.cita
                           WHERE solicitud_id = (SELECT id FROM s) ORDER BY creada_en DESC LIMIT 1); END $$;`],
+  // ── C8-A · Cancelar la solicitud (auditoría C8, decisión D1 de Liber del 20/12/2026) ──
+  ['C8-A: la persona cancela en línea su solicitud en revisión, con su motivo en la bitácora', 'ok', null, `
+     CREATE TEMP TABLE s AS SELECT ${ENVIADA} AS id;
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE id = (SELECT id FROM s)), true);
+     UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Cancelada por la persona: Ya no la necesito.' WHERE id = (SELECT id FROM s);
+     DO $$ BEGIN
+       ASSERT (SELECT estado = 'cancelada' FROM apd.solicitud WHERE id = (SELECT id FROM s));
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE entidad_id = (SELECT id FROM s)::text AND detalle LIKE '%Ya no la necesito%');
+     END $$;`],
+  ['C8-A: la persona cancela también con su cita asignada, antes del cotejo documental', 'ok', null, `
+     CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE id = (SELECT id FROM s)), true);
+     UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Cancelada por la persona: Me equivoqué de curso.' WHERE id = (SELECT id FROM s);
+     DO $$ BEGIN ASSERT (SELECT resultado = 'cancelada' FROM apd.cita WHERE solicitud_id = (SELECT id FROM s) ORDER BY creada_en DESC LIMIT 1); END $$;`],
+  ['C8-A: la persona no cancela la solicitud de otra cuenta (P170)', { codigo: 'no_es_de_la_persona' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', gen_random_uuid()::text, true);
+     UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Cancelada por la persona: Otro motivo.' WHERE id = ${ENVIADA};`],
+  ['C8-A: sin el id de su cuenta, la persona tampoco cancela (P170)', { codigo: 'no_es_de_la_persona' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Cancelada por la persona: Otro motivo.' WHERE id = ${ENVIADA};`],
+  ['C8-A: después del cotejo documental la persona ya no cancela en línea', { codigo: 'cancelar_tras_cotejo' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE id = ${POR_FACTURAR}), true);
+     UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Cancelada por la persona: Ya no la necesito.' WHERE id = ${POR_FACTURAR};`],
+  ['C8-A: el personal cancela después del cotejo documental, con la causa en el motivo', 'ok', null, `
+     CREATE TEMP TABLE s AS SELECT ${POR_FACTURAR} AS id;
+     UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'La persona lo pidió: avisó en el Vivero que ya no tomará el curso.' WHERE id = (SELECT id FROM s);
+     DO $$ BEGIN ASSERT (SELECT estado = 'cancelada' AND motivo_cierre LIKE 'La persona lo pidió:%' FROM apd.solicitud WHERE id = (SELECT id FROM s)); END $$;`],
+  ['C8-A: el personal cancela una solicitud con grupo y la persona sale del grupo', 'ok', null, `
+     CREATE TEMP TABLE s AS SELECT i.solicitud_id AS id FROM apd.inscripcion i JOIN apd.solicitud x ON x.id = i.solicitud_id WHERE i.activa AND x.estado = 'inscrita' ORDER BY x.folio LIMIT 1;
+     UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Documento falso o alterado (lineamientos, art. 31): la identificación no corresponde.' WHERE id = (SELECT id FROM s);
+     DO $$ BEGIN ASSERT NOT EXISTS (SELECT 1 FROM apd.inscripcion WHERE solicitud_id = (SELECT id FROM s) AND activa); END $$;`],
+  // ── C8-B · Reprogramar la cita (auditoría C8, decisión D2 de Liber del 20/12/2026) ──
+  ['C8-B: el personal reprograma la cita antes de su día, con motivo; la anterior queda «reprogramada» y no cuenta', 'ok', '2026-12-09 10:00', `
+     CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
+     SELECT set_config('apd.motivo', 'Avisó por teléfono que ese día tiene trabajo.', true);
+     UPDATE apd.solicitud SET cita_en = '2026-12-17 12:30-06' WHERE id = (SELECT id FROM s);
+     DO $$ BEGIN
+       ASSERT (SELECT count(*) FROM apd.cita WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'reprogramada' AND observacion LIKE 'Reprogramada: Avisó%') = 1;
+       ASSERT (SELECT count(*) FROM apd.cita WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente' AND programada_en = '2026-12-17 12:30-06') = 1;
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.cita WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'no_se_presento');
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE entidad_id = (SELECT id FROM s)::text AND accion = 'cita' AND detalle LIKE 'pendiente → reprogramada%');
+     END $$;`],
+  ['C8-B: sólo se reprograma una vez por solicitud (reprogramaciones_cita)', { codigo: 'reprogramacion_agotada' }, '2026-12-09 10:00', `
+     SELECT set_config('apd.motivo', 'Avisó por teléfono que ese día tiene trabajo.', true);
+     UPDATE apd.solicitud SET cita_en = '2026-12-17 12:30-06' WHERE id = ${CITA_SOL};
+     UPDATE apd.solicitud SET cita_en = '2026-12-18 12:30-06' WHERE id = ${CITA_SOL};`],
+  ['C8-B: sin motivo no se reprograma', { codigo: 'reprogramar_sin_motivo' }, '2026-12-09 10:00', `
+     UPDATE apd.solicitud SET cita_en = '2026-12-17 12:30-06' WHERE id = ${CITA_SOL};`],
+  ['C8-B: el día de la cita ya no se reprograma: se registra lo que pasó', { codigo: 'cita_abierta' }, '2026-12-15 09:00', `
+     SELECT set_config('apd.motivo', 'Avisó por teléfono que ese día tiene trabajo.', true);
+     UPDATE apd.solicitud SET cita_en = '2026-12-17 12:30-06' WHERE id = ${CITA_SOL};`],
+  ['C8-B: la persona no reprograma su cita', { codigo: 'cita_de_personal' }, '2026-12-09 10:00', `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.motivo', 'Ese día tengo trabajo, gracias.', true);
+     UPDATE apd.solicitud SET cita_en = '2026-12-17 12:30-06' WHERE id = ${CITA_SOL};`],
+  ['C8-B: nadie marca una cita como «reprogramada» a mano', { codigo: 'cita_sin_reprogramar' }, '2026-12-09 10:00', `
+     UPDATE apd.cita SET resultado = 'reprogramada', observacion = 'x' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`],
   ['APD-S-2026-00045 (cancelada) tiene su cita «cancelada», con el motivo (decisión 8)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT bool_and(c.resultado = 'cancelada' AND c.observacion LIKE 'Solicitud cancelada: %') FROM apd.cita c
               JOIN apd.solicitud s ON s.id = c.solicitud_id WHERE s.folio = 'APD-S-2026-00045'); END $$;`],

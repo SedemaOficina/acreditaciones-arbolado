@@ -8077,6 +8077,140 @@ async function facturaEnCita(navegador) {
   }
 }
 
+/* ── Excepciones del trámite (auditoría C8, decisiones D1-D4 de Liber del 20/12/2026; SOLO=excepciones) ──
+   C8-A: la persona cancela en «Mis trámites» hasta antes de su cotejo documental, escribiendo CANCELAR; después ya no hay
+   botón. El personal cancela en «Consulta de trámites» con causa, motivo y CANCELAR. Cada una deja el motivo, cierra la cita
+   y muestra el correo S9. */
+async function excepcionesC8(navegador) {
+  const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
+  const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
+  const enRevision = datos.solicitud.find((s) => s.estado === 'enviada');
+  const conCita = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && s.solicitante_id !== enRevision.solicitante_id);
+  const trasCotejo = datos.solicitud.find((s) => s.estado === 'lista_para_curso' && !datos.solicitud.some((o) => o.solicitante_id === s.solicitante_id && o !== s && !['acreditada', 'cancelada', 'rechazada', 'concluida_sin_atender', 'no_acreditada', 'sin_derecho_examen'].includes(o.estado)));
+  // C8-B: una cita por atender después del día de corte (otra persona) y una en pausa
+  const citaDe = (s) => datos.cita.filter((x) => x.solicitud_id === s.id);
+  const aReprogramar = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && s !== conCita && s.solicitante_id !== conCita.solicitante_id && s.solicitante_id !== enRevision.solicitante_id
+    && citaDe(s).length === 1 && citaDe(s)[0].resultado === 'pendiente' && citaDe(s)[0].programada_en.slice(0, 10) > datos.fecha_corte);
+  const enPausa = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && citaDe(s).some((x) => x.resultado === 'en_pausa'));
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[excepciones C8 ${ancho}] ${m}`;
+    const movil = ancho < 600;
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil });
+    const page = await c.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    const conAxe = async (que) => {
+      if (!axe) return;
+      await page.evaluate(axe);
+      const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+      comprueba(!v.length, t(`${que}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
+    };
+    try {
+      await page.goto(BASE + 'index.html');
+      // La persona después de su cotejo documental: no hay botón, sólo el texto de a quién pedirlo
+      await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), trasCotejo.solicitante_id);
+      await page.goto(BASE + 'tramites.html');
+      await page.waitForSelector(`[data-solicitudes] article[data-folio="${trasCotejo.folio}"]`);
+      comprueba(!(await page.$(`[data-cancelar-solicitud="${trasCotejo.folio}"]`)) && /pídelo a la Secretaría/.test(await page.textContent(`article[data-folio="${trasCotejo.folio}"] .ficha-cancelar`)),
+        t('después del cotejo documental la persona no tiene botón y se le dice que lo pida a la Secretaría'));
+      // La persona en revisión documental: cancela escribiendo CANCELAR
+      await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), enRevision.solicitante_id);
+      await page.goto(BASE + 'tramites.html');
+      await page.waitForSelector(`[data-cancelar-solicitud="${enRevision.folio}"]`);
+      await page.click(`[data-cancelar-solicitud="${enRevision.folio}"]`);
+      await page.waitForSelector('#dlg-cancelar-solicitud[open]');
+      comprueba(await page.getAttribute('#cancelar-solicitud [data-accion="enviar"]', 'aria-disabled') === 'true', t('el botón queda marcado como no disponible hasta escribir CANCELAR'));
+      await page.check('#cancelar-solicitud input[value="ya_no"]', { force: true });
+      await page.fill('#cancelar-solicitud [name="confirmacion"]', 'CANCELA');
+      await page.click('#cancelar-solicitud [data-accion="enviar"]', { force: true });
+      await page.waitForTimeout(400);
+      comprueba(await page.isVisible('#dlg-cancelar-solicitud[open]') && !(await page.$('[data-cancelada]')), t('con la palabra incompleta el botón no hace nada y no se cancela'));
+      await page.fill('#cancelar-solicitud [name="confirmacion"]', 'cancelar');
+      comprueba(await page.getAttribute('#cancelar-solicitud [data-accion="enviar"]', 'aria-disabled') === 'false', t('con la palabra (sin importar mayúsculas) el botón se activa'));
+      await sinDesborde(page, t('diálogo de la persona'));
+      await conAxe('diálogo de la persona');
+      await captura(page, `c8-persona-cancela-${ancho}`);
+      await page.click('#cancelar-solicitud [data-accion="enviar"]');
+      await page.waitForSelector('[data-cancelada]');
+      comprueba(/Cancelaste tu solicitud/.test(await page.textContent('[data-cancelada]')) && await page.isVisible('[data-correo="S9"]'), t('la persona ve que canceló y el correo S9'));
+      comprueba(/Ya no la necesito/.test(await page.textContent(`[data-anteriores] article[data-folio="${enRevision.folio}"]`)), t('la solicitud pasa a «Solicitudes anteriores» con su motivo'));
+      // El personal cancela la de la cita asignada, con causa y motivo
+      await page.evaluate(() => localStorage.removeItem('apd.sesion'));
+      await page.goto(BASE + `ventanilla.html?persona=${conCita.solicitante_id}`);
+      await page.waitForSelector(`[data-cancelar-solicitud="${conCita.folio}"]`);
+      await page.click(`[data-cancelar-solicitud="${conCita.folio}"]`);
+      await page.waitForSelector('#dlg-cancelar-personal[open]');
+      comprueba(/se cierra su cita del/.test(await page.textContent('[data-cancelar-consecuencias]')) && await page.isHidden('[data-ya-pago]'), t('el personal ve que se cierra la cita; antes del cotejo no sale «Ya pagó»'));
+      await page.check('#cancelar-personal input[value="persona_pidio"]', { force: true });
+      await page.fill('#motivo-cancelar', 'Corto');
+      await page.fill('#cancelar-personal [name="confirmacion"]', 'CANCELAR');
+      await page.click('#cancelar-personal [data-accion="enviar"]');
+      await page.waitForTimeout(400);
+      comprueba(await page.isVisible('#dlg-cancelar-personal[open]'), t('con un motivo de menos de 10 caracteres no se cancela'));
+      await page.fill('#motivo-cancelar', 'Avisó por teléfono que ya no tomará el curso.');
+      await sinDesborde(page, t('diálogo del personal'));
+      await conAxe('diálogo del personal');
+      await captura(page, `c8-personal-cancela-${ancho}`);
+      await page.click('#cancelar-personal [data-accion="enviar"]');
+      await page.waitForSelector('[data-excepcion-hecha]');
+      comprueba(/La persona lo pidió: Avisó/.test(await page.textContent('[data-excepcion-hecha]')) && await page.isVisible('[data-ficha] [data-correo="S9"]'), t('el personal ve la cancelación con su causa y el correo S9'));
+      await page.goto(BASE + 'citas.html');
+      await page.waitForTimeout(800);
+      comprueba(!(await page.$(`[data-folio="${conCita.folio}"] a[href*="cotejo"]`)), t('su cita ya no está por atender'));
+      // Después del cotejo, el personal ve «Ya pagó»
+      await page.goto(BASE + `ventanilla.html?persona=${trasCotejo.solicitante_id}`);
+      await page.waitForSelector(`[data-cancelar-solicitud="${trasCotejo.folio}"]`);
+      await page.click(`[data-cancelar-solicitud="${trasCotejo.folio}"]`);
+      comprueba(await page.isVisible('[data-ya-pago]'), t('después del cotejo documental el personal ve «Ya pagó»'));
+      await page.click('#dlg-cancelar-personal [data-cierra-dialogo]');
+      // C8-B · Reprogramar la cita antes de su día, una vez, con motivo
+      await page.goto(BASE + `ventanilla.html?persona=${enPausa.solicitante_id}`);
+      await page.waitForSelector(`[data-excepciones="${enPausa.folio}"]`);
+      comprueba(!(await page.$(`[data-reprogramar="${enPausa.folio}"]`)), t('una cita en pausa no se reprograma'));
+      await page.goto(BASE + `ventanilla.html?persona=${aReprogramar.solicitante_id}`);
+      await page.waitForSelector(`[data-reprogramar="${aReprogramar.folio}"]`);
+      await page.click(`[data-reprogramar="${aReprogramar.folio}"]`);
+      await page.waitForSelector('#dlg-reprogramar[open]');
+      comprueba(/una sola vez/.test(await page.textContent('[data-reprogramar-ayuda]')) && await page.getAttribute('#reprogramar [data-accion="enviar"]', 'aria-disabled') !== 'true', t('el diálogo dice que se reprograma una sola vez y no pide palabra'));
+      await page.fill('#reprogramar #cita_fecha', '19/12/2026');
+      await page.check('#reprogramar input[name="cita_hora"][value="11:00"]', { force: true });
+      await page.fill('#motivo-reprogramar', 'Tiene consulta médica ese día.');
+      await page.click('#reprogramar [data-accion="enviar"]');
+      await page.waitForTimeout(400);
+      comprueba(await page.isVisible('#dlg-reprogramar[open]') && /lunes a viernes/.test(await page.textContent('#reprogramar [data-campo="cita_fecha"]')), t('un sábado no se acepta y se dice junto a la fecha'));
+      await page.fill('#reprogramar #cita_fecha', '18/12/2026');
+      await page.check('#reprogramar input[name="cita_hora"][value="11:00"]', { force: true });
+      await page.fill('#motivo-reprogramar', 'Corto');
+      await page.click('#reprogramar [data-accion="enviar"]');
+      await page.waitForTimeout(400);
+      comprueba(await page.isVisible('#dlg-reprogramar[open]'), t('con un motivo de menos de 10 caracteres no se reprograma'));
+      await page.fill('#motivo-reprogramar', 'Tiene consulta médica ese día.');
+      await sinDesborde(page, t('diálogo de reprogramar'));
+      await conAxe('diálogo de reprogramar');
+      await captura(page, `c8-reprogramar-${ancho}`);
+      await page.click('#reprogramar [data-accion="enviar"]');
+      await page.waitForSelector('[data-excepcion-hecha]');
+      const hecha = await page.textContent('[data-excepcion-hecha]');
+      comprueba(/Se reprogramó la cita/.test(hecha) && /18 de diciembre/.test(hecha) && /consulta médica/.test(hecha) && await page.isVisible('[data-ficha] [data-correo="T5"]'), t('el personal ve la cita nueva con su motivo y el correo T5'));
+      comprueba(!(await page.$(`[data-reprogramar="${aReprogramar.folio}"]`)) && /ya se reprogramó una vez/.test(await page.textContent(`[data-reprogramada-ya="${aReprogramar.folio}"]`)), t('después ya no se ofrece y se dice que ya se reprogramó una vez'));
+      await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), aReprogramar.solicitante_id);
+      await page.goto(BASE + 'tramites.html');
+      await page.waitForSelector('[data-cita-reprogramada]');
+      const avisoP = await page.textContent('[data-cita-reprogramada]');
+      comprueba(/La Secretaría cambió tu cita/.test(avisoP) && /18 de diciembre/.test(avisoP) && /consulta médica/.test(avisoP) && !/No te presentaste/.test(await page.textContent(`article[data-folio="${aReprogramar.folio}"]`)), t('la persona ve su cita nueva y el motivo, sin aviso de inasistencia'));
+      await page.evaluate(() => localStorage.removeItem('apd.sesion'));
+      // El perfil de capacitación no cancela
+      await page.goto(BASE + `ventanilla.html?perfil=capacitacion&persona=${trasCotejo.solicitante_id}`);
+      await page.waitForTimeout(1000);
+      comprueba(!(await page.$('[data-cancelar-solicitud]')), t('capacitación no tiene «Cancelar la solicitud»'));
+      comprueba(!errores.length, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+    } finally {
+      await c.close();
+    }
+  }
+}
+
 async function buscadorFacturacion(navegador) {
   const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
   const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
@@ -8804,8 +8938,9 @@ async function perfilDirectivo(navegador) {
       await page.click('[data-resultados] .ficha .btn');
       await page.waitForSelector('[data-ficha]:not([hidden])');
       comprueba(/Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]')) && await page.getAttribute('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]', 'aria-current') === 'page'
-        && /Solicitudes en curso/.test(await texto26(page, '[data-ficha]')) && !(await page.$('[data-ficha] form, [data-ficha] .ficha-acciones')),
-        t(`${donde}: el directivo usa «Consulta de trámites» (busca y ve la ficha, sin acciones) con su perfil en la cabecera`));
+        && /Solicitudes en curso/.test(await texto26(page, '[data-ficha]')) && !(await page.$('[data-ficha] form, [data-ficha] .ficha-acciones'))
+        && (await page.$$eval('[data-ficha] .ficha-excepciones button', (l) => l.map((x) => x.textContent))).every((x) => x === 'Cancelar la solicitud'),
+        t(`${donde}: el directivo usa «Consulta de trámites» (busca y ve la ficha, sin acciones de la persona; sólo las excepciones del trámite, C8) con su perfil en la cabecera`));
       await revisaAxe(page, `${donde}, «Consulta de trámites» del directivo`);
       // Los grupos, sólo de lectura: la lista («Grupos», la misma de todos los perfiles, 16/12/2026) y la ficha
       await page.goto(BASE + 'grupos.html?perfil=directivo');
@@ -9366,7 +9501,7 @@ async function consultaTramite(navegador) {
       comprueba(/Cuenta en línea/.test(f) && /Acreditaciones/.test(f) && /Solicitudes en curso/.test(f) && /Corrige/.test(f) && f.includes(conObsP.correo),
         t(`${donde}: la ficha trae sus acreditaciones y sus solicitudes con la tarjeta de «Mis trámites» (qué corregir, de tú) y el correo de la persona`));
       comprueba(!/teléfono pendiente|avisos? por teléfono|Registro asistido|en el Vivero/i.test(f) && !(await page.$('[data-ficha] a[href*="asistida"], [data-ficha] .ficha-acciones')),
-        t(`${donde}: sin avisos por teléfono, sin «registro asistido» y sin acciones para cargar por la persona`));
+        t(`${donde}: sin avisos por teléfono, sin «registro asistido» y sin acciones para cargar por la persona (las excepciones del trámite, C8, van aparte)`));
       comprueba(await page.evaluate(() => document.activeElement && document.activeElement.matches('[data-ficha-nombre]')), t(`${donde}: «Ver su trámite» lleva el foco al nombre de la persona`));
       await revisaAxe(page, `${donde}, con la ficha`);
       await sinDesborde(page, t(`${donde}, con la ficha`));
@@ -10470,8 +10605,8 @@ async function configuracionBloque3(navegador) {
         menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => (a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim()),
         actual: (document.querySelector('[data-sesion-personal] a[aria-current="page"] .menu-nombre')?.firstChild || {}).textContent?.trim()
       }));
-      comprueba(vista.temas.length === 8 && vista.cambiar === 40 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
-        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 40 valores (con el RFC emisor de la factura, las citas de cotejo por horario, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
+      comprueba(vista.temas.length === 8 && vista.cambiar === 41 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
+        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 41 valores (con el RFC emisor de la factura, las citas de cotejo por horario, las reprogramaciones de la cita, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
       if (process.env.AXE) {
         // Por el protocolo del navegador (la política de contenido no deja scripts en línea), las reglas de «accesibilidad»
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
@@ -11183,6 +11318,7 @@ try {
   if (toca('reposicion')) await parte('reposición de credenciales', () => reposicionCredencial(navegador));
   if (toca('facturacion')) await parte('buscador de facturación', () => buscadorFacturacion(navegador));
   if (toca('facturacion', 'factura-cita')) await parte('factura a su nombre en la cita', () => facturaEnCita(navegador));
+  if (toca('excepciones')) await parte('excepciones del trámite (C8)', () => excepcionesC8(navegador));
   if (toca('pasos')) await parte('tareas por pasos', () => pasosTareas(navegador));
   // Asistencia día por día hasta el pase de lista del último día (reporte de Liber del 24/10/2026)
   if (toca('asistencia5')) await parte('asistencia hasta el día 5', () => asistenciaDia5(navegador));

@@ -1,0 +1,47 @@
+{
+  "formulario": "solicitud-cancelar-personal.html",
+  "generado": "2026-12-20T05:38:47.295Z",
+  "campos": {
+    "causa": {
+      "etiqueta": "Causa",
+      "tipo": "opcion",
+      "requerido": true,
+      "sensible": false,
+      "uso": "Registrar la causa de la cancelación; va al inicio del motivo del cierre (apd.solicitud.motivo_cierre).",
+      "atributos": {},
+      "opciones": [
+        "persona_pidio",
+        "documento_falso",
+        "otra"
+      ],
+      "autocomplete": "off"
+    },
+    "motivo": {
+      "etiqueta": "Motivo",
+      "tipo": "textarea",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Registrar por qué se cancela; la persona lo lee en «Mis trámites» (apd.solicitud.motivo_cierre).",
+      "atributos": {
+        "minlength": "10",
+        "maxlength": "300"
+      },
+      "autocomplete": "off"
+    },
+    "confirmacion": {
+      "etiqueta": "Para confirmar, escriba CANCELAR",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Confirmación escrita de que se cancela; no se guarda (la API la comprueba y la descarta).",
+      "atributos": {
+        "maxlength": "20"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

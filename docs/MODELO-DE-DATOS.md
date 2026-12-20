@@ -535,7 +535,7 @@ Cada cita de cotejo presencial y lo que pasó en ella (decisiones 2026-10-17, Li
 | `id` | `uuid` | Sí | Identificador interno (por omisión: `gen_random_uuid()`) |
 | `solicitud_id` | `uuid` | Sí | Solicitud |
 | `programada_en` | `timestamptz` | Sí | Día y hora de la cita (la cita_en de la solicitud al crearla) |
-| `resultado` | `text` | Sí | pendiente, en_pausa, atendida, con_observaciones, sin_pago, no_se_presento, no_es_la_persona o cancelada (la solicitud se canceló con la cita abierta; lo pone la base) (por omisión: `'pendiente'`) |
+| `resultado` | `text` | Sí | pendiente, en_pausa, atendida, con_observaciones, sin_pago, no_se_presento, no_es_la_persona, cancelada (la solicitud se canceló con la cita abierta; lo pone la base) o reprogramada (el personal la cambió antes de su día, con motivo; no cuenta como inasistencia; auditoría C8, D2) (por omisión: `'pendiente'`) |
 | `observacion` | `text` | Sí | En pausa o con observaciones: qué no coincidió (lo ve la persona). Si no era la persona: lo que observó el personal (lo lee la Dirección, no la persona). Cancelada: el motivo de la cancelación de la solicitud (por omisión: `''`) |
 | `pausada_en` | `timestamptz` | No | Cuándo quedó en pausa; la pausa sólo dura ese día. Lo pone la base |
 | `atendida_por` | `text` | No | Cuenta del personal que la cerró (acceso). Lo pone la base |
@@ -546,10 +546,10 @@ Restricciones e índices:
 
 - `CONSTRAINT cita_pk PRIMARY KEY (id)`
 - `CONSTRAINT cita_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id)`
-- `CONSTRAINT cita_resultado_ck CHECK (resultado IN ('pendiente', 'en_pausa', 'atendida', 'con_observaciones', 'sin_pago', 'no_se_presento', 'no_es_la_persona', 'cancelada'))`
+- `CONSTRAINT cita_resultado_ck CHECK (resultado IN ('pendiente', 'en_pausa', 'atendida', 'con_observaciones', 'sin_pago', 'no_se_presento', 'no_es_la_persona', 'cancelada', 'reprogramada'))`
 - `CONSTRAINT cita_cerrada_ck CHECK ((resultado IN ('pendiente', 'en_pausa')) = (atendida_en IS NULL))`
 - `CONSTRAINT cita_pausa_ck CHECK (resultado <> 'en_pausa' OR pausada_en IS NOT NULL)`
-- `CONSTRAINT cita_observacion_ck CHECK (resultado NOT IN ('en_pausa', 'con_observaciones', 'no_es_la_persona', 'cancelada') OR length(trim(observacion)) > 0)`
+- `CONSTRAINT cita_observacion_ck CHECK (resultado NOT IN ('en_pausa', 'con_observaciones', 'no_es_la_persona', 'cancelada', 'reprogramada') OR length(trim(observacion)) > 0)`
 - `CREATE UNIQUE INDEX cita_una_abierta ON apd.cita (solicitud_id) WHERE resultado IN ('pendiente', 'en_pausa')`
 - `CREATE INDEX cita_agenda ON apd.cita (programada_en)`
 - `CREATE INDEX cita_solicitud ON apd.cita (solicitud_id, programada_en)`

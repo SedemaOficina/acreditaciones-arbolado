@@ -1,0 +1,56 @@
+{
+  "formulario": "cita-reprogramar.html",
+  "generado": "2026-12-20T06:09:53.633Z",
+  "campos": {
+    "cita_fecha": {
+      "etiqueta": "Fecha de la cita nueva",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "fecha-dma",
+      "sensible": false,
+      "uso": "Fijar el día de la cita reprogramada de cotejo (apd.solicitud.cita_en).",
+      "atributos": {
+        "maxlength": "14"
+      },
+      "autocomplete": "off"
+    },
+    "cita_hora": {
+      "etiqueta": "Hora",
+      "tipo": "opcion",
+      "requerido": true,
+      "formato": "hora",
+      "sensible": false,
+      "uso": "Fijar la hora de la cita reprogramada de cotejo (apd.solicitud.cita_en).",
+      "atributos": {},
+      "opciones": [
+        "09:30",
+        "10:00",
+        "10:30",
+        "11:00",
+        "11:30",
+        "12:00",
+        "12:30",
+        "13:00",
+        "13:30",
+        "14:00",
+        "14:30"
+      ],
+      "autocomplete": "off"
+    },
+    "motivo": {
+      "etiqueta": "Motivo",
+      "tipo": "textarea",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Registrar por qué se reprograma; queda en la cita anterior (apd.cita.observacion) y la persona lo lee en «Mis trámites».",
+      "atributos": {
+        "minlength": "10",
+        "maxlength": "300"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

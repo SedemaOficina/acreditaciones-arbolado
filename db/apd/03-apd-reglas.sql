@@ -66,6 +66,7 @@ CREATE FUNCTION apd.nombre_estado(p_estado text) RETURNS text
     WHEN 'atendida' THEN 'Atendida'
     WHEN 'sin_pago' THEN 'Sin pago'
     WHEN 'no_se_presento' THEN 'No se presentó'
+    WHEN 'reprogramada' THEN 'Reprogramada'
     WHEN 'no_es_la_persona' THEN 'No era la persona'
     WHEN 'solicitada' THEN 'Acta en revisión'
     WHEN 'acta_aceptada' THEN 'Acta aceptada'
@@ -1709,7 +1710,7 @@ BEGIN
     PERFORM apd.comprobar_adscripcion(NEW.adscripcion, NEW.organizacion_id);
   END IF;
   IF OLD.estado <> 'borrador' AND (NEW.tipo_acreditacion, NEW.modalidad) IS DISTINCT FROM (OLD.tipo_acreditacion, OLD.modalidad) THEN
-    PERFORM apd.error('curso_fijo', 'El curso de una solicitud enviada no cambia: cancélala y crea otra');
+    PERFORM apd.error('curso_fijo', 'El curso de una solicitud enviada no cambia: cancélala en «Mis trámites» (o pídelo a la Secretaría si ya pasaste tu cotejo documental) y crea otra');
   END IF;
   -- Cambiar en borrador el curso o la acreditación a renovar es como iniciar de nuevo
   IF (NEW.tipo_acreditacion, NEW.modalidad, NEW.acreditacion_anterior_id)
@@ -1744,9 +1745,24 @@ BEGIN
     IF apd.contexto('usuario_tipo') <> 'personal' THEN
       PERFORM apd.error('cita_de_personal', 'La cita de cotejo documental la asigna la Secretaría');
     END IF;
+    -- Reprogramar (auditoría C8, decisión D2 de Liber del 20/12/2026): con la cita por atender y antes de su día, el personal
+    -- la cambia a petición de la persona, con motivo, hasta reprogramaciones_cita veces por solicitud. La cita anterior se
+    -- cierra como «reprogramada» (apd.solicitud_cita) y no cuenta como inasistencia. En pausa o el mismo día, no: se registra
+    -- lo que pasó en ella.
     IF OLD.estado = 'validada_en_linea' AND EXISTS (
          SELECT 1 FROM apd.cita c WHERE c.solicitud_id = NEW.id AND c.resultado IN ('pendiente', 'en_pausa')) THEN
-      PERFORM apd.error('cita_abierta', 'Registre primero lo que pasó en la cita actual');
+      IF NOT EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = NEW.id AND c.resultado = 'pendiente'
+                       AND (c.programada_en AT TIME ZONE 'America/Mexico_City')::date > apd.hoy()) THEN
+        PERFORM apd.error('cita_abierta', 'Registre primero lo que pasó en la cita actual');
+      END IF;
+      IF (SELECT count(*) FROM apd.cita c WHERE c.solicitud_id = NEW.id AND c.resultado = 'reprogramada')
+           >= apd.parametro_texto('reprogramaciones_cita')::integer THEN
+        PERFORM apd.error('reprogramacion_agotada', format('La cita ya se reprogramó %s: si no se presenta, registre la inasistencia en su cita',
+          CASE apd.parametro_texto('reprogramaciones_cita') WHEN '1' THEN 'una vez' ELSE apd.parametro_texto('reprogramaciones_cita') || ' veces' END));
+      END IF;
+      IF length(trim(apd.contexto('motivo'))) < 10 THEN
+        PERFORM apd.error('reprogramar_sin_motivo', 'Escriba por qué se reprograma la cita (al menos 10 caracteres): queda en el historial');
+      END IF;
     END IF;
     -- La cita, dentro de los dias_habiles_cita días hábiles siguientes a la validación o al día en que se da la cita nueva:
     -- del siguiente día hábil al último del plazo (P205, decisión de Liber del 26/10/2026; sustituye al límite de 6 meses,
@@ -1924,7 +1940,18 @@ BEGIN
               (apd.carrera_de(NEW.carrera)).grupo) IS DISTINCT FROM 'no_cumple' THEN
         PERFORM apd.error('rechazo_sin_causa', 'Sólo se rechaza una solicitud de dictaminador cuyo perfil no cumple');
       END IF;
-    WHEN 'cancelada', 'concluida_sin_atender' THEN
+    WHEN 'cancelada' THEN
+      -- Quién cancela y hasta cuándo (auditoría C8, decisión D1 de Liber del 20/12/2026; bloque C8-A): la persona, en línea,
+      -- sólo la suya y hasta antes de su cotejo documental (antes de presentar su pago); después lo pide en la cita o a
+      -- soporte y la cancela el personal, que puede hacerlo en cualquier estado abierto, con la causa en el motivo. El
+      -- motivo lo exige la restricción solicitud_cierre_ck.
+      IF apd.contexto('usuario_tipo') = 'solicitante' THEN
+        PERFORM apd.comprobar_pertenencia(OLD.solicitante_id);
+        IF OLD.estado NOT IN ('borrador', 'enviada', 'con_observaciones', 'validada_en_linea') THEN
+          PERFORM apd.error('cancelar_tras_cotejo', 'Tu cotejo documental ya terminó: para cancelar tu solicitud, pídelo a la Secretaría o a soporte');
+        END IF;
+      END IF;
+    WHEN 'concluida_sin_atender' THEN
       NULL; -- el motivo lo exige la restricción solicitud_cierre_ck
     ELSE
       NULL;
@@ -2011,6 +2038,10 @@ CREATE FUNCTION apd.solicitud_cita() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.estado = 'validada_en_linea' AND NEW.cita_en IS NOT NULL
      AND (OLD.estado <> 'validada_en_linea' OR NEW.cita_en IS DISTINCT FROM OLD.cita_en) THEN
+    -- La cita por atender que se cambia antes de su día queda «reprogramada», con el motivo (C8-B; la regla, en
+    -- apd.solicitud_cambio)
+    UPDATE apd.cita SET resultado = 'reprogramada', observacion = 'Reprogramada: ' || trim(apd.contexto('motivo'))
+     WHERE solicitud_id = NEW.id AND resultado = 'pendiente';
     INSERT INTO apd.cita (solicitud_id, programada_en) VALUES (NEW.id, NEW.cita_en);
   END IF;
   RETURN NULL;
@@ -2053,6 +2084,16 @@ BEGIN
       PERFORM apd.error('cita_sin_cancelacion', 'Una cita queda como cancelada sólo al cancelar su solicitud');
     END IF;
     NEW.pausada_en := OLD.pausada_en;
+    NEW.atendida_por := apd.contexto('usuario');
+    NEW.atendida_en := apd.ahora();
+    RETURN NEW;
+  END IF;
+  -- «Reprogramada» tampoco: la pone la base al cambiar la cita por atender antes de su día (C8-B)
+  IF NEW.resultado = 'reprogramada' AND OLD.resultado IS DISTINCT FROM 'reprogramada' THEN
+    IF OLD.resultado <> 'pendiente' OR (SELECT cita_en FROM apd.solicitud WHERE id = NEW.solicitud_id) IS NOT DISTINCT FROM OLD.programada_en THEN
+      PERFORM apd.error('cita_sin_reprogramar', 'Una cita queda como reprogramada sólo al cambiar la cita de la solicitud antes de su día');
+    END IF;
+    NEW.pausada_en := NULL;
     NEW.atendida_por := apd.contexto('usuario');
     NEW.atendida_en := apd.ahora();
     RETURN NEW;

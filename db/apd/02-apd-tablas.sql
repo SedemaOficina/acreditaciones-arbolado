@@ -588,10 +588,10 @@ CREATE TABLE apd.cita (
   creada_en                  timestamptz   NOT NULL DEFAULT now(),
   CONSTRAINT cita_pk PRIMARY KEY (id),
   CONSTRAINT cita_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id),
-  CONSTRAINT cita_resultado_ck CHECK (resultado IN ('pendiente', 'en_pausa', 'atendida', 'con_observaciones', 'sin_pago', 'no_se_presento', 'no_es_la_persona', 'cancelada')),
+  CONSTRAINT cita_resultado_ck CHECK (resultado IN ('pendiente', 'en_pausa', 'atendida', 'con_observaciones', 'sin_pago', 'no_se_presento', 'no_es_la_persona', 'cancelada', 'reprogramada')),
   CONSTRAINT cita_cerrada_ck CHECK ((resultado IN ('pendiente', 'en_pausa')) = (atendida_en IS NULL)),
   CONSTRAINT cita_pausa_ck CHECK (resultado <> 'en_pausa' OR pausada_en IS NOT NULL),
-  CONSTRAINT cita_observacion_ck CHECK (resultado NOT IN ('en_pausa', 'con_observaciones', 'no_es_la_persona', 'cancelada') OR length(trim(observacion)) > 0)
+  CONSTRAINT cita_observacion_ck CHECK (resultado NOT IN ('en_pausa', 'con_observaciones', 'no_es_la_persona', 'cancelada', 'reprogramada') OR length(trim(observacion)) > 0)
 );
 CREATE UNIQUE INDEX cita_una_abierta ON apd.cita (solicitud_id) WHERE resultado IN ('pendiente', 'en_pausa');
 CREATE INDEX cita_agenda ON apd.cita (programada_en);
@@ -600,7 +600,7 @@ COMMENT ON TABLE apd.cita IS 'Cada cita de cotejo presencial y lo que pasó en e
 COMMENT ON COLUMN apd.cita.id IS 'Identificador interno';
 COMMENT ON COLUMN apd.cita.solicitud_id IS 'Solicitud';
 COMMENT ON COLUMN apd.cita.programada_en IS 'Día y hora de la cita (la cita_en de la solicitud al crearla)';
-COMMENT ON COLUMN apd.cita.resultado IS 'pendiente, en_pausa, atendida, con_observaciones, sin_pago, no_se_presento, no_es_la_persona o cancelada (la solicitud se canceló con la cita abierta; lo pone la base)';
+COMMENT ON COLUMN apd.cita.resultado IS 'pendiente, en_pausa, atendida, con_observaciones, sin_pago, no_se_presento, no_es_la_persona, cancelada (la solicitud se canceló con la cita abierta; lo pone la base) o reprogramada (el personal la cambió antes de su día, con motivo; no cuenta como inasistencia; auditoría C8, D2)';
 COMMENT ON COLUMN apd.cita.observacion IS 'En pausa o con observaciones: qué no coincidió (lo ve la persona). Si no era la persona: lo que observó el personal (lo lee la Dirección, no la persona). Cancelada: el motivo de la cancelación de la solicitud';
 COMMENT ON COLUMN apd.cita.pausada_en IS 'Cuándo quedó en pausa; la pausa sólo dura ese día. Lo pone la base';
 COMMENT ON COLUMN apd.cita.atendida_por IS 'Cuenta del personal que la cerró (acceso). Lo pone la base';

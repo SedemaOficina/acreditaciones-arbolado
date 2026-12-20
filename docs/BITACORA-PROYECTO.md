@@ -3238,3 +3238,48 @@ bloqueaba `factura_con_datos` y Facturación sólo habría podido cargar una fac
   general, sin constancia no se registra, resumen, resultado, bandeja de Facturación, sin desborde y axe).
 - Mapa del trámite: la fase del cotejo documental dice que ahí se puede pedir la factura a su nombre. Lista de correos y
   lineamientos sin cambios.
+
+## 2026-12-20 · Bloque 173 · Cancelar la solicitud (auditoría C8, C8-A)
+
+La auditoría C8 «Excepciones del trámite» (informe en los documentos del Proyecto, excepciones-2026-12-20) encontró que
+nadie podía cancelar una solicitud desde una pantalla (C8-01): la base lo permitía a cualquiera, sin comprobar a quién
+pertenecía ni hasta cuándo. Liber eligió D1 (la persona hasta antes de su cotejo documental; el personal siempre, con
+causa), aprobó las maquetas con confirmación escrita y pidió programar los cuatro bloques.
+
+- Base (`03-apd-reglas.sql`): al pasar a `cancelada`, la persona sólo cancela la suya (`apd.comprobar_pertenencia`,
+  P170) y sólo en borrador, en revisión, con observaciones o con cita asignada (`cancelar_tras_cotejo`). El personal sigue
+  pudiendo en cualquier estado abierto. El mensaje de `curso_fijo` ya dice dónde cancelar. Siete casos nuevos en
+  `probar-reglas.mjs` y uno ajustado (la persona cancela en pausa con el id de su cuenta): 583 de 583.
+- Pantallas: «Mis trámites» (`tramites.html`, `app/tramites.js`) tiene «Cancelar esta solicitud» al pie de cada solicitud
+  que todavía puede cancelar; el diálogo pide el motivo (lista corta u «Otro») y escribir CANCELAR. Después del cotejo, en
+  su lugar dice que lo pida a la Secretaría. «Consulta de trámites» (`ventanilla.html`, `app/ventanilla.js`) tiene
+  «Cancelar la solicitud» para revisión y cotejo documental, la Dirección y la administración, con causa, motivo de al menos
+  10 caracteres, aviso «Ya pagó» después del cotejo y CANCELAR. Las dos muestran el correo S9.
+- `app/excepciones.js` (nuevo): guardar y comprobar las excepciones (`apd.tramite.excepciones` en la prueba) y el diálogo
+  con confirmación escrita (botón con `aria-disabled` hasta que la palabra coincide; el núcleo del estándar ya lo respeta).
+  La mezcla (`app/archivos-prueba.js`) aplica `cancelar_solicitud` como la base: cierra la cita y saca del grupo.
+- `herramientas/probar-sitio.mjs` (`SOLO=excepciones`): 19 comprobaciones a 390 y 1280 px, con axe. Esquemas nuevos
+  `solicitud-cancelar` y `solicitud-cancelar-personal`.
+- Pendientes nuevos: P232 (lineamientos), P233 (pago de una cancelada, Finanzas), P234 (confirmación escrita al estándar).
+  Correo nuevo S9 «Solicitud cancelada». Mapa del trámite: quién cancela y hasta cuándo.
+
+## 2026-12-20 · Bloque 174 · Reprogramar la cita de cotejo documental (auditoría C8, C8-B)
+
+La auditoría C8 encontró que una cita no se podía mover antes de su día (C8-02): si la persona avisaba que no podía ir,
+había que esperar, marcar la inasistencia (que cuenta para el máximo de dos) y darle otra. Liber eligió D2: el personal
+la reprograma antes del día, una vez por solicitud, sin que cuente como inasistencia.
+
+- Base: resultado nuevo `reprogramada` en `apd.cita` (`db/esquema.json`, `cita_resultado_ck` y `cita_observacion_ck`;
+  `02-apd-tablas.sql` y `MODELO-DE-DATOS.md` regenerados). Al cambiar `cita_en` con la cita abierta, `apd.solicitud_cambio`
+  exige una cita por atender de un día posterior a hoy (`cita_abierta`), motivo de al menos 10 caracteres en el contexto
+  (`reprogramar_sin_motivo`) y que no se haya agotado el parámetro nuevo `reprogramaciones_cita` (1, nivel B;
+  `reprogramacion_agotada`). `apd.solicitud_cita` cierra la anterior como «Reprogramada: motivo» antes de crear la nueva, y
+  `apd.cita_cambio` no deja marcarla así a mano (`cita_sin_reprogramar`). Seis casos nuevos y uno reescrito en
+  `probar-reglas.mjs` (589 de 589); concurrencia 31 de 31 (1b acepta el código nuevo).
+- Pantallas: «Consulta de trámites» tiene «Reprogramar la cita» en la solicitud con cita por atender antes de su día, con
+  fecha, hora (con los lugares de cada horario) y motivo, sin palabra de confirmación (se deshace dando otra fecha).
+  Después dice que ya se reprogramó una vez. La persona ve en «Mis trámites» «La Secretaría cambió tu cita del …» con la
+  cita nueva y el motivo, sin el aviso de inasistencia. La agenda nombra la anterior «Reprogramada · cita nueva».
+- Prueba: la mezcla aplica el evento `reprogramar` con las mismas reglas (día hábil, plazo, cupo del horario).
+  `SOLO=excepciones` pasa de 19 a 29 comprobaciones por ancho. Esquema nuevo `cita-reprogramar`.
+- Pendiente nuevo: P235 (art. 35 de los lineamientos). Correo nuevo T5 «Cita reprogramada».

@@ -76,7 +76,10 @@ for (const [archivo, id, nombre] of [['grupos.html', 'armar', 'grupo-crear'], ['
   // Ficha de una acreditación (sesión de trabajo del 23/10/2026): cancelarla (P120), revisar el acta y entregar la credencial
   // repuesta (P140). La base revisa además el perfil, la vigencia y el paso de la reposición (apd.acreditacion_cambio,
   // apd.reposicion_cambio).
-  ['acreditacion.html', 'cancelar', 'acreditacion-cancelar'], ['acreditacion.html', 'acta', 'reposicion-acta'], ['acreditacion.html', 'entrega', 'reposicion-entrega']]) {
+  ['acreditacion.html', 'cancelar', 'acreditacion-cancelar'], ['acreditacion.html', 'acta', 'reposicion-acta'], ['acreditacion.html', 'entrega', 'reposicion-entrega'],
+  // Excepciones del trámite (auditoría C8, 20/12/2026): cancelar la solicitud, la persona y el personal. La base revisa
+  // además a quién pertenece, hasta cuándo cancela la persona y el estado (apd.solicitud_cambio).
+  ['tramites.html', 'cancelar-solicitud', 'solicitud-cancelar'], ['ventanilla.html', 'cancelar-personal', 'solicitud-cancelar-personal'], ['ventanilla.html', 'reprogramar', 'cita-reprogramar']]) {
   const m = readFileSync(join(raiz, 'sitio', archivo), 'utf8').match(new RegExp(`<form id="${id}"[\\s\\S]*?</form>`));
   const html = join(temporal, `${nombre}.html`);
   writeFileSync(html, `<!DOCTYPE html><html lang="es-MX"><body>${m[0]}</body></html>`);
