@@ -35,7 +35,7 @@
     $('[data-bajada]').textContent = `${nombre} · ${APD.TIPOS[s.tipo_acreditacion]} · ${APD.MODALIDADES[s.modalidad].toLowerCase()}`;
     $('[data-datos]').replaceChildren(APD.lineaDatos([
       el('strong', { class: 'mono', texto: s.folio }),
-      s.factura_con_datos === false ? 'factura a público en general (sin constancia)' : APD.esGobierno(s) && o ? `factura a nombre de ${o.nombre} (gobierno)` : 'factura con los datos fiscales de la persona',
+      s.factura_con_datos === false ? 'factura a público en general (sin constancia)' : APD.esGobierno(s) && o ? `factura a nombre de ${o.nombre} (gobierno)` : s.factura_en_cita ? 'factura con los datos fiscales de la persona (la pidió en su cita de cotejo documental)' : 'factura con los datos fiscales de la persona',
       s.pago_monto != null ? `cuota ${APD.moneda(s.pago_monto)}` : '',
       `pago verificado el ${fechaCorta(s.lista_para_curso_en || s.estado_desde)}`
     ]));

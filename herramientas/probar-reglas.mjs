@@ -119,6 +119,16 @@ const PAUSA_DOC = `
      UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Trae un recibo de otro mes.', revisado_por = 'prueba.automatica'
       WHERE solicitud_id = ${CITA_SOL} AND requisito = 'comprobante_domicilio' AND vigente;
      UPDATE apd.cita SET resultado = 'en_pausa', observacion = 'Comprobante de domicilio: trae otro recibo.' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`;
+// La solicitud con cita de cotejo abierta, como si en línea hubiera pedido factura a público en general (sin constancia)
+const PUBLICO_EN_CITA = `
+     CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.solicitud SET factura_con_datos = false WHERE id = (SELECT id FROM s);
+     UPDATE apd.documento SET vigente = false WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'constancia_situacion_fiscal';
+     SET LOCAL session_replication_role = origin;`;
+const CONSTANCIA_EN_CITA = `
+     INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
+     VALUES ((SELECT id FROM s), 'constancia_situacion_fiscal', 'prueba/' || gen_random_uuid(), 'csf.pdf', 'application/pdf', 1000, repeat('a', 64));`;
 const COTEJO_PERSONA = `(SELECT solicitante_id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)`;
 // Una persona nueva sin fotografía, con una solicitud de poda nueva y todos sus documentos en línea
 const SIN_FOTO = `
@@ -1497,6 +1507,41 @@ const casos = [
       WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'comprobante_domicilio' AND vigente;
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
      UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);`],
+  // ── Factura a su nombre pedida en la cita (Liber, 20/12/2026): pidió público en general en línea y trae su constancia ──
+  ['En la cita, el personal cambia la factura a su nombre, carga la constancia y el cotejo termina', 'ok', DIA_CITA, `
+     ${PUBLICO_EN_CITA}
+     UPDATE apd.solicitud SET factura_con_datos = true WHERE id = (SELECT id FROM s);
+     ${CONSTANCIA_EN_CITA}
+     DO $$ BEGIN ASSERT (SELECT estado = 'aceptado' AND cargado_por = 'prueba.automatica' FROM apd.documento
+                          WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'constancia_situacion_fiscal' AND vigente);
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'factura_a_su_nombre' AND entidad_id = (SELECT id FROM s)::text); END $$;
+     UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = (SELECT solicitante_id FROM s) AND vigente AND estado = 'pendiente';
+     UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
+     UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);
+     DO $$ BEGIN ASSERT (SELECT estado = 'lista_para_curso' AND factura_con_datos FROM apd.solicitud WHERE id = (SELECT id FROM s)); END $$;`, 'admin'],
+  ['En la cita, la factura a su nombre sin su constancia no termina el cotejo', { codigo: 'sin_constancia' }, DIA_CITA, `
+     ${PUBLICO_EN_CITA}
+     UPDATE apd.solicitud SET factura_con_datos = true WHERE id = (SELECT id FROM s);
+     UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = (SELECT solicitante_id FROM s) AND vigente AND estado = 'pendiente';
+     UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
+     UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);`, 'admin'],
+  ['La persona no cambia su factura a su nombre después de enviar, ni con la cita abierta', { codigo: 'factura_fuera_de_cita' }, null, `
+     ${PUBLICO_EN_CITA}
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     UPDATE apd.solicitud SET factura_con_datos = true WHERE id = (SELECT id FROM s);`, 'admin'],
+  ['Después de la cita, el personal tampoco cambia la factura a su nombre', { codigo: 'factura_fuera_de_cita' }, null, `
+     CREATE TEMP TABLE g AS SELECT id FROM apd.solicitud WHERE factura_con_datos = false AND estado = 'validada_en_linea' ORDER BY folio LIMIT 1;
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.solicitud SET estado = 'lista_para_curso', lista_para_curso_en = now() WHERE id IN (SELECT id FROM g);
+     SET LOCAL session_replication_role = origin;
+     UPDATE apd.solicitud SET factura_con_datos = true WHERE id = (SELECT id FROM g);`, 'admin'],
+  ['De factura a su nombre no se regresa a público en general en la cita', { codigo: 'solicitud_cerrada' }, null, `
+     UPDATE apd.solicitud SET factura_con_datos = false
+      WHERE id = (SELECT s.id FROM apd.solicitud s WHERE s.estado = 'validada_en_linea' AND s.factura_con_datos
+                    AND EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = s.id AND c.resultado = 'pendiente') ORDER BY s.folio LIMIT 1);`, 'admin'],
+  ['En la cita, sin cambiar antes la factura a su nombre, el personal no carga la constancia', { codigo: 'carga_fuera_de_turno' }, null, `
+     ${PUBLICO_EN_CITA}
+     ${CONSTANCIA_EN_CITA}`, 'admin'],
   ['Sólo con una inscripción activa la solicitud queda con grupo', { codigo: 'sin_inscripcion' }, null, `
      UPDATE apd.solicitud SET estado = 'inscrita' WHERE id = (SELECT solicitud_id FROM apd.bandeja_demanda ORDER BY folio LIMIT 1);`],
   ['Quien sigue en su grupo no regresa a la espera', { codigo: 'sigue_inscrita' }, null, `

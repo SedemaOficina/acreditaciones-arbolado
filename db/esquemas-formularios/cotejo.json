@@ -1,6 +1,6 @@
 {
   "formulario": "cotejo.html",
-  "generado": "2026-12-20T01:57:46.644Z",
+  "generado": "2026-12-20T03:47:07.004Z",
   "campos": {
     "pedir_llegada": {
       "etiqueta": "pedir_llegada",
@@ -48,6 +48,16 @@
       "requerido": false,
       "sensible": false,
       "uso": "Preguntar por el comprobante de pago cuando ningún documento dejó de coincidir; lo calculan la página y el servidor.",
+      "atributos": {
+        "auxiliar": ""
+      }
+    },
+    "ofrecer_factura_nombre": {
+      "etiqueta": "ofrecer_factura_nombre",
+      "tipo": "auxiliar",
+      "requerido": false,
+      "sensible": false,
+      "uso": "Ofrecer el cambio a factura a su nombre si en línea pidió factura a público en general (apd.solicitud.factura_con_datos = false) y todavía no hay factura; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -590,6 +600,76 @@
       "condiciones": [
         {
           "campo": "pedir_pago",
+          "valores": [
+            "si"
+          ]
+        }
+      ]
+    },
+    "factura_a_su_nombre": {
+      "etiqueta": "Ahora quiere su factura a su nombre",
+      "tipo": "casilla",
+      "requerido": false,
+      "sensible": false,
+      "uso": "Registrar que la persona pide ahora su factura a su nombre (apd.solicitud.factura_con_datos pasa a true).",
+      "atributos": {},
+      "autocomplete": "off",
+      "si": {
+        "campo": "ofrecer_factura_nombre",
+        "valores": [
+          "si"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "pedir_pago",
+          "valores": [
+            "si"
+          ]
+        },
+        {
+          "campo": "ofrecer_factura_nombre",
+          "valores": [
+            "si"
+          ]
+        }
+      ]
+    },
+    "doc_constancia_situacion_fiscal": {
+      "etiqueta": "Constancia de situación fiscal",
+      "tipo": "archivos",
+      "requerido": true,
+      "sensible": true,
+      "uso": "La constancia de situación fiscal con la que Facturación emite la factura a su nombre (apd.documento, requisito constancia_situacion_fiscal).",
+      "finalidad": "Emitir la factura del pago con los datos fiscales de la persona.",
+      "atributos": {
+        "max": "1",
+        "extensiones": "pdf",
+        "mb": "5",
+        "nombreArchivo": "CONSTANCIA DE SITUACION FISCAL"
+      },
+      "autocomplete": "off",
+      "si": {
+        "campo": "factura_a_su_nombre",
+        "valores": [
+          "si"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "pedir_pago",
+          "valores": [
+            "si"
+          ]
+        },
+        {
+          "campo": "ofrecer_factura_nombre",
+          "valores": [
+            "si"
+          ]
+        },
+        {
+          "campo": "factura_a_su_nombre",
           "valores": [
             "si"
           ]

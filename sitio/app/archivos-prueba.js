@@ -1211,6 +1211,10 @@
               // La factura ya no se carga en la cita: la carga facturación después (decisión D5 de Liber, 13/12/2026)
               for (const k of coinciden) marcaDoc(k, { estado: 'aceptado' });
             }
+            // Factura a su nombre pedida en la cita (Liber, 20/12/2026): como la base (apd.solicitud_cambio, sin_constancia), sólo
+            // si en línea pidió público en general y todavía no hay factura, y con su constancia ya cargada por el personal
+            const aSuNombre = cd.factura_a_su_nombre === 'si' && ['terminado', 'otra_cita'].includes(c.resultado) && s.factura_con_datos === false && !s.factura_id;
+            if (aSuNombre && !docsVigentes().some((x) => x.requisito === 'constancia_situacion_fiscal')) return;
             const en = fecha(c.en, programada);
             // La observación de la cita (C 3.1): lo que no coincidió, documento por documento; la base la exige en una cita
             // en pausa, con observaciones o de otra persona (cita_observacion_ck) y la usa como motivo («Cotejo: …»)
@@ -1223,6 +1227,8 @@
             else d.cita.push(Object.assign({ solicitud_id: id, programada_en: c.cita_en }, cierre));
             // en_cotejo: marca propia de la prueba en el documento (la base lo sabe por la cita con observaciones de esa hora)
             const observa = () => { for (const k of noCoinciden) marcaDoc(k, { estado: 'con_observacion', observacion: cd[`diferencia_${k}`] || '', revisado_en: en, revisado_por: c.atendio, en_cotejo: true }); };
+            // factura_en_cita: marca propia de la prueba (la base lo deja en su bitácora, «factura_a_su_nombre»)
+            if (aSuNombre) pon({ factura_con_datos: true, factura_en_cita: true });
             switch (c.resultado) {
               case 'terminado': {
                 // El expediente lo asigna la base al terminar el cotejo, consecutivo y sin huecos (apd.asignar_expediente): el

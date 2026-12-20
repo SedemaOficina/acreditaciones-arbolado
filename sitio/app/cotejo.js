@@ -321,6 +321,9 @@
       const noCoinciden = coinciden.filter((x) => x === 'no').length;
       ponValor('pedir_hoy', conDocs && noCoinciden ? 'si' : 'no');
       ponValor('pedir_pago', conDocs && !noCoinciden ? 'si' : 'no');
+      // Pidió en línea factura a público en general: si hoy trae su constancia, la factura sale a su nombre (Liber, 20/12/2026)
+      ponValor('ofrecer_factura_nombre', conDocs && !noCoinciden && s.factura_con_datos === false && !s.factura_id ? 'si' : 'no');
+      const aSuNombre = document.getElementById('ofrecer_factura_nombre').value === 'si' && Boolean($('input[name="factura_a_su_nombre"]:checked', form));
 
       let resultado = '';
       if (presente === 'no') resultado = inasistencias + 1 >= maxInasistencias ? 'cerrar' : 'no_se_presento';
@@ -369,7 +372,8 @@
           const dif = v === 'no' ? (document.getElementById(`diferencia_${k}`) || {}).value || '' : '';
           return [req[k] ? req[k].nombre : k, v === 'si' ? 'Es igual' : v === 'no' ? 'No es igual' : 'Por cotejar', v === 'si' ? 'ok' : 'pend', dif];
         }) : []),
-        conDocs && !noCoinciden ? ['Pago', elegido('pago') === 'si' ? 'El pago está bien' : elegido('pago') === 'no' ? 'No trae el pago o no coincide' : 'Por revisar', elegido('pago') === 'si' ? 'ok' : 'pend'] : null
+        conDocs && !noCoinciden ? ['Pago', elegido('pago') === 'si' ? 'El pago está bien' : elegido('pago') === 'no' ? 'No trae el pago o no coincide' : 'Por revisar', elegido('pago') === 'si' ? 'ok' : 'pend'] : null,
+        aSuNombre ? ['Factura', 'A su nombre, con su constancia', 'ok'] : null
       ].filter(Boolean);
       const firma = JSON.stringify(filas);
       const ul = $('[data-resumen-lista]');
@@ -545,10 +549,19 @@
             // (almacenamiento bloqueado o lleno), no se registra nada y se dice (auditoría «intentar romperlo», F4 A3: decía
             // «Quedó guardado» y la cita seguía por atender)
             const noGuardo = () => APD.noGuardo('No se guardó lo que pasó en la cita', 'el registro de la cita', 'usted');
-            return Promise.resolve().then(() => {
+            // La constancia que trajo para su factura a su nombre (Liber, 20/12/2026): va antes que el registro de la cita, como
+            // en la base (primero cambia la factura, luego se carga la constancia y al final se cierra la cita)
+            const A = typeof APD_ARCHIVOS_PRUEBA !== 'undefined' ? APD_ARCHIVOS_PRUEBA : null;
+            const csf = d.factura_a_su_nombre === 'si' && ['terminado', 'otra_cita'].includes(resultado)
+              ? (payload.archivos || []).find((a) => a.campo === 'doc_constancia_situacion_fiscal' && a.blob) : null;
+            const enCsf = new Date(Date.parse(en) - 1).toISOString();
+            const quitaCsf = () => (csf && A ? A.quitaDocumento(s.folio, 'constancia_situacion_fiscal', enCsf).catch(() => {}) : Promise.resolve());
+            if (csf && !A) return mal(noGuardo());
+            return (csf ? A.guardaDocumento(s.folio, 'constancia_situacion_fiscal', csf, { en: enCsf, estado: 'aceptado', motivo: 'factura_en_cita', cargado_por: P.REVISORA.usuario }).then(() => true, () => false) : Promise.resolve(true)).then((guardo) => {
+              if (!guardo) return mal(noGuardo());
               const registrado = P.guardaCotejo(s.folio, Object.assign({ resultado, datos: d, en, cita_en: s.cita_en, desde, atendio: P.REVISORA.usuario },
                 retoma ? { pausa_real: pausa.real } : {}, simulada ? { simulada: true } : {}));
-              if (!registrado) return mal(noGuardo());
+              if (!registrado) return quitaCsf().then(() => mal(noGuardo()));
               // Después: lo que quedó, como la respuesta de la API (el expediente que asignó, por ejemplo). Si la base no lo
               // habría aplicado (otra pestaña registró la cita al mismo tiempo), se retira y se dice: nunca un éxito falso
               return APD.cargar().then((despues) => {
@@ -562,6 +575,7 @@
                   return ok({ resultado, d, expediente: p3.numero_expediente || expediente });
                 }
                 P.retiraCotejo(s.folio, en);
+                quitaCsf();
                 return mal(APD.rechazo('Esta cita ya se registró', 'Otra pestaña registró lo que pasó en ella al mismo tiempo. No se guardó lo suyo.',
                   { href: `cotejo.html?folio=${encodeURIComponent(folio)}`, texto: 'Abrir la cita otra vez' }, 'cita_cerrada'));
               });
@@ -581,7 +595,7 @@
         const HECHO = {
           terminado: ['ok', `Cotejo documental terminado: expediente físico ${expediente}`, `Número de expediente: ${expediente}. ${nombre} ya lo ve en «Mis trámites».`, [
             `${p.numero_expediente ? 'Agregue esta solicitud al expediente físico' : 'Abra el expediente físico'} de ${nombre} con el número ${expediente}.`,
-            'Facturación carga su factura desde su bandeja; la persona lo ve en «Mis trámites».',
+            d.factura_a_su_nombre === 'si' ? 'Facturación emite su factura a su nombre, con la constancia que cargó, y la carga desde su bandeja.' : 'Facturación carga su factura desde su bandeja; la persona lo ve en «Mis trámites».',
             `Con la factura cargada, asígnele un grupo del curso de ${curso}: aparece en «Grupos», entre las personas en espera.`,
             'Al confirmar el grupo, la persona ve en «Mis trámites» las fechas, la hora de entrada y dónde presentarse.']],
           pausa: ['proceso', 'En pausa: espera el documento correcto', `${nombre} ya ve en «Mis trámites» qué no coincidió.`, [
