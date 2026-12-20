@@ -183,11 +183,12 @@
     if (!dia || !hora) return null;
     return (cargaCitas(datos, dia).porHora[hora] || 0) >= cupoHorario(datos) ? HORARIO_LLENO : null;
   }
-  function pintaCargaCitas(datos, caja) {
-    const f = document.getElementById('cita_fecha');
-    const horas = [...document.querySelectorAll('input[name="cita_hora"]')];
+  /* raiz y nombres: para una segunda fecha de cita en la misma página (reabrir con cita nueva, auditoría C8) */
+  function pintaCargaCitas(datos, caja, raiz = document, nombres = { fecha: 'cita_fecha', hora: 'cita_hora' }) {
+    const f = raiz.querySelector(`[name="${nombres.fecha}"]`);
+    const horas = [...raiz.querySelectorAll(`input[name="${nombres.hora}"]`)];
     const cupo = cupoHorario(datos);
-    document.querySelectorAll('[data-cupo-horario]').forEach((n) => { n.textContent = String(cupo); });
+    raiz.querySelectorAll('[data-cupo-horario]').forEach((n) => { n.textContent = String(cupo); });
     const lugares = (q) => (q === 0 ? 'Lleno' : q === 1 ? 'Queda 1 lugar' : `Quedan ${q} lugares`);
     const pinta = () => {
       // La fecha se escribe día/mes/año (campo «fecha-dma» del estándar, D9): se lleva a AAAA-MM-DD
@@ -222,13 +223,13 @@
      y al guardar se rechaza con su error. Devuelve el motivo para un día AAAA-MM-DD, o null. */
   const CITA_FIN_DE_SEMANA = 'Las citas de cotejo documental son de lunes a viernes: elija otro día.';
   const motivoDiaCita = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') && !APD.esHabil(iso) ? CITA_FIN_DE_SEMANA : null);
-  function vigilaDiaCita(form) {
-    const f = document.getElementById('cita_fecha');
+  function vigilaDiaCita(form, campo = 'cita_fecha') {
+    const f = form && form.querySelector(`[name="${campo}"]`);
     if (!f || !form) return;
     const revisa = () => {
       const V = global.FORMKIT_VALIDACIONES;
       const m = motivoDiaCita((V && V.isoDeDma && V.isoDeDma(f.value)) || '');
-      if (m) global.FormKit.marcaError('cita_fecha', m);
+      if (m) global.FormKit.marcaError(campo, m);
     };
     // Después de las validaciones del estándar (que se registraron antes, al iniciar el formulario)
     for (const ev of ['change', 'focusout', 'input']) form.addEventListener(ev, (e) => { if (e.target === f) revisa(); });

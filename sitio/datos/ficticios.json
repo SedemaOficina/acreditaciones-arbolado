@@ -4,6 +4,7 @@
  "esquema": "apd",
  "cita": [
   {
+   "anulada": false,
    "creada_en": "2026-12-02T13:00:00-06:00",
    "resultado": "en_pausa",
    "pausada_en": "2026-12-09T10:25:00-06:00",
@@ -14,6 +15,7 @@
    "programada_en": "2026-12-09T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-29T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -24,6 +26,7 @@
    "programada_en": "2026-11-04T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-12-03T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -34,6 +37,7 @@
    "programada_en": "2026-12-08T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-29T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -44,6 +48,7 @@
    "programada_en": "2026-11-04T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-27T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -54,6 +59,7 @@
    "programada_en": "2026-11-30T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-12-07T13:00:00-06:00",
    "resultado": "pendiente",
    "pausada_en": null,
@@ -64,6 +70,7 @@
    "programada_en": "2026-12-16T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-29T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -74,6 +81,7 @@
    "programada_en": "2026-11-04T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-19T13:00:00-06:00",
    "resultado": "no_se_presento",
    "pausada_en": null,
@@ -84,6 +92,7 @@
    "programada_en": "2026-11-24T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-25T11:30:00-06:00",
    "resultado": "no_se_presento",
    "pausada_en": null,
@@ -94,6 +103,7 @@
    "programada_en": "2026-12-01T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-28T13:00:00-06:00",
    "resultado": "no_se_presento",
    "pausada_en": null,
@@ -104,6 +114,7 @@
    "programada_en": "2026-12-03T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-12-04T11:30:00-06:00",
    "resultado": "pendiente",
    "pausada_en": null,
@@ -114,6 +125,7 @@
    "programada_en": "2026-12-15T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-07T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -124,6 +136,7 @@
    "programada_en": "2026-10-13T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-12-03T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -134,6 +147,7 @@
    "programada_en": "2026-12-08T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-07T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -144,6 +158,7 @@
    "programada_en": "2026-10-13T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-07T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -154,6 +169,7 @@
    "programada_en": "2026-10-13T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-20T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -164,6 +180,7 @@
    "programada_en": "2026-11-25T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-26T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -174,6 +191,7 @@
    "programada_en": "2026-12-01T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-26T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -184,6 +202,7 @@
    "programada_en": "2026-12-01T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-07T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -194,6 +213,7 @@
    "programada_en": "2026-10-13T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-12-02T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -204,6 +224,7 @@
    "programada_en": "2026-12-03T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-20T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -214,6 +235,7 @@
    "programada_en": "2026-11-25T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-20T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -224,6 +246,7 @@
    "programada_en": "2026-11-25T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-07T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -234,6 +257,7 @@
    "programada_en": "2026-10-13T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-07T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -244,6 +268,7 @@
    "programada_en": "2026-10-13T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-20T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -254,6 +279,7 @@
    "programada_en": "2026-11-25T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-20T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -264,6 +290,7 @@
    "programada_en": "2026-11-25T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-05T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -274,6 +301,7 @@
    "programada_en": "2026-10-16T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-29T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -284,6 +312,7 @@
    "programada_en": "2026-11-04T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-07T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -294,6 +323,7 @@
    "programada_en": "2026-10-13T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-20T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -304,6 +334,7 @@
    "programada_en": "2026-11-25T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-26T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -314,6 +345,7 @@
    "programada_en": "2026-12-01T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-26T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -324,6 +356,7 @@
    "programada_en": "2026-12-01T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-20T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -334,6 +367,7 @@
    "programada_en": "2026-11-25T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-07T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -344,6 +378,7 @@
    "programada_en": "2026-10-13T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-29T13:00:00-06:00",
    "resultado": "cancelada",
    "pausada_en": null,
@@ -354,6 +389,7 @@
    "programada_en": "2026-11-03T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-20T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -364,6 +400,7 @@
    "programada_en": "2026-11-25T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-07T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -374,6 +411,7 @@
    "programada_en": "2026-10-13T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-12-04T13:00:00-06:00",
    "resultado": "pendiente",
    "pausada_en": null,
@@ -384,6 +422,7 @@
    "programada_en": "2026-12-15T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-29T13:00:00-06:00",
    "resultado": "sin_pago",
    "pausada_en": null,
@@ -394,6 +433,7 @@
    "programada_en": "2026-12-04T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-12-04T11:30:00-06:00",
    "resultado": "pendiente",
    "pausada_en": null,
@@ -404,6 +444,7 @@
    "programada_en": "2026-12-17T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-20T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -414,6 +455,7 @@
    "programada_en": "2026-11-25T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-12-03T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -424,6 +466,7 @@
    "programada_en": "2026-12-08T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-12-02T13:00:00-06:00",
    "resultado": "en_pausa",
    "pausada_en": "2026-12-08T10:25:00-06:00",
@@ -434,6 +477,7 @@
    "programada_en": "2026-12-08T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-20T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -444,6 +488,7 @@
    "programada_en": "2026-11-25T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-30T13:00:00-06:00",
    "resultado": "pendiente",
    "pausada_en": null,
@@ -454,6 +499,7 @@
    "programada_en": "2026-12-16T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-22T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -464,6 +510,7 @@
    "programada_en": "2026-10-27T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-27T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -474,6 +521,7 @@
    "programada_en": "2026-12-01T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-29T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -484,6 +532,7 @@
    "programada_en": "2026-11-04T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-26T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -494,6 +543,7 @@
    "programada_en": "2026-12-01T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-12T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -504,6 +554,7 @@
    "programada_en": "2026-11-18T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-20T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -514,6 +565,7 @@
    "programada_en": "2026-11-25T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-05T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -524,6 +576,7 @@
    "programada_en": "2026-11-10T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-10-07T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -534,6 +587,7 @@
    "programada_en": "2026-10-13T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-12-02T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -544,6 +598,7 @@
    "programada_en": "2026-12-04T10:00:00-06:00"
   },
   {
+   "anulada": false,
    "creada_en": "2026-11-26T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -7392,6 +7447,16 @@
   {
    "tema": "plazos",
    "tipo": "entero",
+   "clave": "dias_habiles_reabrir",
+   "nivel": "B",
+   "valor": "10",
+   "nombre": "Días hábiles para reabrir una solicitud o corregir una calificación",
+   "descripcion": "Días hábiles, contados desde el cierre (o desde la captura de la calificación), en que la Dirección puede reabrir una solicitud o corregir una calificación (auditoría C8, decisión D3 de Liber del 20/12/2026; falta que los lineamientos lo prevean, P236).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "plazos",
+   "tipo": "entero",
    "clave": "dias_habiles_revision",
    "nivel": "B",
    "valor": "10",
@@ -7657,6 +7722,16 @@
    "valor": "capacitacion,administracion",
    "nombre": "Perfiles que suben y publican el material de estudio",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que suben, reemplazan, editan, publican u ocultan el material de estudio, separados por coma: el área de Instructores y Capacitación (capacitación) y la administración. Revisión y cotejo documental ya no lo hace (decisión de Liber del 14/12/2026; cierra en esto P136).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "sistema",
+   "tipo": "lista",
+   "clave": "perfiles_reabren",
+   "nivel": "C",
+   "valor": "directivo,administracion",
+   "nombre": "Perfiles que reabren una solicitud o corrigen una calificación",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que reabren una solicitud cerrada por un error del personal o corrigen una calificación, separados por coma: la Dirección (directivo) y la administración (auditoría C8, decisión D3 de Liber del 20/12/2026).",
    "actualizado_por": ""
   },
   {
@@ -7947,6 +8022,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-10-13T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -7977,6 +8053,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-10-13T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8007,6 +8084,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-10-13T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8037,6 +8115,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-10-13T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8067,6 +8146,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": "inscrita",
    "lista_para_curso_en": "2026-10-13T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8097,6 +8177,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-10-13T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8127,6 +8208,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-10-13T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8157,6 +8239,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-10-13T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8187,6 +8270,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-10-13T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8217,6 +8301,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": "inscrita",
    "lista_para_curso_en": "2026-10-13T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8247,6 +8332,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-10-27T10:30:00-06:00",
    "acreditacion_anterior_id": "58d8f045-59ae-4b02-a2c6-842f761ff310"
   },
@@ -8277,6 +8363,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-30T10:30:00-06:00",
    "acreditacion_anterior_id": "6e347795-0449-4510-a2d7-752f19206dc7"
   },
@@ -8307,6 +8394,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-03T10:30:00-06:00",
    "acreditacion_anterior_id": "3269c1db-1d63-4b19-afb2-c0b99ea31b66"
   },
@@ -8337,6 +8425,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": "99bea4d3-b21f-4fcd-ac0f-544eb347bb79"
   },
@@ -8367,6 +8456,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -8397,6 +8487,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "dictaminador",
    "experiencia_minima": 2,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-18T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8427,6 +8518,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "dictaminador",
    "experiencia_minima": 5,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-04T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8457,6 +8549,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "dictaminador",
    "experiencia_minima": 2,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-01T10:30:00-06:00",
    "acreditacion_anterior_id": "d4fb7bbf-06ab-49f5-af5c-38480ba624b5"
   },
@@ -8487,6 +8580,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "dictaminador",
    "experiencia_minima": 5,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -8517,6 +8611,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "dictaminador",
    "experiencia_minima": 5,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -8547,6 +8642,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-25T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8577,6 +8673,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-25T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8607,6 +8704,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-25T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8637,6 +8735,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-25T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8667,6 +8766,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-25T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8697,6 +8797,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-25T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8727,6 +8828,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-25T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8757,6 +8859,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-25T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8787,6 +8890,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-25T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8817,6 +8921,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-25T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8847,6 +8952,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-25T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8877,6 +8983,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-01T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8907,6 +9014,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-01T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8937,6 +9045,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-01T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8967,6 +9076,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-01T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -8997,6 +9107,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-01T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -9027,6 +9138,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-01T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -9057,6 +9169,7 @@
    "factura_con_datos": false,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-10-16T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -9087,6 +9200,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-08T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -9117,6 +9231,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-08T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -9147,6 +9262,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9177,6 +9293,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9207,6 +9324,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9237,6 +9355,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9267,6 +9386,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": "validada_en_linea",
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9297,6 +9417,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": "con_observaciones",
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9327,6 +9448,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9357,6 +9479,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "dictaminador",
    "experiencia_minima": 5,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9387,6 +9510,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "dictaminador",
    "experiencia_minima": 5,
+   "estado_antes_cierre": "enviada",
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9417,6 +9541,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9447,6 +9572,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9477,6 +9603,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9507,6 +9634,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9537,6 +9665,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": "validada_en_linea",
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9567,6 +9696,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-10T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -9597,6 +9727,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-04T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -9627,6 +9758,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-04T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -9657,6 +9789,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-04T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -9687,6 +9820,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-04T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -9717,6 +9851,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": "inscrita",
    "lista_para_curso_en": "2026-11-04T10:30:00-06:00",
    "acreditacion_anterior_id": null
   },
@@ -9747,6 +9882,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9777,6 +9913,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9807,6 +9944,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": "enviada",
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9837,6 +9975,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9867,6 +10006,7 @@
    "factura_con_datos": false,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9897,6 +10037,7 @@
    "factura_con_datos": false,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9927,6 +10068,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": null,
    "acreditacion_anterior_id": null
   },
@@ -9957,6 +10099,7 @@
    "factura_con_datos": true,
    "tipo_acreditacion": "poda",
    "experiencia_minima": null,
+   "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-12-08T10:30:00-06:00",
    "acreditacion_anterior_id": null
   }

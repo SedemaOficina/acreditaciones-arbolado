@@ -1146,6 +1146,7 @@
               // (apd.solicitud_cambio; ajustes del equipo, 25/10/2026): la revisión que se acaba de agregar ya cuenta
               const cierra = rev.resultado === 'con_observaciones' && global.APD.correccionesUsadas(d, s) > global.APD.oportunidadesCorreccion(d);
               pon({ estado: cierra ? 'concluida_sin_atender' : RESULTADO[rev.resultado], estado_desde: en,
+                estado_antes_cierre: cierra || rev.resultado === 'rechazada' ? 'enviada' : null,
                 cita_en: rev.resultado === 'validada' && rd.cita_fecha ? citaEn(rd.cita_fecha, rd.cita_hora) : s.cita_en,
                 // La cuenta de inasistencias no se reinicia al volver a validar: la base cuenta todas (auditoría, A4)
                 inasistencias: s.inasistencias,
@@ -1191,7 +1192,13 @@
                · reprogramar { fecha, hora, motivo, perfil, por } (apd.solicitud_cambio y apd.solicitud_cita; decisión D2):
                  con la cita por atender y antes de su día, hasta reprogramaciones_cita veces, con motivo, en día hábil,
                  dentro del plazo y en un horario con lugar. La cita anterior queda «reprogramada» y no cuenta como
-                 inasistencia. */
+                 inasistencia.
+               · reabrir { motivo, origen, fecha, hora, perfil, por } (apd.solicitud_cambio; decisión D3): la Dirección o la
+                 administración, dentro del plazo, de vuelta al paso en que estaba; si regresa a la cita, con una nueva, y si
+                 se cerró por inasistencias, la última deja de contar.
+               · corregir_calificacion { calificacion, motivo, perfil, por } (apd.examen_correccion; P07): antes de emitir,
+                 dentro del plazo desde la captura; el resultado se recalcula.
+               · desbloquear { motivo, perfil, por } (apd.solicitante_cambio; decisión D4): la Dirección o la administración. */
           function aplicaExcepcion(x) {
             if (x.tipo === 'cancelar_solicitud') {
               const motivo = String(x.motivo || '').trim();
@@ -1201,7 +1208,7 @@
               const en = fecha(x.en);
               d.cita = d.cita.map((c) => (c.solicitud_id === id && ['pendiente', 'en_pausa'].includes(c.resultado) ? Object.assign({}, c, { resultado: 'cancelada', observacion: `Solicitud cancelada: ${motivo}`, atendida_en: en }) : c));
               d.inscripcion = d.inscripcion.map((i) => (i.solicitud_id === id && i.activa ? Object.assign({}, i, { activa: false, baja_en: en, motivo_baja: `Solicitud cancelada: ${motivo}` }) : i));
-              pon({ estado: 'cancelada', estado_desde: en, motivo_cierre: motivo, cotejo_pausa: null, cancelada_por: x.quien === 'persona' ? 'persona' : 'personal', cancelada_real: x.en });
+              pon({ estado: 'cancelada', estado_desde: en, estado_antes_cierre: s.estado, motivo_cierre: motivo, cotejo_pausa: null, cancelada_por: x.quien === 'persona' ? 'persona' : 'personal', cancelada_real: x.en });
             } else if (x.tipo === 'reprogramar') {
               const motivo = String(x.motivo || '').trim();
               if (s.estado !== 'validada_en_linea' || motivo.length < 10 || !x.fecha || !x.hora) return;
@@ -1218,6 +1225,50 @@
               d.cita[abierta] = Object.assign({}, d.cita[abierta], { resultado: 'reprogramada', observacion: `Reprogramada: ${motivo}`, atendida_por: x.por || '', atendida_en: fecha(x.en) });
               pon({ cita_anterior: anterior, cita_motivo: 'reprogramada', cita_en: nueva, reprogramada_motivo: motivo });
               d.cita.push({ solicitud_id: id, programada_en: nueva, resultado: 'pendiente', observacion: '', creada_en: fecha(x.en), de_prueba: true });
+            } else if (x.tipo === 'reabrir') {
+              const motivo = String(x.motivo || '').trim();
+              const destino = global.APD.destinoReapertura(s);
+              if (!destino || !global.APD.reabre(d, x.perfil) || motivo.length < 10) return;
+              if (hoy > global.APD.limiteReabrir(d, s.estado_desde)) return;
+              const otra = d.solicitud.some((o) => o.id !== id && o.solicitante_id === s.solicitante_id && o.tipo_acreditacion === s.tipo_acreditacion
+                && !global.APD.FINALES.includes(o.estado) && o.estado !== 'aprobada');
+              if (otra) return;
+              const en = fecha(x.en);
+              const cambios = { estado: destino, estado_desde: en, motivo_cierre: null, estado_antes_cierre: null, reabierta_motivo: motivo, cotejo_bloqueado: false };
+              if (destino === 'validada_en_linea') {
+                const plazo = global.APD.plazoCita(d);
+                if (!x.fecha || !x.hora || !global.APD.esHabil(x.fecha) || x.fecha < plazo.desde || x.fecha > plazo.hasta) return;
+                const nueva = citaEn(x.fecha, x.hora);
+                if (d.cita.filter((c) => ['pendiente', 'en_pausa'].includes(c.resultado) && t.ms(c.programada_en) === t.ms(nueva)).length >= (global.APD.parametro(d, 'citas_por_horario') || 2)) return;
+                // La última inasistencia deja de contar (apd.reabrir_aplicar)
+                if (s.estado === 'concluida_sin_atender') {
+                  const ult = d.cita.map((c, k) => [c, k]).filter(([c]) => c.solicitud_id === id && c.resultado === 'no_se_presento' && !c.anulada)
+                    .sort(([a], [b]) => t.ms(b.programada_en) - t.ms(a.programada_en))[0];
+                  if (ult) { d.cita[ult[1]] = Object.assign({}, ult[0], { anulada: true }); cambios.inasistencias = Math.max(0, (s.inasistencias || 1) - 1); }
+                }
+                Object.assign(cambios, { cita_en: nueva, cita_anterior: null, cita_motivo: null });
+                d.cita.push({ solicitud_id: id, programada_en: nueva, resultado: 'pendiente', observacion: '', creada_en: en, de_prueba: true });
+              }
+              if (s.estado === 'sin_derecho_examen') {
+                d.inscripcion = d.inscripcion.map((i) => (i.solicitud_id === id && i.activa ? Object.assign({}, i, { activa: false, baja_en: en, motivo_baja: `Solicitud reabierta: ${motivo}` }) : i));
+              }
+              pon(cambios);
+            } else if (x.tipo === 'corregir_calificacion') {
+              const motivo = String(x.motivo || '').trim();
+              const cal = Number(x.calificacion);
+              if (!['aprobada', 'no_acreditada'].includes(s.estado) || !global.APD.reabre(d, x.perfil) || motivo.length < 10 || !(cal >= 0 && cal <= 10)) return;
+              const ins = d.inscripcion.find((i) => i.solicitud_id === id && i.activa);
+              const ei = ins ? d.examen.findIndex((e) => e.inscripcion_id === ins.id) : -1;
+              if (ei < 0 || hoy > global.APD.limiteReabrir(d, d.examen[ei].capturado_en)) return;
+              const g = d.grupo.find((y) => y.id === ins.grupo_id) || {};
+              const anterior = d.examen[ei].calificacion;
+              d.examen[ei] = Object.assign({}, d.examen[ei], { calificacion: cal, corregida_de: anterior, corregida_motivo: motivo });
+              const estado = cal >= Number(g.calificacion_minima) ? 'aprobada' : 'no_acreditada';
+              if (estado !== s.estado) pon({ estado, estado_desde: fecha(x.en), estado_antes_cierre: estado === 'no_acreditada' ? 'inscrita' : null });
+            } else if (x.tipo === 'desbloquear') {
+              const p = d.solicitante[persona(s.solicitante_id)];
+              if (!p || p.bloqueo_motivo !== 'identidad' || !global.APD.reabre(d, x.perfil) || String(x.motivo || '').trim().length < 10) return;
+              cambiaPersona(s.solicitante_id, { estado: 'activa', bloqueo_motivo: null, desbloqueo_motivo: String(x.motivo).trim() });
             }
           }
           function abreCita(en) {
@@ -1308,13 +1359,15 @@
                 break;
               case 'cerrar':
                 // El mismo motivo que escribe la base (03-apd-reglas.sql): «Mis trámites» lo distingue por él (alta 5)
-                pon({ estado: 'concluida_sin_atender', estado_desde: en, inasistencias: (s.inasistencias || 0) + 1,
+                pon({ estado: 'concluida_sin_atender', estado_desde: en, estado_antes_cierre: 'validada_en_linea', inasistencias: (s.inasistencias || 0) + 1,
                   motivo_cierre: `No se presentó a su cita de cotejo documental ${(s.inasistencias || 0) + 1} veces.` });
                 break;
               case 'no_es_la_persona':
-                // No se atiende la cita; se avisa a la Dirección y la cuenta queda bloqueada hasta aclararlo
+                // No se atiende la cita; la solicitud se da por concluida (art. 36; auditoría C8, D4) y la cuenta queda
+                // bloqueada hasta que la Dirección la desbloquee con motivo
                 cambiaPersona(s.solicitante_id, { estado: 'bloqueada', bloqueo_motivo: 'identidad' });
-                pon({ cotejo_bloqueado: true });
+                pon({ cotejo_bloqueado: true, estado: 'concluida_sin_atender', estado_desde: en, estado_antes_cierre: 'validada_en_linea',
+                  motivo_cierre: global.APD.MOTIVO_NO_ES_LA_PERSONA });
                 break;
               default:
                 break;

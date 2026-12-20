@@ -1,0 +1,70 @@
+{
+  "formulario": "solicitud-reabrir.html",
+  "generado": "2026-12-20T06:44:49.982Z",
+  "campos": {
+    "origen": {
+      "etiqueta": "Origen",
+      "tipo": "opcion",
+      "requerido": true,
+      "sensible": false,
+      "uso": "Dónde se pidió o si fue un error del personal (apd.correccion.pedida_en).",
+      "atributos": {},
+      "opciones": [
+        "error_personal",
+        "soporte",
+        "cita"
+      ],
+      "autocomplete": "off"
+    },
+    "nueva_fecha": {
+      "etiqueta": "Fecha de la cita nueva",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "fecha-dma",
+      "sensible": false,
+      "uso": "Fijar el día de la cita nueva de cotejo al reabrir (apd.solicitud.cita_en).",
+      "atributos": {
+        "maxlength": "14"
+      },
+      "autocomplete": "off"
+    },
+    "nueva_hora": {
+      "etiqueta": "Hora",
+      "tipo": "opcion",
+      "requerido": true,
+      "formato": "hora",
+      "sensible": false,
+      "uso": "Fijar la hora de la cita nueva de cotejo al reabrir (apd.solicitud.cita_en).",
+      "atributos": {},
+      "opciones": [
+        "09:30",
+        "10:00",
+        "10:30",
+        "11:00",
+        "11:30",
+        "12:00",
+        "12:30",
+        "13:00",
+        "13:30",
+        "14:00",
+        "14:30"
+      ],
+      "autocomplete": "off"
+    },
+    "motivo": {
+      "etiqueta": "Motivo",
+      "tipo": "textarea",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Registrar por qué se reabre; queda en «Corregir un dato» (apd.correccion) y la persona lo lee en «Mis trámites».",
+      "atributos": {
+        "minlength": "10",
+        "maxlength": "300"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

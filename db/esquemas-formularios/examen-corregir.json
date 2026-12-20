@@ -1,0 +1,50 @@
+{
+  "formulario": "examen-corregir.html",
+  "generado": "2026-12-20T06:44:50.027Z",
+  "campos": {
+    "calificacion": {
+      "etiqueta": "Calificación correcta",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "numero",
+      "sensible": false,
+      "uso": "La calificación correcta del examen (apd.examen.calificacion).",
+      "atributos": {
+        "min": "0",
+        "max": "10",
+        "step": "0.1",
+        "maxlength": "4"
+      },
+      "autocomplete": "off"
+    },
+    "origen": {
+      "etiqueta": "Origen",
+      "tipo": "opcion",
+      "requerido": true,
+      "sensible": false,
+      "uso": "Dónde se pidió o si fue un error del personal (apd.correccion.pedida_en).",
+      "atributos": {},
+      "opciones": [
+        "error_personal",
+        "soporte",
+        "cita"
+      ],
+      "autocomplete": "off"
+    },
+    "motivo": {
+      "etiqueta": "Motivo",
+      "tipo": "textarea",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Registrar por qué se corrige; queda en «Corregir un dato» (apd.correccion).",
+      "atributos": {
+        "minlength": "10",
+        "maxlength": "300"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}
