@@ -983,8 +983,9 @@
   /* Sin franja arriba mientras se ven los pasos (pedido de Liber del 19/12/2026, «Revisar una solicitud» y «Cita de
      cotejo»): desde 1280 px, con la barra de pasos a la vista, la solicitud (tipo, folio y vuelta o cita), la etiqueta de
      la última oportunidad y «Datos de la persona» pasan a la columna de los pasos, debajo de la persona, y la franja no se
-     muestra (app/apd.css). El estado no se lleva: mientras se revisa siempre dice lo mismo; al registrar, la barra se
-     oculta, todo regresa a la franja y ella muestra el estado nuevo. */
+     muestra (app/apd.css). El estado no se lleva: mientras se revisa siempre dice lo mismo. Al registrar, la barra se
+     oculta y todo regresa a la franja, pero desde 1280 px la franja ya no se muestra (reporte de Liber del 20/12/2026): la
+     tarjeta del resultado dice cómo quedó y trae el regreso (app/apd.css). */
   function franjaEnColumna(lado, nodos) {
     const barra = document.querySelector('[data-con-formulario]');
     if (!lado || !barra) return;
