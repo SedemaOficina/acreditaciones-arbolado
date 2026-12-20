@@ -11005,7 +11005,11 @@ async function catalogosPantalla(navegador) {
       const empresas = await page.locator('[data-catalogo="organizacion"] li[data-id]').count();
       comprueba(empresas === datos.organizacion.filter((o) => o.tipo === 'privada').length && await page.locator('[data-catalogo="carrera"] li[data-id]').count() === datos.carrera.length,
         t('lista las empresas (tipo privada) y todas las carreras'));
-      comprueba(/12 solicitudes/.test(await carrera('Arquitectura de Paisaje').innerText()) && /Sin clasificar/.test(await carrera('Arquitectura de Paisaje').innerText()),
+      // Cuántas solicitudes tiene cada carrera, contadas en los datos (cambian al agregar casos a ficticios.mjs)
+      const solicitudesDe = (nombre) => { const k = datos.carrera.find((x) => x.nombre === nombre); return datos.solicitud.filter((x) => x.carrera_id === k.id).length; };
+      const nPaisaje = solicitudesDe('Arquitectura de Paisaje');
+      const nBiologia = solicitudesDe('Biología');
+      comprueba(new RegExp(`\\b${nPaisaje} solicitudes`).test(await carrera('Arquitectura de Paisaje').innerText()) && /Sin clasificar/.test(await carrera('Arquitectura de Paisaje').innerText()),
         t('cada carrera dice cuántas solicitudes la tienen y si falta clasificarla'));
       await sinDesborde(page, t('sin desborde'));
       // Buscar sin acentos
@@ -11036,7 +11040,7 @@ async function catalogosPantalla(navegador) {
       await page.click('[data-editor-boton]');
       await page.waitForFunction(() => /quedó junto con «Biología»/.test((document.querySelector('[data-resultado]') || {}).innerText || ''), null, { timeout: 8000 }).catch(() => null);
       comprueba(/quedó junto con «Biología»/.test(await page.locator('[data-resultado]').innerText()) && await carrera('Arquitectura de Paisaje').count() === 0
-        && /14 solicitudes/.test(await carrera('Biología').innerText()), t('juntar la quita de la lista y suma sus solicitudes a la que queda'));
+        && new RegExp(`\\b${nPaisaje + nBiologia} solicitudes`).test(await carrera('Biología').innerText()), t('juntar la quita de la lista y suma sus solicitudes a la que queda'));
       // Ocultar y la solicitud
       await carrera('Agronomía').getByRole('button', { name: /Ocultar de la lista/ }).click();
       await page.fill('#motivo', 'Prueba de ocultar.');
