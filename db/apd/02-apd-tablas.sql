@@ -896,7 +896,7 @@ CREATE TABLE apd.correccion (
   CONSTRAINT correccion_solicitante_fk FOREIGN KEY (solicitante_id) REFERENCES apd.solicitante (id),
   CONSTRAINT correccion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id),
   CONSTRAINT correccion_dato_fk FOREIGN KEY (dato) REFERENCES apd.dato_corregible (clave),
-  CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte', 'error_personal')),
+  CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte', 'error_personal', 'recalculo')),
   CONSTRAINT correccion_motivo_ck CHECK (length(trim(motivo)) >= 10)
 );
 CREATE INDEX correccion_persona ON apd.correccion (solicitante_id, corregida_en);
@@ -909,7 +909,7 @@ COMMENT ON COLUMN apd.correccion.dato IS 'Dato corregido (apd.dato_corregible)';
 COMMENT ON COLUMN apd.correccion.valor_anterior IS 'Valor antes de corregir';
 COMMENT ON COLUMN apd.correccion.valor_nuevo IS 'Valor corregido';
 COMMENT ON COLUMN apd.correccion.motivo IS 'Por qué se corrigió (al menos 10 caracteres)';
-COMMENT ON COLUMN apd.correccion.pedida_en IS 'Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir o calificación; auditoría C8, D3)';
+COMMENT ON COLUMN apd.correccion.pedida_en IS 'Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir; auditoría C8, D3); recalculo cuando el examen en línea recalcula una calificación con la clave corregida (decisión de Liber del 20/12/2026: nadie la escribe a mano)';
 COMMENT ON COLUMN apd.correccion.corregida_por IS 'Cuenta del personal que corrigió; la pone la base';
 COMMENT ON COLUMN apd.correccion.perfil IS 'Perfil con el que corrigió; lo pone la base';
 COMMENT ON COLUMN apd.correccion.corregida_en IS 'Cuándo se corrigió; lo pone la base';

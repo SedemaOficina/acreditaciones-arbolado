@@ -211,40 +211,6 @@
       </div>
     </form>
   </dialog>
-  <!-- Corregir la calificación (P07; auditoría C8, decisión D3): la Dirección o la administración, antes de emitir la
-       acreditación y dentro del plazo desde la captura. El resultado se recalcula. -->
-  <dialog class="dialogo" id="dlg-calificacion" aria-labelledby="t-calificacion">
-    <form id="calificacion" data-formkit="manual" action="#" method="post">
-      <h2 class="titulo-bloque dialogo-titulo" id="t-calificacion" data-calificacion-titulo>Corregir la calificación</h2>
-      <p class="ayuda ayuda-bloque" data-calificacion-ayuda></p>
-      <div class="campo" data-campo="calificacion" data-requerido data-formato="numero" data-uso="La calificación correcta del examen (apd.examen.calificacion).">
-        <label class="etiqueta" for="calificacion-nueva">Calificación correcta</label>
-        <p class="ayuda" id="ay-calificacion-nueva">De 0 a 10, con un decimal.</p>
-        <!-- autocomplete off: dato del examen. -->
-        <input class="control control-corto" id="calificacion-nueva" name="calificacion" type="text" inputmode="decimal" min="0" max="10" step="0.1" maxlength="4" autocomplete="off" aria-describedby="ay-calificacion-nueva">
-      </div>
-      <fieldset class="grupo" data-campo="origen" data-requerido data-uso="Dónde se pidió o si fue un error del personal (apd.correccion.pedida_en).">
-        <legend class="etiqueta">Origen</legend>
-        <!-- autocomplete off: decisión del personal en el momento. -->
-        <div class="opciones-lista">
-          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="origen" autocomplete="off" value="error_personal"><span><span class="opcion-nombre">Error del personal</span></span></label>
-          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="origen" autocomplete="off" value="soporte"><span><span class="opcion-nombre">La persona lo pidió por soporte</span></span></label>
-          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="origen" autocomplete="off" value="cita"><span><span class="opcion-nombre">La persona lo pidió en el Vivero</span></span></label>
-        </div>
-      </fieldset>
-      <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué se corrige; queda en «Corregir un dato» (apd.correccion).">
-        <label class="etiqueta" for="motivo-calificacion">Motivo</label>
-        <p class="ayuda" id="ay-motivo-calificacion">Al menos 10 caracteres. Queda en el historial.</p>
-        <!-- autocomplete off: texto del personal. -->
-        <textarea class="control" id="motivo-calificacion" name="motivo" rows="3" minlength="10" maxlength="300" autocomplete="off" aria-describedby="ay-motivo-calificacion"></textarea>
-      </div>
-      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
-      <div class="acciones dialogo-acciones">
-        <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
-        <button type="submit" class="btn btn-primario" data-accion="enviar">Corregir la calificación</button>
-      </div>
-    </form>
-  </dialog>
   <!-- Desbloquear la cuenta (auditoría C8, decisión D4): la Dirección o la administración, con motivo, una vez aclarada la
        identidad. La solicitud concluida no se reabre: la persona inicia otra. -->
   <dialog class="dialogo" id="dlg-desbloquear" aria-labelledby="t-desbloquear">

@@ -83,7 +83,7 @@ for (const [archivo, id, nombre] of [['grupos.html', 'armar', 'grupo-crear'], ['
   // Excepciones del trámite (auditoría C8, 20/12/2026): cancelar la solicitud, la persona y el personal. La base revisa
   // además a quién pertenece, hasta cuándo cancela la persona y el estado (apd.solicitud_cambio).
   ['tramites.html', 'cancelar-solicitud', 'solicitud-cancelar'], ['ventanilla.html', 'cancelar-personal', 'solicitud-cancelar-personal'], ['ventanilla.html', 'reprogramar', 'cita-reprogramar'],
-  ['ventanilla.html', 'reabrir', 'solicitud-reabrir'], ['ventanilla.html', 'calificacion', 'examen-corregir'], ['ventanilla.html', 'desbloquear', 'cuenta-desbloquear'],
+  ['ventanilla.html', 'reabrir', 'solicitud-reabrir'], ['ventanilla.html', 'desbloquear', 'cuenta-desbloquear'],
   ['cotejo.html', 'bloquear', 'cita-bloquear']]) {
   const m = readFileSync(join(raiz, 'sitio', archivo), 'utf8').match(new RegExp(`<form id="${id}"[\\s\\S]*?</form>`));
   const html = join(temporal, `${nombre}.html`);

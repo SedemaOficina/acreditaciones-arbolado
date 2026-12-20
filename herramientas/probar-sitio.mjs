@@ -8253,18 +8253,11 @@ async function excepcionesC8(navegador) {
       await page.click('#reabrir [data-accion="enviar"]');
       await page.waitForSelector('[data-excepcion-hecha]');
       comprueba(/Cita nueva: .*18 de diciembre/.test(await page.textContent('[data-excepcion-hecha]')), t('reabierta con su cita nueva'));
-      // Corregir la calificación (P07)
+      // La calificación no se escribe a mano (decisión de Liber del 20/12/2026): sin botón ni campo; se explica el recálculo
       await page.goto(BASE + `ventanilla.html?perfil=directivo&persona=${noAcreditada.solicitante_id}`);
-      await page.waitForSelector(`[data-corregir-calificacion="${noAcreditada.folio}"]`);
-      await page.click(`[data-corregir-calificacion="${noAcreditada.folio}"]`);
-      await page.waitForSelector('#dlg-calificacion[open]');
-      await page.fill('#calificacion-nueva', '8.5');
-      await page.check('#calificacion input[name="origen"][value="error_personal"]', { force: true });
-      await page.fill('#motivo-calificacion', 'Se capturó 6.5 en lugar de 8.5 del examen calificado.');
-      await conAxe('diálogo de calificación');
-      await page.click('#calificacion [data-accion="enviar"]');
-      await page.waitForSelector('[data-excepcion-hecha]');
-      comprueba(/De 6.5 a 8.5: aprobó/.test(await page.textContent('[data-excepcion-hecha]')), t('la calificación corregida cambia el resultado a aprobada'));
+      await page.waitForSelector(`[data-calificacion-recalculo="${noAcreditada.folio}"]`);
+      comprueba(!(await page.$('[data-corregir-calificacion]')) && !(await page.$('#dlg-calificacion')) && /recalcula con las respuestas guardadas/.test(await page.textContent(`[data-calificacion-recalculo="${noAcreditada.folio}"]`)),
+        t('la calificación no se escribe: no hay botón ni campo, y se explica que el examen en línea la recalcula'));
       // El perfil de capacitación no cancela
       await page.goto(BASE + `ventanilla.html?perfil=capacitacion&persona=${trasCotejo.solicitante_id}`);
       await page.waitForTimeout(1000);
