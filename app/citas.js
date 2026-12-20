@@ -114,6 +114,8 @@
     ['sin_pago', '1 sin pago', (k) => `${k} sin pago`],
     ['pausa_vencida', '1 pausa vencida', (k) => `${k} pausas vencidas`],
     ['no_es_la_persona', '1 no era la persona', (k) => `${k} no eran la persona`],
+    // La reprogramada antes de su día (auditoría C8, D2) no cuenta como inasistencia: va aparte
+    ['reprogramada', '1 reprogramada', (k) => `${k} reprogramadas`],
     ['cancelada', '1 cancelada', (k) => `${k} canceladas`],
     ['pendiente', '1 por atender', (k) => `${k} por atender`],
     // Una cita en pausa espera el documento de la persona: no se cuenta «por atender» (auditoría 2026-10-20, C4-08)
