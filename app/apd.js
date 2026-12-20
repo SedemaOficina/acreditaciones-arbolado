@@ -1224,7 +1224,7 @@
   global.APD = {
     fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
-    pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre, diasReabrir,
+    pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre,
     cursoLargo, MESES, ultimoDia, nombreGrupo, grupoTitulo,
     cargar, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
