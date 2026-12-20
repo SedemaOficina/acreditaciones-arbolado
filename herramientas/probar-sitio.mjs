@@ -1158,9 +1158,10 @@ async function recorridoGuardado(navegador) {
   comprueba(!(await page.evaluate(() => document.querySelector('[data-visor]').open)) && await page.evaluate(() => document.querySelector('[data-hecho]:not(.pasos-btn)').getBoundingClientRect().top < window.innerHeight),
     t('al registrar, el visor se cierra y la confirmación queda a la vista'));
   await page.goto(BASE + 'revision.html');
-  await page.waitForSelector('[data-revisadas]:not([hidden])');
-  comprueba(await page.locator(`[data-filas] tr[data-folio="${folio}"]`).count() === 0 && (await page.textContent('[data-revisadas-lista]')).includes(folio),
-    t('la revisada sale de la bandeja y aparece en «Revisadas en esta prueba»'));
+  await page.waitForSelector('[data-filas] tr');
+  // «Revisadas en esta prueba» se quitó (Liber, 19/12/2026): lo revisado sólo sale de la bandeja
+  comprueba(await page.locator(`[data-filas] tr[data-folio="${folio}"]`).count() === 0 && !(await page.$('[data-revisadas]')) && !/Revisadas en esta prueba/.test(await page.textContent('main')),
+    t('la revisada sale de la bandeja, que ya no lista «Revisadas en esta prueba»'));
   // 6 · La persona ve sus observaciones en «Mis trámites»
   await page.goto(BASE + 'tramites.html');
   await page.waitForSelector('[data-solicitudes] .ficha');
@@ -1627,7 +1628,7 @@ async function personal(navegador, ancho, alto, sufijo) {
 
   // La bandeja ya no muestra lo revisado en la prueba
   await page.goto(BASE + 'revision.html');
-  await page.waitForSelector('[data-revisadas]:not([hidden])');
+  await page.waitForSelector('[data-filas] tr');
   comprueba(!(await visibles()).includes(porClasificar.folio), t('lo revisado sale de la bandeja en esta pestaña'));
 
   // La persona ve el rechazo con su motivo
@@ -3554,10 +3555,10 @@ async function romperDos(navegador) {
     await observa(mb);
     const m1 = await registraRev(mb);
     const bandeja = await pagina('revision.html');
-    await bandeja.waitForSelector('[data-revisadas]:not([hidden])');
-    const revisadas = await bandeja.textContent('[data-revisadas]');
-    comprueba(!m1.hecho && /Ya se registró otra revisión/.test(m1.aviso) && /Validada/.test(revisadas) && !/Con observaciones ·/.test(revisadas),
-      t(`F2 M1: la pestaña cuya revisión no se aplica lo dice y la bandeja enseña la que sí se aplicó («${m1.aviso.slice(0, 70)}»)`));
+    // La que se aplicó es la validación, no lo último que se guardó (antes se veía en «Revisadas en esta prueba», quitada el 19/12/2026)
+    const aplicada = await bandeja.evaluate(() => APD.cargar().then((d) => Object.values(APD_PERSONAL.revisiones(d)).map((r) => r.resultado)));
+    comprueba(!m1.hecho && /Ya se registró otra revisión/.test(m1.aviso) && aplicada.includes('validada') && !aplicada.includes('con_observaciones'),
+      t(`F2 M1: la pestaña cuya revisión no se aplica lo dice y queda aplicada la validación («${m1.aviso.slice(0, 70)}»)`));
   });
 
   /* ── F2 A3, A4 y A5 · cotejo en dos pestañas ── */
@@ -4013,13 +4014,13 @@ async function romperTres(navegador) {
   // La bandeja nunca muestra a la vez el error y la lista
   await parte('A6 bandeja', [], async ({ pagina }) => {
     const pg = await pagina();
-    // Una revisión aplicada sin forma: la bandeja ya pintó la lista cuando falla al listar «Revisadas en esta prueba»
-    await pg.route('**/app/personal.js*', async (r) => { const res = await r.fetch(); const js = (await res.text()).replace('function revisiones(datos) {', 'function revisiones(datos) { if (window.__rompe) return { "APD-S-2026-00000": null }; '); await r.fulfill({ response: res, body: js }); });
+    // La bandeja ya pintó la lista cuando falla al contar las citas del día (los indicadores van después de las filas)
+    await pg.route('**/app/personal.js*', async (r) => { const res = await r.fetch(); const js = (await res.text()).replace('function citas(datos) {', 'function citas(datos) { if (window.__rompe) throw new Error("rota"); '); await r.fulfill({ response: res, body: js }); });
     await pg.addInitScript(() => { window.__rompe = true; });
     await pg.goto(BASE + 'revision.html');
     await pg.waitForFunction(() => /No se pudieron cargar/.test(document.querySelector('[data-cuenta]').textContent), null, { timeout: 6000 }).catch(() => null);
     const filas = await pg.locator('[data-filas] tr').count();
-    comprueba(/No se pudieron cargar/.test(await pg.textContent('[data-cuenta]')) && filas === 0 && await pg.isHidden('[data-revisadas]'),
+    comprueba(/No se pudieron cargar/.test(await pg.textContent('[data-cuenta]')) && filas === 0,
       t(`A6: si la bandeja no se puede cargar, dice el error sin la lista (${filas} filas)`));
   });
 
