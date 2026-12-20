@@ -4,6 +4,8 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.125 | 19/12/26, 11:05 p.m. | Une #92: «Corregir un dato», registro común en la base (bloque 171) |
+| 0.124 | 19/12/26, 10:24 p.m. | Une #91: bandeja sin «Revisadas en esta prueba» (bloque 170) |
 | 0.123 | 19/12/26, 9:42 p.m. | Une #89: cupo por horario en las citas de cotejo documental (bloque 169) |
 | 0.122 | 19/12/26, 8:35 p.m. | Une #88: menú lateral por encima de lo fijo de la página (bloque 168) |
 | 0.121 | 19/12/26, 7:41 p.m. | Merge pull request #87: avisos de la cita a todo lo ancho |

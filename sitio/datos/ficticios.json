@@ -7632,6 +7632,16 @@
   {
    "tema": "sistema",
    "tipo": "lista",
+   "clave": "perfiles_corrigen_datos",
+   "nivel": "C",
+   "valor": "revision_cotejo,administracion",
+   "nombre": "Perfiles que corrigen un dato a petición de la persona",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que corrigen un dato a petición de la persona («Corregir un dato»), separados por coma: revisión y cotejo documental, que la atiende en la cita, y la administración (decisión D1 de Liber del 20/12/2026).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "sistema",
+   "tipo": "lista",
    "clave": "perfiles_grupos_solo_lectura",
    "nivel": "C",
    "valor": "directivo",

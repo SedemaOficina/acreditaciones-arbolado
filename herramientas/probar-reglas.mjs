@@ -152,6 +152,8 @@ const ACTIVA = `(SELECT id FROM apd.solicitante WHERE estado = 'activa' ORDER BY
 const COMO = (tipo, usuario = 'prueba.automatica') => `SELECT set_config('apd.usuario', '${usuario}', true), set_config('apd.usuario_tipo', '${tipo}', true);`;
 // ── Cancelación (P120) y reposición (P140), sesión de trabajo del 23/10/2026 ──
 // Perfil del personal en el acceso del SIA (P27), como lo declara el backend
+// «Corregir un dato» (D1-D3, 20/12/2026): perfil, motivo y dónde lo pidió la persona
+const CORRIGE = (perfil, pedida) => `SELECT set_config('apd.perfil', '${perfil}', true), set_config('apd.motivo', 'Error de captura comprobado con la identificación', true), set_config('apd.pedida_en', '${pedida}', true);`;
 const PERFIL = (perfil) => `SELECT set_config('apd.perfil', '${perfil}', true);`;
 /* Cambia un parámetro como lo haría la pantalla «Configuración» (decisiones del 13/12/2026): la administración, con motivo
    y, en los del nivel B, con el fundamento; después deja el contexto como estaba (sin perfil) */
@@ -300,6 +302,7 @@ const casos = [
      VALUES ('00000000-0000-4000-a000-000000000021', 'XAXX991231HNEXXX09', '  maría   josé ', 'peña', 'güemes', 'Caso@Ejemplo.local', '0000000099', 'x');
      DO $$ BEGIN ASSERT (SELECT (nombre, primer_apellido, segundo_apellido, correo) = ('MARÍA JOSÉ', 'PEÑA', 'GÜEMES', 'caso@ejemplo.local')
                           FROM apd.solicitante WHERE id = '00000000-0000-4000-a000-000000000021'); END $$;
+     ${CORRIGE('revision_cotejo', 'soporte')}
      UPDATE apd.solicitante SET segundo_apellido = '' WHERE id = '00000000-0000-4000-a000-000000000021';
      DO $$ BEGIN ASSERT (SELECT segundo_apellido IS NULL FROM apd.solicitante WHERE id = '00000000-0000-4000-a000-000000000021'); END $$;`],
   ['Cada archivo se guarda como TIPO DE DOCUMENTO_NOMBRE COMPLETO, sin acentos y con Ñ', 'ok', null, `
@@ -783,10 +786,43 @@ const casos = [
   ['La persona no corrige su propia CURP', { codigo: 'curp_sin_motivo' }, null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.solicitante SET curp = 'XAXX991230HNEXXX08' WHERE id = ${PERSONA_VIGENTE};`],
-  ['La Secretaría corrige una CURP con motivo, y queda en la bitácora', 'ok', null, `
-     SELECT set_config('apd.motivo', 'Error de captura comprobado con la identificación', true);
+  ['La Secretaría corrige una CURP con motivo, y queda en la bitácora y en el registro de correcciones', 'ok', null, `
+     ${CORRIGE('revision_cotejo', 'cita')}
      UPDATE apd.solicitante SET curp = 'XAXX991230HNEXXX08' WHERE id = ${PERSONA_VIGENTE};
-     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'correccion_curp' AND detalle LIKE '%Error de captura%'); END $$;`],
+     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'correccion_curp' AND detalle LIKE '%Error de captura%');
+     ASSERT (SELECT count(*) FROM apd.correccion WHERE dato = 'curp' AND valor_nuevo = 'XAXX991230HNEXXX08' AND pedida_en = 'cita'
+               AND corregida_por = 'prueba.automatica' AND perfil = 'revision_cotejo' AND solicitante_id = ${PERSONA_VIGENTE}) = 1; END $$;`],
+  // «Corregir un dato» (D1-D3 de Liber, 20/12/2026): el nombre ya no se cambia sin control ni rastro
+  ['La persona no corrige su propio nombre: lo pide a la Secretaría', { codigo: 'dato_de_la_secretaria' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (${PERSONA_VIGENTE})::text, true);
+     UPDATE apd.solicitante SET primer_apellido = 'OTRO' WHERE id = ${PERSONA_VIGENTE};`],
+  ['La Secretaría corrige un nombre sin motivo: no se puede', { codigo: 'correccion_sin_motivo' }, null, `
+     SELECT set_config('apd.perfil', 'revision_cotejo', true), set_config('apd.pedida_en', 'soporte', true);
+     UPDATE apd.solicitante SET primer_apellido = 'OTRO' WHERE id = ${PERSONA_VIGENTE};`],
+  ['La Secretaría corrige un nombre sin decir dónde lo pidió la persona: no se puede', { codigo: 'correccion_sin_origen' }, null, `
+     SELECT set_config('apd.perfil', 'revision_cotejo', true), set_config('apd.motivo', 'Error de captura en el apellido', true);
+     UPDATE apd.solicitante SET primer_apellido = 'OTRO' WHERE id = ${PERSONA_VIGENTE};`],
+  ['Un perfil que no está en perfiles_corrigen_datos no corrige nombres', { codigo: 'correccion_sin_permiso' }, null, `
+     ${CORRIGE('facturacion', 'soporte')}
+     UPDATE apd.solicitante SET primer_apellido = 'OTRO' WHERE id = ${PERSONA_VIGENTE};`],
+  ['La Secretaría corrige un nombre con motivo: queda antes y después, en mayúsculas', 'ok', null, `
+     ${CORRIGE('administracion', 'soporte')}
+     UPDATE apd.solicitante SET primer_apellido = 'gonzález' WHERE id = ${PERSONA_VIGENTE};
+     DO $$ BEGIN ASSERT (SELECT valor_nuevo LIKE '%GONZÁLEZ%' AND valor_anterior <> valor_nuevo AND pedida_en = 'soporte'
+                           FROM apd.correccion WHERE dato = 'nombre' AND solicitante_id = ${PERSONA_VIGENTE});
+     ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'correccion_nombre' AND entidad_id = (${PERSONA_VIGENTE})::text); END $$;`],
+  ['Cambiar el correo o el teléfono no es una corrección: no pide motivo ni deja renglón', 'ok', null, `
+     UPDATE apd.solicitante SET telefono = '5512345678' WHERE id = ${PERSONA_VIGENTE};
+     DO $$ BEGIN ASSERT NOT EXISTS (SELECT 1 FROM apd.correccion); END $$;`],
+  ['La cuenta del servicio no escribe correcciones a mano ni llama la función', { sqlstate: '42501' }, null, `
+     INSERT INTO apd.correccion (solicitante_id, dato, motivo, pedida_en, corregida_por)
+     VALUES (${PERSONA_VIGENTE}, 'nombre', 'Prueba de escritura directa', 'cita', 'x');`],
+  ['La función de correcciones no se llama directo, sólo desde una regla', { codigo: 'bitacora_directa' }, null, `
+     SELECT apd.anotar_correccion(${PERSONA_VIGENTE}, NULL, 'nombre', 'a', 'b');`],
+  ['Un dato del catálogo que todavía no está activo no se corrige', { codigo: 'dato_no_corregible' }, null, `
+     ${CORRIGE('revision_cotejo', 'cita')}
+     UPDATE apd.dato_corregible SET activo = false WHERE clave = 'nombre';
+     UPDATE apd.solicitante SET primer_apellido = 'OTRO' WHERE id = ${PERSONA_VIGENTE};`, 'postgres'],
   // Adscripción en cada solicitud (decisión 2026-12-11): ya no es dato de la cuenta
   ['La institución es del tipo de adscripción elegido', { codigo: 'adscripcion_no_coincide' }, null, `
      UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'cfe') WHERE id = ${BORRADOR};`],
@@ -1248,8 +1284,9 @@ const casos = [
   ['Toda función del esquema que corre con los permisos de quien instala tiene search_path fijo', 'ok', null, `DO $$ BEGIN
      ASSERT NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef
                          AND NOT coalesce(proconfig @> ARRAY['search_path=apd, pg_temp'], false));
-     -- 8: sin registro asistido (decisión del 26/10/2026) ya no está apd.avisar_por_telefono; + apd.catalogo_cambiado (Catálogos, 15/12/2026)
-     ASSERT (SELECT count(*) FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef) = 8; END $$;`],
+     -- 9: sin registro asistido (decisión del 26/10/2026) ya no está apd.avisar_por_telefono; + apd.catalogo_cambiado (Catálogos, 15/12/2026);
+     -- + apd.anotar_correccion («Corregir un dato», 20/12/2026)
+     ASSERT (SELECT count(*) FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef) = 9; END $$;`],
 
   // ── E2-07 · Decisión 6: la cuenta del servicio no pide folios ni abre expedientes directamente ──
   ['La cuenta del servicio no pide folios directamente (E2-07)', { sqlstate: '42501' }, null, `SELECT apd.siguiente_folio('PD', 2026::smallint);`],
@@ -1568,7 +1605,7 @@ const casos = [
 
   // ── A1-01 · La base rechaza lo mismo que el formulario (además del cruce de abajo) ──
   ['CURP con fecha imposible: la base la rechaza (A1-01)', { sqlstate: '23514' }, null, `
-     SELECT set_config('apd.motivo', 'Prueba', true);
+     ${CORRIGE('revision_cotejo', 'cita')}
      UPDATE apd.solicitante SET curp = ${q(curpCon('EEMJ761307HNEJSN0'))} WHERE id = ${ACTIVA};`],
   ['CURP con nacimiento en el futuro: la base la rechaza (A1-01)', { sqlstate: '23514' }, null, `
      INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash)

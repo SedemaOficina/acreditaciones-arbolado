@@ -709,6 +709,51 @@
       "restricciones": [
         "CONSTRAINT vaciado_pk PRIMARY KEY (id)"
       ]
+    },
+    {
+      "nombre": "dato_corregible",
+      "descripcion": "Datos que el personal corrige a petición de la persona («Corregir un dato»), con hasta cuándo y qué evidencia (decisión D1 de Liber, 20/12/2026). Lo que no está aquí no se corrige con esta acción: el curso se cancela y se crea otra solicitud; correo y teléfono los cambia la persona; los documentos siguen con observación.",
+      "columnas": [
+        {"nombre":  "clave", "tipo":  "text", "nulo":  false, "descripcion":  "Clave del dato (curp, nombre, …)"},
+        {"nombre":  "nombre", "tipo":  "text", "nulo":  false, "descripcion":  "Nombre del dato como lo lee el personal"},
+        {"nombre":  "entidad", "tipo":  "text", "nulo":  false, "descripcion":  "Dónde vive el dato: la cuenta (solicitante) o la solicitud"},
+        {"nombre":  "hasta", "tipo":  "text", "nulo":  false, "descripcion":  "Hasta cuándo se corrige, en palabras; la regla que lo cumple está en 03-apd-reglas.sql"},
+        {"nombre":  "evidencia", "tipo":  "text", "nulo":  false, "defecto":  "''", "descripcion":  "Qué revisa el personal antes de corregir; nunca un documento que la Secretaría ya tiene (LNETB, art. 78)"},
+        {"nombre":  "activo", "tipo":  "boolean", "nulo":  false, "defecto":  "true", "descripcion":  "Si ya se corrige con esta acción"}
+      ],
+      "restricciones": [
+        "CONSTRAINT dato_corregible_pk PRIMARY KEY (clave)",
+        "CONSTRAINT dato_corregible_entidad_ck CHECK (entidad IN ('solicitante', 'solicitud'))"
+      ]
+    },
+    {
+      "nombre": "correccion",
+      "descripcion": "Cada dato que el personal corrigió a petición de la persona: antes, después, motivo, dónde lo pidió, quién y cuándo (D1-D2, 20/12/2026). La escriben sólo las reglas (apd.anotar_correccion); la cuenta del servicio sólo la lee. Sirve para medir cuántas correcciones hay, de qué dato y en qué paso.",
+      "columnas": [
+        {"nombre":  "id", "tipo":  "uuid", "nulo":  false, "defecto":  "gen_random_uuid()", "descripcion":  "Identificador interno"},
+        {"nombre":  "solicitante_id", "tipo":  "uuid", "nulo":  false, "descripcion":  "Persona a la que se le corrigió el dato"},
+        {"nombre":  "solicitud_id", "tipo":  "uuid", "nulo":  true, "descripcion":  "Solicitud, si el dato es de una solicitud"},
+        {"nombre":  "dato", "tipo":  "text", "nulo":  false, "descripcion":  "Dato corregido (apd.dato_corregible)"},
+        {"nombre":  "valor_anterior", "tipo":  "text", "nulo":  false, "defecto":  "''", "descripcion":  "Valor antes de corregir"},
+        {"nombre":  "valor_nuevo", "tipo":  "text", "nulo":  false, "defecto":  "''", "descripcion":  "Valor corregido"},
+        {"nombre":  "motivo", "tipo":  "text", "nulo":  false, "descripcion":  "Por qué se corrigió (al menos 10 caracteres)"},
+        {"nombre":  "pedida_en", "tipo":  "text", "nulo":  false, "descripcion":  "Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2)"},
+        {"nombre":  "corregida_por", "tipo":  "text", "nulo":  false, "descripcion":  "Cuenta del personal que corrigió; la pone la base"},
+        {"nombre":  "perfil", "tipo":  "text", "nulo":  false, "defecto":  "''", "descripcion":  "Perfil con el que corrigió; lo pone la base"},
+        {"nombre":  "corregida_en", "tipo":  "timestamptz", "nulo":  false, "defecto":  "now()", "descripcion":  "Cuándo se corrigió; lo pone la base"}
+      ],
+      "restricciones": [
+        "CONSTRAINT correccion_pk PRIMARY KEY (id)",
+        "CONSTRAINT correccion_solicitante_fk FOREIGN KEY (solicitante_id) REFERENCES apd.solicitante (id)",
+        "CONSTRAINT correccion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id)",
+        "CONSTRAINT correccion_dato_fk FOREIGN KEY (dato) REFERENCES apd.dato_corregible (clave)",
+        "CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte'))",
+        "CONSTRAINT correccion_motivo_ck CHECK (length(trim(motivo)) >= 10)"
+      ],
+      "indices": [
+        "CREATE INDEX correccion_persona ON apd.correccion (solicitante_id, corregida_en)",
+        "CREATE INDEX correccion_dato ON apd.correccion (dato, corregida_en)"
+      ]
     }
   ],
   "alteraciones": [
