@@ -222,6 +222,10 @@ BEGIN
   IF NEW.clave IN ('examen_poda_minutos', 'examen_dictaminador_minutos') AND NEW.valor::integer NOT BETWEEN 10 AND 240 THEN
     PERFORM apd.error('parametro_forma', format('%s: entre 10 y 240 minutos', OLD.nombre));
   END IF;
+  -- Citas por horario: al menos 1 (con 0 no se podría dar ninguna cita; cupo por horario, decisión de Liber del 19/12/2026)
+  IF NEW.clave = 'citas_por_horario' AND NEW.valor::integer NOT BETWEEN 1 AND 50 THEN
+    PERFORM apd.error('parametro_forma', format('%s: entre 1 y 50 citas', OLD.nombre));
+  END IF;
   -- Las horas que van en pareja: la de inicio antes que la de fin
   par := CASE NEW.clave WHEN 'curso_hora_entrada' THEN 'curso_hora_salida' WHEN 'curso_hora_salida' THEN 'curso_hora_entrada'
                         WHEN 'cita_hora_desde' THEN 'cita_hora_hasta' WHEN 'cita_hora_hasta' THEN 'cita_hora_desde' END;
@@ -1708,6 +1712,15 @@ BEGIN
     IF NEW.cita_en IS NOT NULL AND ((NEW.cita_en AT TIME ZONE 'America/Mexico_City')::time < apd.parametro_texto('cita_hora_desde')::time
          OR (NEW.cita_en AT TIME ZONE 'America/Mexico_City')::time > apd.parametro_texto('cita_hora_hasta')::time) THEN
       PERFORM apd.error('cita_fuera_de_horario', format('Las citas de cotejo documental son de %s a %s', apd.parametro_texto('cita_hora_desde'), apd.parametro_texto('cita_hora_hasta')));
+    END IF;
+    -- En cada horario caben citas_por_horario citas abiertas (cupo por horario, decisión de Liber del 19/12/2026; el número
+    -- lo confirma el área, P69). El candado por horario evita que dos personas del personal llenen el último lugar a la vez.
+    IF NEW.cita_en IS NOT NULL THEN
+      PERFORM pg_advisory_xact_lock(hashtext('apd.cita:' || NEW.cita_en::text));
+      IF (SELECT count(*) FROM apd.cita c WHERE c.programada_en = NEW.cita_en AND c.resultado IN ('pendiente', 'en_pausa')
+            AND c.solicitud_id <> NEW.id) >= apd.parametro_texto('citas_por_horario')::integer THEN
+        PERFORM apd.error('cita_horario_lleno', format('Ese horario ya se llenó: caben %s citas por horario. Elija otro', apd.parametro_texto('citas_por_horario')));
+      END IF;
     END IF;
   END IF;
 

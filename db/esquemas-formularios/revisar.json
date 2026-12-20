@@ -1,6 +1,6 @@
 {
   "formulario": "revisar.html",
-  "generado": "2026-12-19T20:42:25.415Z",
+  "generado": "2026-12-20T01:57:46.605Z",
   "campos": {
     "perfil_revision": {
       "etiqueta": "perfil_revision",
@@ -722,7 +722,7 @@
     },
     "cita_hora": {
       "etiqueta": "Hora",
-      "tipo": "select",
+      "tipo": "opcion",
       "requerido": true,
       "formato": "hora",
       "sensible": false,
