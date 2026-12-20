@@ -165,30 +165,54 @@
     }
     return lista.sort((a, b) => String(a.en).localeCompare(String(b.en)) || Number(b.pendiente) - Number(a.pendiente));
   }
-  /* Citas por atender ese día y a esa hora: se muestran al fijar una cita (auditoría de tareas, M5). El cupo por
-     horario lo define el área (P69); mientras, se dice cuántas hay. */
-  function cargaCitas(datos, dia, hora) {
+  /* Citas por atender ese día, por horario, y los lugares que quedan (auditoría de tareas, M5). Cupo por horario
+     (Liber, 19/12/2026): caben citas_por_horario en cada horario de la lista; el lleno ya no se elige y la base lo
+     rechaza (cita_horario_lleno). El número lo confirma el área (P69); de prueba, 2. */
+  const cupoHorario = (datos) => APD.parametro(datos, 'citas_por_horario') || 2;
+  function cargaCitas(datos, dia) {
     const abiertas = citas(datos).filter((c) => c.pendiente && diaDe(c.en) === dia);
-    return { dia: abiertas.length, hora: hora ? abiertas.filter((c) => horaDe(c.en) === hora).length : null };
+    const porHora = {};
+    for (const c of abiertas) porHora[horaDe(c.en)] = (porHora[horaDe(c.en)] || 0) + 1;
+    return { dia: abiertas.length, porHora };
+  }
+  const HORARIO_LLENO = 'Ese horario ya se llenó: elija otro.';
+  /* Para guardar, con lo guardado de ahora: el motivo si el horario de ese día (AAAA-MM-DD, HH:MM) ya está lleno, o null */
+  function motivoHoraLlena(datos, dia, hora) {
+    if (!dia || !hora) return null;
+    return (cargaCitas(datos, dia).porHora[hora] || 0) >= cupoHorario(datos) ? HORARIO_LLENO : null;
   }
   function pintaCargaCitas(datos, caja) {
     const f = document.getElementById('cita_fecha');
-    const h = document.getElementById('cita_hora');
+    const horas = [...document.querySelectorAll('input[name="cita_hora"]')];
+    const cupo = cupoHorario(datos);
+    document.querySelectorAll('[data-cupo-horario]').forEach((n) => { n.textContent = String(cupo); });
+    const lugares = (q) => (q === 0 ? 'Lleno' : q === 1 ? 'Queda 1 lugar' : `Quedan ${q} lugares`);
     const pinta = () => {
       // La fecha se escribe día/mes/año (campo «fecha-dma» del estándar, D9): se lleva a AAAA-MM-DD
       const V = global.FORMKIT_VALIDACIONES;
       const dia = (V && V.isoDeDma && V.isoDeDma(f.value)) || f.value;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) { caja.hidden = true; return; }
-      const n = cargaCitas(datos, dia, h.value);
-      // «Ese día ya hay 0 citas» confundía (Liber, 19/12/2026): sin citas se dice así, y la hora sólo si se eligió
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) {
+        for (const r of horas) { r.disabled = false; r.closest('label').querySelector('[data-lugares]').textContent = ''; }
+        caja.hidden = true;
+        return;
+      }
+      const n = cargaCitas(datos, dia);
+      let quedan = 0;
+      for (const r of horas) {
+        const q = Math.max(0, cupo - (n.porHora[r.value] || 0));
+        quedan += q;
+        r.closest('label').querySelector('[data-lugares]').textContent = lugares(q);
+        r.disabled = q === 0;
+        if (r.disabled && r.checked) { r.checked = false; r.dispatchEvent(new Event('change', { bubbles: true })); }
+      }
+      // «Ese día ya hay 0 citas» confundía (Liber, 19/12/2026): sin citas se dice así
       const cuantas = (k) => (k === 1 ? '1 cita' : `${k} citas`);
       caja.textContent = n.dia === 0 ? 'Ese día todavía no hay citas.'
-        : `Ese día hay ${cuantas(n.dia)}${h.value ? `; a las ${h.value}, ${n.hora === 0 ? 'ninguna' : cuantas(n.hora)}` : ''}.`;
+        : `Ese día hay ${cuantas(n.dia)}; ${quedan === 0 ? 'ya no quedan lugares' : quedan === 1 ? 'queda 1 lugar' : `quedan ${quedan} lugares`}.`;
       caja.hidden = false;
     };
     f.addEventListener('input', pinta);
     f.addEventListener('change', pinta);
-    h.addEventListener('change', pinta);
     pinta();
   }
   /* Las citas de cotejo son de lunes a viernes (sesión de trabajo del 23/10/2026, P150; la base: cita_en_fin_de_semana). El
@@ -1047,7 +1071,7 @@
   }
 
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
-    delDia, motivoDiaCita, vigilaDiaCita,
+    delDia, motivoDiaCita, vigilaDiaCita, motivoHoraLlena,
     iconoMenu, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral, franjaEnColumna };

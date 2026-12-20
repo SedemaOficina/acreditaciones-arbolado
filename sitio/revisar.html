@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.122">
+<meta name="sia-version" content="0.123">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Revisar una solicitud · Personal · Acreditaciones de arbolado urbano</title>
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.9.1">
-<link rel="stylesheet" href="app/apd.css?v=0.122">
+<link rel="stylesheet" href="app/apd.css?v=0.123">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -436,29 +436,29 @@
                  el campo en dd/mm/aaaa (app/apd.js, «Calendario»). La fecha de nacimiento no lo lleva. -->
             <div class="control-grupo control-corto control-con-calendario"><input class="control" id="cita_fecha" name="cita_fecha" type="text" inputmode="numeric" maxlength="14" placeholder="dd/mm/aaaa" autocomplete="off" aria-describedby="ay-cita_fecha"><button type="button" class="control-calendario" data-calendario="cita_fecha" aria-label="Elegir en el calendario: Fecha de la cita"><svg class="icono" aria-hidden="true"><use href="#i-fecha"></use></svg></button><input class="control-calendario-nativo" type="date" tabindex="-1" aria-hidden="true"></div>
           </div>
-          <div class="campo" data-campo="cita_hora" data-formato="hora" data-requerido data-uso="Fijar la hora de la cita de cotejo (apd.solicitud.cita_en).">
-            <label class="etiqueta" for="cita_hora">Hora</label>
-            <p class="ayuda" id="ay-cita-hora">De 24 horas, de 9:30 a 14:30. <span class="pendiente">Pendiente (P69): cuánto dura cada cita y cuántas caben por horario.</span></p>
-            <!-- Lista cerrada de horarios (Liber, 2026-10-17): sin texto libre. Sesión de trabajo del 23/10/2026 (P69): las
-                 citas de cotejo son de 9:30 a 14:30, de lunes a viernes (parámetros cita_hora_desde y cita_hora_hasta; la base
-                 rechaza otra hora y los sábados y domingos). autocomplete off: la hora la elige quien revisa. -->
-            <div class="select control-corto"><select class="control control-select" id="cita_hora" name="cita_hora" autocomplete="off" aria-describedby="ay-cita-hora">
-              <option value="">Elija</option>
-              <option value="09:30">9:30</option>
-              <option value="10:00">10:00</option>
-              <option value="10:30">10:30</option>
-              <option value="11:00">11:00</option>
-              <option value="11:30">11:30</option>
-              <option value="12:00">12:00</option>
-              <option value="12:30">12:30</option>
-              <option value="13:00">13:00</option>
-              <option value="13:30">13:30</option>
-              <option value="14:00">14:00</option>
-              <option value="14:30">14:30</option>
-            </select></div>
-          </div>
         </div>
-        <!-- Cuántas citas hay ya ese día y a esa hora (auditoría de tareas, M5); el cupo por horario es P69 -->
+        <!-- Hora en botones, uno por horario, con los lugares que quedan (Liber, 19/12/2026: «Cupo por horario»). Antes, lista
+             cerrada (2026-10-17). Sesión de trabajo del 23/10/2026 (P69): de 9:30 a 14:30, de lunes a viernes (parámetros
+             cita_hora_desde y cita_hora_hasta); caben citas_por_horario en cada horario y los llenos no se eligen (la base:
+             cita_horario_lleno). autocomplete off: la hora la elige quien revisa. -->
+        <fieldset class="grupo" data-campo="cita_hora" data-formato="hora" data-requerido data-uso="Fijar la hora de la cita de cotejo (apd.solicitud.cita_en).">
+          <legend class="etiqueta">Hora</legend>
+          <p class="ayuda" id="ay-cita-hora">De 9:30 a 14:30. Caben <span data-cupo-horario>2</span> citas por horario; los llenos no se pueden elegir. <span class="pendiente">Pendiente (P69): confirmar con el área cuántas caben.</span></p>
+          <div class="opciones opciones-horario">
+            <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="cita_hora" autocomplete="off" value="09:30"><span><span class="opcion-nombre">9:30</span><span class="opcion-desc" data-lugares></span></span></label>
+            <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="cita_hora" autocomplete="off" value="10:00"><span><span class="opcion-nombre">10:00</span><span class="opcion-desc" data-lugares></span></span></label>
+            <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="cita_hora" autocomplete="off" value="10:30"><span><span class="opcion-nombre">10:30</span><span class="opcion-desc" data-lugares></span></span></label>
+            <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="cita_hora" autocomplete="off" value="11:00"><span><span class="opcion-nombre">11:00</span><span class="opcion-desc" data-lugares></span></span></label>
+            <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="cita_hora" autocomplete="off" value="11:30"><span><span class="opcion-nombre">11:30</span><span class="opcion-desc" data-lugares></span></span></label>
+            <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="cita_hora" autocomplete="off" value="12:00"><span><span class="opcion-nombre">12:00</span><span class="opcion-desc" data-lugares></span></span></label>
+            <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="cita_hora" autocomplete="off" value="12:30"><span><span class="opcion-nombre">12:30</span><span class="opcion-desc" data-lugares></span></span></label>
+            <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="cita_hora" autocomplete="off" value="13:00"><span><span class="opcion-nombre">13:00</span><span class="opcion-desc" data-lugares></span></span></label>
+            <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="cita_hora" autocomplete="off" value="13:30"><span><span class="opcion-nombre">13:30</span><span class="opcion-desc" data-lugares></span></span></label>
+            <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="cita_hora" autocomplete="off" value="14:00"><span><span class="opcion-nombre">14:00</span><span class="opcion-desc" data-lugares></span></span></label>
+            <label class="opcion opcion-corta"><input class="opcion-input" type="radio" name="cita_hora" autocomplete="off" value="14:30"><span><span class="opcion-nombre">14:30</span><span class="opcion-desc" data-lugares></span></span></label>
+          </div>
+        </fieldset>
+        <!-- Cuántas citas hay ya ese día y cuántos lugares quedan (auditoría de tareas, M5; cupo por horario, 19/12/2026) -->
         <p class="ayuda" data-carga-cita aria-live="polite" hidden></p>
         <!-- La sede no se dice aquí: todas las citas son en la sede única (decisión 2026-10-16; Liber, 19/12/2026) -->
       </div>
@@ -521,14 +521,14 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.122" defer></script>
-<script src="app/apd.js?v=0.122" defer></script>
-<script src="app/correos.js?v=0.122" defer></script>
+<script src="app/perfil-academico.js?v=0.123" defer></script>
+<script src="app/apd.js?v=0.123" defer></script>
+<script src="app/correos.js?v=0.123" defer></script>
 <!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.122" defer></script>
-<script src="app/personal.js?v=0.122" defer></script>
+<script src="app/archivos-prueba.js?v=0.123" defer></script>
+<script src="app/personal.js?v=0.123" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.9.1" defer></script>
-<script src="app/mensajes-usted.js?v=0.122" defer></script>
+<script src="app/mensajes-usted.js?v=0.123" defer></script>
 <script src="formkit/js/iconos.js?v=1.9.1" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/pasos/pasos.js?v=1.9.1" defer></script>
@@ -538,12 +538,12 @@
 <script src="formkit/modulos/modal/modal.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/resultado/resultado.js?v=1.9.1" defer></script>
-<script src="app/lector-documentos.js?v=0.122" defer></script>
-<script src="app/revisar.js?v=0.122" defer></script>
+<script src="app/lector-documentos.js?v=0.123" defer></script>
+<script src="app/revisar.js?v=0.123" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.122" defer></script>
-<script src="app/pruebas.js?v=0.122" defer></script>
-<script src="app/recorrido.js?v=0.122" defer></script>
-<script src="app/version-visible.js?v=0.122" defer></script>
+<script src="app/casos-prueba.js?v=0.123" defer></script>
+<script src="app/pruebas.js?v=0.123" defer></script>
+<script src="app/recorrido.js?v=0.123" defer></script>
+<script src="app/version-visible.js?v=0.123" defer></script>
 </body>
 </html>

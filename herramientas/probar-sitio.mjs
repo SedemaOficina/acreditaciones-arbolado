@@ -1202,7 +1202,7 @@ async function recorridoGuardado(navegador) {
   await page.keyboard.press('Escape');
   await nat.evaluate((n, v) => { n.value = v; n.dispatchEvent(new Event('change', { bubbles: true })); }, dia);
   comprueba(await page.inputValue('#cita_fecha') === dia.split('-').reverse().join('/'), t('la fecha elegida en el calendario queda en dd/mm/aaaa'));
-  await page.selectOption('#cita_hora', '12:30');
+  await page.check('input[name="cita_hora"][value="12:30"]');
   await pulsaEnviar(page);
   await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
   bien(t('la segunda revisión la valida con su cita'));
@@ -1394,7 +1394,7 @@ async function caminosCotejo(navegador) {
   comprueba(!(await pg.isVisible('[data-campo="identidad"]')), t('si no se presentó no se pregunta la identidad'));
   comprueba(await tituloPaso(pg) === 'Resultado' && await pg.isVisible('#cita_fecha'), t('si no se presentó, de «¿Es la persona?» se pasa al resultado, que sólo pide la cita nueva'));
   await pg.fill('#cita_fecha', manana);
-  await pg.selectOption('#cita_hora', '09:30');
+  await pg.check('input[name="cita_hora"][value="09:30"]');
   await registra(pg);
   await entra(pg, p1.curp);
   const f1 = await pg.locator('[data-solicitudes] .ficha', { hasText: s1.folio }).textContent();
@@ -1426,7 +1426,7 @@ async function caminosCotejo(navegador) {
   await sigPaso(pg);
   comprueba((await pg.textContent('[data-accion="enviar"]')).trim() === 'Darle otra cita', t('sin pago, el botón del resultado es «Darle otra cita»'));
   await pg.fill('#cita_fecha', manana);
-  await pg.selectOption('#cita_hora', '11:00');
+  await pg.check('input[name="cita_hora"][value="11:00"]');
   await registra(pg);
   await pg.goto(BASE + `citas.html?dia=${s1.cita_en.slice(0, 10)}`);
   // La misma solicitud tiene dos filas: la cita atendida (ese día) y la nueva (otro día)
@@ -1576,7 +1576,18 @@ async function personal(navegador, ancho, alto, sufijo) {
   for (const d of datos.documento.filter((x) => x.solicitud_id === porClasificar.id && x.vigente)) await decideDoc(page, d.requisito, 'aceptado');
   comprueba(await page.textContent('[data-accion="enviar"]') === 'Validar y dar la cita', t('con todo aceptado, la acción es validar'));
   await alPaso(page, 'Fecha de la cita');
-  await page.fill('#cita_fecha', '16/12/2026'); await page.selectOption('#cita_hora', '10:00');
+  await page.fill('#cita_fecha', '16/12/2026');
+  // Cupo por horario (Liber, 19/12/2026): el 16/12 a las 10:00 ya hay 2 citas (caben 2): «Lleno» y no se elige
+  const cupo = await page.evaluate(() => {
+    const de = (h) => document.querySelector(`input[name="cita_hora"][value="${h}"]`);
+    const txt = (h) => de(h).closest('label').querySelector('[data-lugares]').textContent;
+    return { llenoDes: de('10:00').disabled, lleno: txt('10:00'), libre: txt('10:30'), libreDes: de('10:30').disabled,
+      carga: document.querySelector('[data-carga-cita]').textContent, cupo: document.querySelector('[data-cupo-horario]').textContent };
+  });
+  comprueba(cupo.llenoDes && cupo.lleno === 'Lleno' && !cupo.libreDes && cupo.libre === 'Quedan 2 lugares' && cupo.cupo === '2'
+    && /^Ese día hay \d+ citas?; quedan \d+ lugares\.$/.test(cupo.carga),
+    t(`cupo por horario: 10:00 lleno y sin elegir, 10:30 con 2 lugares, «${cupo.carga}»`));
+  await page.check('input[name="cita_hora"][value="10:30"]');
   await captura(page, `41-personal-validar-${sufijo}`);
   // Tras una captura de página completa, Chromium sin ventana desplaza la página al enfocar: se enfoca antes de pulsar
   await page.focus('[data-accion="enviar"]');
@@ -2977,7 +2988,7 @@ async function romper(navegador) {
   await pg.click('[data-accion="enviar"]');
   comprueba(/posterior/.test((await pg.textContent('[data-campo="cita_fecha"] .err')) || ''), t('F2 M4: una cita el 31/12/9999 se rechaza con su mensaje'));
   // Desde la sesión del 23/10 (P151): de lunes a viernes, de 9:30 a 14:30
-  comprueba(/de lunes a viernes/i.test(await pg.textContent('#ay-cita_fecha')) && /de 9:30 a 14:30/.test(await pg.textContent('#ay-cita-hora')), t('F2 M4: la ayuda dice los días y el horario de atención (de lunes a viernes, de 9:30 a 14:30)'));
+  comprueba(/de lunes a viernes/i.test(await pg.textContent('#ay-cita_fecha')) && /de 9:30 a 14:30/i.test(await pg.textContent('#ay-cita-hora')), t('F2 M4: la ayuda dice los días y el horario de atención (de lunes a viernes, de 9:30 a 14:30)'));
   // B3 · la observación conserva el nombre propio y sus renglones
   const b3 = await pg.evaluate(() => {
     const txt = APD.observacionDe('Comprobante de domicilio', 'Juárez no es tu alcaldía según lo que cargó.\n1) Uno\n2) Dos');
@@ -3515,7 +3526,7 @@ async function romperDos(navegador) {
     await aceptaTodos(pg);
     await pg.waitForSelector('#cita_fecha', { state: 'visible' });
     await pg.fill('#cita_fecha', dma(await pg.getAttribute('[data-campo="cita_fecha"]', 'data-min')));
-    await pg.selectOption('#cita_hora', '10:00');
+    await pg.check('input[name="cita_hora"][value="10:00"]');
   };
   const observa = async (pg) => {
     const [k, ...resto] = await docsDe(pg);
@@ -3606,7 +3617,7 @@ async function romperDos(navegador) {
     await ca.click('[data-no-se-presento]');
     await alPaso(ca, 'Resultado');
     await ca.fill('#cita_fecha', '17/12/2026');
-    await ca.selectOption('#cita_hora', '09:30');
+    await ca.check('input[name="cita_hora"][value="09:30"]');
     await registraCita(ca);
     const c1 = await terminaCotejo(cb);
     const e1 = await estadoDe(ca, c43.folio);
@@ -3631,7 +3642,7 @@ async function romperDos(navegador) {
     await cb.click('[data-no-se-presento]');
     await alPaso(cb, 'Resultado');
     await cb.fill('#cita_fecha', '18/12/2026');
-    await cb.selectOption('#cita_hora', '09:30');
+    await cb.check('input[name="cita_hora"][value="09:30"]');
     const c2 = await registraCita(cb);
     const e2 = await estadoDe(ca, c43.folio);
     comprueba(!c2.hecho && /Esta cita ya se registró/.test(c2.aviso) && e2.inasistencias === 0 && e2.citas.includes('2026-12-16:en_pausa') && !e2.citas.some((x) => x.startsWith('2026-12-18')),
@@ -3865,7 +3876,7 @@ async function romperTres(navegador) {
     await aceptaTodos(pg); // por pasos, hasta «Fecha de la cita»
     await pg.waitForSelector('#cita_fecha', { state: 'visible' });
     await pg.fill('#cita_fecha', dma(await pg.getAttribute('[data-campo="cita_fecha"]', 'data-min')));
-    await pg.selectOption('#cita_hora', '10:00');
+    await pg.check('input[name="cita_hora"][value="10:00"]');
     const r = await envia(pg, '#formulario[hidden]');
     const estado = await pg.evaluate((F) => APD.cargar().then((d) => d.solicitud.find((s) => s.folio === F).estado), podaEnviada.folio);
     comprueba(!r.listo && /No se guardó su revisión\. Este navegador no permitió guardar su revisión de prueba/.test(r.aviso) && estado === 'enviada',
@@ -3884,7 +3895,7 @@ async function romperTres(navegador) {
     await pg.click('[data-no-se-presento]');
     await alPaso(pg, 'Resultado');
     await pg.fill('#cita_fecha', dma(await pg.getAttribute('[data-campo="cita_fecha"]', 'data-min')));
-    await pg.selectOption('#cita_hora', '09:30');
+    await pg.check('input[name="cita_hora"][value="09:30"]');
     const r = await registraCita(pg);
     const citas = await pg.evaluate((F) => APD.cargar().then((d) => { const s = d.solicitud.find((x) => x.folio === F); return d.cita.filter((x) => x.solicitud_id === s.id && x.resultado === 'pendiente').length; }), conCita.folio);
     comprueba(!r.hecho && /Este navegador no permitió guardar el registro de la cita/.test(r.aviso) && citas === 1,
@@ -4155,7 +4166,7 @@ async function fechas(navegador) {
   await aceptaTodo(pg);
   comprueba(await pega(pg, '#cita_fecha', '2026-12-28') === '28/12/2026', t('revisar: pegar «2026-12-28» en la cita deja 28/12/2026'));
   comprueba(await pega(pg, '#cita_fecha', ' 2026-12-28 ') === '28/12/2026', t('revisar: también con espacios alrededor'));
-  await pg.selectOption('#cita_hora', '10:00');
+  await pg.check('input[name="cita_hora"][value="10:00"]');
   await pg.click('[data-accion="enviar"]');
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
   // El resultado es un aviso: la cita con fecha larga (decisión 16 b del 20/10; C5-01)
@@ -4174,7 +4185,7 @@ async function fechas(navegador) {
   await alPaso(pg, 'Resultado');
   comprueba(await inserta(pg, '#cita_fecha', '2026-12-28') === '28/12/2026', t('cotejo: «2026-12-28» insertado de golpe en la cita nueva deja 28/12/2026'));
   comprueba(await pega(pg, '#cita_fecha', '28.12.2026') === '28/12/2026' && await inserta(pg, '#cita_fecha', '28-12-2026') === '28/12/2026', t('cotejo: dd.mm.aaaa y dd-mm-aaaa también quedan en 28/12/2026'));
-  await pg.selectOption('#cita_hora', '09:30');
+  await pg.check('input[name="cita_hora"][value="09:30"]');
   await pg.click('[data-accion="enviar"]');
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
   comprueba(/lunes 28 de diciembre de 2026 a las 9:30/.test(await pg.textContent('[data-hecho]:not(.pasos-btn)')) && (await anioImposible(pg)).length === 0, t('cotejo: la cita nueva queda el lunes 28 de diciembre de 2026, sin años imposibles'));
@@ -5656,9 +5667,10 @@ async function pasosTareas(navegador) {
         await pg.evaluate(() => { const h = document.querySelector('#formulario section[data-paso]:not([hidden]) .titulo-paso'); h.focus(); });
       }
       await escribe(pg, '#cita_fecha', dia.split('-').reverse().join(''));
-      await tabHasta(pg, '#cita_hora');
+      await tabHasta(pg, 'input[name="cita_hora"]');
       await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('ArrowDown');
-      comprueba(await pg.inputValue('#cita_fecha') === dma(dia) && /^\d\d:\d\d$/.test(await pg.inputValue('#cita_hora')), `[pasos ${ancho}] revisar · Fecha de la cita: con el teclado, día hábil ${dma(dia)} y hora ${await pg.inputValue('#cita_hora')}`);
+      const horaTeclado = await pg.evaluate(() => (document.querySelector('input[name="cita_hora"]:checked') || {}).value || '');
+      comprueba(await pg.inputValue('#cita_fecha') === dma(dia) && /^\d\d:\d\d$/.test(horaTeclado), `[pasos ${ancho}] revisar · Fecha de la cita: con el teclado, día hábil ${dma(dia)} y hora ${horaTeclado}`);
       comprueba((await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'Validar y dar la cita', `[pasos ${ancho}] revisar: el botón con verbo, «Validar y dar la cita», en el último paso`);
       await pulsa(pg, `${pasoVisible} [data-accion="enviar"]`);
       await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
@@ -7173,7 +7185,8 @@ async function sesion23(navegador) {
   await bloque('horarios', async () => {
     for (const pagina of ['revisar.html', 'cotejo.html']) {
       const h = await (await fetch(BASE + pagina)).text();
-      const horas = [...h.slice(h.indexOf('id="cita_hora"')).split('</select>')[0].matchAll(/<option value="(\d\d:\d\d)">/g)].map((m) => m[1]);
+      // La hora es un botón por horario (cupo por horario, 19/12/2026)
+      const horas = [...h.matchAll(/name="cita_hora" autocomplete="off" value="(\d\d:\d\d)"/g)].map((m) => m[1]);
       comprueba(horas.join(' ') === '09:30 10:00 10:30 11:00 11:30 12:00 12:30 13:00 13:30 14:00 14:30' && /de lunes a viernes/.test(h),
         t(`P69: en ${pagina} la hora de la cita va de 09:30 a 14:30 (${horas[0]}–${horas[horas.length - 1]}) y la fecha dice «de lunes a viernes»`));
     }
@@ -7203,7 +7216,7 @@ async function sesion23(navegador) {
     await aceptaTodos(page);
     await page.waitForSelector('#cita_fecha', { state: 'visible' });
     await page.fill('#cita_fecha', '12/12/2026');
-    await page.selectOption('#cita_hora', '10:00');
+    await page.check('input[name="cita_hora"][value="10:00"]');
     await page.click('[data-accion="enviar"]');
     await page.waitForFunction(() => /lunes a viernes/.test((document.querySelector('[data-campo="cita_fecha"] .err') || {}).textContent || ''));
     comprueba(await page.isHidden('[data-hecho]:not(.pasos-btn)') && !errores.length, t('P150: el sábado 12/12/2026 como fecha de la cita se rechaza: «Las citas de cotejo son de lunes a viernes»'));
@@ -9421,7 +9434,7 @@ async function ajustesEquipo(navegador) {
     let dia = await page.getAttribute('[data-campo="cita_fecha"]', 'data-min');
     while ([0, 6].includes(new Date(`${dia}T12:00:00Z`).getUTCDay())) dia = new Date(Date.parse(`${dia}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
     await page.fill('#cita_fecha', dma(dia));
-    await page.selectOption('#cita_hora', '10:00');
+    await page.check('input[name="cita_hora"][value="10:00"]');
     await page.focus('[data-accion="enviar"]');
     await page.click('[data-accion="enviar"]');
     await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
@@ -9559,7 +9572,7 @@ async function bloque7(navegador) {
       await page.waitForSelector('#cita_fecha', { state: 'visible' });
       const dia = await page.getAttribute('[data-campo="cita_fecha"]', 'data-min');
       await page.fill('#cita_fecha', dia.split('-').reverse().join('/'));
-      if (await page.$('#cita_hora')) await page.selectOption('#cita_hora', { index: 1 }).catch(() => null);
+      await page.check('input[name="cita_hora"]:not(:disabled)').catch(() => null);
       await page.evaluate(() => { const b = document.querySelector('#formulario [data-accion="enviar"]'); const i = FormKit.pasos.elementos.findIndex((p) => p.contains(b)); if (i >= 0) FormKit.pasos.ir(i); });
       await page.click('#formulario [data-accion="enviar"]');
       await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden]), .aviso-error, [role="alert"]', { timeout: 8000 }).catch(() => null);
@@ -10401,8 +10414,8 @@ async function configuracionBloque3(navegador) {
         menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => (a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim()),
         actual: (document.querySelector('[data-sesion-personal] a[aria-current="page"] .menu-nombre')?.firstChild || {}).textContent?.trim()
       }));
-      comprueba(vista.temas.length === 8 && vista.cambiar === 39 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
-        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 39 valores (con el RFC emisor de la factura, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
+      comprueba(vista.temas.length === 8 && vista.cambiar === 40 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
+        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 40 valores (con el RFC emisor de la factura, las citas de cotejo por horario, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
       if (process.env.AXE) {
         // Por el protocolo del navegador (la política de contenido no deja scripts en línea), las reglas de «accesibilidad»
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));

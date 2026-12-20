@@ -3157,6 +3157,31 @@ como si el menú quedara atrás.
   la página quede encima de la columna ni de la flechita. Con el CSS anterior se detiene (la flechita no recibe el clic).
 - Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla).
 
+## 2026-12-19 · Bloque 169 · Cupo por horario en las citas de cotejo documental
+
+Decisión de Liber (19/12/2026, ficha «¿Cómo controlamos cuántas citas de cotejo caben?», opción «Cupo por horario», y
+visto bueno de las maquetas): hasta ahora la plataforma sólo decía cuántas citas había ese día; ahora controla el cupo.
+
+- Base (`db/apd/04-apd-catalogos.sql`): parámetro nuevo `citas_por_horario` = 2 (nivel A, apartado «cotejo», entero),
+  «Citas de cotejo documental por horario». `db/apd/03-apd-reglas.sql`: el valor va de 1 a 50 (`parametro_forma`); al
+  fijar `cita_en`, con un candado por horario (`pg_advisory_xact_lock`), se cuentan las citas abiertas de ese horario de
+  otras solicitudes y, si ya están todas, `cita_horario_lleno`.
+- `sitio/revisar.html` y `sitio/cotejo.html`: la hora deja de ser una lista desplegable y pasa a opciones del estándar
+  (`.opcion-corta`, un botón por horario, en `.opciones-horario`), debajo de la fecha; la ayuda dice cuántas caben y el
+  pendiente P69 en amarillo.
+- `app/personal.js`: `cargaCitas` cuenta por horario; `pintaCargaCitas` escribe «Quedan N lugares | Queda 1 lugar |
+  Lleno» en cada botón, desactiva los llenos (y quita la marca si la hora elegida se llena al cambiar el día) y dice
+  «Ese día hay N citas; quedan M lugares». `motivoHoraLlena` lo revisa otra vez al guardar con lo guardado de ahora
+  (`app/revisar.js`, `app/cotejo.js`). `app/apd.js`: «Configuración» rechaza 0 o más de 50. `app/recorrido.js`: el
+  recorrido elige el primer horario con lugar.
+- Pruebas: `probar-reglas` +4 casos (horario lleno, con un lugar, con cupo 1, valor 0); `probar-concurrencia` +1
+  escenario (dos personas toman a la vez el último lugar: la segunda recibe `cita_horario_lleno`); los casos que usaban
+  el 16/12 a las 10:00 (ya lleno en los ficticios) pasan a las 10:30; `probar-sitio`, `probar-lector` y
+  `probar-volumen` eligen la hora con el botón; `probar-sitio` comprueba los lugares y el horario lleno.
+- `docs/pendientes.json`: P69 queda sólo para confirmar con el área el número y la duración. `docs/REGLAS.md`: la regla.
+- Mapa del trámite: regla de la cita con el cupo. Lista de correos y lineamientos sin cambios (el cupo es operación; los
+  lineamientos no fijan horarios).
+
 ## 2026-12-19 · Bloque 170 · Bandeja sin «Revisadas en esta prueba»
 
 Pregunta de Liber (19/12/2026, captura): para qué es la lista «Revisadas en esta prueba». Era una ayuda de la versión de
