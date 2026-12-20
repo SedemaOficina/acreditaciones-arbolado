@@ -819,6 +819,38 @@
       "desde": "2026-12-20",
       "titulo": "Confirmar con Facturación cómo cancela y sustituye una factura ya emitida con datos equivocados, y quién paga la reposición de una credencial con error",
       "recomendacion": "Decisión D3 de Liber (20/12/2026): se incluye en el bloque 4 de «Corregir un dato» (factura sustituta ligada a la anterior; tercer motivo de reposición, «error en los datos», sin acta). Antes de programarlo: si Facturación hoy cancela y sustituye CFDI, en qué plazo, y si la reposición por error de la persona paga cuota y la de error de la Secretaría no."
+    },
+    {
+      "id": "P232",
+      "grupo": "direccion",
+      "bloquea": "datos reales",
+      "desde": "2026-12-20",
+      "titulo": "Llevar a los lineamientos la cancelación de la solicitud: la persona en línea hasta antes de su cotejo documental y el personal siempre, con causa",
+      "recomendacion": "Decisión D1 de Liber (20/12/2026), programada en el bloque 173 (C8-A). El anteproyecto 0.14 prevé concluir por documento falso (art. 31) pero no el desistimiento de la persona: falta el artículo que lo diga, [Art. __, fracc. __]. Confirmar también que la cancelación no impide iniciar otra solicitud de inmediato."
+    },
+    {
+      "id": "P233",
+      "grupo": "finanzas",
+      "bloquea": "datos reales",
+      "desde": "2026-12-20",
+      "titulo": "Definir con Finanzas qué pasa con el pago de una solicitud que se cancela después de pagar",
+      "recomendacion": "Hoy la plataforma dice que el pago queda con esa solicitud y no se usa en otra (lineamientos, art. 53: el pago ampara una solicitud; devoluciones marcadas [Verificar]). Confirmar si procede devolución, en qué plazo y con qué documento, o si puede aplicarse a una solicitud nueva. Auditoría C8, C8-11."
+    },
+    {
+      "id": "P234",
+      "grupo": "estandar",
+      "bloquea": "nada",
+      "desde": "2026-12-20",
+      "titulo": "Proponer al Estándar de formularios la confirmación escrita en acciones que no se deshacen",
+      "recomendacion": "Liber (20/12/2026) pidió, como en GitHub al borrar, escribir una palabra (CANCELAR, BLOQUEAR) para confirmar lo irreversible. El estándar 1.9.1 no la trae: el proyecto la resuelve en app/excepciones.js (campo «Para confirmar, escriba …», botón con aria-disabled hasta que coincide, que el núcleo ya respeta, y comprobación otra vez al enviar). Proponerla para la siguiente versión del módulo modal, con su texto de tú y de usted."
+    },
+    {
+      "id": "P235",
+      "grupo": "direccion",
+      "bloquea": "datos reales",
+      "desde": "2026-12-20",
+      "titulo": "Llevar a los lineamientos la reprogramación de la cita de cotejo documental antes de su día, sin que cuente como inasistencia",
+      "recomendacion": "Decisión D2 de Liber (20/12/2026), programada en el bloque 174 (C8-B): el personal la cambia a petición de la persona, con motivo, una vez por solicitud (parámetro reprogramaciones_cita). El art. 35 del anteproyecto 0.14 cuenta las inasistencias pero no prevé reprogramar: falta la fracción que lo diga, [Art. 35, fracc. __]. Confirmar con el área si una vez basta."
     }
   ],
   "resueltos": [

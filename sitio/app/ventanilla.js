@@ -85,12 +85,157 @@
       grupo('Solicitudes en curso', sols.enCurso, 'No tiene solicitudes en curso.'),
       grupo('Acreditaciones', APD_TRAMITES.acreditaciones(datos, p), 'No tiene acreditaciones.'),
       ...(sols.anteriores.length ? [grupo('Solicitudes anteriores', sols.anteriores, '')] : []));
+    accionesDelPersonal(datos, p, sols);
     caja.hidden = false;
     // La persona abierta queda en la dirección (?persona=, un identificador interno, no un dato personal): con «Atrás» o al
     // recargar sigue abierta (C4-02)
     const url = new URL(location.href);
     if (url.searchParams.get('persona') !== p.id) { url.searchParams.set('persona', p.id); history.replaceState(null, '', url); }
     if (enfoca) $('[data-ficha-nombre]').focus();
+  }
+
+  /* ----- Excepciones del trámite (auditoría C8, decisiones D1-D4 de Liber del 20/12/2026) -----
+     Debajo de cada solicitud en curso, lo que el personal hace a petición de la persona o por causa. C8-A: cancelar la
+     solicitud, en cualquier estado abierto, con causa, motivo y escribiendo CANCELAR. Lo hacen revisión y cotejo documental,
+     la Dirección (directivo) y la administración. */
+  const PERFIL = APD_PERSONAL.perfilDePrueba();
+  const ATIENDEN = ['revision_cotejo', 'directivo', 'administracion'];
+  const X = typeof APD_EXCEPCIONES !== 'undefined' ? APD_EXCEPCIONES : null;
+  const quien = APD_PERSONAL.quienEs ? APD_PERSONAL.quienEs(PERFIL) : APD_PERSONAL.REVISORA;
+  let cancelando = null;
+  let hecho = null;
+  const dCancelar = X && X.dialogo('cancelar-personal', {
+    palabra: 'CANCELAR',
+    textoPalabra: 'Escriba CANCELAR, en mayúsculas, para confirmar.',
+    alAbrir(datos, p, s) {
+      cancelando = { p, s };
+      $('[data-cancelar-titulo]').textContent = `¿Cancelar la solicitud ${s.folio} de ${APD.nombreCompleto(p)}?`;
+      const cita = s.estado === 'validada_en_linea' && s.cita_en ? `El trámite termina y se cierra su cita del ${APD.fechaLarga(s.cita_en, { hora: true })}.` : 'El trámite termina.';
+      $('[data-cancelar-consecuencias]').replaceChildren(...[cita,
+        s.estado === 'inscrita' ? 'Sale de su grupo y su lugar queda libre.' : null,
+        'La persona recibe un correo con el motivo y puede iniciar una solicitud nueva.'].filter(Boolean).map((t) => el('li', { texto: t })));
+      $('[data-ya-pago]').hidden = !X.yaPago(s);
+    },
+    enviar(d) {
+      const { p, s } = cancelando;
+      const motivo = X.motivoPersonal(d);
+      return X.guardaComprobado({
+        folio: s.folio,
+        antes: (d1) => { const x = d1.solicitud.find((y) => y.folio === s.folio); return x && !APD.FINALES.includes(x.estado) && x.estado !== 'aprobada' ? null : 'la solicitud ya cambió: recargue la página para verla como está'; },
+        evento: () => ({ tipo: 'cancelar_solicitud', quien: 'personal', motivo, perfil: PERFIL, por: quien.usuario }),
+        comprueba: (d2) => ((d2.solicitud.find((y) => y.folio === s.folio) || {}).estado === 'cancelada' ? null : 'la solicitud no se canceló: recargue la página para verla como está')
+      }).catch((e) => Promise.reject(e && e.almacenamiento ? APD.noGuardo('No se canceló la solicitud', 'la cancelación', 'usted')
+        : e && e.motivo ? APD.rechazo('No se canceló la solicitud', `${e.motivo.charAt(0).toLocaleUpperCase('es-MX')}${e.motivo.slice(1)}.`) : e))
+        .then(({ datos: d2 }) => {
+          hecho = { tipo: 'cancelada', folio: s.folio };
+          dCancelar.dlg.close();
+          const p2 = d2.solicitante.find((x) => x.id === p.id) || p;
+          ficha(d2, p2, true);
+        });
+    }
+  });
+  /* C8-B · Reprogramar la cita (decisión D2): antes de su día, a petición de la persona, hasta reprogramaciones_cita veces
+     por solicitud, con motivo; la anterior queda «reprogramada» y no cuenta como inasistencia. Fecha y hora como en el
+     cotejo documental, con los lugares de cada horario (P.pintaCargaCitas lee «vivo», que se pone al día al abrir). */
+  const isoDe = (dma) => (window.FORMKIT_VALIDACIONES && FORMKIT_VALIDACIONES.isoDeDma(dma)) || dma;
+  const vivo = {};
+  let reprogramando = null;
+  let cargaPintada = false;
+  const veces = (datos, s) => (datos.cita || []).filter((c) => c.solicitud_id === s.id && c.resultado === 'reprogramada').length;
+  const tope = (datos) => APD.parametro(datos, 'reprogramaciones_cita') || 1;
+  /* ¿Se puede reprogramar? 'si', 'agotada' (ya se usó) o null (no aplica: sin cita por atender antes de su día) */
+  function sePuedeReprogramar(datos, s) {
+    if (s.estado !== 'validada_en_linea' || s.cotejo_pausa) return null;
+    const hoy = APD.hoy(datos);
+    const pendiente = (datos.cita || []).some((c) => c.solicitud_id === s.id && c.resultado === 'pendiente' && APD.diaDe(c.programada_en) > hoy);
+    if (!pendiente) return null;
+    return veces(datos, s) >= tope(datos) ? 'agotada' : 'si';
+  }
+  const dReprogramar = X && X.dialogo('reprogramar', {
+    alAbrir(datos, p, s) {
+      reprogramando = { p, s };
+      for (const k of Object.keys(vivo)) delete vivo[k];
+      Object.assign(vivo, datos);
+      $('[data-reprogramar-titulo]').textContent = `Reprogramar la cita de ${APD.nombreCompleto(p)}`;
+      $('[data-reprogramar-ayuda]').textContent = `Su cita es el ${APD.fechaLarga(s.cita_en, { hora: true })}. Se reprograma ${tope(datos) === 1 ? 'una sola vez' : `hasta ${tope(datos)} veces`} y no cuenta como inasistencia.`;
+      const plazo = APD.plazoCita(datos);
+      const f = dReprogramar.form.querySelector('[data-campo="cita_fecha"]');
+      f.dataset.min = plazo.desde;
+      f.dataset.max = plazo.hasta;
+      dReprogramar.form.querySelector('[data-cita-desde]').textContent = APD.fechaCorta(plazo.desde);
+      dReprogramar.form.querySelector('[data-cita-hasta]').textContent = APD.fechaCorta(plazo.hasta);
+      if (!cargaPintada) { APD_PERSONAL.pintaCargaCitas(vivo, dReprogramar.form.querySelector('[data-carga-cita]')); cargaPintada = true; }
+    },
+    enviar(d) {
+      const { p, s } = reprogramando;
+      const fecha = isoDe(d.cita_fecha);
+      const finDeSemana = APD_PERSONAL.motivoDiaCita(fecha);
+      if (finDeSemana) return Promise.reject({ errores: [{ campo: 'cita_fecha', mensaje: finDeSemana }] });
+      const motivo = String(d.motivo || '').trim();
+      return X.guardaComprobado({
+        folio: s.folio,
+        antes: (d1) => {
+          const x = d1.solicitud.find((y) => y.folio === s.folio);
+          if (!x || sePuedeReprogramar(d1, x) !== 'si') return 'la cita ya cambió: recargue la página para verla como está';
+          return APD_PERSONAL.motivoHoraLlena(d1, fecha, d.cita_hora) ? 'ese horario ya se llenó: elija otro' : null;
+        },
+        evento: () => ({ tipo: 'reprogramar', fecha, hora: d.cita_hora, motivo, perfil: PERFIL, por: quien.usuario }),
+        comprueba: (d2) => ((d2.solicitud.find((y) => y.folio === s.folio) || {}).cita_motivo === 'reprogramada' ? null : 'la cita no se reprogramó: revise la fecha y la hora, o recargue la página')
+      }).catch((e) => Promise.reject(e && e.almacenamiento ? APD.noGuardo('No se reprogramó la cita', 'la cita nueva', 'usted')
+        : e && e.motivo ? APD.rechazo('No se reprogramó la cita', `${e.motivo.charAt(0).toLocaleUpperCase('es-MX')}${e.motivo.slice(1)}.`) : e))
+        .then(({ datos: d2 }) => {
+          hecho = { tipo: 'reprogramada', folio: s.folio };
+          dReprogramar.dlg.close();
+          const p2 = d2.solicitante.find((x) => x.id === p.id) || p;
+          ficha(d2, p2, true);
+        });
+    }
+  });
+  if (dReprogramar) APD_PERSONAL.vigilaDiaCita(dReprogramar.form);
+
+  function accionesDelPersonal(datos, p, sols) {
+    // El aviso de lo que se acaba de hacer, con el correo que se le manda a la persona
+    const previo = $('[data-ficha] [data-excepcion-hecha]');
+    if (previo) previo.remove();
+    const correoPrevio = $('[data-ficha] > [data-correo]');
+    if (correoPrevio) correoPrevio.remove();
+    if (hecho) {
+      const s = datos.solicitud.find((x) => x.folio === hecho.folio);
+      if (s && hecho.tipo === 'cancelada' && s.estado === 'cancelada') {
+        const aviso = FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: `Se canceló la solicitud ${s.folio}`, texto: `Motivo: ${s.motivo_cierre}` });
+        $('[data-ficha-datos]').before(aviso);
+        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'S9', para: 'personal', a: { nombre: APD.nombreCompleto(p), correo: p.correo },
+          asunto: `Se canceló tu solicitud ${s.folio}`, antes: $('[data-ficha-datos]'),
+          lineas: [`La Secretaría canceló tu solicitud ${s.folio} (${APD.TIPOS[s.tipo_acreditacion]}) el ${APD.fechaCorta(s.estado_desde)}.`, `Motivo: ${APD.paraTi(s.motivo_cierre)}`, 'Puedes iniciar una solicitud nueva cuando quieras.'] });
+      }
+      if (s && hecho.tipo === 'reprogramada' && s.cita_motivo === 'reprogramada') {
+        const aviso = FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: `Se reprogramó la cita de ${s.folio}`, texto: [`Cita nueva: ${APD.fechaLarga(s.cita_en, { hora: true })}.`, `Motivo: ${s.reprogramada_motivo}`] });
+        $('[data-ficha-datos]').before(aviso);
+        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'T5', para: 'personal', a: { nombre: APD.nombreCompleto(p), correo: p.correo },
+          asunto: `Tu cita de cotejo documental cambió: ${APD.fechaCorta(s.cita_en)}`, antes: $('[data-ficha-datos]'),
+          lineas: [`La Secretaría cambió tu cita del ${APD.fechaCorta(s.cita_anterior)}.`, `Tu cita nueva es el ${APD.fechaLarga(s.cita_en, { hora: true })}.`, `Motivo: ${APD.paraTi(s.reprogramada_motivo)}`, 'Lleva los originales de tus documentos, tu comprobante de pago y tu identificación oficial.'] });
+      }
+      hecho = null;
+    }
+    if (!X || !ATIENDEN.includes(PERFIL)) return;
+    for (const s of APD.solicitudesDe(datos, p)) {
+      if (APD.FINALES.includes(s.estado) || ['aprobada'].includes(s.estado)) continue;
+      const tarjeta = sols.enCurso.find((t) => t.dataset.folio === s.folio);
+      if (!tarjeta) continue;
+      const b = el('button', { type: 'button', class: 'btn btn-peligro-contorno', 'data-cancelar-solicitud': s.folio, texto: 'Cancelar la solicitud' });
+      b.addEventListener('click', () => dCancelar.abre(datos, p, s));
+      const hijos = [];
+      const repro = dReprogramar ? sePuedeReprogramar(datos, s) : null;
+      if (repro === 'si') {
+        const r = el('button', { type: 'button', class: 'btn btn-secundario', 'data-reprogramar': s.folio, texto: 'Reprogramar la cita' });
+        r.addEventListener('click', () => dReprogramar.abre(datos, p, s));
+        hijos.push(r);
+      } else if (repro === 'agotada') {
+        hijos.push(el('p', { class: 'ayuda', 'data-reprogramada-ya': s.folio, texto: tope(datos) === 1 ? 'La cita ya se reprogramó una vez: si no se presenta, se registra la inasistencia.' : `La cita ya se reprogramó ${tope(datos)} veces: si no se presenta, se registra la inasistencia.` }));
+      }
+      hijos.push(b);
+      tarjeta.append(el('div', { class: 'ficha-excepciones', 'data-excepciones': s.folio }, hijos));
+    }
   }
 
   /* La búsqueda se conserva en esta pestaña (sessionStorage), no en la dirección: lleva un nombre o una CURP, que no deben

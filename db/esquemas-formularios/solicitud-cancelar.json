@@ -1,0 +1,60 @@
+{
+  "formulario": "solicitud-cancelar.html",
+  "generado": "2026-12-20T05:38:47.250Z",
+  "campos": {
+    "motivo": {
+      "etiqueta": "¿Por qué la cancelas?",
+      "tipo": "opcion",
+      "requerido": true,
+      "sensible": false,
+      "uso": "Registrar por qué la persona cancela su solicitud; queda como motivo del cierre (apd.solicitud.motivo_cierre).",
+      "atributos": {},
+      "opciones": [
+        "ya_no",
+        "curso",
+        "otro"
+      ],
+      "autocomplete": "off"
+    },
+    "otro_motivo": {
+      "etiqueta": "Cuéntanos el motivo",
+      "tipo": "textarea",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "El motivo que escribe la persona cuando no es ninguno de la lista (apd.solicitud.motivo_cierre).",
+      "atributos": {
+        "maxlength": "300"
+      },
+      "autocomplete": "off",
+      "si": {
+        "campo": "motivo",
+        "valores": [
+          "otro"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "motivo",
+          "valores": [
+            "otro"
+          ]
+        }
+      ]
+    },
+    "confirmacion": {
+      "etiqueta": "Para confirmar, escribe CANCELAR",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Confirmación escrita de que se cancela; no se guarda (la API la comprueba y la descarta).",
+      "atributos": {
+        "maxlength": "20"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

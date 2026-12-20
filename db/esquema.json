@@ -482,7 +482,7 @@
         { "nombre": "id", "tipo": "uuid", "nulo": false, "defecto": "gen_random_uuid()", "descripcion": "Identificador interno" },
         { "nombre": "solicitud_id", "tipo": "uuid", "nulo": false, "descripcion": "Solicitud" },
         { "nombre": "programada_en", "tipo": "timestamptz", "nulo": false, "descripcion": "Día y hora de la cita (la cita_en de la solicitud al crearla)" },
-        { "nombre": "resultado", "tipo": "text", "nulo": false, "defecto": "'pendiente'", "descripcion": "pendiente, en_pausa, atendida, con_observaciones, sin_pago, no_se_presento, no_es_la_persona o cancelada (la solicitud se canceló con la cita abierta; lo pone la base)" },
+        { "nombre": "resultado", "tipo": "text", "nulo": false, "defecto": "'pendiente'", "descripcion": "pendiente, en_pausa, atendida, con_observaciones, sin_pago, no_se_presento, no_es_la_persona, cancelada (la solicitud se canceló con la cita abierta; lo pone la base) o reprogramada (el personal la cambió antes de su día, con motivo; no cuenta como inasistencia; auditoría C8, D2)" },
         { "nombre": "observacion", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "En pausa o con observaciones: qué no coincidió (lo ve la persona). Si no era la persona: lo que observó el personal (lo lee la Dirección, no la persona). Cancelada: el motivo de la cancelación de la solicitud" },
         { "nombre": "pausada_en", "tipo": "timestamptz", "nulo": true, "descripcion": "Cuándo quedó en pausa; la pausa sólo dura ese día. Lo pone la base" },
         { "nombre": "atendida_por", "tipo": "text", "nulo": true, "descripcion": "Cuenta del personal que la cerró (acceso). Lo pone la base" },
@@ -492,10 +492,10 @@
       "restricciones": [
         "CONSTRAINT cita_pk PRIMARY KEY (id)",
         "CONSTRAINT cita_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id)",
-        "CONSTRAINT cita_resultado_ck CHECK (resultado IN ('pendiente', 'en_pausa', 'atendida', 'con_observaciones', 'sin_pago', 'no_se_presento', 'no_es_la_persona', 'cancelada'))",
+        "CONSTRAINT cita_resultado_ck CHECK (resultado IN ('pendiente', 'en_pausa', 'atendida', 'con_observaciones', 'sin_pago', 'no_se_presento', 'no_es_la_persona', 'cancelada', 'reprogramada'))",
         "CONSTRAINT cita_cerrada_ck CHECK ((resultado IN ('pendiente', 'en_pausa')) = (atendida_en IS NULL))",
         "CONSTRAINT cita_pausa_ck CHECK (resultado <> 'en_pausa' OR pausada_en IS NOT NULL)",
-        "CONSTRAINT cita_observacion_ck CHECK (resultado NOT IN ('en_pausa', 'con_observaciones', 'no_es_la_persona', 'cancelada') OR length(trim(observacion)) > 0)"
+        "CONSTRAINT cita_observacion_ck CHECK (resultado NOT IN ('en_pausa', 'con_observaciones', 'no_es_la_persona', 'cancelada', 'reprogramada') OR length(trim(observacion)) > 0)"
       ],
       "indices": [
         "CREATE UNIQUE INDEX cita_una_abierta ON apd.cita (solicitud_id) WHERE resultado IN ('pendiente', 'en_pausa')",

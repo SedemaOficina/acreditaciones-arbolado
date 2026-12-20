@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.1">
+<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.1">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.1">
 <link rel="stylesheet" href="app/apd.css?v=0.126">
 </head>
 <body>
@@ -76,6 +78,41 @@
       <p>Pídele ayuda a un familiar, a un amigo o al personal de la Secretaría, o ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span><span data-informes-contacto hidden></span>.</p></div>
   </div>
   <!-- ayuda:fin -->
+  <!-- Cancelar la solicitud (auditoría C8, decisión D1 de Liber del 20/12/2026): la persona, hasta antes de su cotejo
+       documental. Confirmación escrita (CANCELAR) porque no se deshace (Liber, 20/12/2026). -->
+  <dialog class="dialogo dialogo-confirma" id="dlg-cancelar-solicitud" aria-labelledby="t-cancelar-solicitud">
+    <form id="cancelar-solicitud" data-formkit="manual" action="#" method="post">
+      <h2 class="titulo-bloque dialogo-titulo" id="t-cancelar-solicitud" data-cancelar-titulo>¿Cancelar tu solicitud?</h2>
+      <p class="dialogo-consecuencias-titulo">Qué pasará:</p>
+      <ul class="dialogo-consecuencias" data-cancelar-consecuencias></ul>
+      <p class="dialogo-irreversible"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>No se puede deshacer.</p>
+      <fieldset class="grupo" data-campo="motivo" data-requerido data-uso="Registrar por qué la persona cancela su solicitud; queda como motivo del cierre (apd.solicitud.motivo_cierre).">
+        <legend class="etiqueta">¿Por qué la cancelas?</legend>
+        <!-- autocomplete off: lo decide la persona en el momento; el navegador no tiene un valor que proponer. -->
+        <div class="opciones-lista">
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="motivo" autocomplete="off" value="ya_no"><span><span class="opcion-nombre">Ya no la necesito</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="motivo" autocomplete="off" value="curso"><span><span class="opcion-nombre">Me equivoqué de curso</span><span class="opcion-desc">Después puedes iniciar la del curso correcto.</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="motivo" autocomplete="off" value="otro"><span><span class="opcion-nombre">Otro motivo</span></span></label>
+        </div>
+      </fieldset>
+      <div class="campo" data-campo="otro_motivo" data-requerido data-si="motivo=otro" data-formato="texto" data-uso="El motivo que escribe la persona cuando no es ninguno de la lista (apd.solicitud.motivo_cierre).">
+        <label class="etiqueta" for="otro-motivo">Cuéntanos el motivo</label>
+        <!-- autocomplete off: texto libre de la persona. -->
+        <textarea class="control" id="otro-motivo" name="otro_motivo" rows="2" maxlength="300" autocomplete="off"></textarea>
+      </div>
+      <div class="campo" data-campo="confirmacion" data-requerido data-formato="texto" data-uso="Confirmación escrita de que se cancela; no se guarda (la API la comprueba y la descarta).">
+        <label class="etiqueta" for="confirmacion-cancelar">Para confirmar, escribe <strong>CANCELAR</strong></label>
+        <p class="ayuda" id="ay-confirmacion-cancelar">El botón se activa cuando la palabra coincide.</p>
+        <!-- autocomplete off: es una confirmación; el navegador no debe proponerla. -->
+        <input class="control" id="confirmacion-cancelar" name="confirmacion" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ay-confirmacion-cancelar">
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones dialogo-acciones">
+        <button type="button" class="btn btn-secundario" data-cierra-dialogo>No, conservarla</button>
+        <button type="submit" class="btn btn-peligro" data-accion="enviar">Sí, cancelar mi solicitud</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 
 <footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
@@ -84,7 +121,7 @@
 </footer>
 
 <script src="formkit/js/iconos.js?v=1.9.1" defer></script>
-<!-- El núcleo del estándar, para sus avisos (FormKit.aviso, P131); esta página no tiene formulario -->
+<!-- El núcleo del estándar, para sus avisos (FormKit.aviso, P131) y el formulario «Cancelar la solicitud» (C8-A) -->
 <script src="formkit/js/validaciones.config.js?v=1.9.1" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.1" defer></script>
 <script src="app/perfil-academico.js?v=0.126" defer></script>
@@ -92,6 +129,9 @@
 <script src="app/tramites.js?v=0.126" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/archivos-prueba.js?v=0.126" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.9.1" defer></script>
+<script src="app/correos.js?v=0.126" defer></script>
+<script src="app/excepciones.js?v=0.126" defer></script>
 <script src="app/casos-prueba.js?v=0.126" defer></script>
 <script src="app/pruebas.js?v=0.126" defer></script>
 <script src="app/recorrido.js?v=0.126" defer></script>

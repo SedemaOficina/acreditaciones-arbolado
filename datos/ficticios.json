@@ -7660,6 +7660,16 @@
    "actualizado_por": ""
   },
   {
+   "tema": "plazos",
+   "tipo": "entero",
+   "clave": "reprogramaciones_cita",
+   "nivel": "B",
+   "valor": "1",
+   "nombre": "Veces que se reprograma la cita de cotejo documental antes de su día",
+   "descripcion": "Veces que el personal puede cambiar la cita de cotejo documental de una solicitud antes de su día, a petición de la persona y con motivo, sin que cuente como inasistencia (auditoría C8, decisión D2 de Liber del 20/12/2026; falta que el art. 35 de los lineamientos lo prevea, P235).",
+   "actualizado_por": ""
+  },
+  {
    "tema": "sede_informes",
    "tipo": "texto",
    "clave": "sede",

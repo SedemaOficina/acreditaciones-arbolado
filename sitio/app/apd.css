@@ -40,6 +40,8 @@
 .ficha-sigue { margin: 0; }
 .ficha-material { margin: 0; }
 .ficha-acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); }
+/* Lo que el personal hace en «Consulta de trámites» fuera del camino feliz (auditoría C8): al pie de la tarjeta */
+.ficha-excepciones { display: flex; flex-wrap: wrap; gap: var(--e-3); padding-top: var(--e-3); border-top: 1px solid var(--linea); }
 /* La cita de cotejo al principio de su ficha, antes de los datos de pago (auditoría 2026-10-18, D4) */
 .ficha-cita { padding: var(--e-1) var(--e-4); border-inline-start: var(--b-2) solid var(--dorado); background: var(--fondo); border-radius: var(--r-ctrl); }
 .ficha-cita .datos { border-block-start: 0; }
@@ -1400,6 +1402,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 /* Enlace a los documentos del trámite en las tarjetas de «Mis trámites» (documento.html; 13/12/2026) */
 .ficha-documentos { margin: 0; }
 .ficha-documentos .btn-enlace { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--objetivo-min); }
+/* Cancelar la solicitud (auditoría C8-A, 20/12/2026): al pie de la ficha, separada de lo que toca hacer */
+.ficha-cancelar { margin: 0; padding-top: var(--e-3); border-top: 1px solid var(--linea); }
 
 /* «Entregar la credencial» (P203, 13/12/2026): aire entre la fotografía guardada o la instrucción de imprimir y el campo */
 [data-parte] > .persona-con-foto, [data-imprimir] { margin-block-end: 1rem; }

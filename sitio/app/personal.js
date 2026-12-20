@@ -133,6 +133,8 @@
     sin_pago: { texto: 'Sin pago · cita nueva', tono: 'pend' },
     con_observaciones: { texto: 'Regresó con observaciones', tono: 'marcha' },
     no_es_la_persona: { texto: 'No era la persona · cuenta bloqueada', tono: 'error' },
+    // La cita cambiada antes de su día (auditoría C8, D2): no cuenta como inasistencia
+    reprogramada: { texto: 'Reprogramada · cita nueva', tono: 'marcha' },
     // La solicitud se canceló con la cita abierta: la base la cierra así (decisión 8, 2026-10-19)
     cancelada: { texto: 'Cancelada', tono: 'error' }
   };
