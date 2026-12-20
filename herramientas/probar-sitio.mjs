@@ -10826,6 +10826,47 @@ const MENU_ESPERADO = {
    contenido, por categorías, con iconos y globitos de lo pendiente; se pliega a una barra de iconos y lo recuerda; en
    Revisar, Cotejo, Factura y Entregar empieza plegado; facturación (una sección) sin columna. En teléfono, botón «Menú»
    que despliega la lista y Escape la cierra. */
+/* ── Menú lateral sin encimados (reporte de Liber del 19/12/2026): al plegar y desplegar, nada de la página queda encima
+   de la columna ni de su flechita. Antes la franja fija de Revisar y del cotejo (z-barra, igual que la columna abierta
+   encima) tapaba el menú abierto entre 1024 y 1599 px. Se revisa con la página bajada, en varias pantallas. ── */
+async function menuSinEncimados(navegador, ancho, alto) {
+  const t = (m) => `[menú sin encimados ${ancho}] ${m}`;
+  const paginas = ['revision.html', 'revisar.html?folio=APD-S-2026-00062', 'revisar.html?folio=APD-S-2026-00050', 'citas.html', 'grupos.html',
+    'acreditaciones.html', 'configuracion.html?perfil=administracion', 'capacitacion.html?perfil=capacitacion'];
+  const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
+  const pg = await c.newPage();
+  try {
+    for (const pagina of paginas) {
+      await pg.goto(BASE + pagina);
+      await pg.waitForSelector('.menu-plegar', { state: 'attached' });
+      await pg.mouse.wheel(0, 400);
+      await pg.waitForTimeout(300);
+      const malos = [];
+      for (let vez = 0; vez < 3; vez++) {
+        const r = await pg.evaluate(() => {
+          const menu = document.querySelector('.menu-personal');
+          const boton = menu.querySelector('.menu-plegar');
+          const m = menu.getBoundingClientRect();
+          const arriba = Math.max(m.top, 0) + 4;
+          const abajo = Math.min(m.bottom, innerHeight) - 4;
+          const fuera = [];
+          for (let y = arriba; y < abajo; y += 40) for (let x = m.left + 4; x < m.right - 4; x += 24) {
+            const e = document.elementFromPoint(x, y);
+            if (e && !menu.contains(e) && !e.closest('.menu-pruebas-boton, .menu-tip')) fuera.push(`${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`);
+          }
+          const b = boton.getBoundingClientRect();
+          const enBoton = document.elementFromPoint(b.left + b.width * 0.8, b.top + b.height / 2);
+          return { modo: menu.closest('.marco-personal').dataset.menu, fuera: [...new Set(fuera)], boton: Boolean(enBoton && enBoton.closest('.menu-plegar')) };
+        });
+        if (r.fuera.length || !r.boton) malos.push(`${r.modo}: ${r.boton ? '' : 'la flechita queda tapada; '}${r.fuera.slice(0, 3).join(', ')}`);
+        await pg.click('.menu-plegar');
+        await pg.waitForTimeout(400);
+      }
+      comprueba(!malos.length, t(`${pagina}: al plegar y desplegar, nada de la página queda encima del menú${malos.length ? ` (${malos.join(' | ')})` : ''}`));
+    }
+  } finally { await c.close(); }
+}
+
 async function menuLateral(navegador, ancho, alto) {
   const t = (m) => `[menú lateral ${ancho}] ${m}`;
   const revisaAxe = revisaAxe26(t);
@@ -11055,6 +11096,9 @@ try {
     await parte('menú lateral a 1024', () => menuLateral(navegador, 1024, 768));
     await parte('menú lateral en escritorio', () => menuLateral(navegador, 1280, 900));
     await parte('menú lateral en pantalla grande', () => menuLateral(navegador, 1920, 1080));
+    await parte('menú sin encimados a 1024', () => menuSinEncimados(navegador, 1024, 768));
+    await parte('menú sin encimados a 1280', () => menuSinEncimados(navegador, 1280, 900));
+    await parte('menú sin encimados a 1680', () => menuSinEncimados(navegador, 1680, 1000));
   }
   if (toca('material')) {
     await parte('material en teléfono', () => materialEstudio(navegador, 390, 844, 'telefono'));

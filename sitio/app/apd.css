@@ -979,7 +979,12 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .menu-personal[data-plegado="true"] .menu-cifra { position: absolute; inset-block-start: var(--b-2); inset-inline-end: 0; min-inline-size: var(--e-5); padding: 0 var(--e-1); font-size: var(--t-xs); line-height: var(--e-4); }
   /* Entre 1024 y 1599 px la columna abierta va encima del contenido (que se queda en su lugar) */
   .marco-personal[data-menu="encima"] { grid-template-columns: var(--ancho-menu-plegado) minmax(0, 1fr); }
-  .marco-personal[data-menu="encima"] > .menu-personal { position: sticky; z-index: var(--z-barra); inline-size: var(--ancho-menu); box-shadow: var(--sombra-lista); }
+  .marco-personal[data-menu="encima"] > .menu-personal { position: sticky; inline-size: var(--ancho-menu); box-shadow: var(--sombra-lista); }
+  /* La columna (y su flechita, que se asoma sobre el contenido) va por encima de lo fijo de la página: franja de contexto,
+     barra de acciones, encabezados fijos (z-barra). Antes compartía z-barra con la franja de Revisar y del cotejo y, por ir
+     antes en el documento, quedaba debajo: al abrirla encima, la franja la tapaba (reporte de Liber del 19/12/2026). */
+  .menu-personal:not(.menu-simple) { z-index: calc(var(--z-barra) + 1); }
+  body:has([data-sesion-personal]) .menu-pruebas-boton { z-index: calc(var(--z-barra) + 2); }
   /* El botón «Menú de pruebas» va abajo a la izquierda (más abajo): la columna le reserva ese lugar al final, para que no
      tape «Cerrar sesión» ni la última sección. La barra del recorrido, fuera de la columna. */
   .modo-pruebas .menu-personal:not(.menu-simple) { padding-block-end: calc(var(--objetivo-min) + 2 * var(--e-3)); }
