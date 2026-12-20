@@ -88,8 +88,6 @@
 
   function pintaBandeja(datos) {
     const persona = Object.fromEntries(datos.solicitante.map((p) => [p.id, p]));
-    // Las que se aplicaron, no lo último que se guardó (auditoría «intentar romperlo», F2 M1)
-    const revisadas = P.revisiones(datos);
 
     // Lo que ya se revisó cambió de estado (APD.cargar aplica las revisiones de la prueba); si la persona lo reenvió,
     // vuelve a estar enviada y regresa a la bandeja como reenviada
@@ -138,19 +136,6 @@
     // El módulo tabla copia el encabezado a cada celda para leerla como ficha en teléfono
     $('[data-tabla]').dispatchEvent(new CustomEvent('formkit:tabla'));
 
-    // Revisadas en la prueba: salen de la bandeja y siguen su camino («Citas de cotejo», «Grupos»); aquí se listan con su
-    // resultado y su situación actual, para seguirlas en la prueba (decisión 2026-10-17)
-    const hechas = Object.entries(revisadas).sort((a, b) => String(b[1].en).localeCompare(String(a[1].en)));
-    if (hechas.length) {
-      const porFolio = Object.fromEntries(datos.solicitud.map((s) => [s.folio, s]));
-      $('[data-revisadas-lista]').replaceChildren(...hechas.map(([folio, r]) => {
-        const s = porFolio[folio];
-        const p = s ? persona[s.solicitante_id] : null;
-        const actual = s ? APD.nombrePersonal(s.estado) : '—';
-        return el('li', {}, [el('span', { class: 'mono', texto: folio }), document.createTextNode(` · ${p ? APD.nombreCompleto(p) : ''} · ${r.texto || r.resultado} · situación actual: ${actual}`)]);
-      }));
-      $('[data-revisadas]').hidden = false;
-    }
   }
 
   function filtra(desdeUno) {
@@ -216,7 +201,6 @@
     // romperlo», F4 A6)
     $('[data-filas]').replaceChildren();
     $('[data-tabla-vacia]').hidden = true;
-    $('[data-revisadas]').hidden = true;
     $('[data-cuenta]').textContent = 'No se pudieron cargar las solicitudes. Intente de nuevo más tarde.';
   });
 }());
