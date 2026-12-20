@@ -3336,3 +3336,18 @@ el estado nuevo.
 - Reponer el examen por falla del equipo ya existía (suspender y código nuevo, sin perder respuestas ni tiempo).
 - probar-base: 613 de 613; concurrencia 31 de 31. `SOLO=excepciones` 78 de 78.
 
+## 2026-12-20 · Bloque 179 · Datos de prueba con las excepciones del trámite y lineamientos 0.15
+
+Liber pidió que lineamientos, artefactos y datos de prueba contemplen las últimas actualizaciones y todos los casos.
+
+- Datos ficticios: bloque «9 · Excepciones del trámite» en `herramientas/ficticios.mjs`, siete personas de apellido
+  «Supuesto»: cancela en línea antes de su cita; el personal cancela a petición de la persona; cita reprogramada antes del
+  día; solicitud reabierta por error del personal tras dos inasistencias; «no es la persona» (solicitud concluida y cuenta
+  bloqueada); cuenta desbloqueada por la Dirección con motivo; y corrección del apellido en la cita con factura a su nombre
+  y constancia cargada por el personal. La reprogramada y la reabierta llenan el horario del 17/12 a las 13:30.
+- `probar-reglas`: «Cambiar el correo o el teléfono no es una corrección» compara el número de correcciones antes y
+  después, porque los datos ficticios ya traen una.
+- Pendientes: campo `lineamientos` de P224, P227-P233, P235 y P236 apunta a la versión de trabajo 0.15 (fuera del repositorio).
+  La 0.15 mete los cambios dentro de los artículos existentes (31, 33, 35, 36, 42, 52, 71) para no recorrer la numeración.
+- Agenda de citas: el encabezado del día cuenta aparte «reprogramada» (C8-B), como ya contaba «no era la persona».
+- probar-base: 613 de 613 casos (sobre la 0.130).
