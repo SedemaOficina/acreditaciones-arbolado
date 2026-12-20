@@ -37,7 +37,7 @@ SELECT set_config('apd.confirmar_vaciado', :'confirmar', true);
 DO $$
 DECLARE
   -- De las hijas a las madres; TRUNCATE de todas juntas resuelve las llaves que se cruzan (solicitud y acreditación)
-  operacion text[] := ARRAY['examen', 'asistencia', 'inscripcion', 'documento', 'revision', 'cita', 'reposicion',
+  operacion text[] := ARRAY['correccion', 'examen', 'asistencia', 'inscripcion', 'documento', 'revision', 'cita', 'reposicion',
                             'sesion_solicitante', 'fotografia', 'grupo', 'solicitud', 'acreditacion', 'solicitante',
                             'folio_contador'];
   t text;

@@ -94,6 +94,8 @@ INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
    'Perfiles del personal (acceso del SIA, P27) que asignan o cambian la persona instructora de un grupo y lo confirman, separados por coma: el área de Instructores y Capacitación (capacitación) y la Dirección (administración), que ya podía hacerlo todo. Quien arma los grupos (revisión y cotejo documental) ya no lo hace (ajustes del equipo, 25/10/2026).'),
   ('perfiles_material', 'capacitacion,administracion',
    'Perfiles del personal (acceso del SIA, P27) que suben, reemplazan, editan, publican u ocultan el material de estudio, separados por coma: el área de Instructores y Capacitación (capacitación) y la administración. Revisión y cotejo documental ya no lo hace (decisión de Liber del 14/12/2026; cierra en esto P136).'),
+  ('perfiles_corrigen_datos', 'revision_cotejo,administracion',
+   'Perfiles del personal (acceso del SIA, P27) que corrigen un dato a petición de la persona («Corregir un dato»), separados por coma: revisión y cotejo documental, que la atiende en la cita, y la administración (decisión D1 de Liber del 20/12/2026).'),
   ('oportunidades_correccion', '2',
    'Veces que la persona puede corregir las observaciones de la revisión en línea. Si en la revisión de la última corrección siguen las observaciones, la solicitud se cierra («Se agotaron las oportunidades de corrección») y la persona puede iniciar una nueva. Que el cotejo documental regrese la solicitud con observaciones no cuenta (ajustes del equipo, 25/10/2026).'),
   ('minutos_bloqueo', '15',
@@ -151,7 +153,8 @@ UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, ti
   ('perfiles_cancelan_acreditacion', 'Perfiles que cancelan una acreditación', 'C', 'sistema', 'lista'),
   ('perfiles_grupos_solo_lectura', 'Perfiles que sólo consultan los grupos', 'C', 'sistema', 'lista'),
   ('perfiles_asignan_instructor', 'Perfiles que asignan instructor y confirman grupos', 'C', 'sistema', 'lista'),
-  ('perfiles_material', 'Perfiles que suben y publican el material de estudio', 'C', 'sistema', 'lista')
+  ('perfiles_material', 'Perfiles que suben y publican el material de estudio', 'C', 'sistema', 'lista'),
+  ('perfiles_corrigen_datos', 'Perfiles que corrigen un dato a petición de la persona', 'C', 'sistema', 'lista')
   ) AS c (clave, nombre, nivel, tema, tipo)
  WHERE p.clave = c.clave;
 
@@ -160,6 +163,14 @@ UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, ti
 -- Asistencia mínima, en días (decisión R33): 4 de 5 en los cursos nuevos y 1 de 1 en renovación.
 -- Calificación mínima (segunda corrección R34, 2026-10-14): 7.0 poda, 8.0 dictaminador.
 -- Pago de derechos: concepto provisional y monto vacío hasta confirmarlos con la Gaceta Oficial [pendiente].
+-- Datos que se corrigen con «Corregir un dato» (D1, 20/12/2026). Bloque 1: los de la cuenta. La factura (bloque 2), la
+-- adscripción y los estudios (bloque 3) se agregan en sus bloques.
+INSERT INTO apd.dato_corregible (clave, nombre, entidad, hasta, evidencia) VALUES
+  ('curp', 'CURP', 'solicitante', 'En cualquier momento; si ya hay credencial impresa, se repone',
+   'La constancia de CURP vigente que presente la persona'),
+  ('nombre', 'Nombre y apellidos', 'solicitante', 'En cualquier momento; si ya hay credencial impresa, se repone',
+   'La identificación que ya está en su expediente');
+
 INSERT INTO apd.curso (tipo_acreditacion, modalidad, nombre, dias_duracion, dias_minimos_asistencia, calificacion_minima, cupo_minimo, cupo_maximo, pago_concepto, pago_monto) VALUES
   ('poda',         'nueva',      'Poda y derribo · solicitud nueva',      5, 4, 7.0, 5, 25, 'Acreditación de poda y derribo de arbolado urbano', NULL),
   ('poda',         'renovacion', 'Poda y derribo · renovación',           1, 1, 7.0, 5, 25, 'Renovación de la acreditación de poda y derribo de arbolado urbano', NULL),
