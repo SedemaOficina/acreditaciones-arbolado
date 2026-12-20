@@ -3181,3 +3181,27 @@ visto bueno de las maquetas): hasta ahora la plataforma sólo decía cuántas ci
 - `docs/pendientes.json`: P69 queda sólo para confirmar con el área el número y la duración. `docs/REGLAS.md`: la regla.
 - Mapa del trámite: regla de la cita con el cupo. Lista de correos y lineamientos sin cambios (el cupo es operación; los
   lineamientos no fijan horarios).
+
+## 2026-12-20 · Bloque 170 · Factura a su nombre pedida en la cita
+
+Pregunta de Liber (20/12/2026): si en línea marcó que no quería factura a su nombre y en la cita dice que sí y trae su
+constancia de situación fiscal, ¿el personal puede hacer algo? No podía: enviada la solicitud, `solicitud_cerrada`
+bloqueaba `factura_con_datos` y Facturación sólo habría podido cargar una factura con el RFC genérico
+(`factura_generica`). Liber eligió en ficha que el personal cargue la constancia en la cita.
+
+- Base (`03-apd-reglas.sql`): `apd.solicitud_cambio` deja pasar `factura_con_datos` de false a true sólo al personal, con
+  la solicitud validada, la cita de cotejo abierta (por atender o en pausa) y sin factura; cualquier otro cambio a su
+  nombre después de enviar es `factura_fuera_de_cita` y el regreso a público en general sigue en `solicitud_cerrada`. Al
+  terminar el cotejo, con factura a su nombre hace falta la constancia vigente (`sin_constancia`). `apd.documento_alta`
+  trata esa constancia como documento de la cita: la carga el personal y queda aceptada. La bitácora registra
+  `factura_a_su_nombre`. Seis casos nuevos en `probar-reglas.mjs` (567 de 567).
+- Pantalla (`cotejo.html`, `app/cotejo.js`): en «Pago», sólo si pidió público en general y no hay factura (auxiliar
+  `ofrecer_factura_nombre`), la casilla «Ahora quiere su factura a su nombre»; al marcarla, la carga de la constancia
+  (obligatoria). El resumen de «Resultado» dice «Factura: a su nombre, con su constancia» y el resultado le dice al
+  personal que Facturación la emite a su nombre. En la versión de prueba la constancia se guarda antes que el registro de
+  la cita y se retira si la cita no se aplica (`app/archivos-prueba.js`); «Facturación» y «Cargar factura» dicen que la
+  pidió en la cita.
+- `herramientas/probar-sitio.mjs` (`SOLO=factura-cita`): parte nueva a 390 y 1280 px (casilla sólo para público en
+  general, sin constancia no se registra, resumen, resultado, bandeja de Facturación, sin desborde y axe).
+- Mapa del trámite: la fase del cotejo documental dice que ahí se puede pedir la factura a su nombre. Lista de correos y
+  lineamientos sin cambios.

@@ -604,6 +604,12 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 |---|---|---|
 | 2026-12-19 | **Cupo por horario** en las citas de cotejo documental: en cada horario de la lista (de 9:30 a 14:30, cada 30 minutos) caben `citas_por_horario` citas abiertas, un parámetro del nivel A que la administración cambia en «Configuración» (entre 1 y 50; de prueba, 2, hasta que el área confirme el número, P69). En «Fecha de la cita» (Revisar y cita nueva del cotejo) la hora es un botón por horario que dice «Quedan N lugares», «Queda 1 lugar» o «Lleno»; el lleno no se puede elegir, y debajo se lee «Ese día hay N citas; quedan M lugares». Al guardar se vuelve a revisar con lo guardado de ahora, y la base rechaza un horario lleno (`cita_horario_lleno`, con un candado por horario para que dos personas no tomen a la vez el último lugar). Se descartaron el cupo por día sin hora y sólo informar | Liber Saltijeral (ficha del 19/12, opción recomendada, y visto bueno de las maquetas) |
 
+## Decisiones del 2026-12-20 (factura a su nombre pedida en la cita)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-20 | **Factura a su nombre pedida en la cita de cotejo documental.** Quien pidió en línea factura a público en general y en su cita trae su constancia de situación fiscal ya no se queda con la factura genérica: en el paso «Pago», el personal marca «Ahora quiere su factura a su nombre» y carga ahí la constancia (PDF, hasta 5 MB). La constancia queda aceptada a nombre de quien atendió, la solicitud pasa a factura con datos (`factura_con_datos`) y la bitácora lo registra (`factura_a_su_nombre`). Sólo durante la cita abierta y antes de que exista la factura; nadie más lo cambia después de enviar (`factura_fuera_de_cita`), y con la casilla marcada el cotejo no termina sin la constancia (`sin_constancia`). Facturación la ve a su nombre en su bandeja. El sentido inverso (de a su nombre a público en general) no se abrió, y si Facturación ya hubiera emitido la factura genérica, cancelarla y emitir otra sigue fuera del sistema | Liber Saltijeral (ficha del 20/12, opción recomendada: el personal carga la constancia; se descartaron la cita en pausa para que la persona la suba y dejarlo como estaba) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
