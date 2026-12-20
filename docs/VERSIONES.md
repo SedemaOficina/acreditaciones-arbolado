@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.121 | 19/12/26, 7:41 p.m. | Merge pull request #87: avisos de la cita a todo lo ancho |
 | 0.120 | 19/12/26, 3:37 p.m. | Bloque 166: Revisar y Cotejo sin franja; «¿Qué debe corregir?»; fecha de la cita (#86) |
 | 0.119 | 19/12/26, 12:33 p.m. | Merge pull request #85 from SedemaOficina/estandar-1.9.0 |
 | 0.118 | 17/12/26, 8:28 p.m. | Merge pull request #83 from SedemaOficina/combinado-unico |
