@@ -181,7 +181,7 @@ if (iSitio > 0) {
     await irTitulo(page, 'Fecha de la cita');
     const dia = await page.getAttribute('[data-campo="cita_fecha"]', 'data-min');
     await page.fill('#cita_fecha', dia.split('-').reverse().join('/'));
-    await page.selectOption('#cita_hora', '12:30');
+    await page.check('input[name="cita_hora"][value="12:30"]');
     await page.evaluate(() => { const b = document.querySelector('#formulario [data-accion="enviar"]'); const i = FormKit.pasos.elementos.findIndex((p) => p.contains(b)); if (i >= 0) FormKit.pasos.ir(i); });
     await page.click('#formulario [data-accion="enviar"]');
     await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
