@@ -419,6 +419,7 @@
         { "nombre": "pago_referencia", "tipo": "text", "nulo": true, "descripcion": "Referencia del pago de derechos que se da a la persona con su cita. La asigna la base al validar en línea. Formato provisional (folio sin guiones) hasta definir con Finanzas la referencia o línea de captura" },
         { "nombre": "lista_para_curso_en", "tipo": "timestamptz", "nulo": true, "descripcion": "Inicio de la espera de grupo; no cambia si un grupo se cancela, para conservar la antigüedad" },
         { "nombre": "motivo_cierre", "tipo": "text", "nulo": true, "descripcion": "Motivo de cancelación, conclusión sin atender (también «Se agotaron las oportunidades de corrección», 25/10/2026) o rechazo" },
+        { "nombre": "estado_antes_cierre", "tipo": "text", "nulo": true, "descripcion": "Estado en que estaba al cerrarse (cancelada, concluida sin atender, rechazada o sin derecho a examen): dice a dónde regresa si la Dirección la reabre (auditoría C8, D3). Lo pone la base" },
         { "nombre": "folio_origen", "tipo": "text", "nulo": true, "descripcion": "Folio en Kobo, para las migradas" },
         { "nombre": "creada_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Alta" }
       ],
@@ -487,6 +488,7 @@
         { "nombre": "pausada_en", "tipo": "timestamptz", "nulo": true, "descripcion": "Cuándo quedó en pausa; la pausa sólo dura ese día. Lo pone la base" },
         { "nombre": "atendida_por", "tipo": "text", "nulo": true, "descripcion": "Cuenta del personal que la cerró (acceso). Lo pone la base" },
         { "nombre": "atendida_en", "tipo": "timestamptz", "nulo": true, "descripcion": "Cuándo se cerró. Lo pone la base" },
+        { "nombre": "anulada", "tipo": "boolean", "nulo": false, "defecto": "false", "descripcion": "Inasistencia anulada por la Dirección al reabrir la solicitud por un error del personal: ya no cuenta (auditoría C8, D3). La pone la base" },
         { "nombre": "creada_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Alta. Lo pone la base" }
       ],
       "restricciones": [
@@ -737,7 +739,7 @@
         {"nombre":  "valor_anterior", "tipo":  "text", "nulo":  false, "defecto":  "''", "descripcion":  "Valor antes de corregir"},
         {"nombre":  "valor_nuevo", "tipo":  "text", "nulo":  false, "defecto":  "''", "descripcion":  "Valor corregido"},
         {"nombre":  "motivo", "tipo":  "text", "nulo":  false, "descripcion":  "Por qué se corrigió (al menos 10 caracteres)"},
-        {"nombre":  "pedida_en", "tipo":  "text", "nulo":  false, "descripcion":  "Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2)"},
+        {"nombre":  "pedida_en", "tipo":  "text", "nulo":  false, "descripcion":  "Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir o calificación; auditoría C8, D3)"},
         {"nombre":  "corregida_por", "tipo":  "text", "nulo":  false, "descripcion":  "Cuenta del personal que corrigió; la pone la base"},
         {"nombre":  "perfil", "tipo":  "text", "nulo":  false, "defecto":  "''", "descripcion":  "Perfil con el que corrigió; lo pone la base"},
         {"nombre":  "corregida_en", "tipo":  "timestamptz", "nulo":  false, "defecto":  "now()", "descripcion":  "Cuándo se corrigió; lo pone la base"}
@@ -747,7 +749,7 @@
         "CONSTRAINT correccion_solicitante_fk FOREIGN KEY (solicitante_id) REFERENCES apd.solicitante (id)",
         "CONSTRAINT correccion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id)",
         "CONSTRAINT correccion_dato_fk FOREIGN KEY (dato) REFERENCES apd.dato_corregible (clave)",
-        "CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte'))",
+        "CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte', 'error_personal'))",
         "CONSTRAINT correccion_motivo_ck CHECK (length(trim(motivo)) >= 10)"
       ],
       "indices": [

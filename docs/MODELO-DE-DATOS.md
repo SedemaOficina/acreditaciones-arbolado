@@ -472,6 +472,7 @@ Un trámite: una persona, un curso. El expediente físico es de la persona (apd.
 | `pago_referencia` | `text` | No | Referencia del pago de derechos que se da a la persona con su cita. La asigna la base al validar en línea. Formato provisional (folio sin guiones) hasta definir con Finanzas la referencia o línea de captura |
 | `lista_para_curso_en` | `timestamptz` | No | Inicio de la espera de grupo; no cambia si un grupo se cancela, para conservar la antigüedad |
 | `motivo_cierre` | `text` | No | Motivo de cancelación, conclusión sin atender (también «Se agotaron las oportunidades de corrección», 25/10/2026) o rechazo |
+| `estado_antes_cierre` | `text` | No | Estado en que estaba al cerrarse (cancelada, concluida sin atender, rechazada o sin derecho a examen): dice a dónde regresa si la Dirección la reabre (auditoría C8, D3). Lo pone la base |
 | `folio_origen` | `text` | No | Folio en Kobo, para las migradas |
 | `creada_en` | `timestamptz` | Sí | Alta (por omisión: `now()`) |
 
@@ -540,6 +541,7 @@ Cada cita de cotejo presencial y lo que pasó en ella (decisiones 2026-10-17, Li
 | `pausada_en` | `timestamptz` | No | Cuándo quedó en pausa; la pausa sólo dura ese día. Lo pone la base |
 | `atendida_por` | `text` | No | Cuenta del personal que la cerró (acceso). Lo pone la base |
 | `atendida_en` | `timestamptz` | No | Cuándo se cerró. Lo pone la base |
+| `anulada` | `boolean` | Sí | Inasistencia anulada por la Dirección al reabrir la solicitud por un error del personal: ya no cuenta (auditoría C8, D3). La pone la base (por omisión: `false`) |
 | `creada_en` | `timestamptz` | Sí | Alta. Lo pone la base (por omisión: `now()`) |
 
 Restricciones e índices:
@@ -802,7 +804,7 @@ Cada dato que el personal corrigió a petición de la persona: antes, después, 
 | `valor_anterior` | `text` | Sí | Valor antes de corregir (por omisión: `''`) |
 | `valor_nuevo` | `text` | Sí | Valor corregido (por omisión: `''`) |
 | `motivo` | `text` | Sí | Por qué se corrigió (al menos 10 caracteres) |
-| `pedida_en` | `text` | Sí | Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2) |
+| `pedida_en` | `text` | Sí | Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir o calificación; auditoría C8, D3) |
 | `corregida_por` | `text` | Sí | Cuenta del personal que corrigió; la pone la base |
 | `perfil` | `text` | Sí | Perfil con el que corrigió; lo pone la base (por omisión: `''`) |
 | `corregida_en` | `timestamptz` | Sí | Cuándo se corrigió; lo pone la base (por omisión: `now()`) |
@@ -813,7 +815,7 @@ Restricciones e índices:
 - `CONSTRAINT correccion_solicitante_fk FOREIGN KEY (solicitante_id) REFERENCES apd.solicitante (id)`
 - `CONSTRAINT correccion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id)`
 - `CONSTRAINT correccion_dato_fk FOREIGN KEY (dato) REFERENCES apd.dato_corregible (clave)`
-- `CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte'))`
+- `CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte', 'error_personal'))`
 - `CONSTRAINT correccion_motivo_ck CHECK (length(trim(motivo)) >= 10)`
 - `CREATE INDEX correccion_persona ON apd.correccion (solicitante_id, corregida_en)`
 - `CREATE INDEX correccion_dato ON apd.correccion (dato, corregida_en)`
