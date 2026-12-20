@@ -1571,10 +1571,13 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 /* Sin franja arriba mientras se ven los pasos (pedido de Liber del 19/12/2026; APD_PERSONAL.franjaEnColumna): desde 1280 px,
    en «Revisar una solicitud» y «Cita de cotejo», la solicitud (tipo, folio y vuelta o cita), la última oportunidad y «Datos
    de la persona» van debajo de la persona, en la columna de los pasos. El regreso ya está en el menú lateral y el estado,
-   mientras se revisa, siempre dice lo mismo. Al registrar (la barra de pasos se oculta) la franja regresa con el estado nuevo. */
+   mientras se revisa, siempre dice lo mismo. Al registrar tampoco regresa (reporte de Liber del 20/12/2026): la tarjeta del
+   resultado ya dice cómo quedó, a quién y qué sigue, y trae el regreso. */
 @media (min-width: 1280px) {
   .area-trabajo:has(> .barra-fija:not([hidden])) { --alto-franja: 0px; grid-template-areas: "pasos notas visor" "pasos form visor"; grid-template-rows: auto minmax(0, 1fr); }
   .area-trabajo:has(> .barra-fija:not([hidden])) > .franja-contexto { display: none; }
+  .area-trabajo:has(~ [data-resultado]:not([hidden])) { --alto-franja: 0px; }
+  .area-trabajo:has(~ [data-resultado]:not([hidden])) > .franja-contexto { display: none; }
   .persona-lateral-caso { grid-column: 1 / -1; justify-self: stretch; display: grid; gap: var(--e-2); justify-items: stretch; text-align: center; margin-block-start: var(--e-1); }
   .persona-lateral-caso:empty { display: none; }
   /* Lo que viene de la franja trae su área (caso, datos): en la columna va uno debajo del otro */
