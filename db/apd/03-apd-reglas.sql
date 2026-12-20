@@ -668,6 +668,22 @@ BEGIN
     PERFORM apd.error('bitacora_directa', 'La bitácora sólo la escriben las reglas de la base');
   END IF;
   SELECT * INTO d FROM apd.dato_corregible WHERE clave = p_dato;
+  -- La calificación no se escribe a mano (decisión de Liber del 20/12/2026): sólo el examen en línea la recalcula, con las
+  -- respuestas guardadas, cuando se corrige la clave de una pregunta
+  IF p_dato = 'calificacion' THEN
+    IF apd.contexto('usuario_tipo') <> 'sistema' OR pedida <> 'recalculo' THEN
+      PERFORM apd.error('calificacion_no_se_escribe', 'La calificación no se escribe a mano: la recalcula el examen en línea con las respuestas guardadas cuando se corrige la clave de una pregunta');
+    END IF;
+    IF length(motivo) < 10 THEN
+      PERFORM apd.error('correccion_sin_motivo', 'Escriba por qué se corrige (al menos 10 caracteres): queda en el historial');
+    END IF;
+    INSERT INTO apd.correccion (solicitante_id, solicitud_id, dato, valor_anterior, valor_nuevo, motivo, pedida_en, corregida_por, perfil, corregida_en)
+    VALUES (p_solicitante, p_solicitud, p_dato, coalesce(p_antes, ''), coalesce(p_despues, ''), motivo, pedida,
+            apd.contexto('usuario'), '', apd.ahora());
+    PERFORM apd.registrar('correccion_calificacion', 'solicitud', p_solicitud::text,
+      format('Recalculada: %s → %s. Motivo: %s', coalesce(p_antes, ''), coalesce(p_despues, ''), motivo));
+    RETURN;
+  END IF;
   IF apd.contexto('usuario_tipo') <> 'personal' THEN
     PERFORM apd.error('dato_de_la_secretaria', format('Tu %s sólo lo corrige la Secretaría: pídelo en tu cita de cotejo documental o a soporte',
                                                      lower(coalesce(d.nombre, p_dato))));
@@ -675,11 +691,11 @@ BEGIN
   IF d.clave IS NULL OR NOT d.activo THEN
     PERFORM apd.error('dato_no_corregible', format('Este dato no se corrige con «Corregir un dato»: %s', p_dato));
   END IF;
-  -- Los errores del propio personal (reabrir una solicitud, corregir una calificación; auditoría C8, D3) los corrige la
-  -- Dirección o la administración (perfiles_reabren); los demás datos, quien atiende la cita (perfiles_corrigen_datos)
-  IF p_dato IN ('estado_solicitud', 'calificacion') THEN
+  -- Los errores del propio personal (reabrir una solicitud; auditoría C8, D3) los corrige la Dirección o la
+  -- administración (perfiles_reabren); los demás datos, quien atiende la cita (perfiles_corrigen_datos)
+  IF p_dato = 'estado_solicitud' THEN
     IF NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_reabren'), ' ', ''), ',')) THEN
-      PERFORM apd.error('reabrir_sin_permiso', 'Reabre una solicitud o corrige una calificación la Dirección o la administración');
+      PERFORM apd.error('reabrir_sin_permiso', 'Reabre una solicitud la Dirección o la administración');
     END IF;
   ELSIF NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_corrigen_datos'), ' ', ''), ',')) THEN
     PERFORM apd.error('correccion_sin_permiso', 'Corrige los datos de una persona el personal de revisión y cotejo documental o la administración');
@@ -687,8 +703,8 @@ BEGIN
   IF length(motivo) < 10 THEN
     PERFORM apd.error('correccion_sin_motivo', 'Escriba por qué se corrige (al menos 10 caracteres): queda en el historial');
   END IF;
-  IF pedida NOT IN ('cita', 'soporte') AND NOT (pedida = 'error_personal' AND p_dato IN ('estado_solicitud', 'calificacion')) THEN
-    PERFORM apd.error('correccion_sin_origen', CASE WHEN p_dato IN ('estado_solicitud', 'calificacion')
+  IF pedida NOT IN ('cita', 'soporte') AND NOT (pedida = 'error_personal' AND p_dato = 'estado_solicitud') THEN
+    PERFORM apd.error('correccion_sin_origen', CASE WHEN p_dato = 'estado_solicitud'
       THEN 'Indique el origen: la persona lo pidió en su cita o por soporte, o fue un error del personal'
       ELSE 'Indique dónde lo pidió la persona: en su cita o por soporte' END);
   END IF;
@@ -1849,7 +1865,7 @@ BEGIN
   -- aprobada ↔ no acreditada, antes de emitir la acreditación. Nadie más lo cambia así.
   IF OLD.estado IN ('aprobada', 'no_acreditada') AND NEW.estado IN ('aprobada', 'no_acreditada') THEN
     IF pg_trigger_depth() < 2 THEN
-      PERFORM apd.error('transicion_invalida', 'El resultado del examen cambia sólo al corregir la calificación');
+      PERFORM apd.error('transicion_invalida', 'El resultado del examen cambia sólo cuando el examen en línea recalcula la calificación');
     END IF;
     SELECT e.calificacion INTO cal FROM apd.examen e JOIN apd.inscripcion i ON i.id = e.inscripcion_id
      WHERE i.solicitud_id = NEW.id AND i.activa;
@@ -3087,9 +3103,11 @@ END $$;
 CREATE TRIGGER examen_aplicar AFTER INSERT ON apd.examen
   FOR EACH ROW EXECUTE FUNCTION apd.examen_aplicar();
 
--- Corregir la calificación (P07; auditoría C8, decisión D3 de Liber del 20/12/2026): la Dirección o la administración
--- (perfiles_reabren), con motivo y origen, antes de emitir la acreditación y dentro de los dias_habiles_reabrir días
--- hábiles siguientes a la captura. Queda en «Corregir un dato» (dato calificacion) y el resultado se recalcula.
+-- Recalcular la calificación (P07; auditoría C8; decisión de Liber del 20/12/2026, «Recalcular, sin escribir números»):
+-- nadie del personal escribe una calificación. Si una pregunta tenía mal la respuesta correcta, se corrige la clave y el
+-- examen en línea (usuario_tipo sistema, origen examen_web) recalcula con las respuestas guardadas y la vuelve a enviar,
+-- con motivo, antes de emitir la acreditación y dentro de los dias_habiles_reabrir días hábiles siguientes a la
+-- captura. Queda en «Corregir un dato» (dato calificacion, pedida_en recalculo) y el resultado se recalcula.
 CREATE FUNCTION apd.examen_correccion() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE s apd.solicitud;
 BEGIN
@@ -3105,6 +3123,9 @@ BEGIN
   IF apd.hoy() > apd.suma_dias_habiles((OLD.capturado_en AT TIME ZONE 'America/Mexico_City')::date, apd.parametro_texto('dias_habiles_reabrir')::integer) THEN
     PERFORM apd.error('calificacion_fuera_de_plazo', format('La calificación se corrige dentro de los %s días hábiles siguientes a su captura',
       apd.parametro_texto('dias_habiles_reabrir')));
+  END IF;
+  IF apd.contexto('usuario_tipo') <> 'sistema' OR OLD.origen <> 'examen_web' THEN
+    PERFORM apd.error('calificacion_no_se_escribe', 'La calificación no se escribe a mano: la recalcula el examen en línea con las respuestas guardadas cuando se corrige la clave de una pregunta');
   END IF;
   PERFORM apd.anotar_correccion(s.solicitante_id, s.id, 'calificacion', OLD.calificacion::text, NEW.calificacion::text);
   RETURN NEW;

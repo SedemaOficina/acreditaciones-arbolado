@@ -3323,3 +3323,16 @@ el estado nuevo.
 - `app/personal.js`: el comentario de `franjaEnColumna` dice el comportamiento nuevo.
 - Prueba nueva `SOLO=franja` (registra de verdad en Revisar y en el cotejo, a 1100 y 1440 px): a 1440 no hay franja, el
   resultado queda hasta arriba y conserva su regreso; a 1100 la franja sigue. Sin el cambio, las dos de 1440 fallan.
+
+## 2026-12-20 · Bloque 178 · La calificación no se escribe a mano: la recalcula el examen en línea
+
+- Liber (ficha, 20/12/2026 15:52 UTC): con el examen automatizado, que el personal escriba una calificación abre una
+  puerta. Eligió «Recalcular, sin escribir números». Sustituye la parte de calificación del bloque 175.
+- Base: `apd.examen_correccion` rechaza cualquier cambio de calificación que no venga del examen en línea
+  (`usuario_tipo` sistema, origen `examen_web`): `calificacion_no_se_escribe`. Siguen el plazo y la emisión.
+  `apd.anotar_correccion` registra el recálculo con `pedida_en = recalculo` (nuevo valor del CHECK de `apd.correccion`).
+- Pantalla: se quitó «Corregir la calificación» de «Consulta de trámites»; la tarjeta dice que el examen en línea la
+  recalcula con las respuestas guardadas. El contrato para el servidor real va en docs/EXAMEN-SEB.md, sección 6.
+- Reponer el examen por falla del equipo ya existía (suspender y código nuevo, sin perder respuestas ni tiempo).
+- probar-base: 613 de 613; concurrencia 31 de 31. `SOLO=excepciones` 78 de 78.
+
