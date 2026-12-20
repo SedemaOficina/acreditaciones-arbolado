@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-19",
+  "actualizado": "2026-12-20",
   "grupos": [
     {
       "id": "direccion",
@@ -803,6 +803,22 @@
       "desde": "2026-12-19",
       "titulo": "Validar con el área los días y el plazo de la cita de cotejo documental (lunes a viernes, dentro de los 20 días hábiles siguientes a la validación)",
       "recomendacion": "Liber (19/12/2026): la regla está en la plataforma (parámetro dias_habiles_cita = 20, decisión del 26/10/2026, P205; sábados y domingos se rechazan, P150) pero falta validarla con el área. Si cambia, se ajusta el parámetro desde Configuración y el anteproyecto. Se liga a P69 (cupo y duración de cada cita)."
+    },
+    {
+      "id": "P230",
+      "grupo": "direccion",
+      "bloquea": "datos reales",
+      "desde": "2026-12-20",
+      "titulo": "Llevar a los lineamientos cómo se corrige un dato que la persona registró mal («Corregir un dato»)",
+      "recomendacion": "Decisiones D1-D2 de Liber (20/12/2026): la persona lo pide en su cita de cotejo documental o por soporte, y el personal de revisión y cotejo documental o la administración lo corrige con motivo, que queda en el historial; no se pide un documento que la Secretaría ya tiene (LNETB, art. 78). Falta el artículo del anteproyecto que lo diga: [Art. __, fracc. __]. Hoy aplica a CURP y nombre (bloque 170); la factura, la adscripción y los estudios se agregan en los bloques 2 y 3."
+    },
+    {
+      "id": "P231",
+      "grupo": "finanzas",
+      "bloquea": "datos reales",
+      "desde": "2026-12-20",
+      "titulo": "Confirmar con Facturación cómo cancela y sustituye una factura ya emitida con datos equivocados, y quién paga la reposición de una credencial con error",
+      "recomendacion": "Decisión D3 de Liber (20/12/2026): se incluye en el bloque 4 de «Corregir un dato» (factura sustituta ligada a la anterior; tercer motivo de reposición, «error en los datos», sin acta). Antes de programarlo: si Facturación hoy cancela y sustituye CFDI, en qué plazo, y si la reposición por error de la persona paga cuota y la de error de la Secretaría no."
     }
   ],
   "resueltos": [

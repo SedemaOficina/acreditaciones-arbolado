@@ -3181,3 +3181,26 @@ visto bueno de las maquetas): hasta ahora la plataforma sólo decía cuántas ci
 - `docs/pendientes.json`: P69 queda sólo para confirmar con el área el número y la duración. `docs/REGLAS.md`: la regla.
 - Mapa del trámite: regla de la cita con el cupo. Lista de correos y lineamientos sin cambios (el cupo es operación; los
   lineamientos no fijan horarios).
+
+## 2026-12-20 · Bloque 170 · «Corregir un dato», bloque 1: registro común en la base
+
+Pregunta de Liber (20/12/2026): qué pasa si alguien registra algo, se equivoca y pide al personal cambiarlo, como la
+factura; si debe estar en otras partes o como una acción consolidada. Análisis en el doc «Corrección de datos a petición
+de la persona»; Liber eligió en fichas D1 (una sola acción), D2 (lo pide en la cita o por soporte) y D3 (factura emitida
+y credencial con error, en el bloque 4).
+
+- `db/esquema.json` (y lo generado): tablas nuevas `apd.dato_corregible` (catálogo: qué dato, dónde vive, hasta cuándo,
+  qué evidencia) y `apd.correccion` (antes, después, motivo, `pedida_en` cita o soporte, quién, perfil, cuándo).
+- `03-apd-reglas.sql`: `apd.anotar_correccion` (SECURITY DEFINER, search_path fijo, sólo desde un disparador) comprueba
+  personal, perfil de `perfiles_corrigen_datos`, dato activo, motivo y origen, y escribe el registro y la bitácora. La
+  CURP pasa por ella; el nombre y los apellidos, que antes cambiaban sin control ni rastro, también.
+- `04-apd-catalogos.sql`: parámetro `perfiles_corrigen_datos` (nivel C: `revision_cotejo,administracion`) y los dos datos
+  activos, `curp` y `nombre`. `05`: la cuenta del servicio sólo lee el catálogo y el registro. El vaciado tras la prueba
+  borra también `apd.correccion`.
+- `herramientas/probar-reglas.mjs`: 9 casos nuevos (la persona no corrige su nombre; sin motivo, sin origen o con otro
+  perfil no se puede; con motivo queda antes y después; correo y teléfono no son corrección; nadie escribe el registro a
+  mano; dato inactivo) y tres casos existentes que ya corrigen con perfil, motivo y origen.
+- Sin cambios de pantalla: «Corregir un dato» se muestra primero en maqueta (bloque 2). Pendientes nuevos P230
+  (lineamientos) y P231 (Facturación). Mapa del trámite: regla nueva de quién corrige nombre y CURP. Lista de correos sin
+  cambios (el correo a la persona llega con la pantalla).
+

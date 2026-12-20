@@ -236,6 +236,20 @@ queda bien, pero la persona del personal debe recibir «La solicitud cambió: re
 transacción que decide sobre una solicitud con `SELECT 1 FROM apd.solicitud WHERE id = $1 FOR UPDATE`, o reintentándola
 una vez ante `40P01`.
 
+## Corregir un dato (decisiones D1-D3 de Liber del 20/12/2026)
+
+Cuando la persona registró algo mal y lo pide al personal (en su cita de cotejo documental o por soporte), lo corrige el
+personal con una sola acción. La regla de cada tabla llama `apd.anotar_correccion`, que exige:
+
+- personal (`dato_de_la_secretaria` si lo intenta la persona) con un perfil de `perfiles_corrigen_datos`
+  (`correccion_sin_permiso`; hoy revisión y cotejo documental y administración);
+- un dato activo del catálogo `apd.dato_corregible` (`dato_no_corregible`);
+- motivo de al menos 10 caracteres (`correccion_sin_motivo`) y dónde lo pidió, `cita` o `soporte` (`correccion_sin_origen`).
+
+Deja un renglón en `apd.correccion` (antes, después, motivo, dónde, quién, perfil, cuándo) y otro en la bitácora
+(`correccion_<dato>`). Sólo la escriben las reglas: la cuenta del servicio la lee. Datos activos: `curp` (además
+`curp_sin_motivo`) y `nombre` (nombre y apellidos). Correo y teléfono no son correcciones: los cambia la persona.
+
 ## Sin registro asistido (decisión de Liber del 26/10/2026)
 
 Quien no sabe leer ni escribir usa el sistema igual que todos, con su propia cuenta, correo y contraseña, y puede pedir
