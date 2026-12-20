@@ -3181,3 +3181,15 @@ visto bueno de las maquetas): hasta ahora la plataforma sólo decía cuántas ci
 - `docs/pendientes.json`: P69 queda sólo para confirmar con el área el número y la duración. `docs/REGLAS.md`: la regla.
 - Mapa del trámite: regla de la cita con el cupo. Lista de correos y lineamientos sin cambios (el cupo es operación; los
   lineamientos no fijan horarios).
+
+## 2026-12-19 · Bloque 170 · Bandeja sin «Revisadas en esta prueba»
+
+Pregunta de Liber (19/12/2026, captura): para qué es la lista «Revisadas en esta prueba». Era una ayuda de la versión de
+prueba (2026-10-17) para seguir lo revisado en ese navegador; repetía «Consulta de trámites», su pendiente en amarillo ya
+había caducado (la entrega de la credencial existe desde la 0.81) y una revisión guardada por otro camino salía «cita el ·»
+sin fecha. Eligió quitarla (ficha, opción recomendada).
+
+- `sitio/revision.html` y `app/revision.js`: fuera el bloque y su código; la bandeja sólo lista lo que falta revisar.
+- Pruebas: «guardado» comprueba que la revisada sale y que ya no hay lista; F2 M1 lee la revisión aplicada de los datos;
+  A6 rompe el conteo de citas (va después de pintar las filas) en lugar de la lista quitada.
+- Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla).

@@ -604,6 +604,12 @@ sin llamar a quien mantiene el código. Inventario y propuesta en los documentos
 |---|---|---|
 | 2026-12-19 | **Cupo por horario** en las citas de cotejo documental: en cada horario de la lista (de 9:30 a 14:30, cada 30 minutos) caben `citas_por_horario` citas abiertas, un parámetro del nivel A que la administración cambia en «Configuración» (entre 1 y 50; de prueba, 2, hasta que el área confirme el número, P69). En «Fecha de la cita» (Revisar y cita nueva del cotejo) la hora es un botón por horario que dice «Quedan N lugares», «Queda 1 lugar» o «Lleno»; el lleno no se puede elegir, y debajo se lee «Ese día hay N citas; quedan M lugares». Al guardar se vuelve a revisar con lo guardado de ahora, y la base rechaza un horario lleno (`cita_horario_lleno`, con un candado por horario para que dos personas no tomen a la vez el último lugar). Se descartaron el cupo por día sin hora y sólo informar | Liber Saltijeral (ficha del 19/12, opción recomendada, y visto bueno de las maquetas) |
 
+## Decisiones del 2026-12-19 (bandeja sin «Revisadas en esta prueba»)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-19 | **Sin «Revisadas en esta prueba»** al final de «Solicitudes por revisar»: era una ayuda de la versión de prueba (2026-10-17) que repetía lo que da «Consulta de trámites» y traía un pendiente ya caducado (la entrega de la credencial existe desde la 0.81). Lo revisado sólo sale de la bandeja | Liber Saltijeral (ficha del 19/12, opción recomendada) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
