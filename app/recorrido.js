@@ -234,7 +234,9 @@
         for (let d = new Date(desde.getTime() + 2 * 864e5); iso(d) <= tope; d = new Date(d.getTime() + 864e5)) {
           if (!APD_PERSONAL.motivoDiaCita(iso(d))) { pon('#cita_fecha', dma(iso(d))); break; }
         }
-        pon('#cita_hora', '10:00');
+        // La hora es un botón por horario (cupo por horario, 19/12/2026): el primero que tenga lugar
+        const hora = $('input[name="cita_hora"][value="10:00"]:not(:disabled)') || $('input[name="cita_hora"]:not(:disabled)');
+        if (hora) { hora.checked = true; avisa(hora); }
         await envia();
         return (await hasta(() => $('#formulario[hidden]'))) ? '' : 'No se pudo registrar la revisión: revisa el mensaje del formulario.';
       } },
