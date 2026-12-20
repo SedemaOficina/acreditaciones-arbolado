@@ -271,7 +271,10 @@
       // Sin pago, el aviso ya trae sus pasos; no se repiten abajo
       if (s.cita_motivo === 'sin_pago') sigue = '';
       else sigue = { pasos: ['Lleva los originales de tus documentos, sin copias.', 'Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', `Acude a tu cita nueva ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
-      cambio.push(s.cita_motivo === 'sin_pago'
+      cambio.push(s.cita_motivo === 'reprogramada'
+        // La Secretaría la cambió antes de su día, a petición de la persona (auditoría C8, D2): no cuenta como inasistencia
+        ? FormKit.aviso(el('div', { class: 'aviso', 'data-cita-reprogramada': '' }), { tono: 'neutro', titulo: `La Secretaría cambió tu cita del ${fechaCorta(s.cita_anterior)}`, texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, s.reprogramada_motivo ? `Motivo: ${APD.paraTi(s.reprogramada_motivo)}` : null].filter(Boolean) })
+        : s.cita_motivo === 'sin_pago'
         ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: 'No presentaste tu comprobante de pago', texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, APD.tituloPasos()], pasos: ['Si ya pagaste, imprime el comprobante de ese pago: no pagues otra vez.', 'Si todavía no pagas, paga con los datos de abajo e imprime tu comprobante.', `Acude a tu cita nueva ${acudeEl} con el comprobante y los originales de tus documentos.`] })
         : FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: `No te presentaste a tu cita del ${fechaCorta(s.cita_anterior)}`, texto: `Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}. Si tampoco te presentas, tu solicitud se cierra.` }));
     }
@@ -406,7 +409,7 @@
         : porInasistencia ? estado('Cerrada: no te presentaste', 'error')
           : s.estado === 'inscrita' && g && g.grupo && g.grupo.estado === 'en_integracion' ? estado('Grupo por confirmar', 'marcha')
           : APD.estadoSolicitud(s);
-    return el('article', { class: 'ficha' }, [
+    return el('article', { class: 'ficha', 'data-folio': s.folio }, [
       el('div', { class: 'ficha-cabeza' }, [
         el('h4', { class: 'ficha-titulo', texto: `${APD.TIPOS[s.tipo_acreditacion]} · ${APD.MODALIDADES[s.modalidad].toLowerCase()}` }),
         etiqueta
@@ -491,6 +494,74 @@
   // Sólo en «Mis trámites»: en otras pantallas este archivo sólo presta sus tarjetas
   if (!document.querySelector('[data-acreditaciones]')) return;
 
+  /* ----- Cancelar la solicitud en línea (auditoría C8, decisión D1 de Liber del 20/12/2026) -----
+     Hasta antes de su cotejo documental la persona la cancela aquí, con su motivo y escribiendo CANCELAR (no se deshace).
+     Después ya presentó su pago: lo pide a la Secretaría y la cancela el personal. Como la base (cancelar_tras_cotejo). */
+  let dialogoCancelar = null;
+  let cancelando = null;
+  const FECHA_CITA = (s) => fechaLarga(s.cita_en, { hora: true });
+  function cancelarEnLinea(datos, persona, enCurso) {
+    const X = global.APD_EXCEPCIONES;
+    if (!X) return;
+    if (!dialogoCancelar) {
+      dialogoCancelar = X.dialogo('cancelar-solicitud', {
+        palabra: 'CANCELAR',
+        textoPalabra: 'Escribe CANCELAR, en mayúsculas, para confirmar.',
+        alAbrir(s) {
+          cancelando = s;
+          document.querySelector('[data-cancelar-titulo]').textContent = `¿Cancelar tu solicitud ${s.folio}?`;
+          document.querySelector('[data-cancelar-consecuencias]').replaceChildren(...[
+            'Tu trámite termina y la Secretaría deja de revisarlo.',
+            s.estado === 'validada_en_linea' && s.cita_en ? `Se libera tu cita del ${FECHA_CITA(s)}.` : null,
+            s.estado === 'validada_en_linea' ? 'Si ya pagaste los derechos, el pago queda con esta solicitud: no se usa en otra.' : null,
+            'Puedes iniciar una solicitud nueva cuando quieras.'
+          ].filter(Boolean).map((t) => el('li', { texto: t })));
+        },
+        enviar(d) {
+          const s = cancelando;
+          const motivo = X.motivoPersona(d);
+          return X.guardaComprobado({
+            folio: s.folio,
+            antes: (d1) => { const x = d1.solicitud.find((y) => y.folio === s.folio); return x && APD.CANCELA_PERSONA.includes(x.estado) ? null : 'tu solicitud ya cambió: recarga la página para verla como está'; },
+            evento: () => ({ tipo: 'cancelar_solicitud', quien: 'persona', solicitante_id: persona.id, motivo }),
+            comprueba: (d2) => ((d2.solicitud.find((y) => y.folio === s.folio) || {}).estado === 'cancelada' ? null : 'tu solicitud no se canceló: recarga la página para verla como está')
+          }).catch((e) => Promise.reject(e && e.almacenamiento ? APD.noGuardo('No se canceló tu solicitud', 'tu cancelación', 'tú')
+            : e && e.motivo ? APD.rechazo('No se canceló tu solicitud', `${e.motivo.charAt(0).toLocaleUpperCase('es-MX')}${e.motivo.slice(1)}.`) : e))
+            .then(({ datos: d2 }) => {
+              dialogoCancelar.dlg.close();
+              sessionStorage.setItem('apd.tramites.cancelada', s.folio);
+              location.reload();
+              return d2;
+            });
+        }
+      });
+    }
+    for (const s of enCurso) {
+      const ficha = document.querySelector(`[data-solicitudes] article.ficha[data-folio="${CSS.escape(s.folio)}"]`);
+      if (!ficha) continue;
+      if (APD.CANCELA_PERSONA.includes(s.estado)) {
+        const b = el('button', { type: 'button', class: 'btn btn-peligro-contorno', 'data-cancelar-solicitud': s.folio, texto: 'Cancelar esta solicitud' });
+        b.addEventListener('click', () => dialogoCancelar.abre(s));
+        ficha.append(el('p', { class: 'ficha-cancelar' }, [b]));
+      } else if (!['aprobada', 'acreditada'].includes(s.estado)) {
+        ficha.append(el('p', { class: 'ficha-cancelar texto-gris', texto: 'Ya pasaste tu cotejo documental: si quieres cancelar esta solicitud, pídelo a la Secretaría.' }));
+      }
+    }
+    // Recién cancelada: lo dice arriba, con el correo que se le manda
+    let folio = null;
+    try { folio = sessionStorage.getItem('apd.tramites.cancelada'); sessionStorage.removeItem('apd.tramites.cancelada'); } catch (e) { folio = null; }
+    const s = folio && datos.solicitud.find((x) => x.folio === folio && x.solicitante_id === persona.id && x.estado === 'cancelada');
+    if (s) {
+      const aviso = FormKit.aviso(el('div', { class: 'aviso', 'data-cancelada': '', tabindex: '-1' }), { tono: 'ok', titulo: `Cancelaste tu solicitud ${s.folio}`,
+        texto: 'Puedes iniciar una solicitud nueva cuando quieras.' });
+      document.querySelector('main .titulo-paso').after(aviso);
+      if (global.APD_CORREO) global.APD_CORREO.muestra(aviso.parentNode, { clave: 'S9', para: 'persona', a: { nombre: APD.nombreCompleto(persona), correo: persona.correo },
+        asunto: `Cancelaste tu solicitud ${s.folio}`, antes: aviso.nextSibling,
+        lineas: [`Tu solicitud ${s.folio} (${APD.TIPOS[s.tipo_acreditacion]}) quedó cancelada el ${fechaCorta(s.estado_desde)}.`, `Motivo: ${APD.paraTi(s.motivo_cierre)}`, 'Puedes iniciar una solicitud nueva cuando quieras.'] });
+      aviso.focus();
+    }
+  }
+
   APD.cargar().then((datos) => {
     const persona = APD.requiereSesion(datos);
     if (!persona) return;
@@ -524,6 +595,8 @@
     if (lugares.size) donde.querySelector('[data-donde]').replaceChildren(dondeEs(datos, lugares));
     document.querySelector('[data-anteriores-seccion]').hidden = !anteriores.length;
     document.querySelector('[data-anteriores]').replaceChildren(...anteriores.map((s) => fichaSolicitud(datos, s, persona)));
+
+    cancelarEnLinea(datos, persona, enCurso);
 
     // Con «Iniciar una solicitud nueva» en la solicitud cerrada por oportunidades agotadas, no se repite abajo (una sola
     // acción principal; ajustes del equipo, 25/10/2026)

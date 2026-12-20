@@ -43,6 +43,9 @@
   /* El nombre del estado para el personal */
   const nombrePersonal = (estado) => { const e = ESTADOS[estado]; return e ? e.personal || e.texto : estado; };
   const FINALES = ['acreditada', 'no_acreditada', 'sin_derecho_examen', 'cancelada', 'concluida_sin_atender', 'rechazada'];
+  /* Hasta cuándo cancela la persona en línea (auditoría C8, decisión D1 de Liber del 20/12/2026; la base: cancelar_tras_cotejo):
+     hasta antes de su cotejo documental, donde presenta su pago. Después lo pide y la cancela el personal. */
+  const CANCELA_PERSONA = ['borrador', 'enviada', 'con_observaciones', 'validada_en_linea'];
 
   /* Situación de una acreditación, tal como la calcula la base. */
   const VIGENCIA = {
@@ -268,9 +271,11 @@
       const x = Object.assign({}, s, { inasistencias: cs.filter((c) => c.resultado === 'no_se_presento').length });
       const actual = cs[cs.length - 1];
       const previa = cs[cs.length - 2];
-      if (s.estado === 'validada_en_linea' && actual.resultado === 'pendiente' && previa && ['no_se_presento', 'sin_pago'].includes(previa.resultado)) {
-        x.cita_motivo = previa.resultado === 'sin_pago' ? 'sin_pago' : 'inasistencia';
+      if (s.estado === 'validada_en_linea' && actual.resultado === 'pendiente' && previa && ['no_se_presento', 'sin_pago', 'reprogramada'].includes(previa.resultado)) {
+        x.cita_motivo = previa.resultado === 'no_se_presento' ? 'inasistencia' : previa.resultado;
         x.cita_anterior = previa.programada_en;
+        // La reprogramada (auditoría C8, D2): el motivo queda en su observación («Reprogramada: …», apd.solicitud_cita)
+        if (previa.resultado === 'reprogramada') x.reprogramada_motivo = String(previa.observacion || '').replace(/^Reprogramada:\s*/, '');
       }
       if (s.estado === 'validada_en_linea' && actual.resultado === 'en_pausa') {
         const docs = d.documento.filter((doc) => doc.solicitud_id === s.id && doc.vigente && doc.estado === 'con_observacion').map((doc) => doc.requisito);
@@ -1203,7 +1208,7 @@
   global.APD = {
     fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
-    pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES,
+    pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA,
     cursoLargo, MESES, ultimoDia, nombreGrupo, grupoTitulo,
     cargar, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
