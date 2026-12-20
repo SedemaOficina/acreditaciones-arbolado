@@ -3140,3 +3140,19 @@ veía cortado, a media columna, sobre un formulario a todo lo ancho.
   angosto que lo que tiene debajo; cuenta las celdas dentro de `display: contents`) y dos estados nuevos, la cita con
   «Es su segunda cita» antes del día y al atenderla. Con el CSS anterior encuentra 4; con el nuevo, 0 en 195 pantallas.
 - Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla).
+
+## 2026-12-19 · Bloque 168 · El menú lateral ya no queda debajo de la página
+
+Reporte de Liber (19/12/2026): al plegar y desplegar el menú lateral, cosas de la pantalla principal se veían encima,
+como si el menú quedara atrás.
+
+- Causa: entre 1024 y 1599 px la columna abierta va encima del contenido con `z-index: var(--z-barra)`, el mismo de lo
+  fijo de la página (`.franja-fija` de «Revisar una solicitud» y de la cita de cotejo, `.barra-acciones-fija`). Al ir
+  después en el documento, la franja quedaba encima del menú abierto y tapaba la flechita de plegar (no se podía hacer
+  clic). En las demás pantallas la columna, fija con `position: sticky`, quedaba en el nivel 0.
+- `app/apd.css`: la columna del menú (en todos sus modos) va en `z-barra + 1`, por encima de lo fijo de la página; el
+  botón «Menú de pruebas», que se pone sobre el pie de la columna, en `z-barra + 2`. Los diálogos siguen arriba.
+- `herramientas/probar-sitio.mjs` (`SOLO=menu`): parte nueva «menú sin encimados» a 1024, 1280 y 1680 px: en 8
+  pantallas del personal, con la página bajada, pliega y despliega tres veces y revisa con `elementFromPoint` que nada de
+  la página quede encima de la columna ni de la flechita. Con el CSS anterior se detiene (la flechita no recibe el clic).
+- Mapa del trámite, lista de correos y lineamientos sin cambios (sólo pantalla).
