@@ -47,7 +47,7 @@ async function escena(nombre, url, { persona, ancho = 1366, alto = 900, hacer, r
 
 // Ayudante que corre en la página: un diálogo de confirmación como el de «Cancelar acreditación» (acreditacion.html)
 const DIALOGO = `
-  window.mqDialogo = ({ titulo, consecuencias, irreversible, campos, si, no, tono }) => {
+  window.mqDialogo = ({ titulo, consecuencias, irreversible, campos, si, no, tono, escribe, escrito }) => {
     const d = document.createElement('dialog');
     d.className = 'dialogo dialogo-confirma';
     d.innerHTML = '<form><h2 class="titulo-bloque dialogo-titulo"></h2><p class="dialogo-consecuencias-titulo">Qué pasará:</p><ul class="dialogo-consecuencias"></ul>' +
@@ -57,6 +57,15 @@ const DIALOGO = `
     for (const t of consecuencias) { const li = document.createElement('li'); li.textContent = t; d.querySelector('ul').append(li); }
     d.querySelector('[data-campos]').innerHTML = campos || '';
     const [b1, b2] = d.querySelectorAll('.dialogo-acciones .btn'); b1.textContent = no; b2.textContent = si; if (tono) b2.className = 'btn ' + tono;
+    if (escribe) {
+      const c = document.createElement('div');
+      c.className = 'campo'; c.style.cssText = 'outline:3px dashed #B28E5C;outline-offset:6px;border-radius:6px;padding:8px';
+      c.innerHTML = (window.mqTu ? '<label class="etiqueta" for="mq-conf">Para confirmar, escribe <strong>' : '<label class="etiqueta" for="mq-conf">Para confirmar, escriba <strong>') + escribe + '</strong></label><p class="ayuda">El botón se activa cuando la palabra coincide.</p><input class="control" id="mq-conf" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">';
+      d.querySelector('[data-campos]').append(c);
+      const inp = c.querySelector('input'); inp.value = escrito || '';
+      const listo = (inp.value || '').trim().toUpperCase() === escribe;
+      if (!listo) { b2.setAttribute('aria-disabled', 'true'); b2.style.opacity = '.45'; b2.style.cursor = 'not-allowed'; }
+    }
     document.querySelector('main').append(d); d.showModal();
   };
   window.mqFicha = (texto) => [...document.querySelectorAll('article.ficha')].find((f) => f.textContent.includes(texto)) || document.querySelector('article.ficha');
@@ -90,9 +99,10 @@ const botonPersona = (MARCA) => {
   p.scrollIntoView({ block: 'center' });
 };
 await escena('A1-persona-boton-cancelar-escritorio', 'tramites.html', { persona: PERSONA.luis, hacer: conDialogo(botonPersona) });
-const confirmaPersona = new Function('MARCA', DIALOGO + `window.mqDialogo({ titulo: '¿Cancelar tu solicitud APD-S-2026-00014?', no: 'No, conservarla', si: 'Sí, cancelar mi solicitud', consecuencias: ['Tu trámite termina y la Secretaría deja de revisarlo.', 'Puedes iniciar una solicitud nueva cuando quieras.'], irreversible: 'No se puede deshacer.', campos: ${JSON.stringify(motivoPersona)} });`);
-await escena('A2-persona-confirma-cancelar-escritorio', 'tramites.html', { persona: PERSONA.luis, recorte: true, hacer: confirmaPersona });
-await escena('A3-persona-confirma-cancelar-telefono', 'tramites.html', { persona: PERSONA.luis, ancho: 390, alto: 844, recorte: true, hacer: confirmaPersona });
+const confirmaPersonaCon = (ESCRITO) => new Function('MARCA', DIALOGO + `window.mqDialogo({ titulo: '¿Cancelar tu solicitud APD-S-2026-00014?', no: 'No, conservarla', si: 'Sí, cancelar mi solicitud', consecuencias: ['Tu trámite termina y la Secretaría deja de revisarlo.', 'Puedes iniciar una solicitud nueva cuando quieras.'], irreversible: 'No se puede deshacer.', campos: ${JSON.stringify(motivoPersona)}, escribe: 'CANCELAR', escrito: ${JSON.stringify(ESCRITO)} });`.replace('window.mqDialogo', 'window.mqTu = true; window.mqDialogo'));
+await escena('A2-persona-confirma-cancelar-escritorio', 'tramites.html', { persona: PERSONA.luis, recorte: true, hacer: confirmaPersonaCon('') });
+await escena('A2b-persona-confirma-escrito-escritorio', 'tramites.html', { persona: PERSONA.luis, recorte: true, hacer: confirmaPersonaCon('CANCELAR') });
+await escena('A3-persona-confirma-cancelar-telefono', 'tramites.html', { persona: PERSONA.luis, ancho: 390, alto: 844, recorte: true, hacer: confirmaPersonaCon('') });
 // Ya con cita (pagará en ella): en línea ya no; se pide en la cita o por soporte (D1: la persona hasta pagar)
 await escena('A4-persona-con-cita-sin-boton-escritorio', 'tramites.html', { persona: PERSONA.carla, hacer: conDialogo((MARCA) => {
   const f = window.mqFicha('solicitud nueva');
@@ -111,7 +121,7 @@ const accionesPersonal = (botones) => new Function('MARCA', DIALOGO + `
   f.append(d); d.scrollIntoView({ block: 'center' });`);
 await escena('A5-personal-acciones-escritorio', 'ventanilla.html?persona=' + PERSONA.carla, { hacer: accionesPersonal(
   '<button type="button" class="btn btn-secundario">Reprogramar la cita</button><button type="button" class="btn btn-peligro-contorno">Cancelar la solicitud</button>') });
-await escena('A6-personal-confirma-cancelar-escritorio', 'ventanilla.html?persona=' + PERSONA.carla, { recorte: true, hacer: new Function('MARCA', DIALOGO + `window.mqDialogo({ titulo: '¿Cancelar la solicitud APD-S-2026-00051 de CARLA MODELO EJEMPLO?', no: 'Volver sin cambios', si: 'Sí, cancelar la solicitud', consecuencias: ['El trámite termina y se cierra su cita del jueves 17 de diciembre de 2026 a las 10:00.', 'La persona recibe un correo con el motivo y puede iniciar una solicitud nueva.'], irreversible: 'Se puede reabrir dentro de los 10 días hábiles siguientes, por la Dirección o la administración.', campos: ${JSON.stringify(causaPersonal(true))} });`) });
+await escena('A6-personal-confirma-cancelar-escritorio', 'ventanilla.html?persona=' + PERSONA.carla, { recorte: true, hacer: new Function('MARCA', DIALOGO + `window.mqDialogo({ titulo: '¿Cancelar la solicitud APD-S-2026-00051 de CARLA MODELO EJEMPLO?', no: 'Volver sin cambios', si: 'Sí, cancelar la solicitud', consecuencias: ['El trámite termina y se cierra su cita del jueves 17 de diciembre de 2026 a las 10:00.', 'La persona recibe un correo con el motivo y puede iniciar una solicitud nueva.'], irreversible: 'Se puede reabrir dentro de los 10 días hábiles siguientes, por la Dirección o la administración.', campos: ${JSON.stringify(causaPersonal(true))}, escribe: 'CANCELAR' });`) });
 
 // ═════════ C8-B · Reprogramar la cita (personal, una vez) ═════════
 const reprograma = `
@@ -135,7 +145,7 @@ await escena('C4-directivo-reabrir-telefono', 'ventanilla.html?perfil=directivo&
   ['Regresa a «En revisión documental» y la revisa otra persona del personal.', 'Su rechazo del 02/12/2026 queda en el historial, junto con este motivo.', 'La persona recibe un correo.']) });
 
 // ═════════ C8-D · «No es la persona» concluye la solicitud; la Dirección desbloquea ═════════
-await escena('D1-cotejo-no-es-la-persona-escritorio', 'cotejo.html?folio=APD-S-2026-00051', { recorte: true, hacer: new Function('MARCA', DIALOGO + `window.mqDialogo({ titulo: '¿No atender a CARLA MODELO EJEMPLO?', no: 'Volver sin cambios', si: 'Sí, no atender y bloquear la cuenta', consecuencias: ['La solicitud APD-S-2026-00051 se concluye sin acreditación (lineamientos, art. 36).', 'La cuenta queda bloqueada: la persona no podrá entrar hasta que la Dirección lo aclare.', 'Se avisa a la Dirección con su nota.'] });`) });
+await escena('D1-cotejo-no-es-la-persona-escritorio', 'cotejo.html?folio=APD-S-2026-00051', { recorte: true, hacer: new Function('MARCA', DIALOGO + `window.mqDialogo({ titulo: '¿No atender a CARLA MODELO EJEMPLO?', no: 'Volver sin cambios', si: 'Sí, no atender y bloquear la cuenta', consecuencias: ['La solicitud APD-S-2026-00051 se concluye sin acreditación (lineamientos, art. 36).', 'La cuenta queda bloqueada: la persona no podrá entrar hasta que la Dirección lo aclare.', 'Se avisa a la Dirección con su nota.'], escribe: 'BLOQUEAR' });`) });
 await escena('D2-directivo-desbloquear-escritorio', 'ventanilla.html?perfil=directivo&persona=' + PERSONA.carla, { hacer: new Function('MARCA', DIALOGO + `
   const dl = document.querySelector('main section.tarjeta + section, main dl.datos')?.closest('section') || document.querySelector('main');
   const est = [...document.querySelectorAll('span.estado')].find((s) => s.textContent.includes('Cuenta'));
