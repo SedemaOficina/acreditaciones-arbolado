@@ -8021,6 +8021,62 @@ async function recorridoCuatroCursos(navegador, ancho, alto, cursos) {
 /* ── Buscador de «Facturación» (Liber, 13/12/2026: con mucho volumen, encontrar a una persona por nombre, CURP o folio) ──
    Filtra «Por facturar» y «Facturadas» (ésta, entre todas las facturas, no sólo las últimas 20); la búsqueda no va en
    la dirección; la cuenta se anuncia al dejar de escribir. A 390 y 1280 px, con axe. SOLO=facturacion */
+/* ── Factura a su nombre pedida en la cita (Liber, 20/12/2026; SOLO=factura-cita) ──
+   En línea pidió factura a público en general y en su cita de cotejo documental trae su constancia de situación fiscal: en
+   «Pago» el personal marca el cambio y carga la constancia; Facturación la ve a su nombre. Quien ya la pidió a su nombre no
+   ve la casilla. */
+async function facturaEnCita(navegador) {
+  const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
+  const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
+  const sPublico = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && s.factura_con_datos === false && !s.factura_id);
+  const sNombre = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && s.factura_con_datos === true);
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[factura a su nombre en la cita ${ancho}] ${m}`;
+    const movil = ancho < 600;
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil });
+    const page = await c.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    try {
+      await abreCotejo(page, sNombre.folio);
+      await cotejoHastaPago(page, 'si');
+      comprueba(!(await page.isVisible('[data-campo="factura_a_su_nombre"]')), t('quien ya pidió factura a su nombre no ve la casilla'));
+      await abreCotejo(page, sPublico.folio);
+      await cotejoHastaPago(page, 'si');
+      comprueba(await page.isVisible('[data-campo="factura_a_su_nombre"]') && !(await page.isVisible('[data-campo="doc_constancia_situacion_fiscal"]')),
+        t('quien pidió público en general ve en «Pago» la casilla, sin pedir todavía la constancia'));
+      await marcar(page, 'input[name="factura_a_su_nombre"]');
+      comprueba(await page.isVisible('[data-campo="doc_constancia_situacion_fiscal"]'), t('al marcarla aparece la carga de la constancia'));
+      await sinDesborde(page, t('paso «Pago» con la constancia'));
+      if (axe) {
+        await page.evaluate(axe);
+        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+        comprueba(!v.length, t(`axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
+      }
+      await captura(page, `factura-en-cita-${ancho}`);
+      // Sin la constancia no se registra
+      await pulsaEnviar(page);
+      await page.waitForTimeout(800);
+      comprueba(await page.isHidden('[data-hecho]:not(.pasos-btn)') && await page.isVisible('#formulario'), t('marcada sin la constancia, el cotejo no se registra'));
+      await alPaso(page, 'Pago');
+      await page.setInputFiles('[data-campo="doc_constancia_situacion_fiscal"] [data-archivos] > input[type="file"]', PDF);
+      await page.waitForSelector('[data-campo="doc_constancia_situacion_fiscal"] .lista-arch li[data-estado="listo"]');
+      await alPaso(page, 'Resultado');
+      comprueba(/Factura\s*A su nombre, con su constancia/.test(await page.textContent('[data-resumen-lista]')), t('el resumen dice «Factura: a su nombre, con su constancia»'));
+      await pulsaEnviar(page);
+      await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
+      comprueba(/a su nombre/.test(await page.textContent('[data-hecho]:not(.pasos-btn)')), t('el resultado dice que Facturación la emite a su nombre'));
+      await page.goto(BASE + 'facturacion.html');
+      await page.waitForSelector(`[data-filas] tr[data-folio="${sPublico.folio}"]`);
+      comprueba(/con su constancia, la pidió en la cita/.test(await page.textContent(`[data-filas] tr[data-folio="${sPublico.folio}"]`)), t('en «Facturación» sale a su nombre, «la pidió en la cita»'));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+    } finally {
+      await c.close();
+    }
+  }
+}
+
 async function buscadorFacturacion(navegador) {
   const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
   const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
@@ -11126,6 +11182,7 @@ try {
   if (toca('cancelacion')) await parte('cancelación de acreditaciones', () => cancelacion(navegador));
   if (toca('reposicion')) await parte('reposición de credenciales', () => reposicionCredencial(navegador));
   if (toca('facturacion')) await parte('buscador de facturación', () => buscadorFacturacion(navegador));
+  if (toca('facturacion', 'factura-cita')) await parte('factura a su nombre en la cita', () => facturaEnCita(navegador));
   if (toca('pasos')) await parte('tareas por pasos', () => pasosTareas(navegador));
   // Asistencia día por día hasta el pase de lista del último día (reporte de Liber del 24/10/2026)
   if (toca('asistencia5')) await parte('asistencia hasta el día 5', () => asistenciaDia5(navegador));

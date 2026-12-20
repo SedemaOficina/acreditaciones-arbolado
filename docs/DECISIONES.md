@@ -623,6 +623,12 @@ error no tenía salida.
 | 2026-12-20 | **D3. Factura ya emitida y credencial con error entran** en el bloque 4: factura sustituta ligada a la anterior y tercer motivo de reposición, «error en los datos», sin acta. Antes se confirma con Facturación (P231) | Liber (ficha) |
 | 2026-12-20 | Bloque 1 (bloque 171): el nombre y la CURP ya sólo los corrige el personal de `perfiles_corrigen_datos` (revisión y cotejo documental, administración), con motivo de al menos 10 caracteres y dónde lo pidió la persona; antes el nombre no tenía control ni rastro. Correo y teléfono los sigue cambiando la persona | Propuesta aprobada con D1 |
 
+## Decisiones del 2026-12-20 (factura a su nombre pedida en la cita)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-20 | **Factura a su nombre pedida en la cita de cotejo documental.** Quien pidió en línea factura a público en general y en su cita trae su constancia de situación fiscal ya no se queda con la factura genérica: en el paso «Pago», el personal marca «Ahora quiere su factura a su nombre» y carga ahí la constancia (PDF, hasta 5 MB). La constancia queda aceptada a nombre de quien atendió, la solicitud pasa a factura con datos (`factura_con_datos`) y la bitácora lo registra (`factura_a_su_nombre`). Sólo durante la cita abierta y antes de que exista la factura; nadie más lo cambia después de enviar (`factura_fuera_de_cita`), y con la casilla marcada el cotejo no termina sin la constancia (`sin_constancia`). Facturación la ve a su nombre en su bandeja. El sentido inverso (de a su nombre a público en general) no se abrió, y si Facturación ya hubiera emitido la factura genérica, cancelarla y emitir otra sigue fuera del sistema | Liber Saltijeral (ficha del 20/12, opción recomendada: el personal carga la constancia; se descartaron la cita en pausa para que la persona la suba y dejarlo como estaba) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

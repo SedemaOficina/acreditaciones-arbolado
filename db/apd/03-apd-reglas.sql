@@ -1667,12 +1667,22 @@ BEGIN
   END IF;
   IF OLD.estado NOT IN ('borrador', 'con_observaciones')
      AND (NEW.tipo_acreditacion, NEW.modalidad, NEW.acreditacion_anterior_id, NEW.adscripcion, NEW.organizacion_id,
-          NEW.factura_con_datos,
           NEW.nivel_estudios, NEW.carrera, NEW.carrera_tecnica, NEW.estatus_estudios, NEW.anios_experiencia)
          IS DISTINCT FROM
          (OLD.tipo_acreditacion, OLD.modalidad, OLD.acreditacion_anterior_id, OLD.adscripcion, OLD.organizacion_id,
-          OLD.factura_con_datos,
           OLD.nivel_estudios, OLD.carrera, OLD.carrera_tecnica, OLD.estatus_estudios, OLD.anios_experiencia) THEN
+    PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud sólo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
+  END IF;
+  -- La factura, igual, salvo un caso (Liber, 20/12/2026): quien pidió en línea factura a público en general y en su cita
+  -- de cotejo documental trae su constancia de situación fiscal. El personal la cambia a su nombre durante la cita abierta
+  -- y antes de que haya factura; luego carga la constancia (apd.documento_alta), sin la cual el cotejo no termina.
+  IF OLD.estado NOT IN ('borrador', 'con_observaciones') AND NEW.factura_con_datos IS DISTINCT FROM OLD.factura_con_datos
+     AND NOT (OLD.estado = 'validada_en_linea' AND OLD.factura_con_datos IS NOT DISTINCT FROM false AND NEW.factura_con_datos
+              AND OLD.factura_id IS NULL AND apd.contexto('usuario_tipo') = 'personal'
+              AND EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = OLD.id AND c.resultado IN ('pendiente', 'en_pausa'))) THEN
+    IF OLD.factura_con_datos IS NOT DISTINCT FROM false AND NEW.factura_con_datos THEN
+      PERFORM apd.error('factura_fuera_de_cita', 'La factura a su nombre la registra el personal en la cita de cotejo documental, antes de cargar la factura');
+    END IF;
     PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud sólo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
   END IF;
   -- Al corregir, sólo lo observado (Liber, 14/12/2026): con observaciones no cambian la adscripción ni, salvo que se
@@ -1869,6 +1879,11 @@ BEGIN
            SELECT 1 FROM apd.documento d WHERE d.solicitud_id = NEW.id AND d.vigente AND d.estado <> 'aceptado') THEN
         PERFORM apd.error('documentos_sin_cotejar', 'Todos los documentos deben coincidir con los que trae la persona');
       END IF;
+      -- Con factura a su nombre, su constancia de situación fiscal (también si la pidió en la cita, 20/12/2026)
+      IF OLD.estado = 'validada_en_linea' AND NEW.factura_con_datos AND NOT EXISTS (
+           SELECT 1 FROM apd.documento d WHERE d.solicitud_id = NEW.id AND d.vigente AND d.requisito = 'constancia_situacion_fiscal') THEN
+        PERFORM apd.error('sin_constancia', 'Para la factura a su nombre, cargue su constancia de situación fiscal');
+      END IF;
       IF OLD.estado = 'validada_en_linea' AND NOT EXISTS (
            SELECT 1 FROM apd.cita c WHERE c.solicitud_id = NEW.id AND c.resultado = 'atendida' AND c.atendida_en >= OLD.estado_desde) THEN
         PERFORM apd.error('cotejo_sin_cita', 'Registre la cita de cotejo documental como atendida para concluir el cotejo documental');
@@ -1945,6 +1960,9 @@ BEGIN
     IF cardinality(estudios) > 0 THEN
       PERFORM apd.registrar('estudios', 'solicitud', NEW.id::text, array_to_string(estudios, '; '));
     END IF;
+  END IF;
+  IF NEW.factura_con_datos IS DISTINCT FROM OLD.factura_con_datos AND OLD.estado NOT IN ('borrador', 'con_observaciones') THEN
+    PERFORM apd.registrar('factura_a_su_nombre', 'solicitud', NEW.id::text, 'En la cita de cotejo documental: público en general → a su nombre');
   END IF;
   IF NEW.estado <> OLD.estado THEN
     PERFORM apd.registrar('estado', 'solicitud', NEW.id::text,
@@ -2214,7 +2232,13 @@ BEGIN
   IF momento IS NULL THEN
     PERFORM apd.error('requisito_ajeno', 'Ese documento no se pide para este curso');
   END IF;
-  -- …o, con la cita de cotejo en pausa, el documento que no coincidió (decisión 2026-10-17)
+  -- …o, con la cita de cotejo en pausa, el documento que no coincidió (decisión 2026-10-17); o la constancia de situación
+  -- fiscal que el personal carga en la cita de quien la cambió a su nombre (Liber, 20/12/2026; apd.solicitud_cambio)
+  IF NEW.requisito = 'constancia_situacion_fiscal' AND s.estado = 'validada_en_linea' AND s.factura_con_datos
+     AND s.factura_id IS NULL AND apd.contexto('usuario_tipo') = 'personal'
+     AND EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = s.id AND c.resultado IN ('pendiente', 'en_pausa')) THEN
+    momento := 'cotejo';
+  END IF;
   IF momento = 'en_linea' AND s.estado NOT IN ('borrador', 'con_observaciones')
      AND NOT (s.estado = 'validada_en_linea'
               AND EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = s.id AND c.resultado = 'en_pausa')
