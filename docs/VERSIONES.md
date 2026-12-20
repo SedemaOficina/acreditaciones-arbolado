@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.127 | 20/12/26, 1:10 a.m. | Merge pull request #94 from SedemaOficina/excepciones-c8 |
 | 0.126 | 19/12/26, 11:08 p.m. | Une #93: factura a su nombre pedida en la cita (bloque 172) |
 | 0.125 | 19/12/26, 11:05 p.m. | Une #92: «Corregir un dato», registro común en la base (bloque 171) |
 | 0.124 | 19/12/26, 10:24 p.m. | Une #91: bandeja sin «Revisadas en esta prueba» (bloque 170) |
