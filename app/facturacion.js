@@ -41,7 +41,7 @@
       const quien = APD.nombreCompleto(persona[s.solicitante_id] || {});
       const o = s.organizacion_id && org[s.organizacion_id];
       const nombre = s.factura_con_datos === false ? 'Público en general (sin constancia)'
-        : APD.esGobierno(s) && o ? `${o.nombre} (gobierno)` : 'La persona (con su constancia)';
+        : APD.esGobierno(s) && o ? `${o.nombre} (gobierno)` : s.factura_en_cita ? 'La persona (con su constancia, la pidió en la cita)' : 'La persona (con su constancia)';
       const desde = s.lista_para_curso_en || s.estado_desde;
       const dias = Math.max(0, P.dias(desde, hoy));
       const tr = el('tr', { 'data-folio': s.folio }, [

@@ -101,6 +101,7 @@
     <input type="hidden" id="pedir_documentos" name="pedir_documentos" value="no" data-campo="pedir_documentos" data-auxiliar data-uso="Cotejar documentos si la persona se presentó y es quien dice ser; lo calculan la página y el servidor.">
     <input type="hidden" id="pedir_hoy" name="pedir_hoy" value="no" data-campo="pedir_hoy" data-auxiliar data-uso="Preguntar si la persona puede traer hoy el documento correcto cuando alguno no coincide; lo calculan la página y el servidor.">
     <input type="hidden" id="pedir_pago" name="pedir_pago" value="no" data-campo="pedir_pago" data-auxiliar data-uso="Preguntar por el comprobante de pago cuando ningún documento dejó de coincidir; lo calculan la página y el servidor.">
+    <input type="hidden" id="ofrecer_factura_nombre" name="ofrecer_factura_nombre" value="no" data-campo="ofrecer_factura_nombre" data-auxiliar data-uso="Ofrecer el cambio a factura a su nombre si en línea pidió factura a público en general (apd.solicitud.factura_con_datos = false) y todavía no hay factura; lo calculan la página y el servidor.">
     <input type="hidden" id="resultado" name="resultado" value="" data-campo="resultado" data-auxiliar data-uso="Mostrar lo que pide el resultado (cita nueva, nota para la Dirección…); lo calculan la página y el servidor con las respuestas y las inasistencias de apd.cita.">
     <!-- cotejo-auxiliares:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
     <input type="hidden" id="cotejar_identificacion_oficial" name="cotejar_identificacion_oficial" value="no" data-campo="cotejar_identificacion_oficial" data-auxiliar data-uso="Pedir el cotejo de «Identificación oficial» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">
@@ -372,6 +373,29 @@
           <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="pago" autocomplete="off" value="no"><span><span class="opcion-nombre">No trae el pago o no coincide</span><span class="opcion-desc">No se termina el cotejo documental: se le da otra cita y conserva el monto.</span></span></label>
         </div>
       </fieldset>
+      <!-- Factura a su nombre pedida en la cita (Liber, 20/12/2026): en línea pidió factura a público en general y hoy trae su
+           constancia de situación fiscal. El personal la carga aquí; queda aceptada y Facturación emite a su nombre
+           (apd.solicitud_cambio y apd.documento_alta). -->
+      <div data-si="ofrecer_factura_nombre=si">
+        <div class="destacado" data-campo="factura_a_su_nombre" data-uso="Registrar que la persona pide ahora su factura a su nombre (apd.solicitud.factura_con_datos pasa a true).">
+          <label class="casilla"><input class="casilla-input" type="checkbox" name="factura_a_su_nombre" value="si" autocomplete="off"><span class="casilla-texto"><span class="etiqueta destacado-nombre">Ahora quiere su factura a su nombre</span><span class="destacado-ayuda">En línea pidió factura a público en general. Márquelo sólo si trae su constancia de situación fiscal.</span></span></label>
+        </div>
+        <div class="campo" data-campo="doc_constancia_situacion_fiscal" data-si="factura_a_su_nombre=si" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="CONSTANCIA DE SITUACION FISCAL"
+             data-uso="La constancia de situación fiscal con la que Facturación emite la factura a su nombre (apd.documento, requisito constancia_situacion_fiscal)." data-finalidad="Emitir la factura del pago con los datos fiscales de la persona." data-sensible>
+          <span class="etiqueta" id="et-doc_constancia_situacion_fiscal">Constancia de situación fiscal</span>
+          <p class="ayuda" id="ay-doc_constancia_situacion_fiscal">De la persona, emitida en el mes en curso <span class="pendiente">[pendiente P196: cuántos días de antigüedad se aceptan]</span>, en PDF de hasta 5 MB.</p>
+          <div data-archivos>
+            <button type="button" class="zona-carga" aria-describedby="ay-doc_constancia_situacion_fiscal">
+              <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
+              <span class="zona-carga-texto">Elegir archivo</span>
+            </button>
+            <!-- autocomplete off: es un archivo; el navegador no tiene nada que proponer. -->
+            <input type="file" hidden autocomplete="off">
+            <div data-rechazos></div>
+            <ul class="lista-arch"></ul>
+          </div>
+        </div>
+      </div>
       </div>
       <div class="acciones">
         <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
