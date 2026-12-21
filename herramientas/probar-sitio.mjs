@@ -1786,7 +1786,7 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
     t('«Agregar personas» de la tabla abre la pantalla corta de ese grupo: sin barra de pasos, sin panel y sin «Armar un grupo nuevo en su lugar»'));
   await soloA(pg, [primeraEspera]);
   comprueba(/^2 de 25 lugares/.test(await texto('[data-cuenta-personas]')), t('la cuenta del paso 3 suma a las que ya están en el grupo («2 de 25 lugares»)'));
-  comprueba((await texto('#paso-personas [data-accion="siguiente"]')) === 'Guardar' && await pg.isHidden('#paso-personas [data-accion="atras"]'), t('pantalla corta: un solo botón, «Guardar», sin «Atrás»'));
+  comprueba((await texto('#paso-personas [data-accion="siguiente"]')) === 'Agregar 1 persona' && await pg.isHidden('#paso-personas [data-accion="atras"]'), t('pantalla corta: un solo botón, «Agregar 1 persona» (dice cuántas; 21/12/2026), sin «Atrás»'));
   await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-005/), pg.click('#paso-personas [data-accion="siguiente"]')]);
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
   comprueba(/Se agregó 1 persona al grupo/.test(await texto('[data-hecho]:not(.pasos-btn)')) && await pg.isVisible(`[data-filas] tr[data-folio="${primeraEspera}"]`), t('agregar a un grupo desde el paso a paso: aviso en su ficha y la persona ya está en el grupo'));
@@ -2577,7 +2577,7 @@ async function caminosProgramar(navegador, ancho, alto, sufijo) {
   await pg.reload();
   await listoGrupos(pg);
   comprueba(/Por confirmar/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-007"]')) && /Persona instructora/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-007"]'))
-    && /Del 11\/01\/2027 al 15\/01\/2027/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-007"]')) && await pg.isHidden('[data-hecho]:not(.pasos-btn)'),
+    && /Del lunes 11 al viernes 15 de enero de 2027/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-007"]')) && await pg.isHidden('[data-hecho]:not(.pasos-btn)'),
     t('al recargar, el grupo nuevo está por confirmar en su semana (le falta la persona instructora, de Capacitación) y el aviso no se repite'));
   // Un grupo sin fecha que ya existe: «Elegir la semana» abre la pantalla corta del calendario; después, «Agregar
   // personas» (decisión de Liber del 16/12/2026: cada cosa en su pantalla, sin el paso a paso de cuatro pasos)
@@ -6647,8 +6647,8 @@ async function formatosFecha(navegador) {
   const acuse = porPantalla.get('cuenta (acuse)');
   comprueba(Boolean(acuse) && acuse.formas.has('acuse'), t('el acuse de «Crea tu cuenta» conserva la fecha larga del estándar (FormKit.utilidades.fechaHora, decisión 17 b)'));
   const todas = new Set([...porPantalla.values()].flatMap((p) => [...p.formas]));
-  comprueba([...todas].every((f) => ['larga', 'largaHora', 'corta', 'cortaHora', 'acuse', 'grupo'].includes(f)) && ['larga', 'largaHora', 'corta', 'cortaHora'].every((f) => todas.has(f)),
-    t(`en todo el sitio, sólo las dos formas decididas (con y sin hora), la del acuse y el nombre del grupo: ${[...todas].sort().join(', ')}`));
+  comprueba([...todas].every((f) => ['larga', 'largaHora', 'corta', 'cortaHora', 'acuse', 'grupo', 'semana'].includes(f)) && ['larga', 'largaHora', 'corta', 'cortaHora'].every((f) => todas.has(f)),
+    t(`en todo el sitio, sólo las dos formas decididas (con y sin hora), la del acuse, el nombre del grupo y su semana con días (21/12/2026): ${[...todas].sort().join(', ')}`));
   const pantallas = [...porPantalla.keys()].filter((k) => !k.includes('(')).length;
   comprueba(pantallas === 19 && !errores.length, t(`${pantallas} pantallas recorridas, más el acuse, sin errores en la página${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
 }
@@ -9503,7 +9503,7 @@ async function escritorioB(navegador) {
       await page.waitForSelector('#paso-personas:not([hidden]) .plan-persona');
       await asientaPestanas(page);
       comprueba(await page.isVisible('[data-panel-siguiente]') && await page.isVisible('[data-panel-atras]') && await page.isHidden('#paso-personas [data-accion="siguiente"]')
-        && (await page.$$('[data-panel-grupo] [data-quitar]')).length === 0 && /de 25 lugares/.test(await page.textContent('[data-panel-cupo]')),
+        && (await page.$$('[data-panel-grupo] [data-quitar]')).length === 0 && /Límite del grupo\s*25/.test(await page.textContent('[data-panel-cupo]')),
       t('grupos: «Siguiente» y «Atrás» sólo en el panel, con el cupo y sin lista de «Quitar»'));
       const folio = await page.getAttribute('.plan-casilla', 'value');
       await page.uncheck(`.plan-casilla[value="${folio}"]`);
