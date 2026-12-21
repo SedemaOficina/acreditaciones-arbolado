@@ -3422,6 +3422,24 @@ Liber respondió desde el tablero del proyecto: acepta las recomendaciones de P5
 - Sin cambios de pantalla, correos ni lineamientos.
 - probar-base: 636 de 636 casos.
 
+## 2026-12-21 · Bloque 184 · «Pendientes de revisión documental» y lo que va bajo la foto en Revisar
+
+Liber pidió revisar la bandeja de revisión documental y los datos bajo la foto de «Revisar una solicitud». Vio maquetas y
+eligió en fichas (título, folio, datos bajo la foto).
+
+- Bandeja (`revision.html`, `app/revision.js`): título «Pendientes de revisión documental (N)», frase «Ordenadas por días de
+  espera: arriba, la que lleva más tiempo.», sin columna del folio (se sigue buscando por él), insignia por tipo de
+  acreditación (`APD_PERSONAL.insigniaTipo`, `.tipo-acr` en `app/apd.css`) y «Revisión» con Primera/Segunda/Tercera en la
+  columna y en el filtro (valores `primera`, `segunda`, `tercera`; la cuenta dice «Primera revisión»).
+- `APD_PERSONAL.vuelta`: `ordinal`, `texto` (con «· última» en la revisión de la última oportunidad) y `filtro`.
+- Revisar (`app/revisar.js`): sin el plegable «Datos de la persona»; la ficha sólo lleva nombre, CURP y, si aplica, la
+  acreditación que renueva o la poda vigente; en computadora estos dos van a la vista en `.franja-hechos`; la nota de la
+  renovación va con los avisos arriba de la decisión. Sin adscripción bajo el nombre.
+- Regreso de Revisar y menú de pruebas con el nombre nuevo.
+- Pruebas: bandeja (sin folio, insignias, filtro por segunda y tercera), escritorio A (sin plegable; bajo la foto sólo lo que
+  se usa) y escritorio B (columna de la fecha).
+- Sin cambios en la base, correos ni lineamientos.
+
 ## 2026-12-21 · Bloque 185 · «¿Quién eres?» sin «Una cuenta por persona», ayuda al principio y «Revisa antes de enviar» más clara
 
 Liber pidió borrar «Una cuenta por persona» de la pantalla «¿Quién eres?» de «Crea tu cuenta» y que «¿Necesitas ayuda
@@ -3457,6 +3475,35 @@ cargado el PDF de la factura; «si carga un PDF de factura real, ahí debería d
 - Pendiente a la vista: el correo F1 dice «en PDF y XML», pero el XML todavía no se guarda como archivo ni se ofrece en
   «Documentos» (sólo lo leído de él).
 - Sin cambios de base, reglas, correos ni lineamientos; el tablero del proyecto no cambia.
+
+## 2026-12-21 · Bloque 187 · «Grupos»: aviso antes de armar uno nuevo, semana con su día y «Agregar personas» más clara
+
+Pedidos de Liber del 21/12/2026 sobre «Grupos» (con capturas del tablero y de «Agregar personas»).
+
+- **Aviso al tocar «Nuevo grupo»:** si un curso tiene personas listas para grupo y grupos que todavía las reciben con
+  lugares libres, sale «¿Seguro que quiere armar un grupo nuevo?» con cada grupo (folio, curso, semana, cuántas tiene,
+  lugares libres y cuántas de las que esperan caben) y su botón («Agregar personas» o «Elegir la semana»).
+  «Sí, armar un grupo nuevo» sigue al paso a paso; «Volver sin cambios» cierra y recibe el foco. Si hay un combinado
+  con lugares, una nota recuerda que en su curso sólo se abre un grupo propio de una institución de gobierno. El aviso
+  del paso 1 (14/12 y 17/12) se queda: es el del curso ya elegido. Sin esos grupos, «Nuevo grupo» abre directo.
+- **Semana con su día:** en las tablas de «Grupos», en el aviso y en el panel «Grupo en preparación», «Del lunes 21 al
+  viernes 25 de diciembre de 2026» (`APD.semanaLarga`); el curso de un día, «El martes 22 de diciembre de 2026». Nueva
+  forma permitida «semana» en `herramientas/formatos-fecha.mjs`, con dos casos del clasificador. El nombre del grupo
+  («Poda nueva · del 21 al 25 de diciembre», decisión 18/10) no cambia.
+- **Medidor del cupo:** cifras grandes (van, mínimo para confirmar, límite del grupo) y una barra que se llena con la raya
+  del mínimo: ámbar sin el mínimo, verde desde el mínimo, rojo si pasa del límite, y una línea con lo que falta o sobra.
+  En «Agregar personas», «Ya en el grupo» y «Se agregan» por separado, y la barra marca a las que ya estaban. Con el
+  panel a la vista (grupo nuevo en escritorio) va sólo en el panel.
+- **«Agregar personas» con el lenguaje de agregar:** el paso se titula «Personas en espera de este curso»; arriba, el
+  medidor y quiénes ya están; el texto dice si caben todas las que esperan y por qué hay personas marcadas; el plegable
+  «Cambiar a quiénes van (N más en espera)» pasa a «Ver a las otras N personas en espera» (también al armar uno nuevo);
+  abajo, «5 de 25 lugares · se agregan 4 personas» y el botón dice cuántas: «Agregar 4 personas» (antes «Guardar»). La
+  bajada ya no repite «1 persona de 25».
+- **Filtro de la espera:** «Organización» pasa a «Institución de gobierno» y sólo lista instituciones de gobierno (las
+  únicas con grupo propio); sólo al armar un grupo nuevo; al agregar personas a uno que ya existe no se ofrece.
+- Pruebas ajustadas: botón «Agregar 1 persona», semana del grupo nuevo con su día, cupo del panel por «Límite del
+  grupo» y el plegable en `probar-volumen`.
+- Sin cambios de base, correos ni lineamientos. Mapa del trámite sin cambios (no cambian pasos, reglas ni perfiles).
 
 ## 2026-12-21 · Bloque 188 · El lugar va junto a la cita: sin «Dónde es» ni mapa dentro de la página
 

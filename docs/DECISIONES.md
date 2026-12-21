@@ -675,6 +675,16 @@ error no tenía salida.
 | 2026-12-21 | **Dos revisoras a la vez (P122):** la bandeja marca «La está revisando …» y al registrar se avisa si otra ya la decidió; se construye en la etapa 3, con la API (la base ya rechaza la segunda revisión) | Liber Saltijeral (acepta la recomendación) |
 | 2026-12-21 | **El lugar va junto a la cita, sin «Dónde es» (sustituye el mapa embebido del 23/10/2026, P68):** «Lugar de la cita», «Lugar del curso» y «Dónde recogerla» (también en la reposición con el acta aceptada y al aprobar el examen) llevan la sede con su dirección, las referencias que falten y un solo enlace «Abrir en Google Maps» (otra pestaña). Se quitan el bloque «Dónde es», el botón «Ver el mapa», el marco de Google y su excepción a la política de contenido (`frame-src`): ninguna página carga nada de Google | Liber Saltijeral («se repite la situación… y además ahorita hay dos botones») |
 
+## Decisiones del 2026-12-21 («Pendientes de revisión documental» y lo que va bajo la foto en Revisar)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-21 | **La bandeja se llama «Pendientes de revisión documental»** (antes «Solicitudes por revisar»): nombra la fase del trámite y dice que esperan. También en el regreso de «Revisar una solicitud» y en el menú de pruebas. La frase de abajo: «Ordenadas por días de espera: arriba, la que lleva más tiempo.» | Liber Saltijeral (ficha del 21/12, opción recomendada; frase propuesta en la maqueta) |
+| 2026-12-21 | **Sin columna del folio** en la bandeja: se trabaja por nombre y espera. El folio se sigue buscando en «Buscar una solicitud» y se ve al entrar a Revisar | Liber Saltijeral (ficha del 21/12, opción recomendada) |
+| 2026-12-21 | **El tipo de acreditación con su insignia**: poda y derribo en guinda con un árbol, dictaminador técnico en dorado con un portapapeles; «nueva» o «renovación» al lado, en gris. Esquinas rectas y borde a la izquierda, para no confundirla con una etiqueta de estado. No hay más tipos que distinguir (sólo esos dos, nueva o renovación) | Liber Saltijeral (pedido del 21/12; maqueta) |
+| 2026-12-21 | **Un solo término, «Revisión»**: columna y filtro con Primera, Segunda y Tercera (y «· última» en la de la última oportunidad); Revisar dice «Primera revisión». Antes el filtro decía «Primera vez/Reenviadas» y la tabla «3.ª (reenviada)» | Liber Saltijeral (pedido del 21/12; maqueta) |
+| 2026-12-21 | **Revisar sin «Datos de la persona»**: bajo la foto quedan nombre y CURP (se comparan con los documentos), la solicitud, el folio y la revisión y, a la vista, la poda vigente del dictaminador o la acreditación que renueva. Fuera: número de expediente (en una nueva siempre «se abre en el cotejo»), adscripción (salía dos veces), grado de estudios en poda (dato del padrón, sin documento con qué compararlo) y contacto (las observaciones le llegan por correo automático). La nota de la renovación pasa arriba de la decisión. Cotejo documental no cambia | Liber Saltijeral (ficha del 21/12, opción recomendada) |
+
 ## Decisiones del 2026-12-21 («¿Quién eres?» en «Crea tu cuenta»)
 
 | Fecha | Decisión | Quién |
@@ -683,6 +693,15 @@ error no tenía salida.
 | 2026-12-21 | **«¿Necesitas ayuda para crear tu cuenta?» va al principio** del primer paso, después del título y antes de la primera pregunta (antes iba después de «Siguiente»). En las otras cinco pantallas con letrero sigue después de la acción principal | Liber Saltijeral |
 | 2026-12-21 | **«Revisa antes de enviar» de la solicitud:** fuera «“Editar” te lleva al campo.»; la bajada queda «Después de enviar ya no podrás cambiar tus documentos. Si alguno tiene un error, la Secretaría te avisará para que lo corrijas.» (la anterior, «salvo que la Secretaría te pida corregir alguno», ya no describía bien la corrección en la revisión y en el cotejo documental) | Liber Saltijeral |
 | 2026-12-21 | **Las secciones de la revisión se distinguen** («Trámite», «Tu perfil», «Documentos»): franja con fondo guinda claro y rótulo guinda en negritas. Rodeo del proyecto sobre el estándar 1.9.1 (P238, propuesta para su siguiente versión) | Liber Saltijeral |
+
+## Decisiones del 2026-12-21 («Grupos»: aviso, semana y cupo)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-21 | **Aviso al tocar «Nuevo grupo»:** si hay grupos con lugares libres de un curso con personas listas para grupo, se pregunta «¿Seguro que quiere armar un grupo nuevo?» y se dicen esos grupos con sus lugares y su botón para agregar personas | Liber Saltijeral (pedido directo) |
+| 2026-12-21 | **La semana de un grupo, con su día:** «Del lunes 21 al viernes 25 de diciembre de 2026» en tablas, avisos y panel de «Grupos» (excepción a la fecha corta en tablas de la decisión del 20/10) | Liber Saltijeral (pedido directo) |
+| 2026-12-21 | **Cupo a la vista con barra:** cuántas van, el mínimo y el límite en cifras y una barra con la raya del mínimo; en «Agregar personas», las que ya están y las que se agregan por separado | Liber Saltijeral (pedido directo; forma propuesta por Claude) |
+| 2026-12-21 | **«Agregar personas» con lenguaje de agregar** («Ver a las otras N personas en espera», «Agregar 4 personas») y **filtro sólo por institución de gobierno**, sólo al armar un grupo nuevo | Liber Saltijeral (pedido de revisar; propuesta de Claude, a confirmar al probarla) |
 
 ## Lineamientos
 
