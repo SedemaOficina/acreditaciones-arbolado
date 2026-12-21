@@ -338,15 +338,6 @@
       "lineamientos": "Anteproyecto 0.5: Art. 35. Incorporado: cupos modificables."
     },
     {
-      "id": "P79",
-      "grupo": "direccion",
-      "bloquea": "etapa 3",
-      "desde": "2026-10-17",
-      "titulo": "Aviso a la Dirección cuando en el cotejo documental no es la persona, y cómo se aclara",
-      "recomendacion": "Cuando el personal marca «No es la persona» la cuenta queda bloqueada (apd.solicitante.bloqueo_motivo = identidad) y la nota queda en la bitácora de la cita. Ya construido: el aviso de cuenta bloqueada al entrar y el bloqueo, que sólo pone o quita la Secretaría con motivo en la bitácora. Falta decidir a quién de la Dirección le llega el aviso (D1) y por qué medio (recomendación: correo institucional a una cuenta de la Dirección, con folio y nota), y cómo se aclara el caso antes de levantar el bloqueo.",
-      "lineamientos": "Anteproyecto 0.5: Art. 34. Incorporado: bloqueo y vista."
-    },
-    {
       "id": "P80",
       "grupo": "sia",
       "bloquea": "etapa 3",
@@ -396,15 +387,6 @@
       "titulo": "Tiempo adicional cuando la falla es del equipo o de la sede",
       "recomendacion": "Hoy el tiempo corre aunque la computadora falle o se vaya la luz, porque lo lleva el servidor. Propuesta: que quien aplica pueda dar hasta 10 minutos más a una persona, con motivo, y que quede en la bitácora. No está en el prototipo hasta que la Dirección lo decida.",
       "lineamientos": "Anteproyecto 0.5: Art. 39. Valor propuesto: 10 minutos."
-    },
-    {
-      "id": "P100",
-      "grupo": "liber",
-      "bloquea": "etapa 2",
-      "desde": "2026-10-17",
-      "titulo": "Cómo se actualiza una fotografía ya confirmada (renovación, cambio de aspecto)",
-      "recomendacion": "Ya confirmada, la persona no la cambia y en la cita no se toma otra (decisión 2026-10-17); pero debe verse clara para el pase de lista del examen. Recomendación: al iniciar una renovación la persona puede cargar una fotografía nueva, que se vuelve a confirmar contra la identificación en la cita de cotejo documental. La base conserva la carga por el personal (origen cotejo documental) por si se prefiere que la tome la Secretaría. Liber lo dejó pendiente (2026-10-17); no detiene grupos ni asistencia. Los lineamientos (Anexo 1 del anteproyecto) suponen que en la renovación se puede cargar una fotografía nueva; si se decide otra cosa, corregir el anexo.",
-      "lineamientos": "Anteproyecto 0.5: Anexo 1, fila 1. El anexo supone que sí se actualiza."
     },
     {
       "id": "P120",
@@ -798,15 +780,6 @@
       "titulo": "Confirmar con el área si de verdad se abre un expediente físico por persona, o si basta el expediente electrónico",
       "recomendacion": "Liber (20/12/2026): revisar si el área realmente abre y archiva un expediente físico; quizá ni siquiera es necesario. Hoy el sistema lo supone (decisiones del 14/10/2026: la cita presencial existe porque «la Secretaría necesita expedientes físicos», y el expediente es uno por CURP, EXP-AAAA-NNNN, que asigna la base al terminar el primer cotejo documental). Desde P224 (13/12/2026) la persona ya no lleva copias: el expediente usa los PDF de la Plataforma, así que en papel sólo quedaría el acuse firmado de la entrega de la credencial. Preguntar al área: (1) si hoy abre carpetas en papel, dónde las guarda y quién las consulta; (2) si alguna norma, auditoría o el archivo de concentración le exige conservarlas en papel; (3) si el acuse de entrega puede firmarse y guardarse sólo en digital. Si no hace falta: el número de expediente se quita o pasa a ser sólo electrónico (apd.solicitante.numero_expediente, apd.asignar_expediente, serie E de folios, «Número de expediente» en «Mis trámites», el cotejo documental y la bandeja, y el correo «Terminó tu cotejo documental»), se revisan la decisión del 14/10/2026 sobre la cita y la del acuse escaneado, y se ajusta el anteproyecto. La cita presencial se queda de todos modos para verificar identidad, originales y pago.",
       "lineamientos": "Anteproyecto 0.15: art. 3, fracc. XII (definición de expediente: aún «documentos físicos y electrónicos»); art. 33 (desde la 0.15 el expediente se integra con lo cargado en la Plataforma, con la duda entre corchetes); art. 46 (comprobante de recepción)."
-    },
-    {
-      "id": "P230",
-      "grupo": "direccion",
-      "bloquea": "datos reales",
-      "desde": "2026-12-20",
-      "titulo": "Llevar a los lineamientos cómo se corrige un dato que la persona registró mal («Corregir un dato»)",
-      "recomendacion": "Decisiones D1-D2 de Liber (20/12/2026): la persona lo pide en su cita de cotejo documental o por soporte, y el personal de revisión y cotejo documental o la administración lo corrige con motivo, que queda en el historial; no se pide un documento que la Secretaría ya tiene (LNETB, art. 78). Falta el artículo del anteproyecto que lo diga: [Art. __, fracc. __]. Hoy aplica a CURP y nombre (bloque 171), con su pantalla en la ficha de la persona y el atajo desde la cita, y a la factura pedida en la cita (bloque 180); la adscripción y los estudios se agregan en el bloque 3.",
-      "lineamientos": "Anteproyecto 0.15 (20/12/2026): art. 71, «Cambio y corrección de datos», párrafo segundo: nombre, CURP, adscripción y datos de la factura los corrige la Secretaría a petición de la persona, en la cita de cotejo documental o por los medios de atención del art. 73, con constancia del dato anterior, el corregido, el motivo, quién y cuándo, sin pedir documentos que ya tiene. Falta la revisión de la Dirección Jurídica."
     },
     {
       "id": "P231",
@@ -1814,6 +1787,24 @@
       "id": "P170",
       "titulo": "Que una persona sólo pueda tocar sus propias filas (pertenencia en la base) (P170)",
       "como": "Decisión de Liber del 21/12/2026 (tablero, acepta la recomendación), bloque 183: apd.comprobar_pertenencia en todo lo que escribe la persona solicitante: su cuenta (solicitante_cambio), su fotografía (fotografia_alta), sus solicitudes (solicitud_alta y solicitud_cambio), sus documentos (documento_alta) y sus reposiciones (ya estaba). Sin el id de su cuenta en la sesión tampoco escribe. Lo que lee lo acota la API (P159).",
+      "fecha": "2026-12-21"
+    },
+    {
+      "id": "P79",
+      "titulo": "Aviso a la Dirección cuando en el cotejo documental no es la persona, y cómo se aclara (P79)",
+      "como": "Decisión de Liber del 21/12/2026 (tablero, otra respuesta: «no avisar a la Dirección»), bloque 184: no se manda correo a la Dirección (sale D1 de la lista). La cuenta queda bloqueada (bloqueo_motivo = identidad) con la nota en la bitácora de la cita; el correo T3 le dice a la persona que se presente con su identificación oficial en la sede, en el horario de informes, y la Dirección la desbloquea desde su pantalla al aclararlo. El botón del cotejo dice «No atender y bloquear la cuenta».",
+      "fecha": "2026-12-21"
+    },
+    {
+      "id": "P100",
+      "titulo": "Cómo se actualiza una fotografía ya confirmada (renovación, cambio de aspecto) (P100)",
+      "como": "Decisión de Liber del 21/12/2026 (tablero, acepta la recomendación), bloque 184: mientras la persona renueva y antes de su cotejo documental (solicitud de renovación en borrador, enviada, con observaciones o validada en línea), puede cambiar su fotografía confirmada en «Mi perfil»; la nueva queda por confirmar y se confirma contra la identificación en la cita. La anterior se borra al confirmarse la nueva o a los 30 días (R50). Fuera de ese caso, ya confirmada no la cambia (foto_confirmada). Coincide con el Anexo 1 del anteproyecto.",
+      "fecha": "2026-12-21"
+    },
+    {
+      "id": "P230",
+      "titulo": "Llevar a los lineamientos cómo se corrige un dato que la persona registró mal («Corregir un dato») (P230)",
+      "como": "Decisión de Liber del 21/12/2026 (tablero, otra respuesta: «sólo hay que avisar al usuario qué hacer, a dónde ir, con quién hablar»), bloque 184: no se agrega otro artículo; el art. 71 del anteproyecto 0.15 se queda como está (su revisión va con la de la Dirección Jurídica de todo el anteproyecto). En «Mi perfil», «Datos de identidad» le dice a la persona que no lo puede cambiar ella: en su cita de cotejo documental, que se lo diga a quien la atiende; antes, que acuda a la sede en el horario de informes; y que se le avisará por correo. El teléfono y el correo de aclaraciones siguen en P132.",
       "fecha": "2026-12-21"
     }
   ],

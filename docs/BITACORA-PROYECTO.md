@@ -3421,3 +3421,21 @@ Liber respondió desde el tablero del proyecto: acepta las recomendaciones de P5
 - P55 y P122 quedan abiertos con la decisión anotada: se construyen en la etapa 3 (correo y API). P170 pasa a resueltos.
 - Sin cambios de pantalla, correos ni lineamientos.
 - probar-base: 636 de 636 casos.
+
+## 2026-12-21 · Bloque 184 · Respuestas del tablero en pantalla: P79, P100 y P230
+
+Liber respondió desde el tablero del proyecto y aprobó las maquetas (teléfono y escritorio) el 21/12/2026.
+
+- P79, no es la persona en el cotejo documental: ya no se avisa a la Dirección (sale D1 de `correos.js` y de la lista).
+  El botón dice «No atender y bloquear la cuenta»; la confirmación dice que la cuenta queda bloqueada hasta que la
+  Dirección aclare su identidad y la desbloquee. El correo T3 y el aviso al entrar le dicen a la persona que se presente
+  con su identificación oficial en la sede, en el horario de informes. Fuera las marcas «Pendiente (P79)».
+- P100, fotografía nueva al renovar: `fotografia_alta` deja cambiar la fotografía confirmada mientras haya una
+  renovación en borrador, enviada, con observaciones o validada en línea; la nueva queda por confirmar. En «Mi perfil»
+  vuelve «Cambiar fotografía» con su nota (`APD.renovacionAntesDeCotejo`) y la solicitud de renovación lo recuerda en
+  «Revisa y envía». Caso nuevo en probar-reglas.
+- P230, dato mal registrado: en «Mi perfil», «Datos de identidad» explica qué hacer (en la cita, a quien la atiende;
+  antes, en la sede en horario de informes; aviso por correo al corregirse). El art. 71 del anteproyecto queda como está.
+- Estándar: `nucleo.css` 1.9.1 pone `.ayuda` en `grid-row: 2` en cualquier rejilla con subgrid, no sólo en `.fila`; el
+  proyecto lo acota en `.perfil-quien` (hallazgo para la siguiente versión del estándar).
+- P79, P100 y P230 pasan a resueltos.

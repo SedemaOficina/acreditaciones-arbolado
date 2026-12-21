@@ -673,6 +673,9 @@ error no tenía salida.
 | 2026-12-21 | **Pertenencia en toda la base (P170):** la persona solicitante sólo escribe en lo suyo (cuenta, fotografía, solicitudes, documentos, reposiciones); sin el id de su cuenta en la sesión no escribe | Liber Saltijeral (acepta la recomendación) |
 | 2026-12-21 | **Cambio de correo (P55):** se confirma con un enlace al correo nuevo y se avisa al anterior; se construye al pasar al SIA, con su servicio de correo | Liber Saltijeral (acepta la recomendación) |
 | 2026-12-21 | **Dos revisoras a la vez (P122):** la bandeja marca «La está revisando …» y al registrar se avisa si otra ya la decidió; se construye en la etapa 3, con la API (la base ya rechaza la segunda revisión) | Liber Saltijeral (acepta la recomendación) |
+| 2026-12-21 | **No es la persona en el cotejo documental (P79):** no se avisa a la Dirección (sale el correo D1); la cuenta queda bloqueada y el correo T3 le dice a la persona que se presente con su identificación oficial en la sede, en el horario de informes; la Dirección la desbloquea desde su pantalla al aclararlo. Botón «No atender y bloquear la cuenta». Bloque 184 | Liber Saltijeral (otra respuesta: «no avisar a la Dirección»; maqueta aprobada) |
+| 2026-12-21 | **Fotografía nueva al renovar (P100):** mientras renueva y antes de su cotejo documental, la persona puede cambiar su fotografía confirmada en «Mi perfil»; se vuelve a confirmar en la cita. Bloque 184 | Liber Saltijeral (acepta la recomendación; maqueta aprobada) |
+| 2026-12-21 | **Dato mal registrado (P230):** basta avisar a la persona qué hacer, a dónde ir y con quién hablar: en «Mi perfil», «Datos de identidad» lo explica (en su cita, a quien la atiende; antes, en la sede en horario de informes). El art. 71 del anteproyecto se queda; no se agrega otro. Bloque 184 | Liber Saltijeral (otra respuesta; maqueta aprobada) |
 
 ## Lineamientos
 
