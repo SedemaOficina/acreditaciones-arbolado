@@ -8112,6 +8112,62 @@ async function facturaEnCita(navegador) {
   }
 }
 
+/* ── La factura cargada, en «Documentos» (Liber, 21/12/2026: «si carga un PDF de factura real, ahí debería de salir»;
+   SOLO=factura-real) ──
+   Facturación carga el PDF y el XML; en «Documentos» de la solicitud la persona ve «Factura de la cuota», sin «(muestra)»,
+   con las hojas de ese PDF y un botón que lo descarga tal cual. Una factura de los ficticios, sin PDF, sigue como muestra. */
+async function facturaEnDocumentos(navegador) {
+  const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
+  const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
+  const porFacturar = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && !s.factura_id);
+  const ficticia = datos.solicitud.find((s) => s.factura_id);
+  for (const [i, [ancho, alto]] of [[390, 844], [1280, 900]].entries()) {
+    const t = (m) => `[factura en «Documentos» ${ancho}] ${m}`;
+    const movil = ancho < 600;
+    const s = porFacturar[i];
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil, acceptDownloads: true });
+    const page = await c.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    try {
+      await page.goto(BASE + `factura.html?folio=${s.folio}`);
+      await page.waitForSelector('#factura:not([hidden])');
+      await page.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF_UNA_HOJA);
+      await page.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
+      await cargaFactura(page, {});
+      await page.click('#factura [data-accion="enviar"]');
+      await page.waitForSelector('#factura[hidden]', { state: 'attached', timeout: 8000 });
+      // La persona, con su sesión
+      await page.evaluate((x) => localStorage.setItem('apd.sesion', JSON.stringify({ id: x })), s.solicitante_id);
+      await page.goto(BASE + `documento.html?folio=${s.folio}`);
+      await page.waitForSelector('[data-indice]:not([hidden])');
+      const lista = await page.$$eval('.doc-indice-enlace', (l) => l.map((x) => x.textContent.trim()));
+      comprueba(lista.includes('Factura de la cuota') && !lista.some((x) => /muestra/i.test(x)), t(`la lista dice «Factura de la cuota», sin «(muestra)» (${lista.join(' | ')})`));
+      await page.goto(BASE + `documento.html?doc=factura&folio=${s.folio}`);
+      await page.waitForSelector('img.doc-factura-hoja', { timeout: 15000 }).catch(() => null);
+      comprueba(await page.$$eval('img.doc-factura-hoja', (l) => l.length === 1 && l.every((x) => x.complete && x.naturalWidth > 0)), t('muestra la hoja del PDF que cargó Facturación'));
+      comprueba(!(await page.$('.doc-hoja.doc-muestra')) && !(await page.isVisible('[data-imprimir]')), t('sin la hoja de muestra ni «Imprimir»'));
+      const [bajada] = await Promise.all([page.waitForEvent('download'), page.click('[data-descargar-factura]')]);
+      comprueba(/^FACTURA_.+\.pdf$/.test(bajada.suggestedFilename()) && readFileSync(await bajada.path()).equals(PDF_UNA_HOJA.buffer), t(`«Descargar la factura (PDF)» baja ese mismo PDF (${bajada.suggestedFilename()})`));
+      await sinDesborde(page, t('factura'));
+      if (axe) {
+        await page.evaluate(axe);
+        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+        comprueba(!v.length, t(`axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
+      }
+      await captura(page, `factura-en-documentos-${ancho}`);
+      // Una factura de los ficticios no tiene PDF: sigue como muestra
+      await page.goto(BASE + `documento.html?folio=${ficticia.folio}&perfil=revision_cotejo`);
+      await page.waitForSelector('[data-indice]:not([hidden])');
+      comprueba((await page.$$eval('.doc-indice-enlace', (l) => l.map((x) => x.textContent.trim()))).includes('Factura de la cuota (muestra)'), t('una factura sin PDF (ficticios) sigue como «(muestra)»'));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+    } finally {
+      await c.close();
+    }
+  }
+}
+
 /* ── «Corregir un dato» (D1-D3 de Liber del 20/12/2026; maqueta aprobada el 21/12/2026, bloque 2; SOLO=corregir-dato) ──
    En la ficha de la persona, el personal de atención de trámites corrige el nombre o la CURP con dónde lo pidió y motivo;
    queda en «Datos corregidos» y sale el correo C8. Una CURP de otra cuenta no se guarda. La Dirección no ve el botón. Desde
@@ -11540,6 +11596,7 @@ try {
   if (toca('reposicion')) await parte('reposición de credenciales', () => reposicionCredencial(navegador));
   if (toca('facturacion')) await parte('buscador de facturación', () => buscadorFacturacion(navegador));
   if (toca('facturacion', 'factura-cita')) await parte('factura a su nombre en la cita', () => facturaEnCita(navegador));
+  if (toca('facturacion', 'factura-real')) await parte('la factura cargada en «Documentos»', () => facturaEnDocumentos(navegador));
   if (toca('excepciones')) await parte('excepciones del trámite (C8)', () => excepcionesC8(navegador));
   if (toca('excepciones', 'corregir-dato')) await parte('corregir un dato', () => corregirDato(navegador));
   if (toca('pasos')) await parte('tareas por pasos', () => pasosTareas(navegador));

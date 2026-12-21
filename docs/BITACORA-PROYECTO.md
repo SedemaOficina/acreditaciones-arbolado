@@ -3439,7 +3439,26 @@ para crear tu cuenta?» vaya al principio.
 - Sin cambios de reglas, correos, lineamientos ni tablero.
 
 
-## 2026-12-21 · Bloque 186 · El lugar va junto a la cita: sin «Dónde es» ni mapa dentro de la página
+## 2026-12-21 · Bloque 186 · La factura que cargó Facturación, en «Documentos»
+
+Liber, 21/12/2026: en «Documentos» de la solicitud salía «Factura de la cuota (muestra)» aunque Facturación ya hubiera
+cargado el PDF de la factura; «si carga un PDF de factura real, ahí debería de salir».
+
+- `documentos.js`: si hay PDF de la factura (el último `factura_pago` cargado en cualquiera de las solicitudes que ampara
+  la factura, para la de gobierno), la lista dice «Factura de la cuota» y el documento muestra ese PDF hoja por hoja
+  (pdf.js del visor, como imágenes: la política de seguridad de la página no admite `<object>` ni marcos de `blob:`), con
+  el folio fiscal y a nombre de quién. «Imprimir o guardar como PDF» se cambia por «Descargar la factura (PDF)», que baja
+  el archivo tal cual con el nombre `FACTURA_<NOMBRE>.pdf`. Si pdf.js no carga, queda el botón y se dice.
+- Sin PDF (las facturas de los ficticios) sigue la hoja de muestra con lo leído del XML, y su título lo dice: «(muestra)».
+- `documentos.css`: hojas a lo ancho de la hoja carta; al imprimir sólo salen las hojas, una por página.
+- Pruebas: `SOLO=factura-real` (390 y 1280 px, con axe): carga PDF y XML en «Cargar la factura», la persona ve el título
+  sin «(muestra)», la hoja del PDF, sin muestra ni «Imprimir», y la descarga es el mismo archivo; una factura de los
+  ficticios sigue como muestra.
+- Pendiente a la vista: el correo F1 dice «en PDF y XML», pero el XML todavía no se guarda como archivo ni se ofrece en
+  «Documentos» (sólo lo leído de él).
+- Sin cambios de base, reglas, correos ni lineamientos; el tablero del proyecto no cambia.
+
+## 2026-12-21 · Bloque 188 · El lugar va junto a la cita: sin «Dónde es» ni mapa dentro de la página
 
 Liber, con capturas de «Mis trámites» de una persona con cita de cotejo documental: el bloque «Dónde es» repetía lo que
 ya dice «Lugar de la cita» y tenía dos botones («Ver el mapa» y «Abrir en Google Maps»). Pidió dejar en el lugar de la
