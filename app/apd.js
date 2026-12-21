@@ -1038,6 +1038,19 @@
     if (a.a === b.a) return `del ${diaMes(desde)} al ${diaMes(hasta)}${otroAnio ? ` de ${a.a}` : ''}`;
     return `del ${diaMes(desde, true)} al ${diaMes(hasta, true)}`;
   }
+  /* La semana de un grupo con su día de la semana (decisión de Liber del 21/12/2026: «del lunes 21 al viernes 25 de
+     diciembre de 2026»), en las tablas y avisos de «Grupos». Con el mes y el año una sola vez si no cambian. De un solo
+     día, la fecha larga. opciones.mayuscula: «Del …», al principio de un renglón o de una celda. */
+  function semanaLarga(desde, hasta, opciones = {}) {
+    if (!desde) return '';
+    if (!hasta || hasta === desde) return fechaLarga(desde, opciones);
+    const a = piezas(desde);
+    const b = piezas(hasta);
+    const dia = (p) => DIAS[new Date(Date.UTC(p.a, p.m - 1, p.d, 12)).getUTCDay()];
+    const de = a.a !== b.a ? ` de ${MESES[a.m - 1]} de ${a.a}` : a.m !== b.m ? ` de ${MESES[a.m - 1]}` : '';
+    const t = `del ${dia(a)} ${a.d}${de} al ${dia(b)} ${b.d} de ${MESES[b.m - 1]} de ${b.a}`;
+    return opciones.mayuscula ? `D${t.slice(1)}` : t;
+  }
   /* Último día de un grupo (el del examen), según la duración que guardó al crearse */
   function ultimoDia(datos, g) {
     const c = datos ? cursoDelGrupo(datos, g) : null;
@@ -1229,7 +1242,7 @@
     fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
     pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre, corrigeDatos, MOTIVO_FACTURA_EN_CITA,
-    cursoLargo, MESES, ultimoDia, nombreGrupo, grupoTitulo,
+    cursoLargo, MESES, ultimoDia, nombreGrupo, grupoTitulo, semanaLarga,
     cargar, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,

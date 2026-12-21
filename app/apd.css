@@ -855,6 +855,36 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .cal-muestra[data-muestra="finde"] { border-color: var(--linea); background: var(--fondo); }
 /* Paso 3 y paso 4 */
 .arm-cuenta { margin: 0 0 var(--e-3); font-weight: var(--peso-medio); }
+/* Medidor del cupo (decisión de Liber del 21/12/2026): van, mínimo para confirmar y límite en cifras, una barra que se llena
+   con la raya del mínimo y una línea de lo que falta o sobra. Ámbar sin el mínimo, verde desde el mínimo, rojo si pasa
+   del límite. En el paso y, con el panel a la vista (escritorio, grupo nuevo), sólo en el panel. */
+.cupo-medidor { display: grid; gap: var(--e-2); margin-block: var(--e-3) var(--e-4); padding: var(--e-3) var(--e-4); border: var(--b-1) solid var(--linea); border-inline-start: var(--b-4) solid var(--pend); border-radius: var(--r-caja); background: var(--blanco); }
+.cupo-medidor[data-tono="ok"] { border-inline-start-color: var(--ok); }
+.cupo-medidor[data-tono="error"] { border-inline-start-color: var(--error); }
+.cupo-medidor-cifras { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-6); margin: 0; }
+.cupo-medidor-cifras > div { display: grid; }
+.cupo-medidor-cifras dt { order: 2; font-size: var(--t-md); color: var(--gris); }
+.cupo-medidor-cifras dd { order: 1; margin: 0; font: var(--peso-fuerte) var(--t-xl)/1.1 var(--fuente-titulo); color: var(--texto); }
+.cupo-medidor-barra { position: relative; height: var(--e-3); border-radius: var(--r-pill); background: var(--linea); }
+.cupo-medidor-lleno { display: block; height: 100%; max-width: 100%; border-radius: var(--r-pill); background: var(--pend); }
+.cupo-medidor[data-tono="ok"] .cupo-medidor-lleno { background: var(--ok); }
+.cupo-medidor[data-tono="error"] .cupo-medidor-lleno { background: var(--error); }
+.cupo-medidor-previo { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--r-pill) 0 0 var(--r-pill); background: var(--texto); opacity: .55; }
+.cupo-medidor-minimo { position: absolute; inset-block: calc(var(--e-1) * -1); width: var(--b-2); background: var(--texto); transform: translateX(-50%); }
+.cupo-medidor-linea { margin: 0; font-size: var(--t-md); font-weight: var(--peso-medio); }
+.cupo-medidor[data-tono="pend"] .cupo-medidor-linea { color: var(--pend-txt); }
+.cupo-medidor[data-tono="ok"] .cupo-medidor-linea { color: var(--ok-txt); }
+.cupo-medidor[data-tono="error"] .cupo-medidor-linea { color: var(--error-txt); }
+.panel-grupo-cupo .cupo-medidor { margin: 0; padding: 0; border: 0; }
+.panel-grupo-cupo .cupo-medidor-cifras { gap: var(--e-2) var(--e-4); }
+/* «¿Seguro que quiere armar un grupo nuevo?»: cada grupo con lugares, sus datos y su botón (21/12/2026) */
+.arm-dlg-lista { display: grid; gap: var(--e-3); margin: var(--e-3) 0 0; padding: 0; list-style: none; }
+.arm-dlg-lista > li { display: grid; gap: var(--e-1); padding: var(--e-3); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
+.arm-dlg-lista p { margin: 0; }
+.arm-dlg-grupo { font-weight: var(--peso-fuerte); }
+.arm-dlg-datos, .arm-dlg-caben { font-size: var(--t-md); }
+.arm-dlg-lista .btn { justify-self: start; width: auto; margin-block-start: var(--e-1); }
+.arm-dlg-nuevo { max-height: 90vh; overflow-y: auto; }
 /* Falla del estándar, rodeada aquí: el módulo opciones declara display en .opcion-fila y se carga después del [hidden] del
    núcleo, así que una opción con hidden seguía a la vista. La de grupo propio se oculta donde no aplica (sólo instituciones
    de gobierno; ajustes del equipo, 25/10/2026). */
@@ -1247,6 +1277,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .panel-grupo-datos dt { color: var(--gris); }
   .panel-grupo-datos dd { margin: 0; font-weight: var(--peso-medio); overflow-wrap: anywhere; }
   .panel-grupo-cupo { margin: 0; font-size: var(--t-md); font-weight: var(--peso-medio); }
+  /* El medidor del cupo, en el panel cuando se ve (grupo nuevo); en la pantalla corta, sin panel, en el paso (21/12/2026) */
+  .arm:not(.arm-corto) .arm-cupo-paso { display: none; }
   /* En el paso 4 el panel no se ve: el resumen del paso ya lo dice todo (14/12/2026) */
   .arm:has(#paso-confirmar:not([hidden])) .panel-grupo { display: none; }
   .panel-grupo-acciones { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-3); }
