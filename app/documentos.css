@@ -54,6 +54,11 @@
 .doc-pie { margin-top: 1.4rem; padding-top: .45rem; border-top: 1px solid #B28E5C; text-align: center; font-size: 8pt; color: #55585A; }
 .doc-pie p { margin: 0; }
 
+/* La factura que cargó Facturación: su PDF, hoja por hoja (21/12/2026) */
+.doc-factura-real { max-width: 216mm; margin: 1rem auto; }
+.doc-factura-hojas { display: grid; gap: 1rem; margin-top: 1rem; }
+.doc-factura-hoja { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+
 /* Teléfono: la hoja se ajusta a la pantalla (al imprimir vuelve a sus medidas) */
 @media (max-width: 720px) {
   .doc-hoja { padding: 1rem .9rem; margin: .75rem -.25rem; font-size: 1rem; }
@@ -102,4 +107,6 @@
   .doc-tabla th, .doc-tabla tbody tr:nth-child(even) td, .doc-prueba, .cred-anverso, .cred-reverso, .cred-sin-foto { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .doc-tabla tr, .doc-firmas, .cred-par { break-inside: avoid; }
   .doc-horizontal { font-size: 9.5pt; }
+  .doc-factura-real > :not(.doc-factura-hojas) { display: none; }
+  .doc-factura-hoja { box-shadow: none; break-after: page; }
 }

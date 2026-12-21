@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.135">
+<meta name="sia-version" content="0.140">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Grupos · Personal · Acreditaciones de arbolado urbano</title>
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/pestanas/pestanas.css?v=1.9.1">
-<link rel="stylesheet" href="app/apd.css?v=0.135">
+<link rel="stylesheet" href="app/apd.css?v=0.140">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -148,8 +148,12 @@
            apd.inscripcion_alta) -->
       <section class="tarjeta arm-paso" data-paso data-titulo="Quiénes van" id="paso-personas" hidden>
         <h3 class="titulo-paso">¿Quiénes van?</h3>
-        <p class="bajada" data-propuesta></p>
+        <!-- Cuántas van, el mínimo para confirmar y el límite, con una barra (decisión de Liber del 21/12/2026). Con el panel
+             «Grupo en preparación» a la vista (escritorio, grupo nuevo) va en el panel, no aquí: un solo lugar. Después,
+             quiénes ya están en el grupo y qué se propone. -->
+        <div class="arm-cupo-paso" data-cupo-paso></div>
         <div data-ya-estan hidden></div>
+        <p class="bajada" data-propuesta></p>
         <!-- Escritorio (desde 1024 px): filtro por organización y la espera como tabla compacta con su encabezado (sólo
              para la vista: cada fila dice lo suyo al lector). Lo llena app/grupos.js. -->
         <!-- El filtro lo arma app/grupos.js (una lista sin name: filtra la vista; no se guarda, no se envía ni es parte del
@@ -211,10 +215,7 @@
     <aside class="panel-grupo columna-lateral columna-lateral-fija" aria-labelledby="t-tu-grupo" data-panel-grupo>
       <h3 class="panel-grupo-titulo" id="t-tu-grupo">Grupo en preparación</h3>
       <dl class="panel-grupo-datos" data-panel-datos></dl>
-      <div class="cupo panel-grupo-cupo" data-panel-cupo hidden>
-        <p data-panel-cupo-texto></p>
-        <div class="cupo-barra" aria-hidden="true"><span class="cupo-lleno" data-panel-cupo-lleno></span></div>
-      </div>
+      <div class="panel-grupo-cupo" data-panel-cupo hidden></div>
       <div class="panel-grupo-acciones">
         <button type="button" class="btn-atras" data-panel-atras hidden><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
         <button type="button" class="btn btn-primario" data-panel-siguiente>Siguiente</button>
@@ -261,6 +262,22 @@
       </section>
     </div>
   </div>
+
+  <!-- «¿Seguro que quiere armar un grupo nuevo?» (pedido de Liber del 21/12/2026): al tocar «Nuevo grupo», si hay grupos
+       con lugares libres de un curso con personas listas para grupo, se dicen aquí con su botón para agregarlas. Sin esos
+       grupos, «Nuevo grupo» abre el paso a paso directo. Lo llena app/grupos.js. -->
+  <dialog class="dialogo dialogo-confirma arm-dlg-nuevo" id="dlg-nuevo-grupo" aria-labelledby="t-dlg-nuevo" aria-describedby="d-dlg-nuevo">
+    <h2 class="titulo-bloque dialogo-titulo" id="t-dlg-nuevo">¿Seguro que quiere armar un grupo nuevo?</h2>
+    <div id="d-dlg-nuevo">
+      <p data-dlg-nuevo-texto></p>
+      <ul class="arm-dlg-lista" data-dlg-nuevo-lista></ul>
+      <p class="ayuda" data-dlg-nuevo-nota hidden></p>
+    </div>
+    <div class="acciones dialogo-acciones">
+      <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
+      <a class="btn btn-primario" href="grupos.html?nuevo=1" data-dlg-nuevo-si>Sí, armar un grupo nuevo</a>
+    </div>
+  </dialog>
 </main>
 </div>
 
@@ -269,13 +286,13 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.135" defer></script>
-<script src="app/apd.js?v=0.135" defer></script>
+<script src="app/perfil-academico.js?v=0.140" defer></script>
+<script src="app/apd.js?v=0.140" defer></script>
 <!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.135" defer></script>
-<script src="app/personal.js?v=0.135" defer></script>
+<script src="app/archivos-prueba.js?v=0.140" defer></script>
+<script src="app/personal.js?v=0.140" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.9.1" defer></script>
-<script src="app/mensajes-usted.js?v=0.135" defer></script>
+<script src="app/mensajes-usted.js?v=0.140" defer></script>
 <script src="formkit/js/iconos.js?v=1.9.1" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/pasos/pasos.js?v=1.9.1" defer></script>
@@ -284,12 +301,12 @@
 <script src="formkit/modulos/tabla/tabla.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/pestanas/pestanas.js?v=1.9.1" defer></script>
-<script src="app/escritorio.js?v=0.135" defer></script>
-<script src="app/grupos.js?v=0.135" defer></script>
+<script src="app/escritorio.js?v=0.140" defer></script>
+<script src="app/grupos.js?v=0.140" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.135" defer></script>
-<script src="app/pruebas.js?v=0.135" defer></script>
-<script src="app/recorrido.js?v=0.135" defer></script>
-<script src="app/version-visible.js?v=0.135" defer></script>
+<script src="app/casos-prueba.js?v=0.140" defer></script>
+<script src="app/pruebas.js?v=0.140" defer></script>
+<script src="app/recorrido.js?v=0.140" defer></script>
+<script src="app/version-visible.js?v=0.140" defer></script>
 </body>
 </html>
