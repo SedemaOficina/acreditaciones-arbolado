@@ -26,6 +26,7 @@
   const NOMBRES = {
     C6: 'Bienvenida',
     C7: 'Cuenta desbloqueada',
+    C8: 'Dato corregido',
     S1: 'Solicitud enviada',
     S2: 'Solicitud con observaciones',
     S5: 'Documentos validados: cita de cotejo documental',

@@ -1169,6 +1169,10 @@
   /* Último día para reabrir (desde el cierre) o corregir una calificación (desde su captura) */
   const limiteReabrir = (datos, desde) => sumaHabiles(diaDe(desde), diasReabrir(datos));
   const reabre = (datos, perfil) => String(parametroTexto(datos, 'perfiles_reabren') || 'directivo,administracion').split(',').map((x) => x.trim()).includes(perfil);
+  /* «Corregir un dato» (D1-D3 de Liber, 20/12/2026; bloque 2, 21/12/2026): quién corrige el nombre, la CURP y la factura
+     (parámetro perfiles_corrigen_datos) y el motivo con que queda la factura a su nombre pedida en la cita */
+  const corrigeDatos = (datos, perfil) => String(parametroTexto(datos, 'perfiles_corrigen_datos') || 'revision_cotejo,administracion').split(',').map((x) => x.trim()).includes(perfil);
+  const MOTIVO_FACTURA_EN_CITA = 'Trajo a su cita su constancia de situación fiscal y pidió su factura a su nombre.';
   /* El último día para corregir las observaciones: dias_habiles_correccion días hábiles después de recibirlas (P199) */
   const limiteCorreccion = (datos, s) => sumaHabiles(diaDe(s.estado_desde), parametro(datos, 'dias_habiles_correccion') || 20);
   /* El último día de la revisión documental: dias_habiles_revision días hábiles después del envío o del reenvío (P199) */
@@ -1224,7 +1228,7 @@
   global.APD = {
     fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
-    pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre,
+    pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre, corrigeDatos, MOTIVO_FACTURA_EN_CITA,
     cursoLargo, MESES, ultimoDia, nombreGrupo, grupoTitulo,
     cargar, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
