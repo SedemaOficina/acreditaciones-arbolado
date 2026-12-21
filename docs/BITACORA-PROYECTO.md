@@ -3476,7 +3476,36 @@ cargado el PDF de la factura; «si carga un PDF de factura real, ahí debería d
   «Documentos» (sólo lo leído de él).
 - Sin cambios de base, reglas, correos ni lineamientos; el tablero del proyecto no cambia.
 
-## 2026-12-21 · Bloque 187 · Pantallas de confirmación al día con lo decidido
+## 2026-12-21 · Bloque 187 · «Grupos»: aviso antes de armar uno nuevo, semana con su día y «Agregar personas» más clara
+
+Pedidos de Liber del 21/12/2026 sobre «Grupos» (con capturas del tablero y de «Agregar personas»).
+
+- **Aviso al tocar «Nuevo grupo»:** si un curso tiene personas listas para grupo y grupos que todavía las reciben con
+  lugares libres, sale «¿Seguro que quiere armar un grupo nuevo?» con cada grupo (folio, curso, semana, cuántas tiene,
+  lugares libres y cuántas de las que esperan caben) y su botón («Agregar personas» o «Elegir la semana»).
+  «Sí, armar un grupo nuevo» sigue al paso a paso; «Volver sin cambios» cierra y recibe el foco. Si hay un combinado
+  con lugares, una nota recuerda que en su curso sólo se abre un grupo propio de una institución de gobierno. El aviso
+  del paso 1 (14/12 y 17/12) se queda: es el del curso ya elegido. Sin esos grupos, «Nuevo grupo» abre directo.
+- **Semana con su día:** en las tablas de «Grupos», en el aviso y en el panel «Grupo en preparación», «Del lunes 21 al
+  viernes 25 de diciembre de 2026» (`APD.semanaLarga`); el curso de un día, «El martes 22 de diciembre de 2026». Nueva
+  forma permitida «semana» en `herramientas/formatos-fecha.mjs`, con dos casos del clasificador. El nombre del grupo
+  («Poda nueva · del 21 al 25 de diciembre», decisión 18/10) no cambia.
+- **Medidor del cupo:** cifras grandes (van, mínimo para confirmar, límite del grupo) y una barra que se llena con la raya
+  del mínimo: ámbar sin el mínimo, verde desde el mínimo, rojo si pasa del límite, y una línea con lo que falta o sobra.
+  En «Agregar personas», «Ya en el grupo» y «Se agregan» por separado, y la barra marca a las que ya estaban. Con el
+  panel a la vista (grupo nuevo en escritorio) va sólo en el panel.
+- **«Agregar personas» con el lenguaje de agregar:** el paso se titula «Personas en espera de este curso»; arriba, el
+  medidor y quiénes ya están; el texto dice si caben todas las que esperan y por qué hay personas marcadas; el plegable
+  «Cambiar a quiénes van (N más en espera)» pasa a «Ver a las otras N personas en espera» (también al armar uno nuevo);
+  abajo, «5 de 25 lugares · se agregan 4 personas» y el botón dice cuántas: «Agregar 4 personas» (antes «Guardar»). La
+  bajada ya no repite «1 persona de 25».
+- **Filtro de la espera:** «Organización» pasa a «Institución de gobierno» y sólo lista instituciones de gobierno (las
+  únicas con grupo propio); sólo al armar un grupo nuevo; al agregar personas a uno que ya existe no se ofrece.
+- Pruebas ajustadas: botón «Agregar 1 persona», semana del grupo nuevo con su día, cupo del panel por «Límite del
+  grupo» y el plegable en `probar-volumen`.
+- Sin cambios de base, correos ni lineamientos. Mapa del trámite sin cambios (no cambian pasos, reglas ni perfiles).
+
+## 2026-12-21 · Bloque 188 · Pantallas de confirmación al día con lo decidido
 
 Liber pidió revisar todas las pantallas de confirmación (cierres de paso) contra la versión vigente (0.134). Se
 revisaron las de la persona (cuenta, solicitud, corrección de la solicitud, documento corregido en la pausa del cotejo,
