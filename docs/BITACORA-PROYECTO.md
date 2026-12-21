@@ -3421,3 +3421,16 @@ Liber respondió desde el tablero del proyecto: acepta las recomendaciones de P5
 - P55 y P122 quedan abiertos con la decisión anotada: se construyen en la etapa 3 (correo y API). P170 pasa a resueltos.
 - Sin cambios de pantalla, correos ni lineamientos.
 - probar-base: 636 de 636 casos.
+
+## 2026-12-21 · Bloque 184 · «¿Quién eres?» sin «Una cuenta por persona» y con la ayuda al principio
+
+Liber pidió borrar «Una cuenta por persona» de la pantalla «¿Quién eres?» de «Crea tu cuenta» y que «¿Necesitas ayuda
+para crear tu cuenta?» vaya al principio.
+
+- Pantalla: la bajada queda «Escribe tus datos como vienen en tu CURP.» (sitio/cuenta.html). La regla de una cuenta
+  por CURP no cambia: la base la sigue rechazando y el aviso de CURP repetida sigue igual.
+- El letrero de ayuda sube al principio del primer paso, después del título y antes de «Nombre o nombres». Las otras
+  cinco pantallas con letrero no cambian. probar-sitio (letreros de ayuda): en «Crea tu cuenta» comprueba que va al
+  principio en lugar de que «Siguiente» no se mueva.
+- Sin cambios de reglas, correos, lineamientos ni tablero.
+

@@ -674,6 +674,13 @@ error no tenía salida.
 | 2026-12-21 | **Cambio de correo (P55):** se confirma con un enlace al correo nuevo y se avisa al anterior; se construye al pasar al SIA, con su servicio de correo | Liber Saltijeral (acepta la recomendación) |
 | 2026-12-21 | **Dos revisoras a la vez (P122):** la bandeja marca «La está revisando …» y al registrar se avisa si otra ya la decidió; se construye en la etapa 3, con la API (la base ya rechaza la segunda revisión) | Liber Saltijeral (acepta la recomendación) |
 
+## Decisiones del 2026-12-21 («¿Quién eres?» en «Crea tu cuenta»)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-21 | **Sin «Una cuenta por persona»** en la bajada de «¿Quién eres?»: queda sólo «Escribe tus datos como vienen en tu CURP.» La regla (una cuenta por CURP) la sigue cuidando la base | Liber Saltijeral |
+| 2026-12-21 | **«¿Necesitas ayuda para crear tu cuenta?» va al principio** del primer paso, después del título y antes de la primera pregunta (antes iba después de «Siguiente»). En las otras cinco pantallas con letrero sigue después de la acción principal | Liber Saltijeral |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
