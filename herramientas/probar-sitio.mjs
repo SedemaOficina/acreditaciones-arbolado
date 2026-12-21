@@ -1179,7 +1179,7 @@ async function recorridoGuardado(navegador) {
   await page.waitForSelector('[data-acuse]:not([hidden])');
   await page.goto(BASE + 'revision.html');
   await page.waitForSelector(`[data-filas] tr[data-folio="${folio}"]`);
-  comprueba(/2\.ª \(reenviada\)/.test(await page.textContent(`[data-filas] tr[data-folio="${folio}"]`)), t('la reenviada vuelve a la bandeja como 2.ª vuelta'));
+  comprueba(/Segunda/.test(await page.textContent(`[data-filas] tr[data-folio="${folio}"]`)), t('la reenviada vuelve a la bandeja en su segunda revisión'));
   await page.goto(BASE + `revisar.html?folio=${folio}`);
   await page.waitForSelector('#formulario:not([hidden])');
   // 2.ª vuelta (decisión 2026-10-18): sólo se decide lo corregido; lo aceptado antes se ve, sin pedir decisión
@@ -1508,11 +1508,14 @@ async function personal(navegador, ancho, alto, sufijo) {
   comprueba(folios.length === enviadas.length, t(`la bandeja muestra las ${enviadas.length} solicitudes enviadas`));
   const orden = [...enviadas].sort((a, b) => a.estado_desde.localeCompare(b.estado_desde)).map((x) => x.folio);
   comprueba(folios.join() === orden.join(), t('la bandeja va de la que más espera a la más reciente'));
-  comprueba(/Folio de la solicitud/.test(await page.textContent('thead')), t('la columna se llama «Folio de la solicitud»'));
+  // Sin columna del folio, con «Revisión» y el tipo en insignia (Liber, 21/12/2026)
+  const encabezado = await page.textContent('thead');
+  comprueba(!/Folio/.test(encabezado) && /Revisión/.test(encabezado) && !/Vuelta/.test(encabezado), t('sin columna del folio y con «Revisión» en vez de «Vuelta»'));
+  comprueba(await page.locator('[data-filas] .tipo-acr-poda').count() > 0 && await page.locator('[data-filas] .tipo-acr-dictaminador').count() > 0, t('poda y dictaminador con su insignia'));
   const fila = (f) => page.locator(`[data-filas] tr[data-folio="${f}"]`);
   comprueba(/Carrera por clasificar/.test(await fila(porClasificar.folio).textContent()), t('señala la carrera por clasificar'));
   comprueba(/Podría no cumplir el perfil/.test(await fila(noCumple.folio).textContent()), t('señala el perfil que podría no cumplir'));
-  comprueba(/2\.ª \(reenviada\)/.test(await fila(reenviada.folio).textContent()) && /documento corregido/.test(await fila(reenviada.folio).textContent()), t('señala la reenviada y lo que corrigió'));
+  comprueba(/Segunda/.test(await fila(reenviada.folio).textContent()) && !/reenviada/.test(await fila(reenviada.folio).textContent()) && /documento corregido/.test(await fila(reenviada.folio).textContent()), t('señala la reenviada y lo que corrigió'));
   const pB = datos.solicitante.find((x) => x.id === porClasificar.solicitante_id);
   for (const [q, nombre] of [[pB.curp.toLowerCase(), 'CURP'], [porClasificar.folio.slice(-5), 'folio'], [pB.nombre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), 'nombre sin acentos']]) {
     await page.fill('#buscar', q);
@@ -1533,10 +1536,18 @@ async function personal(navegador, ancho, alto, sufijo) {
   await page.selectOption('#f_modalidad', 'renovacion');
   comprueba((await visibles()).every((f) => datos.solicitud.find((x) => x.folio === f).modalidad === 'renovacion'), t('filtra renovaciones'));
   await page.selectOption('#f_modalidad', '');
-  await page.selectOption('#f_vuelta', 'reenviada');
-  // Todas las enviadas con alguna revisión (desde los ajustes del equipo, 25/10/2026, también la de su segunda corrección)
-  const reenviadas = enviadas.filter((s) => datos.revision.some((r) => r.solicitud_id === s.id)).map((s) => s.folio).sort();
-  comprueba((await visibles()).slice().sort().join() === reenviadas.join() && reenviadas.includes(reenviada.folio), t('filtra las reenviadas'));
+  // «Segunda» y «Tercera» juntas son todas las enviadas con alguna revisión (desde los ajustes del equipo, 25/10/2026, también
+  // la de su segunda corrección)
+  const revisiones = (s) => datos.revision.filter((r) => r.solicitud_id === s.id).length;
+  await page.selectOption('#f_vuelta', 'segunda');
+  const segundas = (await visibles()).slice().sort();
+  await page.selectOption('#f_vuelta', 'tercera');
+  const terceras = (await visibles()).slice().sort();
+  await page.selectOption('#f_vuelta', '');
+  const reenviadas = enviadas.filter((s) => revisiones(s) > 0).map((s) => s.folio).sort();
+  comprueba(segundas.join() === enviadas.filter((s) => revisiones(s) === 1).map((s) => s.folio).sort().join()
+    && terceras.join() === enviadas.filter((s) => revisiones(s) >= 2).map((s) => s.folio).sort().join()
+    && [...segundas, ...terceras].sort().join() === reenviadas.join() && reenviadas.includes(reenviada.folio), t('filtra por revisión: segunda y tercera'));
   await sinDesborde(page, t('bandeja'));
   await captura(page, `40-personal-bandeja-${sufijo}`);
 
@@ -4874,11 +4885,11 @@ async function estandarPantallas(navegador, ancho, alto, sufijo) {
   await pg.waitForSelector('[data-filas] tr');
   const tabla = await pg.evaluate(() => {
     const ws = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent !== null).map((e) => getComputedStyle(e).whiteSpace);
-    return { mono: ws('.tabla .mono'), btn: ws('.tabla .btn, .tabla .btn-enlace'), estado: ws('.tabla .estado') };
+    return { mono: ws('.tabla .tipo-acr'), btn: ws('.tabla .btn, .tabla .btn-enlace'), estado: ws('.tabla .estado') };
   });
   const todos = (l, v) => l.length > 0 && l.every((x) => x === v);
   comprueba(escritorio ? todos(tabla.mono, 'nowrap') && todos(tabla.btn, 'nowrap') && todos(tabla.estado, 'nowrap') : tabla.estado.length > 0 && tabla.estado.every((x) => x !== 'nowrap'),
-    t(`P145 y P126: en «Solicitudes por revisar» ${escritorio ? 'folios, botones y etiquetas no se parten' : 'la etiqueta de la tarjeta sí se parte'} (${JSON.stringify(Object.fromEntries(Object.entries(tabla).map(([k, v]) => [k, [...new Set(v)]])))})`));
+    t(`P145 y P126: en «Pendientes de revisión documental» ${escritorio ? 'insignias, botones y etiquetas no se parten' : 'la etiqueta de la tarjeta sí se parte'} (${JSON.stringify(Object.fromEntries(Object.entries(tabla).map(([k, v]) => [k, [...new Set(v)]])))})`));
   await captura(pg, `151-solicitudes-por-revisar-${sufijo}`);
 
   // P134: líneas de datos con .linea-datos; cada dato entero, y en un renglón cuando cabe
@@ -6323,7 +6334,7 @@ async function tareasPersonal(navegador) {
     await page.waitForFunction(() => /Se muestran/.test(document.querySelector('[data-cuenta]').textContent));
     const cuenta = (await page.textContent('[data-cuenta]')).trim();
     const n = (await page.$$('[data-filas] tr:not([hidden])')).length;
-    comprueba(/[?&]tipo=poda/.test(page.url()) && /[?&]vuelta=primera/.test(page.url()) && /\(Poda y derribo · Primera vez\)/.test(cuenta),
+    comprueba(/[?&]tipo=poda/.test(page.url()) && /[?&]vuelta=primera/.test(page.url()) && /\(Poda y derribo · Primera revisión\)/.test(cuenta),
       t(`C4-01 y C4-02 (${tam}): los filtros van en la dirección y la cuenta los nombra («${cuenta}»)`));
     await Promise.all([page.waitForURL(/revisar\.html/), page.locator('[data-filas] tr:not([hidden]) a').first().click()]);
     await page.waitForLoadState('load');
@@ -9463,13 +9474,14 @@ async function escritorioB(navegador) {
       await page.waitForSelector('[data-filas] tr');
       const enviadas = datos.solicitud.filter((x) => x.estado === 'enviada').length;
       comprueba(!(await page.$('[role="tablist"]')) && !(await page.$('#panel-consulta')) && await page.isVisible('#t-bandeja')
-        && (await page.textContent('#t-bandeja')) === `Solicitudes por revisar (${enviadas})`,
+        && (await page.textContent('#t-bandeja')) === `Pendientes de revisión documental (${enviadas})`,
       t('bandeja: sin pestañas ni «Consulta de trámites»; el título se ve y lleva la cuenta'));
       const ind = (await page.textContent('[data-indicadores]')).replace(/\s+/g, ' ').trim();
       comprueba(new RegExp(`^Por revisar ${enviadas} `).test(ind) && /Citas de hoy \d+ /.test(ind) && !/Avisos por teléfono/.test(ind) && /En espera de grupo \d+ en \d curso/.test(ind),
         t(`bandeja: los indicadores («${ind}»)`));
       comprueba((await page.$$('.indicador-inicio')).length === 3, t('bandeja: tres indicadores (sin «Avisos por teléfono»)'));
-      const orden = await page.$$eval('[data-filas] tr', (trs) => trs.map((tr) => tr.children[3].textContent.split('/').reverse().join('')));
+      // «Llegó a revisión» es la tercera columna desde que se quitó el folio (Liber, 21/12/2026)
+      const orden = await page.$$eval('[data-filas] tr', (trs) => trs.map((tr) => tr.children[2].textContent.split('/').reverse().join('')));
       comprueba(orden.every((x, i) => !i || orden[i - 1] <= x), t('bandeja: de la que más espera a la más reciente, sin excepciones'));
       // «Qué revisar» en cada documento (Liber, 15/12/2026): lo que debe coincidir primero, con el valor en su renglón
       const sol44 = datos.solicitud.find((x) => x.folio === 'APD-S-2026-00044');
@@ -10279,7 +10291,7 @@ async function escritorioA(navegador) {
       comprueba(!fuera.length && !errores.length, t(`Revisar ${s.tipo_acreditacion} ${s.folio}: en cada paso la franja (≤ 80 px, con nombre y folio) y el botón principal a la vista sin bajar, lo fijo ≤ 25 %, sin desborde, el visor debajo de la franja, el foco en el título sin tapar y el resumen al lado en «Resultado» y «Fecha de la cita»${fuera.length ? ': ' + fuera.slice(0, 3).join(' · ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
       await c.close();
     }
-    // Pasos verticales desde 1280, la franja fija al bajar, «Datos de la persona», «Revisiones anteriores» en la columna de la decisión y axe
+    // Pasos verticales desde 1280, la franja fija al bajar, sin «Datos de la persona» (21/12/2026), «Revisiones anteriores» en la columna de la decisión y axe
     {
       const { c, pg, errores } = await nuevo(ancho, alto);
       await pg.goto(BASE + `revisar.html?folio=${reenviada.folio}`);
@@ -10302,14 +10314,10 @@ async function escritorioA(navegador) {
           pegado: parseFloat(getComputedStyle(document.querySelector('[data-visor]')).top) >= f.height };
       });
       await pg.evaluate(() => window.scrollTo(0, 0));
-      const resumen = await pg.locator('.franja-datos > summary').textContent();
-      const cerrado = await pg.isHidden('.franja-datos-panel');
-      await pg.click('.franja-datos > summary');
-      const abierto = await pg.isVisible('.franja-datos-panel') && /Número de expediente/.test(await pg.textContent('.franja-datos-panel'));
-      await pg.keyboard.press('Escape');
+      const sinPlegable = await pg.locator('.franja-datos').count() === 0 && await pg.locator('.ficha-persona').first().isHidden();
       const v = await axeSin(pg);
-      comprueba(r.vertical && r.actual === 1 && r.anterioresEnDecision && fija.franja === 0 && fija.pegado && (fija.visor >= fija.bajo || fija.alFinal) && resumen === 'Datos de la persona' && cerrado && abierto && await pg.isHidden('.franja-datos-panel') && !v.length && !errores.length,
-        t(`Revisar: pasos en barra vertical con aria-current="step", «Revisiones anteriores» en la columna de la decisión, al bajar la franja queda arriba y el visor debajo (${fija.visor} ≥ ${fija.bajo}), «Datos de la persona» se abre y Escape lo cierra, axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
+      comprueba(r.vertical && r.actual === 1 && r.anterioresEnDecision && fija.franja === 0 && fija.pegado && (fija.visor >= fija.bajo || fija.alFinal) && sinPlegable && !v.length && !errores.length,
+        t(`Revisar: pasos en barra vertical con aria-current="step", «Revisiones anteriores» en la columna de la decisión, al bajar la franja queda arriba y el visor debajo (${fija.visor} ≥ ${fija.bajo}), sin «Datos de la persona», axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
       await c.close();
     }
 
@@ -10382,7 +10390,7 @@ async function escritorioA(navegador) {
     const { c, pg, errores } = await nuevo(390, 844);
     const malas = [];
     const revisa = (clave) => pg.evaluate(() => {
-      const visibles = [...document.querySelectorAll('.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .resumen-lateral, .persona-lateral, .pago-linea')].filter((e) => e.checkVisibility());
+      const visibles = [...document.querySelectorAll('.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .franja-hechos, .resumen-lateral, .persona-lateral, .pago-linea')].filter((e) => e.checkVisibility());
       const orden = ['[data-cabeza]', '[data-con-formulario]', '#formulario'].map((q) => document.querySelector(q).getBoundingClientRect().top);
       const ficha = document.querySelector('[data-cabeza] .persona-con-foto .datos');
       return { alto: document.documentElement.scrollHeight, visibles: visibles.map((e) => e.className), orden: orden[0] < orden[1] && orden[1] < orden[2],
@@ -10404,24 +10412,30 @@ async function escritorioA(navegador) {
     await c.close();
   }
 
-  // 6 · «Contacto»: el correo y el teléfono. Con el registro asistido (25/10/2026) había cuentas sin correo y decía «null · …»
-  // (visto por la parte A al integrar el acomodo de escritorio); sin registro asistido (26/10/2026) toda cuenta tiene correo.
-  // En teléfono y en computadora.
-  const sinCorreo = enviadas.find((s) => { const p = datos.solicitante.find((x) => x.id === s.solicitante_id); return p && !p.correo && p.telefono; });
-  const conCorreo = poda;
+  // 6 · Bajo la foto, sólo lo que se usa al revisar (Liber, 21/12/2026): sin número de expediente, adscripción, grado de
+  // estudios ni contacto; a la vista, la poda vigente del dictaminador y la acreditación que renueva. En teléfono, en la ficha
+  // de la cabeza; en computadora, debajo de la solicitud.
+  const renov = enviadas.find((s) => s.acreditacion_anterior_id);
   for (const [ancho, alto] of [[390, 844], [1440, 900]]) {
     const t = (m) => `[escritorio A ${ancho}×${alto}] ${m}`;
     const { c, pg, errores } = await nuevo(ancho, alto);
-    const contacto = async (s) => {
+    const lee = async (s) => {
       await pg.goto(BASE + `revisar.html?folio=${s.folio}`);
       await pg.waitForSelector('#formulario:not([hidden])');
-      // En computadora la ficha va en «Datos de la persona», bajo la franja; en teléfono, en la cabeza
-      return pg.evaluate(() => { const par = [...document.querySelectorAll('.datos-par')].find((x) => x.querySelector('dt').textContent.trim() === 'Contacto'); return par ? par.querySelector('.datos-valor, dd').textContent.trim() : null; });
+      return pg.evaluate(() => ({
+        etiquetas: [...document.querySelectorAll('[data-persona] .datos-par')].map((x) => x.querySelector('dt').textContent.trim()),
+        hechos: [...document.querySelectorAll('.franja-hechos, [data-persona] .datos')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join(' ')
+      }));
     };
-    const ps = (s) => datos.solicitante.find((x) => x.id === s.solicitante_id);
-    comprueba(!sinCorreo, t(`sin registro asistido, ninguna solicitud por revisar es de una persona sin correo${sinCorreo ? ` (${sinCorreo.folio})` : ''}`));
-    const b = await contacto(conCorreo);
-    comprueba(b === `${ps(conCorreo).correo} · ${ps(conCorreo).telefono}` && !errores.length, t(`con correo: «Contacto» sigue diciendo el correo y el teléfono («${b}»)${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
+    const sobran = ['Número de expediente', 'Adscripción', 'Último grado de estudios', 'Contacto'];
+    const malos = [];
+    for (const s of [poda, dict, renov].filter(Boolean)) {
+      const x = await lee(s);
+      if (x.etiquetas.some((e) => sobran.includes(e))) malos.push(`${s.folio}: ${x.etiquetas.join(', ')}`);
+      if (s === dict && !/Poda y derribo|vigente hasta|vencida el/.test(x.hechos)) malos.push(`${s.folio}: sin la poda vigente`);
+      if (s === renov && !/vence el/.test(x.hechos)) malos.push(`${s.folio}: sin la acreditación que renueva`);
+    }
+    comprueba(Boolean(renov) && !malos.length && !errores.length, t(`bajo la foto sólo lo que se usa: sin expediente, adscripción, grado ni contacto; con la poda vigente y lo que renueva${malos.length ? ': ' + malos.join(' · ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
     await c.close();
   }
 }

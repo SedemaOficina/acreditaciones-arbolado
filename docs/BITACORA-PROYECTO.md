@@ -3422,6 +3422,24 @@ Liber respondió desde el tablero del proyecto: acepta las recomendaciones de P5
 - Sin cambios de pantalla, correos ni lineamientos.
 - probar-base: 636 de 636 casos.
 
+## 2026-12-21 · Bloque 184 · «Pendientes de revisión documental» y lo que va bajo la foto en Revisar
+
+Liber pidió revisar la bandeja de revisión documental y los datos bajo la foto de «Revisar una solicitud». Vio maquetas y
+eligió en fichas (título, folio, datos bajo la foto).
+
+- Bandeja (`revision.html`, `app/revision.js`): título «Pendientes de revisión documental (N)», frase «Ordenadas por días de
+  espera: arriba, la que lleva más tiempo.», sin columna del folio (se sigue buscando por él), insignia por tipo de
+  acreditación (`APD_PERSONAL.insigniaTipo`, `.tipo-acr` en `app/apd.css`) y «Revisión» con Primera/Segunda/Tercera en la
+  columna y en el filtro (valores `primera`, `segunda`, `tercera`; la cuenta dice «Primera revisión»).
+- `APD_PERSONAL.vuelta`: `ordinal`, `texto` (con «· última» en la revisión de la última oportunidad) y `filtro`.
+- Revisar (`app/revisar.js`): sin el plegable «Datos de la persona»; la ficha sólo lleva nombre, CURP y, si aplica, la
+  acreditación que renueva o la poda vigente; en computadora estos dos van a la vista en `.franja-hechos`; la nota de la
+  renovación va con los avisos arriba de la decisión. Sin adscripción bajo el nombre.
+- Regreso de Revisar y menú de pruebas con el nombre nuevo.
+- Pruebas: bandeja (sin folio, insignias, filtro por segunda y tercera), escritorio A (sin plegable; bajo la foto sólo lo que
+  se usa) y escritorio B (columna de la fecha).
+- Sin cambios en la base, correos ni lineamientos.
+
 ## 2026-12-21 · Bloque 185 · «¿Quién eres?» sin «Una cuenta por persona», ayuda al principio y «Revisa antes de enviar» más clara
 
 Liber pidió borrar «Una cuenta por persona» de la pantalla «¿Quién eres?» de «Crea tu cuenta» y que «¿Necesitas ayuda

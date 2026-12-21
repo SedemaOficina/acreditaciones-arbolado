@@ -161,7 +161,7 @@
     ['Público', [['index.html', 'Inicio'], ['verificar.html', 'Verificar una acreditación'], ['material.html', 'Material de estudio']]],
     ['Persona solicitante', [['cuenta.html', 'Crear cuenta'], ['entrar.html', 'Entrar'], ['tramites.html', 'Mis trámites'], ['datos.html', 'Mi perfil'], ['solicitud.html', 'Solicitud']]],
     // Nombres de los perfiles (decisión de Liber del 15/12/2026)
-    ['Atención de trámites', [['revision.html', 'Solicitudes por revisar'], ['citas.html', 'Cotejo documental'], ['grupos.html', 'Grupos (armar un grupo)'],
+    ['Atención de trámites', [['revision.html', 'Pendientes de revisión documental'], ['citas.html', 'Cotejo documental'], ['grupos.html', 'Grupos (armar un grupo)'],
       // Consulta general del trámite de una persona (sin registro asistido, decisión del 26/10/2026)
       ['ventanilla.html', 'Consulta de trámites']]],
     ['Instructor(a)', [['asistencia.html', 'Asistencia'], ['aplicar.html', 'Aplicación de examen']]],
