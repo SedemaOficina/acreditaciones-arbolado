@@ -3430,7 +3430,7 @@ reposición, examen, cancelación) y las del personal (revisión, cotejo documen
 imprimibles que acompañan. Se corrigen los textos que contradecían una decisión ya tomada:
 
 - Documento corregido en la pausa del cotejo (`corregir.js`): ya no pide imprimir lo cargado. La cita es sólo con
-  originales y el expediente usa los PDF de la Plataforma (P224, 13/12/2026); quien atiende lo revisa en pantalla.
+  originales y el expediente usa los PDF de la Plataforma (P224, 13/12/2026); quien atiende lo revisa contra el original.
 - Documento «Cita de cotejo documental y datos para el pago» (`documentos.js`): decía que en la cita se emite la factura.
   Facturación la emite después y se avisa por correo (D5, 13/12/2026), como ya dicen «Mis trámites» y el correo T2.
 - Acuse de la solicitud y de su corrección: el paso de la cita dice que llegan los datos para pagar y que se lleva la
