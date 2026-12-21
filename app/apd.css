@@ -237,6 +237,11 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
   .entrada-nueva { grid-template-columns: 1fr auto; align-items: center; }
 }
 
+/* Revisión: cada sección («Trámite», «Tu perfil», «Documentos») se distingue de sus datos (Liber, 21/12/2026): franja
+   con fondo guinda claro y rótulo guinda en negritas. Rodeo del proyecto sobre revision.css del estándar 1.9.1 (P238,
+   propuesta para su siguiente versión). */
+.rev-titulo { background: var(--guinda-cl); border-bottom-color: var(--guinda-cl); border-radius: var(--r-ctrl) var(--r-ctrl) 0 0; }
+.rev-rotulo { font-size: var(--t-sm); font-weight: var(--peso-fuerte); color: var(--guinda); }
 /* Revisión: nombre con que se guarda cada documento (TIPO_NOMBRE COMPLETO) y, debajo, el archivo que subió */
 .rev-archivo-nuevo { display: block; }
 .rev-archivo-original { display: block; font-size: var(--t-sm); color: var(--gris); }
