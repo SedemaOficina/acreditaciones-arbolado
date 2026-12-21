@@ -635,7 +635,6 @@
         if (visor && visor.open) visor.close();
         $('[data-estado]').replaceChildren(APD.estado({ ok: 'Atendida', proceso: 'En pausa', atencion: 'Cita nueva', rechazo: 'Cerrada' }[tono], tono));
         FormKit.resultado($('section[data-resultado]'), { tono, titulo, texto, pasos, quien: P.REVISORA.nombre });
-        if (resultado === 'no_es_la_persona') $('section[data-resultado] [data-resultado-acciones]').before(el('p', { class: 'pendiente', texto: 'Pendiente (P79): a quién de la Dirección se avisa y por qué medio.' }));
         correoDelCotejo(resultado, d, expediente, cita);
       }
     });

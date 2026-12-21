@@ -38,10 +38,10 @@ window.FORMKIT_OPCIONES = {
             .then((bien) => {
               if (!bien) return falla();
               // Cuenta bloqueada en el cotejo: no era la persona de la fotografía (decisión 2026-10-17). Sólo se dice
-              // a quien ya dio la contraseña correcta. Pendiente (P79): cómo se comunica con la Dirección.
+              // a quien ya dio la contraseña correcta, con a dónde ir para aclararlo (P79, Liber, 21/12/2026).
               if (p.estado === 'bloqueada') {
-                return mal({ titulo: 'Tu cuenta está bloqueada', pendiente: 'Pendiente (P79): a quién acudir para aclararlo.',
-                  mensaje: 'En tu cita de cotejo documental no se pudo confirmar tu identidad. La Secretaría lo está aclarando; mientras, no puedes entrar. Informes en la Secretaría: de lunes a viernes, de 9:00 a 15:00.' });
+                return mal({ titulo: 'Tu cuenta está bloqueada',
+                  mensaje: `En tu cita de cotejo documental no se pudo confirmar tu identidad; mientras se aclara, no puedes entrar. Para aclararlo, preséntate con tu identificación oficial en el ${APD.sede(datos).nombre}, ${APD.informes(datos)}.` });
               }
               // Si el navegador no deja guardar la sesión, se dice: volvía a «Entrar» sin ningún mensaje (F4 M1)
               if (!APD.guardaSesion({ id: p.id })) return mal({ titulo: 'No pudiste entrar', mensaje: APD.textoNoGuardo('tu sesión de prueba') });
