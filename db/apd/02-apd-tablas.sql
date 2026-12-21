@@ -415,12 +415,12 @@ CREATE TABLE apd.reposicion (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
   acreditacion_id            uuid          NOT NULL,
   motivo                     text          NOT NULL,
-  acta_archivo_clave         text          NOT NULL,
-  acta_nombre_original       text          NOT NULL,
+  acta_archivo_clave         text          NULL,
+  acta_nombre_original       text          NULL,
   acta_nombre_archivo        text          NOT NULL DEFAULT '',
-  acta_tipo_mime             text          NOT NULL,
-  acta_tamano_bytes          integer       NOT NULL,
-  acta_sha256                text          NOT NULL,
+  acta_tipo_mime             text          NULL,
+  acta_tamano_bytes          integer       NULL,
+  acta_sha256                text          NULL,
   estado                     text          NOT NULL DEFAULT 'solicitada',
   estado_desde               timestamptz   NOT NULL DEFAULT now(),
   observacion                text          NOT NULL DEFAULT '',
@@ -431,10 +431,12 @@ CREATE TABLE apd.reposicion (
   factura_id                 uuid          NULL,
   repuesta_en                date          NULL,
   repuesta_por               text          NULL,
+  credencial_devuelta        boolean       NOT NULL DEFAULT false,
   CONSTRAINT reposicion_pk PRIMARY KEY (id),
   CONSTRAINT reposicion_acreditacion_fk FOREIGN KEY (acreditacion_id) REFERENCES apd.acreditacion (id),
   CONSTRAINT reposicion_acta_uk UNIQUE (acta_archivo_clave),
-  CONSTRAINT reposicion_motivo_ck CHECK (motivo IN ('perdida', 'robo')),
+  CONSTRAINT reposicion_motivo_ck CHECK (motivo IN ('perdida', 'robo', 'deterioro')),
+  CONSTRAINT reposicion_acta_ck CHECK (CASE WHEN motivo = 'deterioro' THEN num_nulls(acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256) = 5 ELSE num_nonnulls(acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256) = 5 END),
   CONSTRAINT reposicion_estado_ck CHECK (estado IN ('solicitada', 'con_observaciones', 'acta_aceptada', 'repuesta', 'cancelada')),
   CONSTRAINT reposicion_mime_ck CHECK (acta_tipo_mime IN ('application/pdf', 'image/jpeg', 'image/png')),
   CONSTRAINT reposicion_tamano_ck CHECK (acta_tamano_bytes > 0),
@@ -442,22 +444,23 @@ CREATE TABLE apd.reposicion (
   CONSTRAINT reposicion_observacion_ck CHECK (estado NOT IN ('con_observaciones', 'cancelada') OR length(trim(observacion)) > 0),
   CONSTRAINT reposicion_factura_fk FOREIGN KEY (factura_id) REFERENCES apd.factura (id),
   CONSTRAINT reposicion_repuesta_ck CHECK ((estado = 'repuesta') = (repuesta_en IS NOT NULL AND repuesta_por IS NOT NULL AND factura_id IS NOT NULL)),
-  CONSTRAINT reposicion_revisada_ck CHECK (estado IN ('solicitada', 'cancelada') OR (revisada_por IS NOT NULL AND revisada_en IS NOT NULL))
+  CONSTRAINT reposicion_revisada_ck CHECK (estado IN ('solicitada', 'cancelada') OR motivo = 'deterioro' OR (revisada_por IS NOT NULL AND revisada_en IS NOT NULL)),
+  CONSTRAINT reposicion_devuelta_ck CHECK (credencial_devuelta = (motivo = 'deterioro' AND estado = 'repuesta'))
 );
 CREATE UNIQUE INDEX reposicion_una_abierta ON apd.reposicion (acreditacion_id) WHERE estado IN ('solicitada', 'con_observaciones', 'acta_aceptada');
 CREATE UNIQUE INDEX reposicion_factura_uk ON apd.reposicion (factura_id) WHERE factura_id IS NOT NULL;
 CREATE INDEX reposicion_acreditacion ON apd.reposicion (acreditacion_id, solicitada_en);
-COMMENT ON TABLE apd.reposicion IS 'Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.';
+COMMENT ON TABLE apd.reposicion IS 'Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026) o por deterioro (art. 15 de los lineamientos; auditoría C8-07, Liber, 21/12/2026). Por pérdida o robo la persona la pide desde «Mis trámites» con el acta que levantó; por deterioro, sin acta: nace con el acta por aceptada (paga y recoge) y entrega la deteriorada al recibir la nueva. Con acta, el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.';
 COMMENT ON COLUMN apd.reposicion.id IS 'Identificador interno';
 COMMENT ON COLUMN apd.reposicion.acreditacion_id IS 'Acreditación cuya credencial se repone';
-COMMENT ON COLUMN apd.reposicion.motivo IS 'perdida o robo';
-COMMENT ON COLUMN apd.reposicion.acta_archivo_clave IS 'Clave exacta del acta en el almacén, con sello propio. Al corregir, la nueva sustituye a la anterior (la bitácora conserva la anterior)';
+COMMENT ON COLUMN apd.reposicion.motivo IS 'perdida, robo (con acta) o deterioro (sin acta)';
+COMMENT ON COLUMN apd.reposicion.acta_archivo_clave IS 'Vacía por deterioro (no lleva acta). Clave exacta del acta en el almacén, con sello propio. Al corregir, la nueva sustituye a la anterior (la bitácora conserva la anterior)';
 COMMENT ON COLUMN apd.reposicion.acta_nombre_original IS 'Nombre con que se cargó';
 COMMENT ON COLUMN apd.reposicion.acta_nombre_archivo IS 'Nombre con que se guarda y se descarga: ACTA DE PERDIDA O ROBO_NOMBRE COMPLETO.ext. Lo pone la base';
 COMMENT ON COLUMN apd.reposicion.acta_tipo_mime IS 'application/pdf, image/jpeg o image/png';
 COMMENT ON COLUMN apd.reposicion.acta_tamano_bytes IS 'Tamaño; el máximo lo fija el parámetro tamano_maximo_archivo_bytes';
 COMMENT ON COLUMN apd.reposicion.acta_sha256 IS 'Suma del archivo, para comprobar el almacén';
-COMMENT ON COLUMN apd.reposicion.estado IS 'solicitada (el acta está en revisión), con_observaciones (la persona carga otra acta), acta_aceptada (paga la cuota y recoge la credencial en el Vivero), repuesta o cancelada. Ver apd.reposicion_cambio()';
+COMMENT ON COLUMN apd.reposicion.estado IS 'solicitada (el acta está en revisión), con_observaciones (la persona carga otra acta), acta_aceptada (paga la cuota y recoge la credencial en el Vivero; por deterioro nace aquí, sin acta), repuesta o cancelada. Ver apd.reposicion_cambio()';
 COMMENT ON COLUMN apd.reposicion.estado_desde IS 'Desde cuándo está en el estado actual; lo pone la base';
 COMMENT ON COLUMN apd.reposicion.observacion IS 'Con observaciones: qué corregir del acta (lo ve la persona). Cancelada: por qué';
 COMMENT ON COLUMN apd.reposicion.solicitada_en IS 'Cuándo la pidió la persona; lo pone la base';
@@ -467,6 +470,7 @@ COMMENT ON COLUMN apd.reposicion.pago_monto IS 'Monto de la cuota que se le indi
 COMMENT ON COLUMN apd.reposicion.factura_id IS 'Factura de la cuota de reposición (apd.factura), cargada con su XML al entregar la credencial (bloque 3 de facturación, decisión de Liber del 13/12/2026); la base lee de él el RFC, el nombre, el folio fiscal y el total. Ampara sólo esta reposición: no la de otra ni la de una solicitud';
 COMMENT ON COLUMN apd.reposicion.repuesta_en IS 'Entrega de la credencial repuesta (Ciudad de México). Lo pone la base';
 COMMENT ON COLUMN apd.reposicion.repuesta_por IS 'Cuenta del personal que la entregó. Lo pone la base';
+COMMENT ON COLUMN apd.reposicion.credencial_devuelta IS 'Por deterioro: el personal recibió la credencial deteriorada al entregar la nueva (art. 15, fracc. I). Lo marca el personal al registrar la entrega; sólo cabe en una reposición por deterioro repuesta';
 
 CREATE TABLE apd.solicitud (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
