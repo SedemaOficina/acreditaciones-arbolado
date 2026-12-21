@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.132 | 20/12/26, 9:15 p.m. | Merge pull request #99 from SedemaOficina/corregir-dato-bloque2 |
 | 0.131 | 20/12/26, 12:26 p.m. | Merge pull request #98 from SedemaOficina/datos-excepciones-lineamientos |
 | 0.130 | 20/12/26, 11:10 a.m. | Merge pull request #97 from SedemaOficina/calificacion-recalculo |
 | 0.129 | 20/12/26, 10:29 a.m. | Merge pull request #96 from SedemaOficina/sin-franja-al-registrar |
