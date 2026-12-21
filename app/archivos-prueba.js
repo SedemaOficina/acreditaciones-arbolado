@@ -50,6 +50,8 @@
     facturas: 'apd.personal.facturas',
     // Excepciones del trámite (auditoría C8, 20/12/2026): cancelar la solicitud, reprogramar la cita, reabrir y desbloquear
     excepciones: 'apd.tramite.excepciones',
+    // «Corregir un dato» (bloque 2, 21/12/2026): nombre y CURP que corrige el personal, una lista en orden
+    correcciones: 'apd.tramite.correcciones',
     grupos: 'apd.personal.grupos',
     acreditaciones: 'apd.acreditaciones',
     configuracion: 'apd.personal.configuracion',
@@ -156,6 +158,18 @@
   const listaPorFolio = (clave) => comoLista(leeLs(clave, {}));
   const eventosGrupos = () => { const v = leeLs(CLAVES.grupos, []); return Array.isArray(v) ? v : []; };
   const eventosAcreditaciones = () => { const v = leeLs(CLAVES.acreditaciones, []); return Array.isArray(v) ? v : []; };
+  /* ----- «Corregir un dato» (bloque 2, 21/12/2026) -----
+     { dato: 'nombre'|'curp', solicitante_id, nombre, primer_apellido, segundo_apellido | curp, motivo, pedida_en, perfil, por,
+     en, uid }, en orden. Como la base (apd.solicitante_cambio y apd.anotar_correccion): sólo el personal con
+     perfiles_corrigen_datos, con motivo de 10 caracteres o más y dónde lo pidió; la CURP válida y sin otra cuenta. */
+  const eventosCorreccion = () => { const v = leeLs(CLAVES.correcciones, []); return Array.isArray(v) ? v : []; };
+  function guardaCorreccion(e) {
+    const ev = Object.assign({ en: new Date().toISOString(), uid: `${Date.now()}-${Math.random().toString(36).slice(2)}` }, e);
+    try { global.localStorage.setItem(CLAVES.correcciones, JSON.stringify(eventosCorreccion().concat([ev]))); avisaCambio(); return ev; } catch (x) { return null; }
+  }
+  function retiraCorreccion(uid) {
+    try { global.localStorage.setItem(CLAVES.correcciones, JSON.stringify(eventosCorreccion().filter((x) => !esObjeto(x) || x.uid !== uid))); } catch (x) { /* sin almacenamiento */ }
+  }
   /* Un evento de cancelación o de reposición (P120, P140), con su hora real «en». Devuelve el evento guardado, o null si el
      navegador no lo permitió (la pantalla lo dice, bloque 3) */
   function guardaEventoAcreditacion(e) {
@@ -957,11 +971,12 @@
       for (const a of docs) (docsDe[a.folio] = docsDe[a.folio] || []).push(a);
       const folios = [...new Set([...registros.map((r) => r.folio), ...Object.keys(docsDe), ...Object.keys(revisiones), ...Object.keys(cotejos), ...Object.keys(excepciones)])];
       const eventosAcred = conForma(eventosAcreditaciones(), (e) => conTexto(e, 'tipo') && conTexto(e, 'en') && (conTexto(e, 'numero') || (['emitida', 'emitir'].includes(e.tipo) && conTexto(e, 'folio'))));
-      if (!listaCuentas.length && !folios.length && !Object.keys(perfiles).length && !eventosGrupo.length && !eventosAcred.length) return Object.assign({}, datos, { prueba_ignorados: danados });
+      const correcciones = conForma(eventosCorreccion(), (e) => conTexto(e, 'en') && conTexto(e, 'solicitante_id') && ['nombre', 'curp'].includes(e.dato));
+      if (!listaCuentas.length && !folios.length && !Object.keys(perfiles).length && !eventosGrupo.length && !eventosAcred.length && !correcciones.length) return Object.assign({}, datos, { prueba_ignorados: danados });
       const d = Object.assign({}, datos, { solicitud: datos.solicitud.slice(), solicitante: datos.solicitante.slice(), documento: datos.documento.slice(),
         revision: datos.revision.slice(), fotografia: datos.fotografia.slice(), cita: (datos.cita || []).slice(),
         grupo: datos.grupo.slice(), inscripcion: datos.inscripcion.slice(), asistencia: datos.asistencia.slice(), examen: (datos.examen || []).slice(),
-        carrera: (datos.carrera || []).slice(), factura: (datos.factura || []).slice() });
+        carrera: (datos.carrera || []).slice(), factura: (datos.factura || []).slice(), correccion: (datos.correccion || []).slice() });
       const t = reloj(datos);
       // ¿Ese folio fiscal ya amparó una credencial repuesta (en los ficticios o en esta prueba, antes de la hora dada)?
       // (Desde el bloque 3 de facturación la de los ficticios ya está en datos.factura; aquí, las de esta prueba.)
@@ -981,6 +996,34 @@
       const registroDe = Object.fromEntries(registros.map((r) => [r.folio, r]));
       const persona = (id) => d.solicitante.findIndex((x) => x.id === id);
       const cambiaPersona = (id, cambios) => { const i = persona(id); if (i >= 0) d.solicitante[i] = Object.assign({}, d.solicitante[i], cambios); };
+      /* Un renglón de «Corregir un dato» (apd.correccion), como lo deja apd.anotar_correccion */
+      const anotaCorreccion = (r) => d.correccion.push(Object.assign({ solicitud_id: null, perfil: '', de_prueba: true }, r));
+      // «Corregir un dato»: nombre y CURP (bloque 2), en el orden en que se guardaron
+      const mayus = (v) => String(v || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-MX');
+      for (const x of correcciones) {
+        const i = persona(x.solicitante_id);
+        const motivo = String(x.motivo || '').trim();
+        if (i < 0 || !global.APD.corrigeDatos(d, x.perfil) || motivo.length < 10 || !['cita', 'soporte'].includes(x.pedida_en)) continue;
+        const p = d.solicitante[i];
+        let antes; let despues; let cambios;
+        if (x.dato === 'nombre') {
+          cambios = { nombre: mayus(x.nombre), primer_apellido: mayus(x.primer_apellido), segundo_apellido: mayus(x.segundo_apellido) || null };
+          if (!cambios.nombre || !cambios.primer_apellido) continue;
+          antes = global.APD.nombreCompleto(p);
+          despues = global.APD.nombreCompleto(Object.assign({}, p, cambios));
+        } else {
+          const curp = mayus(x.curp);
+          // La forma de la CURP (como apd.solicitante, curp_formato) y sin otra cuenta con ella (solicitante_curp_uk)
+          if (!/^[A-Z][AEIOUX][A-Z]{2}\d{6}[HMX][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[0-9A-Z]\d$/.test(curp) || d.solicitante.some((o) => o.id !== p.id && o.curp === curp)) continue;
+          cambios = { curp };
+          antes = p.curp;
+          despues = curp;
+        }
+        if (antes === despues) continue;
+        d.solicitante[i] = Object.assign({}, p, cambios);
+        anotaCorreccion({ solicitante_id: p.id, dato: x.dato, valor_anterior: antes, valor_nuevo: despues, motivo, pedida_en: x.pedida_en,
+          corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: alCorte(x.en) });
+      }
       const citaEn = (fecha, hora) => `${fecha}T${hora || '09:00'}:00-06:00`;
       const hoy = datos.fecha_corte || global.APD.hoy(datos);
       const momentoDe = (k) => ((d.requisito || []).find((r) => r.clave === k) || {}).momento;
@@ -1232,6 +1275,7 @@
                 && !global.APD.FINALES.includes(o.estado) && o.estado !== 'aprobada');
               if (otra) return;
               const en = fecha(x.en);
+              const estadoAntes = s.estado;
               const cambios = { estado: destino, estado_desde: en, motivo_cierre: null, estado_antes_cierre: null, reabierta_motivo: motivo, cotejo_bloqueado: false };
               if (destino === 'validada_en_linea') {
                 const plazo = global.APD.plazoCita(d);
@@ -1251,6 +1295,8 @@
                 d.inscripcion = d.inscripcion.map((i) => (i.solicitud_id === id && i.activa ? Object.assign({}, i, { activa: false, baja_en: en, motivo_baja: `Solicitud reabierta: ${motivo}` }) : i));
               }
               pon(cambios);
+              anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'estado_solicitud', valor_anterior: (global.APD.ESTADOS[estadoAntes] || {}).texto || estadoAntes,
+                valor_nuevo: (global.APD.ESTADOS[destino] || {}).texto || destino, motivo, pedida_en: x.origen || 'error_personal', corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: en });
             } else if (x.tipo === 'desbloquear') {
               const p = d.solicitante[persona(s.solicitante_id)];
               if (!p || p.bloqueo_motivo !== 'identidad' || !global.APD.reabre(d, x.perfil) || String(x.motivo || '').trim().length < 10) return;
@@ -1309,7 +1355,12 @@
             // en_cotejo: marca propia de la prueba en el documento (la base lo sabe por la cita con observaciones de esa hora)
             const observa = () => { for (const k of noCoinciden) marcaDoc(k, { estado: 'con_observacion', observacion: cd[`diferencia_${k}`] || '', revisado_en: en, revisado_por: c.atendio, en_cotejo: true }); };
             // factura_en_cita: marca propia de la prueba (la base lo deja en su bitácora, «factura_a_su_nombre»)
-            if (aSuNombre) pon({ factura_con_datos: true, factura_en_cita: true });
+            if (aSuNombre) {
+              pon({ factura_con_datos: true, factura_en_cita: true });
+              // Queda en «Corregir un dato» (bloque 2, 21/12/2026), con el motivo fijo de la cita
+              anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'factura', valor_anterior: 'A público en general', valor_nuevo: 'A su nombre',
+                motivo: global.APD.MOTIVO_FACTURA_EN_CITA, pedida_en: 'cita', corregida_por: c.atendio || '', perfil: 'revision_cotejo', corregida_en: en });
+            }
             switch (c.resultado) {
               case 'terminado': {
                 // El expediente lo asigna la base al terminar el cotejo, consecutivo y sin huecos (apd.asignar_expediente): el
@@ -1378,7 +1429,7 @@
   function alCorte(datos, iso) { return datos && datos.fecha_corte ? reloj(datos).alCorte(iso) : iso; }
 
   global.APD_ARCHIVOS_PRUEBA = {
-    CLAVES, caduca, comoLista, listaPorFolio, excepciones: () => listaPorFolio(CLAVES.excepciones), eventosGrupos, alCambiar, avisaCambio, alCorte, PREGUNTAS_BANCO,
+    CLAVES, caduca, comoLista, listaPorFolio, excepciones: () => listaPorFolio(CLAVES.excepciones), eventosCorreccion, guardaCorreccion, retiraCorreccion, eventosGrupos, alCambiar, avisaCambio, alCorte, PREGUNTAS_BANCO,
     guardaEnvio, retiraEnvio, guardaDocumento, quitaDocumento, documentos, borraDocumentos, guardaFoto, foto,
     guardaCuenta, cuenta, contrasenaValida, guardaPerfil, borraTodo, borraPestana, guardado, mezcla,
     guardaMaterial, mezclaMaterial, ignorados, eventosAcreditaciones, guardaEventoAcreditacion, retiraEventoAcreditacion,

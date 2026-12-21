@@ -58,6 +58,7 @@
   const lista = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0] || '');
   const falla = (texto) => { $('[data-cargando]').textContent = texto; };
   const retomaInicial = (s) => (s.cotejo_pausa ? 'en_pausa' : 'pendiente');
+  const PERFIL_COTEJO = P.perfilDePrueba();
 
   APD.cargar().then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'citas');
@@ -139,6 +140,12 @@
     const foto = el('div', { class: 'perfil-foto perfil-foto-chica' }, [el('span', { class: 'perfil-iniciales', 'aria-hidden': 'true', texto: iniciales })]);
     $('[data-iniciales]').textContent = iniciales;
     $('[data-nombre-persona]').textContent = nombre;
+    // «Corregir un dato» desde la cita (bloque 2, 21/12/2026): sólo para quien corrige datos (perfiles_corrigen_datos)
+    const atajo = $('[data-atajo-corregir]');
+    if (atajo && APD.corrigeDatos(datos, PERFIL_COTEJO)) {
+      atajo.querySelector('[data-corregir-dato]').href = P.conPerfil(`ventanilla.html?persona=${encodeURIComponent(p.id)}&corregir=1&cita=${encodeURIComponent(s.folio)}`, PERFIL_COTEJO);
+      atajo.hidden = false;
+    }
     if (typeof APD_ARCHIVOS_PRUEBA !== 'undefined') APD_ARCHIVOS_PRUEBA.foto(p.curp).then((r) => {
       if (!r || !r.blob) return;
       const url = URL.createObjectURL(r.blob);
