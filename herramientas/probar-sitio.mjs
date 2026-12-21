@@ -7220,7 +7220,7 @@ async function sesion23(navegador) {
       t('P91 y quinto día: «Mis trámites» dice el horario del curso (de 9:00 a 15:00) y que el día 5 es de repaso de conocimientos y examen final'));
     await c.close();
     const perfil = await (await fetch(BASE + 'datos.html')).text();
-    comprueba(/Informes: (<span[^>]*>)?de lunes a viernes, de 9:00 a 15:00/.test(perfil) && /P132/.test(perfil), t('P132: «Mi perfil» da el horario de informes (9:00 a 15:00) y el teléfono y el correo siguen pendientes'));
+    comprueba(/Antes de tu cita:<\/strong> acude al .*(<span[^>]*>)?de lunes a viernes, de 9:00 a 15:00/.test(perfil) && /P132/.test(perfil), t('P132 y P230: «Mi perfil» dice a dónde acudir antes de la cita, con el horario de informes (9:00 a 15:00), y el teléfono y el correo siguen pendientes'));
   });
 
   // P150 y P151: sábados y domingos inhábiles. En la revisión, un sábado como fecha de la cita se dice junto al campo y no
