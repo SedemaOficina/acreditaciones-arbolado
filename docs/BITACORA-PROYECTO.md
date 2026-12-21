@@ -3388,3 +3388,22 @@ sólo se reponía por pérdida o robo (hallazgo C8-07 de la auditoría C8). Maqu
 - Abre P237 (destino de la credencial recibida y cuota por desgaste normal). La reposición por error en los datos sigue en
   el bloque 4 de «Corregir un dato».
 - probar-base: 622 de 622 casos (9 nuevos C8-07). `SOLO=reposicion`: 67 de 67 (bloque nuevo «reposición por deterioro»).
+
+## 2026-12-21 · Bloque 182 · La fotografía anterior de la cuenta se borra a los 30 días o al confirmarse la nueva (R50)
+
+Liber marcó R50 en el mapa del trámite («las fotos anteriores se borran, no se conservan»; 14/12/2026) y, en la ficha
+del 21/12/2026, eligió «Borrarlas a los 30 días» para no perder la evidencia ante una suplantación (R47, R48, P50).
+
+- Base: `apd.fotografia.sustituida_en` (la pone la base al dejar de ser la vigente; check con `vigente`); parámetro
+  `dias_conservar_foto_anterior` = 30 (nivel B, tema archivos); `apd.foto_anterior_borrable`, disparador
+  `fotografia_baja` (la vigente no se borra: `foto_vigente`; antes del plazo y sin la nueva confirmada: `foto_en_plazo`;
+  bitácora `foto_anterior_borrada`) y `apd.depurar_fotografias()`, que borra y devuelve las claves del almacén para que
+  el servicio borre también los archivos (al pasar al SIA: correrla cada día y después de confirmar una fotografía).
+  `apd_api` recibe DELETE sobre `apd.fotografia`, acotado por el disparador.
+- Pruebas: seis casos nuevos (fecha de sustitución, no se escribe a mano, la vigente no se borra, se conserva en plazo,
+  se borra a los 30 días con bitácora, se borra al confirmar la nueva).
+- Configuración: el apartado «Archivos» dice que ahí va también cuántos días se guarda la fotografía anterior.
+- Pendientes: P50 (aviso de privacidad) y su nota de lineamientos (falta que el art. 72 del anteproyecto 0.15 lo diga);
+  la marca de R50 pasa a resueltos. Tablero del proyecto: R50 con el texto nuevo; la marca queda «ya aplicada».
+- Lista de correos: sin cambios (no se avisa a la persona).
+- probar-base: 630 de 630 casos. probar-sitio: 3,486 comprobaciones (antes del rebase; tras él, `SOLO=configuracion` y `SOLO=reposicion`).

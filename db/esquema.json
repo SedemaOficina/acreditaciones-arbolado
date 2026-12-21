@@ -225,7 +225,7 @@
     },
     {
       "nombre": "fotografia",
-      "descripcion": "Fotografía de frente de la persona, para reconocerla en la cita de cotejo y en el curso; quien aplica el examen la usa para confirmar su identidad y su asistencia, por eso debe verse clara. La carga ella al crear su cuenta; en el cotejo el personal confirma que corresponde a quien se presenta (en la cita no se toma otra). No es la foto de la credencial: esa se toma al entregar la acreditación y se guarda como documento de la solicitud. El archivo vive en el almacén, fuera de lo publicado; aquí sólo su clave. Una nueva carga no borra la anterior: la marca como no vigente.",
+      "descripcion": "Fotografía de frente de la persona, para reconocerla en la cita de cotejo y en el curso; quien aplica el examen la usa para confirmar su identidad y su asistencia, por eso debe verse clara. La carga ella al crear su cuenta; en el cotejo el personal confirma que corresponde a quien se presenta (en la cita no se toma otra). No es la foto de la credencial: esa se toma al entregar la acreditación y se guarda como documento de la solicitud. El archivo vive en el almacén, fuera de lo publicado; aquí sólo su clave. Una nueva carga marca la anterior como no vigente; la anterior se borra (registro y archivo) a los dias_conservar_foto_anterior días o en cuanto la nueva se confirma (apd.depurar_fotografias; decisión de Liber del 21/12/2026 sobre R50).",
       "columnas": [
         { "nombre": "id", "tipo": "uuid", "nulo": false, "defecto": "gen_random_uuid()", "descripcion": "Identificador interno" },
         { "nombre": "solicitante_id", "tipo": "uuid", "nulo": false, "descripcion": "Persona" },
@@ -240,7 +240,8 @@
         { "nombre": "cargada_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Carga" },
         { "nombre": "cargada_por", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "Quién la cargó: la persona o la cuenta del personal; lo pone la base" },
         { "nombre": "confirmada_por", "tipo": "text", "nulo": true, "descripcion": "Cuenta del personal que la confirmó (acceso)" },
-        { "nombre": "confirmada_en", "tipo": "timestamptz", "nulo": true, "descripcion": "Confirmación" }
+        { "nombre": "confirmada_en", "tipo": "timestamptz", "nulo": true, "descripcion": "Confirmación" },
+        { "nombre": "sustituida_en", "tipo": "timestamptz", "nulo": true, "descripcion": "Cuándo dejó de ser la vigente porque la persona cargó otra; lo pone la base. Desde aquí corren los días para borrarla" }
       ],
       "restricciones": [
         "CONSTRAINT fotografia_pk PRIMARY KEY (id)",
@@ -251,7 +252,8 @@
         "CONSTRAINT fotografia_sha256_ck CHECK (sha256 ~ '^[0-9a-f]{64}$')",
         "CONSTRAINT fotografia_origen_ck CHECK (origen IN ('en_linea', 'cotejo'))",
         "CONSTRAINT fotografia_estado_ck CHECK (estado IN ('pendiente', 'confirmada'))",
-        "CONSTRAINT fotografia_confirmada_ck CHECK ((estado = 'confirmada') = (confirmada_por IS NOT NULL AND confirmada_en IS NOT NULL))"
+        "CONSTRAINT fotografia_confirmada_ck CHECK ((estado = 'confirmada') = (confirmada_por IS NOT NULL AND confirmada_en IS NOT NULL))",
+        "CONSTRAINT fotografia_sustituida_ck CHECK (vigente = (sustituida_en IS NULL))"
       ],
       "indices": [
         "CREATE UNIQUE INDEX fotografia_una_vigente ON apd.fotografia (solicitante_id) WHERE vigente",

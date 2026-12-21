@@ -278,6 +278,7 @@ CREATE TABLE apd.fotografia (
   cargada_por                text          NOT NULL DEFAULT '',
   confirmada_por             text          NULL,
   confirmada_en              timestamptz   NULL,
+  sustituida_en              timestamptz   NULL,
   CONSTRAINT fotografia_pk PRIMARY KEY (id),
   CONSTRAINT fotografia_archivo_uk UNIQUE (archivo_clave),
   CONSTRAINT fotografia_solicitante_fk FOREIGN KEY (solicitante_id) REFERENCES apd.solicitante (id),
@@ -286,11 +287,12 @@ CREATE TABLE apd.fotografia (
   CONSTRAINT fotografia_sha256_ck CHECK (sha256 ~ '^[0-9a-f]{64}$'),
   CONSTRAINT fotografia_origen_ck CHECK (origen IN ('en_linea', 'cotejo')),
   CONSTRAINT fotografia_estado_ck CHECK (estado IN ('pendiente', 'confirmada')),
-  CONSTRAINT fotografia_confirmada_ck CHECK ((estado = 'confirmada') = (confirmada_por IS NOT NULL AND confirmada_en IS NOT NULL))
+  CONSTRAINT fotografia_confirmada_ck CHECK ((estado = 'confirmada') = (confirmada_por IS NOT NULL AND confirmada_en IS NOT NULL)),
+  CONSTRAINT fotografia_sustituida_ck CHECK (vigente = (sustituida_en IS NULL))
 );
 CREATE UNIQUE INDEX fotografia_una_vigente ON apd.fotografia (solicitante_id) WHERE vigente;
 CREATE INDEX fotografia_solicitante ON apd.fotografia (solicitante_id, cargada_en);
-COMMENT ON TABLE apd.fotografia IS 'Fotografía de frente de la persona, para reconocerla en la cita de cotejo y en el curso; quien aplica el examen la usa para confirmar su identidad y su asistencia, por eso debe verse clara. La carga ella al crear su cuenta; en el cotejo el personal confirma que corresponde a quien se presenta (en la cita no se toma otra). No es la foto de la credencial: esa se toma al entregar la acreditación y se guarda como documento de la solicitud. El archivo vive en el almacén, fuera de lo publicado; aquí sólo su clave. Una nueva carga no borra la anterior: la marca como no vigente.';
+COMMENT ON TABLE apd.fotografia IS 'Fotografía de frente de la persona, para reconocerla en la cita de cotejo y en el curso; quien aplica el examen la usa para confirmar su identidad y su asistencia, por eso debe verse clara. La carga ella al crear su cuenta; en el cotejo el personal confirma que corresponde a quien se presenta (en la cita no se toma otra). No es la foto de la credencial: esa se toma al entregar la acreditación y se guarda como documento de la solicitud. El archivo vive en el almacén, fuera de lo publicado; aquí sólo su clave. Una nueva carga marca la anterior como no vigente; la anterior se borra (registro y archivo) a los dias_conservar_foto_anterior días o en cuanto la nueva se confirma (apd.depurar_fotografias; decisión de Liber del 21/12/2026 sobre R50).';
 COMMENT ON COLUMN apd.fotografia.id IS 'Identificador interno';
 COMMENT ON COLUMN apd.fotografia.solicitante_id IS 'Persona';
 COMMENT ON COLUMN apd.fotografia.archivo_clave IS 'Clave exacta en el almacén, con sello propio';
@@ -305,6 +307,7 @@ COMMENT ON COLUMN apd.fotografia.cargada_en IS 'Carga';
 COMMENT ON COLUMN apd.fotografia.cargada_por IS 'Quién la cargó: la persona o la cuenta del personal; lo pone la base';
 COMMENT ON COLUMN apd.fotografia.confirmada_por IS 'Cuenta del personal que la confirmó (acceso)';
 COMMENT ON COLUMN apd.fotografia.confirmada_en IS 'Confirmación';
+COMMENT ON COLUMN apd.fotografia.sustituida_en IS 'Cuándo dejó de ser la vigente porque la persona cargó otra; lo pone la base. Desde aquí corren los días para borrarla';
 
 CREATE TABLE apd.sesion_solicitante (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),

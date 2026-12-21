@@ -368,12 +368,56 @@ const casos = [
      DO $$ BEGIN ASSERT (SELECT origen = 'en_linea' AND estado = 'pendiente' AND confirmada_por IS NULL FROM apd.fotografia
                           WHERE solicitante_id = '00000000-0000-4000-a000-000000000011' AND vigente); END $$;`],
   ['La fotografía sólo se admite como imagen', { sqlstate: '23514' }, null, FOTO(COTEJO_PERSONA, 'application/pdf')],
-  ['Mientras nadie la confirma, la persona cambia su foto y la anterior queda guardada', 'ok', null, `
+  ['Mientras nadie la confirma, la persona cambia su foto y la anterior queda guardada (hasta su depuración)', 'ok', null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      ${FOTO(COTEJO_PERSONA)}
      DO $$ BEGIN
        ASSERT (SELECT count(*) FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente) = 1;
        ASSERT (SELECT count(*) FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND NOT vigente) >= 1;
+     END $$;`],
+  // La fotografía anterior no se conserva (Liber, 21/12/2026, sobre R50): se borra a los 30 días o al confirmarse la nueva
+  ['Al cambiar su foto, la base anota cuándo se sustituyó la anterior', 'ok', null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     ${FOTO(COTEJO_PERSONA)}
+     ${FOTO(COTEJO_PERSONA)}
+     DO $$ BEGIN
+       ASSERT (SELECT count(*) FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND NOT vigente AND sustituida_en = apd.ahora()) >= 1;
+       ASSERT (SELECT sustituida_en IS NULL FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente);
+     END $$;`],
+  ['La fecha de sustitución no se escribe a mano', { sqlstate: '42501' }, null, `
+     UPDATE apd.fotografia SET sustituida_en = now() WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;`],
+  ['La fotografía vigente no se borra', { codigo: 'foto_vigente' }, null, `
+     DELETE FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;`],
+  ['Antes de 30 días y sin confirmar la nueva, la anterior se conserva', { codigo: 'foto_en_plazo' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     ${FOTO(COTEJO_PERSONA)}
+     ${FOTO(COTEJO_PERSONA)}
+     SELECT set_config('apd.usuario_tipo', 'personal', true);
+     DELETE FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND NOT vigente AND sustituida_en = apd.ahora();`],
+  ['Pasados 30 días, la depuración borra la anterior, deja la vigente y lo anota en la bitácora', 'ok', null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     ${FOTO(COTEJO_PERSONA)}
+     ${FOTO(COTEJO_PERSONA)}
+     CREATE TEMP TABLE anterior AS SELECT archivo_clave FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND NOT vigente AND sustituida_en = apd.ahora();
+     SELECT set_config('apd.ahora_simulado', (apd.ahora() + interval '29 days')::text, true);
+     DO $$ BEGIN ASSERT NOT EXISTS (SELECT 1 FROM apd.depurar_fotografias() d JOIN anterior a USING (archivo_clave)); END $$;
+     SELECT set_config('apd.ahora_simulado', (apd.ahora() + interval '1 day')::text, true);
+     CREATE TEMP TABLE borradas AS SELECT * FROM apd.depurar_fotografias();
+     DO $$ BEGIN
+       ASSERT (SELECT count(*) FROM borradas JOIN anterior USING (archivo_clave)) = (SELECT count(*) FROM anterior);
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.fotografia f JOIN anterior USING (archivo_clave));
+       ASSERT (SELECT count(*) FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente) = 1;
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'foto_anterior_borrada' AND entidad_id = (${COTEJO_PERSONA})::text);
+     END $$;`],
+  ['Confirmada la nueva, la depuración borra las anteriores el mismo día', 'ok', null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     ${FOTO(COTEJO_PERSONA)}
+     SELECT set_config('apd.usuario_tipo', 'personal', true);
+     UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;
+     SELECT count(*) FROM apd.depurar_fotografias();
+     DO $$ BEGIN
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND NOT vigente);
+       ASSERT (SELECT estado = 'confirmada' FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente);
      END $$;`],
   ['La persona no confirma su propia fotografía', { codigo: 'foto_de_personal' }, null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);

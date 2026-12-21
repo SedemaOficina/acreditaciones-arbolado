@@ -265,8 +265,8 @@
       "bloquea": "datos reales",
       "desde": "2026-10-14",
       "titulo": "Tratamiento de las fotografías en el aviso de privacidad",
-      "recomendacion": "Declarar las dos fotografías (cuenta y credencial), su finalidad y su conservación. Se usan para que una persona reconozca a otra; no se aplica reconocimiento facial automático. Fundamento: Ley de Protección de Datos Personales en Posesión de Sujetos Obligados de la Ciudad de México (13/07/2026), arts. 19 a 23 (aviso de privacidad) y 16 y 17 (conservación). La huella de la credencial sí es dato sensible: ver P137.",
-      "lineamientos": "Anteproyecto 0.5: Datos personales (Cap. XI). Incorporado: sin reconocimiento facial automatizado."
+      "recomendacion": "Declarar las dos fotografías (cuenta y credencial), su finalidad y su conservación. Se usan para que una persona reconozca a otra; no se aplica reconocimiento facial automático. Fundamento: Ley de Protección de Datos Personales en Posesión de Sujetos Obligados de la Ciudad de México (13/07/2026), arts. 19 a 23 (aviso de privacidad) y 16 y 17 (conservación). La huella de la credencial sí es dato sensible: ver P137. La fotografía anterior de la cuenta no se conserva: se borra a los 30 días de sustituida (parámetro dias_conservar_foto_anterior) o en cuanto se confirma la nueva (decisión de Liber del 21/12/2026 sobre R50, bloque 182); el aviso lo debe decir.",
+      "lineamientos": "Anteproyecto 0.5: Datos personales (Cap. XI). Incorporado: sin reconocimiento facial automatizado. Falta que el art. 72 del anteproyecto 0.15 diga que la fotografía anterior de la cuenta se suprime a los [30] días naturales o al confirmarse la nueva."
     },
     {
       "id": "P55",
@@ -1812,6 +1812,11 @@
       "titulo": "Cómo corregir una calificación mal capturada (hoy el resultado es inapelable y no se modifica)",
       "como": "Decisión D3 de Liber (20/12/2026), bloque 175 (auditoría C8, C8-C): la Dirección o la administración (perfiles_reabren) corrige la calificación antes de emitir la acreditación, dentro de los dias_habiles_reabrir días hábiles siguientes a la captura, con motivo y origen; queda en «Corregir un dato» (dato calificacion) y el resultado se recalcula (apd.examen_correccion). El art. 40 del anteproyecto 0.5 ya lo incorporaba. Cambió el 20/12/2026 (bloque 178, Liber: «Recalcular, sin escribir números»): nadie del personal escribe una calificación; si una pregunta tenía mal la respuesta correcta, se corrige la clave y el examen en línea recalcula con las respuestas guardadas, con motivo y en el mismo plazo (calificacion_no_se_escribe; correccion pedida_en recalculo). Si falla el equipo durante el examen, se suspende y se da un código nuevo sin perder respuestas ni tiempo.",
       "fecha": "2026-12-20"
+    },
+    {
+      "titulo": "Marca de Liber en el mapa sobre R50: las fotografías anteriores no se conservan",
+      "como": "Decisión de Liber del 21/12/2026 (ficha, opción «Borrarlas a los 30 días»), bloque 182: la anterior se borra, registro y archivo, a los dias_conservar_foto_anterior (30) días naturales de sustituida o en cuanto la nueva está confirmada, lo que ocurra primero (apd.depurar_fotografias, con bitácora foto_anterior_borrada). Mientras, sirve para aclarar una suplantación (R47, R48). La vigente nunca se borra.",
+      "fecha": "2026-12-21"
     }
   ],
   "aplicado_hasta": "2026-10-27T05:59:59.000Z"
