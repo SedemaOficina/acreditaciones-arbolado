@@ -41,7 +41,11 @@
     $('[data-foto-estado]').replaceChildren(confirmada
       ? APD.estado(`Fotografía confirmada el ${APD.fechaCorta(f.confirmada_en)}`, 'ok')
       : APD.estado('Fotografía por confirmar en tu cita de cotejo documental', 'marcha'));
-    $('[data-foto-cambio]').hidden = Boolean(confirmada);
+    // Ya confirmada, sólo se cambia mientras renueva, hasta su cita de cotejo documental, donde se vuelve a confirmar
+    // (P100, Liber, 21/12/2026; la base: foto_confirmada salvo renovación abierta antes del cotejo)
+    const renovando = APD.renovacionAntesDeCotejo(datos, p);
+    $('[data-foto-cambio]').hidden = Boolean(confirmada) && !renovando;
+    $('[data-foto-renovacion]').hidden = !(confirmada && renovando);
     const caja = $('[data-perfil-foto]');
     $('[data-perfil-iniciales]').textContent = `${(p.nombre || '').charAt(0)}${(p.primer_apellido || '').charAt(0)}`;
     const imagen = typeof APD_ARCHIVOS_PRUEBA === 'undefined' ? Promise.resolve(null) : APD_ARCHIVOS_PRUEBA.foto(p.curp);

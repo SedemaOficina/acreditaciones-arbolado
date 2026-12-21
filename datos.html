@@ -43,10 +43,12 @@
       <h2 class="titulo-paso" id="t-perfil">Mi perfil</h2>
       <p class="perfil-nombre" data-perfil-nombre>Cargando tus datos…</p>
       <p class="perfil-foto-estado" data-foto-estado></p>
+      <p class="ayuda" data-foto-renovacion hidden>Como estás renovando, puedes cambiarla si ya no se parece a ti. La confirmaremos en tu cita de cotejo documental.</p>
       <p data-foto-cambio hidden><button type="button" class="btn btn-secundario" data-editar="foto"><svg class="icono icono-sm" aria-hidden="true"><use href="#i-camara"></use></svg>Cambiar fotografía</button></p>
     </div>
     <div class="aviso aviso-ok perfil-guardado" role="status" data-guardado="foto" hidden></div>
-    <!-- Sólo mientras la Secretaría no la confirme. Cómo se actualiza una fotografía ya confirmada: P100 (en la cita no se toma otra). -->
+    <!-- Mientras la Secretaría no la confirme y, ya confirmada, mientras la persona renueva, hasta su cita de cotejo
+         documental, donde se vuelve a confirmar (P100, Liber, 21/12/2026). En la cita no se toma otra. -->
     <form id="form-foto" class="perfil-form" data-formkit="manual" data-seccion="foto" action="#" method="post" aria-label="Cambiar fotografía" hidden>
       <div class="campo" data-campo="foto" data-max="1" data-extensiones="jpg,jpeg,png" data-mb="5" data-sensible
            data-finalidad="Reconocer a la persona en la cita de cotejo documental y en el curso, y confirmar su identidad y su asistencia el día del examen." data-requerido data-uso="Sustituir la fotografía de la persona antes de que se confirme en la cita.">
@@ -82,7 +84,16 @@
     <!-- Dónde se corrige (auditoría 2026-10-18, D22): en la cita de cotejo se revisa la identificación oficial. El horario de
          informes es de 9:00 a 15:00, de lunes a viernes (sesión de trabajo del 23/10/2026, parámetro informes_horario); el
          teléfono y el correo para aclaraciones siguen pendientes (P132): no se inventan. -->
-    <p class="ayuda">Si alguno está mal, dilo en tu cita de cotejo documental. Informes: <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span><span data-informes-contacto hidden></span>. <span class="pendiente" data-sin-informes>Pendiente (P132): teléfono y correo para aclaraciones antes de la cita.</span></p>
+    <!-- Qué hacer si un dato está mal, a dónde ir y con quién hablar (P230, Liber, 21/12/2026): la persona no lo cambia; lo
+         corrige la Secretaría con «Corregir un dato», en la cita o en la sede, con su identificación oficial. -->
+    <div class="ayuda-bloque dato-mal" data-dato-mal>
+      <p><strong>¿Algún dato está mal?</strong> No lo puedes cambiar tú: lo corrige la Secretaría con tu identificación oficial.</p>
+      <ul>
+        <li><strong>En tu cita de cotejo documental:</strong> díselo a quien te atienda; lo corrige ahí mismo.</li>
+        <li><strong>Antes de tu cita:</strong> acude al <span data-param-texto="sede">Vivero Nezahualcóyotl</span>, <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span><span data-informes-contacto hidden></span>. <span class="pendiente" data-sin-informes>Pendiente (P132): teléfono y correo para aclaraciones antes de la cita.</span></li>
+      </ul>
+      <p>Te avisaremos por correo cuando quede corregido.</p>
+    </div>
     <div data-identidad></div>
   </section>
 

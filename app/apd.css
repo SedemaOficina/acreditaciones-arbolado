@@ -388,6 +388,7 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .perfil-imagen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .perfil-quien { display: grid; gap: var(--e-2); justify-items: center; }
 .perfil-quien p { margin: 0; }
+.perfil-quien > .ayuda { grid-row: auto; } /* nucleo.css 1.9.1 pone .ayuda en grid-row 2 en cualquier rejilla, no sólo en .fila: hallazgo para el estándar */
 .perfil-nombre { font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); overflow-wrap: anywhere; }
 .perfil-guardado { width: 100%; text-align: start; margin-block-start: var(--e-4); }
 .perfil-form { width: 100%; text-align: start; }
@@ -1613,3 +1614,8 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 .opciones-horario .opcion-corta { flex-direction: column; padding: var(--e-2); }
 .opciones-horario .opcion-nombre { justify-content: center; font-size: var(--t-base); }
 .opciones-horario .opcion-desc:empty { display: none; }
+
+/* «¿Algún dato está mal?» en «Mi perfil» (P230, Liber, 21/12/2026): qué hacer, a dónde ir y con quién hablar */
+.dato-mal p { margin: 0 0 var(--e-2); }
+.dato-mal ul { margin: 0 0 var(--e-2); padding-left: 1.25em; }
+.dato-mal li { margin-bottom: var(--e-1); }

@@ -613,6 +613,12 @@
 
   /* ----- Consultas sobre los datos exportados ----- */
   const deTabla = (datos, tabla, campo, valor) => datos[tabla].filter((f) => f[campo] === valor);
+  /* ¿Tiene una renovación abierta que aún no llega a su cotejo documental? Entonces puede cambiar su fotografía ya
+     confirmada, que se vuelve a confirmar en la cita (P100, Liber, 21/12/2026; la base: apd.fotografia_alta) */
+  const ANTES_DEL_COTEJO = ['borrador', 'enviada', 'con_observaciones', 'validada_en_linea'];
+  function renovacionAntesDeCotejo(datos, persona) {
+    return solicitudesDe(datos, persona).some((s) => s.modalidad === 'renovacion' && ANTES_DEL_COTEJO.includes(s.estado));
+  }
   function solicitudesDe(datos, persona) { return deTabla(datos, 'solicitud', 'solicitante_id', persona.id).sort((a, b) => (b.creada_en || '').localeCompare(a.creada_en || '')); }
   function acreditacionesDe(datos, persona) { return deTabla(datos, 'acreditacion', 'solicitante_id', persona.id).sort((a, b) => b.emitida_en.localeCompare(a.emitida_en)); }
   function situacion(datos, acreditacion) { return datos.estado_acreditacion[acreditacion.numero]; }
@@ -1234,7 +1240,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, activa, limpia, opciones,
+    solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
