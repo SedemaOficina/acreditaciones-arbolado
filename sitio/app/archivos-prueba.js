@@ -790,9 +790,9 @@
   /* Cancelación de acreditaciones (P120) y reposición de credenciales (P140), sesión de trabajo del 23/10/2026: una lista
      de eventos en orden, cada uno aplicado como lo dejaría la base (apd.acreditacion_cambio, apd.acreditacion_cancelada,
      apd.reposicion_alta y apd.reposicion_cambio); lo que la base rechazaría, aquí no cambia nada. Tipos:
-       cancelar { numero, motivo, fundamento, perfil, por } · reposicion { numero, motivo, acta } · acta { numero,
+       cancelar { numero, motivo, fundamento, perfil, por } · reposicion { numero, motivo, acta } (deterioro: sin acta) · acta { numero,
        resultado: acta_aceptada | con_observaciones, observacion, por } · acta_corregida { numero, motivo, acta } ·
-       repuesta { numero, factura: { datos, xml_nombre } (lo leído del XML de la factura; bloque 3 de facturación), por }
+       repuesta { numero, factura: { datos, xml_nombre } (lo leído del XML de la factura; bloque 3 de facturación), devuelta (deterioro), por }
      acta: { nombre, tipo, tamano, en } (el archivo, en IndexedDB «documentos», folio «reposicion:<número>», requisito
      «acta_reposicion» y la hora en). */
   /* Lo leído del XML de una factura ({ datos, xml_nombre }), con la forma de apd.factura; null si no trae folio fiscal */
@@ -877,6 +877,15 @@
           break;
         }
         case 'reposicion': {
+          // Por deterioro no lleva acta (art. 15; auditoría C8-07, 21/12/2026): nace lista para pagar y recoger, con la cuota de hoy
+          if (e.motivo === 'deterioro') {
+            if (APD.porQueNoReponer(d, a)) break;
+            d.reposicion.push({ id: `prueba:reposicion:${a.numero}:${e.en}`, acreditacion_id: a.id, motivo: 'deterioro', estado: 'acta_aceptada', estado_desde: en,
+              observacion: '', solicitada_en: en, revisada_por: null, revisada_en: null, pago_monto: APD.cuotaReposicion(d).monto, factura_id: null,
+              repuesta_en: null, repuesta_por: null, credencial_devuelta: false, acta_archivo_clave: null, acta_nombre_original: null, acta_tipo_mime: null,
+              acta_tamano_bytes: null, acta_nombre_archivo: '', de_prueba: true });
+            break;
+          }
           const x = acta(e.acta);
           if (!x || APD.porQueNoReponer(d, a) || !['perdida', 'robo'].includes(e.motivo)) break;
           d.reposicion.push(Object.assign({ id: `prueba:reposicion:${a.numero}:${e.en}`, acreditacion_id: a.id, motivo: e.motivo, estado: 'solicitada', estado_desde: en,
@@ -921,6 +930,9 @@
         }
         case 'repuesta': {
           if (ri < 0 || d.reposicion[ri].estado !== 'acta_aceptada' || !vigente(a)) break;
+          // Por deterioro, el personal recibe la deteriorada al entregar la nueva (la base: sin_credencial_devuelta)
+          const devuelta = d.reposicion[ri].motivo === 'deterioro';
+          if (devuelta && e.devuelta !== true) break;
           // La factura con lo leído de su XML, como la base (apd.factura_alta y apd.reposicion_cambio): un folio fiscal que
           // no está registrado, emitida por la Secretaría, en una sola exhibición y por la cuota indicada
           const xf = facturaDe(e.factura);
@@ -928,7 +940,7 @@
           const factura = Object.assign({ id: `prueba-${xf.folio_fiscal}`, registrada_por: e.por || '', registrada_en: en,
             xml_nombre_original: (e.factura && e.factura.xml_nombre) || 'factura.xml', de_prueba: true }, xf);
           d.factura = (d.factura || []).concat([factura]);
-          ponR({ estado: 'repuesta', factura_id: factura.id, repuesta_en: APD.diaDe(en), repuesta_por: e.por || '' });
+          ponR({ estado: 'repuesta', factura_id: factura.id, repuesta_en: APD.diaDe(en), repuesta_por: e.por || '', credencial_devuelta: devuelta });
           break;
         }
         default:

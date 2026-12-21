@@ -15,7 +15,7 @@
   const quien = P.quienEs(perfil);
   const conPerfil = perfil !== 'revision_cotejo' ? `&perfil=${perfil}` : '';
   const aqui = (hecho) => `acreditacion.html?numero=${encodeURIComponent(numero)}${conPerfil}${hecho ? `&hecho=${hecho}` : ''}`;
-  const MOTIVO = { perdida: 'Pérdida', robo: 'Robo' };
+  const MOTIVO = { perdida: 'Pérdida', robo: 'Robo', deterioro: 'Deterioro' };
   const ORIGEN = { sistema: 'Emitida en este sistema', kobo: 'Registro anterior de la Secretaría (Kobo)', papel: 'Registro anterior de la Secretaría (papel)' };
 
   /* El correo que sale con lo que se acaba de hacer (Liber, 14/12/2026; app/correos.js): A8 al cancelar la acreditación;
@@ -37,7 +37,8 @@
       con_observaciones: [`Corrige el acta de tu reposición · ${a.numero}`, ['Tu acta tiene observaciones:', el('blockquote', { class: 'correo-cita', texto: r.observacion || '' }), 'Carga el acta corregida desde «Mis trámites».']],
       acta_aceptada: [`Tu reposición sigue: paga y recoge tu credencial · ${a.numero}`, ['La Secretaría aceptó tu acta.',
         `Paga la cuota de reposición${r.pago_monto != null ? `: ${APD.moneda(r.pago_monto)}` : ''} y recoge tu credencial en la oficina del ${APD.sede(datos).nombre}.`]],
-      repuesta: [`Tu credencial ${a.numero} fue repuesta`, [`Recibiste tu credencial repuesta: conserva el número ${a.numero} y la vigencia hasta el ${APD.fechaLarga(a.vence_en)}.`]]
+      repuesta: [`Tu credencial ${a.numero} fue repuesta`, [`Recibiste tu credencial repuesta: conserva el número ${a.numero} y la vigencia hasta el ${APD.fechaLarga(a.vence_en)}.`,
+        r.motivo === 'deterioro' ? 'Entregaste la credencial deteriorada: ya no tiene validez.' : 'La credencial anterior ya no tiene validez.']]
     }[hecho];
     if (!A9) return;
     APD_CORREO.muestra(lugar, { clave: 'A9', para: 'personal', a: APD_CORREO.de(p), asunto: A9[0], lineas: [`Acreditación de ${tipo} ${a.numero}.`, ...A9[1]] });
@@ -178,18 +179,21 @@
         if (doc) verActa.href = URL.createObjectURL(doc.blob);
       });
     }
+    // Por deterioro no hay acta (art. 15): ni acta ni revisión; al entregar, el personal recibe la deteriorada
+    const deterioro = r.motivo === 'deterioro';
     $('[data-reposicion-datos]').replaceChildren(APD.datosLista([
       ['Pedida el', fechaCorta(r.solicitada_en, { hora: true })],
       ['Motivo', MOTIVO[r.motivo] || r.motivo],
-      ['Acta', r.acta_nombre_archivo || r.acta_nombre_original || 'Acta'],
+      ['Acta', deterioro ? '' : r.acta_nombre_archivo || r.acta_nombre_original || 'Acta'],
       ['Observaciones del acta', r.estado === 'con_observaciones' ? r.observacion : ''],
       ['Acta revisada el', r.revisada_en ? fechaCorta(r.revisada_en, { hora: true }) : ''],
       ['Cuota de reposición indicada', r.pago_monto != null ? APD.moneda(r.pago_monto) : r.estado === 'acta_aceptada' ? 'Sin monto vigente' : ''],
       ['Credencial repuesta el', r.repuesta_en ? fechaCorta(r.repuesta_en) : ''],
+      ['Credencial deteriorada', deterioro && r.estado === 'repuesta' ? 'Recibida al entregar la nueva' : ''],
       // La factura de la cuota, leída de su XML (bloque 3 de facturación)
       ['Factura', r.estado === 'repuesta' ? ((f) => (f ? `${f.rfc_receptor} · ${f.nombre_receptor} · ${f.folio_fiscal}` : 'Registrada'))((datos.factura || []).find((x) => x.id === r.factura_id)) : ''],
       ['Cancelada', r.estado === 'cancelada' ? r.observacion : '']
-    ]), el('p', {}, [verActa]),
+    ]), deterioro ? '' : el('p', {}, [verActa]),
     r.estado === 'con_observaciones' ? el('p', { class: 'texto-gris', texto: 'Esperando el acta corregida de la persona.' }) : '');
 
     /* Revisar el acta */
@@ -218,6 +222,9 @@
     const formE = $('#entrega');
     if (r.estado === 'acta_aceptada' && vigente(datos, a) && !P.soloConsultaReposicion(perfil)) {
       formE.hidden = false;
+      if (deterioro) $('[data-solo-deterioro]', formE).setAttribute('data-requerido', '');
+      if (deterioro) $('.ayuda-bloque', formE).textContent = 'Cuando llegue con su pago y la credencial deteriorada: verifique su identificación oficial, recíbale la deteriorada y cargue el XML de la factura.';
+      else $('[data-solo-deterioro]', formE).remove();
       const METODO = { PUE: 'una sola exhibición', PPD: 'en parcialidades' };
       const caja = $('[data-factura-leida]', formE);
       const pintaFactura = (lectura, d) => {
@@ -255,7 +262,7 @@
             if (!lectura.ok) return malXml(lectura.motivo);
             const regla = APD.reglaFacturaReposicion(d1, r1, lectura.datos);
             if (regla.error) return malXml(regla.error);
-            return guarda({ tipo: 'repuesta', factura: { datos: lectura.datos, xml_nombre: xml.nombre } },
+            return guarda({ tipo: 'repuesta', factura: { datos: lectura.datos, xml_nombre: xml.nombre }, devuelta: r1.motivo === 'deterioro' && payload.datos.devuelta === 'si' },
               (d2) => (APD.reposicionesDe(d2, deAhora(d2))[0].estado === 'repuesta' ? null : 'la base no la registró'), 'No se registró la entrega');
           });
         },

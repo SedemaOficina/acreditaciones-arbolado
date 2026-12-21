@@ -654,6 +654,12 @@ error no tenía salida.
 |---|---|---|
 | 2026-12-20 | **La franja tampoco regresa al registrar** en «Revisar una solicitud» y «Cita de cotejo documental», desde 1280 px: la tarjeta del resultado queda hasta arriba, sola, porque ya dice cómo quedó, a quién, qué sigue y trae el regreso («Cotejo documental» o «Volver a las solicitudes por revisar»). Sustituye la parte de la decisión del 19/12 que decía «al registrar, la franja regresa con el estado nuevo». De 1024 a 1279 px se queda como estaba | Liber Saltijeral (reporte del 20/12 con captura) |
 
+## Decisiones del 2026-12-21 (reposición de la credencial por deterioro)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-21 | **Reposición por deterioro, sin acta** (art. 15 de los lineamientos; auditoría C8, C8-07). En «Reposición de tu credencial» hay una tercera opción, «Está deteriorada»: no se pide acta ni hay revisión; la reposición nace lista para pagar y recoger (estado `acta_aceptada`, con la cuota del día). Al entregar la nueva, el personal marca «Recibí la credencial deteriorada»; sin ella no se registra la entrega (`credencial_devuelta`, `sin_credencial_devuelta`). Al corregir un acta no se cambia a deterioro. La reposición por error en los datos sigue en el bloque 4 de «Corregir un dato» | Liber Saltijeral (maqueta aprobada) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

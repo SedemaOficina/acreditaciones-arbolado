@@ -1,17 +1,18 @@
 {
   "formulario": "reposicion.html",
-  "generado": "2026-10-24T07:04:56.048Z",
+  "generado": "2026-12-21T02:24:04.235Z",
   "campos": {
     "motivo": {
       "etiqueta": "¿Qué pasó con tu credencial?",
       "tipo": "opcion",
       "requerido": true,
       "sensible": false,
-      "uso": "Registrar si la credencial se perdió o la robaron (apd.reposicion.motivo).",
+      "uso": "Registrar si la credencial se perdió, la robaron o se deterioró (apd.reposicion.motivo).",
       "atributos": {},
       "opciones": [
         "perdida",
-        "robo"
+        "robo",
+        "deterioro"
       ],
       "autocomplete": "off"
     },
@@ -28,7 +29,23 @@
         "mb": "5",
         "nombreArchivo": "ACTA DE PERDIDA O ROBO"
       },
-      "autocomplete": "off"
+      "autocomplete": "off",
+      "si": {
+        "campo": "motivo",
+        "valores": [
+          "perdida",
+          "robo"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "motivo",
+          "valores": [
+            "perdida",
+            "robo"
+          ]
+        }
+      ]
     }
   },
   "repetibles": [],

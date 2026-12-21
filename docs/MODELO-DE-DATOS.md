@@ -21,7 +21,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`sesion_solicitante`](#sesion_solicitante) — Sesiones de las personas solicitantes. Sólo se guarda el resumen sha256 del testigo, nunca el testigo.
 - [`acreditacion`](#acreditacion) — Padrón de acreditaciones emitidas, del sistema o migradas de Kobo o papel. Su estado de vigencia no se guarda: lo calcula apd.estado_acreditacion() con la fecha del día. Una cancelada (P120, sesión de trabajo del 23/10/2026) lo está desde su cancelada_en: ya no es vigente, no se renueva ni sirve de requisito. La credencial se repone sin cambiar la acreditación (apd.reposicion).
 - [`factura`](#factura) — Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si estaba mal, se carga otra.
-- [`reposicion`](#reposicion) — Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
+- [`reposicion`](#reposicion) — Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026) o por deterioro (art. 15 de los lineamientos; auditoría C8-07, Liber, 21/12/2026). Por pérdida o robo la persona la pide desde «Mis trámites» con el acta que levantó; por deterioro, sin acta: nace con el acta por aceptada (paga y recoge) y entrega la deteriorada al recibir la nueva. Con acta, el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
 - [`solicitud`](#solicitud) — Un trámite: una persona, un curso. El expediente físico es de la persona (apd.solicitante.numero_expediente), no del trámite. Sus cambios de estado los valida la base y quedan en la bitácora.
 - [`revision`](#revision) — Cada ronda de revisión documental en línea, con su resultado. Permite contar cuántas vueltas dio un expediente.
 - [`cita`](#cita) — Cada cita de cotejo presencial y lo que pasó en ella (decisiones 2026-10-17, Liber). La crea la base al validar la solicitud o al cambiar su cita; la cierra el personal: atendida, en pausa (un documento no coincidió y la persona trae el correcto ese mismo día), con observaciones, sin pago, no se presentó o no era la persona. Si la solicitud se cancela con la cita abierta, la base la cierra como cancelada, con el motivo (decisión 8, 2026-10-19). La solicitud guarda en cita_en la cita vigente.
@@ -398,20 +398,20 @@ Restricciones e índices:
 
 ## reposicion
 
-Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026). La persona la pide desde «Mis trámites» con el acta que levantó; el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
+Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026) o por deterioro (art. 15 de los lineamientos; auditoría C8-07, Liber, 21/12/2026). Por pérdida o robo la persona la pide desde «Mis trámites» con el acta que levantó; por deterioro, sin acta: nace con el acta por aceptada (paga y recoge) y entrega la deteriorada al recibir la nueva. Con acta, el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
 
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `id` | `uuid` | Sí | Identificador interno (por omisión: `gen_random_uuid()`) |
 | `acreditacion_id` | `uuid` | Sí | Acreditación cuya credencial se repone |
-| `motivo` | `text` | Sí | perdida o robo |
-| `acta_archivo_clave` | `text` | Sí | Clave exacta del acta en el almacén, con sello propio. Al corregir, la nueva sustituye a la anterior (la bitácora conserva la anterior) |
-| `acta_nombre_original` | `text` | Sí | Nombre con que se cargó |
+| `motivo` | `text` | Sí | perdida, robo (con acta) o deterioro (sin acta) |
+| `acta_archivo_clave` | `text` | No | Vacía por deterioro (no lleva acta). Clave exacta del acta en el almacén, con sello propio. Al corregir, la nueva sustituye a la anterior (la bitácora conserva la anterior) |
+| `acta_nombre_original` | `text` | No | Nombre con que se cargó |
 | `acta_nombre_archivo` | `text` | Sí | Nombre con que se guarda y se descarga: ACTA DE PERDIDA O ROBO_NOMBRE COMPLETO.ext. Lo pone la base (por omisión: `''`) |
-| `acta_tipo_mime` | `text` | Sí | application/pdf, image/jpeg o image/png |
-| `acta_tamano_bytes` | `integer` | Sí | Tamaño; el máximo lo fija el parámetro tamano_maximo_archivo_bytes |
-| `acta_sha256` | `text` | Sí | Suma del archivo, para comprobar el almacén |
-| `estado` | `text` | Sí | solicitada (el acta está en revisión), con_observaciones (la persona carga otra acta), acta_aceptada (paga la cuota y recoge la credencial en el Vivero), repuesta o cancelada. Ver apd.reposicion_cambio() (por omisión: `'solicitada'`) |
+| `acta_tipo_mime` | `text` | No | application/pdf, image/jpeg o image/png |
+| `acta_tamano_bytes` | `integer` | No | Tamaño; el máximo lo fija el parámetro tamano_maximo_archivo_bytes |
+| `acta_sha256` | `text` | No | Suma del archivo, para comprobar el almacén |
+| `estado` | `text` | Sí | solicitada (el acta está en revisión), con_observaciones (la persona carga otra acta), acta_aceptada (paga la cuota y recoge la credencial en el Vivero; por deterioro nace aquí, sin acta), repuesta o cancelada. Ver apd.reposicion_cambio() (por omisión: `'solicitada'`) |
 | `estado_desde` | `timestamptz` | Sí | Desde cuándo está en el estado actual; lo pone la base (por omisión: `now()`) |
 | `observacion` | `text` | Sí | Con observaciones: qué corregir del acta (lo ve la persona). Cancelada: por qué (por omisión: `''`) |
 | `solicitada_en` | `timestamptz` | Sí | Cuándo la pidió la persona; lo pone la base (por omisión: `now()`) |
@@ -421,13 +421,15 @@ Reposición de la credencial de una acreditación vigente por pérdida o robo (P
 | `factura_id` | `uuid` | No | Factura de la cuota de reposición (apd.factura), cargada con su XML al entregar la credencial (bloque 3 de facturación, decisión de Liber del 13/12/2026); la base lee de él el RFC, el nombre, el folio fiscal y el total. Ampara sólo esta reposición: no la de otra ni la de una solicitud |
 | `repuesta_en` | `date` | No | Entrega de la credencial repuesta (Ciudad de México). Lo pone la base |
 | `repuesta_por` | `text` | No | Cuenta del personal que la entregó. Lo pone la base |
+| `credencial_devuelta` | `boolean` | Sí | Por deterioro: el personal recibió la credencial deteriorada al entregar la nueva (art. 15, fracc. I). Lo marca el personal al registrar la entrega; sólo cabe en una reposición por deterioro repuesta (por omisión: `false`) |
 
 Restricciones e índices:
 
 - `CONSTRAINT reposicion_pk PRIMARY KEY (id)`
 - `CONSTRAINT reposicion_acreditacion_fk FOREIGN KEY (acreditacion_id) REFERENCES apd.acreditacion (id)`
 - `CONSTRAINT reposicion_acta_uk UNIQUE (acta_archivo_clave)`
-- `CONSTRAINT reposicion_motivo_ck CHECK (motivo IN ('perdida', 'robo'))`
+- `CONSTRAINT reposicion_motivo_ck CHECK (motivo IN ('perdida', 'robo', 'deterioro'))`
+- `CONSTRAINT reposicion_acta_ck CHECK (CASE WHEN motivo = 'deterioro' THEN num_nulls(acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256) = 5 ELSE num_nonnulls(acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256) = 5 END)`
 - `CONSTRAINT reposicion_estado_ck CHECK (estado IN ('solicitada', 'con_observaciones', 'acta_aceptada', 'repuesta', 'cancelada'))`
 - `CONSTRAINT reposicion_mime_ck CHECK (acta_tipo_mime IN ('application/pdf', 'image/jpeg', 'image/png'))`
 - `CONSTRAINT reposicion_tamano_ck CHECK (acta_tamano_bytes > 0)`
@@ -435,7 +437,8 @@ Restricciones e índices:
 - `CONSTRAINT reposicion_observacion_ck CHECK (estado NOT IN ('con_observaciones', 'cancelada') OR length(trim(observacion)) > 0)`
 - `CONSTRAINT reposicion_factura_fk FOREIGN KEY (factura_id) REFERENCES apd.factura (id)`
 - `CONSTRAINT reposicion_repuesta_ck CHECK ((estado = 'repuesta') = (repuesta_en IS NOT NULL AND repuesta_por IS NOT NULL AND factura_id IS NOT NULL))`
-- `CONSTRAINT reposicion_revisada_ck CHECK (estado IN ('solicitada', 'cancelada') OR (revisada_por IS NOT NULL AND revisada_en IS NOT NULL))`
+- `CONSTRAINT reposicion_revisada_ck CHECK (estado IN ('solicitada', 'cancelada') OR motivo = 'deterioro' OR (revisada_por IS NOT NULL AND revisada_en IS NOT NULL))`
+- `CONSTRAINT reposicion_devuelta_ck CHECK (credencial_devuelta = (motivo = 'deterioro' AND estado = 'repuesta'))`
 - `CREATE UNIQUE INDEX reposicion_una_abierta ON apd.reposicion (acreditacion_id) WHERE estado IN ('solicitada', 'con_observaciones', 'acta_aceptada')`
 - `CREATE UNIQUE INDEX reposicion_factura_uk ON apd.reposicion (factura_id) WHERE factura_id IS NOT NULL`
 - `CREATE INDEX reposicion_acreditacion ON apd.reposicion (acreditacion_id, solicitada_en)`

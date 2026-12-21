@@ -7573,7 +7573,15 @@ async function reposicionCredencial(navegador) {
       t('teléfono: la reposición dice la cuota, que la nueva lleva el mismo número y vigencia, y los formatos del acta'));
     await page.click('[data-accion="enviar"]');
     await page.waitForSelector('[aria-invalid="true"]');
-    comprueba(await page.locator('[data-campo="motivo"] .err').count() > 0 && /obligatori|Elige|Selecciona|Carga/i.test(await page.textContent('[data-campo="acta"]')), t('teléfono: sin motivo ni acta no se pide'));
+    comprueba(await page.locator('[data-campo="motivo"] .err').count() > 0, t('teléfono: sin motivo no se pide'));
+    // El acta aparece sólo por pérdida o robo; por deterioro, el aviso de que no lleva acta (C8-07, 21/12/2026)
+    comprueba(await page.isHidden('[data-campo="acta"]') && await page.isHidden('[data-aviso-deterioro]'), t('teléfono: sin motivo no se ve el acta ni el aviso de deterioro'));
+    await marcar(page, 'input[name="motivo"][value="deterioro"]');
+    comprueba(await page.isHidden('[data-campo="acta"]') && await page.isVisible('[data-aviso-deterioro]'), t('teléfono: por deterioro no se pide acta y se avisa que entrega la deteriorada'));
+    await marcar(page, 'input[name="motivo"][value="robo"]');
+    await page.click('[data-accion="enviar"]');
+    await page.waitForSelector('[data-campo="acta"][aria-invalid="true"], [data-campo="acta"] .err:not(:empty)');
+    comprueba(/obligatori|Elige|Selecciona|Carga/i.test(await page.textContent('[data-campo="acta"]')), t('teléfono: por robo, sin acta no se pide'));
     // Un acta de más de 5 MB se rechaza en la zona de carga (módulo de archivos del estándar)
     await page.setInputFiles('[data-campo="acta"] [data-archivos] > input[type="file"]', { name: 'acta-grande.pdf', mimeType: 'application/pdf', buffer: Buffer.concat([PDF.buffer, Buffer.alloc(5.5 * 1024 * 1024, 32)]) });
     await page.waitForSelector('[data-campo="acta"] [data-rechazos] *');
@@ -7668,6 +7676,44 @@ async function reposicionCredencial(navegador) {
     await page.waitForSelector('[data-verificacion]:not([hidden])');
     comprueba(new RegExp(`Vigente hasta el ${dma(antes.vence_en)}`).test(await page.textContent('[data-verificacion]')), t('«Verificar» la sigue mostrando vigente hasta la misma fecha'));
     comprueba(!tel.errores.length, t(`recorrido sin errores en la consola${tel.errores.length ? ': ' + tel.errores.join(' | ') : ''}`));
+    await tel.c.close();
+  });
+
+  // Reposición por deterioro (art. 15; auditoría C8-07, Liber, 21/12/2026): sin acta, directo a pagar y recoger; el
+  // personal entrega la nueva sólo si recibe la deteriorada
+  await bloque('reposición por deterioro', async () => {
+    const p = persona(repuesta);
+    const tel = await nuevo(390, 844, p.id);
+    const { page } = tel;
+    await page.goto(BASE + `reposicion.html?numero=${repuesta.numero}`);
+    await page.waitForSelector('#formulario:not([hidden])');
+    await marcar(page, 'input[name="motivo"][value="deterioro"]');
+    await page.click('[data-accion="enviar"]');
+    await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
+    const hecho = await page.textContent('[data-hecho]:not(.pasos-btn)');
+    comprueba(/Recibimos tu solicitud de reposición/.test(hecho) && /\$88\.00/.test(hecho) && /credencial deteriorada/.test(hecho) && !/revisa tu acta/.test(hecho),
+      t('teléfono: por deterioro, sin acta, dice cuánto pagar y que lleve la deteriorada'));
+    await page.goto(BASE + 'tramites.html');
+    await page.waitForSelector('[data-acreditaciones] .ficha');
+    const f = await fichaDe(page, repuesta.numero).textContent();
+    comprueba(/Reposición: recoge tu credencial/.test(f) && /por deterioro/.test(f) && /credencial deteriorada/.test(f), t('teléfono: «Mis trámites» la muestra lista para pagar y recoger'));
+    const esc = await tel.c.newPage();
+    await esc.setViewportSize({ width: 1280, height: 900 });
+    await esc.goto(BASE + `acreditacion.html?numero=${repuesta.numero}`);
+    await esc.waitForSelector('#entrega:not([hidden])');
+    comprueba(await esc.isHidden('#acta') && await esc.locator('[data-ver-acta]').count() === 0 && /Deterioro/.test(await esc.textContent('[data-reposicion-datos]'))
+      && await esc.isVisible('#entrega [data-campo="devuelta"]'), t('escritorio: sin acta que revisar; la entrega pide recibir la deteriorada'));
+    const rfcP = `${p.curp.slice(0, 10)}AB1`;
+    await cargaFactura(esc, { folio: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c5f', rfc: rfcP, nombre: APD_NOMBRE(p).toUpperCase(), total: 88 });
+    await esc.waitForSelector('#entrega [data-factura-leida]:not([hidden]) .linea-datos');
+    await esc.click('#entrega [data-accion="enviar"]');
+    await esc.waitForSelector('#entrega [data-campo="devuelta"][aria-invalid="true"], #entrega [data-campo="devuelta"] .err:not(:empty)');
+    comprueba(await esc.isVisible('#entrega'), t('escritorio: sin marcar que recibió la deteriorada no se entrega'));
+    await marcar(esc, '#entrega input[name="devuelta"]');
+    await esc.click('#entrega [data-accion="enviar"]');
+    await esc.waitForFunction(() => /Credencial repuesta/.test((document.querySelector('[data-hecho]:not(.pasos-btn):not([hidden])') || {}).textContent || '') && document.querySelector('[data-reposicion-datos] dl'));
+    comprueba(/Recibida al entregar la nueva/.test(await esc.textContent('[data-reposicion-datos]')), t('escritorio: repuesta, con la deteriorada recibida'));
+    comprueba(!tel.errores.length, t(`deterioro sin errores en la consola${tel.errores.length ? ': ' + tel.errores.join(' | ') : ''}`));
     await tel.c.close();
   });
 

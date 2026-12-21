@@ -1,7 +1,8 @@
 /* reposicion.js · «Reposición de tu credencial» (persona solicitante; P140, sesión de trabajo del 23/10/2026).
 
    La persona con su acreditación vigente y su credencial ya entregada pide la reposición por pérdida o robo, con el acta
-   que levantó (PDF o foto). La Secretaría revisa el acta: si tiene observaciones, aquí mismo se carga la corregida; si la
+   que levantó (PDF o foto), o por deterioro, sin acta (art. 15 de los lineamientos; auditoría C8-07, Liber, 21/12/2026):
+   entonces no hay acta que revisar y pasa directo a pagar y recoger, entregando la deteriorada. La Secretaría revisa el acta: si tiene observaciones, aquí mismo se carga la corregida; si la
    acepta, la persona paga la cuota de reposición y recoge su credencial en el Vivero, donde el personal valida la factura.
    La credencial nueva lleva el mismo número y la misma vigencia. Las mismas reglas que la base (apd.reposicion_alta y
    apd.reposicion_cambio): la página orienta y la base decide. */
@@ -12,7 +13,7 @@
   const { el, fechaCorta } = APD;
   const numero = new URLSearchParams(location.search).get('numero') || '';
   const falla = (texto) => { $('[data-cargando]').textContent = texto; };
-  const MOTIVO = { perdida: 'pérdida', robo: 'robo' };
+  const MOTIVO = { perdida: 'pérdida', robo: 'robo', deterioro: 'deterioro' };
 
   APD.cargar().then((datos) => {
     const persona = APD.requiereSesion(datos);
@@ -26,7 +27,7 @@
     if (!corrige) {
       const no = APD.porQueNoReponer(datos, a);
       if (no === 'en_curso') return falla(`Ya pediste la reposición de tu credencial ${a.numero}: síguela en «Mis trámites».`);
-      if (no === 'sin_entrega') return falla('Tu credencial todavía no se te entrega: recógela en la oficina del Vivero. La reposición es para una credencial que ya recibiste y perdiste o te robaron.');
+      if (no === 'sin_entrega') return falla('Tu credencial todavía no se te entrega: recógela en la oficina del Vivero. La reposición es para una credencial que ya recibiste.');
       if (no === 'no_vigente') return falla(`Tu acreditación ${a.numero} no está vigente: su credencial no se repone. Revisa en «Mis trámites» lo que puedes hacer.`);
     }
     const cuota = APD.cuotaReposicion(datos);
@@ -44,10 +45,13 @@
       FormKit.aviso(obs, { tono: 'advertencia', titulo: 'Qué corregir de tu acta', texto: el('p', { class: 'con-renglones', texto: APD.observacionDe('Tu acta', abierta.observacion) }) });
       const r = form.querySelector(`input[name="motivo"][value="${abierta.motivo}"]`);
       if (r) r.checked = true;
+      // Corregir el acta es de pérdida o robo: el deterioro no lleva acta
+      $('[data-opcion-deterioro]', form).remove();
       $('[data-accion="enviar"]', form).textContent = 'Cargar el acta corregida';
     }
     form.hidden = false;
     $('[data-cargando]').hidden = true;
+    let deterioro = null;
 
     FormKit.iniciar(form, {
       enviar(payload, { signal }) {
@@ -65,6 +69,18 @@
                 { href: 'tramites.html', texto: 'Ir a «Mis trámites»' }, corrige ? 'acta_fuera_de_turno' : 'reposicion_en_curso'));
             }
             const A = typeof APD_ARCHIVOS_PRUEBA !== 'undefined' ? APD_ARCHIVOS_PRUEBA : null;
+            // Por deterioro no hay acta: la base la da de alta lista para pagar y recoger (apd.reposicion_alta)
+            if (payload.datos.motivo === 'deterioro') {
+              const ev = A && A.guardaEventoAcreditacion({ tipo: 'reposicion', numero: a.numero, motivo: 'deterioro', por: persona.correo || 'persona' });
+              if (!ev) return mal(APD.noGuardo('No se guardó tu solicitud', 'tu solicitud de prueba'));
+              return APD.cargar().then((d3) => {
+                const r3 = APD.reposicionAbierta(d3, d3.acreditacion.find((x) => x.numero === a.numero));
+                if (r3 && r3.motivo === 'deterioro' && r3.estado === 'acta_aceptada') { deterioro = r3; return ok({}); }
+                A.retiraEventoAcreditacion(ev.en);
+                return mal(APD.rechazo('No se guardó tu solicitud', 'La Secretaría no la pudo registrar: revisa en «Mis trámites» en qué va tu reposición.',
+                  { href: 'tramites.html', texto: 'Ir a «Mis trámites»' }, 'reposicion_en_curso'));
+              });
+            }
             const archivo = (payload.archivos || []).find((x) => x.campo === 'acta' && x.blob);
             if (!A || !archivo) return mal(APD.noGuardo('No se guardó tu acta', 'tu acta de prueba'));
             const en = new Date().toISOString();
@@ -90,9 +106,24 @@
       alFallar(e) { APD.muestraRechazo(e, form); },
       alEnviar() {
         form.hidden = true;
+        const sede = APD.sede(datos).nombre;
+        if (deterioro) {
+          const monto = deterioro.pago_monto != null ? APD.moneda(deterioro.pago_monto) : null;
+          FormKit.resultado($('[data-hecho]'), { tono: 'ok', titulo: 'Recibimos tu solicitud de reposición',
+            pasos: [monto ? `Paga la cuota de reposición: ${monto}, e imprime tu comprobante.` : 'Paga la cuota de reposición e imprime tu comprobante.',
+              `Acude a la oficina del ${sede} con tu identificación oficial, tu comprobante de pago y tu credencial deteriorada.`,
+              'Ahí entregas la deteriorada y recibes la nueva, con el mismo número y la misma vigencia.'] });
+          // El correo de lo recibido (A9): por deterioro ya dice cuánto pagar, porque no hay acta que revisar
+          APD_CORREO.muestra($('[data-hecho]'), { clave: 'A9', a: APD_CORREO.de(persona),
+            asunto: `Recibimos tu solicitud de reposición · acreditación ${a.numero}`,
+            lineas: [`Acreditación ${a.numero}. Recibimos tu solicitud de reposición de la credencial por deterioro.`,
+              `Paga la cuota de reposición${monto ? `: ${monto}` : ''} y recoge tu credencial en la oficina del ${sede}. Lleva tu identificación oficial, tu comprobante de pago y la credencial deteriorada: la entregas al recibir la nueva.`,
+              'Tu credencial repuesta conserva el mismo número y la misma vigencia.'] });
+          return;
+        }
         FormKit.resultado($('[data-hecho]'), { tono: 'ok', titulo: corrige ? 'Recibimos tu acta corregida' : 'Recibimos tu solicitud de reposición',
           pasos: ['La Secretaría revisa tu acta.', 'Te indica en «Mis trámites» si debes corregir algo o, si está completa, cuánto pagar.',
-            `Pagas la cuota de reposición y recoges tu credencial en la oficina del ${APD.sede(datos).nombre}, con el mismo número y la misma vigencia.`] });
+            `Pagas la cuota de reposición y recoges tu credencial en la oficina del ${sede}, con el mismo número y la misma vigencia.`] });
         // El correo de lo recibido (A9, paso «solicitud recibida», propuesto; Liber, 14/12/2026)
         APD_CORREO.muestra($('[data-hecho]'), { clave: 'A9', a: APD_CORREO.de(persona),
           asunto: `${corrige ? 'Recibimos tu acta corregida' : 'Recibimos tu solicitud de reposición'} · acreditación ${a.numero}`,
