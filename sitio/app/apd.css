@@ -936,7 +936,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   --reserva-menu-alto: calc(var(--objetivo-min) + var(--e-3) + var(--e-3)); /* 68 px: el botón, su margen y el aire */
 }
 /* Lo que sólo es de escritorio no se ve en teléfono ni en tableta */
-.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .pago-linea,
+.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .franja-hechos, .pago-linea,
 .indicadores-inicio, .panel-grupo, .filtro-org, .espera-cabeza, .plan-persona-folio, .solo-en-pestana, .cuenta-corta { display: none; }
 
 /* Pestañas sólo desde 1024 px (app/escritorio.js: inicio del personal, «Grupos» y ficha del grupo). Debajo, la lista de
@@ -1127,6 +1127,11 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   }
   .franja-datos-panel > * { margin: 0; }
   [data-en-franja] { display: none; }
+  /* Revisar sin «Datos de la persona» (Liber, 21/12/2026): la ficha de teléfono no se ve en la franja; lo que sirve (renueva
+     o poda vigente) va en .franja-hechos */
+  .franja-contexto .ficha-persona { display: none; }
+  .franja-hechos { grid-area: datos; display: grid; gap: 0; min-width: 0; max-inline-size: calc(var(--e-11) + var(--e-8)); }
+  .franja-hechos > p { margin: 0; }
 
 
   /* ── Cita de cotejo: un paso por documento, con el mismo acomodo que «Revisar» (pedido de Liber del 14/12/2026; antes,
@@ -1594,6 +1599,7 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
   .persona-lateral-caso .linea-datos-item { white-space: nowrap; }
   .persona-lateral-caso .franja-etiqueta { display: block; margin: 0; }
   .persona-lateral-caso .franja-datos { display: block; justify-self: stretch; margin: 0; text-align: start; }
+  .persona-lateral-caso .franja-hechos { justify-items: center; max-inline-size: none; }
   .persona-lateral-caso .franja-datos > .plegable-titulo { max-inline-size: none; justify-content: center; }
   .persona-lateral-caso .franja-datos-panel { position: static; inline-size: auto; max-block-size: none; box-shadow: none; padding: var(--e-3); font-size: var(--t-sm); }
   /* En la columna angosta, cada dato con su etiqueta arriba */
@@ -1613,3 +1619,12 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 .opciones-horario .opcion-corta { flex-direction: column; padding: var(--e-2); }
 .opciones-horario .opcion-nombre { justify-content: center; font-size: var(--t-base); }
 .opciones-horario .opcion-desc:empty { display: none; }
+
+/* Insignia del tipo de acreditación en «Pendientes de revisión documental» (Liber, 21/12/2026): poda y derribo en guinda
+   y dictaminador técnico en dorado, con su icono. Esquinas rectas y borde a la izquierda: no es una etiqueta de estado.
+   «nueva» o «renovación» va al lado, en gris. */
+.tipo-acr { display: inline-flex; align-items: center; gap: var(--e-1); padding: 1px var(--e-2) 1px 6px; border-radius: 4px; border-left: 4px solid; font-size: var(--t-md); font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.tipo-acr-icono { inline-size: 16px; block-size: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tipo-acr-poda { background: var(--guinda-cl); color: var(--guinda-osc); border-left-color: var(--guinda); }
+.tipo-acr-dictaminador { background: #F8F2E9; color: #6E5330; border-left-color: var(--dorado); }
+.modalidad-acr { margin-inline-start: var(--e-2); color: var(--gris); }

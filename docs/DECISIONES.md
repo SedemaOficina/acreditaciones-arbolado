@@ -674,6 +674,16 @@ error no tenía salida.
 | 2026-12-21 | **Cambio de correo (P55):** se confirma con un enlace al correo nuevo y se avisa al anterior; se construye al pasar al SIA, con su servicio de correo | Liber Saltijeral (acepta la recomendación) |
 | 2026-12-21 | **Dos revisoras a la vez (P122):** la bandeja marca «La está revisando …» y al registrar se avisa si otra ya la decidió; se construye en la etapa 3, con la API (la base ya rechaza la segunda revisión) | Liber Saltijeral (acepta la recomendación) |
 
+## Decisiones del 2026-12-21 («Pendientes de revisión documental» y lo que va bajo la foto en Revisar)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-21 | **La bandeja se llama «Pendientes de revisión documental»** (antes «Solicitudes por revisar»): nombra la fase del trámite y dice que esperan. También en el regreso de «Revisar una solicitud» y en el menú de pruebas. La frase de abajo: «Ordenadas por días de espera: arriba, la que lleva más tiempo.» | Liber Saltijeral (ficha del 21/12, opción recomendada; frase propuesta en la maqueta) |
+| 2026-12-21 | **Sin columna del folio** en la bandeja: se trabaja por nombre y espera. El folio se sigue buscando en «Buscar una solicitud» y se ve al entrar a Revisar | Liber Saltijeral (ficha del 21/12, opción recomendada) |
+| 2026-12-21 | **El tipo de acreditación con su insignia**: poda y derribo en guinda con un árbol, dictaminador técnico en dorado con un portapapeles; «nueva» o «renovación» al lado, en gris. Esquinas rectas y borde a la izquierda, para no confundirla con una etiqueta de estado. No hay más tipos que distinguir (sólo esos dos, nueva o renovación) | Liber Saltijeral (pedido del 21/12; maqueta) |
+| 2026-12-21 | **Un solo término, «Revisión»**: columna y filtro con Primera, Segunda y Tercera (y «· última» en la de la última oportunidad); Revisar dice «Primera revisión». Antes el filtro decía «Primera vez/Reenviadas» y la tabla «3.ª (reenviada)» | Liber Saltijeral (pedido del 21/12; maqueta) |
+| 2026-12-21 | **Revisar sin «Datos de la persona»**: bajo la foto quedan nombre y CURP (se comparan con los documentos), la solicitud, el folio y la revisión y, a la vista, la poda vigente del dictaminador o la acreditación que renueva. Fuera: número de expediente (en una nueva siempre «se abre en el cotejo»), adscripción (salía dos veces), grado de estudios en poda (dato del padrón, sin documento con qué compararlo) y contacto (las observaciones le llegan por correo automático). La nota de la renovación pasa arriba de la decisión. Cotejo documental no cambia | Liber Saltijeral (ficha del 21/12, opción recomendada) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

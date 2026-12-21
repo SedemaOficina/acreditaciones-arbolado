@@ -1,6 +1,6 @@
-/* revision.js · «Solicitudes por revisar» (personal, etapa 2): las solicitudes enviadas, de la que más tiempo
+/* revision.js · «Pendientes de revisión documental» (personal, etapa 2): las solicitudes enviadas, de la que más tiempo
    lleva esperando a la más reciente, con búsqueda por nombre, CURP o folio de la solicitud (el
-   expediente se asigna al terminar el cotejo; una renovación puede traer el anterior y también se encuentra) y filtros por acreditación, nueva o renovación y vuelta de revisión.
+   expediente se asigna al terminar el cotejo; una renovación puede traer el anterior y también se encuentra) y filtros por acreditación, nueva o renovación y revisión (primera, segunda o tercera).
    Lee los datos ficticios exportados por la base; en la etapa 3 los da la API del personal. */
 (function () {
   'use strict';
@@ -108,9 +108,9 @@
       const sen = P.senales(datos, s);
       const enlace = el('a', { class: 'btn btn-secundario btn-chico', href: `revisar.html?folio=${encodeURIComponent(s.folio)}`, 'aria-label': `Revisar la solicitud ${s.folio}`, texto: 'Revisar' });
       const tr = el('tr', { 'data-folio': s.folio }, [
-        el('td', {}, [el('span', { class: 'mono', texto: s.folio })]),
+        // Sin el folio (Liber, 21/12/2026): se busca por él y se ve en Revisar
         el('td', { texto: APD.nombreCompleto(p) }),
-        el('td', { texto: `${APD.TIPOS[s.tipo_acreditacion]} · ${s.modalidad === 'renovacion' ? 'renovación' : 'nueva'}` }),
+        el('td', {}, [P.insigniaTipo(s.tipo_acreditacion), el('span', { class: 'modalidad-acr', texto: s.modalidad === 'renovacion' ? 'renovación' : 'nueva' })]),
         el('td', { class: 'sin-corte', texto: fechaCorta(s.estado_desde) }),
         el('td', {}, [plazo(e)]),
         el('td', { texto: v.texto }),
@@ -126,7 +126,7 @@
         tr,
         tipo: s.tipo_acreditacion,
         modalidad: s.modalidad,
-        vuelta: v.n > 1 ? 'reenviada' : 'primera',
+        vuelta: v.filtro,
         tono: e.atrasada ? 'atrasada' : e.tono,
         // Se busca por nombre, CURP, folio de la solicitud y número de expediente (si ya lo tiene)
         texto: norm([APD.nombreCompleto(p), p.curp, s.folio, p.numero_expediente].join(' '))
@@ -164,7 +164,8 @@
     $('[data-tabla-vacia]').hidden = n > 0 || !filas.length;
     // La cuenta filtrada dice con qué (auditoría 2026-10-20, C4-02): en teléfono los filtros quedan plegados
     const con = [q ? `búsqueda «${document.getElementById('buscar').value.trim()}»` : null,
-      ...SELECTS.map((id) => document.getElementById(id)).filter((sel) => sel.value).map((sel) => sel.selectedOptions[0].textContent)].filter(Boolean);
+      // «Primera revisión», no «Primera» suelto
+      ...SELECTS.map((id) => document.getElementById(id)).filter((sel) => sel.value).map((sel) => `${sel.selectedOptions[0].textContent}${sel.id === 'f_vuelta' ? ' revisión' : ''}`)].filter(Boolean);
     $('[data-cuenta]').textContent = !filas.length ? 'No hay solicitudes por revisar.'
       : n === filas.length && !con.length ? `${n === 1 ? '1 solicitud por revisar' : `${n} solicitudes por revisar`}${detalle}.`
       : `Se muestran ${n} de ${filas.length} solicitudes (${con.join(' · ')})${detalle}.`;
