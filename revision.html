@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.136">
+<meta name="sia-version" content="0.138">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Solicitudes por revisar · Personal · Acreditaciones de arbolado urbano</title>
+<title>Pendientes de revisión documental · Personal · Acreditaciones de arbolado urbano</title>
 <meta name="description" content="Bandeja de revisión documental para el personal de la Secretaría. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.1">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/pestanas/pestanas.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/paginacion/paginacion.css?v=1.9.1">
-<link rel="stylesheet" href="app/apd.css?v=0.136">
+<link rel="stylesheet" href="app/apd.css?v=0.138">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -48,8 +48,9 @@
 
   <!-- Sin pestañas desde el 15/12/2026: «Consulta de trámites» está en el menú lateral (pedido de Liber) -->
   <section class="tarjeta" id="panel-solicitudes" aria-labelledby="t-bandeja">
-    <h2 class="titulo-paso" id="t-bandeja" data-cuenta-titulo="Solicitudes por revisar">Solicitudes por revisar</h2>
-    <p class="bajada">La que más espera va primero.</p>
+    <h2 class="titulo-paso" id="t-bandeja" data-cuenta-titulo="Pendientes de revisión documental">Pendientes de revisión documental</h2>
+    <!-- Título que nombra la fase y frase del orden (Liber, 21/12/2026; antes «Solicitudes por revisar» y «La que más espera va primero») -->
+    <p class="bajada">Ordenadas por días de espera: arriba, la que lleva más tiempo.</p>
 
     <!-- Búsqueda y filtros: no se envían, sólo ordenan la vista. En teléfono, los filtros quedan plegados bajo «Filtrar». -->
     <form id="filtros" class="filtros-bandeja filtros-compactos" data-formkit role="search" aria-label="Buscar y filtrar las solicitudes" action="#">
@@ -71,10 +72,12 @@
           <!-- autocomplete off: filtro de la vista. -->
           <div class="select"><select class="control control-select" id="f_modalidad" name="f_modalidad" autocomplete="off"><option value="">Todas</option><option value="nueva">Nuevas</option><option value="renovacion">Renovaciones</option></select></div>
         </div>
-        <div class="campo" data-campo="f_vuelta" data-uso="Filtrar la vista por vuelta de revisión; no se guarda.">
-          <label class="etiqueta" for="f_vuelta">Vuelta de revisión</label>
+        <!-- Un solo término, «Revisión», en el filtro y en la columna: Primera, Segunda, Tercera (Liber, 21/12/2026; antes
+             «Primera vez/Reenviadas» aquí y «3.ª (reenviada)» en la tabla) -->
+        <div class="campo" data-campo="f_vuelta" data-uso="Filtrar la vista por revisión (primera, segunda o tercera); no se guarda.">
+          <label class="etiqueta" for="f_vuelta">Revisión</label>
           <!-- autocomplete off: filtro de la vista. -->
-          <div class="select"><select class="control control-select" id="f_vuelta" name="f_vuelta" autocomplete="off"><option value="">Todas</option><option value="primera">Primera vez</option><option value="reenviada">Reenviadas</option></select></div>
+          <div class="select"><select class="control control-select" id="f_vuelta" name="f_vuelta" autocomplete="off"><option value="">Todas</option><option value="primera">Primera</option><option value="segunda">Segunda</option><option value="tercera">Tercera</option></select></div>
         </div>
       </div>
     </form>
@@ -83,14 +86,15 @@
     <div class="tabla-marco tabla-encabezado-fijo" id="lista-bandeja" data-tabla data-clave="folio">
       <table class="tabla tabla-bandeja tabla-compacta">
         <caption class="solo-lector">Solicitudes enviadas en espera de revisión documental</caption>
-        <thead><tr><th scope="col">Folio de la solicitud</th><th scope="col">Persona</th><th scope="col">Acreditación</th><th scope="col">Llegó a revisión</th><th scope="col">Espera</th><th scope="col">Vuelta</th><th scope="col">A revisar con atención</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
+        <!-- Sin columna del folio (Liber, 21/12/2026): se sigue buscando por folio y se ve al entrar a Revisar -->
+        <thead><tr><th scope="col">Persona</th><th scope="col">Acreditación</th><th scope="col">Llegó a revisión</th><th scope="col">Espera</th><th scope="col">Revisión</th><th scope="col">A revisar con atención</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
         <tbody data-filas></tbody>
       </table>
       <p class="tabla-vacia" data-tabla-vacia hidden>Ninguna solicitud coincide con la búsqueda. Revise lo que escribió o quite algún filtro.</p>
     </div>
     <!-- Paginación del estándar (módulo paginacion), de 25 en 25 y en el mismo orden: la página 1 es la de más espera. Sólo
          se ve con más de 25 solicitudes (las cuenta app/revision.js con la búsqueda y los filtros puestos). -->
-    <nav class="paginacion" data-paginacion data-total="0" data-pagina="1" data-tamano="25" data-tamanos="25,50,100" data-lista="#lista-bandeja" aria-label="Páginas de las solicitudes por revisar" hidden></nav>
+    <nav class="paginacion" data-paginacion data-total="0" data-pagina="1" data-tamano="25" data-tamanos="25,50,100" data-lista="#lista-bandeja" aria-label="Páginas de las pendientes de revisión documental" hidden></nav>
     <p class="ayuda">Ámbar desde <span data-umbral-ambar></span> días de espera; rojo, atrasada, desde <span data-umbral-rojo></span>. <span class="pendiente">Pendiente: plazos de la revisión documental que fije la Dirección (P02).</span></p>
     <!-- «Revisadas en esta prueba» se quitó (Liber, 19/12/2026): lo ya revisado se sigue en «Consulta de trámites» -->
   </section>
@@ -103,26 +107,26 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.136" defer></script>
-<script src="app/apd.js?v=0.136" defer></script>
+<script src="app/perfil-academico.js?v=0.138" defer></script>
+<script src="app/apd.js?v=0.138" defer></script>
 <!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.136" defer></script>
-<script src="app/personal.js?v=0.136" defer></script>
+<script src="app/archivos-prueba.js?v=0.138" defer></script>
+<script src="app/personal.js?v=0.138" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.9.1" defer></script>
 <!-- Textos del estándar en usted, como en las demás pantallas del personal (auditoría 2026-10-18, A 8.12) -->
-<script src="app/mensajes-usted.js?v=0.136" defer></script>
+<script src="app/mensajes-usted.js?v=0.138" defer></script>
 <script src="formkit/js/iconos.js?v=1.9.1" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/tabla/tabla.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/pestanas/pestanas.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/paginacion/paginacion.js?v=1.9.1" defer></script>
-<script src="app/escritorio.js?v=0.136" defer></script>
-<script src="app/revision.js?v=0.136" defer></script>
+<script src="app/escritorio.js?v=0.138" defer></script>
+<script src="app/revision.js?v=0.138" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.136" defer></script>
-<script src="app/pruebas.js?v=0.136" defer></script>
-<script src="app/recorrido.js?v=0.136" defer></script>
-<script src="app/version-visible.js?v=0.136" defer></script>
+<script src="app/casos-prueba.js?v=0.138" defer></script>
+<script src="app/pruebas.js?v=0.138" defer></script>
+<script src="app/recorrido.js?v=0.138" defer></script>
+<script src="app/version-visible.js?v=0.138" defer></script>
 </body>
 </html>

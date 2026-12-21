@@ -170,7 +170,7 @@
       [document.createTextNode('Folio de la solicitud '), el('strong', { class: 'mono', texto: s.folio })],
       `enviada el ${fechaCorta(s.enviada_en)}`,
       v.n > 1 ? `reenviada con correcciones el ${fechaCorta(s.estado_desde)}` : null,
-      v.n > 1 ? `${v.n}.ª revisión` : 'primera revisión'
+      `${v.ordinal.toLowerCase()} revisión`
     ]));
     $('[data-estado]').replaceChildren(APD.estado('En revisión documental', 'marcha'));
     const podaVigente = datos.acreditacion.filter((a) => a.solicitante_id === p.id && a.tipo_acreditacion === 'poda')
@@ -181,16 +181,17 @@
     if (typeof APD_ARCHIVOS_PRUEBA !== 'undefined') APD_ARCHIVOS_PRUEBA.foto(p.curp).then((r) => {
       if (r && r.blob) foto.append(el('img', { class: 'perfil-imagen', src: URL.createObjectURL(r.blob), alt: `Fotografía de ${APD.nombreCompleto(p)}` }));
     });
-    $('[data-persona]').replaceChildren(el('div', { class: 'persona-con-foto' }, [foto, el('div', {}, [datosLista([
+    /* Sólo lo que se usa al revisar (Liber, 21/12/2026): nombre y CURP, que se comparan con los documentos, y, si aplica, la
+       acreditación que renueva o la poda vigente del dictaminador. Ya no: número de expediente (en una solicitud nueva siempre
+       «se abre en el cotejo»), adscripción, grado de estudios en poda (dato del padrón, sin documento con qué compararlo) ni
+       contacto (las observaciones le llegan por correo automático). */
+    // Se comprueba que siga vigente antes de decirlo (auditoría de tareas)
+    const podaTexto = dict && podaVigente ? `${APD.diasParaVencer(datos, podaVigente.vence_en) < 0 ? 'vencida el' : 'vigente hasta el'} ${fechaCorta(podaVigente.vence_en)}` : '';
+    $('[data-persona]').replaceChildren(el('div', { class: 'persona-con-foto' }, [foto, el('div', { class: 'ficha-persona' }, [datosLista([
       ['Persona', APD.nombreCompleto(p)],
       ['CURP', p.curp],
-      ['Número de expediente', p.numero_expediente || 'Se abre en su primer cotejo documental'],
-      ...APD.adscripcionPares(datos, s, 'Adscripción'),
       ['Acreditación que renueva', anterior ? `${anterior.numero}, vence el ${fechaCorta(anterior.vence_en)}` : ''],
-      // Se comprueba que siga vigente antes de decirlo (auditoría de tareas)
-      ['Poda y derribo', dict && podaVigente ? `${podaVigente.numero}, ${APD.diasParaVencer(datos, podaVigente.vence_en) < 0 ? 'vencida el' : 'vigente hasta el'} ${fechaCorta(podaVigente.vence_en)}` : ''],
-      ['Último grado de estudios', !dict && s.nivel_estudios ? [NIVELES[s.nivel_estudios], s.carrera || s.carrera_tecnica, estatusDe(s.nivel_estudios, s.estatus_estudios)].filter(Boolean).join(' · ') : ''],
-      ['Contacto', [p.correo, p.telefono].filter(Boolean).join(' · ')]
+      ['Poda y derribo', podaTexto ? `${podaVigente.numero}, ${podaTexto}` : '']
     ])])]));
     pintaFranja();
     // En una renovación sólo la constancia fiscal es obligatoria; lo demás se carga si la persona lo actualizó
@@ -208,7 +209,7 @@
 
     /* ----- Franja de contexto en escritorio (decisión de Liber del 25/10/2026; DIAGNOSTICO.md, 4.1) -----
        Desde 1024 px la cabeza de la solicitud es una franja fija de 80 px como máximo: fotografía chica o iniciales,
-       nombre, CURP y adscripción, «Poda y derribo · renovación», folio, vuelta, estado y, si aplica, «Última oportunidad». La ficha completa y la nota de la renovación entran a «Datos de la persona», plegable; el aviso
+       nombre y CURP, «Poda y derribo · renovación», folio, revisión, estado y, si aplica, «Última oportunidad» y la acreditación que renueva o la poda vigente (sin «Datos de la persona» plegable desde el 21/12/2026). La nota de la renovación, el aviso
        de la última oportunidad y las revisiones anteriores van arriba de la decisión. Debajo de 1024 px todo regresa a su
        lugar (APD_PERSONAL.acomodaEscritorio). */
     function pintaFranja() {
@@ -216,31 +217,31 @@
       const ficha = conFoto.lastElementChild;
       // Nombre y CURP ya están en la franja: en «Datos de la persona» no se repiten
       for (const par of $$('.datos-par', ficha)) if (['Persona', 'CURP'].includes($('.datos-etq', par).textContent)) par.setAttribute('data-en-franja', '');
-      // La línea corta de la franja: folio y vuelta (la completa queda en la tarjeta de teléfono)
-      $('[data-bajada]').after(APD.lineaDatos([el('strong', { class: 'mono', texto: s.folio }), `${v.n}.ª revisión${v.n > 1 ? ' (reenviada)' : ''}`], 'franja-caso'));
-      const pares = APD.adscripcionPares(datos, s, 'Adscripción');
+      // La línea corta de la franja: folio y revisión (la completa queda en la tarjeta de teléfono)
+      $('[data-bajada]').after(APD.lineaDatos([el('strong', { class: 'mono', texto: s.folio }), `${v.ordinal} revisión`], 'franja-caso'));
+      // Nombre y CURP, que se comparan con los documentos; sin la adscripción (Liber, 21/12/2026)
       const quien = el('div', { class: 'franja-quien' }, [
         el('p', { class: 'franja-nombre', texto: APD.nombreCompleto(p) }),
-        // CURP y adscripción, cada una en su renglón (en la franja angosta no caben en uno)
-        el('p', { class: 'franja-dato mono', texto: p.curp }),
-        pares.length ? el('p', { class: 'franja-dato', texto: pares[pares.length - 1][1] }) : null
-      ].filter(Boolean));
+        el('p', { class: 'franja-dato mono', texto: p.curp })
+      ]);
       conFoto.firstElementChild.after(quien);
       // Desde 1280 px la persona va arriba de los pasos (pedido de Liber del 14/12/2026)
       const lado = P.personaLateral(conFoto.firstElementChild, quien);
-      const panel = el('div', { class: 'franja-datos-panel' });
-      const datosPersona = el('details', { class: 'plegable franja-datos' }, [el('summary', { class: 'plegable-titulo', texto: 'Datos de la persona' }), panel]);
+      /* Sin «Datos de la persona» plegable (Liber, 21/12/2026): lo que sirve se ve sin abrir nada, debajo de la solicitud */
+      const hechos = [
+        anterior ? [document.createTextNode('Renueva la '), el('span', { class: 'mono', texto: anterior.numero }), document.createTextNode(`, que vence el ${fechaCorta(anterior.vence_en)}`)] : null,
+        podaTexto ? [document.createTextNode(`Poda y derribo ${podaTexto} `), el('span', { class: 'mono', texto: `(${podaVigente.numero})` })] : null
+      ].filter(Boolean);
+      const datosCaso = hechos.length ? el('div', { class: 'franja-hechos' }, hechos.map((h) => el('p', { class: 'franja-dato' }, h))) : null;
       const etiquetaUltima = ultima ? el('p', { class: 'franja-etiqueta' }, [APD.estado('Última oportunidad', 'atencion')]) : null;
-      $('[data-cabeza]').append(etiquetaUltima || '', datosPersona);
-      // Desde 1280 px, sin franja: la solicitud y «Datos de la persona» van debajo de la persona (pedido de Liber del 19/12/2026)
-      P.franjaEnColumna(lado, [$('.revision-cabeza > div'), etiquetaUltima, datosPersona]);
+      $('[data-cabeza]').append(etiquetaUltima || '', datosCaso || '');
+      // Desde 1280 px, sin franja: la solicitud y lo que sirve de la persona van debajo de ella (pedido de Liber del 19/12/2026)
+      P.franjaEnColumna(lado, [$('.revision-cabeza > div'), etiquetaUltima, datosCaso]);
       // El aviso de la última oportunidad se ve desde el inicio (ajustes del equipo, 25/10/2026): va arriba de la decisión, con
       // las revisiones anteriores
       const avisos = $('[data-avisos-escritorio]');
-      P.acomodaEscritorio('(min-width: 1024px)', [[ficha, panel], [$('[data-renovacion]'), panel], [$('[data-ultima-oportunidad]'), avisos], [$('[data-anteriores]'), avisos]]);
-      // Se cierra con Escape y al hacer clic fuera, como una lista desplegable
-      datosPersona.addEventListener('keydown', (e) => { if (e.key === 'Escape' && datosPersona.open) { datosPersona.open = false; $('summary', datosPersona).focus(); } });
-      document.addEventListener('click', (e) => { if (datosPersona.open && !datosPersona.contains(e.target)) datosPersona.open = false; });
+      // La nota de la renovación va arriba de la decisión, con los demás avisos
+      P.acomodaEscritorio('(min-width: 1024px)', [[$('[data-renovacion]'), avisos], [$('[data-ultima-oportunidad]'), avisos], [$('[data-anteriores]'), avisos]]);
     }
 
     /* ----- Revisiones anteriores ----- */
@@ -603,7 +604,7 @@
               'En la cita, el personal coteja sus documentos y su pago en «Cotejo documental».'] },
           con_observaciones: { tono: 'atencion', titulo: `Con observaciones: ${observados === 1 ? '1 documento regresa' : `${observados} documentos regresan`} a la persona`,
             texto: `${nombre} ya ve en «Mis trámites» qué debe corregir.`,
-            pasos: [`${nombre} corrige y reenvía su solicitud.`, 'La solicitud vuelve a «Solicitudes por revisar», marcada como reenviada.'] },
+            pasos: [`${nombre} corrige y reenvía su solicitud.`, 'La solicitud vuelve a «Pendientes de revisión documental», en su siguiente revisión.'] },
           rechazada: { tono: 'rechazo', titulo: 'Rechazada por perfil', motivo: d.motivo_rechazo || '',
             texto: `${nombre} ve este motivo en «Mis trámites» y puede iniciar una solicitud nueva.` },
           // La revisión de la última corrección con algo observado: la base la cerró (ajustes del equipo, 25/10/2026)

@@ -856,6 +856,36 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .cal-muestra[data-muestra="finde"] { border-color: var(--linea); background: var(--fondo); }
 /* Paso 3 y paso 4 */
 .arm-cuenta { margin: 0 0 var(--e-3); font-weight: var(--peso-medio); }
+/* Medidor del cupo (decisión de Liber del 21/12/2026): van, mínimo para confirmar y límite en cifras, una barra que se llena
+   con la raya del mínimo y una línea de lo que falta o sobra. Ámbar sin el mínimo, verde desde el mínimo, rojo si pasa
+   del límite. En el paso y, con el panel a la vista (escritorio, grupo nuevo), sólo en el panel. */
+.cupo-medidor { display: grid; gap: var(--e-2); margin-block: var(--e-3) var(--e-4); padding: var(--e-3) var(--e-4); border: var(--b-1) solid var(--linea); border-inline-start: var(--b-4) solid var(--pend); border-radius: var(--r-caja); background: var(--blanco); }
+.cupo-medidor[data-tono="ok"] { border-inline-start-color: var(--ok); }
+.cupo-medidor[data-tono="error"] { border-inline-start-color: var(--error); }
+.cupo-medidor-cifras { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-6); margin: 0; }
+.cupo-medidor-cifras > div { display: grid; }
+.cupo-medidor-cifras dt { order: 2; font-size: var(--t-md); color: var(--gris); }
+.cupo-medidor-cifras dd { order: 1; margin: 0; font: var(--peso-fuerte) var(--t-xl)/1.1 var(--fuente-titulo); color: var(--texto); }
+.cupo-medidor-barra { position: relative; height: var(--e-3); border-radius: var(--r-pill); background: var(--linea); }
+.cupo-medidor-lleno { display: block; height: 100%; max-width: 100%; border-radius: var(--r-pill); background: var(--pend); }
+.cupo-medidor[data-tono="ok"] .cupo-medidor-lleno { background: var(--ok); }
+.cupo-medidor[data-tono="error"] .cupo-medidor-lleno { background: var(--error); }
+.cupo-medidor-previo { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--r-pill) 0 0 var(--r-pill); background: var(--texto); opacity: .55; }
+.cupo-medidor-minimo { position: absolute; inset-block: calc(var(--e-1) * -1); width: var(--b-2); background: var(--texto); transform: translateX(-50%); }
+.cupo-medidor-linea { margin: 0; font-size: var(--t-md); font-weight: var(--peso-medio); }
+.cupo-medidor[data-tono="pend"] .cupo-medidor-linea { color: var(--pend-txt); }
+.cupo-medidor[data-tono="ok"] .cupo-medidor-linea { color: var(--ok-txt); }
+.cupo-medidor[data-tono="error"] .cupo-medidor-linea { color: var(--error-txt); }
+.panel-grupo-cupo .cupo-medidor { margin: 0; padding: 0; border: 0; }
+.panel-grupo-cupo .cupo-medidor-cifras { gap: var(--e-2) var(--e-4); }
+/* «¿Seguro que quiere armar un grupo nuevo?»: cada grupo con lugares, sus datos y su botón (21/12/2026) */
+.arm-dlg-lista { display: grid; gap: var(--e-3); margin: var(--e-3) 0 0; padding: 0; list-style: none; }
+.arm-dlg-lista > li { display: grid; gap: var(--e-1); padding: var(--e-3); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
+.arm-dlg-lista p { margin: 0; }
+.arm-dlg-grupo { font-weight: var(--peso-fuerte); }
+.arm-dlg-datos, .arm-dlg-caben { font-size: var(--t-md); }
+.arm-dlg-lista .btn { justify-self: start; width: auto; margin-block-start: var(--e-1); }
+.arm-dlg-nuevo { max-height: 90vh; overflow-y: auto; }
 /* Falla del estándar, rodeada aquí: el módulo opciones declara display en .opcion-fila y se carga después del [hidden] del
    núcleo, así que una opción con hidden seguía a la vista. La de grupo propio se oculta donde no aplica (sólo instituciones
    de gobierno; ajustes del equipo, 25/10/2026). */
@@ -942,7 +972,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   --reserva-menu-alto: calc(var(--objetivo-min) + var(--e-3) + var(--e-3)); /* 68 px: el botón, su margen y el aire */
 }
 /* Lo que sólo es de escritorio no se ve en teléfono ni en tableta */
-.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .pago-linea,
+.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .franja-hechos, .pago-linea,
 .indicadores-inicio, .panel-grupo, .filtro-org, .espera-cabeza, .plan-persona-folio, .solo-en-pestana, .cuenta-corta { display: none; }
 
 /* Pestañas sólo desde 1024 px (app/escritorio.js: inicio del personal, «Grupos» y ficha del grupo). Debajo, la lista de
@@ -1133,6 +1163,11 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   }
   .franja-datos-panel > * { margin: 0; }
   [data-en-franja] { display: none; }
+  /* Revisar sin «Datos de la persona» (Liber, 21/12/2026): la ficha de teléfono no se ve en la franja; lo que sirve (renueva
+     o poda vigente) va en .franja-hechos */
+  .franja-contexto .ficha-persona { display: none; }
+  .franja-hechos { grid-area: datos; display: grid; gap: 0; min-width: 0; max-inline-size: calc(var(--e-11) + var(--e-8)); }
+  .franja-hechos > p { margin: 0; }
 
 
   /* ── Cita de cotejo: un paso por documento, con el mismo acomodo que «Revisar» (pedido de Liber del 14/12/2026; antes,
@@ -1248,6 +1283,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .panel-grupo-datos dt { color: var(--gris); }
   .panel-grupo-datos dd { margin: 0; font-weight: var(--peso-medio); overflow-wrap: anywhere; }
   .panel-grupo-cupo { margin: 0; font-size: var(--t-md); font-weight: var(--peso-medio); }
+  /* El medidor del cupo, en el panel cuando se ve (grupo nuevo); en la pantalla corta, sin panel, en el paso (21/12/2026) */
+  .arm:not(.arm-corto) .arm-cupo-paso { display: none; }
   /* En el paso 4 el panel no se ve: el resumen del paso ya lo dice todo (14/12/2026) */
   .arm:has(#paso-confirmar:not([hidden])) .panel-grupo { display: none; }
   .panel-grupo-acciones { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-3); }
@@ -1600,6 +1637,7 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
   .persona-lateral-caso .linea-datos-item { white-space: nowrap; }
   .persona-lateral-caso .franja-etiqueta { display: block; margin: 0; }
   .persona-lateral-caso .franja-datos { display: block; justify-self: stretch; margin: 0; text-align: start; }
+  .persona-lateral-caso .franja-hechos { justify-items: center; max-inline-size: none; }
   .persona-lateral-caso .franja-datos > .plegable-titulo { max-inline-size: none; justify-content: center; }
   .persona-lateral-caso .franja-datos-panel { position: static; inline-size: auto; max-block-size: none; box-shadow: none; padding: var(--e-3); font-size: var(--t-sm); }
   /* En la columna angosta, cada dato con su etiqueta arriba */
@@ -1619,3 +1657,12 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 .opciones-horario .opcion-corta { flex-direction: column; padding: var(--e-2); }
 .opciones-horario .opcion-nombre { justify-content: center; font-size: var(--t-base); }
 .opciones-horario .opcion-desc:empty { display: none; }
+
+/* Insignia del tipo de acreditación en «Pendientes de revisión documental» (Liber, 21/12/2026): poda y derribo en guinda
+   y dictaminador técnico en dorado, con su icono. Esquinas rectas y borde a la izquierda: no es una etiqueta de estado.
+   «nueva» o «renovación» va al lado, en gris. */
+.tipo-acr { display: inline-flex; align-items: center; gap: var(--e-1); padding: 1px var(--e-2) 1px 6px; border-radius: 4px; border-left: 4px solid; font-size: var(--t-md); font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.tipo-acr-icono { inline-size: 16px; block-size: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tipo-acr-poda { background: var(--guinda-cl); color: var(--guinda-osc); border-left-color: var(--guinda); }
+.tipo-acr-dictaminador { background: #F8F2E9; color: #6E5330; border-left-color: var(--dorado); }
+.modalidad-acr { margin-inline-start: var(--e-2); color: var(--gris); }
