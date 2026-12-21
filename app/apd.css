@@ -1613,3 +1613,7 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 .opciones-horario .opcion-corta { flex-direction: column; padding: var(--e-2); }
 .opciones-horario .opcion-nombre { justify-content: center; font-size: var(--t-base); }
 .opciones-horario .opcion-desc:empty { display: none; }
+
+/* Títulos que reciben el foco por programa (acuse, resultado): sin recuadro azul. El lector de pantalla los sigue
+   anunciando y los controles conservan su marco de foco (Liber, ficha del 21/12/2026; propuesta al estándar, P239). */
+:is(h1, h2, h3)[tabindex="-1"]:focus-visible { outline: none; }

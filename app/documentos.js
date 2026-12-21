@@ -183,8 +183,10 @@
         seccion('Lleva a tu cita', el('ol', { class: 'doc-pasos' }, [
           el('li', { texto: 'Tu identificación oficial vigente.' }),
           el('li', { texto: 'Los originales de los documentos que cargaste, sin copias.' }),
-          el('li', { texto: 'El comprobante de tu pago, impreso.' })
-        ])),
+          el('li', { texto: 'El comprobante de tu pago, impreso.' }),
+          // Quien pidió factura a público en general puede pedirla a su nombre en la cita (0.126; Liber, ficha del 21/12/2026)
+          c.s.factura_con_datos === false ? el('li', { texto: 'Si ahora quieres tu factura a tu nombre, tu constancia de situación fiscal.' }) : null
+        ].filter(Boolean))),
         parrafo('Si no te presentas, se te asigna una cita nueva; si tampoco te presentas a esa, tu solicitud se cierra.', 'texto-gris')
       ] });
   }
