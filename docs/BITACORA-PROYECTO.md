@@ -3422,7 +3422,7 @@ Liber respondió desde el tablero del proyecto: acepta las recomendaciones de P5
 - Sin cambios de pantalla, correos ni lineamientos.
 - probar-base: 636 de 636 casos.
 
-## 2026-12-21 · Bloque 185 · «¿Quién eres?» sin «Una cuenta por persona» y con la ayuda al principio
+## 2026-12-21 · Bloque 185 · «¿Quién eres?» sin «Una cuenta por persona», ayuda al principio y texto de «Revisa antes de enviar»
 
 Liber pidió borrar «Una cuenta por persona» de la pantalla «¿Quién eres?» de «Crea tu cuenta» y que «¿Necesitas ayuda
 para crear tu cuenta?» vaya al principio.
@@ -3432,5 +3432,7 @@ para crear tu cuenta?» vaya al principio.
 - El letrero de ayuda sube al principio del primer paso, después del título y antes de «Nombre o nombres». Las otras
   cinco pantallas con letrero no cambian. probar-sitio (letreros de ayuda): en «Crea tu cuenta» comprueba que va al
   principio en lugar de que «Siguiente» no se mueva.
+- Solicitud, «Revisa antes de enviar»: fuera «“Editar” te lleva al campo.» (Liber); la bajada queda «Después de enviar
+  ya no podrás cambiar tus documentos. Si alguno tiene un error, la Secretaría te avisará para que lo corrijas.»
 - Sin cambios de reglas, correos, lineamientos ni tablero.
 
