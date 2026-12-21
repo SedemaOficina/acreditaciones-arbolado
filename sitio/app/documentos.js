@@ -11,7 +11,8 @@
    sólo ve los de sus propios trámites, y nunca los internos (lista de asistencia, carátula del expediente).
 
    Ningún documento de la prueba tiene validez: todos llevan la franja «Versión de prueba · sin validez oficial». La
-   factura es una muestra (la real la emite el sistema de facturación de la Secretaría y el personal carga su PDF) y la
+   factura es la que cargó Facturación: su PDF, tal cual (Liber, 21/12/2026: «si carga un PDF de factura real, ahí debería
+   de salir»); sólo cuando no hay PDF (los ficticios) se arma una muestra con lo leído del XML. La
    resolución de cancelación es un modelo (la redacta la Dirección Jurídica). Las citas normativas son las verificadas
    contra el texto vigente: artículo 111 de la Ley Ambiental de la Ciudad de México y numeral 5.5 de la NADF-001-RNAT-2015;
    los artículos de los Lineamientos son los del anteproyecto 0.11 y pueden cambiar. */
@@ -73,7 +74,7 @@
     { clave: 'observaciones', titulo: 'Notificación de observaciones', de: 'persona', hay: (c) => c.s && c.s.estado === 'con_observaciones', arma: observaciones },
     { clave: 'cierre', titulo: 'Notificación de rechazo o cierre', de: 'persona', hay: (c) => c.s && ['rechazada', 'concluida_sin_atender', 'cancelada'].includes(c.s.estado), arma: cierre },
     { clave: 'cita', titulo: 'Cita de cotejo documental y datos de pago', de: 'persona', hay: (c) => c.s && c.s.cita_en, arma: cita },
-    { clave: 'factura', titulo: 'Factura de la cuota (muestra)', de: 'persona', hay: (c) => c.s && c.fac, arma: factura },
+    { clave: 'factura', titulo: 'Factura de la cuota', de: 'persona', hay: (c) => c.s && c.fac, arma: factura },
     { clave: 'curso', titulo: 'Aviso del grupo y fechas del curso', de: 'persona', hay: (c) => c.s && c.grupo && c.grupo.fecha_inicio && ['confirmado', 'en_curso', 'concluido'].includes(c.grupo.estado) && c.ins && (c.ins.activa || c.examen), arma: curso },
     { clave: 'resultado', titulo: 'Resultado de la evaluación', de: 'persona', hay: (c) => c.s && (c.examen || c.s.estado === 'sin_derecho_examen'), arma: resultado },
     { clave: 'credencial', titulo: 'Credencial', de: 'persona', hay: (c) => c.a, arma: credencial },
@@ -82,6 +83,8 @@
     { clave: 'asistencia', titulo: 'Lista de asistencia del grupo', de: 'personal', hay: (c) => c.grupo && c.grupo.fecha_inicio, arma: asistencia },
     { clave: 'expediente', titulo: 'Carátula del expediente', de: 'personal', hay: (c) => c.persona, arma: expediente }
   ];
+  // La factura sin su PDF (los ficticios) es una muestra armada con lo leído del XML: el título lo dice
+  const tituloDe = (d, c) => (d.clave === 'factura' && !c.pdf ? `${d.titulo} (muestra)` : d.titulo);
   const visibles = (c) => DOCUMENTOS.filter((d) => (PERSONAL || d.de === 'persona') && d.hay(c));
   const enlace = (d) => `documento.html?doc=${d.clave}${FOLIO ? `&folio=${encodeURIComponent(FOLIO)}` : ''}${NUMERO ? `&numero=${encodeURIComponent(NUMERO)}` : ''}${GRUPO ? `&grupo=${encodeURIComponent(GRUPO)}` : ''}${conPerfil}`;
 
@@ -191,9 +194,11 @@
       ] });
   }
 
-  /* 5 · Factura de la cuota: MUESTRA. La factura real (CFDI) la emite el sistema de facturación de la Secretaría y
-     Facturación carga su PDF y su XML desde su bandeja (bloque 3 de facturación); esta hoja muestra lo leído del XML. */
+  /* 5 · Factura de la cuota. La factura (CFDI) la emite el sistema de facturación de la Secretaría y Facturación carga su
+     PDF y su XML desde su bandeja (bloque 3 de facturación). Si su PDF está (c.pdf), se muestra ése, hoja por hoja con
+     pdf.js (el del visor), y se descarga tal cual; sin PDF (los ficticios), una MUESTRA con lo leído del XML. */
   function factura(datos, c) {
+    if (c.pdf) return facturaReal(c);
     const f = c.fac || {};
     const importe = f.total != null ? f.total : c.s.pago_monto != null ? c.s.pago_monto : c.curso && c.curso.pago_monto;
     return hoja(datos, { titulo: 'FACTURA', subtitulo: 'MUESTRA SIN VALIDEZ FISCAL', clase: 'doc-muestra', folioDoc: f.folio_fiscal,
@@ -205,6 +210,48 @@
         tabla(['Cantidad', 'Concepto', 'Importe'], [['1', (c.curso && c.curso.pago_concepto) || 'Acreditación', importe != null ? APD.moneda(importe) : '—']]),
         APD.datosLista([['Folio fiscal', f.folio_fiscal], ['Solicitud', c.s.folio], ['Referencia de pago', c.s.pago_referencia]])
       ] });
+  }
+
+  function facturaReal(c) {
+    const f = c.fac || {};
+    const hojas = el('div', { class: 'doc-factura-hojas', 'data-factura-hojas': '' }, [el('p', { class: 'texto-gris', texto: 'Cargando la factura…' })]);
+    pintaPdf(c.pdf.blob, hojas);
+    return el('section', { class: 'doc-factura-real', 'aria-labelledby': 'doc-titulo' }, [
+      el('h2', { class: 'titulo-paso', id: 'doc-titulo', texto: 'Factura de la cuota' }),
+      el('p', { class: 'bajada', texto: `Folio fiscal ${f.folio_fiscal || '—'}, a nombre de ${f.nombre_receptor || '—'}.` }),
+      hojas
+    ]);
+  }
+  /* Las hojas del PDF como imágenes (la página no admite <object> ni marcos de blob: por su política de seguridad). pdf.js
+     se carga sólo aquí; si no se puede, queda el botón de descarga y se dice. */
+  let pdfjs = null;
+  function cargaPdfjs() {
+    if (pdfjs) return Promise.resolve(pdfjs);
+    const base = new URL('vendor/pdfjs-dist/', document.baseURI).href;
+    return import(new URL('pdf.min.mjs', base).href).then((m) => { m.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.mjs', base).href; pdfjs = m; return m; });
+  }
+  async function pintaPdf(blob, caja) {
+    const falla = () => caja.replaceChildren(el('p', { class: 'texto-gris', 'data-factura-sin-vista': '', texto: 'No se pudo mostrar la factura aquí. Descárgala con el botón de arriba.' }));
+    try {
+      const m = await cargaPdfjs();
+      const base = new URL('vendor/pdfjs-dist/', document.baseURI).href;
+      const doc = await m.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false, standardFontDataUrl: new URL('standard_fonts/', base).href }).promise;
+      const total = doc.numPages;
+      const imgs = [];
+      for (let i = 1; i <= total; i++) {
+        const pag = await doc.getPage(i);
+        const v = pag.getViewport({ scale: 2 });
+        const lienzo = document.createElement('canvas');
+        lienzo.width = Math.ceil(v.width); lienzo.height = Math.ceil(v.height);
+        await pag.render({ canvasContext: lienzo.getContext('2d'), viewport: v }).promise;
+        const hecha = await new Promise((ok) => lienzo.toBlob(ok, 'image/png'));
+        imgs.push(el('img', { class: 'doc-factura-hoja', src: URL.createObjectURL(hecha), width: String(lienzo.width), height: String(lienzo.height),
+          alt: total > 1 ? `Factura, hoja ${i} de ${total}` : 'Factura' }));
+      }
+      doc.destroy();
+      if (!imgs.length) return falla();
+      caja.replaceChildren(...imgs);
+    } catch (e) { falla(); }
   }
 
   /* 6 · Aviso del grupo y fechas del curso */
@@ -427,13 +474,31 @@
     if (!c.s && !c.a && !c.grupo) return avisa('error', 'No encontramos ese trámite', 'Revisa la dirección o regresa a «Mis trámites».');
     // La persona sólo ve sus propios documentos
     if (!PERSONAL && (!c.persona || c.persona.id !== quien.id)) return avisa('error', 'Ese documento no es tuyo', 'Sólo puedes ver los documentos de tus propios trámites.');
+    return pdfDeFactura(datos, c).then((pdf) => { c.pdf = pdf; return muestra(datos, c); });
+  }).catch(() => {
+    $('[data-cargando]').textContent = 'No se pudo armar el documento. Intenta de nuevo más tarde.';
+  });
+
+  /* El PDF de la factura que cargó Facturación (factura.js lo guarda con requisito factura_pago; en el SIA lo entrega la
+     API). Una factura de gobierno ampara a varias solicitudes y su PDF quedó en la que se cargó: se busca en todas las
+     que ampara. La última carga es la vigente. */
+  function pdfDeFactura(datos, c) {
+    const A = window.APD_ARCHIVOS_PRUEBA;
+    if (!c.fac || !A) return Promise.resolve(null);
+    const folios = datos.solicitud.filter((x) => x.factura_id === c.fac.id).map((x) => x.folio);
+    return Promise.all(folios.map((f) => A.documentos(f))).then((listas) => [].concat(...listas).filter((x) => x.requisito === 'factura_pago' && x.blob)
+      .sort((x, y) => String(y.cargado_en).localeCompare(String(x.cargado_en)))[0] || null)
+      .catch(() => null);
+  }
+
+  function muestra(datos, c) {
     const lista = visibles(c);
     if (!DOC) {
       $('[data-cargando]').hidden = true;
       $('[data-indice-bajada]').textContent = lista.length
         ? `${c.s ? `Solicitud ${c.s.folio}` : c.a ? `Acreditación ${c.a.numero}` : `Grupo ${c.grupo.folio}`}. Abre uno para verlo, imprimirlo o guardarlo como PDF.`
         : 'Este trámite todavía no tiene documentos.';
-      $('[data-indice-lista]').replaceChildren(...lista.map((d) => el('li', {}, [el('a', { class: 'doc-indice-enlace', href: enlace(d) }, [APD.icono('archivo'), document.createTextNode(d.titulo)])])));
+      $('[data-indice-lista]').replaceChildren(...lista.map((d) => el('li', {}, [el('a', { class: 'doc-indice-enlace', href: enlace(d) }, [APD.icono('archivo'), document.createTextNode(tituloDe(d, c))])])));
       $('[data-indice]').hidden = false;
       return;
     }
@@ -451,15 +516,19 @@
       : Promise.resolve(null);
     return conFoto.then((url) => {
       const doc = d.arma(datos, c, url);
-      document.title = `${d.titulo} · Acreditaciones de arbolado urbano`;
+      document.title = `${tituloDe(d, c)} · Acreditaciones de arbolado urbano`;
+      // La factura con su PDF se descarga tal cual (no se imprime la página)
+      if (d.clave === 'factura' && c.pdf) {
+        const href = URL.createObjectURL(c.pdf.blob);
+        $('[data-acciones]').replaceChildren(
+          el('a', { class: 'btn btn-primario', href, download: APD.nombreDeArchivo('FACTURA', c.persona || {}, 'factura.pdf'), 'data-descargar-factura': '' }, [APD.icono('descarga'), document.createTextNode('Descargar la factura (PDF)')]));
+      }
       $('[data-documento]').replaceChildren(doc);
       $('[data-documento]').hidden = false;
       $('[data-acciones]').hidden = false;
       $('[data-cargando]').hidden = true;
     });
-  }).catch(() => {
-    $('[data-cargando]').textContent = 'No se pudo armar el documento. Intenta de nuevo más tarde.';
-  });
+  }
 
   document.addEventListener('click', (e) => { if (e.target.closest('[data-imprimir]')) window.print(); });
   window.APD_DOCUMENTOS = { DOCUMENTOS: DOCUMENTOS.map(({ clave, titulo, de }) => ({ clave, titulo, de })) };
