@@ -3422,7 +3422,7 @@ Liber respondió desde el tablero del proyecto: acepta las recomendaciones de P5
 - Sin cambios de pantalla, correos ni lineamientos.
 - probar-base: 636 de 636 casos.
 
-## 2026-12-21 · Bloque 184 · «¿Quién eres?» sin «Una cuenta por persona» y con la ayuda al principio
+## 2026-12-21 · Bloque 185 · «¿Quién eres?» sin «Una cuenta por persona» y con la ayuda al principio
 
 Liber pidió borrar «Una cuenta por persona» de la pantalla «¿Quién eres?» de «Crea tu cuenta» y que «¿Necesitas ayuda
 para crear tu cuenta?» vaya al principio.
