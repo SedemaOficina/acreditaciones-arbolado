@@ -36,7 +36,27 @@
   /* Reposición de la credencial (P140, sesión de trabajo del 23/10/2026): en qué va, qué te toca y, si se puede, «Pedir la
      reposición de tu credencial». Devuelve { partes, acciones }. */
   const MOTIVO_REPOSICION = { perdida: 'pérdida', robo: 'robo', deterioro: 'deterioro' };
-  function reposicion(datos, a, lugares) {
+  /* El lugar donde la persona tiene que ir (su cita de cotejo documental, su curso o la entrega de su credencial), en el
+     mismo renglón que lo dice: la sede y su dirección, las referencias para llegar y un solo enlace a Google Maps
+     (decisión de Liber del 21/12/2026: «Dónde es» repetía el lugar de la cita y tenía dos botones; sustituye al bloque con
+     el mapa dentro de la página del 23/10/2026, P68). El enlace abre Google Maps en otra pestaña, sólo si la persona lo
+     pulsa: la página ya no carga nada de Google. Sin dirección, el lugar va «por confirmar»; la ubicación sale del
+     parámetro sede_mapa (APD.sede). Devuelve [valor, porConfirmar] para datosLista. */
+  function lugarDato(datos, nombre) {
+    const lugar = APD.sede(datos);
+    if (!lugar.direccion) return [nombre, 'dirección y referencias para llegar.'];
+    const enlace = lugar.mapa ? el('a', { class: 'btn-enlace lugar-mapa', 'data-mapa-abrir': '', href: `https://www.google.com/maps/search/?api=1&query=${lugar.mapa.lat},${lugar.mapa.lng}`, target: '_blank', rel: 'noopener' }, [
+      document.createTextNode('Abrir en Google Maps'),
+      el('span', { class: 'solo-lector', texto: ` ${FormKit.config.mensajes.enlaceNuevaPestana}` }),
+      APD.icono('externo', 'icono icono-sm')]) : null;
+    return [el('span', { class: 'lugar-sede', 'data-lugar-sede': '' }, [
+      el('span', { class: 'lugar-direccion', texto: `${nombre}, ${lugar.direccion}` }),
+      // Con la dirección confirmada (23/10/2026), sólo faltan las referencias mientras sigan «[pendiente]»
+      lugar.referenciasPendientes ? el('span', { class: 'datos-nota', texto: 'Pendiente: referencias para llegar (puerta de acceso y transporte).' }) : null,
+      enlace].filter(Boolean))];
+  }
+
+  function reposicion(datos, a) {
     const partes = [];
     const acciones = [];
     const r = APD.reposicionAbierta(datos, a);
@@ -52,7 +72,6 @@
       }
       if (r.estado === 'acta_aceptada') {
         const monto = r.pago_monto != null ? APD.moneda(r.pago_monto) : null;
-        lugares.add('entrega');
         // Por deterioro no hubo acta: lleva la deteriorada y la entrega al recibir la nueva (art. 15, fracc. I)
         const deterioro = r.motivo === 'deterioro';
         caja.push(el('div', { class: 'ficha-sigue' }, APD.sigueEn({ texto: deterioro ? 'Ya puedes pagar y recoger tu credencial.' : 'Tu acta está aceptada.', pasos: [
@@ -61,6 +80,7 @@
             : `Acude a la oficina del ${APD.sede(datos).nombre} con tu identificación oficial y tu comprobante de pago.`,
           deterioro ? 'Ahí validan tu factura, entregas la deteriorada y recibes la nueva, con el mismo número y la misma vigencia.'
             : 'Ahí validan tu factura y te entregan tu credencial, con el mismo número y la misma vigencia.'] })),
+        datosLista([['Dónde recogerla', ...lugarDato(datos, `Oficina del ${APD.sede(datos).nombre}`)]]),
         el('p', { class: 'pendiente', texto: 'Pendiente: días y horario para recoger la credencial repuesta.' }));
       }
       partes.push(el('div', { class: 'ficha-reposicion' }, caja));
@@ -72,7 +92,7 @@
     return { partes, acciones };
   }
 
-  function fichaAcreditacion(datos, a, op, lugares) {
+  function fichaAcreditacion(datos, a, op) {
     const sit = APD.situacion(datos, a);
     if (sit === 'cancelada') return fichaCancelada(datos, a);
     // «Vencida · puedes renovarla» sólo si aparece «Renovar»; si no, «Vencida» (decisión de Liber del 21/10, C6-05 a)
@@ -90,7 +110,7 @@
         ['Origen', a.origen === 'kobo' ? 'Registro anterior de la Secretaría' : '']
       ])
     ]);
-    const repos = reposicion(datos, a, lugares);
+    const repos = reposicion(datos, a);
     ficha.append(...repos.partes);
     // La credencial y su comprobante de recepción, para imprimir (13/12/2026)
     ficha.append(el('p', { class: 'ficha-documentos' }, [el('a', { class: 'btn-enlace', href: `documento.html?numero=${encodeURIComponent(a.numero)}` }, [APD.icono('archivo'), document.createTextNode('Credencial y comprobante de recepción')])]));
@@ -126,9 +146,7 @@
     return { ins, grupo: datos.grupo.find((g) => g.id === ins.grupo_id) };
   }
 
-  /* lugares: a qué va la persona a la sede según esta ficha (cita, curso, entrega); con alguno, la pantalla lleva el bloque
-     «Dónde es» con el mapa, uno solo aunque haya varias fichas (decisión 2026-10-23, P68) */
-  function fichaSolicitud(datos, s, persona, lugares = new Set()) {
+  function fichaSolicitud(datos, s, persona) {
     const e = APD.ESTADOS[s.estado] || { texto: s.estado, tono: '', sigue: '' };
     let sigue = e.sigue;
     const pares = [['Folio de la solicitud', s.folio], ['Fecha en que enviaste la solicitud', fechaCorta(s.enviada_en, { hora: true })]];
@@ -138,12 +156,9 @@
     const c = (gIns && gIns.grupo && APD.cursoDelGrupo(datos, gIns.grupo)) || APD.curso(datos, s.tipo_acreditacion, s.modalidad);
 
     const lugar = APD.sede(datos);
-    // Dónde: la sede única; mientras no se confirme la dirección, se marca en amarillo
-    const sedeTexto = (nombre) => [lugar.direccion ? `${nombre}, ${lugar.direccion}` : nombre, lugar.direccion ? null : 'dirección y referencias para llegar.'];
     // La cita (fecha, hora y lugar) va al principio de la ficha, antes de los datos de pago (auditoría 2026-10-18, D4)
     const cita = s.estado === 'validada_en_linea' && s.cita_en
-      ? el('div', { class: 'ficha-cita' }, [datosLista([['Cita de cotejo documental', fechaLarga(s.cita_en, { hora: true })], ['Lugar de la cita', ...sedeTexto(lugar.nombre)]])]) : null;
-    if (cita) lugares.add('cita');
+      ? el('div', { class: 'ficha-cita' }, [datosLista([['Cita de cotejo documental', fechaLarga(s.cita_en, { hora: true })], ['Lugar de la cita', ...lugarDato(datos, lugar.nombre)]])]) : null;
     const acudeEl = s.cita_en ? `el ${fechaLarga(s.cita_en, { hora: true })}` : '';
     if (s.estado === 'validada_en_linea' && s.cita_en && !s.cotejo_pausa) {
       sigue = { pasos: ['Lleva los originales de tus documentos, sin copias.', 'Paga los derechos e imprime tu comprobante de pago.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
@@ -209,11 +224,10 @@
         // Primero cuándo y dónde; después en qué día va (o cuándo termina) y el examen
         cursoCaja = el('div', { class: 'ficha-cita' }, [datosLista([
           [empezo ? 'Tu curso empezó el' : 'Preséntate el', larga(g.grupo.fecha_inicio, g.grupo.hora_entrada), sinHora],
-          ['Lugar del curso', ...sedeTexto(g.grupo.sede)],
+          ['Lugar del curso', ...lugarDato(datos, g.grupo.sede)],
           ['Horario', g.grupo.hora_entrada ? `De ${APD.hhmm(g.grupo.hora_entrada)} a ${salida}, todos los días del curso` : `Hasta las ${salida}`],
           empezo && c && dia <= c.dias_duracion ? ['Hoy es el día', `${dia} de ${c.dias_duracion}${dia === c.dias_duracion && final !== 'Examen' ? ` · ${final.toLowerCase()}` : ''}`] : ['El curso termina el', ultimo && larga(ultimo)],
           [final === 'Examen' ? 'Examen' : `Día ${c.dias_duracion}: ${final.toLowerCase()}`, examen]])]);
-        lugares.add('curso');
         // Confirmado: el grupo por su nombre (curso y fechas) con el folio en chico (propuesta D, 2026-10-18). Por confirmar,
         // sólo el folio: la fecha propuesta todavía no es segura
         pares.push(['Grupo', APD.grupoTitulo(g.grupo, datos)]);
@@ -367,8 +381,7 @@
         else {
           const entrega = (datos.parametro.find((x) => x.clave === 'entrega_lugar') || {}).valor || '';
           sigue = { texto: `Tu acreditación se emitió el ${fechaCorta(a.emitida_en)}; tu credencial te espera.`, pasos: ['Recógela en persona, con tu identificación oficial.', 'Ahí te toman la fotografía que lleva tu credencial.', 'Al recibirla, firmas el comprobante de recepción.'] };
-          pares.push(['Dónde recogerla', ...sedeTexto(`Oficina del ${lugar.nombre}`)]); // decisión 2026-10-18
-          lugares.add('entrega');
+          pares.push(['Dónde recogerla', ...lugarDato(datos, `Oficina del ${lugar.nombre}`)]); // decisión 2026-10-18
           extra.push(APD.limpia(entrega) ? el('p', { texto: APD.limpia(entrega) }) : el('p', { class: 'pendiente', texto: 'Pendiente: días y horario de entrega.' }));
         }
       }
@@ -378,7 +391,7 @@
     // El día de la Ciudad de México, no los 10 primeros caracteres del texto: con una hora en UTC («…T01:30:00Z») esos
     // son el día siguiente (auditoría 2026-10-19, B8-02). APD.diaDe también acepta una fecha sola (AAAA-MM-DD).
     const delDia = APD.diaDe(s.estado_desde) === APD.hoy(datos);
-    if (s.estado === 'aprobada') lugares.add('entrega');
+    if (s.estado === 'aprobada') pares.push(['Dónde recogerla', ...lugarDato(datos, `Oficina del ${lugar.nombre}`)]);
     if (s.estado === 'aprobada') sigue = { texto: 'Aprobaste el examen.', pasos: [delDia ? 'Recoge tu credencial hoy mismo, en la oficina del Vivero, antes de irte.' : 'Recoge tu credencial en la oficina del Vivero.', 'Ahí te toman la fotografía que lleva tu credencial.', 'Al recibirla, firmas el comprobante de recepción.'] };
     if (s.estado === 'no_acreditada') sigue = 'No alcanzaste la calificación mínima. Para obtener la acreditación haces un trámite nuevo, con su pago.';
     if (s.estado === 'sin_derecho_examen') sigue = 'No alcanzaste la asistencia mínima. Para obtener la acreditación haces un trámite nuevo, con su pago.';
@@ -435,48 +448,6 @@
     ]);
   }
 
-  /* «Dónde es» (decisión de Liber del 23/10/2026, P68): la sede, su dirección y un mapa de Google dentro de la página,
-     una sola vez aunque haya cita y curso a la vez, cuando la persona tiene que ir: su cita de cotejo, su curso o la
-     entrega de su credencial. Sin nada de eso, el bloque no aparece y el mapa no se carga. El mapa es un marco de Google
-     sin clave, que se pide sólo al pulsar «Ver el mapa» (decisión del 12/12/2026) y sin decirle a Google de qué página viene
-     (referrerpolicy="no-referrer"); la política de contenido de esta página permite ese marco y nada más de Google
-     (frame-src, herramientas/construir-sitio.mjs). Google recibe los datos de conexión de quien lo carga: se dice junto al
-     mapa y va en el aviso de privacidad (P31). La ubicación sale del parámetro sede_mapa (APD.sede). */
-  const A_QUE = { cita: 'tu cita de cotejo documental', curso: 'tu curso', entrega: 'la entrega de tu credencial' };
-  function dondeEs(datos, lugares) {
-    const lugar = APD.sede(datos);
-    const a = ['cita', 'curso', 'entrega'].filter((k) => lugares.has(k)).map((k) => A_QUE[k]);
-    const frase = comoLista(a);
-    const hijos = [
-      el('p', { class: 'ficha-sigue', texto: `${frase.charAt(0).toLocaleUpperCase('es-MX')}${frase.slice(1)} ${a.length > 1 ? 'son' : 'es'} en el ${lugar.nombre}${lugar.direccion ? `, ${lugar.direccion}` : ''}.` }),
-      // Sin dirección, falta todo; con la dirección confirmada (23/10/2026), sólo las referencias si siguen «[pendiente]»
-      lugar.direccion ? (!lugar.referenciasPendientes ? null : el('p', { class: 'pendiente', texto: 'Pendiente: referencias para llegar (puerta de acceso y transporte).' }))
-        : el('p', { class: 'pendiente', texto: 'Pendiente: dirección y referencias para llegar.' })
-    ];
-    if (lugar.mapa) {
-      const { lat, lng } = lugar.mapa;
-      // El marco de Google se pide sólo cuando la persona pulsa «Ver el mapa» (decisión de Liber del 12/12/2026, B7-01):
-      // antes se cargaba al acercarse y Google recibía los datos de conexión de todos los que abrían la página
-      const ver = el('button', { type: 'button', class: 'btn btn-secundario', 'data-mapa-ver': '' }, [document.createTextNode('Ver el mapa')]);
-      ver.addEventListener('click', () => {
-        const marco = el('iframe', { class: 'mapa-sede', 'data-mapa': '', title: `Mapa de la ubicación del ${lugar.nombre}`, referrerpolicy: 'no-referrer',
-          tabindex: '-1', src: `https://maps.google.com/maps?q=${lat},${lng}&z=16&hl=es&output=embed` });
-        ver.closest('p').replaceWith(marco);
-        marco.focus();
-      });
-      hijos.push(
-        el('p', { class: 'texto-gris', texto: 'El mapa lo muestra Google: si lo abres, Google recibe los datos de tu conexión.' }),
-        el('p', { class: 'ficha-sigue' }, [ver]),
-        el('p', { class: 'ficha-sigue' }, [
-          el('a', { class: 'btn-enlace', 'data-mapa-abrir': '', href: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, target: '_blank', rel: 'noopener' }, [
-            document.createTextNode('Abrir en Google Maps'),
-            el('span', { class: 'solo-lector', texto: ` ${FormKit.config.mensajes.enlaceNuevaPestana}` }),
-            APD.icono('externo', 'icono icono-sm')])
-        ]));
-    }
-    return el('div', { class: 'ficha' }, hijos);
-  }
-
   /* En curso: las que todavía avanzan, y la acreditada cuya credencial no se ha recogido (aún hay un paso). Anteriores: las
      terminadas (cerradas, rechazadas, no acreditadas o con la credencial ya entregada). */
   function separaSolicitudes(datos, persona) {
@@ -492,7 +463,7 @@
       const op = APD.opciones(datos, persona, []);
       return APD.acreditacionesDe(datos, persona).slice()
         .sort((x, y) => Number(porRenovar(datos, y, op)) - Number(porRenovar(datos, x, op)))
-        .map((a) => fichaAcreditacion(datos, a, op, new Set()));
+        .map((a) => fichaAcreditacion(datos, a, op));
     },
     solicitudes: (datos, persona) => {
       const { enCurso, anteriores } = separaSolicitudes(datos, persona);
@@ -578,10 +549,8 @@
     const op = APD.opciones(datos, persona, []);
 
     const acs = APD.acreditacionesDe(datos, persona);
-    // La reposición con el acta aceptada también lleva a la sede (P140): «Dónde es» la cuenta
-    const lugares = new Set();
     document.querySelector('[data-acreditaciones]').replaceChildren(...(acs.length
-      ? acs.slice().sort((x, y) => Number(porRenovar(datos, y, op)) - Number(porRenovar(datos, x, op))).map((a) => fichaAcreditacion(datos, a, op, lugares))
+      ? acs.slice().sort((x, y) => Number(porRenovar(datos, y, op)) - Number(porRenovar(datos, x, op))).map((a) => fichaAcreditacion(datos, a, op))
       : [el('p', { class: 'vacio', texto: 'Todavía no tienes acreditaciones.' })]));
     // Antes de empezar (sesión de trabajo del 23/10/2026): la de dictaminador pide la de poda durante al menos dos años
     // consecutivos; quien todavía no los tiene sabe desde cuándo podrá pedirla
@@ -595,12 +564,8 @@
     const puedeNueva = ['poda', 'dictaminador'].some((t) => op[t].disponible && op[t].modalidad === 'nueva');
     // Un solo texto para «sin solicitudes en curso», con la guía de cómo empezar si se puede (D14)
     document.querySelector('[data-solicitudes]').replaceChildren(...(enCurso.length
-      ? enCurso.map((s) => fichaSolicitud(datos, s, persona, lugares))
+      ? enCurso.map((s) => fichaSolicitud(datos, s, persona))
       : [el('p', { class: 'vacio', texto: `No tienes solicitudes en curso.${puedeNueva ? '' : op.poda.clave === 'menor_de_edad' ? ` ${op.poda.motivo}` : ''}` })]));
-    // Un solo «Dónde es» por pantalla, después de las solicitudes en curso (P68)
-    const donde = document.querySelector('[data-mapa-sede]');
-    donde.hidden = !lugares.size;
-    if (lugares.size) donde.querySelector('[data-donde]').replaceChildren(dondeEs(datos, lugares));
     document.querySelector('[data-anteriores-seccion]').hidden = !anteriores.length;
     document.querySelector('[data-anteriores]').replaceChildren(...anteriores.map((s) => fichaSolicitud(datos, s, persona)));
 

@@ -4487,17 +4487,11 @@ async function politicaContenido(navegador) {
   // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026); 29 con «Facturación» y «Cargar la factura»
   // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026); 32 con «Ayuda» (ayuda.html, 16/12/2026)
   comprueba(paginas.length === 32 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
-  /* Excepción documentada (decisión del 23/10/2026, P68): la página con el mapa de Google de la sede (data-mapa-sede; sólo
-     «Mis trámites») agrega frame-src con los dos dominios del mapa y nada más; las demás, la política estricta sin cambio */
-  const conMapa = paginas.filter((p) => /\sdata-mapa-sede[\s>]/.test(readFileSync(join(raiz, 'sitio', p), 'utf8')));
-  const FRAME_MAPA = '; frame-src https://www.google.com https://maps.google.com';
-  const politicaDe = (p) => readFileSync(join(raiz, 'sitio', p), 'utf8').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
-  for (const p of conMapa) politicas.delete(politicaDe(p));
+  /* Sin excepción desde el 21/12/2026: «Mis trámites» ya no lleva el mapa de Google dentro de la página (sólo el enlace a
+     Google Maps junto al lugar), así que ninguna página permite marcos (frame-src) */
   const csp = [...politicas][0] || '';
   comprueba(politicas.size === 1 && /script-src 'self';/.test(csp) && /style-src 'self';/.test(csp) && /object-src 'none'/.test(csp) && /base-uri 'none'/.test(csp) && !/unsafe/.test(csp) && !/frame-src/.test(csp),
-    t(`una sola política, estricta, en las ${paginas.length - conMapa.length} páginas sin mapa: «${csp}»`));
-  comprueba(conMapa.join() === 'tramites.html' && conMapa.every((p) => politicaDe(p) === csp + FRAME_MAPA),
-    t(`excepción del mapa (P68) sólo en ${conMapa.join(', ') || 'ninguna'}: la misma política más «${FRAME_MAPA.slice(2)}», sin scripts ni estilos de Google`));
+    t(`una sola política, estricta y sin marcos, en las ${paginas.length} páginas: «${csp}»`));
   const c = await navegador.newContext({ timezoneId: ZONA, viewport: { width: 390, height: 844 } });
   await c.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI || ''}`.trim())); });
   const pg = await c.newPage();
@@ -4524,15 +4518,12 @@ async function politicaContenido(navegador) {
   await sigPaso(pg);
   await cargaFoto(pg);
   await revisa('cuenta con la fotografía cargada');
-  // «Mis trámites» con el mapa (una persona con cita): el marco de Google se carga (aquí, la página mínima de
-  // herramientas/sin-google.mjs) sin violación; en una página sin la excepción, el mismo marco se bloquea (frame-src)
+  // «Mis trámites» con cita (sólo el enlace a Google Maps, 21/12/2026): sin violación; un marco de Google se bloquea (frame-src)
   const conCitaId = conCita.solicitante_id;
   await pg.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), conCitaId);
   await pg.goto(BASE + 'tramites.html');
-  await pg.click('[data-mapa-ver]');
-  await pg.locator('[data-mapa]').scrollIntoViewIfNeeded();
-  await (await (await pg.$('[data-mapa]')).contentFrame()).waitForSelector('[data-mapa-prueba]');
-  await revisa('tramites con el mapa de Google cargado');
+  await pg.waitForSelector('[data-lugar-sede]');
+  await revisa('tramites con el lugar de la cita');
   await pg.goto(BASE + 'index.html');
   await pg.evaluate(() => { const f = document.createElement('iframe'); f.src = 'https://maps.google.com/maps?q=0,0&output=embed'; document.body.append(f); });
   await pg.waitForFunction(() => (window.__csp || []).length > 0, null, { timeout: 5000 }).catch(() => {});
@@ -4541,13 +4532,12 @@ async function politicaContenido(navegador) {
   await c.close();
 }
 
-/* ── Mapa de la sede (decisión de Liber del 23/10/2026, P68; SOLO=mapa) ──
-   «Mis trámites» muestra un mapa de Google del Vivero Nezahualcóyotl cuando la persona tiene que ir: su cita de cotejo,
-   su curso o la entrega de su credencial. Un solo mapa por pantalla, aunque haya cita y curso a la vez; sin nada de eso,
-   no hay mapa. El marco lleva título, se pide sólo al pulsar «Ver el mapa» (12/12/2026) y sin referente; el enlace «Abrir en Google Maps» va a
-   las coordenadas del parámetro sede_mapa y dice que se abre en otra pestaña; junto al mapa se dice que lo muestra
-   Google. Sin desborde a 320 y 390 px, axe sin violaciones y la política de contenido permite el marco (la página mínima
-   de herramientas/sin-google.mjs llega a cargarse) sin otra violación. */
+/* ── Lugar de la sede (decisión de Liber del 21/12/2026, sustituye el bloque «Dónde es» del 23/10/2026, P68; SOLO=mapa) ──
+   «Mis trámites» dice dónde ir en el mismo renglón que lo pide: «Lugar de la cita», «Lugar del curso» y «Dónde recogerla»
+   llevan la sede con su dirección, las referencias que falten y un solo enlace «Abrir en Google Maps» a las coordenadas del
+   parámetro sede_mapa, que dice que se abre en otra pestaña. Ya no hay bloque «Dónde es», ni mapa dentro de la página, ni
+   botón «Ver el mapa»: la página no pide nada a Google. Sin dirección, el lugar va «por confirmar» y sin enlace. Sin
+   desborde a 320, 390 y 1280 px y axe sin violaciones. */
 async function mapaSede(navegador) {
   const t = (m) => `[mapa] ${m}`;
   const param = (datos.parametro.find((x) => x.clave === 'sede_mapa') || {}).valor || '';
@@ -4555,6 +4545,7 @@ async function mapaSede(navegador) {
   const nombre = (datos.parametro.find((x) => x.clave === 'sede') || {}).valor;
   // La dirección confirmada por Liber el 23/10/2026, sin la marca de las referencias, que siguen pendientes
   const direccion = 'Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco';
+  const PENDIENTE = 'Pendiente: referencias para llegar (puerta de acceso y transporte).';
   // A qué va a la sede cada solicitud, calculado aquí desde los datos (no desde la pantalla)
   const entregada = (s) => (datos.acreditacion.find((a) => a.solicitud_id === s.id) || {}).entregada_en;
   const aQueVa = (s) => {
@@ -4569,12 +4560,12 @@ async function mapaSede(navegador) {
     return null;
   };
   // También va a la entrega quien tiene la reposición de su credencial con el acta aceptada (P140, sesión del 23/10/2026)
-  const reponeEnSede = (p, d) => (d.reposicion || []).some((r) => r.estado === 'acta_aceptada' && d.acreditacion.some((a) => a.id === r.acreditacion_id && a.solicitante_id === p.id));
-  const lugaresDe = (p, d = datos) => new Set(d.solicitud.filter((s) => s.solicitante_id === p.id).map(aQueVa).concat(reponeEnSede(p, d) ? ['entrega'] : []).filter(Boolean));
-  // Todas las cuentas activas tienen «Mis trámites» (sin registro asistido, decisión del 26/10/2026)
+  const repone = (p, d) => (d.reposicion || []).filter((r) => r.estado === 'acta_aceptada' && d.acreditacion.some((a) => a.id === r.acreditacion_id && a.solicitante_id === p.id)).length;
+  const lugaresDe = (p, d = datos) => d.solicitud.filter((s) => s.solicitante_id === p.id).map(aQueVa).filter(Boolean).concat(Array(repone(p, d)).fill('entrega'));
   const activas = datos.solicitante.filter((p) => p.estado === 'activa');
-  const conLugar = (k) => activas.find((p) => { const l = lugaresDe(p); return l.size === 1 && l.has(k); });
-  const sinLugar = activas.find((p) => !lugaresDe(p).size && datos.solicitud.some((s) => s.solicitante_id === p.id));
+  const conLugar = (k) => activas.find((p) => { const l = lugaresDe(p); return l.length === 1 && l[0] === k; });
+  const sinLugar = activas.find((p) => !lugaresDe(p).length && datos.solicitud.some((s) => s.solicitante_id === p.id));
+  const RENGLON = { cita: 'Lugar de la cita', curso: 'Lugar del curso', entrega: 'Dónde recogerla' };
 
   const nuevo = async (ancho, alto, { sesion, datosDe } = {}) => {
     const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, reducedMotion: 'reduce' });
@@ -4586,30 +4577,35 @@ async function mapaSede(navegador) {
     const aGoogle = [];
     page.on('pageerror', (e) => errores.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error' || /Content Security Policy|Refused to/i.test(m.text())) errores.push(m.text().slice(0, 160)); });
-    page.on('request', (q) => { if (/^https:\/\/(?:www|maps)\.google\.com\//.test(q.url())) aGoogle.push(q.url()); });
+    page.on('request', (q) => { if (/^https:\/\/(?:[a-z]+\.)?google\.com\//.test(q.url())) aGoogle.push(q.url()); });
     return { c, page, errores, aGoogle };
   };
   const abre = async (page) => {
     await page.goto(BASE + 'tramites.html');
     await page.waitForFunction(() => { const n = document.querySelector('[data-cargando]'); return n && !/Cargando/.test(n.textContent); });
   };
-  const lee = (page) => page.evaluate(() => {
-    const sec = document.querySelector('[data-mapa-sede]');
-    const f = document.querySelector('iframe');
-    const a = document.querySelector('[data-mapa-abrir]');
-    const ficha = f && f.closest('.ficha');
-    return { marcos: document.querySelectorAll('iframe').length + document.querySelectorAll('[data-mapa-ver]').length, ver: document.querySelectorAll('[data-mapa-ver]').length, bloques: document.querySelectorAll('[data-mapa-sede]').length, visible: Boolean(sec && !sec.hidden && sec.checkVisibility()),
-      frase: ((sec && sec.querySelector('.ficha-sigue')) || {}).textContent || '', pendientes: sec ? [...sec.querySelectorAll('.pendiente')].map((p) => p.textContent) : [],
-      marco: f && { title: f.getAttribute('title'), loading: f.getAttribute('loading'), ref: f.getAttribute('referrerpolicy'), src: f.getAttribute('src'),
-        ancho: f.getBoundingClientRect().width, anchoFicha: ficha ? ficha.clientWidth : 0, alto: f.getBoundingClientRect().height },
-      enlace: a && { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), texto: a.textContent.replace(/\s+/g, ' ').trim() },
-      aviso: sec ? [...sec.querySelectorAll('p')].map((p) => p.textContent).find((x) => /Google/.test(x) && !/Abrir/.test(x)) || '' : '',
-      csp: (document.querySelector('meta[http-equiv="Content-Security-Policy"]') || {}).content || '', violaciones: window.__csp || [] };
-  });
+  const lee = (page) => page.evaluate(() => ({
+    lugares: [...document.querySelectorAll('[data-lugar-sede]')].map((l) => {
+      const a = l.querySelector('[data-mapa-abrir]');
+      const r = l.getBoundingClientRect();
+      const ficha = l.closest('.ficha');
+      return { renglon: l.closest('.datos-par').querySelector('dt').textContent, direccion: l.querySelector('.lugar-direccion').textContent,
+        pendiente: (l.querySelector('.datos-nota') || {}).textContent || '', alto: a ? a.getBoundingClientRect().height : 0,
+        cabe: ficha ? r.right <= ficha.getBoundingClientRect().right + 0.5 : false,
+        enlace: a && { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), texto: a.textContent.replace(/\s+/g, ' ').trim() } };
+    }),
+    viejo: document.querySelectorAll('iframe, [data-mapa-ver], [data-mapa-sede], #t-donde').length,
+    porConfirmar: [...document.querySelectorAll('.datos-por-confirmar')].map((d) => `${d.closest('.datos-par').querySelector('dt').textContent}: ${d.textContent}`),
+    csp: (document.querySelector('meta[http-equiv="Content-Security-Policy"]') || {}).content || '', violaciones: window.__csp || [] }));
+  const enlaceBueno = (e) => {
+    const destino = e && e.href ? new URL(e.href) : null;
+    return Boolean(destino && destino.origin === 'https://www.google.com' && destino.pathname === '/maps/search/' && destino.searchParams.get('query') === `${lat},${lng}`
+      && destino.searchParams.get('api') === '1' && e.target === '_blank' && /noopener/.test(e.rel || '') && e.texto === 'Abrir en Google Maps (se abre en otra pestaña)');
+  };
 
-  // 1. Todas las personas con cuenta, en teléfono: mapa (uno solo) si y sólo si tiene cita, curso o entrega
+  // 1. Todas las personas con cuenta, en teléfono: un lugar con su enlace por cada cita, curso o entrega, y nada más
   {
-    const { c, page, errores } = await nuevo(390, 844);
+    const { c, page, errores, aGoogle } = await nuevo(390, 844);
     await page.goto(BASE + 'index.html');
     const malas = [];
     const cuenta = { con: 0, sin: 0 };
@@ -4617,52 +4613,36 @@ async function mapaSede(navegador) {
       await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), p.id);
       await abre(page);
       const r = await lee(page);
-      const debe = lugaresDe(p).size > 0;
+      const debe = lugaresDe(p).map((k) => RENGLON[k]).sort().join();
       cuenta[debe ? 'con' : 'sin']++;
-      if (debe ? !(r.marcos === 1 && r.visible) : (r.marcos || r.visible)) malas.push(`${p.curp} (${[...lugaresDe(p)].join(', ') || 'nada'}: ${r.marcos} marcos)`);
+      if (r.viejo || r.lugares.map((l) => l.renglon).sort().join() !== debe || !r.lugares.every((l) => enlaceBueno(l.enlace))) malas.push(`${p.curp} (${debe || 'nada'}: ${r.lugares.map((l) => l.renglon).join(', ') || 'sin lugar'})`);
     }
-    comprueba(!malas.length && cuenta.con >= 3 && cuenta.sin >= 3 && !errores.length,
-      t(`las ${activas.length} personas con cuenta: mapa sólo con cita, curso o entrega (${cuenta.con} con mapa, ${cuenta.sin} sin)${malas.length ? '; mal: ' + malas.slice(0, 4).join(', ') : ''}${errores.length ? '; consola: ' + errores.slice(0, 2).join(' | ') : ''}`));
+    comprueba(!malas.length && cuenta.con >= 3 && cuenta.sin >= 3 && !aGoogle.length && !errores.length,
+      t(`las ${activas.length} personas con cuenta: el lugar con Google Maps sólo con cita, curso o entrega, sin «Dónde es» ni mapa en la página (${cuenta.con} con lugar, ${cuenta.sin} sin)${malas.length ? '; mal: ' + malas.slice(0, 4).join(', ') : ''}${errores.length ? '; consola: ' + errores.slice(0, 2).join(' | ') : ''}`));
     await c.close();
   }
 
-  // 2. Cita, curso y entrega, en teléfono y en escritorio: el marco, el enlace, el aviso de Google y la política
-  const casos = [['cita', conLugar('cita'), 'Tu cita de cotejo documental es'], ['curso', conLugar('curso'), 'Tu curso es'], ['entrega', conLugar('entrega'), 'La entrega de tu credencial es']];
-  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
-    for (const [k, p, frase] of casos) {
+  // 2. Cita, curso y entrega, en teléfono y en escritorio: dirección, referencias pendientes, un enlace y nada de Google
+  for (const [ancho, alto] of [[320, 700], [390, 844], [1280, 900]]) {
+    for (const k of ['cita', 'curso', 'entrega']) {
+      const p = conLugar(k);
       if (!p) { mal(t(`no hay en los datos una persona sólo con ${k}`)); continue; }
       const { c, page, errores, aGoogle } = await nuevo(ancho, alto, { sesion: p.id });
       await abre(page);
-      // B7-01 (decisión del 12/12/2026): hasta pulsar «Ver el mapa» no hay marco ni petición a Google
-      const antes = await lee(page);
-      comprueba(antes.ver === 1 && !(antes.marco) && aGoogle.length === 0, t(`${k} a ${ancho} px: antes de «Ver el mapa», ni marco ni petición a Google (B7-01)`));
-      await page.click('[data-mapa-ver]');
-      await page.locator('[data-mapa]').scrollIntoViewIfNeeded();
-      comprueba(await page.evaluate(() => document.activeElement && document.activeElement.matches('[data-mapa]')), t(`${k} a ${ancho} px: al pulsar «Ver el mapa», el foco pasa al mapa`));
-      const marco = await (await page.$('[data-mapa]')).contentFrame();
-      await marco.waitForSelector('[data-mapa-prueba]');
       const r = await lee(page);
-      const m = r.marco || {};
-      const e = r.enlace || {};
-      comprueba(r.marcos === 1 && r.bloques === 1 && r.frase === `${frase} en el ${nombre}, ${direccion}.` && r.pendientes.join() === 'Pendiente: referencias para llegar (puerta de acceso y transporte).'
-        && m.title === `Mapa de la ubicación del ${nombre}` && m.loading === null && m.ref === 'no-referrer'
-        && m.src === `https://maps.google.com/maps?q=${lat},${lng}&z=16&hl=es&output=embed` && m.alto >= 200,
-        t(`${k} a ${ancho} px: un solo mapa, «${r.frase}» (${r.pendientes.join(' ')}), marco con título y sin referente, a ${param}`));
-      const destino = e.href ? new URL(e.href) : null;
-      comprueba(destino && destino.origin === 'https://www.google.com' && destino.searchParams.get('query') === `${lat},${lng}` && destino.searchParams.get('api') === '1'
-        && e.target === '_blank' && /noopener/.test(e.rel || '') && e.texto === 'Abrir en Google Maps (se abre en otra pestaña)' && /^El mapa lo muestra Google/.test(r.aviso),
-        t(`${k} a ${ancho} px: «${e.texto}» lleva a las coordenadas del parámetro y junto al mapa dice «${r.aviso}»`));
-      comprueba(/frame-src https:\/\/www\.google\.com https:\/\/maps\.google\.com$/.test(r.csp) && aGoogle.length >= 1 && aGoogle.every((u) => u.startsWith('https://maps.google.com/maps?'))
-        && !r.violaciones.length && !errores.length,
-        t(`${k} a ${ancho} px: la política permite el marco (cargó ${aGoogle.length} vez), sin violaciones ni errores${r.violaciones.length || errores.length ? ': ' + [...r.violaciones, ...errores].slice(0, 3).join(' | ') : ''}`));
-      comprueba(m.ancho <= m.anchoFicha + 0.5, t(`${k} a ${ancho} px: el mapa no pasa del ancho de su tarjeta (${Math.round(m.ancho)} de ${m.anchoFicha} px)`));
+      const l = r.lugares[0] || {};
+      const esperado = k === 'entrega' ? `Oficina del ${nombre}, ${direccion}` : `${nombre}, ${direccion}`;
+      comprueba(r.lugares.length === 1 && l.renglon === RENGLON[k] && l.direccion === esperado && l.pendiente === PENDIENTE && enlaceBueno(l.enlace) && l.alto >= 44 && l.cabe && !r.viejo,
+        t(`${k} a ${ancho} px: «${l.renglon}: ${l.direccion}», «${l.pendiente}» y «${l.enlace && l.enlace.texto}» (${Math.round(l.alto)} px) a ${param}`));
+      comprueba(!/frame-src/.test(r.csp) && !aGoogle.length && !r.violaciones.length && !errores.length,
+        t(`${k} a ${ancho} px: la página no pide nada a Google y su política no permite marcos${r.violaciones.length || errores.length ? ': ' + [...r.violaciones, ...errores].slice(0, 3).join(' | ') : ''}`));
       await sinDesborde(page, t(`${k} a ${ancho} px`));
-      if (k === 'cita') await captura(page, `mapa-cita-${ancho}`);
+      if (k === 'cita' && ancho !== 320) await captura(page, `lugar-cita-${ancho}`);
       await c.close();
     }
   }
 
-  // 3. Cita y curso a la vez (dos solicitudes de la misma persona): un solo mapa, después de las dos tarjetas
+  // 3. Cita y curso a la vez (dos solicitudes de la misma persona): cada tarjeta con su lugar y su enlace
   {
     const pCurso = conLugar('curso');
     const sCita = datos.solicitud.find((s) => aQueVa(s) === 'cita' && s.solicitante_id !== pCurso.id);
@@ -4670,39 +4650,35 @@ async function mapaSede(navegador) {
     for (const ancho of [320, 390, 1280]) {
       const { c, page, errores } = await nuevo(ancho, 900, { sesion: pCurso.id, datosDe });
       await abre(page);
-      await page.click('[data-mapa-ver]');
       const r = await lee(page);
-      const despues = await page.evaluate(() => Boolean(document.querySelector('[data-solicitudes]').compareDocumentPosition(document.querySelector('[data-mapa-sede]')) & Node.DOCUMENT_POSITION_FOLLOWING));
       const fichas = await page.$$eval('[data-solicitudes] > .ficha', (l) => l.length);
-      comprueba(fichas === 2 && r.marcos === 1 && r.bloques === 1 && r.visible && despues && r.frase === `Tu cita de cotejo documental y tu curso son en el ${nombre}, ${direccion}.` && !errores.length,
-        t(`cita y curso a la vez a ${ancho} px: ${fichas} tarjetas y ${r.marcos} mapa, después de ellas: «${r.frase}»`));
-      comprueba(r.marco && r.marco.ancho <= r.marco.anchoFicha + 0.5, t(`cita y curso a ${ancho} px: el mapa cabe en su tarjeta (${r.marco && Math.round(r.marco.ancho)} px)`));
+      comprueba(fichas === 2 && r.lugares.map((l) => l.renglon).sort().join() === 'Lugar de la cita,Lugar del curso' && r.lugares.every((l) => enlaceBueno(l.enlace)) && !r.viejo && !errores.length,
+        t(`cita y curso a la vez a ${ancho} px: ${fichas} tarjetas, cada una con su lugar y su enlace a Google Maps`));
       await sinDesborde(page, t(`cita y curso a ${ancho} px`));
       await c.close();
     }
   }
 
-  // 4. Sin cita, curso ni entrega no hay bloque ni petición a Google; con sede_mapa vacío, la dirección sin mapa ni enlace
+  // 4. Sin cita, curso ni entrega no hay lugar ni enlace; con sede_mapa y sede_direccion vacíos, el lugar por confirmar sin enlace
   {
     const { c, page, errores, aGoogle } = await nuevo(390, 844, { sesion: sinLugar.id });
     await abre(page);
     const r = await lee(page);
-    comprueba(!r.marcos && !r.visible && !aGoogle.length && !errores.length, t(`sin cita, curso ni entrega (${sinLugar.curp}): sin «Dónde es», sin mapa y sin pedir nada a Google`));
+    comprueba(!r.lugares.length && !r.viejo && !aGoogle.length && !errores.length, t(`sin cita, curso ni entrega (${sinLugar.curp}): sin lugar, sin enlace y sin pedir nada a Google`));
     await c.close();
   }
   {
-    // Sin ubicación ni dirección (los dos parámetros vacíos o «[pendiente]»): la sede y lo que falta, sin mapa
     const datosDe = (d) => { d.parametro.find((x) => x.clave === 'sede_mapa').valor = ''; d.parametro.find((x) => x.clave === 'sede_direccion').valor = '[pendiente] Dirección.'; return d; };
-    const { c, page, errores, aGoogle } = await nuevo(390, 844, { sesion: conLugar('cita').id, datosDe });
+    const { c, page, errores } = await nuevo(390, 844, { sesion: conLugar('cita').id, datosDe });
     await abre(page);
     const r = await lee(page);
-    comprueba(r.visible && !r.marcos && !r.enlace && !r.aviso && !aGoogle.length && r.frase === `Tu cita de cotejo documental es en el ${nombre}.`
-      && r.pendientes.join() === 'Pendiente: dirección y referencias para llegar.' && !errores.length,
-      t(`con sede_mapa y sede_direccion vacíos: «Dónde es» con «${r.frase}» y «${r.pendientes.join(' ')}», sin mapa, sin enlace y sin pedir nada a Google`));
+    const linea = r.porConfirmar.find((x) => x.startsWith('Lugar de la cita')) || '';
+    comprueba(!r.lugares.length && !r.viejo && linea === `Lugar de la cita: ${nombre}Por confirmar: dirección y referencias para llegar.` && !errores.length,
+      t(`con sede_mapa y sede_direccion vacíos: «${linea}», sin enlace`));
     await c.close();
   }
 
-  // 5. axe sobre «Mis trámites» con el mapa (cita y curso a la vez), en teléfono y en escritorio
+  // 5. axe sobre «Mis trámites» con cita y curso a la vez, en teléfono y en escritorio
   if (process.env.AXE) {
     const axe = readFileSync(process.env.AXE, 'utf8');
     const pCurso = conLugar('curso');
@@ -4711,13 +4687,10 @@ async function mapaSede(navegador) {
     for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
       const { c, page } = await nuevo(ancho, alto, { sesion: pCurso.id, datosDe });
       await abre(page);
-      await page.click('[data-mapa-ver]');
-      await page.locator('[data-mapa]').scrollIntoViewIfNeeded();
-      await (await (await page.$('[data-mapa]')).contentFrame()).waitForSelector('[data-mapa-prueba]');
       await page.evaluate(axe);
       const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }))
         .violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((n) => n.html.slice(0, 160)).join(' || ')}`));
-      comprueba(!v.length, t(`axe a ${ancho} px con el mapa: sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
+      comprueba(!v.length, t(`axe a ${ancho} px con cita y curso: sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
       await c.close();
     }
   } else console.log('OMITIDO  [mapa] axe: falta AXE=<ruta a axe.min.js del estándar>');
@@ -7559,7 +7532,7 @@ async function reposicionCredencial(navegador) {
         comprueba(await f.locator(`.${clase}`, { hasText: etiqueta }).count() === 1 && texto.test(await f.textContent()) && !errores.length,
           t(`${donde}: «${etiqueta}» en la ficha de ${a.numero}`));
         if (e === 'con_observaciones') comprueba(await f.locator('a.btn-primario', { hasText: 'Cargar el acta corregida' }).count() === 1, t(`${donde}: con observaciones, «Cargar el acta corregida» es la acción principal`));
-        if (e === 'acta_aceptada') comprueba(await page.isVisible('[data-mapa-sede]') && /la entrega de tu credencial/i.test(await page.textContent('[data-mapa-sede]')), t(`${donde}: con el acta aceptada, «Dónde es» dice dónde recoger la credencial`));
+        if (e === 'acta_aceptada') comprueba(await f.locator('.ficha-reposicion [data-lugar-sede]').count() === 1 && /Dónde recogerla\s*Oficina del Vivero Nezahualcóyotl, Canal de Chalco/.test(await f.locator('.ficha-reposicion').textContent()), t(`${donde}: con el acta aceptada, «Dónde recogerla» con la dirección y Google Maps`));
         comprueba(await f.locator('a', { hasText: 'Pedir la reposición' }).count() === 0, t(`${donde}: con una reposición abierta no se pide otra para ${a.numero}`));
         await sinDesborde(page, t(`mis trámites ${e} en ${donde}`));
         await c.close();
