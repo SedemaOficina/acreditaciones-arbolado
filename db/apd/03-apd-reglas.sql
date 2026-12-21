@@ -15,8 +15,9 @@
 -- set_config('apd.perfil', '<perfil>', true): lo piden las reglas reservadas a ciertos perfiles (la cancelación, P120; asignar
 -- la persona instructora y confirmar un grupo, del perfil capacitacion: ajustes del equipo, 25/10/2026).
 -- Para la persona solicitante declara además el id de su cuenta, set_config('apd.solicitante_id', '<uuid>', true): las
--- reglas de pertenencia (apd.comprobar_pertenencia, P170) lo comparan con la dueña de la fila. Por ahora lo piden la
--- reposición de la credencial y la adscripción de la solicitud (auditoría 2026-12-12); las demás tablas, en la etapa 3.
+-- reglas de pertenencia (apd.comprobar_pertenencia, P170) lo comparan con la dueña de la fila en todo lo que la persona
+-- escribe: su cuenta, su fotografía, sus solicitudes, sus documentos y sus reposiciones (decisión de Liber del 21/12/2026).
+-- Lo que lee lo acota la API (sólo pide lo de la sesión).
 
 -- ───────────────────────────── Utilidades ─────────────────────────────
 
@@ -724,6 +725,8 @@ DECLARE
   bloqueo_antes boolean;
   bloqueo_despues boolean;
 BEGIN
+  -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
+  PERFORM apd.comprobar_pertenencia(OLD.id);
   -- Bloqueo por intentos fallidos (D-07, auditoría 2026-10-19): al llegar a intentos_maximos, la base bloquea la entrada
   -- minutos_bloqueo minutos (parámetros); mientras dura, más intentos no lo alargan. Poner o quitar un bloqueo vigente, y
   -- cada cambio de estado de la cuenta, quedan en la bitácora (E2-04), en un solo renglón por cambio.
@@ -846,6 +849,8 @@ COMMENT ON FUNCTION apd.acceso_correcto(text) IS 'Entrada correcta: rechaza si h
 CREATE FUNCTION apd.fotografia_alta() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE de_personal boolean := apd.contexto('usuario_tipo') = 'personal';
 BEGIN
+  -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
+  PERFORM apd.comprobar_pertenencia(NEW.solicitante_id);
   IF NOT de_personal AND EXISTS (SELECT 1 FROM apd.fotografia f
                                   WHERE f.solicitante_id = NEW.solicitante_id AND f.vigente AND f.estado = 'confirmada') THEN
     PERFORM apd.error('foto_confirmada', 'La Secretaría ya confirmó tu fotografía; ya no se puede cambiar desde tu perfil');
@@ -1560,6 +1565,8 @@ DECLARE
   anio smallint := extract(year FROM apd.hoy())::smallint;
   en_curso text;
 BEGIN
+  -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
+  PERFORM apd.comprobar_pertenencia(NEW.solicitante_id);
   IF NEW.estado <> 'borrador' THEN
     PERFORM apd.error('alta_fuera_de_borrador', 'Una solicitud nace como borrador');
   END IF;
@@ -1798,6 +1805,8 @@ DECLARE
   cal        numeric;
   dias       integer;
 BEGIN
+  -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
+  PERFORM apd.comprobar_pertenencia(OLD.solicitante_id);
   IF NEW.folio <> OLD.folio OR NEW.solicitante_id <> OLD.solicitante_id OR NEW.creada_en <> OLD.creada_en THEN
     PERFORM apd.error('campo_inmutable', 'El folio, la persona y la fecha de alta de una solicitud no se cambian');
   END IF;
@@ -2478,6 +2487,8 @@ DECLARE
   formatos text[];
 BEGIN
   SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id;
+  -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
+  PERFORM apd.comprobar_pertenencia(s.solicitante_id);
   SELECT r.momento, r.formatos INTO momento, formatos FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
    WHERE rc.tipo_acreditacion = s.tipo_acreditacion AND rc.modalidad = s.modalidad
      AND rc.requisito = NEW.requisito AND r.forma = 'documento';

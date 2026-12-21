@@ -299,10 +299,10 @@ Esos parámetros, y los del bloqueo de la cuenta (`intentos_maximos`, `minutos_b
 administración (`parametro_de_administracion`; auditoría 2026-12-12, E1-01). El perfil directivo consulta las
 reposiciones pero no revisa el acta ni entrega la credencial repuesta (`reposicion_solo_consulta`, E1-02).
 
-**Pertenencia (P170, en lo nuevo).** Para la persona solicitante, el backend declara además el id de su cuenta en
-`apd.solicitante_id`. La reposición de la credencial (pedirla, corregir el acta, cancelarla) y la adscripción de una
-solicitud sólo las toca su dueña; con otra cuenta, o sin el id, `no_es_de_la_persona`. Las demás tablas lo tendrán en la
-etapa 3.
+**Pertenencia (P170).** Para la persona solicitante, el backend declara además el id de su cuenta en
+`apd.solicitante_id`. Todo lo que ella escribe lo toca sólo su dueña: su cuenta, su fotografía, sus solicitudes (alta y
+cambios, también la adscripción y la cancelación), sus documentos y sus reposiciones; con otra cuenta, o sin el id,
+`no_es_de_la_persona` (decisión de Liber del 21/12/2026, bloque 183). Lo que lee lo acota la API (P159).
 
 La cuenta del servicio (`apd_api`) tiene lo mínimo para operar (`05-apd-rol-y-permisos.sql`): no borra salvo sesiones y
 requisitos de un curso, no escribe la bitácora, no pide folios ni abre expedientes, no crea objetos y su `search_path` es

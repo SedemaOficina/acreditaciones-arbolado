@@ -666,6 +666,14 @@ error no tenía salida.
 |---|---|---|
 | 2026-12-21 | **La fotografía anterior de la cuenta no se conserva** (marca de Liber sobre R50 en el mapa del trámite): cuando la persona carga otra, la anterior se borra, registro y archivo, a los 30 días naturales de sustituida (parámetro `dias_conservar_foto_anterior`, nivel B) o en cuanto la nueva está confirmada, lo que ocurra primero. Mientras, sirve para aclarar una suplantación (R47, R48). La vigente nunca se borra. Cada borrado queda en la bitácora. Falta que el aviso de privacidad (P50) y el art. 72 de los lineamientos lo digan | Liber Saltijeral (ficha «Borrarlas a los 30 días», con la recomendación de Claude) |
 
+## Decisiones del 2026-12-21 (respuestas de Liber en el tablero del proyecto)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-21 | **Pertenencia en toda la base (P170):** la persona solicitante sólo escribe en lo suyo (cuenta, fotografía, solicitudes, documentos, reposiciones); sin el id de su cuenta en la sesión no escribe | Liber Saltijeral (acepta la recomendación) |
+| 2026-12-21 | **Cambio de correo (P55):** se confirma con un enlace al correo nuevo y se avisa al anterior; se construye al pasar al SIA, con su servicio de correo | Liber Saltijeral (acepta la recomendación) |
+| 2026-12-21 | **Dos revisoras a la vez (P122):** la bandeja marca «La está revisando …» y al registrar se avisa si otra ya la decidió; se construye en la etapa 3, con la API (la base ya rechaza la segunda revisión) | Liber Saltijeral (acepta la recomendación) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

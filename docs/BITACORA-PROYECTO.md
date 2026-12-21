@@ -3407,3 +3407,17 @@ del 21/12/2026, eligió «Borrarlas a los 30 días» para no perder la evidencia
   la marca de R50 pasa a resueltos. Tablero del proyecto: R50 con el texto nuevo; la marca queda «ya aplicada».
 - Lista de correos: sin cambios (no se avisa a la persona).
 - probar-base: 630 de 630 casos. probar-sitio: 3,486 comprobaciones (antes del rebase; tras él, `SOLO=configuracion` y `SOLO=reposicion`).
+
+## 2026-12-21 · Bloque 183 · Pertenencia en toda la base (P170) y lo decidido de P55 y P122
+
+Liber respondió desde el tablero del proyecto: acepta las recomendaciones de P55, P122 y P170.
+
+- Base: `apd.comprobar_pertenencia` también en `solicitante_cambio`, `fotografia_alta`, `solicitud_alta`,
+  `solicitud_cambio` y `documento_alta`. La persona solicitante sólo escribe en lo suyo; sin `apd.solicitante_id` en la
+  sesión tampoco. Al personal no se le aplica (sus reglas van por perfil).
+- Ficticios: al crear la cuenta, el contexto se vuelve a declarar con el id nuevo (como hará el backend).
+- Pruebas: 32 casos que actuaban como solicitante sin declarar su id ahora lo declaran; seis casos nuevos de pertenencia
+  (foto, documento, enviar, abrir a nombre de otra, cambiar otra cuenta, sin id).
+- P55 y P122 quedan abiertos con la decisión anotada: se construyen en la etapa 3 (correo y API). P170 pasa a resueltos.
+- Sin cambios de pantalla, correos ni lineamientos.
+- probar-base: 636 de 636 casos.
