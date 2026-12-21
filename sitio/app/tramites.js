@@ -35,7 +35,7 @@
   }
   /* Reposición de la credencial (P140, sesión de trabajo del 23/10/2026): en qué va, qué te toca y, si se puede, «Pedir la
      reposición de tu credencial». Devuelve { partes, acciones }. */
-  const MOTIVO_REPOSICION = { perdida: 'pérdida', robo: 'robo' };
+  const MOTIVO_REPOSICION = { perdida: 'pérdida', robo: 'robo', deterioro: 'deterioro' };
   function reposicion(datos, a, lugares) {
     const partes = [];
     const acciones = [];
@@ -53,17 +53,21 @@
       if (r.estado === 'acta_aceptada') {
         const monto = r.pago_monto != null ? APD.moneda(r.pago_monto) : null;
         lugares.add('entrega');
-        caja.push(el('div', { class: 'ficha-sigue' }, APD.sigueEn({ texto: 'Tu acta está aceptada.', pasos: [
+        // Por deterioro no hubo acta: lleva la deteriorada y la entrega al recibir la nueva (art. 15, fracc. I)
+        const deterioro = r.motivo === 'deterioro';
+        caja.push(el('div', { class: 'ficha-sigue' }, APD.sigueEn({ texto: deterioro ? 'Ya puedes pagar y recoger tu credencial.' : 'Tu acta está aceptada.', pasos: [
           monto ? `Paga la cuota de reposición: ${monto}, e imprime tu comprobante.` : 'Paga la cuota de reposición e imprime tu comprobante.',
-          `Acude a la oficina del ${APD.sede(datos).nombre} con tu identificación oficial y tu comprobante de pago.`,
-          'Ahí validan tu factura y te entregan tu credencial, con el mismo número y la misma vigencia.'] })),
+          deterioro ? `Acude a la oficina del ${APD.sede(datos).nombre} con tu identificación oficial, tu comprobante de pago y tu credencial deteriorada.`
+            : `Acude a la oficina del ${APD.sede(datos).nombre} con tu identificación oficial y tu comprobante de pago.`,
+          deterioro ? 'Ahí validan tu factura, entregas la deteriorada y recibes la nueva, con el mismo número y la misma vigencia.'
+            : 'Ahí validan tu factura y te entregan tu credencial, con el mismo número y la misma vigencia.'] })),
         el('p', { class: 'pendiente', texto: 'Pendiente: días y horario para recoger la credencial repuesta.' }));
       }
       partes.push(el('div', { class: 'ficha-reposicion' }, caja));
     } else if (ultima && ultima.estado === 'repuesta') {
       partes.push(datosLista([['Credencial repuesta el', fechaCorta(ultima.repuesta_en)]]));
     }
-    // Si la pierdes o te la roban: con la acreditación vigente y la credencial ya entregada
+    // Si la pierdes, te la roban o se deteriora: con la acreditación vigente y la credencial ya entregada
     if (!APD.porQueNoReponer(datos, a)) acciones.push(el('a', { class: 'btn btn-secundario', href: `reposicion.html?numero=${encodeURIComponent(a.numero)}`, texto: 'Pedir la reposición de tu credencial' }));
     return { partes, acciones };
   }
