@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.141 | 21/12/26, 12:40 p.m. | Merge pull request #103 from SedemaOficina/respuestas-tablero-pantallas |
 | 0.140 | 21/12/26, 11:42 a.m. | Merge pull request #106 from SedemaOficina/confirmaciones-al-dia |
 | 0.139 | 21/12/26, 11:21 a.m. | Merge pull request #108 from SedemaOficina/lugar-en-la-cita |
 | 0.138 | 21/12/26, 10:59 a.m. | Merge pull request #109 from SedemaOficina/grupos-aviso-cupo |
