@@ -31,7 +31,7 @@
     if (pausa.docs.length && pausa.docs.every((k) => docs.some((d) => d.requisito === k && APD.cargadoTras(d, pausa)))) {
       $('[data-cargando]').hidden = true;
       FormKit.resultado($('[data-hecho]'), { tono: 'ok', titulo: pausa.docs.length === 1 ? 'Ya cargaste el documento correcto' : 'Ya cargaste los documentos correctos',
-        pasos: [`Regresa con la persona que te atiende en el ${APD.sede(datos).nombre}: revisa en pantalla lo que cargaste contra el original.`, 'Si coincide, ahí termina tu cotejo documental.'] });
+        pasos: [`Regresa con la persona que te atiende en el ${APD.sede(datos).nombre}: revisa lo que cargaste contra el original.`, 'Si coincide, ahí termina tu cotejo documental.'] });
       return;
     }
     $('[data-bajada]').textContent = `En tu cita del ${APD.fechaLarga(s.cita_en, { hora: true })} ${pausa.docs.length === 1 ? 'un documento no coincidió' : 'algunos documentos no coincidieron'} con ${pausa.docs.length === 1 ? 'el' : 'los'} que cargaste. Cárgalo hoy y regresa con la persona que te atiende para terminar tu cotejo documental.`;
@@ -89,7 +89,7 @@
         // pasos son los de la corrección: quien te atiende revisa lo que corregiste y ahí sigue tu cotejo
         FormKit.resultado($('[data-hecho]'), { tono: 'ok', titulo: 'Recibimos la corrección de tus documentos',
           // Sin imprimir (P224, 13/12/2026): la cita es sólo con originales y el expediente usa los PDF de la Plataforma
-          pasos: [`Regresa hoy con la persona que te atiende en el ${APD.sede(datos).nombre}: revisa en pantalla lo que corregiste contra el original.`,
+          pasos: [`Regresa hoy con la persona que te atiende en el ${APD.sede(datos).nombre}: revisa lo que corregiste contra el original.`,
             'Si coincide, ahí mismo termina tu cotejo documental y quedas en espera de grupo del curso.'] });
         // El correo de lo cargado (T4, propuesto; Liber, 14/12/2026: cada cierre de paso dice qué correo llega y a dónde)
         const nombres = pausa.docs.map((k) => (datos.requisito.find((r) => r.clave === k) || {}).nombre || k);
