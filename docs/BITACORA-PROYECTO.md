@@ -3421,3 +3421,19 @@ Liber respondió desde el tablero del proyecto: acepta las recomendaciones de P5
 - P55 y P122 quedan abiertos con la decisión anotada: se construyen en la etapa 3 (correo y API). P170 pasa a resueltos.
 - Sin cambios de pantalla, correos ni lineamientos.
 - probar-base: 636 de 636 casos.
+
+## 2026-12-21 · Bloque 186 · Pantallas de confirmación al día con lo decidido
+
+Liber pidió revisar todas las pantallas de confirmación (cierres de paso) contra la versión vigente (0.134). Se
+revisaron las de la persona (cuenta, solicitud, corrección de la solicitud, documento corregido en la pausa del cotejo,
+reposición, examen, cancelación) y las del personal (revisión, cotejo documental), con sus correos y los documentos
+imprimibles que acompañan. Se corrigen los textos que contradecían una decisión ya tomada:
+
+- Documento corregido en la pausa del cotejo (`corregir.js`): ya no pide imprimir lo cargado. La cita es sólo con
+  originales y el expediente usa los PDF de la Plataforma (P224, 13/12/2026); quien atiende lo revisa en pantalla.
+- Documento «Cita de cotejo documental y datos para el pago» (`documentos.js`): decía que en la cita se emite la factura.
+  Facturación la emite después y se avisa por correo (D5, 13/12/2026), como ya dicen «Mis trámites» y el correo T2.
+- Acuse de la solicitud y de su corrección: el paso de la cita dice que llegan los datos para pagar y que se lleva la
+  identificación oficial, como el documento de la cita, el correo S5 y «Mis trámites».
+- Resultado «Validada» de la revisión: la persona acude con su identificación oficial, los originales y su comprobante.
+- Sin cambios de reglas, estados, perfiles ni correos (tablero del proyecto y lista de correos sin cambios).

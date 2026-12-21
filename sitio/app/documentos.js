@@ -179,7 +179,7 @@
           ['Monto', importe != null ? APD.moneda(importe) : 'Sin monto'],
           ['Referencia', c.s.pago_referencia]
         ]), instrucciones ? parrafo(instrucciones) : el('p', {}, [pendiente('Pendiente: banco, cuenta y forma de pago')]),
-        parrafo('Paga antes de tu cita. En la cita la Secretaría verifica tu pago y emite tu factura.')]),
+        parrafo('Paga antes de tu cita. En la cita la Secretaría verifica tu pago; después Facturación emite tu factura y te avisamos por correo.')]),
         seccion('Lleva a tu cita', el('ol', { class: 'doc-pasos' }, [
           el('li', { texto: 'Tu identificación oficial vigente.' }),
           el('li', { texto: 'Los originales de los documentos que cargaste, sin copias.' }),
