@@ -740,7 +740,7 @@
   function insigniaTipo(tipo) {
     const ic = iconoMenu(tipo);
     ic.setAttribute('class', 'tipo-acr-icono');
-    return el('span', { class: `tipo-acr tipo-acr-${tipo}` }, [ic, document.createTextNode(APD.TIPOS[tipo])]);
+    return el('span', { class: `tipo-acr ${tipo === 'dictaminador' ? 'tipo-acr-dictaminador' : 'tipo-acr-poda'}` }, [ic, document.createTextNode(APD.TIPOS[tipo])]);
   }
   const leeMenu = () => { try { return JSON.parse(global.localStorage.getItem(CLAVE_MENU)) || {}; } catch (e) { return {}; } };
   const guardaMenu = (cambio) => { try { global.localStorage.setItem(CLAVE_MENU, JSON.stringify({ ...leeMenu(), ...cambio })); } catch (e) { /* sin almacenamiento */ } };

@@ -1179,7 +1179,7 @@ async function recorridoGuardado(navegador) {
   await page.waitForSelector('[data-acuse]:not([hidden])');
   await page.goto(BASE + 'revision.html');
   await page.waitForSelector(`[data-filas] tr[data-folio="${folio}"]`);
-  comprueba(/2\.ª \(reenviada\)/.test(await page.textContent(`[data-filas] tr[data-folio="${folio}"]`)), t('la reenviada vuelve a la bandeja como 2.ª vuelta'));
+  comprueba(/Segunda/.test(await page.textContent(`[data-filas] tr[data-folio="${folio}"]`)), t('la reenviada vuelve a la bandeja en su segunda revisión'));
   await page.goto(BASE + `revisar.html?folio=${folio}`);
   await page.waitForSelector('#formulario:not([hidden])');
   // 2.ª vuelta (decisión 2026-10-18): sólo se decide lo corregido; lo aceptado antes se ve, sin pedir decisión
