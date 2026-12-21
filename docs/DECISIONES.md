@@ -681,6 +681,7 @@ error no tenía salida.
 | 2026-12-21 | **Sin «Una cuenta por persona»** en la bajada de «¿Quién eres?»: queda sólo «Escribe tus datos como vienen en tu CURP.» La regla (una cuenta por CURP) la sigue cuidando la base | Liber Saltijeral |
 | 2026-12-21 | **«¿Necesitas ayuda para crear tu cuenta?» va al principio** del primer paso, después del título y antes de la primera pregunta (antes iba después de «Siguiente»). En las otras cinco pantallas con letrero sigue después de la acción principal | Liber Saltijeral |
 | 2026-12-21 | **«Revisa antes de enviar» de la solicitud:** fuera «“Editar” te lleva al campo.»; la bajada queda «Después de enviar ya no podrás cambiar tus documentos. Si alguno tiene un error, la Secretaría te avisará para que lo corrijas.» (la anterior, «salvo que la Secretaría te pida corregir alguno», ya no describía bien la corrección en la revisión y en el cotejo documental) | Liber Saltijeral |
+| 2026-12-21 | **Las secciones de la revisión se distinguen** («Trámite», «Tu perfil», «Documentos»): franja con fondo guinda claro y rótulo guinda en negritas. Rodeo del proyecto sobre el estándar 1.9.1 (P238, propuesta para su siguiente versión) | Liber Saltijeral |
 
 ## Lineamientos
 
