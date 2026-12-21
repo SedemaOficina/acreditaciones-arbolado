@@ -1730,17 +1730,30 @@ const casos = [
   // ── Factura a su nombre pedida en la cita (Liber, 20/12/2026): pidió público en general en línea y trae su constancia ──
   ['En la cita, el personal cambia la factura a su nombre, carga la constancia y el cotejo termina', 'ok', DIA_CITA, `
      ${PUBLICO_EN_CITA}
+     ${CORRIGE('revision_cotejo', 'cita')}
      UPDATE apd.solicitud SET factura_con_datos = true WHERE id = (SELECT id FROM s);
      ${CONSTANCIA_EN_CITA}
      DO $$ BEGIN ASSERT (SELECT estado = 'aceptado' AND cargado_por = 'prueba.automatica' FROM apd.documento
                           WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'constancia_situacion_fiscal' AND vigente);
-       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'factura_a_su_nombre' AND entidad_id = (SELECT id FROM s)::text); END $$;
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'correccion_factura' AND entidad_id = (SELECT id FROM s)::text);
+       ASSERT (SELECT valor_anterior = 'A público en general' AND valor_nuevo = 'A su nombre' AND pedida_en = 'cita'
+                 FROM apd.correccion WHERE solicitud_id = (SELECT id FROM s) AND dato = 'factura'); END $$;
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = (SELECT solicitante_id FROM s) AND vigente AND estado = 'pendiente';
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
      UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);
      DO $$ BEGIN ASSERT (SELECT estado = 'lista_para_curso' AND factura_con_datos FROM apd.solicitud WHERE id = (SELECT id FROM s)); END $$;`, 'admin'],
+  // «Corregir un dato» (bloque 2, 21/12/2026): el cambio de la factura queda en el historial, con motivo y quién
+  ['En la cita, la factura a su nombre sin motivo no se cambia', { codigo: 'correccion_sin_motivo' }, DIA_CITA, `
+     ${PUBLICO_EN_CITA}
+     SELECT set_config('apd.perfil', 'revision_cotejo', true), set_config('apd.pedida_en', 'cita', true);
+     UPDATE apd.solicitud SET factura_con_datos = true WHERE id = (SELECT id FROM s);`, 'admin'],
+  ['Facturación no cambia la factura a su nombre en la cita', { codigo: 'correccion_sin_permiso' }, DIA_CITA, `
+     ${PUBLICO_EN_CITA}
+     ${CORRIGE('facturacion', 'cita')}
+     UPDATE apd.solicitud SET factura_con_datos = true WHERE id = (SELECT id FROM s);`, 'admin'],
   ['En la cita, la factura a su nombre sin su constancia no termina el cotejo', { codigo: 'sin_constancia' }, DIA_CITA, `
      ${PUBLICO_EN_CITA}
+     ${CORRIGE('revision_cotejo', 'cita')}
      UPDATE apd.solicitud SET factura_con_datos = true WHERE id = (SELECT id FROM s);
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = (SELECT solicitante_id FROM s) AND vigente AND estado = 'pendiente';
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';

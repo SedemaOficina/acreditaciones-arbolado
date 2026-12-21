@@ -8139,6 +8139,89 @@ async function facturaEnCita(navegador) {
   }
 }
 
+/* ── «Corregir un dato» (D1-D3 de Liber del 20/12/2026; maqueta aprobada el 21/12/2026, bloque 2; SOLO=corregir-dato) ──
+   En la ficha de la persona, el personal de atención de trámites corrige el nombre o la CURP con dónde lo pidió y motivo;
+   queda en «Datos corregidos» y sale el correo C8. Una CURP de otra cuenta no se guarda. La Dirección no ve el botón. Desde
+   la cita de cotejo documental, «¿Es la persona?» lleva al formulario y regresa a la cita. */
+async function corregirDato(navegador) {
+  const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
+  const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
+  const conCita = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && !(datos.correccion || []).some((c) => c.solicitante_id === s.solicitante_id)
+    && datos.cita.some((c) => c.solicitud_id === s.id && c.resultado === 'pendiente'));
+  const p = datos.solicitante.find((x) => x.id === conCita.solicitante_id);
+  const otra = datos.solicitante.find((x) => x.id !== p.id);
+  const corregida = datos.correccion.find((c) => c.dato === 'nombre');
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[corregir un dato ${ancho}] ${m}`;
+    const movil = ancho < 600;
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil });
+    const page = await c.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    try {
+      // Lo que ya traen los ficticios: la corrección del nombre y la factura en la cita, en «Datos corregidos»
+      await page.goto(BASE + `ventanilla.html?persona=${corregida.solicitante_id}`);
+      await page.waitForSelector('[data-datos-corregidos]');
+      const hist = await page.textContent('[data-datos-corregidos]');
+      comprueba(/Nombre y apellidos: .*PRUEVA → .*PRUEBA/.test(hist) && /Factura: A público en general → A su nombre/.test(hist) && /Lo pidió en su cita/.test(hist),
+        t('la ficha muestra «Datos corregidos» con el nombre y la factura cambiados en la cita'));
+      // La Dirección consulta, pero no corrige
+      await page.goto(BASE + `ventanilla.html?perfil=directivo&persona=${p.id}`);
+      await page.waitForSelector('[data-ficha]:not([hidden])');
+      comprueba(!(await page.$('[data-corregir-abrir]')), t('la Dirección no ve «Corregir un dato»'));
+      await page.goto(BASE + `ventanilla.html?persona=${p.id}`);
+      await page.waitForSelector('[data-corregir-abrir]');
+      await page.click('[data-corregir-abrir]');
+      await page.waitForSelector('[data-corregir]:not([hidden])');
+      comprueba(await page.isHidden('[data-ficha]') && await page.inputValue('#c-primer') === p.primer_apellido, t('el formulario sustituye la ficha y trae el nombre de hoy'));
+      // Una CURP de otra cuenta no se guarda
+      await page.check('input[name="dato"][value="curp"]', { force: true });
+      await page.fill('#c-curp', otra.curp);
+      await page.check('input[name="pedida_en"][value="soporte"]', { force: true });
+      await page.fill('#c-motivo', 'Escribió mal su CURP al crear la cuenta.');
+      await page.click('#corregir-dato [data-accion="enviar"]');
+      await page.waitForFunction(() => /Otra cuenta ya tiene esa CURP/.test(document.querySelector('[data-corregir]').textContent), null, { timeout: 4000 }).catch(() => {});
+      comprueba(/Otra cuenta ya tiene esa CURP/.test(await page.textContent('[data-corregir]')) && await page.isHidden('[data-corregido]'), t('una CURP de otra cuenta no se guarda'));
+      // El nombre, con motivo corto, no; con motivo, sí
+      await page.check('input[name="dato"][value="nombre"]', { force: true });
+      await page.fill('#c-primer', `${p.primer_apellido}S`);
+      await page.fill('#c-motivo', 'Corto');
+      await page.click('#corregir-dato [data-accion="enviar"]');
+      await page.waitForTimeout(400);
+      comprueba(await page.isHidden('[data-corregido]'), t('con un motivo de menos de 10 caracteres no se corrige'));
+      await page.fill('#c-motivo', 'En su identificación el primer apellido termina en S.');
+      comprueba(new RegExp(`${p.primer_apellido}S`).test(await page.textContent('[data-asi-queda]')), t('«Así queda» muestra el nombre corregido'));
+      await sinDesborde(page, t('formulario'));
+      if (axe) {
+        await page.evaluate(axe);
+        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+        comprueba(!v.length, t(`axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
+      }
+      await captura(page, `corregir-dato-${ancho}`);
+      await page.click('#corregir-dato [data-accion="enviar"]');
+      await page.waitForSelector('[data-corregido]:not([hidden])');
+      comprueba(/Se corrigió el primer apellido/.test(await page.textContent('[data-corregido-titulo]')) && await page.isVisible('[data-corregido] [data-correo="C8"]'),
+        t('el resultado dice qué se corrigió y sale el correo C8'));
+      await page.click('[data-corregido-volver]');
+      await page.waitForSelector('[data-ficha]:not([hidden]) [data-datos-corregidos]');
+      comprueba(new RegExp(`${p.primer_apellido}S`).test(await page.textContent('[data-ficha-nombre]')) && /Lo pidió por soporte/.test(await page.textContent('[data-datos-corregidos]')),
+        t('la ficha queda con el nombre nuevo y la corrección en «Datos corregidos»'));
+      // Desde la cita: el atajo de «¿Es la persona?»
+      await abreCotejo(page, conCita.folio);
+      comprueba(await page.isVisible('[data-atajo-corregir]'), t('«¿Es la persona?» ofrece «Corregir un dato»'));
+      await page.click('[data-corregir-dato]');
+      await page.waitForSelector('[data-corregir]:not([hidden])');
+      comprueba(/Volver a la cita/.test(await page.textContent('[data-corregir-volver]')), t('desde la cita, el formulario abre directo y regresa a la cita'));
+      await page.click('[data-corregir-volver]');
+      await page.waitForURL(/cotejo\.html/);
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+    } finally {
+      await c.close();
+    }
+  }
+}
+
 /* ── Excepciones del trámite (auditoría C8, decisiones D1-D4 de Liber del 20/12/2026; SOLO=excepciones) ──
    C8-A: la persona cancela en «Mis trámites» hasta antes de su cotejo documental, escribiendo CANCELAR; después ya no hay
    botón. El personal cancela en «Consulta de trámites» con causa, motivo y CANCELAR. Cada una deja el motivo, cierra la cita
@@ -9626,7 +9709,7 @@ async function consultaTramite(navegador) {
       await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(kobo.solicitante_id)}`);
       await page.waitForSelector('[data-ficha]:not([hidden])');
       const fk = await texto26(page, '[data-ficha-tramites]');
-      comprueba(fk.includes(kobo.numero) && /Registro anterior de la Secretaría/.test(fk) && !/No tiene solicitudes\./.test(fk) && !(await page.$('[data-ficha] .ficha-acciones, [data-ficha] a.btn, [data-ficha] button')),
+      comprueba(fk.includes(kobo.numero) && /Registro anterior de la Secretaría/.test(fk) && !/No tiene solicitudes\./.test(fk) && !(await page.$('[data-ficha-tramites] .ficha-acciones, [data-ficha-tramites] a.btn, [data-ficha-tramites] button')),
         t(`${donde}: la acreditación del registro anterior se ve en la ficha, sin los botones de la persona (C1-02)`));
       // La búsqueda dice cuántas coinciden aunque se muestren 10 (C1-03), y se conserva al recargar sin ir en la dirección (C4-02, F2-02)
       await page.goto(BASE + 'ventanilla.html');
@@ -11478,6 +11561,7 @@ try {
   if (toca('facturacion')) await parte('buscador de facturación', () => buscadorFacturacion(navegador));
   if (toca('facturacion', 'factura-cita')) await parte('factura a su nombre en la cita', () => facturaEnCita(navegador));
   if (toca('excepciones')) await parte('excepciones del trámite (C8)', () => excepcionesC8(navegador));
+  if (toca('excepciones', 'corregir-dato')) await parte('corregir un dato', () => corregirDato(navegador));
   if (toca('pasos')) await parte('tareas por pasos', () => pasosTareas(navegador));
   // Asistencia día por día hasta el pase de lista del último día (reporte de Liber del 24/10/2026)
   if (toca('asistencia5')) await parte('asistencia hasta el día 5', () => asistenciaDia5(navegador));

@@ -2147,7 +2147,8 @@ BEGIN
     END IF;
   END IF;
   IF NEW.factura_con_datos IS DISTINCT FROM OLD.factura_con_datos AND OLD.estado NOT IN ('borrador', 'con_observaciones') THEN
-    PERFORM apd.registrar('factura_a_su_nombre', 'solicitud', NEW.id::text, 'En la cita de cotejo documental: público en general → a su nombre');
+    -- Queda en «Corregir un dato» (bloque 2, 21/12/2026), con el motivo y dónde lo pidió, como el nombre y la CURP
+    PERFORM apd.anotar_correccion(OLD.solicitante_id, NEW.id, 'factura', 'A público en general', 'A su nombre');
   END IF;
   IF NEW.estado <> OLD.estado THEN
     PERFORM apd.registrar('estado', 'solicitud', NEW.id::text,

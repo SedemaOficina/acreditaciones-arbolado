@@ -623,6 +623,14 @@ error no tenía salida.
 | 2026-12-20 | **D3. Factura ya emitida y credencial con error entran** en el bloque 4: factura sustituta ligada a la anterior y tercer motivo de reposición, «error en los datos», sin acta. Antes se confirma con Facturación (P231) | Liber (ficha) |
 | 2026-12-20 | Bloque 1 (bloque 171): el nombre y la CURP ya sólo los corrige el personal de `perfiles_corrigen_datos` (revisión y cotejo documental, administración), con motivo de al menos 10 caracteres y dónde lo pidió la persona; antes el nombre no tenía control ni rastro. Correo y teléfono los sigue cambiando la persona | Propuesta aprobada con D1 |
 
+## Decisiones del 2026-12-21 («Corregir un dato», bloque 2)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-21 | **Pantalla «Corregir un dato» como en la maqueta** (10 capturas, teléfono y escritorio): en la ficha de la persona («Consulta de trámites»), un botón bajo sus datos para `perfiles_corrigen_datos`; el formulario sustituye la ficha (qué dato está mal, el dato corregido, dónde lo pidió, motivo y «Así queda»); el resultado dice qué cambió y muestra el correo C8 «Dato corregido»; la ficha guarda «Datos corregidos» (todo `apd.correccion`, también la reapertura y el recálculo). Bloque 180 | Liber (ficha «Sí, prográmala así») |
+| 2026-12-21 | **Atajo en la cita de cotejo documental, en «¿Es la persona?»**: «¿Su nombre o su CURP no coinciden con la identificación por un error al escribirlos? Corregir un dato (no cuenta como "No es la persona")»; abre el formulario y regresa a la cita | Liber (ficha) |
+| 2026-12-21 | **La factura a su nombre pedida en la cita queda en «Corregir un dato»** (dato `factura`): `apd.solicitud_cambio` llama `apd.anotar_correccion` en lugar de la bitácora suelta `factura_a_su_nombre`; la pantalla del cotejo manda el motivo fijo «Trajo a su cita su constancia de situación fiscal y pidió su factura a su nombre.» y `pedida_en = cita`. Se sigue marcando en el paso «Pago», donde se carga la constancia; en el formulario de la ficha, la opción «Factura» explica eso y lleva a la cita si está abierta. Al revés (de su nombre a público en general) no se pidió | Claude, dentro de D1 |
+
 ## Decisiones del 2026-12-20 (factura a su nombre pedida en la cita)
 
 | Fecha | Decisión | Quién |
