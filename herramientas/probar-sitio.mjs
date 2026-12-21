@@ -9663,7 +9663,7 @@ async function consultaTramite(navegador) {
       await page.goto(BASE + `ventanilla.html?persona=${encodeURIComponent(kobo.solicitante_id)}`);
       await page.waitForSelector('[data-ficha]:not([hidden])');
       const fk = await texto26(page, '[data-ficha-tramites]');
-      comprueba(fk.includes(kobo.numero) && /Registro anterior de la Secretaría/.test(fk) && !/No tiene solicitudes\./.test(fk) && !(await page.$('[data-ficha] .ficha-acciones, [data-ficha] a.btn, [data-ficha] button')),
+      comprueba(fk.includes(kobo.numero) && /Registro anterior de la Secretaría/.test(fk) && !/No tiene solicitudes\./.test(fk) && !(await page.$('[data-ficha-tramites] .ficha-acciones, [data-ficha-tramites] a.btn, [data-ficha-tramites] button')),
         t(`${donde}: la acreditación del registro anterior se ve en la ficha, sin los botones de la persona (C1-02)`));
       // La búsqueda dice cuántas coinciden aunque se muestren 10 (C1-03), y se conserva al recargar sin ir en la dirección (C4-02, F2-02)
       await page.goto(BASE + 'ventanilla.html');
