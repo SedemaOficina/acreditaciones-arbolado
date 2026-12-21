@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.134 | 20/12/26, 11:32 p.m. | Merge pull request #101 from SedemaOficina/foto-anterior-30-dias |
 | 0.133 | 20/12/26, 10:08 p.m. | Merge pull request #100 from SedemaOficina/reposicion-deterioro |
 | 0.132 | 20/12/26, 9:15 p.m. | Merge pull request #99 from SedemaOficina/corregir-dato-bloque2 |
 | 0.131 | 20/12/26, 12:26 p.m. | Merge pull request #98 from SedemaOficina/datos-excepciones-lineamientos |
