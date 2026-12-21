@@ -703,6 +703,13 @@ error no tenía salida.
 | 2026-12-21 | **Cupo a la vista con barra:** cuántas van, el mínimo y el límite en cifras y una barra con la raya del mínimo; en «Agregar personas», las que ya están y las que se agregan por separado | Liber Saltijeral (pedido directo; forma propuesta por Claude) |
 | 2026-12-21 | **«Agregar personas» con lenguaje de agregar** («Ver a las otras N personas en espera», «Agregar 4 personas») y **filtro sólo por institución de gobierno**, sólo al armar un grupo nuevo | Liber Saltijeral (pedido de revisar; propuesta de Claude, a confirmar al probarla) |
 
+## Decisiones del 2026-12-21 (pantallas de confirmación)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-21 | **Sin recuadro de foco en los títulos** que reciben el foco por programa (acuse, resultado): el lector de pantalla los sigue anunciando y botones y campos conservan su marco. Rodeo en `app/apd.css` mientras el estándar no lo traiga (propuesta P239) | Liber Saltijeral (ficha del 21/12, opción recomendada) |
+| 2026-12-21 | **La cita avisa que puede pedir su factura a su nombre**: a quien pidió factura a público en general, el documento de la cita y el correo S5 le dicen que, si ahora la quiere a su nombre, lleve su constancia de situación fiscal (la opción existe en la cita desde la 0.126) | Liber Saltijeral (ficha del 21/12, opción recomendada) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

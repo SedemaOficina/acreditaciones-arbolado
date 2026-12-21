@@ -3523,3 +3523,22 @@ cita la dirección, las referencias para llegar y el enlace a Google Maps, y nad
 - Pendientes: P68 y P31 (el aviso de privacidad ya no necesita hablar del mapa). DECISIONES: la del 23/10/2026 queda
   sustituida. Lista de correos sin cambios. Mapa del trámite: sólo pantalla.
 - probar-sitio: 3,777 comprobaciones en verde; acomodos: 195 pantallas, 0 por revisar.
+
+## 2026-12-21 · Bloque 189 · Pantallas de confirmación al día con lo decidido
+
+Liber pidió revisar todas las pantallas de confirmación (cierres de paso) contra la versión vigente (0.134). Se
+revisaron las de la persona (cuenta, solicitud, corrección de la solicitud, documento corregido en la pausa del cotejo,
+reposición, examen, cancelación) y las del personal (revisión, cotejo documental), con sus correos y los documentos
+imprimibles que acompañan. Se corrigen los textos que contradecían una decisión ya tomada:
+
+- Documento corregido en la pausa del cotejo (`corregir.js`): ya no pide imprimir lo cargado. La cita es sólo con
+  originales y el expediente usa los PDF de la Plataforma (P224, 13/12/2026); quien atiende lo revisa contra el original.
+- Documento «Cita de cotejo documental y datos para el pago» (`documentos.js`): decía que en la cita se emite la factura.
+  Facturación la emite después y se avisa por correo (D5, 13/12/2026), como ya dicen «Mis trámites» y el correo T2.
+- Acuse de la solicitud y de su corrección: el paso de la cita dice que llegan los datos para pagar y que se lleva la
+  identificación oficial, como el documento de la cita, el correo S5 y «Mis trámites».
+- Resultado «Validada» de la revisión: la persona acude con su identificación oficial, los originales y su comprobante.
+- Fichas de Liber del mismo día: los títulos que reciben el foco por programa ya no se enmarcan en azul
+  (`app/apd.css`, propuesta al estándar P239), y el documento de la cita y el correo S5 avisan a quien pidió factura a
+  público en general que, si ahora la quiere a su nombre, lleve su constancia de situación fiscal.
+- Sin cambios de reglas, estados ni perfiles (tablero del proyecto sin cambios). Lista de correos: S5 con la constancia.

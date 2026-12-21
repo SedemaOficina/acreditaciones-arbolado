@@ -121,7 +121,9 @@
           APD_CORREO.muestra(lugar, { clave: 'S5', para: 'personal', a, asunto: `Tu cita de cotejo documental: ${cita} · ${s.folio}`,
             lineas: [`Tus documentos están completos. Folio: ${s.folio}. Acreditación: ${tramite}.`,
               `Tu cita de cotejo documental: ${cita}, en el ${sede.nombre}${sede.direccion ? `, ${sede.direccion}` : ''}.`,
-              'Qué llevar:', APD_CORREO.vinetas(['Los originales de los documentos que cargaste, sin copias.', 'Tu identificación oficial.', 'Tu comprobante de pago.']),
+              'Qué llevar:', APD_CORREO.vinetas(['Los originales de los documentos que cargaste, sin copias.', 'Tu identificación oficial.', 'Tu comprobante de pago.',
+                // Factura a su nombre pedida en la cita (0.126; Liber, ficha del 21/12/2026)
+                ...(s2.factura_con_datos === false ? ['Si ahora quieres tu factura a tu nombre, tu constancia de situación fiscal.'] : [])]),
               'Datos para pagar:', APD_CORREO.vinetas([`Concepto: ${c.pago_concepto || 'por confirmar'}.`, `Monto: ${importe != null ? APD.moneda(importe) : 'por confirmar'}.`, `Referencia: ${s2.pago_referencia || 'por confirmar'}.`])] });
         });
         return;
@@ -600,7 +602,7 @@
           // Con su «Qué sigue», como el de observaciones (auditoría 2026-10-18, D21)
           validada: { tono: 'ok', titulo: `Validada: cita el ${fechaLarga(d.cita_fecha, { hora: d.cita_hora })}`,
             texto: `${nombre} ya ve en «Mis trámites» su cita de cotejo documental en el ${APD.sede(datos).nombre} y los datos para pagar.`,
-            pasos: [`${nombre} paga los derechos e imprime su comprobante.`, `Acude a su cita el ${fechaLarga(d.cita_fecha, { hora: d.cita_hora })} con sus documentos y su comprobante.`,
+            pasos: [`${nombre} paga los derechos e imprime su comprobante.`, `Acude a su cita el ${fechaLarga(d.cita_fecha, { hora: d.cita_hora })} con su identificación oficial, los originales de sus documentos y su comprobante.`,
               'En la cita, el personal coteja sus documentos y su pago en «Cotejo documental».'] },
           con_observaciones: { tono: 'atencion', titulo: `Con observaciones: ${observados === 1 ? '1 documento regresa' : `${observados} documentos regresan`} a la persona`,
             texto: `${nombre} ya ve en «Mis trámites» qué debe corregir.`,
