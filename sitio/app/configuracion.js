@@ -24,7 +24,7 @@
     ['grupos', 'Grupos', 'Cuándo puede empezar un grupo y cuántos van a la vez.'],
     ['plazos', 'Plazos de los lineamientos', 'Plazos y umbrales que fijan los lineamientos: se cambian con el acuerdo publicado en la Gaceta Oficial.'],
     ['examen', 'Examen', 'Cuántas preguntas y minutos tiene cada examen, con el aval del área técnica, y lo que pasa si se corta la luz o la red.'],
-    ['archivos', 'Archivos', 'Lo más que puede pesar un archivo.'],
+    ['archivos', 'Archivos', 'Lo más que puede pesar un archivo y cuántos días se guarda la fotografía anterior de una cuenta.'],
     ['sistema', 'Sólo consulta', 'Permisos, seguridad y requisitos de ley: los cambia una versión nueva del sistema, no esta pantalla.']
   ];
 

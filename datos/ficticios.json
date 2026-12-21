@@ -8002,6 +8002,16 @@
    "actualizado_por": ""
   },
   {
+   "tema": "archivos",
+   "tipo": "entero",
+   "clave": "dias_conservar_foto_anterior",
+   "nivel": "B",
+   "valor": "30",
+   "nombre": "Días que se conserva la fotografía anterior de la cuenta",
+   "descripcion": "Días naturales que se conserva la fotografía anterior de la cuenta después de que la persona carga otra; se borra antes si la nueva ya está confirmada (decisión de Liber del 21/12/2026 sobre R50).",
+   "actualizado_por": ""
+  },
+  {
    "tema": "plazos",
    "tipo": "entero",
    "clave": "dias_habiles_cita",
@@ -11616,6 +11626,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/04684f7c-b27e-4597-a55b-7f639d0d0733/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_BENITO SUPUESTO MUESTRA.jpg",
    "solicitante_id": "04684f7c-b27e-4597-a55b-7f639d0d0733"
@@ -11632,6 +11643,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/05bb32ae-8d1a-4c3e-a47a-5c8860aee092/foto-1.jpg",
    "confirmada_en": "2026-12-08T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_ROSA SIMULADO MUESTRA.jpg",
    "solicitante_id": "05bb32ae-8d1a-4c3e-a47a-5c8860aee092"
@@ -11648,6 +11660,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/061e78f9-f0bd-46c0-a3e5-a51800e8e919/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_VALERIA FICTICIO SIMULADO.jpg",
    "solicitante_id": "061e78f9-f0bd-46c0-a3e5-a51800e8e919"
@@ -11664,6 +11677,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/08193753-7b69-4ee7-a162-3e4eb14ebfc0/foto-1.jpg",
    "confirmada_en": "2026-11-25T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_ELENA SIMULADO MUESTRA.jpg",
    "solicitante_id": "08193753-7b69-4ee7-a162-3e4eb14ebfc0"
@@ -11680,6 +11694,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/0c4b2abe-27a4-4cd0-ac9f-43c498b74ee4/foto-1.jpg",
    "confirmada_en": "2026-12-01T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_MARTA MUESTRA FICTICIO.jpg",
    "solicitante_id": "0c4b2abe-27a4-4cd0-ac9f-43c498b74ee4"
@@ -11696,6 +11711,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/0efcf35f-4b5a-41fa-a1a5-294fc26a2732/foto-1.jpg",
    "confirmada_en": "2026-11-25T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_ZACARIAS EJEMPLO PRUEBA.jpg",
    "solicitante_id": "0efcf35f-4b5a-41fa-a1a5-294fc26a2732"
@@ -11712,6 +11728,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/15839f19-7331-4b9f-a6e3-4d635a887ac1/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_FABIAN MUESTRA FICTICIO.jpg",
    "solicitante_id": "15839f19-7331-4b9f-a6e3-4d635a887ac1"
@@ -11728,6 +11745,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/16152929-f298-4f02-a66c-ff0f6fb13ad0/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_VALERIA MODELO EJEMPLO.jpg",
    "solicitante_id": "16152929-f298-4f02-a66c-ff0f6fb13ad0"
@@ -11744,6 +11762,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/178829d6-c88b-48dc-a9d3-584b1fe11457/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_DOLORES SUPUESTO SIMULADO.jpg",
    "solicitante_id": "178829d6-c88b-48dc-a9d3-584b1fe11457"
@@ -11760,6 +11779,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/19e97f98-8eb5-4f5e-ab8e-942a038df7db/foto-1.jpg",
    "confirmada_en": "2026-11-25T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_FABIAN EJEMPLO PRUEBA.jpg",
    "solicitante_id": "19e97f98-8eb5-4f5e-ab8e-942a038df7db"
@@ -11776,6 +11796,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/253fd074-d2f6-4839-a31c-c71883650dd1/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_MARTA PRUEBA MODELO.jpg",
    "solicitante_id": "253fd074-d2f6-4839-a31c-c71883650dd1"
@@ -11792,6 +11813,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/2ffbc313-3a83-4728-a21d-b952eb9efbf6/foto-1.jpg",
    "confirmada_en": "2026-11-25T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_DIEGO MODELO EJEMPLO.jpg",
    "solicitante_id": "2ffbc313-3a83-4728-a21d-b952eb9efbf6"
@@ -11808,6 +11830,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/322f8c92-0320-4819-a8c4-cdee4e37670d/foto-1.jpg",
    "confirmada_en": "2026-12-08T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_MAURICIO SUPUESTO PRUEVA.jpg",
    "solicitante_id": "322f8c92-0320-4819-a8c4-cdee4e37670d"
@@ -11824,6 +11847,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/34755c68-0504-45b8-a26a-38a0c20f45c1/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_XIMENA EJEMPLO PRUEBA.jpg",
    "solicitante_id": "34755c68-0504-45b8-a26a-38a0c20f45c1"
@@ -11840,6 +11864,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/39310c7d-1b11-43f6-a11c-af0d874eed33/foto-1.jpg",
    "confirmada_en": "2026-12-01T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_LUIS EJEMPLO PRUEBA.jpg",
    "solicitante_id": "39310c7d-1b11-43f6-a11c-af0d874eed33"
@@ -11856,6 +11881,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/3a939f55-5357-4d4b-a426-7c5408f01b7c/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_SERGIO EJEMPLO PRUEBA.jpg",
    "solicitante_id": "3a939f55-5357-4d4b-a426-7c5408f01b7c"
@@ -11872,6 +11898,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/3cee8603-2983-41a4-a777-605016632fa5/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_ERNESTO SUPUESTO EJEMPLO.jpg",
    "solicitante_id": "3cee8603-2983-41a4-a777-605016632fa5"
@@ -11888,6 +11915,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/422dd046-f04f-4a15-a7c6-a0ae14fe22b8/foto-1.jpg",
    "confirmada_en": "2026-12-04T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_ULISES MUESTRA FICTICIO.jpg",
    "solicitante_id": "422dd046-f04f-4a15-a7c6-a0ae14fe22b8"
@@ -11904,6 +11932,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/42a4a0dd-6906-434c-ad6e-2f7b7090c018/foto-1.jpg",
    "confirmada_en": "2026-11-25T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_HECTOR PRUEBA MODELO.jpg",
    "solicitante_id": "42a4a0dd-6906-434c-ad6e-2f7b7090c018"
@@ -11920,6 +11949,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/46125d2f-4c2b-4879-a2a9-92ff953a7a16/foto-1.jpg",
    "confirmada_en": "2026-11-18T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_TERESA EJEMPLO PRUEBA.jpg",
    "solicitante_id": "46125d2f-4c2b-4879-a2a9-92ff953a7a16"
@@ -11936,6 +11966,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/47f0fad6-50be-4712-a2ee-cb69b09ff0ca/foto-1.jpg",
    "confirmada_en": "2026-11-04T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_LUIS MUESTRA FICTICIO.jpg",
    "solicitante_id": "47f0fad6-50be-4712-a2ee-cb69b09ff0ca"
@@ -11952,6 +11983,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/49bf7af8-a3c7-4375-a792-4a11fd78deec/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_OLGA MODELO EJEMPLO.jpg",
    "solicitante_id": "49bf7af8-a3c7-4375-a792-4a11fd78deec"
@@ -11968,6 +12000,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/4d4ec5cd-4b25-4132-aa81-456ce3a396dc/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_YOLANDA MUESTRA FICTICIO.jpg",
    "solicitante_id": "4d4ec5cd-4b25-4132-aa81-456ce3a396dc"
@@ -11984,6 +12017,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/4de12634-5f50-414f-a9cc-ebb97a1b3a92/foto-1.jpg",
    "confirmada_en": "2026-11-25T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_XIMENA MODELO EJEMPLO.jpg",
    "solicitante_id": "4de12634-5f50-414f-a9cc-ebb97a1b3a92"
@@ -12000,6 +12034,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/5b0c933d-a037-4ac1-a7c4-3809d1e1350a/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_ZACARIAS SIMULADO SIMULADO.jpg",
    "solicitante_id": "5b0c933d-a037-4ac1-a7c4-3809d1e1350a"
@@ -12016,6 +12051,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/5bb60068-0ca4-4d84-ad08-9901a54cceb7/foto-1.jpg",
    "confirmada_en": "2026-11-25T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_ANA MUESTRA FICTICIO.jpg",
    "solicitante_id": "5bb60068-0ca4-4d84-ad08-9901a54cceb7"
@@ -12032,6 +12068,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/5cf5570b-4856-44e0-a28f-a688405c3564/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_ANA PRUEBA MODELO.jpg",
    "solicitante_id": "5cf5570b-4856-44e0-a28f-a688405c3564"
@@ -12048,6 +12085,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/5ea01eb2-de13-462a-a4ca-4667ef0a8b3c/foto-1.jpg",
    "confirmada_en": "2026-10-27T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_MARTA EJEMPLO.jpg",
    "solicitante_id": "5ea01eb2-de13-462a-a4ca-4667ef0a8b3c"
@@ -12064,6 +12102,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/5ec69233-0cd1-4157-a23c-adfb1acda361/foto-1.jpg",
    "confirmada_en": "2026-10-16T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_OLGA FICTICIO SIMULADO.jpg",
    "solicitante_id": "5ec69233-0cd1-4157-a23c-adfb1acda361"
@@ -12080,6 +12119,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/60237a0f-dc58-4eea-afe1-2c7ad8f09217/foto-1.jpg",
    "confirmada_en": "2026-11-25T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_YOLANDA SIMULADO MUESTRA.jpg",
    "solicitante_id": "60237a0f-dc58-4eea-afe1-2c7ad8f09217"
@@ -12096,6 +12136,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/6295db4a-f71f-4277-a0f4-3010922a9003/foto-1.jpg",
    "confirmada_en": "2026-11-25T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_BRUNO PRUEBA MODELO.jpg",
    "solicitante_id": "6295db4a-f71f-4277-a0f4-3010922a9003"
@@ -12112,6 +12153,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/67cf436a-a0ce-4d00-ae82-d0b40d575058/foto-1.jpg",
    "confirmada_en": "2026-11-30T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_NESTOR MUESTRA FICTICIO.jpg",
    "solicitante_id": "67cf436a-a0ce-4d00-ae82-d0b40d575058"
@@ -12128,6 +12170,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/71bc4cce-7160-4312-a635-6b4014a2db5d/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_CIRILO SUPUESTO PRUEBA.jpg",
    "solicitante_id": "71bc4cce-7160-4312-a635-6b4014a2db5d"
@@ -12144,6 +12187,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/7340edb3-e49f-41d4-a5b6-cd856a503431/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_ZACARIAS MUESTRA FICTICIO.jpg",
    "solicitante_id": "7340edb3-e49f-41d4-a5b6-cd856a503431"
@@ -12160,6 +12204,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/751cf4e1-256e-4484-a6e2-63d2235bb70b/foto-1.jpg",
    "confirmada_en": "2026-12-01T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_SERGIO SIMULADO MUESTRA.jpg",
    "solicitante_id": "751cf4e1-256e-4484-a6e2-63d2235bb70b"
@@ -12176,6 +12221,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/75329da4-21e1-4f10-a07d-213a7ffda09a/foto-1.jpg",
    "confirmada_en": "2026-10-13T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_MARIA DE LOS ANGELES GUADALUPE EJEMPLO-MUESTRA DE LA PRUEBA Y FICTICIO.jpg",
    "solicitante_id": "75329da4-21e1-4f10-a07d-213a7ffda09a"
@@ -12192,6 +12238,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/75ba2751-9798-44db-ac72-842d5c1b0c3f/foto-1.jpg",
    "confirmada_en": "2026-10-13T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_ANA EJEMPLO PRUEBA.jpg",
    "solicitante_id": "75ba2751-9798-44db-ac72-842d5c1b0c3f"
@@ -12208,6 +12255,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/7be5c189-9ff5-47d0-a792-43b06adb7015/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_AMALIA SUPUESTO EJEMPLO.jpg",
    "solicitante_id": "7be5c189-9ff5-47d0-a792-43b06adb7015"
@@ -12224,6 +12272,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/7c503a42-cddf-414b-aaba-4095565ac5ab/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_WENDY FICTICIO SIMULADO.jpg",
    "solicitante_id": "7c503a42-cddf-414b-aaba-4095565ac5ab"
@@ -12240,6 +12289,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/7cfb2a2d-d797-42d4-a53c-94758ea964a9/foto-1.jpg",
    "confirmada_en": "2026-10-13T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_JUAN EJEMPLO MUESTRA.jpg",
    "solicitante_id": "7cfb2a2d-d797-42d4-a53c-94758ea964a9"
@@ -12256,6 +12306,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/7eee6731-4ea8-4916-a078-800b1ca7e703/foto-1.jpg",
    "confirmada_en": "2026-12-08T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_PABLO MODELO EJEMPLO.jpg",
    "solicitante_id": "7eee6731-4ea8-4916-a078-800b1ca7e703"
@@ -12272,6 +12323,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/7f370f11-a19e-4552-af86-dd97e341c2ad/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_CARLA MODELO EJEMPLO.jpg",
    "solicitante_id": "7f370f11-a19e-4552-af86-dd97e341c2ad"
@@ -12288,6 +12340,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/8116fc20-d786-47f6-afa6-801a10f085b9/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_XIMENA SIMULADO MUESTRA.jpg",
    "solicitante_id": "8116fc20-d786-47f6-afa6-801a10f085b9"
@@ -12304,6 +12357,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/84a21dbf-161e-4044-a213-f660eeb0b14c/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_VALERIA PRUEBA MODELO.jpg",
    "solicitante_id": "84a21dbf-161e-4044-a213-f660eeb0b14c"
@@ -12320,6 +12374,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/8eae0ed1-fca7-4ed0-a315-d6361c87c422/foto-1.jpg",
    "confirmada_en": "2026-11-25T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_GLORIA MUESTRA FICTICIO.jpg",
    "solicitante_id": "8eae0ed1-fca7-4ed0-a315-d6361c87c422"
@@ -12336,6 +12391,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/90c0ea92-100b-499c-aea9-ec9f2cbbc0f5/foto-1.jpg",
    "confirmada_en": "2026-10-13T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_FABIAN SIMULADO MUESTRA.jpg",
    "solicitante_id": "90c0ea92-100b-499c-aea9-ec9f2cbbc0f5"
@@ -12352,6 +12408,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/937e6aff-87c6-48b7-afbe-75a61f96e5f8/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_YOLANDA EJEMPLO PRUEBA.jpg",
    "solicitante_id": "937e6aff-87c6-48b7-afbe-75a61f96e5f8"
@@ -12368,6 +12425,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/94586179-43d4-4d00-af2a-848d1860a484/foto-1.jpg",
    "confirmada_en": "2026-10-13T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_ELENA MODELO EJEMPLO.jpg",
    "solicitante_id": "94586179-43d4-4d00-af2a-848d1860a484"
@@ -12384,6 +12442,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/9bf5539b-3ab6-4d37-af3a-526ac9312284/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_ZACARIAS PRUEBA MODELO.jpg",
    "solicitante_id": "9bf5539b-3ab6-4d37-af3a-526ac9312284"
@@ -12400,6 +12459,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/9f1257cf-b172-4e56-ae95-269f5fead83d/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_LETICIA SUPUESTO DESBLOQUEO.jpg",
    "solicitante_id": "9f1257cf-b172-4e56-ae95-269f5fead83d"
@@ -12416,6 +12476,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/a25a152c-2bf4-4664-a8f9-ad128fdde848/foto-1.jpg",
    "confirmada_en": "2026-11-04T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_HECTOR FICTICIO SIMULADO.jpg",
    "solicitante_id": "a25a152c-2bf4-4664-a8f9-ad128fdde848"
@@ -12432,6 +12493,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/a2666a5a-0277-4583-a442-a5c27731ee36/foto-1.jpg",
    "confirmada_en": "2026-12-01T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_IRENE FICTICIO SIMULADO.jpg",
    "solicitante_id": "a2666a5a-0277-4583-a442-a5c27731ee36"
@@ -12448,6 +12510,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/a30cf32a-f257-407e-a47b-ee9a059e8474/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_HILARIO SUPUESTO REPROGRAMA.jpg",
    "solicitante_id": "a30cf32a-f257-407e-a47b-ee9a059e8474"
@@ -12464,6 +12527,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/a5c6cde4-4c27-4fed-a850-77b3217bd4fa/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_WENDY MODELO EJEMPLO.jpg",
    "solicitante_id": "a5c6cde4-4c27-4fed-a850-77b3217bd4fa"
@@ -12480,6 +12544,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/a5f29365-181a-4c92-a268-4a4029c2c9f5/foto-1.jpg",
    "confirmada_en": "2026-12-03T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_JUAN EJEMPLO MUESTRA.jpg",
    "solicitante_id": "a5f29365-181a-4c92-a268-4a4029c2c9f5"
@@ -12496,6 +12561,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/a615e119-b885-4a9a-ae16-386dc9efaef8/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_PABLO FICTICIO SIMULADO.jpg",
    "solicitante_id": "a615e119-b885-4a9a-ae16-386dc9efaef8"
@@ -12512,6 +12578,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/aa0e7387-9367-4125-aa0a-2c4431ae6bd4/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_ROSA EJEMPLO PRUEBA.jpg",
    "solicitante_id": "aa0e7387-9367-4125-aa0a-2c4431ae6bd4"
@@ -12528,6 +12595,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/af0df2ec-006a-4fc4-a275-2f711aed3532/foto-1.jpg",
    "confirmada_en": "2026-10-13T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_CARLA PRUEBA MODELO.jpg",
    "solicitante_id": "af0df2ec-006a-4fc4-a275-2f711aed3532"
@@ -12544,6 +12612,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/b0533310-0bda-4e7b-af42-3cd15c73f2d6/foto-1.jpg",
    "confirmada_en": "2026-12-01T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_KARLA SIMULADO MUESTRA.jpg",
    "solicitante_id": "b0533310-0bda-4e7b-af42-3cd15c73f2d6"
@@ -12560,6 +12629,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/b4911a5b-1aa9-4e14-a874-b7cd82282c1a/foto-1.jpg",
    "confirmada_en": "2026-12-01T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_NESTOR PRUEBA MODELO.jpg",
    "solicitante_id": "b4911a5b-1aa9-4e14-a874-b7cd82282c1a"
@@ -12576,6 +12646,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/b67eb5d7-c863-4900-a9d0-e4f3719bca06/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_ULISES PRUEBA MODELO.jpg",
    "solicitante_id": "b67eb5d7-c863-4900-a9d0-e4f3719bca06"
@@ -12592,6 +12663,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/b758208c-1561-4de7-a555-ca182e501e14/foto-1.jpg",
    "confirmada_en": "2026-10-13T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_JORGE FICTICIO SIMULADO.jpg",
    "solicitante_id": "b758208c-1561-4de7-a555-ca182e501e14"
@@ -12608,6 +12680,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/b7c2246b-021d-49f1-a62c-a10e46a86c7e/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_FAUSTO SUPUESTO CANCELA.jpg",
    "solicitante_id": "b7c2246b-021d-49f1-a62c-a10e46a86c7e"
@@ -12624,6 +12697,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/bc4cbde4-5e01-4c32-a350-6a93516749fb/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_DIEGO SIMULADO MUESTRA.jpg",
    "solicitante_id": "bc4cbde4-5e01-4c32-a350-6a93516749fb"
@@ -12640,6 +12714,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/c16b4c47-728c-4910-a5b9-efe26efe0d46/foto-1.jpg",
    "confirmada_en": "2026-10-13T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_IRENE PRUEBA MODELO.jpg",
    "solicitante_id": "c16b4c47-728c-4910-a5b9-efe26efe0d46"
@@ -12656,6 +12731,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/c27bebcb-dad5-4265-a5b6-23afe207045e/foto-1.jpg",
    "confirmada_en": "2026-12-08T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_OFELIA SUPUESTO FACTURA.jpg",
    "solicitante_id": "c27bebcb-dad5-4265-a5b6-23afe207045e"
@@ -12672,6 +12748,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/c37c7829-b41c-4d37-a7d0-44d2628cb21e/foto-1.jpg",
    "confirmada_en": "2026-10-13T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_BRUNO MUESTRA FICTICIO.jpg",
    "solicitante_id": "c37c7829-b41c-4d37-a7d0-44d2628cb21e"
@@ -12688,6 +12765,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/c52ae32f-f47f-480b-aa40-d3940ce006d4/foto-1.jpg",
    "confirmada_en": "2026-11-25T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_CARLA FICTICIO SIMULADO.jpg",
    "solicitante_id": "c52ae32f-f47f-480b-aa40-d3940ce006d4"
@@ -12704,6 +12782,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/c5f9d9aa-c874-46d3-a037-9d273f6aa2e5/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_TERESA MUESTRA FICTICIO.jpg",
    "solicitante_id": "c5f9d9aa-c874-46d3-a037-9d273f6aa2e5"
@@ -12720,6 +12799,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/cc59c06f-9c38-45cc-a446-ea174ce65d83/foto-1.jpg",
    "confirmada_en": "2026-11-04T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_JORGE SIMULADO MUESTRA.jpg",
    "solicitante_id": "cc59c06f-9c38-45cc-a446-ea174ce65d83"
@@ -12736,6 +12816,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/cf10898b-3a83-4c8d-a77b-99a6b53e7c62/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_BRUNO FICTICIO SIMULADO.jpg",
    "solicitante_id": "cf10898b-3a83-4c8d-a77b-99a6b53e7c62"
@@ -12752,6 +12833,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/d370e20c-46a8-48f6-a509-44c7e8470971/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_ULISES FICTICIO SIMULADO.jpg",
    "solicitante_id": "d370e20c-46a8-48f6-a509-44c7e8470971"
@@ -12768,6 +12850,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/d5bfbb31-9bed-45af-ac77-f7dc5a651afb/foto-1.jpg",
    "confirmada_en": "2026-11-04T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_KARLA EJEMPLO PRUEBA.jpg",
    "solicitante_id": "d5bfbb31-9bed-45af-ac77-f7dc5a651afb"
@@ -12784,6 +12867,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/db3421b1-a000-4740-a2ea-956d7af1aec8/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_PABLO SIMULADO MUESTRA.jpg",
    "solicitante_id": "db3421b1-a000-4740-a2ea-956d7af1aec8"
@@ -12800,6 +12884,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/e1ce7215-5da5-48d1-acf6-74830574b7a1/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_ELENA EJEMPLO PRUEBA.jpg",
    "solicitante_id": "e1ce7215-5da5-48d1-acf6-74830574b7a1"
@@ -12816,6 +12901,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/e3ab3c6d-4b36-48eb-adbd-b0d002923d93/foto-1.jpg",
    "confirmada_en": "2026-10-13T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_HECTOR MUESTRA FICTICIO.jpg",
    "solicitante_id": "e3ab3c6d-4b36-48eb-adbd-b0d002923d93"
@@ -12832,6 +12918,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/e6cc7709-5a4c-4415-a79a-302d7ef00ae1/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_INES SUPUESTO REABRE.jpg",
    "solicitante_id": "e6cc7709-5a4c-4415-a79a-302d7ef00ae1"
@@ -12848,6 +12935,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/e7110362-f184-48f3-aeab-43102ddf26ae/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_JULIAN SUPUESTO BLOQUEO.jpg",
    "solicitante_id": "e7110362-f184-48f3-aeab-43102ddf26ae"
@@ -12864,6 +12952,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/e9fb9452-a277-4bf3-a54b-e1eccc99b62c/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_TERESA PRUEBA MODELO.jpg",
    "solicitante_id": "e9fb9452-a277-4bf3-a54b-e1eccc99b62c"
@@ -12880,6 +12969,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/eda1b6b4-6960-4da1-a106-f775cf1679e1/foto-1.jpg",
    "confirmada_en": "2026-12-01T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_JORGE MODELO EJEMPLO.jpg",
    "solicitante_id": "eda1b6b4-6960-4da1-a106-f775cf1679e1"
@@ -12896,6 +12986,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/f6751d6b-222d-4983-ad69-1b9d2018e62a/foto-1.jpg",
    "confirmada_en": "2026-11-04T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_IRENE MODELO EJEMPLO.jpg",
    "solicitante_id": "f6751d6b-222d-4983-ad69-1b9d2018e62a"
@@ -12912,6 +13003,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/f6bca90a-f7db-4faa-ab2f-5105abb2d225/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_WENDY SIMULADO MUESTRA.jpg",
    "solicitante_id": "f6bca90a-f7db-4faa-ab2f-5105abb2d225"
@@ -12928,6 +13020,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/f6e48496-1699-4b15-af4a-e4270249e05f/foto-1.jpg",
    "confirmada_en": null,
+   "sustituida_en": null,
    "confirmada_por": null,
    "nombre_archivo": "FOTOGRAFIA_LUIS SIMULADO MUESTRA.jpg",
    "solicitante_id": "f6e48496-1699-4b15-af4a-e4270249e05f"
@@ -12944,6 +13037,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/fa157679-60bc-4543-a046-e5188ea1b6af/foto-1.jpg",
    "confirmada_en": "2026-12-02T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_GENOVEVA SUPUESTO RETIRA.jpg",
    "solicitante_id": "fa157679-60bc-4543-a046-e5188ea1b6af"
@@ -12960,6 +13054,7 @@
    "tamano_bytes": 184320,
    "archivo_clave": "ficticio/personas/fbe2598f-e9f8-4ffd-a3ca-6d5838c6e924/foto-1.jpg",
    "confirmada_en": "2026-11-10T10:30:00-06:00",
+   "sustituida_en": null,
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_GLORIA PRUEBA MODELO.jpg",
    "solicitante_id": "fbe2598f-e9f8-4ffd-a3ca-6d5838c6e924"

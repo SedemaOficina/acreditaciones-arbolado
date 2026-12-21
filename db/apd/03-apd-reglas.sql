@@ -842,7 +842,7 @@ COMMENT ON FUNCTION apd.acceso_correcto(text) IS 'Entrada correcta: rechaza si h
 -- cotejo el personal la confirma contra la identificación oficial y en la cita no se toma otra (decisión
 -- 2026-10-17). La carga del personal (origen cotejo, queda confirmada) se conserva en la base para el caso
 -- de actualizar una fotografía ya confirmada, que está por decidir (P100); hoy ninguna pantalla la usa.
--- Una carga nueva sustituye a la anterior sin borrarla.
+-- Una carga nueva sustituye a la anterior; la anterior se borra después (apd.depurar_fotografias, R50).
 CREATE FUNCTION apd.fotografia_alta() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE de_personal boolean := apd.contexto('usuario_tipo') = 'personal';
 BEGIN
@@ -888,6 +888,8 @@ BEGIN
   IF NEW.vigente AND NOT OLD.vigente THEN
     PERFORM apd.error('foto_inmutable', 'Una fotografía sustituida no vuelve a ser la vigente');
   END IF;
+  -- La fecha de sustitución la pone la base, al dejar de ser la vigente; después no se edita
+  NEW.sustituida_en := CASE WHEN OLD.vigente AND NOT NEW.vigente THEN apd.ahora() ELSE OLD.sustituida_en END;
   IF NEW.estado IS DISTINCT FROM OLD.estado THEN
     IF OLD.estado = 'confirmada' THEN
       PERFORM apd.error('foto_confirmada', 'Una fotografía confirmada no se desconfirma');
@@ -908,6 +910,43 @@ BEGIN
 END $$;
 CREATE TRIGGER fotografia_cambio BEFORE UPDATE ON apd.fotografia
   FOR EACH ROW EXECUTE FUNCTION apd.fotografia_cambio();
+
+-- La fotografía anterior no se conserva (decisión de Liber del 21/12/2026, marca sobre R50): se borra a los
+-- dias_conservar_foto_anterior días de sustituida o en cuanto la persona tiene su fotografía vigente confirmada, lo que
+-- ocurra primero. Mientras, sirve para aclarar una suplantación (R47, R48). La vigente nunca se borra.
+CREATE FUNCTION apd.foto_anterior_borrable(p_solicitante uuid, p_sustituida_en timestamptz) RETURNS boolean
+  LANGUAGE sql STABLE AS $$
+  SELECT p_sustituida_en IS NOT NULL AND (
+           p_sustituida_en <= apd.ahora() - make_interval(days => apd.parametro_texto('dias_conservar_foto_anterior')::integer)
+        OR EXISTS (SELECT 1 FROM apd.fotografia v WHERE v.solicitante_id = p_solicitante AND v.vigente AND v.estado = 'confirmada'))
+$$;
+COMMENT ON FUNCTION apd.foto_anterior_borrable(uuid, timestamptz) IS 'Una fotografía sustituida ya se puede borrar: pasó el plazo de dias_conservar_foto_anterior o la vigente de la persona ya está confirmada (R50).';
+
+CREATE FUNCTION apd.fotografia_baja() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD.vigente THEN
+    PERFORM apd.error('foto_vigente', 'La fotografía vigente de la persona no se borra');
+  END IF;
+  IF NOT apd.foto_anterior_borrable(OLD.solicitante_id, OLD.sustituida_en) THEN
+    PERFORM apd.error('foto_en_plazo', format('La fotografía anterior se conserva %s días o hasta que se confirme la nueva',
+      apd.parametro_texto('dias_conservar_foto_anterior')));
+  END IF;
+  PERFORM apd.registrar('foto_anterior_borrada', 'solicitante', OLD.solicitante_id::text,
+    format('Fotografía anterior borrada (sustituida el %s)', to_char(OLD.sustituida_en AT TIME ZONE 'America/Mexico_City', 'DD/MM/YYYY')));
+  RETURN OLD;
+END $$;
+CREATE TRIGGER fotografia_baja BEFORE DELETE ON apd.fotografia
+  FOR EACH ROW EXECUTE FUNCTION apd.fotografia_baja();
+
+-- La llama el servicio cada día y justo después de confirmar una fotografía. Borra los registros que ya se pueden borrar
+-- y devuelve las claves de sus archivos, para que el servicio los borre también del almacén.
+CREATE FUNCTION apd.depurar_fotografias() RETURNS TABLE (archivo_clave text)
+  LANGUAGE sql VOLATILE AS $$
+  DELETE FROM apd.fotografia f
+   WHERE NOT f.vigente AND apd.foto_anterior_borrable(f.solicitante_id, f.sustituida_en)
+  RETURNING f.archivo_clave
+$$;
+COMMENT ON FUNCTION apd.depurar_fotografias() IS 'Borra las fotografías anteriores que ya no se conservan (R50) y devuelve las claves de sus archivos para borrarlos del almacén.';
 
 -- ───────────────────────────── Vigencia de acreditaciones ─────────────────────────────
 -- Decisiones de vigencia y renovación (2026-10-14):

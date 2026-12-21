@@ -197,7 +197,10 @@ calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación regis
   al crear su cuenta y la cambia mientras nadie la confirme; en el cotejo documental la confirma el personal contra la
   identificación (con su usuario y fecha, en la bitácora); en la cita no se toma otra (decisión 2026-10-17). Ya
   confirmada, la persona no la cambia; cómo se actualiza: P100 (la base aún admite que el personal cargue una, con
-  origen `cotejo`, sin pantalla que lo use). No se modifica ni se borra: la nueva sustituye a la anterior. Tiene que
+  origen `cotejo`, sin pantalla que lo use). No se modifica: la nueva sustituye a la anterior, que la base marca con su fecha de sustitución (`sustituida_en`)
+  y que se borra, registro y archivo, a los `dias_conservar_foto_anterior` (30) días o en cuanto la nueva está confirmada
+  (`apd.depurar_fotografias`, que el servicio corre cada día y tras confirmar; bitácora `foto_anterior_borrada`;
+  decisión de Liber del 21/12/2026 sobre R50). La vigente no se borra. Tiene que
   verse clara: el día del examen, quien lo aplica la usa para confirmar que es la persona y tomarle asistencia
   (decisión 2026-10-17).
 - **Material de estudio** (`apd.material_estudio`, decisión 2026-10-18): lo carga y lo cambia sólo el personal

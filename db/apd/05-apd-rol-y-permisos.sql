@@ -63,8 +63,9 @@ GRANT UPDATE (curp, nombre, primer_apellido, segundo_apellido, correo, telefono,
               intentos_fallidos, bloqueada_hasta, bloqueo_motivo, debe_cambiar_contrasena) ON apd.solicitante TO apd_api;
 GRANT SELECT, INSERT, DELETE ON apd.sesion_solicitante TO apd_api;
 GRANT UPDATE (cerrada_en) ON apd.sesion_solicitante TO apd_api;
--- Fotografía de frente: no se borra; la confirmación sólo cambia estado (y la sustitución, vigente)
-GRANT SELECT, INSERT ON apd.fotografia TO apd_api;
+-- Fotografía de frente: la confirmación sólo cambia estado (y la sustitución, vigente). Sólo se borra una anterior que ya
+-- no se conserva (apd.fotografia_baja, R50)
+GRANT SELECT, INSERT, DELETE ON apd.fotografia TO apd_api;
 GRANT UPDATE (estado, vigente) ON apd.fotografia TO apd_api;
 
 -- Trámite
