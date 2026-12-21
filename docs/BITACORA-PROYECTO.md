@@ -3504,3 +3504,22 @@ Pedidos de Liber del 21/12/2026 sobre «Grupos» (con capturas del tablero y de 
 - Pruebas ajustadas: botón «Agregar 1 persona», semana del grupo nuevo con su día, cupo del panel por «Límite del
   grupo» y el plegable en `probar-volumen`.
 - Sin cambios de base, correos ni lineamientos. Mapa del trámite sin cambios (no cambian pasos, reglas ni perfiles).
+
+## 2026-12-21 · Bloque 188 · El lugar va junto a la cita: sin «Dónde es» ni mapa dentro de la página
+
+Liber, con capturas de «Mis trámites» de una persona con cita de cotejo documental: el bloque «Dónde es» repetía lo que
+ya dice «Lugar de la cita» y tenía dos botones («Ver el mapa» y «Abrir en Google Maps»). Pidió dejar en el lugar de la
+cita la dirección, las referencias para llegar y el enlace a Google Maps, y nada más.
+
+- Pantalla (`tramites.js`, `lugarDato`): «Lugar de la cita», «Lugar del curso» y «Dónde recogerla» llevan la sede con
+  su dirección, «Pendiente: referencias para llegar…» mientras sigan pendientes y un solo enlace «Abrir en Google Maps»
+  (otra pestaña, 44 px). Lo mismo, para no perder el dato, en la reposición con el acta aceptada y al aprobar el examen
+  («Dónde recogerla»), que antes sólo lo decía «Dónde es». Sin dirección, el lugar va «por confirmar» y sin enlace.
+- Se quitan el bloque «Dónde es» (`tramites.html`), el botón «Ver el mapa», el marco de Google, `.mapa-sede` y la
+  excepción `frame-src` de la política de contenido (`construir-sitio.mjs`): ninguna página carga nada de Google.
+- Pruebas: `SOLO=mapa` reescrita (lugar con dirección, referencias y enlace por cada cita, curso o entrega, en 320, 390 y
+  1280 px; cita y curso a la vez; sin lugar; sede sin dirección; axe); `SOLO=csp` sin excepción; `SOLO=reposicion`
+  busca «Dónde recogerla».
+- Pendientes: P68 y P31 (el aviso de privacidad ya no necesita hablar del mapa). DECISIONES: la del 23/10/2026 queda
+  sustituida. Lista de correos sin cambios. Mapa del trámite: sólo pantalla.
+- probar-sitio: 3,777 comprobaciones en verde; acomodos: 195 pantallas, 0 por revisar.
