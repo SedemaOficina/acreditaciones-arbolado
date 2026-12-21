@@ -274,7 +274,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-10-15",
       "titulo": "Cambio de correo en «Mi perfil» sin comprobar que el correo nuevo es de la persona",
-      "recomendacion": "Enviar un enlace de confirmación al correo nuevo y un aviso al anterior (aviso C3; requiere el servicio de correo, P23). Ya construido: el correo nuevo no puede ser el de otra cuenta activa.",
+      "recomendacion": "Enviar un enlace de confirmación al correo nuevo y un aviso al anterior (aviso C3; requiere el servicio de correo, P23). Ya construido: el correo nuevo no puede ser el de otra cuenta activa. Decisión de Liber (21/12/2026, tablero): acepta la recomendación; se construye al pasar al SIA, con su servicio de correo.",
       "lineamientos": "Anteproyecto 0.5: Cap. XI. Incorporado."
     },
     {
@@ -430,7 +430,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-10-17",
       "titulo": "Dos revisoras pueden abrir y decidir la misma solicitud al mismo tiempo",
-      "recomendacion": "Hallazgo de la auditoría de tareas (M11). Con varias personas en revisión, nada impide que dos abran la misma solicitud de la bandeja. En la etapa 3, con la API: marcar en la bandeja «La está revisando …» mientras alguien la tiene abierta y, al registrar, avisar si otra persona ya la decidió (desde la versión 0.57 la base bloquea la solicitud y rechaza la segunda revisión de la misma vuelta con apd:revision_ya_registrada; auditoría del 19/10/2026, E2-01; contrato de la API en P159). En la versión de prueba no aplica: todo ocurre en un solo navegador."
+      "recomendacion": "Hallazgo de la auditoría de tareas (M11). Con varias personas en revisión, nada impide que dos abran la misma solicitud de la bandeja. En la etapa 3, con la API: marcar en la bandeja «La está revisando …» mientras alguien la tiene abierta y, al registrar, avisar si otra persona ya la decidió (desde la versión 0.57 la base bloquea la solicitud y rechaza la segunda revisión de la misma vuelta con apd:revision_ya_registrada; auditoría del 19/10/2026, E2-01; contrato de la API en P159). En la versión de prueba no aplica: todo ocurre en un solo navegador. Decisión de Liber (21/12/2026, tablero): acepta la recomendación; se construye en la etapa 3, con la API."
     },
     {
       "id": "P124",
@@ -591,14 +591,6 @@
       "desde": "2026-10-19",
       "titulo": "Bitácora sellada en cadena antes de usar datos reales",
       "recomendacion": "Decisión de Liber (19/10/2026, auditoría E2-05): ya se guarda la huella de cada respaldo aparte y se prueba la restauración (probar-base, paso 7); antes de datos reales, cada fila de la bitácora guarda la huella de la anterior, con una función de verificación que corre después de cada restauración."
-    },
-    {
-      "id": "P170",
-      "grupo": "sia",
-      "bloquea": "etapa 3",
-      "desde": "2026-10-19",
-      "titulo": "Que una persona sólo pueda tocar sus propias filas (pertenencia en la base)",
-      "recomendacion": "Seguridad 17/10, D-06, parcial desde la 0.57: la asistencia y el examen ya exigen sesión de personal y su propio nombre, pero la base no compara solicitud.solicitante_id con la persona de la sesión. En la etapa 3: contexto apd.solicitante_id y regla de pertenencia; pruebas de la API con dos personas (ver P159). Desde la auditoría del 12/12/2026 (bloque 4), la reposición de la credencial y la adscripción de la solicitud ya comparan la dueña con apd.solicitante_id (apd.comprobar_pertenencia, no_es_de_la_persona); falta el resto de las tablas."
     },
     {
       "id": "P172",
@@ -1816,6 +1808,12 @@
     {
       "titulo": "Marca de Liber en el mapa sobre R50: las fotografías anteriores no se conservan",
       "como": "Decisión de Liber del 21/12/2026 (ficha, opción «Borrarlas a los 30 días»), bloque 182: la anterior se borra, registro y archivo, a los dias_conservar_foto_anterior (30) días naturales de sustituida o en cuanto la nueva está confirmada, lo que ocurra primero (apd.depurar_fotografias, con bitácora foto_anterior_borrada). Mientras, sirve para aclarar una suplantación (R47, R48). La vigente nunca se borra.",
+      "fecha": "2026-12-21"
+    },
+    {
+      "id": "P170",
+      "titulo": "Que una persona sólo pueda tocar sus propias filas (pertenencia en la base) (P170)",
+      "como": "Decisión de Liber del 21/12/2026 (tablero, acepta la recomendación), bloque 183: apd.comprobar_pertenencia en todo lo que escribe la persona solicitante: su cuenta (solicitante_cambio), su fotografía (fotografia_alta), sus solicitudes (solicitud_alta y solicitud_cambio), sus documentos (documento_alta) y sus reposiciones (ya estaba). Sin el id de su cuenta en la sesión tampoco escribe. Lo que lee lo acota la API (P159).",
       "fecha": "2026-12-21"
     }
   ],

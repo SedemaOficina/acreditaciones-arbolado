@@ -279,7 +279,7 @@ const casos = [
      ASSERT NOT EXISTS (SELECT 1 FROM apd.bandeja_demanda WHERE solicitud_id = ${POR_FACTURAR});
      ASSERT EXISTS (SELECT 1 FROM apd.bandeja_facturacion WHERE solicitud_id = ${POR_FACTURAR} AND dias_por_facturar >= 0); END $$;`],
   ['La persona solicitante no carga la factura: la carga facturación', { codigo: 'factura_de_facturacion' }, null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = ${POR_FACTURAR}))::text, true);
      ${DOC_PEQUENO(POR_FACTURAR, 'factura_pago')}`],
   ['El personal de la cita ya no carga la factura: la carga facturación', { codigo: 'factura_de_facturacion' }, null, `
      ${DOC_PEQUENO(POR_FACTURAR, 'factura_pago')}`],
@@ -292,7 +292,7 @@ const casos = [
      ${DOC_PEQUENO("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)", 'factura_pago')}`],
   ['La persona solicitante no liga la factura a su solicitud', { codigo: 'factura_de_facturacion' }, null, `
      ${FACTURA_ALTA(POR_FACTURAR)}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = ${POR_FACTURAR} LIMIT 1))::text, true);
      UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = ${POR_FACTURAR};`],
   ['La factura no se liga en la cita: el pago se verifica primero', { codigo: 'factura_fuera_de_turno' }, null, `
      ${FACTURA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}`],
@@ -359,7 +359,7 @@ const casos = [
      UPDATE apd.documento SET nombre_archivo = 'otro.pdf' WHERE solicitud_id = ${BORRADOR};`],
   // ── Fotografía de frente de la persona (decisión 2026-10-14) ──
   ['Sin fotografía de frente no se envía la solicitud', { codigo: 'sin_fotografia' }, null, `${SIN_FOTO}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = '00000000-0000-4000-a000-000000000012' LIMIT 1))::text, true);
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000012';`],
   ['Con su fotografía la solicitud se envía y la foto queda por confirmar', 'ok', null, `${SIN_FOTO}
      SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', '00000000-0000-4000-a000-000000000011', true);
@@ -369,7 +369,7 @@ const casos = [
                           WHERE solicitante_id = '00000000-0000-4000-a000-000000000011' AND vigente); END $$;`],
   ['La fotografía sólo se admite como imagen', { sqlstate: '23514' }, null, FOTO(COTEJO_PERSONA, 'application/pdf')],
   ['Mientras nadie la confirma, la persona cambia su foto y la anterior queda guardada (hasta su depuración)', 'ok', null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (${COTEJO_PERSONA})::text, true);
      ${FOTO(COTEJO_PERSONA)}
      DO $$ BEGIN
        ASSERT (SELECT count(*) FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente) = 1;
@@ -377,7 +377,7 @@ const casos = [
      END $$;`],
   // La fotografía anterior no se conserva (Liber, 21/12/2026, sobre R50): se borra a los 30 días o al confirmarse la nueva
   ['Al cambiar su foto, la base anota cuándo se sustituyó la anterior', 'ok', null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (${COTEJO_PERSONA})::text, true);
      ${FOTO(COTEJO_PERSONA)}
      ${FOTO(COTEJO_PERSONA)}
      DO $$ BEGIN
@@ -389,13 +389,13 @@ const casos = [
   ['La fotografía vigente no se borra', { codigo: 'foto_vigente' }, null, `
      DELETE FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;`],
   ['Antes de 30 días y sin confirmar la nueva, la anterior se conserva', { codigo: 'foto_en_plazo' }, null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (${COTEJO_PERSONA})::text, true);
      ${FOTO(COTEJO_PERSONA)}
      ${FOTO(COTEJO_PERSONA)}
      SELECT set_config('apd.usuario_tipo', 'personal', true);
      DELETE FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND NOT vigente AND sustituida_en = apd.ahora();`],
   ['Pasados 30 días, la depuración borra la anterior, deja la vigente y lo anota en la bitácora', 'ok', null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (${COTEJO_PERSONA})::text, true);
      ${FOTO(COTEJO_PERSONA)}
      ${FOTO(COTEJO_PERSONA)}
      CREATE TEMP TABLE anterior AS SELECT archivo_clave FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND NOT vigente AND sustituida_en = apd.ahora();
@@ -410,7 +410,7 @@ const casos = [
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'foto_anterior_borrada' AND entidad_id = (${COTEJO_PERSONA})::text);
      END $$;`],
   ['Confirmada la nueva, la depuración borra las anteriores el mismo día', 'ok', null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (${COTEJO_PERSONA})::text, true);
      ${FOTO(COTEJO_PERSONA)}
      SELECT set_config('apd.usuario_tipo', 'personal', true);
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;
@@ -419,6 +419,25 @@ const casos = [
        ASSERT NOT EXISTS (SELECT 1 FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND NOT vigente);
        ASSERT (SELECT estado = 'confirmada' FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente);
      END $$;`],
+  // Pertenencia en todo lo que escribe la persona (P170, decisión de Liber del 21/12/2026)
+  ['Pertenencia: la persona no carga la fotografía de otra cuenta', { codigo: 'no_es_de_la_persona' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ${PERSONA_VIGENTE}::text, true);
+     ${FOTO(COTEJO_PERSONA)}`],
+  ['Pertenencia: la persona no carga documentos en la solicitud de otra', { codigo: 'no_es_de_la_persona' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ${PERSONA_VIGENTE}::text, true);
+     ${DOC_PEQUENO(BORRADOR, 'comprobante_domicilio')}`],
+  ['Pertenencia: la persona no envía ni cambia la solicitud de otra', { codigo: 'no_es_de_la_persona' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ${PERSONA_VIGENTE}::text, true);
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${BORRADOR};`],
+  ['Pertenencia: la persona no abre una solicitud a nombre de otra', { codigo: 'no_es_de_la_persona' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ${PERSONA_VIGENTE}::text, true);
+     INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios) VALUES (${COTEJO_PERSONA}, 'poda', 'nueva', 'secundaria');`],
+  ['Pertenencia: la persona no cambia el correo de otra cuenta', { codigo: 'no_es_de_la_persona' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ${PERSONA_VIGENTE}::text, true);
+     UPDATE apd.solicitante SET telefono = '5512345678' WHERE id = ${COTEJO_PERSONA};`],
+  ['Pertenencia: sin el id de su cuenta en la sesión, la persona no escribe', { codigo: 'no_es_de_la_persona' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', '', true);
+     ${FOTO(COTEJO_PERSONA)}`],
   ['La persona no confirma su propia fotografía', { codigo: 'foto_de_personal' }, null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;`],
@@ -430,7 +449,7 @@ const casos = [
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;
      DO $$ BEGIN ASSERT (SELECT confirmada_por = 'prueba.automatica' AND confirmada_en IS NOT NULL FROM apd.fotografia
                           WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente); END $$;
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (${COTEJO_PERSONA})::text, true);
      ${FOTO(COTEJO_PERSONA)}`],
   ['Con la foto tomada en el cotejo la cita concluye sin factura: queda por facturar y la persona recibe su expediente consecutivo', 'ok', DIA_CITA, `
      ${FOTO(COTEJO_PERSONA)}
@@ -489,7 +508,7 @@ const casos = [
      UPDATE apd.solicitud SET cita_en = '2026-12-23 10:00-06' WHERE id = ${CITA_SOL};`],
   ['La persona no cambia su cita', { codigo: 'cita_de_personal' }, DIA_CITA, `
      ${NO_SE_PRESENTO}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL} LIMIT 1))::text, true);
      UPDATE apd.solicitud SET cita_en = '2026-12-23 10:00-06' WHERE id = ${CITA_SOL};`],
   ['Sin pago: otra cita, con el mismo monto', 'ok', DIA_CITA, `
      CREATE TEMP TABLE s AS SELECT id, pago_monto, pago_referencia FROM apd.solicitud WHERE id = ${CITA_SOL};
@@ -505,7 +524,7 @@ const casos = [
   ['En pausa, la persona carga el mismo día el documento que no coincidió y el cotejo se retoma', 'ok', '2026-12-15 10:30', `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
      ${PAUSA_DOC}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = (SELECT id FROM s)))::text, true);
      ${DOC_PEQUENO('(SELECT id FROM s)', 'comprobante_domicilio')}
      SELECT set_config('apd.usuario_tipo', 'personal', true);
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'comprobante_domicilio' AND vigente;
@@ -514,7 +533,7 @@ const casos = [
                   ASSERT (SELECT atendida_por = 'prueba.automatica' AND pausada_en IS NOT NULL FROM apd.cita WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'atendida'); END $$;`],
   ['En pausa, sólo se carga el documento que no coincidió', { codigo: 'carga_fuera_de_turno' }, '2026-12-15 10:30', `
      ${PAUSA_DOC}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL}))::text, true);
      ${DOC_PEQUENO(CITA_SOL, 'identificacion_oficial')}`],
   ['La pausa no se retoma al día siguiente', { codigo: 'pausa_vencida' }, '2026-12-15 10:30', `
      ${PAUSA_DOC}
@@ -542,7 +561,7 @@ const casos = [
   ['La persona no se desbloquea a sí misma', { codigo: 'bloqueo_de_personal' }, DIA_CITA, `
      CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
      UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT id FROM apd.solicitante WHERE id = (SELECT solicitante_id FROM s) LIMIT 1))::text, true);
      UPDATE apd.solicitante SET bloqueo_motivo = NULL, estado = 'activa' WHERE id = (SELECT solicitante_id FROM s);`],
   ['Bloqueada por identidad, la cuenta no se reactiva sin quitar el bloqueo', { codigo: 'bloqueo_por_identidad' }, DIA_CITA, `
      CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
@@ -868,6 +887,7 @@ const casos = [
      UPDATE apd.solicitud SET estado = 'enviada' WHERE folio = 'APD-S-2026-00049';`],
   ['La persona no reabre su solicitud', { codigo: 'transicion_invalida' }, '2026-12-09 10:00', `
      ${COMO('solicitante')}
+     SELECT set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE folio = 'APD-S-2026-00049' LIMIT 1))::text, true);
      UPDATE apd.solicitud SET estado = 'enviada' WHERE folio = 'APD-S-2026-00049';`],
   ['Al reabrir, la solicitud regresa a donde estaba', { codigo: 'reabrir_destino' }, '2026-12-09 10:00', `
      ${CORRIGE('directivo', 'error_personal')}
@@ -942,7 +962,7 @@ const casos = [
      ${FOTO_DOC("(SELECT solicitud_id FROM a)")}
      UPDATE apd.acreditacion SET entregada_en = apd.hoy() WHERE id = (SELECT id FROM a);`],
   ['La persona solicitante no carga el comprobante de recepción', { codigo: 'carga_de_personal' }, null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = (SELECT solicitud_id FROM apd.acreditacion WHERE origen = 'sistema' AND entregada_en IS NULL LIMIT 1)))::text, true);
      ${DOC_PEQUENO("(SELECT solicitud_id FROM apd.acreditacion WHERE origen = 'sistema' AND entregada_en IS NULL LIMIT 1)", 'acuse_entrega')}`],
   ['Con la foto de la credencial y el comprobante firmado se registra la entrega', 'ok', null, `
      CREATE TEMP TABLE a AS SELECT id, solicitud_id FROM apd.acreditacion WHERE origen = 'sistema' AND entregada_en IS NULL LIMIT 1;
@@ -964,7 +984,7 @@ const casos = [
      INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
      VALUES ('XAXX991231HNEXXX01', 'Otra', 'Persona', 'otra@ejemplo.local', '0000000098', 'x');`],
   ['La persona no corrige su propia CURP', { codigo: 'curp_sin_motivo' }, null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT id FROM apd.solicitante WHERE id = ${PERSONA_VIGENTE} LIMIT 1))::text, true);
      UPDATE apd.solicitante SET curp = 'XAXX991230HNEXXX08' WHERE id = ${PERSONA_VIGENTE};`],
   ['La Secretaría corrige una CURP con motivo, y queda en la bitácora y en el registro de correcciones', 'ok', null, `
      ${CORRIGE('revision_cotejo', 'cita')}
@@ -1166,7 +1186,7 @@ const casos = [
      DO $$ BEGIN ASSERT (SELECT adscripcion = 'alcaldia' FROM apd.solicitud WHERE id = '00000000-0000-4000-a000-000000000012'); END $$;`],
   // Factura con datos fiscales o a público en general; la constancia sólo en el primer caso (decisión de Liber del 2026-12-11)
   ['Sin decir cómo quiere su factura no se envía la solicitud', { codigo: 'sin_respuesta_factura' }, null, `${SIN_FOTO}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ('00000000-0000-4000-a000-000000000011')::text, true);
      ${FOTO("'00000000-0000-4000-a000-000000000011'")}
      UPDATE apd.solicitud SET factura_con_datos = NULL WHERE id = '00000000-0000-4000-a000-000000000012';
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000012';`],
@@ -1180,7 +1200,7 @@ const casos = [
        FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
       WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND (rc.obligatorio OR rc.requisito IN ('identificacion_oficial', 'comprobante_domicilio')) AND r.forma = 'documento' AND r.momento = 'en_linea'
         AND r.clave <> 'constancia_situacion_fiscal';
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ('00000000-0000-4000-a000-000000000241')::text, true);
      ${FOTO("'00000000-0000-4000-a000-000000000241'")}
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000242';
      DO $$ BEGIN ASSERT (SELECT estado = 'enviada' FROM apd.solicitud WHERE id = '00000000-0000-4000-a000-000000000242'); END $$;`],
@@ -1194,7 +1214,7 @@ const casos = [
        FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
       WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND (rc.obligatorio OR rc.requisito IN ('identificacion_oficial', 'comprobante_domicilio')) AND r.forma = 'documento' AND r.momento = 'en_linea'
         AND r.clave <> 'constancia_situacion_fiscal';
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ('00000000-0000-4000-a000-000000000243')::text, true);
      ${FOTO("'00000000-0000-4000-a000-000000000243'")}
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000244';`],
   ['Factura a público en general: un RFC que no es el genérico se rechaza', { codigo: 'factura_generica' }, null, `
@@ -1273,11 +1293,11 @@ const casos = [
      ${FACTURA('(SELECT id FROM g ORDER BY folio LIMIT 1)', { rfcReceptor: 'EJE010110AB1', nombre: 'ALCALDIA EJEMPLO' })}
      UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = (SELECT id FROM g ORDER BY folio DESC LIMIT 1);`, 'admin'],
   ['Una vez enviada, cómo quiere su factura ya no cambia', { codigo: 'solicitud_cerrada' }, null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND factura_con_datos ORDER BY folio LIMIT 1) LIMIT 1))::text, true);
      UPDATE apd.solicitud SET factura_con_datos = false
       WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND factura_con_datos ORDER BY folio LIMIT 1);`],
   ['Una vez enviada, la adscripción de la solicitud ya no cambia', { codigo: 'solicitud_cerrada' }, null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id FROM apd.solicitud WHERE estado = 'enviada' AND adscripcion = 'independiente' ORDER BY folio LIMIT 1)::text, true);
      UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan')
       WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND adscripcion = 'independiente' ORDER BY folio LIMIT 1);`],
   ['Una solicitud nueva propone la adscripción de la anterior de la persona', 'ok', null, `${SIN_FOTO}
@@ -1556,7 +1576,7 @@ const casos = [
      SELECT set_config('apd.motivo', 'Avisó por teléfono que ese día tiene trabajo.', true);
      UPDATE apd.solicitud SET cita_en = '2026-12-17 12:30-06' WHERE id = ${CITA_SOL};`],
   ['C8-B: la persona no reprograma su cita', { codigo: 'cita_de_personal' }, '2026-12-09 10:00', `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.motivo', 'Ese día tengo trabajo, gracias.', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL} LIMIT 1))::text, true), set_config('apd.motivo', 'Ese día tengo trabajo, gracias.', true);
      UPDATE apd.solicitud SET cita_en = '2026-12-17 12:30-06' WHERE id = ${CITA_SOL};`],
   ['C8-B: nadie marca una cita como «reprogramada» a mano', { codigo: 'cita_sin_reprogramar' }, '2026-12-09 10:00', `
      UPDATE apd.cita SET resultado = 'reprogramada', observacion = 'x' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`],
@@ -1755,6 +1775,7 @@ const casos = [
      INSERT INTO apd.acreditacion (id, numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
      VALUES ('00000000-0000-4000-a000-000000000052', 'PD-2024-K999', ${PERSONA_VIGENTE}, 'poda', '2025-01-15', 'kobo');
      ${COMO('solicitante')}
+     SELECT set_config('apd.solicitante_id', (${PERSONA_VIGENTE})::text, true);
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', '00000000-0000-4000-a000-000000000052');`],
   ['Con la cita validada, pasar a observaciones exige decir qué no coincidió', { codigo: 'cotejo_sin_motivo' }, null, `
@@ -1804,7 +1825,7 @@ const casos = [
      UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);`, 'admin'],
   ['La persona no cambia su factura a su nombre después de enviar, ni con la cita abierta', { codigo: 'factura_fuera_de_cita' }, null, `
      ${PUBLICO_EN_CITA}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = (SELECT id FROM s) LIMIT 1))::text, true);
      UPDATE apd.solicitud SET factura_con_datos = true WHERE id = (SELECT id FROM s);`, 'admin'],
   ['Después de la cita, el personal tampoco cambia la factura a su nombre', { codigo: 'factura_fuera_de_cita' }, null, `
      CREATE TEMP TABLE g AS SELECT id FROM apd.solicitud WHERE factura_con_datos = false AND estado = 'validada_en_linea' ORDER BY folio LIMIT 1;
@@ -1873,11 +1894,11 @@ const casos = [
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica'
       WHERE ctid = (SELECT ctid FROM apd.documento WHERE NOT vigente ORDER BY cargado_en LIMIT 1);`],
   ['Una fotografía sustituida no vuelve a ser la vigente', { codigo: 'foto_inmutable' }, null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (${COTEJO_PERSONA})::text, true);
      ${FOTO(COTEJO_PERSONA)}
      UPDATE apd.fotografia SET vigente = true WHERE solicitante_id = ${COTEJO_PERSONA} AND NOT vigente;`],
   ['Sólo se confirma la fotografía vigente', { codigo: 'foto_sustituida' }, null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (${COTEJO_PERSONA})::text, true);
      ${FOTO(COTEJO_PERSONA)}
      SELECT set_config('apd.usuario_tipo', 'personal', true);
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${COTEJO_PERSONA} AND NOT vigente AND estado = 'pendiente';`],
@@ -1981,7 +2002,7 @@ const casos = [
        FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
       WHERE rc.tipo_acreditacion = 'poda' AND rc.modalidad = 'nueva' AND (rc.obligatorio OR rc.requisito IN ('identificacion_oficial', 'comprobante_domicilio')) AND r.forma = 'documento' AND r.momento = 'en_linea';
      ${FOTO("'00000000-0000-4000-a000-000000000233'")}
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = '00000000-0000-4000-a000-000000000234' LIMIT 1))::text, true);
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000234';`],
   // Fines de semana (P150, P151): ni cursos ni citas en sábado o domingo; plazos en días hábiles
   ['Curso de 5 días que empieza en martes (cae en sábado) se rechaza (P151)', { codigo: 'curso_en_fin_de_semana' }, '2026-12-09 10:00', `
@@ -2141,14 +2162,17 @@ const casos = [
      ASSERT (SELECT cancelada_por = 'directivo.ficticio' FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}); END $$;`],
   ['No se renueva una cancelada, aunque esté en su ventana de renovación (P120)', { codigo: 'renovacion_cancelada' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
+     SELECT set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}))::text, true);
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}), 'poda', 'renovacion', ${ACRED_CANCELADA});`],
   ['Una cancelada no impide una solicitud nueva (si y cuándo puede volver a pedirla lo fija la Dirección Jurídica, P120)', 'ok', '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
+     SELECT set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}))::text, true);
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}), 'poda', 'nueva', 'preparatoria');`],
   ['Una poda cancelada no sirve de requisito para la de dictaminador (P120)', { codigo: 'sin_poda_vigente' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
+     SELECT set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}))::text, true);
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE id = ${ACRED_CANCELADA}), 'dictaminador', 'nueva', 'licenciatura');`],
   ['Una cancelada corta la cuenta de los dos años de poda para pedir la de dictaminador (P120, sesión del 23/10)', 'ok', '2026-12-09 12:00', `
@@ -2169,6 +2193,7 @@ const casos = [
      UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]'
       WHERE solicitante_id = (SELECT id FROM p) AND emitida_en = '2025-07-27';
      SELECT set_config('apd.ahora_simulado', '2026-12-09 12:00-06', true); ${COMO('solicitante', 'persona@ejemplo.local')}
+     SELECT set_config('apd.solicitante_id', ((SELECT id FROM p))::text, true);
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios) VALUES ((SELECT id FROM p), 'dictaminador', 'nueva', 'licenciatura');`],
   ['La cancelación cierra la renovación que estaba en trámite, con el motivo (P120)', 'ok', '2026-12-09 12:00', `
      ${PERFIL('administracion')}
@@ -2729,7 +2754,7 @@ const casos = [
   ['Oportunidades: la persona de una solicitud cerrada así inicia otra de inmediato (ninguna regla de «una solicitud activa» lo impide)', 'ok', '2026-12-09 12:00', `
      CREATE TEMP TABLE p AS SELECT solicitante_id AS id, (SELECT correo FROM apd.solicitante WHERE id = solicitante_id) AS correo
        FROM apd.solicitud WHERE motivo_cierre = 'Se agotaron las oportunidades de corrección' AND estado = 'concluida_sin_atender' LIMIT 1;
-     SELECT set_config('apd.usuario', (SELECT correo FROM p), true), set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario', (SELECT correo FROM p), true), set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT id::text FROM p), true);
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios) VALUES ((SELECT id FROM p), 'poda', 'nueva', 'secundaria');
      DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.solicitud WHERE solicitante_id = (SELECT id FROM p) AND estado = 'borrador') = 1; END $$;`],
   // ── Catálogos de empresas y carreras (pantalla «Catálogos», decisión de Liber del 15/12/2026) ──
@@ -2750,7 +2775,7 @@ const casos = [
        ASSERT (apd.carrera_de('ingenieria  AMBIENTAL')).nombre = 'Ingeniería en Ambiental';
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'corregir_nombre' AND entidad = 'carrera' AND detalle LIKE 'Ingeniería Ambiental → Ingeniería en Ambiental. Motivo: Ortografía');
      END $$;
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = ${BORRADOR} LIMIT 1))::text, true);
      UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', carrera = 'Ingenieria Ambiental' WHERE id = ${BORRADOR};
      DO $$ BEGIN ASSERT (SELECT carrera_id = (SELECT id FROM apd.carrera WHERE nombre = 'Ingeniería en Ambiental') FROM apd.solicitud WHERE id = ${BORRADOR});
        ASSERT (SELECT count(*) FROM apd.carrera WHERE nombre_normalizado LIKE 'ingenieria%ambiental') = 1; END $$;`],

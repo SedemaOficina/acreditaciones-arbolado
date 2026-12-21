@@ -113,6 +113,7 @@ function alta(p, fecha) {
   // La cuenta ya no pide adscripción (decisión 2026-12-11): se responde en cada solicitud (ver solicitud())
   emitir(`INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, contrasena_hash)
   VALUES (${q(p.id)}, ${q(p.curp)}, ${q(p.nombre)}, ${q(p.primer)}, ${q(p.segundo)}, ${q(p.correo)}, ${q(p.telefono)}, ${q(hashContrasena(p.clave))})`);
+  como(p.correo, 'solicitante'); // ya con su cuenta: el backend declara su id (P170)
   fotografia(p);
 }
 // Fotografía de frente, obligatoria al crear la cuenta (la carga la persona; se confirma en el cotejo)
