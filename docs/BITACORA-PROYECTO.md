@@ -3406,4 +3406,4 @@ del 21/12/2026, eligió «Borrarlas a los 30 días» para no perder la evidencia
 - Pendientes: P50 (aviso de privacidad) y su nota de lineamientos (falta que el art. 72 del anteproyecto 0.15 lo diga);
   la marca de R50 pasa a resueltos. Tablero del proyecto: R50 con el texto nuevo; la marca queda «ya aplicada».
 - Lista de correos: sin cambios (no se avisa a la persona).
-- probar-base: 621 de 621 casos.
+- probar-base: 630 de 630 casos. probar-sitio: 3,486 comprobaciones (antes del rebase; tras él, `SOLO=configuracion` y `SOLO=reposicion`).
