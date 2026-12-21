@@ -222,6 +222,7 @@
     const formE = $('#entrega');
     if (r.estado === 'acta_aceptada' && vigente(datos, a) && !P.soloConsultaReposicion(perfil)) {
       formE.hidden = false;
+      if (deterioro) $('[data-solo-deterioro]', formE).setAttribute('data-requerido', '');
       if (deterioro) $('.ayuda-bloque', formE).textContent = 'Cuando llegue con su pago y la credencial deteriorada: verifique su identificación oficial, recíbale la deteriorada y cargue el XML de la factura.';
       else $('[data-solo-deterioro]', formE).remove();
       const METODO = { PUE: 'una sola exhibición', PPD: 'en parcialidades' };

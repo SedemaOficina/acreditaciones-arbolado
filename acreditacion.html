@@ -90,8 +90,9 @@
     <form id="entrega" data-formkit="manual" action="#" method="post" aria-labelledby="t-entrega" hidden>
       <h3 class="titulo-bloque" id="t-entrega">Entregar la credencial repuesta</h3>
       <p class="ayuda ayuda-bloque">Cuando llegue con su pago: verifique su identificación oficial y cargue el XML de la factura; sus datos se leen de ahí.</p>
-      <!-- Sólo por deterioro (art. 15, fracc. I; auditoría C8-07, 21/12/2026): app/acreditacion.js la quita en pérdida o robo -->
-      <div class="destacado" data-campo="devuelta" data-requerido data-solo-deterioro data-uso="Dejar constancia de que el personal recibió la credencial deteriorada al entregar la nueva (apd.reposicion.credencial_devuelta).">
+      <!-- Sólo por deterioro (art. 15, fracc. I; auditoría C8-07, 21/12/2026): app/acreditacion.js la vuelve obligatoria por
+           deterioro y la quita en pérdida o robo; la base la exige (sin_credencial_devuelta) -->
+      <div class="destacado" data-campo="devuelta" data-solo-deterioro data-uso="Dejar constancia de que el personal recibió la credencial deteriorada al entregar la nueva (apd.reposicion.credencial_devuelta).">
         <label class="casilla"><input class="casilla-input" type="checkbox" name="devuelta" value="si"><span class="casilla-texto"><span class="etiqueta destacado-nombre">Recibí la credencial deteriorada</span><span class="destacado-ayuda">Sin ella no entregue la nueva.</span></span></label>
       </div>
       <div class="campo" data-campo="factura_xml" data-requerido data-max="1" data-extensiones="xml" data-mb="1" data-nombre-archivo="FACTURA REPOSICION XML"
