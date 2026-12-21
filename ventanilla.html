@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.131">
+<meta name="sia-version" content="0.132">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Consulta de trámites · Personal · Acreditaciones de arbolado urbano</title>
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.1">
-<link rel="stylesheet" href="app/apd.css?v=0.131">
+<link rel="stylesheet" href="app/apd.css?v=0.132">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -62,6 +62,99 @@
     <h2 class="titulo-paso" id="t-persona" tabindex="-1" data-ficha-nombre></h2>
     <div data-ficha-datos></div>
     <div data-ficha-tramites></div>
+  </section>
+
+  <!-- «Corregir un dato» (D1-D3 de Liber del 20/12/2026; maqueta aprobada el 21/12/2026, bloque 2): el personal corrige el
+       nombre o la CURP cuando la persona lo pide en su cita o por soporte, con motivo; queda en el historial (apd.correccion)
+       y se le avisa por correo (C8). La factura a su nombre se registra en el paso «Pago» de su cita. -->
+  <section class="tarjeta" data-corregir hidden aria-labelledby="t-corregir">
+    <p><a class="btn-atras" href="#" data-corregir-volver><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg><span data-corregir-volver-texto>Volver a la ficha de la persona</span></a></p>
+    <h2 class="titulo-paso" id="t-corregir" tabindex="-1">Corregir un dato</h2>
+    <p class="bajada" data-corregir-quien></p>
+    <form id="corregir-dato" data-formkit="manual" action="#" method="post">
+      <fieldset class="grupo" data-campo="dato" data-requerido data-uso="Qué dato se corrige (apd.correccion.dato).">
+        <legend class="etiqueta">¿Qué dato está mal?</legend>
+        <!-- autocomplete off: decisión del personal en el momento. -->
+        <div class="opciones-lista">
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="dato" autocomplete="off" value="nombre"><span><span class="opcion-nombre">Nombre o apellidos</span><span class="opcion-desc" data-hoy="nombre"></span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="dato" autocomplete="off" value="curp"><span><span class="opcion-nombre">CURP</span><span class="opcion-desc" data-hoy="curp"></span></span></label>
+          <label class="opcion-fila" data-opcion-factura hidden><input class="opcion-fila-input" type="radio" name="dato" autocomplete="off" value="factura"><span><span class="opcion-nombre">Factura: a su nombre o a público en general</span><span class="opcion-desc">Hoy: a público en general. Sólo en su cita, antes de que Facturación cargue la factura.</span></span></label>
+        </div>
+      </fieldset>
+      <div data-si="dato=nombre">
+        <div class="campo" data-campo="nombre" data-formato="nombre" data-requerido data-sensible data-uso="Nombre corregido (apd.solicitante.nombre).">
+          <label class="etiqueta" for="c-nombre">Nombre(s)</label>
+          <!-- autocomplete off: es el nombre de otra persona, no el de quien atiende. -->
+          <input class="control" id="c-nombre" name="nombre" type="text" maxlength="80" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="campo" data-campo="primer_apellido" data-formato="nombre" data-requerido data-sensible data-uso="Primer apellido corregido (apd.solicitante.primer_apellido).">
+          <label class="etiqueta" for="c-primer">Primer apellido</label>
+          <p class="ayuda" id="ay-c-primer">Como aparece en la identificación que ya está en su expediente.</p>
+          <!-- autocomplete off: es el apellido de otra persona. -->
+          <input class="control" id="c-primer" name="primer_apellido" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="ay-c-primer">
+        </div>
+        <div class="campo" data-campo="segundo_apellido" data-formato="nombre" data-sensible data-uso="Segundo apellido corregido (apd.solicitante.segundo_apellido).">
+          <label class="etiqueta" for="c-segundo">Segundo apellido</label>
+          <p class="ayuda" id="ay-c-segundo">Si no tiene segundo apellido, déjelo vacío.</p>
+          <!-- autocomplete off: es el apellido de otra persona. -->
+          <input class="control" id="c-segundo" name="segundo_apellido" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="ay-c-segundo">
+        </div>
+        <div class="aviso aviso-advertencia">
+          <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
+          <div class="aviso-texto"><p>La CURP debe seguir correspondiendo al nombre. Si cambia una letra que también va en la CURP, corrija también la CURP.</p></div>
+        </div>
+      </div>
+      <div data-si="dato=curp">
+        <div class="campo" data-campo="curp" data-formato="curp" data-requerido data-sensible data-uso="CURP corregida (apd.solicitante.curp); no puede tenerla otra cuenta.">
+          <label class="etiqueta" for="c-curp">CURP</label>
+          <p class="ayuda" id="ay-c-curp">Como aparece en la constancia de CURP vigente que presente la persona. 18 caracteres.</p>
+          <!-- autocomplete off: es la CURP de otra persona. -->
+          <input class="control mono" id="c-curp" name="curp" type="text" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ay-c-curp">
+        </div>
+      </div>
+      <div data-si="dato=factura">
+        <div class="aviso">
+          <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
+          <div class="aviso-texto"><p data-factura-texto></p></div>
+        </div>
+        <div class="acciones">
+          <button type="button" class="btn btn-secundario" data-corregir-cancelar>Volver a la ficha</button>
+          <a class="btn btn-primario" href="cotejo.html" data-factura-ir hidden>Ir al paso «Pago» de su cita</a>
+        </div>
+      </div>
+      <div data-si="dato=nombre|curp">
+        <fieldset class="grupo" data-campo="pedida_en" data-requerido data-uso="Dónde lo pidió la persona (apd.correccion.pedida_en).">
+          <legend class="etiqueta">¿Dónde lo pidió la persona?</legend>
+          <!-- autocomplete off: decisión del personal en el momento. -->
+          <div class="opciones-lista opciones-en-linea">
+            <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="pedida_en" autocomplete="off" value="cita"><span><span class="opcion-nombre">En su cita de cotejo documental</span></span></label>
+            <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="pedida_en" autocomplete="off" value="soporte"><span><span class="opcion-nombre">Por soporte (correo o teléfono)</span></span></label>
+          </div>
+        </fieldset>
+        <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Por qué se corrige; queda en el historial con quién y cuándo (apd.correccion.motivo).">
+          <label class="etiqueta" for="c-motivo">¿Por qué se corrige?</label>
+          <p class="ayuda" id="ay-c-motivo">Queda en el historial con su nombre y la fecha. Ejemplo: En su identificación dice «Muestras»; al crear la cuenta lo escribió sin la s.</p>
+          <!-- autocomplete off: texto del personal. -->
+          <textarea class="control" id="c-motivo" name="motivo" rows="3" minlength="10" maxlength="300" autocomplete="off" aria-describedby="ay-c-motivo"></textarea>
+        </div>
+        <h3 class="titulo-bloque">Así queda</h3>
+        <dl class="datos" data-asi-queda></dl>
+        <p class="ayuda" data-corregir-correo></p>
+        <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+        <div class="acciones">
+          <button type="button" class="btn btn-secundario" data-corregir-cancelar>Cancelar</button>
+          <button type="submit" class="btn btn-primario" data-accion="enviar">Guardar la corrección</button>
+        </div>
+      </div>
+    </form>
+  </section>
+  <section class="tarjeta" data-corregido hidden aria-labelledby="t-corregido">
+    <h2 class="titulo-paso" id="t-corregido" tabindex="-1" data-corregido-titulo></h2>
+    <p class="ayuda" data-corregido-meta></p>
+    <dl class="datos" data-corregido-datos></dl>
+    <div class="acciones" data-resultado-acciones>
+      <a class="btn btn-secundario" href="#" data-corregido-volver>Volver a la ficha de la persona</a>
+    </div>
   </section>
   <!-- Cancelar la solicitud por el personal (auditoría C8, decisión D1 de Liber del 20/12/2026): en cualquier estado abierto,
        con causa y motivo, y escribiendo CANCELAR (no se deshace; Liber, 20/12/2026). -->
@@ -238,26 +331,26 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.131" defer></script>
-<script src="app/apd.js?v=0.131" defer></script>
+<script src="app/perfil-academico.js?v=0.132" defer></script>
+<script src="app/apd.js?v=0.132" defer></script>
 <!-- Versión de prueba: lo enviado y registrado en este navegador. -->
-<script src="app/archivos-prueba.js?v=0.131" defer></script>
-<script src="app/personal.js?v=0.131" defer></script>
+<script src="app/archivos-prueba.js?v=0.132" defer></script>
+<script src="app/personal.js?v=0.132" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.9.1" defer></script>
 <!-- Textos del estándar en usted, como en las demás pantallas del personal -->
-<script src="app/mensajes-usted.js?v=0.131" defer></script>
+<script src="app/mensajes-usted.js?v=0.132" defer></script>
 <script src="formkit/js/iconos.js?v=1.9.1" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
-<script src="app/tramites.js?v=0.131" defer></script>
+<script src="app/tramites.js?v=0.132" defer></script>
 <script src="formkit/modulos/modal/modal.js?v=1.9.1" defer></script>
-<script src="app/correos.js?v=0.131" defer></script>
-<script src="app/excepciones.js?v=0.131" defer></script>
-<script src="app/ventanilla.js?v=0.131" defer></script>
+<script src="app/correos.js?v=0.132" defer></script>
+<script src="app/excepciones.js?v=0.132" defer></script>
+<script src="app/ventanilla.js?v=0.132" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.131" defer></script>
-<script src="app/pruebas.js?v=0.131" defer></script>
-<script src="app/recorrido.js?v=0.131" defer></script>
-<script src="app/version-visible.js?v=0.131" defer></script>
+<script src="app/casos-prueba.js?v=0.132" defer></script>
+<script src="app/pruebas.js?v=0.132" defer></script>
+<script src="app/recorrido.js?v=0.132" defer></script>
+<script src="app/version-visible.js?v=0.132" defer></script>
 </body>
 </html>
