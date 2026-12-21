@@ -35,7 +35,7 @@ Prioridad:
 |---|---|---|---|
 | T1 | Un día antes de la cita | Recordatorio con hora, lugar, documentos impresos, comprobante de pago e identificación | Recomendable |
 | T2 | **Resultado de la cita** | Según lo que pasó: cotejo documental terminado, con el número de su expediente físico y que el siguiente paso es que la Secretaría le asigne un grupo del curso; cita en pausa, qué documento cargar hoy y dónde; regresó con observaciones, qué corregir en línea; sin pago o sin presentarse, su cita nueva; solicitud cerrada por segunda inasistencia | Indispensable |
-| T3 | Cuenta bloqueada por identidad | Que la cuenta está bloqueada mientras la Secretaría aclara el caso y cómo comunicarse (P79). No se le dice qué observó el personal | Indispensable |
+| T3 | Cuenta bloqueada por identidad | Que la cuenta está bloqueada mientras la Secretaría aclara el caso, y que para aclararlo se presente con su identificación oficial en la sede, en el horario de informes (P79, Liber, 21/12/2026). No se le dice qué observó el personal | Indispensable |
 
 ## 4. Grupo, curso y examen
 
@@ -64,7 +64,6 @@ Prioridad:
 
 | # | Momento | A quién | Prioridad |
 |---|---|---|---|
-| D1 | No era la persona en la cita | Dirección (P79), con folio y la nota de quien atendió | Indispensable |
 | D2 | Pausas que vencieron sin retomarse | Personal de cotejo, resumen diario (P80) | Recomendable |
 
 ## 7. Sin avisos por teléfono (decisión de Liber del 26/10/2026)

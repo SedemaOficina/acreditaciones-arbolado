@@ -196,8 +196,10 @@ calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación regis
 - **Fotografía de la persona** (`apd.fotografia`): una vigente por persona, sólo JPG o PNG. La persona la carga
   al crear su cuenta y la cambia mientras nadie la confirme; en el cotejo documental la confirma el personal contra la
   identificación (con su usuario y fecha, en la bitácora); en la cita no se toma otra (decisión 2026-10-17). Ya
-  confirmada, la persona no la cambia; cómo se actualiza: P100 (la base aún admite que el personal cargue una, con
-  origen `cotejo`, sin pantalla que lo use). No se modifica: la nueva sustituye a la anterior, que la base marca con su fecha de sustitución (`sustituida_en`)
+  confirmada, la persona sólo la cambia mientras renueva y antes de su cotejo documental (solicitud de renovación en
+  borrador, enviada, con observaciones o validada en línea), y la nueva se vuelve a confirmar en la cita (P100, Liber,
+  21/12/2026); fuera de eso, `foto_confirmada`. La base aún admite que el personal cargue una, con origen `cotejo`, sin
+  pantalla que la use. No se modifica: la nueva sustituye a la anterior, que la base marca con su fecha de sustitución (`sustituida_en`)
   y que se borra, registro y archivo, a los `dias_conservar_foto_anterior` (30) días o en cuanto la nueva está confirmada
   (`apd.depurar_fotografias`, que el servicio corre cada día y tras confirmar; bitácora `foto_anterior_borrada`;
   decisión de Liber del 21/12/2026 sobre R50). La vigente no se borra. Tiene que

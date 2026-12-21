@@ -559,7 +559,6 @@ campos correctos.
   (ahora una letra; la prueba fallaba de vez en cuando); si lo guardado en el navegador no se puede aplicar, queda un aviso
   en la consola y las pruebas lo detectan.
 
-
 ## 2026-10-17 · Bloque 44 · «Mi contraseña está mal» en la prueba
 
 - Reporte de Liber: creó su cuenta y al entrar le dijo que la CURP o la contraseña no coinciden. El código funciona (se
@@ -639,7 +638,6 @@ campos correctos.
 - Pruebas: `probar-examen.mjs` 54 comprobaciones (pase de lista, llegada tarde, foto, código en otra computadora,
   computadora que falla), con axe.
 
-
 ## 2026-10-17 · Bloque 50 · Estándar de formularios 1.3.1
 
 - **El sitio usa el Estándar de formularios del SIA 1.3.1** (`SedemaOficina/estandares-sia`, carpeta `formularios/`;
@@ -673,7 +671,6 @@ campos correctos.
 - `aplicar.html` carga `app/config-usted.js` después de `validaciones.config.js`: los textos del estándar salen en usted
   («Complete «Motivo».»); `examen.html` sigue en tú, porque la usa la persona.
 - `probar-examen.mjs` con axe sobre la versión 0.32 (estándar 1.3.1): 54 comprobaciones correctas, sin fallas.
-
 
 ## 2026-10-17 · Bloque 52 · Auditoría completa
 
@@ -815,7 +812,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   y el día que vence; el de 90 días choca con la ventana de renovación de 30 días y queda como preaviso sin enlace
   mientras Liber decide). Los avisos A0 y A3 bis se agregaron como propuesta a `docs/AVISOS-POR-CORREO.md`.
 
-
 ## 2026-10-17 · Bloque 58 · Auditoría de tareas de las pantallas del personal
 
 - Liber pidió revisar las pantallas del personal con tres métodos (una pregunta de trabajo por pantalla, cada regla
@@ -857,7 +853,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - 2026-10-18 · Respuestas de Liber a las preguntas de la auditoría integral (DECISIONES, «Decisiones del 2026-10-18»):
   P94, P123 y P14 resueltos; P125 nuevo (grupo que vuelve a integración y los 7 días). Sigue la actualización al
   estándar de formularios 1.4.1 y después las correcciones de la auditoría.
-
 
 ## 2026-10-18 · Bloque 61 · Estándar de formularios 1.4.1
 
@@ -1027,7 +1022,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Pruebas: `probar-sitio` 602 (con axe; las de asistencia, actualizadas a la lista del día), `probar-examen` 57,
   `probar-volumen` y auditor de CSS, correctos.
 
-
 ## 2026-10-18 · Bloque 70 · Cruce con el anteproyecto de lineamientos
 
 - Liber pidió trabajar los lineamientos que ordena la Ley Ambiental (art. 111, párrafo segundo: los del dictaminador técnico y los de la supervisión y ejecución de los trabajos; el Octavo Transitorio fija el plazo de los del dictaminador; la NADF-001-RNAT-2015, 5.1, prevé los lineamientos de las acreditaciones correspondientes). Se redactó el anteproyecto (versión de trabajo 0.4) en otro chat del Proyecto; por ser este repositorio público,
@@ -1063,7 +1057,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   capturas fuera del historial.
 - Pruebas: `probar-sitio` 658 (con axe), `probar-examen` 73, `probar-volumen`, `probar-esquemas` 118, `probar-base` y
   `probar-reglas` 173, auditor de CSS, esquema y pendientes al día, `auditar-sitio` (56 pantallas, 153 botones).
-
 
 ## 2026-10-18 · Bloque 73 · Sin supervisor, examen de prueba de 10 preguntas y calendario en las fechas
 
@@ -1155,7 +1148,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   fuera su día» se confirmaron los demás).
 - Decisiones nuevas en `docs/DECISIONES.md` («Decisiones del 2026-10-18 (auditoría «intentar romperlo», bloque 1)»).
 
-
 ## 2026-10-19 · Bloque 76 · Auditoría «intentar romperlo» · bloque 2 (dos pestañas, dos personas a la vez y doble clic)
 
 - Liber aprobó corregir el bloque 2 de `docs/AUDITORIA-2026-10-18-romper.md`. En el sistema la base y la API detienen
@@ -1202,7 +1194,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   Los de f2 se adaptaron a «Atenderla como si fuera su día» y a que la pestaña con lo no guardado advierte al salir.
 - Decisiones nuevas en `docs/DECISIONES.md` («Decisiones del 2026-10-19 (auditoría «intentar romperlo», bloque 2)»);
   contrato de la API en `docs/ETAPA-2-PANTALLAS.md` (2e); `docs/REGLAS.md` nombra `solicitud_activa`.
-
 
 ## 2026-10-19 · Bloque 77 · Auditoría «intentar romperlo» · bloque 3 (guardados que fallan y registros dañados)
 
@@ -1644,7 +1635,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Sigue en P217: PDF que abra y sin contraseña, fechas del comprobante y de la identificación, hora de apertura de la
   revisión y repetir la lectura en el servidor del SIA.
 
-
 ## 2026-12-11 · Bloque 100 · Menú de pruebas más simple
 
 - Liber (11/12): el menú de pruebas confundía al equipo, con muchas opciones y sin forma clara de entrar a una etapa. En el
@@ -1711,7 +1701,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - **Pruebas:** `SOLO=recorrido` recorre los 14 pasos en teléfono y escritorio (64 comprobaciones).
 - Lo que se nota al probar: «Empezar el curso como si fuera ese día» mueve el primer día a la fecha simulada (miércoles
   14/10), así que el examen cae en domingo; es el mismo comportamiento del menú de pruebas desde octubre.
-
 
 ## 2026-12-12 · Bloque 104 · «Consultar un trámite» dice lo mismo que «Mis trámites» (auditoría 2026-12-12, bloque 2)
 
@@ -2068,7 +2057,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - **Documentos:** LEEME («Datos ficticios»), la copia de la guía del SIA y los permisos. El aviso de datos ficticios de
   los catálogos del formulario (`sitio/datos/catalogos.js`, convención del estándar) no es la columna y se queda.
 
-
 ## 2026-12-13 · Bloque 121 · Corrección de la auditoría del 12/12/2026, bloque 8: Estándar de formularios 1.8.0
 
 - Liber (13/12, respuesta 1 de la lista) aprobó subir al estándar 1.8.0 en un bloque propio, después de unir los PR #25 a
@@ -2417,7 +2405,6 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
 - Corrección (14/12): en la 0.88 la línea «Debe coincidir» era una `.linea-datos` y, para no desbordar a 320 px (B4-06), partía
   el nombre, lo que rompía P134 (cada dato entero). Ahora no es línea de datos: sus datos (`.cotejar-dato`) sí se parten.
   Suite completa: 3,053 comprobaciones, todas correctas.
-
 
 ## 2026-12-14 · Bloque 134 · Textos mínimos en Revisar y Cita de cotejo
 
@@ -3456,7 +3443,6 @@ para crear tu cuenta?» vaya al principio.
   guinda en negritas (app/apd.css). Hallazgo del estándar 1.9.1 registrado como P238, propuesta para su siguiente versión.
 - Sin cambios de reglas, correos, lineamientos ni tablero.
 
-
 ## 2026-12-21 · Bloque 186 · La factura que cargó Facturación, en «Documentos»
 
 Liber, 21/12/2026: en «Documentos» de la solicitud salía «Factura de la cuota (muestra)» aunque Facturación ya hubiera
@@ -3542,3 +3528,21 @@ imprimibles que acompañan. Se corrigen los textos que contradecían una decisi�
   (`app/apd.css`, propuesta al estándar P239), y el documento de la cita y el correo S5 avisan a quien pidió factura a
   público en general que, si ahora la quiere a su nombre, lleve su constancia de situación fiscal.
 - Sin cambios de reglas, estados ni perfiles (tablero del proyecto sin cambios). Lista de correos: S5 con la constancia.
+
+## 2026-12-21 · Bloque 190 · Respuestas del tablero en pantalla: P79, P100 y P230
+
+Liber respondió desde el tablero del proyecto y aprobó las maquetas (teléfono y escritorio) el 21/12/2026.
+
+- P79, no es la persona en el cotejo documental: ya no se avisa a la Dirección (sale D1 de `correos.js` y de la lista).
+  El botón dice «No atender y bloquear la cuenta»; la confirmación dice que la cuenta queda bloqueada hasta que la
+  Dirección aclare su identidad y la desbloquee. El correo T3 y el aviso al entrar le dicen a la persona que se presente
+  con su identificación oficial en la sede, en el horario de informes. Fuera las marcas «Pendiente (P79)».
+- P100, fotografía nueva al renovar: `fotografia_alta` deja cambiar la fotografía confirmada mientras haya una
+  renovación en borrador, enviada, con observaciones o validada en línea; la nueva queda por confirmar. En «Mi perfil»
+  vuelve «Cambiar fotografía» con su nota (`APD.renovacionAntesDeCotejo`) y la solicitud de renovación lo recuerda en
+  «Revisa y envía». Caso nuevo en probar-reglas.
+- P230, dato mal registrado: en «Mi perfil», «Datos de identidad» explica qué hacer (en la cita, a quien la atiende;
+  antes, en la sede en horario de informes; aviso por correo al corregirse). El art. 71 del anteproyecto queda como está.
+- Estándar: `nucleo.css` 1.9.1 pone `.ayuda` en `grid-row: 2` en cualquier rejilla con subgrid, no sólo en `.fila`; el
+  proyecto lo acota en `.perfil-quien` (hallazgo para la siguiente versión del estándar).
+- P79, P100 y P230 pasan a resueltos.

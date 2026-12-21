@@ -1,6 +1,6 @@
 {
   "formulario": "cotejo.html",
-  "generado": "2026-12-20T06:45:16.956Z",
+  "generado": "2026-12-21T15:09:37.029Z",
   "campos": {
     "pedir_llegada": {
       "etiqueta": "pedir_llegada",
@@ -192,7 +192,7 @@
       "requerido": true,
       "formato": "texto",
       "sensible": false,
-      "uso": "Explicar a la Dirección por qué no se atendió la cita; no se muestra a la persona (bitácora de apd.cita).",
+      "uso": "Dejar constancia de por qué no se atendió la cita, para cuando la Dirección aclare el caso; no se muestra a la persona (bitácora de apd.cita).",
       "atributos": {
         "minlength": "20",
         "maxlength": "600"

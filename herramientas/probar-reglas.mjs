@@ -438,6 +438,14 @@ const casos = [
   ['Pertenencia: sin el id de su cuenta en la sesión, la persona no escribe', { codigo: 'no_es_de_la_persona' }, null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', '', true);
      ${FOTO(COTEJO_PERSONA)}`],
+  // P100 (Liber, 21/12/2026): ya confirmada, la cambia mientras renueva, antes de su cotejo documental
+  ['Al renovar, antes de su cotejo documental, la persona cambia su fotografía confirmada y queda por confirmar', 'ok', null, `
+     CREATE TEMP TABLE r AS SELECT solicitante_id AS id FROM apd.solicitud
+      WHERE modalidad = 'renovacion' AND estado IN ('borrador', 'enviada', 'con_observaciones', 'validada_en_linea') ORDER BY folio LIMIT 1;
+     UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = (SELECT id FROM r) AND vigente AND estado = 'pendiente';
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT id::text FROM r), true);
+     ${FOTO('(SELECT id FROM r)')}
+     DO $$ BEGIN ASSERT (SELECT estado = 'pendiente' AND origen = 'en_linea' FROM apd.fotografia WHERE solicitante_id = (SELECT id FROM r) AND vigente); END $$;`],
   ['La persona no confirma su propia fotografía', { codigo: 'foto_de_personal' }, null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;`],

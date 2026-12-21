@@ -3,7 +3,7 @@
    Reglas del cotejo presencial (decisiones 2026-10-17, Liber; la base las vuelve a aplicar, 03-apd-reglas.sql):
      · Si la persona no se presenta: se le da una cita nueva una sola vez; a la segunda inasistencia la solicitud se
        cierra como «concluida sin atender».
-     · Si no es la persona de la fotografía ni de la identificación: no se atiende la cita, se avisa a la Dirección y
+     · Si no es la persona de la fotografía ni de la identificación: no se atiende la cita (sin aviso a la Dirección: P79, Liber, 21/12/2026) y
        la cuenta queda bloqueada hasta aclararlo.
      · Si un documento no coincide con el que cargó: si la persona puede conseguir hoy el correcto, la cita queda en
        pausa; lo carga en «Mis trámites» y aquí se retoma el cotejo de ese documento. Si no, la solicitud regresa con
@@ -40,7 +40,7 @@
     otra_cita: { boton: 'Darle otra cita', clase: 'btn-primario' },
     no_se_presento: { boton: 'Registrar la inasistencia y la cita nueva', clase: 'btn-primario' },
     cerrar: { boton: 'Cerrar la solicitud', clase: 'btn-peligro-contorno' },
-    no_es_la_persona: { boton: 'No atender y avisar a la Dirección', clase: 'btn-peligro-contorno' },
+    no_es_la_persona: { boton: 'No atender y bloquear la cuenta', clase: 'btn-peligro-contorno' },
     '': { boton: 'Registrar la cita', clase: 'btn-primario' }
   };
 
@@ -95,7 +95,7 @@
     const nombre = APD.nombreCompleto(p);
 
     /* El correo que sale con el resultado de la cita (Liber, 14/12/2026; app/correos.js): T2 en cada caso; si no era la
-       persona, T3 (sin decir qué observó el personal) y el aviso a la Dirección (D1, buzón por definir, P79). */
+       persona, T3 (sin decir qué observó el personal); a la Dirección no se le avisa (P79, Liber, 21/12/2026). */
     function correoDelCotejo(resultado, d, expediente, cita) {
       const lugar = $('section[data-resultado]');
       const a = APD_CORREO.de(p);
@@ -106,7 +106,7 @@
       if (resultado === 'no_es_la_persona') {
         APD_CORREO.muestra(lugar, { clave: 'T3', para: 'personal', a, asunto: 'Tu cuenta está bloqueada',
           lineas: [encabezado, 'Tu cuenta quedó bloqueada mientras la Secretaría aclara tu caso. Mientras tanto no puedes entrar.',
-            el('p', { class: 'pendiente', texto: 'Pendiente (P79): cómo comunicarse con la Dirección.' })], pie: 'Este correo no recibe respuestas.' });
+            `Para aclararlo, preséntate con tu identificación oficial en el ${sede}, ${APD.informes(datos)}.`], pie: 'Este correo no recibe respuestas.' });
         return;
       }
       const T2 = {
@@ -364,7 +364,7 @@
         otra_cita: 'Sin el comprobante de pago no se termina el cotejo documental: se le da otra cita y conserva el monto que se le indicó.',
         no_se_presento: 'Es su primera inasistencia: se le da una cita nueva, una sola vez. Si tampoco se presenta, la solicitud se cierra.',
         cerrar: 'Es su segunda inasistencia: la solicitud se cierra y el trámite termina sin acreditación. La persona puede iniciar una solicitud nueva.',
-        no_es_la_persona: 'No se atiende la cita. La solicitud se da por concluida (lineamientos, art. 36), la cuenta queda bloqueada y se avisa a la Dirección, que la desbloquea al aclararlo.'
+        no_es_la_persona: 'No se atiende la cita. La solicitud se da por concluida (lineamientos, art. 36), la cuenta queda bloqueada y la Dirección la desbloquea al aclararlo.'
       };
       // Un anuncio por acción (auditoría 2026-10-20, B4-03): el resumen no es región viva; se lee al llegar a «Resultado»,
       // que el módulo de pasos anuncia
@@ -635,7 +635,6 @@
         if (visor && visor.open) visor.close();
         $('[data-estado]').replaceChildren(APD.estado({ ok: 'Atendida', proceso: 'En pausa', atencion: 'Cita nueva', rechazo: 'Cerrada' }[tono], tono));
         FormKit.resultado($('section[data-resultado]'), { tono, titulo, texto, pasos, quien: P.REVISORA.nombre });
-        if (resultado === 'no_es_la_persona') $('section[data-resultado] [data-resultado-acciones]').before(el('p', { class: 'pendiente', texto: 'Pendiente (P79): a quién de la Dirección se avisa y por qué medio.' }));
         correoDelCotejo(resultado, d, expediente, cita);
       }
     });
@@ -672,7 +671,7 @@
         cerrar: { titulo: `¿Cerrar la solicitud ${s.folio}?`, si: 'Sí, cerrar la solicitud',
           consecuencias: [`${nombre} no se presentó por segunda vez.`, 'La solicitud se cierra sin acreditación; la persona podrá iniciar una solicitud nueva.'] },
         no_es_la_persona: { titulo: `¿No atender a ${nombre}?`, si: 'Sí, no atender y bloquear la cuenta',
-          consecuencias: ['La cuenta queda bloqueada: la persona no podrá entrar hasta que se aclare su identidad.', 'Se avisa a la Dirección con su nota.'] }
+          consecuencias: ['La solicitud se da por concluida (lineamientos, art. 36).', 'La cuenta queda bloqueada: la persona no podrá entrar hasta que la Dirección aclare su identidad y la desbloquee.'] }
       }[resultado];
       // «No es la persona» no se deshace (la solicitud se concluye): se escribe BLOQUEAR (Liber, 20/12/2026, «como GitHub»)
       if (resultado === 'no_es_la_persona' && dBloquear) { dBloquear.abre(enviar); return true; }

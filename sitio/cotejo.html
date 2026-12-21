@@ -157,9 +157,9 @@
       <div data-si="identidad=no_es">
         <div class="aviso aviso-bloqueo">
           <svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg>
-          <div class="aviso-texto"><p><strong>La cita se detiene aquí.</strong> No continúe con los documentos: la cuenta queda bloqueada y se avisa a la Dirección para aclararlo.</p></div>
+          <div class="aviso-texto"><p><strong>La cita se detiene aquí.</strong> No continúe con los documentos: la cuenta queda bloqueada hasta que la Dirección aclare su identidad.</p></div>
         </div>
-        <div class="campo" data-campo="nota_identidad" data-requerido data-uso="Explicar a la Dirección por qué no se atendió la cita; no se muestra a la persona (bitácora de apd.cita).">
+        <div class="campo" data-campo="nota_identidad" data-requerido data-uso="Dejar constancia de por qué no se atendió la cita, para cuando la Dirección aclare el caso; no se muestra a la persona (bitácora de apd.cita).">
           <label class="etiqueta" for="nota_identidad">¿Qué observó?</label>
           <p class="ayuda">Lo lee la Dirección para aclarar el caso; la persona no lo ve.</p>
           <!-- autocomplete off: texto de quien atiende. -->
@@ -520,7 +520,6 @@
       <ul class="dialogo-consecuencias">
         <li>La solicitud se da por concluida (lineamientos, art. 36).</li>
         <li>La cuenta queda bloqueada: la persona no podrá entrar hasta que la Dirección aclare su identidad y la desbloquee.</li>
-        <li>Se avisa a la Dirección con su nota.</li>
       </ul>
       <p class="dialogo-irreversible"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>No se puede deshacer desde aquí.</p>
       <div class="campo" data-campo="confirmacion" data-requerido data-formato="texto" data-uso="Confirmación escrita de que no es la persona; no se guarda (la API la comprueba y la descarta).">

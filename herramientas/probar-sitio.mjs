@@ -5791,7 +5791,7 @@ async function pasosTareas(navegador) {
       comprueba(await pg.isChecked('input[name="identidad"][value="no_es"]') && /La cita se detiene aquí/.test(await pg.textContent(`${pasoVisible}`)), `[pasos ${ancho}] cotejo: «No es la persona» dice que la cita se detiene`);
       await escribe(pg, '#nota_identidad', 'La identificación es de otra persona.');
       await siguienteTeclado(pg, 'cotejo no es la persona', ancho);
-      comprueba(await tituloPaso(pg) === 'Resultado' && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'No atender y avisar a la Dirección', `[pasos ${ancho}] cotejo: no es la persona → del primer paso al resultado, «No atender y avisar a la Dirección»`);
+      comprueba(await tituloPaso(pg) === 'Resultado' && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'No atender y bloquear la cuenta', `[pasos ${ancho}] cotejo: no es la persona → del primer paso al resultado, «No atender y avisar a la Dirección»`);
       // Estándar 1.8.0 (1.6.2, C4-05): «Atrás» del navegador regresa al paso de antes («¿Es la persona?»), sin salir de la cita
       await pg.goBack({ timeout: 3000 }).catch(() => {});
       await pg.waitForFunction(() => document.querySelector('section[data-paso]:not([hidden])')?.dataset.titulo !== 'Resultado', null, { timeout: 3000 }).catch(() => {});
@@ -7204,7 +7204,7 @@ async function sesion23(navegador) {
       t('P91 y quinto día: «Mis trámites» dice el horario del curso (de 9:00 a 15:00) y que el día 5 es de repaso de conocimientos y examen final'));
     await c.close();
     const perfil = await (await fetch(BASE + 'datos.html')).text();
-    comprueba(/Informes: (<span[^>]*>)?de lunes a viernes, de 9:00 a 15:00/.test(perfil) && /P132/.test(perfil), t('P132: «Mi perfil» da el horario de informes (9:00 a 15:00) y el teléfono y el correo siguen pendientes'));
+    comprueba(/Antes de tu cita:<\/strong> acude al .*(<span[^>]*>)?de lunes a viernes, de 9:00 a 15:00/.test(perfil) && /P132/.test(perfil), t('P132 y P230: «Mi perfil» dice a dónde acudir antes de la cita, con el horario de informes (9:00 a 15:00), y el teléfono y el correo siguen pendientes'));
   });
 
   // P150 y P151: sábados y domingos inhábiles. En la revisión, un sábado como fecha de la cita se dice junto al campo y no
