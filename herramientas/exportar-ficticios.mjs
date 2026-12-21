@@ -48,6 +48,9 @@ const TABLAS = {
   asistencia: 'inscripcion_id, dia',
   examen: 'inscripcion_id',
   material_estudio: 'orden, clave, cargado_en',
+  // «Corregir un dato» (bloque 2, 21/12/2026): el catálogo y lo corregido, para el historial de la ficha de la persona
+  dato_corregible: 'clave',
+  correccion: 'corregida_en, dato, solicitante_id',
   bitacora: 'fecha, accion, entidad_id'
 };
 // Se omiten la contraseña (nunca sale) y las fechas de instalación de los catálogos (cambian en cada carga)
@@ -57,7 +60,7 @@ const partes = Object.entries(TABLAS).map(([tabla, orden]) => {
   const fila = OMITIR[tabla] ? `to_jsonb(t) - ${OMITIR[tabla].map((c) => `'${c}'`).join(' - ')}` : 'to_jsonb(t)';
   // id de la bitácora: aleatorio en cada carga; se omite para que el archivo no cambie sin motivo
   // (lo mismo el de las citas, que crea la base al asignarlas)
-  const filaFinal = ['bitacora', 'cita'].includes(tabla) ? `${fila} - 'id'` : fila;
+  const filaFinal = ['bitacora', 'cita', 'correccion'].includes(tabla) ? `${fila} - 'id'` : fila;
   return `'${tabla}', (SELECT coalesce(jsonb_agg(${filaFinal} ORDER BY ${orden}), '[]') FROM apd.${tabla} t)`;
 });
 partes.push(`'estado_acreditacion', (SELECT jsonb_object_agg(a.numero, apd.estado_acreditacion(a.id)) FROM apd.acreditacion a)`);

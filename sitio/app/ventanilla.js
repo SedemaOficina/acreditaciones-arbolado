@@ -11,6 +11,7 @@
   'use strict';
   const { el } = APD;
   const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
   const form = document.getElementById('buscar-persona');
   form.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); }, true);
   FormKit.iniciar(form, {});
@@ -86,6 +87,7 @@
       grupo('Acreditaciones', APD_TRAMITES.acreditaciones(datos, p), 'No tiene acreditaciones.'),
       ...(sols.anteriores.length ? [grupo('Solicitudes anteriores', sols.anteriores, '')] : []));
     accionesDelPersonal(datos, p, sols);
+    pintaCorreccion(datos, p);
     caja.hidden = false;
     // La persona abierta queda en la dirección (?persona=, un identificador interno, no un dato personal): con «Atrás» o al
     // recargar sigue abierta (C4-02)
@@ -374,6 +376,175 @@
     }
   }
 
+  /* ----- «Corregir un dato» (D1-D3 de Liber del 20/12/2026; maqueta aprobada el 21/12/2026, bloque 2) -----
+     Debajo de los datos de la persona: el botón (para perfiles_corrigen_datos) y el historial «Datos corregidos»
+     (apd.correccion). El formulario sustituye la ficha y la búsqueda; al guardar, el resultado con el correo C8. Desde la
+     cita de cotejo documental (?corregir=1&cita=FOLIO) abre directo y regresa a la cita. */
+  const AR = typeof APD_ARCHIVOS_PRUEBA !== 'undefined' ? APD_ARCHIVOS_PRUEBA : null;
+  const tarjetaBuscar = document.querySelector('section[aria-labelledby="t-ventanilla"]');
+  const secCorregir = $('[data-corregir]');
+  const secCorregido = $('[data-corregido]');
+  const formCorregir = document.getElementById('corregir-dato');
+  const desdeCita = new URLSearchParams(location.search).get('cita') || '';
+  const PEDIDA = { cita: 'en su cita de cotejo documental', soporte: 'por soporte' };
+  const NOMBRES_DATO = { nombre: 'Nombre y apellidos', curp: 'CURP', factura: 'Factura', estado_solicitud: 'Estado de la solicitud (reabrir)', calificacion: 'Calificación del examen (recálculo)' };
+  let corrigiendo = null;
+  const mayus = (v) => String(v || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-MX');
+  const verTarjeta = (cual) => {
+    tarjetaBuscar.hidden = cual !== 'ficha';
+    $('[data-ficha]').hidden = cual !== 'ficha';
+    secCorregir.hidden = cual !== 'corregir';
+    secCorregido.hidden = cual !== 'corregido';
+  };
+  const correccionesDe = (datos, p) => (datos.correccion || []).filter((c) => c.solicitante_id === p.id)
+    .sort((a, b) => String(b.corregida_en).localeCompare(String(a.corregida_en)));
+  /* La solicitud cuya factura todavía puede pasar a su nombre en la cita: pidió público en general y no hay factura */
+  const solicitudFactura = (datos, p) => APD.solicitudesDe(datos, p).find((s) => s.factura_con_datos === false && !s.factura_id && !APD.FINALES.includes(s.estado));
+  const citaAbierta = (datos, s) => s.estado === 'validada_en_linea' && (datos.cita || []).some((c) => c.solicitud_id === s.id && ['pendiente', 'en_pausa'].includes(c.resultado) && APD.diaDe(c.programada_en) <= APD.hoy(datos));
+  function pintaCorreccion(datos, p) {
+    for (const n of $$('[data-ficha] [data-ficha-corregir], [data-ficha] [data-datos-corregidos]')) n.remove();
+    const datosCaja = $('[data-ficha-datos]');
+    if (AR && APD.corrigeDatos(datos, PERFIL)) {
+      const b = el('button', { type: 'button', class: 'btn btn-secundario', 'data-corregir-abrir': p.id, texto: 'Corregir un dato' });
+      b.addEventListener('click', () => abreCorregir(datos, p));
+      datosCaja.append(el('div', { class: 'ficha-corregir', 'data-ficha-corregir': '' }, [
+        el('p', { class: 'ayuda', texto: '¿La persona registró mal su nombre o su CURP? Corríjalo aquí cuando lo pida en su cita o por soporte.' }), b]));
+    }
+    const hechas = correccionesDe(datos, p);
+    if (!hechas.length) return;
+    datosCaja.append(el('div', { class: 'datos-corregidos', 'data-datos-corregidos': '' }, [
+      el('h3', { class: 'titulo-bloque', texto: 'Datos corregidos' }),
+      el('dl', { class: 'datos' }, hechas.map((c) => el('div', { class: 'datos-par' }, [
+        el('dt', { class: 'datos-etq', texto: APD.fechaCorta(c.corregida_en, { hora: true }) }),
+        el('dd', { class: 'datos-valor' }, [
+          document.createTextNode(`${NOMBRES_DATO[c.dato] || c.dato}: ${c.valor_anterior || '—'} → ${c.valor_nuevo || '—'}.`),
+          el('span', { class: 'datos-nota-corregido', texto: [PEDIDA[c.pedida_en] ? `Lo pidió ${PEDIDA[c.pedida_en]}.` : c.pedida_en === 'error_personal' ? 'Error del personal.' : null,
+            c.corregida_por ? `Corrigió: ${APD_PERSONAL.nombreDeCuenta ? APD_PERSONAL.nombreDeCuenta(c.corregida_por) : c.corregida_por}.` : null, `Motivo: ${c.motivo}`].filter(Boolean).join(' ') })
+        ])
+      ])))
+    ]));
+  }
+  function asiQueda() {
+    if (!corrigiendo) return;
+    const { p } = corrigiendo;
+    const v = (n) => (formCorregir.elements[n] ? formCorregir.elements[n].value : '');
+    const dato = (formCorregir.querySelector('input[name="dato"]:checked') || {}).value;
+    let antes = ''; let despues = '';
+    if (dato === 'nombre') {
+      antes = APD.nombreCompleto(p);
+      despues = APD.nombreCompleto({ nombre: mayus(v('nombre')), primer_apellido: mayus(v('primer_apellido')), segundo_apellido: mayus(v('segundo_apellido')) });
+    } else if (dato === 'curp') { antes = p.curp; despues = mayus(v('curp')); }
+    $('[data-asi-queda]').replaceChildren(...APD.datosLista([['Antes', antes], ['Después', despues || '—']]).children);
+  }
+  function abreCorregir(datos, p, enfoca = true) {
+    corrigiendo = { p, datos };
+    formCorregir.reset();
+    $('[data-corregir-quien]').textContent = `${APD.nombreCompleto(p)} · CURP ${p.curp}`;
+    formCorregir.querySelector('[data-hoy="nombre"]').textContent = `Hoy: ${APD.nombreCompleto(p)}`;
+    formCorregir.querySelector('[data-hoy="curp"]').textContent = `Hoy: ${p.curp}`;
+    formCorregir.elements.nombre.value = p.nombre || '';
+    formCorregir.elements.primer_apellido.value = p.primer_apellido || '';
+    formCorregir.elements.segundo_apellido.value = p.segundo_apellido || '';
+    formCorregir.elements.curp.value = p.curp || '';
+    // La factura: sólo si pidió público en general y todavía no hay factura; se registra en el paso «Pago» de su cita
+    const sf = solicitudFactura(datos, p);
+    formCorregir.querySelector('[data-opcion-factura]').hidden = !sf;
+    const ir = formCorregir.querySelector('[data-factura-ir]');
+    ir.hidden = true;
+    if (sf) {
+      const enCita = citaAbierta(datos, sf);
+      const antesDeCita = ['enviada', 'en_revision', 'con_observaciones', 'validada_en_linea'].includes(sf.estado);
+      formCorregir.querySelector('[data-factura-texto]').textContent = enCita
+        ? `Se registra en el paso «Pago» de su cita de cotejo documental (${sf.folio}), donde se carga su constancia de situación fiscal.`
+        : antesDeCita ? `Se registra en su cita de cotejo documental (${sf.folio}), en el paso «Pago», cuando traiga su constancia de situación fiscal.`
+          : 'Ya pasó su cita de cotejo documental: su factura sale a público en general y aquí ya no se cambia.';
+      if (enCita) { ir.href = APD_PERSONAL.conPerfil(`cotejo.html?folio=${encodeURIComponent(sf.folio)}`, PERFIL); ir.hidden = false; }
+    }
+    $('[data-corregir-correo]').textContent = p.correo ? `Le avisaremos a la persona por correo (${p.correo}).` : 'La persona no tiene correo registrado: avísele usted.';
+    const volver = desdeCita ? 'Volver a la cita de cotejo documental' : 'Volver a la ficha de la persona';
+    $('[data-corregir-volver-texto]').textContent = volver;
+    if (formCorregir.__inst) for (const c of formCorregir.querySelectorAll('[data-campo]')) formCorregir.__inst.ctx.limpia(c.dataset.campo);
+    const a = formCorregir.querySelector('[data-estado-envio]');
+    if (a) a.hidden = true;
+    for (const c of formCorregir.querySelectorAll('input, textarea')) APD.avisa(c);
+    asiQueda();
+    verTarjeta('corregir');
+    if (enfoca) $('#t-corregir').focus();
+  }
+  function cierraCorregir() {
+    if (desdeCita) { location.href = APD_PERSONAL.conPerfil(`cotejo.html?folio=${encodeURIComponent(desdeCita)}`, PERFIL); return; }
+    const p = corrigiendo && corrigiendo.p;
+    corrigiendo = null;
+    APD.cargar().then((d) => { ficha(d, d.solicitante.find((x) => x.id === (p && p.id)) || p, true); verTarjeta('ficha'); });
+  }
+  /* Qué cambió del nombre, para el título del resultado y el correo */
+  function queCambio(antes, despues, dato) {
+    if (dato === 'curp') return 'la CURP';
+    const partes = [['nombre', 'el nombre'], ['primer_apellido', 'el primer apellido'], ['segundo_apellido', 'el segundo apellido']]
+      .filter(([k]) => (antes[k] || '') !== (despues[k] || '')).map(([, t]) => t);
+    return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}` : partes[0] || 'el nombre';
+  }
+  function muestraCorregido(d2, p0, p2, ev, c) {
+    const que = queCambio(p0, p2, ev.dato);
+    $('[data-corregido-titulo]').textContent = `Se corrigió ${que}`;
+    $('[data-corregido-meta]').textContent = `${APD.fechaCorta(c.corregida_en, { hora: true })} · ${quien.nombre || quien.usuario} · lo pidió ${PEDIDA[ev.pedida_en]}`;
+    $('[data-corregido-datos]').replaceChildren(...APD.datosLista([['Antes', c.valor_anterior], ['Ahora', c.valor_nuevo]]).children);
+    $('[data-corregido-volver]').textContent = desdeCita ? 'Volver a la cita de cotejo documental' : 'Volver a la ficha de la persona';
+    if (typeof APD_CORREO !== 'undefined') {
+      const nombre = ev.dato === 'curp' ? 'tu CURP' : 'tu nombre';
+      APD_CORREO.muestra(secCorregido, { clave: 'C8', para: 'personal', a: { nombre: APD.nombreCompleto(p2), correo: p2.correo },
+        asunto: `Corregimos ${nombre} en tu cuenta`, antes: secCorregido.querySelector('[data-resultado-acciones]'),
+        lineas: [`Hola, ${p2.nombre}:`,
+          ev.dato === 'curp' ? `Como lo pediste ${PEDIDA[ev.pedida_en]}, corregimos tu CURP. Puedes revisarla en «Mi perfil».`
+            : `Como lo pediste ${PEDIDA[ev.pedida_en]}, corregimos ${que.replace(/\bel\b/g, 'tu')}: antes decía ${c.valor_anterior} y ahora dice ${c.valor_nuevo}.`,
+          'Así aparecerá en tu factura y en tu credencial.', 'Si tú no lo pediste, comunícate con la Secretaría.'] });
+    }
+    verTarjeta('corregido');
+    $('#t-corregido').focus();
+  }
+  if (formCorregir && AR) {
+    formCorregir.addEventListener('submit', (e) => e.preventDefault());
+    formCorregir.addEventListener('input', asiQueda);
+    formCorregir.addEventListener('change', asiQueda);
+    for (const b of formCorregir.querySelectorAll('[data-corregir-cancelar]')) b.addEventListener('click', cierraCorregir);
+    $('[data-corregir-volver]').addEventListener('click', (e) => { e.preventDefault(); cierraCorregir(); });
+    $('[data-corregido-volver]').addEventListener('click', (e) => { e.preventDefault(); cierraCorregir(); });
+    formCorregir.__inst = FormKit.iniciar(formCorregir, {
+      enviar(payload) {
+        const d = payload.datos;
+        const { p } = corrigiendo;
+        const ev = { dato: d.dato, solicitante_id: p.id, motivo: String(d.motivo || '').trim(), pedida_en: d.pedida_en, perfil: PERFIL, por: quien.usuario };
+        if (d.dato === 'nombre') Object.assign(ev, { nombre: mayus(d.nombre), primer_apellido: mayus(d.primer_apellido), segundo_apellido: mayus(d.segundo_apellido) });
+        else if (d.dato === 'curp') ev.curp = mayus(d.curp);
+        else return Promise.reject({ mensaje: 'La factura se registra en el paso «Pago» de su cita de cotejo documental.' });
+        const falla = (motivo) => Promise.reject(APD.rechazo('No se guardó la corrección', `${motivo}.`));
+        return APD.cargar().then((d1) => {
+          const p1 = d1.solicitante.find((x) => x.id === p.id);
+          if (!p1) return falla('No se encontró a la persona: recargue la página');
+          const sinCambio = d.dato === 'nombre' ? APD.nombreCompleto(p1) === APD.nombreCompleto(ev) : p1.curp === ev.curp;
+          if (sinCambio) return Promise.reject({ errores: [{ campo: d.dato === 'nombre' ? 'primer_apellido' : 'curp', mensaje: 'Es igual a lo que ya tiene: escriba el dato corregido.' }] });
+          if (d.dato === 'curp' && d1.solicitante.some((o) => o.id !== p.id && o.curp === ev.curp)) {
+            return Promise.reject({ errores: [{ campo: 'curp', mensaje: 'Otra cuenta ya tiene esa CURP. Revise con la Dirección antes de corregirla.' }] });
+          }
+          const r = AR.guardaCorreccion(ev);
+          if (!r) return Promise.reject(APD.noGuardo('No se guardó la corrección', 'la corrección', 'usted'));
+          return APD.cargar().then((d2) => {
+            const c = (d2.correccion || []).find((x) => x.solicitante_id === p.id && x.dato === ev.dato && x.motivo === ev.motivo && x.de_prueba && x.corregida_por === ev.por && x.valor_nuevo === (d.dato === 'curp' ? ev.curp : APD.nombreCompleto(ev)));
+            if (!c) { AR.retiraCorreccion(r.uid); return falla('La corrección no se aplicó: revise los datos o recargue la página'); }
+            const p2 = d2.solicitante.find((x) => x.id === p.id);
+            muestraCorregido(d2, p1, p2, ev, c);
+            corrigiendo = { p: p2, datos: d2 };
+          });
+        });
+      },
+      alFallar(err) {
+        if (APD.muestraRechazo(err, formCorregir)) return;
+        const a = formCorregir.querySelector('[data-estado-envio] .aviso-texto');
+        if (err && err.mensaje && a) a.textContent = err.mensaje;
+      }
+    });
+  }
+
   /* La búsqueda se conserva en esta pestaña (sessionStorage), no en la dirección: lleva un nombre o una CURP, que no deben
      quedar en el historial ni en el registro del servidor (auditoría 2026-10-20, C4-03; 2026-12-12, F2-02 y C4-02) */
   const CLAVE_BUSQUEDA = 'apd.ventanilla.buscar';
@@ -391,6 +562,7 @@
     buscar(datos);
     const porId = u.get('persona') && datos.solicitante.find((p) => p.id === u.get('persona'));
     if (porId) ficha(datos, porId, false);
+    if (porId && u.get('corregir') === '1' && AR && APD.corrigeDatos(datos, PERFIL)) abreCorregir(datos, porId, false);
     let t = 0;
     entrada.addEventListener('input', () => {
       guardaBusqueda();

@@ -1030,7 +1030,9 @@ conMotivo('El segundo apellido se escribe con «b», como en su identificación.
 emitir(`UPDATE apd.solicitante SET segundo_apellido = 'Prueba' WHERE id = ${q(corrige.id)}`);
 sinMotivo();
 corrige.segundo = 'Prueba';
+conMotivo('Trajo a su cita su constancia de situación fiscal y pidió su factura a su nombre.', 'cita');
 emitir(`UPDATE apd.solicitud SET factura_con_datos = true WHERE id = ${q(sCorrige.id)}`);
+sinMotivo();
 emitir(`INSERT INTO apd.documento (id, solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
   VALUES (${q(uuid(`csf-cita:${sCorrige.id}`))}, ${q(sCorrige.id)}, 'constancia_situacion_fiscal', ${q(`ficticio/${sCorrige.id}/constancia-en-cita.pdf`)}, 'constancia.pdf', 'application/pdf', 96512,
     encode(sha256(convert_to(${q(sCorrige.id + 'csf-cita')}, 'UTF8')), 'hex'))`);

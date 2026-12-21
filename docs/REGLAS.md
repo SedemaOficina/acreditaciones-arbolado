@@ -250,7 +250,13 @@ personal con una sola acción. La regla de cada tabla llama `apd.anotar_correcci
 
 Deja un renglón en `apd.correccion` (antes, después, motivo, dónde, quién, perfil, cuándo) y otro en la bitácora
 (`correccion_<dato>`). Sólo la escriben las reglas: la cuenta del servicio la lee. Datos activos: `curp` (además
-`curp_sin_motivo`) y `nombre` (nombre y apellidos). Correo y teléfono no son correcciones: los cambia la persona.
+`curp_sin_motivo`) y `nombre` (nombre y apellidos), y desde el bloque 180 `factura` (de público en general a su nombre,
+sólo en la cita abierta y antes de que haya factura; la pantalla del cotejo manda un motivo fijo). Correo y teléfono no
+son correcciones: los cambia la persona.
+
+En pantalla (bloque 180): «Corregir un dato» en la ficha de la persona de «Consulta de trámites» y el atajo desde
+«¿Es la persona?» del cotejo documental. La CURP nueva debe tener la forma de una CURP y no tenerla otra cuenta
+(`solicitante_curp_uk`). La persona recibe el correo C8 «Dato corregido» (sin la CURP completa).
 
 ## Sin registro asistido (decisión de Liber del 26/10/2026)
 

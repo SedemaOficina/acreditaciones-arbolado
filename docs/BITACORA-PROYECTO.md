@@ -3351,3 +3351,22 @@ Liber pidió que lineamientos, artefactos y datos de prueba contemplen las últi
   La 0.15 mete los cambios dentro de los artículos existentes (31, 33, 35, 36, 42, 52, 71) para no recorrer la numeración.
 - Agenda de citas: el encabezado del día cuenta aparte «reprogramada» (C8-B), como ya contaba «no era la persona».
 - probar-base: 613 de 613 casos (sobre la 0.130).
+
+## 2026-12-21 · Bloque 180 · «Corregir un dato» en pantalla (bloque 2)
+
+Liber aprobó la maqueta de «Corregir un dato» (10 capturas, teléfono y escritorio) y el atajo en «¿Es la persona?» del
+cotejo documental (fichas del 21/12/2026).
+
+- «Consulta de trámites» (`ventanilla.html`, `app/ventanilla.js`): bajo los datos de la persona, «Corregir un dato» para
+  `perfiles_corrigen_datos` (la Dirección consulta, no corrige). El formulario sustituye la ficha: qué dato está mal
+  (nombre o apellidos, CURP, factura), el dato corregido, dónde lo pidió (cita o soporte), motivo y «Así queda». El
+  resultado dice qué cambió («Se corrigió el primer apellido») y muestra el correo C8 «Dato corregido». La ficha guarda
+  «Datos corregidos» con todo `apd.correccion` (también reapertura y recálculo). Una CURP de otra cuenta no se guarda.
+- Cotejo documental: atajo en «¿Es la persona?» (`?corregir=1&cita=FOLIO`), que regresa a la cita.
+- Base: la factura a su nombre pedida en la cita pasa por `apd.anotar_correccion` (dato `factura` en `apd.dato_corregible`;
+  bitácora `correccion_factura` en lugar de `factura_a_su_nombre`). Dos casos nuevos (sin motivo, Facturación sin
+  permiso). La exportación de los ficticios trae `dato_corregible` y `correccion`.
+- Prueba: `apd.tramite.correcciones` en este navegador; la mezcla aplica nombre y CURP con las reglas de la base y anota
+  también la factura en la cita y la reapertura. `SOLO=corregir-dato` (28 comprobaciones).
+- Lista de correos: C8 «Dato corregido» (propuesto). Anteproyecto 0.15 sin cambios: el art. 71 ya lo dice.
+- probar-base: 615 de 615 casos.

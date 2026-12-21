@@ -179,6 +179,10 @@ INSERT INTO apd.dato_corregible (clave, nombre, entidad, hasta, evidencia) VALUE
    'La constancia de CURP vigente que presente la persona'),
   ('nombre', 'Nombre y apellidos', 'solicitante', 'En cualquier momento; si ya hay credencial impresa, se repone',
    'La identificación que ya está en su expediente'),
+  -- La factura (bloque 2, 21/12/2026): de público en general a su nombre, en su cita de cotejo documental, antes de que
+  -- Facturación la cargue y con su constancia de situación fiscal. Ya emitida, se sustituye (bloque 4, P231)
+  ('factura', 'Factura: a su nombre o a público en general', 'solicitud', 'En su cita de cotejo documental, antes de que Facturación cargue la factura',
+   'Su constancia de situación fiscal, que carga el personal en la cita'),
   -- Errores del propio personal (auditoría C8, D3): los corrige la Dirección o la administración (perfiles_reabren)
   ('estado_solicitud', 'Estado de la solicitud (reabrir)', 'solicitud', 'Dentro de los dias_habiles_reabrir días hábiles siguientes al cierre',
    'Lo registrado en el historial de la solicitud que muestra el error'),

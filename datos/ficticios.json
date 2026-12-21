@@ -11565,6 +11565,44 @@
    "inscripcion_id": "f4a7e773-2fd6-42a3-a4c6-a6551c52a2e8"
   }
  ],
+ "correccion": [
+  {
+   "dato": "estado_solicitud",
+   "motivo": "Sí se presentó el 30/11: quien atendió registró la inasistencia en la solicitud de otra persona.",
+   "perfil": "directivo",
+   "pedida_en": "error_personal",
+   "valor_nuevo": "Cita asignada",
+   "corregida_en": "2026-12-04T10:00:00-06:00",
+   "solicitud_id": "7633d714-b1c9-4b8a-a9ad-3f3f0c53bbad",
+   "corregida_por": "directivo.ficticio",
+   "solicitante_id": "e6cc7709-5a4c-4415-a79a-302d7ef00ae1",
+   "valor_anterior": "Concluida sin atender (No se presentó a su cita de cotejo documental 2 veces.)"
+  },
+  {
+   "dato": "factura",
+   "motivo": "Trajo a su cita su constancia de situación fiscal y pidió su factura a su nombre.",
+   "perfil": "revision_cotejo",
+   "pedida_en": "cita",
+   "valor_nuevo": "A su nombre",
+   "corregida_en": "2026-12-08T10:10:00-06:00",
+   "solicitud_id": "4a9d8271-cc23-4855-ac32-0db91bfab3cb",
+   "corregida_por": "cotejo.ficticio",
+   "solicitante_id": "322f8c92-0320-4819-a8c4-cdee4e37670d",
+   "valor_anterior": "A público en general"
+  },
+  {
+   "dato": "nombre",
+   "motivo": "El segundo apellido se escribe con «b», como en su identificación.",
+   "perfil": "revision_cotejo",
+   "pedida_en": "cita",
+   "valor_nuevo": "MAURICIO SUPUESTO PRUEBA",
+   "corregida_en": "2026-12-08T10:10:00-06:00",
+   "solicitud_id": null,
+   "corregida_por": "cotejo.ficticio",
+   "solicitante_id": "322f8c92-0320-4819-a8c4-cdee4e37670d",
+   "valor_anterior": "MAURICIO SUPUESTO PRUEVA"
+  }
+ ],
  "fotografia": [
   {
    "id": "2614afca-ab24-499b-a5f3-40ced4155278",
@@ -16229,6 +16267,48 @@
    "organizacion_tipo": "independiente",
    "tipo_acreditacion": "poda",
    "lista_para_curso_en": "2026-12-03T10:30:00-06:00"
+  }
+ ],
+ "dato_corregible": [
+  {
+   "clave": "calificacion",
+   "hasta": "Antes de emitir la acreditación y dentro de los dias_habiles_reabrir días hábiles siguientes a la captura",
+   "activo": true,
+   "nombre": "Calificación del examen (recálculo)",
+   "entidad": "solicitud",
+   "evidencia": "Las respuestas guardadas en el examen en línea y la pregunta cuya clave se corrigió"
+  },
+  {
+   "clave": "curp",
+   "hasta": "En cualquier momento; si ya hay credencial impresa, se repone",
+   "activo": true,
+   "nombre": "CURP",
+   "entidad": "solicitante",
+   "evidencia": "La constancia de CURP vigente que presente la persona"
+  },
+  {
+   "clave": "estado_solicitud",
+   "hasta": "Dentro de los dias_habiles_reabrir días hábiles siguientes al cierre",
+   "activo": true,
+   "nombre": "Estado de la solicitud (reabrir)",
+   "entidad": "solicitud",
+   "evidencia": "Lo registrado en el historial de la solicitud que muestra el error"
+  },
+  {
+   "clave": "factura",
+   "hasta": "En su cita de cotejo documental, antes de que Facturación cargue la factura",
+   "activo": true,
+   "nombre": "Factura: a su nombre o a público en general",
+   "entidad": "solicitud",
+   "evidencia": "Su constancia de situación fiscal, que carga el personal en la cita"
+  },
+  {
+   "clave": "nombre",
+   "hasta": "En cualquier momento; si ya hay credencial impresa, se repone",
+   "activo": true,
+   "nombre": "Nombre y apellidos",
+   "entidad": "solicitante",
+   "evidencia": "La identificación que ya está en su expediente"
   }
  ],
  "requisito_curso": [

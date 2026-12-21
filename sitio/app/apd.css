@@ -42,6 +42,11 @@
 .ficha-acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); }
 /* Lo que el personal hace en «Consulta de trámites» fuera del camino feliz (auditoría C8): al pie de la tarjeta */
 .ficha-excepciones { display: flex; flex-wrap: wrap; gap: var(--e-3); padding-top: var(--e-3); border-top: 1px solid var(--linea); }
+/* «Corregir un dato» (bloque 2, 21/12/2026): el botón bajo los datos de la persona y el historial «Datos corregidos» */
+.ficha-corregir { display: flex; flex-wrap: wrap; gap: var(--e-3); align-items: center; justify-content: space-between; margin-block-start: var(--e-4); padding: var(--e-3) var(--e-4); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
+.ficha-corregir .ayuda { margin: 0; max-inline-size: 52ch; }
+.datos-corregidos { margin-block-start: var(--e-5); }
+.datos-nota-corregido { display: block; margin-block-start: var(--e-1); font-size: var(--t-sm); font-weight: var(--peso-normal); color: var(--gris-cl); }
 /* La cita de cotejo al principio de su ficha, antes de los datos de pago (auditoría 2026-10-18, D4) */
 .ficha-cita { padding: var(--e-1) var(--e-4); border-inline-start: var(--b-2) solid var(--dorado); background: var(--fondo); border-radius: var(--r-ctrl); }
 .ficha-cita .datos { border-block-start: 0; }
