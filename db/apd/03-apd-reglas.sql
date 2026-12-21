@@ -1311,6 +1311,8 @@ END $$;
 -- carga otra); con el acta aceptada, la persona paga la cuota de reposición (apd.cuota) y en el Vivero el personal valida
 -- la factura y le entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión, misma vigencia.
 --   solicitada → acta_aceptada | con_observaciones (personal) → (con observaciones) solicitada, con otra acta (la persona)
+--   Por deterioro (art. 15 de los lineamientos; auditoría C8-07, Liber, 21/12/2026) no hay acta: nace en acta_aceptada,
+--   con la cuota de hoy, y al entregar la nueva el personal marca que recibió la deteriorada (credencial_devuelta).
 --   acta_aceptada → repuesta (personal, con la factura: el XML en apd.factura, desde el bloque 3 de facturación) · cualquiera abierta → cancelada (con motivo; la base, si se
 --   cancela la acreditación)
 CREATE FUNCTION apd.reposicion_alta() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -1332,16 +1334,30 @@ BEGIN
   IF EXISTS (SELECT 1 FROM apd.reposicion r WHERE r.acreditacion_id = a.id AND r.estado IN ('solicitada', 'con_observaciones', 'acta_aceptada')) THEN
     PERFORM apd.error('reposicion_en_curso', 'Ya pediste la reposición de esta credencial: síguela en «Mis trámites»');
   END IF;
-  IF NEW.acta_tamano_bytes > apd.parametro_texto('tamano_maximo_archivo_bytes')::integer THEN
-    PERFORM apd.error('archivo_grande', format('El acta pesa más de %s MB', apd.parametro_texto('tamano_maximo_archivo_bytes')::integer / 1048576));
-  END IF;
-  NEW.estado := 'solicitada';
   NEW.observacion := '';
   NEW.solicitada_en := apd.ahora();
   NEW.estado_desde := NEW.solicitada_en;
   NEW.revisada_por := NULL; NEW.revisada_en := NULL; NEW.pago_monto := NULL;
   NEW.factura_id := NULL;
   NEW.repuesta_en := NULL; NEW.repuesta_por := NULL;
+  NEW.credencial_devuelta := false;
+  IF NEW.motivo = 'deterioro' THEN
+    -- Sin acta: no hay nada que revisar; paga la cuota vigente hoy y entrega la deteriorada al recoger la nueva
+    IF num_nonnulls(NEW.acta_archivo_clave, NEW.acta_nombre_original, NEW.acta_tipo_mime, NEW.acta_tamano_bytes, NEW.acta_sha256) > 0 THEN
+      PERFORM apd.error('deterioro_sin_acta', 'Por deterioro no se carga acta: entregas la credencial deteriorada al recibir la nueva');
+    END IF;
+    NEW.estado := 'acta_aceptada';
+    NEW.pago_monto := (SELECT c.monto FROM apd.cuota c WHERE c.clave = 'reposicion_credencial' AND c.vigente_desde <= apd.hoy());
+    NEW.acta_nombre_archivo := '';
+    RETURN NEW;
+  END IF;
+  IF NEW.acta_archivo_clave IS NULL THEN
+    PERFORM apd.error('acta_requerida', 'Por pérdida o robo, carga el acta que levantaste');
+  END IF;
+  IF NEW.acta_tamano_bytes > apd.parametro_texto('tamano_maximo_archivo_bytes')::integer THEN
+    PERFORM apd.error('archivo_grande', format('El acta pesa más de %s MB', apd.parametro_texto('tamano_maximo_archivo_bytes')::integer / 1048576));
+  END IF;
+  NEW.estado := 'solicitada';
   NEW.acta_nombre_archivo := apd.nombre_de_archivo('ACTA DE PERDIDA O ROBO', a.solicitante_id, NEW.acta_tipo_mime);
   RETURN NEW;
 END $$;
@@ -1360,10 +1376,18 @@ BEGIN
      OR NEW.motivo IS DISTINCT FROM OLD.motivo AND NOT (OLD.estado = 'con_observaciones' AND NEW.estado = 'solicitada') THEN
     PERFORM apd.error('campo_inmutable', 'La acreditación, el motivo y la fecha de la reposición no se cambian');
   END IF;
+  -- Al corregir el acta se puede cambiar entre pérdida y robo, nunca a deterioro (no lleva acta)
+  IF NEW.motivo = 'deterioro' AND OLD.motivo <> 'deterioro' THEN
+    PERFORM apd.error('campo_inmutable', 'Una reposición con acta no pasa a deterioro: cancélala y pide otra');
+  END IF;
   -- Lo pone la base
   NEW.estado_desde := OLD.estado_desde; NEW.revisada_por := OLD.revisada_por; NEW.revisada_en := OLD.revisada_en;
   NEW.pago_monto := OLD.pago_monto; NEW.repuesta_en := OLD.repuesta_en; NEW.repuesta_por := OLD.repuesta_por;
   NEW.acta_nombre_archivo := OLD.acta_nombre_archivo;
+  -- Lo deteriorado sólo se marca al entregar la nueva
+  IF NEW.credencial_devuelta IS DISTINCT FROM OLD.credencial_devuelta AND NOT (OLD.estado = 'acta_aceptada' AND NEW.estado = 'repuesta') THEN
+    PERFORM apd.error('devuelta_fuera_de_turno', 'La credencial deteriorada se recibe al entregar la nueva');
+  END IF;
   -- Candado sobre la acreditación (decisión 4 del 19/10/2026): una cancelación al mismo tiempo espera a este cambio, o
   -- éste a ella, y la regla ve lo que hizo la otra (escenarios 5b y 5c de probar-concurrencia.sh)
   PERFORM 1 FROM apd.acreditacion WHERE id = NEW.acreditacion_id FOR UPDATE;
@@ -1435,6 +1459,11 @@ BEGIN
       IF NEW.factura_id IS NULL THEN
         PERFORM apd.error('sin_factura', 'Cargue el XML de la factura de la cuota de reposición');
       END IF;
+      -- Por deterioro, la nueva sólo se entrega a cambio de la deteriorada (art. 15, fracc. I)
+      IF NEW.motivo = 'deterioro' AND NOT NEW.credencial_devuelta THEN
+        PERFORM apd.error('sin_credencial_devuelta', 'Reciba la credencial deteriorada antes de entregar la nueva');
+      END IF;
+      IF NEW.motivo <> 'deterioro' THEN NEW.credencial_devuelta := false; END IF;
       SELECT * INTO f FROM apd.factura WHERE id = NEW.factura_id;
       -- Ampara sólo esta reposición: ni otra ni una solicitud (el folio fiscal ya no se repite en apd.factura)
       IF EXISTS (SELECT 1 FROM apd.solicitud WHERE factura_id = f.id)
@@ -1466,15 +1495,17 @@ DECLARE n text := (SELECT numero FROM apd.acreditacion WHERE id = NEW.acreditaci
 BEGIN
   IF TG_OP = 'INSERT' THEN
     PERFORM apd.registrar('reposicion', 'acreditacion', NEW.acreditacion_id::text,
-      format('%s · reposición pedida por %s · acta %s (%s)', n, CASE NEW.motivo WHEN 'robo' THEN 'robo' ELSE 'pérdida' END, NEW.acta_archivo_clave, NEW.acta_sha256));
-  ELSIF NEW.estado <> OLD.estado OR NEW.acta_archivo_clave <> OLD.acta_archivo_clave THEN
+      CASE WHEN NEW.motivo = 'deterioro' THEN format('%s · reposición pedida por deterioro, sin acta · cuota %s', n, coalesce(NEW.pago_monto::text, 'sin monto'))
+        ELSE format('%s · reposición pedida por %s · acta %s (%s)', n, CASE NEW.motivo WHEN 'robo' THEN 'robo' ELSE 'pérdida' END, NEW.acta_archivo_clave, NEW.acta_sha256) END);
+  ELSIF NEW.estado <> OLD.estado OR NEW.acta_archivo_clave IS DISTINCT FROM OLD.acta_archivo_clave THEN
     PERFORM apd.registrar('reposicion', 'acreditacion', NEW.acreditacion_id::text,
       concat_ws(' · ', n, format('reposición %s → %s', OLD.estado, NEW.estado),
-        CASE WHEN NEW.acta_archivo_clave <> OLD.acta_archivo_clave THEN format('acta %s (%s) en lugar de %s (%s)', NEW.acta_archivo_clave, NEW.acta_sha256, OLD.acta_archivo_clave, OLD.acta_sha256) END,
+        CASE WHEN NEW.acta_archivo_clave IS DISTINCT FROM OLD.acta_archivo_clave THEN format('acta %s (%s) en lugar de %s (%s)', NEW.acta_archivo_clave, NEW.acta_sha256, OLD.acta_archivo_clave, OLD.acta_sha256) END,
         nullif(NEW.observacion, ''),
         CASE WHEN NEW.estado = 'acta_aceptada' THEN format('cuota %s', coalesce(NEW.pago_monto::text, 'sin monto')) END,
         CASE WHEN NEW.estado = 'repuesta' THEN format('factura %s; credencial repuesta el %s, mismo número y vigencia',
-          coalesce((SELECT format('%s · %s · %s', f.folio_fiscal, f.rfc_receptor, f.nombre_receptor) FROM apd.factura f WHERE f.id = NEW.factura_id), 'sin factura'), NEW.repuesta_en) END));
+          coalesce((SELECT format('%s · %s · %s', f.folio_fiscal, f.rfc_receptor, f.nombre_receptor) FROM apd.factura f WHERE f.id = NEW.factura_id), 'sin factura'), NEW.repuesta_en) END,
+        CASE WHEN NEW.estado = 'repuesta' AND NEW.credencial_devuelta THEN 'recibió la credencial deteriorada' END));
   END IF;
   RETURN NULL;
 END $$;

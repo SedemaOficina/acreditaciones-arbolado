@@ -200,6 +200,10 @@ const REPOSICION = (acred, tam = 1000) =>
   `${DUENA(acred)}
    INSERT INTO apd.reposicion (acreditacion_id, motivo, acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256)
    VALUES (${acred}, 'perdida', 'prueba/' || gen_random_uuid(), 'acta.pdf', 'application/pdf', ${tam}, repeat('f', 64));`;
+// Por deterioro, sin acta (art. 15; auditoría C8-07, 21/12/2026)
+const REPOSICION_DET = (acred, columnas = '', valores = '') =>
+  `${DUENA(acred)}
+   INSERT INTO apd.reposicion (acreditacion_id, motivo${columnas}) VALUES (${acred}, 'deterioro'${valores});`;
 // Bitácora: cuántos renglones deja una acción (E2-04)
 const B0 = `CREATE TEMP TABLE b0 AS SELECT count(*) AS n FROM apd.bitacora;`;
 const MAS = (n, accion) => `DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.bitacora) = (SELECT n FROM b0) + ${n};${accion ? ` ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = '${accion}' AND usuario = 'prueba.automatica');` : ''} END $$;`;
@@ -2182,6 +2186,46 @@ const casos = [
      DO $$ BEGIN
        ASSERT (SELECT pago_monto = 88.00 AND revisada_por = 'prueba.automatica' AND revisada_en = '2026-12-09 12:00-06' FROM apd.reposicion WHERE acreditacion_id = (SELECT id FROM a));
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_monto' AND entidad = 'cuota' AND detalle LIKE '88.00 → 95.00%'); END $$;`],
+  // ── Reposición por deterioro, sin acta (art. 15 de los lineamientos; auditoría C8-07, Liber, 21/12/2026) ──
+  ['C8-07 · Reposición por deterioro: sin acta, nace lista para pagar y recoger con la cuota de hoy, y queda en la bitácora', 'ok', '2026-12-09 12:00', `
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${B0}
+     ${REPOSICION_DET(ACRED_VIGENTE)}
+     DO $$ BEGIN
+       ASSERT (SELECT estado = 'acta_aceptada' AND pago_monto = 88.00 AND acta_archivo_clave IS NULL AND acta_nombre_archivo = '' AND revisada_por IS NULL
+                 AND NOT credencial_devuelta FROM apd.reposicion WHERE acreditacion_id = ${ACRED_VIGENTE});
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'reposicion' AND detalle LIKE '%por deterioro, sin acta · cuota 88.00');
+       ASSERT (SELECT count(*) FROM apd.bitacora) = (SELECT n FROM b0) + 1; END $$;`],
+  ['C8-07 · Reposición por deterioro con acta se rechaza', { codigo: 'deterioro_sin_acta' }, '2026-12-09 12:00', `
+     ${COMO('solicitante', 'persona@ejemplo.local')}
+     ${REPOSICION_DET(ACRED_VIGENTE, ', acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256', ", 'prueba/x.pdf', 'acta.pdf', 'application/pdf', 1000, repeat('f', 64)")}`],
+  ['C8-07 · Reposición por pérdida sin acta se rechaza', { codigo: 'acta_requerida' }, '2026-12-09 12:00', `
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(ACRED_VIGENTE)}
+     INSERT INTO apd.reposicion (acreditacion_id, motivo) VALUES (${ACRED_VIGENTE}, 'perdida');`],
+  ['C8-07 · Reposición por deterioro: sin recibir la deteriorada no se entrega la nueva', { codigo: 'sin_credencial_devuelta' }, '2026-12-09 12:00', `
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${REPOSICION_DET(ACRED_VIGENTE)}
+     ${COMO('personal', 'prueba.automatica')} ${PERFIL('revision_cotejo')}
+     ${FACTURA_REPOS()}
+     ${REPONE(`acreditacion_id = ${ACRED_VIGENTE} AND motivo = 'deterioro'`)}`],
+  ['C8-07 · Reposición por deterioro: repuesta con la factura y la deteriorada recibida; queda en la bitácora', 'ok', '2026-12-09 12:00', `
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${REPOSICION_DET(ACRED_VIGENTE)}
+     ${COMO('personal', 'prueba.automatica')} ${PERFIL('revision_cotejo')}
+     ${FACTURA_REPOS()}
+     UPDATE apd.reposicion SET estado = 'repuesta', factura_id = '00000000-0000-4000-f000-000000000101', credencial_devuelta = true
+      WHERE acreditacion_id = ${ACRED_VIGENTE} AND motivo = 'deterioro';
+     DO $$ BEGIN
+       ASSERT (SELECT estado = 'repuesta' AND credencial_devuelta AND repuesta_en = '2026-12-09' FROM apd.reposicion WHERE acreditacion_id = ${ACRED_VIGENTE});
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'reposicion' AND detalle LIKE '%recibió la credencial deteriorada'); END $$;`],
+  ['C8-07 · Reposición: la deteriorada no se marca recibida fuera de la entrega', { codigo: 'devuelta_fuera_de_turno' }, '2026-12-09 12:00', `
+     UPDATE apd.reposicion SET credencial_devuelta = true WHERE estado = 'acta_aceptada';`],
+  ['C8-07 · Reposición: al corregir el acta no se cambia a deterioro', { codigo: 'campo_inmutable' }, '2026-12-09 12:00', `
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('con_observaciones'))}
+     UPDATE apd.reposicion SET estado = 'solicitada', motivo = 'deterioro', acta_archivo_clave = 'prueba/acta-corregida.pdf' WHERE estado = 'con_observaciones';`],
+  ['C8-07 · A1-02 · Reposición por deterioro con acta se rechaza (reposicion_acta_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.reposicion SET motivo = 'deterioro' WHERE acreditacion_id = ${REPOS('solicitada')};`, 'admin'],
+  ['C8-07 · A1-02 · Reposición por pérdida repuesta no lleva credencial devuelta (reposicion_devuelta_ck)', { sqlstate: '23514' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.reposicion SET credencial_devuelta = true WHERE acreditacion_id = ${REPOS('repuesta')};`, 'admin'],
   // Restricciones de la tabla, aun sin disparadores (auditoría del 12/12/2026, A1-02): la última defensa si una regla falla
   ['A1-02 · Reposición: el acta sólo como PDF, JPG o PNG (reposicion_mime_ck)', { sqlstate: '23514' }, null, `
      SET LOCAL session_replication_role = replica;
@@ -2192,7 +2236,7 @@ const casos = [
   ['A1-02 · Reposición: la huella del acta va en hexadecimal de 64 (reposicion_sha256_ck)', { sqlstate: '23514' }, null, `
      SET LOCAL session_replication_role = replica;
      UPDATE apd.reposicion SET acta_sha256 = 'no-es-una-huella' WHERE acreditacion_id = ${REPOS('solicitada')};`, 'admin'],
-  ['A1-02 · Reposición: el motivo sólo es pérdida o robo (reposicion_motivo_ck)', { sqlstate: '23514' }, null, `
+  ['A1-02 · Reposición: el motivo sólo es pérdida, robo o deterioro (reposicion_motivo_ck)', { sqlstate: '23514' }, null, `
      SET LOCAL session_replication_role = replica;
      UPDATE apd.reposicion SET motivo = 'extravio' WHERE acreditacion_id = ${REPOS('solicitada')};`, 'admin'],
   ['A1-02 · Reposición: repuesta sin su factura se rechaza (reposicion_repuesta_ck)', { sqlstate: '23514' }, null, `

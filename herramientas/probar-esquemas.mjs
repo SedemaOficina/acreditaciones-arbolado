@@ -417,12 +417,14 @@ caso('Cancelación: sin motivo ni fundamento se rechaza', 'acreditacion-cancelar
 caso('Cancelación: un motivo de menos de 10 caracteres se rechaza', 'acreditacion-cancelar', { motivo: 'Corto', fundamento: '[Art. __, fracc. __]' }, ['motivo']);
 caso('Cancelación: con motivo y fundamento se acepta', 'acreditacion-cancelar', { motivo: 'Se documentó un derribo sin autorización.', fundamento: 'Lineamientos, [Art. __, fracc. __]' }, true);
 const acta = [{ nombre: 'acta.pdf', size: 200000, type: 'application/pdf', campo: 'acta' }];
-caso('Reposición: sin motivo ni acta se rechaza', 'reposicion', {}, ['motivo', 'acta']);
+caso('Reposición: sin motivo ni acta se rechaza', 'reposicion', {}, ['motivo']);
+caso('Reposición: por robo sin acta se rechaza', 'reposicion', { motivo: 'robo' }, ['acta']);
+caso('Reposición: por deterioro sin acta se acepta (C8-07)', 'reposicion', { motivo: 'deterioro' }, true);
 caso('Reposición: con motivo y el acta en PDF se acepta', 'reposicion', { motivo: 'perdida' }, true, acta);
 caso('Reposición: el acta en foto (JPG) se acepta', 'reposicion', { motivo: 'robo' }, true, [{ nombre: 'acta.jpg', size: 900000, type: 'image/jpeg', campo: 'acta' }]);
 caso('Reposición: un acta en Word se rechaza', 'reposicion', { motivo: 'robo' }, ['acta'], [{ nombre: 'acta.docx', size: 20000, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', campo: 'acta' }]);
 caso('Reposición: un acta de más de 5 MB se rechaza', 'reposicion', { motivo: 'robo' }, ['acta'], [{ nombre: 'acta.pdf', size: 6 * 1048576, type: 'application/pdf', campo: 'acta' }]);
-caso('Reposición: un motivo fuera de la lista se rechaza', 'reposicion', { motivo: 'extravio' }, ['motivo'], acta);
+caso('Reposición: un motivo fuera de la lista se rechaza', 'reposicion', { motivo: 'extravio' }, ['motivo', 'acta'], acta);
 caso('Reposición: aceptar el acta se acepta', 'reposicion-acta', { decision: 'acta_aceptada' }, true);
 caso('Reposición: observar el acta sin decir qué corregir se rechaza', 'reposicion-acta', { decision: 'con_observaciones' }, ['observacion']);
 caso('Reposición: observar el acta con lo que debe corregir se acepta', 'reposicion-acta', { decision: 'con_observaciones', observacion: 'Falta la hoja de firmas del acta.' }, true);

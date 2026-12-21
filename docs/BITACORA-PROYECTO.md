@@ -3351,3 +3351,21 @@ Liber pidió que lineamientos, artefactos y datos de prueba contemplen las últi
   La 0.15 mete los cambios dentro de los artículos existentes (31, 33, 35, 36, 42, 52, 71) para no recorrer la numeración.
 - Agenda de citas: el encabezado del día cuenta aparte «reprogramada» (C8-B), como ya contaba «no era la persona».
 - probar-base: 613 de 613 casos (sobre la 0.130).
+
+## 2026-12-21 · Bloque 180 · Reposición de la credencial por deterioro (C8-07)
+
+Liber aprobó que la plataforma reponga la credencial por deterioro, como prevé el art. 15 de los lineamientos; hasta hoy
+sólo se reponía por pérdida o robo (hallazgo C8-07 de la auditoría C8). Maqueta aprobada el 21/12/2026.
+
+- Base: `apd.reposicion.motivo` admite `deterioro`; el acta queda vacía por deterioro y obligatoria por pérdida o robo
+  (`reposicion_acta_ck`, `deterioro_sin_acta`, `acta_requerida`). Por deterioro `apd.reposicion_alta` la da de alta en
+  `acta_aceptada`, con la cuota del día y sin revisión (`reposicion_revisada_ck` lo admite). Columna nueva
+  `credencial_devuelta`: el personal la marca al entregar la nueva; sin ella no se repone (`sin_credencial_devuelta`) y
+  fuera de la entrega no se toca (`devuelta_fuera_de_turno`). Al corregir un acta no se cambia a deterioro. La bitácora
+  dice «por deterioro, sin acta · cuota» y «recibió la credencial deteriorada».
+- Pantallas: «Reposición de tu credencial» con la opción «Está deteriorada» (el acta sólo aparece por pérdida o robo, y
+  por deterioro un aviso de que entrega la deteriorada); «Mis trámites» le pide llevarla; en la ficha de la acreditación
+  no hay acta que revisar y la entrega pide «Recibí la credencial deteriorada». Correo A9 con su variante por deterioro.
+- Abre P237 (destino de la credencial recibida y cuota por desgaste normal). La reposición por error en los datos sigue en
+  el bloque 4 de «Corregir un dato».
+- probar-base: 622 de 622 casos (9 nuevos C8-07). `SOLO=reposicion`: 67 de 67 (bloque nuevo «reposición por deterioro»).
