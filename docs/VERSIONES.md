@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.138 | 21/12/26, 10:59 a.m. | Merge pull request #109 from SedemaOficina/grupos-aviso-cupo |
 | 0.137 | 21/12/26, 10:39 a.m. | Une #107: «Pendientes de revisión documental» y Revisar sin «Datos de la persona» (bloque 184) |
 | 0.136 | 21/12/26, 10:08 a.m. | Merge pull request #105 from SedemaOficina/factura-real-en-documentos |
 | 0.135 | 21/12/26, 9:58 a.m. | Merge pull request #104 from SedemaOficina/quitar-una-cuenta-por-persona |
