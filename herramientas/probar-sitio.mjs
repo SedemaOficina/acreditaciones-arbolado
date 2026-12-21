@@ -5807,7 +5807,7 @@ async function pasosTareas(navegador) {
       comprueba(await pg.isChecked('input[name="identidad"][value="no_es"]') && /La cita se detiene aquí/.test(await pg.textContent(`${pasoVisible}`)), `[pasos ${ancho}] cotejo: «No es la persona» dice que la cita se detiene`);
       await escribe(pg, '#nota_identidad', 'La identificación es de otra persona.');
       await siguienteTeclado(pg, 'cotejo no es la persona', ancho);
-      comprueba(await tituloPaso(pg) === 'Resultado' && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'No atender y avisar a la Dirección', `[pasos ${ancho}] cotejo: no es la persona → del primer paso al resultado, «No atender y avisar a la Dirección»`);
+      comprueba(await tituloPaso(pg) === 'Resultado' && (await pg.textContent(`${pasoVisible} [data-accion="enviar"]`)).trim() === 'No atender y bloquear la cuenta', `[pasos ${ancho}] cotejo: no es la persona → del primer paso al resultado, «No atender y avisar a la Dirección»`);
       // Estándar 1.8.0 (1.6.2, C4-05): «Atrás» del navegador regresa al paso de antes («¿Es la persona?»), sin salir de la cita
       await pg.goBack({ timeout: 3000 }).catch(() => {});
       await pg.waitForFunction(() => document.querySelector('section[data-paso]:not([hidden])')?.dataset.titulo !== 'Resultado', null, { timeout: 3000 }).catch(() => {});

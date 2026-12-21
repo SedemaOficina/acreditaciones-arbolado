@@ -39,7 +39,6 @@
     T3: 'Cuenta bloqueada por identidad',
     T4: 'Documento correcto recibido',
     T5: 'Cita reprogramada',
-    D1: 'No era la persona en la cita',
     F1: 'Factura disponible',
     G1: 'Grupo asignado',
     G2: 'Cambio o cancelación del grupo, o baja',

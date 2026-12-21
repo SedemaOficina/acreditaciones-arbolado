@@ -851,9 +851,14 @@ DECLARE de_personal boolean := apd.contexto('usuario_tipo') = 'personal';
 BEGIN
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
   PERFORM apd.comprobar_pertenencia(NEW.solicitante_id);
+  -- Ya confirmada, la persona sólo la cambia mientras renueva, antes de su cotejo documental, donde se vuelve a confirmar
+  -- (P100, decisión de Liber del 21/12/2026)
   IF NOT de_personal AND EXISTS (SELECT 1 FROM apd.fotografia f
-                                  WHERE f.solicitante_id = NEW.solicitante_id AND f.vigente AND f.estado = 'confirmada') THEN
-    PERFORM apd.error('foto_confirmada', 'La Secretaría ya confirmó tu fotografía; ya no se puede cambiar desde tu perfil');
+                                  WHERE f.solicitante_id = NEW.solicitante_id AND f.vigente AND f.estado = 'confirmada')
+     AND NOT EXISTS (SELECT 1 FROM apd.solicitud s
+                      WHERE s.solicitante_id = NEW.solicitante_id AND s.modalidad = 'renovacion'
+                        AND s.estado IN ('borrador', 'enviada', 'con_observaciones', 'validada_en_linea')) THEN
+    PERFORM apd.error('foto_confirmada', 'La Secretaría ya confirmó tu fotografía; podrás cambiarla al renovar tu acreditación');
   END IF;
   IF NEW.tamano_bytes > apd.parametro_texto('tamano_maximo_archivo_bytes')::integer THEN
     PERFORM apd.error('archivo_grande', format('El archivo pasa del máximo de %s MB',
