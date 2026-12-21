@@ -121,7 +121,8 @@
     const corto = gExistente ? ((Number(params.get('paso')) || (gExistente.fecha_inicio || confirmadoYa ? 3 : 2)) === 2 && !confirmadoYa ? 'semana' : 'personas') : null;
     if (corto) {
       $('[data-titulo-vista]').textContent = corto === 'personas' ? 'Agregar personas' : gExistente.fecha_inicio ? 'Cambiar la semana' : 'Elegir la semana';
-      $('[data-bajada]').textContent = `${xG.calculado} · ${gExistente.folio} · ${plural(xG.n, 'persona', 'personas')} de ${gExistente.cupo_maximo}${confirmadoYa ? ' · confirmado' : ''}`;
+      // En «Agregar personas» la cuenta va en el medidor del cupo (21/12/2026); al elegir la semana, aquí
+      $('[data-bajada]').textContent = `${xG.calculado} · ${gExistente.folio}${corto === 'personas' ? '' : ` · ${plural(xG.n, 'persona', 'personas')} de ${gExistente.cupo_maximo}`}${confirmadoYa ? ' · confirmado' : ''}`;
       $('[data-barra]').hidden = true;
       // Fuera el panel: su «Siguiente» y su «Atrás» son del paso a paso (la columna lateral lo mostraría aunque esté oculto)
       panelFuera = $('[data-panel-grupo]');
@@ -133,7 +134,9 @@
       volver.lastChild.textContent = 'Volver al grupo';
       const enPaso = $(corto === 'personas' ? '#paso-personas' : '#paso-semana');
       $('[data-accion="atras"]', enPaso).hidden = true;
-      $('[data-accion="siguiente"]', enPaso).textContent = corto === 'personas' ? 'Guardar' : 'Guardar la semana';
+      $('[data-accion="siguiente"]', enPaso).textContent = corto === 'personas' ? 'Agregar al grupo' : 'Guardar la semana';
+      // El título del paso: en «Agregar personas» la lista es la espera del curso, no «¿Quiénes van?» (21/12/2026)
+      if (corto === 'personas') $('.titulo-paso', enPaso).textContent = 'Personas en espera de este curso';
     } else if (armando) {
       $('[data-titulo-vista]').textContent = 'Nuevo grupo';
     }
@@ -464,6 +467,18 @@
     const esperaDe = () => (clave ? P.enEspera(datos, ...curso()).filter((x) => !propia || x.s.organizacion_id === propia) : []);
     const elegidas = () => filas.filter((f) => f.k.checked).map((f) => f.x);
     const total = () => (xG ? xG.n : 0) + elegidas().length;
+    /* Lo que dice «Agregar personas» arriba de la lista (21/12/2026): los lugares que le quedan al grupo, si caben todas
+       las que esperan y por qué hay personas ya marcadas */
+    function textoAgregar(enEspera) {
+      const lugares = xG.lugar;
+      const caben = enEspera <= lugares ? `${enEspera === 1 ? 'Cabe la persona que espera' : `Caben las ${enEspera} personas que esperan`}.`
+        : `Esperan ${enEspera} personas y caben ${lugares}.`;
+      const marcadas = propuestas.size
+        ? ` Ya ${propuestas.size === 1 ? 'está marcada la que más espera' : `están marcadas las ${propuestas.size} que más esperan`}, para llegar al mínimo de ${xG.g.cupo_minimo}: marque a quien más quiera agregar o desmarque a quien no vaya.`
+        : ' Marque a quien quiera agregar.';
+      // Los lugares que quedan los dice el medidor de arriba; aquí, si caben todas y por qué hay marcadas
+      return `${caben}${marcadas}`.trim();
+    }
     function construyePersonas(desdeDireccion) {
       filas = [];
       const cc = c();
@@ -490,7 +505,9 @@
         ? `${yaNo === pedidas.length ? (yaNo === 1 ? 'La persona elegida ya no está en espera: ya tiene grupo.' : `Las ${yaNo} personas elegidas ya no están en espera: ya tienen grupo.`)
           : `${yaNo} de las ${pedidas.length} personas elegidas ya no ${yaNo === 1 ? 'está' : 'están'} en espera: ya ${yaNo === 1 ? 'tiene' : 'tienen'} grupo. Quedan marcadas las demás.`} No se propone a nadie más: marque a quien quiera agregar.`
         : !espera.length ? (propia ? 'Nadie de esa organización espera en este curso.' : 'Nadie espera en este curso por ahora.')
-          : xG ? (propuestas.size ? `Se proponen ${propuestas.size === 1 ? 'la que más espera' : `las ${propuestas.size} que más esperan`} para llegar al mínimo de ${xG.g.cupo_minimo}. Quite o agregue a quien haga falta.` : 'Marque a quien quiera agregar de la espera.')
+          // «Agregar personas» con el lenguaje de agregar (pedido de Liber del 21/12/2026): cuántos lugares le quedan, si
+          // caben todas y quiénes ya van marcadas
+          : xG ? textoAgregar(espera.length)
             // En renovación, primero las que ya vencieron (decisión 11 b, auditoría 2026-10-20, C1-03)
             : renov ? `Se proponen hasta ${cc.cupo_maximo}, primero las que ya vencieron. Quite o agregue a quien haga falta.`
               : `Se proponen ${propuestas.size === 1 ? 'la persona que más espera' : `las ${propuestas.size} personas que más esperan`}. Quite o agregue a quien haga falta.`;
@@ -537,14 +554,15 @@
           const una = fila(b.xs[0], true);
           const suyo = suGrupoDe(b.xs[0].s.organizacion_id);
           if (suyo) una.append(el('span', { class: 'plan-persona-org' }, [estado(textoSuGrupo(suyo), suyo.n < suyo.g.cupo_minimo ? 'pend' : 'ok')]));
-          return el('li', { 'data-org': orgDe(b.xs[0]) }, [una]);
+          return el('li', { 'data-org': orgDe(b.xs[0]), 'data-gobierno': b.xs[0].gobierno && b.xs[0].s.organizacion_id ? '' : null }, [una]);
         }
         const propias = b.xs.map((x) => fila(x, false));
         const { bloque, refleja } = P.bloqueEspera(b, `pb-${i}`, propias, filas.filter((f) => b.xs.includes(f.x)).map((f) => f.k), situacionBloque(b), () => cambioPersonas(true));
         refleja();
-        return el('li', { 'data-org': orgDe(b.xs[0]) }, [bloque]);
+        return el('li', { 'data-org': orgDe(b.xs[0]), 'data-gobierno': '' }, [bloque]);
       });
-      /* Las propuestas a la vista; las demás, plegadas en «Cambiar a quiénes van (N más en espera)» (decisión de Liber
+      /* Las propuestas a la vista; las demás, plegadas en «Ver las otras N personas en espera» (antes «Cambiar a quiénes
+         van», que no se entendía: pedido de Liber del 21/12/2026; decisión de Liber
          sobre C3-01, auditoría 2026-10-20: la lista de 66 ocupaba 12.4 pantallas en teléfono). Un bloque con alguna
          propuesta va completo a la vista. Sin propuesta, todas a la vista. */
       const conMarca = (li) => [...li.querySelectorAll('.plan-casilla[value]')].some((k) => marcadas.has(k.value));
@@ -552,25 +570,27 @@
       const resto = items.filter((li) => !aLaVista.includes(li));
       const nResto = resto.reduce((n, li) => n + li.querySelectorAll('.plan-casilla[value]').length, 0);
       const plegadas = resto.length ? el('li', {}, [el('details', { class: 'plegable', 'data-mas-espera': '' }, [
-        el('summary', { class: 'plegable-titulo', texto: `Cambiar a quiénes van (${nResto} más en espera)` }),
+        el('summary', { class: 'plegable-titulo', texto: nResto === 1 ? 'Ver a la otra persona en espera' : `Ver a las otras ${nResto} personas en espera` }),
         el('div', { class: 'plegable-cuerpo' }, [el('ul', { class: 'prog-personas', 'aria-label': `Las otras ${nResto} personas en espera` }, resto)])
       ])]) : null;
       $('[data-personas]').replaceChildren(...(items.length ? [...aLaVista, plegadas].filter(Boolean) : []));
       $('[data-error-personas]').hidden = true;
       preparaFiltroOrg(items);
     }
-    /* Filtro por organización (escritorio, DIAGNOSTICO 4.4): oculta las filas y los bloques de otras organizaciones,
-       también las plegadas en «Cambiar a quiénes van», que se despliega mientras el filtro está puesto. No cambia a quién
-       se eligió. Con una sola organización en la espera no se ofrece. */
+    /* Filtro por institución de gobierno (escritorio, DIAGNOSTICO 4.4; revisado por Liber el 21/12/2026: sólo una
+       institución de gobierno tiene grupo propio): sirve para juntar a su gente al armar un grupo nuevo. Oculta a las
+       demás personas, también las plegadas en «Ver a las otras … en espera», que se despliega mientras el filtro está puesto.
+       No cambia a quién se eligió. Al agregar personas a un grupo que ya existe no se ofrece (su tipo ya está fijo), ni
+       si nadie de una institución de gobierno espera. */
     // autocomplete off: filtra la vista; el navegador no tiene un valor que proponer
     const filtroOrg = el('select', { class: 'control control-select', id: 'filtro_org', autocomplete: 'off' });
-    $('[data-filtro-org]').append(el('label', { class: 'etiqueta', for: 'filtro_org', texto: 'Organización' }), el('div', { class: 'select' }, [filtroOrg]));
+    $('[data-filtro-org]').append(el('label', { class: 'etiqueta', for: 'filtro_org', texto: 'Institución de gobierno' }), el('div', { class: 'select' }, [filtroOrg]));
     function preparaFiltroOrg(items) {
-      const orgs = [...new Set(items.map((li) => li.dataset.org))].sort((a, b) => a.localeCompare(b, 'es'));
+      const orgs = gExistente ? [] : [...new Set(items.filter((li) => li.dataset.gobierno !== undefined).map((li) => li.dataset.org))].sort((a, b) => a.localeCompare(b, 'es'));
       const antes = filtroOrg.value;
-      filtroOrg.replaceChildren(el('option', { value: '', texto: 'Todas' }), ...orgs.map((o) => el('option', { value: o, texto: o })));
+      filtroOrg.replaceChildren(el('option', { value: '', texto: 'Todas las personas' }), ...orgs.map((o) => el('option', { value: o, texto: o })));
       filtroOrg.value = orgs.includes(antes) ? antes : '';
-      $('[data-filtro-org]').hidden = orgs.length < 2;
+      $('[data-filtro-org]').hidden = !orgs.length;
       aplicaFiltroOrg();
     }
     function aplicaFiltroOrg() {
@@ -596,10 +616,46 @@
       const cc = c();
       if (!cc) return;
       const n = total();
-      const texto = `${n} de ${cc.cupo_maximo} lugares · se confirma con al menos ${cc.cupo_minimo} personas${n > cc.cupo_maximo ? ` · sobran ${n - cc.cupo_maximo}` : ''}`;
+      const nuevas = elegidas().length;
+      // En «Agregar personas», cuántas se agregan y el botón lo repite («Agregar 4 personas»; 21/12/2026)
+      const texto = corto === 'personas'
+        ? `${n} de ${cc.cupo_maximo} lugares · ${nuevas ? `se ${nuevas === 1 ? 'agrega 1 persona' : `agregan ${nuevas} personas`}` : 'no se agrega a nadie todavía'}${n > cc.cupo_maximo ? ` · sobran ${n - cc.cupo_maximo}` : ''}`
+        : `${n} de ${cc.cupo_maximo} lugares · se confirma con al menos ${cc.cupo_minimo} personas${n > cc.cupo_maximo ? ` · sobran ${n - cc.cupo_maximo}` : ''}`;
+      if (corto === 'personas') $('#paso-personas [data-accion="siguiente"]').textContent = nuevas ? `Agregar ${plural(nuevas, 'persona', 'personas')}` : 'Agregar al grupo';
       $('[data-cuenta-personas]').textContent = texto;
+      $('[data-cupo-paso]').replaceChildren(medidorCupo(n, cc.cupo_minimo, cc.cupo_maximo, xG ? xG.n : null));
       // Se anuncia sólo cuando quien arma el grupo marca o desmarca, no al pintar (auditoría 2026-10-20, RI-04)
       if (anuncia) FormKit.anuncia(texto);
+    }
+    /* El cupo a la vista (decisión de Liber del 21/12/2026: «que quede claro cuánto es el límite, cuánto el mínimo y
+       cuántos llevo»): tres cifras y una barra que se llena, con la raya del mínimo. Ámbar mientras no llega al mínimo,
+       verde desde el mínimo, rojo si pasa del límite. La barra es sólo para la vista: las cifras y la línea de abajo dicen
+       lo mismo al lector. */
+    // ya: las que ya están en el grupo (en «Agregar personas»): se ven aparte de las que se agregan, en la cifra y en la barra
+    function medidorCupo(n, minimo, maximo, ya = null) {
+      const tono = n > maximo ? 'error' : n >= minimo ? 'ok' : 'pend';
+      const falta = minimo - n;
+      const libres = maximo - n;
+      const linea = n > maximo ? `Pasa del límite: sobran ${n - maximo}.`
+        : falta > 0 ? `${falta === 1 ? 'Falta 1 persona' : `Faltan ${falta} personas`} para el mínimo.`
+          : libres === 0 ? 'Llega al mínimo y el grupo queda lleno.'
+            : `Llega al mínimo · ${plural(libres, 'lugar libre', 'lugares libres')}.`;
+      const conYa = ya !== null;
+      const lineaTxt = conYa ? `${n - ya ? `Con ${n - ya === 1 ? 'ella' : 'ellas'}, el grupo queda con ${n} de ${maximo}. ` : ''}${linea}` : linea;
+      const pct = (v) => `${Math.min(100, Math.round((v / maximo) * 100))}%`;
+      const lleno = el('span', { class: 'cupo-medidor-lleno' });
+      lleno.style.width = pct(n);
+      const previo = conYa ? el('span', { class: 'cupo-medidor-previo' }) : null;
+      if (previo) previo.style.width = pct(ya);
+      const raya = el('span', { class: 'cupo-medidor-minimo' });
+      raya.style.left = pct(minimo);
+      return el('div', { class: 'cupo-medidor', 'data-tono': tono }, [
+        el('dl', { class: 'cupo-medidor-cifras' }, (conYa ? [['Ya en el grupo', ya], ['Se agregan', n - ya]] : [['Van', n]])
+          .concat([['Mínimo para confirmar', minimo], ['Límite del grupo', maximo]])
+          .map(([dt, dd]) => el('div', {}, [el('dt', { texto: dt }), el('dd', { texto: String(dd) })]))),
+        el('div', { class: 'cupo-medidor-barra', 'aria-hidden': 'true' }, [lleno, previo, raya]),
+        el('p', { class: 'cupo-medidor-linea', texto: lineaTxt })
+      ]);
     }
     /* Tipo de grupo: «Sólo de …» dice de cuál, si todas las elegidas son de la misma organización registrada. El grupo
        propio de una organización, sólo de una institución de gobierno: dependencias de la Ciudad, Alcaldías y dependencias
@@ -783,7 +839,7 @@
       const cc = c();
       const pares = [['Curso', clave ? APD.cursoLargo(...curso()) : 'Sin elegir']];
       if (clave) {
-        pares.push(['Semana', inicio ? (dur() > 1 ? nombreSemana(inicio) : fechaLarga(inicio, { mayuscula: true })) : (gExistente ? 'Sin semana todavía' : 'Sin elegir')]);
+        pares.push(['Semana', inicio ? (dur() > 1 ? APD.semanaLarga(inicio, finDe(inicio), { mayuscula: true }) : fechaLarga(inicio, { mayuscula: true })) : (gExistente ? 'Sin semana todavía' : 'Sin elegir')]);
         pares.push(['Horario', `De ${hm(horaEntrada)} a ${hm(horaSalida)}${dur() > 1 ? ', de lunes a viernes' : ''}`]);
         if (paso >= 3) pares.push(['Tipo de grupo', gExistente ? xG.integracion : integracion() === 'especifico' ? `Sólo de ${(elegidas()[0] || {}).organizacion || 'una institución de gobierno'}` : 'Combinado']);
       }
@@ -793,9 +849,7 @@
       const cupo = $('[data-panel-cupo]', panel);
       cupo.hidden = !conPersonas;
       if (conPersonas) {
-        const n = total();
-        $('[data-panel-cupo-texto]', panel).textContent = $('[data-cuenta-personas]').textContent;
-        $('[data-panel-cupo-lleno]', panel).style.width = `${Math.min(100, Math.round((n / cc.cupo_maximo) * 100))}%`;
+        cupo.replaceChildren(medidorCupo(total(), cc.cupo_minimo, cc.cupo_maximo));
       }
       // Los botones: los del paso que se ve
       const actual = pasos[paso - 1];
@@ -1063,6 +1117,53 @@
     pintaTablero();
     pintaProgramados();
     avisoHecho();
+    preparaAvisoNuevo();
+
+    /* ----- «¿Seguro que quiere armar un grupo nuevo?» (pedido de Liber del 21/12/2026) -----
+       Al tocar «Nuevo grupo» en el tablero, si un curso tiene personas listas para grupo y grupos que todavía las reciben
+       con lugares libres, se dicen esos grupos con sus lugares, cuántas de las que esperan caben y su botón para
+       agregarlas. «Sí, armar un grupo nuevo» sigue al paso a paso; «Volver sin cambios» cierra. Sin esos grupos, «Nuevo
+       grupo» abre el paso a paso directo. */
+    function preparaAvisoNuevo() {
+      const boton = $('[data-nuevo-grupo]');
+      const dlg = $('#dlg-nuevo-grupo');
+      if (!arma || armando || !dlg) return;
+      const conLugar = P.CURSOS.flatMap(([t, m]) => {
+        const esperan = P.enEspera(datos, t, m).length;
+        return esperan ? abiertosDe(t, m).map((x) => ({ x, esperan })) : [];
+      });
+      if (!conLugar.length) return;
+      const libres = conLugar.reduce((n, { x }) => n + x.lugar, 0);
+      $('[data-dlg-nuevo-texto]', dlg).textContent = conLugar.length === 1
+        ? `Todavía tiene un grupo con ${plural(libres, 'lugar libre', 'lugares libres')} para personas que esperan grupo:`
+        : `Todavía tiene ${conLugar.length} grupos con ${plural(libres, 'lugar libre', 'lugares libres')} para personas que esperan grupo:`;
+      $('[data-dlg-nuevo-lista]', dlg).replaceChildren(...conLugar.map(({ x, esperan }) => {
+        const { g } = x;
+        const caben = Math.min(esperan, x.lugar);
+        const sig = siguienteDe(x);
+        return el('li', { 'data-grupo': g.folio }, [
+          el('p', { class: 'arm-dlg-grupo' }, [el('span', { class: 'mono', texto: g.folio }), ` · ${APD.cursoLargo(g.tipo_acreditacion, g.modalidad)}`]),
+          el('p', { class: 'arm-dlg-datos', texto: `${semanaDe(g)} · ${x.n} de ${g.cupo_maximo} · ${plural(x.lugar, 'lugar libre', 'lugares libres')}` }),
+          el('p', { class: 'arm-dlg-caben', texto: esperan <= x.lugar
+            ? `${esperan === 1 ? 'Cabe la persona' : `Caben las ${esperan} personas`} de este curso que esperan grupo.`
+            : `Caben ${caben} de las ${esperan} personas de este curso que esperan grupo.` }),
+          el('a', { class: 'btn btn-secundario btn-chico', href: sig.href, 'aria-label': `${sig.texto}: ${x.calculado} · ${g.folio}`, texto: sig.texto })
+        ]);
+      }));
+      // Con un combinado con lugares, en su curso sólo se abre un grupo propio de una institución de gobierno (17/12/2026)
+      const comb = conLugar.some(({ x }) => x.g.integracion === 'combinado');
+      const nota = $('[data-dlg-nuevo-nota]', dlg);
+      nota.hidden = !comb;
+      nota.textContent = 'Mientras un grupo combinado tenga lugares, en su curso sólo se puede abrir un grupo propio de una institución de gobierno.';
+      $('[data-dlg-nuevo-si]', dlg).href = boton.href;
+      boton.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+        // El foco, en la salida segura («Volver sin cambios»), como en FormKit.confirma
+        $('[data-cierra-dialogo]', dlg).focus();
+      });
+    }
 
     function tabla(lista, rotulo) {
       return el('div', { class: 'tabla-marco', 'data-tabla': '', 'data-clave': 'grupo' }, [
@@ -1151,10 +1252,16 @@
       if (g.estado === 'en_integracion' && (!g.fecha_inicio || pasada)) return { texto: pasada ? 'Elegir otra semana' : 'Elegir la semana', href: conP(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=2`) };
       return { texto: 'Agregar personas', href: conP(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=3`) };
     }
+    /* La semana de un grupo con sus días (decisión de Liber del 21/12/2026): «Del lunes 21 al viernes 25 de diciembre de
+       2026»; el de un día, «El martes 22 de diciembre de 2026» */
+    function semanaDe(g) {
+      if (!g.fecha_inicio) return 'Sin semana';
+      const fin = APD.ultimoDia(datos, g);
+      return fin && fin !== g.fecha_inicio ? APD.semanaLarga(g.fecha_inicio, fin, { mayuscula: true }) : `El ${fechaLarga(g.fecha_inicio)}`;
+    }
     function itemAbierto(x) {
       const { g } = x;
-      const fin = APD.ultimoDia(datos, g);
-      const semana = !g.fecha_inicio ? 'Sin semana' : fin && fin !== g.fecha_inicio ? `Del ${fechaCorta(g.fecha_inicio)} al ${fechaCorta(fin)}` : `El ${fechaCorta(g.fecha_inicio)}`;
+      const semana = semanaDe(g);
       const faltaMin = g.cupo_minimo - x.n;
       const sit = g.estado === 'en_integracion' ? (faltaMin > 0 ? `Por confirmar · ${faltaMin === 1 ? 'falta 1' : `faltan ${faltaMin}`}` : 'Por confirmar') : x.situacion.texto;
       const sig = siguienteDe(x);
@@ -1170,7 +1277,6 @@
     /* La fila de un grupo: folio con su ficha, semana, personas, situación, lo que falta y sus acciones */
     function filaProgramado(x) {
       const { g } = x;
-      const fin = APD.ultimoDia(datos, g);
       const integra = g.estado === 'en_integracion';
       // Con fecha, pero ya pasó: una propuesta que nadie confirmó o un grupo confirmado que no inició (P124; R4-04 y RI-07)
       const pasada = Boolean(g.fecha_inicio) && g.estado !== 'en_curso' && g.fecha_inicio <= hoy;
@@ -1209,7 +1315,7 @@
         ? el('a', { class: `btn ${sigue.principal ? 'btn-primario' : 'btn-secundario'} btn-chico`, href: sigue.href, 'aria-label': `${sigue.texto}: ${nombre}`, texto: sigue.texto })
         : el('a', { class: 'btn-enlace', href: ficha(g.folio), 'aria-label': `Ver el grupo ${nombre}`, texto: 'Ver' });
       const acciones = [accion].concat(quien ? [el('span', { class: 'arm-prog-quien texto-gris', texto: quien })] : []);
-      const semana = g.fecha_inicio ? (fin && fin !== g.fecha_inicio ? `Del ${fechaCorta(g.fecha_inicio)} al ${fechaCorta(fin)}` : `El ${fechaCorta(g.fecha_inicio)}`) : 'Sin semana';
+      const semana = semanaDe(g);
       return el('tr', { 'data-grupo': g.folio, 'data-situacion': g.estado }, [
         el('td', {}, [el('a', { class: 'btn-enlace mono', href: ficha(g.folio), 'aria-label': `${g.folio}: ver la ficha de ${x.calculado}`, texto: g.folio }),
           // El curso, debajo del folio con su tipo de grupo: la tabla junta los cuatro cursos (14/12/2026) sin una columna más

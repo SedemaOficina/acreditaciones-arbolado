@@ -4,6 +4,11 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.140 | 21/12/26, 11:42 a.m. | Merge pull request #106 from SedemaOficina/confirmaciones-al-dia |
+| 0.139 | 21/12/26, 11:21 a.m. | Merge pull request #108 from SedemaOficina/lugar-en-la-cita |
+| 0.138 | 21/12/26, 10:59 a.m. | Merge pull request #109 from SedemaOficina/grupos-aviso-cupo |
+| 0.137 | 21/12/26, 10:39 a.m. | Une #107: «Pendientes de revisión documental» y Revisar sin «Datos de la persona» (bloque 184) |
+| 0.136 | 21/12/26, 10:08 a.m. | Merge pull request #105 from SedemaOficina/factura-real-en-documentos |
 | 0.135 | 21/12/26, 9:58 a.m. | Merge pull request #104 from SedemaOficina/quitar-una-cuenta-por-persona |
 | 0.134 | 20/12/26, 11:32 p.m. | Merge pull request #101 from SedemaOficina/foto-anterior-30-dias |
 | 0.133 | 20/12/26, 10:08 p.m. | Merge pull request #100 from SedemaOficina/reposicion-deterioro |

@@ -1179,7 +1179,7 @@ async function recorridoGuardado(navegador) {
   await page.waitForSelector('[data-acuse]:not([hidden])');
   await page.goto(BASE + 'revision.html');
   await page.waitForSelector(`[data-filas] tr[data-folio="${folio}"]`);
-  comprueba(/2\.ª \(reenviada\)/.test(await page.textContent(`[data-filas] tr[data-folio="${folio}"]`)), t('la reenviada vuelve a la bandeja como 2.ª vuelta'));
+  comprueba(/Segunda/.test(await page.textContent(`[data-filas] tr[data-folio="${folio}"]`)), t('la reenviada vuelve a la bandeja en su segunda revisión'));
   await page.goto(BASE + `revisar.html?folio=${folio}`);
   await page.waitForSelector('#formulario:not([hidden])');
   // 2.ª vuelta (decisión 2026-10-18): sólo se decide lo corregido; lo aceptado antes se ve, sin pedir decisión
@@ -1508,11 +1508,14 @@ async function personal(navegador, ancho, alto, sufijo) {
   comprueba(folios.length === enviadas.length, t(`la bandeja muestra las ${enviadas.length} solicitudes enviadas`));
   const orden = [...enviadas].sort((a, b) => a.estado_desde.localeCompare(b.estado_desde)).map((x) => x.folio);
   comprueba(folios.join() === orden.join(), t('la bandeja va de la que más espera a la más reciente'));
-  comprueba(/Folio de la solicitud/.test(await page.textContent('thead')), t('la columna se llama «Folio de la solicitud»'));
+  // Sin columna del folio, con «Revisión» y el tipo en insignia (Liber, 21/12/2026)
+  const encabezado = await page.textContent('thead');
+  comprueba(!/Folio/.test(encabezado) && /Revisión/.test(encabezado) && !/Vuelta/.test(encabezado), t('sin columna del folio y con «Revisión» en vez de «Vuelta»'));
+  comprueba(await page.locator('[data-filas] .tipo-acr-poda').count() > 0 && await page.locator('[data-filas] .tipo-acr-dictaminador').count() > 0, t('poda y dictaminador con su insignia'));
   const fila = (f) => page.locator(`[data-filas] tr[data-folio="${f}"]`);
   comprueba(/Carrera por clasificar/.test(await fila(porClasificar.folio).textContent()), t('señala la carrera por clasificar'));
   comprueba(/Podría no cumplir el perfil/.test(await fila(noCumple.folio).textContent()), t('señala el perfil que podría no cumplir'));
-  comprueba(/2\.ª \(reenviada\)/.test(await fila(reenviada.folio).textContent()) && /documento corregido/.test(await fila(reenviada.folio).textContent()), t('señala la reenviada y lo que corrigió'));
+  comprueba(/Segunda/.test(await fila(reenviada.folio).textContent()) && !/reenviada/.test(await fila(reenviada.folio).textContent()) && /documento corregido/.test(await fila(reenviada.folio).textContent()), t('señala la reenviada y lo que corrigió'));
   const pB = datos.solicitante.find((x) => x.id === porClasificar.solicitante_id);
   for (const [q, nombre] of [[pB.curp.toLowerCase(), 'CURP'], [porClasificar.folio.slice(-5), 'folio'], [pB.nombre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), 'nombre sin acentos']]) {
     await page.fill('#buscar', q);
@@ -1533,10 +1536,18 @@ async function personal(navegador, ancho, alto, sufijo) {
   await page.selectOption('#f_modalidad', 'renovacion');
   comprueba((await visibles()).every((f) => datos.solicitud.find((x) => x.folio === f).modalidad === 'renovacion'), t('filtra renovaciones'));
   await page.selectOption('#f_modalidad', '');
-  await page.selectOption('#f_vuelta', 'reenviada');
-  // Todas las enviadas con alguna revisión (desde los ajustes del equipo, 25/10/2026, también la de su segunda corrección)
-  const reenviadas = enviadas.filter((s) => datos.revision.some((r) => r.solicitud_id === s.id)).map((s) => s.folio).sort();
-  comprueba((await visibles()).slice().sort().join() === reenviadas.join() && reenviadas.includes(reenviada.folio), t('filtra las reenviadas'));
+  // «Segunda» y «Tercera» juntas son todas las enviadas con alguna revisión (desde los ajustes del equipo, 25/10/2026, también
+  // la de su segunda corrección)
+  const revisiones = (s) => datos.revision.filter((r) => r.solicitud_id === s.id).length;
+  await page.selectOption('#f_vuelta', 'segunda');
+  const segundas = (await visibles()).slice().sort();
+  await page.selectOption('#f_vuelta', 'tercera');
+  const terceras = (await visibles()).slice().sort();
+  await page.selectOption('#f_vuelta', '');
+  const reenviadas = enviadas.filter((s) => revisiones(s) > 0).map((s) => s.folio).sort();
+  comprueba(segundas.join() === enviadas.filter((s) => revisiones(s) === 1).map((s) => s.folio).sort().join()
+    && terceras.join() === enviadas.filter((s) => revisiones(s) >= 2).map((s) => s.folio).sort().join()
+    && [...segundas, ...terceras].sort().join() === reenviadas.join() && reenviadas.includes(reenviada.folio), t('filtra por revisión: segunda y tercera'));
   await sinDesborde(page, t('bandeja'));
   await captura(page, `40-personal-bandeja-${sufijo}`);
 
@@ -1775,7 +1786,7 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
     t('«Agregar personas» de la tabla abre la pantalla corta de ese grupo: sin barra de pasos, sin panel y sin «Armar un grupo nuevo en su lugar»'));
   await soloA(pg, [primeraEspera]);
   comprueba(/^2 de 25 lugares/.test(await texto('[data-cuenta-personas]')), t('la cuenta del paso 3 suma a las que ya están en el grupo («2 de 25 lugares»)'));
-  comprueba((await texto('#paso-personas [data-accion="siguiente"]')) === 'Guardar' && await pg.isHidden('#paso-personas [data-accion="atras"]'), t('pantalla corta: un solo botón, «Guardar», sin «Atrás»'));
+  comprueba((await texto('#paso-personas [data-accion="siguiente"]')) === 'Agregar 1 persona' && await pg.isHidden('#paso-personas [data-accion="atras"]'), t('pantalla corta: un solo botón, «Agregar 1 persona» (dice cuántas; 21/12/2026), sin «Atrás»'));
   await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-005/), pg.click('#paso-personas [data-accion="siguiente"]')]);
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
   comprueba(/Se agregó 1 persona al grupo/.test(await texto('[data-hecho]:not(.pasos-btn)')) && await pg.isVisible(`[data-filas] tr[data-folio="${primeraEspera}"]`), t('agregar a un grupo desde el paso a paso: aviso en su ficha y la persona ya está en el grupo'));
@@ -2566,7 +2577,7 @@ async function caminosProgramar(navegador, ancho, alto, sufijo) {
   await pg.reload();
   await listoGrupos(pg);
   comprueba(/Por confirmar/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-007"]')) && /Persona instructora/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-007"]'))
-    && /Del 11\/01\/2027 al 15\/01\/2027/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-007"]')) && await pg.isHidden('[data-hecho]:not(.pasos-btn)'),
+    && /Del lunes 11 al viernes 15 de enero de 2027/.test(await texto('[data-programados] tr[data-grupo="APD-G-2026-007"]')) && await pg.isHidden('[data-hecho]:not(.pasos-btn)'),
     t('al recargar, el grupo nuevo está por confirmar en su semana (le falta la persona instructora, de Capacitación) y el aviso no se repite'));
   // Un grupo sin fecha que ya existe: «Elegir la semana» abre la pantalla corta del calendario; después, «Agregar
   // personas» (decisión de Liber del 16/12/2026: cada cosa en su pantalla, sin el paso a paso de cuatro pasos)
@@ -4476,17 +4487,11 @@ async function politicaContenido(navegador) {
   // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026); 29 con «Facturación» y «Cargar la factura»
   // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026); 32 con «Ayuda» (ayuda.html, 16/12/2026)
   comprueba(paginas.length === 32 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
-  /* Excepción documentada (decisión del 23/10/2026, P68): la página con el mapa de Google de la sede (data-mapa-sede; sólo
-     «Mis trámites») agrega frame-src con los dos dominios del mapa y nada más; las demás, la política estricta sin cambio */
-  const conMapa = paginas.filter((p) => /\sdata-mapa-sede[\s>]/.test(readFileSync(join(raiz, 'sitio', p), 'utf8')));
-  const FRAME_MAPA = '; frame-src https://www.google.com https://maps.google.com';
-  const politicaDe = (p) => readFileSync(join(raiz, 'sitio', p), 'utf8').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
-  for (const p of conMapa) politicas.delete(politicaDe(p));
+  /* Sin excepción desde el 21/12/2026: «Mis trámites» ya no lleva el mapa de Google dentro de la página (sólo el enlace a
+     Google Maps junto al lugar), así que ninguna página permite marcos (frame-src) */
   const csp = [...politicas][0] || '';
   comprueba(politicas.size === 1 && /script-src 'self';/.test(csp) && /style-src 'self';/.test(csp) && /object-src 'none'/.test(csp) && /base-uri 'none'/.test(csp) && !/unsafe/.test(csp) && !/frame-src/.test(csp),
-    t(`una sola política, estricta, en las ${paginas.length - conMapa.length} páginas sin mapa: «${csp}»`));
-  comprueba(conMapa.join() === 'tramites.html' && conMapa.every((p) => politicaDe(p) === csp + FRAME_MAPA),
-    t(`excepción del mapa (P68) sólo en ${conMapa.join(', ') || 'ninguna'}: la misma política más «${FRAME_MAPA.slice(2)}», sin scripts ni estilos de Google`));
+    t(`una sola política, estricta y sin marcos, en las ${paginas.length} páginas: «${csp}»`));
   const c = await navegador.newContext({ timezoneId: ZONA, viewport: { width: 390, height: 844 } });
   await c.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI || ''}`.trim())); });
   const pg = await c.newPage();
@@ -4513,15 +4518,12 @@ async function politicaContenido(navegador) {
   await sigPaso(pg);
   await cargaFoto(pg);
   await revisa('cuenta con la fotografía cargada');
-  // «Mis trámites» con el mapa (una persona con cita): el marco de Google se carga (aquí, la página mínima de
-  // herramientas/sin-google.mjs) sin violación; en una página sin la excepción, el mismo marco se bloquea (frame-src)
+  // «Mis trámites» con cita (sólo el enlace a Google Maps, 21/12/2026): sin violación; un marco de Google se bloquea (frame-src)
   const conCitaId = conCita.solicitante_id;
   await pg.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), conCitaId);
   await pg.goto(BASE + 'tramites.html');
-  await pg.click('[data-mapa-ver]');
-  await pg.locator('[data-mapa]').scrollIntoViewIfNeeded();
-  await (await (await pg.$('[data-mapa]')).contentFrame()).waitForSelector('[data-mapa-prueba]');
-  await revisa('tramites con el mapa de Google cargado');
+  await pg.waitForSelector('[data-lugar-sede]');
+  await revisa('tramites con el lugar de la cita');
   await pg.goto(BASE + 'index.html');
   await pg.evaluate(() => { const f = document.createElement('iframe'); f.src = 'https://maps.google.com/maps?q=0,0&output=embed'; document.body.append(f); });
   await pg.waitForFunction(() => (window.__csp || []).length > 0, null, { timeout: 5000 }).catch(() => {});
@@ -4530,13 +4532,12 @@ async function politicaContenido(navegador) {
   await c.close();
 }
 
-/* ── Mapa de la sede (decisión de Liber del 23/10/2026, P68; SOLO=mapa) ──
-   «Mis trámites» muestra un mapa de Google del Vivero Nezahualcóyotl cuando la persona tiene que ir: su cita de cotejo,
-   su curso o la entrega de su credencial. Un solo mapa por pantalla, aunque haya cita y curso a la vez; sin nada de eso,
-   no hay mapa. El marco lleva título, se pide sólo al pulsar «Ver el mapa» (12/12/2026) y sin referente; el enlace «Abrir en Google Maps» va a
-   las coordenadas del parámetro sede_mapa y dice que se abre en otra pestaña; junto al mapa se dice que lo muestra
-   Google. Sin desborde a 320 y 390 px, axe sin violaciones y la política de contenido permite el marco (la página mínima
-   de herramientas/sin-google.mjs llega a cargarse) sin otra violación. */
+/* ── Lugar de la sede (decisión de Liber del 21/12/2026, sustituye el bloque «Dónde es» del 23/10/2026, P68; SOLO=mapa) ──
+   «Mis trámites» dice dónde ir en el mismo renglón que lo pide: «Lugar de la cita», «Lugar del curso» y «Dónde recogerla»
+   llevan la sede con su dirección, las referencias que falten y un solo enlace «Abrir en Google Maps» a las coordenadas del
+   parámetro sede_mapa, que dice que se abre en otra pestaña. Ya no hay bloque «Dónde es», ni mapa dentro de la página, ni
+   botón «Ver el mapa»: la página no pide nada a Google. Sin dirección, el lugar va «por confirmar» y sin enlace. Sin
+   desborde a 320, 390 y 1280 px y axe sin violaciones. */
 async function mapaSede(navegador) {
   const t = (m) => `[mapa] ${m}`;
   const param = (datos.parametro.find((x) => x.clave === 'sede_mapa') || {}).valor || '';
@@ -4544,6 +4545,7 @@ async function mapaSede(navegador) {
   const nombre = (datos.parametro.find((x) => x.clave === 'sede') || {}).valor;
   // La dirección confirmada por Liber el 23/10/2026, sin la marca de las referencias, que siguen pendientes
   const direccion = 'Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco';
+  const PENDIENTE = 'Pendiente: referencias para llegar (puerta de acceso y transporte).';
   // A qué va a la sede cada solicitud, calculado aquí desde los datos (no desde la pantalla)
   const entregada = (s) => (datos.acreditacion.find((a) => a.solicitud_id === s.id) || {}).entregada_en;
   const aQueVa = (s) => {
@@ -4558,12 +4560,12 @@ async function mapaSede(navegador) {
     return null;
   };
   // También va a la entrega quien tiene la reposición de su credencial con el acta aceptada (P140, sesión del 23/10/2026)
-  const reponeEnSede = (p, d) => (d.reposicion || []).some((r) => r.estado === 'acta_aceptada' && d.acreditacion.some((a) => a.id === r.acreditacion_id && a.solicitante_id === p.id));
-  const lugaresDe = (p, d = datos) => new Set(d.solicitud.filter((s) => s.solicitante_id === p.id).map(aQueVa).concat(reponeEnSede(p, d) ? ['entrega'] : []).filter(Boolean));
-  // Todas las cuentas activas tienen «Mis trámites» (sin registro asistido, decisión del 26/10/2026)
+  const repone = (p, d) => (d.reposicion || []).filter((r) => r.estado === 'acta_aceptada' && d.acreditacion.some((a) => a.id === r.acreditacion_id && a.solicitante_id === p.id)).length;
+  const lugaresDe = (p, d = datos) => d.solicitud.filter((s) => s.solicitante_id === p.id).map(aQueVa).filter(Boolean).concat(Array(repone(p, d)).fill('entrega'));
   const activas = datos.solicitante.filter((p) => p.estado === 'activa');
-  const conLugar = (k) => activas.find((p) => { const l = lugaresDe(p); return l.size === 1 && l.has(k); });
-  const sinLugar = activas.find((p) => !lugaresDe(p).size && datos.solicitud.some((s) => s.solicitante_id === p.id));
+  const conLugar = (k) => activas.find((p) => { const l = lugaresDe(p); return l.length === 1 && l[0] === k; });
+  const sinLugar = activas.find((p) => !lugaresDe(p).length && datos.solicitud.some((s) => s.solicitante_id === p.id));
+  const RENGLON = { cita: 'Lugar de la cita', curso: 'Lugar del curso', entrega: 'Dónde recogerla' };
 
   const nuevo = async (ancho, alto, { sesion, datosDe } = {}) => {
     const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, reducedMotion: 'reduce' });
@@ -4575,30 +4577,35 @@ async function mapaSede(navegador) {
     const aGoogle = [];
     page.on('pageerror', (e) => errores.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error' || /Content Security Policy|Refused to/i.test(m.text())) errores.push(m.text().slice(0, 160)); });
-    page.on('request', (q) => { if (/^https:\/\/(?:www|maps)\.google\.com\//.test(q.url())) aGoogle.push(q.url()); });
+    page.on('request', (q) => { if (/^https:\/\/(?:[a-z]+\.)?google\.com\//.test(q.url())) aGoogle.push(q.url()); });
     return { c, page, errores, aGoogle };
   };
   const abre = async (page) => {
     await page.goto(BASE + 'tramites.html');
     await page.waitForFunction(() => { const n = document.querySelector('[data-cargando]'); return n && !/Cargando/.test(n.textContent); });
   };
-  const lee = (page) => page.evaluate(() => {
-    const sec = document.querySelector('[data-mapa-sede]');
-    const f = document.querySelector('iframe');
-    const a = document.querySelector('[data-mapa-abrir]');
-    const ficha = f && f.closest('.ficha');
-    return { marcos: document.querySelectorAll('iframe').length + document.querySelectorAll('[data-mapa-ver]').length, ver: document.querySelectorAll('[data-mapa-ver]').length, bloques: document.querySelectorAll('[data-mapa-sede]').length, visible: Boolean(sec && !sec.hidden && sec.checkVisibility()),
-      frase: ((sec && sec.querySelector('.ficha-sigue')) || {}).textContent || '', pendientes: sec ? [...sec.querySelectorAll('.pendiente')].map((p) => p.textContent) : [],
-      marco: f && { title: f.getAttribute('title'), loading: f.getAttribute('loading'), ref: f.getAttribute('referrerpolicy'), src: f.getAttribute('src'),
-        ancho: f.getBoundingClientRect().width, anchoFicha: ficha ? ficha.clientWidth : 0, alto: f.getBoundingClientRect().height },
-      enlace: a && { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), texto: a.textContent.replace(/\s+/g, ' ').trim() },
-      aviso: sec ? [...sec.querySelectorAll('p')].map((p) => p.textContent).find((x) => /Google/.test(x) && !/Abrir/.test(x)) || '' : '',
-      csp: (document.querySelector('meta[http-equiv="Content-Security-Policy"]') || {}).content || '', violaciones: window.__csp || [] };
-  });
+  const lee = (page) => page.evaluate(() => ({
+    lugares: [...document.querySelectorAll('[data-lugar-sede]')].map((l) => {
+      const a = l.querySelector('[data-mapa-abrir]');
+      const r = l.getBoundingClientRect();
+      const ficha = l.closest('.ficha');
+      return { renglon: l.closest('.datos-par').querySelector('dt').textContent, direccion: l.querySelector('.lugar-direccion').textContent,
+        pendiente: (l.querySelector('.datos-nota') || {}).textContent || '', alto: a ? a.getBoundingClientRect().height : 0,
+        cabe: ficha ? r.right <= ficha.getBoundingClientRect().right + 0.5 : false,
+        enlace: a && { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), texto: a.textContent.replace(/\s+/g, ' ').trim() } };
+    }),
+    viejo: document.querySelectorAll('iframe, [data-mapa-ver], [data-mapa-sede], #t-donde').length,
+    porConfirmar: [...document.querySelectorAll('.datos-por-confirmar')].map((d) => `${d.closest('.datos-par').querySelector('dt').textContent}: ${d.textContent}`),
+    csp: (document.querySelector('meta[http-equiv="Content-Security-Policy"]') || {}).content || '', violaciones: window.__csp || [] }));
+  const enlaceBueno = (e) => {
+    const destino = e && e.href ? new URL(e.href) : null;
+    return Boolean(destino && destino.origin === 'https://www.google.com' && destino.pathname === '/maps/search/' && destino.searchParams.get('query') === `${lat},${lng}`
+      && destino.searchParams.get('api') === '1' && e.target === '_blank' && /noopener/.test(e.rel || '') && e.texto === 'Abrir en Google Maps (se abre en otra pestaña)');
+  };
 
-  // 1. Todas las personas con cuenta, en teléfono: mapa (uno solo) si y sólo si tiene cita, curso o entrega
+  // 1. Todas las personas con cuenta, en teléfono: un lugar con su enlace por cada cita, curso o entrega, y nada más
   {
-    const { c, page, errores } = await nuevo(390, 844);
+    const { c, page, errores, aGoogle } = await nuevo(390, 844);
     await page.goto(BASE + 'index.html');
     const malas = [];
     const cuenta = { con: 0, sin: 0 };
@@ -4606,52 +4613,36 @@ async function mapaSede(navegador) {
       await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), p.id);
       await abre(page);
       const r = await lee(page);
-      const debe = lugaresDe(p).size > 0;
+      const debe = lugaresDe(p).map((k) => RENGLON[k]).sort().join();
       cuenta[debe ? 'con' : 'sin']++;
-      if (debe ? !(r.marcos === 1 && r.visible) : (r.marcos || r.visible)) malas.push(`${p.curp} (${[...lugaresDe(p)].join(', ') || 'nada'}: ${r.marcos} marcos)`);
+      if (r.viejo || r.lugares.map((l) => l.renglon).sort().join() !== debe || !r.lugares.every((l) => enlaceBueno(l.enlace))) malas.push(`${p.curp} (${debe || 'nada'}: ${r.lugares.map((l) => l.renglon).join(', ') || 'sin lugar'})`);
     }
-    comprueba(!malas.length && cuenta.con >= 3 && cuenta.sin >= 3 && !errores.length,
-      t(`las ${activas.length} personas con cuenta: mapa sólo con cita, curso o entrega (${cuenta.con} con mapa, ${cuenta.sin} sin)${malas.length ? '; mal: ' + malas.slice(0, 4).join(', ') : ''}${errores.length ? '; consola: ' + errores.slice(0, 2).join(' | ') : ''}`));
+    comprueba(!malas.length && cuenta.con >= 3 && cuenta.sin >= 3 && !aGoogle.length && !errores.length,
+      t(`las ${activas.length} personas con cuenta: el lugar con Google Maps sólo con cita, curso o entrega, sin «Dónde es» ni mapa en la página (${cuenta.con} con lugar, ${cuenta.sin} sin)${malas.length ? '; mal: ' + malas.slice(0, 4).join(', ') : ''}${errores.length ? '; consola: ' + errores.slice(0, 2).join(' | ') : ''}`));
     await c.close();
   }
 
-  // 2. Cita, curso y entrega, en teléfono y en escritorio: el marco, el enlace, el aviso de Google y la política
-  const casos = [['cita', conLugar('cita'), 'Tu cita de cotejo documental es'], ['curso', conLugar('curso'), 'Tu curso es'], ['entrega', conLugar('entrega'), 'La entrega de tu credencial es']];
-  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
-    for (const [k, p, frase] of casos) {
+  // 2. Cita, curso y entrega, en teléfono y en escritorio: dirección, referencias pendientes, un enlace y nada de Google
+  for (const [ancho, alto] of [[320, 700], [390, 844], [1280, 900]]) {
+    for (const k of ['cita', 'curso', 'entrega']) {
+      const p = conLugar(k);
       if (!p) { mal(t(`no hay en los datos una persona sólo con ${k}`)); continue; }
       const { c, page, errores, aGoogle } = await nuevo(ancho, alto, { sesion: p.id });
       await abre(page);
-      // B7-01 (decisión del 12/12/2026): hasta pulsar «Ver el mapa» no hay marco ni petición a Google
-      const antes = await lee(page);
-      comprueba(antes.ver === 1 && !(antes.marco) && aGoogle.length === 0, t(`${k} a ${ancho} px: antes de «Ver el mapa», ni marco ni petición a Google (B7-01)`));
-      await page.click('[data-mapa-ver]');
-      await page.locator('[data-mapa]').scrollIntoViewIfNeeded();
-      comprueba(await page.evaluate(() => document.activeElement && document.activeElement.matches('[data-mapa]')), t(`${k} a ${ancho} px: al pulsar «Ver el mapa», el foco pasa al mapa`));
-      const marco = await (await page.$('[data-mapa]')).contentFrame();
-      await marco.waitForSelector('[data-mapa-prueba]');
       const r = await lee(page);
-      const m = r.marco || {};
-      const e = r.enlace || {};
-      comprueba(r.marcos === 1 && r.bloques === 1 && r.frase === `${frase} en el ${nombre}, ${direccion}.` && r.pendientes.join() === 'Pendiente: referencias para llegar (puerta de acceso y transporte).'
-        && m.title === `Mapa de la ubicación del ${nombre}` && m.loading === null && m.ref === 'no-referrer'
-        && m.src === `https://maps.google.com/maps?q=${lat},${lng}&z=16&hl=es&output=embed` && m.alto >= 200,
-        t(`${k} a ${ancho} px: un solo mapa, «${r.frase}» (${r.pendientes.join(' ')}), marco con título y sin referente, a ${param}`));
-      const destino = e.href ? new URL(e.href) : null;
-      comprueba(destino && destino.origin === 'https://www.google.com' && destino.searchParams.get('query') === `${lat},${lng}` && destino.searchParams.get('api') === '1'
-        && e.target === '_blank' && /noopener/.test(e.rel || '') && e.texto === 'Abrir en Google Maps (se abre en otra pestaña)' && /^El mapa lo muestra Google/.test(r.aviso),
-        t(`${k} a ${ancho} px: «${e.texto}» lleva a las coordenadas del parámetro y junto al mapa dice «${r.aviso}»`));
-      comprueba(/frame-src https:\/\/www\.google\.com https:\/\/maps\.google\.com$/.test(r.csp) && aGoogle.length >= 1 && aGoogle.every((u) => u.startsWith('https://maps.google.com/maps?'))
-        && !r.violaciones.length && !errores.length,
-        t(`${k} a ${ancho} px: la política permite el marco (cargó ${aGoogle.length} vez), sin violaciones ni errores${r.violaciones.length || errores.length ? ': ' + [...r.violaciones, ...errores].slice(0, 3).join(' | ') : ''}`));
-      comprueba(m.ancho <= m.anchoFicha + 0.5, t(`${k} a ${ancho} px: el mapa no pasa del ancho de su tarjeta (${Math.round(m.ancho)} de ${m.anchoFicha} px)`));
+      const l = r.lugares[0] || {};
+      const esperado = k === 'entrega' ? `Oficina del ${nombre}, ${direccion}` : `${nombre}, ${direccion}`;
+      comprueba(r.lugares.length === 1 && l.renglon === RENGLON[k] && l.direccion === esperado && l.pendiente === PENDIENTE && enlaceBueno(l.enlace) && l.alto >= 44 && l.cabe && !r.viejo,
+        t(`${k} a ${ancho} px: «${l.renglon}: ${l.direccion}», «${l.pendiente}» y «${l.enlace && l.enlace.texto}» (${Math.round(l.alto)} px) a ${param}`));
+      comprueba(!/frame-src/.test(r.csp) && !aGoogle.length && !r.violaciones.length && !errores.length,
+        t(`${k} a ${ancho} px: la página no pide nada a Google y su política no permite marcos${r.violaciones.length || errores.length ? ': ' + [...r.violaciones, ...errores].slice(0, 3).join(' | ') : ''}`));
       await sinDesborde(page, t(`${k} a ${ancho} px`));
-      if (k === 'cita') await captura(page, `mapa-cita-${ancho}`);
+      if (k === 'cita' && ancho !== 320) await captura(page, `lugar-cita-${ancho}`);
       await c.close();
     }
   }
 
-  // 3. Cita y curso a la vez (dos solicitudes de la misma persona): un solo mapa, después de las dos tarjetas
+  // 3. Cita y curso a la vez (dos solicitudes de la misma persona): cada tarjeta con su lugar y su enlace
   {
     const pCurso = conLugar('curso');
     const sCita = datos.solicitud.find((s) => aQueVa(s) === 'cita' && s.solicitante_id !== pCurso.id);
@@ -4659,39 +4650,35 @@ async function mapaSede(navegador) {
     for (const ancho of [320, 390, 1280]) {
       const { c, page, errores } = await nuevo(ancho, 900, { sesion: pCurso.id, datosDe });
       await abre(page);
-      await page.click('[data-mapa-ver]');
       const r = await lee(page);
-      const despues = await page.evaluate(() => Boolean(document.querySelector('[data-solicitudes]').compareDocumentPosition(document.querySelector('[data-mapa-sede]')) & Node.DOCUMENT_POSITION_FOLLOWING));
       const fichas = await page.$$eval('[data-solicitudes] > .ficha', (l) => l.length);
-      comprueba(fichas === 2 && r.marcos === 1 && r.bloques === 1 && r.visible && despues && r.frase === `Tu cita de cotejo documental y tu curso son en el ${nombre}, ${direccion}.` && !errores.length,
-        t(`cita y curso a la vez a ${ancho} px: ${fichas} tarjetas y ${r.marcos} mapa, después de ellas: «${r.frase}»`));
-      comprueba(r.marco && r.marco.ancho <= r.marco.anchoFicha + 0.5, t(`cita y curso a ${ancho} px: el mapa cabe en su tarjeta (${r.marco && Math.round(r.marco.ancho)} px)`));
+      comprueba(fichas === 2 && r.lugares.map((l) => l.renglon).sort().join() === 'Lugar de la cita,Lugar del curso' && r.lugares.every((l) => enlaceBueno(l.enlace)) && !r.viejo && !errores.length,
+        t(`cita y curso a la vez a ${ancho} px: ${fichas} tarjetas, cada una con su lugar y su enlace a Google Maps`));
       await sinDesborde(page, t(`cita y curso a ${ancho} px`));
       await c.close();
     }
   }
 
-  // 4. Sin cita, curso ni entrega no hay bloque ni petición a Google; con sede_mapa vacío, la dirección sin mapa ni enlace
+  // 4. Sin cita, curso ni entrega no hay lugar ni enlace; con sede_mapa y sede_direccion vacíos, el lugar por confirmar sin enlace
   {
     const { c, page, errores, aGoogle } = await nuevo(390, 844, { sesion: sinLugar.id });
     await abre(page);
     const r = await lee(page);
-    comprueba(!r.marcos && !r.visible && !aGoogle.length && !errores.length, t(`sin cita, curso ni entrega (${sinLugar.curp}): sin «Dónde es», sin mapa y sin pedir nada a Google`));
+    comprueba(!r.lugares.length && !r.viejo && !aGoogle.length && !errores.length, t(`sin cita, curso ni entrega (${sinLugar.curp}): sin lugar, sin enlace y sin pedir nada a Google`));
     await c.close();
   }
   {
-    // Sin ubicación ni dirección (los dos parámetros vacíos o «[pendiente]»): la sede y lo que falta, sin mapa
     const datosDe = (d) => { d.parametro.find((x) => x.clave === 'sede_mapa').valor = ''; d.parametro.find((x) => x.clave === 'sede_direccion').valor = '[pendiente] Dirección.'; return d; };
-    const { c, page, errores, aGoogle } = await nuevo(390, 844, { sesion: conLugar('cita').id, datosDe });
+    const { c, page, errores } = await nuevo(390, 844, { sesion: conLugar('cita').id, datosDe });
     await abre(page);
     const r = await lee(page);
-    comprueba(r.visible && !r.marcos && !r.enlace && !r.aviso && !aGoogle.length && r.frase === `Tu cita de cotejo documental es en el ${nombre}.`
-      && r.pendientes.join() === 'Pendiente: dirección y referencias para llegar.' && !errores.length,
-      t(`con sede_mapa y sede_direccion vacíos: «Dónde es» con «${r.frase}» y «${r.pendientes.join(' ')}», sin mapa, sin enlace y sin pedir nada a Google`));
+    const linea = r.porConfirmar.find((x) => x.startsWith('Lugar de la cita')) || '';
+    comprueba(!r.lugares.length && !r.viejo && linea === `Lugar de la cita: ${nombre}Por confirmar: dirección y referencias para llegar.` && !errores.length,
+      t(`con sede_mapa y sede_direccion vacíos: «${linea}», sin enlace`));
     await c.close();
   }
 
-  // 5. axe sobre «Mis trámites» con el mapa (cita y curso a la vez), en teléfono y en escritorio
+  // 5. axe sobre «Mis trámites» con cita y curso a la vez, en teléfono y en escritorio
   if (process.env.AXE) {
     const axe = readFileSync(process.env.AXE, 'utf8');
     const pCurso = conLugar('curso');
@@ -4700,13 +4687,10 @@ async function mapaSede(navegador) {
     for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
       const { c, page } = await nuevo(ancho, alto, { sesion: pCurso.id, datosDe });
       await abre(page);
-      await page.click('[data-mapa-ver]');
-      await page.locator('[data-mapa]').scrollIntoViewIfNeeded();
-      await (await (await page.$('[data-mapa]')).contentFrame()).waitForSelector('[data-mapa-prueba]');
       await page.evaluate(axe);
       const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }))
         .violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((n) => n.html.slice(0, 160)).join(' || ')}`));
-      comprueba(!v.length, t(`axe a ${ancho} px con el mapa: sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
+      comprueba(!v.length, t(`axe a ${ancho} px con cita y curso: sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
       await c.close();
     }
   } else console.log('OMITIDO  [mapa] axe: falta AXE=<ruta a axe.min.js del estándar>');
@@ -4874,11 +4858,11 @@ async function estandarPantallas(navegador, ancho, alto, sufijo) {
   await pg.waitForSelector('[data-filas] tr');
   const tabla = await pg.evaluate(() => {
     const ws = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent !== null).map((e) => getComputedStyle(e).whiteSpace);
-    return { mono: ws('.tabla .mono'), btn: ws('.tabla .btn, .tabla .btn-enlace'), estado: ws('.tabla .estado') };
+    return { mono: ws('.tabla .tipo-acr'), btn: ws('.tabla .btn, .tabla .btn-enlace'), estado: ws('.tabla .estado') };
   });
   const todos = (l, v) => l.length > 0 && l.every((x) => x === v);
   comprueba(escritorio ? todos(tabla.mono, 'nowrap') && todos(tabla.btn, 'nowrap') && todos(tabla.estado, 'nowrap') : tabla.estado.length > 0 && tabla.estado.every((x) => x !== 'nowrap'),
-    t(`P145 y P126: en «Solicitudes por revisar» ${escritorio ? 'folios, botones y etiquetas no se parten' : 'la etiqueta de la tarjeta sí se parte'} (${JSON.stringify(Object.fromEntries(Object.entries(tabla).map(([k, v]) => [k, [...new Set(v)]])))})`));
+    t(`P145 y P126: en «Pendientes de revisión documental» ${escritorio ? 'insignias, botones y etiquetas no se parten' : 'la etiqueta de la tarjeta sí se parte'} (${JSON.stringify(Object.fromEntries(Object.entries(tabla).map(([k, v]) => [k, [...new Set(v)]])))})`));
   await captura(pg, `151-solicitudes-por-revisar-${sufijo}`);
 
   // P134: líneas de datos con .linea-datos; cada dato entero, y en un renglón cuando cabe
@@ -6323,7 +6307,7 @@ async function tareasPersonal(navegador) {
     await page.waitForFunction(() => /Se muestran/.test(document.querySelector('[data-cuenta]').textContent));
     const cuenta = (await page.textContent('[data-cuenta]')).trim();
     const n = (await page.$$('[data-filas] tr:not([hidden])')).length;
-    comprueba(/[?&]tipo=poda/.test(page.url()) && /[?&]vuelta=primera/.test(page.url()) && /\(Poda y derribo · Primera vez\)/.test(cuenta),
+    comprueba(/[?&]tipo=poda/.test(page.url()) && /[?&]vuelta=primera/.test(page.url()) && /\(Poda y derribo · Primera revisión\)/.test(cuenta),
       t(`C4-01 y C4-02 (${tam}): los filtros van en la dirección y la cuenta los nombra («${cuenta}»)`));
     await Promise.all([page.waitForURL(/revisar\.html/), page.locator('[data-filas] tr:not([hidden]) a').first().click()]);
     await page.waitForLoadState('load');
@@ -6636,8 +6620,8 @@ async function formatosFecha(navegador) {
   const acuse = porPantalla.get('cuenta (acuse)');
   comprueba(Boolean(acuse) && acuse.formas.has('acuse'), t('el acuse de «Crea tu cuenta» conserva la fecha larga del estándar (FormKit.utilidades.fechaHora, decisión 17 b)'));
   const todas = new Set([...porPantalla.values()].flatMap((p) => [...p.formas]));
-  comprueba([...todas].every((f) => ['larga', 'largaHora', 'corta', 'cortaHora', 'acuse', 'grupo'].includes(f)) && ['larga', 'largaHora', 'corta', 'cortaHora'].every((f) => todas.has(f)),
-    t(`en todo el sitio, sólo las dos formas decididas (con y sin hora), la del acuse y el nombre del grupo: ${[...todas].sort().join(', ')}`));
+  comprueba([...todas].every((f) => ['larga', 'largaHora', 'corta', 'cortaHora', 'acuse', 'grupo', 'semana'].includes(f)) && ['larga', 'largaHora', 'corta', 'cortaHora'].every((f) => todas.has(f)),
+    t(`en todo el sitio, sólo las dos formas decididas (con y sin hora), la del acuse, el nombre del grupo y su semana con días (21/12/2026): ${[...todas].sort().join(', ')}`));
   const pantallas = [...porPantalla.keys()].filter((k) => !k.includes('(')).length;
   comprueba(pantallas === 19 && !errores.length, t(`${pantallas} pantallas recorridas, más el acuse, sin errores en la página${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
 }
@@ -7548,7 +7532,7 @@ async function reposicionCredencial(navegador) {
         comprueba(await f.locator(`.${clase}`, { hasText: etiqueta }).count() === 1 && texto.test(await f.textContent()) && !errores.length,
           t(`${donde}: «${etiqueta}» en la ficha de ${a.numero}`));
         if (e === 'con_observaciones') comprueba(await f.locator('a.btn-primario', { hasText: 'Cargar el acta corregida' }).count() === 1, t(`${donde}: con observaciones, «Cargar el acta corregida» es la acción principal`));
-        if (e === 'acta_aceptada') comprueba(await page.isVisible('[data-mapa-sede]') && /la entrega de tu credencial/i.test(await page.textContent('[data-mapa-sede]')), t(`${donde}: con el acta aceptada, «Dónde es» dice dónde recoger la credencial`));
+        if (e === 'acta_aceptada') comprueba(await f.locator('.ficha-reposicion [data-lugar-sede]').count() === 1 && /Dónde recogerla\s*Oficina del Vivero Nezahualcóyotl, Canal de Chalco/.test(await f.locator('.ficha-reposicion').textContent()), t(`${donde}: con el acta aceptada, «Dónde recogerla» con la dirección y Google Maps`));
         comprueba(await f.locator('a', { hasText: 'Pedir la reposición' }).count() === 0, t(`${donde}: con una reposición abierta no se pide otra para ${a.numero}`));
         await sinDesborde(page, t(`mis trámites ${e} en ${donde}`));
         await c.close();
@@ -8132,6 +8116,62 @@ async function facturaEnCita(navegador) {
       await page.goto(BASE + 'facturacion.html');
       await page.waitForSelector(`[data-filas] tr[data-folio="${sPublico.folio}"]`);
       comprueba(/con su constancia, la pidió en la cita/.test(await page.textContent(`[data-filas] tr[data-folio="${sPublico.folio}"]`)), t('en «Facturación» sale a su nombre, «la pidió en la cita»'));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+    } finally {
+      await c.close();
+    }
+  }
+}
+
+/* ── La factura cargada, en «Documentos» (Liber, 21/12/2026: «si carga un PDF de factura real, ahí debería de salir»;
+   SOLO=factura-real) ──
+   Facturación carga el PDF y el XML; en «Documentos» de la solicitud la persona ve «Factura de la cuota», sin «(muestra)»,
+   con las hojas de ese PDF y un botón que lo descarga tal cual. Una factura de los ficticios, sin PDF, sigue como muestra. */
+async function facturaEnDocumentos(navegador) {
+  const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
+  const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
+  const porFacturar = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && !s.factura_id);
+  const ficticia = datos.solicitud.find((s) => s.factura_id);
+  for (const [i, [ancho, alto]] of [[390, 844], [1280, 900]].entries()) {
+    const t = (m) => `[factura en «Documentos» ${ancho}] ${m}`;
+    const movil = ancho < 600;
+    const s = porFacturar[i];
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil, acceptDownloads: true });
+    const page = await c.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    try {
+      await page.goto(BASE + `factura.html?folio=${s.folio}`);
+      await page.waitForSelector('#factura:not([hidden])');
+      await page.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF_UNA_HOJA);
+      await page.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
+      await cargaFactura(page, {});
+      await page.click('#factura [data-accion="enviar"]');
+      await page.waitForSelector('#factura[hidden]', { state: 'attached', timeout: 8000 });
+      // La persona, con su sesión
+      await page.evaluate((x) => localStorage.setItem('apd.sesion', JSON.stringify({ id: x })), s.solicitante_id);
+      await page.goto(BASE + `documento.html?folio=${s.folio}`);
+      await page.waitForSelector('[data-indice]:not([hidden])');
+      const lista = await page.$$eval('.doc-indice-enlace', (l) => l.map((x) => x.textContent.trim()));
+      comprueba(lista.includes('Factura de la cuota') && !lista.some((x) => /muestra/i.test(x)), t(`la lista dice «Factura de la cuota», sin «(muestra)» (${lista.join(' | ')})`));
+      await page.goto(BASE + `documento.html?doc=factura&folio=${s.folio}`);
+      await page.waitForSelector('img.doc-factura-hoja', { timeout: 15000 }).catch(() => null);
+      comprueba(await page.$$eval('img.doc-factura-hoja', (l) => l.length === 1 && l.every((x) => x.complete && x.naturalWidth > 0)), t('muestra la hoja del PDF que cargó Facturación'));
+      comprueba(!(await page.$('.doc-hoja.doc-muestra')) && !(await page.isVisible('[data-imprimir]')), t('sin la hoja de muestra ni «Imprimir»'));
+      const [bajada] = await Promise.all([page.waitForEvent('download'), page.click('[data-descargar-factura]')]);
+      comprueba(/^FACTURA_.+\.pdf$/.test(bajada.suggestedFilename()) && readFileSync(await bajada.path()).equals(PDF_UNA_HOJA.buffer), t(`«Descargar la factura (PDF)» baja ese mismo PDF (${bajada.suggestedFilename()})`));
+      await sinDesborde(page, t('factura'));
+      if (axe) {
+        await page.evaluate(axe);
+        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+        comprueba(!v.length, t(`axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
+      }
+      await captura(page, `factura-en-documentos-${ancho}`);
+      // Una factura de los ficticios no tiene PDF: sigue como muestra
+      await page.goto(BASE + `documento.html?folio=${ficticia.folio}&perfil=revision_cotejo`);
+      await page.waitForSelector('[data-indice]:not([hidden])');
+      comprueba((await page.$$eval('.doc-indice-enlace', (l) => l.map((x) => x.textContent.trim()))).includes('Factura de la cuota (muestra)'), t('una factura sin PDF (ficticios) sigue como «(muestra)»'));
       comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
     } finally {
       await c.close();
@@ -9407,13 +9447,14 @@ async function escritorioB(navegador) {
       await page.waitForSelector('[data-filas] tr');
       const enviadas = datos.solicitud.filter((x) => x.estado === 'enviada').length;
       comprueba(!(await page.$('[role="tablist"]')) && !(await page.$('#panel-consulta')) && await page.isVisible('#t-bandeja')
-        && (await page.textContent('#t-bandeja')) === `Solicitudes por revisar (${enviadas})`,
+        && (await page.textContent('#t-bandeja')) === `Pendientes de revisión documental (${enviadas})`,
       t('bandeja: sin pestañas ni «Consulta de trámites»; el título se ve y lleva la cuenta'));
       const ind = (await page.textContent('[data-indicadores]')).replace(/\s+/g, ' ').trim();
       comprueba(new RegExp(`^Por revisar ${enviadas} `).test(ind) && /Citas de hoy \d+ /.test(ind) && !/Avisos por teléfono/.test(ind) && /En espera de grupo \d+ en \d curso/.test(ind),
         t(`bandeja: los indicadores («${ind}»)`));
       comprueba((await page.$$('.indicador-inicio')).length === 3, t('bandeja: tres indicadores (sin «Avisos por teléfono»)'));
-      const orden = await page.$$eval('[data-filas] tr', (trs) => trs.map((tr) => tr.children[3].textContent.split('/').reverse().join('')));
+      // «Llegó a revisión» es la tercera columna desde que se quitó el folio (Liber, 21/12/2026)
+      const orden = await page.$$eval('[data-filas] tr', (trs) => trs.map((tr) => tr.children[2].textContent.split('/').reverse().join('')));
       comprueba(orden.every((x, i) => !i || orden[i - 1] <= x), t('bandeja: de la que más espera a la más reciente, sin excepciones'));
       // «Qué revisar» en cada documento (Liber, 15/12/2026): lo que debe coincidir primero, con el valor en su renglón
       const sol44 = datos.solicitud.find((x) => x.folio === 'APD-S-2026-00044');
@@ -9435,7 +9476,7 @@ async function escritorioB(navegador) {
       await page.waitForSelector('#paso-personas:not([hidden]) .plan-persona');
       await asientaPestanas(page);
       comprueba(await page.isVisible('[data-panel-siguiente]') && await page.isVisible('[data-panel-atras]') && await page.isHidden('#paso-personas [data-accion="siguiente"]')
-        && (await page.$$('[data-panel-grupo] [data-quitar]')).length === 0 && /de 25 lugares/.test(await page.textContent('[data-panel-cupo]')),
+        && (await page.$$('[data-panel-grupo] [data-quitar]')).length === 0 && /Límite del grupo\s*25/.test(await page.textContent('[data-panel-cupo]')),
       t('grupos: «Siguiente» y «Atrás» sólo en el panel, con el cupo y sin lista de «Quitar»'));
       const folio = await page.getAttribute('.plan-casilla', 'value');
       await page.uncheck(`.plan-casilla[value="${folio}"]`);
@@ -10223,7 +10264,7 @@ async function escritorioA(navegador) {
       comprueba(!fuera.length && !errores.length, t(`Revisar ${s.tipo_acreditacion} ${s.folio}: en cada paso la franja (≤ 80 px, con nombre y folio) y el botón principal a la vista sin bajar, lo fijo ≤ 25 %, sin desborde, el visor debajo de la franja, el foco en el título sin tapar y el resumen al lado en «Resultado» y «Fecha de la cita»${fuera.length ? ': ' + fuera.slice(0, 3).join(' · ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
       await c.close();
     }
-    // Pasos verticales desde 1280, la franja fija al bajar, «Datos de la persona», «Revisiones anteriores» en la columna de la decisión y axe
+    // Pasos verticales desde 1280, la franja fija al bajar, sin «Datos de la persona» (21/12/2026), «Revisiones anteriores» en la columna de la decisión y axe
     {
       const { c, pg, errores } = await nuevo(ancho, alto);
       await pg.goto(BASE + `revisar.html?folio=${reenviada.folio}`);
@@ -10246,14 +10287,10 @@ async function escritorioA(navegador) {
           pegado: parseFloat(getComputedStyle(document.querySelector('[data-visor]')).top) >= f.height };
       });
       await pg.evaluate(() => window.scrollTo(0, 0));
-      const resumen = await pg.locator('.franja-datos > summary').textContent();
-      const cerrado = await pg.isHidden('.franja-datos-panel');
-      await pg.click('.franja-datos > summary');
-      const abierto = await pg.isVisible('.franja-datos-panel') && /Número de expediente/.test(await pg.textContent('.franja-datos-panel'));
-      await pg.keyboard.press('Escape');
+      const sinPlegable = await pg.locator('.franja-datos').count() === 0 && await pg.locator('.ficha-persona').first().isHidden();
       const v = await axeSin(pg);
-      comprueba(r.vertical && r.actual === 1 && r.anterioresEnDecision && fija.franja === 0 && fija.pegado && (fija.visor >= fija.bajo || fija.alFinal) && resumen === 'Datos de la persona' && cerrado && abierto && await pg.isHidden('.franja-datos-panel') && !v.length && !errores.length,
-        t(`Revisar: pasos en barra vertical con aria-current="step", «Revisiones anteriores» en la columna de la decisión, al bajar la franja queda arriba y el visor debajo (${fija.visor} ≥ ${fija.bajo}), «Datos de la persona» se abre y Escape lo cierra, axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
+      comprueba(r.vertical && r.actual === 1 && r.anterioresEnDecision && fija.franja === 0 && fija.pegado && (fija.visor >= fija.bajo || fija.alFinal) && sinPlegable && !v.length && !errores.length,
+        t(`Revisar: pasos en barra vertical con aria-current="step", «Revisiones anteriores» en la columna de la decisión, al bajar la franja queda arriba y el visor debajo (${fija.visor} ≥ ${fija.bajo}), sin «Datos de la persona», axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
       await c.close();
     }
 
@@ -10326,7 +10363,7 @@ async function escritorioA(navegador) {
     const { c, pg, errores } = await nuevo(390, 844);
     const malas = [];
     const revisa = (clave) => pg.evaluate(() => {
-      const visibles = [...document.querySelectorAll('.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .resumen-lateral, .persona-lateral, .pago-linea')].filter((e) => e.checkVisibility());
+      const visibles = [...document.querySelectorAll('.franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .franja-hechos, .resumen-lateral, .persona-lateral, .pago-linea')].filter((e) => e.checkVisibility());
       const orden = ['[data-cabeza]', '[data-con-formulario]', '#formulario'].map((q) => document.querySelector(q).getBoundingClientRect().top);
       const ficha = document.querySelector('[data-cabeza] .persona-con-foto .datos');
       return { alto: document.documentElement.scrollHeight, visibles: visibles.map((e) => e.className), orden: orden[0] < orden[1] && orden[1] < orden[2],
@@ -10348,24 +10385,30 @@ async function escritorioA(navegador) {
     await c.close();
   }
 
-  // 6 · «Contacto»: el correo y el teléfono. Con el registro asistido (25/10/2026) había cuentas sin correo y decía «null · …»
-  // (visto por la parte A al integrar el acomodo de escritorio); sin registro asistido (26/10/2026) toda cuenta tiene correo.
-  // En teléfono y en computadora.
-  const sinCorreo = enviadas.find((s) => { const p = datos.solicitante.find((x) => x.id === s.solicitante_id); return p && !p.correo && p.telefono; });
-  const conCorreo = poda;
+  // 6 · Bajo la foto, sólo lo que se usa al revisar (Liber, 21/12/2026): sin número de expediente, adscripción, grado de
+  // estudios ni contacto; a la vista, la poda vigente del dictaminador y la acreditación que renueva. En teléfono, en la ficha
+  // de la cabeza; en computadora, debajo de la solicitud.
+  const renov = enviadas.find((s) => s.acreditacion_anterior_id);
   for (const [ancho, alto] of [[390, 844], [1440, 900]]) {
     const t = (m) => `[escritorio A ${ancho}×${alto}] ${m}`;
     const { c, pg, errores } = await nuevo(ancho, alto);
-    const contacto = async (s) => {
+    const lee = async (s) => {
       await pg.goto(BASE + `revisar.html?folio=${s.folio}`);
       await pg.waitForSelector('#formulario:not([hidden])');
-      // En computadora la ficha va en «Datos de la persona», bajo la franja; en teléfono, en la cabeza
-      return pg.evaluate(() => { const par = [...document.querySelectorAll('.datos-par')].find((x) => x.querySelector('dt').textContent.trim() === 'Contacto'); return par ? par.querySelector('.datos-valor, dd').textContent.trim() : null; });
+      return pg.evaluate(() => ({
+        etiquetas: [...document.querySelectorAll('[data-persona] .datos-par')].map((x) => x.querySelector('dt').textContent.trim()),
+        hechos: [...document.querySelectorAll('.franja-hechos, [data-persona] .datos')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join(' ')
+      }));
     };
-    const ps = (s) => datos.solicitante.find((x) => x.id === s.solicitante_id);
-    comprueba(!sinCorreo, t(`sin registro asistido, ninguna solicitud por revisar es de una persona sin correo${sinCorreo ? ` (${sinCorreo.folio})` : ''}`));
-    const b = await contacto(conCorreo);
-    comprueba(b === `${ps(conCorreo).correo} · ${ps(conCorreo).telefono}` && !errores.length, t(`con correo: «Contacto» sigue diciendo el correo y el teléfono («${b}»)${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
+    const sobran = ['Número de expediente', 'Adscripción', 'Último grado de estudios', 'Contacto'];
+    const malos = [];
+    for (const s of [poda, dict, renov].filter(Boolean)) {
+      const x = await lee(s);
+      if (x.etiquetas.some((e) => sobran.includes(e))) malos.push(`${s.folio}: ${x.etiquetas.join(', ')}`);
+      if (s === dict && !/Poda y derribo|vigente hasta|vencida el/.test(x.hechos)) malos.push(`${s.folio}: sin la poda vigente`);
+      if (s === renov && !/vence el/.test(x.hechos)) malos.push(`${s.folio}: sin la acreditación que renueva`);
+    }
+    comprueba(Boolean(renov) && !malos.length && !errores.length, t(`bajo la foto sólo lo que se usa: sin expediente, adscripción, grado ni contacto; con la poda vigente y lo que renueva${malos.length ? ': ' + malos.join(' · ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
     await c.close();
   }
 }
@@ -11567,6 +11610,7 @@ try {
   if (toca('reposicion')) await parte('reposición de credenciales', () => reposicionCredencial(navegador));
   if (toca('facturacion')) await parte('buscador de facturación', () => buscadorFacturacion(navegador));
   if (toca('facturacion', 'factura-cita')) await parte('factura a su nombre en la cita', () => facturaEnCita(navegador));
+  if (toca('facturacion', 'factura-real')) await parte('la factura cargada en «Documentos»', () => facturaEnDocumentos(navegador));
   if (toca('excepciones')) await parte('excepciones del trámite (C8)', () => excepcionesC8(navegador));
   if (toca('excepciones', 'corregir-dato')) await parte('corregir un dato', () => corregirDato(navegador));
   if (toca('pasos')) await parte('tareas por pasos', () => pasosTareas(navegador));

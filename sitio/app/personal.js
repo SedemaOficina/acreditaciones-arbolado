@@ -92,10 +92,13 @@
     const atrasada = n >= UMBRAL.rojo;
     return { n, atrasada, texto: n === 0 ? 'Hoy' : n === 1 ? '1 día' : `${n} días${atrasada ? ' · atrasada' : ''}`, tono: n >= UMBRAL.ambar ? 'pend' : '' };
   }
-  const ORDINAL = ['', '1.ª', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª'];
+  /* Un solo término para la vuelta (Liber, 21/12/2026): «Primera», «Segunda», «Tercera» revisión, en la bandeja, su filtro y
+     Revisar; la última oportunidad se dice aparte («· última»). Antes «1.ª» y «3.ª (reenviada)». */
+  const ORDINAL = ['', 'Primera', 'Segunda', 'Tercera', 'Cuarta', 'Quinta', 'Sexta'];
   function vuelta(datos, s) {
     const n = datos.revision.filter((r) => r.solicitud_id === s.id).length + 1;
-    return { n, texto: n > 1 ? `${ORDINAL[n] || n + '.ª'} (reenviada)` : '1.ª' };
+    const texto = ORDINAL[n] || `${n}.ª`;
+    return { n, ordinal: texto, texto: APD.revisionDeLaUltima(datos, s) ? `${texto} · última` : texto, filtro: ['', 'primera', 'segunda'][n] || 'tercera' };
   }
   /* Documentos cargados de nuevo desde la última revisión: lo que la persona corrigió */
   function corregidos(datos, s) {
@@ -668,7 +671,7 @@
   /* Una línea por sección para la pantalla «Ayuda» (bloque 1B de la barra lateral, 16/12/2026), comprobada contra cada
      pantalla. Donde la sección hace cosas distintas según el perfil, una línea por perfil (general = atención de trámites). */
   const DESCRIPCIONES_MENU = {
-    revision: 'Revise las solicitudes enviadas, documento por documento, y valídelas con una cita o envíe observaciones; la que más espera va primero.',
+    revision: 'Revise las solicitudes enviadas, documento por documento, y valídelas con una cita o envíe observaciones; arriba, la que lleva más días esperando.',
     citas: 'Atienda las citas de cotejo documental del día: identidad, documentos originales y pago.',
     ventanilla: 'Busque a una persona por CURP, nombre o folio y vea en qué va su trámite, como ella lo ve en «Mis trámites».',
     grupos: {
@@ -718,7 +721,10 @@
     usuario: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     plegar: '<path d="m15 6-6 6 6 6"/>',
-    desplegar: '<path d="m9 6 6 6-6 6"/>'
+    desplegar: '<path d="m9 6 6 6-6 6"/>',
+    // Tipo de acreditación en la bandeja (Liber, 21/12/2026): árbol para poda y derribo, portapapeles para dictaminador
+    poda: '<path d="M12 22v-7"/><path d="M12 15c-4 0-7-2.5-7-6a7 7 0 0 1 14 0c0 3.5-3 6-7 6z"/>',
+    dictaminador: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'
   };
   function iconoMenu(clave) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -728,6 +734,13 @@
     svg.setAttribute('class', 'menu-icono');
     svg.innerHTML = ICONOS_MENU[clave] || '';
     return svg;
+  }
+  /* Insignia del tipo de acreditación (Liber, 21/12/2026): se distingue de un vistazo poda y derribo (guinda) de
+     dictaminador técnico (dorado). Esquinas rectas y borde a la izquierda para no confundirla con una etiqueta de estado. */
+  function insigniaTipo(tipo) {
+    const ic = iconoMenu(tipo);
+    ic.setAttribute('class', 'tipo-acr-icono');
+    return el('span', { class: `tipo-acr ${tipo === 'dictaminador' ? 'tipo-acr-dictaminador' : 'tipo-acr-poda'}` }, [ic, document.createTextNode(APD.TIPOS[tipo])]);
   }
   const leeMenu = () => { try { return JSON.parse(global.localStorage.getItem(CLAVE_MENU)) || {}; } catch (e) { return {}; } };
   const guardaMenu = (cambio) => { try { global.localStorage.setItem(CLAVE_MENU, JSON.stringify({ ...leeMenu(), ...cambio })); } catch (e) { /* sin almacenamiento */ } };
@@ -1076,7 +1089,7 @@
 
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita, motivoHoraLlena,
-    iconoMenu, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
+    iconoMenu, insigniaTipo, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral, franjaEnColumna };
 }(window));

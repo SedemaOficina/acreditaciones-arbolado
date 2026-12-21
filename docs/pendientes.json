@@ -206,7 +206,7 @@
       "bloquea": "datos reales",
       "desde": "2026-10-14",
       "titulo": "Aviso de privacidad de cuenta, solicitud y verificación pública, con sus fundamentos",
-      "recomendacion": "Enviar a la Unidad de Transparencia los tres textos simplificados que ya están en las pantallas, con la lista de datos y su finalidad (P32). Ley vigente: la de Protección de Datos Personales en Posesión de Sujetos Obligados de la Ciudad de México publicada el 13/07/2026, que abrogó la de 2018: aviso simplificado e integral (arts. 19 a 23), con el nombre del sistema de datos personales, cuya creación se publica en la Gaceta (arts. 38 y 39). Desde el 23/10/2026 (P68), «Mis trámites» muestra un mapa de Google dentro de la página: el aviso debe decir que ese mapa lo sirve Google, que al cargarlo Google recibe los datos de conexión de la persona (dirección IP, navegador) conforme a sus propias políticas, y que puede usar «Abrir en Google Maps» o la dirección escrita en su lugar.",
+      "recomendacion": "Enviar a la Unidad de Transparencia los tres textos simplificados que ya están en las pantallas, con la lista de datos y su finalidad (P32). Ley vigente: la de Protección de Datos Personales en Posesión de Sujetos Obligados de la Ciudad de México publicada el 13/07/2026, que abrogó la de 2018: aviso simplificado e integral (arts. 19 a 23), con el nombre del sistema de datos personales, cuya creación se publica en la Gaceta (arts. 38 y 39). Desde el 21/12/2026 «Mis trámites» ya no muestra el mapa de Google dentro de la página (lo tuvo del 23/10/2026, P68): sólo el enlace «Abrir en Google Maps» junto al lugar, que abre Google en otra pestaña si la persona lo pulsa; el aviso ya no necesita hablar del mapa.",
       "lineamientos": "Anteproyecto 0.5: Datos personales (Cap. XI). Incorporado: sin reconocimiento facial automatizado."
     },
     {
@@ -292,7 +292,7 @@
       "bloquea": "datos reales",
       "desde": "2026-10-16",
       "titulo": "Referencias para llegar al Vivero Nezahualcóyotl",
-      "recomendacion": "Falta sólo confirmar las referencias para llegar: puerta de acceso al público, transporte y área donde se atiende. Se agregan al parámetro sede_direccion en lugar de su marca «[pendiente: referencias para llegar …]»; mientras, «Dónde es» dice «Pendiente: referencias para llegar (puerta de acceso y transporte)». Ya confirmado por Liber el 23/10/2026: la dirección escrita, «Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco», en sede_direccion (se muestra con la cita, el curso y la entrega), y la ubicación de su enlace de Google Maps (https://maps.app.goo.gl/j9izbz3PHUuXz9VL6; 19.2893657, -99.075447), en el parámetro sede_mapa. «Mis trámites» muestra un mapa de Google dentro de la página, en el bloque «Dónde es», una sola vez, cuando la persona tiene cita de cotejo documental, curso o credencial por recoger, con el enlace «Abrir en Google Maps» y la línea «El mapa lo muestra Google»; la política de contenido de esa página permite sólo el marco de Google (frame-src). Falta también ver en un teléfono real, con red, que el mapa de Google carga (en las pruebas se sustituye por una página mínima).",
+      "recomendacion": "Falta sólo confirmar las referencias para llegar: puerta de acceso al público, transporte y área donde se atiende. Se agregan al parámetro sede_direccion en lugar de su marca «[pendiente: referencias para llegar …]»; mientras, el lugar de la cita, del curso y de la entrega dice «Pendiente: referencias para llegar (puerta de acceso y transporte)». Ya confirmado por Liber el 23/10/2026: la dirección escrita, «Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco», en sede_direccion (se muestra con la cita, el curso y la entrega), y la ubicación de su enlace de Google Maps (https://maps.app.goo.gl/j9izbz3PHUuXz9VL6; 19.2893657, -99.075447), en el parámetro sede_mapa. Desde el 21/12/2026 (Liber: «Dónde es» repetía el lugar de la cita y tenía dos botones) ya no hay bloque «Dónde es» ni mapa dentro de la página: «Lugar de la cita», «Lugar del curso» y «Dónde recogerla» llevan la dirección, las referencias que falten y un solo enlace «Abrir en Google Maps»; ninguna página permite marcos de Google.",
       "lineamientos": "Anteproyecto 0.5: Art. 6. La sede no se fija en el texto."
     },
     {
@@ -850,6 +850,14 @@
       "desde": "2026-12-21",
       "titulo": "Hallazgo del estándar 1.9.1: en la revisión, el título de cada sección no se distingue de sus datos",
       "recomendacion": "En el módulo revision, .rev-rotulo es gris, pequeño y sin fondo: «Trámite», «Tu perfil» y «Documentos» se pierden frente a los datos, que van en negritas (Liber, 21/12/2026). El proyecto lo resuelve en app/apd.css: franja .rev-titulo con fondo --guinda-cl y rótulo --guinda en negritas (--peso-fuerte, --t-sm). Propuesta para la siguiente versión del estándar: que revision.css lo traiga así y quitar el rodeo."
+    },
+    {
+      "id": "P239",
+      "grupo": "estandar",
+      "bloquea": "nada",
+      "desde": "2026-12-21",
+      "titulo": "Proponer al Estándar de formularios quitar el recuadro de foco en los títulos que reciben el foco por programa",
+      "recomendacion": "Al enviar con el teclado, el núcleo 1.9.1 (`:focus-visible`) enmarca en azul el título del acuse y del resultado, que recibe el foco con tabindex=\"-1\" para que el lector de pantalla lo anuncie. No es un control y a la vista parece un error. Liber (21/12/2026) eligió quitarlo sólo en títulos: el proyecto lo resuelve en app/apd.css (`:is(h1, h2, h3)[tabindex=\"-1\"]:focus-visible { outline: none; }`). Proponerlo para la siguiente versión del núcleo y quitar el rodeo al adoptarla."
     }
   ],
   "resueltos": [
@@ -1800,19 +1808,19 @@
     {
       "id": "P79",
       "titulo": "Aviso a la Dirección cuando en el cotejo documental no es la persona, y cómo se aclara (P79)",
-      "como": "Decisión de Liber del 21/12/2026 (tablero, otra respuesta: «no avisar a la Dirección»), bloque 184: no se manda correo a la Dirección (sale D1 de la lista). La cuenta queda bloqueada (bloqueo_motivo = identidad) con la nota en la bitácora de la cita; el correo T3 le dice a la persona que se presente con su identificación oficial en la sede, en el horario de informes, y la Dirección la desbloquea desde su pantalla al aclararlo. El botón del cotejo dice «No atender y bloquear la cuenta».",
+      "como": "Decisión de Liber del 21/12/2026 (tablero, otra respuesta: «no avisar a la Dirección»), bloque 190: no se manda correo a la Dirección (sale D1 de la lista). La cuenta queda bloqueada (bloqueo_motivo = identidad) con la nota en la bitácora de la cita; el correo T3 le dice a la persona que se presente con su identificación oficial en la sede, en el horario de informes, y la Dirección la desbloquea desde su pantalla al aclararlo. El botón del cotejo dice «No atender y bloquear la cuenta».",
       "fecha": "2026-12-21"
     },
     {
       "id": "P100",
       "titulo": "Cómo se actualiza una fotografía ya confirmada (renovación, cambio de aspecto) (P100)",
-      "como": "Decisión de Liber del 21/12/2026 (tablero, acepta la recomendación), bloque 184: mientras la persona renueva y antes de su cotejo documental (solicitud de renovación en borrador, enviada, con observaciones o validada en línea), puede cambiar su fotografía confirmada en «Mi perfil»; la nueva queda por confirmar y se confirma contra la identificación en la cita. La anterior se borra al confirmarse la nueva o a los 30 días (R50). Fuera de ese caso, ya confirmada no la cambia (foto_confirmada). Coincide con el Anexo 1 del anteproyecto.",
+      "como": "Decisión de Liber del 21/12/2026 (tablero, acepta la recomendación), bloque 190: mientras la persona renueva y antes de su cotejo documental (solicitud de renovación en borrador, enviada, con observaciones o validada en línea), puede cambiar su fotografía confirmada en «Mi perfil»; la nueva queda por confirmar y se confirma contra la identificación en la cita. La anterior se borra al confirmarse la nueva o a los 30 días (R50). Fuera de ese caso, ya confirmada no la cambia (foto_confirmada). Coincide con el Anexo 1 del anteproyecto.",
       "fecha": "2026-12-21"
     },
     {
       "id": "P230",
       "titulo": "Llevar a los lineamientos cómo se corrige un dato que la persona registró mal («Corregir un dato») (P230)",
-      "como": "Decisión de Liber del 21/12/2026 (tablero, otra respuesta: «sólo hay que avisar al usuario qué hacer, a dónde ir, con quién hablar»), bloque 184: no se agrega otro artículo; el art. 71 del anteproyecto 0.15 se queda como está (su revisión va con la de la Dirección Jurídica de todo el anteproyecto). En «Mi perfil», «Datos de identidad» le dice a la persona que no lo puede cambiar ella: en su cita de cotejo documental, que se lo diga a quien la atiende; antes, que acuda a la sede en el horario de informes; y que se le avisará por correo. El teléfono y el correo de aclaraciones siguen en P132.",
+      "como": "Decisión de Liber del 21/12/2026 (tablero, otra respuesta: «sólo hay que avisar al usuario qué hacer, a dónde ir, con quién hablar»), bloque 190: no se agrega otro artículo; el art. 71 del anteproyecto 0.15 se queda como está (su revisión va con la de la Dirección Jurídica de todo el anteproyecto). En «Mi perfil», «Datos de identidad» le dice a la persona que no lo puede cambiar ella: en su cita de cotejo documental, que se lo diga a quien la atiende; antes, que acuda a la sede en el horario de informes; y que se le avisará por correo. El teléfono y el correo de aclaraciones siguen en P132.",
       "fecha": "2026-12-21"
     }
   ],

@@ -23,11 +23,14 @@ export const PERMITIDAS = {
   corta: 'corta «20/10/2026»',
   cortaHora: 'corta con hora «20/10/2026 10:00»',
   acuse: 'acuse del estándar «20 de octubre de 2026, 18:05» (decisión 17 b)',
-  grupo: 'nombre del grupo «del 13 al 17 de octubre» (decisión 18/10)'
+  grupo: 'nombre del grupo «del 13 al 17 de octubre» (decisión 18/10)',
+  semana: 'semana de un grupo «del lunes 21 al viernes 25 de diciembre de 2026» (decisión de Liber del 21/12/2026)'
 };
 
 // El orden importa: cada forma reconocida se cambia por una marca y lo que queda se revisa después
 const RECONOCIDAS = [
+  // Semana de un grupo con sus días (APD.semanaLarga, decisión de Liber del 21/12/2026)
+  ['semana', new RegExp(`[Dd]el (${DIA}) \\d{1,2}( de (${MES}))?( de \\d{4})? al (${DIA}) \\d{1,2} de (${MES}) de \\d{4}`, 'g')],
   // Nombre del grupo: rango sin día de la semana ni diagonales (sólo lo arma APD.nombreGrupo)
   ['grupo', new RegExp(`\\b[Dd]el \\d{1,2}( de (${MES}))?( de \\d{4})? al \\d{1,2} de (${MES})( de \\d{4})?(?![a-záéíóúñ])(?! a las)`, 'g')],
   // Nombre de un grupo de un solo día: «Poda renovación · 3 de noviembre», «Al curso 3 de noviembre», «(3 de noviembre, APD-G-…»
@@ -89,6 +92,8 @@ export const CASOS_CLASIFICADOR = [
   ['Poda nueva · del 13 al 17 de octubre · Iztapalapa', true],
   ['Poda renovación · 3 de noviembre', true],
   ['Esta semana · 19/10/2026 al 25/10/2026', true],
+  ['Del lunes 21 al viernes 25 de diciembre de 2026', true],
+  ['APD-G-2026-007 · del lunes 28 de diciembre de 2026 al viernes 1 de enero de 2027 · 3 lugares libres', true],
   ['Cita de cotejo 20/10/2026, 10:00', false],
   ['Acude a tu cita el 20/10/2026 a las 10:00', false],
   ['Tu curso empezó el 13/10/2026, a las 09:00', false],

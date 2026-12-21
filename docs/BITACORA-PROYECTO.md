@@ -559,7 +559,6 @@ campos correctos.
   (ahora una letra; la prueba fallaba de vez en cuando); si lo guardado en el navegador no se puede aplicar, queda un aviso
   en la consola y las pruebas lo detectan.
 
-
 ## 2026-10-17 · Bloque 44 · «Mi contraseña está mal» en la prueba
 
 - Reporte de Liber: creó su cuenta y al entrar le dijo que la CURP o la contraseña no coinciden. El código funciona (se
@@ -639,7 +638,6 @@ campos correctos.
 - Pruebas: `probar-examen.mjs` 54 comprobaciones (pase de lista, llegada tarde, foto, código en otra computadora,
   computadora que falla), con axe.
 
-
 ## 2026-10-17 · Bloque 50 · Estándar de formularios 1.3.1
 
 - **El sitio usa el Estándar de formularios del SIA 1.3.1** (`SedemaOficina/estandares-sia`, carpeta `formularios/`;
@@ -673,7 +671,6 @@ campos correctos.
 - `aplicar.html` carga `app/config-usted.js` después de `validaciones.config.js`: los textos del estándar salen en usted
   («Complete «Motivo».»); `examen.html` sigue en tú, porque la usa la persona.
 - `probar-examen.mjs` con axe sobre la versión 0.32 (estándar 1.3.1): 54 comprobaciones correctas, sin fallas.
-
 
 ## 2026-10-17 · Bloque 52 · Auditoría completa
 
@@ -815,7 +812,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   y el día que vence; el de 90 días choca con la ventana de renovación de 30 días y queda como preaviso sin enlace
   mientras Liber decide). Los avisos A0 y A3 bis se agregaron como propuesta a `docs/AVISOS-POR-CORREO.md`.
 
-
 ## 2026-10-17 · Bloque 58 · Auditoría de tareas de las pantallas del personal
 
 - Liber pidió revisar las pantallas del personal con tres métodos (una pregunta de trabajo por pantalla, cada regla
@@ -857,7 +853,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - 2026-10-18 · Respuestas de Liber a las preguntas de la auditoría integral (DECISIONES, «Decisiones del 2026-10-18»):
   P94, P123 y P14 resueltos; P125 nuevo (grupo que vuelve a integración y los 7 días). Sigue la actualización al
   estándar de formularios 1.4.1 y después las correcciones de la auditoría.
-
 
 ## 2026-10-18 · Bloque 61 · Estándar de formularios 1.4.1
 
@@ -1027,7 +1022,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Pruebas: `probar-sitio` 602 (con axe; las de asistencia, actualizadas a la lista del día), `probar-examen` 57,
   `probar-volumen` y auditor de CSS, correctos.
 
-
 ## 2026-10-18 · Bloque 70 · Cruce con el anteproyecto de lineamientos
 
 - Liber pidió trabajar los lineamientos que ordena la Ley Ambiental (art. 111, párrafo segundo: los del dictaminador técnico y los de la supervisión y ejecución de los trabajos; el Octavo Transitorio fija el plazo de los del dictaminador; la NADF-001-RNAT-2015, 5.1, prevé los lineamientos de las acreditaciones correspondientes). Se redactó el anteproyecto (versión de trabajo 0.4) en otro chat del Proyecto; por ser este repositorio público,
@@ -1063,7 +1057,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   capturas fuera del historial.
 - Pruebas: `probar-sitio` 658 (con axe), `probar-examen` 73, `probar-volumen`, `probar-esquemas` 118, `probar-base` y
   `probar-reglas` 173, auditor de CSS, esquema y pendientes al día, `auditar-sitio` (56 pantallas, 153 botones).
-
 
 ## 2026-10-18 · Bloque 73 · Sin supervisor, examen de prueba de 10 preguntas y calendario en las fechas
 
@@ -1155,7 +1148,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   fuera su día» se confirmaron los demás).
 - Decisiones nuevas en `docs/DECISIONES.md` («Decisiones del 2026-10-18 (auditoría «intentar romperlo», bloque 1)»).
 
-
 ## 2026-10-19 · Bloque 76 · Auditoría «intentar romperlo» · bloque 2 (dos pestañas, dos personas a la vez y doble clic)
 
 - Liber aprobó corregir el bloque 2 de `docs/AUDITORIA-2026-10-18-romper.md`. En el sistema la base y la API detienen
@@ -1202,7 +1194,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   Los de f2 se adaptaron a «Atenderla como si fuera su día» y a que la pestaña con lo no guardado advierte al salir.
 - Decisiones nuevas en `docs/DECISIONES.md` («Decisiones del 2026-10-19 (auditoría «intentar romperlo», bloque 2)»);
   contrato de la API en `docs/ETAPA-2-PANTALLAS.md` (2e); `docs/REGLAS.md` nombra `solicitud_activa`.
-
 
 ## 2026-10-19 · Bloque 77 · Auditoría «intentar romperlo» · bloque 3 (guardados que fallan y registros dañados)
 
@@ -1644,7 +1635,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Sigue en P217: PDF que abra y sin contraseña, fechas del comprobante y de la identificación, hora de apertura de la
   revisión y repetir la lectura en el servidor del SIA.
 
-
 ## 2026-12-11 · Bloque 100 · Menú de pruebas más simple
 
 - Liber (11/12): el menú de pruebas confundía al equipo, con muchas opciones y sin forma clara de entrar a una etapa. En el
@@ -1711,7 +1701,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - **Pruebas:** `SOLO=recorrido` recorre los 14 pasos en teléfono y escritorio (64 comprobaciones).
 - Lo que se nota al probar: «Empezar el curso como si fuera ese día» mueve el primer día a la fecha simulada (miércoles
   14/10), así que el examen cae en domingo; es el mismo comportamiento del menú de pruebas desde octubre.
-
 
 ## 2026-12-12 · Bloque 104 · «Consultar un trámite» dice lo mismo que «Mis trámites» (auditoría 2026-12-12, bloque 2)
 
@@ -2068,7 +2057,6 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - **Documentos:** LEEME («Datos ficticios»), la copia de la guía del SIA y los permisos. El aviso de datos ficticios de
   los catálogos del formulario (`sitio/datos/catalogos.js`, convención del estándar) no es la columna y se queda.
 
-
 ## 2026-12-13 · Bloque 121 · Corrección de la auditoría del 12/12/2026, bloque 8: Estándar de formularios 1.8.0
 
 - Liber (13/12, respuesta 1 de la lista) aprobó subir al estándar 1.8.0 en un bloque propio, después de unir los PR #25 a
@@ -2417,7 +2405,6 @@ al 9/12/2026 y documentos del trámite). Bloque 125: 123 es del PR #43 y 124 del
 - Corrección (14/12): en la 0.88 la línea «Debe coincidir» era una `.linea-datos` y, para no desbordar a 320 px (B4-06), partía
   el nombre, lo que rompía P134 (cada dato entero). Ahora no es línea de datos: sus datos (`.cotejar-dato`) sí se parten.
   Suite completa: 3,053 comprobaciones, todas correctas.
-
 
 ## 2026-12-14 · Bloque 134 · Textos mínimos en Revisar y Cita de cotejo
 
@@ -3422,23 +3409,24 @@ Liber respondió desde el tablero del proyecto: acepta las recomendaciones de P5
 - Sin cambios de pantalla, correos ni lineamientos.
 - probar-base: 636 de 636 casos.
 
-## 2026-12-21 · Bloque 184 · Respuestas del tablero en pantalla: P79, P100 y P230
+## 2026-12-21 · Bloque 184 · «Pendientes de revisión documental» y lo que va bajo la foto en Revisar
 
-Liber respondió desde el tablero del proyecto y aprobó las maquetas (teléfono y escritorio) el 21/12/2026.
+Liber pidió revisar la bandeja de revisión documental y los datos bajo la foto de «Revisar una solicitud». Vio maquetas y
+eligió en fichas (título, folio, datos bajo la foto).
 
-- P79, no es la persona en el cotejo documental: ya no se avisa a la Dirección (sale D1 de `correos.js` y de la lista).
-  El botón dice «No atender y bloquear la cuenta»; la confirmación dice que la cuenta queda bloqueada hasta que la
-  Dirección aclare su identidad y la desbloquee. El correo T3 y el aviso al entrar le dicen a la persona que se presente
-  con su identificación oficial en la sede, en el horario de informes. Fuera las marcas «Pendiente (P79)».
-- P100, fotografía nueva al renovar: `fotografia_alta` deja cambiar la fotografía confirmada mientras haya una
-  renovación en borrador, enviada, con observaciones o validada en línea; la nueva queda por confirmar. En «Mi perfil»
-  vuelve «Cambiar fotografía» con su nota (`APD.renovacionAntesDeCotejo`) y la solicitud de renovación lo recuerda en
-  «Revisa y envía». Caso nuevo en probar-reglas.
-- P230, dato mal registrado: en «Mi perfil», «Datos de identidad» explica qué hacer (en la cita, a quien la atiende;
-  antes, en la sede en horario de informes; aviso por correo al corregirse). El art. 71 del anteproyecto queda como está.
-- Estándar: `nucleo.css` 1.9.1 pone `.ayuda` en `grid-row: 2` en cualquier rejilla con subgrid, no sólo en `.fila`; el
-  proyecto lo acota en `.perfil-quien` (hallazgo para la siguiente versión del estándar).
-- P79, P100 y P230 pasan a resueltos.
+- Bandeja (`revision.html`, `app/revision.js`): título «Pendientes de revisión documental (N)», frase «Ordenadas por días de
+  espera: arriba, la que lleva más tiempo.», sin columna del folio (se sigue buscando por él), insignia por tipo de
+  acreditación (`APD_PERSONAL.insigniaTipo`, `.tipo-acr` en `app/apd.css`) y «Revisión» con Primera/Segunda/Tercera en la
+  columna y en el filtro (valores `primera`, `segunda`, `tercera`; la cuenta dice «Primera revisión»).
+- `APD_PERSONAL.vuelta`: `ordinal`, `texto` (con «· última» en la revisión de la última oportunidad) y `filtro`.
+- Revisar (`app/revisar.js`): sin el plegable «Datos de la persona»; la ficha sólo lleva nombre, CURP y, si aplica, la
+  acreditación que renueva o la poda vigente; en computadora estos dos van a la vista en `.franja-hechos`; la nota de la
+  renovación va con los avisos arriba de la decisión. Sin adscripción bajo el nombre.
+- Regreso de Revisar y menú de pruebas con el nombre nuevo.
+- Pruebas: bandeja (sin folio, insignias, filtro por segunda y tercera), escritorio A (sin plegable; bajo la foto sólo lo que
+  se usa) y escritorio B (columna de la fecha).
+- Sin cambios en la base, correos ni lineamientos.
+
 ## 2026-12-21 · Bloque 185 · «¿Quién eres?» sin «Una cuenta por persona», ayuda al principio y «Revisa antes de enviar» más clara
 
 Liber pidió borrar «Una cuenta por persona» de la pantalla «¿Quién eres?» de «Crea tu cuenta» y que «¿Necesitas ayuda
@@ -3455,3 +3443,106 @@ para crear tu cuenta?» vaya al principio.
   guinda en negritas (app/apd.css). Hallazgo del estándar 1.9.1 registrado como P238, propuesta para su siguiente versión.
 - Sin cambios de reglas, correos, lineamientos ni tablero.
 
+## 2026-12-21 · Bloque 186 · La factura que cargó Facturación, en «Documentos»
+
+Liber, 21/12/2026: en «Documentos» de la solicitud salía «Factura de la cuota (muestra)» aunque Facturación ya hubiera
+cargado el PDF de la factura; «si carga un PDF de factura real, ahí debería de salir».
+
+- `documentos.js`: si hay PDF de la factura (el último `factura_pago` cargado en cualquiera de las solicitudes que ampara
+  la factura, para la de gobierno), la lista dice «Factura de la cuota» y el documento muestra ese PDF hoja por hoja
+  (pdf.js del visor, como imágenes: la política de seguridad de la página no admite `<object>` ni marcos de `blob:`), con
+  el folio fiscal y a nombre de quién. «Imprimir o guardar como PDF» se cambia por «Descargar la factura (PDF)», que baja
+  el archivo tal cual con el nombre `FACTURA_<NOMBRE>.pdf`. Si pdf.js no carga, queda el botón y se dice.
+- Sin PDF (las facturas de los ficticios) sigue la hoja de muestra con lo leído del XML, y su título lo dice: «(muestra)».
+- `documentos.css`: hojas a lo ancho de la hoja carta; al imprimir sólo salen las hojas, una por página.
+- Pruebas: `SOLO=factura-real` (390 y 1280 px, con axe): carga PDF y XML en «Cargar la factura», la persona ve el título
+  sin «(muestra)», la hoja del PDF, sin muestra ni «Imprimir», y la descarga es el mismo archivo; una factura de los
+  ficticios sigue como muestra.
+- Pendiente a la vista: el correo F1 dice «en PDF y XML», pero el XML todavía no se guarda como archivo ni se ofrece en
+  «Documentos» (sólo lo leído de él).
+- Sin cambios de base, reglas, correos ni lineamientos; el tablero del proyecto no cambia.
+
+## 2026-12-21 · Bloque 187 · «Grupos»: aviso antes de armar uno nuevo, semana con su día y «Agregar personas» más clara
+
+Pedidos de Liber del 21/12/2026 sobre «Grupos» (con capturas del tablero y de «Agregar personas»).
+
+- **Aviso al tocar «Nuevo grupo»:** si un curso tiene personas listas para grupo y grupos que todavía las reciben con
+  lugares libres, sale «¿Seguro que quiere armar un grupo nuevo?» con cada grupo (folio, curso, semana, cuántas tiene,
+  lugares libres y cuántas de las que esperan caben) y su botón («Agregar personas» o «Elegir la semana»).
+  «Sí, armar un grupo nuevo» sigue al paso a paso; «Volver sin cambios» cierra y recibe el foco. Si hay un combinado
+  con lugares, una nota recuerda que en su curso sólo se abre un grupo propio de una institución de gobierno. El aviso
+  del paso 1 (14/12 y 17/12) se queda: es el del curso ya elegido. Sin esos grupos, «Nuevo grupo» abre directo.
+- **Semana con su día:** en las tablas de «Grupos», en el aviso y en el panel «Grupo en preparación», «Del lunes 21 al
+  viernes 25 de diciembre de 2026» (`APD.semanaLarga`); el curso de un día, «El martes 22 de diciembre de 2026». Nueva
+  forma permitida «semana» en `herramientas/formatos-fecha.mjs`, con dos casos del clasificador. El nombre del grupo
+  («Poda nueva · del 21 al 25 de diciembre», decisión 18/10) no cambia.
+- **Medidor del cupo:** cifras grandes (van, mínimo para confirmar, límite del grupo) y una barra que se llena con la raya
+  del mínimo: ámbar sin el mínimo, verde desde el mínimo, rojo si pasa del límite, y una línea con lo que falta o sobra.
+  En «Agregar personas», «Ya en el grupo» y «Se agregan» por separado, y la barra marca a las que ya estaban. Con el
+  panel a la vista (grupo nuevo en escritorio) va sólo en el panel.
+- **«Agregar personas» con el lenguaje de agregar:** el paso se titula «Personas en espera de este curso»; arriba, el
+  medidor y quiénes ya están; el texto dice si caben todas las que esperan y por qué hay personas marcadas; el plegable
+  «Cambiar a quiénes van (N más en espera)» pasa a «Ver a las otras N personas en espera» (también al armar uno nuevo);
+  abajo, «5 de 25 lugares · se agregan 4 personas» y el botón dice cuántas: «Agregar 4 personas» (antes «Guardar»). La
+  bajada ya no repite «1 persona de 25».
+- **Filtro de la espera:** «Organización» pasa a «Institución de gobierno» y sólo lista instituciones de gobierno (las
+  únicas con grupo propio); sólo al armar un grupo nuevo; al agregar personas a uno que ya existe no se ofrece.
+- Pruebas ajustadas: botón «Agregar 1 persona», semana del grupo nuevo con su día, cupo del panel por «Límite del
+  grupo» y el plegable en `probar-volumen`.
+- Sin cambios de base, correos ni lineamientos. Mapa del trámite sin cambios (no cambian pasos, reglas ni perfiles).
+
+## 2026-12-21 · Bloque 188 · El lugar va junto a la cita: sin «Dónde es» ni mapa dentro de la página
+
+Liber, con capturas de «Mis trámites» de una persona con cita de cotejo documental: el bloque «Dónde es» repetía lo que
+ya dice «Lugar de la cita» y tenía dos botones («Ver el mapa» y «Abrir en Google Maps»). Pidió dejar en el lugar de la
+cita la dirección, las referencias para llegar y el enlace a Google Maps, y nada más.
+
+- Pantalla (`tramites.js`, `lugarDato`): «Lugar de la cita», «Lugar del curso» y «Dónde recogerla» llevan la sede con
+  su dirección, «Pendiente: referencias para llegar…» mientras sigan pendientes y un solo enlace «Abrir en Google Maps»
+  (otra pestaña, 44 px). Lo mismo, para no perder el dato, en la reposición con el acta aceptada y al aprobar el examen
+  («Dónde recogerla»), que antes sólo lo decía «Dónde es». Sin dirección, el lugar va «por confirmar» y sin enlace.
+- Se quitan el bloque «Dónde es» (`tramites.html`), el botón «Ver el mapa», el marco de Google, `.mapa-sede` y la
+  excepción `frame-src` de la política de contenido (`construir-sitio.mjs`): ninguna página carga nada de Google.
+- Pruebas: `SOLO=mapa` reescrita (lugar con dirección, referencias y enlace por cada cita, curso o entrega, en 320, 390 y
+  1280 px; cita y curso a la vez; sin lugar; sede sin dirección; axe); `SOLO=csp` sin excepción; `SOLO=reposicion`
+  busca «Dónde recogerla».
+- Pendientes: P68 y P31 (el aviso de privacidad ya no necesita hablar del mapa). DECISIONES: la del 23/10/2026 queda
+  sustituida. Lista de correos sin cambios. Mapa del trámite: sólo pantalla.
+- probar-sitio: 3,777 comprobaciones en verde; acomodos: 195 pantallas, 0 por revisar.
+
+## 2026-12-21 · Bloque 189 · Pantallas de confirmación al día con lo decidido
+
+Liber pidió revisar todas las pantallas de confirmación (cierres de paso) contra la versión vigente (0.134). Se
+revisaron las de la persona (cuenta, solicitud, corrección de la solicitud, documento corregido en la pausa del cotejo,
+reposición, examen, cancelación) y las del personal (revisión, cotejo documental), con sus correos y los documentos
+imprimibles que acompañan. Se corrigen los textos que contradecían una decisión ya tomada:
+
+- Documento corregido en la pausa del cotejo (`corregir.js`): ya no pide imprimir lo cargado. La cita es sólo con
+  originales y el expediente usa los PDF de la Plataforma (P224, 13/12/2026); quien atiende lo revisa contra el original.
+- Documento «Cita de cotejo documental y datos para el pago» (`documentos.js`): decía que en la cita se emite la factura.
+  Facturación la emite después y se avisa por correo (D5, 13/12/2026), como ya dicen «Mis trámites» y el correo T2.
+- Acuse de la solicitud y de su corrección: el paso de la cita dice que llegan los datos para pagar y que se lleva la
+  identificación oficial, como el documento de la cita, el correo S5 y «Mis trámites».
+- Resultado «Validada» de la revisión: la persona acude con su identificación oficial, los originales y su comprobante.
+- Fichas de Liber del mismo día: los títulos que reciben el foco por programa ya no se enmarcan en azul
+  (`app/apd.css`, propuesta al estándar P239), y el documento de la cita y el correo S5 avisan a quien pidió factura a
+  público en general que, si ahora la quiere a su nombre, lleve su constancia de situación fiscal.
+- Sin cambios de reglas, estados ni perfiles (tablero del proyecto sin cambios). Lista de correos: S5 con la constancia.
+
+## 2026-12-21 · Bloque 190 · Respuestas del tablero en pantalla: P79, P100 y P230
+
+Liber respondió desde el tablero del proyecto y aprobó las maquetas (teléfono y escritorio) el 21/12/2026.
+
+- P79, no es la persona en el cotejo documental: ya no se avisa a la Dirección (sale D1 de `correos.js` y de la lista).
+  El botón dice «No atender y bloquear la cuenta»; la confirmación dice que la cuenta queda bloqueada hasta que la
+  Dirección aclare su identidad y la desbloquee. El correo T3 y el aviso al entrar le dicen a la persona que se presente
+  con su identificación oficial en la sede, en el horario de informes. Fuera las marcas «Pendiente (P79)».
+- P100, fotografía nueva al renovar: `fotografia_alta` deja cambiar la fotografía confirmada mientras haya una
+  renovación en borrador, enviada, con observaciones o validada en línea; la nueva queda por confirmar. En «Mi perfil»
+  vuelve «Cambiar fotografía» con su nota (`APD.renovacionAntesDeCotejo`) y la solicitud de renovación lo recuerda en
+  «Revisa y envía». Caso nuevo en probar-reglas.
+- P230, dato mal registrado: en «Mi perfil», «Datos de identidad» explica qué hacer (en la cita, a quien la atiende;
+  antes, en la sede en horario de informes; aviso por correo al corregirse). El art. 71 del anteproyecto queda como está.
+- Estándar: `nucleo.css` 1.9.1 pone `.ayuda` en `grid-row: 2` en cualquier rejilla con subgrid, no sólo en `.fila`; el
+  proyecto lo acota en `.perfil-quien` (hallazgo para la siguiente versión del estándar).
+- P79, P100 y P230 pasan a resueltos.
