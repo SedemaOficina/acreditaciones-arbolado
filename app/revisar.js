@@ -599,7 +599,7 @@
           // Con su «Qué sigue», como el de observaciones (auditoría 2026-10-18, D21)
           validada: { tono: 'ok', titulo: `Validada: cita el ${fechaLarga(d.cita_fecha, { hora: d.cita_hora })}`,
             texto: `${nombre} ya ve en «Mis trámites» su cita de cotejo documental en el ${APD.sede(datos).nombre} y los datos para pagar.`,
-            pasos: [`${nombre} paga los derechos e imprime su comprobante.`, `Acude a su cita el ${fechaLarga(d.cita_fecha, { hora: d.cita_hora })} con sus documentos y su comprobante.`,
+            pasos: [`${nombre} paga los derechos e imprime su comprobante.`, `Acude a su cita el ${fechaLarga(d.cita_fecha, { hora: d.cita_hora })} con su identificación oficial, los originales de sus documentos y su comprobante.`,
               'En la cita, el personal coteja sus documentos y su pago en «Cotejo documental».'] },
           con_observaciones: { tono: 'atencion', titulo: `Con observaciones: ${observados === 1 ? '1 documento regresa' : `${observados} documentos regresan`} a la persona`,
             texto: `${nombre} ya ve en «Mis trámites» qué debe corregir.`,
