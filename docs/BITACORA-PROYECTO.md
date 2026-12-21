@@ -3439,3 +3439,19 @@ Liber respondió desde el tablero del proyecto y aprobó las maquetas (teléfono
 - Estándar: `nucleo.css` 1.9.1 pone `.ayuda` en `grid-row: 2` en cualquier rejilla con subgrid, no sólo en `.fila`; el
   proyecto lo acota en `.perfil-quien` (hallazgo para la siguiente versión del estándar).
 - P79, P100 y P230 pasan a resueltos.
+## 2026-12-21 · Bloque 185 · «¿Quién eres?» sin «Una cuenta por persona», ayuda al principio y «Revisa antes de enviar» más clara
+
+Liber pidió borrar «Una cuenta por persona» de la pantalla «¿Quién eres?» de «Crea tu cuenta» y que «¿Necesitas ayuda
+para crear tu cuenta?» vaya al principio.
+
+- Pantalla: la bajada queda «Escribe tus datos como vienen en tu CURP.» (sitio/cuenta.html). La regla de una cuenta
+  por CURP no cambia: la base la sigue rechazando y el aviso de CURP repetida sigue igual.
+- El letrero de ayuda sube al principio del primer paso, después del título y antes de «Nombre o nombres». Las otras
+  cinco pantallas con letrero no cambian. probar-sitio (letreros de ayuda): en «Crea tu cuenta» comprueba que va al
+  principio en lugar de que «Siguiente» no se mueva.
+- Solicitud, «Revisa antes de enviar»: fuera «“Editar” te lleva al campo.» (Liber); la bajada queda «Después de enviar
+  ya no podrás cambiar tus documentos. Si alguno tiene un error, la Secretaría te avisará para que lo corrijas.»
+- Revisión (módulo revision del estándar): el título de cada sección va en una franja con fondo guinda claro y rótulo
+  guinda en negritas (app/apd.css). Hallazgo del estándar 1.9.1 registrado como P238, propuesta para su siguiente versión.
+- Sin cambios de reglas, correos, lineamientos ni tablero.
+

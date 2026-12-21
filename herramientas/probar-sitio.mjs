@@ -9234,7 +9234,8 @@ async function citaVeinteDias(navegador) {
 /* Letreros de ayuda (decisión de Liber del 26/10/2026): en el inicio, «Crea tu cuenta» (sólo el primer paso), «Entrar», la
    solicitud (paso de documentos, también al corregir), «Cargar el documento correcto» y «Mis trámites»: uno y sólo uno por
    pantalla, aviso neutro del estándar (no de alerta), con la sede, su dirección y el horario de los parámetros, sin
-   teléfono (P132); después de la acción principal, que no se mueve (se mide con y sin el letrero, a 390 y 1280 px). */
+   teléfono (P132); después de la acción principal, que no se mueve (se mide con y sin el letrero, a 390 y 1280 px), salvo en
+   «Crea tu cuenta», donde va al principio del primer paso (Liber, 21/12/2026). */
 async function letrerosAyuda(navegador) {
   const t = (m) => `[letreros de ayuda] ${m}`;
   const revisaAxe = revisaAxe26(t);
@@ -9243,17 +9244,17 @@ async function letrerosAyuda(navegador) {
   const conObsS = datos.solicitud.find((s) => s.estado === 'con_observaciones' && datos.solicitante.some((p) => p.id === s.solicitante_id && p.estado === 'activa'));
   const pausaHoy = datos.cita.find((x) => x.resultado === 'en_pausa' && x.programada_en.startsWith(datos.fecha_corte));
   const sPausa = datos.solicitud.find((x) => x.id === pausaHoy.solicitud_id);
-  // [pantalla, dirección, sesión, lo que hay que esperar, la acción principal, el título del letrero]
+  // [pantalla, dirección, sesión, lo que hay que esperar, la acción principal, el título del letrero, 'arriba' si va al principio]
   const PANTALLAS = [
     ['inicio', 'index.html', null, '.menu-inicio', '.menu-inicio .menu-opcion', '¿Necesitas ayuda?'],
-    ['Crea tu cuenta (primer paso)', 'cuenta.html', null, '#formulario[data-formkit="listo"] section[data-paso]:not([hidden])', 'section[data-paso]:not([hidden]) [data-accion="siguiente"]', '¿Necesitas ayuda para crear tu cuenta?'],
+    ['Crea tu cuenta (primer paso)', 'cuenta.html', null, '#formulario[data-formkit="listo"] section[data-paso]:not([hidden])', 'section[data-paso]:not([hidden]) [data-accion="siguiente"]', '¿Necesitas ayuda para crear tu cuenta?', 'arriba'],
     ['Entrar', 'entrar.html', null, '#formulario', '[data-accion="enviar"]', '¿Necesitas ayuda para entrar?'],
     ['solicitud al corregir (documentos)', `solicitud.html?folio=${conObsS.folio}`, conObsS.solicitante_id, 'section[data-titulo="Documentos"]:not([hidden])', 'section[data-paso]:not([hidden]) [data-accion="siguiente"]', '¿Necesitas ayuda con tus documentos?'],
     ['Cargar el documento correcto', `corregir.html?folio=${sPausa.folio}`, sPausa.solicitante_id, '#formulario:not([hidden])', '[data-accion="enviar"]', '¿Necesitas ayuda para corregir tu documento?'],
     ['Mis trámites', 'tramites.html', conObsS.solicitante_id, '[data-solicitudes] .ficha', '[data-solicitudes] .btn-primario', '¿Necesitas ayuda con tu trámite?']
   ];
   for (const [ancho, alto, donde] of [[390, 844, '390 px'], [1280, 900, '1280 px']]) {
-    for (const [nombre, url, sesion, listo, accion, titulo] of PANTALLAS) {
+    for (const [nombre, url, sesion, listo, accion, titulo, arriba] of PANTALLAS) {
       const d = `${nombre} a ${donde}`;
       const { c, page, errores } = await contexto26(navegador, ancho, alto, sesion);
       try {
@@ -9273,12 +9274,18 @@ async function letrerosAyuda(navegador) {
         comprueba(r.texto.includes('Pídele ayuda a un familiar, a un amigo o al personal de la Secretaría') && r.texto.includes(`o ve al ${sede}`)
           && r.texto.includes('Canal de Chalco s/n') && r.texto.includes(horario) && r.texto.endsWith('.') && !/\d{2}\s?\d{4}\s?\d{4}|tel[eé]fono|pendiente/i.test(r.texto),
           t(`${d}: dice a quién pedir ayuda y que en el Vivero, con su dirección y su horario, le ayudan; de tú y sin teléfono`));
-        // La acción principal no se mueve por el letrero
+        // En «Crea tu cuenta» va al principio, antes de la primera pregunta (Liber, 21/12/2026); en las demás, después de la
+        // acción principal, que no se mueve
+        if (arriba) {
+          const orden = await page.evaluate(() => { const a = [...document.querySelectorAll('[data-ayuda]')].find((x) => x.checkVisibility()); const p = a.closest('section'); const c = p.querySelector('.campo');
+            return { antesDeCampo: !!(a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING), justoTrasBajada: a.previousElementSibling && a.previousElementSibling.matches('.bajada') }; });
+          comprueba(orden.antesDeCampo && orden.justoTrasBajada, t(`${d}: el letrero va al principio, después del título y antes de la primera pregunta`));
+        }
         const y = () => page.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => x.checkVisibility()); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; }, accion);
         const con = await y();
         const altoLetrero = await page.evaluate(() => { const e = [...document.querySelectorAll('[data-ayuda]')].find((x) => x.checkVisibility()); const h = Math.round(e.getBoundingClientRect().height); e.remove(); return h; });
         const sin = await y();
-        comprueba(con !== null && con === sin, t(`${d}: la acción principal no se mueve por el letrero (${con} px con él, ${sin} px sin él; el letrero mide ${altoLetrero} px)`));
+        if (!arriba) comprueba(con !== null && con === sin, t(`${d}: la acción principal no se mueve por el letrero (${con} px con él, ${sin} px sin él; el letrero mide ${altoLetrero} px)`));
         await page.goto(BASE + url);
         await page.waitForSelector(listo);
         await revisaAxe(page, d);

@@ -842,6 +842,14 @@
       "titulo": "Reposición por deterioro: qué hace la Secretaría con la credencial deteriorada que recibe, y si el desgaste normal paga la cuota",
       "recomendacion": "Bloque 181 (C8-07, 21/12/2026): la persona pide la reposición por deterioro sin acta y el personal registra que recibió la deteriorada al entregar la nueva. Falta que la Dirección diga qué se hace con la recibida (destruirla con constancia o guardarla en el expediente) y, con Finanzas, si el desgaste normal dentro de la vigencia paga la cuota completa (art. 15, fracc. II).",
       "lineamientos": "Anteproyecto 0.15: art. 15, fracc. I (entrega la deteriorada al recibir la nueva) y fracc. II (cuota vigente). No dice el destino de la credencial recibida."
+    },
+    {
+      "id": "P238",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-21",
+      "titulo": "Hallazgo del estándar 1.9.1: en la revisión, el título de cada sección no se distingue de sus datos",
+      "recomendacion": "En el módulo revision, .rev-rotulo es gris, pequeño y sin fondo: «Trámite», «Tu perfil» y «Documentos» se pierden frente a los datos, que van en negritas (Liber, 21/12/2026). El proyecto lo resuelve en app/apd.css: franja .rev-titulo con fondo --guinda-cl y rótulo --guinda en negritas (--peso-fuerte, --t-sm). Propuesta para la siguiente versión del estándar: que revision.css lo traiga así y quitar el rodeo."
     }
   ],
   "resueltos": [

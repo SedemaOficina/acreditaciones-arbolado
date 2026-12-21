@@ -677,6 +677,15 @@ error no tenía salida.
 | 2026-12-21 | **Fotografía nueva al renovar (P100):** mientras renueva y antes de su cotejo documental, la persona puede cambiar su fotografía confirmada en «Mi perfil»; se vuelve a confirmar en la cita. Bloque 184 | Liber Saltijeral (acepta la recomendación; maqueta aprobada) |
 | 2026-12-21 | **Dato mal registrado (P230):** basta avisar a la persona qué hacer, a dónde ir y con quién hablar: en «Mi perfil», «Datos de identidad» lo explica (en su cita, a quien la atiende; antes, en la sede en horario de informes). El art. 71 del anteproyecto se queda; no se agrega otro. Bloque 184 | Liber Saltijeral (otra respuesta; maqueta aprobada) |
 
+## Decisiones del 2026-12-21 («¿Quién eres?» en «Crea tu cuenta»)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-21 | **Sin «Una cuenta por persona»** en la bajada de «¿Quién eres?»: queda sólo «Escribe tus datos como vienen en tu CURP.» La regla (una cuenta por CURP) la sigue cuidando la base | Liber Saltijeral |
+| 2026-12-21 | **«¿Necesitas ayuda para crear tu cuenta?» va al principio** del primer paso, después del título y antes de la primera pregunta (antes iba después de «Siguiente»). En las otras cinco pantallas con letrero sigue después de la acción principal | Liber Saltijeral |
+| 2026-12-21 | **«Revisa antes de enviar» de la solicitud:** fuera «“Editar” te lleva al campo.»; la bajada queda «Después de enviar ya no podrás cambiar tus documentos. Si alguno tiene un error, la Secretaría te avisará para que lo corrijas.» (la anterior, «salvo que la Secretaría te pida corregir alguno», ya no describía bien la corrección en la revisión y en el cotejo documental) | Liber Saltijeral |
+| 2026-12-21 | **Las secciones de la revisión se distinguen** («Trámite», «Tu perfil», «Documentos»): franja con fondo guinda claro y rótulo guinda en negritas. Rodeo del proyecto sobre el estándar 1.9.1 (P238, propuesta para su siguiente versión) | Liber Saltijeral |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
