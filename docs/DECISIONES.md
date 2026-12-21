@@ -674,6 +674,13 @@ error no tenía salida.
 | 2026-12-21 | **Cambio de correo (P55):** se confirma con un enlace al correo nuevo y se avisa al anterior; se construye al pasar al SIA, con su servicio de correo | Liber Saltijeral (acepta la recomendación) |
 | 2026-12-21 | **Dos revisoras a la vez (P122):** la bandeja marca «La está revisando …» y al registrar se avisa si otra ya la decidió; se construye en la etapa 3, con la API (la base ya rechaza la segunda revisión) | Liber Saltijeral (acepta la recomendación) |
 
+## Decisiones del 2026-12-21 (pantallas de confirmación)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-21 | **Sin recuadro de foco en los títulos** que reciben el foco por programa (acuse, resultado): el lector de pantalla los sigue anunciando y botones y campos conservan su marco. Rodeo en `app/apd.css` mientras el estándar no lo traiga (propuesta P239) | Liber Saltijeral (ficha del 21/12, opción recomendada) |
+| 2026-12-21 | **La cita avisa que puede pedir su factura a su nombre**: a quien pidió factura a público en general, el documento de la cita y el correo S5 le dicen que, si ahora la quiere a su nombre, lleve su constancia de situación fiscal (la opción existe en la cita desde la 0.126) | Liber Saltijeral (ficha del 21/12, opción recomendada) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

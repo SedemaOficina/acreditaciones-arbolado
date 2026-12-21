@@ -3436,4 +3436,7 @@ imprimibles que acompañan. Se corrigen los textos que contradecían una decisi�
 - Acuse de la solicitud y de su corrección: el paso de la cita dice que llegan los datos para pagar y que se lleva la
   identificación oficial, como el documento de la cita, el correo S5 y «Mis trámites».
 - Resultado «Validada» de la revisión: la persona acude con su identificación oficial, los originales y su comprobante.
-- Sin cambios de reglas, estados, perfiles ni correos (tablero del proyecto y lista de correos sin cambios).
+- Fichas de Liber del mismo día: los títulos que reciben el foco por programa ya no se enmarcan en azul
+  (`app/apd.css`, propuesta al estándar P239), y el documento de la cita y el correo S5 avisan a quien pidió factura a
+  público en general que, si ahora la quiere a su nombre, lleve su constancia de situación fiscal.
+- Sin cambios de reglas, estados ni perfiles (tablero del proyecto sin cambios). Lista de correos: S5 con la constancia.

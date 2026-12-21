@@ -869,6 +869,14 @@
       "titulo": "Reposición por deterioro: qué hace la Secretaría con la credencial deteriorada que recibe, y si el desgaste normal paga la cuota",
       "recomendacion": "Bloque 181 (C8-07, 21/12/2026): la persona pide la reposición por deterioro sin acta y el personal registra que recibió la deteriorada al entregar la nueva. Falta que la Dirección diga qué se hace con la recibida (destruirla con constancia o guardarla en el expediente) y, con Finanzas, si el desgaste normal dentro de la vigencia paga la cuota completa (art. 15, fracc. II).",
       "lineamientos": "Anteproyecto 0.15: art. 15, fracc. I (entrega la deteriorada al recibir la nueva) y fracc. II (cuota vigente). No dice el destino de la credencial recibida."
+    },
+    {
+      "id": "P239",
+      "grupo": "estandar",
+      "bloquea": "nada",
+      "desde": "2026-12-21",
+      "titulo": "Proponer al Estándar de formularios quitar el recuadro de foco en los títulos que reciben el foco por programa",
+      "recomendacion": "Al enviar con el teclado, el núcleo 1.9.1 (`:focus-visible`) enmarca en azul el título del acuse y del resultado, que recibe el foco con tabindex=\"-1\" para que el lector de pantalla lo anuncie. No es un control y a la vista parece un error. Liber (21/12/2026) eligió quitarlo sólo en títulos: el proyecto lo resuelve en app/apd.css (`:is(h1, h2, h3)[tabindex=\"-1\"]:focus-visible { outline: none; }`). Proponerlo para la siguiente versión del núcleo y quitar el rodeo al adoptarla."
     }
   ],
   "resueltos": [

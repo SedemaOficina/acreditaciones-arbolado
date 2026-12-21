@@ -121,7 +121,9 @@
           APD_CORREO.muestra(lugar, { clave: 'S5', para: 'personal', a, asunto: `Tu cita de cotejo documental: ${cita} · ${s.folio}`,
             lineas: [`Tus documentos están completos. Folio: ${s.folio}. Acreditación: ${tramite}.`,
               `Tu cita de cotejo documental: ${cita}, en el ${sede.nombre}${sede.direccion ? `, ${sede.direccion}` : ''}.`,
-              'Qué llevar:', APD_CORREO.vinetas(['Los originales de los documentos que cargaste, sin copias.', 'Tu identificación oficial.', 'Tu comprobante de pago.']),
+              'Qué llevar:', APD_CORREO.vinetas(['Los originales de los documentos que cargaste, sin copias.', 'Tu identificación oficial.', 'Tu comprobante de pago.',
+                // Factura a su nombre pedida en la cita (0.126; Liber, ficha del 21/12/2026)
+                ...(s2.factura_con_datos === false ? ['Si ahora quieres tu factura a tu nombre, tu constancia de situación fiscal.'] : [])]),
               'Datos para pagar:', APD_CORREO.vinetas([`Concepto: ${c.pago_concepto || 'por confirmar'}.`, `Monto: ${importe != null ? APD.moneda(importe) : 'por confirmar'}.`, `Referencia: ${s2.pago_referencia || 'por confirmar'}.`])] });
         });
         return;
