@@ -1007,7 +1007,7 @@
       for (const a of docs) (docsDe[a.folio] = docsDe[a.folio] || []).push(a);
       const folios = [...new Set([...registros.map((r) => r.folio), ...Object.keys(docsDe), ...Object.keys(revisiones), ...Object.keys(cotejos), ...Object.keys(excepciones)])];
       const eventosAcred = conForma(eventosAcreditaciones(), (e) => conTexto(e, 'tipo') && conTexto(e, 'en') && (conTexto(e, 'numero') || (['emitida', 'emitir'].includes(e.tipo) && conTexto(e, 'folio'))));
-      const correcciones = conForma(eventosCorreccion(), (e) => conTexto(e, 'en') && conTexto(e, 'solicitante_id') && ['nombre', 'curp'].includes(e.dato));
+      const correcciones = conForma(eventosCorreccion(), (e) => conTexto(e, 'en') && conTexto(e, 'solicitante_id') && ['nombre', 'curp', 'adscripcion', 'estudios'].includes(e.dato));
       if (!listaCuentas.length && !folios.length && !Object.keys(perfiles).length && !eventosGrupo.length && !eventosAcred.length && !correcciones.length) return Object.assign({}, datos, { prueba_ignorados: danados });
       const d = Object.assign({}, datos, { solicitud: datos.solicitud.slice(), solicitante: datos.solicitante.slice(), documento: datos.documento.slice(),
         revision: datos.revision.slice(), fotografia: datos.fotografia.slice(), cita: (datos.cita || []).slice(),
@@ -1036,7 +1036,7 @@
       const anotaCorreccion = (r) => d.correccion.push(Object.assign({ solicitud_id: null, perfil: '', de_prueba: true }, r));
       // «Corregir un dato»: nombre y CURP (bloque 2), en el orden en que se guardaron
       const mayus = (v) => String(v || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-MX');
-      for (const x of correcciones) {
+      for (const x of correcciones.filter((e) => ['nombre', 'curp'].includes(e.dato))) {
         const i = persona(x.solicitante_id);
         const motivo = String(x.motivo || '').trim();
         if (i < 0 || !global.APD.corrigeDatos(d, x.perfil) || motivo.length < 10 || !['cita', 'soporte'].includes(x.pedida_en)) continue;
@@ -1447,6 +1447,31 @@
             }
           }
         } catch (e) { deshace(antesDelFolio, `la solicitud ${folio}`, e); }
+      }
+      /* «Corregir un dato», bloque 3 (22/12/2026): la adscripción y los estudios de una solicitud enviada, antes de su
+         grupo (apd.solicitud_cambio). La pantalla comprobó el estado al guardar; aquí, quién, el motivo y los valores. */
+      for (const x of correcciones.filter((e) => ['adscripcion', 'estudios'].includes(e.dato))) {
+        const i = d.solicitud.findIndex((y) => y.id === x.solicitud_id && y.solicitante_id === x.solicitante_id);
+        const motivo = String(x.motivo || '').trim();
+        if (i < 0 || !global.APD.corrigeDatos(d, x.perfil) || motivo.length < 10 || !['cita', 'soporte'].includes(x.pedida_en)) continue;
+        const s0 = d.solicitud[i];
+        let cambios;
+        if (x.dato === 'adscripcion') {
+          if (!global.APD.ADSCRIPCIONES_CLAVES.includes(x.adscripcion) || (x.adscripcion === 'independiente') !== !x.organizacion_id) continue;
+          const o = (d.organizacion || []).find((y) => y.id === x.organizacion_id);
+          if (o && o.tipo !== x.adscripcion) continue;
+          cambios = { adscripcion: x.adscripcion, organizacion_id: x.organizacion_id || null, organizacion_nombre: o ? o.nombre : String(x.organizacion_nombre || '') };
+        } else {
+          if (!Object.keys(global.APD.NIVEL_TEXTO).includes(x.nivel_estudios)) continue;
+          cambios = { nivel_estudios: x.nivel_estudios, carrera: x.carrera || null, carrera_tecnica: x.carrera_tecnica || null,
+            estatus_estudios: x.estatus_estudios || null, anios_experiencia: x.anios_experiencia == null ? s0.anios_experiencia : Number(x.anios_experiencia) };
+        }
+        const s1 = conPerfil(Object.assign({}, s0, cambios));
+        const texto = x.dato === 'adscripcion' ? (y) => global.APD.adscripcionTexto(d, y) : global.APD.estudiosTexto;
+        if (texto(s0) === texto(s1)) continue;
+        d.solicitud[i] = s1;
+        anotaCorreccion({ solicitante_id: s0.solicitante_id, solicitud_id: s0.id, dato: x.dato, valor_anterior: texto(s0), valor_nuevo: texto(s1),
+          motivo, pedida_en: x.pedida_en, corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: alCorte(x.en) });
       }
       // Grupos, asistencia, pase de lista y examen, después: una solicitud llega a la espera de grupo con su cotejo terminado
       aplicaGrupos(d, eventosGrupo, t, deshace);

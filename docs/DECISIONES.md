@@ -687,6 +687,12 @@ error no tenía salida.
 | 2026-12-21 | **Dato mal registrado (P230):** basta avisar a la persona qué hacer, a dónde ir y con quién hablar: en «Mi perfil», «Datos de identidad» lo explica (en su cita, a quien la atiende; antes, en la sede en horario de informes). El art. 71 del anteproyecto se queda; no se agrega otro. Bloque 190 | Liber Saltijeral (otra respuesta; maqueta aprobada) |
 | 2026-12-21 | **El lugar va junto a la cita, sin «Dónde es» (sustituye el mapa embebido del 23/10/2026, P68):** «Lugar de la cita», «Lugar del curso» y «Dónde recogerla» (también en la reposición con el acta aceptada y al aprobar el examen) llevan la sede con su dirección, las referencias que falten y un solo enlace «Abrir en Google Maps» (otra pestaña). Se quitan el bloque «Dónde es», el botón «Ver el mapa», el marco de Google y su excepción a la política de contenido (`frame-src`): ninguna página carga nada de Google | Liber Saltijeral («se repite la situación… y además ahorita hay dos botones») |
 
+## Decisiones del 2026-12-22 («Corregir un dato», bloque 3)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-22 | **Adscripción y estudios con «Corregir un dato» (P216):** ya enviada la solicitud, los corrige el personal a petición de la persona (cita o soporte), con motivo, antes de que tenga grupo; con grupo, primero se le da de baja. En dictaminador ya validado, sólo si el perfil sigue cumpliendo; una factura de gobierno compartida impide cambiar la adscripción hasta sustituirla (P231). Bloque 192 | Liber Saltijeral («3 SI», 22/12/2026); reglas de detalle propuestas por Claude, en capturas para su visto bueno |
+
 ## Decisiones del 2026-12-21 («Pendientes de revisión documental» y lo que va bajo la foto en Revisar)
 
 | Fecha | Decisión | Quién |

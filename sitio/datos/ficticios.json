@@ -18323,6 +18323,14 @@
  ],
  "dato_corregible": [
   {
+   "clave": "adscripcion",
+   "hasta": "Ya enviada la solicitud y antes de que tenga grupo",
+   "activo": true,
+   "nombre": "Adscripción: para quién trabaja",
+   "entidad": "solicitud",
+   "evidencia": "Lo que diga la persona; si es de gobierno, su gafete o constancia laboral (P215)"
+  },
+  {
    "clave": "calificacion",
    "hasta": "Antes de emitir la acreditación y dentro de los dias_habiles_reabrir días hábiles siguientes a la captura",
    "activo": true,
@@ -18345,6 +18353,14 @@
    "nombre": "Estado de la solicitud (reabrir)",
    "entidad": "solicitud",
    "evidencia": "Lo registrado en el historial de la solicitud que muestra el error"
+  },
+  {
+   "clave": "estudios",
+   "hasta": "Ya enviada la solicitud y antes de que tenga grupo; en dictaminador ya revisado, sólo si el perfil sigue cumpliendo",
+   "activo": true,
+   "nombre": "Estudios y experiencia",
+   "entidad": "solicitud",
+   "evidencia": "Su comprobante de estudios y sus comprobantes de experiencia, ya en su expediente"
   },
   {
    "clave": "factura",

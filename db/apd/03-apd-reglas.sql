@@ -1809,6 +1809,7 @@ DECLARE
   ins        apd.inscripcion;
   cal        numeric;
   dias       integer;
+  perfil_nuevo text;
 BEGIN
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
   PERFORM apd.comprobar_pertenencia(OLD.solicitante_id);
@@ -1816,12 +1817,59 @@ BEGIN
     PERFORM apd.error('campo_inmutable', 'El folio, la persona y la fecha de alta de una solicitud no se cambian');
   END IF;
   IF OLD.estado NOT IN ('borrador', 'con_observaciones')
-     AND (NEW.tipo_acreditacion, NEW.modalidad, NEW.acreditacion_anterior_id, NEW.adscripcion, NEW.organizacion_id,
-          NEW.nivel_estudios, NEW.carrera, NEW.carrera_tecnica, NEW.estatus_estudios, NEW.anios_experiencia)
-         IS DISTINCT FROM
-         (OLD.tipo_acreditacion, OLD.modalidad, OLD.acreditacion_anterior_id, OLD.adscripcion, OLD.organizacion_id,
-          OLD.nivel_estudios, OLD.carrera, OLD.carrera_tecnica, OLD.estatus_estudios, OLD.anios_experiencia) THEN
+     AND (NEW.tipo_acreditacion, NEW.modalidad, NEW.acreditacion_anterior_id) IS DISTINCT FROM
+         (OLD.tipo_acreditacion, OLD.modalidad, OLD.acreditacion_anterior_id) THEN
     PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud sólo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
+  END IF;
+  -- La adscripción y los estudios de una solicitud enviada (bloque 3 de «Corregir un dato», 22/12/2026; P216): la persona
+  -- ya no los cambia; si se equivocó o cambió de trabajo, lo pide en su cita o por soporte y el personal los corrige
+  -- (apd.anotar_correccion, en apd.solicitud_cambio_registrar) antes de que tenga grupo, porque la adscripción decide el
+  -- bloque y el grupo propio de gobierno. Con observaciones los corrige la propia persona si se observó su documento
+  -- (correccion_solo_observado, abajo); si no, el personal los corrige cuando la reenvíe.
+  IF OLD.estado NOT IN ('borrador', 'con_observaciones')
+     AND ((NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id)
+          OR (NEW.nivel_estudios, NEW.carrera, NEW.carrera_tecnica, NEW.estatus_estudios, NEW.anios_experiencia)
+             IS DISTINCT FROM (OLD.nivel_estudios, OLD.carrera, OLD.carrera_tecnica, OLD.estatus_estudios, OLD.anios_experiencia)) THEN
+    IF apd.contexto('usuario_tipo') = 'personal' THEN
+      IF OLD.estado IN ('inscrita', 'aprobada', 'no_acreditada', 'sin_derecho_examen', 'acreditada') THEN
+        PERFORM apd.error('correccion_con_grupo', 'Ya tiene grupo: la adscripción y los estudios se corrigen antes de inscribirla. Désela de baja del grupo, corríjalos y vuelva a inscribirla');
+      ELSIF OLD.estado NOT IN ('enviada', 'validada_en_linea', 'lista_para_curso') THEN
+        PERFORM apd.error('solicitud_cerrada', 'Esta solicitud ya se cerró: sus datos no se corrigen');
+      END IF;
+      -- Una factura de gobierno que ampara a varias personas es de una sola institución (factura_compartida): mientras no se
+      -- sustituya (bloque 4, P231), la adscripción de una de ellas no cambia
+      IF (NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id) AND OLD.factura_id IS NOT NULL
+         AND EXISTS (SELECT 1 FROM apd.solicitud o WHERE o.factura_id = OLD.factura_id AND o.id <> OLD.id) THEN
+        PERFORM apd.error('correccion_factura_compartida', 'Su factura ampara a otras personas de la misma institución: la adscripción no se corrige mientras Facturación no la sustituya');
+      END IF;
+      -- Los estudios corregidos, completos como se piden al enviar
+      IF (NEW.nivel_estudios, NEW.carrera, NEW.carrera_tecnica, NEW.estatus_estudios, NEW.anios_experiencia)
+             IS DISTINCT FROM (OLD.nivel_estudios, OLD.carrera, OLD.carrera_tecnica, OLD.estatus_estudios, OLD.anios_experiencia)
+         AND (NEW.nivel_estudios IS NULL
+              OR (NEW.nivel_estudios IN ('licenciatura', 'maestria', 'doctorado') AND nullif(trim(coalesce(NEW.carrera, '')), '') IS NULL)
+              OR (NEW.nivel_estudios = 'tecnica' AND nullif(trim(coalesce(NEW.carrera_tecnica, '')), '') IS NULL)
+              OR (OLD.tipo_acreditacion = 'dictaminador' AND NEW.nivel_estudios = 'licenciatura' AND NEW.estatus_estudios IS NULL)
+              OR (OLD.tipo_acreditacion = 'dictaminador' AND OLD.modalidad = 'nueva' AND NEW.anios_experiencia IS NULL)) THEN
+        PERFORM apd.error('correccion_estudios_incompletos', 'Faltan datos de los estudios: el nivel, la carrera y, en dictaminador, la situación de la licenciatura y los años de experiencia');
+      END IF;
+      -- Dictaminador ya revisado: el perfil que se aceptó tiene que seguir cumpliendo con los estudios corregidos; si no, la
+      -- corrección necesita otra revisión documental (en «enviada» todavía la decide la revisión)
+      IF OLD.tipo_acreditacion = 'dictaminador' AND OLD.estado IN ('validada_en_linea', 'lista_para_curso')
+         AND (NEW.nivel_estudios, NEW.carrera, NEW.carrera_tecnica, NEW.estatus_estudios, NEW.anios_experiencia)
+             IS DISTINCT FROM (OLD.nivel_estudios, OLD.carrera, OLD.carrera_tecnica, OLD.estatus_estudios, OLD.anios_experiencia) THEN
+        perfil_nuevo := apd.perfil_academico(NEW.nivel_estudios, CASE WHEN NEW.nivel_estudios = 'licenciatura' THEN NEW.estatus_estudios END,
+                                       (apd.carrera_de(NEW.carrera)).grupo);
+        IF perfil_nuevo IS NULL OR perfil_nuevo IN ('por_clasificar', 'no_cumple') THEN
+          PERFORM apd.error('correccion_perfil_no_cumple', 'Con esos estudios el perfil de dictaminador queda por clasificar o no cumple: la corrección necesita otra revisión documental');
+        END IF;
+        IF OLD.modalidad = 'nueva' AND coalesce(NEW.anios_experiencia, 0) < apd.experiencia_minima(perfil_nuevo) THEN
+          PERFORM apd.error('correccion_perfil_no_cumple', format('Con esos estudios el perfil pide al menos %s años de experiencia y la solicitud tiene %s: la corrección necesita otra revisión documental',
+            apd.experiencia_minima(perfil_nuevo), coalesce(NEW.anios_experiencia::text, '0')));
+        END IF;
+      END IF;
+    ELSE
+      PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud sólo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
+    END IF;
   END IF;
   -- La factura, igual, salvo un caso (Liber, 20/12/2026): quien pidió en línea factura a público en general y en su cita
   -- de cotejo documental trae su constancia de situación fiscal. El personal la cambia a su nombre durante la cita abierta
@@ -1854,7 +1902,7 @@ BEGIN
     END IF;
   END IF;
   IF (NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id) THEN
-    -- La adscripción de una solicitud la cambia sólo su dueña (P170, auditoría 2026-12-12)
+    -- La adscripción de una solicitud la cambia sólo su dueña (P170, auditoría 2026-12-12) o, ya enviada, el personal
     PERFORM apd.comprobar_pertenencia(OLD.solicitante_id);
     PERFORM apd.comprobar_adscripcion(NEW.adscripcion, NEW.organizacion_id);
   END IF;
@@ -2174,6 +2222,26 @@ END $$;
 CREATE TRIGGER solicitud_cambio BEFORE UPDATE ON apd.solicitud
   FOR EACH ROW EXECUTE FUNCTION apd.solicitud_cambio();
 
+-- La adscripción y los estudios como los lee el personal en «Datos corregidos» (bloque 3 de «Corregir un dato», 22/12/2026)
+CREATE FUNCTION apd.adscripcion_texto(p_adscripcion text, p_organizacion uuid) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT CASE WHEN p_adscripcion IS NULL THEN 'Sin adscripción' WHEN p_adscripcion = 'independiente' THEN 'Independiente'
+    ELSE concat_ws(': ', CASE p_adscripcion WHEN 'privada' THEN 'Empresa, consultoría o particular'
+                         WHEN 'dependencia_cdmx' THEN 'Dependencia del Gobierno de la Ciudad de México' WHEN 'alcaldia' THEN 'Alcaldía'
+                         WHEN 'dependencia_federal' THEN 'Dependencia del Gobierno Federal' WHEN 'educativa' THEN 'Institución educativa'
+                         ELSE p_adscripcion END,
+                    (SELECT o.nombre FROM apd.organizacion o WHERE o.id = p_organizacion)) END
+$$;
+CREATE FUNCTION apd.estudios_texto(s apd.solicitud) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT concat_ws('; ',
+    concat_ws(' ', CASE s.nivel_estudios WHEN 'ninguna' THEN 'Sin estudios' WHEN 'preescolar' THEN 'Preescolar' WHEN 'primaria' THEN 'Primaria'
+                     WHEN 'secundaria' THEN 'Secundaria' WHEN 'preparatoria' THEN 'Preparatoria o bachillerato' WHEN 'tecnica' THEN 'Carrera técnica'
+                     WHEN 'licenciatura' THEN 'Licenciatura' WHEN 'maestria' THEN 'Maestría' WHEN 'doctorado' THEN 'Doctorado' ELSE 'Sin nivel' END,
+              CASE WHEN coalesce(s.carrera, s.carrera_tecnica) IS NOT NULL THEN 'en ' || coalesce(s.carrera, s.carrera_tecnica) END,
+              CASE s.estatus_estudios WHEN 'en_curso' THEN '(en curso)' WHEN 'trunco' THEN '(trunca)' WHEN 'concluido' THEN '(concluida)'
+                     WHEN 'titulado' THEN '(titulada)' END),
+    CASE WHEN s.anios_experiencia IS NOT NULL THEN format('%s años de experiencia', trim_scale(s.anios_experiencia)) END)
+$$;
+
 CREATE FUNCTION apd.solicitud_cambio_registrar() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE estudios text[] := ARRAY[]::text[];
 BEGIN
@@ -2197,6 +2265,16 @@ BEGIN
       estudios := estudios || format('experiencia %s → %s', coalesce(OLD.anios_experiencia::text, '—'), coalesce(NEW.anios_experiencia::text, '—')); END IF;
     IF cardinality(estudios) > 0 THEN
       PERFORM apd.registrar('estudios', 'solicitud', NEW.id::text, array_to_string(estudios, '; '));
+    END IF;
+    -- Ya enviada, el personal los corrige con «Corregir un dato» (bloque 3, 22/12/2026): con motivo y dónde lo pidió
+    IF apd.contexto('usuario_tipo') = 'personal' AND OLD.estado <> 'con_observaciones' THEN
+      IF (NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id) THEN
+        PERFORM apd.anotar_correccion(OLD.solicitante_id, NEW.id, 'adscripcion',
+          apd.adscripcion_texto(OLD.adscripcion, OLD.organizacion_id), apd.adscripcion_texto(NEW.adscripcion, NEW.organizacion_id));
+      END IF;
+      IF cardinality(estudios) > 0 THEN
+        PERFORM apd.anotar_correccion(OLD.solicitante_id, NEW.id, 'estudios', apd.estudios_texto(OLD), apd.estudios_texto(NEW));
+      END IF;
     END IF;
   END IF;
   IF NEW.factura_con_datos IS DISTINCT FROM OLD.factura_con_datos AND OLD.estado NOT IN ('borrador', 'con_observaciones') THEN

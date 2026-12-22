@@ -1771,8 +1771,54 @@ const casos = [
   ['Validar sin cita de cotejo se rechaza', { codigo: 'sin_cita' }, null, `
      UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${S44} AND vigente;
      INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${S44}, 'validada', 'prueba.automatica');`],
-  ['Cambiar los estudios de una solicitud enviada se rechaza', { codigo: 'solicitud_cerrada' }, null, `
+  ['La persona no cambia los estudios de una solicitud enviada', { codigo: 'solicitud_cerrada' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE id = ${S44}), true);
      UPDATE apd.solicitud SET nivel_estudios = 'secundaria' WHERE id = ${S44};`],
+  ['La persona no cambia la adscripción de una solicitud enviada', { codigo: 'solicitud_cerrada' }, null, `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE id = ${S44}), true);
+     UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE id = ${S44};`],
+  // «Corregir un dato», bloque 3 (22/12/2026; P216): adscripción y estudios de una solicitud enviada, antes de su grupo
+  ['El personal corrige la adscripción de una solicitud enviada, con motivo: queda antes y después', 'ok', null, `
+     ${CORRIGE('revision_cotejo', 'soporte')}
+     UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE id = ${S44};
+     DO $$ BEGIN ASSERT (SELECT valor_anterior = 'Independiente' AND valor_nuevo LIKE 'Alcaldía: %' AND pedida_en = 'soporte' AND perfil = 'revision_cotejo'
+                           FROM apd.correccion WHERE dato = 'adscripcion' AND solicitud_id = ${S44});
+     ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'correccion_adscripcion' AND entidad_id = (${S44})::text); END $$;`],
+  ['El personal corrige los estudios de una solicitud en espera de grupo: queda antes y después', 'ok', null, `
+     ${CORRIGE('administracion', 'cita')}
+     UPDATE apd.solicitud SET nivel_estudios = 'preparatoria' WHERE folio = 'APD-S-2026-00038';
+     DO $$ BEGIN ASSERT (SELECT valor_anterior = 'Secundaria' AND valor_nuevo = 'Preparatoria o bachillerato'
+                           FROM apd.correccion WHERE dato = 'estudios' AND solicitud_id = (SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00038')); END $$;`],
+  ['Sin motivo, el personal no corrige la adscripción', { codigo: 'correccion_sin_motivo' }, null, `
+     SELECT set_config('apd.perfil', 'revision_cotejo', true), set_config('apd.pedida_en', 'cita', true);
+     UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE id = ${S44};`],
+  ['Facturación no corrige los estudios de una solicitud', { codigo: 'correccion_sin_permiso' }, null, `
+     ${CORRIGE('facturacion', 'soporte')}
+     UPDATE apd.solicitud SET nivel_estudios = 'preparatoria' WHERE folio = 'APD-S-2026-00038';`],
+  ['Con grupo, la adscripción ya no se corrige: primero se le da de baja', { codigo: 'correccion_con_grupo' }, null, `
+     ${CORRIGE('revision_cotejo', 'cita')}
+     UPDATE apd.solicitud SET adscripcion = 'independiente', organizacion_id = NULL WHERE folio = 'APD-S-2026-00021';`],
+  ['Una solicitud cerrada no se corrige', { codigo: 'solicitud_cerrada' }, null, `
+     ${CORRIGE('revision_cotejo', 'soporte')}
+     UPDATE apd.solicitud SET nivel_estudios = 'primaria' WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'cancelada' ORDER BY folio LIMIT 1);`],
+  ['Los estudios corregidos van completos: con licenciatura, la carrera', { codigo: 'correccion_estudios_incompletos' }, null, `
+     ${CORRIGE('revision_cotejo', 'cita')}
+     UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', carrera = NULL WHERE folio = 'APD-S-2026-00038';`],
+  ['Dictaminador ya validado: un estudio corregido que pide más experiencia de la que tiene necesita otra revisión', { codigo: 'correccion_perfil_no_cumple' }, null, `
+     ${CORRIGE('revision_cotejo', 'cita')}
+     UPDATE apd.solicitud SET estatus_estudios = 'concluido' WHERE folio = 'APD-S-2026-00016';`],
+  ['Dictaminador ya validado: con otra carrera afín el perfil sigue cumpliendo y se corrige', 'ok', null, `
+     ${CORRIGE('revision_cotejo', 'cita')}
+     UPDATE apd.solicitud SET carrera = 'Biología' WHERE folio = 'APD-S-2026-00016';
+     DO $$ BEGIN ASSERT (SELECT perfil_academico = 'licenciatura_afin' AND experiencia_minima = 2 FROM apd.solicitud WHERE folio = 'APD-S-2026-00016');
+     ASSERT (SELECT valor_nuevo LIKE '%Biología%' FROM apd.correccion WHERE dato = 'estudios'
+               AND solicitud_id = (SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00016')); END $$;`],
+  ['Una factura de gobierno que ampara a varias: la adscripción de una no se corrige', { codigo: 'correccion_factura_compartida' }, null, `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.solicitud SET factura_id = (SELECT factura_id FROM apd.solicitud WHERE folio = 'APD-S-2026-00012') WHERE folio = 'APD-S-2026-00031';
+     SET LOCAL session_replication_role = origin;
+     ${CORRIGE('revision_cotejo', 'cita')}
+     UPDATE apd.solicitud SET adscripcion = 'independiente', organizacion_id = NULL WHERE folio = 'APD-S-2026-00012';`, 'postgres'],
   ['El curso de una solicitud enviada no cambia', { codigo: 'curso_fijo' }, null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true);
      UPDATE apd.solicitud SET modalidad = 'renovacion' WHERE id = ${DICT_OBS};`],

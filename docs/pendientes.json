@@ -676,15 +676,6 @@
       "lineamientos": "Art. de grupos en bloque (Cap. V): agregar que la Secretaría puede pedir el documento que acredite la relación laboral"
     },
     {
-      "id": "P216",
-      "grupo": "liber",
-      "bloquea": "no",
-      "desde": "2026-12-11",
-      "titulo": "Cambio de trabajo después de enviar la solicitud",
-      "recomendacion": "Una vez enviada, la solicitud conserva la adscripción con que se envió (la base no deja cambiarla). Si la persona cambia de trabajo antes de su grupo, hoy no hay cómo corregirla. Recomendación: que sólo el personal la corrija, con motivo en la bitácora (por ejemplo, en el cotejo documental, junto con P215); la persona no la cambia después de enviar.",
-      "lineamientos": ""
-    },
-    {
       "id": "P217",
       "grupo": "liber",
       "bloquea": "no",
@@ -1831,6 +1822,12 @@
       "id": "P124",
       "titulo": "Quién y cuándo pasa un grupo a «en curso» y a «concluido» (P124)",
       "como": "Decisión de Liber del 22/12/2026 (ficha, opción recomendada), bloque 195: solo, sin que nadie lo marque. Un grupo confirmado pasa a «en curso» el primer día de su curso y se cierra cuando ya pasó su último día y todas las personas tienen su resultado (calificación, o asistencia por debajo del mínimo). Lo hace una tarea diaria del sistema (apd.avanzar_grupos); la versión de prueba hace lo mismo con su fecha simulada. Si falta un resultado, el grupo dice «Terminó · faltan resultados» y se cierra al capturarlo.",
+      "fecha": "2026-12-22"
+    },
+    {
+      "id": "P216",
+      "titulo": "Cambio de trabajo después de enviar la solicitud (P216)",
+      "como": "Liber eligió el 22/12/2026 seguir con el bloque 3 de «Corregir un dato» (bloque 192): ya enviada la solicitud, la persona no cambia su adscripción ni sus estudios; lo pide en su cita o por soporte y el personal (perfiles_corrigen_datos) los corrige con motivo antes de que tenga grupo (correccion_con_grupo). Queda en el registro de correcciones y sale el correo C8. Una factura de gobierno que ampara a varias bloquea el cambio de adscripción (correccion_factura_compartida); en dictaminador ya validado, los estudios corregidos tienen que seguir cumpliendo el perfil (correccion_perfil_no_cumple). P215 (comprobar la de gobierno con gafete) sigue abierto: la pantalla sólo lo recuerda.",
       "fecha": "2026-12-22"
     }
   ],
