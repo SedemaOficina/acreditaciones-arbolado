@@ -3683,3 +3683,16 @@ Petición de Liber: que «Ver los grupos que ya terminaron» fuera una página a
 - Pruebas: `SOLO=terminados` nueva; grupos, menú, directivo, volumen (40 terminados, en dos páginas), política de seguridad,
   revelado y acomodos, al día con la página.
 - Reglas, base, correos y lineamientos, sin cambios.
+
+## 2026-12-22 · Bloque 200 · Ficha del grupo y «Agregar personas», más claras
+
+Reportes de Liber con capturas: los pasos no decían quién confirma; «Lista de asistencia» y «Cancelar el grupo» no se veían, plegados
+al final; la barra de lugares llevaba dos verdes que no se distinguían, y «Agregar» quedaba en otra caja. Vio las pantallas y eligió
+«Sí, publícalos».
+
+- `grupo.html` y `app/grupo.js`: cada paso lleva quién lo hace y qué pasa; las otras acciones, a la vista debajo de «Lo que sigue»;
+  cambiar a la persona instructora, plegado junto a los datos. Se quita «Más acciones».
+- `app/grupos.js`: la barra distingue con gris y dorado, y con su cuadrito junto a cada cifra, a las que ya están y a las que se
+  agregan; en «Agregar personas» y «Cambiar la semana» el botón va al pie de la misma caja.
+- Pruebas: grupos, semana, trámite, coherencia, ajustes, configuración, foco, encimados, escritorio y volumen.
+- Reglas, base, correos y lineamientos, sin cambios.
