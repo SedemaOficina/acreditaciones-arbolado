@@ -309,7 +309,7 @@
          y derribo, no se ofrecen grupos de dictaminador). Si el curso tiene un grupo combinado con lugares, va ahí: mientras
          tenga lugares no se abre otro (combinado_con_lugares, decisión de Liber del 17/12/2026) */
       que: (st, datos) => { const s = solicitudDe(st, datos); const ab = combinadoAbierto(s, datos);
-        if (ab) return `En «Grupos», el curso ${APD.cursoLargo(s.tipo_acreditacion, s.modalidad).toLocaleLowerCase('es-MX')} ya tiene el grupo combinado ${ab.g.folio} con lugares: presiona «Agregar a ese grupo», deja marcada a ${nombreDe(st, datos)} y presiona «Agregar».`;
+        if (ab) return `En «Grupos», el curso ${APD.cursoLargo(s.tipo_acreditacion, s.modalidad).toLocaleLowerCase('es-MX')} ya tiene el grupo combinado ${ab.g.folio} con lugares: presiona «Agregar al grupo», deja marcada a ${nombreDe(st, datos)} y presiona «Agregar».`;
         return `En «Armar grupo», elige una semana (la persona instructora debe estar libre), deja marcada a ${nombreDe(st, datos)} y presiona «Armar grupo».`; },
       /* Un curso con poca gente en espera (renovación, dictaminador) no junta el mínimo para armar un grupo: la prueba lo
          baja sólo para ese curso, con un botón que lo dice */

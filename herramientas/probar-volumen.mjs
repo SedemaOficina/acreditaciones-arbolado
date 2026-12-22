@@ -216,19 +216,19 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
   // C1-01 (auditoría 2026-10-20): cuántas esperan y cuánto lleva la que más espera, en el renglón del curso del tablero; a
   // partir de 15 días va destacado (P143)
   await paso('cifras de la espera', async () => {
-    await ir('grupos.html', '[data-cursos] li');
+    await ir('grupos.html', '[data-cursos] .gr-fila');
     const dias = (x) => Math.round((Date.parse(`${hoy}T12:00:00-06:00`) - Date.parse(`${new Date(x.lista_para_curso_en || x.estado_desde).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' })}T12:00:00-06:00`)) / 86400000);
     for (const [tipo, modalidad] of [['poda', 'nueva'], ['poda', 'renovacion'], ['dictaminador', 'nueva'], ['dictaminador', 'renovacion']]) {
       const esperan = enEsperaDe(tipo, modalidad);
-      const cuenta = (await texto(`[data-cursos] li[data-curso="${tipo}-${modalidad}"]`)).replace(/\s+/g, ' ').trim();
+      const cuenta = (await texto(`[data-cursos] [data-curso="${tipo}-${modalidad}"]`)).replace(/\s+/g, ' ').trim();
       const mas = Math.max(...esperan.map(dias));
-      comprueba(cuenta.includes(`${esperan.length} personas listas`) && cuenta.includes(`La que más espera lleva ${mas} días`), t(`C1-01: ${tipo} ${modalidad}: ${esperan.length} personas listas y la que más espera lleva ${mas} días`));
+      comprueba(cuenta.startsWith(`${modalidad === 'nueva' ? 'Nueva' : 'Renovación'} ${esperan.length} ${mas} días`), t(`C1-01: ${tipo} ${modalidad}: ${esperan.length} esperan y la que más espera lleva ${mas} días`));
     }
-    const nueva = (await texto('[data-cursos] li[data-curso="poda-nueva"]')).replace(/\s+/g, ' ');
-    comprueba(/Caben 21 en un grupo que ya existe/.test(nueva) && /APD-G-2026-004/.test(nueva) && await pg.getAttribute('[data-cursos] li[data-curso="poda-nueva"]', 'data-accion-curso') === 'agregar',
+    const nueva = (await texto('[data-cursos] [data-curso="poda-nueva"]')).replace(/\s+/g, ' ');
+    comprueba(/Caben 21 en el grupo APD-G-2026-004/.test(nueva) && /APD-G-2026-004/.test(nueva) && await pg.getAttribute('[data-cursos] [data-curso="poda-nueva"]', 'data-accion-curso') === 'agregar',
       t('el curso con un combinado que recibe personas dice cuántas caben y su acción es agregarlas a ese grupo'));
-    const primeros = await pg.$$eval('[data-cursos] li', (l) => l.map((x) => x.dataset.accionCurso));
-    comprueba(primeros.join() === 'armar,armar,armar,agregar', t(`los cursos que ya se pueden armar van primero (${primeros.join(', ')})`));
+    const primeros = await pg.$$eval('[data-cursos] .gr-fila', (l) => l.map((x) => x.dataset.accionCurso));
+    comprueba(primeros.join() === 'agregar,armar,armar,armar', t(`los cursos van siempre en el mismo orden, por acreditación (${primeros.join(', ')})`));
   });
 
   // C1-03 (auditoría 2026-10-20; decisión 11 b de Liber): en renovación, «Armar grupo» muestra los bloques por su vencimiento más antiguo y, dentro, primero las vencidas; la propuesta toma primero a las vencidas (aunque
@@ -252,17 +252,17 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
 
   await paso('los grupos del tablero y su grupo', async () => {
     // Cada grupo abierto sale una vez, con cuántas tiene, hasta cuándo y quién sigue
-    await ir('grupos.html', '[data-grupos] li');
+    await ir('grupos.html', '[data-grupos] .gr-fila');
     const abiertos = d.grupo.filter((g) => ['en_integracion', 'confirmado', 'en_curso'].includes(g.estado)).map((g) => g.folio).sort();
-    const filas = await pg.$$eval('[data-vista-tablero] li[data-grupo]', (l) => l.filter((x) => !x.closest('[data-terminados]')).map((x) => x.dataset.grupo));
+    const filas = await pg.$$eval('[data-vista-tablero] [data-grupo]', (l) => l.filter((x) => !x.closest('[data-terminados]')).map((x) => x.dataset.grupo));
     comprueba(filas.slice().sort().join() === abiertos.join(), t(`tablero: los ${filas.length} grupos abiertos, cada uno una sola vez`));
-    const fila = async (f) => (await texto(`[data-grupos] li[data-grupo="${f}"]`)).replace(/\s+/g, ' ');
-    comprueba(/3 de 25 personas/.test(await fila('APD-G-2026-021')) && /Faltan 2 personas · a más tardar el lunes 28 de diciembre de 2026/.test(await fila('APD-G-2026-021')), t('tablero: el grupo de Coyoacán dice cuántas le faltan y hasta cuándo'));
+    const fila = async (f) => (await texto(`[data-grupos] [data-grupo="${f}"]`)).replace(/\s+/g, ' ');
+    comprueba(/ 3 de 25 /.test(await fila('APD-G-2026-021')) && /(Faltan 2 personas · a|Agregar 2 personas o más, arriba en su curso A) más tardar el lunes 28 de diciembre de 2026/.test(await fila('APD-G-2026-021')), t('tablero: el grupo de Coyoacán dice cuántas le faltan y hasta cuándo'));
     comprueba(/Lo confirma Capacitación/.test(await fila('APD-G-2026-022')) && /Recibe personas hasta el domingo 20 de diciembre de 2026/.test(await fila('APD-G-2026-023')), t('tablero: el que ya se puede confirmar dice quién lo confirma, y el confirmado, hasta cuándo recibe'));
     await sinDesborde('tablero con 118 en espera');
     // Capacitación: lo que le toca, primero; un botón por grupo
-    await ir('grupos.html?perfil=capacitacion', '[data-grupos-mios] li');
-    const mios = await pg.$$eval('[data-grupos-mios] li', (l) => l.map((x) => [x.dataset.grupo, x.querySelectorAll('a.btn').length]));
+    await ir('grupos.html?perfil=capacitacion', '[data-grupos-mios] .gr-fila');
+    const mios = await pg.$$eval('[data-grupos-mios] .gr-fila', (l) => l.map((x) => [x.dataset.grupo, x.querySelectorAll('a.btn').length]));
     comprueba(mios.map(([f]) => f).join() === 'APD-G-2026-005,APD-G-2026-022' && mios.every(([, n]) => n === 1), t(`Capacitación: lo que le toca, por fecha y con un botón cada uno (${mios.map(([f]) => f).join(', ')})`));
 
     servido = cuerpoArmar;
@@ -461,9 +461,9 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1024, 768]]) {
     try {
       const t0 = Date.now();
       await pg.goto(BASE + 'grupos.html');
-      await pg.waitForSelector('[data-grupos] li[data-grupo]');
+      await pg.waitForSelector('[data-grupos] [data-grupo]');
       const ms = Date.now() - t0;
-      const r = await pg.evaluate(() => ({ filas: [...document.querySelectorAll('[data-vista-tablero] li[data-grupo]')].filter((x) => !x.closest('[data-terminados]')).length, terminados: (document.querySelector('[data-terminados-titulo]') || {}).textContent,
+      const r = await pg.evaluate(() => ({ filas: [...document.querySelectorAll('[data-vista-tablero] [data-grupo]')].filter((x) => !x.closest('[data-terminados]')).length, terminados: (document.querySelector('[data-terminados-titulo]') || {}).textContent,
         desborde: document.documentElement.scrollWidth > innerWidth + 1 }));
       comprueba(d40.grupo.length === 40 && r.filas === activos && r.terminados === `Ver los grupos que ya terminaron (${terminados})`,
         `[${tam}] grupos con 40 grupos: los ${r.filas} activos (de ${activos}) y «${r.terminados}»`);
