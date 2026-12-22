@@ -631,6 +631,7 @@ error no tenía salida.
 | 2026-12-21 | **Un solo pago por el monto total, con el IVA incluido**: ya no se deposita por separado el importe y el IVA, aunque la hoja todavía lo diga | Liber Saltijeral |
 | 2026-12-21 | Las instrucciones de pago dicen «No se aceptan cheques»; no se pide mandar el comprobante al correo de la hoja, porque se presenta en la cita | Liber (ficha) |
 | 2026-12-22 | La cuota de reposición de la credencial se paga en la misma cuenta. Falta dar de alta esa cuota en la Gaceta (P140) | Liber Saltijeral |
+| 2026-12-22 | Los datos para pagar se pueden **guardar como imagen** e **imprimir** desde «Mis trámites», para llevarlos a la ventanilla del banco. La imagen y la hoja no llevan nombre ni CURP | Liber Saltijeral (petición); sin datos personales, propuesta |
 
 ## Decisiones del 2026-12-21 («Corregir un dato», bloque 2)
 
