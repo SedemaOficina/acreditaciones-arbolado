@@ -6228,8 +6228,8 @@ async function tareasPersonal(navegador) {
     return { c, page, errores };
   };
 
-  // C1-04: en una solicitud reenviada, lo que se le pidió corregir está junto al documento corregido y «Revisiones
-  // anteriores» abre desplegado
+  // C1-04: en una solicitud reenviada, lo que se le pidió corregir está junto al documento corregido; «Revisiones
+  // anteriores» queda cerrado (Liber, 22/12/2026: ya no abre desplegado, estorbaba la tarea)
   {
     const { c, page, errores } = await nuevo(1280, 900);
     const reenv = datos.solicitud.find((s) => s.estado === 'enviada' && datos.revision.some((r) => r.solicitud_id === s.id)
@@ -6238,8 +6238,8 @@ async function tareasPersonal(navegador) {
     await page.goto(BASE + `revisar.html?folio=${reenv.folio}`);
     await page.waitForSelector('#formulario:not([hidden])');
     const bloque = await page.textContent(`[data-doc="${doc.requisito}"]`);
-    comprueba(await page.$eval('[data-anteriores]', (d) => d.open) && bloque.includes('Corregido para esta revisión') && bloque.includes(`Se le pidió: ${doc.observacion}`) && !errores.length,
-      t(`C1-04: ${reenv.folio}, junto al documento corregido «Se le pidió: ${doc.observacion.slice(0, 40)}…» y las revisiones anteriores abiertas`));
+    comprueba(!(await page.$eval('[data-anteriores]', (d) => d.open)) && bloque.includes('Corregido para esta revisión') && bloque.includes(`Se le pidió: ${doc.observacion}`) && !errores.length,
+      t(`C1-04: ${reenv.folio}, junto al documento corregido «Se le pidió: ${doc.observacion.slice(0, 40)}…» y las revisiones anteriores cerradas`));
     await c.close();
   }
 
@@ -9151,9 +9151,14 @@ async function ajustes25(navegador) {
     const { c, pg, errores } = await nuevo(ancho, alto);
     await pg.goto(BASE + `revisar.html?folio=${segunda.folio}`);
     await pg.waitForSelector('#formulario:not([hidden])');
-    comprueba(await pg.isVisible('[data-ultima-oportunidad] .aviso') && /Es la revisión de la segunda corrección: la última oportunidad/.test(await texto(pg, '[data-ultima-oportunidad]'))
-      && /Si algo sigue con observación, la solicitud se cierra \(«Se agotaron las oportunidades de corrección»\)/.test(await texto(pg, '[data-ultima-oportunidad]')),
-      t(`${ancho} px: «Revisar» avisa desde el inicio que es la revisión de la segunda corrección, la última oportunidad`));
+    // En computadora, el aviso grande sólo en «Resultado»; en los demás pasos, la etiqueta «Última oportunidad» junto a la
+    // persona (Liber, 22/12/2026). En teléfono, el aviso desde el inicio.
+    const avisoTexto = (await pg.textContent('[data-ultima-oportunidad]')) || '';
+    const aLaVista = ancho < 1024 ? await pg.isVisible('[data-ultima-oportunidad] .aviso')
+      : await pg.isHidden('[data-ultima-oportunidad] .aviso') && await pg.locator('.franja-etiqueta', { hasText: 'Última oportunidad' }).first().isVisible();
+    comprueba(aLaVista && /Es la revisión de la segunda corrección: la última oportunidad/.test(avisoTexto)
+      && /Si algo sigue con observación, la solicitud se cierra \(«Se agotaron las oportunidades de corrección»\)/.test(avisoTexto),
+      t(`${ancho} px: «Revisar» avisa desde el inicio que es la revisión de la segunda corrección, la última oportunidad${ancho < 1024 ? '' : ' (etiqueta junto a la persona; el aviso grande, en «Resultado»)'}`));
     await conAxe(pg, `${ancho} px: «Revisar» con el aviso de la última oportunidad`);
     const k = (await docsRevision(pg)).find((x) => !(datos.documento.find((d) => d.solicitud_id === segunda.id && d.vigente && d.requisito === x) || {}).estado || (datos.documento.find((d) => d.solicitud_id === segunda.id && d.vigente && d.requisito === x) || {}).estado === 'pendiente');
     for (const x of await docsRevision(pg)) if (x !== k && await pg.evaluate((n) => document.getElementById(`decidir_${n}`).value === 'si', x)) await decideDoc(pg, x, 'aceptado');
@@ -10359,7 +10364,7 @@ async function escritorioA(navegador) {
       comprueba(!fuera.length && !errores.length, t(`Revisar ${s.tipo_acreditacion} ${s.folio}: en cada paso la franja (≤ 80 px, con nombre y folio) y el botón principal a la vista sin bajar, lo fijo ≤ 25 %, sin desborde, el visor debajo de la franja, el foco en el título sin tapar y el resumen al lado en «Resultado» y «Fecha de la cita»${fuera.length ? ': ' + fuera.slice(0, 3).join(' · ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
       await c.close();
     }
-    // Pasos verticales desde 1280, la franja fija al bajar, sin «Datos de la persona» (21/12/2026), «Revisiones anteriores» en la columna de la decisión y axe
+    // Pasos verticales desde 1280, la franja fija al bajar, sin «Datos de la persona» (21/12/2026), «Revisiones anteriores» en la columna de la persona (22/12/2026) y axe
     {
       const { c, pg, errores } = await nuevo(ancho, alto);
       await pg.goto(BASE + `revisar.html?folio=${reenviada.folio}`);
@@ -10367,9 +10372,10 @@ async function escritorioA(navegador) {
       await dosCuadros(pg);
       const r = await pg.evaluate(() => {
         const pasos = [...document.querySelectorAll('[data-barra] .pasos-btn')].map((b) => b.getBoundingClientRect());
-        const ant = document.querySelector('[data-anteriores]').getBoundingClientRect(); const form = document.getElementById('formulario').getBoundingClientRect();
+        const ant = document.querySelector('[data-anteriores]');
         return { vertical: pasos.length > 1 && pasos[1].top > pasos[0].bottom - 1 && Math.abs(pasos[1].left - pasos[0].left) < 2, actual: document.querySelectorAll('[data-barra] [aria-current="step"]').length,
-          anterioresEnDecision: Math.abs(ant.left - form.left) < 2 && ant.bottom <= form.top + 1 };
+          // «Revisiones anteriores» en la columna de la persona, cerrado y sin tarjeta (Liber, 22/12/2026)
+          anterioresEnDecision: Boolean(ant.closest('.persona-lateral-caso')) && !ant.open && !ant.classList.contains('tarjeta') };
       });
       // Se baja lo que pide la franja para pegarse arriba más un poco: el visor sigue debajo de ella (al final del área de
       // trabajo el visor sube con la página, como todo lo fijo)
@@ -10385,7 +10391,7 @@ async function escritorioA(navegador) {
       const sinPlegable = await pg.locator('.franja-datos').count() === 0 && await pg.locator('.ficha-persona').first().isHidden();
       const v = await axeSin(pg);
       comprueba(r.vertical && r.actual === 1 && r.anterioresEnDecision && fija.franja === 0 && fija.pegado && (fija.visor >= fija.bajo || fija.alFinal) && sinPlegable && !v.length && !errores.length,
-        t(`Revisar: pasos en barra vertical con aria-current="step", «Revisiones anteriores» en la columna de la decisión, al bajar la franja queda arriba y el visor debajo (${fija.visor} ≥ ${fija.bajo}), sin «Datos de la persona», axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
+        t(`Revisar: pasos en barra vertical con aria-current="step", «Revisiones anteriores» cerrado en la columna de la persona, al bajar la franja queda arriba y el visor debajo (${fija.visor} ≥ ${fija.bajo}), sin «Datos de la persona», axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
       await c.close();
     }
 
