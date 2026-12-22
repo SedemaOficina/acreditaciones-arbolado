@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.146 | 22/12/26, 9:36 a.m. | Une #115: módulo de grupos rediseñado (bloque 195) |
 | 0.145 | 22/12/26, 6:58 a.m. | Une #112: «Corregir un dato», adscripción y estudios (bloque 192) |
 | 0.144 | 22/12/26, 6:20 a.m. | Une #114: «Revisiones anteriores» en la columna de la persona (bloque 194) |
 | 0.143 | 22/12/26, 5:44 a.m. | Merge pull request #113 from SedemaOficina/factura-xml-en-documentos |
