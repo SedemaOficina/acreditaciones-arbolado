@@ -297,7 +297,7 @@
       const examenHoy = hoy === x.ultimo;
       const destino = soloLectura ? null : examenHoy ? enlace(`aplicar.html?folio=${encodeURIComponent(g.folio)}`, 'Aplicar el examen', 'primario') : enlace(`asistencia.html?folio=${encodeURIComponent(g.folio)}`, 'Ver la asistencia', 'primario');
       if (sigue.pendientes) dice(`Falta el resultado de ${plural(sigue.pendientes, 'persona', 'personas')}`, 'Cuando estén todos, el grupo se cierra solo.', destino);
-      else dice(examenHoy ? 'Hoy es el examen' : `${nombreInstr.charAt(0).toLocaleUpperCase('es-MX')}${nombreInstr.slice(1)} pasa lista cada día`, 'El grupo se cierra solo cuando todas las personas tienen resultado.', destino);
+      else dice(examenHoy ? 'Hoy es el examen' : `${nombreInstr.charAt(0).toLocaleUpperCase('es-MX')}${nombreInstr.slice(1)} pasa lista cada día`, '', destino);
     }
 
     /* Otras acciones: a la vista, junto a «Lo que sigue» (Liber, 22/12/2026) */

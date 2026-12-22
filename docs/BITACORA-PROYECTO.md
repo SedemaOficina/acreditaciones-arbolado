@@ -3695,7 +3695,8 @@ al final; la barra de lugares llevaba dos verdes que no se distinguían, y «Agr
 - `app/grupos.js`: la barra distingue con gris y dorado, y con su cuadrito junto a cada cifra, a las que ya están y a las que se
   agregan; en «Agregar personas» y «Cambiar la semana» el botón va al pie de la misma caja.
 - Los textos de los pasos caben en dos renglones y «Lo que sigue» lleva menos hueco: a 1366 × 768 el botón de confirmar queda a la
-  vista sin bajar, y en teléfono la ficha no se alarga.
+  vista sin bajar. En teléfono la ficha no se alarga: las acciones van de dos en dos cuando caben, «Lo que sigue» ya no repite que el
+  grupo se cierra solo (lo dice el paso) y los cuatro días de «Asistencia por día» caben en un renglón con cualquier tipografía.
 - Pruebas: grupos, semana, trámite, coherencia, ajustes, configuración, foco, encimados, escritorio y volumen.
 - `revisar-acomodos.mjs`: «columna-angosta» sumaba los renglones de cada paso (nombre, fecha y qué pasa) como un solo párrafo. Ahora
   mide el renglón más largo, con el mismo límite (90 letras en menos de 220 px); con un renglón largo de prueba sigue avisando.
