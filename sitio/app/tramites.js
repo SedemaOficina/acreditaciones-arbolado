@@ -314,7 +314,7 @@
     if (citaNueva) {
       // Sin pago, el aviso ya trae sus pasos; no se repiten abajo
       if (s.cita_motivo === 'sin_pago') sigue = '';
-      else sigue = { pasos: ['Lleva los originales de tus documentos, sin copias.', 'Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', `Acude a tu cita nueva ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
+      else sigue = { pasos: ['Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita nueva ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
       cambio.push(s.cita_motivo === 'reprogramada'
         // La Secretaría la cambió antes de su día, a petición de la persona (auditoría C8, D2): no cuenta como inasistencia
         ? FormKit.aviso(el('div', { class: 'aviso', 'data-cita-reprogramada': '' }), { tono: 'neutro', titulo: `La Secretaría cambió tu cita del ${fechaCorta(s.cita_anterior)}`, texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, s.reprogramada_motivo ? `Motivo: ${APD.paraTi(s.reprogramada_motivo)}` : null].filter(Boolean) })

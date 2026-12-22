@@ -3683,3 +3683,16 @@ Petición de Liber: que «Ver los grupos que ya terminaron» fuera una página a
 - Pruebas: `SOLO=terminados` nueva; grupos, menú, directivo, volumen (40 terminados, en dos páginas), política de seguridad,
   revelado y acomodos, al día con la página.
 - Reglas, base, correos y lineamientos, sin cambios.
+
+## 2026-12-22 · Bloque 202 · «Mis trámites», en el orden en que se usa
+
+Petición de Liber: revisar qué secciones aparecen en «Mis trámites» y en qué orden, y que la ayuda se vea al abrir. Se revisaron
+17 situaciones del trámite en teléfono y computadora; vio capturas de antes y después y eligió todo el orden propuesto.
+
+- `tramites.html`: el letrero de ayuda, bajo el título. En teléfono baja la cita unos 200 px: es el costo de verla primero.
+- `app/tramites.js`: folio bajo el nombre del curso; plazo para corregir (con fecha larga) y «Dónde recogerla», en recuadro
+  arriba; pagar, paso 1 de la cita; el motivo de un cierre y el botón, junto a los pasos; la reposición en marcha, antes de los
+  datos de la acreditación. Las secciones vacías no salen y las acreditaciones sustituidas se pliegan (módulo «acordeón»).
+- «Consulta de trámites» usa las mismas tarjetas: cambia su orden, no se pliega nada.
+- Pruebas: `SOLO=orden` nueva (todas las personas, a 390 y 1280 px); ayuda, plazo para corregir y esperas de carga, al día.
+- Reglas, base, correos, tablero y lineamientos, sin cambios.
