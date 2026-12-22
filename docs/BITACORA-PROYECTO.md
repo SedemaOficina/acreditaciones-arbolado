@@ -3707,4 +3707,6 @@ Petición de Liber: revisar qué secciones aparecen en «Mis trámites» y en qu
   datos de la acreditación. Las secciones vacías no salen y las acreditaciones sustituidas se pliegan (módulo «acordeón»).
 - «Consulta de trámites» usa las mismas tarjetas: cambia su orden, no se pliega nada.
 - Pruebas: `SOLO=orden` nueva (todas las personas, a 390 y 1280 px); ayuda, plazo para corregir y esperas de carga, al día.
+  La que pide el curso en la primera pantalla del teléfono (C2-02) se mide sin las franjas de la versión de prueba: con ellas,
+  el lugar del curso queda unos 95 px abajo.
 - Reglas, base, correos, tablero y lineamientos, sin cambios.

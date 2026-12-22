@@ -6200,7 +6200,8 @@ async function tareasPersonal(navegador) {
   }
 
   // C2-02: «Mis trámites» con grupo confirmado, en 390 × 844: cuándo, a qué hora y dónde, arriba en un recuadro como el de
-  // la cita, con la fecha larga, y en la primera pantalla
+  // la cita, con la fecha larga, y en la primera pantalla. Desde el 22/12/2026 va debajo del letrero de ayuda (Liber): se
+  // mide sin las franjas de la versión de prueba (lo que hay sobre la cabecera), que no existirán en el SIA
   {
     const ins = datos.inscripcion.find((i) => i.activa && ['confirmado', 'en_curso'].includes((datos.grupo.find((g) => g.id === i.grupo_id) || {}).estado)
       && (datos.solicitud.find((s) => s.id === i.solicitud_id) || {}).estado === 'inscrita');
@@ -6215,10 +6216,11 @@ async function tareasPersonal(navegador) {
       const lugar = dt(/Lugar del curso/);
       const sigue = caja.closest('.ficha').querySelector('.ficha-sigue');
       return { valor: inicio ? inicio.nextElementSibling.textContent.trim() : '', lugarY: lugar ? lugar.getBoundingClientRect().bottom + scrollY : 1e9,
+        franjas: document.querySelector('.cabecera').getBoundingClientRect().top + scrollY,
         antes: Boolean(sigue) && Boolean(caja.compareDocumentPosition(sigue) & Node.DOCUMENT_POSITION_FOLLOWING), ventana: innerHeight };
     });
-    comprueba(/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d{1,2} de [a-z]+ de \d{4}( a las \d{1,2}:\d{2})?$/.test(r.valor) && r.lugarY < r.ventana && r.antes && !errores.length,
-      t(`C2-02: con grupo, «${r.valor}» y el lugar en un recuadro antes de «Qué sigue», en la primera pantalla (hasta ${Math.round(r.lugarY)} de ${r.ventana} px)`));
+    comprueba(/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d{1,2} de [a-z]+ de \d{4}( a las \d{1,2}:\d{2})?$/.test(r.valor) && r.lugarY - r.franjas < r.ventana && r.antes && !errores.length,
+      t(`C2-02: con grupo, «${r.valor}» y el lugar en un recuadro antes de «Qué sigue», en la primera pantalla sin las franjas de prueba (hasta ${Math.round(r.lugarY - r.franjas)} de ${r.ventana} px)`));
     await c.close();
   }
 
