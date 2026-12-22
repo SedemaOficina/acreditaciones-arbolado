@@ -1,6 +1,6 @@
 {
   "formulario": "grupo-crear.html",
-  "generado": "2026-10-25T19:31:06.747Z",
+  "generado": "2026-12-22T15:57:51.596Z",
   "campos": {
     "curso": {
       "etiqueta": "Curso",
@@ -26,6 +26,18 @@
       "uso": "Fijar el primer día del curso (apd.grupo.fecha_inicio).",
       "atributos": {
         "maxlength": "14"
+      },
+      "autocomplete": "off"
+    },
+    "motivo": {
+      "etiqueta": "Motivo del cambio",
+      "tipo": "textarea",
+      "requerido": false,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Registrar por qué Capacitación cambió la semana del grupo (bitácora: cambio_programacion).",
+      "atributos": {
+        "maxlength": "300"
       },
       "autocomplete": "off"
     },

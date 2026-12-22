@@ -109,6 +109,15 @@
             </ul>
           </div>
         </details>
+        <!-- Capacitación mueve la semana de un grupo por confirmar (decisión de Liber del 22/12/2026): quién puede darlo esa
+             semana y el motivo, que la base exige (ajuste_sin_motivo). Quien arma los grupos no los ve. -->
+        <p class="bajada" data-libres hidden></p>
+        <div class="campo" data-campo="motivo" data-formato="texto" data-uso="Registrar por qué Capacitación cambió la semana del grupo (bitácora: cambio_programacion)." hidden>
+          <label class="etiqueta" for="motivo-semana">Motivo del cambio</label>
+          <p class="ayuda" id="ay-motivo-semana">En una frase. Ejemplo: El salón de cómputo está ocupado ese viernes.</p>
+          <!-- autocomplete off: lo escribe el personal; el navegador no lo sabe. -->
+          <textarea class="control" id="motivo-semana" name="motivo" rows="3" maxlength="300" autocomplete="off" aria-describedby="ay-motivo-semana"></textarea>
+        </div>
       </section>
 
       <!-- Elegir personas es una acción sobre una lista, no un dato del formulario (la base la revisa: apd.inscripcion_alta) -->

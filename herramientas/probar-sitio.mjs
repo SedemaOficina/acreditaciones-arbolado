@@ -1974,8 +1974,8 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
     // Capacitación no lo puede confirmar así
     await p2.goto(BASE + 'grupo.html?folio=APD-G-2026-005&perfil=capacitacion');
     await p2.waitForSelector('[data-situacion] .estado');
-    comprueba(/ya no se puede/.test(await p2.textContent('[data-confirmar]')) && /La elige Atención de trámites/.test(await p2.textContent('[data-confirmar]')) && await p2.locator('button:has-text("onfirmar el grupo"):visible').count() === 0,
-      t(`${fecha}: Capacitación no lo puede confirmar: la ficha dice que falta otra semana y quién la elige`));
+    comprueba(/ya no se puede/.test(await p2.textContent('[data-confirmar]')) && (await p2.textContent('[data-sigue-accion]')).trim() === 'Elegir otra semana' && await p2.locator('button:has-text("onfirmar el grupo"):visible').count() === 0,
+      t(`${fecha}: Capacitación no lo puede confirmar: la ficha dice que falta otra semana y se la deja elegir`));
     await p2.goto(BASE + 'grupos.html');
     await listoGrupos(p2);
     await Promise.all([p2.waitForURL(/grupo=APD-G-2026-005&paso=2/), p2.click('[data-grupos-mios] li[data-grupo="APD-G-2026-005"] .gr-accion a')]);
@@ -1992,6 +1992,45 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
       t(`${fecha}: guardar la semana cambia sólo la semana, no las personas`));
     await c2.close();
   }
+}
+/* Capacitación mueve la semana de un grupo por confirmar, con motivo (decisión de Liber del 22/12/2026) */
+async function semanaDeCapacitacion(navegador, ancho, alto) {
+  const c = await navegador.newContext({ viewport: { width: ancho, height: alto }, locale: 'es-MX', timezoneId: ZONA });
+  const pg = await c.newPage();
+  const errores = [];
+  pg.on('pageerror', (e) => errores.push(String(e)));
+  const t = (x) => `[semana de Capacitación ${ancho}] ${x}`;
+  await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-005&perfil=capacitacion');
+  await pg.waitForSelector('#confirmar:not([hidden])');
+  comprueba(/El examen es el .*último día del curso: para moverlo, cambie la semana/.test(await pg.textContent('[data-sigue-detalle]')) && await pg.locator('a:has-text("Cambiar la semana")').count() === 1,
+    t('la ficha dice cuándo es el examen y ofrece «Cambiar la semana» una sola vez'));
+  await Promise.all([pg.waitForURL(/grupos\.html\?grupo=APD-G-2026-005&paso=2/), pg.click('[data-sigue-accion] a')]);
+  await listoGrupos(pg);
+  comprueba((await pg.textContent('[data-titulo-vista]')) === 'Cambiar la semana' && await pg.isHidden('#paso-personas') && await pg.isHidden('#motivo-semana') && /darlo esas fechas/.test(await pg.textContent('[data-libres]')),
+    t('abre sólo la semana, dice quién puede dar el curso y todavía no pide el motivo'));
+  await pg.click('[data-armar]');
+  await pg.waitForSelector('[data-cal-estado]:not([hidden])');
+  comprueba(/Es la semana que ya tiene el grupo/.test(await pg.textContent('[data-cal-estado]')), t('guardar sin cambiarla lo dice y no guarda'));
+  await pg.click('.gr-semana[aria-pressed="false"]');
+  const nueva = await pg.getAttribute('.gr-semana[aria-pressed="true"]', 'data-lunes');
+  await pg.click('[data-armar]');
+  await pg.waitForSelector('[data-campo="motivo"] .err');
+  comprueba(await pg.isVisible('#motivo-semana') && /grupos\.html/.test(pg.url()), t('con otra semana pide el motivo y sin él no guarda'));
+  await sinDesborde(pg, t('cambiar la semana'));
+  await pg.fill('#motivo-semana', 'El salón de cómputo está ocupado ese viernes.');
+  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-005/), pg.click('[data-armar]')]);
+  await pg.waitForSelector('[data-hecho] .aviso');
+  const g = await pg.evaluate(() => APD.cargar().then((d) => d.grupo.find((x) => x.folio === 'APD-G-2026-005')));
+  comprueba(g.fecha_inicio === nueva && g.estado === 'en_integracion' && await pg.isVisible('#confirmar'), t(`guarda la semana (${nueva}) y regresa a la ficha, donde sigue confirmar`));
+  // Sin arma: ni agregar personas ni mover la semana de uno ya confirmado; el instructor, tampoco
+  await pg.goto(BASE + 'grupos.html?grupo=APD-G-2026-004&paso=3&perfil=capacitacion');
+  await listoGrupos(pg);
+  comprueba(await pg.isVisible('[data-vista-tablero]'), t('Capacitación no agrega personas por dirección directa'));
+  await pg.goto(BASE + 'grupos.html?grupo=APD-G-2026-004&paso=2&perfil=capacitacion');
+  await listoGrupos(pg);
+  comprueba(await pg.isHidden('#armar') === (await pg.evaluate(() => APD.cargar().then((d) => d.grupo.find((x) => x.folio === 'APD-G-2026-004').estado)) !== 'en_integracion'), t('sólo se mueve la semana de un grupo por confirmar'));
+  comprueba(!errores.length, t(`sin errores${errores.length ? ': ' + errores.join(' | ') : ''}`));
+  await c.close();
 }
 /* «Grupos» (rediseño del 22/12/2026): la página lista, sea el tablero, el formulario (iniciado) o el aviso de por qué no se
    puede armar */
@@ -11444,6 +11483,10 @@ try {
     await parte('grupos en escritorio', () => caminosGrupos(navegador, 1280, 900, 'escritorio'));
     await parte('programar en teléfono', () => caminosProgramar(navegador, 390, 844, 'telefono'));
     await parte('programar en escritorio', () => caminosProgramar(navegador, 1440, 900, 'escritorio'));
+  }
+  if (toca('grupos', 'semana')) {
+    await parte('semana de Capacitación en teléfono', () => semanaDeCapacitacion(navegador, 390, 844));
+    await parte('semana de Capacitación en escritorio', () => semanaDeCapacitacion(navegador, 1280, 900));
   }
   if (toca('menu')) {
     await parte('menú por perfil en teléfono', () => menuPorPerfil(navegador, 390, 844));

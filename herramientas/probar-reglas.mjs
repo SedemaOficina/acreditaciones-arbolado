@@ -749,6 +749,7 @@ const casos = [
      ${PERFIL('capacitacion')}
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
+     SELECT set_config('apd.motivo', 'Prueba', true);
      UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-12-21', hora_entrada = '09:00' WHERE id = ${GRUPO_INTEGRACION};
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${GRUPO_INTEGRACION};`],
   ['Con 5 personas y 7 días de anticipación el grupo se confirma, y recibe personas hasta el día anterior', 'ok', '2026-12-15 10:00', `
@@ -2711,6 +2712,19 @@ const casos = [
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_hora_examen' AND detalle = 'hora del examen la general → 11:30 · Motivo: Corte de luz en el salón de cómputo');
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_hora_examen' AND detalle LIKE 'hora del examen 11:30 → la general%');
      END $$;`],
+  ['Ajuste: Capacitación mueve la semana de un grupo por confirmar, con motivo, y queda en la bitácora', 'ok', '2026-12-09 10:00', `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'El salón de cómputo está ocupado ese viernes', true); ${B0}
+     UPDATE apd.grupo SET fecha_inicio = '2027-01-25' WHERE id = ${GRUPO_INTEGRACION};
+     ${MAS(1, 'cambio_programacion')}
+     DO $$ BEGIN
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_programacion' AND detalle LIKE '%→ 25/01/2027; Motivo: El salón de cómputo está ocupado ese viernes');
+     END $$;`],
+  ['Ajuste: Capacitación no mueve la semana sin motivo', { codigo: 'ajuste_sin_motivo' }, '2026-12-09 10:00', `
+     ${PERFIL('capacitacion')}
+     UPDATE apd.grupo SET fecha_inicio = '2027-01-25' WHERE id = ${GRUPO_INTEGRACION};`],
+  ['Ajuste: quien arma los grupos cambia la semana sin motivo', 'ok', '2026-12-09 10:00', `
+     ${PERFIL('revision_cotejo')}
+     UPDATE apd.grupo SET fecha_inicio = '2027-01-25' WHERE id = ${GRUPO_INTEGRACION};`],
   ['Ajuste: la hora del examen va dentro del horario del curso', { codigo: 'hora_examen_fuera_de_horario' }, null, `
      ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
      UPDATE apd.grupo SET examen_hora = '15:00' WHERE id = ${GRUPO_EN_CURSO};`],

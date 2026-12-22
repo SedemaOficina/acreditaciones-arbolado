@@ -3636,3 +3636,18 @@ faltaban para el mínimo del grupo (4 de 5: una).
   persona, y el texto lo dice.
 - Pruebas: grupos, trámite, una acción principal por pantalla y volumen.
 - Sin cambios en base, correos, lineamientos ni tablero.
+
+## 2026-12-22 · Bloque 197 · Capacitación cambia la semana de un grupo por confirmar
+
+Pregunta de Liber: ¿qué pasa si Capacitación recibe un grupo por confirmar y quiere cambiar la fecha del examen? Sólo podía
+cambiar la hora; la semana era de Atención de trámites y había que pedírselo por fuera del sistema. En la ficha de decisión
+eligió que Capacitación cambie la semana.
+
+- `grupo.html`: «Lo que sigue» dice cuándo es el examen y ofrece «Cambiar la semana». Si la semana ya no se puede, Capacitación
+  también elige otra.
+- `grupos.html`: la misma pantalla corta de la semana; para Capacitación y la administración dice quién puede dar el curso esas
+  fechas y, al elegir otra semana, pide el motivo. Capacitación sigue sin agregar personas ni armar grupos.
+- Base: `apd.grupo_cambio` exige el motivo (`ajuste_sin_motivo`) a quien asigna instructor cuando mueve la semana de un grupo
+  en integración y lo deja en la bitácora. Tres casos nuevos.
+- Pruebas: `SOLO=semana` (20), grupos, coherencia, menú, esquemas y base.
+- Lineamientos (arts. 37 y 38) y tablero, por revisar con este cambio. Correos, sin cambios.

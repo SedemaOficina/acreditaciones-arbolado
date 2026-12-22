@@ -760,6 +760,8 @@
         // en un grupo en integración (apd.grupo_cambio sólo los exige al confirmar); el curso no cambia. La persona
         // instructora no se toca aquí: la asigna el área de Instructores y Capacitación (evento «instructor», 25/10/2026).
         if (g.estado !== 'en_integracion' || !e.fecha_inicio || e.fecha_inicio > global.APD.sumaMeses(hoy, 12)) return;
+        // Capacitación o la administración la mueven con motivo (la base: ajuste_sin_motivo; decisión de Liber del 22/12/2026)
+        if (g.fecha_inicio && e.fecha_inicio !== g.fecha_inicio && global.APD.perfilesAsignan(d).includes(e.perfil) && !String(e.motivo || '').trim()) return;
         if (fechasNoValen(g, e.fecha_inicio)) return;
         ponGrupo(g, { fecha_inicio: e.fecha_inicio, hora_entrada: e.hora_entrada || null });
       } else if (e.tipo === 'iniciar') {
