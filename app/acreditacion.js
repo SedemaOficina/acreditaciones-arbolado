@@ -36,7 +36,7 @@
     const A9 = {
       con_observaciones: [`Corrige el acta de tu reposición · ${a.numero}`, ['Tu acta tiene observaciones:', el('blockquote', { class: 'correo-cita', texto: r.observacion || '' }), 'Carga el acta corregida desde «Mis trámites».']],
       acta_aceptada: [`Tu reposición sigue: paga y recoge tu credencial · ${a.numero}`, ['La Secretaría aceptó tu acta.',
-        `Paga la cuota de reposición${r.pago_monto != null ? `: ${APD.moneda(r.pago_monto)}` : ''} y recoge tu credencial en la oficina del ${APD.sede(datos).nombre}.`]],
+        `Paga la cuota de reposición${r.pago_monto != null ? `: ${APD.moneda(r.pago_monto)}` : ''} y recoge tu credencial en la oficina del ${APD.sede(datos).nombre}.`, ...APD_CORREO.dondePagar(datos)]],
       repuesta: [`Tu credencial ${a.numero} fue repuesta`, [`Recibiste tu credencial repuesta: conserva el número ${a.numero} y la vigencia hasta el ${APD.fechaLarga(a.vence_en)}.`,
         r.motivo === 'deterioro' ? 'Entregaste la credencial deteriorada: ya no tiene validez.' : 'La credencial anterior ya no tiene validez.']]
     }[hecho];
