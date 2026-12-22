@@ -8271,6 +8271,92 @@ async function corregirDato(navegador) {
   }
 }
 
+/* ── «Corregir un dato», bloque 3 (22/12/2026; P216): la adscripción y los estudios de una solicitud enviada, antes de su
+   grupo. Con grupo, las opciones se ven sin poder elegirlas; en dictaminador ya validado, un estudio que ya no cumple avisa
+   y no se guarda. SOLO=corregir-dato ── */
+async function corregirSolicitud(navegador) {
+  const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
+  const abiertas = (pid) => datos.solicitud.filter((s) => s.solicitante_id === pid && ['enviada', 'validada_en_linea', 'lista_para_curso'].includes(s.estado));
+  // Poda en espera de grupo, independiente y con secundaria; dictaminador validado con licenciatura titulada; poda con grupo
+  const espera = datos.solicitud.find((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda' && s.adscripcion === 'independiente'
+    && s.nivel_estudios === 'secundaria' && abiertas(s.solicitante_id).length === 1);
+  const dict = datos.solicitud.find((s) => s.tipo_acreditacion === 'dictaminador' && s.modalidad === 'nueva' && s.estado === 'lista_para_curso'
+    && s.estatus_estudios === 'titulado' && abiertas(s.solicitante_id).length === 1);
+  const conGrupo = datos.solicitud.find((s) => s.estado === 'inscrita' && !abiertas(s.solicitante_id).length);
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[corregir adscripción y estudios ${ancho}] ${m}`;
+    const movil = ancho < 600;
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil });
+    const page = await c.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    const abre = async (pid) => {
+      await page.goto(BASE + `ventanilla.html?persona=${pid}&corregir=1`);
+      await page.waitForSelector('[data-corregir]:not([hidden])');
+    };
+    try {
+      await abre(espera.solicitante_id);
+      comprueba(await page.isVisible('[data-opcion-solicitud="adscripcion"]') && await page.isVisible('[data-opcion-solicitud="estudios"]')
+        && new RegExp(`Hoy: Independiente · solicitud ${espera.folio}`).test(await page.textContent('[data-hoy="adscripcion"]')),
+        t('con una solicitud en espera de grupo se ofrecen la adscripción y los estudios, con lo que tiene hoy'));
+      // Adscripción: de independiente a una alcaldía, con su aviso de gobierno
+      await page.check('input[name="dato"][value="adscripcion"]', { force: true });
+      await page.check('input[name="adscripcion"][value="alcaldia"]', { force: true });
+      comprueba(await page.isVisible('#c-institucion') && /Alcaldía/.test(await page.textContent('[data-institucion-etiqueta]'))
+        && /gafete o una constancia laboral/.test(await page.textContent('[data-corregir]')), t('al elegir alcaldía pide cuál y avisa que pida su gafete'));
+      await page.fill('#c-institucion', 'Atlantida');
+      await page.check('input[name="pedida_en"][value="cita"]', { force: true });
+      await page.fill('#c-motivo', 'Trabaja en la alcaldía desde noviembre; trajo su gafete.');
+      await page.click('#corregir-dato [data-accion="enviar"]');
+      await page.waitForTimeout(400);
+      comprueba(/16 alcaldías/.test(await page.textContent('[data-corregir]')) && await page.isHidden('[data-corregido]'), t('una alcaldía que no existe no se guarda'));
+      await page.fill('#c-institucion', 'Tlalpan');
+      comprueba(/Alcaldía: Tlalpan/.test(await page.textContent('[data-asi-queda]')), t('«Así queda» muestra la adscripción nueva'));
+      await sinDesborde(page, t('formulario de adscripción'));
+      await captura(page, `corregir-adscripcion-${ancho}`);
+      await page.click('#corregir-dato [data-accion="enviar"]');
+      await page.waitForSelector('[data-corregido]:not([hidden])');
+      comprueba(/Se corrigió la adscripción/.test(await page.textContent('[data-corregido-titulo]'))
+        && new RegExp(`en tu solicitud ${espera.folio}`).test(await page.textContent('[data-corregido] [data-correo="C8"]')), t('el resultado y el correo C8 dicen la solicitud'));
+      await captura(page, `corregir-adscripcion-resultado-${ancho}`);
+      // Estudios: de secundaria a preparatoria
+      await abre(espera.solicitante_id);
+      await page.check('input[name="dato"][value="estudios"]', { force: true });
+      comprueba(await page.inputValue('#c-nivel') === 'secundaria' && await page.isHidden('[data-campo="anios_experiencia"]'), t('los estudios traen lo de hoy; en poda no pide experiencia'));
+      await page.selectOption('#c-nivel', 'preparatoria');
+      await page.check('input[name="pedida_en"][value="soporte"]', { force: true });
+      await page.fill('#c-motivo', 'Su certificado de bachillerato lo dice; eligió mal el nivel.');
+      await page.click('#corregir-dato [data-accion="enviar"]');
+      await page.waitForSelector('[data-corregido]:not([hidden])');
+      await page.click('[data-corregido-volver]');
+      await page.waitForSelector('[data-ficha]:not([hidden]) [data-datos-corregidos]');
+      const hist = await page.textContent('[data-datos-corregidos]');
+      comprueba(/Estudios y experiencia: Secundaria → Preparatoria o bachillerato/.test(hist) && /Adscripción: Independiente → Alcaldía: Tlalpan/.test(hist),
+        t('«Datos corregidos» guarda la adscripción y los estudios, antes y después'));
+      // Dictaminador ya validado: con carta de pasante pide 5 años y no se guarda
+      await abre(dict.solicitante_id);
+      await page.check('input[name="dato"][value="estudios"]', { force: true });
+      comprueba(await page.isVisible('[data-campo="estatus_estudios"]') && await page.isVisible('[data-campo="anios_experiencia"]'), t('en dictaminador nueva pide la situación y la experiencia'));
+      await page.check('input[name="estatus_estudios"][value="concluido"]', { force: true });
+      comprueba(await page.isVisible('[data-perfil-aviso]') && /otra revisión documental/.test(await page.textContent('[data-perfil-aviso]')), t('un estudio que ya no cumple avisa antes de guardar'));
+      await captura(page, `corregir-estudios-dictaminador-${ancho}`);
+      await page.check('input[name="pedida_en"][value="cita"]', { force: true });
+      await page.fill('#c-motivo', 'Dice que todavía no se titula; trae su carta de pasante.');
+      await page.click('#corregir-dato [data-accion="enviar"]');
+      await page.waitForTimeout(500);
+      comprueba(await page.isHidden('[data-corregido]'), t('en dictaminador validado, un perfil que ya no cumple no se guarda'));
+      // Con grupo: se ve por qué no se puede
+      await abre(conGrupo.solicitante_id);
+      comprueba(await page.isDisabled('input[name="dato"][value="adscripcion"]') && /ya tiene grupo/.test(await page.textContent('[data-hoy="adscripcion"]')),
+        t('con grupo, la adscripción se ve sin poder elegirla y dice por qué'));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+    } finally {
+      await c.close();
+    }
+  }
+}
+
 /* ── Excepciones del trámite (auditoría C8, decisiones D1-D4 de Liber del 20/12/2026; SOLO=excepciones) ──
    C8-A: la persona cancela en «Mis trámites» hasta antes de su cotejo documental, escribiendo CANCELAR; después ya no hay
    botón. El personal cancela en «Consulta de trámites» con causa, motivo y CANCELAR. Cada una deja el motivo, cierra la cita
@@ -11674,6 +11760,7 @@ try {
   if (toca('facturacion', 'factura-real')) await parte('la factura cargada en «Documentos»', () => facturaEnDocumentos(navegador));
   if (toca('excepciones')) await parte('excepciones del trámite (C8)', () => excepcionesC8(navegador));
   if (toca('excepciones', 'corregir-dato')) await parte('corregir un dato', () => corregirDato(navegador));
+  if (toca('excepciones', 'corregir-dato')) await parte('corregir adscripción y estudios', () => corregirSolicitud(navegador));
   if (toca('pasos')) await parte('tareas por pasos', () => pasosTareas(navegador));
   // Asistencia día por día hasta el pase de lista del último día (reporte de Liber del 24/10/2026)
   if (toca('asistencia5')) await parte('asistencia hasta el día 5', () => asistenciaDia5(navegador));

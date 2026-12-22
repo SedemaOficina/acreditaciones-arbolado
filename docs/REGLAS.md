@@ -263,6 +263,15 @@ En pantalla (bloque 180): «Corregir un dato» en la ficha de la persona de «Co
 «¿Es la persona?» del cotejo documental. La CURP nueva debe tener la forma de una CURP y no tenerla otra cuenta
 (`solicitante_curp_uk`). La persona recibe el correo C8 «Dato corregido» (sin la CURP completa).
 
+Adscripción y estudios (bloque 192, 22/12/2026; P216): datos `adscripcion` y `estudios`, de la solicitud. Ya enviada, la
+persona no los cambia (`solicitud_cerrada`); el personal los corrige en `enviada`, `validada_en_linea` y
+`lista_para_curso`. Con grupo, no (`correccion_con_grupo`: se le da de baja, se corrige y se vuelve a inscribir); cerrada,
+tampoco. Con observaciones los corrige la persona sólo si se observó su documento (`correccion_solo_observado`). Los
+estudios corregidos van completos (`correccion_estudios_incompletos`); en dictaminador ya validado, el perfil corregido
+debe seguir cumpliendo con los años declarados (`correccion_perfil_no_cumple`: necesita otra revisión). Una factura de
+gobierno que ampara a varias impide cambiar la adscripción de una (`correccion_factura_compartida`). La pantalla recuerda
+pedir el gafete o la constancia laboral si la adscripción es de gobierno (P215). Correo C8 con el folio de la solicitud.
+
 ## Sin registro asistido (decisión de Liber del 26/10/2026)
 
 Quien no sabe leer ni escribir usa el sistema igual que todos, con su propia cuenta, correo y contraseña, y puede pedir
