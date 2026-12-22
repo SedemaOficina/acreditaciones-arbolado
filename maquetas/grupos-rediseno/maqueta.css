@@ -1,0 +1,33 @@
+.gr-bloque > .titulo-bloque { border-top: 0; padding-top: 0; margin-top: 0; }
+.gr { margin-bottom: var(--e-7, 3rem); }
+.gr h2, .gr h3 { margin: 0; }
+.gr-cab { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: end; margin-bottom: 20px; }
+.gr-bloque { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 20px 24px; margin-bottom: 24px; }
+.gr-bloque > .bajada { margin: 4px 0 12px; }
+.gr-fila { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 2.4fr) minmax(0, 2.6fr) 230px; gap: 8px 20px; align-items: center; padding: 14px 0; border-top: 1px solid var(--borde); }
+.gr-fila p { margin: 0; }
+.gr-nom { font-weight: 700; }
+.gr-sub { color: var(--gris); font-size: var(--t-sm); }
+.gr-fila .btn { width: 100%; justify-content: center; }
+.gr-quien { color: var(--gris); font-size: var(--t-sm); text-align: right; }
+.gr-toca { border-left: 5px solid var(--guinda); }
+.gr-num { font: 700 1.5rem/1.1 var(--fuente-titulo); margin-right: 6px; }
+.gr-barra { position: relative; height: 10px; border-radius: 5px; background: #ddd; margin: 10px 0 6px; max-width: 520px; }
+.gr-barra span { position: absolute; inset: 0 auto 0 0; background: #1f7a4d; border-radius: 5px; }
+.gr-barra i { position: absolute; top: -4px; bottom: -4px; width: 3px; background: #222; }
+.gr-semanas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+.gr-sem { border: 1px solid #8a8d8f; border-radius: 8px; padding: 12px 14px; }
+.gr-sem[data-si] { border: 2px solid var(--azul, #1d4f91); background: #eef4fb; }
+.gr-tabla { width: 100%; border-collapse: collapse; }
+.gr-tabla th { text-align: left; font-size: var(--t-sm); color: var(--gris); padding: 8px; border-bottom: 2px solid var(--borde); }
+.gr-tabla td { padding: 10px 8px; border-bottom: 1px solid var(--borde); }
+.gr-pie { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
+.gr-pasos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; list-style: none; padding: 0; margin: 20px 0; }
+.gr-pasos li { border-top: 5px solid #cfd2d4; padding-top: 8px; font-size: var(--t-sm); color: var(--gris); }
+.gr-pasos b { display: block; font-size: 1rem; color: #333; }
+.gr-pasos [data-e="ya"] { border-color: #1f7a4d; }
+.gr-pasos [data-e="aqui"] { border-color: var(--guinda); }
+.gr-pasos [data-e="aqui"] b { color: var(--guinda); }
+.gr-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin: 0; }
+.gr-campos dt { color: var(--gris); font-size: var(--t-sm); } .gr-campos dd { margin: 0; font-weight: 600; }
+@media (max-width: 760px) { .gr-fila { grid-template-columns: 1fr; } .gr-quien { text-align: left; } .gr-pasos { grid-template-columns: 1fr; } .gr-bloque { padding: 16px; } .gr-pie .btn { width: 100%; justify-content: center; } }
