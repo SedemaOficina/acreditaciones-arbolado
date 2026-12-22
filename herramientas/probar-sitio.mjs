@@ -11099,7 +11099,7 @@ async function dondePagar(navegador) {
   const rep = datos.reposicion.find((r) => r.estado === 'acta_aceptada');
   const duena = datos.acreditacion.find((a) => a.id === rep.acreditacion_id).solicitante_id;
   const valores = ['pago_instrucciones', 'pago_beneficiario', 'pago_banco', 'pago_cuenta', 'pago_clabe', 'pago_sucursal_plaza', 'pago_rfc'].map(v);
-  const completo = (x) => valores.every((y) => y && x.includes(y)) && /un solo pago/.test(x) && /IVA incluido/.test(x) && !/Pendiente: banco/.test(x);
+  const completo = (x) => valores.every((y) => y && x.includes(y)) && /un solo pago/.test(x) && /IVA incluido/.test(x) && /No se aceptan cheques/.test(x) && !/Pendiente: banco/.test(x);
   for (const [ancho, alto] of [[320, 700], [390, 844], [1280, 900]]) {
     for (const [que, id, url, donde] of [['cita', cita.id, 'tramites.html', '[data-solicitudes]'], ['reposición', duena, 'tramites.html', '.ficha-reposicion'],
       ['documento de la cita', cita.id, `documento.html?doc=cita&folio=${sol.folio}`, '.doc-hoja']]) {

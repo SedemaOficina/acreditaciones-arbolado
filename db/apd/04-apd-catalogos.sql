@@ -16,7 +16,7 @@ INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
    'Tamaño máximo de cada documento cargado: 5 MB (corrección de Liber al mapa, R12, 2026-10-14).'),
   ('tamano_maximo_material_bytes', '31457280',
    'Tamaño máximo de cada PDF de material de estudio: 30 MB (el manual de poda publicado pesa 11.7 MB; decisión 2026-10-18).'),
-  ('pago_instrucciones', 'Haz un solo pago por el monto total, con el IVA incluido: en ventanilla del banco, con el número de cuenta, o por transferencia (SPEI), con la CLABE.',
+  ('pago_instrucciones', 'Haz un solo pago por el monto total, con el IVA incluido: en ventanilla del banco, con el número de cuenta, o por transferencia (SPEI), con la CLABE. No se aceptan cheques.',
    'Cómo pagar los derechos; se muestra a la persona con su cita y su referencia, junto a los datos bancarios (decisión 2026-10-14). Un solo pago: el importe y el IVA ya no se depositan por separado (Liber, 21/12/2026).'),
   ('pago_beneficiario', 'G.D.F. Secretaría del Medio Ambiente',
    'A nombre de quién está la cuenta donde se paga, como lo registra el banco (hoja «Datos para depositar» que entregó Liber el 21/12/2026, P18).'),

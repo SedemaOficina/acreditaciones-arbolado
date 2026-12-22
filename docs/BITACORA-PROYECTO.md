@@ -3558,6 +3558,6 @@ Liber entregó la hoja «Datos para depositar» y aclaró que ya no se divide el
   los correos S5 y A9 (`APD_CORREO.dondePagar`).
 - Comprobado: la CLABE cuadra con su dígito verificador y contiene la cuenta. El monto, el concepto y la referencia siguen
   por confirmar (P16, P17, P19) y los montos siguen siendo ficticios. El RFC de la cuenta no se usa como RFC emisor (P219).
-- No se puso, por falta de confirmación: mandar el comprobante al correo de la hoja y «no se aceptan cheques».
+- Ficha de Liber del mismo día: se agrega «No se aceptan cheques»; no se pide mandar el comprobante al correo de la hoja.
 - Pruebas: `SOLO=pago` nueva (44 comprobaciones); «Configuración» pasa de 43 a 49 valores que cambia la administración;
   `probar-base` completa en verde.
