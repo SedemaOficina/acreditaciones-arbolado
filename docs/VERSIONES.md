@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.143 | 22/12/26, 5:44 a.m. | Merge pull request #113 from SedemaOficina/factura-xml-en-documentos |
 | 0.142 | 21/12/26, 6:55 p.m. | Merge pull request #110 from SedemaOficina/datos-bancarios |
 | 0.141 | 21/12/26, 12:40 p.m. | Merge pull request #103 from SedemaOficina/respuestas-tablero-pantallas |
 | 0.140 | 21/12/26, 11:42 a.m. | Merge pull request #106 from SedemaOficina/confirmaciones-al-dia |

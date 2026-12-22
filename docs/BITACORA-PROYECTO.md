@@ -3561,3 +3561,16 @@ Liber entregó la hoja «Datos para depositar» y aclaró que ya no se divide el
 - Ficha de Liber del mismo día: se agrega «No se aceptan cheques»; no se pide mandar el comprobante al correo de la hoja.
 - Pruebas: `SOLO=pago` nueva (44 comprobaciones); «Configuración» pasa de 43 a 49 valores que cambia la administración;
   `probar-base` completa en verde.
+
+## 2026-12-22 · Bloque 193 · El XML de la factura, para descargar en «Documentos»
+
+Liber, 22/12/2026: «sí, agrega el XML». El correo F1 dice que la factura está «en PDF y XML» en «Documentos», pero sólo se
+ofrecía el PDF; el XML es el comprobante fiscal que pide la contabilidad de una empresa.
+
+- `factura.js`: al registrar la factura, el XML que cargó Facturación se guarda tal cual con el registro (en la base ya
+  es `apd.factura.xml`); antes sólo se leía.
+- `archivos-prueba.js`: la factura de la prueba lleva ese `xml`, como la fila de `apd.factura`.
+- `documentos.js`: junto a «Descargar la factura (PDF)», «Descargar el XML», que baja el archivo tal cual con el nombre
+  `FACTURA_<NOMBRE>.xml`. Las facturas de los ficticios no traen el XML: no se ofrece.
+- Pruebas: `SOLO=factura-real` comprueba que la descarga es el mismo XML que se cargó y que sin XML no aparece el botón.
+- Sin cambios de base, reglas, correos (F1 ya lo decía) ni lineamientos.

@@ -524,6 +524,13 @@
         $('[data-acciones]').replaceChildren(
           el('a', { class: 'btn btn-primario', href, download: APD.nombreDeArchivo('FACTURA', c.persona || {}, 'factura.pdf'), 'data-descargar-factura': '' }, [APD.icono('descarga'), document.createTextNode('Descargar la factura (PDF)')]));
       }
+      /* El XML de la factura (el comprobante fiscal, el que pide la contabilidad de una empresa; Liber, 22/12/2026): tal
+         como lo cargó Facturación (apd.factura.xml). Las facturas de los ficticios no lo traen. */
+      if (d.clave === 'factura' && c.fac && c.fac.xml) {
+        const xmlHref = URL.createObjectURL(new Blob([c.fac.xml], { type: 'application/xml' }));
+        $('[data-acciones]').append(el('a', { class: 'btn btn-secundario', href: xmlHref, download: APD.nombreDeArchivo('FACTURA', c.persona || {}, 'factura.pdf').replace(/\.pdf$/, '.xml'), 'data-descargar-xml': '' },
+          [APD.icono('descarga'), document.createTextNode('Descargar el XML')]));
+      }
       $('[data-documento]').replaceChildren(doc);
       $('[data-documento]').hidden = false;
       $('[data-acciones]').hidden = false;
