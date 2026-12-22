@@ -719,6 +719,15 @@
     const direccion = limpia(valor('sede_direccion'));
     return { nombre: valor('sede'), direccion, referenciasPendientes: /\[pendiente/i.test(valor('sede_direccion')), mapa };
   }
+  /* Dónde y cómo se paga (P18; hoja «Datos para depositar» que entregó Liber el 21/12/2026): las instrucciones y los datos de
+     la cuenta, de los parámetros pago_*. La misma cuenta para el curso y para la reposición de la credencial. Lo vacío o
+     «[pendiente]» no sale. */
+  function pago(datos) {
+    const v = (c) => limpia(parametroTexto(datos, c) || '');
+    return { instrucciones: v('pago_instrucciones'), cuenta: [
+      ['Beneficiario', v('pago_beneficiario')], ['Banco', v('pago_banco')], ['Número de cuenta', v('pago_cuenta')],
+      ['CLABE', v('pago_clabe')], ['Sucursal y plaza', v('pago_sucursal_plaza')], ['RFC', v('pago_rfc')]].filter((p) => p[1]) };
+  }
   function curso(datos, tipo, modalidad) { return datos.curso.find((c) => c.tipo_acreditacion === tipo && c.modalidad === modalidad); }
   /* El curso de un grupo con lo que el grupo guardó al crearse (configuración, 13/12/2026; apd.grupo): cupos, duración,
      asistencia mínima y calificación mínima. Si la Secretaría cambia después el curso, el grupo ya creado conserva las suyas
@@ -1253,7 +1262,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, activa, limpia, opciones,
+    solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,

@@ -169,7 +169,7 @@
   /* 4 · Cita de cotejo con los datos de pago */
   function cita(datos, c) {
     const importe = c.s.pago_monto != null ? c.s.pago_monto : c.curso && c.curso.pago_monto;
-    const instrucciones = APD.limpia(APD.parametroTexto(datos, 'pago_instrucciones') || '');
+    const pago = APD.pago(datos);
     return hoja(datos, { titulo: 'CITA DE COTEJO DOCUMENTAL', subtitulo: 'Y DATOS PARA EL PAGO', folioDoc: c.s.folio, asunto: 'Cita para el cotejo documental y verificación del pago.',
       cuerpo: [
         datosPersona(datos, c),
@@ -181,7 +181,8 @@
           ['Concepto', c.curso && c.curso.pago_concepto],
           ['Monto', importe != null ? APD.moneda(importe) : 'Sin monto'],
           ['Referencia', c.s.pago_referencia]
-        ]), instrucciones ? parrafo(instrucciones) : el('p', {}, [pendiente('Pendiente: banco, cuenta y forma de pago')]),
+        ]), pago.instrucciones ? parrafo(pago.instrucciones) : null,
+        pago.cuenta.length ? APD.datosLista(pago.cuenta) : el('p', {}, [pendiente('Pendiente: banco y cuenta')]),
         parrafo('Paga antes de tu cita. En la cita la Secretaría verifica tu pago; después Facturación emite tu factura y te avisamos por correo.')]),
         seccion('Lleva a tu cita', el('ol', { class: 'doc-pasos' }, [
           el('li', { texto: 'Tu identificación oficial vigente.' }),

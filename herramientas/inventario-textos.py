@@ -102,7 +102,7 @@ dinamicos = [
     ('Mis trámites', 'Mis solicitudes · datos para tu pago', 'Nota en amarillo', 'Mientras no se confirme el monto', 'Por confirmar: lo fija la Gaceta Oficial.', D('tramites.js')),
     ('Mis trámites', 'Mis solicitudes · datos para tu pago', 'Nota en amarillo', 'Mientras no se defina la referencia', 'Por confirmar: formato de la referencia de pago.', D('tramites.js')),
     ('Mis trámites', 'Mis solicitudes · datos para tu pago', 'Valor', 'Si no hay monto capturado', 'Sin monto', D('tramites.js')),
-    ('Mis trámites', 'Mis solicitudes · datos para tu pago', 'Aviso pendiente', 'Mientras no se definan banco y forma de pago', 'Pendiente: banco, cuenta y forma de pago.', D('tramites.js')),
+    ('Mis trámites', 'Mis solicitudes · datos para tu pago', 'Aviso pendiente', 'Mientras no se definan banco y forma de pago', 'Pendiente: banco y cuenta.', D('tramites.js')),
     ('Mis trámites', 'Mis solicitudes · datos para tu pago', 'Texto', 'Solicitud con cita', 'Paga antes de tu cita y lleva el comprobante impreso. En la cita la Secretaría verifica tu pago y emite tu factura.', D('tramites.js')),
     ('Mis trámites', 'Mis solicitudes · datos para tu pago', 'Texto', 'Solicitud con cita', 'Lleva también tu identificación oficial: con ella se confirma que la fotografía de tu cuenta es tuya. Si no se ve bien, ahí te toman otra.', D('tramites.js')),
     ('Mis trámites', 'Mis solicitudes · curso', 'Etiqueta de dato', 'Inscrita con fecha de inicio', 'Preséntate el', D('tramites.js')),

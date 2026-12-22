@@ -95,8 +95,13 @@
 
   /* Una lista con viñetas dentro del correo (documentos observados, qué llevar) */
   const vinetas = (items) => el('ul', { class: 'correo-lista' }, items.filter(Boolean).map((t) => el('li', { texto: t })));
+  /* Cómo y dónde pagar, en los correos que piden un pago (S5 y A9): los mismos datos que «Mis trámites» (APD.pago) */
+  const dondePagar = (datos) => {
+    const pago = global.APD.pago(datos);
+    return [pago.instrucciones, pago.cuenta.length ? vinetas(pago.cuenta.map(([etq, valor]) => `${etq}: ${valor}.`)) : 'Banco y cuenta: por confirmar.'].filter(Boolean);
+  };
   /* La persona destinataria a partir de un registro de solicitante */
   const de = (p) => (p ? { nombre: global.APD.nombreCompleto(p), correo: p.correo } : null);
 
-  global.APD_CORREO = { muestra, vinetas, de, NOMBRES };
+  global.APD_CORREO = { muestra, vinetas, dondePagar, de, NOMBRES };
 }(window));
