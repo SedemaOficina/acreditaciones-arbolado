@@ -4251,10 +4251,12 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
   // persona, con la sesión de quien está en cada paso (tercer elemento)
   const enPaso = (e) => datos.acreditacion.find((a) => a.id === datos.reposicion.find((r) => r.estado === e).acreditacion_id);
   const canc = datos.acreditacion.find((a) => a.cancelada_en);
-  pantallas.push(['acreditaciones.html'], ['acreditacion.html?numero=PD-2026-K100&perfil=administracion'], ['acreditacion.html?numero=PD-2026-K100&perfil=administracion', 'diálogo de cancelación'],
+  pantallas.push(['acreditaciones.html'], ['credenciales.html'], ['reposiciones.html'], [`acreditacion.html?numero=${enPaso('solicitada').numero}`],
+    [`atender-reposicion.html?numero=${enPaso('con_observaciones').numero}`], [`atender-reposicion.html?numero=${enPaso('solicitada').numero}&perfil=directivo`],
+    ['acreditacion.html?numero=PD-2026-K100&perfil=administracion'], ['acreditacion.html?numero=PD-2026-K100&perfil=administracion', 'diálogo de cancelación'],
     ['acreditacion.html?numero=PD-2026-K100&perfil=administracion', 'cancelación con errores'], [`acreditacion.html?numero=${canc.numero}`],
-    [`acreditacion.html?numero=${enPaso('solicitada').numero}`], [`acreditacion.html?numero=${enPaso('solicitada').numero}`, 'acta con errores'],
-    [`acreditacion.html?numero=${enPaso('acta_aceptada').numero}`], [`acreditacion.html?numero=${enPaso('acta_aceptada').numero}`, 'entrega con errores'],
+    [`atender-reposicion.html?numero=${enPaso('solicitada').numero}`], [`atender-reposicion.html?numero=${enPaso('solicitada').numero}`, 'acta con errores'],
+    [`atender-reposicion.html?numero=${enPaso('acta_aceptada').numero}`], [`atender-reposicion.html?numero=${enPaso('acta_aceptada').numero}`, 'entrega con errores'],
     ['verificar.html', 'cancelada'],
     ['tramites.html', null, canc.solicitante_id], ['tramites.html', null, enPaso('con_observaciones').solicitante_id], ['tramites.html', null, enPaso('acta_aceptada').solicitante_id],
     [`reposicion.html?numero=${enPaso('repuesta').numero}`, null, enPaso('repuesta').solicitante_id], [`reposicion.html?numero=${enPaso('repuesta').numero}`, 'con errores', enPaso('repuesta').solicitante_id],
@@ -4351,8 +4353,9 @@ async function politicaContenido(navegador) {
   // asistido (25/10/2026); 26 sin él (decisión del 26/10/2026): se quita asistido.html y queda ventanilla.html («Consultar
   // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber); 25 con «Configuración» (configuracion.html, 13/12/2026)
   // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026); 29 con «Facturación» y «Cargar la factura»
-  // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026); 32 con «Ayuda» (ayuda.html, 16/12/2026); 33 con «Grupos terminados» (grupos-terminados.html, 22/12/2026)
-  comprueba(paginas.length === 33 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026); 32 con «Ayuda» (ayuda.html, 16/12/2026); 33 con «Grupos terminados» (grupos-terminados.html, 22/12/2026);
+  // 36 con «Credenciales por entregar», «Reposiciones por atender» y «Atender la reposición» (22/12/2026)
+  comprueba(paginas.length === 36 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Sin excepción desde el 21/12/2026: «Mis trámites» ya no lleva el mapa de Google dentro de la página (sólo el enlace a
      Google Maps junto al lugar), así que ninguna página permite marcos (frame-src) */
   const csp = [...politicas][0] || '';
@@ -5783,7 +5786,7 @@ async function encimados(navegador) {
   const pausa = datos.cita.find((x) => x.resultado === 'en_pausa' && x.programada_en.startsWith(datos.fecha_corte));
   const sPausa = datos.solicitud.find((x) => x.id === pausa.solicitud_id);
   const paginas = ['revision.html', 'revisar.html?folio=APD-S-2026-00062', 'citas.html', `cotejo.html?folio=${sPausa.folio}`, 'grupos.html',
-    'material-personal.html', 'acreditaciones.html', 'aplicar.html', 'ventanilla.html'];
+    'material-personal.html', 'acreditaciones.html', 'credenciales.html', 'reposiciones.html', 'aplicar.html', 'ventanilla.html'];
   // Textos partidos letra por letra dentro de <main>: cuántos renglones ocupa cada texto visible contra cuántas letras tiene
   const letraPorLetra = (pg) => pg.evaluate(() => {
     const malos = [];
@@ -7451,13 +7454,16 @@ async function reposicionCredencial(navegador) {
     await esc.setViewportSize({ width: 1280, height: 900 });
     const errEsc = [];
     esc.on('pageerror', (e) => errEsc.push(String(e)));
-    await esc.goto(BASE + 'acreditaciones.html');
+    await esc.goto(BASE + 'reposiciones.html');
     await esc.waitForSelector(`[data-filas-reposiciones] tr[data-numero="${repuesta.numero}"]`);
     comprueba(/Acta por revisar/.test(await esc.textContent(`[data-filas-reposiciones] tr[data-numero="${repuesta.numero}"]`)), t('escritorio: «Reposiciones por atender» la lista con el acta por revisar'));
     await esc.click(`[data-filas-reposiciones] tr[data-numero="${repuesta.numero}"] a`);
     await esc.waitForSelector('#acta:not([hidden])');
     comprueba(/blob:/.test(await esc.getAttribute('[data-ver-acta]', 'href') || '') || await esc.waitForFunction(() => /^blob:/.test(document.querySelector('[data-ver-acta]').href)).then(() => true, () => false),
       t('escritorio: «Ver el acta» abre la que cargó la persona en este navegador'));
+    await esc.waitForSelector('.visor[open]');
+    comprueba(/^Paso 1 de 2 · Acta$/.test((await esc.textContent('.pasos-actual')).trim()) && await esc.isHidden('#entrega'),
+      t('escritorio: el acta se ve al lado, en el visor, y los pasos dicen «Paso 1 de 2 · Acta»'));
     await esc.click('#acta [data-accion="enviar"]');
     await esc.waitForSelector('#acta [aria-invalid="true"]');
     await marcar(esc, '#acta input[name="decision"][value="con_observaciones"]');
@@ -7465,6 +7471,7 @@ async function reposicionCredencial(navegador) {
     await esc.click('#acta [data-accion="enviar"]');
     await esc.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
     comprueba(/Observaciones del acta registradas/.test(await esc.textContent('[data-hecho]:not(.pasos-btn)')), t('escritorio: sin decidir no se registra; con observaciones, sí'));
+    comprueba(await esc.locator('#acta').count() === 0 && /Esperando el acta corregida/.test(await esc.textContent('[data-parte="acta"]')), t('escritorio: con observaciones ya no se decide; dice que espera el acta corregida'));
 
     // La persona corrige el acta
     await page.goto(BASE + 'tramites.html');
@@ -7481,13 +7488,13 @@ async function reposicionCredencial(navegador) {
     comprueba(/Recibimos tu acta corregida/.test(await page.textContent('[data-hecho]:not(.pasos-btn)')), t('teléfono: «Recibimos tu acta corregida»'));
 
     // El personal la acepta: se fija la cuota vigente
-    await esc.goto(BASE + `acreditacion.html?numero=${repuesta.numero}`);
+    await esc.goto(BASE + `atender-reposicion.html?numero=${repuesta.numero}`);
     await esc.waitForSelector('#acta:not([hidden])');
     await marcar(esc, '#acta input[name="decision"][value="acta_aceptada"]');
     await esc.click('#acta [data-accion="enviar"]');
     await esc.waitForFunction(() => /Acta aceptada/.test((document.querySelector('[data-hecho]:not(.pasos-btn):not([hidden])') || {}).textContent || ''));
     await esc.waitForSelector('#entrega:not([hidden])');
-    comprueba(/Acta aceptada/.test(await esc.textContent('[data-hecho]:not(.pasos-btn)')) && /Cuota de reposición indicada\s*\$88\.00/.test(await esc.textContent('[data-reposicion-datos]')), t('escritorio: acta aceptada con la cuota de $88.00'));
+    comprueba(/Acta aceptada/.test(await esc.textContent('[data-hecho]:not(.pasos-btn)')) && /Cuota de reposición indicada\s*\$88\.00/.test(await esc.textContent('[data-parte]:not([hidden]) [data-reposicion-datos]')), t('escritorio: acta aceptada con la cuota de $88.00'));
     await page.goto(BASE + 'tramites.html');
     await page.waitForSelector('[data-acreditaciones] .ficha');
     comprueba(/Reposición: recoge tu credencial/.test(await fichaDe(page, repuesta.numero).textContent()) && /\$88\.00/.test(await fichaDe(page, repuesta.numero).textContent()), t('teléfono: la persona ve cuánto pagar y dónde recoger su credencial'));
@@ -7513,7 +7520,7 @@ async function reposicionCredencial(navegador) {
     comprueba(!(await esc.locator('#entrega [data-factura-aviso]').count()) && (await esc.textContent('#entrega [data-factura-leida]')).includes(rfcP), t('escritorio: con la factura buena se ve lo leído del XML, sin aviso'));
     await esc.click('#entrega [data-accion="enviar"]');
     // La página se vuelve a abrir con su aviso: se espera el de la entrega (el de «Acta aceptada» ya estaba a la vista)
-    await esc.waitForFunction(() => /Credencial repuesta/.test((document.querySelector('[data-hecho]:not(.pasos-btn):not([hidden])') || {}).textContent || '') && document.querySelector('[data-reposicion-datos] dl'));
+    await esc.waitForFunction(() => /Credencial repuesta/.test((document.querySelector('[data-hecho]:not(.pasos-btn):not([hidden])') || {}).textContent || '') && document.querySelector('[data-parte]:not([hidden]) [data-reposicion-datos] dl'));
     const ficha = await esc.textContent('main');
     comprueba(/Credencial repuesta/.test(await esc.textContent('[data-hecho]:not(.pasos-btn)')) && /Credencial repuesta el\s*09\/12\/2026/.test(ficha) && /0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D/.test(ficha)
       && ficha.includes(`Número de acreditación${antes.numero}`) && ficha.includes(`Emitida el${dma(antes.emitida_en)}`) && ficha.includes(`Vence el${dma(antes.vence_en)}`) && !errEsc.length,
@@ -7547,9 +7554,9 @@ async function reposicionCredencial(navegador) {
     comprueba(/Reposición: recoge tu credencial/.test(f) && /por deterioro/.test(f) && /credencial deteriorada/.test(f), t('teléfono: «Mis trámites» la muestra lista para pagar y recoger'));
     const esc = await tel.c.newPage();
     await esc.setViewportSize({ width: 1280, height: 900 });
-    await esc.goto(BASE + `acreditacion.html?numero=${repuesta.numero}`);
+    await esc.goto(BASE + `atender-reposicion.html?numero=${repuesta.numero}`);
     await esc.waitForSelector('#entrega:not([hidden])');
-    comprueba(await esc.isHidden('#acta') && await esc.locator('[data-ver-acta]').count() === 0 && /Deterioro/.test(await esc.textContent('[data-reposicion-datos]'))
+    comprueba(await esc.isHidden('#acta') && await esc.locator('[data-ver-acta]').count() === 0 && /Deterioro/.test(await esc.textContent('[data-parte]:not([hidden]) [data-reposicion-datos]'))
       && await esc.isVisible('#entrega [data-campo="devuelta"]'), t('escritorio: sin acta que revisar; la entrega pide recibir la deteriorada'));
     const rfcP = `${p.curp.slice(0, 10)}AB1`;
     await cargaFactura(esc, { folio: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c5f', rfc: rfcP, nombre: APD_NOMBRE(p).toUpperCase(), total: 88 });
@@ -7559,8 +7566,8 @@ async function reposicionCredencial(navegador) {
     comprueba(await esc.isVisible('#entrega'), t('escritorio: sin marcar que recibió la deteriorada no se entrega'));
     await marcar(esc, '#entrega input[name="devuelta"]');
     await esc.click('#entrega [data-accion="enviar"]');
-    await esc.waitForFunction(() => /Credencial repuesta/.test((document.querySelector('[data-hecho]:not(.pasos-btn):not([hidden])') || {}).textContent || '') && document.querySelector('[data-reposicion-datos] dl'));
-    comprueba(/Recibida al entregar la nueva/.test(await esc.textContent('[data-reposicion-datos]')), t('escritorio: repuesta, con la deteriorada recibida'));
+    await esc.waitForFunction(() => /Credencial repuesta/.test((document.querySelector('[data-hecho]:not(.pasos-btn):not([hidden])') || {}).textContent || '') && document.querySelector('[data-parte]:not([hidden]) [data-reposicion-datos] dl'));
+    comprueba(/Recibida al entregar la nueva/.test(await esc.textContent('[data-parte]:not([hidden]) [data-reposicion-datos]')), t('escritorio: repuesta, con la deteriorada recibida'));
     comprueba(!tel.errores.length, t(`deterioro sin errores en la consola${tel.errores.length ? ': ' + tel.errores.join(' | ') : ''}`));
     await tel.c.close();
   });
@@ -7578,7 +7585,7 @@ async function reposicionCredencial(navegador) {
     await page.click('#dlg-cancelar [data-accion="enviar"]');
     await page.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
     comprueba(/Reposición cancelada/.test(await page.textContent('[data-reposicion-situacion]')) && await page.isHidden('#entrega'), t('la reposición queda cancelada y ya no se entrega'));
-    await page.goto(BASE + 'acreditaciones.html');
+    await page.goto(BASE + 'reposiciones.html');
     await page.waitForSelector('[data-cuenta-reposiciones]');
     await page.waitForFunction(() => !/Cargando/.test(document.querySelector('[data-cuenta-reposiciones]').textContent));
     comprueba(await page.locator(`[data-filas-reposiciones] tr[data-numero="${a.numero}"]`).count() === 0 && !errores.length, t('ya no está en «Reposiciones por atender»'));
@@ -8710,14 +8717,27 @@ async function bloque6(navegador, ancho, alto) {
     await pg.waitForFunction(() => /en el padrón/.test(document.querySelector('[data-cuenta]').textContent));
     comprueba(await pg.inputValue('#buscar') === '', t('C4-02: si se llega de otra pantalla, empieza sin búsqueda'));
 
-    // B5-01: sin datos, un solo mensaje y ningún «No hay reposiciones» ni «Cargando»
+    // Filtros de la consulta (22/12/2026): por acreditación y situación, dichos en la cuenta, y siguen al recargar
+    await pg.selectOption('#f_situacion', 'vencida');
+    await pg.selectOption('#f_tipo', { index: 1 });
+    await pg.waitForFunction(() => /coincid/.test(document.querySelector('[data-cuenta]').textContent));
+    const conFiltro = await pg.$$eval('[data-filas] tr:not([hidden])', (l) => l.map((x) => x.textContent));
+    await pg.reload();
+    await pg.waitForFunction(() => /coincid/.test(document.querySelector('[data-cuenta]').textContent));
+    comprueba(conFiltro.length > 0 && conFiltro.every((x) => /Vencida/.test(x) && /Poda y derribo/.test(x)) && await pg.inputValue('#f_situacion') === 'vencida'
+      && await pg.locator('[data-filas] tr:not([hidden])').count() === conFiltro.length, t(`la consulta filtra por acreditación y situación (${conFiltro.length}) y al recargar siguen los filtros`));
+    await pg.evaluate(() => sessionStorage.clear());
+
+    // B5-01: sin datos, un solo mensaje en cada una de las tres listas y ningún «No hay…» ni «Cargando»
     for (const modo of ['caido', 'vacio']) {
       await pg.route('**/datos/ficticios.json*', (r) => (modo === 'caido' ? r.abort() : r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })));
-      await pg.goto(BASE + 'acreditaciones.html');
+      for (const [url, que] of [['acreditaciones.html', 'las acreditaciones'], ['reposiciones.html', 'las reposiciones'], ['credenciales.html', 'las credenciales por entregar']]) {
+      await pg.goto(BASE + url);
       await pg.waitForFunction(() => /No se pudieron cargar/.test(document.querySelector('main').innerText), null, { timeout: 8000 }).catch(() => {});
       const vis = await pg.evaluate(() => document.querySelector('main').innerText);
-      comprueba(/No se pudieron cargar las reposiciones ni las acreditaciones/.test(vis) && !/No hay reposiciones|Cargando|Ninguna acreditación coincide/.test(vis),
-        t(`B5-01: con los datos ${modo === 'caido' ? 'caídos' : 'vacíos'}, «Acreditaciones» da un solo mensaje`));
+      comprueba(vis.includes(`No se pudieron cargar ${que}`) && !/No hay |Cargando|coincide/.test(vis),
+        t(`B5-01: con los datos ${modo === 'caido' ? 'caídos' : 'vacíos'}, ${url} da un solo mensaje`));
+      }
       await pg.unroute('**/datos/ficticios.json*');
     }
     comprueba(errores.length === 0, t(`sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
@@ -9056,11 +9076,11 @@ async function perfilDirectivo(navegador) {
       const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [(a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim(), a.getAttribute('aria-current')]));
       // En teléfono las secciones están tras el botón «Menú» (menú lateral, 14/12/2026)
       if (ancho < 1024) await page.click('.menu-abrir');
-      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consulta de trámites', null], ['Grupos', null], ['Grupos terminados', null], ['Acreditaciones', 'page'], ['Configuración', null], ['Ayuda', null]])
+      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consulta de trámites', null], ['Grupos', null], ['Grupos terminados', null], ['Consulta de acreditaciones', 'page'], ['Configuración', null], ['Ayuda', null]])
         && /Rosa Ejemplo Directiva/.test(await texto26(page, '[data-sesion-personal]')) && /Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]'))
         && await page.isVisible('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]') && await page.isVisible('[data-sesion-personal] a[href="grupos.html?perfil=directivo"]'),
-        t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consulta de trámites», «Grupos», «Configuración» (consulta), «Ayuda» y «Cerrar sesión», a la vista`));
-      comprueba(await page.isHidden('[data-reposiciones]') && await page.isVisible('[data-acreditaciones-tabla]'), t(`${donde}: ve la lista de acreditaciones y no la cola de reposiciones`));
+        t(`${donde}: su inicio es «Consulta de acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Consulta de acreditaciones», «Consulta de trámites», «Grupos», «Configuración» (consulta), «Ayuda» y «Cerrar sesión», a la vista`));
+      comprueba(await page.locator('[data-sesion-personal] a[href^="reposiciones"], [data-sesion-personal] a[href^="credenciales"]').count() === 0 && await page.isVisible('[data-acreditaciones-tabla]'), t(`${donde}: ve la lista de acreditaciones y no la cola de reposiciones`));
       await revisaAxe(page, `${donde}, «Acreditaciones»`);
       await sinDesborde(page, t(`${donde}, «Acreditaciones»`));
       // Abre la ficha desde la lista y cancela
@@ -9087,7 +9107,11 @@ async function perfilDirectivo(navegador) {
       if (aRepos) {
         await page.goto(BASE + `acreditacion.html?numero=${aRepos.numero}&perfil=directivo`);
         await page.waitForSelector('[data-reposicion]:not([hidden])');
-        comprueba(await page.isHidden('#acta') && await page.isHidden('#entrega'), t(`${donde}: con una reposición por revisar (${aRepos.numero}), la ve pero no revisa el acta ni entrega`));
+        comprueba(await page.locator('a[href^="atender-reposicion"], #acta, #entrega').count() === 0, t(`${donde}: con una reposición por revisar (${aRepos.numero}), la ve pero no revisa el acta ni entrega`));
+        // Ni por la dirección directa
+        await page.goto(BASE + `atender-reposicion.html?numero=${aRepos.numero}&perfil=directivo`);
+        await page.waitForSelector('[data-mensaje-acciones]:not([hidden])');
+        comprueba(await page.locator('form:visible').count() === 0, t(`${donde}: en «Atender la reposición» el directivo no tiene formularios`));
       }
       // «Consulta de trámites» con su perfil (respuesta de Liber del 26/10/2026)
       await page.goto(BASE + 'ventanilla.html?perfil=directivo');
@@ -9928,6 +9952,8 @@ async function escritorioComun(navegador) {
     ['ficha del grupo en curso', `grupo.html?folio=${enCurso}`, '[data-filas] tr', false],
     ['grupos (capacitación)', 'grupos.html?perfil=capacitacion', '[data-sesion-personal] a', false],
     ['acreditaciones', 'acreditaciones.html', '[data-sesion-personal] a', false],
+    ['credenciales por entregar', 'credenciales.html', '[data-filas-por-entregar] tr', false],
+    ['reposiciones por atender', 'reposiciones.html', '[data-filas-reposiciones] tr', false],
     ['material del personal', 'material-personal.html', '[data-sesion-personal] a', false],
     ['configuración', 'configuracion.html', '[data-sesion-personal] a', false],
     ['catálogos', 'catalogos.html', '[data-sesion-personal] a', false],
@@ -10091,7 +10117,7 @@ async function escritorioA(navegador) {
       const { c, pg, errores } = await nuevo(ancho, alto);
       const malas = [];
       for (const url of ['revision.html', 'revisar.html?folio=' + poda.folio, 'citas.html', 'cotejo.html?folio=' + conCita.folio, 'grupos.html', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`,
-        'asistencia.html', 'aplicar.html', 'grupos.html?perfil=capacitacion', 'grupos-terminados.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'facturacion.html',
+        'asistencia.html', 'aplicar.html', 'grupos.html?perfil=capacitacion', 'grupos-terminados.html', 'credenciales.html', 'reposiciones.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'facturacion.html',
         // El menú más largo: el de administración (revisión del menú, 14/12/2026)
         'revision.html?perfil=administracion']) {
         await pg.goto(BASE + url);
@@ -11029,12 +11055,18 @@ async function entregaCredencial(navegador, ancho, alto) {
   if (!aprobada) return;
   const { c, page, errores } = await contexto26(navegador, ancho, alto);
   try {
-    await page.goto(BASE + 'acreditaciones.html');
+    await page.goto(BASE + 'credenciales.html');
     await page.waitForSelector('[data-filas-por-entregar] tr');
     const filas = await page.locator('[data-filas-por-entregar] tr').count();
     const cuenta = await texto26(page, '[data-cuenta-por-entregar]');
     const n = (cuenta.match(/\d+/g) || []).reduce((x, y) => x + Number(y), 0);
-    comprueba(filas > 0 && n === filas && /por emitir/.test(cuenta), t(`«Acreditaciones» lista ${filas} credenciales por entregar y la cuenta coincide («${cuenta}»)`));
+    comprueba(filas > 0 && n === filas && /por emitir/.test(cuenta), t(`«Credenciales por entregar» lista ${filas} credenciales por entregar y la cuenta coincide («${cuenta}»)`));
+    await page.fill('#buscar', aprobada.folio);
+    await page.waitForFunction(() => /Se muestran 1 de/.test(document.querySelector('[data-cuenta-por-entregar]').textContent));
+    comprueba(await page.isVisible(`[data-filas-por-entregar] tr[data-folio="${aprobada.folio}"]`), t('la búsqueda encuentra a la persona por su folio'));
+    await page.fill('#buscar', 'zzzz');
+    await page.waitForSelector('[data-tabla-vacia]:not([hidden])');
+    await page.fill('#buscar', '');
     await sinDesborde(page, t('lista por entregar'));
     await axe(page, 'lista por entregar');
 
@@ -11058,6 +11090,11 @@ async function entregaCredencial(navegador, ancho, alto) {
     await page.waitForSelector('[data-parte="comprobante"]:not([hidden])');
     comprueba(await page.locator('[data-imprimir] a[href*="doc=credencial"]').count() === 1 && await page.locator('[data-imprimir] a[href*="doc=recepcion"]').count() === 1,
       t('con la fotografía guardada aparecen «Imprimir la credencial», «Imprimir el comprobante» y la carga del comprobante firmado'));
+    comprueba(await visibles(page) === 'comprobante' && await page.isVisible('[data-foto-guardada] img'), t('sólo se ve el paso del comprobante, con la fotografía guardada'));
+    await page.click('[data-foto-guardada] button');
+    comprueba(await visibles(page) === 'foto' && await page.evaluate(() => document.activeElement.id === 't-foto'), t('«Tomar otra» regresa al paso de la fotografía, con el foco en su título'));
+    await page.click('[data-pasos] button[aria-label^="Ir al paso 3"]');
+    comprueba(await visibles(page) === 'comprobante' && await page.evaluate(() => document.activeElement.id === 't-comprobante'), t('el paso 3 de la barra regresa al comprobante'));
     await sinDesborde(page, t('comprobante'));
     await axe(page, 'comprobante');
     await page.setInputFiles('#comprobante input[type="file"]', PDF);
@@ -11073,14 +11110,14 @@ async function entregaCredencial(navegador, ancho, alto) {
     await page.goto(BASE + `documento.html?doc=credencial&numero=${numero}&perfil=revision_cotejo`);
     await page.waitForSelector('.cred-foto');
     comprueba(await page.locator('.cred-foto[src^="blob:"]').count() === 1, t('la credencial impresa lleva la fotografía tomada en la entrega'));
-    await page.goto(BASE + 'acreditaciones.html');
+    await page.goto(BASE + 'credenciales.html');
     await page.waitForSelector('[data-filas-por-entregar] tr');
     comprueba(await page.locator(`[data-filas-por-entregar] tr[data-folio="${aprobada.folio}"]`).count() === 0, t('ya entregada, sale de «Credenciales por entregar»'));
 
     // El directivo sólo consulta: sin la lista por entregar y sin formularios en la pantalla
     await page.goto(BASE + 'acreditaciones.html?perfil=directivo');
     await page.waitForSelector('[data-filas] tr');
-    comprueba(await page.locator('[data-por-entregar]:not([hidden])').count() === 0, t('el directivo no ve «Credenciales por entregar»'));
+    comprueba(await page.locator('[data-por-entregar]:not([hidden]), [data-sesion-personal] a[href^="credenciales"]').count() === 0, t('el directivo no ve «Credenciales por entregar»'));
     const otra = datos.solicitud.find((s) => s.estado === 'aprobada' && s.folio !== aprobada.folio && !datos.acreditacion.some((a) => a.solicitud_id === s.id));
     if (otra) {
       await page.goto(BASE + `entregar.html?folio=${otra.folio}&perfil=directivo`);
@@ -11237,12 +11274,12 @@ const MENU_ESPERADO = {
   // «Ayuda» al final, en todos los perfiles (bloque 1B, 16/12/2026; en columna, grupo «Sistema»)
   // Menú lateral por categorías (decisión de Liber del 14/12/2026): Trámites, Capacitación, Acreditaciones, Facturación y
   // Administración, con los nombres completos
-  revision_cotejo: ['revision.html', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Grupos terminados', 'Acreditaciones', 'Ayuda']],
+  revision_cotejo: ['revision.html', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Grupos terminados', 'Credenciales por entregar', 'Reposiciones por atender', 'Consulta de acreditaciones', 'Ayuda']],
   // Una sola entrada «Grupos» para todos los perfiles (decisión de Liber del 16/12/2026)
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Grupos terminados', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos', 'Ayuda']],
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Grupos terminados', 'Material de estudio', 'Credenciales por entregar', 'Reposiciones por atender', 'Consulta de acreditaciones', 'Facturación', 'Configuración', 'Catálogos', 'Ayuda']],
   capacitacion: ['grupos.html?perfil=capacitacion', ['Grupos', 'Grupos terminados', 'Material de estudio', 'Configuración', 'Ayuda']],
   instructor: ['asistencia.html', ['Asistencia', 'Aplicación de examen', 'Ayuda']],
-  directivo: ['acreditaciones.html?perfil=directivo', ['Consulta de trámites', 'Grupos', 'Grupos terminados', 'Acreditaciones', 'Configuración', 'Ayuda']],
+  directivo: ['acreditaciones.html?perfil=directivo', ['Consulta de trámites', 'Grupos', 'Grupos terminados', 'Consulta de acreditaciones', 'Configuración', 'Ayuda']],
   facturacion: ['facturacion.html', ['Facturación', 'Ayuda']]
 };
 /* Menú lateral del personal (decisiones de Liber del 14/12/2026; SOLO=menu): en computadora, columna a la izquierda del
@@ -11301,7 +11338,7 @@ async function sinFranjaAlRegistrar(navegador, ancho, alto) {
 async function menuSinEncimados(navegador, ancho, alto) {
   const t = (m) => `[menú sin encimados ${ancho}] ${m}`;
   const paginas = ['revision.html', 'revisar.html?folio=APD-S-2026-00062', 'revisar.html?folio=APD-S-2026-00050', 'citas.html', 'grupos.html',
-    'acreditaciones.html', 'configuracion.html?perfil=administracion', 'capacitacion.html?perfil=capacitacion'];
+    'acreditaciones.html', 'credenciales.html', 'reposiciones.html', 'entregar.html?folio=APD-S-2026-00004', 'configuracion.html?perfil=administracion', 'capacitacion.html?perfil=capacitacion'];
   const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
   const pg = await c.newPage();
   try {
@@ -11369,7 +11406,7 @@ async function menuLateral(navegador, ancho, alto) {
     comprueba(e.fuera && e.antes, t('el menú va fuera de <main> y antes (el salto «Ir al contenido» lo brinca)'));
     comprueba(JSON.stringify(e.titulos) === JSON.stringify(['Trámites', 'Capacitación', 'Acreditaciones', 'Facturación', 'Administración', 'Sistema']) && e.iconos,
       t(`administración: categorías ${e.titulos.join(', ')}, y cada sección con su icono decorativo`));
-    comprueba(Number(e.cifras.revision) > 0 && Number(e.cifras.grupos) > 0 && !('acreditaciones' in e.cifras) && !('configuracion' in e.cifras)
+    comprueba(Number(e.cifras.revision) > 0 && Number(e.cifras.grupos) > 0 && Number(e.cifras.credenciales) > 0 && Number(e.cifras.reposiciones) > 0 && !('acreditaciones' in e.cifras) && !('configuracion' in e.cifras)
       && e.urgente && /^por revisar, \d+ atrasadas?$/.test(e.lector),
       t(`globitos sólo donde hay trabajo (${JSON.stringify(e.cifras)}); el de revisión en ámbar fuerte por la atrasada y el lector oye «${e.lector}»`));
     // Bloque 2 de la barra lateral (Liber, 16/12/2026): «N atrasadas» a la vista bajo el nombre, oculto al lector (ya lo oye

@@ -3683,3 +3683,22 @@ Petición de Liber: que «Ver los grupos que ya terminaron» fuera una página a
 - Pruebas: `SOLO=terminados` nueva; grupos, menú, directivo, volumen (40 terminados, en dos páginas), política de seguridad,
   revelado y acomodos, al día con la página.
 - Reglas, base, correos y lineamientos, sin cambios.
+
+## 2026-12-22 · Bloque 200 · «Acreditaciones», en tres entradas del menú, y entregar y reponer con el diseño de cotejo
+
+Petición de Liber: «Acreditaciones» juntaba tres cosas independientes y «Entregar la credencial» se veía atrasada y encimada.
+Vio la maqueta (`maquetas/menu-acreditaciones/`) y eligió «Sí, menú y pantallas».
+
+- `credenciales.html` y `reposiciones.html`, nuevas, con la lista que estaba en `acreditaciones.html`; la de credenciales, con
+  búsqueda. `acreditaciones.html` queda como «Consulta de acreditaciones», con filtros por acreditación y situación, que se
+  conservan al recargar o volver de la ficha. La búsqueda no va en la dirección: puede llevar un nombre o una CURP.
+- Menú: tres entradas con su icono, su globito (la misma función que llena la lista) y su descripción en «Ayuda».
+- `entregar.html`: la persona y tres pasos (Identidad, Fotografía, Comprobante y entrega) en la columna, uno a la vista. Con la
+  fotografía guardada se ve en el tercero, con «Tomar otra».
+- `atender-reposicion.html`, nueva: el acta y la entrega con el XML salen de la ficha de la acreditación (`acreditacion.html`),
+  que enlaza aquí. El acta se ve al lado en computadora.
+- `personal.js`: `columnaDeTrabajo` pinta la columna de las dos pantallas; `eventosDeAcreditacion`, guardar y comprobar.
+- Causa de lo encimado: `.grupo-cabeza` no tenía margen abajo.
+- Pruebas: entrega, reposición, cancelación, directivo, menú, política de seguridad, continuidad, revelado y esquemas, al día.
+- Reglas, base, correos y lineamientos, sin cambios. El paso de la fotografía queda igual hasta tener la cámara (Liber,
+  22/12/2026).
