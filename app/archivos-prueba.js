@@ -637,13 +637,29 @@
       return c ? { ins, g, c } : null;
     };
     /* Cada evento por su cuenta (F4 A6): si uno no se puede aplicar, todo queda como estaba antes de él */
-    const LISTAS = ['grupo', 'inscripcion', 'asistencia', 'examen', 'solicitud'];
+    const LISTAS = ['grupo', 'inscripcion', 'asistencia', 'examen', 'solicitud', 'curso'];
     for (const e of eventos.slice().sort((a, b) => String(a.en).localeCompare(String(b.en)))) {
       const antes = Object.fromEntries(LISTAS.map((k) => [k, d[k].slice()]));
       try {
         aplica(e);
       } catch (error) {
         if (deshace) deshace(antes, `un evento de grupos (${e.tipo})`, error); else Object.assign(d, antes);
+      }
+    }
+    avanza();
+    /* Los grupos empiezan y se cierran solos (P124; decisión de Liber del 22/12/2026), como apd.avanzar_grupos: el confirmado
+       pasa a «en curso» el primer día de su curso; el que ya terminó se cierra cuando cada persona tiene su examen o su
+       asistencia completa por debajo del mínimo (sin derecho a examen, como apd.grupo_cambio_aplicar). */
+    function avanza() {
+      for (const g of d.grupo.slice()) {
+        if (g.estado === 'confirmado' && g.fecha_inicio <= hoy) ponGrupo(g, { estado: 'en_curso', estado_desde: `${g.fecha_inicio}T00:10:00-06:00` });
+      }
+      for (const g of d.grupo.slice()) {
+        const c = cursoDe(g);
+        if (g.estado !== 'en_curso' || !c || fechaExamen(g, c) >= hoy || global.APD.porResolver(d, g).length) continue;
+        const cierre = `${global.APD.sumaDias(fechaExamen(g, c), 1)}T00:10:00-06:00`;
+        for (const i of activas(g.id)) if (!conExamen(i.id)) ponSol(i.solicitud_id, { estado: 'sin_derecho_examen', estado_desde: cierre });
+        ponGrupo(g, { estado: 'concluido', estado_desde: cierre });
       }
     }
     function aplica(e) {
@@ -688,16 +704,30 @@
         if (e.integracion !== 'especifico' && d.grupo.some((x) => x.tipo_acreditacion === e.tipo_acreditacion && x.modalidad === e.modalidad
           && x.integracion === 'combinado' && (x.estado === 'en_integracion' || (x.estado === 'confirmado' && hoy < x.fecha_inicio))
           && activas(x.id).length < x.cupo_maximo)) return;
+        // Un grupo nace completo: con su semana y con el mínimo de personas del curso (la base: grupo_nace_completo, al cerrar
+        // la transacción; decisión de Liber del 22/12/2026). Si no, no se crea nada
+        const nuevo = { id: e.grupo_id, tipo_acreditacion: e.tipo_acreditacion, modalidad: e.modalidad };
+        if (!e.fecha_inicio || e.fecha_inicio > global.APD.sumaMeses(hoy, 12) || fechasNoValen(nuevo, e.fecha_inicio)) return;
         const g = { id: e.grupo_id, folio: e.folio, tipo_acreditacion: e.tipo_acreditacion, modalidad: e.modalidad, integracion: e.integracion,
           organizacion_id: e.integracion === 'especifico' ? e.organizacion_id : null, cupo_minimo: c.cupo_minimo, cupo_maximo: c.cupo_maximo,
           ...Object.fromEntries(global.APD.REGLAS_DEL_GRUPO.map((k) => [k, c[k]])),
-          instructor: null, sede, fecha_inicio: null, hora_entrada: null, estado: 'en_integracion', estado_desde: en, creado_en: en,
+          instructor: null, sede, fecha_inicio: e.fecha_inicio, hora_entrada: e.hora_entrada || null, estado: 'en_integracion', estado_desde: en, creado_en: en,
           motivo_cancelacion: null, de_prueba: true };
+        const antes = { inscripcion: d.inscripcion.slice(), solicitud: d.solicitud.slice() };
         d.grupo.push(g);
         inscribe(g, e.folios, en);
+        if (activas(g.id).length < g.cupo_minimo) { d.grupo = d.grupo.filter((x) => x !== g); Object.assign(d, antes); }
         return;
       }
-      let g = d.grupo.find((x) => x.id === e.grupo_id);
+      if (e.tipo === 'minimo_prueba') {
+        // Sólo en la prueba (recorrido con un curso de poca gente en espera, decisión de Liber del 13/12/2026): el mínimo del
+        // curso baja a las personas que esperan, antes de armar el grupo (desde el 22/12/2026 un grupo nace completo). La
+        // base no tiene este evento: es como «iniciar».
+        const n = Math.trunc(Number(e.cupo_minimo));
+        d.curso = d.curso.map((x) => (x.tipo_acreditacion === e.tipo_acreditacion && x.modalidad === e.modalidad && n >= 1 && n < x.cupo_minimo ? Object.assign({}, x, { cupo_minimo: n }) : x));
+        return;
+      }
+      const g = d.grupo.find((x) => x.id === e.grupo_id);
       if (!g) return;
       if (e.tipo === 'agregar') {
         inscribe(g, e.folios, en);
@@ -708,12 +738,6 @@
         baja(ins, e.motivo, en);
         // Un grupo confirmado que queda por debajo del mínimo regresa a integración, con su fecha (como la base)
         if (g.estado === 'confirmado' && activas(g.id).length < g.cupo_minimo) ponGrupo(g, { estado: 'en_integracion', estado_desde: en });
-      } else if (e.tipo === 'minimo_prueba') {
-        // Sólo en la prueba (recorrido con un curso de poca gente en espera, decisión de Liber del 13/12/2026): el mínimo
-        // de este grupo baja a las personas que ya tiene. La base no tiene este evento: es como «iniciar».
-        const n = Math.trunc(Number(e.cupo_minimo));
-        if (g.estado !== 'en_integracion' || !(n >= 1) || n > g.cupo_minimo || n < activas(g.id).length) return;
-        ponGrupo(g, { cupo_minimo: n });
       } else if (e.tipo === 'instructor') {
         // Asignar o cambiar la persona instructora (ajustes del equipo, 25/10/2026): sólo el área de Instructores y
         // Capacitación o la Dirección (la base: instructor_sin_permiso), hasta concluir el grupo, y siempre con alguien en
@@ -732,7 +756,7 @@
         if (fechasNoValen(g, e.fecha_inicio)) return;
         ponGrupo(g, { estado: 'confirmado', estado_desde: en, fecha_inicio: e.fecha_inicio, hora_entrada: e.hora_entrada, instructor: e.instructor });
       } else if (e.tipo === 'proponer') {
-        // La semana de un grupo por confirmar (paso 2 de «Grupos»; 2026-10-18): la base admite primer día y hora de entrada
+        // La semana de un grupo por confirmar («Cambiar la semana»; 2026-10-18): la base admite primer día y hora de entrada
         // en un grupo en integración (apd.grupo_cambio sólo los exige al confirmar); el curso no cambia. La persona
         // instructora no se toca aquí: la asigna el área de Instructores y Capacitación (evento «instructor», 25/10/2026).
         if (g.estado !== 'en_integracion' || !e.fecha_inicio || e.fecha_inicio > global.APD.sumaMeses(hoy, 12)) return;
@@ -743,7 +767,7 @@
         // confirmado nunca llegaría a su primer día. «Iniciar el curso hoy» (menú de pruebas, en la ficha del grupo)
         // hace lo que la base permite: mover el primer día de un grupo confirmado a hoy y pasarlo a «en curso»
         // (apd.grupo_cambio: confirmado → en_curso desde su primer día, con el cupo mínimo). En el sistema el curso
-        // empieza en la fecha confirmada; quién lo pasa a «en curso» está por decidir (P124). El primer día respeta
+        // empieza solo en la fecha confirmada (P124, decisión de Liber del 22/12/2026; avanza, abajo). El primer día respeta
         // lunes a viernes (inicioSimulado; auditoría 2026-12-12, B8-01): antes era hoy y un miércoles daba examen en domingo.
         const c = cursoDe(g);
         if (g.estado !== 'confirmado' || activas(g.id).length < g.cupo_minimo || !g.instructor || !c) return;
