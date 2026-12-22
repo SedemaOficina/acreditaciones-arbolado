@@ -1212,6 +1212,28 @@
      (parámetro perfiles_corrigen_datos) y el motivo con que queda la factura a su nombre pedida en la cita */
   const corrigeDatos = (datos, perfil) => String(parametroTexto(datos, 'perfiles_corrigen_datos') || 'revision_cotejo,administracion').split(',').map((x) => x.trim()).includes(perfil);
   const MOTIVO_FACTURA_EN_CITA = 'Trajo a su cita su constancia de situación fiscal y pidió su factura a su nombre.';
+  /* «Corregir un dato», bloque 3 (22/12/2026; P216): la adscripción y los estudios de una solicitud enviada los corrige el
+     personal antes de que tenga grupo (apd.solicitud_cambio: correccion_con_grupo). Con observaciones los corrige la persona
+     si se observó su documento. */
+  const CORRIGE_SOLICITUD = ['enviada', 'validada_en_linea', 'lista_para_curso'];
+  const CON_GRUPO = ['inscrita', 'aprobada', 'no_acreditada', 'sin_derecho_examen', 'acreditada'];
+  /* Como apd.adscripcion_texto y apd.estudios_texto: lo que se lee en «Datos corregidos» */
+  function adscripcionTexto(datos, s) {
+    if (!s || !s.adscripcion) return 'Sin adscripción';
+    if (s.adscripcion === 'independiente') return 'Independiente';
+    const nombre = nombreInstitucion(datos, s);
+    return [ADSCRIPCIONES[s.adscripcion] || s.adscripcion, nombre].filter(Boolean).join(': ');
+  }
+  const NIVEL_TEXTO = { ninguna: 'Sin estudios', preescolar: 'Preescolar', primaria: 'Primaria', secundaria: 'Secundaria',
+    preparatoria: 'Preparatoria o bachillerato', tecnica: 'Carrera técnica', licenciatura: 'Licenciatura', maestria: 'Maestría', doctorado: 'Doctorado' };
+  const ESTATUS_TEXTO = { en_curso: '(en curso)', trunco: '(trunca)', concluido: '(concluida)', titulado: '(titulada)' };
+  function estudiosTexto(s) {
+    if (!s) return '';
+    const carrera = s.carrera || s.carrera_tecnica;
+    const nivel = [NIVEL_TEXTO[s.nivel_estudios] || 'Sin nivel', carrera ? `en ${carrera}` : '', ESTATUS_TEXTO[s.estatus_estudios] || ''].filter(Boolean).join(' ');
+    const anios = s.anios_experiencia == null || s.anios_experiencia === '' ? '' : `${Number(s.anios_experiencia)} años de experiencia`;
+    return [nivel, anios].filter(Boolean).join('; ');
+  }
   /* El último día para corregir las observaciones: dias_habiles_correccion días hábiles después de recibirlas (P199) */
   const limiteCorreccion = (datos, s) => sumaHabiles(diaDe(s.estado_desde), parametro(datos, 'dias_habiles_correccion') || 20);
   /* El último día de la revisión documental: dias_habiles_revision días hábiles después del envío o del reenvío (P199) */
@@ -1267,7 +1289,7 @@
   global.APD = {
     fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
-    pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre, corrigeDatos, MOTIVO_FACTURA_EN_CITA,
+    pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre, corrigeDatos, MOTIVO_FACTURA_EN_CITA, ADSCRIPCIONES_CLAVES: Object.keys(ADSCRIPCIONES), CORRIGE_SOLICITUD, CON_GRUPO, adscripcionTexto, estudiosTexto, NIVEL_TEXTO,
     cursoLargo, MESES, ultimoDia, porResolver, nombreGrupo, grupoTitulo, semanaLarga,
     cargar, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
