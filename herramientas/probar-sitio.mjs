@@ -2002,9 +2002,9 @@ async function semanaDeCapacitacion(navegador, ancho, alto) {
   const t = (x) => `[semana de Capacitación ${ancho}] ${x}`;
   await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-005&perfil=capacitacion');
   await pg.waitForSelector('#confirmar:not([hidden])');
-  comprueba(/El examen es el .*último día del curso: para moverlo, cambie la semana/.test(await pg.textContent('[data-sigue-detalle]')) && await pg.locator('a:has-text("Cambiar la semana")').count() === 1,
+  comprueba(/El examen es el último día del curso, el viernes 25 de diciembre de 2026\. Cambiar la semana$/.test(await pg.textContent('[data-sigue-detalle]')) && await pg.locator('a:has-text("Cambiar la semana")').count() === 1,
     t('la ficha dice cuándo es el examen y ofrece «Cambiar la semana» una sola vez'));
-  await Promise.all([pg.waitForURL(/grupos\.html\?grupo=APD-G-2026-005&paso=2/), pg.click('[data-sigue-accion] a')]);
+  await Promise.all([pg.waitForURL(/grupos\.html\?grupo=APD-G-2026-005&paso=2/), pg.click('[data-sigue-detalle] a')]);
   await listoGrupos(pg);
   comprueba((await pg.textContent('[data-titulo-vista]')) === 'Cambiar la semana' && await pg.isHidden('#paso-personas') && await pg.isHidden('#motivo-semana') && /darlo esas fechas/.test(await pg.textContent('[data-libres]')),
     t('abre sólo la semana, dice quién puede dar el curso y todavía no pide el motivo'));
