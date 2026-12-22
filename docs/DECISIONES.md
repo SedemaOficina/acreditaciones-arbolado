@@ -722,6 +722,13 @@ error no tenía salida.
 | 2026-12-21 | **Sin recuadro de foco en los títulos** que reciben el foco por programa (acuse, resultado): el lector de pantalla los sigue anunciando y botones y campos conservan su marco. Rodeo en `app/apd.css` mientras el estándar no lo traiga (propuesta P239) | Liber Saltijeral (ficha del 21/12, opción recomendada) |
 | 2026-12-21 | **La cita avisa que puede pedir su factura a su nombre**: a quien pidió factura a público en general, el documento de la cita y el correo S5 le dicen que, si ahora la quiere a su nombre, lleve su constancia de situación fiscal (la opción existe en la cita desde la 0.126) | Liber Saltijeral (ficha del 21/12, opción recomendada) |
 
+## Decisiones del 2026-12-22 («Revisiones anteriores» en Revisar)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-22 | **«Revisiones anteriores» deja de estorbar la tarea:** desde 1280 px es un enlace chico, cerrado y sin tarjeta, en la columna de la persona, debajo de «Última oportunidad»; de 1024 a 1279 px, un renglón arriba de la decisión; siempre cerrado (antes, tarjeta arriba de cada paso y abierta en una reenviada, C1-04). Lo que se pidió corregir ya se ve en cada documento («Se le pidió») | Liber Saltijeral (ficha del 22/12, opción A, recomendada) |
+| 2026-12-22 | **El aviso grande de la última oportunidad, en computadora, sólo en «Resultado»**, donde se decide; en los demás pasos basta la etiqueta «Última oportunidad» junto a la persona. En teléfono sigue desde el inicio | Liber Saltijeral (ficha del 22/12, opción A) |
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para
