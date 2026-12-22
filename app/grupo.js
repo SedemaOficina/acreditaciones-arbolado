@@ -283,7 +283,9 @@
         espera ? agregar('primario') : null);
     } else if (sigue.clave === 'confirmar') {
       dice(asigna ? sigue.texto : g.instructor ? 'Falta que Capacitación lo confirme' : 'Falta que Capacitación asigne a la persona instructora y lo confirme',
-        `${antesDel(sigue.limite)}${asigna && x.ultimo ? ` El examen es el ${fechaLarga(x.ultimo)}, último día del curso: para moverlo, cambie la semana.` : ''}`, asigna && mueveSemana ? enlace(enLista(2), 'Cambiar la semana') : null);
+        `${antesDel(sigue.limite)}${asigna && x.ultimo ? ` El examen es el último día del curso, el ${fechaLarga(x.ultimo)}.` : ''}`);
+      // En el mismo renglón: con un botón aparte, «Asignar y confirmar» quedaba fuera de la vista en 1366 × 768
+      if (asigna && mueveSemana) $('[data-sigue-detalle]').append(' ', el('a', { class: 'btn-enlace', href: enLista(2), texto: 'Cambiar la semana' }));
     } else if (sigue.clave === 'espera_inicio') {
       dice(`El curso empieza solo el ${fechaLarga(g.fecha_inicio)}`, x.recibe ? `Recibe personas hasta el ${fechaLarga(APD.sumaDias(g.fecha_inicio, -1))}; ${x.lugar === 1 ? 'queda 1 lugar' : `quedan ${x.lugar} lugares`}.` : `El grupo está lleno: ${g.cupo_maximo} personas.`);
     } else if (sigue.clave === 'curso' || sigue.clave === 'resultados') {
