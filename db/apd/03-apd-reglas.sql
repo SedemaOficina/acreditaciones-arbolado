@@ -2972,6 +2972,12 @@ BEGIN
   END IF;
   -- Primer día, hora de entrada y sede: con el tope de un año, y cada cambio en la bitácora con lo que había (E2-04)
   IF NEW.fecha_inicio IS DISTINCT FROM OLD.fecha_inicio THEN
+    -- El área de Instructores y Capacitación (o la administración) mueve la semana que eligió quien armó el grupo, con motivo
+    -- (decisión de Liber del 22/12/2026): el examen es el último día del curso, así que mover su fecha es mover la semana
+    IF OLD.fecha_inicio IS NOT NULL AND OLD.estado = 'en_integracion' AND apd.asigna_instructor()
+       AND trim(coalesce(apd.contexto('motivo'), '')) = '' THEN
+      PERFORM apd.error('ajuste_sin_motivo', 'Indique el motivo del cambio de semana');
+    END IF;
     PERFORM apd.comprobar_inicio_grupo(NEW.fecha_inicio);
   END IF;
   -- Fines de semana, grupos al mismo tiempo y horario (sesión del 23/10/2026): al fijar o cambiar la fecha o la hora
@@ -2985,7 +2991,9 @@ BEGIN
         coalesce(to_char(OLD.fecha_inicio, 'DD/MM/YYYY'), 'sin fecha'), coalesce(to_char(NEW.fecha_inicio, 'DD/MM/YYYY'), 'sin fecha')) END,
       CASE WHEN NEW.hora_entrada IS DISTINCT FROM OLD.hora_entrada THEN format('hora %s → %s',
         coalesce(to_char(OLD.hora_entrada, 'HH24:MI'), 'sin hora'), coalesce(to_char(NEW.hora_entrada, 'HH24:MI'), 'sin hora')) END,
-      CASE WHEN NEW.sede IS DISTINCT FROM OLD.sede THEN format('sede %s → %s', coalesce(OLD.sede, 'sin sede'), coalesce(NEW.sede, 'sin sede')) END));
+      CASE WHEN NEW.sede IS DISTINCT FROM OLD.sede THEN format('sede %s → %s', coalesce(OLD.sede, 'sin sede'), coalesce(NEW.sede, 'sin sede')) END,
+      CASE WHEN NEW.fecha_inicio IS DISTINCT FROM OLD.fecha_inicio AND apd.asigna_instructor() AND trim(coalesce(apd.contexto('motivo'), '')) <> ''
+        THEN format('Motivo: %s', apd.contexto('motivo')) END));
   END IF;
   NEW.estado_desde := OLD.estado_desde;
   IF NEW.estado = OLD.estado THEN RETURN NEW; END IF;

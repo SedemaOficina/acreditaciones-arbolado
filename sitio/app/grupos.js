@@ -55,6 +55,8 @@
     P.pintaSesion($('[data-sesion-personal]'), 'grupos', perfil);
     const soloLectura = P.gruposSoloLectura(datos, perfil);
     const arma = P.armaGrupos(datos, perfil);
+    // Capacitación y la administración mueven la semana de un grupo por confirmar, con motivo (decisión de Liber del 22/12/2026)
+    const asigna = !soloLectura && P.asignaInstructor(datos, perfil);
     const conP = (href) => P.conPerfil(href, perfil);
     const ficha = (folio) => P.fichaGrupo(folio, perfil);
     const hoy = APD.hoy(datos);
@@ -71,11 +73,11 @@
 
     /* ----- La vista: el tablero, armar un grupo del curso que trae la dirección, o una pantalla corta de un grupo ----- */
     const aviso = $('[data-aviso-vista]');
-    const pedido = arma ? params.get('grupo') : null;
+    const pedido = arma || (asigna && params.get('paso') === '2') ? params.get('grupo') : null;
     const gPedido = pedido ? datos.grupo.find((g) => g.folio === pedido) : null;
     const xPedido = gPedido ? P.grupo(datos, gPedido) : null;
     // Se completa o se cambia de semana uno por confirmar, o se le agregan personas a uno confirmado que todavía recibe
-    const gExistente = xPedido && (gPedido.estado === 'en_integracion' || xPedido.recibe) ? gPedido : null;
+    const gExistente = xPedido && (gPedido.estado === 'en_integracion' || (arma && xPedido.recibe)) ? gPedido : null;
     const xG = gExistente ? xPedido : null;
     const confirmadoYa = Boolean(gExistente && gExistente.estado === 'confirmado');
     const excepto = gExistente ? gExistente.id : null;
@@ -90,7 +92,7 @@
       APD.pintaAviso(aviso, 'info', `No se encontró ${/^APD-G-\d{4}-\d{3}$/.test(pedido) ? `el grupo ${pedido}` : 'ese grupo'}`, 'Búsquelo en «Grupos».');
     } else if (gPedido && !gExistente) {
       // Un enlace guardado a un grupo que ya no recibe (cerrado, en curso, lleno): se dice, con su ficha (F3 B6)
-      APD.pintaAviso(aviso, 'info', `«${xPedido.calculado}» ya no recibe personas`, `Su situación es «${xPedido.situacion.texto}»${xPedido.lugar <= 0 ? ' y está lleno' : ''}.`);
+      APD.pintaAviso(aviso, 'info', `«${xPedido.calculado}» ya no ${arma ? 'recibe personas' : 'cambia de semana'}`, `Su situación es «${xPedido.situacion.texto}»${arma && xPedido.lugar <= 0 ? ' y está lleno' : ''}.`);
       $('.aviso-texto', aviso).append(el('p', {}, [el('a', { href: ficha(gPedido.folio), texto: 'Ver la ficha del grupo' })]));
     } else if (pedidoTramite && !sTramite) {
       APD.pintaAviso(aviso, 'info', `No se encontró ${/^APD-S-\d{4}-\d{5}$/.test(pedidoTramite) ? `el trámite ${pedidoTramite}` : 'ese trámite'}`, 'Elija el curso en «Personas que esperan grupo».');
@@ -107,6 +109,7 @@
     const propio = info ? info.propios.find((p) => p.org === params.get('de')) || null : null;
     const vista = !clave ? 'tablero' : gExistente ? (params.get('paso') === '2' && !confirmadoYa ? 'semana' : 'personas') : 'armar';
     const corto = gExistente ? vista : null;
+    const pideMotivo = corto === 'semana' && asigna && Boolean(gExistente.fecha_inicio);
     $('[data-vista-tablero]').hidden = vista !== 'tablero';
     $('[data-vista-armar]').hidden = vista === 'tablero';
     $('[data-volver]').hidden = vista === 'tablero';
@@ -343,6 +346,9 @@
         : dur > 1 ? `${APD.semanaLarga(inicio, finDe(inicio), { mayuscula: true })}. El viernes, ${final} (${APD.lugarExamen(datos)}).`
           : `El ${fechaLarga(inicio)}, con el examen ese mismo día (${APD.lugarExamen(datos)}).`;
       fi.value = inicio ? V().dmaDeIso(inicio) : '';
+      pintaLibres();
+      // El motivo se pide cuando ya se eligió otra semana (revelado progresivo)
+      $('[data-campo="motivo"]').hidden = !(pideMotivo && inicio && inicio !== gExistente.fecha_inicio);
       // El curso de un día: el día dentro de la semana elegida (de lunes a viernes; el que no se puede dice por qué)
       const caja = $('[data-dias-curso]');
       caja.hidden = !(inicio && dur === 1);
@@ -357,6 +363,16 @@
         });
         caja.replaceChildren(el('p', { class: 'arm-dias-titulo', id: 'arm-dias-titulo', texto: '¿Qué día?' }), el('div', { class: 'arm-dias-lista', role: 'group', 'aria-labelledby': 'arm-dias-titulo' }, botones));
       }
+    }
+    /* Quién puede dar el curso esa semana: a quien asigna le sirve antes de mover el grupo */
+    function pintaLibres() {
+      const caja = $('[data-libres]');
+      caja.hidden = !(asigna && corto === 'semana' && inicio);
+      if (caja.hidden) return;
+      const libres = P.INSTRUCTORES.filter((i) => !P.ocupado(datos, i.usuario, inicio, finDe(inicio), excepto).length);
+      const asignada = gExistente.instructor;
+      caja.textContent = `${libres.length ? `${libres.length === 1 ? 'Puede' : 'Pueden'} darlo esas fechas: ${y(libres.map((i) => i.nombre))}.` : 'Ninguna persona instructora está libre esas fechas.'}${
+        asignada && !libres.some((i) => i.usuario === asignada) ? ` ${P.nombreInstructor(asignada)}, la asignada ahora, tiene otro curso.` : ''}`;
     }
     function eligeSemana(d, porPersona) {
       const r = d <= hoy ? { texto: 'ya pasó' } : razon(d);
@@ -688,6 +704,12 @@
           return true;
         }
       }
+      if (pideMotivo && inicio === gExistente.fecha_inicio) {
+        estadoCal.tabIndex = -1;
+        diga('Es la semana que ya tiene el grupo: elija otra.');
+        estadoCal.focus();
+        return true;
+      }
       if (corto === 'semana') return false;
       const n = total();
       const nuevas = elegidas().length;
@@ -699,6 +721,7 @@
       return false;
     }
     const boton = $('[data-armar]');
+    if (pideMotivo) $('[data-campo="motivo"]').setAttribute('data-requerido', '');
     FormKit.iniciar(form, {
       enviar() {
         if (impide()) return Promise.resolve({ rechazado: true });
@@ -741,7 +764,7 @@
           return ab ? `ya hay un grupo combinado de este curso con lugares, ${ab.g.folio}: agregue ahí a las personas` : null;
         },
         eventos: (d1) => {
-          if (corto === 'semana') return [{ tipo: 'proponer', grupo_id: id, fecha_inicio: inicio, hora_entrada: hora, por, perfil: 'revision_cotejo' }];
+          if (corto === 'semana') return [{ tipo: 'proponer', grupo_id: id, fecha_inicio: inicio, hora_entrada: hora, por: arma ? por : P.quienEs(perfil).usuario, perfil, motivo: pideMotivo ? $('#motivo-semana').value.trim() : null }];
           if (gExistente) return [{ tipo: 'agregar', grupo_id: id, folios, por }];
           const folio = P.siguienteFolioGrupo(d1);
           id = `prueba-grupo:${folio}:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -782,7 +805,7 @@
     // Elegir otra semana es abrir el calendario cuando ninguna de las primeras sirve
     if (!primeras.length) $('[data-otra-semana]').open = true;
     $('[data-despues]').textContent = corto === 'personas' ? (confirmadoYa ? 'El grupo ya está confirmado: las personas que agregue ven en «Mis trámites» la fecha, la hora y el lugar.' : '')
-      : `Después, Capacitación ${gExistente && gExistente.instructor ? 'lo confirma' : 'asigna a la persona instructora y lo confirma'}.`;
+      : !arma ? 'Después, confirme el grupo en su ficha.' : `Después, Capacitación ${gExistente && gExistente.instructor ? 'lo confirma' : 'asigna a la persona instructora y lo confirma'}.`;
     $('[data-despues]').hidden = !$('[data-despues]').textContent;
     pintaTodo();
     if (avisoSemana) diga(avisoSemana);
