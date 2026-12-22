@@ -882,6 +882,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-dato, .gr-quien { font-size: var(--t-md); color: var(--gris); overflow-wrap: anywhere; }
 .gr-alerta { font-weight: var(--peso-medio); color: var(--pend-txt); }
 .gr-numero { font: var(--peso-fuerte) var(--t-xl)/1.1 var(--fuente-titulo); }
+.gr-nombre a.mono { display: inline-flex; align-items: center; min-height: var(--objetivo-min); }
 .gr-propio { margin-block-start: var(--e-1); font-size: var(--t-md); }
 .gr-propio a { display: inline-flex; align-items: center; min-height: var(--objetivo-min); }
 .gr-nota { margin-block: var(--e-3) 0; }
