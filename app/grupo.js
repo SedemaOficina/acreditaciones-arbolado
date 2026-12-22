@@ -360,10 +360,6 @@
         : `Sólo las libres esas fechas.${ocupadas ? ` ${ocupadas === 1 ? 'Otra tiene' : `Otras ${ocupadas} tienen`} otro curso.` : ''}`;
       sel.closest('.select').hidden = !opciones.length;
       if (g.instructor) sel.value = g.instructor;
-      $('[data-horario]').textContent = `Horario: de ${hm(horaEntrada)} a ${hm(horaSalida)}${c.dias_duracion > 1 ? ', de lunes a viernes' : ''}.`;
-      // Lugares del curso y del examen: parámetros curso_lugar y examen_lugar (configuración, 13/12/2026)
-      $('[data-lugar]').replaceChildren(document.createTextNode('Lugar del curso: '), el('strong', { texto: APD.lugarCurso(datos) }),
-        document.createTextNode(`. Lugar del examen: ${APD.lugarExamen(datos)}.`));
       const principal = $('[data-asignar="principal"]');
       const solo = $('[data-asignar="solo"]');
       if (puedeConfirmar) {
