@@ -913,6 +913,13 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 [data-cuerpo] > .cupo { margin-block-start: 0; }
 .gr-mas { margin-block-start: var(--e-5); }
 .gr-mas .acciones-grupo { margin-block-start: 0; }
+/* En teléfono, lo que sigue sin tanto recorrido: cada paso en un renglón y los datos de dos en dos */
+@media (max-width: 759.98px) {
+  .gr-pasos { gap: 0; }
+  .gr-pasos > li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--e-3); }
+  [data-cuerpo] > .datos-rejilla > .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-4); }
+  [data-cuerpo] > .datos-rejilla > .datos > .datos-par { grid-template-columns: minmax(0, 1fr); align-content: start; }
+}
 @media (min-width: 560px) {
   .gr-fila .btn, .gr-pie .btn, .gr-sigue-accion .btn { width: auto; text-align: center; }
   .gr-semanas { grid-template-columns: repeat(auto-fit, minmax(calc(var(--e-11) * 2.4), 1fr)); }
