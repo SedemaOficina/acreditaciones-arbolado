@@ -161,7 +161,7 @@
     ['Público', [['index.html', 'Inicio'], ['verificar.html', 'Verificar una acreditación'], ['material.html', 'Material de estudio']]],
     ['Persona solicitante', [['cuenta.html', 'Crear cuenta'], ['entrar.html', 'Entrar'], ['tramites.html', 'Mis trámites'], ['datos.html', 'Mi perfil'], ['solicitud.html', 'Solicitud']]],
     // Nombres de los perfiles (decisión de Liber del 15/12/2026)
-    ['Atención de trámites', [['revision.html', 'Pendientes de revisión documental'], ['citas.html', 'Cotejo documental'], ['grupos.html', 'Grupos (armar un grupo)'],
+    ['Atención de trámites', [['revision.html', 'Pendientes de revisión documental'], ['citas.html', 'Cotejo documental'], ['grupos.html', 'Grupos (armar un grupo)'], ['grupos-terminados.html', 'Grupos terminados'],
       // Consulta general del trámite de una persona (sin registro asistido, decisión del 26/10/2026)
       ['ventanilla.html', 'Consulta de trámites']]],
     ['Instructor(a)', [['asistencia.html', 'Asistencia'], ['aplicar.html', 'Aplicación de examen']]],
@@ -177,13 +177,13 @@
     ['Salón de cómputo', [['examen.html', 'Examen en línea']]]
   ];
   const NOMBRES = Object.assign({ 'perfil-personal.html': 'Mi perfil', 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo documental', 'corregir.html': 'Cargar el documento correcto', 'grupo.html': 'Un grupo', 'acreditaciones.html': 'Acreditaciones', 'acreditacion.html': 'Una acreditación', 'factura.html': 'Cargar una factura', 'entregar.html': 'Entregar la credencial' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
-  const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'grupo.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html', 'factura.html'];
+  const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'grupos-terminados.html', 'grupo.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html', 'factura.html'];
   const LLENA = ['cuenta.html', 'solicitud.html', 'verificar.html'];           // «Llenar con datos ficticios»
   const ENVIO = ['cuenta.html', 'datos.html', 'entrar.html', 'solicitud.html']; // aceptan ?simular= (config-*.js)
   /* Mapa del trámite («Quién hace qué, fase por fase»): siempre a la mano para ubicarse (decisión 2026-10-17) */
   const MAPA = 'https://claude.ai/artifact/UzM6bcm2uZz6rKMwLTKrzc';
   const FASES = ['Cuenta y solicitud', 'Revisión en línea', 'Cotejo documental y pago', 'Bandeja y grupos', 'Curso y examen', 'Emisión y entrega', 'Vigencia y renovación'];
-  const FASE_PANTALLA = { 'index.html': 1, 'cuenta.html': 1, 'ventanilla.html': 1, 'entrar.html': 1, 'datos.html': 1, 'solicitud.html': 1, 'revision.html': 2, 'revisar.html': 2, 'citas.html': 3, 'cotejo.html': 3, 'corregir.html': 3, 'facturacion.html': 3, 'factura.html': 3, 'grupos.html': 4, 'grupo.html': 4, 'capacitacion.html': 4, 'asistencia.html': 5, 'aplicar.html': 5, 'examen.html': 5, 'material.html': 5, 'material-personal.html': 5, 'verificar.html': 7,
+  const FASE_PANTALLA = { 'index.html': 1, 'cuenta.html': 1, 'ventanilla.html': 1, 'entrar.html': 1, 'datos.html': 1, 'solicitud.html': 1, 'revision.html': 2, 'revisar.html': 2, 'citas.html': 3, 'cotejo.html': 3, 'corregir.html': 3, 'facturacion.html': 3, 'factura.html': 3, 'grupos.html': 4, 'grupos-terminados.html': 4, 'grupo.html': 4, 'capacitacion.html': 4, 'asistencia.html': 5, 'aplicar.html': 5, 'examen.html': 5, 'material.html': 5, 'material-personal.html': 5, 'verificar.html': 7,
     'acreditaciones.html': 7, 'acreditacion.html': 7, 'reposicion.html': 7, 'entregar.html': 6 };
   const FASE_ESTADO = { borrador: 1, enviada: 2, con_observaciones: 2, rechazada: 2, cancelada: 1, concluida_sin_atender: 2, validada_en_linea: 3,
     lista_para_curso: 4, inscrita: 4, aprobada: 5, no_acreditada: 5, sin_derecho_examen: 5, acreditada: 6 };
@@ -255,12 +255,12 @@
     const casoGuardado = (() => { try { return sessionStorage.getItem(CASO); } catch (e) { return null; } })();
     const elegido = casos.find((c) => c.clave === casoGuardado);
     const migrada = pagina === 'cuenta.html' ? new URLSearchParams(location.search).get('migrada') : null;
-    const actual = enPersonal ? ((['grupo.html', 'grupos.html'].includes(pagina) && new URLSearchParams(location.search).get('perfil') === 'capacitacion' ? casos.find((c) => c.clave === 'personal-capacitacion') : null)
+    const actual = enPersonal ? ((['grupo.html', 'grupos.html', 'grupos-terminados.html'].includes(pagina) && new URLSearchParams(location.search).get('perfil') === 'capacitacion' ? casos.find((c) => c.clave === 'personal-capacitacion') : null)
       || casos.find((c) => c.pantalla && c.pantalla.split('?')[0] === pagina) || casos.find((c) => c.clave === 'personal'))
       : persona ? (elegido && elegido.persona && !elegido.migrada && elegido.persona.id === persona.id ? elegido : casos.find((c) => c.persona && !c.migrada && c.persona.id === persona.id))
         : migrada ? casos.find((c) => c.migrada && c.persona && c.persona.id === migrada) || null : null;
     // Perfil «capacitación»: su inicio y la ficha de un grupo con ?perfil=capacitacion (ajustes del equipo, 25/10/2026)
-    const capacitacion = pagina === 'capacitacion.html' || (pagina === 'material-personal.html' && ['', 'capacitacion'].includes(new URLSearchParams(location.search).get('perfil') || '')) || (['grupo.html', 'grupos.html'].includes(pagina) && new URLSearchParams(location.search).get('perfil') === 'capacitacion');
+    const capacitacion = pagina === 'capacitacion.html' || (pagina === 'material-personal.html' && ['', 'capacitacion'].includes(new URLSearchParams(location.search).get('perfil') || '')) || (['grupo.html', 'grupos.html', 'grupos-terminados.html'].includes(pagina) && new URLSearchParams(location.search).get('perfil') === 'capacitacion');
     const quien = capacitacion ? `${typeof APD_PERSONAL !== 'undefined' ? APD_PERSONAL.CAPACITACION.nombre : 'Patricia Ejemplo Capacitadora'} · personal, Instructores y Capacitación (${pagina === 'material-personal.html' ? 'sube y publica el material de estudio' : 'asigna a la persona instructora y confirma el grupo'})`
       : ['aplicar.html', 'asistencia.html'].includes(pagina) ? `Laura Ejemplo Instructora · personal, instructor (${pagina === 'aplicar.html' ? 'aplica el examen' : 'captura la asistencia'})`
       : pagina === 'examen.html' ? 'persona en el salón de cómputo (entra con su código, sin cuenta)'
@@ -268,7 +268,7 @@
       : pagina === 'configuracion.html' && typeof APD_PERSONAL !== 'undefined'
         ? ((q) => `${q.nombre} · personal, ${q.perfil.toLowerCase()} (configuración del sistema)`)(APD_PERSONAL.quienEs(APD_PERSONAL.perfilDePrueba('administracion')))
       : ['facturacion.html', 'factura.html'].includes(pagina) ? `${typeof APD_PERSONAL !== 'undefined' ? APD_PERSONAL.FACTURACION.nombre : 'Sofía Ejemplo Facturadora'} · personal, Facturación (carga las facturas)`
-      : enPersonal ? `${APD_PERSONAL_NOMBRE()} · personal, ${['citas.html', 'cotejo.html'].includes(pagina) ? 'citas de cotejo documental' : ['grupos.html', 'grupo.html'].includes(pagina) ? 'grupos del curso' : pagina === 'material-personal.html' ? 'material de estudio' : pagina === 'ventanilla.html' ? 'consulta de trámites' : 'revisión documental'}`
+      : enPersonal ? `${APD_PERSONAL_NOMBRE()} · personal, ${['citas.html', 'cotejo.html'].includes(pagina) ? 'citas de cotejo documental' : ['grupos.html', 'grupos-terminados.html', 'grupo.html'].includes(pagina) ? 'grupos del curso' : pagina === 'material-personal.html' ? 'material de estudio' : pagina === 'ventanilla.html' ? 'consulta de trámites' : 'revisión documental'}`
       : persona ? `${APD.nombreCompleto(persona)} · persona solicitante${persona.de_prueba ? ' (cuenta creada en la prueba)' : ''}` : 'nadie (sin sesión)';
     const etapaActual = actual && !enPersonal ? APD_CASOS_PRUEBA.etapaDe(actual.clave) : null;
     const ahora = el('div', { class: 'menu-pruebas-ahora' }, [

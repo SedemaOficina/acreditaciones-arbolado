@@ -124,13 +124,16 @@
   APD.cargar().then((datos) => {
     // Una sola entrada «Grupos» para todos los perfiles (decisión de Liber del 16/12/2026): todos regresan a grupos.html con
     // su perfil (antes Capacitación y el directivo regresaban a capacitacion.html, «Grupos por confirmar»)
-    P.pintaSesion($('[data-sesion-personal]'), 'grupos', perfil);
+    // Un grupo concluido o cancelado vive en «Grupos terminados»: el menú y el regreso llevan ahí (Liber, 22/12/2026)
+    const g0 = datos.grupo.find((g) => g.folio === params.get('folio'));
+    const terminado = Boolean(g0) && ['concluido', 'cancelado'].includes(g0.estado);
+    P.pintaSesion($('[data-sesion-personal]'), terminado ? 'terminados' : 'grupos', perfil);
     // ¿Asigna la persona instructora y confirma grupos? (capacitación y administración, parámetro perfiles_asignan_instructor)
     const asigna = P.asignaInstructor(datos, perfil);
-    $('.btn-atras').href = P.conPerfil('grupos.html', perfil);
+    $('.btn-atras').href = P.conPerfil(terminado ? 'grupos-terminados.html' : 'grupos.html', perfil);
+    if (terminado) $('.btn-atras').lastChild.textContent = 'Grupos terminados';
     // El directivo consulta los grupos sin cambiarlos (respuesta de Liber del 26/10/2026)
     const soloLectura = P.gruposSoloLectura(datos, perfil);
-    const g0 = datos.grupo.find((g) => g.folio === params.get('folio'));
     if (!g0) {
       $('[data-bajada]').textContent = 'No se encontró el grupo. Vuelva a «Grupos».';
       // Sin grupo no van «Personas del grupo» ni la tabla vacía (coherencia de contexto, 13/12/2026)
@@ -157,7 +160,7 @@
       ['Por confirmar', enPaso === 1 && x.ultimo ? `A más tardar el ${fechaCorta(P.limiteConfirmar(datos, g))}` : ''],
       ['Confirmado', enPaso === 2 ? cierre(g.estado_desde) : ''],
       ['En curso', g.fecha_inicio ? `${enPaso >= 3 ? 'Empezó' : 'Empieza'} el ${fechaCorta(g.fecha_inicio)}` : ''],
-      ['Cerrado', enPaso === 5 ? cierre(g.estado_desde) : x.ultimo ? `Termina el ${fechaCorta(x.ultimo)}` : '']];
+      ['Concluido', enPaso === 5 ? cierre(g.estado_desde) : x.ultimo ? `Termina el ${fechaCorta(x.ultimo)}` : '']];
     const recorrido = $('[data-recorrido-grupo]');
     recorrido.hidden = enPaso === undefined;
     if (enPaso !== undefined) recorrido.replaceChildren(...pasos.map(([t, d], i) => el('li', { 'data-estado': i < enPaso ? 'hecho' : i === enPaso ? 'actual' : 'falta', ...(i === enPaso ? { 'aria-current': 'step' } : {}) },
