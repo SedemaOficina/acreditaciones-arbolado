@@ -602,7 +602,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 /* En teléfono (auditoría 2026-10-18, D18): una tarjeta corta por persona, no 8 renglones de rótulo | valor. Arriba el
    nombre; abajo los días en un renglón (fecha chica sobre su ✓ o ✗) y, en el mismo flujo, «Días» y «Examen». Sin
    centrar: el centrado es de la columna en computadora. */
-.tabla-concentrado tr { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-2) var(--e-3); }
+.tabla-concentrado tr { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-2); }
 .tabla-concentrado td { display: grid; grid-template-columns: none; justify-items: start; gap: 0; padding: 0; border-bottom: 0; text-align: start; }
 .tabla-concentrado td::before { font-size: var(--t-xs); font-weight: var(--peso-normal); }
 .tabla-concentrado td:first-child { flex-basis: 100%; font-weight: var(--peso-fuerte); }
@@ -929,7 +929,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-sigue .acciones { margin-block-start: var(--e-2); }
 [data-cuerpo] > .cupo { margin-block-start: 0; }
 .gr-otras { margin-block: 0 var(--e-5); }
-.gr-otras .btn { width: 100%; }
+/* En teléfono, de dos en dos cuando caben */
+.gr-otras { gap: var(--e-2); }
+.gr-otras .btn { flex: 1 1 auto; }
 .gr-otras[hidden] { display: none; }
 .gr-instructor { margin-block-start: var(--e-4); }
 /* En teléfono, lo que sigue sin tanto recorrido: cada paso en un renglón y los datos de dos en dos */
@@ -940,7 +942,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   [data-cuerpo] > .datos-rejilla > .datos > .datos-par { grid-template-columns: minmax(0, 1fr); align-content: start; }
 }
 @media (min-width: 560px) {
-  .gr-otras .btn { width: auto; }
+  .gr-otras .btn { flex: 0 1 auto; }
   .gr-fila .btn, .gr-pie .btn, .gr-sigue-accion .btn { width: auto; text-align: center; }
   .gr-semanas { grid-template-columns: repeat(auto-fit, minmax(calc(var(--e-11) * 2.4), 1fr)); }
 }
