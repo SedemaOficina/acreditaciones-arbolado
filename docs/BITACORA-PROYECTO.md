@@ -3651,3 +3651,6 @@ eligió que Capacitación cambie la semana.
   en integración y lo deja en la bitácora. Tres casos nuevos.
 - Pruebas: `SOLO=semana` (20), grupos, coherencia, menú, esquemas y base.
 - Lineamientos (arts. 37 y 38) y tablero, por revisar con este cambio. Correos, sin cambios.
+- Falla encontrada por la revisión automática (intermitente, también en main): con el equipo o la red lentos, `APD.cargar`
+  entregaba los datos antes de que corrieran los scripts de abajo y «Mis trámites» podía salir sin «Cancelar esta
+  solicitud». `app/apd.js` ahora espera a que la página termine de cargar; prueba nueva en `SOLO=fechas`.

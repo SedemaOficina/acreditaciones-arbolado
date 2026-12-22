@@ -4204,6 +4204,15 @@ async function fechas(navegador) {
     comprueba(errores.length === 0, t(`${zona}: «Mis trámites» y «Verificar» sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
     await c.close();
   }
+  // 9 · Con los scripts de abajo lentos, los datos esperan a que estén (22/12/2026: «Mis trámites» salía sin lo de cancelar)
+  ({ c, pg, errores } = await nuevo({ zona: ZONA }));
+  await pg.goto(BASE + 'index.html');
+  await pg.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), inscrita.solicitante_id);
+  await pg.route('**/app/excepciones.js*', async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
+  await pg.goto(BASE + 'tramites.html');
+  await pg.waitForSelector('[data-solicitudes] .ficha');
+  comprueba(await pg.locator('[data-solicitudes] .ficha-cancelar').count() > 0 && errores.length === 0, t('con un script de la página lento, «Mis trámites» sale completa, con lo de cancelar'));
+  await c.close();
   const distintas = vistas[ZONA].map((v, i) => (v === vistas.UTC[i] ? null : i)).filter((i) => i !== null);
   comprueba(distintas.length === 0, t(`UTC: «Mis trámites» de ${personas.length} personas y «Verificar» de 2 números dicen lo mismo que en la Ciudad de México${distintas.length ? ` (distintas: ${distintas.join(', ')})` : ''}`));
 }
