@@ -6654,8 +6654,8 @@ async function sistemaVisual(navegador) {
     });
     const telefono = ancho < 760;
     const corto = curso.endsWith('renovacion');
-    const linea = corto ? /^El \S+ \d+ de \S+ de \d{4}, con el examen ese mismo día, en Salón de cómputo del PILARES Vivero Nezahualcóyotl\.$/
-      : /^Del \S+ \d+ (de \S+ )?al \S+ \d+ de \S+ de \d{4}\. El viernes, repaso de conocimientos y examen final, en Salón de cómputo del PILARES Vivero Nezahualcóyotl\.$/;
+    const linea = corto ? /^El \S+ \d+ de \S+ de \d{4}, con el examen ese mismo día \(Salón de cómputo del PILARES Vivero Nezahualcóyotl\)\.$/
+      : /^Del \S+ \d+ (de \S+ )?al \S+ \d+ de \S+ de \d{4}\. El viernes, repaso de conocimientos y examen final \(Salón de cómputo del PILARES Vivero Nezahualcóyotl\)\.$/;
     comprueba((telefono ? !r.notas.length && r.fechas >= 4 : r.notas.length >= (corto ? 1 : 2) && r.notas.every((x) => x.tam >= 12 && x.cabe) && !r.fechas)
       && linea.test(r.linea) && /^Semana elegida del /.test(r.lector) && !r.chicos.length && !errores.length,
     t(`decisión del 21/10 (C6-10 c): «Grupos» (${curso}) a ${ancho} px, ${telefono ? `lista de ${r.fechas} semanas sin notas en los días` : `notas ${r.notas.map((x) => `«${x.t}» ${x.tam} px${x.cabe ? '' : ' cortada'}`).join(', ')}`} y «${r.linea}»; texto a menos de 12 px: ${r.chicos.join(', ') || 'ninguno'}`));

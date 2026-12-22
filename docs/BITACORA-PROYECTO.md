@@ -3589,3 +3589,25 @@ paso. Vio maquetas y eligió la opción A.
   columna, cerrado y sin tarjeta).
 - Sin cambios en base, correos, lineamientos ni tablero (sólo pantalla). El número 192 lo tiene otro bloque en curso.
 
+## 2026-12-22 · Bloque 195 · Rediseño del módulo de grupos
+
+Liber pidió un análisis integral de crear, aprobar, llenar y asignar personas a grupos, «porque está muy confuso, tanto en
+pantalla como en proceso». Causa de fondo: se podían crear grupos incompletos, y de ahí salían las pantallas y avisos para
+completarlos. Eligió las tres opciones recomendadas (DECISIONES, 22/12/2026).
+
+- Base: un grupo nace con su semana y con el mínimo de su curso (`grupo_sin_semana`, `grupo_incompleto`, revisado al cerrar
+  la transacción); `apd.avanzar_grupos()` inicia y cierra los grupos (P124) y `apd.grupo_por_resolver()` cuenta a quienes no
+  tienen resultado. Ficticios regenerados: ningún grupo sin semana, un solo combinado con lugares por curso y APD-G-2026-006
+  cerrado.
+- `grupos.html`: tablero con las personas que esperan por curso (con lo que se puede hacer en cada uno) y los grupos, cada uno
+  una vez, con quién sigue; lo que le toca a cada perfil, primero; los terminados, plegados. «Armar grupo» en una pantalla con
+  un botón; «Agregar personas» y «Cambiar la semana», pantallas cortas.
+- `grupo.html`: en qué va el grupo, «Lo que sigue» con su botón, los datos, las personas y «Más acciones». El horario y los
+  lugares ya no se repiten en el formulario de Capacitación.
+- Fallas corregidas: la lista ya no ofrece confirmar lo que la ficha rechaza por los 7 días; el número del menú cuenta sólo lo
+  que le toca a cada perfil; las acciones de quien arma no salen a otros perfiles; el menú de pruebas ya no necesita
+  «Iniciar el curso hoy» para grupos cuya fecha llegó.
+- El recorrido y el escenario de volumen usan las reglas nuevas; se retiran las pruebas del paso a paso y del panel.
+- Pendientes: P124 resuelto; nuevos P240 (cursos que no juntan 5) y P241 (cumple la asistencia y falta al examen). P125 sigue
+  abierto: la ficha pide otra semana si ya no quedan 7 días.
+- Correos: sin cambios (el grupo se avisa al confirmarse, como antes). Lineamientos (arts. 37 y 38) y tablero, al publicar.

@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-21",
+  "actualizado": "2026-12-22",
   "grupos": [
     {
       "id": "direccion",
@@ -404,15 +404,6 @@
       "desde": "2026-10-17",
       "titulo": "Dos revisoras pueden abrir y decidir la misma solicitud al mismo tiempo",
       "recomendacion": "Hallazgo de la auditoría de tareas (M11). Con varias personas en revisión, nada impide que dos abran la misma solicitud de la bandeja. En la etapa 3, con la API: marcar en la bandeja «La está revisando …» mientras alguien la tiene abierta y, al registrar, avisar si otra persona ya la decidió (desde la versión 0.57 la base bloquea la solicitud y rechaza la segunda revisión de la misma vuelta con apd:revision_ya_registrada; auditoría del 19/10/2026, E2-01; contrato de la API en P159). En la versión de prueba no aplica: todo ocurre en un solo navegador. Decisión de Liber (21/12/2026, tablero): acepta la recomendación; se construye en la etapa 3, con la API."
-    },
-    {
-      "id": "P124",
-      "grupo": "direccion",
-      "bloquea": "etapa 2",
-      "desde": "2026-10-17",
-      "titulo": "Quién y cuándo pasa un grupo a «en curso» y a «concluido»",
-      "recomendacion": "Hallazgo de la auditoría integral (coherencia). En el sistema, nadie pasa todavía un grupo confirmado a «en curso» el primer día ni a «concluido» después del examen; sin eso no hay captura de asistencia, examen, «sin derecho a examen» ni cierre del grupo. Sólo la versión de prueba lo simula: «Iniciar el curso hoy (simulado)» en el menú de pruebas y «Empezar el curso como si fuera ese día» en el recorrido (evento «iniciar» de archivos-prueba.js, desde el 18/10/2026; de lunes a viernes desde la auditoría del 12/12/2026). Al concluido no llega ni la prueba. Opción recomendada: que la base lo haga sola con la fecha (una tarea diaria: al llegar el primer día pasa a en curso; terminado el último día y registradas las calificaciones, a concluido), y que el instructor vea el cambio. Definir qué pasa si el grupo no se presenta o se suspende.",
-      "lineamientos": "Anteproyecto 0.5: Art. 37. Agregado en 0.3: curso suspendido se reprograma."
     },
     {
       "id": "P125",
@@ -849,6 +840,22 @@
       "desde": "2026-12-21",
       "titulo": "Proponer al Estándar de formularios quitar el recuadro de foco en los títulos que reciben el foco por programa",
       "recomendacion": "Al enviar con el teclado, el núcleo 1.9.1 (`:focus-visible`) enmarca en azul el título del acuse y del resultado, que recibe el foco con tabindex=\"-1\" para que el lector de pantalla lo anuncie. No es un control y a la vista parece un error. Liber (21/12/2026) eligió quitarlo sólo en títulos: el proyecto lo resuelve en app/apd.css (`:is(h1, h2, h3)[tabindex=\"-1\"]:focus-visible { outline: none; }`). Proponerlo para la siguiente versión del núcleo y quitar el rodeo al adoptarla."
+    },
+    {
+      "id": "P240",
+      "grupo": "direccion",
+      "bloquea": "no",
+      "desde": "2026-12-22",
+      "titulo": "Qué hacer con un curso que no junta 5 personas",
+      "recomendacion": "Desde el 22/12/2026 un grupo sólo se arma con el mínimo del curso (5). En los cursos con poca demanda (dictaminador técnico, renovación) puede haber personas que esperen meses, y en renovación su acreditación puede vencer mientras tanto. Opción recomendada: fijar un plazo máximo de espera (por ejemplo, 60 días) y, al cumplirse, que la Dirección autorice un grupo con menos personas, con su motivo; el mínimo de un curso ya se puede bajar en «Configuración». Otras: juntar en la misma semana la renovación de los dos tipos, o convocar fechas fijas al año."
+    },
+    {
+      "id": "P241",
+      "grupo": "direccion",
+      "bloquea": "no",
+      "desde": "2026-12-22",
+      "titulo": "Quien cumple la asistencia pero falta el día del examen: qué resultado tiene",
+      "recomendacion": "El grupo se cierra solo cuando cada persona tiene su resultado: el examen, o la asistencia de todos los días por debajo del mínimo. Quien sí cumple la asistencia pero no llega al examen no tiene ninguno de los dos, y su grupo queda abierto («Terminó · faltan resultados»). Opción recomendada: que al pasar lista ese día «No llegó» cuente como resultado («no presentó») y se defina si la persona presenta el examen con otro grupo sin repetir el curso o si vuelve a solicitar. Hasta decidirlo, la salida es darla de baja del grupo con su motivo."
     }
   ],
   "resueltos": [
@@ -1819,6 +1826,12 @@
       "titulo": "Banco, cuenta o CLABE y forma de pago (P18)",
       "como": "Liber entregó el 21/12/2026 la hoja «Datos para depositar» (HSBC, a nombre de G.D.F. Secretaría del Medio Ambiente), bloque 191: cuenta para ventanilla y CLABE para transferencia, con un solo pago por el monto total con el IVA incluido (la hoja todavía pedía dos depósitos; Liber: eso ya no se usa). Son parámetros de «Configuración» (pago_beneficiario, pago_banco, pago_cuenta, pago_clabe, pago_sucursal_plaza, pago_rfc y pago_instrucciones) y se ven en «Mis trámites», en el documento de la cita, en la reposición y en los correos S5 y A9. Las instrucciones dicen que no se aceptan cheques; la indicación de la hoja de mandar el comprobante a un correo no se puso, porque se presenta en la cita (Liber, ficha del 21/12/2026).",
       "fecha": "2026-12-21"
+    },
+    {
+      "id": "P124",
+      "titulo": "Quién y cuándo pasa un grupo a «en curso» y a «concluido» (P124)",
+      "como": "Decisión de Liber del 22/12/2026 (ficha, opción recomendada), bloque 195: solo, sin que nadie lo marque. Un grupo confirmado pasa a «en curso» el primer día de su curso y se cierra cuando ya pasó su último día y todas las personas tienen su resultado (calificación, o asistencia por debajo del mínimo). Lo hace una tarea diaria del sistema (apd.avanzar_grupos); la versión de prueba hace lo mismo con su fecha simulada. Si falta un resultado, el grupo dice «Terminó · faltan resultados» y se cierra al capturarlo.",
+      "fecha": "2026-12-22"
     }
   ],
   "aplicado_hasta": "2026-10-27T05:59:59.000Z"
