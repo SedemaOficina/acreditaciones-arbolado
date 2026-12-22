@@ -867,16 +867,21 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .arm-semana-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--e-11) * 3)); }
 }
 
-/* ───── «Grupos», rediseño del 22/12/2026: el tablero en renglones (.gr-fila), «Armar grupo» en una sola pantalla y el
+/* ───── «Grupos», rediseño del 22/12/2026: el tablero en dos tablas (.gr-tabla), «Armar grupo» en una sola pantalla y el
    recorrido de la ficha (.gr-pasos) ───── */
 .gr-tablero, .arm-form { display: grid; gap: var(--e-5); }
 .gr-tablero > *, .arm-form > * { min-width: 0; margin: 0; }
 .gr-tarjeta > .titulo-bloque { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; }
 .gr-tarjeta > .bajada { margin-block: var(--e-1) var(--e-3); }
 .gr-le-toca { border-inline-start: var(--b-4) solid var(--guinda); }
-.gr-lista { margin: 0; padding: 0; list-style: none; }
-.gr-fila { display: grid; gap: var(--e-2) var(--e-5); padding-block: var(--e-4); border-block-start: var(--b-1) solid var(--linea); }
-.gr-fila > * { min-width: 0; }
+.gr-tarjeta > .tabla-marco { margin-block: var(--e-3) 0; }
+/* El renglón de cada acreditación: nueva y renovación van juntas debajo */
+.gr-tabla .gr-acreditacion { margin-block: var(--e-4) var(--e-2); padding: 0; background: none; border: 0; }
+.gr-tabla .gr-acreditacion > th { display: block; background: var(--guinda-cl); color: var(--guinda); font-size: var(--t-base); border-radius: var(--r-ctrl); }
+.gr-acreditacion .gr-dato { margin-inline-start: var(--e-1); font-family: var(--fuente-cuerpo); font-weight: var(--peso-normal); }
+.gr-tabla .mono { white-space: nowrap; }
+.gr-tabla .tabla-valor { font-weight: var(--peso-normal); }
+.gr-tabla .gr-nombre > .tabla-valor { font-weight: var(--peso-fuerte); }
 .gr-fila p { margin: 0; }
 .gr-nombre { font-weight: var(--peso-fuerte); overflow-wrap: anywhere; }
 .gr-dato, .gr-quien { font-size: var(--t-md); color: var(--gris); overflow-wrap: anywhere; }
@@ -928,11 +933,16 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .gr-pasos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .gr-pasos > li { padding: var(--e-2) 0 0; border-inline-start: 0; border-block-start: var(--b-4) solid var(--linea); }
   .gr-pie { grid-template-columns: minmax(0, 1fr) auto; }
+  .gr-tabla .gr-acreditacion > th { display: table-cell; border-radius: 0; }
+  .gr-tabla .gr-fila, .gr-tabla .gr-fila:nth-child(even of :not([hidden])) { background: none; }
+  .gr-accion { text-align: end; }
 }
 @media (min-width: 1024px) {
-  .gr-fila { grid-template-columns: minmax(0, 2.4fr) minmax(0, 2.2fr) minmax(0, 2.4fr) minmax(0, 2.2fr); align-items: center; }
-  .gr-lista[data-cursos] > .gr-fila { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.2fr) minmax(0, 3.4fr) minmax(0, 2.2fr); }
-  .gr-accion { text-align: end; }
+  .gr-tabla thead th { white-space: nowrap; }
+}
+/* En teléfono, una celda sin nada que decir no deja su rótulo solo */
+@media (max-width: 759.98px) {
+  .gr-tabla td:has(> .tabla-valor:empty) { display: none; }
 }
 
 /* Mis grupos de hoy (asistencia y aplicar el examen): una tarjeta por grupo con la acción del día */
