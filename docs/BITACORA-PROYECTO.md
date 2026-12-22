@@ -3695,4 +3695,6 @@ al final; la barra de lugares llevaba dos verdes que no se distinguían, y «Agr
 - `app/grupos.js`: la barra distingue con gris y dorado, y con su cuadrito junto a cada cifra, a las que ya están y a las que se
   agregan; en «Agregar personas» y «Cambiar la semana» el botón va al pie de la misma caja.
 - Pruebas: grupos, semana, trámite, coherencia, ajustes, configuración, foco, encimados, escritorio y volumen.
+- `revisar-acomodos.mjs`: «columna-angosta» sumaba los renglones de cada paso (nombre, fecha y qué pasa) como un solo párrafo. Ahora
+  mide el renglón más largo, con el mismo límite (90 letras en menos de 220 px); con un renglón largo de prueba sigue avisando.
 - Reglas, base, correos y lineamientos, sin cambios.
