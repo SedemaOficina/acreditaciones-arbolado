@@ -833,7 +833,13 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .cupo-medidor-lleno { display: block; height: 100%; max-width: 100%; border-radius: var(--r-pill); background: var(--pend); }
 .cupo-medidor[data-tono="ok"] .cupo-medidor-lleno { background: var(--ok); }
 .cupo-medidor[data-tono="error"] .cupo-medidor-lleno { background: var(--error); }
-.cupo-medidor-previo { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--r-pill) 0 0 var(--r-pill); background: var(--texto); opacity: .55; }
+.cupo-medidor-previo { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--r-pill) 0 0 var(--r-pill); border-inline-end: var(--b-2) solid var(--blanco); background: var(--gris); }
+/* En «Agregar personas», cada parte de la barra con su color, el mismo del cuadrito junto a su cifra: gris las que ya
+   están, dorado las que se agregan (antes, dos verdes que no se distinguían; Liber, 22/12/2026) */
+.cupo-medidor-partes:not([data-tono="error"]) .cupo-medidor-lleno { background: var(--dorado); }
+.cupo-medidor-cifras dt[data-parte]::before { content: ""; display: inline-block; inline-size: var(--e-3); block-size: var(--e-3); margin-inline-end: var(--e-2); border-radius: var(--b-2); vertical-align: -.05em; background: var(--gris); }
+.cupo-medidor-cifras dt[data-parte="agregan"]::before { background: var(--dorado); }
+.cupo-medidor[data-tono="error"] dt[data-parte="agregan"]::before { background: var(--error); }
 .cupo-medidor-minimo { position: absolute; inset-block: calc(var(--e-1) * -1); width: var(--b-2); background: var(--texto); transform: translateX(-50%); }
 .cupo-medidor-linea { margin: 0; font-size: var(--t-md); font-weight: var(--peso-medio); }
 .cupo-medidor[data-tono="pend"] .cupo-medidor-linea { color: var(--pend-txt); }
@@ -900,6 +906,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-semana[aria-pressed="true"] .gr-semana-marca { display: inline-block; }
 .gr-semana-plazo { font-size: var(--t-sm); color: var(--gris); }
 .gr-pie { display: grid; gap: var(--e-3); align-items: center; }
+.gr-pie:not(.tarjeta) { margin-block-start: var(--e-4); }
 .gr-pie > p { margin: 0; }
 .gr-pie .btn { grid-column: -2; justify-self: end; }
 /* En qué va el grupo: cinco pasos; el de ahora, en guinda y con «Ahora» en texto para el lector */
@@ -917,8 +924,10 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-sigue { margin-block-end: var(--e-5); border-inline-start: var(--b-4) solid var(--guinda); }
 .gr-sigue-accion { margin-block: var(--e-3) 0; }
 [data-cuerpo] > .cupo { margin-block-start: 0; }
-.gr-mas { margin-block-start: var(--e-5); }
-.gr-mas .acciones-grupo { margin-block-start: 0; }
+.gr-otras { margin-block: 0 var(--e-5); }
+.gr-otras .btn { width: 100%; }
+.gr-otras[hidden] { display: none; }
+.gr-instructor { margin-block-start: var(--e-4); }
 /* En teléfono, lo que sigue sin tanto recorrido: cada paso en un renglón y los datos de dos en dos */
 @media (max-width: 759.98px) {
   .gr-pasos { gap: 0; }
@@ -927,6 +936,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   [data-cuerpo] > .datos-rejilla > .datos > .datos-par { grid-template-columns: minmax(0, 1fr); align-content: start; }
 }
 @media (min-width: 560px) {
+  .gr-otras .btn { width: auto; }
   .gr-fila .btn, .gr-pie .btn, .gr-sigue-accion .btn { width: auto; text-align: center; }
   .gr-semanas { grid-template-columns: repeat(auto-fit, minmax(calc(var(--e-11) * 2.4), 1fr)); }
 }

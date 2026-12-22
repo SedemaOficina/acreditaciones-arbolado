@@ -1781,6 +1781,8 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   await listoGrupos(pg);
   comprueba((await texto('[data-titulo-vista]')) === 'Agregar personas' && /APD-G-2026-004/.test(await texto('[data-bajada]')) && await pg.isHidden('#paso-semana') && await pg.isVisible('#paso-personas'),
     t('«Agregar al grupo» abre sólo las personas de ese grupo, sin volver a pedir la semana'));
+  comprueba(await pg.evaluate(() => { const b = document.querySelector('[data-armar]'); const f = (q) => getComputedStyle(document.querySelector(q)).backgroundColor;
+    return Boolean(b.closest('#paso-personas')) && f('.cupo-medidor-previo') !== f('.cupo-medidor-lleno') && document.querySelectorAll('.cupo-medidor-cifras dt[data-parte]').length === 2; }), t('el botón va al pie de la misma caja, y la barra distingue a las que ya están de las que se agregan'));
   comprueba(/Ya están en el grupo \(4\)/.test(await texto('[data-ya-estan]')) && /queda con 10 de 25/.test(await texto('[data-cupo-paso]')) && (await texto('[data-armar]')) === 'Agregar 6 personas',
     t('dice quiénes ya están, propone a todas las que caben y el botón dice cuántas'));
   comprueba(await pg.locator('[data-mas-espera]').count() === 0 && await pg.$$eval('[data-personas] .plan-persona input', (l) => l.length === 6 && l.every((k) => k.checked && k.checkVisibility())) && (await texto('[data-propuesta]')) === 'Caben las 6 personas que esperan y ya están marcadas. Quite la palomita a quien no vaya.',
@@ -1891,7 +1893,7 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   await pg.waitForSelector('[data-hecho] .aviso');
   comprueba(/Grupo armado con 6 personas/.test(await texto('[data-hecho]')) && (await pg.$$('[data-filas] tr')).length === 6 && /Por confirmar/.test(await texto('[data-situacion]')) && /del 21 al 25 de diciembre/.test(await texto('#t-grupo')),
     t('el grupo nace completo, con su semana, por confirmar, y se va a su ficha'));
-  await pg.click('[data-mas] summary');
+  comprueba(await pg.isVisible('[data-acciones] button:has-text("Cancelar el grupo")') && await pg.evaluate(() => document.querySelector('[data-acciones]').getBoundingClientRect().bottom < document.querySelector('[data-cuerpo]').getBoundingClientRect().top + 1), t('las otras acciones del grupo están a la vista, antes de sus datos'));
   await pg.click('[data-acciones] button:has-text("Cancelar el grupo")');
   const dlg = await texto('#dlg-cancelar');
   comprueba(/¿Cancelar el grupo APD-G-\d{4}-\d{3} \(Dictaminador [^)]+\)\?/.test(dlg) && /No se puede deshacer/.test(dlg) && /Volver sin cambios/.test(dlg) && /Sí, cancelar el grupo/.test(dlg)
@@ -2062,10 +2064,10 @@ const sirve = (c, d) => c.route('**/datos/ficticios.json*', (r) => r.fulfill({ b
 async function soloA(pg, folios) {
   await pg.evaluate((fs) => { for (const k of document.querySelectorAll('[data-personas] input.plan-casilla[value]')) { const quiere = fs.includes(k.value); if (k.checked !== quiere) k.click(); } }, folios);
 }
-// «Más acciones» de la ficha de un grupo va plegado
-async function abreMas(pg) {
+// Cambiar a la persona instructora va plegado, junto a los datos del grupo
+async function abreInstructor(pg) {
   await pg.waitForFunction(() => !/Cargando/.test(document.querySelector('[data-bajada]').textContent));
-  if (await pg.isVisible('[data-mas]') && !(await pg.evaluate(() => document.querySelector('[data-mas]').open))) await pg.click('[data-mas] > summary');
+  if (await pg.isVisible('[data-instructor-bloque]') && !(await pg.evaluate(() => document.querySelector('[data-instructor-bloque]').open))) await pg.click('[data-instructor-bloque] > summary');
 }
 // Fecha larga, como «Mis trámites» escribe el curso (auditoría 2026-10-20, C2-02; decisión 16 b): «lunes 26 de octubre
 // de 2026». Acepta AAAA-MM-DD o DD/MM/AAAA.
@@ -2325,7 +2327,7 @@ async function armarGrupo(navegador, ancho, alto, sufijo) {
   comprueba(/Grupo armado con 5 personas/.test(await texto('[data-hecho]')) && await pg.evaluate(() => Boolean(document.activeElement.closest('[data-hecho]'))) && /del 18 al 22 de enero de 2027/.test(await texto('#t-grupo'))
     && !/hecho=/.test(pg.url()), t('Intro arma el grupo y lleva a su ficha, con el aviso y el foco en él; recargar no lo repite'));
   const pasos = await pg.$$eval('[data-recorrido-grupo] li', (l) => l.map((x) => `${x.querySelector('.gr-paso-nombre').textContent}:${x.dataset.estado}`));
-  comprueba(pasos.join() === 'Armado:hecho,Por confirmar:actual,Confirmado:falta,En curso:falta,Concluido:falta' && await pg.locator('[data-recorrido-grupo] [aria-current="step"]').count() === 1, t(`la ficha dice en qué va, con aria-current en el actual (${pasos.join(', ')})`));
+  comprueba(pasos.join() === 'Armado:hecho,Por confirmar:actual,Confirmado:falta,En curso:falta,Concluido:falta' && (await pg.$$eval('[data-recorrido-grupo] .gr-paso-que', (l) => l.filter((x) => x.textContent.trim()).length)) === 5 && /Capacitación revisa el grupo/.test(await pg.textContent('[data-recorrido-grupo]')) && await pg.locator('[data-recorrido-grupo] [aria-current="step"]').count() === 1, t(`la ficha dice en qué va, con aria-current en el actual (${pasos.join(', ')})`));
   await revisa('ficha de quien arma');
   // «Atrás» no regresa al formulario ya guardado: va al tablero
   await pg.goBack();
@@ -8874,10 +8876,10 @@ async function ajustes25(navegador) {
     comprueba(g8 === 'confirmado instructor2.ficticio 09:00' && /Confirmado/.test(await texto(pg, '[data-situacion]')), t(`Capacitación confirma el grupo (${g8})`));
     // Cambiar la persona instructora durante el curso (APD-G-2026-003, en curso): sólo Capacitación
     await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-003&perfil=capacitacion#t-confirmar');
-    await abreMas(pg);
+    await abreInstructor(pg);
     await pg.waitForSelector('#confirmar:not([hidden])');
     comprueba(await pg.locator('[data-instructor-aparte] #confirmar').count() === 1 && (await texto(pg, '#confirmar [data-accion="enviar"]')) === 'Cambiar la persona instructora',
-      t('ficha de un grupo en curso (Capacitación): «Cambiar la persona instructora», en «Más acciones»'));
+      t('ficha de un grupo en curso (Capacitación): «Cambiar la persona instructora», plegado junto a los datos'));
     await pg.selectOption('#instructor', 'instructor2.ficticio');
     const llegaX = pg.waitForURL(/hecho=instructor_cambiado/);
     await pg.click('#confirmar [data-accion="enviar"]');
@@ -8892,7 +8894,7 @@ async function ajustes25(navegador) {
       t('ficha (quien arma los grupos): sin formulario de persona instructora ni de confirmar; dice que lo hace el área de Instructores y Capacitación'));
     await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-003');
     await pg.waitForSelector('[data-situacion] .estado');
-    await abreMas(pg);
+    await abreInstructor(pg);
     comprueba(await pg.isHidden('#confirmar'), t('ficha de un grupo en curso (quien arma los grupos): no cambia a la persona instructora'));
     // La simulación, como la base: un «confirmar» o un cambio de persona instructora sin el perfil se ignora
     const sinPerfil = await pg.evaluate(() => APD.cargar().then((d) => { const g = d.grupo.find((x) => x.folio === 'APD-G-2026-005');
@@ -10815,7 +10817,6 @@ async function configuracionBloque4(navegador) {
       const cerrados = await page.evaluate(() => !document.querySelector('#dlg-cupo').open && !document.querySelector('#dlg-hora-examen').open);
       comprueba(b0.includes('Ajustar el cupo') && b0.includes('Cambiar la hora del examen') && cerrados,
         t(`${ancho} px: Capacitación ve «Ajustar el cupo» y «Cambiar la hora del examen» en un grupo en integración; los diálogos nacen cerrados (${b0.join(', ')})`));
-      await abreMas(page);
       await page.click('[data-acciones] button:text-is("Ajustar el cupo")');
       const ops = await page.evaluate(() => [...document.querySelectorAll('#cupo-maximo option')].map((o) => o.value).filter(Boolean));
       comprueba(ops[0] === '5' && ops[ops.length - 1] === '29' && ops.length === 25, t(`${ancho} px: el cupo va de 5 (mínimo; tiene 4) a 29 (25 del curso + 4) (${ops[0]}–${ops[ops.length - 1]})`));
@@ -10840,7 +10841,6 @@ async function configuracionBloque4(navegador) {
       await page.goto(BASE + 'grupo.html?folio=APD-G-2026-003&perfil=capacitacion');
       await page.waitForFunction(() => /Lugar del examen/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
       const b1 = await botones();
-      await abreMas(page);
       await page.click('[data-acciones] button:text-is("Cambiar la hora del examen")');
       const horas = await page.evaluate(() => [...document.querySelectorAll('#examen-hora option')].map((o) => o.value).filter(Boolean));
       comprueba(!b1.includes('Ajustar el cupo') && horas[0] === 'general' && horas[1] === '09:00' && horas[horas.length - 1] === '14:30',

@@ -43,7 +43,7 @@
   <div data-hecho hidden></div>
 
   <!-- La ficha (rediseño del 22/12/2026): qué grupo es, en qué va, lo que sigue con una sola acción o quién sigue, y debajo sus
-       datos, sus personas y «Más acciones». Todo lo pinta app/grupo.js. -->
+       datos y sus personas. Todo lo pinta app/grupo.js. -->
   <div class="grupo-cabeza">
     <div>
       <h2 class="titulo-paso" id="t-grupo">Grupo</h2>
@@ -56,7 +56,7 @@
   <!-- Lo que sigue. La persona instructora la asigna, la cambia y el grupo lo confirma el área de Instructores y Capacitación
        (ajustes del equipo, 25/10/2026; la base: perfiles_asignan_instructor). La base exige para confirmar el mínimo de
        personas, 7 días de anticipación, fecha, hora e instructor (la hora, la del curso: no se elige; la semana la elige quien
-       arma el grupo). Cuando no toca confirmar, el formulario pasa a «Más acciones». -->
+       arma el grupo). Cuando no toca confirmar, el formulario va plegado junto a los datos. -->
   <section class="tarjeta gr-sigue" aria-labelledby="t-confirmar" data-confirmar hidden>
     <h3 class="titulo-bloque" id="t-confirmar">Lo que sigue</h3>
     <p class="gr-nombre" data-sigue></p>
@@ -85,6 +85,10 @@
     </form>
   </section>
 
+  <!-- Lo demás que se puede hacer con el grupo, a la vista y junto a «Lo que sigue» (Liber, 22/12/2026: plegado al final de la
+       página no se veía). «Cancelar el grupo», al final. -->
+  <div class="acciones-grupo gr-otras" role="group" aria-label="Otras acciones del grupo" data-acciones hidden></div>
+
   <section class="tarjeta" aria-labelledby="t-datos" data-cuerpo>
     <h3 class="solo-lector" id="t-datos">Datos del grupo</h3>
     <div class="cupo" data-cupo hidden>
@@ -93,6 +97,11 @@
     </div>
     <!-- Desde 1024 px, los datos del curso en una rejilla de 2 o 3 columnas -->
     <div class="datos-rejilla" data-datos></div>
+    <!-- Cambiar a la persona instructora cuando no toca confirmar: junto a los datos, donde dice quién es -->
+    <details class="plegable gr-instructor" data-instructor-bloque hidden>
+      <summary class="plegable-titulo" data-instructor-titulo>Cambiar la persona instructora</summary>
+      <div class="plegable-cuerpo" data-instructor-aparte></div>
+    </details>
 
     <!-- Desde 1024 px, con el curso en marcha o concluido, «Personas del grupo» y «Asistencia por día» van como pestañas del
          estándar (módulo pestanas); app/grupo.js las arma al abrir la página en computadora. En teléfono, una debajo de otra. -->
@@ -121,14 +130,6 @@
       </div>
     </div>
     <p class="ayuda" data-baja-ayuda hidden>Quien sale regresa a la espera con su antigüedad. Un grupo confirmado que queda por debajo del mínimo deja de estar confirmado.</p>
-    <!-- Todo lo demás que se puede hacer con el grupo, plegado: la acción que toca va en «Lo que sigue» (22/12/2026) -->
-    <details class="plegable gr-mas" data-mas hidden>
-      <summary class="plegable-titulo">Más acciones</summary>
-      <div class="plegable-cuerpo">
-        <div class="acciones-grupo" data-acciones></div>
-        <div data-instructor-aparte></div>
-      </div>
-    </details>
   </section>
 
   <dialog class="dialogo dialogo-confirma" id="dlg-baja" aria-labelledby="t-baja">
