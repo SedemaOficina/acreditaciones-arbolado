@@ -153,18 +153,19 @@
     $('[data-bajada]').replaceChildren(APD.lineaDatos([x.nombre, g.integracion === 'especifico' ? `grupo de ${x.integracion.replace('De una organización · ', '')}` : 'grupo combinado', ...(g.estado === 'cancelado' ? [`creado el ${fechaCorta(g.creado_en)}`] : [])]));
     $('[data-situacion]').replaceChildren(estado(x.situacion.texto, x.situacion.tono));
 
-    /* En qué va: cinco pasos (el cancelado no los lleva: su situación ya lo dice) */
+    /* En qué va: cinco pasos (el cancelado no los lleva: su situación ya lo dice). Cada uno dice quién lo hace y qué pasa en
+       él (Liber, 22/12/2026) */
     const enPaso = { en_integracion: 1, confirmado: 2, en_curso: 3, concluido: 5 }[g.estado];
     const cierre = (v) => (v ? fechaCorta(v) : '');
-    const pasos = [['Armado', cierre(g.creado_en)],
-      ['Por confirmar', enPaso === 1 && x.ultimo ? `A más tardar el ${fechaCorta(P.limiteConfirmar(datos, g))}` : ''],
-      ['Confirmado', enPaso === 2 ? cierre(g.estado_desde) : ''],
-      ['En curso', g.fecha_inicio ? `${enPaso >= 3 ? 'Empezó' : 'Empieza'} el ${fechaCorta(g.fecha_inicio)}` : ''],
-      ['Concluido', enPaso === 5 ? cierre(g.estado_desde) : x.ultimo ? `Termina el ${fechaCorta(x.ultimo)}` : '']];
+    const pasos = [['Armado', cierre(g.creado_en), 'Atención de trámites elige la semana y a las personas.'],
+      ['Por confirmar', enPaso === 1 && x.ultimo ? `A más tardar el ${fechaCorta(P.limiteConfirmar(datos, g))}` : '', 'Capacitación revisa el grupo, asigna a la persona instructora y lo confirma.'],
+      ['Confirmado', enPaso === 2 ? cierre(g.estado_desde) : '', 'Cada persona recibe por correo sus fechas y el lugar. La semana ya no cambia.'],
+      ['En curso', g.fecha_inicio ? `${enPaso >= 3 ? 'Empezó' : 'Empieza'} el ${fechaCorta(g.fecha_inicio)}` : '', `${g.instructor ? P.nombreInstructor(g.instructor) : 'La persona instructora'} da el curso, pasa asistencia y aplica el examen.`],
+      ['Concluido', enPaso === 5 ? cierre(g.estado_desde) : x.ultimo ? `Termina el ${fechaCorta(x.ultimo)}` : '', 'El grupo se cierra solo cuando todas las personas tienen su resultado.']];
     const recorrido = $('[data-recorrido-grupo]');
     recorrido.hidden = enPaso === undefined;
-    if (enPaso !== undefined) recorrido.replaceChildren(...pasos.map(([t, d], i) => el('li', { 'data-estado': i < enPaso ? 'hecho' : i === enPaso ? 'actual' : 'falta', ...(i === enPaso ? { 'aria-current': 'step' } : {}) },
-      [el('span', { class: 'gr-paso-nombre', texto: t }), el('span', { class: 'solo-lector', texto: i < enPaso ? ' (hecho) ' : i === enPaso ? ' (ahora) ' : ' (falta) ' }), d])));
+    if (enPaso !== undefined) recorrido.replaceChildren(...pasos.map(([t, d, que], i) => el('li', { 'data-estado': i < enPaso ? 'hecho' : i === enPaso ? 'actual' : 'falta', ...(i === enPaso ? { 'aria-current': 'step' } : {}) },
+      [el('span', { class: 'gr-paso-nombre', texto: t }), el('span', { class: 'solo-lector', texto: i < enPaso ? ' (hecho) ' : i === enPaso ? ' (ahora) ' : ' (falta) ' }), el('span', { class: 'gr-paso-fecha', texto: d }), el('span', { class: 'gr-paso-que', texto: que })])));
 
     /* Cupo */
     if (g.estado !== 'cancelado') {
