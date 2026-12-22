@@ -260,6 +260,9 @@
     const propia = g.integracion === 'especifico';
     const org = propia ? x.integracion.replace('De una organización · ', '') : '';
     const espera = x.recibe && armaGrupos ? P.enEspera(datos, g.tipo_acreditacion, g.modalidad).filter((y) => !propia || y.s.organizacion_id === g.organizacion_id).length : 0;
+    // La semana de un grupo por confirmar la cambia quien arma los grupos y, con motivo, Capacitación (decisión de Liber del
+    // 22/12/2026): mover la fecha del examen es mover la semana, porque el examen es el último día del curso
+    const mueveSemana = armaGrupos || (asigna && !soloLectura);
     const agregar = (tono) => enlace(enLista(3), propia ? `Agregar personas de ${org} (${espera} en espera)` : `Agregar personas (${espera} en espera)`, tono);
     const antesDel = (d) => `A más tardar el ${fechaLarga(d)}.`;
     const nombreInstr = g.instructor ? P.nombreInstructor(g.instructor) : 'la persona instructora';
@@ -273,13 +276,14 @@
     };
     if (sigue.clave === 'semana') {
       const porque = g.fecha_inicio ? `La semana del ${fechaLarga(g.fecha_inicio)} ya no se puede: ${sigue.razon.texto}.` : 'El grupo no tiene semana.';
-      dice(sigue.texto, `${porque}${armaGrupos ? '' : ' La elige Atención de trámites.'}`, armaGrupos ? enlace(enLista(2), sigue.texto, 'primario') : null);
+      dice(sigue.texto, `${porque}${mueveSemana ? '' : ' La elige Atención de trámites.'}`, mueveSemana ? enlace(enLista(2), sigue.texto, 'primario') : null);
     } else if (sigue.clave === 'personas') {
       dice(sigue.faltan === 1 ? 'Falta 1 persona para poder confirmarlo' : `Faltan ${sigue.faltan} personas para poder confirmarlo`,
         [antesDel(sigue.limite), !armaGrupos ? 'Las agrega Atención de trámites.' : espera ? '' : propia ? `Nadie de ${org} espera grupo en este curso por ahora.` : 'Nadie espera grupo en este curso por ahora.'].filter(Boolean).join(' '),
         espera ? agregar('primario') : null);
     } else if (sigue.clave === 'confirmar') {
-      dice(asigna ? sigue.texto : g.instructor ? 'Falta que Capacitación lo confirme' : 'Falta que Capacitación asigne a la persona instructora y lo confirme', antesDel(sigue.limite));
+      dice(asigna ? sigue.texto : g.instructor ? 'Falta que Capacitación lo confirme' : 'Falta que Capacitación asigne a la persona instructora y lo confirme',
+        `${antesDel(sigue.limite)}${asigna && x.ultimo ? ` El examen es el ${fechaLarga(x.ultimo)}, último día del curso: para moverlo, cambie la semana.` : ''}`, asigna && mueveSemana ? enlace(enLista(2), 'Cambiar la semana') : null);
     } else if (sigue.clave === 'espera_inicio') {
       dice(`El curso empieza solo el ${fechaLarga(g.fecha_inicio)}`, x.recibe ? `Recibe personas hasta el ${fechaLarga(APD.sumaDias(g.fecha_inicio, -1))}; ${x.lugar === 1 ? 'queda 1 lugar' : `quedan ${x.lugar} lugares`}.` : `El grupo está lleno: ${g.cupo_maximo} personas.`);
     } else if (sigue.clave === 'curso' || sigue.clave === 'resultados') {
@@ -294,7 +298,7 @@
     const acciones = [];
     if (espera && sigue.clave !== 'personas') acciones.push(agregar());
     // La semana, en su pantalla corta de «Grupos»
-    if (g.estado === 'en_integracion' && armaGrupos && sigue.clave !== 'semana') acciones.push(enlace(enLista(2), 'Cambiar la semana'));
+    if (g.estado === 'en_integracion' && mueveSemana && sigue.clave !== 'semana' && !(sigue.clave === 'confirmar' && asigna)) acciones.push(enlace(enLista(2), 'Cambiar la semana'));
     if (g.estado === 'en_curso' && !soloLectura && hoy === x.ultimo) acciones.push(enlace(`asistencia.html?folio=${encodeURIComponent(g.folio)}`, 'Ver la asistencia'));
     // La lista de asistencia para imprimir y firmar (13/12/2026), con lo capturado hasta hoy; no es del directivo (sólo consulta)
     if (!soloLectura && g.fecha_inicio && ['confirmado', 'en_curso', 'concluido'].includes(g.estado)) {
@@ -337,7 +341,7 @@
     /* Persona instructora y confirmación (ajustes del equipo, 25/10/2026). Las asigna, la cambia (también durante el curso,
        con constancia en la bitácora) y confirma el grupo el área de Instructores y Capacitación. Si toca confirmar, el
        formulario va en «Lo que sigue»; si no, en «Más acciones». Sólo se ofrecen las personas instructoras libres esas
-       fechas (P.ocupado). La semana la elige quien arma el grupo, en «Grupos»: aquí no se cambia. */
+       fechas (P.ocupado). La semana se cambia en su pantalla corta de «Grupos» («Cambiar la semana»). */
     const cambiable = ['confirmado', 'en_curso'].includes(g.estado);
     if (asigna && g.fecha_inicio && (g.estado === 'en_integracion' || cambiable)) {
       const form = $('#confirmar');
