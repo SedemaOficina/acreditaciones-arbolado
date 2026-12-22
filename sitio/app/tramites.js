@@ -56,13 +56,15 @@
       enlace].filter(Boolean))];
   }
 
-  /* Cómo y dónde se paga: las instrucciones y los datos de la cuenta (APD.pago; P18, Liber 21/12/2026) */
-  function dondePagar(datos) {
+  /* Cómo y dónde se paga: las instrucciones y los datos de la cuenta (APD.pago; P18, Liber 21/12/2026),
+     con los botones para llevarlos a la ventanilla (pago.js; Liber, 22/12/2026). de: { s } o { a }. «Consulta de trámites» (ventanilla.html) usa
+     estas tarjetas sin pago.js: ahí el personal consulta y los botones no van. */
+  function dondePagar(datos, de) {
     const pago = APD.pago(datos);
     if (!pago.cuenta.length) return [el('p', { class: 'pendiente', texto: 'Pendiente: banco y cuenta.' })];
     const cuenta = datosLista(pago.cuenta);
     cuenta.setAttribute('data-cuenta-pago', '');
-    return [pago.instrucciones ? el('p', { texto: pago.instrucciones }) : null, cuenta].filter(Boolean);
+    return [pago.instrucciones ? el('p', { texto: pago.instrucciones }) : null, cuenta, ...(global.APD_PAGO ? global.APD_PAGO.botones(datos, de) : [])].filter(Boolean);
   }
 
   function reposicion(datos, a) {
@@ -89,7 +91,7 @@
             : `Acude a la oficina del ${APD.sede(datos).nombre} con tu identificación oficial y tu comprobante de pago.`,
           deterioro ? 'Ahí validan tu factura, entregas la deteriorada y recibes la nueva, con el mismo número y la misma vigencia.'
             : 'Ahí validan tu factura y te entregan tu credencial, con el mismo número y la misma vigencia.'] })),
-        ...dondePagar(datos),
+        ...dondePagar(datos, { a }),
         datosLista([['Dónde recogerla', ...lugarDato(datos, `Oficina del ${APD.sede(datos).nombre}`)]]),
         el('p', { class: 'pendiente', texto: 'Pendiente: días y horario para recoger la credencial repuesta.' }));
       }
@@ -198,7 +200,7 @@
             ['Referencia', s.pago_referencia, 'formato de la referencia de pago.']
           ]),
           s.pago_monto == null && c.pago_fundamento ? el('p', { class: 'texto-gris', texto: c.pago_fundamento }) : null,
-          ...dondePagar(datos)
+          ...dondePagar(datos, { s })
         ])
       ]));
     }

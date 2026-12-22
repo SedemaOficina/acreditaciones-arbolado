@@ -74,6 +74,7 @@
     { clave: 'observaciones', titulo: 'Notificación de observaciones', de: 'persona', hay: (c) => c.s && c.s.estado === 'con_observaciones', arma: observaciones },
     { clave: 'cierre', titulo: 'Notificación de rechazo o cierre', de: 'persona', hay: (c) => c.s && ['rechazada', 'concluida_sin_atender', 'cancelada'].includes(c.s.estado), arma: cierre },
     { clave: 'cita', titulo: 'Cita de cotejo documental y datos de pago', de: 'persona', hay: (c) => c.s && c.s.cita_en, arma: cita },
+    { clave: 'pago', titulo: 'Datos para tu pago', de: 'persona', hay: (c) => c.pago, arma: hojaPago },
     { clave: 'factura', titulo: 'Factura de la cuota', de: 'persona', hay: (c) => c.s && c.fac, arma: factura },
     { clave: 'curso', titulo: 'Aviso del grupo y fechas del curso', de: 'persona', hay: (c) => c.s && c.grupo && c.grupo.fecha_inicio && ['confirmado', 'en_curso', 'concluido'].includes(c.grupo.estado) && c.ins && (c.ins.activa || c.examen), arma: curso },
     { clave: 'resultado', titulo: 'Resultado de la evaluación', de: 'persona', hay: (c) => c.s && (c.examen || c.s.estado === 'sin_derecho_examen'), arma: resultado },
@@ -193,6 +194,12 @@
         ].filter(Boolean))),
         parrafo('Si no te presentas, se te asigna una cita nueva; si tampoco te presentas a esa, tu solicitud se cierra.', 'texto-gris')
       ] });
+  }
+
+  /* 4 bis · Los datos para pagar, solos, para llevarlos a la ventanilla (pago.js; Liber, 22/12/2026) */
+  function hojaPago(datos, c) {
+    return hoja(datos, { titulo: 'DATOS PARA TU PAGO', folioDoc: c.pago.folio,
+      cuerpo: [el('div', { class: 'doc-recuadro' }, [APD.datosLista(c.pago.renglones)]), c.pago.instrucciones ? parrafo(c.pago.instrucciones) : null].filter(Boolean) });
   }
 
   /* 5 · Factura de la cuota. La factura (CFDI) la emite el sistema de facturación de la Secretaría y Facturación carga su
@@ -471,6 +478,7 @@
     let quien = null;
     if (!PERSONAL) { quien = APD.requiereSesion(datos); if (!quien) return; }
     const c = contexto(datos);
+    c.pago = APD_PAGO.datosDe(datos, NUMERO ? { a: c.a } : { s: c.s });
     volver(c);
     if (!c.s && !c.a && !c.grupo) return avisa('error', 'No encontramos ese trámite', 'Revisa la dirección o regresa a «Mis trámites».');
     // La persona sólo ve sus propios documentos
@@ -531,11 +539,25 @@
         $('[data-acciones]').append(el('a', { class: 'btn btn-secundario', href: xmlHref, download: APD.nombreDeArchivo('FACTURA', c.persona || {}, 'factura.pdf').replace(/\.pdf$/, '.xml'), 'data-descargar-xml': '' },
           [APD.icono('descarga'), document.createTextNode('Descargar el XML')]));
       }
+      if (d.clave === 'pago') {
+        const dice = APD_PAGO.estadoImagen();
+        $('[data-acciones]').append(APD_PAGO.botonImagen(c.pago, 'btn btn-secundario', dice));
+        $('[data-barra]').append(dice);
+      }
       $('[data-documento]').replaceChildren(doc);
       $('[data-documento]').hidden = false;
       $('[data-acciones]').hidden = false;
       $('[data-cargando]').hidden = true;
+      if (d.clave === 'pago' && params.has('imprimir')) imprimeAlAbrir();
     });
+  }
+
+  /* Desde «Imprimir» de «Mis trámites»: la ventana de impresión se abre sola, ya con el logotipo y las letras; al recargar
+     o regresar, no se repite */
+  function imprimeAlAbrir() {
+    const q = new URLSearchParams(location.search); q.delete('imprimir');
+    history.replaceState(null, '', `documento.html?${q.toString()}`);
+    Promise.all([document.fonts.ready, ...[...document.querySelectorAll('.doc-hoja img')].map((i) => i.decode().catch(() => null))]).then(() => window.print());
   }
 
   document.addEventListener('click', (e) => { if (e.target.closest('[data-imprimir]')) window.print(); });
