@@ -412,6 +412,13 @@ async function enviar(ex) {
   }, { folio: r.folio, grupo: r.grupo });
   ok(baja.estado === 'aprobada' && baja.activa, `C3: quien ya presentó examen no se da de baja (${JSON.stringify(baja)})`);
   // C 2.5: quien ya tiene la calificación capturada no recibe código ni presenta otro examen
+  // APD-G-2026-006 en su viernes, 4/12/2026, todavía en curso (en los ficticios ya cerró: las cinco tienen resultado)
+  await p.route('**/datos/ficticios.json*', async (r) => {
+    const j = await (await r.fetch()).json();
+    j.fecha_corte = '2026-12-04';
+    j.grupo.find((x) => x.folio === 'APD-G-2026-006').estado = 'en_curso';
+    await r.fulfill({ body: JSON.stringify(j), contentType: 'application/json' });
+  });
   await p.goto(`${BASE}aplicar.html?folio=APD-G-2026-006`);
   await p.waitForSelector('[data-filas] tr');
   const conCalif = await p.evaluate(async () => {
@@ -424,6 +431,7 @@ async function enviar(ex) {
   ok(conCalif.rechaza && conCalif.codigos === 0, 'C 2.5: a quien ya tiene calificación no se le pasa lista ni se le genera código');
   ok(await p.locator(`tr[data-ins="${conCalif.ins}"] [data-accion]`).count() === 0 && /calificación registrada/.test(await p.textContent(`tr[data-ins="${conCalif.ins}"]`)),
     'C 2.5: su fila dice que la calificación ya está registrada, sin «Presente» ni «No llegó»');
+  await p.unroute('**/datos/ficticios.json*');
   // B4: un grupo que no está en curso o no existe no abre otro: se dice y se ofrecen los grupos en curso
   for (const [folio, texto] of [['APD-G-2026-001', 'no está en curso'], ['APD-G-2026-999', 'No hay un grupo']]) {
     await p.goto(`${BASE}aplicar.html?folio=${folio}`);

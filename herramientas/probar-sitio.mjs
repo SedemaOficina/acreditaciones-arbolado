@@ -4543,8 +4543,8 @@ async function limpieza(navegador) {
   await pg.waitForSelector('#confirmar:not([hidden])');
   const lista = await pg.evaluate(() => [...document.querySelectorAll('#instructor option')].filter((o) => o.value).map((o) => o.value));
   // La hora del curso es fija (decisión de Liber del 24/10/2026): la ficha de un grupo por confirmar la dice como dato
-  const horario = await pg.textContent('[data-horario]');
-  comprueba(horario === 'Horario: de 9:00 a 15:00, de lunes a viernes.' && await pg.locator('#hora_entrada').count() === 0, t(`ficha del grupo: sin menú de hora y con el horario como dato («${horario}»)`));
+  const horario = (await pg.textContent('[data-datos]')).replace(/\s+/g, ' ');
+  comprueba(/de lunes a viernes/.test(horario) && /Hora de entrada ?0?9:00/.test(horario) && /Hora de salida ?15:00/.test(horario) && await pg.locator('#hora_entrada').count() === 0, t(`ficha del grupo: sin menú de hora y con el horario como dato («${horario.slice(0, 90)}»)`));
   // La ficha agrega al nombre si está libre esas fechas: se compara que cada opción empiece con el nombre de su cuenta
   const nombresIguales = await pg.$$eval('#instructor option', (l) => l.filter((o) => o.value).every((o) => o.textContent.startsWith(APD_PERSONAL.nombreInstructor(o.value))) && l.length > 1);
   const deP = await pg.evaluate(() => APD_PERSONAL.INSTRUCTORES.map((i) => i.usuario));
@@ -10175,7 +10175,7 @@ async function escritorioC(navegador) {
   for (const i of examen.inscripcion.filter((x) => x.grupo_id === g25.id && x.activa)) {
     for (const dia of [3, 4]) examen.asistencia.push({ dia, asistio: true, capturada_en: `${APD_SUMA_DIAS(g25.fecha_inicio, dia - 1)}T18:30:00-06:00`, capturada_por: g25.instructor, inscripcion_id: i.id });
   }
-  const CAPACITACION = (datos.grupo.find((g) => g.estado === 'en_integracion' && g.fecha_inicio) || {}).folio;
+  const CAPACITACION = 'APD-G-2026-005';
   const nuevo = async (ancho, alto, cuerpo) => {
     const movil = ancho < 600;
     const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil, reducedMotion: 'reduce' });
@@ -10352,14 +10352,14 @@ async function escritorioC(navegador) {
       const { c, page, errores } = await nuevo(ancho, alto, vol);
       await page.goto(BASE + `grupo.html?folio=${G25}`);
       await page.waitForSelector('[data-pestanas][data-listo]');
-      await revisaVista(page, ['#t-grupo', '[data-situacion] .estado', '[data-cupo-texto]', '[role="tab"]'], `ficha ${d}`);
+      await revisaVista(page, ['#t-grupo', '[data-situacion] .estado', '[data-recorrido-grupo]', '[data-sigue]', '[data-sigue-accion] a'], `ficha ${d}`);
       const cab = await page.evaluate(() => {
         const ti = document.querySelector('#t-grupo').getBoundingClientRect();
-        const cu = document.querySelector('[data-cupo]').getBoundingClientRect();
+        const si = document.querySelector('[data-situacion] .estado').getBoundingClientRect();
         const pares = [...document.querySelectorAll('[data-datos] .datos-par')].map((x) => Math.round(x.getBoundingClientRect().top));
-        return { derecha: cu.left > ti.right && cu.top < ti.bottom, columnas: pares.filter((v) => v === pares[0]).length };
+        return { derecha: si.left > ti.left && si.top < ti.bottom, columnas: pares.filter((v) => v === pares[0]).length };
       });
-      comprueba(cab.derecha, t(`${d}: el cupo va a la derecha de la cabeza`));
+      comprueba(cab.derecha, t(`${d}: la situación va a la derecha del nombre del grupo`));
       comprueba(cab.columnas === 3, t(`${d}: los datos del curso en una rejilla de 3 columnas (${cab.columnas})`));
       // Pestañas del estándar: «Personas del grupo» abierta; «Asistencia por día» con el teclado (flecha derecha)
       const tabs = page.getByRole('tab');
@@ -10380,18 +10380,18 @@ async function escritorioC(navegador) {
       await c.close();
     });
 
-    /* ── Ficha del grupo con el perfil de Capacitación: el panel en una columna lateral ── */
+    /* ── Ficha del grupo con el perfil de Capacitación: «Lo que sigue», con su formulario, arriba de los datos (22/12/2026) ── */
     await bloque(`ficha de capacitación ${d}`, async () => {
       const { c, page, errores } = await nuevo(ancho, alto);
       await page.goto(BASE + `grupo.html?folio=${CAPACITACION}&perfil=capacitacion`);
       await page.waitForSelector('#confirmar[data-formkit="listo"]');
       const lado = await page.evaluate(() => {
-        const g = document.querySelector('section[aria-labelledby="t-grupo"]').getBoundingClientRect();
+        const g = document.querySelector('section[aria-labelledby="t-datos"]').getBoundingClientRect();
         const p = document.querySelector('[data-confirmar]').getBoundingClientRect();
-        return p.left >= g.right && Math.abs(p.top - g.top) < 2;
+        return p.bottom <= g.top;
       });
-      comprueba(lado, t(`${d}: «Persona instructora y confirmación» va en una columna lateral, junto a la ficha`));
-      await revisaVista(page, ['#t-grupo', '#t-confirmar', '[data-asignar="principal"]'], `ficha de capacitación ${d}`);
+      comprueba(lado, t(`${d}: «Lo que sigue», con la persona instructora, va antes que los datos del grupo`));
+      await revisaVista(page, ['#t-grupo', '[data-sigue]', '#instructor', '[data-asignar="principal"]'], `ficha de capacitación ${d}`);
       await sinDesborde(page, t(`ficha de capacitación ${d}`));
       await revisaAxe(page, `ficha de capacitación ${d}`);
       sinErr(errores, `ficha de capacitación ${d}`);
