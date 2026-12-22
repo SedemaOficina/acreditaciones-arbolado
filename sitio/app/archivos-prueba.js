@@ -1236,7 +1236,7 @@
             }
             d.factura = d.factura || [];
             const factura = regla.factura || Object.assign({ id: `prueba-${ff}`, registrada_por: f.por || '', registrada_en: fecha(f.en),
-              xml_nombre_original: f.xml_nombre || 'factura.xml', de_prueba: true }, xf);
+              xml_nombre_original: f.xml_nombre || 'factura.xml', xml: f.xml || '', de_prueba: true }, xf);
             if (!regla.factura) d.factura.push(factura);
             pon({ factura_id: factura.id });
           }

@@ -8126,7 +8126,8 @@ async function facturaEnCita(navegador) {
 /* ── La factura cargada, en «Documentos» (Liber, 21/12/2026: «si carga un PDF de factura real, ahí debería de salir»;
    SOLO=factura-real) ──
    Facturación carga el PDF y el XML; en «Documentos» de la solicitud la persona ve «Factura de la cuota», sin «(muestra)»,
-   con las hojas de ese PDF y un botón que lo descarga tal cual. Una factura de los ficticios, sin PDF, sigue como muestra. */
+   con las hojas de ese PDF y botones que descargan el PDF y el XML tal cual (el XML: Liber, 22/12/2026). Una factura de
+   los ficticios, sin PDF ni XML, sigue como muestra. */
 async function facturaEnDocumentos(navegador) {
   const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
   const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
@@ -8146,7 +8147,9 @@ async function facturaEnDocumentos(navegador) {
       await page.waitForSelector('#factura:not([hidden])');
       await page.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF_UNA_HOJA);
       await page.waitForSelector('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]');
-      await cargaFactura(page, {});
+      const xml = xmlFactura();
+      await page.setInputFiles('[data-campo="factura_xml"] [data-archivos] > input[type="file"]', xml);
+      await page.waitForSelector('[data-campo="factura_xml"] .lista-arch li[data-estado="listo"]');
       await page.click('#factura [data-accion="enviar"]');
       await page.waitForSelector('#factura[hidden]', { state: 'attached', timeout: 8000 });
       // La persona, con su sesión
@@ -8161,6 +8164,9 @@ async function facturaEnDocumentos(navegador) {
       comprueba(!(await page.$('.doc-hoja.doc-muestra')) && !(await page.isVisible('[data-imprimir]')), t('sin la hoja de muestra ni «Imprimir»'));
       const [bajada] = await Promise.all([page.waitForEvent('download'), page.click('[data-descargar-factura]')]);
       comprueba(/^FACTURA_.+\.pdf$/.test(bajada.suggestedFilename()) && readFileSync(await bajada.path()).equals(PDF_UNA_HOJA.buffer), t(`«Descargar la factura (PDF)» baja ese mismo PDF (${bajada.suggestedFilename()})`));
+      // El XML, tal como lo cargó Facturación (Liber, 22/12/2026)
+      const [bajadaXml] = await Promise.all([page.waitForEvent('download'), page.click('[data-descargar-xml]')]);
+      comprueba(/^FACTURA_.+\.xml$/.test(bajadaXml.suggestedFilename()) && readFileSync(await bajadaXml.path()).equals(xml.buffer), t(`«Descargar el XML» baja ese mismo XML (${bajadaXml.suggestedFilename()})`));
       await sinDesborde(page, t('factura'));
       if (axe) {
         await page.evaluate(axe);
@@ -8172,6 +8178,9 @@ async function facturaEnDocumentos(navegador) {
       await page.goto(BASE + `documento.html?folio=${ficticia.folio}&perfil=revision_cotejo`);
       await page.waitForSelector('[data-indice]:not([hidden])');
       comprueba((await page.$$eval('.doc-indice-enlace', (l) => l.map((x) => x.textContent.trim()))).includes('Factura de la cuota (muestra)'), t('una factura sin PDF (ficticios) sigue como «(muestra)»'));
+      await page.goto(BASE + `documento.html?doc=factura&folio=${ficticia.folio}&perfil=revision_cotejo`);
+      await page.waitForSelector('[data-documento]:not([hidden])');
+      comprueba(!(await page.$('[data-descargar-xml]')), t('sin XML guardado (ficticios), no ofrece «Descargar el XML»'));
       comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
     } finally {
       await c.close();
