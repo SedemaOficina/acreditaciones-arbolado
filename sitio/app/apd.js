@@ -1048,7 +1048,7 @@
   /* «13 de octubre» (con el año si se pide: «13 de octubre de 2026») */
   function diaMes(iso, conAnio) { const p = piezas(iso); return `${p.d} de ${MESES[p.m - 1]}${conAnio ? ` de ${p.a}` : ''}`; }
   /* «del 13 al 17 de octubre», «del 29 de octubre al 2 de noviembre»; el año sólo si no es el de anioRef. Sólo para el
-     nombre de un grupo (decisión 18/10): cualquier otra fecha se escribe con fechaLarga o fechaCorta (decisión 20/10) */
+     nombre de un grupo (decisión 18/10) y las tablas de «Grupos» (22/12/2026): cualquier otra fecha se escribe con fechaLarga o fechaCorta (decisión 20/10) */
   function rangoFechas(desde, hasta, anioRef) {
     const a = piezas(desde);
     const b = piezas(hasta || desde);
@@ -1295,7 +1295,7 @@
     fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
     pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre, corrigeDatos, MOTIVO_FACTURA_EN_CITA, ADSCRIPCIONES_CLAVES: Object.keys(ADSCRIPCIONES), CORRIGE_SOLICITUD, CON_GRUPO, adscripcionTexto, estudiosTexto, NIVEL_TEXTO,
-    cursoLargo, MESES, ultimoDia, porResolver, nombreGrupo, grupoTitulo, semanaLarga,
+    cursoLargo, MESES, ultimoDia, porResolver, nombreGrupo, grupoTitulo, semanaLarga, rangoFechas,
     cargar, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,

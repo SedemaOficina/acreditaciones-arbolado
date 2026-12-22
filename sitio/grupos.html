@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.1">
+<link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.1">
@@ -155,21 +156,29 @@
     </form>
   </section>
 
-  <!-- El tablero: 1. las personas que esperan, con lo único que se puede hacer con ellas; 2. los grupos, cada uno una vez -->
+  <!-- El tablero: las personas que esperan, con lo único que se puede hacer con ellas, y los grupos ya armados, cada uno una
+       vez. En cada tabla, nueva y renovación van juntas bajo su acreditación (decisión de Liber del 22/12/2026) -->
   <div class="gr-tablero" data-vista-tablero hidden>
     <section class="tarjeta gr-tarjeta" aria-labelledby="t-espera" data-espera hidden>
-      <h3 class="titulo-bloque" id="t-espera">1. Personas que esperan grupo</h3>
+      <h3 class="titulo-bloque" id="t-espera">Personas que esperan grupo</h3>
       <p class="bajada" data-bajada-espera></p>
-      <ul class="gr-lista" data-cursos></ul>
+      <div class="tabla-marco" data-tabla><table class="tabla gr-tabla" aria-labelledby="t-espera" data-cursos>
+        <thead><tr><th scope="col">Curso</th><th scope="col">Esperan</th><th scope="col">La que más espera</th><th scope="col">Situación</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
+      </table></div>
       <p class="texto-gris gr-nota" data-sin-factura hidden></p>
     </section>
     <section class="tarjeta gr-tarjeta gr-le-toca" aria-labelledby="t-le-toca" data-le-toca hidden>
       <h3 class="titulo-bloque" id="t-le-toca" data-titulo-le-toca>Le toca a usted</h3>
-      <ul class="gr-lista" data-grupos-mios></ul>
+      <div class="tabla-marco" data-tabla><table class="tabla gr-tabla" aria-labelledby="t-le-toca" data-grupos-mios>
+        <thead><tr><th scope="col">Grupo</th><th scope="col">Curso</th><th scope="col">Fechas</th><th scope="col">Personas</th><th scope="col">En qué va</th><th scope="col">Qué sigue</th></tr></thead>
+      </table></div>
     </section>
     <section class="tarjeta gr-tarjeta" aria-labelledby="t-lista-grupos">
-      <h3 class="titulo-bloque" id="t-lista-grupos" data-titulo-grupos>Grupos</h3>
-      <ul class="gr-lista" data-grupos></ul>
+      <h3 class="titulo-bloque" id="t-lista-grupos" data-titulo-grupos>Grupos ya armados</h3>
+      <p class="bajada" data-bajada-grupos hidden>Ya tienen personas y fechas. Aquí se ve en qué va cada uno y a quién le toca.</p>
+      <div class="tabla-marco" data-tabla><table class="tabla gr-tabla" aria-labelledby="t-lista-grupos" data-grupos>
+        <thead><tr><th scope="col">Grupo</th><th scope="col">Curso</th><th scope="col">Fechas</th><th scope="col">Personas</th><th scope="col">En qué va</th><th scope="col">Qué sigue</th></tr></thead>
+      </table></div>
       <p class="texto-gris gr-nota" data-sin-grupos hidden></p>
       <details class="plegable" data-terminados hidden>
         <summary class="plegable-titulo" data-terminados-titulo>Ver los grupos que ya terminaron</summary>
@@ -197,6 +206,7 @@
 <script src="formkit/modulos/fecha/fecha.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/modal/modal.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
+<script src="formkit/modulos/tabla/tabla.js?v=1.9.1" defer></script>
 <script src="app/grupos.js?v=0.148" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/casos-prueba.js?v=0.148" defer></script>

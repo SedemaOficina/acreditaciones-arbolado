@@ -3654,3 +3654,16 @@ eligió que Capacitación cambie la semana.
 - Falla encontrada por la revisión automática (intermitente, también en main): con el equipo o la red lentos, `APD.cargar`
   entregaba los datos antes de que corrieran los scripts de abajo y «Mis trámites» podía salir sin «Cancelar esta
   solicitud». `app/apd.js` ahora espera a que la página termine de cargar; prueba nueva en `SOLO=fechas`.
+
+## 2026-12-22 · Bloque 198 · El tablero de «Grupos», en dos tablas
+
+Reporte de Liber: «2. Grupos» no decía de qué grupos se trataba, y pidió juntar nueva y renovación de cada acreditación, quizá en
+una tabla. Vio dos maquetas antes de tocar código y eligió «A. Dos tablas».
+
+- `grupos.html`: «Personas que esperan grupo» y «Grupos ya armados», con el módulo «tabla» del estándar (en teléfono, cada
+  renglón es una tarjeta). Un renglón encabeza cada acreditación con cuántas personas o grupos tiene. Capacitación ve igual «Le
+  toca a usted» y «Los demás grupos ya armados».
+- Los cursos van siempre en el mismo orden. «Agregar a ese grupo» pasa a «Agregar al grupo»: el renglón ya dice cuál.
+- Se quitan los renglones en rejilla (`.gr-lista` y sus columnas).
+- Pruebas: grupos, volumen, escritorio, visual, menú, recorridos, directivo, cifras y acomodos, al día con las tablas.
+- Reglas, base, correos y lineamientos, sin cambios.
