@@ -44,6 +44,7 @@ export const ESTADOS = [
   // «Grupos» (rediseño del 22/12/2026): el tablero de quien arma y el de Capacitación, «Armar grupo» en una pantalla, el curso
   // que todavía no junta a las personas y agregar personas o cambiar la semana de un grupo
   ['grupos', 'grupos.html', null],
+  ['grupos-terminados', 'grupos-terminados.html', null],
   ['grupos-capacitacion', 'grupos.html?perfil=capacitacion', null],
   ['grupos-armar', 'grupos.html?curso=dictaminador-nueva', null],
   ['grupos-no-alcanza', 'grupos.html?curso=poda-renovacion', null],

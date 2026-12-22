@@ -1760,7 +1760,7 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   comprueba(await pg.locator(`${deCurso('poda-nueva')} .gr-propio a`).count() === 1 && /1 persona de .* a su grupo APD-G-2026-005/.test(await limpio(`${deCurso('poda-nueva')} .gr-propio`)),
     t('la persona de una institución de gobierno que ya tiene su grupo lleva su enlace para agregarla ahí'));
   const veces = await pg.$$eval('[data-vista-tablero] [data-grupo]', (l) => l.map((x) => x.dataset.grupo));
-  comprueba(veces.length === datos.grupo.length && new Set(veces).size === veces.length, t(`cada grupo sale una sola vez en el tablero (${veces.join(', ')})`));
+  comprueba(veces.length === datos.grupo.filter((g) => !['concluido', 'cancelado'].includes(g.estado)).length && new Set(veces).size === veces.length, t(`cada grupo abierto sale una sola vez en el tablero (${veces.join(', ')})`));
   const partes = await pg.$$eval('[data-vista-tablero] .gr-acreditacion', (l) => l.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
   comprueba((await texto('#t-espera')) === 'Personas que esperan grupo' && (await texto('[data-titulo-grupos]')) === 'Grupos ya armados'
     && JSON.stringify(partes) === JSON.stringify(['Poda y derribo 9 personas', 'Dictaminador técnico 7 personas', 'Poda y derribo 3 grupos', 'Dictaminador técnico ningún grupo abierto']),
@@ -1772,7 +1772,7 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   comprueba(/Agregar 1 persona o más, arriba en su curso A más tardar el lunes 21 de diciembre/.test(await limpio(enEl('APD-G-2026-004'))) && /A más tardar el lunes 14 de diciembre/.test(await limpio(enEl('APD-G-2026-005')))
     && /Lo confirma Capacitación/.test(await limpio(enEl('APD-G-2026-005'))), t('el grupo por confirmar dice qué le falta, hasta cuándo se puede confirmar y quién lo confirma'));
   comprueba(await pg.isHidden('[data-le-toca]') && await pg.locator('[data-grupos] .btn').count() === 0, t('a quien arma los grupos no se le ofrece confirmar: eso es de Capacitación'));
-  comprueba(await pg.locator('[data-terminados]').getAttribute('open') === null && /\(3\)/.test(await limpio('[data-terminados-titulo]')), t('los grupos que ya terminaron van plegados, con cuántos son'));
+  comprueba(await pg.locator('[data-vista-tablero] details').count() === 0 && await pg.locator('.menu-enlace[href^="grupos-terminados.html"]').count() === 1, t('los grupos que ya terminaron no van aquí: tienen su página en el menú'));
   await sinDesborde(pg, t('tablero'));
   await captura(pg, `grupos-${sufijo}`);
 
@@ -1903,7 +1903,10 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   await llega4;
   await pg.goto(BASE + 'grupos.html');
   await listoGrupos(pg);
-  comprueba(/^Nueva 6 /.test(await limpio(deCurso('dictaminador-nueva'))) && await pg.locator('[data-terminados-lista] li[data-grupo="APD-G-2026-007"]').count() === 1, t('al cancelar, las personas regresan a la espera y el grupo pasa a los que ya terminaron'));
+  comprueba(/^Nueva 6 /.test(await limpio(deCurso('dictaminador-nueva'))) && await pg.locator('[data-vista-tablero] [data-grupo="APD-G-2026-007"]').count() === 0, t('al cancelar, las personas regresan a la espera y el grupo sale del tablero'));
+  await pg.goto(BASE + 'grupos-terminados.html');
+  await pg.waitForSelector('[data-filas] tr');
+  comprueba(await pg.locator('[data-filas] tr').first().getAttribute('data-grupo') === 'APD-G-2026-007' && /Cancelado.*No se reunió el cupo mínimo en el plazo previsto\./.test(await limpio('[data-filas] tr:first-child')), t('el grupo cancelado aparece primero en «Grupos terminados», con su motivo'));
 
   // Asistencia del instructor: no guarda con alguien sin marcar; guarda el día y avisa a quien ya no tiene derecho
   // Hay dos grupos en curso (el del caso «aprobó hoy» termina en la fecha de corte): se abre el que sigue en clases
@@ -2322,7 +2325,7 @@ async function armarGrupo(navegador, ancho, alto, sufijo) {
   comprueba(/Grupo armado con 5 personas/.test(await texto('[data-hecho]')) && await pg.evaluate(() => Boolean(document.activeElement.closest('[data-hecho]'))) && /del 18 al 22 de enero de 2027/.test(await texto('#t-grupo'))
     && !/hecho=/.test(pg.url()), t('Intro arma el grupo y lleva a su ficha, con el aviso y el foco en él; recargar no lo repite'));
   const pasos = await pg.$$eval('[data-recorrido-grupo] li', (l) => l.map((x) => `${x.querySelector('.gr-paso-nombre').textContent}:${x.dataset.estado}`));
-  comprueba(pasos.join() === 'Armado:hecho,Por confirmar:actual,Confirmado:falta,En curso:falta,Cerrado:falta' && await pg.locator('[data-recorrido-grupo] [aria-current="step"]').count() === 1, t(`la ficha dice en qué va, con aria-current en el actual (${pasos.join(', ')})`));
+  comprueba(pasos.join() === 'Armado:hecho,Por confirmar:actual,Confirmado:falta,En curso:falta,Concluido:falta' && await pg.locator('[data-recorrido-grupo] [aria-current="step"]').count() === 1, t(`la ficha dice en qué va, con aria-current en el actual (${pasos.join(', ')})`));
   await revisa('ficha de quien arma');
   // «Atrás» no regresa al formulario ya guardado: va al tablero
   await pg.goBack();
@@ -4239,7 +4242,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     ['material.html'], ['material-personal.html'], ['perfil-personal.html'], ['ayuda.html'], ['ayuda.html?perfil=facturacion'], ['citas.html'], [`cotejo.html?folio=${conCita.folio}`], [`cotejo.html?folio=${conCita.folio}`, 'cita futura'], [`cotejo.html?folio=${conCita.folio}`, 'con errores'], [`cotejo.html?folio=${conCita.folio}`, 'factura'],
     ['solicitud.html', 'menú de pruebas'], ['cuenta.html', 'menú de pruebas'], ['entrar.html', 'menú de pruebas'],
     // Catálogos de empresas y carreras (15/12/2026)
-    ['catalogos.html']];
+    ['catalogos.html'], ['grupos-terminados.html']];
   // «Cargar el documento correcto» de una cita en pausa, con la sesión de su persona (al final: cambia la sesión)
   const pausaHoy = datos.cita.find((x) => x.resultado === 'en_pausa' && x.programada_en.startsWith(datos.fecha_corte));
   const sCorregir = datos.solicitud.find((x) => x.id === pausaHoy.solicitud_id);
@@ -4348,8 +4351,8 @@ async function politicaContenido(navegador) {
   // asistido (25/10/2026); 26 sin él (decisión del 26/10/2026): se quita asistido.html y queda ventanilla.html («Consultar
   // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber); 25 con «Configuración» (configuracion.html, 13/12/2026)
   // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026); 29 con «Facturación» y «Cargar la factura»
-  // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026); 32 con «Ayuda» (ayuda.html, 16/12/2026)
-  comprueba(paginas.length === 32 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026); 32 con «Ayuda» (ayuda.html, 16/12/2026); 33 con «Grupos terminados» (grupos-terminados.html, 22/12/2026)
+  comprueba(paginas.length === 33 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Sin excepción desde el 21/12/2026: «Mis trámites» ya no lleva el mapa de Google dentro de la página (sólo el enlace a
      Google Maps junto al lugar), así que ninguna página permite marcos (frame-src) */
   const csp = [...politicas][0] || '';
@@ -9053,7 +9056,7 @@ async function perfilDirectivo(navegador) {
       const enlaces = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => [(a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim(), a.getAttribute('aria-current')]));
       // En teléfono las secciones están tras el botón «Menú» (menú lateral, 14/12/2026)
       if (ancho < 1024) await page.click('.menu-abrir');
-      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consulta de trámites', null], ['Grupos', null], ['Acreditaciones', 'page'], ['Configuración', null], ['Ayuda', null]])
+      comprueba(JSON.stringify(enlaces) === JSON.stringify([['Consulta de trámites', null], ['Grupos', null], ['Grupos terminados', null], ['Acreditaciones', 'page'], ['Configuración', null], ['Ayuda', null]])
         && /Rosa Ejemplo Directiva/.test(await texto26(page, '[data-sesion-personal]')) && /Perfil: directivo/.test(await texto26(page, '[data-sesion-personal]'))
         && await page.isVisible('[data-sesion-personal] a[href="ventanilla.html?perfil=directivo"]') && await page.isVisible('[data-sesion-personal] a[href="grupos.html?perfil=directivo"]'),
         t(`${donde}: su inicio es «Acreditaciones»; la cabecera dice «Perfil: directivo» y lleva «Acreditaciones», «Consulta de trámites», «Grupos», «Configuración» (consulta), «Ayuda» y «Cerrar sesión», a la vista`));
@@ -9393,13 +9396,11 @@ async function escritorioB(navegador) {
       await page.evaluate(() => document.querySelector('.plan-casilla').click());
       await page.waitForFunction(() => /de 25 lugares/.test(document.querySelector('[data-anuncios]').textContent), null, { timeout: 3000 }).catch(() => null);
       comprueba(/de 25 lugares/.test(await page.textContent('[data-anuncios]')) && await page.locator('main .btn-primario:visible').count() === 1, t('grupos: marcar en la lista anuncia «n de 25»; un solo botón principal'));
-      // El tablero: las personas que esperan arriba de los grupos; los que terminaron, plegados
+      // El tablero: las personas que esperan arriba de los grupos
       await page.goto(BASE + 'grupos.html');
       await listoGrupos(page);
       const orden2 = await page.evaluate(() => document.querySelector('[data-espera]').getBoundingClientRect().top < document.querySelector('[data-grupos]').getBoundingClientRect().top);
-      comprueba(orden2 && await page.locator('[data-cursos] .gr-fila').count() === 4 && await page.isHidden('[data-terminados-lista] li'), t('grupos: al entrar, las personas que esperan por curso y debajo los grupos; los que terminaron, plegados'));
-      await page.click('[data-terminados-titulo]');
-      comprueba(await page.isVisible('[data-terminados-lista] li'), t('grupos: «Ver los grupos que ya terminaron» los despliega'));
+      comprueba(orden2 && await page.locator('[data-cursos] .gr-fila').count() === 4, t('grupos: al entrar, las personas que esperan por curso y debajo los grupos'));
     }
     comprueba(!errores.length, t(`${w} × ${h}: sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
     await ctx.close();
@@ -9930,6 +9931,7 @@ async function escritorioComun(navegador) {
     ['material del personal', 'material-personal.html', '[data-sesion-personal] a', false],
     ['configuración', 'configuracion.html', '[data-sesion-personal] a', false],
     ['catálogos', 'catalogos.html', '[data-sesion-personal] a', false],
+    ['grupos terminados', 'grupos-terminados.html', '[data-filas] tr', false],
     ['facturación', 'facturacion.html', '[data-sesion-personal] a', false],
     ['cargar la factura', `factura.html?folio=${(datos.solicitud.find((x) => x.estado === 'lista_para_curso' && !x.factura_id) || {}).folio}`, '#factura:not([hidden])', false],
     ['consultar un trámite', 'ventanilla.html', '[data-sesion-personal] a', false]
@@ -10089,7 +10091,7 @@ async function escritorioA(navegador) {
       const { c, pg, errores } = await nuevo(ancho, alto);
       const malas = [];
       for (const url of ['revision.html', 'revisar.html?folio=' + poda.folio, 'citas.html', 'cotejo.html?folio=' + conCita.folio, 'grupos.html', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`,
-        'asistencia.html', 'aplicar.html', 'grupos.html?perfil=capacitacion', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'facturacion.html',
+        'asistencia.html', 'aplicar.html', 'grupos.html?perfil=capacitacion', 'grupos-terminados.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'facturacion.html',
         // El menú más largo: el de administración (revisión del menú, 14/12/2026)
         'revision.html?perfil=administracion']) {
         await pg.goto(BASE + url);
@@ -11166,6 +11168,65 @@ async function catalogosPantalla(navegador) {
   } finally { await c.close(); }
 }
 
+/* «Grupos terminados» (decisión de Liber del 22/12/2026; SOLO=terminados o SOLO=grupos): los concluidos y los cancelados en
+   su propia página, del más reciente al más antiguo, con búsqueda y dos filtros; la ficha de uno de ellos regresa ahí. */
+async function gruposTerminados(navegador, ancho, alto) {
+  const t = (m) => `[grupos terminados ${ancho} px] ${m}`;
+  const revisaAxe = revisaAxe26(t);
+  const { c, page, errores } = await contexto26(navegador, ancho, alto);
+  const folios = () => page.$$eval('[data-filas] tr', (l) => l.filter((x) => x.checkVisibility()).map((x) => x.dataset.grupo).join());
+  const abre = async (url) => { await page.goto(BASE + url); await page.waitForSelector('[data-filas] tr', { state: 'attached' }); };
+  const espera = (lista) => page.waitForFunction((l) => [...document.querySelectorAll('[data-filas] tr')].filter((x) => x.checkVisibility()).map((x) => x.dataset.grupo).join() === l, lista, { timeout: 3000 }).then(() => true, () => false);
+  try {
+    await abre('grupos-terminados.html');
+    const suyos = datos.grupo.filter((g) => ['concluido', 'cancelado'].includes(g.estado)).sort((a, b) => Date.parse(b.estado_desde) - Date.parse(a.estado_desde));
+    const todos = suyos.map((g) => g.folio).join();
+    comprueba(await folios() === todos && (await page.textContent('[data-cuenta]')) === `${suyos.length} grupos`, t(`los ${suyos.length}, del más reciente al más antiguo (${todos})`));
+    const fila = async (folio) => (await page.innerText(`[data-grupo="${folio}"]`)).replace(/\s+/g, ' ');
+    const r = [await fila('APD-G-2026-001'), await fila('APD-G-2026-002'), await fila('APD-G-2026-006')];
+    comprueba(/Concluido/.test(r[0]) && /Aprobaron 8 de 10/.test(r[0]) && /Sin fechas/.test(r[1]) && /Cancelado/.test(r[1]) && /No se reunió el cupo mínimo/.test(r[1]) && /Aprobaron 4 de 5/.test(r[2]),
+      t('cada uno dice cómo terminó: cuántas aprobaron o por qué se canceló'));
+    await sinDesborde(page, t('la lista'));
+    await revisaAxe(page, 'la lista');
+    // Buscar por persona y por folio; la búsqueda no va en la dirección
+    const ins = datos.inscripcion.find((i) => i.grupo_id === datos.grupo.find((g) => g.folio === 'APD-G-2026-006').id);
+    const quien = datos.solicitante.find((p) => p.id === datos.solicitud.find((s) => s.id === ins.solicitud_id).solicitante_id);
+    await page.fill('#buscar', `${quien.nombre} ${quien.primer_apellido}`.toUpperCase());
+    comprueba(await espera('APD-G-2026-006') && !new URL(page.url()).search, t('buscar a una persona deja su grupo, y su nombre no queda en la dirección'));
+    await page.fill('#buscar', '2026-001');
+    comprueba(await espera('APD-G-2026-001'), t('buscar por folio'));
+    await page.fill('#buscar', 'nada que coincida');
+    comprueba(await espera('') && await page.isVisible('[data-tabla-vacia]') && /Se muestran 0 de 3/.test(await page.textContent('[data-cuenta]')), t('sin coincidencias lo dice'));
+    await page.fill('#buscar', '');
+    await espera(todos);
+    // Filtros: van en la dirección y se conservan al volver de la ficha
+    if (ancho < 760) {
+      comprueba(await page.isHidden('#f_termino'), t('en teléfono los filtros van plegados'));
+      await page.click('[data-filtrar]');
+    }
+    await page.selectOption('#f_termino', 'cancelado');
+    comprueba(await espera('APD-G-2026-002') && /termino=cancelado/.test(page.url()), t('filtrar por cómo terminó'));
+    await page.click('[data-grupo="APD-G-2026-002"] a');
+    await page.waitForURL(/grupo\.html/);
+    await page.waitForSelector('.menu-enlace[aria-current="page"]', { state: 'attached' });
+    comprueba((await page.textContent('.btn-atras')).trim() === 'Grupos terminados' && await page.getAttribute('.btn-atras', 'href') === 'grupos-terminados.html'
+      && await page.locator('.menu-enlace[aria-current="page"][href="grupos-terminados.html"]').count() === 1, t('la ficha de un grupo terminado regresa a «Grupos terminados» y así se marca en el menú'));
+    await page.goBack();
+    comprueba(await espera('APD-G-2026-002') && await page.inputValue('#f_termino') === 'cancelado', t('con «Atrás» sigue el filtro'));
+    await abre('grupos-terminados.html?curso=poda-renovacion');
+    comprueba(await folios() === suyos.filter((g) => g.tipo_acreditacion === 'poda' && g.modalidad === 'renovacion').map((g) => g.folio).join(), t('filtrar por curso desde la dirección'));
+    // Cada perfil conserva el suyo al abrir la ficha
+    for (const perfil of ['capacitacion', 'administracion', 'directivo']) {
+      await abre(`grupos-terminados.html?perfil=${perfil}`);
+      const href = await page.getAttribute('[data-filas] a', 'href');
+      await page.click('[data-filas] a');
+      await page.waitForURL(/grupo\.html/);
+    await page.waitForSelector('.menu-enlace[aria-current="page"]', { state: 'attached' });
+      comprueba(href.endsWith(`&perfil=${perfil}`) && await page.getAttribute('.btn-atras', 'href') === `grupos-terminados.html?perfil=${perfil}`, t(`${perfil}: la ficha y el regreso conservan su perfil`));
+    }
+    comprueba(!errores.length, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 2).join(' | ') : ''}`));
+  } finally { await c.close(); }
+}
 /* ── Menú del personal por perfil (revisión de Liber del 14/12/2026; SOLO=menu) ──
    Cada perfil ve sólo sus opciones, en el orden de su trabajo, y cada enlace conserva el perfil: la administración ya no
    se vuelve «revisión y cotejo» al entrar a «Revisión documental», «Citas de cotejo», «Grupos» o «Material de estudio», y
@@ -11176,12 +11237,12 @@ const MENU_ESPERADO = {
   // «Ayuda» al final, en todos los perfiles (bloque 1B, 16/12/2026; en columna, grupo «Sistema»)
   // Menú lateral por categorías (decisión de Liber del 14/12/2026): Trámites, Capacitación, Acreditaciones, Facturación y
   // Administración, con los nombres completos
-  revision_cotejo: ['revision.html', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Acreditaciones', 'Ayuda']],
+  revision_cotejo: ['revision.html', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Grupos terminados', 'Acreditaciones', 'Ayuda']],
   // Una sola entrada «Grupos» para todos los perfiles (decisión de Liber del 16/12/2026)
-  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos', 'Ayuda']],
-  capacitacion: ['grupos.html?perfil=capacitacion', ['Grupos', 'Material de estudio', 'Configuración', 'Ayuda']],
+  administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Grupos terminados', 'Material de estudio', 'Acreditaciones', 'Facturación', 'Configuración', 'Catálogos', 'Ayuda']],
+  capacitacion: ['grupos.html?perfil=capacitacion', ['Grupos', 'Grupos terminados', 'Material de estudio', 'Configuración', 'Ayuda']],
   instructor: ['asistencia.html', ['Asistencia', 'Aplicación de examen', 'Ayuda']],
-  directivo: ['acreditaciones.html?perfil=directivo', ['Consulta de trámites', 'Grupos', 'Acreditaciones', 'Configuración', 'Ayuda']],
+  directivo: ['acreditaciones.html?perfil=directivo', ['Consulta de trámites', 'Grupos', 'Grupos terminados', 'Acreditaciones', 'Configuración', 'Ayuda']],
   facturacion: ['facturacion.html', ['Facturación', 'Ayuda']]
 };
 /* Menú lateral del personal (decisiones de Liber del 14/12/2026; SOLO=menu): en computadora, columna a la izquierda del
@@ -11500,6 +11561,10 @@ try {
   if (toca('grupos', 'semana')) {
     await parte('semana de Capacitación en teléfono', () => semanaDeCapacitacion(navegador, 390, 844));
     await parte('semana de Capacitación en escritorio', () => semanaDeCapacitacion(navegador, 1280, 900));
+  }
+  if (toca('grupos', 'terminados')) {
+    await parte('grupos terminados en teléfono', () => gruposTerminados(navegador, 390, 844));
+    await parte('grupos terminados en escritorio', () => gruposTerminados(navegador, 1280, 900));
   }
   if (toca('menu')) {
     await parte('menú por perfil en teléfono', () => menuPorPerfil(navegador, 390, 844));

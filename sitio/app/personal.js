@@ -397,7 +397,7 @@
     en_integracion: { texto: 'Por confirmar', tono: 'pend' },
     confirmado: { texto: 'Confirmado', tono: 'ok' },
     en_curso: { texto: 'En curso', tono: 'marcha' },
-    concluido: { texto: 'Cerrado', tono: 'cerrado' },
+    concluido: { texto: 'Concluido', tono: 'cerrado' },
     cancelado: { texto: 'Cancelado', tono: 'cerrado' }
   };
   /* La situación de un grupo confirmado o en curso según la fecha: una sola cuenta para «Grupos», «Capacitación» y la
@@ -707,7 +707,7 @@
   // Categorías del menú, en el orden del trámite; cada sección por su clave (la «actual» de cada pantalla)
   const CATEGORIAS_MENU = [
     ['Trámites', ['revision', 'citas', 'ventanilla']],
-    ['Capacitación', ['grupos', 'capacitacion', 'material', 'asistencia', 'aplicar']],
+    ['Capacitación', ['grupos', 'terminados', 'capacitacion', 'material', 'asistencia', 'aplicar']],
     ['Acreditaciones', ['acreditaciones']],
     ['Facturación', ['facturacion']],
     ['Administración', ['configuracion', 'catalogos']],
@@ -726,6 +726,7 @@
       administracion: 'Arme los grupos, asigne la persona instructora, confírmelos y ajuste, con motivo, su cupo y la hora del examen.',
       directivo: 'Consulte los grupos de cada curso, sólo de lectura.'
     },
+    terminados: 'Consulte los grupos que ya concluyeron o se cancelaron, con sus personas y su resultado.',
     material: 'Suba, reemplace, publique u oculte los documentos del material de estudio que se ven en la página pública.',
     asistencia: 'Capture la asistencia de sus grupos, día por día.',
     aplicar: 'El último día, pase lista en el salón de cómputo y entregue a cada persona presente su código del examen.',
@@ -753,6 +754,7 @@
     citas: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
     ventanilla: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
     grupos: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21 19"/>',
+    terminados: '<path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"/>',
     capacitacion: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
     material: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2"/><path d="M9 7h6"/>',
     asistencia: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
@@ -867,6 +869,8 @@
     const seccion = (href, clave, texto) => ({ href: enlaceDelPerfil(href, perfil), clave, texto });
     // «Acreditaciones» (consulta, cancelación y reposición; sesión de trabajo del 23/10/2026), con el perfil de la prueba
     const acreditaciones = seccion('acreditaciones.html', 'acreditaciones', 'Acreditaciones');
+    // «Grupos terminados»: debajo de «Grupos» para todos los que ven «Grupos» (decisión de Liber del 22/12/2026)
+    const terminados = seccion('grupos-terminados.html', 'terminados', 'Grupos terminados');
     const secciones = perfil === 'instructor'
       // Instructor(a): sólo sus grupos; sin «Acreditaciones» (decisión de Liber del 15/12/2026)
       ? [seccion('asistencia.html', 'asistencia', 'Asistencia'), seccion('aplicar.html', 'aplicar', 'Aplicación de examen')]
@@ -874,14 +878,14 @@
       // 26/10/2026), «Consulta de trámites» y «Grupos», sólo de lectura. Una sola entrada «Grupos» para todos los perfiles
       // (decisión de Liber del 16/12/2026): antes el directivo y Capacitación entraban a «Grupos por confirmar»
       : perfil === 'directivo' ? [acreditaciones, seccion('ventanilla.html?perfil=directivo', 'ventanilla', 'Consulta de trámites'),
-        seccion('grupos.html?perfil=directivo', 'grupos', 'Grupos'), seccion('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
+        seccion('grupos.html?perfil=directivo', 'grupos', 'Grupos'), terminados, seccion('configuracion.html?perfil=directivo', 'configuracion', 'Configuración')]
       : perfil === 'capacitacion'
         // Material de estudio: lo suben Capacitación y administración (perfiles_material; decisión de Liber del 14/12/2026)
-        ? [seccion('grupos.html?perfil=capacitacion', 'grupos', 'Grupos'), seccion('material-personal.html', 'material', 'Material de estudio'),
+        ? [seccion('grupos.html?perfil=capacitacion', 'grupos', 'Grupos'), terminados, seccion('material-personal.html', 'material', 'Material de estudio'),
           seccion('configuracion.html?perfil=capacitacion', 'configuracion', 'Configuración')]
         // Facturación (decisión D5 de Liber, 13/12/2026): sólo su bandeja
         : perfil === 'facturacion' ? [seccion('facturacion.html', 'facturacion', 'Facturación')]
-          : [seccion('revision.html', 'revision', 'Revisión documental'), seccion('citas.html', 'citas', 'Cotejo documental'), seccion('grupos.html', 'grupos', 'Grupos'),
+          : [seccion('revision.html', 'revision', 'Revisión documental'), seccion('citas.html', 'citas', 'Cotejo documental'), seccion('grupos.html', 'grupos', 'Grupos'), terminados,
             acreditaciones,
             // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
             seccion('ventanilla.html', 'ventanilla', 'Consulta de trámites')]

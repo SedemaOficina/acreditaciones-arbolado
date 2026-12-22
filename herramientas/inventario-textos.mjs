@@ -20,6 +20,7 @@ const PAGINAS = [
   ['reposicion.html', 'Reposición de tu credencial'],
   // «Grupos» paso a paso, del personal (decisión del 24/10/2026: sustituye al planeador y a «Programar un curso»)
   ['grupos.html', 'Grupos (personal)'],
+  ['grupos-terminados.html', 'Grupos terminados (personal)'],
   // Inicio del área de Instructores y Capacitación (ajustes del equipo, 25/10/2026)
   ['capacitacion.html', 'Lleva a «Grupos» (personal)'],
   // Consulta general del personal (sin registro asistido, decisión de Liber del 26/10/2026)

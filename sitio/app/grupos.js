@@ -9,7 +9,8 @@
           no se abre otro: combinado_con_lugares) o cuántas faltan. La gente de una institución de gobierno que ya tiene su
           grupo, o que alcanza para uno, lleva su enlace debajo.
        · «Grupos ya armados»: cada grupo una vez, con su situación, hasta cuándo se confirma o recibe, y la acción de este
-          perfil o quién sigue. Lo que le toca a este perfil va primero. Los que ya terminaron, plegados.
+          perfil o quién sigue. Lo que le toca a este perfil va primero. Los que ya terminaron van en
+          «Grupos terminados» (grupos-terminados.html).
        Qué sigue y a quién le toca lo dice APD_PERSONAL (siguePara, esperaDeCurso): lo mismo en la ficha y en el menú.
      «Armar grupo» (?curso=, ?tramite=; ?de= para el grupo propio de una institución): la semana (las tres primeras que se
        pueden y, plegado, el calendario) y las personas, ya marcadas las que más esperan. Un botón lo crea.
@@ -830,13 +831,6 @@
       $('[data-grupos]').parentElement.hidden = !demas.length;
       $('[data-sin-grupos]').hidden = demas.length > 0;
       $('[data-sin-grupos]').textContent = mios.length ? 'No hay otros grupos abiertos.' : 'No hay grupos abiertos.';
-      const hechos = todos.filter((x) => ['concluido', 'cancelado'].includes(x.g.estado));
-      $('[data-terminados]').hidden = !hechos.length;
-      $('[data-terminados-titulo]').textContent = `Ver los grupos que ya terminaron (${hechos.length})`;
-      $('[data-terminados-lista]').replaceChildren(...hechos.map((x) => el('li', { class: 'plan-terminado', 'data-grupo': x.g.folio }, [
-        APD.grupoTitulo(x.g, datos), estado(x.situacion.texto, x.situacion.tono),
-        el('a', { class: 'btn-enlace', href: ficha(x.g.folio), 'aria-label': `Ver el grupo ${x.calculado} · ${x.g.folio}`, texto: 'Ver' })
-      ])));
     }
     function modalidad(m) { return m === 'renovacion' ? 'Renovación' : 'Nueva'; }
     // Las fechas en corto, como en la maqueta que aprobó Liber; con el día de la semana, en la ficha

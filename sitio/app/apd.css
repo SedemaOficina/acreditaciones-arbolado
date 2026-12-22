@@ -315,6 +315,7 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
   .filtros-bandeja { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: end; }
   .btn-filtrar { display: none; }
   .filtros-extra { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .filtros-dos > .filtros-extra { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filtros-extra[data-plegado="true"] { display: grid; }
 }
 .resumen-filtro { color: var(--gris); font-size: var(--t-sm); margin-block: 0 var(--e-2); }
@@ -743,10 +744,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .plan-bloque-cabeza > :nth-child(3) { grid-column: 2; justify-self: start; }
 .plan-bloque-cabeza > .casilla-input { margin: 0; }
 .plan-bloque-nombre { font: var(--peso-semi) var(--t-sm)/var(--interlineado-compacto) var(--fuente-titulo); color: var(--dorado-txt); overflow-wrap: anywhere; }
-/* «Grupos que ya terminaron»: el plegable del estándar (details.plegable; C6-06) */
-.plan-terminados-lista { display: grid; margin: 0; padding: 0 var(--e-4) var(--e-2); list-style: none; }
-.plan-terminado { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); padding-block: var(--e-2); border-block-start: var(--b-1) solid var(--linea); }
-
 .prog-personas { display: grid; gap: var(--e-2); margin: 0 0 var(--e-3); padding: 0; list-style: none; }
 .prog-ya-titulo { margin: 0 0 var(--e-1); font-weight: var(--peso-fuerte); }
 .prog-ya { margin: 0 0 var(--e-4); padding-inline-start: var(--e-5); list-style: disc; font-size: var(--t-sm); }
