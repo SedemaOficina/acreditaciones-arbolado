@@ -3700,3 +3700,15 @@ al final; la barra de lugares llevaba dos verdes que no se distinguían, y «Agr
 - `revisar-acomodos.mjs`: «columna-angosta» sumaba los renglones de cada paso (nombre, fecha y qué pasa) como un solo párrafo. Ahora
   mide el renglón más largo, con el mismo límite (90 letras en menos de 220 px); con un renglón largo de prueba sigue avisando.
 - Reglas, base, correos y lineamientos, sin cambios.
+
+## 2026-12-22 · Bloque 201 · Los datos para pagar, para llevarlos a la ventanilla
+
+Petición de Liber: un botón para imprimir o guardar en imagen los datos bancarios y darlos en la ventanilla del banco.
+
+- `app/pago.js` nuevo: «Guardar como imagen» dibuja en el navegador un PNG de 1080 px de ancho y lo descarga; «Imprimir» abre
+  `documento.html?doc=pago` y la ventana de impresión, una sola vez. Van debajo de la cuenta en «Mis trámites», en la cita y en
+  la reposición de la credencial; sin los datos de la cuenta, no aparecen.
+- Documento nuevo «Datos para tu pago» en la lista de documentos del trámite. Sin nombre ni CURP.
+- `documentos.css`: los botones de la barra de un documento quedan de la misma altura (el margen del estándar los desigualaba).
+- Pruebas: `SOLO=pago`, con la descarga, la hoja y la impresión en teléfono y computadora.
+- Reglas, base, correos y lineamientos, sin cambios.

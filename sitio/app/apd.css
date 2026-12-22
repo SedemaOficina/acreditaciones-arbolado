@@ -1430,6 +1430,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .lectura-revision .lectura-datos { margin: 0.25rem 0 0; }
 
 /* Enlace a los documentos del trámite en las tarjetas de «Mis trámites» (documento.html; 13/12/2026) */
+.pago-llevar { display: grid; gap: var(--e-2); }
+.pago-llevar > p { margin: 0; }
+.pago-dice:empty { display: none; }
 .ficha-documentos { margin: 0; }
 .ficha-documentos .btn-enlace { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--objetivo-min); }
 /* Cancelar la solicitud (auditoría C8-A, 20/12/2026): al pie de la ficha, separada de lo que toca hacer */
