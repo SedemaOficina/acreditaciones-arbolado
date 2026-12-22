@@ -114,9 +114,16 @@
   function inicia(g) {
     return APD_PERSONAL.guardaGrupo({ tipo: 'iniciar', grupo_id: g.id, por: APD_PERSONAL.REVISORA.usuario }).then(() => { location.reload(); return ''; });
   }
-  // El mínimo del grupo, sólo en la prueba: con pocas personas en espera del curso, el grupo se puede confirmar
-  function bajaMinimo(g, n, recarga) {
-    return APD_PERSONAL.guardaGrupo({ tipo: 'minimo_prueba', grupo_id: g.id, cupo_minimo: n, por: 'recorrido.prueba' }).then(() => { if (recarga) location.reload(); return ''; });
+  // El mínimo del curso, sólo en la prueba: con pocas personas en espera, el grupo se puede armar (un grupo nace completo,
+  // decisión de Liber del 22/12/2026). Evento «minimo_prueba» de archivos-prueba.js
+  function bajaMinimo(s, n) {
+    return APD_PERSONAL.guardaGrupo({ tipo: 'minimo_prueba', tipo_acreditacion: s.tipo_acreditacion, modalidad: s.modalidad, cupo_minimo: n, por: 'recorrido.prueba' }).then(() => { location.reload(); return ''; });
+  }
+  // Quienes esperan el curso de esa solicitud, si no alcanzan para armar un grupo; si alcanzan o hay uno con lugares, 0
+  function esperanPocas(s, datos) {
+    if (!s || !global.APD_PERSONAL || s.estado !== 'lista_para_curso') return 0;
+    const x = APD_PERSONAL.esperaDeCurso(datos, s.tipo_acreditacion, s.modalidad);
+    return !x.abierto && x.falta ? x.lista.length : 0;
   }
   // Emisión y entrega simuladas en un paso (el atajo; la pantalla del personal es «Entregar la credencial», P203):
   // evento «emitida» de la prueba (archivos-prueba.js)
@@ -302,8 +309,17 @@
          y derribo, no se ofrecen grupos de dictaminador). Si el curso tiene un grupo combinado con lugares, va ahí: mientras
          tenga lugares no se abre otro (combinado_con_lugares, decisión de Liber del 17/12/2026) */
       que: (st, datos) => { const s = solicitudDe(st, datos); const ab = combinadoAbierto(s, datos);
-        if (ab) return `En «Grupos», el curso ${APD.cursoLargo(s.tipo_acreditacion, s.modalidad).toLocaleLowerCase('es-MX')} ya tiene el grupo combinado ${ab.g.folio} con lugares: presiona «Agregar personas» en ese grupo, marca a ${nombreDe(st, datos)} y presiona «Guardar».`;
-        return `En «Grupos», confirma el curso ${s ? `de ${APD.cursoLargo(s.tipo_acreditacion, s.modalidad).toLocaleLowerCase('es-MX')}` : 'del trámite'}, elige una semana sin otros grupos (la persona instructora debe estar libre), deja marcada a ${nombreDe(st, datos)} y presiona «Crear el grupo».`; },
+        if (ab) return `En «Grupos», el curso ${APD.cursoLargo(s.tipo_acreditacion, s.modalidad).toLocaleLowerCase('es-MX')} ya tiene el grupo combinado ${ab.g.folio} con lugares: presiona «Agregar a ese grupo», deja marcada a ${nombreDe(st, datos)} y presiona «Agregar».`;
+        return `En «Armar grupo», elige una semana (la persona instructora debe estar libre), deja marcada a ${nombreDe(st, datos)} y presiona «Armar grupo».`; },
+      /* Un curso con poca gente en espera (renovación, dictaminador) no junta el mínimo para armar un grupo: la prueba lo
+         baja sólo para ese curso, con un botón que lo dice */
+      extra: (st, datos) => {
+        const s = solicitudDe(st, datos);
+        const n = esperanPocas(s, datos);
+        if (!n) return null;
+        return { nota: `En este curso ${n === 1 ? 'espera 1 persona' : `esperan ${n} personas`} y un grupo se arma con ${APD.curso(datos, s.tipo_acreditacion, s.modalidad).cupo_minimo} o más. «Bajar el mínimo a ${n}» lo permite sólo aquí, en la prueba.`,
+          boton: `Bajar el mínimo a ${n}`, accion: () => bajaMinimo(s, n) };
+      },
       pantalla: (st) => `grupos.html?tramite=${encodeURIComponent(st.folio || '')}`, sesion: 'personal',
       hecho: (st, datos) => {
         const x = inscripcionDe(st, datos);
@@ -317,56 +333,38 @@
         const s = solicitudDe(st, datos);
         if (!s || !$('#armar')) return 'Esta pantalla no tiene «Grupos».';
         const ab = combinadoAbierto(s, datos);
+        // La pantalla se vuelve a cargar y «Hacerlo por mí» sigue al volver (monta lo retoma)
+        const alVolver = () => { try { sessionStorage.setItem(SEGUIR, String(st.paso)); } catch (e) { /* sin almacenamiento: se pulsa otra vez */ } };
         if (ab && new URLSearchParams(location.search).get('grupo') !== ab.g.folio) {
-          // A la pantalla corta «Agregar personas» de ese grupo; «Hacerlo por mí» sigue al llegar (monta lo retoma)
-          try { sessionStorage.setItem(SEGUIR, String(st.paso)); } catch (e) { /* sin almacenamiento: se pulsa otra vez */ }
-          location.href = `grupos.html?grupo=${encodeURIComponent(ab.g.folio)}&paso=3`;
+          // A la pantalla corta «Agregar personas» de ese grupo
+          alVolver();
+          location.href = `grupos.html?grupo=${encodeURIComponent(ab.g.folio)}&paso=3&personas=${encodeURIComponent(s.folio)}`;
           return '';
         }
-        await hasta(() => global.FormKit && FormKit.pasos && $('#armar[data-formkit="listo"]'));
-        if (ab) {
-          const k = await hasta(() => $(`[data-personas] input.plan-casilla[value="${s.folio}"]`));
-          if (!k) return `${s.folio} no está en la espera de este curso.`;
-          if (!k.checked) k.click();
-          await espera(150);
-          const g = $('#armar [data-paso]:not([hidden]) [data-accion="siguiente"]');
-          if (!g) return 'No se encontró «Guardar».';
-          g.click();
-          return '';
+        const n = esperanPocas(s, datos);
+        if (n) { alVolver(); return bajaMinimo(s, n); }
+        const form = await hasta(() => $('#armar[data-formkit="listo"]:not([hidden])'));
+        if (!form) return 'En este curso no se puede armar un grupo ahora: revisa el aviso de la pantalla.';
+        if (!ab) {
+          // Una semana sin otros grupos: la persona instructora de la prueba está libre (se buscan hasta tres meses)
+          let semana = null;
+          for (let m = 0; m < 4 && !semana; m++) {
+            semana = [...document.querySelectorAll('.arm-semana-elegir')].find((b) => /Caben 2 grupos/.test(b.getAttribute('aria-label') || ''));
+            if (!semana && $('[data-mes="1"]')) { $('[data-mes="1"]').click(); await espera(250); }
+          }
+          if (!semana) return 'No hay una semana libre en los próximos meses: elígela tú.';
+          if (semana.getAttribute('aria-pressed') !== 'true') { semana.click(); await espera(150); }
         }
-        const siguiente = async () => { const b = $('#armar [data-paso]:not([hidden]) [data-accion="siguiente"]'); if (b) { b.click(); await espera(250); } return Boolean(b); };
-        if (!marca(`input[name="curso"][value="${s.tipo_acreditacion}-${s.modalidad}"]`) && !$(`input[name="curso"][value="${s.tipo_acreditacion}-${s.modalidad}"]`)) return 'No está el curso de esta solicitud.';
-        await siguiente();
-        // Una semana sin otros grupos: la persona instructora de la prueba está libre (se buscan hasta tres meses)
-        let semana = null;
-        for (let m = 0; m < 4 && !semana; m++) {
-          semana = [...document.querySelectorAll('.arm-semana-elegir')].find((b) => /Caben 2 grupos/.test(b.getAttribute('aria-label') || ''));
-          if (!semana && $('[data-mes="1"]')) { $('[data-mes="1"]').click(); await espera(250); }
-        }
-        if (!semana) return 'No hay una semana libre en los próximos meses: elígela tú.';
-        if (semana.getAttribute('aria-pressed') !== 'true') { semana.click(); await espera(150); }
-        await siguiente();
         const k = $(`[data-personas] input.plan-casilla[value="${s.folio}"]`);
         if (!k) return `${s.folio} no está en la espera de este curso.`;
         if (!k.checked) k.click();
-        await siguiente();
-        const crear = $('[data-armar="crear"]');
-        if (!crear) return 'No se pudo llegar a «Crear el grupo»: revisa los pasos.';
-        crear.click();
+        await espera(150);
+        $('#armar [data-armar]').click();
         return '';
       } },
     { papel: 'Capacitación', quien: () => (global.APD_PERSONAL ? APD_PERSONAL.CAPACITACION.nombre : 'Patricia Ejemplo Capacitadora'), titulo: 'Asigna la persona instructora y confirma el grupo',
       que: (st) => `En la ficha del grupo ${st.grupo || ''}, elige a ${INSTRUCTORA()} como persona instructora (es quien pasa la asistencia en el paso 10) y confirma el grupo.`,
       pantalla: (st) => `grupo.html?folio=${encodeURIComponent(st.grupo || '')}&perfil=capacitacion`, sesion: 'personal',
-      /* Un curso con poca gente en espera (renovación, dictaminador) no junta el mínimo para confirmar: la prueba lo baja
-         sólo para este grupo, con un botón que lo dice (evento «minimo_prueba» de archivos-prueba.js) */
-      extra: (st, datos) => {
-        const g = grupoDe(st, datos);
-        const n = g ? datos.inscripcion.filter((i) => i.grupo_id === g.id && i.activa).length : 0;
-        if (!g || g.estado !== 'en_integracion' || !n || n >= g.cupo_minimo) return null;
-        return { nota: `El grupo tiene ${APD.plural(n, 'persona', 'personas')} y para confirmarlo se piden al menos ${g.cupo_minimo}: en este curso no hay más personas en espera en los datos de prueba. «Bajar el mínimo de este grupo a ${n}» lo permite sólo aquí, en la prueba.`,
-          boton: `Bajar el mínimo de este grupo a ${n}`, accion: () => bajaMinimo(g, n) };
-      },
       hecho: (st, datos) => {
         const g = grupoDe(st, datos);
         if (!g || !['confirmado', 'en_curso', 'concluido'].includes(g.estado)) return null;
@@ -375,15 +373,6 @@
       },
       haz: async () => {
         const st = lee();
-        const datos = await APD.cargar();
-        const g = grupoDe(st, datos);
-        const n = g ? datos.inscripcion.filter((i) => i.grupo_id === g.id && i.activa).length : 0;
-        if (g && g.estado === 'en_integracion' && n && n < g.cupo_minimo) {
-          // La ficha no se vuelve a pintar sola: se recarga y «Hacerlo por mí» sigue al volver (monta lo retoma)
-          try { sessionStorage.setItem(SEGUIR, String(st.paso)); } catch (e) { /* sin almacenamiento: se pulsa otra vez */ }
-          await bajaMinimo(g, n, true);
-          return '';
-        }
         const form = await hasta(() => $('#confirmar:not([hidden])'));
         if (!form || !global.APD_PERSONAL) return 'Este grupo no se puede confirmar desde aquí: revisa que tenga semana y al menos el cupo mínimo.';
         const sel = $('#instructor');
