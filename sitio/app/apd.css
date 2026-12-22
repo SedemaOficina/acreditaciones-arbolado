@@ -906,6 +906,10 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-pasos { display: grid; gap: var(--e-2); margin: var(--e-4) 0 var(--e-5); padding: 0; list-style: none; }
 .gr-pasos > li { padding: var(--e-1) 0 var(--e-1) var(--e-3); border-inline-start: var(--b-4) solid var(--linea); font-size: var(--t-sm); color: var(--gris); }
 .gr-paso-nombre { display: block; font-size: var(--t-md); font-weight: var(--peso-medio); color: var(--gris); }
+/* Quién hace el paso y qué pasa en él; la fecha guarda su renglón aunque no haya, para que los textos queden parejos */
+.gr-paso-fecha, .gr-paso-que { display: block; }
+.gr-paso-que { flex-basis: 100%; margin-block-start: var(--e-1); }
+.gr-pasos > li[data-estado="actual"] .gr-paso-que { color: var(--texto); }
 .gr-pasos > li[data-estado="hecho"] { border-color: var(--ok); }
 .gr-pasos > li[data-estado="hecho"] .gr-paso-nombre { color: var(--texto); }
 .gr-pasos > li[data-estado="actual"] { border-color: var(--guinda); }
@@ -928,6 +932,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 }
 @media (min-width: 760px) {
   .gr-pasos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .gr-paso-fecha { min-block-size: 1lh; }
   .gr-pasos > li { padding: var(--e-2) 0 0; border-inline-start: 0; border-block-start: var(--b-4) solid var(--linea); }
   .gr-pie { grid-template-columns: minmax(0, 1fr) auto; }
   .gr-tabla .gr-acreditacion > th { display: table-cell; border-radius: 0; }
