@@ -3574,3 +3574,18 @@ ofrecía el PDF; el XML es el comprobante fiscal que pide la contabilidad de una
   `FACTURA_<NOMBRE>.xml`. Las facturas de los ficticios no traen el XML: no se ofrece.
 - Pruebas: `SOLO=factura-real` comprueba que la descarga es el mismo XML que se cargó y que sin XML no aparece el botón.
 - Sin cambios de base, reglas, correos (F1 ya lo decía) ni lineamientos.
+
+## 2026-12-22 · Bloque 194 · «Revisiones anteriores» en la columna de la persona
+
+Liber reportó que en Revisar (tercera revisión) «Revisiones anteriores» era muy grande y le quitaba el foco al siguiente
+paso. Vio maquetas y eligió la opción A.
+
+- `app/revisar.js`: «Revisiones anteriores» se coloca desde 1280 px en `.persona-lateral-caso` (debajo de «Última
+  oportunidad»), de 1024 a 1279 px con los avisos de escritorio y en teléfono en su lugar; sin la clase `tarjeta` en
+  computadora; ya no se abre solo en una reenviada. El aviso de la última oportunidad lleva `data-fuera-de-resultado`
+  fuera de «Resultado» y en computadora no se ve ahí.
+- `app/apd.css`: estilo compacto en la columna y en los avisos; regla del aviso fuera de «Resultado».
+- Pruebas: C1-04 (cerrado), ajustes del 25/10 (etiqueta junto a la persona y aviso en «Resultado»), escritorio A (en la
+  columna, cerrado y sin tarjeta).
+- Sin cambios en base, correos, lineamientos ni tablero (sólo pantalla). El número 192 lo tiene otro bloque en curso.
+

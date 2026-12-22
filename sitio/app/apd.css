@@ -1624,3 +1624,16 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 /* Títulos que reciben el foco por programa (acuse, resultado): sin recuadro azul. El lector de pantalla los sigue
    anunciando y los controles conservan su marco de foco (Liber, ficha del 21/12/2026; propuesta al estándar, P239). */
 :is(h1, h2, h3)[tabindex="-1"]:focus-visible { outline: none; }
+
+/* «Revisiones anteriores» en Revisar (Liber, 22/12/2026): desde 1280 px, enlace chico y cerrado en la columna de la persona,
+   debajo de «Última oportunidad», sin tarjeta (de 1024 a 1279, un renglón arriba de la decisión); y el aviso grande de la última oportunidad sólo en «Resultado» */
+@media (min-width: 1024px) {
+  [data-ultima-oportunidad][data-fuera-de-resultado] { display: none; }
+}
+.avisos-escritorio > [data-anteriores] { margin: 0 0 var(--e-3); padding: 0; background: none; border: 0; box-shadow: none; font-size: var(--t-sm); }
+.avisos-escritorio > [data-anteriores] > .plegable-titulo { min-block-size: var(--objetivo-min); padding: 0 var(--e-6) 0 0; margin: 0; border: 0; font-size: var(--t-sm); justify-content: flex-start; }
+.persona-lateral-caso [data-anteriores] { margin: 0; padding: var(--e-2) 0 0; text-align: start; background: none; border: 0; border-block-start: var(--b-1) solid var(--linea); border-radius: 0; box-shadow: none; font-size: var(--t-sm); }
+.persona-lateral-caso [data-anteriores] > .plegable-titulo { min-block-size: var(--objetivo-min); padding: 0 var(--e-6) 0 0; margin: 0; border: 0; font-size: var(--t-sm); }
+.persona-lateral-caso [data-anteriores] .revision-anterior { padding-block: var(--e-2) 0; }
+.persona-lateral-caso [data-anteriores] .revision-anterior > p { margin: 0; }
+.persona-lateral-caso [data-anteriores] .lista-obs { margin: var(--e-1) 0 0; padding-inline-start: var(--e-4); }

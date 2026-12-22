@@ -630,7 +630,7 @@ error no tenía salida.
 | 2026-12-21 | **Datos bancarios para pagar (P18)**: los de la hoja «Datos para depositar» (HSBC; cuenta para ventanilla y CLABE para transferencia). Van en parámetros `pago_*` de «Configuración» (nivel A) y se ven en «Mis trámites», el documento de la cita y los correos S5 y A9 | Liber Saltijeral |
 | 2026-12-21 | **Un solo pago por el monto total, con el IVA incluido**: ya no se deposita por separado el importe y el IVA, aunque la hoja todavía lo diga | Liber Saltijeral |
 | 2026-12-21 | Las instrucciones de pago dicen «No se aceptan cheques»; no se pide mandar el comprobante al correo de la hoja, porque se presenta en la cita | Liber (ficha) |
-| 2026-12-21 | La misma cuenta se muestra para la cuota de reposición de la credencial | Propuesta |
+| 2026-12-22 | La cuota de reposición de la credencial se paga en la misma cuenta. Falta dar de alta esa cuota en la Gaceta (P140) | Liber Saltijeral |
 
 ## Decisiones del 2026-12-21 («Corregir un dato», bloque 2)
 
@@ -721,6 +721,13 @@ error no tenía salida.
 |---|---|---|
 | 2026-12-21 | **Sin recuadro de foco en los títulos** que reciben el foco por programa (acuse, resultado): el lector de pantalla los sigue anunciando y botones y campos conservan su marco. Rodeo en `app/apd.css` mientras el estándar no lo traiga (propuesta P239) | Liber Saltijeral (ficha del 21/12, opción recomendada) |
 | 2026-12-21 | **La cita avisa que puede pedir su factura a su nombre**: a quien pidió factura a público en general, el documento de la cita y el correo S5 le dicen que, si ahora la quiere a su nombre, lleve su constancia de situación fiscal (la opción existe en la cita desde la 0.126) | Liber Saltijeral (ficha del 21/12, opción recomendada) |
+
+## Decisiones del 2026-12-22 («Revisiones anteriores» en Revisar)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-22 | **«Revisiones anteriores» deja de estorbar la tarea:** desde 1280 px es un enlace chico, cerrado y sin tarjeta, en la columna de la persona, debajo de «Última oportunidad»; de 1024 a 1279 px, un renglón arriba de la decisión; siempre cerrado (antes, tarjeta arriba de cada paso y abierta en una reenviada, C1-04). Lo que se pidió corregir ya se ve en cada documento («Se le pidió») | Liber Saltijeral (ficha del 22/12, opción A, recomendada) |
+| 2026-12-22 | **El aviso grande de la última oportunidad, en computadora, sólo en «Resultado»**, donde se decide; en los demás pasos basta la etiqueta «Última oportunidad» junto a la persona. En teléfono sigue desde el inicio | Liber Saltijeral (ficha del 22/12, opción A) |
 
 ## Lineamientos
 
