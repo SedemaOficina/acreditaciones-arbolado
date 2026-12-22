@@ -30,4 +30,4 @@
 .gr-pasos [data-e="aqui"] b { color: var(--guinda); }
 .gr-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin: 0; }
 .gr-campos dt { color: var(--gris); font-size: var(--t-sm); } .gr-campos dd { margin: 0; font-weight: 600; }
-@media (max-width: 760px) { .gr-fila { grid-template-columns: 1fr; } .gr-quien { text-align: left; } .gr-pasos { grid-template-columns: 1fr; } .gr-bloque { padding: 16px; } .gr-pie .btn { width: 100%; justify-content: center; } }
+@media (max-width: 760px) { .gr-fila { grid-template-columns: 1fr; } .gr-quien { text-align: left; } .gr-pasos { grid-template-columns: 1fr; } .gr-bloque { padding: 16px; } .gr-pie .btn { width: 100%; justify-content: center; } .gr-tabla th, .gr-tabla td { padding-left: 4px; padding-right: 4px; font-size: var(--t-sm); } }
