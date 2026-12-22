@@ -244,7 +244,27 @@
       // las revisiones anteriores
       const avisos = $('[data-avisos-escritorio]');
       // La nota de la renovación va arriba de la decisión, con los demás avisos
-      P.acomodaEscritorio('(min-width: 1024px)', [[$('[data-renovacion]'), avisos], [$('[data-ultima-oportunidad]'), avisos], [$('[data-anteriores]'), avisos]]);
+      P.acomodaEscritorio('(min-width: 1024px)', [[$('[data-renovacion]'), avisos], [$('[data-ultima-oportunidad]'), avisos]]);
+      /* «Revisiones anteriores» no estorba la tarea (Liber, 22/12/2026): desde 1280 px es un enlace chico en la columna de la
+         persona, debajo de «Última oportunidad»; de 1024 a 1279, con los avisos arriba de la decisión; en teléfono, en su
+         lugar. Siempre cerrado: lo que se pidió corregir ya está en cada documento («Se le pidió»). */
+      const ant = $('[data-anteriores]');
+      const marca = document.createComment(' lugar de «Revisiones anteriores» ');
+      ant.before(marca);
+      const barra = $('[data-con-formulario]');
+      const mq12 = matchMedia('(min-width: 1280px)');
+      const mq10 = matchMedia('(min-width: 1024px)');
+      const colocaAnteriores = () => {
+        const caja = $('.persona-lateral-caso');
+        const destino = mq12.matches && barra && !barra.hidden && caja ? caja : mq10.matches ? avisos : null;
+        if (destino) { if (ant.parentNode !== destino || destino.lastElementChild !== ant) destino.append(ant); } else if (marca.nextSibling !== ant) marca.after(ant);
+        // Sin tarjeta en computadora: un renglón que se abre si hace falta
+        ant.classList.toggle('tarjeta', !destino);
+      };
+      mq12.addEventListener('change', colocaAnteriores);
+      mq10.addEventListener('change', colocaAnteriores);
+      if (barra) new MutationObserver(colocaAnteriores).observe(barra, { attributes: true, attributeFilter: ['hidden'] });
+      colocaAnteriores();
     }
 
     /* ----- Revisiones anteriores ----- */
@@ -263,8 +283,8 @@
         ]);
       }));
       $('[data-anteriores]').hidden = false;
-      // En una solicitud reenviada con correcciones, abierto: lo observado antes se ve sin desplegarlo (C1-04)
-      if (corregidos.size) $('[data-anteriores]').open = true;
+      // Cerrado (Liber, 22/12/2026; antes abierto en una reenviada, C1-04): lo observado antes ya se ve en cada documento
+      // corregido, como «Se le pidió»
     }
 
     /* ----- Perfil del dictaminador ----- */
@@ -532,6 +552,13 @@
        en la cita, el visor se cierra. La página lo abre sola: el visor no se anuncia (P181, RS-03). */
     /* Escritorio: en «Resultado» y «Fecha de la cita» el visor se cierra y el formulario ocupa también su columna. «Así
        queda la revisión» va sólo en la tarjeta de «Resultado»; en la cita ya no se repite al lado (Liber, 15/12/2026). */
+    /* El aviso grande de la última oportunidad, en computadora, sólo en «Resultado», donde se decide (Liber, 22/12/2026); en
+       los demás pasos basta la etiqueta «Última oportunidad» junto a la persona */
+    const avisoUltima = $('[data-ultima-oportunidad]');
+    avisoUltima.setAttribute('data-fuera-de-resultado', '');
+    form.addEventListener('formkit:paso', (e) => {
+      avisoUltima.toggleAttribute('data-fuera-de-resultado', e.detail.paso.dataset.titulo !== 'Resultado');
+    });
     form.addEventListener('formkit:paso', (e) => {
       const paso = e.detail.paso;
       const k = paso.dataset.pasoDoc || (paso.hasAttribute('data-perfil') && ['por_clasificar', 'no_cumple'].includes(perfil) ? 'comprobante_estudios' : '');
