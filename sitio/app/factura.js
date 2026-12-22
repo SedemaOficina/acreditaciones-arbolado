@@ -107,7 +107,8 @@
         const archivo = (campo) => (payload.archivos || []).find((a) => a.campo === campo && a.blob);
         const xml = archivo('factura_xml');
         const pdf = archivo('factura_pago');
-        return Promise.all([APD.cargar(), xml && window.APD_CFDI ? APD_CFDI.leeArchivo(xml.blob) : null]).then(([ahora, lectura]) => {
+        // El XML se guarda tal cual, como apd.factura.xml en la base: la persona lo descarga en «Documentos» (Liber, 22/12/2026)
+        return Promise.all([APD.cargar(), xml && window.APD_CFDI ? APD_CFDI.leeArchivo(xml.blob) : null, xml ? xml.blob.text().catch(() => '') : '']).then(([ahora, lectura, xmlTexto]) => {
           const malXml = (mensaje) => Promise.reject({ mensaje, errores: [{ campo: 'factura_xml', mensaje }] });
           // ¿Sigue por facturar? Otra pestaña u otra persona pudo cargarla mientras tanto
           const s2 = ahora.solicitud.find((x) => x.folio === folio);
@@ -120,7 +121,7 @@
           if (!A) return Promise.reject(noGuardo());
           const en = new Date().toISOString();
           return A.guardaDocumento(folio, 'factura_pago', pdf, { en, estado: 'aceptado', cargado_por: quien.usuario }).catch(() => Promise.reject(noGuardo())).then(() => {
-            if (!P.guardaFactura(folio, { en, datos: lectura.datos, xml_nombre: xml.nombre, por: quien.usuario })) {
+            if (!P.guardaFactura(folio, { en, datos: lectura.datos, xml_nombre: xml.nombre, xml: xmlTexto, por: quien.usuario })) {
               return A.quitaDocumento(folio, 'factura_pago', en).catch(() => {}).then(() => Promise.reject(noGuardo()));
             }
             // Después: como la respuesta de la API. Si la base no la habría aplicado, se retira y se dice
