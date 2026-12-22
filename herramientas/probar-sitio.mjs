@@ -2327,7 +2327,7 @@ async function armarGrupo(navegador, ancho, alto, sufijo) {
   comprueba(/Grupo armado con 5 personas/.test(await texto('[data-hecho]')) && await pg.evaluate(() => Boolean(document.activeElement.closest('[data-hecho]'))) && /del 18 al 22 de enero de 2027/.test(await texto('#t-grupo'))
     && !/hecho=/.test(pg.url()), t('Intro arma el grupo y lleva a su ficha, con el aviso y el foco en él; recargar no lo repite'));
   const pasos = await pg.$$eval('[data-recorrido-grupo] li', (l) => l.map((x) => `${x.querySelector('.gr-paso-nombre').textContent}:${x.dataset.estado}`));
-  comprueba(pasos.join() === 'Armado:hecho,Por confirmar:actual,Confirmado:falta,En curso:falta,Concluido:falta' && (await pg.$$eval('[data-recorrido-grupo] .gr-paso-que', (l) => l.filter((x) => x.textContent.trim()).length)) === 5 && /Capacitación revisa el grupo/.test(await pg.textContent('[data-recorrido-grupo]')) && await pg.locator('[data-recorrido-grupo] [aria-current="step"]').count() === 1, t(`la ficha dice en qué va, con aria-current en el actual (${pasos.join(', ')})`));
+  comprueba(pasos.join() === 'Armado:hecho,Por confirmar:actual,Confirmado:falta,En curso:falta,Concluido:falta' && (await pg.$$eval('[data-recorrido-grupo] .gr-paso-que', (l) => l.filter((x) => x.textContent.trim()).length)) === 5 && /Capacitación asigna a la persona instructora y confirma/.test(await pg.textContent('[data-recorrido-grupo]')) && await pg.locator('[data-recorrido-grupo] [aria-current="step"]').count() === 1, t(`la ficha dice en qué va, con aria-current en el actual (${pasos.join(', ')})`));
   await revisa('ficha de quien arma');
   // «Atrás» no regresa al formulario ya guardado: va al tablero
   await pg.goBack();
