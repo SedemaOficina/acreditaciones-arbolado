@@ -428,17 +428,17 @@
     const esperaDe = () => P.enEspera(datos, ...curso()).filter((x) => !propia || x.s.organizacion_id === propia);
     const elegidas = () => filas.filter((f) => f.k.checked).map((f) => f.x);
     const total = () => (xG ? xG.n : 0) + elegidas().length;
-    /* Lo que dice «Agregar personas» arriba de la lista (21/12/2026): los lugares que le quedan al grupo, si caben todas
-       las que esperan y por qué hay personas ya marcadas */
-    function textoAgregar(enEspera) {
+    /* Lo que dice «Agregar personas» arriba de la lista: van marcadas todas las que caben, como al armar un grupo (reporte
+       de Liber del 22/12/2026: sólo salía marcada una, la que hacía falta para el mínimo, y no se entendía por qué) */
+    function textoAgregar(enEspera, renov) {
       const lugares = xG.lugar;
-      const caben = enEspera <= lugares ? `${enEspera === 1 ? 'Cabe la persona que espera' : `Caben las ${enEspera} personas que esperan`}.`
-        : `Esperan ${enEspera} personas y caben ${lugares}.`;
-      const marcadas = propuestas.size
-        ? ` Ya ${propuestas.size === 1 ? 'está marcada la que más espera' : `están marcadas las ${propuestas.size} que más esperan`}, para llegar al mínimo de ${xG.g.cupo_minimo}: marque a quien más quiera agregar o desmarque a quien no vaya.`
-        : ' Marque a quien quiera agregar.';
-      // Los lugares que quedan los dice el medidor de arriba; aquí, si caben todas y por qué hay marcadas
-      return `${caben}${marcadas}`.trim();
+      const van = propuestas.size;
+      const quite = 'Quite la palomita a quien no vaya.';
+      if (pedidas.length) return `Ya ${van === 1 ? 'está marcada la persona que eligió' : `están marcadas las ${van} personas que eligió`}. ${enEspera > van ? 'Marque a quien más quiera agregar.' : quite}`;
+      if (enEspera <= lugares) return enEspera === 1 ? `Cabe la persona que espera y ya está marcada. ${quite}` : `Caben las ${enEspera} personas que esperan y ya están marcadas. ${quite}`;
+      return `Esperan ${enEspera} personas y ${lugares === 1 ? 'cabe 1' : `caben ${lugares}`}. ${van
+        ? `Ya ${van === 1 ? 'está marcada' : `están marcadas ${van}`}${renov ? ', primero las que ya vencieron' : van === 1 ? ', de las que más esperan' : ', las que más esperan'}. Quite o agregue a quien haga falta.`
+        : 'Marque a quien quiera agregar.'}`;
     }
     function construyePersonas() {
       filas = [];
@@ -446,9 +446,8 @@
       const renov = curso()[1] === 'renovacion';
       const deUrl = espera.filter((x) => pedidas.includes(x.s.folio));
       const yaNo = pedidas.length - deUrl.length;
-      const falta = xG ? Math.max(0, xG.g.cupo_minimo - xG.n) : 0;
       const propuesta = pedidas.length ? deUrl
-        : xG ? (falta ? P.lasQueMasEsperan(espera, Math.min(falta, xG.lugar), propia ? () => true : null) : [])
+        : xG ? P.lasQueMasEsperan(espera, Math.max(0, xG.lugar), propia ? () => true : null)
           : enEsperaTramite
             // La persona del trámite va siempre entre las propuestas, y con ella las que más esperan hasta el cupo
             ? [enEsperaTramite, ...P.lasQueMasEsperan(espera.filter((x) => x.s.folio !== enEsperaTramite.s.folio), cc.cupo_maximo - 1)]
@@ -466,7 +465,7 @@
         : !espera.length ? (propia ? 'Nadie de esa organización espera en este curso.' : 'Nadie espera en este curso por ahora.')
           // «Agregar personas» con el lenguaje de agregar (pedido de Liber del 21/12/2026): cuántos lugares le quedan, si
           // caben todas y quiénes ya van marcadas
-          : xG ? textoAgregar(espera.length)
+          : xG ? textoAgregar(espera.length, renov)
             : propuestas.size === espera.length ? `${propuestas.size === 1 ? 'Va la persona que espera' : `Van las ${propuestas.size} personas que esperan`}. Quite la palomita a quien no vaya.`
               // En renovación, primero las que ya vencieron (decisión 11 b, auditoría 2026-10-20, C1-03)
               : `Van ${propuestas.size} de las ${espera.length} que esperan${renov ? ', primero las que ya vencieron' : ', las que más esperan'}. Quite o agregue a quien haga falta.`;
@@ -518,12 +517,12 @@
         refleja();
         return el('li', { 'data-org': orgDe(b.xs[0]), 'data-gobierno': '' }, [bloque]);
       });
-      /* Las propuestas a la vista; las demás, plegadas en «Ver las otras N personas en espera» (antes «Cambiar a quiénes
-         van», que no se entendía: pedido de Liber del 21/12/2026; decisión de Liber
-         sobre C3-01, auditoría 2026-10-20: la lista de 66 ocupaba 12.4 pantallas en teléfono). Un bloque con alguna
-         propuesta va completo a la vista. Sin propuesta, todas a la vista. */
+      /* Si las que esperan caben en un grupo (hasta 25), todas a la vista, en su orden de espera (reporte de Liber del
+         22/12/2026: las demás «ni se ven»). Si son más, las propuestas a la vista y las demás plegadas en «Ver a las otras N
+         personas en espera» (pedido de Liber del 21/12/2026; decisión de Liber sobre C3-01, auditoría 2026-10-20: la lista de
+         66 ocupaba 12.4 pantallas en teléfono). Un bloque con alguna propuesta va completo a la vista */
       const conMarca = (li) => [...li.querySelectorAll('.plan-casilla[value]')].some((k) => marcadas.has(k.value));
-      const aLaVista = marcadas.size ? items.filter(conMarca) : items;
+      const aLaVista = marcadas.size && espera.length > cc.cupo_maximo ? items.filter(conMarca) : items;
       const resto = items.filter((li) => !aLaVista.includes(li));
       const nResto = resto.reduce((n, li) => n + li.querySelectorAll('.plan-casilla[value]').length, 0);
       const plegadas = resto.length ? el('li', {}, [el('details', { class: 'plegable', 'data-mas-espera': '' }, [

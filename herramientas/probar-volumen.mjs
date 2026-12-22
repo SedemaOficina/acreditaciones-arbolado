@@ -175,6 +175,10 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
     const orgs = await pg.$$eval('.plan-persona-org, .plan-bloque-nombre', (l) => l.map((x) => x.textContent));
     comprueba(/grupos\.html\?grupo=APD-G-2026-023/.test(pg.url()) && (await pg.$$('.plan-persona input')).length === enEsperaIzta && orgs.every((x) => /^Iztapalapa/.test(x)),
       t('Agregar personas al grupo de Iztapalapa: la pantalla sólo muestra a su gente'));
+    // Van marcadas todas las que caben, hasta los 7 lugares que le quedan (reporte de Liber del 22/12/2026)
+    const van = Math.min(enEsperaIzta, 7);
+    const visibles = await pg.$$eval('[data-personas] .plan-casilla[value]', (l) => l.map((k) => [k.checked, k.checkVisibility()]));
+    comprueba(visibles.filter(([m]) => m).length === van && (enEsperaIzta > 25 || visibles.every(([, v]) => v)), t(`Agregar personas: van marcadas ${van} de ${enEsperaIzta}, las que caben («${await texto('[data-propuesta]')}»)`));
 
   });
 
