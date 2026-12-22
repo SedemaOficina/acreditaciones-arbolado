@@ -3667,3 +3667,19 @@ una tabla. Vio dos maquetas antes de tocar código y eligió «A. Dos tablas».
 - Se quitan los renglones en rejilla (`.gr-lista` y sus columnas).
 - Pruebas: grupos, volumen, escritorio, visual, menú, recorridos, directivo, cifras y acomodos, al día con las tablas.
 - Reglas, base, correos y lineamientos, sin cambios.
+
+## 2026-12-22 · Bloque 199 · «Grupos terminados», en su propia página
+
+Petición de Liber: que «Ver los grupos que ya terminaron» fuera una página aparte, desde el menú lateral. Vio la maqueta y eligió
+«Página propia en el menú».
+
+- `grupos-terminados.html` y `app/grupos-terminados.js`: concluidos y cancelados, del más reciente al más antiguo, con búsqueda
+  (folio, organización o persona), filtros por curso y por cómo terminó, y páginas de 25. La búsqueda no va en la dirección:
+  puede llevar un nombre.
+- Menú y «Ayuda»: «Grupos terminados» debajo de «Grupos», para los mismos perfiles, sin cifra.
+- `grupo.html`: la ficha de un grupo terminado regresa a la página nueva. «Cerrado» pasa a «Concluido», la misma palabra en
+  las dos pantallas.
+- Se quita de `grupos.html` la lista plegada, con sus estilos (`.plan-terminado`, `.plan-terminados-lista`).
+- Pruebas: `SOLO=terminados` nueva; grupos, menú, directivo, volumen (40 terminados, en dos páginas), política de seguridad,
+  revelado y acomodos, al día con la página.
+- Reglas, base, correos y lineamientos, sin cambios.

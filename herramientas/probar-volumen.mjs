@@ -254,7 +254,7 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
     // Cada grupo abierto sale una vez, con cuántas tiene, hasta cuándo y quién sigue
     await ir('grupos.html', '[data-grupos] .gr-fila');
     const abiertos = d.grupo.filter((g) => ['en_integracion', 'confirmado', 'en_curso'].includes(g.estado)).map((g) => g.folio).sort();
-    const filas = await pg.$$eval('[data-vista-tablero] [data-grupo]', (l) => l.filter((x) => !x.closest('[data-terminados]')).map((x) => x.dataset.grupo));
+    const filas = await pg.$$eval('[data-vista-tablero] [data-grupo]', (l) => l.map((x) => x.dataset.grupo));
     comprueba(filas.slice().sort().join() === abiertos.join(), t(`tablero: los ${filas.length} grupos abiertos, cada uno una sola vez`));
     const fila = async (f) => (await texto(`[data-grupos] [data-grupo="${f}"]`)).replace(/\s+/g, ' ');
     comprueba(/ 3 de 25 /.test(await fila('APD-G-2026-021')) && /(Faltan 2 personas · a|Agregar 2 personas o más, arriba en su curso A) más tardar el lunes 28 de diciembre de 2026/.test(await fila('APD-G-2026-021')), t('tablero: el grupo de Coyoacán dice cuántas le faltan y hasta cuándo'));
@@ -450,7 +450,7 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1024, 768]]) {
   d40.grupo.find((g) => g.folio === 'APD-G-2026-004').estado = 'cancelado';
   const cuerpo40 = JSON.stringify(d40);
   const activos = d40.grupo.filter((g) => ['en_integracion', 'confirmado', 'en_curso'].includes(g.estado)).length;
-  const terminados = d40.grupo.filter((g) => ['concluido', 'cancelado'].includes(g.estado)).length;
+  const cuerpoTerminados = JSON.stringify({ ...d40, grupo: d40.grupo.map((g) => (['concluido', 'cancelado'].includes(g.estado) ? g : { ...g, estado: 'concluido' })) });
   for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritorio', { width: 1280, height: 900 }]]) {
     const ctx = await navegador.newContext({ viewport: vp, locale: 'es-MX', timezoneId: 'America/Mexico_City' });
     await ctx.route('**/datos/ficticios.json*', (r) => r.fulfill({ body: cuerpo40, contentType: 'application/json' }));
@@ -463,14 +463,24 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1024, 768]]) {
       await pg.goto(BASE + 'grupos.html');
       await pg.waitForSelector('[data-grupos] [data-grupo]');
       const ms = Date.now() - t0;
-      const r = await pg.evaluate(() => ({ filas: [...document.querySelectorAll('[data-vista-tablero] [data-grupo]')].filter((x) => !x.closest('[data-terminados]')).length, terminados: (document.querySelector('[data-terminados-titulo]') || {}).textContent,
+      const r = await pg.evaluate(() => ({ filas: document.querySelectorAll('[data-vista-tablero] [data-grupo]').length,
         desborde: document.documentElement.scrollWidth > innerWidth + 1 }));
-      comprueba(d40.grupo.length === 40 && r.filas === activos && r.terminados === `Ver los grupos que ya terminaron (${terminados})`,
-        `[${tam}] grupos con 40 grupos: los ${r.filas} activos (de ${activos}) y «${r.terminados}»`);
+      comprueba(d40.grupo.length === 40 && r.filas === activos,
+        `[${tam}] grupos con 40 grupos: sólo los ${r.filas} activos (de ${activos})`);
       comprueba(!r.desborde && ms < 6000 && !errores.length, `[${tam}] grupos con 40 grupos y 112 en espera: sin desborde, lista en ${ms} ms (tope 6 s)${errores.length ? `; errores: ${errores.slice(0, 2).join(' | ')}` : ''}`);
-      await pg.click('[data-terminados] > summary');
-      comprueba((await pg.$$('[data-terminados-lista] li')).length === terminados && await pg.isVisible('[data-terminados-lista] li') && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
-        `[${tam}] grupos con 40 grupos: «Ver los grupos que ya terminaron», desplegado, lista los ${terminados} sin desborde`);
+      // «Grupos terminados», con más de una página: 25 a la vista y los demás en la siguiente
+      await ctx.route('**/datos/ficticios.json*', (r2) => r2.fulfill({ body: cuerpoTerminados, contentType: 'application/json' }));
+      const pt = await ctx.newPage();
+      await pt.goto(BASE + 'grupos-terminados.html');
+      await pt.waitForSelector('[data-filas] tr');
+      const visibles = () => pt.$$eval('[data-filas] tr', (l) => l.filter((x) => x.checkVisibility()).map((x) => x.dataset.grupo));
+      const pag1 = await visibles();
+      await pt.click('[data-paginacion] .paginacion-next');
+      const pag2 = await visibles();
+      comprueba(pag1.length === 25 && pag2.length === 15 && !pag2.some((f) => pag1.includes(f)) && (await pt.textContent('[data-cuenta]')) === '40 grupos' && await pt.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        `[${tam}] «Grupos terminados» con 40: ${pag1.length} en la primera página y ${pag2.length} en la segunda, sin repetir y sin desborde`);
+      await pt.close();
+      await ctx.route('**/datos/ficticios.json*', (r2) => r2.fulfill({ body: cuerpo40, contentType: 'application/json' }));
       await pg.goto(BASE + 'grupos.html?curso=poda-nueva&mes=2027-01');
       await pg.waitForSelector('#armar[data-formkit="listo"]');
       await pg.click('[data-otra-semana] > summary');
