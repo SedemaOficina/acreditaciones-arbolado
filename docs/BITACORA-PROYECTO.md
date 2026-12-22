@@ -3624,3 +3624,15 @@ completarlos. Eligió las tres opciones recomendadas (DECISIONES, 22/12/2026).
 - Pendientes: P124 resuelto; nuevos P240 (cursos que no juntan 5) y P241 (cumple la asistencia y falta al examen). P125 sigue
   abierto: la ficha pide otra semana si ya no quedan 7 días.
 - Correos: sin cambios (el grupo se avisa al confirmarse, como antes). Lineamientos (arts. 37 y 38) y tablero, al publicar.
+
+## 2026-12-22 · Bloque 196 · «Agregar personas»: todas las que caben, marcadas y a la vista
+
+Reporte de Liber al probar la 0.146: «Agregar a ese grupo» llevaba a una pantalla con una sola persona marcada, sin que se
+entendiera por qué, y las otras 4 plegadas en «Ver a las otras 4 personas en espera». Causa: sólo se proponía a las que
+faltaban para el mínimo del grupo (4 de 5: una).
+
+- `app/grupos.js`: se propone a todas las que caben en el grupo, como al armar uno nuevo; la lista sólo se pliega si esperan
+  más de 25; el texto dice cuántas esperan, cuántas caben y cuáles van marcadas. Desde un trámite, sigue marcada sólo esa
+  persona, y el texto lo dice.
+- Pruebas: grupos, trámite, una acción principal por pantalla y volumen.
+- Sin cambios en base, correos, lineamientos ni tablero.

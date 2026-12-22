@@ -1772,13 +1772,15 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   await sinDesborde(pg, t('tablero'));
   await captura(pg, `grupos-${sufijo}`);
 
-  // ── «Agregar a ese grupo»: la pantalla corta de APD-G-2026-004, con la que más espera ya marcada ──
+  // ── «Agregar a ese grupo»: la pantalla corta de APD-G-2026-004, con todas las que caben ya marcadas ──
   await Promise.all([pg.waitForURL(/grupo=APD-G-2026-004&paso=3/), pg.click(`${deCurso('poda-nueva')} .gr-accion a`)]);
   await listoGrupos(pg);
   comprueba((await texto('[data-titulo-vista]')) === 'Agregar personas' && /APD-G-2026-004/.test(await texto('[data-bajada]')) && await pg.isHidden('#paso-semana') && await pg.isVisible('#paso-personas'),
     t('«Agregar a ese grupo» abre sólo las personas de ese grupo, sin volver a pedir la semana'));
-  comprueba(/Ya están en el grupo \(4\)/.test(await texto('[data-ya-estan]')) && /queda con 5 de 25/.test(await texto('[data-cupo-paso]')) && (await texto('[data-armar]')) === 'Agregar 1 persona',
-    t('dice quiénes ya están, propone a la que más espera hasta el mínimo y el botón dice cuántas'));
+  comprueba(/Ya están en el grupo \(4\)/.test(await texto('[data-ya-estan]')) && /queda con 10 de 25/.test(await texto('[data-cupo-paso]')) && (await texto('[data-armar]')) === 'Agregar 6 personas',
+    t('dice quiénes ya están, propone a todas las que caben y el botón dice cuántas'));
+  comprueba(await pg.locator('[data-mas-espera]').count() === 0 && await pg.$$eval('[data-personas] .plan-persona input', (l) => l.length === 6 && l.every((k) => k.checked && k.checkVisibility())) && (await texto('[data-propuesta]')) === 'Caben las 6 personas que esperan y ya están marcadas. Quite la palomita a quien no vaya.',
+    t('las 6 que esperan, marcadas y a la vista, sin nada plegado (reporte de Liber del 22/12/2026)'));
   await sinDesborde(pg, t('agregar personas'));
   const enEsperaPoda = (await pg.$$('[data-personas] .plan-persona input')).length;
   const primero = await pg.getAttribute('[data-personas] .plan-persona input:checked', 'value');
@@ -1795,8 +1797,8 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
     t('con el mínimo completo, la ficha dice que falta que Capacitación asigne y confirme; quien arma no ve el formulario'));
   await pg.goto(BASE + 'grupos.html?grupo=APD-G-2026-004&paso=3');
   await listoGrupos(pg);
-  comprueba((await pg.$$('[data-personas] .plan-persona input')).length === enEsperaPoda - 1 && /Ya están en el grupo \(5\)/.test(await texto('[data-ya-estan]')) && await pg.locator('[data-personas] input:checked').count() === 0,
-    t('la persona sale de la espera, el grupo suma y, con el mínimo completo, ya no se propone a nadie'));
+  comprueba((await pg.$$('[data-personas] .plan-persona input')).length === enEsperaPoda - 1 && /Ya están en el grupo \(5\)/.test(await texto('[data-ya-estan]')) && await pg.locator('[data-personas] input:checked').count() === enEsperaPoda - 1,
+    t('la persona sale de la espera, el grupo suma y las demás, que caben, siguen propuestas'));
 
   // ── Capacitación: sus grupos primero, con una sola acción; asigna y confirma en la ficha ──
   await pg.goto(BASE + 'grupos.html?perfil=capacitacion');
@@ -2069,7 +2071,8 @@ async function gruposSegunTramite(navegador, ancho, alto) {
         comprueba(/Este curso ya tiene un grupo con lugares/.test(await texto('[data-aviso-vista]')) && await pg.isHidden('#armar'), t(`${x.k}: con un combinado con lugares no se arma otro; se dice cuál`));
         await Promise.all([pg.waitForURL(/grupo=APD-G-2026-004&paso=3&personas=/), pg.click('[data-aviso-vista] a')]);
         await listoGrupos(pg);
-        comprueba(await marcada(x.folio) && await pg.locator('[data-personas] input:checked').count() === 1, t(`${x.k}: «Agregar a ese grupo» lleva a la persona del trámite marcada`));
+        comprueba(await marcada(x.folio) && await pg.locator('[data-personas] input:checked').count() === 1 && /^Ya está marcada la persona que eligió\. Marque a quien más quiera agregar\.$/.test(await texto('[data-propuesta]')) && await pg.locator('[data-mas-espera]').count() === 0,
+          t(`${x.k}: «Agregar a ese grupo» lleva a la persona del trámite marcada, lo dice y deja ver a las demás`));
       } else {
         comprueba(/Faltan \d personas para armar un grupo/.test(await texto('[data-aviso-vista]')) && await pg.isHidden('#armar'), t(`${x.k}: si faltan personas, lo dice y no enseña el formulario`));
       }
@@ -3591,7 +3594,7 @@ async function romperDos(navegador) {
     await Promise.all([gc.waitForNavigation(), gc.dblclick('[data-armar]')]);
     await gc.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
     const agregar = (await eventosG(gc)).filter((e) => e.tipo === 'agregar').length;
-    comprueba(agregar === 1, t(`F3 B10: doble clic en «Agregar 1 persona» guarda una sola vez (${agregar})`));
+    comprueba(agregar === 1, t(`F3 B10: doble clic en «Agregar 6 personas» guarda una sola vez (${agregar})`));
   });
   // Doble clic en «Guardar la asistencia» (botón propio): una sola captura
   await parte('asistencia doble clic', async ({ pagina }) => {
@@ -6461,7 +6464,7 @@ async function sistemaVisual(navegador) {
     ['Grupos', 'grupos.html', '[data-cursos] li', null, 'Armar grupo'],
     ['Armar grupo', 'grupos.html?curso=dictaminador-nueva', '#paso-semana:not([hidden]) .gr-semana', null, 'Armar grupo con 6 personas'],
     ['Armar grupo (renovación)', 'grupos.html?curso=poda-renovacion', '#paso-semana:not([hidden]) .arm-dia-curso', null, 'Armar grupo con 3 personas', RENOVACION_DE_3()],
-    ['Agregar personas', 'grupos.html?grupo=APD-G-2026-004&paso=3', '.plan-persona', null, 'Agregar 1 persona'],
+    ['Agregar personas', 'grupos.html?grupo=APD-G-2026-004&paso=3', '.plan-persona', null, 'Agregar 6 personas'],
     // El quinto día de APD-G-2026-006 (viernes 9/10): desde la sesión del 23/10 el corte (miércoles) no es día de examen y
     // el instructor tiene un solo grupo hoy. «Aplicación de examen» con un solo grupo entra directo a él (sin «Mis grupos de
     // hoy»), así que ya no va en esta lista
