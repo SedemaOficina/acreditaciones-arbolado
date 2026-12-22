@@ -8718,6 +8718,7 @@ async function bloque6(navegador, ancho, alto) {
     comprueba(await pg.inputValue('#buscar') === '', t('C4-02: si se llega de otra pantalla, empieza sin búsqueda'));
 
     // Filtros de la consulta (22/12/2026): por acreditación y situación, dichos en la cuenta, y siguen al recargar
+    if (ancho < 1024) await pg.click('[data-filtrar]'); // en teléfono, tras el botón «Filtrar»
     await pg.selectOption('#f_situacion', 'vencida');
     await pg.selectOption('#f_tipo', { index: 1 });
     await pg.waitForFunction(() => /coincid/.test(document.querySelector('[data-cuenta]').textContent));
