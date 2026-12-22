@@ -1,6 +1,6 @@
 /* grupo.js · Un grupo (personal, etapa 2; maqueta aprobada y decisiones del 2026-10-17). ?folio=APD-G-…
    Rediseño del 22/12/2026 (Liber): en qué va (cinco pasos), «Lo que sigue» con una sola acción o quién la hace
-   (APD_PERSONAL.siguePara, lo mismo que dice el tablero) y, debajo, datos, personas y «Más acciones».
+   (APD_PERSONAL.siguePara, lo mismo que dice el tablero) y, debajo, sus otras acciones, datos y personas.
      · por confirmar: quien arma los grupos completa personas, cambia la semana, da de baja o cancela; la persona instructora
        la asigna y el grupo lo confirma el área de Instructores y Capacitación (ajustes del equipo del 25/10/2026; la hora de
        entrada es la del curso y no se elige: decisión de Liber del 24/10/2026);
@@ -256,7 +256,7 @@
     if (conSituacion && window.matchMedia('(min-width: 1024px)').matches) armaPestanas();
     $('[data-baja-ayuda]').hidden = !puedeBaja;
 
-    /* Lo que sigue: una acción, o quién la hace. Lo que toca no se repite en «Más acciones». */
+    /* Lo que sigue: una acción, o quién la hace. Lo que toca no se repite en las otras acciones. */
     const sigue = P.siguePara(datos, x);
     const enLista = (paso) => P.conPerfil(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=${paso}`, perfil);
     const enlace = (href, texto, tono) => el('a', { class: `btn btn-${tono || 'secundario'}`, href, texto });
@@ -300,7 +300,7 @@
       else dice(examenHoy ? 'Hoy es el examen' : `${nombreInstr.charAt(0).toLocaleUpperCase('es-MX')}${nombreInstr.slice(1)} pasa lista cada día`, 'El grupo se cierra solo cuando todas las personas tienen resultado.', destino);
     }
 
-    /* Más acciones */
+    /* Otras acciones: a la vista, junto a «Lo que sigue» (Liber, 22/12/2026) */
     const acciones = [];
     if (espera && sigue.clave !== 'personas') acciones.push(agregar());
     // La semana, en su pantalla corta de «Grupos»
@@ -342,17 +342,23 @@
       botonHora.addEventListener('click', () => $('#dlg-hora-examen').showModal());
       acciones.splice(cancelar ? acciones.indexOf(cancelar) : acciones.length, 0, botonHora);
     }
+    acciones.forEach((a) => a.classList.add('btn-chico'));
     $('[data-acciones]').replaceChildren(...acciones);
+    $('[data-acciones]').hidden = !acciones.length;
 
     /* Persona instructora y confirmación (ajustes del equipo, 25/10/2026). Las asigna, la cambia (también durante el curso,
        con constancia en la bitácora) y confirma el grupo el área de Instructores y Capacitación. Si toca confirmar, el
-       formulario va en «Lo que sigue»; si no, en «Más acciones». Sólo se ofrecen las personas instructoras libres esas
+       formulario va en «Lo que sigue»; si no, plegado junto a los datos. Sólo se ofrecen las personas instructoras libres esas
        fechas (P.ocupado). La semana se cambia en su pantalla corta de «Grupos» («Cambiar la semana»). */
     const cambiable = ['confirmado', 'en_curso'].includes(g.estado);
     if (asigna && g.fecha_inicio && (g.estado === 'en_integracion' || cambiable)) {
       const form = $('#confirmar');
       const puedeConfirmar = sigue.clave === 'confirmar';
-      if (!puedeConfirmar) $('[data-instructor-aparte]').append(form);
+      if (!puedeConfirmar) {
+        $('[data-instructor-aparte]').append(form);
+        $('[data-instructor-titulo]').textContent = g.instructor ? 'Cambiar la persona instructora' : 'Asignar la persona instructora';
+        $('[data-instructor-bloque]').hidden = false;
+      }
       form.hidden = false;
       // Las fechas en que da el curso: todo el curso; en curso, de hoy al último día
       const desde = g.estado === 'en_curso' && hoy > g.fecha_inicio ? hoy : g.fecha_inicio;
@@ -412,8 +418,6 @@
         alFallar(err) { if (APD.muestraRechazo(err, form)) return; const a = $('[data-estado-envio] .aviso-texto', form); if (err && err.mensaje && a) a.textContent = err.mensaje; }
       });
     }
-
-    $('[data-mas]').hidden = !acciones.length && !$('[data-instructor-aparte]').children.length;
 
     /* Dar de baja y cancelar: formularios del estándar en diálogos, con motivo */
     function dialogoConMotivo(id, alGuardar) {
