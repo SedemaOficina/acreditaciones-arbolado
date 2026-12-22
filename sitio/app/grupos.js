@@ -918,7 +918,7 @@
         el('td', { texto: fechasDe(g) }),
         el('td', {}, [el('strong', { texto: String(x.n) }), ` de ${g.cupo_maximo}`]),
         el('td', {}, [estado(x.situacion.texto, x.situacion.tono)]),
-        el('td', { class: 'gr-sigue-celda' }, [leToca
+        el('td', {}, [leToca
           ? el('a', { class: 'btn btn-primario', href: destino, 'aria-label': `${s.texto}: ${nombre}`, texto: s.texto })
           : soloLectura && !g.instructor ? null : el('p', { texto: quien }), plazo ? el('p', { class: 'gr-dato', texto: plazo }) : null])
       ]));

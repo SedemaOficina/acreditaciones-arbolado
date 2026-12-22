@@ -884,7 +884,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-tabla .gr-nombre > .tabla-valor { font-weight: var(--peso-fuerte); }
 .gr-fila p { margin: 0; }
 .gr-nombre { font-weight: var(--peso-fuerte); overflow-wrap: anywhere; }
-.gr-dato, .gr-quien { font-size: var(--t-md); color: var(--gris); overflow-wrap: anywhere; }
+.gr-dato { font-size: var(--t-md); color: var(--gris); overflow-wrap: anywhere; }
 .gr-alerta { font-weight: var(--peso-medio); color: var(--pend-txt); }
 .gr-numero { font: var(--peso-fuerte) var(--t-xl)/1.1 var(--fuente-titulo); }
 .gr-nombre a.mono { display: inline-flex; align-items: center; min-height: var(--objetivo-min); }
