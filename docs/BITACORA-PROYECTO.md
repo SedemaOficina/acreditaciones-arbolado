@@ -3561,3 +3561,17 @@ Liber entregó la hoja «Datos para depositar» y aclaró que ya no se divide el
 - Ficha de Liber del mismo día: se agrega «No se aceptan cheques»; no se pide mandar el comprobante al correo de la hoja.
 - Pruebas: `SOLO=pago` nueva (44 comprobaciones); «Configuración» pasa de 43 a 49 valores que cambia la administración;
   `probar-base` completa en verde.
+
+## 2026-12-22 · Bloque 192 · «Corregir un dato»: adscripción y estudios (bloque 3, P216)
+
+Liber respondió «3 SI» a seguir con la adscripción y los estudios.
+
+- Base: `apd.solicitud_cambio` deja al personal corregir adscripción y estudios de una solicitud enviada, validada o en
+  espera de grupo; nuevos códigos `correccion_con_grupo`, `correccion_estudios_incompletos`,
+  `correccion_perfil_no_cumple` y `correccion_factura_compartida`. `apd.solicitud_cambio_registrar` anota la corrección
+  (`apd.adscripcion_texto`, `apd.estudios_texto`). Dos datos nuevos en `apd.dato_corregible`. Ficticios regenerados.
+- Pantalla: dos opciones nuevas en «Corregir un dato» (con la solicitud que se corrige; con grupo se ven sin poder
+  elegirlas), tipo e institución con su lista, estudios con lo de hoy, aviso de gafete para gobierno y aviso de perfil que
+  ya no cumple. Correo C8 con el folio. En la versión de prueba, `archivos-prueba.js` aplica la corrección.
+- Pruebas: 11 casos nuevos en `probar-base` (648/648); `SOLO=corregir-dato` con `corregirSolicitud` (62 comprobaciones).
+  P216 pasa a resueltos.

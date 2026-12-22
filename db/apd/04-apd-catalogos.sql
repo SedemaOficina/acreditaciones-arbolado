@@ -193,8 +193,8 @@ UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, ti
 -- Asistencia mínima, en días (decisión R33): 4 de 5 en los cursos nuevos y 1 de 1 en renovación.
 -- Calificación mínima (segunda corrección R34, 2026-10-14): 7.0 poda, 8.0 dictaminador.
 -- Pago de derechos: concepto provisional y monto vacío hasta confirmarlos con la Gaceta Oficial [pendiente].
--- Datos que se corrigen con «Corregir un dato» (D1, 20/12/2026). Bloque 1: los de la cuenta. La factura (bloque 2), la
--- adscripción y los estudios (bloque 3) se agregan en sus bloques.
+-- Datos que se corrigen con «Corregir un dato» (D1, 20/12/2026). Bloque 1: los de la cuenta; bloque 2: la factura en la
+-- cita; bloque 3: la adscripción y los estudios de una solicitud enviada, antes de que tenga grupo.
 INSERT INTO apd.dato_corregible (clave, nombre, entidad, hasta, evidencia) VALUES
   ('curp', 'CURP', 'solicitante', 'En cualquier momento; si ya hay credencial impresa, se repone',
    'La constancia de CURP vigente que presente la persona'),
@@ -204,6 +204,11 @@ INSERT INTO apd.dato_corregible (clave, nombre, entidad, hasta, evidencia) VALUE
   -- Facturación la cargue y con su constancia de situación fiscal. Ya emitida, se sustituye (bloque 4, P231)
   ('factura', 'Factura: a su nombre o a público en general', 'solicitud', 'En su cita de cotejo documental, antes de que Facturación cargue la factura',
    'Su constancia de situación fiscal, que carga el personal en la cita'),
+  -- Adscripción y estudios (bloque 3, 22/12/2026; P216): de la solicitud, ya enviada y antes de que tenga grupo
+  ('adscripcion', 'Adscripción: para quién trabaja', 'solicitud', 'Ya enviada la solicitud y antes de que tenga grupo',
+   'Lo que diga la persona; si es de gobierno, su gafete o constancia laboral (P215)'),
+  ('estudios', 'Estudios y experiencia', 'solicitud', 'Ya enviada la solicitud y antes de que tenga grupo; en dictaminador ya revisado, sólo si el perfil sigue cumpliendo',
+   'Su comprobante de estudios y sus comprobantes de experiencia, ya en su expediente'),
   -- Errores del propio personal (auditoría C8, D3): los corrige la Dirección o la administración (perfiles_reabren)
   ('estado_solicitud', 'Estado de la solicitud (reabrir)', 'solicitud', 'Dentro de los dias_habiles_reabrir días hábiles siguientes al cierre',
    'Lo registrado en el historial de la solicitud que muestra el error'),

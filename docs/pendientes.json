@@ -685,15 +685,6 @@
       "lineamientos": "Art. de grupos en bloque (Cap. V): agregar que la Secretaría puede pedir el documento que acredite la relación laboral"
     },
     {
-      "id": "P216",
-      "grupo": "liber",
-      "bloquea": "no",
-      "desde": "2026-12-11",
-      "titulo": "Cambio de trabajo después de enviar la solicitud",
-      "recomendacion": "Una vez enviada, la solicitud conserva la adscripción con que se envió (la base no deja cambiarla). Si la persona cambia de trabajo antes de su grupo, hoy no hay cómo corregirla. Recomendación: que sólo el personal la corrija, con motivo en la bitácora (por ejemplo, en el cotejo documental, junto con P215); la persona no la cambia después de enviar.",
-      "lineamientos": ""
-    },
-    {
       "id": "P217",
       "grupo": "liber",
       "bloquea": "no",
@@ -1819,6 +1810,12 @@
       "titulo": "Banco, cuenta o CLABE y forma de pago (P18)",
       "como": "Liber entregó el 21/12/2026 la hoja «Datos para depositar» (HSBC, a nombre de G.D.F. Secretaría del Medio Ambiente), bloque 191: cuenta para ventanilla y CLABE para transferencia, con un solo pago por el monto total con el IVA incluido (la hoja todavía pedía dos depósitos; Liber: eso ya no se usa). Son parámetros de «Configuración» (pago_beneficiario, pago_banco, pago_cuenta, pago_clabe, pago_sucursal_plaza, pago_rfc y pago_instrucciones) y se ven en «Mis trámites», en el documento de la cita, en la reposición y en los correos S5 y A9. Las instrucciones dicen que no se aceptan cheques; la indicación de la hoja de mandar el comprobante a un correo no se puso, porque se presenta en la cita (Liber, ficha del 21/12/2026).",
       "fecha": "2026-12-21"
+    },
+    {
+      "id": "P216",
+      "titulo": "Cambio de trabajo después de enviar la solicitud (P216)",
+      "como": "Liber eligió el 22/12/2026 seguir con el bloque 3 de «Corregir un dato» (bloque 192): ya enviada la solicitud, la persona no cambia su adscripción ni sus estudios; lo pide en su cita o por soporte y el personal (perfiles_corrigen_datos) los corrige con motivo antes de que tenga grupo (correccion_con_grupo). Queda en el registro de correcciones y sale el correo C8. Una factura de gobierno que ampara a varias bloquea el cambio de adscripción (correccion_factura_compartida); en dictaminador ya validado, los estudios corregidos tienen que seguir cumpliendo el perfil (correccion_perfil_no_cumple). P215 (comprobar la de gobierno con gafete) sigue abierto: la pantalla sólo lo recuerda.",
+      "fecha": "2026-12-22"
     }
   ],
   "aplicado_hasta": "2026-10-27T05:59:59.000Z"
