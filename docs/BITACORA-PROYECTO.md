@@ -3605,8 +3605,7 @@ completarlos. Eligió las tres opciones recomendadas (DECISIONES, 22/12/2026).
 - `grupo.html`: en qué va el grupo, «Lo que sigue» con su botón, los datos, las personas y «Más acciones». El horario y los
   lugares ya no se repiten en el formulario de Capacitación.
 - Fallas corregidas: la lista ya no ofrece confirmar lo que la ficha rechaza por los 7 días; el número del menú cuenta sólo lo
-  que le toca a cada perfil; las acciones de quien arma no salen a otros perfiles; el menú de pruebas ya no necesita
-  «Iniciar el curso hoy» para grupos cuya fecha llegó.
+  que le toca a cada perfil; las acciones de quien arma no salen a otros perfiles.
 - El recorrido y el escenario de volumen usan las reglas nuevas; se retiran las pruebas del paso a paso y del panel.
 - Pendientes: P124 resuelto; nuevos P240 (cursos que no juntan 5) y P241 (cumple la asistencia y falta al examen). P125 sigue
   abierto: la ficha pide otra semana si ya no quedan 7 días.
