@@ -3546,3 +3546,18 @@ Liber respondió desde el tablero del proyecto y aprobó las maquetas (teléfono
 - Estándar: `nucleo.css` 1.9.1 pone `.ayuda` en `grid-row: 2` en cualquier rejilla con subgrid, no sólo en `.fila`; el
   proyecto lo acota en `.perfil-quien` (hallazgo para la siguiente versión del estándar).
 - P79, P100 y P230 pasan a resueltos.
+
+## 2026-12-21 · Bloque 191 · Datos bancarios para pagar (P18)
+
+Liber entregó la hoja «Datos para depositar» y aclaró que ya no se divide el importe y el IVA.
+
+- Base: seis parámetros nuevos (`pago_beneficiario`, `pago_banco`, `pago_cuenta`, `pago_clabe`, `pago_sucursal_plaza`,
+  `pago_rfc`), nivel A en «Sede e informes»; `pago_instrucciones` deja de estar pendiente y pide un solo pago por el monto
+  total, con el IVA incluido. Ficticios regenerados.
+- Pantallas: `APD.pago` los reúne; se ven en «Mis trámites» (cita y reposición por pagar), en el documento de la cita y en
+  los correos S5 y A9 (`APD_CORREO.dondePagar`).
+- Comprobado: la CLABE cuadra con su dígito verificador y contiene la cuenta. El monto, el concepto y la referencia siguen
+  por confirmar (P16, P17, P19) y los montos siguen siendo ficticios. El RFC de la cuenta no se usa como RFC emisor (P219).
+- No se puso, por falta de confirmación: mandar el comprobante al correo de la hoja y «no se aceptan cheques».
+- Pruebas: `SOLO=pago` nueva (44 comprobaciones); «Configuración» pasa de 43 a 49 valores que cambia la administración;
+  `probar-base` completa en verde.

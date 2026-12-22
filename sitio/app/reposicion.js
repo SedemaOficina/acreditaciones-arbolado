@@ -118,6 +118,7 @@
             asunto: `Recibimos tu solicitud de reposición · acreditación ${a.numero}`,
             lineas: [`Acreditación ${a.numero}. Recibimos tu solicitud de reposición de la credencial por deterioro.`,
               `Paga la cuota de reposición${monto ? `: ${monto}` : ''} y recoge tu credencial en la oficina del ${sede}. Lleva tu identificación oficial, tu comprobante de pago y la credencial deteriorada: la entregas al recibir la nueva.`,
+              ...APD_CORREO.dondePagar(datos),
               'Tu credencial repuesta conserva el mismo número y la misma vigencia.'] });
           return;
         }

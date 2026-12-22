@@ -623,6 +623,14 @@ error no tenía salida.
 | 2026-12-20 | **D3. Factura ya emitida y credencial con error entran** en el bloque 4: factura sustituta ligada a la anterior y tercer motivo de reposición, «error en los datos», sin acta. Antes se confirma con Facturación (P231) | Liber (ficha) |
 | 2026-12-20 | Bloque 1 (bloque 171): el nombre y la CURP ya sólo los corrige el personal de `perfiles_corrigen_datos` (revisión y cotejo documental, administración), con motivo de al menos 10 caracteres y dónde lo pidió la persona; antes el nombre no tenía control ni rastro. Correo y teléfono los sigue cambiando la persona | Propuesta aprobada con D1 |
 
+## Decisiones del 2026-12-21 (datos bancarios para pagar)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-21 | **Datos bancarios para pagar (P18)**: los de la hoja «Datos para depositar» (HSBC; cuenta para ventanilla y CLABE para transferencia). Van en parámetros `pago_*` de «Configuración» (nivel A) y se ven en «Mis trámites», el documento de la cita y los correos S5 y A9 | Liber Saltijeral |
+| 2026-12-21 | **Un solo pago por el monto total, con el IVA incluido**: ya no se deposita por separado el importe y el IVA, aunque la hoja todavía lo diga | Liber Saltijeral |
+| 2026-12-21 | La misma cuenta se muestra para la cuota de reposición de la credencial | Propuesta |
+
 ## Decisiones del 2026-12-21 («Corregir un dato», bloque 2)
 
 | Fecha | Decisión | Quién |

@@ -10843,8 +10843,8 @@ async function configuracionBloque3(navegador) {
         menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => (a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim()),
         actual: (document.querySelector('[data-sesion-personal] a[aria-current="page"] .menu-nombre')?.firstChild || {}).textContent?.trim()
       }));
-      comprueba(vista.temas.length === 8 && vista.cambiar === 43 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
-        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 43 valores (con el RFC emisor de la factura, los días que se guarda la fotografía anterior, las citas de cotejo por horario, las reprogramaciones de la cita, los días para reabrir, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
+      comprueba(vista.temas.length === 8 && vista.cambiar === 49 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
+        t(`${ancho} px: administración ve los 8 apartados y puede cambiar 49 valores (con los datos de la cuenta para pagar, el RFC emisor de la factura, los días que se guarda la fotografía anterior, las citas de cotejo por horario, las reprogramaciones de la cita, los días para reabrir, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
       if (process.env.AXE) {
         // Por el protocolo del navegador (la política de contenido no deja scripts en línea), las reglas de «accesibilidad»
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
@@ -11082,6 +11082,51 @@ async function documentosTramite(navegador) {
       comprueba(!errores.length, t(`${ancho} px: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
     } finally { await c.close(); }
   }
+}
+
+/* ── Dónde pagar (P18, Liber 21/12/2026; SOLO=pago) ──
+   «Mis trámites» (cita y reposición por pagar) y el documento de la cita dicen los datos de la cuenta y un solo pago con el
+   IVA incluido. La CLABE cuadra con su dígito verificador y contiene la cuenta: un número mal copiado mandaría el pago a
+   otra parte. Sin los parámetros, «Pendiente». */
+async function dondePagar(navegador) {
+  const t = (m) => `[pago] ${m}`;
+  const v = (k) => (datos.parametro.find((x) => x.clave === k) || {}).valor || '';
+  const clabe = v('pago_clabe');
+  const suma = [...clabe.slice(0, 17)].reduce((n, x, i) => n + (Number(x) * [3, 7, 1][i % 3]) % 10, 0);
+  comprueba(/^\d{18}$/.test(clabe) && (10 - (suma % 10)) % 10 === Number(clabe[17]) && clabe.slice(6, 17) === v('pago_cuenta'), t(`la CLABE ${clabe} cuadra con su dígito verificador y con la cuenta ${v('pago_cuenta')}`));
+  const sol = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && s.cita_en && !s.cotejo_pausa && datos.solicitante.some((p) => p.id === s.solicitante_id && p.estado === 'activa'));
+  const cita = { id: sol.solicitante_id };
+  const rep = datos.reposicion.find((r) => r.estado === 'acta_aceptada');
+  const duena = datos.acreditacion.find((a) => a.id === rep.acreditacion_id).solicitante_id;
+  const valores = ['pago_instrucciones', 'pago_beneficiario', 'pago_banco', 'pago_cuenta', 'pago_clabe', 'pago_sucursal_plaza', 'pago_rfc'].map(v);
+  const completo = (x) => valores.every((y) => y && x.includes(y)) && /un solo pago/.test(x) && /IVA incluido/.test(x) && !/Pendiente: banco/.test(x);
+  for (const [ancho, alto] of [[320, 700], [390, 844], [1280, 900]]) {
+    for (const [que, id, url, donde] of [['cita', cita.id, 'tramites.html', '[data-solicitudes]'], ['reposición', duena, 'tramites.html', '.ficha-reposicion'],
+      ['documento de la cita', cita.id, `documento.html?doc=cita&folio=${sol.folio}`, '.doc-hoja']]) {
+      const { c, page, errores } = await contexto26(navegador, ancho, alto);
+      try {
+        await c.addInitScript((x) => localStorage.setItem('apd.sesion', JSON.stringify({ id: x })), id);
+        await page.goto(BASE + url);
+        await page.waitForFunction((s) => /CLABE/.test((document.querySelector(s) || {}).textContent || ''), donde, { timeout: 5000 }).catch(() => {});
+        comprueba(completo(await texto26(page, donde)), t(`${que} a ${ancho} px: cuenta completa y un solo pago con el IVA incluido`));
+        await sinDesborde(page, t(`${que} a ${ancho} px`));
+        if (ancho !== 320) await captura(page, `pago-${que.split(' ')[0].replace('ó', 'o')}-${ancho}`);
+        comprueba(!errores.length, t(`${que} a ${ancho} px: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+      } finally { await c.close(); }
+    }
+  }
+  const { c, page } = await contexto26(navegador, 390, 844);
+  try {
+    await page.route(/datos\/ficticios\.json/, async (ruta) => {
+      const r = await ruta.fetch(); const d = await r.json();
+      d.parametro = d.parametro.filter((p) => !/^pago_/.test(p.clave));
+      await ruta.fulfill({ response: r, json: d });
+    });
+    await c.addInitScript((x) => localStorage.setItem('apd.sesion', JSON.stringify({ id: x })), cita.id);
+    await page.goto(BASE + 'tramites.html');
+    await page.waitForSelector('[data-solicitudes] .ficha');
+    comprueba(/Pendiente: banco y cuenta/.test(await texto26(page, '[data-solicitudes]')) && !await page.locator('[data-cuenta-pago]').count(), t('sin los datos de la cuenta, dice que están pendientes'));
+  } finally { await c.close(); }
 }
 
 /* ── Entregar la credencial (P203, decisión de Liber del 13/12/2026; SOLO=entrega) ──
@@ -11531,6 +11576,7 @@ try {
   if (toca('csp')) await parte('política de contenido', () => politicaContenido(navegador));
   if (toca('peso')) await parte('peso de los datos', () => pesoDatos(navegador));
   if (toca('carga')) await parte('carga de los scripts', () => cargaScripts(navegador));
+  if (toca('pago')) await parte('dónde pagar', () => dondePagar(navegador));
   if (toca('mapa')) await parte('mapa de la sede', () => mapaSede(navegador));
   // SOLO=principal: sólo los recorridos de la persona y del personal (para depurar)
   if (!solo || solo === 'principal') {
