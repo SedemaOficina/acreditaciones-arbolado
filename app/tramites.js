@@ -83,15 +83,15 @@
         const monto = r.pago_monto != null ? APD.moneda(r.pago_monto) : null;
         // Por deterioro no hubo acta: lleva la deteriorada y la entrega al recibir la nueva (art. 15, fracc. I)
         const deterioro = r.motivo === 'deterioro';
-        caja.push(el('div', { class: 'ficha-sigue' }, APD.sigueEn({ texto: deterioro ? 'Ya puedes pagar y recoger tu credencial.' : 'Tu acta está aceptada.', pasos: [
+        caja.push(datosLista([['Dónde recogerla', ...lugarDato(datos, `Oficina del ${APD.sede(datos).nombre}`)]]),
+          el('p', { class: 'pendiente', texto: 'Pendiente: días y horario para recoger la credencial repuesta.' }),
+          el('div', { class: 'ficha-sigue' }, APD.sigueEn({ texto: deterioro ? 'Ya puedes pagar y recoger tu credencial.' : 'Tu acta está aceptada.', pasos: [
           monto ? `Paga la cuota de reposición: ${monto}, e imprime tu comprobante.` : 'Paga la cuota de reposición e imprime tu comprobante.',
           deterioro ? `Acude a la oficina del ${APD.sede(datos).nombre} con tu identificación oficial, tu comprobante de pago y tu credencial deteriorada.`
             : `Acude a la oficina del ${APD.sede(datos).nombre} con tu identificación oficial y tu comprobante de pago.`,
           deterioro ? 'Ahí validan tu factura, entregas la deteriorada y recibes la nueva, con el mismo número y la misma vigencia.'
             : 'Ahí validan tu factura y te entregan tu credencial, con el mismo número y la misma vigencia.'] })),
-        ...dondePagar(datos),
-        datosLista([['Dónde recogerla', ...lugarDato(datos, `Oficina del ${APD.sede(datos).nombre}`)]]),
-        el('p', { class: 'pendiente', texto: 'Pendiente: días y horario para recoger la credencial repuesta.' }));
+        ...dondePagar(datos));
       }
       partes.push(el('div', { class: 'ficha-reposicion' }, caja));
     } else if (ultima && ultima.estado === 'repuesta') {
@@ -107,11 +107,15 @@
     if (sit === 'cancelada') return fichaCancelada(datos, a);
     // «Vencida · puedes renovarla» sólo si aparece «Renovar»; si no, «Vencida» (decisión de Liber del 21/10, C6-05 a)
     const v = APD.vigencia(sit, { renovable: porRenovar(datos, a, op) });
+    const repos = reposicion(datos, a);
+    const abierta = Boolean(APD.reposicionAbierta(datos, a));
     const ficha = el('article', { class: 'ficha' }, [
       el('div', { class: 'ficha-cabeza' }, [
         el('h4', { class: 'ficha-titulo', texto: APD.TIPOS[a.tipo_acreditacion] }),
         estado(v.texto, v.tono)
       ]),
+      // Una reposición en marcha es lo que cambia: va antes de los datos de la acreditación
+      ...(abierta ? repos.partes : []),
       // El número con su rótulo, como en la tarjeta de la solicitud; el vencimiento con el rótulo según el caso (D10, D25)
       datosLista([
         ['Número de acreditación', a.numero],
@@ -120,8 +124,7 @@
         ['Origen', a.origen === 'kobo' ? 'Registro anterior de la Secretaría' : '']
       ])
     ]);
-    const repos = reposicion(datos, a);
-    ficha.append(...repos.partes);
+    if (!abierta) ficha.append(...repos.partes);
     // La credencial y su comprobante de recepción, para imprimir (13/12/2026)
     ficha.append(el('p', { class: 'ficha-documentos' }, [el('a', { class: 'btn-enlace', href: `documento.html?numero=${encodeURIComponent(a.numero)}` }, [APD.icono('archivo'), document.createTextNode('Credencial y comprobante de recepción')])]));
     // Las acciones de la reposición van después de «Renovar» (la acción que toca, D26), en la misma fila
@@ -150,6 +153,14 @@
     return conReposicion();
   }
 
+  /* Orden de «Mis acreditaciones»: primero la que pide hacer algo (reposición en marcha o renovar), luego las demás de hoy;
+     las que ya fueron sustituidas por otra más reciente del mismo tipo van aparte, plegadas. */
+  function ordenaAcreditaciones(datos, acs, op) {
+    const pide = (a) => Number(Boolean(APD.reposicionAbierta(datos, a)) || porRenovar(datos, a, op));
+    const actual = (a) => acs.find((x) => x.tipo_acreditacion === a.tipo_acreditacion) === a;
+    return { actuales: acs.filter(actual).sort((x, y) => pide(y) - pide(x)), pasadas: acs.filter((a) => !actual(a)) };
+  }
+
   function grupoDe(datos, s) {
     const ins = datos.inscripcion.find((i) => i.solicitud_id === s.id && i.activa);
     if (!ins) return null;
@@ -159,7 +170,14 @@
   function fichaSolicitud(datos, s, persona) {
     const e = APD.ESTADOS[s.estado] || { texto: s.estado, tono: '', sigue: '' };
     let sigue = e.sigue;
-    const pares = [['Folio de la solicitud', s.folio], ['Fecha en que enviaste la solicitud', fechaCorta(s.enviada_en, { hora: true })]];
+    const pares = [];
+    // El folio es lo que la persona cita al pedir informes: va bajo el título en todas las etapas, no al final
+    const folio = el('p', { class: 'ficha-folio' }, [document.createTextNode('Folio '), el('strong', { texto: s.folio }),
+      s.enviada_en ? document.createTextNode(` · Enviada el ${fechaCorta(s.enviada_en, { hora: true })}`) : null].filter(Boolean));
+    // Lo que la persona tiene que recordar (hasta cuándo corregir, dónde recoger), en recuadro al principio, como la cita
+    const primero = [];
+    const recuadro = (xs, mas) => primero.push(el('div', { class: 'ficha-cita' }, [datosLista(xs), mas].filter(Boolean)));
+    const cambio = [];
     const extra = [];
     // Con grupo, las reglas que guardó al crearse (duración, asistencia y calificación mínimas); sin grupo, las del curso hoy
     const gIns = grupoDe(datos, s) || (() => { const i = datos.inscripcion.filter((x) => x.solicitud_id === s.id).pop(); return i ? { grupo: datos.grupo.find((g) => g.id === i.grupo_id) } : null; })();
@@ -171,7 +189,7 @@
       ? el('div', { class: 'ficha-cita' }, [datosLista([['Cita de cotejo documental', fechaLarga(s.cita_en, { hora: true })], ['Lugar de la cita', ...lugarDato(datos, lugar.nombre)]])]) : null;
     const acudeEl = s.cita_en ? `el ${fechaLarga(s.cita_en, { hora: true })}` : '';
     if (s.estado === 'validada_en_linea' && s.cita_en && !s.cotejo_pausa) {
-      sigue = { pasos: ['Lleva los originales de tus documentos, sin copias.', 'Paga los derechos e imprime tu comprobante de pago.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
+      sigue = { pasos: ['Paga los derechos con los datos de abajo e imprime tu comprobante de pago.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
     }
     // El expediente físico es de la persona y lo comparten todos sus trámites; se abre en el primer cotejo
     if (persona.numero_expediente && !['borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'cancelada', 'concluida_sin_atender', 'rechazada'].includes(s.estado)) {
@@ -283,7 +301,7 @@
         ? { texto: 'Ya cargaste el documento correcto.', pasos: ['Imprímelo.', `Regresa con la persona que te atiende en el ${lugar.nombre}.`, 'Ahí termina tu cotejo documental.'] }
         : { texto: 'Tu cita de cotejo documental está en pausa: un documento no coincidió con el que cargaste.', pasos: ['Consigue hoy el documento correcto.', 'Cárgalo aquí, en «Mis trámites».', 'Regresa con la persona que te atiende, con el original.'] };
       if (cargados.length < pausa.docs.length) {
-        extra.push(el('div', { class: 'aviso aviso-advertencia' }, [
+        cambio.push(el('div', { class: 'aviso aviso-advertencia' }, [
           el('div', { class: 'aviso-texto' }, [
             el('p', {}, [el('strong', { texto: 'Lo que no coincidió en tu cita:' })]),
             el('ul', { class: 'lista-obs' }, vigentes.filter((d) => !cargados.includes(d)).map((d) => el('li', { texto: APD.observacionDe(req[d.requisito] || d.requisito, d.observacion || 'no coincide con el que llevaste.') })))
@@ -293,7 +311,6 @@
     }
     // Lo que cambió va arriba de la ficha, antes de los datos (propuesta «Avisos y confirmaciones», 2026-10-17): cita
     // nueva por no presentarse o por no traer el comprobante de pago, observaciones del cotejo, grupo cancelado
-    const cambio = [];
     if (citaNueva) {
       // Sin pago, el aviso ya trae sus pasos; no se repiten abajo
       if (s.cita_motivo === 'sin_pago') sigue = '';
@@ -354,7 +371,7 @@
       const limite = APD.limiteCorreccion(datos, s);
       sigue = { texto: `Recibiste las observaciones el ${fechaCorta(s.estado_desde)}. Tienes ${APD.parametro(datos, 'dias_habiles_correccion') || 20} días hábiles para corregir: si no reenvías tu solicitud a tiempo, se cierra.`,
         pasos: APD.ESTADOS.con_observaciones.sigue.pasos };
-      pares.unshift(['Corrige a más tardar el', fechaCorta(limite)]);
+      recuadro([['Corrige a más tardar el', fechaLarga(limite)]]);
     }
     // En revisión (D12): qué sigue, el plazo pendiente y, si es otra vuelta, qué corrigió
     if (s.estado === 'enviada') {
@@ -390,8 +407,7 @@
         else {
           const entrega = (datos.parametro.find((x) => x.clave === 'entrega_lugar') || {}).valor || '';
           sigue = { texto: `Tu acreditación se emitió el ${fechaCorta(a.emitida_en)}; tu credencial te espera.`, pasos: ['Recógela en persona, con tu identificación oficial.', 'Ahí te toman la fotografía que lleva tu credencial.', 'Al recibirla, firmas el comprobante de recepción.'] };
-          pares.push(['Dónde recogerla', ...lugarDato(datos, `Oficina del ${lugar.nombre}`)]); // decisión 2026-10-18
-          extra.push(APD.limpia(entrega) ? el('p', { texto: APD.limpia(entrega) }) : el('p', { class: 'pendiente', texto: 'Pendiente: días y horario de entrega.' }));
+          recuadro([['Dónde recogerla', ...lugarDato(datos, `Oficina del ${lugar.nombre}`)]], APD.limpia(entrega) ? el('p', { texto: APD.limpia(entrega) }) : el('p', { class: 'pendiente', texto: 'Pendiente: días y horario de entrega.' }));
         }
       }
     }
@@ -400,7 +416,7 @@
     // El día de la Ciudad de México, no los 10 primeros caracteres del texto: con una hora en UTC («…T01:30:00Z») esos
     // son el día siguiente (auditoría 2026-10-19, B8-02). APD.diaDe también acepta una fecha sola (AAAA-MM-DD).
     const delDia = APD.diaDe(s.estado_desde) === APD.hoy(datos);
-    if (s.estado === 'aprobada') pares.push(['Dónde recogerla', ...lugarDato(datos, `Oficina del ${lugar.nombre}`)]);
+    if (s.estado === 'aprobada') recuadro([['Dónde recogerla', ...lugarDato(datos, `Oficina del ${lugar.nombre}`)]]);
     if (s.estado === 'aprobada') sigue = { texto: 'Aprobaste el examen.', pasos: [delDia ? 'Recoge tu credencial hoy mismo, en la oficina del Vivero, antes de irte.' : 'Recoge tu credencial en la oficina del Vivero.', 'Ahí te toman la fotografía que lleva tu credencial.', 'Al recibirla, firmas el comprobante de recepción.'] };
     if (s.estado === 'no_acreditada') sigue = 'No alcanzaste la calificación mínima. Para obtener la acreditación haces un trámite nuevo, con su pago.';
     if (s.estado === 'sin_derecho_examen') sigue = 'No alcanzaste la asistencia mínima. Para obtener la acreditación haces un trámite nuevo, con su pago.';
@@ -444,14 +460,16 @@
         el('h4', { class: 'ficha-titulo', texto: `${APD.TIPOS[s.tipo_acreditacion]} · ${APD.MODALIDADES[s.modalidad].toLowerCase()}` }),
         etiqueta
       ]),
+      folio,
       cita,
       cursoCaja,
+      ...primero,
       ...cambio,
       sigue ? (typeof sigue === 'string' ? el('p', { class: 'ficha-sigue', texto: sigue }) : el('div', { class: 'ficha-sigue' }, APD.sigueEn(sigue))) : null,
-      ...extra,
-      datosLista(pares),
       motivo,
       acciones.length ? el('div', { class: 'ficha-acciones' }, acciones) : null,
+      ...extra,
+      pares.length ? datosLista(pares) : null,
       // Los documentos del trámite (acuse, cita, factura, curso, resultado…; 13/12/2026), listos para imprimir o guardar
       s.enviada_en ? el('p', { class: 'ficha-documentos' }, [el('a', { class: 'btn-enlace', href: `documento.html?folio=${encodeURIComponent(s.folio)}` }, [APD.icono('archivo'), document.createTextNode('Documentos de esta solicitud')])]) : null
     ]);
@@ -558,8 +576,11 @@
     const op = APD.opciones(datos, persona, []);
 
     const acs = APD.acreditacionesDe(datos, persona);
+    const { actuales, pasadas } = ordenaAcreditaciones(datos, acs, op);
     document.querySelector('[data-acreditaciones]').replaceChildren(...(acs.length
-      ? acs.slice().sort((x, y) => Number(porRenovar(datos, y, op)) - Number(porRenovar(datos, x, op))).map((a) => fichaAcreditacion(datos, a, op))
+      ? [...actuales.map((a) => fichaAcreditacion(datos, a, op)), pasadas.length ? el('details', { class: 'plegable' }, [
+        el('summary', { class: 'plegable-titulo', texto: `Acreditaciones anteriores (${pasadas.length})` }),
+        el('div', { class: 'plegable-cuerpo seccion' }, pasadas.map((a) => fichaAcreditacion(datos, a, op)))]) : null].filter(Boolean)
       : [el('p', { class: 'vacio', texto: 'Todavía no tienes acreditaciones.' })]));
     // Antes de empezar (sesión de trabajo del 23/10/2026): la de dictaminador pide la de poda durante al menos dos años
     // consecutivos; quien todavía no los tiene sabe desde cuándo podrá pedirla
@@ -575,6 +596,10 @@
     document.querySelector('[data-solicitudes]').replaceChildren(...(enCurso.length
       ? enCurso.map((s) => fichaSolicitud(datos, s, persona))
       : [el('p', { class: 'vacio', texto: `No tienes solicitudes en curso.${puedeNueva ? '' : op.poda.clave === 'menor_de_edad' ? ` ${op.poda.motivo}` : ''}` })]));
+    // Una sección vacía no se muestra: «Solicitudes en curso», si hay acreditaciones que ver; «Mis acreditaciones», si no hay
+    // ninguna ni el aviso de la de dictaminador
+    document.querySelector('#t-solicitudes').closest('section').hidden = !enCurso.length && acs.length > 0;
+    document.querySelector('#t-acreditaciones').closest('section').hidden = !acs.length && op.dictaminador.clave !== 'dos_anios';
     document.querySelector('[data-anteriores-seccion]').hidden = !anteriores.length;
     document.querySelector('[data-anteriores]').replaceChildren(...anteriores.map((s) => fichaSolicitud(datos, s, persona)));
 
