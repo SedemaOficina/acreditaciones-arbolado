@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.150 | 22/12/26, 1:53 p.m. | Une #120: «Grupos terminados» en su propia página (bloque 199) |
 | 0.149 | 22/12/26, 1:09 p.m. | Une #119: tablero de «Grupos» en dos tablas (bloque 198) |
 | 0.148 | 22/12/26, 11:29 a.m. | Une #118: Capacitación cambia la semana de un grupo por confirmar (bloque 197) |
 | 0.147 | 22/12/26, 10:27 a.m. | Une #117: «Agregar personas» marca a todas las que caben (bloque 196) |
