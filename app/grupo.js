@@ -157,11 +157,11 @@
        él (Liber, 22/12/2026) */
     const enPaso = { en_integracion: 1, confirmado: 2, en_curso: 3, concluido: 5 }[g.estado];
     const cierre = (v) => (v ? fechaCorta(v) : '');
-    const pasos = [['Armado', cierre(g.creado_en), 'Atención de trámites elige la semana y a las personas.'],
-      ['Por confirmar', enPaso === 1 && x.ultimo ? `A más tardar el ${fechaCorta(P.limiteConfirmar(datos, g))}` : '', 'Capacitación revisa el grupo, asigna a la persona instructora y lo confirma.'],
-      ['Confirmado', enPaso === 2 ? cierre(g.estado_desde) : '', 'Cada persona recibe por correo sus fechas y el lugar. La semana ya no cambia.'],
-      ['En curso', g.fecha_inicio ? `${enPaso >= 3 ? 'Empezó' : 'Empieza'} el ${fechaCorta(g.fecha_inicio)}` : '', `${g.instructor ? P.nombreInstructor(g.instructor) : 'La persona instructora'} da el curso, pasa asistencia y aplica el examen.`],
-      ['Concluido', enPaso === 5 ? cierre(g.estado_desde) : x.ultimo ? `Termina el ${fechaCorta(x.ultimo)}` : '', 'El grupo se cierra solo cuando todas las personas tienen su resultado.']];
+    const pasos = [['Armado', cierre(g.creado_en), 'Atención de trámites elige semana y personas.'],
+      ['Por confirmar', enPaso === 1 && x.ultimo ? `A más tardar el ${fechaCorta(P.limiteConfirmar(datos, g))}` : '', 'Capacitación asigna a la persona instructora y confirma.'],
+      ['Confirmado', enPaso === 2 ? cierre(g.estado_desde) : '', 'Cada persona recibe por correo sus fechas y el lugar.'],
+      ['En curso', g.fecha_inicio ? `${enPaso >= 3 ? 'Empezó' : 'Empieza'} el ${fechaCorta(g.fecha_inicio)}` : '', `${g.instructor ? P.nombreInstructor(g.instructor) : 'La persona instructora'} da el curso y aplica el examen.`],
+      ['Concluido', enPaso === 5 ? cierre(g.estado_desde) : x.ultimo ? `Termina el ${fechaCorta(x.ultimo)}` : '', 'Se cierra solo cuando todas tienen su resultado.']];
     const recorrido = $('[data-recorrido-grupo]');
     recorrido.hidden = enPaso === undefined;
     if (enPaso !== undefined) recorrido.replaceChildren(...pasos.map(([t, d, que], i) => el('li', { 'data-estado': i < enPaso ? 'hecho' : i === enPaso ? 'actual' : 'falta', ...(i === enPaso ? { 'aria-current': 'step' } : {}) },

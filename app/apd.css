@@ -910,12 +910,12 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-pie > p { margin: 0; }
 .gr-pie .btn { grid-column: -2; justify-self: end; }
 /* En qué va el grupo: cinco pasos; el de ahora, en guinda y con «Ahora» en texto para el lector */
-.gr-pasos { display: grid; gap: var(--e-2); margin: var(--e-4) 0 var(--e-5); padding: 0; list-style: none; }
+.gr-pasos { display: grid; gap: var(--e-2); margin: var(--e-3) 0 var(--e-4); padding: 0; list-style: none; }
 .gr-pasos > li { padding: var(--e-1) 0 var(--e-1) var(--e-3); border-inline-start: var(--b-4) solid var(--linea); font-size: var(--t-sm); color: var(--gris); }
 .gr-paso-nombre { display: block; font-size: var(--t-md); font-weight: var(--peso-medio); color: var(--gris); }
 /* Quién hace el paso y qué pasa en él; la fecha guarda su renglón aunque no haya, para que los textos queden parejos */
 .gr-paso-fecha, .gr-paso-que { display: block; }
-.gr-paso-que { flex-basis: 100%; margin-block-start: var(--e-1); }
+.gr-paso-que { flex-basis: 100%; }
 .gr-pasos > li[data-estado="actual"] .gr-paso-que { color: var(--texto); }
 .gr-pasos > li[data-estado="hecho"] { border-color: var(--ok); }
 .gr-pasos > li[data-estado="hecho"] .gr-paso-nombre { color: var(--texto); }
@@ -923,6 +923,10 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-pasos > li[data-estado="actual"] .gr-paso-nombre { font-weight: var(--peso-fuerte); color: var(--guinda); }
 .gr-sigue { margin-block-end: var(--e-5); border-inline-start: var(--b-4) solid var(--guinda); }
 .gr-sigue-accion { margin-block: var(--e-3) 0; }
+/* Sin huecos de más: en 1366 × 768 «Asignar y confirmar el grupo» queda a la vista sin bajar */
+.gr-sigue { padding-block: var(--e-5); }
+.gr-sigue > .bajada { margin-block-end: var(--e-3); }
+.gr-sigue .acciones { margin-block-start: var(--e-2); }
 [data-cuerpo] > .cupo { margin-block-start: 0; }
 .gr-otras { margin-block: 0 var(--e-5); }
 .gr-otras .btn { width: 100%; }
