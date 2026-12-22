@@ -387,7 +387,8 @@
   const formCorregir = document.getElementById('corregir-dato');
   const desdeCita = new URLSearchParams(location.search).get('cita') || '';
   const PEDIDA = { cita: 'en su cita de cotejo documental', soporte: 'por soporte' };
-  const NOMBRES_DATO = { nombre: 'Nombre y apellidos', curp: 'CURP', factura: 'Factura', estado_solicitud: 'Estado de la solicitud (reabrir)', calificacion: 'Calificación del examen (recálculo)' };
+  const NOMBRES_DATO = { nombre: 'Nombre y apellidos', curp: 'CURP', factura: 'Factura', estado_solicitud: 'Estado de la solicitud (reabrir)', calificacion: 'Calificación del examen (recálculo)',
+    adscripcion: 'Adscripción', estudios: 'Estudios y experiencia' };
   let corrigiendo = null;
   const mayus = (v) => String(v || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-MX');
   const verTarjeta = (cual) => {
@@ -400,6 +401,14 @@
     .sort((a, b) => String(b.corregida_en).localeCompare(String(a.corregida_en)));
   /* La solicitud cuya factura todavía puede pasar a su nombre en la cita: pidió público en general y no hay factura */
   const solicitudFactura = (datos, p) => APD.solicitudesDe(datos, p).find((s) => s.factura_con_datos === false && !s.factura_id && !APD.FINALES.includes(s.estado));
+  /* Adscripción y estudios (bloque 3, 22/12/2026; P216): de una solicitud enviada y antes de que tenga grupo */
+  const corregibles = (datos, p) => APD.solicitudesDe(datos, p).filter((s) => APD.CORRIGE_SOLICITUD.includes(s.estado));
+  const enGrupo = (datos, p) => APD.solicitudesDe(datos, p).find((s) => APD.CON_GRUPO.includes(s.estado) && s.estado !== 'acreditada');
+  const rotuloSolicitud = (s) => `${s.folio} · ${APD.TIPOS[s.tipo_acreditacion] || s.tipo_acreditacion}${s.modalidad === 'renovacion' ? ', renovación' : ''}`;
+  const organizacionesDe = (datos, tipo) => (datos.organizacion || []).filter((o) => o.tipo === tipo && o.activa !== false && !o.fusionada_en)
+    .map((o) => o.nombre).sort((a, b) => a.localeCompare(b, 'es'));
+  const ETIQUETA_INSTITUCION = { privada: 'Nombre de la empresa, consultoría o persona física', dependencia_cdmx: 'Dependencia de la Ciudad de México',
+    alcaldia: 'Alcaldía', dependencia_federal: 'Dependencia federal', educativa: 'Institución educativa' };
   const citaAbierta = (datos, s) => s.estado === 'validada_en_linea' && (datos.cita || []).some((c) => c.solicitud_id === s.id && ['pendiente', 'en_pausa'].includes(c.resultado) && APD.diaDe(c.programada_en) <= APD.hoy(datos));
   function pintaCorreccion(datos, p) {
     for (const n of $$('[data-ficha] [data-ficha-corregir], [data-ficha] [data-datos-corregidos]')) n.remove();
@@ -408,7 +417,7 @@
       const b = el('button', { type: 'button', class: 'btn btn-secundario', 'data-corregir-abrir': p.id, texto: 'Corregir un dato' });
       b.addEventListener('click', () => abreCorregir(datos, p));
       datosCaja.append(el('div', { class: 'ficha-corregir', 'data-ficha-corregir': '' }, [
-        el('p', { class: 'ayuda', texto: '¿La persona registró mal su nombre o su CURP? Corríjalo aquí cuando lo pida en su cita o por soporte.' }), b]));
+        el('p', { class: 'ayuda', texto: '¿La persona registró mal su nombre, su CURP, para quién trabaja o sus estudios? Corríjalo aquí cuando lo pida en su cita o por soporte.' }), b]));
     }
     const hechas = correccionesDe(datos, p);
     if (!hechas.length) return;
@@ -433,8 +442,106 @@
     if (dato === 'nombre') {
       antes = APD.nombreCompleto(p);
       despues = APD.nombreCompleto({ nombre: mayus(v('nombre')), primer_apellido: mayus(v('primer_apellido')), segundo_apellido: mayus(v('segundo_apellido')) });
-    } else if (dato === 'curp') { antes = p.curp; despues = mayus(v('curp')); }
+    } else if (dato === 'curp') { antes = p.curp; despues = mayus(v('curp')); } else if (dato === 'adscripcion' || dato === 'estudios') {
+      const s = solicitudElegida();
+      const n = s && nuevaSolicitud(s);
+      if (s) {
+        antes = dato === 'adscripcion' ? APD.adscripcionTexto(corrigiendo.datos, s) : APD.estudiosTexto(s);
+        despues = n ? (dato === 'adscripcion' ? APD.adscripcionTexto(corrigiendo.datos, n) : APD.estudiosTexto(n)) : '';
+      }
+      pintaPerfil(s, n, dato);
+    }
     $('[data-asi-queda]').replaceChildren(...APD.datosLista([['Antes', antes], ['Después', despues || '—']]).children);
+  }
+  /* La solicitud que se corrige: la única que se puede, o la que se eligió */
+  function solicitudElegida() {
+    if (!corrigiendo) return null;
+    const lista = corregibles(corrigiendo.datos, corrigiendo.p);
+    if (lista.length === 1) return lista[0];
+    const id = (formCorregir.querySelector('input[name="solicitud"]:checked') || {}).value;
+    return lista.find((s) => s.id === id) || null;
+  }
+  /* La solicitud como quedaría con lo escrito (null si falta algo) */
+  function nuevaSolicitud(s) {
+    const f = formCorregir.elements;
+    const dato = (formCorregir.querySelector('input[name="dato"]:checked') || {}).value;
+    if (dato === 'adscripcion') {
+      const tipo = (formCorregir.querySelector('input[name="adscripcion"]:checked') || {}).value;
+      if (!tipo) return null;
+      if (tipo === 'independiente') return Object.assign({}, s, { adscripcion: tipo, organizacion_id: null, organizacion_nombre: '' });
+      const o = institucionDe(corrigiendo.datos, tipo, f.institucion.value);
+      return o ? Object.assign({}, s, { adscripcion: tipo, organizacion_id: o.id, organizacion_nombre: o.nombre }) : null;
+    }
+    const nivel = f.nivel_estudios.value;
+    if (!nivel) return null;
+    const superior = APD.SUPERIORES.includes(nivel);
+    const n = Object.assign({}, s, { nivel_estudios: nivel, carrera: superior ? f.carrera.value.trim().replace(/\s+/g, ' ') || null : null,
+      carrera_tecnica: nivel === 'tecnica' ? f.carrera_tecnica.value.trim().replace(/\s+/g, ' ') || null : null,
+      estatus_estudios: s.tipo_acreditacion === 'dictaminador' && nivel === 'licenciatura' ? (formCorregir.querySelector('input[name="estatus_estudios"]:checked') || {}).value || null : null,
+      anios_experiencia: s.tipo_acreditacion === 'dictaminador' && s.modalidad === 'nueva' && f.anios_experiencia.value.trim() !== '' ? Number(f.anios_experiencia.value.replace(',', '.')) : s.anios_experiencia });
+    return n;
+  }
+  /* La institución de un tipo por su nombre (también por uno anterior o una juntada, como apd.organizacion_de); una empresa
+     o dependencia que no está se agrega, como en la solicitud; las 16 alcaldías ya están todas */
+  function institucionDe(datos, tipo, nombre) {
+    const escrito = String(nombre || '').trim().replace(/\s+/g, ' ');
+    if (!escrito) return null;
+    const o = APD_PERFIL_ACADEMICO.destinoDe(datos, 'organizacion', escrito);
+    if (o) return o.tipo === tipo ? o : null;
+    if (tipo === 'alcaldia') return null;
+    return { id: `prueba-org:${APD_PERFIL_ACADEMICO.normaliza(escrito)}`, nombre: escrito, tipo, nueva: true };
+  }
+  /* Dictaminador ya revisado: avisa antes de guardar si los estudios corregidos ya no cumplen (correccion_perfil_no_cumple) */
+  function perfilNoCumple(datos, s, n) {
+    if (!s || !n || s.tipo_acreditacion !== 'dictaminador' || !['validada_en_linea', 'lista_para_curso'].includes(s.estado)) return '';
+    const pf = APD.perfilAcademico(datos, n.nivel_estudios, n.estatus_estudios, n.carrera);
+    if (!pf || ['por_clasificar', 'no_cumple'].includes(pf.perfil)) return 'Con esos estudios el perfil de dictaminador queda por clasificar o no cumple: la corrección necesita otra revisión documental.';
+    if (s.modalidad === 'nueva' && Number(n.anios_experiencia || 0) < pf.minimo) return `Con esos estudios el perfil pide al menos ${pf.minimo} años de experiencia y la solicitud tiene ${n.anios_experiencia || 0}: la corrección necesita otra revisión documental.`;
+    return '';
+  }
+  function pintaPerfil(s, n, dato) {
+    const caja = formCorregir.querySelector('[data-perfil-aviso]');
+    const texto = dato === 'estudios' ? perfilNoCumple(corrigiendo.datos, s, n) : '';
+    caja.hidden = !texto;
+    formCorregir.querySelector('[data-perfil-aviso-texto]').textContent = texto;
+  }
+  /* Qué preguntar según la solicitud: la situación de la licenciatura y la experiencia sólo en dictaminador */
+  function ajustaEstudios() {
+    const s = solicitudElegida();
+    const f = formCorregir.elements;
+    const dict = s && s.tipo_acreditacion === 'dictaminador';
+    const pon = (n, v) => { if (f[n].value !== v) { f[n].value = v; APD.avisa(f[n]); } };
+    pon('pedir_situacion', dict && f.nivel_estudios.value === 'licenciatura' ? 'si' : 'no');
+    pon('pedir_experiencia', dict && s.modalidad === 'nueva' ? 'si' : 'no');
+  }
+  /* Propone lo que la solicitud tiene hoy, para corregir sólo lo que está mal */
+  function llenaSolicitud() {
+    const s = solicitudElegida();
+    const f = formCorregir.elements;
+    const marca = (n, v) => { for (const r of formCorregir.querySelectorAll(`input[name="${n}"]`)) r.checked = r.value === v; };
+    formCorregir.querySelector('[data-hoy="adscripcion"]').textContent = s ? `Hoy: ${APD.adscripcionTexto(corrigiendo.datos, s)}` : '';
+    formCorregir.querySelector('[data-hoy="estudios"]').textContent = s ? `Hoy: ${APD.estudiosTexto(s)}` : '';
+    if (!s) return;
+    marca('adscripcion', s.adscripcion || '');
+    const org = (corrigiendo.datos.organizacion || []).find((o) => o.id === s.organizacion_id);
+    f.institucion.value = s.adscripcion && s.adscripcion !== 'independiente' ? (org ? org.nombre : s.organizacion_nombre || '') : '';
+    f.nivel_estudios.value = s.nivel_estudios || '';
+    f.carrera.value = s.carrera || '';
+    f.carrera_tecnica.value = s.carrera_tecnica || '';
+    marca('estatus_estudios', s.estatus_estudios || '');
+    f.anios_experiencia.value = s.anios_experiencia == null ? '' : String(s.anios_experiencia);
+    catalogoInstituciones();
+    ajustaEstudios();
+    for (const c of formCorregir.querySelectorAll('[data-si="dato=adscripcion"] input, [data-si="dato=estudios"] input, [data-si="dato=estudios"] select')) APD.avisa(c);
+  }
+  /* El combo de instituciones muestra las del tipo elegido */
+  function catalogoInstituciones() {
+    const tipo = (formCorregir.querySelector('input[name="adscripcion"]:checked') || {}).value;
+    window.FORMKIT_CATALOGOS = Object.assign(window.FORMKIT_CATALOGOS || {}, { instituciones: { filas: tipo ? organizacionesDe(corrigiendo.datos, tipo) : [], fuente: 'apd.organizacion', corte: corrigiendo.datos.fecha_corte } });
+    formCorregir.querySelector('[data-institucion-etiqueta]').textContent = ETIQUETA_INSTITUCION[tipo] || 'Nombre de la institución';
+    formCorregir.querySelector('#ay-c-institucion').textContent = tipo === 'alcaldia' ? 'Escriba las primeras letras y elíjala de la lista.'
+      : 'Escriba las primeras letras y elíjala de la lista. Si no está, escríbala completa.';
+    if (FormKit.combo) FormKit.combo.recarga();
   }
   function abreCorregir(datos, p, enfoca = true) {
     corrigiendo = { p, datos };
@@ -446,6 +553,27 @@
     formCorregir.elements.primer_apellido.value = p.primer_apellido || '';
     formCorregir.elements.segundo_apellido.value = p.segundo_apellido || '';
     formCorregir.elements.curp.value = p.curp || '';
+    // Adscripción y estudios: con una solicitud enviada que todavía no tiene grupo. Con grupo se ven, sin poder elegirlos.
+    const lista = corregibles(datos, p);
+    const conGrupo = !lista.length && enGrupo(datos, p);
+    for (const op of formCorregir.querySelectorAll('[data-opcion-solicitud]')) {
+      op.hidden = !lista.length && !conGrupo;
+      op.querySelector('input').disabled = !lista.length;
+    }
+    const caja = $('[data-corregir-solicitudes]');
+    caja.replaceChildren(...(lista.length > 1 ? lista.map((s) => el('label', { class: 'opcion-fila' }, [
+      el('input', { class: 'opcion-fila-input', type: 'radio', name: 'solicitud', autocomplete: 'off', value: s.id }),
+      el('span', {}, [el('span', { class: 'opcion-nombre', texto: rotuloSolicitud(s) }), el('span', { class: 'opcion-desc', texto: (APD.ESTADOS[s.estado] || {}).texto || s.estado })])])) : []));
+    formCorregir.querySelector('[data-corregir-solicitud]').hidden = lista.length < 2;
+    if (lista.length > 1) caja.querySelector('input').checked = true;
+    llenaSolicitud();
+    if (conGrupo) {
+      const t = `Su solicitud ${conGrupo.folio} ya tiene grupo: se corrige si se le da de baja del grupo.`;
+      formCorregir.querySelector('[data-hoy="adscripcion"]').textContent = t;
+      formCorregir.querySelector('[data-hoy="estudios"]').textContent = t;
+    } else if (lista.length === 1) {
+      formCorregir.querySelector('[data-hoy="adscripcion"]').textContent += ` · solicitud ${lista[0].folio}`;
+    }
     // La factura: sólo si pidió público en general y todavía no hay factura; se registra en el paso «Pago» de su cita
     const sf = solicitudFactura(datos, p);
     formCorregir.querySelector('[data-opcion-factura]').hidden = !sf;
@@ -480,32 +608,83 @@
   /* Qué cambió del nombre, para el título del resultado y el correo */
   function queCambio(antes, despues, dato) {
     if (dato === 'curp') return 'la CURP';
+    if (dato === 'adscripcion') return 'la adscripción';
+    if (dato === 'estudios') return 'los estudios';
     const partes = [['nombre', 'el nombre'], ['primer_apellido', 'el primer apellido'], ['segundo_apellido', 'el segundo apellido']]
       .filter(([k]) => (antes[k] || '') !== (despues[k] || '')).map(([, t]) => t);
     return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}` : partes[0] || 'el nombre';
   }
   function muestraCorregido(d2, p0, p2, ev, c) {
     const que = queCambio(p0, p2, ev.dato);
-    $('[data-corregido-titulo]').textContent = `Se corrigió ${que}`;
+    $('[data-corregido-titulo]').textContent = ev.dato === 'estudios' ? 'Se corrigieron los estudios' : `Se corrigió ${que}`;
     $('[data-corregido-meta]').textContent = `${APD.fechaCorta(c.corregida_en, { hora: true })} · ${quien.nombre || quien.usuario} · lo pidió ${PEDIDA[ev.pedida_en]}`;
     $('[data-corregido-datos]').replaceChildren(...APD.datosLista([['Antes', c.valor_anterior], ['Ahora', c.valor_nuevo]]).children);
     $('[data-corregido-volver]').textContent = desdeCita ? 'Volver a la cita de cotejo documental' : 'Volver a la ficha de la persona';
     if (typeof APD_CORREO !== 'undefined') {
-      const nombre = ev.dato === 'curp' ? 'tu CURP' : 'tu nombre';
+      const deSolicitud = ev.dato === 'adscripcion' || ev.dato === 'estudios';
+      const nombre = { curp: 'tu CURP', adscripcion: 'para quién trabajas', estudios: 'tus estudios' }[ev.dato] || 'tu nombre';
       APD_CORREO.muestra(secCorregido, { clave: 'C8', para: 'personal', a: { nombre: APD.nombreCompleto(p2), correo: p2.correo },
-        asunto: `Corregimos ${nombre} en tu cuenta`, antes: secCorregido.querySelector('[data-resultado-acciones]'),
+        asunto: deSolicitud ? `Corregimos ${nombre} en tu solicitud ${ev.folio}` : `Corregimos ${nombre} en tu cuenta`, antes: secCorregido.querySelector('[data-resultado-acciones]'),
         lineas: [`Hola, ${p2.nombre}:`,
           ev.dato === 'curp' ? `Como lo pediste ${PEDIDA[ev.pedida_en]}, corregimos tu CURP. Puedes revisarla en «Mi perfil».`
-            : `Como lo pediste ${PEDIDA[ev.pedida_en]}, corregimos ${que.replace(/\bel\b/g, 'tu')}: antes decía ${c.valor_anterior} y ahora dice ${c.valor_nuevo}.`,
-          'Así aparecerá en tu factura y en tu credencial.', 'Si tú no lo pediste, comunícate con la Secretaría.'] });
+            : deSolicitud ? `Como lo pediste ${PEDIDA[ev.pedida_en]}, corregimos ${nombre} en tu solicitud ${ev.folio}: antes decía «${c.valor_anterior}» y ahora dice «${c.valor_nuevo}».`
+              : `Como lo pediste ${PEDIDA[ev.pedida_en]}, corregimos ${que.replace(/\bel\b/g, 'tu')}: antes decía ${c.valor_anterior} y ahora dice ${c.valor_nuevo}.`,
+          deSolicitud ? 'Puedes verlo en «Mis trámites».' : 'Así aparecerá en tu factura y en tu credencial.', 'Si tú no lo pediste, comunícate con la Secretaría.'] });
     }
     verTarjeta('corregido');
     $('#t-corregido').focus();
   }
+  /* Guarda la adscripción o los estudios corregidos, con las reglas de apd.solicitud_cambio; vuelve a leer y comprueba */
+  function guardaDeSolicitud(d, ev) {
+    const { p } = corrigiendo;
+    const falla = (motivo) => Promise.reject(APD.rechazo('No se guardó la corrección', `${motivo}.`));
+    const s0 = solicitudElegida();
+    if (!s0) return Promise.reject({ errores: [{ campo: 'solicitud', mensaje: 'Elija la solicitud que se corrige.' }] });
+    return APD.cargar().then((d1) => {
+      const s = (d1.solicitud || []).find((x) => x.id === s0.id);
+      if (!s) return falla('No se encontró la solicitud: recargue la página');
+      if (APD.CON_GRUPO.includes(s.estado)) return falla('Ya tiene grupo: la adscripción y los estudios se corrigen antes de inscribirla. Désela de baja del grupo, corríjalos y vuelva a inscribirla');
+      if (!APD.CORRIGE_SOLICITUD.includes(s.estado)) return falla('Esta solicitud ya se cerró: sus datos no se corrigen');
+      corrigiendo = { p, datos: d1 };
+      Object.assign(ev, { solicitud_id: s.id, folio: s.folio });
+      if (d.dato === 'adscripcion') {
+        const tipo = d.adscripcion;
+        let o = null;
+        if (tipo !== 'independiente') {
+          o = institucionDe(d1, tipo, d.institucion);
+          if (!o) return Promise.reject({ errores: [{ campo: 'institucion', mensaje: tipo === 'alcaldia' ? 'Elija una de las 16 alcaldías de la lista.' : 'Esa institución es de otro tipo: elija el tipo que le corresponde.' }] });
+        }
+        Object.assign(ev, { adscripcion: tipo, organizacion_id: o ? o.id : null, organizacion_nombre: o ? o.nombre : '' });
+        if (ev.adscripcion === s.adscripcion && (ev.organizacion_id || null) === (s.organizacion_id || null)) return Promise.reject({ errores: [{ campo: 'adscripcion', mensaje: 'Es igual a lo que ya tiene: elija la adscripción corregida.' }] });
+        if (s.factura_id && d1.solicitud.some((x) => x.id !== s.id && x.factura_id === s.factura_id)) return falla('Su factura ampara a otras personas de la misma institución: la adscripción no se corrige mientras Facturación no la sustituya');
+      } else {
+        const n = nuevaSolicitud(s);
+        Object.assign(ev, { nivel_estudios: n.nivel_estudios, carrera: n.carrera, carrera_tecnica: n.carrera_tecnica, estatus_estudios: n.estatus_estudios, anios_experiencia: n.anios_experiencia });
+        if (APD.estudiosTexto(n) === APD.estudiosTexto(s)) return Promise.reject({ errores: [{ campo: 'nivel_estudios', mensaje: 'Es igual a lo que ya tiene: escriba los estudios corregidos.' }] });
+        const no = perfilNoCumple(d1, s, n);
+        if (no) return falla(no.replace(/\.$/, ''));
+      }
+      const r = AR.guardaCorreccion(ev);
+      if (!r) return Promise.reject(APD.noGuardo('No se guardó la corrección', 'la corrección', 'usted'));
+      return APD.cargar().then((d2) => {
+        const c = (d2.correccion || []).find((x) => x.solicitud_id === s.id && x.dato === ev.dato && x.motivo === ev.motivo && x.de_prueba && x.corregida_por === ev.por);
+        if (!c) { AR.retiraCorreccion(r.uid); return falla('La corrección no se aplicó: revise los datos o recargue la página'); }
+        const p2 = d2.solicitante.find((x) => x.id === p.id);
+        muestraCorregido(d2, p, p2, ev, c);
+        corrigiendo = { p: p2, datos: d2 };
+      });
+    });
+  }
   if (formCorregir && AR) {
     formCorregir.addEventListener('submit', (e) => e.preventDefault());
     formCorregir.addEventListener('input', asiQueda);
-    formCorregir.addEventListener('change', asiQueda);
+    formCorregir.addEventListener('change', (e) => {
+      const n = e.target.name;
+      if (n === 'solicitud') llenaSolicitud();
+      if (n === 'adscripcion') { catalogoInstituciones(); if (e.isTrusted) { formCorregir.elements.institucion.value = ''; APD.avisa(formCorregir.elements.institucion); } }
+      if (n === 'nivel_estudios') ajustaEstudios();
+      asiQueda();
+    });
     for (const b of formCorregir.querySelectorAll('[data-corregir-cancelar]')) b.addEventListener('click', cierraCorregir);
     $('[data-corregir-volver]').addEventListener('click', (e) => { e.preventDefault(); cierraCorregir(); });
     $('[data-corregido-volver]').addEventListener('click', (e) => { e.preventDefault(); cierraCorregir(); });
@@ -516,6 +695,7 @@
         const ev = { dato: d.dato, solicitante_id: p.id, motivo: String(d.motivo || '').trim(), pedida_en: d.pedida_en, perfil: PERFIL, por: quien.usuario };
         if (d.dato === 'nombre') Object.assign(ev, { nombre: mayus(d.nombre), primer_apellido: mayus(d.primer_apellido), segundo_apellido: mayus(d.segundo_apellido) });
         else if (d.dato === 'curp') ev.curp = mayus(d.curp);
+        else if (d.dato === 'adscripcion' || d.dato === 'estudios') return guardaDeSolicitud(d, ev);
         else return Promise.reject({ mensaje: 'La factura se registra en el paso «Pago» de su cita de cotejo documental.' });
         const falla = (motivo) => Promise.reject(APD.rechazo('No se guardó la corrección', `${motivo}.`));
         return APD.cargar().then((d1) => {
