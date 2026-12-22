@@ -11057,6 +11057,50 @@ async function dondePagar(navegador) {
       } finally { await c.close(); }
     }
   }
+  // «Consulta de trámites» (personal) pinta la misma tarjeta: con la cuenta y sin los botones, que son de la persona
+  {
+    const { c, page, errores } = await contexto26(navegador, 1280, 900);
+    try {
+      await page.goto(BASE + `ventanilla.html?persona=${cita.id}`);
+      await page.waitForFunction(() => document.querySelector('[data-cuenta-pago]'), null, { timeout: 5000 }).catch(() => {});
+      comprueba(await page.locator('[data-cuenta-pago]').count() > 0 && !await page.locator('[data-pago-imagen]').count() && !errores.length, t(`«Consulta de trámites» muestra la cuenta, sin los botones de la persona${errores.length ? ': ' + errores.join(' | ') : ''}`));
+    } finally { await c.close(); }
+  }
+  // Para llevarlos a la ventanilla (Liber, 22/12/2026): «Guardar como imagen» descarga un PNG y «Imprimir» abre la hoja
+  // y la ventana de impresión, una sola vez
+  const axe = revisaAxe26(t);
+  const numero = datos.acreditacion.find((a) => a.id === rep.acreditacion_id).numero;
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    for (const [que, id, donde, clave] of [['cita', cita.id, '[data-solicitudes]', sol.folio], ['reposición', duena, '.ficha-reposicion', numero]]) {
+      const { c, page, errores } = await contexto26(navegador, ancho, alto);
+      try {
+        await c.addInitScript((x) => { localStorage.setItem('apd.sesion', JSON.stringify({ id: x })); window.impresas = 0; window.print = () => { window.impresas += 1; }; }, id);
+        await page.goto(BASE + 'tramites.html');
+        const caja = page.locator(donde).filter({ has: page.locator('[data-pago-imagen]') }).first();
+        await caja.waitFor();
+        await axe(page, `${que} con los botones`);
+        const [baja] = await Promise.all([page.waitForEvent('download'), caja.locator('[data-pago-imagen]').first().click()]);
+        const png = readFileSync(await baja.path());
+        comprueba(baja.suggestedFilename() === `datos-para-pagar-${clave}.png` && png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 1080 && png.readUInt32BE(20) > 1000,
+          t(`${que} a ${ancho} px: «Guardar como imagen» descarga ${baja.suggestedFilename()} (${png.readUInt32BE(16)} × ${png.readUInt32BE(20)})`));
+        if (CAPTURAS) await baja.saveAs(join(CAPTURAS, `pago-imagen-${que === 'cita' ? 'cita' : 'reposicion'}.png`));
+        comprueba(/se guardó/.test(await texto26(page, '[data-pago-dice]:not(:empty)')), t(`${que} a ${ancho} px: dice que la imagen se guardó`));
+        await caja.locator('[data-pago-imprimir]').first().click();
+        await page.waitForSelector('.doc-hoja');
+        await page.waitForFunction(() => window.impresas === 1, null, { timeout: 5000 }).catch(() => {});
+        const hoja = await texto26(page, '.doc-hoja');
+        comprueba(await page.evaluate(() => window.impresas) === 1 && completo(hoja) && !/CURP/.test(hoja), t(`${que} a ${ancho} px: «Imprimir» abre la hoja con la cuenta completa, sin datos personales, y la ventana de impresión`));
+        await sinDesborde(page, t(`hoja de pago de la ${que} a ${ancho} px`));
+        await axe(page, `hoja de pago de la ${que}`);
+        await captura(page, `pago-hoja-${que === 'cita' ? 'cita' : 'reposicion'}-${ancho}`);
+        await page.reload();
+        await page.waitForSelector('.doc-hoja');
+        await page.waitForTimeout(400);
+        comprueba(await page.evaluate(() => window.impresas) === 0, t(`${que} a ${ancho} px: al recargar la hoja no se vuelve a imprimir sola`));
+        comprueba(!errores.length, t(`${que} a ${ancho} px: botones y hoja sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+      } finally { await c.close(); }
+    }
+  }
   const { c, page } = await contexto26(navegador, 390, 844);
   try {
     await page.route(/datos\/ficticios\.json/, async (ruta) => {
@@ -11067,7 +11111,7 @@ async function dondePagar(navegador) {
     await c.addInitScript((x) => localStorage.setItem('apd.sesion', JSON.stringify({ id: x })), cita.id);
     await page.goto(BASE + 'tramites.html');
     await page.waitForSelector('[data-solicitudes] .ficha');
-    comprueba(/Pendiente: banco y cuenta/.test(await texto26(page, '[data-solicitudes]')) && !await page.locator('[data-cuenta-pago]').count(), t('sin los datos de la cuenta, dice que están pendientes'));
+    comprueba(/Pendiente: banco y cuenta/.test(await texto26(page, '[data-solicitudes]')) && !await page.locator('[data-cuenta-pago], [data-pago-imagen]').count(), t('sin los datos de la cuenta, dice que están pendientes'));
   } finally { await c.close(); }
 }
 

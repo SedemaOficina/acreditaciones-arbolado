@@ -3684,6 +3684,18 @@ Petición de Liber: que «Ver los grupos que ya terminaron» fuera una página a
   revelado y acomodos, al día con la página.
 - Reglas, base, correos y lineamientos, sin cambios.
 
+## 2026-12-22 · Bloque 201 · Los datos para pagar, para llevarlos a la ventanilla
+
+Petición de Liber: un botón para imprimir o guardar en imagen los datos bancarios y darlos en la ventanilla del banco.
+
+- `app/pago.js` nuevo: «Guardar como imagen» dibuja en el navegador un PNG de 1080 px de ancho y lo descarga; «Imprimir» abre
+  `documento.html?doc=pago` y la ventana de impresión, una sola vez. Van debajo de la cuenta en «Mis trámites», en la cita y en
+  la reposición de la credencial; sin los datos de la cuenta, no aparecen.
+- Documento nuevo «Datos para tu pago» en la lista de documentos del trámite. Sin nombre ni CURP.
+- `documentos.css`: los botones de la barra de un documento quedan de la misma altura (el margen del estándar los desigualaba).
+- Pruebas: `SOLO=pago`, con la descarga, la hoja y la impresión en teléfono y computadora.
+- Reglas, base, correos y lineamientos, sin cambios.
+
 ## 2026-12-22 · Bloque 202 · «Mis trámites», en el orden en que se usa
 
 Petición de Liber: revisar qué secciones aparecen en «Mis trámites» y en qué orden, y que la ayuda se vea al abrir. Se revisaron
