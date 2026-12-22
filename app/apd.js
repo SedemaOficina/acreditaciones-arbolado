@@ -89,7 +89,12 @@
   // todos los que esperan DOMContentLoaded.
   const paginaLista = new Promise((listo) => {
     const tras = () => setTimeout(listo, 0);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tras, { once: true }); else tras();
+    // Los scripts de la página son «defer»: corren con readyState «interactive», antes de DOMContentLoaded. Hasta el
+    // 22/12/2026 «interactive» se tomaba por página lista y, con la red o el equipo lentos, los datos llegaban antes que los
+    // scripts de abajo («Mis trámites» sin «Cancelar esta solicitud»). «load» cubre el caso de cargarse después de ese evento
+    if (document.readyState === 'complete') { tras(); return; }
+    document.addEventListener('DOMContentLoaded', tras, { once: true });
+    window.addEventListener('load', tras, { once: true });
   });
   /* Los datos se piden con la versión de la página (?v=, la de <meta name="sia-version">) y con la caché normal del
      navegador (auditoría 2026-10-20, D4-01): una versión nueva los vuelve a pedir y, dentro de la misma versión, la
