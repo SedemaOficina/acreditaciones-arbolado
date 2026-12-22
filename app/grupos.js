@@ -340,8 +340,8 @@
       }));
       const final = APD.diaFinal(cc).toLowerCase();
       $('[data-elegida-horario]').textContent = !inicio ? (primeras.length ? 'Elija una semana.' : 'No hay semanas libres en los próximos meses.')
-        : dur > 1 ? `${APD.semanaLarga(inicio, finDe(inicio), { mayuscula: true })}. El viernes, ${final}, en ${APD.lugarExamen(datos)}.`
-          : `El ${fechaLarga(inicio)}, con el examen ese mismo día, en ${APD.lugarExamen(datos)}.`;
+        : dur > 1 ? `${APD.semanaLarga(inicio, finDe(inicio), { mayuscula: true })}. El viernes, ${final} (${APD.lugarExamen(datos)}).`
+          : `El ${fechaLarga(inicio)}, con el examen ese mismo día (${APD.lugarExamen(datos)}).`;
       fi.value = inicio ? V().dmaDeIso(inicio) : '';
       // El curso de un día: el día dentro de la semana elegida (de lunes a viernes; el que no se puede dice por qué)
       const caja = $('[data-dias-curso]');
@@ -863,7 +863,7 @@
       else if (s.pendientes) plazo = `De ${plural(s.pendientes, 'persona', 'personas')}; con ellos se cierra solo`;
       if (g.estado === 'confirmado') quien = `Empieza el ${fechaLarga(g.fecha_inicio)}`;
       else if (s.quien === 'instructor') quien = `${s.pendientes ? 'Los captura' : 'Lo lleva'} ${g.instructor ? P.nombreInstructor(g.instructor) : 'la persona instructora'}`;
-      else if (s.clave === 'personas') quien = arma ? (P.esperaDeCurso(datos, g.tipo_acreditacion, g.modalidad).lista.some((z) => g.integracion !== 'especifico' || z.s.organizacion_id === g.organizacion_id) ? 'Agréguelas arriba, en su curso' : 'Nadie más espera por ahora') : 'Lo completa Atención de trámites';
+      else if (s.clave === 'personas') quien = arma ? (P.esperaDeCurso(datos, g.tipo_acreditacion, g.modalidad).lista.some((z) => g.integracion !== 'especifico' || z.s.organizacion_id === g.organizacion_id) ? 'Se agregan arriba, en su curso' : 'Nadie más espera por ahora') : 'Lo completa Atención de trámites';
       else quien = s.quien === 'arma' ? 'Lo hace Atención de trámites' : 'Lo confirma Capacitación';
       const destino = s.clave === 'semana' ? conP(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=2`) : `${ficha(g.folio)}#t-confirmar`;
       return separa(el('li', { class: 'gr-fila', 'data-grupo': g.folio, 'data-situacion': g.estado }, [
