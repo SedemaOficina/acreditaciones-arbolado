@@ -8,20 +8,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Grupos · Personal · Acreditaciones de arbolado urbano</title>
-<meta name="description" content="Armar un grupo paso a paso (el curso, la semana, quiénes van y confirmar) y los grupos ya programados de cada curso, para el personal de la Secretaría. Versión de prueba con datos ficticios.">
+<meta name="description" content="Las personas que esperan grupo en cada curso y los grupos, con lo que sigue en cada uno, para el personal de la Secretaría. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/css/base.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/pestanas/pestanas.css?v=1.9.1">
 <link rel="stylesheet" href="app/apd.css?v=0.143">
 </head>
 <body>
@@ -41,86 +38,62 @@
 <aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
 <main class="pagina pagina-amplia" id="contenido">
 
-  <!-- «Grupos» (decisiones de Liber del 14/12/2026, maqueta «Grupos ordenados»): al entrar, el tablero por curso (personas
-       listas para grupo, las que esperan su factura y los grupos que todavía reciben personas, con sus lugares libres) y
-       todos los grupos en pestañas; «Nuevo grupo» abre el paso a paso (1. el curso, 2. la semana, 3. quiénes van,
-       4. confirmar; opción B1 del 24/10/2026) en su propia vista. La vista la decide la dirección: ?nuevo=1, ?curso=,
-       ?grupo=, ?tramite= o ?paso= abren el paso a paso; ?hecho= y la dirección sola, el tablero. -->
+  <!-- «Grupos», rediseño del módulo (decisiones de Liber del 22/12/2026). La vista la decide la dirección: sola, el tablero;
+       ?curso= o ?tramite=, «Armar grupo» en una sola pantalla (la semana y las personas); ?grupo=, las pantallas cortas
+       «Agregar personas» y «Cambiar la semana» de un grupo que ya existe. Todo lo pinta app/grupos.js. -->
   <div class="arm-cabeza">
     <div class="arm-cabeza-texto">
       <h2 class="titulo-paso plan-titulo" id="t-grupos" data-titulo-vista>Grupos</h2>
       <p class="bajada" data-bajada>Cargando los grupos…</p>
     </div>
-    <a class="btn btn-primario arm-nuevo" href="grupos.html?nuevo=1" data-nuevo-grupo hidden>Nuevo grupo</a>
     <a class="btn-atras arm-volver" href="grupos.html" data-volver hidden><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Volver a Grupos</a>
   </div>
+  <!-- Un enlace a algo que ya no se puede, o por qué no se arma un grupo de ese curso -->
+  <div class="gr-aviso" data-aviso-vista hidden></div>
 
-  <!-- El paso a paso: el paso a la izquierda y, desde 1024 px, el panel «Grupo en preparación» a la derecha (sólo resumen:
-       los botones van abajo de cada paso). En teléfono, lo elegido en una línea arriba del paso (app/escritorio.js). -->
-  <section class="arm con-lateral" id="panel-armar" aria-labelledby="t-grupos" data-vista-armar hidden>
-    <div class="arm-paso-columna">
-    <!-- Completar o darle semana a un grupo que ya existe (?grupo=), o un enlace guardado a uno que ya no recibe -->
-    <div data-modo-grupo hidden></div>
-    <!-- Barra de pasos del estándar (módulo pasos), sin .barra-fija: no queda pegada arriba (P177: pegajosa ocupa hasta un
-         tercio del alto en teléfono horizontal) -->
-    <div class="arm-barra" data-barra="Pasos para armar un grupo"></div>
-    <!-- Lo elegido hasta ahora (curso · semana · personas), como el resumen de cada paso hecho de la maqueta -->
-    <div class="arm-eleccion" data-eleccion hidden></div>
-
-    <form id="armar" class="arm-form" data-formkit="manual" action="#" method="post">
-      <!-- Paso 1 · el curso -->
-      <section class="tarjeta arm-paso" data-paso data-titulo="El curso" id="paso-curso" hidden>
-        <h3 class="titulo-paso">¿Para qué curso?</h3>
-        <fieldset class="grupo" data-campo="curso" data-requerido data-uso="Fijar el curso del grupo (apd.grupo.tipo_acreditacion y apd.grupo.modalidad).">
-          <legend class="etiqueta solo-lector">Curso</legend>
-          <!-- autocomplete off: lo elige quien arma el grupo. Cuántas esperan y la nota de cada curso las pone app/grupos.js -->
-          <div class="opciones arm-cursos">
-            <label class="opcion"><input class="opcion-input" type="radio" name="curso" autocomplete="off" value="poda-nueva"><span class="opcion-nombre"><svg class="icono opcion-marca" aria-hidden="true"><use href="#i-palomita"></use></svg>Poda y derribo · nueva</span><span class="opcion-desc" data-espera-curso="poda-nueva"></span></label>
-            <label class="opcion"><input class="opcion-input" type="radio" name="curso" autocomplete="off" value="poda-renovacion"><span class="opcion-nombre"><svg class="icono opcion-marca" aria-hidden="true"><use href="#i-palomita"></use></svg>Poda y derribo · renovación</span><span class="opcion-desc" data-espera-curso="poda-renovacion"></span></label>
-            <label class="opcion"><input class="opcion-input" type="radio" name="curso" autocomplete="off" value="dictaminador-nueva"><span class="opcion-nombre"><svg class="icono opcion-marca" aria-hidden="true"><use href="#i-palomita"></use></svg>Dictaminador técnico · nueva</span><span class="opcion-desc" data-espera-curso="dictaminador-nueva"></span></label>
-            <label class="opcion"><input class="opcion-input" type="radio" name="curso" autocomplete="off" value="dictaminador-renovacion"><span class="opcion-nombre"><svg class="icono opcion-marca" aria-hidden="true"><use href="#i-palomita"></use></svg>Dictaminador técnico · renovación</span><span class="opcion-desc" data-espera-curso="dictaminador-renovacion"></span></label>
-          </div>
-        </fieldset>
-        <!-- Los grupos del curso elegido que todavía reciben personas, con «Agregar personas ahí» (decisión de Liber del
-             14/12/2026: se avisa y se ofrece llenarlos, sin impedir un grupo nuevo). Lo llena app/grupos.js. -->
-        <div data-abiertos hidden></div>
-        <div class="acciones">
-          <button type="button" class="btn btn-primario" data-accion="siguiente">Siguiente</button>
+  <section class="arm" aria-labelledby="t-grupos" data-vista-armar hidden>
+    <form id="armar" class="arm-form" data-formkit="manual" action="#" method="post" hidden>
+      <!-- El curso llega en la dirección, desde el renglón del curso: no se pregunta -->
+      <fieldset class="grupo" data-campo="curso" data-requerido data-uso="Fijar el curso del grupo (apd.grupo.tipo_acreditacion y apd.grupo.modalidad)." hidden>
+        <legend class="etiqueta">Curso</legend>
+        <!-- autocomplete off: lo fija la dirección. -->
+        <div class="opciones arm-cursos">
+          <label class="opcion"><input class="opcion-input" type="radio" name="curso" autocomplete="off" value="poda-nueva"><span class="opcion-nombre"><svg class="icono opcion-marca" aria-hidden="true"><use href="#i-palomita"></use></svg>Poda y derribo · nueva</span></label>
+          <label class="opcion"><input class="opcion-input" type="radio" name="curso" autocomplete="off" value="poda-renovacion"><span class="opcion-nombre"><svg class="icono opcion-marca" aria-hidden="true"><use href="#i-palomita"></use></svg>Poda y derribo · renovación</span></label>
+          <label class="opcion"><input class="opcion-input" type="radio" name="curso" autocomplete="off" value="dictaminador-nueva"><span class="opcion-nombre"><svg class="icono opcion-marca" aria-hidden="true"><use href="#i-palomita"></use></svg>Dictaminador técnico · nueva</span></label>
+          <label class="opcion"><input class="opcion-input" type="radio" name="curso" autocomplete="off" value="dictaminador-renovacion"><span class="opcion-nombre"><svg class="icono opcion-marca" aria-hidden="true"><use href="#i-palomita"></use></svg>Dictaminador técnico · renovación</span></label>
         </div>
-      </section>
+      </fieldset>
 
-      <!-- Paso 2 · la semana: calendario por mes con la columna «Semana» (Libre / No disponible y su motivo) y los grupos
-           pintados en sus días; a la derecha, la semana elegida con su horario y la leyenda -->
-      <section class="tarjeta arm-paso" data-paso data-titulo="La semana" id="paso-semana" hidden>
-        <h3 class="titulo-paso">¿Qué semana?</h3>
-        <p class="bajada" data-bajada-semana></p>
-        <div class="arm-semana-cuerpo">
-          <div class="arm-cal" data-calendario-curso>
-            <div class="cal-cabeza">
-              <button type="button" class="btn-icono cal-mes-boton" data-mes="-1" aria-label="Mes anterior"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg></button>
-              <h4 class="cal-mes" id="cal-mes" data-mes-nombre></h4>
-              <button type="button" class="btn-icono cal-mes-boton" data-mes="1" aria-label="Mes siguiente"><svg class="icono" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button>
-            </div>
-            <!-- Los nombres de los días son sólo para la vista: cada semana dice sus fechas, si está libre o por qué no, y
-                 sus grupos -->
-            <div class="arm-cal-cabeza" aria-hidden="true"><span>Semana</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
-            <ol class="arm-cal-semanas" aria-labelledby="cal-mes" data-semanas></ol>
-          </div>
-          <div class="arm-cal-lado">
-            <div class="arm-elegida" data-semana-elegida>
-              <p class="arm-elegida-rotulo">Semana elegida</p>
-              <p class="arm-elegida-nombre" data-elegida-nombre>Ninguna todavía</p>
-              <p class="arm-elegida-horario" data-elegida-horario></p>
-              <!-- Curso de un día (renovación): el día dentro de la semana elegida -->
-              <div class="arm-dias" data-dias-curso hidden></div>
-              <!-- Fecha día/mes/año como en el resto del sitio (formato «fecha-dma» del estándar): la llena la semana elegida;
-                   el mínimo (7 días después de hoy) y el máximo los pone la página en data-min y data-max -->
-              <div class="campo arm-fecha" data-campo="fecha_inicio" data-formato="fecha-dma" data-requerido data-uso="Fijar el primer día del curso (apd.grupo.fecha_inicio).">
-                <label class="etiqueta" for="fecha_inicio">Primer día del curso</label>
-                <p class="ayuda" id="ay-fecha-inicio">Elíjala en el calendario.</p>
-                <!-- autocomplete off: la fecha la elige quien arma el grupo, en el calendario. -->
-                <input class="control control-corto" id="fecha_inicio" name="fecha_inicio" type="text" inputmode="numeric" maxlength="14" placeholder="dd/mm/aaaa" autocomplete="off" readonly aria-describedby="ay-fecha-inicio">
+      <section class="tarjeta gr-tarjeta" id="paso-semana" aria-labelledby="t-semana">
+        <h3 class="titulo-bloque" id="t-semana">Semana</h3>
+        <div class="gr-semanas" role="group" aria-labelledby="t-semana" data-primeras></div>
+        <!-- Curso de un día (renovación): el día dentro de la semana elegida -->
+        <div class="arm-dias" data-dias-curso hidden></div>
+        <p class="texto-gris" data-elegida-horario></p>
+        <!-- Por qué no se puede o qué se eligió: se ve y se anuncia (FormKit.anuncia) -->
+        <p class="cal-estado" data-cal-estado hidden></p>
+        <!-- Fecha día/mes/año como en el resto del sitio (formato «fecha-dma» del estándar): la llena la semana elegida;
+             el mínimo (7 días después de hoy) y el máximo los pone la página en data-min y data-max -->
+        <div class="campo arm-fecha" data-campo="fecha_inicio" data-formato="fecha-dma" data-requerido data-uso="Fijar el primer día del curso (apd.grupo.fecha_inicio).">
+          <label class="etiqueta" for="fecha_inicio">Primer día del curso</label>
+          <p class="ayuda" id="ay-fecha-inicio">Elíjala en el calendario.</p>
+          <!-- autocomplete off: la fecha la elige quien arma el grupo, en el calendario. -->
+          <input class="control control-corto" id="fecha_inicio" name="fecha_inicio" type="text" inputmode="numeric" maxlength="14" placeholder="dd/mm/aaaa" autocomplete="off" readonly aria-describedby="ay-fecha-inicio">
+        </div>
+        <details class="plegable" data-calendario>
+          <summary class="plegable-titulo">Ver otra semana en el calendario</summary>
+          <div class="plegable-cuerpo arm-semana-cuerpo">
+            <div class="arm-cal" data-calendario-curso>
+              <div class="cal-cabeza">
+                <button type="button" class="btn-icono cal-mes-boton" data-mes="-1" aria-label="Mes anterior"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg></button>
+                <h4 class="cal-mes" id="cal-mes" data-mes-nombre></h4>
+                <button type="button" class="btn-icono cal-mes-boton" data-mes="1" aria-label="Mes siguiente"><svg class="icono" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button>
               </div>
+              <!-- Los nombres de los días son sólo para la vista: cada semana dice sus fechas, si está libre o por qué no, y
+                   sus grupos -->
+              <div class="arm-cal-cabeza" aria-hidden="true"><span>Semana</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+              <ol class="arm-cal-semanas" aria-labelledby="cal-mes" data-semanas></ol>
             </div>
             <ul class="cal-leyenda arm-leyenda" aria-label="Qué significa cada color">
               <li><span class="cal-muestra" data-muestra="libre" aria-hidden="true"></span><span>Semana libre: toque «Libre» para elegirla</span></li>
@@ -135,149 +108,66 @@
               <li><span class="cal-muestra" data-muestra="inhabil" aria-hidden="true"></span><span>Día inhábil <span class="pendiente">[por confirmar con el calendario oficial de la Secretaría]</span></span></li>
             </ul>
           </div>
-        </div>
-        <!-- Por qué no se puede o qué se eligió: se ve y se anuncia (FormKit.anuncia) -->
-        <p class="cal-estado" data-cal-estado hidden></p>
-        <div class="acciones">
-          <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
-          <button type="button" class="btn btn-primario" data-accion="siguiente">Siguiente</button>
-        </div>
+        </details>
       </section>
 
-      <!-- Paso 3 · quiénes van: elegir personas es una acción sobre una lista, no un dato del formulario (la base la revisa:
-           apd.inscripcion_alta) -->
-      <section class="tarjeta arm-paso" data-paso data-titulo="Quiénes van" id="paso-personas" hidden>
-        <h3 class="titulo-paso">¿Quiénes van?</h3>
-        <!-- Cuántas van, el mínimo para confirmar y el límite, con una barra (decisión de Liber del 21/12/2026). Con el panel
-             «Grupo en preparación» a la vista (escritorio, grupo nuevo) va en el panel, no aquí: un solo lugar. Después,
-             quiénes ya están en el grupo y qué se propone. -->
-        <div class="arm-cupo-paso" data-cupo-paso></div>
+      <!-- Elegir personas es una acción sobre una lista, no un dato del formulario (la base la revisa: apd.inscripcion_alta) -->
+      <section class="tarjeta gr-tarjeta" id="paso-personas" aria-labelledby="t-personas">
+        <h3 class="titulo-bloque" id="t-personas">Personas</h3>
+        <!-- Cuántas van, el mínimo y el límite, con una barra (decisión de Liber del 21/12/2026) -->
+        <div data-cupo-paso></div>
         <div data-ya-estan hidden></div>
         <p class="bajada" data-propuesta></p>
-        <!-- Escritorio (desde 1024 px): filtro por organización y la espera como tabla compacta con su encabezado (sólo
-             para la vista: cada fila dice lo suyo al lector). Lo llena app/grupos.js. -->
-        <!-- El filtro lo arma app/grupos.js (una lista sin name: filtra la vista; no se guarda, no se envía ni es parte del
-             esquema del formulario) -->
-        <div class="filtro-org" data-filtro-org hidden></div>
+        <p class="ayuda" data-ayuda-personas hidden></p>
+        <!-- Escritorio: la espera como tabla compacta con su encabezado (sólo para la vista: cada fila dice lo suyo al lector) -->
         <div class="espera-cabeza" aria-hidden="true"><span></span><span>Persona</span><span>Organización</span><span>Espera</span><span>Folio</span></div>
         <ul class="prog-personas" data-personas aria-label="Personas en espera"></ul>
-        <!-- Se ve siempre y se anuncia sólo al marcar o desmarcar (RI-04): no es región viva -->
-        <p class="arm-cuenta" data-cuenta-personas></p>
-        <p class="ayuda" data-ayuda-personas>Si hay más de 25, entran las que más esperan; el resto sigue en espera.</p>
-        <fieldset class="grupo" data-campo="integracion" data-requerido data-uso="Fijar si el grupo es de una sola organización o combinado (apd.grupo.integracion).">
+        <!-- Sólo se pregunta si todas las elegidas son de una misma institución de gobierno (22/12/2026) -->
+        <fieldset class="grupo" data-campo="integracion" data-requerido data-uso="Fijar si el grupo es de una sola organización o combinado (apd.grupo.integracion)." hidden>
           <legend class="etiqueta">¿De quiénes es el grupo?</legend>
           <!-- autocomplete off: decisión de quien arma el grupo. -->
           <div class="opciones-lista">
             <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="integracion" autocomplete="off" value="combinado" checked><span><span class="opcion-nombre">Combinado</span><span class="opcion-desc">Recibe personas de cualquier organización e independientes.</span></span></label>
-            <label class="opcion-fila" data-opcion-especifico><input class="opcion-fila-input" type="radio" name="integracion" autocomplete="off" value="especifico"><span><span class="opcion-nombre" data-especifico-de>Sólo de una institución de gobierno</span><span class="opcion-desc" data-especifico-desc>Recibe únicamente a la gente de esa institución: todas las elegidas tienen que ser de ella.</span></span></label>
+            <label class="opcion-fila" data-opcion-especifico><input class="opcion-fila-input" type="radio" name="integracion" autocomplete="off" value="especifico"><span><span class="opcion-nombre" data-especifico-de>Sólo de una institución de gobierno</span><span class="opcion-desc" data-especifico-desc>Recibe únicamente a la gente de esa institución.</span></span></label>
           </div>
-          <!-- El grupo propio de una organización, sólo para instituciones de gobierno (ajustes del equipo, 25/10/2026): donde
-               no aplica no se ofrece y esta línea dice por qué (app/grupos.js) -->
-          <p class="ayuda" data-sin-grupo-propio hidden></p>
         </fieldset>
         <!-- Si todas las elegidas son de una organización que ya tiene su grupo que recibe personas: se dice y se ofrece
              agregarlas ahí (decisión 2 de la auditoría del 2026-10-19) -->
         <div data-su-grupo hidden></div>
-        <!-- Lo que impide seguir (nadie elegido, más del cupo, otra organización), junto a los botones -->
+        <!-- Lo que impide guardar (nadie elegido, menos del mínimo, más del cupo) -->
         <div data-error-personas hidden></div>
-        <div class="acciones">
-          <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
-          <button type="button" class="btn btn-primario" data-accion="siguiente">Siguiente</button>
-        </div>
       </section>
 
-      <!-- Paso 4 · confirmar: el resumen (con el horario, que es fijo) y «Crear el grupo». La hora de entrada no se elige: el
-           curso es de 9:00 a 15:00 (parámetros curso_hora_entrada y curso_hora_salida; decisión de Liber del 24/10/2026) y el
-           grupo la toma del parámetro al guardarse. Quien arma el grupo ya no elige instructor: el grupo se crea sin persona
-           instructora y la asigna, y confirma el grupo, el área de Instructores y Capacitación (ajustes del equipo,
-           25/10/2026). -->
-      <section class="tarjeta arm-paso" data-paso data-titulo="Confirmar" id="paso-confirmar" hidden>
-        <h3 class="titulo-paso" data-titulo-confirmar>Revise y confirme</h3>
-        <div data-resumen></div>
-        <!-- Cómo queda el grupo al guardarlo (confirmado o por confirmar, y qué le falta): cambia con lo que se elige -->
-        <div class="arm-queda" data-queda></div>
-        <!-- Lo que falta para crear o guardar, junto a los botones (FormKit.aviso) -->
-        <div data-falta hidden></div>
-        <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
-        <div class="acciones">
-          <button type="button" class="btn-atras" data-accion="atras"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
-          <button type="submit" class="btn btn-primario" data-accion="enviar" data-armar="crear">Crear el grupo</button>
-        </div>
-      </section>
-    </form>
-    </div>
-
-    <!-- Panel «Grupo en preparación» (escritorio, desde 1024 px): curso, semana, horario, tipo y cupo, y los botones del
-         paso. «Siguiente» y «Atrás» van en un solo lugar (decisión de Liber del 14/12/2026, «hay cosas repetidas»): con el
-         panel fijo (1024 px de ancho y 700 de alto), aquí, siempre a la vista aunque la lista sea larga, y los de abajo del
-         paso no se ven; si no, abajo del paso. Sin lista de elegidas: repetía las casillas del paso 3. En el paso 4 el panel
-         no se ve (el resumen del paso ya lo dice todo) y «Crear el grupo» va abajo. Lo llena app/grupos.js. -->
-    <aside class="panel-grupo columna-lateral columna-lateral-fija" aria-labelledby="t-tu-grupo" data-panel-grupo>
-      <h3 class="panel-grupo-titulo" id="t-tu-grupo">Grupo en preparación</h3>
-      <dl class="panel-grupo-datos" data-panel-datos></dl>
-      <div class="panel-grupo-cupo" data-panel-cupo hidden></div>
-      <div class="panel-grupo-acciones">
-        <button type="button" class="btn-atras" data-panel-atras hidden><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Atrás</button>
-        <button type="button" class="btn btn-primario" data-panel-siguiente>Siguiente</button>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="tarjeta gr-pie">
+        <p data-despues></p>
+        <button type="submit" class="btn btn-primario" data-accion="enviar" data-armar>Armar grupo</button>
       </div>
-    </aside>
+    </form>
   </section>
 
-  <!-- El tablero: lo que se ve al entrar -->
-  <div class="arm-tablero" data-vista-tablero hidden>
-    <!-- Lo que se acaba de hacer (crear, completar): aviso con su enlace a la ficha (FormKit.aviso) -->
-    <div class="plan-hecho" data-hecho hidden></div>
-    <!-- Primero, los grupos que todavía reciben personas: se completan antes de abrir otro (decisión de Liber del 17/12/2026) -->
-    <section class="arm-programados arm-por-completar" id="programados" aria-labelledby="t-programados">
-      <h3 class="titulo-bloque" id="t-programados" tabindex="-1" data-titulo-reciben>Grupos por completar</h3>
-      <p class="bajada" data-bajada-reciben>Agrega aquí a las personas listas antes de abrir un grupo nuevo del mismo curso.</p>
-      <div data-programados="reciben"></div>
+  <!-- El tablero: 1. las personas que esperan, con lo único que se puede hacer con ellas; 2. los grupos, cada uno una vez -->
+  <div class="gr-tablero" data-vista-tablero hidden>
+    <section class="tarjeta gr-tarjeta" aria-labelledby="t-espera" data-espera hidden>
+      <h3 class="titulo-bloque" id="t-espera">1. Personas que esperan grupo</h3>
+      <p class="bajada" data-bajada-espera></p>
+      <ul class="gr-lista" data-cursos></ul>
+      <p class="texto-gris gr-nota" data-sin-factura hidden></p>
     </section>
-
-    <section class="arm-por-asignar" aria-labelledby="t-por-asignar">
-      <h3 class="titulo-bloque" id="t-por-asignar">Personas por asignar, por curso</h3>
-      <p class="bajada">Sólo entra a un grupo quien ya tiene su factura.</p>
-      <div class="arm-cursos-tablero" data-tablero></div>
+    <section class="tarjeta gr-tarjeta gr-le-toca" aria-labelledby="t-le-toca" data-le-toca hidden>
+      <h3 class="titulo-bloque" id="t-le-toca" data-titulo-le-toca>Le toca a usted</h3>
+      <ul class="gr-lista" data-grupos-mios></ul>
     </section>
-
-    <h3 class="titulo-bloque arm-todos-titulo" id="t-todos">Otros grupos</h3>
-    <!-- Desde 1024 px, pestañas del estándar; en teléfono y tableta, una sección debajo de otra (app/escritorio.js) -->
-    <div class="pestanas pestanas-escritorio" data-pestanas>
-      <div class="pestanas-lista" role="tablist" aria-labelledby="t-todos">
-        <button type="button" class="pestana" role="tab" id="pe-en-curso" aria-controls="panel-en-curso" aria-selected="true" data-pestana-cuenta="En curso">En curso</button>
-        <button type="button" class="pestana" role="tab" id="pe-terminados" aria-controls="panel-terminados" aria-selected="false" tabindex="-1" data-pestana-cuenta="Terminados">Terminados</button>
-      </div>
-      <section class="arm-programados pestanas-panel" id="panel-en-curso" aria-labelledby="t-en-curso">
-        <h4 class="titulo-bloque titulo-de-pestana" id="t-en-curso">En curso</h4>
-        <p class="bajada">En curso, los que terminaron y falta cerrar, y los confirmados que ya no reciben personas.</p>
-        <div data-programados="en-curso"></div>
-      </section>
-      <!-- «Terminados»: en teléfono, el plegable de siempre al final; en escritorio, su pestaña (abierto) -->
-      <section class="pestanas-panel arm-terminados" id="panel-terminados">
-        <details class="plegable" data-terminados hidden>
-          <summary class="plegable-titulo" data-terminados-titulo>Grupos que ya terminaron</summary>
-          <div class="plegable-cuerpo"><ul class="plan-terminados-lista" data-terminados-lista></ul></div>
-        </details>
-        <p class="texto-gris solo-en-pestana" data-sin-terminados hidden>Todavía no hay grupos que hayan terminado.</p>
-      </section>
-    </div>
+    <section class="tarjeta gr-tarjeta" aria-labelledby="t-lista-grupos">
+      <h3 class="titulo-bloque" id="t-lista-grupos" data-titulo-grupos>Grupos</h3>
+      <ul class="gr-lista" data-grupos></ul>
+      <p class="texto-gris gr-nota" data-sin-grupos hidden></p>
+      <details class="plegable" data-terminados hidden>
+        <summary class="plegable-titulo" data-terminados-titulo>Ver los grupos que ya terminaron</summary>
+        <div class="plegable-cuerpo"><ul class="plan-terminados-lista" data-terminados-lista></ul></div>
+      </details>
+    </section>
   </div>
-
-  <!-- «¿Seguro que quiere armar un grupo nuevo?» (pedido de Liber del 21/12/2026): al tocar «Nuevo grupo», si hay grupos
-       con lugares libres de un curso con personas listas para grupo, se dicen aquí con su botón para agregarlas. Sin esos
-       grupos, «Nuevo grupo» abre el paso a paso directo. Lo llena app/grupos.js. -->
-  <dialog class="dialogo dialogo-confirma arm-dlg-nuevo" id="dlg-nuevo-grupo" aria-labelledby="t-dlg-nuevo" aria-describedby="d-dlg-nuevo">
-    <h2 class="titulo-bloque dialogo-titulo" id="t-dlg-nuevo">¿Seguro que quiere armar un grupo nuevo?</h2>
-    <div id="d-dlg-nuevo">
-      <p data-dlg-nuevo-texto></p>
-      <ul class="arm-dlg-lista" data-dlg-nuevo-lista></ul>
-      <p class="ayuda" data-dlg-nuevo-nota hidden></p>
-    </div>
-    <div class="acciones dialogo-acciones">
-      <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
-      <a class="btn btn-primario" href="grupos.html?nuevo=1" data-dlg-nuevo-si>Sí, armar un grupo nuevo</a>
-    </div>
-  </dialog>
 </main>
 </div>
 
@@ -295,13 +185,9 @@
 <script src="app/mensajes-usted.js?v=0.143" defer></script>
 <script src="formkit/js/iconos.js?v=1.9.1" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.1" defer></script>
-<script src="formkit/modulos/pasos/pasos.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/fecha/fecha.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/modal/modal.js?v=1.9.1" defer></script>
-<script src="formkit/modulos/tabla/tabla.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
-<script src="formkit/modulos/pestanas/pestanas.js?v=1.9.1" defer></script>
-<script src="app/escritorio.js?v=0.143" defer></script>
 <script src="app/grupos.js?v=0.143" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/casos-prueba.js?v=0.143" defer></script>

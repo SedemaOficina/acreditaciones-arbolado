@@ -2995,6 +2995,67 @@ END $$;
 CREATE TRIGGER grupo_cambio_aplicar AFTER INSERT OR UPDATE ON apd.grupo
   FOR EACH ROW EXECUTE FUNCTION apd.grupo_cambio_aplicar();
 
+-- Un grupo nace completo (decisión de Liber del 22/12/2026): con su semana y con el mínimo de personas del curso. Antes se
+-- creaba incompleto, apartaba una semana y sacaba de la espera a personas de un curso que no juntaba gente. Se comprueba al
+-- cerrar la transacción, porque el grupo se guarda antes que sus inscripciones: o entra todo, o nada. Una baja posterior sí
+-- lo puede dejar por debajo del mínimo; entonces se completa o se cancela. Exentos, sólo en pruebas, los grupos ficticios de
+-- antes de la regla (apd.historial_previo)
+CREATE FUNCTION apd.grupo_nace_completo() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  g apd.grupo;
+  inscritos integer;
+BEGIN
+  IF apd.entorno() = 'pruebas' AND apd.contexto('historial_previo') = 'si' THEN RETURN NULL; END IF;
+  SELECT * INTO g FROM apd.grupo WHERE id = NEW.id;
+  SELECT count(*) INTO inscritos FROM apd.inscripcion WHERE grupo_id = NEW.id AND activa;
+  IF inscritos < g.cupo_minimo THEN
+    PERFORM apd.error('grupo_incompleto', format('Un grupo se crea con al menos %s personas y éste tendría %s: el curso sigue en espera hasta juntarlas', g.cupo_minimo, inscritos));
+  END IF;
+  IF g.fecha_inicio IS NULL THEN
+    PERFORM apd.error('grupo_sin_semana', 'Un grupo se crea con su semana: elija cuándo es el curso');
+  END IF;
+  RETURN NULL;
+END $$;
+COMMENT ON FUNCTION apd.grupo_nace_completo() IS 'Al cerrar la transacción que crea un grupo: tiene su semana y el mínimo de personas del curso (grupo_incompleto, grupo_sin_semana).';
+CREATE CONSTRAINT TRIGGER grupo_nace_completo AFTER INSERT ON apd.grupo
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION apd.grupo_nace_completo();
+
+-- Los grupos empiezan y se cierran solos (P124; decisión de Liber del 22/12/2026): nadie los marca. La API llama a
+-- apd.avanzar_grupos() cada día, al empezar el día, y puede repetirla sin efecto. Un grupo confirmado pasa a «en curso» el
+-- primer día de su curso; uno en curso se cierra («concluido») cuando ya pasó su último día y cada persona tiene su
+-- resultado: el examen, o la asistencia de todos los días sin llegar al mínimo (sin derecho a examen). Si falta capturar
+-- algo, sigue en curso y se cierra el día que se complete.
+CREATE FUNCTION apd.grupo_por_resolver(p_grupo uuid) RETURNS integer LANGUAGE sql STABLE AS $$
+  SELECT count(*)::integer
+    FROM apd.inscripcion i JOIN apd.grupo g ON g.id = i.grupo_id
+   WHERE i.grupo_id = p_grupo AND i.activa
+     AND NOT EXISTS (SELECT 1 FROM apd.examen e WHERE e.inscripcion_id = i.id)
+     AND NOT (SELECT count(*) = g.dias_duracion AND count(*) FILTER (WHERE a.asistio) < g.dias_minimos_asistencia
+                FROM apd.asistencia a WHERE a.inscripcion_id = i.id)
+$$;
+COMMENT ON FUNCTION apd.grupo_por_resolver(uuid) IS 'Cuántas personas del grupo no tienen resultado: ni examen, ni la asistencia de todos los días por debajo del mínimo.';
+CREATE FUNCTION apd.avanzar_grupos() RETURNS integer LANGUAGE plpgsql AS $$
+DECLARE
+  g apd.grupo;
+  n integer := 0;
+BEGIN
+  IF apd.contexto('usuario_tipo') <> 'sistema' THEN
+    PERFORM apd.error('avance_de_sistema', 'El inicio y el cierre de los grupos los hace el sistema por fecha');
+  END IF;
+  FOR g IN SELECT * FROM apd.grupo WHERE estado = 'confirmado' AND fecha_inicio <= apd.hoy() ORDER BY folio FOR UPDATE LOOP
+    -- Un confirmado siempre tiene el mínimo: una baja que lo deja por debajo lo regresa a integración
+    UPDATE apd.grupo SET estado = 'en_curso' WHERE id = g.id;
+    n := n + 1;
+  END LOOP;
+  FOR g IN SELECT * FROM apd.grupo WHERE estado = 'en_curso' AND fecha_inicio + dias_duracion - 1 < apd.hoy() ORDER BY folio FOR UPDATE LOOP
+    CONTINUE WHEN apd.grupo_por_resolver(g.id) > 0;
+    UPDATE apd.grupo SET estado = 'concluido' WHERE id = g.id;
+    n := n + 1;
+  END LOOP;
+  RETURN n;
+END $$;
+COMMENT ON FUNCTION apd.avanzar_grupos() IS 'Tarea diaria del sistema (P124): inicia los grupos confirmados el primer día de su curso y cierra los terminados que ya tienen todos sus resultados. Devuelve cuántos cambió.';
+
 -- ───────────────────────────── Inscripciones ─────────────────────────────
 
 CREATE FUNCTION apd.inscripcion_alta() RETURNS trigger LANGUAGE plpgsql AS $$

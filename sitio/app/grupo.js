@@ -1,18 +1,18 @@
 /* grupo.js · Un grupo (personal, etapa 2; maqueta aprobada y decisiones del 2026-10-17). ?folio=APD-G-…
-   Situación, cupo, datos del curso y personas inscritas. Según la situación:
-     · en integración: agregar personas de la espera, dar de baja o cancelar; la persona instructora la asigna y el grupo
-       lo confirma el área de Instructores y Capacitación (perfil «capacitación», ajustes del equipo del 25/10/2026; con el
-       mínimo de personas y el primer día al menos dias_anticipacion_grupo días después; la hora de entrada es la del curso,
-       curso_hora_entrada, y no se elige: decisión de Liber del 24/10/2026);
-     · confirmado: agregar personas hasta el día anterior al inicio (sin pasar del máximo), dar de baja (si queda por
-       debajo del mínimo regresa a integración, con su fecha) o cancelar;
-     · en curso: asistencia (instructor) y, el último día, el examen; Capacitación puede cambiar la persona instructora;
-     · concluido o cancelado: sólo consulta.
+   Rediseño del 22/12/2026 (Liber): en qué va (cinco pasos), «Lo que sigue» con una sola acción o quién la hace
+   (APD_PERSONAL.siguePara, lo mismo que dice el tablero) y, debajo, datos, personas y «Más acciones».
+     · por confirmar: quien arma los grupos completa personas, cambia la semana, da de baja o cancela; la persona instructora
+       la asigna y el grupo lo confirma el área de Instructores y Capacitación (ajustes del equipo del 25/10/2026; la hora de
+       entrada es la del curso y no se elige: decisión de Liber del 24/10/2026);
+     · confirmado: recibe personas hasta el día anterior; si una baja lo deja sin el mínimo, regresa a por confirmar, con su
+       fecha. Empieza solo el primer día (P124, 22/12/2026);
+     · en curso: asistencia y, el último día, el examen; se cierra solo cuando todas las personas tienen resultado;
+     · cerrado o cancelado: sólo consulta.
    Dar de baja y cancelar piden motivo; las personas regresan a la espera con su antigüedad. La base vuelve a aplicar
    todo (apd.grupo_cambio, apd.inscripcion_alta, apd.inscripcion_cambio); en la prueba, app/archivos-prueba.js. */
 (function () {
   'use strict';
-  const { el, estado, fechaCorta } = APD;
+  const { el, estado, fechaCorta, fechaLarga } = APD;
   const P = APD_PERSONAL;
   const $ = (s, r) => (r || document).querySelector(s);
   const plural = APD.plural;
@@ -63,23 +63,21 @@
   function avisoHecho(datos, g0) {
     const hecho = params.get('hecho');
     const n = Number(params.get('n')) || 0;
+    const no = (params.get('no') || '').split(',').length;
+    const noEntraron = no === 1 ? '1 de las que eligió no entró: ya tenía grupo o el grupo se llenó.' : `${no} de las que eligió no entraron: ya tenían grupo o el grupo se llenó.`;
     // [tono, título, texto]: aviso con título e icono (propuesta «Avisos y confirmaciones», 2026-10-17)
     const textos = {
-      creado: ['ok', `Grupo creado con ${plural(n, 'persona', 'personas')}`, { texto: 'Todavía no está confirmado.', pasos: [
-        'Complete al menos el mínimo de personas.', 'Elija el primer día y el instructor.', 'Confirme el grupo: cada persona ve las fechas en «Mis trámites».'] }],
+      creado: [params.get('no') ? 'pend' : 'ok', `Grupo armado con ${plural(n, 'persona', 'personas')}`, params.get('no') ? noEntraron : ''],
+      semana: ['ok', 'Semana guardada', ''],
       // Las que de verdad entraron; las que no, aparte (auditoría «intentar romperlo», F3 M1)
       agregadas: [params.get('no') ? 'pend' : 'ok', `${n === 1 ? 'Se agregó 1 persona' : `Se agregaron ${n} personas`} al grupo`,
-        params.get('no') ? `${params.get('no').split(',').length === 1 ? '1 de las que eligió no entró: ya tenía grupo o el grupo se llenó' : `${params.get('no').split(',').length} de las que eligió no entraron: ya tenían grupo o el grupo se llenó`}.` : ''],
+        params.get('no') ? noEntraron : ''],
       confirmado: ['ok', 'Grupo confirmado', 'Cada persona ya ve en «Mis trámites» las fechas, la hora de entrada y dónde presentarse.'],
       // La persona instructora (ajustes del equipo, 25/10/2026): la asigna o la cambia el área de Instructores y Capacitación
       instructor: ['ok', 'Persona instructora asignada', 'El grupo sigue por confirmar hasta que tenga lo que le falta; la persona instructora ve el grupo en sus próximos.'],
       instructor_cambiado: ['ok', 'Persona instructora cambiada', 'El cambio queda en la bitácora. La persona instructora nueva ve el grupo en «Mis grupos de hoy» o en sus próximos.'],
-      // Desde el paso a paso de «Grupos» sin confirmarlo: la semana y el instructor quedan como propuesta
-      propuesto: ['pend', 'Se guardaron los cambios del grupo', { texto: `Sigue por confirmar: su semana queda como propuesta${n ? ` y se ${n === 1 ? 'agregó 1 persona' : `agregaron ${n} personas`}` : ''}.`, pasos: [
-        'Complete lo que le falte: el mínimo de personas.', 'El área de Instructores y Capacitación le asigna la persona instructora y lo confirma: cada persona ve las fechas en «Mis trámites».'] }],
       baja: ['ok', 'La persona salió del grupo', 'Regresó a la espera con su antigüedad.'],
-      baja_integracion: ['pend', 'El grupo dejó de estar confirmado', { texto: 'La persona salió y el grupo quedó por debajo del mínimo. Conserva su fecha, hora y persona instructora como propuesta.', pasos: [
-        'Agregue personas hasta completar el mínimo.', 'El área de Instructores y Capacitación vuelve a confirmar el grupo.'] }],
+      baja_integracion: ['pend', 'El grupo dejó de estar confirmado', 'La persona salió y el grupo quedó por debajo del mínimo. Conserva su semana y su persona instructora.'],
       cancelado: ['info', 'Grupo cancelado', 'Las personas regresaron a la espera con su antigüedad.'],
       // Ajustes de un caso (configuración, bloque 4)
       cupo: ['ok', 'Cupo del grupo ajustado', 'El cambio queda en la bitácora con su motivo. El curso y los demás grupos no cambian.'],
@@ -87,9 +85,7 @@
     };
     if (!textos[hecho]) return;
     const [tono, titulo, texto] = textos[hecho];
-    // Un texto con sus pasos ({ texto, pasos }) va como la secuencia «Qué sigue» (APD.sigueEn): FormKit.aviso no recibe
-    // objetos y escribía «[object Object]» en «Grupo creado» y «El grupo dejó de estar confirmado»
-    APD.pintaAviso($('[data-hecho]'), tono, titulo, texto && typeof texto === 'object' ? APD.sigueEn(texto) : texto, true);
+    APD.pintaAviso($('[data-hecho]'), tono, titulo, texto, true);
     correoDelGrupo(hecho, datos, g0);
     // Que recargar la página no repita el aviso
     params.delete('hecho'); params.delete('n'); params.delete('no');
@@ -138,7 +134,7 @@
     if (!g0) {
       $('[data-bajada]').textContent = 'No se encontró el grupo. Vuelva a «Grupos».';
       // Sin grupo no van «Personas del grupo» ni la tabla vacía (coherencia de contexto, 13/12/2026)
-      for (const n of $('[data-bajada]').closest('section').children) if (!n.classList.contains('grupo-cabeza-cupo')) n.hidden = true;
+      $('[data-cuerpo]').hidden = true;
       return;
     }
     avisoHecho(datos, g0);
@@ -153,6 +149,19 @@
     $('#t-grupo').replaceChildren(APD.grupoTitulo(g, datos));
     $('[data-bajada]').replaceChildren(APD.lineaDatos([x.nombre, g.integracion === 'especifico' ? `grupo de ${x.integracion.replace('De una organización · ', '')}` : 'grupo combinado', `creado el ${fechaCorta(g.creado_en)}`]));
     $('[data-situacion]').replaceChildren(estado(x.situacion.texto, x.situacion.tono));
+
+    /* En qué va: cinco pasos (el cancelado no los lleva: su situación ya lo dice) */
+    const enPaso = { en_integracion: 1, confirmado: 2, en_curso: 3, concluido: 5 }[g.estado];
+    const cierre = (v) => (v ? fechaCorta(v) : '');
+    const pasos = [['Armado', cierre(g.creado_en)],
+      ['Por confirmar', enPaso === 1 && x.ultimo ? `A más tardar el ${fechaCorta(P.limiteConfirmar(datos, g))}` : ''],
+      ['Confirmado', enPaso === 2 ? cierre(g.estado_desde) : ''],
+      ['En curso', g.fecha_inicio ? `${enPaso >= 3 ? 'Empezó' : 'Empieza'} el ${fechaCorta(g.fecha_inicio)}` : ''],
+      ['Cerrado', enPaso === 5 ? cierre(g.estado_desde) : x.ultimo ? `Termina el ${fechaCorta(x.ultimo)}` : '']];
+    const recorrido = $('[data-recorrido-grupo]');
+    recorrido.hidden = enPaso === undefined;
+    if (enPaso !== undefined) recorrido.replaceChildren(...pasos.map(([t, d], i) => el('li', { 'data-estado': i < enPaso ? 'hecho' : i === enPaso ? 'actual' : 'falta', ...(i === enPaso ? { 'aria-current': 'step' } : {}) },
+      [el('span', { class: 'gr-paso-nombre', texto: t }), el('span', { class: 'solo-lector', texto: i < enPaso ? ' (hecho) ' : i === enPaso ? ' (ahora) ' : ' (falta) ' }), d])));
 
     /* Cupo */
     if (g.estado !== 'cancelado') {
@@ -179,11 +188,8 @@
       pares.push(['Duración', x.c.dias_duracion > 1 ? `${x.c.dias_duracion} días, de lunes a viernes` : '1 día'],
         ['Primer día', fechaCorta(g.fecha_inicio)], [`Último día (${APD.diaFinal(x.c).toLowerCase()})`, fechaCorta(x.ultimo)],
         ['Hora de entrada', APD.hhmm(g.hora_entrada) || horaEntrada], ['Hora de salida', horaSalida],
-        ['Persona instructora', g.instructor ? P.nombreInstructor(g.instructor) : 'Sin asignar: la asigna el área de Instructores y Capacitación'],
+        ['Persona instructora', g.instructor ? P.nombreInstructor(g.instructor) : 'Sin asignar'],
         ['Lugar del curso', APD.lugarCurso(datos)], ['Lugar del examen', [APD.lugarExamen(datos), APD.horaExamen(datos, g) && `a las ${hm(APD.horaExamen(datos, g))}${g.examen_hora ? ' (hora de este grupo)' : ''}`].filter(Boolean).join(', ')]);
-      // Texto neutro: la fecha puede venir de «Guardar sin confirmar» o de un grupo que dejó de estar confirmado
-      // (auditoría «intentar romperlo», F3 M7)
-      if (g.estado === 'en_integracion') pares.unshift(['Propuesta', 'Semana propuesta, todavía sin confirmar: el grupo lo confirma el área de Instructores y Capacitación']);
     }
     if (g.estado === 'cancelado') pares.push(['Motivo de la cancelación', g.motivo_cancelacion || ''], ['Cancelado el', fechaCorta(g.estado_desde)]);
     $('[data-datos]').replaceChildren(pares.length ? APD.datosLista(pares) : '');
@@ -192,7 +198,7 @@
     const conSituacion = ['en_curso', 'concluido'].includes(g.estado);
     // Dar de baja, agregar personas, cambiar la semana y cancelar son de quien arma los grupos, no del área de Instructores
     // y Capacitación (ajustes del equipo, 25/10/2026)
-    const armaGrupos = perfil !== 'capacitacion' && !soloLectura;
+    const armaGrupos = P.armaGrupos(datos, perfil);
     const puedeBaja = antesDeIniciar && armaGrupos;
     $('[data-encabezado]').replaceChildren(...['Persona', 'Folio de la solicitud', 'Adscripción', 'En el grupo desde', ...(conSituacion ? ['Situación'] : []), ...(puedeBaja ? ['Acción'] : [])]
       .map((t) => el('th', { scope: 'col' }, t === 'Acción' ? [el('span', { class: 'solo-lector', texto: t })] : [document.createTextNode(t)])));
@@ -246,32 +252,50 @@
     if (conSituacion && window.matchMedia('(min-width: 1024px)').matches) armaPestanas();
     $('[data-baja-ayuda]').hidden = !puedeBaja;
 
-    /* Acciones del grupo */
+    /* Lo que sigue: una acción, o quién la hace. Lo que toca no se repite en «Más acciones». */
+    const sigue = P.siguePara(datos, x);
+    const enLista = (paso) => P.conPerfil(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=${paso}`, perfil);
+    const enlace = (href, texto, tono) => el('a', { class: `btn btn-${tono || 'secundario'}`, href, texto });
+    // Un grupo de una organización sólo recibe a su gente: se cuenta sólo a ella (auditoría de tareas, M1)
+    const propia = g.integracion === 'especifico';
+    const org = propia ? x.integracion.replace('De una organización · ', '') : '';
+    const espera = x.recibe && armaGrupos ? P.enEspera(datos, g.tipo_acreditacion, g.modalidad).filter((y) => !propia || y.s.organizacion_id === g.organizacion_id).length : 0;
+    const agregar = (tono) => enlace(enLista(3), propia ? `Agregar personas de ${org} (${espera} en espera)` : `Agregar personas (${espera} en espera)`, tono);
+    const antesDel = (d) => `A más tardar el ${fechaLarga(d)}.`;
+    const nombreInstr = g.instructor ? P.nombreInstructor(g.instructor) : 'la persona instructora';
+    const dice = (titulo, detalle, accion) => {
+      $('[data-confirmar]').hidden = false;
+      $('[data-sigue]').textContent = titulo;
+      $('[data-sigue-detalle]').hidden = !detalle;
+      $('[data-sigue-detalle]').textContent = detalle || '';
+      $('[data-sigue-accion]').hidden = !accion;
+      $('[data-sigue-accion]').replaceChildren(...(accion ? [accion] : []));
+    };
+    if (sigue.clave === 'semana') {
+      const porque = g.fecha_inicio ? `La semana del ${fechaLarga(g.fecha_inicio)} ya no se puede: ${sigue.razon.texto}.` : 'El grupo no tiene semana.';
+      dice(sigue.texto, `${porque}${armaGrupos ? '' : ' La elige Atención de trámites.'}`, armaGrupos ? enlace(enLista(2), sigue.texto, 'primario') : null);
+    } else if (sigue.clave === 'personas') {
+      dice(sigue.faltan === 1 ? 'Falta 1 persona para poder confirmarlo' : `Faltan ${sigue.faltan} personas para poder confirmarlo`,
+        [antesDel(sigue.limite), !armaGrupos ? 'Las agrega Atención de trámites.' : espera ? '' : propia ? `Nadie de ${org} espera grupo en este curso por ahora.` : 'Nadie espera grupo en este curso por ahora.'].filter(Boolean).join(' '),
+        espera ? agregar('primario') : null);
+    } else if (sigue.clave === 'confirmar') {
+      dice(asigna ? sigue.texto : g.instructor ? 'Falta que Capacitación lo confirme' : 'Falta que Capacitación asigne a la persona instructora y lo confirme', antesDel(sigue.limite));
+    } else if (sigue.clave === 'espera_inicio') {
+      dice(`El curso empieza solo el ${fechaLarga(g.fecha_inicio)}`, x.recibe ? `Recibe personas hasta el ${fechaLarga(APD.sumaDias(g.fecha_inicio, -1))}; ${x.lugar === 1 ? 'queda 1 lugar' : `quedan ${x.lugar} lugares`}.` : `El grupo está lleno: ${g.cupo_maximo} personas.`);
+    } else if (sigue.clave === 'curso' || sigue.clave === 'resultados') {
+      // La captura de la asistencia y el examen no son del directivo: el concentrado de asistencia ya está en la ficha
+      const examenHoy = hoy === x.ultimo;
+      const destino = soloLectura ? null : examenHoy ? enlace(`aplicar.html?folio=${encodeURIComponent(g.folio)}`, 'Aplicar el examen', 'primario') : enlace(`asistencia.html?folio=${encodeURIComponent(g.folio)}`, 'Ver la asistencia', 'primario');
+      if (sigue.pendientes) dice(`Falta el resultado de ${plural(sigue.pendientes, 'persona', 'personas')}`, 'Cuando estén todos, el grupo se cierra solo.', destino);
+      else dice(examenHoy ? 'Hoy es el examen' : `${nombreInstr.charAt(0).toLocaleUpperCase('es-MX')}${nombreInstr.slice(1)} pasa lista cada día`, 'El grupo se cierra solo cuando todas las personas tienen resultado.', destino);
+    }
+
+    /* Más acciones */
     const acciones = [];
-    if (!armaGrupos) { /* Capacitación: la persona instructora y la confirmación van abajo */ } else if (x.recibe) {
-      // Un grupo de una organización sólo recibe a su gente: se cuenta sólo a ella (auditoría de tareas, M1)
-      const propia = g.integracion === 'especifico';
-      const org = propia ? x.integracion.replace('De una organización · ', '') : '';
-      const espera = P.enEspera(datos, g.tipo_acreditacion, g.modalidad).filter((y) => !propia || y.s.organizacion_id === g.organizacion_id).length;
-      // El paso 3 («Quiénes van») del paso a paso de «Grupos», con este grupo (decisión del 24/10/2026, opción B1)
-      if (espera) acciones.push(el('a', { class: 'btn btn-secundario', href: P.conPerfil(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=3`, perfil),
-        texto: propia ? `Agregar personas de ${org} (${espera} en espera)` : `Agregar personas de la espera (${espera} en espera)` }));
-      else acciones.push(el('p', { class: 'texto-gris', texto: propia ? `Nadie de ${org} espera grupo en este curso por ahora.` : 'Nadie espera grupo en este curso por ahora.' }));
-    } else if (abierto && x.n >= g.cupo_maximo) {
-      acciones.push(el('p', { class: 'texto-gris', texto: `El grupo está lleno: ${g.cupo_maximo} personas.` }));
-    } else if (g.estado === 'confirmado') {
-      // Antes decía «El curso ya empezó» también el día en que empieza y cuando no inició (B2-02)
-      acciones.push(el('p', { class: 'texto-gris', texto: `El grupo ya no recibe personas: las recibió hasta el ${fechaCorta(APD.sumaDias(g.fecha_inicio, -1))}.` }));
-    }
-    // La semana en el calendario de «Grupos» (paso 2 del paso a paso, con este grupo; decisión del 24/10/2026)
-    if (g.estado === 'en_integracion' && armaGrupos) {
-      acciones.push(el('a', { class: 'btn btn-secundario', href: P.conPerfil(`grupos.html?grupo=${encodeURIComponent(g.folio)}&paso=2`, perfil), texto: g.fecha_inicio ? 'Cambiar la semana' : 'Elegir la semana' }));
-    }
-    // La captura de la asistencia y el examen no son del directivo: el concentrado de asistencia ya está en la ficha
-    if (g.estado === 'en_curso' && !soloLectura) {
-      acciones.push(el('a', { class: 'btn btn-secundario', href: `asistencia.html?folio=${encodeURIComponent(g.folio)}`, texto: 'Ver la asistencia' }));
-      if (hoy === x.ultimo) acciones.push(el('a', { class: 'btn btn-secundario', href: `aplicar.html?folio=${encodeURIComponent(g.folio)}`, texto: 'Aplicar el examen' }));
-    }
+    if (espera && sigue.clave !== 'personas') acciones.push(agregar());
+    // La semana, en su pantalla corta de «Grupos»
+    if (g.estado === 'en_integracion' && armaGrupos && sigue.clave !== 'semana') acciones.push(enlace(enLista(2), 'Cambiar la semana'));
+    if (g.estado === 'en_curso' && !soloLectura && hoy === x.ultimo) acciones.push(enlace(`asistencia.html?folio=${encodeURIComponent(g.folio)}`, 'Ver la asistencia'));
     // La lista de asistencia para imprimir y firmar (13/12/2026), con lo capturado hasta hoy; no es del directivo (sólo consulta)
     if (!soloLectura && g.fecha_inicio && ['confirmado', 'en_curso', 'concluido'].includes(g.estado)) {
       acciones.push(el('a', { class: 'btn btn-secundario', href: `documento.html?doc=asistencia&grupo=${encodeURIComponent(g.folio)}&perfil=${perfil}`, texto: 'Lista de asistencia para imprimir' }));
@@ -311,107 +335,79 @@
     $('[data-acciones]').replaceChildren(...acciones);
 
     /* Persona instructora y confirmación (ajustes del equipo, 25/10/2026). Las asigna, la cambia (también durante el curso,
-       con constancia en la bitácora) y confirma el grupo el área de Instructores y Capacitación (perfiles de
-       perfiles_asignan_instructor: capacitación y administración); quien arma los grupos ve aquí lo que le falta al grupo y
-       quién lo confirma. Sólo se ofrecen las personas instructoras libres esas fechas (P.ocupado, la regla de choques de
-       «Grupos»). La semana la elige quien arma el grupo, en «Grupos»: aquí no se cambia. */
-    const enIntegracion = g.estado === 'en_integracion';
+       con constancia en la bitácora) y confirma el grupo el área de Instructores y Capacitación. Si toca confirmar, el
+       formulario va en «Lo que sigue»; si no, en «Más acciones». Sólo se ofrecen las personas instructoras libres esas
+       fechas (P.ocupado). La semana la elige quien arma el grupo, en «Grupos»: aquí no se cambia. */
     const cambiable = ['confirmado', 'en_curso'].includes(g.estado);
-    if (enIntegracion || (cambiable && asigna)) {
-      const sec = $('[data-confirmar]');
-      sec.hidden = false;
+    if (asigna && g.fecha_inicio && (g.estado === 'en_integracion' || cambiable)) {
       const form = $('#confirmar');
-      const anticipacion = APD.parametro(datos, 'dias_anticipacion_grupo') || 7;
-      const minimo = APD.sumaDias(hoy, anticipacion);
-      const faltaMin = g.cupo_minimo - x.n;
-      const r = g.fecha_inicio ? P.razonNoInicio(datos, g.tipo_acreditacion, g.modalidad, g.fecha_inicio, g.id) : null;
-      // Lo que le falta para confirmarse, sin la persona instructora (como la base: datos_para_confirmar, anticipacion,
-      // cupo_minimo, curso_en_fin_de_semana, grupos_simultaneos)
-      const falta = [];
-      if (!g.fecha_inicio) falta.push('la semana, que elige quien arma los grupos en «Grupos»');
-      else if (r) falta.push(`otra semana: el ${fechaCorta(g.fecha_inicio)} ya no se puede (${r.texto})`);
-      if (faltaMin > 0) falta.push(faltaMin === 1 ? '1 persona más' : `${faltaMin} personas más`);
-      const pintaFalta = (texto) => { $('[data-falta]').hidden = !texto; $('[data-falta] .aviso-texto').textContent = texto || ''; };
-      if (!asigna) {
-        // Quien arma los grupos: lo que le falta y quién lo confirma, sin formulario
-        $('[data-confirmar-titulo]').textContent = 'Para confirmar el grupo';
-        $('[data-confirmar-bajada]').textContent = 'Lo confirma el área de Instructores y Capacitación.';
-        pintaFalta(falta.length ? `Le falta: ${y(falta)}.` : g.instructor ? 'Sólo falta que lo confirme el área de Instructores y Capacitación.' : 'Listo de su parte: falta que el área de Instructores y Capacitación le asigne la persona instructora y lo confirme.');
-      } else if (enIntegracion && !g.fecha_inicio) {
-        $('[data-confirmar-bajada]').textContent = '';
-        pintaFalta(`Sin semana todavía: la elige quien arma los grupos, en «Grupos».${faltaMin > 0 ? ` También le ${faltaMin === 1 ? 'falta 1 persona' : `faltan ${faltaMin} personas`} para el mínimo de ${g.cupo_minimo}.` : ''}`);
+      const puedeConfirmar = sigue.clave === 'confirmar';
+      if (!puedeConfirmar) $('[data-instructor-aparte]').append(form);
+      form.hidden = false;
+      // Las fechas en que da el curso: todo el curso; en curso, de hoy al último día
+      const desde = g.estado === 'en_curso' && hoy > g.fecha_inicio ? hoy : g.fecha_inicio;
+      const sel = $('#instructor');
+      let ocupadas = 0;
+      const opciones = instructoresTodos.flatMap((v) => {
+        const otros = P.ocupado(datos, v, desde, x.ultimo, g.id);
+        if (otros.length && v !== g.instructor) { ocupadas += 1; return []; }
+        // La asignada ahora también dice si tiene otro curso esas fechas (la semana pudo cambiar después de asignarla)
+        return [el('option', { value: v, texto: `${P.nombreInstructor(v)}${v === g.instructor ? ' · la asignada ahora' : ''}${otros.length ? ' · tiene otro curso esas fechas' : v === g.instructor ? '' : ' · libre esas fechas'}` })];
+      });
+      sel.replaceChildren(el('option', { value: '', texto: 'Elija' }), ...opciones);
+      $('[data-ayuda-instructor]').textContent = !opciones.length
+        ? 'Ninguna persona instructora está libre esas fechas.'
+        : `Sólo las libres esas fechas.${ocupadas ? ` ${ocupadas === 1 ? 'Otra tiene' : `Otras ${ocupadas} tienen`} otro curso.` : ''}`;
+      sel.closest('.select').hidden = !opciones.length;
+      if (g.instructor) sel.value = g.instructor;
+      $('[data-horario]').textContent = `Horario: de ${hm(horaEntrada)} a ${hm(horaSalida)}${c.dias_duracion > 1 ? ', de lunes a viernes' : ''}.`;
+      // Lugares del curso y del examen: parámetros curso_lugar y examen_lugar (configuración, 13/12/2026)
+      $('[data-lugar]').replaceChildren(document.createTextNode('Lugar del curso: '), el('strong', { texto: APD.lugarCurso(datos) }),
+        document.createTextNode(`. Lugar del examen: ${APD.lugarExamen(datos)}.`));
+      const principal = $('[data-asignar="principal"]');
+      const solo = $('[data-asignar="solo"]');
+      if (puedeConfirmar) {
+        principal.textContent = g.instructor ? 'Confirmar el grupo' : 'Asignar y confirmar el grupo';
+        solo.textContent = g.instructor ? 'Cambiar la persona instructora, sin confirmar' : 'Sólo asignar, sin confirmar';
+        solo.hidden = false;
       } else {
-        form.hidden = false;
-        const puedeConfirmar = enIntegracion && !falta.length && g.fecha_inicio >= minimo;
-        // Las fechas en que da el curso: todo el curso; en curso, de hoy al último día
-        const desde = g.estado === 'en_curso' && hoy > g.fecha_inicio ? hoy : g.fecha_inicio;
-        const sel = $('#instructor');
-        let ocupadas = 0;
-        const opciones = instructoresTodos.flatMap((v) => {
-          const otros = P.ocupado(datos, v, desde, x.ultimo, g.id);
-          if (otros.length && v !== g.instructor) { ocupadas += 1; return []; }
-          // La asignada ahora también dice si tiene otro curso esas fechas (la semana pudo cambiar después de asignarla)
-          return [el('option', { value: v, texto: `${P.nombreInstructor(v)}${v === g.instructor ? ' · la asignada ahora' : ''}${otros.length ? ' · tiene otro curso esas fechas' : v === g.instructor ? '' : ' · libre esas fechas'}` })];
-        });
-        sel.replaceChildren(el('option', { value: '', texto: 'Elija' }), ...opciones);
-        $('[data-ayuda-instructor]').textContent = !opciones.length
-          ? 'Ninguna persona instructora está libre esas fechas.'
-          : `Sólo las libres esas fechas.${ocupadas ? ` ${ocupadas === 1 ? 'Otra tiene' : `Otras ${ocupadas} tienen`} otro curso.` : ''}`;
-        sel.closest('.select').hidden = !opciones.length;
-        if (g.instructor) sel.value = g.instructor;
-        $('[data-horario]').textContent = `Horario: de ${hm(horaEntrada)} a ${hm(horaSalida)}${c.dias_duracion > 1 ? ', de lunes a viernes' : ''}.`;
-        // Lugares del curso y del examen: parámetros curso_lugar y examen_lugar (configuración, 13/12/2026)
-        $('[data-lugar]').replaceChildren(document.createTextNode('Lugar del curso: '), el('strong', { texto: APD.lugarCurso(datos) }),
-          document.createTextNode(`. Lugar del examen: ${APD.lugarExamen(datos)}.`));
-        const principal = $('[data-asignar="principal"]');
-        const solo = $('[data-asignar="solo"]');
-        if (cambiable) {
-          $('[data-confirmar-titulo]').textContent = 'Persona instructora';
-          $('[data-confirmar-bajada]').textContent = `Puede cambiarla ${g.estado === 'en_curso' ? 'durante el curso' : 'hasta que concluya el curso'}.`;
-          principal.textContent = 'Cambiar la persona instructora';
-        } else if (puedeConfirmar) {
-          $('[data-confirmar-bajada]').textContent = `Tiene ${plural(x.n, 'persona', 'personas')} y su semana: elija a la persona instructora y confírmelo.`;
-          principal.textContent = g.instructor ? 'Confirmar el grupo' : 'Asignar y confirmar el grupo';
-          solo.textContent = g.instructor ? 'Cambiar la persona instructora, sin confirmar' : 'Sólo asignar, sin confirmar';
-          solo.hidden = false;
-        } else {
-          $('[data-confirmar-bajada]').textContent = '';
-          principal.textContent = g.instructor ? 'Cambiar la persona instructora' : 'Asignar la persona instructora';
-          pintaFalta(`Para confirmarlo le falta: ${y(falta.length ? falta : [`que el curso empiece al menos ${anticipacion} días después de confirmarlo`])}. Mientras, puede asignarle la persona instructora.`);
-        }
-        let accion = 'principal';
-        for (const b of [principal, solo]) b.addEventListener('click', () => { accion = b.dataset.asignar; }, true);
-        FormKit.iniciar(form, {
-          enviar(payload) {
-            const instructor = payload.datos.instructor;
-            const confirmar = puedeConfirmar && accion === 'principal';
-            if (instructor === g.instructor && !confirmar) return Promise.reject({ errores: [{ campo: 'instructor', mensaje: 'Esa persona ya es la instructora del grupo: elija otra.' }] });
-            // Como la API: con lo guardado de ahora (otra pestaña pudo cambiar el grupo) y comprobando después que quedó
-            const eventos = [];
-            if (instructor !== g.instructor) eventos.push({ tipo: 'instructor', grupo_id: g.id, instructor, perfil, por: quien.usuario });
-            if (confirmar) eventos.push({ tipo: 'confirmar', grupo_id: g.id, fecha_inicio: g.fecha_inicio, hora_entrada: horaEntradaGuardada, instructor, perfil, por: quien.usuario });
-            return P.guardaGrupoComprobado({
-              antes: (d1) => {
-                const g1 = deAhora(d1);
-                if (!g1 || g1.estado !== g.estado) return g1 ? `el grupo ya está «${P.grupo(d1, g1).situacion.texto}»` : 'el grupo ya no existe';
-                // Sólo una persona instructora libre esas fechas (también la que ya estaba, si su semana cambió)
-                if (P.ocupado(d1, instructor, desde, x.ultimo, g.id).length) return `${P.nombreInstructor(instructor)} ya tiene otro curso esas fechas: elija a otra persona instructora`;
-                return confirmar ? P.razonNoConfirma(d1, g1, g.fecha_inicio) : null;
-              },
-              eventos: () => eventos,
-              comprueba: (d2) => {
-                const g2 = deAhora(d2);
-                if (!g2 || g2.instructor !== instructor) return 'la persona instructora no se guardó';
-                return confirmar && g2.estado !== 'confirmado' ? P.razonNoConfirma(d2, g2, g.fecha_inicio) || 'la base no lo confirmó' : null;
-              }
-            }).then(() => ({ confirmar, cambio: Boolean(g.instructor) && instructor !== g.instructor }))
-              .catch((e) => Promise.reject(e && e.motivo ? noSeHizo(confirmar ? 'No se confirmó el grupo' : 'No se guardó la persona instructora', e.motivo) : e));
-          },
-          alEnviar(r) { vuelve(g.folio, r.confirmar ? 'confirmado' : r.cambio ? 'instructor_cambiado' : 'instructor'); },
-          alFallar(err) { if (APD.muestraRechazo(err, form)) return; const a = $('[data-estado-envio] .aviso-texto', form); if (err && err.mensaje && a) a.textContent = err.mensaje; }
-        });
+        principal.textContent = g.instructor ? 'Cambiar la persona instructora' : 'Asignar la persona instructora';
+        principal.className = 'btn btn-secundario';
       }
+      let accion = 'principal';
+      for (const b of [principal, solo]) b.addEventListener('click', () => { accion = b.dataset.asignar; }, true);
+      FormKit.iniciar(form, {
+        enviar(payload) {
+          const instructor = payload.datos.instructor;
+          const confirmar = puedeConfirmar && accion === 'principal';
+          if (instructor === g.instructor && !confirmar) return Promise.reject({ errores: [{ campo: 'instructor', mensaje: 'Esa persona ya es la instructora del grupo: elija otra.' }] });
+          // Como la API: con lo guardado de ahora (otra pestaña pudo cambiar el grupo) y comprobando después que quedó
+          const eventos = [];
+          if (instructor !== g.instructor) eventos.push({ tipo: 'instructor', grupo_id: g.id, instructor, perfil, por: quien.usuario });
+          if (confirmar) eventos.push({ tipo: 'confirmar', grupo_id: g.id, fecha_inicio: g.fecha_inicio, hora_entrada: horaEntradaGuardada, instructor, perfil, por: quien.usuario });
+          return P.guardaGrupoComprobado({
+            antes: (d1) => {
+              const g1 = deAhora(d1);
+              if (!g1 || g1.estado !== g.estado) return g1 ? `el grupo ya está «${P.grupo(d1, g1).situacion.texto}»` : 'el grupo ya no existe';
+              // Sólo una persona instructora libre esas fechas (también la que ya estaba, si su semana cambió)
+              if (P.ocupado(d1, instructor, desde, x.ultimo, g.id).length) return `${P.nombreInstructor(instructor)} ya tiene otro curso esas fechas: elija a otra persona instructora`;
+              return confirmar ? P.razonNoConfirma(d1, g1, g.fecha_inicio) : null;
+            },
+            eventos: () => eventos,
+            comprueba: (d2) => {
+              const g2 = deAhora(d2);
+              if (!g2 || g2.instructor !== instructor) return 'la persona instructora no se guardó';
+              return confirmar && g2.estado !== 'confirmado' ? P.razonNoConfirma(d2, g2, g.fecha_inicio) || 'la base no lo confirmó' : null;
+            }
+          }).then(() => ({ confirmar, cambio: Boolean(g.instructor) && instructor !== g.instructor }))
+            .catch((e) => Promise.reject(e && e.motivo ? noSeHizo(confirmar ? 'No se confirmó el grupo' : 'No se guardó la persona instructora', e.motivo) : e));
+        },
+        alEnviar(r) { vuelve(g.folio, r.confirmar ? 'confirmado' : r.cambio ? 'instructor_cambiado' : 'instructor'); },
+        alFallar(err) { if (APD.muestraRechazo(err, form)) return; const a = $('[data-estado-envio] .aviso-texto', form); if (err && err.mensaje && a) a.textContent = err.mensaje; }
+      });
     }
+
+    $('[data-mas]').hidden = !acciones.length && !$('[data-instructor-aparte]').children.length;
 
     /* Dar de baja y cancelar: formularios del estándar en diálogos, con motivo */
     function dialogoConMotivo(id, alGuardar) {
