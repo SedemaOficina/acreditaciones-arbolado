@@ -168,7 +168,7 @@ echo "== 2 · Grupos"
 CUPO2="SELECT set_config('apd.usuario_tipo', 'personal', true), set_config('apd.perfil', 'administracion', true),
          set_config('apd.motivo', 'Prueba de concurrencia', true), set_config('apd.fundamento', 'Acuerdo de prueba', true);
   UPDATE apd.curso SET cupo_minimo = 1, cupo_maximo = 2 WHERE tipo_acreditacion = 'poda' AND modalidad = 'renovacion';
-  INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-d000-000000000001', 'poda', 'renovacion', 'combinado');
+  INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('00000000-0000-4000-d000-000000000001', 'poda', 'renovacion', 'combinado', '2027-01-13');
   UPDATE apd.curso SET cupo_minimo = 5, cupo_maximo = 25 WHERE tipo_acreditacion = 'poda' AND modalidad = 'renovacion';
   SELECT set_config('apd.perfil', '', true);
   INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES ($(S 00011), '00000000-0000-4000-d000-000000000001');"
@@ -179,29 +179,37 @@ verifica "2a · Dos inscripciones a la vez al último lugar" cupo_maximo "$REGLA
 nueva
 par "$F2" "INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES ($(S 00040), $G4);" "INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES ($(S 00040), $G5);"
 verifica "2b · La misma solicitud a dos grupos a la vez" solicitud_no_lista "$REGLA_GRUPOS" "$MIRA_GRUPOS"
-# Cupo mínimo: APD-G-2026-005 (en integración, con fecha, hora e instructor) completa 5 personas
-CINCO="INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT id, $G5 FROM apd.solicitud WHERE folio IN ('APD-S-2026-00037', 'APD-S-2026-00038', 'APD-S-2026-00031', 'APD-S-2026-00036');"
+# Cupo mínimo: APD-G-2026-005 (por confirmar, de una institución de gobierno) tiene 5 personas; se le asigna instructor
+CINCO="SELECT set_config('apd.perfil', 'capacitacion', true); UPDATE apd.grupo SET instructor = 'instructor.ficticio' WHERE id = $G5; SELECT set_config('apd.perfil', '', true);"
 # Confirma el área de Instructores y Capacitación (perfil «capacitación»; ajustes del equipo, 25/10/2026)
 CONFIRMA="SELECT set_config('apd.perfil', 'capacitacion', true); UPDATE apd.grupo SET estado = 'confirmado' WHERE id = $G5;"
-BAJA() { echo "UPDATE apd.inscripcion SET activa = false, motivo_baja = 'Pidió otra fecha' WHERE grupo_id = $G5 AND activa AND solicitud_id = $(S "$1");"; }
-nueva; prepara "$F2" "$CINCO"; par "$F2" "$CONFIRMA" "$(BAJA 00037)"
+# La primera o la segunda persona del grupo
+BAJA() { echo "UPDATE apd.inscripcion SET activa = false, motivo_baja = 'Pidió otra fecha' WHERE activa AND id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE i.grupo_id = $G5 ORDER BY s.folio OFFSET $1 - 1 LIMIT 1);"; }
+nueva; prepara "$F2" "$CINCO"; par "$F2" "$CONFIRMA" "$(BAJA 1)"
 verifica "2c · A confirma el grupo de 5; B da de baja a una persona (el grupo regresa a integración)" ok "$REGLA_GRUPOS" "$MIRA_GRUPOS"
-nueva; prepara "$F2" "$CINCO"; par "$F2" "$(BAJA 00037)" "$CONFIRMA"
+nueva; prepara "$F2" "$CINCO"; par "$F2" "$(BAJA 1)" "$CONFIRMA"
 verifica "2d · A da de baja a una persona; B confirma el grupo" cupo_minimo "$REGLA_GRUPOS" "$MIRA_GRUPOS"
-nueva; prepara "$F2" "$CINCO INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES ($(S 00039), $G5); $CONFIRMA"
-par "$F2" "$(BAJA 00037)" "$(BAJA 00038)"
+nueva; prepara "$F2" "$CINCO INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES ($(S 00036), $G5); $CONFIRMA"
+par "$F2" "$(BAJA 1)" "$(BAJA 2)"
 verifica "2e · Dos bajas a la vez en un grupo confirmado de 6 (RI-01)" ok "$REGLA_GRUPOS" "$MIRA_GRUPOS"
 # Sesión de trabajo del 23/10/2026 (P149): como máximo 2 grupos al mismo tiempo. APD-G-2026-005 ya tiene la semana del
 # 26/10; dos personas crean a la vez otro grupo esa semana: sin el candado de apd.comprobar_fechas_grupo, cada una contaría
 # un solo grupo y quedarían tres. La segunda es de poda renovación: otro combinado de poda nueva lo impide antes la regla
 # combinado_con_lugares (17/12/2026)
-OTRO_GRUPO() { echo "INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('$1', '${2:-nueva}', 'combinado', '2026-12-21');"; }
+# Un grupo nace con su mínimo de personas (22/12/2026): el curso baja aquí su mínimo a 1 para crearlos con quien espera
+MINIMO1="SELECT set_config('apd.usuario_tipo', 'personal', true), set_config('apd.perfil', 'administracion', true),
+         set_config('apd.motivo', 'Prueba de concurrencia', true), set_config('apd.fundamento', 'Acuerdo de prueba', true);
+  UPDATE apd.curso SET cupo_minimo = 1 WHERE tipo_acreditacion || '_' || modalidad IN ('dictaminador_nueva', 'poda_renovacion');
+  SELECT set_config('apd.perfil', '', true);"
+OTRO_GRUPO() { echo "INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('$3', '$1', '$2', 'combinado', '2026-12-21');
+  INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT solicitud_id, '$3' FROM apd.bandeja_demanda WHERE tipo_acreditacion = '$1' AND modalidad = '$2' ORDER BY folio LIMIT 1;"; }
 REGLA_SIMULTANEOS="SELECT NOT EXISTS (SELECT 1 FROM generate_series('2026-11-26'::date, '2027-02-25'::date, interval '1 day') d
    WHERE (SELECT count(*) FROM apd.grupo g JOIN apd.curso c USING (tipo_acreditacion, modalidad)
            WHERE g.estado IN ('en_integracion', 'confirmado', 'en_curso') AND g.fecha_inicio IS NOT NULL
              AND d::date BETWEEN g.fecha_inicio AND g.fecha_inicio + c.dias_duracion - 1) > 2)"
 MIRA_SIMULTANEOS="SELECT string_agg(folio || ':' || estado || ':' || coalesce(fecha_inicio::text, '-'), ' ' ORDER BY folio) FROM apd.grupo WHERE fecha_inicio >= '2026-12-14'"
-nueva; par "$F2" "$(OTRO_GRUPO dictaminador)" "$(OTRO_GRUPO poda renovacion)"
+nueva; prepara "$F2" "$MINIMO1"
+par "$F2" "$(OTRO_GRUPO dictaminador nueva 00000000-0000-4000-d000-000000000002)" "$(OTRO_GRUPO poda renovacion 00000000-0000-4000-d000-000000000003)"
 verifica "2f · Dos personas crean a la vez otro grupo en una semana que ya tiene uno (P149)" grupos_simultaneos "$REGLA_SIMULTANEOS" "$MIRA_SIMULTANEOS"
 
 # ─────────────── 4 · Examen frente a baja y frente a corrección de asistencia (APD-S-2026-00021, grupo 003) ───────────────

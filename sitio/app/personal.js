@@ -397,27 +397,21 @@
     en_integracion: { texto: 'Por confirmar', tono: 'pend' },
     confirmado: { texto: 'Confirmado', tono: 'ok' },
     en_curso: { texto: 'En curso', tono: 'marcha' },
-    concluido: { texto: 'Concluido', tono: 'cerrado' },
+    concluido: { texto: 'Cerrado', tono: 'cerrado' },
     cancelado: { texto: 'Cancelado', tono: 'cerrado' }
   };
   /* La situación de un grupo confirmado o en curso según la fecha: una sola cuenta para «Grupos», «Capacitación» y la
-     ficha del grupo (auditoría 2026-12-12, B2-02). Mientras nadie pase los grupos a «en curso» ni a «concluido» (P124),
-     las fechas mandan sobre el estado guardado:
+     ficha del grupo (auditoría 2026-12-12, B2-02). Los grupos empiezan y se cierran solos por fecha
+     (P124; decisión de Liber del 22/12/2026):
      · en curso, dentro de sus fechas: «En curso · día 2 de 5» o «En curso · día 5 de 5 · examen hoy»;
-     · en curso, después del último día: «Terminó el 09/10/2026 · falta cerrarlo» (antes seguía «día 5 de 5»);
-     · confirmado, el primer día: «Confirmado · empieza hoy» (cada pantalla decía algo distinto);
-     · confirmado, después del primer día: «Confirmado · no inició». */
+     · en curso, después del último día, porque falta el resultado de alguien: «Terminó · faltan resultados». */
   function situacionPorFecha(datos, g, c, sit, hoy, ultimo) {
     const base = { dia: null, texto: sit.texto, tono: sit.tono };
     if (!g.fecha_inicio || !c) return base;
     if (g.estado === 'en_curso') {
-      if (hoy > ultimo) return { dia: null, texto: `Terminó el ${APD.fechaCorta(ultimo)} · falta cerrarlo`, tono: 'pend' };
+      if (hoy > ultimo) return { dia: null, texto: 'Terminó · faltan resultados', tono: 'pend' };
       const d = diaDelCurso(datos, g);
       return d ? { dia: d.n, texto: `${sit.texto} · ${d.texto.charAt(0).toLocaleLowerCase('es-MX')}${d.texto.slice(1)}`, tono: sit.tono } : base;
-    }
-    if (g.estado === 'confirmado') {
-      if (hoy === g.fecha_inicio) return { dia: null, texto: `${sit.texto} · empieza hoy`, tono: sit.tono };
-      if (hoy > g.fecha_inicio) return { dia: null, texto: `${sit.texto} · no inició`, tono: 'pend' };
     }
     return base;
   }
@@ -440,6 +434,58 @@
     return datos.grupo.map((g) => grupo(datos, g))
       .sort((a, b) => ORDEN_GRUPO[a.g.estado] - ORDEN_GRUPO[b.g.estado] || String(b.g.folio).localeCompare(String(a.g.folio)));
   }
+  /* ----- Qué sigue y a quién le toca (rediseño de «Grupos», decisión de Liber del 22/12/2026) -----
+     Una sola cuenta para la lista de grupos, la ficha y la cifra del menú: antes cada una calculaba lo suyo y ofrecían cosas
+     distintas (la lista ofrecía confirmar un grupo que la ficha rechazaba por el plazo).
+     quien: 'arma' (Atención de trámites), 'asigna' (Capacitación), 'instructor' (la persona instructora) o null (nadie). */
+  // Último día en que se puede confirmar un grupo: dias_anticipacion_grupo días antes de empezar
+  const limiteConfirmar = (datos, g) => (g.fecha_inicio ? APD.sumaDias(g.fecha_inicio, -(APD.parametro(datos, 'dias_anticipacion_grupo') || 7)) : null);
+  function siguePara(datos, x) {
+    const { g } = x;
+    if (g.estado === 'en_integracion') {
+      const faltan = Math.max(0, g.cupo_minimo - x.n);
+      const razon = g.fecha_inicio ? razonNoInicio(datos, g.tipo_acreditacion, g.modalidad, g.fecha_inicio, g.id) : { clave: 'sin_semana', texto: 'no tiene semana' };
+      const base = { faltan, limite: limiteConfirmar(datos, g), razon };
+      if (razon) return { ...base, clave: 'semana', quien: 'arma', texto: g.fecha_inicio ? 'Elegir otra semana' : 'Elegir la semana' };
+      if (faltan) return { ...base, clave: 'personas', quien: 'arma', texto: 'Agregar personas' };
+      return { ...base, clave: 'confirmar', quien: 'asigna', texto: g.instructor ? 'Confirmar el grupo' : 'Asignar instructor y confirmar' };
+    }
+    if (g.estado === 'en_curso') {
+      const pendientes = APD.hoy(datos) > x.ultimo ? APD.porResolver(datos, g).length : 0;
+      return { clave: pendientes ? 'resultados' : 'curso', quien: 'instructor', texto: 'Ver la asistencia', pendientes };
+    }
+    return { clave: g.estado === 'confirmado' ? 'espera_inicio' : 'fin', quien: null, texto: '' };
+  }
+  /* Quienes esperan grupo de un curso y lo único que se puede hacer con ellas: 'agregar' al grupo combinado que tiene lugares
+     (mientras los tenga no se abre otro: combinado_con_lugares), 'armar' uno si alcanza el mínimo, o null. propios: las
+     instituciones de gobierno cuya gente tiene ya su grupo con lugares o alcanza para uno. */
+  function esperaDeCurso(datos, tipo, modalidad) {
+    const lista = enEspera(datos, tipo, modalidad);
+    const c = APD.curso(datos, tipo, modalidad);
+    const delCurso = grupos(datos).filter((x) => x.g.tipo_acreditacion === tipo && x.g.modalidad === modalidad && x.recibe)
+      .sort((a, b) => String(a.g.fecha_inicio || '9999').localeCompare(String(b.g.fecha_inicio || '9999')));
+    const abierto = delCurso.find((x) => x.g.integracion === 'combinado') || null;
+    const sinFactura = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && !s.factura_id && s.tipo_acreditacion === tipo && s.modalidad === modalidad).length;
+    const orgs = [...new Set(lista.filter((x) => x.gobierno && x.s.organizacion_id).map((x) => x.s.organizacion_id))];
+    const propios = orgs.map((org) => {
+      const suyas = lista.filter((x) => x.s.organizacion_id === org);
+      return { org, nombre: suyas[0].organizacion, n: suyas.length, grupo: delCurso.find((x) => x.g.organizacion_id === org) || null };
+    }).filter((p) => p.grupo || p.n >= c.cupo_minimo);
+    return { tipo, modalidad, c, lista, abierto, propios, sinFactura, falta: Math.max(0, c.cupo_minimo - lista.length),
+      accion: !lista.length ? null : abierto ? 'agregar' : lista.length >= c.cupo_minimo ? 'armar' : null };
+  }
+  const armaGrupos = (datos, perfil) => !gruposSoloLectura(datos, perfil) && ['revision_cotejo', 'administracion'].includes(perfil);
+  const leTocaGrupo = (datos, x, perfil) => {
+    const s = siguePara(datos, x);
+    // «Agregar personas» se hace desde el renglón del curso, donde están las personas: el grupo no lo repite
+    return (s.quien === 'arma' && s.clave === 'semana' && armaGrupos(datos, perfil)) || (s.quien === 'asigna' && asignaInstructor(datos, perfil));
+  };
+  /* Lo que ese perfil tiene por hacer en «Grupos»: los cursos con algo que hacer y los grupos que le tocan */
+  function porHacerEnGrupos(datos, perfil) {
+    return (armaGrupos(datos, perfil) ? CURSOS.filter(([t, m]) => esperaDeCurso(datos, t, m).accion).length : 0)
+      + grupos(datos).filter((x) => leTocaGrupo(datos, x, perfil)).length;
+  }
+
   /* Folio que la base le daría al siguiente grupo del año (APD-G-AAAA-NNN) */
   function siguienteFolioGrupo(datos) {
     const anio = String(APD.hoy(datos)).slice(0, 4);
@@ -752,15 +798,13 @@
     const enviadas = porRevisar(datos);
     const atrasadas = enviadas.filter((s) => espera(s.estado_desde, `${datos.fecha_corte}T20:00:00-06:00`).atrasada).length;
     const porAtender = citas(datos).filter((c) => diaDe(c.en) === hoy && c.pendiente).length;
-    const enEsperaTotal = CURSOS.reduce((n, [t, m]) => n + enEspera(datos, t, m).length, 0);
-    const porConfirmar = grupos(datos).filter((x) => x.g.estado === 'en_integracion').length;
     return {
       revision: [enviadas.length, `por revisar${atrasadas ? `, ${APD.plural(atrasadas, 'atrasada', 'atrasadas')}` : ''}`, atrasadas > 0,
         atrasadas ? APD.plural(atrasadas, 'atrasada', 'atrasadas') : ''],
       citas: [porAtender, 'por atender hoy', false],
-      // «Grupos», uno solo para todos (16/12/2026): Capacitación cuenta los grupos por asignar o confirmar; quien arma los
-      // grupos, las personas en espera; el directivo, sólo consulta: sin globito
-      grupos: perfil === 'directivo' ? [0] : perfil === 'capacitacion' ? [porConfirmar, 'por asignar o confirmar', false] : [enEsperaTotal, 'en espera de grupo', false]
+      // «Grupos», uno solo para todos (16/12/2026): sólo lo que ese perfil puede hacer hoy ahí (22/12/2026). Antes Capacitación
+      // contaba también los grupos incompletos, y Atención de trámites, a personas con las que no había nada que hacer
+      grupos: [porHacerEnGrupos(datos, perfil), 'por hacer', false]
     };
   }
   function pintaPendientesMenu(contenedor, perfil) {
@@ -1090,6 +1134,6 @@
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita, motivoHoraLlena,
     iconoMenu, insigniaTipo, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
-    organizacionDe, enEspera, grupo, grupos, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
+    organizacionDe, enEspera, grupo, grupos, limiteConfirmar, siguePara, esperaDeCurso, armaGrupos, leTocaGrupo, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral, franjaEnColumna };
 }(window));

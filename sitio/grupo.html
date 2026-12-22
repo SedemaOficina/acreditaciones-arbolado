@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.1">
+<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/pestanas/pestanas.css?v=1.9.1">
 <link rel="stylesheet" href="app/apd.css?v=0.145">
@@ -41,22 +42,54 @@
   <!-- Lo que se acaba de hacer: aviso con título e icono (APD.pintaAviso) -->
   <div data-hecho hidden></div>
 
-  <!-- Acomodo de escritorio (25/10/2026): desde 1024 px, «Persona instructora y confirmación» va en una columna lateral -->
-  <div class="ficha-grupo con-lateral">
-  <section class="tarjeta" aria-labelledby="t-grupo">
-    <!-- Desde 1024 px, el cupo a la derecha de la cabeza -->
-    <div class="grupo-cabeza-cupo">
-    <div class="grupo-cabeza">
-      <div>
-        <h2 class="titulo-paso" id="t-grupo">Grupo</h2>
-        <div class="bajada" data-bajada>Cargando el grupo…</div>
-      </div>
-      <span data-situacion></span>
+  <!-- La ficha (rediseño del 22/12/2026): qué grupo es, en qué va, lo que sigue con una sola acción o quién sigue, y debajo sus
+       datos, sus personas y «Más acciones». Todo lo pinta app/grupo.js. -->
+  <div class="grupo-cabeza">
+    <div>
+      <h2 class="titulo-paso" id="t-grupo">Grupo</h2>
+      <div class="bajada" data-bajada>Cargando el grupo…</div>
     </div>
+    <span data-situacion></span>
+  </div>
+  <ol class="gr-pasos" aria-label="En qué va el grupo" data-recorrido-grupo hidden></ol>
+
+  <!-- Lo que sigue. La persona instructora la asigna, la cambia y el grupo lo confirma el área de Instructores y Capacitación
+       (ajustes del equipo, 25/10/2026; la base: perfiles_asignan_instructor). La base exige para confirmar el mínimo de
+       personas, 7 días de anticipación, fecha, hora e instructor (la hora, la del curso: no se elige; la semana la elige quien
+       arma el grupo). Cuando no toca confirmar, el formulario pasa a «Más acciones». -->
+  <section class="tarjeta gr-sigue" aria-labelledby="t-confirmar" data-confirmar hidden>
+    <h3 class="titulo-bloque" id="t-confirmar">Lo que sigue</h3>
+    <p class="gr-nombre" data-sigue></p>
+    <p class="bajada" data-sigue-detalle hidden></p>
+    <div class="gr-sigue-accion" data-sigue-accion hidden></div>
+    <form id="confirmar" class="gr-sigue-accion" data-formkit="manual" action="#" method="post" hidden>
+      <div class="campo" data-campo="instructor" data-requerido data-uso="Asignar o cambiar quién imparte el curso y captura la asistencia (apd.grupo.instructor, cuenta del acceso); lo hace el área de Instructores y Capacitación.">
+        <label class="etiqueta" for="instructor">Persona instructora</label>
+        <p class="ayuda" id="ay-instructor" data-ayuda-instructor>Sólo las libres esas fechas.</p>
+        <!-- Versión de prueba: instructores ficticios. En la etapa 3 la API da las cuentas con perfil «instructor» (P27).
+             autocomplete off: la elige el área de Instructores y Capacitación. -->
+        <div class="select control-medio"><select class="control control-select" id="instructor" name="instructor" autocomplete="off" aria-describedby="ay-instructor">
+            <option value="">Elija</option>
+            <option value="instructor.ficticio">Laura Ejemplo Instructora</option>
+            <option value="instructor2.ficticio">Instructor Ejemplo Dos</option>
+        </select></div>
+      </div>
+      <!-- La hora no se elige: el curso es de 9:00 a 15:00 (parámetros curso_hora_entrada y curso_hora_salida; decisión de
+           Liber del 24/10/2026); el grupo la toma del parámetro al confirmarse. El horario y los lugares van en los datos del
+           grupo, aquí abajo. -->
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones">
+        <button type="submit" class="btn btn-secundario" data-asignar="solo" hidden>Sólo asignar, sin confirmar</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar" data-asignar="principal">Asignar y confirmar el grupo</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-datos" data-cuerpo>
+    <h3 class="solo-lector" id="t-datos">Datos del grupo</h3>
     <div class="cupo" data-cupo hidden>
       <p data-cupo-texto></p>
       <div class="cupo-barra" aria-hidden="true"><span class="cupo-lleno" data-cupo-lleno></span></div>
-    </div>
     </div>
     <!-- Desde 1024 px, los datos del curso en una rejilla de 2 o 3 columnas -->
     <div class="datos-rejilla" data-datos></div>
@@ -88,41 +121,15 @@
       </div>
     </div>
     <p class="ayuda" data-baja-ayuda hidden>Quien sale regresa a la espera con su antigüedad. Un grupo confirmado que queda por debajo del mínimo deja de estar confirmado.</p>
-    <div class="acciones-grupo" data-acciones></div>
-  </section>
-
-  <!-- Persona instructora y confirmación (ajustes del equipo, 25/10/2026): las asigna, la cambia y confirma el grupo el área de
-       Instructores y Capacitación (perfil «capacitación»; la base: perfiles_asignan_instructor). Quien arma los grupos ve aquí
-       lo que le falta al grupo y quién lo confirma, sin formulario. La base exige para confirmar el mínimo de personas, 7 días
-       de anticipación, fecha, hora e instructor (la hora, la del curso: no se elige; la semana la elige quien arma el grupo). -->
-  <section class="tarjeta columna-lateral" aria-labelledby="t-confirmar" data-confirmar hidden>
-    <h2 class="titulo-paso" id="t-confirmar" data-confirmar-titulo>Persona instructora y confirmación</h2>
-    <p class="bajada" data-confirmar-bajada></p>
-    <div class="aviso aviso-advertencia" data-falta hidden><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg><p class="aviso-texto"></p></div>
-    <form id="confirmar" data-formkit="manual" action="#" method="post" hidden>
-      <div class="campo" data-campo="instructor" data-requerido data-uso="Asignar o cambiar quién imparte el curso y captura la asistencia (apd.grupo.instructor, cuenta del acceso); lo hace el área de Instructores y Capacitación.">
-        <label class="etiqueta" for="instructor">Persona instructora</label>
-        <p class="ayuda" id="ay-instructor" data-ayuda-instructor>Sólo las libres esas fechas.</p>
-        <!-- Versión de prueba: instructores ficticios. En la etapa 3 la API da las cuentas con perfil «instructor» (P27).
-             autocomplete off: la elige el área de Instructores y Capacitación. -->
-        <div class="select control-medio"><select class="control control-select" id="instructor" name="instructor" autocomplete="off" aria-describedby="ay-instructor">
-            <option value="">Elija</option>
-            <option value="instructor.ficticio">Laura Ejemplo Instructora</option>
-            <option value="instructor2.ficticio">Instructor Ejemplo Dos</option>
-        </select></div>
+    <!-- Todo lo demás que se puede hacer con el grupo, plegado: la acción que toca va en «Lo que sigue» (22/12/2026) -->
+    <details class="plegable gr-mas" data-mas hidden>
+      <summary class="plegable-titulo">Más acciones</summary>
+      <div class="plegable-cuerpo">
+        <div class="acciones-grupo" data-acciones></div>
+        <div data-instructor-aparte></div>
       </div>
-      <!-- La hora no se elige: el curso es de 9:00 a 15:00 (parámetros curso_hora_entrada y curso_hora_salida; decisión de
-           Liber del 24/10/2026); el grupo la toma del parámetro al confirmarse. La llena app/grupo.js. -->
-      <p class="texto-gris" data-horario></p>
-      <p class="texto-gris" data-lugar></p>
-      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
-      <div class="acciones">
-        <button type="submit" class="btn btn-secundario" data-asignar="solo" hidden>Sólo asignar, sin confirmar</button>
-        <button type="submit" class="btn btn-primario" data-accion="enviar" data-asignar="principal">Asignar y confirmar el grupo</button>
-      </div>
-    </form>
+    </details>
   </section>
-  </div>
 
   <dialog class="dialogo dialogo-confirma" id="dlg-baja" aria-labelledby="t-baja">
     <form id="baja" data-formkit="manual" action="#" method="post">

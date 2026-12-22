@@ -724,7 +724,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .titulo-paso .grupo-folio { font-size: var(--t-sm); }
 
 .plan-titulo { margin: 0; }
-.plan-hecho { margin-block-end: var(--e-4); }
 .plan-persona {
   display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--e-3); row-gap: var(--e-1); align-items: center;
   min-height: var(--objetivo-min); padding: var(--e-2) var(--e-3); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl);
@@ -751,7 +750,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .prog-personas { display: grid; gap: var(--e-2); margin: 0 0 var(--e-3); padding: 0; list-style: none; }
 .prog-ya-titulo { margin: 0 0 var(--e-1); font-weight: var(--peso-fuerte); }
 .prog-ya { margin: 0 0 var(--e-4); padding-inline-start: var(--e-5); list-style: disc; font-size: var(--t-sm); }
-/* Calendario del paso 2 de «Grupos»: cabeza con el mes y sus flechas, estado y leyenda (el resto, .arm-*) */
+/* Calendario de «Armar grupo»: cabeza con el mes y sus flechas, estado y leyenda (el resto, .arm-*) */
 .cal-cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
 .cal-mes { margin: 0; font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); text-align: center; }
 .cal-mes-boton[aria-disabled="true"] { opacity: var(--op-inactivo); cursor: not-allowed; }
@@ -762,45 +761,19 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .cal-muestra[data-muestra="no"] { border-style: dashed; border-color: var(--borde); background: var(--fondo); }
 .cal-muestra[data-muestra="inhabil"] { border-color: var(--pend); background: var(--pend-bg); }
 
-/* ───── «Grupos» paso a paso (opción B1 de la maqueta «Grupos: propuestas de rediseño», decisión de Liber del
-   24/10/2026): 1) el curso, 2) la semana en un calendario por mes con la columna «Semana», 3) quiénes van, 4) confirmar;
-   aparte, los grupos programados en una tabla por curso. La barra de pasos es la del estándar (módulo pasos), sin
-   .barra-fija: no queda pegada arriba (P177). En teléfono el calendario es una lista de semanas; desde 760 px, la
-   rejilla de la maqueta (columna «Semana» y lunes a domingo). ───── */
-/* Cabeza (14/12/2026): el título y, a la derecha, «Nuevo grupo» en el tablero o «Volver a Grupos» en el paso a paso */
+/* ───── El calendario por semanas de «Armar grupo» (opción B1, decisión de Liber del 24/10/2026; desde el 22/12/2026, plegado
+   bajo «Ver otra semana en el calendario»). En teléfono es una lista de semanas; desde 760 px, una rejilla con la columna
+   «Semana» y de lunes a domingo. ───── */
+/* Cabeza: «Volver a Grupos» y el título */
 .arm-cabeza { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e-3); margin-block-end: var(--e-4); }
 .arm-cabeza .bajada { margin-block-end: 0; }
-.arm-cabeza .arm-nuevo { width: auto; }
 .arm-cabeza .arm-volver { order: -1; flex-basis: 100%; justify-content: flex-start; }
 /* El primer día del curso lo llena el calendario y no se escribe: el campo viaja en el formulario, pero no se ve (repetía la
    semana elegida; decisión de Liber del 14/12/2026) */
 .arm-fecha { display: none; }
-/* La vista que no toca (tablero o paso a paso) no se ve, aunque su composición la haga rejilla (.con-lateral) */
+/* La vista que no toca (tablero o «Armar grupo») no se ve, aunque su composición la haga rejilla */
 [data-vista-armar][hidden], [data-vista-tablero][hidden] { display: none; }
-/* El tablero por curso: personas listas, las que esperan su factura y los grupos que reciben, con sus lugares libres */
-.arm-cursos-tablero { display: grid; gap: var(--e-4); margin-block-end: var(--e-6); }
-.arm-tab { display: grid; gap: var(--e-3); align-content: start; }
-.arm-tab-curso { margin: 0; font: var(--peso-fuerte) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
-.arm-tab-cifras { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-5); margin: 0; }
-.arm-tab-cifras > div { display: grid; }
-.arm-tab-cifras dt { font-size: var(--t-sm); color: var(--gris); }
-.arm-tab-cifras dd { margin: 0; font: var(--peso-fuerte) var(--t-lg)/var(--interlineado-compacto) var(--fuente-titulo); }
-.arm-tab-nota { margin: 0; }
-.arm-tab-nota { font-size: var(--t-md); color: var(--gris); }
-.arm-tab-abiertos { display: grid; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
-.arm-tab-abiertos li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-1) var(--e-3); padding: var(--e-2) var(--e-3); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); }
-.arm-tab-grupo { display: grid; min-width: 0; }
-.arm-tab-grupo > span { font-size: var(--t-sm); color: var(--gris); }
-.arm-tab-libres { font-weight: var(--peso-fuerte); }
-.arm-todos-titulo { margin-block-start: var(--e-4); }
-[data-abiertos]:not([hidden]) { margin-block-start: var(--e-4); }
-.arm-barra { margin-block: var(--e-3) var(--e-4); }
-.arm-eleccion { margin-block-end: var(--e-3); }
-.arm-eleccion .linea-datos { margin: 0; font-size: var(--t-md); color: var(--texto); }
-/* Paso 1: cuántas esperan y la nota de cada curso, dentro de la descripción de la opción del estándar */
-.arm-curso-espera { display: block; font-size: var(--t-md); font-weight: var(--peso-medio); color: var(--texto); }
-.arm-curso-nota { display: block; }
-/* Paso 2: calendario y, al lado (debajo en teléfono), la semana elegida y la leyenda */
+/* El calendario y su leyenda */
 .arm-semana-cuerpo { display: grid; gap: var(--e-5); }
 .arm-cal { display: grid; gap: var(--e-3); align-content: start; min-width: 0; }
 .arm-cal-cabeza { display: none; }
@@ -833,12 +806,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .arm-marca[data-situacion="elegida"] { border: var(--b-2) solid var(--azul); background: var(--azul-cl); font-weight: var(--peso-fuerte); color: var(--azul); }
 .arm-hoy { font-size: var(--t-xs); font-weight: var(--peso-fuerte); color: var(--guinda); }
 .arm-inhabil { font-size: var(--t-xs); color: var(--pend-txt); }
-.arm-cal-lado { display: grid; gap: var(--e-4); align-content: start; min-width: 0; }
-.arm-elegida { display: grid; gap: var(--e-1); padding: var(--e-3) var(--e-4); border: var(--b-1) solid var(--linea); border-block-start: var(--b-4) solid var(--guinda); border-radius: var(--r-ctrl); }
-.arm-elegida > p { margin: 0; }
-.arm-elegida-rotulo { font-size: var(--t-sm); color: var(--gris); }
-.arm-elegida-nombre { font: var(--peso-fuerte) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
-.arm-elegida-horario { font-size: var(--t-md); }
 .arm-fecha { margin-block: var(--e-3) 0; }
 .arm-dias { display: grid; gap: var(--e-2); margin-block-start: var(--e-2); }
 .arm-dias[hidden] { display: none; }
@@ -855,8 +822,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .cal-muestra[data-muestra="concluido"] { background: var(--aviso-bg); }
 .cal-muestra[data-muestra="otro"] { border-style: dashed; background: var(--blanco); }
 .cal-muestra[data-muestra="finde"] { border-color: var(--linea); background: var(--fondo); }
-/* Paso 3 y paso 4 */
-.arm-cuenta { margin: 0 0 var(--e-3); font-weight: var(--peso-medio); }
 /* Medidor del cupo (decisión de Liber del 21/12/2026): van, mínimo para confirmar y límite en cifras, una barra que se llena
    con la raya del mínimo y una línea de lo que falta o sobra. Ámbar sin el mínimo, verde desde el mínimo, rojo si pasa
    del límite. En el paso y, con el panel a la vista (escritorio, grupo nuevo), sólo en el panel. */
@@ -877,30 +842,13 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .cupo-medidor[data-tono="pend"] .cupo-medidor-linea { color: var(--pend-txt); }
 .cupo-medidor[data-tono="ok"] .cupo-medidor-linea { color: var(--ok-txt); }
 .cupo-medidor[data-tono="error"] .cupo-medidor-linea { color: var(--error-txt); }
-.panel-grupo-cupo .cupo-medidor { margin: 0; padding: 0; border: 0; }
-.panel-grupo-cupo .cupo-medidor-cifras { gap: var(--e-2) var(--e-4); }
 /* «¿Seguro que quiere armar un grupo nuevo?»: cada grupo con lugares, sus datos y su botón (21/12/2026) */
-.arm-dlg-lista { display: grid; gap: var(--e-3); margin: var(--e-3) 0 0; padding: 0; list-style: none; }
-.arm-dlg-lista > li { display: grid; gap: var(--e-1); padding: var(--e-3); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
-.arm-dlg-lista p { margin: 0; }
-.arm-dlg-grupo { font-weight: var(--peso-fuerte); }
-.arm-dlg-datos, .arm-dlg-caben { font-size: var(--t-md); }
-.arm-dlg-lista .btn { justify-self: start; width: auto; margin-block-start: var(--e-1); }
-.arm-dlg-nuevo { max-height: 90vh; overflow-y: auto; }
 /* Falla del estándar, rodeada aquí: el módulo opciones declara display en .opcion-fila y se carga después del [hidden] del
    núcleo, así que una opción con hidden seguía a la vista. La de grupo propio se oculta donde no aplica (sólo instituciones
    de gobierno; ajustes del equipo, 25/10/2026). */
 .opcion-fila[hidden] { display: none; }
-.arm-queda { display: grid; gap: var(--e-1); justify-items: start; margin-block-start: var(--e-2); }
-.arm-queda p { margin: 0; }
 /* Grupos programados: una tabla por curso (módulo tabla del estándar) */
-.arm-programados { margin-block-start: var(--e-7); }
-.arm-prog-tipo { display: block; font-size: var(--t-sm); font-weight: var(--peso-normal); color: var(--gris); }
-.arm-prog-nuevo { display: block; font-size: var(--t-xs); font-weight: var(--peso-fuerte); color: var(--azul); }
-.arm-prog-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); }
-.arm-prog-acciones .btn { width: auto; }
 /* El grupo que se acaba de crear o cambiar, resaltado (más «Recién creado» en texto). Gana al rayado del estándar. */
-.tabla.arm-tabla tr[data-nuevo] { background: var(--azul-cl); box-shadow: inset var(--b-4) 0 0 var(--azul); }
 @media (min-width: 760px) {
   .arm-cal-cabeza { display: grid; grid-template-columns: minmax(0, calc(var(--e-11) * 1.4)) repeat(7, minmax(0, 1fr)); padding-block: var(--e-2); background: var(--fondo); border-radius: var(--r-ctrl) var(--r-ctrl) 0 0; font-size: var(--t-xs); font-weight: var(--peso-fuerte); letter-spacing: var(--tracking-rotulo); text-transform: uppercase; text-align: center; color: var(--gris); }
   .arm-cal-cabeza > :first-child { padding-inline-start: var(--e-3); text-align: start; }
@@ -914,10 +862,77 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .arm-semana-fechas, .arm-semana-grupos { display: none; }
   .arm-semana-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
   /* Los botones de cada grupo pasan de renglón dentro de su celda (el estándar no parte la columna de acciones) */
-  .tabla.arm-tabla td[data-etiqueta-oculta] { white-space: normal; }
 }
 @media (min-width: 1024px) {
   .arm-semana-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--e-11) * 3)); }
+}
+
+/* ───── «Grupos», rediseño del 22/12/2026: el tablero en renglones (.gr-fila), «Armar grupo» en una sola pantalla y el
+   recorrido de la ficha (.gr-pasos) ───── */
+.gr-tablero, .arm-form { display: grid; gap: var(--e-5); }
+.gr-tablero > *, .arm-form > * { min-width: 0; margin: 0; }
+.gr-tarjeta > .titulo-bloque { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; }
+.gr-tarjeta > .bajada { margin-block: var(--e-1) var(--e-3); }
+.gr-le-toca { border-inline-start: var(--b-4) solid var(--guinda); }
+.gr-lista { margin: 0; padding: 0; list-style: none; }
+.gr-fila { display: grid; gap: var(--e-2) var(--e-5); padding-block: var(--e-4); border-block-start: var(--b-1) solid var(--linea); }
+.gr-fila > * { min-width: 0; }
+.gr-fila p { margin: 0; }
+.gr-nombre { font-weight: var(--peso-fuerte); overflow-wrap: anywhere; }
+.gr-dato, .gr-quien { font-size: var(--t-md); color: var(--gris); overflow-wrap: anywhere; }
+.gr-alerta { font-weight: var(--peso-medio); color: var(--pend-txt); }
+.gr-numero { font: var(--peso-fuerte) var(--t-xl)/1.1 var(--fuente-titulo); }
+.gr-nombre a.mono { display: inline-flex; align-items: center; min-height: var(--objetivo-min); }
+.gr-propio { margin-block-start: var(--e-1); font-size: var(--t-md); }
+.gr-propio a { display: inline-flex; align-items: center; min-height: var(--objetivo-min); }
+.gr-nota { margin-block: var(--e-3) 0; }
+.gr-tarjeta > .plegable { margin-block-start: var(--e-4); }
+.gr-aviso { margin-block-end: var(--e-5); }
+/* Las primeras semanas que se pueden, como botones: la elegida lleva palomita, borde y fondo */
+.gr-semanas { display: grid; gap: var(--e-3); margin-block: var(--e-3); }
+.gr-semana { display: grid; gap: var(--e-1); align-content: start; min-height: var(--objetivo-min); padding: var(--e-3) var(--e-4); background: var(--blanco); border: var(--b-1) solid var(--borde); border-radius: var(--r-ctrl); color: var(--texto); font: inherit; text-align: start; cursor: pointer; }
+.gr-semana:hover { background: var(--azul-cl); }
+.gr-semana[aria-pressed="true"] { border-color: var(--azul); background: var(--azul-cl); box-shadow: inset 0 0 0 var(--b-1) var(--azul); }
+.gr-semana-nombre { display: flex; align-items: center; gap: var(--e-1); font-weight: var(--peso-fuerte); }
+.gr-semana-marca { display: none; color: var(--azul); }
+.gr-semana[aria-pressed="true"] .gr-semana-marca { display: inline-block; }
+.gr-semana-plazo { font-size: var(--t-sm); color: var(--gris); }
+.gr-pie { display: grid; gap: var(--e-3); align-items: center; }
+.gr-pie > p { margin: 0; }
+.gr-pie .btn { grid-column: -2; justify-self: end; }
+/* En qué va el grupo: cinco pasos; el de ahora, en guinda y con «Ahora» en texto para el lector */
+.gr-pasos { display: grid; gap: var(--e-2); margin: var(--e-4) 0 var(--e-5); padding: 0; list-style: none; }
+.gr-pasos > li { padding: var(--e-1) 0 var(--e-1) var(--e-3); border-inline-start: var(--b-4) solid var(--linea); font-size: var(--t-sm); color: var(--gris); }
+.gr-paso-nombre { display: block; font-size: var(--t-md); font-weight: var(--peso-medio); color: var(--gris); }
+.gr-pasos > li[data-estado="hecho"] { border-color: var(--ok); }
+.gr-pasos > li[data-estado="hecho"] .gr-paso-nombre { color: var(--texto); }
+.gr-pasos > li[data-estado="actual"] { border-color: var(--guinda); }
+.gr-pasos > li[data-estado="actual"] .gr-paso-nombre { font-weight: var(--peso-fuerte); color: var(--guinda); }
+.gr-sigue { margin-block-end: var(--e-5); border-inline-start: var(--b-4) solid var(--guinda); }
+.gr-sigue-accion { margin-block: var(--e-3) 0; }
+[data-cuerpo] > .cupo { margin-block-start: 0; }
+.gr-mas { margin-block-start: var(--e-5); }
+.gr-mas .acciones-grupo { margin-block-start: 0; }
+/* En teléfono, lo que sigue sin tanto recorrido: cada paso en un renglón y los datos de dos en dos */
+@media (max-width: 759.98px) {
+  .gr-pasos { gap: 0; }
+  .gr-pasos > li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--e-3); }
+  [data-cuerpo] > .datos-rejilla > .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-4); }
+  [data-cuerpo] > .datos-rejilla > .datos > .datos-par { grid-template-columns: minmax(0, 1fr); align-content: start; }
+}
+@media (min-width: 560px) {
+  .gr-fila .btn, .gr-pie .btn, .gr-sigue-accion .btn { width: auto; text-align: center; }
+  .gr-semanas { grid-template-columns: repeat(auto-fit, minmax(calc(var(--e-11) * 2.4), 1fr)); }
+}
+@media (min-width: 760px) {
+  .gr-pasos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .gr-pasos > li { padding: var(--e-2) 0 0; border-inline-start: 0; border-block-start: var(--b-4) solid var(--linea); }
+  .gr-pie { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (min-width: 1024px) {
+  .gr-fila { grid-template-columns: minmax(0, 2.4fr) minmax(0, 2.2fr) minmax(0, 2.4fr) minmax(0, 2.2fr); align-items: center; }
+  .gr-lista[data-cursos] > .gr-fila { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.2fr) minmax(0, 3.4fr) minmax(0, 2.2fr); }
+  .gr-accion { text-align: end; }
 }
 
 /* Mis grupos de hoy (asistencia y aplicar el examen): una tarjeta por grupo con la acción del día */
@@ -943,7 +958,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
    elegido lleva el contorno del estándar (opciones.css, `Highlight`) también en las piezas propias (auditoría 2026-10-20,
    C6-01; relacionado con P35). La opción Sí/No de «Asistencia» ya es del estándar y trae el suyo. */
 @media (forced-colors: active) {
-  .arm-semana-elegir[aria-pressed="true"], .arm-dia-curso[aria-pressed="true"], .plan-persona:has(.casilla-input:checked) { outline: var(--b-3) solid Highlight; outline-offset: calc(var(--b-1) * -1); }
+  .gr-semana[aria-pressed="true"], .arm-semana-elegir[aria-pressed="true"], .arm-dia-curso[aria-pressed="true"], .plan-persona:has(.casilla-input:checked) { outline: var(--b-3) solid Highlight; outline-offset: calc(var(--b-1) * -1); }
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -974,7 +989,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 }
 /* Lo que sólo es de escritorio no se ve en teléfono ni en tableta */
 .franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .franja-hechos, .pago-linea,
-.indicadores-inicio, .panel-grupo, .filtro-org, .espera-cabeza, .plan-persona-folio, .solo-en-pestana, .cuenta-corta { display: none; }
+.indicadores-inicio, .espera-cabeza, .plan-persona-folio, .cuenta-corta { display: none; }
 
 /* Pestañas sólo desde 1024 px (app/escritorio.js: inicio del personal, «Grupos» y ficha del grupo). Debajo, la lista de
    pestañas no se ve y cada panel es la sección de siempre. Propuesta al estándar E14 («pestañas desde un ancho»). */
@@ -1037,12 +1052,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   /* Las franjas de la versión de prueba, compactas: un renglón cada una (se quitan al pasar al SIA) */
   body:has([data-sesion-personal]) .entorno-pruebas { padding-block: var(--e-1); }
   body:has([data-sesion-personal]) .ubicacion-prueba-int { padding-block: var(--e-1); }
-
-  /* Composición con columna lateral (propuesta al estándar E1, .con-lateral): el contenido y, a su derecha, la columna
-     lateral, cuando se ve. «Grupos»: el paso y el panel «Tu grupo» (384 px); ficha del grupo: la ficha y «Persona
-     instructora y confirmación» (480 px). */
-  .con-lateral { --ancho-lateral: calc(var(--e-11) * 4); --hueco-lateral: var(--e-6); }
-  .con-lateral:has(> :where(.columna-lateral:not([hidden]))) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--ancho-lateral)); gap: 0 var(--hueco-lateral); align-items: start; }
 
   /* Pestañas desde 1024 px */
   .pestanas-escritorio > .pestanas-lista { display: flex; margin-block-end: var(--e-4); }
@@ -1270,42 +1279,13 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 
 /* ───── 4 · «Grupos» (DIAGNOSTICO 4.4) ───── */
 @media (min-width: 1024px) {
-  /* El paso y, en la columna lateral (.con-lateral, sección 1), el panel «Tu grupo» */
-  .arm-paso-columna { min-width: 0; }
-  .arm-eleccion { display: none; }
   /* El tablero: los cursos en rejilla de 2 × 2 */
-  .arm-cursos-tablero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pestanas-escritorio .arm-barra { margin-block-start: 0; }
   /* Columna lateral fija a 16 px del borde (sección 8) */
-  .panel-grupo { --margen-fijo: var(--e-4); }
-  .panel-grupo { display: flex; flex-direction: column; gap: var(--e-2); min-width: 0; padding: var(--e-3) var(--e-4); background: var(--blanco); border: var(--b-1) solid var(--linea); border-block-start: var(--b-4) solid var(--guinda); border-radius: var(--r-caja); }
-  .panel-grupo-titulo { margin: 0; font: var(--peso-fuerte) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
-  .panel-grupo-datos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--b-2) var(--e-3); margin: 0; font-size: var(--t-md); line-height: var(--interlineado-compacto); }
-  .panel-grupo-datos dt { color: var(--gris); }
-  .panel-grupo-datos dd { margin: 0; font-weight: var(--peso-medio); overflow-wrap: anywhere; }
-  .panel-grupo-cupo { margin: 0; font-size: var(--t-md); font-weight: var(--peso-medio); }
-  /* El medidor del cupo, en el panel cuando se ve (grupo nuevo); en la pantalla corta, sin panel, en el paso (21/12/2026) */
-  .arm:not(.arm-corto) .arm-cupo-paso { display: none; }
-  /* En el paso 4 el panel no se ve: el resumen del paso ya lo dice todo (14/12/2026) */
-  .arm:has(#paso-confirmar:not([hidden])) .panel-grupo { display: none; }
-  .panel-grupo-acciones { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-3); }
-  .panel-grupo-acciones .btn-primario { width: auto; margin-inline-start: auto; }
 
-  /* Paso 1: los cuatro cursos en rejilla de 2 × 2 */
-  .arm-cursos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Paso 2: el calendario a lo ancho del paso; la semana elegida y su horario pasan al panel, y aquí quedan el primer día
-     (y el día, en el curso de un día) junto a la leyenda */
   .arm-semana-cuerpo { grid-template-columns: minmax(0, 1fr); gap: var(--e-4); }
-  .arm-cal-lado { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
-  .arm-elegida-rotulo, .arm-elegida-nombre, .arm-elegida-horario { display: none; }
-  /* Sin el campo del primer día, la caja sólo lleva el día del curso de un día: sin él, no se ve y la leyenda ocupa el ancho */
-  .arm-elegida:not(:has(.arm-dias:not([hidden]))) { display: none; }
-  .arm-cal-lado:not(:has(.arm-dias:not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
-  .arm-cal-lado:not(:has(.arm-dias:not([hidden]))) .arm-leyenda { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .arm-leyenda { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-4); }
-  /* Paso 3: la espera como tabla compacta con casilla (Persona · Organización · Espera · Folio) y filtro por organización.
+  /* La espera como tabla compacta con casilla (Persona · Organización · Espera · Folio) y filtro por organización.
      Propuesta al estándar E6 (tabla compacta con casilla). */
-  .filtro-org:not([hidden]) { display: block; max-width: calc(var(--e-11) * 4); margin-block-end: var(--e-3); }
   .espera-cabeza { display: grid; grid-template-columns: var(--e-6) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) calc(var(--e-11) * 1.6); column-gap: var(--e-3); padding: var(--e-2) var(--e-3); background: var(--guinda); border-radius: var(--r-ctrl) var(--r-ctrl) 0 0; font: var(--peso-fuerte) var(--t-sm)/var(--interlineado-compacto) var(--fuente-titulo); color: var(--blanco); }
   #paso-personas .prog-personas { gap: 0; }
   #paso-personas .plan-persona { grid-template-columns: var(--e-6) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) calc(var(--e-11) * 1.6); grid-template-areas: "casilla nombre org espera folio"; column-gap: var(--e-3); row-gap: 0; min-height: calc(var(--e-8) + var(--e-1)); padding-block: var(--e-1); border-width: 0 0 var(--b-1); border-radius: 0; }
@@ -1319,21 +1299,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   #paso-personas .plan-bloque .plan-persona { background: var(--blanco); }
   #paso-personas .plan-bloque .plan-persona:has(.casilla-input:checked) { background: var(--azul-cl); }
   #paso-personas [data-mas-espera] { margin-block-start: var(--e-3); }
-  /* Paso 4: el resumen en una sola lista, cada dato con su rótulo a la izquierda. En dos columnas emparejaba datos que no
-     van juntos («Lugar del curso» junto a «Examen final») y partía cada valor en tres o cuatro renglones (revisión de
-     acomodos, 14/12/2026) */
   /* Pestañas: «Ya terminaron» sin pestaña vacía */
-  .solo-en-pestana:not([hidden]) { display: block; }
-  .arm-programados.pestanas-panel { margin-block-start: 0; }
 }
-/* Con el panel fijo (ancho y alto suficientes), «Siguiente» y «Atrás» van sólo en el panel, siempre a la vista; los de abajo
-   del paso no se ven (un solo lugar, decisión de Liber del 14/12/2026). En el paso 4 el panel no se ve y «Crear el grupo»
-   queda abajo. Más bajo que 700 px, el panel no es fijo ni lleva botones: los del paso, como en teléfono. */
-@media (min-width: 1024px) and (min-height: 700px) {
-  .panel-grupo-acciones { display: flex; }
-  /* Salvo en la pantalla corta de un grupo que ya existe (.arm-corto, 16/12/2026): sin panel, «Guardar» va abajo */
-  .arm:not(.arm-corto) #armar [data-paso]:not(#paso-confirmar) > .acciones { display: none; }
-}
+
 
 /* ───── 5 · Asistencia (DIAGNOSTICO 4.5, con el cambio de Liber del 25/10/2026, 14:54: una persona por renglón) ───── */
 @media (min-width: 1024px) {
@@ -1401,15 +1369,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 
 /* ───── 7 · Ficha del grupo (DIAGNOSTICO 4.9) ───── */
 @media (min-width: 1024px) {
-  /* «Persona instructora y confirmación» en la columna lateral (.con-lateral, sección 1), de 480 px y no fija (mide más del
-     25 %): con ese ancho su botón queda a la vista sin bajar */
-  .ficha-grupo { --ancho-lateral: calc(var(--e-11) * 5); --hueco-lateral: var(--e-5); }
-  /* Con la cabecera compacta, a 1366 × 768 el botón principal de la columna terminaba justo en el borde de la ventana
-     (768,1 px): con el aire de los botones de la decisión de Revisar (sección 2) queda a la vista */
-  .ficha-grupo > .columna-lateral .acciones { margin-top: var(--e-4); padding-top: var(--e-4); }
-  /* Cabeza con el cupo a la derecha */
-  .grupo-cabeza-cupo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--e-11) * 3)); gap: var(--e-3) var(--e-6); align-items: start; }
-  .grupo-cabeza-cupo > .cupo { margin-block: 0; }
   /* Los datos del curso en una rejilla de 2 columnas (3 desde 1280 px), cada rótulo sobre su valor. Propuesta al estándar
      E11. */
   .datos-rejilla > .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-5); margin-block-start: var(--e-4); }
@@ -1418,8 +1377,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .pestanas-ficha { margin-block: var(--e-seccion) 0; }
   .pestanas-ficha .pestanas-panel > .tabla-marco:first-child, .pestanas-ficha .solo-lector + .tabla-marco { margin-block-start: 0; }
 }
-/* Hasta tres columnas, según el ancho que de verdad tiene la tarjeta (con la columna lateral, en «Grupo» del perfil
-   capacitación, eran tres columnas de 200 px y el texto largo se apretaba; revisión de acomodos, 14/12/2026) */
+/* Hasta tres columnas, según el ancho que de verdad tiene la tarjeta (revisión de acomodos, 14/12/2026) */
 @media (min-width: 1280px) {
   .datos-rejilla > .datos { grid-template-columns: repeat(auto-fill, minmax(max(calc(var(--e-11) * 2.5), calc((100% - 2 * var(--e-5)) / 3)), 1fr)); }
 }
@@ -1432,9 +1390,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   /* Franja fija arriba (propuesta al estándar E2: .franja-fija con su alto, --alto-franja, para que el visor y el foco lo
      sepan): la franja de contexto de Revisar y de la cita de cotejo, y las tres celdas de la franja del pase de lista */
   .franja-fija { position: sticky; top: 0; z-index: var(--z-barra); }
-  /* Columna lateral fija (E1): nunca más alta que la ventana; lo que no cabe se desplaza dentro («Tu grupo»: las elegidas).
-     La columna de la persona de la cita de cotejo es la misma pieza desde 1280 px (sección 2). */
-  .columna-lateral-fija { position: sticky; top: var(--margen-fijo); max-block-size: calc(100dvh - 2 * var(--margen-fijo)); }
   /* Barra de acciones fija abajo (propuesta al estándar E7: hoy .acciones-fijas se vuelve estática desde 760 px). Queda
      debajo del botón «Menú de pruebas», que va encima del lugar que ella le reserva a la izquierda. */
   .barra-acciones-fija { position: sticky; bottom: 0; z-index: calc(var(--z-barra) - 1); box-shadow: var(--sombra-hoja); }

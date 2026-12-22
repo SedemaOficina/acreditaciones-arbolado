@@ -283,37 +283,38 @@ function hastaLista(s, f) {
 }
 
 // ── Grupos ───────────────────────────────────────────────────────────────
-function grupo(clave, tipo, modalidad, fecha, org = null) {
+// Un grupo nace con su semana y con sus personas, en una sola transacción (decisión de Liber del 22/12/2026)
+function grupo(clave, tipo, modalidad, fecha, { org = null, personas, inicio, antesDeLaRegla = false }) {
   const g = { clave, id: uuid('grupo:' + clave) };
   en(fecha, '09:00');
   como(COTEJO, 'personal');
-  // Los grupos ficticios son de antes de la regla «combinado_con_lugares» (17/12/2026): poda nueva conserva dos combinados
-  // que reciben personas (APD-G-2026-004 y 005), como los datos que ya existan al aplicarla. Sólo en el entorno de pruebas
+  emitir('BEGIN');
+  // El guion no va en orden de fecha: un combinado puede encontrar otro abierto que en su fecha no existía
+  // («combinado_con_lugares», 17/12/2026). Sólo en el entorno de pruebas
   emitir(`SELECT set_config('apd.historial_previo', 'si', false)`);
-  emitir(`INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, organizacion_id)
-  VALUES (${q(g.id)}, ${q(tipo)}, ${q(modalidad)}, ${org ? "'especifico'" : "'combinado'"}, ${org ? orgId(org) : 'NULL'})`);
-  emitir(`SELECT set_config('apd.historial_previo', '', false)`);
+  emitir(`INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, organizacion_id${inicio ? ', fecha_inicio, hora_entrada' : ''})
+  VALUES (${q(g.id)}, ${q(tipo)}, ${q(modalidad)}, ${org ? "'especifico'" : "'combinado'"}, ${org ? orgId(org) : 'NULL'}${inicio ? `, ${q(inicio)}, '09:00'` : ''})`);
+  // Un grupo cerrado de antes de la regla «grupo_incompleto» (22/12/2026) se carga como fue
+  if (!antesDeLaRegla) emitir(`SELECT set_config('apd.historial_previo', '', false)`);
+  for (const s of personas) emitir(`INSERT INTO apd.inscripcion (id, solicitud_id, grupo_id) VALUES (${q(uuid(`insc:${g.id}:${s.id}`))}, ${q(s.id)}, ${q(g.id)})`);
+  emitir('COMMIT');
+  if (antesDeLaRegla) emitir(`SELECT set_config('apd.historial_previo', '', false)`);
   return g;
 }
-function inscribir(g, lista, fecha) {
+// La persona sale del grupo y regresa a la espera con su antigüedad
+function bajaGrupo(g, s, fecha, motivo) {
   en(fecha, '12:00');
   como(COTEJO, 'personal');
-  for (const s of lista) emitir(`INSERT INTO apd.inscripcion (id, solicitud_id, grupo_id) VALUES (${q(uuid(`insc:${g.id}:${s.id}`))}, ${q(s.id)}, ${q(g.id)})`);
+  emitir(`UPDATE apd.inscripcion SET activa = false, motivo_baja = ${q(motivo)} WHERE grupo_id = ${q(g.id)} AND solicitud_id = ${q(s.id)} AND activa`);
 }
-// Quien arma el grupo (cotejo) elige la semana; el área de Instructores y Capacitación asigna la persona instructora y lo
-// confirma (ajustes del equipo, 25/10/2026)
-function semana(g, fecha, inicio) {
-  en(fecha, '16:00');
-  como(COTEJO, 'personal', 'revision_cotejo');
-  emitir(`UPDATE apd.grupo SET fecha_inicio = ${q(inicio)}, hora_entrada = '09:00' WHERE id = ${q(g.id)}`);
-}
+// Quien arma el grupo (cotejo) lo crea con su semana; el área de Instructores y Capacitación asigna la persona instructora y
+// lo confirma (ajustes del equipo, 25/10/2026)
 function asignaInstructor(g, fecha, instructor = INSTRUCTOR) {
   en(fecha, '16:30');
   como(CAPACITACION, 'personal', 'capacitacion');
   emitir(`UPDATE apd.grupo SET instructor = ${q(instructor)} WHERE id = ${q(g.id)}`);
 }
-function programar(g, fecha, inicio) {
-  semana(g, fecha, inicio);
+function programar(g, fecha) {
   asignaInstructor(g, fecha);
   emitir(`UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${q(g.id)}`);
 }
@@ -416,9 +417,8 @@ for (let i = 0; i < 10; i++) {
   });
   g1.push(s);
 }
-const G1 = grupo('g1', 'poda', 'nueva', '2026-10-15');
-inscribir(G1, g1, '2026-10-15');
-programar(G1, '2026-10-21', '2026-11-02');
+const G1 = grupo('g1', 'poda', 'nueva', '2026-10-15', { personas: g1, inicio: '2026-11-02' });
+programar(G1, '2026-10-21');
 estadoGrupo(G1, '2026-11-02', 'en_curso');
 // Curso de cinco días (lunes a viernes). Una persona falta dos días: 3 de 5, sin derecho a examen.
 asistencia(g1, 1, '2026-11-02');
@@ -490,8 +490,7 @@ const sRenovB = solicitud('renov-b', renovB, 'poda', 'renovacion', { fecha: '202
 hastaLista(sRenovB, { envio: '2026-11-26', validacion: '2026-11-27', cita: '2026-11-30' });
 const sRenovC = solicitud('renov-c', renovC, 'poda', 'renovacion', { fecha: '2026-12-02', anterior: a4 });
 hastaLista(sRenovC, { envio: '2026-12-02', validacion: '2026-12-02', cita: '2026-12-03' });
-const G3 = grupo('g3', 'poda', 'renovacion', '2026-12-03');
-inscribir(G3, [sVencida, sRenovB, sRenovC], '2026-12-04');
+const G3 = grupo('g3', 'poda', 'renovacion', '2026-12-03', { personas: [sVencida, sRenovB, sRenovC], antesDeLaRegla: true });
 estadoGrupo(G3, '2026-12-07', 'cancelado', 'No se reunió el cupo mínimo en el plazo previsto; las personas regresan a la bandeja.');
 
 // Renovación por vencer, enviada y sin revisar
@@ -529,15 +528,15 @@ for (let i = 0; i < 11; i++) {
   hastaLista(s, { envio: '2026-11-17', validacion: '2026-11-20', cita: '2026-11-25' });
   g4.push(s);
 }
-const G4 = grupo('g4', 'poda', 'nueva', '2026-11-26', 'oriente');
-inscribir(G4, g4.slice(0, 10), '2026-11-26');
-programar(G4, '2026-11-27', '2026-12-07');
+const G4 = grupo('g4', 'poda', 'nueva', '2026-11-26', { org: 'oriente', personas: g4.slice(0, 10), inicio: '2026-12-07' });
+programar(G4, '2026-11-27');
 estadoGrupo(G4, '2026-12-07', 'en_curso');
 asistencia(g4.slice(0, 10), 1, '2026-12-07', [g4[4]]);
 asistencia(g4.slice(0, 10), 2, '2026-12-08');
 // El undécimo de la alcaldía queda en la bandeja: el grupo específico se llenó con diez por fecha de cita
 
-// 4 · Grupo combinado de poda en integración, por debajo del mínimo (4 de 5); dos más siguen en la bandeja
+// 4 · Grupo combinado de poda por confirmar que nació con cinco y quedó por debajo del mínimo (4 de 5) por una baja: hay
+//     que completarlo. Otras siguen en la bandeja
 const g2 = [];
 const orgsG2 = [null, 'paisajes', 'norte', null, 'energia', null];
 for (let i = 0; i < 6; i++) {
@@ -547,8 +546,8 @@ for (let i = 0; i < 6; i++) {
   hastaLista(s, { envio: '2026-11-23', validacion: '2026-11-26', cita: '2026-12-01' });
   g2.push(s);
 }
-const G2 = grupo('g2', 'poda', 'nueva', '2026-12-02');
-inscribir(G2, g2.slice(0, 4), '2026-12-02');
+const G2 = grupo('g2', 'poda', 'nueva', '2026-12-02', { personas: g2.slice(0, 5), inicio: '2026-12-28' });
+bajaGrupo(G2, g2[4], '2026-12-04', 'Pidió cambiar de fecha por trabajo.');
 
 // 5 · Bandeja de poda nueva: una particular esperando desde agosto (prioridad) y dos de una empresa
 const espera = persona('espera-larga');
@@ -670,18 +669,18 @@ citaResultado(sDosFaltas, '2026-11-24', '14:00', 'no_se_presento');
 otraCita(sDosFaltas, '2026-11-25', '2026-12-01');
 citaResultado(sDosFaltas, '2026-12-01', '14:00', 'no_se_presento');
 
-// Grupo de nuevo por confirmar, con su fecha propuesta
-const porConfirmar = persona('grupo-por-confirmar');
-alta(porConfirmar, '2026-11-03');
-const sPorConfirmar = solicitud('grupo-por-confirmar', porConfirmar, 'poda', 'nueva', { fecha: '2026-11-03' });
-hastaLista(sPorConfirmar, { envio: '2026-11-03', validacion: '2026-11-05', cita: '2026-11-10' });
-const G5 = grupo('g5', 'poda', 'nueva', '2026-11-30');
-inscribir(G5, [sPorConfirmar], '2026-11-30');
-semana(G5, '2026-12-01', '2026-12-21');
-asignaInstructor(G5, '2026-12-01');
+// Quien está en un grupo por confirmar (caso del menú de pruebas). Las otras cuatro personas y el grupo van al final del
+// guion, para no recorrer los folios de las solicitudes que siguen
+const personaEnergia = (clave) => {
+  const p = persona(clave);
+  alta(p, '2026-11-03');
+  const s = solicitud(clave, p, 'poda', 'nueva', { fecha: '2026-11-03', org: 'energia' });
+  hastaLista(s, { envio: '2026-11-03', validacion: '2026-11-05', cita: '2026-11-10' });
+  return s;
+};
+const sPorConfirmar = personaEnergia('grupo-por-confirmar');
 
-// Aprobada: grupo de cinco días, de lunes a viernes (5 al 9/10), con su examen el viernes; el personal todavía no lo
-// concluye. Hasta el 23/10/2026 empezaba el sábado 10/10 y terminaba en la fecha de corte (sábados y domingos ya no hay
+// Aprobada: grupo de cinco días, de lunes a viernes (5 al 9/10), con su examen el viernes. Hasta el 23/10/2026 empezaba el sábado 10/10 y terminaba en la fecha de corte (sábados y domingos ya no hay
 // cursos, P151)
 const g6 = [];
 for (let i = 0; i < 5; i++) {
@@ -691,15 +690,6 @@ for (let i = 0; i < 5; i++) {
   hastaLista(s6, { envio: '2026-10-27', validacion: '2026-10-29', cita: '2026-11-04' });
   g6.push(s6);
 }
-const G6 = grupo('g6', 'poda', 'nueva', '2026-11-20');
-inscribir(G6, g6, '2026-11-20');
-programar(G6, '2026-11-23', '2026-11-30');
-estadoGrupo(G6, '2026-11-30', 'en_curso');
-['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'].forEach((f, i) => asistencia(g6, i + 1, f));
-g6.forEach((s6, i) => examen(s6, '2026-12-04', i === 4 ? 6.5 : 8.5));
-// G6 se queda «en curso» a propósito: es el grupo que terminó y nadie ha cerrado (pantalla «Terminó el … · falta
-// cerrarlo», P124). Las pruebas de asistencia cerrada y del examen del quinto día dependen de él.
-
 // Podador con su acreditación por vencer y sin trámite: ve «Renovar». Desde la sesión del 23/10 tiene la poda desde
 // 2023, sin cortes: también puede iniciar la de dictaminador («Iniciar una solicitud» queda como secundario, P164)
 const porVencer = persona('por-vencer-libre');
@@ -1039,6 +1029,35 @@ emitir(`INSERT INTO apd.documento (id, solicitud_id, requisito, archivo_clave, n
     encode(sha256(convert_to(${q(sCorrige.id + 'csf-cita')}, 'UTF8')), 'hex'))`);
 sCorrige.conDatos = true;
 cotejar(sCorrige, '2026-12-08');
+
+// Grupo propio de una institución de gobierno, completo y por confirmar (APD-G-2026-005): le toca a Capacitación asignar a
+// la persona instructora y confirmarlo, a más tardar siete días antes
+const g5 = [sPorConfirmar, ...['g5-1', 'g5-2', 'g5-3', 'g5-4'].map(personaEnergia)];
+grupo('g5', 'poda', 'nueva', '2026-11-20', { org: 'energia', personas: g5, inicio: '2026-12-21' });
+
+// El curso del caso «aprobó», cerrado (APD-G-2026-006)
+const G6 = grupo('g6', 'poda', 'nueva', '2026-11-20', { personas: g6, inicio: '2026-11-30' });
+programar(G6, '2026-11-23');
+estadoGrupo(G6, '2026-11-30', 'en_curso');
+['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'].forEach((f, i) => asistencia(g6, i + 1, f));
+g6.forEach((s6, i) => examen(s6, '2026-12-04', i === 4 ? 6.5 : 8.5));
+// Con el examen de las cinco personas, el sistema lo cerró solo al día siguiente (P124; decisión de Liber del 22/12/2026)
+function avanzarGrupos(fecha) {
+  en(fecha, '00:10');
+  como('tarea-diaria', 'sistema');
+  emitir('SELECT apd.avanzar_grupos()');
+}
+avanzarGrupos('2026-12-05');
+
+// Cuatro personas más en espera del curso de dictaminador, nueva: con las dos de arriba ya alcanza para armar un grupo
+for (let i = 0; i < 4; i++) {
+  const p = persona('dict-espera-' + i);
+  altaMigrada(p);
+  cadenaPoda(p, '2026-05-10');
+  activar(p, '2026-11-05');
+  const s = solicitud('dict-espera-' + i, p, 'dictaminador', 'nueva', { fecha: '2026-11-09', nivel: 'tecnica', anios: 6 });
+  hastaLista(s, { envio: '2026-11-09', validacion: '2026-11-12', cita: '2026-11-18' });
+}
 
 en(CORTE, '20:00');
 emitir(`SELECT set_config('apd.ahora_simulado', '', false)`);

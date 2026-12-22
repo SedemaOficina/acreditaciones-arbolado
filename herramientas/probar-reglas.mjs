@@ -27,7 +27,7 @@ const ACRED_NO_RENOVABLE = `(SELECT id FROM apd.acreditacion WHERE numero = 'PD-
 const PERSONA_NO_RENOVABLE = `(SELECT solicitante_id FROM apd.acreditacion WHERE numero = 'PD-2024-K105')`;
 const DICT_SIN_PODA = `(SELECT id FROM apd.acreditacion WHERE numero = 'DT-2026-K107')`;
 // El grupo en integración de los ficticios originales, por su folio: fijo aunque el caso le cambie la fecha o el estado
-// (el de «grupo-por-confirmar» también está en integración, con fecha propuesta)
+// (el de «grupo-por-confirmar», de una institución de gobierno, también está en integración)
 const GRUPO_INTEGRACION = `(SELECT id FROM apd.grupo WHERE folio = 'APD-G-2026-004')`;
 // El grupo de la alcaldía (APD-G-2026-003), en curso desde el lunes 12/10: hay otro en curso, el del caso «aprobó», sin concluir
 const GRUPO_EN_CURSO = `(SELECT id FROM apd.grupo WHERE folio = 'APD-G-2026-003')`;
@@ -166,6 +166,13 @@ const G5 = `(SELECT id FROM apd.grupo WHERE folio = 'APD-G-2026-005')`;
 // capturados; antes del 23/10/2026 empezaba el martes 13) y su asistencia de los días 3 a 5
 const INS21 = `(SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00021' AND i.activa)`;
 const ASISTE21 = `INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por) SELECT ${INS21}, d, true, 'x' FROM generate_series(3, 5) d;`;
+// Un grupo nuevo de dictaminador con las primeras n personas en espera (hay seis en los ficticios)
+const NUEVO = '00000000-0000-4000-a000-000000000091';
+const GRUPO_DICT = (n, inicio = '2027-01-11') => `
+     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, fecha_inicio, hora_entrada)
+     VALUES ('${NUEVO}', 'dictaminador', 'nueva', 'combinado', ${inicio ? q(inicio) : 'NULL'}, '09:00');
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT solicitud_id, '${NUEVO}' FROM apd.bandeja_demanda
+      WHERE tipo_acreditacion = 'dictaminador' AND modalidad = 'nueva' ORDER BY folio LIMIT ${n};`;
 const SIN_ACRED = `(SELECT s.id FROM apd.solicitante s WHERE NOT EXISTS (SELECT 1 FROM apd.acreditacion a WHERE a.solicitante_id = s.id) ORDER BY s.curp LIMIT 1)`;
 const ACTIVA = `(SELECT id FROM apd.solicitante WHERE estado = 'activa' ORDER BY curp LIMIT 1)`;
 const COMO = (tipo, usuario = 'prueba.automatica') => `SELECT set_config('apd.usuario', '${usuario}', true), set_config('apd.usuario_tipo', '${tipo}', true);`;
@@ -768,7 +775,7 @@ const casos = [
      ${PERFIL('capacitacion')}
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_INTEGRACION} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' ORDER BY folio LIMIT 1;
-     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-12-28' WHERE id = ${GRUPO_INTEGRACION};
+     UPDATE apd.grupo SET instructor = 'i', fecha_inicio = '2026-12-28', hora_entrada = NULL WHERE id = ${GRUPO_INTEGRACION};
      UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${GRUPO_INTEGRACION};`],
   ['Una baja que deja al grupo confirmado por debajo del mínimo lo regresa a integración, con su fecha', 'ok', '2026-12-15 10:00', `
      ${PERFIL('capacitacion')}
@@ -1932,10 +1939,63 @@ const casos = [
      UPDATE apd.grupo SET instructor = NULL WHERE id = ${GRUPO_EN_CURSO};`],
   ['El curso no empieza antes de su primer día', { codigo: 'antes_de_inicio' }, '2026-12-09 10:00', `
      ${PERFIL('capacitacion')}
-     INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT id, ${G5} FROM apd.solicitud
-      WHERE folio IN ('APD-S-2026-00037', 'APD-S-2026-00038', 'APD-S-2026-00031', 'APD-S-2026-00036');
-     UPDATE apd.grupo SET estado = 'confirmado' WHERE id = ${G5};
+     UPDATE apd.grupo SET instructor = 'i', estado = 'confirmado' WHERE id = ${G5};
      UPDATE apd.grupo SET estado = 'en_curso' WHERE id = ${G5};`],
+  // Un grupo nace completo y empieza y se cierra solo (decisiones de Liber del 22/12/2026; P124). La restricción se comprueba
+  // al cerrar la transacción; aquí se adelanta con SET CONSTRAINTS porque cada caso se deshace
+  ['Un grupo no se crea con menos personas que el mínimo del curso', { codigo: 'grupo_incompleto' }, '2026-12-09 10:00', `
+     ${GRUPO_DICT(4)}
+     SET CONSTRAINTS ALL IMMEDIATE;`],
+  ['Un grupo no se crea vacío', { codigo: 'grupo_incompleto' }, '2026-12-09 10:00', `
+     ${GRUPO_DICT(0)}
+     SET CONSTRAINTS ALL IMMEDIATE;`],
+  ['Un grupo no se crea sin su semana, aunque junte a las personas', { codigo: 'grupo_sin_semana' }, '2026-12-09 10:00', `
+     ${GRUPO_DICT(5, null)}
+     SET CONSTRAINTS ALL IMMEDIATE;`],
+  ['Un grupo se crea con cinco personas y su semana', 'ok', '2026-12-09 10:00', `
+     ${GRUPO_DICT(5)}
+     SET CONSTRAINTS ALL IMMEDIATE;
+     DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.inscripcion WHERE grupo_id = '${NUEVO}' AND activa) = 5; END $$;`],
+  ['Una baja posterior sí puede dejar al grupo por debajo del mínimo', 'ok', '2026-12-09 10:00', `
+     ${GRUPO_DICT(5)}
+     SET CONSTRAINTS ALL IMMEDIATE;
+     UPDATE apd.inscripcion SET activa = false, motivo_baja = 'Prueba' WHERE id = (SELECT id FROM apd.inscripcion WHERE grupo_id = '${NUEVO}' LIMIT 1);
+     DO $$ BEGIN ASSERT (SELECT estado FROM apd.grupo WHERE id = '${NUEVO}') = 'en_integracion'; END $$;`],
+  ['El inicio y el cierre automáticos los hace el sistema, no una persona', { codigo: 'avance_de_sistema' }, '2026-12-21 00:10', `SELECT apd.avanzar_grupos();`],
+  ['Un grupo confirmado empieza solo el primer día de su curso, no antes, y repetir la tarea no cambia nada', 'ok', '2026-12-09 10:00', `
+     ${PERFIL('capacitacion')}
+     UPDATE apd.grupo SET instructor = 'i', estado = 'confirmado' WHERE id = ${G5};
+     ${COMO('sistema', 'tarea-diaria')}
+     SELECT set_config('apd.ahora_simulado', '2026-12-20 23:50:00-06', true);
+     SELECT apd.avanzar_grupos();
+     DO $$ BEGIN ASSERT (SELECT estado FROM apd.grupo WHERE id = ${G5}) = 'confirmado'; END $$;
+     SELECT set_config('apd.ahora_simulado', '2026-12-21 00:10:00-06', true);
+     DO $$ BEGIN
+       ASSERT apd.avanzar_grupos() = 1;
+       ASSERT (SELECT estado FROM apd.grupo WHERE id = ${G5}) = 'en_curso';
+       ASSERT apd.avanzar_grupos() = 0; END $$;`],
+  ['Un grupo sin confirmar no empieza solo', 'ok', '2026-12-21 00:10', `
+     ${COMO('sistema', 'tarea-diaria')}
+     SELECT apd.avanzar_grupos();
+     DO $$ BEGIN ASSERT (SELECT estado FROM apd.grupo WHERE id = ${G5}) = 'en_integracion'; END $$;`],
+  ['Un curso terminado con resultados por capturar sigue en curso; con todos, se cierra solo al día siguiente', 'ok', '2026-12-11 18:00', `
+     INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
+     SELECT i.id, d, NOT (i.id = ${INS21} AND d IN (3, 4)), 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa
+     ON CONFLICT DO NOTHING;
+     CREATE TEMP TABLE faltan AS SELECT i.id FROM apd.inscripcion i
+      WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) >= 4;
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) SELECT id, '2026-12-11', 8, 'i' FROM faltan OFFSET 1;
+     DO $$ BEGIN ASSERT apd.grupo_por_resolver(${GRUPO_EN_CURSO}) = 1; END $$;
+     ${COMO('sistema', 'tarea-diaria')}
+     SELECT set_config('apd.ahora_simulado', '2026-12-12 00:10:00-06', true);
+     SELECT apd.avanzar_grupos();
+     DO $$ BEGIN ASSERT (SELECT estado FROM apd.grupo WHERE id = ${GRUPO_EN_CURSO}) = 'en_curso'; END $$;
+     ${COMO('personal')}
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por)
+     SELECT id, '2026-12-11', 9, 'i' FROM faltan WHERE NOT EXISTS (SELECT 1 FROM apd.examen e WHERE e.inscripcion_id = faltan.id);
+     ${COMO('sistema', 'tarea-diaria')}
+     SELECT apd.avanzar_grupos();
+     DO $$ BEGIN ASSERT (SELECT estado FROM apd.grupo WHERE id = ${GRUPO_EN_CURSO}) = 'concluido'; END $$;`],
   ['Sólo se agregan solicitudes en espera de grupo', { codigo: 'solicitud_no_lista' }, null, `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES (${BORRADOR}, ${GRUPO_INTEGRACION});`],
   ['La asistencia se captura mientras el curso está en marcha', { codigo: 'grupo_no_en_curso' }, '2026-12-09 10:00', `
@@ -2762,7 +2822,7 @@ const casos = [
      UPDATE apd.grupo SET instructor = 'instructor.suplente' WHERE id = ${GRUPO_EN_CURSO};`],
   ['Capacitación: en los ficticios, la persona instructora de cada grupo la asignó Capacitación', 'ok', null, `DO $$ BEGIN
      ASSERT NOT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_instructor' AND usuario <> 'capacitacion.ficticia');
-     ASSERT (SELECT count(*) FROM apd.bitacora WHERE accion = 'cambio_instructor') >= 4; END $$;`, 'postgres'],
+     ASSERT (SELECT count(*) FROM apd.bitacora WHERE accion = 'cambio_instructor') >= 3; END $$;`, 'postgres'],
   // 3 · Máximo dos oportunidades para corregir (parámetro oportunidades_correccion)
   ['Oportunidades: el parámetro oportunidades_correccion es 2, se edita y su cambio queda en la bitácora', 'ok', null, `
      DO $$ BEGIN ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'oportunidades_correccion') = '2'; END $$;

@@ -735,6 +735,17 @@ error no tenía salida.
 | 2026-12-22 | **«Revisiones anteriores» deja de estorbar la tarea:** desde 1280 px es un enlace chico, cerrado y sin tarjeta, en la columna de la persona, debajo de «Última oportunidad»; de 1024 a 1279 px, un renglón arriba de la decisión; siempre cerrado (antes, tarjeta arriba de cada paso y abierta en una reenviada, C1-04). Lo que se pidió corregir ya se ve en cada documento («Se le pidió») | Liber Saltijeral (ficha del 22/12, opción A, recomendada) |
 | 2026-12-22 | **El aviso grande de la última oportunidad, en computadora, sólo en «Resultado»**, donde se decide; en los demás pasos basta la etiqueta «Última oportunidad» junto a la persona. En teléfono sigue desde el inicio | Liber Saltijeral (ficha del 22/12, opción A) |
 
+## Decisiones del 2026-12-22 (rediseño del módulo de grupos)
+
+| Fecha | Decisión | Quién |
+|---|---|---|
+| 2026-12-22 | **Un grupo sólo se arma con 5 personas o más** (el mínimo de su curso) y con su semana: ya no existen grupos vacíos, incompletos de origen ni sin semana. Si después hay bajas, el grupo queda «Por confirmar» y dice cuántas le faltan y hasta cuándo | Liber Saltijeral (ficha del 22/12, opción recomendada) |
+| 2026-12-22 | **Pantallas nuevas de «Grupos»**: 1) personas que esperan, por curso, con lo que se puede hacer en cada uno; 2) los grupos, cada uno una vez, con quién sigue. «Armar grupo» es una sola pantalla (semana y personas) y la ficha abre con «Lo que sigue». Sustituye el botón «Nuevo grupo» (14/12), «Grupos por completar» (17/12), el aviso «¿Seguro que quiere armar un grupo nuevo?» (21/12) y el paso a paso con el panel «Tu grupo» (24 y 25/10) | Liber Saltijeral (ficha del 22/12, opción recomendada) |
+| 2026-12-22 | **Los grupos empiezan y se cierran solos (P124):** «en curso» el primer día; «concluido» al completarse la asistencia y los exámenes, ya pasado el último día. Nadie lo marca | Liber Saltijeral (ficha del 22/12, opción recomendada) |
+
+Siguen vigentes: una sola entrada «Grupos» para todos los perfiles, un solo grupo combinado con lugares por curso, grupo propio
+sólo de instituciones de gobierno, 7 días de anticipación, máximo 2 grupos a la vez y 25 personas, y el cupo con su barra.
+
 ## Lineamientos
 
 La Ley Ambiental de la Ciudad de México (art. 111, párrafo segundo) ordena a la Secretaría emitir los lineamientos para

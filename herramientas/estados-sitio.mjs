@@ -41,15 +41,14 @@ export const ESTADOS = [
   ['aplicar-examen', 'aplicar.html', null],
   ['bandeja-revision', 'revision.html', null],
   ['agenda-citas', 'citas.html', null],
-  // «Grupos» paso a paso (decisión del 24/10/2026): cada paso, el curso de un día y un grupo que ya existe. Lo que eran
-  // «programar» y «programar-sin-curso» son el paso 2 y el paso 1: programar.html y espera.html se retiraron
-  // el 13/12/2026)
+  // «Grupos» (rediseño del 22/12/2026): el tablero de quien arma y el de Capacitación, «Armar grupo» en una pantalla, el curso
+  // que todavía no junta a las personas y agregar personas o cambiar la semana de un grupo
   ['grupos', 'grupos.html', null],
-  ['grupos-semana', 'grupos.html?curso=poda-nueva&paso=2', null],
-  ['grupos-renovacion', 'grupos.html?curso=poda-renovacion&paso=2', null],
-  ['grupos-paso-3', 'grupos.html?curso=poda-nueva&paso=3', null],
-  ['grupos-paso-4', 'grupos.html?curso=dictaminador-nueva&paso=4', null],
-  ['grupos-grupo-existente', 'grupos.html?grupo=APD-G-2026-004&paso=3', null],
+  ['grupos-capacitacion', 'grupos.html?perfil=capacitacion', null],
+  ['grupos-armar', 'grupos.html?curso=dictaminador-nueva', null],
+  ['grupos-no-alcanza', 'grupos.html?curso=poda-renovacion', null],
+  ['grupos-agregar-personas', 'grupos.html?grupo=APD-G-2026-004&paso=3', null],
+  ['grupos-cambiar-semana', 'grupos.html?grupo=APD-G-2026-004&paso=2', null],
   ['grupo-integracion', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_integracion').folio}`, null],
   ['grupo-en-curso', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`, null],
   ['asistencia', 'asistencia.html', null],
