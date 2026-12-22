@@ -885,6 +885,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-propio { margin-block-start: var(--e-1); font-size: var(--t-md); }
 .gr-propio a { display: inline-flex; align-items: center; min-height: var(--objetivo-min); }
 .gr-nota { margin-block: var(--e-3) 0; }
+.gr-tarjeta > .plegable { margin-block-start: var(--e-4); }
 .gr-aviso { margin-block-end: var(--e-5); }
 /* Las primeras semanas que se pueden, como botones: la elegida lleva palomita, borde y fondo */
 .gr-semanas { display: grid; gap: var(--e-3); margin-block: var(--e-3); }
@@ -897,8 +898,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-semana-plazo { font-size: var(--t-sm); color: var(--gris); }
 .gr-pie { display: grid; gap: var(--e-3); align-items: center; }
 .gr-pie > p { margin: 0; }
+.gr-pie .btn { grid-column: -2; justify-self: end; }
 /* En qué va el grupo: cinco pasos; el de ahora, en guinda y con «Ahora» en texto para el lector */
-.gr-pasos { display: grid; gap: var(--e-2); margin: 0 0 var(--e-5); padding: 0; list-style: none; }
+.gr-pasos { display: grid; gap: var(--e-2); margin: var(--e-4) 0 var(--e-5); padding: 0; list-style: none; }
 .gr-pasos > li { padding: var(--e-1) 0 var(--e-1) var(--e-3); border-inline-start: var(--b-4) solid var(--linea); font-size: var(--t-sm); color: var(--gris); }
 .gr-paso-nombre { display: block; font-size: var(--t-md); font-weight: var(--peso-medio); color: var(--gris); }
 .gr-pasos > li[data-estado="hecho"] { border-color: var(--ok); }
@@ -907,6 +909,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-pasos > li[data-estado="actual"] .gr-paso-nombre { font-weight: var(--peso-fuerte); color: var(--guinda); }
 .gr-sigue { margin-block-end: var(--e-5); border-inline-start: var(--b-4) solid var(--guinda); }
 .gr-sigue-accion { margin-block: var(--e-3) 0; }
+[data-cuerpo] > .cupo { margin-block-start: 0; }
 .gr-mas { margin-block-start: var(--e-5); }
 .gr-mas .acciones-grupo { margin-block-start: 0; }
 @media (min-width: 560px) {
@@ -1277,12 +1280,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   /* El tablero: los cursos en rejilla de 2 × 2 */
   /* Columna lateral fija a 16 px del borde (sección 8) */
 
-  /* Paso 1: los cuatro cursos en rejilla de 2 × 2 */
-  .arm-cursos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Paso 2: el calendario a lo ancho del paso; la semana elegida y su horario pasan al panel, y aquí quedan el primer día
-     (y el día, en el curso de un día) junto a la leyenda */
   .arm-semana-cuerpo { grid-template-columns: minmax(0, 1fr); gap: var(--e-4); }
-  /* Sin el campo del primer día, la caja sólo lleva el día del curso de un día: sin él, no se ve y la leyenda ocupa el ancho */
   .arm-leyenda { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-4); }
   /* La espera como tabla compacta con casilla (Persona · Organización · Espera · Folio) y filtro por organización.
      Propuesta al estándar E6 (tabla compacta con casilla). */

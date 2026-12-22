@@ -336,7 +336,7 @@
       }));
       const final = APD.diaFinal(cc).toLowerCase();
       $('[data-elegida-horario]').textContent = !inicio ? (primeras.length ? 'Elija una semana.' : 'No hay semanas libres en los próximos meses.')
-        : dur > 1 ? `Del ${fechaLarga(inicio)} al ${fechaLarga(finDe(inicio))}. El viernes, ${final}, en ${APD.lugarExamen(datos)}.`
+        : dur > 1 ? `${APD.semanaLarga(inicio, finDe(inicio), { mayuscula: true })}. El viernes, ${final}, en ${APD.lugarExamen(datos)}.`
           : `El ${fechaLarga(inicio)}, con el examen ese mismo día, en ${APD.lugarExamen(datos)}.`;
       fi.value = inicio ? V().dmaDeIso(inicio) : '';
       // El curso de un día: el día dentro de la semana elegida (de lunes a viernes; el que no se puede dice por qué)
@@ -777,9 +777,10 @@
 
     construyePersonas();
     // Elegir otra semana es abrir el calendario cuando ninguna de las primeras sirve
-    if (!primeras.length) $('[data-calendario]').open = true;
+    if (!primeras.length) $('[data-otra-semana]').open = true;
     $('[data-despues]').textContent = corto === 'personas' ? (confirmadoYa ? 'El grupo ya está confirmado: las personas que agregue ven en «Mis trámites» la fecha, la hora y el lugar.' : '')
       : `Después, Capacitación ${gExistente && gExistente.instructor ? 'lo confirma' : 'asigna a la persona instructora y lo confirma'}.`;
+    $('[data-despues]').hidden = !$('[data-despues]').textContent;
     pintaTodo();
     if (avisoSemana) diga(avisoSemana);
 
