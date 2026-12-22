@@ -914,7 +914,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-mas { margin-block-start: var(--e-5); }
 .gr-mas .acciones-grupo { margin-block-start: 0; }
 @media (min-width: 560px) {
-  .gr-fila .btn, .gr-pie .btn, .gr-sigue-accion .btn { width: auto; }
+  .gr-fila .btn, .gr-pie .btn, .gr-sigue-accion .btn { width: auto; text-align: center; }
   .gr-semanas { grid-template-columns: repeat(auto-fit, minmax(calc(var(--e-11) * 2.4), 1fr)); }
 }
 @media (min-width: 760px) {
