@@ -1768,7 +1768,7 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   comprueba(/Falta 1 persona · a más tardar el lunes 21 de diciembre/.test(await limpio(enEl('APD-G-2026-004'))) && /A más tardar el lunes 14 de diciembre/.test(await limpio(enEl('APD-G-2026-005')))
     && /Lo confirma Capacitación/.test(await limpio(enEl('APD-G-2026-005'))), t('el grupo por confirmar dice qué le falta, hasta cuándo se puede confirmar y quién lo confirma'));
   comprueba(await pg.isHidden('[data-le-toca]') && await pg.locator('[data-grupos] .btn').count() === 0, t('a quien arma los grupos no se le ofrece confirmar: eso es de Capacitación'));
-  comprueba(await pg.locator('[data-terminados]').getAttribute('open') === null && /\(1\)/.test(await limpio('[data-terminados-titulo]')), t('los grupos que ya terminaron van plegados, con cuántos son'));
+  comprueba(await pg.locator('[data-terminados]').getAttribute('open') === null && /\(3\)/.test(await limpio('[data-terminados-titulo]')), t('los grupos que ya terminaron van plegados, con cuántos son'));
   await sinDesborde(pg, t('tablero'));
   await captura(pg, `grupos-${sufijo}`);
 
@@ -2388,7 +2388,7 @@ async function caminosProgramar(navegador, ancho, alto, sufijo) {
   // Una semana de la dirección que ya no se puede: se dice y ninguna queda elegida
   await pg.goto(BASE + 'grupos.html?curso=dictaminador-nueva&semana=2026-12-14');
   await listoGrupos(pg);
-  comprueba(/no se puede/.test(await texto('[data-cal-estado]')) && (await pg.inputValue('#fecha_inicio')) === '' && await pg.locator('.gr-semana[aria-pressed="true"]').count() === 0, t('B5-02: una semana de la dirección que ya no se puede lo dice y no queda elegida'));
+  comprueba(/no se puede/.test(await texto('[data-cal-estado]')) && /Quedó elegida la primera que sí se puede/.test(await texto('[data-cal-estado]')) && (await pg.inputValue('#fecha_inicio')) === '21/12/2026', t('B5-02: una semana de la dirección que ya no se puede lo dice y queda elegida la primera que sí'));
 
   // El grupo propio de una institución de gobierno (?de=): con cinco de la misma, se ofrece en el tablero y sólo van ellas
   {
@@ -4051,8 +4051,8 @@ async function fechas(navegador) {
     t(`grupos: el primer día tiene máximo un año después de hoy (${unAnio})`));
   await pg.goto(BASE + 'grupos.html?curso=dictaminador-nueva&semana=2099-01-05');
   await listoGrupos(pg);
-  comprueba(await pg.inputValue('#fecha_inicio') === '' && await pg.locator('.gr-semana[data-fecha="2099-01-05"]').count() === 0 && /falta más de un año/.test(await pg.textContent('[data-cal-estado]'))
-    && !/2099/.test(await pg.textContent('[data-mes-nombre]')), t('grupos: ?semana=2099-01-05 no se acepta, dice por qué y pide elegir otra'));
+  comprueba(await pg.inputValue('#fecha_inicio') === '21/12/2026' && await pg.locator('.gr-semana[data-fecha="2099-01-05"]').count() === 0 && /falta más de un año/.test(await pg.textContent('[data-cal-estado]'))
+    && !/2099/.test(await pg.textContent('[data-mes-nombre]')), t('grupos: ?semana=2099-01-05 no se acepta, dice por qué y queda la primera que sí se puede'));
   comprueba(errores.length === 0, t(`grupos sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
   await c.close();
 
@@ -6455,7 +6455,7 @@ async function sistemaVisual(navegador) {
     && !datos.solicitud.some((s) => s.solicitante_id === p.id));
 
   // 1. Un principal por pantalla, en teléfono y en escritorio. La pantalla espera a lo que la página pinta.
-  const VIERNES_9 = { ...datos, fecha_corte: '2026-12-04' };
+  const VIERNES_9 = conCambio(enSuViernes);
   const PANTALLAS = [
     // «Grupos» (22/12/2026): en el tablero, el principal es armar el único grupo que ya se puede; en cada pantalla, guardar
     ['Grupos', 'grupos.html', '[data-cursos] li', null, 'Armar grupo'],
@@ -7840,10 +7840,12 @@ async function recorridoCuatroCursos(navegador, ancho, alto, cursos) {
           comprueba(txt.includes(nombre.replace(' · nueva', '')), t(`${curso}, paso ${n}: la pantalla nombra «${nombre}»`));
         }
         if (n === 8) {
-          const v = await pg.evaluate(() => [...document.querySelectorAll('input[name="curso"]')].filter((r) => !r.closest('label').hidden).map((r) => r.value));
-          comprueba(v.join() === curso, t(`${curso}, paso 8: «Grupos» sólo ofrece ese curso (${v.join(', ')})`));
+          await listoGrupos(pg);
+          const v = ((await pg.textContent('main')) || '').replace(/\s+/g, ' ');
+          comprueba(await pg.isHidden('[data-vista-tablero]') && v.includes(nombre.replace(' · nueva', '')), t(`${curso}, paso 8: «Grupos» entra al grupo de ese curso, sin los demás`));
+          // Con poca gente en espera, la prueba baja el mínimo de ese curso con un botón que lo dice
+          minimo = await pg.locator('.recorrido').textContent();
         }
-        if (n === 9) minimo = await pg.locator('.recorrido .recorrido-simulado').textContent().catch(() => null);
         if (!(await pg.isVisible('.recorrido-hecho'))) {
           const haz = pg.locator('.recorrido >> text=Hacerlo por mí');
           if (await haz.count()) await haz.click();
@@ -7862,8 +7864,8 @@ async function recorridoCuatroCursos(navegador, ancho, alto, cursos) {
         return { curso: `${gr.tipo_acreditacion}-${gr.modalidad}`, minimo: gr.cupo_minimo, n: d.inscripcion.filter((i) => i.grupo_id === gr.id).length, sol: `${s.tipo_acreditacion}-${s.modalidad}` };
       });
       comprueba(g.curso === curso && g.sol === curso, t(`${curso}: el grupo y la solicitud son de ese curso (${g.curso}, ${g.sol})`));
-      comprueba(g.minimo >= 5 ? !minimo || !/Bajar el mínimo/.test(minimo) : /Bajar el mínimo de este grupo/.test(minimo || ''),
-        t(`${curso}: el mínimo del grupo sólo se baja si faltaba gente, y se dice (mínimo ${g.minimo}, ${g.n} inscritas)`));
+      comprueba(g.minimo >= 5 ? !minimo || !/Bajar el mínimo/.test(minimo) : /Bajar el mínimo a \d/.test(minimo || ''),
+        t(`${curso}: el mínimo sólo se baja si faltaba gente, y se dice (mínimo ${g.minimo}, ${g.n} inscritas)`));
       comprueba(errores.length === 0, t(`${curso}: sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
     } finally {
       await c.close();
@@ -8616,13 +8618,18 @@ async function ajustes25(navegador) {
 
   // ── 1 · Grupo propio sólo de gobierno (paso 3 de «Grupos») ──
   {
-    const espera = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.factura_id && s.tipo_acreditacion === 'dictaminador' && s.modalidad === 'nueva');
+    // En los ficticios nadie de una empresa espera dictaminador nueva: la primera independiente pasa a ser de una
+    const conEmpresa = conCambio((d) => {
+      const s = d.solicitud.find((x) => x.estado === 'lista_para_curso' && x.factura_id && x.tipo_acreditacion === 'dictaminador' && x.modalidad === 'nueva' && !x.organizacion_id);
+      s.organizacion_id = d.organizacion.find((o) => o.tipo === 'privada').id;
+    });
+    const espera = conEmpresa.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.factura_id && s.tipo_acreditacion === 'dictaminador' && s.modalidad === 'nueva');
     const empresa = espera.filter((s) => org(s.organizacion_id).tipo === 'privada').map((s) => s.folio);
     const gobierno = espera.filter((s) => ['alcaldia', 'dependencia_cdmx', 'dependencia_federal'].includes(org(s.organizacion_id).tipo));
     const indep = espera.filter((s) => !s.organizacion_id).map((s) => s.folio);
-    comprueba(empresa.length >= 1 && gobierno.length >= 1 && indep.length >= 1, t(`ficticios: en la espera de dictaminador nueva hay gente de una empresa (${empresa.length}), de gobierno (${gobierno.length}) e independiente (${indep.length})`));
+    comprueba(empresa.length >= 1 && gobierno.length >= 1 && indep.length >= 1, t(`en la espera de dictaminador nueva hay gente de una empresa (${empresa.length}), de gobierno (${gobierno.length}) e independiente (${indep.length})`));
     for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
-      const { c, pg, errores } = await nuevo(ancho, alto);
+      const { c, pg, errores } = await nuevo(ancho, alto, () => conEmpresa);
       await pg.goto(BASE + 'grupos.html?curso=dictaminador-nueva');
       await listoGrupos(pg);
       await soloA(pg, [empresa[0]]);
@@ -8641,10 +8648,11 @@ async function ajustes25(navegador) {
     }
     // La simulación, como la base (grupo_propio_sin_gobierno): un «crear» de grupo propio de una empresa no se aplica
     const { c, pg } = await nuevo();
-    await sirve(c, conCambio((d) => { d.curso.find((x) => x.tipo_acreditacion === 'dictaminador' && x.modalidad === 'nueva').cupo_minimo = 1; }));
+    conEmpresa.curso.find((x) => x.tipo_acreditacion === 'dictaminador' && x.modalidad === 'nueva').cupo_minimo = 1;
+    await sirve(c, conEmpresa);
     await pg.goto(BASE + 'grupos.html');
     await listoGrupos(pg);
-    const empresaId = datos.solicitud.find((s) => s.folio === empresa[0]).organizacion_id;
+    const empresaId = conEmpresa.solicitud.find((s) => s.folio === empresa[0]).organizacion_id;
     const creado = await pg.evaluate(([oid, f]) => APD.cargar().then((d) => { const folio = APD_PERSONAL.siguienteFolioGrupo(d);
       return APD_PERSONAL.guardaGrupo({ tipo: 'crear', grupo_id: `prueba-grupo:${folio}:empresa`, folio, tipo_acreditacion: 'dictaminador', modalidad: 'nueva', integracion: 'especifico', organizacion_id: oid, folios: [f], fecha_inicio: '2027-01-11', hora_entrada: '09:00', por: 'revision.prueba' })
         .then(() => APD.cargar()).then((d2) => d2.grupo.some((g) => g.folio === folio)); }), [empresaId, empresa[0]]);
@@ -9173,7 +9181,7 @@ async function escritorioB(navegador) {
     // lista de avisos por teléfono; queda la entrada «Consulta de trámites»
     ['bandeja', 'revision.html', '[data-filas] tr', ['[data-indicadores]', '#t-bandeja', '#buscar', '.tabla-bandeja thead', '[data-filas] tr:first-child .btn'], 5.16],
     // «Grupos» (rediseño del 22/12/2026): el tablero y «Armar grupo»; antes, cuatro pasos de 4.57 a 5.85 pantallas cada uno
-    ['grupos · tablero', 'grupos.html', '[data-cursos] li', ['#t-espera', '[data-cursos] li:first-child .btn', '#t-lista-grupos'], 4.57],
+    ['grupos · tablero', 'grupos.html', '[data-cursos] li', ['#t-espera', '[data-cursos] li:first-child .btn', '[data-cursos] li:last-child'], 4.57],
     ['grupos · armar', 'grupos.html?curso=dictaminador-nueva', '#paso-personas:not([hidden]) .plan-persona', ['#t-semana', '.gr-semana[aria-pressed="true"]', '#t-personas'], 4.57]
   ];
   for (const [w, h] of [[1366, 768], [1440, 900], [1920, 1080]]) {

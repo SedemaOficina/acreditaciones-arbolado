@@ -1046,12 +1046,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   body:has([data-sesion-personal]) .entorno-pruebas { padding-block: var(--e-1); }
   body:has([data-sesion-personal]) .ubicacion-prueba-int { padding-block: var(--e-1); }
 
-  /* Composición con columna lateral (propuesta al estándar E1, .con-lateral): el contenido y, a su derecha, la columna
-     lateral, cuando se ve. «Grupos»: el paso y el panel «Tu grupo» (384 px); ficha del grupo: la ficha y «Persona
-     instructora y confirmación» (480 px). */
-  .con-lateral { --ancho-lateral: calc(var(--e-11) * 4); --hueco-lateral: var(--e-6); }
-  .con-lateral:has(> :where(.columna-lateral:not([hidden]))) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--ancho-lateral)); gap: 0 var(--hueco-lateral); align-items: start; }
-
   /* Pestañas desde 1024 px */
   .pestanas-escritorio > .pestanas-lista { display: flex; margin-block-end: var(--e-4); }
   .pestanas-escritorio [role="tabpanel"][hidden] { display: none; }
@@ -1368,13 +1362,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 
 /* ───── 7 · Ficha del grupo (DIAGNOSTICO 4.9) ───── */
 @media (min-width: 1024px) {
-  /* «Persona instructora y confirmación» en la columna lateral (.con-lateral, sección 1), de 480 px y no fija (mide más del
-     25 %): con ese ancho su botón queda a la vista sin bajar */
-  /* Con la cabecera compacta, a 1366 × 768 el botón principal de la columna terminaba justo en el borde de la ventana
-     (768,1 px): con el aire de los botones de la decisión de Revisar (sección 2) queda a la vista */
-  /* Cabeza con el cupo a la derecha */
-  .grupo-cabeza-cupo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--e-11) * 3)); gap: var(--e-3) var(--e-6); align-items: start; }
-  .grupo-cabeza-cupo > .cupo { margin-block: 0; }
   /* Los datos del curso en una rejilla de 2 columnas (3 desde 1280 px), cada rótulo sobre su valor. Propuesta al estándar
      E11. */
   .datos-rejilla > .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-5); margin-block-start: var(--e-4); }
@@ -1383,8 +1370,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .pestanas-ficha { margin-block: var(--e-seccion) 0; }
   .pestanas-ficha .pestanas-panel > .tabla-marco:first-child, .pestanas-ficha .solo-lector + .tabla-marco { margin-block-start: 0; }
 }
-/* Hasta tres columnas, según el ancho que de verdad tiene la tarjeta (con la columna lateral, en «Grupo» del perfil
-   capacitación, eran tres columnas de 200 px y el texto largo se apretaba; revisión de acomodos, 14/12/2026) */
+/* Hasta tres columnas, según el ancho que de verdad tiene la tarjeta (revisión de acomodos, 14/12/2026) */
 @media (min-width: 1280px) {
   .datos-rejilla > .datos { grid-template-columns: repeat(auto-fill, minmax(max(calc(var(--e-11) * 2.5), calc((100% - 2 * var(--e-5)) / 3)), 1fr)); }
 }
@@ -1397,9 +1383,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   /* Franja fija arriba (propuesta al estándar E2: .franja-fija con su alto, --alto-franja, para que el visor y el foco lo
      sepan): la franja de contexto de Revisar y de la cita de cotejo, y las tres celdas de la franja del pase de lista */
   .franja-fija { position: sticky; top: 0; z-index: var(--z-barra); }
-  /* Columna lateral fija (E1): nunca más alta que la ventana; lo que no cabe se desplaza dentro («Tu grupo»: las elegidas).
-     La columna de la persona de la cita de cotejo es la misma pieza desde 1280 px (sección 2). */
-  .columna-lateral-fija { position: sticky; top: var(--margen-fijo); max-block-size: calc(100dvh - 2 * var(--margen-fijo)); }
   /* Barra de acciones fija abajo (propuesta al estándar E7: hoy .acciones-fijas se vuelve estática desde 760 px). Queda
      debajo del botón «Menú de pruebas», que va encima del lugar que ella le reserva a la izquierda. */
   .barra-acciones-fija { position: sticky; bottom: 0; z-index: calc(var(--z-barra) - 1); box-shadow: var(--sombra-hoja); }

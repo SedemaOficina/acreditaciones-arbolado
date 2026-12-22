@@ -37,7 +37,6 @@
     return raiz;
   };
   // «lunes 14 de diciembre», sin el año: los plazos de estas pantallas son de los próximos meses
-  const diaMes = (d) => fechaLarga(d).replace(/ de \d{4}$/, '');
   const ACTIVOS = ['en_integracion', 'confirmado', 'en_curso'];
   // El calendario va de este mes a tres más (decisión del 24/10/2026)
   const MESES_ADELANTE = 3;
@@ -195,9 +194,11 @@
     let avisoSemana = '';
     if (fechaReal(semanaPedida)) {
       const r = razon(semanaPedida);
-      // Una semana guardada en la dirección que ya no se puede: se dice y se propone otra (auditoría 2026-10-19, B5-02)
-      if (r) avisoSemana = `El ${fechaLarga(semanaPedida)} no se puede: ${r.texto}. Elija otra semana.`;
-      else if (mesDe(semanaPedida) > mesMax) avisoSemana = `El ${fechaLarga(semanaPedida)} queda fuera del calendario (hasta ${APD.MESES[Number(mesMax.slice(5)) - 1]} de ${mesMax.slice(0, 4)}). Elija otra semana.`;
+      // Una semana guardada en la dirección que ya no se puede: se dice y, en un grupo nuevo, queda elegida la primera que sí
+      // (auditoría 2026-10-19, B5-02)
+      const otra = gExistente || !primeras.length ? 'Elija otra semana.' : 'Quedó elegida la primera que sí se puede.';
+      if (r) avisoSemana = `El ${fechaLarga(semanaPedida)} no se puede: ${r.texto}. ${otra}`;
+      else if (mesDe(semanaPedida) > mesMax) avisoSemana = `El ${fechaLarga(semanaPedida)} queda fuera del calendario (hasta ${APD.MESES[Number(mesMax.slice(5)) - 1]} de ${mesMax.slice(0, 4)}). ${otra}`;
       else inicio = semanaPedida;
     }
     // Un grupo que ya existe conserva su semana si todavía se puede; uno nuevo empieza con la primera semana que se puede
@@ -211,8 +212,9 @@
     const estadoCal = $('[data-cal-estado]');
     const diga = (texto) => FormKit.anuncia(texto, { visible: estadoCal });
     const fi = $('#fecha_inicio');
-    // Al agregar personas la semana no se pide (se cambia aparte)
-    if (corto === 'personas') $('[data-campo="fecha_inicio"]').removeAttribute('data-requerido');
+    // La semana que falta se pide junto a las semanas (impide), no como el campo que la guarda, que no se ve; al agregar
+    // personas no se pide
+    $('[data-campo="fecha_inicio"]').removeAttribute('data-requerido');
     $('[data-leyenda-no]').textContent = `No disponible: ya pasó, faltan menos de ${anticipacion} días o ya hay ${maxSimultaneos} grupos`;
     $('[data-campo="fecha_inicio"]').dataset.min = minimo;
     $('[data-campo="fecha_inicio"]').dataset.max = maximo;
@@ -325,6 +327,8 @@
       }
     }
     function pintaElegida() {
+      // Al agregar personas no se elige semana
+      if (corto === 'personas') return;
       // Las primeras que se pueden y, si se eligió otra en el calendario, también ésa
       const otra = inicio && !primeras.some((d) => P.lunesDe(d) === P.lunesDe(inicio)) ? [inicio] : [];
       $('[data-primeras]').replaceChildren(...[...primeras, ...otra].map((d) => {
@@ -332,7 +336,7 @@
         const dia = elegida ? inicio : d;
         return el('button', { type: 'button', class: 'gr-semana', 'data-lunes': P.lunesDe(d), 'data-fecha': d, 'aria-pressed': String(elegida) }, [
           el('span', { class: 'gr-semana-nombre' }, [APD.icono('palomita', 'icono icono-sm gr-semana-marca'), document.createTextNode(nombreDeLaSemana(P.lunesDe(d)))]),
-          el('span', { class: 'gr-semana-plazo', texto: ` Se confirma a más tardar el ${diaMes(APD.sumaDias(dia, -anticipacion))}` })]);
+          el('span', { class: 'gr-semana-plazo', texto: ` Se confirma a más tardar el ${fechaLarga(APD.sumaDias(dia, -anticipacion))}` })]);
       }));
       const final = APD.diaFinal(cc).toLowerCase();
       $('[data-elegida-horario]').textContent = !inicio ? (primeras.length ? 'Elija una semana.' : 'No hay semanas libres en los próximos meses.')
@@ -853,11 +857,11 @@
       const nombre = `${x.calculado} · ${g.folio}`;
       let plazo = '';
       let quien;
-      if (s.clave === 'semana') plazo = g.fecha_inicio ? (s.razon.clave === 'anticipacion' ? `Se podía confirmar hasta el ${diaMes(s.limite)}` : `Su semana ya no se puede: ${s.razon.texto}`) : 'No tiene semana';
-      else if (s.limite) plazo = `${s.faltan ? `${s.faltan === 1 ? 'Falta 1 persona' : `Faltan ${s.faltan} personas`} · a` : 'A'} más tardar el ${diaMes(s.limite)}`;
-      else if (g.estado === 'confirmado') plazo = x.recibe ? `Recibe personas hasta el ${diaMes(APD.sumaDias(g.fecha_inicio, -1))}` : 'Lleno';
+      if (s.clave === 'semana') plazo = g.fecha_inicio ? (s.razon.clave === 'anticipacion' ? `Se podía confirmar hasta el ${fechaLarga(s.limite)}` : `Su semana ya no se puede: ${s.razon.texto}`) : 'No tiene semana';
+      else if (s.limite) plazo = `${s.faltan ? `${s.faltan === 1 ? 'Falta 1 persona' : `Faltan ${s.faltan} personas`} · a` : 'A'} más tardar el ${fechaLarga(s.limite)}`;
+      else if (g.estado === 'confirmado') plazo = x.recibe ? `Recibe personas hasta el ${fechaLarga(APD.sumaDias(g.fecha_inicio, -1))}` : 'Lleno';
       else if (s.pendientes) plazo = `De ${plural(s.pendientes, 'persona', 'personas')}; con ellos se cierra solo`;
-      if (g.estado === 'confirmado') quien = `Empieza el ${diaMes(g.fecha_inicio)}`;
+      if (g.estado === 'confirmado') quien = `Empieza el ${fechaLarga(g.fecha_inicio)}`;
       else if (s.quien === 'instructor') quien = `${s.pendientes ? 'Los captura' : 'Lo lleva'} ${g.instructor ? P.nombreInstructor(g.instructor) : 'la persona instructora'}`;
       else if (s.clave === 'personas') quien = arma ? (P.esperaDeCurso(datos, g.tipo_acreditacion, g.modalidad).lista.some((z) => g.integracion !== 'especifico' || z.s.organizacion_id === g.organizacion_id) ? 'Agréguelas arriba, en su curso' : 'Nadie más espera por ahora') : 'Lo completa Atención de trámites';
       else quien = s.quien === 'arma' ? 'Lo hace Atención de trámites' : 'Lo confirma Capacitación';
