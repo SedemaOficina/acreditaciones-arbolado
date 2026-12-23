@@ -94,7 +94,8 @@ GRANT SELECT, INSERT ON apd.grupo TO apd_api;
 GRANT UPDATE (instructor, sede, fecha_inicio, hora_entrada, examen_hora, cupo_maximo, estado, motivo_cancelacion) ON apd.grupo TO apd_api;
 GRANT SELECT, INSERT ON apd.inscripcion TO apd_api;
 GRANT UPDATE (activa, motivo_baja) ON apd.inscripcion TO apd_api;
-GRANT SELECT, INSERT ON apd.asistencia TO apd_api;
+-- DELETE: deshacer el pase de lista del último día (22/12/2026); la regla está en apd.asistencia_baja
+GRANT SELECT, INSERT, DELETE ON apd.asistencia TO apd_api;
 GRANT UPDATE (asistio, capturada_por) ON apd.asistencia TO apd_api;
 GRANT SELECT, INSERT ON apd.examen TO apd_api;
 -- La calificación se corrige con motivo (P07; auditoría C8, D3): la regla está en apd.examen_correccion

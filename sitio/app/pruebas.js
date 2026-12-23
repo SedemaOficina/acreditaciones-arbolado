@@ -166,7 +166,7 @@
       ['credenciales.html', 'Credenciales por entregar'], ['reposiciones.html', 'Reposiciones por atender'], ['acreditaciones.html', 'Consulta de acreditaciones'],
       // Consulta general del trámite de una persona (sin registro asistido, decisión del 26/10/2026)
       ['ventanilla.html', 'Consulta de trámites']]],
-    ['Instructor(a)', [['asistencia.html', 'Asistencia'], ['aplicar.html', 'Aplicación de examen']]],
+    ['Instructor(a)', [['mis-grupos.html', 'Mis grupos']]],
     // Perfil «capacitación» (ajustes del equipo, 25/10/2026): asigna instructores y confirma los grupos
     ['Coordinador(a) de capacitación', [['grupos.html?perfil=capacitacion', 'Grupos (asignar instructor y confirmar)'], ['material-personal.html', 'Material de estudio (personal)']]],
     // Perfil «Facturación» (bloque 3 de facturación, 13/12/2026): carga la factura después de la cita
@@ -178,14 +178,14 @@
     ['Administración del sistema', [['configuracion.html', 'Configuración'], ['configuracion.html?perfil=capacitacion', 'Configuración (capacitación)']]],
     ['Salón de cómputo', [['examen.html', 'Examen en línea']]]
   ];
-  const NOMBRES = Object.assign({ 'perfil-personal.html': 'Mi perfil', 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo documental', 'corregir.html': 'Cargar el documento correcto', 'grupo.html': 'Un grupo', 'acreditacion.html': 'Una acreditación', 'factura.html': 'Cargar una factura', 'entregar.html': 'Entregar la credencial', 'atender-reposicion.html': 'Atender una reposición' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
-  const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'grupos-terminados.html', 'grupo.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html', 'factura.html', 'credenciales.html', 'reposiciones.html', 'atender-reposicion.html', 'acreditaciones.html', 'acreditacion.html', 'entregar.html'];
+  const NOMBRES = Object.assign({ 'perfil-personal.html': 'Mi perfil', 'asistencia.html': 'Asistencia de un grupo', 'aplicar.html': 'Aplicación de examen', 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo documental', 'corregir.html': 'Cargar el documento correcto', 'grupo.html': 'Un grupo', 'acreditacion.html': 'Una acreditación', 'factura.html': 'Cargar una factura', 'entregar.html': 'Entregar la credencial', 'atender-reposicion.html': 'Atender una reposición' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
+  const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'grupos-terminados.html', 'grupo.html', 'mis-grupos.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html', 'factura.html', 'credenciales.html', 'reposiciones.html', 'atender-reposicion.html', 'acreditaciones.html', 'acreditacion.html', 'entregar.html'];
   const LLENA = ['cuenta.html', 'solicitud.html', 'verificar.html'];           // «Llenar con datos ficticios»
   const ENVIO = ['cuenta.html', 'datos.html', 'entrar.html', 'solicitud.html']; // aceptan ?simular= (config-*.js)
   /* Mapa del trámite («Quién hace qué, fase por fase»): siempre a la mano para ubicarse (decisión 2026-10-17) */
   const MAPA = 'https://claude.ai/artifact/UzM6bcm2uZz6rKMwLTKrzc';
   const FASES = ['Cuenta y solicitud', 'Revisión en línea', 'Cotejo documental y pago', 'Bandeja y grupos', 'Curso y examen', 'Emisión y entrega', 'Vigencia y renovación'];
-  const FASE_PANTALLA = { 'index.html': 1, 'cuenta.html': 1, 'ventanilla.html': 1, 'entrar.html': 1, 'datos.html': 1, 'solicitud.html': 1, 'revision.html': 2, 'revisar.html': 2, 'citas.html': 3, 'cotejo.html': 3, 'corregir.html': 3, 'facturacion.html': 3, 'factura.html': 3, 'grupos.html': 4, 'grupos-terminados.html': 4, 'grupo.html': 4, 'capacitacion.html': 4, 'asistencia.html': 5, 'aplicar.html': 5, 'examen.html': 5, 'material.html': 5, 'material-personal.html': 5, 'verificar.html': 7,
+  const FASE_PANTALLA = { 'index.html': 1, 'cuenta.html': 1, 'ventanilla.html': 1, 'entrar.html': 1, 'datos.html': 1, 'solicitud.html': 1, 'revision.html': 2, 'revisar.html': 2, 'citas.html': 3, 'cotejo.html': 3, 'corregir.html': 3, 'facturacion.html': 3, 'factura.html': 3, 'grupos.html': 4, 'grupos-terminados.html': 4, 'grupo.html': 4, 'capacitacion.html': 4, 'mis-grupos.html': 5, 'asistencia.html': 5, 'aplicar.html': 5, 'examen.html': 5, 'material.html': 5, 'material-personal.html': 5, 'verificar.html': 7,
     'acreditaciones.html': 7, 'acreditacion.html': 7, 'reposicion.html': 7, 'entregar.html': 6, 'credenciales.html': 6, 'reposiciones.html': 7, 'atender-reposicion.html': 7 };
   const FASE_ESTADO = { borrador: 1, enviada: 2, con_observaciones: 2, rechazada: 2, cancelada: 1, concluida_sin_atender: 2, validada_en_linea: 3,
     lista_para_curso: 4, inscrita: 4, aprobada: 5, no_acreditada: 5, sin_derecho_examen: 5, acreditada: 6 };
@@ -264,7 +264,7 @@
     // Perfil «capacitación»: su inicio y la ficha de un grupo con ?perfil=capacitacion (ajustes del equipo, 25/10/2026)
     const capacitacion = pagina === 'capacitacion.html' || (pagina === 'material-personal.html' && ['', 'capacitacion'].includes(new URLSearchParams(location.search).get('perfil') || '')) || (['grupo.html', 'grupos.html', 'grupos-terminados.html'].includes(pagina) && new URLSearchParams(location.search).get('perfil') === 'capacitacion');
     const quien = capacitacion ? `${typeof APD_PERSONAL !== 'undefined' ? APD_PERSONAL.CAPACITACION.nombre : 'Patricia Ejemplo Capacitadora'} · personal, Instructores y Capacitación (${pagina === 'material-personal.html' ? 'sube y publica el material de estudio' : 'asigna a la persona instructora y confirma el grupo'})`
-      : ['aplicar.html', 'asistencia.html'].includes(pagina) ? `Laura Ejemplo Instructora · personal, instructor (${pagina === 'aplicar.html' ? 'aplica el examen' : 'captura la asistencia'})`
+      : ['mis-grupos.html', 'aplicar.html', 'asistencia.html'].includes(pagina) ? `Laura Ejemplo Instructora · personal, instructor (${pagina === 'aplicar.html' ? 'aplica el examen' : pagina === 'asistencia.html' ? 'captura la asistencia' : 'da el curso y aplica el examen'})`
       : pagina === 'examen.html' ? 'persona en el salón de cómputo (entra con su código, sin cuenta)'
       // Configuración (bloque 3): con el perfil de la dirección (administración si no se dice)
       : pagina === 'configuracion.html' && typeof APD_PERSONAL !== 'undefined'

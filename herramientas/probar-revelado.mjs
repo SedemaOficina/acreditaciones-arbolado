@@ -50,15 +50,15 @@ const grupoSinFecha = datos.grupo.find((g) => g.estado === 'en_integracion' && !
 
 for (const vista of Object.keys(VISTAS)) {
   /* Hallazgo 4 · Aplicación de examen: el examen, después del pase de lista */
-  let page = await abre(vista, 'aplicar.html');
-  ok(await visible(page, '[data-despues-lista]') === 0, `[${vista}] aplicar el examen: sin presentes no se ven los pasos del examen`);
+  let page = await abre(vista, 'aplicar.html?folio=APD-G-2026-003');
+  const abiertos = () => page.$$eval('[data-momentos] [data-ir]', (l) => l.map((b) => b.dataset.ir).join(','));
+  ok(await abiertos() === 'lista', `[${vista}] aplicar el examen: sin presentes sólo se abre «Pasar lista»`);
   ok(await visible(page, '[data-imprimir]') === 0, `[${vista}] aplicar el examen: sin presentes no se ve «Imprimir los códigos»`);
-  ok(await visible(page, '[data-col-avance]') === 0, `[${vista}] aplicar el examen: sin presentes no se ve la columna «Avance»`);
+  ok(await visible(page, '.examen-progreso, [data-cifras], [data-sigue]') === 0, `[${vista}] aplicar el examen: al pasar lista no se ven avances ni resultados`);
   await page.locator('[data-accion="presente"]').first().click();
   await page.waitForTimeout(300);
-  ok(await visible(page, '[data-despues-lista]') === 1 && await visible(page, '[data-imprimir]') === 1,
-    `[${vista}] aplicar el examen: con la primera persona presente aparecen los pasos del examen e «Imprimir los códigos»`);
-  ok(await visible(page, 'th[data-col-avance]') === 1, `[${vista}] aplicar el examen: con la primera persona presente aparece «Avance»`);
+  ok(await abiertos() === 'lista,examen' && await visible(page, '[data-imprimir]') === 1,
+    `[${vista}] aplicar el examen: con la primera persona presente se abre «Examen» y aparece «Imprimir los códigos»`);
   await cierra(page, vista, 'aplicar el examen');
 
   /* Hallazgo 3 · Solicitud: «Tu trabajo» y «Tus estudios», al elegir la acreditación */
@@ -130,8 +130,8 @@ for (const vista of Object.keys(VISTAS)) {
    de la paginación del estándar (módulo paginacion) en la primera o la última página: es del componente compartido, no
    se parcha en la copia (auditoría 2026-12-12, C3-01; se anota para el equipo del estándar). */
 const EXCEPCION = '.arm-dia-curso, .arm-semana, [data-mes], [data-flechas], .paginacion';
-const pasada = ['index.html', 'cuenta.html', 'entrar.html', 'verificar.html', 'examen.html', 'aplicar.html', 'revision.html', 'citas.html', 'grupos.html',
-  'asistencia.html', 'material.html', 'material-personal.html', 'acreditaciones.html', 'credenciales.html', 'reposiciones.html', 'grupos.html?perfil=capacitacion', 'grupos-terminados.html', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'perfil-personal.html', 'ayuda.html',
+const pasada = ['index.html', 'cuenta.html', 'entrar.html', 'verificar.html', 'examen.html', 'mis-grupos.html', 'aplicar.html?folio=APD-G-2026-003', 'revision.html', 'citas.html', 'grupos.html',
+  'asistencia.html?folio=APD-G-2026-003', 'material.html', 'material-personal.html', 'acreditaciones.html', 'credenciales.html', 'reposiciones.html', 'grupos.html?perfil=capacitacion', 'grupos-terminados.html', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'perfil-personal.html', 'ayuda.html',
   ...datos.grupo.filter((g) => g.estado !== 'cancelado').map((g) => `grupo.html?folio=${g.folio}&perfil=capacitacion`)];
 for (const ruta of pasada) {
   const page = await abre('telefono', ruta);

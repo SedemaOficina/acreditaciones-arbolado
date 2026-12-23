@@ -34,6 +34,7 @@
 <div class="marco-personal">
 <aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
 <main class="pagina pagina-amplia" id="contenido">
+  <p><a class="btn-atras" href="mis-grupos.html"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Mis grupos</a></p>
   <!-- Lo que se acaba de hacer: aviso con título e icono (APD.pintaAviso) -->
   <div data-hecho hidden></div>
 
@@ -80,12 +81,11 @@
     <p class="ayuda">Mientras el curso siga, puede corregir un día ya guardado.</p>
   </section>
 
-  <!-- Sin ?folio=: «Mis grupos de hoy» (propuesta D, 2026-10-18). Con un solo grupo hoy se entra directo; con varios, una
-       tarjeta por grupo con su nombre calculado y la acción del día; debajo, «Próximos» (P.pintaMisGrupos). -->
-  <section class="tarjeta" aria-labelledby="t-mis-grupos" data-sin-grupo hidden>
-    <h2 class="titulo-paso" id="t-mis-grupos">Mis grupos de hoy</h2>
-    <p data-sin-grupo-texto>No tiene grupos en curso. Cuando empiece el curso de un grupo suyo, aparecerá aquí.</p>
-    <div data-mis-grupos></div>
+  <!-- Con un folio que no se puede abrir: qué pasó; el grupo se elige en «Mis grupos» -->
+  <section class="tarjeta" aria-labelledby="t-sin-grupo" data-sin-grupo hidden>
+    <h2 class="titulo-paso" id="t-sin-grupo">Asistencia</h2>
+    <p data-sin-grupo-texto></p>
+    <div class="acciones acciones-izq"><a class="btn btn-primario" href="mis-grupos.html">Ir a «Mis grupos»</a></div>
   </section>
 </main>
 </div>

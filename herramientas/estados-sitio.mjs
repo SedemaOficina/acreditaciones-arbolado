@@ -38,7 +38,8 @@ export const ESTADOS = [
   ['entrar', 'entrar.html', null],
   ['verificar', 'verificar.html', null],
   ['examen-entrar', 'examen.html', null],
-  ['aplicar-examen', 'aplicar.html', null],
+  ['mis-grupos', 'mis-grupos.html', null],
+  ['aplicar-examen', 'aplicar.html?folio=APD-G-2026-003', null],
   ['bandeja-revision', 'revision.html', null],
   ['agenda-citas', 'citas.html', null],
   // «Grupos» (rediseño del 22/12/2026): el tablero de quien arma y el de Capacitación, «Armar grupo» en una pantalla, el curso
@@ -52,7 +53,6 @@ export const ESTADOS = [
   ['grupos-cambiar-semana', 'grupos.html?grupo=APD-G-2026-004&paso=2', null],
   ['grupo-integracion', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_integracion').folio}`, null],
   ['grupo-en-curso', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`, null],
-  ['asistencia', 'asistencia.html', null],
   // Un grupo cancelado (B1-02: su barra de cupo, marcada hidden, se veía) y la asistencia de un grupo en curso, también a
   // 360 px (B1-04: «Corregir otro día» de 40.8 px; B1-05: encimado de la fila) (auditoría 2026-10-20)
   ['grupo-cancelado', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'cancelado').folio}`, null],

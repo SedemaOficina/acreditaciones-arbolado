@@ -45,13 +45,19 @@ async function sinDesborde(p, que) {
 async function captura(p, nombre) { if (CAPTURAS) await p.screenshot({ path: join(CAPTURAS, `examen-${nombre}.png`), fullPage: true }); }
 const vista = (p) => p.evaluate(() => (document.querySelector('[data-vista]:not([hidden])') || {}).dataset?.vista);
 
+/* Los tres momentos de «Aplicación de examen» (22/12/2026): lista, examen, resultados */
+async function momento(ap, clave) {
+  await ap.click(`[data-momentos] [data-ir="${clave}"]`);
+  await ap.waitForSelector(`[data-momentos] [data-ir="${clave}"][data-estado="actual"]`);
+}
 /* Pasa lista en aplicar.html: marca presente a la n-ésima persona por pasar lista y devuelve su código */
 async function generar(ap, n) {
+  await momento(ap, 'lista');
   const boton = ap.locator('[data-accion="presente"]', { hasText: /^Presente$/ }).nth(n);
   const ins = await boton.getAttribute('data-ins');
   await boton.click();
-  await ap.waitForSelector(`tr[data-ins="${ins}"] .examen-codigo`);
-  return (await ap.textContent(`tr[data-ins="${ins}"] .examen-codigo`)).trim();
+  await ap.waitForSelector(`li[data-ins="${ins}"] .examen-codigo`);
+  return (await ap.textContent(`li[data-ins="${ins}"] .examen-codigo`)).trim();
 }
 /* Entra al examen con un código (escrito como lo escribiría una persona) y llega a la primera pregunta */
 async function entraYEmpieza(ex, codigo) {
@@ -77,22 +83,22 @@ async function enviar(ex) {
   const ap = await c.newPage();
   // El grupo en curso de diez personas: desde el 2026-10-18 hay otro en curso (el del caso «aprobó hoy»)
   await ap.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
-  await ap.waitForSelector('[data-filas] tr');
-  const filas = await ap.locator('[data-filas] tr').count();
+  await ap.waitForSelector('[data-filas] li');
+  const filas = await ap.locator('[data-filas] li').count();
   ok(filas === 10, `aplicar: 10 personas inscritas (hay ${filas})`);
   ok(await ap.locator('[data-filas] .estado', { hasText: 'Sin derecho a examen' }).count() === 1, 'aplicar: una persona sin derecho a examen');
-  ok(await ap.locator('tr', { hasText: 'Sin derecho a examen' }).locator('[data-accion]').count() === 0, 'aplicar: a quien no tiene derecho no se le pasa lista');
+  ok(await ap.locator('li.persona-examen', { hasText: 'Sin derecho a examen' }).locator('[data-accion]').count() === 0, 'aplicar: a quien no tiene derecho no se le pasa lista');
   await ap.waitForFunction(() => document.querySelectorAll('[data-filas] .examen-foto-lista img').length === 10);
   ok(true, 'aplicar: la lista muestra la fotografía de cada persona');
   // «No llegó» y después llega
-  const tarde = ap.locator('[data-filas] tr').filter({ has: ap.locator('[data-accion="ausente"]') }).last();
+  const tarde = ap.locator('[data-filas] li').filter({ has: ap.locator('[data-accion="ausente"]') }).last();
   const insTarde = await tarde.getAttribute('data-ins');
   await tarde.locator('[data-accion="ausente"]').click();
-  await ap.waitForSelector(`tr[data-ins="${insTarde}"] >> text=No llegó al examen`);
+  await ap.waitForSelector(`li[data-ins="${insTarde}"] >> text=No llegó al examen`);
   ok(true, 'pase de lista: «No llegó» queda registrado');
   ok(/1 no llegó/.test(await ap.textContent('[data-cuenta]')), 'resumen: cuenta a quien no llegó');
-  await ap.click(`tr[data-ins="${insTarde}"] >> text=Llegó: marcar presente`);
-  await ap.waitForSelector(`tr[data-ins="${insTarde}"] .examen-codigo`);
+  await ap.click(`li[data-ins="${insTarde}"] >> text=Llegó: marcar presente`);
+  await ap.waitForSelector(`li[data-ins="${insTarde}"] .examen-codigo`);
   ok(true, 'pase de lista: si llega después se marca presente y aparece su código');
   ok((await ap.textContent('[data-grupo]')).includes('PILARES'), 'aplicar: el lugar es el salón de cómputo del PILARES');
   ok(/^\d{1,2} personas inscritas, 9 con derecho/.test(await ap.textContent('[data-cuenta]')), 'aplicar: resumen del grupo');
@@ -156,12 +162,13 @@ async function enviar(ex) {
   await otra.click('#entrar [data-accion="enviar"]');
   await otra.waitForFunction(() => document.querySelector('[data-campo="codigo"]').textContent.includes('otra computadora'));
   ok(true, 'el mismo código no se abre en otra computadora mientras la primera sigue abierta');
+  await momento(ap, 'examen');
   await ap.waitForFunction(() => document.querySelector('[data-filas]').textContent.includes('se intentó abrir en otra computadora 1 vez'));
   ok(true, 'aplicar: ve el intento en otra computadora');
   await otra.close();
   // Quien aplica ve el avance al momento
-  await ap.waitForFunction((n) => document.querySelector('[data-filas]').textContent.includes(`Contestando · 1 de ${n}`), N);
-  ok(true, 'aplicar: ve «Contestando · 1 de N»');
+  await ap.waitForFunction((n) => document.querySelector('[data-filas]').textContent.includes(`1 de ${n} contestadas`), N);
+  ok(true, 'aplicar: ve «1 de N contestadas»');
   await ex.evaluate((cod) => APD_EXAMEN_API.pruebas.contestar(cod, 'bien'), c1);
   await ex.reload();
   await ex.waitForSelector('[data-vista="pregunta"]:not([hidden])');
@@ -169,8 +176,9 @@ async function enviar(ex) {
   ok((await ex.textContent('[data-calificacion]')) === '10.0', 'todas bien: calificación 10.0');
   ok((await ex.textContent('[data-resultado-titulo]')).includes('Aprobaste') && (await ex.getAttribute('[data-vista="resultado"]', 'data-tono')) === 'ok', 'todas bien: el título dice «Aprobaste», en verde');
   await captura(ex, 'resultado-aprobado-escritorio');
-  await ap.waitForFunction(() => document.querySelector('[data-filas]').textContent.includes('10.0 · aprobado'));
-  ok(true, 'aplicar: ve «10.0 · aprobado»');
+  await momento(ap, 'resultados');
+  await ap.waitForFunction(() => /10\.0\s*Aprobó/.test(document.querySelector('[data-filas]').textContent));
+  ok(true, 'aplicar: en «Resultados» ve «10.0 Aprobó»');
   // El código enviado ya no sirve para contestar: al entrar muestra el resultado
   await ex.click('[data-vista="resultado"] [data-salir]');
   await ex.fill('#codigo', c1);
@@ -221,7 +229,8 @@ async function enviar(ex) {
   // 4 · Quien aplica suspende el examen
   const c4 = await generar(ap, 0);
   await entraYEmpieza(ex, c4);
-  const fila4 = ap.locator('tr', { hasText: c4 });
+  await momento(ap, 'examen');
+  const fila4 = ap.locator('li.persona-examen', { hasText: c4 });
   await fila4.locator('[data-accion="suspender"]').click();
   await ap.click('#suspender [data-accion="enviar"]');
   ok(await ap.locator('#motivo[aria-invalid="true"]').count() === 1, 'suspender: el motivo es obligatorio');
@@ -254,11 +263,13 @@ async function enviar(ex) {
   await entraYEmpieza(ex, c5);
   await ex.locator('[data-opciones] input').nth(1).check();
   await ex.waitForFunction(() => document.querySelector('[data-guardado]').textContent === 'Respuesta guardada.');
-  const ins5 = await ap.locator('tr', { hasText: c5 }).getAttribute('data-ins');
-  await ap.locator('tr', { hasText: c5 }).locator('[data-accion="reponer"]').click();
+  await momento(ap, 'examen');
+  const ins5 = await ap.locator('li.persona-examen', { hasText: c5 }).getAttribute('data-ins');
+  await ap.locator('li.persona-examen', { hasText: c5 }).locator('[data-accion="reponer"]').click();
   await ap.click('.dialogo-confirma [data-r="si"]');
   await ap.waitForFunction((v) => !document.querySelector('[data-filas]').textContent.includes(v), c5);
-  const c5b = (await ap.locator(`tr[data-ins="${ins5}"] .examen-codigo`).textContent()).trim();
+  await momento(ap, 'lista'); // ahí se ve el código de cada persona presente
+  const c5b = (await ap.locator(`li[data-ins="${ins5}"] .examen-codigo`).textContent()).trim();
   ok(c5b !== c5, 'reponer: hay un código nuevo');
   await ex.waitForSelector('[data-vista="entrar"]:not([hidden])', { timeout: 6000 });
   ok((await ex.textContent('[data-aviso-entrar]')).includes('código nuevo'), 'reponer: la pantalla con el código anterior pide el nuevo');
@@ -286,8 +297,14 @@ async function enviar(ex) {
   await ap.click('.menu-pruebas >> text=Simular que todas contestan y envían');
   await ap.waitForFunction(() => /enviados? con respuestas/.test(document.querySelector('.menu-pruebas-estado').textContent));
   await ap.click('.menu-pruebas-cabeza .btn-enlace');
-  const todos = await ap.waitForSelector('[data-todos]:not([hidden])', { timeout: 8000 }).then(() => true, () => false);
-  ok(todos, `aplicar: aviso de que todas terminaron (${await ap.textContent('[data-cuenta]')})`);
+  const todos = await ap.waitForFunction(() => /Completos/.test(document.querySelector('[data-momentos] [data-ir="resultados"]').textContent), null, { timeout: 8000 }).then(() => true, () => false);
+  ok(todos, `aplicar: «Resultados» dice que están completos (${await ap.textContent('[data-cuenta]')})`);
+  await momento(ap, 'resultados');
+  const res = await ap.evaluate(() => ({ notas: [...document.querySelectorAll('[data-filas] .examen-nota-final')].map((x) => Number(x.textContent)), filas: document.querySelectorAll('[data-filas] li').length,
+    sigue: document.querySelector('[data-sigue-titulo]').textContent, aprobo: [...document.querySelectorAll('[data-filas] .estado')].filter((x) => x.textContent.trim() === 'Aprobó').length }));
+  ok(res.filas === 10 && res.notas.length >= 7 && res.notas.every((x, i) => !i || res.notas[i - 1] >= x), `resultados: las diez personas, de la calificación más alta a la más baja (${JSON.stringify(res)})`);
+  ok(res.aprobo > 0 && res.sigue.startsWith(res.aprobo === 1 ? '1 persona aprobó' : `${res.aprobo} personas aprobaron`), `resultados: dice cuántas aprobaron y a dónde enviarlas (${res.sigue})`);
+  await captura(ap, 'aplicar-resultados-escritorio');
   ok(c.errores.length === 0, `escritorio sin errores en la consola:\n  ${c.errores.join('\n  ')}`);
   await c.close();
 }
@@ -359,7 +376,7 @@ async function enviar(ex) {
   await captura(ex, 'resultado-telefono');
   const ap = await c.newPage();
   await ap.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
-  await ap.waitForSelector('.examen-codigo');
+  await ap.waitForSelector('[data-filas] li >> text=Ya terminó su examen');
   await sinDesborde(ap, 'aplicar teléfono');
   await captura(ap, 'aplicar-telefono');
   ok(c.errores.length === 0, `teléfono sin errores en la consola:\n  ${c.errores.join('\n  ')}`);
@@ -372,7 +389,7 @@ async function enviar(ex) {
   const p = await c.newPage();
   // C3 y B3: el examen en línea enviado llega a la solicitud (apd.examen, origen examen_web) y a «Mis trámites»
   await p.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
-  await p.waitForSelector('[data-filas] tr');
+  await p.waitForSelector('[data-filas] li');
   const cod = await generar(p, 0);
   const ex = await c.newPage();
   await ex.goto(`${BASE}examen.html`);
@@ -420,7 +437,7 @@ async function enviar(ex) {
     await r.fulfill({ body: JSON.stringify(j), contentType: 'application/json' });
   });
   await p.goto(`${BASE}aplicar.html?folio=APD-G-2026-006`);
-  await p.waitForSelector('[data-filas] tr');
+  await p.waitForSelector('[data-filas] li');
   const conCalif = await p.evaluate(async () => {
     const d = await APD.cargar();
     const g = d.grupo.find((x) => x.folio === 'APD-G-2026-006');
@@ -429,15 +446,16 @@ async function enviar(ex) {
     return { ins: f.inscripcion.id, rechaza, codigos: APD_EXAMEN_API.delGrupo(g.id).filter((x) => x.inscripcion_id === f.inscripcion.id).length };
   });
   ok(conCalif.rechaza && conCalif.codigos === 0, 'C 2.5: a quien ya tiene calificación no se le pasa lista ni se le genera código');
-  ok(await p.locator(`tr[data-ins="${conCalif.ins}"] [data-accion]`).count() === 0 && /calificación registrada/.test(await p.textContent(`tr[data-ins="${conCalif.ins}"]`)),
+  await momento(p, 'lista'); // con todas las calificaciones registradas, abre en «Resultados»
+  ok(await p.locator(`li[data-ins="${conCalif.ins}"] [data-accion]`).count() === 0 && /calificación registrada/.test(await p.textContent(`li[data-ins="${conCalif.ins}"]`)),
     'C 2.5: su fila dice que la calificación ya está registrada, sin «Presente» ni «No llegó»');
   await p.unroute('**/datos/ficticios.json*');
   // B4: un grupo que no está en curso o no existe no abre otro: se dice y se ofrecen los grupos en curso
   for (const [folio, texto] of [['APD-G-2026-001', 'no está en curso'], ['APD-G-2026-999', 'No hay un grupo']]) {
     await p.goto(`${BASE}aplicar.html?folio=${folio}`);
     await p.waitForSelector('[data-sin-grupo]:not([hidden])');
-    ok((await p.textContent('[data-sin-grupo]')).includes(texto) && await p.isHidden('[data-con-grupo]') && await p.locator('[data-mis-grupos] a').count() > 0,
-      `B4: aplicar.html?folio=${folio} avisa («${texto}») y ofrece los grupos en curso, sin abrir otro`);
+    ok((await p.textContent('[data-sin-grupo]')).includes(texto) && await p.isHidden('[data-con-grupo]') && await p.locator('[data-sin-grupo] a[href="mis-grupos.html"]').count() > 0,
+      `B4: aplicar.html?folio=${folio} avisa («${texto}») y lleva a «Mis grupos», sin abrir otro`);
   }
   ok(c.errores.length === 0, `datos del examen sin errores en la consola:\n  ${c.errores.join('\n  ')}`);
   await c.close();
@@ -448,7 +466,7 @@ async function enviar(ex) {
   const c = await contexto(1280, 'UTC');
   const p = await c.newPage();
   await p.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
-  await p.waitForSelector('[data-filas] tr');
+  await p.waitForSelector('[data-filas] li');
   const cod = await generar(p, 0);
   const ex = await c.newPage();
   await ex.goto(`${BASE}examen.html`);
@@ -490,7 +508,7 @@ const delServidor = (ap, codigo) => ap.evaluate((x) => { const v = APD_EXAMEN_AP
   const c = await contexto(1280);
   const ap = await c.newPage();
   await ap.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
-  await ap.waitForSelector('[data-filas] tr');
+  await ap.waitForSelector('[data-filas] li');
   const ex = await c.newPage();
   await ex.goto(`${BASE}examen.html`);
 
@@ -603,7 +621,7 @@ for (const ancho of [1280, 390]) {
   const c = await contexto(ancho);
   const ap = await c.newPage();
   await ap.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
-  await ap.waitForSelector('[data-filas] tr');
+  await ap.waitForSelector('[data-filas] li');
   const ex = await c.newPage();
   await ex.goto(`${BASE}examen.html`);
   const reg = (codigo) => ap.evaluate((x) => JSON.parse(localStorage.getItem(`apd.examen.c.${x}`)), codigo);
@@ -619,7 +637,7 @@ for (const ancho of [1280, 390]) {
     const [m, s] = document.querySelector('[data-reloj-texto]').textContent.split(':').map(Number);
     return Math.abs(m * 60 + s - APD_EXAMEN_API.estado(x).restante_ms / 1000) <= 3;
   }, codigo, { timeout: 15000 }).then(() => true, () => false);
-  const fila = (codigo) => ap.locator('[data-filas] tr', { hasText: codigo });
+  const fila = (codigo) => ap.locator('[data-filas] li', { hasText: codigo });
 
   if (ancho === 1280) {
     const P = await ap.evaluate(() => APD_EXAMEN_API.parametros());
@@ -656,9 +674,10 @@ for (const ancho of [1280, 390]) {
   await sinDesborde(ex, t('examen con el tiempo detenido'));
   await axeEn(ex, `${t('examen con el tiempo detenido')}`);
   await captura(ex, `reloj-detenido-${donde}`);
+  await momento(ap, 'examen');
   // Quien aplica ve «Sin conexión desde las HH:MM» y cuánto lleva detenido
   const hh = await ap.evaluate((x) => APD.hora(x), ultima);
-  ok(await ap.waitForFunction(([x, h]) => { const f = [...document.querySelectorAll('[data-filas] tr')].find((tr) => tr.textContent.includes(x));
+  ok(await ap.waitForFunction(([x, h]) => { const f = [...document.querySelectorAll('[data-filas] li')].find((tr) => tr.textContent.includes(x));
     return f && f.textContent.includes(`Sin conexión desde las ${h}`) && /Su tiempo está detenido desde hace 5 minutos/.test(f.textContent); }, [k, hh], { timeout: 8000 }).then(() => true, () => false),
   t(`quien aplica ve «Sin conexión desde las ${hh}» con el tiempo que lleva detenido`));
   ok(/contestando \(1 sin conexión\)/.test(await ap.textContent('[data-cuenta]')), t('el resumen del grupo cuenta a quien está sin conexión'));
@@ -680,7 +699,7 @@ for (const ancho of [1280, 390]) {
     t(`la pausa queda en la bitácora del examen con su inicio, fin y duración (${JSON.stringify(b1[0])})`));
   const r4 = await restante(k);
   ok(r4 <= r3 && r3 - r4 < 20000 && await coincide(k), t('al volver, el tiempo sigue desde donde se detuvo y la pantalla muestra el del servidor'));
-  ok(await ap.waitForFunction((x) => { const f = [...document.querySelectorAll('[data-filas] tr')].find((tr) => tr.textContent.includes(x));
+  ok(await ap.waitForFunction((x) => { const f = [...document.querySelectorAll('[data-filas] li')].find((tr) => tr.textContent.includes(x));
     return f && /Estuvo sin conexión 1 vez; tiempo detenido: 5 minutos/.test(f.textContent) && !f.textContent.includes('Sin conexión desde'); }, k, { timeout: 8000 }).then(() => true, () => false),
   t('quien aplica ve que estuvo sin conexión y cuánto tiempo se detuvo'));
 
@@ -697,7 +716,7 @@ for (const ancho of [1280, 390]) {
   const rC = await restante(k);
   ok(rA - rB >= 15 * 60000 && rA - rB < 15 * 60000 + 30000, t(`el tope se respeta: de 40 minutos sin conexión sólo se detienen 25 (con los 5 de antes, 30) y los otros 15 corren (${Math.round((rA - rB) / 1000)} s)`));
   ok(rB - rC >= 60000 && rB - rC < 62000, t('después del tope, el tiempo corre aunque siga sin conexión'));
-  ok(await ap.waitForFunction((x) => { const f = [...document.querySelectorAll('[data-filas] tr')].find((tr) => tr.textContent.includes(x));
+  ok(await ap.waitForFunction((x) => { const f = [...document.querySelectorAll('[data-filas] li')].find((tr) => tr.textContent.includes(x));
     return f && /Pasó el tope de 30 minutos de tiempo detenido: su tiempo volvió a correr\. Decida si espera o suspende el examen\./.test(f.textContent) && f.textContent.includes('Sin conexión desde'); }, k, { timeout: 8000 }).then(() => true, () => false),
   t('quien aplica ve que pasó el tope y que decide'));
   await axeEn(ap, t('aplicar con el tope pasado'));
@@ -746,6 +765,53 @@ for (const ancho of [1280, 390]) {
   await c.close();
 }
 
+// ── «Deshacer» en el pase de lista (22/12/2026): un toque equivocado se corrige mientras la persona no empiece ──
+for (const ancho of [1280, 390]) {
+  const donde = ancho < 600 ? 'teléfono' : 'escritorio';
+  const c = await contexto(ancho);
+  const ap = await c.newPage();
+  await ap.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
+  await ap.waitForSelector('[data-filas] li');
+  ok(await ap.locator('[data-momentos] [data-ir]').count() === 1, `${donde}: antes del primer código sólo se abre «Pasar lista»`);
+  const cod = await generar(ap, 0);
+  const ins = await ap.evaluate((x) => APD_EXAMEN_API.estado(x) && JSON.parse(localStorage.getItem(`apd.examen.c.${x}`)).inscripcion_id, cod);
+  const renglon = `li[data-ins="${ins}"]`;
+  await ap.click(`${renglon} [data-accion="deshacer"]`);
+  await ap.waitForSelector(`${renglon} [data-accion="presente"]`);
+  const base = await ap.evaluate(async (i) => { const d = await APD.cargar(); const t = d.inscripcion.find((x) => x.id === i);
+    const g = d.grupo.find((x) => x.id === t.grupo_id); const c0 = APD_EXAMEN_GRUPO.curso(d, g);
+    return { hoy: (d.asistencia || []).filter((a) => a.inscripcion_id === i && a.dia === c0.dias_duracion).length, lista: APD_EXAMEN_API.lista()[i] || null }; }, ins);
+  ok(!base.hoy && !base.lista, `${donde}: «Deshacer» deja a la persona por pasar lista, sin asistencia de ese día (${JSON.stringify(base)})`);
+  const ex = await c.newPage();
+  await ex.goto(`${BASE}examen.html`);
+  await ex.fill('#codigo', cod);
+  await ex.click('#entrar [data-accion="enviar"]');
+  ok(await ex.waitForFunction(() => document.querySelector('[data-campo="codigo"]').textContent.includes('ya no sirve'), null, { timeout: 5000 }).then(() => true, () => false),
+    `${donde}: el código deshecho ya no abre el examen`);
+  // «No llegó» también se deshace
+  await ap.click(`${renglon} [data-accion="ausente"]`);
+  await ap.waitForSelector(`${renglon} >> text=No llegó al examen`);
+  await ap.click(`${renglon} [data-accion="deshacer"]`);
+  await ap.waitForSelector(`${renglon} [data-accion="ausente"]`);
+  ok(true, `${donde}: «No llegó» se deshace`);
+  // Con el examen empezado ya no: se suspende
+  await ap.click(`${renglon} [data-accion="presente"]`);
+  await ap.waitForSelector(`${renglon} .examen-codigo`);
+  const cod2 = (await ap.textContent(`${renglon} .examen-codigo`)).trim();
+  ok(cod2 !== cod, `${donde}: al volver a marcarla presente recibe otro código`);
+  const espera2 = await generar(ap, 0);
+  await entraYEmpieza(ex, cod2);
+  await momento(ap, 'examen');
+  await ap.waitForSelector(`${renglon} [data-accion="suspender"]`);
+  const rechaza = await ap.evaluate((i) => Promise.resolve().then(() => APD_EXAMEN_API.deshacerLista(i, 'instructor.ficticio')).then(() => false, () => true), ins);
+  ok(rechaza && await ap.locator(`${renglon} [data-accion="deshacer"]`).count() === 0, `${donde}: con el examen empezado no se deshace; se suspende`);
+  ok(await ap.evaluate((x) => document.querySelector('[data-filas] li').textContent.includes(x) && document.querySelector('[data-filas] li').classList.contains('persona-examen-alerta'), espera2),
+    `${donde}: en «Examen», primero quien pide atención (con código y sin empezar)`);
+  await sinDesborde(ap, `aplicar ${donde} · examen`);
+  ok(c.errores.length === 0, `deshacer (${donde}): sin errores en la consola:\n  ${c.errores.join('\n  ')}`);
+  await c.close();
+}
+
 // ── Lectura en voz alta (ajustes del equipo, 25/10/2026), con speechSynthesis simulado ──
 /* Síntesis de voz simulada: guarda lo que se le pide leer (window.__habla) y cuántas veces se detiene (window.__detiene).
    voces = null: el navegador no tiene speechSynthesis */
@@ -769,7 +835,7 @@ for (const ancho of [390, 1280]) {
   await c.addInitScript(vozSimulada, [{ lang: 'en-US', name: 'Inglés' }, { lang: 'es-ES', name: 'España' }, { lang: 'es-MX', name: 'México' }]);
   const ap = await c.newPage();
   await ap.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
-  await ap.waitForSelector('[data-filas] tr');
+  await ap.waitForSelector('[data-filas] li');
   const cod = await generar(ap, 0);
   const ex = await c.newPage();
   await ex.goto(`${BASE}examen.html`);
@@ -826,7 +892,7 @@ for (const [voces, que] of [[[{ lang: 'en-US', name: 'Inglés' }], 'sin voz en e
   await c.addInitScript(vozSimulada, voces);
   const ap = await c.newPage();
   await ap.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
-  await ap.waitForSelector('[data-filas] tr');
+  await ap.waitForSelector('[data-filas] li');
   const cod = await generar(ap, 0);
   const ex = await c.newPage();
   await ex.goto(`${BASE}examen.html`);
@@ -836,8 +902,9 @@ for (const [voces, que] of [[[{ lang: 'en-US', name: 'Inglés' }], 'sin voz en e
     await ex.click('[data-vista="pregunta"] [data-leer="pregunta"]');
     ok(await ex.evaluate(() => window.__habla.length > 0 && window.__habla.every((x) => x.lang === 'es-ES')), 'sin es-MX, lee con otra voz en español (es-ES)');
   } else {
-    await ap.waitForFunction((x) => (document.querySelector(`[data-filas] tr:has(.examen-codigo)`) || {}).textContent && [...document.querySelectorAll('[data-filas] tr')].some((tr) => tr.textContent.includes(x) && tr.textContent.includes('Esta computadora no puede leer en voz alta')), cod, { timeout: 10000 }).catch(() => {});
-    const fila = await ap.locator('[data-filas] tr', { hasText: cod }).textContent();
+    await momento(ap, 'examen');
+    await ap.waitForFunction((x) => (document.querySelector('[data-filas]') || {}).textContent && [...document.querySelectorAll('[data-filas] li')].some((tr) => tr.textContent.includes(x) && tr.textContent.includes('Esta computadora no puede leer en voz alta')), cod, { timeout: 10000 }).catch(() => {});
+    const fila = await ap.locator('[data-filas] li', { hasText: cod }).textContent();
     ok(await ex.locator('[data-voz]:not([hidden]), [data-leer-opcion]').count() === 0, `${que}: no aparecen los botones de lectura`);
     ok(fila.includes('Esta computadora no puede leer en voz alta'), `${que}: quien aplica ve «Esta computadora no puede leer en voz alta» en la fila de la persona`);
     if (que === 'sin voz en español') await captura(ap, 'aplicar-sin-voz-escritorio');
@@ -861,11 +928,13 @@ if (process.env.AXE) {
     ok(r.length === 0, `axe ${que}:\n  ${r.join('\n  ')}`);
   };
   await p.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
-  await p.waitForSelector('[data-filas] tr');
+  await p.waitForSelector('[data-filas] li');
   await p.locator('[data-accion="presente"]').first().click();
   await p.waitForSelector('.examen-codigo');
   const cod = (await p.textContent('.examen-codigo')).trim();
   await revisa('aplicar');
+  await momento(p, 'examen');
+  await revisa('aplicar · examen');
   await p.goto(`${BASE}examen.html`);
   await revisa('examen · entrar');
   await entraYEmpieza(p, cod);

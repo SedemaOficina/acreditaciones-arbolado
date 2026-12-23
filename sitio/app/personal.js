@@ -494,7 +494,7 @@
   }
 
   /* ----- Planear los cursos (propuestas A, B y D aprobadas por Liber el 2026-10-18) -----
-     Lo que comparten «Grupos» (planeador por curso), «Programar un curso» y «Mis grupos de hoy». */
+     Lo que comparten «Grupos» (planeador por curso), «Programar un curso» y «Mis grupos». */
   /* Lunes de la semana de una fecha (las semanas van de lunes a domingo) */
   function lunesDe(iso) {
     const d = new Date(`${String(iso).slice(0, 10)}T12:00:00-06:00`);
@@ -646,51 +646,27 @@
     const final = APD.diaFinal(c) === 'Examen' ? 'examen hoy' : `${APD.diaFinal(c).toLowerCase()} hoy`;
     return { n, de: c.dias_duracion, examen: n === c.dias_duracion, texto: n === c.dias_duracion ? (c.dias_duracion > 1 ? `Día ${n} de ${n} · ${final}` : 'Curso y examen hoy') : `Día ${n} de ${c.dias_duracion}` };
   }
-  /* «Mis grupos de hoy» del instructor: sus grupos en curso con clase o examen hoy; y los próximos (confirmados o por
-     confirmar con fecha) */
-  function gruposDeHoy(datos, usuario) {
-    return datos.grupo.filter((g) => g.instructor === usuario && diaDelCurso(datos, g))
-      .sort((a, b) => String(a.fecha_inicio).localeCompare(String(b.fecha_inicio)) || String(a.folio).localeCompare(String(b.folio)));
-  }
-  function proximosDe(datos, usuario) {
+  /* Los grupos de una persona instructora, por lo que les toca («Mis grupos», decisión de Liber del 22/12/2026):
+       hoy         con clase o examen hoy; faltan: los días anteriores sin capturar
+       pendientes  ya pasó su último día y falta capturar asistencia (faltan) o el resultado de alguien (sinResultado); antes
+                   salían de la lista al día siguiente del examen y la persona instructora ya no los encontraba
+       proximos    por confirmar o confirmados, con semana
+       terminados  concluidos, del más reciente al más antiguo */
+  function misGrupos(datos, usuario) {
     const hoy = APD.hoy(datos);
-    return datos.grupo.filter((g) => g.instructor === usuario && ['confirmado', 'en_integracion'].includes(g.estado) && g.fecha_inicio && g.fecha_inicio > hoy)
-      .sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio));
-  }
-  /* Pinta «Mis grupos de hoy» y «Próximos» (asistencia.html y aplicar.html sin ?folio=): una tarjeta por grupo con su
-     nombre calculado, folio, lugar, hora, personas y la acción del día: «Pasar asistencia» un día de curso, «Pasar lista y
-     aplicar» el día del examen. */
-  function pintaMisGrupos(contenedor, datos, usuario) {
-    /* Un solo botón principal por pantalla (auditoría 2026-10-20, C6-02; decisión 2 de Liber): el del grupo con examen hoy
-       (el primero, si hay varios) o, si ninguno tiene examen, el del primer grupo; los demás, secundarios */
-    let principal = -1;
-    const tarjeta = (g, i) => {
+    const mios = datos.grupo.filter((g) => g.instructor === usuario && g.fecha_inicio).map((g) => {
       const x = grupo(datos, g);
-      const d = diaDelCurso(datos, g);
-      const idN = `mio-${i}`;
-      const lugar = d.examen ? APD.lugarExamen(datos) : APD.lugarCurso(datos);
-      const href = d.examen ? `aplicar.html?folio=${encodeURIComponent(g.folio)}` : `asistencia.html?folio=${encodeURIComponent(g.folio)}`;
-      return el('li', { class: 'hoy-grupo' }, [
-        el('div', { class: 'hoy-grupo-cabeza' }, [
-          el('h3', { class: 'hoy-grupo-nombre', id: idN }, [APD.grupoTitulo(g, datos)]),
-          estado(d.examen ? (APD.diaFinal(x.c) === 'Examen' ? 'Examen hoy' : `${APD.diaFinal(x.c)} hoy`) : d.texto, d.examen ? 'pend' : 'marcha')
-        ]),
-        APD.lineaDatos([lugar, APD.hhmm(g.hora_entrada), APD.plural(x.n, 'persona', 'personas')]),
-        el('a', { class: `btn ${i === principal ? 'btn-primario' : 'btn-secundario'} hoy-grupo-accion`, href, 'aria-describedby': idN }, [
-          document.createTextNode(d.examen ? 'Pasar lista y aplicar' : 'Pasar asistencia'), APD.icono('flecha-der')])
-      ]);
+      const capturado = (dia) => x.inscritas.every((i) => datos.asistencia.some((a) => a.inscripcion_id === i.id && a.dia === dia));
+      const faltan = [];
+      if (g.estado === 'en_curso' && x.n) for (let n = 1; n < x.c.dias_duracion && APD.sumaDias(g.fecha_inicio, n - 1) < hoy; n++) if (!capturado(n)) faltan.push(n);
+      return { ...x, dia: diaDelCurso(datos, g), faltan, sinResultado: g.estado === 'en_curso' && x.ultimo < hoy ? APD.porResolver(datos, g).length : 0 };
+    }).sort((a, b) => a.g.fecha_inicio.localeCompare(b.g.fecha_inicio) || a.g.folio.localeCompare(b.g.folio));
+    return {
+      hoy: mios.filter((x) => x.dia),
+      pendientes: mios.filter((x) => x.g.estado === 'en_curso' && x.ultimo < hoy && (x.faltan.length || x.sinResultado)),
+      proximos: mios.filter((x) => ['confirmado', 'en_integracion'].includes(x.g.estado) && x.g.fecha_inicio > hoy),
+      terminados: mios.filter((x) => x.g.estado === 'concluido').reverse()
     };
-    const hoyL = gruposDeHoy(datos, usuario);
-    principal = Math.max(0, hoyL.findIndex((g) => diaDelCurso(datos, g).examen));
-    const prox = proximosDe(datos, usuario);
-    const partes = [];
-    partes.push(hoyL.length ? el('ul', { class: 'hoy-grupos' }, hoyL.map(tarjeta)) : el('p', { texto: 'Hoy no tiene grupos con clase ni examen.' }));
-    partes.push(el('h3', { class: 'titulo-bloque', texto: 'Próximos' }));
-    partes.push(prox.length ? el('ul', { class: 'hoy-proximos' }, prox.map((g) => el('li', {}, [APD.grupoTitulo(g, datos),
-      el('span', { class: 'hoy-proximo-estado', texto: g.estado === 'confirmado' ? `Confirmado · entrada ${APD.hhmm(g.hora_entrada)}` : 'Por confirmar' })])))
-      : el('p', { class: 'texto-gris', texto: 'No tiene otros grupos programados.' }));
-    contenedor.replaceChildren(...partes);
-    return hoyL;
   }
 
   /* Menú del personal por perfil (pintaSesion). El perfil «instructor» sólo ve sus grupos (asistencia y examen); el de
@@ -703,11 +679,11 @@
      lista en la página, sin cubrir nada. Un perfil con una sola sección (facturación) no lleva columna. */
   // El perfil con que entra cada pantalla del personal cuando no se dice (perfilDePrueba de cada una); las demás, revisión y cotejo
   const PERFIL_DE_PANTALLA = { 'capacitacion.html': 'capacitacion', 'material-personal.html': 'capacitacion', 'configuracion.html': 'administracion', 'catalogos.html': 'administracion',
-    'asistencia.html': 'instructor', 'aplicar.html': 'instructor', 'facturacion.html': 'facturacion' };
+    'mis-grupos.html': 'instructor', 'asistencia.html': 'instructor', 'aplicar.html': 'instructor', 'facturacion.html': 'facturacion' };
   // Categorías del menú, en el orden del trámite; cada sección por su clave (la «actual» de cada pantalla)
   const CATEGORIAS_MENU = [
     ['Trámites', ['revision', 'citas', 'ventanilla']],
-    ['Capacitación', ['grupos', 'terminados', 'capacitacion', 'material', 'asistencia', 'aplicar']],
+    ['Capacitación', ['mis-grupos', 'grupos', 'terminados', 'capacitacion', 'material']],
     // Tres entradas (decisión de Liber del 22/12/2026): lo que hay que atender, con su globito, y la consulta del padrón
     ['Acreditaciones', ['credenciales', 'reposiciones', 'acreditaciones']],
     ['Facturación', ['facturacion']],
@@ -729,8 +705,7 @@
     },
     terminados: 'Consulte los grupos que ya concluyeron o se cancelaron, con sus personas y su resultado.',
     material: 'Suba, reemplace, publique u oculte los documentos del material de estudio que se ven en la página pública.',
-    asistencia: 'Capture la asistencia de sus grupos, día por día.',
-    aplicar: 'El último día, pase lista en el salón de cómputo y entregue a cada persona presente su código del examen.',
+    'mis-grupos': 'Pase asistencia a sus grupos, aplique el examen el último día y complete lo que les falte; aquí están también los próximos y los terminados.',
     credenciales: 'Emita y entregue la credencial a quienes aprobaron el examen.',
     reposiciones: 'Revise las actas de pérdida o robo y entregue las credenciales repuestas.',
     acreditaciones: {
@@ -760,8 +735,7 @@
     terminados: '<path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"/>',
     capacitacion: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
     material: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2"/><path d="M9 7h6"/>',
-    asistencia: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
-    aplicar: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+    'mis-grupos': '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
     credenciales: '<rect x="2" y="4" width="20" height="13" rx="2"/><circle cx="8" cy="9.5" r="1.8"/><path d="M5 14a3 3 0 0 1 6 0M14 9h5"/><path d="m13 20 2 2 5-5"/>',
     reposiciones: '<path d="M4 11a8 8 0 0 1 14-4l2 2"/><path d="M20 4v5h-5"/><path d="M20 13a8 8 0 0 1-14 4l-2-2"/><path d="M4 20v-5h5"/>',
     acreditaciones: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16a3 3 0 0 1 6 0M14 10h5M14 14h3"/>',
@@ -877,7 +851,8 @@
       reposiciones: [reposicionesPorAtender(datos).filter((x) => x.r.estado !== 'con_observaciones').length, 'por atender', false],
       // «Grupos», uno solo para todos (16/12/2026): sólo lo que ese perfil puede hacer hoy ahí (22/12/2026). Antes Capacitación
       // contaba también los grupos incompletos, y Atención de trámites, a personas con las que no había nada que hacer
-      grupos: [porHacerEnGrupos(datos, perfil), 'por hacer', false]
+      grupos: [porHacerEnGrupos(datos, perfil), 'por hacer', false],
+      'mis-grupos': [perfil === 'instructor' ? misGrupos(datos, INSTRUCTORA.usuario).pendientes.length : 0, 'por completar', false]
     };
   }
   function pintaPendientesMenu(contenedor, perfil) {
@@ -944,8 +919,9 @@
     // «Grupos terminados»: debajo de «Grupos» para todos los que ven «Grupos» (decisión de Liber del 22/12/2026)
     const terminados = seccion('grupos-terminados.html', 'terminados', 'Grupos terminados');
     const secciones = perfil === 'instructor'
-      // Instructor(a): sólo sus grupos; sin «Acreditaciones» (decisión de Liber del 15/12/2026)
-      ? [seccion('asistencia.html', 'asistencia', 'Asistencia'), seccion('aplicar.html', 'aplicar', 'Aplicación de examen')]
+      // Instructor(a): sólo sus grupos; sin «Acreditaciones» (decisión de Liber del 15/12/2026). Una sola entrada: la asistencia
+      // y el examen se abren desde el grupo (decisión de Liber del 22/12/2026)
+      ? [seccion('mis-grupos.html', 'mis-grupos', 'Mis grupos')]
       // Directivo (P201, 26/10/2026): «Acreditaciones», que es su inicio, y, para consultar (respuesta de Liber del
       // 26/10/2026), «Consulta de trámites» y «Grupos», sólo de lectura. Una sola entrada «Grupos» para todos los perfiles
       // (decisión de Liber del 16/12/2026): antes el directivo y Capacitación entraban a «Grupos por confirmar»
@@ -1249,7 +1225,7 @@
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita, motivoHoraLlena,
     credencialesPorEntregar, reposicionesPorAtender, datosReposicion, eventosDeAcreditacion, columnaDeTrabajo,
-    iconoMenu, insigniaTipo, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
+    iconoMenu, insigniaTipo, diaDelCurso, misGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, limiteConfirmar, siguePara, esperaDeCurso, armaGrupos, leTocaGrupo, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral, franjaEnColumna };
 }(window));

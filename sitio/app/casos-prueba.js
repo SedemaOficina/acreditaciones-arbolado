@@ -169,8 +169,8 @@
         ['personal-configuracion', 'Cambiar horarios, lugares y plazos', 'Perfil «Administración»: el valor nuevo con su motivo; los plazos de los lineamientos, con el acuerdo de la Gaceta. Días inhábiles.', null, 'configuracion.html']
       ]],
       ['Instructor(a)', [
-        ['personal-asistencia', 'Capturar la asistencia', 'La asistencia de cada día del curso.', null, 'asistencia.html'],
-        ['personal-examen', 'Aplicación de examen', 'Pasar lista el último día (cuenta como asistencia) y seguir el examen.', null, 'aplicar.html'],
+        ['personal-asistencia', 'Capturar la asistencia', 'La asistencia de cada día del curso.', null, 'mis-grupos.html'],
+        ['personal-examen', 'Aplicación de examen', 'Pasar lista el último día (cuenta como asistencia), seguir el examen y ver los resultados.', null, 'aplicar.html?folio=APD-G-2026-003'],
         // Sesión de trabajo del 23/10/2026: cancelación por instructores y directivos (P120)
         ['personal-cancelar-instructor', 'Cancelar una acreditación (instructor)', 'Cancelar una acreditación vigente, con motivo y fundamento.', null, 'acreditaciones.html?perfil=instructor']
       ]],
