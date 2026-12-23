@@ -22,7 +22,3 @@
 .mq-sec{margin:var(--e-5) 0 var(--e-2)}
 .mq-g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 220px;gap:var(--e-4);align-items:center;padding:var(--e-3) 0;border-bottom:1px solid var(--linea)}.mq-g .btn{width:100%}
 @media(max-width:700px){.mq-fila{grid-template-columns:48px minmax(0,1fr)}.mq-fila>:nth-child(n+3){grid-column:1/-1}.mq-acc{justify-content:stretch}.mq-acc .btn{flex:1}.mq-g{grid-template-columns:1fr}.mq-tab{font-size:.8rem}.mq-pie .btn{width:100%}}
-/* Examen de la persona: cabecera en un renglón mientras contesta */
-.mq-examen .cabecera-int{display:flex;align-items:center;justify-content:space-between;gap:var(--e-4);padding-block:var(--e-2)}
-.mq-examen .cabecera-titulo{border:0;padding:0;margin:0}.mq-examen .titulo-pagina{font-size:1.1rem;margin:0}.mq-examen .cabecera-logo{height:36px;width:auto}
-.mq-examen .pagina{padding-block-start:var(--e-4)}
