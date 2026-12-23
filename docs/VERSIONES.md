@@ -4,7 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
-| 0.156 | 22/12/26, 10:49 p.m. | Merge pull request #126 from SedemaOficina/salidas-atorones |
+| 0.156 | 22/12/26, 10:49 p.m. | Une #126: salidas para los atorones del trámite (bloque 205) |
 | 0.155 | 22/12/26, 8:56 p.m. | Une #125: «Mis grupos» y «Aplicación de examen» en tres momentos (bloque 204) |
 | 0.154 | 22/12/26, 6:57 p.m. | Une #121: ficha del grupo y «Agregar personas», más claras (bloque 200) |
 | 0.153 | 22/12/26, 6:24 p.m. | Une #123: «Mis trámites» en el orden en que se usa (bloque 202) |
