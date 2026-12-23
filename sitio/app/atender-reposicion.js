@@ -28,7 +28,9 @@
       acta_aceptada: [`Tu reposición sigue: paga y recoge tu credencial · ${a.numero}`, ['La Secretaría aceptó tu acta.',
         `Paga la cuota de reposición${r.pago_monto != null ? `: ${APD.moneda(r.pago_monto)}` : ''} y recoge tu credencial en la oficina del ${APD.sede(datos).nombre}.`, ...APD_CORREO.dondePagar(datos)]],
       repuesta: [`Tu credencial ${a.numero} fue repuesta`, [`Recibiste tu credencial repuesta: conserva el número ${a.numero} y la vigencia hasta el ${APD.fechaLarga(a.vence_en)}.`,
-        r.motivo === 'deterioro' ? 'Entregaste la credencial deteriorada: ya no tiene validez.' : 'La credencial anterior ya no tiene validez.']]
+        r.motivo === 'deterioro' ? 'Entregaste la credencial deteriorada: ya no tiene validez.' : 'La credencial anterior ya no tiene validez.']],
+      cancelada: [`Se canceló la reposición de tu credencial · ${a.numero}`, ['La Secretaría canceló la reposición de tu credencial.', `Motivo: ${APD.paraTi(r.observacion || '')}`,
+        'Tu acreditación sigue vigente. Si todavía necesitas otra credencial, pídela de nuevo en «Mis trámites».']]
     }[hecho];
     APD_CORREO.muestra($('[data-hecho]'), { clave: 'A9', para: 'personal', a: APD_CORREO.de(p), asunto: A9[0], lineas: [`Acreditación de ${tipo} ${a.numero}.`, ...A9[1]] });
   }
@@ -38,6 +40,7 @@
     const textos = {
       acta_aceptada: ['Acta aceptada', 'La persona ve en «Mis trámites» cuánto pagar y dónde recoger su credencial.'],
       con_observaciones: ['Observaciones del acta registradas', 'La persona ve en «Mis trámites» qué corregir y carga el acta corregida.'],
+      cancelada: ['Reposición cancelada', 'La acreditación sigue vigente. La persona lo ve en «Mis trámites», con el motivo, y puede pedir otra.'],
       repuesta: ['Credencial repuesta', 'Se registró la entrega con la factura de la cuota. La acreditación conserva su número y su vigencia.']
     };
     const t = Object.hasOwn(textos, hecho || '') ? textos[hecho] : null;
@@ -84,6 +87,32 @@
       $('[data-cerrada-acciones]').replaceChildren(el('a', { class: 'btn btn-secundario', href: P.conPerfil('reposiciones.html', perfil), texto: 'Volver a «Reposiciones por atender»' }), enlaceFicha());
       return;
     }
+
+    /* Cancelarla, mientras no se entrega (23/12/2026; la base: apd.reposicion_cambio, con observación) */
+    const formK = $('#cancelar-reposicion');
+    const dlgK = $('#dlg-cancelar-reposicion');
+    const cancelar = el('button', { type: 'button', class: 'btn btn-peligro-contorno', texto: 'Cancelar la reposición' });
+    cancelar.addEventListener('click', () => {
+      $('[data-cancelar-titulo]').textContent = `¿Cancelar la reposición de ${APD.nombreCompleto(p)}?`;
+      $('[data-cancelar-de]').replaceChildren(...['Ya no se le entrega otra credencial. Su acreditación sigue vigente, con el mismo número.',
+        'La persona recibe un correo con el motivo y puede pedir otra reposición.',
+        r.estado === 'acta_aceptada' ? 'Si ya pagó la cuota, no la cancele: entréguele la credencial.' : ''].filter(Boolean).map((t) => el('li', { texto: t })));
+      dlgK.showModal();
+    });
+    $('[data-cancelar-reposicion]').replaceChildren(cancelar);
+    $('[data-cancelar-reposicion]').hidden = false;
+    const instK = FormKit.iniciar(formK, {
+      enviar(payload) {
+        return APD.cargar().then((d1) => {
+          if (!APD.reposicionAbierta(d1, deAhora(d1))) return Promise.reject(noSeHizo('No se canceló la reposición', 'ya se entregó o ya estaba cancelada'));
+          return guarda({ tipo: 'cancelar_reposicion', quien: 'personal', motivo: payload.datos.motivo },
+            (d2) => ((APD.reposicionesDe(d2, deAhora(d2))[0] || {}).estado === 'cancelada' ? null : 'la base no la canceló'), 'No se canceló la reposición');
+        });
+      },
+      alEnviar() { location.href = aqui('cancelada'); },
+      alFallar(err) { if (APD.muestraRechazo(err, formK)) return; const t = $('[data-estado-envio] .aviso-texto', formK); if (err && err.mensaje && t) t.textContent = err.mensaje; }
+    });
+    dlgK.addEventListener('close', () => { formK.reset(); instK.ctx.limpia('motivo'); cancelar.focus(); });
 
     /* El acta: la cargada en este navegador se abre de aquí; la de los ficticios es un PDF ficticio, el mismo para todas. En
        computadora, al revisarla, se ve al lado; en teléfono, con «Ver el acta» */

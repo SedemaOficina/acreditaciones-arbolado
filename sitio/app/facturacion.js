@@ -69,7 +69,10 @@
         el('td', {}, [el('span', { class: 'mono', texto: f.folio_fiscal })]),
         el('td', { texto: `${f.nombre_receptor} · ${f.rfc_receptor}` }),
         el('td', { texto: APD.moneda(f.total) }),
-        el('td', { texto: amparadas.map((s) => `${APD.nombreCompleto(persona[s.solicitante_id] || {})} (${s.folio})`).concat(repuestas).join('; ') || '—' })
+        // El folio abre su factura; ahí se quita si se cargó en la solicitud equivocada (23/12/2026)
+        el('td', {}, amparadas.length || repuestas.length ? amparadas.map((s) => [document.createTextNode(`${APD.nombreCompleto(persona[s.solicitante_id] || {})} (`),
+          s.estado === 'lista_para_curso' ? el('a', { href: `factura.html?folio=${encodeURIComponent(s.folio)}${conPerfil}`, 'aria-label': `Ver la factura de ${s.folio}`, texto: s.folio }) : document.createTextNode(s.folio), document.createTextNode(')')])
+          .concat(repuestas.map((r) => [document.createTextNode(r)])).flatMap((x, k) => (k ? [document.createTextNode('; '), ...x] : x)) : [document.createTextNode('—')])
       ]);
       const personas = amparadas.map((s) => { const p = persona[s.solicitante_id] || {}; return [APD.nombreCompleto(p), p.curp, s.folio, s.numero_expediente].join(' '); });
       return { tr, reciente: i < ULTIMAS, texto: norm([f.folio_fiscal, f.nombre_receptor, f.rfc_receptor, ...personas, ...repuestas].join(' ')) };

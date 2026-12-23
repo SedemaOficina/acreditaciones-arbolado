@@ -52,7 +52,8 @@
   const acreditacionDe = (d, s) => (s ? d.acreditacion.find((a) => a.solicitud_id === s.id && a.origen === 'sistema') : null);
   // La última carga de un requisito de la entrega, en este navegador
   const ultima = (docs, req) => docs.filter((x) => x.requisito === req && x.blob).sort((x, y) => String(y.cargado_en).localeCompare(String(x.cargado_en)))[0] || null;
-  const cargasDe = (a) => (A && a ? A.documentos(`entrega:${a.numero}`) : Promise.resolve([]));
+  // Si se deshizo una entrega (23/12/2026), sólo cuentan las cargas de después
+  const cargasDe = (a) => (A && a ? A.documentos(`entrega:${a.numero}`).then((l) => l.filter((x) => !a.entrega_deshecha_en || x.cargado_en > a.entrega_deshecha_en)) : Promise.resolve([]));
 
   /* Guarda un evento de la acreditación y comprueba después que se aplicó; si no, lo retira y lo dice */
   function guardaEvento(evento, aplicado, titulo) {

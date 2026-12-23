@@ -87,6 +87,25 @@
       </div>
     </form>
   </section>
+  <!-- Quitar una factura cargada en la solicitud equivocada (auditoría C8, caso 2, 23/12/2026): mientras no tenga grupo -->
+  <dialog class="dialogo dialogo-confirma" id="dlg-quitar-factura" aria-labelledby="t-quitar-factura">
+    <form id="quitar-factura" data-formkit="manual" action="#" method="post">
+      <h2 class="titulo-bloque dialogo-titulo" id="t-quitar-factura" data-quitar-titulo>¿Quitar esta factura?</h2>
+      <p class="dialogo-consecuencias-titulo">Qué pasará:</p>
+      <ul class="dialogo-consecuencias" data-quitar-de></ul>
+      <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué se quita la factura; queda en «Datos corregidos» (apd.correccion).">
+        <label class="etiqueta" for="motivo-quitar-factura">Motivo</label>
+        <p class="ayuda" id="ay-motivo-quitar-factura">Al menos 10 caracteres. Ejemplo: Es la factura de otra persona.</p>
+        <!-- autocomplete off: lo escribe el personal; no hay nada que proponer. -->
+        <textarea class="control" id="motivo-quitar-factura" name="motivo" rows="3" minlength="10" maxlength="400" autocomplete="off" aria-describedby="ay-motivo-quitar-factura"></textarea>
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones dialogo-acciones">
+        <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
+        <button type="submit" class="btn btn-peligro" data-accion="enviar">Sí, quitar la factura</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 </div>
 
@@ -107,7 +126,9 @@
 <script src="formkit/js/iconos.js?v=1.9.1" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/archivos/archivos.js?v=1.9.1" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
+<script src="app/excepciones.js?v=0.155" defer></script>
 <script src="app/lector-documentos.js?v=0.155" defer></script>
 <script src="app/lector-cfdi.js?v=0.155" defer></script>
 <script src="app/factura.js?v=0.155" defer></script>
