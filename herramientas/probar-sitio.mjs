@@ -7008,6 +7008,9 @@ async function sesion23(navegador) {
       [corte, false, /sin interrupción desde el 30\/06\/2025: podrás solicitarla a partir del 30\/06\/2027/]]) {
       const { c, page, errores } = await conSesion(persona, 'solicitud.html');
       await page.waitForSelector('#formulario:not([hidden]), [data-sin-opciones]:not([hidden])');
+      // El formulario se ve un momento antes de que lleguen los datos: con el equipo cargado se medía ahí y fallaba de vez en
+      // cuando (23/12/2026). Se espera a los motivos; si no llegan, la comprobación de abajo falla igual
+      if (!puede) await page.waitForSelector('[data-sin-opciones]:not([hidden])', { timeout: 5000 }).catch(() => {});
       // Sin nada que pedir, el formulario no se muestra (sólo los motivos)
       const habilitada = await page.isVisible('#formulario') && await page.isEnabled('input[name="tipo"][value="dictaminador"]').catch(() => false);
       const motivo = (await page.textContent('[data-motivo-tipo]').catch(() => '')) + (await page.textContent('[data-sin-opciones-motivos]').catch(() => ''));

@@ -3810,4 +3810,6 @@ de este proyecto.
   muestran el visor.
 - Pruebas: versión de la copia, piezas del estándar sin repetir, diálogos con `APD.abreDialogo`, y ✕ y campo libre en «Cancelar
   acreditación».
+- Las 55 partes de las pruebas del sitio, examen, volumen, lector, revelado y acomodos, en verde. «nuevo 3» de la sesión del
+  23/10 fallaba de vez en cuando, también con la 1.9.1, porque medía antes de que llegaran los datos: ahora los espera.
 - Base, correos, lineamientos y tablero, sin cambios.
