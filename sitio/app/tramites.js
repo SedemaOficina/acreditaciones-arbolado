@@ -656,6 +656,7 @@
     document.querySelector('[data-anteriores]').replaceChildren(...anteriores.map((s) => fichaSolicitud(datos, s, persona)));
 
     cancelarEnLinea(datos, persona, enCurso);
+    cancelarReposicion(datos, persona);
 
     // Con «Iniciar una solicitud nueva» en la solicitud cerrada por oportunidades agotadas, no se repite abajo (una sola
     // acción principal; ajustes del equipo, 25/10/2026)

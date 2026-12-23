@@ -8225,7 +8225,7 @@ async function corregirSolicitud(navegador) {
       await page.check('input[name="dato"][value="estudios"]', { force: true });
       comprueba(await page.isVisible('[data-campo="estatus_estudios"]') && await page.isVisible('[data-campo="anios_experiencia"]'), t('en dictaminador nueva pide la situación y la experiencia'));
       await page.check('input[name="estatus_estudios"][value="concluido"]', { force: true });
-      comprueba(await page.isVisible('[data-perfil-aviso]') && /otra revisión documental/.test(await page.textContent('[data-perfil-aviso]')), t('un estudio que ya no cumple avisa antes de guardar'));
+      comprueba(await page.isVisible('[data-perfil-aviso]') && /marque su comprobante de estudios/.test(await page.textContent('[data-perfil-aviso]')), t('un estudio que ya no cumple avisa antes de guardar'));
       await captura(page, `corregir-estudios-dictaminador-${ancho}`);
       await page.check('input[name="pedida_en"][value="cita"]', { force: true });
       await page.fill('#c-motivo', 'Dice que todavía no se titula; trae su carta de pasante.');
@@ -8477,6 +8477,169 @@ async function buscadorFacturacion(navegador) {
     }
   }
 }
+/* ── Salidas de los atorones (repaso de la auditoría C8, 23/12/2026; SOLO=salidas o SOLO=excepciones) ──
+   Factura de otra persona: avisa, se quita con motivo y su folio fiscal queda libre. Cotejo documental concluido por error:
+   regresa con cita nueva. Reposición: la cancelan la persona y el personal. Entrega registrada por error: se deshace. Baja con
+   el curso en marcha. El código nuevo de un examen suspendido se prueba en probar-examen.mjs. */
+async function salidasC8(navegador) {
+  const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
+  const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
+  const porId = (l, id) => l.find((x) => x.id === id);
+  const persona = (s) => porId(datos.solicitante, s.solicitante_id);
+  const nombreDe = (p) => [p.nombre, p.primer_apellido, p.segundo_apellido].filter(Boolean).join(' ');
+  const [mal, bien] = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && !s.factura_id && s.factura_con_datos !== false);
+  const cotejada = datos.solicitud.find((s) => s.estado === 'lista_para_curso' && s.factura_id && s.adscripcion === 'independiente');
+  const conRepo = (estado) => porId(datos.acreditacion, datos.reposicion.find((r) => r.estado === estado).acreditacion_id);
+  const entregada = datos.acreditacion.find((a) => a.origen === 'sistema' && a.entregada_en && !a.cancelada_en && !datos.reposicion.some((r) => r.acreditacion_id === a.id));
+  const enCurso = datos.grupo.find((g) => g.estado === 'en_curso');
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[salidas C8 ${ancho}] ${m}`;
+    const movil = ancho < 600;
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil });
+    const page = await c.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    const revisa = async (que, nombre) => {
+      await sinDesborde(page, t(que));
+      if (axe) {
+        await page.evaluate(axe);
+        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+        comprueba(!v.length, t(`${que}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
+      }
+      await captura(page, `salidas-${nombre}-${ancho}`);
+    };
+    /* Un diálogo con motivo: con uno corto no pasa; con uno completo, sí */
+    const conMotivo = async (id, motivo, que) => {
+      await page.waitForSelector(`#dlg-${id}[open]`);
+      await page.fill(`#${id} [name="motivo"]`, 'Corto');
+      await page.click(`#${id} [data-accion="enviar"]`);
+      await page.waitForTimeout(300);
+      comprueba(await page.isVisible(`#dlg-${id}[open]`), t(`${que}: con un motivo de menos de 10 caracteres no pasa`));
+      await page.fill(`#${id} [name="motivo"]`, motivo);
+    };
+    const texto = (sel) => page.textContent(sel).then((x) => x.replace(/\s+/g, ' '));
+    const sesion = (id) => page.evaluate((x) => (x ? localStorage.setItem('apd.sesion', JSON.stringify({ id: x })) : localStorage.removeItem('apd.sesion')), id);
+    try {
+      /* 1 · La factura de otra persona */
+      const duena = persona(bien);
+      const factura = { folio: crypto.randomUUID(), rfc: `${duena.curp.slice(0, 10)}AB1`, nombre: nombreDe(duena).toLocaleUpperCase('es-MX') };
+      const carga = async (s) => {
+        await page.goto(BASE + `factura.html?folio=${s.folio}`);
+        await page.waitForSelector('#factura:not([hidden])');
+        await page.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF_UNA_HOJA);
+        await cargaFactura(page, factura);
+        await page.waitForSelector('[data-factura-leida]:not([hidden])');
+      };
+      await carga(mal);
+      comprueba((await texto('[data-factura-leida]')).includes('¿Es la factura de esta persona?') && (await texto('[data-factura-leida]')).includes(factura.rfc), t('avisa que la factura está a nombre de otra persona, sin bloquear'));
+      await revisa('aviso de factura de otra persona', 'factura-aviso');
+      await page.click('#factura [data-accion="enviar"]');
+      await page.waitForSelector('#factura[hidden]', { state: 'attached' });
+      await page.goto(BASE + 'facturacion.html');
+      await page.click(`[data-filas-facturadas] a[href*="${mal.folio}"]`);
+      await page.waitForSelector('[data-quitar] button');
+      comprueba(await page.isVisible('[data-no-coincide]'), t('la factura ya cargada también dice que no coincide'));
+      await page.click('[data-quitar] button');
+      await conMotivo('quitar-factura', 'Es la factura de otra persona.', 'quitar la factura');
+      await revisa('quitar la factura', 'factura-quitar');
+      await page.click('#quitar-factura [data-accion="enviar"]');
+      await page.waitForSelector('#factura:not([hidden])');
+      comprueba(/Se quitó la factura/.test(await texto('[data-hecho]')) && await page.isVisible('[data-correo="C8"]'), t('dice que se quitó, muestra el correo y deja cargar la correcta'));
+      await revisa('factura quitada', 'factura-quitada');
+      await carga(bien);
+      comprueba(!(await texto('[data-factura-leida]')).includes('¿Es la factura'), t('en la solicitud de su dueña no avisa nada'));
+      await page.click('#factura [data-accion="enviar"]');
+      await page.waitForSelector('#factura[hidden]', { state: 'attached' });
+      comprueba(/Factura registrada/.test(await texto('[data-hecho]')), t('su folio fiscal quedó libre: se registra en la solicitud correcta'));
+      const quedo = await page.evaluate(([a, b]) => APD.cargar().then((d) => [a, b].map((f) => Boolean(d.solicitud.find((s) => s.folio === f).factura_id))), [mal.folio, bien.folio]);
+      comprueba(!quedo[0] && quedo[1], t('la primera sigue por facturar y la segunda ya tiene la suya'));
+
+      /* 2 · Un cotejo documental concluido por error */
+      await page.goto(BASE + `ventanilla.html?persona=${cotejada.solicitante_id}`);
+      await page.waitForSelector(`[data-excepciones="${cotejada.folio}"]`);
+      comprueba(!(await page.$('[data-regresar-cotejo]')), t('Atención de trámites no regresa un cotejo documental'));
+      await page.goto(BASE + `ventanilla.html?persona=${cotejada.solicitante_id}&perfil=directivo`);
+      await page.click(`[data-regresar-cotejo="${cotejada.folio}"]`);
+      await page.waitForSelector('#dlg-reabrir[open]');
+      await page.check('#reabrir input[value="error_personal"]', { force: true });
+      await page.fill('#nueva_fecha', '17/12/2026');
+      await page.check('#reabrir input[name="nueva_hora"][value="12:00"]', { force: true });
+      await conMotivo('reabrir', 'Se concluyó sin revisar el comprobante de domicilio.', 'regresar el cotejo documental');
+      await revisa('regresar el cotejo documental', 'cotejo-regresar');
+      await page.click('#reabrir [data-accion="enviar"]');
+      await page.waitForSelector('[data-excepcion-hecha]');
+      comprueba(/Se regresó el cotejo documental/.test(await texto('[data-excepcion-hecha]')) && await page.isVisible('[data-correo="S10"]') && /Error del personal/.test(await texto('[data-datos-corregidos]')), t('regresa con cita nueva, correo y su registro en «Datos corregidos»'));
+      await revisa('cotejo documental regresado', 'cotejo-regresado');
+      const s2 = await page.evaluate((f) => APD.cargar().then((d) => { const s = d.solicitud.find((x) => x.folio === f); return { estado: s.estado, factura: Boolean(s.factura_id), citas: d.cita.filter((x) => x.solicitud_id === s.id && x.resultado === 'pendiente').length }; }), cotejada.folio);
+      comprueba(s2.estado === 'validada_en_linea' && s2.factura && s2.citas === 1, t('queda en «Cita asignada», con su factura y una sola cita por atender'));
+
+      /* 3 · La reposición: el personal y la persona */
+      const delPersonal = conRepo('solicitada');
+      await page.goto(BASE + `atender-reposicion.html?numero=${delPersonal.numero}`);
+      await page.waitForSelector('[data-cancelar-reposicion] button');
+      if (!movil) await page.waitForTimeout(500);
+      await page.click('[data-cancelar-reposicion] button');
+      await conMotivo('cancelar-reposicion', 'La persona avisó que encontró su credencial.', 'cancelar la reposición');
+      await revisa('el personal cancela la reposición', 'reposicion-personal');
+      await page.click('#cancelar-reposicion [data-accion="enviar"]');
+      await page.waitForSelector('[data-parte="cerrada"]:not([hidden])');
+      comprueba(/Reposición cancelada/.test(await texto('[data-hecho]')) && await page.isVisible('[data-correo="A9"]') && await page.isHidden('[data-cancelar-reposicion]'), t('el personal la cancela, con el correo; ya no se ofrece cancelarla'));
+      const suya = conRepo('acta_aceptada');
+      await sesion(suya.solicitante_id);
+      await page.goto(BASE + 'tramites.html');
+      await page.click(`[data-cancelar-reposicion="${suya.numero}"]`);
+      await page.waitForSelector('dialog[open] [data-r="si"]');
+      comprueba(/Si ya pagaste la cuota, no la canceles/.test(await texto('dialog[open]')), t('a la persona le dice qué hacer si ya pagó'));
+      await revisa('la persona cancela su reposición', 'reposicion-persona');
+      await page.click('dialog[open] [data-r="si"]');
+      await page.waitForSelector('[data-reposicion-cancelada]');
+      comprueba(await page.isVisible('[data-correo="A9"]') && !(await page.$(`[data-cancelar-reposicion="${suya.numero}"]`)) && Boolean(await page.$(`a[href="reposicion.html?numero=${suya.numero}"]`)), t('queda cancelada, con el correo, y puede pedir otra'));
+      await revisa('reposición cancelada por la persona', 'reposicion-cancelada');
+      await sesion(null);
+
+      /* 4 · Una entrega registrada por error */
+      await page.goto(BASE + `acreditacion.html?numero=${entregada.numero}`);
+      await page.waitForSelector('[data-acciones]:not([hidden])');
+      comprueba(!/Deshacer la entrega/.test(await texto('[data-acciones]')), t('Atención de trámites no deshace una entrega'));
+      await page.goto(BASE + `acreditacion.html?numero=${entregada.numero}&perfil=administracion`);
+      await page.click('[data-acciones] button:has-text("Deshacer la entrega")');
+      await conMotivo('deshacer-entrega', 'Se registró en la solicitud de otra persona.', 'deshacer la entrega');
+      await revisa('deshacer la entrega', 'entrega-deshacer');
+      await page.click('#deshacer-entrega [data-accion="enviar"]');
+      await page.waitForSelector('[data-hecho]:not([hidden])');
+      comprueba(/Se deshizo la entrega/.test(await texto('[data-hecho]')) && await page.isVisible('[data-acciones] a[href^="entregar.html"]'), t('se deshace y vuelve a ofrecer «Entregar la credencial»'));
+      await revisa('entrega deshecha', 'entrega-deshecha');
+      await page.click('[data-acciones] a[href^="entregar.html"]');
+      await page.waitForSelector('[data-parte="foto"]:not([hidden])');
+      comprueba(true, t('al entregarla otra vez pide la fotografía'));
+
+      /* 5 · Baja con el curso en marcha */
+      await page.goto(BASE + `grupo.html?folio=${enCurso.folio}`);
+      await page.waitForSelector('[data-filas] tr');
+      const antes = await page.locator('[data-filas] tr').count();
+      const baja = page.locator('[data-filas] tr', { has: page.locator('button') }).first();
+      const folioBaja = await baja.getAttribute('data-folio');
+      await revisa('grupo en curso', 'baja-grupo');
+      await baja.locator('button').click();
+      await page.waitForSelector('#dlg-baja[open]');
+      comprueba(/no presenta el examen/.test(await texto('[data-baja-de]')), t('la baja con el curso en marcha dice lo que cambia'));
+      await page.fill('#motivo-baja', 'Se enfermó y no puede terminar el curso.');
+      await revisa('baja con el curso en marcha', 'baja-dialogo');
+      await page.click('#baja [data-accion="enviar"]');
+      await page.waitForSelector('[data-hecho]:not([hidden])');
+      const s5 = await page.evaluate((f) => APD.cargar().then((d) => d.solicitud.find((x) => x.folio === f).estado), folioBaja);
+      comprueba(await page.locator('[data-filas] tr').count() === antes - 1 && s5 === 'lista_para_curso', t('sale del grupo y regresa a la espera'));
+      await page.goto(BASE + `grupo.html?folio=${enCurso.folio}&perfil=instructor`);
+      await page.waitForSelector('[data-filas] tr');
+      comprueba(!(await page.$('[data-filas] tr button')), t('la persona instructora no da de baja'));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+    } finally {
+      await c.close();
+    }
+  }
+}
+
 /* ── Recorrido: lo que corrigió la auditoría del 12/12/2026 (bloque 5; SOLO=recorrido) ──
    B5-02 y B5-03 (lo guardado sin forma), B5-04 (almacenamiento bloqueado), B4-01 (la barra no se rehace sin cambio y
    conserva la lista abierta y el foco), B4-03 («Hecho» en una región de estado que ya estaba), C2-01 (aviso fijo abajo
@@ -11759,6 +11922,7 @@ try {
   if (toca('facturacion', 'factura-cita')) await parte('factura a su nombre en la cita', () => facturaEnCita(navegador));
   if (toca('facturacion', 'factura-real')) await parte('la factura cargada en «Documentos»', () => facturaEnDocumentos(navegador));
   if (toca('excepciones')) await parte('excepciones del trámite (C8)', () => excepcionesC8(navegador));
+  if (toca('excepciones', 'salidas')) await parte('salidas de los atorones (C8)', () => salidasC8(navegador));
   if (toca('excepciones', 'corregir-dato')) await parte('corregir un dato', () => corregirDato(navegador));
   if (toca('excepciones', 'corregir-dato')) await parte('corregir adscripción y estudios', () => corregirSolicitud(navegador));
   if (toca('pasos')) await parte('tareas por pasos', () => pasosTareas(navegador));
