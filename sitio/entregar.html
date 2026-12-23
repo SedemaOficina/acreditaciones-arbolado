@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.151">
+<meta name="sia-version" content="0.152">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Entregar la credencial · Personal · Acreditaciones de arbolado urbano</title>
@@ -17,7 +17,9 @@
 <link rel="stylesheet" href="formkit/modulos/archivos/archivos.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.1">
-<link rel="stylesheet" href="app/apd.css?v=0.151">
+<link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.9.1">
+<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.1">
+<link rel="stylesheet" href="app/apd.css?v=0.152">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -35,29 +37,37 @@
 <div class="marco-personal">
 <aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
 <main class="pagina pagina-amplia" id="contenido">
-  <p><a class="btn-atras" href="acreditaciones.html" data-volver><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Acreditaciones</a></p>
+  <!-- Entregar la credencial (P203, 13/12/2026): el día del examen, a quien aprobó (decisión 2026-10-17). Un paso a la vista, el que
+       toca (revelado progresivo): 1 comprobar la identidad y emitir; 2 tomar la fotografía de la credencial; 3 imprimir la
+       credencial y el comprobante de recepción, cargar el comprobante firmado y registrar la entrega (decisiones 2026-10-14:
+       sin la fotografía y el comprobante firmado no se registra). La base vuelve a aplicar todo (apd.acreditacion_alta,
+       apd.documento_alta, apd.acreditacion_cambio). -->
+  <p class="volver-chico"><a class="btn-atras" href="credenciales.html" data-volver><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Credenciales por entregar</a></p>
+  <!-- El mismo diseño de «Cotejo documental» (decisión de Liber del 22/12/2026): desde 1280 px, la persona y los pasos en una
+       columna a la izquierda y lo que toca hacer al centro; debajo, la persona arriba y la barra de pasos a lo ancho. Lo pinta
+       APD_PERSONAL.columnaDeTrabajo. -->
+  <div class="area-trabajo area-cotejo area-entrega">
   <!-- Lo que se acaba de hacer: aviso con título e icono (APD.pintaAviso) -->
-  <div data-hecho hidden></div>
-
-  <!-- Entregar la credencial (P203, 13/12/2026): el día del examen, a quien aprobó (decisión 2026-10-17). Cada parte aparece
-       cuando se cumple la anterior (revelado progresivo): 1 comprobar la identidad y emitir; 2 tomar la fotografía de la
-       credencial; 3 imprimir la credencial y el comprobante de recepción, y cargar el comprobante firmado; 4 registrar la
-       entrega (decisiones 2026-10-14: sin la fotografía y el comprobante firmado no se registra). La base vuelve a aplicar
-       todo (apd.acreditacion_alta, apd.documento_alta, apd.acreditacion_cambio). -->
-  <section class="tarjeta" aria-labelledby="t-entregar">
+  <div class="avisos-escritorio"><div data-hecho hidden></div></div>
+  <div class="barra-fija barra-paso-visible" data-columna hidden>
+    <div class="persona-lateral" data-persona></div>
+    <div data-pasos></div>
+  </div>
+  <div class="visor-area">
+  <div id="formulario">
+  <!-- Mientras carga, o cuando no hay nada que hacer aquí -->
+  <section class="tarjeta" aria-labelledby="t-entregar" data-mensaje>
     <div class="grupo-cabeza">
-      <div>
-        <h2 class="titulo-paso" id="t-entregar">Entregar la credencial</h2>
-        <p class="bajada" data-bajada>Cargando la solicitud…</p>
-      </div>
+      <h2 class="titulo-paso" id="t-entregar">Entregar la credencial</h2>
       <span data-situacion></span>
     </div>
-    <div data-persona></div>
+    <p class="bajada" data-bajada>Cargando la solicitud…</p>
+    <div class="acciones acciones-izq" data-mensaje-acciones hidden></div>
   </section>
 
   <!-- 1 · Comprobar la identidad y emitir la acreditación -->
   <section class="tarjeta" aria-labelledby="t-emitir" data-parte="emitir" hidden>
-    <h2 class="titulo-paso" id="t-emitir">1. Compruebe la identidad y emita la acreditación</h2>
+    <h2 class="titulo-paso" id="t-emitir" tabindex="-1">Compruebe la identidad y emita la acreditación</h2>
     <form id="emitir" data-formkit="manual" action="#" method="post" novalidate>
       <div class="destacado" data-campo="identidad" data-requerido data-uso="Dejar constancia de que el personal comprobó la identidad de quien recoge la credencial.">
         <label class="casilla"><input class="casilla-input" type="checkbox" name="identidad" value="si"><span class="casilla-texto"><span class="etiqueta destacado-nombre">Comprobé su identidad con su identificación oficial vigente y coincide con la fotografía de su cuenta</span><span class="destacado-ayuda">Si no coincide, no emita la acreditación y avise a la Dirección.</span></span></label>
@@ -71,12 +81,12 @@
 
   <!-- 2 · Fotografía de la credencial: se toma en el lugar; es la que lleva la credencial (decisión 2026-10-14) -->
   <section class="tarjeta" aria-labelledby="t-foto" data-parte="foto" hidden>
-    <h2 class="titulo-paso" id="t-foto">2. Tome la fotografía de la credencial</h2>
+    <h2 class="titulo-paso" id="t-foto" tabindex="-1">Tome la fotografía de la credencial</h2>
     <form id="foto" data-formkit="manual" action="#" method="post" novalidate>
       <div class="campo" data-campo="foto_credencial" data-requerido data-max="1" data-extensiones="jpg,jpeg,png" data-mb="5" data-nombre-archivo="FOTOGRAFIA CREDENCIAL"
            data-uso="La fotografía que lleva la credencial (apd.documento, requisito foto_credencial)." data-finalidad="Imprimir la credencial de la acreditación." data-sensible>
         <span class="etiqueta" id="et-foto_credencial">Fotografía para la credencial</span>
-        <p class="ayuda" id="ay-foto_credencial">De frente, con el rostro descubierto, en JPG o PNG de hasta 5 MB. En un teléfono o tableta, «Elegir archivo» abre la cámara. [pendiente] fondo, tamaño y encuadre.</p>
+        <p class="ayuda" id="ay-foto_credencial">De frente, con el rostro descubierto, en JPG o PNG de hasta 5 MB.</p>
         <div data-archivos>
           <button type="button" class="zona-carga" aria-describedby="ay-foto_credencial">
             <svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg>
@@ -97,7 +107,8 @@
 
   <!-- 3 · Imprimir y cargar el comprobante firmado; 4 · registrar la entrega -->
   <section class="tarjeta" aria-labelledby="t-comprobante" data-parte="comprobante" hidden>
-    <h2 class="titulo-paso" id="t-comprobante">3. Imprima, firme y registre la entrega</h2>
+    <h2 class="titulo-paso" id="t-comprobante" tabindex="-1">Imprima, firme y registre la entrega</h2>
+    <div data-foto-guardada></div>
     <p data-imprimir></p>
     <form id="comprobante" data-formkit="manual" action="#" method="post" novalidate>
       <div class="campo" data-campo="acuse_entrega" data-requerido data-max="1" data-extensiones="pdf,jpg,jpeg,png" data-mb="5" data-nombre-archivo="COMPROBANTE DE RECEPCION"
@@ -128,6 +139,9 @@
     <div data-entregada></div>
     <div class="acciones acciones-izq" data-entregada-acciones></div>
   </section>
+  </div>
+  </div>
+  </div>
 </main>
 </div>
 
@@ -136,24 +150,24 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.151" defer></script>
-<script src="app/apd.js?v=0.151" defer></script>
-<script src="app/correos.js?v=0.151" defer></script>
+<script src="app/perfil-academico.js?v=0.152" defer></script>
+<script src="app/apd.js?v=0.152" defer></script>
+<script src="app/correos.js?v=0.152" defer></script>
 <!-- Versión de prueba: lo registrado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.151" defer></script>
-<script src="app/personal.js?v=0.151" defer></script>
-<script src="app/config-entregar.js?v=0.151" defer></script>
+<script src="app/archivos-prueba.js?v=0.152" defer></script>
+<script src="app/personal.js?v=0.152" defer></script>
+<script src="app/config-entregar.js?v=0.152" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.9.1" defer></script>
-<script src="app/mensajes-usted.js?v=0.151" defer></script>
+<script src="app/mensajes-usted.js?v=0.152" defer></script>
 <script src="formkit/js/iconos.js?v=1.9.1" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/archivos/archivos.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
-<script src="app/entregar.js?v=0.151" defer></script>
+<script src="app/entregar.js?v=0.152" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.151" defer></script>
-<script src="app/pruebas.js?v=0.151" defer></script>
-<script src="app/recorrido.js?v=0.151" defer></script>
-<script src="app/version-visible.js?v=0.151" defer></script>
+<script src="app/casos-prueba.js?v=0.152" defer></script>
+<script src="app/pruebas.js?v=0.152" defer></script>
+<script src="app/recorrido.js?v=0.152" defer></script>
+<script src="app/version-visible.js?v=0.152" defer></script>
 </body>
 </html>

@@ -181,7 +181,7 @@
       ]],
       // Reposición de credenciales (P140, sesión de trabajo del 23/10/2026)
       ['Acreditaciones', [
-        ['personal-acreditaciones', 'Reponer una credencial', 'Revisar el acta y entregar la credencial repuesta con la factura de la cuota.', null, 'acreditaciones.html']
+        ['personal-acreditaciones', 'Reponer una credencial', 'Revisar el acta y entregar la credencial repuesta con la factura de la cuota.', null, 'reposiciones.html']
       ]]
     ]]
   ];
