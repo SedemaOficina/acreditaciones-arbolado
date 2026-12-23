@@ -44,9 +44,62 @@
       const f = (datos.factura || []).find((x) => x.id === s.factura_id);
       APD.pintaAviso($('[data-hecho]'), f ? 'ok' : 'info', f ? 'Ya tiene su factura' : 'Todavía no se puede facturar',
         f ? `Folio fiscal ${f.folio_fiscal}, a nombre de ${f.nombre_receptor}.` : `La solicitud está «${APD.nombrePersonal(s.estado)}»: la factura se carga después de la cita, con el pago verificado.`);
+      if (f && s.estado === 'lista_para_curso' && APD.quitaFacturas(perfil)) ofreceQuitar(f);
       return;
     }
+    if (new URLSearchParams(location.search).get('hecho') === 'quitada') avisaQuitada();
     form.hidden = false;
+
+    /* Quitar la factura de la solicitud equivocada (auditoría C8, caso 2, 23/12/2026), con motivo y mientras no tenga grupo. Si
+       no ampara a nadie más, su folio fiscal queda libre para la solicitud correcta (la base: apd.factura_retirar) */
+    function ofreceQuitar(f) {
+      const X = window.APD_EXCEPCIONES;
+      const otras = datos.solicitud.filter((x) => x.factura_id === f.id && x.id !== s.id).length;
+      const difiere = noCoincide(f);
+      if (difiere) FormKit.aviso($('[data-hecho]').appendChild(el('div', { class: 'aviso', 'data-no-coincide': '' })), { tono: 'advertencia', texto: difiere });
+      const boton = el('button', { type: 'button', class: 'btn btn-peligro-contorno', texto: 'Quitar esta factura' });
+      $('[data-hecho]').after(el('div', { class: 'acciones acciones-izq', 'data-quitar': '' }, [boton]));
+      const d = X.dialogo('quitar-factura', {
+        alAbrir() {
+          $('[data-quitar-titulo]').textContent = `¿Quitar la factura de ${nombre}?`;
+          $('[data-quitar-de]').replaceChildren(...[`La solicitud ${folio} vuelve a «Por facturar» hasta que cargue la correcta.`,
+            otras ? `La factura sigue amparando a ${APD.plural(otras, 'otra persona', 'otras personas')} de la institución.` : `El folio fiscal ${f.folio_fiscal} queda libre para cargarlo en la solicitud correcta.`,
+            'Queda en «Datos corregidos» con su motivo, y la persona recibe un correo.'].map((t) => el('li', { texto: t })));
+        },
+        enviar(v) {
+          const sol = (dd) => dd.solicitud.find((x) => x.folio === folio) || {};
+          return X.guardaComprobado({
+            folio,
+            antes: (d1) => (sol(d1).factura_id !== f.id ? 'la solicitud ya no tiene esta factura' : sol(d1).estado !== 'lista_para_curso' ? 'la persona ya tiene grupo: désela de baja del grupo primero' : null),
+            evento: () => ({ tipo: 'quitar_factura', motivo: String(v.motivo || '').trim(), perfil, por: quien.usuario }),
+            comprueba: (d2) => (sol(d2).factura_id ? 'la base no la quitó' : null)
+          }).then(() => { location.href = `factura.html?folio=${encodeURIComponent(folio)}${conPerfil}&hecho=quitada`; },
+            (e) => Promise.reject(e && e.almacenamiento ? APD.noGuardo('No se quitó la factura', 'el cambio', 'usted')
+              : e && e.motivo ? APD.rechazo('No se quitó la factura', `${e.motivo.charAt(0).toLocaleUpperCase('es-MX')}${e.motivo.slice(1)}.`) : e));
+        }
+      });
+      boton.addEventListener('click', () => d.abre());
+      d.dlg.addEventListener('close', () => boton.focus());
+    }
+    function avisaQuitada() {
+      const c = (datos.correccion || []).filter((x) => x.solicitud_id === s.id && x.dato === 'factura_quitada').pop();
+      if (!c) return;
+      APD.pintaAviso($('[data-hecho]'), 'ok', 'Se quitó la factura', `Era la ${c.valor_anterior}. Cargue la factura correcta de ${nombre}.`, true);
+      APD_CORREO.muestra($('[data-hecho]'), { clave: 'C8', para: 'personal', a: APD_CORREO.de(p), asunto: `Corregimos la factura de tu solicitud ${folio}`,
+        lineas: [`Folio: ${folio}. La Secretaría quitó una factura que se había cargado por error en tu solicitud.`, 'Te avisamos cuando esté la tuya. Tu solicitud sigue en trámite y conserva su lugar.'] });
+      history.replaceState(null, '', `factura.html?folio=${encodeURIComponent(folio)}${conPerfil}`);
+    }
+    /* ¿Es la factura de esta persona? (caso 2) La que va a su nombre se compara con su CURP (los 10 primeros caracteres del RFC
+       de una persona física son los de la CURP) y con su nombre, en cualquier orden. Avisa, nunca bloquea: puede ser la de su
+       empresa. La de gobierno y la de público en general no se comparan */
+    function noCoincide(x) {
+      if (s.factura_con_datos === false || APD.esGobierno(s) || x.rfc_receptor === 'XAXX010101000') return '';
+      const palabras = (v) => APD.normalizaBusqueda(v || '').split(/[^a-z0-9ñ]+/i).filter(Boolean).sort().join(' ');
+      const rfc = String(x.rfc_receptor || '').length === 13 && p.curp && x.rfc_receptor.slice(0, 10) !== p.curp.slice(0, 10);
+      const otroNombre = palabras(x.nombre_receptor) !== palabras(nombre);
+      if (!rfc && !otroNombre) return '';
+      return `La factura está a nombre de ${x.nombre_receptor} (${x.rfc_receptor}) y la solicitud es de ${nombre}${rfc ? ', cuya CURP no corresponde a ese RFC' : ''}. Compruebe que sea la suya.`;
+    }
 
     let rfcConstancia = '';
     const csf = datos.documento.find((x) => x.solicitud_id === s.id && x.vigente && x.requisito === 'constancia_situacion_fiscal' && x.blob);
@@ -82,6 +135,7 @@
       if (!regla.error && s.factura_con_datos !== false && !APD.esGobierno(s) && rfcConstancia && x.rfc_receptor !== rfcConstancia) {
         avisos.push(`El RFC de la factura (${x.rfc_receptor}) no es el de la constancia de situación fiscal que cargó la persona (${rfcConstancia}): revíselo con ella.`);
       }
+      if (!regla.error && noCoincide(x)) aviso('advertencia', '¿Es la factura de esta persona?', noCoincide(x));
       if (avisos.length) aviso(regla.error ? 'bloqueo' : 'neutro', regla.error ? 'La factura no se puede registrar' : '', avisos.join(' '));
     }
     /* Como el lector de documentos: se vigila la lista de archivos del campo (FormKit.archivos.de), no el evento del
@@ -143,6 +197,7 @@
           el('div', {}, [
             el('p', { texto: f ? `Folio fiscal ${f.folio_fiscal}, a nombre de ${f.nombre_receptor}${r.otras ? `; ampara también a ${APD.plural(r.otras, 'persona', 'personas')} de la misma institución` : ''}.` : 'Se registró la factura.' }),
             el('p', { texto: `${nombre} pasa a la espera de grupo y lo ve en «Mis trámites».` }),
+            APD.quitaFacturas(perfil) ? el('p', {}, [document.createTextNode('¿La cargó en la solicitud equivocada? '), el('a', { href: `factura.html?folio=${encodeURIComponent(folio)}${conPerfil}`, texto: 'Quitar esta factura' })]) : '',
             el('p', {}, [el('a', { href: `facturacion.html${conPerfil.replace('&', '?')}`, texto: 'Volver a «Facturación»' })])
           ]), true);
         // El correo de la factura (F1, propuesto; Liber, 14/12/2026): a la persona; en factura de gobierno, a cada persona

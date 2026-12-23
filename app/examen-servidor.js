@@ -22,7 +22,7 @@
        un decimal, sin redondear hacia arriba (P86). Queda en apd.examen con
        origen «examen_web» y no se modifica (resultado inapelable, R37).
      · Quien aplica puede suspender un examen, con motivo; un código perdido
-       se repone y el anterior deja de servir.
+       o el de un examen suspendido se repone y el anterior deja de servir.
      · El código se genera al pasar lista: quien aplica marca a la persona
        presente (asistencia del último día) después de compararla con su
        fotografía y su identificación oficial.
@@ -179,9 +179,12 @@
     const p = pausaAbierta(reg, t);
     return Math.min(topeMs(), (reg.pausa_ms || 0) + (p ? p.ms : 0));
   }
+  /* Lo que estuvo suspendido no cuenta (23/12/2026): al dar un código nuevo sigue con el tiempo que le quedaba. No tiene tope:
+     la suspensión la decide quien aplica, no la conexión */
+  const suspendidoMs = (reg, t = ahoraMs()) => (reg.suspension_ms || 0) + (reg.suspendido && reg.iniciado_en ? Math.max(0, t - aMs(reg.suspendido.en)) : 0);
   function restanteMs(reg, t = ahoraMs()) {
     if (!reg.iniciado_en) return limiteMs(reg);
-    return Math.max(0, aMs(reg.iniciado_en) + limiteMs(reg) + detenidoMs(reg, t) - t);
+    return Math.max(0, aMs(reg.iniciado_en) + limiteMs(reg) + detenidoMs(reg, t) + suspendidoMs(reg, t) - t);
   }
   /* Cierra la pausa abierta (al llegar una señal o al cerrarse el examen) y la anota en la bitácora del examen: inicio, fin,
      duración, cuánto de ella detuvo el tiempo y, si pasó el tope, cuándo */
@@ -223,7 +226,7 @@
     reg.aprobado = reg.calificacion >= reg.minima;
     // Al agotarse el tiempo, la hora de cierre es la del límite (con el tiempo detenido), aunque se detecte después
     const t = ahoraMs();
-    const fin = motivo === 'tiempo' ? Math.min(t, aMs(reg.iniciado_en) + limiteMs(reg) + detenidoMs(reg, t)) : t;
+    const fin = motivo === 'tiempo' ? Math.min(t, aMs(reg.iniciado_en) + limiteMs(reg) + detenidoMs(reg, t) + suspendidoMs(reg, t)) : t;
     // Una pausa abierta (después del tope) se cierra en la bitácora con el examen
     cierraPausa(reg, fin, motivo);
     reg.terminado_en = iso(fin);
@@ -300,14 +303,22 @@
       if (!escribe(t)) return noGuarda('codigo');
       return responde(t[codigo]);
     },
-    /* Repone un código perdido: el examen sigue igual (mismas preguntas, respuestas y tiempo) con otro código */
+    /* Repone un código perdido o el de un examen suspendido: sigue igual (mismas preguntas, respuestas y tiempo) con otro código */
     reponer(codigo, por) {
       const t = lee();
       const reg = alDia(t, codigo);
       if (!reg || reg.reemplazado_por || reg.anulado) return falla(null, 'Ese código ya no está vigente.');
       if (reg.terminado_en) return falla(null, 'Ese examen ya se envió: no hace falta otro código.');
       const nuevo = nuevoCodigo(t);
-      t[nuevo] = Object.assign({}, reg, { codigo: nuevo, generado_en: ahora(), generado_por: por, repone_a: codigo, otro_equipo: 0 });
+      const n = t[nuevo] = Object.assign({}, reg, { codigo: nuevo, generado_en: ahora(), generado_por: por, repone_a: codigo, otro_equipo: 0 });
+      // Un examen suspendido se reanuda con el código nuevo (docs/EXAMEN-SEB.md, 5): conserva preguntas, respuestas y el
+      // tiempo que le quedaba, y la suspensión queda en su bitácora
+      if (reg.suspendido) {
+        const ms = ahoraMs();
+        if (reg.iniciado_en) Object.assign(n, { suspension_ms: suspendidoMs(reg, ms), senal_en: iso(ms) });
+        n.eventos = (reg.eventos || []).concat([{ evento: 'suspension', inicio: reg.suspendido.en, fin: iso(ms), duracion_ms: ms - aMs(reg.suspendido.en), motivo: reg.suspendido.motivo, por: reg.suspendido.por, reanuda: por }]);
+        n.suspendido = null;
+      }
       reg.reemplazado_por = nuevo;
       if (!escribe(t)) return noGuarda('codigo');
       return responde(t[nuevo]);
@@ -479,7 +490,7 @@
         const reg = t[codigo];
         if (!reg || situacion(reg) !== 'contestando') return false;
         const ms = ahoraMs();
-        reg.iniciado_en = iso(ms - limiteMs(reg) - detenidoMs(reg, ms) + n * 60000);
+        reg.iniciado_en = iso(ms - limiteMs(reg) - detenidoMs(reg, ms) - suspendidoMs(reg, ms) + n * 60000);
         reg.senal_en = iso(ms);
         return escribe(t);
       },

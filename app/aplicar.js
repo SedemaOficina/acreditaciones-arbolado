@@ -166,8 +166,11 @@
       examen(x) {
         const { r, sit, nombre } = x;
         if (sit === 'terminado') return { medio: [estado(`Terminó a las ${hora(r.terminado_en)}`, 'ok'), r.motivo_fin === 'tiempo' ? nota('Se acabó el tiempo') : null], acciones: [boton('resultado', x, 'Ver resultado', `Ver el resultado de ${nombre}`)], hecha: true };
-        if (sit === 'suspendido') return { medio: [estado('Suspendido', 'error'), nota(r.suspendido.motivo)], hecha: true };
+        // Un examen suspendido puede seguir con otro código (docs/EXAMEN-SEB.md, 5; 23/12/2026)
+        if (sit === 'suspendido') return { medio: [estado('Suspendido', 'error'), nota(r.suspendido.motivo)], acciones: [boton('reponer', x, 'Código nuevo', `Dar un código nuevo a ${nombre} para que siga su examen`)] };
         const medio = [];
+        // Recién repuesto: su código, aquí mismo (como en «Pasar lista»)
+        if (sit === 'contestando' && recientes[x.id] && Date.now() - recientes[x.id] < 60000) medio.push(el('span', { class: 'mono examen-codigo recien-cambiado', texto: r.codigo }), estado('Código nuevo: el anterior ya no sirve', 'ok'));
         const p = r.pausa || {};
         if (sit === 'sin_empezar') medio.push(el('span', { class: 'mono examen-codigo', texto: r.codigo }), estado('Sin empezar', x.atencion ? 'pend' : ''), x.atencion ? nota('Si ya no lo va a presentar, deshaga su «Presente».') : null);
         else {
@@ -195,7 +198,7 @@
           const n = r ? r.calificacion : f.examen.calificacion;
           return { medio: [calificacion(n), estado(aprueba(n) ? 'Aprobó' : 'No aprobó', aprueba(n) ? 'ok' : 'error'), r ? nota(`${r.motivo_fin === 'tiempo' ? 'Se acabó el tiempo' : 'Envió'} a las ${hora(r.terminado_en)}`) : null] };
         }
-        if (sit === 'suspendido') return { medio: [estado('Suspendido', 'error'), nota(r.suspendido.motivo)] };
+        if (sit === 'suspendido') return { medio: [estado('Suspendido', 'error'), nota(r.suspendido.motivo), nota('Sin calificación. Si va a seguir, dele un código nuevo en «Examen».')] };
         // P241: qué resultado le toca a quien cumple la asistencia y no llega lo decide la Dirección; aquí no se le asigna ninguno
         if (sit === 'no_llego') return { medio: [estado('No llegó', 'error'), el('span', { class: 'pendiente', texto: 'Pendiente: la Dirección define su resultado' })] };
         if (sit === 'sin_derecho') return { medio: [estado('Sin derecho a examen', 'error'), nota(`Asistió ${f.previos} de ${f.dias} días; necesitaba ${f.minimo}`)] };
@@ -410,14 +413,17 @@
         G.pasarLista(datos, g, f, false, INSTRUCTOR.usuario).then(() => { pinta(true); FormKit.anuncia(`${nombre}: no llegó. Si llega después, márquela presente.`); }, noSeHizo(nombre));
       } else if (b.dataset.accion === 'reponer') {
         const r = codigoDe(f.inscripcion.id);
+        const quedaba = r.iniciado_en ? minutos(r.restante_ms).replace(/^quedan? /i, '') : '';
         FormKit.confirma(b, { titulo: `¿Dar un código nuevo a ${nombre}?`,
-          consecuencias: [`El código ${r.codigo} deja de servir.`, 'El examen sigue igual con el código nuevo: mismas preguntas, respuestas guardadas y el tiempo que le quede.'],
+          consecuencias: r.situacion === 'suspendido'
+            ? [`Su examen deja de estar suspendido y sigue donde se quedó: mismas preguntas, sus respuestas${quedaba ? ` y ${quedaba} de tiempo` : ''}.`, 'La suspensión y su motivo quedan en la bitácora del examen.']
+            : [`El código ${r.codigo} deja de servir.`, 'El examen sigue igual con el código nuevo: mismas preguntas, respuestas guardadas y el tiempo que le quede.'],
           si: 'Sí, dar un código nuevo' })
           .then((si) => { if (si) API.reponer(r.codigo, INSTRUCTOR.usuario).then((nuevo) => { recientes[f.inscripcion.id] = Date.now(); pinta(true); FormKit.anuncia(`Código nuevo de ${nombre}: ${nuevo.codigo.split('').join(' ')}.`); }, noSeHizo(nombre)); });
       } else if (b.dataset.accion === 'suspender') {
         suspenderA = { codigo: codigoDe(f.inscripcion.id).codigo, nombre, boton: b };
         $('[data-suspender-titulo]').textContent = `¿Suspender el examen de ${nombre}?`;
-        $('[data-suspender-de]').replaceChildren(...['Ya no podrá contestar y lo contestado no se califica.', 'La persona lee el motivo en su pantalla.'].map((t) => el('li', { texto: t })));
+        $('[data-suspender-de]').replaceChildren(...['Deja de contestar y su tiempo se detiene. Lo contestado se guarda, sin calificar.', 'La persona lee el motivo en su pantalla.', 'Si va a seguir, dele un código nuevo.'].map((t) => el('li', { texto: t })));
         $('#dlg-suspender').showModal();
         $('#motivo').focus();
       }
@@ -434,7 +440,7 @@
         formSusp.reset();
         instSusp.ctx.limpia('motivo');
         pinta(true);
-        APD.pintaAviso($('[data-aviso-accion]'), 'info', `Examen de ${nombre} suspendido`, 'Queda registrado con su motivo; lo contestado no se califica.', false);
+        APD.pintaAviso($('[data-aviso-accion]'), 'info', `Examen de ${nombre} suspendido`, 'Queda registrado con su motivo. Si va a seguir, dele un código nuevo.', false);
       },
       alFallar(err) { const a = $('[data-estado-envio] .aviso-texto', formSusp); if (err && err.mensaje && a) a.textContent = err.mensaje; }
     });

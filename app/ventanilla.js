@@ -210,16 +210,20 @@
   let cargaReabrir = false;
   const dReabrir = X && X.dialogo('reabrir', {
     alAbrir(datos, p, s) {
-      reabriendo = { p, s, destino: APD.destinoReapertura(s) };
+      // El mismo diálogo regresa un cotejo documental concluido por error (caso 4, 23/12/2026): también con cita nueva
+      const regresa = s.estado === 'lista_para_curso';
+      reabriendo = { p, s, regresa, destino: regresa ? 'validada_en_linea' : APD.destinoReapertura(s) };
       const f = dReabrir.form;
+      f.querySelector('[data-accion="enviar"]').textContent = regresa ? 'Regresar el cotejo documental' : 'Reabrir la solicitud';
       const conCita = reabriendo.destino === 'validada_en_linea';
-      f.querySelector('[data-reabrir-titulo]').textContent = `¿Reabrir la solicitud ${s.folio} de ${APD.nombreCompleto(p)}?`;
+      f.querySelector('[data-reabrir-titulo]').textContent = regresa ? `¿Regresar el cotejo documental de ${APD.nombreCompleto(p)}?` : `¿Reabrir la solicitud ${s.folio} de ${APD.nombreCompleto(p)}?`;
       f.querySelector('[data-reabrir-consecuencias]').replaceChildren(...[
         `Regresa a «${(APD.ESTADOS[reabriendo.destino] || {}).texto || reabriendo.destino}».`,
         conCita ? 'Se le da una cita nueva de cotejo documental.' : null,
         s.estado === 'concluida_sin_atender' && conCita && /No se presentó/.test(s.motivo_cierre || '') ? 'Su última inasistencia deja de contar.' : null,
         s.estado === 'sin_derecho_examen' ? 'Sale del grupo concluido y espera otro grupo.' : null,
-        `Queda en «Corregir un dato» con su motivo. Se reabre hasta el ${APD.fechaCorta(APD.limiteReabrir(datos, s.estado_desde))}.`
+        regresa ? `Conserva su lugar en la espera de grupo${s.factura_id ? ' y su factura' : ''}. Se inscribe cuando se concluya el cotejo documental nuevo.` : null,
+        regresa ? 'Queda en «Datos corregidos» con su motivo, y la persona recibe un correo.' : `Queda en «Corregir un dato» con su motivo. Se reabre hasta el ${APD.fechaCorta(APD.limiteReabrir(datos, s.estado_desde))}.`
       ].filter(Boolean).map((t) => el('li', { texto: t })));
       f.querySelector('[data-reabrir-cita]').hidden = !conCita;
       if (conCita) {
@@ -235,7 +239,7 @@
       }
     },
     enviar(d) {
-      const { p, s, destino } = reabriendo;
+      const { p, s, destino, regresa } = reabriendo;
       const conCita = destino === 'validada_en_linea';
       const fecha = conCita ? isoDe(d.nueva_fecha) : null;
       const finDeSemana = conCita ? APD_PERSONAL.motivoDiaCita(fecha) : null;
@@ -244,17 +248,19 @@
         folio: s.folio,
         antes: (d1) => {
           const x = d1.solicitud.find((y) => y.folio === s.folio);
-          if (!x || !sePuedeReabrir(d1, x)) return 'la solicitud ya cambió o pasó el plazo: recargue la página para verla como está';
+          if (regresa) {
+            if (!x || x.estado !== 'lista_para_curso') return 'la solicitud ya cambió o ya tiene grupo: recargue la página para verla como está';
+          } else if (!x || !sePuedeReabrir(d1, x)) return 'la solicitud ya cambió o pasó el plazo: recargue la página para verla como está';
           if (d1.solicitud.some((o) => o.id !== x.id && o.solicitante_id === x.solicitante_id && o.tipo_acreditacion === x.tipo_acreditacion && !APD.FINALES.includes(o.estado) && o.estado !== 'aprobada')) {
             return 'la persona ya inició otra solicitud de esa acreditación: siga con ésa';
           }
           return conCita && APD_PERSONAL.motivoHoraLlena(d1, fecha, d.nueva_hora) ? 'ese horario ya se llenó: elija otro' : null;
         },
-        evento: () => ({ tipo: 'reabrir', motivo: String(d.motivo || '').trim(), origen: d.origen, fecha, hora: conCita ? d.nueva_hora : null, perfil: PERFIL, por: quien.usuario }),
-        comprueba: (d2) => ((d2.solicitud.find((y) => y.folio === s.folio) || {}).estado === destino ? null : 'la solicitud no se reabrió: recargue la página para verla como está')
-      }).catch(mensajeGuardado('No se reabrió la solicitud', 'la reapertura'))
+        evento: () => ({ tipo: regresa ? 'regresar_cotejo' : 'reabrir', motivo: String(d.motivo || '').trim(), origen: d.origen, fecha, hora: conCita ? d.nueva_hora : null, perfil: PERFIL, por: quien.usuario }),
+        comprueba: (d2) => ((d2.solicitud.find((y) => y.folio === s.folio) || {}).estado === destino ? null : regresa ? 'el cotejo documental no se regresó: recargue la página para verlo como está' : 'la solicitud no se reabrió: recargue la página para verla como está')
+      }).catch(mensajeGuardado(regresa ? 'No se regresó el cotejo documental' : 'No se reabrió la solicitud', regresa ? 'el cambio' : 'la reapertura'))
         .then(({ datos: d2 }) => {
-          hecho = { tipo: 'reabierta', folio: s.folio };
+          hecho = { tipo: 'reabierta', folio: s.folio, regresa };
           dReabrir.dlg.close();
           ficha(d2, d2.solicitante.find((x) => x.id === p.id) || p, true);
         });
@@ -309,11 +315,11 @@
       }
       if (s && hecho.tipo === 'reabierta' && !APD.FINALES.includes(s.estado)) {
         const conCita = s.estado === 'validada_en_linea';
-        $('[data-ficha-datos]').before(FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: `Se reabrió la solicitud ${s.folio}`,
+        $('[data-ficha-datos]').before(FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: hecho.regresa ? `Se regresó el cotejo documental de ${s.folio}` : `Se reabrió la solicitud ${s.folio}`,
           texto: [`Regresó a «${(APD.ESTADOS[s.estado] || {}).texto || s.estado}».`, conCita ? `Cita nueva: ${APD.fechaLarga(s.cita_en, { hora: true })}.` : null, `Motivo: ${s.reabierta_motivo}`].filter(Boolean) }));
         if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'S10', para: 'personal', a: { nombre: APD.nombreCompleto(p), correo: p.correo },
           asunto: `Tu solicitud ${s.folio} sigue en trámite`, antes: $('[data-ficha-datos]'),
-          lineas: [`La Secretaría reabrió tu solicitud ${s.folio} (${APD.TIPOS[s.tipo_acreditacion]}).`, `Ahora está en «${(APD.ESTADOS[s.estado] || {}).texto || s.estado}».`,
+          lineas: [hecho.regresa ? `La Secretaría necesita repetir el cotejo documental de tu solicitud ${s.folio} (${APD.TIPOS[s.tipo_acreditacion]}). Conservas tu lugar en la espera de grupo.` : `La Secretaría reabrió tu solicitud ${s.folio} (${APD.TIPOS[s.tipo_acreditacion]}).`, `Ahora está en «${(APD.ESTADOS[s.estado] || {}).texto || s.estado}».`,
             conCita ? `Tu cita de cotejo documental es el ${APD.fechaLarga(s.cita_en, { hora: true })}.` : null, `Motivo: ${APD.paraTi(s.reabierta_motivo)}`].filter(Boolean) });
       }
       if (s && hecho.tipo === 'desbloqueada' && p.estado === 'activa') {
@@ -335,6 +341,12 @@
         const botones = [];
         if (APD.REABRIBLES.includes(s.estado) && sePuedeReabrir(datos, s)) {
           const b = el('button', { type: 'button', class: 'btn btn-secundario', 'data-reabrir': s.folio, texto: 'Reabrir la solicitud' });
+          b.addEventListener('click', () => dReabrir.abre(datos, p, s));
+          botones.push(b);
+        }
+        // Un cotejo documental concluido por error, antes de tener grupo (caso 4, 23/12/2026)
+        if (s.estado === 'lista_para_curso') {
+          const b = el('button', { type: 'button', class: 'btn btn-secundario', 'data-regresar-cotejo': s.folio, texto: 'Regresar el cotejo documental' });
           b.addEventListener('click', () => dReabrir.abre(datos, p, s));
           botones.push(b);
         }
@@ -372,7 +384,9 @@
         hijos.push(el('p', { class: 'ayuda', 'data-reprogramada-ya': s.folio, texto: tope(datos) === 1 ? 'La cita ya se reprogramó una vez: si no se presenta, se registra la inasistencia.' : `La cita ya se reprogramó ${tope(datos)} veces: si no se presenta, se registra la inasistencia.` }));
       }
       hijos.push(b);
-      tarjeta.append(el('div', { class: 'ficha-excepciones', 'data-excepciones': s.folio }, hijos));
+      const caja = tarjeta.querySelector('[data-excepciones]');
+      if (caja) caja.append(...hijos);
+      else tarjeta.append(el('div', { class: 'ficha-excepciones', 'data-excepciones': s.folio }, hijos));
     }
   }
 
@@ -388,7 +402,7 @@
   const desdeCita = new URLSearchParams(location.search).get('cita') || '';
   const PEDIDA = { cita: 'en su cita de cotejo documental', soporte: 'por soporte' };
   const NOMBRES_DATO = { nombre: 'Nombre y apellidos', curp: 'CURP', factura: 'Factura', estado_solicitud: 'Estado de la solicitud (reabrir)', calificacion: 'Calificación del examen (recálculo)',
-    adscripcion: 'Adscripción', estudios: 'Estudios y experiencia' };
+    adscripcion: 'Adscripción', estudios: 'Estudios y experiencia', entrega: 'Entrega de la credencial (deshacer)', factura_quitada: 'Factura quitada' };
   let corrigiendo = null;
   const mayus = (v) => String(v || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-MX');
   const verTarjeta = (cual) => {
@@ -495,8 +509,8 @@
   function perfilNoCumple(datos, s, n) {
     if (!s || !n || s.tipo_acreditacion !== 'dictaminador' || !['validada_en_linea', 'lista_para_curso'].includes(s.estado)) return '';
     const pf = APD.perfilAcademico(datos, n.nivel_estudios, n.estatus_estudios, n.carrera);
-    if (!pf || ['por_clasificar', 'no_cumple'].includes(pf.perfil)) return 'Con esos estudios el perfil de dictaminador queda por clasificar o no cumple: la corrección necesita otra revisión documental.';
-    if (s.modalidad === 'nueva' && Number(n.anios_experiencia || 0) < pf.minimo) return `Con esos estudios el perfil pide al menos ${pf.minimo} años de experiencia y la solicitud tiene ${n.anios_experiencia || 0}: la corrección necesita otra revisión documental.`;
+    if (!pf || ['por_clasificar', 'no_cumple'].includes(pf.perfil)) return 'Con esos estudios el perfil de dictaminador queda por clasificar o no cumple: no se corrige aquí. En su cita de cotejo documental, marque su comprobante de estudios y regrésele la solicitud con observaciones.';
+    if (s.modalidad === 'nueva' && Number(n.anios_experiencia || 0) < pf.minimo) return `Con esos estudios el perfil pide al menos ${pf.minimo} años de experiencia y la solicitud tiene ${n.anios_experiencia || 0}: no se corrige aquí. En su cita de cotejo documental, marque su comprobante de estudios y regrésele la solicitud con observaciones.`;
     return '';
   }
   function pintaPerfil(s, n, dato) {
@@ -656,7 +670,7 @@
         }
         Object.assign(ev, { adscripcion: tipo, organizacion_id: o ? o.id : null, organizacion_nombre: o ? o.nombre : '' });
         if (ev.adscripcion === s.adscripcion && (ev.organizacion_id || null) === (s.organizacion_id || null)) return Promise.reject({ errores: [{ campo: 'adscripcion', mensaje: 'Es igual a lo que ya tiene: elija la adscripción corregida.' }] });
-        if (s.factura_id && d1.solicitud.some((x) => x.id !== s.id && x.factura_id === s.factura_id)) return falla('Su factura ampara a otras personas de la misma institución: la adscripción no se corrige mientras Facturación no la sustituya');
+        if (s.factura_id && d1.solicitud.some((x) => x.id !== s.id && x.factura_id === s.factura_id)) return falla('Su factura ampara a otras personas de la misma institución: la adscripción se corrige cuando Facturación quite esa factura de esta solicitud');
       } else {
         const n = nuevaSolicitud(s);
         Object.assign(ev, { nivel_estudios: n.nivel_estudios, carrera: n.carrera, carrera_tecnica: n.carrera_tecnica, estatus_estudios: n.estatus_estudios, anios_experiencia: n.anios_experiencia });
