@@ -287,7 +287,7 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .menu-grupo { padding-block-start: var(--e-3); }
 .menu-grupo-titulo { margin: 0 0 var(--e-1); padding-inline: var(--e-3); font-size: var(--t-xs); font-weight: var(--peso-fuerte); letter-spacing: .06em; text-transform: uppercase; color: var(--gris); }
 .menu-lista { list-style: none; margin: 0; padding: 0; }
-.menu-enlace { display: flex; align-items: center; gap: var(--e-3); min-block-size: var(--objetivo-min); padding-inline: var(--e-3); border-radius: var(--r-ctrl); color: var(--texto); text-decoration: none; }
+.menu-enlace { display: flex; align-items: center; gap: var(--e-3); min-block-size: var(--objetivo-min); padding: calc(var(--e-1) / 2) var(--e-3); border-radius: var(--r-ctrl); color: var(--texto); text-decoration: none; }
 .menu-enlace .menu-icono { color: var(--gris); }
 .menu-enlace:hover { background: var(--fondo); }
 .menu-enlace:hover .menu-nombre { text-decoration: underline; }
@@ -1656,3 +1656,35 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 .persona-lateral-caso [data-anteriores] .revision-anterior { padding-block: var(--e-2) 0; }
 .persona-lateral-caso [data-anteriores] .revision-anterior > p { margin: 0; }
 .persona-lateral-caso [data-anteriores] .lista-obs { margin: var(--e-1) 0 0; padding-inline-start: var(--e-4); }
+
+/* ----- «Entregar la credencial» y «Atender la reposición» (decisión de Liber del 22/12/2026) -----
+   El marco de «Cotejo documental»: desde 1280 px, la persona y los pasos a la izquierda (sección «Escritorio»). Debajo de ese
+   ancho no hay franja que diga quién es: la persona va en una tarjeta arriba de los pasos. */
+.area-entrega .grupo-cabeza { margin-block-end: var(--e-3); }
+.area-entrega .grupo-cabeza > :is(h2, .bajada) { margin-block: 0; }
+.area-entrega .ver-acta { margin: 0 0 var(--e-3); }
+.area-entrega .ver-acta > a { display: inline-flex; align-items: center; min-block-size: var(--objetivo-min); }
+/* La fotografía ya guardada, junto a «Tomar otra» */
+.foto-guardada { display: flex; align-items: center; gap: var(--e-3); margin-block-end: var(--e-4); }
+.foto-guardada p { margin: 0; }
+@media (max-width: 1279.98px) {
+  .area-entrega > .barra-fija { position: static; margin: 0 0 var(--e-4); padding: 0; background: none; border: 0; box-shadow: none; }
+  .area-entrega .persona-lateral {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--e-2) var(--e-3); padding: var(--e-3); margin-block-end: var(--e-3);
+    background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja);
+  }
+  .area-entrega .persona-lateral p { margin: 0; }
+  .area-entrega .persona-lateral .perfil-foto { width: var(--e-9); }
+  .area-entrega .persona-lateral :is(.franja-quien, .franja-datos) { display: block; grid-area: auto; }
+  .area-entrega .franja-nombre { font-weight: var(--peso-fuerte); }
+  .area-entrega .persona-lateral-caso { grid-column: 1 / -1; display: grid; justify-items: stretch; gap: var(--e-1); margin: 0; text-align: start; }
+  .area-entrega .persona-lateral-caso .titulo-paso { font-size: var(--t-base); }
+  .area-entrega .persona-lateral-caso .linea-datos { justify-content: flex-start; }
+  .area-entrega .franja-datos > .plegable-titulo { min-block-size: var(--objetivo-min); max-inline-size: none; justify-content: flex-start; }
+  .area-entrega .franja-datos-panel { position: static; inline-size: auto; max-block-size: none; padding: var(--e-3); box-shadow: none; }
+}
+@media (min-width: 1280px) {
+  /* El regreso ya está en el menú; mientras carga (sin la persona), el mensaje ocupa todo el ancho */
+  .volver-chico { display: none; }
+  .area-entrega:has(> .barra-fija[hidden]) :is(#formulario, .avisos-escritorio) { grid-column: 1 / -1; }
+}
