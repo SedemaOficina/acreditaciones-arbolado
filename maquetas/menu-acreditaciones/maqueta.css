@@ -1,0 +1,19 @@
+/* MAQUETA (22/12/2026): sólo lo que las hojas del sitio todavía no traen */
+.persona-lateral-caso .mq-linea { display: block; text-align: center; }
+.mq-hoja { display: block; width: 100%; }
+@media (max-width: 1279.98px) {
+  .persona-lateral { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-2) var(--e-3); align-items: center; padding: var(--e-3); margin-block-end: var(--e-3); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
+  .persona-lateral .perfil-foto { width: var(--e-9); }
+  .persona-lateral p { margin: 0; }
+  .persona-lateral-caso { grid-column: 1 / -1; }
+  .persona-lateral-caso .titulo-paso { font-size: var(--t-base); }
+  .persona-lateral-caso .mq-linea { text-align: start; }
+}
+/* Nombres de dos renglones en el menú: con aire entre una entrada y la siguiente */
+.menu-enlace { padding-block: calc(var(--e-1) / 2); }
+.filtros-dos { align-items: start; }
+.filtros-dos .campo { margin-block: 0 var(--e-3); }
+@media (max-width: 1279.98px) {
+  .persona-lateral .franja-quien, .persona-lateral .franja-datos { display: block; }
+  .persona-lateral .franja-nombre { font-weight: var(--peso-fuerte); }
+}

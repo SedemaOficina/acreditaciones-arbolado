@@ -1562,7 +1562,7 @@
     {
       "id": "P201",
       "titulo": "Quién puede cancelar una acreditación: ¿«administración» son los directivos? (P201)",
-      "como": "Decisión de Liber del 26/10/2026: perfil nuevo «directivo», distinto de la administración del sistema. El directivo ve «Acreditaciones» (lista y ficha) con «Cancelar acreditación», sin la cola de reposiciones; cuenta ficticia directivo.ficticio. Cambio de Liber del 15/12/2026: perfiles_cancelan_acreditacion = directivo,administracion (la persona instructora ya no cancela; la administración del sistema puede hacerlo todo); lineamientos 0.13, art. de personas que pueden determinar la cancelación.",
+      "como": "Decisión de Liber del 26/10/2026: perfil nuevo «directivo», distinto de la administración del sistema. El directivo ve «Consulta de acreditaciones» (lista y ficha) con «Cancelar acreditación», sin la cola de reposiciones; cuenta ficticia directivo.ficticio. Cambio de Liber del 15/12/2026: perfiles_cancelan_acreditacion = directivo,administracion (la persona instructora ya no cancela; la administración del sistema puede hacerlo todo); lineamientos 0.13, art. de personas que pueden determinar la cancelación.",
       "fecha": "2026-10-26"
     },
     {
@@ -1608,7 +1608,7 @@
     {
       "id": "P203",
       "titulo": "Pantalla del personal para emitir la acreditación y registrar la entrega",
-      "como": "Decisión de Liber del 13/12/2026 («Sí, en otro PR»): «Entregar la credencial» (entregar.html), desde «Acreditaciones» → «Credenciales por entregar» y desde la ficha de la acreditación. Va por partes: comprobar la identidad con la identificación oficial y emitir; tomar la fotografía de la credencial; imprimir la credencial (con esa fotografía) y el comprobante de recepción; cargar el comprobante firmado y registrar la entrega. Sigue las reglas que la base ya tenía (sin_foto_credencial, sin_acuse_entrega, entrega_al_emitir). El directivo sólo consulta. Queda pendiente no entregar mientras haya saldo de parcialidades (decisión del 11/12/2026; bloques siguientes de facturación, P219).",
+      "como": "Decisión de Liber del 13/12/2026 («Sí, en otro PR»): «Entregar la credencial» (entregar.html), desde «Credenciales por entregar» (entrada propia del menú desde el 22/12/2026) y desde la ficha de la acreditación. Va por partes: comprobar la identidad con la identificación oficial y emitir; tomar la fotografía de la credencial; imprimir la credencial (con esa fotografía) y el comprobante de recepción; cargar el comprobante firmado y registrar la entrega. Sigue las reglas que la base ya tenía (sin_foto_credencial, sin_acuse_entrega, entrega_al_emitir). El directivo sólo consulta. Queda pendiente no entregar mientras haya saldo de parcialidades (decisión del 11/12/2026; bloques siguientes de facturación, P219).",
       "fecha": "2026-12-13"
     },
     {

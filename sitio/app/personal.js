@@ -698,7 +698,7 @@
      Menú lateral (decisiones de Liber del 14/12/2026, maqueta en maquetas/menu-lateral/): desde 1024 px, columna a la
      izquierda con las secciones agrupadas por categoría, con icono, nombre completo y, donde hay trabajo, un globito con lo
      pendiente; desde 1600 px abierta y empujando el contenido (se pliega a una barra de iconos y recuerda la elección); entre
-     1024 y 1599 px empieza plegada y se abre encima del contenido, que no se mueve. En Revisar, Cotejo, Factura y Entregar (tres columnas
+     1024 y 1599 px empieza plegada y se abre encima del contenido, que no se mueve. En Revisar, Cotejo, Factura, Entregar y Reposición (con su columna
      desde 1280 px) empieza plegado. En teléfono y tableta, un renglón con el nombre y el botón «Menú», que despliega la
      lista en la página, sin cubrir nada. Un perfil con una sola sección (facturación) no lleva columna. */
   // El perfil con que entra cada pantalla del personal cuando no se dice (perfilDePrueba de cada una); las demás, revisión y cotejo
@@ -708,7 +708,8 @@
   const CATEGORIAS_MENU = [
     ['Trámites', ['revision', 'citas', 'ventanilla']],
     ['Capacitación', ['grupos', 'terminados', 'capacitacion', 'material', 'asistencia', 'aplicar']],
-    ['Acreditaciones', ['acreditaciones']],
+    // Tres entradas (decisión de Liber del 22/12/2026): lo que hay que atender, con su globito, y la consulta del padrón
+    ['Acreditaciones', ['credenciales', 'reposiciones', 'acreditaciones']],
     ['Facturación', ['facturacion']],
     ['Administración', ['configuracion', 'catalogos']],
     // «Ayuda», al final y para todos los perfiles (bloque 1B de la barra lateral, 16/12/2026)
@@ -730,10 +731,12 @@
     material: 'Suba, reemplace, publique u oculte los documentos del material de estudio que se ven en la página pública.',
     asistencia: 'Capture la asistencia de sus grupos, día por día.',
     aplicar: 'El último día, pase lista en el salón de cómputo y entregue a cada persona presente su código del examen.',
+    credenciales: 'Emita y entregue la credencial a quienes aprobaron el examen.',
+    reposiciones: 'Revise las actas de pérdida o robo y entregue las credenciales repuestas.',
     acreditaciones: {
-      general: 'Entregue las credenciales, atienda las reposiciones y consulte el padrón de acreditaciones.',
-      administracion: 'Entregue las credenciales, atienda las reposiciones, consulte el padrón y cancele una acreditación con motivo y fundamento.',
-      directivo: 'Consulte el padrón y la ficha de cada acreditación; desde la ficha, cancele una con motivo y fundamento.'
+      general: 'Busque una acreditación, vigente o no, y vea su ficha.',
+      administracion: 'Busque una acreditación, vigente o no; desde su ficha, cancélela con motivo y fundamento.',
+      directivo: 'Busque una acreditación, vigente o no; desde su ficha, cancélela con motivo y fundamento.'
     },
     facturacion: 'Cargue la factura del pago (PDF y XML) de quienes ya pagaron en su cita; con ella pasan a la espera de grupo.',
     configuracion: {
@@ -746,7 +749,7 @@
   const descripcionDe = (clave, perfil) => { const d = DESCRIPCIONES_MENU[clave]; return typeof d === 'string' ? d : d ? (d[perfil] || d.general) : ''; };
   // Pantallas de trabajo sobre un trámite: el menú empieza plegado (decisión de Liber del 14/12/2026; más abajo, las que
   // llevan su propia columna lateral)
-  const PANTALLAS_DE_TRABAJO = ['revisar.html', 'cotejo.html', 'factura.html', 'entregar.html'];
+  const PANTALLAS_DE_TRABAJO = ['revisar.html', 'cotejo.html', 'factura.html', 'entregar.html', 'atender-reposicion.html'];
   const CLAVE_MENU = 'apd.personal.menu';
   // Iconos de trazo (24 × 24, del color del texto), uno por acción; decorativos: el nombre va siempre en texto
   const ICONOS_MENU = {
@@ -759,6 +762,8 @@
     material: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2"/><path d="M9 7h6"/>',
     asistencia: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
     aplicar: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+    credenciales: '<rect x="2" y="4" width="20" height="13" rx="2"/><circle cx="8" cy="9.5" r="1.8"/><path d="M5 14a3 3 0 0 1 6 0M14 9h5"/><path d="m13 20 2 2 5-5"/>',
+    reposiciones: '<path d="M4 11a8 8 0 0 1 14-4l2 2"/><path d="M20 4v5h-5"/><path d="M20 13a8 8 0 0 1-14 4l-2-2"/><path d="M4 20v-5h5"/>',
     acreditaciones: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16a3 3 0 0 1 6 0M14 10h5M14 14h3"/>',
     facturacion: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
     catalogos: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
@@ -793,6 +798,69 @@
   const leeMenu = () => { try { return JSON.parse(global.localStorage.getItem(CLAVE_MENU)) || {}; } catch (e) { return {}; } };
   const guardaMenu = (cambio) => { try { global.localStorage.setItem(CLAVE_MENU, JSON.stringify({ ...leeMenu(), ...cambio })); } catch (e) { /* sin almacenamiento */ } };
 
+  /* Credenciales por entregar (P203): aprobadas sin acreditación (por emitir) y emitidas en el sistema sin entregar ni cancelar;
+     primero las de examen más antiguo. Las usan su página y el globito del menú: [{ s, a, examen }] */
+  function credencialesPorEntregar(datos) {
+    const examenDe = (s) => {
+      const ins = datos.inscripcion.filter((i) => i.solicitud_id === s.id).map((i) => i.id);
+      return datos.examen.filter((x) => ins.includes(x.inscripcion_id)).map((x) => String(x.presentado_en).slice(0, 10)).sort().pop() || '';
+    };
+    return datos.solicitud.map((s) => {
+      const a = datos.acreditacion.find((x) => x.solicitud_id === s.id && x.origen === 'sistema');
+      if (a ? a.entregada_en || a.cancelada_en : s.estado !== 'aprobada') return null;
+      return { s, a, examen: examenDe(s) };
+    }).filter(Boolean).sort((x, y) => x.examen.localeCompare(y.examen) || x.s.folio.localeCompare(y.s.folio));
+  }
+  /* Reposiciones abiertas (P140): primero las que esperan al personal (acta por revisar y por entregar) y, de ellas, las más
+     antiguas. Las usan su página y el globito del menú: [{ r, a }] */
+  function reposicionesPorAtender(datos) {
+    const porId = Object.fromEntries(datos.acreditacion.map((a) => [a.id, a]));
+    return (datos.reposicion || []).filter((r) => APD.REPOSICION_ABIERTA.includes(r.estado) && porId[r.acreditacion_id])
+      .sort((x, y) => Number(x.estado === 'con_observaciones') - Number(y.estado === 'con_observaciones') || String(x.solicitada_en).localeCompare(String(y.solicitada_en)))
+      .map((r) => ({ r, a: porId[r.acreditacion_id] }));
+  }
+  /* Los datos de una reposición, [etiqueta, valor]: los ven «Atender la reposición» y la ficha de la acreditación */
+  function datosReposicion(datos, r) {
+    const MOTIVO = { perdida: 'Pérdida', robo: 'Robo', deterioro: 'Deterioro' };
+    // Por deterioro no hay acta (art. 15): ni acta ni revisión; al entregar, el personal recibe la deteriorada
+    const deterioro = r.motivo === 'deterioro';
+    const f = (datos.factura || []).find((x) => x.id === r.factura_id);
+    return [
+      ['Pedida el', APD.fechaCorta(r.solicitada_en, { hora: true })],
+      ['Motivo', MOTIVO[r.motivo] || r.motivo],
+      ['Acta', deterioro ? '' : r.acta_nombre_archivo || r.acta_nombre_original || 'Acta'],
+      ['Observaciones del acta', r.estado === 'con_observaciones' ? r.observacion : ''],
+      ['Acta revisada el', r.revisada_en ? APD.fechaCorta(r.revisada_en, { hora: true }) : ''],
+      ['Cuota de reposición indicada', r.pago_monto != null ? APD.moneda(r.pago_monto) : r.estado === 'acta_aceptada' ? 'Sin monto vigente' : ''],
+      ['Credencial repuesta el', r.repuesta_en ? APD.fechaCorta(r.repuesta_en) : ''],
+      ['Credencial deteriorada', deterioro && r.estado === 'repuesta' ? 'Recibida al entregar la nueva' : ''],
+      // La factura de la cuota, leída de su XML (bloque 3 de facturación)
+      ['Factura', r.estado === 'repuesta' ? (f ? `${f.rfc_receptor} · ${f.nombre_receptor} · ${f.folio_fiscal}` : 'Registrada') : ''],
+      ['Cancelada', r.estado === 'cancelada' ? r.observacion : '']
+    ];
+  }
+  /* Guardar un evento de una acreditación (cancelarla o un paso de su reposición): comprueba después que la base lo aplicó y,
+     si no, lo retira y lo dice (nunca un éxito falso). Lo usan su ficha y «Atender la reposición».
+     { numero, perfil, aqui } → { guarda(evento, aplicado, titulo), noSeHizo(titulo, motivo) } */
+  function eventosDeAcreditacion({ numero, perfil, aqui }) {
+    const quien = quienEs(perfil);
+    // Un cambio que la base no aplicó: el aviso del formulario lo dice, con el enlace para ver cómo está ahora
+    const noSeHizo = (titulo, motivo) => APD.rechazo(titulo, `${motivo.charAt(0).toLocaleUpperCase('es-MX')}${motivo.slice(1)}. Lo que escribió sigue aquí.`,
+      { href: aqui(), texto: 'Ver la acreditación como está ahora' }, 'conflicto');
+    function guarda(evento, aplicado, titulo) {
+      const A = typeof APD_ARCHIVOS_PRUEBA !== 'undefined' ? APD_ARCHIVOS_PRUEBA : null;
+      const ev = A && A.guardaEventoAcreditacion(Object.assign({ numero, por: quien.usuario, perfil }, evento));
+      if (!ev) return Promise.reject(APD.noGuardo(titulo, 'el registro de prueba', 'usted'));
+      return APD.cargar().then((d2) => {
+        const motivo = aplicado(d2);
+        if (!motivo) return d2;
+        A.retiraEventoAcreditacion(ev.en);
+        return Promise.reject(noSeHizo(titulo, motivo));
+      });
+    }
+    return { guarda, noSeHizo };
+  }
+
   /* Lo pendiente de cada sección, para el globito: sólo donde hay trabajo que atender, con las mismas cuentas que los
      indicadores de «Revisión documental» y «Grupos por confirmar». [número, texto para el lector, urgente, aviso visible] */
   function pendientesMenu(datos, perfil) {
@@ -804,6 +872,9 @@
       revision: [enviadas.length, `por revisar${atrasadas ? `, ${APD.plural(atrasadas, 'atrasada', 'atrasadas')}` : ''}`, atrasadas > 0,
         atrasadas ? APD.plural(atrasadas, 'atrasada', 'atrasadas') : ''],
       citas: [porAtender, 'por atender hoy', false],
+      credenciales: [credencialesPorEntregar(datos).length, 'por entregar', false],
+      // Las que esperan a la Secretaría; la que espera el acta corregida de la persona no cuenta
+      reposiciones: [reposicionesPorAtender(datos).filter((x) => x.r.estado !== 'con_observaciones').length, 'por atender', false],
       // «Grupos», uno solo para todos (16/12/2026): sólo lo que ese perfil puede hacer hoy ahí (22/12/2026). Antes Capacitación
       // contaba también los grupos incompletos, y Atención de trámites, a personas con las que no había nada que hacer
       grupos: [porHacerEnGrupos(datos, perfil), 'por hacer', false]
@@ -867,8 +938,9 @@
     ? href : `${href}${href.includes('?') ? '&' : '?'}perfil=${perfil}`);
   function seccionesDelPerfil(perfil) {
     const seccion = (href, clave, texto) => ({ href: enlaceDelPerfil(href, perfil), clave, texto });
-    // «Acreditaciones» (consulta, cancelación y reposición; sesión de trabajo del 23/10/2026), con el perfil de la prueba
-    const acreditaciones = seccion('acreditaciones.html', 'acreditaciones', 'Acreditaciones');
+    // «Acreditaciones» en tres entradas (decisión de Liber del 22/12/2026): credenciales por entregar, reposiciones por
+    // atender y la consulta del padrón, que antes iban juntas en una pantalla. El directivo sólo consulta (P201)
+    const acreditaciones = seccion('acreditaciones.html', 'acreditaciones', 'Consulta de acreditaciones');
     // «Grupos terminados»: debajo de «Grupos» para todos los que ven «Grupos» (decisión de Liber del 22/12/2026)
     const terminados = seccion('grupos-terminados.html', 'terminados', 'Grupos terminados');
     const secciones = perfil === 'instructor'
@@ -886,7 +958,7 @@
         // Facturación (decisión D5 de Liber, 13/12/2026): sólo su bandeja
         : perfil === 'facturacion' ? [seccion('facturacion.html', 'facturacion', 'Facturación')]
           : [seccion('revision.html', 'revision', 'Revisión documental'), seccion('citas.html', 'citas', 'Cotejo documental'), seccion('grupos.html', 'grupos', 'Grupos'), terminados,
-            acreditaciones,
+            seccion('credenciales.html', 'credenciales', 'Credenciales por entregar'), seccion('reposiciones.html', 'reposiciones', 'Reposiciones por atender'), acreditaciones,
             // Consulta general del trámite de una persona (sin registro asistido, decisión de Liber del 26/10/2026)
             seccion('ventanilla.html', 'ventanilla', 'Consulta de trámites')]
             // Administración: además asigna instructor y confirma grupos (perfiles_asignan_instructor) y lleva «Configuración»
@@ -1064,6 +1136,45 @@
     acomoda();
   }
 
+  /* «Entregar la credencial» y «Atender la reposición» con el diseño de «Cotejo documental» (decisión de Liber del 22/12/2026):
+     la persona y los pasos en la columna [data-columna]. Desde 1280 px va a la izquierda; debajo, arriba de lo que toca hacer.
+     p: la persona; caso y linea: qué acreditación es; detalle: [título, pares] de lo que se consulta plegado; pasos: sus
+     nombres; actual: el que toca (pasos.length si ya terminó); alIr: los pasos ya abiertos, { índice: función }. Sin pasos, sólo
+     la persona. */
+  function columnaDeTrabajo(datos, { p, caso, linea, detalle, pasos = [], actual = 0, alIr = {} }) {
+    const columna = document.querySelector('[data-columna]');
+    const nombre = APD.nombreCompleto(p);
+    const foto = el('div', { class: 'perfil-foto perfil-foto-chica' }, [el('span', { class: 'perfil-iniciales', 'aria-hidden': 'true', texto: `${(p.nombre || '').charAt(0)}${(p.primer_apellido || '').charAt(0)}` })]);
+    // La fotografía de su cuenta, para comprobar que es ella
+    if (typeof APD_ARCHIVOS_PRUEBA !== 'undefined') {
+      APD_ARCHIVOS_PRUEBA.foto(p.curp).then((r) => { if (r && r.blob) foto.append(el('img', { class: 'perfil-imagen', src: URL.createObjectURL(r.blob), alt: `Fotografía de la cuenta de ${nombre}` })); });
+    }
+    columna.querySelector('[data-persona]').replaceChildren(foto,
+      el('div', { class: 'franja-quien' }, [el('p', { class: 'franja-nombre', texto: nombre }), el('p', { class: 'franja-dato mono', texto: p.curp || '' })]),
+      el('div', { class: 'persona-lateral-caso' }, [el('p', { class: 'titulo-paso', texto: caso }), APD.lineaDatos(linea.filter(Boolean)),
+        el('details', { class: 'plegable franja-datos' }, [el('summary', { class: 'plegable-titulo', texto: detalle[0] }), el('div', { class: 'franja-datos-panel' }, [APD.datosLista(detalle[1])])])]));
+    const lugar = columna.querySelector('[data-pasos]');
+    const pinta = (ahora) => {
+      if (!pasos.length) { lugar.replaceChildren(); return; }
+      const paso = (texto, i) => {
+        const hecho = i < actual && i !== ahora;
+        const partes = [el('span', { class: 'pasos-bolita' }, [el('span', { class: 'pasos-num', texto: String(i + 1) }), APD.icono('palomita', 'icono icono-sm pasos-icono pasos-hecho')]),
+          el('span', { class: 'pasos-etq' }, [document.createTextNode(texto), hecho ? el('span', { class: 'solo-lector', texto: ' (hecho)' }) : ''].filter(Boolean))];
+        const attrs = { class: 'pasos-btn', 'data-hecho': hecho ? '' : null, 'aria-current': i === ahora ? 'step' : null };
+        // Sólo es un botón el paso al que de verdad se puede ir
+        if (!alIr[i] || i === ahora) return el('li', { class: 'pasos-item' }, [el('div', attrs, partes)]);
+        const b = el('button', { type: 'button', ...attrs, 'aria-label': `Ir al paso ${i + 1} de ${pasos.length}: ${texto}` }, partes);
+        b.addEventListener('click', () => { pinta(i); alIr[i](); });
+        return el('li', { class: 'pasos-item' }, [b]);
+      };
+      lugar.replaceChildren(el('nav', { 'aria-label': 'Avance' }, [el('ol', { class: 'pasos' }, pasos.map(paso)),
+        el('p', { class: 'pasos-actual', 'aria-hidden': 'true', texto: ahora < pasos.length ? `Paso ${ahora + 1} de ${pasos.length} · ${pasos[ahora]}` : 'Terminado' })]));
+    };
+    pinta(actual);
+    columna.hidden = false;
+    return { ir: pinta };
+  }
+
   /* Concentrado de asistencia del grupo (pedido de Liber, 2026-10-18): una fila por persona y una columna por día, con
      los días asistidos y si conserva el derecho a examen. La captura sigue siendo por día («Asistencia»); esto es la
      vista de conjunto, en la ficha del grupo (en curso o concluido). El último día es el del examen:
@@ -1137,6 +1248,7 @@
 
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita, motivoHoraLlena,
+    credencialesPorEntregar, reposicionesPorAtender, datosReposicion, eventosDeAcreditacion, columnaDeTrabajo,
     iconoMenu, insigniaTipo, diaDelCurso, gruposDeHoy, proximosDe, pintaMisGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, limiteConfirmar, siguePara, esperaDeCurso, armaGrupos, leTocaGrupo, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral, franjaEnColumna };

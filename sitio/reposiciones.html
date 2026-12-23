@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="sia-version" content="0.151">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Reposiciones por atender · Personal · Acreditaciones de arbolado urbano</title>
+<meta name="description" content="Reposiciones de credencial por atender: actas por revisar y credenciales por entregar, para el personal de la Secretaría. Versión de prueba con datos ficticios.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.1">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.9.1">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.1">
+<link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.9.1">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.1">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.1">
+<link rel="stylesheet" href="app/apd.css?v=0.151">
+</head>
+<body>
+<a class="salto" href="#contenido">Ir al contenido</a>
+<aside class="entorno-pruebas" aria-label="Aviso de entorno">Versión de prueba · datos ficticios · acceso del personal simulado · nada sale de este navegador · fecha simulada: <span data-corte></span></aside>
+
+<header class="cabecera">
+  <div class="cabecera-int">
+    <a href="https://www.sedema.cdmx.gob.mx/" class="cabecera-enlace"><img class="cabecera-logo" src="formkit/imagenes/logotipo-sedema.png" width="477" height="96" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente. Ir al sitio de la Secretaría"></a>
+    <div class="cabecera-titulo"><h1 class="titulo-pagina">Acreditaciones de arbolado urbano · Personal</h1></div>
+  </div>
+</header>
+
+<!-- Menú lateral del personal por perfil (decisión de Liber del 14/12/2026): fuera de <main>, antes; lo pinta
+     APD_PERSONAL.pintaSesion. Desde 1024 px, columna a la izquierda; en teléfono y tableta, renglón con el botón «Menú». -->
+<div class="marco-personal">
+<aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
+<main class="pagina pagina-amplia" id="contenido">
+
+  <!-- «Reposiciones por atender» (P140), en su propia página del menú (decisión de Liber del 22/12/2026). Cada fila abre «Atender
+       la reposición». El directivo no atiende reposiciones (P201) ni la ve en su menú. -->
+  <section class="tarjeta" aria-labelledby="t-reposiciones" data-reposiciones>
+    <h2 class="titulo-paso" id="t-reposiciones">Reposiciones por atender</h2>
+    <p class="bajada">Por pérdida o robo, revise el acta; por deterioro no hay acta. Cuando la persona llegue con su pago, entréguele la credencial.</p>
+    <!-- La cuenta se escribe al cargar (no es región viva) -->
+    <p class="resumen-filtro" data-cuenta-reposiciones>Cargando las reposiciones…</p>
+    <div class="tabla-marco" data-tabla data-clave="numero" data-reposiciones-tabla>
+      <table class="tabla tabla-bandeja">
+        <caption class="solo-lector">Reposiciones de credencial por atender</caption>
+        <thead><tr><th scope="col">Persona</th><th scope="col">Número de acreditación</th><th scope="col">Pedida el</th><th scope="col">Situación</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
+        <tbody data-filas-reposiciones></tbody>
+      </table>
+      <p class="tabla-vacia" data-tabla-vacia hidden>No hay reposiciones por atender.</p>
+    </div>
+  </section>
+</main>
+</div>
+
+<footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
+  <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->
+  <div id="version-sia" data-testid="version-sia"></div>
+</footer>
+
+<script src="app/perfil-academico.js?v=0.151" defer></script>
+<script src="app/apd.js?v=0.151" defer></script>
+<!-- Versión de prueba: lo registrado en este navegador. -->
+<script src="app/archivos-prueba.js?v=0.151" defer></script>
+<script src="app/personal.js?v=0.151" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.9.1" defer></script>
+<script src="app/mensajes-usted.js?v=0.151" defer></script>
+<script src="formkit/js/iconos.js?v=1.9.1" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.9.1" defer></script>
+<script src="formkit/modulos/tabla/tabla.js?v=1.9.1" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
+<script src="app/reposiciones.js?v=0.151" defer></script>
+<!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
+<script src="app/casos-prueba.js?v=0.151" defer></script>
+<script src="app/pruebas.js?v=0.151" defer></script>
+<script src="app/recorrido.js?v=0.151" defer></script>
+<script src="app/version-visible.js?v=0.151" defer></script>
+</body>
+</html>

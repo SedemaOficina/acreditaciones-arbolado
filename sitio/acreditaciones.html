@@ -7,8 +7,8 @@
 <meta name="sia-version" content="0.151">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Acreditaciones · Personal · Acreditaciones de arbolado urbano</title>
-<meta name="description" content="Consulta de las acreditaciones, su cancelación y la reposición de credenciales, para el personal de la Secretaría. Versión de prueba con datos ficticios.">
+<title>Consulta de acreditaciones · Personal · Acreditaciones de arbolado urbano</title>
+<meta name="description" content="Consulta de las acreditaciones, para el personal de la Secretaría. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.1">
 <link rel="stylesheet" href="formkit/css/base.css?v=1.9.1">
@@ -36,50 +36,31 @@
 <aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
 <main class="pagina pagina-amplia" id="contenido">
 
-  <!-- Consulta del padrón para el personal (sesión de trabajo del 23/10/2026): desde aquí se abre la ficha de una
-       acreditación para cancelarla (P120) o atender la reposición de su credencial (P140). No había otra pantalla del
-       personal que mostrara las acreditaciones de una persona. -->
-  <!-- Credenciales por entregar (P203, 13/12/2026): quien aprobó el examen y todavía no recibe su credencial; se entrega el
-       mismo día del examen, en el Vivero. Cada fila abre «Entregar la credencial». El directivo no entrega (P201). -->
-  <section class="tarjeta" aria-labelledby="t-por-entregar" data-por-entregar>
-    <h2 class="titulo-paso" id="t-por-entregar">Credenciales por entregar</h2>
-    <p class="bajada">Quienes aprobaron el examen y aún no reciben su credencial.</p>
-    <p class="resumen-filtro" data-cuenta-por-entregar>Cargando las credenciales por entregar…</p>
-    <div class="tabla-marco" data-tabla data-clave="folio" data-por-entregar-tabla>
-      <table class="tabla tabla-bandeja">
-        <caption class="solo-lector">Credenciales por entregar</caption>
-        <thead><tr><th scope="col">Persona</th><th scope="col">Acreditación</th><th scope="col">Examen</th><th scope="col">Situación</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
-        <tbody data-filas-por-entregar></tbody>
-      </table>
-      <p class="tabla-vacia" data-tabla-vacia hidden>No hay credenciales por entregar.</p>
-    </div>
-  </section>
-
-  <section class="tarjeta" aria-labelledby="t-reposiciones" data-reposiciones>
-    <h2 class="titulo-paso" id="t-reposiciones">Reposiciones por atender</h2>
-    <p class="bajada">Por pérdida o robo, revise el acta; por deterioro no hay acta. Cuando la persona llegue con su pago, entréguele la credencial.</p>
-    <!-- La cuenta se escribe al cargar (no es región viva) -->
-    <p class="resumen-filtro" data-cuenta-reposiciones>Cargando las reposiciones…</p>
-    <div class="tabla-marco" data-tabla data-clave="numero" data-reposiciones-tabla>
-      <table class="tabla tabla-bandeja">
-        <caption class="solo-lector">Reposiciones de credencial por atender</caption>
-        <thead><tr><th scope="col">Persona</th><th scope="col">Número de acreditación</th><th scope="col">Pedida el</th><th scope="col">Situación</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
-        <tbody data-filas-reposiciones></tbody>
-      </table>
-      <p class="tabla-vacia" data-tabla-vacia hidden>No hay reposiciones por atender.</p>
-    </div>
-  </section>
-
+  <!-- «Consulta de acreditaciones»: el padrón para el personal (sesión de trabajo del 23/10/2026). Desde aquí se abre la ficha de
+       una acreditación, y desde ella se cancela (P120). Las credenciales por entregar y las reposiciones por atender tienen su
+       propia página en el menú (decisión de Liber del 22/12/2026). -->
   <section class="tarjeta" aria-labelledby="t-acreditaciones">
-    <h2 class="titulo-paso" id="t-acreditaciones">Acreditaciones</h2>
-
+    <h2 class="titulo-paso" id="t-acreditaciones">Consulta de acreditaciones</h2>
+    <p class="bajada">Todas las acreditaciones, vigentes o no.</p>
     <!-- La búsqueda no se envía: sólo ordena la vista. -->
-    <form id="filtros" class="filtros-bandeja" data-formkit role="search" aria-label="Buscar una acreditación" action="#">
+    <form id="filtros" class="filtros-bandeja filtros-compactos filtros-dos" data-formkit role="search" aria-label="Buscar y filtrar las acreditaciones" action="#">
       <div class="campo" data-campo="buscar" data-uso="Encontrar una acreditación; no se guarda.">
-        <label class="etiqueta" for="buscar">Buscar una acreditación</label>
-        <p class="ayuda">Número de acreditación (PD-… o DT-…), nombre o CURP.</p>
+        <label class="etiqueta" for="buscar">Buscar por número, nombre o CURP</label>
         <!-- autocomplete off: búsqueda de quien consulta; no es un dato suyo. -->
         <input class="control" id="buscar" name="buscar" type="search" maxlength="60" autocomplete="off" spellcheck="false">
+      </div>
+      <button type="button" class="btn btn-secundario btn-filtrar" aria-expanded="false" aria-controls="filtros-extra" data-filtrar>Filtrar</button>
+      <div class="filtros-extra" id="filtros-extra" data-plegado="true">
+        <div class="campo" data-campo="f_tipo" data-uso="Filtrar la vista por acreditación; no se guarda.">
+          <label class="etiqueta" for="f_tipo">Acreditación</label>
+          <!-- autocomplete off: filtro de la vista. -->
+          <div class="select"><select class="control control-select" id="f_tipo" name="f_tipo" autocomplete="off"><option value="">Todas</option><option value="poda">Poda y derribo</option><option value="dictaminador">Dictaminador técnico</option></select></div>
+        </div>
+        <div class="campo" data-campo="f_situacion" data-uso="Filtrar la vista por situación; no se guarda.">
+          <label class="etiqueta" for="f_situacion">Situación</label>
+          <!-- autocomplete off: filtro de la vista. -->
+          <div class="select"><select class="control control-select" id="f_situacion" name="f_situacion" autocomplete="off"><option value="">Todas</option><option value="vigente">Vigente</option><option value="por_vencer">Por vencer</option><option value="vencida">Vencida</option><option value="cancelada">Cancelada</option></select></div>
+        </div>
       </div>
     </form>
     <!-- La cuenta se anuncia una vez al terminar de escribir desde app/acreditaciones.js: no es región viva -->
@@ -91,7 +72,7 @@
         <thead><tr><th scope="col">Número de acreditación</th><th scope="col">Titular</th><th scope="col">Acreditación</th><th scope="col">Situación</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
         <tbody data-filas></tbody>
       </table>
-      <p class="tabla-vacia" data-tabla-vacia hidden>Ninguna acreditación coincide con la búsqueda. Revise lo que escribió.</p>
+      <p class="tabla-vacia" data-tabla-vacia hidden>Ninguna acreditación coincide con la búsqueda. Revise lo que escribió o quite algún filtro.</p>
     </div>
     <!-- Paginación del estándar (módulo paginacion), de 25 en 25 y por número (auditoría 2026-12-12, C3-01; propuesta para
          Liber): el padrón del registro anterior crece sin tope. Sólo se ve con más de 25 que coinciden. -->
