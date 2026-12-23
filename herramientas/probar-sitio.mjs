@@ -4368,8 +4368,8 @@ async function politicaContenido(navegador) {
   // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber); 25 con «Configuración» (configuracion.html, 13/12/2026)
   // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026); 29 con «Facturación» y «Cargar la factura»
   // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026); 32 con «Ayuda» (ayuda.html, 16/12/2026); 33 con «Grupos terminados» (grupos-terminados.html, 22/12/2026);
-  // 36 con «Credenciales por entregar», «Reposiciones por atender» y «Atender la reposición» (22/12/2026)
-  comprueba(paginas.length === 36 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // 36 con «Credenciales por entregar», «Reposiciones por atender» y «Atender la reposición»; 37 con «Mis grupos» (22/12/2026)
+  comprueba(paginas.length === 37 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Sin excepción desde el 21/12/2026: «Mis trámites» ya no lleva el mapa de Google dentro de la página (sólo el enlace a
      Google Maps junto al lugar), así que ninguna página permite marcos (frame-src) */
   const csp = [...politicas][0] || '';
@@ -9872,7 +9872,7 @@ async function ajustesEquipo(navegador) {
       await page.goto(BASE + 'asistencia.html?folio=APD-G-2026-003');
       await page.waitForSelector('[data-bajada] .grupo-bajada-datos');
       const bajada = (await page.textContent('[data-bajada]')).replace(/\s+/g, ' ');
-      comprueba(/5 días, de lunes a viernes · del 07\/12\/2026 al 11\/12\/2026/.test(bajada) && /repaso de conocimientos y examen final/i.test(await page.textContent('main')),
+      comprueba(/5 días, de lunes a viernes/.test(bajada) && !/07\/12\/2026/.test(bajada) && /repaso de conocimientos y examen final/i.test(await page.textContent('main')),
         t(`${donde}: la asistencia dice 5 días, de lunes a viernes, y el día 5 de repaso y examen final («${bajada.trim()}»)`));
       await sinDesborde(page, t(`${donde}: asistencia con la duración`));
       comprueba(!errores.length, t(`${donde}: quinto día sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
