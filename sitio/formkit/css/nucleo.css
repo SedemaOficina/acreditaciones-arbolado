@@ -210,6 +210,13 @@
    confirmación, el botón que la abre va con contorno (.btn-peligro-contorno). */
 .btn-peligro{background:var(--error);border-color:var(--error);color:var(--blanco)}
 .btn-peligro-contorno{background:var(--blanco);border-color:var(--error);color:var(--error-txt)}
+/* Color por lo que hace el botón (P232, SIGO): en un renglón con varias acciones,
+   la versión suave dice qué hace cada una sin competir con la principal. */
+.btn-confirma{background:var(--ok);border-color:var(--ok);color:var(--blanco)}
+.btn-confirma-suave{background:var(--ok-bg);border-color:var(--ok-bg);color:var(--ok-txt)}
+.btn-peligro-suave{background:var(--error-bg);border-color:var(--error-bg);color:var(--error-txt)}
+.btn-regreso-suave{background:var(--azul-cl);border-color:var(--azul-cl);color:var(--azul)}
+.btn-neutro-suave{background:var(--aviso-bg);border-color:var(--linea);color:var(--texto)}
 /* Compacto (P192): para las acciones de cada fila de una tabla. En teléfono y en pantalla táctil
    conserva los 44 px; sólo en computadora con ratón baja a --objetivo-compacto. */
 .btn-compacto{width:auto;align-self:center;min-height:var(--objetivo-min);padding:var(--e-1) var(--e-3);font-size:var(--t-sm)}
@@ -324,6 +331,9 @@
   box-shadow:inset 0 var(--b-3) 0 var(--dorado);
 }
 .franja-texto{flex:1 1 var(--ancho-tarjeta-min);font-size:var(--t-md)}
+/* La pregunta «¿Descartar lo capturado?» baja a su propio renglón a todo lo ancho (P228): como un elemento más de
+   la franja se encogía a su contenido y quedaba cortada en una columna. */
+.franja [data-borrador-confirma]{flex:1 1 100%;margin:0}
 
 /* Anuncio de estado de envío (error de red, plazo vencido): recibe el foco. */
 .estado-envio{margin-top:var(--e-4)}
@@ -409,6 +419,11 @@
 .btn-secundario:hover{border-color:var(--gris);color:var(--texto)}
 .btn-peligro:hover{background:var(--error-txt);border-color:var(--error-txt)}
 .btn-peligro-contorno:hover{background:var(--error-bg)}
+.btn-confirma:hover{background:var(--ok-txt);border-color:var(--ok-txt)}
+.btn-confirma-suave:hover{border-color:var(--ok)}
+.btn-peligro-suave:hover{border-color:var(--error)}
+.btn-regreso-suave:hover{border-color:var(--azul)}
+.btn-neutro-suave:hover{border-color:var(--borde)}
 .btn-atras:hover{text-decoration:underline}
 .btn-icono:hover{background:var(--azul-cl);color:var(--azul)}
 .redes-enlace:hover{background:var(--azul-cl);border-color:var(--azul);color:var(--azul)}
@@ -434,18 +449,19 @@
 
 /* @bloque adaptaciones */
 
-/* Alineación de campos que comparten renglón: el renglón declara cuatro
-   filas (etiqueta, ayuda, control, error) y cada campo las adopta con
+/* Alineación de campos que comparten renglón: el renglón declara cinco
+   filas (etiqueta, ayuda, control, sugerencia, error; la cuarta, del módulo
+   «sugerencia», mide 0 si no la hay) y cada campo las adopta con
    subgrid, de modo que las columnas alinean aunque unos lleven ayuda y otros no.
    Con :not([hidden]): este selector pesa más que [hidden] y, sin él, un campo
    condicional oculto dentro del renglón se seguiría viendo (C9). */
 @supports (grid-template-rows: subgrid){
-  .fila,.fila-3,.fila-2-1{grid-template-rows:auto auto auto auto;row-gap:0}
-  .fila > .campo:not([hidden]),.fila-3 > .campo:not([hidden]),.fila-2-1 > .campo:not([hidden]){display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:0;align-content:start}
+  .fila,.fila-3,.fila-2-1{grid-template-rows:auto auto auto auto auto;row-gap:0}
+  .fila > .campo:not([hidden]),.fila-3 > .campo:not([hidden]),.fila-2-1 > .campo:not([hidden]){display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:0;align-content:start}
   .etiqueta{grid-row:1}
   .ayuda{grid-row:2}
   .control,.select,.control-grupo,.contrasena-caja{grid-row:3}
-  .err{grid-row:4}
+  .err{grid-row:5}
 }
 
 /* Con el dedo hace falta más superficie; con el ratón, no. */

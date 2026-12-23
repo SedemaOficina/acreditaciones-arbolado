@@ -25,14 +25,17 @@
   color:var(--texto);
 }
 .dialogo::backdrop{background:var(--velo)}
-.dialogo-titulo{margin-top:0;padding-top:0;border-top:0}
-.dialogo-acciones{margin-top:var(--e-5)}
+.dialogo-titulo{margin-top:0;padding-top:0;padding-right:var(--objetivo-min);border-top:0}
+/* La ✕ de arriba a la derecha, en todos los diálogos (P231). */
+.dialogo-x{position:absolute;top:var(--e-3);right:var(--e-3);color:var(--gris)}
+/* La salida de abajo queda a la vista aunque el contenido sea largo. */
+.dialogo-acciones{margin-top:var(--e-5);position:sticky;bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));padding:var(--e-3) 0 calc(var(--e-6) + var(--safe-inf));margin-bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));background:var(--blanco)}
 /* Confirmación: qué pasará, en lista, y si no se puede deshacer, con icono y palabras. */
 .dialogo-consecuencias-titulo{margin-top:var(--e-4);font-weight:var(--peso-semi)}
 .dialogo-consecuencias{margin:var(--e-2) 0 0 var(--e-5);font-size:var(--t-md);list-style:disc}
 .dialogo-consecuencias li{padding:var(--e-1) 0}
 .dialogo-irreversible{display:flex;align-items:center;gap:var(--e-2);margin-top:var(--e-4);font-weight:var(--peso-semi);color:var(--error-txt)}
-.dialogo-cierre{display:flex;justify-content:flex-end;margin-top:var(--e-5)}
+.dialogo-cierre{display:flex;justify-content:flex-end;margin-top:var(--e-5);position:sticky;bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));padding:var(--e-3) 0 calc(var(--e-6) + var(--safe-inf));margin-bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));background:var(--blanco)}
 
 /* Aviso en línea antes del diálogo de privacidad. */
 .priv{margin:var(--e-1) 0 var(--e-4);padding:var(--e-4);background:var(--blanco);border:var(--b-1) solid var(--linea);border-radius:var(--r-caja)}
@@ -52,4 +55,6 @@
     border-radius:var(--r-caja);
     box-shadow:none;
   }
+  .dialogo-acciones,
+  .dialogo-cierre{bottom:calc(-1 * var(--e-6));padding-bottom:var(--e-6);margin-bottom:calc(-1 * var(--e-6))}
 }

@@ -3790,3 +3790,24 @@ la 0.155; de sus fichas eligió «Sí, los dos primeros bloques».
   y las reglas de la base (689).
 - Se anotan P242 a P245: correo sin acceso, examen que no se puede aplicar, falta mal marcada con el grupo cerrado y renovación
   con la acreditación anterior cancelada.
+
+## 2026-12-23 · Bloque [por asignar al unir] · Estándar de formularios 1.9.3
+
+Sube de la 1.9.1 a la 1.9.3 (`e0825ab`), según su CHANGELOG. Los números P222 a P237 de ese CHANGELOG son del estándar, no los
+de este proyecto.
+
+- `sitio/formkit/` es la copia de la 1.9.3; `pruebas.yml` y LEEME usan el mismo commit.
+- Rodeos quitados: la barra flotante del visor en `revisar.html`, `cotejo.html` y `atender-reposicion.html`, con sus estilos
+  (P227 del estándar), y la regla que ponía «¿Descartar…?» a todo lo ancho (P228 del estándar).
+- Llega sin tocar nada: girar una sola hoja, ✕ en los diálogos con sus botones fijos abajo, el primer clic después de corregir
+  un error ya no se pierde y el nombre completo del botón para elegir archivos.
+- `APD.abreDialogo`: los diálogos que abre la página llevan el foco a su primer dato y no a la ✕.
+- Rodeos nuevos, propuestos al estándar: «Girar esta hoja» arriba de la hoja (P246), nombre del documento sin cortar (P247) y
+  botones fijos que no tapan el campo enfocado (P248). También P249 y P250.
+- No se adoptan, porque ninguna pantalla los necesita hoy: los módulos «ocr» y «sugerencia», la hora en lista y los botones
+  suaves por color.
+- Comparación de todas las pantallas de `estados-sitio.mjs` antes y después, a 390 y 1366 px: al abrirlas sólo cambian las que
+  muestran el visor.
+- Pruebas: versión de la copia, piezas del estándar sin repetir, diálogos con `APD.abreDialogo`, y ✕ y campo libre en «Cancelar
+  acreditación».
+- Base, correos, lineamientos y tablero, sin cambios.

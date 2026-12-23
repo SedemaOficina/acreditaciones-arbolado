@@ -10,19 +10,19 @@
 <title>Revisar una solicitud · Personal · Acreditaciones de arbolado urbano</title>
 <meta name="description" content="Revisión documental de una solicitud de acreditación, para el personal de la Secretaría. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/css/base.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/chips/chips.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/visor/visor.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.1">
-<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.9.1">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/modulos/chips/chips.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/modulos/visor/visor.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.9.3">
 <link rel="stylesheet" href="app/apd.css?v=0.156">
 </head>
 <body>
@@ -475,30 +475,24 @@
   <!-- Visor del documento: todas las hojas. En computadora queda fijo a la derecha; en pantalla chica se abre a
        pantalla completa (módulo visor del estándar). -->
   <dialog class="visor" data-visor aria-labelledby="visor-titulo">
-    <div class="visor-cabeza">
+    <!-- Una sola barra con iconos, del estándar desde la 1.9.2 (P227): antes el proyecto llevaba la suya, flotante sobre las hojas -->
+    <div class="visor-barra">
       <div class="visor-nombre">
         <h3 class="visor-titulo" id="visor-titulo" data-visor-titulo>Documento</h3>
-        <p class="visor-archivo mono" data-visor-archivo></p>
+        <p class="visor-archivo mono solo-lector" data-visor-archivo></p>
       </div>
-      <!-- Abrir en otra pestaña, como icono junto al título (pedido de Liber del 13/12/2026: la barra estorbaba) -->
-      <a class="visor-abrir visor-icono" data-visor-abrir href="#" target="_blank" rel="noopener" title="Abrir en otra pestaña"><svg class="icono" aria-hidden="true"><use href="#i-externo"></use></svg><span class="solo-lector">Abrir en otra pestaña (se abre en otra pestaña)</span></a>
-      <button type="button" class="btn-enlace visor-cerrar" data-visor-accion="cerrar">Cerrar</button>
+      <p class="visor-pagina" data-visor-pagina aria-live="off"></p>
+      <div class="visor-controles" role="toolbar" aria-label="Herramientas del visor">
+        <button type="button" class="visor-icono" data-visor-accion="alejar" aria-label="Alejar" title="Alejar"><svg class="icono" aria-hidden="true"><use href="#i-menos"></use></svg></button>
+        <button type="button" class="visor-icono visor-zoom" data-visor-accion="ajustar" aria-label="Ajustar al ancho" title="Ajustar al ancho"><output data-visor-zoom aria-live="off">100 %</output></button>
+        <button type="button" class="visor-icono" data-visor-accion="acercar" aria-label="Acercar" title="Acercar"><svg class="icono" aria-hidden="true"><use href="#i-mas"></use></svg></button>
+        <button type="button" class="visor-icono" data-visor-accion="girar" aria-label="Girar todas las hojas" title="Girar todas las hojas"><svg class="icono" aria-hidden="true"><use href="#i-girar"></use></svg></button>
+        <a class="visor-icono" data-visor-abrir href="#" target="_blank" rel="noopener" aria-label="Abrir en otra pestaña, para descargar o imprimir" title="Abrir en otra pestaña"><svg class="icono" aria-hidden="true"><use href="#i-externo"></use></svg></a>
+        <button type="button" class="visor-icono visor-cerrar" data-visor-accion="cerrar" aria-label="Cerrar el visor" title="Cerrar"><svg class="icono" aria-hidden="true"><use href="#i-cerrar"></use></svg></button>
+      </div>
     </div>
     <p class="aviso visor-aviso" data-visor-aviso hidden></p>
-    <!-- Las hojas con sus controles encima, arriba al centro (pedido de Liber del 13/12/2026): alejar, acercar, girar y la
-         hoja en la que se va. Sin «Ajustar al ancho»: el documento se abre ya al ancho (100 %). -->
-    <div class="visor-marco-hojas">
-      <div class="visor-hojas" data-visor-hojas tabindex="0" aria-label="Hojas del documento"></div>
-      <div class="visor-barra visor-flotante" role="toolbar" aria-label="Herramientas del visor">
-        <button type="button" class="visor-icono" data-visor-accion="alejar" aria-label="Alejar" title="Alejar"><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-        <output class="visor-zoom" data-visor-zoom aria-live="polite">100 %</output>
-        <button type="button" class="visor-icono" data-visor-accion="acercar" aria-label="Acercar" title="Acercar"><svg class="icono" aria-hidden="true"><use href="#i-mas"></use></svg></button>
-        <span class="visor-separa" aria-hidden="true"></span>
-        <button type="button" class="visor-icono" data-visor-accion="girar" aria-label="Girar" title="Girar"><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
-        <span class="visor-separa" aria-hidden="true"></span>
-        <p class="visor-pagina" data-visor-pagina aria-live="polite"></p>
-      </div>
-    </div>
+    <div class="visor-hojas" data-visor-hojas tabindex="0" aria-label="Hojas del documento"></div>
     <p class="visor-nota pendiente" data-visor-nota hidden></p>
   </dialog>
   </div>
@@ -527,17 +521,17 @@
 <!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
 <script src="app/archivos-prueba.js?v=0.156" defer></script>
 <script src="app/personal.js?v=0.156" defer></script>
-<script src="formkit/js/validaciones.config.js?v=1.9.1" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.9.3" defer></script>
 <script src="app/mensajes-usted.js?v=0.156" defer></script>
-<script src="formkit/js/iconos.js?v=1.9.1" defer></script>
-<script src="formkit/js/formkit.core.js?v=1.9.1" defer></script>
-<script src="formkit/modulos/pasos/pasos.js?v=1.9.1" defer></script>
-<script src="formkit/modulos/chips/chips.js?v=1.9.1" defer></script>
-<script src="formkit/modulos/fecha/fecha.js?v=1.9.1" defer></script>
-<script src="formkit/modulos/visor/visor.js?v=1.9.1" defer></script>
-<script src="formkit/modulos/modal/modal.js?v=1.9.1" defer></script>
-<script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
-<script src="formkit/modulos/resultado/resultado.js?v=1.9.1" defer></script>
+<script src="formkit/js/iconos.js?v=1.9.3" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.9.3" defer></script>
+<script src="formkit/modulos/pasos/pasos.js?v=1.9.3" defer></script>
+<script src="formkit/modulos/chips/chips.js?v=1.9.3" defer></script>
+<script src="formkit/modulos/fecha/fecha.js?v=1.9.3" defer></script>
+<script src="formkit/modulos/visor/visor.js?v=1.9.3" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.9.3" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.9.3" defer></script>
+<script src="formkit/modulos/resultado/resultado.js?v=1.9.3" defer></script>
 <script src="app/lector-documentos.js?v=0.156" defer></script>
 <script src="app/revisar.js?v=0.156" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
