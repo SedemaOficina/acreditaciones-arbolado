@@ -1,0 +1,28 @@
+/* MAQUETA (22/12/2026) · Mis grupos y Aplicación de examen en tres momentos. Sólo para capturas: no se publica. */
+.mq-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--e-2) var(--e-5)}
+.mq-cab h2{margin:0}.mq-datos{margin:var(--e-1) 0 0;color:var(--gris);font-size:var(--t-sm)}
+.mq-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e-2);margin:var(--e-4) 0;padding:0;list-style:none}
+.mq-tab{display:block;width:100%;padding:var(--e-2) 0;border:0;border-top:4px solid var(--linea);background:none;text-align:left;font:inherit;color:var(--gris);cursor:pointer;min-height:44px}
+.mq-tab strong{display:block;color:var(--texto);font-family:var(--fuente-titulo)}
+.mq-tab[data-e=hecho]{border-color:var(--ok,#1b6b45)}.mq-tab[data-e=actual]{border-color:var(--guinda)}.mq-tab[data-e=actual] strong{color:var(--guinda)}
+.mq-lista{list-style:none;margin:0;padding:0}
+.mq-fila{display:grid;grid-template-columns:48px minmax(0,1.5fr) minmax(0,1.6fr) auto;gap:var(--e-4);align-items:center;padding:var(--e-2) 0;border-bottom:1px solid var(--linea);min-height:64px}
+.mq-fila img{width:48px;height:60px;border-radius:6px;border:1px solid var(--linea);display:block}
+.mq-nombre{font-weight:600;margin:0}.mq-sub{margin:0;color:var(--gris);font-size:var(--t-sm)}
+.mq-acc{display:flex;gap:var(--e-3);justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.mq-acc .btn{width:auto;min-width:96px}
+.mq-codigo{font:700 1.15rem/1 ui-monospace,monospace;letter-spacing:.05em}
+.mq-alerta{background:#fff6dc;box-shadow:inset 4px 0 0 var(--dorado);padding-inline:var(--e-3)}
+.mq-barra{height:8px;border-radius:4px;background:var(--linea);overflow:hidden;margin-top:6px;max-width:260px}.mq-barra i{display:block;height:100%;background:var(--dorado)}
+.mq-pie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--e-3);position:sticky;bottom:0;background:var(--blanco);border-top:2px solid var(--guinda);padding:var(--e-3) 0;margin-top:var(--e-2)}
+.mq-pie p{margin:0;font-weight:600}.mq-pie .btn{width:auto}
+.mq-cifras{display:flex;flex-wrap:wrap;gap:var(--e-6);margin:0 0 var(--e-3)}.mq-cifras b{font:700 1.8rem/1 var(--fuente-titulo);display:block}.mq-cifras span{color:var(--gris);font-size:var(--t-sm)}
+.mq-sigue{border:1px solid var(--linea);border-left:4px solid var(--guinda);border-radius:10px;padding:var(--e-4);margin-bottom:var(--e-4);display:flex;flex-wrap:wrap;gap:var(--e-4);justify-content:space-between;align-items:center}
+.mq-sigue p{margin:0}.mq-sigue .btn{width:auto}
+.mq-sec{margin:var(--e-5) 0 var(--e-2)}
+.mq-g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 220px;gap:var(--e-4);align-items:center;padding:var(--e-3) 0;border-bottom:1px solid var(--linea)}.mq-g .btn{width:100%}
+@media(max-width:700px){.mq-fila{grid-template-columns:48px minmax(0,1fr)}.mq-fila>:nth-child(n+3){grid-column:1/-1}.mq-acc{justify-content:stretch}.mq-acc .btn{flex:1}.mq-g{grid-template-columns:1fr}.mq-tab{font-size:.8rem}.mq-pie .btn{width:100%}}
+/* Examen de la persona: cabecera en un renglón mientras contesta */
+.mq-examen .cabecera-int{display:flex;align-items:center;justify-content:space-between;gap:var(--e-4);padding-block:var(--e-2)}
+.mq-examen .cabecera-titulo{border:0;padding:0;margin:0}.mq-examen .titulo-pagina{font-size:1.1rem;margin:0}.mq-examen .cabecera-logo{height:36px;width:auto}
+.mq-examen .pagina{padding-block-start:var(--e-4)}
