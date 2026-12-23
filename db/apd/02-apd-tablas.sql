@@ -387,8 +387,10 @@ CREATE TABLE apd.factura (
   forma_pago                 text          NULL,
   registrada_por             text          NOT NULL DEFAULT '',
   registrada_en              timestamptz   NOT NULL DEFAULT now(),
+  retirada_en                timestamptz   NULL,
+  retirada_por               text          NULL,
+  retiro_motivo              text          NULL,
   CONSTRAINT factura_pk PRIMARY KEY (id),
-  CONSTRAINT factura_folio_uk UNIQUE (folio_fiscal),
   CONSTRAINT factura_folio_ck CHECK (folio_fiscal ~ '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$'),
   CONSTRAINT factura_rfc_emisor_ck CHECK (apd.rfc_valido(rfc_emisor)),
   CONSTRAINT factura_rfc_receptor_ck CHECK (rfc_receptor = 'XAXX010101000' OR apd.rfc_valido(rfc_receptor)),
@@ -396,14 +398,16 @@ CREATE TABLE apd.factura (
   CONSTRAINT factura_total_ck CHECK (total > 0),
   CONSTRAINT factura_metodo_ck CHECK (metodo_pago IN ('PUE', 'PPD')),
   CONSTRAINT factura_forma_ck CHECK (forma_pago IS NULL OR forma_pago ~ '^[0-9]{2}$'),
-  CONSTRAINT factura_sha256_ck CHECK (xml_sha256 ~ '^[0-9a-f]{64}$')
+  CONSTRAINT factura_sha256_ck CHECK (xml_sha256 ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT factura_retiro_ck CHECK ((retirada_en IS NULL AND retirada_por IS NULL AND retiro_motivo IS NULL) OR (retirada_en IS NOT NULL AND length(trim(retirada_por)) > 0 AND length(trim(retiro_motivo)) >= 10))
 );
-COMMENT ON TABLE apd.factura IS 'Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si estaba mal, se carga otra.';
+CREATE UNIQUE INDEX factura_folio_uk ON apd.factura (folio_fiscal) WHERE retirada_en IS NULL;
+COMMENT ON TABLE apd.factura IS 'Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si se cargó en la solicitud equivocada, Facturación la quita con motivo (retirada_en) mientras la persona no tenga grupo, y su folio fiscal queda libre para cargarla donde corresponde (auditoría C8, 23/12/2026).';
 COMMENT ON COLUMN apd.factura.id IS 'Identificador interno';
 COMMENT ON COLUMN apd.factura.xml IS 'El CFDI 4.0 completo, timbrado. De aquí lee la base las demás columnas';
 COMMENT ON COLUMN apd.factura.xml_nombre_original IS 'Nombre con que se cargó el XML';
 COMMENT ON COLUMN apd.factura.xml_sha256 IS 'Suma del XML; la calcula la base';
-COMMENT ON COLUMN apd.factura.folio_fiscal IS 'Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura. Lo lee la base del XML';
+COMMENT ON COLUMN apd.factura.folio_fiscal IS 'Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura que no se haya quitado. Lo lee la base del XML';
 COMMENT ON COLUMN apd.factura.rfc_emisor IS 'RFC de quien emitió la factura (la Secretaría). Lo lee la base del XML';
 COMMENT ON COLUMN apd.factura.rfc_receptor IS 'RFC a cuyo favor se emitió: el de la persona, el de su institución de gobierno o el genérico XAXX010101000 (público en general). Lo lee la base del XML';
 COMMENT ON COLUMN apd.factura.nombre_receptor IS 'Nombre o razón social del receptor. Lo lee la base del XML';
@@ -413,6 +417,9 @@ COMMENT ON COLUMN apd.factura.metodo_pago IS 'PUE (una sola exhibición) o PPD (
 COMMENT ON COLUMN apd.factura.forma_pago IS 'Clave del catálogo c_FormaPago del SAT (01 efectivo, 03 transferencia, 99 por definir…). Lo lee la base del XML';
 COMMENT ON COLUMN apd.factura.registrada_por IS 'Cuenta del personal que la cargó (acceso). Lo pone la base';
 COMMENT ON COLUMN apd.factura.registrada_en IS 'Cuándo se cargó. Lo pone la base';
+COMMENT ON COLUMN apd.factura.retirada_en IS 'Cuándo se quitó, si se había cargado en la solicitud equivocada; vacía mientras vale. La pone la base al quitarla de la última solicitud que amparaba';
+COMMENT ON COLUMN apd.factura.retirada_por IS 'Cuenta del personal que la quitó. La pone la base';
+COMMENT ON COLUMN apd.factura.retiro_motivo IS 'Por qué se quitó (al menos 10 caracteres)';
 
 CREATE TABLE apd.reposicion (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
@@ -916,7 +923,7 @@ COMMENT ON COLUMN apd.correccion.dato IS 'Dato corregido (apd.dato_corregible)';
 COMMENT ON COLUMN apd.correccion.valor_anterior IS 'Valor antes de corregir';
 COMMENT ON COLUMN apd.correccion.valor_nuevo IS 'Valor corregido';
 COMMENT ON COLUMN apd.correccion.motivo IS 'Por qué se corrigió (al menos 10 caracteres)';
-COMMENT ON COLUMN apd.correccion.pedida_en IS 'Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir; auditoría C8, D3); recalculo cuando el examen en línea recalcula una calificación con la clave corregida (decisión de Liber del 20/12/2026: nadie la escribe a mano)';
+COMMENT ON COLUMN apd.correccion.pedida_en IS 'Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir, regresar un cotejo documental, deshacer una entrega o quitar una factura; auditoría C8); recalculo cuando el examen en línea recalcula una calificación con la clave corregida (decisión de Liber del 20/12/2026: nadie la escribe a mano)';
 COMMENT ON COLUMN apd.correccion.corregida_por IS 'Cuenta del personal que corrigió; la pone la base';
 COMMENT ON COLUMN apd.correccion.perfil IS 'Perfil con el que corrigió; lo pone la base';
 COMMENT ON COLUMN apd.correccion.corregida_en IS 'Cuándo se corrigió; lo pone la base';

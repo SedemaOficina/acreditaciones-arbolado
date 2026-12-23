@@ -692,11 +692,16 @@ BEGIN
   IF d.clave IS NULL OR NOT d.activo THEN
     PERFORM apd.error('dato_no_corregible', format('Este dato no se corrige con «Corregir un dato»: %s', p_dato));
   END IF;
-  -- Los errores del propio personal (reabrir una solicitud; auditoría C8, D3) los corrige la Dirección o la
-  -- administración (perfiles_reabren); los demás datos, quien atiende la cita (perfiles_corrigen_datos)
-  IF p_dato = 'estado_solicitud' THEN
+  -- Los errores del propio personal (reabrir una solicitud, regresar un cotejo documental o deshacer una entrega;
+  -- auditoría C8) los corrige la Dirección o la administración (perfiles_reabren); una factura cargada en la solicitud
+  -- equivocada, quien las carga; los demás datos, quien atiende la cita (perfiles_corrigen_datos)
+  IF p_dato IN ('estado_solicitud', 'entrega') THEN
     IF NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_reabren'), ' ', ''), ',')) THEN
-      PERFORM apd.error('reabrir_sin_permiso', 'Reabre una solicitud la Dirección o la administración');
+      PERFORM apd.error('reabrir_sin_permiso', 'Esto lo corrige la Dirección o la administración');
+    END IF;
+  ELSIF p_dato = 'factura_quitada' THEN
+    IF apd.contexto('perfil') NOT IN ('facturacion', 'administracion') THEN
+      PERFORM apd.error('factura_de_facturacion', 'Una factura la quita el perfil de facturación o la administración del sistema');
     END IF;
   ELSIF NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_corrigen_datos'), ' ', ''), ',')) THEN
     PERFORM apd.error('correccion_sin_permiso', 'Corrige los datos de una persona el personal de revisión y cotejo documental o la administración');
@@ -704,8 +709,8 @@ BEGIN
   IF length(motivo) < 10 THEN
     PERFORM apd.error('correccion_sin_motivo', 'Escriba por qué se corrige (al menos 10 caracteres): queda en el historial');
   END IF;
-  IF pedida NOT IN ('cita', 'soporte') AND NOT (pedida = 'error_personal' AND p_dato = 'estado_solicitud') THEN
-    PERFORM apd.error('correccion_sin_origen', CASE WHEN p_dato = 'estado_solicitud'
+  IF pedida NOT IN ('cita', 'soporte') AND NOT (pedida = 'error_personal' AND p_dato IN ('estado_solicitud', 'entrega', 'factura_quitada')) THEN
+    PERFORM apd.error('correccion_sin_origen', CASE WHEN p_dato IN ('estado_solicitud', 'entrega', 'factura_quitada')
       THEN 'Indique el origen: la persona lo pidió en su cita o por soporte, o fue un error del personal'
       ELSE 'Indique dónde lo pidió la persona: en su cita o por soporte' END);
   END IF;
@@ -800,6 +805,15 @@ BEGIN
   IF (NEW.nombre, NEW.primer_apellido, NEW.segundo_apellido) IS DISTINCT FROM (OLD.nombre, OLD.primer_apellido, OLD.segundo_apellido) THEN
     PERFORM apd.anotar_correccion(NEW.id, NULL, 'nombre', concat_ws(' ', OLD.nombre, OLD.primer_apellido, OLD.segundo_apellido),
                                   concat_ws(' ', NEW.nombre, NEW.primer_apellido, NEW.segundo_apellido));
+  END IF;
+  -- El correo y el teléfono los cambia la propia persona en «Mi perfil»: queda quién, cuándo, el anterior y el nuevo
+  -- (auditoría C8-09, 23/12/2026). Al correo llegan los avisos y la recuperación de la contraseña: si alguien entra a una
+  -- cuenta ajena y lo cambia, así se sabe cuál era.
+  IF NEW.correo IS DISTINCT FROM OLD.correo THEN
+    PERFORM apd.registrar('contacto', 'solicitante', NEW.id::text, format('correo %s → %s', OLD.correo, NEW.correo));
+  END IF;
+  IF NEW.telefono IS DISTINCT FROM OLD.telefono THEN
+    PERFORM apd.registrar('contacto', 'solicitante', NEW.id::text, format('teléfono %s → %s', coalesce(OLD.telefono, '—'), coalesce(NEW.telefono, '—')));
   END IF;
   RETURN NEW;
 END $$;
@@ -1140,7 +1154,7 @@ END $$;
 CREATE TRIGGER acreditacion_emitida AFTER INSERT ON apd.acreditacion
   FOR EACH ROW EXECUTE FUNCTION apd.acreditacion_emitida();
 
--- Una acreditación emitida no se edita: sólo se registra, una vez, la entrega, y se cancela, una vez (P120).
+-- Una acreditación emitida no se edita: sólo se registra la entrega (y se deshace, si fue un error) y se cancela, una vez (P120).
 CREATE FUNCTION apd.acreditacion_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE falta text;
 BEGIN
@@ -1178,8 +1192,35 @@ BEGIN
       OLD.origen, OLD.folio_origen) THEN
     PERFORM apd.error('acreditacion_inmutable', 'Una acreditación emitida no se modifica; sólo se registra su entrega o su cancelación');
   END IF;
-  IF OLD.entregada_en IS NOT NULL AND NEW.entregada_en IS DISTINCT FROM OLD.entregada_en THEN
+  IF OLD.entregada_en IS NOT NULL AND NEW.entregada_en IS NOT NULL AND NEW.entregada_en <> OLD.entregada_en THEN
     PERFORM apd.error('entrega_ya_registrada', 'La entrega ya está registrada');
+  END IF;
+  -- Deshacer una entrega registrada por error (auditoría C8-10, 23/12/2026): la Dirección o la administración
+  -- (perfiles_reabren), con motivo. La credencial vuelve a estar por entregar, y su fotografía y su comprobante de recepción
+  -- dejan de ser los vigentes: al entregarla de verdad se cargan otros. No, si está cancelada o si la persona ya pidió
+  -- reponerla (quien pide otra dice que la recibió).
+  IF OLD.entregada_en IS NOT NULL AND NEW.entregada_en IS NULL THEN
+    IF apd.contexto('usuario_tipo') <> 'personal'
+       OR NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_reabren'), ' ', ''), ',')) THEN
+      PERFORM apd.error('deshacer_entrega_sin_permiso', 'Deshace una entrega la Dirección o la administración');
+    END IF;
+    IF OLD.origen <> 'sistema' THEN
+      PERFORM apd.error('entrega_ya_registrada', 'Esta credencial se entregó antes del sistema: su entrega no se deshace aquí');
+    END IF;
+    IF OLD.cancelada_en IS NOT NULL OR NEW.cancelada_en IS NOT NULL THEN
+      PERFORM apd.error('entrega_de_cancelada', 'La acreditación está cancelada: su entrega ya no se cambia');
+    END IF;
+    IF EXISTS (SELECT 1 FROM apd.reposicion r WHERE r.acreditacion_id = OLD.id AND r.estado <> 'cancelada') THEN
+      PERFORM apd.error('entrega_con_reposicion', 'La persona ya pidió reponer esta credencial: su entrega no se deshace');
+    END IF;
+    IF length(trim(apd.contexto('motivo'))) < 10 THEN
+      PERFORM apd.error('deshacer_entrega_sin_motivo', 'Escriba por qué se deshace la entrega (al menos 10 caracteres): queda en el historial');
+    END IF;
+    UPDATE apd.documento d SET vigente = false
+     WHERE d.solicitud_id = OLD.solicitud_id AND d.vigente
+       AND d.requisito IN (SELECT r.clave FROM apd.requisito r WHERE r.momento = 'entrega');
+    PERFORM apd.anotar_correccion(OLD.solicitante_id, OLD.solicitud_id, 'entrega',
+      format('%s entregada el %s', OLD.numero, to_char(OLD.entregada_en, 'DD/MM/YYYY')), 'Por entregar');
   END IF;
   IF NEW.entregada_en IS NOT NULL AND OLD.entregada_en IS NULL THEN
     IF OLD.cancelada_en IS NOT NULL THEN
@@ -1242,7 +1283,7 @@ CREATE FUNCTION apd.folio_fiscal_repetido(p_folio text, p_factura uuid) RETURNS 
 BEGIN
   IF p_folio IS NULL THEN RETURN false; END IF;
   PERFORM pg_advisory_xact_lock(hashtext('apd.folio_fiscal'), hashtext(p_folio));
-  RETURN EXISTS (SELECT 1 FROM apd.factura WHERE folio_fiscal = p_folio AND id IS DISTINCT FROM p_factura);
+  RETURN EXISTS (SELECT 1 FROM apd.factura WHERE folio_fiscal = p_folio AND id IS DISTINCT FROM p_factura AND retirada_en IS NULL);
 END $$;
 
 -- ───────────────────────────── Factura del pago (bloque 2 de facturación) ─────────────────────────────
@@ -1255,6 +1296,11 @@ DECLARE
   ns text[] := ARRAY[ARRAY['cfdi', 'http://www.sat.gob.mx/cfd/4'], ARRAY['tfd', 'http://www.sat.gob.mx/TimbreFiscalDigital']];
   dato text;
 BEGIN
+  -- Quitarla (apd.factura_retirar): sólo la regla de la solicitud, y nada más cambia
+  IF TG_OP = 'UPDATE' AND pg_trigger_depth() > 1 AND OLD.retirada_en IS NULL AND NEW.retirada_en IS NOT NULL
+     AND to_jsonb(NEW) - ARRAY['retirada_en', 'retirada_por', 'retiro_motivo'] = to_jsonb(OLD) - ARRAY['retirada_en', 'retirada_por', 'retiro_motivo'] THEN
+    RETURN NEW;
+  END IF;
   IF TG_OP <> 'INSERT' THEN
     PERFORM apd.error('factura_inmutable', 'La factura no se corrige ni se borra: si estaba mal, cargue la correcta');
   END IF;
@@ -1299,6 +1345,7 @@ BEGIN
   NEW.xml_sha256 := encode(sha256(convert_to(NEW.xml::text, 'UTF8')), 'hex');
   NEW.registrada_por := apd.contexto('usuario');
   NEW.registrada_en := apd.ahora();
+  NEW.retirada_en := NULL; NEW.retirada_por := NULL; NEW.retiro_motivo := NULL;
   -- Un folio fiscal no se repite: con su mensaje, no sólo la restricción única
   IF apd.folio_fiscal_repetido(NEW.folio_fiscal, NEW.id) THEN
     PERFORM apd.error('folio_fiscal_repetido', 'Ese folio fiscal ya está registrado: si es la factura de gobierno de varias personas, elíjala en lugar de cargarla otra vez');
@@ -1318,6 +1365,23 @@ END $$;
 CREATE TRIGGER factura_registrar AFTER INSERT ON apd.factura
   FOR EACH ROW EXECUTE FUNCTION apd.factura_registrar();
 
+-- Quitar una factura cargada en la solicitud equivocada (auditoría C8, caso 2, 23/12/2026). Si ya no ampara a nadie, queda
+-- retirada con su motivo y su folio fiscal, libre para cargarla en la solicitud correcta; la de gobierno que ampara a otras
+-- personas sigue valiendo para ellas. El PDF deja de ser el vigente en ese expediente. Corre con los permisos de quien
+-- instala (la cuenta del servicio no cambia una factura) y sólo desde apd.solicitud_cambio.
+CREATE FUNCTION apd.factura_retirar(s apd.solicitud) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = apd, pg_temp AS $$
+BEGIN
+  IF pg_trigger_depth() = 0 THEN
+    PERFORM apd.error('bitacora_directa', 'Esto sólo lo hacen las reglas de la base');
+  END IF;
+  -- El mismo candado que apd.comprobar_factura: nadie liga esta factura mientras se quita
+  PERFORM pg_advisory_xact_lock(hashtext('apd.factura'), hashtext(s.factura_id::text));
+  UPDATE apd.documento SET vigente = false WHERE solicitud_id = s.id AND requisito = 'factura_pago' AND vigente;
+  UPDATE apd.factura f SET retirada_en = apd.ahora(), retirada_por = apd.contexto('usuario'), retiro_motivo = trim(apd.contexto('motivo'))
+   WHERE f.id = s.factura_id
+     AND NOT EXISTS (SELECT 1 FROM apd.solicitud o WHERE o.factura_id = f.id AND o.id <> s.id);
+END $$;
+
 -- Las reglas de la factura frente a la solicitud que ampara (y a las demás que ya ampara)
 CREATE FUNCTION apd.comprobar_factura(s apd.solicitud) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
@@ -1326,13 +1390,16 @@ DECLARE
   otras integer;
   suma numeric;
 BEGIN
+  -- Dos personas de la misma institución en citas simultáneas: la segunda espera y ve a la primera
+  PERFORM pg_advisory_xact_lock(hashtext('apd.factura'), hashtext(s.factura_id::text));
   SELECT * INTO f FROM apd.factura WHERE id = s.factura_id;
+  IF f.retirada_en IS NOT NULL THEN
+    PERFORM apd.error('factura_retirada', 'Esa factura se quitó: cárguela otra vez en la solicitud que ampara');
+  END IF;
   -- La factura de una credencial repuesta no ampara además una solicitud (bloque 3 de facturación)
   IF EXISTS (SELECT 1 FROM apd.reposicion WHERE factura_id = f.id) THEN
     PERFORM apd.error('factura_de_otro_pago', 'Esa factura ya ampara la reposición de una credencial: cargue la del pago de esta solicitud');
   END IF;
-  -- Dos personas de la misma institución en citas simultáneas: la segunda espera y ve a la primera
-  PERFORM pg_advisory_xact_lock(hashtext('apd.factura'), hashtext(f.id::text));
   SELECT count(*), coalesce(sum(pago_monto), 0) INTO otras, suma
     FROM apd.solicitud WHERE factura_id = f.id AND id <> s.id;
   IF s.factura_con_datos IS NOT DISTINCT FROM false AND f.rfc_receptor <> 'XAXX010101000' THEN
@@ -1461,8 +1528,10 @@ BEGIN
     RETURN NEW;
   END IF;
   -- El perfil directivo sólo consulta las reposiciones, como en la pantalla (P.soloConsultaReposicion en
-  -- sitio/app/personal.js; auditoría 2026-12-12, E1-02): no revisa el acta ni entrega la credencial repuesta
-  IF NEW.estado IN ('acta_aceptada', 'con_observaciones', 'repuesta') AND tipo = 'personal' AND apd.contexto('perfil') IN ('directivo', 'instructor') THEN
+  -- sitio/app/personal.js; auditoría 2026-12-12, E1-02): no revisa el acta, ni entrega la credencial repuesta,
+  -- ni la cancela (23/12/2026), salvo que la base la cancele al cancelarse la acreditación
+  IF (NEW.estado IN ('acta_aceptada', 'con_observaciones', 'repuesta') OR (NEW.estado = 'cancelada' AND pg_trigger_depth() < 2))
+     AND tipo = 'personal' AND apd.contexto('perfil') IN ('directivo', 'instructor') THEN
     -- La persona instructora tampoco las atiende (decisión de Liber del 15/12/2026)
     PERFORM apd.error('reposicion_solo_consulta', 'Las reposiciones las atiende atención de trámites o la administración del sistema');
   END IF;
@@ -1514,6 +1583,9 @@ BEGIN
       END IF;
       IF NEW.motivo <> 'deterioro' THEN NEW.credencial_devuelta := false; END IF;
       SELECT * INTO f FROM apd.factura WHERE id = NEW.factura_id;
+      IF f.retirada_en IS NOT NULL THEN
+        PERFORM apd.error('factura_retirada', 'Esa factura se quitó: cárguela otra vez');
+      END IF;
       -- Ampara sólo esta reposición: ni otra ni una solicitud (el folio fiscal ya no se repite en apd.factura)
       IF EXISTS (SELECT 1 FROM apd.solicitud WHERE factura_id = f.id)
          OR EXISTS (SELECT 1 FROM apd.reposicion WHERE factura_id = f.id AND id <> NEW.id) THEN
@@ -1837,10 +1909,10 @@ BEGIN
         PERFORM apd.error('solicitud_cerrada', 'Esta solicitud ya se cerró: sus datos no se corrigen');
       END IF;
       -- Una factura de gobierno que ampara a varias personas es de una sola institución (factura_compartida): mientras no se
-      -- sustituya (bloque 4, P231), la adscripción de una de ellas no cambia
+      -- quite (apd.factura_retirar), la adscripción de una de ellas no cambia
       IF (NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id) AND OLD.factura_id IS NOT NULL
          AND EXISTS (SELECT 1 FROM apd.solicitud o WHERE o.factura_id = OLD.factura_id AND o.id <> OLD.id) THEN
-        PERFORM apd.error('correccion_factura_compartida', 'Su factura ampara a otras personas de la misma institución: la adscripción no se corrige mientras Facturación no la sustituya');
+        PERFORM apd.error('correccion_factura_compartida', 'Su factura ampara a otras personas de la misma institución: la adscripción se corrige cuando Facturación quite esa factura de esta solicitud');
       END IF;
       -- Los estudios corregidos, completos como se piden al enviar
       IF (NEW.nivel_estudios, NEW.carrera, NEW.carrera_tecnica, NEW.estatus_estudios, NEW.anios_experiencia)
@@ -1860,10 +1932,10 @@ BEGIN
         perfil_nuevo := apd.perfil_academico(NEW.nivel_estudios, CASE WHEN NEW.nivel_estudios = 'licenciatura' THEN NEW.estatus_estudios END,
                                        (apd.carrera_de(NEW.carrera)).grupo);
         IF perfil_nuevo IS NULL OR perfil_nuevo IN ('por_clasificar', 'no_cumple') THEN
-          PERFORM apd.error('correccion_perfil_no_cumple', 'Con esos estudios el perfil de dictaminador queda por clasificar o no cumple: la corrección necesita otra revisión documental');
+          PERFORM apd.error('correccion_perfil_no_cumple', 'Con esos estudios el perfil de dictaminador queda por clasificar o no cumple: no se corrige aquí. En su cita de cotejo documental, marque su comprobante de estudios y regrésele la solicitud con observaciones; si el cotejo documental ya terminó, la Dirección lo regresa primero a «Cita asignada»');
         END IF;
         IF OLD.modalidad = 'nueva' AND coalesce(NEW.anios_experiencia, 0) < apd.experiencia_minima(perfil_nuevo) THEN
-          PERFORM apd.error('correccion_perfil_no_cumple', format('Con esos estudios el perfil pide al menos %s años de experiencia y la solicitud tiene %s: la corrección necesita otra revisión documental',
+          PERFORM apd.error('correccion_perfil_no_cumple', format('Con esos estudios el perfil pide al menos %s años de experiencia y la solicitud tiene %s: no se corrige aquí. En su cita de cotejo documental, marque su comprobante de estudios y regrésele la solicitud con observaciones; si el cotejo documental ya terminó, la Dirección lo regresa primero a «Cita asignada»',
             apd.experiencia_minima(perfil_nuevo), coalesce(NEW.anios_experiencia::text, '0')));
         END IF;
       END IF;
@@ -1919,13 +1991,22 @@ BEGIN
   NEW.pago_monto := OLD.pago_monto;
   -- La factura la carga el perfil de facturación después de la cita, con el pago ya verificado y antes del grupo
   -- (decisión D5 de Liber, 13/12/2026), o la administración del sistema, que puede hacerlo todo (Liber, 15/12/2026); una
-  -- vez ligada no se cambia. Sus reglas, en apd.comprobar_factura
+  -- vez ligada no se cambia: si se cargó en la solicitud equivocada, se quita con motivo mientras la persona no tenga grupo
+  -- (apd.factura_retirar; auditoría C8, 23/12/2026) y se carga la correcta. Sus reglas, en apd.comprobar_factura
   IF NEW.factura_id IS DISTINCT FROM OLD.factura_id THEN
     IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') NOT IN ('facturacion', 'administracion') THEN
       PERFORM apd.error('factura_de_facturacion', 'La factura la carga el perfil de facturación o la administración del sistema');
     END IF;
-    IF OLD.estado <> 'lista_para_curso' OR OLD.factura_id IS NOT NULL OR NEW.factura_id IS NULL THEN
+    IF OLD.estado <> 'lista_para_curso' OR NEW.estado <> OLD.estado OR (OLD.factura_id IS NOT NULL AND NEW.factura_id IS NOT NULL) THEN
       PERFORM apd.error('factura_fuera_de_turno', 'La factura se liga una vez, después de la cita y antes de que la persona tenga grupo');
+    END IF;
+    IF NEW.factura_id IS NULL THEN
+      IF length(trim(apd.contexto('motivo'))) < 10 THEN
+        PERFORM apd.error('quitar_factura_sin_motivo', 'Escriba por qué se quita la factura (al menos 10 caracteres): queda en el historial');
+      END IF;
+      PERFORM apd.factura_retirar(OLD);
+      PERFORM apd.anotar_correccion(OLD.solicitante_id, NEW.id, 'factura_quitada',
+        (SELECT format('%s, a nombre de %s', f.folio_fiscal, f.nombre_receptor) FROM apd.factura f WHERE f.id = OLD.factura_id), 'Sin factura');
     END IF;
     IF NEW.factura_id IS NOT NULL THEN
       PERFORM apd.comprobar_factura(NEW);
@@ -2051,6 +2132,25 @@ BEGIN
     RETURN NEW;
   END IF;
 
+  -- Regresar un cotejo documental concluido por error (auditoría C8, caso 4, 23/12/2026): la Dirección o la administración
+  -- (perfiles_reabren), con motivo y una cita nueva, mientras la persona no tenga grupo. La cita anterior queda como
+  -- atendida; para concluir otra vez hace falta atender la nueva (cotejo_sin_cita). Conserva su factura y su antigüedad en
+  -- la espera. Queda en «Corregir un dato» como reabrir.
+  IF OLD.estado = 'lista_para_curso' AND NEW.estado = 'validada_en_linea' THEN
+    IF apd.contexto('usuario_tipo') <> 'personal' OR NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_reabren'), ' ', ''), ',')) THEN
+      PERFORM apd.error('regresar_cotejo_sin_permiso', 'Regresa un cotejo documental la Dirección o la administración');
+    END IF;
+    IF length(trim(apd.contexto('motivo'))) < 10 THEN
+      PERFORM apd.error('regresar_cotejo_sin_motivo', 'Escriba por qué se regresa el cotejo documental (al menos 10 caracteres): queda en el historial');
+    END IF;
+    IF NEW.cita_en IS NULL OR NEW.cita_en IS NOT DISTINCT FROM OLD.cita_en THEN
+      PERFORM apd.error('regresar_cotejo_sin_cita', 'Para regresar el cotejo documental, asigne una cita nueva');
+    END IF;
+    PERFORM apd.anotar_correccion(OLD.solicitante_id, NEW.id, 'estado_solicitud', apd.nombre_estado(OLD.estado), apd.nombre_estado(NEW.estado));
+    NEW.estado_desde := apd.ahora();
+    RETURN NEW;
+  END IF;
+
   permitidas := CASE OLD.estado
     WHEN 'borrador'          THEN ARRAY['enviada', 'cancelada']
     WHEN 'enviada'           THEN ARRAY['con_observaciones', 'validada_en_linea', 'rechazada', 'cancelada']
@@ -2099,6 +2199,11 @@ BEGIN
       END IF;
       IF OLD.estado = 'validada_en_linea' AND apd.contexto('motivo') = '' THEN
         PERFORM apd.error('cotejo_sin_motivo', 'Indique qué no coincidió en el cotejo documental');
+      END IF;
+      -- …y en qué documento (auditoría C8-08, 23/12/2026): sin uno marcado, la persona no tendría qué corregir
+      IF OLD.estado = 'validada_en_linea' AND NOT EXISTS (
+           SELECT 1 FROM apd.documento d WHERE d.solicitud_id = NEW.id AND d.vigente AND d.estado = 'con_observacion') THEN
+        PERFORM apd.error('cotejo_sin_documento', 'Marque qué documento no coincide y qué no coincide');
       END IF;
     WHEN 'validada_en_linea' THEN
       IF ultima IS DISTINCT FROM 'validada' THEN
@@ -2487,6 +2592,14 @@ BEGIN
   FOR c IN SELECT id FROM apd.cita
             WHERE resultado = 'en_pausa'
               AND (pausada_en AT TIME ZONE 'America/Mexico_City')::date < (apd.ahora() AT TIME ZONE 'America/Mexico_City')::date LOOP
+    -- Si la persona cargó ese día el documento y nadie retomó la cita, ya no queda ninguno marcado: se marca el que cargó,
+    -- para que sepa qué volver a cargar. Sin esto la regla rechazaba el cierre (cotejo_sin_documento) y, con él, el de todas
+    -- las pausas de esa noche (repaso de la auditoría C8, 23/12/2026)
+    UPDATE apd.documento d SET estado = 'con_observacion', revisado_por = coalesce(nullif(apd.contexto('usuario'), ''), 'sistema'),
+           observacion = 'Lo cargaste durante tu cita y ese día ya no se cotejó. Vuelve a cargarlo para que la Secretaría lo revise.'
+      FROM apd.cita x
+     WHERE x.id = c.id AND d.solicitud_id = x.solicitud_id AND d.vigente AND d.estado = 'pendiente' AND d.cargado_en >= x.pausada_en
+       AND NOT EXISTS (SELECT 1 FROM apd.documento o WHERE o.solicitud_id = x.solicitud_id AND o.vigente AND o.estado = 'con_observacion');
     UPDATE apd.cita SET resultado = 'con_observaciones' WHERE id = c.id;
     n := n + 1;
   END LOOP;

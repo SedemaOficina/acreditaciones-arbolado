@@ -183,6 +183,12 @@ const CORRIGE = (perfil, pedida) => `SELECT set_config('apd.perfil', '${perfil}'
 /* Recálculo del examen en línea (decisión de Liber del 20/12/2026): lo hace el sistema de examen, no una persona */
 const RECALCULA = `SELECT set_config('apd.usuario', 'sistema-examen', true), set_config('apd.usuario_tipo', 'sistema', true), set_config('apd.perfil', '', true),
   set_config('apd.motivo', 'Se corrigió la respuesta correcta de la pregunta 7 del banco', true), set_config('apd.pedida_en', 'recalculo', true);`;
+/* Una credencial entregada en el sistema, con su fotografía y su comprobante, en la tabla temporal a */
+const ENTREGADA = `
+     CREATE TEMP TABLE a AS SELECT id, solicitud_id, solicitante_id FROM apd.acreditacion WHERE origen = 'sistema' AND entregada_en IS NULL AND cancelada_en IS NULL LIMIT 1;
+     ${FOTO_DOC('(SELECT solicitud_id FROM a)')}
+     ${DOC_PEQUENO('(SELECT solicitud_id FROM a)', 'acuse_entrega')}
+     UPDATE apd.acreditacion SET entregada_en = apd.hoy() WHERE id = (SELECT id FROM a);`;
 const PERFIL = (perfil) => `SELECT set_config('apd.perfil', '${perfil}', true);`;
 /* Cambia un parámetro como lo haría la pantalla «Configuración» (decisiones del 13/12/2026): la administración, con motivo
    y, en los del nivel B, con el fundamento; después deja el contexto como estaba (sin perfil) */
@@ -303,9 +309,9 @@ const casos = [
      UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = ${POR_FACTURAR};`],
   ['La factura no se liga en la cita: el pago se verifica primero', { codigo: 'factura_fuera_de_turno' }, null, `
      ${FACTURA("(SELECT id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)")}`],
-  ['Una factura ligada no se cambia', { codigo: 'factura_fuera_de_turno' }, null, `
+  ['Una factura ligada no se cambia por otra: primero se quita, con motivo', { codigo: 'factura_fuera_de_turno' }, null, `
      ${FACTURA(POR_FACTURAR)}
-     UPDATE apd.solicitud SET factura_id = NULL WHERE id = '00000000-0000-4000-f000-000000000001' OR factura_id = '00000000-0000-4000-f000-000000000001';`],
+     UPDATE apd.solicitud SET factura_id = (SELECT id FROM apd.factura WHERE id <> '00000000-0000-4000-f000-000000000001' LIMIT 1) WHERE factura_id = '00000000-0000-4000-f000-000000000001';`],
   ['Facturación carga la factura de quien tiene el pago verificado y pasa a la espera de grupo', 'ok', null, `
      CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud WHERE id = ${POR_FACTURAR};
      ${COMO_FACTURACION}
@@ -913,6 +919,152 @@ const casos = [
      UPDATE apd.examen SET presentado_en = presentado_en - 1 WHERE inscripcion_id = (SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00060' AND i.activa);`, 'admin'],
   ['El resultado del examen no se cambia sin recalcular la calificación', { codigo: 'transicion_invalida' }, '2026-12-09 10:00', `
      UPDATE apd.solicitud SET estado = 'aprobada' WHERE folio = 'APD-S-2026-00060';`, 'admin'],
+  // ── Salidas para lo que se registró por error (repaso de la auditoría C8, 23/12/2026) ──
+  // Deshacer una entrega de credencial (C8-10)
+  ['La Dirección deshace una entrega registrada por error: vuelve a estar por entregar y pide otra fotografía y otro comprobante', 'ok', null, `
+     ${ENTREGADA}
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.acreditacion SET entregada_en = NULL WHERE id = (SELECT id FROM a);
+     DO $$ BEGIN
+       ASSERT (SELECT entregada_en IS NULL FROM apd.acreditacion WHERE id = (SELECT id FROM a));
+       ASSERT (SELECT count(*) FROM apd.correccion WHERE dato = 'entrega' AND solicitud_id = (SELECT solicitud_id FROM a) AND valor_nuevo = 'Por entregar' AND perfil = 'directivo') = 1;
+       ASSERT (SELECT count(*) FROM apd.documento WHERE solicitud_id = (SELECT solicitud_id FROM a) AND requisito IN ('foto_credencial', 'acuse_entrega') AND NOT vigente) = 2;
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.documento WHERE solicitud_id = (SELECT solicitud_id FROM a) AND requisito IN ('foto_credencial', 'acuse_entrega') AND vigente);
+     END $$;
+     ${FOTO_DOC('(SELECT solicitud_id FROM a)')}
+     ${DOC_PEQUENO('(SELECT solicitud_id FROM a)', 'acuse_entrega')}
+     UPDATE apd.acreditacion SET entregada_en = apd.hoy() WHERE id = (SELECT id FROM a);
+     DO $$ BEGIN ASSERT (SELECT entregada_en IS NOT NULL FROM apd.acreditacion WHERE id = (SELECT id FROM a)); END $$;`],
+  ['Deshecha la entrega, no se vuelve a registrar con la fotografía anterior', { codigo: 'sin_foto_credencial' }, null, `
+     ${ENTREGADA}
+     ${CORRIGE('administracion', 'error_personal')}
+     UPDATE apd.acreditacion SET entregada_en = NULL WHERE id = (SELECT id FROM a);
+     UPDATE apd.acreditacion SET entregada_en = apd.hoy() WHERE id = (SELECT id FROM a);`],
+  ['Quien entrega no deshace la entrega', { codigo: 'deshacer_entrega_sin_permiso' }, null, `
+     ${ENTREGADA}
+     ${CORRIGE('revision_cotejo', 'error_personal')}
+     UPDATE apd.acreditacion SET entregada_en = NULL WHERE id = (SELECT id FROM a);`],
+  ['Una entrega no se deshace sin motivo', { codigo: 'deshacer_entrega_sin_motivo' }, null, `
+     ${ENTREGADA}
+     ${CORRIGE('directivo', 'error_personal')}
+     SELECT set_config('apd.motivo', 'Error', true);
+     UPDATE apd.acreditacion SET entregada_en = NULL WHERE id = (SELECT id FROM a);`],
+  ['Una entrega no se deshace si la persona ya pidió reponer la credencial', { codigo: 'entrega_con_reposicion' }, null, `
+     ${ENTREGADA}
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     ${REPOSICION_DET('(SELECT id FROM a)')}
+     SELECT set_config('apd.usuario_tipo', 'personal', true);
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.acreditacion SET entregada_en = NULL WHERE id = (SELECT id FROM a);`],
+  // Correo y teléfono en la bitácora (C8-09)
+  ['El cambio de correo y el de teléfono quedan en la bitácora, con el anterior y el nuevo', 'ok', null, `
+     CREATE TEMP TABLE p AS SELECT id, correo FROM apd.solicitante WHERE estado = 'activa' ORDER BY curp LIMIT 1;
+     ${B0}
+     UPDATE apd.solicitante SET correo = 'correo.nuevo@ejemplo.local', telefono = '0000000077' WHERE id = (SELECT id FROM p);
+     ${MAS(2, 'contacto')}
+     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'contacto' AND entidad_id = (SELECT id::text FROM p) AND detalle = format('correo %s → correo.nuevo@ejemplo.local', (SELECT correo FROM p))); END $$;`],
+  // Quitar una factura cargada en la solicitud equivocada (caso 2)
+  ['Facturación quita una factura equivocada: la solicitud vuelve a estar por facturar y el folio fiscal queda libre', 'ok', null, `
+     CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud WHERE id = ${POR_FACTURAR};
+     ${COMO_FACTURACION}
+     ${DOC_PEQUENO('(SELECT id FROM s)', 'factura_pago')}
+     ${FACTURA('(SELECT id FROM s)')}
+     ${CORRIGE('facturacion', 'error_personal')}
+     UPDATE apd.solicitud SET factura_id = NULL WHERE id = (SELECT id FROM s);
+     DO $$ BEGIN
+       ASSERT (SELECT factura_id IS NULL AND estado = 'lista_para_curso' FROM apd.solicitud WHERE id = (SELECT id FROM s));
+       ASSERT (SELECT retirada_en IS NOT NULL AND retirada_por = 'prueba.automatica' AND length(retiro_motivo) >= 10 FROM apd.factura WHERE id = '00000000-0000-4000-f000-000000000001');
+       ASSERT (SELECT count(*) FROM apd.correccion WHERE dato = 'factura_quitada' AND solicitud_id = (SELECT id FROM s) AND valor_nuevo = 'Sin factura') = 1;
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.documento WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'factura_pago' AND vigente);
+     END $$;
+     ${FACTURA('(SELECT id FROM s)', { id: '00000000-0000-4000-f000-000000000002' })}
+     DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.factura WHERE folio_fiscal = (SELECT folio_fiscal FROM apd.factura WHERE id = '00000000-0000-4000-f000-000000000001')) = 2; END $$;`],
+  ['Una factura no se quita sin motivo', { codigo: 'quitar_factura_sin_motivo' }, null, `
+     ${FACTURA(POR_FACTURAR)}
+     UPDATE apd.solicitud SET factura_id = NULL WHERE factura_id = '00000000-0000-4000-f000-000000000001';`],
+  ['Quien revisa no quita una factura', { codigo: 'factura_de_facturacion' }, null, `
+     ${FACTURA(POR_FACTURAR)}
+     ${CORRIGE('revision_cotejo', 'error_personal')}
+     UPDATE apd.solicitud SET factura_id = NULL WHERE factura_id = '00000000-0000-4000-f000-000000000001';`],
+  ['Con grupo, la factura ya no se quita', { codigo: 'factura_fuera_de_turno' }, null, `
+     ${CORRIGE('facturacion', 'error_personal')}
+     UPDATE apd.solicitud SET factura_id = NULL WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'inscrita' AND factura_id IS NOT NULL ORDER BY folio LIMIT 1);`],
+  ['Una factura quitada no se vuelve a ligar', { codigo: 'factura_retirada' }, null, `
+     CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud WHERE id = ${POR_FACTURAR};
+     ${FACTURA('(SELECT id FROM s)')}
+     ${CORRIGE('facturacion', 'error_personal')}
+     UPDATE apd.solicitud SET factura_id = NULL WHERE id = (SELECT id FROM s);
+     UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = (SELECT id FROM s);`],
+  ['Una factura no se quita directamente de su tabla', { codigo: 'factura_inmutable' }, null, `
+     UPDATE apd.factura SET retirada_en = now(), retirada_por = 'x', retiro_motivo = 'Quitada a mano, sin la regla' WHERE id = (SELECT id FROM apd.factura LIMIT 1);`, 'admin'],
+  ['La factura de gobierno que ampara a varias personas se quita sólo de una y sigue valiendo para las demás', 'ok', null, `
+     ${GOBIERNO_2}
+     SET LOCAL session_replication_role = origin;
+     ${COMO_FACTURACION}
+     ${FACTURA_ALTA('(SELECT id FROM g ORDER BY folio LIMIT 1)', { total: 999999, rfcReceptor: 'EJEM760707AB1', nombre: 'ALCALDIA EJEMPLO' })}
+     UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = (SELECT id FROM g ORDER BY folio LIMIT 1);
+     UPDATE apd.solicitud SET factura_id = '00000000-0000-4000-f000-000000000001' WHERE id = (SELECT id FROM g ORDER BY folio DESC LIMIT 1);
+     ${CORRIGE('facturacion', 'error_personal')}
+     UPDATE apd.solicitud SET factura_id = NULL WHERE id = (SELECT id FROM g ORDER BY folio LIMIT 1);
+     DO $$ BEGIN
+       ASSERT (SELECT retirada_en IS NULL FROM apd.factura WHERE id = '00000000-0000-4000-f000-000000000001');
+       ASSERT (SELECT count(*) FROM apd.solicitud WHERE factura_id = '00000000-0000-4000-f000-000000000001') = 1;
+     END $$;`, 'admin'],
+  // Regresar un cotejo documental concluido por error (caso 4)
+  ['La Dirección regresa un cotejo documental concluido por error a «Cita asignada», con una cita nueva', 'ok', '2026-12-09 10:00', `
+     CREATE TEMP TABLE s AS SELECT id, lista_para_curso_en FROM apd.solicitud WHERE id = ${POR_FACTURAR};
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'validada_en_linea', cita_en = '2026-12-14 10:00-06' WHERE id = (SELECT id FROM s);
+     DO $$ BEGIN
+       ASSERT (SELECT estado = 'validada_en_linea' AND lista_para_curso_en = (SELECT lista_para_curso_en FROM s) FROM apd.solicitud WHERE id = (SELECT id FROM s));
+       ASSERT (SELECT count(*) FROM apd.cita WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente') = 1;
+       ASSERT EXISTS (SELECT 1 FROM apd.correccion WHERE dato = 'estado_solicitud' AND solicitud_id = (SELECT id FROM s) AND pedida_en = 'error_personal');
+     END $$;
+     -- El cotejo se repite completo: la cita anterior no sirve para concluirlo otra vez
+     SELECT set_config('apd.ahora_simulado', '2026-12-14 10:00-06', true);
+     UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
+     UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);`],
+  ['Regresado el cotejo documental, sin atender la cita nueva no se concluye', { codigo: 'cotejo_sin_cita' }, '2026-12-09 10:00', `
+     CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud WHERE id = ${POR_FACTURAR};
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'validada_en_linea', cita_en = '2026-12-14 10:00-06' WHERE id = (SELECT id FROM s);
+     UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);`],
+  ['Quien coteja no regresa un cotejo documental concluido', { codigo: 'regresar_cotejo_sin_permiso' }, '2026-12-09 10:00', `
+     ${CORRIGE('revision_cotejo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'validada_en_linea', cita_en = '2026-12-14 10:00-06' WHERE id = ${POR_FACTURAR};`],
+  ['Un cotejo documental no se regresa sin motivo', { codigo: 'regresar_cotejo_sin_motivo' }, '2026-12-09 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     SELECT set_config('apd.motivo', 'Error', true);
+     UPDATE apd.solicitud SET estado = 'validada_en_linea', cita_en = '2026-12-14 10:00-06' WHERE id = ${POR_FACTURAR};`],
+  ['Un cotejo documental se regresa con una cita nueva', { codigo: 'regresar_cotejo_sin_cita' }, '2026-12-09 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'validada_en_linea' WHERE id = ${POR_FACTURAR};`],
+  ['Con grupo, el cotejo documental ya no se regresa', { codigo: 'transicion_invalida' }, '2026-12-09 10:00', `
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'validada_en_linea', cita_en = '2026-12-14 10:00-06' WHERE id = (SELECT id FROM apd.solicitud WHERE estado = 'inscrita' ORDER BY folio LIMIT 1);`],
+  // Cancelar una reposición (caso 6)
+  ['La persona cancela la reposición que pidió, con motivo', 'ok', '2026-12-09 12:00', `
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${DUENA(REPOS('solicitada'))}
+     CREATE TEMP TABLE r AS SELECT id FROM apd.reposicion WHERE estado = 'solicitada' ORDER BY solicitada_en LIMIT 1;
+     UPDATE apd.reposicion SET estado = 'cancelada', observacion = 'Cancelada por la persona: la encontró.' WHERE id = (SELECT id FROM r);
+     DO $$ BEGIN ASSERT (SELECT estado = 'cancelada' FROM apd.reposicion WHERE id = (SELECT id FROM r)); END $$;`],
+  ['El perfil directivo tampoco cancela una reposición', { codigo: 'reposicion_solo_consulta' }, '2026-12-09 12:00', `
+     ${PERFIL('directivo')}
+     UPDATE apd.reposicion SET estado = 'cancelada', observacion = 'Cancelada a petición de la persona.' WHERE estado = 'solicitada';`],
+  // Una pausa cuyo documento ya cargó la persona y nadie retomó
+  ['Una pausa con el documento ya cargado que no se retomó no detiene el cierre de la noche', 'ok', '2026-12-15 10:30', `
+     CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
+     ${PAUSA_DOC}
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = (SELECT id FROM s)))::text, true);
+     ${DOC_PEQUENO('(SELECT id FROM s)', 'comprobante_domicilio')}
+     SELECT set_config('apd.usuario_tipo', 'personal', true);
+     SELECT set_config('apd.ahora_simulado', '2026-12-16 08:00:00-06', true);
+     DO $$ BEGIN
+       PERFORM apd.cerrar_pausas_vencidas();
+       ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT id FROM s)) = 'con_observaciones';
+       ASSERT (SELECT estado = 'con_observacion' AND observacion LIKE 'Lo cargaste durante tu cita%' FROM apd.documento
+                WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'comprobante_domicilio' AND vigente);
+     END $$;`],
   // Reabrir una solicitud cerrada por un error del personal (auditoría C8, D3, 20/12/2026)
   ['La Dirección reabre una rechazada por error: regresa a revisión y queda en «Corregir un dato»', 'ok', '2026-12-09 10:00', `
      ${CORRIGE('directivo', 'error_personal')}
@@ -1525,8 +1677,9 @@ const casos = [
      ASSERT NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef
                          AND NOT coalesce(proconfig @> ARRAY['search_path=apd, pg_temp'], false));
      -- 9: sin registro asistido (decisión del 26/10/2026) ya no está apd.avisar_por_telefono; + apd.catalogo_cambiado (Catálogos, 15/12/2026);
-     -- + apd.anotar_correccion («Corregir un dato», 20/12/2026); + apd.reabrir_aplicar (auditoría C8, 20/12/2026)
-     ASSERT (SELECT count(*) FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef) = 10; END $$;`],
+     -- + apd.anotar_correccion («Corregir un dato», 20/12/2026); + apd.reabrir_aplicar (auditoría C8, 20/12/2026);
+     -- + apd.factura_retirar (auditoría C8, 23/12/2026)
+     ASSERT (SELECT count(*) FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef) = 11; END $$;`],
 
   // ── E2-07 · Decisión 6: la cuenta del servicio no pide folios ni abre expedientes directamente ──
   ['La cuenta del servicio no pide folios directamente (E2-07)', { sqlstate: '42501' }, null, `SELECT apd.siguiente_folio('PD', 2026::smallint);`],
@@ -1864,6 +2017,9 @@ const casos = [
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', '00000000-0000-4000-a000-000000000052');`],
   ['Con la cita validada, pasar a observaciones exige decir qué no coincidió', { codigo: 'cotejo_sin_motivo' }, null, `
+     UPDATE apd.solicitud SET estado = 'con_observaciones' WHERE id = ${CITA_SOL};`],
+  ['…y marcar el documento: sin él, la persona no tendría qué corregir (C8-08)', { codigo: 'cotejo_sin_documento' }, null, `
+     SELECT set_config('apd.motivo', 'No coincide un documento.', true);
      UPDATE apd.solicitud SET estado = 'con_observaciones' WHERE id = ${CITA_SOL};`],
   ['Una cita sólo nace al asignarla a una solicitud validada', { codigo: 'cita_fuera_de_turno' }, null, `
      INSERT INTO apd.cita (solicitud_id, programada_en) VALUES (${S44}, '2026-12-16 10:00-06');`],
