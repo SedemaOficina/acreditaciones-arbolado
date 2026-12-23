@@ -6,9 +6,13 @@
 
 /* @bloque componentes */
 
-/* Control y botón en fila; en teléfono el botón queda debajo a todo lo ancho. */
-.fecha-grupo{display:flex;flex-direction:column;gap:var(--e-2)}
-.fecha-hoy{flex:none}
+/* Control y botón en fila mientras quepan en el espacio del campo, no en el de la ventana: con el visor abierto o
+   dentro de un recuadro, el formulario mide menos que la pantalla. Si no caben, el botón baja a todo lo ancho
+   (P235, 1.9.3). El control crece primero: el botón sólo se estira cuando queda solo en su renglón. */
+.fecha-grupo{display:flex;flex-wrap:wrap;gap:var(--e-2)}
+.fecha-grupo > .control{flex:999 1 var(--ancho-fecha-min);min-width:0}
+.fecha-hoy{flex:1 1 auto;width:auto}
+.campo:has(> .fecha-grupo){grid-template-columns:minmax(0,1fr)}
 .fecha-atajos{display:flex;flex-wrap:wrap;gap:var(--e-2);margin-bottom:var(--e-3)}
 .fecha-atajo{flex:1 1 auto;min-height:var(--objetivo-min);padding:var(--e-2) var(--e-3);font-size:var(--t-sm)}
 
@@ -19,7 +23,16 @@
 /* @bloque adaptaciones */
 
 @media (min-width:560px){
-  .fecha-grupo{flex-direction:row}
-  .fecha-hoy{width:auto}
   .fecha-atajo{flex:0 1 auto}
+}
+
+/* Un renglón con fecha u hora pone sus campos lado a lado sólo si a cada uno le cabe su fecha con «Hoy»; si no, se
+   apilan. Se decide por el ancho del renglón, no por el de la ventana (P235, 1.9.3). */
+@media (min-width:760px){
+  .fila:has(.fecha-grupo),.fila-3:has(.fecha-grupo){grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ancho-fila-fecha-min)),1fr))}
+}
+
+/* En un renglón (.fila) la fecha con «Hoy» ocupa la fila del control de la subrejilla del núcleo (P224, 1.9.2). */
+@supports (grid-template-rows: subgrid){
+  .fecha-grupo{grid-row:3}
 }

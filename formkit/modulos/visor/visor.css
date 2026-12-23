@@ -4,47 +4,62 @@
    1024 px, columna fija junto a lo que se revisa (.visor-area). Las hojas
    del PDF van una debajo de otra; el acercamiento lo da data-zoom.
    Depende de: nucleo.css. Bloques: componentes → estados → adaptaciones.
+   Dentro de un marco (iframe) de otra página, el marco mide el alto de la
+   pantalla y se desplaza por dentro, para que funcione el sticky (P229): un
+   marco que crece con su contenido obliga a seguir el desplazamiento con
+   código, y el visor destella y deja blanco al final.
    ========================================================= */
 
 /* @bloque componentes */
 
 .visor-area{display:grid;gap:var(--e-5)}
+/* La franja del borrador abarca todas las columnas: dentro del área no ocupa la celda del formulario (P228). */
+.visor-area > .franja{grid-column:1 / -1}
 .visor{
   flex-direction:column;
-  gap:var(--e-2);
   width:100%;
   max-width:none;
   height:100dvh;
   max-height:none;
   margin:0;
-  padding:var(--e-4);
-  background:var(--blanco);
+  padding:0;
+  overflow:hidden;
+  background:var(--linea);
   border:0;
   color:var(--texto);
 }
 .visor::backdrop{background:var(--velo)}
-.visor-cabeza{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--e-3)}
-.visor-nombre{min-width:0}
-.visor-titulo{margin:0;font-family:var(--fuente-titulo);font-size:var(--t-md);font-weight:var(--peso-semi);line-height:var(--interlineado-titulo);color:var(--guinda)}
-.visor-archivo{margin:0;font-size:var(--t-xs);color:var(--gris);overflow-wrap:anywhere}
-.visor-barra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e-2)}
-/* En la barra, los botones van a la medida de su texto, también en teléfono. */
+/* Una sola barra oscura sobre el documento (P227): nombre, hoja y los iconos que se usan. */
+.visor-barra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e-1) var(--e-3);padding:var(--e-1) var(--e-2) var(--e-1) var(--e-4);background:var(--gris);color:var(--blanco)}
+.visor-nombre{flex:1 1 100%;min-width:0}
+.visor-titulo{margin:0;overflow:hidden;font-family:var(--fuente-titulo);font-size:var(--t-sm);font-weight:var(--peso-semi);line-height:var(--interlineado-compacto);color:var(--blanco);text-overflow:ellipsis;white-space:nowrap}
+.visor-archivo{margin:0;overflow:hidden;font-size:var(--t-xs);color:var(--blanco);text-overflow:ellipsis;white-space:nowrap}
+.visor-pagina{margin:0;font-size:var(--t-sm);font-variant-numeric:tabular-nums;white-space:nowrap}
+.visor-controles{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-left:auto}
+.visor-icono{display:inline-flex;align-items:center;justify-content:center;width:var(--objetivo-min);height:var(--objetivo-min);padding:0;background:transparent;border:0;border-radius:var(--r-ctrl);color:var(--blanco);cursor:pointer}
+.visor-icono.visor-zoom{width:auto;min-width:var(--e-9);padding:0 var(--e-1);font-size:var(--t-xs);font-variant-numeric:tabular-nums}
+/* Barra anterior a la 1.9.2 (botones con texto): sigue funcionando. */
+.visor-cabeza{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--e-3);padding:var(--e-3) var(--e-4) 0;background:var(--blanco)}
 .visor-barra .btn{width:auto;min-width:var(--objetivo-min)}
 .visor-paso{font-size:var(--t-lg);line-height:var(--interlineado-compacto)}
-.visor-zoom{min-width:var(--e-9);font-size:var(--t-sm);font-variant-numeric:tabular-nums;text-align:center}
-.visor-abrir{display:inline-flex;align-items:center;gap:var(--e-1);margin-left:auto}
-.visor-pagina{margin:0;font-size:var(--t-sm);font-weight:var(--peso-medio);color:var(--gris)}
-.visor-hojas{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--e-3);background:var(--linea);border-radius:var(--r-ctrl)}
-.visor-hoja-pdf{margin:0 0 var(--e-4)}
+.visor-abrir{display:inline-flex;align-items:center;gap:var(--e-1);margin-left:auto;color:var(--blanco)}
+.visor-aviso{margin:var(--e-2)}
+.visor-hojas{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--e-3);background:var(--linea)}
+.visor-hoja-pdf{position:relative;margin:0 0 var(--e-4)}
+/* Girar una hoja: icono sobre la esquina de la hoja, no un renglón aparte. */
+.visor-girar-hoja{position:absolute;top:var(--e-1);right:var(--e-1);background:var(--velo)}
 .visor-lienzo{display:block;width:100%;height:auto;margin:0 auto;background:var(--blanco);box-shadow:var(--sombra-lista)}
 /* Visor del navegador, cuando pdf.js no se pudo cargar. */
 .visor-marco{display:block;width:100%;min-height:var(--alto-mapa);height:100%;background:var(--blanco);border:0}
-.visor-nota{margin:0;font-size:var(--t-xs)}
+.visor-nota{margin:0;padding:var(--e-2) var(--e-4);font-size:var(--t-xs);background:var(--blanco)}
 
 /* @bloque estados */
 
 .visor[open]{display:flex}
-.visor-hojas:focus-visible{outline:var(--foco-ancho) solid var(--foco);outline-offset:var(--foco-sep)}
+.visor-hojas:focus-visible{outline:var(--foco-ancho) solid var(--foco);outline-offset:calc(var(--foco-ancho) * -1)}
+.visor-icono:hover{background:var(--velo)}
+/* Sobre la barra oscura, el anillo de foco va en blanco: el azul no se distingue del gris. */
+.visor-icono:focus-visible{outline:var(--foco-ancho) solid var(--blanco);outline-offset:calc(var(--foco-ancho) * -1)}
 .visor-hojas[data-zoom="50"] .visor-lienzo{width:50%}
 .visor-hojas[data-zoom="75"] .visor-lienzo{width:75%}
 .visor-hojas[data-zoom="125"] .visor-lienzo{width:125%}
@@ -57,6 +72,10 @@
 
 /* @bloque adaptaciones */
 
+/* Con lugar, todo en un renglón: nombre, hoja e iconos; si el visor es angosto, los iconos bajan solos. */
+@media (min-width:560px){
+  .visor-nombre{flex-basis:0}
+}
 @media (min-width:1024px){
   .visor-area{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}
   .visor{position:sticky;top:var(--e-3);height:calc(100dvh - var(--e-6));border:var(--b-1) solid var(--linea);border-radius:var(--r-caja)}

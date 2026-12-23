@@ -1,5 +1,5 @@
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.1
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.3
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -500,6 +500,9 @@
       if (!c.matches('select,input[type="text"],input[type="search"],input[type="email"],input[type="url"],input:not([type])')) return;
       const texto = c.tagName === 'SELECT' ? (c.value && c.selectedOptions[0] ? c.selectedOptions[0].textContent.trim() : '') : c.value;
       el.toggleAttribute('data-ancho-completo', false);
+      /* Oculto (plegable cerrado, pregunta condicional) mide 0 de ancho: no se decide nada hasta que
+         se vea; al abrir un <details> o al aparecer por data-si se vuelve a medir (1.9.2, P222). */
+      if (!c.clientWidth) return;
       let cabe = true;
       if (texto) {
         if (c.tagName === 'SELECT') {
@@ -512,6 +515,9 @@
       if (!cabe) { c.title = texto; c.dataset.tituloAuto = ''; } else if (c.dataset.tituloAuto !== undefined) { c.removeAttribute('title'); delete c.dataset.tituloAuto; }
     }
     const ajustaAnchos = () => { for (const c of $$('.fila > [data-campo] select, .fila > [data-campo] input, .fila-3 > [data-campo] select, .fila-3 > [data-campo] input, .fila-2-1 > [data-campo] select, .fila-2-1 > [data-campo] input', form)) ajustaAncho(c); };
+    /* Un plegable que se abre muestra campos que se midieron ocultos (P222). El evento toggle no
+       sube por el árbol: se escucha en captura. */
+    form.addEventListener('toggle', (e) => { if (e.target.open) for (const c of $$('select, input', e.target)) ajustaAncho(c); }, true);
 
     /* data-miles: un número se ve con separador de miles al salir del campo
        («20000.5» → «20,000.5»); lo que no es un número se deja como está para
@@ -753,10 +759,25 @@
       if (ctl) ctl.focus();
     }
 
-    /* Cuando ya no queda ningún campo con error, el resumen sobra. */
+    /* Cuando ya no queda ningún campo con error, el resumen sobra. Si se está
+       pulsando algo (el último dato se corrigió y el clic va al botón), se quita
+       después del clic: quitarlo en el «blur» movía el botón y el clic caía en
+       vacío; había que pulsar dos veces (P230, SIGO). */
+    let pulsando = false, resumenPendiente = false;
     function revisaResumen() {
+      if (pulsando) { resumenPendiente = true; return; }
       if (!$('[aria-invalid="true"]', form)) quitaResumen();
     }
+    /* Al soltar ya se sabe a qué elemento va el clic (el que estaba bajo el puntero al
+       oprimir y al soltar): el resumen se puede quitar en ese momento, sin esperar. */
+    function sueltaPulsacion() {
+      if (!pulsando) return;
+      pulsando = false;
+      if (resumenPendiente) { resumenPendiente = false; revisaResumen(); }
+    }
+    document.addEventListener('pointerdown', () => { pulsando = true; }, true);
+    document.addEventListener('pointerup', sueltaPulsacion, true);
+    document.addEventListener('pointercancel', sueltaPulsacion, true);
 
     /* ----- Visibilidad condicional -----
        data-si="campo=valor|valor2" en cualquier elemento. El valor de un grupo
@@ -1237,7 +1258,8 @@
         const err = $('.err', el);
         if (e.target.matches('input[type="radio"],input[type="checkbox"],select,input[type="date"],input[type="time"],input[type="file"]')) { if (estadoDe(n).tocado || (err && err.dataset.nivel)) validaYPinta(n); revalidaDependientes(n); revisaResumen(); }
         else if (err && err.dataset.nivel) { validaYPinta(n); revisaResumen(); }
-        ajustaAncho(e.target);
+        /* Todos, no sólo el que cambió: el cambio pudo mostrar campos que estaban ocultos (P222). */
+        ajustaAnchos();
       }
       programaBorrador();
     });
