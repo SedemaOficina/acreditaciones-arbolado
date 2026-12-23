@@ -210,7 +210,8 @@ async function entra(page, curp) {
   await page.fill('#contrasena', CONTRASENA);
   await page.click('[data-accion="enviar"]');
   await page.waitForURL(/tramites\.html/);
-  await page.waitForSelector('[data-solicitudes] .ficha, [data-solicitudes] .vacio');
+  // Una sección sin nada no se muestra (Liber, 22/12/2026): se espera a que la página termine de pintar
+  await page.waitForSelector('[data-cargando][hidden]', { state: 'attached' });
 }
 /* Abre el cotejo de una cita. Una cita de un día que todavía no llega se atiende ese día (auditoría «intentar romperlo»,
    F2 A6): en la prueba, como la fecha simulada no avanza, se atiende «como si fuera su día» */
@@ -1100,7 +1101,7 @@ async function recorridoGuardado(navegador) {
   // 2 · Otra pestaña: la sesión sigue; sale y vuelve a entrar con su propia contraseña
   page = vigila(await contexto.newPage());
   await page.goto(BASE + 'tramites.html');
-  await page.waitForSelector('[data-solicitudes] .vacio, [data-solicitudes] .ficha');
+  await page.waitForSelector('[data-cargando][hidden]', { state: 'attached' });
   comprueba(/ROCÍO GUARDADO|Rocío Guardado/i.test(await page.textContent('[data-sesion]')), t('la sesión sigue abierta en otra pestaña'));
   await page.click('[data-sesion] button');
   await page.goto(BASE + 'entrar.html');
@@ -4197,7 +4198,7 @@ async function fechas(navegador) {
     for (const p of personas) {
       await pg.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), p.id);
       await pg.goto(BASE + 'tramites.html');
-      await pg.waitForSelector('[data-solicitudes] .ficha, [data-solicitudes] .vacio, [data-acreditaciones] .ficha');
+      await pg.waitForSelector('[data-cargando][hidden]', { state: 'attached' });
       await pg.waitForLoadState('networkidle');
       vistas[zona].push((await pg.textContent('main')).replace(/\s+/g, ' '));
     }
@@ -6202,7 +6203,8 @@ async function tareasPersonal(navegador) {
   }
 
   // C2-02: «Mis trámites» con grupo confirmado, en 390 × 844: cuándo, a qué hora y dónde, arriba en un recuadro como el de
-  // la cita, con la fecha larga, y en la primera pantalla
+  // la cita, con la fecha larga, y en la primera pantalla. Desde el 22/12/2026 va debajo del letrero de ayuda (Liber): se
+  // mide sin las franjas de la versión de prueba (lo que hay sobre la cabecera), que no existirán en el SIA
   {
     const ins = datos.inscripcion.find((i) => i.activa && ['confirmado', 'en_curso'].includes((datos.grupo.find((g) => g.id === i.grupo_id) || {}).estado)
       && (datos.solicitud.find((s) => s.id === i.solicitud_id) || {}).estado === 'inscrita');
@@ -6217,10 +6219,11 @@ async function tareasPersonal(navegador) {
       const lugar = dt(/Lugar del curso/);
       const sigue = caja.closest('.ficha').querySelector('.ficha-sigue');
       return { valor: inicio ? inicio.nextElementSibling.textContent.trim() : '', lugarY: lugar ? lugar.getBoundingClientRect().bottom + scrollY : 1e9,
+        franjas: document.querySelector('.cabecera').getBoundingClientRect().top + scrollY,
         antes: Boolean(sigue) && Boolean(caja.compareDocumentPosition(sigue) & Node.DOCUMENT_POSITION_FOLLOWING), ventana: innerHeight };
     });
-    comprueba(/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d{1,2} de [a-z]+ de \d{4}( a las \d{1,2}:\d{2})?$/.test(r.valor) && r.lugarY < r.ventana && r.antes && !errores.length,
-      t(`C2-02: con grupo, «${r.valor}» y el lugar en un recuadro antes de «Qué sigue», en la primera pantalla (hasta ${Math.round(r.lugarY)} de ${r.ventana} px)`));
+    comprueba(/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d{1,2} de [a-z]+ de \d{4}( a las \d{1,2}:\d{2})?$/.test(r.valor) && r.lugarY - r.franjas < r.ventana && r.antes && !errores.length,
+      t(`C2-02: con grupo, «${r.valor}» y el lugar en un recuadro antes de «Qué sigue», en la primera pantalla sin las franjas de prueba (hasta ${Math.round(r.lugarY - r.franjas)} de ${r.ventana} px)`));
     await c.close();
   }
 
@@ -9221,7 +9224,9 @@ async function citaVeinteDias(navegador) {
       await page.goto(BASE + 'tramites.html');
       await page.waitForSelector('[data-solicitudes] .ficha');
       const f = await texto26(page, '[data-solicitudes]');
-      const limite = dma(sumaHabilesIso(diaMx(s.estado_desde), dias));
+      const dia = sumaHabilesIso(diaMx(s.estado_desde), dias);
+      // El plazo para corregir es algo que se recuerda: va arriba y con fecha larga (decisión 16 b; Liber, 22/12/2026)
+      const limite = s === conObsS ? new Date(`${dia}T12:00:00Z`).toLocaleDateString('es-MX', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '') : dma(dia);
       comprueba(f.includes(limite) && f.includes(texto) && !/Fecha por definir|Pendiente \(P02\)/.test(f),
         t(`«Mis trámites» ${que}: «${texto} ${limite}» (${dias} días hábiles), sin «Fecha por definir»`));
       comprueba(!errores.length, t(`«Mis trámites» ${que}: sin errores en la consola`));
@@ -9229,11 +9234,62 @@ async function citaVeinteDias(navegador) {
   }
 }
 
+/* ── Orden de «Mis trámites» (decisión de Liber del 22/12/2026; SOLO=orden) ──
+   Con todas las personas de los datos: la ayuda bajo el título; ninguna sección vacía a la vista si hay otra con contenido;
+   en cada solicitud, el folio bajo el nombre del curso y lo que se recuerda (cita, curso, plazo, dónde recoger) antes de los
+   pasos, y los pasos antes del pago, el botón y los documentos; en las acreditaciones, primero la que pide hacer algo y las
+   sustituidas, plegadas. Sin desborde ni errores, a 390 y 1280 px. */
+async function ordenMisTramites(navegador, ancho, alto) {
+  const t = (m) => `[orden ${ancho}] ${m}`;
+  const { c, page, errores } = await contexto26(navegador, ancho, alto, null);
+  try {
+    await page.goto(BASE + 'index.html');
+    const malas = [];
+    const vistos = { solicitudes: 0, reposicion: 0, plegadas: 0 };
+    for (const p of datos.solicitante.filter((x) => x.estado === 'activa')) {
+      await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), p.id);
+      await page.goto(BASE + 'tramites.html');
+      await page.waitForSelector('[data-cargando][hidden]', { state: 'attached' });
+      const r = await page.evaluate(() => {
+        const mal = [];
+        const antes = (a, b) => !a || !b || Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const ve = (e) => e.checkVisibility();
+        if (!document.querySelector('[data-ayuda]').previousElementSibling.matches('.titulo-paso')) mal.push('ayuda');
+        const secciones = [...document.querySelectorAll('main > section')].filter(ve);
+        const vacias = secciones.filter((s) => !s.querySelector('.ficha, .aviso'));
+        if (!secciones.length || (vacias.length && secciones.length > vacias.length && secciones.some((s) => s.querySelector('[data-acreditaciones] .ficha')))) mal.push('sección vacía');
+        const sols = [...document.querySelectorAll('[data-solicitudes] > .ficha, [data-anteriores] > .ficha')];
+        for (const f of sols) {
+          const q = (x) => f.querySelector(`:scope > ${x}`);
+          if (!q('.ficha-cabeza').nextElementSibling.matches('.ficha-folio') || !q('.ficha-folio').textContent.includes(f.dataset.folio)) mal.push('folio');
+          const pasos = f.querySelector('ol.secuencia');
+          if (!antes(q('.ficha-cita'), pasos) || !antes(pasos, f.querySelector('[data-cuenta-pago]')) || !antes(pasos, q('.ficha-acciones')) || !antes(q('.ficha-acciones'), q('.ficha-documentos'))) mal.push('orden de la solicitud');
+        }
+        const acs = [...document.querySelectorAll('[data-acreditaciones] > .ficha')];
+        const pide = acs.map((f) => Boolean(f.querySelector('.ficha-reposicion') || [...f.querySelectorAll('a')].some((a) => a.textContent === 'Renovar')));
+        if (pide.lastIndexOf(true) > pide.indexOf(false) && pide.includes(false)) mal.push('acreditación con algo por hacer, después');
+        if (acs.some((f) => { const x = f.querySelector('.ficha-reposicion'); return x && !antes(x, f.querySelector(':scope > .datos')); })) mal.push('reposición');
+        const tipos = acs.map((f) => f.querySelector('.ficha-titulo').textContent);
+        if (new Set(tipos).size !== tipos.length) mal.push('acreditación sustituida sin plegar');
+        const pl = document.querySelector('[data-acreditaciones] > details');
+        if (pl && (pl.open || !pl.querySelector('.ficha'))) mal.push('plegado');
+        if (document.documentElement.scrollWidth > innerWidth) mal.push('desborde');
+        return { mal, sols: sols.length, repo: acs.filter((f) => f.querySelector('.ficha-reposicion')).length, pl: pl ? 1 : 0 };
+      });
+      vistos.solicitudes += r.sols; vistos.reposicion += r.repo; vistos.plegadas += r.pl;
+      if (r.mal.length) malas.push(`${p.curp}: ${r.mal.join(', ')}`);
+    }
+    comprueba(!malas.length && vistos.solicitudes > 20 && vistos.reposicion >= 3 && vistos.plegadas >= 1,
+      t(`el orden acordado, con todas las personas (${vistos.solicitudes} solicitudes, ${vistos.reposicion} reposiciones, ${vistos.plegadas} con acreditaciones anteriores plegadas)${malas.length ? '; mal: ' + malas.slice(0, 5).join(' | ') : ''}`));
+    comprueba(!errores.length, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 2).join(' | ') : ''}`));
+  } finally { await c.close(); }
+}
+
 /* Letreros de ayuda (decisión de Liber del 26/10/2026): en el inicio, «Crea tu cuenta» (sólo el primer paso), «Entrar», la
    solicitud (paso de documentos, también al corregir), «Cargar el documento correcto» y «Mis trámites»: uno y sólo uno por
    pantalla, aviso neutro del estándar (no de alerta), con la sede, su dirección y el horario de los parámetros, sin
    teléfono (P132); después de la acción principal, que no se mueve (se mide con y sin el letrero, a 390 y 1280 px), salvo en
-   «Crea tu cuenta», donde va al principio del primer paso (Liber, 21/12/2026). */
+   «Crea tu cuenta», donde va al principio del primer paso (Liber, 21/12/2026), y «Mis trámites», bajo el título (22/12/2026). */
 async function letrerosAyuda(navegador) {
   const t = (m) => `[letreros de ayuda] ${m}`;
   const revisaAxe = revisaAxe26(t);
@@ -9249,7 +9305,7 @@ async function letrerosAyuda(navegador) {
     ['Entrar', 'entrar.html', null, '#formulario', '[data-accion="enviar"]', '¿Necesitas ayuda para entrar?'],
     ['solicitud al corregir (documentos)', `solicitud.html?folio=${conObsS.folio}`, conObsS.solicitante_id, 'section[data-titulo="Documentos"]:not([hidden])', 'section[data-paso]:not([hidden]) [data-accion="siguiente"]', '¿Necesitas ayuda con tus documentos?'],
     ['Cargar el documento correcto', `corregir.html?folio=${sPausa.folio}`, sPausa.solicitante_id, '#formulario:not([hidden])', '[data-accion="enviar"]', '¿Necesitas ayuda para corregir tu documento?'],
-    ['Mis trámites', 'tramites.html', conObsS.solicitante_id, '[data-solicitudes] .ficha', '[data-solicitudes] .btn-primario', '¿Necesitas ayuda con tu trámite?']
+    ['Mis trámites', 'tramites.html', conObsS.solicitante_id, '[data-solicitudes] .ficha', '[data-solicitudes] .btn-primario', '¿Necesitas ayuda con tu trámite?', 'arriba']
   ];
   for (const [ancho, alto, donde] of [[390, 844, '390 px'], [1280, 900, '1280 px']]) {
     for (const [nombre, url, sesion, listo, accion, titulo, arriba] of PANTALLAS) {
@@ -9272,9 +9328,12 @@ async function letrerosAyuda(navegador) {
         comprueba(r.texto.includes('Pídele ayuda a un familiar, a un amigo o al personal de la Secretaría') && r.texto.includes(`o ve al ${sede}`)
           && r.texto.includes('Canal de Chalco s/n') && r.texto.includes(horario) && r.texto.endsWith('.') && !/\d{2}\s?\d{4}\s?\d{4}|tel[eé]fono|pendiente/i.test(r.texto),
           t(`${d}: dice a quién pedir ayuda y que en el Vivero, con su dirección y su horario, le ayudan; de tú y sin teléfono`));
-        // En «Crea tu cuenta» va al principio, antes de la primera pregunta (Liber, 21/12/2026); en las demás, después de la
-        // acción principal, que no se mueve
-        if (arriba) {
+        // En «Crea tu cuenta» va al principio, antes de la primera pregunta (Liber, 21/12/2026), y en «Mis trámites», justo bajo
+        // el título y dentro de la primera pantalla (Liber, 22/12/2026); en las demás, después de la acción principal, que no se mueve
+        if (arriba && url === 'tramites.html') {
+          const o = await page.evaluate(() => { const a = document.querySelector('[data-ayuda]'); return { trasTitulo: a.previousElementSibling.matches('.titulo-paso'), fin: a.getBoundingClientRect().bottom + scrollY }; });
+          comprueba(o.trasTitulo && o.fin <= alto, t(`${d}: el letrero va justo bajo el título y se ve completo al abrir (termina en ${Math.round(o.fin)} de ${alto} px)`));
+        } else if (arriba) {
           const orden = await page.evaluate(() => { const a = [...document.querySelectorAll('[data-ayuda]')].find((x) => x.checkVisibility()); const p = a.closest('section'); const c = p.querySelector('.campo');
             return { antesDeCampo: !!(a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING), justoTrasBajada: a.previousElementSibling && a.previousElementSibling.matches('.bajada') }; });
           comprueba(orden.antesDeCampo && orden.justoTrasBajada, t(`${d}: el letrero va al principio, después del título y antes de la primera pregunta`));
@@ -11604,6 +11663,10 @@ try {
   if (toca('carga')) await parte('carga de los scripts', () => cargaScripts(navegador));
   if (toca('pago')) await parte('dónde pagar', () => dondePagar(navegador));
   if (toca('mapa')) await parte('mapa de la sede', () => mapaSede(navegador));
+  if (toca('orden')) {
+    await parte('orden de «Mis trámites» en teléfono', () => ordenMisTramites(navegador, 390, 844));
+    await parte('orden de «Mis trámites» en escritorio', () => ordenMisTramites(navegador, 1280, 900));
+  }
   // SOLO=principal: sólo los recorridos de la persona y del personal (para depurar)
   if (!solo || solo === 'principal') {
     await parte('recorrido en teléfono', () => recorrido(navegador, 390, 844, 'telefono'));

@@ -38,6 +38,8 @@
 .ficha-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e-2); }
 .ficha-titulo { font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); margin: 0; }
 .ficha-sigue { margin: 0; }
+.ficha-folio { margin: 0; font-size: var(--t-sm); color: var(--gris); }
+.ficha-folio strong { color: var(--texto); font-weight: var(--peso-medio); }
 .ficha-material { margin: 0; }
 .ficha-acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); }
 /* Lo que el personal hace en «Consulta de trámites» fuera del camino feliz (auditoría C8): al pie de la tarjeta */

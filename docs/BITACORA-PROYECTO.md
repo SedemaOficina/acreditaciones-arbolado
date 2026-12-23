@@ -3696,6 +3696,21 @@ Petición de Liber: un botón para imprimir o guardar en imagen los datos bancar
 - Pruebas: `SOLO=pago`, con la descarga, la hoja y la impresión en teléfono y computadora.
 - Reglas, base, correos y lineamientos, sin cambios.
 
+## 2026-12-22 · Bloque 202 · «Mis trámites», en el orden en que se usa
+
+Petición de Liber: revisar qué secciones aparecen en «Mis trámites» y en qué orden, y que la ayuda se vea al abrir. Se revisaron
+17 situaciones del trámite en teléfono y computadora; vio capturas de antes y después y eligió todo el orden propuesto.
+
+- `tramites.html`: el letrero de ayuda, bajo el título. En teléfono baja la cita unos 200 px: es el costo de verla primero.
+- `app/tramites.js`: folio bajo el nombre del curso; plazo para corregir (con fecha larga) y «Dónde recogerla», en recuadro
+  arriba; pagar, paso 1 de la cita; el motivo de un cierre y el botón, junto a los pasos; la reposición en marcha, antes de los
+  datos de la acreditación. Las secciones vacías no salen y las acreditaciones sustituidas se pliegan (módulo «acordeón»).
+- «Consulta de trámites» usa las mismas tarjetas: cambia su orden, no se pliega nada.
+- Pruebas: `SOLO=orden` nueva (todas las personas, a 390 y 1280 px); ayuda, plazo para corregir y esperas de carga, al día.
+  La que pide el curso en la primera pantalla del teléfono (C2-02) se mide sin las franjas de la versión de prueba: con ellas,
+  el lugar del curso queda unos 95 px abajo.
+- Reglas, base, correos, tablero y lineamientos, sin cambios.
+
 ## 2026-12-22 · Bloque 203 · «Acreditaciones», en tres entradas del menú, y entregar y reponer con el diseño de cotejo
 
 Petición de Liber: «Acreditaciones» juntaba tres cosas independientes y «Entregar la credencial» se veía atrasada y encimada.
