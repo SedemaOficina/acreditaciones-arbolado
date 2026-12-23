@@ -648,8 +648,8 @@
     }
     avanza();
     /* Los grupos empiezan y se cierran solos (P124; decisión de Liber del 22/12/2026), como apd.avanzar_grupos: el confirmado
-       pasa a «en curso» el primer día de su curso; el que ya terminó se cierra cuando cada persona tiene su examen o su
-       asistencia completa por debajo del mínimo (sin derecho a examen, como apd.grupo_cambio_aplicar). */
+       pasa a «en curso» el primer día de su curso; el que ya terminó se cierra cuando cada persona tiene su examen o una
+       asistencia que ya no llega al mínimo (sin derecho a examen, como apd.grupo_cambio_aplicar). */
     function avanza() {
       for (const g of d.grupo.slice()) {
         if (g.estado === 'confirmado' && g.fecha_inicio <= hoy) ponGrupo(g, { estado: 'en_curso', estado_desde: `${g.fecha_inicio}T00:10:00-06:00` });

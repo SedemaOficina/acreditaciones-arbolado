@@ -574,14 +574,6 @@
       "recomendacion": "Por decisión de Liber del 20/10 (decisión 6 de la auditoría del 20/10/2026), «Crea tu cuenta» guarda en el navegador lo escrito (nombre, apellidos, fecha de nacimiento, CURP, correos, teléfono, empresa) para recuperarlo al volver; nunca la contraseña, la fotografía ni archivos. Dura 14 días o hasta crear la cuenta. Es una excepción a FRM-43 del estándar, que deja fuera del borrador los campos data-sensible. Antes de la etapa 3, confirmar con la Unidad de Transparencia si se mantiene, se acorta o se limita en computadoras compartidas, y mencionarlo en el aviso de privacidad."
     },
     {
-      "id": "P190",
-      "grupo": "liber",
-      "bloquea": "no",
-      "desde": "2026-10-20",
-      "titulo": "«Asistencia»: la bajada repite el rango del curso en dos formas",
-      "recomendacion": "La bajada dice el nombre del grupo (que ya lleva sus días, decisión del 18/10) y además «del 13/10/2026 al 17/10/2026». Las dos formas están permitidas (decisión 16 b del 20/10), pero se repite el dato. Opciones: (a) quitar el rango de la bajada; (b) dejarlo. Recomendación: (a). Visto al corregir las fechas (auditoría del 20/10, C5-01)."
-    },
-    {
       "id": "P192",
       "grupo": "estandar",
       "bloquea": "no",
@@ -629,15 +621,6 @@
       "titulo": "Dictaminador: qué cuenta como «dos años consecutivos» con la acreditación de poda",
       "recomendacion": "Sesión de trabajo del 23/10/2026: para pedir por primera vez la de dictaminador hace falta la de poda y derribo durante al menos 2 años consecutivos. El sistema lo aplica así (propuesta para confirmar): se cuenta desde la emisión de la primera acreditación de poda de una cadena sin cortes que llega al día de la solicitud, y la de poda debe estar vigente ese día; una renovación emitida dentro de la ventana de renovación tardía (hasta meses_despues_renovacion, 12 meses, después del vencimiento) no corta la cuenta; una tramitada como nueva después de esa ventana la empieza otra vez. La renovación de dictaminador sigue pidiendo sólo la poda vigente. Los años son el parámetro anios_poda_dictaminador. Confirmar con la Dirección y llevarlo a los lineamientos (requisitos del dictaminador).",
       "lineamientos": "Anteproyecto 0.5: requisitos del dictaminador. Por incorporar."
-    },
-    {
-      "id": "P198",
-      "grupo": "liber",
-      "bloquea": "no",
-      "desde": "2026-10-24",
-      "titulo": "Siguiente pantalla del personal que pasa a paso a paso",
-      "recomendacion": "Ya están por pasos «Grupos», «Revisar una solicitud», «Cita de cotejo documental» y «Crea tu cuenta», y la asistencia avanza día por día hasta el pase de lista del día 5. Opciones: (a) «Aplicar el examen» completo (pase de lista, abrir el examen, seguir el avance, cerrar y ver resultados); (b) «Entregar la credencial» (hecha el 13/12/2026, P203); (c) «Corregir documentos» y «Reposición» de la persona. Recomendación: (a), porque es la pantalla que se usa el día de más presión, con el grupo completo en el salón.",
-      "lineamientos": ""
     },
     {
       "id": "P199",
@@ -1830,6 +1813,18 @@
       "id": "P216",
       "titulo": "Cambio de trabajo después de enviar la solicitud (P216)",
       "como": "Liber eligió el 22/12/2026 seguir con el bloque 3 de «Corregir un dato» (bloque 192): ya enviada la solicitud, la persona no cambia su adscripción ni sus estudios; lo pide en su cita o por soporte y el personal (perfiles_corrigen_datos) los corrige con motivo antes de que tenga grupo (correccion_con_grupo). Queda en el registro de correcciones y sale el correo C8. Una factura de gobierno que ampara a varias bloquea el cambio de adscripción (correccion_factura_compartida); en dictaminador ya validado, los estudios corregidos tienen que seguir cumpliendo el perfil (correccion_perfil_no_cumple). P215 (comprobar la de gobierno con gafete) sigue abierto: la pantalla sólo lo recuerda.",
+      "fecha": "2026-12-22"
+    },
+    {
+      "id": "P190",
+      "titulo": "«Asistencia»: el rango del curso repetido (P190)",
+      "como": "La bajada ya no repite el rango: el nombre del grupo lleva sus días (bloque 204)",
+      "fecha": "2026-12-22"
+    },
+    {
+      "id": "P198",
+      "titulo": "Siguiente pantalla del personal por pasos (P198)",
+      "como": "«Aplicación de examen», en tres momentos: pasar lista, examen y resultados (bloque 204)",
       "fecha": "2026-12-22"
     }
   ],

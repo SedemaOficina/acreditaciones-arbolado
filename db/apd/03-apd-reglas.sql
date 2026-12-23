@@ -3109,17 +3109,19 @@ CREATE CONSTRAINT TRIGGER grupo_nace_completo AFTER INSERT ON apd.grupo
 -- Los grupos empiezan y se cierran solos (P124; decisión de Liber del 22/12/2026): nadie los marca. La API llama a
 -- apd.avanzar_grupos() cada día, al empezar el día, y puede repetirla sin efecto. Un grupo confirmado pasa a «en curso» el
 -- primer día de su curso; uno en curso se cierra («concluido») cuando ya pasó su último día y cada persona tiene su
--- resultado: el examen, o la asistencia de todos los días sin llegar al mínimo (sin derecho a examen). Si falta capturar
+-- resultado: el examen, o la asistencia sin llegar al mínimo (sin derecho a examen). A quien ya no alcanza el mínimo ni
+-- asistiendo el último día no se le pasa lista en el examen: no hace falta ese día (22/12/2026). Si falta capturar
 -- algo, sigue en curso y se cierra el día que se complete.
 CREATE FUNCTION apd.grupo_por_resolver(p_grupo uuid) RETURNS integer LANGUAGE sql STABLE AS $$
   SELECT count(*)::integer
     FROM apd.inscripcion i JOIN apd.grupo g ON g.id = i.grupo_id
    WHERE i.grupo_id = p_grupo AND i.activa
      AND NOT EXISTS (SELECT 1 FROM apd.examen e WHERE e.inscripcion_id = i.id)
-     AND NOT (SELECT count(*) = g.dias_duracion AND count(*) FILTER (WHERE a.asistio) < g.dias_minimos_asistencia
+     AND NOT (SELECT count(*) FILTER (WHERE a.dia < g.dias_duracion) = g.dias_duracion - 1
+                 AND count(*) FILTER (WHERE a.asistio) + CASE WHEN bool_or(a.dia = g.dias_duracion) THEN 0 ELSE 1 END < g.dias_minimos_asistencia
                 FROM apd.asistencia a WHERE a.inscripcion_id = i.id)
 $$;
-COMMENT ON FUNCTION apd.grupo_por_resolver(uuid) IS 'Cuántas personas del grupo no tienen resultado: ni examen, ni la asistencia de todos los días por debajo del mínimo.';
+COMMENT ON FUNCTION apd.grupo_por_resolver(uuid) IS 'Cuántas personas del grupo no tienen resultado: ni examen, ni una asistencia que ya no llega al mínimo (con los días anteriores al examen capturados).';
 CREATE FUNCTION apd.avanzar_grupos() RETURNS integer LANGUAGE plpgsql AS $$
 DECLARE
   g apd.grupo;

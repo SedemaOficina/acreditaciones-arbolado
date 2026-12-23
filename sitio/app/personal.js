@@ -659,11 +659,14 @@
       const capturado = (dia) => x.inscritas.every((i) => datos.asistencia.some((a) => a.inscripcion_id === i.id && a.dia === dia));
       const faltan = [];
       if (g.estado === 'en_curso' && x.n) for (let n = 1; n < x.c.dias_duracion && APD.sumaDias(g.fecha_inicio, n - 1) < hoy; n++) if (!capturado(n)) faltan.push(n);
-      return { ...x, dia: diaDelCurso(datos, g), faltan, sinResultado: g.estado === 'en_curso' && x.ultimo < hoy ? APD.porResolver(datos, g).length : 0 };
+      const sin = g.estado === 'en_curso' && x.ultimo < hoy ? APD.porResolver(datos, g) : [];
+      // Con la asistencia y sin llegar al examen: su resultado lo define la Dirección (P241); la persona instructora ya no puede hacer más
+      const porDefinir = sin.filter((i) => datos.asistencia.some((a) => a.inscripcion_id === i.id && a.dia === x.c.dias_duracion && !a.asistio)).length;
+      return { ...x, dia: diaDelCurso(datos, g), faltan, sinResultado: sin.length - porDefinir, porDefinir };
     }).sort((a, b) => a.g.fecha_inicio.localeCompare(b.g.fecha_inicio) || a.g.folio.localeCompare(b.g.folio));
     return {
       hoy: mios.filter((x) => x.dia),
-      pendientes: mios.filter((x) => x.g.estado === 'en_curso' && x.ultimo < hoy && (x.faltan.length || x.sinResultado)),
+      pendientes: mios.filter((x) => x.g.estado === 'en_curso' && x.ultimo < hoy && (x.faltan.length || x.sinResultado || x.porDefinir)),
       proximos: mios.filter((x) => ['confirmado', 'en_integracion'].includes(x.g.estado) && x.g.fecha_inicio > hoy),
       terminados: mios.filter((x) => x.g.estado === 'concluido').reverse()
     };
@@ -852,7 +855,7 @@
       // «Grupos», uno solo para todos (16/12/2026): sólo lo que ese perfil puede hacer hoy ahí (22/12/2026). Antes Capacitación
       // contaba también los grupos incompletos, y Atención de trámites, a personas con las que no había nada que hacer
       grupos: [porHacerEnGrupos(datos, perfil), 'por hacer', false],
-      'mis-grupos': [perfil === 'instructor' ? misGrupos(datos, INSTRUCTORA.usuario).pendientes.length : 0, 'por completar', false]
+      'mis-grupos': [perfil === 'instructor' ? misGrupos(datos, INSTRUCTORA.usuario).pendientes.filter((x) => x.faltan.length || x.sinResultado).length : 0, 'por completar', false]
     };
   }
   function pintaPendientesMenu(contenedor, perfil) {

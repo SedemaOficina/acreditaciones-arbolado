@@ -110,7 +110,7 @@ Sede única (decisión 2026-10-16): un grupo nuevo toma la sede del parámetro `
 | Persona instructora | La asigna o la cambia, hasta concluir el grupo (también durante el curso), sólo el personal con un perfil del parámetro `perfiles_asignan_instructor`: `capacitacion` (área de Instructores y Capacitación) y `administracion` (la Dirección, que ya podía hacerlo todo) (`instructor_sin_permiso`; ajustes del equipo, 25/10/2026). Cada cambio queda en la bitácora (`cambio_instructor`, con la anterior y la nueva). Quien arma los grupos (revisión y cotejo documental) ya no la elige |
 | → confirmado | Cupo mínimo, instructor, sede y fecha de inicio. **Sin excepción**. Lo confirman sólo los perfiles de `perfiles_asignan_instructor` (`confirmacion_sin_permiso`; ajustes del equipo, 25/10/2026) |
 | → en_curso | Cupo mínimo y que haya llegado la fecha de inicio. Lo hace solo `apd.avanzar_grupos()`, la tarea diaria del sistema (P124, 22/12/2026) |
-| → concluido | Nadie con asistencia suficiente sin calificación. Lo hace la misma tarea cuando ya pasó el último día y `apd.grupo_por_resolver()` da 0; si falta un resultado, sigue en curso y se cierra el día que se complete. Quien no alcanzó la asistencia queda sin derecho a examen |
+| → concluido | Nadie con asistencia suficiente sin calificación. Lo hace la misma tarea cuando ya pasó el último día y `apd.grupo_por_resolver()` da 0; si falta un resultado, sigue en curso y se cierra el día que se complete. Quien ya no alcanza la asistencia queda sin derecho a examen; no hace falta pasarle lista el día del examen (22/12/2026) |
 | → cancelado | Motivo. Las personas regresan a la bandeja con su antigüedad original |
 
 `apd.avanzar_grupos()` la llama la API una vez al día, al empezar el día, con el contexto del sistema (`avance_de_sistema`);
@@ -123,7 +123,8 @@ queda en la bitácora con lo que había.
 
 Asistencia: por día, nunca de un día que no ha ocurrido; la del último día se registra al pasar lista en el examen
 (P94); la captura el personal con su cuenta (`captura_de_personal`) y quien capturó lo pone la base; una corrección queda
-en la bitácora con el valor anterior. Examen: el último día del curso (`fecha_examen`), con el pase de lista de ese día
+en la bitácora con el valor anterior. El pase de lista del día del examen se deshace (`asistencia_baja`, 22/12/2026) con el
+curso en marcha y sin examen capturado; la asistencia de otro día no se borra, se corrige (`solo_pase_de_lista`). Examen: el último día del curso (`fecha_examen`), con el pase de lista de ese día
 (`sin_pase_de_lista`) y la asistencia mínima del curso, capturado por el personal o el examen en línea, a su nombre;
 calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación registrada no se modifica
 (resultado inapelable). Cada calificación guarda su origen: captura del instructor o examen en línea.

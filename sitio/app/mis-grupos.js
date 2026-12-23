@@ -48,9 +48,10 @@
     if (mios.pendientes.length) {
       partes.push(seccion('pendientes', 'Le falta algo', [lista(mios.pendientes.map((x, i) => renglon(x, {
         datosLinea: [`Terminó el ${APD.fechaCorta(x.ultimo)}`, personas(x)],
-        etiquetas: [estado(x.faltan.length ? `Falta capturar ${dias(x.faltan)}` : `Falta el resultado de ${plural(x.sinResultado, 'persona', 'personas')}`, 'error')],
-        accion: x.faltan.length ? [enlace('asistencia', x.g.folio, `&dia=${x.faltan[0]}`), 'Completar'] : [enlace('aplicar', x.g.folio), 'Completar'],
-        principal: !mios.hoy.length && !i
+        etiquetas: [x.faltan.length ? estado(`Falta capturar ${dias(x.faltan)}`, 'error') : x.sinResultado ? estado(`Falta el resultado de ${plural(x.sinResultado, 'persona', 'personas')}`, 'error')
+          : estado(`La Dirección define el resultado de ${plural(x.porDefinir, 'persona', 'personas')}`, 'pend')],
+        accion: !x.faltan.length && !x.sinResultado ? [enlace('aplicar', x.g.folio), 'Ver resultados'] : x.faltan.length ? [enlace('asistencia', x.g.folio, `&dia=${x.faltan[0]}`), 'Completar'] : [enlace('aplicar', x.g.folio), 'Completar'],
+        principal: !mios.hoy.length && !i && Boolean(x.faltan.length || x.sinResultado)
       })))]));
     }
     if (mios.proximos.length) {

@@ -2020,6 +2020,21 @@ const casos = [
      ${COMO('sistema', 'tarea-diaria')}
      SELECT apd.avanzar_grupos();
      DO $$ BEGIN ASSERT (SELECT estado FROM apd.grupo WHERE id = ${GRUPO_EN_CURSO}) = 'concluido'; END $$;`],
+  // A quien ya no alcanza el mínimo ni asistiendo el último día no se le pasa lista en el examen (22/12/2026): su grupo se cierra igual
+  ['Sin derecho a examen y sin pase de lista el último día: el grupo se cierra y la persona queda sin derecho a examen', 'ok', '2026-12-11 18:00', `
+     INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
+     SELECT i.id, d, i.id <> ${INS21}, 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa AND NOT (i.id = ${INS21} AND d = 5);
+     CREATE TEMP TABLE con AS SELECT i.id FROM apd.inscripcion i
+      WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) >= 4;
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) SELECT id, '2026-12-11', 8, 'i' FROM con;
+     DO $$ BEGIN ASSERT apd.grupo_por_resolver(${GRUPO_EN_CURSO}) = 0; END $$;
+     CREATE TEMP TABLE g21 AS SELECT ${GRUPO_EN_CURSO} AS id;
+     ${COMO('sistema', 'tarea-diaria')}
+     SELECT set_config('apd.ahora_simulado', '2026-12-12 00:10:00-06', true);
+     SELECT apd.avanzar_grupos();
+     DO $$ BEGIN
+       ASSERT (SELECT estado FROM apd.grupo WHERE id = (SELECT id FROM g21)) = 'concluido';
+       ASSERT (SELECT estado FROM apd.solicitud WHERE folio = 'APD-S-2026-00021') = 'sin_derecho_examen'; END $$;`],
   ['Sólo se agregan solicitudes en espera de grupo', { codigo: 'solicitud_no_lista' }, null, `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES (${BORRADOR}, ${GRUPO_INTEGRACION});`],
   ['La asistencia se captura mientras el curso está en marcha', { codigo: 'grupo_no_en_curso' }, '2026-12-09 10:00', `
