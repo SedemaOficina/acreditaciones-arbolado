@@ -17,7 +17,7 @@ principio.
 |---|---|---|
 | 0. Decisiones previas | Nueve decisiones del SIA, reglas del trámite validadas en el mapa, modelo de datos, base y datos ficticios | **Cerrada** el 14/10/2026, con pendientes que no bloquean |
 | 1. Cascarón | Pantallas públicas y de la persona solicitante, con el Estándar de formularios del SIA y datos ficticios, publicadas y probadas en teléfono | **Construida** el 14/10/2026; falta revisión en dispositivos reales (`docs/ETAPA-1-PANTALLAS.md`) |
-| 2. Administración | Revisión, cotejo documental, bandeja de demanda, grupos, asistencia, examen, emisión; carga del padrón de Kobo | **En construcción**: revisión documental, citas y cotejo documental, grupos (paso a paso con calendario y grupos programados, desde el 24/10/2026), asistencia, examen en línea y material de estudio; faltan emisión y entrega, y carga del padrón de Kobo (`docs/ETAPA-2-PANTALLAS.md`) |
+| 2. Administración | Revisión, cotejo documental, bandeja de demanda, grupos, asistencia, examen, emisión; carga del padrón de Kobo | **En construcción**: revisión documental, citas y cotejo documental, grupos (paso a paso con calendario y grupos programados, desde el 24/10/2026), asistencia, examen en línea, material de estudio, y emisión y entrega de la credencial (P203, desde el 13/12/2026); falta la carga del padrón de Kobo (P20 y P22) (`docs/ETAPA-2-PANTALLAS.md`) |
 | 3. Datos reales | Backend `crearRutasApd(pool)` sobre la base | — |
 | 4–6 | Trámites, indicadores, cierre y paquete para el SIA | — |
 
@@ -106,7 +106,7 @@ siendo `publicar-sitio.sh`, a mano. Las baterías anotan cada falla y siguen; un
 
 ## Datos ficticios
 
-80 personas, solicitudes en todos los estados, 6 grupos (concluido, en curso, en integración —uno con fecha
+96 personas, solicitudes en todos los estados, 6 grupos (concluido, en curso, en integración —uno con fecha
 propuesta— y cancelado), una persona para cada caso del menú de pruebas, citas de cotejo documental en cada situación, acreditaciones en todas las situaciones de vigencia y los tres documentos del
 material de estudio (`datos/ficticios.json`).
 Nombres con apellidos de prueba («Ejemplo», «Muestra», «Prueba», «Ficticio», «Simulado», «Modelo»);
