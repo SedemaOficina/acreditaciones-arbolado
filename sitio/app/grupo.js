@@ -55,7 +55,7 @@
     if (hecho === 'hora_examen') return G2(activas, 'Cambió la hora de tu examen', [`Tu examen será ${examen}.`]);
     const fuera = ins.filter((i) => !i.activa).sort(porFecha('baja_en'));
     if (hecho === 'cancelado') return G2(fuera.filter((i) => String(i.motivo_baja || '').startsWith('Grupo cancelado')).map(personaDe).filter(Boolean), 'Se canceló tu grupo del curso', ['La Secretaría canceló tu grupo.', 'Vuelves a la espera de grupo y conservas tu lugar por antigüedad. Te avisamos cuando tengas grupo nuevo.']);
-    if (['baja', 'baja_integracion'].includes(hecho)) return G2(fuera.slice(-1).map(personaDe).filter(Boolean), 'Saliste de tu grupo del curso', ['La Secretaría te dio de baja de tu grupo.', 'Vuelves a la espera de grupo y conservas tu lugar por antigüedad. Te avisamos cuando tengas grupo nuevo.']);
+    if (['baja', 'baja_integracion'].includes(hecho)) return G2(fuera.slice(-1).map(personaDe).filter(Boolean), 'Saliste de tu grupo del curso', ['La Secretaría te dio de baja de tu grupo.', `Vuelves a la espera de grupo y conservas tu lugar por antigüedad.${['en_curso', 'concluido'].includes(g.estado) ? ' Tomarás el curso completo con tu grupo nuevo.' : ''} Te avisamos cuando lo tengas.`]);
     return null;
   }
 
@@ -206,7 +206,11 @@
     // Dar de baja, agregar personas, cambiar la semana y cancelar son de quien arma los grupos, no del área de Instructores
     // y Capacitación (ajustes del equipo, 25/10/2026)
     const armaGrupos = P.armaGrupos(datos, perfil);
-    const puedeBaja = antesDeIniciar && armaGrupos;
+    /* También con el curso en marcha, a quien no tiene examen ni resultado (repaso de la auditoría C8, 23/12/2026): la base ya
+       lo admite (apd.inscripcion_cambio) y sin esto un grupo no se cierra cuando alguien deja el curso (P241) */
+    const enMarcha = armaGrupos && !antesDeIniciar && ['confirmado', 'en_curso'].includes(g.estado);
+    const saleDe = (i, s) => armaGrupos && (antesDeIniciar || (enMarcha && s.estado === 'inscrita' && !datos.examen.some((y) => y.inscripcion_id === i.id) && !P.sinDerechoPorFaltas(datos, x, i.id)));
+    const puedeBaja = (antesDeIniciar && armaGrupos) || (enMarcha && x.inscritas.some((i) => saleDe(i, datos.solicitud.find((y) => y.id === i.solicitud_id) || {})));
     $('[data-encabezado]').replaceChildren(...['Persona', 'Folio de la solicitud', 'Adscripción', 'En el grupo desde', ...(conSituacion ? ['Situación'] : []), ...(puedeBaja ? ['Acción'] : [])]
       .map((t) => el('th', { scope: 'col' }, t === 'Acción' ? [el('span', { class: 'solo-lector', texto: t })] : [document.createTextNode(t)])));
     const persona = Object.fromEntries(datos.solicitante.map((p) => [p.id, p]));
@@ -233,14 +237,15 @@
           : ESTADO_SOLICITUD[s.estado] || [APD.nombrePersonal(s.estado), (APD.ESTADOS[s.estado] || {}).tono || ''];
         celdas.push(el('td', {}, [estado(e[0], e[1])]));
       }
-      if (puedeBaja) {
+      if (puedeBaja && !saleDe(i, s)) celdas.push(el('td', {}));
+      else if (puedeBaja) {
         const b = el('button', { type: 'button', class: 'btn-enlace sin-corte', 'aria-label': `Dar de baja a ${quien}`, texto: 'Dar de baja' });
         b.addEventListener('click', () => {
           bajaDe = { folio: s.folio, quien, boton: b };
           const queda = x.n - 1;
           $('[data-baja-titulo]').textContent = `¿Dar de baja a ${quien}?`;
-          $('[data-baja-de]').replaceChildren(...[`Regresa a la espera con su antigüedad y deja de ver el grupo en «Mis trámites».`,
-            g.estado === 'confirmado' && queda < g.cupo_minimo ? `El grupo queda con ${plural(queda, 'persona', 'personas')}, menos del mínimo de ${g.cupo_minimo}: deja de estar confirmado y conserva su fecha como propuesta.` : '']
+          $('[data-baja-de]').replaceChildren(...(enMarcha ? ['Sale del curso y no presenta el examen; su asistencia queda registrada.', 'Regresa a la espera con su antigüedad y tomará el curso completo con otro grupo.']
+            : ['Regresa a la espera con su antigüedad y deja de ver el grupo en «Mis trámites».']).concat(!enMarcha && g.estado === 'confirmado' && queda < g.cupo_minimo ? `El grupo queda con ${plural(queda, 'persona', 'personas')}, menos del mínimo de ${g.cupo_minimo}: deja de estar confirmado y conserva su fecha como propuesta.` : '')
             .filter(Boolean).map((t) => el('li', { texto: t })));
           $('#dlg-baja').showModal();
         });
@@ -258,6 +263,7 @@
     // Acomodo de escritorio (25/10/2026): en computadora, las dos vistas de las mismas personas como pestañas del estándar
     if (conSituacion && window.matchMedia('(min-width: 1024px)').matches) armaPestanas();
     $('[data-baja-ayuda]').hidden = !puedeBaja;
+    if (enMarcha) $('[data-baja-ayuda]').textContent = 'Con el curso en marcha se da de baja a quien ya no va a seguir, mientras no tenga resultado. Regresa a la espera con su antigüedad.';
 
     /* Lo que sigue: una acción, o quién la hace. Lo que toca no se repite en las otras acciones. */
     const sigue = P.siguePara(datos, x);

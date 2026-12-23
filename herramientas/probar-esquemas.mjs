@@ -26,7 +26,7 @@ await import(pathToFileURL(join(raiz, 'sitio/app/perfil-academico.js')).href);
 // igual, con validaPayload(…, { mensajes })
 await import(pathToFileURL(join(raiz, 'sitio/app/mensajes-usted.js')).href);
 const PERSONAL = new Set(['revisar', 'cotejo', 'examen-suspender', 'grupo-crear', 'grupo-confirmar', 'grupo-baja', 'grupo-cancelar', 'material', 'config-parametro', 'config-inhabil', 'config-cupo-curso',
-  'acreditacion-cancelar', 'reposicion-acta', 'reposicion-entrega', 'factura']);
+  'acreditacion-cancelar', 'reposicion-acta', 'reposicion-entrega', 'factura', 'factura-quitar', 'entrega-deshacer', 'reposicion-cancelar']);
 let ultimo = null;
 const cfgEstandar = globalThis.FORMKIT_VALIDACIONES;
 const config = { ...cfgEstandar, formatos: { ...cfgEstandar.formatos, ...globalThis.APD_FORMATOS } };
@@ -35,11 +35,10 @@ const salida = join(raiz, 'db/esquemas-formularios');
 mkdirSync(salida, { recursive: true });
 const esquema = {};
 // La reposición de la credencial (persona; P140, sesión de trabajo del 23/10/2026)
-// «Cargar la factura» (perfil facturación; bloque 3 de facturación, 13/12/2026): una página de un solo formulario
 // El cotejo lleva además el diálogo de BLOQUEAR (auditoría C8, D4), con su propio esquema: sólo su formulario principal
 const soloCotejo = join(mkdtempSync(join(tmpdir(), 'cotejo-')), 'cotejo.html');
 writeFileSync(soloCotejo, readFileSync(join(raiz, 'sitio/cotejo.html'), 'utf8').replace(/\s*<dialog class="dialogo dialogo-confirma" id="dlg-bloquear"[\s\S]*?<\/dialog>/, ''));
-for (const f of ['cuenta', 'entrar', 'solicitud', 'verificar', 'revisar', 'cotejo', 'corregir', 'reposicion', 'factura']) {
+for (const f of ['cuenta', 'entrar', 'solicitud', 'verificar', 'revisar', 'cotejo', 'corregir', 'reposicion']) {
   execFileSync('node', [join(estandar, 'herramientas/esquema-desde-html.mjs'), f === 'cotejo' ? soloCotejo : join(raiz, 'sitio', `${f}.html`), join(salida, `${f}.json`)]);
   esquema[f] = JSON.parse(readFileSync(join(salida, `${f}.json`), 'utf8'));
 }
@@ -80,6 +79,10 @@ for (const [archivo, id, nombre] of [['grupos.html', 'armar', 'grupo-crear'], ['
   // repuesta (P140). La base revisa además el perfil, la vigencia y el paso de la reposición (apd.acreditacion_cambio,
   // apd.reposicion_cambio).
   ['acreditacion.html', 'cancelar', 'acreditacion-cancelar'], ['atender-reposicion.html', 'acta', 'reposicion-acta'], ['atender-reposicion.html', 'entrega', 'reposicion-entrega'],
+  // «Cargar la factura» (perfil facturación; bloque 3 de facturación, 13/12/2026) y las salidas del repaso de la auditoría C8
+  // (23/12/2026): quitarla, deshacer una entrega y cancelar una reposición
+  ['factura.html', 'factura', 'factura'], ['factura.html', 'quitar-factura', 'factura-quitar'],
+  ['acreditacion.html', 'deshacer-entrega', 'entrega-deshacer'], ['atender-reposicion.html', 'cancelar-reposicion', 'reposicion-cancelar'],
   // Excepciones del trámite (auditoría C8, 20/12/2026): cancelar la solicitud, la persona y el personal. La base revisa
   // además a quién pertenece, hasta cuándo cancela la persona y el estado (apd.solicitud_cambio).
   ['tramites.html', 'cancelar-solicitud', 'solicitud-cancelar'], ['ventanilla.html', 'cancelar-personal', 'solicitud-cancelar-personal'], ['ventanilla.html', 'reprogramar', 'cita-reprogramar'],
@@ -442,6 +445,13 @@ caso('Factura: sin el PDF ni el XML se rechaza', 'factura', {}, ['factura_pago',
 caso('Factura: sin el XML se rechaza', 'factura', {}, ['factura_xml'], [pdf('factura_pago')]);
 caso('Factura: el PDF no sirve como XML', 'factura', {}, ['factura_xml'], [pdf('factura_pago'), pdf('factura_xml')]);
 caso('Factura: los datos no se capturan: el servidor rechaza un RFC escrito a mano', 'factura', { factura_rfc: 'XAXX010101000' }, ['factura_rfc'], [pdf('factura_pago'), xml('factura_xml')]);
+// Las salidas del repaso de la auditoría C8 (23/12/2026): las tres piden un motivo de al menos 10 caracteres. La base revisa
+// además el perfil y el momento
+for (const [nombre, que] of [['factura-quitar', 'Quitar una factura'], ['entrega-deshacer', 'Deshacer una entrega'], ['reposicion-cancelar', 'Cancelar una reposición']]) {
+  caso(`${que}: sin motivo se rechaza`, nombre, {}, ['motivo']);
+  caso(`${que}: un motivo de menos de 10 caracteres se rechaza`, nombre, { motivo: 'Corto' }, ['motivo']);
+  caso(`${que}: con su motivo se acepta`, nombre, { motivo: 'Se registró en la solicitud de otra persona.' }, true);
+}
 
 console.log(fallas ? `\n${fallas} caso(s) fallido(s).` : '\nTodos los casos correctos.');
 process.exit(fallas ? 1 : 0);

@@ -20,7 +20,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`fotografia`](#fotografia) — Fotografía de frente de la persona, para reconocerla en la cita de cotejo y en el curso; quien aplica el examen la usa para confirmar su identidad y su asistencia, por eso debe verse clara. La carga ella al crear su cuenta; en el cotejo el personal confirma que corresponde a quien se presenta (en la cita no se toma otra). No es la foto de la credencial: esa se toma al entregar la acreditación y se guarda como documento de la solicitud. El archivo vive en el almacén, fuera de lo publicado; aquí sólo su clave. Una nueva carga marca la anterior como no vigente; la anterior se borra (registro y archivo) a los dias_conservar_foto_anterior días o en cuanto la nueva se confirma (apd.depurar_fotografias; decisión de Liber del 21/12/2026 sobre R50).
 - [`sesion_solicitante`](#sesion_solicitante) — Sesiones de las personas solicitantes. Sólo se guarda el resumen sha256 del testigo, nunca el testigo.
 - [`acreditacion`](#acreditacion) — Padrón de acreditaciones emitidas, del sistema o migradas de Kobo o papel. Su estado de vigencia no se guarda: lo calcula apd.estado_acreditacion() con la fecha del día. Una cancelada (P120, sesión de trabajo del 23/10/2026) lo está desde su cancelada_en: ya no es vigente, no se renueva ni sirve de requisito. La credencial se repone sin cambiar la acreditación (apd.reposicion).
-- [`factura`](#factura) — Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si estaba mal, se carga otra.
+- [`factura`](#factura) — Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si se cargó en la solicitud equivocada, Facturación la quita con motivo (retirada_en) mientras la persona no tenga grupo, y su folio fiscal queda libre para cargarla donde corresponde (auditoría C8, 23/12/2026).
 - [`reposicion`](#reposicion) — Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026) o por deterioro (art. 15 de los lineamientos; auditoría C8-07, Liber, 21/12/2026). Por pérdida o robo la persona la pide desde «Mis trámites» con el acta que levantó; por deterioro, sin acta: nace con el acta por aceptada (paga y recoge) y entrega la deteriorada al recibir la nueva. Con acta, el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
 - [`solicitud`](#solicitud) — Un trámite: una persona, un curso. El expediente físico es de la persona (apd.solicitante.numero_expediente), no del trámite. Sus cambios de estado los valida la base y quedan en la bitácora.
 - [`revision`](#revision) — Cada ronda de revisión documental en línea, con su resultado. Permite contar cuántas vueltas dio un expediente.
@@ -366,7 +366,7 @@ Restricciones e índices:
 
 ## factura
 
-Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si estaba mal, se carga otra.
+Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si se cargó en la solicitud equivocada, Facturación la quita con motivo (retirada_en) mientras la persona no tenga grupo, y su folio fiscal queda libre para cargarla donde corresponde (auditoría C8, 23/12/2026).
 
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
@@ -374,7 +374,7 @@ Factura del pago de derechos de una o varias solicitudes (decisiones de Liber de
 | `xml` | `xml` | Sí | El CFDI 4.0 completo, timbrado. De aquí lee la base las demás columnas |
 | `xml_nombre_original` | `text` | Sí | Nombre con que se cargó el XML |
 | `xml_sha256` | `text` | Sí | Suma del XML; la calcula la base (por omisión: `''`) |
-| `folio_fiscal` | `text` | Sí | Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura. Lo lee la base del XML (por omisión: `''`) |
+| `folio_fiscal` | `text` | Sí | Folio fiscal (UUID) del timbre del SAT; no se repite con el de otra factura que no se haya quitado. Lo lee la base del XML (por omisión: `''`) |
 | `rfc_emisor` | `text` | Sí | RFC de quien emitió la factura (la Secretaría). Lo lee la base del XML (por omisión: `''`) |
 | `rfc_receptor` | `text` | Sí | RFC a cuyo favor se emitió: el de la persona, el de su institución de gobierno o el genérico XAXX010101000 (público en general). Lo lee la base del XML (por omisión: `''`) |
 | `nombre_receptor` | `text` | Sí | Nombre o razón social del receptor. Lo lee la base del XML (por omisión: `''`) |
@@ -384,11 +384,13 @@ Factura del pago de derechos de una o varias solicitudes (decisiones de Liber de
 | `forma_pago` | `text` | No | Clave del catálogo c_FormaPago del SAT (01 efectivo, 03 transferencia, 99 por definir…). Lo lee la base del XML |
 | `registrada_por` | `text` | Sí | Cuenta del personal que la cargó (acceso). Lo pone la base (por omisión: `''`) |
 | `registrada_en` | `timestamptz` | Sí | Cuándo se cargó. Lo pone la base (por omisión: `now()`) |
+| `retirada_en` | `timestamptz` | No | Cuándo se quitó, si se había cargado en la solicitud equivocada; vacía mientras vale. La pone la base al quitarla de la última solicitud que amparaba |
+| `retirada_por` | `text` | No | Cuenta del personal que la quitó. La pone la base |
+| `retiro_motivo` | `text` | No | Por qué se quitó (al menos 10 caracteres) |
 
 Restricciones e índices:
 
 - `CONSTRAINT factura_pk PRIMARY KEY (id)`
-- `CONSTRAINT factura_folio_uk UNIQUE (folio_fiscal)`
 - `CONSTRAINT factura_folio_ck CHECK (folio_fiscal ~ '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$')`
 - `CONSTRAINT factura_rfc_emisor_ck CHECK (apd.rfc_valido(rfc_emisor))`
 - `CONSTRAINT factura_rfc_receptor_ck CHECK (rfc_receptor = 'XAXX010101000' OR apd.rfc_valido(rfc_receptor))`
@@ -397,6 +399,8 @@ Restricciones e índices:
 - `CONSTRAINT factura_metodo_ck CHECK (metodo_pago IN ('PUE', 'PPD'))`
 - `CONSTRAINT factura_forma_ck CHECK (forma_pago IS NULL OR forma_pago ~ '^[0-9]{2}$')`
 - `CONSTRAINT factura_sha256_ck CHECK (xml_sha256 ~ '^[0-9a-f]{64}$')`
+- `CONSTRAINT factura_retiro_ck CHECK ((retirada_en IS NULL AND retirada_por IS NULL AND retiro_motivo IS NULL) OR (retirada_en IS NOT NULL AND length(trim(retirada_por)) > 0 AND length(trim(retiro_motivo)) >= 10))`
+- `CREATE UNIQUE INDEX factura_folio_uk ON apd.factura (folio_fiscal) WHERE retirada_en IS NULL`
 
 ## reposicion
 
@@ -809,7 +813,7 @@ Cada dato que el personal corrigió a petición de la persona: antes, después, 
 | `valor_anterior` | `text` | Sí | Valor antes de corregir (por omisión: `''`) |
 | `valor_nuevo` | `text` | Sí | Valor corregido (por omisión: `''`) |
 | `motivo` | `text` | Sí | Por qué se corrigió (al menos 10 caracteres) |
-| `pedida_en` | `text` | Sí | Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir; auditoría C8, D3); recalculo cuando el examen en línea recalcula una calificación con la clave corregida (decisión de Liber del 20/12/2026: nadie la escribe a mano) |
+| `pedida_en` | `text` | Sí | Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir, regresar un cotejo documental, deshacer una entrega o quitar una factura; auditoría C8); recalculo cuando el examen en línea recalcula una calificación con la clave corregida (decisión de Liber del 20/12/2026: nadie la escribe a mano) |
 | `corregida_por` | `text` | Sí | Cuenta del personal que corrigió; la pone la base |
 | `perfil` | `text` | Sí | Perfil con el que corrigió; lo pone la base (por omisión: `''`) |
 | `corregida_en` | `timestamptz` | Sí | Cuándo se corrigió; lo pone la base (por omisión: `now()`) |

@@ -965,6 +965,15 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .gr-tabla td:has(> .tabla-valor:empty) { display: none; }
 }
 
+/* Personas del grupo en teléfono: «Dar de baja» va en el renglón de su último dato y no en uno propio; con el curso en marcha,
+   25 personas alargaban la ficha dos pantallas (23/12/2026). Más angosto, no cabe y conserva su renglón. */
+@media (min-width: 380px) and (max-width: 759.98px) {
+  .tabla-inscritas tr:has(> td[data-etiqueta-oculta] button) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--e-2); }
+  .tabla-inscritas tr:has(> td[data-etiqueta-oculta] button) > td { grid-column: 1 / -1; grid-template-columns: 7.5rem minmax(0, 1fr); }
+  .tabla-inscritas tr:has(> td[data-etiqueta-oculta] button) > td:has(+ td[data-etiqueta-oculta] button) { grid-column: 1; align-items: center; border-bottom: 0; }
+  .tabla-inscritas tr:has(> td[data-etiqueta-oculta] button) > td[data-etiqueta-oculta]:has(button) { grid-column: 2; grid-template-columns: auto; align-items: center; padding: 0; }
+}
+
 /* «Mis grupos» (instructor; 22/12/2026): un renglón por grupo con sus datos, en qué va y su botón */
 .mis-grupos-seccion { margin-block-start: var(--e-5); }
 .mis-grupos-seccion > .titulo-bloque { margin-block-end: 0; }

@@ -95,7 +95,11 @@
             : 'Ahí validan tu factura y te entregan tu credencial, con el mismo número y la misma vigencia.'] })),
         ...dondePagar(datos, { a }));
       }
+      // Se arrepiente, la encontró o se equivocó de motivo (23/12/2026): hasta antes de recoger la credencial
+      acciones.push(el('button', { type: 'button', class: 'btn btn-peligro-contorno', 'data-cancelar-reposicion': a.numero, texto: 'Cancelar la reposición' }));
       partes.push(el('div', { class: 'ficha-reposicion' }, caja));
+    } else if (ultima && ultima.estado === 'cancelada' && !a.cancelada_en) {
+      partes.push(datosLista([['Reposición cancelada el', fechaCorta(ultima.estado_desde)], ['Motivo', APD.paraTi(ultima.observacion || '')]]));
     } else if (ultima && ultima.estado === 'repuesta') {
       partes.push(datosLista([['Credencial repuesta el', fechaCorta(ultima.repuesta_en)]]));
     }
@@ -570,6 +574,52 @@
     }
   }
 
+  /* ----- Cancelar la reposición de la credencial (repaso de la auditoría C8, 23/12/2026) -----
+     Hasta antes de recogerla. Se puede pedir otra después, por eso no pide escribir una palabra. Como la base
+     (apd.reposicion_cambio): queda cancelada con su motivo. */
+  function cancelarReposicion(datos, persona) {
+    const A = global.APD_ARCHIVOS_PRUEBA;
+    const lugar = (tono, titulo, texto) => {
+      const previo = document.querySelector('[data-reposicion-cancelada]');
+      if (previo) previo.remove();
+      const aviso = FormKit.aviso(el('div', { class: 'aviso', 'data-reposicion-cancelada': '', tabindex: '-1' }), { tono, titulo, texto });
+      document.querySelector('main .titulo-paso').after(aviso);
+      aviso.focus();
+      return aviso;
+    };
+    for (const b of document.querySelectorAll('[data-acreditaciones] [data-cancelar-reposicion]')) {
+      b.addEventListener('click', () => {
+        const numero = b.dataset.cancelarReposicion;
+        const r = APD.reposicionAbierta(datos, datos.acreditacion.find((x) => x.numero === numero)) || {};
+        FormKit.confirma(b, { titulo: '¿Cancelar la reposición de tu credencial?',
+          consecuencias: ['La Secretaría ya no te prepara otra credencial. Tu acreditación sigue vigente, con el mismo número.',
+            r.estado === 'acta_aceptada' ? 'Si ya pagaste la cuota, no la canceles: acude por tu credencial.' : null,
+            'Si después la necesitas, puedes pedir otra reposición.'].filter(Boolean),
+          si: 'Sí, cancelar la reposición', no: 'No, seguir con ella' }).then((si) => {
+          if (!si) return null;
+          const no = () => lugar('error', 'No se canceló la reposición', 'Tu reposición ya cambió o este navegador no permitió guardar. Recarga la página para verla como está.');
+          const ev = A && A.guardaEventoAcreditacion({ numero, tipo: 'cancelar_reposicion', quien: 'persona', solicitante_id: persona.id, motivo: 'Cancelada por la persona en «Mis trámites».' });
+          if (!ev) return no();
+          return APD.cargar().then((d2) => {
+            const r2 = APD.reposicionesDe(d2, d2.acreditacion.find((x) => x.numero === numero))[0] || {};
+            if (r2.estado !== 'cancelada') { A.retiraEventoAcreditacion(ev.en); return no(); }
+            try { sessionStorage.setItem('apd.tramites.reposicion_cancelada', numero); } catch (e) { /* sin aviso al recargar */ }
+            location.reload();
+            return null;
+          });
+        });
+      });
+    }
+    let numero = null;
+    try { numero = sessionStorage.getItem('apd.tramites.reposicion_cancelada'); sessionStorage.removeItem('apd.tramites.reposicion_cancelada'); } catch (e) { numero = null; }
+    const a = numero && datos.acreditacion.find((x) => x.numero === numero && x.solicitante_id === persona.id);
+    if (!a) return;
+    const aviso = lugar('ok', 'Cancelaste la reposición de tu credencial', `Tu acreditación ${numero} sigue vigente. Si la necesitas, puedes pedir otra reposición.`);
+    if (global.APD_CORREO) global.APD_CORREO.muestra(aviso.parentNode, { clave: 'A9', para: 'persona', a: { nombre: APD.nombreCompleto(persona), correo: persona.correo },
+      asunto: `Cancelaste la reposición de tu credencial · ${numero}`, antes: aviso.nextSibling,
+      lineas: [`Acreditación de ${APD.TIPOS[a.tipo_acreditacion].toLowerCase()} ${numero}.`, 'Cancelaste la reposición de tu credencial. Tu acreditación sigue vigente.', 'Si la necesitas, puedes pedir otra en «Mis trámites».'] });
+  }
+
   APD.cargar().then((datos) => {
     const persona = APD.requiereSesion(datos);
     if (!persona) return;
@@ -606,6 +656,7 @@
     document.querySelector('[data-anteriores]').replaceChildren(...anteriores.map((s) => fichaSolicitud(datos, s, persona)));
 
     cancelarEnLinea(datos, persona, enCurso);
+    cancelarReposicion(datos, persona);
 
     // Con «Iniciar una solicitud nueva» en la solicitud cerrada por oportunidades agotadas, no se repite abajo (una sola
     // acción principal; ajustes del equipo, 25/10/2026)

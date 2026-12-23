@@ -148,6 +148,10 @@ respuestas que guardó (aciertos / preguntas × 10, un decimal, sin redondear ha
 Si falla el equipo durante el examen, no se recalcula: quien aplica lo suspende y da un código nuevo; la persona sigue
 con sus respuestas y el tiempo que le quedaba.
 
+La suspensión detiene el tiempo, sin tope: al dar el código nuevo, el servidor devuelve a la persona los minutos que duró,
+el código anterior deja de servir y la bitácora del examen guarda la suspensión con su motivo y su duración (evento
+`suspension`, repaso de la auditoría C8, 23/12/2026). Un examen ya terminado no se reanuda.
+
 ## 7. Contrato del servidor real: deshacer el pase de lista
 
 Decisión de Liber del 22/12/2026: si quien aplica marcó «Presente» o «No llegó» a la persona equivocada, lo deshace mientras

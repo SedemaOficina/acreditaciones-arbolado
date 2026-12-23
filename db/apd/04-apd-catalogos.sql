@@ -210,8 +210,13 @@ INSERT INTO apd.dato_corregible (clave, nombre, entidad, hasta, evidencia) VALUE
   ('estudios', 'Estudios y experiencia', 'solicitud', 'Ya enviada la solicitud y antes de que tenga grupo; en dictaminador ya revisado, sólo si el perfil sigue cumpliendo',
    'Su comprobante de estudios y sus comprobantes de experiencia, ya en su expediente'),
   -- Errores del propio personal (auditoría C8, D3): los corrige la Dirección o la administración (perfiles_reabren)
-  ('estado_solicitud', 'Estado de la solicitud (reabrir)', 'solicitud', 'Dentro de los dias_habiles_reabrir días hábiles siguientes al cierre',
+  ('estado_solicitud', 'Estado de la solicitud (reabrir)', 'solicitud', 'Dentro de los dias_habiles_reabrir días hábiles siguientes al cierre; un cotejo documental concluido por error, antes de que tenga grupo',
    'Lo registrado en el historial de la solicitud que muestra el error'),
+  ('entrega', 'Entrega de la credencial', 'solicitud', 'Mientras la acreditación no esté cancelada ni se haya pedido reponer su credencial',
+   'La fotografía y el comprobante de recepción que se cargaron, o la credencial que sigue en el Vivero'),
+  -- Una factura cargada en la solicitud equivocada: la quita quien las carga (facturacion o administracion)
+  ('factura_quitada', 'Factura del pago', 'solicitud', 'Antes de que tenga grupo',
+   'La factura cargada, que está a nombre de otra persona o de otro pago'),
   -- La calificación no la escribe nadie (decisión de Liber del 20/12/2026): sólo la recalcula el examen en línea con las
   -- respuestas guardadas cuando se corrige la clave de una pregunta
   ('calificacion', 'Calificación del examen (recálculo)', 'solicitud', 'Antes de emitir la acreditación y dentro de los dias_habiles_reabrir días hábiles siguientes a la captura',

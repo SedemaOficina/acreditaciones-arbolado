@@ -239,6 +239,34 @@ async function enviar(ex) {
   await ap.waitForFunction(() => !document.querySelector('#dlg-suspender').open);
   await ex.waitForSelector('[data-vista="suspendido"]:not([hidden])', { timeout: 6000 });
   ok((await ex.textContent('[data-motivo-suspension]')).includes('teléfono'), 'la persona ve que su examen se suspendió y por qué');
+
+  // 4a · El examen suspendido sigue con un código nuevo (docs/EXAMEN-SEB.md, 5; repaso de la auditoría C8, 23/12/2026): con sus
+  // respuestas y el tiempo que le quedaba, aunque la suspensión haya durado
+  const antes4 = await ap.evaluate((x) => { const r = JSON.parse(localStorage.getItem(`apd.examen.c.${x}`)); return { ins: r.inscripcion_id, respuestas: Object.keys(r.respuestas).length }; }, c4);
+  const quedaba = await ap.evaluate((x) => APD_EXAMEN_API.estado(x).restante_ms, c4);
+  await ap.evaluate(() => localStorage.setItem('apd.examen.prueba.reloj', String(20 * 60000))); // pasan 20 minutos suspendido
+  const renglon4 = ap.locator(`li.persona-examen[data-ins="${antes4.ins}"]`);
+  await captura(ap, 'examen-suspendido-escritorio');
+  await renglon4.locator('[data-accion="reponer"]').click();
+  await ap.waitForSelector('.dialogo-confirma [data-r="si"]');
+  ok((await ap.textContent('dialog[open].dialogo-confirma')).includes('deja de estar suspendido'), 'suspendido: al dar el código nuevo se dice que el examen sigue donde se quedó');
+  await captura(ap, 'examen-suspendido-codigo-nuevo');
+  await ap.click('.dialogo-confirma [data-r="si"]');
+  await renglon4.locator('.examen-codigo').waitFor();
+  const c4n = (await renglon4.locator('.examen-codigo').textContent()).trim();
+  await captura(ap, 'examen-reanudado-escritorio');
+  const queda = await ap.evaluate((x) => APD_EXAMEN_API.estado(x).restante_ms, c4n);
+  ok(c4n !== c4 && Math.abs(queda - quedaba) < 20000, `suspendido: sigue con el tiempo que le quedaba tras 20 minutos suspendido (${Math.round(quedaba / 1000)} y ${Math.round(queda / 1000)} s)`);
+  await ex.waitForSelector('[data-vista="entrar"]:not([hidden])', { timeout: 6000 });
+  await ex.fill('#codigo', c4n);
+  await ex.click('#entrar [data-accion="enviar"]');
+  await ex.waitForSelector('[data-vista="pregunta"]:not([hidden])');
+  const bit4 = await ap.evaluate((x) => { const r = JSON.parse(localStorage.getItem(`apd.examen.c.${x}`)); return { ev: (r.eventos || []).find((e) => e.evento === 'suspension'), n: Object.keys(r.respuestas).length }; }, c4n);
+  ok(bit4.ev && /teléfono/.test(bit4.ev.motivo) && bit4.n === antes4.respuestas, 'suspendido: conserva sus respuestas y la suspensión queda en la bitácora del examen');
+  await ap.evaluate(() => localStorage.removeItem('apd.examen.prueba.reloj'));
+  // Otra vez suspendido, para seguir como antes
+  await ap.evaluate((x) => APD_EXAMEN_API.suspender(x, 'Consultó su teléfono otra vez.', 'prueba'), c4n);
+  await ex.waitForSelector('[data-vista="suspendido"]:not([hidden])', { timeout: 6000 });
   await ex.click('[data-vista="suspendido"] [data-salir]');
 
   // 4b · La computadora falla: la pantalla deja de avisar y la persona sigue en otra con el mismo código

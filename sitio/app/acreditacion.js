@@ -28,6 +28,17 @@
 
   /* Aviso de lo que se acaba de hacer (llega en la dirección tras guardar aquí) */
   function avisoHecho(datos, a) {
+    if (params.get('hecho') === 'entrega_deshecha' && !a.entregada_en) {
+      const c = (datos.correccion || []).filter((x) => x.solicitud_id === a.solicitud_id && x.dato === 'entrega').pop() || {};
+      APD.pintaAviso($('[data-hecho]'), 'ok', 'Se deshizo la entrega', 'La credencial vuelve a «Credenciales por entregar». Al entregarla se toman otra fotografía y otro comprobante.', true);
+      const p = datos.solicitante.find((x) => x.id === a.solicitante_id);
+      APD_CORREO.muestra($('[data-hecho]'), { clave: 'C8', para: 'personal', a: APD_CORREO.de(p), asunto: `Tu credencial ${a.numero} sigue por entregar`,
+        lineas: ['La Secretaría había registrado por error la entrega de tu credencial y ya lo corrigió.', `Motivo: ${APD.paraTi(c.motivo || '')}`,
+          `Tu acreditación ${a.numero} está vigente. Recoge tu credencial en la oficina del ${APD.sede(datos).nombre}.`, 'Si ya la tienes, comunícate con la Secretaría.'] });
+      params.delete('hecho');
+      history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
+      return;
+    }
     if (params.get('hecho') !== 'cancelada') return;
     APD.pintaAviso($('[data-hecho]'), 'info', 'Acreditación cancelada', '«Verificar» ya la muestra como «Cancelada», sin el motivo. La persona la ve cancelada en «Mis trámites», con el motivo y el fundamento.', true);
     correoDeLaCancelacion(datos, a);
@@ -100,6 +111,18 @@
     if (a.origen === 'sistema' && !a.entregada_en && !a.cancelada_en && sol && !P.soloConsultaReposicion(perfil)) {
       acciones.push(el('a', { class: 'btn btn-primario', href: `entregar.html?folio=${encodeURIComponent(sol.folio)}${conPerfil}`, texto: 'Entregar la credencial' }));
     }
+    // Entregada por error (C8-10, 23/12/2026): la deshace la Dirección o la administración, si no se ha pedido reponerla
+    let deshacer = null;
+    if (a.origen === 'sistema' && a.entregada_en && !a.cancelada_en && APD.reabre(datos, perfil) && !APD.reposicionesDe(datos, a).some((r) => r.estado !== 'cancelada')) {
+      deshacer = el('button', { type: 'button', class: 'btn btn-secundario', texto: 'Deshacer la entrega' });
+      deshacer.addEventListener('click', () => {
+        $('[data-deshacer-titulo]').textContent = `¿Deshacer la entrega de la credencial de ${APD.nombreCompleto(p)}?`;
+        $('[data-deshacer-de]').replaceChildren(...['La credencial vuelve a estar por entregar. La acreditación sigue vigente, con el mismo número.',
+          'Al entregarla se toman otra fotografía y otro comprobante de recepción.', 'Queda en «Datos corregidos» con su motivo, y la persona recibe un correo.'].map((t) => el('li', { texto: t })));
+        $('#dlg-deshacer-entrega').showModal();
+      });
+      acciones.push(deshacer);
+    }
     // Los documentos de la acreditación (credencial, comprobante de recepción y, si se canceló, el modelo de resolución; 13/12/2026)
     acciones.push(el('a', { class: 'btn btn-secundario', href: `documento.html?numero=${encodeURIComponent(numero)}&perfil=${perfil}`, texto: 'Documentos de la acreditación' }));
     $('[data-acciones]').replaceChildren(...acciones);
@@ -123,6 +146,21 @@
       alFallar(err) { if (APD.muestraRechazo(err, formC)) return; const t = $('[data-estado-envio] .aviso-texto', formC); if (err && err.mensaje && t) t.textContent = err.mensaje; }
     });
     dlg.addEventListener('close', () => { formC.reset(); instC.ctx.limpia('motivo'); instC.ctx.limpia('fundamento'); if (cancelar && cancelar.isConnected) cancelar.focus(); });
+
+    const formD = $('#deshacer-entrega');
+    const instD = FormKit.iniciar(formD, {
+      enviar(payload) {
+        return APD.cargar().then((d1) => {
+          const a1 = deAhora(d1);
+          if (!a1 || !a1.entregada_en) return Promise.reject(noSeHizo('No se deshizo la entrega', 'la credencial ya está por entregar'));
+          return guarda({ tipo: 'deshacer_entrega', motivo: payload.datos.motivo },
+            (d2) => (deAhora(d2).entregada_en ? 'la acreditación se canceló o la persona pidió reponer su credencial' : null), 'No se deshizo la entrega');
+        });
+      },
+      alEnviar() { location.href = aqui('entrega_deshecha'); },
+      alFallar(err) { if (APD.muestraRechazo(err, formD)) return; const t = $('[data-estado-envio] .aviso-texto', formD); if (err && err.mensaje && t) t.textContent = err.mensaje; }
+    });
+    $('#dlg-deshacer-entrega').addEventListener('close', () => { formD.reset(); instD.ctx.limpia('motivo'); if (deshacer && deshacer.isConnected) deshacer.focus(); });
 
     /* Reposición de la credencial (P140): la abierta o, si no hay, la última */
     const r = abierta || APD.reposicionesDe(datos, a)[0];

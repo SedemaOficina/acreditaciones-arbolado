@@ -925,6 +925,27 @@
           else if (e.resultado === 'acta_aceptada') ponR({ estado: 'acta_aceptada', observacion: '', revisada_por: e.por || '', revisada_en: en, pago_monto: APD.cuotaReposicion(d).monto });
           break;
         }
+        /* Cancelar la reposición (23/12/2026; apd.reposicion_cambio): la persona, la suya, o el personal que las atiende, hasta
+           antes de entregar la credencial y con su motivo */
+        case 'cancelar_reposicion': {
+          const motivo = texto(e.motivo);
+          if (ri < 0 || motivo.length < 10 || (e.quien === 'persona' ? e.solicitante_id !== a.solicitante_id : ['directivo', 'instructor'].includes(e.perfil))) break;
+          ponR({ estado: 'cancelada', observacion: motivo });
+          break;
+        }
+        /* Deshacer una entrega registrada por error (C8-10, 23/12/2026; apd.acreditacion_cambio): la Dirección o la
+           administración, con motivo; no, si está cancelada o ya se pidió reponerla. Su fotografía y su comprobante dejan de
+           ser los vigentes */
+        case 'deshacer_entrega': {
+          const motivo = texto(e.motivo);
+          if (a.origen !== 'sistema' || !a.entregada_en || a.cancelada_en || !APD.reabre(d, e.perfil) || motivo.length < 10
+            || d.reposicion.some((r) => r.acreditacion_id === a.id && r.estado !== 'cancelada')) break;
+          d.acreditacion[i] = Object.assign({}, a, { entregada_en: null, entrega_deshecha_en: e.en });
+          d.documento = d.documento.map((y) => (y.solicitud_id === a.solicitud_id && ['foto_credencial', 'acuse_entrega'].includes(y.requisito) && y.vigente ? Object.assign({}, y, { vigente: false }) : y));
+          d.correccion = (d.correccion || []).concat([{ solicitante_id: a.solicitante_id, solicitud_id: a.solicitud_id, dato: 'entrega', valor_anterior: `${a.numero} entregada el ${APD.fechaCorta(a.entregada_en)}`,
+            valor_nuevo: 'Por entregar', motivo, pedida_en: 'error_personal', corregida_por: e.por || '', perfil: e.perfil || '', corregida_en: en, de_prueba: true }]);
+          break;
+        }
         case 'acta_corregida': {
           const x = acta(e.acta);
           if (!x || ri < 0 || d.reposicion[ri].estado !== 'con_observaciones' || !['perdida', 'robo'].includes(e.motivo)) break;
@@ -942,7 +963,7 @@
           const foto = doc('foto_credencial', e.foto_en);
           const comprobante = doc('acuse_entrega', e.comprobante_en);
           const dia = APD.diaDe(en);
-          if (!foto || !comprobante || dia < a.emitida_en) break;
+          if (!foto || !comprobante || dia < a.emitida_en || (a.entrega_deshecha_en && foto.cargado_en < a.entrega_deshecha_en)) break;
           d.acreditacion[i] = Object.assign({}, a, { entregada_en: dia });
           const s = d.solicitud.find((x) => x.id === a.solicitud_id);
           for (const [req, x, archivo] of [['foto_credencial', foto, 'FOTOGRAFIA CREDENCIAL'], ['acuse_entrega', comprobante, 'COMPROBANTE DE RECEPCION']]) {
@@ -1254,6 +1275,15 @@
             const xf = facturaDe(f) || {};
             const ff = xf.folio_fiscal;
             const regla = ff && s.estado === 'lista_para_curso' && !s.factura_id && !folioDeReposicion(ff, f.en) ? global.APD.reglaFactura(d, s, xf) : { error: 'fuera de turno' };
+            /* Se cargó aquí por error y después se quitó: cada folio se aplica completo por su cuenta, así que la solicitud a la
+               que de verdad ampara pudo quedar antes con ese mismo folio fiscal. Se registra aparte hasta que se quita */
+            const seQuita = ff && s.estado === 'lista_para_curso' && !s.factura_id && (excepciones[folio] || []).some((x) => x.tipo === 'quitar_factura' && t.ms(x.en) > t.ms(f.en));
+            if (regla.error && seQuita) {
+              const aparte = Object.assign({ id: `prueba-${ff}-${f.en}`, registrada_por: f.por || '', registrada_en: fecha(f.en), xml_nombre_original: f.xml_nombre || 'factura.xml', xml: f.xml || '', de_prueba: true }, xf);
+              d.factura = (d.factura || []).concat([aparte]);
+              pon({ factura_id: aparte.id });
+              return;
+            }
             if (regla.error) {
               d.documento = d.documento.filter((x) => !(x.solicitud_id === id && x.requisito === 'factura_pago' && x.cargado_real === f.en));
               const previo = d.documento.filter((x) => x.solicitud_id === id && x.requisito === 'factura_pago').pop();
@@ -1277,7 +1307,11 @@
                · reabrir { motivo, origen, fecha, hora, perfil, por } (apd.solicitud_cambio; decisión D3): la Dirección o la
                  administración, dentro del plazo, de vuelta al paso en que estaba; si regresa a la cita, con una nueva, y si
                  se cerró por inasistencias, la última deja de contar.
-               · desbloquear { motivo, perfil, por } (apd.solicitante_cambio; decisión D4): la Dirección o la administración. */
+               · desbloquear { motivo, perfil, por } (apd.solicitante_cambio; decisión D4): la Dirección o la administración.
+               · regresar_cotejo { motivo, origen, fecha, hora, perfil, por } (23/12/2026): un cotejo documental concluido por
+                 error vuelve a «Cita asignada» con una cita nueva, antes de tener grupo; conserva su factura y su antigüedad.
+               · quitar_factura { motivo, perfil, por } (23/12/2026; apd.factura_retirar): facturación o la administración,
+                 antes de tener grupo; el folio fiscal queda libre si no ampara a nadie más. */
           function aplicaExcepcion(x) {
             if (x.tipo === 'cancelar_solicitud') {
               const motivo = String(x.motivo || '').trim();
@@ -1335,6 +1369,28 @@
               pon(cambios);
               anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'estado_solicitud', valor_anterior: (global.APD.ESTADOS[estadoAntes] || {}).texto || estadoAntes,
                 valor_nuevo: (global.APD.ESTADOS[destino] || {}).texto || destino, motivo, pedida_en: x.origen || 'error_personal', corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: en });
+            } else if (x.tipo === 'regresar_cotejo') {
+              const motivo = String(x.motivo || '').trim();
+              if (s.estado !== 'lista_para_curso' || !global.APD.reabre(d, x.perfil) || motivo.length < 10 || !x.fecha || !x.hora) return;
+              const plazo = global.APD.plazoCita(d);
+              if (!global.APD.esHabil(x.fecha) || x.fecha < plazo.desde || x.fecha > plazo.hasta) return;
+              const nueva = citaEn(x.fecha, x.hora);
+              if (d.cita.filter((c) => ['pendiente', 'en_pausa'].includes(c.resultado) && t.ms(c.programada_en) === t.ms(nueva)).length >= (global.APD.parametro(d, 'citas_por_horario') || 2)) return;
+              const en = fecha(x.en);
+              pon({ estado: 'validada_en_linea', estado_desde: en, cita_en: nueva, cita_anterior: null, cita_motivo: null, cotejo_pausa: null, reabierta_motivo: motivo, lista_para_curso_en: s.lista_para_curso_en || s.estado_desde });
+              abreCita(nueva);
+              anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'estado_solicitud', valor_anterior: global.APD.ESTADOS.lista_para_curso.texto,
+                valor_nuevo: global.APD.ESTADOS.validada_en_linea.texto, motivo, pedida_en: x.origen || 'error_personal', corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: en });
+            } else if (x.tipo === 'quitar_factura') {
+              const motivo = String(x.motivo || '').trim();
+              const f = (d.factura || []).find((y) => y.id === s.factura_id);
+              if (s.estado !== 'lista_para_curso' || !f || !global.APD.quitaFacturas(x.perfil) || motivo.length < 10) return;
+              const en = fecha(x.en);
+              pon({ factura_id: null });
+              if (!d.solicitud.some((o) => o.factura_id === f.id)) d.factura = d.factura.filter((y) => y !== f);
+              d.documento = d.documento.map((y) => (y.solicitud_id === id && y.requisito === 'factura_pago' && y.vigente ? Object.assign({}, y, { vigente: false }) : y));
+              anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'factura_quitada', valor_anterior: `${f.folio_fiscal}, a nombre de ${f.nombre_receptor}`,
+                valor_nuevo: 'Sin factura', motivo, pedida_en: 'error_personal', corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: en });
             } else if (x.tipo === 'desbloquear') {
               const p = d.solicitante[persona(s.solicitante_id)];
               if (!p || p.bloqueo_motivo !== 'identidad' || !global.APD.reabre(d, x.perfil) || String(x.motivo || '').trim().length < 10) return;

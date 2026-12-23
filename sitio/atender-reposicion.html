@@ -135,6 +135,27 @@
     </form>
   </section>
 
+  <!-- Cancelar la reposición (repaso de la auditoría C8, 23/12/2026): mientras no se entrega la credencial -->
+  <div class="acciones acciones-izq" data-cancelar-reposicion hidden></div>
+  <dialog class="dialogo dialogo-confirma" id="dlg-cancelar-reposicion" aria-labelledby="t-cancelar-reposicion">
+    <form id="cancelar-reposicion" data-formkit="manual" action="#" method="post">
+      <h2 class="titulo-bloque dialogo-titulo" id="t-cancelar-reposicion" data-cancelar-titulo>¿Cancelar la reposición?</h2>
+      <p class="dialogo-consecuencias-titulo">Qué pasará:</p>
+      <ul class="dialogo-consecuencias" data-cancelar-de></ul>
+      <div class="campo" data-campo="motivo" data-requerido data-formato="texto" data-uso="Registrar por qué se cancela la reposición; lo lee la persona (apd.reposicion.observacion).">
+        <label class="etiqueta" for="motivo-cancelar-reposicion">Motivo</label>
+        <p class="ayuda" id="ay-motivo-cancelar-reposicion">Al menos 10 caracteres. La persona lo lee en «Mis trámites».</p>
+        <!-- autocomplete off: lo escribe el personal; no hay nada que proponer. -->
+        <textarea class="control" id="motivo-cancelar-reposicion" name="motivo" rows="3" minlength="10" maxlength="400" autocomplete="off" aria-describedby="ay-motivo-cancelar-reposicion"></textarea>
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones dialogo-acciones">
+        <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
+        <button type="submit" class="btn btn-peligro" data-accion="enviar">Sí, cancelar la reposición</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Repuesta o cancelada: lo que quedó -->
   <section class="tarjeta" aria-labelledby="t-cerrada" data-parte="cerrada" hidden>
     <div class="grupo-cabeza">
@@ -194,6 +215,7 @@
 <script src="formkit/js/iconos.js?v=1.9.1" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/visor/visor.js?v=1.9.1" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/archivos/archivos.js?v=1.9.1" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.9.1" defer></script>
 <script src="app/lector-cfdi.js?v=0.155" defer></script>

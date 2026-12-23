@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-22",
+  "actualizado": "2026-12-23",
   "grupos": [
     {
       "id": "direccion",
@@ -830,8 +830,40 @@
       "bloquea": "no",
       "desde": "2026-12-22",
       "titulo": "Quien cumple la asistencia pero falta el día del examen: qué resultado tiene",
-      "recomendacion": "El grupo se cierra solo cuando cada persona tiene su resultado: el examen, o la asistencia de todos los días por debajo del mínimo. Quien sí cumple la asistencia pero no llega al examen no tiene ninguno de los dos, y su grupo queda abierto («Terminó · faltan resultados»). Opción recomendada: que al pasar lista ese día «No llegó» cuente como resultado («no presentó») y se defina si la persona presenta el examen con otro grupo sin repetir el curso o si vuelve a solicitar. Hasta decidirlo, la salida es darla de baja del grupo con su motivo.",
+      "recomendacion": "El grupo se cierra solo cuando cada persona tiene su resultado: el examen, o la asistencia de todos los días por debajo del mínimo. Quien sí cumple la asistencia pero no llega al examen no tiene ninguno de los dos, y su grupo queda abierto («Terminó · faltan resultados»). Opción recomendada: que al pasar lista ese día «No llegó» cuente como resultado («no presentó») y se defina si la persona presenta el examen con otro grupo sin repetir el curso o si vuelve a solicitar. Hasta decidirlo, la salida es darla de baja del grupo con su motivo. Desde el bloque 205 (23/12/2026) esa baja se hace en la ficha del grupo aunque el curso esté en marcha.",
       "lineamientos": "Anteproyecto 0.16 (22/12/2026): art. 39, entre corchetes: el resultado de quien cumple la asistencia mínima y no se presenta a la evaluación."
+    },
+    {
+      "id": "P242",
+      "grupo": "liber",
+      "bloquea": "lanzamiento",
+      "desde": "2026-12-23",
+      "titulo": "Quien ya no puede entrar a su correo no tiene cómo recuperar su cuenta",
+      "recomendacion": "Segunda auditoría C8, caso 5: la contraseña se restablece por correo y sólo la persona cambia su correo, ya dentro de su cuenta. Opción recomendada: agregar «Correo» a «Corregir un dato», con la persona presente y su identificación oficial, aviso al correo anterior y registro en «Datos corregidos». Hacerlo antes del lanzamiento."
+    },
+    {
+      "id": "P243",
+      "grupo": "direccion",
+      "bloquea": "no",
+      "desde": "2026-12-23",
+      "titulo": "Qué se hace si el examen no se puede aplicar el día previsto (sin luz, sin internet, sin aula)",
+      "recomendacion": "Segunda auditoría C8, caso 7: el examen es el último día del curso y la fecha no se mueve con el curso en marcha. Opción recomendada: que Capacitación reprograme el examen del grupo completo, con motivo y aviso a todas las personas, dentro de un plazo que fije la Dirección, sin repetir el curso."
+    },
+    {
+      "id": "P244",
+      "grupo": "direccion",
+      "bloquea": "no",
+      "desde": "2026-12-23",
+      "titulo": "Una falta mal marcada, descubierta con el grupo ya cerrado, obliga a repetir todo el curso",
+      "recomendacion": "Segunda auditoría C8, caso 8: con el grupo abierto la asistencia se corrige; ya cerrado, la persona queda sin derecho a examen y al reabrir su solicitud vuelve a esperar grupo. Opción recomendada: corregir la asistencia con motivo y constancia dentro del plazo para reabrir, y que presente el examen con otro grupo sin repetir el curso. Se decide junto con P241."
+    },
+    {
+      "id": "P245",
+      "grupo": "direccion",
+      "bloquea": "no",
+      "desde": "2026-12-23",
+      "titulo": "Renovación aprobada cuya acreditación anterior se canceló: no se puede emitir y no tiene salida",
+      "recomendacion": "Segunda auditoría C8, caso 9: la persona aprobó, pero la acreditación que renovaba se canceló antes de emitir la nueva. Opción recomendada: que al cancelar una acreditación se cierre también su renovación en trámite, con el mismo motivo, y que la Dirección defina si la persona puede solicitar una nueva y desde cuándo."
     }
   ],
   "resueltos": [
