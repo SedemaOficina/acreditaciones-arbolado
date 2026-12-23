@@ -3791,7 +3791,7 @@ la 0.155; de sus fichas eligió «Sí, los dos primeros bloques».
 - Se anotan P242 a P245: correo sin acceso, examen que no se puede aplicar, falta mal marcada con el grupo cerrado y renovación
   con la acreditación anterior cancelada.
 
-## 2026-12-23 · Bloque [por asignar al unir] · Estándar de formularios 1.9.3
+## 2026-12-23 · Bloque 206 · Estándar de formularios 1.9.3
 
 Sube de la 1.9.1 a la 1.9.3 (`e0825ab`), según su CHANGELOG. Los números P222 a P237 de ese CHANGELOG son del estándar, no los
 de este proyecto.
