@@ -358,7 +358,17 @@
         const fmts = formatosTxt(c);
         if (lim) lim.textContent = plantilla(c.max === 1 ? M.archLimiteUno : M.archLimite, { admitidos: fmts.includes(',') ? M.archFormatos : M.archFormato, formatos: fmts, max: c.max, mb: c.mb });
         const etq = $('.etiqueta', el);
-        if (etq) { etq.id = etq.id || ctx.idUnico(`et-${el.dataset.campo}`); const zt = $('.zona-carga-texto', zona); if (zt) zt.id = zt.id || ctx.idUnico(`zt-${el.dataset.campo}`); zona.setAttribute('aria-labelledby', `${etq.id}${zt ? ` ${zt.id}` : ''}`); }
+        /* El nombre incluye todo el texto visible del botón, también el límite («Hasta 100 MB»):
+           quien usa control por voz dice lo que ve (axe, label-content-name-mismatch; P233, SIGO). */
+        if (etq) {
+          etq.id = etq.id || ctx.idUnico(`et-${el.dataset.campo}`);
+          const ids = [etq.id];
+          for (const [sel, pre] of [['.zona-carga-texto', 'zt'], ['.zona-carga-limite', 'zl']]) { const x = $(sel, zona); if (x) { x.id = x.id || ctx.idUnico(`${pre}-${el.dataset.campo}`); ids.push(x.id); } }
+          zona.setAttribute('aria-labelledby', ids.join(' '));
+          /* Entre el texto y el límite va un espacio: pegados («archivoFormato») no coinciden con el nombre. */
+          const zt = $('.zona-carga-texto', zona);
+          if (zt && zt.nextSibling && zt.nextSibling.nodeType === 1) zt.after(' ');
+        }
         /* La cámara se ofrece solo donde existe: teléfonos y tabletas con puntero grueso. */
         if (btnCamara && camara && matchMedia('(pointer: coarse)').matches && c.extensiones.some((e) => A.optimiza.tipos.includes(e))) { btnCamara.hidden = false; if (!btnCamara.querySelector('.icono')) btnCamara.prepend(icono('camara')); }
 

@@ -1,5 +1,5 @@
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.1
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.3
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -142,6 +142,8 @@
   --ancho-tarjeta-min:230px;
   --ancho-boton-min:96px;
   --ancho-chip-max:240px;
+  --ancho-fecha-min:152px;   /* control de fecha u hora antes de que «Hoy» baje de renglón */
+  --ancho-fila-fecha-min:280px; /* campo con fecha y «Hoy» antes de que el renglón se apile */
   --alto-mapa:clamp(260px, 45vh, 420px);
   --alto-lista-max:320px;
   --alto-texto-min:130px;

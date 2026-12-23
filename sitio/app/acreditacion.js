@@ -99,7 +99,7 @@
             'La persona la ve cancelada en «Mis trámites», con el motivo y el fundamento, y ya no puede renovarla.',
             renovacion ? `Su renovación en trámite (folio ${renovacion.folio}) se cancela.` : '',
             abierta ? 'La reposición de su credencial que está en trámite se cancela.' : ''].filter(Boolean).map((t) => el('li', { texto: t })));
-          $('#dlg-cancelar').showModal();
+          APD.abreDialogo($('#dlg-cancelar'));
         });
         acciones.push(cancelar);
       } else {
@@ -119,7 +119,7 @@
         $('[data-deshacer-titulo]').textContent = `¿Deshacer la entrega de la credencial de ${APD.nombreCompleto(p)}?`;
         $('[data-deshacer-de]').replaceChildren(...['La credencial vuelve a estar por entregar. La acreditación sigue vigente, con el mismo número.',
           'Al entregarla se toman otra fotografía y otro comprobante de recepción.', 'Queda en «Datos corregidos» con su motivo, y la persona recibe un correo.'].map((t) => el('li', { texto: t })));
-        $('#dlg-deshacer-entrega').showModal();
+        APD.abreDialogo($('#dlg-deshacer-entrega'));
       });
       acciones.push(deshacer);
     }

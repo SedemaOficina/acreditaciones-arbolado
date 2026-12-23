@@ -247,7 +247,7 @@
           $('[data-baja-de]').replaceChildren(...(enMarcha ? ['Sale del curso y no presenta el examen; su asistencia queda registrada.', 'Regresa a la espera con su antigüedad y tomará el curso completo con otro grupo.']
             : ['Regresa a la espera con su antigüedad y deja de ver el grupo en «Mis trámites».']).concat(!enMarcha && g.estado === 'confirmado' && queda < g.cupo_minimo ? `El grupo queda con ${plural(queda, 'persona', 'personas')}, menos del mínimo de ${g.cupo_minimo}: deja de estar confirmado y conserva su fecha como propuesta.` : '')
             .filter(Boolean).map((t) => el('li', { texto: t })));
-          $('#dlg-baja').showModal();
+          APD.abreDialogo($('#dlg-baja'));
         });
         celdas.push(el('td', {}, [b]));
       }
@@ -326,7 +326,7 @@
         $('[data-cancelar-titulo]').textContent = `¿Cancelar el grupo ${g.folio} (${x.calculado})?`;
         $('[data-cancelar-de]').replaceChildren(...[x.n ? `${x.n === 1 ? 'La persona regresa' : `Las ${x.n} personas regresan`} a la espera, con su antigüedad.` : 'El grupo no tiene personas.',
           x.n && g.estado === 'confirmado' ? 'Dejan de ver fechas y sede en «Mis trámites».' : ''].filter(Boolean).map((t) => el('li', { texto: t })));
-        $('#dlg-cancelar').showModal();
+        APD.abreDialogo($('#dlg-cancelar'));
       });
       acciones.push(cancelar);
     }
@@ -342,13 +342,13 @@
     let botonHora = null;
     if (ajustaCupo) {
       botonCupo = el('button', { type: 'button', class: 'btn btn-secundario', texto: 'Ajustar el cupo' });
-      botonCupo.addEventListener('click', () => $('#dlg-cupo').showModal());
+      botonCupo.addEventListener('click', () => APD.abreDialogo($('#dlg-cupo')));
       // Antes de «Cancelar el grupo»: lo que no se puede deshacer va al final
       acciones.splice(cancelar ? acciones.indexOf(cancelar) : acciones.length, 0, botonCupo);
     }
     if (ajustaHora) {
       botonHora = el('button', { type: 'button', class: 'btn btn-secundario', texto: 'Cambiar la hora del examen' });
-      botonHora.addEventListener('click', () => $('#dlg-hora-examen').showModal());
+      botonHora.addEventListener('click', () => APD.abreDialogo($('#dlg-hora-examen')));
       acciones.splice(cancelar ? acciones.indexOf(cancelar) : acciones.length, 0, botonHora);
     }
     acciones.forEach((a) => a.classList.add('btn-chico'));

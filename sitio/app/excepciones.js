@@ -83,7 +83,7 @@
     marca();
     return {
       dlg, form,
-      abre(...args) { if (alAbrir) alAbrir(...args); marca(); dlg.showModal(); }
+      abre(...args) { if (alAbrir) alAbrir(...args); marca(); global.APD.abreDialogo(dlg); }
     };
   }
 

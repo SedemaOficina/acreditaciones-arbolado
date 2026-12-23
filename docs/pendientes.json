@@ -770,7 +770,7 @@
       "bloquea": "nada",
       "desde": "2026-12-20",
       "titulo": "Proponer al Estándar de formularios la confirmación escrita en acciones que no se deshacen",
-      "recomendacion": "Liber (20/12/2026) pidió, como en GitHub al borrar, escribir una palabra (CANCELAR, BLOQUEAR) para confirmar lo irreversible. El estándar 1.9.1 no la trae: el proyecto la resuelve en app/excepciones.js (campo «Para confirmar, escriba …», botón con aria-disabled hasta que coincide, que el núcleo ya respeta, y comprobación otra vez al enviar). Proponerla para la siguiente versión del módulo modal, con su texto de tú y de usted."
+      "recomendacion": "Liber (20/12/2026) pidió, como en GitHub al borrar, escribir una palabra (CANCELAR, BLOQUEAR) para confirmar lo irreversible. El estándar 1.9.3 no la trae: el proyecto la resuelve en app/excepciones.js (campo «Para confirmar, escriba …», botón con aria-disabled hasta que coincide, que el núcleo ya respeta, y comprobación otra vez al enviar). Proponerla para la siguiente versión del módulo modal, con su texto de tú y de usted."
     },
     {
       "id": "P235",
@@ -804,7 +804,7 @@
       "grupo": "estandar",
       "bloquea": "no",
       "desde": "2026-12-21",
-      "titulo": "Hallazgo del estándar 1.9.1: en la revisión, el título de cada sección no se distingue de sus datos",
+      "titulo": "Hallazgo del estándar 1.9.3: en la revisión, el título de cada sección no se distingue de sus datos",
       "recomendacion": "En el módulo revision, .rev-rotulo es gris, pequeño y sin fondo: «Trámite», «Tu perfil» y «Documentos» se pierden frente a los datos, que van en negritas (Liber, 21/12/2026). El proyecto lo resuelve en app/apd.css: franja .rev-titulo con fondo --guinda-cl y rótulo --guinda en negritas (--peso-fuerte, --t-sm). Propuesta para la siguiente versión del estándar: que revision.css lo traiga así y quitar el rodeo."
     },
     {
@@ -813,7 +813,7 @@
       "bloquea": "nada",
       "desde": "2026-12-21",
       "titulo": "Proponer al Estándar de formularios quitar el recuadro de foco en los títulos que reciben el foco por programa",
-      "recomendacion": "Al enviar con el teclado, el núcleo 1.9.1 (`:focus-visible`) enmarca en azul el título del acuse y del resultado, que recibe el foco con tabindex=\"-1\" para que el lector de pantalla lo anuncie. No es un control y a la vista parece un error. Liber (21/12/2026) eligió quitarlo sólo en títulos: el proyecto lo resuelve en app/apd.css (`:is(h1, h2, h3)[tabindex=\"-1\"]:focus-visible { outline: none; }`). Proponerlo para la siguiente versión del núcleo y quitar el rodeo al adoptarla."
+      "recomendacion": "Al enviar con el teclado, el núcleo 1.9.3 (`:focus-visible`) enmarca en azul el título del acuse y del resultado, que recibe el foco con tabindex=\"-1\" para que el lector de pantalla lo anuncie. No es un control y a la vista parece un error. Liber (21/12/2026) eligió quitarlo sólo en títulos: el proyecto lo resuelve en app/apd.css (`:is(h1, h2, h3)[tabindex=\"-1\"]:focus-visible { outline: none; }`). Proponerlo para la siguiente versión del núcleo y quitar el rodeo al adoptarla."
     },
     {
       "id": "P240",
@@ -864,6 +864,46 @@
       "desde": "2026-12-23",
       "titulo": "Renovación aprobada cuya acreditación anterior se canceló: no se puede emitir y no tiene salida",
       "recomendacion": "Segunda auditoría C8, caso 9: la persona aprobó, pero la acreditación que renovaba se canceló antes de emitir la nueva. Opción recomendada: que al cancelar una acreditación se cierre también su renovación en trámite, con el mismo motivo, y que la Dirección defina si la persona puede solicitar una nueva y desde cuándo."
+    },
+    {
+      "id": "P246",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-23",
+      "titulo": "Hallazgo del estándar 1.9.3: «Girar esta hoja» tapa la esquina del documento en el visor",
+      "recomendacion": "El botón va encima de la esquina superior derecha de cada hoja (P226 y P227 del estándar), donde suelen ir el folio o la fecha. El proyecto lo pone arriba de la hoja, en su propio renglón (app/apd.css, .visor-hoja-pdf y .visor-girar-hoja). Propuesta: que visor.css lo traiga así y quitar el rodeo."
+    },
+    {
+      "id": "P247",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-23",
+      "titulo": "Hallazgo del estándar 1.9.3: en un visor angosto, la barra corta el nombre del documento",
+      "recomendacion": "Desde 560 px, .visor-nombre tiene flex-basis: 0: en una columna de 450 px queda «Comprobante de e…» en lugar de que bajen los iconos, como dice su comentario. El proyecto pone flex-basis: auto (app/apd.css). Propuesta: ese cambio en visor.css."
+    },
+    {
+      "id": "P248",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-23",
+      "titulo": "Hallazgo del estándar 1.9.3: los botones fijos de un diálogo largo tapan el campo enfocado",
+      "recomendacion": "Los botones quedan fijos abajo (P231 del estándar) y, al llegar con Tab a un campo, el diálogo no se desplaza lo suficiente: en teléfono, «Fundamento» quedaba tapado por completo (WCAG 2.4.11). El proyecto pone scroll-padding-block-end en el diálogo (app/apd.css). Propuesta: que modal.css lo traiga."
+    },
+    {
+      "id": "P249",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-23",
+      "titulo": "Hallazgo del estándar 1.9.3: la ✕ recibe el foco si la página abre el diálogo",
+      "recomendacion": "El módulo modal lleva el foco al título sólo en los diálogos que abre él. Si la página usa showModal(), el foco cae en la ✕ y un Enter de más lo cierra. El proyecto abre los suyos con APD.abreDialogo, que enfoca el primer dato (el motivo; excepción del 20/10/2026). Propuesta: ofrecer FormKit.abreDialogo(dialogo, { foco })."
+    },
+    {
+      "id": "P250",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-23",
+      "titulo": "Hallazgo del estándar 1.9.3: su configuración todavía dice versión 1.9.2, y .ayuda se acomoda mal fuera de un renglón",
+      "recomendacion": "validaciones.config.js declara version: 1.9.2 en la 1.9.3 (tokens.css y formkit.core.js sí dicen 1.9.3); no afecta a la persona. Además, nucleo.css pone .etiqueta, .ayuda, .control y .err en filas fijas de cualquier rejilla, no sólo en .fila: el proyecto lo acota en .perfil-quien (app/apd.css). Propuesta: corregir la versión y limitar esas reglas a .fila, .fila-3 y .fila-2-1."
     }
   ],
   "resueltos": [

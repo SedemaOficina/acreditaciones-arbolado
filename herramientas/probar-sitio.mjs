@@ -140,7 +140,8 @@ async function sinDesborde(page, donde) {
 }
 /* Ningún botón visible pegado al borde de la caja que lo contiene (tarjeta, diálogo, ficha…): al menos 8 px de aire
    (caso que reportó Liber: «Ir a mis trámites» pegado a la orilla del acuse). La caja es el ancestro más cercano con
-   borde o sombra. Se excluyen el botón fijo del menú de pruebas y el distintivo de versión. */
+   borde o sombra. Se excluyen el botón fijo del menú de pruebas, el distintivo de versión y los iconos del
+   visor, que van en su barra de herramientas o sobre la hoja, dentro de su desplazamiento (estándar 1.9.2, P227). */
 async function conAire(page, donde) {
   const pegados = await page.evaluate(() => {
     const MIN = 8;
@@ -155,7 +156,7 @@ async function conAire(page, donde) {
     };
     const fuera = [];
     for (const b of document.querySelectorAll('.btn, button')) {
-      if (b.closest('.menu-pruebas-boton, #version-sia, .solo-lector') || b.matches('.menu-pruebas-boton')) continue;
+      if (b.closest('.menu-pruebas-boton, #version-sia, .solo-lector, .visor-icono') || b.matches('.menu-pruebas-boton')) continue;
       const r = b.getBoundingClientRect();
       // Dentro de un plegable cerrado mide, pero no se ve
       if (!r.width || !r.height || !b.checkVisibility({ visibilityProperty: true })) continue;
@@ -4637,7 +4638,7 @@ async function estandarAlDia() {
   const leer = (r) => readFileSync(join(raiz, r), 'utf8');
   const paginas = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html'));
   const app = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js')).map((f) => leer(`sitio/app/${f}`)).join('\n');
-  comprueba(/versión 1\.9\.1 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.9.1 (bloque 165, 19/12/2026)'));
+  comprueba(/versión 1\.9\.3 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.9.3 (23/12/2026)'));
   // P130: el <img> del logotipo dice el tamaño real del archivo (477 × 96), en todas las páginas
   const png = readFileSync(join(raiz, 'sitio/formkit/imagenes/logotipo-sedema.png'));
   const [ancho, alto] = [png.readUInt32BE(16), png.readUInt32BE(20)];
@@ -4654,6 +4655,12 @@ async function estandarAlDia() {
   comprueba(!/APD\.aviso\(|APD\.meta\(/.test(app) && !/\n\s*function (aviso|meta)\(/.test(leer('sitio/app/apd.js')), t('P131 y P134: sin APD.aviso ni APD.meta'));
   // P148: el borrador de la solicitud es el del núcleo, con el almacén de la prueba como proveedor de archivos
   comprueba(/borradorArchivos/.test(leer('sitio/app/config-solicitud.js')) && !/localStorage\.setItem/.test(leer('sitio/app/solicitud.js')), t('P148: el borrador de la solicitud es el del núcleo, con proveedor de archivos'));
+  // 1.9.2 (P227 y P228): la barra del visor y la confirmación de «Descartar» son las del estándar, sin las del proyecto
+  comprueba(!/\.visor-(flotante|marco-hojas|separa|icono|cabeza)|\.franja > \.aviso/.test(css) && !paginas.some((p) => /visor-(flotante|marco-hojas|cabeza)/.test(leer(`sitio/${p}`))),
+    t('P227 y P228: el visor y «¿Descartar…?» usan las piezas del estándar'));
+  // 1.9.2 (P231): con la ✕ al principio de cada diálogo, la página los abre con APD.abreDialogo, que lleva el foco a su dato
+  const directos = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js') && !['apd.js', 'pruebas.js', 'recorrido.js'].includes(f) && /\.showModal\(/.test(leer(`sitio/app/${f}`)));
+  comprueba(!directos.length, t(`P231: los diálogos del estándar se abren con APD.abreDialogo${directos.length ? `; sin ella: ${directos.join(', ')}` : ''}`));
   // 1.5.1: «sesionExpira» se retiró del estándar; el proyecto no lo define
   comprueba(!/sesionExpira\s*:/.test(leer('sitio/app/mensajes-usted.js')), t('1.5.1: mensajes-usted.js no define «sesionExpira» (retirado)'));
 }
@@ -7001,6 +7008,9 @@ async function sesion23(navegador) {
       [corte, false, /sin interrupción desde el 30\/06\/2025: podrás solicitarla a partir del 30\/06\/2027/]]) {
       const { c, page, errores } = await conSesion(persona, 'solicitud.html');
       await page.waitForSelector('#formulario:not([hidden]), [data-sin-opciones]:not([hidden])');
+      // El formulario se ve un momento antes de que lleguen los datos: con el equipo cargado se medía ahí y fallaba de vez en
+      // cuando (23/12/2026). Se espera a los motivos; si no llegan, la comprobación de abajo falla igual
+      if (!puede) await page.waitForSelector('[data-sin-opciones]:not([hidden])', { timeout: 5000 }).catch(() => {});
       // Sin nada que pedir, el formulario no se muestra (sólo los motivos)
       const habilitada = await page.isVisible('#formulario') && await page.isEnabled('input[name="tipo"][value="dictaminador"]').catch(() => false);
       const motivo = (await page.textContent('[data-motivo-tipo]').catch(() => '')) + (await page.textContent('[data-sin-opciones-motivos]').catch(() => ''));
@@ -7293,6 +7303,11 @@ async function cancelacion(navegador) {
       comprueba(await page.evaluate(() => document.activeElement && document.activeElement.id === 'motivo-cancelar') && /¿Cancelar la acreditación PD-2026-K100/.test(dlg)
         && /«Verificar» la muestra como «Cancelada», sin el motivo/.test(dlg) && /No se puede deshacer/.test(dlg) && /Volver sin cambios/.test(dlg) && /Sí, cancelar la acreditación/.test(dlg),
         t(`${donde}: «Cancelar acreditación» abre el diálogo de confirmación con sus consecuencias y el foco en el motivo`));
+      // Estándar 1.9.2 (P231): la ✕ arriba, y los botones fijos abajo sin tapar el campo al que se llega con el teclado (P248)
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(200);
+      const libre = await page.evaluate(() => { const d = document.getElementById('dlg-cancelar'); return [document.activeElement.id, document.activeElement.getBoundingClientRect().bottom <= d.querySelector('.dialogo-acciones').getBoundingClientRect().top, d.querySelectorAll(':scope > .dialogo-x[aria-label="Cerrar"]').length]; });
+      comprueba(libre[0] === 'fundamento-cancelar' && libre[1] && libre[2] === 1, t(`${donde}: el diálogo tiene su ✕ y, con Tab, los botones fijos no tapan «Fundamento» (${libre.join(', ')})`));
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.getElementById('dlg-cancelar').open);
       comprueba(await page.evaluate(() => document.activeElement && document.activeElement.textContent === 'Cancelar acreditación'), t(`${donde}: Escape cierra el diálogo sin cambios y el foco regresa al botón`));

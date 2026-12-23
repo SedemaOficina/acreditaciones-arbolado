@@ -1,7 +1,7 @@
 /* =========================================================
    combo.css · Módulo «combo» · nivel RECOMENDADO
    Lista desplegable con búsqueda. Depende de: nucleo.css (.control).
-   Bloques: componentes → estados.
+   Bloques: componentes → estados → adaptaciones.
    ========================================================= */
 
 /* @bloque componentes */
@@ -42,3 +42,10 @@
 /* La opción activa se marca con aria-selected, el mismo atributo que anuncia el lector. */
 .combo-opcion:hover,.combo-opcion[aria-selected="true"]{background:var(--azul-cl)}
 .combo-opcion[aria-selected="true"] .combo-nombre{color:var(--azul);font-weight:var(--peso-semi)}
+
+/* @bloque adaptaciones */
+/* En un renglón (.fila) la lista ocupa la fila del control de la subrejilla del núcleo, como .control:
+   sin esto caía en otra fila y quedaba más abajo que el campo vecino (P224, 1.9.2). */
+@supports (grid-template-rows: subgrid){
+  .combo{grid-row:3}
+}

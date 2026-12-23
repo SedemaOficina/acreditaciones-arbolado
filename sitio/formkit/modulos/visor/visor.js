@@ -19,26 +19,33 @@
        <div>… <button type="button" class="btn-enlace" data-visor-url="docs/ine.pdf"
                  data-visor-titulo="Identificación oficial" data-visor-archivo="ine.pdf">Ver documento</button> …</div>
        <dialog class="visor" data-visor aria-labelledby="visor-titulo">
-         <div class="visor-cabeza">
+         <div class="visor-barra">
            <div class="visor-nombre"><h3 class="visor-titulo" id="visor-titulo" data-visor-titulo>Documento</h3>
-             <p class="visor-archivo mono" data-visor-archivo></p></div>
-           <button type="button" class="btn-enlace visor-cerrar" data-visor-accion="cerrar">Cerrar</button>
+             <p class="visor-archivo mono solo-lector" data-visor-archivo></p></div>
+           <p class="visor-pagina" data-visor-pagina aria-live="off"></p>
+           <div class="visor-controles" role="toolbar" aria-label="Herramientas del visor">
+             <button type="button" class="visor-icono" data-visor-accion="alejar" aria-label="Alejar" title="Alejar"><svg class="icono" aria-hidden="true"><use href="#i-menos"></use></svg></button>
+             <button type="button" class="visor-icono visor-zoom" data-visor-accion="ajustar" aria-label="Ajustar al ancho" title="Ajustar al ancho"><output data-visor-zoom aria-live="off">100 %</output></button>
+             <button type="button" class="visor-icono" data-visor-accion="acercar" aria-label="Acercar" title="Acercar"><svg class="icono" aria-hidden="true"><use href="#i-mas"></use></svg></button>
+             <button type="button" class="visor-icono" data-visor-accion="girar" aria-label="Girar todas las hojas" title="Girar todas las hojas"><svg class="icono" aria-hidden="true"><use href="#i-girar"></use></svg></button>
+             <a class="visor-icono" data-visor-abrir target="_blank" rel="noopener" aria-label="Abrir en otra pestaña, para descargar o imprimir" title="Abrir en otra pestaña"><svg class="icono" aria-hidden="true"><use href="#i-externo"></use></svg></a>
+             <button type="button" class="visor-icono visor-cerrar" data-visor-accion="cerrar" aria-label="Cerrar el visor" title="Cerrar"><svg class="icono" aria-hidden="true"><use href="#i-cerrar"></use></svg></button>
+           </div>
          </div>
-         <div class="visor-barra" role="toolbar" aria-label="Herramientas del visor">
-           <button type="button" class="btn btn-secundario" data-visor-accion="alejar" aria-label="Alejar"><span class="visor-paso" aria-hidden="true">−</span></button>
-           <output class="visor-zoom" data-visor-zoom aria-live="off">100 %</output>
-           <button type="button" class="btn btn-secundario" data-visor-accion="acercar" aria-label="Acercar"><span class="visor-paso" aria-hidden="true">+</span></button>
-           <button type="button" class="btn btn-secundario" data-visor-accion="ajustar">Ajustar al ancho</button>
-           <button type="button" class="btn btn-secundario" data-visor-accion="girar">Girar</button>
-           <a class="btn-enlace visor-abrir" data-visor-abrir target="_blank" rel="noopener">Abrir en otra pestaña …</a>
-         </div>
-         <p class="visor-pagina" data-visor-pagina aria-live="off"></p>
          <div class="aviso visor-aviso" data-visor-aviso hidden></div>
          <div class="visor-hojas" data-visor-hojas role="region" tabindex="0" aria-label="Hojas del documento"></div>
          <p class="visor-nota" data-visor-nota hidden></p>
        </dialog>
      </div>
+   Una sola barra oscura sobre el documento, solo con iconos (1.9.2, P227, pedido por SIGO): nombre,
+   hoja, alejar y acercar (el «100 %» de en medio ajusta al ancho), girar, abrir en otra pestaña (ahí se descarga o
+   imprime) y cerrar (solo en pantalla chica). Cada icono lleva su nombre en aria-label y title.
+   La barra de botones con texto anterior a la 1.9.2 sigue funcionando.
+   Cada hoja de un PDF trae «Girar esta hoja» (1.9.2): gira solo esa, para el plano o la tabla
+   que vino de lado en un documento derecho. «Girar» de la barra gira todas.
    Desde código: FormKit.visor.abre({ url, titulo, archivo, tipo, nota }, boton).
+   FormKit.visor.giro() dice cómo quedó: { todas: 0|90|180|270, hojas: { n: grados } }, por ejemplo
+   para guardar el PDF derecho; cada giro avisa con el evento «formkit:visor-giro» en el visor.
    Para una imagen sin extensión en la dirección (blob:), data-visor-tipo="image/png".
    ========================================================= */
 (function (global) {
@@ -57,7 +64,7 @@
   let listo = false;
   let pdfjs = null;
   let d, hojas, aviso, contador, ancho, cfg, M;
-  let estado = { doc: null, imagen: false, url: '', zoom: AJUSTAR, giro: 0, tarea: 0 };
+  let estado = { doc: null, imagen: false, url: '', zoom: AJUSTAR, giro: 0, giros: {}, tarea: 0 };
   let origen = null;
   let observador = null;
 
@@ -108,7 +115,7 @@
     for (let n = 1; n <= doc.numPages; n++) {
       const pagina = await doc.getPage(n);
       if (tarea !== estado.tarea) return; /* llegó otro documento u otro acercamiento */
-      const giro = (pagina.rotate + estado.giro) % 360;
+      const giro = (pagina.rotate + estado.giro + (estado.giros[n] || 0)) % 360;
       const medida = pagina.getViewport({ scale: 1, rotation: giro });
       const vista = pagina.getViewport({ scale: ((disponible * factor) / medida.width) * dpr, rotation: giro });
       const lienzo = document.createElement('canvas');
@@ -123,6 +130,15 @@
       /* Sin pie «Hoja n de total»: ya lo dice el contador de la barra, y repetido debajo
          de la hoja confundía. Al lector se lo dice el nombre del lienzo. */
       fig.append(lienzo);
+      /* Girar solo esta hoja (P226): icono sobre la esquina de la hoja (P227); su nombre dice cuál. */
+      const gira = document.createElement('button');
+      gira.type = 'button';
+      gira.className = 'visor-icono visor-girar-hoja';
+      gira.dataset.visorGirarHoja = String(n);
+      gira.title = M.visorGirarHoja;
+      gira.setAttribute('aria-label', FormKit.config.plantilla(M.visorGirarHojaNombre, { n }));
+      gira.innerHTML = '<svg class="icono" aria-hidden="true"><use href="#i-girar"></use></svg>';
+      fig.append(gira);
       figuras.push(fig);
       await pagina.render({ canvasContext: lienzo.getContext('2d'), viewport: vista }).promise;
     }
@@ -177,7 +193,7 @@
        carga sigue en curso, se cierra cuando termine: cerrarla a media carga dejaba «Worker was
        terminated» como error de la página (P220). */
     if (estado.carga) cierra(estado.carga);
-    estado = { doc: null, carga: null, imagen: false, url, zoom: AJUSTAR, giro: 0, tarea: estado.tarea + 1 };
+    estado = { doc: null, carga: null, imagen: false, url, zoom: AJUSTAR, giro: 0, giros: {}, tarea: estado.tarea + 1 };
     hojas.replaceChildren();
     contador.textContent = '';
     if (esImagen(tipo, archivo || url)) {
@@ -214,6 +230,9 @@
     }
   }
 
+  function giro() { return { todas: estado.giro, hojas: Object.fromEntries(Object.entries(estado.giros).filter(([, g]) => g)) }; }
+  function avisaGiro() { d.dispatchEvent(new CustomEvent('formkit:visor-giro', { bubbles: true, detail: giro() })); }
+
   function prepara() {
     if (listo) return Boolean(d);
     listo = true;
@@ -240,6 +259,15 @@
     });
     /* Barra del visor. */
     d.addEventListener('click', (e) => {
+      const h = e.target.closest('[data-visor-girar-hoja]');
+      if (h && estado.doc) {
+        const n = Number(h.dataset.visorGirarHoja);
+        estado.giros[n] = ((estado.giros[n] || 0) + 90) % 360;
+        const foco = n;
+        pinta().then(() => { const otro = hojas.querySelector(`[data-visor-girar-hoja="${foco}"]`); if (otro) otro.focus(); }).catch(() => di(M.visorError));
+        avisaGiro();
+        return;
+      }
       const b = e.target.closest('[data-visor-accion]');
       if (!b) return;
       const a = b.dataset.visorAccion;
@@ -248,7 +276,7 @@
       if (a === 'acercar') estado.zoom = Math.min(estado.zoom + 1, ZOOMS.length - 1);
       if (a === 'alejar') estado.zoom = Math.max(estado.zoom - 1, 0);
       if (a === 'ajustar') estado.zoom = AJUSTAR;
-      if (a === 'girar') estado.giro = (estado.giro + 90) % 360;
+      if (a === 'girar') { estado.giro = (estado.giro + 90) % 360; avisaGiro(); }
       repinta();
       if (a !== 'girar') FormKit.anuncia(FormKit.config.plantilla(M.visorZoom, { zoom: `${Math.round(ZOOMS[estado.zoom] * 100)} %` }));
     });
@@ -262,5 +290,6 @@
 
   FormKit.registra('visor', { selector: '[data-visor],[data-visor-url]', fueraDelFormulario: true, iniciar() { prepara(); } });
   document.addEventListener('DOMContentLoaded', prepara);
-  FormKit.visor = { abre, enComputadora: () => prepara() && ancho.matches };
+  /* documento(): el PDF que se ve (de pdf.js), para el módulo «ocr» y quien necesite volver a pintar una hoja. */
+  FormKit.visor = { abre, giro, documento: () => estado.doc, enComputadora: () => prepara() && ancho.matches };
 }(window));

@@ -16,6 +16,11 @@
        </div>
      </div>
    Para hora: type="time", data-formato="hora" y data-ahora en el botón.
+   Para hora de una lista (cada 15 minutos, por ejemplo), en lugar del reloj
+   del navegador: <select class="control select" data-hora-cada="15"
+   data-hora-desde="08:00" data-hora-hasta="20:00"> vacío, en un campo con
+   data-formato="hora"; el módulo pone las horas y «Ahora» elige la más
+   cercana. El servidor admite las mismas (esquema-desde-html).
    Para rango: en el contenedor data-rango="inicio,fin" data-atajos="7,30,90".
    Para edad: data-deriva="edad=edad" en el campo de la fecha de nacimiento;
    el destino es un [data-campo] con <input readonly>. La edad nunca se
@@ -27,7 +32,7 @@
 (function () {
   'use strict';
   FormKit.registra('fecha', {
-    selector: '[data-hoy],[data-ahora],[data-rango],[data-formato="fecha"][data-deriva],[data-formato="fecha-dma"]',
+    selector: '[data-hoy],[data-ahora],[data-rango],[data-hora-cada],[data-formato="fecha"][data-deriva],[data-formato="fecha-dma"]',
     iniciar(form, ctx) {
       const { $$, cfg, M, plantilla, anuncia, envoltura, controlPrincipal, validaYPinta, programaBorrador } = ctx;
 
@@ -40,7 +45,11 @@
         if (!ctl) return;
         /* En una fecha día/mes/año, «Hoy» se escribe en ese formato. */
         const hoy = campo.dataset.formato === 'fecha-dma' ? cfg.dmaDeIso(cfg.hoyISO()) : cfg.hoyISO();
-        ctl.value = b.hasAttribute('data-hoy') ? hoy : cfg.ahoraHM();
+        if (ctl.tagName === 'SELECT' && b.hasAttribute('data-ahora')) {
+          const h = horaCercana(ctl, cfg.ahoraHM());
+          if (!h) { anuncia(M.horaFueraDeLista); return; }
+          ctl.value = h;
+        } else ctl.value = b.hasAttribute('data-hoy') ? hoy : cfg.ahoraHM();
         ctl.dispatchEvent(new Event('input', { bubbles: true }));
         ctl.dispatchEvent(new Event('change', { bubbles: true }));
         ctx.estadoDe(campo.dataset.campo).tocado = true;
@@ -49,6 +58,26 @@
         anuncia(`${ctx.etiquetaDe(campo.dataset.campo)}: ${ctx.textoDeValor(campo.dataset.campo)}`);
         programaBorrador();
       });
+
+      /* Hora de una lista: se llena una sola vez (un borrador restaurado ya encuentra sus opciones). */
+      const minutos = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+      function horaCercana(sel, hm) {
+        const horas = [...sel.options].map((o) => o.value).filter(Boolean);
+        const paso = Number(sel.dataset.horaCada) || 0, ahora = minutos(hm);
+        let mejor = '', dif = Infinity;
+        for (const h of horas) { const d = Math.abs(minutos(h) - ahora); if (d < dif) { dif = d; mejor = h; } }
+        /* Fuera del horario de la lista no se elige el extremo: se avisa. */
+        return dif <= paso / 2 ? mejor : '';
+      }
+      for (const sel of $$('select[data-hora-cada]', form)) {
+        if (sel.querySelector('option[value]:not([value=""])')) continue;
+        const horas = cfg.horasCada(sel.dataset.horaCada, sel.dataset.horaDesde, sel.dataset.horaHasta);
+        if (!horas.length) { console.warn('FormKit: data-hora-cada, data-hora-desde o data-hora-hasta no forman una lista de horas.', sel); continue; }
+        const actual = sel.value;
+        sel.replaceChildren(new Option(M.horaElige, ''), ...horas.map((h) => new Option(h, h)));
+        sel.value = horas.includes(actual) ? actual : '';
+        sel.toggleAttribute('data-vacio', !sel.value);
+      }
 
       /* Textos de los botones desde la configuración; límites por omisión. */
       for (const b of $$('[data-hoy]', form)) if (!b.textContent.trim()) b.textContent = M.hoy;
