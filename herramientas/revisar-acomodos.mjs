@@ -138,7 +138,12 @@ function revisa() {
   if (vw >= 1024) {
     for (const el of document.querySelectorAll('p, li, dd, td, .aviso-texto')) {
       if (!visible(el)) continue;
-      const texto = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      // Si el elemento se compone sólo de renglones propios (hijos en bloque, sin texto suelto), se mide el más largo: varios
+      // renglones cortos no son un párrafo apretado (los pasos del grupo: nombre, fecha y qué pasa; bloque 200)
+      const limpia = (n) => (n.textContent || '').replace(/\s+/g, ' ').trim();
+      const hijos = [...el.childNodes].filter((n) => limpia(n));
+      const enRenglones = hijos.length > 1 && hijos.every((n) => n.nodeType === 1 && getComputedStyle(n).display === 'block');
+      const texto = enRenglones ? hijos.map(limpia).sort((x, y) => y.length - x.length)[0] : limpia(el);
       if (texto.length < 90) continue;
       const b = el.getBoundingClientRect();
       if (b.width < 220 && !el.closest('.pasos, .barra-fija, nav, .visor, [role=dialog], .modal, .menu-pruebas, .tabla, table')) r.push(['columna-angosta', `${nombre(el)}: ${texto.length} letras en ${Math.round(b.width)} px de ancho`]);

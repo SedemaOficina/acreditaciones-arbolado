@@ -604,7 +604,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 /* En teléfono (auditoría 2026-10-18, D18): una tarjeta corta por persona, no 8 renglones de rótulo | valor. Arriba el
    nombre; abajo los días en un renglón (fecha chica sobre su ✓ o ✗) y, en el mismo flujo, «Días» y «Examen». Sin
    centrar: el centrado es de la columna en computadora. */
-.tabla-concentrado tr { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-2) var(--e-3); }
+.tabla-concentrado tr { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-2); }
 .tabla-concentrado td { display: grid; grid-template-columns: none; justify-items: start; gap: 0; padding: 0; border-bottom: 0; text-align: start; }
 .tabla-concentrado td::before { font-size: var(--t-xs); font-weight: var(--peso-normal); }
 .tabla-concentrado td:first-child { flex-basis: 100%; font-weight: var(--peso-fuerte); }
@@ -835,7 +835,13 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .cupo-medidor-lleno { display: block; height: 100%; max-width: 100%; border-radius: var(--r-pill); background: var(--pend); }
 .cupo-medidor[data-tono="ok"] .cupo-medidor-lleno { background: var(--ok); }
 .cupo-medidor[data-tono="error"] .cupo-medidor-lleno { background: var(--error); }
-.cupo-medidor-previo { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--r-pill) 0 0 var(--r-pill); background: var(--texto); opacity: .55; }
+.cupo-medidor-previo { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--r-pill) 0 0 var(--r-pill); border-inline-end: var(--b-2) solid var(--blanco); background: var(--gris); }
+/* En «Agregar personas», cada parte de la barra con su color, el mismo del cuadrito junto a su cifra: gris las que ya
+   están, dorado las que se agregan (antes, dos verdes que no se distinguían; Liber, 22/12/2026) */
+.cupo-medidor-partes:not([data-tono="error"]) .cupo-medidor-lleno { background: var(--dorado); }
+.cupo-medidor-cifras dt[data-parte]::before { content: ""; display: inline-block; inline-size: var(--e-3); block-size: var(--e-3); margin-inline-end: var(--e-2); border-radius: var(--b-2); vertical-align: -.05em; background: var(--gris); }
+.cupo-medidor-cifras dt[data-parte="agregan"]::before { background: var(--dorado); }
+.cupo-medidor[data-tono="error"] dt[data-parte="agregan"]::before { background: var(--error); }
 .cupo-medidor-minimo { position: absolute; inset-block: calc(var(--e-1) * -1); width: var(--b-2); background: var(--texto); transform: translateX(-50%); }
 .cupo-medidor-linea { margin: 0; font-size: var(--t-md); font-weight: var(--peso-medio); }
 .cupo-medidor[data-tono="pend"] .cupo-medidor-linea { color: var(--pend-txt); }
@@ -902,21 +908,34 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-semana[aria-pressed="true"] .gr-semana-marca { display: inline-block; }
 .gr-semana-plazo { font-size: var(--t-sm); color: var(--gris); }
 .gr-pie { display: grid; gap: var(--e-3); align-items: center; }
+.gr-pie:not(.tarjeta) { margin-block-start: var(--e-4); }
 .gr-pie > p { margin: 0; }
 .gr-pie .btn { grid-column: -2; justify-self: end; }
 /* En qué va el grupo: cinco pasos; el de ahora, en guinda y con «Ahora» en texto para el lector */
-.gr-pasos { display: grid; gap: var(--e-2); margin: var(--e-4) 0 var(--e-5); padding: 0; list-style: none; }
+.gr-pasos { display: grid; gap: var(--e-2); margin: var(--e-3) 0 var(--e-4); padding: 0; list-style: none; }
 .gr-pasos > li { padding: var(--e-1) 0 var(--e-1) var(--e-3); border-inline-start: var(--b-4) solid var(--linea); font-size: var(--t-sm); color: var(--gris); }
 .gr-paso-nombre { display: block; font-size: var(--t-md); font-weight: var(--peso-medio); color: var(--gris); }
+/* Quién hace el paso y qué pasa en él; la fecha guarda su renglón aunque no haya, para que los textos queden parejos */
+.gr-paso-fecha, .gr-paso-que { display: block; }
+.gr-paso-que { flex-basis: 100%; }
+.gr-pasos > li[data-estado="actual"] .gr-paso-que { color: var(--texto); }
 .gr-pasos > li[data-estado="hecho"] { border-color: var(--ok); }
 .gr-pasos > li[data-estado="hecho"] .gr-paso-nombre { color: var(--texto); }
 .gr-pasos > li[data-estado="actual"] { border-color: var(--guinda); }
 .gr-pasos > li[data-estado="actual"] .gr-paso-nombre { font-weight: var(--peso-fuerte); color: var(--guinda); }
 .gr-sigue { margin-block-end: var(--e-5); border-inline-start: var(--b-4) solid var(--guinda); }
 .gr-sigue-accion { margin-block: var(--e-3) 0; }
+/* Sin huecos de más: en 1366 × 768 «Asignar y confirmar el grupo» queda a la vista sin bajar */
+.gr-sigue { padding-block: var(--e-5); }
+.gr-sigue > .bajada { margin-block-end: var(--e-3); }
+.gr-sigue .acciones { margin-block-start: var(--e-2); }
 [data-cuerpo] > .cupo { margin-block-start: 0; }
-.gr-mas { margin-block-start: var(--e-5); }
-.gr-mas .acciones-grupo { margin-block-start: 0; }
+.gr-otras { margin-block: 0 var(--e-5); }
+/* En teléfono, de dos en dos cuando caben */
+.gr-otras { gap: var(--e-2); }
+.gr-otras .btn { flex: 1 1 auto; }
+.gr-otras[hidden] { display: none; }
+.gr-instructor { margin-block-start: var(--e-4); }
 /* En teléfono, lo que sigue sin tanto recorrido: cada paso en un renglón y los datos de dos en dos */
 @media (max-width: 759.98px) {
   .gr-pasos { gap: 0; }
@@ -925,11 +944,13 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   [data-cuerpo] > .datos-rejilla > .datos > .datos-par { grid-template-columns: minmax(0, 1fr); align-content: start; }
 }
 @media (min-width: 560px) {
+  .gr-otras .btn { flex: 0 1 auto; }
   .gr-fila .btn, .gr-pie .btn, .gr-sigue-accion .btn { width: auto; text-align: center; }
   .gr-semanas { grid-template-columns: repeat(auto-fit, minmax(calc(var(--e-11) * 2.4), 1fr)); }
 }
 @media (min-width: 760px) {
   .gr-pasos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .gr-paso-fecha { min-block-size: 1lh; }
   .gr-pasos > li { padding: var(--e-2) 0 0; border-inline-start: 0; border-block-start: var(--b-4) solid var(--linea); }
   .gr-pie { grid-template-columns: minmax(0, 1fr) auto; }
   .gr-tabla .gr-acreditacion > th { display: table-cell; border-radius: 0; }

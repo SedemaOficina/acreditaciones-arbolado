@@ -137,6 +137,12 @@
     form.hidden = false;
     $('#paso-semana').hidden = corto === 'personas';
     $('#paso-personas').hidden = corto === 'semana';
+    // Con una sola sección a la vista, su botón va al pie de ella, no en una caja aparte (Liber, 22/12/2026)
+    if (corto) {
+      const pie = $('.gr-pie');
+      pie.classList.remove('tarjeta');
+      $(corto === 'semana' ? '#paso-semana' : '#paso-personas').append($('#armar [data-estado-envio]'), pie);
+    }
 
     /* Lo que impide armar un grupo de este curso, dicho antes de mostrar el formulario (revelado progresivo): el combinado que
        tiene lugares, el grupo que ya tiene esa institución o que faltan personas */
@@ -594,10 +600,10 @@
       if (previo) previo.style.width = pct(ya);
       const raya = el('span', { class: 'cupo-medidor-minimo' });
       raya.style.left = pct(minimo);
-      return el('div', { class: 'cupo-medidor', 'data-tono': tono }, [
-        el('dl', { class: 'cupo-medidor-cifras' }, (conYa ? [['Ya en el grupo', ya], ['Se agregan', n - ya]] : [['Van', n]])
+      return el('div', { class: `cupo-medidor${conYa ? ' cupo-medidor-partes' : ''}`, 'data-tono': tono }, [
+        el('dl', { class: 'cupo-medidor-cifras' }, (conYa ? [['Ya en el grupo', ya, 'ya'], ['Se agregan', n - ya, 'agregan']] : [['Van', n]])
           .concat([[conYa ? 'Mínimo para confirmar' : 'Mínimo para armarlo', minimo], ['Límite del grupo', maximo]])
-          .map(([dt, dd]) => el('div', {}, [el('dt', { texto: dt }), el('dd', { texto: String(dd) })]))),
+          .map(([dt, dd, parte]) => el('div', {}, [el('dt', { texto: dt, ...(parte ? { 'data-parte': parte } : {}) }), el('dd', { texto: String(dd) })]))),
         el('div', { class: 'cupo-medidor-barra', 'aria-hidden': 'true' }, [lleno, previo, raya]),
         el('p', { class: 'cupo-medidor-linea', texto: lineaTxt })
       ]);
