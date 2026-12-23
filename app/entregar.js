@@ -1,6 +1,6 @@
 /* entregar.js · «Entregar la credencial» (personal; P203, 13/12/2026). ?folio=APD-S-… (la solicitud aprobada)
    El día del examen, a quien aprobó (decisión 2026-10-17), en el Vivero (decisión 2026-10-18). Cada parte aparece cuando
-   se cumple la anterior (revelado progresivo):
+   se cumple la anterior y se ve una a la vez, con los pasos en la columna de la persona (22/12/2026):
      1. comprobar la identidad con la identificación oficial y emitir la acreditación (apd.acreditacion_alta);
      2. tomar la fotografía de la credencial (requisito foto_credencial, momento «entrega»);
      3. imprimir la credencial (con esa fotografía) y el comprobante de recepción; cargar el comprobante firmado
@@ -67,10 +67,10 @@
   }
 
   APD.cargar().then((datos) => {
-    P.pintaSesion($('[data-sesion-personal]'), 'acreditaciones', perfil);
-    $('[data-volver]').href = `acreditaciones.html${perfil !== 'revision_cotejo' ? `?perfil=${perfil}` : ''}`;
+    P.pintaSesion($('[data-sesion-personal]'), 'credenciales', perfil);
+    $('[data-volver]').href = P.conPerfil('credenciales.html', perfil);
     const s = solicitudDe(datos);
-    if (!s) { $('[data-bajada]').textContent = APD.pareceClave(folio) ? `No se encontró la solicitud ${folio}. Vuelva a «Acreditaciones».` : 'El enlace no trae un folio de solicitud válido. Vuelva a «Acreditaciones».'; return; }
+    if (!s) { $('[data-bajada]').textContent = APD.pareceClave(folio) ? `No se encontró la solicitud ${folio}. Vuelva a «Credenciales por entregar».` : 'El enlace no trae un folio de solicitud válido. Vuelva a «Credenciales por entregar».'; return; }
     const p = datos.solicitante.find((x) => x.id === s.solicitante_id) || {};
     const a = acreditacionDe(datos, s);
     const ins = datos.inscripcion.filter((i) => i.solicitud_id === s.id).map((i) => i.id);
@@ -80,47 +80,43 @@
     const nombre = APD.nombreCompleto(p);
     avisoHecho(p, a);
     document.title = `Entregar la credencial · ${nombre} · Personal · Acreditaciones de arbolado urbano`;
-    $('[data-bajada]').replaceChildren(APD.lineaDatos([nombre, `Solicitud ${s.folio}`]));
-
-    // La persona con la fotografía de su cuenta, para comprobar que es ella
-    const iniciales = `${(p.nombre || ' ')[0]}${(p.primer_apellido || ' ')[0]}`.trim();
-    const foto = el('div', { class: 'perfil-foto perfil-foto-chica' }, [el('span', { class: 'perfil-iniciales', 'aria-hidden': 'true', texto: iniciales })]);
-    if (A) A.foto(p.curp).then((r) => { if (r && r.blob) foto.replaceChildren(el('img', { class: 'perfil-imagen', src: URL.createObjectURL(r.blob), alt: `Fotografía de la cuenta de ${nombre}` })); });
-    $('[data-persona]').replaceChildren(el('div', { class: 'persona-con-foto' }, [foto, el('div', {}, [APD.datosLista([
-      ['Nombre', nombre],
-      ['CURP', p.curp || ''],
-      ['Acreditación', `${APD.TIPOS[s.tipo_acreditacion]} · ${(APD.MODALIDADES[s.modalidad] || '').toLocaleLowerCase('es-MX')}`],
-      ['Grupo', g ? APD.grupoTitulo(g, datos) : ''],
-      ['Calificación', examen ? `${examen.calificacion} (examen del ${fechaCorta(examen.presentado_en)})` : ''],
-      ['Número de acreditación', a ? a.numero : ''],
-      ['Vigente hasta el', a ? fechaCorta(a.vence_en) : '']
-    ])])]));
+    /* La persona, su acreditación y los pasos en la columna (decisión de Liber del 22/12/2026, el diseño de «Cotejo documental») */
+    const PASOS = ['Identidad', 'Fotografía', 'Comprobante y entrega'];
+    const columna = (pasos, actual, alIr) => P.columnaDeTrabajo(datos, { p, caso: `${APD.TIPOS[s.tipo_acreditacion]} · ${(APD.MODALIDADES[s.modalidad] || '').toLocaleLowerCase('es-MX')}`,
+      linea: a ? [el('span', { class: 'mono', texto: a.numero }), `vigente hasta el ${fechaCorta(a.vence_en)}`] : [el('span', { class: 'mono', texto: s.folio })],
+      detalle: ['Grupo y calificación', [['Solicitud', s.folio], ['Grupo', g ? APD.grupoTitulo(g, datos) : ''], ['Calificación', examen ? `${examen.calificacion} (examen del ${fechaCorta(examen.presentado_en)})` : '']]],
+      pasos, actual, alIr });
+    // Un paso a la vista; el mensaje inicial ya no
+    const muestra = (n) => { $('[data-mensaje]').hidden = true; for (const x of document.querySelectorAll('[data-parte]')) x.hidden = x.dataset.parte !== n; return parte(n); };
+    const di = (texto) => { $('[data-bajada]').textContent = texto; };
 
     const soloConsulta = P.soloConsultaReposicion(perfil);
     const pinta = (texto, tono) => $('[data-situacion]').replaceChildren(estado(texto, tono));
 
     /* Ya entregada: lo que quedó, con sus documentos */
     if (a && a.entregada_en) {
-      pinta('Credencial entregada', 'ok');
-      parte('entregada').hidden = false;
+      columna(PASOS, PASOS.length);
+      muestra('entregada');
       $('[data-entregada]').replaceChildren(APD.datosLista([['Entregada el', fechaCorta(a.entregada_en)], ['Número de acreditación', a.numero], ['Vigente hasta el', fechaCorta(a.vence_en)]]));
       $('[data-entregada-acciones]').replaceChildren(
+        el('a', { class: 'btn btn-secundario', href: P.conPerfil('credenciales.html', perfil), texto: 'Volver a «Credenciales por entregar»' }),
         el('a', { class: 'btn btn-secundario', href: `documento.html?numero=${encodeURIComponent(a.numero)}&perfil=${perfil}`, texto: 'Documentos de la acreditación' }),
         el('a', { class: 'btn btn-secundario', href: `acreditacion.html?numero=${encodeURIComponent(a.numero)}${conPerfil}`, texto: 'Ver la acreditación' }));
       return;
     }
-    if (a && a.cancelada_en) { pinta('Cancelada', 'terminado'); $('[data-bajada]').append(el('p', { class: 'texto-gris', texto: 'La acreditación se canceló antes de entregarse: ya no se entrega.' })); return; }
+    if (a && a.cancelada_en) { columna([]); pinta('Cancelada', 'terminado'); di('La acreditación se canceló antes de entregarse: ya no se entrega.'); return; }
     if (!a && s.estado !== 'aprobada') {
+      columna([]);
       $('[data-situacion]').replaceChildren(APD.estadoSolicitud(s, true));
-      $('[data-persona]').append(el('p', { class: 'texto-gris', texto: 'Esta solicitud no tiene una acreditación por entregar: se entrega a quien aprobó el examen.' }));
+      di('Esta solicitud no tiene una acreditación por entregar: se entrega a quien aprobó el examen.');
       return;
     }
-    pinta(a ? 'Emitida · por entregar' : 'Aprobada · por emitir', 'marcha');
-    if (soloConsulta) { $('[data-persona]').append(el('p', { class: 'texto-gris', texto: 'La entrega la registra el personal del Vivero; aquí sólo se consulta.' })); return; }
+    if (soloConsulta) { columna([]); pinta(a ? 'Emitida · por entregar' : 'Aprobada · por emitir', 'marcha'); di('La entrega la registra el personal del Vivero; aquí sólo se consulta.'); return; }
 
     /* 1 · Comprobar la identidad y emitir */
     if (!a) {
-      parte('emitir').hidden = false;
+      columna(PASOS, 0);
+      muestra('emitir');
       const form = $('#emitir');
       FormKit.iniciar(form, {
         enviar() {
@@ -140,15 +136,20 @@
     /* 2 y 3 · Fotografía, impresión y comprobante firmado */
     cargasDe(a).then((docs) => {
       const tomada = ultima(docs, 'foto_credencial');
-      parte('foto').hidden = false;
       const formF = $('#foto');
+      /* Con la fotografía guardada toca el comprobante; se puede regresar a tomar otra desde los pasos o con «Tomar otra» */
+      const alPaso = (n, titulo) => () => { muestra(n); $(titulo).focus(); };
+      const pasos = columna(PASOS, tomada ? 2 : 1, tomada ? { 1: alPaso('foto', '#t-foto'), 2: alPaso('comprobante', '#t-comprobante') } : {});
+      muestra(tomada ? 'comprobante' : 'foto');
       if (tomada) {
-        $('#t-foto').textContent = '2. Fotografía de la credencial';
-        formF.before(el('div', { class: 'persona-con-foto' }, [
+        const otra = el('button', { type: 'button', class: 'btn-enlace', texto: 'Tomar otra' });
+        otra.addEventListener('click', () => { pasos.ir(1); alPaso('foto', '#t-foto')(); });
+        $('[data-foto-guardada]').replaceChildren(el('div', { class: 'foto-guardada' }, [
           el('div', { class: 'perfil-foto perfil-foto-chica' }, [el('img', { class: 'perfil-imagen', src: URL.createObjectURL(tomada.blob), alt: `Fotografía de la credencial de ${nombre}` })]),
-          el('p', { class: 'texto-gris', texto: `Guardada el ${fechaCorta(A.alCorte(datos, tomada.cargado_en), { hora: true })}. Si no salió bien, tome otra: sustituye a ésta.` })]));
+          el('div', {}, [el('p', { class: 'texto-gris', texto: `Fotografía guardada el ${fechaCorta(A.alCorte(datos, tomada.cargado_en), { hora: true })}.` }), otra])]));
+        $('#t-foto').textContent = 'Tome otra fotografía';
+        formF.before(el('p', { class: 'bajada', texto: 'Sustituye a la que ya guardó.' }));
         $('[data-accion="enviar"]', formF).textContent = 'Guardar otra fotografía';
-        $('[data-accion="enviar"]', formF).classList.replace('btn-primario', 'btn-secundario');
       }
       FormKit.iniciar(formF, {
         enviar(payload) {
@@ -166,7 +167,6 @@
       if (!tomada) return;
 
       // Con la fotografía: imprimir y registrar la entrega
-      parte('comprobante').hidden = false;
       const doc = (clave) => `documento.html?doc=${clave}&numero=${encodeURIComponent(a.numero)}&perfil=${perfil}`;
       $('[data-imprimir]').replaceChildren(
         document.createTextNode('Imprima la '), el('a', { href: doc('credencial'), texto: 'credencial' }),

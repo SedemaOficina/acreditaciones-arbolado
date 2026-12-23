@@ -162,6 +162,8 @@
     ['Persona solicitante', [['cuenta.html', 'Crear cuenta'], ['entrar.html', 'Entrar'], ['tramites.html', 'Mis trámites'], ['datos.html', 'Mi perfil'], ['solicitud.html', 'Solicitud']]],
     // Nombres de los perfiles (decisión de Liber del 15/12/2026)
     ['Atención de trámites', [['revision.html', 'Pendientes de revisión documental'], ['citas.html', 'Cotejo documental'], ['grupos.html', 'Grupos (armar un grupo)'], ['grupos-terminados.html', 'Grupos terminados'],
+      // Tres entradas (decisión de Liber del 22/12/2026)
+      ['credenciales.html', 'Credenciales por entregar'], ['reposiciones.html', 'Reposiciones por atender'], ['acreditaciones.html', 'Consulta de acreditaciones'],
       // Consulta general del trámite de una persona (sin registro asistido, decisión del 26/10/2026)
       ['ventanilla.html', 'Consulta de trámites']]],
     ['Instructor(a)', [['asistencia.html', 'Asistencia'], ['aplicar.html', 'Aplicación de examen']]],
@@ -169,22 +171,22 @@
     ['Coordinador(a) de capacitación', [['grupos.html?perfil=capacitacion', 'Grupos (asignar instructor y confirmar)'], ['material-personal.html', 'Material de estudio (personal)']]],
     // Perfil «Facturación» (bloque 3 de facturación, 13/12/2026): carga la factura después de la cita
     ['Facturación', [['facturacion.html', 'Por facturar']]],
-    // Perfil «Directivo» (P201, decisión de Liber del 26/10/2026): su inicio es «Acreditaciones», con «Cancelar acreditación»
-    ['Directivo', [['acreditaciones.html?perfil=directivo', 'Acreditaciones (cancelar)'], ['ventanilla.html?perfil=directivo', 'Consulta de trámites (directivo)'],
+    // Perfil «Directivo» (P201, decisión de Liber del 26/10/2026): su inicio es «Consulta de acreditaciones», con «Cancelar acreditación»
+    ['Directivo', [['acreditaciones.html?perfil=directivo', 'Consulta de acreditaciones (cancelar)'], ['ventanilla.html?perfil=directivo', 'Consulta de trámites (directivo)'],
       ['grupos.html?perfil=directivo', 'Grupos (consulta del directivo)']]],
     // Configuración (bloque 3, 13/12/2026): la administración del sistema; capacitación, sólo horarios y lugares
     ['Administración del sistema', [['configuracion.html', 'Configuración'], ['configuracion.html?perfil=capacitacion', 'Configuración (capacitación)']]],
     ['Salón de cómputo', [['examen.html', 'Examen en línea']]]
   ];
-  const NOMBRES = Object.assign({ 'perfil-personal.html': 'Mi perfil', 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo documental', 'corregir.html': 'Cargar el documento correcto', 'grupo.html': 'Un grupo', 'acreditaciones.html': 'Acreditaciones', 'acreditacion.html': 'Una acreditación', 'factura.html': 'Cargar una factura', 'entregar.html': 'Entregar la credencial' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
-  const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'grupos-terminados.html', 'grupo.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html', 'factura.html'];
+  const NOMBRES = Object.assign({ 'perfil-personal.html': 'Mi perfil', 'revisar.html': 'Revisar una solicitud', 'cotejo.html': 'Atender una cita de cotejo documental', 'corregir.html': 'Cargar el documento correcto', 'grupo.html': 'Un grupo', 'acreditacion.html': 'Una acreditación', 'factura.html': 'Cargar una factura', 'entregar.html': 'Entregar la credencial', 'atender-reposicion.html': 'Atender una reposición' }, Object.fromEntries(PANTALLAS.flatMap(([, l]) => l)));
+  const DEL_PERSONAL = ['revision.html', 'revisar.html', 'citas.html', 'cotejo.html', 'grupos.html', 'grupos-terminados.html', 'grupo.html', 'asistencia.html', 'aplicar.html', 'material-personal.html', 'capacitacion.html', 'ventanilla.html', 'configuracion.html', 'facturacion.html', 'factura.html', 'credenciales.html', 'reposiciones.html', 'atender-reposicion.html', 'acreditaciones.html', 'acreditacion.html', 'entregar.html'];
   const LLENA = ['cuenta.html', 'solicitud.html', 'verificar.html'];           // «Llenar con datos ficticios»
   const ENVIO = ['cuenta.html', 'datos.html', 'entrar.html', 'solicitud.html']; // aceptan ?simular= (config-*.js)
   /* Mapa del trámite («Quién hace qué, fase por fase»): siempre a la mano para ubicarse (decisión 2026-10-17) */
   const MAPA = 'https://claude.ai/artifact/UzM6bcm2uZz6rKMwLTKrzc';
   const FASES = ['Cuenta y solicitud', 'Revisión en línea', 'Cotejo documental y pago', 'Bandeja y grupos', 'Curso y examen', 'Emisión y entrega', 'Vigencia y renovación'];
   const FASE_PANTALLA = { 'index.html': 1, 'cuenta.html': 1, 'ventanilla.html': 1, 'entrar.html': 1, 'datos.html': 1, 'solicitud.html': 1, 'revision.html': 2, 'revisar.html': 2, 'citas.html': 3, 'cotejo.html': 3, 'corregir.html': 3, 'facturacion.html': 3, 'factura.html': 3, 'grupos.html': 4, 'grupos-terminados.html': 4, 'grupo.html': 4, 'capacitacion.html': 4, 'asistencia.html': 5, 'aplicar.html': 5, 'examen.html': 5, 'material.html': 5, 'material-personal.html': 5, 'verificar.html': 7,
-    'acreditaciones.html': 7, 'acreditacion.html': 7, 'reposicion.html': 7, 'entregar.html': 6 };
+    'acreditaciones.html': 7, 'acreditacion.html': 7, 'reposicion.html': 7, 'entregar.html': 6, 'credenciales.html': 6, 'reposiciones.html': 7, 'atender-reposicion.html': 7 };
   const FASE_ESTADO = { borrador: 1, enviada: 2, con_observaciones: 2, rechazada: 2, cancelada: 1, concluida_sin_atender: 2, validada_en_linea: 3,
     lista_para_curso: 4, inscrita: 4, aprobada: 5, no_acreditada: 5, sin_derecho_examen: 5, acreditada: 6 };
 
