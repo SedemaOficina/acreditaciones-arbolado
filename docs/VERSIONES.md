@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.153 | 22/12/26, 6:24 p.m. | Une #123: «Mis trámites» en el orden en que se usa (bloque 202) |
 | 0.152 | 22/12/26, 6:06 p.m. | Une #124: «Acreditaciones» en tres entradas del menú (bloque 203) |
 | 0.151 | 22/12/26, 5:12 p.m. | Merge pull request #122 from SedemaOficina/datos-bancarios-ventanilla |
 | 0.150 | 22/12/26, 1:53 p.m. | Une #120: «Grupos terminados» en su propia página (bloque 199) |
