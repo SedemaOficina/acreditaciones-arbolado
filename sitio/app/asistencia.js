@@ -4,7 +4,7 @@
    La etiqueta sólo aparece cuando hay riesgo («Ya no puede faltar», «Sin derecho a examen»); abajo, una línea con lo
    marcado y «Guardar». Corregir otro día es la excepción: va en «Corregir otro día». La vista de todos los días está en la
    ficha del grupo (P.pintaConcentrado).
-   Sin folio, el grupo en curso del instructor (si tiene varios, los lista). Los días que ya pasaron se capturan y se
+   Sin folio, lleva a «Mis grupos», donde se elige el grupo (decisión de Liber del 22/12/2026). Los días que ya pasaron se capturan y se
    pueden corregir mientras el curso siga; los que no han ocurrido no se capturan (como la base, apd.asistencia_captura).
    El último día es el del examen: su asistencia se registra al pasar lista en el salón de cómputo («Aplicación de examen»),
    no aquí (P94). Al guardar un día, el aviso trae lo que sigue como un paso a paso: «Seguir con el día N» o, antes del
@@ -22,37 +22,23 @@
   /* Fechas (decisión 16 b, 20/10/2026): el día del curso en el título y en los avisos, con fecha larga («martes 13 de
      octubre de 2026»); en las listas y los enlaces de días, dd/mm/aaaa. Sin «13/10» sin año (C5-01). */
 
+  // Sin grupo, se elige en «Mis grupos» (decisión de Liber del 22/12/2026)
+  if (!params.get('folio')) { location.replace('mis-grupos.html'); return; }
+
   APD.cargar().then((datos) => {
-    P.pintaSesion($('[data-sesion-personal]'), 'asistencia', 'instructor');
+    P.pintaSesion($('[data-sesion-personal]'), 'mis-grupos', 'instructor');
     const hoy = APD.hoy(datos);
-    const enCurso = datos.grupo.filter((g) => g.estado === 'en_curso');
     const pedido = params.get('folio');
-    // El personal de grupos llega con ?folio; el instructor, a «Mis grupos de hoy» (propuesta D, 2026-10-18): con un solo
-    // grupo con clase o examen hoy entra directo; con varios, los elige por su nombre calculado
-    const misDeHoy = P.gruposDeHoy(datos, P.INSTRUCTORA.usuario);
-    // Si el único grupo de hoy tiene hoy su examen, no se entra directo a corregir un día anterior: se muestra «Mis grupos
-    // de hoy», con «Pasar lista y aplicar» (auditoría «intentar romperlo», F3 M9)
-    const unico = misDeHoy.length === 1 && !(P.diaDelCurso(datos, misDeHoy[0]) || {}).examen ? misDeHoy[0] : null;
     // El instructor sólo abre y opera sus propios grupos, también con ?folio= (decisión 12 de la auditoría del 2026-10-19,
     // Liber; E1-01). En el SIA, la API lo vuelve a comparar con la cuenta de la sesión.
-    const gPedido = pedido ? enCurso.find((g) => g.folio === pedido) : null;
-    const ajeno = Boolean(gPedido) && gPedido.instructor !== P.INSTRUCTORA.usuario;
-    const g0 = pedido ? (ajeno ? null : gPedido) : unico;
+    const enCurso = datos.grupo.find((g) => g.estado === 'en_curso' && g.folio === pedido) || null;
+    const g0 = enCurso && enCurso.instructor === P.INSTRUCTORA.usuario ? enCurso : null;
     if (!g0) {
       $('[data-sin-grupo]').hidden = false;
-      if (ajeno) {
-        $('#t-mis-grupos').textContent = 'Asistencia';
-        $('[data-sin-grupo-texto]').textContent = `Este grupo lo da otra persona: sólo puede pasar asistencia en sus grupos. Hoy, ${fechaLarga(hoy)}, ${misDeHoy.length ? `tiene ${plural(misDeHoy.length, 'grupo', 'grupos')}:` : 'no tiene grupos con clase ni examen.'}`;
-        P.pintaMisGrupos($('[data-mis-grupos]'), datos, P.INSTRUCTORA.usuario);
-        return;
-      }
-      if (pedido) {
-        $('#t-mis-grupos').textContent = 'Asistencia';
-        $('[data-sin-grupo-texto]').textContent = !APD.pareceClave(pedido) ? 'El enlace no trae un folio de grupo válido. Elija el grupo en «Mis grupos».' : !datos.grupo.some((g) => g.folio === pedido) ? `No hay un grupo con el folio ${pedido}. Elija el grupo en «Mis grupos».` : `El grupo ${pedido} no está en curso: la asistencia se captura sólo mientras el curso está en marcha.`;
-        return;
-      }
-      $('[data-sin-grupo-texto]').textContent = misDeHoy.length ? `Hoy, ${fechaLarga(hoy)}, tiene ${plural(misDeHoy.length, 'grupo', 'grupos')}. Elija el grupo:` : `Hoy, ${fechaLarga(hoy)}, no tiene grupos con clase ni examen.`;
-      P.pintaMisGrupos($('[data-mis-grupos]'), datos, P.INSTRUCTORA.usuario);
+      $('[data-sin-grupo-texto]').textContent = enCurso ? 'Este grupo lo da otra persona: sólo puede pasar asistencia en sus grupos.'
+        : !APD.pareceClave(pedido) ? 'El enlace no trae un folio de grupo válido.'
+          : !datos.grupo.some((g) => g.folio === pedido) ? `No hay un grupo con el folio ${pedido}.`
+            : `El grupo ${pedido} no está en curso: la asistencia se captura sólo mientras el curso está en marcha.`;
       return;
     }
     const x = P.grupo(datos, g0);
@@ -63,10 +49,11 @@
     const ultimoDia = c.dias_duracion;
     // El grupo por su nombre calculado y su folio en chico (propuesta D, 2026-10-18)
     // Con la duración, de lunes a viernes (ajustes del equipo, 25/10/2026: duración y quinto día)
+    // Sin el rango de fechas: el nombre del grupo ya lleva sus días (P190; decisión de Liber del 22/12/2026)
     // (un dato aparte: cada dato de la línea pasa entero al renglón siguiente, P134)
     $('[data-bajada]').replaceChildren(APD.grupoTitulo(g, datos), APD.lineaDatos([x.nombre,
       c.dias_duracion > 1 ? `${c.dias_duracion} días, de lunes a viernes` : null,
-      `del ${fechaCorta(g.fecha_inicio)} al ${fechaCorta(x.ultimo)}`, plural(x.n, 'persona', 'personas')].filter(Boolean), 'grupo-bajada-datos'));
+      plural(x.n, 'persona', 'personas')].filter(Boolean), 'grupo-bajada-datos'));
     $('[data-regla]').textContent = permitidas > 0
       ? `Para el examen se necesitan ${c.dias_minimos_asistencia} de ${c.dias_duracion} días: cada persona puede faltar ${permitidas === 1 ? '1' : permitidas}.`
       : `Para el examen se necesita asistir ${c.dias_duracion === 1 ? 'al día del curso' : `los ${c.dias_duracion} días`}.`;

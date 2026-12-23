@@ -2473,32 +2473,43 @@ async function caminosProgramar(navegador, ancho, alto, sufijo) {
   await llega;
   await pg.waitForSelector('[data-hecho] .aviso');
 
-  // «Mis grupos de hoy» del instructor: Asistencia y Aplicación de examen sin ?folio=. Desde la sesión del 23/10 (P150 y
-  // P151) los cursos de cinco días van de lunes a viernes: al corte (miércoles 14/10) el instructor tiene un solo grupo
-  // con clase, en su día 3 (APD-G-2026-003), y las dos pantallas entran directo a él; el viernes 9/10 tuvo el quinto día
-  // de APD-G-2026-006 (se ve con la fecha de corte en ese día): «Mis grupos de hoy» con su tarjeta
-  for (const [pagina, nombre, sel] of [['asistencia.html', 'Asistencia', '[data-bajada] .grupo-nombre'], ['aplicar.html', 'Aplicación de examen', '[data-grupo] .grupo-nombre']]) {
+  // «Mis grupos» (22/12/2026), entrada única del instructor: Asistencia y Aplicación de examen sin ?folio= llevan ahí
+  const seccion = (clave) => pg.$$eval(`[data-seccion-grupos="${clave}"]:not([hidden]) .mi-grupo`, (l) => l.map((x) => ({ folio: x.dataset.grupo, nombre: x.querySelector('.grupo-nombre').textContent.trim(),
+    boton: x.querySelector('a.btn').textContent.trim(), va: x.querySelector('a.btn').getAttribute('href'), texto: x.textContent.replace(/\s+/g, ' ') })));
+  const conDia = async (cambio) => { await pg.unroute('**/datos/ficticios.json*').catch(() => {}); const j = JSON.parse(JSON.stringify(datos)); cambio(j); await pg.route('**/datos/ficticios.json*', (r) => r.fulfill({ body: JSON.stringify(j), contentType: 'application/json' })); };
+  for (const pagina of ['asistencia.html', 'aplicar.html']) {
     await pg.goto(BASE + pagina);
-    await pg.waitForSelector(sel);
-    comprueba((await texto(sel)) === 'Poda nueva · del 7 al 11 de diciembre · Iztapalapa', t(`${nombre} sin folio: con un solo grupo hoy entra directo a él, por su nombre calculado`));
-    await sinDesborde(pg, t(`${nombre} sin folio`));
+    await pg.waitForURL(/mis-grupos\.html/);
+    await pg.waitForSelector('.mi-grupo');
+    comprueba(true, t(`${pagina} sin folio lleva a «Mis grupos»`));
   }
   {
-    const viernes = JSON.parse(JSON.stringify(datos));
-    enSuViernes(viernes);
-    await pg.route('**/datos/ficticios.json*', (r) => r.fulfill({ body: JSON.stringify(viernes), contentType: 'application/json' }));
-    await pg.goto(BASE + 'asistencia.html');
-    await pg.waitForSelector('.hoy-grupo');
-    const tarjetas = await pg.$$eval('.hoy-grupo', (l) => l.map((x) => ({ nombre: x.querySelector('.grupo-nombre').textContent, accion: x.querySelector('a.btn').getAttribute('href'), texto: x.textContent })));
-    comprueba(/Mis grupos de hoy/.test(await texto('#t-mis-grupos, #t-sin-grupo')) && tarjetas.length === 1 && tarjetas[0].nombre === 'Poda nueva · del 30 de noviembre al 4 de diciembre' && /aplicar\.html\?folio=APD-G-2026-006/.test(tarjetas[0].accion)
-      && /Repaso de conocimientos y examen final hoy/.test(tarjetas[0].texto) && /Pasar lista y aplicar/.test(tarjetas[0].texto),
-    t('el quinto día del curso, «Mis grupos de hoy» dice «Repaso de conocimientos y examen final hoy» y lleva a «Pasar lista y aplicar»'));
-    comprueba(/Próximos/.test(await texto('main')) && /del 21 al 25 de diciembre/.test(await texto('.hoy-proximos')), t('«Mis grupos de hoy»: «Próximos» con los grupos que vienen'));
-    await captura(pg, `mis-grupos-asistencia-${sufijo}`);
-    await pg.click('.hoy-grupo a:has-text("Pasar lista y aplicar")');
-    await pg.waitForURL(/aplicar\.html\?folio=APD-G-2026-006/);
+    // Hoy, 9/12 (miércoles): su grupo va en el día 3 y lleva a «Asistencia»; los que vienen y los terminados, en su sección
+    const hoy = await seccion('hoy');
+    comprueba(hoy.length === 1 && hoy[0].folio === 'APD-G-2026-003' && hoy[0].nombre === 'Poda nueva · del 7 al 11 de diciembre · Iztapalapa' && hoy[0].boton === 'Pasar asistencia' && /^asistencia\.html\?folio=APD-G-2026-003/.test(hoy[0].va) && /Día 3 de 5/.test(hoy[0].texto),
+      t(`«Mis grupos», hoy: su grupo en el día 3 lleva a pasar asistencia (${JSON.stringify(hoy)})`));
+    const proximos = await seccion('proximos');
+    comprueba(proximos.length === 1 && proximos[0].folio === 'APD-G-2026-005' && /del 21 al 25 de diciembre/.test(proximos[0].nombre), t('«Próximos»: el grupo que Capacitación le acaba de confirmar'));
+    const terminados = await seccion('terminados');
+    comprueba(terminados.length >= 1 && terminados.every((x) => x.boton === 'Ver resultados') && /aprobaron/.test(terminados[0].texto), t(`«Terminados»: con sus resultados (${terminados.length})`));
+    await sinDesborde(pg, t('mis grupos'));
+    await captura(pg, `mis-grupos-${sufijo}`);
+    // El viernes, día del examen
+    await conDia((j) => { j.fecha_corte = '2026-12-11'; });
+    await pg.goto(BASE + 'mis-grupos.html');
+    await pg.waitForSelector('.mi-grupo');
+    const viernes = (await seccion('hoy')).find((x) => x.folio === 'APD-G-2026-003');
+    comprueba(viernes && viernes.boton === 'Pasar lista y aplicar' && /examen hoy/.test(viernes.texto) && viernes.va === 'aplicar.html?folio=APD-G-2026-003', t(`el día del examen, «Pasar lista y aplicar» (${JSON.stringify(viernes)})`));
+    await Promise.all([pg.waitForURL(/aplicar\.html\?folio=APD-G-2026-003/), pg.click('[data-grupo="APD-G-2026-003"] a.btn')]);
     await pg.waitForSelector('[data-grupo] .grupo-nombre');
-    comprueba(/Poda nueva · del 30 de noviembre al 4 de diciembre/.test(await texto('[data-grupo] .grupo-nombre')), t('«Aplicación de examen» abre el grupo de la tarjeta, con su nombre calculado'));
+    comprueba(/Poda nueva · del 7 al 11 de diciembre/.test(await texto('[data-grupo] .grupo-nombre')), t('«Aplicación de examen» abre ese grupo, con su nombre calculado'));
+    // El lunes siguiente, con resultados sin capturar: sigue a la vista (antes desaparecía de sus pantallas)
+    await conDia((j) => { j.fecha_corte = '2026-12-14'; });
+    await pg.goto(BASE + 'mis-grupos.html');
+    await pg.waitForSelector('.mi-grupo');
+    const falta = await seccion('pendientes');
+    comprueba(falta.some((x) => x.folio === 'APD-G-2026-003' && x.boton === 'Completar'), t(`pasado el examen, el grupo con algo por capturar queda en «Le falta algo» (${JSON.stringify(falta)})`));
+    await sinDesborde(pg, t('mis grupos con pendientes'));
     await pg.unroute('**/datos/ficticios.json*');
   }
   await pg.goto(BASE + 'asistencia.html?folio=APD-G-2026-003');
@@ -3100,14 +3111,14 @@ async function romper(navegador) {
   comprueba(/ya presentaron el examen/.test(await pg.textContent('[data-cuenta]')) && !/0 con derecho/.test(await pg.textContent('[data-cuenta]')), t('F3 B8: «las 5 ya presentaron el examen», no «0 con derecho»'));
   sinErrores(errores, 'F3 asistencia');
   await c.close();
-  // M9 · el único grupo de hoy tiene examen: «Mis grupos de hoy» con «Pasar lista y aplicar»
+  // M9 · el único grupo de hoy tiene examen: «Mis grupos» con «Pasar lista y aplicar»
   ({ c, pg, errores } = await contexto());
   // Desde la sesión del 23/10 (P151) el quinto día de APD-G-2026-006 fue el viernes 9/10: la fecha de corte va en ese día
   await conRuta(pg, (j) => { enSuViernes(j); j.grupo.find((x) => x.folio === 'APD-G-2026-003').instructor = 'instructor2.ficticio'; });
-  await pg.goto(BASE + 'asistencia.html');
-  await pg.waitForSelector('[data-sin-grupo]:not([hidden]), [data-con-grupo]:not([hidden])');
-  comprueba(await pg.isVisible('[data-sin-grupo]') && await pg.locator('[data-mis-grupos] a[href="aplicar.html?folio=APD-G-2026-006"]').count() === 1,
-    t('F3 M9: con un solo grupo y su examen hoy, «Asistencia» muestra «Pasar lista y aplicar»'));
+  await pg.goto(BASE + 'mis-grupos.html');
+  await pg.waitForSelector('.mi-grupo');
+  comprueba(await pg.locator('[data-seccion-grupos="hoy"] .mi-grupo a[href="aplicar.html?folio=APD-G-2026-006"]', { hasText: 'Pasar lista y aplicar' }).count() === 1 && await pg.locator('[data-grupo="APD-G-2026-003"]').count() === 0,
+    t('F3 M9: con un solo grupo y su examen hoy, «Mis grupos» ofrece «Pasar lista y aplicar»; el de otra persona no aparece'));
   // E1-01 (decisión 12 de la auditoría del 2026-10-19): el instructor no abre ni opera, con ?folio=, el grupo de otra persona
   for (const pagina of ['asistencia', 'aplicar']) {
     await pg.goto(BASE + `${pagina}.html?folio=APD-G-2026-003`);
@@ -3123,8 +3134,8 @@ async function romper(navegador) {
   const presente = pg.locator('[data-accion="presente"]', { hasText: /^Presente$/ }).first();
   const insB5 = await presente.getAttribute('data-ins');
   await presente.click();
-  await pg.waitForSelector(`tr[data-ins="${insB5}"] .examen-codigo`);
-  const codigoB5 = (await pg.textContent(`tr[data-ins="${insB5}"] .examen-codigo`)).trim();
+  await pg.waitForSelector(`li[data-ins="${insB5}"] .examen-codigo`);
+  const codigoB5 = (await pg.textContent(`li[data-ins="${insB5}"] .examen-codigo`)).trim();
   await c.route('**/datos/examen-ficticio.js*', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'global.APD_EXAMEN_BANCO = {' }));
   const exB5 = await c.newPage();
   await exB5.goto(BASE + 'examen.html');
@@ -3826,8 +3837,8 @@ async function romperTres(navegador) {
     const boton = ap.locator('[data-accion="presente"]', { hasText: /^Presente$/ }).first();
     const ins = await boton.getAttribute('data-ins');
     await boton.click();
-    await ap.waitForSelector(`tr[data-ins="${ins}"] .examen-codigo`);
-    const codigo = (await ap.textContent(`tr[data-ins="${ins}"] .examen-codigo`)).trim();
+    await ap.waitForSelector(`li[data-ins="${ins}"] .examen-codigo`);
+    const codigo = (await ap.textContent(`li[data-ins="${ins}"] .examen-codigo`)).trim();
     const ex = await pagina('examen.html');
     await ex.fill('#codigo', codigo);
     await ex.click('#entrar [data-accion="enviar"]');
@@ -4240,7 +4251,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     ['revision.html'], [`revisar.html?folio=${porClasificar.folio}`], [`revisar.html?folio=${porClasificar.folio}`, 'con errores'], [`revisar.html?folio=${noCumple.folio}`, 'rechazo'], [`revisar.html?folio=${porClasificar.folio}`, 'visor'],
     // «Grupos» (22/12/2026): tablero, «Armar grupo» (con el error de personas y el calendario abierto), por qué no se puede y las pantallas cortas
     ['grupos.html'], ['grupos.html?curso=dictaminador-nueva'], ['grupos.html?curso=dictaminador-nueva', 'sin personas'], ['grupos.html?curso=dictaminador-nueva', 'calendario'], ['grupos.html?curso=poda-nueva'],
-    ['grupos.html?curso=poda-renovacion'], ['grupos.html?grupo=APD-G-2026-004&paso=3'], ['grupos.html?grupo=APD-G-2026-004&paso=2'], ['asistencia.html'], ['aplicar.html'], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_integracion').folio}`], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`],
+    ['grupos.html?curso=poda-renovacion'], ['grupos.html?grupo=APD-G-2026-004&paso=3'], ['grupos.html?grupo=APD-G-2026-004&paso=2'], ['mis-grupos.html'], ['aplicar.html?folio=APD-G-2026-003'], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_integracion').folio}`], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`],
     [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`], [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`, 'sin marcar'],
     ['material.html'], ['material-personal.html'], ['perfil-personal.html'], ['ayuda.html'], ['ayuda.html?perfil=facturacion'], ['citas.html'], [`cotejo.html?folio=${conCita.folio}`], [`cotejo.html?folio=${conCita.folio}`, 'cita futura'], [`cotejo.html?folio=${conCita.folio}`, 'con errores'], [`cotejo.html?folio=${conCita.folio}`, 'factura'],
     ['solicitud.html', 'menú de pruebas'], ['cuenta.html', 'menú de pruebas'], ['entrar.html', 'menú de pruebas'],
@@ -4357,8 +4368,8 @@ async function politicaContenido(navegador) {
   // un trámite»); 24 desde el 13/12/2026: se retiran espera.html y programar.html (respuesta 5 de Liber); 25 con «Configuración» (configuracion.html, 13/12/2026)
   // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026); 29 con «Facturación» y «Cargar la factura»
   // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026); 32 con «Ayuda» (ayuda.html, 16/12/2026); 33 con «Grupos terminados» (grupos-terminados.html, 22/12/2026);
-  // 36 con «Credenciales por entregar», «Reposiciones por atender» y «Atender la reposición» (22/12/2026)
-  comprueba(paginas.length === 36 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // 36 con «Credenciales por entregar», «Reposiciones por atender» y «Atender la reposición»; 37 con «Mis grupos» (22/12/2026)
+  comprueba(paginas.length === 37 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Sin excepción desde el 21/12/2026: «Mis trámites» ya no lleva el mapa de Google dentro de la página (sólo el enlace a
      Google Maps junto al lugar), así que ninguna página permite marcos (frame-src) */
   const csp = [...politicas][0] || '';
@@ -5789,7 +5800,7 @@ async function encimados(navegador) {
   const pausa = datos.cita.find((x) => x.resultado === 'en_pausa' && x.programada_en.startsWith(datos.fecha_corte));
   const sPausa = datos.solicitud.find((x) => x.id === pausa.solicitud_id);
   const paginas = ['revision.html', 'revisar.html?folio=APD-S-2026-00062', 'citas.html', `cotejo.html?folio=${sPausa.folio}`, 'grupos.html',
-    'material-personal.html', 'acreditaciones.html', 'credenciales.html', 'reposiciones.html', 'aplicar.html', 'ventanilla.html'];
+    'material-personal.html', 'acreditaciones.html', 'credenciales.html', 'reposiciones.html', 'mis-grupos.html', 'aplicar.html?folio=APD-G-2026-003', 'ventanilla.html'];
   // Textos partidos letra por letra dentro de <main>: cuántos renglones ocupa cada texto visible contra cuántas letras tiene
   const letraPorLetra = (pg) => pg.evaluate(() => {
     const malos = [];
@@ -6434,9 +6445,8 @@ async function formatosFecha(navegador) {
   }
   await visita('grupos', 'grupos.html');
   for (const g of datos.grupo) await visita('grupo', `grupo.html?folio=${g.folio}`);
-  await visita('asistencia', 'asistencia.html');
+  await visita('mis-grupos', 'mis-grupos.html');
   for (const g of datos.grupo.filter((x) => ['en_curso', 'concluido', 'confirmado'].includes(x.estado))) await visita('asistencia', `asistencia.html?folio=${g.folio}`, { ancho: 390 });
-  await visita('aplicar', 'aplicar.html');
   for (const g of datos.grupo.filter((x) => ['en_curso', 'concluido'].includes(x.estado))) await visita('aplicar', `aplicar.html?folio=${g.folio}`);
   await visita('material-personal', 'material-personal.html');
   // «Grupos»: la semana elegida en el calendario, lo de Capacitación y las pantallas cortas de un grupo
@@ -6451,12 +6461,12 @@ async function formatosFecha(navegador) {
     ap.on('dialog', (d) => d.dismiss().catch(() => {}));
     const grupo = datos.grupo.find((g) => g.estado === 'en_curso');
     await ap.goto(BASE + `aplicar.html?folio=${grupo.folio}`);
-    await ap.waitForSelector('[data-filas] tr');
+    await ap.waitForSelector('[data-filas] li');
     const boton = ap.locator('[data-accion="presente"]', { hasText: /^Presente$/ }).first();
     const ins = await boton.getAttribute('data-ins');
     await boton.click();
-    await ap.waitForSelector(`tr[data-ins="${ins}"] .examen-codigo`);
-    const codigo = (await ap.textContent(`tr[data-ins="${ins}"] .examen-codigo`)).trim();
+    await ap.waitForSelector(`li[data-ins="${ins}"] .examen-codigo`);
+    const codigo = (await ap.textContent(`li[data-ins="${ins}"] .examen-codigo`)).trim();
     const ex = await c.newPage();
     ex.on('pageerror', (e) => errores.push(`examen: ${e.message}`));
     await ex.goto(BASE + 'examen.html');
@@ -6472,7 +6482,7 @@ async function formatosFecha(navegador) {
     await ex.click('[data-enviar]'); await ex.click('.dialogo-confirma [data-r="si"]');
     await ex.waitForSelector('[data-vista="resultado"]:not([hidden])');
     anota('examen', 'examen · resultado', await ex.evaluate(extrae));
-    await ap.reload(); await ap.waitForSelector('[data-filas] tr');
+    await ap.reload(); await ap.waitForSelector('[data-filas] li');
     anota('aplicar', 'aplicar · tras un examen', await ap.evaluate(extrae));
     await c.close();
   }
@@ -6487,7 +6497,7 @@ async function formatosFecha(navegador) {
   comprueba([...todas].every((f) => ['larga', 'largaHora', 'corta', 'cortaHora', 'acuse', 'grupo', 'semana'].includes(f)) && ['larga', 'largaHora', 'corta', 'cortaHora'].every((f) => todas.has(f)),
     t(`en todo el sitio, sólo las dos formas decididas (con y sin hora), la del acuse, el nombre del grupo y su semana con días (21/12/2026): ${[...todas].sort().join(', ')}`));
   const pantallas = [...porPantalla.keys()].filter((k) => !k.includes('(')).length;
-  comprueba(pantallas === 19 && !errores.length, t(`${pantallas} pantallas recorridas, más el acuse, sin errores en la página${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+  comprueba(pantallas === 20 && !errores.length, t(`${pantallas} pantallas recorridas, más el acuse, sin errores en la página${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
 }
 
 /* ── Sistema visual (auditoría de seguimiento 2026-10-20, bloque 4; SOLO=visual) ──
@@ -6531,7 +6541,7 @@ async function sistemaVisual(navegador) {
     // El quinto día de APD-G-2026-006 (viernes 9/10): desde la sesión del 23/10 el corte (miércoles) no es día de examen y
     // el instructor tiene un solo grupo hoy. «Aplicación de examen» con un solo grupo entra directo a él (sin «Mis grupos de
     // hoy»), así que ya no va en esta lista
-    ['Mis grupos de hoy (asistencia)', 'asistencia.html', '.hoy-grupo', null, 'Pasar lista y aplicar', VIERNES_9],
+    ['Mis grupos (día del examen)', 'mis-grupos.html', '.mi-grupo', null, 'Pasar lista y aplicar', VIERNES_9],
     ['Mis trámites con la poda por vencer (P164)', 'tramites.html', '[data-acreditaciones] .ficha', porVencer.id, 'Renovar']
   ];
   for (const [ancho, alto] of [[390, 844], [1440, 900]]) {
@@ -7694,25 +7704,23 @@ async function asistenciaDia5(navegador) {
       comprueba(await enFoco(page) === 'Ir al día 5: pase de lista en el salón de cómputo', t(`${ancho}: el foco va a «Ir al día 5…» («${await enFoco(page)}»)`));
       await revisaAxe(page, `${ancho}: aviso del día 4 guardado`);
       await Promise.all([page.waitForNavigation(), boton.click()]);
-      await page.waitForSelector('[data-con-grupo]:not([hidden]) [data-filas] tr');
+      await page.waitForSelector('[data-con-grupo]:not([hidden]) [data-filas] li');
       const primero = await page.evaluate(() => { const h = document.querySelector('[data-con-grupo] h3'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; });
       comprueba(primero === 'Día 5 de 5 · Pase de lista en el salón de cómputo', t(`${ancho}: en «Aplicación de examen», el primer paso es «Día 5 de 5 · Pase de lista en el salón de cómputo» («${primero}»)`));
-      const lista = await texto(page, '[data-lista-texto]');
+      const lista = await texto(page, '[data-momento-texto]');
       comprueba(/asistencia del día 5/.test(lista) && /Repaso de conocimientos y examen final/.test(lista), t(`${ancho}: el pase de lista dice que es la asistencia del día 5, el de repaso y examen final («${lista.slice(0, 160)}»)`));
-      // Acomodo de escritorio (25/10/2026): desde 1024 px «Imprimir los códigos» va en la franja del pase de lista, arriba
-      comprueba(await ordenAntes(page, '#t-pase-lista', '[data-tabla]') && await ordenAntes(page, '[data-tabla]', '#t-el-examen')
-        && (ancho >= 1024 ? Boolean(await page.$('[data-franja-accion] [data-imprimir]')) : await ordenAntes(page, '#t-el-examen', '[data-imprimir]')),
-        t(`${ancho}: primero el pase de lista (con su lista), después el examen (códigos y pantalla del examen; en computadora, «Imprimir los códigos» en la franja del pase de lista)`));
+      comprueba(await ordenAntes(page, '[data-momentos]', '[data-filas]') && await ordenAntes(page, '[data-filas]', '[data-pie]') && await page.getAttribute('[data-momentos] [data-ir="lista"]', 'data-estado') === 'actual',
+        t(`${ancho}: abre en «Pasar lista»: los tres momentos, la lista y, abajo, lo que sigue`));
       await revisaAxe(page, `${ancho}: «Aplicación de examen»`);
       // Pasar lista: una presente y otra que no llegó
       const ins = await page.$$eval('[data-filas] [data-accion="presente"]', (l) => l.map((b) => b.dataset.ins));
-      const nombreDe = (id) => page.textContent(`[data-filas] tr[data-ins="${id}"] .examen-nombre`);
+      const nombreDe = (id) => page.textContent(`[data-filas] li[data-ins="${id}"] .examen-nombre`);
       const [si, no] = [ins[0], ins[1]];
       const [nombreSi, nombreNo] = [await nombreDe(si), await nombreDe(no)];
       await page.click(`[data-filas] [data-accion="presente"][data-ins="${si}"]`);
-      await page.waitForSelector(`[data-filas] tr[data-ins="${si}"] .examen-codigo`);
+      await page.waitForSelector(`[data-filas] li[data-ins="${si}"] .examen-codigo`);
       await page.click(`[data-filas] [data-accion="ausente"][data-ins="${no}"]`);
-      await page.waitForFunction((id) => /No llegó al examen/.test(document.querySelector(`[data-filas] tr[data-ins="${id}"]`).textContent), no);
+      await page.waitForFunction((id) => /No llegó al examen/.test(document.querySelector(`[data-filas] li[data-ins="${id}"]`).textContent), no);
       // En «Asistencia»: el día 5 cuenta con el pase de lista
       await page.goto(BASE + `asistencia.html?folio=${G3}`);
       await page.waitForSelector('.asistencia-fila');
@@ -7749,10 +7757,10 @@ async function asistenciaDia5(navegador) {
         t(`${ancho}: renovación: «Asistencia» trae un solo botón principal, «Ir al pase de lista en el salón de cómputo» («${await texto(page, '[data-con-grupo]')}»)`.slice(0, 400)));
       await revisaAxe(page, `${ancho}: renovación en «Asistencia»`);
       await Promise.all([page.waitForNavigation(), boton.click()]);
-      await page.waitForSelector('[data-con-grupo]:not([hidden]) [data-filas] tr');
+      await page.waitForSelector('[data-con-grupo]:not([hidden]) [data-filas] li');
       const primero = await page.evaluate(() => document.querySelector('[data-con-grupo] h3').textContent.replace(/\s+/g, ' ').trim());
-      comprueba(primero === 'Día 1 de 1 · Pase de lista en el salón de cómputo' && /asistencia del día del curso/.test(await texto(page, '[data-lista-texto]')),
-        t(`${ancho}: renovación: en «Aplicar», primero el pase de lista del único día («${primero}» · «${await texto(page, '[data-lista-texto]')}»)`));
+      comprueba(primero === 'Día 1 de 1 · Pase de lista en el salón de cómputo' && /asistencia del día del curso/.test(await texto(page, '[data-momento-texto]')),
+        t(`${ancho}: renovación: en «Aplicar», primero el pase de lista del único día («${primero}» · «${await texto(page, '[data-momento-texto]')}»)`));
       sinErr(errores, `${ancho}: renovación`);
       await c.close();
     });
@@ -7771,7 +7779,7 @@ async function asistenciaDia5(navegador) {
       t(`fuera de la prueba: al guardar el día 3, el aviso dice «El día 4 se captura el jueves 10 de diciembre de 2026», sin botón («${hecho.slice(0, 160)}»)`));
     await page.goto(BASE + `aplicar.html?folio=${G3}`);
     await page.waitForSelector('[data-con-grupo]:not([hidden])');
-    const lista = await texto(page, '[data-lista-texto]');
+    const lista = await texto(page, '[data-momento-texto]');
     comprueba(/^Hoy no hay que pasar lista/.test(lista) && /viernes 11 de diciembre de 2026/.test(lista), t(`fuera de la prueba: «Aplicar» antes del día 5 dice que hoy no hay que pasar lista («${lista}»)`));
     sinErr(errores, 'fuera de la prueba');
     await c.close();
@@ -9864,7 +9872,7 @@ async function ajustesEquipo(navegador) {
       await page.goto(BASE + 'asistencia.html?folio=APD-G-2026-003');
       await page.waitForSelector('[data-bajada] .grupo-bajada-datos');
       const bajada = (await page.textContent('[data-bajada]')).replace(/\s+/g, ' ');
-      comprueba(/5 días, de lunes a viernes · del 07\/12\/2026 al 11\/12\/2026/.test(bajada) && /repaso de conocimientos y examen final/i.test(await page.textContent('main')),
+      comprueba(/5 días, de lunes a viernes/.test(bajada) && !/07\/12\/2026/.test(bajada) && /repaso de conocimientos y examen final/i.test(await page.textContent('main')),
         t(`${donde}: la asistencia dice 5 días, de lunes a viernes, y el día 5 de repaso y examen final («${bajada.trim()}»)`));
       await sinDesborde(page, t(`${donde}: asistencia con la duración`));
       comprueba(!errores.length, t(`${donde}: quinto día sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
@@ -10008,7 +10016,7 @@ async function escritorioComun(navegador) {
     ['armar grupo', 'grupos.html?curso=dictaminador-nueva', '#paso-personas:not([hidden]) .plan-persona', false],
     ['agregar personas con volumen', 'grupos.html?grupo=APD-G-2026-004&paso=3', '#paso-personas:not([hidden]) .plan-persona', true],
     ['asistencia (25)', 'asistencia.html?folio=APD-G-2026-020', '.asistencia-fila', true],
-    ['aplicar el examen (25)', 'aplicar.html?folio=APD-G-2026-020', '[data-filas] tr', true],
+    ['aplicar el examen (25)', 'aplicar.html?folio=APD-G-2026-020', '[data-filas] li', true],
     ['ficha del grupo (25)', 'grupo.html?folio=APD-G-2026-020', '[data-filas] tr', true],
     ['ficha del grupo (capacitación)', `grupo.html?folio=${conPrimer}&perfil=capacitacion`, '[data-filas] tr', false],
     ['ficha del grupo en curso', `grupo.html?folio=${enCurso}`, '[data-filas] tr', false],
@@ -10179,7 +10187,7 @@ async function escritorioA(navegador) {
       const { c, pg, errores } = await nuevo(ancho, alto);
       const malas = [];
       for (const url of ['revision.html', 'revisar.html?folio=' + poda.folio, 'citas.html', 'cotejo.html?folio=' + conCita.folio, 'grupos.html', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`,
-        'asistencia.html', 'aplicar.html', 'grupos.html?perfil=capacitacion', 'grupos-terminados.html', 'credenciales.html', 'reposiciones.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'facturacion.html',
+        'mis-grupos.html', 'asistencia.html?folio=APD-G-2026-003', 'aplicar.html?folio=APD-G-2026-003', 'grupos.html?perfil=capacitacion', 'grupos-terminados.html', 'credenciales.html', 'reposiciones.html', 'acreditaciones.html', 'acreditacion.html?numero=PD-2026-K100', 'material-personal.html', 'ventanilla.html', 'configuracion.html', 'catalogos.html', 'facturacion.html',
         // El menú más largo: el de administración (revisión del menú, 14/12/2026)
         'revision.html?perfil=administracion']) {
         await pg.goto(BASE + url);
@@ -10526,44 +10534,42 @@ async function escritorioC(navegador) {
     await bloque(`aplicar ${d}`, async () => {
       const { c, page, errores } = await nuevo(ancho, alto, examen);
       await page.goto(BASE + `aplicar.html?folio=${G25}`);
-      await page.waitForSelector('[data-filas] tr .examen-foto-boton img');
+      await page.waitForSelector('[data-filas] li .examen-foto-boton img');
       await page.waitForTimeout(300);
       comprueba(await page.locator('[data-grupo] .aviso').count() === 0, t(`${d}: el día del examen, con los días capturados, no hay avisos del grupo`));
-      // Los datos del grupo en una línea de datos (uno o dos renglones), no en cinco
-      const datosAlto = await page.evaluate(() => Math.round(document.querySelector('.grupo-en-linea > .datos').getBoundingClientRect().height));
-      // ≤ 100 px desde el 15/12/2026: con el menú plegado de 72 px (antes 56) y la letra de la CI, a 1366 px caben en tres renglones
-      comprueba(datosAlto <= 100, t(`${d}: los cinco datos del grupo en una línea de datos (${datosAlto} px; antes ≈ 240)`));
-      // Franja: título y cuenta corta a la vista; «Imprimir los códigos» va en ella, pero sin presentes no se ve (revelado
-      // progresivo, 11/12/2026: aparece con la primera persona presente; se revisa a la vista más abajo, a media lista)
-      await revisaVista(page, ['#t-pase-lista', '[data-cuenta-corta]'], `aplicar ${d}`);
-      comprueba(await page.evaluate(() => Boolean(document.querySelector('[data-franja-accion] [data-imprimir]'))) && await page.isHidden('[data-imprimir]'),
-        t(`${d}: «Imprimir los códigos» va en la franja de arriba y, sin presentes, no se ve`));
-      const corta = async () => (await page.textContent('[data-cuenta-corta]')).replace(/\s+/g, ' ').trim();
-      comprueba(/^0 presentes · 0 no llegaron · \d+ por pasar lista · de \d+ con derecho$/.test(await corta()), t(`${d}: la cuenta corta de la franja («${await corta()}»)`));
-      // Una persona por renglón, con su fotografía de 96 px (no más chica: es la verificación de identidad)
+      // El nombre del grupo y sus datos en una línea (tres renglones como máximo), no en cinco
+      const datosAlto = await page.evaluate(() => Math.round(document.querySelector('.examen-grupo-linea').getBoundingClientRect().height));
+      comprueba(datosAlto <= 100, t(`${d}: el grupo y sus datos en una línea (${datosAlto} px)`));
+      // Tres momentos (22/12/2026): arriba se ve en cuál va; abajo, la barra con la cuenta. Sin presentes no se ve «Imprimir»
+      await revisaVista(page, ['[data-momentos]', '[data-totales]'], `aplicar ${d}`);
+      comprueba(await page.isHidden('[data-imprimir]') && await page.isHidden('[data-sigue-momento]'), t(`${d}: sin presentes, ni «Imprimir los códigos» ni «Seguir con el examen»`));
+      const corta = async () => (await page.textContent('[data-totales]')).replace(/\s+/g, ' ').trim();
+      comprueba(/^\d+ por pasar lista$/.test(await corta()), t(`${d}: la cuenta de la barra («${await corta()}»)`));
+      // Una persona por renglón, con su fotografía en miniatura, que se amplía (22/12/2026)
       const filas = await page.evaluate(() => {
-        const f = [...document.querySelectorAll('[data-filas] tr')];
+        const f = [...document.querySelectorAll('[data-filas] li')];
         const tops = f.map((x) => Math.round(x.getBoundingClientRect().top));
         const fotos = [...document.querySelectorAll('[data-filas] .examen-foto-lista')].map((x) => Math.round(x.getBoundingClientRect().width));
         const altos = f.map((x) => Math.round(x.getBoundingClientRect().height));
-        return { n: f.length, unoPorRenglon: new Set(tops).size === f.length, fotoMin: Math.min(...fotos), altoMax: Math.max(...altos) };
+        const medios = f.map((x) => Math.round(x.querySelector('.examen-medio').getBoundingClientRect().left));
+        return { n: f.length, unoPorRenglon: new Set(tops).size === f.length, fotoMin: Math.min(...fotos), altoMax: Math.max(...altos), columnas: new Set(medios).size };
       });
-      comprueba(filas.n === 25 && filas.unoPorRenglon, t(`${d}: las 25 personas una por renglón, en una sola columna`));
-      comprueba(filas.fotoMin >= 96 && filas.altoMax <= 150, t(`${d}: renglones compactos (${filas.altoMax} px como máximo; antes ≈ 160) con la fotografía de ${filas.fotoMin} px`));
-      comprueba(await page.locator('[data-filas] tr', { hasText: 'Sin derecho a examen' }).count() > 0, t(`${d}: «Sin derecho a examen» se ve en su renglón`));
-      // Presente: el código grande en su renglón y la cuenta corta lo cuenta
+      comprueba(filas.n === 25 && filas.unoPorRenglon && filas.columnas === 1, t(`${d}: las 25 personas una por renglón, con su estado en la misma columna (${filas.columnas})`));
+      comprueba(filas.fotoMin >= 44 && filas.altoMax <= 90, t(`${d}: renglones compactos (${filas.altoMax} px como máximo) con la fotografía de ${filas.fotoMin} px`));
+      comprueba(await page.locator('[data-filas] li', { hasText: 'Sin derecho a examen' }).count() > 0, t(`${d}: «Sin derecho a examen» se ve en su renglón`));
+      // Presente: el código grande en su renglón y la barra lo cuenta
       for (const n of [1, 2]) {
         await page.locator('[data-filas] [data-accion="presente"]').first().click();
         await page.waitForFunction((k) => document.querySelectorAll('[data-filas] .examen-codigo').length === k, n);
       }
       const codigo = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-filas] .examen-codigo')).fontSize));
       comprueba(codigo >= 20, t(`${d}: ya presente, su código va grande (${codigo} px)`));
-      comprueba(/^2 presentes · /.test(await corta()), t(`${d}: la cuenta corta cuenta a las presentes («${await corta()}»)`));
+      comprueba(/^2 presentes · /.test(await corta()), t(`${d}: la barra cuenta a las presentes («${await corta()}»)`));
       console.log(`INFO  [escritorio C] ${d}: aplicar el examen con 25 mide ${await pantallas(page)} pantallas (antes 6.47 a 1440 × 900)`);
-      // A media lista la franja sigue arriba, y no pasa del 25 %
+      // A media lista la barra sigue abajo, y no pasa del 25 %
       await aMitad(page);
-      comprueba(await enVentana(page, '#t-pase-lista') && await enVentana(page, '[data-cuenta-corta]') && await enVentana(page, '[data-imprimir]'),
-        t(`${d}: a media lista, el título, la cuenta e «Imprimir los códigos» siguen a la vista (franja fija arriba)`));
+      comprueba(await enVentana(page, '[data-totales]') && await enVentana(page, '[data-imprimir]') && await enVentana(page, '[data-sigue-momento]'),
+        t(`${d}: a media lista, la cuenta, «Imprimir los códigos» y «Seguir con el examen» siguen a la vista`));
       await revisaFijo(page, `aplicar ${d}, a media lista`, 40);
       await sinDesborde(page, t(`aplicar ${d}`));
       await page.evaluate(() => window.scrollTo(0, 0));
@@ -10638,7 +10644,7 @@ async function escritorioC(navegador) {
 
   /* ── Menos de 700 px de alto: nada fijo ── */
   await bloque('1440 × 650', async () => {
-    for (const [url, cuerpo, sel] of [[`asistencia.html?folio=${G25}`, vol, '.asistencia-fila'], [`aplicar.html?folio=${G25}`, examen, '[data-filas] tr']]) {
+    for (const [url, cuerpo, sel] of [[`asistencia.html?folio=${G25}`, vol, '.asistencia-fila'], [`aplicar.html?folio=${G25}`, examen, '[data-filas] li']]) {
       const { c, page } = await nuevo(1440, 650, cuerpo);
       await page.goto(BASE + url);
       await page.waitForSelector(sel);
@@ -10663,13 +10669,10 @@ async function escritorioC(navegador) {
       t('390 px: «Asistencia» como antes (lista de una columna con la fotografía de 44 px, sin barra fija; día, grupo, regla, leyenda, lista y «Guardar» en ese orden)'));
     comprueba(await pantallas(page) <= 6.7 * 1.10, t(`390 px: «Asistencia» con 25 no crece (${await pantallas(page)} pantallas; antes 6.7, con 10 % de margen por la tipografía de cada máquina)`));
     await page.goto(BASE + `aplicar.html?folio=${G25}`);
-    await page.waitForSelector('[data-filas] tr');
-    const apl = await page.evaluate(() => ({
-      imprimir: Boolean(document.querySelector('.examen-herramientas [data-imprimir]')), corta: getComputedStyle(document.querySelector('[data-cuenta-corta]')).display,
-      sticky: getComputedStyle(document.querySelector('#t-pase-lista')).position, datos: getComputedStyle(document.querySelector('.grupo-en-linea > .datos')).display
-    }));
-    comprueba(apl.imprimir && apl.corta === 'none' && apl.sticky === 'static' && apl.datos === 'grid', t('390 px: «Aplicación de examen» como antes («Imprimir los códigos» después de los pasos del examen, sin franja fija ni cuenta corta, datos en ficha)'));
-    comprueba(await pantallas(page) <= 15.43 * 1.10, t(`390 px: «Aplicación de examen» con 25 no crece (${await pantallas(page)} pantallas; antes 15.43, con 10 % de margen por la tipografía de cada máquina)`));
+    await page.waitForSelector('[data-filas] li');
+    const apl = await page.evaluate(() => getComputedStyle(document.querySelector('[data-pie]')).position);
+    comprueba(apl === 'static', t(`390 px: «Aplicación de examen» sin barra fija (${apl})`));
+    comprueba(await pantallas(page) <= 7, t(`390 px: pasar lista a 25 en ${await pantallas(page)} pantallas (antes 15.43)`));
     await page.goto(BASE + `grupo.html?folio=${G25}`);
     await page.waitForSelector('[data-conc-filas] tr');
     comprueba(await page.locator('[data-pestanas]').count() === 0 && await page.isVisible('[data-filas] tr') && await page.isVisible('[data-conc-filas] tr'),
@@ -11382,7 +11385,8 @@ const MENU_ESPERADO = {
   // Una sola entrada «Grupos» para todos los perfiles (decisión de Liber del 16/12/2026)
   administracion: ['revision.html?perfil=administracion', ['Revisión documental', 'Cotejo documental', 'Consulta de trámites', 'Grupos', 'Grupos terminados', 'Material de estudio', 'Credenciales por entregar', 'Reposiciones por atender', 'Consulta de acreditaciones', 'Facturación', 'Configuración', 'Catálogos', 'Ayuda']],
   capacitacion: ['grupos.html?perfil=capacitacion', ['Grupos', 'Grupos terminados', 'Material de estudio', 'Configuración', 'Ayuda']],
-  instructor: ['asistencia.html', ['Asistencia', 'Aplicación de examen', 'Ayuda']],
+  // Una sola entrada para la persona instructora (decisión de Liber del 22/12/2026)
+  instructor: ['mis-grupos.html', ['Mis grupos', 'Ayuda']],
   directivo: ['acreditaciones.html?perfil=directivo', ['Consulta de trámites', 'Grupos', 'Grupos terminados', 'Consulta de acreditaciones', 'Configuración', 'Ayuda']],
   facturacion: ['facturacion.html', ['Facturación', 'Ayuda']]
 };
@@ -11618,7 +11622,7 @@ async function menuPorPerfil(navegador, ancho, alto) {
       }
     }
     // «Ayuda» (bloque 1B de la barra lateral, 16/12/2026): una línea por cada sección del menú del perfil, sin «Ayuda», y
-    // «Soporte» con el correo que dio Liber (17/12/2026); facturación sigue sin columna, con «Ayuda» como segundo enlace de su renglón
+    // «Soporte» con el correo que dio Liber (17/12/2026); facturación y la persona instructora, con una sola sección, sin columna: «Ayuda» es el segundo enlace de su renglón
     for (const [perfil, [, esperado]] of Object.entries(MENU_ESPERADO)) {
       await page.goto(BASE + `ayuda.html?perfil=${perfil}`);
       await page.waitForSelector('[data-secciones] dt');
@@ -11634,7 +11638,7 @@ async function menuPorPerfil(navegador, ancho, alto) {
       const sinAyuda = esperado.filter((x) => x !== 'Ayuda');
       comprueba(JSON.stringify(a.secciones) === JSON.stringify(sinAyuda) && a.lineas.length === sinAyuda.length && a.lineas.every((x) => x.length > 20)
         && JSON.stringify(a.enlaces) === JSON.stringify(a.menu.filter(([x]) => x !== 'Ayuda').map(([, h]) => h)) && a.actual === 'ayuda'
-        && a.soporte === 'Si algo no funciona o tiene una duda sobre la plataforma, escriba a soporte.sedema.cdmx@gmail.com.' && a.correo === 'mailto:soporte.sedema.cdmx@gmail.com' && (perfil === 'facturacion' || a.grupo === 'Sistema'),
+        && a.soporte === 'Si algo no funciona o tiene una duda sobre la plataforma, escriba a soporte.sedema.cdmx@gmail.com.' && a.correo === 'mailto:soporte.sedema.cdmx@gmail.com' && (sinAyuda.length === 1 || a.grupo === 'Sistema'),
         t(`${perfil}: «Ayuda» describe ${a.secciones.join(', ')} con los enlaces del menú, va en «${a.grupo || 'el renglón'}» y «Soporte» con el correo de soporte`));
     }
     await page.goto(BASE + 'facturacion.html');

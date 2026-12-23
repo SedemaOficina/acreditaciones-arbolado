@@ -53,54 +53,40 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
   // Cada parte corre aunque otra se detenga (auditoría 2026-10-19, A1-02): la parte detenida cuenta como falla
   const paso = async (nombre, fn) => { try { await fn(); } catch (e) { comprueba(false, t(`${nombre}: se detuvo: ${String(e.message || e).split('\n')[0]}`)); } };
 
-  await paso('aplicar: mis grupos de hoy', async () => {
-    // A2 y propuesta D (2026-10-18): sin ?folio=, «Mis grupos de hoy»: una tarjeta por grupo del instructor con clase o
-    // examen hoy; los que presentan examen llevan a «Aplicación de examen», que deja cambiar a los otros grupos en curso
-    await ir('aplicar.html', '.hoy-grupo');
-    const tarjetas = await pg.$$eval('.hoy-grupo', (l) => l.map((x) => [x.querySelector('.grupo-folio').textContent, x.querySelector('a.btn').getAttribute('href')]));
-    // Sesión de trabajo del 23/10/2026: cursos de lunes a viernes y como máximo 2 grupos a la vez. Con el corte en miércoles,
-    // los dos grupos del instructor van en su día 3 (ninguno presenta examen hoy): cada uno lleva a «Asistencia»
-    comprueba(tarjetas.length === 2 && ['APD-G-2026-003', 'APD-G-2026-020'].every((g) => tarjetas.some(([f, h]) => f === g && /asistencia\.html/.test(h))),
-      t('aplicar sin folio: «Mis grupos de hoy» con los 2 grupos del instructor y la acción de cada uno'));
-    await sinDesborde('aplicar (mis grupos de hoy)');
-    await ir('aplicar.html?folio=APD-G-2026-020', '[data-grupo] .datos-valor');
-    comprueba(/Otros grupos en curso/.test(await texto('[data-grupo]')), t('aplicar: el grupo ofrece los otros grupos en curso'));
+  await paso('mis grupos', async () => {
+    // Entrada única del instructor (22/12/2026). Con el corte en miércoles, sus dos grupos van en su día 3: cada uno lleva a
+    // «Asistencia» (sesión de trabajo del 23/10/2026: de lunes a viernes y como máximo 2 grupos a la vez)
+    await ir('mis-grupos.html', '.mi-grupo');
+    const hoy = await pg.$$eval('[data-seccion-grupos="hoy"] .mi-grupo', (l) => l.map((x) => [x.dataset.grupo, x.querySelector('a.btn').getAttribute('href')]));
+    comprueba(hoy.length === 2 && ['APD-G-2026-003', 'APD-G-2026-020'].every((g) => hoy.some(([f, h]) => f === g && /asistencia\.html/.test(h))),
+      t(`«Mis grupos»: hoy, los 2 grupos del instructor con la acción de cada uno (${JSON.stringify(hoy)})`));
+    const nombres = await pg.$$eval('[data-seccion-grupos="hoy"] .grupo-nombre', (l) => l.map((x) => x.textContent.trim()));
+    comprueba(new Set(nombres).size === nombres.length, t(`C1-06: ningún grupo de hoy se llama igual que otro (${nombres.join(' | ')})`));
+    await sinDesborde('mis grupos');
+    await ir('aplicar.html?folio=APD-G-2026-020', '[data-grupo] .linea-datos');
     await sinDesborde('aplicar');
-    await ir('aplicar.html?folio=APD-G-2026-003', '[data-grupo] .datos-valor');
+    await ir('aplicar.html?folio=APD-G-2026-003', '[data-grupo] .linea-datos');
     const ap = await texto('[data-grupo]');
     comprueba(/no hoy/.test(ap) && /Faltan días del curso por capturar/.test(ap), t('aplicar: otro grupo avisa que su examen no es hoy y que faltan días por capturar'));
-
   });
 
   // C1-02 (auditoría 2026-10-20; decisión 14 a de Liber): la fotografía con que se confirma la identidad es una miniatura
-  // de 96 px que se amplía ahí mismo a unos 320 px (en teléfono, al ancho de la tarjeta) con clic o con el teclado
+  // (44 px desde el 22/12/2026, para que quepan más personas) que se amplía ahí mismo a unos 320 px (en teléfono, al ancho de la tarjeta) con clic o con el teclado
   await paso('aplicar: fotografía ampliable', async () => {
-    await ir('aplicar.html?folio=APD-G-2026-020', '[data-filas] tr .examen-foto-boton img');
-    const foto = '[data-filas] tr:first-child .examen-foto-lista';
+    await ir('aplicar.html?folio=APD-G-2026-020', '[data-filas] li .examen-foto-boton img');
+    const foto = '[data-filas] li:first-child .examen-foto-lista';
     const ancho = () => pg.$eval(foto, (f) => Math.round(f.getBoundingClientRect().width));
     const mini = await ancho();
     await pg.click(foto);
     await pg.waitForFunction((s) => document.querySelector(s).getBoundingClientRect().width > 200, foto);
     const grande = await ancho();
-    const dentro = await pg.$eval(foto, (f) => { const r = f.getBoundingClientRect(); const t = f.closest('tr').getBoundingClientRect(); return r.right <= t.right + 1; });
+    const dentro = await pg.$eval(foto, (f) => { const r = f.getBoundingClientRect(); const t = f.closest('li').getBoundingClientRect(); return r.right <= t.right + 1; });
     await pg.keyboard.press('Enter');
     await pg.waitForFunction((s) => document.querySelector(s).getBoundingClientRect().width < 120, foto);
-    const nombre = await pg.getAttribute('[data-filas] tr:first-child .examen-foto-boton', 'aria-label');
-    comprueba(mini >= 96 && grande >= (tam === 'teléfono' ? 280 : 300) && dentro && /^Ampliar la fotografía de /.test(nombre),
+    const nombre = await pg.getAttribute('[data-filas] li:first-child .examen-foto-boton', 'aria-label');
+    comprueba(mini >= 44 && grande >= (tam === 'teléfono' ? 280 : 300) && dentro && /^Ampliar la fotografía de /.test(nombre),
       t(`C1-02: la fotografía mide ${mini} px y se amplía a ${grande} px sin salirse de su renglón; con Intro se reduce («${nombre}»)`));
     await sinDesborde('aplicar con la fotografía');
-  });
-
-  // C1-06 (auditoría 2026-10-20): en «Otros grupos en curso» un nombre que se repite lleva su folio y cuántas personas tiene.
-  // Desde la sesión del 23/10/2026 (de lunes a viernes, como máximo 2 grupos a la vez) ningún par de grupos en curso se
-  // llama igual en este escenario: se comprueba que no se repite ningún nombre ni el del grupo en pantalla
-  await paso('aplicar: otros grupos con el mismo nombre', async () => {
-    await ir('aplicar.html?folio=APD-G-2026-020', '.otros-grupos a');
-    const enlaces = await pg.$$eval('.otros-grupos a', (l) => l.map((a) => a.textContent.trim()));
-    const actual = await texto('[data-grupo] .grupo-nombre');
-    const otro = enlaces.find((x) => /Iztapalapa/.test(x)) || '';
-    comprueba(new Set(enlaces).size === enlaces.length && enlaces.every((x) => !x.startsWith(`${actual} (`)) && Boolean(otro),
-      t(`C1-06: «Otros grupos en curso» no repite el nombre del grupo en pantalla («${otro}»)`));
   });
 
   // C4-07 (auditoría 2026-10-20): en la ficha de un grupo en curso, la situación de la lista y la del concentrado coinciden

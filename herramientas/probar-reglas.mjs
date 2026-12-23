@@ -816,6 +816,29 @@ const casos = [
      SELECT i.id, '2026-12-10', 9, 'i' FROM apd.inscripcion i
       WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa
         AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) = 5 LIMIT 1;`],
+  // Deshacer el pase de lista (22/12/2026): sólo el del día del examen, sin examen capturado y con su renglón en la bitácora
+  ['Deshacer el pase de lista: la persona vuelve a quedar por pasar lista, con lo que decía en la bitácora', 'ok', '2026-12-11 12:00', `${B0}
+     INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por) VALUES (${INS21}, 5, true, 'x');
+     DELETE FROM apd.asistencia WHERE dia = 5 AND inscripcion_id = ${INS21};
+     ${MAS(1, 'asistencia')}
+     DO $$ BEGIN
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.asistencia WHERE dia = 5 AND inscripcion_id = ${INS21});
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'asistencia' AND detalle LIKE 'Día 5: asistió → sin capturar%');
+     END $$;
+     INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por) VALUES (${INS21}, 5, false, 'x');`],
+  ['La asistencia de otro día no se borra: se corrige', { codigo: 'solo_pase_de_lista' }, '2026-12-11 12:00', `
+     DELETE FROM apd.asistencia WHERE dia = 1 AND inscripcion_id = ${INS21};`],
+  ['Con el examen capturado, el pase de lista ya no se deshace', { codigo: 'asistencia_cerrada' }, '2026-12-11 20:00', `
+     ${ASISTE21}
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${INS21}, '2026-12-11', 9, 'i');
+     DELETE FROM apd.asistencia WHERE dia = 5 AND inscripcion_id = ${INS21};`],
+  ['El pase de lista de un grupo concluido no se deshace', { codigo: 'grupo_no_en_curso' }, '2026-12-09 10:00', `
+     DELETE FROM apd.asistencia a USING apd.inscripcion i, apd.grupo g
+      WHERE i.id = a.inscripcion_id AND g.id = i.grupo_id AND g.estado = 'concluido' AND a.dia = g.dias_duracion;`],
+  ['La persona no deshace el pase de lista', { codigo: 'captura_de_personal' }, '2026-12-11 12:00', `
+     INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por) VALUES (${INS21}, 5, true, 'x');
+     SET LOCAL apd.usuario_tipo = 'solicitante';
+     DELETE FROM apd.asistencia WHERE dia = 5 AND inscripcion_id = ${INS21};`],
   ['No se concluye un grupo con calificaciones pendientes', { codigo: 'faltan_calificaciones' }, '2026-12-11 20:00', `
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT i.id, d, true, 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa;
@@ -1997,6 +2020,21 @@ const casos = [
      ${COMO('sistema', 'tarea-diaria')}
      SELECT apd.avanzar_grupos();
      DO $$ BEGIN ASSERT (SELECT estado FROM apd.grupo WHERE id = ${GRUPO_EN_CURSO}) = 'concluido'; END $$;`],
+  // A quien ya no alcanza el mínimo ni asistiendo el último día no se le pasa lista en el examen (22/12/2026): su grupo se cierra igual
+  ['Sin derecho a examen y sin pase de lista el último día: el grupo se cierra y la persona queda sin derecho a examen', 'ok', '2026-12-11 18:00', `
+     INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
+     SELECT i.id, d, i.id <> ${INS21}, 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa AND NOT (i.id = ${INS21} AND d = 5);
+     CREATE TEMP TABLE con AS SELECT i.id FROM apd.inscripcion i
+      WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) >= 4;
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) SELECT id, '2026-12-11', 8, 'i' FROM con;
+     DO $$ BEGIN ASSERT apd.grupo_por_resolver(${GRUPO_EN_CURSO}) = 0; END $$;
+     CREATE TEMP TABLE g21 AS SELECT ${GRUPO_EN_CURSO} AS id;
+     ${COMO('sistema', 'tarea-diaria')}
+     SELECT set_config('apd.ahora_simulado', '2026-12-12 00:10:00-06', true);
+     SELECT apd.avanzar_grupos();
+     DO $$ BEGIN
+       ASSERT (SELECT estado FROM apd.grupo WHERE id = (SELECT id FROM g21)) = 'concluido';
+       ASSERT (SELECT estado FROM apd.solicitud WHERE folio = 'APD-S-2026-00021') = 'sin_derecho_examen'; END $$;`],
   ['Sólo se agregan solicitudes en espera de grupo', { codigo: 'solicitud_no_lista' }, null, `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES (${BORRADOR}, ${GRUPO_INTEGRACION});`],
   ['La asistencia se captura mientras el curso está en marcha', { codigo: 'grupo_no_en_curso' }, '2026-12-09 10:00', `

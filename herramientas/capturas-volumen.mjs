@@ -18,7 +18,7 @@ const PANTALLAS = [
   // «Grupos» paso a paso (24/10/2026): el paso 1, la semana (renovación) y quiénes van (poda nueva); antes, el planeador y «Programar»
   ['grupos', 'grupos.html'], ['grupos-poda-renov', 'grupos.html?curso=poda-renovacion&paso=2'], ['grupos-poda-nueva-personas', 'grupos.html?curso=poda-nueva&paso=3'],
   ['grupo-confirmado', 'grupo.html?folio=APD-G-2026-023'], ['grupo-integracion', 'grupo.html?folio=APD-G-2026-022'], ['grupo-en-curso', 'grupo.html?folio=APD-G-2026-020'],
-  ['asistencia', 'asistencia.html?folio=APD-G-2026-020'], ['aplicar', 'aplicar.html']
+  ['asistencia', 'asistencia.html?folio=APD-G-2026-020'], ['mis-grupos', 'mis-grupos.html'], ['aplicar', 'aplicar.html?folio=APD-G-2026-020']
 ];
 const navegador = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
 for (const [tam, vp] of [['telefono', { width: 390, height: 844 }], ['escritorio', { width: 1280, height: 900 }]]) {

@@ -3747,3 +3747,25 @@ Vio la maqueta (`maquetas/menu-acreditaciones/`) y eligió «Sí, menú y pantal
 - Pruebas: entrega, reposición, cancelación, directivo, menú, política de seguridad, continuidad, revelado y esquemas, al día.
 - Reglas, base, correos y lineamientos, sin cambios. El paso de la fotografía queda igual hasta tener la cámara (Liber,
   22/12/2026).
+
+## 2026-12-22 · Bloque 204 · «Mis grupos» y «Aplicación de examen» en tres momentos
+
+Pregunta de Liber: no se habían revisado las pantallas de la persona instructora ni las del examen. Vio la revisión y la
+maqueta (`maquetas/capacitacion-examen/`) y eligió «Sí, todo».
+
+- `mis-grupos.html`, nueva: única entrada del menú de la persona instructora (antes, «Asistencia» y «Aplicación de examen», con
+  lo mismo repetido). Hoy, «Le falta algo», «Próximos» y «Terminados». Sin folio, las otras dos llevan aquí.
+- `aplicar.html`: pasar lista, examen y resultados, uno a la vez. La lista deja de ser tabla. La fotografía pasa de 96 a 44 px y
+  se sigue ampliando a 320 (cambia la decisión 14 a del 20/10/2026, C1-02): con 25 personas, de 15 pantallas a menos de 7 en
+  teléfono.
+- «Deshacer» en el pase de lista mientras la persona no empiece: el código se anula y la asistencia de ese día se borra
+  (`apd.asistencia_baja`; `DELETE` sobre `apd.asistencia`).
+- Fallas corregidas: el grupo desaparecía de las pantallas del instructor al día siguiente del examen aunque faltaran
+  resultados; «Presente» no se corregía; un código sin empezar sólo se cerraba suspendiendo; un aviso hablaba de la entrega
+  como algo por venir.
+- Falla encontrada al probar, desde el bloque 195: un grupo con alguien sin derecho a examen no se cerraba nunca, porque a esa
+  persona no se le pasa lista el último día y la regla pedía todos sus días. `apd.grupo_por_resolver` ya no lo pide a quien no
+  alcanza el mínimo ni asistiendo ese día.
+- P241 sigue con la Dirección: a quien no llegó no se le asigna resultado; «Mis grupos» lo dice y no lo cuenta como tarea.
+- `examen.html`: encabezado bajo, para que «Siguiente» se vea a 1366 × 768. `material.html`: el examen es a libro cerrado.
+- P190 y P198, resueltos.

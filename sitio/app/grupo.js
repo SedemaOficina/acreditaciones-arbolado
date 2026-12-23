@@ -75,7 +75,7 @@
       confirmado: ['ok', 'Grupo confirmado', 'Cada persona ya ve en «Mis trámites» las fechas, la hora de entrada y dónde presentarse.'],
       // La persona instructora (ajustes del equipo, 25/10/2026): la asigna o la cambia el área de Instructores y Capacitación
       instructor: ['ok', 'Persona instructora asignada', 'El grupo sigue por confirmar hasta que tenga lo que le falta; la persona instructora ve el grupo en sus próximos.'],
-      instructor_cambiado: ['ok', 'Persona instructora cambiada', 'El cambio queda en la bitácora. La persona instructora nueva ve el grupo en «Mis grupos de hoy» o en sus próximos.'],
+      instructor_cambiado: ['ok', 'Persona instructora cambiada', 'El cambio queda en la bitácora. La persona instructora nueva ve el grupo en «Mis grupos».'],
       baja: ['ok', 'La persona salió del grupo', 'Regresó a la espera con su antigüedad.'],
       baja_integracion: ['pend', 'El grupo dejó de estar confirmado', 'La persona salió y el grupo quedó por debajo del mínimo. Conserva su semana y su persona instructora.'],
       cancelado: ['info', 'Grupo cancelado', 'Las personas regresaron a la espera con su antigüedad.'],
@@ -127,15 +127,18 @@
     // Un grupo concluido o cancelado vive en «Grupos terminados»: el menú y el regreso llevan ahí (Liber, 22/12/2026)
     const g0 = datos.grupo.find((g) => g.folio === params.get('folio'));
     const terminado = Boolean(g0) && ['concluido', 'cancelado'].includes(g0.estado);
-    P.pintaSesion($('[data-sesion-personal]'), terminado ? 'terminados' : 'grupos', perfil);
+    // La persona instructora llega desde «Mis grupos» y ahí regresa; sólo abre los suyos (E1-01; Liber, 22/12/2026)
+    const instructor = perfil === 'instructor';
+    P.pintaSesion($('[data-sesion-personal]'), instructor ? 'mis-grupos' : terminado ? 'terminados' : 'grupos', perfil);
     // ¿Asigna la persona instructora y confirma grupos? (capacitación y administración, parámetro perfiles_asignan_instructor)
     const asigna = P.asignaInstructor(datos, perfil);
-    $('.btn-atras').href = P.conPerfil(terminado ? 'grupos-terminados.html' : 'grupos.html', perfil);
-    if (terminado) $('.btn-atras').lastChild.textContent = 'Grupos terminados';
+    $('.btn-atras').href = instructor ? 'mis-grupos.html' : P.conPerfil(terminado ? 'grupos-terminados.html' : 'grupos.html', perfil);
+    if (instructor || terminado) $('.btn-atras').lastChild.textContent = instructor ? 'Mis grupos' : 'Grupos terminados';
     // El directivo consulta los grupos sin cambiarlos (respuesta de Liber del 26/10/2026)
     const soloLectura = P.gruposSoloLectura(datos, perfil);
-    if (!g0) {
-      $('[data-bajada]').textContent = 'No se encontró el grupo. Vuelva a «Grupos».';
+    const ajeno = Boolean(g0) && instructor && g0.instructor !== P.INSTRUCTORA.usuario;
+    if (!g0 || ajeno) {
+      $('[data-bajada]').textContent = ajeno ? 'Este grupo lo da otra persona. Vuelva a «Mis grupos».' : `No se encontró el grupo. Vuelva a «${instructor ? 'Mis grupos' : 'Grupos'}».`;
       // Sin grupo no van «Personas del grupo» ni la tabla vacía (coherencia de contexto, 13/12/2026)
       $('[data-cuerpo]').hidden = true;
       return;

@@ -1071,15 +1071,17 @@
     const t = `del ${dia(a)} ${a.d}${de} al ${dia(b)} ${b.d} de ${MESES[b.m - 1]} de ${b.a}`;
     return opciones.mayuscula ? `D${t.slice(1)}` : t;
   }
-  /* Las personas de un grupo sin resultado (la base: apd.grupo_por_resolver): ni examen, ni la asistencia de todos los días
-     por debajo del mínimo. Mientras haya alguna, el grupo que ya terminó no se cierra (P124, 22/12/2026). */
+  /* Las personas de un grupo sin resultado (la base: apd.grupo_por_resolver): ni examen, ni una asistencia
+     que ya no llega al mínimo. A quien no lo alcanza ni asistiendo el último día no se le pasa lista en el examen: no hace
+     falta ese día (22/12/2026). Mientras haya alguna, el grupo que ya terminó no se cierra (P124, 22/12/2026). */
   function porResolver(datos, g) {
     const c = cursoDelGrupo(datos, g);
     if (!c) return [];
     return datos.inscripcion.filter((i) => {
       if (i.grupo_id !== g.id || !i.activa || datos.examen.some((e) => e.inscripcion_id === i.id)) return false;
       const dias = datos.asistencia.filter((a) => a.inscripcion_id === i.id);
-      return !(dias.length >= c.dias_duracion && dias.filter((a) => a.asistio).length < c.dias_minimos_asistencia);
+      const ultimo = dias.some((a) => a.dia === c.dias_duracion) ? 0 : 1;
+      return !(dias.filter((a) => a.dia < c.dias_duracion).length >= c.dias_duracion - 1 && dias.filter((a) => a.asistio).length + ultimo < c.dias_minimos_asistencia);
     });
   }
   /* Último día de un grupo (el del examen), según la duración que guardó al crearse */

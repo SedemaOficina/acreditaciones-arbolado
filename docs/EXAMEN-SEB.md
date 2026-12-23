@@ -148,3 +148,14 @@ respuestas que guardó (aciertos / preguntas × 10, un decimal, sin redondear ha
 Si falla el equipo durante el examen, no se recalcula: quien aplica lo suspende y da un código nuevo; la persona sigue
 con sus respuestas y el tiempo que le quedaba.
 
+## 7. Contrato del servidor real: deshacer el pase de lista
+
+Decisión de Liber del 22/12/2026: si quien aplica marcó «Presente» o «No llegó» a la persona equivocada, lo deshace mientras
+esa persona no haya empezado su examen. En la versión de prueba lo hace `deshacerLista` (`app/examen-servidor.js`):
+
+- El servidor comprueba que el código siga **sin empezar**, en la misma operación en que lo anula: si la persona ya empezó, no
+  se deshace y sólo queda suspender, con su motivo.
+- El código anulado no vuelve a servir: al escribirlo, la pantalla dice que ya no sirve y que levante la mano. Se conserva con
+  la hora y la cuenta de quien lo anuló.
+- La asistencia del último día se borra en `apd.asistencia`; la regla `apd.asistencia_baja` lo limita a ese día, con el curso
+  en marcha y sin examen, y deja en la bitácora lo que decía. Al marcarla otra vez, recibe otro código.

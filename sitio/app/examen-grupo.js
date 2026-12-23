@@ -67,6 +67,10 @@
     return APD_EXAMEN_API.pasarLista(fila.inscripcion.id, presente, por).then(() => (presente ? generarPara(datos, g, fila, por) : null));
   }
 
+  /* Deshace el pase de lista de una persona mientras no haya empezado su examen (decisión de Liber del 22/12/2026): en la
+     base borra la asistencia del último día (apd.asistencia_baja) y la API invalida su código, en una sola transacción */
+  function deshacerLista(fila, por) { return APD_EXAMEN_API.deshacerLista(fila.inscripcion.id, por); }
+
   /* Genera (o devuelve) el código de una persona con derecho a examen */
   function generarPara(datos, g, fila, por) {
     const c = curso(datos, g);
@@ -100,5 +104,5 @@
     });
   }
 
-  global.APD_EXAMEN_GRUPO = { lugar, grupos, curso, fechaExamen, personas, pasarLista, fotoDe };
+  global.APD_EXAMEN_GRUPO = { lugar, grupos, curso, fechaExamen, personas, pasarLista, deshacerLista, fotoDe };
 }(window));

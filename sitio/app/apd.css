@@ -325,7 +325,7 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 /* El marco de la tabla como referencia del texto sólo para el lector (a 1024 px «Solicitudes por revisar» medía 1045 px,
    17/12/2026): desde la 1.9.0 lo hace el estándar (P178, módulo «tabla»). */
 .tabla-bandeja tr[hidden] { display: none; }
-/* Una columna que todavía no aplica (revelado progresivo, 11/12/2026: «Avance» en «Aplicar el examen»): el display de
+/* Una columna que todavía no aplica (revelado progresivo, 11/12/2026): el display de
    .tabla td del estándar le gana al [hidden] del núcleo, con la misma especificidad. */
 .tabla-bandeja th[hidden], .tabla-bandeja td[hidden] { display: none; }
 /* Una opción que no aplica se oculta (revelado progresivo, 11/12/2026): el display:flex de .opcion-fila del estándar le gana al
@@ -965,23 +965,25 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .gr-tabla td:has(> .tabla-valor:empty) { display: none; }
 }
 
-/* Mis grupos de hoy (asistencia y aplicar el examen): una tarjeta por grupo con la acción del día */
-.hoy-grupos { display: grid; gap: var(--e-3); margin: var(--e-3) 0 var(--e-2); padding: 0; list-style: none; }
-.hoy-grupo { display: grid; gap: var(--e-2); padding: var(--e-4); border: var(--b-1) solid var(--linea); border-inline-start: var(--b-4) solid var(--guinda); border-radius: var(--r-caja); background: var(--blanco); }
-.hoy-grupo-cabeza { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--e-2) var(--e-3); }
-.hoy-grupo-nombre { margin: 0; font: var(--peso-semi) var(--t-md)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--texto); min-width: 0; }
-.hoy-grupo .btn-primario { margin-inline-start: 0; }
-.hoy-proximos { display: grid; gap: var(--e-2); margin: 0; padding-inline-start: var(--e-5); list-style: disc; }
-.hoy-proximo-estado { display: block; font-size: var(--t-sm); color: var(--gris); }
+/* «Mis grupos» (instructor; 22/12/2026): un renglón por grupo con sus datos, en qué va y su botón */
+.mis-grupos-seccion { margin-block-start: var(--e-5); }
+.mis-grupos-seccion > .titulo-bloque { margin-block-end: 0; }
+.mis-grupos { margin: 0; padding: 0; list-style: none; }
+.mi-grupo { display: grid; gap: var(--e-3); align-items: center; padding-block: var(--e-4); border-block-end: var(--b-1) solid var(--linea); }
+.mi-grupo[hidden] { display: none; }
+.mi-grupo-nombre { margin: 0; font: var(--peso-semi) var(--t-md)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--texto); }
+.mi-grupo-quien > .linea-datos { margin: var(--e-1) 0 0; font-size: var(--t-sm); color: var(--gris); }
+.mi-grupo-estado { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.mi-grupo > .btn { margin: 0; }
 
 @media (min-width: 560px) {
   .plan-persona { grid-template-columns: auto minmax(0, 1fr) auto; }
   .plan-persona-espera { grid-column: 3; grid-row: 1; justify-content: flex-end; }
   .plan-persona-org { grid-column: 2 / 4; }
-  .hoy-grupo-accion { width: auto; justify-self: start; }
 }
 @media (min-width: 760px) {
-  .hoy-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mi-grupo { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) calc(var(--e-11) * 2 + var(--e-5)); gap: var(--e-4); }
+  .mi-grupo > .btn { width: 100%; }
 }
 
 /* Colores forzados (alto contraste): el sistema impone sus colores y lo que se distinguía por el fondo se pierde. Lo
@@ -997,7 +999,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
    fijo, además, con (min-height: 700px). Lo fijo de cada pantalla, sumado, nunca pasa del 25 % del alto de la ventana
    (criterio de P177). Lo que el estándar de formularios 1.5.1 no trae se marca «propuesta al estándar E<n>» (sección 6 del
    diagnóstico). Las piezas que cambian de lugar en computadora las mueven APD_PERSONAL.acomodaEscritorio (Revisar y Cita de
-   cotejo), app/escritorio.js (pestañas) y app/aplicar.js («Imprimir los códigos»), y regresan a su lugar debajo de 1024 px.
+   cotejo), app/escritorio.js (pestañas), y regresan a su lugar debajo de 1024 px.
      1 · Lo común: medidas; lo que sólo es de escritorio; cabecera compacta del personal; pestañas desde 1024 px; composición
          con columna lateral; la barra de acciones y el botón «Menú de pruebas».
      2 · Revisar una solicitud y Cita de cotejo.   3 · Inicio del personal.   4 · «Grupos».
@@ -1019,7 +1021,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 }
 /* Lo que sólo es de escritorio no se ve en teléfono ni en tableta */
 .franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .franja-hechos, .pago-linea,
-.indicadores-inicio, .espera-cabeza, .plan-persona-folio, .cuenta-corta { display: none; }
+.indicadores-inicio, .espera-cabeza, .plan-persona-folio { display: none; }
 
 /* Pestañas sólo desde 1024 px (app/escritorio.js: inicio del personal, «Grupos» y ficha del grupo). Debajo, la lista de
    pestañas no se ve y cada panel es la sección de siempre. Propuesta al estándar E14 («pestañas desde un ancho»). */
@@ -1356,45 +1358,15 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .barra-acciones-fija:not([hidden]) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .barra-acciones-fija > .asis-totales { grid-column: 1; grid-row: 1; }
   .barra-acciones-fija > .acciones-grupo { grid-column: 2; grid-row: 1; margin: 0; }
+  .barra-acciones-fija > .acciones-grupo > .btn { margin: 0; }
   .barra-acciones-fija > [data-falta-marcar] { grid-column: 1 / -1; grid-row: 2; }
 }
 
-/* ───── 6 · Aplicar el examen (DIAGNOSTICO 4.6, con el cambio de Liber del 25/10/2026: una persona por renglón) ───── */
-/* Los avisos del grupo, juntos con el mismo espacio que tenían sueltos en .grupo-examen */
+/* ───── 6 · Aplicar el examen: en tres momentos desde el 22/12/2026 (app/examen.css) ───── */
 .avisos-grupo { display: grid; gap: var(--e-3); }
 @media (min-width: 1024px) {
-  /* Los datos del grupo en una línea: cada par rótulo y valor seguido (el rótulo en gris los separa); si no caben, el par
-     pasa completo al renglón siguiente. Propuesta al estándar E11 (datos de rótulo y valor en línea o en rejilla). */
-  .grupo-en-linea > .datos { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-6); padding-block: var(--e-2); border-block-end: var(--b-1) solid var(--linea); }
-  .grupo-en-linea > .datos > .datos-par { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--e-2); padding: 0; border: 0; }
-  .grupo-en-linea > .datos .datos-valor { font-size: var(--t-md); }
-  .grupo-en-linea .grupo-titulo { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--e-2); }
   /* Los avisos del grupo en una sola fila */
   .avisos-grupo { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--e-11) * 4)), 1fr)); }
-  /* Franja del pase de lista: título, cuenta corta e «Imprimir los códigos» en el primer renglón; la explicación, la cuenta
-     completa (role="status") y la lista debajo. Las tres piezas de la franja son celdas de la misma fila de la rejilla, con
-     el mismo fondo y el mismo filete: juntas se ven como una sola banda, fija desde 700 px de alto (.franja-fija, sección 8).
-     Propuesta al estándar E2 y E7. */
-  .pase-lista { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
-  .pase-lista > * { grid-column: 1 / -1; }
-  .pase-lista > .titulo-bloque, .pase-lista > .cuenta-corta, .pase-lista > .franja-accion {
-    grid-row: 1; align-self: stretch; margin: var(--e-seccion) 0 var(--e-3); padding-block: var(--e-3); background: var(--blanco);
-    border-block-start: var(--b-2) solid var(--dorado); border-block-end: var(--b-1) solid var(--linea);
-  }
-  .pase-lista > .titulo-bloque { grid-column: 1; display: flex; align-items: center; }
-  .pase-lista > .cuenta-corta { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-2); padding-inline: var(--e-4); font-size: var(--t-md); color: var(--texto); }
-  .pase-lista > .franja-accion { grid-column: 3; display: flex; align-items: center; }
-  .franja-accion > .btn { width: auto; }
-  .cuenta-corta-dato { white-space: nowrap; }
-  .cuenta-corta strong { font-size: var(--t-lg); font-family: var(--fuente-titulo); }
-  /* Renglón de cada persona, más compacto: «Ampliar» a la derecha de la fotografía, no debajo. La fotografía conserva sus
-     96 px (es la verificación de identidad) y se sigue ampliando ahí mismo. El código, grande. */
-  .pase-lista .examen-foto-boton { grid-template-columns: auto auto; align-items: end; justify-items: start; }
-  .pase-lista .examen-codigo { font-size: var(--t-xl); }
-}
-@media (min-width: 1024px) and (min-height: 700px) {
-  /* El control enfocado no queda debajo de la franja fija */
-  html:has(.pase-lista) { scroll-padding-top: calc(var(--e-11) + var(--e-4)); }
 }
 
 /* ───── 7 · Ficha del grupo (DIAGNOSTICO 4.9) ───── */
@@ -1413,12 +1385,12 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 }
 
 /* ───── 8 · Lo fijo (común; al final para que gane a la presentación de cada pieza) ─────
-   Sólo con alto suficiente (P177). En cada pantalla, a lo más: la franja de arriba (Revisar, Cita de cotejo de 1024 a 1279 px,
-   pase de lista) o la barra de acciones de abajo (Asistencia), nunca las dos, y el encabezado de la tabla del inicio; las
+   Sólo con alto suficiente (P177). En cada pantalla, a lo más: la franja de arriba (Revisar, Cita de cotejo de 1024 a
+   1279 px) o la barra de acciones de abajo (Asistencia y Aplicar el examen), nunca las dos, y el encabezado de la tabla del inicio; las
    columnas laterales cuentan por su ancho y caben en la ventana. Sumado, nunca más del 25 % del alto. */
 @media (min-width: 1024px) and (min-height: 700px) {
   /* Franja fija arriba (propuesta al estándar E2: .franja-fija con su alto, --alto-franja, para que el visor y el foco lo
-     sepan): la franja de contexto de Revisar y de la cita de cotejo, y las tres celdas de la franja del pase de lista */
+     sepan): la franja de contexto de Revisar y de la cita de cotejo */
   .franja-fija { position: sticky; top: 0; z-index: var(--z-barra); }
   /* Barra de acciones fija abajo (propuesta al estándar E7: hoy .acciones-fijas se vuelve estática desde 760 px). Queda
      debajo del botón «Menú de pruebas», que va encima del lugar que ella le reserva a la izquierda. */

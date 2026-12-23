@@ -108,7 +108,7 @@
     return g ? { s, ins, g, c: APD.cursoDelGrupo(datos, g) } : null;
   }
   // El código de examen vigente de la persona (servidor simulado del examen; sólo en las páginas que lo cargan)
-  const codigoDe = (x) => (global.APD_EXAMEN_API ? APD_EXAMEN_API.delGrupo(x.g.id).find((r) => r.inscripcion_id === x.ins.id && !r.reemplazado_por) : null);
+  const codigoDe = (x) => (global.APD_EXAMEN_API ? APD_EXAMEN_API.delGrupo(x.g.id).find((r) => r.inscripcion_id === x.ins.id && !r.reemplazado_por && !r.anulado) : null);
   const acreditacionDe = (st, datos) => { const s = solicitudDe(st, datos); return s ? datos.acreditacion.find((a) => a.solicitud_id === s.id && !a.cancelada_en) : null; };
   // «Como si fuera ese día»: el curso empieza hoy (evento «iniciar» de la prueba, el mismo del menú de pruebas en la ficha)
   function inicia(g) {
@@ -448,7 +448,7 @@
         const b = x && (await hasta(() => $(`[data-filas] [data-accion="presente"][data-ins="${x.ins.id}"]`)));
         if (!b) return 'No está la persona en el pase de lista.';
         b.click();
-        return (await hasta(() => $(`[data-filas] tr[data-ins="${x.ins.id}"] .examen-codigo`))) ? '' : 'No se generó el código.';
+        return (await hasta(() => $(`[data-filas] li[data-ins="${x.ins.id}"] .examen-codigo`))) ? '' : 'No se generó el código.';
       } },
     { papel: 'Persona solicitante, en el salón de cómputo', quien: nombreDe, titulo: 'Presenta el examen',
       que: (st, datos) => { const x = inscripcionDe(st, datos); const r = x && codigoDe(x); return `Ahora eres la persona frente a la computadora del salón. Escribe tu código${r ? ` ${r.codigo}` : ''}, presiona «Entrar al examen», contesta y envía. Con «Contestar todas bien» del menú de pruebas va más rápido.`; },
