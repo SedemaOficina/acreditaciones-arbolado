@@ -673,11 +673,12 @@
     ex = conPendientes(Object.assign(v, { respuestas: v.respuestas, repone_a: v.repone_a || ex.repone_a }));
     if (v.situacion === 'suspendido' && antes !== 'suspendido') return pintaSuspendido();
     if (v.situacion === 'terminado' && $('[data-vista="resultado"]').hidden) return pintaResultado();
-    if (v.situacion === 'reemplazado') {
+    if (['reemplazado', 'anulado'].includes(v.situacion)) {
       paraReloj(); guardaAbierto(null); ex = null;
       muestra('entrar', $('#codigo'));
       const aviso = $('[data-aviso-entrar]');
-      $('.aviso-texto', aviso).textContent = 'Se te dio un código nuevo. Escríbelo para seguir con tu examen: tus respuestas están guardadas.';
+      $('.aviso-texto', aviso).textContent = v.situacion === 'anulado' ? 'Tu código ya no sirve. Levanta la mano: quien aplica el examen te ayuda.'
+        : 'Se te dio un código nuevo. Escríbelo para seguir con tu examen: tus respuestas están guardadas.';
       aviso.hidden = false;
       return;
     }

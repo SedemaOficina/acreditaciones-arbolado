@@ -170,7 +170,7 @@
   /* La pausa abierta (decisión de Liber del 25/10/2026): un examen en curso sin señal de su pantalla desde hace más de
      sin_senal_s segundos está detenido desde la última señal. null si no lo está. */
   function pausaAbierta(reg, t = ahoraMs()) {
-    if (!reg.iniciado_en || reg.terminado_en || reg.suspendido || reg.reemplazado_por) return null;
+    if (!reg.iniciado_en || reg.terminado_en || reg.suspendido || reg.reemplazado_por || reg.anulado) return null;
     const desde = aMs(reg.senal_en || reg.iniciado_en);
     return t - desde > parametros().sin_senal_s * 1000 ? { desde, ms: t - desde } : null;
   }
@@ -206,9 +206,10 @@
       pausas: (reg.eventos || []).filter((b) => b.evento === 'pausa').length
     };
   }
-  /* Situación de un código: sin_empezar, contestando, terminado, suspendido, reemplazado */
+  /* Situación de un código: sin_empezar, contestando, terminado, suspendido, reemplazado, anulado */
   function situacion(reg) {
     if (reg.reemplazado_por) return 'reemplazado';
+    if (reg.anulado) return 'anulado';
     if (reg.suspendido) return 'suspendido';
     if (reg.terminado_en) return 'terminado';
     return reg.iniciado_en ? 'contestando' : 'sin_empezar';
@@ -281,7 +282,7 @@
     /* Genera el código de una persona inscrita (si ya tiene uno vigente, devuelve ése) */
     generar({ inscripcion_id, folio, persona, grupo, tipo, modalidad, minima, por, preguntas: cuantas, minutos: mins }) {
       const t = lee();
-      const vigente = Object.values(t).find((r) => r.inscripcion_id === inscripcion_id && !r.reemplazado_por);
+      const vigente = Object.values(t).find((r) => r.inscripcion_id === inscripcion_id && !r.reemplazado_por && !r.anulado);
       if (vigente) return responde(vigente);
       const ex = BANCO.examenDe(tipo, modalidad);
       const codigo = nuevoCodigo(t);
@@ -303,7 +304,7 @@
     reponer(codigo, por) {
       const t = lee();
       const reg = alDia(t, codigo);
-      if (!reg || reg.reemplazado_por) return falla(null, 'Ese código ya no está vigente.');
+      if (!reg || reg.reemplazado_por || reg.anulado) return falla(null, 'Ese código ya no está vigente.');
       if (reg.terminado_en) return falla(null, 'Ese examen ya se envió: no hace falta otro código.');
       const nuevo = nuevoCodigo(t);
       t[nuevo] = Object.assign({}, reg, { codigo: nuevo, generado_en: ahora(), generado_por: por, repone_a: codigo, otro_equipo: 0 });
@@ -319,10 +320,26 @@
       if (!escribeEn(LISTA, l)) return noGuarda('lista');
       return responde(l[inscripcion_id]);
     },
+    /* Deshace el pase de lista de una persona mientras no haya empezado su examen (decisión de Liber del 22/12/2026): vuelve a
+       quedar por pasar lista y el código que se le dio ya no abre nada. Con el examen empezado ya no se deshace: se suspende. */
+    deshacerLista(inscripcion_id, por) {
+      const t = lee();
+      const previo = Object.values(t).find((r) => r.inscripcion_id === inscripcion_id && !r.reemplazado_por && !r.anulado);
+      const reg = previo ? alDia(t, previo.codigo) : null;
+      if (reg && situacion(reg) !== 'sin_empezar') return falla(null, 'Ya empezó su examen: el pase de lista no se puede deshacer.');
+      if (reg) {
+        reg.anulado = { en: ahora(), por };
+        if (!escribe(t)) return noGuarda('lista');
+      }
+      const l = leeDe(LISTA);
+      delete l[inscripcion_id];
+      if (!escribeEn(LISTA, l)) return noGuarda('lista');
+      return responde({ codigo: reg ? reg.codigo : null });
+    },
     suspender(codigo, motivo, por) {
       const t = lee();
       const reg = alDia(t, codigo);
-      if (!reg || reg.reemplazado_por) return falla(null, 'Ese código ya no está vigente.');
+      if (!reg || reg.reemplazado_por || reg.anulado) return falla(null, 'Ese código ya no está vigente.');
       if (reg.terminado_en) return falla(null, 'Ese examen ya se envió y ya está calificado: no se puede suspender.');
       cierraPausa(reg, ahoraMs(), 'suspendido');
       reg.suspendido = { motivo: String(motivo || '').trim(), en: ahora(), por };
@@ -342,6 +359,7 @@
       const reg = alDia(t, codigo);
       if (!reg) return falla('codigo', 'Ese código no existe. Revisa que lo escribiste igual que en tu papel.', 'no_existe');
       if (reg.reemplazado_por) return falla('codigo', 'Ese código ya no sirve porque se te dio otro. Usa el código nuevo o pide ayuda a quien aplica el examen.', 'reemplazado');
+      if (reg.anulado) return falla('codigo', 'Ese código ya no sirve. Pide ayuda a quien aplica el examen.', 'anulado');
       // Un examen enviado sólo se vuelve a ver en la pantalla en que se presentó; en otra computadora el código ya no
       // muestra el nombre ni la calificación a quien tenga el papel (código de un solo uso; auditoría «intentar romperlo»,
       // F3 B11). La persona ve su calificación en «Mis trámites».
