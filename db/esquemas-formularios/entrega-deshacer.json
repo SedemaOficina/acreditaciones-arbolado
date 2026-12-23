@@ -1,0 +1,21 @@
+{
+  "formulario": "entrega-deshacer.html",
+  "generado": "2026-12-23T03:39:24.078Z",
+  "campos": {
+    "motivo": {
+      "etiqueta": "Motivo",
+      "tipo": "textarea",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Registrar por qué se deshace la entrega; queda en «Datos corregidos» (apd.correccion).",
+      "atributos": {
+        "minlength": "10",
+        "maxlength": "400"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

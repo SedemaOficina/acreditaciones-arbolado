@@ -1,6 +1,6 @@
 {
   "formulario": "factura.html",
-  "generado": "2026-12-13T17:22:04.352Z",
+  "generado": "2026-12-23T03:39:23.984Z",
   "campos": {
     "factura_pago": {
       "etiqueta": "Factura en PDF",

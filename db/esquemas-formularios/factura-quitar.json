@@ -1,0 +1,21 @@
+{
+  "formulario": "factura-quitar.html",
+  "generado": "2026-12-23T03:39:24.028Z",
+  "campos": {
+    "motivo": {
+      "etiqueta": "Motivo",
+      "tipo": "textarea",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Registrar por qué se quita la factura; queda en «Datos corregidos» (apd.correccion).",
+      "atributos": {
+        "minlength": "10",
+        "maxlength": "400"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

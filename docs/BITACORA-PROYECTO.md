@@ -3769,3 +3769,24 @@ maqueta (`maquetas/capacitacion-examen/`) y eligió «Sí, todo».
 - P241 sigue con la Dirección: a quien no llegó no se le asigna resultado; «Mis grupos» lo dice y no lo cuenta como tarea.
 - `examen.html`: encabezado bajo, para que «Siguiente» se vea a 1366 × 768. `material.html`: el examen es a libro cerrado.
 - P190 y P198, resueltos.
+
+## 2026-12-23 · Bloque 205 · Salidas para los atorones (repaso de la auditoría C8)
+
+Pregunta de Liber: si alguien queda atrapado en algún punto o si un error no se puede corregir. La auditoría C8 se repitió sobre
+la 0.155; de sus fichas eligió «Sí, los dos primeros bloques».
+
+- Examen suspendido: «Código nuevo» en «Aplicación de examen». Lo decía `docs/EXAMEN-SEB.md` y no estaba en pantalla, y el grupo
+  no se cerraba. La suspensión detiene el tiempo.
+- «Dar de baja» con el curso en marcha, mientras la persona no tenga resultado. Es la salida provisional que daba P241.
+- «Cancelar la reposición» en «Mis trámites» y en «Atender una reposición».
+- «Deshacer la entrega» en la ficha de la acreditación (Dirección y administración).
+- «Cargar la factura» avisa si el nombre y el RFC no son los de la persona, y «Quitar esta factura» libera su folio fiscal.
+- «Regresar el cotejo documental» en «Consulta de trámites», con cita nueva (Dirección y administración).
+- La base exige un documento marcado para regresar la solicitud desde la cita (`cotejo_sin_documento`).
+- Cambios de correo y teléfono, en la bitácora (`contacto`).
+- Falla encontrada al probar: si la persona cargaba su documento durante la pausa y nadie retomaba la cita, el cierre nocturno se
+  detenía para todas las pausas de esa noche. Corregida en `apd.cerrar_pausas_vencidas`.
+- Pruebas permanentes: `SOLO=salidas` en `probar-sitio`, el código nuevo de un suspendido en `probar-examen`, tres esquemas nuevos
+  y las reglas de la base (689).
+- Se anotan P242 a P245: correo sin acceso, examen que no se puede aplicar, falta mal marcada con el grupo cerrado y renovación
+  con la acreditación anterior cancelada.

@@ -8507,7 +8507,11 @@ async function salidasC8(navegador) {
         const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
         comprueba(!v.length, t(`${que}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
       }
-      await captura(page, `salidas-${nombre}-${ancho}`);
+      // Un diálogo se fotografía como se ve, sin la página de abajo; y siempre con los estilos del módulo «modal»
+      const dialogo = await page.evaluate(() => { const d = document.querySelector('dialog[open]'); return d && { borde: parseFloat(getComputedStyle(d).borderTopWidth), radio: parseFloat(getComputedStyle(d).borderTopLeftRadius) }; });
+      if (dialogo) comprueba(!dialogo.borde && dialogo.radio > 0, t(`${que}: el diálogo lleva los estilos del estándar`));
+      if (dialogo && CAPTURAS) await page.screenshot({ path: join(CAPTURAS, `salidas-${nombre}-${ancho}.png`) });
+      else await captura(page, `salidas-${nombre}-${ancho}`);
     };
     /* Un diálogo con motivo: con uno corto no pasa; con uno completo, sí */
     const conMotivo = async (id, motivo, que) => {

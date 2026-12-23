@@ -36,13 +36,14 @@ Prioridad:
 | T1 | Un día antes de la cita | Recordatorio con hora, lugar, documentos impresos, comprobante de pago e identificación | Recomendable |
 | T2 | **Resultado de la cita** | Según lo que pasó: cotejo documental terminado, con el número de su expediente físico y que el siguiente paso es que la Secretaría le asigne un grupo del curso; cita en pausa, qué documento cargar hoy y dónde; regresó con observaciones, qué corregir en línea; sin pago o sin presentarse, su cita nueva; solicitud cerrada por segunda inasistencia | Indispensable |
 | T3 | Cuenta bloqueada por identidad | Que la cuenta está bloqueada mientras la Secretaría aclara el caso, y que para aclararlo se presente con su identificación oficial en la sede, en el horario de informes (P79, Liber, 21/12/2026). No se le dice qué observó el personal | Indispensable |
+| T4 | Se corrigió un error del personal (repaso de la auditoría C8, 23/12/2026) | Según el caso: se regresó su cotejo documental (motivo y cita nueva); se quitó una factura que no era la suya (se le avisará cuando se cargue la correcta); se deshizo la entrega de su credencial (sigue vigente y está por entregar) | Indispensable (cotejo regresado); recomendable |
 
 ## 4. Grupo, curso y examen
 
 | # | Momento | Contenido | Prioridad |
 |---|---|---|---|
 | G1 | Grupo asignado | Se envía al confirmar el grupo, al menos 7 días antes del curso, o al agregar a la persona a un grupo ya confirmado: fechas del curso, hora de entrada, sede y asistencia mínima, y enlace al material de estudio | Indispensable |
-| G2 | Cambio o cancelación del grupo, o baja | Qué cambió y qué sigue: vuelve a esperar grupo y conserva su lugar por antigüedad | Indispensable |
+| G2 | Cambio o cancelación del grupo, o baja | Qué cambió y qué sigue: vuelve a esperar grupo y conserva su lugar por antigüedad. Si la baja es con el curso en marcha, que tomará el curso completo con otro grupo (repaso de la auditoría C8, 23/12/2026) | Indispensable |
 | G3 | Un día antes del curso | Recordatorio | Recomendable |
 | G4 | Resultado del examen | Si aprobó, si no alcanzó la calificación mínima o si no tuvo derecho a examen por faltas, con su calificación y asistencia; si aprobó, que recoge su credencial ese mismo día en la oficina del Vivero Nezahualcóyotl | Recomendable (se le dice el mismo día en la sede) |
 
@@ -58,7 +59,7 @@ Prioridad:
 | A4 | Vencida, todavía renovable | Que puede renovar hasta un año después del vencimiento | Recomendable |
 | A5 | Un mes antes de que termine el año para renovar | Que después tendrá que tramitar una nueva | Recomendable |
 | A6 | Acreditación cancelada (P120, sesión del 23/10/2026) | Que la Secretaría canceló su acreditación, desde cuándo, el motivo y el fundamento, y que ya no puede trabajar con ella ni renovarla; si tenía una renovación o una reposición en trámite, que se cancelaron. Cómo se notifica y la garantía de audiencia los fija la Dirección Jurídica (P120) | Indispensable |
-| A7 | Reposición de la credencial (P140, sesión del 23/10/2026) | Según el paso: el acta tiene observaciones (qué corregir); el acta se aceptó (la cuota y dónde recoger la credencial); la credencial se repuso (el mismo número y la misma vigencia) | Indispensable (observaciones y acta aceptada); recomendable (repuesta) |
+| A7 | Reposición de la credencial (P140, sesión del 23/10/2026) | Según el paso: el acta tiene observaciones (qué corregir); el acta se aceptó (la cuota y dónde recoger la credencial); la credencial se repuso (el mismo número y la misma vigencia); se canceló la reposición (el motivo, que su acreditación sigue vigente y que puede pedir otra; 23/12/2026) | Indispensable (observaciones y acta aceptada); recomendable (repuesta) |
 
 ## 6. Al personal y a la Dirección
 

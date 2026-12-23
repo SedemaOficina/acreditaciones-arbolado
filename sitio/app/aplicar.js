@@ -419,7 +419,7 @@
             ? [`Su examen deja de estar suspendido y sigue donde se quedó: mismas preguntas, sus respuestas${quedaba ? ` y ${quedaba} de tiempo` : ''}.`, 'La suspensión y su motivo quedan en la bitácora del examen.']
             : [`El código ${r.codigo} deja de servir.`, 'El examen sigue igual con el código nuevo: mismas preguntas, respuestas guardadas y el tiempo que le quede.'],
           si: 'Sí, dar un código nuevo' })
-          .then((si) => { if (si) API.reponer(r.codigo, INSTRUCTOR.usuario).then((nuevo) => { recientes[f.inscripcion.id] = Date.now(); pinta(true); FormKit.anuncia(`Código nuevo de ${nombre}: ${nuevo.codigo.split('').join(' ')}.`); }, noSeHizo(nombre)); });
+          .then((si) => { if (si) API.reponer(r.codigo, INSTRUCTOR.usuario).then((nuevo) => { recientes[f.inscripcion.id] = Date.now(); $('[data-aviso-accion]').hidden = true; pinta(true); FormKit.anuncia(`Código nuevo de ${nombre}: ${nuevo.codigo.split('').join(' ')}.`); }, noSeHizo(nombre)); });
       } else if (b.dataset.accion === 'suspender') {
         suspenderA = { codigo: codigoDe(f.inscripcion.id).codigo, nombre, boton: b };
         $('[data-suspender-titulo]').textContent = `¿Suspender el examen de ${nombre}?`;

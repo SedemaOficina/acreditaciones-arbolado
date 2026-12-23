@@ -33,6 +33,8 @@ Transiciones admitidas (cualquier otra se rechaza con `transicion_invalida`):
 | → acreditada | Al emitir la acreditación | Solicitud aprobada; se emite con la fecha del día |
 | → cancelada / concluida_sin_atender | Persona o personal (y la base: dos inasistencias al cotejo documental o las oportunidades de corrección agotadas) | Motivo. La persona cancela sólo la suya (`no_es_de_la_persona`) y hasta antes de su cotejo documental (`cancelar_tras_cotejo`); el personal, en cualquier estado abierto, con la causa al inicio del motivo (auditoría C8, D1, 20/12/2026). Si estaba en un grupo, sale de él. Al cancelar, su cita de cotejo documental abierta (por atender o en pausa) queda `cancelada`, con el motivo (decisión 8, 2026-10-19). La base guarda el estado anterior (`estado_antes_cierre`) |
 | Reabrir (`rechazada`, `cancelada`, `concluida_sin_atender`, `sin_derecho_examen` → donde estaba) | Dirección o administración (`perfiles_reabren`; si no, `reabrir_sin_permiso`; la persona, `transicion_invalida`) | Auditoría C8, D3 (20/12/2026). Dentro de `dias_habiles_reabrir` días hábiles desde el cierre (10; `reabrir_fuera_de_plazo`), con motivo (`reabrir_sin_motivo`) y origen (cita, soporte o error del personal). Regresa a donde estaba (`apd.destino_reapertura`; otro destino, `reabrir_destino`; sin estado anterior, `reabrir_sin_destino`): la rechazada a revisión, la que quedó sin derecho a examen a la espera de grupo (sale del grupo concluido), la cancelada o concluida al paso en que estaba (con grupo, a la espera). A la cita, con una cita nueva (`reabrir_sin_cita`); cerrada por inasistencias, la última queda `anulada` y no cuenta (sólo así: `inasistencia_anulada`). No se reabre si la persona ya inició otra de esa acreditación (`reabrir_con_otra_activa`). Queda en `apd.correccion` (dato `estado_solicitud`) |
+| Regresar el cotejo documental (`lista_para_curso` → `validada_en_linea`) | Dirección o administración (`perfiles_reabren`; `regresar_cotejo_sin_permiso`) | Repaso de la auditoría C8 (23/12/2026). Concluido por error y sin grupo todavía. Con motivo (`regresar_cotejo_sin_motivo`) y una cita nueva (`regresar_cotejo_sin_cita`). La cita anterior queda como atendida; para concluir otra vez se atiende la nueva. Conserva su factura y su antigüedad en la espera. Queda en `apd.correccion` (dato `estado_solicitud`) |
+| Quitar la factura (en `lista_para_curso`) | Facturación o administración (`factura_de_facturacion`) | Repaso de la auditoría C8 (23/12/2026). Cargada en la solicitud equivocada y antes de que la persona tenga grupo, con motivo (`quitar_factura_sin_motivo`). Si ya no ampara a nadie queda retirada y su folio fiscal, libre; la de gobierno que ampara a otras sigue valiendo para ellas. Una factura retirada no se vuelve a ligar (`factura_retirada`): se carga otra vez. Queda en `apd.correccion` (dato `factura_quitada`). La pantalla avisa, sin bloquear, si el nombre y el RFC no son los de la persona |
 | Calificación recalculada (P07) | Sólo el examen en línea (nadie del personal la escribe: `calificacion_no_se_escribe`) | Cuando se corrige la clave de una pregunta, con las respuestas guardadas y motivo; sólo calificaciones del examen en línea, antes de emitir (`calificacion_emitida`) y dentro de `dias_habiles_reabrir` días hábiles desde la captura (`calificacion_fuera_de_plazo`); sólo la calificación (`campo_inmutable`). El resultado se recalcula, aprobada ↔ no acreditada; nadie más lo cambia así (`transicion_invalida`). Queda en `apd.correccion` (dato `calificacion`, `recalculo`) |
 
 **Elegibilidad** (al iniciar la solicitud, y otra vez sólo si en borrador cambia el curso o la acreditación a renovar):
@@ -91,7 +93,7 @@ No se guarda: se calcula con la fecha del día (`apd.estado_acreditacion`, `apd.
 | `con_observaciones` → `solicitada` | La persona | Otra acta (`acta_sin_cambio`); la bitácora conserva la anterior. El acta no cambia en otro paso (`acta_fuera_de_turno`) |
 | `solicitada` → `acta_aceptada` | Personal | Fija el monto de la cuota vigente ese día (`apd.cuota`, clave `reposicion_credencial`); un cambio posterior no lo altera |
 | `acta_aceptada` → `repuesta` | Personal, en el Vivero | La factura de la cuota: RFC válido, nombre y folio fiscal que no se repite con otra reposición ni con una solicitud (`sin_factura`, `folio_fiscal_repetido`; la factura no se captura en otro paso: `factura_fuera_de_turno`). La base pone el día y quién. La acreditación no cambia: mismo número, emisión y vigencia |
-| abierta → `cancelada` | Cualquiera, con motivo (`reposicion_sin_motivo`); la base, al cancelar la acreditación | — |
+| abierta → `cancelada` | La persona en «Mis trámites» o el personal en «Atender una reposición», hasta antes de entregarla y con motivo (`reposicion_sin_motivo`); no el directivo ni la persona instructora (`reposicion_solo_consulta`); la base, al cancelar la acreditación | La acreditación sigue igual y se puede pedir otra |
 
 Otro cambio de paso es `transicion_reposicion`; el motivo (pérdida o robo) sólo cambia al corregir el acta. La cuota la
 cambia sólo el personal (`cuota_de_personal`), con su publicación y su fecha de inicio (`cuota_monto_ck`), y queda en la
@@ -261,7 +263,15 @@ Deja un renglón en `apd.correccion` (antes, después, motivo, dónde, quién, p
 (`correccion_<dato>`). Sólo la escriben las reglas: la cuenta del servicio la lee. Datos activos: `curp` (además
 `curp_sin_motivo`) y `nombre` (nombre y apellidos), y desde el bloque 180 `factura` (de público en general a su nombre,
 sólo en la cita abierta y antes de que haya factura; la pantalla del cotejo manda un motivo fijo). Correo y teléfono no
-son correcciones: los cambia la persona.
+son correcciones: los cambia la persona, y cada cambio queda en la bitácora con el dato anterior y el nuevo (`contacto`;
+repaso de la auditoría C8, 23/12/2026).
+
+Errores del propio personal (origen `error_personal`; repaso de la auditoría C8, 23/12/2026): además de reabrir, regresar un
+cotejo documental y quitar una factura (ver «Solicitud»), **deshacer una entrega** de credencial (dato `entrega`): la
+Dirección o la administración (`deshacer_entrega_sin_permiso`), con motivo (`deshacer_entrega_sin_motivo`); no si la
+credencial se entregó antes del sistema (`entrega_ya_registrada`), la acreditación está cancelada (`entrega_de_cancelada`) o
+la persona ya pidió reponerla (`entrega_con_reposicion`). La credencial vuelve a estar por entregar; su fotografía y su
+comprobante dejan de ser los vigentes y al entregarla se cargan otros.
 
 En pantalla (bloque 180): «Corregir un dato» en la ficha de la persona de «Consulta de trámites» y el atajo desde
 «¿Es la persona?» del cotejo documental. La CURP nueva debe tener la forma de una CURP y no tenerla otra cuenta
@@ -272,8 +282,8 @@ persona no los cambia (`solicitud_cerrada`); el personal los corrige en `enviada
 `lista_para_curso`. Con grupo, no (`correccion_con_grupo`: se le da de baja, se corrige y se vuelve a inscribir); cerrada,
 tampoco. Con observaciones los corrige la persona sólo si se observó su documento (`correccion_solo_observado`). Los
 estudios corregidos van completos (`correccion_estudios_incompletos`); en dictaminador ya validado, el perfil corregido
-debe seguir cumpliendo con los años declarados (`correccion_perfil_no_cumple`: necesita otra revisión). Una factura de
-gobierno que ampara a varias impide cambiar la adscripción de una (`correccion_factura_compartida`). La pantalla recuerda
+debe seguir cumpliendo con los años declarados (`correccion_perfil_no_cumple`: en su cita se marca su comprobante de estudios y se regresa con observaciones). Una factura de
+gobierno que ampara a varias impide cambiar la adscripción de una hasta que Facturación la quite de esa solicitud (`correccion_factura_compartida`). La pantalla recuerda
 pedir el gafete o la constancia laboral si la adscripción es de gobierno (P215). Correo C8 con el folio de la solicitud.
 
 ## Sin registro asistido (decisión de Liber del 26/10/2026)
