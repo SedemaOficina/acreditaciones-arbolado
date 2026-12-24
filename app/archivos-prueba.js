@@ -865,7 +865,7 @@
       const dia = examen && examen > corte ? examen : corte;
       const en = t.enSuDia(e.en, dia);
       const prefijo = `${s.tipo_acreditacion === 'dictaminador' ? 'DT' : 'PD'}-${dia.slice(0, 4)}-`;
-      const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
+      const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4,}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
       const numero = `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
       const vence = APD.sumaDias(APD.sumaMeses(dia, 12), -1);
       const a = { id: `prueba-${numero}`, numero, origen: 'sistema', vence_en: vence, emitida_en: dia, de_prueba: true, cancelada_en: null,
