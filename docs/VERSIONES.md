@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.158 | 24/12/26, 10:55 a.m. | Une #129: Estándar de formularios 1.9.4 (bloque 207) |
 | 0.157 | 23/12/26, 5:58 p.m. | Une #128: Estándar de formularios 1.9.3 (bloque 206) |
 | 0.156 | 22/12/26, 10:49 p.m. | Une #126: salidas para los atorones del trámite (bloque 205) |
 | 0.155 | 22/12/26, 8:56 p.m. | Une #125: «Mis grupos» y «Aplicación de examen» en tres momentos (bloque 204) |
