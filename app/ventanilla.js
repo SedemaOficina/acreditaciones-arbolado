@@ -107,8 +107,6 @@
   let cancelando = null;
   let hecho = null;
   const dCancelar = X && X.dialogo('cancelar-personal', {
-    palabra: 'CANCELAR',
-    textoPalabra: 'Escriba CANCELAR, en mayúsculas, para confirmar.',
     alAbrir(datos, p, s) {
       cancelando = { p, s };
       $('[data-cancelar-titulo]').textContent = `¿Cancelar la solicitud ${s.folio} de ${APD.nombreCompleto(p)}?`;

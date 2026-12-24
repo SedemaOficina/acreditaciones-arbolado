@@ -34,5 +34,5 @@
 
 /* En un renglón (.fila) la fecha con «Hoy» ocupa la fila del control de la subrejilla del núcleo (P224, 1.9.2). */
 @supports (grid-template-rows: subgrid){
-  .fecha-grupo{grid-row:3}
+  :where(.fila,.fila-3,.fila-2-1) .fecha-grupo{grid-row:3}
 }

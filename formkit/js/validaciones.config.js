@@ -450,6 +450,17 @@
       limpiaPegado: (v) => CONFIG.formatos['folio-fiscal'].normaliza(v),
       valida: (v, a = {}, cfg = CONFIG) => (/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(v) ? '' : cfg.mensajes.fmtFolioFiscal)
     },
+    /* Confirmación escrita de algo que no se deshace (P240): data-palabra="CANCELAR". Minúsculas y
+       espacios alrededor no cuentan. No es un dato: el sistema la comprueba y la descarta. */
+    palabra: {
+      descripcion: 'Palabra que se escribe para confirmar algo que no se deshace (data-palabra)',
+      inputmode: 'text', autocomplete: 'off',
+      normaliza: (v) => recorta(v).toLocaleUpperCase('es-MX'),
+      valida: (v, a = {}, cfg = CONFIG) => {
+        const palabra = recorta(a.palabra || '').toLocaleUpperCase('es-MX');
+        return palabra && v === palabra ? '' : plantilla(cfg.mensajes.fmtPalabra, { palabra });
+      }
+    },
     contrasena: {
       descripcion: 'Contraseña: sin límite máximo restrictivo ni bloqueo del pegado',
       inputmode: 'text', autocomplete: 'new-password',
@@ -600,7 +611,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.9.2',
+    version: '1.9.4',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -685,6 +696,7 @@
       fmtCoordenadas: 'Escribe latitud y longitud separadas por coma. Ejemplo: 19.4326,-99.1332',
       fmtCoordenadasRango: 'Las coordenadas están fuera de rango: la latitud va de -90 a 90 y la longitud de -180 a 180.',
       fmtFolio: 'Escribe el folio tal como aparece en tu acuse, con letras, números y guiones.',
+      fmtPalabra: 'Escribe {palabra} para confirmar.',
       fmtFolioFiscal: 'El folio fiscal tiene 36 caracteres: números y letras de la A a la F, en grupos de 8, 4, 4, 4 y 12 separados por guiones. Cópialo como aparece en la factura.',
       fmtContrasenaMin: 'La contraseña necesita al menos {min} caracteres. Una frase larga es más segura que una palabra con símbolos.',
       fmtContrasenaMax: 'La contraseña admite hasta {max} caracteres.',
@@ -710,6 +722,8 @@
       dialogoCerrar: 'Cerrar',
       confirmaConsecuencias: 'Qué pasará:',
       confirmaIrreversible: 'No se puede deshacer.',
+      palabraEtiqueta: 'Para confirmar, escribe {palabra}',
+      palabraAyuda: 'El botón se activa cuando la palabra coincide.',
       resultadoHora: 'Quedó guardado a las {hora}',
       resultadoFechaHora: 'Quedó guardado el {fecha} a las {hora}',
       resultadoMotivo: 'Motivo',
