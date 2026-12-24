@@ -722,8 +722,8 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
   del cuadernillo anterior (banco, imágenes y archivos de trabajo, fuera del repositorio). Dictaminador también tiene un
   solo examen para nueva y renovación.
 - Banco de reactivos (fuera del repositorio, P85): 52 reactivos, 40 de opción múltiple y 3 ejercicios de valoración y
-  restitución con 4 reactivos cada uno; 60 minutos. 33 con respuesta marcada en el cuadernillo, 13 propuestos por la
-  revisión (por confirmar, P84) y 6 sin clave válida (P105).
+  restitución con 4 reactivos cada uno; 60 minutos. Lo que falta confirmar de la clave, en los archivos privados del
+  Proyecto (P84 y P105).
 - Examen en línea: soporte para casos (enunciado y tablas compartidos por varias preguntas, que salen juntas y en orden;
   la tabla va como datos, no como imagen) y para opciones de orden fijo y de cinco opciones. Banco ficticio con un caso
   (FC1); el examen de poda se aplica completo, como el cuadernillo; dictaminador, un solo examen con valores de prueba.
@@ -947,8 +947,7 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 - Versión corregida del cuadernillo (fuera del repositorio, P85): preguntas en negritas y respuesta en rojo, numeración
   1 a 52, opciones a) a d), tablas del Anexo 3 como texto, ilustración de los tres cortes en cuatro imágenes, preguntas
   directas y ortografía; cada cambio, como comentario donde se hizo y en un registro de cambios; hoja de claves.
-- Cotejo: 7 respuestas no marcadas están en el texto de la norma; las preguntas 2, 10 y 21 no coinciden con la norma y
-  la 32 no se pudo verificar; la Tabla 4 está en UCDMX, no en UMA (P84 y P105 al día).
+- Cotejo con la norma y el manual: el resultado, en los archivos privados del Proyecto (P84 y P105).
 
 ## 2026-10-18 · Bloque 65 · La 2.ª revisión sólo pide lo corregido
 
@@ -3813,3 +3812,9 @@ de este proyecto.
 - Las 55 partes de las pruebas del sitio, examen, volumen, lector, revelado y acomodos, en verde. «nuevo 3» de la sesión del
   23/10 fallaba de vez en cuando, también con la 1.9.1, porque medía antes de que llegaran los datos: ahora los espera.
 - Base, correos, lineamientos y tablero, sin cambios.
+
+## 2026-12-24 · Bloque [por asignar al unir] · Notas del examen, en los archivos privados
+
+- Las notas de trabajo sobre el cuadernillo de poda (P74, P84, P105 y los bloques 54 y 64 bis) pasan a los archivos privados del
+  Proyecto. Aquí queda qué falta y quién lo resuelve. Es la misma regla de P85, extendida a las notas.
+- Sólo documentos: el sitio, la base, los correos y los lineamientos no cambian.

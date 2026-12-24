@@ -301,7 +301,7 @@
       "bloquea": "datos reales",
       "desde": "2026-10-17",
       "titulo": "Banco de reactivos de los exámenes: falta dictaminador técnico (un solo examen para nueva y renovación)",
-      "recomendacion": "Un examen por acreditación, igual para nueva y renovación (decisiones de Liber, 2026-10-17). Poda y derribo ya está capturado en el banco de reactivos (fuera del repositorio, P85): cuadernillo vigente 2025, 52 reactivos en 60 minutos; confirmar si 60 minutos alcanzan con 12 reactivos de cálculo. Falta el cuadernillo de dictaminador técnico con su clave, número de preguntas y tiempo. Para que el examen no se repita entre grupos, el banco debe tener al menos el triple de las preguntas que se aplican; al ampliarlo, igualar la extensión de las opciones (en 24 de 39 preguntas la correcta es la más larga)."
+      "recomendacion": "Un examen por acreditación, igual para nueva y renovación (decisiones de Liber, 2026-10-17). Poda y derribo ya está capturado en el banco de reactivos (fuera del repositorio, P85): 52 reactivos en 60 minutos; confirmar si el tiempo alcanza. Falta el cuadernillo de dictaminador técnico con su clave, número de preguntas y tiempo. Para que el examen no se repita entre grupos, el banco debe tener al menos el triple de las preguntas que se aplican. El detalle está en los archivos privados del Proyecto."
     },
     {
       "id": "P75",
@@ -351,15 +351,15 @@
       "bloquea": "datos reales",
       "desde": "2026-10-17",
       "titulo": "Clave de todas las preguntas del examen vigente de poda",
-      "recomendacion": "Cuadernillo vigente de poda cotejado con la NADF-001-RNAT-2015 y el Manual Técnico de Poda (2023): de las 19 respuestas que no venían marcadas, 7 están en el texto de la norma (19, 23 a 27 y 29) y 6 de los ejercicios se calcularon con el Anexo 3 (41, 42, 44, 49, 50 y 52); falta que el área técnica confirme estas últimas. Las preguntas 2 (poda de palmeras), 10 (tipos de poda) y 21 (compartimentación) no coinciden con la norma y la 32 no se pudo verificar con el manual. Se envió al área técnica una versión corregida en formato (preguntas en negritas, respuesta en rojo, numeración 1 a 52, tablas como texto) con comentarios. Falta la ilustración de los tres cortes propia o con permiso de uso."
+      "recomendacion": "El cuadernillo vigente de poda se cotejó con la norma y con el manual técnico, y se envió al área técnica con comentarios. Falta que el área confirme las respuestas pendientes y la ilustración propia o con permiso de uso. El detalle está en los archivos privados del Proyecto."
     },
     {
       "id": "P105",
       "grupo": "direccion",
       "bloquea": "datos reales",
       "desde": "2026-10-17",
-      "titulo": "Ejercicios de valoración del examen de poda: criterio del ejercicio 2",
-      "recomendacion": "Decisión de Liber (2026-10-18): la restitución económica se calcula con un valor fijo por unidad dado en el enunciado ($113.14), sin actualizarlo cada año, porque el ejercicio evalúa el cálculo. La Tabla 4 de la norma está en UCDMX, no en UMA: la versión corregida usa UCDMX y empareja cada cifra con su equivalente en pesos (reactivos 43, 47 y 51). Pendiente del área técnica: el criterio del ejercicio 2 (cómo medir el DAP de un ejemplar con varios tallos y si se valora uno en fase arbustiva; ni la norma ni el manual lo dicen) y las preguntas de manejo 44 y 52, que el enunciado responde."
+      "titulo": "Ejercicios de valoración del examen de poda: criterio por confirmar",
+      "recomendacion": "La restitución económica se calcula con un valor fijo dado en el enunciado, sin actualizarlo cada año (decisión de Liber, 2026-10-18). Falta que el área técnica confirme el criterio de los ejercicios. El detalle está en los archivos privados del Proyecto."
     },
     {
       "id": "P88",
