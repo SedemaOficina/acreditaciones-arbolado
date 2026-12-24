@@ -647,8 +647,6 @@
     /* Confirmación escrita de «no es la persona» (auditoría C8, D4): el diálogo dlg-bloquear con la palabra BLOQUEAR */
     let registraNoEs = null;
     const dBloquear = typeof APD_EXCEPCIONES !== 'undefined' ? APD_EXCEPCIONES.dialogo('bloquear', {
-      palabra: 'BLOQUEAR',
-      textoPalabra: 'Escriba BLOQUEAR, en mayúsculas, para confirmar.',
       alAbrir(enviarCotejo) {
         registraNoEs = enviarCotejo;
         $('[data-bloquear-titulo]').textContent = `¿No atender a ${nombre}?`;

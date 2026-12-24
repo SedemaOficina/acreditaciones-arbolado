@@ -995,16 +995,6 @@
     return `${Math.max(1, Math.round(n / 1024))} KB`;
   }
 
-  /* ----- Abrir un diálogo con formulario -----
-     El foco va al primer control que se llena (excepción del 20/10/2026: en cancelar, dar de baja y los demás, el motivo).
-     Desde la 1.9.2 el estándar pone una ✕ al principio de cada diálogo (P231) y showModal() le daría el foco: un Enter de
-     más lo cerraría. El módulo modal lo evita sólo en los que abre él; éstos los abre la página. */
-  function abreDialogo(d) {
-    d.showModal();
-    const c = [...d.querySelectorAll('input, select, textarea')].find((x) => x.type !== 'hidden' && !x.disabled && x.getClientRects().length);
-    if (c) c.focus();
-  }
-
   /* ----- Calendario de los campos de fecha (Liber, 18/10/2026) -----
      Las fechas que elige el personal (cita de cotejo, primer día del curso) se escriben día/mes/año con el formato
      «fecha-dma» del estándar o se eligen en el calendario del navegador. El calendario es un <input type="date">
@@ -1159,24 +1149,6 @@
     }
   }, true);
 
-  /* ----- El foco después de cargar un archivo (F1 13) -----
-     El módulo «archivos» vuelve a pintar la lista cuando el archivo queda listo y quita el botón que tenía el foco (su
-     «Quitar»): el foco caía en <body> y el lector de pantalla perdía la posición. Si eso pasa, el foco vuelve al «Quitar»
-     del archivo recién cargado (o a «Elegir archivo» si ya no hay archivo). */
-  let ultimoFoco = null;
-  let ultimaZona = null;
-  document.addEventListener('focusin', (e) => { ultimoFoco = e.target; ultimaZona = e.target.closest ? e.target.closest('[data-archivos]') : null; });
-  function vigilaFocoArchivos(zona) {
-    new MutationObserver(() => setTimeout(() => {
-      const perdido = !document.activeElement || document.activeElement === document.body;
-      if (!perdido || ultimaZona !== zona || (ultimoFoco && ultimoFoco.isConnected && ultimoFoco.offsetParent !== null)) return;
-      const quitar = Array.from(zona.querySelectorAll('.arch-quitar')).pop();
-      const elegir = zona.querySelector('.zona-carga');
-      const destino = quitar || (elegir && elegir.offsetParent !== null ? elegir : null);
-      if (destino) destino.focus();
-    })).observe(zona, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-lleno', 'data-estado'] });
-  }
-
   /* ----- PDF con contraseña (F1 8) -----
      Desde la 1.9.0 el estándar lo rechaza al cargarlo (P153, cfg.pdfCifrado). Esto queda sólo para el envío simulado, que
      lo vuelve a revisar como lo hará la API sobre los bytes recibidos (en el servidor, pdfCifrado de validar.mjs). */
@@ -1184,9 +1156,6 @@
     if (!blob || typeof blob.arrayBuffer !== 'function') return Promise.resolve(false);
     return blob.arrayBuffer().then((b) => new TextDecoder('latin1').decode(new Uint8Array(b)).includes('/Encrypt')).catch(() => false);
   }
-  document.addEventListener('DOMContentLoaded', () => {
-    for (const zona of document.querySelectorAll('[data-archivos]')) vigilaFocoArchivos(zona);
-  });
 
   /* Lo guardado cambió en otra pestaña o la pestaña volvió a tener el foco (versión de prueba: APD_ARCHIVOS_PRUEBA;
      con la API, al volver el foco). F2 B1 y A7. */
@@ -1309,7 +1278,7 @@
     fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
     pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre, quitaFacturas, corrigeDatos, MOTIVO_FACTURA_EN_CITA, ADSCRIPCIONES_CLAVES: Object.keys(ADSCRIPCIONES), CORRIGE_SOLICITUD, CON_GRUPO, adscripcionTexto, estudiosTexto, NIVEL_TEXTO,
-    abreDialogo, cursoLargo, MESES, ultimoDia, porResolver, nombreGrupo, grupoTitulo, semanaLarga, rangoFechas,
+    cursoLargo, MESES, ultimoDia, porResolver, nombreGrupo, grupoTitulo, semanaLarga, rangoFechas,
     cargar, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,

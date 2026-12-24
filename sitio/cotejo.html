@@ -4,26 +4,26 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.157">
+<meta name="sia-version" content="0.158">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Atender una cita de cotejo documental · Personal · Acreditaciones de arbolado urbano</title>
 <meta name="description" content="Cotejo documental presencial de una solicitud de acreditación, para el personal de la Secretaría. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/css/base.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/archivos/archivos.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/visor/visor.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.9.3">
-<link rel="stylesheet" href="app/apd.css?v=0.157">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/archivos/archivos.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/visor/visor.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.9.4">
+<link rel="stylesheet" href="app/apd.css?v=0.158">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -516,7 +516,7 @@
         <li>La cuenta queda bloqueada: la persona no podrá entrar hasta que la Dirección aclare su identidad y la desbloquee.</li>
       </ul>
       <p class="dialogo-irreversible"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>No se puede deshacer desde aquí.</p>
-      <div class="campo" data-campo="confirmacion" data-requerido data-formato="texto" data-uso="Confirmación escrita de que no es la persona; no se guarda (la API la comprueba y la descarta).">
+      <div class="campo" data-campo="confirmacion" data-requerido data-formato="palabra" data-palabra="BLOQUEAR" data-uso="Confirmación escrita de que no es la persona; no se guarda (la API la comprueba y la descarta).">
         <label class="etiqueta" for="confirmacion-bloquear">Para confirmar, escriba <strong>BLOQUEAR</strong></label>
         <p class="ayuda" id="ay-confirmacion-bloquear">El botón se activa cuando la palabra coincide.</p>
         <!-- autocomplete off: es una confirmación; el navegador no debe proponerla. -->
@@ -537,31 +537,31 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.157" defer></script>
-<script src="app/apd.js?v=0.157" defer></script>
-<script src="app/correos.js?v=0.157" defer></script>
+<script src="app/perfil-academico.js?v=0.158" defer></script>
+<script src="app/apd.js?v=0.158" defer></script>
+<script src="app/correos.js?v=0.158" defer></script>
 <!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.157" defer></script>
-<script src="app/personal.js?v=0.157" defer></script>
-<script src="app/config-cotejo.js?v=0.157" defer></script>
-<script src="formkit/js/validaciones.config.js?v=1.9.3" defer></script>
-<script src="app/mensajes-usted.js?v=0.157" defer></script>
-<script src="formkit/js/iconos.js?v=1.9.3" defer></script>
-<script src="formkit/js/formkit.core.js?v=1.9.3" defer></script>
-<script src="formkit/modulos/pasos/pasos.js?v=1.9.3" defer></script>
-<script src="formkit/modulos/visor/visor.js?v=1.9.3" defer></script>
-<script src="formkit/modulos/archivos/archivos.js?v=1.9.3" defer></script>
-<script src="formkit/modulos/fecha/fecha.js?v=1.9.3" defer></script>
-<script src="formkit/modulos/modal/modal.js?v=1.9.3" defer></script>
-<script src="app/excepciones.js?v=0.157" defer></script>
-<script src="formkit/modulos/estado/estado.js?v=1.9.3" defer></script>
-<script src="formkit/modulos/resultado/resultado.js?v=1.9.3" defer></script>
-<script src="app/lector-documentos.js?v=0.157" defer></script>
-<script src="app/cotejo.js?v=0.157" defer></script>
+<script src="app/archivos-prueba.js?v=0.158" defer></script>
+<script src="app/personal.js?v=0.158" defer></script>
+<script src="app/config-cotejo.js?v=0.158" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.9.4" defer></script>
+<script src="app/mensajes-usted.js?v=0.158" defer></script>
+<script src="formkit/js/iconos.js?v=1.9.4" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.9.4" defer></script>
+<script src="formkit/modulos/pasos/pasos.js?v=1.9.4" defer></script>
+<script src="formkit/modulos/visor/visor.js?v=1.9.4" defer></script>
+<script src="formkit/modulos/archivos/archivos.js?v=1.9.4" defer></script>
+<script src="formkit/modulos/fecha/fecha.js?v=1.9.4" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.9.4" defer></script>
+<script src="app/excepciones.js?v=0.158" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.9.4" defer></script>
+<script src="formkit/modulos/resultado/resultado.js?v=1.9.4" defer></script>
+<script src="app/lector-documentos.js?v=0.158" defer></script>
+<script src="app/cotejo.js?v=0.158" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.157" defer></script>
-<script src="app/pruebas.js?v=0.157" defer></script>
-<script src="app/recorrido.js?v=0.157" defer></script>
-<script src="app/version-visible.js?v=0.157" defer></script>
+<script src="app/casos-prueba.js?v=0.158" defer></script>
+<script src="app/pruebas.js?v=0.158" defer></script>
+<script src="app/recorrido.js?v=0.158" defer></script>
+<script src="app/version-visible.js?v=0.158" defer></script>
 </body>
 </html>

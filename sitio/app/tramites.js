@@ -517,8 +517,6 @@
     if (!X) return;
     if (!dialogoCancelar) {
       dialogoCancelar = X.dialogo('cancelar-solicitud', {
-        palabra: 'CANCELAR',
-        textoPalabra: 'Escribe CANCELAR, en mayúsculas, para confirmar.',
         alAbrir(s) {
           cancelando = s;
           document.querySelector('[data-cancelar-titulo]').textContent = `¿Cancelar tu solicitud ${s.folio}?`;

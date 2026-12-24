@@ -47,5 +47,5 @@
 /* En un renglón (.fila) la lista ocupa la fila del control de la subrejilla del núcleo, como .control:
    sin esto caía en otra fila y quedaba más abajo que el campo vecino (P224, 1.9.2). */
 @supports (grid-template-rows: subgrid){
-  .combo{grid-row:3}
+  :where(.fila,.fila-3,.fila-2-1) .combo{grid-row:3}
 }

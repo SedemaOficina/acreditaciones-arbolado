@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-23",
+  "actualizado": "2026-12-24",
   "grupos": [
     {
       "id": "direccion",
@@ -477,14 +477,6 @@
       "lineamientos": "Anteproyecto 0.5: Cap. VII."
     },
     {
-      "id": "P153",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-10-19",
-      "titulo": "Hallazgo del estándar: el módulo de archivos pierde el foco al volver a pintar la lista",
-      "recomendacion": "El PDF con contraseña ya lo rechaza el estándar desde la 1.9.0 (P153, cfg.pdfCifrado; el envío simulado lo repite con APD.pdfConContrasena, como lo hará la API con pdfCifrado de validar.mjs). Queda el foco: al cargar un archivo se va a <body>; app/apd.js (vigilaFocoArchivos) lo devuelve al «Quitar» del archivo cargado. Propuesta: conservar el foco en el módulo."
-    },
-    {
       "id": "P159",
       "grupo": "sia",
       "bloquea": "no",
@@ -580,6 +572,14 @@
       "desde": "2026-10-21",
       "titulo": "Adoptar el botón compacto del estándar (.btn-compacto) en lugar de btn-chico",
       "recomendacion": "El estándar 1.9.0 trae .btn-compacto (44 px en teléfono y pantalla táctil, 32 px en computadora con ratón; P192). El proyecto sigue con su btn-chico (33 usos; 36 px en tablas compactas). Cambiarlo es un cambio de pantalla (en teléfono el botón deja de ocupar todo el ancho): con capturas antes y después y visto bueno de Liber."
+    },
+    {
+      "id": "P251",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-24",
+      "titulo": "Hallazgo del estándar 1.9.4: al tocar una opción que apenas asoma sobre los botones de un diálogo, el diálogo salta",
+      "recomendacion": "En un teléfono de pantalla baja (320 × 568 y 390 × 664), al tocar en «¿Cancelar la solicitud?» un motivo del que sólo se ve el borde, la opción se marca bien, pero el diálogo se desplaza unos 200 px (243 como máximo). Pasa igual con la 1.9.3 y no se pierde el toque. Parece que el navegador centra el control al darle el foco. Propuesta: que el módulo modal conserve la posición cuando el foco viene de un toque."
     },
     {
       "id": "P193",
@@ -765,14 +765,6 @@
       "lineamientos": "Anteproyecto 0.15: art. 53 (el pago ampara una sola solicitud; devoluciones entre corchetes), al que remite el art. 31."
     },
     {
-      "id": "P234",
-      "grupo": "estandar",
-      "bloquea": "nada",
-      "desde": "2026-12-20",
-      "titulo": "Proponer al Estándar de formularios la confirmación escrita en acciones que no se deshacen",
-      "recomendacion": "Liber (20/12/2026) pidió, como en GitHub al borrar, escribir una palabra (CANCELAR, BLOQUEAR) para confirmar lo irreversible. El estándar 1.9.3 no la trae: el proyecto la resuelve en app/excepciones.js (campo «Para confirmar, escriba …», botón con aria-disabled hasta que coincide, que el núcleo ya respeta, y comprobación otra vez al enviar). Proponerla para la siguiente versión del módulo modal, con su texto de tú y de usted."
-    },
-    {
       "id": "P235",
       "grupo": "direccion",
       "bloquea": "datos reales",
@@ -798,22 +790,6 @@
       "titulo": "Reposición por deterioro: qué hace la Secretaría con la credencial deteriorada que recibe, y si el desgaste normal paga la cuota",
       "recomendacion": "Bloque 181 (C8-07, 21/12/2026): la persona pide la reposición por deterioro sin acta y el personal registra que recibió la deteriorada al entregar la nueva. Falta que la Dirección diga qué se hace con la recibida (destruirla con constancia o guardarla en el expediente) y, con Finanzas, si el desgaste normal dentro de la vigencia paga la cuota completa (art. 15, fracc. II).",
       "lineamientos": "Anteproyecto 0.15: art. 15, fracc. I (entrega la deteriorada al recibir la nueva) y fracc. II (cuota vigente). No dice el destino de la credencial recibida."
-    },
-    {
-      "id": "P238",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-12-21",
-      "titulo": "Hallazgo del estándar 1.9.3: en la revisión, el título de cada sección no se distingue de sus datos",
-      "recomendacion": "En el módulo revision, .rev-rotulo es gris, pequeño y sin fondo: «Trámite», «Tu perfil» y «Documentos» se pierden frente a los datos, que van en negritas (Liber, 21/12/2026). El proyecto lo resuelve en app/apd.css: franja .rev-titulo con fondo --guinda-cl y rótulo --guinda en negritas (--peso-fuerte, --t-sm). Propuesta para la siguiente versión del estándar: que revision.css lo traiga así y quitar el rodeo."
-    },
-    {
-      "id": "P239",
-      "grupo": "estandar",
-      "bloquea": "nada",
-      "desde": "2026-12-21",
-      "titulo": "Proponer al Estándar de formularios quitar el recuadro de foco en los títulos que reciben el foco por programa",
-      "recomendacion": "Al enviar con el teclado, el núcleo 1.9.3 (`:focus-visible`) enmarca en azul el título del acuse y del resultado, que recibe el foco con tabindex=\"-1\" para que el lector de pantalla lo anuncie. No es un control y a la vista parece un error. Liber (21/12/2026) eligió quitarlo sólo en títulos: el proyecto lo resuelve en app/apd.css (`:is(h1, h2, h3)[tabindex=\"-1\"]:focus-visible { outline: none; }`). Proponerlo para la siguiente versión del núcleo y quitar el rodeo al adoptarla."
     },
     {
       "id": "P240",
@@ -864,46 +840,6 @@
       "desde": "2026-12-23",
       "titulo": "Renovación aprobada cuya acreditación anterior se canceló: no se puede emitir y no tiene salida",
       "recomendacion": "Segunda auditoría C8, caso 9: la persona aprobó, pero la acreditación que renovaba se canceló antes de emitir la nueva. Opción recomendada: que al cancelar una acreditación se cierre también su renovación en trámite, con el mismo motivo, y que la Dirección defina si la persona puede solicitar una nueva y desde cuándo."
-    },
-    {
-      "id": "P246",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-12-23",
-      "titulo": "Hallazgo del estándar 1.9.3: «Girar esta hoja» tapa la esquina del documento en el visor",
-      "recomendacion": "El botón va encima de la esquina superior derecha de cada hoja (P226 y P227 del estándar), donde suelen ir el folio o la fecha. El proyecto lo pone arriba de la hoja, en su propio renglón (app/apd.css, .visor-hoja-pdf y .visor-girar-hoja). Propuesta: que visor.css lo traiga así y quitar el rodeo."
-    },
-    {
-      "id": "P247",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-12-23",
-      "titulo": "Hallazgo del estándar 1.9.3: en un visor angosto, la barra corta el nombre del documento",
-      "recomendacion": "Desde 560 px, .visor-nombre tiene flex-basis: 0: en una columna de 450 px queda «Comprobante de e…» en lugar de que bajen los iconos, como dice su comentario. El proyecto pone flex-basis: auto (app/apd.css). Propuesta: ese cambio en visor.css."
-    },
-    {
-      "id": "P248",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-12-23",
-      "titulo": "Hallazgo del estándar 1.9.3: los botones fijos de un diálogo largo tapan el campo enfocado",
-      "recomendacion": "Los botones quedan fijos abajo (P231 del estándar) y, al llegar con Tab a un campo, el diálogo no se desplaza lo suficiente: en teléfono, «Fundamento» quedaba tapado por completo (WCAG 2.4.11). El proyecto pone scroll-padding-block-end en el diálogo (app/apd.css). Propuesta: que modal.css lo traiga."
-    },
-    {
-      "id": "P249",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-12-23",
-      "titulo": "Hallazgo del estándar 1.9.3: la ✕ recibe el foco si la página abre el diálogo",
-      "recomendacion": "El módulo modal lleva el foco al título sólo en los diálogos que abre él. Si la página usa showModal(), el foco cae en la ✕ y un Enter de más lo cierra. El proyecto abre los suyos con APD.abreDialogo, que enfoca el primer dato (el motivo; excepción del 20/10/2026). Propuesta: ofrecer FormKit.abreDialogo(dialogo, { foco })."
-    },
-    {
-      "id": "P250",
-      "grupo": "estandar",
-      "bloquea": "no",
-      "desde": "2026-12-23",
-      "titulo": "Hallazgo del estándar 1.9.3: su configuración todavía dice versión 1.9.2, y .ayuda se acomoda mal fuera de un renglón",
-      "recomendacion": "validaciones.config.js declara version: 1.9.2 en la 1.9.3 (tokens.css y formkit.core.js sí dicen 1.9.3); no afecta a la persona. Además, nucleo.css pone .etiqueta, .ayuda, .control y .err en filas fijas de cualquier rejilla, no sólo en .fila: el proyecto lo acota en .perfil-quien (app/apd.css). Propuesta: corregir la versión y limitar esas reglas a .fila, .fila-3 y .fila-2-1."
     }
   ],
   "resueltos": [
@@ -1898,6 +1834,60 @@
       "titulo": "Siguiente pantalla del personal por pasos (P198)",
       "como": "«Aplicación de examen», en tres momentos: pasar lista, examen y resultados (bloque 204)",
       "fecha": "2026-12-22"
+    },
+    {
+      "id": "P153",
+      "titulo": "Hallazgo del estándar: el módulo de archivos pierde el foco al volver a pintar la lista",
+      "como": "Se retiró vigilaFocoArchivos de app/apd.js. Desde la 1.9.0 el módulo de archivos conserva el foco: al cargar pasa a «Quitar» y al quitar vuelve al botón de elegir. Comprobado en teléfono y escritorio, con la solicitud, la corrección de un documento, «Crea tu cuenta», «Mi perfil», la factura y la reposición, igual con el rodeo y sin él.",
+      "fecha": "2026-12-24"
+    },
+    {
+      "id": "P234",
+      "titulo": "Proponer al Estándar de formularios la confirmación escrita en acciones que no se deshacen",
+      "como": "Lo resolvió el Estándar de formularios 1.9.4 (24/12/2026), con la propuesta del proyecto. El campo lleva data-formato=\"palabra\" y data-palabra, y el módulo modal deja el botón sin activar hasta que coincide (P240 del estándar). Se quitó la comprobación propia de app/excepciones.js. Nuevo a la vista: pulsar el botón antes de tiempo dice «Escribe CANCELAR para confirmar.» y lleva al campo. El esquema del servidor ya comprueba la palabra.",
+      "fecha": "2026-12-24"
+    },
+    {
+      "id": "P238",
+      "titulo": "Hallazgo del estándar 1.9.3: en la revisión, el título de cada sección no se distingue de sus datos",
+      "como": "Lo resolvió el Estándar de formularios 1.9.4 (24/12/2026), con la propuesta del proyecto. La franja guinda de la revisión viene en revision.css. Se quitó la regla de app/apd.css.",
+      "fecha": "2026-12-24"
+    },
+    {
+      "id": "P239",
+      "titulo": "Proponer al Estándar de formularios quitar el recuadro de foco en los títulos que reciben el foco por programa",
+      "como": "Lo resolvió el Estándar de formularios 1.9.4 (24/12/2026), con la propuesta del proyecto. Los títulos con tabindex=\"-1\" ya no llevan recuadro de foco en nucleo.css. Se quitó la regla de app/apd.css.",
+      "fecha": "2026-12-24"
+    },
+    {
+      "id": "P246",
+      "titulo": "Hallazgo del estándar 1.9.3: «Girar esta hoja» tapa la esquina del documento en el visor",
+      "como": "Lo resolvió el Estándar de formularios 1.9.4 (24/12/2026), con la propuesta del proyecto. visor.css pone «Girar esta hoja» arriba de la hoja. Se quitó la regla de app/apd.css.",
+      "fecha": "2026-12-24"
+    },
+    {
+      "id": "P247",
+      "titulo": "Hallazgo del estándar 1.9.3: en un visor angosto, la barra corta el nombre del documento",
+      "como": "Lo resolvió el Estándar de formularios 1.9.4 (24/12/2026), con la propuesta del proyecto. visor.css ya no corta el nombre: bajan los iconos. Se quitó la regla de app/apd.css.",
+      "fecha": "2026-12-24"
+    },
+    {
+      "id": "P248",
+      "titulo": "Hallazgo del estándar 1.9.3: los botones fijos de un diálogo largo tapan el campo enfocado",
+      "como": "Lo resolvió el Estándar de formularios 1.9.4 (24/12/2026), con la propuesta del proyecto. modal.js mide los botones fijos y desplaza el diálogo hasta librar el campo enfocado. Se quitó la regla de app/apd.css. Comprobado con Tab en los 15 diálogos con formulario, a 320, 390 y 1280 px: ningún campo tapado.",
+      "fecha": "2026-12-24"
+    },
+    {
+      "id": "P249",
+      "titulo": "Hallazgo del estándar 1.9.3: la ✕ recibe el foco si la página abre el diálogo",
+      "como": "Lo resolvió el Estándar de formularios 1.9.4 (24/12/2026), con la propuesta del proyecto. Se usa FormKit.abreDialogo(dialogo, { foco }) y se quitó APD.abreDialogo; el foco inicial sigue en el primer dato (el motivo).",
+      "fecha": "2026-12-24"
+    },
+    {
+      "id": "P250",
+      "titulo": "Hallazgo del estándar 1.9.3: su configuración todavía dice versión 1.9.2, y .ayuda se acomoda mal fuera de un renglón",
+      "como": "Lo resolvió el Estándar de formularios 1.9.4 (24/12/2026), con la propuesta del proyecto. La versión coincide en todos los archivos del estándar y las filas fijas valen sólo en .fila, .fila-3 y .fila-2-1. Se quitó el ajuste de .perfil-quien en app/apd.css.",
+      "fecha": "2026-12-24"
     }
   ],
   "aplicado_hasta": "2026-10-27T05:59:59.000Z"
