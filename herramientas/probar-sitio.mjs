@@ -9861,6 +9861,21 @@ async function reglasNavegador(navegador) {
   }, [s.folio, anterior.numero]);
   comprueba(r.anterior === 'cancelada' && r.emitidas === 0 && r.vigentesNuevas === 0 && r.estado !== 'acreditada',
     t(`E2-04: cancelada la anterior, la renovación aprobada no se emite ni aparece vigente en la verificación (${JSON.stringify(r)})`));
+  // Permisos por perfil (24/12/2026): grupos (perfiles_arman_grupos) y cancelar una solicitud (perfiles_cancelan_solicitud)
+  const permisos = await pg.evaluate(async () => {
+    const d0 = await APD.cargar();
+    const g = d0.grupo.find((x) => x.estado === 'en_integracion');
+    const sol = d0.solicitud.find((x) => x.estado === 'enviada');
+    const estado = async () => { const d = await APD.cargar(); return [d.grupo.find((x) => x.id === g.id).estado, d.solicitud.find((x) => x.id === sol.id).estado]; };
+    const cancela = async (perfil) => {
+      localStorage.setItem('apd.personal.grupos', JSON.stringify([{ tipo: 'cancelar', grupo_id: g.id, motivo: 'Motivo de la prueba.', perfil, por: 'x', en: new Date().toISOString(), uid: perfil }]));
+      localStorage.setItem('apd.tramite.excepciones', JSON.stringify({ [sol.folio]: [{ tipo: 'cancelar_solicitud', quien: 'personal', motivo: 'Motivo de la prueba automática.', perfil, por: 'x', en: new Date().toISOString(), uid: perfil }] }));
+      return estado();
+    };
+    return { facturacion: await cancela('facturacion'), instructor: await cancela('instructor'), atencion: await cancela('revision_cotejo') };
+  });
+  comprueba(permisos.facturacion.join() === 'en_integracion,enviada' && permisos.instructor.join() === 'en_integracion,enviada' && permisos.atencion.join() === 'cancelado,cancelada',
+    t(`cancelar un grupo o una solicitud sólo lo hacen sus perfiles (${JSON.stringify(permisos)})`));
   comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
   await c.close();
 }

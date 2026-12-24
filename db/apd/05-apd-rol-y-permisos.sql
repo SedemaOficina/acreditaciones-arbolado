@@ -129,6 +129,15 @@ GRANT SELECT ON apd.dato_corregible, apd.correccion TO apd_api;
 -- instala (SECURITY DEFINER, search_path fijo)
 REVOKE ALL ON FUNCTION apd.siguiente_folio(text, smallint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION apd.asignar_expediente(uuid) FROM PUBLIC;
+-- Las demás funciones que corren con los permisos de quien instala (24/12/2026). Los disparadores siguen funcionando sin
+-- este permiso: sólo se pide al crear uno.
+REVOKE ALL ON FUNCTION apd.catalogo_cambiado(), apd.acreditacion_alta(), apd.solicitud_alta(), apd.solicitud_expediente(),
+  apd.grupo_alta() FROM PUBLIC;
+-- Éstas las llaman reglas que corren como la cuenta del servicio; cada una exige que la llame un disparador
+REVOKE ALL ON FUNCTION apd.registrar(text, text, text, text), apd.anotar_correccion(uuid, uuid, text, text, text),
+  apd.factura_retirar(apd.solicitud), apd.reabrir_aplicar(apd.solicitud) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION apd.registrar(text, text, text, text), apd.anotar_correccion(uuid, uuid, text, text, text),
+  apd.factura_retirar(apd.solicitud), apd.reabrir_aplicar(apd.solicitud) TO apd_api;
 
 INSERT INTO apd.migraciones (version, nombre)
 VALUES (1, 'Instalación')

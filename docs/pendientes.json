@@ -840,6 +840,14 @@
       "desde": "2026-12-23",
       "titulo": "Renovación aprobada cuya acreditación anterior se canceló: no se puede emitir y no tiene salida",
       "recomendacion": "Segunda auditoría C8, caso 9: la persona aprobó, pero la acreditación que renovaba se canceló antes de emitir la nueva. Opción recomendada: que al cancelar una acreditación se cierre también su renovación en trámite, con el mismo motivo, y que la Dirección defina si la persona puede solicitar una nueva y desde cuándo."
+    },
+    {
+      "id": "P252",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-24",
+      "titulo": "Crear la cuenta confirmando el correo con un enlace",
+      "recomendacion": "Al terminar «Crea tu cuenta», la pantalla dice siempre lo mismo: «Te enviamos un correo para confirmar tu cuenta». La cuenta se activa con el enlace y, si el correo ya es de otra cuenta, el aviso le llega a su dueño. Es el mismo servicio que pide P55 para cambiar el correo; se construye al pasar al SIA. Cambia la pantalla y agrega un correo: requiere maqueta."
     }
   ],
   "resueltos": [

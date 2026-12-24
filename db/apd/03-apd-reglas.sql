@@ -39,6 +39,11 @@ END $$;
 CREATE FUNCTION apd.contexto(nombre text) RETURNS text
   LANGUAGE sql STABLE AS $$ SELECT coalesce(current_setting('apd.' || nombre, true), '') $$;
 
+-- Número de una serie con ceros a la izquierda; si ya tiene más cifras que el largo, va completo
+CREATE FUNCTION apd.con_ceros(n integer, largo integer) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+  SELECT lpad(n::text, greatest(largo, length(n::text)), '0')
+$$;
+
 -- Nombre de un estado como lo lee el personal en pantalla (los de la solicitud, como APD.ESTADOS en sitio/app/apd.js):
 -- los mensajes de error no muestran la clave interna (revisión de textos, 2026-10-17).
 CREATE FUNCTION apd.nombre_estado(p_estado text) RETURNS text
@@ -86,6 +91,14 @@ BEGIN
   END IF;
   RETURN v;
 END $$;
+
+-- ¿Quien escribe es del personal con uno de los perfiles de ese parámetro (perfiles_*, separados por coma)? Las reglas
+-- nombran a quién sí puede: un perfil que no está en la lista, o ninguno, no pasa (24/12/2026).
+CREATE FUNCTION apd.perfil_en(p_parametro text) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT apd.contexto('usuario_tipo') = 'personal' AND apd.contexto('perfil') <> ''
+     AND apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto(p_parametro), ' ', ''), ','))
+$$;
+COMMENT ON FUNCTION apd.perfil_en(text) IS 'Quien escribe es del personal con uno de los perfiles del parámetro indicado (perfiles_*).';
 
 -- La hora del sistema. En una base de pruebas se puede simular (apd.ahora_simulado) para probar plazos y
 -- vigencias con fechas movidas, como pide la guía (sección 8). Si la base es de producción, simular es un
@@ -143,6 +156,15 @@ BEGIN
 END $$;
 CREATE TRIGGER bitacora_alta BEFORE INSERT ON apd.bitacora
   FOR EACH ROW EXECUTE FUNCTION apd.bitacora_alta();
+
+-- Las reglas que corren con los permisos de quien instala (SECURITY DEFINER) son sólo de sus tablas: cada una lo comprueba
+-- al empezar. Además, la cuenta del servicio no las puede llamar (05-apd-rol-y-permisos.sql).
+CREATE FUNCTION apd.comprobar_tabla(p_tabla oid, VARIADIC p_tablas regclass[]) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  IF p_tabla <> ALL (p_tablas::oid[]) THEN
+    PERFORM apd.error('disparador_ajeno', 'Esta regla es sólo de su tabla');
+  END IF;
+END $$;
 
 -- Nombre comparable: sin acentos, minúsculas, sin puntuación y sin espacios dobles («C.F.E.» = «CFE»).
 CREATE FUNCTION apd.normalizar(t text) RETURNS text
@@ -248,13 +270,19 @@ CREATE TRIGGER parametro_cambio BEFORE UPDATE ON apd.parametro
 CREATE FUNCTION apd.curso_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   NEW.actualizado_en := apd.ahora();
-  -- Costo del curso (decisión 2026-10-14): lo actualiza el personal cuando la Gaceta Oficial publica uno
-  -- nuevo; cada curso tiene el suyo. Queda en la bitácora con la publicación que lo fija. Las solicitudes que
+  -- Costo del curso (decisión 2026-10-14): lo actualiza la administración, con motivo, cuando la Gaceta
+  -- Oficial publica uno nuevo; cada curso tiene el suyo. Queda en la bitácora con la publicación que lo fija. Las solicitudes que
   -- ya tienen cita conservan el monto que se les indicó (apd.solicitud.pago_monto).
   IF (NEW.pago_monto, NEW.pago_fundamento, NEW.pago_vigente_desde)
      IS DISTINCT FROM (OLD.pago_monto, OLD.pago_fundamento, OLD.pago_vigente_desde) THEN
-    IF apd.contexto('usuario_tipo') <> 'personal' THEN
-      PERFORM apd.error('monto_de_personal', 'El costo del curso lo actualiza el personal de la Secretaría');
+    IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
+      PERFORM apd.error('monto_de_personal', 'El costo del curso sólo lo actualiza el perfil de administración');
+    END IF;
+    IF btrim(apd.contexto('motivo')) = '' THEN
+      PERFORM apd.error('monto_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
+    END IF;
+    IF btrim(coalesce(NEW.pago_fundamento, '')) = '' THEN
+      PERFORM apd.error('monto_sin_fundamento', 'El costo se cambia con la publicación de la Gaceta Oficial que lo fija: escríbala');
     END IF;
     PERFORM apd.registrar('cambio_monto', 'curso', NEW.tipo_acreditacion || '/' || NEW.modalidad,
       format('%s → %s desde %s. %s', coalesce(OLD.pago_monto::text, 'sin monto'), coalesce(NEW.pago_monto::text, 'sin monto'),
@@ -293,12 +321,18 @@ CREATE FUNCTION apd.cuota_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   NEW.actualizado_en := apd.ahora();
   IF (NEW.concepto, NEW.monto, NEW.fundamento, NEW.vigente_desde) IS DISTINCT FROM (OLD.concepto, OLD.monto, OLD.fundamento, OLD.vigente_desde) THEN
-    IF apd.contexto('usuario_tipo') <> 'personal' THEN
-      PERFORM apd.error('cuota_de_personal', 'La cuota la actualiza el personal de la Secretaría');
+    IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
+      PERFORM apd.error('cuota_de_personal', 'La cuota sólo la actualiza el perfil de administración');
+    END IF;
+    IF btrim(apd.contexto('motivo')) = '' THEN
+      PERFORM apd.error('monto_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
+    END IF;
+    IF btrim(coalesce(NEW.fundamento, '')) = '' THEN
+      PERFORM apd.error('monto_sin_fundamento', 'La cuota se cambia con la publicación de la Gaceta Oficial que la fija: escríbala');
     END IF;
     PERFORM apd.registrar('cambio_monto', 'cuota', NEW.clave,
-      format('%s → %s desde %s. %s', coalesce(OLD.monto::text, 'sin monto'), coalesce(NEW.monto::text, 'sin monto'),
-             coalesce(NEW.vigente_desde::text, '—'), coalesce(NEW.fundamento, '')));
+      format('%s → %s desde %s. %s · Motivo: %s', coalesce(OLD.monto::text, 'sin monto'), coalesce(NEW.monto::text, 'sin monto'),
+             coalesce(NEW.vigente_desde::text, '—'), coalesce(NEW.fundamento, ''), btrim(apd.contexto('motivo'))));
   END IF;
   RETURN NEW;
 END $$;
@@ -480,6 +514,7 @@ DECLARE
   motivo text := btrim(apd.contexto('motivo'));
   destino_nombre text;
 BEGIN
+  PERFORM apd.comprobar_tabla(TG_RELID, 'apd.organizacion', 'apd.carrera');
   IF NEW.nombre_normalizado IS DISTINCT FROM OLD.nombre_normalizado THEN
     DELETE FROM apd.catalogo_alias WHERE catalogo = cat AND nombre_normalizado = NEW.nombre_normalizado;
     INSERT INTO apd.catalogo_alias (catalogo, nombre_normalizado, destino_id) VALUES (cat, OLD.nombre_normalizado, OLD.id)
@@ -601,7 +636,7 @@ DECLARE
 BEGIN
   SELECT numero_expediente INTO n FROM apd.solicitante WHERE id = p_solicitante FOR UPDATE;
   IF n IS NULL THEN
-    n := 'EXP-' || anio || '-' || lpad(apd.siguiente_folio('E', anio)::text, 4, '0');
+    n := 'EXP-' || anio || '-' || apd.con_ceros(apd.siguiente_folio('E', anio), 4);
     UPDATE apd.solicitante SET numero_expediente = n WHERE id = p_solicitante;
     PERFORM apd.registrar('expediente', 'solicitante', p_solicitante::text, 'Se abre el expediente físico ' || n);
   END IF;
@@ -1086,6 +1121,7 @@ COMMENT ON VIEW apd.verificacion_publica IS 'Consulta pública por número de ac
 CREATE FUNCTION apd.acreditacion_alta() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = apd, pg_temp AS $$
 DECLARE s apd.solicitud;
 BEGIN
+  PERFORM apd.comprobar_tabla(TG_RELID, 'apd.acreditacion');
   -- Una acreditación migrada (registro anterior: Kobo o papel) sólo la da de alta la carga de migración, con su fecha
   -- de emisión real (no futura) y su número original, que nunca tiene la forma de la serie del sistema: así no choca con
   -- una emisión y no detiene la serie (D-01, auditoría 2026-10-19)
@@ -1096,7 +1132,7 @@ BEGIN
     IF NEW.emitida_en IS NULL OR NEW.emitida_en > apd.hoy() THEN
       PERFORM apd.error('migrada_futura', 'Una acreditación migrada conserva su fecha de emisión, que no puede ser posterior a hoy');
     END IF;
-    IF NEW.numero ~ '^(PD|DT)-[0-9]{4}-[0-9]{4}$' THEN
+    IF NEW.numero ~ '^(PD|DT)-[0-9]{4}-[0-9]{4,}$' THEN
       PERFORM apd.error('migrada_con_serie', 'El número de una acreditación migrada no puede tener la forma de la serie del sistema (PD-AAAA-NNNN o DT-AAAA-NNNN)');
     END IF;
   END IF;
@@ -1131,8 +1167,8 @@ BEGIN
     -- El número es provisional: Liber definirá el formato del folio de la acreditación [pendiente].
     NEW.numero := (CASE NEW.tipo_acreditacion WHEN 'poda' THEN 'PD' ELSE 'DT' END) || '-'
       || extract(year FROM NEW.emitida_en)::text || '-'
-      || lpad(apd.siguiente_folio(CASE NEW.tipo_acreditacion WHEN 'poda' THEN 'PD' ELSE 'DT' END,
-                                  extract(year FROM NEW.emitida_en)::smallint)::text, 4, '0');
+      || apd.con_ceros(apd.siguiente_folio(CASE NEW.tipo_acreditacion WHEN 'poda' THEN 'PD' ELSE 'DT' END,
+                                           extract(year FROM NEW.emitida_en)::smallint), 4);
   ELSIF coalesce(trim(NEW.numero), '') = '' THEN
     PERFORM apd.error('migrada_sin_numero', 'Una acreditación migrada conserva el número que ya tenía');
   END IF;
@@ -1642,12 +1678,18 @@ DECLARE
   anio smallint := extract(year FROM apd.hoy())::smallint;
   en_curso text;
 BEGIN
+  PERFORM apd.comprobar_tabla(TG_RELID, 'apd.solicitud');
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
   PERFORM apd.comprobar_pertenencia(NEW.solicitante_id);
   IF NEW.estado <> 'borrador' THEN
     PERFORM apd.error('alta_fuera_de_borrador', 'Una solicitud nace como borrador');
   END IF;
   PERFORM apd.comprobar_elegibilidad(NEW);
+  -- Solicitudes que una persona inicia en un día, como máximo (parámetro solicitudes_por_dia, 24/12/2026)
+  IF apd.contexto('usuario_tipo') = 'solicitante' AND (SELECT count(*) FROM apd.solicitud d WHERE d.solicitante_id = NEW.solicitante_id
+       AND (d.creada_en AT TIME ZONE 'America/Mexico_City')::date = apd.hoy()) >= apd.parametro_texto('solicitudes_por_dia')::integer THEN
+    PERFORM apd.error('solicitudes_del_dia', format('Hoy ya iniciaste %s solicitudes, el máximo por día. Mañana puedes iniciar otra', apd.parametro_texto('solicitudes_por_dia')));
+  END IF;
   -- Una sola solicitud activa por persona y tipo de acreditación, con su código y su mensaje (auditoría «intentar
   -- romperlo» 2026-10-18, bloque 2, F1 3: dos pestañas enviaban dos solicitudes de poda). El índice único
   -- solicitud_una_activa sigue como última defensa si dos altas llegan al mismo tiempo (23505); la API responde a los dos
@@ -1668,7 +1710,7 @@ BEGIN
      ORDER BY a.creada_en DESC LIMIT 1;
   END IF;
   PERFORM apd.comprobar_adscripcion(NEW.adscripcion, NEW.organizacion_id);
-  NEW.folio := 'APD-S-' || anio || '-' || lpad(apd.siguiente_folio('S', anio)::text, 5, '0');
+  NEW.folio := 'APD-S-' || anio || '-' || apd.con_ceros(apd.siguiente_folio('S', anio), 5);
   NEW.creada_en := apd.ahora();
   NEW.estado_desde := NEW.creada_en;
   NEW.enviada_en := NULL;
@@ -2311,6 +2353,9 @@ BEGIN
         IF OLD.estado NOT IN ('borrador', 'enviada', 'con_observaciones', 'validada_en_linea') THEN
           PERFORM apd.error('cancelar_tras_cotejo', 'Tu cotejo documental ya terminó: para cancelar tu solicitud, pídelo a la Secretaría o a soporte');
         END IF;
+      -- Lo que se cancela en cascada (la acreditación que se renovaba) lo permite la acción que lo provoca
+      ELSIF pg_trigger_depth() < 2 AND NOT apd.perfil_en('perfiles_cancelan_solicitud') THEN
+        PERFORM apd.error('cancelar_sin_permiso', 'La solicitud la cancelan Atención de trámites, la Dirección o la administración');
       END IF;
     WHEN 'concluida_sin_atender' THEN
       NULL; -- el motivo lo exige la restricción solicitud_cierre_ck
@@ -2409,6 +2454,7 @@ CREATE TRIGGER solicitud_cambio_registrar AFTER UPDATE ON apd.solicitud
 -- cuenta del servicio (decisión 6, 2026-10-19); se abre sólo por esta regla.
 CREATE FUNCTION apd.solicitud_expediente() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = apd, pg_temp AS $$
 BEGIN
+  PERFORM apd.comprobar_tabla(TG_RELID, 'apd.solicitud');
   IF OLD.estado = 'validada_en_linea' AND NEW.estado = 'lista_para_curso' THEN
     PERFORM apd.asignar_expediente(NEW.solicitante_id);
   END IF;
@@ -2922,18 +2968,34 @@ CREATE FUNCTION apd.asigna_instructor() RETURNS boolean LANGUAGE sql STABLE AS $
 $$;
 COMMENT ON FUNCTION apd.asigna_instructor() IS 'Quien escribe es del personal con un perfil de perfiles_asignan_instructor (capacitación o administración): asigna o cambia la persona instructora y confirma grupos.';
 
--- Los grupos, sólo de lectura para los perfiles de perfiles_grupos_solo_lectura (el directivo: P201, respuesta de Liber del
--- 26/10/2026): los ve, pero no crea, edita, confirma ni inscribe. Sólo lo que escribe directamente (pg_trigger_depth() = 1):
--- lo que cambia en cascada de una acción que sí puede hacer (cancelar una acreditación) sigue su curso.
+-- Quién escribe grupos e inscripciones (P92 y P201; por lista de quien sí puede desde el 24/12/2026):
+--   · los perfiles de perfiles_arman_grupos (atención de trámites y administración) crean, cambian y cancelan un grupo,
+--     inscriben y dan de baja;
+--   · los de perfiles_asignan_instructor (capacitación y administración) cambian un grupo: persona instructora, semana,
+--     cupo, hora del examen y confirmación, cada cosa con su regla en apd.grupo_cambio. No lo cancelan ni inscriben;
+--   · el sistema los inicia y los cierra por fecha (apd.avanzar_grupos);
+--   · los de perfiles_grupos_solo_lectura (el directivo) sólo los consultan, y su mensaje se lo dice.
+-- Sólo lo que se escribe directamente (pg_trigger_depth() = 1): lo que cambia en cascada de una acción que sí se puede hacer
+-- (cancelar una acreditación o una solicitud) sigue su curso.
 CREATE FUNCTION apd.grupos_solo_lectura() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  cambia_grupo boolean := TG_TABLE_NAME = 'grupo' AND TG_OP = 'UPDATE';
 BEGIN
-  IF pg_trigger_depth() = 1 AND apd.contexto('usuario_tipo') = 'personal'
-     AND apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_grupos_solo_lectura'), ' ', ''), ',')) THEN
+  IF pg_trigger_depth() > 1 THEN RETURN NEW; END IF;
+  IF apd.perfil_en('perfiles_grupos_solo_lectura') THEN
     PERFORM apd.error('grupos_solo_lectura', 'Con su perfil los grupos son de consulta: no se crean, cambian ni confirman');
   END IF;
-  RETURN NEW;
+  IF apd.perfil_en('perfiles_arman_grupos') THEN RETURN NEW; END IF;
+  -- Los campos del grupo se leen sólo cuando la tabla es apd.grupo
+  IF cambia_grupo THEN
+    IF NEW.estado IS NOT DISTINCT FROM OLD.estado OR NEW.estado <> 'cancelado' THEN
+      IF apd.asigna_instructor() THEN RETURN NEW; END IF;
+    END IF;
+    IF apd.contexto('usuario_tipo') = 'sistema' AND NEW.estado IN ('en_curso', 'concluido') THEN RETURN NEW; END IF;
+  END IF;
+  PERFORM apd.error('grupos_sin_permiso', 'Los grupos los arma, cambia y cancela el área de Atención de trámites o la administración');
 END $$;
-COMMENT ON FUNCTION apd.grupos_solo_lectura() IS 'Rechaza (grupos_solo_lectura) que un perfil de perfiles_grupos_solo_lectura (directivo) escriba grupos o inscripciones.';
+COMMENT ON FUNCTION apd.grupos_solo_lectura() IS 'Sólo escriben grupos e inscripciones los perfiles de perfiles_arman_grupos; los de perfiles_asignan_instructor cambian el grupo sin cancelarlo; el sistema lo inicia y lo cierra (grupos_solo_lectura, grupos_sin_permiso).';
 -- Los nombres empiezan con «aa» para correr antes que las demás reglas de cada tabla (PostgreSQL las corre por nombre)
 CREATE TRIGGER grupo_aa_solo_lectura BEFORE INSERT OR UPDATE ON apd.grupo
   FOR EACH ROW EXECUTE FUNCTION apd.grupos_solo_lectura();
@@ -2946,6 +3008,7 @@ DECLARE
   c apd.curso;
   anio smallint := extract(year FROM apd.hoy())::smallint;
 BEGIN
+  PERFORM apd.comprobar_tabla(TG_RELID, 'apd.grupo');
   SELECT * INTO c FROM apd.curso WHERE tipo_acreditacion = NEW.tipo_acreditacion AND modalidad = NEW.modalidad;
   IF NOT c.activo THEN
     PERFORM apd.error('curso_inactivo', 'Este curso no está abriendo grupos');
@@ -2996,7 +3059,7 @@ BEGIN
   PERFORM apd.comprobar_fechas_grupo(NEW);
   -- Todos los cursos son en la sede única (Vivero Nezahualcóyotl, decisión 2026-10-16), salvo que se indique otra
   NEW.sede := coalesce(nullif(trim(NEW.sede), ''), apd.parametro_texto('sede'));
-  NEW.folio := 'APD-G-' || anio || '-' || lpad(apd.siguiente_folio('G', anio)::text, 3, '0');
+  NEW.folio := 'APD-G-' || anio || '-' || apd.con_ceros(apd.siguiente_folio('G', anio), 3);
   NEW.creado_en := apd.ahora();
   NEW.estado_desde := NEW.creado_en;
   RETURN NEW;
@@ -3437,10 +3500,16 @@ BEGIN
   -- asistencia simultáneas esperan, y la que llega después ve el examen
   SELECT i.activa INTO activa FROM apd.inscripcion i WHERE i.id = NEW.inscripcion_id FOR UPDATE;
   SELECT gr.* INTO g FROM apd.inscripcion i JOIN apd.grupo gr ON gr.id = i.grupo_id WHERE i.id = NEW.inscripcion_id;
-  -- La calificación la captura el personal o el examen en línea, a su propio nombre (D-06, en lo que se puede en la base)
+  -- La calificación la registra el examen en línea o, a su propio nombre, la persona instructora de ese grupo o la
+  -- administración (D-06; 24/12/2026). El origen lo pone la base según quién la registra.
   IF apd.contexto('usuario_tipo') NOT IN ('personal', 'sistema') OR apd.contexto('usuario') = '' THEN
     PERFORM apd.error('captura_de_personal', 'La calificación la captura el personal de la Secretaría con su cuenta');
   END IF;
+  IF apd.contexto('usuario_tipo') = 'personal' AND NOT (apd.contexto('perfil') = 'administracion'
+       OR (apd.contexto('perfil') = 'instructor' AND g.instructor IS NOT DISTINCT FROM apd.contexto('usuario'))) THEN
+    PERFORM apd.error('examen_sin_permiso', 'La calificación la registra el examen en línea, la persona instructora del grupo o la administración');
+  END IF;
+  NEW.origen := CASE apd.contexto('usuario_tipo') WHEN 'sistema' THEN 'examen_web' ELSE 'captura' END;
   NEW.capturado_por := apd.contexto('usuario');
   IF NOT activa THEN
     PERFORM apd.error('inscripcion_inactiva', 'La persona ya no está en el grupo');
