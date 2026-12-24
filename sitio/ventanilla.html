@@ -10,14 +10,14 @@
 <title>Consulta de trámites · Personal · Acreditaciones de arbolado urbano</title>
 <meta name="description" content="Consulta del personal: en qué va el trámite de una persona y qué sigue. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/css/base.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/combo/combo.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/combo/combo.css?v=1.9.4">
 <link rel="stylesheet" href="app/apd.css?v=0.157">
 </head>
 <body>
@@ -290,7 +290,7 @@
         <div class="aviso-texto"><strong class="aviso-titulo">Ya pagó</strong>
           <p>El pago queda con esta solicitud: no se usa en otra (lineamientos, art. 53). <span class="pendiente">Pendiente: si procede devolverlo, con Finanzas.</span></p></div>
       </div>
-      <div class="campo" data-campo="confirmacion" data-requerido data-formato="texto" data-uso="Confirmación escrita de que se cancela; no se guarda (la API la comprueba y la descarta).">
+      <div class="campo" data-campo="confirmacion" data-requerido data-formato="palabra" data-palabra="CANCELAR" data-uso="Confirmación escrita de que se cancela; no se guarda (la API la comprueba y la descarta).">
         <label class="etiqueta" for="confirmacion-cancelar">Para confirmar, escriba <strong>CANCELAR</strong></label>
         <p class="ayuda" id="ay-confirmacion-cancelar">El botón se activa cuando la palabra coincide.</p>
         <!-- autocomplete off: es una confirmación; el navegador no debe proponerla. -->
@@ -442,16 +442,16 @@
 <!-- Versión de prueba: lo enviado y registrado en este navegador. -->
 <script src="app/archivos-prueba.js?v=0.157" defer></script>
 <script src="app/personal.js?v=0.157" defer></script>
-<script src="formkit/js/validaciones.config.js?v=1.9.3" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.9.4" defer></script>
 <!-- Textos del estándar en usted, como en las demás pantallas del personal -->
 <script src="app/mensajes-usted.js?v=0.157" defer></script>
-<script src="formkit/js/iconos.js?v=1.9.3" defer></script>
-<script src="formkit/js/formkit.core.js?v=1.9.3" defer></script>
+<script src="formkit/js/iconos.js?v=1.9.4" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.9.4" defer></script>
 <script src="datos/catalogos.js?v=0.157" defer></script>
-<script src="formkit/modulos/combo/combo.js?v=1.9.3" defer></script>
-<script src="formkit/modulos/estado/estado.js?v=1.9.3" defer></script>
+<script src="formkit/modulos/combo/combo.js?v=1.9.4" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.9.4" defer></script>
 <script src="app/tramites.js?v=0.157" defer></script>
-<script src="formkit/modulos/modal/modal.js?v=1.9.3" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.9.4" defer></script>
 <script src="app/correos.js?v=0.157" defer></script>
 <script src="app/excepciones.js?v=0.157" defer></script>
 <script src="app/ventanilla.js?v=0.157" defer></script>

@@ -392,6 +392,9 @@
    única regla de foco; los componentes no declaran la suya. [data-demo-foco]
    existe para que la guía visual muestre el estado sin depender del teclado. */
 :focus-visible,[data-demo-foco]{outline:var(--foco-ancho) solid var(--foco);outline-offset:var(--foco-sep)}
+/* Un título recibe el foco por programa para que el lector de pantalla lo anuncie (acuse, paso,
+   resultado, diálogo). No es un control: sin anillo, que a la vista parecía un error (P239). */
+:is(h1,h2,h3,h4,h5,h6)[tabindex="-1"]:focus-visible{outline:none}
 .salto:focus{transform:translateY(0)}
 
 /* Campo enfocado: borde y halo del color de foco. */
@@ -454,14 +457,16 @@
    «sugerencia», mide 0 si no la hay) y cada campo las adopta con
    subgrid, de modo que las columnas alinean aunque unos lleven ayuda y otros no.
    Con :not([hidden]): este selector pesa más que [hidden] y, sin él, un campo
-   condicional oculto dentro del renglón se seguiría viendo (C9). */
+   condicional oculto dentro del renglón se seguiría viendo (C9).
+   Las filas de cada pieza valen sólo dentro del renglón: en la rejilla de un sistema
+   quedan en su orden (P250). Con :where() pesan lo mismo que antes. */
 @supports (grid-template-rows: subgrid){
   .fila,.fila-3,.fila-2-1{grid-template-rows:auto auto auto auto auto;row-gap:0}
   .fila > .campo:not([hidden]),.fila-3 > .campo:not([hidden]),.fila-2-1 > .campo:not([hidden]){display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:0;align-content:start}
-  .etiqueta{grid-row:1}
-  .ayuda{grid-row:2}
-  .control,.select,.control-grupo,.contrasena-caja{grid-row:3}
-  .err{grid-row:5}
+  :where(.fila,.fila-3,.fila-2-1) .etiqueta{grid-row:1}
+  :where(.fila,.fila-3,.fila-2-1) .ayuda{grid-row:2}
+  :where(.fila,.fila-3,.fila-2-1) :is(.control,.select,.control-grupo,.contrasena-caja){grid-row:3}
+  :where(.fila,.fila-3,.fila-2-1) .err{grid-row:5}
 }
 
 /* Con el dedo hace falta más superficie; con el ratón, no. */

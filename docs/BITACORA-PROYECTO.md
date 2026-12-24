@@ -3813,3 +3813,23 @@ de este proyecto.
 - Las 55 partes de las pruebas del sitio, examen, volumen, lector, revelado y acomodos, en verde. «nuevo 3» de la sesión del
   23/10 fallaba de vez en cuando, también con la 1.9.1, porque medía antes de que llegaran los datos: ahora los espera.
 - Base, correos, lineamientos y tablero, sin cambios.
+
+## 2026-12-24 · Bloque [por asignar al unir] · Estándar de formularios 1.9.4
+
+Sube de la 1.9.3 a la 1.9.4 (`62d091f`), según su CHANGELOG, y quita los rodeos que el estándar ya resuelve.
+
+- `sitio/formkit/` es la copia de la 1.9.4; `pruebas.yml` y LEEME usan el mismo commit.
+- `app/apd.css`: sin las reglas de la franja de la revisión (P238), los títulos sin recuadro (P239), la barra y las hojas del
+  visor (P246 y P247), los botones fijos de los diálogos (P248) y la ayuda de «Mi perfil» (P250).
+- `app/apd.js`: sin `APD.abreDialogo` (P249; ahora `FormKit.abreDialogo`, con el foco en el primer dato) ni `vigilaFocoArchivos`
+  (P153).
+- `app/excepciones.js`: la confirmación escrita es la del estándar (P234; allá es P240), con sus textos de usted en
+  `mensajes-usted.js`. Los tres esquemas del servidor llevan la palabra y la comprueban.
+- Cambia a la vista: pulsar el botón antes de escribir la palabra dice «Escribe CANCELAR para confirmar.» y lleva al campo.
+- Comparación de las 65 pantallas de `estados-sitio.mjs`, a 390 y 1280 px, con la 1.9.3: las 130 imágenes son idénticas.
+- Diálogos con formulario, recorridos con Tab a 320, 390 y 1280 px: ningún campo queda tapado por los botones.
+- Hallazgo nuevo para el estándar: P251 (el diálogo salta al tocar una opción que apenas asoma; ya pasaba con la 1.9.3).
+- Pruebas: versión de la copia, sin rodeos del proyecto, mensaje de la confirmación escrita de tú y de usted, y cuatro casos
+  del servidor con la palabra. Las 55 partes del sitio, examen,
+  volumen, lector, revelado y acomodos, en verde.
+- Base, correos, lineamientos y mapa del trámite, sin cambios.

@@ -1,16 +1,17 @@
 {
   "formulario": "cita-bloquear.html",
-  "generado": "2026-12-20T06:44:50.119Z",
+  "generado": "2026-12-24T01:43:53.828Z",
   "campos": {
     "confirmacion": {
       "etiqueta": "Para confirmar, escriba BLOQUEAR",
       "tipo": "texto",
       "requerido": true,
-      "formato": "texto",
+      "formato": "palabra",
       "sensible": false,
       "uso": "Confirmación escrita de que no es la persona; no se guarda (la API la comprueba y la descarta).",
       "atributos": {
-        "maxlength": "20"
+        "maxlength": "20",
+        "palabra": "BLOQUEAR"
       },
       "autocomplete": "off"
     }

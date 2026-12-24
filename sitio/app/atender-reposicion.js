@@ -97,7 +97,7 @@
       $('[data-cancelar-de]').replaceChildren(...['Ya no se le entrega otra credencial. Su acreditación sigue vigente, con el mismo número.',
         'La persona recibe un correo con el motivo y puede pedir otra reposición.',
         r.estado === 'acta_aceptada' ? 'Si ya pagó la cuota, no la cancele: entréguele la credencial.' : ''].filter(Boolean).map((t) => el('li', { texto: t })));
-      APD.abreDialogo(dlgK);
+      FormKit.abreDialogo(dlgK, { foco: '[name="motivo"]' });
     });
     $('[data-cancelar-reposicion]').replaceChildren(cancelar);
     $('[data-cancelar-reposicion]').hidden = false;

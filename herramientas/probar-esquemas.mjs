@@ -447,6 +447,11 @@ caso('Factura: el PDF no sirve como XML', 'factura', {}, ['factura_xml'], [pdf('
 caso('Factura: los datos no se capturan: el servidor rechaza un RFC escrito a mano', 'factura', { factura_rfc: 'XAXX010101000' }, ['factura_rfc'], [pdf('factura_pago'), xml('factura_xml')]);
 // Las salidas del repaso de la auditoría C8 (23/12/2026): las tres piden un motivo de al menos 10 caracteres. La base revisa
 // además el perfil y el momento
+// Confirmación escrita (P234): desde la 1.9.4 el esquema lleva la palabra y el servidor la comprueba
+caso('No es la persona: con otra palabra se rechaza', 'cita-bloquear', { confirmacion: 'CANCELAR' }, ['confirmacion']);
+caso('No es la persona: con BLOQUEAR se acepta', 'cita-bloquear', { confirmacion: 'BLOQUEAR' }, true);
+caso('Cancelar la solicitud: sin la palabra completa se rechaza', 'solicitud-cancelar', { motivo: 'ya_no', confirmacion: 'CANCELA' }, ['confirmacion']);
+caso('Cancelar la solicitud: con CANCELAR se acepta', 'solicitud-cancelar', { motivo: 'ya_no', confirmacion: 'CANCELAR' }, true);
 for (const [nombre, que] of [['factura-quitar', 'Quitar una factura'], ['entrega-deshacer', 'Deshacer una entrega'], ['reposicion-cancelar', 'Cancelar una reposición']]) {
   caso(`${que}: sin motivo se rechaza`, nombre, {}, ['motivo']);
   caso(`${que}: un motivo de menos de 10 caracteres se rechaza`, nombre, { motivo: 'Corto' }, ['motivo']);

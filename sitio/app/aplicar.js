@@ -424,7 +424,7 @@
         suspenderA = { codigo: codigoDe(f.inscripcion.id).codigo, nombre, boton: b };
         $('[data-suspender-titulo]').textContent = `¿Suspender el examen de ${nombre}?`;
         $('[data-suspender-de]').replaceChildren(...['Deja de contestar y su tiempo se detiene. Lo contestado se guarda, sin calificar.', 'La persona lee el motivo en su pantalla.', 'Si va a seguir, dele un código nuevo.'].map((t) => el('li', { texto: t })));
-        APD.abreDialogo($('#dlg-suspender'));
+        FormKit.abreDialogo($('#dlg-suspender'), { foco: '[name="motivo"]' });
         $('#motivo').focus();
       }
     });

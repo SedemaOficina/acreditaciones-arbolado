@@ -240,11 +240,6 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
   .entrada-nueva { grid-template-columns: 1fr auto; align-items: center; }
 }
 
-/* Revisión: cada sección («Trámite», «Tu perfil», «Documentos») se distingue de sus datos (Liber, 21/12/2026): franja
-   con fondo guinda claro y rótulo guinda en negritas. Rodeo del proyecto sobre revision.css del estándar 1.9.3 (P238,
-   propuesta para su siguiente versión). */
-.rev-titulo { background: var(--guinda-cl); border-bottom-color: var(--guinda-cl); border-radius: var(--r-ctrl) var(--r-ctrl) 0 0; }
-.rev-rotulo { font-size: var(--t-sm); font-weight: var(--peso-fuerte); color: var(--guinda); }
 /* Revisión: nombre con que se guarda cada documento (TIPO_NOMBRE COMPLETO) y, debajo, el archivo que subió */
 .rev-archivo-nuevo { display: block; }
 .rev-archivo-original { display: block; font-size: var(--t-sm); color: var(--gris); }
@@ -361,21 +356,6 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 /* ───── Visor de documentos (decisión 2026-10-16): es el módulo visor del estándar desde la 1.2.0 (P67) ───── */
 .pagina-amplia { max-width: calc(var(--ancho-pagina) * 1.6); }
 .doc-revision[data-viendo] { padding-inline: var(--e-3); border-inline-start: var(--b-4) solid var(--guinda); background: var(--fondo); }
-/* Dos rodeos sobre visor.css 1.9.3 (P246 y P247, propuestos al estándar), hasta que los corrija:
-   · «Girar esta hoja» va arriba de cada hoja y no encima: tapaba su esquina, donde suelen ir el folio o la fecha;
-   · el nombre del documento no se corta: si no cabe junto a los iconos, los iconos bajan de renglón. */
-.visor .visor-hoja-pdf { padding-block-start: calc(var(--objetivo-min) + var(--e-1)); }
-.visor .visor-girar-hoja { inset-block-start: 0; inset-inline-end: 0; }
-@media (min-width: 560px) {
-  .visor .visor-nombre { flex-basis: auto; }
-}
-/* Los botones de un diálogo largo quedan fijos abajo desde la 1.9.2 (P231) y tapaban el campo al que se llega con el
-   teclado (WCAG 2.4.11). El diálogo se desplaza hasta librarlos: dos botones apilados en teléfono, un renglón desde 560 px.
-   Rodeo sobre modal.css 1.9.3 (P248, propuesto al estándar). */
-.dialogo:has(.dialogo-acciones) { scroll-padding-block-end: calc(var(--objetivo-min) * 3 + var(--e-6)); }
-@media (min-width: 560px) {
-  .dialogo:has(.dialogo-acciones) { scroll-padding-block-end: calc(var(--objetivo-min) * 2 + var(--e-6)); }
-}
 
 /* Mi perfil (2026-10-17): fotografía y nombre arriba; cada parte se ve escrita y se edita con «Editar» */
 .perfil-cabeza { display: grid; gap: var(--e-4); justify-items: center; text-align: center; }
@@ -384,7 +364,6 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .perfil-imagen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .perfil-quien { display: grid; gap: var(--e-2); justify-items: center; }
 .perfil-quien p { margin: 0; }
-.perfil-quien > .ayuda { grid-row: auto; } /* nucleo.css (1.9.3) pone .ayuda en grid-row 2 en cualquier rejilla, no sólo en .fila: hallazgo para el estándar */
 .perfil-nombre { font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); overflow-wrap: anywhere; }
 .perfil-guardado { width: 100%; text-align: start; margin-block-start: var(--e-4); }
 .perfil-form { width: 100%; text-align: start; }
@@ -1626,10 +1605,6 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 .tipo-acr-poda { background: var(--guinda-cl); color: var(--guinda-osc); border-left-color: var(--guinda); }
 .tipo-acr-dictaminador { background: #F8F2E9; color: #6E5330; border-left-color: var(--dorado); }
 .modalidad-acr { margin-inline-start: var(--e-2); color: var(--gris); }
-
-/* Títulos que reciben el foco por programa (acuse, resultado): sin recuadro azul. El lector de pantalla los sigue
-   anunciando y los controles conservan su marco de foco (Liber, ficha del 21/12/2026; propuesta al estándar, P239). */
-:is(h1, h2, h3)[tabindex="-1"]:focus-visible { outline: none; }
 
 /* «Revisiones anteriores» en Revisar (Liber, 22/12/2026): desde 1280 px, enlace chico y cerrado en la columna de la persona,
    debajo de «Última oportunidad», sin tarjeta (de 1024 a 1279, un renglón arriba de la decisión); y el aviso grande de la última oportunidad sólo en «Resultado» */

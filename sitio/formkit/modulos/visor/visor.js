@@ -41,7 +41,7 @@
    hoja, alejar y acercar (el «100 %» de en medio ajusta al ancho), girar, abrir en otra pestaña (ahí se descarga o
    imprime) y cerrar (solo en pantalla chica). Cada icono lleva su nombre en aria-label y title.
    La barra de botones con texto anterior a la 1.9.2 sigue funcionando.
-   Cada hoja de un PDF trae «Girar esta hoja» (1.9.2): gira solo esa, para el plano o la tabla
+   Cada hoja de un PDF trae arriba «Girar esta hoja» (1.9.2): gira solo esa, para el plano o la tabla
    que vino de lado en un documento derecho. «Girar» de la barra gira todas.
    Desde código: FormKit.visor.abre({ url, titulo, archivo, tipo, nota }, boton).
    FormKit.visor.giro() dice cómo quedó: { todas: 0|90|180|270, hojas: { n: grados } }, por ejemplo
@@ -130,7 +130,7 @@
       /* Sin pie «Hoja n de total»: ya lo dice el contador de la barra, y repetido debajo
          de la hoja confundía. Al lector se lo dice el nombre del lienzo. */
       fig.append(lienzo);
-      /* Girar solo esta hoja (P226): icono sobre la esquina de la hoja (P227); su nombre dice cuál. */
+      /* Girar solo esta hoja (P226): icono arriba de la hoja, sin taparla (P227, P246); su nombre dice cuál. */
       const gira = document.createElement('button');
       gira.type = 'button';
       gira.className = 'visor-icono visor-girar-hoja';
