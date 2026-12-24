@@ -45,9 +45,9 @@
 .visor-abrir{display:inline-flex;align-items:center;gap:var(--e-1);margin-left:auto;color:var(--blanco)}
 .visor-aviso{margin:var(--e-2)}
 .visor-hojas{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--e-3);background:var(--linea)}
-.visor-hoja-pdf{position:relative;margin:0 0 var(--e-4)}
-/* Girar una hoja: icono sobre la esquina de la hoja, no un renglón aparte. */
-.visor-girar-hoja{position:absolute;top:var(--e-1);right:var(--e-1);background:var(--velo)}
+.visor-hoja-pdf{position:relative;margin:0 0 var(--e-4);padding-top:calc(var(--objetivo-min) + var(--e-1))}
+/* Girar una hoja: icono arriba de la hoja, a la derecha. Encima tapaba su esquina, donde suelen ir el folio o la fecha (P246). */
+.visor-girar-hoja{position:absolute;top:0;right:0;background:var(--velo)}
 .visor-lienzo{display:block;width:100%;height:auto;margin:0 auto;background:var(--blanco);box-shadow:var(--sombra-lista)}
 /* Visor del navegador, cuando pdf.js no se pudo cargar. */
 .visor-marco{display:block;width:100%;min-height:var(--alto-mapa);height:100%;background:var(--blanco);border:0}
@@ -72,9 +72,10 @@
 
 /* @bloque adaptaciones */
 
-/* Con lugar, todo en un renglón: nombre, hoja e iconos; si el visor es angosto, los iconos bajan solos. */
+/* Con lugar, todo en un renglón: nombre, hoja e iconos; si el visor es angosto, bajan los
+   iconos y el nombre se lee completo (P247): su base es lo que mide, no 0. */
 @media (min-width:560px){
-  .visor-nombre{flex-basis:0}
+  .visor-nombre{flex-basis:auto}
 }
 @media (min-width:1024px){
   .visor-area{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}

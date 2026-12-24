@@ -1,6 +1,6 @@
 {
   "formulario": "solicitud-cancelar.html",
-  "generado": "2026-12-20T05:38:47.250Z",
+  "generado": "2026-12-24T01:43:53.630Z",
   "campos": {
     "motivo": {
       "etiqueta": "¿Por qué la cancelas?",
@@ -46,11 +46,12 @@
       "etiqueta": "Para confirmar, escribe CANCELAR",
       "tipo": "texto",
       "requerido": true,
-      "formato": "texto",
+      "formato": "palabra",
       "sensible": false,
       "uso": "Confirmación escrita de que se cancela; no se guarda (la API la comprueba y la descarta).",
       "atributos": {
-        "maxlength": "20"
+        "maxlength": "20",
+        "palabra": "CANCELAR"
       },
       "autocomplete": "off"
     }

@@ -6,9 +6,8 @@
    (tramites.html, de tú) y «Consulta de trámites» (ventanilla.html, de usted).
 
    Confirmación escrita (Liber, 20/12/2026, «como GitHub al borrar»): sólo en lo que no se deshace (cancelar la
-   solicitud: escribir CANCELAR). El botón queda marcado como no disponible (aria-disabled, que el núcleo del estándar ya
-   respeta) hasta que la palabra coincide; enviar() lo comprueba otra vez, como lo hará la API. El Estándar de formularios todavía no la trae: se resuelve aquí y va como
-   propuesta para su siguiente versión.
+   solicitud: escribir CANCELAR). Es la del Estándar de formularios desde la 1.9.4: el campo lleva data-formato="palabra" y
+   data-palabra, y el módulo modal deja el botón sin activar hasta que coincide; se comprueba otra vez al enviar.
 
    En la versión de prueba cada excepción se guarda en este navegador («apd.tramite.excepciones», una lista por folio) y la
    mezcla la aplica con las reglas de la base (apd.solicitud_cambio). La pantalla vuelve a leer antes de guardar y
@@ -49,25 +48,16 @@
     });
   }
 
-  /* Un formulario del estándar en un diálogo, con confirmación escrita si lleva palabra. enviar(datos) → Promise.
-     textoPalabra: el error si se pulsa antes de escribirla (de tú o de usted, según la pantalla). */
-  function dialogo(id, { palabra, textoPalabra, enviar, alAbrir }) {
+  /* Un formulario del estándar en un diálogo. enviar(datos) → Promise. Al abrir, el foco va al primer dato que se ve. */
+  function dialogo(id, { enviar, alAbrir }) {
     const dlg = document.getElementById(`dlg-${id}`);
     const form = document.getElementById(id);
     if (!dlg || !form) return null;
-    const conf = form.querySelector('[name="confirmacion"]');
-    const boton = form.querySelector('[data-accion="enviar"]');
-    const listo = () => !palabra || String((conf && conf.value) || '').trim().toLocaleUpperCase('es-MX') === palabra;
-    const marca = () => { if (palabra && boton) boton.setAttribute('aria-disabled', String(!listo())); };
-    if (conf) conf.addEventListener('input', marca);
     const inst = global.FormKit.iniciar(form, {
       enviar(payload) {
-        if (!listo()) return Promise.reject({ errores: [{ campo: 'confirmacion', mensaje: textoPalabra || `Escriba ${palabra} para confirmar.` }] });
         return enviar(payload.datos);
       },
       alFallar(err) {
-        // El núcleo quita aria-disabled al terminar el envío: se vuelve a marcar según la palabra
-        setTimeout(marca, 0);
         if (global.APD.muestraRechazo(err, form)) return;
         const a = form.querySelector('[data-estado-envio] .aviso-texto');
         if (err && err.mensaje && a) a.textContent = err.mensaje;
@@ -78,12 +68,15 @@
       for (const c of form.querySelectorAll('[data-campo]')) inst.ctx.limpia(c.dataset.campo);
       const a = form.querySelector('[data-estado-envio]');
       if (a) a.hidden = true;
-      marca();
     });
-    marca();
     return {
       dlg, form,
-      abre(...args) { if (alAbrir) alAbrir(...args); marca(); global.APD.abreDialogo(dlg); }
+      abre(...args) {
+        if (alAbrir) alAbrir(...args);
+        global.FormKit.abreDialogo(dlg);
+        const dato = [...form.elements].find((x) => x.matches('input,select,textarea') && x.type !== 'hidden' && !x.disabled && x.getClientRects().length);
+        if (dato) dato.focus();
+      }
     };
   }
 

@@ -1466,10 +1466,13 @@ async function caminosCotejo(navegador) {
   await sigPaso(pg);
   comprueba(await tituloPaso(pg) === 'Resultado' && await pg.evaluate(() => document.getElementById('pedir_documentos').value === 'no'), t('si no es la persona no se cotejan documentos: se pasa al resultado'));
   await pg.click('#formulario [data-accion="enviar"]');
-  // Auditoría C8, D4: se escribe BLOQUEAR; antes de escribirla el botón no hace nada
+  // Auditoría C8, D4: se escribe BLOQUEAR; antes de escribirla el botón dice qué falta (de usted) y no registra nada
   await pg.waitForSelector('#dlg-bloquear[open]');
   comprueba(await pg.getAttribute('#bloquear [data-accion="enviar"]', 'aria-disabled') === 'true' && /por concluida/.test(await pg.textContent('#dlg-bloquear')),
     t('«no es la persona» pide escribir BLOQUEAR y dice que la solicitud se concluye'));
+  await pg.click('#bloquear [data-accion="enviar"]', { force: true });
+  comprueba((await pg.textContent('#bloquear [data-campo="confirmacion"] .err')).includes('Escriba BLOQUEAR para confirmar.') && await pg.isVisible('#dlg-bloquear[open]'),
+    t('sin la palabra no se bloquea y el campo dice qué escribir, de usted'));
   await pg.fill('#confirmacion-bloquear', 'BLOQUEAR');
   await pg.click('#bloquear [data-accion="enviar"]');
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
@@ -4638,7 +4641,7 @@ async function estandarAlDia() {
   const leer = (r) => readFileSync(join(raiz, r), 'utf8');
   const paginas = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html'));
   const app = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js')).map((f) => leer(`sitio/app/${f}`)).join('\n');
-  comprueba(/versión 1\.9\.3 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.9.3 (23/12/2026)'));
+  comprueba(/versión 1\.9\.4 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.9.4 (24/12/2026)'));
   // P130: el <img> del logotipo dice el tamaño real del archivo (477 × 96), en todas las páginas
   const png = readFileSync(join(raiz, 'sitio/formkit/imagenes/logotipo-sedema.png'));
   const [ancho, alto] = [png.readUInt32BE(16), png.readUInt32BE(20)];
@@ -4658,9 +4661,17 @@ async function estandarAlDia() {
   // 1.9.2 (P227 y P228): la barra del visor y la confirmación de «Descartar» son las del estándar, sin las del proyecto
   comprueba(!/\.visor-(flotante|marco-hojas|separa|icono|cabeza)|\.franja > \.aviso/.test(css) && !paginas.some((p) => /visor-(flotante|marco-hojas|cabeza)/.test(leer(`sitio/${p}`))),
     t('P227 y P228: el visor y «¿Descartar…?» usan las piezas del estándar'));
-  // 1.9.2 (P231): con la ✕ al principio de cada diálogo, la página los abre con APD.abreDialogo, que lleva el foco a su dato
-  const directos = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js') && !['apd.js', 'pruebas.js', 'recorrido.js'].includes(f) && /\.showModal\(/.test(leer(`sitio/app/${f}`)));
-  comprueba(!directos.length, t(`P231: los diálogos del estándar se abren con APD.abreDialogo${directos.length ? `; sin ella: ${directos.join(', ')}` : ''}`));
+  // 1.9.4 (P234, P238, P239, P246 a P250 y P153): sin los rodeos que el proyecto tenía mientras el estándar los corregía
+  const rodeos = [
+    [/\.rev-(titulo|rotulo)\b/, 'franja de la revisión (P238)'], [/\[tabindex="-1"\]:focus-visible/, 'títulos sin recuadro (P239)'],
+    [/\.visor-(hoja-pdf|girar-hoja|nombre)\b/, 'barra y hojas del visor (P246 y P247)'], [/\.dialogo[^{]*\{[^}]*scroll-padding/, 'botones fijos del diálogo (P248)'],
+    [/grid-row:\s*auto/, 'ayuda fuera de un renglón (P250)']
+  ].filter(([re]) => re.test(css)).concat([[/abreDialogo\s*\(d\)|APD\.abreDialogo/, 'APD.abreDialogo (P249)'], [/vigilaFocoArchivos/, 'vigilaFocoArchivos (P153)'], [/textoPalabra/, 'confirmación escrita propia (P234)']]
+    .filter(([re]) => re.test(app))).map(([, n]) => n);
+  comprueba(!rodeos.length, t(`1.9.4: sin rodeos del proyecto${rodeos.length ? '; sobra: ' + rodeos.join(', ') : ''}`));
+  // 1.9.2 (P231) y 1.9.4 (P249): la página abre los diálogos con FormKit.abreDialogo, que no deja el foco en la ✕
+  const directos = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js') && !['pruebas.js', 'recorrido.js'].includes(f) && /\.showModal\(/.test(leer(`sitio/app/${f}`)));
+  comprueba(!directos.length, t(`P231: los diálogos del estándar se abren con FormKit.abreDialogo${directos.length ? `; sin ella: ${directos.join(', ')}` : ''}`));
   // 1.5.1: «sesionExpira» se retiró del estándar; el proyecto no lo define
   comprueba(!/sesionExpira\s*:/.test(leer('sitio/app/mensajes-usted.js')), t('1.5.1: mensajes-usted.js no define «sesionExpira» (retirado)'));
 }
@@ -8312,9 +8323,11 @@ async function excepcionesC8(navegador) {
       await page.fill('#cancelar-solicitud [name="confirmacion"]', 'CANCELA');
       await page.click('#cancelar-solicitud [data-accion="enviar"]', { force: true });
       await page.waitForTimeout(400);
-      comprueba(await page.isVisible('#dlg-cancelar-solicitud[open]') && !(await page.$('[data-cancelada]')), t('con la palabra incompleta el botón no hace nada y no se cancela'));
+      comprueba(await page.isVisible('#dlg-cancelar-solicitud[open]') && !(await page.$('[data-cancelada]')), t('con la palabra incompleta no se cancela'));
+      comprueba((await page.textContent('#cancelar-solicitud [data-campo="confirmacion"] .err')).includes('Escribe CANCELAR para confirmar.') && await page.evaluate(() => document.activeElement.id === 'confirmacion-cancelar'),
+        t('pulsar el botón antes de tiempo dice qué falta, de tú, y lleva al campo'));
       await page.fill('#cancelar-solicitud [name="confirmacion"]', 'cancelar');
-      comprueba(await page.getAttribute('#cancelar-solicitud [data-accion="enviar"]', 'aria-disabled') === 'false', t('con la palabra (sin importar mayúsculas) el botón se activa'));
+      comprueba(await page.getAttribute('#cancelar-solicitud [data-accion="enviar"]', 'aria-disabled') !== 'true', t('con la palabra (sin importar mayúsculas) el botón se activa'));
       await sinDesborde(page, t('diálogo de la persona'));
       await conAxe('diálogo de la persona');
       await captura(page, `c8-persona-cancela-${ancho}`);

@@ -8,6 +8,7 @@
 /* @bloque componentes */
 
 .rev-bloque{margin-bottom:var(--e-3);background:var(--blanco);border:var(--b-1) solid var(--linea);border-radius:var(--r-ctrl)}
+/* Franja guinda claro: el título de la sección se distingue de los datos, que van en negritas (P238). */
 .rev-titulo{
   display:flex;
   flex-wrap:wrap;
@@ -17,9 +18,10 @@
   min-height:var(--objetivo-min);
   margin-bottom:var(--e-3);
   padding:var(--e-2) var(--e-4);
-  border-bottom:var(--b-1) solid var(--linea);
+  background:var(--guinda-cl);
+  border-radius:var(--r-ctrl) var(--r-ctrl) 0 0;
 }
-.rev-rotulo{margin:0;font-size:var(--t-xs);font-weight:var(--peso-semi);letter-spacing:var(--tracking-rotulo);text-transform:uppercase;color:var(--gris)}
+.rev-rotulo{margin:0;font-size:var(--t-sm);font-weight:var(--peso-fuerte);letter-spacing:var(--tracking-rotulo);text-transform:uppercase;color:var(--guinda)}
 .rev-datos{
   display:grid;
   grid-template-columns:minmax(0,1fr);

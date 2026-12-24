@@ -10,14 +10,14 @@
 <title>Mis trámites · Acreditaciones de arbolado urbano</title>
 <meta name="description" content="Tus acreditaciones y el avance de tus trámites. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/css/base.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.3">
-<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.3">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.4">
 <link rel="stylesheet" href="app/apd.css?v=0.157">
 </head>
 <body>
@@ -94,7 +94,7 @@
         <!-- autocomplete off: texto libre de la persona. -->
         <textarea class="control" id="otro-motivo" name="otro_motivo" rows="2" maxlength="300" autocomplete="off"></textarea>
       </div>
-      <div class="campo" data-campo="confirmacion" data-requerido data-formato="texto" data-uso="Confirmación escrita de que se cancela; no se guarda (la API la comprueba y la descarta).">
+      <div class="campo" data-campo="confirmacion" data-requerido data-formato="palabra" data-palabra="CANCELAR" data-uso="Confirmación escrita de que se cancela; no se guarda (la API la comprueba y la descarta).">
         <label class="etiqueta" for="confirmacion-cancelar">Para confirmar, escribe <strong>CANCELAR</strong></label>
         <p class="ayuda" id="ay-confirmacion-cancelar">El botón se activa cuando la palabra coincide.</p>
         <!-- autocomplete off: es una confirmación; el navegador no debe proponerla. -->
@@ -114,17 +114,17 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="formkit/js/iconos.js?v=1.9.3" defer></script>
+<script src="formkit/js/iconos.js?v=1.9.4" defer></script>
 <!-- El núcleo del estándar, para sus avisos (FormKit.aviso, P131) y el formulario «Cancelar la solicitud» (C8-A) -->
-<script src="formkit/js/validaciones.config.js?v=1.9.3" defer></script>
-<script src="formkit/js/formkit.core.js?v=1.9.3" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.9.4" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.9.4" defer></script>
 <script src="app/perfil-academico.js?v=0.157" defer></script>
 <script src="app/apd.js?v=0.157" defer></script>
 <script src="app/pago.js?v=0.157" defer></script>
 <script src="app/tramites.js?v=0.157" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/archivos-prueba.js?v=0.157" defer></script>
-<script src="formkit/modulos/modal/modal.js?v=1.9.3" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.9.4" defer></script>
 <script src="app/correos.js?v=0.157" defer></script>
 <script src="app/excepciones.js?v=0.157" defer></script>
 <script src="app/casos-prueba.js?v=0.157" defer></script>

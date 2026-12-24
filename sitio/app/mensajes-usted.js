@@ -35,6 +35,9 @@
     resumenServidorVarios: 'No se pudo enviar: revise {n} respuestas.',
     // Confirmar (P113)
     confirmaTitulo: '¿Confirma?',
+    // Confirmación escrita de lo que no se deshace (P234; P240 del estándar, 1.9.4)
+    palabraEtiqueta: 'Para confirmar, escriba {palabra}',
+    fmtPalabra: 'Escriba {palabra} para confirmar.',
     // Formatos que aparecen en las pantallas del personal (fecha y hora de cita o de curso, factura, motivos)
     fmtNombre: 'Escriba sólo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José',
     fmtNombreLargo: 'El nombre es demasiado largo: use hasta {max} caracteres.',
