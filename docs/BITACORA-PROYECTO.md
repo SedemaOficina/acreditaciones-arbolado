@@ -3832,7 +3832,7 @@ Sube de la 1.9.3 a la 1.9.4 (`62d091f`), según su CHANGELOG, y quita los rodeos
   volumen, lector, revelado y acomodos, en verde.
 - Base, correos, lineamientos y mapa del trámite, sin cambios.
 
-## 2026-12-24 · Bloque [por asignar al unir] · Notas del examen, en los archivos privados
+## 2026-12-24 · Bloque 208 · Notas del examen, en los archivos privados
 
 - Las notas de trabajo sobre los exámenes viven en los archivos privados del Proyecto.
 - Sólo documentos: el sitio, la base, los correos y los lineamientos no cambian.
