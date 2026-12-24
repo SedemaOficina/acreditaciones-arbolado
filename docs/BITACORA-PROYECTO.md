@@ -944,9 +944,8 @@ Pedida por Liber antes de seguir con la etapa 2. Informe: `docs/AUDITORIA-2026-1
 
 - Liber: basta con fijar en el ejercicio el valor de la unidad (no se actualiza cada año) y las cuestiones de formato las
   corrige la Oficina, sin esperar al área técnica. Envió la NADF-001-RNAT-2015 y el Manual Técnico de Poda (2023).
-- Versión corregida del cuadernillo (fuera del repositorio, P85): preguntas en negritas y respuesta en rojo, numeración
-  1 a 52, opciones a) a d), tablas del Anexo 3 como texto, ilustración de los tres cortes en cuatro imágenes, preguntas
-  directas y ortografía; cada cambio, como comentario donde se hizo y en un registro de cambios; hoja de claves.
+- Versión corregida del cuadernillo (fuera del repositorio, P85): correcciones de formato y ortografía, con su registro de
+  cambios.
 - Cotejo con la norma y el manual: el resultado, en los archivos privados del Proyecto (P84 y P105).
 
 ## 2026-10-18 · Bloque 65 · La 2.ª revisión sólo pide lo corregido
@@ -3835,6 +3834,5 @@ Sube de la 1.9.3 a la 1.9.4 (`62d091f`), según su CHANGELOG, y quita los rodeos
 
 ## 2026-12-24 · Bloque [por asignar al unir] · Notas del examen, en los archivos privados
 
-- Las notas de trabajo sobre el cuadernillo de poda (P74, P84, P105 y los bloques 54 y 64 bis) pasan a los archivos privados del
-  Proyecto. Aquí queda qué falta y quién lo resuelve. Es la misma regla de P85, extendida a las notas.
+- Las notas de trabajo sobre los exámenes viven en los archivos privados del Proyecto.
 - Sólo documentos: el sitio, la base, los correos y los lineamientos no cambian.
