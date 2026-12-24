@@ -12,8 +12,8 @@ Transiciones admitidas (cualquier otra se rechaza con `transicion_invalida`):
 |---|---|
 | `borrador` | `enviada`, `cancelada` |
 | `enviada` | `con_observaciones`, `validada_en_linea`, `rechazada`, `cancelada` (y `concluida_sin_atender` sólo cuando la base convierte unas observaciones que agotaron las oportunidades de corrección: no se escribe a mano) |
-| `con_observaciones` | `enviada`, `cancelada`, `concluida_sin_atender` |
-| `validada_en_linea` | `lista_para_curso`, `con_observaciones` (el cotejo documental no coincide), `cancelada`, `concluida_sin_atender` |
+| `con_observaciones` | `enviada`, `cancelada`, `concluida_sin_atender` (sólo el sistema) |
+| `validada_en_linea` | `lista_para_curso`, `con_observaciones` (el cotejo documental no coincide), `cancelada`, `concluida_sin_atender` (sólo al registrar la cita) |
 | `lista_para_curso` | `inscrita`, `cancelada` |
 | `inscrita` | `lista_para_curso` (baja o grupo cancelado), `aprobada`, `no_acreditada`, `sin_derecho_examen`, `cancelada` |
 | `aprobada` | `acreditada` |
@@ -31,7 +31,7 @@ Transiciones admitidas (cualquier otra se rechaza con `transicion_invalida`):
 | → aprobada / no_acreditada | Al capturar el examen | El resultado sale de la calificación contra el mínimo del curso |
 | → sin_derecho_examen | Al concluir el grupo | Asistencia por debajo del mínimo |
 | → acreditada | Al emitir la acreditación | Solicitud aprobada; se emite con la fecha del día |
-| → cancelada / concluida_sin_atender | Persona o personal (y la base: dos inasistencias al cotejo documental o las oportunidades de corrección agotadas) | Motivo. La persona cancela sólo la suya (`no_es_de_la_persona`) y hasta antes de su cotejo documental (`cancelar_tras_cotejo`); el personal, en cualquier estado abierto, con la causa al inicio del motivo (auditoría C8, D1, 20/12/2026). Si estaba en un grupo, sale de él. Al cancelar, su cita de cotejo documental abierta (por atender o en pausa) queda `cancelada`, con el motivo (decisión 8, 2026-10-19). La base guarda el estado anterior (`estado_antes_cierre`) |
+| → cancelada / concluida_sin_atender | Persona o personal (y la base: dos inasistencias al cotejo documental o las oportunidades de corrección agotadas) | Motivo. Cancela, del personal, sólo quien tiene un perfil de `perfiles_cancelan_solicitud` (`cancelar_sin_permiso`, 24/12/2026). `concluida_sin_atender` no la escribe nadie a mano: la pone la base al registrar la cita o la revisión, o el sistema (`cierre_de_sistema`, 24/12/2026). La persona cancela sólo la suya (`no_es_de_la_persona`) y hasta antes de su cotejo documental (`cancelar_tras_cotejo`); el personal, en cualquier estado abierto, con la causa al inicio del motivo (auditoría C8, D1, 20/12/2026). Si estaba en un grupo, sale de él. Al cancelar, su cita de cotejo documental abierta (por atender o en pausa) queda `cancelada`, con el motivo (decisión 8, 2026-10-19). La base guarda el estado anterior (`estado_antes_cierre`) |
 | Reabrir (`rechazada`, `cancelada`, `concluida_sin_atender`, `sin_derecho_examen` → donde estaba) | Dirección o administración (`perfiles_reabren`; si no, `reabrir_sin_permiso`; la persona, `transicion_invalida`) | Auditoría C8, D3 (20/12/2026). Dentro de `dias_habiles_reabrir` días hábiles desde el cierre (10; `reabrir_fuera_de_plazo`), con motivo (`reabrir_sin_motivo`) y origen (cita, soporte o error del personal). Regresa a donde estaba (`apd.destino_reapertura`; otro destino, `reabrir_destino`; sin estado anterior, `reabrir_sin_destino`): la rechazada a revisión, la que quedó sin derecho a examen a la espera de grupo (sale del grupo concluido), la cancelada o concluida al paso en que estaba (con grupo, a la espera). A la cita, con una cita nueva (`reabrir_sin_cita`); cerrada por inasistencias, la última queda `anulada` y no cuenta (sólo así: `inasistencia_anulada`). No se reabre si la persona ya inició otra de esa acreditación (`reabrir_con_otra_activa`). Queda en `apd.correccion` (dato `estado_solicitud`) |
 | Regresar el cotejo documental (`lista_para_curso` → `validada_en_linea`) | Dirección o administración (`perfiles_reabren`; `regresar_cotejo_sin_permiso`) | Repaso de la auditoría C8 (23/12/2026). Concluido por error y sin grupo todavía. Con motivo (`regresar_cotejo_sin_motivo`) y una cita nueva (`regresar_cotejo_sin_cita`). La cita anterior queda como atendida; para concluir otra vez se atiende la nueva. Conserva su factura y su antigüedad en la espera. Queda en `apd.correccion` (dato `estado_solicitud`) |
 | Quitar la factura (en `lista_para_curso`) | Facturación o administración (`factura_de_facturacion`) | Repaso de la auditoría C8 (23/12/2026). Cargada en la solicitud equivocada y antes de que la persona tenga grupo, con motivo (`quitar_factura_sin_motivo`). Si ya no ampara a nadie queda retirada y su folio fiscal, libre; la de gobierno que ampara a otras sigue valiendo para ellas. Una factura retirada no se vuelve a ligar (`factura_retirada`): se carga otra vez. Queda en `apd.correccion` (dato `factura_quitada`). La pantalla avisa, sin bloquear, si el nombre y el RFC no son los de la persona |
@@ -96,8 +96,8 @@ No se guarda: se calcula con la fecha del día (`apd.estado_acreditacion`, `apd.
 | abierta → `cancelada` | La persona en «Mis trámites» o el personal en «Atender una reposición», hasta antes de entregarla y con motivo (`reposicion_sin_motivo`); no el directivo ni la persona instructora (`reposicion_solo_consulta`); la base, al cancelar la acreditación | La acreditación sigue igual y se puede pedir otra |
 
 Otro cambio de paso es `transicion_reposicion`; el motivo (pérdida o robo) sólo cambia al corregir el acta. La cuota la
-cambia sólo el personal (`cuota_de_personal`), con su publicación y su fecha de inicio (`cuota_monto_ck`), y queda en la
-bitácora.
+cambia sólo la administración (`cuota_de_personal`), con motivo (`monto_sin_motivo`), su publicación (`monto_sin_fundamento`) y su
+fecha de inicio (`cuota_monto_ck`), y queda en la bitácora. El costo de cada curso, igual (`monto_de_personal`; 24/12/2026).
 
 ## Grupos
 
@@ -105,13 +105,14 @@ Sede única (decisión 2026-10-16): un grupo nuevo toma la sede del parámetro `
 
 | Paso | La base exige |
 |---|---|
+| Quién los escribe | Los perfiles de `perfiles_arman_grupos` (atención de trámites y administración) los crean, cambian y cancelan, inscriben y dan de baja. Los de `perfiles_asignan_instructor` los cambian sin cancelarlos ni inscribir. El sistema los inicia y los cierra. Los demás perfiles reciben `grupos_sin_permiso` (24/12/2026) |
 | Alta | Nace completo: con su semana (`grupo_sin_semana`) y, al terminar la misma transacción, con las personas del cupo mínimo de su curso, hoy 5 (`grupo_incompleto`; decisión de Liber del 22/12/2026). Las bajas posteriores sí pueden dejarlo por debajo: se queda por confirmar. Curso activo. Copia los cupos vigentes del curso (hoy 5 a 25). El grupo propio de una organización (`especifico`), sólo de una institución de gobierno: dependencias de la Ciudad, Alcaldías y dependencias federales (`apd.es_gobierno`; `grupo_propio_sin_gobierno`); las demás personas van a grupos combinados y no se pide oficio (ajustes del equipo, 25/10/2026). Se crea sin persona instructora: con ella, sólo los perfiles que la asignan (`instructor_sin_permiso`) |
 | Primer día | A lo más 12 meses después de hoy, ese día incluido (`apd.hoy() + interval '12 months'`, el mismo cálculo que la pantalla; `inicio_muy_lejano`, decisión 3, 2026-10-19), al crear el grupo y en cada cambio de fecha. Ningún día del curso en sábado ni domingo: el de 5 días va de lunes a viernes (`curso_en_fin_de_semana`; P150 y P151). Como máximo `grupos_simultaneos_maximo` (2) grupos al mismo tiempo, de cualquier curso, contando los activos con fecha (por confirmar, confirmados y en curso; `grupos_simultaneos`, P149), con un candado de la transacción para que dos que programan a la vez no dejen tres. Hora de entrada entre `curso_hora_entrada` (09:00) y antes de `curso_hora_salida` (15:00) (`hora_fuera_de_horario`, P91). Lo revisa `apd.comprobar_fechas_grupo` (sesión de trabajo del 23/10/2026) |
 | Inscribir | Grupo en integración o confirmado; solicitud en espera, del mismo curso y, si el grupo es específico, de la misma organización; cupo máximo (el grupo se bloquea mientras se cuenta) |
 | Baja | Motivo (`baja_sin_motivo`); no a quien ya presentó examen (`baja_con_examen`). El grupo se bloquea mientras se da: si un grupo confirmado queda por debajo del mínimo, regresa a integración |
 | Persona instructora | La asigna o la cambia, hasta concluir el grupo (también durante el curso), sólo el personal con un perfil del parámetro `perfiles_asignan_instructor`: `capacitacion` (área de Instructores y Capacitación) y `administracion` (la Dirección, que ya podía hacerlo todo) (`instructor_sin_permiso`; ajustes del equipo, 25/10/2026). Cada cambio queda en la bitácora (`cambio_instructor`, con la anterior y la nueva). Quien arma los grupos (revisión y cotejo documental) ya no la elige |
 | → confirmado | Cupo mínimo, instructor, sede y fecha de inicio. **Sin excepción**. Lo confirman sólo los perfiles de `perfiles_asignan_instructor` (`confirmacion_sin_permiso`; ajustes del equipo, 25/10/2026) |
-| → en_curso | Cupo mínimo y que haya llegado la fecha de inicio. Lo hace solo `apd.avanzar_grupos()`, la tarea diaria del sistema (P124, 22/12/2026) |
+| → en_curso | Cupo mínimo y que haya llegado la fecha de inicio. Lo hace solo `apd.avanzar_grupos()`, la tarea diaria del sistema (P124, 22/12/2026); ningún perfil lo marca a mano, ni el inicio ni el cierre (`avance_de_sistema`) |
 | → concluido | Nadie con asistencia suficiente sin calificación. Lo hace la misma tarea cuando ya pasó el último día y `apd.grupo_por_resolver()` da 0; si falta un resultado, sigue en curso y se cierra el día que se complete. Quien ya no alcanza la asistencia queda sin derecho a examen; no hace falta pasarle lista el día del examen (22/12/2026) |
 | → cancelado | Motivo. Las personas regresan a la bandeja con su antigüedad original |
 
@@ -127,9 +128,10 @@ Asistencia: por día, nunca de un día que no ha ocurrido; la del último día s
 (P94); la captura el personal con su cuenta (`captura_de_personal`) y quien capturó lo pone la base; una corrección queda
 en la bitácora con el valor anterior. El pase de lista del día del examen se deshace (`asistencia_baja`, 22/12/2026) con el
 curso en marcha y sin examen capturado; la asistencia de otro día no se borra, se corrige (`solo_pase_de_lista`). Examen: el último día del curso (`fecha_examen`), con el pase de lista de ese día
-(`sin_pase_de_lista`) y la asistencia mínima del curso, capturado por el personal o el examen en línea, a su nombre;
+(`sin_pase_de_lista`) y la asistencia mínima del curso. La calificación la registra el examen en línea o, a su nombre, la persona
+instructora de ese grupo o la administración (`examen_sin_permiso`, 24/12/2026);
 calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación registrada no se modifica
-(resultado inapelable). Cada calificación guarda su origen: captura del instructor o examen en línea.
+(resultado inapelable). Cada calificación guarda su origen, captura o examen en línea; lo pone la base según quién la registra.
 
 ## Días hábiles y espera de grupo (sesión de trabajo del 23/10/2026)
 
@@ -151,7 +153,9 @@ calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación regis
   en su primer cotejo documental; uno por CURP), referencia de pago (provisional: el folio sin guiones, al validar con cita), `APD-G-AAAA-NNN` (grupo), `PD-AAAA-NNNN` y
   `DT-AAAA-NNNN` (acreditaciones emitidas en el sistema; las migradas conservan el suyo). El de la
   acreditación es provisional: Liber definirá su formato. Los pide sólo la base, al dar de alta: la cuenta del servicio
-  no puede llamar `apd.siguiente_folio` ni `apd.asignar_expediente` (decisión 6, 2026-10-19).
+  no puede llamar `apd.siguiente_folio` ni `apd.asignar_expediente` (decisión 6, 2026-10-19). Un número que pasa del largo
+  previsto va completo (`apd.con_ceros`). Una persona inicia hasta `solicitudes_por_dia` (5) solicitudes en un día
+  (`solicitudes_del_dia`, 24/12/2026).
 - **Acreditaciones migradas** (registro anterior: Kobo o papel; D-01): las da de alta sólo la carga de migración
   (`usuario_tipo = 'migracion'`, `migracion_sin_permiso`), con su fecha de emisión, que no puede ser posterior a hoy
   (`migrada_futura`), y su número original, que nunca tiene la forma de la serie del sistema (`migrada_con_serie`; además,
@@ -317,8 +321,11 @@ Los perfiles del personal (acceso del SIA, P27) los declara el backend en `apd.p
 editables: cancelar una acreditación (`perfiles_cancelan_acreditacion`: directivo y administración, 15/12/2026), consultar los grupos sin
 escribirlos (`perfiles_grupos_solo_lectura`: directivo; `grupos_solo_lectura` al crear, cambiar, confirmar o inscribir;
 respuesta de Liber del 26/10/2026) y asignar o cambiar la persona instructora y confirmar un
-grupo (`perfiles_asignan_instructor`: capacitación y administración). Quien no está en la lista recibe
-`cancelacion_sin_permiso`, `instructor_sin_permiso` o `confirmacion_sin_permiso`.
+grupo (`perfiles_asignan_instructor`: capacitación y administración). Desde el 24/12/2026, también
+armar y cancelar grupos (`perfiles_arman_grupos`: atención de trámites y administración) y cancelar una solicitud
+(`perfiles_cancelan_solicitud`: atención de trámites, directivo y administración). Las reglas nombran a quién sí puede: un perfil
+fuera de la lista, o ninguno, no pasa (`apd.perfil_en`). Quien no está en la lista recibe `cancelar_sin_permiso`,
+`grupos_sin_permiso`, `cancelacion_sin_permiso`, `instructor_sin_permiso` o `confirmacion_sin_permiso`.
 
 Esos parámetros, y los del bloqueo de la cuenta (`intentos_maximos`, `minutos_bloqueo`), sólo los cambia el perfil de
 administración (`parametro_de_administracion`; auditoría 2026-12-12, E1-01). El perfil directivo consulta las
@@ -331,7 +338,15 @@ cambios, también la adscripción y la cancelación), sus documentos y sus repos
 
 La cuenta del servicio (`apd_api`) tiene lo mínimo para operar (`05-apd-rol-y-permisos.sql`): no borra salvo sesiones y
 requisitos de un curso, no escribe la bitácora, no pide folios ni abre expedientes, no crea objetos y su `search_path` es
-`apd, pg_temp`, sin `public` (D-10): nada que alguien cree en `public` se resuelve antes que lo del esquema.
+`apd, pg_temp`, sin `public` (D-10): nada que alguien cree en `public` se resuelve antes que lo del esquema. De las funciones
+que corren con los permisos de quien instala sólo puede llamar las cuatro que usan sus reglas (`registrar`,
+`anotar_correccion`, `factura_retirar` y `reabrir_aplicar`), y sólo desde un disparador; las demás son de su tabla
+(`disparador_ajeno`). Al agregar una función así, se le quita el permiso a PUBLIC: `probar-reglas.mjs` lo comprueba.
+
+**Al instalar en el SIA** (24/12/2026): el esquema es de una cuenta propia, sin entrada (NOLOGIN) y sin permisos de
+administración del servidor; no se instala con `postgres`. Es requisito que quien administra la base corra además
+`REVOKE TEMPORARY ON DATABASE … FROM PUBLIC;`; si otro proyecto de la misma base usa tablas temporales, ese permiso se le da
+sólo a su cuenta (`GRANT TEMPORARY ON DATABASE … TO …`).
 
 **En PostgreSQL 13 y 14**, PUBLIC puede crear objetos en el esquema `public` por omisión (desde la 15 ya no). Ahí, quien
 administra la base debe correr, antes de usarla, `REVOKE CREATE ON SCHEMA public FROM PUBLIC;` (si el SIA lo acepta para

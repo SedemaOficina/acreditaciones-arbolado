@@ -34,7 +34,7 @@ total=0
 
 # Contexto que declara el backend al inicio de cada transacción (local a la transacción)
 ctx() {
-  echo "SELECT set_config('apd.usuario', '$1', true), set_config('apd.usuario_tipo', 'personal', true),
+  echo "SELECT set_config('apd.usuario', '$1', true), set_config('apd.usuario_tipo', 'personal', true), set_config('apd.perfil', 'revision_cotejo', true),
                set_config('apd.procedencia', 'prueba-concurrencia', true), set_config('apd.ahora_simulado', '$2', true);"
 }
 nueva() { dropdb --if-exists "$caso_base" >/dev/null 2>&1; createdb -T "$plantilla" "$caso_base"; }
@@ -170,7 +170,7 @@ CUPO2="SELECT set_config('apd.usuario_tipo', 'personal', true), set_config('apd.
   UPDATE apd.curso SET cupo_minimo = 1, cupo_maximo = 2 WHERE tipo_acreditacion = 'poda' AND modalidad = 'renovacion';
   INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('00000000-0000-4000-d000-000000000001', 'poda', 'renovacion', 'combinado', '2027-01-13');
   UPDATE apd.curso SET cupo_minimo = 5, cupo_maximo = 25 WHERE tipo_acreditacion = 'poda' AND modalidad = 'renovacion';
-  SELECT set_config('apd.perfil', '', true);
+  SELECT set_config('apd.perfil', 'revision_cotejo', true);
   INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES ($(S 00011), '00000000-0000-4000-d000-000000000001');"
 GC="'00000000-0000-4000-d000-000000000001'"
 nueva; prepara "$F2" "$CUPO2"
@@ -180,7 +180,7 @@ nueva
 par "$F2" "INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES ($(S 00040), $G4);" "INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES ($(S 00040), $G5);"
 verifica "2b · La misma solicitud a dos grupos a la vez" solicitud_no_lista "$REGLA_GRUPOS" "$MIRA_GRUPOS"
 # Cupo mínimo: APD-G-2026-005 (por confirmar, de una institución de gobierno) tiene 5 personas; se le asigna instructor
-CINCO="SELECT set_config('apd.perfil', 'capacitacion', true); UPDATE apd.grupo SET instructor = 'instructor.ficticio' WHERE id = $G5; SELECT set_config('apd.perfil', '', true);"
+CINCO="SELECT set_config('apd.perfil', 'capacitacion', true); UPDATE apd.grupo SET instructor = 'instructor.ficticio' WHERE id = $G5; SELECT set_config('apd.perfil', 'revision_cotejo', true);"
 # Confirma el área de Instructores y Capacitación (perfil «capacitación»; ajustes del equipo, 25/10/2026)
 CONFIRMA="SELECT set_config('apd.perfil', 'capacitacion', true); UPDATE apd.grupo SET estado = 'confirmado' WHERE id = $G5;"
 # La primera o la segunda persona del grupo
@@ -200,7 +200,7 @@ verifica "2e · Dos bajas a la vez en un grupo confirmado de 6 (RI-01)" ok "$REG
 MINIMO1="SELECT set_config('apd.usuario_tipo', 'personal', true), set_config('apd.perfil', 'administracion', true),
          set_config('apd.motivo', 'Prueba de concurrencia', true), set_config('apd.fundamento', 'Acuerdo de prueba', true);
   UPDATE apd.curso SET cupo_minimo = 1 WHERE tipo_acreditacion || '_' || modalidad IN ('dictaminador_nueva', 'poda_renovacion');
-  SELECT set_config('apd.perfil', '', true);"
+  SELECT set_config('apd.perfil', 'revision_cotejo', true);"
 OTRO_GRUPO() { echo "INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('$3', '$1', '$2', 'combinado', '2026-12-21');
   INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT solicitud_id, '$3' FROM apd.bandeja_demanda WHERE tipo_acreditacion = '$1' AND modalidad = '$2' ORDER BY folio LIMIT 1;"; }
 REGLA_SIMULTANEOS="SELECT NOT EXISTS (SELECT 1 FROM generate_series('2026-11-26'::date, '2027-02-25'::date, interval '1 day') d
@@ -217,7 +217,8 @@ verifica "2f · Dos personas crean a la vez otro grupo en una semana que ya tien
 F4='2026-12-11 10:00-06'
 INS="(SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00021' AND i.activa)"
 ASISTE="INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por) SELECT $INS, d, true, 'preparacion' FROM generate_series(3, 5) d;"
-EXAMEN="INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES ($INS, '2026-12-11', 9.0, current_setting('apd.usuario'));"
+# La calificación la registra la persona instructora del grupo o la administración (24/12/2026)
+EXAMEN="SELECT set_config('apd.perfil', 'administracion', true); INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES ($INS, '2026-12-11', 9.0, current_setting('apd.usuario')); SELECT set_config('apd.perfil', 'revision_cotejo', true);"
 BAJA21="UPDATE apd.inscripcion SET activa = false, motivo_baja = 'Baja solicitada' WHERE id = $INS;"
 FALTA="UPDATE apd.asistencia SET asistio = false, capturada_por = current_setting('apd.usuario') WHERE inscripcion_id = $INS AND dia = 5;"
 REGLA_EXAMEN="SELECT NOT EXISTS (SELECT 1 FROM apd.examen e JOIN apd.inscripcion i ON i.id = e.inscripcion_id

@@ -121,7 +121,7 @@
       const motivo = X.motivoPersonal(d);
       return X.guardaComprobado({
         folio: s.folio,
-        antes: (d1) => { const x = d1.solicitud.find((y) => y.folio === s.folio); return x && !APD.FINALES.includes(x.estado) && x.estado !== 'aprobada' ? null : 'la solicitud ya cambió: recargue la página para verla como está'; },
+        antes: (d1) => { const x = d1.solicitud.find((y) => y.folio === s.folio); return x && !APD.FINALES.includes(x.estado) && x.estado !== 'aprobada' ? (APD.perfilesCancelanSolicitud(d1).includes(PERFIL) ? null : 'con su perfil no se cancelan solicitudes') : 'la solicitud ya cambió: recargue la página para verla como está'; },
         evento: () => ({ tipo: 'cancelar_solicitud', quien: 'personal', motivo, perfil: PERFIL, por: quien.usuario }),
         comprueba: (d2) => ((d2.solicitud.find((y) => y.folio === s.folio) || {}).estado === 'cancelada' ? null : 'la solicitud no se canceló: recargue la página para verla como está')
       }).catch((e) => Promise.reject(e && e.almacenamiento ? APD.noGuardo('No se canceló la solicitud', 'la cancelación', 'usted')

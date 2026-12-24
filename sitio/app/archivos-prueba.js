@@ -664,6 +664,9 @@
     }
     function aplica(e) {
       const en = t.alCorte(e.en);
+      // Los arma, cambia y cancela quien puede (perfiles_arman_grupos; la base: grupos_sin_permiso). Los eventos guardados
+      // antes del 24/12/2026 no llevan perfil
+      if (['crear', 'agregar', 'baja', 'cancelar'].includes(e.tipo) && e.perfil && !global.APD.perfilesArman(d).includes(e.perfil)) return;
       if (e.tipo === 'pase') {
         // Pase de lista del día del examen (P94, decisión 2026-10-18): la asistencia del último día, como la registraría
         // la API en apd.asistencia. Con la calificación ya capturada, la base no la cambia (asistencia_cerrada).
@@ -862,7 +865,7 @@
       const dia = examen && examen > corte ? examen : corte;
       const en = t.enSuDia(e.en, dia);
       const prefijo = `${s.tipo_acreditacion === 'dictaminador' ? 'DT' : 'PD'}-${dia.slice(0, 4)}-`;
-      const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
+      const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4,}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
       const numero = `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
       const vence = APD.sumaDias(APD.sumaMeses(dia, 12), -1);
       const a = { id: `prueba-${numero}`, numero, origen: 'sistema', vence_en: vence, emitida_en: dia, de_prueba: true, cancelada_en: null,
@@ -1317,7 +1320,7 @@
               const motivo = String(x.motivo || '').trim();
               if (FINALES.includes(s.estado) || s.estado === 'aprobada' || !motivo) return;
               if (x.quien === 'persona' && (x.solicitante_id !== s.solicitante_id || !global.APD.CANCELA_PERSONA.includes(s.estado))) return;
-              if (x.quien !== 'persona' && motivo.length < 10) return;
+              if (x.quien !== 'persona' && (motivo.length < 10 || !global.APD.perfilesCancelanSolicitud(d).includes(x.perfil))) return;
               const en = fecha(x.en);
               d.cita = d.cita.map((c) => (c.solicitud_id === id && ['pendiente', 'en_pausa'].includes(c.resultado) ? Object.assign({}, c, { resultado: 'cancelada', observacion: `Solicitud cancelada: ${motivo}`, atendida_en: en }) : c));
               d.inscripcion = d.inscripcion.map((i) => (i.solicitud_id === id && i.activa ? Object.assign({}, i, { activa: false, baja_en: en, motivo_baja: `Solicitud cancelada: ${motivo}` }) : i));

@@ -3836,3 +3836,20 @@ Sube de la 1.9.3 a la 1.9.4 (`62d091f`), según su CHANGELOG, y quita los rodeos
 
 - Las notas de trabajo sobre los exámenes viven en los archivos privados del Proyecto.
 - Sólo documentos: el sitio, la base, los correos y los lineamientos no cambian.
+
+## 2026-12-24 · Bloque 209 · Permisos por perfil en la base
+
+Las reglas nombran a quién sí puede, en lugar de a quién no. Liber lo pidió en la ficha del 24/12/2026.
+
+- Costo de cada curso y cuota de reposición: sólo la administración, con motivo y publicación.
+- Calificación: el examen en línea, la persona instructora de ese grupo o la administración. El origen lo pone la base.
+- Grupos e inscripciones: los perfiles de `perfiles_arman_grupos`; Capacitación cambia lo suyo; sólo el sistema inicia y cierra.
+- Cancelar una solicitud: los perfiles de `perfiles_cancelan_solicitud` (D1 del 20/12/2026). Las pantallas usan los dos parámetros.
+  «Concluida sin atender» sólo la pone la base al registrar la cita o la revisión, o el sistema.
+- Folios: un número que pasa del largo previsto va completo. Una persona inicia hasta 5 solicitudes en un día
+  (lo comprueba la base; el sitio de prueba no lo aplica).
+- Permisos de las funciones de la base: la cuenta del servicio sólo llama las que usan sus reglas. REGLAS dice con qué cuenta se
+  instala en el SIA.
+- Los ficticios entran con el perfil de su trabajo, y el inicio y el cierre de los grupos los registra el sistema.
+- Pendiente nuevo: P252, crear la cuenta confirmando el correo.
+- Pantallas a la vista, correos y lineamientos, sin cambios.

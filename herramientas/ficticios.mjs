@@ -44,7 +44,9 @@ function en(fecha, hora = '10:00') {
 }
 // perfil: el del acceso del SIA (P27), sólo para el personal; lo piden las reglas reservadas a ciertos perfiles (P120)
 // La persona solicitante lleva además el id de su cuenta, como lo declarará el backend (P170: reglas de pertenencia)
-function como(usuario, tipo, perfil = '') {
+// Sin decirlo, cada cuenta ficticia del personal entra con el perfil de su trabajo (24/12/2026)
+const PERFIL_DE = { 'revision.ficticia': 'revision_cotejo', 'cotejo.ficticio': 'revision_cotejo', 'instructor.ficticio': 'instructor', 'administracion.ficticia': 'administracion', 'emision.ficticia': 'emision' };
+function como(usuario, tipo, perfil = tipo === 'personal' ? PERFIL_DE[usuario] || '' : '') {
   const id = tipo === 'solicitante' ? `coalesce((SELECT id::text FROM apd.solicitante WHERE correo = ${q(usuario)}), '')` : `''`;
   emitir(`SELECT set_config('apd.usuario', ${q(usuario)}, false), set_config('apd.usuario_tipo', ${q(tipo)}, false), set_config('apd.procedencia', '192.0.2.10', false), set_config('apd.perfil', ${q(perfil)}, false), set_config('apd.solicitante_id', ${id}, false)`);
 }
@@ -320,7 +322,9 @@ function programar(g, fecha) {
 }
 function estadoGrupo(g, fecha, estado, motivo = null) {
   en(fecha, '08:30');
-  como(INSTRUCTOR, 'personal');
+  // Los inicia y los cierra el sistema por fecha (P124); los cancela quien los arma
+  if (estado === 'cancelado') como(COTEJO, 'personal');
+  else como('tarea-diaria', 'sistema');
   emitir(`UPDATE apd.grupo SET estado = ${q(estado)}${motivo ? `, motivo_cancelacion = ${q(motivo)}` : ''} WHERE id = ${q(g.id)}`);
 }
 const inscripcionDe = (s) => `(SELECT id FROM apd.inscripcion WHERE solicitud_id = ${q(s.id)} AND activa)`;
@@ -358,7 +362,7 @@ function entregar(s, fecha) {
 }
 function cerrar(s, fecha, estado, motivo, quien = COTEJO) {
   en(fecha, '17:00');
-  como(quien, quien.includes('@') ? 'solicitante' : 'personal');
+  como(quien, quien.includes('@') ? 'solicitante' : quien === 'tarea-diaria' ? 'sistema' : 'personal');
   emitir(`UPDATE apd.solicitud SET estado = ${q(estado)}, motivo_cierre = ${q(motivo)} WHERE id = ${q(s.id)}`);
 }
 
@@ -379,9 +383,11 @@ const ADMINISTRACION = 'administracion.ficticia';
 function costo(tipo, modalidad, monto, desde) {
   en(desde, '08:00');
   como(ADMINISTRACION, 'personal');
+  emitir(`SELECT set_config('apd.motivo', 'Publicación del monto en la Gaceta Oficial (ficticia)', false)`);
   emitir(`UPDATE apd.curso SET pago_monto = ${monto}, pago_vigente_desde = ${q(desde)},
     pago_fundamento = 'Monto ficticio de prueba, vigente desde el ${desde.split('-').reverse().join('/')}. El real lo fija la Gaceta Oficial.'
     WHERE tipo_acreditacion = ${q(tipo)} AND modalidad = ${q(modalidad)}`);
+  emitir(`SELECT set_config('apd.motivo', '', false)`);
 }
 costo('poda', 'nueva', 1200, '2026-08-26');
 costo('poda', 'renovacion', 800, '2026-08-26');
@@ -391,9 +397,11 @@ costo('dictaminador', 'renovacion', 1000, '2026-08-26');
 // «Reposición de acreditaciones» el Aviso de la Gaceta No. 1548 del 14/02/2025 (P140); el vigente lo confirma Finanzas
 en('2026-08-26', '08:00');
 como(ADMINISTRACION, 'personal', 'administracion');
+emitir(`SELECT set_config('apd.motivo', 'Publicación del monto en la Gaceta Oficial (ficticia)', false)`);
 emitir(`UPDATE apd.cuota SET monto = 88.00, vigente_desde = '2026-08-26',
   fundamento = 'Monto ficticio de prueba, vigente desde el 26/08/2026: el que cita el Aviso de la Gaceta Oficial No. 1548 del 14/02/2025 para «Reposición de acreditaciones», por tarjeta (clave 2.5.17.1) [pendiente P140: confirmar el monto vigente con Finanzas].'
   WHERE clave = 'reposicion_credencial'`);
+emitir(`SELECT set_config('apd.motivo', '', false)`);
 
 // 1 · Grupo de poda (nueva) combinado y concluido en noviembre: aprobados, uno reprobado, uno sin derecho a examen
 const g1 = [];
@@ -596,7 +604,7 @@ alta(abandono, '2026-09-14');
 const sAbandono = solicitud('sin-atender', abandono, 'poda', 'nueva', { fecha: '2026-09-14' });
 enviar(sAbandono, '2026-09-15');
 observar(sAbandono, '2026-09-17', 'identificacion_oficial', 'La imagen de la identificación no es legible.');
-cerrar(sAbandono, '2026-11-18', 'concluida_sin_atender', 'Las observaciones no se atendieron en el plazo [pendiente: plazo de la Dirección].');
+cerrar(sAbandono, '2026-11-18', 'concluida_sin_atender', 'Las observaciones no se atendieron en el plazo [pendiente: plazo de la Dirección].', 'tarea-diaria');
 
 // 7 · Bandeja de revisión documental (etapa 2): una reenviada con su corrección y un dictaminador con licenciatura trunca
 const reenvia = persona('reenviada');

@@ -474,7 +474,7 @@
     return { tipo, modalidad, c, lista, abierto, propios, sinFactura, falta: Math.max(0, c.cupo_minimo - lista.length),
       accion: !lista.length ? null : abierto ? 'agregar' : lista.length >= c.cupo_minimo ? 'armar' : null };
   }
-  const armaGrupos = (datos, perfil) => !gruposSoloLectura(datos, perfil) && ['revision_cotejo', 'administracion'].includes(perfil);
+  const armaGrupos = (datos, perfil) => !gruposSoloLectura(datos, perfil) && APD.perfilesArman(datos).includes(perfil);
   const leTocaGrupo = (datos, x, perfil) => {
     const s = siguePara(datos, x);
     // «Agregar personas» se hace desde el renglón del curso, donde están las personas: el grupo no lo repite
