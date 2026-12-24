@@ -868,6 +868,7 @@ const casos = [
   ['No se concluye un grupo con calificaciones pendientes', { codigo: 'faltan_calificaciones' }, '2026-12-11 20:00', `
      INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT i.id, d, true, 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa;
+     ${COMO('sistema', 'tarea-diaria')} ${PERFIL('')}
      UPDATE apd.grupo SET estado = 'concluido' WHERE id = ${GRUPO_EN_CURSO};`],
   ['Recorrido completo: cinco días, examen, conclusión, emisión y verificación', 'ok', '2026-12-11 20:00', `
      CREATE TEMP TABLE g AS SELECT ${GRUPO_EN_CURSO} AS id; -- el grupo deja de estar «en curso» a la mitad del caso
@@ -881,7 +882,9 @@ const casos = [
       WHERE i.grupo_id = (SELECT id FROM g) AND i.activa
         AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) >= 4;
      ${DEJA_DE_CALIFICAR}
+     ${COMO('sistema', 'tarea-diaria')} ${PERFIL('')}
      UPDATE apd.grupo SET estado = 'concluido' WHERE id = (SELECT id FROM g);
+     ${DEJA_DE_CALIFICAR}
      INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id)
      SELECT solicitante_id, 'poda', id FROM apd.solicitud WHERE estado = 'aprobada';
      DO $$ BEGIN
@@ -2156,6 +2159,7 @@ const casos = [
   ['El curso no empieza antes de su primer día', { codigo: 'antes_de_inicio' }, '2026-12-09 10:00', `
      ${PERFIL('capacitacion')}
      UPDATE apd.grupo SET instructor = 'i', estado = 'confirmado' WHERE id = ${G5};
+     ${COMO('sistema', 'tarea-diaria')} ${PERFIL('')}
      UPDATE apd.grupo SET estado = 'en_curso' WHERE id = ${G5};`],
   // Un grupo nace completo y empieza y se cierra solo (decisiones de Liber del 22/12/2026; P124). La restricción se comprueba
   // al cerrar la transacción; aquí se adelanta con SET CONSTRAINTS porque cada caso se deshace
@@ -3223,6 +3227,14 @@ const casos = [
   ['Un grupo no lo cambia la persona solicitante', { codigo: 'grupos_sin_permiso' }, '2026-12-09 10:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')}
      UPDATE apd.grupo SET estado = 'cancelado', motivo_cancelacion = 'Prueba' WHERE id = ${GRUPO_INTEGRACION};`],
+  ...['revision_cotejo', 'capacitacion', 'administracion'].flatMap((p) => [
+    [`Un grupo no lo inicia «${p}»`, { codigo: 'avance_de_sistema' }, '2026-12-14 10:00', `
+     ${PERFIL(p)}
+     UPDATE apd.grupo SET estado = 'en_curso' WHERE id = ${GRUPO_INTEGRACION};`],
+    [`Un grupo no lo concluye «${p}»`, { codigo: 'avance_de_sistema' }, '2026-12-14 10:00', `
+     ${PERFIL(p)}
+     UPDATE apd.grupo SET estado = 'concluido' WHERE id = ${GRUPO_EN_CURSO};`]
+  ]),
   ['El sistema inicia y cierra grupos, pero no los cancela', { codigo: 'grupos_sin_permiso' }, '2026-12-09 10:00', `
      ${COMO('sistema', 'tarea-diaria')} ${PERFIL('')}
      UPDATE apd.grupo SET estado = 'cancelado', motivo_cancelacion = 'Prueba' WHERE id = ${GRUPO_INTEGRACION};`],
@@ -3233,6 +3245,14 @@ const casos = [
   ...['capacitacion', 'instructor', 'facturacion', 'emision', 'consulta', ''].map((p) => [`Una solicitud no la cancela «${p || 'sin perfil'}»`, { codigo: 'cancelar_sin_permiso' }, null, `
      ${PERFIL(p)}
      UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Prueba' WHERE id = ${ENVIADA};`]),
+  ...['revision_cotejo', 'directivo', 'administracion', 'capacitacion', 'instructor', 'facturacion', 'emision', 'consulta', ''].flatMap((p) =>
+    ['validada_en_linea', 'con_observaciones'].map((e) => [`Una solicitud «${e}» no la da por concluida sin atender «${p || 'sin perfil'}»`, { codigo: 'cierre_de_sistema' }, null, `
+     ${PERFIL(p)}
+     UPDATE apd.solicitud SET estado = 'concluida_sin_atender', motivo_cierre = 'Prueba' WHERE id = (SELECT id FROM apd.solicitud WHERE estado = '${e}' ORDER BY folio LIMIT 1);`])),
+  ['La persona no da por concluida sin atender su solicitud: la cancela', { codigo: 'cierre_de_sistema' }, null, `
+     CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1;
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM s), true);
+     UPDATE apd.solicitud SET estado = 'concluida_sin_atender', motivo_cierre = 'Prueba' WHERE id = (SELECT id FROM s);`],
   ...['directivo', 'administracion'].map((p) => [`Una solicitud la cancela «${p}» y su grupo se actualiza solo`, 'ok', '2026-12-09 10:00', `
      ${PERFIL(p)}
      CREATE TEMP TABLE i AS SELECT id, solicitud_id FROM apd.inscripcion WHERE grupo_id = ${GRUPO_INTEGRACION} AND activa LIMIT 1;

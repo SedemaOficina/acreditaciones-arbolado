@@ -362,7 +362,7 @@ function entregar(s, fecha) {
 }
 function cerrar(s, fecha, estado, motivo, quien = COTEJO) {
   en(fecha, '17:00');
-  como(quien, quien.includes('@') ? 'solicitante' : 'personal');
+  como(quien, quien.includes('@') ? 'solicitante' : quien === 'tarea-diaria' ? 'sistema' : 'personal');
   emitir(`UPDATE apd.solicitud SET estado = ${q(estado)}, motivo_cierre = ${q(motivo)} WHERE id = ${q(s.id)}`);
 }
 
@@ -604,7 +604,7 @@ alta(abandono, '2026-09-14');
 const sAbandono = solicitud('sin-atender', abandono, 'poda', 'nueva', { fecha: '2026-09-14' });
 enviar(sAbandono, '2026-09-15');
 observar(sAbandono, '2026-09-17', 'identificacion_oficial', 'La imagen de la identificación no es legible.');
-cerrar(sAbandono, '2026-11-18', 'concluida_sin_atender', 'Las observaciones no se atendieron en el plazo [pendiente: plazo de la Dirección].');
+cerrar(sAbandono, '2026-11-18', 'concluida_sin_atender', 'Las observaciones no se atendieron en el plazo [pendiente: plazo de la Dirección].', 'tarea-diaria');
 
 // 7 · Bandeja de revisión documental (etapa 2): una reenviada con su corrección y un dictaminador con licenciatura trunca
 const reenvia = persona('reenviada');

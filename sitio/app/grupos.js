@@ -91,13 +91,13 @@
     const enEsperaTramite = sTramite ? P.enEspera(datos, sTramite.tipo_acreditacion, sTramite.modalidad).find((x) => x.s.folio === sTramite.folio) || null : null;
     if (pedido && !gPedido) {
       // Lo que trae la dirección no se repite en pantalla: sólo un folio con forma de folio (auditoría 2026-10-19, E1-02)
-      APD.pintaAviso(aviso, 'info', `No se encontró ${/^APD-G-\d{4}-\d{3}$/.test(pedido) ? `el grupo ${pedido}` : 'ese grupo'}`, 'Búsquelo en «Grupos».');
+      APD.pintaAviso(aviso, 'info', `No se encontró ${/^APD-G-\d{4}-\d{3,}$/.test(pedido) ? `el grupo ${pedido}` : 'ese grupo'}`, 'Búsquelo en «Grupos».');
     } else if (gPedido && !gExistente) {
       // Un enlace guardado a un grupo que ya no recibe (cerrado, en curso, lleno): se dice, con su ficha (F3 B6)
       APD.pintaAviso(aviso, 'info', `«${xPedido.calculado}» ya no ${arma ? 'recibe personas' : 'cambia de semana'}`, `Su situación es «${xPedido.situacion.texto}»${arma && xPedido.lugar <= 0 ? ' y está lleno' : ''}.`);
       $('.aviso-texto', aviso).append(el('p', {}, [el('a', { href: ficha(gPedido.folio), texto: 'Ver la ficha del grupo' })]));
     } else if (pedidoTramite && !sTramite) {
-      APD.pintaAviso(aviso, 'info', `No se encontró ${/^APD-S-\d{4}-\d{5}$/.test(pedidoTramite) ? `el trámite ${pedidoTramite}` : 'ese trámite'}`, 'Elija el curso en «Personas que esperan grupo».');
+      APD.pintaAviso(aviso, 'info', `No se encontró ${/^APD-S-\d{4}-\d{5,}$/.test(pedidoTramite) ? `el trámite ${pedidoTramite}` : 'ese trámite'}`, 'Elija el curso en «Personas que esperan grupo».');
     }
     const clave = gExistente ? P.claveCurso(gExistente.tipo_acreditacion, gExistente.modalidad)
       : claveTramite || (arma && !pedido && P.deClave(params.get('curso')) ? params.get('curso') : null);

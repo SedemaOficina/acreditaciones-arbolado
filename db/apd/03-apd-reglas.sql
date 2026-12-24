@@ -2358,7 +2358,11 @@ BEGIN
         PERFORM apd.error('cancelar_sin_permiso', 'La solicitud la cancelan Atención de trámites, la Dirección o la administración');
       END IF;
     WHEN 'concluida_sin_atender' THEN
-      NULL; -- el motivo lo exige la restricción solicitud_cierre_ck
+      -- La cierra la base, al registrar la cita o la revisión que lo provoca, o el sistema; nadie la escribe a mano: quien
+      -- quiere terminarla la cancela. El motivo lo exige la restricción solicitud_cierre_ck
+      IF pg_trigger_depth() < 2 AND apd.contexto('usuario_tipo') <> 'sistema' THEN
+        PERFORM apd.error('cierre_de_sistema', 'Este cierre lo hace el sistema al registrar la cita o la revisión: para terminar la solicitud, cancélela');
+      END IF;
     ELSE
       NULL;
   END CASE;
@@ -2973,7 +2977,7 @@ COMMENT ON FUNCTION apd.asigna_instructor() IS 'Quien escribe es del personal co
 --     inscriben y dan de baja;
 --   · los de perfiles_asignan_instructor (capacitación y administración) cambian un grupo: persona instructora, semana,
 --     cupo, hora del examen y confirmación, cada cosa con su regla en apd.grupo_cambio. No lo cancelan ni inscriben;
---   · el sistema los inicia y los cierra por fecha (apd.avanzar_grupos);
+--   · sólo el sistema los inicia y los cierra, por fecha (apd.avanzar_grupos);
 --   · los de perfiles_grupos_solo_lectura (el directivo) sólo los consultan, y su mensaje se lo dice.
 -- Sólo lo que se escribe directamente (pg_trigger_depth() = 1): lo que cambia en cascada de una acción que sí se puede hacer
 -- (cancelar una acreditación o una solicitud) sigue su curso.
@@ -2985,17 +2989,23 @@ BEGIN
   IF apd.perfil_en('perfiles_grupos_solo_lectura') THEN
     PERFORM apd.error('grupos_solo_lectura', 'Con su perfil los grupos son de consulta: no se crean, cambian ni confirman');
   END IF;
+  -- Iniciar y concluir un grupo es sólo del sistema, por fecha (P124): ningún perfil lo marca
+  IF cambia_grupo THEN
+    IF NEW.estado IS DISTINCT FROM OLD.estado AND NEW.estado IN ('en_curso', 'concluido') THEN
+      IF apd.contexto('usuario_tipo') = 'sistema' THEN RETURN NEW; END IF;
+      PERFORM apd.error('avance_de_sistema', 'El inicio y el cierre de los grupos los hace el sistema por fecha');
+    END IF;
+  END IF;
   IF apd.perfil_en('perfiles_arman_grupos') THEN RETURN NEW; END IF;
   -- Los campos del grupo se leen sólo cuando la tabla es apd.grupo
   IF cambia_grupo THEN
     IF NEW.estado IS NOT DISTINCT FROM OLD.estado OR NEW.estado <> 'cancelado' THEN
       IF apd.asigna_instructor() THEN RETURN NEW; END IF;
     END IF;
-    IF apd.contexto('usuario_tipo') = 'sistema' AND NEW.estado IN ('en_curso', 'concluido') THEN RETURN NEW; END IF;
   END IF;
   PERFORM apd.error('grupos_sin_permiso', 'Los grupos los arma, cambia y cancela el área de Atención de trámites o la administración');
 END $$;
-COMMENT ON FUNCTION apd.grupos_solo_lectura() IS 'Sólo escriben grupos e inscripciones los perfiles de perfiles_arman_grupos; los de perfiles_asignan_instructor cambian el grupo sin cancelarlo; el sistema lo inicia y lo cierra (grupos_solo_lectura, grupos_sin_permiso).';
+COMMENT ON FUNCTION apd.grupos_solo_lectura() IS 'Sólo escriben grupos e inscripciones los perfiles de perfiles_arman_grupos; los de perfiles_asignan_instructor cambian el grupo sin cancelarlo; sólo el sistema lo inicia y lo cierra (grupos_solo_lectura, grupos_sin_permiso, avance_de_sistema).';
 -- Los nombres empiezan con «aa» para correr antes que las demás reglas de cada tabla (PostgreSQL las corre por nombre)
 CREATE TRIGGER grupo_aa_solo_lectura BEFORE INSERT OR UPDATE ON apd.grupo
   FOR EACH ROW EXECUTE FUNCTION apd.grupos_solo_lectura();

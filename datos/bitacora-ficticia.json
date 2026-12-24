@@ -6008,10 +6008,10 @@
    "accion": "estado",
    "detalle": "con_observaciones → concluida_sin_atender · Las observaciones no se atendieron en el plazo [pendiente: plazo de la Dirección].",
    "entidad": "solicitud",
-   "usuario": "cotejo.ficticio",
+   "usuario": "tarea-diaria",
    "entidad_id": "959f8f5b-6496-475b-a7e5-6b3002a74788",
    "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
+   "usuario_tipo": "sistema"
   },
   {
    "fecha": "2026-11-19T09:30:00-06:00",

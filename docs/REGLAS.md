@@ -12,8 +12,8 @@ Transiciones admitidas (cualquier otra se rechaza con `transicion_invalida`):
 |---|---|
 | `borrador` | `enviada`, `cancelada` |
 | `enviada` | `con_observaciones`, `validada_en_linea`, `rechazada`, `cancelada` (y `concluida_sin_atender` sólo cuando la base convierte unas observaciones que agotaron las oportunidades de corrección: no se escribe a mano) |
-| `con_observaciones` | `enviada`, `cancelada`, `concluida_sin_atender` |
-| `validada_en_linea` | `lista_para_curso`, `con_observaciones` (el cotejo documental no coincide), `cancelada`, `concluida_sin_atender` |
+| `con_observaciones` | `enviada`, `cancelada`, `concluida_sin_atender` (sólo el sistema) |
+| `validada_en_linea` | `lista_para_curso`, `con_observaciones` (el cotejo documental no coincide), `cancelada`, `concluida_sin_atender` (sólo al registrar la cita) |
 | `lista_para_curso` | `inscrita`, `cancelada` |
 | `inscrita` | `lista_para_curso` (baja o grupo cancelado), `aprobada`, `no_acreditada`, `sin_derecho_examen`, `cancelada` |
 | `aprobada` | `acreditada` |
@@ -31,7 +31,7 @@ Transiciones admitidas (cualquier otra se rechaza con `transicion_invalida`):
 | → aprobada / no_acreditada | Al capturar el examen | El resultado sale de la calificación contra el mínimo del curso |
 | → sin_derecho_examen | Al concluir el grupo | Asistencia por debajo del mínimo |
 | → acreditada | Al emitir la acreditación | Solicitud aprobada; se emite con la fecha del día |
-| → cancelada / concluida_sin_atender | Persona o personal (y la base: dos inasistencias al cotejo documental o las oportunidades de corrección agotadas) | Motivo. El personal, sólo los perfiles de `perfiles_cancelan_solicitud` (`cancelar_sin_permiso`, 24/12/2026). La persona cancela sólo la suya (`no_es_de_la_persona`) y hasta antes de su cotejo documental (`cancelar_tras_cotejo`); el personal, en cualquier estado abierto, con la causa al inicio del motivo (auditoría C8, D1, 20/12/2026). Si estaba en un grupo, sale de él. Al cancelar, su cita de cotejo documental abierta (por atender o en pausa) queda `cancelada`, con el motivo (decisión 8, 2026-10-19). La base guarda el estado anterior (`estado_antes_cierre`) |
+| → cancelada / concluida_sin_atender | Persona o personal (y la base: dos inasistencias al cotejo documental o las oportunidades de corrección agotadas) | Motivo. Cancela, del personal, sólo quien tiene un perfil de `perfiles_cancelan_solicitud` (`cancelar_sin_permiso`, 24/12/2026). `concluida_sin_atender` no la escribe nadie a mano: la pone la base al registrar la cita o la revisión, o el sistema (`cierre_de_sistema`, 24/12/2026). La persona cancela sólo la suya (`no_es_de_la_persona`) y hasta antes de su cotejo documental (`cancelar_tras_cotejo`); el personal, en cualquier estado abierto, con la causa al inicio del motivo (auditoría C8, D1, 20/12/2026). Si estaba en un grupo, sale de él. Al cancelar, su cita de cotejo documental abierta (por atender o en pausa) queda `cancelada`, con el motivo (decisión 8, 2026-10-19). La base guarda el estado anterior (`estado_antes_cierre`) |
 | Reabrir (`rechazada`, `cancelada`, `concluida_sin_atender`, `sin_derecho_examen` → donde estaba) | Dirección o administración (`perfiles_reabren`; si no, `reabrir_sin_permiso`; la persona, `transicion_invalida`) | Auditoría C8, D3 (20/12/2026). Dentro de `dias_habiles_reabrir` días hábiles desde el cierre (10; `reabrir_fuera_de_plazo`), con motivo (`reabrir_sin_motivo`) y origen (cita, soporte o error del personal). Regresa a donde estaba (`apd.destino_reapertura`; otro destino, `reabrir_destino`; sin estado anterior, `reabrir_sin_destino`): la rechazada a revisión, la que quedó sin derecho a examen a la espera de grupo (sale del grupo concluido), la cancelada o concluida al paso en que estaba (con grupo, a la espera). A la cita, con una cita nueva (`reabrir_sin_cita`); cerrada por inasistencias, la última queda `anulada` y no cuenta (sólo así: `inasistencia_anulada`). No se reabre si la persona ya inició otra de esa acreditación (`reabrir_con_otra_activa`). Queda en `apd.correccion` (dato `estado_solicitud`) |
 | Regresar el cotejo documental (`lista_para_curso` → `validada_en_linea`) | Dirección o administración (`perfiles_reabren`; `regresar_cotejo_sin_permiso`) | Repaso de la auditoría C8 (23/12/2026). Concluido por error y sin grupo todavía. Con motivo (`regresar_cotejo_sin_motivo`) y una cita nueva (`regresar_cotejo_sin_cita`). La cita anterior queda como atendida; para concluir otra vez se atiende la nueva. Conserva su factura y su antigüedad en la espera. Queda en `apd.correccion` (dato `estado_solicitud`) |
 | Quitar la factura (en `lista_para_curso`) | Facturación o administración (`factura_de_facturacion`) | Repaso de la auditoría C8 (23/12/2026). Cargada en la solicitud equivocada y antes de que la persona tenga grupo, con motivo (`quitar_factura_sin_motivo`). Si ya no ampara a nadie queda retirada y su folio fiscal, libre; la de gobierno que ampara a otras sigue valiendo para ellas. Una factura retirada no se vuelve a ligar (`factura_retirada`): se carga otra vez. Queda en `apd.correccion` (dato `factura_quitada`). La pantalla avisa, sin bloquear, si el nombre y el RFC no son los de la persona |
@@ -112,7 +112,7 @@ Sede única (decisión 2026-10-16): un grupo nuevo toma la sede del parámetro `
 | Baja | Motivo (`baja_sin_motivo`); no a quien ya presentó examen (`baja_con_examen`). El grupo se bloquea mientras se da: si un grupo confirmado queda por debajo del mínimo, regresa a integración |
 | Persona instructora | La asigna o la cambia, hasta concluir el grupo (también durante el curso), sólo el personal con un perfil del parámetro `perfiles_asignan_instructor`: `capacitacion` (área de Instructores y Capacitación) y `administracion` (la Dirección, que ya podía hacerlo todo) (`instructor_sin_permiso`; ajustes del equipo, 25/10/2026). Cada cambio queda en la bitácora (`cambio_instructor`, con la anterior y la nueva). Quien arma los grupos (revisión y cotejo documental) ya no la elige |
 | → confirmado | Cupo mínimo, instructor, sede y fecha de inicio. **Sin excepción**. Lo confirman sólo los perfiles de `perfiles_asignan_instructor` (`confirmacion_sin_permiso`; ajustes del equipo, 25/10/2026) |
-| → en_curso | Cupo mínimo y que haya llegado la fecha de inicio. Lo hace solo `apd.avanzar_grupos()`, la tarea diaria del sistema (P124, 22/12/2026) |
+| → en_curso | Cupo mínimo y que haya llegado la fecha de inicio. Lo hace solo `apd.avanzar_grupos()`, la tarea diaria del sistema (P124, 22/12/2026); ningún perfil lo marca a mano, ni el inicio ni el cierre (`avance_de_sistema`) |
 | → concluido | Nadie con asistencia suficiente sin calificación. Lo hace la misma tarea cuando ya pasó el último día y `apd.grupo_por_resolver()` da 0; si falta un resultado, sigue en curso y se cierra el día que se complete. Quien ya no alcanza la asistencia queda sin derecho a examen; no hace falta pasarle lista el día del examen (22/12/2026) |
 | → cancelado | Motivo. Las personas regresan a la bandeja con su antigüedad original |
 
@@ -344,8 +344,9 @@ que corren con los permisos de quien instala sólo puede llamar las cuatro que u
 (`disparador_ajeno`). Al agregar una función así, se le quita el permiso a PUBLIC: `probar-reglas.mjs` lo comprueba.
 
 **Al instalar en el SIA** (24/12/2026): el esquema es de una cuenta propia, sin entrada (NOLOGIN) y sin permisos de
-administración del servidor; no se instala con `postgres`. Si ningún otro proyecto de la base usa tablas temporales, quien la
-administra corre además `REVOKE TEMPORARY ON DATABASE … FROM PUBLIC;`.
+administración del servidor; no se instala con `postgres`. Es requisito que quien administra la base corra además
+`REVOKE TEMPORARY ON DATABASE … FROM PUBLIC;`; si otro proyecto de la misma base usa tablas temporales, ese permiso se le da
+sólo a su cuenta (`GRANT TEMPORARY ON DATABASE … TO …`).
 
 **En PostgreSQL 13 y 14**, PUBLIC puede crear objetos en el esquema `public` por omisión (desde la 15 ya no). Ahí, quien
 administra la base debe correr, antes de usarla, `REVOKE CREATE ON SCHEMA public FROM PUBLIC;` (si el SIA lo acepta para
