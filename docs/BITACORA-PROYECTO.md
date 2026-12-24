@@ -3814,7 +3814,7 @@ de este proyecto.
   23/10 fallaba de vez en cuando, también con la 1.9.1, porque medía antes de que llegaran los datos: ahora los espera.
 - Base, correos, lineamientos y tablero, sin cambios.
 
-## 2026-12-24 · Bloque [por asignar al unir] · Estándar de formularios 1.9.4
+## 2026-12-24 · Bloque 207 · Estándar de formularios 1.9.4
 
 Sube de la 1.9.3 a la 1.9.4 (`62d091f`), según su CHANGELOG, y quita los rodeos que el estándar ya resuelve.
 
