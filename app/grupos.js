@@ -655,7 +655,7 @@
     function agrega(g, folios) {
       let entraron = [];
       return P.guardaGrupoComprobado({
-        eventos: () => ({ tipo: 'agregar', grupo_id: g.id, folios, por: P.REVISORA.usuario }),
+        eventos: () => ({ tipo: 'agregar', grupo_id: g.id, folios, perfil, por: P.REVISORA.usuario }),
         comprueba(d2, d1) {
           const antes = activasEn(d1, g.id);
           const ahora = activasEn(d2, g.id);
@@ -773,11 +773,11 @@
         },
         eventos: (d1) => {
           if (corto === 'semana') return [{ tipo: 'proponer', grupo_id: id, fecha_inicio: inicio, hora_entrada: hora, por: arma ? por : P.quienEs(perfil).usuario, perfil, motivo: pideMotivo ? $('#motivo-semana').value.trim() : null }];
-          if (gExistente) return [{ tipo: 'agregar', grupo_id: id, folios, por }];
+          if (gExistente) return [{ tipo: 'agregar', grupo_id: id, folios, perfil, por }];
           const folio = P.siguienteFolioGrupo(d1);
           id = `prueba-grupo:${folio}:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
           return [{ tipo: 'crear', grupo_id: id, folio, tipo_acreditacion: curso()[0], modalidad: curso()[1], integracion: tipoGrupo,
-            organizacion_id: tipoGrupo === 'especifico' ? orgDeElegidas() : null, folios, fecha_inicio: inicio, hora_entrada: hora, por }];
+            organizacion_id: tipoGrupo === 'especifico' ? orgDeElegidas() : null, folios, fecha_inicio: inicio, hora_entrada: hora, perfil, por }];
         },
         comprueba: (d2, d1) => {
           const g = d2.grupo.find((x) => x.id === id);

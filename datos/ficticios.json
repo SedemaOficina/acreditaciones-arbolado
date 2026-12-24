@@ -9544,6 +9544,16 @@
   {
    "tema": "sistema",
    "tipo": "lista",
+   "clave": "perfiles_arman_grupos",
+   "nivel": "C",
+   "valor": "revision_cotejo,administracion",
+   "nombre": "Perfiles que arman y cancelan los grupos",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que crean, cambian y cancelan los grupos, inscriben y dan de baja, separados por coma: revisión y cotejo documental, que los arma (P92), y la administración. Capacitación sólo cambia lo suyo: persona instructora, semana, cupo, hora del examen y confirmación (24/12/2026).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "sistema",
+   "tipo": "lista",
    "clave": "perfiles_asignan_instructor",
    "nivel": "C",
    "valor": "capacitacion,administracion",
@@ -9559,6 +9569,16 @@
    "valor": "directivo,administracion",
    "nombre": "Perfiles que cancelan una acreditación",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que pueden cancelar una acreditación vigente, separados por coma: la Dirección (directivo) y la administración, que puede hacerlo todo; la persona instructora ya no cancela (P120 y P201; decisión de Liber del 15/12/2026).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "sistema",
+   "tipo": "lista",
+   "clave": "perfiles_cancelan_solicitud",
+   "nivel": "C",
+   "valor": "revision_cotejo,directivo,administracion",
+   "nombre": "Perfiles que cancelan una solicitud",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que cancelan una solicitud abierta, con su causa, separados por coma: revisión y cotejo documental, la Dirección (directivo) y la administración (auditoría C8, decisión D1 de Liber del 20/12/2026).",
    "actualizado_por": ""
   },
   {
@@ -9639,6 +9659,16 @@
    "valor": "19.2893657,-99.075447",
    "nombre": "Mapa de la sede",
    "descripcion": "Ubicación de la sede en el mapa: «latitud,longitud» en grados decimales (la que confirmó Liber con su enlace de Google Maps). De aquí salen el mapa de Google y el enlace «Abrir en Google Maps» de «Mis trámites»; vacía, no se muestra mapa (decisión 2026-10-23, Liber).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "sistema",
+   "tipo": "entero",
+   "clave": "solicitudes_por_dia",
+   "nivel": "C",
+   "valor": "5",
+   "nombre": "Solicitudes que una persona inicia en un día, como máximo",
+   "descripcion": "Solicitudes que una misma persona puede iniciar en un día, como máximo, contando las canceladas (24/12/2026).",
    "actualizado_por": ""
   },
   {
