@@ -1293,9 +1293,12 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .tabla-encabezado-fijo { overflow-x: visible; }
   .tabla-compacta thead th { position: sticky; top: 0; z-index: 1; }
 }
-/* Con el menú abierto en una portátil, la bandeja cabe completa: menos aire entre columnas y la modalidad debajo del tipo */
+/* Con el menú abierto en una portátil, la bandeja cabe completa: menos aire entre columnas y, debajo de
+   1366 px, la modalidad debajo del tipo */
 @media (min-width: 1280px) and (max-width: 1439.98px) {
   [data-menu="abierto"] .tabla-bandeja :is(th, td) { padding-inline: var(--e-2); }
+}
+@media (min-width: 1280px) and (max-width: 1365.98px) {
   [data-menu="abierto"] .tabla-bandeja .modalidad-acr { display: block; margin-inline: 0; }
 }
 
