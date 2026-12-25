@@ -590,6 +590,22 @@
       "recomendacion": "Con el menú contraído, al llevar el ratón al botón, a los 200 ms la barra se abre y el botón pasa al otro extremo (en la referencia, de 13 a 210 px): el clic cae en otro lugar. El proyecto lo resuelve sin abrir la barra mientras el puntero está sobre el botón (app/personal.js). Además, con el ratón quieto donde queda la columna, al recorrer la página con Tab el navegador avisa que «entró» y la barra se abre sobre el campo enfocado: aquí solo la abre un ratón que se mueve y se pliega cuando el foco pasa a la página. Propuesta: que la referencia haga lo mismo."
     },
     {
+      "id": "P256",
+      "grupo": "liber",
+      "bloquea": "no",
+      "desde": "2026-12-25",
+      "titulo": "Señal de que la lista del menú lateral sigue hacia abajo",
+      "recomendacion": "En una portátil de 1366 × 768, las últimas secciones del menú quedan más abajo y nada lo indica; se nota sobre todo en el perfil de administración. Recomendación: una sombra en el borde de la lista mientras haya más por ver. Cambia la pantalla: requiere captura."
+    },
+    {
+      "id": "P257",
+      "grupo": "liber",
+      "bloquea": "no",
+      "desde": "2026-12-25",
+      "titulo": "«Configuración»: avisar antes de perder un cambio sin guardar",
+      "recomendacion": "Al presionar «Cambiar» en otro valor, lo escrito en el formulario abierto se borra sin aviso (ya pasaba antes). Recomendación: si hay algo escrito, preguntar «¿Descartar el cambio?» antes de abrir el otro."
+    },
+    {
       "id": "P193",
       "grupo": "liber",
       "bloquea": "no",
