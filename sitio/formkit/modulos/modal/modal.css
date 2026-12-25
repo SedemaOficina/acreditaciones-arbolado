@@ -1,9 +1,8 @@
 /* =========================================================
    modal.css · Módulo «modal» · nivel RECOMENDADO
-   <dialog> nativo. En teléfono es una hoja inferior a todo lo ancho, con
-   esquinas superiores redondeadas y respeto a la franja segura; desde
-   tableta, una caja centrada. Usa dvh: el alto del teléfono cambia con la
-   barra del navegador y vh dejaría el pie fuera de pantalla.
+   <dialog> nativo. Una caja al centro de la pantalla, también en teléfono: pegada
+   al borde de abajo podía pasar inadvertida (P252). Usa dvh: el alto del teléfono
+   cambia con la barra del navegador y vh dejaría el pie fuera de pantalla.
    Depende de: nucleo.css. Bloques: componentes → adaptaciones.
    ========================================================= */
 
@@ -11,16 +10,16 @@
 
 .dialogo{
   position:fixed;
-  inset:auto 0 0 0;
-  width:100%;
-  max-width:100%;
-  max-height:calc(90dvh - var(--safe-inf));
-  margin:0;
-  padding:var(--e-6) var(--e-pagina) calc(var(--e-6) + var(--safe-inf));
+  inset:0;
+  width:calc(100% - var(--e-6));
+  max-width:var(--ancho-dialogo);
+  max-height:90dvh;
+  margin:auto;
+  padding:var(--e-6) var(--e-pagina);
   overflow:auto;
   background:var(--blanco);
   border:0;
-  border-radius:var(--r-caja) var(--r-caja) 0 0;
+  border-radius:var(--r-caja);
   box-shadow:var(--sombra-hoja);
   color:var(--texto);
 }
@@ -30,11 +29,11 @@
 /* La ✕ de arriba a la derecha, en todos los diálogos (P231). */
 .dialogo-x{position:absolute;top:var(--e-3);right:var(--e-3);color:var(--gris)}
 /* La salida de abajo queda a la vista aunque el contenido sea largo. */
-.dialogo-acciones{margin-top:var(--e-5);position:sticky;bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));padding:var(--e-3) 0 calc(var(--e-6) + var(--safe-inf));margin-bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));background:var(--blanco)}
+.dialogo-acciones{margin-top:var(--e-5);position:sticky;bottom:calc(-1 * var(--e-6));padding:var(--e-3) 0 var(--e-6);margin-bottom:calc(-1 * var(--e-6));background:var(--blanco)}
 /* Espacio que el navegador deja libre al seguir lo que se escribe (P248, WCAG 2.4.11): dos botones
    apilados en teléfono; desde tableta, un renglón. Al enfocar un campo, modal.js pone el alto real del pie. */
-.dialogo:has(.dialogo-acciones){scroll-padding-bottom:calc(var(--objetivo-min) * 3 + var(--e-6) + var(--safe-inf))}
-.dialogo:has(.dialogo-cierre){scroll-padding-bottom:calc(var(--objetivo-min) * 2 + var(--e-6) + var(--safe-inf))}
+.dialogo:has(.dialogo-acciones){scroll-padding-bottom:calc(var(--objetivo-min) * 3 + var(--e-6))}
+.dialogo:has(.dialogo-cierre){scroll-padding-bottom:calc(var(--objetivo-min) * 2 + var(--e-6))}
 /* Confirmación: qué pasará, en lista, y si no se puede deshacer, con icono y palabras. */
 .dialogo-consecuencias-titulo{margin-top:var(--e-4);font-weight:var(--peso-semi)}
 .dialogo-consecuencias{margin:var(--e-2) 0 0 var(--e-5);font-size:var(--t-md);list-style:disc}
@@ -42,27 +41,16 @@
 .dialogo-irreversible{display:flex;align-items:center;gap:var(--e-2);margin-top:var(--e-4);font-weight:var(--peso-semi);color:var(--error-txt)}
 /* Confirmación escrita (P240): el campo, separado de las consecuencias. */
 .dialogo-palabra{margin:var(--e-4) 0 0}
-.dialogo-cierre{display:flex;justify-content:flex-end;margin-top:var(--e-5);position:sticky;bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));padding:var(--e-3) 0 calc(var(--e-6) + var(--safe-inf));margin-bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));background:var(--blanco)}
+.dialogo-cierre{display:flex;justify-content:flex-end;margin-top:var(--e-5);position:sticky;bottom:calc(-1 * var(--e-6));padding:var(--e-3) 0 var(--e-6);margin-bottom:calc(-1 * var(--e-6));background:var(--blanco)}
 
 /* Aviso en línea antes del diálogo de privacidad. */
 .priv{margin:var(--e-1) 0 var(--e-4);padding:var(--e-4);background:var(--blanco);border:var(--b-1) solid var(--linea);border-radius:var(--r-caja)}
-.priv-parrafo{margin-bottom:var(--e-3);font-size:var(--t-md)}
+.priv-parrafo{margin-bottom:var(--e-3);font-size:var(--t-md);overflow-wrap:anywhere}
 .priv-parrafo:last-child{margin-bottom:0}
 
 /* @bloque adaptaciones */
 
 @media (min-width:560px){
-  .dialogo{
-    inset:0;
-    width:calc(100% - var(--e-6));
-    max-width:var(--ancho-dialogo);
-    max-height:90dvh;
-    margin:auto;
-    padding:var(--e-6);
-    border-radius:var(--r-caja);
-    box-shadow:none;
-  }
+  .dialogo{padding:var(--e-6);box-shadow:none}
   .dialogo:has(.dialogo-acciones){scroll-padding-bottom:calc(var(--objetivo-min) * 2 + var(--e-6))}
-  .dialogo-acciones,
-  .dialogo-cierre{bottom:calc(-1 * var(--e-6));padding-bottom:var(--e-6);margin-bottom:calc(-1 * var(--e-6))}
 }

@@ -1,6 +1,6 @@
 {
   "formulario": "solicitud.html",
-  "generado": "2026-12-15T16:57:17.975Z",
+  "generado": "2026-12-25T18:50:38.701Z",
   "campos": {
     "tramite": {
       "etiqueta": "tramite",
@@ -664,7 +664,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Preguntar la situación de la licenciatura sólo en dictaminador (en poda no se pregunta); lo calculan la página y el servidor.",
+      "uso": "Preguntar la situación de la licenciatura solo en dictaminador (en poda no se pregunta); lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -1270,7 +1270,9 @@
       "requerido": true,
       "sensible": false,
       "uso": "Dejar constancia de que la persona declara bajo protesta de decir verdad que su información es auténtica.",
-      "atributos": {}
+      "atributos": {
+        "sinBorrador": ""
+      }
     },
     "aviso": {
       "etiqueta": "Leí el aviso de privacidad",
@@ -1278,7 +1280,9 @@
       "requerido": true,
       "sensible": false,
       "uso": "Dejar constancia de que se informó a la persona.",
-      "atributos": {}
+      "atributos": {
+        "sinBorrador": ""
+      }
     }
   },
   "repetibles": [],

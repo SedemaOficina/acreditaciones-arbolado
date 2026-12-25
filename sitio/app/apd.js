@@ -203,8 +203,8 @@
     if (p.nivel === 'C') return 'Este valor no se cambia desde la plataforma: lo cambia una versión nueva del sistema';
     if (perfil === 'administracion') return '';
     if (perfil === 'capacitacion' && p.nivel === 'A' && p.tema === 'curso_examen') return '';
-    return p.nivel === 'B' ? 'Este plazo de los lineamientos sólo lo cambia el perfil de administración'
-      : 'Este valor lo cambia el perfil de administración; capacitación, sólo los horarios y lugares del curso y del examen';
+    return p.nivel === 'B' ? 'Este plazo de los lineamientos solo lo cambia el perfil de administración'
+      : 'Este valor lo cambia el perfil de administración; capacitación, solo los horarios y lugares del curso y del examen';
   }
   const FORMAS = {
     entero: [/^[0-9]{1,9}$/, 'escriba un número entero, sin puntos ni comas'],
@@ -895,6 +895,16 @@
     contenedor.replaceChildren();
     return global.FormKit.aviso(contenedor, { tono: TONO_AVISO[tono] || tono, titulo, texto: texto || '', foco: Boolean(enfoca) });
   }
+  /* Un aviso que no responde a una acción (lo que ya se sabía al abrir la página, o una nota junto a su dato): se pinta en su
+     lugar sin mover la página. Desde la 1.9.6 el núcleo lleva la pantalla hasta cada aviso que pinta (FRM-40), así que se
+     pinta fuera de la página y se vuelve a poner. op: lo mismo que FormKit.aviso. */
+  function avisoQuieto(lugar, op) {
+    const marca = document.createComment('');
+    lugar.replaceWith(marca);
+    const a = global.FormKit.aviso(lugar, op);
+    marca.replaceWith(lugar.classList.contains('aviso') ? a : lugar);
+    return a;
+  }
   /* Título de una secuencia «qué sigue» dentro de un aviso (FormKit.aviso no lo pone): va en su texto, antes de los pasos */
   const tituloPasos = (t) => el('p', { class: 'secuencia-titulo', texto: t || 'Qué sigue' });
   /* Hora de la base (time: «09:00:00») como se lee: «9:00» (auditoría de tareas, A5; sin cero desde el 13/12/2026) */
@@ -1252,11 +1262,11 @@
     if (s.factura_con_datos === false && f.rfc_receptor !== GENERICO) {
       return { error: `La persona pidió su factura a público en general: el RFC de la factura debe ser el genérico ${GENERICO} (el XML trae ${f.rfc_receptor}).` };
     }
-    if (f.metodo_pago === 'PPD' && !esGobierno(s)) return { error: 'Sólo las instituciones de gobierno pagan en parcialidades (factura con método PPD).' };
+    if (f.metodo_pago === 'PPD' && !esGobierno(s)) return { error: 'Solo las instituciones de gobierno pagan en parcialidades (factura con método PPD).' };
     const otras = ya ? (datos.solicitud || []).filter((o) => o.factura_id === ya.id && o.id !== s.id) : [];
     if (otras.length && f.rfc_receptor === GENERICO) return { error: 'Esa factura a público en general ya ampara a otra persona: cada una lleva la suya.' };
     if (otras.length && (!esGobierno(s) || otras.some((o) => !esGobierno(o) || o.organizacion_id !== s.organizacion_id))) {
-      return { error: 'Ese folio fiscal ya está registrado en otro trámite: sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución.' };
+      return { error: 'Ese folio fiscal ya está registrado en otro trámite: solo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución.' };
     }
     const suma = otras.reduce((t, o) => t + Number(o.pago_monto || 0), 0) + Number(s.pago_monto || 0);
     if (f.metodo_pago === 'PUE' && Number(f.total) < suma) {
@@ -1290,7 +1300,7 @@
     solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
-    el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
+    el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
     perfilAcademico, SUPERIORES, correoEnUso, correoEnUsoTexto, avisa, materialPublico, tamano,
     telefonoTexto, reglaFactura, reglaFacturaReposicion, esGobierno
   };

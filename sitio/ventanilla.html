@@ -10,14 +10,14 @@
 <title>Consulta de trámites · Personal · Acreditaciones de arbolado urbano</title>
 <meta name="description" content="Consulta del personal: en qué va el trámite de una persona y qué sigue. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/css/base.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/combo/combo.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/combo/combo.css?v=1.9.7">
 <link rel="stylesheet" href="app/apd.css?v=0.160">
 </head>
 <body>
@@ -81,22 +81,22 @@
           <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="dato" autocomplete="off" value="curp"><span><span class="opcion-nombre">CURP</span><span class="opcion-desc" data-hoy="curp"></span></span></label>
           <label class="opcion-fila" data-opcion-solicitud="adscripcion" hidden><input class="opcion-fila-input" type="radio" name="dato" autocomplete="off" value="adscripcion"><span><span class="opcion-nombre">Para quién trabaja (adscripción)</span><span class="opcion-desc" data-hoy="adscripcion"></span></span></label>
           <label class="opcion-fila" data-opcion-solicitud="estudios" hidden><input class="opcion-fila-input" type="radio" name="dato" autocomplete="off" value="estudios"><span><span class="opcion-nombre">Estudios y experiencia</span><span class="opcion-desc" data-hoy="estudios"></span></span></label>
-          <label class="opcion-fila" data-opcion-factura hidden><input class="opcion-fila-input" type="radio" name="dato" autocomplete="off" value="factura"><span><span class="opcion-nombre">Factura: a su nombre o a público en general</span><span class="opcion-desc">Hoy: a público en general. Sólo en su cita, antes de que Facturación cargue la factura.</span></span></label>
+          <label class="opcion-fila" data-opcion-factura hidden><input class="opcion-fila-input" type="radio" name="dato" autocomplete="off" value="factura"><span><span class="opcion-nombre">Factura: a su nombre o a público en general</span><span class="opcion-desc">Hoy: a público en general. Solo en su cita, antes de que Facturación cargue la factura.</span></span></label>
         </div>
       </fieldset>
       <div data-si="dato=nombre">
-        <div class="campo" data-campo="nombre" data-formato="nombre" data-requerido data-sensible data-uso="Nombre corregido (apd.solicitante.nombre).">
+        <div class="campo" data-campo="nombre" data-formato="nombre" data-requerido data-sensible data-finalidad="Corregir, a petición de la persona, el nombre con el que se identifica y se expide su acreditación." data-uso="Nombre corregido (apd.solicitante.nombre).">
           <label class="etiqueta" for="c-nombre">Nombre(s)</label>
           <!-- autocomplete off: es el nombre de otra persona, no el de quien atiende. -->
           <input class="control" id="c-nombre" name="nombre" type="text" maxlength="80" autocomplete="off" spellcheck="false">
         </div>
-        <div class="campo" data-campo="primer_apellido" data-formato="nombre" data-requerido data-sensible data-uso="Primer apellido corregido (apd.solicitante.primer_apellido).">
+        <div class="campo" data-campo="primer_apellido" data-formato="nombre" data-requerido data-sensible data-finalidad="Corregir, a petición de la persona, el nombre con el que se identifica y se expide su acreditación." data-uso="Primer apellido corregido (apd.solicitante.primer_apellido).">
           <label class="etiqueta" for="c-primer">Primer apellido</label>
           <p class="ayuda" id="ay-c-primer">Como aparece en la identificación que ya está en su expediente.</p>
           <!-- autocomplete off: es el apellido de otra persona. -->
           <input class="control" id="c-primer" name="primer_apellido" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="ay-c-primer">
         </div>
-        <div class="campo" data-campo="segundo_apellido" data-formato="nombre" data-sensible data-uso="Segundo apellido corregido (apd.solicitante.segundo_apellido).">
+        <div class="campo" data-campo="segundo_apellido" data-formato="nombre" data-sensible data-finalidad="Corregir, a petición de la persona, el nombre con el que se identifica y se expide su acreditación." data-uso="Segundo apellido corregido (apd.solicitante.segundo_apellido).">
           <label class="etiqueta" for="c-segundo">Segundo apellido</label>
           <p class="ayuda" id="ay-c-segundo">Si no tiene segundo apellido, déjelo vacío.</p>
           <!-- autocomplete off: es el apellido de otra persona. -->
@@ -108,7 +108,7 @@
         </div>
       </div>
       <div data-si="dato=curp">
-        <div class="campo" data-campo="curp" data-formato="curp" data-requerido data-sensible data-uso="CURP corregida (apd.solicitante.curp); no puede tenerla otra cuenta.">
+        <div class="campo" data-campo="curp" data-formato="curp" data-requerido data-sensible data-finalidad="Corregir, a petición de la persona, la clave con la que se identifica en su trámite." data-uso="CURP corregida (apd.solicitante.curp); no puede tenerla otra cuenta.">
           <label class="etiqueta" for="c-curp">CURP</label>
           <p class="ayuda" id="ay-c-curp">Como aparece en la constancia de CURP vigente que presente la persona. 18 caracteres.</p>
           <!-- autocomplete off: es la CURP de otra persona. -->
@@ -192,7 +192,7 @@
           </div>
         </div>
         <div data-si="pedir_situacion=si">
-          <fieldset class="grupo" data-campo="estatus_estudios" data-requerido data-uso="Situación de la licenciatura, sólo en dictaminador (apd.solicitud.estatus_estudios).">
+          <fieldset class="grupo" data-campo="estatus_estudios" data-requerido data-uso="Situación de la licenciatura, solo en dictaminador (apd.solicitud.estatus_estudios).">
             <legend class="etiqueta">Situación de la licenciatura</legend>
             <!-- autocomplete off: son los estudios de otra persona. -->
             <div class="opciones-lista opciones-en-linea">
@@ -204,7 +204,7 @@
           </fieldset>
         </div>
         <div data-si="pedir_experiencia=si">
-          <div class="campo" data-campo="anios_experiencia" data-formato="numero" data-requerido data-uso="Años de experiencia comprobable, sólo en dictaminador por primera vez (apd.solicitud.anios_experiencia).">
+          <div class="campo" data-campo="anios_experiencia" data-formato="numero" data-requerido data-uso="Años de experiencia comprobable, solo en dictaminador por primera vez (apd.solicitud.anios_experiencia).">
             <label class="etiqueta" for="c-anios">Experiencia en manejo de arbolado</label>
             <p class="ayuda" id="ay-c-anios">La que respaldan sus comprobantes de experiencia. Puede usar medios años; por ejemplo, 2.5.</p>
             <!-- autocomplete off: dato del trámite de otra persona. -->
@@ -216,8 +216,8 @@
           <div class="aviso-texto"><p data-perfil-aviso-texto></p></div>
         </div>
       </div>
-      <input type="hidden" name="pedir_situacion" value="no" data-campo="pedir_situacion" data-auxiliar data-uso="Preguntar la situación de la licenciatura sólo en dictaminador; lo calcula la página.">
-      <input type="hidden" name="pedir_experiencia" value="no" data-campo="pedir_experiencia" data-auxiliar data-uso="Preguntar la experiencia sólo en dictaminador por primera vez; lo calcula la página.">
+      <input type="hidden" name="pedir_situacion" value="no" data-campo="pedir_situacion" data-auxiliar data-uso="Preguntar la situación de la licenciatura solo en dictaminador; lo calcula la página.">
+      <input type="hidden" name="pedir_experiencia" value="no" data-campo="pedir_experiencia" data-auxiliar data-uso="Preguntar la experiencia solo en dictaminador por primera vez; lo calcula la página.">
       <div data-si="dato=factura">
         <div class="aviso">
           <svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg>
@@ -442,16 +442,16 @@
 <!-- Versión de prueba: lo enviado y registrado en este navegador. -->
 <script src="app/archivos-prueba.js?v=0.160" defer></script>
 <script src="app/personal.js?v=0.160" defer></script>
-<script src="formkit/js/validaciones.config.js?v=1.9.4" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.9.7" defer></script>
 <!-- Textos del estándar en usted, como en las demás pantallas del personal -->
 <script src="app/mensajes-usted.js?v=0.160" defer></script>
-<script src="formkit/js/iconos.js?v=1.9.4" defer></script>
-<script src="formkit/js/formkit.core.js?v=1.9.4" defer></script>
+<script src="formkit/js/iconos.js?v=1.9.7" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.9.7" defer></script>
 <script src="datos/catalogos.js?v=0.160" defer></script>
-<script src="formkit/modulos/combo/combo.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/estado/estado.js?v=1.9.4" defer></script>
+<script src="formkit/modulos/combo/combo.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.9.7" defer></script>
 <script src="app/tramites.js?v=0.160" defer></script>
-<script src="formkit/modulos/modal/modal.js?v=1.9.4" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.9.7" defer></script>
 <script src="app/correos.js?v=0.160" defer></script>
 <script src="app/excepciones.js?v=0.160" defer></script>
 <script src="app/ventanilla.js?v=0.160" defer></script>

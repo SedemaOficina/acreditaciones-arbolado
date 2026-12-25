@@ -562,20 +562,19 @@
      lo que esta página precarga al continuar una solicitud no crea un borrador. Aquí queda lo propio del trámite:
        · la franja se ofrece cuando la solicitud ya está lista para la persona (el núcleo la muestra al iniciar el
          formulario, antes de que lleguen sus datos) y nunca si hoy no puede pedir nada;
-       · al recuperarlo, las declaraciones se vuelven a marcar (no se recuperan), un tipo que ya no se puede pedir no queda
+       · al recuperarlo, las declaraciones se vuelven a marcar (data-sin-borrador), un tipo que ya no se puede pedir no queda
          elegido, y cuando llegan los documentos se recalculan el curso, la experiencia y, si iba en ella, la revisión;
        · la recuperación y el descarte se dicen también en pantalla. */
   const franja = document.querySelector('[data-franja-borrador]');
   const notaBorrador = document.querySelector('[data-borrador-recuperado]');
   // «No soy un programa automático» ya no va en la solicitud: se marca al crear la cuenta (decisión 13 a, C3-03)
-  const DECLARACIONES = ['protesta', 'aviso'];
   let solicitudLista = false;
   let franjaEnEspera = false;
   const esperaFranja = () => { if (franja && !franja.hidden && !solicitudLista) { franja.hidden = true; franjaEnEspera = true; } };
   document.addEventListener('DOMContentLoaded', esperaFranja);
-  /* Foco al recuperar o descartar el borrador (P179, resuelto en el estándar 1.8.0, que lo lleva a su aviso): aquí el
-     foco va al primer campo del paso que queda a la vista (el recuperado, o el primero al descartar), para seguir
-     llenando sin buscarlo; lo recuperado se anuncia una vez en la región de anuncios del estándar. */
+  /* Foco al recuperar o descartar el borrador: a la nota que lo dice, arriba del formulario (FRM-40, 1.9.6: el aviso que
+     responde a una acción recibe el foco; antes iba al primer campo y en el teléfono la nota quedaba fuera de la vista). */
+  function aLaNota() { notaBorrador.tabIndex = -1; notaBorrador.focus(); }
   function alPrimerCampo() {
     const paso = (FormKit.pasos && FormKit.pasos.elementos && FormKit.pasos.elementos[FormKit.pasos.actual()]) || form;
     const campos = [...paso.querySelectorAll('input:not([type="hidden"]), select, textarea')].filter((c) => !c.disabled && c.checkVisibility());
@@ -589,7 +588,6 @@
        formato: desde la 1.9.0 los dos los hace el estándar (P186 y P156; antes, rodeos de este archivo y de apd.js). */
     // Después de que el módulo de pasos abre el paso recuperado (estándar 1.8.0: se suscribe con ctx.alBorrador)
     ctx.alBorrador({ restaura() {
-      for (const n of DECLARACIONES) for (const c of form.querySelectorAll(`input[name="${n}"]`)) c.checked = false;
       // El tipo restaurado vuelve a calcular el curso y sus documentos; uno que ya no se puede pedir no queda elegido
       for (const r of radios('tipo')) if (r.disabled) r.checked = false;
       const r = radios('tipo').find((x) => x.checked);
@@ -603,7 +601,7 @@
         const a = e.target.closest('[data-borrador="recuperar"], [data-borrador="descartar-si"]');
         if (!a) return;
         if (a.dataset.borrador === 'descartar-si') FormKit.anuncia('Se descartó el borrador.', { visible: notaBorrador });
-        alPrimerCampo();
+        aLaNota();
       });
     }
     solicitudLista = true;

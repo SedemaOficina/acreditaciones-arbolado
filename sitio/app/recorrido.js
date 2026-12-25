@@ -317,7 +317,7 @@
         const s = solicitudDe(st, datos);
         const n = esperanPocas(s, datos);
         if (!n) return null;
-        return { nota: `En este curso ${n === 1 ? 'espera 1 persona' : `esperan ${n} personas`} y un grupo se arma con ${APD.curso(datos, s.tipo_acreditacion, s.modalidad).cupo_minimo} o más. «Bajar el mínimo a ${n}» lo permite sólo aquí, en la prueba.`,
+        return { nota: `En este curso ${n === 1 ? 'espera 1 persona' : `esperan ${n} personas`} y un grupo se arma con ${APD.curso(datos, s.tipo_acreditacion, s.modalidad).cupo_minimo} o más. «Bajar el mínimo a ${n}» lo permite solo aquí, en la prueba.`,
           boton: `Bajar el mínimo a ${n}`, accion: () => bajaMinimo(s, n) };
       },
       pantalla: (st) => `grupos.html?tramite=${encodeURIComponent(st.folio || '')}`, sesion: 'personal',

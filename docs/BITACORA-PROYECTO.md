@@ -3864,3 +3864,19 @@ Decisión de Liber del 24/12/2026, para seguir lo que el SIA ya usa. Sustituye e
 - El cambio de correo queda sin decidir (P55). P30, resuelto: el formato de la contraseña es el que ya usan los ficticios.
 - Reglas del SIA para los avisos, en `docs/AVISOS-POR-CORREO.md` (P23): los que no son de cuentas los autoriza antes el SIA.
 - Base y lineamientos, sin cambios. Lista de correos, al día.
+
+## 2026-12-25 · Bloque [por asignar] · Estándar de formularios 1.9.7
+
+Sube de la 1.9.4 a la 1.9.7 (`cabdd60`), según su CHANGELOG, y corrige lo de formularios que encontró el repaso del 25/12/2026.
+
+- `sitio/formkit/` es la copia de la 1.9.7; `pruebas.yml` y LEEME usan el mismo commit.
+- Barra de pasos: la del estándar y la vertical de «Revisar» y «Cotejo documental» (`personal.js`, `apd.css`) dicen el estado
+  debajo del título.
+- Los 11 campos que señalaba `auditar-campos.mjs` (cuenta, datos, solicitud y ventanilla), corregidos: 244 campos en 37
+  archivos, sin hallazgos. El auditor corre en las pruebas de GitHub.
+- Avisos (FRM-40): foco al aviso que responde a una acción (examen suspendido, asistencia, datos, excepciones, borradores);
+  la lectura de documentos y el tiempo del examen, siempre a la vista y sin quitar el cursor; las fallas se quedan hasta
+  quitarlas. `APD.avisoQuieto` pinta los avisos que son parte de la pantalla sin moverla (P254).
+- `apd.css` y `documentos.css`: sin `!important` ni colores sueltos. La credencial se ve e imprime igual.
+- «solo» sin acento en los textos a la vista, los mensajes de la base y los ficticios.
+- Las reglas de la base no cambian, sólo la ortografía de sus mensajes. Lineamientos, correos y mapa del trámite, sin cambios.

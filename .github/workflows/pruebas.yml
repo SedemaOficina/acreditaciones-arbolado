@@ -64,12 +64,12 @@ jobs:
       AXE: .estandares/formularios/vendor/axe-core/axe.min.js
     steps:
       - uses: actions/checkout@v4
-      # La 1.9.4 no tiene etiqueta en el repositorio del estándar: se fija su commit (24/12/2026)
-      - name: Estándar de formularios 1.9.4
+      # La 1.9.7 no tiene etiqueta en el repositorio del estándar: se fija su commit (25/12/2026)
+      - name: Estándar de formularios 1.9.7
         uses: actions/checkout@v4
         with:
           repository: SedemaOficina/estandares-sia
-          ref: 62d091f9e651b3e0ebf14819f70a5326a6f9348d
+          ref: cabdd607d198407068db3b1dc588f81c6fe8311c
           path: .estandares
       - uses: actions/setup-node@v4
         with:
@@ -85,6 +85,8 @@ jobs:
           git config core.fileMode false
           node herramientas/construir-sitio.mjs "$ESTANDAR"
           git diff --exit-code -- sitio
+      - name: auditar-campos (cada campo declara su uso, su finalidad, su teclado; el auditor del estándar)
+        run: bash herramientas/en-github.sh auditar-campos node "$ESTANDAR/herramientas/auditar-campos.mjs" sitio/*.html
       - name: Pendientes generados al día
         run: |
           node herramientas/generar-pendientes.mjs

@@ -101,7 +101,7 @@
     });
     $('[data-cuenta]').textContent = admin
       ? 'Con su perfil puede corregir, juntar y ocultar. Cada cambio pide el motivo y queda en el historial.'
-      : 'Con su perfil sólo puede consultarlos: los cambia la administración.';
+      : 'Con su perfil solo puede consultarlos: los cambia la administración.';
 
     /* Buscar: filtra los renglones de los dos catálogos por el nombre (sin acentos ni mayúsculas) */
     let pausa = null;

@@ -990,6 +990,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
      va a todo lo ancho abajo (la barra de acciones), y a lo alto, para lo que llega abajo por la izquierda (la columna de la
      persona en la cita de cotejo) */
   --reserva-menu-ancho: calc(var(--e-11) + var(--e-6)); /* 120 px */
+  --dorado-cl: #F8F2E9; /* fondo suave del dorado, como --guinda-cl: el estándar no lo trae */
+  --dorado-osc: #6E5330; /* texto sobre --dorado-cl (6.4:1) */
   --reserva-menu-alto: calc(var(--objetivo-min) + var(--e-3) + var(--e-3)); /* 68 px: el botón, su margen y el aire */
 }
 /* Lo que sólo es de escritorio no se ve en teléfono ni en tableta */
@@ -1087,7 +1089,10 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   }
   .area-trabajo > .visor-area { display: contents; }
   .area-trabajo > .franja-contexto { grid-area: franja; }
-  .area-trabajo > .barra-fija { grid-area: pasos; }
+  /* El estado escrito en cada paso (1.9.7) pide un renglón más: se quita aire para que el botón principal siga en la ventana */
+  .area-trabajo > .barra-fija { grid-area: pasos; margin-bottom: var(--e-3); }
+  .area-trabajo .pasos-btn { gap: var(--e-1); }
+  .area-trabajo .pasos-actual { margin-top: var(--e-1); }
   .area-trabajo > .avisos-escritorio { grid-area: notas; min-width: 0; }
   .area-trabajo > [data-cargando], .area-trabajo > [data-futura], .area-trabajo #formulario { grid-area: form; min-width: 0; }
   .area-trabajo .visor { grid-area: visor; }
@@ -1227,7 +1232,11 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .area-trabajo .barra-fija .pasos-actual { order: -1; margin: 0 0 var(--e-2); font-size: var(--t-xs); font-weight: var(--peso-medio); text-align: start; color: var(--gris); }
   .area-trabajo .pasos { flex-direction: column; align-items: stretch; }
   .area-trabajo .pasos-item { flex: none; }
-  .area-trabajo .pasos-item::before { top: calc(var(--bolita) / -2); left: calc(var(--e-2) + var(--bolita) / 2 - var(--b-1)); width: var(--b-2); height: 100%; }
+  /* La línea va de círculo a círculo, hacia abajo; sin aire en las puntas: entre renglones solo hay 10 px */
+  .area-trabajo .pasos-item::before {
+    top: calc(-50% + var(--bolita) / 2); right: auto; bottom: calc(50% + var(--bolita) / 2);
+    left: calc(var(--e-2) + var(--bolita) / 2 - var(--b-1)); width: var(--b-2); height: auto;
+  }
   .area-trabajo .pasos-btn { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--e-2); padding: var(--e-1) var(--e-2); text-align: start; }
   .area-trabajo .pasos-btn[aria-current="step"] { background: var(--guinda-cl); }
   .area-trabajo .pasos-bolita { flex: none; }
@@ -1373,6 +1382,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   html:has(.barra-acciones-fija [data-falta-marcar]:not([hidden])) { scroll-padding-bottom: calc(var(--objetivo-min) + var(--e-7) + var(--e-4) + var(--e-11)); }
 }
 
+/* «Aplicar el examen»: los avisos de lo que falló se juntan hasta que se quitan (app/aplicar.js) */
+[data-aviso-accion] > * + * { margin-block-start: var(--e-3); }
+
 /* Lectura automática de la CURP y de la constancia (P217, app/lector-documentos.js) */
 .lectura-doc > .aviso { margin: 0.5rem 0 0; }
 .lectura-revision { margin: 0.75rem 0 0; }
@@ -1419,9 +1431,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 /* Al corregir, sólo lo observado (Liber, 14/12/2026; app/solicitud.js soloLoObservado): lo fijo no se ve, pero sigue en el
    formulario (no con hidden, que lo dejaría fuera del envío). Sin observaciones de estudios no hay a dónde regresar: sin
    barra de pasos ni «Atrás» en «Documentos». */
-.oculto-correccion { display: none !important; }
-.correccion-sin-perfil [data-barra],
-.correccion-sin-perfil section[data-paso][data-titulo="Documentos"] [data-accion="atras"] { display: none !important; }
+#formulario .oculto-correccion,
+body.correccion-sin-perfil [data-barra],
+body.correccion-sin-perfil section[data-paso][data-titulo="Documentos"] [data-accion="atras"] { display: none; }
 
 /* Cuenta de quien entró, al final del menú del personal (pedidos de Liber del 15/12/2026): el icono de usuario abre «Mi
    perfil» (con tooltip), junto al nombre y el perfil; debajo, «Cerrar sesión». En teléfono, al final del menú desplegado. */
@@ -1603,7 +1615,7 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 .tipo-acr { display: inline-flex; align-items: center; gap: var(--e-1); padding: 1px var(--e-2) 1px 6px; border-radius: 4px; border-left: 4px solid; font-size: var(--t-md); font-weight: 600; line-height: 1.5; white-space: nowrap; }
 .tipo-acr-icono { inline-size: 16px; block-size: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tipo-acr-poda { background: var(--guinda-cl); color: var(--guinda-osc); border-left-color: var(--guinda); }
-.tipo-acr-dictaminador { background: #F8F2E9; color: #6E5330; border-left-color: var(--dorado); }
+.tipo-acr-dictaminador { background: var(--dorado-cl); color: var(--dorado-osc); border-left-color: var(--dorado); }
 .modalidad-acr { margin-inline-start: var(--e-2); color: var(--gris); }
 
 /* «Revisiones anteriores» en Revisar (Liber, 22/12/2026): desde 1280 px, enlace chico y cerrado en la columna de la persona,

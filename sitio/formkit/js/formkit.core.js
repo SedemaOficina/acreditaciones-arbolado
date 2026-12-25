@@ -1,5 +1,5 @@
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.4
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.7
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -153,9 +153,17 @@
      (asertivo), como antes. */
   let regionAnuncios = null;
   let temporizadorAnuncio = 0;
+  /* Un aviso nuevo se ve sin buscarlo (P252): si quedó fuera de la pantalla, la página va
+     hasta él. No mueve el foco. */
+  function aLaVista(e) {
+    requestAnimationFrame(() => {
+      const r = e.getBoundingClientRect();
+      if (r.height && (r.top < 0 || r.bottom > global.innerHeight)) e.scrollIntoView({ block: 'center' });
+    });
+  }
   function anuncia(texto, opciones = false) {
     const { cortes = false, visible = null } = opciones && typeof opciones === 'object' ? opciones : { cortes: opciones };
-    if (visible) { ($('.aviso-texto', visible) || visible).textContent = texto; visible.hidden = false; }
+    if (visible) { ($('.aviso-texto', visible) || visible).textContent = texto; visible.hidden = false; aLaVista(visible); }
     if (!regionAnuncios) {
       regionAnuncios = $('[data-anuncios]') || document.createElement('div');
       regionAnuncios.className = 'solo-lector';
@@ -178,14 +186,15 @@
      es un <div class="aviso-texto">: una lista no cabe en un <p>, así que un
      <p class="aviso"> se cambia por un <div> con sus mismos atributos (la
      función devuelve el aviso pintado). foco: true cuando responde a una
-     acción de la persona. */
+     acción de la persona. llega: true cuando aparece solo, mientras la persona
+     hace otra cosa: queda fijo arriba con su ✕ y no quita el cursor (P252). */
   const TONOS_AVISO = {
     neutro: { clase: '', icono: 'info', rol: '' },
     advertencia: { clase: 'aviso-advertencia', icono: 'alerta', rol: '' },
     bloqueo: { clase: 'aviso-bloqueo', icono: 'error', rol: 'alert' },
     ok: { clase: 'aviso-ok', icono: 'ok', rol: 'status' }
   };
-  function aviso(lugar, { tono = 'neutro', titulo = '', texto = '', pasos = [], foco = false } = {}) {
+  function aviso(lugar, { tono = 'neutro', titulo = '', texto = '', pasos = [], foco = false, llega = false } = {}) {
     const t = TONOS_AVISO[tono] || TONOS_AVISO.neutro;
     let a = lugar.classList.contains('aviso') ? lugar : $(':scope > [data-aviso-formkit]', lugar);
     if (!a) { a = document.createElement('div'); a.dataset.avisoFormkit = ''; lugar.prepend(a); }
@@ -205,10 +214,37 @@
     }
     a.replaceChildren(icono(t.icono), cuerpo);
     a.hidden = false;
+    if (llega) fijaArriba(a); else if (a.isConnected) aLaVista(a);
     if (foco) { a.tabIndex = -1; a.focus(); }
     /* Sin rol ni foco nadie lo leería: se anuncia, y ya está a la vista. */
     else if (!t.rol) anuncia([...cuerpo.querySelectorAll(':scope > *, li')].filter((e) => e.tagName !== 'OL').map((e) => e.textContent.trim()).join(' '));
     return a;
+  }
+
+  /* El aviso que llega solo va fijo arriba de su formulario. Mientras está, lo enfocado no
+     queda debajo; al quitarlo con el teclado, el foco vuelve a donde estaba. */
+  function fijaArriba(a) {
+    const raiz = document.documentElement;
+    const previo = document.activeElement;
+    a.classList.add('aviso-llega');
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'btn-icono aviso-quitar';
+    x.setAttribute('aria-label', FormKit.config.mensajes.avisoQuitar);
+    x.title = FormKit.config.mensajes.avisoQuitar;
+    x.append(icono('cerrar'));
+    let vuelve = previo;
+    x.addEventListener('focus', (e) => { if (e.relatedTarget) vuelve = e.relatedTarget; });
+    x.addEventListener('click', () => {
+      a.remove();
+      raiz.style.scrollPaddingTop = '';
+      if (vuelve && vuelve !== document.body && vuelve.isConnected) vuelve.focus({ preventScroll: true });
+    });
+    a.append(x);
+    raiz.style.scrollPaddingTop = `${Math.ceil(a.offsetHeight) + 16}px`;
+    if (previo && previo !== document.body && a.parentElement.contains(previo)) requestAnimationFrame(() => {
+      if (previo.getBoundingClientRect().top < a.getBoundingClientRect().bottom) previo.scrollIntoView({ block: 'start' });
+    });
   }
 
   /* ---------- Registro de módulos ----------
@@ -889,14 +925,14 @@
     function senal(tipo) { try { global.localStorage.setItem(claveSenal, JSON.stringify({ tipo, t: Date.now() })); global.localStorage.removeItem(claveSenal); } catch (e) { /* sin almacén: no hay otras pestañas que avisar */ } }
     if (claveBorrador) global.addEventListener('storage', (e) => {
       if (!arrancado || terminado) return;
-      if (e.key === claveBorrador && e.newValue && !otraPestanaAvisada && !enviadoEnOtra) { otraPestanaAvisada = true; aviso(form, { tono: 'advertencia', texto: M.borradorOtraPestana }); }
+      if (e.key === claveBorrador && e.newValue && !otraPestanaAvisada && !enviadoEnOtra) { otraPestanaAvisada = true; aviso(form, { tono: 'advertencia', texto: M.borradorOtraPestana, llega: true }); }
       if (e.key !== claveSenal || !e.newValue) return;
       let s = null;
       try { s = JSON.parse(e.newValue); } catch (x) { return; }
       if (!s || s.tipo !== 'enviado') return;
       enviadoEnOtra = true;
       clearTimeout(temporizadorBorrador);
-      aviso(form, { tono: 'advertencia', texto: M.borradorEnviadoOtraPestana });
+      aviso(form, { tono: 'advertencia', texto: M.borradorEnviadoOtraPestana, llega: true });
     });
 
     function programaBorrador() {

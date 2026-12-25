@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-24",
+  "actualizado": "2026-12-25",
   "grupos": [
     {
       "id": "direccion",
@@ -572,6 +572,14 @@
       "desde": "2026-12-24",
       "titulo": "Hallazgo del estándar 1.9.4: al tocar una opción que apenas asoma sobre los botones de un diálogo, el diálogo salta",
       "recomendacion": "En un teléfono de pantalla baja (320 × 568 y 390 × 664), al tocar en «¿Cancelar la solicitud?» un motivo del que sólo se ve el borde, la opción se marca bien, pero el diálogo se desplaza unos 200 px (243 como máximo). Pasa igual con la 1.9.3 y no se pierde el toque. Parece que el navegador centra el control al darle el foco. Propuesta: que el módulo modal conserve la posición cuando el foco viene de un toque."
+    },
+    {
+      "id": "P254",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-25",
+      "titulo": "Hallazgo del estándar 1.9.7: un aviso que la página pinta al abrir también mueve la pantalla",
+      "recomendacion": "Desde la 1.9.6, FormKit.aviso lleva la página hasta el aviso cuando queda fuera de la vista (FRM-40). Está bien si responde a una acción o llega solo, pero también lo hace con un aviso que forma parte de la pantalla (por ejemplo, la observación de un acta): la página abre a la mitad. El proyecto lo resuelve con APD.avisoQuieto (app/apd.js), que lo pinta antes de ponerlo en la página. Propuesta: una opción del estándar para esos avisos, como FormKit.aviso(lugar, { quieto: true })."
     },
     {
       "id": "P193",
