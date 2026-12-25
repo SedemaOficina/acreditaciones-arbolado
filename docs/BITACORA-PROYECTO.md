@@ -3864,3 +3864,15 @@ Decisión de Liber del 24/12/2026, para seguir lo que el SIA ya usa. Sustituye e
 - El cambio de correo queda sin decidir (P55). P30, resuelto: el formato de la contraseña es el que ya usan los ficticios.
 - Reglas del SIA para los avisos, en `docs/AVISOS-POR-CORREO.md` (P23): los que no son de cuentas los autoriza antes el SIA.
 - Base y lineamientos, sin cambios. Lista de correos, al día.
+
+## 2026-12-25 · Bloque por asignar · Documentos al día
+
+Parte C del repaso contra las skills, que Liber eligió el 25/12/2026. No cambia ninguna pantalla, regla ni correo.
+
+- ETAPA-1 y ETAPA-2 describen solo lo vigente, contrastado con las pantallas y el código de la versión de prueba 0.160. La historia
+  que tenían sigue en DECISIONES, en esta bitácora y en el historial del repositorio. La sección 2e de ETAPA-2 (P159) conserva su número.
+- DECISIONES-SIA: dice qué guía manda, los seis perfiles, el espacio contado en el servidor y en el respaldo, y las preguntas
+  que siguen abiertas, con tres nuevas (11 a 13).
+- LEEME: estado de las etapas, documentos que faltaban en la tabla, correo y espacio, y los grupos ficticios.
+- P27 y REGLAS dicen los seis perfiles que usan las pantallas y P28 pide el espacio en los dos lugares. Pendiente nuevo: P253, cierre por falta de uso y
+  segundo paso, por decidir.

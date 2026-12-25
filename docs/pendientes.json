@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-24",
+  "actualizado": "2026-12-25",
   "grupos": [
     {
       "id": "direccion",
@@ -164,16 +164,16 @@
       "grupo": "sia",
       "bloquea": "etapa 2",
       "desde": "2026-10-14",
-      "titulo": "Cuentas del personal en acceso, recurso apd, con siete perfiles",
-      "recomendacion": "Misma reunión con el SIA. Los perfiles: revisión y cotejo documental (la misma persona hace las dos cosas, decisión 2026-10-17; arma los grupos, 23/10), instructor, capacitación (área de Instructores y Capacitación: asigna o cambia la persona instructora de cada grupo y lo confirma; ajustes del equipo, 25/10/2026), emisión, consulta, directivo (P201, 26/10/2026: cancela acreditaciones con el instructor, consulta trámites y ve los grupos sólo de lectura) y administración (parámetros, montos, cupos, desbloqueos y correcciones con motivo). Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en las reglas reservadas (cancelar una acreditación; asignar la persona instructora y confirmar un grupo)."
+      "titulo": "Cuentas del personal en acceso, recurso apd, con seis perfiles",
+      "recomendacion": "Misma reunión con el SIA. Los seis perfiles que ya usan las pantallas: atención de trámites (revisión y cotejo documental, y arma los grupos), facturación, capacitación (asigna a la persona instructora y confirma cada grupo), persona instructora, directivo (consulta, y cancela acreditaciones) y administración. Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en sus reglas."
     },
     {
       "id": "P28",
       "grupo": "sia",
       "bloquea": "etapa 3",
       "desde": "2026-10-14",
-      "titulo": "Espacio para archivos (de 10 a 20 GB al año) y dónde",
-      "recomendacion": "Misma reunión con el SIA."
+      "titulo": "Espacio para archivos (de 10 a 20 GB al año), en el servidor y en el respaldo",
+      "recomendacion": "Solicitarlo desde ahora, no al entregar: la ampliación la autoriza la ADIP, no el SIA, y su plazo no depende del SIA. El espacio se cuenta dos veces, en el servidor y en el respaldo. Acordar con el SIA el espacio del primer año y la carpeta. Sin espacio autorizado no se cargan datos reales."
     },
     {
       "id": "P29",
@@ -840,6 +840,14 @@
       "desde": "2026-12-24",
       "titulo": "Crear la cuenta confirmando el correo con un código",
       "recomendacion": "Al terminar «Crea tu cuenta», la pantalla dice siempre lo mismo: «Te enviamos un correo para confirmar tu cuenta». Se sigue lo que el SIA ya usa (Liber, 24/12/2026): es su código de invitación, de 6 números y vigente 72 horas; la persona lo escribe y ahí crea su contraseña, así que la contraseña sale de «Crea tu cuenta» y pasa después del código. Por confirmar con el SIA: que la invitación pueda pedirla la propia persona al registrarse (en Plantaciones la manda la administración); si se puede, no hace falta un tipo de código nuevo. Si el correo ya es de otra cuenta, el aviso le llega a su dueño. Se construye al pasar al SIA. Cambia la pantalla y agrega un correo: requiere maqueta."
+    },
+    {
+      "id": "P253",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-25",
+      "titulo": "Cierre de la sesión por falta de uso y segundo paso para entrar",
+      "recomendacion": "El proyecto lo propone y el SIA lo revisa. Propuesta, por confirmar con Liber: la sesión se cierra a los 30 minutos sin uso para la persona y a los 60 para el personal, con un aviso antes de cerrar y sin perder lo capturado; sin segundo paso al lanzar. Mientras se aplica un examen, la pantalla abierta cuenta como uso; quien lo presenta entra con su código, no con su cuenta."
     }
   ],
   "resueltos": [
