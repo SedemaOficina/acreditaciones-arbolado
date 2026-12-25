@@ -10,12 +10,12 @@
 <title>Cargar el documento correcto · Acreditaciones de arbolado urbano</title>
 <meta name="description" content="Carga el mismo día el documento que no coincidió en tu cita de cotejo documental. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/css/base.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/archivos/archivos.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/archivos/archivos.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.9.7">
 <link rel="stylesheet" href="app/apd.css?v=0.160">
 </head>
 <body>
@@ -42,15 +42,15 @@
 
     <!-- Campos auxiliares: los calcula la página y el servidor los vuelve a calcular; no viajan. -->
     <!-- corregir-auxiliares:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
-      <input type="hidden" id="cargar_identificacion_oficial" name="cargar_identificacion_oficial" value="no" data-campo="cargar_identificacion_oficial" data-auxiliar data-uso="Pedir «Identificación oficial» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
-      <input type="hidden" id="cargar_comprobante_domicilio" name="cargar_comprobante_domicilio" value="no" data-campo="cargar_comprobante_domicilio" data-auxiliar data-uso="Pedir «Comprobante de domicilio» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
-      <input type="hidden" id="cargar_constancia_situacion_fiscal" name="cargar_constancia_situacion_fiscal" value="no" data-campo="cargar_constancia_situacion_fiscal" data-auxiliar data-uso="Pedir «Constancia de situación fiscal» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
-      <input type="hidden" id="cargar_comprobante_estudios" name="cargar_comprobante_estudios" value="no" data-campo="cargar_comprobante_estudios" data-auxiliar data-uso="Pedir «Comprobante de estudios» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
-      <input type="hidden" id="cargar_curriculum_vitae" name="cargar_curriculum_vitae" value="no" data-campo="cargar_curriculum_vitae" data-auxiliar data-uso="Pedir «Currículum vitae» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
-      <input type="hidden" id="cargar_comprobantes_experiencia" name="cargar_comprobantes_experiencia" value="no" data-campo="cargar_comprobantes_experiencia" data-auxiliar data-uso="Pedir «Comprobantes de experiencia» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
+      <input type="hidden" id="cargar_identificacion_oficial" name="cargar_identificacion_oficial" value="no" data-campo="cargar_identificacion_oficial" data-auxiliar data-uso="Pedir «Identificación oficial» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
+      <input type="hidden" id="cargar_comprobante_domicilio" name="cargar_comprobante_domicilio" value="no" data-campo="cargar_comprobante_domicilio" data-auxiliar data-uso="Pedir «Comprobante de domicilio» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
+      <input type="hidden" id="cargar_constancia_situacion_fiscal" name="cargar_constancia_situacion_fiscal" value="no" data-campo="cargar_constancia_situacion_fiscal" data-auxiliar data-uso="Pedir «Constancia de situación fiscal» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
+      <input type="hidden" id="cargar_comprobante_estudios" name="cargar_comprobante_estudios" value="no" data-campo="cargar_comprobante_estudios" data-auxiliar data-uso="Pedir «Comprobante de estudios» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
+      <input type="hidden" id="cargar_curriculum_vitae" name="cargar_curriculum_vitae" value="no" data-campo="cargar_curriculum_vitae" data-auxiliar data-uso="Pedir «Currículum vitae» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
+      <input type="hidden" id="cargar_comprobantes_experiencia" name="cargar_comprobantes_experiencia" value="no" data-campo="cargar_comprobantes_experiencia" data-auxiliar data-uso="Pedir «Comprobantes de experiencia» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">
     <!-- corregir-auxiliares:fin -->
 
-    <p class="ayuda ayuda-bloque">Sólo PDF, de hasta 5 MB. Debe ser el mismo documento que llevas a tu cita.</p>
+    <p class="ayuda ayuda-bloque">Solo PDF, de hasta 5 MB. Debe ser el mismo documento que llevas a tu cita.</p>
     <!-- corregir-documentos:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
         <div data-si="cargar_identificacion_oficial=si">
           <div class="campo" data-campo="doc_identificacion_oficial" data-requerido data-max="1" data-extensiones="pdf" data-mb="5" data-nombre-archivo="IDENTIFICACION OFICIAL"
@@ -196,11 +196,11 @@
 <!-- Versión de prueba: lo cargado en este navegador, con sus archivos. -->
 <script src="app/archivos-prueba.js?v=0.160" defer></script>
 <script src="app/config-corregir.js?v=0.160" defer></script>
-<script src="formkit/js/validaciones.config.js?v=1.9.4" defer></script>
-<script src="formkit/js/iconos.js?v=1.9.4" defer></script>
-<script src="formkit/js/formkit.core.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/archivos/archivos.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/resultado/resultado.js?v=1.9.4" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.9.7" defer></script>
+<script src="formkit/js/iconos.js?v=1.9.7" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/archivos/archivos.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/resultado/resultado.js?v=1.9.7" defer></script>
 <script src="app/lector-documentos.js?v=0.160" defer></script>
 <script src="app/corregir.js?v=0.160" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->

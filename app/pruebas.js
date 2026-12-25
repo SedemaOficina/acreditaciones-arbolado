@@ -448,7 +448,7 @@
       });
       aqui.push(el('div', { class: 'menu-pruebas-casilla' }, [casilla, el('label', { for: casilla.id }, [
         document.createTextNode('Saltar las preguntas obligatorias'),
-        el('span', { class: 'menu-pruebas-ayuda', texto: 'Sólo en esta pestaña. Los formatos y la CURP se siguen revisando.' })])]));
+        el('span', { class: 'menu-pruebas-ayuda', texto: 'Solo en esta pestaña. Los formatos y la CURP se siguen revisando.' })])]));
     }
 
     /* Más opciones (plegado): cómo responde el envío, cualquier pantalla y lo guardado */

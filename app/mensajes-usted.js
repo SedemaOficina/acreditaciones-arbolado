@@ -39,7 +39,7 @@
     palabraEtiqueta: 'Para confirmar, escriba {palabra}',
     fmtPalabra: 'Escriba {palabra} para confirmar.',
     // Formatos que aparecen en las pantallas del personal (fecha y hora de cita o de curso, factura, motivos)
-    fmtNombre: 'Escriba sólo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José',
+    fmtNombre: 'Escriba solo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José',
     fmtNombreLargo: 'El nombre es demasiado largo: use hasta {max} caracteres.',
     fmtCorreoLargo: 'El correo es demasiado largo: use hasta {max} caracteres.',
     fmtCorreoDominio: 'Revise el dominio después de la arroba: debe llevar un punto. Ejemplo: nombre@dominio.mx',
@@ -51,7 +51,7 @@
     fmtCurpEntidad: 'La entidad de nacimiento dentro de la CURP (posiciones 12 y 13) no corresponde a ninguna clave. Revísela.',
     fmtCurpDigito: 'El último carácter de la CURP no coincide con el resto. Revise que esté completa y sin letras cambiadas por números.',
     fmtRfcFecha: 'La fecha dentro del RFC no es una fecha real. Revísela.',
-    fmtNumero: 'Escriba sólo números; para decimales use punto. Ejemplo: 12.5',
+    fmtNumero: 'Escriba solo números; para decimales use punto. Ejemplo: 12.5',
     fmtNumeroEntero: 'Escriba un número entero, sin decimales.',
     fmtNumeroPaso: 'Use múltiplos de {paso}.',
     fmtFecha: 'Escriba una fecha real con el formato AAAA-MM-DD. Ejemplo: 2026-03-15',

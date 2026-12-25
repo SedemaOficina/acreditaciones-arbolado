@@ -52,7 +52,7 @@
     const g = enCurso && enCurso.instructor === INSTRUCTOR.usuario ? enCurso : null;
     if (!g) {
       $('[data-sin-grupo]').hidden = false;
-      $('[data-sin-grupo-texto]').textContent = enCurso ? 'Este grupo lo da otra persona: sólo puede aplicar el examen en sus grupos.'
+      $('[data-sin-grupo-texto]').textContent = enCurso ? 'Este grupo lo da otra persona: solo puede aplicar el examen en sus grupos.'
         : datos.grupo.some((x) => x.folio === pedido) ? `El grupo ${pedido} no está en curso: el examen se aplica el último día de un curso en marcha.`
           : APD.pareceClave(pedido) ? `No hay un grupo con el folio ${pedido}.` : 'El enlace no trae un folio de grupo válido.';
       return;
@@ -82,7 +82,7 @@
     const ex = APD.examenDe(datos, g.tipo_acreditacion);
     // El grupo por su nombre calculado; el folio, que no cambia, junto en chico (propuesta D, 2026-10-18)
     $('[data-grupo]').replaceChildren(el('div', { class: 'examen-grupo-linea' }, [APD.grupoTitulo(g, datos), APD.lineaDatos([G.lugar(datos),
-      `${ex.preguntas} preguntas${ex.configuradas > ex.preguntas ? ` (la configuración dice ${ex.configuradas}; el banco de prueba sólo tiene ${ex.banco})` : ''}`,
+      `${ex.preguntas} preguntas${ex.configuradas > ex.preguntas ? ` (la configuración dice ${ex.configuradas}; el banco de prueba solo tiene ${ex.banco})` : ''}`,
       `${ex.minutos} minutos`, `calificación mínima ${decimal(c.calificacion_minima)}`])]),
     ...(avisosFila.length ? [el('div', { class: 'avisos-grupo' }, avisosFila)] : []));
     /* El pase de lista es la asistencia del último día (reporte de Liber del 24/10/2026): su título dice qué día del curso es
@@ -343,7 +343,7 @@
     /* Cambia de momento: el foco va a su título o, si se pidió a una persona, a su renglón */
     function cambia(clave, ins) {
       momento = clave;
-      $('[data-aviso-accion]').hidden = true;
+      quitaHecho();
       pinta(true);
       const persona = ins && $(`[data-filas] li[data-ins="${ins}"]`);
       if (persona) { persona.tabIndex = -1; persona.focus(); persona.scrollIntoView({ block: 'center' }); return; }
@@ -370,18 +370,36 @@
           el('p', { class: 'papeleta-nombre', texto: APD.nombreCompleto(f.persona) }),
           el('p', { class: 'papeleta-dato', texto: `Examen ${APD.TIPOS[g.tipo_acreditacion].toLowerCase()} · ${APD.nombreGrupo(g, datos)} · grupo ${g.folio} · ${APD.fechaCorta(G.fechaExamen(datos, g))}` }),
           el('p', { class: 'papeleta-codigo mono', texto: r.codigo }),
-          el('p', { class: 'papeleta-dato', texto: 'Escribe este código en la computadora, en «Entra a tu examen». Sólo sirve para tu examen.' })
+          el('p', { class: 'papeleta-dato', texto: 'Escribe este código en la computadora, en «Entra a tu examen». Solo sirve para tu examen.' })
         ])));
     }
 
     const fila = (ins) => filas.find((f) => f.inscripcion.id === ins);
     const codigoDe = (ins) => codigos.find((r) => r.inscripcion_id === ins && !['reemplazado', 'anulado'].includes(r.situacion));
 
+    /* El aviso de cada acción, con el foco en él (FRM-40, 1.9.6). El de algo que falló se queda hasta que se quita con su ✕ o
+       hasta que se logra con esa misma persona: el de otra acción no lo sustituye. */
+    const avisos = $('[data-aviso-accion]');
+    const quitaSi = (cuales) => { for (const n of [...avisos.children]) if (cuales(n)) n.remove(); avisos.hidden = !avisos.children.length; };
+    const quitaHecho = (nombre) => quitaSi((n) => !n.hasAttribute('data-falla') || (nombre && n.dataset.falla === nombre));
+    function avisaAccion(tono, titulo, texto, de = titulo) {
+      const falla = tono === 'error';
+      quitaHecho(falla ? de : null);
+      const lugar = el('div', { 'data-falla': falla ? de : null });
+      avisos.append(lugar);
+      avisos.hidden = false;
+      const aviso = APD.pintaAviso(lugar, tono, titulo, texto, true);
+      if (!falla) return;
+      const x = el('button', { type: 'button', class: 'btn-icono aviso-quitar', 'aria-label': FormKit.config.mensajes.avisoQuitar }, [APD.icono('cerrar')]);
+      x.addEventListener('click', () => { quitaSi((n) => n === lugar); $('[data-titulo-momento]').focus({ preventScroll: true }); });
+      aviso.append(x);
+    }
+
     /* Acciones por persona. Si el navegador no guardó el pase de lista o el código (almacenamiento bloqueado o lleno), se
        dice: la fila quedaba igual, sin código ni aviso (auditoría «intentar romperlo», F4 M3) */
     const noSeHizo = (nombre) => (err) => {
       pinta(true);
-      APD.pintaAviso($('[data-aviso-accion]'), 'error', `No se registró a ${nombre}`, (err && err.mensaje) || 'No se pudo registrar. Intente de nuevo.', true);
+      avisaAccion('error', `No se registró a ${nombre}`, (err && err.mensaje) || 'No se pudo registrar. Intente de nuevo.', nombre);
     };
     let suspenderA = null;
     $('[data-filas]').addEventListener('click', (e) => {
@@ -404,13 +422,14 @@
         const estaba = API.lista()[f.inscripcion.id];
         G.deshacerLista(f, INSTRUCTOR.usuario).then((r) => {
           pinta(true);
-          APD.pintaAviso($('[data-aviso-accion]'), 'info', `${nombre} vuelve a quedar por pasar lista`,
-            r.codigo ? `Se quitó «Presente» y su código ${r.codigo} ya no sirve.` : `Se quitó «${estaba && estaba.presente ? 'Presente' : 'No llegó'}».`, false);
+          quitaHecho(nombre);
+          avisaAccion('info', `${nombre} vuelve a quedar por pasar lista`,
+            r.codigo ? `Se quitó «Presente» y su código ${r.codigo} ya no sirve.` : `Se quitó «${estaba && estaba.presente ? 'Presente' : 'No llegó'}».`);
         }, noSeHizo(nombre));
       } else if (b.dataset.accion === 'presente') {
-        G.pasarLista(datos, g, f, true, INSTRUCTOR.usuario).then((r) => { pinta(true); FormKit.anuncia(`${nombre}, presente. Su código: ${r.codigo.split('').join(' ')}.`); }, noSeHizo(nombre));
+        G.pasarLista(datos, g, f, true, INSTRUCTOR.usuario).then((r) => { quitaHecho(nombre); pinta(true); FormKit.anuncia(`${nombre}, presente. Su código: ${r.codigo.split('').join(' ')}.`); }, noSeHizo(nombre));
       } else if (b.dataset.accion === 'ausente') {
-        G.pasarLista(datos, g, f, false, INSTRUCTOR.usuario).then(() => { pinta(true); FormKit.anuncia(`${nombre}: no llegó. Si llega después, márquela presente.`); }, noSeHizo(nombre));
+        G.pasarLista(datos, g, f, false, INSTRUCTOR.usuario).then(() => { quitaHecho(nombre); pinta(true); FormKit.anuncia(`${nombre}: no llegó. Si llega después, márquela presente.`); }, noSeHizo(nombre));
       } else if (b.dataset.accion === 'reponer') {
         const r = codigoDe(f.inscripcion.id);
         const quedaba = r.iniciado_en ? minutos(r.restante_ms).replace(/^quedan? /i, '') : '';
@@ -419,7 +438,7 @@
             ? [`Su examen deja de estar suspendido y sigue donde se quedó: mismas preguntas, sus respuestas${quedaba ? ` y ${quedaba} de tiempo` : ''}.`, 'La suspensión y su motivo quedan en la bitácora del examen.']
             : [`El código ${r.codigo} deja de servir.`, 'El examen sigue igual con el código nuevo: mismas preguntas, respuestas guardadas y el tiempo que le quede.'],
           si: 'Sí, dar un código nuevo' })
-          .then((si) => { if (si) API.reponer(r.codigo, INSTRUCTOR.usuario).then((nuevo) => { recientes[f.inscripcion.id] = Date.now(); $('[data-aviso-accion]').hidden = true; pinta(true); FormKit.anuncia(`Código nuevo de ${nombre}: ${nuevo.codigo.split('').join(' ')}.`); }, noSeHizo(nombre)); });
+          .then((si) => { if (si) API.reponer(r.codigo, INSTRUCTOR.usuario).then((nuevo) => { recientes[f.inscripcion.id] = Date.now(); quitaHecho(nombre); pinta(true); FormKit.anuncia(`Código nuevo de ${nombre}: ${nuevo.codigo.split('').join(' ')}.`); }, noSeHizo(nombre)); });
       } else if (b.dataset.accion === 'suspender') {
         suspenderA = { codigo: codigoDe(f.inscripcion.id).codigo, nombre, boton: b };
         $('[data-suspender-titulo]').textContent = `¿Suspender el examen de ${nombre}?`;
@@ -436,11 +455,14 @@
       enviar(payload) { return API.suspender(suspenderA.codigo, payload.datos.motivo, INSTRUCTOR.usuario); },
       alEnviar() {
         const { nombre } = suspenderA;
+        // El foco va al aviso, no de vuelta al botón que abrió el diálogo (FRM-40)
+        suspenderA = null;
         dialogo.close();
         formSusp.reset();
         instSusp.ctx.limpia('motivo');
         pinta(true);
-        APD.pintaAviso($('[data-aviso-accion]'), 'info', `Examen de ${nombre} suspendido`, 'Queda registrado con su motivo. Si va a seguir, dele un código nuevo.', false);
+        quitaHecho(nombre);
+        avisaAccion('info', `Examen de ${nombre} suspendido`, 'Queda registrado con su motivo. Si va a seguir, dele un código nuevo.');
       },
       alFallar(err) { const a = $('[data-estado-envio] .aviso-texto', formSusp); if (err && err.mensaje && a) a.textContent = err.mensaje; }
     });
@@ -448,7 +470,7 @@
 
     /* Imprimir sólo las papeletas */
     $('[data-imprimir]').addEventListener('click', () => {
-      if (!$('[data-papeletas]').children.length) { APD.pintaAviso($('[data-aviso-accion]'), 'error', 'No hay códigos por imprimir', 'Primero pase lista: el código sale al marcar a cada persona «Presente».', true); return; }
+      if (!$('[data-papeletas]').children.length) { avisaAccion('error', 'No hay códigos por imprimir', 'Primero pase lista: el código sale al marcar a cada persona «Presente».'); return; }
       document.body.classList.add('imprime-papeletas');
       window.print();
     });

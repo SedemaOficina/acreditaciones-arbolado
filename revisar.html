@@ -10,19 +10,19 @@
 <title>Revisar una solicitud · Personal · Acreditaciones de arbolado urbano</title>
 <meta name="description" content="Revisión documental de una solicitud de acreditación, para el personal de la Secretaría. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/css/base.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/chips/chips.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/visor/visor.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.9.4">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/opciones/opciones.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/chips/chips.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/visor/visor.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.9.7">
 <link rel="stylesheet" href="app/apd.css?v=0.160">
 </head>
 <body>
@@ -63,7 +63,7 @@
          desde el inicio (FormKit.aviso, app/revisar.js) -->
     <div data-ultima-oportunidad hidden></div>
     <!-- En una renovación sólo la constancia fiscal es obligatoria (decisión 2026-10-14): se dice aquí, para que no parezca que faltan pasos -->
-    <p class="ayuda ayuda-bloque" data-renovacion hidden>Renovación: sólo la constancia de situación fiscal es obligatoria; de los demás, sólo los que la persona actualizó.</p>
+    <p class="ayuda ayuda-bloque" data-renovacion hidden>Renovación: solo la constancia de situación fiscal es obligatoria; de los demás, solo los que la persona actualizó.</p>
   </section>
   </div>
   <p class="bajada" data-cargando>Cargando la solicitud…</p>
@@ -88,17 +88,17 @@
     <input type="hidden" id="perfil_revision" name="perfil_revision" value="" data-campo="perfil_revision" data-auxiliar data-uso="Mostrar la pregunta de perfil que corresponde: carrera por clasificar o perfil que podría no cumplir; lo calculan la página y el servidor con apd.perfil_academico.">
     <input type="hidden" id="resultado" name="resultado" value="" data-campo="resultado" data-auxiliar data-uso="Mostrar los datos que pide el resultado (cita, mensaje o motivo); lo calculan la página y el servidor con las decisiones.">
     <!-- revision-auxiliares:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
-      <input type="hidden" id="revisar_identificacion_oficial" name="revisar_identificacion_oficial" value="no" data-campo="revisar_identificacion_oficial" data-auxiliar data-uso="Pedir la revisión de «Identificación oficial» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_identificacion_oficial" name="revisar_identificacion_oficial" value="no" data-campo="revisar_identificacion_oficial" data-auxiliar data-uso="Pedir la revisión de «Identificación oficial» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
       <input type="hidden" id="decidir_identificacion_oficial" name="decidir_identificacion_oficial" value="no" data-campo="decidir_identificacion_oficial" data-auxiliar data-uso="Pedir la decisión sobre «Identificación oficial» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
-      <input type="hidden" id="revisar_comprobante_domicilio" name="revisar_comprobante_domicilio" value="no" data-campo="revisar_comprobante_domicilio" data-auxiliar data-uso="Pedir la revisión de «Comprobante de domicilio» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_comprobante_domicilio" name="revisar_comprobante_domicilio" value="no" data-campo="revisar_comprobante_domicilio" data-auxiliar data-uso="Pedir la revisión de «Comprobante de domicilio» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
       <input type="hidden" id="decidir_comprobante_domicilio" name="decidir_comprobante_domicilio" value="no" data-campo="decidir_comprobante_domicilio" data-auxiliar data-uso="Pedir la decisión sobre «Comprobante de domicilio» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
-      <input type="hidden" id="revisar_constancia_situacion_fiscal" name="revisar_constancia_situacion_fiscal" value="no" data-campo="revisar_constancia_situacion_fiscal" data-auxiliar data-uso="Pedir la revisión de «Constancia de situación fiscal» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_constancia_situacion_fiscal" name="revisar_constancia_situacion_fiscal" value="no" data-campo="revisar_constancia_situacion_fiscal" data-auxiliar data-uso="Pedir la revisión de «Constancia de situación fiscal» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
       <input type="hidden" id="decidir_constancia_situacion_fiscal" name="decidir_constancia_situacion_fiscal" value="no" data-campo="decidir_constancia_situacion_fiscal" data-auxiliar data-uso="Pedir la decisión sobre «Constancia de situación fiscal» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
-      <input type="hidden" id="revisar_comprobante_estudios" name="revisar_comprobante_estudios" value="no" data-campo="revisar_comprobante_estudios" data-auxiliar data-uso="Pedir la revisión de «Comprobante de estudios» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_comprobante_estudios" name="revisar_comprobante_estudios" value="no" data-campo="revisar_comprobante_estudios" data-auxiliar data-uso="Pedir la revisión de «Comprobante de estudios» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
       <input type="hidden" id="decidir_comprobante_estudios" name="decidir_comprobante_estudios" value="no" data-campo="decidir_comprobante_estudios" data-auxiliar data-uso="Pedir la decisión sobre «Comprobante de estudios» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
-      <input type="hidden" id="revisar_curriculum_vitae" name="revisar_curriculum_vitae" value="no" data-campo="revisar_curriculum_vitae" data-auxiliar data-uso="Pedir la revisión de «Currículum vitae» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_curriculum_vitae" name="revisar_curriculum_vitae" value="no" data-campo="revisar_curriculum_vitae" data-auxiliar data-uso="Pedir la revisión de «Currículum vitae» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
       <input type="hidden" id="decidir_curriculum_vitae" name="decidir_curriculum_vitae" value="no" data-campo="decidir_curriculum_vitae" data-auxiliar data-uso="Pedir la decisión sobre «Currículum vitae» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
-      <input type="hidden" id="revisar_comprobantes_experiencia" name="revisar_comprobantes_experiencia" value="no" data-campo="revisar_comprobantes_experiencia" data-auxiliar data-uso="Pedir la revisión de «Comprobantes de experiencia» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
+      <input type="hidden" id="revisar_comprobantes_experiencia" name="revisar_comprobantes_experiencia" value="no" data-campo="revisar_comprobantes_experiencia" data-auxiliar data-uso="Pedir la revisión de «Comprobantes de experiencia» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
       <input type="hidden" id="decidir_comprobantes_experiencia" name="decidir_comprobantes_experiencia" value="no" data-campo="decidir_comprobantes_experiencia" data-auxiliar data-uso="Pedir la decisión sobre «Comprobantes de experiencia» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">
     <!-- revision-auxiliares:fin -->
 
@@ -521,17 +521,17 @@
 <!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
 <script src="app/archivos-prueba.js?v=0.160" defer></script>
 <script src="app/personal.js?v=0.160" defer></script>
-<script src="formkit/js/validaciones.config.js?v=1.9.4" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.9.7" defer></script>
 <script src="app/mensajes-usted.js?v=0.160" defer></script>
-<script src="formkit/js/iconos.js?v=1.9.4" defer></script>
-<script src="formkit/js/formkit.core.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/pasos/pasos.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/chips/chips.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/fecha/fecha.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/visor/visor.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/modal/modal.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/estado/estado.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/resultado/resultado.js?v=1.9.4" defer></script>
+<script src="formkit/js/iconos.js?v=1.9.7" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/pasos/pasos.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/chips/chips.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/fecha/fecha.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/visor/visor.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/resultado/resultado.js?v=1.9.7" defer></script>
 <script src="app/lector-documentos.js?v=0.160" defer></script>
 <script src="app/revisar.js?v=0.160" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->

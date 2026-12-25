@@ -203,7 +203,7 @@
     if (ultima) {
       const caja = $('[data-ultima-oportunidad]');
       caja.hidden = false;
-      FormKit.aviso(caja, { tono: 'advertencia', titulo: `Es la revisión de la ${cualCorreccion} corrección: la última oportunidad`,
+      APD.avisoQuieto(caja, { tono: 'advertencia', titulo: `Es la revisión de la ${cualCorreccion} corrección: la última oportunidad`,
         texto: `Si algo sigue con observación, la solicitud se cierra («${APD.MOTIVO_SIN_OPORTUNIDADES}»).` });
       $('[data-cierre] .aviso-texto p').replaceChildren(el('strong', { texto: 'La solicitud se cerrará' }),
         document.createTextNode(` porque es la revisión de la ${cualCorreccion} corrección y siguen las observaciones. Motivo: «${APD.MOTIVO_SIN_OPORTUNIDADES}». La persona lo verá en «Mis trámites» y podrá iniciar una solicitud nueva de inmediato.`));

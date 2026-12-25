@@ -283,6 +283,9 @@
 .aviso-bloqueo{background:var(--error-bg);border-left-color:var(--error);color:var(--error-txt)}
 .aviso-ok{background:var(--ok-bg);border-left-color:var(--ok);color:var(--ok-txt)}
 .aviso-texto{flex:1;min-width:0}
+/* El que llega solo mientras se escribe: fijo arriba, encima de lo que haya, con su ✕ (P252). */
+.aviso-llega{position:sticky;top:var(--e-2);z-index:var(--z-dialogo);box-shadow:var(--sombra-hoja)}
+.aviso-quitar{flex:none;margin:calc(-1 * var(--e-2)) calc(-1 * var(--e-2)) 0 0;color:inherit}
 .aviso-titulo{display:block;margin-bottom:var(--e-1);font-family:var(--fuente-titulo);font-size:var(--t-base);font-weight:var(--peso-fuerte)}
 
 /* Marcador de pendiente visible: lo que el proyecto aún no resuelve se dice

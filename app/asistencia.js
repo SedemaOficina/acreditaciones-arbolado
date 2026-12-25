@@ -35,10 +35,10 @@
     const g0 = enCurso && enCurso.instructor === P.INSTRUCTORA.usuario ? enCurso : null;
     if (!g0) {
       $('[data-sin-grupo]').hidden = false;
-      $('[data-sin-grupo-texto]').textContent = enCurso ? 'Este grupo lo da otra persona: sólo puede pasar asistencia en sus grupos.'
+      $('[data-sin-grupo-texto]').textContent = enCurso ? 'Este grupo lo da otra persona: solo puede pasar asistencia en sus grupos.'
         : !APD.pareceClave(pedido) ? 'El enlace no trae un folio de grupo válido.'
           : !datos.grupo.some((g) => g.folio === pedido) ? `No hay un grupo con el folio ${pedido}.`
-            : `El grupo ${pedido} no está en curso: la asistencia se captura sólo mientras el curso está en marcha.`;
+            : `El grupo ${pedido} no está en curso: la asistencia se captura solo mientras el curso está en marcha.`;
       return;
     }
     const x = P.grupo(datos, g0);
@@ -291,7 +291,7 @@
       for (const r of document.querySelectorAll('[data-personas] input[value="si"]:not(:disabled)')) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
       for (const f of document.querySelectorAll('.falta-marcar')) f.classList.remove('falta-marcar');
       // Lo que antes sólo oía el lector de pantalla también se ve (hallazgo P117)
-      APD.pintaAviso($('[data-falta-marcar]'), 'info', `${plural(personas.length, 'persona marcada', 'personas marcadas')} con «Sí»`, 'Cambie a «No» a quien no vino y guarde.');
+      APD.pintaAviso($('[data-falta-marcar]'), 'info', `${plural(personas.length, 'persona marcada', 'personas marcadas')} con «Sí»`, 'Cambie a «No» a quien no vino y guarde.', true);
     });
     $('[data-guardar]').addEventListener('click', () => {
       const lista = {};

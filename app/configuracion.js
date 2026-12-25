@@ -25,7 +25,7 @@
     ['plazos', 'Plazos de los lineamientos', 'Plazos y umbrales que fijan los lineamientos: se cambian con el acuerdo publicado en la Gaceta Oficial.'],
     ['examen', 'Examen', 'Cuántas preguntas y minutos tiene cada examen, con el aval del área técnica, y lo que pasa si se corta la luz o la red.'],
     ['archivos', 'Archivos', 'Lo más que puede pesar un archivo y cuántos días se guarda la fotografía anterior de una cuenta.'],
-    ['sistema', 'Sólo consulta', 'Permisos, seguridad y requisitos de ley: los cambia una versión nueva del sistema, no esta pantalla.']
+    ['sistema', 'Solo consulta', 'Permisos, seguridad y requisitos de ley: los cambia una versión nueva del sistema, no esta pantalla.']
   ];
 
   /* Cómo saldrá la firma en la credencial: con nombre y cargo, o pendiente mientras falte alguno */
@@ -56,8 +56,8 @@
     const editables = parametros.filter((p) => !APD.puedeCambiar(p, perfil));
     // El directivo y los demás perfiles sólo consultan (plan, §6)
     $('[data-cuenta]').textContent = editables.length
-      ? `${parametros.length} valores en ${TEMAS.length} apartados. Con su perfil puede cambiar ${editables.length === 1 ? '1' : editables.length}; los demás, sólo consultarlos.`
-      : `${parametros.length} valores en ${TEMAS.length} apartados. Con su perfil sólo puede consultarlos.`;
+      ? `${parametros.length} valores en ${TEMAS.length} apartados. Con su perfil puede cambiar ${editables.length === 1 ? '1' : editables.length}; los demás, solo consultarlos.`
+      : `${parametros.length} valores en ${TEMAS.length} apartados. Con su perfil solo puede consultarlos.`;
 
     /* Lo que se acaba de hacer (después de guardar, la página se vuelve a cargar con ?hecho) */
     const hecho = params.get('hecho');
@@ -134,7 +134,7 @@
     $('[data-calendario-inhabiles]').hidden = false;
     $('[data-inhabiles-cuenta]').textContent = activos.length
       ? `${activos.length === 1 ? '1 día inhábil' : `${activos.length} días inhábiles`} además de sábado y domingo.`
-      : 'Ninguno por ahora: sólo sábado y domingo son inhábiles.';
+      : 'Ninguno por ahora: solo sábado y domingo son inhábiles.';
     $('[data-inhabiles]').replaceChildren(...dias.map((x) => el('li', { class: 'config-valor', 'data-fecha': String(x.fecha).slice(0, 10) }, [
       el('div', { class: 'config-valor-cabeza' }, [
         el('span', { class: 'config-valor-nombre', texto: APD.fechaLarga(x.fecha, { mayuscula: true }) }),

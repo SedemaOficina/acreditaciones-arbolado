@@ -93,7 +93,8 @@
     // recargar sigue abierta (C4-02)
     const url = new URL(location.href);
     if (url.searchParams.get('persona') !== p.id) { url.searchParams.set('persona', p.id); history.replaceState(null, '', url); }
-    if (enfoca) $('[data-ficha-nombre]').focus();
+    // Después de cancelar, reprogramar, reabrir o desbloquear, el foco va al aviso que lo dice (FRM-40); si no, a la persona
+    if (enfoca) { const h = $('[data-ficha] [data-excepcion-hecha]') || $('[data-ficha-nombre]'); h.tabIndex = -1; h.focus(); }
   }
 
   /* ----- Excepciones del trámite (auditoría C8, decisiones D1-D4 de Liber del 20/12/2026) -----

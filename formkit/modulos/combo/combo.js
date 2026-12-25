@@ -29,6 +29,10 @@
    campo (del servidor, de lo ya capturado) aparece al escribir, y el aviso
    de «no cargó la lista» se quita solo. FormKit.combo.recarga() lo revisa
    sin esperar a que la persona escriba (por ejemplo, justo al recibirlo).
+
+   Con el módulo «mas-usadas» y data-mas-usadas en el campo, al abrir la lista
+   sin nada escrito sale arriba el grupo «Las más usadas» y debajo la lista
+   completa en su orden. Al escribir, sólo los resultados.
    ========================================================= */
 (function () {
   'use strict';
@@ -138,6 +142,14 @@
           cierra(); limpia(n); programaBorrador();
           entrada.dispatchEvent(new Event('change', { bubbles: true }));
         }
+        /* Un grupo con nombre dentro de la lista: el lector de pantalla lo dice al entrar en él. */
+        function grupo(nombre) {
+          const g = document.createElement('li'); g.className = 'combo-grupo'; g.setAttribute('role', 'presentation');
+          const t = document.createElement('span'); t.className = 'combo-grupo-titulo'; t.setAttribute('aria-hidden', 'true'); t.textContent = nombre;
+          const dentro = document.createElement('ul'); dentro.className = 'combo-grupo-lista'; dentro.setAttribute('role', 'group'); dentro.setAttribute('aria-label', nombre);
+          g.append(t, dentro); lista.appendChild(g);
+          return dentro;
+        }
         function pinta() {
           revisa();
           const libre = esLibre();
@@ -148,7 +160,13 @@
              que se podía escribir algo que no está hasta que ya no coincidía. */
           const escrito = entrada.value.trim();
           if (libre && q && !visibles.some((o) => normalizaBusqueda(o.nombre) === q)) visibles.push({ nombre: escrito, usar: true });
+          /* Las más usadas se repiten arriba, en su grupo; no cuentan para el tope ni para el anuncio de resultados. */
+          const usadas = q || !FormKit.masUsadas ? [] : FormKit.masUsadas.de(campo, opciones);
+          const total = visibles.length;
+          visibles = [...usadas, ...visibles];
           lista.textContent = '';
+          const arriba = usadas.length ? grupo(FormKit.masUsadas.titulo(campo)) : lista;
+          const abajo = usadas.length ? grupo(M.masUsadasTodas) : lista;
           visibles.forEach((o, i) => {
             const li = document.createElement('li');
             li.className = 'combo-opcion';
@@ -158,7 +176,7 @@
             if (o.usar) li.classList.add('combo-usar');
             const nom = document.createElement('span'); nom.className = 'combo-nombre'; nom.textContent = o.usar ? plantilla(M.comboUsar, { texto: o.nombre }) : o.nombre; li.appendChild(nom);
             if (o.detalle) { const d = document.createElement('span'); d.className = 'combo-detalle'; d.textContent = o.detalle; li.appendChild(d); }
-            lista.appendChild(li);
+            (i < usadas.length ? arriba : abajo).appendChild(li);
           });
           if (!visibles.length) {
             const v = document.createElement('li');
@@ -170,7 +188,8 @@
           lista.hidden = false;
           entrada.setAttribute('aria-expanded', 'true');
           marcaActiva(-1);
-          anuncia(visibles.length === 0 ? plantilla(M.comboNinguno, { texto: entrada.value }) : visibles.length === 1 ? M.comboUno : plantilla(M.comboVarios, { n: visibles.length }));
+          const cuantos = total === 0 ? plantilla(M.comboNinguno, { texto: entrada.value }) : total === 1 ? M.comboUno : plantilla(M.comboVarios, { n: total });
+          anuncia(usadas.length ? `${cuantos} ${plantilla(M.masUsadasAnuncio, { grupo: FormKit.masUsadas.titulo(campo) })}` : cuantos);
         }
 
         /* Solo cuando la persona escribe en el campo: si la página lo llena

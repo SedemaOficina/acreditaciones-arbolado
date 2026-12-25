@@ -103,7 +103,7 @@
         });
         acciones.push(cancelar);
       } else {
-        acciones.push(el('p', { class: 'texto-gris', texto: 'Sólo el perfil directivo y la administración del sistema pueden cancelar una acreditación.' }));
+        acciones.push(el('p', { class: 'texto-gris', texto: 'Solo el perfil directivo y la administración del sistema pueden cancelar una acreditación.' }));
       }
     }
     // Emitida y todavía sin entregar: «Entregar la credencial» (P203, 13/12/2026); el directivo sólo consulta (P201)

@@ -24,7 +24,7 @@
   // La página, con cualquier número de cifras: el rango lo revisa la comprobación de páginas (auditoría «intentar
   // romperlo», F4 B5: «12345 - Lejos» decía que no empezaba con la página)
   const RENGLON = /^\s*(\d+)\s*[-–—·|]\s*(.+?)\s*(\((?:s[oó]lo\s+)?dictaminador\))?\s*$/i;
-  const temasATexto = (temas) => (temas || []).map((t) => `${t.pagina} - ${t.titulo}${t.tipo_acreditacion === 'dictaminador' ? ' (sólo dictaminador)' : ''}`).join('\n');
+  const temasATexto = (temas) => (temas || []).map((t) => `${t.pagina} - ${t.titulo}${t.tipo_acreditacion === 'dictaminador' ? ' (solo dictaminador)' : ''}`).join('\n');
   function textoATemas(texto, paginas) {
     const temas = [];
     const renglones = String(texto || '').split('\n').map((r) => r.trim()).filter(Boolean);

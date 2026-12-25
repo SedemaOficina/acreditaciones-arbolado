@@ -213,6 +213,8 @@
   /* ----- Señal de vida y reloj detenido durante un corte (decisión de Liber del 25/10/2026) ----- */
   const DETENIDO = 'Sin conexión: el tiempo de tu examen está detenido. Sigue contestando; vuelve a correr cuando regrese la conexión.';
   let senalCada = 0;
+  /* El aviso del tiempo, en la barra fija de la pregunta y en la revisión: se ve en la que esté abierta */
+  function avisaTiempo(texto) { for (const n of $$('[data-aviso-tiempo]')) n.textContent = texto; }
   /* Lo pendiente primero y después la señal: con ella el servidor reanuda el tiempo y dice cuánto queda */
   function reanuda() {
     if (!ex || ex.situacion !== 'contestando') return Promise.resolve(0);
@@ -228,15 +230,14 @@
     if (!v || v.situacion !== 'contestando') { refresca(); return; }
     ex.restante_ms = v.restante_ms;
     ex.pausa = v.pausa;
-    const aviso = $('[data-aviso-tiempo]');
-    if (aviso.textContent === DETENIDO) aviso.textContent = '';
+    if ($('[data-aviso-tiempo]').textContent === DETENIDO) avisaTiempo('');
     arrancaReloj();
   }
   /* Sin conexión: el reloj de la pantalla se detiene (el servidor deja de contar sin señal) y se dice */
   function detenReloj() {
     sinRed = true;
     paraReloj();
-    $('[data-aviso-tiempo]').textContent = DETENIDO;
+    avisaTiempo(DETENIDO);
     programaReintento();
   }
   function arrancaSenal(v) {
@@ -561,7 +562,7 @@
       if (deConexion(err)) {
         // Sin conexión: al acabarse el tiempo, se envía solo cuando vuelva; si lo envió la persona, vuelve a presionar
         paraReloj();
-        if (motivo !== 'tiempo') $('[data-aviso-tiempo]').textContent = DETENIDO;
+        if (motivo !== 'tiempo') avisaTiempo(DETENIDO);
         if (motivo === 'tiempo') terminarAlVolver = 'tiempo';
         sinRed = true;
         programaReintento();
@@ -648,7 +649,7 @@
     const tono = ms <= 60000 ? 'error' : ms <= 5 * 60000 ? 'pend' : '';
     for (const n of $$('.examen-reloj')) n.dataset.tono = tono;
     for (const m of AVISOS_MIN) {
-      if (ms <= m * 60000 && !avisados.has(m)) { avisados.add(m); $('[data-aviso-tiempo]').textContent = m === 1 ? 'Queda 1 minuto.' : `Quedan ${m} minutos.`; }
+      if (ms <= m * 60000 && !avisados.has(m)) { avisados.add(m); avisaTiempo(m === 1 ? 'Queda 1 minuto.' : `Quedan ${m} minutos.`); }
     }
     if (ms === 0) termina('tiempo');
   }

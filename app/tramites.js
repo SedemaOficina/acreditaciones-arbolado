@@ -298,7 +298,7 @@
     const vencida = APD.pausaVencida(datos, s);
     if (vencida) {
       // La pausa sólo dura el día de la cita: ya no se carga aquí (auditoría integral, alta 6)
-      sigue = { texto: `La pausa de tu cita del ${fechaCorta(s.cotejo_pausa.cita_en || s.cita_en)} venció: sólo duraba ese día.`, pasos: ['La Secretaría regresa tu solicitud con observaciones.', 'Cuando la veas así, corrige el documento que no coincidió y reenvía tu solicitud.', 'Después de revisarla otra vez, recibes una cita nueva.'] };
+      sigue = { texto: `La pausa de tu cita del ${fechaCorta(s.cotejo_pausa.cita_en || s.cita_en)} venció: solo duraba ese día.`, pasos: ['La Secretaría regresa tu solicitud con observaciones.', 'Cuando la veas así, corrige el documento que no coincidió y reenvía tu solicitud.', 'Después de revisarla otra vez, recibes una cita nueva.'] };
     } else if (s.estado === 'validada_en_linea' && s.cotejo_pausa) {
       const pausa = s.cotejo_pausa;
       const vigentes = datos.documento.filter((d) => d.solicitud_id === s.id && d.vigente && pausa.docs.includes(d.requisito));

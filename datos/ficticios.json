@@ -9548,7 +9548,7 @@
    "nivel": "C",
    "valor": "revision_cotejo,administracion",
    "nombre": "Perfiles que arman y cancelan los grupos",
-   "descripcion": "Perfiles del personal (acceso del SIA, P27) que crean, cambian y cancelan los grupos, inscriben y dan de baja, separados por coma: revisión y cotejo documental, que los arma (P92), y la administración. Capacitación sólo cambia lo suyo: persona instructora, semana, cupo, hora del examen y confirmación (24/12/2026).",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que crean, cambian y cancelan los grupos, inscriben y dan de baja, separados por coma: revisión y cotejo documental, que los arma (P92), y la administración. Capacitación solo cambia lo suyo: persona instructora, semana, cupo, hora del examen y confirmación (24/12/2026).",
    "actualizado_por": ""
   },
   {
@@ -9597,7 +9597,7 @@
    "clave": "perfiles_grupos_solo_lectura",
    "nivel": "C",
    "valor": "directivo",
-   "nombre": "Perfiles que sólo consultan los grupos",
+   "nombre": "Perfiles que solo consultan los grupos",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que consultan los grupos sin crearlos, cambiarlos, confirmarlos ni inscribir, separados por coma: el directivo (P201, respuesta de Liber del 26/10/2026).",
    "actualizado_por": ""
   },
@@ -18550,7 +18550,7 @@
   },
   {
    "clave": "estudios",
-   "hasta": "Ya enviada la solicitud y antes de que tenga grupo; en dictaminador ya revisado, sólo si el perfil sigue cumpliendo",
+   "hasta": "Ya enviada la solicitud y antes de que tenga grupo; en dictaminador ya revisado, solo si el perfil sigue cumpliendo",
    "activo": true,
    "nombre": "Estudios y experiencia",
    "entidad": "solicitud",
@@ -18583,7 +18583,7 @@
  ],
  "requisito_curso": [
   {
-   "nota": "Sólo si cambió o ya no está vigente.",
+   "nota": "Solo si cambió o ya no está vigente.",
    "orden": 1,
    "modalidad": "nueva",
    "requisito": "identificacion_oficial",
@@ -18591,7 +18591,7 @@
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "Sólo si cambiaste de domicilio.",
+   "nota": "Solo si cambiaste de domicilio.",
    "orden": 3,
    "modalidad": "nueva",
    "requisito": "comprobante_domicilio",
@@ -18663,7 +18663,7 @@
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "Sólo si cambió o ya no está vigente.",
+   "nota": "Solo si cambió o ya no está vigente.",
    "orden": 1,
    "modalidad": "renovacion",
    "requisito": "identificacion_oficial",
@@ -18671,7 +18671,7 @@
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "Sólo si cambiaste de domicilio.",
+   "nota": "Solo si cambiaste de domicilio.",
    "orden": 3,
    "modalidad": "renovacion",
    "requisito": "comprobante_domicilio",
@@ -18711,7 +18711,7 @@
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "Sólo si actualizaste tus estudios.",
+   "nota": "Solo si actualizaste tus estudios.",
    "orden": 8,
    "modalidad": "renovacion",
    "requisito": "comprobante_estudios",
@@ -18719,7 +18719,7 @@
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "Sólo si actualizaste tu experiencia.",
+   "nota": "Solo si actualizaste tu experiencia.",
    "orden": 9,
    "modalidad": "renovacion",
    "requisito": "curriculum_vitae",
@@ -18727,7 +18727,7 @@
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "Sólo si actualizaste tu experiencia.",
+   "nota": "Solo si actualizaste tu experiencia.",
    "orden": 10,
    "modalidad": "renovacion",
    "requisito": "comprobantes_experiencia",
@@ -18751,7 +18751,7 @@
    "tipo_acreditacion": "dictaminador"
   },
   {
-   "nota": "La primera vez se pide; después, sólo si cambió o ya no está vigente.",
+   "nota": "La primera vez se pide; después, solo si cambió o ya no está vigente.",
    "orden": 1,
    "modalidad": "nueva",
    "requisito": "identificacion_oficial",
@@ -18759,7 +18759,7 @@
    "tipo_acreditacion": "poda"
   },
   {
-   "nota": "La primera vez se pide; después, sólo si cambiaste de domicilio.",
+   "nota": "La primera vez se pide; después, solo si cambiaste de domicilio.",
    "orden": 3,
    "modalidad": "nueva",
    "requisito": "comprobante_domicilio",
@@ -18799,7 +18799,7 @@
    "tipo_acreditacion": "poda"
   },
   {
-   "nota": "Sólo si cambió o ya no está vigente.",
+   "nota": "Solo si cambió o ya no está vigente.",
    "orden": 1,
    "modalidad": "renovacion",
    "requisito": "identificacion_oficial",
@@ -18807,7 +18807,7 @@
    "tipo_acreditacion": "poda"
   },
   {
-   "nota": "Sólo si cambiaste de domicilio.",
+   "nota": "Solo si cambiaste de domicilio.",
    "orden": 3,
    "modalidad": "renovacion",
    "requisito": "comprobante_domicilio",
