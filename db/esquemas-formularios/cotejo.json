@@ -1,6 +1,6 @@
 {
   "formulario": "cotejo.html",
-  "generado": "2026-12-21T15:09:37.029Z",
+  "generado": "2026-12-25T18:50:38.854Z",
   "campos": {
     "pedir_llegada": {
       "etiqueta": "pedir_llegada",
@@ -77,7 +77,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir el cotejo de «Identificación oficial» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
+      "uso": "Pedir el cotejo de «Identificación oficial» solo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -87,7 +87,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir el cotejo de «Comprobante de domicilio» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
+      "uso": "Pedir el cotejo de «Comprobante de domicilio» solo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -97,7 +97,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir el cotejo de «Constancia de situación fiscal» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
+      "uso": "Pedir el cotejo de «Constancia de situación fiscal» solo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -107,7 +107,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir el cotejo de «Comprobante de estudios» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
+      "uso": "Pedir el cotejo de «Comprobante de estudios» solo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -117,7 +117,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir el cotejo de «Currículum vitae» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
+      "uso": "Pedir el cotejo de «Currículum vitae» solo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -127,7 +127,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir el cotejo de «Comprobantes de experiencia» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
+      "uso": "Pedir el cotejo de «Comprobantes de experiencia» solo si está cargado y toca cotejarlo; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }

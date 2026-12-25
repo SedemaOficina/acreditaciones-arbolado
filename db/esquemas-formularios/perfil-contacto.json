@@ -1,6 +1,6 @@
 {
   "formulario": "contacto.html",
-  "generado": "2026-12-15T16:34:06.669Z",
+  "generado": "2026-12-25T18:50:38.968Z",
   "campos": {
     "correo": {
       "etiqueta": "Correo electrónico",
@@ -22,6 +22,7 @@
       "formato": "correo",
       "sensible": true,
       "uso": "Evitar errores de captura en el correo.",
+      "finalidad": "Avisar a la persona el avance de su trámite y recuperar el acceso a su cuenta.",
       "atributos": {
         "maxlength": "120"
       },

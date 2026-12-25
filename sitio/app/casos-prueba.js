@@ -163,7 +163,7 @@
         ['personal-grupos', 'Armar un grupo', 'Desde el curso con 5 personas o más en espera: la semana y quiénes van; lo confirma Capacitación.', null, 'grupos.html'],
         ['personal-programar', 'Completar un grupo', 'A un grupo por confirmar le salió una persona y le falta 1: agregar a quien más espera.', null, 'grupos.html?grupo=APD-G-2026-004&paso=3'],
         // Perfil «capacitación» (ajustes del equipo, 25/10/2026): asigna la persona instructora y confirma el grupo
-        ['personal-capacitacion', 'Asignar instructores y confirmar grupos', 'Perfil «Capacitación»: asignar persona instructora (sólo las libres esas fechas) y confirmar el grupo con el mínimo.', null, 'grupos.html?perfil=capacitacion'],
+        ['personal-capacitacion', 'Asignar instructores y confirmar grupos', 'Perfil «Capacitación»: asignar persona instructora (solo las libres esas fechas) y confirmar el grupo con el mínimo.', null, 'grupos.html?perfil=capacitacion'],
         ['personal-material', 'Subir el material de estudio', 'Subir, reemplazar, publicar u ocultar los documentos para el examen.', null, 'material-personal.html'],
         // Configuración (bloque 3, 13/12/2026)
         ['personal-configuracion', 'Cambiar horarios, lugares y plazos', 'Perfil «Administración»: el valor nuevo con su motivo; los plazos de los lineamientos, con el acuerdo de la Gaceta. Días inhábiles.', null, 'configuracion.html']
@@ -177,7 +177,7 @@
       // Perfil «Directivo» (P201, decisión de Liber del 26/10/2026), distinto de la administración del sistema
       ['Directivo', [
         ['personal-directivo', 'Cancelar una acreditación (directivo)', 'Consultar las acreditaciones y cancelar una vigente, con motivo y fundamento.', null, 'acreditaciones.html?perfil=directivo'],
-        ['personal-directivo-grupos', 'Consultar los grupos (directivo)', 'Ver los grupos y su ficha, sólo de lectura.', null, 'grupos.html?perfil=directivo']
+        ['personal-directivo-grupos', 'Consultar los grupos (directivo)', 'Ver los grupos y su ficha, solo de lectura.', null, 'grupos.html?perfil=directivo']
       ]],
       // Reposición de credenciales (P140, sesión de trabajo del 23/10/2026)
       ['Acreditaciones', [

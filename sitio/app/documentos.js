@@ -401,7 +401,7 @@
     return hoja(datos, { titulo: 'RESOLUCIÓN DE CANCELACIÓN', subtitulo: 'MODELO · PROYECTO PARA LA DIRECCIÓN JURÍDICA', clase: 'doc-muestra', folioDoc: a.numero,
       asunto: `Cancelación de la acreditación ${a.numero}.`,
       cuerpo: [
-        el('p', { class: 'doc-marca', texto: 'Modelo. La resolución es un acto de autoridad que redacta y firma la Secretaría con la Dirección Jurídica; esta hoja sólo reúne lo que registró el sistema.' }),
+        el('p', { class: 'doc-marca', texto: 'Modelo. La resolución es un acto de autoridad que redacta y firma la Secretaría con la Dirección Jurídica; esta hoja solo reúne lo que registró el sistema.' }),
         APD.datosLista([
           ['Persona', nombre(c.persona)],
           ['Acreditación', `${APD.TIPOS[a.tipo_acreditacion]} · ${a.numero}`],
@@ -482,7 +482,7 @@
     volver(c);
     if (!c.s && !c.a && !c.grupo) return avisa('error', 'No encontramos ese trámite', 'Revisa la dirección o regresa a «Mis trámites».');
     // La persona sólo ve sus propios documentos
-    if (!PERSONAL && (!c.persona || c.persona.id !== quien.id)) return avisa('error', 'Ese documento no es tuyo', 'Sólo puedes ver los documentos de tus propios trámites.');
+    if (!PERSONAL && (!c.persona || c.persona.id !== quien.id)) return avisa('error', 'Ese documento no es tuyo', 'Solo puedes ver los documentos de tus propios trámites.');
     return pdfDeFactura(datos, c).then((pdf) => { c.pdf = pdf; return muestra(datos, c); });
   }).catch(() => {
     $('[data-cargando]').textContent = 'No se pudo armar el documento. Intenta de nuevo más tarde.';

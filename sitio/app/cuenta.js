@@ -54,7 +54,8 @@
      la fotografía, así que los de identidad y contacto van aparte, con los ganchos del estándar (estadoBorrador y
      restauraBorrador). Excepción a FRM-43 por registrar. La contraseña, su confirmación y la fotografía (y cualquier
      archivo: no hay proveedor de archivos) nunca se guardan. El borrador empieza con el primer gesto de la persona, se
-     borra al crear la cuenta (el núcleo) y con «Empezar de nuevo». Las casillas del final se vuelven a marcar. */
+     borra al crear la cuenta (el núcleo) y con «Empezar de nuevo». Las casillas del final se vuelven a marcar:
+     data-sin-borrador. */
   const RECUPERABLES = ['nombre', 'primer_apellido', 'segundo_apellido', 'curp', 'correo', 'correo2', 'telefono'];
   const control = (n) => form.querySelector(`[data-campo="${n}"] input`);
   const estadoAnterior = FormKit.ganchos.estadoBorrador;
@@ -74,23 +75,20 @@
     // La fecha de nacimiento y el sexo se vuelven a tomar de la CURP (módulo identificadores)
     const curp = control('curp');
     if (curp && curp.value) curp.dispatchEvent(new Event('input', { bubbles: true }));
-    for (const n of ['aviso', 'humano']) for (const c of form.querySelectorAll(`input[name="${n}"]`)) c.checked = false;
     // Después del anuncio del núcleo, que así queda sustituido: se dice una vez, con lo que falta poner otra vez
-    setTimeout(() => { FormKit.anuncia(`${FormKit.config.mensajes.borradorRecuperado} Pon otra vez tu fotografía y tu contraseña.`, { visible: notaBorrador }); sinAvisoDelNucleo(); }, 0);
+    setTimeout(() => { FormKit.anuncia(`${FormKit.config.mensajes.borradorRecuperado} Pon otra vez tu fotografía y tu contraseña.`, { visible: notaBorrador }); sinAvisoDelNucleo(); aLaNota(); }, 0);
   };
   /* Al recuperar o descartar, el núcleo pone además su propio recuadro arriba del formulario («Se descartó el borrador: el
      formulario empieza vacío.»): con la nota de arriba se leía dos veces lo mismo (Liber, 15/12/2026). Se queda sólo la nota. */
   function sinAvisoDelNucleo() { const a = form.querySelector(':scope > [data-aviso-formkit]'); if (a) a.hidden = true; }
-  /* Foco al recuperar o descartar (P179, resuelto en el estándar 1.8.0): el núcleo lleva el foco a su aviso, pero aquí
-     ese aviso se oculta (arriba) y el foco caería en <body>. Por eso el foco va al primer campo del paso en que se
-     quedó (el borrador recuerda el paso). */
+  /* Foco al recuperar o descartar: el núcleo lo lleva a su aviso, pero aquí ese aviso se oculta (arriba); va a la nota que lo
+     sustituye, que dice qué falta poner otra vez (FRM-40, 1.9.6: el aviso que responde a una acción recibe el foco). Se pide
+     cuando la nota ya está a la vista: escondida no puede recibirlo. */
+  function aLaNota() { notaBorrador.tabIndex = -1; notaBorrador.focus(); }
   const franja = document.querySelector('[data-franja-borrador]');
   if (franja) {
     franja.addEventListener('click', (e) => {
-      const a = e.target.closest('[data-borrador="recuperar"], [data-borrador="descartar-si"]');
-      if (!a) return;
-      if (a.dataset.borrador === 'descartar-si') { FormKit.anuncia('Se descartó lo que habías escrito.', { visible: notaBorrador }); setTimeout(sinAvisoDelNucleo, 0); }
-      setTimeout(() => { const c = form.querySelector('[data-paso]:not([hidden]) input:not([type="hidden"]):not([readonly])'); if (c) c.focus(); }, 0);
+      if (e.target.closest('[data-borrador="descartar-si"]')) { FormKit.anuncia('Se descartó lo que habías escrito.', { visible: notaBorrador }); setTimeout(() => { sinAvisoDelNucleo(); aLaNota(); }, 0); }
     });
   }
   /* Recargar o salir con algo escrito (sin crear la cuenta) lo advierte el navegador, como la solicitud y la asistencia.

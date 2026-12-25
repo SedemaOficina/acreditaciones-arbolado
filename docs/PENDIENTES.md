@@ -7,7 +7,7 @@ pendiente tiene un número fijo que no se reutiliza; al resolverse pasa a «Resu
 La columna **Lineamientos** dice qué artículo del anteproyecto de lineamientos toca el pendiente
 (el texto vive fuera de este repositorio público; ver «Lineamientos» en `docs/DECISIONES.md`).
 
-Actualizado: 24/12/2026. **Bloquea** dice desde cuándo hace falta: *datos reales* = antes del
+Actualizado: 25/12/2026. **Bloquea** dice desde cuándo hace falta: *datos reales* = antes del
 primer dato real; *lanzamiento* = antes de abrir el sistema al público; *SIA* = antes de pasar al SIA; *etapa N* =
 antes de cerrar esa etapa; *no* = se puede avanzar.
 
@@ -148,6 +148,7 @@ antes de cerrar esa etapa; *no* = se puede avanzar.
 |---|---|---|---|---|
 | P192 | Adoptar el botón compacto del estándar (.btn-compacto) en lugar de btn-chico | El estándar 1.9.0 trae .btn-compacto (44 px en teléfono y pantalla táctil, 32 px en computadora con ratón; P192). El proyecto sigue con su btn-chico (33 usos; 36 px en tablas compactas). Cambiarlo es un cambio de pantalla (en teléfono el botón deja de ocupar todo el ancho): con capturas antes y después y visto bueno de Liber. | — | no |
 | P251 | Hallazgo del estándar 1.9.4: al tocar una opción que apenas asoma sobre los botones de un diálogo, el diálogo salta | En un teléfono de pantalla baja (320 × 568 y 390 × 664), al tocar en «¿Cancelar la solicitud?» un motivo del que sólo se ve el borde, la opción se marca bien, pero el diálogo se desplaza unos 200 px (243 como máximo). Pasa igual con la 1.9.3 y no se pierde el toque. Parece que el navegador centra el control al darle el foco. Propuesta: que el módulo modal conserve la posición cuando el foco viene de un toque. | — | no |
+| P254 | Hallazgo del estándar 1.9.7: un aviso que la página pinta al abrir también mueve la pantalla | Desde la 1.9.6, FormKit.aviso lleva la página hasta el aviso cuando queda fuera de la vista (FRM-40). Está bien si responde a una acción o llega solo, pero también lo hace con un aviso que forma parte de la pantalla (por ejemplo, la observación de un acta): la página abre a la mitad. El proyecto lo resuelve con APD.avisoQuieto (app/apd.js), que lo pinta antes de ponerlo en la página. Propuesta: una opción del estándar para esos avisos, como FormKit.aviso(lugar, { quieto: true }). | — | no |
 
 ## Resueltos
 

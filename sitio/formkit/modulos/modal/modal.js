@@ -25,7 +25,7 @@
    aria-disabled hasta que coincide; el núcleo la comprueba al enviar, y el servidor, al recibir.
    CUÁNDO NO: para errores de campo (van en el campo), para avisos que no
    exigen decisión (van en línea) ni para confirmar acciones recuperables.
-   En teléfono el diálogo baja como hoja inferior (modal.css).
+   El diálogo va al centro de la pantalla, también en teléfono (modal.css).
    Todo diálogo lleva una ✕ arriba a la derecha («Cerrar»), además de su
    salida segura abajo, que queda fija en los diálogos largos (P231, SIGO):
    el módulo la agrega si el HTML no la trae (.dialogo-x). En una

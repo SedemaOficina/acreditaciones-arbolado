@@ -1,10 +1,12 @@
 /* =========================================================
    pasos.css · Módulo «pasos» · nivel RECOMENDADO
 
-   Barra de pasos fija y navegable. Que un paso esté hecho lo dicen la
-   palomita y el número; que tenga error, el icono de alerta: nunca solo el
-   color. En teléfono las etiquetas se ocultan y aparece «Paso X de N ·
-   Título». La barra queda fija arriba y el desplazamiento automático la
+   Barra de pasos fija y navegable, con el estilo de la ficha del SIGO:
+   círculo verde con palomita en lo hecho, anillo verde en el paso actual y
+   la línea verde hasta donde se avanzó. El estado lo dicen también la
+   palomita, el icono de alerta y la palabra bajo el título (Hecho, En curso,
+   Pendiente, Con errores): nunca solo el color. En teléfono las etiquetas se
+   ocultan y aparece «Paso X de N · Título». La barra queda fija arriba y el desplazamiento automático la
    respeta (scroll-padding-top en base.css, con el alto real que mide el
    módulo); con menos de 500 px de alto deja de ser fija.
    También define la barra de acciones fija en teléfono (opcional, clase
@@ -27,14 +29,13 @@
 }
 .pasos{display:flex;align-items:flex-start}
 .pasos-item{position:relative;flex:1;display:flex}
-/* La línea de enlace va detrás del círculo, dentro del contexto de apilamiento de la barra. */
+/* La línea de enlace va de círculo a círculo y deja aire en las dos puntas. */
 .pasos-item::before{
   content:'';
   position:absolute;
-  top:calc(var(--bolita) / 2 + var(--e-1));
-  left:-50%;
-  z-index:-1;
-  width:100%;
+  top:calc(var(--bolita) / 2 + var(--e-1) - var(--b-2) / 2);
+  left:calc(-50% + var(--bolita) / 2 + var(--e-1));
+  right:calc(50% + var(--bolita) / 2 + var(--e-1));
   height:var(--b-2);
   background:var(--linea);
 }
@@ -69,7 +70,8 @@
   color:var(--gris);
 }
 .pasos-icono{display:none}
-.pasos-etq{display:none;font-size:var(--t-xs);line-height:var(--interlineado-compacto);text-align:center}
+.pasos-etq{display:none;color:var(--texto);font-size:var(--t-sm);font-weight:var(--peso-fuerte);line-height:var(--interlineado-compacto);text-align:center}
+.pasos-estado{display:block;color:var(--gris);font-size:var(--t-xs);font-weight:var(--peso-normal)}
 /* «Paso 2 de 5 · Título»: en teléfono sustituye a las etiquetas. */
 .pasos-actual{display:block;margin-top:var(--e-2);font-size:var(--t-sm);font-weight:var(--peso-fuerte);text-align:center}
 
@@ -92,20 +94,25 @@
 
 /* @bloque estados */
 
-.pasos-btn[data-hecho]{color:var(--gris)}
-.pasos-btn[data-hecho] .pasos-bolita{border-color:var(--gris-cl)}
+.pasos-btn[data-hecho] .pasos-bolita{background:var(--ok);border-color:var(--ok);color:var(--blanco)}
 .pasos-btn[data-hecho] .pasos-num{display:none}
 .pasos-btn[data-hecho] .pasos-hecho{display:block}
-.pasos-btn[data-error]{color:var(--error-txt)}
+.pasos-btn[data-error] .pasos-estado{color:var(--error-txt)}
 .pasos-btn[data-error] .pasos-bolita{border-color:var(--error);color:var(--error)}
 .pasos-btn[data-error] .pasos-num{display:none}
 .pasos-btn[data-error] .pasos-error{display:block}
-.pasos-btn[aria-current="step"]{color:var(--texto);font-weight:var(--peso-fuerte);cursor:default}
-.pasos-btn[aria-current="step"] .pasos-bolita{background:var(--texto);border-color:var(--texto);color:var(--blanco)}
-.pasos-btn:hover .pasos-bolita{border-color:var(--azul)}
-.pasos-btn[aria-current="step"]:hover .pasos-bolita{border-color:var(--texto)}
-/* Lo hecho pinta su línea de enlace. */
-.pasos-item:has([data-hecho])::before,.pasos-item:has([aria-current="step"])::before{background:var(--gris-cl)}
+.pasos-btn[aria-current="step"]{cursor:default}
+/* El anillo es el borde: el centro blanco tapa el relleno y deja ver la vuelta. */
+.pasos-btn[aria-current="step"] .pasos-bolita{
+  background:
+    linear-gradient(var(--blanco),var(--blanco)) padding-box,
+    conic-gradient(var(--ok) 0 40%,var(--linea) 40% 100%) border-box;
+  border:var(--b-3) solid transparent;
+  color:var(--texto);
+}
+.pasos-btn:not([aria-current="step"]):hover .pasos-bolita{border-color:var(--azul)}
+/* Un paso hecho pinta la línea que sale de él hacia el siguiente. */
+.pasos-item:has([data-hecho]) + .pasos-item::before{background:var(--ok)}
 
 /* @bloque adaptaciones */
 

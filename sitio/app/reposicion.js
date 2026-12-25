@@ -42,7 +42,7 @@
       $('[data-bajada]').textContent = `Pediste la reposición de tu credencial el ${fechaCorta(abierta.solicitada_en)} por ${MOTIVO[abierta.motivo] || abierta.motivo}. La Secretaría revisó tu acta y te pide corregir lo que sigue.`;
       const obs = $('[data-observacion]');
       obs.hidden = false;
-      FormKit.aviso(obs, { tono: 'advertencia', titulo: 'Qué corregir de tu acta', texto: el('p', { class: 'con-renglones', texto: APD.observacionDe('Tu acta', abierta.observacion) }) });
+      APD.avisoQuieto(obs, { tono: 'advertencia', titulo: 'Qué corregir de tu acta', texto: el('p', { class: 'con-renglones', texto: APD.observacionDe('Tu acta', abierta.observacion) }) });
       const r = form.querySelector(`input[name="motivo"][value="${abierta.motivo}"]`);
       if (r) r.checked = true;
       // Corregir el acta es de pérdida o robo: el deterioro no lleva acta

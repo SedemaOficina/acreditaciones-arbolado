@@ -113,7 +113,7 @@
         terminado: [`Terminó tu cotejo documental · ${s.folio}`, [encabezado, `Tu cotejo documental terminó. Tu número de expediente es ${expediente}.`,
           'Qué sigue:', APD_CORREO.vinetas(['La Secretaría carga tu factura; te avisamos por correo.', 'Después te asigna un grupo del curso y te avisa las fechas.'])]],
         pausa: [`Tu cotejo documental está en pausa: carga el documento correcto · ${s.folio}`, [encabezado, 'En tu cita, esto no coincidió con el original:', APD_CORREO.vinetas(noCoinciden),
-          `Cárgalo hoy desde «Mis trámites» y regresa con la persona que te atiende en el ${sede}. La pausa sólo dura el día de tu cita.`]],
+          `Cárgalo hoy desde «Mis trámites» y regresa con la persona que te atiende en el ${sede}. La pausa solo dura el día de tu cita.`]],
         con_observaciones: [`Corrige tu solicitud ${s.folio}`, [encabezado, 'En tu cita, esto no coincidió con el original:', APD_CORREO.vinetas(noCoinciden),
           'Corrígelo en línea, en «Mis trámites», y vuelve a enviar tu solicitud.']],
         otra_cita: [`Tu cita nueva de cotejo documental: ${cita} · ${s.folio}`, [encabezado, 'En tu cita no presentaste tu comprobante de pago.',
@@ -199,8 +199,8 @@
     const diaPausa = retoma ? P.diaDe(pausa.cita_en || s.cita_en) : null;
     const pausaVencida = retoma && diaPausa < APD.hoy(datos);
     if (pausaVencida) {
-      FormKit.aviso($('[data-retoma]'), { tono: 'bloqueo', titulo: `La pausa venció el ${fechaLarga(diaPausa)}`,
-        texto: `Una cita en pausa sólo se retoma el mismo día. La solicitud regresa con observaciones para que ${nombre} cargue el documento correcto; no se retoma aquí.` });
+      APD.avisoQuieto($('[data-retoma]'), { tono: 'bloqueo', titulo: `La pausa venció el ${fechaLarga(diaPausa)}`,
+        texto: `Una cita en pausa solo se retoma el mismo día. La solicitud regresa con observaciones para que ${nombre} cargue el documento correcto; no se retoma aquí.` });
       $('[data-estado]').replaceChildren(APD.estado('Pausa vencida', 'cerrado'));
     } else if (retoma) {
       pintaRetoma();
@@ -213,7 +213,7 @@
         el('p', { class: 'aviso-titulo', texto: `Cotejo documental en pausa desde el ${fechaLarga(diaPausa, { hora: APD.hora(pausa.real) })}` }),
         el('p', { texto: `No coincidió: ${lista(nombres)}. La identidad y los demás documentos ya se cotejaron.` }),
         el('p', { texto: faltan.length
-          ? `La persona todavía no carga: ${lista(faltan)}. Mientras no lo cargue, sólo puede marcar «No es igual»; si no lo carga hoy, marque «No: regresa con observaciones».`
+          ? `La persona todavía no carga: ${lista(faltan)}. Mientras no lo cargue, solo puede marcar «No es igual»; si no lo carga hoy, marque «No: regresa con observaciones».`
           : 'La persona ya cargó el documento nuevo: compárelo con el que trae.' })
       );
     }
@@ -546,7 +546,7 @@
               if (sinNuevo.length) {
                 pintaRetoma();
                 bloqueaSinNuevo();
-                const mensaje = 'La persona todavía no carga el documento nuevo: sólo puede marcar «No es igual».';
+                const mensaje = 'La persona todavía no carga el documento nuevo: solo puede marcar «No es igual».';
                 return mal({ mensaje, errores: sinNuevo.map((k) => ({ campo: `coincide_${k}`, mensaje })) });
               }
             }
@@ -608,7 +608,7 @@
           pausa: ['proceso', 'En pausa: espera el documento correcto', `${nombre} ya ve en «Mis trámites» qué no coincidió.`, [
             `${nombre} carga el documento correcto desde «Mis trámites».`,
             'Cuando regrese, búsquela en las citas del día.',
-            'Retome el cotejo documental: sólo se coteja el documento que no coincidió.']],
+            'Retome el cotejo documental: solo se coteja el documento que no coincidió.']],
           con_observaciones: ['atencion', 'Regresa con observaciones', `${nombre} ya ve en «Mis trámites» qué no coincidió.`, [
             `${nombre} corrige y reenvía su solicitud.`,
             'La solicitud aparece de nuevo en «Revisión documental», marcada como reenviada.']],

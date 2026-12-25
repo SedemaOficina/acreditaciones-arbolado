@@ -118,7 +118,7 @@ BEGIN
     RETURN now();
   END IF;
   IF apd.entorno() <> 'pruebas' THEN
-    PERFORM apd.error('simulacion_prohibida', 'La hora simulada sólo existe en una base de pruebas');
+    PERFORM apd.error('simulacion_prohibida', 'La hora simulada solo existe en una base de pruebas');
   END IF;
   RETURN simulado::timestamptz;
 END $$;
@@ -136,7 +136,7 @@ CREATE FUNCTION apd.registrar(p_accion text, p_entidad text, p_entidad_id text, 
   RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = apd, pg_temp AS $$
 BEGIN
   IF pg_trigger_depth() = 0 THEN
-    PERFORM apd.error('bitacora_directa', 'La bitácora sólo la escriben las reglas de la base');
+    PERFORM apd.error('bitacora_directa', 'La bitácora solo la escriben las reglas de la base');
   END IF;
   INSERT INTO apd.bitacora (accion, entidad, entidad_id, detalle)
   VALUES (p_accion, p_entidad, p_entidad_id, coalesce(p_detalle, ''));
@@ -162,7 +162,7 @@ CREATE TRIGGER bitacora_alta BEFORE INSERT ON apd.bitacora
 CREATE FUNCTION apd.comprobar_tabla(p_tabla oid, VARIADIC p_tablas regclass[]) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
   IF p_tabla <> ALL (p_tablas::oid[]) THEN
-    PERFORM apd.error('disparador_ajeno', 'Esta regla es sólo de su tabla');
+    PERFORM apd.error('disparador_ajeno', 'Esta regla es solo de su tabla');
   END IF;
 END $$;
 
@@ -213,8 +213,8 @@ BEGIN
     IF apd.contexto('usuario_tipo') <> 'personal'
        OR NOT (perfil = 'administracion' OR (perfil = 'capacitacion' AND OLD.nivel = 'A' AND OLD.tema = 'curso_examen')) THEN
       PERFORM apd.error('parametro_sin_permiso', CASE WHEN OLD.nivel = 'B'
-        THEN 'Este plazo de los lineamientos sólo lo cambia el perfil de administración'
-        ELSE 'Este valor lo cambia el perfil de administración; capacitación, sólo los horarios y lugares del curso y del examen' END);
+        THEN 'Este plazo de los lineamientos solo lo cambia el perfil de administración'
+        ELSE 'Este valor lo cambia el perfil de administración; capacitación, solo los horarios y lugares del curso y del examen' END);
     END IF;
     IF motivo = '' THEN
       PERFORM apd.error('parametro_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
@@ -276,7 +276,7 @@ BEGIN
   IF (NEW.pago_monto, NEW.pago_fundamento, NEW.pago_vigente_desde)
      IS DISTINCT FROM (OLD.pago_monto, OLD.pago_fundamento, OLD.pago_vigente_desde) THEN
     IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
-      PERFORM apd.error('monto_de_personal', 'El costo del curso sólo lo actualiza el perfil de administración');
+      PERFORM apd.error('monto_de_personal', 'El costo del curso solo lo actualiza el perfil de administración');
     END IF;
     IF btrim(apd.contexto('motivo')) = '' THEN
       PERFORM apd.error('monto_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
@@ -292,7 +292,7 @@ BEGIN
   -- con motivo y con el acuerdo de la Gaceta que los funda, como un plazo de los lineamientos
   IF (NEW.cupo_minimo, NEW.cupo_maximo) IS DISTINCT FROM (OLD.cupo_minimo, OLD.cupo_maximo) THEN
     IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
-      PERFORM apd.error('cupo_curso_sin_permiso', 'Los cupos de un curso sólo los cambia el perfil de administración');
+      PERFORM apd.error('cupo_curso_sin_permiso', 'Los cupos de un curso solo los cambia el perfil de administración');
     END IF;
     IF btrim(apd.contexto('motivo')) = '' THEN
       PERFORM apd.error('cupo_curso_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
@@ -322,7 +322,7 @@ BEGIN
   NEW.actualizado_en := apd.ahora();
   IF (NEW.concepto, NEW.monto, NEW.fundamento, NEW.vigente_desde) IS DISTINCT FROM (OLD.concepto, OLD.monto, OLD.fundamento, OLD.vigente_desde) THEN
     IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
-      PERFORM apd.error('cuota_de_personal', 'La cuota sólo la actualiza el perfil de administración');
+      PERFORM apd.error('cuota_de_personal', 'La cuota solo la actualiza el perfil de administración');
     END IF;
     IF btrim(apd.contexto('motivo')) = '' THEN
       PERFORM apd.error('monto_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
@@ -392,7 +392,7 @@ CREATE TRIGGER carrera_normalizar BEFORE INSERT OR UPDATE OF nombre ON apd.carre
 CREATE FUNCTION apd.carrera_clasificar() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.grupo IS DISTINCT FROM OLD.grupo AND apd.contexto('usuario_tipo') <> 'personal' THEN
-    PERFORM apd.error('clasificacion_sin_permiso', 'Sólo el personal de la Secretaría clasifica las carreras');
+    PERFORM apd.error('clasificacion_sin_permiso', 'Solo el personal de la Secretaría clasifica las carreras');
   END IF;
   RETURN NEW;
 END $$;
@@ -701,7 +701,7 @@ DECLARE
   pedida text := apd.contexto('pedida_en');
 BEGIN
   IF pg_trigger_depth() = 0 THEN
-    PERFORM apd.error('bitacora_directa', 'La bitácora sólo la escriben las reglas de la base');
+    PERFORM apd.error('bitacora_directa', 'La bitácora solo la escriben las reglas de la base');
   END IF;
   SELECT * INTO d FROM apd.dato_corregible WHERE clave = p_dato;
   -- La calificación no se escribe a mano (decisión de Liber del 20/12/2026): sólo el examen en línea la recalcula, con las
@@ -721,7 +721,7 @@ BEGIN
     RETURN;
   END IF;
   IF apd.contexto('usuario_tipo') <> 'personal' THEN
-    PERFORM apd.error('dato_de_la_secretaria', format('Tu %s sólo lo corrige la Secretaría: pídelo en tu cita de cotejo documental o a soporte',
+    PERFORM apd.error('dato_de_la_secretaria', format('Tu %s solo lo corrige la Secretaría: pídelo en tu cita de cotejo documental o a soporte',
                                                      lower(coalesce(d.nombre, p_dato))));
   END IF;
   IF d.clave IS NULL OR NOT d.activo THEN
@@ -808,7 +808,7 @@ BEGIN
   -- Bloqueo por identidad (cita de cotejo con otra persona, decisión 2026-10-17): lo pone y lo quita la Secretaría
   IF NEW.bloqueo_motivo IS DISTINCT FROM OLD.bloqueo_motivo THEN
     IF apd.contexto('usuario_tipo') <> 'personal' THEN
-      PERFORM apd.error('bloqueo_de_personal', 'Sólo la Secretaría bloquea o desbloquea una cuenta por identidad');
+      PERFORM apd.error('bloqueo_de_personal', 'Solo la Secretaría bloquea o desbloquea una cuenta por identidad');
     END IF;
     -- Desbloquear (auditoría C8, decisión D4 de Liber del 20/12/2026): la Dirección o la administración (perfiles_reabren),
     -- con motivo, una vez aclarada la identidad
@@ -832,7 +832,7 @@ BEGIN
   END IF;
   IF NEW.curp <> OLD.curp THEN
     IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('motivo') = '' THEN
-      PERFORM apd.error('curp_sin_motivo', 'Sólo la Secretaría corrige una CURP, y con motivo');
+      PERFORM apd.error('curp_sin_motivo', 'Solo la Secretaría corrige una CURP, y con motivo');
     END IF;
     PERFORM apd.anotar_correccion(NEW.id, NULL, 'curp', OLD.curp, NEW.curp);
   END IF;
@@ -954,7 +954,7 @@ BEGIN
       PERFORM apd.error('foto_confirmada', 'Una fotografía confirmada no se desconfirma');
     END IF;
     IF NOT OLD.vigente THEN
-      PERFORM apd.error('foto_sustituida', 'Sólo se confirma la fotografía vigente');
+      PERFORM apd.error('foto_sustituida', 'Solo se confirma la fotografía vigente');
     END IF;
     IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('usuario') = '' THEN
       PERFORM apd.error('foto_de_personal', 'La fotografía la confirma el personal de la Secretaría, en persona');
@@ -1127,7 +1127,7 @@ BEGIN
   -- una emisión y no detiene la serie (D-01, auditoría 2026-10-19)
   IF NEW.origen <> 'sistema' THEN
     IF apd.contexto('usuario_tipo') <> 'migracion' THEN
-      PERFORM apd.error('migracion_sin_permiso', 'Una acreditación del registro anterior sólo la da de alta la carga de migración');
+      PERFORM apd.error('migracion_sin_permiso', 'Una acreditación del registro anterior solo la da de alta la carga de migración');
     END IF;
     IF NEW.emitida_en IS NULL OR NEW.emitida_en > apd.hoy() THEN
       PERFORM apd.error('migrada_futura', 'Una acreditación migrada conserva su fecha de emisión, que no puede ser posterior a hoy');
@@ -1145,7 +1145,7 @@ BEGIN
   IF NEW.origen = 'sistema' THEN
     SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id FOR UPDATE;
     IF s.estado <> 'aprobada' THEN
-      PERFORM apd.error('solicitud_no_aprobada', 'Sólo se emite la acreditación de una solicitud aprobada');
+      PERFORM apd.error('solicitud_no_aprobada', 'Solo se emite la acreditación de una solicitud aprobada');
     END IF;
     IF s.solicitante_id <> NEW.solicitante_id OR s.tipo_acreditacion <> NEW.tipo_acreditacion THEN
       PERFORM apd.error('acreditacion_no_corresponde', 'La acreditación no corresponde a la persona o al tipo de la solicitud');
@@ -1205,7 +1205,7 @@ BEGIN
     END IF;
     IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('usuario') = ''
        OR NOT apd.contexto('perfil') = ANY (string_to_array(replace(apd.parametro_texto('perfiles_cancelan_acreditacion'), ' ', ''), ',')) THEN
-      PERFORM apd.error('cancelacion_sin_permiso', 'Sólo el perfil directivo y la administración del sistema pueden cancelar una acreditación');
+      PERFORM apd.error('cancelacion_sin_permiso', 'Solo el perfil directivo y la administración del sistema pueden cancelar una acreditación');
     END IF;
     IF length(trim(coalesce(NEW.cancelacion_motivo, ''))) < 10 THEN
       PERFORM apd.error('cancelacion_sin_motivo', 'Escriba el motivo de la cancelación (al menos 10 caracteres)');
@@ -1214,7 +1214,7 @@ BEGIN
       PERFORM apd.error('cancelacion_sin_fundamento', 'Escriba el fundamento de la cancelación');
     END IF;
     IF NOT apd.acreditacion_vigente(OLD.id) THEN
-      PERFORM apd.error('cancelacion_no_vigente', format('Sólo se cancela una acreditación vigente: la %s ya no lo está', OLD.numero));
+      PERFORM apd.error('cancelacion_no_vigente', format('Solo se cancela una acreditación vigente: la %s ya no lo está', OLD.numero));
     END IF;
     NEW.cancelacion_motivo := trim(NEW.cancelacion_motivo);
     NEW.cancelacion_fundamento := trim(NEW.cancelacion_fundamento);
@@ -1226,7 +1226,7 @@ BEGIN
      IS DISTINCT FROM
      (OLD.numero, OLD.solicitante_id, OLD.tipo_acreditacion, OLD.solicitud_id, OLD.emitida_en, OLD.vence_en,
       OLD.origen, OLD.folio_origen) THEN
-    PERFORM apd.error('acreditacion_inmutable', 'Una acreditación emitida no se modifica; sólo se registra su entrega o su cancelación');
+    PERFORM apd.error('acreditacion_inmutable', 'Una acreditación emitida no se modifica; solo se registra su entrega o su cancelación');
   END IF;
   IF OLD.entregada_en IS NOT NULL AND NEW.entregada_en IS NOT NULL AND NEW.entregada_en <> OLD.entregada_en THEN
     PERFORM apd.error('entrega_ya_registrada', 'La entrega ya está registrada');
@@ -1408,7 +1408,7 @@ CREATE TRIGGER factura_registrar AFTER INSERT ON apd.factura
 CREATE FUNCTION apd.factura_retirar(s apd.solicitud) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = apd, pg_temp AS $$
 BEGIN
   IF pg_trigger_depth() = 0 THEN
-    PERFORM apd.error('bitacora_directa', 'Esto sólo lo hacen las reglas de la base');
+    PERFORM apd.error('bitacora_directa', 'Esto solo lo hacen las reglas de la base');
   END IF;
   -- El mismo candado que apd.comprobar_factura: nadie liga esta factura mientras se quita
   PERFORM pg_advisory_xact_lock(hashtext('apd.factura'), hashtext(s.factura_id::text));
@@ -1446,10 +1446,10 @@ BEGIN
   END IF;
   IF otras > 0 AND (NOT gob OR EXISTS (SELECT 1 FROM apd.solicitud o WHERE o.factura_id = f.id AND o.id <> s.id
                                          AND (NOT apd.es_gobierno(o.adscripcion) OR o.organizacion_id IS DISTINCT FROM s.organizacion_id))) THEN
-    PERFORM apd.error('factura_compartida', 'Sólo una factura de gobierno ampara a varias personas, y todas deben ser de la misma institución');
+    PERFORM apd.error('factura_compartida', 'Solo una factura de gobierno ampara a varias personas, y todas deben ser de la misma institución');
   END IF;
   IF f.metodo_pago = 'PPD' AND NOT gob THEN
-    PERFORM apd.error('factura_ppd', 'Sólo las instituciones de gobierno pagan en parcialidades (factura con método PPD)');
+    PERFORM apd.error('factura_ppd', 'Solo las instituciones de gobierno pagan en parcialidades (factura con método PPD)');
   END IF;
   IF f.metodo_pago = 'PUE' AND f.total < suma + coalesce(s.pago_monto, 0) THEN
     PERFORM apd.error('factura_insuficiente', format('El total de la factura (%s) no cubre la cuota de las %s personas que ampararía (%s)',
@@ -1477,7 +1477,7 @@ BEGIN
   -- Sólo la titular pide la reposición de su credencial (P170)
   PERFORM apd.comprobar_pertenencia(a.solicitante_id);
   IF NOT apd.acreditacion_vigente(a.id) THEN
-    PERFORM apd.error('reposicion_no_vigente', 'Sólo se repone la credencial de una acreditación vigente');
+    PERFORM apd.error('reposicion_no_vigente', 'Solo se repone la credencial de una acreditación vigente');
   END IF;
   -- Una credencial del sistema que todavía no se recoge no se repone: se recoge (las migradas se entregaron fuera de él)
   IF a.origen = 'sistema' AND a.entregada_en IS NULL THEN
@@ -1552,7 +1552,7 @@ BEGIN
   END IF;
   -- El acta sólo cambia cuando la persona la corrige; la factura, sólo al entregar la credencial
   IF acta_cambia AND NOT (OLD.estado = 'con_observaciones' AND NEW.estado = 'solicitada') THEN
-    PERFORM apd.error('acta_fuera_de_turno', 'El acta sólo se cambia cuando tiene observaciones por corregir');
+    PERFORM apd.error('acta_fuera_de_turno', 'El acta solo se cambia cuando tiene observaciones por corregir');
   END IF;
   IF NEW.factura_id IS DISTINCT FROM OLD.factura_id AND NOT (OLD.estado = 'acta_aceptada' AND NEW.estado = 'repuesta') THEN
     PERFORM apd.error('factura_fuera_de_turno', 'La factura se carga al entregar la credencial repuesta');
@@ -1577,7 +1577,7 @@ BEGIN
         PERFORM apd.error('reposicion_de_personal', 'El acta la revisa el personal de la Secretaría');
       END IF;
       IF NOT apd.acreditacion_vigente(NEW.acreditacion_id) THEN
-        PERFORM apd.error('reposicion_no_vigente', 'Sólo se repone la credencial de una acreditación vigente');
+        PERFORM apd.error('reposicion_no_vigente', 'Solo se repone la credencial de una acreditación vigente');
       END IF;
       IF NEW.estado = 'con_observaciones' AND length(trim(NEW.observacion)) < 10 THEN
         PERFORM apd.error('observaciones_vacias', 'Escriba qué debe corregir la persona en su acta (al menos 10 caracteres)');
@@ -1607,7 +1607,7 @@ BEGIN
         PERFORM apd.error('reposicion_de_personal', 'La credencial repuesta la entrega el personal de la Secretaría');
       END IF;
       IF NOT apd.acreditacion_vigente(NEW.acreditacion_id) THEN
-        PERFORM apd.error('reposicion_no_vigente', 'Sólo se repone la credencial de una acreditación vigente');
+        PERFORM apd.error('reposicion_no_vigente', 'Solo se repone la credencial de una acreditación vigente');
       END IF;
       -- La factura con su XML (bloque 3 de facturación, decisión de Liber del 13/12/2026): la base ya leyó de él los datos
       IF NEW.factura_id IS NULL THEN
@@ -1777,7 +1777,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM apd.acreditacion a
                 WHERE a.solicitante_id = s.solicitante_id AND a.tipo_acreditacion = s.tipo_acreditacion
                   AND a.emitida_en > previa.emitida_en) THEN
-      PERFORM apd.error('anterior_no_es_la_ultima', 'Sólo se renueva la acreditación más reciente');
+      PERFORM apd.error('anterior_no_es_la_ultima', 'Solo se renueva la acreditación más reciente');
     END IF;
     estado_anterior := apd.estado_acreditacion(s.acreditacion_anterior_id, hoy);
     IF estado_anterior = 'vigente' THEN
@@ -1902,7 +1902,7 @@ CREATE FUNCTION apd.destino_reapertura(s apd.solicitud) RETURNS text LANGUAGE sq
 CREATE FUNCTION apd.reabrir_aplicar(s apd.solicitud) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = apd, pg_temp AS $$
 BEGIN
   IF pg_trigger_depth() = 0 THEN
-    PERFORM apd.error('bitacora_directa', 'Esto sólo lo hacen las reglas de la base');
+    PERFORM apd.error('bitacora_directa', 'Esto solo lo hacen las reglas de la base');
   END IF;
   IF s.estado = 'concluida_sin_atender' AND s.estado_antes_cierre = 'validada_en_linea' THEN
     UPDATE apd.cita SET anulada = true
@@ -1933,7 +1933,7 @@ BEGIN
   IF OLD.estado NOT IN ('borrador', 'con_observaciones')
      AND (NEW.tipo_acreditacion, NEW.modalidad, NEW.acreditacion_anterior_id) IS DISTINCT FROM
          (OLD.tipo_acreditacion, OLD.modalidad, OLD.acreditacion_anterior_id) THEN
-    PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud sólo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
+    PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud solo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
   END IF;
   -- La adscripción y los estudios de una solicitud enviada (bloque 3 de «Corregir un dato», 22/12/2026; P216): la persona
   -- ya no los cambia; si se equivocó o cambió de trabajo, lo pide en su cita o por soporte y el personal los corrige
@@ -1982,7 +1982,7 @@ BEGIN
         END IF;
       END IF;
     ELSE
-      PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud sólo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
+      PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud solo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
     END IF;
   END IF;
   -- La factura, igual, salvo un caso (Liber, 20/12/2026): quien pidió en línea factura a público en general y en su cita
@@ -1995,24 +1995,24 @@ BEGIN
     IF OLD.factura_con_datos IS NOT DISTINCT FROM false AND NEW.factura_con_datos THEN
       PERFORM apd.error('factura_fuera_de_cita', 'La factura a su nombre la registra el personal en la cita de cotejo documental, antes de cargar la factura');
     END IF;
-    PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud sólo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
+    PERFORM apd.error('solicitud_cerrada', 'Los datos de la solicitud solo se pueden cambiar mientras es borrador o cuando tiene observaciones por corregir');
   END IF;
   -- Al corregir, sólo lo observado (Liber, 14/12/2026): con observaciones no cambian la adscripción ni, salvo que se
   -- observara su documento, los estudios (comprobante de estudios, R53) ni la factura (constancia de situación fiscal)
   IF OLD.estado = 'con_observaciones' THEN
     IF (NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id) THEN
-      PERFORM apd.error('correccion_solo_observado', 'Al corregir sólo cambia lo que la Secretaría observó: la adscripción de la solicitud no cambia');
+      PERFORM apd.error('correccion_solo_observado', 'Al corregir solo cambia lo que la Secretaría observó: la adscripción de la solicitud no cambia');
     END IF;
     IF (NEW.nivel_estudios, NEW.carrera, NEW.carrera_tecnica, NEW.estatus_estudios, NEW.anios_experiencia)
        IS DISTINCT FROM (OLD.nivel_estudios, OLD.carrera, OLD.carrera_tecnica, OLD.estatus_estudios, OLD.anios_experiencia)
        AND NOT EXISTS (SELECT 1 FROM apd.documento d WHERE d.solicitud_id = OLD.id AND d.vigente
                          AND d.requisito = 'comprobante_estudios' AND d.estado = 'con_observacion') THEN
-      PERFORM apd.error('correccion_solo_observado', 'Al corregir sólo cambia lo que la Secretaría observó: los estudios cambian sólo si se observó tu comprobante de estudios');
+      PERFORM apd.error('correccion_solo_observado', 'Al corregir solo cambia lo que la Secretaría observó: los estudios cambian solo si se observó tu comprobante de estudios');
     END IF;
     IF NEW.factura_con_datos IS DISTINCT FROM OLD.factura_con_datos
        AND NOT EXISTS (SELECT 1 FROM apd.documento d WHERE d.solicitud_id = OLD.id AND d.vigente
                          AND d.requisito = 'constancia_situacion_fiscal' AND d.estado = 'con_observacion') THEN
-      PERFORM apd.error('correccion_solo_observado', 'Al corregir sólo cambia lo que la Secretaría observó: la factura cambia sólo si se observó tu constancia de situación fiscal');
+      PERFORM apd.error('correccion_solo_observado', 'Al corregir solo cambia lo que la Secretaría observó: la factura cambia solo si se observó tu constancia de situación fiscal');
     END IF;
   END IF;
   IF (NEW.adscripcion, NEW.organizacion_id) IS DISTINCT FROM (OLD.adscripcion, OLD.organizacion_id) THEN
@@ -2120,7 +2120,7 @@ BEGIN
   -- aprobada ↔ no acreditada, antes de emitir la acreditación. Nadie más lo cambia así.
   IF OLD.estado IN ('aprobada', 'no_acreditada') AND NEW.estado IN ('aprobada', 'no_acreditada') THEN
     IF pg_trigger_depth() < 2 THEN
-      PERFORM apd.error('transicion_invalida', 'El resultado del examen cambia sólo cuando el examen en línea recalcula la calificación');
+      PERFORM apd.error('transicion_invalida', 'El resultado del examen cambia solo cuando el examen en línea recalcula la calificación');
     END IF;
     SELECT e.calificacion INTO cal FROM apd.examen e JOIN apd.inscripcion i ON i.id = e.inscripcion_id
      WHERE i.solicitud_id = NEW.id AND i.activa;
@@ -2277,7 +2277,7 @@ BEGIN
       IF NEW.pago_monto IS NULL THEN NEW.pago_monto := curso.pago_monto; END IF;
     WHEN 'lista_para_curso' THEN
       IF OLD.estado = 'inscrita' AND ins.id IS NOT NULL THEN
-        PERFORM apd.error('sigue_inscrita', 'La solicitud vuelve a la espera de grupo sólo si se da de baja del grupo');
+        PERFORM apd.error('sigue_inscrita', 'La solicitud vuelve a la espera de grupo solo si se da de baja del grupo');
       END IF;
       -- Los documentos que se cargan en la cita (la factura ya no: la carga facturación después, decisión D5)
       IF OLD.estado = 'validada_en_linea' AND EXISTS (
@@ -2313,7 +2313,7 @@ BEGIN
       IF NEW.lista_para_curso_en IS NULL THEN NEW.lista_para_curso_en := apd.ahora(); END IF;
     WHEN 'inscrita' THEN
       IF ins.id IS NULL THEN
-        PERFORM apd.error('sin_inscripcion', 'La solicitud queda con grupo asignado sólo al agregarla a un grupo');
+        PERFORM apd.error('sin_inscripcion', 'La solicitud queda con grupo asignado solo al agregarla a un grupo');
       END IF;
     WHEN 'aprobada', 'no_acreditada' THEN
       SELECT e.calificacion INTO cal FROM apd.examen e WHERE e.inscripcion_id = ins.id;
@@ -2330,7 +2330,7 @@ BEGIN
       END IF;
     WHEN 'acreditada' THEN
       IF NOT EXISTS (SELECT 1 FROM apd.acreditacion a WHERE a.solicitud_id = NEW.id) THEN
-        PERFORM apd.error('sin_acreditacion', 'La solicitud queda como acreditada sólo al emitir la acreditación');
+        PERFORM apd.error('sin_acreditacion', 'La solicitud queda como acreditada solo al emitir la acreditación');
       END IF;
     WHEN 'rechazada' THEN
       -- Sólo con una revisión de rechazo, y sólo por perfil de dictaminador que no cumple (decisión 2026-10-16, Liber):
@@ -2341,7 +2341,7 @@ BEGIN
       IF NEW.tipo_acreditacion <> 'dictaminador'
          OR apd.perfil_academico(NEW.nivel_estudios, NEW.estatus_estudios,
               (apd.carrera_de(NEW.carrera)).grupo) IS DISTINCT FROM 'no_cumple' THEN
-        PERFORM apd.error('rechazo_sin_causa', 'Sólo se rechaza una solicitud de dictaminador cuyo perfil no cumple');
+        PERFORM apd.error('rechazo_sin_causa', 'Solo se rechaza una solicitud de dictaminador cuyo perfil no cumple');
       END IF;
     WHEN 'cancelada' THEN
       -- Quién cancela y hasta cuándo (auditoría C8, decisión D1 de Liber del 20/12/2026; bloque C8-A): la persona, en línea,
@@ -2499,7 +2499,7 @@ DECLARE s apd.solicitud;
 BEGIN
   SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id;
   IF s.estado <> 'validada_en_linea' OR s.cita_en IS DISTINCT FROM NEW.programada_en THEN
-    PERFORM apd.error('cita_fuera_de_turno', 'Una cita de cotejo documental sólo se crea al asignarla a una solicitud con sus documentos validados');
+    PERFORM apd.error('cita_fuera_de_turno', 'Una cita de cotejo documental solo se crea al asignarla a una solicitud con sus documentos validados');
   END IF;
   NEW.resultado := 'pendiente';
   NEW.observacion := '';
@@ -2523,7 +2523,7 @@ BEGIN
   IF NEW.anulada IS DISTINCT FROM OLD.anulada THEN
     IF pg_trigger_depth() < 2 OR NOT NEW.anulada OR OLD.resultado <> 'no_se_presento'
        OR (NEW.resultado, NEW.observacion) IS DISTINCT FROM (OLD.resultado, OLD.observacion) THEN
-      PERFORM apd.error('inasistencia_anulada', 'Una inasistencia sólo deja de contar al reabrir la solicitud');
+      PERFORM apd.error('inasistencia_anulada', 'Una inasistencia solo deja de contar al reabrir la solicitud');
     END IF;
     RETURN NEW;
   END IF;
@@ -2534,7 +2534,7 @@ BEGIN
       PERFORM apd.error('cita_cerrada', 'Esta cita ya se cerró');
     END IF;
     IF (SELECT estado FROM apd.solicitud WHERE id = NEW.solicitud_id) <> 'cancelada' THEN
-      PERFORM apd.error('cita_sin_cancelacion', 'Una cita queda como cancelada sólo al cancelar su solicitud');
+      PERFORM apd.error('cita_sin_cancelacion', 'Una cita queda como cancelada solo al cancelar su solicitud');
     END IF;
     NEW.pausada_en := OLD.pausada_en;
     NEW.atendida_por := apd.contexto('usuario');
@@ -2544,7 +2544,7 @@ BEGIN
   -- «Reprogramada» tampoco: la pone la base al cambiar la cita por atender antes de su día (C8-B)
   IF NEW.resultado = 'reprogramada' AND OLD.resultado IS DISTINCT FROM 'reprogramada' THEN
     IF OLD.resultado <> 'pendiente' OR (SELECT cita_en FROM apd.solicitud WHERE id = NEW.solicitud_id) IS NOT DISTINCT FROM OLD.programada_en THEN
-      PERFORM apd.error('cita_sin_reprogramar', 'Una cita queda como reprogramada sólo al cambiar la cita de la solicitud antes de su día');
+      PERFORM apd.error('cita_sin_reprogramar', 'Una cita queda como reprogramada solo al cambiar la cita de la solicitud antes de su día');
     END IF;
     NEW.pausada_en := NULL;
     NEW.atendida_por := apd.contexto('usuario');
@@ -2586,7 +2586,7 @@ BEGIN
   IF OLD.resultado = 'en_pausa' AND NEW.resultado <> 'con_observaciones' THEN
     dia_pausa := (OLD.pausada_en AT TIME ZONE 'America/Mexico_City')::date;
     IF (apd.ahora() AT TIME ZONE 'America/Mexico_City')::date <> dia_pausa THEN
-      PERFORM apd.error('pausa_vencida', 'La pausa sólo dura el día de la cita: regrese la solicitud con observaciones');
+      PERFORM apd.error('pausa_vencida', 'La pausa solo dura el día de la cita: regrese la solicitud con observaciones');
     END IF;
   END IF;
   NEW.pausada_en := OLD.pausada_en;
@@ -2677,7 +2677,7 @@ DECLARE s apd.solicitud;
 BEGIN
   SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id FOR UPDATE;
   IF s.estado <> 'enviada' THEN
-    PERFORM apd.fuera_de_turno(s, 'Sólo se revisa una solicitud enviada');
+    PERFORM apd.fuera_de_turno(s, 'Solo se revisa una solicitud enviada');
   END IF;
   IF NEW.resultado = 'con_observaciones' AND trim(NEW.observacion_general) = ''
      AND NOT EXISTS (SELECT 1 FROM apd.documento d WHERE d.solicitud_id = NEW.solicitud_id AND d.vigente AND d.estado = 'con_observacion') THEN
@@ -2753,12 +2753,12 @@ BEGIN
               AND EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = s.id AND c.resultado = 'en_pausa')
               AND EXISTS (SELECT 1 FROM apd.documento d WHERE d.solicitud_id = s.id AND d.requisito = NEW.requisito
                             AND d.vigente AND d.estado = 'con_observacion')) THEN
-    PERFORM apd.error('carga_fuera_de_turno', 'Sólo se cargan documentos en borrador, para atender observaciones o el que no coincidió en tu cita');
+    PERFORM apd.error('carga_fuera_de_turno', 'Solo se cargan documentos en borrador, para atender observaciones o el que no coincidió en tu cita');
   END IF;
   -- Al corregir, lo aceptado no se vuelve a cargar (Liber, 14/12/2026)
   IF s.estado = 'con_observaciones' AND EXISTS (SELECT 1 FROM apd.documento d WHERE d.solicitud_id = s.id
        AND d.requisito = NEW.requisito AND d.vigente AND d.estado = 'aceptado') THEN
-    PERFORM apd.error('correccion_solo_observado', 'Al corregir sólo cambia lo que la Secretaría observó: este documento ya está aceptado');
+    PERFORM apd.error('correccion_solo_observado', 'Al corregir solo cambia lo que la Secretaría observó: este documento ya está aceptado');
   END IF;
   IF momento = 'cotejo' AND s.estado <> 'validada_en_linea' THEN
     PERFORM apd.error('carga_fuera_de_turno', 'Este documento se carga en la cita presencial');
@@ -2828,7 +2828,7 @@ BEGIN
   END IF;
   IF (NEW.estado, NEW.observacion, NEW.revisado_por) IS DISTINCT FROM (OLD.estado, OLD.observacion, OLD.revisado_por) THEN
     IF NOT OLD.vigente THEN
-      PERFORM apd.error('documento_sustituido', 'Sólo se revisa la carga vigente');
+      PERFORM apd.error('documento_sustituido', 'Solo se revisa la carga vigente');
     END IF;
     -- La solicitud se bloquea mientras se decide el documento (decisión 4, 2026-10-19): una revisión simultánea espera
     SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id FOR UPDATE;
@@ -2836,7 +2836,7 @@ BEGIN
     IF s.estado <> 'enviada'
        AND NOT (s.estado = 'validada_en_linea'
                 AND EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = NEW.solicitud_id AND c.resultado IN ('pendiente', 'en_pausa'))) THEN
-      PERFORM apd.fuera_de_turno(s, 'Sólo se revisan documentos de una solicitud enviada o en su cita de cotejo documental');
+      PERFORM apd.fuera_de_turno(s, 'Solo se revisan documentos de una solicitud enviada o en su cita de cotejo documental');
     END IF;
     IF coalesce(NEW.revisado_por, '') = '' THEN
       PERFORM apd.error('revision_sin_responsable', 'La revisión de un documento registra quién la hizo');
@@ -3028,7 +3028,7 @@ BEGIN
   -- arma el grupo (ajustes del equipo, 25/10/2026)
   IF NEW.integracion = 'especifico'
      AND NOT apd.es_gobierno((SELECT o.tipo FROM apd.organizacion o WHERE o.id = NEW.organizacion_id)) THEN
-    PERFORM apd.error('grupo_propio_sin_gobierno', 'Sólo las instituciones de gobierno (dependencias de la Ciudad, Alcaldías y dependencias federales) tienen grupo propio: empresas, consultorías, particulares, instituciones educativas e independientes van a grupos combinados');
+    PERFORM apd.error('grupo_propio_sin_gobierno', 'Solo las instituciones de gobierno (dependencias de la Ciudad, Alcaldías y dependencias federales) tienen grupo propio: empresas, consultorías, particulares, instituciones educativas e independientes van a grupos combinados');
   END IF;
   -- Primero se completan los grupos abiertos (decisión de Liber del 17/12/2026): no se abre otro grupo combinado de un
   -- curso mientras uno combinado del mismo curso reciba personas y tenga lugares. El grupo propio de una institución de
@@ -3040,7 +3040,7 @@ BEGIN
                WHERE g.tipo_acreditacion = NEW.tipo_acreditacion AND g.modalidad = NEW.modalidad AND g.integracion = 'combinado'
                  AND (g.estado = 'en_integracion' OR (g.estado = 'confirmado' AND apd.hoy() < g.fecha_inicio))
                  AND (SELECT count(*) FROM apd.inscripcion i WHERE i.grupo_id = g.id AND i.activa) < g.cupo_maximo) THEN
-      PERFORM apd.error('combinado_con_lugares', (SELECT format('El grupo combinado %s de este curso todavía tiene lugares: agregue ahí a las personas. Mientras tenga lugares, sólo se abre un grupo propio de una institución de gobierno', g.folio)
+      PERFORM apd.error('combinado_con_lugares', (SELECT format('El grupo combinado %s de este curso todavía tiene lugares: agregue ahí a las personas. Mientras tenga lugares, solo se abre un grupo propio de una institución de gobierno', g.folio)
         FROM apd.grupo g
         WHERE g.tipo_acreditacion = NEW.tipo_acreditacion AND g.modalidad = NEW.modalidad AND g.integracion = 'combinado'
           AND (g.estado = 'en_integracion' OR (g.estado = 'confirmado' AND apd.hoy() < g.fecha_inicio))
@@ -3098,7 +3098,7 @@ BEGIN
       PERFORM apd.error('ajuste_sin_permiso', 'El cupo de un grupo lo ajusta el área de Instructores y Capacitación o la administración');
     END IF;
     IF OLD.estado <> 'en_integracion' THEN
-      PERFORM apd.error('cupo_fuera_de_integracion', 'El cupo sólo se ajusta mientras el grupo está en integración');
+      PERFORM apd.error('cupo_fuera_de_integracion', 'El cupo solo se ajusta mientras el grupo está en integración');
     END IF;
     IF trim(apd.contexto('motivo')) = '' THEN
       PERFORM apd.error('ajuste_sin_motivo', 'Indique el motivo del ajuste');
@@ -3349,7 +3349,7 @@ BEGIN
     PERFORM apd.error('grupo_por_iniciar', 'A un grupo confirmado se agregan personas hasta el día anterior al inicio del curso');
   END IF;
   IF s.estado <> 'lista_para_curso' THEN
-    PERFORM apd.error('solicitud_no_lista', format('La solicitud %s no se puede agregar: sólo se agregan solicitudes con el cotejo documental terminado y sin grupo', s.folio));
+    PERFORM apd.error('solicitud_no_lista', format('La solicitud %s no se puede agregar: solo se agregan solicitudes con el cotejo documental terminado y sin grupo', s.folio));
   END IF;
   -- El grupo se asigna con la factura ya cargada (decisión D5 de Liber, 13/12/2026)
   IF s.factura_id IS NULL THEN
@@ -3383,7 +3383,7 @@ BEGIN
   PERFORM 1 FROM apd.grupo WHERE id = NEW.grupo_id FOR UPDATE;
   IF (NEW.solicitud_id, NEW.grupo_id, NEW.inscrita_en) IS DISTINCT FROM (OLD.solicitud_id, OLD.grupo_id, OLD.inscrita_en)
      OR (NEW.activa AND NOT OLD.activa) OR (NOT OLD.activa AND NEW.motivo_baja IS DISTINCT FROM OLD.motivo_baja) THEN
-    PERFORM apd.error('inscripcion_inmutable', 'La inscripción a un grupo sólo se modifica para dar de baja a la persona');
+    PERFORM apd.error('inscripcion_inmutable', 'La inscripción a un grupo solo se modifica para dar de baja a la persona');
   END IF;
   IF OLD.activa AND NOT NEW.activa THEN
     IF coalesce(trim(NEW.motivo_baja), '') = '' THEN
@@ -3488,7 +3488,7 @@ BEGIN
     PERFORM apd.error('grupo_no_en_curso', 'El pase de lista se deshace mientras el curso está en marcha');
   END IF;
   IF OLD.dia <> g.dias_duracion THEN
-    PERFORM apd.error('solo_pase_de_lista', 'Sólo se deshace el pase de lista del día del examen; la asistencia de otro día se corrige');
+    PERFORM apd.error('solo_pase_de_lista', 'Solo se deshace el pase de lista del día del examen; la asistencia de otro día se corrige');
   END IF;
   IF EXISTS (SELECT 1 FROM apd.examen WHERE inscripcion_id = OLD.inscripcion_id) THEN
     PERFORM apd.error('asistencia_cerrada', 'Con el examen capturado, la asistencia ya no cambia');
@@ -3572,7 +3572,7 @@ DECLARE s apd.solicitud;
 BEGIN
   IF (NEW.inscripcion_id, NEW.presentado_en, NEW.capturado_por, NEW.origen, NEW.capturado_en)
      IS DISTINCT FROM (OLD.inscripcion_id, OLD.presentado_en, OLD.capturado_por, OLD.origen, OLD.capturado_en) THEN
-    PERFORM apd.error('campo_inmutable', 'Del examen sólo se corrige la calificación');
+    PERFORM apd.error('campo_inmutable', 'Del examen solo se corrige la calificación');
   END IF;
   IF NEW.calificacion = OLD.calificacion THEN RETURN NEW; END IF;
   SELECT so.* INTO s FROM apd.solicitud so JOIN apd.inscripcion i ON i.solicitud_id = so.id WHERE i.id = NEW.inscripcion_id FOR UPDATE OF so;
@@ -3676,7 +3676,7 @@ BEGIN
      IS DISTINCT FROM
      (OLD.titulo, OLD.descripcion, OLD.edicion, OLD.tipo_acreditacion, OLD.temas, OLD.orden, OLD.publicado) THEN
     IF NOT OLD.vigente THEN
-      PERFORM apd.error('documento_sustituido', 'Sólo se cambia la carga vigente');
+      PERFORM apd.error('documento_sustituido', 'Solo se cambia la carga vigente');
     END IF;
     IF apd.contexto('usuario_tipo') <> 'personal' THEN
       PERFORM apd.error('carga_de_personal', 'El material de estudio lo cambia el personal de la Secretaría');

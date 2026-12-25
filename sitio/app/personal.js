@@ -704,7 +704,7 @@
       general: 'Arme los grupos de cada curso con las personas que esperan e inscríbalas.',
       capacitacion: 'Asigne la persona instructora, confirme los grupos y ajuste, con motivo, su cupo y la hora del examen.',
       administracion: 'Arme los grupos, asigne la persona instructora, confírmelos y ajuste, con motivo, su cupo y la hora del examen.',
-      directivo: 'Consulte los grupos de cada curso, sólo de lectura.'
+      directivo: 'Consulte los grupos de cada curso, solo de lectura.'
     },
     terminados: 'Consulte los grupos que ya concluyeron o se cancelaron, con sus personas y su resultado.',
     material: 'Suba, reemplace, publique u oculte los documentos del material de estudio que se ven en la página pública.',
@@ -720,7 +720,7 @@
     configuracion: {
       general: 'Cambie, con motivo, los horarios, lugares, plazos, cupos, examen y días inhábiles que usa el sistema.',
       capacitacion: 'Cambie, con motivo, los horarios y lugares del curso y del examen.',
-      directivo: 'Consulte la configuración del sistema, sólo de lectura.'
+      directivo: 'Consulte la configuración del sistema, solo de lectura.'
     },
     catalogos: 'Corrija, junte u oculte las empresas y las carreras que escriben las personas al solicitar.'
   };
@@ -1137,12 +1137,15 @@
       if (!pasos.length) { lugar.replaceChildren(); return; }
       const paso = (texto, i) => {
         const hecho = i < actual && i !== ahora;
+        // La palabra del estado, como en la barra del estándar (1.9.7): no lo dice sólo el color
+        const M = FormKit.config.mensajes;
+        const estado = i === ahora ? M.pasoActual : hecho ? M.pasoHecho : M.pasoPendiente;
         const partes = [el('span', { class: 'pasos-bolita' }, [el('span', { class: 'pasos-num', texto: String(i + 1) }), APD.icono('palomita', 'icono icono-sm pasos-icono pasos-hecho')]),
-          el('span', { class: 'pasos-etq' }, [document.createTextNode(texto), hecho ? el('span', { class: 'solo-lector', texto: ' (hecho)' }) : ''].filter(Boolean))];
+          el('span', { class: 'pasos-etq' }, [document.createTextNode(`${texto} `), el('span', { class: 'pasos-estado', texto: estado })])];
         const attrs = { class: 'pasos-btn', 'data-hecho': hecho ? '' : null, 'aria-current': i === ahora ? 'step' : null };
         // Sólo es un botón el paso al que de verdad se puede ir
         if (!alIr[i] || i === ahora) return el('li', { class: 'pasos-item' }, [el('div', attrs, partes)]);
-        const b = el('button', { type: 'button', ...attrs, 'aria-label': `Ir al paso ${i + 1} de ${pasos.length}: ${texto}` }, partes);
+        const b = el('button', { type: 'button', ...attrs, 'aria-label': `Ir al paso ${i + 1} de ${pasos.length}: ${texto}, ${estado}` }, partes);
         b.addEventListener('click', () => { pinta(i); alIr[i](); });
         return el('li', { class: 'pasos-item' }, [b]);
       };
