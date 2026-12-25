@@ -12,9 +12,9 @@ Prioridad:
 
 | # | Momento | Contenido | Prioridad |
 |---|---|---|---|
-| C1 | Restablecer la contraseña | Enlace de un solo uso con vigencia corta; no hay contraseña temporal del personal (P13, resuelto con P23) | Indispensable |
-| C2 | Cuenta creada | Bienvenida y enlace para confirmar que el correo es suyo | Recomendable |
-| C3 | Cambio de correo o de contraseña | Aviso al correo anterior, con qué hacer si no fue la persona; confirmación en el nuevo (P55) | Recomendable |
+| C1 | Restablecer la contraseña | Código de 6 números, vigente 15 minutos (Liber, 24/12/2026); no hay contraseña temporal del personal (P13, resuelto con P23) | Indispensable |
+| C2 | Cuenta creada | Código de invitación del SIA, de 6 números y vigente 72 horas, para crear su contraseña; con eso queda confirmado que el correo es suyo (P252) | Indispensable |
+| C3 | Cambio de correo o de contraseña | Aviso al correo anterior, con qué hacer si no fue la persona; cómo se confirma el nuevo está sin decidir (P55) | Recomendable |
 | C4 | Cuenta bloqueada por intentos fallidos | Hasta cuándo y cómo restablecer la contraseña | Recomendable |
 
 ## 2. Solicitud y revisión en línea
@@ -78,6 +78,8 @@ correo; el aviso S7 por correo se queda.
 - Remitente institucional único y una plantilla con la identidad gráfica de la Secretaría.
 - Sin datos sensibles en el cuerpo: folio, situación del trámite y fechas sí; CURP completa, documentos o fotografías, no. El detalle se
   consulta entrando a «Mis trámites».
+- Reglas del SIA (24/12/2026): cada aviso es un texto corto con enlace, sin datos personales en el cuerpo y sin adjuntos. Los
+  avisos que no son de cuentas los autoriza antes el SIA. Falta revisar cada aviso de esta lista contra ellas (P23).
 - Cada correo enlaza a «Mis trámites»; nunca pide contraseñas ni datos.
 - Cada envío queda registrado en el sistema: a quién, cuándo, qué aviso y si rebotó.
 - Si un correo rebota, se marca en la cuenta para que el personal lo vea y pida uno nuevo.
