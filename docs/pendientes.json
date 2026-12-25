@@ -132,7 +132,7 @@
       "bloquea": "lanzamiento",
       "desde": "2026-10-14",
       "titulo": "Servicio de correo institucional para cuentas, contraseñas y avisos",
-      "recomendacion": "Es la pregunta de más peso para el SIA. Decisión de Liber (2026-10-17): el sistema no se lanza hasta tener servicio de correo transaccional; no se construyen sustitutos (comprobante imprimible o archivo de calendario). Catálogo de avisos: docs/AVISOS-POR-CORREO.md — indispensables (cita asignada, resultado de la cita, observaciones, grupo, apertura de la renovación…) y recomendables. En la versión de prueba los avisos se ven en «Mis trámites»."
+      "recomendacion": "Es la pregunta de más peso para el SIA. Decisión de Liber (2026-10-17): el sistema no se lanza hasta tener servicio de correo transaccional; no se construyen sustitutos (comprobante imprimible o archivo de calendario). Catálogo de avisos: docs/AVISOS-POR-CORREO.md — indispensables (cita asignada, resultado de la cita, observaciones, grupo, apertura de la renovación…) y recomendables. En la versión de prueba los avisos se ven en «Mis trámites». Revisión del 24/12/2026: el backend del SIA ya tiene el servicio, común a sus sistemas, con reintentos, registro de envíos y rebotes, y plantillas y nombre de remitente por sistema. Reglas del SIA del 24/12/2026: los avisos que no son de cuentas (casi todo el catálogo) los autoriza antes el SIA, y cada uno es un texto corto con enlace, sin datos personales en el cuerpo ni adjuntos; hay que revisar el catálogo contra ellas. Falta acordar con el SIA: esa autorización, el permiso para apd, el límite de envío, cuándo se abre a todas las direcciones y cómo recupera su contraseña el personal."
     },
     {
       "id": "P24",
@@ -182,14 +182,6 @@
       "desde": "2026-10-14",
       "titulo": "Conexión del examen en línea: cuenta propia o API del módulo",
       "recomendacion": "Por la API del módulo, para que la calificación pase por las mismas reglas y la misma bitácora que la captura del instructor."
-    },
-    {
-      "id": "P30",
-      "grupo": "sia",
-      "bloquea": "etapa 3",
-      "desde": "2026-10-14",
-      "titulo": "Formato exacto de la contraseña derivada que usa el esquema acceso",
-      "recomendacion": "Pedirlo al SIA para usar el mismo; hoy los ficticios usan scrypt con los parámetros documentados."
     },
     {
       "id": "P31",
@@ -265,7 +257,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-10-15",
       "titulo": "Cambio de correo en «Mi perfil» sin comprobar que el correo nuevo es de la persona",
-      "recomendacion": "Enviar un enlace de confirmación al correo nuevo y un aviso al anterior (aviso C3; requiere el servicio de correo, P23). Ya construido: el correo nuevo no puede ser el de otra cuenta activa. Decisión de Liber (21/12/2026, tablero): acepta la recomendación; se construye al pasar al SIA, con su servicio de correo.",
+      "recomendacion": "Sin decidir: Liber lo dejó para después (24/12/2026). El SIA no tiene cambio de correo (en Plantaciones el correo de una cuenta no cambia). Dos caminos: (1) recomendado, que lo cambie el personal como dato corregido, con la persona presente y su identificación oficial, y ya no la persona en «Mi perfil»; resuelve también P242 y no pide nada nuevo al SIA; (2) que lo cambie la persona con un código al correo nuevo, para lo que el SIA tendría que agregar un tipo de código que no sirva para poner contraseña. En los dos casos sale un aviso al correo anterior (C3). Ya construido: el correo nuevo no puede ser el de otra cuenta activa. El 21/12/2026 Liber había aceptado confirmarlo desde el correo nuevo.",
       "lineamientos": "Anteproyecto 0.5: Cap. XI. Incorporado."
     },
     {
@@ -846,11 +838,17 @@
       "grupo": "sia",
       "bloquea": "etapa 3",
       "desde": "2026-12-24",
-      "titulo": "Crear la cuenta confirmando el correo con un enlace",
-      "recomendacion": "Al terminar «Crea tu cuenta», la pantalla dice siempre lo mismo: «Te enviamos un correo para confirmar tu cuenta». La cuenta se activa con el enlace y, si el correo ya es de otra cuenta, el aviso le llega a su dueño. Es el mismo servicio que pide P55 para cambiar el correo; se construye al pasar al SIA. Cambia la pantalla y agrega un correo: requiere maqueta."
+      "titulo": "Crear la cuenta confirmando el correo con un código",
+      "recomendacion": "Al terminar «Crea tu cuenta», la pantalla dice siempre lo mismo: «Te enviamos un correo para confirmar tu cuenta». Se sigue lo que el SIA ya usa (Liber, 24/12/2026): es su código de invitación, de 6 números y vigente 72 horas; la persona lo escribe y ahí crea su contraseña, así que la contraseña sale de «Crea tu cuenta» y pasa después del código. Por confirmar con el SIA: que la invitación pueda pedirla la propia persona al registrarse (en Plantaciones la manda la administración); si se puede, no hace falta un tipo de código nuevo. Si el correo ya es de otra cuenta, el aviso le llega a su dueño. Se construye al pasar al SIA. Cambia la pantalla y agrega un correo: requiere maqueta."
     }
   ],
   "resueltos": [
+    {
+      "id": "P30",
+      "titulo": "Formato exacto de la contraseña derivada que usa el esquema acceso (P30)",
+      "como": "Leído el 24/12/2026 en el backend del SIA: scrypt con N = 2^14, r = 8, p = 1, la sal y la derivada en base64url y los parámetros junto al resultado. Los datos ficticios ya usan ese formato; las cuentas reales llevan sal de 16 bytes y derivada de 64.",
+      "fecha": "2026-12-24"
+    },
     {
       "titulo": "Factura y RFC",
       "como": "La persona sólo carga su constancia fiscal; el personal captura RFC, razón social y folio fiscal al cargar la factura",
@@ -1159,7 +1157,7 @@
     {
       "id": "P13",
       "titulo": "Quién restablece las contraseñas de solicitantes y por qué medio (P13)",
-      "como": "Con la decisión de lanzar sólo con servicio de correo (P23, 2026-10-17), la contraseña se restablece con un enlace de un solo uso enviado por correo (aviso C1); no hay contraseña temporal del personal.",
+      "como": "Con la decisión de lanzar sólo con servicio de correo (P23, 2026-10-17), la contraseña se restablece por correo (aviso C1); no hay contraseña temporal del personal. Desde el 24/12/2026 es con un código de 6 números, vigente 15 minutos, y no con un enlace (Liber).",
       "fecha": "2026-10-17"
     },
     {
