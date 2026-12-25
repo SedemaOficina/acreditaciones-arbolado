@@ -154,6 +154,7 @@
   function pintaAviso(campo, r) {
     let lugar = campo.querySelector(':scope > [data-lectura]');
     if (!lugar) { lugar = global.document.createElement('div'); lugar.dataset.lectura = ''; lugar.className = 'lectura-doc'; campo.querySelector('[data-archivos]').after(lugar); }
+    avisaArriba(campo, null); // el de un archivo que se quitó o se cambió ya no lleva a nada
     if (!r) { lugar.hidden = true; lugar.replaceChildren(); return; }
     lugar.hidden = false;
     // La lectura tarda: si la persona ya está en otra parte, el aviso se pone junto a su archivo sin mover la página
@@ -161,14 +162,15 @@
     const doc = global.document;
     const aqui = doc.activeElement === doc.body || campo.contains(doc.activeElement);
     const c = campo.getBoundingClientRect();
-    const seVe = c.height > 0 && c.bottom > 0 && c.top < global.innerHeight;
-    const pinta = (op) => (aqui && seVe ? global.FormKit.aviso(lugar, op) : global.APD.avisoQuieto(lugar, op));
-    avisaArriba(campo, null);
+    const lleva = aqui && c.height > 0 && c.bottom > 0 && c.top < global.innerHeight; // FormKit.aviso lleva la página hasta él
+    const pinta = (op) => (lleva ? global.FormKit.aviso(lugar, op) : global.APD.avisoQuieto(lugar, op));
     if (!r.leido) {
       pinta({ tono: 'neutro', texto: 'No pudimos leer el texto de este archivo (parece escaneado o una foto). No pasa nada: lo revisa la Secretaría. Si tienes el PDF que descargaste del sitio oficial, mejor carga ese.' });
     } else if (r.alertas.length) {
       const a = pinta({ tono: 'advertencia', titulo: 'Revisa este documento antes de enviar', texto: r.alertas.map((a) => a.persona).concat('Si es el documento correcto, puedes enviarlo así: la Secretaría lo revisa.') });
-      if (!seVe) avisaArriba(campo, a);
+      // Se mide el aviso ya pintado, no su campo: sale debajo del archivo y puede quedar fuera de la ventana
+      const m = a.getBoundingClientRect();
+      if (!lleva && !(m.height > 0 && m.top >= 0 && m.bottom <= global.innerHeight)) avisaArriba(campo, a);
     } else {
       pinta({ tono: 'ok', texto: 'Leímos tu constancia: tu RFC, tu nombre y la fecha están en orden.' });
     }

@@ -4769,6 +4769,30 @@ async function avisosPropios(navegador, ancho, alto) {
     await captura(pg, `aviso-lectura-llega-${ancho}`);
     await pg.click('[data-lectura-llega] .btn-enlace');
     comprueba(await enAviso(pg, '[data-lectura] .aviso') && await pg.locator('[data-lectura-llega]').count() === 0 && !errores.length, t(`«Ver aviso» abre el paso del documento y lleva a él${errores.length ? ': ' + errores[0] : ''}`));
+    // En el mismo paso, con el foco en otro control y el campo asomado abajo: su aviso queda fuera de la ventana
+    const junto = await pg.evaluate(async () => {
+      const espera = () => new Promise((ok) => setTimeout(ok, 200));
+      const tramite = document.getElementById('tramite').value;
+      const campo = document.querySelector(`[data-campo="doc_${tramite}_constancia_situacion_fiscal"]`);
+      const arriba = () => document.querySelector('[data-lectura-llega]');
+      const lee = () => APD_LECTOR.pintaAviso(campo, { leido: true, alertas: [{ persona: 'Aviso ficticio.' }] });
+      const foco = document.querySelector('input[name="factura_datos"]:checked');
+      APD_LECTOR.pintaAviso(campo, null);
+      foco.focus({ preventScroll: true });
+      window.scrollBy({ top: campo.getBoundingClientRect().top - (innerHeight - 70), behavior: 'instant' });
+      lee(); await espera();
+      const abajo = campo.querySelector('[data-lectura] .aviso').getBoundingClientRect().bottom > innerHeight;
+      const fijo = arriba() && arriba().getBoundingClientRect();
+      const dice = abajo && Boolean(fijo) && fijo.top >= 0 && fijo.bottom <= innerHeight && document.activeElement === foco && foco.getBoundingClientRect().top >= fijo.bottom;
+      APD_LECTOR.pintaAviso(campo, null); await espera();
+      const quita = !arriba();
+      campo.querySelector('[data-archivos]').scrollIntoView({ block: 'center', behavior: 'instant' }); lee(); await espera();
+      const m = campo.querySelector('[data-lectura] .aviso').getBoundingClientRect();
+      return { dice, quita, sinRepetir: m.bottom <= innerHeight && !arriba() };
+    });
+    comprueba(junto.dice, t('en el mismo paso, si el aviso de la constancia queda abajo de la ventana, también se avisa arriba, sin quitar el cursor ni tapar lo que se contesta'));
+    comprueba(junto.quita, t('al quitar el archivo se quita también el aviso de arriba'));
+    comprueba(junto.sinRepetir, t('si el aviso de la constancia ya se ve completo, no se repite arriba'));
     await c.close();
   }
   // Lo que ya se sabía al abrir la página no la mueve
