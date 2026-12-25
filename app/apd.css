@@ -1089,7 +1089,10 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   }
   .area-trabajo > .visor-area { display: contents; }
   .area-trabajo > .franja-contexto { grid-area: franja; }
-  .area-trabajo > .barra-fija { grid-area: pasos; }
+  /* El estado escrito en cada paso (1.9.7) pide un renglón más: se quita aire para que el botón principal siga en la ventana */
+  .area-trabajo > .barra-fija { grid-area: pasos; margin-bottom: var(--e-3); }
+  .area-trabajo .pasos-btn { gap: var(--e-1); }
+  .area-trabajo .pasos-actual { margin-top: var(--e-1); }
   .area-trabajo > .avisos-escritorio { grid-area: notas; min-width: 0; }
   .area-trabajo > [data-cargando], .area-trabajo > [data-futura], .area-trabajo #formulario { grid-area: form; min-width: 0; }
   .area-trabajo .visor { grid-area: visor; }
