@@ -676,9 +676,9 @@
      «capacitación», su inicio con los grupos que esperan persona instructora o confirmación (ajustes del equipo, 25/10/2026).
      Menú lateral (decisiones de Liber del 14/12/2026, maqueta en maquetas/menu-lateral/): desde 1024 px, columna a la
      izquierda con las secciones agrupadas por categoría, con icono, nombre completo y, donde hay trabajo, un globito con lo
-     pendiente; desde 1600 px abierta y empujando el contenido (se pliega a una barra de iconos y recuerda la elección); entre
-     1024 y 1599 px empieza plegada y se abre encima del contenido, que no se mueve. En Revisar, Cotejo, Factura, Entregar y Reposición (con su columna
-     desde 1280 px) empieza plegado. En teléfono y tableta, un renglón con el nombre y el botón «Menú», que despliega la
+     pendiente. Sigue el estándar de barra lateral 1.6: desde 1280 px empieza abierta y fija; la flechita la pliega a una barra
+     de iconos y se recuerda. Plegada, al pasar el ratón se abre encima del contenido, que no se mueve. De 1024 a 1279 px, y en
+     Revisar, Cotejo, Factura, Entregar y Reposición (con su propia columna), empieza plegada. En teléfono y tableta, un renglón con el nombre y el botón «Menú», que despliega la
      lista en la página, sin cubrir nada. Un perfil con una sola sección (facturación) no lleva columna. */
   // El perfil con que entra cada pantalla del personal cuando no se dice (perfilDePrueba de cada una); las demás, revisión y cotejo
   const PERFIL_DE_PANTALLA = { 'capacitacion.html': 'capacitacion', 'material-personal.html': 'capacitacion', 'configuracion.html': 'administracion', 'catalogos.html': 'administracion',
@@ -728,6 +728,8 @@
   // Pantallas de trabajo sobre un trámite: el menú empieza plegado (decisión de Liber del 14/12/2026; más abajo, las que
   // llevan su propia columna lateral)
   const PANTALLAS_DE_TRABAJO = ['revisar.html', 'cotejo.html', 'factura.html', 'entregar.html', 'atender-reposicion.html'];
+  // Ancho desde el que el menú empieza abierto (CONFIG.abiertaDesde del estándar de barra lateral 1.6)
+  const ABIERTA_DESDE = 1280;
   const CLAVE_MENU = 'apd.personal.menu';
   // Iconos de trazo (24 × 24, del color del texto), uno por acción; decorativos: el nombre va siempre en texto
   const ICONOS_MENU = {
@@ -907,6 +909,7 @@
     contenedor.addEventListener('focusout', oculta);
     contenedor.addEventListener('click', oculta);
     global.addEventListener('scroll', oculta, { passive: true });
+    return oculta;
   }
 
   /* Las secciones del menú de un perfil, en orden: [{ href, clave, texto }]. Función pura (sólo depende del perfil): la
@@ -1003,45 +1006,81 @@
     const ponAbierto = (si) => { contenedor.dataset.abierto = String(si); abrir.setAttribute('aria-expanded', String(si)); };
     abrir.addEventListener('click', () => ponAbierto(contenedor.dataset.abierto !== 'true'));
     const computadora = global.matchMedia('(min-width: 1024px)');
-    // Desde 1600 px la columna abierta empuja el contenido y se recuerda; entre 1024 y 1599 px empieza plegada y, al
-    // abrirla, se pone encima del contenido sin moverlo (las tablas de las bandejas no caben junto a la columna) y se
-    // vuelve a plegar con Escape, al hacer clic fuera o al cambiar de pantalla
-    const empuja = global.matchMedia('(min-width: 1600px)');
-    const encima = () => computadora.matches && !empuja.matches;
+    /* Abierta y fija, plegada, o plegada y abierta por un momento, encima del contenido (estándar de barra lateral 1.6).
+       Desde ABIERTA_DESDE empieza abierta; en ventanas más angostas y en las pantallas de trabajo, plegada. Lo que se elige
+       con la flechita se recuerda, aparte para cada ancho y tipo de pantalla */
+    const amplia = global.matchMedia(`(min-width: ${ABIERTA_DESDE}px)`);
+    let modo = 'abierto';
+    let ocultaTip = () => {};
+    let conRaton = false; // la abrió el ratón: se pliega cuando el ratón sale
     contenedor.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (!computadora.matches && contenedor.dataset.abierto === 'true') { ponAbierto(false); abrir.focus(); }
-      else if (encima() && contenedor.dataset.plegado === 'false') { ponPlegado(true); plegar.focus(); }
     });
-    document.addEventListener('click', (e) => { if (encima() && contenedor.dataset.plegado === 'false' && !e.composedPath().includes(contenedor)) ponPlegado(true); });
-    // Computadora: «Ocultar menú» lo pliega a la barra de iconos; se recuerda por separado en las pantallas de trabajo
+    // Abierta por el ratón, el foco puede estar en la página: Escape se escucha en todo el documento
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || modo !== 'encima') return;
+      const dentro = contenedor.contains(document.activeElement);
+      callado = true;
+      ponModo('plegado');
+      if (dentro) plegar.focus();
+    });
+    document.addEventListener('click', (e) => { if (modo === 'encima' && !e.composedPath().includes(contenedor)) ponModo('plegado'); });
+    // Las pantallas de trabajo recuerdan su menú por separado
     const pantalla = (global.location.pathname.split('/').pop() || 'index.html');
     // También son de trabajo las que llevan su propia columna lateral: el paso a paso de «Grupos» (panel «Grupo en
     // preparación» y calendario) y la ficha del grupo
     const deTrabajo = PANTALLAS_DE_TRABAJO.includes(pantalla) || pantalla === 'grupo.html'
       || (pantalla === 'grupos.html' && /[?&](nuevo|curso|grupo|tramite|paso)=/.test(global.location.search));
     const tipo = deTrabajo ? 'trabajo' : 'bandeja';
-    const guardado = leeMenu()[tipo];
+    const lugar = () => tipo + (amplia.matches ? '' : '-angosta');
     const plegar = el('button', { type: 'button', class: 'menu-plegar', 'aria-controls': 'menu-secciones' }, [iconoMenu('plegar'), el('span', { class: 'menu-plegar-texto' })]);
-    const ponPlegado = (si) => {
-      contenedor.dataset.plegado = String(si);
-      ponMarco(si ? 'plegado' : encima() ? 'encima' : 'abierto');
-      plegar.setAttribute('aria-expanded', String(!si));
-      plegar.replaceChildren(iconoMenu(si ? 'desplegar' : 'plegar'), el('span', { class: 'menu-plegar-texto', texto: si ? 'Mostrar menú' : 'Ocultar menú' }));
-      plegar.dataset.tip = si ? 'Mostrar menú' : 'Ocultar menú';
-      plegar.setAttribute('aria-label', si ? 'Mostrar menú' : 'Ocultar menú');
+    const ponModo = (nuevo) => {
+      modo = nuevo;
+      if (nuevo !== 'encima') conRaton = false;
+      contenedor.dataset.plegado = String(nuevo === 'plegado');
+      ponMarco(nuevo);
+      const texto = nuevo === 'abierto' ? 'Contraer menú' : nuevo === 'encima' ? 'Dejar abierto el menú' : 'Expandir menú';
+      plegar.setAttribute('aria-expanded', String(nuevo === 'abierto'));
+      plegar.replaceChildren(iconoMenu(nuevo === 'abierto' ? 'plegar' : 'desplegar'), el('span', { class: 'menu-plegar-texto', texto }));
+      plegar.dataset.tip = texto;
+      plegar.setAttribute('aria-label', texto);
     };
-    plegar.addEventListener('click', () => { const si = contenedor.dataset.plegado !== 'true'; ponPlegado(si); if (!encima()) guardaMenu({ [tipo]: si }); plegar.focus(); });
+    plegar.addEventListener('click', () => {
+      global.clearTimeout(tPasar);
+      ponModo(modo === 'abierto' ? 'plegado' : 'abierto');
+      guardaMenu({ [lugar()]: modo === 'plegado' });
+      plegar.focus();
+    });
+    /* Plegada, se abre encima del contenido, sin moverlo, al pasar el ratón: a los 200 ms (cruzarla no la abre), y se pliega
+       300 ms después de salir. Sobre la flechita no se abre: se movería bajo el puntero antes del clic */
+    const raton = global.matchMedia('(hover: hover) and (pointer: fine)');
+    let tPasar = 0;
+    let callado = false; // Escape la plegó con el ratón encima: no se vuelve a abrir hasta que salga
+    const alPasar = () => {
+      global.clearTimeout(tPasar);
+      if (callado || modo !== 'plegado' || !raton.matches || !computadora.matches) return;
+      tPasar = global.setTimeout(() => { if (modo === 'plegado') { ponModo('encima'); conRaton = true; ocultaTip(); } }, 200);
+    };
+    contenedor.addEventListener('mouseenter', alPasar);
+    contenedor.addEventListener('mouseleave', () => {
+      global.clearTimeout(tPasar);
+      callado = false;
+      if (conRaton) tPasar = global.setTimeout(() => { if (modo === 'encima') ponModo('plegado'); }, 300);
+    });
+    plegar.addEventListener('mouseenter', () => { if (modo === 'plegado') global.clearTimeout(tPasar); });
+    plegar.addEventListener('mouseleave', alPasar);
     ponAbierto(false);
-    const inicial = () => (encima() ? true : typeof guardado === 'boolean' ? guardado : tipo === 'trabajo');
-    ponPlegado(inicial());
-    empuja.addEventListener('change', () => ponPlegado(inicial()));
+    const inicial = () => { const p = leeMenu()[lugar()]; return (typeof p === 'boolean' ? p : deTrabajo || !amplia.matches) ? 'plegado' : 'abierto'; };
+    ponModo(inicial());
+    // Sólo al pasar de un ancho a otro: cambiar poco la ventana no mueve nada
+    amplia.addEventListener('change', () => ponModo(inicial()));
     // La cuenta va al final de la columna (pedido de Liber del 15/12/2026); en teléfono, al final del menú desplegado
     contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [abrir]), plegar, nav, el('div', { class: 'menu-pie-cuenta' }, [nombre, acciones]));
-    tooltipsMenu(contenedor);
+    ocultaTip = tooltipsMenu(contenedor);
     // La columna mide lo que queda de la ventana debajo de la cabecera (y toda la ventana al bajar), para que la cuenta se
-    // vea al final sin tener que bajar la página; con menos de 700 px de alto la columna se va con la página (apd.css)
-    const fija = global.matchMedia('(min-width: 1024px) and (min-height: 700px)');
+    // vea al final sin tener que bajar la página; las secciones se desplazan dentro de la columna (apd.css)
+    const fija = computadora;
     const mide = () => {
       const arriba = Math.max(0, (marco || contenedor).getBoundingClientRect().top);
       // La flechita de plegar va fija en el borde derecho de la columna, a la altura de su inicio (apd.css)
@@ -1058,6 +1097,9 @@
     global.addEventListener('load', pide);
     if (global.ResizeObserver) new global.ResizeObserver(pide).observe(document.body);
     mide();
+    // En una ventana baja, la sección actual queda a la vista dentro de la lista
+    const aqui = nav.querySelector('[aria-current="page"]');
+    if (computadora.matches && aqui) nav.scrollTop = Math.max(0, aqui.offsetTop + aqui.offsetHeight - nav.offsetTop - nav.clientHeight / 2);
     pintaPendientesMenu(contenedor, perfil);
   }
 

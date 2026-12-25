@@ -72,9 +72,10 @@
     </div>
   </section>
 
-  <!-- Cambiar un valor: un solo formulario; la página pone la clave, el nivel y el campo según el valor elegido -->
-  <section class="tarjeta" aria-labelledby="t-parametro" data-editor hidden>
-    <h2 class="titulo-paso" id="t-parametro" data-editor-titulo>Cambiar un valor</h2>
+  <!-- Cambiar un valor: un solo formulario; la página pone la clave, el nivel y el campo según el valor elegido
+       y lo abre debajo de ese valor (25/12/2026) -->
+  <section class="config-editor" aria-labelledby="t-parametro" data-editor hidden>
+    <h3 class="titulo-paso" id="t-parametro" data-editor-titulo>Cambiar un valor</h3>
     <p class="bajada" data-editor-bajada></p>
     <form id="form-parametro" data-formkit="manual" action="#" method="post">
       <input type="hidden" id="clave" name="clave" value="" data-campo="clave" data-auxiliar data-uso="Qué valor se cambia (apd.parametro.clave); lo pone la página según el botón.">
@@ -108,8 +109,8 @@
   </section>
 
   <!-- Cambiar los cupos de un curso (sólo administración, nivel B) -->
-  <section class="tarjeta" aria-labelledby="t-cupo-curso" data-editor-cupo hidden>
-    <h2 class="titulo-paso" id="t-cupo-curso" data-cupo-titulo>Cambiar los cupos</h2>
+  <section class="config-editor" aria-labelledby="t-cupo-curso" data-editor-cupo hidden>
+    <h3 class="titulo-paso" id="t-cupo-curso" data-cupo-titulo>Cambiar los cupos</h3>
     <p class="bajada" data-cupo-bajada></p>
     <form id="form-cupo-curso" data-formkit="manual" action="#" method="post">
       <input type="hidden" id="curso" name="curso" value="" data-campo="curso" data-auxiliar data-uso="Qué curso se cambia (apd.curso, tipo y modalidad); lo pone la página según el botón.">
@@ -146,8 +147,8 @@
   </section>
 
   <!-- Agregar un día inhábil (sólo administración) -->
-  <section class="tarjeta" aria-labelledby="t-inhabil" data-editor-inhabil hidden>
-    <h2 class="titulo-paso" id="t-inhabil">Agregar un día inhábil</h2>
+  <section class="config-editor" aria-labelledby="t-inhabil" data-editor-inhabil hidden>
+    <h3 class="titulo-paso" id="t-inhabil">Agregar un día inhábil</h3>
     <p class="bajada">De lunes a viernes. Los plazos en días hábiles que corren ese día se recorren un día; las citas y los grupos ya dados no se mueven solos.</p>
     <form id="form-inhabil" data-formkit="manual" action="#" method="post">
       <div class="campo" data-campo="fecha" data-formato="fecha-dma" data-requerido data-uso="Día inhábil (apd.dia_inhabil.fecha).">
