@@ -3853,3 +3853,14 @@ Las reglas nombran a quién sí puede, en lugar de a quién no. Liber lo pidió 
 - Los ficticios entran con el perfil de su trabajo, y el inicio y el cierre de los grupos los registra el sistema.
 - Pendiente nuevo: P252, crear la cuenta confirmando el correo.
 - Pantallas a la vista, correos y lineamientos, sin cambios.
+
+## 2026-12-24 · Bloque 210 · Los correos de cuenta llevan un código
+
+Decisión de Liber del 24/12/2026, para seguir lo que el SIA ya usa. Sustituye el enlace de un solo uso del 17/10/2026.
+
+- Cuenta nueva: el código de invitación del SIA, de 6 números y vigente 72 horas (P252). Contraseña olvidada: 6 números, vigente
+  15 minutos (P13).
+- `index.html` y `entrar.html`: «te llegará un código a tu correo para crear otra». Es el único cambio a la vista.
+- El cambio de correo queda sin decidir (P55). P30, resuelto: el formato de la contraseña es el que ya usan los ficticios.
+- Reglas del SIA para los avisos, en `docs/AVISOS-POR-CORREO.md` (P23): los que no son de cuentas los autoriza antes el SIA.
+- Base y lineamientos, sin cambios. Lista de correos, al día.
