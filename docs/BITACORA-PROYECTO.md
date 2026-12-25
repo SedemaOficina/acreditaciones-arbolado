@@ -3865,7 +3865,7 @@ Decisión de Liber del 24/12/2026, para seguir lo que el SIA ya usa. Sustituye e
 - Reglas del SIA para los avisos, en `docs/AVISOS-POR-CORREO.md` (P23): los que no son de cuentas los autoriza antes el SIA.
 - Base y lineamientos, sin cambios. Lista de correos, al día.
 
-## 2026-12-25 · Bloque [por asignar] · Estándar de formularios 1.9.7
+## 2026-12-25 · Bloque 211 · Estándar de formularios 1.9.7
 
 Sube de la 1.9.4 a la 1.9.7 (`cabdd60`), según su CHANGELOG, y corrige lo de formularios que encontró el repaso del 25/12/2026.
 
