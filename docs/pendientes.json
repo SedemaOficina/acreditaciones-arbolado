@@ -586,8 +586,8 @@
       "grupo": "estandar",
       "bloquea": "no",
       "desde": "2026-12-25",
-      "titulo": "Hallazgo del estándar de barra lateral 1.6: el botón de abrir el menú se mueve antes del clic",
-      "recomendacion": "Con el menú contraído, al llevar el ratón al botón, a los 200 ms la barra se abre y el botón pasa al otro extremo (en la referencia, de 13 a 210 px): el clic cae en otro lugar. El proyecto lo resuelve sin abrir la barra mientras el puntero está sobre el botón (app/personal.js). Propuesta: que la referencia haga lo mismo."
+      "titulo": "Hallazgo del estándar de barra lateral 1.6: el botón se mueve antes del clic y el menú se abre con el ratón quieto",
+      "recomendacion": "Con el menú contraído, al llevar el ratón al botón, a los 200 ms la barra se abre y el botón pasa al otro extremo (en la referencia, de 13 a 210 px): el clic cae en otro lugar. El proyecto lo resuelve sin abrir la barra mientras el puntero está sobre el botón (app/personal.js). Además, con el ratón quieto donde queda la columna, al recorrer la página con Tab el navegador avisa que «entró» y la barra se abre sobre el campo enfocado: aquí solo la abre un ratón que se mueve y se pliega cuando el foco pasa a la página. Propuesta: que la referencia haga lo mismo."
     },
     {
       "id": "P193",

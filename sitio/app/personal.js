@@ -1047,29 +1047,39 @@
       plegar.setAttribute('aria-label', texto);
     };
     plegar.addEventListener('click', () => {
-      global.clearTimeout(tPasar);
+      olvida();
       ponModo(modo === 'abierto' ? 'plegado' : 'abierto');
       guardaMenu({ [lugar()]: modo === 'plegado' });
       plegar.focus();
     });
     /* Plegada, se abre encima del contenido, sin moverlo, al pasar el ratón: a los 200 ms (cruzarla no la abre), y se pliega
-       300 ms después de salir. Sobre la flechita no se abre: se movería bajo el puntero antes del clic */
+       300 ms después de salir. Sobre la flechita no se abre: se movería bajo el puntero antes del clic. Sólo cuenta el
+       ratón que se mueve: al cargar o desplazarse la página, el navegador también avisa que «entró» un ratón quieto, y
+       el menú taparía lo que se recorre con el teclado */
     const raton = global.matchMedia('(hover: hover) and (pointer: fine)');
     let tPasar = 0;
     let callado = false; // Escape la plegó con el ratón encima: no se vuelve a abrir hasta que salga
-    const alPasar = () => {
-      global.clearTimeout(tPasar);
+    const alPasar = (e) => {
+      if (tPasar && modo === 'encima') { global.clearTimeout(tPasar); tPasar = 0; }
+      if (tPasar || (!e.movementX && !e.movementY) || plegar.contains(e.target)) return;
       if (callado || modo !== 'plegado' || !raton.matches || !computadora.matches) return;
-      tPasar = global.setTimeout(() => { if (modo === 'plegado') { ponModo('encima'); conRaton = true; ocultaTip(); } }, 200);
+      tPasar = global.setTimeout(() => { tPasar = 0; if (modo === 'plegado') { ponModo('encima'); conRaton = true; ocultaTip(); } }, 200);
     };
-    contenedor.addEventListener('mouseenter', alPasar);
+    const olvida = () => { global.clearTimeout(tPasar); tPasar = 0; };
+    contenedor.addEventListener('mousemove', alPasar);
     contenedor.addEventListener('mouseleave', () => {
-      global.clearTimeout(tPasar);
+      olvida();
       callado = false;
-      if (conRaton) tPasar = global.setTimeout(() => { if (modo === 'encima') ponModo('plegado'); }, 300);
+      if (conRaton) tPasar = global.setTimeout(() => { tPasar = 0; if (modo === 'encima') ponModo('plegado'); }, 300);
     });
-    plegar.addEventListener('mouseenter', () => { if (modo === 'plegado') global.clearTimeout(tPasar); });
-    plegar.addEventListener('mouseleave', alPasar);
+    plegar.addEventListener('mouseenter', () => { if (modo === 'plegado') olvida(); });
+    // Abierta encima, si el teclado lleva el foco a la página se pliega, para no tapar lo enfocado
+    document.addEventListener('focusin', (e) => {
+      if (modo !== 'encima' || contenedor.contains(e.target)) return;
+      olvida();
+      callado = contenedor.matches(':hover');
+      ponModo('plegado');
+    });
     ponAbierto(false);
     const inicial = () => { const p = leeMenu()[lugar()]; return (typeof p === 'boolean' ? p : deTrabajo || !amplia.matches) ? 'plegado' : 'abierto'; };
     ponModo(inicial());

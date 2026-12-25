@@ -11922,6 +11922,13 @@ async function menuLateral(navegador, ancho, alto) {
       await page.mouse.move(34, 360, { steps: 3 });
       await page.waitForTimeout(450);
       comprueba(trasEscape === 'plegado' && await modo() === 'plegado', t('Escape la pliega y no se reabre hasta que el ratón sale'));
+      // Con el ratón quieto sobre la columna, el teclado recorre la página sin que el menú la tape
+      const reabrio = await encima();
+      await page.evaluate(() => [...document.querySelectorAll('main a[href], main button')].find((x) => x.checkVisibility()).focus());
+      const trasFoco = await modo();
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(450);
+      comprueba(reabrio && trasFoco === 'plegado' && await modo() === 'plegado', t('al pasar el foco a la página se pliega y no la tapa'));
       await encima();
       await page.click('.menu-plegar');
       await fuera();
