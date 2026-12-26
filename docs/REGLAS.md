@@ -316,7 +316,7 @@ La bandeja de revisión todavía marca la espera en días naturales con los valo
 ## Permisos
 
 Los perfiles del personal (acceso del SIA, P27) los declara el backend en `apd.perfil`: `revision_cotejo`, `instructor`,
-`capacitacion` (área de Instructores y Capacitación, ajustes del equipo del 25/10/2026), `emision`, `consulta`,
+`capacitacion` (área de Instructores y Capacitación, ajustes del equipo del 25/10/2026), `facturacion`,
 `directivo` (P201, 26/10/2026) y `administracion`. Las reglas reservadas a ciertos perfiles los leen de parámetros
 editables: cancelar una acreditación (`perfiles_cancelan_acreditacion`: directivo y administración, 15/12/2026), consultar los grupos sin
 escribirlos (`perfiles_grupos_solo_lectura`: directivo; `grupos_solo_lectura` al crear, cambiar, confirmar o inscribir;
