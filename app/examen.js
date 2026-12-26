@@ -606,11 +606,7 @@
       : FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'neutro', titulo: 'Tu calificación quedó registrada', texto: ['No se puede cambiar.', APD.tituloPasos('Para intentarlo de nuevo')], pasos: ['Entra a tu cuenta e inicia una solicitud nueva.', 'Paga los derechos de la solicitud nueva.', 'Cuando la Secretaría te asigne un grupo, asiste al curso y presenta el examen.'] }));
     // El resultado también llega por correo (G4; Liber, 14/12/2026: cada cierre de paso dice qué correo llega y a dónde)
     if (window.APD_CORREO) {
-      APD_CORREO.muestra($('[data-resultado-sigue]'), { clave: 'G4', a: { nombre: ex.persona.nombre, correo: ex.persona.correo },
-        asunto: ex.aprobado ? 'Aprobaste tu examen de acreditación' : 'Resultado de tu examen de acreditación',
-        lineas: [`${nombreExamen()}. Calificación: ${decimal(ex.calificacion)} (mínima ${decimal(ex.minima)}); ${ex.aciertos} de ${ex.total} correctas.`,
-          ex.aprobado ? 'Aprobaste. Recoge tu credencial hoy mismo en la oficina del Vivero Nezahualcóyotl: ahí te toman la fotografía que lleva.'
-            : 'No alcanzaste la calificación mínima. Para intentarlo de nuevo, inicia una solicitud nueva desde «Mis trámites».'] });
+      APD_CORREO.muestra($('[data-resultado-sigue]'), { clave: 'G4', a: { nombre: ex.persona.nombre, correo: ex.persona.correo } });
     }
     muestra('resultado');
   }

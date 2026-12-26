@@ -347,26 +347,14 @@
     const descarga = acuse.querySelector('[data-acuse-descarga]');
     if (descarga && folio) { descarga.href = `documento.html?doc=acuse&folio=${encodeURIComponent(folio)}`; descarga.hidden = false; }
     // Sin el resumen «Lo que enviaste» (Liber, 15/12/2026): el correo va antes de «Qué sigue»
-    correoDelAcuse(acuse, acuse.querySelector('.secuencia'), persona, folio, tipo, modalidad);
+    correoDelAcuse(acuse, acuse.querySelector('.secuencia'), persona, folio);
   }
 
   /* El correo del acuse (Liber, 14/12/2026; app/correos.js): S1 al enviar la solicitud, S8 (propuesto) al reenviar una
      corrección. Va entre los datos del acuse y «Qué sigue». */
-  function correoDelAcuse(acuse, resumen, persona, folio, tipo, modalidad) {
-    const fecha = ((acuse.querySelector('[data-acuse-fecha]') || {}).textContent || '').trim();
-    const tramite = `${APD.TIPOS[tipo]} · ${modalidad === 'renovacion' ? 'renovación' : 'solicitud nueva'}`;
-    const plazo = ((acuse.querySelector('[data-param="dias_habiles_revision"]') || {}).textContent || '10').trim();
-    APD_CORREO.muestra(acuse, Object.assign({ a: APD_CORREO.de(persona), antes: resumen }, acuse.dataset.correccion === 'si' ? {
-      clave: 'S8', asunto: `Recibimos la corrección de tu solicitud ${folio}`,
-      lineas: [`Folio: ${folio}. Acreditación: ${tramite}.`, fecha ? `Corrección recibida el ${fecha}.` : '',
-        'La Secretaría revisa los documentos que corregiste; lo que ya te aceptó no lo vuelve a revisar.',
-        'Si está en orden, te asigna una cita de cotejo documental. Si todavía falta algo, te lo indica por correo y en «Mis trámites».']
-    } : {
-      clave: 'S1', asunto: `Recibimos tu solicitud ${folio}`,
-      lineas: [`Folio: ${folio}. Acreditación: ${tramite}.`, fecha ? `Recibida el ${fecha}.` : '',
-        `La Secretaría revisa tus documentos en un plazo de hasta ${plazo} días hábiles.`,
-        'Va adjunto el acuse en PDF, con el resumen de lo que enviaste: tus datos y tus documentos.']
-    }));
+  function correoDelAcuse(acuse, resumen, persona, folio) {
+    const dias = ((acuse.querySelector('[data-param="dias_habiles_revision"]') || {}).textContent || '10').trim();
+    APD_CORREO.muestra(acuse, { clave: acuse.dataset.correccion === 'si' ? 'S8' : 'S1', a: APD_CORREO.de(persona), antes: resumen, datos: { folio, dias } });
   }
 
   /* Al reenviar con lo corregido, la confirmación es la de una corrección (sesión de trabajo del 23/10/2026, nuevo 6):
@@ -586,16 +574,29 @@
     esperaFranja();
     /* «Borrador guardado» se ve en cada guardado y se anuncia una sola vez, y la carrera escrita (combo libre) revisa su
        formato: desde la 1.9.0 los dos los hace el estándar (P186 y P156; antes, rodeos de este archivo y de apd.js). */
-    // Después de que el módulo de pasos abre el paso recuperado (estándar 1.8.0: se suscribe con ctx.alBorrador)
-    ctx.alBorrador({ restaura() {
-      // El tipo restaurado vuelve a calcular el curso y sus documentos; uno que ya no se puede pedir no queda elegido
-      for (const r of radios('tipo')) if (r.disabled) r.checked = false;
-      const r = radios('tipo').find((x) => x.checked);
-      if (r) avisa(r);
-      FormKit.anuncia(FormKit.config.mensajes.borradorRecuperado, { visible: notaBorrador });
-      // Los documentos llegan del proveedor después de restaurar los campos
-      setTimeout(() => window.APD_SOLICITUD.borradorArchivos.leyendo().catch(() => {}).then(() => setTimeout(alRecuperar, 50)), 0);
-    } });
+    ctx.alBorrador({
+      /* Antes de reponer los valores, lo que calcula la página: el curso y si se pregunta la situación de la licenciatura son
+         auxiliares y no van en el borrador. Desde la 1.9.8 el núcleo no repone lo que está escondido (P255): con ellos sin
+         calcular, la situación y los años de experiencia parecían escondidos y se perdían (P262). */
+      prepara(b) {
+        const d = (b && b.datos) || {};
+        const tipo = radios('tipo').find((x) => x.value === d.tipo && !x.disabled);
+        if (tipo) tipo.checked = true;
+        if (typeof d.nivel_estudios === 'string') document.getElementById('nivel_estudios').value = d.nivel_estudios;
+        alCambiarTipo();
+        pideSituacion();
+      },
+      // Después de que el módulo de pasos abre el paso recuperado (estándar 1.8.0: se suscribe con ctx.alBorrador)
+      restaura() {
+        // El tipo restaurado vuelve a calcular el curso y sus documentos; uno que ya no se puede pedir no queda elegido
+        for (const r of radios('tipo')) if (r.disabled) r.checked = false;
+        const r = radios('tipo').find((x) => x.checked);
+        if (r) avisa(r);
+        FormKit.anuncia(FormKit.config.mensajes.borradorRecuperado, { visible: notaBorrador });
+        // Los documentos llegan del proveedor después de restaurar los campos
+        setTimeout(() => window.APD_SOLICITUD.borradorArchivos.leyendo().catch(() => {}).then(() => setTimeout(alRecuperar, 50)), 0);
+      }
+    });
     if (franja) {
       franja.addEventListener('click', (e) => {
         const a = e.target.closest('[data-borrador="recuperar"], [data-borrador="descartar-si"]');

@@ -13,7 +13,8 @@ window.FORMKIT_CONFIG = {};
 
 window.FORMKIT_OPCIONES = {
   enviar(payload, { signal }) {
-    const modo = new URLSearchParams(location.search).get('simular');
+    // Cómo responde el envío simulado: ?simular= o lo elegido en el menú de pruebas
+    const modo = new URLSearchParams(location.search).get('simular') || (window.MenuPruebas && MenuPruebas.estado().respuesta);
     return new Promise((ok, mal) => {
       const t = setTimeout(() => {
         if (modo === 'limite') return mal({ limite: true });

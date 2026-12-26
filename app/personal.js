@@ -1092,12 +1092,12 @@
     // vea al final sin tener que bajar la página; las secciones se desplazan dentro de la columna (apd.css)
     const fija = computadora;
     const mide = () => {
-      const arriba = Math.max(0, (marco || contenedor).getBoundingClientRect().top);
+      // Nunca más arriba de donde la columna se queda fija (--sb-arriba, apd.css)
+      const arriba = Math.max(parseFloat(getComputedStyle(contenedor).top) || 0, (marco || contenedor).getBoundingClientRect().top);
       // La flechita de plegar va fija en el borde derecho de la columna, a la altura de su inicio (apd.css)
       contenedor.style.setProperty('--menu-arriba', `${Math.round(arriba)}px`);
       if (!fija.matches) { contenedor.style.removeProperty('block-size'); return; }
-      // --reserva-abajo: en la versión de prueba, el lugar del botón fijo «Menú de pruebas» (apd.css)
-      contenedor.style.blockSize = `calc(100vh - ${Math.round(arriba)}px - var(--reserva-abajo, 0px))`;
+      contenedor.style.blockSize = `calc(100vh - ${Math.round(arriba)}px)`;
     };
     let pendiente = false;
     const pide = () => { if (!pendiente) { pendiente = true; global.requestAnimationFrame(() => { pendiente = false; mide(); }); } };

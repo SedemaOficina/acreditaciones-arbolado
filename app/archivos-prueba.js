@@ -25,8 +25,8 @@
    que pasó (transiciones de la solicitud y de la cita, una solicitud activa por persona y tipo, folio de solicitud y de
    grupo únicos, expediente consecutivo, folio fiscal único; auditoría «intentar romperlo», bloque 2), así que dos
    pestañas o dos personas a la vez quedan como las dejaría la base. Las pantallas vuelven a leer antes de guardar y
-   comprueban después que su cambio se aplicó: si no, lo retiran y lo dicen (nunca un éxito falso). Nada sale de la computadora; «Borrar lo guardado» y «Empezar de
-   cero» (menú de pruebas) lo quitan, y se borra solo a los 7 días sin usar la prueba (caduca). Otro navegador u otro
+   comprueban después que su cambio se aplicó: si no, lo retiran y lo dicen (nunca un éxito falso). Nada sale de la computadora; «Empezar de
+   cero» (menú de pruebas) lo quita, y se borra solo a los 7 días sin usar la prueba (caduca). Otro navegador u otro
    equipo no lo ven.
 
    En la etapa 3 este archivo se quita: todo lo guarda y lo entrega la API.
@@ -144,8 +144,8 @@
      Un solo registro sin forma (null, sin su persona, sin su hora) hacía que la mezcla fallara entera y todas las pantallas
      vieran sólo los ficticios. Ahora la mezcla salta lo que no tiene forma de registro y aplica cada folio y cada evento de
      grupo por su cuenta: si uno no se puede aplicar, se deja como estaba antes de él y siguen los demás. Cuántos se
-     ignoraron en la última lectura lo dice ignorados(); el menú de pruebas lo avisa una vez por pantalla («Borrar lo
-     guardado» los quita). La base no admite registros así: en la etapa 3 no aplica. */
+     ignoraron en la última lectura lo dice ignorados(); el menú de pruebas lo avisa una vez por pantalla («Empezar de
+     cero» los quita). La base no admite registros así: en la etapa 3 no aplica. */
   const esObjeto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
   const conTexto = (x, k) => esObjeto(x) && typeof x[k] === 'string' && x[k] !== '';
   let ultimosIgnorados = 0;
@@ -455,7 +455,7 @@
   /* ----- Borrar lo guardado (auditoría 2026-10-18, C 1.1 a 1.4) -----
      Una sola lista: todo lo de la prueba en localStorage (prefijo «apd.»), salvo la sesión y la fecha del último uso, y
      los cinco almacenes de IndexedDB. Si la sesión era de una cuenta creada en la prueba, se cierra: la cuenta ya no
-     existe. Lo usan «Borrar lo guardado», «Empezar de cero» y la caducidad. */
+     existe. Lo usan «Empezar de cero» y la caducidad. */
   function borraTodo() {
     const sesion = leeLs(CLAVES.sesion, null);
     for (const k of clavesLs('apd.')) {

@@ -64,7 +64,7 @@
   /* Un registro por código (apd.examen.c.<código>): así dos pantallas que escriben a la vez no se pisan los demás
      códigos. La señal de pantalla abierta va aparte (apd.examen.latido.<código>), para no reescribir el examen.
      Son las mismas claves de APD_ARCHIVOS_PRUEBA.CLAVES (examen, latido, lista): ahí las lee la mezcla, que lleva la
-     calificación a apd.examen, y ahí las borra «Borrar lo guardado». Aquí se repiten porque el servidor simulado se
+     calificación a apd.examen, y ahí las borra «Empezar de cero». Aquí se repiten porque el servidor simulado se
      carga antes en examen.html. */
   const PREFIJO = 'apd.examen.c.';
   const LATIDO = 'apd.examen.latido.';

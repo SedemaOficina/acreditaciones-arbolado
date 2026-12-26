@@ -36,26 +36,19 @@
     const ins = datos.inscripcion.filter((i) => i.grupo_id === g.id);
     const personaDe = (i) => { const s = datos.solicitud.find((x) => x.id === i.solicitud_id); return s && APD_CORREO.de(datos.solicitante.find((p) => p.id === s.solicitante_id)); };
     const activas = ins.filter((i) => i.activa).map(personaDe).filter(Boolean);
-    const c = APD.cursoDelGrupo(datos, g) || {};
     const ultimo = APD.ultimoDia(datos, g);
     const hora = (datos.parametro.find((x) => x.clave === 'curso_hora_entrada') || {}).valor;
     const fechas = g.fecha_inicio ? `del ${APD.fechaLarga(g.fecha_inicio)} al ${APD.fechaLarga(ultimo)}` : '';
-    const examen = [APD.lugarExamen(datos), APD.horaExamen(datos, g) && `a las ${APD.horaExamen(datos, g)}`].filter(Boolean).join(', ');
-    const curso = `${APD.TIPOS[g.tipo_acreditacion]} · ${APD.MODALIDADES[g.modalidad].toLowerCase()}`;
-    const G1 = (a) => APD_CORREO.muestra(lugar, { clave: 'G1', para: 'personal', a, asunto: `Tu grupo del curso: ${fechas}`,
-      lineas: [`Curso de ${curso}. Grupo ${g.folio}.`,
-        APD_CORREO.vinetas([`Fechas: ${fechas}${hora ? `; hora de entrada, ${APD.hhmm(hora)}` : ''}.`, `Lugar del curso: ${APD.lugarCurso(datos)}.`, `Examen: el último día; ${examen}.`,
-          c.dias_minimos_asistencia ? `Asistencia mínima para presentar el examen: ${APD.plural(c.dias_minimos_asistencia, 'día', 'días')}.` : '']),
-        'El material de estudio está en «Mis trámites».'] });
+    const G1 = (a) => APD_CORREO.muestra(lugar, { clave: 'G1', para: 'personal', a, datos: { fechas, hora: hora ? APD.hhmm(hora) : 'por confirmar', lugar: APD.lugarCurso(datos) } });
     if (hecho === 'confirmado') return G1(activas);
     // Las que entraron al grupo confirmado: las últimas n inscripciones activas
     const porFecha = (k) => (a, b) => String(a[k] || '').localeCompare(String(b[k] || ''));
     if (hecho === 'agregadas' && g.estado === 'confirmado') return G1(ins.filter((i) => i.activa).sort(porFecha('inscrita_en')).slice(-(Number(params.get('n')) || 0)).map(personaDe).filter(Boolean));
-    const G2 = (a, asunto, lineas) => APD_CORREO.muestra(lugar, { clave: 'G2', para: 'personal', a, asunto, lineas: [`Curso de ${curso}. Grupo ${g.folio}.`, ...lineas] });
-    if (hecho === 'hora_examen') return G2(activas, 'Cambió la hora de tu examen', [`Tu examen será ${examen}.`]);
+    const G2 = (a, caso, d) => APD_CORREO.muestra(lugar, { clave: 'G2', caso, para: 'personal', a, datos: d });
+    if (hecho === 'hora_examen') return G2(activas, 'hora', { examen: APD.fechaLarga(ultimo, { hora: APD.horaExamen(datos, g) || undefined }), lugar: APD.lugarExamen(datos) });
     const fuera = ins.filter((i) => !i.activa).sort(porFecha('baja_en'));
-    if (hecho === 'cancelado') return G2(fuera.filter((i) => String(i.motivo_baja || '').startsWith('Grupo cancelado')).map(personaDe).filter(Boolean), 'Se canceló tu grupo del curso', ['La Secretaría canceló tu grupo.', 'Vuelves a la espera de grupo y conservas tu lugar por antigüedad. Te avisamos cuando tengas grupo nuevo.']);
-    if (['baja', 'baja_integracion'].includes(hecho)) return G2(fuera.slice(-1).map(personaDe).filter(Boolean), 'Saliste de tu grupo del curso', ['La Secretaría te dio de baja de tu grupo.', `Vuelves a la espera de grupo y conservas tu lugar por antigüedad.${['en_curso', 'concluido'].includes(g.estado) ? ' Tomarás el curso completo con tu grupo nuevo.' : ''} Te avisamos cuando lo tengas.`]);
+    if (hecho === 'cancelado') return G2(fuera.filter((i) => String(i.motivo_baja || '').startsWith('Grupo cancelado')).map(personaDe).filter(Boolean), 'cancelado');
+    if (['baja', 'baja_integracion'].includes(hecho)) return G2(fuera.slice(-1).map(personaDe).filter(Boolean), 'baja', { enMarcha: ['en_curso', 'concluido'].includes(g.estado) });
     return null;
   }
 

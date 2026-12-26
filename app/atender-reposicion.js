@@ -21,18 +21,8 @@
   /* El correo de cada paso (A9; Liber, 14/12/2026; app/correos.js): acta con observaciones, acta aceptada, credencial repuesta */
   function correoDeLaReposicion(hecho, datos, a) {
     const p = datos.solicitante.find((x) => x.id === a.solicitante_id);
-    const tipo = APD.TIPOS[a.tipo_acreditacion].toLowerCase();
-    const r = APD.reposicionesDe(datos, a)[0] || {};
-    const A9 = {
-      con_observaciones: [`Corrige el acta de tu reposición · ${a.numero}`, ['Tu acta tiene observaciones:', el('blockquote', { class: 'correo-cita', texto: r.observacion || '' }), 'Carga el acta corregida desde «Mis trámites».']],
-      acta_aceptada: [`Tu reposición sigue: paga y recoge tu credencial · ${a.numero}`, ['La Secretaría aceptó tu acta.',
-        `Paga la cuota de reposición${r.pago_monto != null ? `: ${APD.moneda(r.pago_monto)}` : ''} y recoge tu credencial en la oficina del ${APD.sede(datos).nombre}.`, ...APD_CORREO.dondePagar(datos)]],
-      repuesta: [`Tu credencial ${a.numero} fue repuesta`, [`Recibiste tu credencial repuesta: conserva el número ${a.numero} y la vigencia hasta el ${APD.fechaLarga(a.vence_en)}.`,
-        r.motivo === 'deterioro' ? 'Entregaste la credencial deteriorada: ya no tiene validez.' : 'La credencial anterior ya no tiene validez.']],
-      cancelada: [`Se canceló la reposición de tu credencial · ${a.numero}`, ['La Secretaría canceló la reposición de tu credencial.', `Motivo: ${APD.paraTi(r.observacion || '')}`,
-        'Tu acreditación sigue vigente. Si todavía necesitas otra credencial, pídela de nuevo en «Mis trámites».']]
-    }[hecho];
-    APD_CORREO.muestra($('[data-hecho]'), { clave: 'A9', para: 'personal', a: APD_CORREO.de(p), asunto: A9[0], lineas: [`Acreditación de ${tipo} ${a.numero}.`, ...A9[1]] });
+    APD_CORREO.muestra($('[data-hecho]'), { clave: 'A9', caso: hecho, para: 'personal', a: APD_CORREO.de(p),
+      datos: { tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase(), sede: APD.sede(datos).nombre } });
   }
   /* Aviso de lo que se acaba de hacer (llega en la dirección tras guardar aquí) */
   function avisoHecho(datos, a) {
@@ -95,7 +85,7 @@
     cancelar.addEventListener('click', () => {
       $('[data-cancelar-titulo]').textContent = `¿Cancelar la reposición de ${APD.nombreCompleto(p)}?`;
       $('[data-cancelar-de]').replaceChildren(...['Ya no se le entrega otra credencial. Su acreditación sigue vigente, con el mismo número.',
-        'La persona recibe un correo con el motivo y puede pedir otra reposición.',
+        'La persona recibe un aviso por correo, ve el motivo en «Mis trámites» y puede pedir otra reposición.',
         r.estado === 'acta_aceptada' ? 'Si ya pagó la cuota, no la cancele: entréguele la credencial.' : ''].filter(Boolean).map((t) => el('li', { texto: t })));
       FormKit.abreDialogo(dlgK, { foco: '[name="motivo"]' });
     });

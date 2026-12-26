@@ -34,10 +34,8 @@
     APD.pintaAviso($('[data-hecho]'), t[0], t[1], t[2], true);
     // La entrega manda el correo A1 (Liber, 14/12/2026; app/correos.js)
     if (params.get('hecho') === 'entregada' && a) {
-      APD_CORREO.muestra($('[data-hecho]'), { clave: 'A1', para: 'personal', a: APD_CORREO.de(p), asunto: `Tu acreditación ${a.numero} quedó entregada`,
-        lineas: [`Recibiste tu credencial de ${APD.TIPOS[a.tipo_acreditacion].toLowerCase()}.`, APD_CORREO.vinetas([`Número de acreditación: ${a.numero}.`, `Vigente hasta el ${APD.fechaLarga(a.vence_en)}.`]),
-          'Cualquier persona puede comprobar que está vigente en «Verificar una acreditación», con su número.',
-          'Tu credencial y tu comprobante de recepción están en «Mis trámites».'] });
+      APD_CORREO.muestra($('[data-hecho]'), { clave: 'A1', para: 'personal', a: APD_CORREO.de(p),
+        datos: { tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase(), vence: APD.fechaLarga(a.vence_en) } });
     }
     params.delete('hecho');
     history.replaceState(null, '', `${location.pathname}?${params.toString()}`);

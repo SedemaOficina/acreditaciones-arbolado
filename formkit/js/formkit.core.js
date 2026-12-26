@@ -1,5 +1,5 @@
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.7
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.8
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -818,7 +818,8 @@
     /* ----- Visibilidad condicional -----
        data-si="campo=valor|valor2" en cualquier elemento. El valor de un grupo
        de casillas cuenta si alguna marcada coincide. Oculto = inactivo, y lo
-       escrito dentro se conserva (la opción «Otro» recupera su texto). */
+       escrito dentro se conserva mientras la página siga abierta (la opción «Otro»
+       recupera su texto), pero no va al envío ni al borrador (P255). */
     /* Un campo oculto no tiene valor para las condiciones: lo que dependía de
        él también se oculta (condiciones encadenadas, igual que en el servidor). */
     function valorParaCondicion(nombre) {
@@ -947,7 +948,9 @@
         const el = envoltura(n);
         /* data-sin-borrador: lo que se contesta en cada visita (el consentimiento, «No soy un
            programa automático») vuelve sin marcar. */
-        if (fuera.has(n) || el.hasAttribute('data-sin-borrador') || tipoDe(el) === 'auxiliar' || tipos.has(tipoDe(el)) && !tipos.get(tipoDe(el)).enBorrador) continue;
+        /* Lo que esconde una respuesta tampoco se guarda en el equipo (P255): al cambiarla sigue en pantalla,
+           pero no en el borrador. */
+        if (!activo(n) || fuera.has(n) || el.hasAttribute('data-sin-borrador') || tipoDe(el) === 'auxiliar' || tipos.has(tipoDe(el)) && !tipos.get(tipoDe(el)).enBorrador) continue;
         datos[n] = valorDe(n);
       }
       return datos;
@@ -1003,18 +1006,21 @@
     /* foco: true cuando la persona pidió recuperarlo (el aviso recibe el foco que tenía el botón). */
     function restauraBorrador(b, { foco = false } = {}) {
       avisaBorrador('prepara', b);
-      for (const [n, v] of Object.entries(b.datos || {})) {
+      const pone = (n, v) => {
         const el = envoltura(n);
         /* Lo que se contesta en cada visita no vuelve, aunque lo traiga un borrador de otra versión. */
-        if (!el || el.hasAttribute('data-sin-borrador')) continue;
+        if (!el || el.hasAttribute('data-sin-borrador')) return;
         const t = tipoDe(el);
-        if (tipos.has(t)) { if (tipos.get(t).restaura) tipos.get(t).restaura(el, v); continue; }
-        if (t === 'opcion') { const r = $$('input[type="radio"]', el).find((x) => x.value === v); if (r) r.checked = true; }
+        if (tipos.has(t)) { if (tipos.get(t).restaura) tipos.get(t).restaura(el, v); return; }
+        if (t === 'opcion') $$('input[type="radio"]', el).forEach((x) => { x.checked = x.value === v; });
         else if (t === 'multiple') $$('input[type="checkbox"]', el).forEach((c) => { c.checked = Array.isArray(v) && v.includes(c.value); });
         else if (t === 'casilla') $('input', el).checked = !!v;
         else { const c = controlPrincipal(n); if (c) { c.value = v; if (c.tagName === 'SELECT') c.toggleAttribute('data-vacio', !c.value); } }
-      }
+      };
+      for (const [n, v] of Object.entries(b.datos || {})) pone(n, v);
       aplicaCondicionales();
+      /* Un borrador de antes de la 1.9.8 puede traer lo que una respuesta escondía: no vuelve (P255). */
+      for (const n of Object.keys(b.datos || {})) if (envoltura(n) && !activo(n)) pone(n, '');
       for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); if (envoltura(n).hasAttribute('data-miles')) agrupaMilesEn(controlPrincipal(n)); }
       ajustaAnchos();
       if (FormKit.ganchos.restauraBorrador) FormKit.ganchos.restauraBorrador(form, b);
@@ -1453,6 +1459,8 @@
     registra, iniciar, anuncia, aviso, icono, textoBoton, almacen,
     /* FormKit.marcaError(campo, mensaje): pinta el error junto al campo, en el formulario que lo tenga. */
     marcaError: marcaErrorGlobal,
+    /* FormKit.formulario(form): la instancia de un formulario ya iniciado (payload, valida, inventario…), o null. */
+    formulario: (form) => (iniciados.get(form) || { instancia: null }).instancia,
     utilidades: { $, $$, plantilla, pesoTxt, normalizaBusqueda, idUnico, fusiona, fechaHora, relojDe, avisaFicticio },
     /* Ganchos que un módulo puede ocupar: validaTodo (pasos), submit, estadoBorrador, restauraBorrador, erroresServidor. */
     ganchos: {}

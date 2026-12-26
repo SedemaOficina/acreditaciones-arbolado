@@ -19,22 +19,17 @@
   /* El correo que sale al cancelar la acreditación (A8; Liber, 14/12/2026; app/correos.js) */
   function correoDeLaCancelacion(datos, a) {
     const p = datos.solicitante.find((x) => x.id === a.solicitante_id);
-    APD_CORREO.muestra($('[data-hecho]'), { clave: 'A8', para: 'personal', a: APD_CORREO.de(p), asunto: `Tu acreditación ${a.numero} fue cancelada`,
-      lineas: [`Tu acreditación de ${APD.TIPOS[a.tipo_acreditacion].toLowerCase()} ${a.numero} quedó cancelada desde el ${APD.fechaLarga(a.cancelada_en || APD.hoy(datos))}.`,
-        `Motivo: ${a.cancelacion_motivo || ''}`, `Fundamento: ${a.cancelacion_fundamento || ''}`,
-        'Desde hoy no puedes ejercerla. Si tenías una renovación o una reposición en trámite, también se cancelaron.',
-        el('p', { class: 'pendiente', texto: 'Pendiente (P120): la forma de notificación la fija la Dirección Jurídica.' })] });
+    APD_CORREO.muestra($('[data-hecho]'), { clave: 'A8', para: 'personal', a: APD_CORREO.de(p),
+      datos: { tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase(), fecha: APD.fechaLarga(a.cancelada_en || APD.hoy(datos)) },
+      nota: 'Pendiente (P120): la forma de notificación la fija la Dirección Jurídica.' });
   }
 
   /* Aviso de lo que se acaba de hacer (llega en la dirección tras guardar aquí) */
   function avisoHecho(datos, a) {
     if (params.get('hecho') === 'entrega_deshecha' && !a.entregada_en) {
-      const c = (datos.correccion || []).filter((x) => x.solicitud_id === a.solicitud_id && x.dato === 'entrega').pop() || {};
       APD.pintaAviso($('[data-hecho]'), 'ok', 'Se deshizo la entrega', 'La credencial vuelve a «Credenciales por entregar». Al entregarla se toman otra fotografía y otro comprobante.', true);
       const p = datos.solicitante.find((x) => x.id === a.solicitante_id);
-      APD_CORREO.muestra($('[data-hecho]'), { clave: 'C8', para: 'personal', a: APD_CORREO.de(p), asunto: `Tu credencial ${a.numero} sigue por entregar`,
-        lineas: ['La Secretaría había registrado por error la entrega de tu credencial y ya lo corrigió.', `Motivo: ${APD.paraTi(c.motivo || '')}`,
-          `Tu acreditación ${a.numero} está vigente. Recoge tu credencial en la oficina del ${APD.sede(datos).nombre}.`, 'Si ya la tienes, comunícate con la Secretaría.'] });
+      APD_CORREO.muestra($('[data-hecho]'), { clave: 'C8', caso: 'entrega', para: 'personal', a: APD_CORREO.de(p), datos: { sede: APD.sede(datos).nombre } });
       params.delete('hecho');
       history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
       return;

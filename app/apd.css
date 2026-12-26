@@ -84,131 +84,6 @@
 
 .pasos-tramite { list-style: decimal; margin: 0; padding-inline-start: var(--e-6); display: grid; gap: var(--e-3); }
 
-/* Menú de pruebas: sólo en la versión de prueba (app/pruebas.js). El botón va fijo abajo a la derecha, chico en
-   teléfono; el pie le reserva su alto para que al final de la página no tape nada (D5, B15). */
-.menu-pruebas-boton { width: auto; min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3); font-size: var(--t-sm); position: fixed; right: max(var(--e-3), env(safe-area-inset-right)); bottom: max(var(--e-3), env(safe-area-inset-bottom)); z-index: var(--z-barra); border-style: dashed; border-color: var(--pend); background: var(--pend-bg); color: var(--pend-txt); box-shadow: var(--sombra-lista); }
-.menu-pruebas { width: min(100% - var(--e-6), var(--ancho-dialogo)); max-height: 90vh; padding: var(--e-seccion); border: var(--b-2) dashed var(--pend); border-radius: var(--r-caja); background: var(--blanco); color: var(--texto); }
-/* En «Asistencia» las opciones «Sí» y «No» van a la derecha de cada fila: el botón del menú pasa a la izquierda,
-   sobre las fotografías, para no tapar ninguno (auditoría «intentar romperlo», F3 B11) */
-body:has(.asistencia-fila) .menu-pruebas-boton { right: auto; left: max(var(--e-3), env(safe-area-inset-left)); }
-/* En «Asistencia», más angosto que la columna de la fotografía: así nunca queda sobre «Sí» o «No», esté donde esté la
-   lista (con el menú lateral del 14/12/2026 el contenido sube y una fila quedaba debajo del botón al entrar) */
-body:has(.asistencia-fila) .menu-pruebas-boton { max-inline-size: calc(var(--e-8) + var(--e-6)); padding-inline: var(--e-2); line-height: var(--interlineado-compacto); white-space: normal; }
-/* Al avanzar con el teclado, el control enfocado no queda debajo del botón fijo: la página reserva su lugar al pie mientras
-   el menú exista (auditoría 2026-10-20, B1-03, RI-05 y B4-09). En «Grupos», app/grupos.js reserva más cuando la barra de
-   elegidas va fija. */
-html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) + 2 * var(--e-3) + var(--safe-inf)); }
-.menu-pruebas::backdrop { background: var(--velo); }
-.menu-pruebas-cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
-.menu-pruebas-seccion { display: grid; gap: var(--e-2); padding-block: var(--e-4); border-top: var(--b-1) solid var(--linea); }
-.menu-pruebas-subtitulo { margin: 0; font: var(--peso-semi) var(--t-base)/var(--interlineado-titulo) var(--fuente-titulo); }
-.menu-pruebas-acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
-.menu-pruebas-lista { margin: 0; padding-inline-start: var(--e-5); display: grid; gap: var(--e-2); list-style: disc; }
-.menu-pruebas-estado { margin: 0; font-weight: var(--peso-medio); }
-.menu-pruebas-ahora { display: grid; gap: var(--e-1); margin-block: var(--e-3); padding: var(--e-3); border-radius: var(--r-caja); background: var(--fondo); }
-.menu-pruebas-ahora p { margin: 0; }
-.menu-pruebas-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
-.menu-pruebas-ayuda { margin: 0; font-size: var(--t-sm); color: var(--gris); }
-.menu-pruebas-rotulo { margin: var(--e-2) 0 0; font-weight: var(--peso-medio); }
-.menu-pruebas-envio { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--e-2); }
-.menu-pruebas-envio a { display: inline-flex; align-items: center; min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-pill); font-size: var(--t-sm); }
-.menu-pruebas-envio a[aria-current="true"] { border-color: var(--guinda); color: var(--guinda); font-weight: var(--peso-fuerte); }
-.menu-pruebas-grupos { display: grid; gap: var(--e-3); }
-.menu-pruebas-grupo { margin: 0 0 var(--e-1); font-size: var(--t-sm); font-weight: var(--peso-medio); color: var(--gris); }
-.menu-pruebas-lista [aria-current="page"] { font-weight: var(--peso-fuerte); }
-.menu-pruebas-ajuste { display: grid; gap: var(--e-1); }
-.menu-pruebas-ajuste p { margin: 0; }
-@media (min-width: 560px) { .menu-pruebas-grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* Recorrido del trámite (sólo en la versión de prueba; app/recorrido.js, pedido de Liber del 12/12/2026): la barra bajo la
-   franja ocupa el lugar de la ubicación; el aviso de cambio de papel es un diálogo */
-.recorrido { border-block-end: var(--b-2) solid var(--pend); background: var(--pend-bg); color: var(--texto); }
-.recorrido-int { display: grid; gap: var(--e-1) var(--e-2); max-width: var(--ancho-pagina); margin: 0 auto; padding: var(--e-3) var(--e-pagina); }
-.recorrido p { margin: 0; }
-.recorrido-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
-.recorrido-paso { font-size: var(--t-sm); font-weight: var(--peso-fuerte); color: var(--pend-txt); }
-.recorrido-papel { font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); }
-.recorrido-papel span { font-family: var(--fuente-cuerpo); font-weight: var(--peso-normal); font-size: var(--t-md); color: var(--gris); }
-.recorrido-que { font-size: var(--t-md); }
-.recorrido-hecho { display: flex; gap: var(--e-2); align-items: flex-start; padding: var(--e-2) var(--e-3); border-inline-start: var(--b-4) solid var(--ok); background: var(--ok-bg); color: var(--ok-txt); font-size: var(--t-md); }
-.recorrido-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-4); }
-.recorrido-acciones .btn { width: auto; margin: 0; }
-.recorrido-progreso { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
-.recorrido-progreso li { flex: 1; height: 6px; border-radius: var(--r-pill); background: var(--blanco); border: var(--b-1) solid var(--borde); }
-.recorrido-progreso li[data-e="hecho"] { background: var(--ok); border-color: var(--ok); }
-.recorrido-progreso li[data-e="ahora"] { background: var(--guinda); border-color: var(--guinda); }
-.recorrido details summary { font-size: var(--t-sm); display: inline-flex; align-items: center; min-height: var(--objetivo-min); color: var(--azul); font-weight: var(--peso-medio); cursor: pointer; }
-.recorrido-lista { display: grid; gap: var(--e-1); margin: var(--e-2) 0 0; padding: var(--e-3); list-style: none; border-radius: var(--r-caja); background: var(--blanco); }
-.recorrido-lista li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-2); align-items: start; padding-block: var(--e-1); font-size: var(--t-md); }
-.recorrido-lista li[aria-current="step"] { font-weight: var(--peso-fuerte); }
-.recorrido-lista small { display: block; color: var(--gris); font-size: var(--t-sm); font-weight: var(--peso-normal); }
-.recorrido-num { display: inline-grid; place-items: center; width: var(--bolita); height: var(--bolita); border-radius: var(--r-pill); border: var(--b-2) solid var(--borde); background: var(--blanco); color: var(--gris); font-size: var(--t-sm); font-weight: var(--peso-fuerte); }
-.recorrido-num-hecho { border-color: var(--ok); background: var(--ok); color: var(--blanco); }
-.recorrido-num-ahora { border-color: var(--guinda); background: var(--guinda); color: var(--blanco); }
-.recorrido-simulado { font-size: var(--t-sm); color: var(--pend-txt); }
-/* Cambio de papel: diálogo entre un paso y otro */
-.recorrido-cambio { width: min(100% - var(--e-6), var(--ancho-dialogo)); padding: var(--e-seccion); border: var(--b-2) dashed var(--pend); border-radius: var(--r-caja); }
-.recorrido-cambio::backdrop { background: var(--velo); }
-.recorrido-cambio > * + * { margin-block-start: var(--e-3); }
-.recorrido-cambio .recorrido-de-a { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--e-2); padding: var(--e-3); border-radius: var(--r-caja); background: var(--fondo); font-size: var(--t-sm); }
-.recorrido-cambio .recorrido-de-a strong { display: block; font-size: var(--t-md); }
-.recorrido-cambio .recorrido-flecha { color: var(--gris); font-size: var(--t-lg); }
-.recorrido-fila .btn-enlace { min-height: var(--objetivo-min); font-size: var(--t-sm); }
-/* Aviso fijo abajo cuando el paso se cumplió y «Siguiente paso» quedó fuera de la vista (auditoría 2026-12-12, C2-01;
-   propuesta para Liber). Va sobre el botón «Menú de pruebas», que también es fijo, para no taparlo */
-.recorrido-fijo { position: fixed; left: max(var(--e-3), env(safe-area-inset-left)); right: max(var(--e-3), env(safe-area-inset-right)); bottom: calc(max(var(--e-3), env(safe-area-inset-bottom)) + var(--objetivo-min) + var(--e-2)); z-index: var(--z-barra); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-3); max-width: var(--ancho-dialogo); margin-inline: auto; padding: var(--e-2) var(--e-3); border: var(--b-2) dashed var(--pend); border-radius: var(--r-caja); background: var(--pend-bg); color: var(--texto); box-shadow: var(--sombra-lista); }
-.recorrido-fijo[hidden] { display: none; }
-.recorrido-fijo p { margin: 0; font-size: var(--t-md); font-weight: var(--peso-fuerte); color: var(--ok-txt); }
-.recorrido-fijo .btn { width: auto; margin: 0; }
-.recorrido-papel { font-size: var(--t-base); }
-@media (max-width: 559px) { .recorrido-acciones .btn-primario { width: 100%; } .recorrido-hecho { padding-block: var(--e-1); } }
-.recorrido-estado { margin: 0; font-size: var(--t-sm); font-weight: var(--peso-medio); }
-.recorrido-estado:empty { display: none; }
-
-/* Menú simplificado (decisión de Liber del 11/12/2026): una vista a la vez; tareas que se tocan completas; pasos numerados */
-.menu-pruebas-vista { display: grid; }
-.menu-pruebas-volver { justify-self: start; }
-/* En el menú, la acción principal va a la izquierda, junto a su texto (el núcleo la empuja a la derecha en escritorio) */
-.menu-pruebas-acciones .btn-primario { margin-left: 0; }
-.menu-pruebas-num { display: inline-grid; place-items: center; flex: none; width: var(--bolita); height: var(--bolita); border-radius: var(--r-pill); background: var(--guinda); color: var(--blanco); font-size: var(--t-sm); font-weight: var(--peso-fuerte); }
-.menu-pruebas-num-pend { background: var(--blanco); color: var(--gris); border: var(--b-2) solid var(--borde); }
-.menu-pruebas-num-ok { background: var(--ok); }
-.menu-pruebas-tareas { display: grid; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
-.menu-pruebas-tarea { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e-3); width: 100%; min-height: var(--alto-control); padding: var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); background: var(--blanco); color: var(--texto); font: inherit; text-align: start; cursor: pointer; }
-.menu-pruebas-tarea:hover { border-color: var(--azul); }
-.menu-pruebas-tarea:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
-.menu-pruebas-tarea[aria-current="true"] { border-color: var(--azul); background: var(--azul-cl); }
-.menu-pruebas-tarea strong { display: block; font: var(--peso-semi) var(--t-base)/var(--interlineado-titulo) var(--fuente-titulo); }
-.menu-pruebas-tarea .menu-pruebas-ayuda { display: block; margin-block-start: var(--e-1); }
-.menu-pruebas-flecha { color: var(--azul); font-size: var(--t-sm); white-space: nowrap; }
-.menu-pruebas-papel .menu-pruebas-tareas { gap: var(--e-1); }
-.menu-pruebas-papel .menu-pruebas-tarea { padding: var(--e-2) var(--e-3); min-height: var(--objetivo-min); }
-.menu-pruebas-papel .menu-pruebas-tarea strong { font: var(--peso-medio) var(--t-md)/var(--interlineado-compacto) var(--fuente-cuerpo); }
-.menu-pruebas-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: var(--e-3) 0; padding: 0; list-style: none; font-size: var(--t-sm); }
-.menu-pruebas-barra li { display: flex; align-items: center; gap: var(--e-1); }
-.menu-pruebas-barra li + li::before { content: ""; width: var(--e-4); height: var(--b-2); background: var(--linea); margin-inline-end: var(--e-1); }
-.menu-pruebas-barra [aria-current="step"] { font-weight: var(--peso-fuerte); }
-.menu-pruebas-pasos { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
-.menu-pruebas-pasos button { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--objetivo-min); padding: var(--e-1) var(--e-3) var(--e-1) var(--e-1); border: var(--b-1) solid var(--borde); border-radius: var(--r-pill); background: var(--blanco); color: var(--texto); font: inherit; font-size: var(--t-sm); cursor: pointer; white-space: nowrap; }
-.menu-pruebas-pasos button[aria-current="step"] { border-color: var(--azul); background: var(--azul-cl); }
-.menu-pruebas-pasos button:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
-.menu-pruebas-casilla { display: flex; align-items: flex-start; gap: var(--e-2); min-height: var(--objetivo-min); padding-block: var(--e-2); }
-.menu-pruebas-casilla input { flex: none; width: var(--tam-casilla); height: var(--tam-casilla); margin: 2px 0 0; accent-color: var(--azul); }
-.menu-pruebas-casilla label { cursor: pointer; }
-.menu-pruebas-casilla .menu-pruebas-ayuda { display: block; }
-.menu-pruebas-situaciones { display: grid; gap: var(--e-2); min-width: 0; margin: 0; padding: 0; border: 0; }
-.menu-pruebas-situacion { display: flex; align-items: flex-start; gap: var(--e-3); padding: var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); cursor: pointer; }
-.menu-pruebas-situacion input { flex: none; width: var(--tam-casilla); height: var(--tam-casilla); margin: 2px 0 0; accent-color: var(--azul); }
-.menu-pruebas-situacion:has(input:checked) { border-color: var(--azul); background: var(--azul-cl); }
-.menu-pruebas-situacion:has(input:focus-visible) { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
-.menu-pruebas-situacion-texto { display: grid; gap: var(--e-1); min-width: 0; }
-.menu-pruebas-situacion strong { font-weight: var(--peso-medio); }
-.menu-pruebas-quien { font-size: var(--t-sm); color: var(--gris); }
-.menu-pruebas-tipo { display: inline-block; padding: 0 var(--e-2); border-radius: var(--r-pill); background: var(--guinda-cl); color: var(--guinda); font-size: var(--t-xs); font-weight: var(--peso-medio); }
-.menu-pruebas-pie { display: grid; justify-items: start; gap: var(--e-2); padding-block-start: var(--e-3); border-top: var(--b-1) solid var(--linea); }
-.menu-pruebas-mas { width: 100%; }
-.menu-pruebas-mas summary { display: flex; align-items: center; min-height: var(--objetivo-min); color: var(--azul); font-weight: var(--peso-medio); cursor: pointer; }
-.menu-pruebas-mas-int { display: grid; gap: var(--e-4); padding-block: var(--e-2); }
-
 /* «Consulta de trámites» (ventanilla.html): las fichas de las personas y de sus trámites, una debajo de otra */
 .lista-fichas { display: grid; gap: var(--e-3); margin-block: var(--e-4); }
 
@@ -420,28 +295,12 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 @media (min-width: 760px) {
   .barra-paso-visible .pasos-actual { display: block; }
 }
-/* Versión de prueba: el último paso no queda debajo del botón fijo «Menú de pruebas» cuando la barra está al pie de
-   la ventana (como «Así quedaría» de «Programar»; auditar-sitio, encimado). Desde 600 px, para que valga también en
-   tableta y con zoom de 200 %, con lo que mide el botón de verdad (app/pruebas.js; auditoría del 12/12, B1-01). */
-@media (min-width: 600px) {
-  /* La misma reserva a los dos lados: con la reserva sólo a la derecha, los círculos y «Paso N de M» quedaban corridos a la
-     izquierda de la página (71 px en «Crea tu cuenta» a 1280 px; reporte de Liber del 14/12/2026) */
-  .modo-pruebas .barra-paso-visible { padding-inline: var(--reserva-menu-pruebas, calc(var(--ancho-boton-min) + var(--e-6))); }
-  /* Con la reserva, una barra de muchos pasos (hasta diez) puede no caber: se desplaza dentro de la barra, como en teléfono */
-  .modo-pruebas .barra-pasos-larga .pasos { overflow-x: auto; }
-}
 /* Muchos pasos en teléfono (la revisión de un dictaminador lleva hasta diez): cada uno conserva su objetivo de 44 px y
    la lista se desplaza dentro de la barra, no la página */
 @media (max-width: 759.98px) {
   .barra-pasos-larga .pasos { overflow-x: auto; }
   .barra-pasos-larga .pasos-item { flex: 1 0 var(--objetivo-min); }
 }
-
-/* Versión de prueba: dónde estás en el trámite, siempre a la vista bajo la franja (app/pruebas.js, 2026-10-17) */
-.ubicacion-prueba { border-block-end: var(--b-1) dashed var(--pend); background: var(--blanco); }
-.ubicacion-prueba-int { max-width: var(--ancho-pagina); margin: 0 auto; padding: var(--e-2) var(--e-pagina); font-size: var(--t-sm); text-align: center; }
-/* Avisos de la prueba bajo la ubicación: lo guardado caducó o hay registros que no se pudieron leer (bloque 3, 2026-10-19) */
-.aviso-prueba { max-width: var(--ancho-pagina); margin: var(--e-3) auto 0; padding-inline: var(--e-pagina); }
 
 /* ----- Citas de cotejo (etapa 2, 2026-10-17) ----- */
 .agenda-dia { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-3); margin-block: var(--e-4); }
@@ -498,8 +357,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .marco-personal > main { width: 100%; }
 /* El distintivo de versión va en su lugar dentro del pie, sin flotar: ya no tapa contenido (D5, B15) */
 .pie > .version-sia { position: static; display: block; width: fit-content; margin: var(--e-3) auto 0; box-shadow: none; }
-/* El botón del menú de pruebas (fijo, abajo a la derecha) no tapa el final de la página */
-.modo-pruebas .pie { padding-block-end: calc(var(--e-7) + var(--objetivo-min) + var(--safe-inf)); }
 /* Texto que sigue a las acciones de un formulario: separado del botón */
 .acciones + p, .acciones + .texto-gris { margin-block-start: var(--e-4); }
 /* Folios, códigos y pesos: no se parten al final del renglón */
@@ -977,7 +834,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
    diagnóstico). Las piezas que cambian de lugar en computadora las mueven APD_PERSONAL.acomodaEscritorio (Revisar y Cita de
    cotejo), app/escritorio.js (pestañas), y regresan a su lugar debajo de 1024 px.
      1 · Lo común: medidas; lo que sólo es de escritorio; cabecera compacta del personal; pestañas desde 1024 px; composición
-         con columna lateral; la barra de acciones y el botón «Menú de pruebas».
+         con columna lateral; la barra de acciones.
      2 · Revisar una solicitud y Cita de cotejo.   3 · Inicio del personal.   4 · «Grupos».
      5 · Asistencia.   6 · Aplicar el examen.   7 · Ficha del grupo.   8 · Lo fijo.
    ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
@@ -986,16 +843,14 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 :root {
   --alto-cabecera-personal: calc(var(--e-9) + var(--e-8)); /* 88 px: logotipo y título (el menú va en la columna lateral) */
   --alto-franja: calc(var(--e-9) + var(--e-7)); /* 80 px como máximo: la franja de contexto */
+  /* Lo que haya fijo arriba de la página, encima de todo lo del sistema: aquí, nada. La barra de pruebas lo sube mientras
+     existe (mismo nombre que el estándar de barra lateral); lo que se queda fijo arriba empieza debajo. */
+  --sb-arriba: 0px;
   --margen-fijo: var(--e-3); /* lo que queda entre una pieza fija y el borde de la ventana */
   --ancho-pasos-vertical: calc(var(--e-11) * 2 + var(--e-9) + var(--e-6)); /* 264 px: ningún paso en dos renglones (Liber, 15/12/2026) */
   --ancho-decision: calc(var(--e-11) * 4 + var(--e-9) + var(--e-6)); /* 456 px: el visor conserva su ancho (Liber, 15/12/2026) */
-  /* El lugar del botón «Menú de pruebas» (versión de prueba), abajo a la izquierda en computadora: a lo ancho, para lo que
-     va a todo lo ancho abajo (la barra de acciones), y a lo alto, para lo que llega abajo por la izquierda (la columna de la
-     persona en la cita de cotejo) */
-  --reserva-menu-ancho: calc(var(--e-11) + var(--e-6)); /* 120 px */
   --dorado-cl: #F8F2E9; /* fondo suave del dorado, como --guinda-cl: el estándar no lo trae */
   --dorado-osc: #6E5330; /* texto sobre --dorado-cl (6.4:1) */
-  --reserva-menu-alto: calc(var(--objetivo-min) + var(--e-3) + var(--e-3)); /* 68 px: el botón, su margen y el aire */
 }
 /* Lo que sólo es de escritorio no se ve en teléfono ni en tableta */
 .franja-quien, .franja-caso, .franja-etiqueta, .franja-datos, .franja-hechos, .pago-linea,
@@ -1026,7 +881,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .marco-personal:is([data-menu="plegado"], [data-menu="encima"]) > .pagina-amplia { max-width: calc(var(--ancho-pagina) * 1.6 + var(--ancho-menu-plegado)); }
   .marco-personal[data-menu="plegado"] { grid-template-columns: var(--ancho-menu-plegado) minmax(0, 1fr); }
   .marco-personal[data-menu="simple"] { display: block; }
-  .menu-personal:not(.menu-simple) { position: sticky; inset-block-start: 0; display: flex; flex-direction: column; block-size: 100vh; overflow: hidden;
+  .menu-personal:not(.menu-simple) { position: sticky; inset-block-start: var(--sb-arriba); display: flex; flex-direction: column; block-size: calc(100vh - var(--sb-arriba)); overflow: hidden;
     border-block-end: 0; border-inline-end: var(--b-1) solid var(--linea); }
   /* Se desplazan sólo las secciones; la cuenta queda siempre a la vista (estándar de barra lateral 1.6). También en ventanas
      bajas (una portátil común tiene unos 650 px): si la columna se fuera con la página, dejaría su ancho vacío */
@@ -1055,14 +910,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
      barra de acciones, encabezados fijos (z-barra). Antes compartía z-barra con la franja de Revisar y del cotejo y, por ir
      antes en el documento, quedaba debajo: al abrirla encima, la franja la tapaba (reporte de Liber del 19/12/2026). */
   .menu-personal:not(.menu-simple) { z-index: calc(var(--z-barra) + 1); }
-  body:has([data-sesion-personal]) .menu-pruebas-boton { z-index: calc(var(--z-barra) + 2); }
-  /* La barra del recorrido, fuera de la columna (el lugar del botón «Menú de pruebas» lo deja --reserva-abajo) */
-  body:has(.marco-personal[data-menu="abierto"]) .recorrido-fijo { left: calc(var(--ancho-menu) + var(--e-3)); }
-  body:has(.marco-personal:is([data-menu="plegado"], [data-menu="encima"])) .recorrido-fijo { left: calc(var(--ancho-menu-plegado) + var(--e-3)); }
-  /* Las franjas de la versión de prueba, compactas: un renglón cada una (se quitan al pasar al SIA) */
-  body:has([data-sesion-personal]) .entorno-pruebas { padding-block: var(--e-1); }
-  body:has([data-sesion-personal]) .ubicacion-prueba-int { padding-block: var(--e-1); }
-
   /* Pestañas desde 1024 px */
   .pestanas-escritorio > .pestanas-lista { display: flex; margin-block-end: var(--e-4); }
   .pestanas-escritorio [role="tabpanel"][hidden] { display: none; }
@@ -1072,14 +919,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 
   /* Barra de acciones (asistencia): ocupa todo el ancho de su tarjeta, con su filete arriba */
   .barra-acciones-fija { margin-inline: calc(-1 * var(--e-seccion)); padding: var(--e-3) var(--e-seccion); background: var(--blanco); border-block-start: var(--b-2) solid var(--guinda); }
-
-  /* El botón «Menú de pruebas» (sólo en la versión de prueba), con un solo criterio en todas las pantallas del personal: en
-     computadora va abajo a la izquierda (como ya iba en «Asistencia», F3 B11), donde no hay nada fijo, y lo fijo que llega a
-     esa esquina le deja su lugar: la barra de acciones de abajo, a lo ancho (aquí), y la columna de la persona de la cita de
-     cotejo, a lo alto (sección 2). El visor y el panel «Tu grupo» van a la derecha. En teléfono y
-     tableta, donde estaba. */
-  body:has([data-sesion-personal]) .menu-pruebas-boton { right: auto; left: max(var(--e-3), env(safe-area-inset-left)); }
-  .modo-pruebas .barra-acciones-fija { padding-inline-start: var(--reserva-menu-ancho); }
 }
 /* ───── 2 · Revisar una solicitud y Cita de cotejo (DIAGNOSTICO 4.1 y 4.2) ───── */
 @media (min-width: 1024px) {
@@ -1181,7 +1020,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .franja-datos-panel {
     position: absolute; inset-inline-end: 0; inset-block-start: calc(100% + var(--e-1)); z-index: var(--z-lista);
     display: grid; gap: var(--e-3); box-sizing: border-box; inline-size: min(100%, var(--ancho-dialogo) + var(--e-11));
-    max-block-size: calc(100dvh - var(--alto-franja) - var(--e-6)); overflow: auto; padding: var(--e-4);
+    max-block-size: calc(100dvh - var(--sb-arriba) - var(--alto-franja) - var(--e-6)); overflow: auto; padding: var(--e-4);
     background: var(--blanco); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); box-shadow: var(--sombra-lista);
   }
   .franja-datos-panel > * { margin: 0; }
@@ -1206,8 +1045,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   /* Debajo de la franja fija, el visor con el alto que queda (propuesta al estándar E4: el del estándar queda fijo a
      var(--e-3) del borde de arriba y no sabe de lo que está pegado encima: con la barra de pasos fija, su título y su
      archivo quedaban 32 px debajo de ella; aquí no hay barra fija encima y el visor se pega debajo de la franja). */
-  .area-trabajo .visor { position: sticky; top: calc(var(--alto-franja) + var(--e-3)); }
-  .area-trabajo .visor { height: calc(100dvh - var(--alto-franja) - var(--e-6)); }
+  .area-trabajo .visor { position: sticky; top: calc(var(--sb-arriba) + var(--alto-franja) + var(--e-3)); }
+  .area-trabajo .visor { height: calc(100dvh - var(--sb-arriba) - var(--alto-franja) - var(--e-6)); }
 }
 @media (min-width: 1280px) {
   /* En la página amplia del personal, el título más grande (en la angosta, «Consultar un trámite», no cabría junto a la sesión) */
@@ -1263,7 +1102,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   }
 }
 @media (min-width: 1280px) and (min-height: 700px) {
-  .area-trabajo > .barra-fija { position: sticky; top: calc(var(--alto-franja) + var(--e-3)); }
+  .area-trabajo > .barra-fija { position: sticky; top: calc(var(--sb-arriba) + var(--alto-franja) + var(--e-3)); }
 }
 
 /* ───── 3 · Inicio del personal (bandeja; DIAGNOSTICO 4.3) ───── */
@@ -1291,7 +1130,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
    encabezado quedaría fijo sólo dentro de su marco). Propuesta al estándar E6 (.tabla-encabezado-fijo). */
 @media (min-width: 1280px) and (min-height: 700px) {
   .tabla-encabezado-fijo { overflow-x: visible; }
-  .tabla-compacta thead th { position: sticky; top: 0; z-index: 1; }
+  .tabla-compacta thead th { position: sticky; top: var(--sb-arriba); z-index: 1; }
 }
 /* Con el menú abierto en una portátil, la bandeja cabe completa: menos aire entre columnas y, debajo de
    1366 px, la modalidad debajo del tipo */
@@ -1384,9 +1223,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 @media (min-width: 1024px) and (min-height: 700px) {
   /* Franja fija arriba (propuesta al estándar E2: .franja-fija con su alto, --alto-franja, para que el visor y el foco lo
      sepan): la franja de contexto de Revisar y de la cita de cotejo */
-  .franja-fija { position: sticky; top: 0; z-index: var(--z-barra); }
-  /* Barra de acciones fija abajo (propuesta al estándar E7: hoy .acciones-fijas se vuelve estática desde 760 px). Queda
-     debajo del botón «Menú de pruebas», que va encima del lugar que ella le reserva a la izquierda. */
+  .franja-fija { position: sticky; top: var(--sb-arriba); z-index: var(--z-barra); }
+  /* Barra de acciones fija abajo (propuesta al estándar E7: hoy .acciones-fijas se vuelve estática desde 760 px). */
   .barra-acciones-fija { position: sticky; bottom: 0; z-index: calc(var(--z-barra) - 1); box-shadow: var(--sombra-hoja); }
   /* El control enfocado con el teclado no queda debajo de la barra (WCAG 2.4.11) */
   html:has(.barra-acciones-fija:not([hidden])) { scroll-padding-bottom: calc(var(--objetivo-min) + var(--e-7) + var(--e-4)); }
@@ -1434,8 +1272,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .correo-cabeza dt { font-weight: 700; color: var(--gris); }
 .correo-cabeza dt::after { content: ':'; }
 .correo-cabeza dd { margin: 0; overflow-wrap: anywhere; }
-.correo-lista { margin: 0 0 var(--e-2); padding-inline-start: 1.25rem; }
-.correo-cita { margin: 0 0 var(--e-2); padding-inline-start: var(--e-3); border-inline-start: var(--b-2) solid var(--borde); }
+.correo-cuerpo > .correo-enlace { display: grid; justify-items: start; gap: var(--e-1); margin-block: var(--e-3); }
+.correo-boton { padding: var(--e-2) var(--e-4); border-radius: var(--r-caja); background: var(--guinda); color: var(--blanco); font-weight: 700; }
+.correo-direccion { color: var(--gris); font-size: var(--t-sm); overflow-wrap: anywhere; }
 .correo-pie, .correo-nota { color: var(--gris); font-size: var(--t-sm); }
 .correo-nota { margin: var(--e-2) 0 0; }
 
@@ -1533,10 +1372,6 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
 @media (max-width: 1023.98px) {
   .marco-personal { overflow-x: clip; }
 }
-/* Versión de prueba: el botón fijo «Menú de pruebas» va abajo a la izquierda; la columna del menú termina arriba de él para
-   que no tape la cuenta ni «Cerrar sesión» (personal.js resta --reserva-abajo del alto de la columna) */
-body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9) + var(--e-6)); }
-
 /* «Qué revisar» por documento en «Revisar una solicitud» (pedido de Liber del 15/12/2026): una caja con lo que hay que
    comprobar; lo que debe coincidir con lo declarado va primero y su valor en un renglón propio (un nombre largo ya no se
    corta junto a la etiqueta). Sustituye la ayuda gris y la caja «Debe coincidir con lo que declaró». */
@@ -1555,13 +1390,11 @@ body:has(.menu-pruebas-boton) .marco-personal { --reserva-abajo: calc(var(--e-9)
 /* Las tres columnas de Revisar y del cotejo terminan a la misma altura (Liber, 15/12/2026): la de pasos y la de la decisión
    llegan hasta el borde de abajo del visor */
 @media (min-width: 1280px) {
-  .area-revisar > .barra-fija, .area-cotejo > .barra-fija, .area-revisar #formulario, .area-cotejo #formulario { min-block-size: calc(100dvh - var(--alto-franja) - var(--e-6)); }
-  /* Versión de prueba: el botón fijo «Menú de pruebas» va abajo a la izquierda; la columna de pasos le deja su lugar */
-  body:has(.menu-pruebas-boton) :is(.area-revisar, .area-cotejo) > .barra-fija { min-block-size: calc(100dvh - var(--alto-franja) - var(--e-6) - var(--e-9) - var(--e-6)); }
+  .area-revisar > .barra-fija, .area-cotejo > .barra-fija, .area-revisar #formulario, .area-cotejo #formulario { min-block-size: calc(100dvh - var(--sb-arriba) - var(--alto-franja) - var(--e-6)); }
 }
 
 /* En pantallas bajas (≤ 860 px de alto) la fotografía más chica, para que la lista de pasos de un dictaminador (10 pasos)
-   quepa sin llegar al botón fijo de abajo */
+   quepa completa */
 @media (min-width: 1280px) and (max-height: 860px) {
   .persona-lateral .perfil-foto { width: calc(var(--e-11) * 0.75); }
 }

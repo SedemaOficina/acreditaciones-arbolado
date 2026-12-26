@@ -194,8 +194,10 @@
     const cita = s.estado === 'validada_en_linea' && s.cita_en
       ? el('div', { class: 'ficha-cita' }, [datosLista([['Cita de cotejo documental', fechaLarga(s.cita_en, { hora: true })], ['Lugar de la cita', ...lugarDato(datos, lugar.nombre)]])]) : null;
     const acudeEl = s.cita_en ? `el ${fechaLarga(s.cita_en, { hora: true })}` : '';
+    const pagada = Boolean(global.APD_PAGO && global.APD_PAGO.yaPago(s));
+    const pasosPagada = { pasos: ['No pagues otra vez: imprime el comprobante del pago que ya hiciste.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
     if (s.estado === 'validada_en_linea' && s.cita_en && !s.cotejo_pausa) {
-      sigue = { pasos: ['Paga los derechos con los datos de abajo e imprime tu comprobante de pago.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
+      sigue = pagada ? pasosPagada : { pasos: ['Paga los derechos con los datos de abajo e imprime tu comprobante de pago.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
     }
     // El expediente físico es de la persona y lo comparten todos sus trámites; se abre en el primer cotejo
     if (persona.numero_expediente && !['borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'cancelada', 'concluida_sin_atender', 'rechazada'].includes(s.estado)) {
@@ -207,7 +209,7 @@
     // no ha pagado, con la advertencia de no pagar dos veces (auditoría integral, alta 3)
     const citaNueva = s.estado === 'validada_en_linea' && s.cita_motivo && s.cita_anterior;
     // En una cita en pausa la persona ya está en su cita: los datos de pago ya no van
-    if (s.estado === 'validada_en_linea' && c && !s.cotejo_pausa) {
+    if (s.estado === 'validada_en_linea' && c && !s.cotejo_pausa && !pagada) {
       // El monto que se le indicó al darle la cita; si entonces aún no había, el vigente de su curso
       const importe = s.pago_monto != null ? s.pago_monto : c.pago_monto;
       const monto = importe != null ? Number(importe).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }) : null;
@@ -315,17 +317,22 @@
         ]));
       }
     }
+    // Lo que el correo ya no lleva y sólo se decía ahí (reglas del SIA del 24/12/2026): el motivo de una solicitud reabierta o
+    // de un cotejo documental que se repite, mientras siga en el estado al que regresó; y lo que la Secretaría corrigió
+    const corregidos = (datos.correccion || []).filter((x) => x.solicitud_id === s.id);
+    const reabierta = corregidos.find((x) => x.dato === 'estado_solicitud' && x.corregida_en === s.estado_desde);
     // Lo que cambió va arriba de la ficha, antes de los datos (propuesta «Avisos y confirmaciones», 2026-10-17): cita
     // nueva por no presentarse o por no traer el comprobante de pago, observaciones del cotejo, grupo cancelado
     if (citaNueva) {
       // Sin pago, el aviso ya trae sus pasos; no se repiten abajo
       if (s.cita_motivo === 'sin_pago') sigue = '';
-      else sigue = { pasos: ['Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita nueva ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
-      cambio.push(s.cita_motivo === 'reprogramada'
+      else if (!pagada) sigue = { pasos: ['Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita nueva ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
+      // Reabierta porque la inasistencia se registró por error: no se le dice que no se presentó
+      if (!reabierta) cambio.push(s.cita_motivo === 'reprogramada'
         // La Secretaría la cambió antes de su día, a petición de la persona (auditoría C8, D2): no cuenta como inasistencia
         ? FormKit.aviso(el('div', { class: 'aviso', 'data-cita-reprogramada': '' }), { tono: 'neutro', titulo: `La Secretaría cambió tu cita del ${fechaCorta(s.cita_anterior)}`, texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, s.reprogramada_motivo ? `Motivo: ${APD.paraTi(s.reprogramada_motivo)}` : null].filter(Boolean) })
         : s.cita_motivo === 'sin_pago'
-        ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: 'No presentaste tu comprobante de pago', texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, APD.tituloPasos()], pasos: ['Si ya pagaste, imprime el comprobante de ese pago: no pagues otra vez.', 'Si todavía no pagas, paga con los datos de abajo e imprime tu comprobante.', `Acude a tu cita nueva ${acudeEl} con el comprobante y los originales de tus documentos.`] })
+        ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: 'No presentaste tu comprobante de pago', texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, APD.tituloPasos()], pasos: [...(pagada ? pasosPagada.pasos.slice(0, 1) : ['Si ya pagaste, imprime el comprobante de ese pago: no pagues otra vez.', 'Si todavía no pagas, paga con los datos de abajo e imprime tu comprobante.']), `Acude a tu cita nueva ${acudeEl} con el comprobante y los originales de tus documentos.`] })
         : FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: `No te presentaste a tu cita del ${fechaCorta(s.cita_anterior)}`, texto: `Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}. Si tampoco te presentas, tu solicitud se cierra.` }));
     }
     /* En espera de grupo (P143, sesión de trabajo del 23/10/2026): la Secretaría asigna grupo en un plazo de 15 días
@@ -345,6 +352,12 @@
     if (s.estado === 'lista_para_curso' && ultimaIns && !ultimaIns.activa && /^Grupo cancelado/.test(ultimaIns.motivo_baja || '')) {
       cambio.push(FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: 'Tu grupo se canceló', texto: 'Sigues en espera de un curso con tu misma antigüedad.' }));
     }
+    // Lo que la Secretaría corrigió o regresó (el correo ya no lo lleva)
+    if (reabierta) cambio.push(FormKit.aviso(el('div', { class: 'aviso', 'data-reabierta': '' }), { tono: 'neutro', titulo: 'La Secretaría regresó tu solicitud a este paso', texto: `Motivo: ${APD.paraTi(reabierta.motivo)}` }));
+    for (const [dato, rotulo] of [['adscripcion', 'Para quién trabajas'], ['estudios', 'Estudios']]) {
+      const x = corregidos.filter((y) => y.dato === dato).pop();
+      if (x) pares.push([rotulo, `${x.valor_nuevo} (corregido el ${fechaCorta(x.corregida_en)})`]);
+    }
     const porInasistencia = APD.cerradaPorInasistencia(s);
     if (porInasistencia) {
       sigue = 'No te presentaste a tu cita de cotejo documental por segunda vez y tu solicitud se cerró. Puedes iniciar una solicitud nueva.';
@@ -359,6 +372,13 @@
     const noEra = s.estado === 'concluida_sin_atender' && s.motivo_cierre === APD.MOTIVO_NO_ES_LA_PERSONA;
     if (noEra) sigue = 'En tu cita de cotejo documental no se pudo confirmar tu identidad y tu solicitud se concluyó. Comunícate con la Secretaría para aclararlo.';
 
+    if (sinOportunidades) {
+      const faltaron = datos.documento.filter((d) => d.solicitud_id === s.id && d.vigente && d.estado === 'con_observacion' && d.observacion);
+      if (faltaron.length) {
+        cambio.push(FormKit.aviso(el('div', { class: 'aviso', 'data-falto-corregir': '' }), { tono: 'neutro', titulo: 'Lo que faltó corregir',
+          texto: el('ul', { class: 'lista-obs' }, faltaron.map((d) => el('li', { texto: APD.observacionDe(req[d.requisito] || d.requisito, d.observacion) }))) }));
+      }
+    }
     if (s.estado === 'con_observaciones') {
       const obs = datos.documento.filter((d) => d.solicitud_id === s.id && d.vigente && d.estado === 'con_observacion' && d.observacion);
       // Regresó desde el cotejo (C 3.2): la cita con resultado «con_observaciones», posterior a la última revisión, como
@@ -565,9 +585,7 @@
       const aviso = FormKit.aviso(el('div', { class: 'aviso', 'data-cancelada': '', tabindex: '-1' }), { tono: 'ok', titulo: `Cancelaste tu solicitud ${s.folio}`,
         texto: 'Puedes iniciar una solicitud nueva cuando quieras.' });
       document.querySelector('main .titulo-paso').after(aviso);
-      if (global.APD_CORREO) global.APD_CORREO.muestra(aviso.parentNode, { clave: 'S9', para: 'persona', a: { nombre: APD.nombreCompleto(persona), correo: persona.correo },
-        asunto: `Cancelaste tu solicitud ${s.folio}`, antes: aviso.nextSibling,
-        lineas: [`Tu solicitud ${s.folio} (${APD.TIPOS[s.tipo_acreditacion]}) quedó cancelada el ${fechaCorta(s.estado_desde)}.`, `Motivo: ${APD.paraTi(s.motivo_cierre)}`, 'Puedes iniciar una solicitud nueva cuando quieras.'] });
+      if (global.APD_CORREO) global.APD_CORREO.muestra(aviso.parentNode, { clave: 'S9', caso: 'persona', a: APD_CORREO.de(persona), antes: aviso.nextSibling, datos: { folio: s.folio, fecha: fechaCorta(s.estado_desde) } });
       aviso.focus();
     }
   }
@@ -613,9 +631,7 @@
     const a = numero && datos.acreditacion.find((x) => x.numero === numero && x.solicitante_id === persona.id);
     if (!a) return;
     const aviso = lugar('ok', 'Cancelaste la reposición de tu credencial', `Tu acreditación ${numero} sigue vigente. Si la necesitas, puedes pedir otra reposición.`);
-    if (global.APD_CORREO) global.APD_CORREO.muestra(aviso.parentNode, { clave: 'A9', para: 'persona', a: { nombre: APD.nombreCompleto(persona), correo: persona.correo },
-      asunto: `Cancelaste la reposición de tu credencial · ${numero}`, antes: aviso.nextSibling,
-      lineas: [`Acreditación de ${APD.TIPOS[a.tipo_acreditacion].toLowerCase()} ${numero}.`, 'Cancelaste la reposición de tu credencial. Tu acreditación sigue vigente.', 'Si la necesitas, puedes pedir otra en «Mis trámites».'] });
+    if (global.APD_CORREO) global.APD_CORREO.muestra(aviso.parentNode, { clave: 'A9', caso: 'cancelaste', a: APD_CORREO.de(persona), antes: aviso.nextSibling, datos: { tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase() } });
   }
 
   APD.cargar().then((datos) => {
