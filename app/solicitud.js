@@ -347,26 +347,14 @@
     const descarga = acuse.querySelector('[data-acuse-descarga]');
     if (descarga && folio) { descarga.href = `documento.html?doc=acuse&folio=${encodeURIComponent(folio)}`; descarga.hidden = false; }
     // Sin el resumen «Lo que enviaste» (Liber, 15/12/2026): el correo va antes de «Qué sigue»
-    correoDelAcuse(acuse, acuse.querySelector('.secuencia'), persona, folio, tipo, modalidad);
+    correoDelAcuse(acuse, acuse.querySelector('.secuencia'), persona, folio);
   }
 
   /* El correo del acuse (Liber, 14/12/2026; app/correos.js): S1 al enviar la solicitud, S8 (propuesto) al reenviar una
      corrección. Va entre los datos del acuse y «Qué sigue». */
-  function correoDelAcuse(acuse, resumen, persona, folio, tipo, modalidad) {
-    const fecha = ((acuse.querySelector('[data-acuse-fecha]') || {}).textContent || '').trim();
-    const tramite = `${APD.TIPOS[tipo]} · ${modalidad === 'renovacion' ? 'renovación' : 'solicitud nueva'}`;
-    const plazo = ((acuse.querySelector('[data-param="dias_habiles_revision"]') || {}).textContent || '10').trim();
-    APD_CORREO.muestra(acuse, Object.assign({ a: APD_CORREO.de(persona), antes: resumen }, acuse.dataset.correccion === 'si' ? {
-      clave: 'S8', asunto: `Recibimos la corrección de tu solicitud ${folio}`,
-      lineas: [`Folio: ${folio}. Acreditación: ${tramite}.`, fecha ? `Corrección recibida el ${fecha}.` : '',
-        'La Secretaría revisa los documentos que corregiste; lo que ya te aceptó no lo vuelve a revisar.',
-        'Si está en orden, te asigna una cita de cotejo documental. Si todavía falta algo, te lo indica por correo y en «Mis trámites».']
-    } : {
-      clave: 'S1', asunto: `Recibimos tu solicitud ${folio}`,
-      lineas: [`Folio: ${folio}. Acreditación: ${tramite}.`, fecha ? `Recibida el ${fecha}.` : '',
-        `La Secretaría revisa tus documentos en un plazo de hasta ${plazo} días hábiles.`,
-        'Va adjunto el acuse en PDF, con el resumen de lo que enviaste: tus datos y tus documentos.']
-    }));
+  function correoDelAcuse(acuse, resumen, persona, folio) {
+    const dias = ((acuse.querySelector('[data-param="dias_habiles_revision"]') || {}).textContent || '10').trim();
+    APD_CORREO.muestra(acuse, { clave: acuse.dataset.correccion === 'si' ? 'S8' : 'S1', a: APD_CORREO.de(persona), antes: resumen, datos: { folio, dias } });
   }
 
   /* Al reenviar con lo corregido, la confirmación es la de una corrección (sesión de trabajo del 23/10/2026, nuevo 6):

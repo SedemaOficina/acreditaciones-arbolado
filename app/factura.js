@@ -85,8 +85,7 @@
       const c = (datos.correccion || []).filter((x) => x.solicitud_id === s.id && x.dato === 'factura_quitada').pop();
       if (!c) return;
       APD.pintaAviso($('[data-hecho]'), 'ok', 'Se quitó la factura', `Era la ${c.valor_anterior}. Cargue la factura correcta de ${nombre}.`, true);
-      APD_CORREO.muestra($('[data-hecho]'), { clave: 'C8', para: 'personal', a: APD_CORREO.de(p), asunto: `Corregimos la factura de tu solicitud ${folio}`,
-        lineas: [`Folio: ${folio}. La Secretaría quitó una factura que se había cargado por error en tu solicitud.`, 'Te avisamos cuando esté la tuya. Tu solicitud sigue en trámite y conserva su lugar.'] });
+      APD_CORREO.muestra($('[data-hecho]'), { clave: 'C8', caso: 'factura', para: 'personal', a: APD_CORREO.de(p), datos: { folio } });
       history.replaceState(null, '', `factura.html?folio=${encodeURIComponent(folio)}${conPerfil}`);
     }
     /* ¿Es la factura de esta persona? (caso 2) La que va a su nombre se compara con su CURP (los 10 primeros caracteres del RFC
@@ -206,10 +205,7 @@
         APD.cargar().then((d) => {
           const amparadas = d.solicitud.filter((x) => x.factura_id === f.id);
           const a = amparadas.map((x) => APD_CORREO.de(d.solicitante.find((y) => y.id === x.solicitante_id))).filter(Boolean);
-          APD_CORREO.muestra($('[data-hecho]'), { clave: 'F1', para: 'personal', a, asunto: amparadas.length > 1 ? 'Tu factura está disponible' : `Tu factura está disponible · ${folio}`,
-            lineas: [amparadas.length > 1 ? `La Secretaría cargó la factura de ${f.nombre_receptor}, que ampara tu solicitud.` : `Folio: ${folio}. La Secretaría cargó tu factura, a nombre de ${f.nombre_receptor}.`,
-              `Folio fiscal: ${f.folio_fiscal}.`, 'La encuentras, en PDF y XML, en «Documentos de esta solicitud», en «Mis trámites».',
-              'Qué sigue: la Secretaría te asigna un grupo del curso y te avisa las fechas.'] });
+          APD_CORREO.muestra($('[data-hecho]'), { clave: 'F1', para: 'personal', a });
         });
       }
     });

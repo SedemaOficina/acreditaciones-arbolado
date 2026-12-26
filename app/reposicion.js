@@ -113,24 +113,15 @@
             pasos: [monto ? `Paga la cuota de reposición: ${monto}, e imprime tu comprobante.` : 'Paga la cuota de reposición e imprime tu comprobante.',
               `Acude a la oficina del ${sede} con tu identificación oficial, tu comprobante de pago y tu credencial deteriorada.`,
               'Ahí entregas la deteriorada y recibes la nueva, con el mismo número y la misma vigencia.'] });
-          // El correo de lo recibido (A9): por deterioro ya dice cuánto pagar, porque no hay acta que revisar
-          APD_CORREO.muestra($('[data-hecho]'), { clave: 'A9', a: APD_CORREO.de(persona),
-            asunto: `Recibimos tu solicitud de reposición · acreditación ${a.numero}`,
-            lineas: [`Acreditación ${a.numero}. Recibimos tu solicitud de reposición de la credencial por deterioro.`,
-              `Paga la cuota de reposición${monto ? `: ${monto}` : ''} y recoge tu credencial en la oficina del ${sede}. Lleva tu identificación oficial, tu comprobante de pago y la credencial deteriorada: la entregas al recibir la nueva.`,
-              ...APD_CORREO.dondePagar(datos),
-              'Tu credencial repuesta conserva el mismo número y la misma vigencia.'] });
+          // El correo de lo recibido (A9): por deterioro ya puede pagar, porque no hay acta que revisar
+          APD_CORREO.muestra($('[data-hecho]'), { clave: 'A9', caso: 'deterioro', a: APD_CORREO.de(persona), datos: { tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase(), sede } });
           return;
         }
         FormKit.resultado($('[data-hecho]'), { tono: 'ok', titulo: corrige ? 'Recibimos tu acta corregida' : 'Recibimos tu solicitud de reposición',
           pasos: ['La Secretaría revisa tu acta.', 'Te indica en «Mis trámites» si debes corregir algo o, si está completa, cuánto pagar.',
             `Pagas la cuota de reposición y recoges tu credencial en la oficina del ${sede}, con el mismo número y la misma vigencia.`] });
         // El correo de lo recibido (A9, paso «solicitud recibida», propuesto; Liber, 14/12/2026)
-        APD_CORREO.muestra($('[data-hecho]'), { clave: 'A9', a: APD_CORREO.de(persona),
-          asunto: `${corrige ? 'Recibimos tu acta corregida' : 'Recibimos tu solicitud de reposición'} · acreditación ${a.numero}`,
-          lineas: [`Acreditación ${a.numero}. ${corrige ? 'Recibimos el acta corregida.' : 'Recibimos tu solicitud de reposición de la credencial, con el acta.'}`,
-            'La Secretaría revisa tu acta y te avisa por correo si debes corregir algo o, si está completa, cuánto pagar y dónde recoger tu credencial.',
-            'Tu credencial repuesta conserva el mismo número y la misma vigencia.'] });
+        APD_CORREO.muestra($('[data-hecho]'), { clave: 'A9', caso: corrige ? 'corregida' : 'recibida', a: APD_CORREO.de(persona), datos: { tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase() } });
       }
     });
   }).catch(() => falla('No se pudo cargar tu información. Intenta de nuevo más tarde.'));
