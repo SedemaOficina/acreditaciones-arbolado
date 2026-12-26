@@ -84,7 +84,7 @@ window.FORMKIT_OPCIONES = {
           ['Vigente desde el', desde],
           ['Vence el', APD.fechaCorta(f.vence_en)]
         ]),
-        el('p', { class: 'texto-gris', texto: `Es una renovación. Antes del ${desde}, pide la credencial anterior y verifica su número.` })
+        el('p', { class: 'texto-gris', texto: `Antes del ${desde}, pide la credencial anterior y verifica su número.` })
       );
     } else {
       const vigente = f.situacion === 'Vigente';

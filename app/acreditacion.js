@@ -19,8 +19,11 @@
   /* El correo que sale al cancelar la acreditación (A8; Liber, 14/12/2026; app/correos.js) */
   function correoDeLaCancelacion(datos, a) {
     const p = datos.solicitante.find((x) => x.id === a.solicitante_id);
-    APD_CORREO.muestra($('[data-hecho]'), { clave: 'A8', para: 'personal', a: APD_CORREO.de(p),
-      datos: { tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase(), fecha: APD.fechaLarga(a.cancelada_en || APD.hoy(datos)) },
+    // Se canceló sólo la renovada que no había empezado: la anterior sigue vigente y el correo lo dice (26/12/2026)
+    const previa = APD.iniciaEn(a) > APD.diaDe(a.cancelada_en || APD.hoy(datos)) ? APD.renuevaA(datos, a) : null;
+    const sigue = previa && !previa.cancelada_en ? previa : null;
+    APD_CORREO.muestra($('[data-hecho]'), { clave: 'A8', caso: sigue ? 'renovada' : undefined, para: 'personal', a: APD_CORREO.de(p),
+      datos: { hasta: sigue ? APD.fechaLarga(sigue.vence_en) : '', desde: APD.fechaLarga(APD.iniciaEn(a)), tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase(), fecha: APD.fechaLarga(a.cancelada_en || APD.hoy(datos)) },
       nota: 'Pendiente (P120): la forma de notificación la fija la Dirección Jurídica.' });
   }
 
@@ -67,7 +70,7 @@
       ['Número de acreditación', a.numero],
       ...APD.fechasDeVigencia(a),
       ['Vence el', fechaCorta(a.vence_en)],
-      ['Renueva la', anterior ? anterior.numero : ''],
+      [a.solicitud_id && datos.solicitud.some((s) => s.id === a.solicitud_id && s.modalidad === 'renovacion') ? 'Renueva la' : 'Empieza al vencer la', anterior ? anterior.numero : ''],
       ['Renovada con la', renovada ? renovada.numero : ''],
       ['Origen', ORIGEN[a.origen] || a.origen],
       ['Credencial entregada el', a.origen === 'sistema' ? (a.entregada_en ? fechaCorta(a.entregada_en) : 'Todavía no se entrega') : '']

@@ -20,6 +20,8 @@
      fundamento, de tú; sin «Renovar» (una cancelada no se renueva) ni reposición */
   function fichaCancelada(datos, a) {
     const v = APD.vigencia('cancelada');
+    // Se canceló sólo la renovada que no había empezado: la anterior sigue vigente (26/12/2026)
+    const otra = datos.acreditacion.find((x) => x.solicitante_id === a.solicitante_id && x.tipo_acreditacion === a.tipo_acreditacion && ['vigente', 'por_vencer'].includes(APD.situacion(datos, x)));
     return el('article', { class: 'ficha' }, [
       el('div', { class: 'ficha-cabeza' }, [el('h4', { class: 'ficha-titulo', texto: APD.TIPOS[a.tipo_acreditacion] }), estado(v.texto, v.tono)]),
       datosLista([
@@ -30,7 +32,7 @@
         ['Fundamento', APD.limpia(a.cancelacion_fundamento)],
         ['Origen', a.origen === 'kobo' ? 'Registro anterior de la Secretaría' : '']
       ]),
-      el('p', { class: 'ficha-sigue', texto: 'La Secretaría canceló tu acreditación: ya no puedes trabajar con ella y no se puede renovar.' })
+      el('p', { class: 'ficha-sigue', texto: `La Secretaría canceló ${otra ? 'esta' : 'tu'} acreditación: ya no puedes trabajar con ella y no se puede renovar.${otra ? ` La ${otra.numero} sigue vigente.` : ''}` })
     ]);
   }
   /* Reposición de la credencial (P140, sesión de trabajo del 23/10/2026): en qué va, qué te toca y, si se puede, «Pedir la
@@ -148,7 +150,11 @@
       return conReposicion();
     }
     const ultima = APD.acreditacionesDe(datos, { id: a.solicitante_id }).find((x) => x.tipo_acreditacion === a.tipo_acreditacion) === a;
-    if (!ultima) return conReposicion();
+    if (!ultima) {
+      // Su renovación se canceló antes de empezar: ésta vale hasta su fecha (26/12/2026)
+      if (['vigente', 'por_vencer'].includes(sit)) ficha.append(el('p', { class: 'ficha-sigue', texto: `Sigue vigente: puedes trabajar con ella hasta el ${fechaCorta(a.vence_en)}.` }));
+      return conReposicion();
+    }
     const o = op[a.tipo_acreditacion];
     if (o.disponible && o.modalidad === 'renovacion') {
       const limite = APD.sumaMeses(a.vence_en, APD.parametro(datos, 'meses_despues_renovacion') || 12);
@@ -176,9 +182,11 @@
   function ordenaAcreditaciones(datos, acs, op) {
     const pide = (a) => Number(Boolean(APD.reposicionAbierta(datos, a)) || porRenovar(datos, a, op));
     const ultima = (a) => acs.find((x) => x.tipo_acreditacion === a.tipo_acreditacion);
-    const espera = (a) => APD.situacion(datos, a) === 'por_iniciar';
-    // La renovada a tiempo no sustituye todavía a la anterior: se ven las dos, primero la que vale hoy (26/12/2026)
-    const actual = (a) => ultima(a) === a || (espera(ultima(a)) && ['vigente', 'por_vencer'].includes(APD.situacion(datos, a)));
+    const vale = (a) => ['vigente', 'por_vencer'].includes(APD.situacion(datos, a));
+    // La renovada que todavía no empieza, o que se canceló antes de empezar, no sustituye a la anterior: se ven las dos,
+    // primero la que vale hoy (26/12/2026)
+    const actual = (a) => ultima(a) === a || vale(a);
+    const espera = (a) => !vale(a) && acs.some((x) => x.tipo_acreditacion === a.tipo_acreditacion && vale(x));
     return { actuales: acs.filter(actual).sort((x, y) => pide(y) - pide(x) || Number(espera(x)) - Number(espera(y))), pasadas: acs.filter((a) => !actual(a)) };
   }
 

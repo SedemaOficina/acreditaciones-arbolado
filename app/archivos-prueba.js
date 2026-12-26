@@ -868,8 +868,7 @@
       const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4,}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
       const numero = `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
       // Renovada a tiempo: empieza al día siguiente del vencimiento anterior; si ya venció, desde la emisión (26/12/2026)
-      const desde = anterior && anterior.vence_en >= dia ? APD.sumaDias(anterior.vence_en, 1) : dia;
-      const vence = APD.sumaDias(APD.sumaMeses(desde, 12), -1);
+      const { desde, vence } = APD.vigenciaNueva(d, s.solicitante_id, s.tipo_acreditacion, dia);
       const a = { id: `prueba-${numero}`, numero, origen: 'sistema', vence_en: vence, emitida_en: dia, vigente_desde: desde, de_prueba: true, cancelada_en: null,
         entregada_en: entregada ? dia : null, folio_origen: null, solicitud_id: s.id, cancelada_por: null, solicitante_id: s.solicitante_id, tipo_acreditacion: s.tipo_acreditacion,
         cancelacion_motivo: null, cancelacion_fundamento: null };
