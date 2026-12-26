@@ -196,6 +196,12 @@ const ENTREGADA = `
      ${FOTO_DOC('(SELECT solicitud_id FROM a)')}
      ${DOC_PEQUENO('(SELECT solicitud_id FROM a)', 'acuse_entrega')}
      UPDATE apd.acreditacion SET entregada_en = apd.hoy() WHERE id = (SELECT id FROM a);`;
+/* Una credencial por entregar; y con su fotografía y su comprobante ya cargados, en la tabla temporal a */
+const POR_ENTREGAR = "origen = 'sistema' AND entregada_en IS NULL AND cancelada_en IS NULL";
+const LISTA_PARA_ENTREGAR = `
+     CREATE TEMP TABLE a AS SELECT id, solicitud_id FROM apd.acreditacion WHERE ${POR_ENTREGAR} LIMIT 1;
+     ${FOTO_DOC('(SELECT solicitud_id FROM a)')}
+     ${DOC_PEQUENO('(SELECT solicitud_id FROM a)', 'acuse_entrega')}`;
 const PERFIL = (perfil) => `SELECT set_config('apd.perfil', '${perfil}', true);`;
 /* Cambia un parámetro como lo haría la pantalla «Configuración» (decisiones del 13/12/2026): la administración, con motivo
    y, en los del nivel B, con el fundamento; después deja el contexto como estaba (sin perfil) */
@@ -958,6 +964,7 @@ const casos = [
        ASSERT (SELECT count(*) FROM apd.documento WHERE solicitud_id = (SELECT solicitud_id FROM a) AND requisito IN ('foto_credencial', 'acuse_entrega') AND NOT vigente) = 2;
        ASSERT NOT EXISTS (SELECT 1 FROM apd.documento WHERE solicitud_id = (SELECT solicitud_id FROM a) AND requisito IN ('foto_credencial', 'acuse_entrega') AND vigente);
      END $$;
+     ${PERFIL('revision_cotejo')}
      ${FOTO_DOC('(SELECT solicitud_id FROM a)')}
      ${DOC_PEQUENO('(SELECT solicitud_id FROM a)', 'acuse_entrega')}
      UPDATE apd.acreditacion SET entregada_en = apd.hoy() WHERE id = (SELECT id FROM a);
@@ -3297,7 +3304,67 @@ const casos = [
      ASSERT NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'apd'::regnamespace
                          AND proname IN ('avisar_por_telefono', 'es_asistida', 'asistida_sin_activar', 'comprobar_lectura', 'comprobar_perfil_asistido'));
      ASSERT NOT EXISTS (SELECT 1 FROM apd.parametro WHERE clave = 'perfiles_registro_asistido');
-     ASSERT NOT EXISTS (SELECT 1 FROM apd.fotografia WHERE origen NOT IN ('en_linea', 'cotejo')); END $$;`]
+     ASSERT NOT EXISTS (SELECT 1 FROM apd.fotografia WHERE origen NOT IN ('en_linea', 'cotejo')); END $$;`],
+
+  // ── Quién atiende en el Vivero: citas, entrega y reposición (perfiles_atienden, 26/12/2026) ──
+  ...['capacitacion', 'directivo', 'instructor', 'facturacion', 'emision', 'consulta', ''].flatMap((p) => {
+    const quien = p || 'sin perfil';
+    return [
+      ...['acta_aceptada', 'con_observaciones', 'cancelada'].map((e) => [`Una reposición no la pasa a «${e}» «${quien}»`, { codigo: 'reposicion_solo_consulta' }, '2026-12-09 12:00', `
+     ${PERFIL(p)}
+     UPDATE apd.reposicion SET estado = '${e}', observacion = 'Prueba automática' WHERE acreditacion_id = ${REPOS('solicitada')};`]),
+      [`Una credencial repuesta no la entrega «${quien}»`, { codigo: 'reposicion_solo_consulta' }, '2026-12-09 12:00', `
+     ${FACTURA_REPOS()}
+     ${PERFIL(p)}
+     ${REPONE()}`],
+      [`La fotografía de la credencial no la carga «${quien}»`, { codigo: 'carga_de_personal' }, null, `
+     CREATE TEMP TABLE a AS SELECT solicitud_id FROM apd.acreditacion WHERE ${POR_ENTREGAR} LIMIT 1;
+     ${PERFIL(p)}
+     ${FOTO_DOC('(SELECT solicitud_id FROM a)')}`],
+      [`El comprobante de recepción no lo carga «${quien}»`, { codigo: 'carga_de_personal' }, null, `
+     CREATE TEMP TABLE a AS SELECT solicitud_id FROM apd.acreditacion WHERE ${POR_ENTREGAR} LIMIT 1;
+     ${PERFIL(p)}
+     ${DOC_PEQUENO('(SELECT solicitud_id FROM a)', 'acuse_entrega')}`],
+      [`La entrega de una credencial no la registra «${quien}»`, { codigo: 'carga_de_personal' }, null, `
+     ${LISTA_PARA_ENTREGAR}
+     ${PERFIL(p)}
+     UPDATE apd.acreditacion SET entregada_en = apd.hoy() WHERE id = (SELECT id FROM a);`]
+    ];
+  }),
+  ...[['revision_cotejo', 'ok'], ['administracion', 'ok'], ...['capacitacion', 'directivo', 'instructor', 'facturacion', 'emision', 'consulta', ''].map((p) => [p, { codigo: 'carga_de_personal' }])].map(([p, espera]) =>
+    [`La constancia de la cita ${espera === 'ok' ? 'la' : 'no la'} carga «${p || 'sin perfil'}»`, espera, null, `
+     ${PUBLICO_EN_CITA}
+     ${CORRIGE('revision_cotejo', 'cita')}
+     UPDATE apd.solicitud SET factura_con_datos = true WHERE id = (SELECT id FROM s);
+     ${PERFIL(p)}
+     ${CONSTANCIA_EN_CITA}`, 'admin']),
+  ...['solicitante', 'sistema', 'migracion', ''].map((tipo) => [`La entrega de una credencial no la registra una sesión «${tipo || 'sin tipo'}»`, { codigo: 'carga_de_personal' }, null, `
+     ${LISTA_PARA_ENTREGAR}
+     SELECT set_config('apd.usuario_tipo', '${tipo}', true);
+     UPDATE apd.acreditacion SET entregada_en = apd.hoy() WHERE id = (SELECT id FROM a);`]),
+  ['La entrega de una credencial pide la cuenta de quien la registra', { codigo: 'carga_de_personal' }, null, `
+     ${LISTA_PARA_ENTREGAR}
+     SELECT set_config('apd.usuario', '', true);
+     UPDATE apd.acreditacion SET entregada_en = apd.hoy() WHERE id = (SELECT id FROM a);`],
+  ['Una reposición no la cancela una sesión sin tipo', { codigo: 'reposicion_solo_consulta' }, '2026-12-09 12:00', `
+     SELECT set_config('apd.usuario_tipo', '', true);
+     UPDATE apd.reposicion SET estado = 'cancelada', observacion = 'Prueba automática' WHERE acreditacion_id = ${REPOS('solicitada')};`],
+  ...['revision_cotejo', 'administracion'].flatMap((p) => [
+    [`La credencial la entrega «${p}», con su fotografía y su comprobante`, 'ok', null, `
+     ${PERFIL(p)}
+     ${ENTREGADA}
+     DO $$ BEGIN ASSERT (SELECT entregada_en = apd.hoy() FROM apd.acreditacion WHERE id = (SELECT id FROM a)); END $$;`],
+    [`La reposición la atiende «${p}»: acepta el acta y entrega la credencial repuesta`, 'ok', '2026-12-09 12:00', `
+     ${PERFIL(p)}
+     UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};
+     ${FACTURA_REPOS()}
+     ${REPONE(`id = (SELECT id FROM apd.reposicion WHERE estado = 'acta_aceptada' ORDER BY solicitada_en LIMIT 1)`)}`]
+  ]),
+  ['Al cancelar la acreditación, la Dirección cancela también su reposición abierta', 'ok', '2026-12-09 12:00', `
+     CREATE TEMP TABLE r AS SELECT id, acreditacion_id FROM apd.reposicion WHERE estado = 'solicitada' ORDER BY solicitada_en LIMIT 1;
+     ${PERFIL('directivo')}
+     UPDATE apd.acreditacion SET cancelacion_motivo = 'Prueba de cancelación', cancelacion_fundamento = 'Prueba' WHERE id = (SELECT acreditacion_id FROM r);
+     DO $$ BEGIN ASSERT (SELECT estado = 'cancelada' FROM apd.reposicion WHERE id = (SELECT id FROM r)); END $$;`]
 ];
 
 let fallas = 0;

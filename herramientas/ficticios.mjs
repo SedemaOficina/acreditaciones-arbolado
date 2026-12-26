@@ -349,7 +349,8 @@ function emitirAcreditacion(s, fecha) {
 }
 function entregar(s, fecha) {
   en(fecha, '12:00');
-  como(EMISION, 'personal');
+  // La entrega la registra quien atiende en el Vivero (perfiles_atienden, 26/12/2026)
+  como(EMISION, 'personal', 'revision_cotejo');
   // En el lugar: fotografía para la credencial; luego firma de recibido (el personal carga el comprobante
   // firmado y escaneado) y después marca la entrega
   emitir(`INSERT INTO apd.documento (id, solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
