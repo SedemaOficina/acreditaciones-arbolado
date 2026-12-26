@@ -3597,8 +3597,34 @@ const casos = [
      UPDATE apd.solicitante SET estado = '${e}' WHERE id = ${ACTIVA};`]),
     [`La entrada de una cuenta no la bloquea a mano «${p || 'sin perfil'}»`, { codigo: 'bloqueo_de_personal' }, null, `
      ${PERFIL(p)}
-     UPDATE apd.solicitante SET bloqueada_hasta = now() + interval '10 years' WHERE id = ${ACTIVA};`]
+     UPDATE apd.solicitante SET bloqueada_hasta = now() + interval '10 years' WHERE id = ${ACTIVA};`],
+    [`Los intentos de entrada de una cuenta no los escribe «${p || 'sin perfil'}»`, { codigo: 'bloqueo_de_personal' }, null, `
+     ${PERFIL(p)}
+     UPDATE apd.solicitante SET intentos_fallidos = 50 WHERE id = ${ACTIVA};`],
+    [`Un bloqueo por intentos no lo quita «${p || 'sin perfil'}»`, { codigo: 'bloqueo_de_personal' }, null, `
+     CREATE TEMP TABLE c AS SELECT ${ACTIVA} AS id;
+     ${COMO('sistema')}
+     UPDATE apd.solicitante SET intentos_fallidos = 5 WHERE id = (SELECT id FROM c);
+     ${COMO('personal')} ${PERFIL(p)}
+     UPDATE apd.solicitante SET intentos_fallidos = 0, bloqueada_hasta = NULL WHERE id = (SELECT id FROM c);`]
   ]),
+  ...['directivo', 'administracion'].map((p) => [`Un bloqueo por intentos lo quita «${p}»`, 'ok', null, `
+     CREATE TEMP TABLE c AS SELECT ${ACTIVA} AS id;
+     ${COMO('sistema')}
+     UPDATE apd.solicitante SET intentos_fallidos = 5 WHERE id = (SELECT id FROM c);
+     ${COMO('personal')} ${PERFIL(p)}
+     UPDATE apd.solicitante SET intentos_fallidos = 0, bloqueada_hasta = NULL WHERE id = (SELECT id FROM c);
+     DO $$ BEGIN ASSERT (SELECT bloqueada_hasta IS NULL FROM apd.solicitante WHERE id = (SELECT id FROM c)); END $$;`]),
+  ...['', 'sistema'].map((tipo) => [`La entrada en línea cuenta los intentos, bloquea y vuelve a cero con una sesión «${tipo || 'sin tipo'}»`, 'ok', '2026-12-09 10:00', `
+     SELECT set_config('apd.usuario', '', true), set_config('apd.usuario_tipo', '${tipo}', true), set_config('apd.perfil', '', true);
+     CREATE TEMP TABLE c AS SELECT id, curp FROM apd.solicitante WHERE id = ${ACTIVA};
+     ${INTENTOS5}
+     DO $$ BEGIN ASSERT (SELECT bloqueada_hasta > apd.ahora() FROM apd.solicitante WHERE id = (SELECT id FROM c)); END $$;
+     SELECT set_config('apd.ahora_simulado', '2026-12-09 10:16:00-06', true);
+     DO $$ BEGIN
+       ASSERT apd.acceso_correcto((SELECT curp FROM c));
+       ASSERT (SELECT intentos_fallidos = 0 AND bloqueada_hasta IS NULL FROM apd.solicitante WHERE id = (SELECT id FROM c));
+     END $$;`]),
   ...['revision_cotejo', 'administracion'].map((p) => [`Al registrar que no es la persona, «${p}» deja la cuenta bloqueada`, 'ok', DIA_CITA, `
      CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
      ${PERFIL(p)}

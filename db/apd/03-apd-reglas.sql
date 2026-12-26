@@ -764,7 +764,7 @@ DECLARE
   cambio_estado text := CASE WHEN NEW.estado IS DISTINCT FROM OLD.estado THEN format('%s → %s', OLD.estado, NEW.estado) END;
   bloqueo_antes boolean;
   bloqueo_despues boolean;
-  bloqueada_a_mano boolean := NEW.bloqueada_hasta IS NOT NULL AND NEW.bloqueada_hasta IS DISTINCT FROM OLD.bloqueada_hasta;
+  toca_la_entrada boolean := (NEW.estado, NEW.intentos_fallidos, NEW.bloqueada_hasta) IS DISTINCT FROM (OLD.estado, OLD.intentos_fallidos, OLD.bloqueada_hasta);
 BEGIN
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
   PERFORM apd.comprobar_pertenencia(OLD.id);
@@ -835,11 +835,11 @@ BEGIN
   IF OLD.bloqueo_motivo IS NOT NULL AND NEW.bloqueo_motivo IS NOT NULL AND NEW.estado <> 'bloqueada' THEN
     PERFORM apd.error('bloqueo_por_identidad', 'La cuenta sigue bloqueada mientras la Secretaría aclara la identidad de la persona');
   END IF;
-  -- Del personal, el estado de una cuenta y hasta cuándo está bloqueada los cambia sólo la Dirección o la administración
-  -- (perfiles_reabren, 26/12/2026); lo que resulta de una cita lo pone la base
-  IF (NEW.estado IS DISTINCT FROM OLD.estado OR bloqueada_a_mano) AND apd.contexto('usuario_tipo') = 'personal'
+  -- Del personal, el estado de una cuenta, sus intentos de entrada y su bloqueo los cambia sólo la Dirección o la
+  -- administración (perfiles_reabren, 26/12/2026); lo que resulta de una cita lo pone la base, y los intentos, la entrada
+  IF toca_la_entrada AND apd.contexto('usuario_tipo') = 'personal'
      AND pg_trigger_depth() < 2 AND (apd.contexto('usuario') = '' OR NOT apd.perfil_en('perfiles_reabren')) THEN
-    PERFORM apd.error('bloqueo_de_personal', 'El estado de una cuenta lo cambia la Dirección o la administración del sistema');
+    PERFORM apd.error('bloqueo_de_personal', 'El estado y el bloqueo de una cuenta los cambia la Dirección o la administración del sistema');
   END IF;
   IF NEW.curp <> OLD.curp THEN
     IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('motivo') = '' THEN

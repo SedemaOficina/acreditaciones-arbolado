@@ -336,7 +336,7 @@ cargar los documentos de la cita y de la entrega, registrar la entrega de la cre
 `carga_de_personal`, `reposicion_solo_consulta`). La revisión queda a nombre de la cuenta en sesión, y la tarea diaria sólo
 cierra las citas que se quedaron en pausa un día anterior (`apd.cerrar_pausas_vencidas`). La cita de
 cotejo la asignan y reprograman esos dos perfiles y la Dirección (`perfiles_reabren`; `cita_de_personal`). Una cuenta se bloquea
-por identidad sólo al registrar en su cita que no es la persona; su estado lo cambia la Dirección o la administración
+por identidad sólo al registrar en su cita que no es la persona; su estado y el bloqueo de su entrada los cambia la Dirección o la administración
 (`perfiles_reabren`; `bloqueo_de_personal`). La asistencia y la calificación las registra
 la persona instructora de ese grupo o la administración (`apd.lleva_el_grupo`). Las reglas nombran a quién sí puede: un perfil
 fuera de la lista, o ninguno, no pasa (`apd.perfil_en`). Quien no está en la lista recibe `cancelar_sin_permiso`,
