@@ -3994,3 +3994,15 @@ Parte D del repaso contra las skills del 25/12/2026. Solo documentos.
 - Tres decisiones de Liber en DECISIONES. La renovación desde 90 días antes se construye en otro bloque: mientras, el sistema sigue
   con la ventana de 30 días.
 - Sitio, base, lineamientos y correos, sin cambios.
+
+## 2026-12-26 · Bloque 219 · Permisos por perfil en la entrega, la reposición y la asistencia
+
+Sigue al bloque 209: las reglas de la base nombran a quién sí puede. Liber lo aprobó en la ficha del 26/12/2026.
+
+- Parámetro nuevo `perfiles_atienden` (nivel C): atención de trámites y administración cargan los documentos de la cita y de la
+  entrega, registran la entrega de la credencial y atienden las reposiciones.
+- Asistencia y pase de lista: la persona instructora de ese grupo o la administración, igual que la calificación
+  (`apd.lleva_el_grupo`).
+- Un documento cargado deja de ser el vigente sólo por las reglas de la base.
+- PROCESO-Y-REGLAS y REGLAS, al día. A la vista, sólo un renglón nuevo en «Configuración».
+- Lineamientos, correos y pantallas, sin cambios.

@@ -179,7 +179,7 @@ renueva (R63).
 | Cargar la factura del pago (PDF y XML) y quitar la que se cargó por error | — | — | ● | — | — | — | ● | — |
 | Armar grupos e inscribir personas | — | ● | — | — | — | ◐ | ● | — |
 | Asignar instructor, confirmar el grupo y ajustar su cupo y la hora de su examen | — | — | — | ● | — | ◐ | ● | — |
-| Capturar asistencia, pasar lista y aplicar el examen (sólo sus grupos) | — | — | — | — | ● | — | — | — |
+| Capturar asistencia, pasar lista y aplicar el examen (la persona instructora, sólo en sus grupos) | — | — | — | — | ● | — | ● | — |
 | Emitir y entregar la credencial | — | ● | — | — | — | ◐ | ● | — |
 | Revisar el acta y entregar la credencial repuesta (recibir la deteriorada) | — | ● | — | — | — | ◐ | ● | — |
 | Cancelar una acreditación (motivo y fundamento) | — | — | — | — | — | ● | ● | — |
@@ -206,7 +206,7 @@ renueva (R63).
 |---|---|---|---|
 | **A.** Operación | Lo que los lineamientos dejan a la Secretaría dar a conocer en la plataforma | Administración, con motivo. Capacitación, sólo horarios y lugares del curso y del examen | Horario y lugar del curso y del examen, horario de citas y citas por horario, sede e informes, instrucciones de pago, lugar de entrega, RFC emisor de las facturas, lugares extra al ajustar un cupo |
 | **B.** Plazos y umbrales | Lo que fijan los lineamientos | Sólo administración, con motivo y el acuerdo de la Gaceta que lo funda | Plazos de revisión, corrección, cita y reapertura; 2 oportunidades de corrección; una reprogramación; ventana de renovación; años de poda y 30 días de tolerancia; cupos; preguntas y minutos del examen; quien firma la credencial |
-| **C.** No se abre | Reglas de fondo y de seguridad | Nadie desde la plataforma: sólo una versión nueva del sistema | Edad mínima, bloqueo de la cuenta, los perfiles que cancelan, reabren, corrigen datos o asignan instructor; vigencia de un año y escala de calificación |
+| **C.** No se abre | Reglas de fondo y de seguridad | Nadie desde la plataforma: sólo una versión nueva del sistema | Edad mínima, bloqueo de la cuenta, los perfiles que cancelan, reabren, corrigen datos, asignan instructor o atienden en el Vivero; vigencia de un año y escala de calificación |
 
 Un cambio aplica hacia adelante: cada grupo guarda al crearse su duración, asistencia mínima, calificación mínima y
 cupos, y un examen ya generado conserva sus preguntas y minutos. Todo cambio queda en la bitácora con su motivo.
@@ -433,9 +433,9 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla.*
 
-**R32.** El instructor, personal de la Secretaría, captura la asistencia día por día en «Asistencia», a la que entra desde «Mis grupos»: la lista del día con la fotografía de cada persona, «¿Asistió?» Sí o No y «Todas asistieron» (decisiones 2026-10-18 y 2026-10-21). Nunca de un día que no ha ocurrido; se corrige mientras el curso siga, y quien ya tiene su calificación no cambia su asistencia. Al guardar un día, el botón principal lleva al siguiente («Seguir con el día N») y, al guardar el penúltimo, al pase de lista del último día en «Aplicación de examen» (decisión 2026-10-24). El último día se registra al pasar lista en el salón de cómputo (P94, decisión 2026-10-18): la base no acepta un examen sin ese pase de lista ni fuera del último día; en la renovación, de un solo día, la asistencia es el propio pase de lista. Avisa a quién no puede faltar más y a quién no le alcanza para el examen; la vista de conjunto, día por día, está en la ficha del grupo.
+**R32.** El instructor, personal de la Secretaría, captura la asistencia día por día en «Asistencia», a la que entra desde «Mis grupos»: la lista del día con la fotografía de cada persona, «¿Asistió?» Sí o No y «Todas asistieron» (decisiones 2026-10-18 y 2026-10-21). La registra sólo la persona instructora de ese grupo o la administración del sistema (decisión 2026-12-26). Nunca de un día que no ha ocurrido; se corrige mientras el curso siga, y quien ya tiene su calificación no cambia su asistencia. Al guardar un día, el botón principal lleva al siguiente («Seguir con el día N») y, al guardar el penúltimo, al pase de lista del último día en «Aplicación de examen» (decisión 2026-10-24). El último día se registra al pasar lista en el salón de cómputo (P94, decisión 2026-10-18): la base no acepta un examen sin ese pase de lista ni fuera del último día; en la renovación, de un solo día, la asistencia es el propio pase de lista. Avisa a quién no puede faltar más y a quién no le alcanza para el examen; la vista de conjunto, día por día, está en la ficha del grupo.
 
-*Origen: decisión. Vive en: Base · pantalla. Último cambio: 23/12/2026.*
+*Origen: decisión. Vive en: Base · pantalla. Último cambio: 26/12/2026.*
 
 **R34.** Calificación mínima: 7.0 en poda y 8.0 en dictaminador. El resultado sale solo de la calificación del examen escrito: la evaluación técnica (práctica) del instructor se desarrollará después (decisión 2026-10-23, P83), y entonces se define cómo se combina con el escrito. Redondeo: un decimal, sin redondear hacia arriba (P88).
 

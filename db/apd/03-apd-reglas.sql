@@ -3432,6 +3432,15 @@ CREATE TRIGGER inscripcion_aplicar AFTER INSERT OR UPDATE ON apd.inscripcion
 
 -- ───────────────────────────── Asistencia y examen ─────────────────────────────
 
+-- La asistencia y la calificación las registra, del personal, la persona instructora de ese grupo o la administración
+-- (24/12/2026 la calificación; 26/12/2026 la asistencia)
+CREATE FUNCTION apd.lleva_el_grupo(g apd.grupo) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT apd.contexto('usuario_tipo') = 'personal' AND apd.contexto('usuario') <> ''
+     AND (apd.contexto('perfil') = 'administracion'
+          OR (apd.contexto('perfil') = 'instructor' AND g.instructor IS NOT DISTINCT FROM apd.contexto('usuario')))
+$$;
+COMMENT ON FUNCTION apd.lleva_el_grupo(apd.grupo) IS 'Quien escribe es la persona instructora de ese grupo o la administración: registra su asistencia y sus calificaciones.';
+
 CREATE FUNCTION apd.asistencia_captura() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   g apd.grupo;
@@ -3442,10 +3451,10 @@ BEGIN
   -- esperan, y esta captura ve lo que hicieron
   SELECT i.activa, i.solicitud_id INTO activa, sol FROM apd.inscripcion i WHERE i.id = NEW.inscripcion_id FOR UPDATE;
   SELECT gr.* INTO g FROM apd.inscripcion i JOIN apd.grupo gr ON gr.id = i.grupo_id WHERE i.id = NEW.inscripcion_id;
-  -- La asistencia la captura el personal (instructor), a su propio nombre: quien capturó lo pone la base con la cuenta de
-  -- la sesión (D-06, en lo que se puede en la base)
-  IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('usuario') = '' THEN
-    PERFORM apd.error('captura_de_personal', 'La asistencia la captura el personal de la Secretaría con su cuenta');
+  -- La asistencia la captura, a su propio nombre, la persona instructora de ese grupo o la administración: quien capturó lo
+  -- pone la base con la cuenta de la sesión (D-06; 26/12/2026)
+  IF NOT apd.lleva_el_grupo(g) THEN
+    PERFORM apd.error('captura_de_personal', 'La asistencia la captura la persona instructora del grupo o la administración, con su cuenta');
   END IF;
   NEW.capturada_por := apd.contexto('usuario');
   IF NOT activa THEN
@@ -3491,8 +3500,8 @@ BEGIN
   -- Mismo bloqueo que la captura (E2-03): un examen simultáneo espera
   SELECT i.solicitud_id INTO sol FROM apd.inscripcion i WHERE i.id = OLD.inscripcion_id FOR UPDATE;
   SELECT gr.* INTO g FROM apd.inscripcion i JOIN apd.grupo gr ON gr.id = i.grupo_id WHERE i.id = OLD.inscripcion_id;
-  IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('usuario') = '' THEN
-    PERFORM apd.error('captura_de_personal', 'El pase de lista lo deshace el personal de la Secretaría con su cuenta');
+  IF NOT apd.lleva_el_grupo(g) THEN
+    PERFORM apd.error('captura_de_personal', 'El pase de lista lo deshace la persona instructora del grupo o la administración, con su cuenta');
   END IF;
   IF g.estado <> 'en_curso' THEN
     PERFORM apd.error('grupo_no_en_curso', 'El pase de lista se deshace mientras el curso está en marcha');
@@ -3525,8 +3534,7 @@ BEGIN
   IF apd.contexto('usuario_tipo') NOT IN ('personal', 'sistema') OR apd.contexto('usuario') = '' THEN
     PERFORM apd.error('captura_de_personal', 'La calificación la captura el personal de la Secretaría con su cuenta');
   END IF;
-  IF apd.contexto('usuario_tipo') = 'personal' AND NOT (apd.contexto('perfil') = 'administracion'
-       OR (apd.contexto('perfil') = 'instructor' AND g.instructor IS NOT DISTINCT FROM apd.contexto('usuario'))) THEN
+  IF apd.contexto('usuario_tipo') = 'personal' AND NOT apd.lleva_el_grupo(g) THEN
     PERFORM apd.error('examen_sin_permiso', 'La calificación la registra el examen en línea, la persona instructora del grupo o la administración');
   END IF;
   NEW.origen := CASE apd.contexto('usuario_tipo') WHEN 'sistema' THEN 'examen_web' ELSE 'captura' END;
