@@ -2831,6 +2831,11 @@ BEGIN
   IF NEW.vigente AND NOT OLD.vigente THEN
     PERFORM apd.error('documento_inmutable', 'Una carga sustituida no vuelve a ser la vigente');
   END IF;
+  -- Una carga deja de ser la vigente sólo por las reglas de la base: al cargar otra, al quitar la factura o al deshacer la
+  -- entrega (26/12/2026)
+  IF OLD.vigente AND NOT NEW.vigente AND pg_trigger_depth() < 2 THEN
+    PERFORM apd.error('documento_inmutable', 'Un documento cargado no se quita: se carga uno nuevo');
+  END IF;
   IF (NEW.estado, NEW.observacion, NEW.revisado_por) IS DISTINCT FROM (OLD.estado, OLD.observacion, OLD.revisado_por) THEN
     IF NOT OLD.vigente THEN
       PERFORM apd.error('documento_sustituido', 'Solo se revisa la carga vigente');
