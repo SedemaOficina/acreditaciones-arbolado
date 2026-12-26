@@ -10,7 +10,7 @@ reglas (R) están en [`PROCESO-Y-REGLAS.md`](PROCESO-Y-REGLAS.md) y los pendient
 - **Parcial:** una parte está en prueba; se dice qué falta.
 - **Falta:** no está construido o depende de una decisión.
 
-Ninguno está todavía en «Cumple», porque no hay servidor. Hoy: 14 en prueba, 9 parciales y 7 por hacer.
+Ninguno está todavía en «Cumple», porque no hay servidor. Hoy: 13 en prueba, 10 parciales y 7 por hacer.
 
 ## Persona solicitante
 
@@ -21,7 +21,7 @@ Ninguno está todavía en «Cumple», porque no hay servidor. Hoy: 14 en prueba,
 | CA-03 | una persona con cuenta | envía su solicitud completa | recibe folio y acuse, y sabe en cuántos días le responden | R57, R74 | Base: «No se envía con documentos faltantes» | En prueba |
 | CA-04 | una solicitud a medio llenar | se cierra o se recarga la página | puede seguir donde iba, con lo escrito y sus documentos | — | Sitio: «al recargar, la franja ofrece seguir donde iba» | En prueba |
 | CA-05 | una solicitud con observaciones | la persona corrige | sólo vuelve a cargar lo observado, y ve hasta cuándo y cuántas oportunidades le quedan | R15 | Base: «Al corregir no se vuelve a cargar un documento aceptado» | Parcial: al vencer el plazo nada cierra la solicitud (P222) |
-| CA-06 | una persona que renueva | sus documentos aceptados siguen vigentes | no los vuelve a cargar | R13, R46 | Base: «En una renovación sólo son obligatorios la constancia fiscal y el pago» | En prueba |
+| CA-06 | una persona que renueva | sus documentos aceptados siguen vigentes | no los vuelve a cargar | R13, R46 | Base: «Primera renovación de quien viene de Kobo: sin todos los documentos no se envía», que sólo comprueba el caso contrario | Parcial: falta una prueba que envíe una renovación sin volver a cargar lo aceptado |
 | CA-07 | una solicitud en cualquier etapa | la persona entra a «Mis trámites» | ve en qué va y qué sigue, sin preguntar | R18 | Sitio: «orden de "Mis trámites"», con todas las personas ficticias | En prueba |
 | CA-08 | un cambio en su trámite | ocurre | le llega un correo con el enlace a su trámite y sin datos personales | R18 | — | Falta: servidor y autorización del SIA (P23) |
 | CA-09 | una persona que olvidó su contraseña o ya no tiene su correo | quiere entrar | recupera su cuenta | P242 | — | Falta: servidor; sin decidir para quien perdió su correo |

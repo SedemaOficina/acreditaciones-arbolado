@@ -6,7 +6,7 @@ corchetes no consta en ningún documento del proyecto y falta confirmarlo.
 
 | Campo | Contenido |
 |---|---|
-| **Problema** | El trámite para obtener o renovar la acreditación se describía con Kobo ToolBox, correo electrónico y documentos impresos, sin plazos para la revisión ni la cita. La persona dependía del correo para saber cómo iba su trámite. Los lineamientos que ordena la Ley Ambiental de la Ciudad de México (art. 111 y Octavo Transitorio) siguen en anteproyecto |
+| **Problema** | Según el borrador de lineamientos del área ([`insumos-lineamientos-borrador.txt`](insumos-lineamientos-borrador.txt)), el trámite para obtener o renovar la acreditación se hacía con Kobo ToolBox, correo electrónico y documentos impresos, sin plazos para la revisión ni la cita. La persona dependía del correo para saber cómo iba su trámite. [Falta que el área confirme que así se hacía]. Los lineamientos que ordena la Ley Ambiental de la Ciudad de México (art. 111 y Octavo Transitorio) siguen en anteproyecto |
 | **Dueño del proceso** | [Nombre y puesto por confirmar]. Propuesta: la persona titular de la Dirección de Infraestructura Verde, que opera el trámite. Valida el proceso, aprueba los criterios y recibe el sistema |
 | **Usuarios** | Personas solicitantes: unas 1,000 solicitudes al año (decisión del 14/10/2026). Personal: seis perfiles; [cuántas personas en cada uno]. Público que verifica acreditaciones: [sin estimar] |
 | **Nivel** | A: lo usa la ciudadanía y guarda datos personales. Se le exige todo: ficha, proceso, criterios, auditoría, datos personales, entrega y medición |
@@ -84,8 +84,8 @@ La muestra se trabaja fuera de este repositorio, sin nombres ni CURP; aquí sól
 
 ## Qué falta para lanzar
 
-Los criterios de aceptación, con su prueba y su estado, están en [`CRITERIOS.md`](CRITERIOS.md). De los diez puntos que
-debe tener un sistema institucional:
+Los criterios de aceptación, con su prueba y su estado, están en [`CRITERIOS.md`](CRITERIOS.md). Además de los
+diez puntos que debe tener un sistema institucional, se incluyen el registro del trámite y el archivo:
 
 | Punto | Estado |
 |---|---|
@@ -95,6 +95,8 @@ debe tener un sistema institucional:
 | Auditoría sin hallazgos críticos abiertos | Parcial: se repite sobre el servidor, en la etapa 3 |
 | Pruebas que se pueden repetir | Cumple: corren solas en GitHub con cada cambio |
 | Datos personales | No cumple: aviso de privacidad, inventario y fotografías (P31, P32, P50) |
+| Registro del trámite | Sin resolver: confirmar con la ADIP si debe inscribirse o actualizarse en su registro de trámites y servicios |
+| Archivo y conservación | Sin resolver: a qué serie documental pertenece cada documento y cuánto tiempo se conserva; si se abre expediente físico está en P229 |
 | Manual de operación | No cumple: se hace cuando las pantallas estén estables |
 | Versión visible y bitácora de cambios | Cumple |
 | Respaldo y recuperación | Parcial: probado en la base de prueba; falta en el servidor |
