@@ -3899,3 +3899,17 @@ Parte B del repaso contra las skills, que Liber eligió el 25/12/2026.
 - Pruebas: SOLO=menu cambia al comportamiento nuevo (ratón, flechita, Escape, memoria, ventana baja, tablas completas) y
   SOLO=configuracion3 comprueba el lugar del formulario y el foco.
 - Base, lineamientos, correos y mapa del trámite, sin cambios.
+
+## 2026-12-26 · Contrato entre las pantallas y el servidor (bloque 1 de la mudanza al SIA)
+
+Propuesta para el visto bueno de Liber. Solo define la conexión: no hay servidor ni cambian las pantallas o la base.
+
+- `docs/contrato-api.json` (la fuente), `herramientas/generar-contrato.mjs` y su plantilla producen `docs/CONTRATO-API.md`: 99
+  llamadas con quién las usa, qué recibe, qué guarda, qué devuelve, sus errores y sus correos.
+- La herramienta se detiene si el contrato no coincide con las tablas, los permisos de `apd_api`, los códigos de error, los 33
+  esquemas de formularios, las pantallas, los perfiles de los parámetros, los avisos o las acciones de la versión de prueba.
+  Corre en las pruebas de GitHub.
+- Los campos de cada lectura salen de medir qué lee de verdad cada pantalla durante las pruebas del sitio.
+- Archivos: se suben antes que el formulario, uno por uno.
+- Lo que falta en la base, lo que debe contestar el SIA y las decisiones de Liber quedan en las secciones 7, 9 y 10.
+- Lineamientos, correos y mapa del trámite, sin cambios.

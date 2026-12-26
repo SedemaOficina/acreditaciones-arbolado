@@ -1,0 +1,193 @@
+# Contrato entre las pantallas y el servidor (API de `apd`)
+
+Generado por `herramientas/generar-contrato.mjs` (`npm run contrato`) desde `docs/contrato-api.json` y
+`herramientas/plantillas/contrato/CONTRATO-API.md`: se edita ahí, no aquí. Versión {{VERSION}}.
+
+**Qué es.** Lo que cada pantalla le pide al servidor y lo que el servidor le contesta. Es el bloque 1 de la mudanza al SIA:
+define la conexión, no construye el servidor. Con esto, las pantallas y el servidor se pueden hacer por separado y embonar.
+
+**Qué abarca.** {{CUENTAS}}. Cubre las pantallas del sitio, sus formularios y las acciones que hoy simula la versión de
+prueba. La herramienta lo compara con la base, los formularios y las pantallas en cada prueba de GitHub: si alguno
+cambia y el contrato no, la prueba falla y dice qué falta.
+
+**Qué no trae.** Direcciones, límites ni detalles del servidor del SIA. Lo que depende del SIA está en la sección 9.
+
+{{INDICE}}
+
+## 1. Cómo se conectan las pantallas
+
+1. **Una lectura por pantalla.** Hoy cada pantalla carga `datos/ficticios.json` completo y elige lo suyo en el navegador. Con
+   el servidor, cada una pide un solo paquete con lo que muestra. El paquete conserva la forma de hoy (`{ tabla: [filas] }`,
+   con los nombres de la base), para que las funciones que pintan no cambien.
+2. **Dos modos en un solo lugar.** `APD.cargar('tramites', { … })` pide a la API o, en la versión de prueba de GitHub Pages,
+   lee los datos ficticios. Las pantallas no saben cuál usan, y la versión de prueba sigue viva después de la mudanza.
+3. **Una escritura por acción.** Cada botón que guarda tiene su llamada, en una sola transacción: se guarda todo o nada. La
+   única excepción es agregar personas a un grupo, que inscribe a quien se puede y dice a quién no y por qué.
+4. **La respuesta es lo que quedó,** no lo que se pidió. El folio, el número de expediente y el estado los asigna la base, y la
+   pantalla muestra esos.
+5. **Las reglas siguen en la base.** El servidor valida la forma, comprueba el permiso y declara quién hace el cambio;
+   no repite las reglas de `db/apd/`.
+
+Las rutas de este documento van después de la dirección de la API del proyecto, que define el SIA (sección 9).
+
+## 2. Reglas de toda llamada
+
+### Lo que manda la pantalla
+
+- JSON con la forma del estándar: `{ datos, meta, vio?, archivos? }`. `datos` son los campos del formulario, `meta` lo pone el
+  núcleo del estándar, `vio` es lo que la pantalla tenía a la vista al decidir, y `archivos` cita los ya subidos:
+  `[{ campo, id }]`.
+- Todo lo que guarda lleva la cabecera `Idempotency-Key`. El estándar ya la manda; los botones propios también deben mandarla.
+- El servidor vuelve a validar `datos` con `db/esquemas-formularios/<formulario>.json` y el `validar.mjs` del estándar.
+- Fechas `AAAA-MM-DD`; momentos con zona horaria; montos como texto con dos decimales, para no perder centavos.
+
+### Sesión y permiso
+
+- **Persona:** su sesión es la de `apd.sesion_solicitante`, en una cookie que la página no puede leer. **Personal:** su cuenta
+  del SIA, con su perfil de este sistema. **Examen:** una sesión propia que solo sirve para ese examen.
+- La pantalla manda en `vio.persona` a quién cree que atiende la sesión. Si la sesión ya es de otra cuenta, 409
+  `SESION_CAMBIO` y no se guarda nada.
+- El permiso se comprueba en dos lugares: el servidor responde solo las rutas del perfil y la base lo vuelve a comprobar.
+- Lo que es de otra persona responde 404, igual que lo que no existe. El personal solo recibe los campos de su tarea: por
+  ejemplo, el instructor no recibe correos ni teléfonos.
+- Una llamada que guarda solo se acepta si viene de las páginas del propio sistema.
+
+### Lo que hace el servidor en cada escritura
+
+1. Abre una transacción y declara el contexto que piden las reglas: `apd.usuario`, `apd.usuario_tipo`, `apd.perfil`,
+   `apd.solicitante_id` y, si la ruta lo dice, `apd.motivo`, `apd.fundamento` y `apd.pedida_en`.
+2. Bloquea la fila que decide (la solicitud, la cita, el grupo) y la compara con `vio`. Si cambió, 409 `CONFLICTO`, con el
+   enlace para volver a abrirla.
+3. Guarda, encola los correos en la misma transacción y confirma. Si algo falla, tampoco sale ningún correo.
+4. Contesta con lo que quedó. Una clave repetida recibe la primera respuesta, sin guardar otra vez.
+
+### Archivos
+
+1. Al elegirlo, la pantalla sube el archivo con `PUT /archivos/:id`. Queda en espera, ligado a la sesión.
+2. Al enviar el formulario se mandan solo los ids. El servidor los registra en la misma transacción y comprueba que sean de esa
+   persona.
+3. Lo que ningún formulario usó se borra a las 24 horas.
+
+Una solicitud puede llevar 12 archivos de 5 MB. En una sola petición serían 60 MB y un corte obligaría a empezar de nuevo;
+así, cada archivo va por su cuenta y solo se repite el que falló. Se descartó guardar un borrador en la base para colgarle los
+archivos: gastaría un folio y contaría para el máximo de solicitudes por día aunque nunca se envíe. El borrador sigue en el
+navegador de la persona, como hoy.
+
+### Errores
+
+Todo rechazo tiene la misma forma, la que el estándar ya sabe pintar:
+
+```json
+{ "codigo": "CITA_HORARIO_LLENO", "mensaje": "Ese horario ya se llenó: …",
+  "errores": [{ "campo": "cita_hora", "mensaje": "…" }], "enlace": { "href": "…", "texto": "…" } }
+```
+
+- `errores` va si es de un campo; `enlace`, si hay a dónde ir. El código va en mayúsculas: `cita_horario_lleno` de la base sale
+  como `CITA_HORARIO_LLENO`.
+- El mensaje de una regla de la base se entrega tal cual, porque está escrito para la persona. Cualquier otro mensaje de
+  PostgreSQL nunca sale.
+- Este contrato usa 400 para los datos por corregir. Sustituye al 422 que pedía `docs/ETAPA-2-PANTALLAS.md`, sección 2e; lo
+  demás de esa sección sigue igual.
+- La pantalla nunca dice que se guardó sin un 2xx. Sin respuesta, conserva lo escrito y reintenta con la misma clave.
+
+### Correos
+
+La respuesta trae `avisos: [{ tipo, a }]`, con la dirección a medias (`fu***@ejemplo.local`): con eso la pantalla dice a dónde se
+mandó. Por eso las listas del personal ya no llevan correos. Los números son los de `docs/AVISOS-POR-CORREO.md`.
+
+## 3. Lo que cambia en las pantallas
+
+| Hoy | Con el servidor |
+|---|---|
+| `APD.cargar()` baja todo | `APD.cargar('<pantalla>', { … })` baja su paquete |
+| El menú del personal lee once tablas para sus números | `GET /personal/menu` da los números |
+| «Crea tu cuenta» pide la contraseña | La contraseña se crea después de escribir el código (P252; requiere maqueta) |
+| Si la CURP ya tiene cuenta, la pantalla lo dice | Contesta siempre lo mismo y el correo le avisa a su dueño |
+| Con la cuenta bloqueada por intentos, dice hasta cuándo | Contesta como cualquier entrada fallida; el bloqueo se avisa por correo |
+| El archivo viaja con el formulario | El archivo sube al elegirlo |
+| «Buscar a una persona» filtra en el navegador | Busca en el servidor, y sin texto no muestra a nadie |
+| El personal ve la dirección de correo en las listas | Ve la dirección a medias, después de mandarlo |
+| Catálogos cuenta los usos leyendo las solicitudes | Recibe solo la cuenta |
+
+## 4. Llamadas
+
+«Bloque» es el de la mudanza en que se construye (sección 8). «Devuelve» y «Responde» citan los conjuntos de campos de la
+sección 5.
+
+{{RUTAS}}
+
+## 5. Campos que salen
+
+Cada conjunto es lo más que una llamada puede devolver de esa tabla. Ampliar uno es una decisión: aquí se ve a quién le llega.
+
+{{VISTAS}}
+
+**Nunca salen por la API:** {{NUNCA}}. El XML de una factura solo sale en su propia descarga.
+
+Datos que hoy calcula la versión de prueba y que calculará el servidor:
+
+{{DERIVADOS}}
+
+## 6. Errores
+
+### Del servidor
+
+{{ERRORES_API}}
+
+### De las reglas de la base, con su estado
+
+Están los códigos de `db/apd/03-apd-reglas.sql`. Los de 500 significan que el servidor llamó mal a la base: la persona recibe
+`ERROR_INTERNO` y el detalle queda en el registro. `cuenta_bloqueada_intentos` sale como `CREDENCIALES_INVALIDAS` y
+`no_es_de_la_persona` como `NO_EXISTE`. En «Crea tu cuenta», `correo_registrado` no sale: la respuesta es la de siempre.
+
+{{ERRORES_BASE}}
+
+## 7. Tareas programadas y lo que falta en la base
+
+{{TAREAS}}
+
+Lo que la base todavía no tiene. No se construye aquí: cada hueco se resuelve en su bloque.
+
+{{HUECOS}}
+
+## 8. En qué orden se construye y cómo se comprueba
+
+| Bloque | Qué queda funcionando |
+|---|---|
+| 2. Esqueleto | El módulo en el SIA, su conexión a la base, los errores, la clave de repetición y las llamadas sin cuenta |
+| 3. Cuentas | Crear la cuenta, entrar, salir y contraseña olvidada |
+| 4. Trámite de la persona | Archivos, solicitud, correcciones, cancelar, reposición y «Mis trámites» |
+| 5. Personal | Todas las pantallas del personal, salvo el examen |
+| 6. Examen en línea | Códigos, preguntas, reloj y calificación |
+
+De los bloques 2 a 5, los números son los del plan de mudanza; ahí el 6 es la carga del registro de Kobo, que no usa la API. El
+examen puede ir en paralelo desde que termine el 5.
+
+Cada bloque se da por bueno cuando:
+
+- las pruebas del sitio pasan igual en los dos modos, con los mismos datos ficticios;
+- por cada llamada se prueba sin sesión, con otra persona, con otro perfil, dos veces la misma clave y con algo que cambió
+  mientras tanto;
+- un código que la base agregue tiene su estado aquí (lo comprueba la herramienta).
+
+## 9. Lo que falta que conteste el SIA
+
+| Tema | Qué se necesita saber | Mientras tanto |
+|---|---|---|
+| Dirección | Dónde se publica la aplicación y bajo qué ruta va su API | Las rutas son relativas |
+| Siglas | Si `apd` está libre | Se usa `apd` |
+| Cuentas del personal (`cuentas-personal`) | Cómo se registran los seis perfiles de este sistema en las cuentas del SIA, cómo pide la API la cuenta y el perfil de quien entró, y de dónde sale la lista de personas instructoras | Seis perfiles, con los nombres de la sección 4 |
+| Contraseña olvidada del personal | Si el SIA la va a tener o la restablece quien administra | No se ofrece en pantalla |
+| Cuenta nueva (P25, P252) | Si la propia persona puede pedir el código de invitación | Se diseñó así |
+| Correos | Permiso para que `apd` los encole, autorización de los que no son de cuentas y máximo por día | Se marcan en cada llamada |
+| Archivos (P26, P28) | Máximo por petición, y espacio y carpeta para 10 a 20 GB al año | 5 MB por archivo; el material, por partes |
+| Tareas programadas (P80) | Cómo se corren cada noche | Funciones listas en la base, salvo los huecos |
+| Examen en línea (P29) | Si escribe la calificación por esta API | Se diseñó así |
+| Revisión de archivos | Si hay antivirus para lo que llega de fuera | Tipo por contenido y lista corta de formatos |
+
+## 10. Decisiones de Liber que toca este contrato
+
+| Tema | Recomendación, ya escrita aquí |
+|---|---|
+| Quién cambia el correo de una cuenta (P55) | El personal, como dato corregido, al comprobar la identidad. La persona cambia solo su teléfono |
+| Contraseña después del código (P252) | Sí: así se confirma que el correo es suyo. Cambia «Crea tu cuenta» y requiere maqueta |

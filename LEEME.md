@@ -31,6 +31,7 @@ principio.
 | `docs/DECISIONES-SIA.md` | Las nueve decisiones del SIA y las preguntas abiertas al SIA |
 | `docs/REGLAS.md` | Qué impone la base: estados, vigencia, grupos, folios, bitácora |
 | `docs/MODELO-DE-DATOS.md` | Tablas y campos (generado) |
+| `docs/CONTRATO-API.md` | Qué le pide cada pantalla al servidor y qué contesta (generado con `npm run contrato` desde `docs/contrato-api.json`) |
 | `docs/GUIA-PROYECTOS-SIA.md` | Guía del SIA, copia del día de inicio (14/10/2026). La vigente está en los archivos privados del Proyecto y manda sobre ésta: por ejemplo, ya hay servicio de correo |
 | `docs/insumos-lineamientos-borrador.txt` | Borrador de lineamientos de la Dirección de Infraestructura Verde, tal como llegó |
 | `db/esquema.json` | **Fuente única del modelo de datos** |
