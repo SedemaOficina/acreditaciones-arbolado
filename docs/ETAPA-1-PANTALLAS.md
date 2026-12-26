@@ -28,31 +28,38 @@ se lee «Acude a tu cita» (el personal ve «Cita asignada»); `lista_para_curso
 
 ### Menú de pruebas (sólo versión 0.N)
 
-`app/pruebas.js`, en todas las pantallas: botón fijo «Menú de pruebas» que abre una vista a la vez (menú simplificado,
-decisión de Liber del 2026-12-11, `maquetas/menu-pruebas-simple/`; sustituye a los cinco bloques del 2026-10-16):
+En todas las pantallas, el menú del estándar `menu-de-pruebas` 1.3 de `SedemaOficina/estandares-sia` (sustituye al menú
+propio del 2026-12-11). Una barra fija arriba, sin abrir nada: **Anterior**, **Ir a**, **Siguiente** y **Menú de pruebas**. Debajo,
+«Estás como…», «Qué probar» y, en los casos, «Debe pasar».
 
-1. **Estás como**, siempre arriba: quién eres (persona, persona nueva, personal o nadie) y qué caso es; «Salir».
-2. **En esta pantalla**, sólo lo que aplica: «Llenar con datos ficticios» (cuenta —con una fotografía ficticia dibujada
-   en el navegador—, solicitud, verificar y, en «Entrar», CURP y contraseña de un caso); «Ir al paso» con fichas
-   numeradas (solicitud, «Crea tu cuenta» y, del personal, «Revisar una solicitud» y la cita de cotejo documental); la casilla
-   «Saltar las preguntas obligatorias» (los formatos y la CURP se siguen revisando); y las acciones propias de la
-   pantalla (examen, aplicar, iniciar un grupo).
-3. **¿Qué quieres probar?**: «Ir a una etapa del trámite», en tres pasos numerados: 1. la etapa (las 7 fases de la
-   franja más «Trámites cerrados sin acreditación»), 2. la situación (con su tipo como etiqueta, la persona y qué se puede
-   probar; hoy 45, `app/casos-prueba.js`) y 3. «Entrar como…». Y «Entrar como personal de la Secretaría», por papel
-   (14 tareas), de un toque. Cada caso busca en los ficticios la primera persona que lo cumple; la prueba del sitio
-   comprueba que todos la encuentran.
-4. **Más opciones de prueba** (plegado): cómo responde el envío —normal, falla, límite, lento— (cuenta, mi perfil,
-   entrar y solicitud), abrir cualquier pantalla y lo guardado en este navegador con «Borrar lo guardado». Al lado,
-   «Empezar de cero» (cierra la sesión, borra lo guardado, vuelve a pedir las obligatorias y lleva al inicio).
+1. **Qué se recorre** con «Siguiente»: todas las pantallas (48 paradas, por quién las usa), todos los casos o «Un trámite de
+   principio a fin» (17 paradas, cada una con quien la hace). Cada parada entra sola con la persona que le toca.
+2. **En esta pantalla**, sólo lo que aplica: «Llenar con datos ficticios» (cuenta —con una fotografía ficticia dibujada en el
+   navegador—, solicitud, verificar y, en «Entrar», CURP y contraseña de un caso), «Ir al paso N», «Saltar las preguntas
+   obligatorias» (los formatos y la CURP se siguen revisando) y las acciones propias (examen, aplicar, iniciar un grupo,
+   «Recorrer el trámite con una sola persona»).
+3. **¿Qué quieres probar?**: «Entrar como otra persona» (12 papeles), «Ir a un caso» (con buscador; `app/casos-prueba.js`, cada
+   uno con qué probar y qué debe pasar) y «Elegir qué recorrer».
+4. **Más opciones de prueba** (plegado): cómo responde el sistema —normal, falla, límite, lento— y «Empezar de cero», que dice
+   qué se borra. Lo que se deja encendido se ve arriba, con «Apagar».
 
-**Recorrido del trámite** (decisión de Liber del 2026-12-12; `app/recorrido.js`, maqueta `maquetas/recorrido/`): tercera
-tarea de «¿Qué quieres probar?», «Recorrer el trámite completo». Una misma persona ficticia recorre el trámite en 14
+| Archivo | Qué es |
+|---|---|
+| `app/menu-de-pruebas.js` | Copia del estándar que genera `construir-sitio.mjs`; no se edita aquí. Sólo cambia cómo pone sus estilos, por la política de contenido (P258) |
+| `app/pruebas.config.js` | Lo propio del sistema: personas, pantallas, recorrido y cómo se abre cada parada. **Una pantalla nueva entra aquí en el mismo cambio que la crea** |
+| `app/casos-prueba.js` | Los casos. **Una situación nueva entra aquí en el mismo cambio** |
+| `app/pruebas.js` y `app/pruebas.css` | Llenar, saltar obligatorias, lo guardado y los avisos de la prueba; estilos de la prueba |
+
+`npm run probar-menu` pasa con «Siguiente» por todas las paradas, en teléfono y en computadora, y falla si una no abre, abre
+con otra persona, da error o si una página no tiene parada. La fase del trámite y el enlace al mapa van en la franja amarilla.
+
+**Recorrido del trámite** (decisión de Liber del 2026-12-12; `app/recorrido.js`, maqueta `maquetas/recorrido/`): en
+«En esta pantalla», «Recorrer el trámite con una sola persona». Una misma persona ficticia recorre el trámite en 14
 pasos y cambia de papel en cada uno (persona solicitante, revisión documental, cotejo documental, grupos, capacitación,
 persona instructora, la persona en el salón de cómputo, público). Una barra bajo la franja dice el paso, el papel («Eres: …») y qué hacer; al
 cambiar de papel, el aviso «Ahora eres: …». «Siguiente paso» sólo aparece cuando el sistema ve el paso cumplido en los
 datos; «Hacerlo por mí» lo cumple con la pantalla real; «Ir a la pantalla de este paso» si se salió; «Volver al paso
-anterior» y «Salir». Mientras dura, la barra sustituye a la línea de ubicación. Con el paso cumplido y «Siguiente
+anterior» y «Salir». Con el paso cumplido y «Siguiente
 paso» fuera de la vista, abajo sale un aviso fijo con el mismo botón (propuesta de la auditoría del 12/12/2026, C2-01). Los 14 pasos: cuenta, solicitud,
 revisión con cita, «Mis trámites», cotejo documental, «Mis trámites», grupo (Grupos), confirmación con la persona instructora
 (Capacitación), «Mis trámites», asistencia de los días 1 a 4 y pase de lista (Persona instructora), examen (en el salón de cómputo),

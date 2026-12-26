@@ -146,7 +146,7 @@ function revisa() {
       const texto = enRenglones ? hijos.map(limpia).sort((x, y) => y.length - x.length)[0] : limpia(el);
       if (texto.length < 90) continue;
       const b = el.getBoundingClientRect();
-      if (b.width < 220 && !el.closest('.pasos, .barra-fija, nav, .visor, [role=dialog], .modal, .menu-pruebas, .tabla, table')) r.push(['columna-angosta', `${nombre(el)}: ${texto.length} letras en ${Math.round(b.width)} px de ancho`]);
+      if (b.width < 220 && !el.closest('.pasos, .barra-fija, nav, .visor, [role=dialog], .modal, .tabla, table')) r.push(['columna-angosta', `${nombre(el)}: ${texto.length} letras en ${Math.round(b.width)} px de ancho`]);
     }
   }
 

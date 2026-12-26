@@ -11,6 +11,7 @@
 
 import { chromium } from 'playwright';
 import { navegadorSinGoogle, GOOGLE_BLOQUEO } from './sin-google.mjs';
+import { MENU, MENU_BOTON, MENU_AVISO, menuListo, abreMenu, cierraMenu, accionDelMenu, ofreceElMenu, casosDelMenu, entraComoCaso, empiezaDeCero, recorreConUna, sinRenglonDePrueba } from './menu-pruebas.mjs';
 import { readFileSync, readdirSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -140,7 +141,7 @@ async function sinDesborde(page, donde) {
 }
 /* Ningún botón visible pegado al borde de la caja que lo contiene (tarjeta, diálogo, ficha…): al menos 8 px de aire
    (caso que reportó Liber: «Ir a mis trámites» pegado a la orilla del acuse). La caja es el ancestro más cercano con
-   borde o sombra. Se excluyen el botón fijo del menú de pruebas, el distintivo de versión y los iconos del
+   borde o sombra. Se excluyen el distintivo de versión y los iconos del
    visor, que van en su barra de herramientas o sobre la hoja, dentro de su desplazamiento (estándar 1.9.2, P227). */
 async function conAire(page, donde) {
   const pegados = await page.evaluate(() => {
@@ -156,7 +157,7 @@ async function conAire(page, donde) {
     };
     const fuera = [];
     for (const b of document.querySelectorAll('.btn, button')) {
-      if (b.closest('.menu-pruebas-boton, #version-sia, .solo-lector, .visor-icono') || b.matches('.menu-pruebas-boton')) continue;
+      if (b.closest('#version-sia, .solo-lector, .visor-icono')) continue;
       const r = b.getBoundingClientRect();
       // Dentro de un plegable cerrado mide, pero no se ve
       if (!r.width || !r.height || !b.checkVisibility({ visibilityProperty: true })) continue;
@@ -166,7 +167,7 @@ async function conAire(page, donde) {
       const c = getComputedStyle(k);
       const izq = r.left - q.left - parseFloat(c.borderLeftWidth), der = q.right - parseFloat(c.borderRightWidth) - r.right;
       const arr = r.top - q.top - parseFloat(c.borderTopWidth), aba = q.bottom - parseFloat(c.borderBottomWidth) - r.bottom;
-      // En una caja con desplazamiento propio (el menú de pruebas) lo de arriba y abajo depende del desplazamiento
+      // En una caja con desplazamiento propio (una lista larga) lo de arriba y abajo depende del desplazamiento
       const m = k.scrollHeight > k.clientHeight + 1 ? Math.min(izq, der) : Math.min(izq, der, arr, aba);
       if (m < MIN) fuera.push(`«${(b.textContent || b.getAttribute('aria-label') || '').trim().slice(0, 30)}» (${Math.round(m)} px de ${k.className || k.tagName.toLowerCase()})`);
     }
@@ -174,37 +175,6 @@ async function conAire(page, donde) {
   });
   comprueba(pegados.length === 0, `${donde}: botones con aire dentro de su caja${pegados.length ? ': ' + pegados.join('; ') : ''}`);
 }
-/* Menú de pruebas (decisión de Liber del 11/12/2026): entra con un caso. Del personal, «Entrar como personal» y su tarea;
-   de una persona, «Ir a una etapa del trámite»: 1. la etapa, 2. la situación, 3. «Entrar como…» */
-async function entraComoCaso(page, clave) {
-  if (!(await page.isVisible('dialog.menu-pruebas[open]'))) await page.click('.menu-pruebas-boton');
-  if (APD_CASOS_PRUEBA.perfilDe(clave) === 'personal') {
-    await page.click('dialog.menu-pruebas [data-tarea="personal"]');
-    await page.click(`dialog.menu-pruebas [data-caso="${clave}"]`);
-    return;
-  }
-  await page.click('dialog.menu-pruebas [data-tarea="etapa"]');
-  await page.click(`dialog.menu-pruebas [data-etapa="${APD_CASOS_PRUEBA.etapaDe(clave)}"]`);
-  await page.check(`#menu-pruebas-caso-${clave}`);
-  await page.click('dialog.menu-pruebas [data-entrar]');
-}
-/* Los casos que ofrece el menú, etapa por etapa y en el personal */
-async function casosDelMenu(page) {
-  await page.click('.menu-pruebas-boton');
-  const claves = [];
-  await page.click('dialog.menu-pruebas [data-tarea="etapa"]');
-  const etapas = await page.locator('dialog.menu-pruebas [data-etapa]').evaluateAll((l) => l.map((b) => b.dataset.etapa));
-  for (const n of etapas) {
-    await page.click(`dialog.menu-pruebas [data-etapa="${n}"]`);
-    claves.push(...await page.locator('input[name="menu-pruebas-caso"]').evaluateAll((l) => l.map((x) => x.value)));
-    await page.click('dialog.menu-pruebas >> text=‹ Cambiar de etapa');
-  }
-  await page.click('dialog.menu-pruebas >> text=‹ Volver');
-  await page.click('dialog.menu-pruebas [data-tarea="personal"]');
-  claves.push(...await page.locator('dialog.menu-pruebas [data-caso]').evaluateAll((l) => l.map((b) => b.dataset.caso)));
-  return { etapas, claves };
-}
-
 async function entra(page, curp) {
   await page.goto(BASE + 'entrar.html');
   await page.fill('#curp', curp);
@@ -803,79 +773,83 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await page.waitForSelector('[data-estado-envio]:not([hidden])');
   bien(t('cuenta: el fallo de envío se avisa y la captura se conserva'));
 
-  // Menú de pruebas (simplificado, 11/12/2026): sin obligatorias se avanza vacío hasta la revisión; se vuelve a activar
+  // Menú de pruebas (el del estándar «menu-de-pruebas», 26/12/2026): la barra siempre a la vista, sin abrir nada
   await page.goto(BASE + 'solicitud.html');
-  await page.click('.menu-pruebas-boton');
-  comprueba(await page.isVisible('dialog.menu-pruebas'), t('menú de pruebas: se abre'));
-  comprueba(/Pantalla: [^·]+ · Fase [1-7] de 7: /.test(await page.textContent('.ubicacion-prueba')) && await page.locator('.ubicacion-prueba a[target="_blank"]').count() === 1,
-    t('siempre a la vista: la pantalla, la fase del trámite y el enlace al mapa del trámite'));
-  comprueba(await page.locator('dialog.menu-pruebas h3').allTextContents().then((l) => l[l.length - 1] === '¿Qué quieres probar?' && l.length <= 2)
-    && await page.locator('dialog.menu-pruebas [data-tarea]').count() === 3 && !(await page.isVisible('dialog.menu-pruebas .menu-pruebas-mas-int')),
-    t('menú de pruebas: al abrir, «¿Qué quieres probar?» con tres tareas (etapa, personal y recorrido); «Más opciones» plegado'));
-  // «Ir a una etapa» en tres pasos numerados (decisión de Liber del 11/12/2026); cada caso encuentra su persona
+  await menuListo(page);
+  comprueba(/Fase [1-7] de 7: /.test(await page.textContent('.entorno-pruebas [data-fase]')) && await page.locator('.entorno-pruebas [data-fase] a[target="_blank"]').count() === 1,
+    t('siempre a la vista: la fase del trámite y el enlace al mapa del trámite'));
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const barraMenu = await page.evaluate(() => { const b = document.querySelector('[data-menu-de-pruebas]').shadowRoot.querySelector('.barra').getBoundingClientRect(); return { arriba: Math.round(b.top), alto: Math.round(b.height) }; });
+  comprueba(barraMenu.arriba === 0 && barraMenu.alto >= 44 && barraMenu.alto <= 70, t(`menú de pruebas: la barra con «Anterior», «Ir a» y «Siguiente» sigue arriba al bajar (${barraMenu.arriba} px, mide ${barraMenu.alto})`));
+  comprueba(/Estás como /.test(await page.textContent('[data-menu-de-pruebas-nota] .nota')) && /Qué probar: /.test(await page.textContent('[data-menu-de-pruebas-nota] .nota')), t('menú de pruebas: dice con quién estás y qué probar en la pantalla'));
+  await abreMenu(page);
+  const tareas = await page.locator(`${MENU} .lista .opcion strong`).allTextContents();
+  comprueba(tareas.join('|') === 'Entrar como otra persona|Ir a un caso|Elegir qué recorrer' && !(await page.isVisible(`${MENU} [data-accion="reiniciar"]`)),
+    t(`menú de pruebas: al abrir, «¿Qué quieres probar?» con sus tres opciones (${tareas.join(', ')}); lo demás, plegado`));
+  await cierraMenu(page);
   // Los casos, en un navegador sin lo que esta prueba ya guardó: la solicitud de dictaminador de arriba se queda en
   // IndexedDB y usó a la única persona con dos años de poda que todavía no la pedía (caso «dict-puede», sesión del 23/10)
-  const opcionesCasos = [];
+  let opcionesCasos = [];
   {
     const cm = await navegador.newContext({ timezoneId: ZONA, viewport: { width: ancho, height: alto } });
     const pm = await cm.newPage();
     await pm.goto(BASE + 'solicitud.html');
-    const { etapas, claves } = await casosDelMenu(pm);
-    opcionesCasos.push(...claves, ...etapas.map((n) => `etapa:${n}`));
+    opcionesCasos = await casosDelMenu(pm);
     await cm.close();
   }
-  const casosSinPersona = APD_CASOS_PRUEBA.claves().filter((k) => !opcionesCasos.includes(k));
-  comprueba(['1', '2', '3', '4', '5', '6', '7', '8'].every((n) => opcionesCasos.includes(`etapa:${n}`)) && !casosSinPersona.length
+  const casosSinPersona = APD_CASOS_PRUEBA.claves().filter((k) => !opcionesCasos.some((c) => c.clave === k));
+  const sinDebe = opcionesCasos.filter((c) => !c.prueba || !c.debe).map((c) => c.clave);
+  comprueba([1, 2, 3, 4, 5, 6, 7, 8].every((n) => opcionesCasos.some((c) => c.etapa.startsWith(`${n}. `))) && !casosSinPersona.length
     && APD_CASOS_PRUEBA.claves().every((k) => APD_CASOS_PRUEBA.perfilDe(k) === 'personal' || APD_CASOS_PRUEBA.etapaDe(k)),
     t(`menú de pruebas: ocho etapas y los ${APD_CASOS_PRUEBA.claves().length} casos encuentran persona en los ficticios${casosSinPersona.length ? ` (faltan: ${casosSinPersona.join(', ')})` : ''}`));
-  await page.click('dialog.menu-pruebas >> text=Cerrar');
+  comprueba(!sinDebe.length, t(`menú de pruebas: cada caso dice qué probar y qué debe pasar${sinDebe.length ? ` (sin decirlo: ${sinDebe.join(', ')})` : ''}`));
   await entraComoCaso(page, 'nueva');
   await page.waitForURL(/tramites\.html/);
   await page.goto(BASE + 'solicitud.html');
-  await page.click('.menu-pruebas-boton');
-  comprueba(/cuenta creada en la prueba/.test(await page.textContent('.menu-pruebas-ahora')), t('menú de pruebas: dice con quién estás (la persona nueva queda como cuenta de la prueba)'));
-  await page.check('#menu-pruebas-sin-obligatorias');
-  await page.waitForLoadState('load');
-  await page.waitForSelector('.menu-pruebas-boton');
+  await menuListo(page);
+  comprueba(await page.waitForFunction(() => /Persona nueva/.test(document.querySelector('[data-menu-de-pruebas-nota]').shadowRoot.textContent), null, { timeout: 4000 }).then(() => true, () => false),
+    t('menú de pruebas: dice con quién estás (la persona nueva queda como cuenta de la prueba)'));
+  const obligatorias = async (saltar) => {
+    await abreMenu(page);
+    await Promise.all([page.waitForEvent('load'), page.locator(`${MENU} [data-opcion="sinObligatorias"]`).setChecked(saltar, { noWaitAfter: true }).catch(() => {})]);
+    await menuListo(page);
+  };
+  await obligatorias(true);
   comprueba(await page.locator('form [data-requerido]').count() === 0, t('menú de pruebas: preguntas obligatorias desactivadas'));
-  await page.click('.menu-pruebas-boton');
-  await page.click('dialog.menu-pruebas .menu-pruebas-pasos [data-paso="4"]');
+  comprueba(await page.isVisible('[data-menu-de-pruebas-nota] [data-accion="apagar"]'), t('menú de pruebas: lo encendido se dice arriba, con «Apagar»'));
+  await abreMenu(page);
+  await page.locator(MENU).getByRole('button', { name: /^Ir al paso 4: Revisión/ }).click();
   await page.waitForSelector('section[data-paso][data-revision]:not([hidden])');
   bien(t('menú de pruebas: salta al paso de revisión sin llenar'));
-  await page.click('.menu-pruebas-boton');
+  await abreMenu(page);
   await captura(page, `11-menu-pruebas-${sufijo}`);
-  await page.uncheck('#menu-pruebas-sin-obligatorias');
-  await page.waitForLoadState('load');
-  await page.waitForSelector('.menu-pruebas-boton');
+  await cierraMenu(page);
+  await Promise.all([page.waitForEvent('load'), page.click('[data-menu-de-pruebas-nota] [data-accion="apagar"]', { noWaitAfter: true })]);
+  await menuListo(page);
   comprueba(await page.locator('form [data-requerido]').count() > 0, t('menú de pruebas: preguntas obligatorias activadas de nuevo'));
   // Entrar: la caja de personas de ejemplo ya no está; «Llenar con datos ficticios» llena CURP y contraseña de un caso
   await page.goto(BASE + 'entrar.html');
   comprueba(await page.locator('[data-ejemplos], section.pruebas').count() === 0 && /Prueba-ficticia-2026/.test(await page.textContent('.nota-contrasena')),
     t('entrar: sin caja de pruebas; sólo la contraseña de las personas de ejemplo'));
-  await page.click('.menu-pruebas-boton');
-  await page.click('dialog.menu-pruebas >> text=Llenar con datos ficticios');
-  await page.click('dialog.menu-pruebas >> text=Cerrar');
+  await accionDelMenu(page, 'Llenar con datos ficticios');
   await page.click('[data-accion="enviar"]');
   await page.waitForURL(/tramites\.html/);
   await page.waitForSelector('[data-solicitudes] .ficha');
   comprueba(/Corrige y reenvía/.test(await page.textContent('[data-solicitudes]')), t('menú de pruebas: en «Entrar», «Llenar con datos ficticios» llena CURP y contraseña de un caso y entra'));
-  // Personal: «Entrar como» lleva a la bandeja; ahí no hay «En esta pantalla» (los filtros no se llenan ni se envían)
+  // Personal: el caso lleva a la bandeja; ahí no se ofrece llenar (los filtros no se llenan ni se envían)
   await entraComoCaso(page, 'personal');
   await page.waitForURL(/revision\.html/);
-  await page.click('.menu-pruebas-boton');
-  const bloquesPersonal = await page.locator('dialog.menu-pruebas h3').allTextContents();
-  comprueba(!bloquesPersonal.some((b) => b.startsWith('En esta pantalla')) && /personal/.test(await page.textContent('.menu-pruebas-ahora')),
-    t('menú de pruebas: en la bandeja del personal no ofrece llenar ni simular el envío'));
-  await page.click('dialog.menu-pruebas >> text=Empezar de cero');
+  comprueba(!(await ofreceElMenu(page, 'Llenar con datos ficticios')) && /Atención de trámites/.test(await page.textContent(`${MENU} .ahora`)),
+    t('menú de pruebas: en la bandeja del personal no ofrece llenar'));
+  const borra = await empiezaDeCero(page);
   await page.waitForURL(/index\.html|\/$/);
-  comprueba(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('apd.') && k !== 'apd.prueba.ultimo_uso').length === 0
-    && APD_ARCHIVOS_PRUEBA.guardado().then((g) => !g.cuentas && !g.envios && !g.fotos)), t('menú de pruebas: «Empezar de cero» limpia la sesión y lo guardado'));
+  await menuListo(page);
+  comprueba(/^Se borra de este navegador: /.test(borra) && await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('apd.') && k !== 'apd.prueba.ultimo_uso').length === 0
+    && APD_ARCHIVOS_PRUEBA.guardado().then((g) => !g.cuentas && !g.envios && !g.fotos)), t(`menú de pruebas: «Empezar de cero» dice qué borra y limpia la sesión y lo guardado («${borra.slice(0, 80)}…»)`));
   // Del registro anterior: el menú abre «Crea tu cuenta» llenada con su CURP
   await entraComoCaso(page, 'kobo-vigente');
   comprueba(await page.waitForURL(/cuenta\.html\?migrada=/).then(() => page.waitForFunction(() => document.getElementById('curp').value.length === 18)).then(() => true, () => false),
     t('menú de pruebas: un caso del registro anterior abre «Crea tu cuenta» llenada con su CURP'));
-  // …y con esa CURP se crea su cuenta (el selector aparte de «Crea tu cuenta» se quitó: decisión de Liber del 11/12/2026)
-  comprueba(await page.locator('#menu-pruebas-migrada').count() === 0, t('menú de pruebas: «Crea tu cuenta» ya no trae un selector aparte del registro anterior'));
   // La fotografía está en su paso, todavía oculto («Crea tu cuenta» por pasos, 24/10/2026)
   await page.waitForSelector('[data-campo="foto"] .lista-arch li[data-estado="listo"]', { state: 'attached' });
   await pulsaEnviar(page);
@@ -884,9 +858,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await page.goto(BASE + 'index.html');
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE + 'cuenta.html');
-  await page.click('.menu-pruebas-boton');
-  await page.click('dialog.menu-pruebas >> text=Llenar con datos ficticios');
-  await page.click('dialog.menu-pruebas >> text=Cerrar');
+  await accionDelMenu(page, 'Llenar con datos ficticios');
   await page.waitForSelector('[data-campo="foto"] .lista-arch li[data-estado="listo"]', { state: 'attached' });
   await pulsaEnviar(page);
   await page.waitForSelector('[data-acuse]:not([hidden])');
@@ -1728,6 +1700,8 @@ async function personal(navegador, ancho, alto, sufijo) {
 
 // CHROMIUM: ruta a un Chromium ya instalado, si no coincide con la versión que espera Playwright
 // Accesibilidad con axe-core (el del Estándar: AXE=<ruta>/vendor/axe-core/axe.min.js). Sin AXE, se omite y se dice.
+// Siempre desde arriba (scrollTo): la barra fija del menú de pruebas, sólo en la versión de prueba, tapa lo que pasa debajo de
+// ella y axe contaría como objetivo chico el enlace que asoma.
 /* ── Etapa 2 · grupos y asistencia (bloque 53; planeador por curso desde el bloque 74, 2026-10-18) ──
    Planeador: los cuatro cursos con aria-pressed y el curso en la dirección, el nombre calculado de cada grupo, las
    semanas; agregar a un grupo desde la espera, «Completar con las N que más esperan» y confirmar ahí mismo. Desde la
@@ -2251,7 +2225,7 @@ async function armarGrupo(navegador, ancho, alto, sufijo) {
     if (axe) {
       // Por el protocolo del navegador: la política de contenido no deja scripts en línea; las mismas reglas que «accesibilidad»
       if (!(await pg.evaluate(() => Boolean(window.axe)))) await pg.evaluate(axe);
-      const v = await pg.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+      const v = await pg.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
         .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((m) => m.html.slice(0, 120)).join(' || ')}`));
       comprueba(!v.length, t(`${que}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
     } else console.log(`OMITIDO  [armar grupo ${sufijo}] axe: falta AXE=<ruta a axe.min.js del estándar>`);
@@ -2682,8 +2656,7 @@ async function persistenciaPrueba(navegador) {
     await APD_PERSONAL.guardaGrupo({ tipo: 'confirmar', grupo_id: g.id, fecha_inicio: APD_PERSONAL.lunesDe(APD.sumaDias(d.fecha_corte, 13)), hora_entrada: '09:00', instructor: 'instructor.ficticio', perfil: 'capacitacion', por: 'capacitacion.prueba' });
   }, gi.folio);
   await pg.reload();
-  await pg.click('.menu-pruebas-boton');
-  await Promise.all([pg.waitForNavigation(), pg.click('dialog.menu-pruebas button:has-text("Iniciar el curso hoy")')]);
+  await Promise.all([pg.waitForNavigation(), accionDelMenu(pg, 'Iniciar el curso hoy (simulado)')]);
   await pg.goto(BASE + `asistencia.html?folio=${gi.folio}`);
   await pg.waitForLoadState('networkidle');
   // Desde la auditoría del 12/12/2026 (B8-01) el curso iniciado queda de lunes a viernes en la semana de la fecha simulada
@@ -3094,12 +3067,14 @@ async function romper(navegador) {
   // B1 · al corregir un día anterior se vuelve al de hoy, sin «(simulado)»
   await pg.goto(BASE + 'asistencia.html?folio=APD-G-2026-003&dia=1');
   await pg.waitForSelector('[data-todas]');
-  // B11 · el botón del menú de pruebas no tapa «Sí» ni «No» (opción corta del estándar desde el bloque 4, C6-09)
-  const tapa = await pg.evaluate(() => {
-    const b = document.querySelector('.menu-pruebas-boton').getBoundingClientRect();
-    return Array.from(document.querySelectorAll('.asistencia-fila .opcion-corta')).some((o) => { const r = o.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && !(r.right < b.left || r.left > b.right || r.bottom < b.top || r.top > b.bottom); });
-  });
-  comprueba(!tapa, t('F3 B11: en teléfono, el botón del menú de pruebas no tapa «Sí» ni «No» de «¿Asistió?»'));
+  // B11 · la barra del menú de pruebas, fija arriba, no tapa «Sí» ni «No» al llegar a ellos con el teclado
+  await menuListo(pg);
+  await pg.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const tapa = await pg.evaluate(() => Array.from(document.querySelectorAll('.asistencia-fila .opcion-input:not(:disabled)')).reverse().some((o) => {
+    o.focus();
+    return o.closest('.asistencia-fila').querySelector('.opcion-corta').getBoundingClientRect().top < document.querySelector('[data-menu-de-pruebas]').shadowRoot.querySelector('.barra').getBoundingClientRect().bottom - 1;
+  }));
+  comprueba(!tapa, t('F3 B11: en teléfono, la barra del menú de pruebas no tapa «Sí» ni «No» de «¿Asistió?»'));
   await pg.click('[data-todas]');
   await Promise.all([pg.waitForNavigation(), pg.click('[data-guardar]')]);
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn) .aviso');
@@ -3170,7 +3145,7 @@ async function romper(navegador) {
   await pg.waitForFunction(() => /No se pudieron cargar/.test(document.querySelector('[data-bajada]').textContent));
   await pg.keyboard.press('Enter');
   await pg.waitForTimeout(300);
-  comprueba(await pg.isHidden('#armar') && !(await pg.$$eval('[data-armar], [data-accion="siguiente"]', (l) => l.filter((b) => b.offsetParent).length)) && /grupos\.html\?curso=dictaminador-nueva$/.test(pg.url())
+  comprueba(await pg.isHidden('#armar') && !(await pg.$$eval('main [data-armar], main [data-accion="siguiente"]', (l) => l.filter((b) => b.offsetParent).length)) && /grupos\.html\?curso=dictaminador-nueva$/.test(pg.url())
     && !(await pg.evaluate(() => localStorage.getItem('apd.personal.grupos'))), t('B5-01: sin datos de grupos, «Grupos» oculta el formulario y sus botones, y no envía nada'));
   comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
@@ -3241,19 +3216,15 @@ async function romper(navegador) {
   // B1 y B2 · el menú de pruebas dice el caso elegido
   ({ c, pg, errores } = await contexto());
   await pg.goto(BASE + 'index.html');
-  await pg.click('.menu-pruebas-boton');
-  await pg.waitForSelector('dialog.menu-pruebas[open]');
   await Promise.all([pg.waitForNavigation(), entraComoCaso(pg, 'no-renovable')]);
-  await pg.click('.menu-pruebas-boton');
-  await pg.waitForSelector('dialog.menu-pruebas[open]');
-  comprueba(/Caso: Vencida hace más de un año/.test(await pg.textContent('dialog.menu-pruebas')), t('F4 B1: el menú dice el caso elegido, aunque otro caso use a la misma persona'));
+  await abreMenu(pg);
+  comprueba(/Vencida hace más de un año/.test(await pg.textContent(`${MENU} .ahora`)), t('F4 B1: el menú dice el caso elegido, aunque otro caso use a la misma persona'));
   const kobo = await pg.evaluate(async () => { const d = await APD.cargar(); const c = APD_CASOS_PRUEBA.lista(d).flatMap((g) => g.casos).find((x) => x.clave === 'kobo-vigente'); return c && c.persona.id; });
   await pg.evaluate(() => localStorage.removeItem('apd.sesion'));
   await pg.goto(BASE + `cuenta.html?migrada=${encodeURIComponent(kobo)}`);
   await pg.waitForSelector('#curp');
-  await pg.click('.menu-pruebas-boton');
-  await pg.waitForSelector('dialog.menu-pruebas[open]');
-  comprueba(/Caso: Con su poda vigente/.test(await pg.textContent('dialog.menu-pruebas')), t('F4 B2: en «Crea tu cuenta» del registro anterior, el menú dice el caso'));
+  await abreMenu(pg);
+  comprueba(/Del registro anterior/.test(await pg.textContent(`${MENU} .ahora`)), t('F4 B2: en «Crea tu cuenta» del registro anterior, el menú dice con quién estás'));
   sinErrores(errores, 'F4 menú');
   await c.close();
 }
@@ -3916,17 +3887,16 @@ async function romperTres(navegador) {
     await pg.waitForSelector('[data-aviso-prueba="ignorados"]', { timeout: 6000 }).catch(() => null);
     const franja = await texto(pg, '[data-aviso-prueba="ignorados"]');
     const cuenta = await texto(pg, '[data-cuenta]');
-    comprueba(/5 registros guardados no se pudieron leer/.test(franja) && /Borrar lo guardado/.test(franja) && await pg.locator('[data-aviso-prueba]').count() === 1,
+    comprueba(/5 registros guardados no se pudieron leer/.test(franja) && /Empezar de cero/.test(franja) && await pg.locator('[data-aviso-prueba]').count() === 1,
       t(`A6: bajo la franja, un solo aviso dice cuántos registros no se pudieron leer («${franja.slice(0, 90)}»)`));
     comprueba(!/No se pudieron cargar/.test(cuenta) && await pg.locator(`[data-filas] tr[data-folio="${FOLIO_A6}"]`).count() === 1,
       t(`A6: la bandeja muestra la solicitud enviada en la prueba, sin el mensaje de error («${cuenta.slice(0, 60)}»)`));
-    await pg.click('.menu-pruebas-boton');
-    await pg.click('dialog.menu-pruebas .menu-pruebas-mas summary');
-    const menu = await texto(pg, 'dialog.menu-pruebas [data-guardado]');
-    await pg.click('dialog.menu-pruebas >> button:text-is("Borrar lo guardado")');
-    await pg.waitForFunction(() => /Se borró/.test(document.querySelector('.menu-pruebas-estado').textContent));
-    comprueba(/5 registros guardados no se pudieron leer/.test(menu) && await pg.locator('[data-aviso-prueba="ignorados"]').count() === 0,
-      t(`A6: el menú de pruebas también lo dice y «Borrar lo guardado» quita el aviso («${menu.slice(-60)}»)`));
+    const borra = await empiezaDeCero(pg);
+    await pg.waitForURL(/index\.html/);
+    await pg.goto(BASE + 'revision.html');
+    await menuListo(pg);
+    comprueba(/^Se borra de este navegador: /.test(borra) && await pg.locator('[data-aviso-prueba="ignorados"]').count() === 0,
+      t(`A6: «Empezar de cero» dice qué borra y quita el aviso («${borra.slice(0, 80)}»)`));
   });
   // La bandeja nunca muestra a la vez el error y la lista
   await parte('A6 bandeja', [], async ({ pagina }) => {
@@ -3975,7 +3945,7 @@ async function romperTres(navegador) {
     const pg = await pagina('index.html');
     await entraComoCaso(pg, 'borrador');
     await pg.waitForTimeout(400);
-    const e = await texto(pg, '.menu-pruebas-estado');
+    const e = await texto(pg, MENU_AVISO);
     comprueba(/index\.html/.test(pg.url()) && /Este navegador no permitió guardar la sesión de prueba/.test(e), t(`M1: «Entrar como» sin poder guardar la sesión lo dice («${e.slice(0, 80)}»)`));
   });
   await parte('M1 Crear cuenta', [HOSTIL.lsMetodos], async ({ pagina }) => {
@@ -4025,7 +3995,7 @@ async function romperTres(navegador) {
     const queda = await pg.evaluate(() => localStorage.getItem('apd.personal.revisiones'));
     await pg.waitForTimeout(1700);
     await pg.goto(BASE + 'index.html');
-    await pg.waitForSelector('.menu-pruebas-boton');
+    await menuListo(pg);
     const otraVez = await pg.locator('[data-aviso-prueba="caducada"]').count();
     comprueba(/Lo guardado en esta prueba se borró/.test(a) && /más de 7 días sin usarla/.test(a) && queda === null && otraVez === 0,
       t(`B3: al caducar lo guardado se dice una vez, en la pantalla a la que se llega («${a.slice(0, 80)}», después ${otraVez})`));
@@ -4290,7 +4260,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     // «Revisar», «Cita de cotejo» y «Crea tu cuenta» van por pasos (decisión de Liber del 24/10/2026): el rechazo se ve en
     // «Resultado»; los errores, al pulsar «Siguiente» en el primer paso. Cada paso se revisa aparte en SOLO=pasos.
     if (estado === 'rechazo') { await page.check('input[name="comprobante_confirma"][value="si"]'); await sigPaso(page); }
-    else if (estado === 'menú de pruebas') { await page.click('.menu-pruebas-boton'); await page.click('dialog.menu-pruebas .menu-pruebas-mas summary'); await page.waitForSelector('dialog.menu-pruebas[open] [data-guardado]'); }
+    else if (estado === 'menú de pruebas') { await abreMenu(page); await page.click(`${MENU} summary`); await page.waitForSelector(`${MENU} [data-accion="reiniciar"]`); }
     else if (estado === 'factura') await cotejoHastaPago(page); else if (estado === 'sin marcar') await page.click('[data-guardar]');
     else if (estado === 'sin personas') {
       await soloA(page, []);
@@ -4323,7 +4293,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     await page.evaluate(axe); // por el protocolo del navegador: la política de contenido no deja scripts en línea
     // Cada violación con el marcado del elemento, para saber cuál es sin volver a correr. Sin excepciones (la barra fija de
     // elegidas de «Grupos», que pedía cuidar las casillas que quedaban debajo, ya no existe desde el 24/10/2026)
-    const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+    const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
       .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((n) => n.html.slice(0, 200)).join(' || ')}`));
     comprueba(v.length === 0, `[accesibilidad ${ancho} px] ${url}${estado ? ' ' + estado : ''}${v.length ? ': ' + v.join(', ') : ''}`);
   }
@@ -4575,7 +4545,7 @@ async function mapaSede(navegador) {
       const { c, page } = await nuevo(ancho, alto, { sesion: pCurso.id, datosDe });
       await abre(page);
       await page.evaluate(axe);
-      const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }))
+      const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }))
         .violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((n) => n.html.slice(0, 160)).join(' || ')}`));
       comprueba(!v.length, t(`axe a ${ancho} px con cita y curso: sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
       await c.close();
@@ -4670,7 +4640,7 @@ async function estandarAlDia() {
     .filter(([re]) => re.test(app))).map(([, n]) => n);
   comprueba(!rodeos.length, t(`1.9.4: sin rodeos del proyecto${rodeos.length ? '; sobra: ' + rodeos.join(', ') : ''}`));
   // 1.9.2 (P231) y 1.9.4 (P249): la página abre los diálogos con FormKit.abreDialogo, que no deja el foco en la ✕
-  const directos = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js') && !['pruebas.js', 'recorrido.js'].includes(f) && /\.showModal\(/.test(leer(`sitio/app/${f}`)));
+  const directos = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js') && !['menu-de-pruebas.js', 'pruebas.config.js', 'recorrido.js'].includes(f) && /\.showModal\(/.test(leer(`sitio/app/${f}`)));
   comprueba(!directos.length, t(`P231: los diálogos del estándar se abren con FormKit.abreDialogo${directos.length ? `; sin ella: ${directos.join(', ')}` : ''}`));
   // 1.9.7: la palabra del estado en cada paso, también en la barra de «Entregar» y «Atender la reposición» (app/personal.js)
   comprueba(/pasos-estado/.test(leer('sitio/formkit/modulos/pasos/pasos.js')) && /class: 'pasos-estado'/.test(leer('sitio/app/personal.js')), t('1.9.7: la barra de pasos propia dice «Hecho», «En curso» o «Pendiente»'));
@@ -5402,32 +5372,31 @@ async function focoAccesibilidad(navegador) {
     await c.close();
   }
 
-  // B1-03 (también RI-05 y B4-09): en la versión de prueba la página reserva al pie el lugar del botón «Menú de pruebas»;
-  // al recorrer la bandeja con Tab ningún control queda tapado por él en más de un cuarto
+  // B1-03 (también RI-05 y B4-09): con la barra del menú de pruebas fija arriba, la página reserva su lugar; al recorrer la
+  // bandeja con Tab y de regreso con Mayús+Tab ningún control queda tapado por ella en más de un cuarto
   for (const [w, h] of [[1280, 720], [390, 844]]) {
     const { c, page } = await nuevo(w, h);
     await page.goto(BASE + 'revision.html');
     await page.waitForSelector('[data-filas] tr');
-    await page.waitForSelector('.menu-pruebas-boton');
-    const reserva = await page.evaluate(() => { const b = document.querySelector('.menu-pruebas-boton').getBoundingClientRect(); return { necesita: Math.ceil(innerHeight - b.top), tiene: parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0 }; });
+    await menuListo(page);
+    const reserva = await page.evaluate(() => ({ necesita: Math.ceil(document.querySelector('[data-menu-de-pruebas]').shadowRoot.querySelector('.barra').getBoundingClientRect().height), tiene: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0 }));
     let paradas = 0; const tapadas = [];
     for (let k = 0; k < 120; k++) {
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(k < 60 ? 'Tab' : 'Shift+Tab');
       await dosCuadros(page);
       const m = await page.evaluate(() => {
         const a = document.activeElement;
-        if (!a || a === document.body || a.closest('.menu-pruebas-boton, dialog')) return null;
-        const r = a.getBoundingClientRect(); const b = document.querySelector('.menu-pruebas-boton').getBoundingClientRect();
+        if (!a || a === document.body || a.closest('[data-menu-de-pruebas], [data-menu-de-pruebas-nota], dialog')) return null;
+        const r = a.getBoundingClientRect(); const b = document.querySelector('[data-menu-de-pruebas]').shadowRoot.querySelector('.barra').getBoundingClientRect();
         const area = Math.max(0, Math.min(r.right, b.right) - Math.max(r.left, b.left)) * Math.max(0, Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top));
-        return { fraccion: r.width * r.height ? area / (r.width * r.height) : 0, texto: (a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 40), primero: window.__b103 === a, marca: (window.__b103 = window.__b103 || a) };
+        return { fraccion: r.width * r.height ? area / (r.width * r.height) : 0, texto: (a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 40) };
       });
       if (!m) continue;
-      if (m.primero && paradas) break;
       paradas += 1;
       if (m.fraccion > 0.25) tapadas.push(`«${m.texto}» ${Math.round(m.fraccion * 100)} %`);
     }
     comprueba(reserva.tiene >= reserva.necesita && paradas > 10 && !tapadas.length,
-      `[${w}×${h}] B1-03: la página reserva ${reserva.tiene} px al pie para el «Menú de pruebas» (ocupa ${reserva.necesita}) y ninguna de ${paradas} paradas queda tapada más de un cuarto${tapadas.length ? ': ' + tapadas.slice(0, 3).join(', ') : ''}`);
+      `[${w}×${h}] B1-03: la página reserva ${reserva.tiene} px arriba para la barra del menú de pruebas (mide ${reserva.necesita}) y ninguna de ${paradas} paradas queda tapada más de un cuarto${tapadas.length ? ': ' + tapadas.slice(0, 3).join(', ') : ''}`);
     await c.close();
   }
 
@@ -5624,12 +5593,12 @@ async function pasosTareas(navegador) {
     comprueba(!r.chicos.length, `[pasos ${ancho}] ${donde} · ${r.titulo}: objetivos de 44 px o más${r.chicos.length ? ': ' + r.chicos.map((x) => `${x.e} ${x.w}×${x.h}`).join('; ') : ''}`);
     comprueba(r.ancho <= r.ventana + 1, `[pasos ${ancho}] ${donde} · ${r.titulo}: sin desborde a lo ancho (${r.ancho} px)`);
     if (axe && ancho !== 320) {
-      // Desde arriba, como las demás pruebas de axe: el botón fijo «Menú de pruebas» (sólo en la versión de prueba) tapa lo
-      // que queda en la esquina de abajo de la ventana y axe lo contaría como objetivo tapado
+      // Desde arriba, como las demás pruebas de axe: la barra fija del menú de pruebas (sólo en la versión de prueba) tapa lo
+      // que va pasando debajo de ella y axe lo contaría como objetivo tapado
       await pg.evaluate(() => window.scrollTo(0, 0));
       await pg.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
       if (!(await pg.evaluate(() => Boolean(window.axe)))) await pg.evaluate(axe);
-      const v = await pg.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+      const v = await pg.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
         .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((n) => n.html.slice(0, 160)).join(' || ')}`));
       comprueba(!v.length, `[pasos ${ancho}] ${donde} · ${r.titulo}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`);
     }
@@ -6188,7 +6157,7 @@ async function continuidad(navegador) {
         if (r.meta !== version || r.distintivo !== `Versión de prueba ${version}`) distintos.push(`${pg}: ${r.meta} · ${r.distintivo}`);
       }
       await page.goto(BASE + 'index.html');
-      const menu = await page.waitForSelector('.menu-pruebas-boton', { timeout: 8000 }).then(() => true, () => false);
+      const menu = await menuListo(page).then(() => true, () => false);
       comprueba(!distintos.length && !pedidos && menu, t(`B6-04 y D4-03 (${modo}): las ${paginas.length} pantallas llevan escrita la versión ${version}, la muestran sin pedir VERSION (${pedidos} pedidos) y el menú de pruebas aparece${distintos.length ? `; distintas: ${distintos.join(' | ')}` : ''}`));
       await c.close();
     }
@@ -6210,17 +6179,17 @@ async function continuidad(navegador) {
   {
     const { c, page, errores } = await nuevo(1280, 900);
     const dosPuntos = () => page.evaluate(() => {
-      const fuera = (n) => n.closest('.ubicacion-prueba, .entorno-pruebas, dialog, script, style, .solo-lector');
+      const fuera = (n) => n.closest('.entorno-pruebas, dialog, script, style, .solo-lector');
       const textos = [...document.querySelectorAll('main p, main li, main span, main [role="alert"], main .aviso-texto')].filter((n) => !fuera(n) && n.childElementCount === 0).map((n) => n.textContent.replace(/\s+/g, ' ').trim());
       return textos.flatMap((x) => x.split(/(?<=[.!?])\s+/)).filter((o) => (o.match(/: /g) || []).length > 1);
     });
     await sirve(c, RENOVACION_DE_3());
     await page.goto(BASE + 'grupos.html?curso=poda-renovacion');
     await listoGrupos(page);
-    const ubic = await page.waitForSelector('nav.ubicacion-prueba').then((n) => n.getAttribute('aria-label'));
+    const ubic = await page.waitForSelector('.entorno-pruebas [data-fase]').then((n) => n.textContent()).then((x) => x.trim());
     const espera = await page.$$eval('.plan-persona-espera > *', (xs) => xs.map((x) => x.textContent.trim()));
     const conVence = espera.filter((x) => /^vence el/i.test(x));
-    comprueba(ubic === 'Ubicación en el trámite (versión de prueba)', t(`C5-03: la franja de ubicación del personal se llama «${ubic}»`));
+    comprueba(/^· Fase 4 de 7: Bandeja y grupos · Mapa del trámite/.test(ubic) && !/\b(tu|tú|tus|te)\b/i.test(ubic), t(`C5-03: la franja del personal dice la fase sin hablar de tú («${ubic}»)`));
     comprueba(conVence.length > 0 && conVence.every((x) => x.startsWith('Vence el')) && espera.some((x) => /^Vencida el/.test(x)),
       t(`C5-04: en la espera de renovación «Vencida el» y «Vence el» llevan la misma mayúscula (${conVence.length} con «Vence el»)`));
     const doblesG = await dosPuntos();
@@ -6507,9 +6476,9 @@ async function formatosFecha(navegador) {
   const extrae = () => {
     const limpio = (x) => String(x || '').replace(/[ \t ]+/g, ' ').trim();
     const lineas = (x) => String(x || '').split(/\n+/).map(limpio).filter(Boolean);
-    const dePrueba = (e) => e.closest('.entorno-pruebas, .ubicacion-prueba, .version-sia, dialog.menu-pruebas, .menu-pruebas-boton');
+    const dePrueba = (e) => e.closest('.entorno-pruebas, .aviso-prueba, .version-sia');
     const acuse = new Set([...document.querySelectorAll('[data-acuse], .acuse')].flatMap((e) => lineas(e.innerText || e.textContent)));
-    const quitar = new Set([...document.querySelectorAll('.entorno-pruebas, .ubicacion-prueba, .version-sia, dialog.menu-pruebas, .menu-pruebas-boton')].flatMap((e) => lineas(e.innerText)));
+    const quitar = new Set([...document.querySelectorAll('.entorno-pruebas, .aviso-prueba, .version-sia')].flatMap((e) => lineas(e.innerText)));
     const r = new Map();
     for (const l of lineas(document.body.innerText)) if (!quitar.has(l)) r.set(l, acuse.has(l));
     for (const e of document.querySelectorAll('[hidden], dialog:not([open]), template')) {
@@ -6576,7 +6545,7 @@ async function formatosFecha(navegador) {
   }
   // El acuse de «Crea tu cuenta», con los datos ficticios del menú: conserva la fecha larga del estándar (decisión 17 b)
   await visita('cuenta (acuse)', 'cuenta.html', { ancho: 390, antes: async (pg) => {
-    await pg.click('.menu-pruebas-boton'); await pg.click('dialog.menu-pruebas >> text="Llenar con datos ficticios"');
+    await accionDelMenu(pg, 'Llenar con datos ficticios');
     await pg.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
     await pg.waitForFunction(() => document.querySelector('#curp') && document.querySelector('#curp').value.length === 18);
     // «Crea tu cuenta» por pasos (24/10/2026): la fotografía ficticia, en su paso, y luego «Crear mi cuenta» en el último
@@ -6847,15 +6816,12 @@ async function sistemaVisual(navegador) {
     comprueba(v.tono === 'terminado' && v.texto === 'Vencida' && v.icono === '#i-archivo' && v.color === 'rgb(43, 45, 46)' && v.borde === 'rgb(135, 139, 142)' && !errores.length,
       t(`decisión del 21/10: «Verificar» dice «${v.texto}» con la familia gris de «Mis trámites» (${v.icono}, texto ${v.color}, borde ${v.borde}), no en rojo`));
     await page.goto(BASE + 'cuenta.html');
-    await page.click('.menu-pruebas-boton');
-    await page.click('dialog.menu-pruebas [data-tarea="etapa"]');
-    await page.click('dialog.menu-pruebas [data-etapa="1"]');
-    const ops = await page.$$eval('.menu-pruebas-situacion:has(input[value^="kobo-"]) .menu-pruebas-quien', (l) => l.map((o) => o.textContent));
-    // El menú simplificado (11/12/2026) sólo muestra los casos del registro anterior: su vigencia sale con el texto del
-    // personal, y para una vencida renovable ese texto es «vencida · puede renovarla»
+    // Los casos del registro anterior dicen su situación sin hablar de tú, y para una vencida renovable el texto del
+    // personal es «vencida · puede renovarla»
+    const ops = (await casosDelMenu(page)).filter((x) => x.clave.startsWith('kobo-')).map((x) => x.nombre);
     const delPersonal = await page.evaluate(() => APD.vigencia('vencida_renovable', { personal: true }).texto);
-    comprueba(ops.length >= 2 && ops.every((o) => / · Poda y derribo /.test(o)) && !ops.some((o) => /no vigente|puedes/.test(o)) && /vencida · puede renovarla/i.test(delPersonal),
-      t(`decisión del 21/10: para el personal, «${delPersonal}» (menú de pruebas: «${ops.map((o) => o.replace(/^[^·]+· /, '')).join('», «')}»)`));
+    comprueba(ops.length >= 2 && ops.every((o) => /^Del registro anterior: /.test(o)) && !ops.some((o) => /no vigente|puedes/.test(o)) && /vencida · puede renovarla/i.test(delPersonal),
+      t(`decisión del 21/10: para el personal, «${delPersonal}» (menú de pruebas: «${ops.join('», «')}»)`));
     await c.close();
   }
 
@@ -7810,7 +7776,7 @@ async function asistenciaDia5(navegador) {
     if (!axe) return;
     await page.evaluate(() => window.scrollTo(0, 0));
     if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(axe);
-    const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+    const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
       .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((n) => n.html.slice(0, 140)).join(' || ')}`));
     comprueba(!v.length, t(`${donde}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
   };
@@ -7960,9 +7926,7 @@ async function recorridoTramite(navegador, ancho, alto) {
     'Capacitación', 'Persona solicitante', 'Persona instructora', 'Persona instructora', 'Persona solicitante, en el salón de cómputo', 'Persona solicitante', 'Público'];
   try {
     await pg.goto(BASE + 'index.html');
-    await pg.click('.menu-pruebas-boton');
-    await pg.click('dialog.menu-pruebas [data-tarea="recorrido"]');
-    await pg.click('dialog.menu-pruebas [data-curso="poda-nueva"]');
+    await recorreConUna(pg, 'poda-nueva');
     await pg.waitForURL(/cuenta\.html/);
     await pg.waitForSelector('.recorrido-cambio[open]');
     comprueba(/Ahora eres/.test(await pg.textContent('.recorrido-cambio')), t('al empezar, el aviso «Ahora eres» dice el papel'));
@@ -8051,13 +8015,12 @@ async function recorridoCuatroCursos(navegador, ancho, alto, cursos) {
     pg.on('dialog', (d) => d.dismiss().catch(() => {}));
     try {
       await pg.goto(BASE + 'index.html');
-      await pg.click('.menu-pruebas-boton');
-      await pg.click('dialog.menu-pruebas [data-tarea="recorrido"]');
-      const ops = await pg.$$eval('dialog.menu-pruebas [data-curso]', (bs) => bs.map((b) => b.dataset.curso));
+      await accionDelMenu(pg, 'Recorrer el trámite con una sola persona');
+      const ops = await pg.$$eval('[data-elige-curso] [data-curso]', (bs) => bs.map((b) => b.dataset.curso));
       comprueba(ops.join() === 'poda-nueva,poda-renovacion,dictaminador-nueva,dictaminador-renovacion', t(`el menú ofrece los cuatro cursos (${ops.join(', ')})`));
       const nombre = await pg.evaluate((k) => APD.cursoLargo(...k.split('-')), curso);
       const tipo = curso.split('-')[0];
-      await Promise.all([pg.waitForNavigation(), pg.click(`dialog.menu-pruebas [data-curso="${curso}"]`)]);
+      await Promise.all([pg.waitForNavigation(), pg.click(`[data-elige-curso] [data-curso="${curso}"]`)]);
       await pg.waitForSelector('.recorrido-cambio[open]');
       comprueba(((await pg.textContent('.recorrido-cambio')) || '').includes(`Curso: ${nombre}`), t(`${curso}: el aviso al empezar dice el curso`));
       await pg.click('.recorrido-cambio >> text=Continuar');
@@ -8140,7 +8103,7 @@ async function facturaEnCita(navegador) {
       await sinDesborde(page, t('paso «Pago» con la constancia'));
       if (axe) {
         await page.evaluate(axe);
-        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+        const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
         comprueba(!v.length, t(`axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
       }
       await captura(page, `factura-en-cita-${ancho}`);
@@ -8213,7 +8176,7 @@ async function facturaEnDocumentos(navegador) {
       await sinDesborde(page, t('factura'));
       if (axe) {
         await page.evaluate(axe);
-        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+        const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
         comprueba(!v.length, t(`axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
       }
       await captura(page, `factura-en-documentos-${ancho}`);
@@ -8287,7 +8250,7 @@ async function corregirDato(navegador) {
       await sinDesborde(page, t('formulario'));
       if (axe) {
         await page.evaluate(axe);
-        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+        const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
         comprueba(!v.length, t(`axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
       }
       await captura(page, `corregir-dato-${ancho}`);
@@ -8432,7 +8395,7 @@ async function excepcionesC8(navegador) {
     const conAxe = async (que) => {
       if (!axe) return;
       await page.evaluate(axe);
-      const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+      const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
       comprueba(!v.length, t(`${que}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
     };
     try {
@@ -8626,7 +8589,7 @@ async function buscadorFacturacion(navegador) {
       await sinDesborde(page, t('con búsqueda'));
       if (axe) {
         await page.evaluate(axe);
-        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+        const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
         comprueba(!v.length, t(`axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
       }
       await captura(page, `facturacion-buscador-${ancho}`);
@@ -8663,7 +8626,7 @@ async function salidasC8(navegador) {
       await sinDesborde(page, t(que));
       if (axe) {
         await page.evaluate(axe);
-        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+        const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
         comprueba(!v.length, t(`${que}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
       }
       // Un diálogo se fotografía como se ve, sin la página de abajo; y siempre con los estilos del módulo «modal»
@@ -8824,12 +8787,10 @@ async function recorridoArreglos(navegador, ancho, alto) {
     for (const raro of ['{"paso":16}', '{"paso":0}', '[1,2]', '"texto"', '{"paso":"x"}']) {
       await pg.evaluate((v) => localStorage.setItem('apd.recorrido', v), raro);
       await pg.reload();
-      await pg.waitForSelector('.ubicacion-prueba');
-      await pg.click('.menu-pruebas-boton');
-      const tarea = (await pg.textContent('dialog.menu-pruebas [data-tarea="recorrido"]')) || '';
-      comprueba(await pg.locator('.recorrido').count() === 0 && /Recorrer el trámite completo/.test(tarea),
-        t(`B5-02: con ${raro} guardado no hay barra, sigue la ubicación y el menú ofrece «Recorrer el trámite completo»`));
-      await pg.keyboard.press('Escape');
+      const ofrece = await ofreceElMenu(pg, 'Recorrer el trámite con una sola persona');
+      comprueba(await pg.locator('.recorrido').count() === 0 && ofrece,
+        t(`B5-02: con ${raro} guardado no hay barra del recorrido y el menú ofrece «Recorrer el trámite con una sola persona»`));
+      await cierraMenu(pg);
     }
     await pg.evaluate(() => localStorage.setItem('apd.recorrido', JSON.stringify({ paso: '15', persona: null, folio: null, vistos: {} })));
     await pg.goto(BASE + 'verificar.html');
@@ -8837,7 +8798,7 @@ async function recorridoArreglos(navegador, ancho, alto) {
     comprueba(await pg.evaluate(() => APD_RECORRIDO.paso() === 15), t('B5-03: un paso guardado como «15» (texto) se lee como el paso 15'));
     await pg.evaluate(() => localStorage.removeItem('apd.recorrido'));
     await pg.reload();
-    await pg.waitForSelector('.menu-pruebas-boton');
+    await menuListo(pg);
 
     // B8-01: el primer día simulado, de lunes a viernes, sin pasar de hoy
     const malos = await pg.evaluate(() => {
@@ -8869,9 +8830,8 @@ async function recorridoArreglos(navegador, ancho, alto) {
     comprueba(citas.length >= 10 && faltan.length === 0, t(`C5-01: los ${citas.length} textos citados en los pasos existen en las pantallas${faltan.length ? ` (faltan: ${faltan.join(', ')})` : ''}`));
 
     // Paso 1 hecho por la pantalla real; «Hecho» se anuncia en la región que ya estaba (B4-03)
-    await pg.click('.menu-pruebas-boton');
-    await pg.click('dialog.menu-pruebas [data-tarea="recorrido"]');
-    await pg.click('dialog.menu-pruebas [data-curso="poda-nueva"]');
+    await pg.goto(BASE + 'index.html');
+    await recorreConUna(pg, 'poda-nueva');
     await pg.waitForURL(/cuenta\.html/);
     await pg.waitForSelector('.recorrido-cambio[open]');
     await pg.click('.recorrido-cambio >> text=Continuar');
@@ -8895,12 +8855,11 @@ async function recorridoArreglos(navegador, ancho, alto) {
       const b = document.querySelector('.recorrido [data-recorrido-siguiente]').getBoundingClientRect();
       const f = document.querySelector('.recorrido-fijo');
       const r = f && !f.hidden ? f.getBoundingClientRect() : null;
-      const menu = document.querySelector('.menu-pruebas-boton').getBoundingClientRect();
       return { fuera: b.bottom < 0 || b.top > innerHeight, visible: Boolean(r) && r.bottom <= innerHeight && r.top >= 0,
-        boton: f && f.querySelector('button').textContent, encima: Boolean(r) && r.bottom > menu.top && r.right > menu.left };
+        boton: f && f.querySelector('button').textContent };
     });
-    comprueba(!abajo.fuera || (abajo.visible && /Siguiente paso/.test(abajo.boton) && !abajo.encima),
-      t(`C2-01: con «Siguiente paso» fuera de la vista, abajo sale «Hecho» con el mismo botón, sin tapar «Menú de pruebas» (fuera de la vista: ${abajo.fuera})`));
+    comprueba(!abajo.fuera || (abajo.visible && /Siguiente paso/.test(abajo.boton)),
+      t(`C2-01: con «Siguiente paso» fuera de la vista, abajo sale «Hecho» con el mismo botón (fuera de la vista: ${abajo.fuera})`));
     await pg.evaluate(() => window.scrollTo(0, 0));
     await pg.waitForTimeout(300);
     comprueba(await pg.evaluate(() => { const f = document.querySelector('.recorrido-fijo'); return !f || f.hidden; }), t('C2-01: con la barra a la vista, el aviso fijo no está'));
@@ -8952,14 +8911,14 @@ async function recorridoArreglos(navegador, ancho, alto) {
     comprueba(bloqueado.antes && bloqueado.despues && bloqueado.paso === 2 && /solicitud\.html/.test(bloqueado.url) && bloqueado.estado.length > 0,
       t(`B5-04: con el almacenamiento bloqueado, la sesión sigue abierta, el recorrido no se mueve y se dice («${bloqueado.estado.slice(0, 60)}»)`));
 
-    // B6-01: «Salir» en otra pestaña quita la barra de esta y regresa la ubicación
+    // B6-01: «Salir» en otra pestaña quita la barra de esta
     const otra = await c.newPage();
     await otra.goto(BASE + 'tramites.html');
     await otra.waitForSelector('.recorrido');
     await Promise.all([otra.waitForNavigation(), otra.click('.recorrido >> text=Salir')]);
     await pg.waitForSelector('.recorrido', { state: 'detached', timeout: 3000 }).catch(() => {});
-    comprueba(await pg.locator('.recorrido').count() === 0 && await pg.locator('.ubicacion-prueba').count() === 1,
-      t('B6-01: «Salir» en otra pestaña quita la barra de ésta y vuelve la línea de ubicación'));
+    comprueba(await pg.locator('.recorrido').count() === 0 && await pg.isVisible('.entorno-pruebas [data-fase]') && await pg.isVisible('[data-menu-de-pruebas-nota] .nota'),
+      t('B6-01: «Salir» en otra pestaña quita la barra de ésta y vuelve «Estás como…»'));
     await otra.close();
     comprueba(errores.length === 0, t(`sin errores en consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   } finally {
@@ -9112,7 +9071,7 @@ async function ajustes25(navegador) {
   const conAxe = async (pg, donde) => {
     if (!axe) { console.log(`OMITIDO  [ajustes 25/10] axe en ${donde}: falta AXE=<ruta a axe.min.js del estándar>`); return; }
     if (!(await pg.evaluate(() => Boolean(window.axe)))) await pg.evaluate(axe);
-    const v = await pg.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+    const v = await pg.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
       .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((m) => m.html.slice(0, 100)).join(' || ')}`));
     comprueba(!v.length, t(`${donde}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
   };
@@ -9167,15 +9126,12 @@ async function ajustes25(navegador) {
   // ── 2 · Perfil «capacitación» ──
   {
     const { c, pg, errores } = await nuevo(1280, 900);
-    // El menú de pruebas: «Personal de la Secretaría» → «Capacitación: asignar instructores y confirmar»
+    // El menú de pruebas: «Ir a un caso» → «Capacitación: asignar instructores y confirmar»
     await pg.goto(BASE + 'revision.html');
-    await pg.waitForSelector('.menu-pruebas-boton');
-    await pg.click('.menu-pruebas-boton');
-    await pg.click('dialog.menu-pruebas [data-tarea="personal"]');
-    const opciones = await pg.$$eval('dialog.menu-pruebas [data-caso]', (l) => l.map((o) => o.dataset.caso));
+    const opciones = (await casosDelMenu(pg)).map((x) => x.clave);
     // Una sola entrada «Grupos» para todos los perfiles (decisión de Liber del 16/12/2026)
     const reciben = '[data-grupos-mios] .gr-fila';
-    await Promise.all([pg.waitForURL(/grupos\.html\?perfil=capacitacion/), pg.click('dialog.menu-pruebas [data-caso="personal-capacitacion"]')]);
+    await Promise.all([pg.waitForURL(/grupos\.html\?perfil=capacitacion/), entraComoCaso(pg, 'personal-capacitacion')]);
     await pg.waitForSelector(reciben);
     comprueba(opciones.includes('personal-capacitacion') && /Perfil: coordinador\(a\) de capacitación/.test(await texto(pg, '[data-sesion-personal]'))
       && (await pg.getAttribute('[data-sesion-personal] a[href="grupos.html?perfil=capacitacion"]', 'aria-current')) === 'page'
@@ -9489,12 +9445,12 @@ async function perfilDirectivo(navegador) {
       comprueba(!errores.length, t(`${donde}: sin errores en la consola${errores.length ? ': ' + errores.slice(0, 2).join(' | ') : ''}`));
     } finally { await c.close(); }
   }
-  // El menú de pruebas lo ofrece: el caso «Directivo» y la pantalla en «Ir a otra pantalla»
+  // El menú de pruebas lo ofrece: el caso «Directivo» y sus pantallas
   const cp = readFileSync(join(raiz, 'sitio/app/casos-prueba.js'), 'utf8');
   comprueba(APD_CASOS_PRUEBA.claves().includes('personal-directivo') && /\['personal-directivo', 'Cancelar una acreditación \(directivo\)', [^\n]*'acreditaciones\.html\?perfil=directivo'\]/.test(cp) && !/perfil=administracion/.test(cp),
     t('menú de pruebas: el caso «Cancelar una acreditación (directivo)» abre «Acreditaciones» con su perfil; ya no hay caso de la administración que cancela'));
-  const pr = readFileSync(join(raiz, 'sitio/app/pruebas.js'), 'utf8');
-  comprueba(/\['Directivo', \[\['acreditaciones\.html\?perfil=directivo'/.test(pr), t('menú de pruebas: «Directivo» en «Abrir cualquier pantalla»'));
+  const pr = readFileSync(join(raiz, 'sitio/app/pruebas.config.js'), 'utf8');
+  comprueba(/'directivo', '[^']+', 'acreditaciones\.html\?perfil=directivo'/.test(pr), t('menú de pruebas: las pantallas del Directivo están entre las que se recorren'));
 }
 
 /* Cita de cotejo dentro de 20 días hábiles (P205, decisión de Liber del 26/10/2026): al validar en «Revisar» y al dar una
@@ -9714,7 +9670,7 @@ async function escritorioB(navegador) {
   const revisaAxe = async (page, que) => {
     if (!axe) return;
     if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(axe);
-    const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+    const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
       .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((n) => n.html.slice(0, 140)).join(' || ')}`));
     comprueba(!v.length, t(`${que}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
   };
@@ -9726,7 +9682,7 @@ async function escritorioB(navegador) {
     for (const e of document.querySelectorAll('body *')) {
       const pos = getComputedStyle(e).position;
       if (pos !== 'sticky' && pos !== 'fixed') continue;
-      if (e.closest('.menu-pruebas-boton, .menu-pruebas, dialog, #version-sia, .menu-personal') || !e.checkVisibility()) continue;
+      if (e.closest('[data-menu-de-pruebas], dialog, #version-sia, .menu-personal') || !e.checkVisibility()) continue;
       const r = e.getBoundingClientRect();
       if (r.bottom <= 0 || r.top >= H || !r.width || !r.height) continue;
       if (r.width <= W * 0.4 && r.height > H * 0.25) laterales.push({ arriba: Math.round(r.top), abajo: Math.round(r.bottom), pegado: Math.abs(r.top - parseFloat(getComputedStyle(e).top)) < 1 });
@@ -9755,6 +9711,7 @@ async function escritorioB(navegador) {
   ];
   for (const [w, h] of [[1366, 768], [1440, 900], [1920, 1080]]) {
     const ctx = await navegador.newContext({ viewport: { width: w, height: h }, locale: 'es-MX', timezoneId: ZONA });
+    await sinRenglonDePrueba(ctx);
     // El observador de regiones vivas, sólo para esperar el anuncio de la pestaña inicial antes de «Quitar» (asientaPestanas)
     await ctx.addInitScript(observadorVivas);
     const page = await ctx.newPage();
@@ -9857,7 +9814,7 @@ function revisaAxe26(t) {
     if (!axeDel26) return;
     await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
     if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(axeDel26);
-    const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+    const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
       .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((n) => n.html.slice(0, 160)).join(' || ')}`));
     comprueba(!v.length, t(`${que}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
   };
@@ -10255,7 +10212,7 @@ async function bloque7(navegador) {
       comprueba(/No hay un grupo con el folio APD-G-2099-999/.test(await page.evaluate(() => document.body.innerText)), t('aplicar: un folio con su forma sí se nombra («No hay un grupo con el folio …»)'));
     } finally { await c.close(); }
   }
-  // B1-01: el botón fijo «Menú de pruebas» no tapa ningún paso visible de la barra (zoom de 200 % y tableta de 768 px)
+  // B1-01: la barra fija del menú de pruebas no tapa ningún paso visible de la barra (zoom de 200 % y tableta de 768 px)
   {
     const dict = datos.solicitud.find((x) => x.estado === 'enviada' && x.tipo_acreditacion === 'dictaminador');
     // «Crea tu cuenta» ya no lleva barra de pasos (Liber, 15/12/2026): queda la de «Revisar», la más larga
@@ -10265,11 +10222,12 @@ async function bloque7(navegador) {
       const page = await c.newPage();
       try {
         await page.goto(BASE + ruta);
-        await page.waitForSelector('.menu-pruebas-boton');
+        await menuListo(page);
         await page.waitForSelector('.pasos-btn');
+        await page.evaluate(() => window.scrollTo(0, 400));
         await page.waitForTimeout(300);
         const tapa = await page.evaluate(() => {
-          const m = document.querySelector('.menu-pruebas-boton').getBoundingClientRect();
+          const m = document.querySelector('[data-menu-de-pruebas]').shadowRoot.querySelector('.barra').getBoundingClientRect();
           const lista = document.querySelector('ol.pasos');
           const recorta = getComputedStyle(lista).overflowX !== 'visible';
           const ol = recorta ? lista.getBoundingClientRect() : { left: -Infinity, right: Infinity };
@@ -10279,7 +10237,7 @@ async function bloque7(navegador) {
             return der > izq && der > m.left && izq < m.right && r.bottom > m.top && r.top < m.bottom ? b.textContent.trim().slice(0, 30) : null;
           }).filter(Boolean);
         });
-        comprueba(tapa.length === 0, t(`${donde}: el botón «Menú de pruebas» no tapa ningún paso visible (B1-01)${tapa.length ? `: tapa ${tapa.join(', ')}` : ''}`));
+        comprueba(tapa.length === 0, t(`${donde}: la barra del menú de pruebas no tapa ningún paso visible (B1-01)${tapa.length ? `: tapa ${tapa.join(', ')}` : ''}`));
       } finally { await c.close(); }
     }
   }
@@ -10331,8 +10289,7 @@ async function bloque7(navegador) {
 
 /* ── Escritorio, lo común de las partes A, B y C (integración del 25/10/2026; SOLO=escritorio) ──
    En todas las pantallas del personal, a 1024 × 768, 1366 × 768, 1440 × 900 y 1920 × 1080, al abrir, a media página y al
-   final: (1) un solo criterio para el botón «Menú de pruebas»: en computadora, abajo a la izquierda (en teléfono, donde
-   estaba: a la derecha, y a la izquierda en «Asistencia», F3 B11); (2) el botón no tapa nada fijo (franja, barra de pasos,
+   final: (1) la barra del menú de pruebas va siempre arriba, de lado a lado; (2) no tapa nada fijo (franja, barra de pasos,
    visor, columna lateral, barra de acciones, encabezado de tabla); (3) lo fijo que va a lo ancho, sumado, no pasa del 25 %
    del alto, y lo fijo que va al lado cabe en la ventana. Las mediciones son las reales, con la cabecera compacta. */
 async function escritorioComun(navegador) {
@@ -10375,13 +10332,13 @@ async function escritorioComun(navegador) {
   ];
   /* Lo fijo es lo que en ese momento está pegado: fixed, o sticky en su lugar de pegado (una pieza sticky que todavía va con
      la página, como la columna de la persona al abrir la cita, es contenido, y para el contenido la página reserva el lugar
-     del botón con scroll-padding, B1-03). El botón «tapa» una pieza si cae sobre lo que ella muestra (texto, controles,
-     imágenes, el documento del visor), no sobre su relleno: la barra de acciones le reserva su lugar a la izquierda. Lo
+     de la barra con scroll-padding, B1-03). La barra «tapa» una pieza si cae sobre lo que ella muestra (texto, controles,
+     imágenes, el documento del visor), no sobre su relleno. Lo
      fijo «a lo ancho» es lo que pasa del 60 % del ancho y las piezas bajas (≤ 25 % del alto) que forman banda, como las
      celdas de la franja del pase de lista o del encabezado de una tabla; lo angosto y alto es una columna lateral. */
   const mide = (pg) => pg.evaluate(() => {
-    const boton = document.querySelector('.menu-pruebas-boton');
-    const rb = boton ? boton.getBoundingClientRect() : null;
+    const barra = document.querySelector('[data-menu-de-pruebas]').shadowRoot.querySelector('.barra');
+    const rb = barra ? barra.getBoundingClientRect() : null;
     const pegada = (e) => {
       const cs = getComputedStyle(e);
       if (cs.position === 'fixed') return true;
@@ -10390,7 +10347,7 @@ async function escritorioComun(navegador) {
       return (cs.top !== 'auto' && Math.abs(b.top - parseFloat(cs.top)) < 1.5) || (cs.bottom !== 'auto' && Math.abs(innerHeight - b.bottom - parseFloat(cs.bottom)) < 1.5);
     };
     const piezas = [...document.querySelectorAll('body *')].filter((e) => {
-      if (e.closest('.menu-pruebas-boton') || !e.checkVisibility() || !pegada(e)) return false;
+      if (e.closest('[data-menu-de-pruebas]') || !e.checkVisibility() || !pegada(e)) return false;
       const b = e.getBoundingClientRect();
       return b.width > 0 && b.height > 0 && b.bottom > 0 && b.top < innerHeight;
     }).filter((e, _, l) => !l.some((o) => o !== e && o.contains(e)));
@@ -10416,7 +10373,7 @@ async function escritorioComun(navegador) {
     let suma = 0; let fin = -1;
     for (const [a, b] of tramos) { if (b <= fin) continue; suma += b - Math.max(a, fin); fin = b; }
     const altas = piezas.filter((e) => !banda(e) && e.getBoundingClientRect().height > innerHeight + 1).map(nombre);
-    return { boton: rb ? { izquierda: rb.left < innerWidth / 2, fijo: getComputedStyle(boton).position === 'fixed' } : null, tapa, suma: Math.round(suma), alto: innerHeight, altas, piezas: piezas.map(nombre).slice(0, 8) };
+    return { barra: rb ? { arriba: Math.round(rb.top), ancho: Math.round(rb.width), de: document.documentElement.clientWidth } : null, tapa, suma: Math.round(suma), alto: innerHeight, altas, piezas: piezas.map(nombre).slice(0, 8) };
   });
   for (const [ancho, alto] of [[1024, 768], [1366, 768], [1440, 900], [1920, 1080], [390, 844]]) {
     const t = (m) => `[escritorio ${ancho}×${alto}] ${m}`;
@@ -10431,26 +10388,23 @@ async function escritorioComun(navegador) {
       pg.on('pageerror', (e) => errores.push(`${nombre}: ${e.message}`));
       if (listo === 'cotejo') await abreCotejo(pg, conCita.folio);
       else { await pg.goto(BASE + url); await pg.waitForSelector(listo, { state: 'attached', timeout: 15000 }); }
-      await pg.waitForSelector('.menu-pruebas-boton');
+      await menuListo(pg);
       await pg.waitForTimeout(400);
       for (const donde of ['al abrir', 'a media página', 'al final']) {
         await pg.evaluate((d) => window.scrollTo(0, d === 'al abrir' ? 0 : d === 'al final' ? document.documentElement.scrollHeight : (document.documentElement.scrollHeight - innerHeight) / 2), donde);
         await dosCuadros(pg);
         const m = await mide(pg);
         revisadas += 1;
-        // En teléfono, donde estaba: a la izquierda sólo en «Asistencia» (F3 B11)
-        const izquierda = movil ? nombre.startsWith('asistencia') : true;
-        if (!m.boton || !m.boton.fijo || m.boton.izquierda !== izquierda) malas.lugar.push(`${nombre} (${donde}): ${JSON.stringify(m.boton)}`);
+        if (!m.barra || m.barra.arriba !== 0 || m.barra.ancho < m.barra.de - 1) malas.lugar.push(`${nombre} (${donde}): ${JSON.stringify(m.barra)}`);
         if (!movil && m.tapa.length) malas.tapa.push(`${nombre} (${donde}): tapa ${m.tapa.join(', ')}`);
         if (!movil && m.suma > m.alto * 0.25) malas.fijo.push(`${nombre} (${donde}): ${m.suma} de ${m.alto} px [${m.piezas.join(', ')}]`);
         if (!movil && m.altas.length) malas.alto.push(`${nombre} (${donde}): ${m.altas.join(', ')}`);
       }
       await c.close();
     }
-    const lugar = movil ? 'a la derecha, como antes (a la izquierda en «Asistencia», F3 B11)' : 'abajo a la izquierda';
-    comprueba(!malas.lugar.length, t(`el botón «Menú de pruebas» va ${lugar} en las ${PANTALLAS.length} pantallas del personal (${revisadas} posiciones)${malas.lugar.length ? ': ' + malas.lugar.slice(0, 3).join(' · ') : ''}`));
+    comprueba(!malas.lugar.length, t(`la barra del menú de pruebas va arriba, de lado a lado, en las ${PANTALLAS.length} pantallas del personal (${revisadas} posiciones)${malas.lugar.length ? ': ' + malas.lugar.slice(0, 3).join(' · ') : ''}`));
     if (movil) { comprueba(!errores.length, t(`sin errores${errores.length ? ': ' + errores.slice(0, 2).join(' | ') : ''}`)); continue; }
-    comprueba(!malas.tapa.length, t(`el botón «Menú de pruebas» no tapa nada fijo, al abrir, a media página ni al final${malas.tapa.length ? ': ' + malas.tapa.slice(0, 3).join(' · ') : ''}`));
+    comprueba(!malas.tapa.length, t(`la barra del menú de pruebas no tapa nada fijo, al abrir, a media página ni al final${malas.tapa.length ? ': ' + malas.tapa.slice(0, 3).join(' · ') : ''}`));
     comprueba(!malas.fijo.length, t(`lo fijo que va a lo ancho, sumado, no pasa del 25 % del alto (${Math.round(alto * 0.25)} px) en ninguna pantalla ni posición${malas.fijo.length ? ': ' + malas.fijo.slice(0, 3).join(' · ') : ''}`));
     comprueba(!malas.alto.length && !errores.length, t(`lo fijo que va al lado cabe en la ventana${malas.alto.length ? ': ' + malas.alto.slice(0, 3).join(' · ') : ''}${errores.length ? ' · errores: ' + errores.slice(0, 2).join(' | ') : ''}`));
   }
@@ -10480,6 +10434,7 @@ async function escritorioA(navegador) {
   const nuevo = async (ancho, alto) => {
     const movil = ancho < 600;
     const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil, reducedMotion: 'reduce' });
+    await sinRenglonDePrueba(c);
     const pg = await c.newPage();
     const errores = [];
     pg.on('pageerror', (e) => errores.push(e.message));
@@ -10511,7 +10466,7 @@ async function escritorioA(navegador) {
   const axeSin = async (pg) => {
     if (!axe) return [];
     if (!(await pg.evaluate(() => Boolean(window.axe)))) await pg.evaluate(axe);
-    return pg.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+    return pg.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
       .map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
   };
   const siguiente = async (pg) => {
@@ -10536,7 +10491,7 @@ async function escritorioA(navegador) {
         const m = await pg.evaluate(() => {
           const r = (q) => document.querySelector(q).getBoundingClientRect();
           const cab = r('.cabecera'); const ses = r('[data-sesion-personal]'); const tit = r('.cabecera-titulo'); const logo = r('.cabecera-logo');
-          const franjas = [...document.querySelectorAll('.entorno-pruebas, .ubicacion-prueba')].map((e) => Math.round(e.getBoundingClientRect().height));
+          const franjas = [...document.querySelectorAll('.entorno-pruebas')].map((e) => Math.round(e.getBoundingClientRect().height));
           // Desde el 14/12/2026 el menú va en la columna lateral, debajo de la cabecera y a la izquierda del contenido
           const main = r('main');
           return { cab: Math.round(cab.height), dentro: logo.bottom <= cab.bottom && tit.bottom <= cab.bottom && ses.top >= cab.bottom - 1,
@@ -10765,6 +10720,7 @@ async function escritorioC(navegador) {
   const nuevo = async (ancho, alto, cuerpo) => {
     const movil = ancho < 600;
     const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil, reducedMotion: 'reduce' });
+    await sinRenglonDePrueba(c);
     if (cuerpo) await c.route('**/datos/ficticios.json*', (r) => r.fulfill({ body: JSON.stringify(cuerpo), contentType: 'application/json' }));
     const page = await c.newPage();
     const errores = [];
@@ -10776,7 +10732,7 @@ async function escritorioC(navegador) {
   const revisaAxe = async (page, donde) => {
     if (!axe) return;
     if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(axe);
-    const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+    const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
       .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((n) => n.html.slice(0, 140)).join(' || ')}`));
     comprueba(!v.length, t(`${donde}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
   };
@@ -10796,12 +10752,12 @@ async function escritorioC(navegador) {
     const alto = page.viewportSize().height;
     for (const [s, fin, inicio] of await aLaVista(page, selectores)) comprueba(fin !== null && inicio >= 0 && fin <= alto, t(`${donde}: «${s}» a la vista sin bajar (${inicio}–${fin} de ${alto} px)`));
   };
-  // Lo fijo que está en la ventana (sin el botón del menú de pruebas): suma de altos y si cada pieza cabe
+  // Lo fijo que está en la ventana (sin la barra del menú de pruebas): suma de altos y si cada pieza cabe
   const fijo = (page) => page.evaluate(() => {
     const piezas = [...document.querySelectorAll('body *')].filter((e) => {
       const p = getComputedStyle(e).position;
       // El menú lateral del personal (14/12/2026) es una columna al lado del contenido: no lo cubre
-      if (!['sticky', 'fixed'].includes(p) || e.closest('.menu-pruebas-boton, dialog, .menu-personal')) return false;
+      if (!['sticky', 'fixed'].includes(p) || e.closest('[data-menu-de-pruebas], dialog, .menu-personal')) return false;
       const b = e.getBoundingClientRect();
       return b.height > 0 && b.bottom > 0 && b.top < innerHeight;
     }).filter((e, _, l) => !l.some((o) => o !== e && o.contains(e)));
@@ -10855,12 +10811,11 @@ async function escritorioC(navegador) {
         t(`${d}: «¿Asistió?» sigue siendo el grupo de Sí y No de cada persona, con su nombre («${primera}, día 3: ¿Asistió?»)`));
       const pantallasAsis = await pantallas(page);
       console.log(`INFO  [escritorio C] ${d}: asistencia de 25 mide ${pantallasAsis} pantallas (antes 3.75 a 1440 × 900)`);
-      // Barra fija abajo: totales y los dos botones siempre a la vista, también a media lista; el menú de pruebas no la tapa
+      // Barra fija abajo: totales y los dos botones siempre a la vista, también a media lista
       await aMitad(page);
       comprueba(await enVentana(page, '[data-guardar]') && await enVentana(page, '[data-todas]') && await enVentana(page, '[data-totales]'),
         t(`${d}: a media lista, «Guardar la asistencia del día 3», «Todas asistieron» y los totales siguen a la vista (barra fija abajo)`));
       await revisaFijo(page, `asistencia ${d}, a media lista`, 40);
-      comprueba(!(await encima(page, '.menu-pruebas-boton', '.barra-acciones-fija .asis-totales, .barra-acciones-fija .btn')), t(`${d}: el botón «Menú de pruebas» no tapa los totales ni los botones de la barra`));
       // Marcar a una persona actualiza los totales de la barra
       await page.locator('.asistencia-fila').nth(10).locator('input[value="no"]').check({ force: true });
       comprueba(/^0 asistieron · 1 faltó · 24 sin marcar$/.test((await page.textContent('[data-totales]')).trim()), t(`${d}: los totales de la barra cambian al marcar («${(await page.textContent('[data-totales]')).trim()}»)`));
@@ -11163,7 +11118,7 @@ async function configuracionBloque3(navegador) {
       if (process.env.AXE) {
         // Por el protocolo del navegador (la política de contenido no deja scripts en línea), las reglas de «accesibilidad»
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
-        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+        const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
           .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((m) => m.html.slice(0, 100)).join(' || ')}`));
         comprueba(!v.length, t(`${ancho} px: axe sin fallas${v.length ? `: ${v.join(', ')}` : ''}`));
       }
@@ -11263,7 +11218,7 @@ async function configuracionBloque4(navegador) {
       comprueba(ops[0] === '5' && ops[ops.length - 1] === '29' && ops.length === 25, t(`${ancho} px: el cupo va de 5 (mínimo; tiene 4) a 29 (25 del curso + 4) (${ops[0]}–${ops[ops.length - 1]})`));
       if (process.env.AXE) {
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
-        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+        const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
           .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((m) => m.html.slice(0, 100)).join(' || ')}`));
         comprueba(!v.length, t(`${ancho} px: axe sin fallas con el diálogo del cupo abierto${v.length ? `: ${v.join(', ')}` : ''}`));
       }
@@ -11331,7 +11286,7 @@ async function configuracionBloque5(navegador) {
       await page.click('[data-cambiar-cupo="poda/nueva"]');
       if (process.env.AXE) {
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
-        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+        const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
           .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((m) => m.html.slice(0, 100)).join(' || ')}`));
         comprueba(!v.length, t(`${ancho} px: axe sin fallas con el formulario de cupos abierto${v.length ? `: ${v.join(', ')}` : ''}`));
       }
@@ -11830,7 +11785,7 @@ async function menuSinEncimados(navegador, ancho, alto) {
           const fuera = [];
           for (let y = arriba; y < abajo; y += 40) for (let x = m.left + 4; x < m.right - 4; x += 24) {
             const e = document.elementFromPoint(x, y);
-            if (e && !menu.contains(e) && !e.closest('.menu-pruebas-boton, .menu-tip')) fuera.push(`${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`);
+            if (e && !menu.contains(e) && !e.closest('[data-menu-de-pruebas], .menu-tip')) fuera.push(`${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`);
           }
           const b = boton.getBoundingClientRect();
           const enBoton = document.elementFromPoint(b.left + b.width * 0.8, b.top + b.height / 2);

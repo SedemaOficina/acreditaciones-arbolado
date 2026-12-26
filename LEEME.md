@@ -39,6 +39,7 @@ principio.
 | `datos/examen-ficticio.js` | Banco ficticio del examen en línea: 10 preguntas de opción múltiple sólo para probar la interfaz (el real nunca entra al repositorio, P85) |
 | `sitio/` | Versión de prueba de las pantallas de la persona solicitante y del personal (se publica tal cual en GitHub Pages) |
 | `sitio/formkit/` | Copia sin cambios del Estándar de formularios del SIA 1.9.7 (`SedemaOficina/estandares-sia`, carpeta `formularios/`; generada) |
+| `sitio/app/menu-de-pruebas.js` | Menú de pruebas del estándar `menu-de-pruebas` 1.3 (mismo repositorio y commit; generada, no se edita aquí). Lo propio del sistema va en `sitio/app/pruebas.config.js` y `sitio/app/casos-prueba.js`: una pantalla o un caso nuevo entra ahí en el mismo cambio (`docs/ETAPA-1-PANTALLAS.md`) |
 | `sitio/material/` | PDF del material de estudio (documentos públicos de la Secretaría) |
 | `db/esquemas-formularios/` | Esquema de cada formulario para la validación en el servidor (generado del HTML) |
 | `docs/ETAPA-1-PANTALLAS.md` | Pantallas, archivos del estándar, configuración, validación en el servidor y lista de cierre |
@@ -85,6 +86,7 @@ npm run volumen                                     # pantallas del personal con
 npm run acomodos                                    # todas las pantallas a 390, 1280 y 1920 px: avisos partidos, pasos corridos, columnas angostas, letra por letra
 npm run probar-lector                               # lectura automática de la CURP y de la constancia (reglas y en el sitio)
 npm run probar-revelado                             # revelado progresivo: nada condicional a la vista antes de tiempo, nada deshabilitado
+npm run probar-menu                                 # menú de pruebas: todas sus paradas con «Siguiente», en teléfono y computadora
 npm run lint                                        # ESLint, sólo reglas que marcan errores reales (eslint.config.mjs)
 npm run verificar-esquema                           # tablas y modelo de datos generados al día con db/esquema.json
 npm run pendientes -- --verificar                   # documentos generados de pendientes al día
@@ -95,7 +97,7 @@ node herramientas/construir-artefacto.mjs <carpeta> # la misma versión de prueb
 Cada push y cada PR corren solos en GitHub (`.github/workflows/pruebas.yml`, pestaña «Actions»): la base en un
 PostgreSQL 16 desechable (`probar-base`, y que los ficticios regenerados sean los guardados), y el sitio con el
 estándar 1.9.7 (ESLint, que `sitio/` sea lo que construye el generador, `auditar-campos` del estándar, pendientes y esquemas al día, `probar-sitio` con axe,
-`probar-lector`, `probar-examen`, `probar-volumen` y `probar-revelado`). Si algo falla, el commit o el PR queda en rojo. No publica: la publicación sigue
+`probar-lector`, `probar-examen`, `probar-volumen`, `probar-revelado`, `probar-menu` y `acomodos`). Si algo falla, el commit o el PR queda en rojo. No publica: la publicación sigue
 siendo `publicar-sitio.sh`, a mano. Las baterías anotan cada falla y siguen; una parte que se detiene cuenta como falla.
 
 ## Lo que este proyecto toca del SIA

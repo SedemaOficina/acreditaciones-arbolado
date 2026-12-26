@@ -3,8 +3,8 @@
 
    Pedido de Liber (12/12/2026, maqueta aprobada en maquetas/recorrido/): recorrer la plataforma con UNA persona ficticia,
    la que crea su cuenta en el paso 1, y hacer cada paso con el papel que le toca (la persona, la revisión documental, el
-   cotejo…). Se empieza desde el menú de pruebas («Recorrer el trámite completo»). Mientras dura:
-     · una barra bajo la franja de la versión de prueba (en lugar de la línea «Pantalla · Fase») dice el paso, el papel
+   cotejo…). Se empieza desde el menú de pruebas («Recorrer el trámite con una sola persona», en «En esta pantalla»). Mientras dura:
+     · una barra bajo la franja de la versión de prueba dice el paso, el papel
        («Eres: …»), qué hacer y, sólo cuando el paso se cumplió, «Siguiente paso» (revelado progresivo);
      · «Siguiente paso» cambia la sesión al papel que sigue y abre su pantalla, ya en el folio de la persona; si cambia el
        papel, al llegar sale el aviso «Ahora eres: …»;
@@ -17,7 +17,7 @@
    confirmación, asistencia, pase de lista, examen, credencial y verificación). Lo que la fecha simulada no deja (empezar
    el curso, la cita otro día) se simula con un botón que lo dice. La credencial se emite y entrega en «Entregar la
    credencial» (entregar.html, P203); el paso 14 también ofrece el atajo simulado.
-   El estado vive en localStorage «apd.recorrido» («Empezar de cero» y «Borrar lo guardado» lo quitan).
+   El estado vive en localStorage «apd.recorrido» («Empezar de cero» lo quita).
    Se quita al pasar al SIA, junto con el menú de pruebas.
 
    Los cuatro cursos (decisión de Liber del 13/12/2026, tras la revisión de coherencia de contexto): al empezar se elige el
@@ -35,7 +35,7 @@
   const pagina = (location.pathname.split('/').pop() || 'index.html');
   /* Lo guardado sólo vale si tiene forma (auditoría 2026-12-12, B5-02 y B5-03): un objeto con un paso entero de 1 al último
      (un «4» de texto se vuelve 4). Lo de otra versión o dañado se ignora, como la mezcla ignora un registro dañado: el
-     menú vuelve a ofrecer «Recorrer el trámite completo». */
+     menú vuelve a ofrecer «Recorrer el trámite con una sola persona». */
   const lee = () => {
     try {
       const st = JSON.parse(global.localStorage.getItem(CLAVE) || 'null');
@@ -546,7 +546,6 @@
     });
   }
   function empieza(curso, datos) {
-    try { sessionStorage.removeItem('apd.prueba.caso'); } catch (e) { /* sin almacenamiento */ }
     const k = CURSOS.includes(curso) ? curso : 'poda-nueva';
     const st = k === 'poda-nueva' || !datos ? arranque({ solicitante: [], solicitud: [] }, 'poda-nueva') : arranque(datos, k);
     return st ? irAl(st, st.paso, true) : false;
@@ -650,7 +649,7 @@
         el('span', { class: 'recorrido-flecha', 'aria-hidden': 'true', texto: '→' }),
         el('span', {}, [document.createTextNode('Ahora'), el('strong', { texto: `${paso.papel} · ${paso.quien(st, datos)}` })])]) : null,
       el('p', {}, [el('strong', { texto: `${paso.titulo}. ` }), document.createTextNode(paso.que(st, datos))]),
-      el('p', { class: 'menu-pruebas-ayuda', texto: st.paso === (st.desde || 1) && !st.existente && st.paso === 1
+      el('p', { class: 'texto-gris', texto: st.paso === (st.desde || 1) && !st.existente && st.paso === 1
         ? 'Vas a hacer todo el trámite con una sola persona ficticia, la que crees aquí. En cada paso la barra de arriba dice qué papel tienes y qué hacer.'
         : st.paso === (st.desde || 1)
           ? `Curso: ${cursoDelRecorrido(cursoDe(st))}. Lo haces con ${nombreDe(st, datos)}, una persona ficticia que ya cumple lo que pide este curso${st.paso > 1 ? `; su trámite ya va en este punto, así que el recorrido empieza en el paso ${st.paso}` : ''}. En cada paso la barra de arriba dice qué papel tienes y qué hacer.`
@@ -673,11 +672,10 @@
        formulario) la rehacía, cerraba «Ver los 14 pasos» y el foco caía en <body>. Si cambió, la lista conserva si
        estaba abierta y el foco vuelve al mismo control o, si ya no está, a «Siguiente paso».
      · Una sola región de estado (role="status") pasa de una barra a otra y sólo cambia su texto: así «Hecho…» se anuncia.
-     · Sin recorrido guardado («Salir» en otra pestaña), la barra se quita y vuelve la línea de ubicación de la prueba.
+     · Sin recorrido guardado («Salir» en otra pestaña), la barra se quita.
      · Propuesta de pantalla (C2-01, decide Liber): si el paso se cumplió y «Siguiente paso» quedó fuera de la vista (la
        barra no es fija), abajo aparece un aviso compacto con «Hecho» y el mismo botón; se va cuando la barra se ve. */
   let actual = null;
-  let ubicacion = null;
   let anunciado = '';
   let focoClave = null;
   let observador = null;
@@ -712,11 +710,7 @@
     observador.observe(b);
   }
   function quita() {
-    if (actual && actual.isConnected) {
-      if (ubicacion) { ubicacion.hidden = false; actual.replaceWith(ubicacion); } else actual.remove();
-    }
-    const oculta = document.querySelector('.ubicacion-prueba[hidden]');
-    if (oculta) oculta.hidden = false;
+    if (actual && actual.isConnected) actual.remove();
     actual = null;
     anunciado = '';
     vigilaSiguiente(null);
@@ -744,10 +738,8 @@
     if (listaAntes && listaAntes.open) nueva.querySelector('details.recorrido-pasos').open = true;
     if (actual && actual.isConnected) actual.replaceWith(nueva);
     else {
-      const ubic = document.querySelector('.ubicacion-prueba');
       const franja = document.querySelector('.entorno-pruebas');
-      if (ubic) { ubicacion = ubic; ubic.replaceWith(nueva); } else if (franja) franja.after(nueva);
-      // La ubicación que la prueba pone después (oculta) se queda fuera: vuelve si el recorrido termina
+      if (franja) franja.after(nueva);
     }
     actual = nueva;
     if (volverFoco) {

@@ -1,8 +1,8 @@
 /* casos-prueba.js · Casos de prueba con nombre (sólo en la versión de prueba)
 
-   El menú de pruebas los ofrece en «Ir a una etapa del trámite» (decisión de Liber del 11/12/2026): 1. la etapa (las
-   fases de la franja «Fase N de 7», más los trámites cerrados), 2. la situación, con su tipo como etiqueta, y 3. entrar.
-   El personal va aparte, por papel. Cada caso busca en los datos ficticios la primera persona que lo cumple (sin repetir
+   El menú de pruebas (app/pruebas.config.js, con el estándar «menu-de-pruebas») los ofrece en «Ir a un caso», agrupados
+   por etapa: las fases del trámite, más los trámites cerrados y, al final, el personal por papel. Cada caso dice qué
+   probar y qué debe pasar (DEBE, abajo). Cada caso busca en los datos ficticios la primera persona que lo cumple (sin repetir
    persona entre casos); si ninguna lo cumple, el caso no se ofrece. Así la lista se mantiene sola cuando cambian los
    ficticios (herramientas/ficticios.mjs, que trae una persona para cada caso).
 
@@ -62,7 +62,7 @@
       ]],
       ['Curso', [
         ['espera', 'En espera de curso', 'Ver qué sigue después del cotejo documental: que se le asigne un grupo del curso.',
-          (p, s, acs, d) => s && s.estado === 'lista_para_curso' && s.modalidad !== 'renovacion' && !/^Grupo cancelado/.test((d.inscripcion.filter((i) => i.solicitud_id === s.id).pop() || {}).motivo_baja || '')],
+          (p, s, acs, d) => s && s.estado === 'lista_para_curso' && s.modalidad !== 'renovacion' && s.tipo_acreditacion === 'poda' && !/^Grupo cancelado/.test((d.inscripcion.filter((i) => i.solicitud_id === s.id).pop() || {}).motivo_baja || '')],
         ['grupo-cancelado', 'Su grupo se canceló: de vuelta en espera', 'Ver el aviso de grupo cancelado y que conserva su antigüedad.',
           (p, s, acs, d) => s && s.estado === 'lista_para_curso' && /^Grupo cancelado/.test((d.inscripcion.filter((i) => i.solicitud_id === s.id).pop() || {}).motivo_baja || '')],
         ['grupo-por-confirmar', 'Con grupo todavía por confirmar', 'Ver que la fecha propuesta no se da como segura.',
@@ -84,7 +84,7 @@
         ['renov-espera', 'Renovación con cotejo documental terminado, en espera de curso', 'Ver una renovación que ya pasó el cotejo documental.',
           (p, s) => s && s.modalidad === 'renovacion' && s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda'],
         ['no-renovable', 'Vencida hace más de un año', 'Ver que ya no se renueva: se tramita como solicitud nueva.',
-          (p, s, acs, d) => acs.some((a) => sit(d, a) === 'vencida_no_renovable')],
+          (p, s, acs, d) => sit(d, de(acs, 'poda')) === 'vencida_no_renovable'],
         // Cancelada por la Secretaría (P120, sesión de trabajo del 23/10/2026)
         ['acred-cancelada', 'Acreditación cancelada por la Secretaría', 'Ver que ya no está vigente, el motivo y el fundamento, y que no aparece «Renovar».',
           (p, s, acs, d) => acs.some((a) => sit(d, a) === 'cancelada')]
@@ -171,8 +171,8 @@
       ['Instructor(a)', [
         ['personal-asistencia', 'Capturar la asistencia', 'La asistencia de cada día del curso.', null, 'mis-grupos.html'],
         ['personal-examen', 'Aplicación de examen', 'Pasar lista el último día (cuenta como asistencia), seguir el examen y ver los resultados.', null, 'aplicar.html?folio=APD-G-2026-003'],
-        // Sesión de trabajo del 23/10/2026: cancelación por instructores y directivos (P120)
-        ['personal-cancelar-instructor', 'Cancelar una acreditación (instructor)', 'Cancelar una acreditación vigente, con motivo y fundamento.', null, 'acreditaciones.html?perfil=instructor']
+        // Cancelaban instructores y directivos (P120); desde el 15/12/2026, sólo la Dirección y la administración
+        ['personal-cancelar-instructor', 'Consultar acreditaciones (instructor)', 'Abrir una vigente: desde el 15/12/2026 la persona instructora ya no la cancela.', null, 'acreditaciones.html?perfil=instructor']
       ]],
       // Perfil «Directivo» (P201, decisión de Liber del 26/10/2026), distinto de la administración del sistema
       ['Directivo', [
@@ -186,9 +186,74 @@
     ]]
   ];
 
-  /* «Ir a una etapa del trámite» (decisión de Liber del 11/12/2026, sustituye a «¿Quién?» / «¿En qué momento?» del
-     18/10): las 7 fases de la franja «Fase N de 7», más los trámites cerrados. Cada caso de una persona va en una sola
-     etapa, en este orden; el tipo (Poda, Dictaminador, Registro anterior, Nueva) se muestra como etiqueta. */
+  /* Qué debe pasar en cada caso (estándar del menú de pruebas, sección 4): lo que se ve al llegar, con las palabras de la
+     pantalla. Un caso nuevo sin su «debe» lo marca MenuPruebas.comprobar() en la consola y en las pruebas. */
+  const DEBE = {
+    nueva: '«Mis trámites» dice que no tiene solicitudes y ofrece «Iniciar una solicitud».',
+    borrador: 'La solicitud sale como «Borrador», con «Continuar solicitud».',
+    enviada: 'Dice «En revisión documental» y la fecha límite de la Secretaría.',
+    reenviada: 'Dice «Segunda revisión» y qué documento corrigió.',
+    'obs-poda': 'Dice qué corregir, hasta cuándo y «Te quedan 2 oportunidades para corregir».',
+    'obs-ultima': 'Dice «Esta es tu última oportunidad para corregir» y qué pasa si siguen las observaciones.',
+    'reenviada-ultima': 'Dice «Tercera revisión» y qué documento corrigió.',
+    cita: 'Dice el día, la hora y el lugar de la cita, con los datos para pagar.',
+    'cita-inasistencia': 'Dice que no se presentó, la cita nueva y que lleve el comprobante si ya pagó.',
+    'cita-sin-pago': 'Dice que no presentó su comprobante, la cita nueva y que no pague otra vez.',
+    'cita-pausa': 'Dice qué documento no coincidió y ofrece cargar el correcto hoy mismo.',
+    'pausa-vencida': 'Dice «La pausa venció» y que la solicitud regresa con observaciones; ya no deja cargar.',
+    espera: 'Dice que espera grupo y qué sigue; todavía no hay fecha.',
+    'grupo-cancelado': 'Dice que su grupo se canceló y que está otra vez en espera, sin perder su antigüedad.',
+    'grupo-por-confirmar': 'Dice «Grupo por confirmar» y que la fecha propuesta puede cambiar.',
+    grupo: 'Dice las fechas, el horario y el lugar del curso, y qué día es el examen.',
+    aprobada: 'Dice «Aprobada», su calificación y dónde recoge la credencial.',
+    'por-recoger': 'Dice «Acreditación emitida» y dónde recoger la credencial.',
+    acreditada: 'La acreditación sale «Vigente» y la solicitud, entre las anteriores.',
+    'por-vencer': 'Dice «Vigente · por vencer», cuántos días faltan y ofrece «Renovar».',
+    'renov-enviada': 'La renovación sale «En revisión documental» junto a la acreditación por vencer.',
+    'renov-espera': 'La renovación espera grupo; el curso es de un día y ese día es el examen.',
+    'no-renovable': 'Dice que venció hace más de un año y no aparece «Renovar».',
+    'acred-cancelada': 'Dice «Cancelada», el motivo y el fundamento; no aparece «Renovar».',
+    'repos-puede': 'La credencial vigente ofrece «Pedir la reposición de tu credencial».',
+    'repos-solicitada': 'Dice «Reposición: acta en revisión» y la fecha en que la pidió.',
+    'repos-observada': 'Dice qué le falta al acta y ofrece «Cargar el acta corregida».',
+    'repos-aceptada': 'Dice cuánto pagar y dónde recoger la credencial.',
+    'repos-repuesta': 'Dice la fecha de la reposición; el número y la vigencia son los mismos.',
+    'no-acreditada': 'Dice «No acreditada», su calificación y la mínima.',
+    'sin-examen': 'Dice «Sin derecho a examen», su asistencia y la mínima.',
+    'dos-inasistencias': 'Dice «Cerrada: no te presentaste» y que puede iniciar otra.',
+    'sin-atender': 'Dice «Cerrada: no se corrigió a tiempo» y que puede iniciar otra.',
+    'sin-oportunidades': 'Dice que se agotaron las oportunidades y ofrece «Iniciar una solicitud nueva».',
+    cancelada: 'Dice «Cancelada» y el motivo.',
+    'dict-puede': 'Ofrece «Iniciar una solicitud», con la de dictaminador disponible.',
+    'dict-menos-dos': 'Dice que necesita dos años de poda y la fecha desde la que podrá pedirla.',
+    'dict-corte': 'La cuenta de los dos años empieza en la acreditación posterior al corte y dice desde cuándo podrá.',
+    'obs-dict': 'Dice qué corregir de los comprobantes de experiencia y hasta cuándo.',
+    perfil: 'La persona ve su solicitud «En revisión documental»; el perfil lo decide quien revisa.',
+    rechazada: 'Dice «Rechazada» y el motivo completo.',
+    'dict-renov': 'La renovación de dictaminador va en curso y la poda sigue vigente.',
+    'dict-poda-vencida': 'La de dictaminador no ofrece «Renovar» y dice que primero renueve la de poda.',
+    'kobo-vigente': '«Crea tu cuenta» llega llenada; al crearla se ven sus acreditaciones anteriores.',
+    'kobo-renovar': '«Crea tu cuenta» llega llenada; al crearla, su acreditación ofrece «Renovar».',
+    personal: 'Arriba, las que llevan más días; cada una abre su revisión.',
+    'personal-ultima-revision': 'Dice «Tercera revisión» y «Última oportunidad»; con una observación, la solicitud se cierra.',
+    'personal-citas': 'Las citas de hoy, con «Atender» o «Retomar».',
+    'personal-facturacion': 'Las personas con su pago verificado; al cargar la factura pasan a esperar grupo.',
+    'personal-ventanilla': 'Al buscar, sale lo mismo que la persona ve en «Mis trámites».',
+    'personal-grupos': 'Cuántas personas esperan por curso y si ya alcanza para armar un grupo.',
+    'personal-programar': 'Las personas que esperan salen marcadas y el grupo llega al mínimo.',
+    'personal-capacitacion': '«Le toca a usted»: el grupo que falta confirmar, con su fecha límite.',
+    'personal-material': 'Los documentos publicados, con editar, reemplazar y ocultar.',
+    'personal-configuracion': 'Los valores por apartado; cada cambio pide su motivo.',
+    'personal-asistencia': 'Su grupo en curso, con «Pasar asistencia» del día que toca.',
+    'personal-examen': 'Tres momentos: pasar lista, examen y resultados.',
+    'personal-cancelar-instructor': 'Se abre la ficha y no aparece «Cancelar acreditación».',
+    'personal-directivo': 'Al abrir una vigente aparece «Cancelar acreditación», que pide motivo y fundamento.',
+    'personal-directivo-grupos': 'Dice «Solo consulta» y no hay acciones para cambiar un grupo.',
+    'personal-acreditaciones': 'Las reposiciones, con lo que sigue en cada una: revisar el acta o entregar.'
+  };
+
+  /* Las 7 fases del trámite (la franja «Fase N de 7»), más los trámites cerrados (decisión de Liber del
+     11/12/2026). Cada caso de una persona va en una sola etapa, en este orden. */
   const ETAPAS = [
     ['Cuenta y solicitud', ['nueva', 'kobo-vigente', 'kobo-renovar', 'borrador', 'dict-puede', 'dict-menos-dos', 'dict-corte']],
     ['Revisión en línea', ['enviada', 'reenviada', 'obs-poda', 'obs-ultima', 'reenviada-ultima', 'obs-dict', 'perfil', 'rechazada', 'renov-enviada']],
@@ -203,7 +268,7 @@
   const TIPO = { nueva: 'Nueva', poda: 'Poda', dictaminador: 'Dictaminador', kobo: 'Registro anterior' };
   const ETAPA_DE = Object.fromEntries(ETAPAS.flatMap(([, claves], i) => claves.map((k) => [k, i + 1])));
 
-  /* → [{ perfil, perfilTexto, grupo, casos: [{ clave, texto, prueba, persona?, pantalla?, migrada? }] }] */
+  /* → [{ perfil, perfilTexto, grupo, casos: [{ clave, texto, prueba, debe, persona?, pantalla?, migrada? }] }] */
   function lista(datos) {
     const usadas = new Set();
     const activas = datos.solicitante.filter((x) => x.estado === 'activa');
@@ -212,14 +277,15 @@
     for (const [perfil, perfilTexto, etapas] of PERFILES) {
       for (const [grupo, casos] of etapas) {
         const hallados = casos.map(([clave, texto, prueba, cumple, pantalla]) => {
-          if (!cumple) return { clave, texto, prueba, pantalla };
+          const debe = DEBE[clave];
+          if (!cumple) return { clave, texto, prueba, debe, pantalla };
           const sirve = (x) => cumple(x, A().solicitudesDe(datos, x)[0], A().acreditacionesDe(datos, x), datos);
           const fuente = perfil === 'kobo' ? sinCuenta : activas;
           // De preferencia una persona que no se use en otro caso; si sólo hay una, se repite
           const p = fuente.find((x) => !usadas.has(x.id) && sirve(x)) || fuente.find(sirve);
           if (!p) return null;
           usadas.add(p.id);
-          return perfil === 'kobo' ? { clave, texto, prueba, persona: p, migrada: true } : { clave, texto, prueba, persona: p };
+          return perfil === 'kobo' ? { clave, texto, prueba, debe, persona: p, migrada: true } : { clave, texto, prueba, debe, persona: p };
         }).filter(Boolean);
         if (hallados.length) grupos.push({ perfil, perfilTexto, grupo, casos: hallados });
       }

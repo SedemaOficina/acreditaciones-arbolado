@@ -35,7 +35,7 @@ sólo se cuida que funcionen. La asistencia y el examen se cuidan en los dos tam
 | Consulta de trámites (sin registro asistido, decisión de Liber del 26/10/2026) | `sitio/ventanilla.html?buscar=…` · `app/ventanilla.js` | Consulta general del personal de revisión y cotejo documental (era la ventanilla del registro asistido; el archivo conserva su nombre). Buscar por CURP, nombre, folio o expediente. Ficha en lenguaje sencillo, de tú, para decírsela a la persona: qué cuenta tiene, en qué va cada trámite y qué sigue, con los estados de «Mis trámites». Sólo consulta: no carga nada por la persona ni tiene avisos por teléfono. Entrada en el inicio del personal (pestaña «Consultar un trámite» en escritorio) y en la cabecera desde 1024 px (en teléfono agregaba un renglón a todas las pantallas del personal) |
 | Lo común | `app/personal.js` | Perfiles ficticios «revisión y cotejo documental», «instructor», «capacitación» (Instructores y Capacitación, 25/10/2026) «facturación» (bloque 3 de facturación, 13/12/2026: sólo «Facturación»), «directivo» (P201, 26/10/2026: «Consulta de acreditaciones» con «Cancelar acreditación», sin la cola de reposiciones) y «administración del sistema», menú del personal, espera y vuelta de cada solicitud, citas de cotejo documental y su situación, siguiente expediente, decisiones de la prueba en el navegador |
 
-En el menú de pruebas, «¿Quién?» → «Personal de la Secretaría» abre la pantalla de cada papel; también está en «Ir a otra pantalla».
+En el menú de pruebas, «Entrar como otra persona» abre la pantalla de cada papel; con «Siguiente» se pasa por todas.
 
 ### 1 bis C. Acomodo de escritorio: Asistencia, Aplicar el examen y Un grupo (decisión de Liber del 25/10/2026)
 
