@@ -10,6 +10,7 @@
 
 import { chromium } from 'playwright';
 import { navegadorSinGoogle } from './sin-google.mjs';
+import { MENU_AVISO, menuListo, accionDelMenu, ofreceElMenu } from './menu-pruebas.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -318,13 +319,11 @@ async function enviar(ex) {
   await captura(ap, 'aplicar-avance-escritorio');
   await sinDesborde(ap, 'aplicar escritorio');
   // Menú de pruebas: sus acciones propias aparecen en «En esta pantalla»
-  await ap.click('.menu-pruebas-boton');
-  ok(await ap.locator('.menu-pruebas >> text=Simular que todas contestan y envían').count() === 1, 'menú de pruebas de aplicar: acciones propias');
-  await ap.click('.menu-pruebas >> text=Pasar lista: todas presentes');
-  await ap.waitForFunction(() => document.querySelector('.menu-pruebas-estado').textContent.startsWith('Lista pasada'));
-  await ap.click('.menu-pruebas >> text=Simular que todas contestan y envían');
-  await ap.waitForFunction(() => /enviados? con respuestas/.test(document.querySelector('.menu-pruebas-estado').textContent));
-  await ap.click('.menu-pruebas-cabeza .btn-enlace');
+  ok(await ofreceElMenu(ap, 'Simular que todas contestan y envían'), 'menú de pruebas de aplicar: acciones propias');
+  await accionDelMenu(ap, 'Pasar lista: todas presentes');
+  await ap.waitForFunction((q) => /Lista pasada/.test((document.querySelector(q) || {}).textContent || ''), MENU_AVISO);
+  await accionDelMenu(ap, 'Simular que todas contestan y envían');
+  await ap.waitForFunction((q) => /enviados? con respuestas/.test((document.querySelector(q) || {}).textContent || ''), MENU_AVISO);
   const todos = await ap.waitForFunction(() => /Completos/.test(document.querySelector('[data-momentos] [data-ir="resultados"]').textContent), null, { timeout: 8000 }).then(() => true, () => false);
   ok(todos, `aplicar: «Resultados» dice que están completos (${await ap.textContent('[data-cuenta]')})`);
   await momento(ap, 'resultados');
@@ -342,13 +341,11 @@ async function enviar(ex) {
   const c = await contexto(390);
   const ex = await c.newPage();
   await ex.goto(`${BASE}examen.html`);
-  await ex.waitForSelector('.menu-pruebas-boton');
+  await menuListo(ex);
   await sinDesborde(ex, 'examen teléfono · entrar');
   await captura(ex, 'entrar-telefono');
-  await ex.click('.menu-pruebas-boton');
-  await ex.click('.menu-pruebas >> text=Usar el código de alguien del grupo en curso');
-  await ex.waitForFunction(() => document.querySelector('.menu-pruebas-estado').textContent.startsWith('Código de'));
-  await ex.click('.menu-pruebas-cabeza .btn-enlace');
+  await accionDelMenu(ex, 'Usar el código de alguien del grupo en curso');
+  await ex.waitForFunction((q) => /Código de/.test((document.querySelector(q) || {}).textContent || ''), MENU_AVISO);
   await ex.click('#entrar [data-accion="enviar"]');
   await ex.waitForSelector('[data-vista="confirmar"]:not([hidden])');
   await sinDesborde(ex, 'examen teléfono · confirmar');
@@ -388,9 +385,7 @@ async function enviar(ex) {
   ok(orden.preguntas !== 'F01,F02,F03,F04,F05,F06,F07,F08,F09,F10' && orden.opciones > 0, `orden al azar de preguntas y opciones (${orden.preguntas}; ${orden.opciones} con opciones barajadas)`);
   ok(orden.igual, 'el orden no cambia para el mismo código');
   ok(orden.sinClave, 'la página recibe las preguntas sin la respuesta correcta (sólo valor y texto de cada opción)');
-  await ex.click('.menu-pruebas-boton');
-  await ex.click('.menu-pruebas >> text=Contestar todas bien');
-  await ex.click('.menu-pruebas-cabeza .btn-enlace');
+  await accionDelMenu(ex, 'Contestar todas bien');
   await ex.waitForTimeout(400);
   await ex.click('[data-siguiente]');
   await ex.waitForSelector('[data-vista="revision"]:not([hidden])');

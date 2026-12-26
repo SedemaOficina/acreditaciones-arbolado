@@ -89,7 +89,7 @@ No se guarda: se calcula con la fecha del día (`apd.estado_acreditacion`, `apd.
 | Paso (`apd.reposicion.estado`) | Quién | Qué pide la base |
 |---|---|---|
 | → `solicitada` | La persona titular (`reposicion_de_la_persona`) | Acreditación vigente (`reposicion_no_vigente`), credencial ya entregada si es del sistema (`reposicion_sin_entrega`), una sola abierta (`reposicion_en_curso`; índice `reposicion_una_abierta`), acta PDF, JPG o PNG de hasta 5 MB (`archivo_grande`). La base nombra el acta (ACTA DE PERDIDA O ROBO_NOMBRE.ext) |
-| `solicitada` → `con_observaciones` | Personal (`reposicion_de_personal`) | Qué corregir, al menos 10 caracteres (`observaciones_vacias`) |
+| `solicitada` → `con_observaciones` | Personal de `perfiles_atienden` (`reposicion_de_personal`) | Qué corregir, al menos 10 caracteres (`observaciones_vacias`) |
 | `con_observaciones` → `solicitada` | La persona | Otra acta (`acta_sin_cambio`); la bitácora conserva la anterior. El acta no cambia en otro paso (`acta_fuera_de_turno`) |
 | `solicitada` → `acta_aceptada` | Personal | Fija el monto de la cuota vigente ese día (`apd.cuota`, clave `reposicion_credencial`); un cambio posterior no lo altera |
 | `acta_aceptada` → `repuesta` | Personal, en el Vivero | La factura de la cuota: RFC válido, nombre y folio fiscal que no se repite con otra reposición ni con una solicitud (`sin_factura`, `folio_fiscal_repetido`; la factura no se captura en otro paso: `factura_fuera_de_turno`). La base pone el día y quién. La acreditación no cambia: mismo número, emisión y vigencia |
@@ -125,7 +125,8 @@ Capacitación, 25/10/2026), con constancia en la bitácora; sede y fecha no camb
 queda en la bitácora con lo que había.
 
 Asistencia: por día, nunca de un día que no ha ocurrido; la del último día se registra al pasar lista en el examen
-(P94); la captura el personal con su cuenta (`captura_de_personal`) y quien capturó lo pone la base; una corrección queda
+(P94); la captura, con su cuenta, la persona instructora de ese grupo o la administración (`captura_de_personal`;
+26/12/2026) y quien capturó lo pone la base; una corrección queda
 en la bitácora con el valor anterior. El pase de lista del día del examen se deshace (`asistencia_baja`, 22/12/2026) con el
 curso en marcha y sin examen capturado; la asistencia de otro día no se borra, se corrige (`solo_pase_de_lista`). Examen: el último día del curso (`fecha_examen`), con el pase de lista de ese día
 (`sin_pase_de_lista`) y la asistencia mínima del curso. La calificación la registra el examen en línea o, a su nombre, la persona
@@ -316,14 +317,17 @@ La bandeja de revisión todavía marca la espera en días naturales con los valo
 ## Permisos
 
 Los perfiles del personal (acceso del SIA, P27) los declara el backend en `apd.perfil`: `revision_cotejo`, `instructor`,
-`capacitacion` (área de Instructores y Capacitación, ajustes del equipo del 25/10/2026), `emision`, `consulta`,
+`capacitacion` (área de Instructores y Capacitación, ajustes del equipo del 25/10/2026), `facturacion`,
 `directivo` (P201, 26/10/2026) y `administracion`. Las reglas reservadas a ciertos perfiles los leen de parámetros
 editables: cancelar una acreditación (`perfiles_cancelan_acreditacion`: directivo y administración, 15/12/2026), consultar los grupos sin
 escribirlos (`perfiles_grupos_solo_lectura`: directivo; `grupos_solo_lectura` al crear, cambiar, confirmar o inscribir;
 respuesta de Liber del 26/10/2026) y asignar o cambiar la persona instructora y confirmar un
 grupo (`perfiles_asignan_instructor`: capacitación y administración). Desde el 24/12/2026, también
 armar y cancelar grupos (`perfiles_arman_grupos`: atención de trámites y administración) y cancelar una solicitud
-(`perfiles_cancelan_solicitud`: atención de trámites, directivo y administración). Las reglas nombran a quién sí puede: un perfil
+(`perfiles_cancelan_solicitud`: atención de trámites, directivo y administración). Desde el 26/12/2026, cargar los documentos
+de la cita y de la entrega, registrar la entrega de la credencial y atender las reposiciones (`perfiles_atienden`: atención
+de trámites y administración; `carga_de_personal`, `reposicion_solo_consulta`). La asistencia y la calificación las registra
+la persona instructora de ese grupo o la administración (`apd.lleva_el_grupo`). Las reglas nombran a quién sí puede: un perfil
 fuera de la lista, o ninguno, no pasa (`apd.perfil_en`). Quien no está en la lista recibe `cancelar_sin_permiso`,
 `grupos_sin_permiso`, `cancelacion_sin_permiso`, `instructor_sin_permiso` o `confirmacion_sin_permiso`.
 

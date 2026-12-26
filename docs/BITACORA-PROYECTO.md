@@ -3899,3 +3899,110 @@ Parte B del repaso contra las skills, que Liber eligió el 25/12/2026.
 - Pruebas: SOLO=menu cambia al comportamiento nuevo (ratón, flechita, Escape, memoria, ventana baja, tablas completas) y
   SOLO=configuracion3 comprueba el lugar del formulario y el foco.
 - Base, lineamientos, correos y mapa del trámite, sin cambios.
+
+## 2026-12-25 · Bloque 213 · Documentos al día
+
+Parte C del repaso contra las skills, que Liber eligió el 25/12/2026. No cambia ninguna pantalla, regla ni correo.
+
+- ETAPA-1 y ETAPA-2 describen solo lo vigente, contrastado con las pantallas y el código de la versión de prueba 0.162. La historia
+  que tenían sigue en DECISIONES, en esta bitácora y en el historial del repositorio. La sección 2e de ETAPA-2 (P159) conserva su número.
+- DECISIONES-SIA: dice qué guía manda, los seis perfiles, el espacio contado en el servidor y en el respaldo, y las preguntas
+  que siguen abiertas, con tres nuevas (11 a 13).
+- LEEME: estado de las etapas, documentos que faltaban en la tabla, correo y espacio, y los grupos ficticios.
+- P27 y REGLAS dicen los seis perfiles que usan las pantallas y P28 pide el espacio en los dos lugares. Pendiente nuevo: P253, cierre de la
+  sesión por falta de uso. Liber lo decidió el mismo día: 30 minutos la persona, 60 el personal, sin segundo paso al lanzar.
+
+## 2026-12-26 · Bloque 214 · Menú de pruebas del estándar 1.3
+
+Liber lo eligió en la ficha del 25/12/2026, tras el repaso contra las skills. Sustituye el menú propio (bloque 100).
+
+- `construir-sitio.mjs` (paso 2c) copia `menu-de-pruebas/menu-de-pruebas.js` del estándar a `sitio/app/`, del mismo commit que los
+  formularios (`cabdd60`), y cambia seis líneas para que sus estilos pasen la política de contenido (P258).
+- `app/pruebas.config.js` (nuevo): 12 personas, 48 pantallas, «Un trámite de principio a fin» (17 paradas) y cómo se abre cada
+  una. `app/pruebas.css` (nuevo): los estilos de la prueba salen de `apd.css`.
+- `app/casos-prueba.js`: cada caso dice qué debe pasar. Dos casos mostraban a otra persona y se corrigen: «Vencida hace más de un
+  año» caía en alguien con otra acreditación vigente, y «En espera de grupo», en un dictaminador.
+- `app/pruebas.js`: sólo llenar, saltar obligatorias, lo guardado y los avisos. Sale el botón fijo de abajo y lo que las pantallas le
+  reservaban.
+- Lo fijo de arriba (menú lateral, franjas, visor, encabezados de tabla y barra del examen) baja lo que mide la barra (`--sb-arriba`).
+- El recorrido con una sola persona se conserva y se empieza en «En esta pantalla».
+- Pruebas: `probar-menu` (nuevo, también en GitHub) pasa por todas las paradas en teléfono y computadora; `herramientas/menu-pruebas.mjs`
+  reúne lo que las demás usan del menú. Las revisiones del botón fijo ahora vigilan la barra.
+- Revisión de otro hilo: la parada «Atender la cita» abría una cita ya cotejada en parte y ahora abre la de la parada anterior;
+  «Cargar una factura ficticia» en «En esta pantalla» pone el PDF y el XML; en teléfono la franja amarilla no repite lo que ya
+  dice la barra. `probar-menu` comprueba que la cita se atiende y que la factura se registra.
+- Cuatro hallazgos para el estándar: P258 a P261. «Ir al contenido» y los avisos que llegan solos bajan lo que mide la barra.
+- La franja enlaza ahora «Proceso y reglas» (`docs/PROCESO-Y-REGLAS.md`) en lugar del mapa del trámite, que queda en el tablero privado.
+- Reglas del trámite, base, lineamientos y correos, sin cambios.
+
+## 2026-12-26 · Bloque 215 · Estándar de formularios 1.9.8
+
+Sube de la 1.9.7 (`cabdd60`) a la 1.9.8 (`6bd4e31`), según su CHANGELOG.
+
+- `sitio/formkit/` es la copia de la 1.9.8; `pruebas.yml` y LEEME usan el mismo commit. El menú de pruebas sale de ese commit y no
+  cambia.
+- Lo escondido no se guarda en el equipo (P255 del estándar). Al subir la versión sin más, quien recuperaba su borrador de
+  dictaminador perdía la situación de su licenciatura y, si podía pedir las dos acreditaciones, sus años de experiencia: dependen
+  de datos que calcula la página y no van en el borrador. `solicitud.js` los calcula antes de reponer los valores (P262).
+- `config-solicitud.js`: un documento escondido tampoco se guarda con el borrador ni vuelve de uno anterior (P263).
+- No había rodeos del proyecto que la 1.9.8 resuelva. El cambio de las listas (P256 del estándar) no se nota: las del sistema no
+  llevan detalle junto al nombre.
+- Pruebas: SOLO=escondido (nuevo) cubre lo anterior y, en las 11 páginas con preguntas condicionales, escribe en lo escondido y
+  confirma que no se envía. Sin los dos arreglos, falla en cuatro comprobaciones.
+- 130 vistas (65 pantallas y casos, a 390 y 1280 px) comparadas con la 1.9.7: idénticas.
+- Base, lineamientos, correos y mapa del trámite, sin cambios.
+
+## 2026-12-26 · Bloque 216 · Contrato entre las pantallas y el servidor (bloque 1 de la mudanza al SIA)
+
+Visto bueno de Liber el 26/12/2026. Solo define la conexión: no hay servidor ni cambian las pantallas o la base.
+
+- `docs/contrato-api.json` (la fuente), `herramientas/generar-contrato.mjs` y su plantilla producen `docs/CONTRATO-API.md`: 100
+  llamadas con quién las usa, qué recibe, qué guarda, qué devuelve, sus errores y sus correos.
+- La herramienta se detiene si el contrato no coincide con las tablas, los permisos de `apd_api`, los códigos de error, los 33
+  esquemas de formularios, las pantallas, los perfiles de los parámetros, los avisos o las acciones de la versión de prueba.
+  Corre en las pruebas de GitHub.
+- Los campos de cada lectura salen de medir qué lee de verdad cada pantalla durante las pruebas del sitio.
+- Archivos: se suben antes que el formulario, uno por uno.
+- Lo que falta en la base, lo que debe contestar el SIA y las decisiones de Liber quedan en las secciones 7, 9 y 10.
+- Los correos usan los números y los casos de `sitio/app/correos.js`, y la herramienta lo comprueba pantalla por pantalla.
+- Pendientes nuevos P264 a P270: lo que se agrega en los bloques siguientes. ETAPA-2, sección 2e, usa el 400 del contrato.
+- Lineamientos, correos y mapa del trámite, sin cambios.
+
+## 2026-12-26 · Bloque 217 · Los correos, contra las reglas del SIA
+
+Los 42 correos se revisaron contra las reglas del SIA del 24/12/2026: texto corto con enlace, sin datos personales en el cuerpo ni adjuntos.
+
+- `correos.js`: los textos que se ven en pantalla quedan juntos en `TEXTOS`, uno por correo y caso; cada pantalla solo dice cuál toca.
+  Salen nombre, CURP, números de acreditación y expediente, calificación, motivos, observaciones, montos, cuenta y adjuntos. «Ver el correo»
+  muestra el botón y, debajo, la dirección escrita. T3 no lleva enlace: la cuenta está bloqueada.
+- `tramites.js`: enseña lo que solo decía el correo: por qué se reabrió la solicitud, qué faltó corregir al cerrarse por oportunidades y qué
+  adscripción o estudios se corrigieron. En una solicitud reabierta ya no sale además el aviso de inasistencia.
+- `pago.js`, `tramites.js` y `documentos.js`: con un cotejo documental regresado después de terminado, el pago ya se verificó: «Mis trámites» dice que no se
+  pague otra vez y no muestra los datos de pago ni su hoja; el documento de la cita tampoco (revisión independiente del 26/12/2026).
+- Pruebas: SOLO=correos mide cada texto (hasta 480 caracteres, enlace, sin adjuntos), y cada captura revisa que «Ver el correo» no lleve
+  datos personales.
+- P23: queda pendiente la autorización del SIA para los avisos que no son de cuentas.
+- Base, lineamientos y mapa del trámite, sin cambios. La lista de correos del proyecto se actualiza al publicar.
+
+## 2026-12-26 · Bloque 218 · Ficha del proyecto y criterios de aceptación
+
+Parte D del repaso contra las skills del 25/12/2026. Solo documentos.
+
+- `docs/FICHA.md`: problema, dueño, usuarios, indicadores con los campos de la base de donde salen, medición y qué falta para lanzar.
+- `docs/CRITERIOS.md`: 30 criterios con su regla, su prueba y su estado. Ninguno se da por cumplido, porque no hay servidor.
+- Lo que no consta quedó entre corchetes: nombre del dueño del proceso, personas por perfil y la meta del indicador principal.
+- Tres decisiones de Liber en DECISIONES. La renovación desde 90 días antes se construye en otro bloque: mientras, el sistema sigue
+  con la ventana de 30 días.
+- Sitio, base, lineamientos y correos, sin cambios.
+
+## 2026-12-26 · Bloque 219 · Permisos por perfil en la entrega, la reposición y la asistencia
+
+Sigue al bloque 209: las reglas de la base nombran a quién sí puede. Liber lo aprobó en la ficha del 26/12/2026.
+
+- Parámetro nuevo `perfiles_atienden` (nivel C): atención de trámites y administración cargan los documentos de la cita y de la
+  entrega, registran la entrega de la credencial y atienden las reposiciones.
+- Asistencia y pase de lista: la persona instructora de ese grupo o la administración, igual que la calificación
+  (`apd.lleva_el_grupo`).
+- Un documento cargado deja de ser el vigente sólo por las reglas de la base.
+- PROCESO-Y-REGLAS y REGLAS, al día. A la vista, sólo un renglón nuevo en «Configuración».
+- Lineamientos, correos y pantallas, sin cambios.

@@ -48,7 +48,8 @@ const coincideConRegistro = (d, e) => distancia(nombreCompleto(d), nombreComplet
 
 window.FORMKIT_OPCIONES = {
   enviar(payload, { signal }) {
-    const modo = new URLSearchParams(location.search).get('simular');
+    // Cómo responde el envío simulado: ?simular= o lo elegido en el menú de pruebas
+    const modo = new URLSearchParams(location.search).get('simular') || (window.MenuPruebas && MenuPruebas.estado().respuesta);
     return new Promise((ok, mal) => {
       const t = setTimeout(() => {
         if (modo === 'limite') return mal({ limite: true });
@@ -106,17 +107,11 @@ window.FORMKIT_OPCIONES = {
     if (barra) barra.hidden = true;
     // El correo de bienvenida (C6, propuesto; Liber, 14/12/2026: cada cierre de paso dice qué correo llega y a dónde). Con
     // el módulo del acuse, éste se pinta después de alEnviar: lo propio va al terminar
-    const v = (n) => ((document.querySelector(`#formulario [name="${n}"]`) || {}).value || '').trim();
-    const nombre = [v('nombre'), v('primer_apellido'), v('segundo_apellido')].filter(Boolean).join(' ').toLocaleUpperCase('es-MX');
-    const correo = v('correo').toLowerCase();
-    const curp = v('curp').toLocaleUpperCase('es-MX');
+    const correo = ((document.querySelector('#formulario [name="correo"]') || {}).value || '').trim().toLowerCase();
     setTimeout(() => {
       const acuse = document.querySelector('[data-acuse]');
       if (!acuse || !window.APD_CORREO) return;
-      APD_CORREO.muestra(acuse, { clave: 'C6', a: { nombre, correo }, asunto: 'Tu cuenta está lista',
-        lineas: [`Hola, ${nombre}. Ya tienes cuenta en el Sistema de Acreditaciones de Poda y Dictaminación.`, `Entras con tu CURP, ${curp}, y tu contraseña.`,
-          respuesta && respuesta.historial ? 'Con tu CURP hay acreditaciones anteriores de la Secretaría: las verás en «Mis trámites».' : '',
-          'Qué sigue: en «Mis trámites», inicia tu solicitud, carga tus documentos y envíala.'],
+      APD_CORREO.muestra(acuse, { clave: 'C6', a: { correo },
         antes: acuse.querySelector(':scope > .secuencia') });
     }, 0);
   },
