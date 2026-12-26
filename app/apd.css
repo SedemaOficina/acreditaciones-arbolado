@@ -330,6 +330,10 @@
   .agenda-flechas .btn, .agenda-ir, .agenda-ir .btn { width: 100%; }
   .agenda-flechas .btn { padding-inline: var(--e-2); white-space: nowrap; }
 }
+/* En el teléfono más angosto (320 px) tres días no caben: se salían 8 px de su tarjeta (auditoría 2026-12-26, B1-03) */
+@media (max-width: 343.98px) {
+  .agenda-semana { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 /* Identidad: la fotografía de la cuenta junto a la pregunta */
 .cotejo-identidad { display: grid; gap: var(--e-4); }
 @media (min-width: 560px) { .cotejo-identidad { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
@@ -385,6 +389,8 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .cupo-lleno { display: block; height: 100%; background: var(--dorado); }
 .cupo > p { margin: 0; }
 .acciones-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); margin-block-start: var(--e-4); }
+/* display: flex le ganaba al [hidden] del estándar: «Agregar un día inhábil» se veía sin efecto (auditoría 2026-12-26, B1-02) */
+.acciones-grupo[hidden] { display: none; }
 .acciones-grupo .btn { width: auto; }
 /* Asistencia: una fila por persona */
 /* En un teléfono angosto (menos de 400 px) «Sí» y «No» van en el renglón de abajo, bajo el nombre y a la derecha,
@@ -411,6 +417,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .secuencia-titulo { margin: var(--e-3) 0 var(--e-2); font-family: var(--fuente-titulo); font-weight: var(--peso-fuerte); color: var(--texto); }
 /* Filas que faltan por marcar (asistencia, espera) */
 .falta-marcar { background: var(--error-bg); box-shadow: inset var(--b-4) 0 0 var(--error); }
+/* A quién falta marcar, con su enlace; el renglón, alto para el dedo (WCAG 2.5.8; auditoría 2026-12-26, B4-01) */
+.faltan-nombres { display: flex; flex-wrap: wrap; gap: 0 var(--e-4); }
+.faltan-nombres > * { display: inline-flex; align-items: center; min-block-size: var(--e-6); }
 /* Un elemento que cambió en una fila (código repuesto): se señala un momento */
 .recien-cambiado { outline: var(--b-2) solid var(--ok); outline-offset: var(--b-2); border-radius: var(--r-ctrl); }
 /* Verificar: el desenlace lleva icono, no sólo color */
@@ -758,7 +767,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 /* En teléfono, de dos en dos cuando caben */
 .gr-otras { gap: var(--e-2); }
 .gr-otras .btn { flex: 1 1 auto; }
-.gr-otras[hidden] { display: none; }
 .gr-instructor { margin-block-start: var(--e-4); }
 /* En teléfono, lo que sigue sin tanto recorrido: cada paso en un renglón y los datos de dos en dos */
 @media (max-width: 759.98px) {
@@ -887,6 +895,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
      bajas (una portátil común tiene unos 650 px): si la columna se fuera con la página, dejaría su ancho vacío */
   .menu-personal:not(.menu-simple) > .menu-secciones { flex: 1 1 auto; min-block-size: 0; overflow-y: auto; scrollbar-width: thin; }
   .menu-personal:not(.menu-simple) > .menu-pie-cuenta { flex: none; }
+  /* La lista sigue hacia abajo: una sombra en su borde mientras haya más por ver (P256); personal.js pone data-sigue */
+  .menu-sigue { position: relative; z-index: 1; flex: none; block-size: 0; pointer-events: none; }
+  .menu-secciones[data-sigue] + .menu-sigue::before { content: ''; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: var(--e-8); background: linear-gradient(to top, var(--sombra-color), transparent), linear-gradient(to top, var(--sombra-color), transparent); }
   .menu-personal:not(.menu-simple) .menu-cabeza { display: block; padding: var(--e-4) var(--e-4) 0; }
   .menu-personal:not(.menu-simple)[data-abierto] .menu-secciones { display: block; padding: 0 var(--e-3) var(--e-4); }
   .menu-abrir { display: none; }
@@ -1139,6 +1150,25 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 }
 @media (min-width: 1280px) and (max-width: 1365.98px) {
   [data-menu="abierto"] .tabla-bandeja .modalidad-acr { display: block; margin-inline: 0; }
+}
+
+/* Una tabla con botones que no cabe en su espacio (tableta, portátil con la página ampliada, menú abierto) se ve en tarjetas
+   (auditoría 2026-12-26, B1-01): sus datos de tres en tres, cada rótulo sobre su dato, y su botón siempre a la vista.
+   personal.js (acomodaTablas) la mide y pone data-tarjetas. */
+@media (min-width: 760px) {
+  [data-tarjetas] > .tabla, [data-tarjetas] > .tabla > tbody { display: block; min-width: 0; }
+  [data-tarjetas] > .tabla > thead { position: absolute; width: var(--b-1); height: var(--b-1); overflow: hidden; clip: rect(0, 0, 0, 0); }
+  [data-tarjetas] > .tabla > tbody > tr:not([hidden], .gr-acreditacion) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: var(--e-2) var(--e-4); margin-block-end: var(--e-3); padding: var(--e-3) var(--e-4); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); }
+  [data-tarjetas] > .tabla > tbody > .gr-acreditacion, [data-tarjetas] > .tabla > tbody > .gr-acreditacion > th { display: block; }
+  [data-tarjetas] > .tabla > tbody > .gr-acreditacion { margin-block: var(--e-4) var(--e-2); }
+  [data-tarjetas] > .tabla > tbody > tr > td:not([hidden]) { display: block; min-width: 0; padding: 0; border: 0; }
+  [data-tarjetas] > .tabla > tbody > tr > td::before { display: block; margin-block-end: var(--b-2); }
+  [data-tarjetas] > .tabla:not(.gr-tabla) > tbody > tr > td:first-child > .tabla-valor { font-weight: var(--peso-fuerte); }
+  [data-tarjetas] > .tabla > tbody > tr > td[data-etiqueta-oculta] { grid-column: 4; grid-row: 1 / span 2; align-self: center; width: auto; }
+  [data-tarjetas] > .tabla > tbody > tr > td[data-etiqueta-oculta]::before { display: none; }
+  /* Una etiqueta larga («En pausa · esperando el documento») se parte dentro de su recuadro, como en teléfono */
+  [data-tarjetas] > .tabla .estado { white-space: normal; }
+  [data-tarjetas] > .tabla > tbody > tr > td:has(> .tabla-valor:empty) { display: none; }
 }
 
 /* ───── 4 · «Grupos» (DIAGNOSTICO 4.4) ───── */
