@@ -216,11 +216,11 @@ verifica "2f · Dos personas crean a la vez otro grupo en una semana que ya tien
 # El grupo 003 va del lunes 12 al viernes 16/10 (sesión del 23/10/2026: de lunes a viernes), con los días 1 y 2 capturados
 F4='2026-12-11 10:00-06'
 INS="(SELECT i.id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00021' AND i.activa)"
-ASISTE="INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por) SELECT $INS, d, true, 'preparacion' FROM generate_series(3, 5) d;"
+ASISTE="SELECT set_config('apd.perfil', 'administracion', true); INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por) SELECT $INS, d, true, 'preparacion' FROM generate_series(3, 5) d; SELECT set_config('apd.perfil', 'revision_cotejo', true);"
 # La calificación la registra la persona instructora del grupo o la administración (24/12/2026)
 EXAMEN="SELECT set_config('apd.perfil', 'administracion', true); INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES ($INS, '2026-12-11', 9.0, current_setting('apd.usuario')); SELECT set_config('apd.perfil', 'revision_cotejo', true);"
 BAJA21="UPDATE apd.inscripcion SET activa = false, motivo_baja = 'Baja solicitada' WHERE id = $INS;"
-FALTA="UPDATE apd.asistencia SET asistio = false, capturada_por = current_setting('apd.usuario') WHERE inscripcion_id = $INS AND dia = 5;"
+FALTA="SELECT set_config('apd.perfil', 'administracion', true); UPDATE apd.asistencia SET asistio = false, capturada_por = current_setting('apd.usuario') WHERE inscripcion_id = $INS AND dia = 5; SELECT set_config('apd.perfil', 'revision_cotejo', true);"
 REGLA_EXAMEN="SELECT NOT EXISTS (SELECT 1 FROM apd.examen e JOIN apd.inscripcion i ON i.id = e.inscripcion_id
                          JOIN apd.grupo g ON g.id = i.grupo_id JOIN apd.curso c ON (c.tipo_acreditacion, c.modalidad) = (g.tipo_acreditacion, g.modalidad)
                         WHERE NOT i.activa
