@@ -132,6 +132,18 @@ async function marcar(page, sel, intentos = 4) {
 async function captura(page, nombre) {
   if (CAPTURAS) await page.screenshot({ path: join(CAPTURAS, `${nombre}.png`), fullPage: true });
   await conAire(page, nombre);
+  await correosSinDatos(page, nombre);
+}
+/* Reglas del SIA para los correos (24/12/2026): en toda pantalla capturada que muestre un correo, ni el asunto ni el texto
+   llevan CURP, nombre de la persona, número de acreditación o de expediente, montos ni cuentas */
+async function correosSinDatos(page, donde) {
+  const correos = await page.$$eval('[data-correo]', (cs) => cs.map((c) => ({ clave: c.dataset.correo,
+    dice: [...c.querySelectorAll('.correo-cabeza > div:nth-child(2) dd, .correo-cuerpo > p')].map((x) => x.textContent).join(' ') })));
+  for (const { clave, dice } of correos) {
+    const mal = [/[A-Z]{4}\d{6}[HMX][A-Z]{5}[0-9A-Z]\d/, /\$\s?\d/, /\d{16,}/, /\b(PD|PT|DT|EXP)-\d{4}-/].filter((r) => r.test(dice)).map(String)
+      .concat(datos.solicitante.map((p) => `${p.nombre} ${p.primer_apellido}`).filter((n) => dice.toLowerCase().includes(n.toLowerCase())));
+    comprueba(dice.length > 40 && !mal.length, `${donde}: el correo ${clave} va sin datos personales${mal.length ? ` (${mal.join(', ')})` : ''}`);
+  }
 }
 async function sinDesborde(page, donde) {
   const ok = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -8400,6 +8412,56 @@ async function corregirSolicitud(navegador) {
   }
 }
 
+/* ── Textos de los correos (reglas del SIA del 24/12/2026; SOLO=correos) ──
+   Cada texto es corto, sin adjuntos y con su enlace (menos T3: con la cuenta bloqueada no se entra). Lo que el correo dejó
+   de decir se lee en «Mis trámites»: el motivo de una solicitud reabierta y lo que faltó corregir en una cerrada. */
+async function textosCorreos(navegador, ancho, alto) {
+  const t = (m) => `[correos ${ancho}] ${m}`;
+  const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto } });
+  const page = await c.newPage();
+  const errores = [];
+  page.on('pageerror', (e) => errores.push(String(e)));
+  try {
+    await page.goto(BASE + 'cuenta.html');
+    await page.waitForFunction(() => window.APD_CORREO);
+    const vistos = await page.evaluate(() => {
+      const cita = 'miércoles 16 de diciembre de 2026 a las 10:30', sede = 'Vivero Nezahualcóyotl';
+      const d = { folio: 'APD-S-2026-00001', dato: 'para quién trabajas', sede, dias: 10, limite: 'viernes 15 de enero de 2027', ultima: true, cita, publico: true, fecha: '16/12/2026', informes: 'de lunes a viernes, de 9:00 a 15:00',
+        anterior: '14/12/2026', fechas: 'del lunes 11 de enero de 2027 al viernes 15 de enero de 2027', hora: '09:00', lugar: 'Aula de capacitación del Vivero Nezahualcóyotl', examen: cita, enMarcha: true, tipo: 'poda y derribo', vence: '16 de diciembre de 2027' };
+      const caja = document.createElement('div');
+      document.querySelector('main').replaceChildren(caja);
+      return Object.keys(APD_CORREO.TEXTOS).map((k) => {
+        const [clave, caso] = k.split('.');
+        const lugar = caja.appendChild(document.createElement('div'));
+        const x = APD_CORREO.muestra(lugar, { clave, caso, a: { nombre: 'Fulana de Tal', correo: 'fulana@ejemplo.local' }, datos: d });
+        x.querySelector('details').open = true;
+        return { k, nombre: Boolean(APD_CORREO.NOMBRES[clave]), enlace: Boolean(x.querySelector('.correo-direccion')), dice: [...x.querySelectorAll('.correo-cabeza > div:nth-child(2) dd, .correo-cuerpo > p:not(.correo-enlace):not(.correo-pie)')].map((p) => p.textContent).join(' ') };
+      });
+    });
+    const largos = vistos.filter((v) => v.dice.length > 480);
+    comprueba(vistos.length >= 35 && !largos.length, t(`${vistos.length} textos, ninguno de más de 480 caracteres${largos.length ? `: ${largos.map((v) => `${v.k} ${v.dice.length}`).join(', ')}` : ''}`));
+    const mal = vistos.filter((v) => !v.nombre || v.enlace === (v.k === 'T3') || /undefined|null|adjunt|CLABE|Fulana/.test(v.dice)).map((v) => v.k);
+    comprueba(!mal.length, t(`cada uno con su enlace (menos T3), sin adjuntos ni huecos${mal.length ? `: ${mal.join(', ')}` : ''}`));
+    await sinDesborde(page, t('los correos'));
+    await captura(page, `correos-textos-${ancho}`);
+    for (const [folio, sel, dice] of [
+      ['APD-S-2026-00063', '[data-falto-corregir]', /a nombre de otra persona/],
+      [(datos.solicitud.find((s) => datos.correccion.some((x) => x.solicitud_id === s.id && x.dato === 'estado_solicitud' && x.corregida_en === s.estado_desde)) || {}).folio, '[data-reabierta]', /Motivo: /]]) {
+      const s = datos.solicitud.find((x) => x.folio === folio);
+      if (!s) { comprueba(false, t(`no hay caso ficticio para ${sel}`)); continue; }
+      await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), s.solicitante_id);
+      await page.goto(BASE + 'tramites.html');
+      await page.waitForSelector(`article[data-folio="${folio}"]`, { state: 'attached' });
+      const aviso = page.locator(`article[data-folio="${folio}"] ${sel}`);
+      comprueba(await aviso.count() === 1 && dice.test(await aviso.textContent()), t(`«Mis trámites» dice en ${folio} lo que el correo ya no lleva`));
+      await page.evaluate((f) => { for (let x = document.querySelector(`article[data-folio="${f}"]`); x; x = x.parentElement) if (x.tagName === 'DETAILS') x.open = true; }, folio);
+      await sinDesborde(page, t(folio));
+      await captura(page, `correos-tramites-${folio}-${ancho}`);
+    }
+    comprueba(!errores.length, t(`sin errores${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+  } finally { await c.close(); }
+}
+
 /* ── Excepciones del trámite (auditoría C8, decisiones D1-D4 de Liber del 20/12/2026; SOLO=excepciones) ──
    C8-A: la persona cancela en «Mis trámites» hasta antes de su cotejo documental, escribiendo CANCELAR; después ya no hay
    botón. El personal cancela en «Consulta de trámites» con causa, motivo y CANCELAR. Cada una deja el motivo, cierra la cita
@@ -12167,6 +12229,10 @@ try {
   if (toca('facturacion')) await parte('buscador de facturación', () => buscadorFacturacion(navegador));
   if (toca('facturacion', 'factura-cita')) await parte('factura a su nombre en la cita', () => facturaEnCita(navegador));
   if (toca('facturacion', 'factura-real')) await parte('la factura cargada en «Documentos»', () => facturaEnDocumentos(navegador));
+  if (toca('correos')) {
+    await parte('textos de los correos en teléfono', () => textosCorreos(navegador, 390, 844));
+    await parte('textos de los correos en escritorio', () => textosCorreos(navegador, 1280, 900));
+  }
   if (toca('excepciones')) await parte('excepciones del trámite (C8)', () => excepcionesC8(navegador));
   if (toca('excepciones', 'salidas')) await parte('salidas de los atorones (C8)', () => salidasC8(navegador));
   if (toca('excepciones', 'corregir-dato')) await parte('corregir un dato', () => corregirDato(navegador));

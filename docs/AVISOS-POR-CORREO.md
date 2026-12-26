@@ -79,7 +79,9 @@ correo; el aviso S7 por correo se queda.
 - Sin datos sensibles en el cuerpo: folio, situación del trámite y fechas sí; CURP completa, documentos o fotografías, no. El detalle se
   consulta entrando a «Mis trámites».
 - Reglas del SIA (24/12/2026): cada aviso es un texto corto con enlace, sin datos personales en el cuerpo y sin adjuntos. Los
-  avisos que no son de cuentas los autoriza antes el SIA. Falta revisar cada aviso de esta lista contra ellas (P23).
+  avisos que no son de cuentas los autoriza antes el SIA (P23). Revisados el 26/12/2026: tampoco llevan número de acreditación ni de
+  expediente, calificación, motivos, observaciones, montos ni cuenta. Los textos de los que se ven en pantalla están en `sitio/app/correos.js`. Donde
+  las tablas de arriba digan que un correo lleva ese detalle, manda esta regla: el detalle se ve en «Mis trámites».
 - Cada correo enlaza a «Mis trámites»; nunca pide contraseñas ni datos.
 - Cada envío queda registrado en el sistema: a quién, cuándo, qué aviso y si rebotó.
 - Si un correo rebota, se marca en la cuenta para que el personal lo vea y pida uno nuevo.

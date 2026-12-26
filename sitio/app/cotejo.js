@@ -96,34 +96,10 @@
 
     /* El correo que sale con el resultado de la cita (Liber, 14/12/2026; app/correos.js): T2 en cada caso; si no era la
        persona, T3 (sin decir qué observó el personal); a la Dirección no se le avisa (P79, Liber, 21/12/2026). */
-    function correoDelCotejo(resultado, d, expediente, cita) {
-      const lugar = $('section[data-resultado]');
-      const a = APD_CORREO.de(p);
-      const sede = APD.sede(datos).nombre;
-      const noCoinciden = Object.keys(d).filter((k) => k.startsWith('coincide_') && d[k] === 'no').map((k) => k.slice('coincide_'.length))
-        .map((k) => `${(req[k] || {}).nombre || k}: ${d[`diferencia_${k}`] || 'no coincidió con el original'}`);
-      const encabezado = `Folio: ${s.folio}. Acreditación: ${APD.TIPOS[s.tipo_acreditacion]} · ${APD.MODALIDADES[s.modalidad].toLowerCase()}.`;
-      if (resultado === 'no_es_la_persona') {
-        APD_CORREO.muestra(lugar, { clave: 'T3', para: 'personal', a, asunto: 'Tu cuenta está bloqueada',
-          lineas: [encabezado, 'Tu cuenta quedó bloqueada mientras la Secretaría aclara tu caso. Mientras tanto no puedes entrar.',
-            `Para aclararlo, preséntate con tu identificación oficial en el ${sede}, ${APD.informes(datos)}.`], pie: 'Este correo no recibe respuestas.' });
-        return;
-      }
-      const T2 = {
-        terminado: [`Terminó tu cotejo documental · ${s.folio}`, [encabezado, `Tu cotejo documental terminó. Tu número de expediente es ${expediente}.`,
-          'Qué sigue:', APD_CORREO.vinetas(['La Secretaría carga tu factura; te avisamos por correo.', 'Después te asigna un grupo del curso y te avisa las fechas.'])]],
-        pausa: [`Tu cotejo documental está en pausa: carga el documento correcto · ${s.folio}`, [encabezado, 'En tu cita, esto no coincidió con el original:', APD_CORREO.vinetas(noCoinciden),
-          `Cárgalo hoy desde «Mis trámites» y regresa con la persona que te atiende en el ${sede}. La pausa solo dura el día de tu cita.`]],
-        con_observaciones: [`Corrige tu solicitud ${s.folio}`, [encabezado, 'En tu cita, esto no coincidió con el original:', APD_CORREO.vinetas(noCoinciden),
-          'Corrígelo en línea, en «Mis trámites», y vuelve a enviar tu solicitud.']],
-        otra_cita: [`Tu cita nueva de cotejo documental: ${cita} · ${s.folio}`, [encabezado, 'En tu cita no presentaste tu comprobante de pago.',
-          `Tu cita nueva: ${cita}, en el ${sede}. Lleva los originales, tu identificación oficial y tu comprobante de pago. Si ya pagaste, no pagues otra vez.`]],
-        no_se_presento: [`Tu cita nueva de cotejo documental: ${cita} · ${s.folio}`, [encabezado, 'No te presentaste a tu cita.',
-          `Tu cita nueva: ${cita}, en el ${sede}. Si tampoco te presentas, tu solicitud se cierra.`]],
-        cerrar: [`Se cerró tu solicitud ${s.folio}`, [encabezado, 'Tu solicitud se cerró porque no te presentaste a tu cita por segunda vez.', 'Puedes iniciar una solicitud nueva desde «Mis trámites».']]
-      }[resultado];
-      if (!T2) return;
-      APD_CORREO.muestra(lugar, { clave: 'T2', para: 'personal', a, asunto: T2[0], lineas: T2[1] });
+    function correoDelCotejo(resultado, cita) {
+      const noEs = resultado === 'no_es_la_persona';
+      APD_CORREO.muestra($('section[data-resultado]'), { clave: noEs ? 'T3' : 'T2', caso: noEs ? '' : resultado, para: 'personal', a: APD_CORREO.de(p),
+        datos: { folio: s.folio, cita, sede: APD.sede(datos).nombre, informes: APD.informes(datos) } });
     }
 
     /* ----- Cabeza: la cita, la solicitud y la persona ----- */
@@ -635,7 +611,7 @@
         if (visor && visor.open) visor.close();
         $('[data-estado]').replaceChildren(APD.estado({ ok: 'Atendida', proceso: 'En pausa', atencion: 'Cita nueva', rechazo: 'Cerrada' }[tono], tono));
         FormKit.resultado($('section[data-resultado]'), { tono, titulo, texto, pasos, quien: P.REVISORA.nombre });
-        correoDelCotejo(resultado, d, expediente, cita);
+        correoDelCotejo(resultado, cita);
       }
     });
     // Un sábado o un domingo se dice junto a la fecha de la cita nueva (sesión de trabajo del 23/10/2026)
