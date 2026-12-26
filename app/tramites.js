@@ -112,7 +112,8 @@
     const sit = APD.situacion(datos, a);
     if (sit === 'cancelada') return fichaCancelada(datos, a);
     // «Vencida · puedes renovarla» sólo si aparece «Renovar»; si no, «Vencida» (decisión de Liber del 21/10, C6-05 a)
-    const v = APD.vigencia(sit, { renovable: porRenovar(datos, a, op) });
+    const renovada = APD.renovadaCon(datos, a);
+    const v = APD.vigencia(sit, { renovable: porRenovar(datos, a, op), renovada });
     const repos = reposicion(datos, a);
     const abierta = Boolean(APD.reposicionAbierta(datos, a));
     const ficha = el('article', { class: 'ficha' }, [
@@ -125,8 +126,9 @@
       // El número con su rótulo, como en la tarjeta de la solicitud; el vencimiento con el rótulo según el caso (D10, D25)
       datosLista([
         ['Número de acreditación', a.numero],
-        ['Emitida el', fechaCorta(a.emitida_en)],
-        ...APD.vencimiento(datos, a.vence_en),
+        ...APD.fechasDeVigencia(a),
+        // La que todavía no empieza no cuenta los días que faltan: sólo hasta cuándo vale
+        ...(sit === 'por_iniciar' ? [['Vence el', fechaCorta(a.vence_en)]] : APD.vencimiento(datos, a.vence_en)),
         ['Origen', a.origen === 'kobo' ? 'Registro anterior de la Secretaría' : '']
       ])
     ]);
@@ -135,13 +137,23 @@
     ficha.append(el('p', { class: 'ficha-documentos' }, [el('a', { class: 'btn-enlace', href: `documento.html?numero=${encodeURIComponent(a.numero)}` }, [APD.icono('archivo'), document.createTextNode('Credencial y comprobante de recepción')])]));
     // Las acciones de la reposición van después de «Renovar» (la acción que toca, D26), en la misma fila
     const conReposicion = () => { if (repos.acciones.length) ficha.append(el('div', { class: 'ficha-acciones' }, repos.acciones)); return ficha; };
+    // Renovada a tiempo (26/12/2026): con cuál se trabaja hoy y desde cuándo vale la otra
+    if (renovada && ['vigente', 'por_vencer'].includes(sit)) {
+      ficha.append(el('p', { class: 'ficha-sigue', texto: `Ya la renovaste. Trabaja con esta hasta el ${fechaCorta(a.vence_en)}; desde el ${fechaCorta(APD.iniciaEn(renovada))}, con la ${renovada.numero}.` }));
+      return conReposicion();
+    }
+    if (sit === 'por_iniciar') {
+      const anterior = APD.renuevaA(datos, a);
+      ficha.append(el('p', { class: 'ficha-sigue', texto: `Todavía no puedes trabajar con ella: empieza el ${fechaCorta(APD.iniciaEn(a))}.${anterior && !anterior.cancelada_en ? ` Hasta entonces, usa la ${anterior.numero}.` : ''}` }));
+      return conReposicion();
+    }
     const ultima = APD.acreditacionesDe(datos, { id: a.solicitante_id }).find((x) => x.tipo_acreditacion === a.tipo_acreditacion) === a;
     if (!ultima) return conReposicion();
     const o = op[a.tipo_acreditacion];
     if (o.disponible && o.modalidad === 'renovacion') {
       const limite = APD.sumaMeses(a.vence_en, APD.parametro(datos, 'meses_despues_renovacion') || 12);
       ficha.append(el('p', { class: 'ficha-sigue', texto: sit === 'por_vencer'
-        ? 'Ya puedes renovarla. Hazlo antes de que venza para no quedarte sin acreditación vigente.'
+        ? 'Ya puedes renovarla. Empieza pronto para no quedarte sin acreditación vigente. No pierdes días: la nueva empieza cuando vence esta.'
         : `Ya no está vigente: no puedes trabajar con ella. Puedes renovarla hasta el ${fechaCorta(limite)}.` }));
       ficha.append(el('div', { class: 'ficha-acciones' }, [
         // Es la acción que toca: botón principal (D26)
@@ -163,8 +175,11 @@
      las que ya fueron sustituidas por otra más reciente del mismo tipo van aparte, plegadas. */
   function ordenaAcreditaciones(datos, acs, op) {
     const pide = (a) => Number(Boolean(APD.reposicionAbierta(datos, a)) || porRenovar(datos, a, op));
-    const actual = (a) => acs.find((x) => x.tipo_acreditacion === a.tipo_acreditacion) === a;
-    return { actuales: acs.filter(actual).sort((x, y) => pide(y) - pide(x)), pasadas: acs.filter((a) => !actual(a)) };
+    const ultima = (a) => acs.find((x) => x.tipo_acreditacion === a.tipo_acreditacion);
+    const espera = (a) => APD.situacion(datos, a) === 'por_iniciar';
+    // La renovada a tiempo no sustituye todavía a la anterior: se ven las dos, primero la que vale hoy (26/12/2026)
+    const actual = (a) => ultima(a) === a || (espera(ultima(a)) && ['vigente', 'por_vencer'].includes(APD.situacion(datos, a)));
+    return { actuales: acs.filter(actual).sort((x, y) => pide(y) - pide(x) || Number(espera(x)) - Number(espera(y))), pasadas: acs.filter((a) => !actual(a)) };
   }
 
   function grupoDe(datos, s) {

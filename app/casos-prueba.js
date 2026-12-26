@@ -79,6 +79,9 @@
           (p, s, acs, d) => s && s.estado === 'acreditada' && Boolean((acredDe(d, s) || {}).entregada_en) && !activa(d, p)],
         ['por-vencer', 'Acreditación por vencer, sin trámite', 'Ver «Renovar» y cuántos días faltan.',
           (p, s, acs, d) => sit(d, de(acs, 'poda')) === 'por_vencer' && !activa(d, p)],
+        // Renovada a tiempo (decisión de Liber del 26/12/2026): la vigente y la que empieza cuando ésta vence
+        ['renovada', 'Renovada a tiempo: la nueva todavía no empieza', 'Ver las dos acreditaciones: con cuál se trabaja hoy y desde cuándo vale la nueva.',
+          (p, s, acs, d) => acs.some((a) => sit(d, a) === 'por_iniciar' && a.entregada_en)],
         ['renov-enviada', 'Renovación enviada, en revisión', 'Ver una renovación mientras se revisa.',
           (p, s) => s && s.modalidad === 'renovacion' && s.tipo_acreditacion === 'poda' && s.estado === 'enviada'],
         ['renov-espera', 'Renovación con cotejo documental terminado, en espera de curso', 'Ver una renovación que ya pasó el cotejo documental.',
@@ -209,6 +212,7 @@
     'por-recoger': 'Dice «Acreditación emitida» y dónde recoger la credencial.',
     acreditada: 'La acreditación sale «Vigente» y la solicitud, entre las anteriores.',
     'por-vencer': 'Dice «Vigente · por vencer», cuántos días faltan y ofrece «Renovar».',
+    renovada: 'La primera dice «Vigente · ya renovada» y hasta cuándo se usa; la segunda, «Renovación por iniciar» y desde qué día.',
     'renov-enviada': 'La renovación sale «En revisión documental» junto a la acreditación por vencer.',
     'renov-espera': 'La renovación espera grupo; el curso es de un día y ese día es el examen.',
     'no-renovable': 'Dice que venció hace más de un año y no aparece «Renovar».',
@@ -261,7 +265,7 @@
     ['Bandeja y grupos', ['espera', 'grupo-cancelado', 'grupo-por-confirmar', 'grupo', 'renov-espera']],
     ['Curso y examen', ['aprobada', 'no-acreditada', 'sin-examen']],
     ['Emisión y entrega', ['por-recoger', 'acreditada']],
-    ['Vigencia y renovación (incluye reposición)', ['por-vencer', 'no-renovable', 'acred-cancelada', 'dict-renov', 'dict-poda-vencida',
+    ['Vigencia y renovación (incluye reposición)', ['por-vencer', 'renovada', 'no-renovable', 'acred-cancelada', 'dict-renov', 'dict-poda-vencida',
       'repos-puede', 'repos-solicitada', 'repos-observada', 'repos-aceptada', 'repos-repuesta']],
     ['Trámites cerrados sin acreditación', ['dos-inasistencias', 'sin-atender', 'sin-oportunidades', 'cancelada']]
   ];
