@@ -71,6 +71,17 @@
     input.files = dt.files;
     avisa(input);
   }
+  /* Una factura ficticia, sin enviarla: PDF y XML a público en general, por más de la cuota. También la ofrece el menú de
+     pruebas en «En esta pantalla» (pruebas.config.js). Devuelve '' o qué faltó. */
+  async function cargaFactura() {
+    const xml = $('[data-campo="factura_xml"]');
+    const pdf = $('[data-campo="factura_pago"], [data-campo="factura"]');
+    if (!xml || !global.APD_CFDI) return 'Esta pantalla no pide la factura.';
+    const listo = (campo) => hasta(() => campo.querySelector('.lista-arch li[data-estado="listo"]'));
+    if (pdf) { adjuntaPdf(pdf); await listo(pdf); }
+    adjuntaXml(xml, APD_CFDI.ficticio({ folio: (global.crypto && crypto.randomUUID ? crypto.randomUUID() : '6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F').toUpperCase(), total: 99999 }));
+    return (await listo(xml)) ? '' : 'Revisa el mensaje del campo.';
+  }
   const pasos = () => (global.FormKit && FormKit.pasos ? FormKit.pasos.elementos : []);
   const alPasoDe = (sel) => { const i = pasos().findIndex((p) => p.querySelector(sel)); if (i >= 0) FormKit.pasos.ir(i); return i >= 0; };
   const alPaso = (titulo) => { const i = pasos().findIndex((p) => p.dataset.titulo === titulo); if (i >= 0) FormKit.pasos.ir(i); return i >= 0; };
@@ -293,11 +304,8 @@
       haz: async () => {
         const form = await hasta(() => $('#factura:not([hidden])'));
         if (!form) return 'Esta pantalla no tiene la factura.';
-        adjuntaPdf($('[data-campo="factura_pago"]'));
-        await hasta(() => $('[data-campo="factura_pago"] .lista-arch li[data-estado="listo"]'));
-        // XML ficticio, a público en general, por más de la cuota
-        adjuntaXml($('[data-campo="factura_xml"]'), global.APD_CFDI ? APD_CFDI.ficticio({ folio: (global.crypto && crypto.randomUUID ? crypto.randomUUID() : '6F1C2D3E-4A5B-4C6D-8E7F-9A0B1C2D3E4F').toUpperCase(), total: 99999 }) : '');
-        await hasta(() => $('[data-campo="factura_xml"] .lista-arch li[data-estado="listo"]'));
+        const falta = await cargaFactura();
+        if (falta) return falta;
         await espera(150);
         $('#factura [data-accion="enviar"]').click();
         return (await hasta(() => $('#factura[hidden]'))) ? '' : 'No se pudo registrar la factura: revisa el mensaje del formulario.';
@@ -780,6 +788,6 @@
     }).catch(() => { /* sin datos: sin barra */ });
   }
 
-  global.APD_RECORRIDO = { activo: () => Boolean(lee()), paso: () => (lee() || {}).paso || 0, curso: () => cursoDe(lee()), empieza, opciones, termina, total: PASOS.length, PASOS };
+  global.APD_RECORRIDO = { activo: () => Boolean(lee()), paso: () => (lee() || {}).paso || 0, curso: () => cursoDe(lee()), empieza, opciones, termina, cargaFactura, total: PASOS.length, PASOS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();
 }(window));

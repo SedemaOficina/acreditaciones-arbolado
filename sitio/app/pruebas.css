@@ -8,6 +8,8 @@
 
 /* La franja, en un renglón en las pantallas del personal desde 1024 px */
 @media (min-width: 1024px) { body:has([data-sesion-personal]) .entorno-pruebas { padding-block: var(--e-1); } }
+/* En teléfono, sólo lo que no dice la barra del menú (acortaFranja, pruebas.config.js) */
+@media (max-width: 559px) { .franja-largo { display: none; } .entorno-pruebas::first-letter { text-transform: uppercase; } .entorno-pruebas { padding-block: var(--e-1); } }
 /* Avisos de la prueba bajo la franja: lo guardado caducó o hay registros que no se pudieron leer (bloque 3, 2026-10-19) */
 .aviso-prueba { max-width: var(--ancho-pagina); margin: var(--e-3) auto 0; padding-inline: var(--e-pagina); }
 

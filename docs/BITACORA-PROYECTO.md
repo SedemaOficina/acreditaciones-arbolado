@@ -3916,5 +3916,8 @@ Liber lo eligió en la ficha del 25/12/2026, tras el repaso contra las skills. S
 - El recorrido con una sola persona se conserva y se empieza en «En esta pantalla».
 - Pruebas: `probar-menu` (nuevo, también en GitHub) pasa por todas las paradas en teléfono y computadora; `herramientas/menu-pruebas.mjs`
   reúne lo que las demás usan del menú. Las revisiones del botón fijo ahora vigilan la barra.
+- Revisión de otro hilo: la parada «Atender la cita» abría una cita ya cotejada en parte y ahora abre la de la parada anterior;
+  «Cargar una factura ficticia» en «En esta pantalla» pone el PDF y el XML; en teléfono la franja amarilla no repite lo que ya
+  dice la barra. `probar-menu` comprueba que la cita se atiende y que la factura se registra.
 - Cuatro hallazgos para el estándar: P258 a P261. «Ir al contenido» y los avisos que llegan solos bajan lo que mide la barra.
 - Reglas del trámite, base, lineamientos, correos y mapa del trámite, sin cambios.

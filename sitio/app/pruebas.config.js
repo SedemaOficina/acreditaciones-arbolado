@@ -70,7 +70,7 @@
     ['revision', 'revision', 'Pendientes de revisión documental', 'revision.html', 'Buscar, filtrar y abrir una solicitud.'],
     ['revisar', 'revision', 'Revisar una solicitud', (d) => `revisar.html?folio=${folioDe(d, (s) => s.estado === 'enviada' && s.tipo_acreditacion === 'poda' && s.modalidad === 'nueva')}`, 'Un documento a la vez: aceptar, observar y registrar el resultado.'],
     ['citas', 'revision', 'Cotejo documental', 'citas.html', 'Cambiar de día y atender una cita.'],
-    ['cotejo', 'revision', 'Atender una cita de cotejo documental', (d) => `cotejo.html?folio=${folioDe(d, (s) => s.cotejo_pausa && !APD.pausaVencida(d, s))}`, 'Comprobar a la persona, los originales y el pago.'],
+    ['cotejo', 'revision', 'Atender una cita de cotejo documental', (d) => `cotejo.html?folio=${encodeURIComponent(folioDelCaso('cita', d))}`, 'Presionar «Atenderla como si fuera…», porque su cita es otro día, y comprobar a la persona, los originales y el pago.'],
     ['grupos', 'revision', 'Grupos', 'grupos.html', 'Ver quiénes esperan y qué grupos hay.'],
     ['grupos-armar', 'revision', 'Armar un grupo', 'grupos.html?curso=dictaminador-nueva', 'Elegir la semana y las personas.', { cuando: ['curso', 'grupo', 'tramite'] }],
     ['grupo', 'revision', 'Un grupo', (d) => `grupo.html?folio=${grupoDe(d, enCurso)}`, 'Ver a las personas, las fechas y la asistencia.'],
@@ -85,7 +85,7 @@
     ['perfil-personal', 'revision', 'Mi perfil (personal)', 'perfil-personal.html', 'Ver qué puede hacer su perfil.'],
     ['ayuda', 'revision', 'Ayuda (personal)', 'ayuda.html', 'Ver qué hace cada sección y a quién escribir.'],
     ['facturacion', 'facturacion', 'Por facturar', 'facturacion.html', 'Ver quién espera factura y buscar una cargada.'],
-    ['factura', 'facturacion', 'Cargar una factura', (d) => `factura.html?folio=${folioDe(d, (s) => s.estado === 'lista_para_curso' && !s.factura_id)}`, 'Cargar el PDF y el XML, y ver los datos que se leen.'],
+    ['factura', 'facturacion', 'Cargar una factura', (d) => `factura.html?folio=${folioDe(d, (s) => s.estado === 'lista_para_curso' && !s.factura_id)}`, 'Cargar el PDF y el XML, y ver los datos que se leen. En el menú, «Cargar una factura ficticia» pone los dos.'],
     ['grupos-capacitacion', 'capacitacion', 'Grupos (Capacitación)', 'grupos.html?perfil=capacitacion', 'Ver lo que le toca confirmar.'],
     ['grupo-capacitacion', 'capacitacion', 'Confirmar un grupo', (d) => `grupo.html?folio=${grupoDe(d, (g) => g.estado === 'en_integracion' && d.inscripcion.filter((i) => i.grupo_id === g.id && i.activa).length >= 5)}&perfil=capacitacion`, 'Asignar a la persona instructora y confirmar.'],
     ['material-personal', 'capacitacion', 'Material de estudio (personal)', 'material-personal.html', 'Subir, reemplazar u ocultar un documento.'],
@@ -292,6 +292,9 @@
       lista.push(['Iniciar el curso hoy (simulado)', () => APD_PERSONAL.guardaGrupo({ tipo: 'iniciar', grupo_id: g.id, por: APD_PERSONAL.REVISORA.usuario })
         .then(() => { location.reload(); }, () => dice('No se inició el curso', 'No se pudo guardar en este navegador.', 'error'))]);
     }
+    // Facturación y la reposición piden el PDF y el XML de una factura: se ponen unos ficticios, sin enviar
+    const xml = ['factura.html', 'atender-reposicion.html'].includes(pagina) && window.APD_RECORRIDO ? document.querySelector('[data-campo="factura_xml"]') : null;
+    if (xml && xml.offsetParent) lista.push(['Cargar una factura ficticia', () => window.APD_RECORRIDO.cargaFactura().then((m) => { if (m) dice('No se cargó la factura', m, 'pend'); })]);
     /* Acciones propias de una pantalla (examen.html, aplicar.html): [texto, función async que devuelve el aviso] */
     if (typeof window.APD_PRUEBAS_AQUI === 'function') {
       for (const [texto, hace] of window.APD_PRUEBAS_AQUI(datos)) {
@@ -309,12 +312,22 @@
     'acreditaciones.html': 7, 'acreditacion.html': 7, 'reposicion.html': 7, 'entregar.html': 6, 'credenciales.html': 6, 'reposiciones.html': 7, 'atender-reposicion.html': 7 };
   const FASE_ESTADO = { borrador: 1, enviada: 2, con_observaciones: 2, rechazada: 2, cancelada: 1, concluida_sin_atender: 2, validada_en_linea: 3,
     lista_para_curso: 4, inscrita: 4, aprobada: 5, no_acreditada: 5, sin_derecho_examen: 5, acreditada: 6 };
+  /* En teléfono la franja se queda con lo que no dice la barra: los datos, la fecha y la fase. Lo demás va marcado y lo
+     esconde pruebas.css; sin el menú, la franja sale completa. */
+  function acortaFranja() {
+    const t = franja.firstChild;
+    const partes = t && t.nodeType === 3 ? t.data.split(' · ') : [];
+    if (partes.length < 4) return;
+    const largo = (texto) => APD.el('span', { class: 'franja-largo', texto });
+    t.replaceWith(largo(`${partes[0]} · `), document.createTextNode(partes[1]), largo(` · ${partes.slice(2, -1).join(' · ')}`), document.createTextNode(` · ${partes[partes.length - 1]}`));
+  }
   function pintaFase(d) {
+    acortaFranja();
     let n = FASE_PANTALLA[pagina] || 0;
     if (pagina === 'tramites.html') { const p = APD.personaDeSesion(d); const s = p ? APD.solicitudesDe(d, p)[0] : null; n = s ? FASE_ESTADO[s.estado] || 1 : 1; }
     // En el examen, sin enlace: Safe Exam Browser no abre pestañas nuevas ni sitios fuera del dominio del examen
     const mapa = pagina === 'examen.html' ? null : APD.el('a', { href: MAPA, target: '_blank', rel: 'noopener' }, [document.createTextNode('Mapa del trámite'), APD.el('span', { class: 'solo-lector', texto: ' (se abre en otra pestaña)' })]);
-    franja.append(APD.el('span', { 'data-fase': n ? String(n) : '' }, [n ? document.createTextNode(` · Fase ${n} de 7: ${FASES[n - 1]}`) : null, mapa ? document.createTextNode(' · ') : null, mapa].filter(Boolean)));
+    franja.append(APD.el('span', { 'data-fase': n ? String(n) : '' }, [n ? document.createTextNode(` · Fase ${n} de 7`) : null, n ? APD.el('span', { class: 'franja-largo', texto: `: ${FASES[n - 1]}` }) : null, mapa ? document.createTextNode(' · ') : null, mapa].filter(Boolean)));
   }
 
   /* ── Arranque ── */

@@ -54,14 +54,14 @@ propio del 2026-12-11). Una barra fija arriba, sin abrir nada: **Anterior**, **I
 con otra persona, da error o si una página no tiene parada. La fase del trámite y el enlace al mapa van en la franja amarilla.
 
 **Recorrido del trámite** (decisión de Liber del 2026-12-12; `app/recorrido.js`, maqueta `maquetas/recorrido/`): en
-«En esta pantalla», «Recorrer el trámite con una sola persona». Una misma persona ficticia recorre el trámite en 14
+«En esta pantalla», «Recorrer el trámite con una sola persona». Una misma persona ficticia recorre el trámite en 15
 pasos y cambia de papel en cada uno (persona solicitante, revisión documental, cotejo documental, grupos, capacitación,
 persona instructora, la persona en el salón de cómputo, público). Una barra bajo la franja dice el paso, el papel («Eres: …») y qué hacer; al
 cambiar de papel, el aviso «Ahora eres: …». «Siguiente paso» sólo aparece cuando el sistema ve el paso cumplido en los
 datos; «Hacerlo por mí» lo cumple con la pantalla real; «Ir a la pantalla de este paso» si se salió; «Volver al paso
 anterior» y «Salir». Con el paso cumplido y «Siguiente
-paso» fuera de la vista, abajo sale un aviso fijo con el mismo botón (propuesta de la auditoría del 12/12/2026, C2-01). Los 14 pasos: cuenta, solicitud,
-revisión con cita, «Mis trámites», cotejo documental, «Mis trámites», grupo (Grupos), confirmación con la persona instructora
+paso» fuera de la vista, abajo sale un aviso fijo con el mismo botón (propuesta de la auditoría del 12/12/2026, C2-01). Los 15 pasos: cuenta, solicitud,
+revisión con cita, «Mis trámites», cotejo documental, factura (Facturación), «Mis trámites», grupo (Grupos), confirmación con la persona instructora
 (Capacitación), «Mis trámites», asistencia de los días 1 a 4 y pase de lista (Persona instructora), examen (en el salón de cómputo),
 resultado y credencial, y «Verificar» (Público). Lo que la fecha simulada no deja se simula con un botón que lo dice:
 atender la cita «como si fuera ese día» (el botón de la pantalla) y empezar el curso «como si fuera ese día» (el mismo

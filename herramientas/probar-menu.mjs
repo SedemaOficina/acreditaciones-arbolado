@@ -10,6 +10,7 @@
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { navegadorSinGoogle } from './sin-google.mjs';
+import { MENU, abreMenu, accionDelMenu, menuListo } from './menu-pruebas.mjs';
 
 const BASE = (process.argv[2] || 'http://localhost:8765/').replace(/\/?$/, '/');
 const CARPETA = process.argv[3] || null;
@@ -71,10 +72,43 @@ async function recorre(navegador, [equipo, width, height], n) {
   return r.paradas;
 }
 
+/* Lo que dicen dos paradas del trámite se puede hacer: la cita se atiende desde cero (no una ya cotejada) y la factura
+   ficticia del menú se lee y se registra */
+async function cumple(navegador) {
+  const pagina = await navegador.newPage({ viewport: { width: 375, height: 740 } });
+  const anota = (x) => problemas.push(`Un trámite de principio a fin: ${x}`);
+  try {
+    await pagina.goto(`${BASE}index.html`);
+    await menuListo(pagina);
+    const paradas = await pagina.evaluate(() => MenuPruebas.recorridos().find((r) => r.clave === 'tramite').paradas);
+    for (const clave of ['cotejo', 'factura']) {
+      await abreMenu(pagina);
+      await pagina.locator(MENU).getByRole('button', { name: /^Elegir qué recorrer/ }).click();
+      await pagina.locator(`${MENU} .lista .opcion`).nth(2).click();
+      await pagina.waitForURL(/cuenta\.html/);
+      await menuListo(pagina);
+      await pagina.locator('[data-menu-de-pruebas] .barra select').selectOption({ index: paradas.findIndex((p) => p.pantalla === clave) });
+      await pagina.waitForURL(new RegExp(`${clave}\\.html`));
+      if (clave === 'cotejo') {
+        await pagina.click('[data-atender-simulada]');
+        if (!(await pagina.locator('form [data-paso]').first().locator('input[type="radio"]').count())) anota('la cita no empieza por comprobar a la persona');
+        if (/coincidió|pausa/i.test(await pagina.locator('main').innerText())) anota('la cita ya estaba cotejada en parte');
+      } else {
+        await accionDelMenu(pagina, 'Cargar una factura ficticia');
+        await pagina.locator('main').getByText('Leído del XML').waitFor();
+        await pagina.click('#factura [data-accion="enviar"]');
+        await pagina.locator('#factura').waitFor({ state: 'hidden' });
+      }
+    }
+  } catch (e) { anota(e.message.split('\n').slice(0, 4).join(' ')); }
+  await pagina.close();
+}
+
 const navegador = navegadorSinGoogle(await chromium.launch());
 try {
   const tareas = EQUIPOS.flatMap((e) => [0, 1, 2].map((n) => recorre(navegador, e, n)));
   await Promise.all(tareas);
+  await cumple(navegador);
   // Toda página del sitio tiene su parada: una pantalla nueva entra al menú en el mismo cambio (capacitacion.html sólo
   // manda a «Grupos» con el perfil de Capacitación)
   const pagina = await navegador.newPage();
