@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-25",
+  "actualizado": "2026-12-26",
   "grupos": [
     {
       "id": "direccion",
@@ -164,16 +164,16 @@
       "grupo": "sia",
       "bloquea": "etapa 2",
       "desde": "2026-10-14",
-      "titulo": "Cuentas del personal en acceso, recurso apd, con siete perfiles",
-      "recomendacion": "Misma reunión con el SIA. Los perfiles: revisión y cotejo documental (la misma persona hace las dos cosas, decisión 2026-10-17; arma los grupos, 23/10), instructor, capacitación (área de Instructores y Capacitación: asigna o cambia la persona instructora de cada grupo y lo confirma; ajustes del equipo, 25/10/2026), emisión, consulta, directivo (P201, 26/10/2026: cancela acreditaciones con el instructor, consulta trámites y ve los grupos sólo de lectura) y administración (parámetros, montos, cupos, desbloqueos y correcciones con motivo). Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en las reglas reservadas (cancelar una acreditación; asignar la persona instructora y confirmar un grupo)."
+      "titulo": "Cuentas del personal en acceso, recurso apd, con seis perfiles",
+      "recomendacion": "Misma reunión con el SIA. Los seis perfiles que ya usan las pantallas: atención de trámites (revisión y cotejo documental, y arma los grupos), facturación, capacitación (asigna a la persona instructora y confirma cada grupo), persona instructora, directivo (consulta, y cancela acreditaciones) y administración. Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en sus reglas."
     },
     {
       "id": "P28",
       "grupo": "sia",
       "bloquea": "etapa 3",
       "desde": "2026-10-14",
-      "titulo": "Espacio para archivos (de 10 a 20 GB al año) y dónde",
-      "recomendacion": "Misma reunión con el SIA."
+      "titulo": "Espacio para archivos (de 10 a 20 GB al año), en el servidor y en el respaldo",
+      "recomendacion": "Solicitarlo desde ahora, no al entregar: la ampliación la autoriza la ADIP, no el SIA, y su plazo no depende del SIA. El espacio se cuenta dos veces, en el servidor y en el respaldo. Acordar con el SIA el espacio del primer año y la carpeta. Sin espacio autorizado no se cargan datos reales."
     },
     {
       "id": "P29",
@@ -872,6 +872,118 @@
       "desde": "2026-12-24",
       "titulo": "Crear la cuenta confirmando el correo con un código",
       "recomendacion": "Al terminar «Crea tu cuenta», la pantalla dice siempre lo mismo: «Te enviamos un correo para confirmar tu cuenta». Se sigue lo que el SIA ya usa (Liber, 24/12/2026): es su código de invitación, de 6 números y vigente 72 horas; la persona lo escribe y ahí crea su contraseña, así que la contraseña sale de «Crea tu cuenta» y pasa después del código. Por confirmar con el SIA: que la invitación pueda pedirla la propia persona al registrarse (en Plantaciones la manda la administración); si se puede, no hace falta un tipo de código nuevo. Si el correo ya es de otra cuenta, el aviso le llega a su dueño. Se construye al pasar al SIA. Cambia la pantalla y agrega un correo: requiere maqueta."
+    },
+    {
+      "id": "P253",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-25",
+      "titulo": "Cierre de la sesión por falta de uso: que el SIA lo revise y construirlo",
+      "recomendacion": "Decidido por Liber (25/12/2026); falta que el SIA lo revise y construirlo con el acceso real, en la etapa 3. La sesión se cierra a los 30 minutos sin uso para la persona y a los 60 para el personal, con un aviso antes de cerrar y sin perder lo capturado; sin segundo paso al lanzar. Mientras se aplica un examen, la pantalla abierta cuenta como uso; quien lo presenta entra con su código, no con su cuenta."
+    },
+    {
+      "id": "P258",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del menú de pruebas 1.3: sus estilos no pasan una política de contenido estricta",
+      "recomendacion": "El menú pone sus estilos con etiquetas <style> y atributos style, que el navegador bloquea cuando la página sólo admite hojas propias (style-src 'self'), como aquí. El proyecto cambia seis líneas al copiarlo (herramientas/construir-sitio.mjs, paso 2c): hojas construidas (adoptedStyleSheets) y style.cssText. Si el estándar cambia esas líneas, la construcción se detiene y lo dice. Propuesta: que el estándar lo haga así."
+    },
+    {
+      "id": "P259",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del menú de pruebas 1.3: su recorrer.mjs confunde «Siguiente» con el de los formularios",
+      "recomendacion": "Busca [data-accion=siguiente] en toda la página, y los formularios por pasos del estándar usan ese mismo atributo. El proyecto lo resuelve con herramientas/probar-menu.mjs, que lo busca sólo dentro del menú. Propuesta: que recorrer.mjs busque dentro de [data-menu-de-pruebas]."
+    },
+    {
+      "id": "P260",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del menú de pruebas 1.3: lo que contesta una acción no se ve",
+      "recomendacion": "Al presionar un botón de «En esta pantalla», el menú sólo dice «listo», y sólo para lectores de pantalla; si la acción falla o tiene algo que decir («Código de…»), se pierde. El proyecto lo muestra en un aviso bajo la franja (app/pruebas.config.js, dice). Propuesta: que el menú muestre el texto que devuelva la acción."
+    },
+    {
+      "id": "P261",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del menú de pruebas 1.3 con formularios 1.9.7: el aviso que llega solo deja lo enfocado debajo de la barra",
+      "recomendacion": "El menú suma su alto al scroll-padding de la página. FormKit.aviso con llega: true lo reescribe con la altura del aviso, sin la barra, y al cerrarse lo borra: lo enfocado queda debajo de una u otro. También «Ir al contenido» (.salto) sale tapado por la barra. El proyecto lo resuelve en app/pruebas.css. Propuesta: que el aviso sume al valor que ya había y lo devuelva al cerrarse, y que el menú baje .aviso-llega y .salto."
+    },
+    {
+      "id": "P262",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del estándar 1.9.8: al recuperar un borrador se pierde lo que depende de un dato que calcula la página",
+      "recomendacion": "Desde la 1.9.8, al recuperar un borrador el núcleo vacía los campos que quedan escondidos (P255 del estándar). Si la condición depende de un campo data-auxiliar, que no va en el borrador y la página calcula después, el campo parece escondido y se pierde aunque estaba a la vista al guardarlo: en la solicitud de dictaminador, la situación de la licenciatura y los años de experiencia. El proyecto lo resuelve calculando esos datos en prepara(b), antes de que se repongan los valores (app/solicitud.js). Propuesta: que el núcleo vacíe lo escondido después de avisar a los suscritos (restaura), o que no vacíe lo que depende de un dato auxiliar."
+    },
+    {
+      "id": "P263",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del estándar 1.9.8: un documento escondido sí se guarda con el borrador",
+      "recomendacion": "La 1.9.8 deja fuera del borrador los campos escondidos, pero el módulo de archivos le sigue pasando al proveedor (borradorArchivos) los documentos escondidos y se los pide al recuperar. El proyecto lo revisa en su proveedor con FormKit.formulario(form).ctx.activo(campo) (app/config-solicitud.js). Propuesta: que el módulo de archivos pase una lista vacía por cada campo escondido y no pida sus documentos al recuperar."
+    },
+    {
+      "id": "P264",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Base: tablas de archivos recibidos y de claves de repetición",
+      "recomendacion": "Se agregan al construir el servidor, en los bloques 2 y 4 de la mudanza (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P265",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Base: tabla de códigos de cuenta de apd",
+      "recomendacion": "Se agrega en el bloque 3, con la forma del módulo común del SIA. Va con P25 y P252 (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P266",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Base: registro de los avisos por fecha ya enviados",
+      "recomendacion": "Se agrega en el bloque 5, con la tarea que manda los recordatorios (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P267",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Base: tablas del examen en línea",
+      "recomendacion": "Banco de preguntas, códigos, respuestas, pausas y sus tres parámetros. Se agregan en el bloque 6; el detalle está en docs/EXAMEN-SEB.md. Va con P29 y P161 (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P268",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Esquemas de validación de los formularios que faltan",
+      "recomendacion": "«Corregir un dato», cupo y hora del examen de un grupo, catálogos, y fotografía y comprobante de la entrega. Se generan en el bloque 5 (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P269",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Base: registro de consultas de datos personales",
+      "recomendacion": "Se agrega en el bloque 5, junto a la bitácora de cambios (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P270",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Pantalla para cambiar los costos y las cuotas",
+      "recomendacion": "docs/PROCESO.md dice que la administración los cambia con motivo y publicación, y la base ya lo recibe. Falta la pantalla, dentro de «Configuración», y su llamada. Cambia una pantalla: requiere maqueta (docs/CONTRATO-API.md, sección 7)."
     }
   ],
   "resueltos": [

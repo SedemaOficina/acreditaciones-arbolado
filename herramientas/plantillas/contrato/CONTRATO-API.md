@@ -92,8 +92,11 @@ Todo rechazo tiene la misma forma, la que el estándar ya sabe pintar:
 
 ### Correos
 
-La respuesta trae `avisos: [{ tipo, a }]`, con la dirección a medias (`fu***@ejemplo.local`): con eso la pantalla dice a dónde se
-mandó. Por eso las listas del personal ya no llevan correos. Los números son los de `docs/AVISOS-POR-CORREO.md`.
+La respuesta trae `avisos: [{ clave, caso, a }]`, con la dirección a medias (`fu***@ejemplo.local`): con eso la pantalla dice a dónde se
+mandó. Por eso las listas del personal ya no llevan correos. Las claves y los casos son los de
+`sitio/app/correos.js` (`T2.pausa` es la clave `T2`, caso `pausa`); `docs/AVISOS-POR-CORREO.md` numera distinto. Son estos:
+
+{{CORREOS}}
 
 ## 3. Lo que cambia en las pantallas
 
@@ -102,8 +105,7 @@ mandó. Por eso las listas del personal ya no llevan correos. Los números son l
 | `APD.cargar()` baja todo | `APD.cargar('<pantalla>', { … })` baja su paquete |
 | El menú del personal lee once tablas para sus números | `GET /personal/menu` da los números |
 | «Crea tu cuenta» pide la contraseña | La contraseña se crea después de escribir el código (P252; requiere maqueta) |
-| Si la CURP ya tiene cuenta, la pantalla lo dice | Contesta siempre lo mismo y el correo le avisa a su dueño |
-| Con la cuenta bloqueada por intentos, dice hasta cuándo | Contesta como cualquier entrada fallida; el bloqueo se avisa por correo |
+| «Crea tu cuenta» y «Entra a tu cuenta» usan mensajes de prueba | Usan los de la sección 4, iguales en todos los casos; el detalle va por correo |
 | El archivo viaja con el formulario | El archivo sube al elegirlo |
 | «Buscar a una persona» filtra en el navegador | Busca en el servidor, y sin texto no muestra a nadie |
 | El personal ve la dirección de correo en las listas | Ve la dirección a medias, después de mandarlo |
@@ -142,11 +144,11 @@ Están los códigos de `db/apd/03-apd-reglas.sql`. Los de 500 significan que el 
 
 {{ERRORES_BASE}}
 
-## 7. Tareas programadas y lo que falta en la base
+## 7. Tareas programadas y lo que se agrega
 
 {{TAREAS}}
 
-Lo que la base todavía no tiene. No se construye aquí: cada hueco se resuelve en su bloque.
+Lo que se agrega en cada bloque, con su pendiente. No se construye aquí.
 
 {{HUECOS}}
 

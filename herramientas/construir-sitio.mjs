@@ -6,7 +6,7 @@
 //   (git clone --depth 1 https://github.com/SedemaOficina/estandares-sia; el estándar vive en su carpeta formularios/)
 //
 // Lo que escribe es generado y no se edita a mano: sitio/formkit/, sitio/datos/ (con examen-ficticio.js, copiado de datos/), sitio/VERSION,
-// sitio/vendor/pdfjs-dist/, sitio/app/version-visible.js, y los bloques entre marcadores de solicitud.html, revisar.html, cotejo.html,
+// sitio/vendor/pdfjs-dist/, sitio/app/version-visible.js, sitio/app/menu-de-pruebas.js, y los bloques entre marcadores de solicitud.html, revisar.html, cotejo.html,
 // corregir.html, cuenta.html y datos.html, y el letrero de ayuda de index.html, cuenta.html, entrar.html, solicitud.html,
 // corregir.html y tramites.html.
 
@@ -96,6 +96,27 @@ const copiadas = manifiesto.bibliotecas.filter((b) => b.paquete === 'pdfjs-dist'
 if (copiadas.length !== 1) { console.error('El manifiesto del estándar no trae pdfjs-dist'); process.exit(1); }
 writeFileSync(join(sitio, 'vendor/MANIFIESTO.json'), JSON.stringify({ origen: `Estándar de formularios del SIA, vendor/MANIFIESTO.json (${manifiesto.origen})`,
   generado: manifiesto.generado, bibliotecas: copiadas }, null, 2) + '\n');
+
+// 2c · Menú de pruebas (estándar «menu-de-pruebas» del mismo repositorio): se copia y no se edita. Su versión 1.3 pone los
+// estilos con <style> y style="…", que la política de contenido del sitio no deja (style-src 'self'; decisión 9 de Liber:
+// no se afloja). Mientras el estándar no lo resuelva (propuesta P258), aquí se cambian sólo esas líneas por hojas
+// construidas (adoptedStyleSheets) y CSSOM, que la política sí permite. Si una línea ya no está, se detiene: hay que revisar
+// si la versión nueva ya no necesita el cambio.
+const menuPruebas = join(estandar, '../menu-de-pruebas/menu-de-pruebas.js');
+if (!existsSync(menuPruebas)) { console.error('Falta menu-de-pruebas/menu-de-pruebas.js junto a formularios/ en el estándar'); process.exit(1); }
+let menu = readFileSync(menuPruebas, 'utf8');
+for (const [antes, despues] of [
+  ["const TRAZOS = {", "const hoja = (css) => { const h = new CSSStyleSheet(); h.replaceSync(css); return h; };\n\n  const TRAZOS = {"],
+  ["else if (k in e && typeof v !== 'string') e[k] = v;", "else if (k === 'style') e.style.cssText = v;\n      else if (k in e && typeof v !== 'string') e[k] = v;"],
+  ["raizS.append(el('style', {}, ESTILOS), ", "raizS.adoptedStyleSheets = [hoja(ESTILOS)];\n    raizS.append("],
+  ["hostNota.attachShadow({ mode: 'open' }).append(el('style', {}, ESTILOS), ", "hostNota.attachShadow({ mode: 'open' }).adoptedStyleSheets = [hoja(ESTILOS)];\n    hostNota.shadowRoot.append("],
+  ["document.head.append(el('style', { 'data-menu-de-pruebas-empuja': '' }, ", "document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja("],
+  ["- 16px)!important}`));", "- 16px)!important}`)];"]
+]) {
+  if (menu.split(antes).length !== 2) { console.error(`El menú de pruebas del estándar cambió: ya no trae «${antes}». Revise el paso 2c.`); process.exit(1); }
+  menu = menu.replace(antes, () => despues);
+}
+writeFileSync(join(sitio, 'app/menu-de-pruebas.js'), menu.replace('No se edita en cada proyecto:', 'Copia generada por herramientas/construir-sitio.mjs\n   (cambia sólo cómo pone sus estilos, por la política de contenido). No se edita aquí:'));
 
 // 3 · Datos ficticios y catálogos para el formulario
 const datos = JSON.parse(readFileSync(join(raiz, 'datos/ficticios.json'), 'utf8'));

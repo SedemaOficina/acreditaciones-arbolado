@@ -33,7 +33,18 @@ for (const m of sinComentarios(lee('db/apd/05-apd-rol-y-permisos.sql')).matchAll
 const parametros = new Map([...lee('db/apd/04-apd-catalogos.sql').matchAll(/\(\s*'(perfiles_[a-z_]+)',\s*'([a-z_,]+)'/g)].map((m) => [m[1], m[2].split(',')]));
 const formularios = new Set(readdirSync(join(raiz, 'db/esquemas-formularios')).map((f) => f.replace('.json', '')));
 const pantallas = new Set(readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html')).map((f) => f.replace('.html', '')));
-const avisos = new Set([...lee('docs/AVISOS-POR-CORREO.md').matchAll(/^\| ([A-Z]\d+)(?: bis)? \|/gm)].map((m) => m[1]));
+// Los correos que pintan las pantallas: su nombre y, si tienen varias versiones, sus casos («T2.pausa»)
+const correosJs = lee('sitio/app/correos.js');
+const nombresCorreo = new Map([...(correosJs.match(/NOMBRES = \{([\s\S]*?)\n  \};/) || ['', ''])[1].matchAll(/^\s+([A-Z]\d+): '([^']+)'/gm)].map((m) => [m[1], m[2]]));
+const textosCorreo = new Set([...(correosJs.match(/TEXTOS = \{([\s\S]*?)\n  \};/) || ['', ''])[1].matchAll(/^\s+'?([A-Z]\d+(?:\.[a-z_]+)?)'?: \(/gm)].map((m) => m[1]));
+// Lo que cada pantalla trae: qué acciones manda y qué correos enseña (sin el menú de pruebas ni los archivos comunes;
+// «Buscar a una persona» usa las tarjetas de «Mis trámites» sin sus botones)
+const COMUNES = new Set(['archivos-prueba', 'casos-prueba', 'correos', 'pruebas', 'pruebas.config', 'recorrido']);
+const porPantalla = new Map(readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html')).map((f) => {
+  const guiones = [...new Set([...lee(`sitio/${f}`).matchAll(/src="app\/([a-z.-]+)\.js/g)].map((m) => m[1]))].filter((g) => !COMUNES.has(g) && !(f === 'ventanilla.html' && g === 'tramites')).map((g) => lee(`sitio/app/${g}.js`));
+  const lineas = guiones.join('\n').split('\n').filter((l) => /clave: |[^a-zA-Z]correo\(/.test(l)).join('\n');
+  return [f.replace('.html', ''), { acciones: new Set(guiones.flatMap((t) => [...t.matchAll(/\{[^{}]*?\btipo: '([a-z_]+)'/g)].map((m) => m[1]))), correos: new Set([...lineas.matchAll(/'([A-Z]\d+)'/g)].map((m) => m[1])) }];
+}));
 const accionesPrueba = new Set([...lee('sitio/app/archivos-prueba.js').matchAll(/\b[ex]\.tipo === '([a-z_]+)'|^\s+case '(acta|acta_corregida|cancelar_reposicion|deshacer_entrega|entregada|repuesta|reposicion)':/gm)].map((m) => m[1] || m[2]));
 
 /* ----- Comprobaciones ----- */
@@ -56,6 +67,14 @@ if (estadoDe.size !== Object.values(c.errores_base).flat().length) falla('errore
 for (const x of codigosBase) if (!estadoDe.has(x)) falla('errores_base', `falta decir con qué estado sale «${x}»`);
 for (const x of estadoDe.keys()) if (!codigosBase.has(x)) falla('errores_base', `«${x}» ya no existe en la base`);
 const huecos = new Set(c.huecos.map((h) => h.id));
+const pendientes = JSON.parse(lee('docs/pendientes.json'));
+const idsPendientes = new Set([...pendientes.pendientes, ...pendientes.resueltos].map((p) => p.id));
+for (const h of c.huecos) if (!idsPendientes.has(h.pendiente)) falla(`hueco ${h.id}`, `el pendiente ${h.pendiente} no existe`);
+const clave = (a) => a.split('.')[0];
+const revisaCorreo = (donde, a) => {
+  if (!c.correos[clave(a)]) falla(donde, `el correo ${a} no existe`);
+  else if (textosCorreo.size && nombresCorreo.has(clave(a)) && !textosCorreo.has(a)) falla(donde, `correos.js no tiene el caso ${a}`);
+};
 for (const r of rutas) {
   const mal = (que) => falla(r.id, que);
   if (!['GET', 'POST', 'PUT', 'DELETE'].includes(r.metodo)) mal(`método ${r.metodo}`);
@@ -72,7 +91,7 @@ for (const r of rutas) {
   for (const v of r.lee || []) if (!c.vistas[v]) mal(`conjunto de campos ${v} desconocido`);
   for (const d of r.derivados || []) if (!c.derivados[d]) mal(`dato calculado ${d} desconocido`);
   for (const f of r.funciones || []) if (!funciones.has(f)) mal(`la función ${f} no existe`);
-  for (const a of r.avisos || []) if (!avisos.has(a)) mal(`el aviso ${a} no existe`);
+  for (const a of r.avisos || []) revisaCorreo(r.id, a);
   for (const e of r.errores || []) {
     if (!codigosBase.has(e)) mal(`el código ${e} no existe en la base`);
     else if (estadoDe.get(e) === '500') mal(`${e} es una falla del servidor, no una respuesta para la persona`);
@@ -100,10 +119,18 @@ for (const a of [...acciones, ...Object.keys(c.solo_prueba)]) if (!accionesPrueb
 for (const t of c.tareas) {
   if (t.funcion && !funciones.has(t.funcion)) falla(t.id, `la función ${t.funcion} no existe`);
   if (t.hueco && !huecos.has(t.hueco)) falla(t.id, `hueco ${t.hueco} desconocido`);
-  for (const a of t.avisos) if (!avisos.has(a)) falla(t.id, `el aviso ${a} no existe`);
+  for (const a of t.avisos) revisaCorreo(t.id, a);
 }
 const conAviso = new Set([...usados('avisos'), ...c.tareas.flatMap((t) => t.avisos)]);
-for (const a of avisos) if (!conAviso.has(a)) falla(`aviso ${a}`, 'nada lo manda');
+const clavesConAviso = new Set([...conAviso].map(clave));
+for (const a of Object.keys(c.correos)) if (!clavesConAviso.has(a) && !c.correos_por_decidir[a]) falla(`correo ${a}`, 'nada lo manda');
+for (const a of textosCorreo) if (!conAviso.has(a)) falla(`correo ${a}`, 'nada lo manda');
+for (const [a, nombre] of nombresCorreo) if (c.correos[a] !== nombre) falla(`correo ${a}`, `correos.js lo llama «${nombre}»`);
+for (const [p, { acciones: hace, correos }] of porPantalla) {
+  const suyas = rutas.filter((r) => (r.pantallas || []).includes(p));
+  for (const a of hace) if (accionesPrueba.has(a) && !c.solo_prueba[a] && !suyas.some((r) => (r.accion || []).includes(a))) falla(`${p}.html`, `ninguna de sus rutas hace «${a}»`);
+  for (const a of correos) if (nombresCorreo.has(a) && !suyas.some((r) => (r.avisos || []).some((x) => clave(x) === a))) falla(`${p}.html`, `enseña el correo ${a} y ninguna de sus rutas lo manda`);
+}
 if (fallas.length) {
   console.error(`El contrato de la API no coincide con el proyecto (${fallas.length}):\n${fallas.map((f) => `  · ${f}`).join('\n')}`);
   process.exit(1);
@@ -141,8 +168,9 @@ const partes = {
   NUNCA: lista(NUNCA),
   ERRORES_API: `| Estado | Código | Cuándo |\n|---|---|---|\n${c.errores_api.map(([e, k, t]) => `| ${e} | ${cod(k)} | ${celda(t)} |`).join('\n')}`,
   ERRORES_BASE: Object.entries(c.errores_base).map(([e, l]) => `- **${e}** (${l.length}): ${lista(l)}`).join('\n'),
-  TAREAS: `| Qué | Cuándo | Función de la base | Correos |\n|---|---|---|---|\n${c.tareas.map((t) => `| ${t.que} | ${t.cuando} | ${t.funcion ? cod(`apd.${t.funcion}()`) : `Falta (hueco «${t.hueco}»)`} | ${t.avisos.join(', ') || '—'} |`).join('\n')}`,
-  HUECOS: `| Hueco | Qué falta | Para qué | Bloque |\n|---|---|---|---|\n${c.huecos.map((h) => `| ${cod(h.id)} | ${celda(h.que)} | ${celda(h.porque)} | ${h.bloque} |`).join('\n')}`
+  TAREAS: `| Qué | Cuándo | Función de la base | Correos |\n|---|---|---|---|\n${c.tareas.map((t) => `| ${t.que} | ${t.cuando} | ${t.funcion ? cod(`apd.${t.funcion}()`) : `Se agrega (hueco «${t.hueco}»)`} | ${t.avisos.join(', ') || '—'} |`).join('\n')}`,
+  CORREOS: `${Object.entries(c.correos).filter(([a]) => !c.correos_por_decidir[a]).map(([a, n]) => `${cod(a)} ${n}`).join(' · ')}.\n\nPor decidir, sin llamada: ${Object.entries(c.correos_por_decidir).map(([a, t]) => `${cod(a)} ${c.correos[a]} (${t.toLowerCase().replace(/p219/, 'P219')})`).join(' · ')}.`,
+  HUECOS: `| Hueco | Qué se agrega | Para qué | Bloque | Pendiente |\n|---|---|---|---|---|\n${c.huecos.map((h) => `| ${cod(h.id)} | ${celda(h.que)} | ${celda(h.porque)} | ${h.bloque} | ${h.pendiente} |`).join('\n')}`
 };
 const md = lee('herramientas/plantillas/contrato/CONTRATO-API.md').replace(/\{\{([A-Z_]+)\}\}/g, (_, k) => {
   if (!(k in partes)) throw new Error(`La plantilla pide {{${k}}} y no existe`);

@@ -1,12 +1,12 @@
 # Contrato entre las pantallas y el servidor (API de `apd`)
 
 Generado por `herramientas/generar-contrato.mjs` (`npm run contrato`) desde `docs/contrato-api.json` y
-`herramientas/plantillas/contrato/CONTRATO-API.md`: se edita ahí, no aquí. Versión 0.1 (propuesta), 26/12/2026.
+`herramientas/plantillas/contrato/CONTRATO-API.md`: se edita ahí, no aquí. Versión 0.1 (aprobado), 26/12/2026.
 
 **Qué es.** Lo que cada pantalla le pide al servidor y lo que el servidor le contesta. Es el bloque 1 de la mudanza al SIA:
 define la conexión, no construye el servidor. Con esto, las pantallas y el servidor se pueden hacer por separado y embonar.
 
-**Qué abarca.** 99 llamadas: 42 para leer y 57 para guardar. Cubre las pantallas del sitio, sus formularios y las acciones que hoy simula la versión de
+**Qué abarca.** 100 llamadas: 42 para leer y 58 para guardar. Cubre las pantallas del sitio, sus formularios y las acciones que hoy simula la versión de
 prueba. La herramienta lo compara con la base, los formularios y las pantallas en cada prueba de GitHub: si alguno
 cambia y el contrato no, la prueba falla y dice qué falta.
 
@@ -16,7 +16,7 @@ cambia y el contrato no, la prueba falla y dice qué falta.
 |---|---|
 | Sin cuenta | 5 |
 | Cuenta y entrada de la persona | 6 |
-| Trámite de la persona | 14 |
+| Trámite de la persona | 15 |
 | Archivos | 6 |
 | Personal: inicio, revisión y cita de cotejo | 8 |
 | Personal: atención a una persona | 7 |
@@ -104,8 +104,13 @@ Todo rechazo tiene la misma forma, la que el estándar ya sabe pintar:
 
 ### Correos
 
-La respuesta trae `avisos: [{ tipo, a }]`, con la dirección a medias (`fu***@ejemplo.local`): con eso la pantalla dice a dónde se
-mandó. Por eso las listas del personal ya no llevan correos. Los números son los de `docs/AVISOS-POR-CORREO.md`.
+La respuesta trae `avisos: [{ clave, caso, a }]`, con la dirección a medias (`fu***@ejemplo.local`): con eso la pantalla dice a dónde se
+mandó. Por eso las listas del personal ya no llevan correos. Las claves y los casos son los de
+`sitio/app/correos.js` (`T2.pausa` es la clave `T2`, caso `pausa`); `docs/AVISOS-POR-CORREO.md` numera distinto. Son estos:
+
+`C1` Confirmar el correo (alta de la cuenta o activación del registro anterior) · `C2` Restablecer la contraseña · `C3` Cambio de contraseña · `C4` Cambio de correo · `C5` Entrada bloqueada por intentos fallidos · `C6` Bienvenida · `C7` Cuenta desbloqueada · `C8` Dato corregido · `S1` Solicitud enviada · `S2` Solicitud con observaciones · `S3` Observaciones por vencer · `S4` Solicitud cerrada por no corregir a tiempo · `S5` Documentos validados: cita de cotejo documental · `S6` Solicitud rechazada · `S7` Solicitud cerrada: se agotaron las oportunidades de corrección · `S8` Corrección recibida · `S9` Solicitud cancelada · `S10` Solicitud reabierta · `T1` Un día antes de la cita · `T2` Resultado de la cita · `T3` Cuenta bloqueada por identidad · `T4` Documento correcto recibido · `T5` Cita reprogramada · `F1` Factura disponible · `G1` Grupo asignado · `G2` Cambio o cancelación del grupo, o baja · `G3` Un día antes del curso · `G4` Resultado del examen · `A1` Acreditación entregada · `A2` Preaviso, 90 días antes del vencimiento · `A3` Se abre la renovación, 30 días antes · `A4` Una semana antes del vencimiento · `A5` El día que vence · `A6` Vencida, todavía renovable · `A7` Un mes antes de que termine el año para renovar · `A8` Acreditación cancelada · `A9` Reposición de la credencial · `D2` Pausas de cotejo documental vencidas sin retomarse.
+
+Por decidir, sin llamada: `F2` Credencial retenida por saldo de la institución (depende de los pagos en parcialidades (P219)) · `D3` Correos que rebotaron (propuesto) · `D4` Pendientes del día (propuesto, opcional) · `D5` Solicitudes por facturar (propuesto).
 
 ## 3. Lo que cambia en las pantallas
 
@@ -114,8 +119,7 @@ mandó. Por eso las listas del personal ya no llevan correos. Los números son l
 | `APD.cargar()` baja todo | `APD.cargar('<pantalla>', { … })` baja su paquete |
 | El menú del personal lee once tablas para sus números | `GET /personal/menu` da los números |
 | «Crea tu cuenta» pide la contraseña | La contraseña se crea después de escribir el código (P252; requiere maqueta) |
-| Si la CURP ya tiene cuenta, la pantalla lo dice | Contesta siempre lo mismo y el correo le avisa a su dueño |
-| Con la cuenta bloqueada por intentos, dice hasta cuándo | Contesta como cualquier entrada fallida; el bloqueo se avisa por correo |
+| «Crea tu cuenta» y «Entra a tu cuenta» usan mensajes de prueba | Usan los de la sección 4, iguales en todos los casos; el detalle va por correo |
 | El archivo viaja con el formulario | El archivo sube al elegirlo |
 | «Buscar a una persona» filtra en el navegador | Busca en el servidor, y sin texto no muestra a nadie |
 | El personal ve la dirección de correo en las listas | Ve la dirección a medias, después de mandarlo |
@@ -186,10 +190,10 @@ Pedir la cuenta: guarda los datos y la fotografía, y manda el código al correo
 - **Recibe:** formulario `cuenta`; archivos ya subidos: `foto`
 - **Guarda:** `solicitante` (alta) · `fotografia` (alta)
 - **Responde:** 202, siempre igual: «Te enviamos un correo para confirmar tu cuenta»
-- **Correos:** C2
+- **Correos:** C1
 - **Rechazos propios:** `archivo_grande`
 - **Depende de:** P252, P25
-- La cuenta nace «sin_activar», sin contraseña. Si la CURP o el correo ya tienen cuenta activa no se guarda nada, la respuesta es la misma y el aviso le llega a la dueña o el dueño de la cuenta. Si la persona está en el registro anterior sin activar, el nombre se compara con ese registro (P14, decidido el 18/10/2026; falta aplicarlo) antes de actualizar sus datos.
+- La cuenta nace «sin_activar», sin contraseña. Si la CURP o el correo ya tienen cuenta activa no se guarda nada, la respuesta es la misma y el aviso le llega a la dueña o el dueño de la cuenta. Si la persona está en el registro anterior sin activar, el nombre se compara con ese registro (P14, decidido el 18/10/2026) antes de actualizar sus datos.
 
 #### `POST /cuenta/codigo`
 
@@ -200,7 +204,7 @@ Escribir el código y crear la contraseña. Bloque 3.
 - **Límite:** por conexión y por cuenta
 - **Guarda:** `solicitante` (cambia contrasena_hash, estado, intentos_fallidos, bloqueada_hasta, debe_cambiar_contrasena) · `sesion_solicitante` (cambia cerrada_en)
 - **Responde:** 200 y a «Entra a tu cuenta»; no abre sesión
-- **Correos:** C3
+- **Correos:** C6, C3
 - **Depende de:** P252, P25
 - Sirve para la cuenta nueva y para la contraseña olvidada. La contraseña nueva se revisa antes de gastar el código. Al cambiarla se cierran las demás sesiones. Una cuenta bloqueada por identidad sigue bloqueada.
 
@@ -212,7 +216,7 @@ Pedir un código porque olvidó su contraseña. Bloque 3.
 - **Pantallas:** `index`, `entrar`
 - **Límite:** por conexión y por cuenta
 - **Responde:** 200, siempre igual, exista o no la cuenta
-- **Correos:** C1
+- **Correos:** C2
 - **Depende de:** P25
 
 #### `POST /sesion`
@@ -226,7 +230,7 @@ Entrar con CURP y contraseña. Bloque 3.
 - **Guarda:** `sesion_solicitante` (alta)
 - **Funciones de la base:** `anotar_intento`, `acceso_correcto`
 - **Responde:** La persona de la sesión, y la cookie. `persona.sesion`
-- **Correos:** C4
+- **Correos:** C5
 - Toda entrada fallida responde el mismo 401, también con la cuenta bloqueada por intentos: el aviso de bloqueo va por correo.
 
 #### `GET /sesion`
@@ -256,7 +260,7 @@ Todo lo de «Mis trámites». Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `tramites`
-- **Devuelve:** `persona.propia`, `solicitud.propia`, `documento.propio`, `cita.propia`, `revision.propia`, `acreditacion.propia`, `reposicion.propia`, `grupo.propio`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `requisito.publico`, `cuota.vigente`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`, `solicitud.cotejo_pausa`, `solicitud.cita_motivo`, `solicitud.cita_anterior`, `solicitud.reprogramada_motivo`, `solicitud.reabierta_motivo`, `acreditacion.situacion`
+- **Devuelve:** `persona.propia`, `solicitud.propia`, `documento.propio`, `cita.propia`, `revision.propia`, `acreditacion.propia`, `reposicion.propia`, `grupo.propio`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `requisito.publico`, `cuota.vigente`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`, `correccion.propia`, `solicitud.cotejo_pausa`, `solicitud.cita_motivo`, `solicitud.cita_anterior`, `solicitud.reprogramada_motivo`, `solicitud.reabierta_motivo`, `acreditacion.situacion`
 
 #### `GET /perfil`
 
@@ -275,7 +279,7 @@ Cambiar el teléfono (y el correo, si así se decide). Bloque 4.
 - **Recibe:** formulario `perfil-contacto`
 - **Guarda:** `solicitante` (cambia telefono, correo)
 - **Responde:** `persona.propia`
-- **Correos:** C3
+- **Correos:** C4
 - **Rechazos propios:** `correo_registrado`, `no_es_de_la_persona`
 - **Depende de:** P55
 - Mientras P55 no se decida, la ruta solo acepta el teléfono; con el correo responde 409 y dice cómo pedir el cambio.
@@ -324,7 +328,7 @@ Corregir lo observado y volver a enviar. Bloque 4.
 - **Comprueba que no haya cambiado:** solicitud: `estado` y `estado_desde`
 - **Guarda:** `solicitud` (cambia adscripcion, organizacion_id, acreditacion_anterior_id, factura_con_datos, nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia, estado) · `documento` (alta)
 - **Responde:** `solicitud.propia`
-- **Correos:** S1
+- **Correos:** S8
 - **Rechazos propios:** `curso_fijo`, `correccion_solo_observado`, `solicitud_cerrada`, `transicion_invalida`, `carga_fuera_de_turno`, `requisito_ajeno`, `faltan_documentos`, `no_es_de_la_persona`
 
 #### `GET /solicitudes/:folio/correccion`
@@ -345,6 +349,7 @@ Cargar el documento que no coincidió en la cita, el mismo día. Bloque 4.
 - **Comprueba que no haya cambiado:** cita: `id`, `resultado` y `pausada_en`
 - **Guarda:** `documento` (alta)
 - **Responde:** `documento.propio`
+- **Correos:** T4
 - **Rechazos propios:** `carga_fuera_de_turno`, `requisito_ajeno`, `formato_no_admitido`, `archivo_grande`, `pausa_vencida`, `no_es_de_la_persona`
 
 #### `POST /solicitudes/:folio/cancelacion`
@@ -357,6 +362,7 @@ Cancelar su solicitud. Bloque 4.
 - **Comprueba que no haya cambiado:** solicitud: `estado` y `estado_desde`
 - **Guarda:** `solicitud` (cambia estado, motivo_cierre)
 - **Responde:** `solicitud.propia`
+- **Correos:** S9.persona
 - **Rechazos propios:** `cancelar_tras_cotejo`, `no_es_de_la_persona`
 
 #### `GET /acreditaciones/:numero/reposicion`
@@ -376,7 +382,7 @@ Pedir la reposición. Bloque 4.
 - **Recibe:** formulario `reposicion`; archivos ya subidos: `acta`
 - **Guarda:** `reposicion` (alta)
 - **Responde:** `reposicion.propia`
-- **Correos:** A7
+- **Correos:** A9.recibida, A9.deterioro
 - **Rechazos propios:** `reposicion_no_vigente`, `reposicion_sin_entrega`, `reposicion_en_curso`, `deterioro_sin_acta`, `acta_requerida`, `no_es_de_la_persona`
 
 #### `POST /reposiciones/:id/acta`
@@ -389,7 +395,21 @@ Cargar el acta corregida. Bloque 4.
 - **Comprueba que no haya cambiado:** reposición: `estado` y `estado_desde`
 - **Guarda:** `reposicion` (cambia estado, motivo, acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256)
 - **Responde:** `reposicion.propia`
+- **Correos:** A9.corregida
 - **Rechazos propios:** `acta_fuera_de_turno`, `acta_sin_cambio`, `transicion_reposicion`, `no_es_de_la_persona`
+
+#### `POST /reposiciones/:id/cancelacion`
+
+Cancelar la reposición que pidió. Bloque 4.
+
+- **Quién:** Persona solicitante, con su sesión
+- **Pantallas:** `tramites`
+- **Comprueba que no haya cambiado:** reposición: `estado` y `estado_desde`
+- **Guarda:** `reposicion` (cambia estado, observacion)
+- **Responde:** `reposicion.propia`
+- **Correos:** A9.cancelaste
+- **Rechazos propios:** `transicion_reposicion`, `no_es_de_la_persona`
+- No pide motivo: el servidor anota que la canceló la persona.
 
 #### `GET /comprobantes/:clase`
 
@@ -532,7 +552,7 @@ Registrar lo que pasó en la cita. Bloque 5.
 - **Guarda:** `cita` (cambia resultado, observacion) · `documento` (alta; cambia estado, observacion, revisado_por) · `fotografia` (cambia estado) · `solicitud` (cambia estado, cita_en, factura_con_datos)
 - **Declara a la base:** `motivo`: lo escrito en la observación · `pedida_en`: cita, si pide la factura a su nombre
 - **Responde:** El estado, la cita cerrada, la nueva si la hay y el número de expediente asignado. `solicitud.renglon`, `cita.personal`, `persona.renglon`
-- **Correos:** T2, S5
+- **Correos:** T2.terminado, T2.pausa, T2.con_observaciones, T2.otra_cita, T2.no_se_presento, T2.cerrar
 - **Rechazos propios:** `cita_cerrada`, `cita_transicion`, `cita_futura`, `pausa_vencida`, `cotejo_sin_documento`, `cotejo_sin_motivo`, `documentos_sin_cotejar`, `foto_sin_confirmar`, `cotejo_sin_cita`, `sin_constancia`, `factura_fuera_de_cita`, `cita_fuera_de_plazo`, `cita_horario_lleno`
 - El resultado lo calcula el servidor con las respuestas, no lo dice la pantalla: atendida, en pausa, con observaciones, sin pago o no se presentó.
 
@@ -580,6 +600,7 @@ La ficha de una persona, con todos sus trámites. Bloque 5.
 - **Guarda:** `solicitante` (cambia curp, nombre, primer_apellido, segundo_apellido) · `organizacion` (alta) · `solicitud` (cambia adscripcion, organizacion_id, nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia, factura_con_datos)
 - **Declara a la base:** `motivo`: obligatorio, al menos 10 caracteres · `pedida_en`: cita, soporte o error_personal
 - **Responde:** `correccion.renglon`, `persona.atencion`
+- **Correos:** C8.cuenta, C8.solicitud
 - **Rechazos propios:** `correccion_sin_motivo`, `correccion_sin_origen`, `correccion_sin_permiso`, `dato_no_corregible`, `curp_sin_motivo`, `correccion_con_grupo`, `correccion_factura_compartida`, `correccion_estudios_incompletos`, `correccion_perfil_no_cumple`, `catalogo_destino_no_valido`
 - **Depende de:** P55
 - El formulario no tiene todavía su esquema en `db/esquemas-formularios/`: se genera al construir la ruta. Si P55 se decide como se recomienda, el correo se agrega aquí y a `dato_corregible`.
@@ -594,6 +615,7 @@ Cancelar la solicitud de una persona. Bloque 5.
 - **Comprueba que no haya cambiado:** solicitud: `estado` y `estado_desde`
 - **Guarda:** `solicitud` (cambia estado, motivo_cierre)
 - **Responde:** `solicitud.renglon`
+- **Correos:** S9.personal
 - **Rechazos propios:** `cancelar_sin_permiso`
 
 #### `POST /personal/solicitudes/:folio/cita`
@@ -607,7 +629,7 @@ Cambiar la cita antes de su día. Bloque 5.
 - **Guarda:** `solicitud` (cambia cita_en)
 - **Declara a la base:** `motivo`: obligatorio
 - **Responde:** `solicitud.renglon`, `cita.personal`
-- **Correos:** S5
+- **Correos:** T5
 - **Rechazos propios:** `reprogramacion_agotada`, `reprogramar_sin_motivo`, `cita_abierta`, `cita_fuera_de_plazo`, `cita_en_fin_de_semana`, `cita_fuera_de_horario`, `cita_horario_lleno`
 
 #### `POST /personal/solicitudes/:folio/reapertura`
@@ -621,7 +643,7 @@ Reabrir una solicitud cerrada por error, o regresar su cotejo documental. Bloque
 - **Guarda:** `solicitud` (cambia estado, cita_en)
 - **Declara a la base:** `motivo`: obligatorio · `pedida_en`: cita, soporte o error_personal
 - **Responde:** `solicitud.renglon`, `cita.personal`
-- **Correos:** T4, S5
+- **Correos:** S10.reabierta, S10.cotejo
 - **Rechazos propios:** `reabrir_sin_permiso`, `reabrir_sin_destino`, `reabrir_destino`, `reabrir_fuera_de_plazo`, `reabrir_sin_motivo`, `reabrir_con_otra_activa`, `reabrir_sin_cita`, `regresar_cotejo_sin_permiso`, `regresar_cotejo_sin_motivo`, `regresar_cotejo_sin_cita`
 
 #### `POST /personal/personas/:id/desbloqueo`
@@ -634,6 +656,7 @@ Desbloquear una cuenta después de aclarar la identidad. Bloque 5.
 - **Guarda:** `solicitante` (cambia estado, bloqueo_motivo)
 - **Declara a la base:** `motivo`: obligatorio
 - **Responde:** `persona.atencion`
+- **Correos:** C7
 - **Rechazos propios:** `desbloqueo_sin_permiso`, `desbloqueo_sin_motivo`, `bloqueo_de_personal`
 
 ### Personal: grupos y curso
@@ -692,7 +715,7 @@ Dar de baja a una persona del grupo. Bloque 5.
 - **Recibe:** formulario `grupo-baja`
 - **Guarda:** `inscripcion` (cambia activa, motivo_baja)
 - **Responde:** También el estado del grupo: por debajo del mínimo regresa a «En integración». `grupo.completo`, `inscripcion.completa`
-- **Correos:** G2
+- **Correos:** G2.baja
 - **Rechazos propios:** `baja_sin_motivo`, `baja_con_examen`, `grupos_sin_permiso`
 
 #### `PUT /personal/grupos/:folio/semana`
@@ -743,7 +766,7 @@ Cancelar el grupo: sus personas regresan a la espera. Bloque 5.
 - **Comprueba que no haya cambiado:** grupo: `estado` y `estado_desde`
 - **Guarda:** `grupo` (cambia estado, motivo_cancelacion)
 - **Responde:** `grupo.completo`
-- **Correos:** G2
+- **Correos:** G2.cancelado
 - **Rechazos propios:** `grupos_sin_permiso`, `transicion_invalida`
 
 #### `PUT /personal/grupos/:folio/cupo`
@@ -768,7 +791,7 @@ Cambiar la hora del examen de un grupo, con motivo. Bloque 5.
 - **Guarda:** `grupo` (cambia examen_hora)
 - **Declara a la base:** `motivo`: obligatorio
 - **Responde:** `grupo.completo`
-- **Correos:** G2
+- **Correos:** G2.hora
 - **Rechazos propios:** `ajuste_sin_permiso`, `ajuste_sin_motivo`, `grupo_cerrado`, `hora_examen_fuera_de_horario`
 
 #### `GET /personal/grupos-terminados`
@@ -988,7 +1011,7 @@ Cancelar una acreditación, con motivo y fundamento. Bloque 5.
 - **Recibe:** formulario `acreditacion-cancelar`
 - **Guarda:** `acreditacion` (cambia cancelacion_motivo, cancelacion_fundamento)
 - **Responde:** `acreditacion.completa`
-- **Correos:** A6
+- **Correos:** A8
 - **Rechazos propios:** `cancelacion_sin_permiso`, `cancelacion_sin_motivo`, `cancelacion_sin_fundamento`, `cancelacion_no_vigente`, `acreditacion_ya_cancelada`
 
 #### `POST /personal/acreditaciones/:numero/deshacer-entrega`
@@ -1002,7 +1025,7 @@ Deshacer una entrega registrada por error. Bloque 5.
 - **Guarda:** `acreditacion` (cambia entregada_en)
 - **Declara a la base:** `motivo`: obligatorio
 - **Responde:** `acreditacion.completa`
-- **Correos:** T4
+- **Correos:** C8.entrega
 - **Rechazos propios:** `deshacer_entrega_sin_permiso`, `deshacer_entrega_sin_motivo`, `entrega_de_cancelada`, `entrega_con_reposicion`
 
 #### `GET /personal/reposiciones`
@@ -1031,7 +1054,7 @@ Aceptar el acta o decir qué debe corregir. Bloque 5.
 - **Comprueba que no haya cambiado:** reposición: `estado` y `estado_desde`
 - **Guarda:** `reposicion` (cambia estado, observacion)
 - **Responde:** `reposicion.personal`
-- **Correos:** A7
+- **Correos:** A9.con_observaciones, A9.acta_aceptada
 - **Rechazos propios:** `reposicion_de_personal`, `reposicion_solo_consulta`, `observaciones_vacias`, `transicion_reposicion`
 
 #### `POST /personal/reposiciones/:id/entrega`
@@ -1044,7 +1067,7 @@ Entregar la credencial repuesta con su factura. Bloque 5.
 - **Comprueba que no haya cambiado:** reposición: `estado` y `estado_desde`
 - **Guarda:** `factura` (alta) · `reposicion` (cambia estado, factura_id, credencial_devuelta)
 - **Responde:** `reposicion.personal`
-- **Correos:** A7
+- **Correos:** A9.repuesta
 - **Rechazos propios:** `sin_factura`, `sin_credencial_devuelta`, `factura_xml_invalido`, `factura_no_ingreso`, `factura_sin_timbre`, `factura_emisor`, `folio_fiscal_repetido`, `factura_de_personal`, `devuelta_fuera_de_turno`
 
 #### `POST /personal/reposiciones/:id/cancelacion`
@@ -1057,7 +1080,7 @@ Cancelar una reposición. Bloque 5.
 - **Comprueba que no haya cambiado:** reposición: `estado` y `estado_desde`
 - **Guarda:** `reposicion` (cambia estado, observacion)
 - **Responde:** `reposicion.personal`
-- **Correos:** A7
+- **Correos:** A9.cancelada
 - **Rechazos propios:** `reposicion_sin_motivo`, `transicion_reposicion`, `reposicion_solo_consulta`
 
 ### Personal: facturación
@@ -1092,6 +1115,7 @@ Cargar la factura (PDF y XML), o usar una de gobierno ya cargada. Bloque 5.
 - **Comprueba que no haya cambiado:** solicitud: `estado` y `factura_id`
 - **Guarda:** `factura` (alta) · `documento` (alta) · `solicitud` (cambia factura_id)
 - **Responde:** `factura.renglon`, `solicitud.renglon`
+- **Correos:** F1
 - **Rechazos propios:** `factura_xml_invalido`, `factura_no_ingreso`, `factura_sin_timbre`, `factura_emisor`, `folio_fiscal_repetido`, `factura_retirada`, `factura_de_otro_pago`, `factura_generica`, `factura_publico_una`, `factura_compartida`, `factura_ppd`, `factura_insuficiente`, `factura_de_personal`
 
 #### `POST /personal/facturacion/:folio/retiro`
@@ -1105,7 +1129,7 @@ Quitar una factura cargada por error. Bloque 5.
 - **Guarda:** `solicitud` (cambia factura_id)
 - **Declara a la base:** `motivo`: obligatorio · `pedida_en`: error_personal
 - **Responde:** `solicitud.renglon`
-- **Correos:** T4
+- **Correos:** C8.factura
 - **Rechazos propios:** `factura_de_facturacion`, `quitar_factura_sin_motivo`
 
 ### Personal: material, configuración y catálogos
@@ -1163,7 +1187,7 @@ Los valores de operación, con su último cambio. Bloque 5.
 
 Cambiar un valor. Bloque 5.
 
-- **Quién:** Instructores y Capacitación; Dirección; Administración del sistema
+- **Quién:** Instructores y Capacitación; Administración del sistema
 - **Pantallas:** `configuracion`
 - **Recibe:** formulario `config-parametro`
 - **Comprueba que no haya cambiado:** parámetro: `valor`
@@ -1171,6 +1195,7 @@ Cambiar un valor. Bloque 5.
 - **Declara a la base:** `motivo`: obligatorio · `fundamento`: obligatorio en los plazos y umbrales de los lineamientos
 - **Responde:** `parametro.configuracion`
 - **Rechazos propios:** `parametro_no_editable`, `parametro_sin_permiso`, `parametro_sin_motivo`, `parametro_sin_fundamento`, `parametro_forma`, `parametro_horas`
+- Capacitación cambia solo los horarios y lugares del curso y del examen.
 
 #### `PUT /personal/configuracion/cursos/:tipo/:modalidad/cupos`
 
@@ -1228,10 +1253,10 @@ Cada conjunto es lo más que una llamada puede devolver de esa tabla. Ampliar un
 | `persona.nombre` | `solicitante` | id, nombre, primer_apellido, segundo_apellido. *Para listas donde la CURP no hace falta* |
 | `persona.atencion` | `solicitante` | id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, numero_expediente, estado, bloqueo_motivo. *Solo en la ficha de una persona, para atenderla* |
 | `foto.estado` | `fotografia` | id, solicitante_id, estado, vigente, cargada_en, confirmada_en |
-| `solicitud.propia` | `solicitud` | id, folio, solicitante_id, tipo_acreditacion, modalidad, adscripcion, organizacion_id, acreditacion_anterior_id, factura_con_datos, factura_id, nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia, estado, estado_desde, creada_en, enviada_en, cita_en, pago_monto, pago_referencia, motivo_cierre |
+| `solicitud.propia` | `solicitud` | id, folio, solicitante_id, tipo_acreditacion, modalidad, adscripcion, organizacion_id, acreditacion_anterior_id, factura_con_datos, factura_id, nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia, estado, estado_desde, creada_en, enviada_en, cita_en, pago_monto, pago_referencia, lista_para_curso_en, motivo_cierre |
 | `solicitud.renglon` | `solicitud` | id, folio, solicitante_id, tipo_acreditacion, modalidad, adscripcion, organizacion_id, acreditacion_anterior_id, perfil_academico, factura_id, estado, estado_desde, enviada_en, cita_en, lista_para_curso_en |
 | `solicitud.minima` | `solicitud` | id, folio, solicitante_id, tipo_acreditacion, modalidad, estado |
-| `solicitud.comprobante` | `solicitud` | id, folio, solicitante_id, tipo_acreditacion, modalidad, estado, enviada_en, cita_en, pago_monto, pago_referencia, factura_id |
+| `solicitud.comprobante` | `solicitud` | id, folio, solicitante_id, tipo_acreditacion, modalidad, estado, enviada_en, cita_en, pago_monto, pago_referencia, lista_para_curso_en, factura_id |
 | `solicitud.facturacion` | `solicitud` | id, folio, solicitante_id, tipo_acreditacion, modalidad, adscripcion, organizacion_id, factura_con_datos, factura_id, pago_monto, estado, lista_para_curso_en |
 | `solicitud.completa` | `solicitud` | id, folio, solicitante_id, tipo_acreditacion, modalidad, adscripcion, organizacion_id, acreditacion_anterior_id, factura_con_datos, factura_id, nivel_estudios, carrera, carrera_id, carrera_tecnica, estatus_estudios, perfil_academico, experiencia_minima, anios_experiencia, estado, estado_desde, creada_en, enviada_en, cita_en, pago_monto, pago_referencia, lista_para_curso_en, motivo_cierre, estado_antes_cierre, folio_origen |
 | `documento.propio` | `documento` | id, solicitud_id, requisito, nombre_original, nombre_archivo, tipo_mime, tamano_bytes, estado, observacion, vigente, cargado_en |
@@ -1265,6 +1290,7 @@ Cada conjunto es lo más que una llamada puede devolver de esa tabla. Ampliar un
 | `parametro.configuracion` | `parametro` | clave, valor, descripcion, nombre, nivel, tema, tipo, actualizado_en, actualizado_por |
 | `dias.inhabiles` | `dia_inhabil` | fecha, motivo, activo |
 | `dias.configuracion` | `dia_inhabil` | fecha, motivo, fundamento, activo, registrado_por, actualizado_en |
+| `correccion.propia` | `correccion` | solicitud_id, dato, corregida_en. *Solo qué se corrigió y cuándo* |
 | `correccion.renglon` | `correccion` | id, solicitante_id, solicitud_id, dato, valor_anterior, valor_nuevo, motivo, pedida_en, corregida_por, perfil, corregida_en |
 | `dato.corregible` | `dato_corregible` | clave, nombre, entidad, hasta, evidencia, activo |
 | `material.personal` | `material_estudio` | id, clave, titulo, descripcion, edicion, tipo_acreditacion, temas, orden, publicado, nombre_archivo, tamano_bytes, paginas, vigente, cargado_en |
@@ -1329,32 +1355,34 @@ Están los códigos de `db/apd/03-apd-reglas.sql`. Los de 500 significan que el 
 - **409** (95): `acreditacion_ya_cancelada`, `acta_fuera_de_turno`, `anterior_no_corresponde`, `anterior_no_es_la_ultima`, `antes_de_inicio`, `asistencia_cerrada`, `baja_con_examen`, `bloqueo_por_identidad`, `calificacion_emitida`, `calificacion_fuera_de_plazo`, `cancelacion_no_vigente`, `cancelar_tras_cotejo`, `carga_fuera_de_turno`, `carrera_sin_clasificar`, `catalogo_nombre_en_uso`, `catalogo_ya_juntada`, `cita_abierta`, `cita_cerrada`, `cita_futura`, `cita_horario_lleno`, `cita_transicion`, `combinado_con_lugares`, `con_derecho_examen`, `correccion_con_grupo`, `correccion_factura_compartida`, `correccion_perfil_no_cumple`, `correccion_solo_observado`, `correo_registrado`, `cotejo_sin_cita`, `cupo_fuera_de_integracion`, `cupo_maximo`, `cupo_minimo`, `curso_fijo`, `curso_inactivo`, `debe_renovar`, `devuelta_fuera_de_turno`, `dia_futuro`, `documento_sustituido`, `documentos_sin_aceptar`, `documentos_sin_cotejar`, `entrega_con_reposicion`, `entrega_de_cancelada`, `entrega_ya_registrada`, `factura_compartida`, `factura_de_otro_pago`, `factura_fuera_de_cita`, `factura_fuera_de_turno`, `factura_publico_una`, `factura_retirada`, `faltan_calificaciones`, `fecha_examen`, `foto_confirmada`, `foto_sin_confirmar`, `foto_sustituida`, `grupo_cerrado`, `grupo_no_en_curso`, `grupo_por_iniciar`, `grupo_propio_sin_gobierno`, `grupos_simultaneos`, `inscripcion_inactiva`, `otra_organizacion`, `otro_curso`, `pausa_vencida`, `perfil_no_cumple`, `poda_menos_de_dos_anios`, `reabrir_con_otra_activa`, `reabrir_destino`, `reabrir_fuera_de_plazo`, `reabrir_sin_destino`, `rechazo_sin_causa`, `renovacion_anticipada`, `renovacion_cancelada`, `renovacion_de_cancelada`, `renovacion_vencida`, `reposicion_en_curso`, `reposicion_no_vigente`, `reposicion_sin_entrega`, `reprogramacion_agotada`, `revision_fuera_de_turno`, `revision_ya_registrada`, `sigue_inscrita`, `sin_derecho_examen`, `sin_factura_grupo`, `sin_fotografia`, `sin_instructor`, `sin_pase_de_lista`, `sin_poda_vigente`, `solicitud_activa`, `solicitud_cerrada`, `solicitud_no_aprobada`, `solicitud_no_lista`, `solicitudes_del_dia`, `solo_pase_de_lista`, `transicion_invalida`, `transicion_reposicion`
 - **500** (33): `acreditacion_inmutable`, `acreditacion_no_corresponde`, `alta_fuera_de_borrador`, `alta_fuera_de_integracion`, `bitacora_directa`, `calificacion_no_se_escribe`, `campo_inmutable`, `cita_fuera_de_turno`, `cita_sin_cancelacion`, `cita_sin_reprogramar`, `disparador_ajeno`, `documento_inmutable`, `emision_con_otra_fecha`, `entrega_al_emitir`, `expediente_fijo`, `factura_inmutable`, `foto_en_plazo`, `foto_inmutable`, `foto_vigente`, `inasistencia_anulada`, `inscripcion_inmutable`, `migracion_sin_permiso`, `migrada_con_serie`, `migrada_futura`, `migrada_sin_numero`, `parametro_inexistente`, `resultado_no_corresponde`, `revision_sin_responsable`, `simulacion_prohibida`, `sin_acreditacion`, `sin_examen`, `sin_inscripcion`, `sin_revision`
 
-## 7. Tareas programadas y lo que falta en la base
+## 7. Tareas programadas y lo que se agrega
 
 | Qué | Cuándo | Función de la base | Correos |
 |---|---|---|---|
-| Cerrar las pausas de cotejo que nadie retomó | cada noche | `apd.cerrar_pausas_vencidas()` | T2, D2 |
+| Cerrar las pausas de cotejo que nadie retomó | cada noche | `apd.cerrar_pausas_vencidas()` | T2.con_observaciones, D2 |
 | Empezar y concluir los grupos por fecha | cada madrugada | `apd.avanzar_grupos()` | G4 |
 | Borrar las fotografías sustituidas | cada noche | `apd.depurar_fotografias()` | — |
-| Cerrar lo que no se corrigió a tiempo | cada noche | Falta (hueco «cierre-correccion») | S4 |
-| Encolar recordatorios y avisos de vencimiento | cada mañana | Falta (hueco «avisos-programados») | S3, T1, G3, A0, A2, A3, A4, A5 |
-| Borrar archivos que ningún formulario citó, claves de repetición y sesiones vencidas | cada noche | Falta (hueco «archivos-en-espera») | — |
-| Recalcular calificaciones cuando se corrige la respuesta de una pregunta | a pedido | Falta (hueco «examen») | T4 |
+| Cerrar lo que no se corrigió a tiempo | cada noche | Se agrega (hueco «cierre-correccion») | S4 |
+| Encolar recordatorios y avisos de vencimiento | cada mañana | Se agrega (hueco «avisos-programados») | S3, T1, G3, A2, A3, A4, A5, A6, A7 |
+| Borrar archivos que ningún formulario citó, claves de repetición y sesiones vencidas | cada noche | Se agrega (hueco «archivos-en-espera») | — |
+| Recalcular calificaciones cuando se corrige la respuesta de una pregunta | a pedido | Se agrega (hueco «examen») | G4 |
 
-Lo que la base todavía no tiene. No se construye aquí: cada hueco se resuelve en su bloque.
+Lo que se agrega en cada bloque, con su pendiente. No se construye aquí.
 
-| Hueco | Qué falta | Para qué | Bloque |
-|---|---|---|---|
-| `archivos-en-espera` | Tabla de archivos recibidos | Entre que llega un archivo y se envía su formulario hay que saber de quién es, su tamaño y su sha256 | 4 |
-| `repeticion` | Tabla de claves de repetición (`Idempotency-Key`) | Un doble clic o un reintento recibe la primera respuesta, sin guardar dos veces | 2 |
-| `codigos` | Tabla de códigos de cuenta de `apd`, con la forma del módulo común del SIA | Cada proyecto guarda los códigos de sus propias cuentas | 3 |
-| `sesion-renovar` | Permiso para anotar el último uso de `sesion_solicitante` | Hoy la cuenta del servicio solo puede cerrar la sesión: una sesión con cierre por falta de uso necesita anotar cuándo se usó | 3 |
-| `la-revisa` | «La está revisando …» en la solicitud (P122) | Avisa antes de que dos personas revisen lo mismo; la base ya impide que las dos la decidan | 5 |
-| `cierre-correccion` | Función que cierra lo que no se corrigió a tiempo (P222) | El plazo existe y se avisa, pero nada lo cierra | 5 |
-| `avisos-programados` | Registro de qué aviso por fecha ya se mandó a quién | Si la tarea diaria corre dos veces, nadie recibe el mismo recordatorio dos veces | 5 |
-| `examen` | Tablas del examen en línea: banco de preguntas, códigos, respuestas, pausas y sus tres parámetros | La base solo guarda la calificación | 6 |
-| `esquemas` | Esquema de validación de los formularios que no lo tienen: «Corregir un dato», cupo y hora del examen de un grupo, catálogos, y fotografía y comprobante de la entrega | La segunda validación sale de esos esquemas | 5 |
-| `consultas-de-datos` | Registro de quién abrió la CURP, la identificación o la constancia de una persona | La bitácora anota cambios, no consultas | 5 |
+| Hueco | Qué se agrega | Para qué | Bloque | Pendiente |
+|---|---|---|---|---|
+| `archivos-en-espera` | Tabla de archivos recibidos | Ligar cada archivo con su sesión y su formulario, con su tamaño y su huella | 4 | P264 |
+| `repeticion` | Tabla de claves de repetición (`Idempotency-Key`) | Contestar un reintento con la primera respuesta | 2 | P264 |
+| `codigos` | Tabla de códigos de cuenta de `apd`, con la forma del módulo común del SIA | Guardar los códigos de las cuentas de este sistema | 3 | P265 |
+| `aviso-cuenta-existente` | Correo para quien ya tiene cuenta | Avisarle a su dueño cuando alguien pide una cuenta con sus datos. Se agrega a la lista de correos y a la autorización que se pide al SIA | 3 | P252 |
+| `sesion-renovar` | Permiso para anotar el último uso de `sesion_solicitante` | Aplicar el cierre por falta de uso ya decidido | 3 | P253 |
+| `la-revisa` | «La está revisando …» en la solicitud | Decir en la bandeja quién tiene abierta cada solicitud | 5 | P122 |
+| `cierre-correccion` | Función que cierra la solicitud al vencer el plazo para corregir | Correrla cada noche, si la Dirección lo decide | 5 | P222 |
+| `avisos-programados` | Registro de los avisos por fecha ya enviados | Mandar cada recordatorio una sola vez | 5 | P266 |
+| `examen` | Tablas del examen en línea: banco de preguntas, códigos, respuestas, pausas y sus tres parámetros | Aplicar el examen desde el servidor | 6 | P267 |
+| `esquemas` | Esquema de validación de «Corregir un dato», cupo y hora del examen de un grupo, catálogos, y fotografía y comprobante de la entrega | Generar de ahí la segunda validación, como en los demás formularios | 5 | P268 |
+| `consultas-de-datos` | Registro de consultas de datos personales | Sumar las consultas a la bitácora de cambios | 5 | P269 |
+| `costos` | Pantalla y llamada para cambiar los costos y las cuotas | La administración los cambia con motivo y publicación, como dice `docs/PROCESO.md` | 5 | P270 |
 
 ## 8. En qué orden se construye y cómo se comprueba
 

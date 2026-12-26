@@ -14,7 +14,7 @@ persona: código, «¿Eres tú?», instrucciones, preguntas, revisión, envío y
 
 | Lo que SEB suele bloquear | Qué hace la página | Resultado |
 |---|---|---|
-| Ventanas o pestañas nuevas (`target="_blank"`, `window.open`) | Ninguna en el camino del examen. En la versión de prueba, la franja «Pantalla: … · Ver el mapa del trámite» abría el mapa en otra pestaña y en otro sitio | **Corregido**: en `examen.html` la franja ya no lleva ese enlace (`app/pruebas.js`) |
+| Ventanas o pestañas nuevas (`target="_blank"`, `window.open`) | Ninguna en el camino del examen. En la versión de prueba, la franja «Pantalla: … · Ver el mapa del trámite» abría el mapa en otra pestaña y en otro sitio | **Corregido**: en `examen.html` la franja ya no lleva ese enlace (`app/pruebas.config.js`) |
 | Enlaces fuera del dominio | La cabecera del examen no enlaza al sitio de la Secretaría (ya era así); no hay otros | Sin cambios |
 | Descargas | Ninguna | Sin cambios |
 | Impresión (`window.print`) | Ninguna en el examen. Las papeletas con los códigos se imprimen desde «Aplicar el examen», en la computadora de quien aplica, que no usa SEB | Sin cambios |
