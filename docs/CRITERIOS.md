@@ -64,5 +64,5 @@ aplican los criterios de calidad del SIA y del Estándar de formularios.
 
 | Rol | Nombre y puesto | Fecha |
 |---|---|---|
-| Dueño del proceso | [Por confirmar] | |
+| Dueño del proceso | [Nombre], titular de la Dirección de Infraestructura Verde | |
 | Quien construye | Liber Saltijeral | |
