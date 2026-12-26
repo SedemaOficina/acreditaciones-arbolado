@@ -3983,3 +3983,14 @@ Los 42 correos se revisaron contra las reglas del SIA del 24/12/2026: texto cort
   datos personales.
 - P23: queda pendiente la autorización del SIA para los avisos que no son de cuentas.
 - Base, lineamientos y mapa del trámite, sin cambios. La lista de correos del proyecto se actualiza al publicar.
+
+## 2026-12-26 · Bloque 218 · Ficha del proyecto y criterios de aceptación
+
+Parte D del repaso contra las skills del 25/12/2026. Solo documentos.
+
+- `docs/FICHA.md`: problema, dueño, usuarios, indicadores con los campos de la base de donde salen, medición y qué falta para lanzar.
+- `docs/CRITERIOS.md`: 30 criterios con su regla, su prueba y su estado. Ninguno se da por cumplido, porque no hay servidor.
+- Lo que no consta quedó entre corchetes: nombre del dueño del proceso, personas por perfil y la meta del indicador principal.
+- Tres decisiones de Liber en DECISIONES. La renovación desde 90 días antes se construye en otro bloque: mientras, el sistema sigue
+  con la ventana de 30 días.
+- Sitio, base, lineamientos y correos, sin cambios.
