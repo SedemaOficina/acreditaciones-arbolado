@@ -276,7 +276,7 @@ html:has(.menu-pruebas-boton) { scroll-padding-bottom: calc(var(--objetivo-min) 
 .menu-cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); padding: var(--e-2) var(--e-pagina); }
 .menu-personal .sesion-nombre { margin: 0; font-size: var(--t-md); line-height: var(--interlineado-compacto); overflow-wrap: anywhere; }
 .menu-abrir { flex: none; width: auto; gap: var(--e-2); }
-.menu-icono { flex: none; inline-size: var(--e-5); block-size: var(--e-5); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.menu-icono { flex: none; inline-size: var(--e-5); block-size: var(--e-5); fill: none; stroke: currentColor; stroke-width: var(--b-2); stroke-linecap: round; stroke-linejoin: round; }
 .menu-secciones { padding: 0 var(--e-pagina) var(--e-4); }
 .menu-personal:not(.menu-simple):not([data-abierto="true"]) .menu-secciones { display: none; }
 .menu-grupo { padding-block-start: var(--e-3); }
@@ -620,7 +620,10 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .config-valor { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--e-5); }
   .config-valor > * { grid-column: 1; }
   .config-valor > [data-cambiar] { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .config-valor > .config-editor { grid-column: 1 / -1; }
 }
+/* El formulario para cambiar un valor se abre debajo de ese valor (25/12/2026; app/configuracion.js) */
+.config-editor { margin-block: var(--e-2) var(--e-3); padding: var(--e-4); border: var(--b-1) solid var(--linea); border-inline-start: var(--e-1) solid var(--guinda); border-radius: var(--r-caja); background: var(--fondo); }
 
 /* Catálogos (15/12/2026): las tres acciones de cada renglón, juntas y partiéndose completas si no caben */
 .acciones-catalogo { display: flex; flex-wrap: wrap; gap: 0 var(--e-4); }
@@ -1023,10 +1026,12 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .marco-personal:is([data-menu="plegado"], [data-menu="encima"]) > .pagina-amplia { max-width: calc(var(--ancho-pagina) * 1.6 + var(--ancho-menu-plegado)); }
   .marco-personal[data-menu="plegado"] { grid-template-columns: var(--ancho-menu-plegado) minmax(0, 1fr); }
   .marco-personal[data-menu="simple"] { display: block; }
-  .menu-personal:not(.menu-simple) { position: sticky; inset-block-start: 0; display: flex; flex-direction: column; block-size: 100vh; overflow-y: auto;
+  .menu-personal:not(.menu-simple) { position: sticky; inset-block-start: 0; display: flex; flex-direction: column; block-size: 100vh; overflow: hidden;
     border-block-end: 0; border-inline-end: var(--b-1) solid var(--linea); }
-  /* Con menos de 700 px de alto nada queda fijo (regla del proyecto): la columna se va con la página */
-  @media (max-height: 699.98px) { .menu-personal:not(.menu-simple) { position: static; block-size: auto; } }
+  /* Se desplazan sólo las secciones; la cuenta queda siempre a la vista (estándar de barra lateral 1.6). También en ventanas
+     bajas (una portátil común tiene unos 650 px): si la columna se fuera con la página, dejaría su ancho vacío */
+  .menu-personal:not(.menu-simple) > .menu-secciones { flex: 1 1 auto; min-block-size: 0; overflow-y: auto; scrollbar-width: thin; }
+  .menu-personal:not(.menu-simple) > .menu-pie-cuenta { flex: none; }
   .menu-personal:not(.menu-simple) .menu-cabeza { display: block; padding: var(--e-4) var(--e-4) 0; }
   .menu-personal:not(.menu-simple)[data-abierto] .menu-secciones { display: block; padding: 0 var(--e-3) var(--e-4); }
   .menu-abrir { display: none; }
@@ -1043,7 +1048,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .menu-personal[data-plegado="true"] .menu-grupo + .menu-grupo { margin-block-start: var(--e-2); border-block-start: var(--b-1) solid var(--linea); }
   .menu-personal[data-plegado="true"] .menu-enlace { position: relative; justify-content: center; padding-inline: 0; }
   .menu-personal[data-plegado="true"] .menu-cifra { position: absolute; inset-block-start: var(--b-2); inset-inline-end: 0; min-inline-size: var(--e-5); padding: 0 var(--e-1); font-size: var(--t-xs); line-height: var(--e-4); }
-  /* Entre 1024 y 1599 px la columna abierta va encima del contenido (que se queda en su lugar) */
+  /* Plegada, al pasar el ratón se abre encima del contenido (que se queda en su lugar) */
   .marco-personal[data-menu="encima"] { grid-template-columns: var(--ancho-menu-plegado) minmax(0, 1fr); }
   .marco-personal[data-menu="encima"] > .menu-personal { position: sticky; inline-size: var(--ancho-menu); box-shadow: var(--sombra-lista); }
   /* La columna (y su flechita, que se asoma sobre el contenido) va por encima de lo fijo de la página: franja de contexto,
@@ -1051,11 +1056,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
      antes en el documento, quedaba debajo: al abrirla encima, la franja la tapaba (reporte de Liber del 19/12/2026). */
   .menu-personal:not(.menu-simple) { z-index: calc(var(--z-barra) + 1); }
   body:has([data-sesion-personal]) .menu-pruebas-boton { z-index: calc(var(--z-barra) + 2); }
-  /* El botón «Menú de pruebas» va abajo a la izquierda (más abajo): la columna le reserva ese lugar al final, para que no
-     tape «Cerrar sesión» ni la última sección. La barra del recorrido, fuera de la columna. */
-  .modo-pruebas .menu-personal:not(.menu-simple) { padding-block-end: calc(var(--objetivo-min) + 2 * var(--e-3)); }
+  /* La barra del recorrido, fuera de la columna (el lugar del botón «Menú de pruebas» lo deja --reserva-abajo) */
   body:has(.marco-personal[data-menu="abierto"]) .recorrido-fijo { left: calc(var(--ancho-menu) + var(--e-3)); }
-  body:has(.marco-personal[data-menu="plegado"]) .recorrido-fijo { left: calc(var(--ancho-menu-plegado) + var(--e-3)); }
+  body:has(.marco-personal:is([data-menu="plegado"], [data-menu="encima"])) .recorrido-fijo { left: calc(var(--ancho-menu-plegado) + var(--e-3)); }
   /* Las franjas de la versión de prueba, compactas: un renglón cada una (se quitan al pasar al SIA) */
   body:has([data-sesion-personal]) .entorno-pruebas { padding-block: var(--e-1); }
   body:has([data-sesion-personal]) .ubicacion-prueba-int { padding-block: var(--e-1); }
@@ -1290,6 +1293,14 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .tabla-encabezado-fijo { overflow-x: visible; }
   .tabla-compacta thead th { position: sticky; top: 0; z-index: 1; }
 }
+/* Con el menú abierto en una portátil, la bandeja cabe completa: menos aire entre columnas y, debajo de
+   1366 px, la modalidad debajo del tipo */
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  [data-menu="abierto"] .tabla-bandeja :is(th, td) { padding-inline: var(--e-2); }
+}
+@media (min-width: 1280px) and (max-width: 1365.98px) {
+  [data-menu="abierto"] .tabla-bandeja .modalidad-acr { display: block; margin-inline: 0; }
+}
 
 /* ───── 4 · «Grupos» (DIAGNOSTICO 4.4) ───── */
 @media (min-width: 1024px) {
@@ -1492,8 +1503,8 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
   .menu-personal:not(.menu-simple) .menu-plegar-texto { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .menu-personal[data-plegado="true"]:not(.menu-simple) .menu-plegar { inset-inline-start: calc(var(--ancho-menu-plegado) - var(--objetivo-min) / 2); margin: 0; }
   .menu-personal:not(.menu-simple) .menu-secciones { padding-block-start: var(--e-3); }
-  /* Plegado, la flechita va arriba de la primera sección, sin taparla */
-  .menu-personal:not(.menu-simple)[data-plegado="true"] .menu-secciones { padding-block-start: calc(var(--e-5) + var(--objetivo-min) + var(--e-2)); }
+  /* Plegado, la flechita va arriba de la primera sección, sin taparla, tampoco al desplazar las secciones */
+  .menu-personal:not(.menu-simple)[data-plegado="true"] .menu-secciones { margin-block-start: calc(var(--e-5) + var(--objetivo-min) + var(--e-2)); padding-block-start: 0; }
 }
 
 /* Menú plegado, ordenado (pedido de Liber del 15/12/2026): columna de 72 px (48 + 24; bloque 4 de la barra lateral,

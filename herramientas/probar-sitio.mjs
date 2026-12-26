@@ -11168,6 +11168,17 @@ async function configuracionBloque3(navegador) {
         comprueba(!v.length, t(`${ancho} px: axe sin fallas${v.length ? `: ${v.join(', ')}` : ''}`));
       }
       // Un valor de operación, con su motivo
+      // El formulario se abre debajo de su valor (repaso del 25/12/2026), con el valor a la vista; uno a la vez; al cancelar, el foco regresa
+      const junto = () => page.evaluate(() => { const x = document.querySelector('.config-editor:not([hidden])'); if (!x) return null; const li = x.closest('.config-valor'); const v = li && li.querySelector('.config-valor-actual').getBoundingClientRect();
+        return { clave: li && li.dataset.clave, valor: Boolean(v && v.top >= 0 && v.bottom <= innerHeight), foco: document.activeElement === x.querySelector('h3'), abiertos: document.querySelectorAll('.config-editor:not([hidden])').length, boton: li && li.querySelector('[data-cambiar]').checkVisibility() }; });
+      await page.click('[data-cambiar="curso_lugar"]');
+      const uno = await junto();
+      await page.click('[data-cambiar="tope_pausa_min"]');
+      const dos = await junto();
+      await page.click('[data-cancelar]');
+      const cancela = await page.evaluate(() => [document.activeElement?.dataset.cambiar, document.querySelectorAll('.config-editor:not([hidden])').length, document.querySelector('[data-cambiar="curso_lugar"]').checkVisibility()]);
+      comprueba(uno && uno.clave === 'curso_lugar' && dos && dos.clave === 'tope_pausa_min' && [uno, dos].every((x) => x.valor && x.foco && x.abiertos === 1 && !x.boton) && cancela[0] === 'tope_pausa_min' && cancela[1] === 0 && cancela[2],
+        t(`${ancho} px: «Cambiar» abre el formulario debajo de su valor, uno a la vez, y «Cancelar» regresa el foco (${JSON.stringify([uno, dos, cancela])})`));
       await page.click('[data-cambiar="examen_lugar"]');
       await page.fill('#valor', 'Aula de cómputo de prueba');
       await page.click('#form-parametro [data-accion="enviar"]');
@@ -11732,7 +11743,8 @@ const MENU_ESPERADO = {
   facturacion: ['facturacion.html', ['Facturación', 'Ayuda']]
 };
 /* Menú lateral del personal (decisiones de Liber del 14/12/2026; SOLO=menu): en computadora, columna a la izquierda del
-   contenido, por categorías, con iconos y globitos de lo pendiente; se pliega a una barra de iconos y lo recuerda; en
+   contenido, por categorías, con iconos y globitos de lo pendiente; desde 1280 px empieza abierto (estándar de barra lateral
+   1.6), se pliega a una barra de iconos, lo recuerda y, plegado, se abre encima al pasar el ratón; de 1024 a 1279 px y en
    Revisar, Cotejo, Factura y Entregar empieza plegado; facturación (una sección) sin columna. En teléfono, botón «Menú»
    que despliega la lista y Escape la cierra. */
 /* ── Sin franja al registrar (reporte de Liber del 20/12/2026; SOLO=franja): desde 1280 px, «Revisar una solicitud» y
@@ -11797,7 +11809,18 @@ async function menuSinEncimados(navegador, ancho, alto) {
       await pg.mouse.wheel(0, 400);
       await pg.waitForTimeout(300);
       const malos = [];
-      for (let vez = 0; vez < 3; vez++) {
+      // Como abre la pantalla; plegada y abierta al pasar el ratón (encima del contenido); y abierta y fija con la flechita
+      const modo = () => pg.evaluate(() => document.querySelector('.marco-personal').dataset.menu);
+      const vistos = [];
+      for (const paso of ['al abrir', 'encima', 'abierto']) {
+        if (paso === 'encima') {
+          if (await modo() === 'abierto') await pg.click('.menu-plegar');
+          await pg.mouse.move(ancho - 60, 300);
+          await pg.mouse.move(30, 330, { steps: 4 });
+          await pg.waitForFunction(() => document.querySelector('.marco-personal').dataset.menu === 'encima', null, { timeout: 3000 }).catch(() => null);
+        } else if (paso === 'abierto') await pg.click('.menu-plegar');
+        await pg.waitForTimeout(200);
+        vistos.push(await modo());
         const r = await pg.evaluate(() => {
           const menu = document.querySelector('.menu-personal');
           const boton = menu.querySelector('.menu-plegar');
@@ -11814,10 +11837,8 @@ async function menuSinEncimados(navegador, ancho, alto) {
           return { modo: menu.closest('.marco-personal').dataset.menu, fuera: [...new Set(fuera)], boton: Boolean(enBoton && enBoton.closest('.menu-plegar')) };
         });
         if (r.fuera.length || !r.boton) malos.push(`${r.modo}: ${r.boton ? '' : 'la flechita queda tapada; '}${r.fuera.slice(0, 3).join(', ')}`);
-        await pg.click('.menu-plegar');
-        await pg.waitForTimeout(400);
       }
-      comprueba(!malos.length, t(`${pagina}: al plegar y desplegar, nada de la página queda encima del menú${malos.length ? ` (${malos.join(' | ')})` : ''}`));
+      comprueba(!malos.length && vistos[1] === 'encima' && vistos[2] === 'abierto', t(`${pagina} (${vistos.join(', ')}): nada de la página queda encima del menú${malos.length ? ` (${malos.join(' | ')})` : ''}`));
     }
   } finally { await c.close(); }
 }
@@ -11863,20 +11884,60 @@ async function menuLateral(navegador, ancho, alto) {
     comprueba(e.aviso && /^\d+ atrasadas?$/.test(e.aviso.texto) && e.aviso.oculto === 'true' && e.tipRevision === 'Revisión documental',
       t(`bajo «Revisión documental» se lee «${e.aviso?.texto}», oculto al lector, y el tooltip dice «${e.tipRevision}»`));
     const izquierdaMain = () => page.evaluate(() => Math.round(document.querySelector('main').getBoundingClientRect().left));
-    if (ancho >= 1600) {
-      // Bloque 4 de la barra lateral (Liber, 17/12/2026): la columna vuelve al ancho base, 264 px (antes 336, un renglón por nombre)
-      comprueba(e.visible && e.izquierda && e.columna >= 256 && e.columna <= 272 && e.plegado === 'false' && e.plegarExp === 'true',
-        t(`bandeja: columna de ${e.columna} px a la izquierda del contenido, abierta`));
-      await page.click('.menu-plegar');
-      await page.waitForTimeout(400);
+    const nombreBoton = () => page.evaluate(() => document.querySelector('.menu-plegar').getAttribute('aria-label'));
+    const enFlechita = () => page.evaluate(() => document.activeElement?.classList.contains('menu-plegar'));
+    if (ancho >= 1024) {
+      const amplia = ancho >= 1280;
+      if (amplia) {
+        comprueba(e.visible && e.izquierda && e.columna >= 256 && e.columna <= 272 && e.plegado === 'false' && e.plegarExp === 'true' && !e.desborde && await nombreBoton() === 'Contraer menú',
+          t(`bandeja: empieza abierta, de ${e.columna} px, a la izquierda del contenido, y nada se desborda`));
+        await page.click('.menu-plegar');
+        e = await estado();
+        comprueba(e.plegado === 'true' && e.columna <= 76 && e.plegarExp === 'false' && e.izquierda && await enFlechita(), t(`«Contraer menú» la pliega a ${e.columna} px y el foco se queda en el botón`));
+        await espera('citas.html?perfil=administracion');
+        e = await estado();
+        comprueba(e.plegado === 'true', t('se recuerda plegada al cambiar de bandeja'));
+      } else {
+        comprueba(e.plegado === 'true' && e.columna <= 76 && e.izquierda && !e.desborde, t(`bandeja: empieza plegada (${e.columna} px) y nada se desborda`));
+      }
+      // Plegada, al pasar el ratón se abre encima, sin mover el contenido ni cambiar lo que se recuerda
+      const modo = () => page.evaluate(() => document.querySelector('.marco-personal').dataset.menu);
+      const esperaModo = (m) => page.waitForFunction((x) => document.querySelector('.marco-personal').dataset.menu === x, m, { timeout: 3000 }).then(() => true, () => false);
+      const fuera = () => page.mouse.move(ancho - 60, alto - 60);
+      const encima = async () => { await fuera(); await page.mouse.move(30, 330, { steps: 4 }); return esperaModo('encima'); };
+      const antes = await izquierdaMain();
+      const abre = await encima();
       e = await estado();
-      comprueba(e.plegado === 'true' && e.columna <= 76 && e.plegarExp === 'false' && e.izquierda, t(`«Ocultar menú» la pliega a ${e.columna} px`));
-      const enfoque = await page.evaluate(() => document.activeElement?.classList.contains('menu-plegar'));
-      comprueba(enfoque, t('el foco se queda en el botón de plegar'));
-      await espera('citas.html?perfil=administracion');
-      e = await estado();
-      comprueba(e.plegado === 'true', t('se recuerda plegado al cambiar de bandeja'));
+      comprueba(abre && e.columna >= 256 && await izquierdaMain() === antes && !e.desborde && await nombreBoton() === 'Dejar abierto el menú' && e.plegarExp === 'false',
+        t(`al pasar el ratón se abre encima (${e.columna} px): el contenido no se mueve (${antes} px)`));
+      await fuera();
+      comprueba(await esperaModo('plegado'), t('al salir el ratón se vuelve a plegar'));
+      const flecha = await page.evaluate(() => { const b = document.querySelector('.menu-plegar').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+      await page.mouse.move(flecha[0], flecha[1]);
+      await page.waitForTimeout(450);
+      comprueba(await modo() === 'plegado', t('sobre la flechita no se abre: no se mueve antes del clic'));
+      await encima();
+      await page.keyboard.press('Escape');
+      const trasEscape = await modo();
+      await page.mouse.move(34, 360, { steps: 3 });
+      await page.waitForTimeout(450);
+      comprueba(trasEscape === 'plegado' && await modo() === 'plegado', t('Escape la pliega y no se reabre hasta que el ratón sale'));
+      // Con el ratón quieto sobre la columna, el teclado recorre la página sin que el menú la tape
+      const reabrio = await encima();
+      await page.evaluate(() => [...document.querySelectorAll('main a[href], main button')].find((x) => x.checkVisibility()).focus());
+      const trasFoco = await modo();
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(450);
+      comprueba(reabrio && trasFoco === 'plegado' && await modo() === 'plegado', t('al pasar el foco a la página se pliega y no la tapa'));
+      await encima();
       await page.click('.menu-plegar');
+      await fuera();
+      await page.waitForTimeout(450);
+      e = await estado();
+      comprueba(await modo() === 'abierto' && await izquierdaMain() > antes && !e.desborde && await nombreBoton() === 'Contraer menú', t('«Dejar abierto el menú» la deja fija y el contenido le hace lugar'));
+      await espera('revision.html?perfil=administracion');
+      e = await estado();
+      comprueba(e.plegado === 'false', t('lo elegido se recuerda al cambiar de bandeja'));
       await espera('revisar.html?folio=' + (await page.evaluate(() => APD.cargar().then((d) => d.solicitud.find((x) => x.estado === 'enviada').folio))));
       e = await estado();
       comprueba(e.plegado === 'true' && e.columna <= 76, t('«Revisar una solicitud» empieza con el menú plegado'));
@@ -11885,26 +11946,33 @@ async function menuLateral(navegador, ancho, alto) {
       await page.waitForSelector('[data-sesion-personal] .menu-plegar');
       e = await estado();
       comprueba(e.plegado === 'false', t('en las pantallas de trabajo se recuerda si se abrió'));
-    } else if (ancho >= 1024) {
-      // Entre 1024 y 1599 px: empieza plegada; al abrirla va encima del contenido, que no se mueve; Escape o un clic fuera la pliegan
-      const antes = await izquierdaMain();
-      comprueba(e.plegado === 'true' && e.columna <= 76 && e.izquierda && !e.desborde, t(`bandeja: empieza plegada (${e.columna} px) y nada se desborda`));
-      await page.click('.menu-plegar');
-      await page.waitForTimeout(400);
-      e = await estado();
-      comprueba(e.plegado === 'false' && e.columna >= 240 && await izquierdaMain() === antes && !e.desborde,
-        t(`al abrirla (${e.columna} px) va encima: el contenido no se mueve (${antes} px)`));
-      await page.keyboard.press('Escape');
-      e = await estado();
-      const vuelve = await page.evaluate(() => document.activeElement?.classList.contains('menu-plegar'));
-      comprueba(e.plegado === 'true' && vuelve, t('Escape la pliega y el foco queda en «Mostrar menú»'));
-      await page.click('.menu-plegar');
-      await page.mouse.click(ancho - 40, alto - 40);
-      e = await estado();
-      comprueba(e.plegado === 'true', t('un clic fuera la pliega'));
-      await espera('citas.html?perfil=administracion');
-      e = await estado();
-      comprueba(e.plegado === 'true', t('al cambiar de pantalla vuelve a empezar plegada'));
+      if (amplia) {
+        // Lo elegido en un ancho no cambia el otro
+        await page.setViewportSize({ width: 1100, height: alto });
+        await page.waitForTimeout(200);
+        const angosta = (await estado()).plegado;
+        await page.setViewportSize({ width: ancho, height: alto });
+        await page.waitForTimeout(200);
+        comprueba(angosta === 'true' && (await estado()).plegado === 'false', t('en una ventana angosta se pliega y, al regresar, queda como se dejó'));
+      }
+      // En una ventana baja la cuenta y la sección actual quedan a la vista
+      await page.setViewportSize({ width: ancho, height: 650 });
+      await espera('catalogos.html');
+      const baja = await page.evaluate(() => { const v = (s) => { const r = document.querySelector(s).getBoundingClientRect(); const x = document.elementFromPoint(r.left + 20, r.top + r.height / 2); return Boolean(x && x.closest(s)); };
+        return [v('.menu-cuenta-salir'), v('.menu-enlace[aria-current="page"]')]; });
+      comprueba(baja[0] && baja[1], t(`con 650 px de alto, «Cerrar sesión» y la sección actual se ven sin desplazar (${baja})`));
+      await page.setViewportSize({ width: ancho, height: alto });
+      // Ninguna tabla de las bandejas queda cortada con el menú abierto
+      if (amplia) {
+        const cortadas = [];
+        for (const u of ['revision.html', 'citas.html', 'credenciales.html', 'reposiciones.html', 'acreditaciones.html', 'facturacion.html', 'material-personal.html', 'grupos-terminados.html']) {
+          await espera(`${u}?perfil=administracion`);
+          await page.waitForTimeout(300);
+          const r = await page.evaluate(() => [document.querySelector('.marco-personal').dataset.menu, [...document.querySelectorAll('main .tabla-marco')].filter((x) => x.checkVisibility() && x.scrollWidth > x.clientWidth + 1).length]);
+          if (r[0] !== 'abierto' || r[1]) cortadas.push(`${u} ${r}`);
+        }
+        comprueba(!cortadas.length, t(`con el menú abierto, las tablas de las bandejas caben completas${cortadas.length ? `: ${cortadas.join(', ')}` : ''}`));
+      }
       await page.goto(BASE + 'facturacion.html');
       await page.waitForSelector('[data-sesion-personal] a');
       const f = await page.evaluate(() => {

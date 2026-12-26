@@ -163,10 +163,33 @@
       });
     }
 
+    /* Un formulario abierto a la vez, debajo de lo que cambia (repaso del 25/12/2026): antes salía al final de la página, lejos
+       del valor. Mientras está abierto, su botón no se ve; al cancelar regresa, con el foco */
+    const EDITORES = ['[data-editor]', '[data-editor-cupo]', '[data-editor-inhabil]'].map((s) => $(s));
+    let botonAbierto = null;
+    function cierraEditor(conFoco) {
+      EDITORES.forEach((x) => { x.hidden = true; });
+      const b = botonAbierto;
+      botonAbierto = null;
+      if (!b) return;
+      b.hidden = false;
+      if (conFoco) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); }
+    }
+    function abreEditor(editor, boton, lugar) {
+      cierraEditor();
+      lugar.append(editor);
+      editor.hidden = false;
+      boton.hidden = true;
+      botonAbierto = boton;
+      const titulo = $('h3', editor);
+      titulo.setAttribute('tabindex', '-1');
+      titulo.focus({ preventScroll: true });
+      lugar.scrollIntoView({ block: 'start' });
+    }
+
     /* Cambiar un valor */
     const form = $('#form-parametro');
     let actual = null;
-    let origen = null;
     const ponValor = (id, v) => { const c = document.getElementById(id); c.value = v; c.dispatchEvent(new Event('input', { bubbles: true })); };
     const AYUDA = {
       entero: 'Un número entero, sin puntos ni comas.',
@@ -177,29 +200,23 @@
       texto: 'Como lo leerá la persona.'
     };
     function abre(p, boton) {
-      actual = p; origen = boton;
+      actual = p;
       ponValor('clave', p.clave); ponValor('nivel', p.nivel);
       ponValor('valor', p.valor); ponValor('motivo', ''); ponValor('fundamento', '');
       $('[data-editor-titulo]').textContent = `Cambiar «${p.nombre}»`;
-      $('[data-editor-bajada]').textContent = `Ahora: ${legible(p)}. ${p.tema === 'curso_examen' || p.tema === 'grupos' ? 'Aplica a los grupos que se creen desde hoy; los ya creados conservan sus reglas.' : 'Aplica desde que lo guarde.'}`;
+      $('[data-editor-bajada]').textContent = `${p.tema === 'curso_examen' || p.tema === 'grupos' ? 'Aplica a los grupos que se creen desde hoy; los ya creados conservan sus reglas.' : 'Aplica desde que lo guarde.'}`;
       $('[data-valor-etiqueta]').textContent = p.tipo.startsWith('hora') ? 'Hora nueva' : 'Valor nuevo';
       $('[data-valor-ayuda]').textContent = AYUDA[p.tipo] || AYUDA.texto;
       const control = document.getElementById('valor');
       control.inputMode = p.tipo === 'entero' || p.tipo.startsWith('hora') ? 'numeric' : 'text';
       control.closest('.campo').toggleAttribute('data-requerido', !p.tipo.endsWith('_opcional'));
-      $('[data-editor-inhabil]').hidden = true;
-      $('[data-editor-cupo]').hidden = true;
-      $('[data-editor]').hidden = false;
-      $('[data-editor]').scrollIntoView({ block: 'start' });
-      $('#t-parametro').setAttribute('tabindex', '-1');
-      $('#t-parametro').focus();
+      abreEditor($('[data-editor]'), boton, boton.closest('.config-valor'));
     }
-    const cierra = () => { $('[data-editor]').hidden = true; if (origen) origen.focus(); };
     $('[data-temas]').addEventListener('click', (e) => {
       const b = e.target.closest('[data-cambiar]');
       if (b && porClave[b.dataset.cambiar]) abre(porClave[b.dataset.cambiar], b);
     });
-    $('[data-cancelar]').addEventListener('click', cierra);
+    $('[data-cancelar]').addEventListener('click', () => cierraEditor(true));
     FormKit.iniciar(form, {
       enviar(payload) {
         const d = payload.datos;
@@ -222,24 +239,18 @@
     if (!admin) return;
     const formCupo = $('#form-cupo-curso');
     let cursoActual = null;
-    let origenCupo = null;
     $('[data-cursos]').addEventListener('click', (e) => {
       const b = e.target.closest('[data-cambiar-cupo]');
       const c = b && cursos.find((x) => idCurso(x) === b.dataset.cambiarCupo);
       if (!c) return;
-      cursoActual = c; origenCupo = b;
+      cursoActual = c;
       ponValor('curso', idCurso(c)); ponValor('cupo_minimo', String(c.cupo_minimo)); ponValor('cupo_maximo', String(c.cupo_maximo));
       ponValor('motivo_cupo', ''); ponValor('fundamento_cupo', '');
       $('[data-cupo-titulo]').textContent = `Cambiar los cupos de ${APD.cursoLargo(c.tipo_acreditacion, c.modalidad)}`;
-      $('[data-cupo-bajada]').textContent = `Ahora: de ${c.cupo_minimo} a ${c.cupo_maximo} personas. Aplica a los grupos que se creen desde que lo guarde; los ya creados conservan su cupo.`;
-      $('[data-editor]').hidden = true;
-      $('[data-editor-inhabil]').hidden = true;
-      $('[data-editor-cupo]').hidden = false;
-      $('[data-editor-cupo]').scrollIntoView({ block: 'start' });
-      $('#t-cupo-curso').setAttribute('tabindex', '-1');
-      $('#t-cupo-curso').focus();
+      $('[data-cupo-bajada]').textContent = `Aplica a los grupos que se creen desde que lo guarde; los ya creados conservan su cupo.`;
+      abreEditor($('[data-editor-cupo]'), b, b.closest('.config-valor'));
     });
-    $('[data-cancelar-cupo]').addEventListener('click', () => { $('[data-editor-cupo]').hidden = true; if (origenCupo) origenCupo.focus(); });
+    $('[data-cancelar-cupo]').addEventListener('click', () => cierraEditor(true));
     FormKit.iniciar(formCupo, {
       enviar(payload) {
         const d = payload.datos;
@@ -262,18 +273,11 @@
 
     /* Agregar, desactivar o volver a marcar un día inhábil (administración) */
     const formDia = $('#form-inhabil');
-    let origenDia = null;
     $('[data-inhabil-agregar]').addEventListener('click', (e) => {
-      origenDia = e.currentTarget;
       ['fecha', 'motivo_dia', 'fundamento_dia'].forEach((k) => ponValor(k, ''));
-      $('[data-editor]').hidden = true;
-      $('[data-editor-cupo]').hidden = true;
-      $('[data-editor-inhabil]').hidden = false;
-      $('[data-editor-inhabil]').scrollIntoView({ block: 'start' });
-      $('#t-inhabil').setAttribute('tabindex', '-1');
-      $('#t-inhabil').focus();
+      abreEditor($('[data-editor-inhabil]'), e.currentTarget, $('[data-inhabil-agregar-marco]'));
     });
-    $('[data-cancelar-inhabil]').addEventListener('click', () => { $('[data-editor-inhabil]').hidden = true; if (origenDia) origenDia.focus(); });
+    $('[data-cancelar-inhabil]').addEventListener('click', () => cierraEditor(true));
     const vuelveDia = (que, fecha) => { location.href = `configuracion.html?hecho=${que}&fecha=${fecha}`; };
     $('[data-inhabiles]').addEventListener('click', (e) => {
       const b = e.target.closest('[data-dia]');
