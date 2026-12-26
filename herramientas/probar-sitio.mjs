@@ -7653,7 +7653,7 @@ async function renovadaATiempo(navegador) {
     const errores = [];
     page.on('pageerror', (e) => errores.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
-    const foto = async (nombre, donde2) => { if (carpeta) await (donde2 ? page.locator(donde2).first() : page).screenshot({ path: join(carpeta, `${nombre}-${donde}.png`), ...(donde2 ? {} : { fullPage: true }) }); };
+    const foto = async (nombre, donde2) => { if (carpeta && !donde2) { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400); } if (carpeta) await (donde2 ? page.locator(donde2).first() : page).screenshot({ path: join(carpeta, `${nombre}-${donde}.png`), ...(donde2 ? {} : { fullPage: true }) }); };
     const verifica = async (numero) => {
       await page.goto(BASE + 'verificar.html');
       await page.fill('#numero', numero);
@@ -8264,8 +8264,10 @@ async function recorridoCuatroCursos(navegador, ancho, alto, cursos) {
       }
       const verif = ((await pg.textContent('[data-verificacion]')) || '').replace(/\s+/g, ' ');
       const fin = ((await pg.textContent('.recorrido')) || '').replace(/\s+/g, ' ');
-      comprueba(/Vigente hasta el/.test(verif) && new RegExp(tipo === 'poda' ? 'PD-2026-\\d{4}' : 'DT-2026-\\d{4}').test(verif) && fin.includes(nombre.toLocaleLowerCase('es-MX')),
-        t(`${curso}: termina con su acreditación ${tipo === 'poda' ? 'PD' : 'DT'} vigente y la barra nombra el curso («${verif.slice(0, 70)}»)`));
+      // La de dictaminador del recorrido se renueva antes de vencer (24/12/2026): la nueva empieza al día siguiente (26/12/2026)
+      const dice = curso === 'dictaminador-renovacion' ? /Todavía no empieza: vigente desde el 25\/12\/2026/ : /Vigente hasta el/;
+      comprueba(dice.test(verif) && new RegExp(tipo === 'poda' ? 'PD-2026-\\d{4}' : 'DT-2026-\\d{4}').test(verif) && fin.includes(nombre.toLocaleLowerCase('es-MX')),
+        t(`${curso}: termina con su acreditación ${tipo === 'poda' ? 'PD' : 'DT'} y la barra nombra el curso («${verif.slice(0, 70)}»)`));
       const g = await pg.evaluate(async () => {
         const d = await APD.cargar(); const st = JSON.parse(localStorage.getItem('apd.recorrido'));
         const gr = d.grupo.find((x) => x.folio === st.grupo);
@@ -11932,7 +11934,7 @@ async function gruposTerminados(navegador, ancho, alto) {
     await page.fill('#buscar', '2026-001');
     comprueba(await espera('APD-G-2026-001'), t('buscar por folio'));
     await page.fill('#buscar', 'nada que coincida');
-    comprueba(await espera('') && await page.isVisible('[data-tabla-vacia]') && /Se muestran 0 de 3/.test(await page.textContent('[data-cuenta]')), t('sin coincidencias lo dice'));
+    comprueba(await espera('') && await page.isVisible('[data-tabla-vacia]') && /Se muestran 0 de 4/.test(await page.textContent('[data-cuenta]')), t('sin coincidencias lo dice'));
     await page.fill('#buscar', '');
     await espera(todos);
     // Filtros: van en la dirección y se conservan al volver de la ficha
