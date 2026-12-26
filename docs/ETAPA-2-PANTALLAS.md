@@ -168,7 +168,7 @@ vuelve a leer antes de guardar y comprueba después). La API tiene que dar lo mi
   índice `solicitud_una_activa`, si dos altas llegan a la vez, se responde con el mismo mensaje); folio de solicitud y de
   grupo (`apd.siguiente_folio`) y número de expediente (`apd.asignar_expediente`, al terminar el cotejo documental): la API devuelve
   el asignado y la pantalla solo muestra ése, nunca uno calculado al abrir; folio fiscal único (`folio_fiscal_repetido`;
-  en «Cargar la factura» y en la credencial repuesta, 422 con `errores: [{ campo: 'factura_xml', mensaje }]`, porque el
+  en «Cargar la factura» y en la credencial repuesta, 400 (antes 422; manda `docs/CONTRATO-API.md`) con `errores: [{ campo: 'factura_xml', mensaje }]`, porque el
   folio se lee del XML de la factura), que el núcleo pinta junto al campo.
 - **La respuesta es lo que quedó.** La API responde con el estado resultante y la pantalla dice eso, no lo que pidió:
   agregar a un grupo devuelve a quién inscribió y a quién no, con su razón (`solicitud_no_lista`, `cupo_maximo`,
