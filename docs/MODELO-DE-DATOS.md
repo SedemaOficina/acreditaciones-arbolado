@@ -341,7 +341,8 @@ Padrón de acreditaciones emitidas, del sistema o migradas de Kobo o papel. Su e
 | `tipo_acreditacion` | `text` | Sí | poda o dictaminador |
 | `solicitud_id` | `uuid` | No | Solicitud que la originó; vacía si se migró |
 | `emitida_en` | `date` | Sí | Fecha de emisión (Ciudad de México) |
-| `vence_en` | `date` | Sí | Último día de vigencia: un año después de la emisión, menos un día. Lo calcula la base |
+| `vigente_desde` | `date` | Sí | Primer día de vigencia: el de la emisión o, en una renovación emitida antes de que venza la anterior, el día siguiente a ese vencimiento (decisión del 26/12/2026). Lo calcula la base |
+| `vence_en` | `date` | Sí | Último día de vigencia: un año después de vigente_desde, menos un día. Lo calcula la base |
 | `entregada_en` | `date` | No | Entrega en persona |
 | `cancelada_en` | `timestamptz` | No | Cancelación de la acreditación (P120): desde ese día no es vigente. La pone la base al registrar el motivo y el fundamento |
 | `cancelacion_motivo` | `text` | No | Por qué se canceló, al menos 10 caracteres. Lo lee la persona en «Mis trámites»; «Verificar» no lo muestra |
@@ -358,7 +359,7 @@ Restricciones e índices:
 - `CONSTRAINT acreditacion_tipo_ck CHECK (tipo_acreditacion IN ('poda', 'dictaminador'))`
 - `CONSTRAINT acreditacion_origen_ck CHECK (origen IN ('sistema', 'kobo', 'papel'))`
 - `CONSTRAINT acreditacion_origen_solicitud_ck CHECK ((origen = 'sistema') = (solicitud_id IS NOT NULL))`
-- `CONSTRAINT acreditacion_fechas_ck CHECK (vence_en > emitida_en AND (entregada_en IS NULL OR entregada_en >= emitida_en))`
+- `CONSTRAINT acreditacion_fechas_ck CHECK (vigente_desde >= emitida_en AND vence_en > vigente_desde AND (entregada_en IS NULL OR entregada_en >= emitida_en))`
 - `CONSTRAINT acreditacion_numero_serie_ck CHECK ((origen = 'sistema') = (numero ~ '^(PD|DT)-[0-9]{4}-[0-9]{4,}$'))`
 - `CONSTRAINT acreditacion_cancelacion_ck CHECK ((cancelada_en IS NULL) = (cancelada_por IS NULL) AND (cancelada_en IS NULL) = (cancelacion_motivo IS NULL) AND (cancelada_en IS NULL) = (cancelacion_fundamento IS NULL))`
 - `CREATE INDEX acreditacion_titular ON apd.acreditacion (solicitante_id, tipo_acreditacion, vence_en DESC)`

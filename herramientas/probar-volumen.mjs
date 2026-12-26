@@ -403,8 +403,8 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1024, 768]]) {
   await ctx.close();
 }
 
-// «Grupos» paso a paso con 40 grupos (decisión del 24/10/2026): al escenario de volumen (112 en espera, 10 grupos) se le
-// agregan 30 grupos ficticios sin personas: 20 concluidos y 4 cancelados en los meses pasados y 6 por venir (dos en la
+// «Grupos» paso a paso con 40 grupos (decisión del 24/10/2026): al escenario de volumen (112 en espera, 11 grupos) se le
+// agregan 29 grupos ficticios sin personas: 19 concluidos y 4 cancelados en los meses pasados y 6 por venir (dos en la
 // semana del 9 de noviembre, de dos cursos; uno el 16; uno de un día el 25). El tablero, «Ver los grupos que ya
 // terminaron» y el calendario los reflejan, sin desborde y en un tiempo razonable.
 {
@@ -420,7 +420,7 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1024, 768]]) {
     d40.grupo.push(g);
   };
   const CURSOS = [['poda', 'nueva'], ['poda', 'renovacion'], ['dictaminador', 'nueva'], ['dictaminador', 'renovacion']];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 19; i++) {
     const lunes = new Date(Date.UTC(2026, 2, 2 + 7 * i, 12)).toISOString().slice(0, 10);
     const [tipo, modalidad] = CURSOS[i % 4];
     agrega({ tipo_acreditacion: tipo, modalidad, estado: 'concluido', fecha_inicio: lunes, hora_entrada: '09:00:00', instructor: 'instructor.ficticio' });
