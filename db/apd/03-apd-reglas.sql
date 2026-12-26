@@ -764,6 +764,7 @@ DECLARE
   cambio_estado text := CASE WHEN NEW.estado IS DISTINCT FROM OLD.estado THEN format('%s → %s', OLD.estado, NEW.estado) END;
   bloqueo_antes boolean;
   bloqueo_despues boolean;
+  bloqueada_a_mano boolean := NEW.bloqueada_hasta IS NOT NULL AND NEW.bloqueada_hasta IS DISTINCT FROM OLD.bloqueada_hasta;
 BEGIN
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
   PERFORM apd.comprobar_pertenencia(OLD.id);
@@ -810,6 +811,10 @@ BEGIN
     IF apd.contexto('usuario_tipo') <> 'personal' THEN
       PERFORM apd.error('bloqueo_de_personal', 'Solo la Secretaría bloquea o desbloquea una cuenta por identidad');
     END IF;
+    -- Se bloquea sólo al registrar en su cita que no es la persona (apd.cita_aplicar), nunca directo (26/12/2026)
+    IF NEW.bloqueo_motivo IS NOT NULL AND pg_trigger_depth() < 2 THEN
+      PERFORM apd.error('bloqueo_de_personal', 'Una cuenta se bloquea por identidad al registrar en su cita que no es la persona');
+    END IF;
     -- Desbloquear (auditoría C8, decisión D4 de Liber del 20/12/2026): la Dirección o la administración (perfiles_reabren),
     -- con motivo, una vez aclarada la identidad
     IF OLD.bloqueo_motivo IS NOT NULL AND NEW.bloqueo_motivo IS NULL THEN
@@ -829,6 +834,12 @@ BEGIN
   END IF;
   IF OLD.bloqueo_motivo IS NOT NULL AND NEW.bloqueo_motivo IS NOT NULL AND NEW.estado <> 'bloqueada' THEN
     PERFORM apd.error('bloqueo_por_identidad', 'La cuenta sigue bloqueada mientras la Secretaría aclara la identidad de la persona');
+  END IF;
+  -- Del personal, el estado de una cuenta y hasta cuándo está bloqueada los cambia sólo la Dirección o la administración
+  -- (perfiles_reabren, 26/12/2026); lo que resulta de una cita lo pone la base
+  IF (NEW.estado IS DISTINCT FROM OLD.estado OR bloqueada_a_mano) AND apd.contexto('usuario_tipo') = 'personal'
+     AND pg_trigger_depth() < 2 AND (apd.contexto('usuario') = '' OR NOT apd.perfil_en('perfiles_reabren')) THEN
+    PERFORM apd.error('bloqueo_de_personal', 'El estado de una cuenta lo cambia la Dirección o la administración del sistema');
   END IF;
   IF NEW.curp <> OLD.curp THEN
     IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('motivo') = '' THEN
@@ -2102,8 +2113,9 @@ BEGIN
   -- La cita de cotejo la asigna el personal. Con la solicitud ya validada, sólo se cambia cuando la cita vigente
   -- se cerró sin cotejo: la persona no se presentó o no trajo el pago (decisiones 2026-10-17)
   IF NEW.cita_en IS DISTINCT FROM OLD.cita_en THEN
-    IF apd.contexto('usuario_tipo') <> 'personal' THEN
-      PERFORM apd.error('cita_de_personal', 'La cita de cotejo documental la asigna la Secretaría');
+    -- Quien atiende los trámites (perfiles_atienden) o, al reprogramar o reabrir, la Dirección (perfiles_reabren; 26/12/2026)
+    IF apd.contexto('usuario') = '' OR NOT (apd.perfil_en('perfiles_atienden') OR apd.perfil_en('perfiles_reabren')) THEN
+      PERFORM apd.error('cita_de_personal', 'La cita de cotejo documental la asigna atención de trámites, la Dirección o la administración del sistema');
     END IF;
     -- Reprogramar (auditoría C8, decisión D2 de Liber del 20/12/2026): con la cita por atender y antes de su día, el personal
     -- la cambia a petición de la persona, con motivo, hasta reprogramaciones_cita veces por solicitud. La cita anterior se

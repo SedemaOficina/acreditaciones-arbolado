@@ -1685,10 +1685,12 @@ const casos = [
      UPDATE apd.requisito_curso SET obligatorio = false WHERE ctid = (SELECT ctid FROM apd.requisito_curso WHERE obligatorio LIMIT 1);
      ${MAS(1, 'requisito_cambiado')}`],
   ['Bitácora · bloquear una cuenta por intentos deja un renglón (E2-04)', 'ok', null, `${B0}
+     ${PERFIL('administracion')}
      UPDATE apd.solicitante SET estado = 'bloqueada', bloqueada_hasta = now() + interval '15 minutes', intentos_fallidos = 5
       WHERE id = (SELECT solicitante_id FROM apd.solicitud WHERE id = ${S44});
      ${MAS(1, 'bloqueo_intentos')}`],
   ['Bitácora · dar de baja una cuenta deja un renglón (E2-04)', 'ok', null, `${B0}
+     ${PERFIL('administracion')}
      UPDATE apd.solicitante SET estado = 'inactiva' WHERE id = (SELECT solicitante_id FROM apd.solicitud WHERE id = ${S44});
      ${MAS(1, 'estado')}`],
   ['Bitácora · validar en línea deja un renglón por cada decisión: 3 documentos, la cita y el estado (E2-04)', 'ok', '2026-12-09 19:00', `${B0}
@@ -3566,7 +3568,42 @@ const casos = [
      ${PAUSA_DOC}
      SELECT set_config('apd.usuario_tipo', 'sistema', true), set_config('apd.usuario', 'tarea-diaria', true), set_config('apd.perfil', '', true);
      SELECT set_config('apd.ahora_simulado', '2026-12-16 08:00:00-06', true);
-     UPDATE apd.documento SET estado = 'aceptado', observacion = NULL WHERE solicitud_id = ${CITA_SOL} AND requisito = 'comprobante_domicilio' AND vigente;`]
+     UPDATE apd.documento SET estado = 'aceptado', observacion = NULL WHERE solicitud_id = ${CITA_SOL} AND requisito = 'comprobante_domicilio' AND vigente;`],
+
+  // ── Reprogramar una cita y bloquear una cuenta, solo de quien le toca (26/12/2026) ──
+  ...[...['capacitacion', 'instructor', 'facturacion', 'emision', 'consulta', ''].map((p) => [`«${p || 'sin perfil'}»`, PERFIL(p)]),
+    ['una sesión «sistema»', `SELECT set_config('apd.usuario_tipo', 'sistema', true);`],
+    ['una sesión sin cuenta', `SELECT set_config('apd.usuario', '', true);`]
+  ].flatMap(([quien, entra]) => [
+    [`Una cita no la reprograma ${quien}`, { codigo: 'cita_de_personal' }, '2026-12-09 10:00', `
+     ${entra} SELECT set_config('apd.motivo', 'Avisó que ese día no puede', true);
+     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:30-06' WHERE id = ${CITA_SOL};`],
+    [`La cita de una solicitud en revisión no la asigna ${quien}`, { codigo: 'cita_de_personal' }, '2026-12-09 10:00', `
+     ${entra}
+     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:30-06' WHERE id = ${PODA_ENVIADA};`]
+  ]),
+  ...['revision_cotejo', 'directivo', 'administracion'].map((p) => [`La cita la reprograma «${p}», con motivo`, 'ok', '2026-12-09 10:00', `
+     CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
+     ${PERFIL(p)} SELECT set_config('apd.motivo', 'Avisó que ese día no puede', true);
+     UPDATE apd.solicitud SET cita_en = '2026-12-16 10:30-06' WHERE id = (SELECT id FROM s);
+     DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.cita WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'reprogramada') = 1; END $$;`]),
+  ...['revision_cotejo', 'capacitacion', 'directivo', 'instructor', 'facturacion', 'emision', 'consulta', 'administracion', ''].map((p) => [
+    `Una cuenta no la bloquea por identidad, fuera de su cita, «${p || 'sin perfil'}»`, { codigo: 'bloqueo_de_personal' }, null, `
+     ${PERFIL(p)}
+     UPDATE apd.solicitante SET estado = 'bloqueada', bloqueo_motivo = 'identidad' WHERE id = ${ACTIVA};`]),
+  ...['revision_cotejo', 'capacitacion', 'instructor', 'facturacion', 'emision', 'consulta', ''].flatMap((p) => [
+    ...['bloqueada', 'inactiva'].map((e) => [`Una cuenta no la pasa a «${e}» «${p || 'sin perfil'}»`, { codigo: 'bloqueo_de_personal' }, null, `
+     ${PERFIL(p)}
+     UPDATE apd.solicitante SET estado = '${e}' WHERE id = ${ACTIVA};`]),
+    [`La entrada de una cuenta no la bloquea a mano «${p || 'sin perfil'}»`, { codigo: 'bloqueo_de_personal' }, null, `
+     ${PERFIL(p)}
+     UPDATE apd.solicitante SET bloqueada_hasta = now() + interval '10 years' WHERE id = ${ACTIVA};`]
+  ]),
+  ...['revision_cotejo', 'administracion'].map((p) => [`Al registrar que no es la persona, «${p}» deja la cuenta bloqueada`, 'ok', DIA_CITA, `
+     CREATE TEMP TABLE s AS SELECT id, solicitante_id FROM apd.solicitud WHERE id = ${CITA_SOL};
+     ${PERFIL(p)}
+     UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
+     DO $$ BEGIN ASSERT (SELECT estado = 'bloqueada' AND bloqueo_motivo = 'identidad' FROM apd.solicitante WHERE id = (SELECT solicitante_id FROM s)); END $$;`])
 ];
 
 let fallas = 0;
