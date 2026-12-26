@@ -3967,3 +3967,19 @@ Visto bueno de Liber el 26/12/2026. Solo define la conexión: no hay servidor ni
 - Los correos usan los números y los casos de `sitio/app/correos.js`, y la herramienta lo comprueba pantalla por pantalla.
 - Pendientes nuevos P264 a P270: lo que se agrega en los bloques siguientes. ETAPA-2, sección 2e, usa el 400 del contrato.
 - Lineamientos, correos y mapa del trámite, sin cambios.
+
+## 2026-12-26 · Bloque 217 · Los correos, contra las reglas del SIA
+
+Los 42 correos se revisaron contra las reglas del SIA del 24/12/2026: texto corto con enlace, sin datos personales en el cuerpo ni adjuntos.
+
+- `correos.js`: los textos que se ven en pantalla quedan juntos en `TEXTOS`, uno por correo y caso; cada pantalla solo dice cuál toca.
+  Salen nombre, CURP, números de acreditación y expediente, calificación, motivos, observaciones, montos, cuenta y adjuntos. «Ver el correo»
+  muestra el botón y, debajo, la dirección escrita. T3 no lleva enlace: la cuenta está bloqueada.
+- `tramites.js`: enseña lo que solo decía el correo: por qué se reabrió la solicitud, qué faltó corregir al cerrarse por oportunidades y qué
+  adscripción o estudios se corrigieron. En una solicitud reabierta ya no sale además el aviso de inasistencia.
+- `pago.js`, `tramites.js` y `documentos.js`: con un cotejo documental regresado después de terminado, el pago ya se verificó: «Mis trámites» dice que no se
+  pague otra vez y no muestra los datos de pago ni su hoja; el documento de la cita tampoco (revisión independiente del 26/12/2026).
+- Pruebas: SOLO=correos mide cada texto (hasta 480 caracteres, enlace, sin adjuntos), y cada captura revisa que «Ver el correo» no lleve
+  datos personales.
+- P23: queda pendiente la autorización del SIA para los avisos que no son de cuentas.
+- Base, lineamientos y mapa del trámite, sin cambios. La lista de correos del proyecto se actualiza al publicar.

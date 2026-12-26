@@ -114,7 +114,7 @@
       const cita = s.estado === 'validada_en_linea' && s.cita_en ? `El trámite termina y se cierra su cita del ${APD.fechaLarga(s.cita_en, { hora: true })}.` : 'El trámite termina.';
       $('[data-cancelar-consecuencias]').replaceChildren(...[cita,
         s.estado === 'inscrita' ? 'Sale de su grupo y su lugar queda libre.' : null,
-        'La persona recibe un correo con el motivo y puede iniciar una solicitud nueva.'].filter(Boolean).map((t) => el('li', { texto: t })));
+        'La persona recibe un aviso por correo, ve el motivo en «Mis trámites» y puede iniciar una solicitud nueva.'].filter(Boolean).map((t) => el('li', { texto: t })));
       $('[data-ya-pago]').hidden = !X.yaPago(s);
     },
     enviar(d) {
@@ -301,31 +301,25 @@
       if (s && hecho.tipo === 'cancelada' && s.estado === 'cancelada') {
         const aviso = FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: `Se canceló la solicitud ${s.folio}`, texto: `Motivo: ${s.motivo_cierre}` });
         $('[data-ficha-datos]').before(aviso);
-        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'S9', para: 'personal', a: { nombre: APD.nombreCompleto(p), correo: p.correo },
-          asunto: `Se canceló tu solicitud ${s.folio}`, antes: $('[data-ficha-datos]'),
-          lineas: [`La Secretaría canceló tu solicitud ${s.folio} (${APD.TIPOS[s.tipo_acreditacion]}) el ${APD.fechaCorta(s.estado_desde)}.`, `Motivo: ${APD.paraTi(s.motivo_cierre)}`, 'Puedes iniciar una solicitud nueva cuando quieras.'] });
+        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'S9', caso: 'personal', para: 'personal', a: APD_CORREO.de(p), antes: $('[data-ficha-datos]'),
+          datos: { folio: s.folio, fecha: APD.fechaCorta(s.estado_desde) } });
       }
       if (s && hecho.tipo === 'reprogramada' && s.cita_motivo === 'reprogramada') {
         const aviso = FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: `Se reprogramó la cita de ${s.folio}`, texto: [`Cita nueva: ${APD.fechaLarga(s.cita_en, { hora: true })}.`, `Motivo: ${s.reprogramada_motivo}`] });
         $('[data-ficha-datos]').before(aviso);
-        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'T5', para: 'personal', a: { nombre: APD.nombreCompleto(p), correo: p.correo },
-          asunto: `Tu cita de cotejo documental cambió: ${APD.fechaCorta(s.cita_en)}`, antes: $('[data-ficha-datos]'),
-          lineas: [`La Secretaría cambió tu cita del ${APD.fechaCorta(s.cita_anterior)}.`, `Tu cita nueva es el ${APD.fechaLarga(s.cita_en, { hora: true })}.`, `Motivo: ${APD.paraTi(s.reprogramada_motivo)}`, 'Lleva los originales de tus documentos, tu comprobante de pago y tu identificación oficial.'] });
+        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'T5', para: 'personal', a: APD_CORREO.de(p), antes: $('[data-ficha-datos]'),
+          datos: { folio: s.folio, cita: APD.fechaLarga(s.cita_en, { hora: true }), anterior: APD.fechaCorta(s.cita_anterior), sede: APD.sede(datos).nombre } });
       }
       if (s && hecho.tipo === 'reabierta' && !APD.FINALES.includes(s.estado)) {
         const conCita = s.estado === 'validada_en_linea';
         $('[data-ficha-datos]').before(FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: hecho.regresa ? `Se regresó el cotejo documental de ${s.folio}` : `Se reabrió la solicitud ${s.folio}`,
           texto: [`Regresó a «${(APD.ESTADOS[s.estado] || {}).texto || s.estado}».`, conCita ? `Cita nueva: ${APD.fechaLarga(s.cita_en, { hora: true })}.` : null, `Motivo: ${s.reabierta_motivo}`].filter(Boolean) }));
-        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'S10', para: 'personal', a: { nombre: APD.nombreCompleto(p), correo: p.correo },
-          asunto: `Tu solicitud ${s.folio} sigue en trámite`, antes: $('[data-ficha-datos]'),
-          lineas: [hecho.regresa ? `La Secretaría necesita repetir el cotejo documental de tu solicitud ${s.folio} (${APD.TIPOS[s.tipo_acreditacion]}). Conservas tu lugar en la espera de grupo.` : `La Secretaría reabrió tu solicitud ${s.folio} (${APD.TIPOS[s.tipo_acreditacion]}).`, `Ahora está en «${(APD.ESTADOS[s.estado] || {}).texto || s.estado}».`,
-            conCita ? `Tu cita de cotejo documental es el ${APD.fechaLarga(s.cita_en, { hora: true })}.` : null, `Motivo: ${APD.paraTi(s.reabierta_motivo)}`].filter(Boolean) });
+        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'S10', caso: hecho.regresa ? 'cotejo' : 'reabierta', para: 'personal', a: APD_CORREO.de(p), antes: $('[data-ficha-datos]'),
+          datos: { folio: s.folio, cita: conCita ? APD.fechaLarga(s.cita_en, { hora: true }) : '', sede: APD.sede(datos).nombre } });
       }
       if (s && hecho.tipo === 'desbloqueada' && p.estado === 'activa') {
         $('[data-ficha-datos]').before(FormKit.aviso(el('div', { class: 'aviso', 'data-excepcion-hecha': '' }), { tono: 'ok', titulo: 'Se desbloqueó la cuenta', texto: `Motivo: ${p.desbloqueo_motivo}` }));
-        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'C7', para: 'personal', a: { nombre: APD.nombreCompleto(p), correo: p.correo },
-          asunto: 'Tu cuenta está desbloqueada', antes: $('[data-ficha-datos]'),
-          lineas: ['La Secretaría aclaró tu identidad y desbloqueó tu cuenta.', 'Ya puedes entrar y, si lo necesitas, iniciar una solicitud nueva.'] });
+        if (typeof APD_CORREO !== 'undefined') APD_CORREO.muestra($('[data-ficha]'), { clave: 'C7', para: 'personal', a: APD_CORREO.de(p), antes: $('[data-ficha-datos]') });
       }
       hecho = null;
     }
@@ -635,14 +629,8 @@
     $('[data-corregido-volver]').textContent = desdeCita ? 'Volver a la cita de cotejo documental' : 'Volver a la ficha de la persona';
     if (typeof APD_CORREO !== 'undefined') {
       const deSolicitud = ev.dato === 'adscripcion' || ev.dato === 'estudios';
-      const nombre = { curp: 'tu CURP', adscripcion: 'para quién trabajas', estudios: 'tus estudios' }[ev.dato] || 'tu nombre';
-      APD_CORREO.muestra(secCorregido, { clave: 'C8', para: 'personal', a: { nombre: APD.nombreCompleto(p2), correo: p2.correo },
-        asunto: deSolicitud ? `Corregimos ${nombre} en tu solicitud ${ev.folio}` : `Corregimos ${nombre} en tu cuenta`, antes: secCorregido.querySelector('[data-resultado-acciones]'),
-        lineas: [`Hola, ${p2.nombre}:`,
-          ev.dato === 'curp' ? `Como lo pediste ${PEDIDA[ev.pedida_en]}, corregimos tu CURP. Puedes revisarla en «Mi perfil».`
-            : deSolicitud ? `Como lo pediste ${PEDIDA[ev.pedida_en]}, corregimos ${nombre} en tu solicitud ${ev.folio}: antes decía «${c.valor_anterior}» y ahora dice «${c.valor_nuevo}».`
-              : `Como lo pediste ${PEDIDA[ev.pedida_en]}, corregimos ${que.replace(/\bel\b/g, 'tu')}: antes decía ${c.valor_anterior} y ahora dice ${c.valor_nuevo}.`,
-          deSolicitud ? 'Puedes verlo en «Mis trámites».' : 'Así aparecerá en tu factura y en tu credencial.', 'Si tú no lo pediste, comunícate con la Secretaría.'] });
+      const dato = { curp: 'tu CURP', adscripcion: 'para quién trabajas', estudios: 'tus estudios' }[ev.dato] || 'tu nombre';
+      APD_CORREO.muestra(secCorregido, { clave: 'C8', caso: deSolicitud ? 'solicitud' : 'cuenta', para: 'personal', a: APD_CORREO.de(p2), datos: { dato, folio: ev.folio } });
     }
     verTarjeta('corregido');
     $('#t-corregido').focus();

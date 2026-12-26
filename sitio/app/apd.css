@@ -1272,8 +1272,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .correo-cabeza dt { font-weight: 700; color: var(--gris); }
 .correo-cabeza dt::after { content: ':'; }
 .correo-cabeza dd { margin: 0; overflow-wrap: anywhere; }
-.correo-lista { margin: 0 0 var(--e-2); padding-inline-start: 1.25rem; }
-.correo-cita { margin: 0 0 var(--e-2); padding-inline-start: var(--e-3); border-inline-start: var(--b-2) solid var(--borde); }
+.correo-cuerpo > .correo-enlace { display: grid; justify-items: start; gap: var(--e-1); margin-block: var(--e-3); }
+.correo-boton { padding: var(--e-2) var(--e-4); border-radius: var(--r-caja); background: var(--guinda); color: var(--blanco); font-weight: 700; }
+.correo-direccion { color: var(--gris); font-size: var(--t-sm); overflow-wrap: anywhere; }
 .correo-pie, .correo-nota { color: var(--gris); font-size: var(--t-sm); }
 .correo-nota { margin: var(--e-2) 0 0; }
 
