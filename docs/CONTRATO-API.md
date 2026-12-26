@@ -1011,7 +1011,7 @@ Cancelar una acreditación, con motivo y fundamento. Bloque 5.
 - **Recibe:** formulario `acreditacion-cancelar`
 - **Guarda:** `acreditacion` (cambia cancelacion_motivo, cancelacion_fundamento)
 - **Responde:** `acreditacion.completa`
-- **Correos:** A8
+- **Correos:** A8, A8.renovada
 - **Rechazos propios:** `cancelacion_sin_permiso`, `cancelacion_sin_motivo`, `cancelacion_sin_fundamento`, `cancelacion_no_vigente`, `acreditacion_ya_cancelada`
 
 #### `POST /personal/acreditaciones/:numero/deshacer-entrega`

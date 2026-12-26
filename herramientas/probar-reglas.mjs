@@ -2504,6 +2504,42 @@ const casos = [
      DO $$ BEGIN ASSERT apd.estado_acreditacion(${RENOVADA}) = 'cancelada' AND apd.acreditacion_vigente(${RENOVADA_ANTERIOR}); END $$;
      SELECT set_config('apd.ahora_simulado', '2027-02-01 12:00-06', true), set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ${RENOVADA_PERSONA}::text, true);
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios) VALUES (${RENOVADA_PERSONA}, 'poda', 'nueva', 'preparatoria');`],
+  // Revisión independiente del 26/12/2026: cancelada sólo la renovada, la poda anterior sigue vigente y la cuenta nunca queda en NULL
+  ['Cancelada sólo la renovada: una nueva emitida antes empieza al vencer la anterior, y los dos años se cuentan desde la cancelación (art. 18)', 'ok', '2026-12-09 12:00', `
+     ${PERFIL('directivo')}
+     UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${RENOVADA};
+     CREATE TEMP TABLE quien AS SELECT ${RENOVADA_PERSONA} AS id;
+     DO $$ BEGIN
+       ASSERT apd.poda_continua_desde((SELECT id FROM quien)) = '2026-12-09';
+       ASSERT apd.poda_continua_desde((SELECT id FROM quien), '2027-01-19') = '2026-12-09';
+       ASSERT apd.poda_continua_desde((SELECT id FROM quien), '2027-01-20') IS NULL AND NOT apd.poda_vigente((SELECT id FROM quien), '2027-01-20'); END $$;
+     -- Una solicitud nueva aprobada, puesta a mano: aquí sólo se prueba la emisión
+     SET LOCAL session_replication_role = replica;
+     INSERT INTO apd.solicitud (id, folio, solicitante_id, tipo_acreditacion, modalidad, estado, nivel_estudios, pago_referencia)
+       SELECT '00000000-0000-4000-8000-00000000a145', 'APD-S-2026-09145', id, 'poda', 'nueva', 'aprobada', 'preparatoria', 'PRUEBA-A145' FROM quien;
+     SET LOCAL session_replication_role = origin;
+     SELECT set_config('apd.ahora_simulado', '2027-01-15 12:00-06', true);
+     INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id) SELECT id, 'poda', '00000000-0000-4000-8000-00000000a145' FROM quien;
+     DO $$ DECLARE n uuid := (SELECT id FROM apd.acreditacion WHERE solicitud_id = '00000000-0000-4000-8000-00000000a145'); dia date; BEGIN
+       ASSERT (SELECT emitida_en = '2027-01-15' AND vigente_desde = '2027-01-20' AND vence_en = '2028-01-19' FROM apd.acreditacion WHERE id = n);
+       -- Cada día, una sola vigente; y mientras hay poda vigente, la misma cuenta antes y después de la fecha en que empezaría la cancelada
+       FOR dia IN SELECT d::date FROM generate_series('2026-12-09'::date, '2028-01-19'::date, '1 day') d LOOP
+         ASSERT (SELECT count(*) FROM apd.acreditacion WHERE solicitante_id = (SELECT id FROM quien) AND apd.acreditacion_vigente(id, dia)) = 1, dia::text;
+         ASSERT apd.poda_continua_desde((SELECT id FROM quien), dia) = '2026-12-09', dia::text;
+       END LOOP;
+     END $$;
+     -- Y si después se cancela la vigente, también la nueva que no ha empezado
+     UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]'
+      WHERE solicitante_id = (SELECT id FROM quien) AND vence_en = '2027-01-19';
+     DO $$ BEGIN ASSERT apd.estado_acreditacion((SELECT id FROM apd.acreditacion WHERE solicitud_id = '00000000-0000-4000-8000-00000000a145')) = 'cancelada'; END $$;`, 'admin'],
+  ['La que empieza un 29 de febrero vence el 28 de febrero siguiente; la del día 28 y la del 1 de marzo, el día anterior al aniversario (R41)', 'ok', '2028-03-01 12:00', `
+     SELECT set_config('apd.usuario_tipo', 'migracion', true);
+     INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
+       SELECT 'BISIESTO-' || d, ${SIN_ACRED}, 'poda', d::date, 'kobo' FROM unnest(ARRAY['2028-02-28', '2028-02-29', '2028-03-01']) d;
+     DO $$ BEGIN
+       ASSERT (SELECT vence_en FROM apd.acreditacion WHERE numero = 'BISIESTO-2028-02-28') = '2029-02-27';
+       ASSERT (SELECT vence_en FROM apd.acreditacion WHERE numero = 'BISIESTO-2028-02-29') = '2029-02-28';
+       ASSERT (SELECT vence_en FROM apd.acreditacion WHERE numero = 'BISIESTO-2028-03-01') = '2029-02-28'; END $$;`],
   ['La credencial de la renovada que todavía no empieza no se repone', { codigo: 'reposicion_no_vigente' }, '2026-12-09 12:00', `
      ${COMO('solicitante', 'persona@ejemplo.local')} ${REPOSICION(RENOVADA)}`],
 

@@ -43,9 +43,10 @@ Transiciones admitidas (cualquier otra se rechaza con `transicion_invalida`):
 - Dictaminador: acreditación de poda vigente ese día.
 - Dictaminador por primera vez: la de poda durante al menos `anios_poda_dictaminador` (2) años consecutivos
   (`poda_menos_de_dos_anios`; sesión de trabajo del 23/10/2026). `apd.poda_continua_desde(persona, día)` parte de la poda
-  vigente y va hacia atrás: la anterior cuenta si la siguiente empezó (`vigente_desde`) a más tardar `meses_despues_renovacion` (12)
-  meses después de su vencimiento (la ventana de renovación tardía); si no, ahí hay un corte y la cuenta empieza en la
-  siguiente. La renovación de dictaminador sigue pidiendo sólo la poda vigente (P197: definición por confirmar).
+  vigente y va hacia atrás: la anterior cuenta si la siguiente empezó (`vigente_desde`) a más tardar `dias_tolerancia_continuidad` (30)
+  días naturales después de su vencimiento; si no, ahí hay un corte y la cuenta empieza en la siguiente. Una cancelada
+  también corta; si se canceló sólo la renovada que no había empezado, la anterior sigue y se cuenta desde ese día. Con la
+  poda vigente nunca devuelve NULL. La renovación de dictaminador sigue pidiendo sólo la poda vigente (P197: definición por confirmar).
 - Renovación: la acreditación más reciente de ese tipo, desde 90 días naturales antes de su vencimiento y
   hasta un año después (2026-12-26). La renovada que todavía no empieza no se renueva (`renovacion_anticipada`).
 - Nueva: no se admite si la persona ya tiene una de ese tipo vigente o todavía renovable.
@@ -63,8 +64,9 @@ No se guarda: se calcula con la fecha del día (`apd.estado_acreditacion`, `apd.
 | `vencida_no_renovable` | Después | **No**; tramita como nueva |
 | `cancelada` | Desde el día de su cancelación (P120, sesión de trabajo del 23/10/2026) | **No**; no se renueva |
 
-- `vigente_desde` lo pone la base al emitir: el día de la emisión o, si se renueva una que todavía no vence, el día
-  siguiente a ese vencimiento (2026-12-26). `vence_en` es el día anterior al aniversario de `vigente_desde`.
+- `vigente_desde` lo pone la base al emitir: el día de la emisión o, si otra del mismo tipo sin cancelar todavía no
+  vence, el día siguiente a ese vencimiento (2026-12-26). `vence_en` es el día anterior al aniversario de `vigente_desde`; si
+  empieza un 29 de febrero, el 28 de febrero siguiente (2026-10-19).
 - Cancelar la anterior cancela también la renovada `por_iniciar`; cancelar sólo ésta deja la anterior hasta su fecha.
 - Dictaminador: sigue vigente hasta su propia fecha aunque la de poda venza antes.
 - La verificación pública (`apd.verificacion_publica`) sólo muestra número, nombre, tipo, fechas y «Vigente»,

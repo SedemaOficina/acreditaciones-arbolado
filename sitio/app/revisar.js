@@ -140,7 +140,7 @@
       `${v.ordinal.toLowerCase()} revisión`
     ]));
     $('[data-estado]').replaceChildren(APD.estado('En revisión documental', 'marcha'));
-    const podaVigente = datos.acreditacion.filter((a) => a.solicitante_id === p.id && a.tipo_acreditacion === 'poda' && APD.iniciaEn(a) <= APD.hoy(datos))
+    const podaVigente = datos.acreditacion.filter((a) => a.solicitante_id === p.id && a.tipo_acreditacion === 'poda' && !a.cancelada_en && APD.iniciaEn(a) <= APD.hoy(datos))
       .sort((a, b) => APD.iniciaEn(b).localeCompare(APD.iniciaEn(a)))[0];
     const anterior = s.acreditacion_anterior_id ? datos.acreditacion.find((a) => a.id === s.acreditacion_anterior_id) : null;
     // Fotografía de la persona: en la prueba, la que cargó en este navegador; si no hay, sus iniciales

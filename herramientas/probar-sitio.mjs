@@ -7687,6 +7687,29 @@ async function renovadaATiempo(navegador) {
     await foto('3-ficha-del-personal');
     await page.locator('button', { hasText: 'Cancelar acreditación' }).click();
     comprueba((await page.textContent('#dlg-cancelar')).includes(`${previa.numero}, sigue vigente hasta el 19/01/2027`), t(`${donde}: cancelar sólo la renovada avisa que la anterior sigue vigente`));
+    // Cancelada sólo la renovada (revisión independiente del 26/12/2026): el correo y «Mis trámites» dicen que la anterior vale
+    const guardado = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+    await page.fill('#motivo-cancelar', 'Motivo ficticio de la prueba de cancelación');
+    await page.fill('#fundamento-cancelar', '[Art. __, fracc. __]');
+    await page.locator('#dlg-cancelar button', { hasText: 'Sí, cancelar la acreditación' }).click();
+    await page.waitForFunction(() => /Cancelada/.test(document.querySelector('[data-situacion]').textContent));
+    const hecho = (await page.locator('[data-hecho]').evaluate((n) => n.textContent)).replace(/\s+/g, ' ');
+    comprueba(/Tu acreditación anterior sigue vigente hasta el martes 19 de enero de 2027: puedes seguir trabajando con ella/.test(hecho) && !/no puedes/.test(hecho), t(`${donde}: el correo de la renovada cancelada dice que la anterior sigue vigente`));
+    f = await mias();
+    comprueba(f.length === 2 && f[0].includes(previa.numero) && /Sigue vigente: puedes trabajar con ella hasta el 19\/01\/2027/.test(f[0]) && f[1].includes(nueva.numero) && /canceló esta acreditación/.test(f[1]) && f[1].includes(`La ${previa.numero} sigue vigente`),
+      t(`${donde}: cancelada sólo la renovada, «Mis trámites» enseña primero la vigente`));
+    await sinDesborde(page, t(`mis trámites con la renovada cancelada en ${donde}`));
+    await foto('5-solo-renovada-cancelada');
+    comprueba(/^Vigente hasta el 19\/01\/2027/.test(await verifica(previa.numero)) && /^Cancelada/.test(await verifica(nueva.numero)), t(`${donde}: «Verificar»: la anterior vigente y la renovada cancelada`));
+    // Las mismas cuentas que la base: los dos años desde la cancelación, la que se emite después y el 29 de febrero
+    const cuentas = await page.evaluate(async ({ id, hoy }) => {
+      const d = await APD.cargar(); const persona = d.solicitante.find((x) => x.id === id);
+      return { antes: APD.podaContinuaDesde(d, persona, hoy), fin: APD.podaContinuaDesde(d, persona, '2027-01-19'), despues: APD.podaContinuaDesde(d, persona, '2027-01-20'),
+        nueva: APD.vigenciaNueva(d, id, 'poda', '2027-01-15'), bisiesto: ['2028-02-28', '2028-02-29', '2028-03-01'].map((x) => APD.vigenciaNueva({ acreditacion: [] }, id, 'poda', x).vence), hoy: APD.hoy(d) };
+    }, { id: nueva.solicitante_id, hoy: undefined });
+    comprueba(cuentas.antes === cuentas.hoy && cuentas.fin === cuentas.hoy && cuentas.despues === null, t(`${donde}: la poda se cuenta desde la cancelación, igual que en la base (${JSON.stringify(cuentas)})`));
+    comprueba(cuentas.nueva.desde === '2027-01-20' && cuentas.nueva.vence === '2028-01-19' && cuentas.bisiesto.join() === '2029-02-27,2029-02-28,2029-02-28', t(`${donde}: vigencia de una nueva y de la que empieza el 29 de febrero, igual que en la base`));
+    await page.evaluate((x) => { localStorage.clear(); for (const [k, y] of Object.entries(JSON.parse(x))) localStorage.setItem(k, y); }, guardado);
     // Cancelar la vigente: el diálogo avisa y se cancelan las dos
     await page.goto(BASE + `acreditacion.html?numero=${previa.numero}&perfil=directivo`);
     await page.waitForSelector('[data-situacion] .estado');
@@ -8591,7 +8614,7 @@ async function textosCorreos(navegador, ancho, alto) {
     const vistos = await page.evaluate(() => {
       const cita = 'miércoles 16 de diciembre de 2026 a las 10:30', sede = 'Vivero Nezahualcóyotl';
       const d = { folio: 'APD-S-2026-00001', dato: 'para quién trabajas', sede, dias: 10, limite: 'viernes 15 de enero de 2027', ultima: true, cita, publico: true, fecha: '16/12/2026', informes: 'de lunes a viernes, de 9:00 a 15:00',
-        anterior: '14/12/2026', fechas: 'del lunes 11 de enero de 2027 al viernes 15 de enero de 2027', hora: '09:00', lugar: 'Aula de capacitación del Vivero Nezahualcóyotl', examen: cita, enMarcha: true, tipo: 'poda y derribo', vence: '16 de diciembre de 2027' };
+        anterior: '14/12/2026', fechas: 'del lunes 11 de enero de 2027 al viernes 15 de enero de 2027', hora: '09:00', lugar: 'Aula de capacitación del Vivero Nezahualcóyotl', examen: cita, enMarcha: true, tipo: 'poda y derribo', vence: '16 de diciembre de 2027', desde: 'miércoles 20 de enero de 2027', hasta: 'martes 19 de enero de 2027' };
       const caja = document.createElement('div');
       document.querySelector('main').replaceChildren(caja);
       return Object.keys(APD_CORREO.TEXTOS).map((k) => {

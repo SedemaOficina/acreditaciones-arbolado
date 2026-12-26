@@ -637,14 +637,24 @@
   const iniciaEn = (a) => a.vigente_desde || a.emitida_en;
   /* Las filas de fechas de una acreditación: «Vigente desde el» sólo si no es el día de su emisión */
   const fechasDeVigencia = (a, fecha = fechaCorta) => [['Emitida el', fecha(a.emitida_en)], ['Vigente desde el', iniciaEn(a) > a.emitida_en ? fecha(iniciaEn(a)) : '']];
-  /* La renovación ya emitida de una acreditación, y la acreditación que una renovación renueva; null si no hay */
+  /* La vigencia de una que se emite ese día (apd.acreditacion_alta): empieza al vencer la última del mismo tipo que no esté
+     cancelada, o ese día si ya venció; vence el día anterior al aniversario y, si empieza un 29 de febrero, el 28 */
+  function vigenciaNueva(datos, solicitanteId, tipo, dia) {
+    const ultima = datos.acreditacion.filter((a) => a.solicitante_id === solicitanteId && a.tipo_acreditacion === tipo && !a.cancelada_en).map((a) => a.vence_en).sort().pop();
+    const desde = ultima && ultima >= dia ? sumaDias(ultima, 1) : dia;
+    return { desde, vence: desde.endsWith('-02-29') ? sumaMeses(desde, 12) : sumaDias(sumaMeses(desde, 12), -1) };
+  }
+  /* La que sigue a una acreditación y la que va antes: su renovación o, si se canceló y se emitió una nueva, la que empieza
+     al día siguiente de su vencimiento; null si no hay */
+  const pegadas = (a, b) => a.solicitante_id === b.solicitante_id && a.tipo_acreditacion === b.tipo_acreditacion && iniciaEn(b) === sumaDias(a.vence_en, 1);
   function renovadaCon(datos, a) {
     const sols = datos.solicitud.filter((s) => s.modalidad === 'renovacion' && s.acreditacion_anterior_id === a.id).map((s) => s.id);
-    return datos.acreditacion.find((x) => sols.includes(x.solicitud_id) && !x.cancelada_en) || null;
+    return datos.acreditacion.find((x) => !x.cancelada_en && (sols.includes(x.solicitud_id) || pegadas(a, x))) || null;
   }
   function renuevaA(datos, a) {
     const s = a.solicitud_id ? datos.solicitud.find((x) => x.id === a.solicitud_id && x.modalidad === 'renovacion') : null;
-    return s ? datos.acreditacion.find((x) => x.id === s.acreditacion_anterior_id) || null : null;
+    if (s) return datos.acreditacion.find((x) => x.id === s.acreditacion_anterior_id) || null;
+    return iniciaEn(a) > a.emitida_en ? datos.acreditacion.find((x) => !x.cancelada_en && pegadas(x, a)) || null : null;
   }
   function parametro(datos, clave) { const p = datos.parametro.find((x) => x.clave === clave); return p ? Number(p.valor) : null; }
   /* Un parámetro de texto (una hora «09:30», el horario de informes), tal cual */
@@ -666,14 +676,15 @@
   function podaContinuaDesde(datos, persona, fecha) {
     const f = fecha || hoy(datos);
     const tolerancia = parametro(datos, 'dias_tolerancia_continuidad') ?? 30;
-    const podas = (datos.acreditacion || []).filter((a) => a.solicitante_id === persona.id && a.tipo_acreditacion === 'poda' && iniciaEn(a) <= f)
-      .sort((a, b) => iniciaEn(b).localeCompare(iniciaEn(a)));
+    const todas = (datos.acreditacion || []).filter((a) => a.solicitante_id === persona.id && a.tipo_acreditacion === 'poda');
+    // Una cancelada corta la cuenta (P120). Si se canceló sólo la renovada que no había empezado, la anterior sigue vigente y
+    // se cuenta desde el día de la cancelación (26/12/2026)
+    const corte = todas.filter((a) => canceladaAl(a, f)).map((a) => diaDe(a.cancelada_en)).sort().pop() || '';
     let desde = null;
-    for (const a of podas) {
-      // Una cancelada corta la cuenta (P120): si es la de ese día, no hay poda vigente
-      if (canceladaAl(a, f)) { if (!desde) return null; break; }
-      if (!desde) { if (f > a.vence_en) return null; desde = iniciaEn(a); continue; }
-      if (desde <= sumaDias(a.vence_en, tolerancia)) { if (iniciaEn(a) < desde) desde = iniciaEn(a); } else break;
+    for (const a of todas.filter((x) => iniciaEn(x) <= f && !canceladaAl(x, f)).sort((x, y) => iniciaEn(y).localeCompare(iniciaEn(x)))) {
+      if (!desde) { if (f > a.vence_en) return null; } else if (desde > sumaDias(a.vence_en, tolerancia) || corte > a.vence_en) break;
+      if (corte >= iniciaEn(a)) return corte;
+      desde = iniciaEn(a);
     }
     return desde;
   }
@@ -1317,7 +1328,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, fechasDeVigencia, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
+    solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,

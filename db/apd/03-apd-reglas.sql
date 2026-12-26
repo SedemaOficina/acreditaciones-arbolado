@@ -1059,32 +1059,33 @@ $$;
 -- para pedir la de dictaminador hacen falta 2 años consecutivos). Se parte de la acreditación de poda vigente ese día y
 -- se va hacia atrás: la anterior cuenta si la siguiente empezó a más tardar dias_tolerancia_continuidad días naturales
 -- después de su vencimiento (lineamientos, art. 18, fracc. III: más de [treinta] días es interrupción y la cuenta empieza de
--- nuevo; decisión de Liber del 13/12/2026, antes la ventana de renovación tardía de 12 meses). Una cancelada (P120) corta la cuenta: si es la de ese día, no hay poda vigente; si es una
--- anterior, la cadena empieza después de ella. Devuelve el primer día de vigencia de la primera de esa cadena, o NULL si ese día no tiene
--- la poda vigente.
+-- nuevo; decisión de Liber del 13/12/2026, antes la ventana de renovación tardía de 12 meses). Una cancelada (P120) corta la cuenta: si era
+-- la de ese día, no hay poda vigente; si es una anterior, la cadena empieza después de ella; si se canceló sólo la renovada que
+-- no había empezado, la anterior sigue vigente y se cuenta desde el día de la cancelación (26/12/2026). Devuelve el primer día de
+-- esa cuenta, o NULL sólo si ese día no tiene la poda vigente.
 CREATE FUNCTION apd.poda_continua_desde(p_solicitante uuid, p_fecha date DEFAULT NULL) RETURNS date
   LANGUAGE plpgsql STABLE AS $$
 DECLARE
   f date := coalesce(p_fecha, apd.hoy());
   tolerancia integer := apd.parametro_texto('dias_tolerancia_continuidad')::integer;   -- art. 18, decisión del 13/12/2026
+  corte date;                                           -- la última cancelación de una de poda, hasta ese día
   desde date;
   a record;
 BEGIN
-  FOR a IN SELECT vigente_desde, vence_en, cancelada_en FROM apd.acreditacion
+  SELECT max((cancelada_en AT TIME ZONE 'America/Mexico_City')::date) INTO corte FROM apd.acreditacion
+   WHERE solicitante_id = p_solicitante AND tipo_acreditacion = 'poda' AND apd.cancelada_al(cancelada_en, f);
+  FOR a IN SELECT vigente_desde, vence_en FROM apd.acreditacion
             WHERE solicitante_id = p_solicitante AND tipo_acreditacion = 'poda' AND vigente_desde <= f
+              AND NOT apd.cancelada_al(cancelada_en, f)
             ORDER BY vigente_desde DESC LOOP
-    IF apd.cancelada_al(a.cancelada_en, f) THEN
-      IF desde IS NULL THEN RETURN NULL; END IF;        -- la de ese día está cancelada: no hay poda vigente
-      EXIT;                                             -- una cancelada corta la cuenta
-    END IF;
     IF desde IS NULL THEN
       IF f > a.vence_en THEN RETURN NULL; END IF;       -- la más reciente ya no está vigente
-      desde := a.vigente_desde;
-    ELSIF desde <= a.vence_en + tolerancia THEN
-      desde := least(desde, a.vigente_desde);           -- sin corte: la siguiente empezó a tiempo
-    ELSE
-      EXIT;                                             -- corte: más de dias_tolerancia_continuidad días naturales
+    ELSIF desde > a.vence_en + tolerancia OR corte > a.vence_en THEN
+      EXIT;                                             -- corte: más días de los tolerados, o una cancelación entre las dos
     END IF;
+    -- Una cancelación mientras ésta valía (la de su renovación, que no había empezado): se cuenta de nuevo desde ese día
+    IF corte >= a.vigente_desde THEN RETURN corte; END IF;
+    desde := a.vigente_desde;
   END LOOP;
   RETURN desde;
 END $$;
@@ -1166,12 +1167,13 @@ BEGIN
     -- los trámites abiertos que la renuevan (apd.acreditacion_cancelada); éste es el de una solicitud ya aprobada
     -- Con candado sobre la anterior (auditoría 2026-12-12, E2-03): una cancelación al mismo tiempo espera a la emisión, o
     -- la emisión a ella y ve que se canceló (escenario 14 de probar-concurrencia.sh)
-    IF s.modalidad = 'renovacion' THEN
-      SELECT x.vence_en INTO vence_anterior FROM apd.acreditacion x WHERE x.id = s.acreditacion_anterior_id FOR SHARE;
-      -- Renovada a tiempo: empieza al día siguiente del vencimiento de la anterior. Emitida ya vencida la anterior: desde
-      -- la emisión, sin efecto retroactivo, aunque la solicitud se haya enviado antes (decisión de Liber del 26/12/2026)
-      NEW.vigente_desde := greatest(NEW.emitida_en, vence_anterior + 1);
-    END IF;
+    PERFORM 1 FROM apd.acreditacion x WHERE x.solicitante_id = s.solicitante_id AND x.tipo_acreditacion = s.tipo_acreditacion FOR SHARE;
+    -- Renovada a tiempo: empieza al día siguiente del vencimiento de la anterior. Emitida ya vencida la anterior: desde la
+    -- emisión, sin efecto retroactivo, aunque la solicitud se haya enviado antes (decisión de Liber del 26/12/2026). Igual
+    -- una nueva mientras otra del mismo tipo sigue vigente (se canceló sólo su renovación): nunca valen dos a la vez
+    SELECT max(x.vence_en) INTO vence_anterior FROM apd.acreditacion x
+     WHERE x.solicitante_id = s.solicitante_id AND x.tipo_acreditacion = s.tipo_acreditacion AND x.cancelada_en IS NULL;
+    NEW.vigente_desde := greatest(NEW.emitida_en, vence_anterior + 1);
     IF s.modalidad = 'renovacion' AND EXISTS (SELECT 1 FROM apd.acreditacion x WHERE x.id = s.acreditacion_anterior_id AND x.cancelada_en IS NOT NULL) THEN
       PERFORM apd.error('renovacion_de_cancelada', 'La acreditación que se renovaba fue cancelada: no se emite la renovación');
     END IF;
@@ -1184,7 +1186,9 @@ BEGIN
   ELSIF coalesce(trim(NEW.numero), '') = '' THEN
     PERFORM apd.error('migrada_sin_numero', 'Una acreditación migrada conserva el número que ya tenía');
   END IF;
-  NEW.vence_en := (NEW.vigente_desde + interval '1 year' - interval '1 day')::date;
+  -- El día anterior al aniversario. La que empieza un 29 de febrero vence el 28 de febrero siguiente (decisión del 19/10/2026)
+  NEW.vence_en := (NEW.vigente_desde + interval '1 year')::date
+    - CASE WHEN to_char(NEW.vigente_desde, 'MM-DD') = '02-29' THEN 0 ELSE 1 END;
   RETURN NEW;
 END $$;
 CREATE TRIGGER acreditacion_alta BEFORE INSERT ON apd.acreditacion
@@ -1319,9 +1323,8 @@ BEGIN
      WHERE acreditacion_anterior_id = NEW.id AND modalidad = 'renovacion'
        AND estado NOT IN ('aprobada', 'acreditada', 'no_acreditada', 'sin_derecho_examen', 'cancelada', 'concluida_sin_atender', 'rechazada');
     UPDATE apd.acreditacion r SET cancelacion_motivo = NEW.cancelacion_motivo, cancelacion_fundamento = NEW.cancelacion_fundamento
-      FROM apd.solicitud s
-     WHERE s.id = r.solicitud_id AND s.acreditacion_anterior_id = NEW.id AND s.modalidad = 'renovacion'
-       AND r.cancelada_en IS NULL AND r.vigente_desde > apd.hoy();
+     WHERE r.solicitante_id = NEW.solicitante_id AND r.tipo_acreditacion = NEW.tipo_acreditacion AND r.id <> NEW.id
+       AND r.cancelada_en IS NULL AND r.emitida_en <= apd.hoy() AND r.vigente_desde > apd.hoy();
   END IF;
   RETURN NULL;
 END $$;

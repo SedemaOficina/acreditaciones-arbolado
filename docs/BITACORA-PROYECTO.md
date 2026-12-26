@@ -3996,5 +3996,8 @@ Decisión de Liber del 26/12/2026; sustituye las del 14/10 (ventana de 30 días 
 - Pantallas: «Mis trámites» enseña las dos y dice con cuál se trabaja; «Verificar», «Acreditaciones», «Entregar», la credencial y el
   comprobante dicen desde qué día vale; correos A0, A1 y A2.
 - Datos de prueba: grupo APD-G-2026-007 con cinco renovadas, y un caso nuevo en el menú de pruebas.
-- Visto y sin tocar: R41 dice que una emitida el 29 de febrero vence el 28 de febrero; la base y las pantallas calculan el 27.
+- Corregido tras la revisión independiente: si se cancela sólo la renovada, la poda sigue vigente y los dos años se cuentan desde
+  la cancelación (`poda_continua_desde` podía quedar en NULL y dejar pasar una solicitud de dictaminador); «Mis trámites» enseña
+  primero la vigente; el correo A8 dice que la anterior vale; una nueva emitida mientras otra vale empieza al día siguiente.
+- La que empieza un 29 de febrero vence el 28 de febrero (decisión del 19/10/2026): la base y las pantallas calculaban el 27.
 - Cambian los lineamientos (ventana y vigencia) y la lista de correos.

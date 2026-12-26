@@ -769,7 +769,7 @@
       "formulario": ["acreditacion-cancelar"],
       "accion": ["cancelar"],
       "lee": ["acreditacion.completa"],
-      "avisos": ["A8"],
+      "avisos": ["A8", "A8.renovada"],
       "errores": ["cancelacion_sin_permiso", "cancelacion_sin_motivo", "cancelacion_sin_fundamento", "cancelacion_no_vigente", "acreditacion_ya_cancelada"],
       "escribe": {"acreditacion": {"cambio": ["cancelacion_motivo", "cancelacion_fundamento"]}},
       "bloque": 5
