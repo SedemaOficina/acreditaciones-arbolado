@@ -1393,7 +1393,7 @@ Cada bloque se da por bueno cuando:
 
 ## 10. Decisiones de Liber que toca este contrato
 
-| Tema | Recomendación, ya escrita aquí |
-|---|---|
-| Quién cambia el correo de una cuenta (P55) | El personal, como dato corregido, al comprobar la identidad. La persona cambia solo su teléfono |
-| Contraseña después del código (P252) | Sí: así se confirma que el correo es suyo. Cambia «Crea tu cuenta» y requiere maqueta |
+| Tema | Cómo está | Qué dice el contrato |
+|---|---|---|
+| Quién cambia el correo de una cuenta (P55) | Lo dejó para después (24/12/2026) | La persona cambia solo su teléfono. Se recomienda que el correo lo corrija el personal, con la persona presente |
+| Contraseña después del código (P252) | Sigue lo que usa el SIA (24/12/2026); falta la confirmación del SIA y la maqueta de «Crea tu cuenta» | Se diseñó así |
