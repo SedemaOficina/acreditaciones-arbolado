@@ -1,0 +1,85 @@
+/* =========================================================
+   pruebas.css · Lo que sólo se ve en la versión de prueba
+
+   El menú trae sus propios estilos (app/menu-de-pruebas.js, estándar «menu-de-pruebas»). Aquí van la franja, los avisos de
+   la prueba, el recorrido con una sola persona (app/recorrido.js) y los ajustes para que lo fijo del estándar de formularios
+   baje lo que mide la barra. Se quita al pasar al SIA, junto con los demás archivos de prueba.
+   ========================================================= */
+
+/* La franja, en un renglón en las pantallas del personal desde 1024 px */
+@media (min-width: 1024px) { body:has([data-sesion-personal]) .entorno-pruebas { padding-block: var(--e-1); } }
+/* Avisos de la prueba bajo la franja: lo guardado caducó o hay registros que no se pudieron leer (bloque 3, 2026-10-19) */
+.aviso-prueba { max-width: var(--ancho-pagina); margin: var(--e-3) auto 0; padding-inline: var(--e-pagina); }
+
+/* Lo fijo arriba del estándar de formularios que el menú no baja solo. El menú pone en .barra-fija
+   top: var(--alto-menu-pruebas); en Revisar y en la cita, la barra de pasos va además debajo de la franja de contexto: por eso
+   ahí la variable vale más. */
+.aviso-llega { top: calc(var(--sb-arriba) + var(--e-2)); }
+@media (min-width: 1280px) and (min-height: 700px) {
+  .area-trabajo > .barra-fija { --alto-menu-pruebas: calc(var(--sb-arriba) + var(--alto-franja) + var(--e-3)); }
+}
+/* «Ir al contenido» sale debajo de la barra: arriba quedaba tapado por ella */
+.salto:focus { top: var(--alto-menu-pruebas, 0); }
+/* El aviso que llega solo reescribe el scroll-padding de la página sin contar la barra, y al cerrarse lo borra (P261): mientras
+   tanto y después, el lugar de la barra lo guarda lo que recibe el foco */
+html:is(:has(.aviso-llega), :not([style*="scroll-padding-top"])) :where(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-top: var(--alto-menu-pruebas, 0); }
+/* Durante el recorrido con una sola persona, su barra ya dice quién eres y qué hacer: el renglón de contexto del menú sale
+   sólo si hay algo encendido (una falla simulada, sin obligatorias) */
+html:not([data-pruebas-encendido]) body:has(> .recorrido) > [data-menu-de-pruebas-nota] { display: none; }
+
+/* Recorrido del trámite (sólo en la versión de prueba; app/recorrido.js, pedido de Liber del 12/12/2026): la barra bajo la
+   franja; el aviso de cambio de papel es un diálogo */
+.recorrido { border-block-end: var(--b-2) solid var(--pend); background: var(--pend-bg); color: var(--texto); }
+.recorrido-int { display: grid; gap: var(--e-1) var(--e-2); max-width: var(--ancho-pagina); margin: 0 auto; padding: var(--e-3) var(--e-pagina); }
+.recorrido p { margin: 0; }
+.recorrido-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.recorrido-paso { font-size: var(--t-sm); font-weight: var(--peso-fuerte); color: var(--pend-txt); }
+.recorrido-papel { font: var(--peso-semi) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); }
+.recorrido-papel span { font-family: var(--fuente-cuerpo); font-weight: var(--peso-normal); font-size: var(--t-md); color: var(--gris); }
+.recorrido-que { font-size: var(--t-md); }
+.recorrido-hecho { display: flex; gap: var(--e-2); align-items: flex-start; padding: var(--e-2) var(--e-3); border-inline-start: var(--b-4) solid var(--ok); background: var(--ok-bg); color: var(--ok-txt); font-size: var(--t-md); }
+.recorrido-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-4); }
+.recorrido-acciones .btn { width: auto; margin: 0; }
+.recorrido-progreso { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.recorrido-progreso li { flex: 1; height: 6px; border-radius: var(--r-pill); background: var(--blanco); border: var(--b-1) solid var(--borde); }
+.recorrido-progreso li[data-e="hecho"] { background: var(--ok); border-color: var(--ok); }
+.recorrido-progreso li[data-e="ahora"] { background: var(--guinda); border-color: var(--guinda); }
+.recorrido details summary { font-size: var(--t-sm); display: inline-flex; align-items: center; min-height: var(--objetivo-min); color: var(--azul); font-weight: var(--peso-medio); cursor: pointer; }
+.recorrido-lista { display: grid; gap: var(--e-1); margin: var(--e-2) 0 0; padding: var(--e-3); list-style: none; border-radius: var(--r-caja); background: var(--blanco); }
+.recorrido-lista li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-2); align-items: start; padding-block: var(--e-1); font-size: var(--t-md); }
+.recorrido-lista li[aria-current="step"] { font-weight: var(--peso-fuerte); }
+.recorrido-lista small { display: block; color: var(--gris); font-size: var(--t-sm); font-weight: var(--peso-normal); }
+.recorrido-num { display: inline-grid; place-items: center; width: var(--bolita); height: var(--bolita); border-radius: var(--r-pill); border: var(--b-2) solid var(--borde); background: var(--blanco); color: var(--gris); font-size: var(--t-sm); font-weight: var(--peso-fuerte); }
+.recorrido-num-hecho { border-color: var(--ok); background: var(--ok); color: var(--blanco); }
+.recorrido-num-ahora { border-color: var(--guinda); background: var(--guinda); color: var(--blanco); }
+.recorrido-simulado { font-size: var(--t-sm); color: var(--pend-txt); }
+/* Cambio de papel: diálogo entre un paso y otro */
+.recorrido-cambio { width: min(100% - var(--e-6), var(--ancho-dialogo)); padding: var(--e-seccion); border: var(--b-2) dashed var(--pend); border-radius: var(--r-caja); }
+.recorrido-cambio::backdrop { background: var(--velo); }
+.recorrido-cambio > * + * { margin-block-start: var(--e-3); }
+.recorrido-cambio .recorrido-de-a { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--e-2); padding: var(--e-3); border-radius: var(--r-caja); background: var(--fondo); font-size: var(--t-sm); }
+.recorrido-cambio .recorrido-de-a strong { display: block; font-size: var(--t-md); }
+.recorrido-cambio .recorrido-flecha { color: var(--gris); font-size: var(--t-lg); }
+.recorrido-fila .btn-enlace { min-height: var(--objetivo-min); font-size: var(--t-sm); }
+/* Aviso fijo abajo cuando el paso se cumplió y «Siguiente paso» quedó fuera de la vista (auditoría 2026-12-12, C2-01;
+   propuesta para Liber). */
+.recorrido-fijo { position: fixed; left: max(var(--e-3), env(safe-area-inset-left)); right: max(var(--e-3), env(safe-area-inset-right)); bottom: max(var(--e-3), env(safe-area-inset-bottom)); z-index: var(--z-barra); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-3); max-width: var(--ancho-dialogo); margin-inline: auto; padding: var(--e-2) var(--e-3); border: var(--b-2) dashed var(--pend); border-radius: var(--r-caja); background: var(--pend-bg); color: var(--texto); box-shadow: var(--sombra-lista); }
+.recorrido-fijo[hidden] { display: none; }
+.recorrido-fijo p { margin: 0; font-size: var(--t-md); font-weight: var(--peso-fuerte); color: var(--ok-txt); }
+.recorrido-fijo .btn { width: auto; margin: 0; }
+.recorrido-papel { font-size: var(--t-base); }
+@media (max-width: 559px) { .recorrido-acciones .btn-primario { width: 100%; } .recorrido-hecho { padding-block: var(--e-1); } }
+.recorrido-estado { margin: 0; font-size: var(--t-sm); font-weight: var(--peso-medio); }
+.recorrido-estado:empty { display: none; }
+@media (min-width: 1024px) {
+  /* La barra del recorrido, fuera de la columna */
+  body:has(.marco-personal[data-menu="abierto"]) .recorrido-fijo { left: calc(var(--ancho-menu) + var(--e-3)); }
+  body:has(.marco-personal:is([data-menu="plegado"], [data-menu="encima"])) .recorrido-fijo { left: calc(var(--ancho-menu-plegado) + var(--e-3)); }
+}
+/* Antes de empezar: con qué curso */
+.recorrido-cursos { display: grid; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.recorrido-curso { display: grid; gap: var(--e-1); width: 100%; min-height: var(--alto-control); padding: var(--e-3); border: var(--b-1) solid var(--borde); border-radius: var(--r-ctrl); background: var(--blanco); color: var(--texto); font: inherit; text-align: start; cursor: pointer; }
+.recorrido-curso:hover { border-color: var(--azul); background: var(--azul-cl); }
+.recorrido-curso:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
+.recorrido-curso span { font-size: var(--t-sm); color: var(--gris); }
+.recorrido-curso:disabled { cursor: default; opacity: var(--op-inactivo); }

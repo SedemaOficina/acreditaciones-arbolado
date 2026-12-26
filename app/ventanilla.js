@@ -752,6 +752,8 @@
     // Sólo al volver con «Atrás» o al recargar; si se llega de nuevo (desde el menú), la consulta empieza sin búsqueda
     const nav = (performance.getEntriesByType('navigation')[0] || {}).type;
     try { const b = sessionStorage.getItem(CLAVE_BUSQUEDA); if (b && ['back_forward', 'reload'].includes(nav)) { entrada.value = b; APD.avisa(entrada); } } catch (e) { /* sin almacenamiento */ }
+    // Lo escrito mientras cargaban los datos ya se busca, y también se conserva
+    if (entrada.value) guardaBusqueda();
     buscar(datos);
     const porId = u.get('persona') && datos.solicitante.find((p) => p.id === u.get('persona'));
     if (porId) ficha(datos, porId, false);
