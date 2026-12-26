@@ -127,7 +127,8 @@ window.FORMKIT_OPCIONES = {
   // del «No se pudo enviar» general (bloque 2)
   alFallar(e, form) { APD.muestraRechazo(e, form); },
   enviar(payload, { signal }) {
-    const modo = new URLSearchParams(location.search).get('simular');
+    // Cómo responde el envío simulado: ?simular= o lo elegido en el menú de pruebas
+    const modo = new URLSearchParams(location.search).get('simular') || (window.MenuPruebas && MenuPruebas.estado().respuesta);
     return new Promise((ok, mal) => {
       const t = setTimeout(() => {
         if (modo === 'limite') return mal({ limite: true });

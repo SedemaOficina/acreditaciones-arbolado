@@ -109,6 +109,9 @@ jobs:
       - name: probar-revelado (revelado progresivo; auditoría 2026-12-12, D1-05)
         if: ${{ !cancelled() }}
         run: bash herramientas/en-github.sh probar-revelado npm run probar-revelado
+      - name: probar-menu (todas las paradas del menú de pruebas, en teléfono y computadora; 26/12/2026)
+        if: ${{ !cancelled() }}
+        run: bash herramientas/en-github.sh probar-menu npm run probar-menu
       - name: revisar-acomodos (avisos partidos, pasos corridos, columnas angostas; reporte de Liber del 14/12/2026)
         if: ${{ !cancelled() }}
         run: bash herramientas/en-github.sh revisar-acomodos npm run acomodos

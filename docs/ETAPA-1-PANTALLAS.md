@@ -96,9 +96,16 @@ Solo existe mientras `VERSION` sea 0.N y se quita al pasar al SIA, junto con el 
 
 - **Datos guardados en el navegador** (`app/archivos-prueba.js`): cuentas, archivos y lo que hace cada perfil. `APD.cargar()` lo
   suma a los ficticios en todas las pantallas y aplica las reglas de la base.
-- **Menú de pruebas** (`app/pruebas.js`): quién eres, qué se puede hacer en esa pantalla, ir a una etapa o situación del trámite
-  (`app/casos-prueba.js`), entrar como personal y más opciones (fallas del envío, abrir cualquier pantalla, borrar lo guardado).
-- **Recorrido del trámite** (`app/recorrido.js`): una persona ficticia recorre todo el trámite en 15 pasos, y en cada uno se
+- **Menú de pruebas**: el del estándar `menu-de-pruebas` 1.3. La barra de arriba («Anterior», «Ir a», «Siguiente») pasa por todas las
+  pantallas, todos los casos o «Un trámite de principio a fin», y entra con la persona de cada parada; debajo dice con quién se
+  está, qué probar y, en los casos, qué debe pasar. «Menú de pruebas» abre lo demás: acciones de la pantalla («Llenar con datos
+  ficticios», «Cargar una factura ficticia»…), entrar como otra persona, ir a un caso, cómo responde el sistema y «Empezar de cero».
+  - `app/menu-de-pruebas.js`: copia que genera `construir-sitio.mjs`; no se edita aquí (P258).
+  - `app/pruebas.config.js`: personas, pantallas, recorrido y cómo se abre cada parada. `app/casos-prueba.js`: los casos.
+    **Una pantalla o un caso nuevo entra aquí en el mismo cambio que lo crea**; lo comprueba `npm run probar-menu`.
+  - `app/pruebas.js` y `app/pruebas.css`: llenar, saltar obligatorias, lo guardado, los avisos y los estilos de la prueba.
+- **Franja amarilla**: la fecha simulada, la fase del trámite y el enlace a `docs/PROCESO-Y-REGLAS.md`.
+- **Recorrido del trámite** (`app/recorrido.js`; en el menú, «Recorrer el trámite con una sola persona»): una persona ficticia recorre todo el trámite en 15 pasos, y en cada uno se
   cambia al papel que toca. «Siguiente paso» aparece cuando el paso ya se cumplió en los datos; «Hacerlo por mí» lo cumple.
 - **Correos**: cada paso que manda un correo permite verlo en pantalla (`app/correos.js`; lista en `docs/AVISOS-POR-CORREO.md`).
 

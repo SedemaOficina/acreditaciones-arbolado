@@ -3911,3 +3911,26 @@ Parte C del repaso contra las skills, que Liber eligió el 25/12/2026. No cambia
 - LEEME: estado de las etapas, documentos que faltaban en la tabla, correo y espacio, y los grupos ficticios.
 - P27 y REGLAS dicen los seis perfiles que usan las pantallas y P28 pide el espacio en los dos lugares. Pendiente nuevo: P253, cierre de la
   sesión por falta de uso. Liber lo decidió el mismo día: 30 minutos la persona, 60 el personal, sin segundo paso al lanzar.
+
+## 2026-12-26 · Bloque [número por asignar] · Menú de pruebas del estándar 1.3
+
+Liber lo eligió en la ficha del 25/12/2026, tras el repaso contra las skills. Sustituye el menú propio (bloque 100).
+
+- `construir-sitio.mjs` (paso 2c) copia `menu-de-pruebas/menu-de-pruebas.js` del estándar a `sitio/app/`, del mismo commit que los
+  formularios (`cabdd60`), y cambia seis líneas para que sus estilos pasen la política de contenido (P258).
+- `app/pruebas.config.js` (nuevo): 12 personas, 48 pantallas, «Un trámite de principio a fin» (17 paradas) y cómo se abre cada
+  una. `app/pruebas.css` (nuevo): los estilos de la prueba salen de `apd.css`.
+- `app/casos-prueba.js`: cada caso dice qué debe pasar. Dos casos mostraban a otra persona y se corrigen: «Vencida hace más de un
+  año» caía en alguien con otra acreditación vigente, y «En espera de grupo», en un dictaminador.
+- `app/pruebas.js`: sólo llenar, saltar obligatorias, lo guardado y los avisos. Sale el botón fijo de abajo y lo que las pantallas le
+  reservaban.
+- Lo fijo de arriba (menú lateral, franjas, visor, encabezados de tabla y barra del examen) baja lo que mide la barra (`--sb-arriba`).
+- El recorrido con una sola persona se conserva y se empieza en «En esta pantalla».
+- Pruebas: `probar-menu` (nuevo, también en GitHub) pasa por todas las paradas en teléfono y computadora; `herramientas/menu-pruebas.mjs`
+  reúne lo que las demás usan del menú. Las revisiones del botón fijo ahora vigilan la barra.
+- Revisión de otro hilo: la parada «Atender la cita» abría una cita ya cotejada en parte y ahora abre la de la parada anterior;
+  «Cargar una factura ficticia» en «En esta pantalla» pone el PDF y el XML; en teléfono la franja amarilla no repite lo que ya
+  dice la barra. `probar-menu` comprueba que la cita se atiende y que la factura se registra.
+- Cuatro hallazgos para el estándar: P258 a P261. «Ir al contenido» y los avisos que llegan solos bajan lo que mide la barra.
+- La franja enlaza ahora «Proceso y reglas» (`docs/PROCESO-Y-REGLAS.md`) en lugar del mapa del trámite, que queda en el tablero privado.
+- Reglas del trámite, base, lineamientos y correos, sin cambios.

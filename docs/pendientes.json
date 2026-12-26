@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-25",
+  "actualizado": "2026-12-26",
   "grupos": [
     {
       "id": "direccion",
@@ -880,6 +880,38 @@
       "desde": "2026-12-25",
       "titulo": "Cierre de la sesión por falta de uso: que el SIA lo revise y construirlo",
       "recomendacion": "Decidido por Liber (25/12/2026); falta que el SIA lo revise y construirlo con el acceso real, en la etapa 3. La sesión se cierra a los 30 minutos sin uso para la persona y a los 60 para el personal, con un aviso antes de cerrar y sin perder lo capturado; sin segundo paso al lanzar. Mientras se aplica un examen, la pantalla abierta cuenta como uso; quien lo presenta entra con su código, no con su cuenta."
+    },
+    {
+      "id": "P258",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del menú de pruebas 1.3: sus estilos no pasan una política de contenido estricta",
+      "recomendacion": "El menú pone sus estilos con etiquetas <style> y atributos style, que el navegador bloquea cuando la página sólo admite hojas propias (style-src 'self'), como aquí. El proyecto cambia seis líneas al copiarlo (herramientas/construir-sitio.mjs, paso 2c): hojas construidas (adoptedStyleSheets) y style.cssText. Si el estándar cambia esas líneas, la construcción se detiene y lo dice. Propuesta: que el estándar lo haga así."
+    },
+    {
+      "id": "P259",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del menú de pruebas 1.3: su recorrer.mjs confunde «Siguiente» con el de los formularios",
+      "recomendacion": "Busca [data-accion=siguiente] en toda la página, y los formularios por pasos del estándar usan ese mismo atributo. El proyecto lo resuelve con herramientas/probar-menu.mjs, que lo busca sólo dentro del menú. Propuesta: que recorrer.mjs busque dentro de [data-menu-de-pruebas]."
+    },
+    {
+      "id": "P260",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del menú de pruebas 1.3: lo que contesta una acción no se ve",
+      "recomendacion": "Al presionar un botón de «En esta pantalla», el menú sólo dice «listo», y sólo para lectores de pantalla; si la acción falla o tiene algo que decir («Código de…»), se pierde. El proyecto lo muestra en un aviso bajo la franja (app/pruebas.config.js, dice). Propuesta: que el menú muestre el texto que devuelva la acción."
+    },
+    {
+      "id": "P261",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del menú de pruebas 1.3 con formularios 1.9.7: el aviso que llega solo deja lo enfocado debajo de la barra",
+      "recomendacion": "El menú suma su alto al scroll-padding de la página. FormKit.aviso con llega: true lo reescribe con la altura del aviso, sin la barra, y al cerrarse lo borra: lo enfocado queda debajo de una u otro. También «Ir al contenido» (.salto) sale tapado por la barra. El proyecto lo resuelve en app/pruebas.css. Propuesta: que el aviso sume al valor que ya había y lo devuelva al cerrarse, y que el menú baje .aviso-llega y .salto."
     }
   ],
   "resueltos": [
