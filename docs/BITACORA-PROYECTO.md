@@ -3900,7 +3900,7 @@ Parte B del repaso contra las skills, que Liber eligió el 25/12/2026.
   SOLO=configuracion3 comprueba el lugar del formulario y el foco.
 - Base, lineamientos, correos y mapa del trámite, sin cambios.
 
-## 2026-12-25 · Bloque por asignar · Documentos al día
+## 2026-12-25 · Bloque 213 · Documentos al día
 
 Parte C del repaso contra las skills, que Liber eligió el 25/12/2026. No cambia ninguna pantalla, regla ni correo.
 

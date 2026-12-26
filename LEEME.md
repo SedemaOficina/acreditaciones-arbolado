@@ -29,6 +29,7 @@ principio (la vigente está en los archivos privados del Proyecto).
 | `docs/PENDIENTES.md` | Todo lo que falta decidir o hacer (generado) |
 | `docs/DECISIONES.md` | Todas las reglas decididas, con fecha; en «Lineamientos», dónde vive el anteproyecto (fuera de este repositorio público) y la regla para mantenerlo al día |
 | `docs/DECISIONES-SIA.md` | Las nueve decisiones del SIA, las preguntas abiertas y lo que ya respondió |
+| `docs/PROCESO-Y-REGLAS.md` | Cómo funciona hoy el trámite: pasos, plazos, estados, permisos, requisitos y las reglas R01 a R79 |
 | `docs/REGLAS.md` | Qué impone la base: estados, vigencia, grupos, folios, bitácora |
 | `docs/MODELO-DE-DATOS.md` | Tablas y campos (generado) |
 | `docs/GUIA-PROYECTOS-SIA.md` | Guía del SIA, copia del día de inicio (14/10/2026). La vigente está en los archivos privados del Proyecto y manda sobre ésta: por ejemplo, ya hay servicio de correo |
