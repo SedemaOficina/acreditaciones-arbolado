@@ -12,6 +12,7 @@
     "construir-sitio": "node herramientas/construir-sitio.mjs",
     "probar-esquemas": "node herramientas/probar-esquemas.mjs",
     "pendientes": "node herramientas/generar-pendientes.mjs",
+    "contrato": "node herramientas/generar-contrato.mjs",
     "textos": "bash herramientas/con-servidor.sh node herramientas/inventario-textos.mjs http://localhost:8765/ && python3 herramientas/inventario-textos.py",
     "probar-lector": "node herramientas/probar-lector.mjs && bash herramientas/con-servidor.sh node herramientas/probar-lector.mjs --sitio",
     "probar-examen": "bash herramientas/con-servidor.sh node herramientas/probar-examen.mjs http://localhost:8765/ verificacion/capturas",

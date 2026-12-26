@@ -3951,3 +3951,19 @@ Sube de la 1.9.7 (`cabdd60`) a la 1.9.8 (`6bd4e31`), según su CHANGELOG.
   confirma que no se envía. Sin los dos arreglos, falla en cuatro comprobaciones.
 - 130 vistas (65 pantallas y casos, a 390 y 1280 px) comparadas con la 1.9.7: idénticas.
 - Base, lineamientos, correos y mapa del trámite, sin cambios.
+
+## 2026-12-26 · Bloque 216 · Contrato entre las pantallas y el servidor (bloque 1 de la mudanza al SIA)
+
+Visto bueno de Liber el 26/12/2026. Solo define la conexión: no hay servidor ni cambian las pantallas o la base.
+
+- `docs/contrato-api.json` (la fuente), `herramientas/generar-contrato.mjs` y su plantilla producen `docs/CONTRATO-API.md`: 100
+  llamadas con quién las usa, qué recibe, qué guarda, qué devuelve, sus errores y sus correos.
+- La herramienta se detiene si el contrato no coincide con las tablas, los permisos de `apd_api`, los códigos de error, los 33
+  esquemas de formularios, las pantallas, los perfiles de los parámetros, los avisos o las acciones de la versión de prueba.
+  Corre en las pruebas de GitHub.
+- Los campos de cada lectura salen de medir qué lee de verdad cada pantalla durante las pruebas del sitio.
+- Archivos: se suben antes que el formulario, uno por uno.
+- Lo que falta en la base, lo que debe contestar el SIA y las decisiones de Liber quedan en las secciones 7, 9 y 10.
+- Los correos usan los números y los casos de `sitio/app/correos.js`, y la herramienta lo comprueba pantalla por pantalla.
+- Pendientes nuevos P264 a P270: lo que se agrega en los bloques siguientes. ETAPA-2, sección 2e, usa el 400 del contrato.
+- Lineamientos, correos y mapa del trámite, sin cambios.

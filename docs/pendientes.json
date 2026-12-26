@@ -928,6 +928,62 @@
       "desde": "2026-12-26",
       "titulo": "Hallazgo del estándar 1.9.8: un documento escondido sí se guarda con el borrador",
       "recomendacion": "La 1.9.8 deja fuera del borrador los campos escondidos, pero el módulo de archivos le sigue pasando al proveedor (borradorArchivos) los documentos escondidos y se los pide al recuperar. El proyecto lo revisa en su proveedor con FormKit.formulario(form).ctx.activo(campo) (app/config-solicitud.js). Propuesta: que el módulo de archivos pase una lista vacía por cada campo escondido y no pida sus documentos al recuperar."
+    },
+    {
+      "id": "P264",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Base: tablas de archivos recibidos y de claves de repetición",
+      "recomendacion": "Se agregan al construir el servidor, en los bloques 2 y 4 de la mudanza (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P265",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Base: tabla de códigos de cuenta de apd",
+      "recomendacion": "Se agrega en el bloque 3, con la forma del módulo común del SIA. Va con P25 y P252 (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P266",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Base: registro de los avisos por fecha ya enviados",
+      "recomendacion": "Se agrega en el bloque 5, con la tarea que manda los recordatorios (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P267",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Base: tablas del examen en línea",
+      "recomendacion": "Banco de preguntas, códigos, respuestas, pausas y sus tres parámetros. Se agregan en el bloque 6; el detalle está en docs/EXAMEN-SEB.md. Va con P29 y P161 (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P268",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Esquemas de validación de los formularios que faltan",
+      "recomendacion": "«Corregir un dato», cupo y hora del examen de un grupo, catálogos, y fotografía y comprobante de la entrega. Se generan en el bloque 5 (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P269",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Base: registro de consultas de datos personales",
+      "recomendacion": "Se agrega en el bloque 5, junto a la bitácora de cambios (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P270",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-26",
+      "titulo": "Pantalla para cambiar los costos y las cuotas",
+      "recomendacion": "docs/PROCESO-Y-REGLAS.md dice que la administración los cambia con motivo y publicación, y la base ya lo recibe. Falta la pantalla, dentro de «Configuración», y su llamada. Cambia una pantalla: requiere maqueta (docs/CONTRATO-API.md, sección 7)."
     }
   ],
   "resueltos": [
