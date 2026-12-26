@@ -247,6 +247,30 @@
       return partes.join(' · ');
     }
 
+    /* A quién falta marcar, después de intentar guardar. El aviso enlaza a las primeras cinco (con 25 taparía la lista) y se
+       pone al día al marcar; en su fila, el error se lee y va ligado a «Sí» y «No». */
+    const filaDe = (f) => document.querySelector(`[data-ins="${CSS.escape(f.i.id)}"]`);
+    function senala(fila, falta) {
+      fila.classList.toggle('falta-marcar', falta);
+      const error = fila.querySelector('[data-falta]');
+      if (!error) return;
+      error.hidden = !falta;
+      for (const r of fila.querySelectorAll('input')) {
+        if (falta) { r.setAttribute('aria-invalid', 'true'); r.setAttribute('aria-describedby', error.id); } else { r.removeAttribute('aria-invalid'); r.removeAttribute('aria-describedby'); }
+      }
+    }
+    function pintaFaltan() {
+      const lista = $('[data-faltan]');
+      if (!lista) return;
+      const faltan = personas.filter((f) => filaDe(f).classList.contains('falta-marcar'));
+      if (!faltan.length) { $('[data-falta-marcar]').hidden = true; $('[data-falta-marcar]').replaceChildren(); return; }
+      lista.replaceChildren(el('span', { texto: `Falta marcar «Sí» o «No» a ${plural(faltan.length, 'persona', 'personas')}:` }), ...faltan.slice(0, 5).map((f) => {
+        const enlace = el('a', { href: `#a-${f.i.id}-si`, texto: f.quien });
+        enlace.addEventListener('click', (e) => { e.preventDefault(); filaDe(f).scrollIntoView({ block: 'center' }); document.getElementById(`a-${f.i.id}-si`).focus({ preventScroll: true }); });
+        return enlace;
+      }), ...(faltan.length > 5 ? [el('span', { texto: `y ${faltan.length - 5} más` })] : []));
+    }
+
     $('[data-personas]').replaceChildren(...personas.map((f) => {
       const valor = capturada(f.i.id, dia);
       const nombre = `a-${f.i.id}`;
@@ -255,7 +279,7 @@
       // Quien ya presentó el examen: su respuesta como dato fijo, sin los botones (revelado progresivo, 11/12/2026: antes se
       // veían deshabilitados). Los botones se quedan ocultos y marcados para que la tira y los totales la sigan contando.
       const opcion = (v, etq) => el('label', { class: 'opcion opcion-corta', hidden: fija ? '' : null }, [
-        el('input', { class: 'opcion-input', type: 'radio', name: nombre, value: v, autocomplete: 'off', checked: valor === (v === 'si'), disabled: fija }),
+        el('input', { class: 'opcion-input', type: 'radio', id: `${nombre}-${v}`, name: nombre, value: v, autocomplete: 'off', checked: valor === (v === 'si'), disabled: fija }),
         el('span', { class: 'opcion-nombre' }, [APD.icono('palomita', 'icono opcion-marca'), document.createTextNode(etq)])]);
       const foto = el('img', { class: 'asistencia-foto', alt: `Fotografía de ${f.quien}`, src: 'data:,' });
       G.fotoDe(f.p.curp, f.quien).then((url) => { foto.src = url; });
@@ -265,6 +289,7 @@
           el('p', { class: 'asis-nombre', texto: f.quien }),
           // La etiqueta de riesgo va en el mismo renglón que la tira, para no alargar la fila (pedido de Liber, 2026-10-18)
           el('p', { class: 'asis-historia' }, [el('span', { class: 'asis-marcas', 'data-marcas': '' }), el('span', { class: 'asis-riesgo', 'data-aviso': '' })]),
+          fija ? null : el('p', { class: 'err', id: `err-${f.i.id}`, 'data-falta': '', 'data-nivel': 'error', hidden: '' }, [APD.icono('error', 'icono err-icono'), el('span', { texto: 'Error: falta marcar' })]),
           fija ? el('p', { class: 'asis-cerrada', texto: 'Ya presentó el examen: su asistencia ya no cambia.' }) : null
         ]),
         el('fieldset', { class: 'asis-opciones' }, [
@@ -277,7 +302,7 @@
       // Lo que se marca cambia la tira y la etiqueta al momento
       // Los totales se ven siempre, pero se anuncian sólo cuando la persona marca a alguien (B4-03): al cargar un día nuevo
       // no suenan «0 asistieron…» encima de la confirmación de lo guardado; «Todas asistieron» dice lo suyo (nombre del botón: decisión de Liber del 21/10)
-      fila.addEventListener('change', (e) => { pintaFila(fila, f); if (e.isTrusted) { sinGuardar = true; FormKit.anuncia(pintaTotales()); } });
+      fila.addEventListener('change', (e) => { pintaFila(fila, f); senala(fila, false); pintaFaltan(); if (e.isTrusted) { sinGuardar = true; FormKit.anuncia(pintaTotales()); } });
       return fila;
     }));
     pintaTotales();
@@ -289,7 +314,6 @@
     $('[data-todas]').addEventListener('click', () => {
       sinGuardar = true;
       for (const r of document.querySelectorAll('[data-personas] input[value="si"]:not(:disabled)')) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
-      for (const f of document.querySelectorAll('.falta-marcar')) f.classList.remove('falta-marcar');
       // Lo que antes sólo oía el lector de pantalla también se ve (hallazgo P117)
       APD.pintaAviso($('[data-falta-marcar]'), 'info', `${plural(personas.length, 'persona marcada', 'personas marcadas')} con «Sí»`, 'Cambie a «No» a quien no vino y guarde.', true);
     });
@@ -304,12 +328,12 @@
         if (v) lista[f.i.id] = v === 'si'; else sinMarcar.push(f);
       }
       const aviso = $('[data-falta-marcar]');
-      for (const f of document.querySelectorAll('.falta-marcar')) f.classList.remove('falta-marcar');
       if (sinMarcar.length) {
-        // El error queda junto al botón, con el foco ahí, y cada persona sin marcar se señala en su fila
-        for (const f of sinMarcar) { const fila = document.querySelector(`[data-ins="${CSS.escape(f.i.id)}"]`); if (fila) fila.classList.add('falta-marcar'); }
-        APD.pintaAviso(aviso, 'error', 'No se guardó la asistencia',
-          `Falta marcar a ${sinMarcar.length === 1 ? sinMarcar[0].quien : `${sinMarcar.length} personas, señaladas en rojo`}. Marque «Sí» o «No» a cada una.`, true);
+        // El error queda junto al botón, con el foco ahí; cada persona sin marcar lleva su error escrito en su fila y su
+        // enlace en el aviso (auditoría 2026-12-26, B4-01: antes sólo las distinguía el color)
+        for (const f of sinMarcar) { const fila = filaDe(f); if (fila) senala(fila, true); }
+        APD.pintaAviso(aviso, 'error', 'No se guardó la asistencia', [el('p', { class: 'faltan-nombres', 'data-faltan': '' })], true);
+        pintaFaltan();
         return;
       }
       // Deshabilitado mientras guarda: un doble clic no guarda dos veces (auditoría «intentar romperlo», bloque 2)

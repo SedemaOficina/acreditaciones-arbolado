@@ -23,9 +23,9 @@
   const aqui = (hecho) => `entregar.html?folio=${encodeURIComponent(folio)}${conPerfil}${hecho ? `&hecho=${hecho}` : ''}`;
   const parte = (n) => $(`[data-parte="${n}"]`);
 
-  function avisoHecho(p, a) {
+  function avisoHecho(datos, p, a) {
     const textos = {
-      emitida: ['ok', 'Acreditación emitida', 'Ya está vigente y «Verificar» la encuentra. Ahora tome la fotografía de la credencial.'],
+      emitida: ['ok', 'Acreditación emitida', `${a && APD.iniciaEn(a) > a.emitida_en ? `Empieza el ${fechaCorta(APD.iniciaEn(a))}, al terminar la anterior,` : 'Ya está vigente'} y «Verificar» la encuentra. Ahora tome la fotografía de la credencial.`],
       foto: ['ok', 'Fotografía guardada', 'Imprima la credencial y el comprobante de recepción, pida a la persona que firme el comprobante y cárguelo.'],
       entregada: ['ok', 'Entrega registrada', 'La persona ve en «Mis trámites» su credencial entregada y puede imprimir de nuevo su comprobante.']
     };
@@ -35,7 +35,7 @@
     // La entrega manda el correo A1 (Liber, 14/12/2026; app/correos.js)
     if (params.get('hecho') === 'entregada' && a) {
       APD_CORREO.muestra($('[data-hecho]'), { clave: 'A1', para: 'personal', a: APD_CORREO.de(p),
-        datos: { tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase(), vence: APD.fechaLarga(a.vence_en) } });
+        datos: { tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase(), vence: APD.fechaLarga(a.vence_en), desde: APD.iniciaEn(a) > APD.hoy(datos) ? APD.fechaLarga(APD.iniciaEn(a)) : '' } });
     }
     params.delete('hecho');
     history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
@@ -77,12 +77,12 @@
     const insG = datos.inscripcion.find((i) => i.solicitud_id === s.id && (i.activa || examen));
     const g = insG && datos.grupo.find((x) => x.id === insG.grupo_id);
     const nombre = APD.nombreCompleto(p);
-    avisoHecho(p, a);
+    avisoHecho(datos, p, a);
     document.title = `Entregar la credencial · ${nombre} · Personal · Acreditaciones de arbolado urbano`;
     /* La persona, su acreditación y los pasos en la columna (decisión de Liber del 22/12/2026, el diseño de «Cotejo documental») */
     const PASOS = ['Identidad', 'Fotografía', 'Comprobante y entrega'];
     const columna = (pasos, actual, alIr) => P.columnaDeTrabajo(datos, { p, caso: `${APD.TIPOS[s.tipo_acreditacion]} · ${(APD.MODALIDADES[s.modalidad] || '').toLocaleLowerCase('es-MX')}`,
-      linea: a ? [el('span', { class: 'mono', texto: a.numero }), `vigente hasta el ${fechaCorta(a.vence_en)}`] : [el('span', { class: 'mono', texto: s.folio })],
+      linea: a ? [el('span', { class: 'mono', texto: a.numero }), `vigente ${APD.iniciaEn(a) > a.emitida_en ? `del ${fechaCorta(APD.iniciaEn(a))} al` : 'hasta el'} ${fechaCorta(a.vence_en)}`] : [el('span', { class: 'mono', texto: s.folio })],
       detalle: ['Grupo y calificación', [['Solicitud', s.folio], ['Grupo', g ? APD.grupoTitulo(g, datos) : ''], ['Calificación', examen ? `${examen.calificacion} (examen del ${fechaCorta(examen.presentado_en)})` : '']]],
       pasos, actual, alIr });
     // Un paso a la vista; el mensaje inicial ya no
@@ -96,7 +96,7 @@
     if (a && a.entregada_en) {
       columna(PASOS, PASOS.length);
       muestra('entregada');
-      $('[data-entregada]').replaceChildren(APD.datosLista([['Entregada el', fechaCorta(a.entregada_en)], ['Número de acreditación', a.numero], ['Vigente hasta el', fechaCorta(a.vence_en)]]));
+      $('[data-entregada]').replaceChildren(APD.datosLista([['Entregada el', fechaCorta(a.entregada_en)], ['Número de acreditación', a.numero], ['Vigente desde el', APD.iniciaEn(a) > a.emitida_en ? fechaCorta(APD.iniciaEn(a)) : ''], ['Vigente hasta el', fechaCorta(a.vence_en)]]));
       $('[data-entregada-acciones]').replaceChildren(
         el('a', { class: 'btn btn-secundario', href: P.conPerfil('credenciales.html', perfil), texto: 'Volver a «Credenciales por entregar»' }),
         el('a', { class: 'btn btn-secundario', href: `documento.html?numero=${encodeURIComponent(a.numero)}&perfil=${perfil}`, texto: 'Documentos de la acreditación' }),

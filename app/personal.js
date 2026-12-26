@@ -1086,7 +1086,12 @@
     // Sólo al pasar de un ancho a otro: cambiar poco la ventana no mueve nada
     amplia.addEventListener('change', () => ponModo(inicial()));
     // La cuenta va al final de la columna (pedido de Liber del 15/12/2026); en teléfono, al final del menú desplegado
-    contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [abrir]), plegar, nav, el('div', { class: 'menu-pie-cuenta' }, [nombre, acciones]));
+    contenedor.replaceChildren(el('div', { class: 'menu-cabeza' }, [abrir]), plegar, nav, el('div', { class: 'menu-sigue', 'aria-hidden': 'true' }),
+      el('div', { class: 'menu-pie-cuenta' }, [nombre, acciones]));
+    // La lista sigue hacia abajo (P256): se nota mientras haya más por ver
+    const sigue = () => nav.toggleAttribute('data-sigue', nav.scrollHeight - nav.clientHeight - nav.scrollTop > 4);
+    nav.addEventListener('scroll', sigue, { passive: true });
+    if (global.ResizeObserver) { const ro = new global.ResizeObserver(sigue); [nav, ...categorias].forEach((n) => ro.observe(n)); }
     ocultaTip = tooltipsMenu(contenedor);
     // La columna mide lo que queda de la ventana debajo de la cabecera (y toda la ventana al bajar), para que la cuenta se
     // vea al final sin tener que bajar la página; las secciones se desplazan dentro de la columna (apd.css)
@@ -1112,6 +1117,44 @@
     if (computadora.matches && aqui) nav.scrollTop = Math.max(0, aqui.offsetTop + aqui.offsetHeight - nav.offsetTop - nav.clientHeight / 2);
     pintaPendientesMenu(contenedor, perfil);
   }
+
+  /* Tablas que no caben en su espacio (auditoría 2026-12-26, B1-01 y B4-02), desde 760 px (en teléfono ya son tarjetas):
+     con botones o enlaces pasan a tarjetas (data-tarjetas, apd.css), para que ninguno quede fuera de la vista; sin ellos,
+     el marco recibe el foco, con el nombre de la tabla, para desplazarla con el teclado. Se mide y no se fija un ancho
+     porque el espacio depende también del menú (abierto o plegado) y de lo que traiga la tabla. */
+  function acomodaTablas() {
+    const conColumnas = global.matchMedia('(min-width: 760px)');
+    document.querySelectorAll('.tabla-marco').forEach((marco, i) => {
+      const tabla = marco.querySelector('table');
+      if (!tabla) return;
+      let ancho = -1;
+      const cabe = () => marco.scrollWidth <= marco.clientWidth + 1;
+      const mide = () => {
+        const alto = global.scrollY;
+        ancho = marco.clientWidth;
+        marco.removeAttribute('data-tarjetas');
+        const falta = conColumnas.matches && !cabe();
+        const acciones = Boolean(tabla.querySelector('tbody a, tbody button'));
+        marco.toggleAttribute('data-tarjetas', falta && acciones);
+        if (falta && !acciones) {
+          const titulo = tabla.caption;
+          if (titulo && !titulo.id) titulo.id = `tabla-titulo-${i}`;
+          marco.tabIndex = 0;
+          marco.setAttribute('role', 'region');
+          marco.setAttribute('aria-labelledby', titulo ? titulo.id : tabla.getAttribute('aria-labelledby') || '');
+        } else ['tabindex', 'role', 'aria-labelledby'].forEach((a) => marco.removeAttribute(a));
+        // Al medirla como tabla la página se acorta un instante: se conserva el lugar donde se leía
+        if (global.scrollY !== alto) global.scrollTo({ top: alto, behavior: 'instant' });
+      };
+      // Al pintar las filas, después de que el módulo «tabla» prepara sus celdas y antes de que se vean
+      marco.addEventListener('formkit:tabla', () => global.queueMicrotask(mide));
+      if (!global.ResizeObserver) return;
+      const ro = new global.ResizeObserver(() => { if (marco.clientWidth !== ancho || (!marco.hasAttribute('data-tarjetas') && !marco.hasAttribute('tabindex') && !cabe())) mide(); });
+      ro.observe(marco);
+      ro.observe(tabla);
+    });
+  }
+  acomodaTablas();
 
   /* Acomodo de escritorio (decisión de Liber del 25/10/2026; docs/diseno-escritorio/DIAGNOSTICO.md, 4.1 y 4.2): algunas
      piezas cambian de lugar en computadora y regresan al suyo en pantallas más chicas, para que el teléfono y la tableta
