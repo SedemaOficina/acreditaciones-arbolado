@@ -342,7 +342,7 @@ function examen(s, fecha, calificacion) {
 }
 function emitirAcreditacion(s, fecha) {
   en(fecha, '11:00');
-  como(EMISION, 'personal');
+  como(EMISION, 'personal', 'revision_cotejo');
   s.acreditacion = uuid('acred:' + s.clave);
   emitir(`INSERT INTO apd.acreditacion (id, solicitante_id, tipo_acreditacion, solicitud_id)
   VALUES (${q(s.acreditacion)}, ${q(s.persona.id)}, ${q(s.tipo)}, ${q(s.id)})`);
