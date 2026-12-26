@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.166 | 26/12/26, 1:56 a.m. | Une #142 y #143: permisos por perfil en la entrega, la reposición y la asistencia (bloque 219) |
 | 0.165 | 26/12/26, 1:43 a.m. | Une #139: los correos llevan texto corto y enlace, sin datos personales (bloque 217) |
 | 0.164 | 26/12/26, 1:24 a.m. | Une #138: estándar de formularios 1.9.8 (bloque 215) |
 | 0.163 | 26/12/26, 1:06 a.m. | Une #137: menú de pruebas del estándar 1.3 (bloque 214) |
