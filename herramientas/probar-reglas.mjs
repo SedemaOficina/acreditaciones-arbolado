@@ -3447,6 +3447,15 @@ const casos = [
      ${EMITE_APROBADA}
      DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.acreditacion WHERE solicitud_id = (SELECT id FROM ap)) = 1; END $$;`]
   ]),
+  ...[...['capacitacion', 'directivo', 'instructor', 'facturacion', 'emision', 'consulta', ''].map((p) => [`«${p || 'sin perfil'}»`, PERFIL(p)]),
+    ['una sesión sin cuenta', `SELECT set_config('apd.usuario', '', true);`]
+  ].map(([quien, entra]) => [`Una fotografía nueva no la carga ${quien}`, { codigo: 'foto_de_personal' }, null, `
+     ${entra}
+     ${FOTO(COTEJO_PERSONA)}`]),
+  ...['revision_cotejo', 'administracion'].map((p) => [`Una fotografía nueva la carga «${p}» y queda confirmada a su nombre`, 'ok', null, `
+     ${PERFIL(p)}
+     ${FOTO(COTEJO_PERSONA)}
+     DO $$ BEGIN ASSERT (SELECT estado = 'confirmada' AND confirmada_por = 'prueba.automatica' FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente); END $$;`]),
   ['La tarea diaria cierra las pausas vencidas, con el documento marcado o ya vuelto a cargar', 'ok', '2026-12-15 10:30', `
      CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
      ${PAUSA_DOC}

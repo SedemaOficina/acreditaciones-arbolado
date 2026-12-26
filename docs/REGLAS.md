@@ -325,7 +325,7 @@ respuesta de Liber del 26/10/2026) y asignar o cambiar la persona instructora y 
 grupo (`perfiles_asignan_instructor`: capacitación y administración). Desde el 24/12/2026, también
 armar y cancelar grupos (`perfiles_arman_grupos`: atención de trámites y administración) y cancelar una solicitud
 (`perfiles_cancelan_solicitud`: atención de trámites, directivo y administración). Desde el 26/12/2026, revisar
-los documentos y registrar la revisión, registrar lo que pasó en la cita y confirmar la fotografía, emitir la acreditación,
+los documentos y registrar la revisión, registrar lo que pasó en la cita y cargar o confirmar la fotografía, emitir la acreditación,
 cargar los documentos de la cita y de la entrega, registrar la entrega de la credencial y atender las reposiciones
 (`perfiles_atienden`: atención de trámites y administración; `captura_de_personal`, `cita_de_personal`, `foto_de_personal`,
 `carga_de_personal`, `reposicion_solo_consulta`). La revisión queda a nombre de la cuenta en sesión, y la tarea diaria sólo

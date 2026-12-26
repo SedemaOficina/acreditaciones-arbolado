@@ -898,6 +898,10 @@ COMMENT ON FUNCTION apd.acceso_correcto(text) IS 'Entrada correcta: rechaza si h
 CREATE FUNCTION apd.fotografia_alta() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE de_personal boolean := apd.contexto('usuario_tipo') = 'personal';
 BEGIN
+  -- Del personal, sólo la carga quien atiende, a su nombre, porque queda confirmada (perfiles_atienden, 26/12/2026)
+  IF de_personal AND (apd.contexto('usuario') = '' OR NOT apd.perfil_en('perfiles_atienden')) THEN
+    PERFORM apd.error('foto_de_personal', 'La fotografía la carga, en persona, atención de trámites o la administración del sistema');
+  END IF;
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
   PERFORM apd.comprobar_pertenencia(NEW.solicitante_id);
   -- Ya confirmada, la persona sólo la cambia mientras renueva, antes de su cotejo documental, donde se vuelve a confirmar
