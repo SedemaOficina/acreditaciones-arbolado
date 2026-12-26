@@ -3912,7 +3912,7 @@ Parte C del repaso contra las skills, que Liber eligió el 25/12/2026. No cambia
 - P27 y REGLAS dicen los seis perfiles que usan las pantallas y P28 pide el espacio en los dos lugares. Pendiente nuevo: P253, cierre de la
   sesión por falta de uso. Liber lo decidió el mismo día: 30 minutos la persona, 60 el personal, sin segundo paso al lanzar.
 
-## 2026-12-26 · Bloque [número por asignar] · Menú de pruebas del estándar 1.3
+## 2026-12-26 · Bloque 214 · Menú de pruebas del estándar 1.3
 
 Liber lo eligió en la ficha del 25/12/2026, tras el repaso contra las skills. Sustituye el menú propio (bloque 100).
 
