@@ -4006,3 +4006,22 @@ Sigue al bloque 209: las reglas de la base nombran a quién sí puede. Liber lo 
 - Un documento cargado deja de ser el vigente sólo por las reglas de la base.
 - PROCESO-Y-REGLAS y REGLAS, al día. A la vista, sólo un renglón nuevo en «Configuración».
 - Lineamientos, correos y pantallas, sin cambios.
+
+## 2026-12-26 · Bloque 220 · Fallas de la auditoría corta de pantallas
+
+Liber eligió corregirlas todas en un solo bloque (26/12/2026): B1-01, B1-02, B1-03, B4-01, B4-02 y P256.
+
+- **Botones de las tablas (B1-01).** Desde 760 px, una tabla con botones que no cabe en su espacio se ve en tarjetas, con su botón
+  a la vista (`personal.js`, `acomodaTablas`; `apd.css`, `[data-tarjetas]`). Se mide cada tabla, porque el espacio depende también
+  del menú, abierto o plegado. Al medir apareció la misma falla en «Grupos» de Capacitación («Asignar instructor y confirmar») y
+  quedó corregida.
+- **Asistencia (B4-01).** El aviso trae el nombre de quienes faltan por marcar, con enlace a cada persona (los primeros cinco y
+  cuántos más); cada fila dice «Error: falta marcar», ligado a «Sí» y «No». Al marcar a alguien, su error y su enlace se quitan.
+- **«Agregar un día inhábil» (B1-02).** Ya no aparece a los perfiles directivo y Capacitación, que no pueden usarlo.
+- **«Asistencia por día» (B4-02).** Donde no cabe, recibe el foco del teclado con su nombre y se desplaza con las flechas.
+- **Agenda a 320 px (B1-03).** Los días van en dos columnas y ya no se salen de su tarjeta.
+- **Menú lateral (P256).** Una sombra en el borde de la lista mientras haya más secciones por ver.
+- Pruebas: `SOLO=pantallas26` (nuevo) revisa todo lo anterior y falla con el código previo. `auditar` abre «Configuración»
+  también como directivo y Capacitación.
+- Para el estándar: P271 (letra en píxeles, B4-03), P272 (tablas que no caben) y P273 (señal del menú).
+- Reglas del trámite, base, lineamientos y correos, sin cambios.
