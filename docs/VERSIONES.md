@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.163 | 26/12/26, 1:06 a.m. | Une #137: menú de pruebas del estándar 1.3 (bloque 214) |
 | 0.162 | 25/12/26, 11:08 p.m. | Une #135: menú lateral al estándar 1.6 y «Configuración» junto a su valor (bloque 212) |
 | 0.161 | 25/12/26, 2:38 p.m. | Une #134: Estándar de formularios 1.9.7, avisos a la vista y auditor de campos (bloque 211) |
 | 0.160 | 25/12/26, 10:56 a.m. | Une #132: los correos de cuenta llevan un código, no un enlace (bloque 210) |
