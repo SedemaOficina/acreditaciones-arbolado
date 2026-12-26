@@ -132,7 +132,7 @@ antes de cerrar esa etapa; *no* = se puede avanzar.
 | P267 | Base: tablas del examen en línea | Banco de preguntas, códigos, respuestas, pausas y sus tres parámetros. Se agregan en el bloque 6; el detalle está en docs/EXAMEN-SEB.md. Va con P29 y P161 (docs/CONTRATO-API.md, sección 7). | — | etapa 3 |
 | P268 | Esquemas de validación de los formularios que faltan | «Corregir un dato», cupo y hora del examen de un grupo, catálogos, y fotografía y comprobante de la entrega. Se generan en el bloque 5 (docs/CONTRATO-API.md, sección 7). | — | etapa 3 |
 | P269 | Base: registro de consultas de datos personales | Se agrega en el bloque 5, junto a la bitácora de cambios (docs/CONTRATO-API.md, sección 7). | — | etapa 3 |
-| P270 | Pantalla para cambiar los costos y las cuotas | docs/PROCESO.md dice que la administración los cambia con motivo y publicación, y la base ya lo recibe. Falta la pantalla, dentro de «Configuración», y su llamada. Cambia una pantalla: requiere maqueta (docs/CONTRATO-API.md, sección 7). | — | etapa 3 |
+| P270 | Pantalla para cambiar los costos y las cuotas | docs/PROCESO-Y-REGLAS.md dice que la administración los cambia con motivo y publicación, y la base ya lo recibe. Falta la pantalla, dentro de «Configuración», y su llamada. Cambia una pantalla: requiere maqueta (docs/CONTRATO-API.md, sección 7). | — | etapa 3 |
 
 ## Unidad de Transparencia (datos personales)
 

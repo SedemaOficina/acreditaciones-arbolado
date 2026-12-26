@@ -983,7 +983,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-12-26",
       "titulo": "Pantalla para cambiar los costos y las cuotas",
-      "recomendacion": "docs/PROCESO.md dice que la administración los cambia con motivo y publicación, y la base ya lo recibe. Falta la pantalla, dentro de «Configuración», y su llamada. Cambia una pantalla: requiere maqueta (docs/CONTRATO-API.md, sección 7)."
+      "recomendacion": "docs/PROCESO-Y-REGLAS.md dice que la administración los cambia con motivo y publicación, y la base ya lo recibe. Falta la pantalla, dentro de «Configuración», y su llamada. Cambia una pantalla: requiere maqueta (docs/CONTRATO-API.md, sección 7)."
     }
   ],
   "resueltos": [

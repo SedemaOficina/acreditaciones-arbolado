@@ -1382,7 +1382,7 @@ Lo que se agrega en cada bloque, con su pendiente. No se construye aquí.
 | `examen` | Tablas del examen en línea: banco de preguntas, códigos, respuestas, pausas y sus tres parámetros | Aplicar el examen desde el servidor | 6 | P267 |
 | `esquemas` | Esquema de validación de «Corregir un dato», cupo y hora del examen de un grupo, catálogos, y fotografía y comprobante de la entrega | Generar de ahí la segunda validación, como en los demás formularios | 5 | P268 |
 | `consultas-de-datos` | Registro de consultas de datos personales | Sumar las consultas a la bitácora de cambios | 5 | P269 |
-| `costos` | Pantalla y llamada para cambiar los costos y las cuotas | La administración los cambia con motivo y publicación, como dice `docs/PROCESO.md` | 5 | P270 |
+| `costos` | Pantalla y llamada para cambiar los costos y las cuotas | La administración los cambia con motivo y publicación, como dice `docs/PROCESO-Y-REGLAS.md` | 5 | P270 |
 
 ## 8. En qué orden se construye y cómo se comprueba
 

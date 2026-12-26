@@ -1068,6 +1068,6 @@
   {"id": "examen", "que": "Tablas del examen en línea: banco de preguntas, códigos, respuestas, pausas y sus tres parámetros", "porque": "Aplicar el examen desde el servidor", "bloque": 6, "pendiente": "P267"},
   {"id": "esquemas", "que": "Esquema de validación de «Corregir un dato», cupo y hora del examen de un grupo, catálogos, y fotografía y comprobante de la entrega", "porque": "Generar de ahí la segunda validación, como en los demás formularios", "bloque": 5, "pendiente": "P268"},
   {"id": "consultas-de-datos", "que": "Registro de consultas de datos personales", "porque": "Sumar las consultas a la bitácora de cambios", "bloque": 5, "pendiente": "P269"},
-  {"id": "costos", "que": "Pantalla y llamada para cambiar los costos y las cuotas", "porque": "La administración los cambia con motivo y publicación, como dice `docs/PROCESO.md`", "bloque": 5, "pendiente": "P270"}
+  {"id": "costos", "que": "Pantalla y llamada para cambiar los costos y las cuotas", "porque": "La administración los cambia con motivo y publicación, como dice `docs/PROCESO-Y-REGLAS.md`", "bloque": 5, "pendiente": "P270"}
  ]
 }
