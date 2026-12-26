@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.168 | 26/12/26, 2:36 a.m. | Une #145: renovar desde 90 días antes, sin perder vigencia (bloque 221) |
 | 0.167 | 26/12/26, 2:30 a.m. | Une #144: tablas, asistencia, agenda y menú lateral, corregidos (bloque 220) |
 | 0.166 | 26/12/26, 1:56 a.m. | Une #142 y #143: permisos por perfil en la entrega, la reposición y la asistencia (bloque 219) |
 | 0.165 | 26/12/26, 1:43 a.m. | Une #139: los correos llevan texto corto y enlace, sin datos personales (bloque 217) |
