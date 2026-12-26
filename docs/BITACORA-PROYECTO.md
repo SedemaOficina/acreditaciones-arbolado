@@ -3881,7 +3881,7 @@ Sube de la 1.9.4 a la 1.9.7 (`cabdd60`), según su CHANGELOG, y corrige lo de fo
 - «solo» sin acento en los textos a la vista, los mensajes de la base y los ficticios.
 - Las reglas de la base no cambian, sólo la ortografía de sus mensajes. Lineamientos, correos y mapa del trámite, sin cambios.
 
-## 2026-12-25 · Bloque por asignar · Menú lateral al estándar 1.6 y «Configuración» junto a su valor
+## 2026-12-25 · Bloque 212 · Menú lateral al estándar 1.6 y «Configuración» junto a su valor
 
 Parte B del repaso contra las skills, que Liber eligió el 25/12/2026.
 
