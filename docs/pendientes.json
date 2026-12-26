@@ -381,15 +381,6 @@
       "lineamientos": "Anteproyecto 0.5: Cap. X. Redactado. 0.13: la determinan sólo personas con cargo directivo; las instructoras informan los hechos."
     },
     {
-      "id": "P121",
-      "grupo": "liber",
-      "bloquea": "no",
-      "desde": "2026-10-17",
-      "titulo": "Avisos de renovación por correo: 90 días antes, 30 días antes y el día que vence",
-      "recomendacion": "Recomendación aprobada por Liber para registrar (2026-10-17). Choca con una decisión registrada: la renovación sólo se puede iniciar desde 30 días antes del vencimiento (DECISIONES, 2026-10-14), así que un aviso a los 90 días no puede llevar el enlace para iniciarla. Opción recomendada: conservar la ventana de 30 días y que el aviso de los 90 días sea un preaviso para preparar documentos (constancia de situación fiscal actualizada y, si cambiaron, los demás), sin enlace para iniciar; a los 30 días (aviso A2, ya previsto), con el enlace para iniciar la renovación; el día que vence, que ya no puede ejercerla y que puede renovar hasta un año después, con el enlace. Alternativa: abrir la ventana de renovación a 90 días antes. Liber decide. Se agregan como A0 y A3 bis en docs/AVISOS-POR-CORREO.md; dependen del correo del SIA (P23) y de una tarea diaria que los envíe. Los lineamientos fijan la ventana de renovación en 30 días naturales antes del vencimiento; si se abre a 90, cambia ese artículo.",
-      "lineamientos": "Anteproyecto 0.5: Art. 45. Fija la ventana en 30 días naturales."
-    },
-    {
       "id": "P122",
       "grupo": "sia",
       "bloquea": "etapa 3",
@@ -588,14 +579,6 @@
       "desde": "2026-12-25",
       "titulo": "Hallazgo del estándar de barra lateral 1.6: el botón se mueve antes del clic y el menú se abre con el ratón quieto",
       "recomendacion": "Con el menú contraído, al llevar el ratón al botón, a los 200 ms la barra se abre y el botón pasa al otro extremo (en la referencia, de 13 a 210 px): el clic cae en otro lugar. El proyecto lo resuelve sin abrir la barra mientras el puntero está sobre el botón (app/personal.js). Además, con el ratón quieto donde queda la columna, al recorrer la página con Tab el navegador avisa que «entró» y la barra se abre sobre el campo enfocado: aquí solo la abre un ratón que se mueve y se pliega cuando el foco pasa a la página. Propuesta: que la referencia haga lo mismo."
-    },
-    {
-      "id": "P256",
-      "grupo": "liber",
-      "bloquea": "no",
-      "desde": "2026-12-25",
-      "titulo": "Señal de que la lista del menú lateral sigue hacia abajo",
-      "recomendacion": "En una portátil de 1366 × 768, las últimas secciones del menú quedan más abajo y nada lo indica; se nota sobre todo en el perfil de administración. Recomendación: una sombra en el borde de la lista mientras haya más por ver. Cambia la pantalla: requiere captura."
     },
     {
       "id": "P257",
@@ -984,9 +967,39 @@
       "desde": "2026-12-26",
       "titulo": "Pantalla para cambiar los costos y las cuotas",
       "recomendacion": "docs/PROCESO-Y-REGLAS.md dice que la administración los cambia con motivo y publicación, y la base ya lo recibe. Falta la pantalla, dentro de «Configuración», y su llamada. Cambia una pantalla: requiere maqueta (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P271",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del estándar de formularios: la letra no crece si la persona la agrandó en su navegador",
+      "recomendacion": "Los tamaños de tokens.css van en píxeles: con la letra base al doble en los ajustes del navegador, los textos siguen en 16 px (auditoría del 26/12/2026, B4-03). Ampliar la página sí funciona, así que no incumple WCAG 1.4.4. Propuesta: tamaños de letra en rem. Aquí no se cambia."
+    },
+    {
+      "id": "P272",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del estándar de formularios: desde 760 px una tabla que no cabe esconde sus botones",
+      "recomendacion": "El módulo «tabla» deja las tarjetas a los 760 px aunque la tabla todavía no quepa: las acciones quedan fuera de la vista y nada lo indica; una tabla sin acciones tampoco recibe el foco para desplazarla con el teclado (WCAG 2.1.1). El proyecto lo resuelve midiendo la tabla (personal.js, acomodaTablas, y [data-tarjetas] en apd.css). Propuesta: que lo haga el módulo."
+    },
+    {
+      "id": "P273",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-26",
+      "titulo": "Hallazgo del estándar de barra lateral 1.6: nada dice que la lista sigue hacia abajo",
+      "recomendacion": "La lista de secciones se desplaza dentro de la columna y, en una portátil, las últimas quedan escondidas sin señal. El proyecto pone una sombra en el borde de abajo mientras haya más por ver (personal.js, data-sigue; .menu-sigue en apd.css). Propuesta: que la barra la traiga."
     }
   ],
   "resueltos": [
+    {
+      "id": "P256",
+      "titulo": "Señal de que la lista del menú lateral sigue hacia abajo",
+      "como": "Una sombra en el borde de abajo de la lista, abierta o plegada, mientras haya más secciones por ver; se quita al llegar al final.",
+      "fecha": "2026-12-26"
+    },
     {
       "id": "P30",
       "titulo": "Formato exacto de la contraseña derivada que usa el esquema acceso (P30)",
@@ -2038,6 +2051,12 @@
       "titulo": "Hallazgo del estándar 1.9.3: su configuración todavía dice versión 1.9.2, y .ayuda se acomoda mal fuera de un renglón",
       "como": "Lo resolvió el Estándar de formularios 1.9.4 (24/12/2026), con la propuesta del proyecto. La versión coincide en todos los archivos del estándar y las filas fijas valen sólo en .fila, .fila-3 y .fila-2-1. Se quitó el ajuste de .perfil-quien en app/apd.css.",
       "fecha": "2026-12-24"
+    },
+    {
+      "id": "P121",
+      "titulo": "Avisos de renovación por correo: 90 días antes, 30 días antes y el día que vence",
+      "como": "Decisión de Liber del 26/12/2026 (ficha, «90 días, sin perder vigencia»): la renovación abre 90 días antes del vencimiento, así que el aviso de los 90 días (A0) ya lleva el enlace para iniciarla; a los 30 días va un recordatorio (A2) y el día que vence, A3 bis. La renovada a tiempo empieza al día siguiente del vencimiento anterior. Cambia la ventana del art. 47 de los lineamientos. Los envíos dependen del correo del SIA (P23).",
+      "fecha": "2026-12-26"
     }
   ],
   "aplicado_hasta": "2026-10-27T05:59:59.000Z"

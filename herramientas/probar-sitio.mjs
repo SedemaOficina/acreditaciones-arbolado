@@ -1880,7 +1880,7 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   await pg.waitForSelector('[data-error-personas] .aviso');
   comprueba(/Un grupo se arma con 5 personas o más/.test(await texto('[data-error-personas]')) && /marque 1 persona más/.test(await texto('[data-error-personas]')) && /grupos\.html/.test(pg.url()), t('con 4 personas no se arma: dice que son 5 o más y cuántas faltan'));
   await soloA(pg, seis);
-  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-007/), pg.click('[data-armar]')]);
+  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-008/), pg.click('[data-armar]')]);
   await pg.waitForSelector('[data-hecho] .aviso');
   comprueba(/Grupo armado con 6 personas/.test(await texto('[data-hecho]')) && (await pg.$$('[data-filas] tr')).length === 6 && /Por confirmar/.test(await texto('[data-situacion]')) && /del 21 al 25 de diciembre/.test(await texto('#t-grupo')),
     t('el grupo nace completo, con su semana, por confirmar, y se va a su ficha'));
@@ -1896,10 +1896,10 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   await llega4;
   await pg.goto(BASE + 'grupos.html');
   await listoGrupos(pg);
-  comprueba(/^Nueva 6 /.test(await limpio(deCurso('dictaminador-nueva'))) && await pg.locator('[data-vista-tablero] [data-grupo="APD-G-2026-007"]').count() === 0, t('al cancelar, las personas regresan a la espera y el grupo sale del tablero'));
+  comprueba(/^Nueva 6 /.test(await limpio(deCurso('dictaminador-nueva'))) && await pg.locator('[data-vista-tablero] [data-grupo="APD-G-2026-008"]').count() === 0, t('al cancelar, las personas regresan a la espera y el grupo sale del tablero'));
   await pg.goto(BASE + 'grupos-terminados.html');
   await pg.waitForSelector('[data-filas] tr');
-  comprueba(await pg.locator('[data-filas] tr').first().getAttribute('data-grupo') === 'APD-G-2026-007' && /Cancelado.*No se reunió el cupo mínimo en el plazo previsto\./.test(await limpio('[data-filas] tr:first-child')), t('el grupo cancelado aparece primero en «Grupos terminados», con su motivo'));
+  comprueba(await pg.locator('[data-filas] tr').first().getAttribute('data-grupo') === 'APD-G-2026-008' && /Cancelado.*No se reunió el cupo mínimo en el plazo previsto\./.test(await limpio('[data-filas] tr:first-child')), t('el grupo cancelado aparece primero en «Grupos terminados», con su motivo'));
 
   // Asistencia del instructor: no guarda con alguien sin marcar; guarda el día y avisa a quien ya no tiene derecho
   // Hay dos grupos en curso (el del caso «aprobó hoy» termina en la fecha de corte): se abre el que sigue en clases
@@ -2313,7 +2313,7 @@ async function armarGrupo(navegador, ancho, alto, sufijo) {
   comprueba((await pg.inputValue('#fecha_inicio')) === '18/01/2027' && (await texto('[data-armar]')) === 'Armar grupo con 5 personas' && dialogos.includes('beforeunload'), t('B5-02: recargar con cambios lo advierte y conserva la semana y las personas elegidas'));
   await pg.focus('#paso-personas .plan-casilla');
   comprueba(await tabHasta(() => document.activeElement.matches('[data-armar]')), t('Tab llega a «Armar grupo»'));
-  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-007/), pg.keyboard.press('Enter')]);
+  await Promise.all([pg.waitForURL(/grupo\.html\?folio=APD-G-2026-008/), pg.keyboard.press('Enter')]);
   await pg.waitForSelector('[data-hecho] .aviso');
   comprueba(/Grupo armado con 5 personas/.test(await texto('[data-hecho]')) && await pg.evaluate(() => Boolean(document.activeElement.closest('[data-hecho]'))) && /del 18 al 22 de enero de 2027/.test(await texto('#t-grupo'))
     && !/hecho=/.test(pg.url()), t('Intro arma el grupo y lleva a su ficha, con el aviso y el foco en él; recargar no lo repite'));
@@ -2323,12 +2323,12 @@ async function armarGrupo(navegador, ancho, alto, sufijo) {
   // «Atrás» no regresa al formulario ya guardado: va al tablero
   await pg.goBack();
   await listoGrupos(pg);
-  comprueba(await pg.isVisible('[data-vista-tablero]') && /4 grupos|APD-G-2026-007/.test(await texto('[data-vista-tablero]')), t('«Atrás» desde la ficha regresa al tablero, no al formulario ya guardado'));
+  comprueba(await pg.isVisible('[data-vista-tablero]') && /4 grupos|APD-G-2026-008/.test(await texto('[data-vista-tablero]')), t('«Atrás» desde la ficha regresa al tablero, no al formulario ya guardado'));
   // Capacitación y el directivo
   await pg.goto(BASE + 'grupos.html?perfil=capacitacion');
   await listoGrupos(pg);
   await revisa('tablero de Capacitación');
-  await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-007&perfil=capacitacion');
+  await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-008&perfil=capacitacion');
   await pg.waitForSelector('#confirmar:not([hidden])');
   await revisa('ficha de Capacitación');
   // Agregar personas y la semana de un curso de un día
@@ -2383,7 +2383,7 @@ async function armarGrupo(navegador, ancho, alto, sufijo) {
     await p2.click('.arm-dia-curso[data-fecha="2026-12-18"]');
     comprueba((await p2.inputValue('#fecha_inicio')) === '18/12/2026' && /El viernes 18 de diciembre de 2026, con el examen ese mismo día/.test(await p2.textContent('[data-elegida-horario]')), t('curso de un día: elegir otro día lo dice, con su examen ese mismo día'));
     await sinDesborde(p2, t('curso de un día'));
-    await Promise.all([p2.waitForURL(/grupo\.html\?folio=APD-G-2026-007/), p2.click('[data-armar]')]);
+    await Promise.all([p2.waitForURL(/grupo\.html\?folio=APD-G-2026-008/), p2.click('[data-armar]')]);
     await p2.waitForSelector('[data-hecho] .aviso');
     comprueba(/Grupo armado con 3 personas/.test(await p2.textContent('[data-hecho]')), t('curso de un día: el grupo se arma con el mínimo del curso'));
     await c2.close();
@@ -2448,8 +2448,8 @@ async function caminosProgramar(navegador, ancho, alto, sufijo) {
     await Promise.all([p2.waitForURL(/&de=/), enlace.click()]);
     await listoGrupos(p2);
     comprueba((await p2.$$('[data-personas] .plan-persona input')).length === 5 && await p2.isHidden('[data-campo="integracion"]') && (await p2.textContent('[data-bajada]')).includes(`solo para ${izta.nombre}`), t('el grupo propio sólo enseña a su gente y no vuelve a preguntar de quiénes es'));
-    await Promise.all([p2.waitForURL(/grupo\.html\?folio=APD-G-2026-007/), p2.click('[data-armar]')]);
-    const g = await p2.evaluate(() => APD.cargar().then((d) => { const x = d.grupo.find((z) => z.folio === 'APD-G-2026-007'); return [x.integracion, x.organizacion_id]; }));
+    await Promise.all([p2.waitForURL(/grupo\.html\?folio=APD-G-2026-008/), p2.click('[data-armar]')]);
+    const g = await p2.evaluate(() => APD.cargar().then((d) => { const x = d.grupo.find((z) => z.folio === 'APD-G-2026-008'); return [x.integracion, x.organizacion_id]; }));
     comprueba(g[0] === 'especifico' && g[1] === izta.id, t('el grupo queda como propio de esa institución'));
     await c2.close();
   }
@@ -7633,6 +7633,100 @@ async function cancelacion(navegador) {
   });
 }
 
+/* ── Renovada a tiempo (decisión de Liber del 26/12/2026; SOLO=renovada) ──
+   La renovación abre 90 días antes y la nueva empieza al día siguiente del vencimiento de la anterior. Mientras coexisten:
+   «Mis trámites» enseña las dos y dice con cuál se trabaja, «Verificar» manda a la anterior, y cancelar la vigente cancela
+   también la que no ha empezado. Las fechas esperadas se escriben a mano, no se calculan con las funciones del sitio.
+   CAPTURAS_RENOVADA=<carpeta> guarda las pantallas. */
+async function renovadaATiempo(navegador) {
+  const t = (m) => `[renovada] ${m}`;
+  const carpeta = process.env.CAPTURAS_RENOVADA;
+  const nueva = datos.acreditacion.find((a) => a.numero === 'PD-2026-0009'); // 20/01/2027 a 19/01/2028
+  const sol = datos.solicitud.find((x) => x.id === nueva.solicitud_id);
+  const previa = datos.acreditacion.find((a) => a.id === sol.acreditacion_anterior_id); // vence el 19/01/2027
+  comprueba(previa.vence_en === '2027-01-19' && nueva.vigente_desde === '2027-01-20' && nueva.vence_en === '2028-01-19' && datos.estado_acreditacion[nueva.numero] === 'por_iniciar',
+    t('ficticios: la nueva empieza al día siguiente del vencimiento anterior y vence un año después'));
+  for (const [ancho, alto, donde] of [[390, 844, 'telefono'], [1280, 900, 'escritorio']]) {
+    const movil = ancho < 600;
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil, deviceScaleFactor: carpeta ? 2 : 1 });
+    const page = await c.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    const foto = async (nombre, donde2) => { if (carpeta && !donde2) { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400); } if (carpeta) await (donde2 ? page.locator(donde2).first() : page).screenshot({ path: join(carpeta, `${nombre}-${donde}.png`), ...(donde2 ? {} : { fullPage: true }) }); };
+    const verifica = async (numero) => {
+      await page.goto(BASE + 'verificar.html');
+      await page.fill('#numero', numero);
+      await page.click('[data-accion="enviar"]');
+      await page.waitForSelector('[data-verificacion]:not([hidden])');
+      return (await page.textContent('[data-verificacion]')).replace(/\s+/g, ' ').trim();
+    };
+    const mias = async () => {
+      await page.goto(BASE + 'tramites.html');
+      await page.waitForSelector('[data-acreditaciones] .ficha');
+      return (await page.locator('[data-acreditaciones] > .ficha').allTextContents()).map((x) => x.replace(/\s+/g, ' '));
+    };
+    await page.goto(BASE + 'index.html');
+    comprueba(/90 días antes de que venza/.test(await page.textContent('main')), t(`${donde}: la página de inicio dice 90 días`));
+    await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), nueva.solicitante_id);
+    let f = await mias();
+    comprueba(f.length === 2 && f[0].includes(previa.numero) && /Vigente · ya renovada/.test(f[0]) && /Trabaja con esta hasta el 19\/01\/2027; desde el 20\/01\/2027, con la PD-2026-0009/.test(f[0])
+      && /Renovación por iniciar/.test(f[1]) && /empieza el 20\/01\/2027\. Hasta entonces, usa la/.test(f[1]) && !f.some((x) => /Renovar/.test(x)),
+      t(`${donde}: «Mis trámites» enseña las dos, primero la que vale hoy, sin «Renovar»`));
+    await sinDesborde(page, t(`mis trámites en ${donde}`));
+    await foto('1-mis-tramites');
+    let v = await verifica(nueva.numero);
+    comprueba(/^Todavía no empieza: vigente desde el 20\/01\/2027/.test(v) && /Antes del 20\/01\/2027, pide la credencial anterior/.test(v), t(`${donde}: «Verificar» dice que la renovada todavía no empieza`));
+    await sinDesborde(page, t(`verificar en ${donde}`));
+    await foto('2-verificar');
+    v = await verifica(previa.numero);
+    comprueba(/^Vigente hasta el 19\/01\/2027/.test(v), t(`${donde}: «Verificar» dice que la anterior sigue vigente`));
+    // Cancelar sólo la renovada: el diálogo dice que la anterior sigue; no se confirma
+    await page.goto(BASE + `acreditacion.html?numero=${nueva.numero}&perfil=directivo`);
+    await page.waitForSelector('[data-situacion] .estado');
+    await foto('3-ficha-del-personal');
+    await page.locator('button', { hasText: 'Cancelar acreditación' }).click();
+    comprueba((await page.textContent('#dlg-cancelar')).includes(`${previa.numero}, sigue vigente hasta el 19/01/2027`), t(`${donde}: cancelar sólo la renovada avisa que la anterior sigue vigente`));
+    // Cancelada sólo la renovada (revisión independiente del 26/12/2026): el correo y «Mis trámites» dicen que la anterior vale
+    const guardado = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+    await page.fill('#motivo-cancelar', 'Motivo ficticio de la prueba de cancelación');
+    await page.fill('#fundamento-cancelar', '[Art. __, fracc. __]');
+    await page.locator('#dlg-cancelar button', { hasText: 'Sí, cancelar la acreditación' }).click();
+    await page.waitForFunction(() => /Cancelada/.test(document.querySelector('[data-situacion]').textContent));
+    const hecho = (await page.locator('[data-hecho]').evaluate((n) => n.textContent)).replace(/\s+/g, ' ');
+    comprueba(/Tu acreditación anterior sigue vigente hasta el martes 19 de enero de 2027: puedes seguir trabajando con ella/.test(hecho) && !/no puedes/.test(hecho), t(`${donde}: el correo de la renovada cancelada dice que la anterior sigue vigente`));
+    f = await mias();
+    comprueba(f.length === 2 && f[0].includes(previa.numero) && /Sigue vigente: puedes trabajar con ella hasta el 19\/01\/2027/.test(f[0]) && f[1].includes(nueva.numero) && /canceló esta acreditación/.test(f[1]) && f[1].includes(`La ${previa.numero} sigue vigente`),
+      t(`${donde}: cancelada sólo la renovada, «Mis trámites» enseña primero la vigente`));
+    await sinDesborde(page, t(`mis trámites con la renovada cancelada en ${donde}`));
+    await foto('5-solo-renovada-cancelada');
+    comprueba(/^Vigente hasta el 19\/01\/2027/.test(await verifica(previa.numero)) && /^Cancelada/.test(await verifica(nueva.numero)), t(`${donde}: «Verificar»: la anterior vigente y la renovada cancelada`));
+    // Las mismas cuentas que la base: los dos años desde la cancelación, la que se emite después y el 29 de febrero
+    const cuentas = await page.evaluate(async ({ id, hoy }) => {
+      const d = await APD.cargar(); const persona = d.solicitante.find((x) => x.id === id);
+      return { antes: APD.podaContinuaDesde(d, persona, hoy), fin: APD.podaContinuaDesde(d, persona, '2027-01-19'), despues: APD.podaContinuaDesde(d, persona, '2027-01-20'),
+        nueva: APD.vigenciaNueva(d, id, 'poda', '2027-01-15'), bisiesto: ['2028-02-28', '2028-02-29', '2028-03-01'].map((x) => APD.vigenciaNueva({ acreditacion: [] }, id, 'poda', x).vence), hoy: APD.hoy(d) };
+    }, { id: nueva.solicitante_id, hoy: undefined });
+    comprueba(cuentas.antes === cuentas.hoy && cuentas.fin === cuentas.hoy && cuentas.despues === null, t(`${donde}: la poda se cuenta desde la cancelación, igual que en la base (${JSON.stringify(cuentas)})`));
+    comprueba(cuentas.nueva.desde === '2027-01-20' && cuentas.nueva.vence === '2028-01-19' && cuentas.bisiesto.join() === '2029-02-27,2029-02-28,2029-02-28', t(`${donde}: vigencia de una nueva y de la que empieza el 29 de febrero, igual que en la base`));
+    await page.evaluate((x) => { localStorage.clear(); for (const [k, y] of Object.entries(JSON.parse(x))) localStorage.setItem(k, y); }, guardado);
+    // Cancelar la vigente: el diálogo avisa y se cancelan las dos
+    await page.goto(BASE + `acreditacion.html?numero=${previa.numero}&perfil=directivo`);
+    await page.waitForSelector('[data-situacion] .estado');
+    await page.locator('button', { hasText: 'Cancelar acreditación' }).click();
+    comprueba(/Su renovación ya emitida \(PD-2026-0009, que empieza el 20\/01\/2027\) también se cancela/.test(await page.textContent('#dlg-cancelar')), t(`${donde}: cancelar la vigente avisa que su renovación también se cancela`));
+    await page.waitForTimeout(300);
+    await foto('4-cancelar', '#dlg-cancelar');
+    await page.fill('#motivo-cancelar', 'Motivo ficticio de la prueba de cancelación');
+    await page.fill('#fundamento-cancelar', '[Art. __, fracc. __]');
+    await page.locator('#dlg-cancelar button', { hasText: 'Sí, cancelar la acreditación' }).click();
+    await page.waitForFunction(() => /Cancelada/.test(document.querySelector('[data-situacion]').textContent));
+    comprueba(/^Cancelada/.test(await verifica(previa.numero)) && /^Cancelada/.test(await verifica(nueva.numero)), t(`${donde}: al cancelar la vigente, «Verificar» muestra canceladas las dos`));
+    comprueba(!errores.length, t(`${donde}: sin errores${errores.length ? ': ' + errores[0] : ''}`));
+    await c.close();
+  }
+}
+
 /* ── Reposición de la credencial (P140; sesión de trabajo del 23/10/2026, parte B; SOLO=reposicion) ──
    La persona con su acreditación vigente pide la reposición desde «Mis trámites» con el acta (PDF o foto, de hasta 5 MB,
    con el módulo de archivos del estándar); el personal revisa el acta en la ficha de la acreditación (observaciones o la
@@ -8193,8 +8287,10 @@ async function recorridoCuatroCursos(navegador, ancho, alto, cursos) {
       }
       const verif = ((await pg.textContent('[data-verificacion]')) || '').replace(/\s+/g, ' ');
       const fin = ((await pg.textContent('.recorrido')) || '').replace(/\s+/g, ' ');
-      comprueba(/Vigente hasta el/.test(verif) && new RegExp(tipo === 'poda' ? 'PD-2026-\\d{4}' : 'DT-2026-\\d{4}').test(verif) && fin.includes(nombre.toLocaleLowerCase('es-MX')),
-        t(`${curso}: termina con su acreditación ${tipo === 'poda' ? 'PD' : 'DT'} vigente y la barra nombra el curso («${verif.slice(0, 70)}»)`));
+      // La de dictaminador del recorrido se renueva antes de vencer (24/12/2026): la nueva empieza al día siguiente (26/12/2026)
+      const dice = curso === 'dictaminador-renovacion' ? /Todavía no empieza: vigente desde el 25\/12\/2026/ : /Vigente hasta el/;
+      comprueba(dice.test(verif) && new RegExp(tipo === 'poda' ? 'PD-2026-\\d{4}' : 'DT-2026-\\d{4}').test(verif) && fin.includes(nombre.toLocaleLowerCase('es-MX')),
+        t(`${curso}: termina con su acreditación ${tipo === 'poda' ? 'PD' : 'DT'} y la barra nombra el curso («${verif.slice(0, 70)}»)`));
       const g = await pg.evaluate(async () => {
         const d = await APD.cargar(); const st = JSON.parse(localStorage.getItem('apd.recorrido'));
         const gr = d.grupo.find((x) => x.folio === st.grupo);
@@ -8518,7 +8614,7 @@ async function textosCorreos(navegador, ancho, alto) {
     const vistos = await page.evaluate(() => {
       const cita = 'miércoles 16 de diciembre de 2026 a las 10:30', sede = 'Vivero Nezahualcóyotl';
       const d = { folio: 'APD-S-2026-00001', dato: 'para quién trabajas', sede, dias: 10, limite: 'viernes 15 de enero de 2027', ultima: true, cita, publico: true, fecha: '16/12/2026', informes: 'de lunes a viernes, de 9:00 a 15:00',
-        anterior: '14/12/2026', fechas: 'del lunes 11 de enero de 2027 al viernes 15 de enero de 2027', hora: '09:00', lugar: 'Aula de capacitación del Vivero Nezahualcóyotl', examen: cita, enMarcha: true, tipo: 'poda y derribo', vence: '16 de diciembre de 2027' };
+        anterior: '14/12/2026', fechas: 'del lunes 11 de enero de 2027 al viernes 15 de enero de 2027', hora: '09:00', lugar: 'Aula de capacitación del Vivero Nezahualcóyotl', examen: cita, enMarcha: true, tipo: 'poda y derribo', vence: '16 de diciembre de 2027', desde: 'miércoles 20 de enero de 2027', hasta: 'martes 19 de enero de 2027' };
       const caja = document.createElement('div');
       document.querySelector('main').replaceChildren(caja);
       return Object.keys(APD_CORREO.TEXTOS).map((k) => {
@@ -9347,7 +9443,7 @@ async function ajustes25(navegador) {
       && (await pg.getAttribute('[data-sesion-personal] a[href="grupos.html?perfil=capacitacion"]', 'aria-current')) === 'page'
       && await pg.isHidden('[data-espera]'),
       t('menú de pruebas: «Capacitación» entra a «Grupos» con el perfil capacitación, sin las personas que esperan (las arma Atención de trámites)'));
-    // Un grupo de dictaminador con sus seis personas, armado para el 11 de enero (APD-G-2026-007)
+    // Un grupo de dictaminador con sus seis personas, armado para el 11 de enero (APD-G-2026-008)
     await pg.evaluate(() => APD.cargar().then((d) => {
       const folio = APD_PERSONAL.siguienteFolioGrupo(d);
       return APD_PERSONAL.guardaGrupo({ tipo: 'crear', grupo_id: `prueba-grupo:${folio}:orden`, folio, tipo_acreditacion: 'dictaminador', modalidad: 'nueva', integracion: 'combinado', organizacion_id: null,
@@ -9356,7 +9452,7 @@ async function ajustes25(navegador) {
     await pg.reload();
     await pg.waitForSelector(reciben);
     const orden = await pg.$$eval(reciben, (l) => l.map((x) => x.dataset.grupo));
-    comprueba(orden.join() === 'APD-G-2026-005,APD-G-2026-007', t(`inicio: lo que le toca a Capacitación, del más próximo al más lejano (${orden.join(', ')})`));
+    comprueba(orden.join() === 'APD-G-2026-005,APD-G-2026-008', t(`inicio: lo que le toca a Capacitación, del más próximo al más lejano (${orden.join(', ')})`));
     const demas = await pg.$$eval('[data-grupos] .gr-fila', (l) => l.map((x) => x.dataset.grupo));
     comprueba(demas.join() === 'APD-G-2026-003,APD-G-2026-004' && /Lo completa Atención de trámites/.test(await texto(pg, '[data-grupos] [data-grupo="APD-G-2026-004"]')), t(`los demás grupos, aparte; al que le faltan personas lo completa Atención de trámites (${demas.join(', ')})`));
     await sinDesborde(pg, t('inicio de Capacitación a 1280 px'));
@@ -9367,7 +9463,7 @@ async function ajustes25(navegador) {
     await pg.setViewportSize({ width: 1280, height: 900 });
 
     // Un grupo completo con su semana: Capacitación le asigna la persona instructora (sin confirmar) y luego lo confirma
-    await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-007&perfil=capacitacion');
+    await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-008&perfil=capacitacion');
     await pg.waitForSelector('#confirmar:not([hidden])');
     const ops = await pg.$$eval('#instructor option', (l) => l.filter((o) => o.value).map((o) => [o.value, o.disabled]));
     comprueba((await texto(pg, '#confirmar [data-accion="enviar"]')) === 'Asignar y confirmar el grupo' && await pg.isVisible('[data-asignar="solo"]') && ops.every(([, dis]) => !dis)
@@ -9386,17 +9482,17 @@ async function ajustes25(navegador) {
     await pg.goto(BASE + 'capacitacion.html');
     await pg.waitForURL(/grupos\.html\?perfil=capacitacion/);
     await pg.waitForSelector(reciben);
-    const fila8 = await texto(pg, '[data-grupos-mios] [data-grupo="APD-G-2026-007"]');
-    comprueba(/A más tardar el lunes 4 de enero/.test(fila8) && (await texto(pg, '[data-grupos-mios] [data-grupo="APD-G-2026-007"] a.btn')) === 'Confirmar el grupo',
+    const fila8 = await texto(pg, '[data-grupos-mios] [data-grupo="APD-G-2026-008"]');
+    comprueba(/A más tardar el lunes 4 de enero/.test(fila8) && (await texto(pg, '[data-grupos-mios] [data-grupo="APD-G-2026-008"] a.btn')) === 'Confirmar el grupo',
       t(`capacitacion.html lleva a «Grupos»; el grupo con todo dice hasta cuándo se confirma y su botón es «Confirmar el grupo» («${fila8}»)`));
-    await pg.click('[data-grupos-mios] [data-grupo="APD-G-2026-007"] a.btn');
+    await pg.click('[data-grupos-mios] [data-grupo="APD-G-2026-008"] a.btn');
     await pg.waitForSelector('#confirmar:not([hidden])');
     comprueba((await texto(pg, '#confirmar [data-accion="enviar"]')) === 'Confirmar el grupo' && (await pg.inputValue('#instructor')) === 'instructor2.ficticio', t('ficha: con la persona instructora ya asignada, «Confirmar el grupo»'));
     const llegaC = pg.waitForURL(/hecho=confirmado/);
     await pg.click('#confirmar [data-accion="enviar"]');
     await llegaC;
     await pg.waitForSelector('[data-situacion] .estado');
-    const g8 = await pg.evaluate(() => APD.cargar().then((d) => { const g = d.grupo.find((x) => x.folio === 'APD-G-2026-007'); return `${g.estado} ${g.instructor} ${String(g.hora_entrada).slice(0, 5)}`; }));
+    const g8 = await pg.evaluate(() => APD.cargar().then((d) => { const g = d.grupo.find((x) => x.folio === 'APD-G-2026-008'); return `${g.estado} ${g.instructor} ${String(g.hora_entrada).slice(0, 5)}`; }));
     comprueba(g8 === 'confirmado instructor2.ficticio 09:00' && /Confirmado/.test(await texto(pg, '[data-situacion]')), t(`Capacitación confirma el grupo (${g8})`));
     // Cambiar la persona instructora durante el curso (APD-G-2026-003, en curso): sólo Capacitación
     await pg.goto(BASE + 'grupo.html?folio=APD-G-2026-003&perfil=capacitacion#t-confirmar');
@@ -9772,7 +9868,11 @@ async function ordenMisTramites(navegador, ancho, alto) {
         if (pide.lastIndexOf(true) > pide.indexOf(false) && pide.includes(false)) mal.push('acreditación con algo por hacer, después');
         if (acs.some((f) => { const x = f.querySelector('.ficha-reposicion'); return x && !antes(x, f.querySelector(':scope > .datos')); })) mal.push('reposición');
         const tipos = acs.map((f) => f.querySelector('.ficha-titulo').textContent);
-        if (new Set(tipos).size !== tipos.length) mal.push('acreditación sustituida sin plegar');
+        // Renovada a tiempo (26/12/2026): se ven las dos, primero la que vale hoy; en los demás casos, una por tipo
+        const estados = acs.map((f) => f.querySelector('.estado').textContent.trim());
+        const espera = estados.indexOf('Renovación por iniciar');
+        if (new Set(tipos).size !== tipos.length - (espera >= 0 ? 1 : 0)) mal.push('acreditación sustituida sin plegar');
+        if (espera >= 0 && !(estados.indexOf('Vigente · ya renovada') >= 0 && estados.indexOf('Vigente · ya renovada') < espera)) mal.push('la renovada, antes que la que vale hoy');
         const pl = document.querySelector('[data-acreditaciones] > details');
         if (pl && (pl.open || !pl.querySelector('.ficha'))) mal.push('plegado');
         if (document.documentElement.scrollWidth > innerWidth) mal.push('desborde');
@@ -11857,7 +11957,7 @@ async function gruposTerminados(navegador, ancho, alto) {
     await page.fill('#buscar', '2026-001');
     comprueba(await espera('APD-G-2026-001'), t('buscar por folio'));
     await page.fill('#buscar', 'nada que coincida');
-    comprueba(await espera('') && await page.isVisible('[data-tabla-vacia]') && /Se muestran 0 de 3/.test(await page.textContent('[data-cuenta]')), t('sin coincidencias lo dice'));
+    comprueba(await espera('') && await page.isVisible('[data-tabla-vacia]') && /Se muestran 0 de 4/.test(await page.textContent('[data-cuenta]')), t('sin coincidencias lo dice'));
     await page.fill('#buscar', '');
     await espera(todos);
     // Filtros: van en la dirección y se conservan al volver de la ficha
@@ -12230,6 +12330,145 @@ async function menuPorPerfil(navegador, ancho, alto) {
   } finally { await c.close(); }
 }
 
+/* ── Pantallas y accesibilidad (auditoría del 26/12/2026: B1-01 a B1-03, B4-01, B4-02 y P256; SOLO=pantallas26) ── */
+async function pantallas26(navegador) {
+  const t = (m) => `[pantallas 26/12] ${m}`;
+  const revisaAxe = revisaAxe26(t);
+  const abre = async (ancho, alto, ruta, sel) => {
+    const x = await contexto26(navegador, ancho, alto);
+    await x.page.goto(BASE + ruta);
+    await x.page.waitForSelector(sel, { state: 'attached' });
+    return x;
+  };
+  const sinErrores = (x, donde) => comprueba(!x.errores.length, t(`${donde}: sin errores en la consola${x.errores.length ? ': ' + x.errores.slice(0, 3).join(' | ') : ''}`));
+
+  // B1-02: con cada perfil y cada pantalla de su menú, nada marcado hidden se ve
+  await Promise.all([[390, 844], [1280, 800]].map(async ([ancho, alto]) => {
+    const { c, page } = await contexto26(navegador, ancho, alto);
+    const vistos = [];
+    let n = 0;
+    for (const [perfil, [entrada]] of Object.entries(MENU_ESPERADO)) {
+      await page.goto(BASE + entrada);
+      await page.waitForSelector('[data-sesion-personal] nav a', { state: 'attached' });
+      const rutas = await page.$$eval('[data-sesion-personal] nav a', (l) => l.map((a) => a.getAttribute('href')));
+      for (const r of rutas) {
+        await page.goto(BASE + r, { waitUntil: 'networkidle' });
+        n += 1;
+        for (const x of await page.$$eval('[hidden]', (l) => l.filter((e) => e.checkVisibility() && e.getBoundingClientRect().height > 0).map((e) => e.className || e.tagName))) vistos.push(`${perfil} en ${r}: ${x}`);
+      }
+    }
+    comprueba(n > 25 && !vistos.length, t(`${ancho}: en las ${n} pantallas de los menús de todos los perfiles, nada marcado como oculto se ve${vistos.length ? `: ${vistos.join('; ')}` : ''}`));
+    await c.close();
+  }));
+  for (const [perfil, espera] of [['directivo', 0], ['capacitacion', 0], ['administracion', 1]]) {
+    const { c, page } = await abre(1280, 800, `configuracion.html?perfil=${perfil}`, '[data-calendario-inhabiles]:not([hidden])');
+    comprueba(await page.locator('[data-inhabil-agregar]:visible').count() === espera, t(`configuración, ${perfil}: «Agregar un día inhábil» ${espera ? 'se ve' : 'no se ve'}`));
+    await c.close();
+  }
+
+  // B1-01: de 640 a 1366 px, con el menú plegado y abierto, ningún botón de una tabla queda fuera de su marco ni de la página
+  const G = (e) => `grupo.html?folio=${datos.grupo.find((g) => g.estado === e).folio}`;
+  await Promise.all(['revision.html', 'citas.html', 'grupos.html', 'grupos.html?perfil=capacitacion', 'grupos-terminados.html', 'credenciales.html', 'reposiciones.html', 'acreditaciones.html', 'facturacion.html', G('en_integracion'), G('en_curso')].map(async (ruta) => {
+    const x = await abre(1366, 800, ruta, 'main .tabla-marco tbody tr');
+    const { c, page } = x;
+    const fuera = [];
+    for (const abierto of [false, true]) {
+      for (const ancho of [640, 700, 759, 760, 768, 820, 853, 911, 1000, 1024, 1093, 1120, 1180, 1279, 1280, 1366]) {
+        await page.setViewportSize({ width: ancho, height: 800 });
+        const plegar = page.locator('.menu-plegar');
+        if (ancho >= 1024 && await plegar.count() && (await plegar.getAttribute('aria-expanded') === 'true') !== abierto) await plegar.press('Enter');
+        await page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))); }));
+        const mal = await page.evaluate(() => [...document.querySelectorAll('main .tabla-marco tbody :is(a, button)')].filter((b) => {
+          const m = b.closest('.tabla-marco').getBoundingClientRect(); const r = b.getBoundingClientRect();
+          return b.checkVisibility() && (r.right > m.right + 1 || r.left < m.left - 1 || r.right > innerWidth);
+        }).length);
+        if (mal) fuera.push(`${ancho}${abierto ? ' con el menú abierto' : ''}: ${mal}`);
+      }
+    }
+    comprueba(!fuera.length, t(`${ruta}: de 640 a 1366 px, todos los botones de sus tablas a la vista${fuera.length ? ` (${fuera.join('; ')})` : ''}`));
+    sinErrores(x, ruta);
+    await c.close();
+  }));
+  for (const ancho of [768, 1024]) {
+    const { c, page } = await abre(ancho, 800, 'revision.html', '[data-filas] tr');
+    comprueba(await page.locator('#lista-bandeja[data-tarjetas]').count() === 1, t(`${ancho}: la bandeja se ve en tarjetas`));
+    await sinDesborde(page, t(`bandeja en tarjetas a ${ancho}`));
+    await revisaAxe(page, `bandeja en tarjetas a ${ancho}`);
+    await c.close();
+  }
+
+  // B4-01: asistencia con dos personas sin marcar, y con todas
+  for (const [ancho, alto] of [[390, 844], [1280, 800]]) {
+    const x = await abre(ancho, alto, 'asistencia.html?folio=APD-G-2026-003', '.asistencia-fila');
+    const { c, page } = x;
+    const guardar = async () => { await page.click('[data-guardar]'); await page.waitForSelector('[data-falta-marcar] .aviso, [data-falta-marcar].aviso'); };
+    const mira = () => page.evaluate(() => ({
+      enlaces: [...document.querySelectorAll('[data-faltan] a')].map((a) => a.textContent), texto: document.querySelector('[data-falta-marcar]').textContent,
+      filas: [...document.querySelectorAll('.asistencia-fila')].filter((f) => f.querySelector('[data-falta]')?.checkVisibility()).map((f) => [f.querySelector('.asis-nombre').textContent, f.querySelector('[data-falta]').textContent,
+        [...f.querySelectorAll('input')].every((r) => r.getAttribute('aria-invalid') === 'true' && r.getAttribute('aria-describedby') === f.querySelector('[data-falta]').id)])
+    }));
+    const total = await page.locator('.asistencia-fila').count();
+    await guardar();
+    let m = await mira();
+    comprueba(m.filas.length === total && m.enlaces.length === 5 && m.texto.includes(`y ${total - 5} más`), t(`${ancho}: sin marcar a nadie, cinco enlaces y «y ${total - 5} más»; cada fila con su error (${m.filas.length})`));
+    for (let i = 0; i < total; i++) if (i !== 1 && i !== 3) await page.locator('.asistencia-fila').nth(i).locator('input[value="si"]').evaluate((r) => r.click());
+    await guardar();
+    m = await mira();
+    comprueba(m.enlaces.length === 2 && m.filas.length === 2 && m.filas.every(([q, e, ligado]) => m.enlaces.includes(q) && e === 'Error: falta marcar' && ligado),
+      t(`${ancho}: con 2 personas sin marcar, el aviso trae sus 2 enlaces y cada fila su error, ligado a «Sí» y «No» (${JSON.stringify(m)})`));
+    await sinDesborde(page, t(`asistencia sin marcar a ${ancho}`));
+    await revisaAxe(page, `asistencia sin marcar a ${ancho}`);
+    await page.locator('[data-faltan] a').nth(1).press('Enter');
+    const foco = await page.evaluate((a) => ({ quien: document.activeElement.closest('.asistencia-fila')?.querySelector('.asis-nombre').textContent, valor: document.activeElement.value,
+      libre: a < 1024 || document.activeElement.closest('.asistencia-fila').getBoundingClientRect().bottom <= document.querySelector('.barra-acciones-fija').getBoundingClientRect().top + 1 }), ancho);
+    comprueba(foco.quien === m.enlaces[1] && foco.valor === 'si' && foco.libre, t(`${ancho}: el enlace lleva el foco al «Sí» de esa persona, sin que lo tape la barra (${JSON.stringify(foco)})`));
+    await page.keyboard.press('Space');
+    m = await mira();
+    comprueba(m.enlaces.length === 1 && m.filas.length === 1 && /1 persona:/.test(m.texto), t(`${ancho}: al marcarla, su error y su enlace se quitan (${JSON.stringify(m)})`));
+    await page.locator('.asistencia-fila').nth(1).locator('input[value="no"]').evaluate((r) => r.click());
+    comprueba(await page.locator('[data-falta-marcar]').isHidden(), t(`${ancho}: sin nadie por marcar, el aviso se quita`));
+    sinErrores(x, `asistencia a ${ancho}`);
+    await c.close();
+  }
+
+  // B4-02: «Asistencia por día», que no cabe a 768 px, recibe el foco con su nombre y se desplaza con las flechas
+  for (const e of ['en_curso', 'concluido']) {
+    const { c, page } = await abre(768, 1024, G(e), '[data-conc-filas] tr');
+    const marco = page.locator('[data-concentrado]');
+    const a = await marco.evaluate((x) => ({ tab: x.tabIndex, rol: x.getAttribute('role'), nombre: document.getElementById(x.getAttribute('aria-labelledby'))?.textContent }));
+    await marco.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => document.querySelector('[data-concentrado]').scrollLeft > 0, null, { timeout: 2000 }).catch(() => {});
+    comprueba(a.tab === 0 && a.rol === 'region' && /^Asistencia del grupo/.test(a.nombre || '') && await marco.evaluate((x) => x.scrollLeft > 0), t(`grupo ${e} a 768: «Asistencia por día» se desplaza con el teclado (${JSON.stringify(a)})`));
+    await revisaAxe(page, `grupo ${e} a 768`);
+    await page.setViewportSize({ width: 1366, height: 800 });
+    await page.waitForFunction(() => !document.querySelector('[data-concentrado]').hasAttribute('tabindex'), null, { timeout: 2000 }).catch(() => {});
+    comprueba(await marco.evaluate((x) => !x.hasAttribute('tabindex') && !x.hasAttribute('role')), t(`grupo ${e} a 1366: donde cabe, no es una parada del teclado`));
+    await c.close();
+  }
+
+  // B1-03: los días de la agenda caben en su tarjeta en el teléfono más angosto
+  for (const ancho of [320, 344, 390]) {
+    const { c, page } = await abre(ancho, 700, 'citas.html', '.agenda-semana-dia');
+    const mal = await page.evaluate(() => { const d = document.querySelector('.agenda-semana').getBoundingClientRect(); const l = [...document.querySelectorAll('.agenda-semana-dia')].map((x) => x.getBoundingClientRect());
+      return l.filter((r, i) => r.right > d.right + 1 || l.some((o, j) => j > i && r.right > o.left + 1 && o.right > r.left + 1 && r.bottom > o.top + 1 && o.bottom > r.top + 1)).length; });
+    comprueba(!mal, t(`${ancho}: los días de la agenda caben sin encimarse${mal ? ` (${mal})` : ''}`));
+    await c.close();
+  }
+
+  // P256: la sombra del menú se ve mientras haya más secciones abajo y se quita al llegar al final o si caben todas
+  for (const [ancho, alto, ruta, sigue] of [[1280, 720, 'revision.html', true], [1366, 768, 'revision.html?perfil=administracion', true], [1024, 768, 'revision.html?perfil=administracion', true], [1920, 1080, 'revision.html', false]]) {
+    const { c, page } = await abre(ancho, alto, ruta, '.menu-secciones a');
+    await page.waitForTimeout(300);
+    const ve = () => page.evaluate(() => getComputedStyle(document.querySelector('.menu-sigue') || document.body, '::before').content !== 'none');
+    const antes = await ve();
+    await page.evaluate(() => { const m = document.querySelector('.menu-secciones'); m.scrollTop = m.scrollHeight; });
+    await page.waitForTimeout(150);
+    comprueba(antes === sigue && !(await ve()), t(`menú a ${ancho} × ${alto} (${ruta}): ${sigue ? 'la sombra dice que sigue y se quita al final' : 'caben todas, sin sombra'}`));
+    await c.close();
+  }
+}
+
 // SOLO=guardado corre sólo el recorrido guardado y los caminos del cotejo; SOLO=grupos, sólo grupos y asistencia (para depurar)
 const solo = process.env.SOLO || '';
 const toca = (...nombres) => !solo || nombres.includes(solo);
@@ -12301,6 +12540,7 @@ try {
     await parte('menú sin encimados a 1280', () => menuSinEncimados(navegador, 1280, 900));
     await parte('menú sin encimados a 1680', () => menuSinEncimados(navegador, 1680, 1000));
   }
+  if (toca('pantallas26')) await parte('pantallas y accesibilidad del 26/12', () => pantallas26(navegador));
   if (toca('franja')) {
     await parte('sin franja al registrar a 1100', () => sinFranjaAlRegistrar(navegador, 1100, 800));
     await parte('sin franja al registrar a 1440', () => sinFranjaAlRegistrar(navegador, 1440, 900));
@@ -12329,6 +12569,7 @@ try {
   // Ajustes del equipo de la Dirección (25/10/2026): carrera escrita de punta a punta y duración del curso
   if (toca('ajustes')) await parte('ajustes del equipo', () => ajustesEquipo(navegador));
   if (toca('cancelacion')) await parte('cancelación de acreditaciones', () => cancelacion(navegador));
+  if (toca('renovada')) await parte('renovada a tiempo', () => renovadaATiempo(navegador));
   if (toca('reposicion')) await parte('reposición de credenciales', () => reposicionCredencial(navegador));
   if (toca('facturacion')) await parte('buscador de facturación', () => buscadorFacturacion(navegador));
   if (toca('facturacion', 'factura-cita')) await parte('factura a su nombre en la cita', () => facturaEnCita(navegador));

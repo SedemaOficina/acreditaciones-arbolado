@@ -33,9 +33,9 @@
   "cita.personal": {"tabla": "cita", "campos": ["id", "solicitud_id", "programada_en", "resultado", "observacion", "pausada_en", "atendida_por", "atendida_en", "anulada"]},
   "revision.propia": {"tabla": "revision", "campos": ["id", "solicitud_id", "resultado", "observacion_general", "revisada_en"]},
   "revision.personal": {"tabla": "revision", "campos": ["id", "solicitud_id", "resultado", "observacion_general", "revisor", "revisada_en"]},
-  "acreditacion.propia": {"tabla": "acreditacion", "campos": ["id", "numero", "solicitante_id", "solicitud_id", "tipo_acreditacion", "emitida_en", "vence_en", "entregada_en", "cancelada_en", "cancelacion_motivo", "cancelacion_fundamento", "origen"]},
-  "acreditacion.renglon": {"tabla": "acreditacion", "campos": ["id", "numero", "solicitante_id", "solicitud_id", "tipo_acreditacion", "emitida_en", "vence_en", "entregada_en", "cancelada_en", "origen"]},
-  "acreditacion.completa": {"tabla": "acreditacion", "campos": ["id", "numero", "solicitante_id", "solicitud_id", "tipo_acreditacion", "emitida_en", "vence_en", "entregada_en", "cancelada_en", "cancelacion_motivo", "cancelacion_fundamento", "cancelada_por", "origen", "folio_origen"]},
+  "acreditacion.propia": {"tabla": "acreditacion", "campos": ["id", "numero", "solicitante_id", "solicitud_id", "tipo_acreditacion", "emitida_en", "vigente_desde", "vence_en", "entregada_en", "cancelada_en", "cancelacion_motivo", "cancelacion_fundamento", "origen"]},
+  "acreditacion.renglon": {"tabla": "acreditacion", "campos": ["id", "numero", "solicitante_id", "solicitud_id", "tipo_acreditacion", "emitida_en", "vigente_desde", "vence_en", "entregada_en", "cancelada_en", "origen"]},
+  "acreditacion.completa": {"tabla": "acreditacion", "campos": ["id", "numero", "solicitante_id", "solicitud_id", "tipo_acreditacion", "emitida_en", "vigente_desde", "vence_en", "entregada_en", "cancelada_en", "cancelacion_motivo", "cancelacion_fundamento", "cancelada_por", "origen", "folio_origen"]},
   "reposicion.propia": {"tabla": "reposicion", "campos": ["id", "acreditacion_id", "motivo", "acta_nombre_original", "acta_nombre_archivo", "estado", "estado_desde", "observacion", "solicitada_en", "pago_monto", "factura_id", "repuesta_en"]},
   "reposicion.personal": {"tabla": "reposicion", "campos": ["id", "acreditacion_id", "motivo", "acta_nombre_original", "acta_nombre_archivo", "acta_tipo_mime", "acta_tamano_bytes", "estado", "estado_desde", "observacion", "solicitada_en", "revisada_por", "revisada_en", "pago_monto", "factura_id", "repuesta_en", "repuesta_por", "credencial_devuelta"]},
   "factura.renglon": {"tabla": "factura", "campos": ["id", "folio_fiscal", "rfc_emisor", "rfc_receptor", "nombre_receptor", "total", "fecha_emision", "metodo_pago", "registrada_en"]},
@@ -62,7 +62,7 @@
   "dato.corregible": {"tabla": "dato_corregible", "campos": ["clave", "nombre", "entidad", "hasta", "evidencia", "activo"]},
   "material.personal": {"tabla": "material_estudio", "campos": ["id", "clave", "titulo", "descripcion", "edicion", "tipo_acreditacion", "temas", "orden", "publicado", "nombre_archivo", "tamano_bytes", "paginas", "vigente", "cargado_en"]},
   "material.publico": {"tabla": "material_publico", "campos": ["id", "clave", "titulo", "descripcion", "edicion", "tipo_acreditacion", "temas", "orden", "nombre_archivo", "tamano_bytes", "paginas", "cargado_en"]},
-  "verificacion": {"tabla": "verificacion_publica", "campos": ["numero", "nombre", "tipo", "emitida_en", "vence_en", "situacion", "cancelada_el"]}
+  "verificacion": {"tabla": "verificacion_publica", "campos": ["numero", "nombre", "tipo", "emitida_en", "vigente_desde", "vence_en", "situacion", "cancelada_el"]}
  },
  "derivados": {
   "solicitud.cotejo_pausa": "Datos de la pausa del día: sale de la cita con resultado «en_pausa» y de sus documentos con observación",
@@ -769,7 +769,7 @@
       "formulario": ["acreditacion-cancelar"],
       "accion": ["cancelar"],
       "lee": ["acreditacion.completa"],
-      "avisos": ["A8"],
+      "avisos": ["A8", "A8.renovada"],
       "errores": ["cancelacion_sin_permiso", "cancelacion_sin_motivo", "cancelacion_sin_fundamento", "cancelacion_no_vigente", "acreditacion_ya_cancelada"],
       "escribe": {"acreditacion": {"cambio": ["cancelacion_motivo", "cancelacion_fundamento"]}},
       "bloque": 5
@@ -1037,8 +1037,8 @@
   "G3": "Un día antes del curso",
   "G4": "Resultado del examen",
   "A1": "Acreditación entregada",
-  "A2": "Preaviso, 90 días antes del vencimiento",
-  "A3": "Se abre la renovación, 30 días antes",
+  "A2": "Se abre la renovación, 90 días antes del vencimiento",
+  "A3": "Falta un mes para el vencimiento, 30 días antes",
   "A4": "Una semana antes del vencimiento",
   "A5": "El día que vence",
   "A6": "Vencida, todavía renovable",

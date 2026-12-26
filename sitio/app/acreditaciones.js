@@ -95,7 +95,7 @@
     filas = datos.acreditacion.slice().sort((x, y) => x.numero.localeCompare(y.numero)).map((a) => {
       const p = persona[a.solicitante_id] || {};
       const sit = APD.situacion(datos, a);
-      const v = APD.vigencia(sit, { personal: true });
+      const v = APD.vigencia(sit, { personal: true, renovada: APD.renovadaCon(datos, a) });
       const quien = APD.nombreCompleto(p);
       const tr = el('tr', { 'data-numero': a.numero }, [
         el('td', {}, [el('span', { class: 'mono', texto: a.numero })]),
