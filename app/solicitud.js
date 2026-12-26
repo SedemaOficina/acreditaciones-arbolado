@@ -586,8 +586,20 @@
     esperaFranja();
     /* «Borrador guardado» se ve en cada guardado y se anuncia una sola vez, y la carrera escrita (combo libre) revisa su
        formato: desde la 1.9.0 los dos los hace el estándar (P186 y P156; antes, rodeos de este archivo y de apd.js). */
+    ctx.alBorrador({
+    /* Antes de reponer los valores, lo que calcula la página: el curso y si se pregunta la situación de la licenciatura son
+       auxiliares y no van en el borrador. Desde la 1.9.8 el núcleo no repone lo que está escondido (P255): con ellos sin
+       calcular, la situación y los años de experiencia parecían escondidos y se perdían (P262). */
+    prepara(b) {
+      const d = (b && b.datos) || {};
+      const tipo = radios('tipo').find((x) => x.value === d.tipo && !x.disabled);
+      if (tipo) tipo.checked = true;
+      if (typeof d.nivel_estudios === 'string') document.getElementById('nivel_estudios').value = d.nivel_estudios;
+      alCambiarTipo();
+      pideSituacion();
+    },
     // Después de que el módulo de pasos abre el paso recuperado (estándar 1.8.0: se suscribe con ctx.alBorrador)
-    ctx.alBorrador({ restaura() {
+    restaura() {
       // El tipo restaurado vuelve a calcular el curso y sus documentos; uno que ya no se puede pedir no queda elegido
       for (const r of radios('tipo')) if (r.disabled) r.checked = false;
       const r = radios('tipo').find((x) => x.checked);
@@ -595,7 +607,8 @@
       FormKit.anuncia(FormKit.config.mensajes.borradorRecuperado, { visible: notaBorrador });
       // Los documentos llegan del proveedor después de restaurar los campos
       setTimeout(() => window.APD_SOLICITUD.borradorArchivos.leyendo().catch(() => {}).then(() => setTimeout(alRecuperar, 50)), 0);
-    } });
+    }
+    });
     if (franja) {
       franja.addEventListener('click', (e) => {
         const a = e.target.closest('[data-borrador="recuperar"], [data-borrador="descartar-si"]');
