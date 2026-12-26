@@ -305,8 +305,8 @@
     return lista;
   }
 
-  /* ── La franja: en qué fase del trámite va la pantalla y el mapa (decisiones de Liber del 17/10/2026) ── */
-  const MAPA = 'https://claude.ai/artifact/UzM6bcm2uZz6rKMwLTKrzc';
+  /* ── La franja: en qué fase del trámite va la pantalla y el documento «Proceso y reglas» (decisiones de Liber del 17/10/2026) ── */
+  const PROCESO = 'https://github.com/SedemaOficina/acreditaciones-arbolado/blob/main/docs/PROCESO-Y-REGLAS.md#pasos';
   const FASES = ['Cuenta y solicitud', 'Revisión en línea', 'Cotejo documental y pago', 'Bandeja y grupos', 'Curso y examen', 'Emisión y entrega', 'Vigencia y renovación'];
   const FASE_PANTALLA = { 'index.html': 1, 'cuenta.html': 1, 'ventanilla.html': 1, 'entrar.html': 1, 'datos.html': 1, 'solicitud.html': 1, 'revision.html': 2, 'revisar.html': 2, 'citas.html': 3, 'cotejo.html': 3, 'corregir.html': 3, 'facturacion.html': 3, 'factura.html': 3, 'grupos.html': 4, 'grupos-terminados.html': 4, 'grupo.html': 4, 'capacitacion.html': 4, 'mis-grupos.html': 5, 'asistencia.html': 5, 'aplicar.html': 5, 'examen.html': 5, 'material.html': 5, 'material-personal.html': 5, 'verificar.html': 7,
     'acreditaciones.html': 7, 'acreditacion.html': 7, 'reposicion.html': 7, 'entregar.html': 6, 'credenciales.html': 6, 'reposiciones.html': 7, 'atender-reposicion.html': 7 };
@@ -326,8 +326,8 @@
     let n = FASE_PANTALLA[pagina] || 0;
     if (pagina === 'tramites.html') { const p = APD.personaDeSesion(d); const s = p ? APD.solicitudesDe(d, p)[0] : null; n = s ? FASE_ESTADO[s.estado] || 1 : 1; }
     // En el examen, sin enlace: Safe Exam Browser no abre pestañas nuevas ni sitios fuera del dominio del examen
-    const mapa = pagina === 'examen.html' ? null : APD.el('a', { href: MAPA, target: '_blank', rel: 'noopener' }, [document.createTextNode('Mapa del trámite'), APD.el('span', { class: 'solo-lector', texto: ' (se abre en otra pestaña)' })]);
-    franja.append(APD.el('span', { 'data-fase': n ? String(n) : '' }, [n ? document.createTextNode(` · Fase ${n} de 7`) : null, n ? APD.el('span', { class: 'franja-largo', texto: `: ${FASES[n - 1]}` }) : null, mapa ? document.createTextNode(' · ') : null, mapa].filter(Boolean)));
+    const proceso = pagina === 'examen.html' ? null : APD.el('a', { href: PROCESO, target: '_blank', rel: 'noopener' }, [document.createTextNode('Proceso y reglas'), APD.el('span', { class: 'solo-lector', texto: ' (se abre en otra pestaña)' })]);
+    franja.append(APD.el('span', { 'data-fase': n ? String(n) : '' }, [n ? document.createTextNode(` · Fase ${n} de 7`) : null, n ? APD.el('span', { class: 'franja-largo', texto: `: ${FASES[n - 1]}` }) : null, proceso ? document.createTextNode(' · ') : null, proceso].filter(Boolean)));
   }
 
   /* ── Arranque ── */
