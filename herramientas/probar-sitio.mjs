@@ -777,7 +777,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await page.goto(BASE + 'solicitud.html');
   await menuListo(page);
   comprueba(/Fase [1-7] de 7: /.test(await page.textContent('.entorno-pruebas [data-fase]')) && await page.locator('.entorno-pruebas [data-fase] a[target="_blank"]').count() === 1,
-    t('siempre a la vista: la fase del trámite y el enlace al mapa del trámite'));
+    t('siempre a la vista: la fase del trámite y el enlace a «Proceso y reglas»'));
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const barraMenu = await page.evaluate(() => { const b = document.querySelector('[data-menu-de-pruebas]').shadowRoot.querySelector('.barra').getBoundingClientRect(); return { arriba: Math.round(b.top), alto: Math.round(b.height) }; });
   comprueba(barraMenu.arriba === 0 && barraMenu.alto >= 44 && barraMenu.alto <= 70, t(`menú de pruebas: la barra con «Anterior», «Ir a» y «Siguiente» sigue arriba al bajar (${barraMenu.arriba} px, mide ${barraMenu.alto})`));
@@ -6189,7 +6189,7 @@ async function continuidad(navegador) {
     const ubic = await page.waitForSelector('.entorno-pruebas [data-fase]').then((n) => n.textContent()).then((x) => x.trim());
     const espera = await page.$$eval('.plan-persona-espera > *', (xs) => xs.map((x) => x.textContent.trim()));
     const conVence = espera.filter((x) => /^vence el/i.test(x));
-    comprueba(/^· Fase 4 de 7: Bandeja y grupos · Mapa del trámite/.test(ubic) && !/\b(tu|tú|tus|te)\b/i.test(ubic), t(`C5-03: la franja del personal dice la fase sin hablar de tú («${ubic}»)`));
+    comprueba(/^· Fase 4 de 7: Bandeja y grupos · Proceso y reglas/.test(ubic) && !/\b(tu|tú|tus|te)\b/i.test(ubic), t(`C5-03: la franja del personal dice la fase sin hablar de tú («${ubic}»)`));
     comprueba(conVence.length > 0 && conVence.every((x) => x.startsWith('Vence el')) && espera.some((x) => /^Vencida el/.test(x)),
       t(`C5-04: en la espera de renovación «Vencida el» y «Vence el» llevan la misma mayúscula (${conVence.length} con «Vence el»)`));
     const doblesG = await dosPuntos();

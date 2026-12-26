@@ -51,7 +51,7 @@ propio del 2026-12-11). Una barra fija arriba, sin abrir nada: **Anterior**, **I
 | `app/pruebas.js` y `app/pruebas.css` | Llenar, saltar obligatorias, lo guardado y los avisos de la prueba; estilos de la prueba |
 
 `npm run probar-menu` pasa con «Siguiente» por todas las paradas, en teléfono y en computadora, y falla si una no abre, abre
-con otra persona, da error o si una página no tiene parada. La fase del trámite y el enlace al mapa van en la franja amarilla.
+con otra persona, da error o si una página no tiene parada. La fase del trámite y el enlace a «Proceso y reglas» van en la franja amarilla.
 
 **Recorrido del trámite** (decisión de Liber del 2026-12-12; `app/recorrido.js`, maqueta `maquetas/recorrido/`): en
 «En esta pantalla», «Recorrer el trámite con una sola persona». Una misma persona ficticia recorre el trámite en 15

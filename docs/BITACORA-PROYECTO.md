@@ -3920,4 +3920,5 @@ Liber lo eligió en la ficha del 25/12/2026, tras el repaso contra las skills. S
   «Cargar una factura ficticia» en «En esta pantalla» pone el PDF y el XML; en teléfono la franja amarilla no repite lo que ya
   dice la barra. `probar-menu` comprueba que la cita se atiende y que la factura se registra.
 - Cuatro hallazgos para el estándar: P258 a P261. «Ir al contenido» y los avisos que llegan solos bajan lo que mide la barra.
-- Reglas del trámite, base, lineamientos, correos y mapa del trámite, sin cambios.
+- La franja enlaza ahora «Proceso y reglas» (`docs/PROCESO-Y-REGLAS.md`) en lugar del mapa del trámite, que queda en el tablero privado.
+- Reglas del trámite, base, lineamientos y correos, sin cambios.
