@@ -6,8 +6,8 @@ cotejo documental, integración de grupos de capacitación a demanda, asistencia
 vigencia, renovación y verificación pública.
 
 Sustituye por completo el uso de Kobo ToolBox. Se construye para instalarse en el Sistema de Información
-Ambiental (SIA) de la Secretaría del Medio Ambiente, siguiendo `docs/GUIA-PROYECTOS-SIA.md` desde el
-principio.
+Ambiental (SIA) de la Secretaría del Medio Ambiente, siguiendo la guía del SIA desde el
+principio (la vigente está en los archivos privados del Proyecto).
 
 **Versión de prueba 0.N** (archivo `VERSION`): sube con cada publicación y se ve abajo de cada pantalla; el historial está en `docs/VERSIONES.md`. Todos los datos de este repositorio son **ficticios**.
 
@@ -16,8 +16,8 @@ principio.
 | Etapa | Qué cierra | Estado |
 |---|---|---|
 | 0. Decisiones previas | Nueve decisiones del SIA, reglas del trámite validadas en el mapa, modelo de datos, base y datos ficticios | **Cerrada** el 14/10/2026, con pendientes que no bloquean |
-| 1. Cascarón | Pantallas públicas y de la persona solicitante, con el Estándar de formularios del SIA y datos ficticios, publicadas y probadas en teléfono | **Construida** el 14/10/2026; falta revisión en dispositivos reales (`docs/ETAPA-1-PANTALLAS.md`) |
-| 2. Administración | Revisión, cotejo documental, bandeja de demanda, grupos, asistencia, examen, emisión; carga del padrón de Kobo | **En construcción**: revisión documental, citas y cotejo documental, grupos (paso a paso con calendario y grupos programados, desde el 24/10/2026), asistencia, examen en línea, material de estudio, y emisión y entrega de la credencial (P203, desde el 13/12/2026); falta la carga del padrón de Kobo (P20 y P22) (`docs/ETAPA-2-PANTALLAS.md`) |
+| 1. Cascarón | Pantallas públicas y de la persona solicitante, con el Estándar de formularios del SIA y datos ficticios | **Construida**; falta la revisión de personas en dispositivos reales (`docs/ETAPA-1-PANTALLAS.md`, sección 7) |
+| 2. Administración | Revisión, cotejo documental, facturación, grupos, asistencia, examen, credencial y reposición, consultas, configuración y catálogos; carga del padrón de Kobo | **Pantallas construidas**; falta la carga del padrón de Kobo (P20 y P22) (`docs/ETAPA-2-PANTALLAS.md`) |
 | 3. Datos reales | Backend `crearRutasApd(pool)` sobre la base | — |
 | 4–6 | Trámites, indicadores, cierre y paquete para el SIA | — |
 
@@ -28,7 +28,7 @@ principio.
 | `docs/pendientes.json` | **Fuente de los pendientes** (número fijo, responsable, recomendación). `npm run pendientes` genera `docs/PENDIENTES.md` y la página del tablero `docs/tablero-pendientes.html` |
 | `docs/PENDIENTES.md` | Todo lo que falta decidir o hacer (generado) |
 | `docs/DECISIONES.md` | Todas las reglas decididas, con fecha; en «Lineamientos», dónde vive el anteproyecto (fuera de este repositorio público) y la regla para mantenerlo al día |
-| `docs/DECISIONES-SIA.md` | Las nueve decisiones del SIA y las preguntas abiertas al SIA |
+| `docs/DECISIONES-SIA.md` | Las nueve decisiones del SIA, las preguntas abiertas y lo que ya respondió |
 | `docs/REGLAS.md` | Qué impone la base: estados, vigencia, grupos, folios, bitácora |
 | `docs/MODELO-DE-DATOS.md` | Tablas y campos (generado) |
 | `docs/GUIA-PROYECTOS-SIA.md` | Guía del SIA, copia del día de inicio (14/10/2026). La vigente está en los archivos privados del Proyecto y manda sobre ésta: por ejemplo, ya hay servicio de correo |
@@ -42,8 +42,11 @@ principio.
 | `sitio/app/menu-de-pruebas.js` | Menú de pruebas del estándar `menu-de-pruebas` 1.3 (mismo repositorio y commit; generada, no se edita aquí). Lo propio del sistema va en `sitio/app/pruebas.config.js` y `sitio/app/casos-prueba.js`: una pantalla o un caso nuevo entra ahí en el mismo cambio (`docs/ETAPA-1-PANTALLAS.md`) |
 | `sitio/material/` | PDF del material de estudio (documentos públicos de la Secretaría) |
 | `db/esquemas-formularios/` | Esquema de cada formulario para la validación en el servidor (generado del HTML) |
-| `docs/ETAPA-1-PANTALLAS.md` | Pantallas, archivos del estándar, configuración, validación en el servidor y lista de cierre |
-| `docs/ETAPA-2-PANTALLAS.md` | Pantallas del personal (revisión, citas, cotejo documental, examen), sus reglas, formularios y lo que falta |
+| `docs/ETAPA-1-PANTALLAS.md` | Pantallas públicas y de la persona solicitante, como están hoy; validación en el servidor, versión de prueba y lista de cierre |
+| `docs/ETAPA-2-PANTALLAS.md` | Pantallas del personal por perfil, sus reglas y lo que la API debe garantizar |
+| `docs/EXAMEN-SEB.md` | Examen en línea con Safe Exam Browser: configuración, lo que hay que verificar en el salón y contrato con el servidor |
+| `docs/PROPUESTA-ESTANDAR-1.9.0.md` | Hallazgos del Estándar de formularios que se propusieron para su versión 1.9.0 (registro) |
+| `docs/APRENDIZAJES.md` | Aprendizajes del proyecto que podrían volverse regla |
 | `docs/AVISOS-POR-CORREO.md` | Catálogo de avisos por correo a la persona y a la Dirección (condición de lanzamiento, P23) |
 | `docs/BITACORA-PROYECTO.md` | Bitácora del proyecto por bloques, con los resultados de cada corrida de pruebas |
 | `docs/VERSIONES.md` | Historial de versiones de prueba (generado) |
@@ -104,12 +107,14 @@ siendo `publicar-sitio.sh`, a mano. Las baterías anotan cada falla y siguen; un
 
 - Un esquema propio, `apd`, con su cuenta de servicio `apd_api`. No lee ni copia `territorio`; no usa PostGIS.
 - Las cuentas del personal de la Secretaría, en `acceso`, con el recurso `apd` [pendiente de confirmar con el SIA].
-- Espacio para documentos: de 10 a 20 GB al año (archivos de hasta 5 MB; material de estudio hasta 30 MB).
+- Espacio para documentos: de 10 a 20 GB al año (archivos de hasta 5 MB; material de estudio hasta 30 MB), contados dos veces:
+  en el servidor y en su respaldo. La ampliación la autoriza la ADIP (P28).
+- El servicio de correo del SIA, para los códigos de cuenta y los avisos (P23).
 
 ## Datos ficticios
 
-96 personas, solicitudes en todos los estados, 6 grupos (concluido, en curso, en integración —uno con fecha
-propuesta— y cancelado), una persona para cada caso del menú de pruebas, citas de cotejo documental en cada situación, acreditaciones en todas las situaciones de vigencia y los tres documentos del
+96 personas, solicitudes en todos los estados, 6 grupos (2 concluidos, 1 en curso, 2 en integración y
+1 cancelado), una persona para cada caso del menú de pruebas, citas de cotejo documental en cada situación, acreditaciones en todas las situaciones de vigencia y los tres documentos del
 material de estudio (`datos/ficticios.json`).
 Nombres con apellidos de prueba («Ejemplo», «Muestra», «Prueba», «Ficticio», «Simulado», «Modelo»);
 correos `@ejemplo.local`; teléfonos de ceros; CURP formadas de su nombre y fecha ficticios con entidad `NE` (pasan las mismas comprobaciones que una real). La contraseña de las
