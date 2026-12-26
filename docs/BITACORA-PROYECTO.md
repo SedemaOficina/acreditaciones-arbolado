@@ -3900,6 +3900,18 @@ Parte B del repaso contra las skills, que Liber eligió el 25/12/2026.
   SOLO=configuracion3 comprueba el lugar del formulario y el foco.
 - Base, lineamientos, correos y mapa del trámite, sin cambios.
 
+## 2026-12-25 · Bloque 213 · Documentos al día
+
+Parte C del repaso contra las skills, que Liber eligió el 25/12/2026. No cambia ninguna pantalla, regla ni correo.
+
+- ETAPA-1 y ETAPA-2 describen solo lo vigente, contrastado con las pantallas y el código de la versión de prueba 0.162. La historia
+  que tenían sigue en DECISIONES, en esta bitácora y en el historial del repositorio. La sección 2e de ETAPA-2 (P159) conserva su número.
+- DECISIONES-SIA: dice qué guía manda, los seis perfiles, el espacio contado en el servidor y en el respaldo, y las preguntas
+  que siguen abiertas, con tres nuevas (11 a 13).
+- LEEME: estado de las etapas, documentos que faltaban en la tabla, correo y espacio, y los grupos ficticios.
+- P27 y REGLAS dicen los seis perfiles que usan las pantallas y P28 pide el espacio en los dos lugares. Pendiente nuevo: P253, cierre de la
+  sesión por falta de uso. Liber lo decidió el mismo día: 30 minutos la persona, 60 el personal, sin segundo paso al lanzar.
+
 ## 2026-12-26 · Bloque por asignar · Los correos, contra las reglas del SIA
 
 Los 42 correos se revisaron contra las reglas del SIA del 24/12/2026: texto corto con enlace, sin datos personales en el cuerpo ni adjuntos.
