@@ -491,7 +491,7 @@
         const a = acreditacionDe(st, datos);
         if (!a) return null;
         st.numero = a.numero;
-        return `Recibiste tu credencial: acreditación ${a.numero}, vigente hasta el ${APD.fechaCorta(a.vence_en)}.`;
+        return `Recibiste tu credencial: acreditación ${a.numero}, vigente ${APD.iniciaEn(a) > a.emitida_en ? `del ${APD.fechaCorta(APD.iniciaEn(a))} al` : 'hasta el'} ${APD.fechaCorta(a.vence_en)}.`;
       },
       haz: async () => { const m = await entrega(lee()); if (!m) location.reload(); return m; } },
     { papel: 'Público', quien: () => 'cualquier persona que quiere comprobar una credencial', titulo: 'Verifica la acreditación',
@@ -499,7 +499,10 @@
       pantalla: () => 'verificar.html', sesion: 'ninguna',
       hecho: (st) => {
         const caja = $('[data-verificacion]:not([hidden])');
-        return caja && st.numero && caja.textContent.includes(st.numero) && /Vigente/.test(caja.textContent) ? `La acreditación ${st.numero} aparece vigente.` : null;
+        if (!caja || !st.numero || !caja.textContent.includes(st.numero)) return null;
+        // La renovada a tiempo aparece con el día en que empieza (26/12/2026)
+        if (/Todavía no empieza/.test(caja.textContent)) return `La acreditación ${st.numero} aparece con el día en que empieza.`;
+        return /Vigente/.test(caja.textContent) ? `La acreditación ${st.numero} aparece vigente.` : null;
       },
       haz: async () => {
         const st = lee();

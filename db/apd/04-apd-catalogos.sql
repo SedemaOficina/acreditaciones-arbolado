@@ -6,8 +6,8 @@
 INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
   ('factura_rfc_emisor', '',
    'RFC de la Secretaría como emisora de las facturas: un XML con otro RFC emisor no se registra. Vacío, no se revisa; lo confirma la Secretaría de Administración y Finanzas (decisión de Liber del 13/12/2026).'),
-  ('dias_antes_renovacion', '30',
-   'Días naturales antes del vencimiento desde los que se puede renovar (decisión 2026-10-14).'),
+  ('dias_antes_renovacion', '90',
+   'Días naturales antes del vencimiento desde los que se puede renovar (decisión de Liber del 26/12/2026; antes 30, decisión 2026-10-14).'),
   ('meses_despues_renovacion', '12',
    'Meses después del vencimiento durante los que todavía se renueva; pasado ese plazo se tramita como nueva (decisión 2026-10-14).'),
   ('dias_alerta_espera', '15',

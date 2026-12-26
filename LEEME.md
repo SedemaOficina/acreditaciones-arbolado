@@ -117,7 +117,7 @@ siendo `publicar-sitio.sh`, a mano. Las baterías anotan cada falla y siguen; un
 
 ## Datos ficticios
 
-96 personas, solicitudes en todos los estados, 6 grupos (2 concluidos, 1 en curso, 2 en integración y
+101 personas, solicitudes en todos los estados, 7 grupos (3 concluidos, 1 en curso, 2 en integración y
 1 cancelado), una persona para cada caso del menú de pruebas, citas de cotejo documental en cada situación, acreditaciones en todas las situaciones de vigencia y los tres documentos del
 material de estudio (`datos/ficticios.json`).
 Nombres con apellidos de prueba («Ejemplo», «Muestra», «Prueba», «Ficticio», «Simulado», «Modelo»);

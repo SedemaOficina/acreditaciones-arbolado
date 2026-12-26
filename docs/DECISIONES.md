@@ -196,8 +196,8 @@ el borrador debe actualizarse** (sección «Lo que hay que corregir en los linea
 
 | Fecha | Decisión | Quién |
 |---|---|---|
-| 2026-10-14 | Vigencia de un año a partir de la emisión, sin efecto retroactivo: la acreditación renovada cuenta su año desde su propia emisión | Insumo, confirmado |
-| 2026-10-14 | Ventana de renovación: desde 30 días naturales antes del vencimiento hasta un año después. Pasado el año, la persona tramita como nueva. Aplica igual a poda y a dictaminador | Liber Saltijeral |
+| ~~2026-10-14~~ | ~~Vigencia de un año a partir de la emisión, sin efecto retroactivo: la acreditación renovada cuenta su año desde su propia emisión~~ Sustituida el 2026-12-26 para la renovada a tiempo; la nueva y la que se renueva ya vencida siguen contando desde la emisión | Insumo, confirmado |
+| ~~2026-10-14~~ | ~~Ventana de renovación: desde 30 días naturales antes del vencimiento hasta un año después. Pasado el año, la persona tramita como nueva. Aplica igual a poda y a dictaminador~~ Sustituida el 2026-12-26: abre 90 días antes; el año posterior sigue igual | Liber Saltijeral |
 | 2026-10-14 | En ningún momento se opera sin acreditación vigente. La verificación pública sólo dice «Vigente» o «No vigente» | Liber Saltijeral |
 | 2026-10-14 | Renovación de poda vencida: mismos requisitos que la renovación por vencer | Liber Saltijeral |
 | ~~2026-10-14~~ | ~~Toda renovación de dictaminador actualiza los comprobantes de estudios y de experiencia~~ Sustituida | Liber Saltijeral |
@@ -767,8 +767,11 @@ error no tenía salida.
 | 2026-12-26 | **Los correos llevan texto corto y enlace, sin datos personales ni detalle** (regla del SIA del 24/12/2026). Sí van folio, situación, fechas, hora y sede. No van nombre, CURP, número de acreditación ni de expediente, calificación, motivos, observaciones, montos ni cuenta y CLABE: se consultan con sesión en «Mis trámites». Cambia la del 2026-12-21 (P18) solo en los correos S5 y A9, que dejan de llevar los datos bancarios; siguen en «Mis trámites» y en el documento de la cita | Liber Saltijeral (ficha del 26/12/2026; PR 139, bloque 217) |
 | 2026-12-26 | **El dueño del proceso es la persona titular de la Dirección de Infraestructura Verde.** Valida el proceso, aprueba los criterios de aceptación y recibe el sistema (`docs/FICHA.md`) | Liber Saltijeral (26/12/2026; PR 140, bloque 218) |
 | 2026-12-26 | **No se mide el trámite anterior:** la referencia de los indicadores es el primer mes de operación | Liber Saltijeral (26/12/2026; PR 140, bloque 218) |
-| 2026-12-26 | **La renovación abre 90 días naturales antes del vencimiento y la vigencia nueva cuenta desde el vencimiento anterior.** Si la anterior ya venció, la nueva cuenta desde su emisión, como hoy. Sustituye la ventana de 30 días del 2026-10-14 y responde la parte de P121 sobre la ventana; se conserva el plazo de un año después. Falta construirlo, en un bloque propio: mientras, el sistema sigue con 30 días | Liber Saltijeral (26/12/2026; PR 140, bloque 218) |
+| 2026-12-26 | **La renovación abre 90 días naturales antes del vencimiento y la vigencia nueva cuenta desde el vencimiento anterior.** Si la anterior ya venció, la nueva cuenta desde su emisión, como hoy. Sustituye la ventana de 30 días del 2026-10-14 y responde la parte de P121 sobre la ventana; se conserva el plazo de un año después. | Liber Saltijeral (26/12/2026; PR 140, bloque 218; construida en el PR 145, bloque 221) |
 | 2026-12-26 | **Más reglas de la base nombran a quién sí puede.** Cargar los documentos de la cita y de la entrega, registrar la entrega de la credencial y atender las reposiciones: atención de trámites y la administración (parámetro `perfiles_atienden`, nivel C). La asistencia de un grupo: sólo su persona instructora o la administración. Un documento cargado no se quita: se carga uno nuevo | Liber Saltijeral (ficha del 26/12/2026, «Las tres y la de asistencia»; PR 142 y 143, bloque 219) |
+| 2026-12-26 | **Las fallas de la auditoría corta de pantallas se corrigen en un solo bloque** (B1-01, B1-02, B1-03, B4-01, B4-02 y P256). Una tabla con botones que no cabe en su espacio se ve en tarjetas, también en tableta y computadora; al guardar la asistencia incompleta, el aviso dice a quién falta marcar, con su enlace, y cada fila lo dice por escrito. La letra que no crece con los ajustes del navegador (B4-03) va como propuesta al estándar (P271) | Liber Saltijeral (ficha del 26/12/2026, «Todo en un solo bloque»); visto bueno con las capturas el 26/12/2026, «Sí, unir y publicar» (PR 144, bloque 220) |
+| 2026-12-26 | **Con dos acreditaciones a la vez** (la vigente y la renovada que todavía no empieza): «Verificar» muestra la segunda como «Todavía no empieza: vigente desde el …» y pide verificar la anterior; cancelar la vigente cancela también la renovada, y cancelar sólo la renovada deja la anterior hasta su fecha; los dos años de poda (R62) se cuentan con el primer día de vigencia. | Liber Saltijeral (tarjeta del 26/12/2026, «Sí, unir y publicar»; PR 145, bloque 221) |
+| 2026-12-26 | **Cuando se cancela sólo la renovada que todavía no empieza**, los dos años de poda (R62) se cuentan de nuevo desde el día de la cancelación, y una nueva que se emita antes de que venza la anterior empieza al día siguiente: nunca valen dos a la vez. | Propuesta tras la revisión independiente; avisada a Liber el 26/12/2026 |
 
 Siguen vigentes: una sola entrada «Grupos» para todos los perfiles, un solo grupo combinado con lugares por curso, grupo propio
 sólo de instituciones de gobierno, 7 días de anticipación, máximo 2 grupos a la vez y 25 personas, y el cupo con su barra.
@@ -834,7 +837,7 @@ el mismo bloque el artículo del anteproyecto, su versión de trabajo y el campo
 
 | # | En el borrador | Corrección |
 |---|---|---|
-| 1 | Renovación «15 días antes del término» | Desde 30 días naturales antes y hasta un año después del vencimiento |
+| 1 | Renovación «15 días antes del término» | Desde 90 días naturales antes y hasta un año después del vencimiento |
 | 2 | Pasantes: 5 años de experiencia en la tabla y 2 en las disposiciones específicas | Una sola regla: 5 años (resuelto, P01) |
 | 3 | Carrera técnica: las disposiciones piden constancias de capacitación que la tabla no incluye | Quitar las constancias como requisito aparte: van entre los comprobantes de experiencia (2026-10-15) |
 | 4 | Requisito 12 de dictaminador, «Acreditación del curso, 9.0», entre los requisitos de inscripción | Quitarlo: es el resultado del examen |

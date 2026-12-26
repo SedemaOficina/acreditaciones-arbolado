@@ -867,13 +867,14 @@
       const prefijo = `${s.tipo_acreditacion === 'dictaminador' ? 'DT' : 'PD'}-${dia.slice(0, 4)}-`;
       const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4,}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
       const numero = `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
-      const vence = APD.sumaDias(APD.sumaMeses(dia, 12), -1);
-      const a = { id: `prueba-${numero}`, numero, origen: 'sistema', vence_en: vence, emitida_en: dia, de_prueba: true, cancelada_en: null,
+      // Renovada a tiempo: empieza al día siguiente del vencimiento anterior; si ya venció, desde la emisión (26/12/2026)
+      const { desde, vence } = APD.vigenciaNueva(d, s.solicitante_id, s.tipo_acreditacion, dia);
+      const a = { id: `prueba-${numero}`, numero, origen: 'sistema', vence_en: vence, emitida_en: dia, vigente_desde: desde, de_prueba: true, cancelada_en: null,
         entregada_en: entregada ? dia : null, folio_origen: null, solicitud_id: s.id, cancelada_por: null, solicitante_id: s.solicitante_id, tipo_acreditacion: s.tipo_acreditacion,
         cancelacion_motivo: null, cancelacion_fundamento: null };
       d.acreditacion.push(a);
-      d.estado_acreditacion[numero] = 'vigente';
-      d.verificacion_publica.push({ tipo: APD.TIPOS[s.tipo_acreditacion], nombre: APD.nombreCompleto(persona(a)), numero, vence_en: vence, situacion: 'Vigente', emitida_en: dia, cancelada_el: null });
+      d.estado_acreditacion[numero] = desde > dia ? 'por_iniciar' : 'vigente';
+      d.verificacion_publica.push({ tipo: APD.TIPOS[s.tipo_acreditacion], nombre: APD.nombreCompleto(persona(a)), numero, vence_en: vence, situacion: desde > dia ? 'Por iniciar' : 'Vigente', emitida_en: dia, vigente_desde: desde, cancelada_el: null });
       d.solicitud = d.solicitud.map((x) => (x.id === s.id ? Object.assign({}, x, { estado: 'acreditada', estado_desde: en }) : x));
     }
     for (const e of eventos.slice().sort((x, y) => t.ms(x.en) - t.ms(y.en))) {
@@ -889,11 +890,17 @@
         acta_nombre_archivo: APD.nombreDeArchivo('ACTA DE PERDIDA O ROBO', persona(a), x.nombre) } : null);
       switch (e.tipo) {
         case 'cancelar': {
-          // Sólo instructores y la Dirección, con motivo (10 caracteres) y fundamento, de una vigente y una sola vez
-          if (a.cancelada_en || !vigente(a) || !APD.perfilesCancelan(d).includes(e.perfil) || texto(e.motivo).length < 10 || !texto(e.fundamento)) break;
-          d.acreditacion[i] = Object.assign({}, a, { cancelada_en: en, cancelada_por: e.por || '', cancelacion_motivo: texto(e.motivo), cancelacion_fundamento: texto(e.fundamento) });
-          d.estado_acreditacion[a.numero] = 'cancelada';
-          d.verificacion_publica = d.verificacion_publica.map((v) => (v.numero === a.numero ? Object.assign({}, v, { situacion: 'Cancelada', cancelada_el: APD.diaDe(en) }) : v));
+          // Sólo instructores y la Dirección, con motivo (10 caracteres) y fundamento, de una vigente (o de una renovada que todavía no empieza) y una sola vez
+          if (a.cancelada_en || !(vigente(a) || sit(a) === 'por_iniciar') || !APD.perfilesCancelan(d).includes(e.perfil) || texto(e.motivo).length < 10 || !texto(e.fundamento)) break;
+          const cancela = (x) => {
+            d.acreditacion[d.acreditacion.indexOf(x)] = Object.assign({}, x, { cancelada_en: en, cancelada_por: e.por || '', cancelacion_motivo: texto(e.motivo), cancelacion_fundamento: texto(e.fundamento) });
+            d.estado_acreditacion[x.numero] = 'cancelada';
+            d.verificacion_publica = d.verificacion_publica.map((v) => (v.numero === x.numero ? Object.assign({}, v, { situacion: 'Cancelada', cancelada_el: APD.diaDe(en) }) : v));
+          };
+          // Su renovación ya emitida que todavía no empieza se cancela con ella (apd.acreditacion_cancelada, 26/12/2026)
+          const renovada = APD.renovadaCon(d, a);
+          cancela(a);
+          if (renovada && sit(renovada) === 'por_iniciar') cancela(renovada);
           if (ri >= 0) ponR({ estado: 'cancelada', observacion: 'La acreditación se canceló.' });
           // La renovación en trámite se cancela con el motivo; sale de su grupo y su cita abierta se cierra
           d.solicitud = d.solicitud.map((s) => {

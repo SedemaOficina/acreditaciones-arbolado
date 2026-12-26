@@ -67,6 +67,9 @@ export const ESTADOS = [
   ['ayuda-facturacion', 'ayuda.html?perfil=facturacion', null],
   // Configuración (bloque 3, 13/12/2026)
   ['configuracion', 'configuracion.html', null],
+  // Y con los otros dos perfiles que la tienen en su menú: «Agregar un día inhábil» se veía sin efecto (auditoría 2026-12-26, B1-02)
+  ['configuracion-directivo', 'configuracion.html?perfil=directivo', null],
+  ['configuracion-capacitacion', 'configuracion.html?perfil=capacitacion', null],
   // Catálogos de empresas y carreras (decisión de Liber del 15/12/2026)
   ['catalogos', 'catalogos.html', null],
   enviadaDict && ['revisar-dictaminador', `revisar.html?folio=${enviadaDict.folio}`, null],

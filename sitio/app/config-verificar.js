@@ -70,6 +70,22 @@ window.FORMKIT_OPCIONES = {
         ]),
         el('p', { class: 'texto-gris', texto: 'La Secretaría canceló esta acreditación: con ella no se puede trabajar en el arbolado urbano.' })
       );
+    } else if (f.situacion === 'Por iniciar') {
+      // Renovada a tiempo (decisión de Liber del 26/12/2026): ya se emitió, pero hasta ese día vale la anterior
+      const desde = APD.fechaCorta(f.vigente_desde);
+      caja.setAttribute('data-tono', 'terminado');
+      caja.replaceChildren(
+        situacion(`Todavía no empieza: vigente desde el ${desde}`, 'reloj'),
+        APD.datosLista([
+          ['Nombre', f.nombre],
+          ['Acreditación', f.tipo],
+          ['Número de acreditación', f.numero],
+          ['Emitida el', APD.fechaCorta(f.emitida_en)],
+          ['Vigente desde el', desde],
+          ['Vence el', APD.fechaCorta(f.vence_en)]
+        ]),
+        el('p', { class: 'texto-gris', texto: `Antes del ${desde}, pide la credencial anterior y verifica su número.` })
+      );
     } else {
       const vigente = f.situacion === 'Vigente';
       caja.setAttribute('data-tono', vigente ? 'ok' : 'terminado');

@@ -43,11 +43,12 @@ Transiciones admitidas (cualquier otra se rechaza con `transicion_invalida`):
 - Dictaminador: acreditación de poda vigente ese día.
 - Dictaminador por primera vez: la de poda durante al menos `anios_poda_dictaminador` (2) años consecutivos
   (`poda_menos_de_dos_anios`; sesión de trabajo del 23/10/2026). `apd.poda_continua_desde(persona, día)` parte de la poda
-  vigente y va hacia atrás: la anterior cuenta si la siguiente se emitió a más tardar `meses_despues_renovacion` (12)
-  meses después de su vencimiento (la ventana de renovación tardía); si no, ahí hay un corte y la cuenta empieza en la
-  siguiente. La renovación de dictaminador sigue pidiendo sólo la poda vigente (P197: definición por confirmar).
-- Renovación: la acreditación más reciente de ese tipo, desde 30 días naturales antes de su vencimiento y
-  hasta un año después.
+  vigente y va hacia atrás: la anterior cuenta si la siguiente empezó (`vigente_desde`) a más tardar `dias_tolerancia_continuidad` (30)
+  días naturales después de su vencimiento; si no, ahí hay un corte y la cuenta empieza en la siguiente. Una cancelada
+  también corta; si se canceló sólo la renovada que no había empezado, la anterior sigue y se cuenta desde ese día. Con la
+  poda vigente nunca devuelve NULL. La renovación de dictaminador sigue pidiendo sólo la poda vigente (P197: definición por confirmar).
+- Renovación: la acreditación más reciente de ese tipo, desde 90 días naturales antes de su vencimiento y
+  hasta un año después (2026-12-26). La renovada que todavía no empieza no se renueva (`renovacion_anticipada`).
 - Nueva: no se admite si la persona ya tiene una de ese tipo vigente o todavía renovable.
 
 ## Vigencia de una acreditación
@@ -56,16 +57,20 @@ No se guarda: se calcula con la fecha del día (`apd.estado_acreditacion`, `apd.
 
 | Estado | Cuándo | ¿Opera? |
 |---|---|---|
-| `vigente` | De la emisión a 31 días antes del vencimiento | Sí |
-| `por_vencer` | Los 30 días naturales antes del vencimiento y el día del vencimiento (31 días; parámetro `dias_antes_renovacion` = 30) | Sí, y ya puede renovar |
+| `por_iniciar` | Renovada a tiempo: de su emisión al día del vencimiento de la anterior | **No**; vale la anterior |
+| `vigente` | De su primer día (`vigente_desde`) a 91 días antes del vencimiento | Sí |
+| `por_vencer` | Los 90 días naturales antes del vencimiento y el día del vencimiento (91 días; parámetro `dias_antes_renovacion` = 90) | Sí, y ya puede renovar |
 | `vencida_renovable` | Hasta un año después del vencimiento | **No** |
 | `vencida_no_renovable` | Después | **No**; tramita como nueva |
 | `cancelada` | Desde el día de su cancelación (P120, sesión de trabajo del 23/10/2026) | **No**; no se renueva |
 
-- Vence el día anterior al aniversario de la emisión. La renovada cuenta su año desde su propia emisión.
+- `vigente_desde` lo pone la base al emitir: el día de la emisión o, si otra del mismo tipo sin cancelar todavía no
+  vence, el día siguiente a ese vencimiento (2026-12-26). `vence_en` es el día anterior al aniversario de `vigente_desde`; si
+  empieza un 29 de febrero, el 28 de febrero siguiente (2026-10-19).
+- Cancelar la anterior cancela también la renovada `por_iniciar`; cancelar sólo ésta deja la anterior hasta su fecha.
 - Dictaminador: sigue vigente hasta su propia fecha aunque la de poda venza antes.
 - La verificación pública (`apd.verificacion_publica`) sólo muestra número, nombre, tipo, fechas y «Vigente»,
-  «No vigente» o «Cancelada» (con el día de la cancelación, sin el motivo ni el fundamento).
+  «No vigente», «Por iniciar» (con `vigente_desde`) o «Cancelada» (con el día de la cancelación, sin el motivo ni el fundamento).
 
 ## Cancelación de una acreditación (P120, sesión de trabajo del 23/10/2026)
 

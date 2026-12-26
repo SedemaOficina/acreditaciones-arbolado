@@ -350,7 +350,7 @@
           el('dt', { texto: 'Nombre' }), el('dd', { class: 'cred-nombre', texto: nombre(c.persona) }),
           el('dt', { texto: 'Folio' }), el('dd', { class: 'mono', texto: a.numero }),
           el('dt', { texto: 'Expedición' }), el('dd', { texto: fechaCorta(a.emitida_en) }),
-          el('dt', { texto: 'Vigencia' }), el('dd', { texto: `Hasta el ${fechaCorta(a.vence_en)}` }),
+          el('dt', { texto: 'Vigencia' }), el('dd', { texto: APD.iniciaEn(a) > a.emitida_en ? `Del ${fechaCorta(APD.iniciaEn(a))} al ${fechaCorta(a.vence_en)}` : `Hasta el ${fechaCorta(a.vence_en)}` }),
           repuesta ? el('dt', { texto: 'Reposición' }) : null, repuesta ? el('dd', { texto: fechaCorta(repuesta.repuesta_en) }) : null
         ])
       ]),
@@ -386,7 +386,7 @@
           ['Nombre', nombre(c.persona)],
           ['Número de acreditación', a.numero],
           ['Acreditación', APD.TIPOS[a.tipo_acreditacion]],
-          ['Emitida el', fechaLarga(a.emitida_en)],
+          ...APD.fechasDeVigencia(a, fechaLarga),
           ['Vigente hasta el', fechaLarga(a.vence_en)],
           ['Fecha de entrega', a.entregada_en ? fechaLarga(a.entregada_en) : 'Se llena al entregarla'],
           ['Lugar de entrega', `Oficina del ${APD.sede(datos).nombre}`]
@@ -454,7 +454,7 @@
         APD.datosLista([['Nombre', nombre(p)], ['CURP', p.curp], ['Correo', p.correo], ['Teléfono', APD.telefonoTexto ? APD.telefonoTexto(p.telefono) : p.telefono]]),
         seccion('Solicitudes', tabla(['Folio', 'Acreditación', 'Situación', 'Enviada'], sols.map((s) => [s.folio, `${APD.TIPOS[s.tipo_acreditacion]} · ${APD.MODALIDADES[s.modalidad].toLowerCase()}`, (APD.ESTADOS[s.estado] || {}).texto || s.estado, s.enviada_en ? fechaCorta(s.enviada_en) : '—']))),
         seccion('Documentos vigentes', docs.length ? tabla(['Solicitud', 'Documento', 'Cargado el', 'Revisión'], docs.map((d) => [(sols.find((s) => s.id === d.solicitud_id) || {}).folio || '', R[d.requisito] || d.requisito, fechaCorta(d.cargado_en), d.estado === 'con_observacion' ? 'Con observación' : d.estado === 'aceptado' ? 'Aceptado' : 'Por revisar'])) : parrafo('Sin documentos.', 'texto-gris')),
-        seccion('Acreditaciones', acs.length ? tabla(['Número', 'Tipo', 'Emitida', 'Vence', 'Situación'], acs.map((a) => [a.numero, APD.TIPOS[a.tipo_acreditacion], fechaCorta(a.emitida_en), fechaCorta(a.vence_en), APD.vigencia(APD.situacion(datos, a), { personal: true }).texto])) : parrafo('Sin acreditaciones.', 'texto-gris'))
+        seccion('Acreditaciones', acs.length ? tabla(['Número', 'Tipo', 'Emitida', 'Vence', 'Situación'], acs.map((a) => [a.numero, APD.TIPOS[a.tipo_acreditacion], fechaCorta(a.emitida_en), fechaCorta(a.vence_en), APD.vigencia(APD.situacion(datos, a), { personal: true, renovada: APD.renovadaCon(datos, a) }).texto])) : parrafo('Sin acreditaciones.', 'texto-gris'))
       ] });
   }
 
