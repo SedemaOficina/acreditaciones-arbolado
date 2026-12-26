@@ -119,7 +119,7 @@
       "errores": ["archivo_grande"],
       "escribe": {"solicitante": {"alta": ["id", "curp", "nombre", "primer_apellido", "segundo_apellido", "correo", "telefono", "estado"]}, "fotografia": {"alta": ["id", "solicitante_id", "archivo_clave", "tipo_mime", "tamano_bytes", "sha256", "origen"]}},
       "responde": "202, siempre igual: «Te enviamos un correo para confirmar tu cuenta»",
-      "nota": "La cuenta nace «sin_activar», sin contraseña. Si la CURP o el correo ya tienen cuenta activa no se guarda nada, la respuesta es la misma y el aviso le llega a la dueña o el dueño de la cuenta. Si la persona está en el padrón anterior sin activar, se actualizan sus datos.",
+      "nota": "La cuenta nace «sin_activar», sin contraseña. Si la CURP o el correo ya tienen cuenta activa no se guarda nada, la respuesta es la misma y el aviso le llega a la dueña o el dueño de la cuenta. Si la persona está en el registro anterior sin activar, el nombre se compara con ese registro (P14, decidido el 18/10/2026; falta aplicarlo) antes de actualizar sus datos.",
       "bloque": 3,
       "depende": ["P252", "P25"]
     },

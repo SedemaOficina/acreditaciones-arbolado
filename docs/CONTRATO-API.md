@@ -189,7 +189,7 @@ Pedir la cuenta: guarda los datos y la fotografía, y manda el código al correo
 - **Correos:** C2
 - **Rechazos propios:** `archivo_grande`
 - **Depende de:** P252, P25
-- La cuenta nace «sin_activar», sin contraseña. Si la CURP o el correo ya tienen cuenta activa no se guarda nada, la respuesta es la misma y el aviso le llega a la dueña o el dueño de la cuenta. Si la persona está en el padrón anterior sin activar, se actualizan sus datos.
+- La cuenta nace «sin_activar», sin contraseña. Si la CURP o el correo ya tienen cuenta activa no se guarda nada, la respuesta es la misma y el aviso le llega a la dueña o el dueño de la cuenta. Si la persona está en el registro anterior sin activar, el nombre se compara con ese registro (P14, decidido el 18/10/2026; falta aplicarlo) antes de actualizar sus datos.
 
 #### `POST /cuenta/codigo`
 
