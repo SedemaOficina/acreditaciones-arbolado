@@ -19,8 +19,11 @@
   /* El correo que sale al cancelar la acreditación (A8; Liber, 14/12/2026; app/correos.js) */
   function correoDeLaCancelacion(datos, a) {
     const p = datos.solicitante.find((x) => x.id === a.solicitante_id);
-    APD_CORREO.muestra($('[data-hecho]'), { clave: 'A8', para: 'personal', a: APD_CORREO.de(p),
-      datos: { tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase(), fecha: APD.fechaLarga(a.cancelada_en || APD.hoy(datos)) },
+    // Se canceló sólo la renovada que no había empezado: la anterior sigue vigente y el correo lo dice (26/12/2026)
+    const previa = APD.iniciaEn(a) > APD.diaDe(a.cancelada_en || APD.hoy(datos)) ? APD.renuevaA(datos, a) : null;
+    const sigue = previa && !previa.cancelada_en ? previa : null;
+    APD_CORREO.muestra($('[data-hecho]'), { clave: 'A8', caso: sigue ? 'renovada' : undefined, para: 'personal', a: APD_CORREO.de(p),
+      datos: { hasta: sigue ? APD.fechaLarga(sigue.vence_en) : '', desde: APD.fechaLarga(APD.iniciaEn(a)), tipo: APD.TIPOS[a.tipo_acreditacion].toLowerCase(), fecha: APD.fechaLarga(a.cancelada_en || APD.hoy(datos)) },
       nota: 'Pendiente (P120): la forma de notificación la fija la Dirección Jurídica.' });
   }
 
@@ -42,7 +45,8 @@
   }
   const { guarda, noSeHizo } = P.eventosDeAcreditacion({ numero, perfil, aqui });
   const deAhora = (d) => d.acreditacion.find((x) => x.numero === numero);
-  const vigente = (d, a) => ['vigente', 'por_vencer'].includes(APD.situacion(d, a));
+  // Se cancela una vigente y también la renovada que todavía no empieza (26/12/2026)
+  const cancelable = (d, a) => ['vigente', 'por_vencer', 'por_iniciar'].includes(APD.situacion(d, a));
 
   APD.cargar().then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'acreditaciones', perfil);
@@ -55,15 +59,19 @@
     document.title = `${a.numero} · Personal · Acreditaciones de arbolado urbano`;
     $('#t-acreditacion').textContent = `Acreditación ${a.numero}`;
     $('[data-bajada]').replaceChildren(APD.lineaDatos([APD.TIPOS[a.tipo_acreditacion], APD.nombreCompleto(p)]));
-    const v = APD.vigencia(sit, { personal: true });
+    const renovada = APD.renovadaCon(datos, a);
+    const anterior = APD.renuevaA(datos, a);
+    const v = APD.vigencia(sit, { personal: true, renovada });
     $('[data-situacion]').replaceChildren(estado(v.texto, v.tono));
     $('[data-datos]').replaceChildren(APD.datosLista([
       ['Titular', APD.nombreCompleto(p)],
       ['CURP', p.curp || ''],
       ['Acreditación', APD.TIPOS[a.tipo_acreditacion]],
       ['Número de acreditación', a.numero],
-      ['Emitida el', fechaCorta(a.emitida_en)],
+      ...APD.fechasDeVigencia(a),
       ['Vence el', fechaCorta(a.vence_en)],
+      [a.solicitud_id && datos.solicitud.some((s) => s.id === a.solicitud_id && s.modalidad === 'renovacion') ? 'Renueva la' : 'Empieza al vencer la', anterior ? anterior.numero : ''],
+      ['Renovada con la', renovada ? renovada.numero : ''],
       ['Origen', ORIGEN[a.origen] || a.origen],
       ['Credencial entregada el', a.origen === 'sistema' ? (a.entregada_en ? fechaCorta(a.entregada_en) : 'Todavía no se entrega') : '']
     ]));
@@ -84,15 +92,19 @@
     const abierta = APD.reposicionAbierta(datos, a);
     const renovacion = datos.solicitud.find((s) => s.acreditacion_anterior_id === a.id && s.modalidad === 'renovacion'
       && ['borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'lista_para_curso', 'inscrita'].includes(s.estado));
-    if (!a.cancelada_en && vigente(datos, a)) {
+    const porIniciar = sit === 'por_iniciar';
+    const emitidaPorIniciar = renovada && APD.situacion(datos, renovada) === 'por_iniciar' ? renovada : null;
+    if (!a.cancelada_en && cancelable(datos, a)) {
       if (APD.perfilesCancelan(datos).includes(perfil)) {
         cancelar = el('button', { type: 'button', class: 'btn btn-peligro-contorno', texto: 'Cancelar acreditación' });
         cancelar.addEventListener('click', () => {
           $('[data-cancelar-titulo]').textContent = `¿Cancelar la acreditación ${a.numero} de ${APD.nombreCompleto(p)}?`;
-          $('[data-cancelar-de]').replaceChildren(...['Deja de estar vigente hoy: con ella ya no se puede trabajar en el arbolado urbano.',
+          $('[data-cancelar-de]').replaceChildren(...[porIniciar ? `Ya no empieza el ${fechaCorta(APD.iniciaEn(a))}: con ella no se podrá trabajar en el arbolado urbano.` : 'Deja de estar vigente hoy: con ella ya no se puede trabajar en el arbolado urbano.',
+            porIniciar && anterior && !anterior.cancelada_en ? `La anterior, ${anterior.numero}, sigue vigente hasta el ${fechaCorta(anterior.vence_en)}. Para cancelar las dos, cancele la anterior.` : '',
             '«Verificar» la muestra como «Cancelada», sin el motivo.',
             'La persona la ve cancelada en «Mis trámites», con el motivo y el fundamento, y ya no puede renovarla.',
             renovacion ? `Su renovación en trámite (folio ${renovacion.folio}) se cancela.` : '',
+            emitidaPorIniciar ? `Su renovación ya emitida (${emitidaPorIniciar.numero}, que empieza el ${fechaCorta(APD.iniciaEn(emitidaPorIniciar))}) también se cancela.` : '',
             abierta ? 'La reposición de su credencial que está en trámite se cancela.' : ''].filter(Boolean).map((t) => el('li', { texto: t })));
           FormKit.abreDialogo($('#dlg-cancelar'), { foco: '[name="motivo"]' });
         });
@@ -112,7 +124,7 @@
       deshacer = el('button', { type: 'button', class: 'btn btn-secundario', texto: 'Deshacer la entrega' });
       deshacer.addEventListener('click', () => {
         $('[data-deshacer-titulo]').textContent = `¿Deshacer la entrega de la credencial de ${APD.nombreCompleto(p)}?`;
-        $('[data-deshacer-de]').replaceChildren(...['La credencial vuelve a estar por entregar. La acreditación sigue vigente, con el mismo número.',
+        $('[data-deshacer-de]').replaceChildren(...[`La credencial vuelve a estar por entregar. La acreditación ${porIniciar ? 'conserva su número y sus fechas' : 'sigue vigente, con el mismo número'}.`,
           'Al entregarla se toman otra fotografía y otro comprobante de recepción.', 'Queda en «Datos corregidos» con su motivo, y la persona recibe un correo.'].map((t) => el('li', { texto: t })));
         FormKit.abreDialogo($('#dlg-deshacer-entrega'), { foco: '[name="motivo"]' });
       });
@@ -132,7 +144,7 @@
         return APD.cargar().then((d1) => {
           const a1 = deAhora(d1);
           if (!a1 || a1.cancelada_en) return Promise.reject(noSeHizo('No se canceló la acreditación', 'ya estaba cancelada'));
-          if (!vigente(d1, a1)) return Promise.reject(noSeHizo('No se canceló la acreditación', 'ya no está vigente'));
+          if (!cancelable(d1, a1)) return Promise.reject(noSeHizo('No se canceló la acreditación', 'ya no está vigente'));
           return guarda({ tipo: 'cancelar', motivo: payload.datos.motivo, fundamento: payload.datos.fundamento },
             (d2) => (APD.situacion(d2, deAhora(d2)) === 'cancelada' ? null : 'la base no la canceló'), 'No se canceló la acreditación');
         });
