@@ -3360,6 +3360,10 @@ const casos = [
      ${FACTURA_REPOS()}
      ${REPONE(`id = (SELECT id FROM apd.reposicion WHERE estado = 'acta_aceptada' ORDER BY solicitada_en LIMIT 1)`)}`]
   ]),
+  ...['revision_cotejo', 'administracion', 'consulta', ''].map((p) => [`La fotografía y el comprobante de una credencial entregada no los quita «${p || 'sin perfil'}»`, { codigo: 'documento_inmutable' }, null, `
+     ${ENTREGADA}
+     ${PERFIL(p)}
+     UPDATE apd.documento SET vigente = false WHERE solicitud_id = (SELECT solicitud_id FROM a) AND requisito IN ('foto_credencial', 'acuse_entrega') AND vigente;`]),
   ['Al cancelar la acreditación, la Dirección cancela también su reposición abierta', 'ok', '2026-12-09 12:00', `
      CREATE TEMP TABLE r AS SELECT id, acreditacion_id FROM apd.reposicion WHERE estado = 'solicitada' ORDER BY solicitada_en LIMIT 1;
      ${PERFIL('directivo')}
