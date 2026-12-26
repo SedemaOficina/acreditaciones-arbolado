@@ -329,9 +329,12 @@ escribirlos (`perfiles_grupos_solo_lectura`: directivo; `grupos_solo_lectura` al
 respuesta de Liber del 26/10/2026) y asignar o cambiar la persona instructora y confirmar un
 grupo (`perfiles_asignan_instructor`: capacitación y administración). Desde el 24/12/2026, también
 armar y cancelar grupos (`perfiles_arman_grupos`: atención de trámites y administración) y cancelar una solicitud
-(`perfiles_cancelan_solicitud`: atención de trámites, directivo y administración). Desde el 26/12/2026, cargar los documentos
-de la cita y de la entrega, registrar la entrega de la credencial y atender las reposiciones (`perfiles_atienden`: atención
-de trámites y administración; `carga_de_personal`, `reposicion_solo_consulta`). La asistencia y la calificación las registra
+(`perfiles_cancelan_solicitud`: atención de trámites, directivo y administración). Desde el 26/12/2026, revisar
+los documentos y registrar la revisión, registrar lo que pasó en la cita y cargar o confirmar la fotografía, emitir la acreditación,
+cargar los documentos de la cita y de la entrega, registrar la entrega de la credencial y atender las reposiciones
+(`perfiles_atienden`: atención de trámites y administración; `captura_de_personal`, `cita_de_personal`, `foto_de_personal`,
+`carga_de_personal`, `reposicion_solo_consulta`). La revisión queda a nombre de la cuenta en sesión, y la tarea diaria sólo
+cierra las citas que se quedaron en pausa un día anterior (`apd.cerrar_pausas_vencidas`). La asistencia y la calificación las registra
 la persona instructora de ese grupo o la administración (`apd.lleva_el_grupo`). Las reglas nombran a quién sí puede: un perfil
 fuera de la lista, o ninguno, no pasa (`apd.perfil_en`). Quien no está en la lista recibe `cancelar_sin_permiso`,
 `grupos_sin_permiso`, `cancelacion_sin_permiso`, `instructor_sin_permiso` o `confirmacion_sin_permiso`.

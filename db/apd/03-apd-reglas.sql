@@ -898,6 +898,10 @@ COMMENT ON FUNCTION apd.acceso_correcto(text) IS 'Entrada correcta: rechaza si h
 CREATE FUNCTION apd.fotografia_alta() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE de_personal boolean := apd.contexto('usuario_tipo') = 'personal';
 BEGIN
+  -- Del personal, sólo la carga quien atiende, a su nombre, porque queda confirmada (perfiles_atienden, 26/12/2026)
+  IF de_personal AND (apd.contexto('usuario') = '' OR NOT apd.perfil_en('perfiles_atienden')) THEN
+    PERFORM apd.error('foto_de_personal', 'La fotografía la carga, en persona, atención de trámites o la administración del sistema');
+  END IF;
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
   PERFORM apd.comprobar_pertenencia(NEW.solicitante_id);
   -- Ya confirmada, la persona sólo la cambia mientras renueva, antes de su cotejo documental, donde se vuelve a confirmar
@@ -956,8 +960,9 @@ BEGIN
     IF NOT OLD.vigente THEN
       PERFORM apd.error('foto_sustituida', 'Solo se confirma la fotografía vigente');
     END IF;
-    IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('usuario') = '' THEN
-      PERFORM apd.error('foto_de_personal', 'La fotografía la confirma el personal de la Secretaría, en persona');
+    -- En la cita: la confirma quien atiende (perfiles_atienden, 26/12/2026)
+    IF apd.contexto('usuario') = '' OR NOT apd.perfil_en('perfiles_atienden') THEN
+      PERFORM apd.error('foto_de_personal', 'La fotografía la confirma, en persona, atención de trámites o la administración del sistema');
     END IF;
     NEW.confirmada_por := apd.contexto('usuario');
     NEW.confirmada_en := apd.ahora();
@@ -1153,6 +1158,10 @@ BEGIN
   END IF;
 
   IF NEW.origen = 'sistema' THEN
+    -- La emite, a su nombre, quien atiende en el Vivero (perfiles_atienden, 26/12/2026)
+    IF apd.contexto('usuario') = '' OR NOT apd.perfil_en('perfiles_atienden') THEN
+      PERFORM apd.error('captura_de_personal', 'La acreditación la emite atención de trámites o la administración del sistema');
+    END IF;
     SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id FOR UPDATE;
     IF s.estado <> 'aprobada' THEN
       PERFORM apd.error('solicitud_no_aprobada', 'Solo se emite la acreditación de una solicitud aprobada');
@@ -2542,6 +2551,11 @@ END $$;
 CREATE TRIGGER cita_alta BEFORE INSERT ON apd.cita
   FOR EACH ROW EXECUTE FUNCTION apd.cita_alta();
 
+CREATE FUNCTION apd.pausa_vencida(c apd.cita) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT c.resultado = 'en_pausa' AND (c.pausada_en AT TIME ZONE 'America/Mexico_City')::date < apd.hoy()
+$$;
+COMMENT ON FUNCTION apd.pausa_vencida(apd.cita) IS 'La cita se quedó en pausa un día anterior: la cierra la tarea diaria (apd.cerrar_pausas_vencidas).';
+
 CREATE FUNCTION apd.cita_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   dia_pausa date;
@@ -2581,8 +2595,11 @@ BEGIN
     NEW.atendida_en := apd.ahora();
     RETURN NEW;
   END IF;
-  IF apd.contexto('usuario_tipo') <> 'personal' THEN
-    PERFORM apd.error('cita_de_personal', 'Lo que pasó en la cita lo registra la Secretaría');
+  -- Lo registra quien atiende en el Vivero (perfiles_atienden, 26/12/2026). La tarea diaria solo cierra, con observaciones,
+  -- una cita que se quedó en pausa un día anterior (apd.cerrar_pausas_vencidas)
+  IF (apd.contexto('usuario') = '' OR NOT apd.perfil_en('perfiles_atienden'))
+     AND NOT (apd.contexto('usuario_tipo') = 'sistema' AND NEW.resultado = 'con_observaciones' AND apd.pausa_vencida(OLD)) THEN
+    PERFORM apd.error('cita_de_personal', 'Lo que pasó en la cita lo registra atención de trámites o la administración del sistema');
   END IF;
   IF OLD.resultado NOT IN ('pendiente', 'en_pausa') THEN
     PERFORM apd.error('cita_cerrada', 'Esta cita ya se cerró');
@@ -2705,6 +2722,11 @@ END $$;
 CREATE FUNCTION apd.revision_alta() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE s apd.solicitud;
 BEGIN
+  -- La registra, a su nombre, quien atiende los trámites (perfiles_atienden, 26/12/2026)
+  IF apd.contexto('usuario') = '' OR NOT apd.perfil_en('perfiles_atienden') THEN
+    PERFORM apd.error('captura_de_personal', 'La revisión documental la registra atención de trámites o la administración del sistema');
+  END IF;
+  NEW.revisor := apd.contexto('usuario');
   SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id FOR UPDATE;
   IF s.estado <> 'enviada' THEN
     PERFORM apd.fuera_de_turno(s, 'Solo se revisa una solicitud enviada');
@@ -2865,6 +2887,14 @@ BEGIN
   IF (NEW.estado, NEW.observacion, NEW.revisado_por) IS DISTINCT FROM (OLD.estado, OLD.observacion, OLD.revisado_por) THEN
     IF NOT OLD.vigente THEN
       PERFORM apd.error('documento_sustituido', 'Solo se revisa la carga vigente');
+    END IF;
+    -- Lo decide, a su nombre, quien atiende los trámites (perfiles_atienden, 26/12/2026). La tarea diaria solo marca el que
+    -- quedó sin cotejar en una pausa de un día anterior (apd.cerrar_pausas_vencidas)
+    IF apd.perfil_en('perfiles_atienden') AND apd.contexto('usuario') <> '' THEN
+      IF coalesce(NEW.revisado_por, '') <> '' THEN NEW.revisado_por := apd.contexto('usuario'); END IF;
+    ELSIF NOT (apd.contexto('usuario_tipo') = 'sistema' AND OLD.estado = 'pendiente' AND NEW.estado = 'con_observacion'
+               AND EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = NEW.solicitud_id AND apd.pausa_vencida(c))) THEN
+      PERFORM apd.error('captura_de_personal', 'Los documentos los revisa atención de trámites o la administración del sistema');
     END IF;
     -- La solicitud se bloquea mientras se decide el documento (decisión 4, 2026-10-19): una revisión simultánea espera
     SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id FOR UPDATE;

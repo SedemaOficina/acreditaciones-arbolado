@@ -4042,3 +4042,13 @@ Decisión de Liber del 26/12/2026; sustituye las del 14/10 (ventana de 30 días 
   la cancelación (`poda_continua_desde`); «Mis trámites» enseña primero la vigente; el correo A8 dice que la anterior vale; una nueva emitida mientras otra vale empieza al día siguiente.
 - La que empieza un 29 de febrero vence el 28 de febrero (decisión del 19/10/2026): la base y las pantallas calculaban el 27.
 - Cambian los lineamientos (ventana y vigencia) y la lista de correos.
+
+## 2026-12-26 · Bloque 222 · Permisos por perfil en la revisión, la cita y la emisión
+
+Sigue a los bloques 209 y 219. Liber lo aprobó en la ficha del 26/12/2026.
+
+- Los perfiles de `perfiles_atienden` (atención de trámites y administración) revisan los documentos, registran la revisión y lo que
+  pasó en la cita, cargan o confirman la fotografía y emiten la acreditación. Queda a nombre de la cuenta en sesión.
+- La tarea diaria sigue cerrando las citas que se quedaron en pausa un día anterior (`apd.cerrar_pausas_vencidas`).
+- REGLAS, al día. El renglón de «Configuración» cambia de nombre: «Perfiles que revisan, atienden citas y emiten y entregan credenciales».
+- PROCESO-Y-REGLAS ya lo decía así en su tabla de permisos. Lineamientos, correos y pantallas, sin cambios.

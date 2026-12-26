@@ -203,6 +203,10 @@ const LISTA_PARA_ENTREGAR = `
      CREATE TEMP TABLE a AS SELECT id, solicitud_id FROM apd.acreditacion WHERE ${POR_ENTREGAR} LIMIT 1;
      ${FOTO_DOC('(SELECT solicitud_id FROM a)')}
      ${DOC_PEQUENO('(SELECT solicitud_id FROM a)', 'acuse_entrega')}`;
+// Emite la acreditación de una solicitud aprobada, que queda en la tabla temporal ap
+const EMITE_APROBADA = `
+     CREATE TEMP TABLE ap AS SELECT s.* FROM apd.solicitud s WHERE s.estado = 'aprobada' ORDER BY s.folio LIMIT 1;
+     INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id) SELECT solicitante_id, tipo_acreditacion, id FROM ap;`;
 const PERFIL = (perfil) => `SELECT set_config('apd.perfil', '${perfil}', true);`;
 /* Cambia un parámetro como lo haría la pantalla «Configuración» (decisiones del 13/12/2026): la administración, con motivo
    y, en los del nivel B, con el fundamento; después deja el contexto como estaba (sin perfil) */
@@ -1062,6 +1066,7 @@ const casos = [
      END $$;
      -- El cotejo se repite completo: la cita anterior no sirve para concluirlo otra vez
      SELECT set_config('apd.ahora_simulado', '2026-12-14 10:00-06', true);
+     ${PERFIL('revision_cotejo')}
      UPDATE apd.cita SET resultado = 'atendida' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
      UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE id = (SELECT id FROM s);`],
   ['Regresado el cotejo documental, sin atender la cita nueva no se concluye', { codigo: 'cotejo_sin_cita' }, '2026-12-09 10:00', `
@@ -2527,7 +2532,9 @@ const casos = [
        SELECT '00000000-0000-4000-8000-00000000a145', 'APD-S-2026-09145', id, 'poda', 'nueva', 'aprobada', 'preparatoria', 'PRUEBA-A145' FROM quien;
      SET LOCAL session_replication_role = origin;
      SELECT set_config('apd.ahora_simulado', '2027-01-15 12:00-06', true);
+     ${PERFIL('revision_cotejo')}
      INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id) SELECT id, 'poda', '00000000-0000-4000-8000-00000000a145' FROM quien;
+     ${PERFIL('directivo')}
      DO $$ DECLARE n uuid := (SELECT id FROM apd.acreditacion WHERE solicitud_id = '00000000-0000-4000-8000-00000000a145'); dia date; BEGIN
        ASSERT (SELECT emitida_en = '2027-01-15' AND vigente_desde = '2027-01-20' AND vence_en = '2028-01-19' FROM apd.acreditacion WHERE id = n);
        -- Cada día, una sola vigente; y mientras hay poda vigente, la misma cuenta antes y después de la fecha en que empezaría la cancelada
@@ -3480,7 +3487,86 @@ const casos = [
      UPDATE apd.asistencia SET asistio = false WHERE dia = 5 AND inscripcion_id = ${INS21};
      DO $$ BEGIN ASSERT (SELECT capturada_por = apd.contexto('usuario') AND NOT asistio FROM apd.asistencia WHERE dia = 5 AND inscripcion_id = ${INS21}); END $$;
      DELETE FROM apd.asistencia WHERE dia = 5 AND inscripcion_id = ${INS21};
-     DO $$ BEGIN ASSERT NOT EXISTS (SELECT 1 FROM apd.asistencia WHERE dia = 5 AND inscripcion_id = ${INS21}); END $$;`]
+     DO $$ BEGIN ASSERT NOT EXISTS (SELECT 1 FROM apd.asistencia WHERE dia = 5 AND inscripcion_id = ${INS21}); END $$;`],
+
+  // ── Revisión, cita y emisión, solo de quien atiende los trámites (perfiles_atienden, 26/12/2026) ──
+  ...[...['capacitacion', 'directivo', 'instructor', 'facturacion', 'emision', 'consulta', ''].map((p) => [`«${p || 'sin perfil'}»`, PERFIL(p)]),
+    ...['solicitante', 'sistema', 'migracion', ''].map((t) => [`una sesión «${t || 'sin tipo'}»`, `SELECT set_config('apd.usuario_tipo', '${t}', true);`]),
+    ['una sesión sin cuenta', `SELECT set_config('apd.usuario', '', true);`]
+  ].flatMap(([quien, entra]) => [
+    ...['validada', 'con_observaciones', 'rechazada'].map((r) => [`La revisión «${r}» no la registra ${quien}`, { codigo: 'captura_de_personal' }, null, `
+     ${entra}
+     INSERT INTO apd.revision (solicitud_id, resultado, observacion_general, revisor) VALUES (${PODA_ENVIADA}, '${r}', 'Prueba automática', 'otra.cuenta');`]),
+    ...['aceptado', 'con_observacion'].map((e) => [`Un documento no lo pasa a «${e}» ${quien}`, { codigo: 'captura_de_personal' }, null, `
+     ${entra}
+     UPDATE apd.documento SET estado = '${e}', observacion = ${e === 'aceptado' ? 'NULL' : `'Prueba automática'`}, revisado_por = 'otra.cuenta'
+      WHERE id = (SELECT id FROM apd.documento WHERE solicitud_id = ${PODA_ENVIADA} AND vigente AND estado = 'pendiente' LIMIT 1);`]),
+    ...['atendida', 'no_se_presento', 'no_es_la_persona'].map((r) => [`Una cita no la pasa a «${r}» ${quien}`, { codigo: 'cita_de_personal' }, DIA_CITA, `
+     ${entra}
+     UPDATE apd.cita SET resultado = '${r}', observacion = 'Prueba automática' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`]),
+    ...['en_pausa', 'con_observaciones'].map((r) => [`Una cita con un documento marcado no la pasa a «${r}» ${quien}`, { codigo: 'cita_de_personal' }, DIA_CITA, `
+     UPDATE apd.documento SET estado = 'con_observacion', observacion = 'Prueba automática', revisado_por = 'x'
+      WHERE solicitud_id = ${CITA_SOL} AND requisito = 'comprobante_domicilio' AND vigente;
+     ${entra}
+     UPDATE apd.cita SET resultado = '${r}', observacion = 'Prueba automática' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`]),
+    [`La fotografía no la confirma ${quien}`, { codigo: 'foto_de_personal' }, null, `
+     ${entra}
+     UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;`],
+    [`La acreditación no la emite ${quien}`, { codigo: 'captura_de_personal' }, '2026-12-11 10:00', `
+     ${entra}
+     ${EMITE_APROBADA}`]
+  ]),
+  ...['revision_cotejo', 'administracion'].flatMap((p) => [
+    [`Los documentos y la revisión los registra «${p}», siempre a su nombre`, 'ok', null, `
+     CREATE TEMP TABLE s AS SELECT ${PODA_ENVIADA} AS id;
+     ${PERFIL(p)}
+     UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'otra.cuenta' WHERE solicitud_id = (SELECT id FROM s) AND vigente AND estado = 'pendiente';
+     INSERT INTO apd.revision (solicitud_id, resultado, observacion_general, revisor) VALUES ((SELECT id FROM s), 'con_observaciones', 'Prueba automática', 'otra.cuenta');
+     DO $$ BEGIN
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.documento WHERE solicitud_id = (SELECT id FROM s) AND vigente AND revisado_por = 'otra.cuenta');
+       ASSERT EXISTS (SELECT 1 FROM apd.revision WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'con_observaciones' AND revisor = 'prueba.automatica');
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.revision WHERE revisor = 'otra.cuenta');
+     END $$;`],
+    [`La inasistencia a la cita la registra «${p}»`, 'ok', DIA_CITA, `
+     ${PERFIL(p)}
+     ${NO_SE_PRESENTO}`],
+    [`La acreditación la emite «${p}»`, 'ok', '2026-12-11 10:00', `
+     ${PERFIL(p)}
+     ${EMITE_APROBADA}
+     DO $$ BEGIN ASSERT (SELECT count(*) FROM apd.acreditacion WHERE solicitud_id = (SELECT id FROM ap)) = 1; END $$;`]
+  ]),
+  ...[...['capacitacion', 'directivo', 'instructor', 'facturacion', 'emision', 'consulta', ''].map((p) => [`«${p || 'sin perfil'}»`, PERFIL(p)]),
+    ['una sesión sin cuenta', `SELECT set_config('apd.usuario', '', true);`]
+  ].map(([quien, entra]) => [`Una fotografía nueva no la carga ${quien}`, { codigo: 'foto_de_personal' }, null, `
+     ${entra}
+     ${FOTO(COTEJO_PERSONA)}`]),
+  ...['revision_cotejo', 'administracion'].map((p) => [`Una fotografía nueva la carga «${p}» y queda confirmada a su nombre`, 'ok', null, `
+     ${PERFIL(p)}
+     ${FOTO(COTEJO_PERSONA)}
+     DO $$ BEGIN ASSERT (SELECT estado = 'confirmada' AND confirmada_por = 'prueba.automatica' FROM apd.fotografia WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente); END $$;`]),
+  ['La tarea diaria cierra las pausas vencidas, con el documento marcado o ya vuelto a cargar', 'ok', '2026-12-15 10:30', `
+     CREATE TEMP TABLE s AS SELECT ${CITA_SOL} AS id;
+     ${PAUSA_DOC}
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ((SELECT solicitante_id FROM apd.solicitud WHERE id = (SELECT id FROM s)))::text, true);
+     ${DOC_PEQUENO('(SELECT id FROM s)', 'comprobante_domicilio')}
+     SELECT set_config('apd.usuario_tipo', 'sistema', true), set_config('apd.usuario', 'tarea-diaria', true), set_config('apd.perfil', '', true);
+     SELECT set_config('apd.ahora_simulado', '2026-12-16 08:00:00-06', true);
+     DO $$ BEGIN
+       ASSERT apd.cerrar_pausas_vencidas() >= 1;
+       ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT id FROM s)) = 'con_observaciones';
+       ASSERT (SELECT estado = 'con_observacion' AND revisado_por = 'tarea-diaria' FROM apd.documento
+                WHERE solicitud_id = (SELECT id FROM s) AND requisito = 'comprobante_domicilio' AND vigente);
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.cita c WHERE apd.pausa_vencida(c));
+     END $$;`],
+  ['La tarea diaria no cierra una pausa del mismo día', { codigo: 'cita_de_personal' }, '2026-12-15 10:30', `
+     ${PAUSA_DOC}
+     SELECT set_config('apd.usuario_tipo', 'sistema', true), set_config('apd.usuario', 'tarea-diaria', true), set_config('apd.perfil', '', true);
+     UPDATE apd.cita SET resultado = 'con_observaciones' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'en_pausa';`],
+  ['La tarea diaria no acepta un documento de una pausa vencida', { codigo: 'captura_de_personal' }, '2026-12-15 10:30', `
+     ${PAUSA_DOC}
+     SELECT set_config('apd.usuario_tipo', 'sistema', true), set_config('apd.usuario', 'tarea-diaria', true), set_config('apd.perfil', '', true);
+     SELECT set_config('apd.ahora_simulado', '2026-12-16 08:00:00-06', true);
+     UPDATE apd.documento SET estado = 'aceptado', observacion = NULL WHERE solicitud_id = ${CITA_SOL} AND requisito = 'comprobante_domicilio' AND vigente;`]
 ];
 
 let fallas = 0;
