@@ -9564,6 +9564,16 @@
   {
    "tema": "sistema",
    "tipo": "lista",
+   "clave": "perfiles_atienden",
+   "nivel": "C",
+   "valor": "revision_cotejo,administracion",
+   "nombre": "Perfiles que entregan credenciales y atienden reposiciones",
+   "descripcion": "Perfiles del personal (acceso del SIA, P27) que cargan los documentos de la cita y de la entrega, registran la entrega de la credencial y atienden las reposiciones, separados por coma: revisión y cotejo documental, que atiende en el Vivero, y la administración (26/12/2026).",
+   "actualizado_por": ""
+  },
+  {
+   "tema": "sistema",
+   "tipo": "lista",
    "clave": "perfiles_cancelan_acreditacion",
    "nivel": "C",
    "valor": "directivo,administracion",

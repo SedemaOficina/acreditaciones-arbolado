@@ -1259,6 +1259,10 @@ BEGIN
       format('%s entregada el %s', OLD.numero, to_char(OLD.entregada_en, 'DD/MM/YYYY')), 'Por entregar');
   END IF;
   IF NEW.entregada_en IS NOT NULL AND OLD.entregada_en IS NULL THEN
+    -- La registra, a su nombre, quien atiende en el Vivero (perfiles_atienden, 26/12/2026)
+    IF apd.contexto('usuario') = '' OR NOT apd.perfil_en('perfiles_atienden') THEN
+      PERFORM apd.error('carga_de_personal', 'La entrega la registra atención de trámites o la administración del sistema');
+    END IF;
     IF OLD.cancelada_en IS NOT NULL THEN
       PERFORM apd.error('entrega_de_cancelada', 'Una acreditación cancelada no se entrega');
     END IF;
@@ -1563,12 +1567,12 @@ BEGIN
     END IF;
     RETURN NEW;
   END IF;
-  -- El perfil directivo sólo consulta las reposiciones, como en la pantalla (P.soloConsultaReposicion en
-  -- sitio/app/personal.js; auditoría 2026-12-12, E1-02): no revisa el acta, ni entrega la credencial repuesta,
-  -- ni la cancela (23/12/2026), salvo que la base la cancele al cancelarse la acreditación
-  IF (NEW.estado IN ('acta_aceptada', 'con_observaciones', 'repuesta') OR (NEW.estado = 'cancelada' AND pg_trigger_depth() < 2))
-     AND tipo = 'personal' AND apd.contexto('perfil') IN ('directivo', 'instructor') THEN
-    -- La persona instructora tampoco las atiende (decisión de Liber del 15/12/2026)
+  -- Las atienden los perfiles de perfiles_atienden (atención de trámites y administración; por lista de quien sí puede desde
+  -- el 26/12/2026): revisan el acta, entregan la credencial repuesta y la cancelan. La persona titular cancela la suya, y la
+  -- base, la de una acreditación que se cancela. Los demás perfiles sólo consultan (auditoría 2026-12-12, E1-02; 15/12/2026)
+  IF ((NEW.estado IN ('acta_aceptada', 'con_observaciones', 'repuesta') AND tipo = 'personal')
+      OR (NEW.estado = 'cancelada' AND tipo <> 'solicitante' AND pg_trigger_depth() < 2))
+     AND NOT apd.perfil_en('perfiles_atienden') THEN
     PERFORM apd.error('reposicion_solo_consulta', 'Las reposiciones las atiende atención de trámites o la administración del sistema');
   END IF;
   CASE NEW.estado
@@ -2781,8 +2785,9 @@ BEGIN
   IF NOT NEW.tipo_mime = ANY (formatos) THEN
     PERFORM apd.error('formato_no_admitido', 'Ese tipo de archivo no se admite para este documento');
   END IF;
-  IF momento IN ('cotejo', 'entrega') AND apd.contexto('usuario_tipo') <> 'personal' THEN
-    PERFORM apd.error('carga_de_personal', 'Este documento lo carga el personal de la Secretaría');
+  -- Lo de la cita y lo de la entrega lo carga quien atiende en el Vivero (perfiles_atienden, 26/12/2026)
+  IF momento IN ('cotejo', 'entrega') AND NOT apd.perfil_en('perfiles_atienden') THEN
+    PERFORM apd.error('carga_de_personal', 'Este documento lo carga atención de trámites o la administración del sistema');
   END IF;
   IF NEW.tamano_bytes > apd.parametro_texto('tamano_maximo_archivo_bytes')::integer THEN
     PERFORM apd.error('archivo_grande', format('El archivo pasa del máximo de %s MB',
@@ -2825,6 +2830,11 @@ BEGIN
   END IF;
   IF NEW.vigente AND NOT OLD.vigente THEN
     PERFORM apd.error('documento_inmutable', 'Una carga sustituida no vuelve a ser la vigente');
+  END IF;
+  -- Una carga deja de ser la vigente sólo por las reglas de la base: al cargar otra, al quitar la factura o al deshacer la
+  -- entrega (26/12/2026)
+  IF OLD.vigente AND NOT NEW.vigente AND pg_trigger_depth() < 2 THEN
+    PERFORM apd.error('documento_inmutable', 'Un documento cargado no se quita: se carga uno nuevo');
   END IF;
   IF (NEW.estado, NEW.observacion, NEW.revisado_por) IS DISTINCT FROM (OLD.estado, OLD.observacion, OLD.revisado_por) THEN
     IF NOT OLD.vigente THEN
