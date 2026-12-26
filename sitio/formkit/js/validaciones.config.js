@@ -611,7 +611,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.9.4',
+    version: '1.9.7',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -635,6 +635,8 @@
     acuse: { horasVisible: 24 },
     anuncios: { retardoMs: 50 },
     combo: { maxResultados: 8 },
+    /* Módulo «mas-usadas»: cuántas opciones van arriba, desde cuántos usos cuenta una y qué tan larga debe ser la lista. */
+    masUsadas: { max: 3, minUsos: 2, minOpciones: 8 },
     chips: { max: 5, clave: 'sia-chips' },
     /* Visor de documentos: dónde está pdf.js (vacío: vendor/pdfjs-dist/ junto
        al paquete), desde qué ancho queda fijo junto a lo que se revisa en lugar
@@ -720,6 +722,7 @@
       confirmaSi: 'Confirmar',
       confirmaNo: 'Volver sin cambios',
       dialogoCerrar: 'Cerrar',
+      avisoQuitar: 'Quitar aviso',
       confirmaConsecuencias: 'Qué pasará:',
       confirmaIrreversible: 'No se puede deshacer.',
       palabraEtiqueta: 'Para confirmar, escribe {palabra}',
@@ -733,8 +736,10 @@
       descargaError: 'No se pudo preparar el archivo. Intenta de nuevo.',
       pasoAnuncio: 'Paso {n} de {total}: {titulo}.',
       pasoTexto: 'Paso {n} de {total}',
-      pasoHecho: 'completado',
-      pasoError: 'con errores',
+      pasoHecho: 'Hecho',
+      pasoActual: 'En curso',
+      pasoPendiente: 'Pendiente',
+      pasoError: 'Con errores',
       palabraObligatorio: 'obligatorio',
       contrasenaMostrar: 'Mostrar',
       contrasenaOcultar: 'Ocultar',
@@ -795,6 +800,9 @@
       comboNinguno: 'Sin resultados para «{texto}».',
       comboLibre: 'No está en la lista: se guarda como lo escribiste.',
       comboUsar: 'Usar «{texto}» (no está en la lista)',
+      masUsadas: 'Las más usadas',
+      masUsadasTodas: 'Toda la lista',
+      masUsadasAnuncio: 'Al inicio: {grupo}.',
       comboSinLista: 'La lista no cargó: escribe el nombre como lo conoces. Se revisará al recibir tu envío.',
       tablaOrdenada: 'Ordenado por {columna}, {sentido}.',
       tablaAscendente: 'ascendente',

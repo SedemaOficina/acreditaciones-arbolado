@@ -110,8 +110,7 @@
   function guardado(k, [titulo, texto]) {
     const caja = $(`[data-guardado="${k}"]`);
     // La caja ya es el aviso (div.aviso-ok con role=status): FormKit.aviso lo pinta ahí, con su icono, y lo muestra
-    FormKit.aviso(caja, { tono: 'ok', titulo, texto: [texto] });
-    caja.hidden = false;
+    FormKit.aviso(caja, { tono: 'ok', titulo, texto: [texto], foco: true });
   }
 
   APD.cargar().then((datos) => {
@@ -136,8 +135,6 @@
             cierra(k);
             pinta(d, APD.personaDeSesion(d));
             guardado(k, TEXTOS[k]);
-            const h = k === 'foto' ? $('#t-perfil') : $(`#t-${k}`);
-            h.tabIndex = -1; h.focus();
           });
         },
         alFallar(error) {

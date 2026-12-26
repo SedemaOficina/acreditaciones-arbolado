@@ -112,7 +112,7 @@
       di('Esta solicitud no tiene una acreditación por entregar: se entrega a quien aprobó el examen.');
       return;
     }
-    if (soloConsulta) { columna([]); pinta(a ? 'Emitida · por entregar' : 'Aprobada · por emitir', 'marcha'); di('La entrega la registra el personal del Vivero; aquí sólo se consulta.'); return; }
+    if (soloConsulta) { columna([]); pinta(a ? 'Emitida · por entregar' : 'Aprobada · por emitir', 'marcha'); di('La entrega la registra el personal del Vivero; aquí solo se consulta.'); return; }
 
     /* 1 · Comprobar la identidad y emitir */
     if (!a) {

@@ -1,13 +1,13 @@
 {
   "formulario": "corregir.html",
-  "generado": "2026-12-13T18:36:39.892Z",
+  "generado": "2026-12-25T18:50:38.898Z",
   "campos": {
     "cargar_identificacion_oficial": {
       "etiqueta": "cargar_identificacion_oficial",
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir «Identificación oficial» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
+      "uso": "Pedir «Identificación oficial» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -17,7 +17,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir «Comprobante de domicilio» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
+      "uso": "Pedir «Comprobante de domicilio» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -27,7 +27,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir «Constancia de situación fiscal» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
+      "uso": "Pedir «Constancia de situación fiscal» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -37,7 +37,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir «Comprobante de estudios» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
+      "uso": "Pedir «Comprobante de estudios» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -47,7 +47,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir «Currículum vitae» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
+      "uso": "Pedir «Currículum vitae» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -57,7 +57,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir «Comprobantes de experiencia» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
+      "uso": "Pedir «Comprobantes de experiencia» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }

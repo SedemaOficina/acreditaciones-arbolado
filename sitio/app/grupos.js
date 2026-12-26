@@ -62,7 +62,7 @@
     const conP = (href) => P.conPerfil(href, perfil);
     const ficha = (folio) => P.fichaGrupo(folio, perfil);
     const hoy = APD.hoy(datos);
-    $('[data-bajada]').textContent = `Hoy es ${fechaLarga(hoy)}.${soloLectura ? ' Sólo consulta.' : ''}`;
+    $('[data-bajada]').textContent = `Hoy es ${fechaLarga(hoy)}.${soloLectura ? ' Solo consulta.' : ''}`;
     const anticipacion = APD.parametro(datos, 'dias_anticipacion_grupo') || 7;
     const maxSimultaneos = APD.parametro(datos, 'grupos_simultaneos_maximo') || 2;
     const horaEntrada = APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00';
@@ -131,7 +131,7 @@
       volver.href = ficha(gExistente.folio);
       volver.lastChild.textContent = 'Volver al grupo';
     } else {
-      $('[data-bajada]').textContent = `${APD.cursoLargo(...curso())}${propio ? ` · sólo para ${propio.nombre}` : ''}. ${dur > 1 ? `${mayus(['', '', 'dos', 'tres', 'cuatro', 'cinco'][dur] || String(dur))} días, de lunes a viernes` : 'Un día'}, de ${hm(horaEntrada)} a ${hm(horaSalida)}.`;
+      $('[data-bajada]').textContent = `${APD.cursoLargo(...curso())}${propio ? ` · solo para ${propio.nombre}` : ''}. ${dur > 1 ? `${mayus(['', '', 'dos', 'tres', 'cuatro', 'cinco'][dur] || String(dur))} días, de lunes a viernes` : 'Un día'}, de ${hm(horaEntrada)} a ${hm(horaSalida)}.`;
       if (!sePuedeArmar()) return;
     }
     form.hidden = false;
@@ -626,7 +626,7 @@
         return;
       }
       const nombre = (elegidas()[0] || {}).organizacion;
-      $('[data-especifico-de]').textContent = `Sólo de ${nombre}`;
+      $('[data-especifico-de]').textContent = `Solo de ${nombre}`;
       const suyo = suGrupo();
       $('[data-especifico-desc]').textContent = `Recibe únicamente a la gente de ${nombre}.${suyo ? ` Ya tiene su grupo ${suyo.g.folio}, que recibe personas.` : ''}`;
     }
@@ -644,8 +644,11 @@
       if (!suyo) { cajaSuGrupo.hidden = true; cajaSuGrupo.replaceChildren(); return; }
       const nombre = (elegidas()[0] || {}).organizacion;
       const falta = suyo.g.cupo_minimo - suyo.n;
-      APD.pintaAviso(cajaSuGrupo, 'info', `${nombre} ya tiene su grupo`,
-        `El grupo ${suyo.g.folio} tiene ${suyo.n} de ${suyo.g.cupo_maximo}${falta > 0 ? `, le ${falta === 1 ? 'falta 1' : `faltan ${falta}`} para el mínimo` : ''} y recibe personas. Conviene agregarlas ahí: con dos grupos de la misma organización, ninguno llega al mínimo.`);
+      // Sale al marcar a la persona: no se le quita la lista de enfrente
+      cajaSuGrupo.hidden = false;
+      cajaSuGrupo.replaceChildren();
+      APD.avisoQuieto(cajaSuGrupo, { titulo: `${nombre} ya tiene su grupo`,
+        texto: `El grupo ${suyo.g.folio} tiene ${suyo.n} de ${suyo.g.cupo_maximo}${falta > 0 ? `, le ${falta === 1 ? 'falta 1' : `faltan ${falta}`} para el mínimo` : ''} y recibe personas. Conviene agregarlas ahí: con dos grupos de la misma organización, ninguno llega al mínimo.` });
       const b = el('button', { type: 'button', class: 'btn btn-secundario', texto: `Agregarlas a ${suyo.g.folio}` });
       b.addEventListener('click', () => agregaASuGrupo(suyo, b));
       $('.aviso-texto', cajaSuGrupo).append(el('p', {}, [b]));
@@ -874,7 +877,7 @@
         // La gente de una institución de gobierno: a su grupo, o a uno propio si alcanza
         const propios = x.propios.map((p) => el('p', { class: 'gr-propio' }, [p.grupo
           ? el('a', { href: conP(`grupos.html?grupo=${encodeURIComponent(p.grupo.g.folio)}&paso=3`) }, [el('span', {}, [`Agregar a ${plural(p.n, 'persona', 'personas')} de ${p.nombre} a su grupo `, el('span', { class: 'sin-corte', texto: p.grupo.g.folio })])])
-          : el('a', { href: conP(`grupos.html?curso=${P.claveCurso(x.tipo, x.modalidad)}&de=${encodeURIComponent(p.org)}`), texto: `Armar un grupo sólo de ${p.nombre} (${p.n} personas)` })]));
+          : el('a', { href: conP(`grupos.html?curso=${P.claveCurso(x.tipo, x.modalidad)}&de=${encodeURIComponent(p.org)}`), texto: `Armar un grupo solo de ${p.nombre} (${p.n} personas)` })]));
         return separa(el('tr', { class: 'gr-fila', 'data-curso': P.claveCurso(x.tipo, x.modalidad), 'data-accion-curso': x.accion || 'ninguna' }, [
           el('td', { class: 'gr-nombre', texto: modalidad(x.modalidad) }),
           el('td', {}, [el('span', { class: 'gr-numero', texto: String(n) })]),

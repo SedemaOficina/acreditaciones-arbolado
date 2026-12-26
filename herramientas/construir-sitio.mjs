@@ -268,7 +268,7 @@ const revisionDocs = enLinea.map((r) => {
     </section>`;
 });
 const auxiliares = enLinea.flatMap((r) => [
-  `      <input type="hidden" id="revisar_${r.clave}" name="revisar_${r.clave}" value="no" data-campo="revisar_${r.clave}" data-auxiliar data-uso="Pedir la revisión de «${esc(r.nombre)}» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">`,
+  `      <input type="hidden" id="revisar_${r.clave}" name="revisar_${r.clave}" value="no" data-campo="revisar_${r.clave}" data-auxiliar data-uso="Pedir la revisión de «${esc(r.nombre)}» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">`,
   `      <input type="hidden" id="decidir_${r.clave}" name="decidir_${r.clave}" value="no" data-campo="decidir_${r.clave}" data-auxiliar data-uso="Pedir la decisión sobre «${esc(r.nombre)}» salvo que se haya aceptado en una revisión anterior y no haya cambiado (o que quien revisa lo reabra); lo calculan la página y el servidor.">`
 ]);
 {
@@ -323,7 +323,7 @@ const cotejoDocs = enLinea.map((r) => {
       </div>
     </section>`;
 });
-const cotejoAux = enLinea.map((r) => `    <input type="hidden" id="cotejar_${r.clave}" name="cotejar_${r.clave}" value="no" data-campo="cotejar_${r.clave}" data-auxiliar data-uso="Pedir el cotejo de «${esc(r.nombre)}» sólo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">`);
+const cotejoAux = enLinea.map((r) => `    <input type="hidden" id="cotejar_${r.clave}" name="cotejar_${r.clave}" value="no" data-campo="cotejar_${r.clave}" data-auxiliar data-uso="Pedir el cotejo de «${esc(r.nombre)}» solo si está cargado y toca cotejarlo; lo calculan la página y el servidor.">`);
 // 4d · Corrección del mismo día (decisión 2026-10-17): la persona carga en «Mis trámites» el documento que no coincidió
 // en su cita en pausa. Un campo por requisito; se pide sólo el que quedó en pausa (cargar_<requisito>). El formato y el
 // tamaño se dicen una vez, arriba de los documentos (C3-02, como en la solicitud).
@@ -348,7 +348,7 @@ const corregirDocs = enLinea.map((r) => {
           </div>
         </div>`;
 });
-const corregirAux = enLinea.map((r) => `      <input type="hidden" id="cargar_${r.clave}" name="cargar_${r.clave}" value="no" data-campo="cargar_${r.clave}" data-auxiliar data-uso="Pedir «${esc(r.nombre)}» sólo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">`);
+const corregirAux = enLinea.map((r) => `      <input type="hidden" id="cargar_${r.clave}" name="cargar_${r.clave}" value="no" data-campo="cargar_${r.clave}" data-auxiliar data-uso="Pedir «${esc(r.nombre)}» solo si no coincidió en la cita en pausa; lo calculan la página y el servidor.">`);
 for (const [pagina, marcas] of [['cotejo.html', [['cotejo-documentos', cotejoDocs], ['cotejo-auxiliares', cotejoAux]]],
   ['corregir.html', [['corregir-documentos', corregirDocs], ['corregir-auxiliares', corregirAux]]]]) {
   const r = join(sitio, pagina);

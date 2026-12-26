@@ -382,14 +382,14 @@
       sel.replaceChildren(el('option', { value: '', texto: 'Elija' }), ...opciones);
       $('[data-ayuda-instructor]').textContent = !opciones.length
         ? 'Ninguna persona instructora está libre esas fechas.'
-        : `Sólo las libres esas fechas.${ocupadas ? ` ${ocupadas === 1 ? 'Otra tiene' : `Otras ${ocupadas} tienen`} otro curso.` : ''}`;
+        : `Solo las libres esas fechas.${ocupadas ? ` ${ocupadas === 1 ? 'Otra tiene' : `Otras ${ocupadas} tienen`} otro curso.` : ''}`;
       sel.closest('.select').hidden = !opciones.length;
       if (g.instructor) sel.value = g.instructor;
       const principal = $('[data-asignar="principal"]');
       const solo = $('[data-asignar="solo"]');
       if (puedeConfirmar) {
         principal.textContent = g.instructor ? 'Confirmar el grupo' : 'Asignar y confirmar el grupo';
-        solo.textContent = g.instructor ? 'Cambiar la persona instructora, sin confirmar' : 'Sólo asignar, sin confirmar';
+        solo.textContent = g.instructor ? 'Cambiar la persona instructora, sin confirmar' : 'Solo asignar, sin confirmar';
         solo.hidden = false;
       } else {
         principal.textContent = g.instructor ? 'Cambiar la persona instructora' : 'Asignar la persona instructora';
@@ -473,7 +473,7 @@
       dlg.addEventListener('close', () => { form.reset(); sel.value = actual; inst.ctx.limpia('motivo'); if (boton && boton.isConnected) boton.focus(); });
     }
     if (ajustaCupo) {
-      $('[data-cupo-bajada]').textContent = `Sólo para este grupo, mientras está en integración. El curso recibe hasta ${cursoBase.cupo_maximo} personas por grupo; este grupo puede ir de ${desdeCupo} a ${hastaCupo}.`;
+      $('[data-cupo-bajada]').textContent = `Solo para este grupo, mientras está en integración. El curso recibe hasta ${cursoBase.cupo_maximo} personas por grupo; este grupo puede ir de ${desdeCupo} a ${hastaCupo}.`;
       $('[data-ayuda-cupo]').textContent = `Ahora: ${g.cupo_maximo}. No baja del mínimo (${g.cupo_minimo}) ni de las personas que ya tiene (${x.n}).`;
       const opciones = [];
       for (let v = desdeCupo; v <= hastaCupo; v += 1) opciones.push([String(v), `${v} personas${v === g.cupo_maximo ? ' · el de ahora' : v === Number(cursoBase.cupo_maximo) ? ' · el del curso' : ''}`]);
@@ -485,7 +485,7 @@
     }
     if (ajustaHora) {
       const general = APD.horaExamen(datos);
-      $('[data-hora-bajada]').textContent = `Sólo para este grupo${g.fecha_inicio ? `, el ${fechaCorta(x.ultimo)}` : ''}. La hora general la cambia la administración en «Configuración».`;
+      $('[data-hora-bajada]').textContent = `Solo para este grupo${g.fecha_inicio ? `, el ${fechaCorta(x.ultimo)}` : ''}. La hora general la cambia la administración en «Configuración».`;
       $('[data-ayuda-hora]').textContent = `Entre las ${horaEntrada} y antes de las ${horaSalida}, en medias horas. Cada persona del grupo la ve en «Mis trámites».`;
       const opciones = [['general', general ? `La general (${general})` : 'La general (sin hora aparte)']];
       const [h0, m0] = horaEntradaGuardada.split(':').map(Number);

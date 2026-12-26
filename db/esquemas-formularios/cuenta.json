@@ -1,6 +1,6 @@
 {
   "formulario": "cuenta.html",
-  "generado": "2026-12-15T16:34:06.144Z",
+  "generado": "2026-12-25T18:50:38.612Z",
   "campos": {
     "nombre": {
       "etiqueta": "Nombre o nombres",
@@ -134,6 +134,7 @@
       "formato": "correo",
       "sensible": true,
       "uso": "Evitar errores de captura en el correo.",
+      "finalidad": "Avisar a la persona el avance de su trámite y recuperar el acceso a su cuenta.",
       "atributos": {
         "maxlength": "120"
       },
@@ -215,7 +216,9 @@
       "requerido": true,
       "sensible": false,
       "uso": "Dejar constancia de que se informó a la persona.",
-      "atributos": {}
+      "atributos": {
+        "sinBorrador": ""
+      }
     },
     "humano": {
       "etiqueta": "No soy un programa automático",
@@ -223,7 +226,9 @@
       "requerido": true,
       "sensible": false,
       "uso": "Distinguir personas de envíos automáticos.",
-      "atributos": {}
+      "atributos": {
+        "sinBorrador": ""
+      }
     }
   },
   "repetibles": [],

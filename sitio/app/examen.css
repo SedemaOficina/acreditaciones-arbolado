@@ -180,5 +180,5 @@ button.momento:focus-visible { outline: var(--foco-ancho) solid var(--foco); out
 .examen-veredicto-icono { width: var(--e-6); height: var(--e-6); }
 .examen-resultado[data-tono] .examen-calificacion-valor { color: var(--texto); }
 /* Aviso de minutos restantes: se ve junto al reloj, no sólo lo oye el lector de pantalla (hallazgo P117) */
-.examen-aviso-tiempo { margin: 0; font-weight: var(--peso-semi); color: var(--pend-txt); }
+.examen-aviso-tiempo { grid-column: 1 / -1; margin: 0; font-weight: var(--peso-semi); color: var(--pend-txt); }
 .examen-aviso-tiempo:empty { display: none; }

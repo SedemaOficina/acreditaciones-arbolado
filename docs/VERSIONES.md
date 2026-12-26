@@ -4,6 +4,8 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.162 | 25/12/26, 11:08 p.m. | Une #135: menú lateral al estándar 1.6 y «Configuración» junto a su valor (bloque 212) |
+| 0.161 | 25/12/26, 2:38 p.m. | Une #134: Estándar de formularios 1.9.7, avisos a la vista y auditor de campos (bloque 211) |
 | 0.160 | 25/12/26, 10:56 a.m. | Une #132: los correos de cuenta llevan un código, no un enlace (bloque 210) |
 | 0.159 | 24/12/26, 12:54 p.m. | Une #131: permisos por perfil en la base (bloque 209) |
 | 0.158 | 24/12/26, 10:55 a.m. | Une #129: Estándar de formularios 1.9.4 (bloque 207) |

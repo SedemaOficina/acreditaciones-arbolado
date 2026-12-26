@@ -29,7 +29,7 @@ window.FORMKIT_OPCIONES = {
           // cuentas de la prueba no se comparten entre navegadores ni entre direcciones. En el SIA el mensaje es siempre
           // el general, para no revelar qué CURP tienen cuenta.
           if (!p) {
-            return mal({ mensaje: 'No hay una cuenta con esta CURP en este navegador. Versión de prueba: cada cuenta se guarda sólo en el navegador y en la dirección donde la creaste (el sitio publicado y la vista dentro de Claude son lugares distintos). Si la creaste en otro lado, créala de nuevo aquí.' });
+            return mal({ mensaje: 'No hay una cuenta con esta CURP en este navegador. Versión de prueba: cada cuenta se guarda solo en el navegador y en la dirección donde la creaste (el sitio publicado y la vista dentro de Claude son lugares distintos). Si la creaste en otro lado, créala de nuevo aquí.' });
           }
           // Una cuenta creada en la prueba entra con la contraseña que se le puso (se compara su resumen); las
           // ficticias, con la contraseña común de prueba

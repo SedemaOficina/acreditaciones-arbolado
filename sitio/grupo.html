@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.160">
+<meta name="sia-version" content="0.162">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Grupo · Personal · Acreditaciones de arbolado urbano</title>
 <meta name="description" content="Un grupo del curso de acreditación: personas, persona instructora y confirmación (área de Instructores y Capacitación), bajas y cancelación. Personal de la Secretaría. Versión de prueba con datos ficticios.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/css/base.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.4">
-<link rel="stylesheet" href="formkit/modulos/pestanas/pestanas.css?v=1.9.4">
-<link rel="stylesheet" href="app/apd.css?v=0.160">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/tabla/tabla.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.7">
+<link rel="stylesheet" href="formkit/modulos/pestanas/pestanas.css?v=1.9.7">
+<link rel="stylesheet" href="app/apd.css?v=0.162">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -65,7 +65,7 @@
     <form id="confirmar" class="gr-sigue-accion" data-formkit="manual" action="#" method="post" hidden>
       <div class="campo" data-campo="instructor" data-requerido data-uso="Asignar o cambiar quién imparte el curso y captura la asistencia (apd.grupo.instructor, cuenta del acceso); lo hace el área de Instructores y Capacitación.">
         <label class="etiqueta" for="instructor">Persona instructora</label>
-        <p class="ayuda" id="ay-instructor" data-ayuda-instructor>Sólo las libres esas fechas.</p>
+        <p class="ayuda" id="ay-instructor" data-ayuda-instructor>Solo las libres esas fechas.</p>
         <!-- Versión de prueba: instructores ficticios. En la etapa 3 la API da las cuentas con perfil «instructor» (P27).
              autocomplete off: la elige el área de Instructores y Capacitación. -->
         <div class="select control-medio"><select class="control control-select" id="instructor" name="instructor" autocomplete="off" aria-describedby="ay-instructor">
@@ -79,7 +79,7 @@
            grupo, aquí abajo. -->
       <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
       <div class="acciones">
-        <button type="submit" class="btn btn-secundario" data-asignar="solo" hidden>Sólo asignar, sin confirmar</button>
+        <button type="submit" class="btn btn-secundario" data-asignar="solo" hidden>Solo asignar, sin confirmar</button>
         <button type="submit" class="btn btn-primario" data-accion="enviar" data-asignar="principal">Asignar y confirmar el grupo</button>
       </div>
     </form>
@@ -228,28 +228,28 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/perfil-academico.js?v=0.160" defer></script>
-<script src="app/apd.js?v=0.160" defer></script>
-<script src="app/correos.js?v=0.160" defer></script>
+<script src="app/perfil-academico.js?v=0.162" defer></script>
+<script src="app/apd.js?v=0.162" defer></script>
+<script src="app/correos.js?v=0.162" defer></script>
 <!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.160" defer></script>
-<script src="app/personal.js?v=0.160" defer></script>
-<script src="formkit/js/validaciones.config.js?v=1.9.4" defer></script>
-<script src="app/mensajes-usted.js?v=0.160" defer></script>
-<script src="formkit/js/iconos.js?v=1.9.4" defer></script>
-<script src="formkit/js/formkit.core.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/tabla/tabla.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/modal/modal.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/fecha/fecha.js?v=1.9.4" defer></script>
-<script src="formkit/modulos/estado/estado.js?v=1.9.4" defer></script>
+<script src="app/archivos-prueba.js?v=0.162" defer></script>
+<script src="app/personal.js?v=0.162" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.9.7" defer></script>
+<script src="app/mensajes-usted.js?v=0.162" defer></script>
+<script src="formkit/js/iconos.js?v=1.9.7" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/tabla/tabla.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/modal/modal.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/fecha/fecha.js?v=1.9.7" defer></script>
+<script src="formkit/modulos/estado/estado.js?v=1.9.7" defer></script>
 <!-- Pestañas «Personas del grupo» y «Asistencia por día», sólo en computadora (acomodo de escritorio, 25/10/2026) -->
-<script src="formkit/modulos/pestanas/pestanas.js?v=1.9.4" defer></script>
-<script src="app/escritorio.js?v=0.160" defer></script>
-<script src="app/grupo.js?v=0.160" defer></script>
+<script src="formkit/modulos/pestanas/pestanas.js?v=1.9.7" defer></script>
+<script src="app/escritorio.js?v=0.162" defer></script>
+<script src="app/grupo.js?v=0.162" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.160" defer></script>
-<script src="app/pruebas.js?v=0.160" defer></script>
-<script src="app/recorrido.js?v=0.160" defer></script>
-<script src="app/version-visible.js?v=0.160" defer></script>
+<script src="app/casos-prueba.js?v=0.162" defer></script>
+<script src="app/pruebas.js?v=0.162" defer></script>
+<script src="app/recorrido.js?v=0.162" defer></script>
+<script src="app/version-visible.js?v=0.162" defer></script>
 </body>
 </html>

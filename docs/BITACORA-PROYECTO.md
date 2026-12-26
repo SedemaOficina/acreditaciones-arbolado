@@ -3865,11 +3865,46 @@ Decisión de Liber del 24/12/2026, para seguir lo que el SIA ya usa. Sustituye e
 - Reglas del SIA para los avisos, en `docs/AVISOS-POR-CORREO.md` (P23): los que no son de cuentas los autoriza antes el SIA.
 - Base y lineamientos, sin cambios. Lista de correos, al día.
 
+## 2026-12-25 · Bloque 211 · Estándar de formularios 1.9.7
+
+Sube de la 1.9.4 a la 1.9.7 (`cabdd60`), según su CHANGELOG, y corrige lo de formularios que encontró el repaso del 25/12/2026.
+
+- `sitio/formkit/` es la copia de la 1.9.7; `pruebas.yml` y LEEME usan el mismo commit.
+- Barra de pasos: la del estándar y la vertical de «Revisar» y «Cotejo documental» (`personal.js`, `apd.css`) dicen el estado
+  debajo del título.
+- Los 11 campos que señalaba `auditar-campos.mjs` (cuenta, datos, solicitud y ventanilla), corregidos: 244 campos en 37
+  archivos, sin hallazgos. El auditor corre en las pruebas de GitHub.
+- Avisos (FRM-40): foco al aviso que responde a una acción (examen suspendido, asistencia, datos, excepciones, borradores);
+  la lectura de documentos y el tiempo del examen, siempre a la vista y sin quitar el cursor; las fallas se quedan hasta
+  quitarlas. `APD.avisoQuieto` pinta los avisos que son parte de la pantalla sin moverla (P254).
+- `apd.css` y `documentos.css`: sin `!important` ni colores sueltos. La credencial se ve e imprime igual.
+- «solo» sin acento en los textos a la vista, los mensajes de la base y los ficticios.
+- Las reglas de la base no cambian, sólo la ortografía de sus mensajes. Lineamientos, correos y mapa del trámite, sin cambios.
+
+## 2026-12-25 · Bloque 212 · Menú lateral al estándar 1.6 y «Configuración» junto a su valor
+
+Parte B del repaso contra las skills, que Liber eligió el 25/12/2026.
+
+- `personal.js` (pintaSesion): abierto desde 1280 px, contraído de 1024 a 1279 y en las pantallas de trabajo; lo elegido se
+  recuerda por ancho y tipo de pantalla (`bandeja`, `trabajo` y sus `-angosta`). Contraído, el ratón lo abre encima a los 200 ms
+  y se cierra 300 ms después de salir; Escape lo cierra. Solo lo abre un ratón que se mueve, y se cierra si el teclado lleva el
+  foco a la página: con el ratón quieto sobre la columna tapaba las casillas de «Armar grupo» que se recorren con Tab.
+  Los nombres de la flechita son los del estándar.
+- La flechita no abre el menú al pasar sobre ella: en la referencia del estándar el botón se mueve antes del clic (P255).
+- Las secciones se desplazan dentro de la columna y la actual queda a la vista. Se quita la excepción de menos de 700 px de alto:
+  una portátil común tiene unos 650 y, con el menú abierto, la columna dejaba su ancho vacío al bajar.
+- La bandeja de revisión se cortaba 47 px a 1280 con el menú abierto: hasta 1439 px lleva menos aire entre columnas y,
+  hasta 1365 px, la modalidad debajo del tipo.
+- `configuracion.html` y `configuracion.js`: el formulario se abre debajo de su valor; ya no repite el valor actual.
+- Pruebas: SOLO=menu cambia al comportamiento nuevo (ratón, flechita, Escape, memoria, ventana baja, tablas completas) y
+  SOLO=configuracion3 comprueba el lugar del formulario y el foco.
+- Base, lineamientos, correos y mapa del trámite, sin cambios.
+
 ## 2026-12-25 · Bloque por asignar · Documentos al día
 
 Parte C del repaso contra las skills, que Liber eligió el 25/12/2026. No cambia ninguna pantalla, regla ni correo.
 
-- ETAPA-1 y ETAPA-2 describen solo lo vigente, contrastado con las pantallas y el código de la versión de prueba 0.160. La historia
+- ETAPA-1 y ETAPA-2 describen solo lo vigente, contrastado con las pantallas y el código de la versión de prueba 0.162. La historia
   que tenían sigue en DECISIONES, en esta bitácora y en el historial del repositorio. La sección 2e de ETAPA-2 (P159) conserva su número.
 - DECISIONES-SIA: dice qué guía manda, los seis perfiles, el espacio contado en el servidor y en el respaldo, y las preguntas
   que siguen abiertas, con tres nuevas (11 a 13).

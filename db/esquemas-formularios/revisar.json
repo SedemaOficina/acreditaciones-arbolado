@@ -1,6 +1,6 @@
 {
   "formulario": "revisar.html",
-  "generado": "2026-12-20T01:57:46.605Z",
+  "generado": "2026-12-25T18:50:38.807Z",
   "campos": {
     "perfil_revision": {
       "etiqueta": "perfil_revision",
@@ -27,7 +27,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir la revisión de «Identificación oficial» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
+      "uso": "Pedir la revisión de «Identificación oficial» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -47,7 +47,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir la revisión de «Comprobante de domicilio» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
+      "uso": "Pedir la revisión de «Comprobante de domicilio» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -67,7 +67,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir la revisión de «Constancia de situación fiscal» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
+      "uso": "Pedir la revisión de «Constancia de situación fiscal» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -87,7 +87,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir la revisión de «Comprobante de estudios» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
+      "uso": "Pedir la revisión de «Comprobante de estudios» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -107,7 +107,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir la revisión de «Currículum vitae» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
+      "uso": "Pedir la revisión de «Currículum vitae» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -127,7 +127,7 @@
       "tipo": "auxiliar",
       "requerido": false,
       "sensible": false,
-      "uso": "Pedir la revisión de «Comprobantes de experiencia» sólo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
+      "uso": "Pedir la revisión de «Comprobantes de experiencia» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }

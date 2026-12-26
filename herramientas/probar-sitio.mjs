@@ -2458,10 +2458,10 @@ async function caminosProgramar(navegador, ancho, alto, sufijo) {
     await p2.goto(BASE + 'grupos.html');
     await listoGrupos(p2);
     const enlace = p2.locator('[data-curso="dictaminador-nueva"] .gr-propio a');
-    comprueba((await enlace.textContent()) === `Armar un grupo sólo de ${izta.nombre} (5 personas)`, t(`con 5 de una institución de gobierno, su curso ofrece un grupo sólo de ella («${await enlace.textContent()}»)`));
+    comprueba((await enlace.textContent()) === `Armar un grupo solo de ${izta.nombre} (5 personas)`, t(`con 5 de una institución de gobierno, su curso ofrece un grupo sólo de ella («${await enlace.textContent()}»)`));
     await Promise.all([p2.waitForURL(/&de=/), enlace.click()]);
     await listoGrupos(p2);
-    comprueba((await p2.$$('[data-personas] .plan-persona input')).length === 5 && await p2.isHidden('[data-campo="integracion"]') && (await p2.textContent('[data-bajada]')).includes(`sólo para ${izta.nombre}`), t('el grupo propio sólo enseña a su gente y no vuelve a preguntar de quiénes es'));
+    comprueba((await p2.$$('[data-personas] .plan-persona input')).length === 5 && await p2.isHidden('[data-campo="integracion"]') && (await p2.textContent('[data-bajada]')).includes(`solo para ${izta.nombre}`), t('el grupo propio sólo enseña a su gente y no vuelve a preguntar de quiénes es'));
     await Promise.all([p2.waitForURL(/grupo\.html\?folio=APD-G-2026-007/), p2.click('[data-armar]')]);
     const g = await p2.evaluate(() => APD.cargar().then((d) => { const x = d.grupo.find((z) => z.folio === 'APD-G-2026-007'); return [x.integracion, x.organizacion_id]; }));
     comprueba(g[0] === 'especifico' && g[1] === izta.id, t('el grupo queda como propio de esa institución'));
@@ -4641,7 +4641,7 @@ async function estandarAlDia() {
   const leer = (r) => readFileSync(join(raiz, r), 'utf8');
   const paginas = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html'));
   const app = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js')).map((f) => leer(`sitio/app/${f}`)).join('\n');
-  comprueba(/versión 1\.9\.4 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.9.4 (24/12/2026)'));
+  comprueba(/versión 1\.9\.7 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.9.7 (25/12/2026)'));
   // P130: el <img> del logotipo dice el tamaño real del archivo (477 × 96), en todas las páginas
   const png = readFileSync(join(raiz, 'sitio/formkit/imagenes/logotipo-sedema.png'));
   const [ancho, alto] = [png.readUInt32BE(16), png.readUInt32BE(20)];
@@ -4672,8 +4672,139 @@ async function estandarAlDia() {
   // 1.9.2 (P231) y 1.9.4 (P249): la página abre los diálogos con FormKit.abreDialogo, que no deja el foco en la ✕
   const directos = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js') && !['pruebas.js', 'recorrido.js'].includes(f) && /\.showModal\(/.test(leer(`sitio/app/${f}`)));
   comprueba(!directos.length, t(`P231: los diálogos del estándar se abren con FormKit.abreDialogo${directos.length ? `; sin ella: ${directos.join(', ')}` : ''}`));
+  // 1.9.7: la palabra del estado en cada paso, también en la barra de «Entregar» y «Atender la reposición» (app/personal.js)
+  comprueba(/pasos-estado/.test(leer('sitio/formkit/modulos/pasos/pasos.js')) && /class: 'pasos-estado'/.test(leer('sitio/app/personal.js')), t('1.9.7: la barra de pasos propia dice «Hecho», «En curso» o «Pendiente»'));
+  // Hojas propias: sin !important y sin colores escritos fuera de las variables de :root (25/12/2026)
+  const hojas = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.css'));
+  const sueltos = hojas.flatMap((f) => {
+    const c = leer(`sitio/app/${f}`).replace(/\/\*[\s\S]*?\*\//g, '');
+    return [...(c.match(/[^;{}]*!important/g) || []), ...(c.replace(/--[\w-]+:[^;]+;/g, '').match(/[^;{}]*:[^;{}]*(#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\()/gi) || [])].map((x) => `${f}: ${x.trim()}`);
+  });
+  comprueba(!sueltos.length, t(`las ${hojas.length} hojas propias, sin !important ni colores sueltos${sueltos.length ? '; ' + sueltos.slice(0, 5).join(' | ') : ''}`));
+  // «solo» sin tilde en lo que se lee (los comentarios no cuentan); lo que ya trae la base se revisa en datos/ficticios.json
+  const conTilde = paginas.filter((p) => /\b[Ss]ólo\b/.test(leer(`sitio/${p}`).replace(/<!--[\s\S]*?-->/g, ''))).concat(/"[^"]*\b[Ss]ólo\b[^"]*"/.test(leer('sitio/datos/catalogos.js').replace(/\/\*[\s\S]*?\*\//g, '')) ? ['datos/catalogos.js'] : []);
+  comprueba(!conTilde.length, t(`«solo» se escribe sin tilde en las ${paginas.length} páginas${conTilde.length ? '; con tilde: ' + conTilde.join(', ') : ''}`));
   // 1.5.1: «sesionExpira» se retiró del estándar; el proyecto no lo define
   comprueba(!/sesionExpira\s*:/.test(leer('sitio/app/mensajes-usted.js')), t('1.5.1: mensajes-usted.js no define «sesionExpira» (retirado)'));
+}
+
+/* Avisos propios contra FRM-40 (estándar 1.9.6, 25/12/2026): el que responde a una acción se ve y recibe el foco; el que ya
+   estaba al abrir la página no la mueve; el de una falla no lo sustituye el de otra acción; el que llega solo no quita el
+   cursor. */
+async function avisosPropios(navegador, ancho, alto) {
+  const t = (m) => `[avisos ${ancho}] ${m}`;
+  const abre = async (ruta, sesion) => {
+    const c = await navegador.newContext({ viewport: { width: ancho, height: alto }, timezoneId: 'America/Mexico_City' });
+    if (sesion) await c.addInitScript((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), sesion);
+    const pg = await c.newPage();
+    const errores = [];
+    pg.on('pageerror', (e) => errores.push(e.message));
+    await pg.goto(BASE + ruta);
+    return { c, pg, errores };
+  };
+  // El foco está en el aviso (o dentro) y el aviso queda en la pantalla
+  const enAviso = async (pg, sel) => {
+    await pg.waitForFunction((q) => Boolean(document.activeElement.closest(q)), sel, { timeout: 4000 }).catch(() => {});
+    await pg.waitForTimeout(100);
+    return pg.evaluate((q) => { const a = document.activeElement; const r = a.getBoundingClientRect(); return Boolean(a.closest(q)) && r.top >= 0 && r.top < innerHeight; }, sel);
+  };
+  // «Mi perfil»: guardar el contacto
+  {
+    const { c, pg, errores } = await abre('datos.html', SIN_TRAMITE.id);
+    await pg.click('[data-editar="contacto"]');
+    await pg.click('#form-contacto [data-accion="enviar"]');
+    await pg.waitForSelector('[data-guardado="contacto"]:not([hidden])');
+    comprueba(await enAviso(pg, '[data-guardado="contacto"]') && !errores.length, t('«Se guardó tu contacto» se ve y recibe el foco'));
+    await c.close();
+  }
+  // «Aplicar el examen»: deshacer el pase de lista y suspender; una falla se queda hasta que se quita
+  {
+    const { c, pg, errores } = await abre('aplicar.html?folio=APD-G-2026-003');
+    await pg.click('[data-filas] [data-accion="presente"]');
+    await pg.click('[data-filas] [data-accion="deshacer"]');
+    comprueba(await enAviso(pg, '[data-aviso-accion] .aviso') && /vuelve a quedar por pasar lista/.test(await pg.textContent('[data-aviso-accion]')), t('deshacer el pase de lista: el aviso se ve y recibe el foco'));
+    const imprime = await pg.isVisible('[data-imprimir]');
+    await pg.evaluate(() => document.querySelector('[data-imprimir]').dispatchEvent(new MouseEvent('click')));
+    comprueba(await enAviso(pg, '[data-aviso-accion] .aviso-bloqueo') && await pg.locator('[data-aviso-accion] .aviso').count() === 1, t(`«No hay códigos por imprimir» se ve y sustituye al de lo que salió bien (${imprime ? 'con' : 'sin'} botón a la vista)`));
+    await pg.click('[data-filas] [data-accion="ausente"]');
+    await pg.click('[data-filas] [data-accion="deshacer"]');
+    await pg.waitForFunction(() => document.querySelectorAll('[data-aviso-accion] .aviso').length === 2).catch(() => {});
+    comprueba(await pg.locator('[data-aviso-accion] .aviso').count() === 2 && await pg.locator('[data-aviso-accion] .aviso-bloqueo').count() === 1, t('el aviso de una falla no lo sustituye el de otra acción'));
+    await pg.click('[data-aviso-accion] .aviso-quitar');
+    comprueba(await pg.locator('[data-aviso-accion] .aviso-bloqueo').count() === 0 && await pg.evaluate(() => document.activeElement !== document.body), t('la falla se quita con su ✕ y el foco no se pierde'));
+    await pg.click('[data-filas] [data-accion="presente"]');
+    // La persona empieza su examen en otra computadora
+    await pg.waitForSelector('[data-filas] [data-accion="deshacer"]');
+    const grupo = datos.grupo.find((g) => g.folio === 'APD-G-2026-003').id;
+    await pg.evaluate((g) => { const r = APD_EXAMEN_API.delGrupo(g).find((x) => x.situacion === 'sin_empezar'); APD_EXAMEN_API.pruebas.iniciar(r.codigo); }, grupo);
+    await pg.click('[data-sigue-momento]');
+    await pg.click('[data-filas] [data-accion="suspender"]');
+    await pg.fill('#motivo', 'Motivo ficticio de la prueba de avisos.');
+    await pg.click('#suspender [data-accion="enviar"]');
+    await pg.waitForSelector('#dlg-suspender:not([open])', { state: 'attached' });
+    comprueba(await enAviso(pg, '[data-aviso-accion] .aviso') && /suspendido/.test(await pg.textContent('[data-aviso-accion]')) && !errores.length, t('suspender un examen: el foco va al aviso, no al botón que abrió el diálogo'));
+    await c.close();
+  }
+  // La constancia que se termina de leer cuando la persona ya está en otra parte
+  {
+    const { c, pg, errores } = await abre('solicitud.html', SIN_TRAMITE.id);
+    await pg.waitForSelector('#formulario[data-formkit="listo"]');
+    await aPerfil(pg);
+    // En «Documentos», con la constancia a la vista de la pregunta de la factura; después la persona regresa a «Tu perfil»
+    if (await pg.isVisible('[data-campo="adscrito"]')) await pg.check('input[name="adscrito"][value="no"]', { force: true });
+    await pg.selectOption('#nivel_estudios', 'preparatoria');
+    await sigPaso(pg);
+    await pg.check('input[name="factura_datos"][value="si"]', { force: true });
+    await pg.click(`${pasoVisible} [data-accion="atras"]`);
+    const r = await pg.evaluate(async () => {
+      const tramite = document.getElementById('tramite').value;
+      const campo = document.querySelector(`[data-campo="doc_${tramite}_constancia_situacion_fiscal"]`);
+      const foco = document.getElementById('nivel_estudios'); foco.focus();
+      APD_LECTOR.pintaAviso(campo, { leido: true, alertas: [{ persona: 'Aviso ficticio.' }] });
+      await new Promise((ok) => setTimeout(ok, 200));
+      const c = document.querySelector('[data-lectura-llega]').getBoundingClientRect();
+      return { seVe: c.top >= 0 && c.bottom <= innerHeight, foco: document.activeElement === foco };
+    });
+    comprueba(r.seVe && r.foco, t('la lectura de la constancia que llega sola se avisa arriba, sin quitar el cursor'));
+    await captura(pg, `aviso-lectura-llega-${ancho}`);
+    await pg.click('[data-lectura-llega] .btn-enlace');
+    comprueba(await enAviso(pg, '[data-lectura] .aviso') && await pg.locator('[data-lectura-llega]').count() === 0 && !errores.length, t(`«Ver aviso» abre el paso del documento y lleva a él${errores.length ? ': ' + errores[0] : ''}`));
+    // En el mismo paso, con el foco en otro control y el campo asomado abajo: su aviso queda fuera de la ventana
+    const junto = await pg.evaluate(async () => {
+      const espera = () => new Promise((ok) => setTimeout(ok, 200));
+      const tramite = document.getElementById('tramite').value;
+      const campo = document.querySelector(`[data-campo="doc_${tramite}_constancia_situacion_fiscal"]`);
+      const arriba = () => document.querySelector('[data-lectura-llega]');
+      const lee = () => APD_LECTOR.pintaAviso(campo, { leido: true, alertas: [{ persona: 'Aviso ficticio.' }] });
+      const foco = document.querySelector('input[name="factura_datos"]:checked');
+      APD_LECTOR.pintaAviso(campo, null);
+      foco.focus({ preventScroll: true });
+      window.scrollBy({ top: campo.getBoundingClientRect().top - (innerHeight - 70), behavior: 'instant' });
+      lee(); await espera();
+      const abajo = campo.querySelector('[data-lectura] .aviso').getBoundingClientRect().bottom > innerHeight;
+      const fijo = arriba() && arriba().getBoundingClientRect();
+      const dice = abajo && Boolean(fijo) && fijo.top >= 0 && fijo.bottom <= innerHeight && document.activeElement === foco && foco.getBoundingClientRect().top >= fijo.bottom;
+      APD_LECTOR.pintaAviso(campo, null); await espera();
+      const quita = !arriba();
+      campo.querySelector('[data-archivos]').scrollIntoView({ block: 'center', behavior: 'instant' }); lee(); await espera();
+      const m = campo.querySelector('[data-lectura] .aviso').getBoundingClientRect();
+      return { dice, quita, sinRepetir: m.bottom <= innerHeight && !arriba() };
+    });
+    comprueba(junto.dice, t('en el mismo paso, si el aviso de la constancia queda abajo de la ventana, también se avisa arriba, sin quitar el cursor ni tapar lo que se contesta'));
+    comprueba(junto.quita, t('al quitar el archivo se quita también el aviso de arriba'));
+    comprueba(junto.sinRepetir, t('si el aviso de la constancia ya se ve completo, no se repite arriba'));
+    await c.close();
+  }
+  // Lo que ya se sabía al abrir la página no la mueve
+  const rep = (datos.reposicion || []).find((x) => x.estado === 'con_observaciones');
+  const acr = rep && datos.acreditacion.find((a) => a.id === rep.acreditacion_id);
+  for (const [ruta, sesion] of [[`reposicion.html?numero=${acr.numero}`, acr.solicitante_id], ['revisar.html?folio=' + datos.solicitud.find((s) => s.estado === 'enviada' && datos.revision.filter((x) => x.solicitud_id === s.id && x.resultado === 'con_observaciones').length === 2).folio, null]]) {
+    const { c, pg } = await abre(ruta, sesion);
+    await pg.waitForSelector('[data-observacion] .aviso, [data-ultima-oportunidad] .aviso', { state: 'attached' });
+    await pg.waitForTimeout(300);
+    comprueba(await pg.evaluate(() => scrollY) === 0, t(`${ruta.split('?')[0]}: el aviso que ya estaba no mueve la página al abrirla`));
+    await c.close();
+  }
 }
 
 /* Una foto JPG como la de un teléfono, con su ubicación en el EXIF (GPS: 19° 25′ N, 99° 8′ W). El navegador hace el JPG
@@ -5066,7 +5197,7 @@ async function focoAccesibilidad(navegador) {
   }
 
   // RS-01 (falla del estándar, rodeada en app/solicitud.js) y RI-03: al recuperar o descartar el borrador con el teclado
-  // el foco no cae en <body> (va al primer campo del paso) y el mensaje se anuncia una sola vez
+  // el foco no cae en <body> (va a la nota que lo dice: FRM-40, estándar 1.9.6) y el mensaje se anuncia una sola vez
   const sinTramite = SIN_TRAMITE;
   for (const [w, h] of [[390, 844], [1280, 720]]) {
     for (const accion of ['recuperar', 'descartar']) {
@@ -5084,10 +5215,10 @@ async function focoAccesibilidad(navegador) {
       await page.keyboard.press('Enter');
       await page.waitForSelector('[data-borrador-recuperado]', { state: 'visible' });
       const lista = await anunciosTras(page, k);
-      const foco = await page.evaluate(() => { const a = document.activeElement; return a && a !== document.body && a.closest('#formulario') && a.checkVisibility() ? (a.id || a.name) : null; });
+      const foco = await page.evaluate(() => { const a = document.activeElement; const c = a.getBoundingClientRect(); return a.matches('[data-borrador-recuperado]') && c.top >= 0 && c.bottom <= innerHeight; });
       const texto = accion === 'recuperar' ? /Borrador recuperado/ : /Se descartó el borrador/;
       const veces = lista.filter((e) => texto.test(e.texto)).length;
-      comprueba(Boolean(foco), `[${w}×${h}] RS-01: al ${accion === 'recuperar' ? 'recuperar' : 'descartar'} el borrador con Intro el foco va al primer campo del paso (${foco || 'quedó en <body>'})`);
+      comprueba(Boolean(foco), `[${w}×${h}] RS-01: al ${accion === 'recuperar' ? 'recuperar' : 'descartar'} el borrador con Intro el foco va a la nota, a la vista`);
       comprueba(veces === 1, `[${w}×${h}] RI-03: «${accion === 'recuperar' ? 'Borrador recuperado' : 'Se descartó el borrador'}» se anuncia una sola vez (${veces}: ${textosDe(lista)})`);
       comprueba(!errores.length, `[${w}×${h}] borrador (${accion}): sin errores en la consola${errores.length ? ': ' + errores.slice(0, 2).join(' | ') : ''}`);
       await c.close();
@@ -5960,8 +6091,8 @@ async function continuidad(navegador) {
     comprueba(dialogos.includes('beforeunload') && await page.inputValue('#curp') === '', t(`B6-02: recargar con la cuenta escrita avisa antes de salir y ofrece recuperarla (${dialogos.join(', ') || 'sin aviso'})`));
     await page.click('[data-borrador="recuperar"]');
     await page.waitForSelector('[data-borrador-recuperado]:not([hidden])');
-    // El borrador recuerda el paso: se vuelve a «Tu contraseña» y el foco va a su primer campo (RS-01)
-    await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'contrasena');
+    // El borrador recuerda el paso: se vuelve a «Tu contraseña» y el foco va a la nota que lo dice (FRM-40, 1.9.6)
+    await page.waitForFunction(() => document.activeElement && document.activeElement.matches('[data-borrador-recuperado]'));
     comprueba(await tituloPaso(page) === 'Tu contraseña', t('B6-02: al recuperar, la cuenta vuelve al paso en que se quedó («Tu contraseña»)'));
     const r = await page.evaluate(() => ({ curp: document.getElementById('curp').value, correo: document.getElementById('correo2').value, telefono: document.getElementById('telefono').value, fecha: document.getElementById('fecha_nacimiento').value,
       sexo: document.getElementById('sexo').value, contrasena: document.getElementById('contrasena').value + document.getElementById('contrasena2').value,
@@ -6294,7 +6425,7 @@ async function tareasPersonal(navegador) {
         humano: Boolean(document.querySelector('input[name="humano"]')), trampa: Boolean(document.querySelector('[data-trampa] input[name="sitio_web"]')) };
     });
     const [cuenta, corregir] = await page.evaluate(() => Promise.all(['cuenta.html', 'corregir.html'].map((u) => fetch(u).then((x) => x.text()))));
-    comprueba(r.zonas >= 18 && r.conLimite === 0 && r.bajada && !/data-limite-texto/.test(corregir.replace(/<!--[\s\S]*?-->/g, '')) && /Sólo PDF, de hasta 5 MB/.test(corregir),
+    comprueba(r.zonas >= 18 && r.conLimite === 0 && r.bajada && !/data-limite-texto/.test(corregir.replace(/<!--[\s\S]*?-->/g, '')) && /Solo PDF, de hasta 5 MB/.test(corregir),
       t(`C3-02: ninguna de las ${r.zonas} zonas de carga de la solicitud repite el formato; la bajada y «Carga el documento correcto» lo dicen una vez`));
     comprueba(!r.humano && r.trampa && /name="humano"/.test(cuenta) && !errores.length, t('C3-03: la solicitud no pide «No soy un programa automático» (queda la trampa); «Crea tu cuenta» sí'));
     await c.close();
@@ -6976,7 +7107,7 @@ async function sesion23(navegador) {
     await page.goto(BASE + 'index.html');
     await page.waitForSelector('[data-requisitos] details');
     const req = await page.textContent('[data-requisitos]');
-    comprueba(/Constancia de situación fiscal\. Tuya, como persona solicitante/.test(req) && !/\[pendiente/.test(req) && /Comprobante de domicilio \(si aplica\)\. De luz.*La primera vez se pide; después, sólo si cambiaste de domicilio\./.test(req) && !errores.length,
+    comprueba(/Constancia de situación fiscal\. Tuya, como persona solicitante/.test(req) && !/\[pendiente/.test(req) && /Comprobante de domicilio \(si aplica\)\. De luz.*La primera vez se pide; después, solo si cambiaste de domicilio\./.test(req) && !errores.length,
       t('nuevos 4 y 5 y P03: el inicio lista la constancia de la persona solicitante y el comprobante de domicilio, que se pide la primera vez (ficha D2, 14/12/2026)'));
     await c.close();
   });
@@ -7278,12 +7409,12 @@ async function cancelacion(navegador) {
     const { c, page, errores } = await nuevo(1280, 900);
     await page.goto(BASE + `acreditacion.html?numero=${vigente.numero}`);
     await page.waitForSelector('[data-situacion] .estado');
-    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0 && /Sólo el perfil directivo y la administración del sistema pueden cancelar una acreditación/.test(await page.textContent('[data-acciones]')) && !errores.length,
+    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0 && /Solo el perfil directivo y la administración del sistema pueden cancelar una acreditación/.test(await page.textContent('[data-acciones]')) && !errores.length,
       t('perfil de revisión y cotejo: no ve «Cancelar acreditación» y la ficha dice quién puede'));
     // La persona instructora ya no cancela (decisión de Liber del 15/12/2026)
     await page.goto(BASE + `acreditacion.html?numero=${vigente.numero}&perfil=instructor`);
     await page.waitForSelector('[data-situacion] .estado');
-    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0 && /Sólo el perfil directivo y la administración del sistema/.test(await page.textContent('[data-acciones]')),
+    comprueba(await page.locator('button', { hasText: 'Cancelar acreditación' }).count() === 0 && /Solo el perfil directivo y la administración del sistema/.test(await page.textContent('[data-acciones]')),
       t('instructor(a): ya no ve «Cancelar acreditación» (15/12/2026)'));
     await page.goto(BASE + `acreditacion.html?numero=${vencida.numero}&perfil=administracion`);
     await page.waitForSelector('[data-situacion] .estado');
@@ -9010,7 +9141,7 @@ async function ajustes25(navegador) {
         t(`${ancho} px: con gente de una empresa no se pregunta de quiénes es el grupo: es combinado`));
       await soloA(pg, [gobierno[0].folio]);
       const nombreGob = org(gobierno[0].organizacion_id).nombre;
-      comprueba(await pg.isVisible('[data-opcion-especifico]') && (await texto(pg, '[data-especifico-de]')) === `Sólo de ${nombreGob}`,
+      comprueba(await pg.isVisible('[data-opcion-especifico]') && (await texto(pg, '[data-especifico-de]')) === `Solo de ${nombreGob}`,
         t(`${ancho} px: con gente sólo de una institución de gobierno (${nombreGob}), se pregunta si el grupo es sólo de ella`));
       await sinDesborde(pg, t(`${ancho} px: «Armar grupo» con la pregunta de quiénes es el grupo`));
       await conAxe(pg, `${ancho} px: «Armar grupo» con la pregunta de quiénes es el grupo`);
@@ -9340,7 +9471,7 @@ async function perfilDirectivo(navegador) {
       await listoGrupos(page);
       const acc = await page.$$eval('[data-vista-tablero] .btn, [data-vista-tablero] button', (l) => l.filter((x) => x.checkVisibility()).map((x) => x.textContent.trim()));
       const filas = await page.locator('[data-grupos] .gr-fila').count();
-      comprueba(await texto26(page, '#t-grupos') === 'Grupos' && /Sólo consulta/.test(await texto26(page, '[data-bajada]')) && filas === 3 && !acc.length && await page.isHidden('[data-espera]') && await page.isHidden('[data-le-toca]')
+      comprueba(await texto26(page, '#t-grupos') === 'Grupos' && /Solo consulta/.test(await texto26(page, '[data-bajada]')) && filas === 3 && !acc.length && await page.isHidden('[data-espera]') && await page.isHidden('[data-le-toca]')
         && await page.getAttribute('[data-sesion-personal] a[href="grupos.html?perfil=directivo"]', 'aria-current') === 'page',
         t(`${donde}: «Grupos» del directivo: los ${filas} grupos abiertos, sin personas en espera ni botones; cada folio lleva a su ficha${acc.length ? ' · hay: ' + acc.join(', ') : ''}`));
       await revisaAxe(page, `${donde}, «Grupos» del directivo`);
@@ -11037,6 +11168,17 @@ async function configuracionBloque3(navegador) {
         comprueba(!v.length, t(`${ancho} px: axe sin fallas${v.length ? `: ${v.join(', ')}` : ''}`));
       }
       // Un valor de operación, con su motivo
+      // El formulario se abre debajo de su valor (repaso del 25/12/2026), con el valor a la vista; uno a la vez; al cancelar, el foco regresa
+      const junto = () => page.evaluate(() => { const x = document.querySelector('.config-editor:not([hidden])'); if (!x) return null; const li = x.closest('.config-valor'); const v = li && li.querySelector('.config-valor-actual').getBoundingClientRect();
+        return { clave: li && li.dataset.clave, valor: Boolean(v && v.top >= 0 && v.bottom <= innerHeight), foco: document.activeElement === x.querySelector('h3'), abiertos: document.querySelectorAll('.config-editor:not([hidden])').length, boton: li && li.querySelector('[data-cambiar]').checkVisibility() }; });
+      await page.click('[data-cambiar="curso_lugar"]');
+      const uno = await junto();
+      await page.click('[data-cambiar="tope_pausa_min"]');
+      const dos = await junto();
+      await page.click('[data-cancelar]');
+      const cancela = await page.evaluate(() => [document.activeElement?.dataset.cambiar, document.querySelectorAll('.config-editor:not([hidden])').length, document.querySelector('[data-cambiar="curso_lugar"]').checkVisibility()]);
+      comprueba(uno && uno.clave === 'curso_lugar' && dos && dos.clave === 'tope_pausa_min' && [uno, dos].every((x) => x.valor && x.foco && x.abiertos === 1 && !x.boton) && cancela[0] === 'tope_pausa_min' && cancela[1] === 0 && cancela[2],
+        t(`${ancho} px: «Cambiar» abre el formulario debajo de su valor, uno a la vez, y «Cancelar» regresa el foco (${JSON.stringify([uno, dos, cancela])})`));
       await page.click('[data-cambiar="examen_lugar"]');
       await page.fill('#valor', 'Aula de cómputo de prueba');
       await page.click('#form-parametro [data-accion="enviar"]');
@@ -11093,7 +11235,7 @@ async function configuracionBloque3(navegador) {
       await page.goto(BASE + 'configuracion.html?perfil=directivo');
       await page.waitForSelector('[data-cuenta]:not(:empty)');
       const dir = await page.evaluate(() => [document.querySelectorAll('[data-cambiar]').length, document.querySelector('[data-cuenta]').textContent]);
-      comprueba(cap[0] === 'curso_hora_entrada,curso_hora_salida,curso_lugar,examen_hora,examen_lugar' && cap[1] && dir[0] === 0 && /sólo puede consultarlos/.test(dir[1]),
+      comprueba(cap[0] === 'curso_hora_entrada,curso_hora_salida,curso_lugar,examen_hora,examen_lugar' && cap[1] && dir[0] === 0 && /solo puede consultarlos/.test(dir[1]),
         t(`${ancho} px: capacitación sólo cambia los 5 valores del curso y del examen, sin el calendario; el directivo sólo consulta (${cap[0]})`));
       if (ancho === 390) await captura(page, 'configuracion-directivo-telefono');
       comprueba(errores.length === 0, t(`${ancho} px: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
@@ -11517,7 +11659,7 @@ async function catalogosPantalla(navegador) {
   try {
     await page.goto(BASE + 'catalogos.html?perfil=directivo');
     await page.waitForSelector('[data-catalogo="carrera"] li[data-id]');
-    comprueba(await page.locator('[data-accion-catalogo]').count() === 0 && /sólo puede consultarlos/.test(await page.locator('[data-cuenta]').innerText()),
+    comprueba(await page.locator('[data-accion-catalogo]').count() === 0 && /solo puede consultarlos/.test(await page.locator('[data-cuenta]').innerText()),
       '[catálogos] el perfil directivo sólo consulta: sin botones para cambiar');
   } finally { await c.close(); }
 }
@@ -11601,7 +11743,8 @@ const MENU_ESPERADO = {
   facturacion: ['facturacion.html', ['Facturación', 'Ayuda']]
 };
 /* Menú lateral del personal (decisiones de Liber del 14/12/2026; SOLO=menu): en computadora, columna a la izquierda del
-   contenido, por categorías, con iconos y globitos de lo pendiente; se pliega a una barra de iconos y lo recuerda; en
+   contenido, por categorías, con iconos y globitos de lo pendiente; desde 1280 px empieza abierto (estándar de barra lateral
+   1.6), se pliega a una barra de iconos, lo recuerda y, plegado, se abre encima al pasar el ratón; de 1024 a 1279 px y en
    Revisar, Cotejo, Factura y Entregar empieza plegado; facturación (una sección) sin columna. En teléfono, botón «Menú»
    que despliega la lista y Escape la cierra. */
 /* ── Sin franja al registrar (reporte de Liber del 20/12/2026; SOLO=franja): desde 1280 px, «Revisar una solicitud» y
@@ -11666,7 +11809,18 @@ async function menuSinEncimados(navegador, ancho, alto) {
       await pg.mouse.wheel(0, 400);
       await pg.waitForTimeout(300);
       const malos = [];
-      for (let vez = 0; vez < 3; vez++) {
+      // Como abre la pantalla; plegada y abierta al pasar el ratón (encima del contenido); y abierta y fija con la flechita
+      const modo = () => pg.evaluate(() => document.querySelector('.marco-personal').dataset.menu);
+      const vistos = [];
+      for (const paso of ['al abrir', 'encima', 'abierto']) {
+        if (paso === 'encima') {
+          if (await modo() === 'abierto') await pg.click('.menu-plegar');
+          await pg.mouse.move(ancho - 60, 300);
+          await pg.mouse.move(30, 330, { steps: 4 });
+          await pg.waitForFunction(() => document.querySelector('.marco-personal').dataset.menu === 'encima', null, { timeout: 3000 }).catch(() => null);
+        } else if (paso === 'abierto') await pg.click('.menu-plegar');
+        await pg.waitForTimeout(200);
+        vistos.push(await modo());
         const r = await pg.evaluate(() => {
           const menu = document.querySelector('.menu-personal');
           const boton = menu.querySelector('.menu-plegar');
@@ -11683,10 +11837,8 @@ async function menuSinEncimados(navegador, ancho, alto) {
           return { modo: menu.closest('.marco-personal').dataset.menu, fuera: [...new Set(fuera)], boton: Boolean(enBoton && enBoton.closest('.menu-plegar')) };
         });
         if (r.fuera.length || !r.boton) malos.push(`${r.modo}: ${r.boton ? '' : 'la flechita queda tapada; '}${r.fuera.slice(0, 3).join(', ')}`);
-        await pg.click('.menu-plegar');
-        await pg.waitForTimeout(400);
       }
-      comprueba(!malos.length, t(`${pagina}: al plegar y desplegar, nada de la página queda encima del menú${malos.length ? ` (${malos.join(' | ')})` : ''}`));
+      comprueba(!malos.length && vistos[1] === 'encima' && vistos[2] === 'abierto', t(`${pagina} (${vistos.join(', ')}): nada de la página queda encima del menú${malos.length ? ` (${malos.join(' | ')})` : ''}`));
     }
   } finally { await c.close(); }
 }
@@ -11732,20 +11884,60 @@ async function menuLateral(navegador, ancho, alto) {
     comprueba(e.aviso && /^\d+ atrasadas?$/.test(e.aviso.texto) && e.aviso.oculto === 'true' && e.tipRevision === 'Revisión documental',
       t(`bajo «Revisión documental» se lee «${e.aviso?.texto}», oculto al lector, y el tooltip dice «${e.tipRevision}»`));
     const izquierdaMain = () => page.evaluate(() => Math.round(document.querySelector('main').getBoundingClientRect().left));
-    if (ancho >= 1600) {
-      // Bloque 4 de la barra lateral (Liber, 17/12/2026): la columna vuelve al ancho base, 264 px (antes 336, un renglón por nombre)
-      comprueba(e.visible && e.izquierda && e.columna >= 256 && e.columna <= 272 && e.plegado === 'false' && e.plegarExp === 'true',
-        t(`bandeja: columna de ${e.columna} px a la izquierda del contenido, abierta`));
-      await page.click('.menu-plegar');
-      await page.waitForTimeout(400);
+    const nombreBoton = () => page.evaluate(() => document.querySelector('.menu-plegar').getAttribute('aria-label'));
+    const enFlechita = () => page.evaluate(() => document.activeElement?.classList.contains('menu-plegar'));
+    if (ancho >= 1024) {
+      const amplia = ancho >= 1280;
+      if (amplia) {
+        comprueba(e.visible && e.izquierda && e.columna >= 256 && e.columna <= 272 && e.plegado === 'false' && e.plegarExp === 'true' && !e.desborde && await nombreBoton() === 'Contraer menú',
+          t(`bandeja: empieza abierta, de ${e.columna} px, a la izquierda del contenido, y nada se desborda`));
+        await page.click('.menu-plegar');
+        e = await estado();
+        comprueba(e.plegado === 'true' && e.columna <= 76 && e.plegarExp === 'false' && e.izquierda && await enFlechita(), t(`«Contraer menú» la pliega a ${e.columna} px y el foco se queda en el botón`));
+        await espera('citas.html?perfil=administracion');
+        e = await estado();
+        comprueba(e.plegado === 'true', t('se recuerda plegada al cambiar de bandeja'));
+      } else {
+        comprueba(e.plegado === 'true' && e.columna <= 76 && e.izquierda && !e.desborde, t(`bandeja: empieza plegada (${e.columna} px) y nada se desborda`));
+      }
+      // Plegada, al pasar el ratón se abre encima, sin mover el contenido ni cambiar lo que se recuerda
+      const modo = () => page.evaluate(() => document.querySelector('.marco-personal').dataset.menu);
+      const esperaModo = (m) => page.waitForFunction((x) => document.querySelector('.marco-personal').dataset.menu === x, m, { timeout: 3000 }).then(() => true, () => false);
+      const fuera = () => page.mouse.move(ancho - 60, alto - 60);
+      const encima = async () => { await fuera(); await page.mouse.move(30, 330, { steps: 4 }); return esperaModo('encima'); };
+      const antes = await izquierdaMain();
+      const abre = await encima();
       e = await estado();
-      comprueba(e.plegado === 'true' && e.columna <= 76 && e.plegarExp === 'false' && e.izquierda, t(`«Ocultar menú» la pliega a ${e.columna} px`));
-      const enfoque = await page.evaluate(() => document.activeElement?.classList.contains('menu-plegar'));
-      comprueba(enfoque, t('el foco se queda en el botón de plegar'));
-      await espera('citas.html?perfil=administracion');
-      e = await estado();
-      comprueba(e.plegado === 'true', t('se recuerda plegado al cambiar de bandeja'));
+      comprueba(abre && e.columna >= 256 && await izquierdaMain() === antes && !e.desborde && await nombreBoton() === 'Dejar abierto el menú' && e.plegarExp === 'false',
+        t(`al pasar el ratón se abre encima (${e.columna} px): el contenido no se mueve (${antes} px)`));
+      await fuera();
+      comprueba(await esperaModo('plegado'), t('al salir el ratón se vuelve a plegar'));
+      const flecha = await page.evaluate(() => { const b = document.querySelector('.menu-plegar').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+      await page.mouse.move(flecha[0], flecha[1]);
+      await page.waitForTimeout(450);
+      comprueba(await modo() === 'plegado', t('sobre la flechita no se abre: no se mueve antes del clic'));
+      await encima();
+      await page.keyboard.press('Escape');
+      const trasEscape = await modo();
+      await page.mouse.move(34, 360, { steps: 3 });
+      await page.waitForTimeout(450);
+      comprueba(trasEscape === 'plegado' && await modo() === 'plegado', t('Escape la pliega y no se reabre hasta que el ratón sale'));
+      // Con el ratón quieto sobre la columna, el teclado recorre la página sin que el menú la tape
+      const reabrio = await encima();
+      await page.evaluate(() => [...document.querySelectorAll('main a[href], main button')].find((x) => x.checkVisibility()).focus());
+      const trasFoco = await modo();
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(450);
+      comprueba(reabrio && trasFoco === 'plegado' && await modo() === 'plegado', t('al pasar el foco a la página se pliega y no la tapa'));
+      await encima();
       await page.click('.menu-plegar');
+      await fuera();
+      await page.waitForTimeout(450);
+      e = await estado();
+      comprueba(await modo() === 'abierto' && await izquierdaMain() > antes && !e.desborde && await nombreBoton() === 'Contraer menú', t('«Dejar abierto el menú» la deja fija y el contenido le hace lugar'));
+      await espera('revision.html?perfil=administracion');
+      e = await estado();
+      comprueba(e.plegado === 'false', t('lo elegido se recuerda al cambiar de bandeja'));
       await espera('revisar.html?folio=' + (await page.evaluate(() => APD.cargar().then((d) => d.solicitud.find((x) => x.estado === 'enviada').folio))));
       e = await estado();
       comprueba(e.plegado === 'true' && e.columna <= 76, t('«Revisar una solicitud» empieza con el menú plegado'));
@@ -11754,26 +11946,33 @@ async function menuLateral(navegador, ancho, alto) {
       await page.waitForSelector('[data-sesion-personal] .menu-plegar');
       e = await estado();
       comprueba(e.plegado === 'false', t('en las pantallas de trabajo se recuerda si se abrió'));
-    } else if (ancho >= 1024) {
-      // Entre 1024 y 1599 px: empieza plegada; al abrirla va encima del contenido, que no se mueve; Escape o un clic fuera la pliegan
-      const antes = await izquierdaMain();
-      comprueba(e.plegado === 'true' && e.columna <= 76 && e.izquierda && !e.desborde, t(`bandeja: empieza plegada (${e.columna} px) y nada se desborda`));
-      await page.click('.menu-plegar');
-      await page.waitForTimeout(400);
-      e = await estado();
-      comprueba(e.plegado === 'false' && e.columna >= 240 && await izquierdaMain() === antes && !e.desborde,
-        t(`al abrirla (${e.columna} px) va encima: el contenido no se mueve (${antes} px)`));
-      await page.keyboard.press('Escape');
-      e = await estado();
-      const vuelve = await page.evaluate(() => document.activeElement?.classList.contains('menu-plegar'));
-      comprueba(e.plegado === 'true' && vuelve, t('Escape la pliega y el foco queda en «Mostrar menú»'));
-      await page.click('.menu-plegar');
-      await page.mouse.click(ancho - 40, alto - 40);
-      e = await estado();
-      comprueba(e.plegado === 'true', t('un clic fuera la pliega'));
-      await espera('citas.html?perfil=administracion');
-      e = await estado();
-      comprueba(e.plegado === 'true', t('al cambiar de pantalla vuelve a empezar plegada'));
+      if (amplia) {
+        // Lo elegido en un ancho no cambia el otro
+        await page.setViewportSize({ width: 1100, height: alto });
+        await page.waitForTimeout(200);
+        const angosta = (await estado()).plegado;
+        await page.setViewportSize({ width: ancho, height: alto });
+        await page.waitForTimeout(200);
+        comprueba(angosta === 'true' && (await estado()).plegado === 'false', t('en una ventana angosta se pliega y, al regresar, queda como se dejó'));
+      }
+      // En una ventana baja la cuenta y la sección actual quedan a la vista
+      await page.setViewportSize({ width: ancho, height: 650 });
+      await espera('catalogos.html');
+      const baja = await page.evaluate(() => { const v = (s) => { const r = document.querySelector(s).getBoundingClientRect(); const x = document.elementFromPoint(r.left + 20, r.top + r.height / 2); return Boolean(x && x.closest(s)); };
+        return [v('.menu-cuenta-salir'), v('.menu-enlace[aria-current="page"]')]; });
+      comprueba(baja[0] && baja[1], t(`con 650 px de alto, «Cerrar sesión» y la sección actual se ven sin desplazar (${baja})`));
+      await page.setViewportSize({ width: ancho, height: alto });
+      // Ninguna tabla de las bandejas queda cortada con el menú abierto
+      if (amplia) {
+        const cortadas = [];
+        for (const u of ['revision.html', 'citas.html', 'credenciales.html', 'reposiciones.html', 'acreditaciones.html', 'facturacion.html', 'material-personal.html', 'grupos-terminados.html']) {
+          await espera(`${u}?perfil=administracion`);
+          await page.waitForTimeout(300);
+          const r = await page.evaluate(() => [document.querySelector('.marco-personal').dataset.menu, [...document.querySelectorAll('main .tabla-marco')].filter((x) => x.checkVisibility() && x.scrollWidth > x.clientWidth + 1).length]);
+          if (r[0] !== 'abierto' || r[1]) cortadas.push(`${u} ${r}`);
+        }
+        comprueba(!cortadas.length, t(`con el menú abierto, las tablas de las bandejas caben completas${cortadas.length ? `: ${cortadas.join(', ')}` : ''}`));
+      }
       await page.goto(BASE + 'facturacion.html');
       await page.waitForSelector('[data-sesion-personal] a');
       const f = await page.evaluate(() => {
@@ -12027,6 +12226,10 @@ try {
   if (toca('entrega')) {
     await parte('entregar la credencial en teléfono', () => entregaCredencial(navegador, 390, 844));
     await parte('entregar la credencial en escritorio', () => entregaCredencial(navegador, 1280, 900));
+  }
+  if (toca('avisos')) {
+    await parte('avisos propios en teléfono', () => avisosPropios(navegador, 390, 844));
+    await parte('avisos propios en escritorio', () => avisosPropios(navegador, 1280, 900));
   }
   if (toca('accesibilidad')) {
     await parte('accesibilidad en teléfono', () => accesibilidad(navegador, 390, 844));

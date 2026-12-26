@@ -48,7 +48,7 @@ Quién puede hacer cada cosa lo decide la base con parámetros (`perfiles_arman_
 | Una acreditación | `acreditacion.html?numero=` | Situación, titular, fechas y entrega. Cancelarla (directivo y administración) pide motivo y fundamento. Una entrega registrada por error se puede deshacer |
 | Consulta de trámites | `ventanilla.html` | Busca a una persona y muestra lo que ella ve en «Mis trámites». Según el perfil: corregir un dato, reprogramar la cita, cancelar, reabrir o desbloquear la cuenta |
 | Material de estudio | `material-personal.html` | Agregar, editar, reemplazar, publicar u ocultar documentos. Reemplazar no borra el anterior |
-| Configuración | `configuracion.html` | Horarios, lugares, plazos, cupos, examen y días inhábiles. Cada perfil cambia solo lo que le toca |
+| Configuración | `configuracion.html` | Horarios, lugares, plazos, cupos, examen y días inhábiles. El cambio se abre debajo de su valor. Cada perfil cambia solo lo que le toca |
 | Catálogos | `catalogos.html` | Corregir, juntar u ocultar empresas y carreras |
 | Ayuda | `ayuda.html` | Qué hace cada sección de su menú y el contacto de soporte |
 | Mi perfil | `perfil-personal.html` | Nombre, perfil, usuario y lo que puede hacer |
@@ -181,7 +181,9 @@ vuelve a leer antes de guardar y comprueba después). La API tiene que dar lo mi
 
 ## 2f. Escritorio
 
-- Desde 1024 px, el menú va en una columna a la izquierda que se puede plegar. Debajo de ese ancho, arriba.
+- Desde 1024 px, el menú va en una columna a la izquierda, con el estándar de barra lateral del SIA: abierta desde 1280 px,
+  contraída de 1024 a 1279 y en las pantallas de trabajo (Revisar, Cotejo, Factura, Entregar, Reposición y las de un grupo).
+  Lo que cada quien elige se recuerda. Contraída, se abre encima al pasar el ratón. Debajo de 1024 px, el menú va arriba.
 - «Revisar una solicitud» y la cita de cotejo documental muestran el documento al lado con el módulo `visor` del estándar. En
   pantallas chicas se abre a pantalla completa.
 - Lo fijo en pantalla nunca pasa del 25 % del alto. Los estilos están en `sitio/app/apd.css`, sección «Escritorio», y su

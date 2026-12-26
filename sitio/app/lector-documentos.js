@@ -154,16 +154,48 @@
   function pintaAviso(campo, r) {
     let lugar = campo.querySelector(':scope > [data-lectura]');
     if (!lugar) { lugar = global.document.createElement('div'); lugar.dataset.lectura = ''; lugar.className = 'lectura-doc'; campo.querySelector('[data-archivos]').after(lugar); }
+    avisaArriba(campo, null); // el de un archivo que se quitó o se cambió ya no lleva a nada
     if (!r) { lugar.hidden = true; lugar.replaceChildren(); return; }
     lugar.hidden = false;
-    const F = global.FormKit;
+    // La lectura tarda: si la persona ya está en otra parte, el aviso se pone junto a su archivo sin mover la página
+    // (FRM-40, 1.9.6) y, si pide revisar algo que no se ve, se le dice arriba (avisaArriba)
+    const doc = global.document;
+    const aqui = doc.activeElement === doc.body || campo.contains(doc.activeElement);
+    const c = campo.getBoundingClientRect();
+    const lleva = aqui && c.height > 0 && c.bottom > 0 && c.top < global.innerHeight; // FormKit.aviso lleva la página hasta él
+    const pinta = (op) => (lleva ? global.FormKit.aviso(lugar, op) : global.APD.avisoQuieto(lugar, op));
     if (!r.leido) {
-      F.aviso(lugar, { tono: 'neutro', texto: 'No pudimos leer el texto de este archivo (parece escaneado o una foto). No pasa nada: lo revisa la Secretaría. Si tienes el PDF que descargaste del sitio oficial, mejor carga ese.' });
+      pinta({ tono: 'neutro', texto: 'No pudimos leer el texto de este archivo (parece escaneado o una foto). No pasa nada: lo revisa la Secretaría. Si tienes el PDF que descargaste del sitio oficial, mejor carga ese.' });
     } else if (r.alertas.length) {
-      F.aviso(lugar, { tono: 'advertencia', titulo: 'Revisa este documento antes de enviar', texto: r.alertas.map((a) => a.persona).concat('Si es el documento correcto, puedes enviarlo así: la Secretaría lo revisa.') });
+      const a = pinta({ tono: 'advertencia', titulo: 'Revisa este documento antes de enviar', texto: r.alertas.map((a) => a.persona).concat('Si es el documento correcto, puedes enviarlo así: la Secretaría lo revisa.') });
+      // Se mide el aviso ya pintado, no su campo: sale debajo del archivo y puede quedar fuera de la ventana
+      const m = a.getBoundingClientRect();
+      if (!lleva && !(m.height > 0 && m.top >= 0 && m.bottom <= global.innerHeight)) avisaArriba(campo, a);
     } else {
-      F.aviso(lugar, { tono: 'ok', texto: 'Leímos tu constancia: tu RFC, tu nombre y la fecha están en orden.' });
+      pinta({ tono: 'ok', texto: 'Leímos tu constancia: tu RFC, tu nombre y la fecha están en orden.' });
     }
+  }
+  /* El aviso que llega solo: fijo arriba, con su ✕ y sin quitar el cursor; «Ver aviso» lleva al documento (abre su paso).
+     Con destino null, quita el que hubiera. */
+  function avisaArriba(campo, destino) {
+    const form = campo.closest('form');
+    const previo = form && form.querySelector(':scope > [data-lectura-llega]');
+    if (previo) previo.querySelector('.aviso-quitar').click();
+    if (!form || !destino) return;
+    const { el } = global.APD;
+    const ver = el('button', { type: 'button', class: 'btn-enlace', texto: 'Ver aviso' });
+    const caja = el('div', { class: 'aviso', 'data-lectura-llega': '' });
+    form.prepend(caja);
+    const a = global.FormKit.aviso(caja, { tono: 'advertencia', titulo: 'Revisa tu constancia de situación fiscal', texto: el('p', {}, ['Encontramos algo que conviene revisar antes de enviar. ', ver]), llega: true });
+    ver.addEventListener('click', () => {
+      a.querySelector('.aviso-quitar').click();
+      const paso = campo.closest('[data-paso]');
+      const P = global.FormKit.pasos;
+      if (paso && paso.hidden && P) P.ir(P.elementos.indexOf(paso));
+      destino.tabIndex = -1;
+      destino.focus();
+      destino.scrollIntoView({ block: 'center' });
+    });
   }
   const vistos = new WeakMap();
   /* persona: la cuenta. hoy: AAAA-MM-DD (APD.hoy(datos)). */
@@ -223,5 +255,5 @@
   }
 
   global.APD_LECTOR = {
-    recuadroPersonal, REQUISITOS, revisa, analiza, vigila, normaliza, fechaLegible, leeConstancia };
+    recuadroPersonal, REQUISITOS, revisa, analiza, vigila, pintaAviso, normaliza, fechaLegible, leeConstancia };
 }(typeof window !== 'undefined' ? window : globalThis));
