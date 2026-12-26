@@ -8809,6 +8809,14 @@ async function salidasC8(navegador) {
       await page.goto(BASE + `documento.html?folio=${cotejada.folio}&doc=pago`);
       await page.waitForSelector('[data-cargando][hidden]', { state: 'attached' });
       comprueba(!/CLABE/.test(await texto('main')), t('la hoja con los datos para pagar tampoco sale'));
+      await page.goto(BASE + `documento.html?folio=${cotejada.folio}&doc=cita`);
+      await page.waitForSelector('[data-documento]:not([hidden])');
+      const citaPagada = await texto('[data-documento]');
+      comprueba(/No pagues otra vez/.test(citaPagada) && !/CLABE|Monto|Referencia|Paga antes|DATOS PARA EL PAGO/i.test(citaPagada) && !/pago/.test(await page.title()), t('el documento de la cita tampoco pide el pago'));
+      await revisa('documento de la cita con el pago ya hecho', 'cita-pagada');
+      await page.goto(BASE + `documento.html?folio=${cotejada.folio}`);
+      await page.waitForSelector('[data-indice]:not([hidden])');
+      comprueba(/Cita de cotejo documental/.test(await texto('[data-indice-lista]')) && !/datos de pago|Datos para tu pago/.test(await texto('[data-indice-lista]')), t('en la lista de documentos, la cita no dice «datos de pago»'));
       await sesion(null);
 
       /* 3 · La reposición: el personal y la persona */

@@ -3909,8 +3909,8 @@ Los 42 correos se revisaron contra las reglas del SIA del 24/12/2026: texto cort
   muestra el botón y, debajo, la dirección escrita. T3 no lleva enlace: la cuenta está bloqueada.
 - `tramites.js`: enseña lo que solo decía el correo: por qué se reabrió la solicitud, qué faltó corregir al cerrarse por oportunidades y qué
   adscripción o estudios se corrigieron. En una solicitud reabierta ya no sale además el aviso de inasistencia.
-- `pago.js` y `tramites.js`: con un cotejo documental regresado después de terminado, el pago ya se verificó: «Mis trámites» dice que no se
-  pague otra vez y no muestra los datos de pago ni su hoja (revisión independiente del 26/12/2026).
+- `pago.js`, `tramites.js` y `documentos.js`: con un cotejo documental regresado después de terminado, el pago ya se verificó: «Mis trámites» dice que no se
+  pague otra vez y no muestra los datos de pago ni su hoja; el documento de la cita tampoco (revisión independiente del 26/12/2026).
 - Pruebas: SOLO=correos mide cada texto (hasta 480 caracteres, enlace, sin adjuntos), y cada captura revisa que «Ver el correo» no lleve
   datos personales.
 - P23: queda pendiente la autorización del SIA para los avisos que no son de cuentas.
