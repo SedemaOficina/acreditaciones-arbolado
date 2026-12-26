@@ -2532,7 +2532,9 @@ const casos = [
        SELECT '00000000-0000-4000-8000-00000000a145', 'APD-S-2026-09145', id, 'poda', 'nueva', 'aprobada', 'preparatoria', 'PRUEBA-A145' FROM quien;
      SET LOCAL session_replication_role = origin;
      SELECT set_config('apd.ahora_simulado', '2027-01-15 12:00-06', true);
+     ${PERFIL('revision_cotejo')}
      INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id) SELECT id, 'poda', '00000000-0000-4000-8000-00000000a145' FROM quien;
+     ${PERFIL('directivo')}
      DO $$ DECLARE n uuid := (SELECT id FROM apd.acreditacion WHERE solicitud_id = '00000000-0000-4000-8000-00000000a145'); dia date; BEGIN
        ASSERT (SELECT emitida_en = '2027-01-15' AND vigente_desde = '2027-01-20' AND vence_en = '2028-01-19' FROM apd.acreditacion WHERE id = n);
        -- Cada día, una sola vigente; y mientras hay poda vigente, la misma cuenta antes y después de la fecha en que empezaría la cancelada
