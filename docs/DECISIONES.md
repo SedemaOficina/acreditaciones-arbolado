@@ -196,8 +196,8 @@ el borrador debe actualizarse** (sección «Lo que hay que corregir en los linea
 
 | Fecha | Decisión | Quién |
 |---|---|---|
-| 2026-10-14 | Vigencia de un año a partir de la emisión, sin efecto retroactivo: la acreditación renovada cuenta su año desde su propia emisión | Insumo, confirmado |
-| 2026-10-14 | Ventana de renovación: desde 30 días naturales antes del vencimiento hasta un año después. Pasado el año, la persona tramita como nueva. Aplica igual a poda y a dictaminador | Liber Saltijeral |
+| ~~2026-10-14~~ | ~~Vigencia de un año a partir de la emisión, sin efecto retroactivo: la acreditación renovada cuenta su año desde su propia emisión~~ Sustituida el 2026-12-26 para la renovada a tiempo; la nueva y la que se renueva ya vencida siguen contando desde la emisión | Insumo, confirmado |
+| ~~2026-10-14~~ | ~~Ventana de renovación: desde 30 días naturales antes del vencimiento hasta un año después. Pasado el año, la persona tramita como nueva. Aplica igual a poda y a dictaminador~~ Sustituida el 2026-12-26: abre 90 días antes; el año posterior sigue igual | Liber Saltijeral |
 | 2026-10-14 | En ningún momento se opera sin acreditación vigente. La verificación pública sólo dice «Vigente» o «No vigente» | Liber Saltijeral |
 | 2026-10-14 | Renovación de poda vencida: mismos requisitos que la renovación por vencer | Liber Saltijeral |
 | ~~2026-10-14~~ | ~~Toda renovación de dictaminador actualiza los comprobantes de estudios y de experiencia~~ Sustituida | Liber Saltijeral |
@@ -765,6 +765,8 @@ error no tenía salida.
 | 2026-12-26 | **El sitio usa el Estándar de formularios 1.9.8** (fijado por su commit `6bd4e31`). Lo que esconde una respuesta sigue en la página, por si fue un clic por error, pero ya no se guarda en el borrador del equipo: si la persona cierra la página, no vuelve. En la solicitud vale también para los documentos: la constancia fiscal de quien cambia a «A público en general» sale del borrador. Las pantallas se ven igual. Dos hallazgos para el estándar: P262 y P263 | Regla del proyecto (subir a cada versión nueva del estándar); trabajo aprobado por Liber el 26/12/2026; visto bueno con las capturas el 26/12/2026, «Sí, unir y publicar» (PR 138) |
 | 2026-12-26 | **El contrato entre las pantallas y el servidor es `docs/CONTRATO-API.md`** (bloque 1 de la mudanza al SIA). Una lectura por pantalla con la forma de los datos de hoy, una llamada por cada acción que guarda, archivos antes que el formulario y los datos por corregir con el estado 400 (sustituye al 422 de ETAPA-2, sección 2e). Las pantallas funcionan igual con los datos de prueba o con el servidor. Lo que se agrega a la base y al sistema queda en P264 a P270 | Liber Saltijeral (tarjeta del 26/12/2026, «Sí, unirlo»; PR 141) |
 | 2026-12-26 | **Los correos llevan texto corto y enlace, sin datos personales ni detalle** (regla del SIA del 24/12/2026). Sí van folio, situación, fechas, hora y sede. No van nombre, CURP, número de acreditación ni de expediente, calificación, motivos, observaciones, montos ni cuenta y CLABE: se consultan con sesión en «Mis trámites». Cambia la del 2026-12-21 (P18) solo en los correos S5 y A9, que dejan de llevar los datos bancarios; siguen en «Mis trámites» y en el documento de la cita | Liber Saltijeral (ficha del 26/12/2026) |
+| 2026-12-26 | **La renovación abre 90 días naturales antes del vencimiento y no se pierde vigencia.** Quien renueva antes de que venza la anterior: la nueva empieza al día siguiente de ese vencimiento. Quien renueva ya vencida: desde la emisión, como hasta ahora. Motivo: los plazos completos del trámite suman unos 64 días naturales y con 30 se podía quedar sin acreditación vigente y perder la continuidad de la poda (R62). Sustituye las dos del 2026-10-14 (R06, R41, P121) | Liber Saltijeral |
+| 2026-12-26 | **Con dos acreditaciones a la vez** (la vigente y la renovada que todavía no empieza): «Verificar» muestra la segunda como «Todavía no empieza: vigente desde el …» y pide verificar la anterior; cancelar la vigente cancela también la renovada, y cancelar sólo la renovada deja la anterior hasta su fecha; los dos años de poda (R62) se cuentan con el primer día de vigencia. | Propuesta, por confirmar por Liber al ver las capturas |
 
 Siguen vigentes: una sola entrada «Grupos» para todos los perfiles, un solo grupo combinado con lugares por curso, grupo propio
 sólo de instituciones de gobierno, 7 días de anticipación, máximo 2 grupos a la vez y 25 personas, y el cupo con su barra.
@@ -830,7 +832,7 @@ el mismo bloque el artículo del anteproyecto, su versión de trabajo y el campo
 
 | # | En el borrador | Corrección |
 |---|---|---|
-| 1 | Renovación «15 días antes del término» | Desde 30 días naturales antes y hasta un año después del vencimiento |
+| 1 | Renovación «15 días antes del término» | Desde 90 días naturales antes y hasta un año después del vencimiento |
 | 2 | Pasantes: 5 años de experiencia en la tabla y 2 en las disposiciones específicas | Una sola regla: 5 años (resuelto, P01) |
 | 3 | Carrera técnica: las disposiciones piden constancias de capacitación que la tabla no incluye | Quitar las constancias como requisito aparte: van entre los comprobantes de experiencia (2026-10-15) |
 | 4 | Requisito 12 de dictaminador, «Acreditación del curso, 9.0», entre los requisitos de inscripción | Quitarlo: es el resultado del examen |

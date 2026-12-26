@@ -104,6 +104,17 @@
   },
   {
    "anulada": false,
+   "creada_en": "2026-11-05T13:00:00-06:00",
+   "resultado": "atendida",
+   "pausada_en": null,
+   "atendida_en": "2026-11-10T10:30:00-06:00",
+   "observacion": "",
+   "atendida_por": "cotejo.ficticio",
+   "solicitud_id": "1759ede0-b552-483b-a06f-08000e4be66b",
+   "programada_en": "2026-11-10T10:00:00-06:00"
+  },
+  {
+   "anulada": false,
    "creada_en": "2026-11-28T13:00:00-06:00",
    "resultado": "no_se_presento",
    "pausada_en": null,
@@ -189,6 +200,17 @@
    "atendida_por": "cotejo.ficticio",
    "solicitud_id": "306eec9e-d380-4863-a224-2ec99c0db9c3",
    "programada_en": "2026-11-18T10:00:00-06:00"
+  },
+  {
+   "anulada": false,
+   "creada_en": "2026-11-05T13:00:00-06:00",
+   "resultado": "atendida",
+   "pausada_en": null,
+   "atendida_en": "2026-11-10T10:30:00-06:00",
+   "observacion": "",
+   "atendida_por": "cotejo.ficticio",
+   "solicitud_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
+   "programada_en": "2026-11-10T10:00:00-06:00"
   },
   {
    "anulada": false,
@@ -478,6 +500,17 @@
   },
   {
    "anulada": false,
+   "creada_en": "2026-11-05T13:00:00-06:00",
+   "resultado": "atendida",
+   "pausada_en": null,
+   "atendida_en": "2026-11-10T10:30:00-06:00",
+   "observacion": "",
+   "atendida_por": "cotejo.ficticio",
+   "solicitud_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
+   "programada_en": "2026-11-10T10:00:00-06:00"
+  },
+  {
+   "anulada": false,
    "creada_en": "2026-10-07T13:00:00-06:00",
    "resultado": "atendida",
    "pausada_en": null,
@@ -563,6 +596,17 @@
    "atendida_por": "cotejo.ficticio",
    "solicitud_id": "aee19a9d-dad2-47b5-a7f4-45ad5b401cc2",
    "programada_en": "2026-11-25T10:00:00-06:00"
+  },
+  {
+   "anulada": false,
+   "creada_en": "2026-11-05T13:00:00-06:00",
+   "resultado": "atendida",
+   "pausada_en": null,
+   "atendida_en": "2026-11-10T10:30:00-06:00",
+   "observacion": "",
+   "atendida_por": "cotejo.ficticio",
+   "solicitud_id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
+   "programada_en": "2026-11-10T10:00:00-06:00"
   },
   {
    "anulada": false,
@@ -771,6 +815,17 @@
    "observacion": "",
    "atendida_por": "cotejo.ficticio",
    "solicitud_id": "e7c5f613-0a6e-454b-ae75-fa65d7946fbd",
+   "programada_en": "2026-11-10T10:00:00-06:00"
+  },
+  {
+   "anulada": false,
+   "creada_en": "2026-11-05T13:00:00-06:00",
+   "resultado": "atendida",
+   "pausada_en": null,
+   "atendida_en": "2026-11-10T10:30:00-06:00",
+   "observacion": "",
+   "atendida_por": "cotejo.ficticio",
+   "solicitud_id": "eafcc783-19fb-4e42-aafa-fdc0f74beea4",
    "programada_en": "2026-11-10T10:00:00-06:00"
   },
   {
@@ -1010,9 +1065,47 @@
    "motivo_cancelacion": null,
    "calificacion_minima": 7,
    "dias_minimos_asistencia": 4
+  },
+  {
+   "id": "32bdc3c5-61bf-4f8e-a989-26a7db05676d",
+   "sede": "Vivero Nezahualcóyotl",
+   "folio": "APD-G-2026-007",
+   "estado": "concluido",
+   "creado_en": "2026-11-11T09:00:00-06:00",
+   "modalidad": "renovacion",
+   "instructor": "instructor.ficticio",
+   "cupo_maximo": 25,
+   "cupo_minimo": 5,
+   "examen_hora": null,
+   "integracion": "combinado",
+   "estado_desde": "2026-11-21T00:10:00-06:00",
+   "fecha_inicio": "2026-11-20",
+   "hora_entrada": "09:00:00",
+   "dias_duracion": 1,
+   "organizacion_id": null,
+   "tipo_acreditacion": "poda",
+   "motivo_cancelacion": null,
+   "calificacion_minima": 7,
+   "dias_minimos_asistencia": 1
   }
  ],
  "examen": [
+  {
+   "origen": "captura",
+   "calificacion": 9,
+   "capturado_en": "2026-11-20T19:00:00-06:00",
+   "capturado_por": "instructor.ficticio",
+   "presentado_en": "2026-11-20",
+   "inscripcion_id": "03dcffc4-efe1-4eb0-a3e3-d9f308c5c4e0"
+  },
+  {
+   "origen": "captura",
+   "calificacion": 9,
+   "capturado_en": "2026-11-20T19:00:00-06:00",
+   "capturado_por": "instructor.ficticio",
+   "presentado_en": "2026-11-20",
+   "inscripcion_id": "12142bd8-2c01-4bdb-ac2e-5e10bee2e5bd"
+  },
   {
    "origen": "captura",
    "calificacion": 8.4,
@@ -1055,6 +1148,14 @@
   },
   {
    "origen": "captura",
+   "calificacion": 9,
+   "capturado_en": "2026-11-20T19:00:00-06:00",
+   "capturado_por": "instructor.ficticio",
+   "presentado_en": "2026-11-20",
+   "inscripcion_id": "4ed1544f-ea10-4da0-aac6-99c76079717b"
+  },
+  {
+   "origen": "captura",
    "calificacion": 8.8,
    "capturado_en": "2026-11-06T19:00:00-06:00",
    "capturado_por": "instructor.ficticio",
@@ -1087,11 +1188,27 @@
   },
   {
    "origen": "captura",
+   "calificacion": 9,
+   "capturado_en": "2026-11-20T19:00:00-06:00",
+   "capturado_por": "instructor.ficticio",
+   "presentado_en": "2026-11-20",
+   "inscripcion_id": "85e00d2a-f946-4e78-abf8-598f1a6d3a9c"
+  },
+  {
+   "origen": "captura",
    "calificacion": 8.2,
    "capturado_en": "2026-11-06T19:00:00-06:00",
    "capturado_por": "instructor.ficticio",
    "presentado_en": "2026-11-06",
    "inscripcion_id": "86210250-d005-4cc5-af53-e2c5f4e9dca7"
+  },
+  {
+   "origen": "captura",
+   "calificacion": 9,
+   "capturado_en": "2026-11-20T19:00:00-06:00",
+   "capturado_por": "instructor.ficticio",
+   "presentado_en": "2026-11-20",
+   "inscripcion_id": "8d1a61b3-ed0a-4223-a76c-f9f5c1f1d81d"
   },
   {
    "origen": "captura",
@@ -1240,6 +1357,24 @@
    "xml_nombre_original": "factura.xml"
   },
   {
+   "id": "be4c1f51-194d-4c94-a087-d5b3bf5f9807",
+   "total": 800,
+   "forma_pago": "03",
+   "rfc_emisor": "EKU9003173C9",
+   "xml_sha256": "6a4c110161161caca526e1f4f25c1266f1403441e77a48c1e9df1c742344b35a",
+   "metodo_pago": "PUE",
+   "retirada_en": null,
+   "folio_fiscal": "0AB72258-EBD9-249E-58CF-459177BB456A",
+   "retirada_por": null,
+   "rfc_receptor": "SURS770217AB1",
+   "fecha_emision": "2026-11-10T16:00:00",
+   "registrada_en": "2026-11-10T16:00:00-06:00",
+   "retiro_motivo": null,
+   "registrada_por": "facturacion.ficticio",
+   "nombre_receptor": "SILVIA SUPUESTO RENUEVA",
+   "xml_nombre_original": "factura.xml"
+  },
+  {
    "id": "ab6cc1d0-392e-48d4-ad75-b70e0ad3062f",
    "total": 1200,
    "forma_pago": "03",
@@ -1291,6 +1426,24 @@
    "retiro_motivo": null,
    "registrada_por": "facturacion.ficticio",
    "nombre_receptor": "LUIS EJEMPLO PRUEBA",
+   "xml_nombre_original": "factura.xml"
+  },
+  {
+   "id": "918e66b1-afdb-41a2-ae04-959b0138e5ba",
+   "total": 800,
+   "forma_pago": "03",
+   "rfc_emisor": "EKU9003173C9",
+   "xml_sha256": "499423446984526153773b6df13332b2e6b70735ab7fa16f8c3652a4fc84ba1d",
+   "metodo_pago": "PUE",
+   "retirada_en": null,
+   "folio_fiscal": "139A14AB-3380-74D3-7C00-2106C55A4622",
+   "retirada_por": null,
+   "rfc_receptor": "SURU790419AB1",
+   "fecha_emision": "2026-11-10T16:00:00",
+   "registrada_en": "2026-11-10T16:00:00-06:00",
+   "retiro_motivo": null,
+   "registrada_por": "facturacion.ficticio",
+   "nombre_receptor": "ÚRSULA SUPUESTO RENUEVA",
    "xml_nombre_original": "factura.xml"
   },
   {
@@ -1708,6 +1861,24 @@
    "xml_nombre_original": "factura.xml"
   },
   {
+   "id": "ea846859-e44e-46b6-ac0a-0b5e3075b18b",
+   "total": 800,
+   "forma_pago": "03",
+   "rfc_emisor": "EKU9003173C9",
+   "xml_sha256": "8b33ed0c948616f48ea9df2c2f733e800d57c42ffb90407962dd397abaa9ea6a",
+   "metodo_pago": "PUE",
+   "retirada_en": null,
+   "folio_fiscal": "79FAE61B-A3AE-5E6C-6110-D3BBF0BB9AE8",
+   "retirada_por": null,
+   "rfc_receptor": "SURR760116AB1",
+   "fecha_emision": "2026-11-10T16:00:00",
+   "registrada_en": "2026-11-10T16:00:00-06:00",
+   "retiro_motivo": null,
+   "registrada_por": "facturacion.ficticio",
+   "nombre_receptor": "ROGELIO SUPUESTO RENUEVA",
+   "xml_nombre_original": "factura.xml"
+  },
+  {
    "id": "b9d938f3-553d-4876-a268-fc38c2e1ea41",
    "total": 1200,
    "forma_pago": "03",
@@ -1849,6 +2020,24 @@
    "retiro_motivo": null,
    "registrada_por": "facturacion.ficticio",
    "nombre_receptor": "TERESA EJEMPLO PRUEBA",
+   "xml_nombre_original": "factura.xml"
+  },
+  {
+   "id": "bc7e4cad-860c-4b57-aa34-c1f71a9b1d8f",
+   "total": 800,
+   "forma_pago": "03",
+   "rfc_emisor": "EKU9003173C9",
+   "xml_sha256": "92958e282bc39575d2870b9ebe6de15c1a86dace5267ea3524717d628ac886df",
+   "metodo_pago": "PUE",
+   "retirada_en": null,
+   "folio_fiscal": "9EC2B08C-145A-6EE3-A6BB-15C94FA1FE22",
+   "retirada_por": null,
+   "rfc_receptor": "SURV800520AB1",
+   "fecha_emision": "2026-11-10T16:00:00",
+   "registrada_en": "2026-11-10T16:00:00-06:00",
+   "retiro_motivo": null,
+   "registrada_por": "facturacion.ficticio",
+   "nombre_receptor": "VIRGILIO SUPUESTO RENUEVA",
    "xml_nombre_original": "factura.xml"
   },
   {
@@ -2086,6 +2275,24 @@
    "xml_nombre_original": "factura.xml"
   },
   {
+   "id": "cf3b8e6f-ad3f-4a8d-a2b6-abbb05940d12",
+   "total": 800,
+   "forma_pago": "03",
+   "rfc_emisor": "EKU9003173C9",
+   "xml_sha256": "14ff4f3a3c689d1111316001c2ac6787bfd447365153844f71538eb420b90d5d",
+   "metodo_pago": "PUE",
+   "retirada_en": null,
+   "folio_fiscal": "F33137E8-C580-C9C6-196D-0DAF64D34F08",
+   "retirada_por": null,
+   "rfc_receptor": "SUVT780318AB1",
+   "fecha_emision": "2026-11-10T16:00:00",
+   "registrada_en": "2026-11-10T16:00:00-06:00",
+   "retiro_motivo": null,
+   "registrada_por": "facturacion.ficticio",
+   "nombre_receptor": "TOMÁS SUPUESTO VENCIDO",
+   "xml_nombre_original": "factura.xml"
+  },
+  {
    "id": "020010e0-90f0-4ab8-aced-4f6550b00bab",
    "total": 1200,
    "forma_pago": "03",
@@ -2188,6 +2395,14 @@
    "observacion_general": ""
   },
   {
+   "id": "318482bf-4c92-463f-ae7a-907dc9825423",
+   "revisor": "revision.ficticia",
+   "resultado": "validada",
+   "revisada_en": "2026-11-05T13:00:00-06:00",
+   "solicitud_id": "1759ede0-b552-483b-a06f-08000e4be66b",
+   "observacion_general": ""
+  },
+  {
    "id": "2c590f7d-50c7-4636-aaa5-fb0fc8c9b381",
    "revisor": "revision.ficticia",
    "resultado": "validada",
@@ -2241,6 +2456,14 @@
    "resultado": "validada",
    "revisada_en": "2026-11-12T13:00:00-06:00",
    "solicitud_id": "306eec9e-d380-4863-a224-2ec99c0db9c3",
+   "observacion_general": ""
+  },
+  {
+   "id": "8c8807b7-6430-44ed-a9dd-8c6f0023c32d",
+   "revisor": "revision.ficticia",
+   "resultado": "validada",
+   "revisada_en": "2026-11-05T13:00:00-06:00",
+   "solicitud_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
    "observacion_general": ""
   },
   {
@@ -2484,6 +2707,14 @@
    "observacion_general": ""
   },
   {
+   "id": "6ce595f5-57bb-4e0e-a2fb-84619e2ec529",
+   "revisor": "revision.ficticia",
+   "resultado": "validada",
+   "revisada_en": "2026-11-05T13:00:00-06:00",
+   "solicitud_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
+   "observacion_general": ""
+  },
+  {
    "id": "3e6159a1-af05-4a08-a3b7-d25b0485b53e",
    "revisor": "revision.ficticia",
    "resultado": "validada",
@@ -2569,6 +2800,14 @@
    "resultado": "validada",
    "revisada_en": "2026-11-20T13:00:00-06:00",
    "solicitud_id": "aee19a9d-dad2-47b5-a7f4-45ad5b401cc2",
+   "observacion_general": ""
+  },
+  {
+   "id": "861e8592-6530-45c6-a38f-d658ac5016c2",
+   "revisor": "revision.ficticia",
+   "resultado": "validada",
+   "revisada_en": "2026-11-05T13:00:00-06:00",
+   "solicitud_id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
    "observacion_general": ""
   },
   {
@@ -2761,6 +3000,14 @@
    "resultado": "validada",
    "revisada_en": "2026-11-05T13:00:00-06:00",
    "solicitud_id": "e7c5f613-0a6e-454b-ae75-fa65d7946fbd",
+   "observacion_general": ""
+  },
+  {
+   "id": "7c60aaf4-e7a2-46e4-ada1-f01cff45cdc0",
+   "revisor": "revision.ficticia",
+   "resultado": "validada",
+   "revisada_en": "2026-11-05T13:00:00-06:00",
+   "solicitud_id": "eafcc783-19fb-4e42-aafa-fdc0f74beea4",
    "observacion_general": ""
   },
   {
@@ -3309,6 +3556,78 @@
    "tamano_bytes": 674310,
    "archivo_clave": "ficticio/17056b92-0473-4a4d-a14f-124cadf6f57f/identificacion_oficial-78ae60d432.pdf",
    "nombre_archivo": "IDENTIFICACION OFICIAL_FABIAN MUESTRA FICTICIO.pdf",
+   "nombre_original": "identificacion_oficial.pdf"
+  },
+  {
+   "id": "589c7dba-7101-a1b8-5e35-83dbefa931a4",
+   "estado": "aceptado",
+   "sha256": "8dd5e0c7438da853fe94d9aa7f43fdc4023bd96db5e33b9f918afd42b1fb877c",
+   "vigente": true,
+   "requisito": "comprobante_domicilio",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona98@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "1759ede0-b552-483b-a06f-08000e4be66b",
+   "tamano_bytes": 503098,
+   "archivo_clave": "ficticio/1759ede0-b552-483b-a06f-08000e4be66b/comprobante_domicilio-4ee1a0b8ca.pdf",
+   "nombre_archivo": "COMPROBANTE DE DOMICILIO_SILVIA SUPUESTO RENUEVA.pdf",
+   "nombre_original": "comprobante_domicilio.pdf"
+  },
+  {
+   "id": "83f8ee7f-9f12-caa8-5c0f-aa4da175cec7",
+   "estado": "aceptado",
+   "sha256": "6598b23e6f0483dded921091998b10f1c1774cde8f9f2406e8a0dfed5cfc9ca8",
+   "vigente": true,
+   "requisito": "constancia_situacion_fiscal",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona98@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "1759ede0-b552-483b-a06f-08000e4be66b",
+   "tamano_bytes": 1033312,
+   "archivo_clave": "ficticio/1759ede0-b552-483b-a06f-08000e4be66b/constancia_situacion_fiscal-d0540b50f1.pdf",
+   "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_SILVIA SUPUESTO RENUEVA.pdf",
+   "nombre_original": "constancia_situacion_fiscal.pdf"
+  },
+  {
+   "id": "614d6aab-1e08-4e27-a2a3-f28e2de00de9",
+   "estado": "aceptado",
+   "sha256": "dc94a37d034e2647afb24633538c5677ff7668b88f2dddbdaeecd6ed43385c33",
+   "vigente": true,
+   "requisito": "factura_pago",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-10T16:00:00-06:00",
+   "cargado_por": "facturacion.ficticio",
+   "observacion": "",
+   "revisado_en": "2026-11-10T16:00:00-06:00",
+   "revisado_por": "facturacion.ficticio",
+   "solicitud_id": "1759ede0-b552-483b-a06f-08000e4be66b",
+   "tamano_bytes": 84211,
+   "archivo_clave": "ficticio/1759ede0-b552-483b-a06f-08000e4be66b/factura.pdf",
+   "nombre_archivo": "FACTURA_SILVIA SUPUESTO RENUEVA.pdf",
+   "nombre_original": "factura.pdf"
+  },
+  {
+   "id": "8a29ea02-0fc3-6471-04a3-f056892aa5f0",
+   "estado": "aceptado",
+   "sha256": "ec8ac1cb897441de0f154d59b0e13dc2d9fed19f0b56ce037a8081349112158c",
+   "vigente": true,
+   "requisito": "identificacion_oficial",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona98@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "1759ede0-b552-483b-a06f-08000e4be66b",
+   "tamano_bytes": 358524,
+   "archivo_clave": "ficticio/1759ede0-b552-483b-a06f-08000e4be66b/identificacion_oficial-2b95ca09c7.pdf",
+   "nombre_archivo": "IDENTIFICACION OFICIAL_SILVIA SUPUESTO RENUEVA.pdf",
    "nombre_original": "identificacion_oficial.pdf"
   },
   {
@@ -3885,6 +4204,114 @@
    "tamano_bytes": 465167,
    "archivo_clave": "ficticio/306eec9e-d380-4863-a224-2ec99c0db9c3/identificacion_oficial-459efec78b.pdf",
    "nombre_archivo": "IDENTIFICACION OFICIAL_TERESA FICTICIO SIMULADO.pdf",
+   "nombre_original": "identificacion_oficial.pdf"
+  },
+  {
+   "id": "83e68ddd-59d4-4466-aa2e-c60de5d82f14",
+   "estado": "aceptado",
+   "sha256": "b8493d3a72ca59b3bd23adaa8486e92be8a91c961c3cd8e3ab3d7b3208a75c60",
+   "vigente": true,
+   "requisito": "acuse_entrega",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-12-01T12:00:00-06:00",
+   "cargado_por": "emision.ficticia",
+   "observacion": "",
+   "revisado_en": "2026-12-01T12:00:00-06:00",
+   "revisado_por": "emision.ficticia",
+   "solicitud_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
+   "tamano_bytes": 152300,
+   "archivo_clave": "ficticio/31049a7e-cd8a-4784-ad85-bb2ba1b742aa/acuse-entrega.pdf",
+   "nombre_archivo": "COMPROBANTE DE RECEPCION_TOMAS SUPUESTO VENCIDO.pdf",
+   "nombre_original": "acuse-entrega.pdf"
+  },
+  {
+   "id": "e05d5f64-3fe3-0800-97e4-edf03f197390",
+   "estado": "aceptado",
+   "sha256": "2b3922a984dab613af9f3b4fb138bd46bec1018986b8ba459a2f3a54a8ad1768",
+   "vigente": true,
+   "requisito": "comprobante_domicilio",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona99@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
+   "tamano_bytes": 380008,
+   "archivo_clave": "ficticio/31049a7e-cd8a-4784-ad85-bb2ba1b742aa/comprobante_domicilio-30d48b7201.pdf",
+   "nombre_archivo": "COMPROBANTE DE DOMICILIO_TOMAS SUPUESTO VENCIDO.pdf",
+   "nombre_original": "comprobante_domicilio.pdf"
+  },
+  {
+   "id": "049ca087-5ce4-44b8-7893-fe7628bbd19e",
+   "estado": "aceptado",
+   "sha256": "a061a0f0d682837651af078cf87e53cb722f5911ac8f6dca87b3092225121397",
+   "vigente": true,
+   "requisito": "constancia_situacion_fiscal",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona99@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
+   "tamano_bytes": 193917,
+   "archivo_clave": "ficticio/31049a7e-cd8a-4784-ad85-bb2ba1b742aa/constancia_situacion_fiscal-0365d2c77d.pdf",
+   "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_TOMAS SUPUESTO VENCIDO.pdf",
+   "nombre_original": "constancia_situacion_fiscal.pdf"
+  },
+  {
+   "id": "cb516b32-428f-47cb-aab0-b570e83b11e6",
+   "estado": "aceptado",
+   "sha256": "da05803030bc16ebe8581b3e7393d1ce077319caf428e2ae8ac1c162d3bf16af",
+   "vigente": true,
+   "requisito": "factura_pago",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-10T16:00:00-06:00",
+   "cargado_por": "facturacion.ficticio",
+   "observacion": "",
+   "revisado_en": "2026-11-10T16:00:00-06:00",
+   "revisado_por": "facturacion.ficticio",
+   "solicitud_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
+   "tamano_bytes": 84211,
+   "archivo_clave": "ficticio/31049a7e-cd8a-4784-ad85-bb2ba1b742aa/factura.pdf",
+   "nombre_archivo": "FACTURA_TOMAS SUPUESTO VENCIDO.pdf",
+   "nombre_original": "factura.pdf"
+  },
+  {
+   "id": "5291430a-cfd2-412b-a718-ca6d579e0c96",
+   "estado": "aceptado",
+   "sha256": "abad1320043c6583c017bbf43dbd66e8060856cf753ed2a6221767b6eae69956",
+   "vigente": true,
+   "requisito": "foto_credencial",
+   "tipo_mime": "image/jpeg",
+   "cargado_en": "2026-12-01T12:00:00-06:00",
+   "cargado_por": "emision.ficticia",
+   "observacion": "",
+   "revisado_en": "2026-12-01T12:00:00-06:00",
+   "revisado_por": "emision.ficticia",
+   "solicitud_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
+   "tamano_bytes": 210400,
+   "archivo_clave": "ficticio/31049a7e-cd8a-4784-ad85-bb2ba1b742aa/foto-credencial.jpg",
+   "nombre_archivo": "FOTOGRAFIA CREDENCIAL_TOMAS SUPUESTO VENCIDO.jpg",
+   "nombre_original": "foto-credencial.jpg"
+  },
+  {
+   "id": "fa2b9bed-a291-e9e9-a224-e1078c717b1a",
+   "estado": "aceptado",
+   "sha256": "d5b4656610ba6f4a3341679b9e18edac92eb2a61d44fe19abcc892fc18c82b71",
+   "vigente": true,
+   "requisito": "identificacion_oficial",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona99@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
+   "tamano_bytes": 225386,
+   "archivo_clave": "ficticio/31049a7e-cd8a-4784-ad85-bb2ba1b742aa/identificacion_oficial-0b14ad9c6d.pdf",
+   "nombre_archivo": "IDENTIFICACION OFICIAL_TOMAS SUPUESTO VENCIDO.pdf",
    "nombre_original": "identificacion_oficial.pdf"
   },
   {
@@ -6012,6 +6439,114 @@
    "nombre_original": "identificacion_oficial.pdf"
   },
   {
+   "id": "938126ef-64b6-4418-a7f1-b136320b8c72",
+   "estado": "aceptado",
+   "sha256": "530050aa631955e16f1969d4924c8e6b7773b53e7868c924cf09c70f5281baa0",
+   "vigente": true,
+   "requisito": "acuse_entrega",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-12-01T12:00:00-06:00",
+   "cargado_por": "emision.ficticia",
+   "observacion": "",
+   "revisado_en": "2026-12-01T12:00:00-06:00",
+   "revisado_por": "emision.ficticia",
+   "solicitud_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
+   "tamano_bytes": 152300,
+   "archivo_clave": "ficticio/8c20cac9-f8fd-4552-a169-9b7318a47df2/acuse-entrega.pdf",
+   "nombre_archivo": "COMPROBANTE DE RECEPCION_URSULA SUPUESTO RENUEVA.pdf",
+   "nombre_original": "acuse-entrega.pdf"
+  },
+  {
+   "id": "8815ef11-e8fe-74c7-4c62-0025f1fa8c8b",
+   "estado": "aceptado",
+   "sha256": "2ce7ffb4181204b84b053b5d482e3a9c52d90a8addf4fc23237318c5b687d4a5",
+   "vigente": true,
+   "requisito": "comprobante_domicilio",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona100@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
+   "tamano_bytes": 493945,
+   "archivo_clave": "ficticio/8c20cac9-f8fd-4552-a169-9b7318a47df2/comprobante_domicilio-4ca59ad6cb.pdf",
+   "nombre_archivo": "COMPROBANTE DE DOMICILIO_URSULA SUPUESTO RENUEVA.pdf",
+   "nombre_original": "comprobante_domicilio.pdf"
+  },
+  {
+   "id": "231514d0-3719-8ef7-6cf6-31997cab2381",
+   "estado": "aceptado",
+   "sha256": "eb746e65cd7ca22e268c0905da0f659317bc47eac8feb422b2fec34c588a2ab5",
+   "vigente": true,
+   "requisito": "constancia_situacion_fiscal",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona100@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
+   "tamano_bytes": 457864,
+   "archivo_clave": "ficticio/8c20cac9-f8fd-4552-a169-9b7318a47df2/constancia_situacion_fiscal-43d681ec4a.pdf",
+   "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_URSULA SUPUESTO RENUEVA.pdf",
+   "nombre_original": "constancia_situacion_fiscal.pdf"
+  },
+  {
+   "id": "1b39a45c-1470-4fde-a27d-7fa6824d71b6",
+   "estado": "aceptado",
+   "sha256": "6a426bab2b7d00076845ca7f14ffd9a5215e177fe9da9a57b87549835956dac0",
+   "vigente": true,
+   "requisito": "factura_pago",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-10T16:00:00-06:00",
+   "cargado_por": "facturacion.ficticio",
+   "observacion": "",
+   "revisado_en": "2026-11-10T16:00:00-06:00",
+   "revisado_por": "facturacion.ficticio",
+   "solicitud_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
+   "tamano_bytes": 84211,
+   "archivo_clave": "ficticio/8c20cac9-f8fd-4552-a169-9b7318a47df2/factura.pdf",
+   "nombre_archivo": "FACTURA_URSULA SUPUESTO RENUEVA.pdf",
+   "nombre_original": "factura.pdf"
+  },
+  {
+   "id": "51644911-6bdf-4fa4-abf0-4c6c3e37019e",
+   "estado": "aceptado",
+   "sha256": "4a135fce74ec8788dc63cabe5f91dbff12f6598b06d5b87c244d712a299d5fb4",
+   "vigente": true,
+   "requisito": "foto_credencial",
+   "tipo_mime": "image/jpeg",
+   "cargado_en": "2026-12-01T12:00:00-06:00",
+   "cargado_por": "emision.ficticia",
+   "observacion": "",
+   "revisado_en": "2026-12-01T12:00:00-06:00",
+   "revisado_por": "emision.ficticia",
+   "solicitud_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
+   "tamano_bytes": 210400,
+   "archivo_clave": "ficticio/8c20cac9-f8fd-4552-a169-9b7318a47df2/foto-credencial.jpg",
+   "nombre_archivo": "FOTOGRAFIA CREDENCIAL_URSULA SUPUESTO RENUEVA.jpg",
+   "nombre_original": "foto-credencial.jpg"
+  },
+  {
+   "id": "4e3e8261-043b-d167-7de7-ac7b80cf3925",
+   "estado": "aceptado",
+   "sha256": "8c5041861ac69a57d3a984d740b04ccde4187cad146ad261638d82e3e1972557",
+   "vigente": true,
+   "requisito": "identificacion_oficial",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona100@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
+   "tamano_bytes": 902811,
+   "archivo_clave": "ficticio/8c20cac9-f8fd-4552-a169-9b7318a47df2/identificacion_oficial-b077b32af2.pdf",
+   "nombre_archivo": "IDENTIFICACION OFICIAL_URSULA SUPUESTO RENUEVA.pdf",
+   "nombre_original": "identificacion_oficial.pdf"
+  },
+  {
    "id": "eb325ada-19f7-4405-acb6-2e9a5aba9616",
    "estado": "aceptado",
    "sha256": "40df241db0d800920249e48b1879c37a0faac234fd9235739978f5d2eaa0d074",
@@ -7035,6 +7570,114 @@
    "tamano_bytes": 264122,
    "archivo_clave": "ficticio/aee19a9d-dad2-47b5-a7f4-45ad5b401cc2/identificacion_oficial-1489ab1725.pdf",
    "nombre_archivo": "IDENTIFICACION OFICIAL_GLORIA MUESTRA FICTICIO.pdf",
+   "nombre_original": "identificacion_oficial.pdf"
+  },
+  {
+   "id": "e0b56ebd-e32b-4a05-a5d1-61880394c786",
+   "estado": "aceptado",
+   "sha256": "6c26ab0e729c6d73129e714cb0babeb07f8f5ebf92a8469bfff5974591e57c96",
+   "vigente": true,
+   "requisito": "acuse_entrega",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-12-01T12:00:00-06:00",
+   "cargado_por": "emision.ficticia",
+   "observacion": "",
+   "revisado_en": "2026-12-01T12:00:00-06:00",
+   "revisado_por": "emision.ficticia",
+   "solicitud_id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
+   "tamano_bytes": 152300,
+   "archivo_clave": "ficticio/aef33c52-afd3-4c60-a500-0481d2cc192a/acuse-entrega.pdf",
+   "nombre_archivo": "COMPROBANTE DE RECEPCION_ROGELIO SUPUESTO RENUEVA.pdf",
+   "nombre_original": "acuse-entrega.pdf"
+  },
+  {
+   "id": "ec479662-6787-4d5a-3236-44f92b217fc3",
+   "estado": "aceptado",
+   "sha256": "ae5063b203653c88835214d51bb2b4a21123f916ba79ea0c4353b281bb9c14f7",
+   "vigente": true,
+   "requisito": "comprobante_domicilio",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona97@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
+   "tamano_bytes": 1050905,
+   "archivo_clave": "ficticio/aef33c52-afd3-4c60-a500-0481d2cc192a/comprobante_domicilio-d49f9d5391.pdf",
+   "nombre_archivo": "COMPROBANTE DE DOMICILIO_ROGELIO SUPUESTO RENUEVA.pdf",
+   "nombre_original": "comprobante_domicilio.pdf"
+  },
+  {
+   "id": "1dd021e3-6311-621c-58db-4c8627f29de2",
+   "estado": "aceptado",
+   "sha256": "44676bc86cbf18c43017097c9dd5baa669894d2e34aebda92b21b966360c89d1",
+   "vigente": true,
+   "requisito": "constancia_situacion_fiscal",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona97@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
+   "tamano_bytes": 935370,
+   "archivo_clave": "ficticio/aef33c52-afd3-4c60-a500-0481d2cc192a/constancia_situacion_fiscal-b86aa08f08.pdf",
+   "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_ROGELIO SUPUESTO RENUEVA.pdf",
+   "nombre_original": "constancia_situacion_fiscal.pdf"
+  },
+  {
+   "id": "1e3d72cf-5364-4ae3-a77c-0893fbe2f989",
+   "estado": "aceptado",
+   "sha256": "2cf17ead32349cd7a4e1e9ef758c649e7ac86245ab7a709302e1086380ccf723",
+   "vigente": true,
+   "requisito": "factura_pago",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-10T16:00:00-06:00",
+   "cargado_por": "facturacion.ficticio",
+   "observacion": "",
+   "revisado_en": "2026-11-10T16:00:00-06:00",
+   "revisado_por": "facturacion.ficticio",
+   "solicitud_id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
+   "tamano_bytes": 84211,
+   "archivo_clave": "ficticio/aef33c52-afd3-4c60-a500-0481d2cc192a/factura.pdf",
+   "nombre_archivo": "FACTURA_ROGELIO SUPUESTO RENUEVA.pdf",
+   "nombre_original": "factura.pdf"
+  },
+  {
+   "id": "a0572018-dadf-4580-a388-f7003272744b",
+   "estado": "aceptado",
+   "sha256": "a289eb352081ad369e78ae19833c874e2cd81818d54f4a269bb855afdb3f9d99",
+   "vigente": true,
+   "requisito": "foto_credencial",
+   "tipo_mime": "image/jpeg",
+   "cargado_en": "2026-12-01T12:00:00-06:00",
+   "cargado_por": "emision.ficticia",
+   "observacion": "",
+   "revisado_en": "2026-12-01T12:00:00-06:00",
+   "revisado_por": "emision.ficticia",
+   "solicitud_id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
+   "tamano_bytes": 210400,
+   "archivo_clave": "ficticio/aef33c52-afd3-4c60-a500-0481d2cc192a/foto-credencial.jpg",
+   "nombre_archivo": "FOTOGRAFIA CREDENCIAL_ROGELIO SUPUESTO RENUEVA.jpg",
+   "nombre_original": "foto-credencial.jpg"
+  },
+  {
+   "id": "ea05f88c-f8fa-a1c8-69d5-4b287cb94234",
+   "estado": "aceptado",
+   "sha256": "82ac2c3a36b38150eaa190e1f27e12d980981db8c30e0210485718fa3cb6a6b2",
+   "vigente": true,
+   "requisito": "identificacion_oficial",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona97@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
+   "tamano_bytes": 384101,
+   "archivo_clave": "ficticio/aef33c52-afd3-4c60-a500-0481d2cc192a/identificacion_oficial-31d45e9f49.pdf",
+   "nombre_archivo": "IDENTIFICACION OFICIAL_ROGELIO SUPUESTO RENUEVA.pdf",
    "nombre_original": "identificacion_oficial.pdf"
   },
   {
@@ -8748,6 +9391,114 @@
    "nombre_original": "identificacion_oficial.pdf"
   },
   {
+   "id": "f9871d43-e05f-43f6-a2b6-d2c8fa980b12",
+   "estado": "aceptado",
+   "sha256": "bac18ce4567c524cc88a530754bef88d7c581f166eb7a6ee0b0700d0782773e2",
+   "vigente": true,
+   "requisito": "acuse_entrega",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-12-01T12:00:00-06:00",
+   "cargado_por": "emision.ficticia",
+   "observacion": "",
+   "revisado_en": "2026-12-01T12:00:00-06:00",
+   "revisado_por": "emision.ficticia",
+   "solicitud_id": "eafcc783-19fb-4e42-aafa-fdc0f74beea4",
+   "tamano_bytes": 152300,
+   "archivo_clave": "ficticio/eafcc783-19fb-4e42-aafa-fdc0f74beea4/acuse-entrega.pdf",
+   "nombre_archivo": "COMPROBANTE DE RECEPCION_VIRGILIO SUPUESTO RENUEVA.pdf",
+   "nombre_original": "acuse-entrega.pdf"
+  },
+  {
+   "id": "5c5f4fae-4238-6c84-0375-a3b5f9268362",
+   "estado": "aceptado",
+   "sha256": "e4a34a862273fe666347098ec86ee1c40d12af967e4a7ac418b6f936432de1ad",
+   "vigente": true,
+   "requisito": "comprobante_domicilio",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona101@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "eafcc783-19fb-4e42-aafa-fdc0f74beea4",
+   "tamano_bytes": 989692,
+   "archivo_clave": "ficticio/eafcc783-19fb-4e42-aafa-fdc0f74beea4/comprobante_domicilio-c5adcd405d.pdf",
+   "nombre_archivo": "COMPROBANTE DE DOMICILIO_VIRGILIO SUPUESTO RENUEVA.pdf",
+   "nombre_original": "comprobante_domicilio.pdf"
+  },
+  {
+   "id": "9542430f-541c-7a8d-d407-479e944838fe",
+   "estado": "aceptado",
+   "sha256": "aa1852600d126f379da62fd7dbbaafb5cbafb8a9f5bbdcf1ea3f45400c8ea80f",
+   "vigente": true,
+   "requisito": "constancia_situacion_fiscal",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona101@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "eafcc783-19fb-4e42-aafa-fdc0f74beea4",
+   "tamano_bytes": 978037,
+   "archivo_clave": "ficticio/eafcc783-19fb-4e42-aafa-fdc0f74beea4/constancia_situacion_fiscal-c2d55177e8.pdf",
+   "nombre_archivo": "CONSTANCIA DE SITUACION FISCAL_VIRGILIO SUPUESTO RENUEVA.pdf",
+   "nombre_original": "constancia_situacion_fiscal.pdf"
+  },
+  {
+   "id": "80163f7e-7e73-4d5f-a8f9-4818b3f07728",
+   "estado": "aceptado",
+   "sha256": "75b2ec11311284f4e92c7361ad234b285b10e234fa97e8c9f31e8b50e1b12579",
+   "vigente": true,
+   "requisito": "factura_pago",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-10T16:00:00-06:00",
+   "cargado_por": "facturacion.ficticio",
+   "observacion": "",
+   "revisado_en": "2026-11-10T16:00:00-06:00",
+   "revisado_por": "facturacion.ficticio",
+   "solicitud_id": "eafcc783-19fb-4e42-aafa-fdc0f74beea4",
+   "tamano_bytes": 84211,
+   "archivo_clave": "ficticio/eafcc783-19fb-4e42-aafa-fdc0f74beea4/factura.pdf",
+   "nombre_archivo": "FACTURA_VIRGILIO SUPUESTO RENUEVA.pdf",
+   "nombre_original": "factura.pdf"
+  },
+  {
+   "id": "a7c47f0e-85f7-4830-ad21-8aa27dcead1c",
+   "estado": "aceptado",
+   "sha256": "e3fa361a1eb1ebe440db158d4c7079cf4cea8cc8da4638b6df3fcc68275bb22e",
+   "vigente": true,
+   "requisito": "foto_credencial",
+   "tipo_mime": "image/jpeg",
+   "cargado_en": "2026-12-01T12:00:00-06:00",
+   "cargado_por": "emision.ficticia",
+   "observacion": "",
+   "revisado_en": "2026-12-01T12:00:00-06:00",
+   "revisado_por": "emision.ficticia",
+   "solicitud_id": "eafcc783-19fb-4e42-aafa-fdc0f74beea4",
+   "tamano_bytes": 210400,
+   "archivo_clave": "ficticio/eafcc783-19fb-4e42-aafa-fdc0f74beea4/foto-credencial.jpg",
+   "nombre_archivo": "FOTOGRAFIA CREDENCIAL_VIRGILIO SUPUESTO RENUEVA.jpg",
+   "nombre_original": "foto-credencial.jpg"
+  },
+  {
+   "id": "9b14a848-7b80-0990-a79b-d3ad0b23c388",
+   "estado": "aceptado",
+   "sha256": "9e40910f152ff217185890211d0b3fa56fa16308f6057184efb68f95165ccd6d",
+   "vigente": true,
+   "requisito": "identificacion_oficial",
+   "tipo_mime": "application/pdf",
+   "cargado_en": "2026-11-03T09:30:00-06:00",
+   "cargado_por": "persona101@ejemplo.local",
+   "observacion": "",
+   "revisado_en": "2026-11-05T13:00:00-06:00",
+   "revisado_por": "revision.ficticia",
+   "solicitud_id": "eafcc783-19fb-4e42-aafa-fdc0f74beea4",
+   "tamano_bytes": 441910,
+   "archivo_clave": "ficticio/eafcc783-19fb-4e42-aafa-fdc0f74beea4/identificacion_oficial-3ff1614032.pdf",
+   "nombre_archivo": "IDENTIFICACION OFICIAL_VIRGILIO SUPUESTO RENUEVA.pdf",
+   "nombre_original": "identificacion_oficial.pdf"
+  },
+  {
    "id": "8d8f92d4-d0e9-4e8f-af7e-3e986de0302c",
    "estado": "aceptado",
    "sha256": "b57e024f05a3b9db6459a666902dbf2d015f3042d93fc8025607701f7afb4e7f",
@@ -9206,9 +9957,9 @@
    "tipo": "entero",
    "clave": "dias_antes_renovacion",
    "nivel": "B",
-   "valor": "30",
+   "valor": "90",
    "nombre": "Días antes del vencimiento para renovar",
-   "descripcion": "Días naturales antes del vencimiento desde los que se puede renovar (decisión 2026-10-14).",
+   "descripcion": "Días naturales antes del vencimiento desde los que se puede renovar (decisión de Liber del 26/12/2026; antes 30, decisión 2026-10-14).",
    "actualizado_por": ""
   },
   {
@@ -12464,12 +13215,174 @@
    "estado_antes_cierre": null,
    "lista_para_curso_en": "2026-11-18T10:30:00-06:00",
    "acreditacion_anterior_id": null
+  },
+  {
+   "id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
+   "folio": "APD-S-2026-00084",
+   "estado": "acreditada",
+   "carrera": null,
+   "cita_en": "2026-11-10T10:00:00-06:00",
+   "creada_en": "2026-11-03T09:30:00-06:00",
+   "modalidad": "renovacion",
+   "carrera_id": null,
+   "enviada_en": "2026-11-03T11:00:00-06:00",
+   "factura_id": "ea846859-e44e-46b6-ac0a-0b5e3075b18b",
+   "pago_monto": 800,
+   "adscripcion": "independiente",
+   "estado_desde": "2026-11-24T11:00:00-06:00",
+   "folio_origen": null,
+   "motivo_cierre": null,
+   "nivel_estudios": "preparatoria",
+   "solicitante_id": "cf1334e8-2362-47f4-ab69-61d41d4f82be",
+   "carrera_tecnica": null,
+   "organizacion_id": null,
+   "pago_referencia": "APDS202600084",
+   "estatus_estudios": null,
+   "perfil_academico": null,
+   "anios_experiencia": null,
+   "factura_con_datos": true,
+   "tipo_acreditacion": "poda",
+   "experiencia_minima": null,
+   "estado_antes_cierre": null,
+   "lista_para_curso_en": "2026-11-10T10:30:00-06:00",
+   "acreditacion_anterior_id": "55c82895-6897-47a3-a7c7-d49f746ffd61"
+  },
+  {
+   "id": "1759ede0-b552-483b-a06f-08000e4be66b",
+   "folio": "APD-S-2026-00085",
+   "estado": "acreditada",
+   "carrera": null,
+   "cita_en": "2026-11-10T10:00:00-06:00",
+   "creada_en": "2026-11-03T09:30:00-06:00",
+   "modalidad": "renovacion",
+   "carrera_id": null,
+   "enviada_en": "2026-11-03T11:00:00-06:00",
+   "factura_id": "be4c1f51-194d-4c94-a087-d5b3bf5f9807",
+   "pago_monto": 800,
+   "adscripcion": "independiente",
+   "estado_desde": "2026-11-24T11:00:00-06:00",
+   "folio_origen": null,
+   "motivo_cierre": null,
+   "nivel_estudios": "tecnica",
+   "solicitante_id": "8f690621-6cf4-453a-ac48-123461970dbd",
+   "carrera_tecnica": "Técnico en jardinería",
+   "organizacion_id": null,
+   "pago_referencia": "APDS202600085",
+   "estatus_estudios": null,
+   "perfil_academico": null,
+   "anios_experiencia": null,
+   "factura_con_datos": true,
+   "tipo_acreditacion": "poda",
+   "experiencia_minima": null,
+   "estado_antes_cierre": null,
+   "lista_para_curso_en": "2026-11-10T10:30:00-06:00",
+   "acreditacion_anterior_id": "40b3d59c-3099-4599-adb3-85dd2b89009a"
+  },
+  {
+   "id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
+   "folio": "APD-S-2026-00086",
+   "estado": "acreditada",
+   "carrera": "Arquitectura de Paisaje",
+   "cita_en": "2026-11-10T10:00:00-06:00",
+   "creada_en": "2026-11-03T09:30:00-06:00",
+   "modalidad": "renovacion",
+   "carrera_id": "d8807ea0-2373-4564-852c-9cfae332667d",
+   "enviada_en": "2026-11-03T11:00:00-06:00",
+   "factura_id": "cf3b8e6f-ad3f-4a8d-a2b6-abbb05940d12",
+   "pago_monto": 800,
+   "adscripcion": "independiente",
+   "estado_desde": "2026-11-24T11:00:00-06:00",
+   "folio_origen": null,
+   "motivo_cierre": null,
+   "nivel_estudios": "licenciatura",
+   "solicitante_id": "5a4f921f-48e9-46a3-a348-cc5ac3ee3c58",
+   "carrera_tecnica": null,
+   "organizacion_id": null,
+   "pago_referencia": "APDS202600086",
+   "estatus_estudios": null,
+   "perfil_academico": null,
+   "anios_experiencia": null,
+   "factura_con_datos": true,
+   "tipo_acreditacion": "poda",
+   "experiencia_minima": null,
+   "estado_antes_cierre": null,
+   "lista_para_curso_en": "2026-11-10T10:30:00-06:00",
+   "acreditacion_anterior_id": "a7a43f39-d64e-42d8-a3fe-b08a40e8a63a"
+  },
+  {
+   "id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
+   "folio": "APD-S-2026-00087",
+   "estado": "acreditada",
+   "carrera": null,
+   "cita_en": "2026-11-10T10:00:00-06:00",
+   "creada_en": "2026-11-03T09:30:00-06:00",
+   "modalidad": "renovacion",
+   "carrera_id": null,
+   "enviada_en": "2026-11-03T11:00:00-06:00",
+   "factura_id": "918e66b1-afdb-41a2-ae04-959b0138e5ba",
+   "pago_monto": 800,
+   "adscripcion": "independiente",
+   "estado_desde": "2026-11-24T11:00:00-06:00",
+   "folio_origen": null,
+   "motivo_cierre": null,
+   "nivel_estudios": "secundaria",
+   "solicitante_id": "f9d75774-cd08-4579-af70-2e01df317f5c",
+   "carrera_tecnica": null,
+   "organizacion_id": null,
+   "pago_referencia": "APDS202600087",
+   "estatus_estudios": null,
+   "perfil_academico": null,
+   "anios_experiencia": null,
+   "factura_con_datos": true,
+   "tipo_acreditacion": "poda",
+   "experiencia_minima": null,
+   "estado_antes_cierre": null,
+   "lista_para_curso_en": "2026-11-10T10:30:00-06:00",
+   "acreditacion_anterior_id": "6ff63fe7-d918-4b86-a6b5-a521df11cd0a"
+  },
+  {
+   "id": "eafcc783-19fb-4e42-aafa-fdc0f74beea4",
+   "folio": "APD-S-2026-00088",
+   "estado": "acreditada",
+   "carrera": null,
+   "cita_en": "2026-11-10T10:00:00-06:00",
+   "creada_en": "2026-11-03T09:30:00-06:00",
+   "modalidad": "renovacion",
+   "carrera_id": null,
+   "enviada_en": "2026-11-03T11:00:00-06:00",
+   "factura_id": "bc7e4cad-860c-4b57-aa34-c1f71a9b1d8f",
+   "pago_monto": 800,
+   "adscripcion": "independiente",
+   "estado_desde": "2026-11-24T11:00:00-06:00",
+   "folio_origen": null,
+   "motivo_cierre": null,
+   "nivel_estudios": "preparatoria",
+   "solicitante_id": "6df98729-ecdf-4e00-a36e-f4495171f7d1",
+   "carrera_tecnica": null,
+   "organizacion_id": null,
+   "pago_referencia": "APDS202600088",
+   "estatus_estudios": null,
+   "perfil_academico": null,
+   "anios_experiencia": null,
+   "factura_con_datos": true,
+   "tipo_acreditacion": "poda",
+   "experiencia_minima": null,
+   "estado_antes_cierre": null,
+   "lista_para_curso_en": "2026-11-10T10:30:00-06:00",
+   "acreditacion_anterior_id": "8d689382-6bad-402c-a532-006a7af14cef"
   }
  ],
  "asistencia": [
   {
    "dia": 1,
    "asistio": true,
+   "capturada_en": "2026-11-20T18:30:00-06:00",
+   "capturada_por": "instructor.ficticio",
+   "inscripcion_id": "03dcffc4-efe1-4eb0-a3e3-d9f308c5c4e0"
+  },
+  {
+   "dia": 1,
+   "asistio": true,
    "capturada_en": "2026-12-07T18:30:00-06:00",
    "capturada_por": "instructor.ficticio",
    "inscripcion_id": "0e50ab3f-610b-46a6-a2c6-99fb89b94ef7"
@@ -12480,6 +13393,13 @@
    "capturada_en": "2026-12-08T18:30:00-06:00",
    "capturada_por": "instructor.ficticio",
    "inscripcion_id": "0e50ab3f-610b-46a6-a2c6-99fb89b94ef7"
+  },
+  {
+   "dia": 1,
+   "asistio": true,
+   "capturada_en": "2026-11-20T18:30:00-06:00",
+   "capturada_por": "instructor.ficticio",
+   "inscripcion_id": "12142bd8-2c01-4bdb-ac2e-5e10bee2e5bd"
   },
   {
    "dia": 1,
@@ -12701,6 +13621,13 @@
   {
    "dia": 1,
    "asistio": true,
+   "capturada_en": "2026-11-20T18:30:00-06:00",
+   "capturada_por": "instructor.ficticio",
+   "inscripcion_id": "4ed1544f-ea10-4da0-aac6-99c76079717b"
+  },
+  {
+   "dia": 1,
+   "asistio": true,
    "capturada_en": "2026-11-02T18:30:00-06:00",
    "capturada_por": "instructor.ficticio",
    "inscripcion_id": "5a179239-3dad-4209-a710-cabab6b3b937"
@@ -12890,6 +13817,13 @@
   {
    "dia": 1,
    "asistio": true,
+   "capturada_en": "2026-11-20T18:30:00-06:00",
+   "capturada_por": "instructor.ficticio",
+   "inscripcion_id": "85e00d2a-f946-4e78-abf8-598f1a6d3a9c"
+  },
+  {
+   "dia": 1,
+   "asistio": true,
    "capturada_en": "2026-11-02T18:30:00-06:00",
    "capturada_por": "instructor.ficticio",
    "inscripcion_id": "86210250-d005-4cc5-af53-e2c5f4e9dca7"
@@ -12921,6 +13855,13 @@
    "capturada_en": "2026-11-06T18:30:00-06:00",
    "capturada_por": "instructor.ficticio",
    "inscripcion_id": "86210250-d005-4cc5-af53-e2c5f4e9dca7"
+  },
+  {
+   "dia": 1,
+   "asistio": true,
+   "capturada_en": "2026-11-20T18:30:00-06:00",
+   "capturada_por": "instructor.ficticio",
+   "inscripcion_id": "8d1a61b3-ed0a-4223-a76c-f9f5c1f1d81d"
   },
   {
    "dia": 1,
@@ -13632,6 +14573,23 @@
    "solicitante_id": "4f42a7ff-b94f-4d6f-a5f8-70ce30bbb99c"
   },
   {
+   "id": "eb7d0b42-1cf5-4e91-acce-5cd4e2dd4f1d",
+   "estado": "confirmada",
+   "origen": "en_linea",
+   "sha256": "624bc87c7d2f047d776b716de451b12e14814c0a529bf07d21b4d6754b2dee4a",
+   "vigente": true,
+   "tipo_mime": "image/jpeg",
+   "cargada_en": "2026-11-03T08:45:00-06:00",
+   "cargada_por": "persona99@ejemplo.local",
+   "tamano_bytes": 184320,
+   "archivo_clave": "ficticio/personas/5a4f921f-48e9-46a3-a348-cc5ac3ee3c58/foto-1.jpg",
+   "confirmada_en": "2026-11-10T10:30:00-06:00",
+   "sustituida_en": null,
+   "confirmada_por": "cotejo.ficticio",
+   "nombre_archivo": "FOTOGRAFIA_TOMAS SUPUESTO VENCIDO.jpg",
+   "solicitante_id": "5a4f921f-48e9-46a3-a348-cc5ac3ee3c58"
+  },
+  {
    "id": "b9184752-c9ac-4020-a090-1e9e31345f53",
    "estado": "pendiente",
    "origen": "en_linea",
@@ -13766,6 +14724,23 @@
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_NESTOR MUESTRA FICTICIO.jpg",
    "solicitante_id": "67cf436a-a0ce-4d00-ae82-d0b40d575058"
+  },
+  {
+   "id": "dfcbf2d0-dd6c-4ec8-adfc-e3fdd5e17386",
+   "estado": "confirmada",
+   "origen": "en_linea",
+   "sha256": "e4ff287eeec02802963a109d40387f77c9beca9cd5b9703164fb6b13bf0adc34",
+   "vigente": true,
+   "tipo_mime": "image/jpeg",
+   "cargada_en": "2026-11-03T08:45:00-06:00",
+   "cargada_por": "persona101@ejemplo.local",
+   "tamano_bytes": 184320,
+   "archivo_clave": "ficticio/personas/6df98729-ecdf-4e00-a36e-f4495171f7d1/foto-1.jpg",
+   "confirmada_en": "2026-11-10T10:30:00-06:00",
+   "sustituida_en": null,
+   "confirmada_por": "cotejo.ficticio",
+   "nombre_archivo": "FOTOGRAFIA_VIRGILIO SUPUESTO RENUEVA.jpg",
+   "solicitante_id": "6df98729-ecdf-4e00-a36e-f4495171f7d1"
   },
   {
    "id": "6a3870ba-1065-4d22-aa71-47dbc29958bf",
@@ -14004,6 +14979,23 @@
    "confirmada_por": "cotejo.ficticio",
    "nombre_archivo": "FOTOGRAFIA_GLORIA MUESTRA FICTICIO.jpg",
    "solicitante_id": "8eae0ed1-fca7-4ed0-a315-d6361c87c422"
+  },
+  {
+   "id": "5580b242-4bcb-4d14-a5dc-7699d438d17d",
+   "estado": "confirmada",
+   "origen": "en_linea",
+   "sha256": "e7cceb6d06fe86137f1de99b03f34a194e95fc894bf52ac3aa97598c543f19cd",
+   "vigente": true,
+   "tipo_mime": "image/jpeg",
+   "cargada_en": "2026-11-03T08:45:00-06:00",
+   "cargada_por": "persona98@ejemplo.local",
+   "tamano_bytes": 184320,
+   "archivo_clave": "ficticio/personas/8f690621-6cf4-453a-ac48-123461970dbd/foto-1.jpg",
+   "confirmada_en": "2026-11-10T10:30:00-06:00",
+   "sustituida_en": null,
+   "confirmada_por": "cotejo.ficticio",
+   "nombre_archivo": "FOTOGRAFIA_SILVIA SUPUESTO RENUEVA.jpg",
+   "solicitante_id": "8f690621-6cf4-453a-ac48-123461970dbd"
   },
   {
    "id": "21117fc3-5e8c-4382-a92d-04e044038580",
@@ -14482,6 +15474,23 @@
    "solicitante_id": "cf10898b-3a83-4c8d-a77b-99a6b53e7c62"
   },
   {
+   "id": "03b3c194-1de8-4fb4-a507-7fe9b1a9ad93",
+   "estado": "confirmada",
+   "origen": "en_linea",
+   "sha256": "b9785184c92203434aa40c54b1966c072766159a70308e239ce8b129f677069b",
+   "vigente": true,
+   "tipo_mime": "image/jpeg",
+   "cargada_en": "2026-11-03T08:45:00-06:00",
+   "cargada_por": "persona97@ejemplo.local",
+   "tamano_bytes": 184320,
+   "archivo_clave": "ficticio/personas/cf1334e8-2362-47f4-ab69-61d41d4f82be/foto-1.jpg",
+   "confirmada_en": "2026-11-10T10:30:00-06:00",
+   "sustituida_en": null,
+   "confirmada_por": "cotejo.ficticio",
+   "nombre_archivo": "FOTOGRAFIA_ROGELIO SUPUESTO RENUEVA.jpg",
+   "solicitante_id": "cf1334e8-2362-47f4-ab69-61d41d4f82be"
+  },
+  {
    "id": "efc5048c-1c2f-4c6b-a7a8-a6d1b13b9a94",
    "estado": "pendiente",
    "origen": "en_linea",
@@ -14720,6 +15729,23 @@
    "solicitante_id": "f6e48496-1699-4b15-af4a-e4270249e05f"
   },
   {
+   "id": "a9a144fa-ce76-463d-ae82-cd74cabaa8d4",
+   "estado": "confirmada",
+   "origen": "en_linea",
+   "sha256": "2b792a298e280f4914daf11a305f0b27e0b121006612c735f18be9f69e139a8d",
+   "vigente": true,
+   "tipo_mime": "image/jpeg",
+   "cargada_en": "2026-11-03T08:45:00-06:00",
+   "cargada_por": "persona100@ejemplo.local",
+   "tamano_bytes": 184320,
+   "archivo_clave": "ficticio/personas/f9d75774-cd08-4579-af70-2e01df317f5c/foto-1.jpg",
+   "confirmada_en": "2026-11-10T10:30:00-06:00",
+   "sustituida_en": null,
+   "confirmada_por": "cotejo.ficticio",
+   "nombre_archivo": "FOTOGRAFIA_URSULA SUPUESTO RENUEVA.jpg",
+   "solicitante_id": "f9d75774-cd08-4579-af70-2e01df317f5c"
+  },
+  {
    "id": "a69e3931-430d-46cc-a5d5-c0eb5c535850",
    "estado": "confirmada",
    "origen": "en_linea",
@@ -14846,6 +15872,51 @@
  ],
  "dia_inhabil": [],
  "inscripcion": [
+  {
+   "id": "85e00d2a-f946-4e78-abf8-598f1a6d3a9c",
+   "activa": true,
+   "baja_en": null,
+   "grupo_id": "32bdc3c5-61bf-4f8e-a989-26a7db05676d",
+   "inscrita_en": "2026-11-11T09:00:00-06:00",
+   "motivo_baja": null,
+   "solicitud_id": "1759ede0-b552-483b-a06f-08000e4be66b"
+  },
+  {
+   "id": "4ed1544f-ea10-4da0-aac6-99c76079717b",
+   "activa": true,
+   "baja_en": null,
+   "grupo_id": "32bdc3c5-61bf-4f8e-a989-26a7db05676d",
+   "inscrita_en": "2026-11-11T09:00:00-06:00",
+   "motivo_baja": null,
+   "solicitud_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa"
+  },
+  {
+   "id": "03dcffc4-efe1-4eb0-a3e3-d9f308c5c4e0",
+   "activa": true,
+   "baja_en": null,
+   "grupo_id": "32bdc3c5-61bf-4f8e-a989-26a7db05676d",
+   "inscrita_en": "2026-11-11T09:00:00-06:00",
+   "motivo_baja": null,
+   "solicitud_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2"
+  },
+  {
+   "id": "8d1a61b3-ed0a-4223-a76c-f9f5c1f1d81d",
+   "activa": true,
+   "baja_en": null,
+   "grupo_id": "32bdc3c5-61bf-4f8e-a989-26a7db05676d",
+   "inscrita_en": "2026-11-11T09:00:00-06:00",
+   "motivo_baja": null,
+   "solicitud_id": "aef33c52-afd3-4c60-a500-0481d2cc192a"
+  },
+  {
+   "id": "12142bd8-2c01-4bdb-ac2e-5e10bee2e5bd",
+   "activa": true,
+   "baja_en": null,
+   "grupo_id": "32bdc3c5-61bf-4f8e-a989-26a7db05676d",
+   "inscrita_en": "2026-11-11T09:00:00-06:00",
+   "motivo_baja": null,
+   "solicitud_id": "eafcc783-19fb-4e42-aafa-fdc0f74beea4"
+  },
   {
    "id": "21d68ea6-4238-4749-a6bd-f7b272c48608",
    "activa": true,
@@ -16806,6 +17877,74 @@
    "debe_cambiar_contrasena": false
   },
   {
+   "id": "cf1334e8-2362-47f4-ab69-61d41d4f82be",
+   "curp": "SURR760116HNEPNG01",
+   "sexo": "H",
+   "correo": "persona97@ejemplo.local",
+   "estado": "activa",
+   "nombre": "ROGELIO",
+   "telefono": "0000000097",
+   "creada_en": "2026-08-26T06:30:00-06:00",
+   "bloqueo_motivo": null,
+   "bloqueada_hasta": null,
+   "primer_apellido": "SUPUESTO",
+   "segundo_apellido": "RENUEVA",
+   "intentos_fallidos": 0,
+   "numero_expediente": "EXP-2026-0054",
+   "debe_cambiar_contrasena": false
+  },
+  {
+   "id": "8f690621-6cf4-453a-ac48-123461970dbd",
+   "curp": "SURS770217MNEPNL08",
+   "sexo": "M",
+   "correo": "persona98@ejemplo.local",
+   "estado": "activa",
+   "nombre": "SILVIA",
+   "telefono": "0000000098",
+   "creada_en": "2026-08-26T06:30:00-06:00",
+   "bloqueo_motivo": null,
+   "bloqueada_hasta": null,
+   "primer_apellido": "SUPUESTO",
+   "segundo_apellido": "RENUEVA",
+   "intentos_fallidos": 0,
+   "numero_expediente": "EXP-2026-0055",
+   "debe_cambiar_contrasena": false
+  },
+  {
+   "id": "f9d75774-cd08-4579-af70-2e01df317f5c",
+   "curp": "SURU790419MNEPNR01",
+   "sexo": "M",
+   "correo": "persona100@ejemplo.local",
+   "estado": "activa",
+   "nombre": "ÚRSULA",
+   "telefono": "0000000100",
+   "creada_en": "2026-08-26T06:30:00-06:00",
+   "bloqueo_motivo": null,
+   "bloqueada_hasta": null,
+   "primer_apellido": "SUPUESTO",
+   "segundo_apellido": "RENUEVA",
+   "intentos_fallidos": 0,
+   "numero_expediente": "EXP-2026-0057",
+   "debe_cambiar_contrasena": false
+  },
+  {
+   "id": "6df98729-ecdf-4e00-a36e-f4495171f7d1",
+   "curp": "SURV800520HNEPNR09",
+   "sexo": "H",
+   "correo": "persona101@ejemplo.local",
+   "estado": "activa",
+   "nombre": "VIRGILIO",
+   "telefono": "0000000101",
+   "creada_en": "2026-08-26T06:30:00-06:00",
+   "bloqueo_motivo": null,
+   "bloqueada_hasta": null,
+   "primer_apellido": "SUPUESTO",
+   "segundo_apellido": "RENUEVA",
+   "intentos_fallidos": 0,
+   "numero_expediente": "EXP-2026-0058",
+   "debe_cambiar_contrasena": false
+  },
+  {
    "id": "178829d6-c88b-48dc-a9d3-584b1fe11457",
    "curp": "SUSD880725MNEPML02",
    "sexo": "M",
@@ -16821,6 +17960,23 @@
    "intentos_fallidos": 0,
    "numero_expediente": null,
    "debe_cambiar_contrasena": false
+  },
+  {
+   "id": "5a4f921f-48e9-46a3-a348-cc5ac3ee3c58",
+   "curp": "SUVT780318HNEPNM03",
+   "sexo": "H",
+   "correo": "persona99@ejemplo.local",
+   "estado": "activa",
+   "nombre": "TOMÁS",
+   "telefono": "0000000099",
+   "creada_en": "2026-08-26T06:30:00-06:00",
+   "bloqueo_motivo": null,
+   "bloqueada_hasta": null,
+   "primer_apellido": "SUPUESTO",
+   "segundo_apellido": "VENCIDO",
+   "intentos_fallidos": 0,
+   "numero_expediente": "EXP-2026-0056",
+   "debe_cambiar_contrasena": false
   }
  ],
  "acreditacion": [
@@ -16835,6 +17991,7 @@
    "folio_origen": "KOBO-109",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-12-25",
    "solicitante_id": "751cf4e1-256e-4484-a6e2-63d2235bb70b",
    "tipo_acreditacion": "dictaminador",
    "cancelacion_motivo": null,
@@ -16851,22 +18008,24 @@
    "folio_origen": "KOBO-133",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-12-23",
    "solicitante_id": "49bf7af8-a3c7-4375-a792-4a11fd78deec",
    "tipo_acreditacion": "dictaminador",
    "cancelacion_motivo": null,
    "cancelacion_fundamento": null
   },
   {
-   "id": "aefd9db6-9d48-4e1f-af90-679243353260",
+   "id": "b8b464e9-d721-488d-a94d-725d4c7b954e",
    "numero": "DT-2026-K107",
    "origen": "kobo",
-   "vence_en": "2027-03-06",
-   "emitida_en": "2026-03-07",
+   "vence_en": "2027-03-19",
+   "emitida_en": "2026-03-20",
    "cancelada_en": null,
    "entregada_en": null,
    "folio_origen": "KOBO-107",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-03-20",
    "solicitante_id": "184fea5a-b3c9-44f8-a76b-516117f3031c",
    "tipo_acreditacion": "dictaminador",
    "cancelacion_motivo": null,
@@ -16883,6 +18042,7 @@
    "folio_origen": "KOBO-142",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-05-18",
    "solicitante_id": "e9fb9452-a277-4bf3-a54b-e1eccc99b62c",
    "tipo_acreditacion": "dictaminador",
    "cancelacion_motivo": null,
@@ -16899,6 +18059,7 @@
    "folio_origen": "KOBO-144",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-06-22",
    "solicitante_id": "d370e20c-46a8-48f6-a509-44c7e8470971",
    "tipo_acreditacion": "dictaminador",
    "cancelacion_motivo": null,
@@ -16915,6 +18076,7 @@
    "folio_origen": "KOBO-146",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-07-20",
    "solicitante_id": "16152929-f298-4f02-a66c-ff0f6fb13ad0",
    "tipo_acreditacion": "dictaminador",
    "cancelacion_motivo": null,
@@ -16931,6 +18093,7 @@
    "folio_origen": "KOBO-148",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-08-17",
    "solicitante_id": "f6bca90a-f7db-4faa-ab2f-5105abb2d225",
    "tipo_acreditacion": "dictaminador",
    "cancelacion_motivo": null,
@@ -16947,6 +18110,7 @@
    "folio_origen": "KOBO-128",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2023-12-28",
    "solicitante_id": "253fd074-d2f6-4839-a31c-c71883650dd1",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -16963,6 +18127,7 @@
    "folio_origen": "KOBO-137",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2023-05-01",
    "solicitante_id": "aa0e7387-9367-4125-aa0a-2c4431ae6bd4",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -16979,6 +18144,7 @@
    "folio_origen": "KOBO-105",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-07-05",
    "solicitante_id": "a615e119-b885-4a9a-ae16-386dc9efaef8",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -16995,6 +18161,7 @@
    "folio_origen": "KOBO-110",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-04-27",
    "solicitante_id": "46125d2f-4c2b-4879-a2a9-92ff953a7a16",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17011,6 +18178,7 @@
    "folio_origen": "KOBO-113",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-06-15",
    "solicitante_id": "422dd046-f04f-4a15-a7c6-a0ae14fe22b8",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17027,6 +18195,7 @@
    "folio_origen": "KOBO-116",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-07-06",
    "solicitante_id": "84a21dbf-161e-4044-a213-f660eeb0b14c",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17043,6 +18212,7 @@
    "folio_origen": "KOBO-119",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-07-13",
    "solicitante_id": "7c503a42-cddf-414b-aaba-4095565ac5ab",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17059,6 +18229,7 @@
    "folio_origen": "KOBO-122",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-04-13",
    "solicitante_id": "7340edb3-e49f-41d4-a5b6-cd856a503431",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17075,6 +18246,7 @@
    "folio_origen": "KOBO-125",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-03-16",
    "solicitante_id": "5cf5570b-4856-44e0-a28f-a688405c3564",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17091,6 +18263,7 @@
    "folio_origen": "KOBO-129",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-12-28",
    "solicitante_id": "253fd074-d2f6-4839-a31c-c71883650dd1",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17107,6 +18280,7 @@
    "folio_origen": "KOBO-134",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-07-27",
    "solicitante_id": "db3421b1-a000-4740-a2ea-956d7af1aec8",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17123,6 +18297,7 @@
    "folio_origen": "KOBO-150",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-05-10",
    "solicitante_id": "a509346a-4401-47f8-ab96-7e40dfb4b983",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17139,6 +18314,7 @@
    "folio_origen": "KOBO-153",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-05-10",
    "solicitante_id": "ef1f562b-a7a1-4f5c-aa27-ce2d26458161",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17155,6 +18331,7 @@
    "folio_origen": "KOBO-156",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-05-10",
    "solicitante_id": "b8facab7-25c0-4371-ab9d-4948b1610adb",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17171,6 +18348,7 @@
    "folio_origen": "KOBO-159",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2024-05-10",
    "solicitante_id": "03573552-d9cc-4762-a55b-8dbe7516b407",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17187,6 +18365,7 @@
    "folio_origen": "KOBO-101",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-12-20",
    "solicitante_id": "f6e48496-1699-4b15-af4a-e4270249e05f",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17203,6 +18382,7 @@
    "folio_origen": "KOBO-102",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-09-26",
    "solicitante_id": "5ea01eb2-de13-462a-a4ca-4667ef0a8b3c",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17219,6 +18399,7 @@
    "folio_origen": "KOBO-103",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-12-26",
    "solicitante_id": "67cf436a-a0ce-4d00-ae82-d0b40d575058",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17235,6 +18416,7 @@
    "folio_origen": "KOBO-106",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-07-27",
    "solicitante_id": "184fea5a-b3c9-44f8-a76b-516117f3031c",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17251,6 +18433,7 @@
    "folio_origen": "KOBO-111",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-04-27",
    "solicitante_id": "46125d2f-4c2b-4879-a2a9-92ff953a7a16",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17267,6 +18450,7 @@
    "folio_origen": "KOBO-114",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-06-15",
    "solicitante_id": "422dd046-f04f-4a15-a7c6-a0ae14fe22b8",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17283,6 +18467,7 @@
    "folio_origen": "KOBO-117",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-07-06",
    "solicitante_id": "84a21dbf-161e-4044-a213-f660eeb0b14c",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17299,6 +18484,7 @@
    "folio_origen": "KOBO-120",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-07-13",
    "solicitante_id": "7c503a42-cddf-414b-aaba-4095565ac5ab",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17315,6 +18501,7 @@
    "folio_origen": "KOBO-123",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-04-13",
    "solicitante_id": "7340edb3-e49f-41d4-a5b6-cd856a503431",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17331,6 +18518,7 @@
    "folio_origen": "KOBO-126",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-03-16",
    "solicitante_id": "5cf5570b-4856-44e0-a28f-a688405c3564",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17347,6 +18535,7 @@
    "folio_origen": "KOBO-130",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-12-28",
    "solicitante_id": "253fd074-d2f6-4839-a31c-c71883650dd1",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17363,6 +18552,7 @@
    "folio_origen": "KOBO-131",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-12-15",
    "solicitante_id": "c24ef01c-4a68-45ae-abb3-afae6cfad886",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17379,6 +18569,7 @@
    "folio_origen": "KOBO-132",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-10-27",
    "solicitante_id": "49bf7af8-a3c7-4375-a792-4a11fd78deec",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17395,6 +18586,7 @@
    "folio_origen": "KOBO-135",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-07-27",
    "solicitante_id": "db3421b1-a000-4740-a2ea-956d7af1aec8",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17411,6 +18603,7 @@
    "folio_origen": "KOBO-138",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-06-30",
    "solicitante_id": "aa0e7387-9367-4125-aa0a-2c4431ae6bd4",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17427,6 +18620,7 @@
    "folio_origen": "KOBO-140",
    "solicitud_id": null,
    "cancelada_por": "directivo.ficticio",
+   "vigente_desde": "2025-12-31",
    "solicitante_id": "5b0c933d-a037-4ac1-a7c4-3809d1e1350a",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": "Se documentó un derribo sin la autorización de la Secretaría en la visita de inspección del 01/12/2026.",
@@ -17443,6 +18637,7 @@
    "folio_origen": "KOBO-151",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-05-10",
    "solicitante_id": "a509346a-4401-47f8-ab96-7e40dfb4b983",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17459,6 +18654,7 @@
    "folio_origen": "KOBO-154",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-05-10",
    "solicitante_id": "ef1f562b-a7a1-4f5c-aa27-ce2d26458161",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17475,6 +18671,7 @@
    "folio_origen": "KOBO-157",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-05-10",
    "solicitante_id": "b8facab7-25c0-4371-ab9d-4948b1610adb",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17491,7 +18688,25 @@
    "folio_origen": "KOBO-160",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2025-05-10",
    "solicitante_id": "03573552-d9cc-4762-a55b-8dbe7516b407",
+   "tipo_acreditacion": "poda",
+   "cancelacion_motivo": null,
+   "cancelacion_fundamento": null
+  },
+  {
+   "id": "a7a43f39-d64e-42d8-a3fe-b08a40e8a63a",
+   "numero": "PD-2025-K164",
+   "origen": "kobo",
+   "vence_en": "2026-11-15",
+   "emitida_en": "2025-11-16",
+   "cancelada_en": null,
+   "entregada_en": null,
+   "folio_origen": "KOBO-164",
+   "solicitud_id": null,
+   "cancelada_por": null,
+   "vigente_desde": "2025-11-16",
+   "solicitante_id": "5a4f921f-48e9-46a3-a348-cc5ac3ee3c58",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
    "cancelacion_fundamento": null
@@ -17507,6 +18722,7 @@
    "folio_origen": null,
    "solicitud_id": "8c6f2e74-cdb4-4211-a15d-725ae6118989",
    "cancelada_por": null,
+   "vigente_desde": "2026-11-10",
    "solicitante_id": "75ba2751-9798-44db-ac72-842d5c1b0c3f",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17523,6 +18739,7 @@
    "folio_origen": null,
    "solicitud_id": "94f1487a-3e47-4361-a972-7555eba72d13",
    "cancelada_por": null,
+   "vigente_desde": "2026-11-10",
    "solicitante_id": "c37c7829-b41c-4d37-a7d0-44d2628cb21e",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17539,6 +18756,7 @@
    "folio_origen": null,
    "solicitud_id": "7b7f0039-8490-4d6a-a1d6-7d410e52356a",
    "cancelada_por": null,
+   "vigente_desde": "2026-11-10",
    "solicitante_id": "af0df2ec-006a-4fc4-a275-2f711aed3532",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17555,6 +18773,7 @@
    "folio_origen": null,
    "solicitud_id": "2cf233d2-9822-4810-a51a-92a7db05352d",
    "cancelada_por": null,
+   "vigente_desde": "2026-11-10",
    "solicitante_id": "75329da4-21e1-4f10-a07d-213a7ffda09a",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17571,6 +18790,7 @@
    "folio_origen": null,
    "solicitud_id": "5687c62e-b19c-4470-a017-98e1749fa2a6",
    "cancelada_por": null,
+   "vigente_desde": "2026-11-10",
    "solicitante_id": "90c0ea92-100b-499c-aea9-ec9f2cbbc0f5",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17587,6 +18807,7 @@
    "folio_origen": null,
    "solicitud_id": "ed83f05d-3263-4d18-a45a-334339907b5b",
    "cancelada_por": null,
+   "vigente_desde": "2026-11-10",
    "solicitante_id": "7cfb2a2d-d797-42d4-a53c-94758ea964a9",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17603,6 +18824,7 @@
    "folio_origen": null,
    "solicitud_id": "40667225-9eca-40ea-af57-1873c1fbb62f",
    "cancelada_por": null,
+   "vigente_desde": "2026-11-10",
    "solicitante_id": "e3ab3c6d-4b36-48eb-adbd-b0d002923d93",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17619,22 +18841,109 @@
    "folio_origen": null,
    "solicitud_id": "4f024511-6131-4de3-adc7-53295f3154bc",
    "cancelada_por": null,
+   "vigente_desde": "2026-11-10",
    "solicitante_id": "c16b4c47-728c-4910-a5b9-efe26efe0d46",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
    "cancelacion_fundamento": null
   },
   {
-   "id": "2359145e-f7bf-426f-a718-c360f1374c67",
+   "id": "f056615a-64a7-4a68-aba5-fe42b867fe2f",
+   "numero": "PD-2026-0009",
+   "origen": "sistema",
+   "vence_en": "2028-01-19",
+   "emitida_en": "2026-11-24",
+   "cancelada_en": null,
+   "entregada_en": "2026-12-01",
+   "folio_origen": null,
+   "solicitud_id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
+   "cancelada_por": null,
+   "vigente_desde": "2027-01-20",
+   "solicitante_id": "cf1334e8-2362-47f4-ab69-61d41d4f82be",
+   "tipo_acreditacion": "poda",
+   "cancelacion_motivo": null,
+   "cancelacion_fundamento": null
+  },
+  {
+   "id": "f3a81668-0420-4b8e-ac52-1d67d4613bc7",
+   "numero": "PD-2026-0010",
+   "origen": "sistema",
+   "vence_en": "2028-01-30",
+   "emitida_en": "2026-11-24",
+   "cancelada_en": null,
+   "entregada_en": null,
+   "folio_origen": null,
+   "solicitud_id": "1759ede0-b552-483b-a06f-08000e4be66b",
+   "cancelada_por": null,
+   "vigente_desde": "2027-01-31",
+   "solicitante_id": "8f690621-6cf4-453a-ac48-123461970dbd",
+   "tipo_acreditacion": "poda",
+   "cancelacion_motivo": null,
+   "cancelacion_fundamento": null
+  },
+  {
+   "id": "911aca4d-a3c2-4566-abea-175ea0c6d208",
+   "numero": "PD-2026-0011",
+   "origen": "sistema",
+   "vence_en": "2027-11-23",
+   "emitida_en": "2026-11-24",
+   "cancelada_en": null,
+   "entregada_en": "2026-12-01",
+   "folio_origen": null,
+   "solicitud_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
+   "cancelada_por": null,
+   "vigente_desde": "2026-11-24",
+   "solicitante_id": "5a4f921f-48e9-46a3-a348-cc5ac3ee3c58",
+   "tipo_acreditacion": "poda",
+   "cancelacion_motivo": null,
+   "cancelacion_fundamento": null
+  },
+  {
+   "id": "55062992-9d15-4a45-a236-a561b97de037",
+   "numero": "PD-2026-0012",
+   "origen": "sistema",
+   "vence_en": "2028-01-09",
+   "emitida_en": "2026-11-24",
+   "cancelada_en": null,
+   "entregada_en": "2026-12-01",
+   "folio_origen": null,
+   "solicitud_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
+   "cancelada_por": null,
+   "vigente_desde": "2027-01-10",
+   "solicitante_id": "f9d75774-cd08-4579-af70-2e01df317f5c",
+   "tipo_acreditacion": "poda",
+   "cancelacion_motivo": null,
+   "cancelacion_fundamento": null
+  },
+  {
+   "id": "77489565-3b07-4fa6-a510-dd2c72138809",
+   "numero": "PD-2026-0013",
+   "origen": "sistema",
+   "vence_en": "2028-01-11",
+   "emitida_en": "2026-11-24",
+   "cancelada_en": null,
+   "entregada_en": "2026-12-01",
+   "folio_origen": null,
+   "solicitud_id": "eafcc783-19fb-4e42-aafa-fdc0f74beea4",
+   "cancelada_por": null,
+   "vigente_desde": "2027-01-12",
+   "solicitante_id": "6df98729-ecdf-4e00-a36e-f4495171f7d1",
+   "tipo_acreditacion": "poda",
+   "cancelacion_motivo": null,
+   "cancelacion_fundamento": null
+  },
+  {
+   "id": "44e06643-450f-4d66-a565-c586fbf75c54",
    "numero": "PD-2026-K100",
    "origen": "kobo",
-   "vence_en": "2027-01-14",
-   "emitida_en": "2026-01-15",
+   "vence_en": "2027-04-14",
+   "emitida_en": "2026-04-15",
    "cancelada_en": null,
    "entregada_en": null,
    "folio_origen": "KOBO-100",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-04-15",
    "solicitante_id": "5079c00e-94c9-4b9c-a63d-63f110394d7d",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17651,6 +18960,7 @@
    "folio_origen": "KOBO-104",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-01-01",
    "solicitante_id": "a5f29365-181a-4c92-a268-4a4029c2c9f5",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17667,6 +18977,7 @@
    "folio_origen": "KOBO-108",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-04-12",
    "solicitante_id": "751cf4e1-256e-4484-a6e2-63d2235bb70b",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17683,6 +18994,7 @@
    "folio_origen": "KOBO-112",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-04-27",
    "solicitante_id": "46125d2f-4c2b-4879-a2a9-92ff953a7a16",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17699,6 +19011,7 @@
    "folio_origen": "KOBO-115",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-06-15",
    "solicitante_id": "422dd046-f04f-4a15-a7c6-a0ae14fe22b8",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17715,6 +19028,7 @@
    "folio_origen": "KOBO-118",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-07-06",
    "solicitante_id": "84a21dbf-161e-4044-a213-f660eeb0b14c",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17731,6 +19045,7 @@
    "folio_origen": "KOBO-121",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-07-13",
    "solicitante_id": "7c503a42-cddf-414b-aaba-4095565ac5ab",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17747,6 +19062,7 @@
    "folio_origen": "KOBO-124",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-04-13",
    "solicitante_id": "7340edb3-e49f-41d4-a5b6-cd856a503431",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17763,6 +19079,7 @@
    "folio_origen": "KOBO-127",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-03-16",
    "solicitante_id": "5cf5570b-4856-44e0-a28f-a688405c3564",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17779,6 +19096,7 @@
    "folio_origen": "KOBO-136",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-07-27",
    "solicitante_id": "db3421b1-a000-4740-a2ea-956d7af1aec8",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17795,6 +19113,7 @@
    "folio_origen": "KOBO-139",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-06-29",
    "solicitante_id": "aa0e7387-9367-4125-aa0a-2c4431ae6bd4",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17811,6 +19130,7 @@
    "folio_origen": "KOBO-141",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-05-04",
    "solicitante_id": "e9fb9452-a277-4bf3-a54b-e1eccc99b62c",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17827,6 +19147,7 @@
    "folio_origen": "KOBO-143",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-06-08",
    "solicitante_id": "d370e20c-46a8-48f6-a509-44c7e8470971",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17843,6 +19164,7 @@
    "folio_origen": "KOBO-145",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-07-06",
    "solicitante_id": "16152929-f298-4f02-a66c-ff0f6fb13ad0",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17859,6 +19181,7 @@
    "folio_origen": "KOBO-147",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-08-03",
    "solicitante_id": "f6bca90a-f7db-4faa-ab2f-5105abb2d225",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17875,6 +19198,7 @@
    "folio_origen": "KOBO-149",
    "solicitud_id": null,
    "cancelada_por": "directivo.ficticio",
+   "vigente_desde": "2026-04-27",
    "solicitante_id": "3cee8603-2983-41a4-a777-605016632fa5",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": "Se comprobó que prestó su credencial a otra persona para trabajar en el arbolado.",
@@ -17891,6 +19215,7 @@
    "folio_origen": "KOBO-152",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-05-10",
    "solicitante_id": "a509346a-4401-47f8-ab96-7e40dfb4b983",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17907,6 +19232,7 @@
    "folio_origen": "KOBO-155",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-05-10",
    "solicitante_id": "ef1f562b-a7a1-4f5c-aa27-ce2d26458161",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17923,6 +19249,7 @@
    "folio_origen": "KOBO-158",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-05-10",
    "solicitante_id": "b8facab7-25c0-4371-ab9d-4948b1610adb",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
@@ -17939,7 +19266,76 @@
    "folio_origen": "KOBO-161",
    "solicitud_id": null,
    "cancelada_por": null,
+   "vigente_desde": "2026-05-10",
    "solicitante_id": "03573552-d9cc-4762-a55b-8dbe7516b407",
+   "tipo_acreditacion": "poda",
+   "cancelacion_motivo": null,
+   "cancelacion_fundamento": null
+  },
+  {
+   "id": "55c82895-6897-47a3-a7c7-d49f746ffd61",
+   "numero": "PD-2026-K162",
+   "origen": "kobo",
+   "vence_en": "2027-01-19",
+   "emitida_en": "2026-01-20",
+   "cancelada_en": null,
+   "entregada_en": null,
+   "folio_origen": "KOBO-162",
+   "solicitud_id": null,
+   "cancelada_por": null,
+   "vigente_desde": "2026-01-20",
+   "solicitante_id": "cf1334e8-2362-47f4-ab69-61d41d4f82be",
+   "tipo_acreditacion": "poda",
+   "cancelacion_motivo": null,
+   "cancelacion_fundamento": null
+  },
+  {
+   "id": "40b3d59c-3099-4599-adb3-85dd2b89009a",
+   "numero": "PD-2026-K163",
+   "origen": "kobo",
+   "vence_en": "2027-01-30",
+   "emitida_en": "2026-01-31",
+   "cancelada_en": null,
+   "entregada_en": null,
+   "folio_origen": "KOBO-163",
+   "solicitud_id": null,
+   "cancelada_por": null,
+   "vigente_desde": "2026-01-31",
+   "solicitante_id": "8f690621-6cf4-453a-ac48-123461970dbd",
+   "tipo_acreditacion": "poda",
+   "cancelacion_motivo": null,
+   "cancelacion_fundamento": null
+  },
+  {
+   "id": "6ff63fe7-d918-4b86-a6b5-a521df11cd0a",
+   "numero": "PD-2026-K165",
+   "origen": "kobo",
+   "vence_en": "2027-01-09",
+   "emitida_en": "2026-01-10",
+   "cancelada_en": null,
+   "entregada_en": null,
+   "folio_origen": "KOBO-165",
+   "solicitud_id": null,
+   "cancelada_por": null,
+   "vigente_desde": "2026-01-10",
+   "solicitante_id": "f9d75774-cd08-4579-af70-2e01df317f5c",
+   "tipo_acreditacion": "poda",
+   "cancelacion_motivo": null,
+   "cancelacion_fundamento": null
+  },
+  {
+   "id": "8d689382-6bad-402c-a532-006a7af14cef",
+   "numero": "PD-2026-K166",
+   "origen": "kobo",
+   "vence_en": "2027-01-11",
+   "emitida_en": "2026-01-12",
+   "cancelada_en": null,
+   "entregada_en": null,
+   "folio_origen": "KOBO-166",
+   "solicitud_id": null,
+   "cancelada_por": null,
+   "vigente_desde": "2026-01-12",
+   "solicitante_id": "6df98729-ecdf-4e00-a36e-f4495171f7d1",
    "tipo_acreditacion": "poda",
    "cancelacion_motivo": null,
    "cancelacion_fundamento": null
@@ -19081,6 +20477,7 @@
   "PD-2025-K154": "vencida_renovable",
   "PD-2025-K157": "vencida_renovable",
   "PD-2025-K160": "vencida_renovable",
+  "PD-2025-K164": "vencida_renovable",
   "PD-2026-0001": "vigente",
   "PD-2026-0002": "vigente",
   "PD-2026-0003": "vigente",
@@ -19089,6 +20486,11 @@
   "PD-2026-0006": "vigente",
   "PD-2026-0007": "vigente",
   "PD-2026-0008": "vigente",
+  "PD-2026-0009": "por_iniciar",
+  "PD-2026-0010": "por_iniciar",
+  "PD-2026-0011": "vigente",
+  "PD-2026-0012": "por_iniciar",
+  "PD-2026-0013": "por_iniciar",
   "PD-2026-K100": "vigente",
   "PD-2026-K104": "por_vencer",
   "PD-2026-K108": "vigente",
@@ -19108,7 +20510,11 @@
   "PD-2026-K152": "vigente",
   "PD-2026-K155": "vigente",
   "PD-2026-K158": "vigente",
-  "PD-2026-K161": "vigente"
+  "PD-2026-K161": "vigente",
+  "PD-2026-K162": "por_vencer",
+  "PD-2026-K163": "por_vencer",
+  "PD-2026-K165": "por_vencer",
+  "PD-2026-K166": "por_vencer"
  },
  "verificacion_publica": [
   {
@@ -19118,7 +20524,8 @@
    "vence_en": "2026-12-24",
    "situacion": "Vigente",
    "emitida_en": "2025-12-25",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-12-25"
   },
   {
    "tipo": "Dictaminador técnico",
@@ -19127,16 +20534,18 @@
    "vence_en": "2026-12-22",
    "situacion": "Vigente",
    "emitida_en": "2025-12-23",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-12-23"
   },
   {
    "tipo": "Dictaminador técnico",
    "nombre": "ROSA MODELO EJEMPLO",
    "numero": "DT-2026-K107",
-   "vence_en": "2027-03-06",
+   "vence_en": "2027-03-19",
    "situacion": "Vigente",
-   "emitida_en": "2026-03-07",
-   "cancelada_el": null
+   "emitida_en": "2026-03-20",
+   "cancelada_el": null,
+   "vigente_desde": "2026-03-20"
   },
   {
    "tipo": "Dictaminador técnico",
@@ -19145,7 +20554,8 @@
    "vence_en": "2027-05-17",
    "situacion": "Vigente",
    "emitida_en": "2026-05-18",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-05-18"
   },
   {
    "tipo": "Dictaminador técnico",
@@ -19154,7 +20564,8 @@
    "vence_en": "2027-06-21",
    "situacion": "Vigente",
    "emitida_en": "2026-06-22",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-06-22"
   },
   {
    "tipo": "Dictaminador técnico",
@@ -19163,7 +20574,8 @@
    "vence_en": "2027-07-19",
    "situacion": "Vigente",
    "emitida_en": "2026-07-20",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-07-20"
   },
   {
    "tipo": "Dictaminador técnico",
@@ -19172,7 +20584,8 @@
    "vence_en": "2027-08-16",
    "situacion": "Vigente",
    "emitida_en": "2026-08-17",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-08-17"
   },
   {
    "tipo": "Poda y derribo",
@@ -19181,7 +20594,8 @@
    "vence_en": "2024-12-27",
    "situacion": "No vigente",
    "emitida_en": "2023-12-28",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2023-12-28"
   },
   {
    "tipo": "Poda y derribo",
@@ -19190,7 +20604,8 @@
    "vence_en": "2024-04-30",
    "situacion": "No vigente",
    "emitida_en": "2023-05-01",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2023-05-01"
   },
   {
    "tipo": "Poda y derribo",
@@ -19199,7 +20614,8 @@
    "vence_en": "2025-07-04",
    "situacion": "No vigente",
    "emitida_en": "2024-07-05",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-07-05"
   },
   {
    "tipo": "Poda y derribo",
@@ -19208,7 +20624,8 @@
    "vence_en": "2025-04-26",
    "situacion": "No vigente",
    "emitida_en": "2024-04-27",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-04-27"
   },
   {
    "tipo": "Poda y derribo",
@@ -19217,7 +20634,8 @@
    "vence_en": "2025-06-14",
    "situacion": "No vigente",
    "emitida_en": "2024-06-15",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-06-15"
   },
   {
    "tipo": "Poda y derribo",
@@ -19226,7 +20644,8 @@
    "vence_en": "2025-07-05",
    "situacion": "No vigente",
    "emitida_en": "2024-07-06",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-07-06"
   },
   {
    "tipo": "Poda y derribo",
@@ -19235,7 +20654,8 @@
    "vence_en": "2025-07-12",
    "situacion": "No vigente",
    "emitida_en": "2024-07-13",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-07-13"
   },
   {
    "tipo": "Poda y derribo",
@@ -19244,7 +20664,8 @@
    "vence_en": "2025-04-12",
    "situacion": "No vigente",
    "emitida_en": "2024-04-13",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-04-13"
   },
   {
    "tipo": "Poda y derribo",
@@ -19253,7 +20674,8 @@
    "vence_en": "2025-03-15",
    "situacion": "No vigente",
    "emitida_en": "2024-03-16",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-03-16"
   },
   {
    "tipo": "Poda y derribo",
@@ -19262,7 +20684,8 @@
    "vence_en": "2025-12-27",
    "situacion": "No vigente",
    "emitida_en": "2024-12-28",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-12-28"
   },
   {
    "tipo": "Poda y derribo",
@@ -19271,7 +20694,8 @@
    "vence_en": "2025-07-26",
    "situacion": "No vigente",
    "emitida_en": "2024-07-27",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-07-27"
   },
   {
    "tipo": "Poda y derribo",
@@ -19280,7 +20704,8 @@
    "vence_en": "2025-05-09",
    "situacion": "No vigente",
    "emitida_en": "2024-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-05-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19289,7 +20714,8 @@
    "vence_en": "2025-05-09",
    "situacion": "No vigente",
    "emitida_en": "2024-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-05-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19298,7 +20724,8 @@
    "vence_en": "2025-05-09",
    "situacion": "No vigente",
    "emitida_en": "2024-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-05-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19307,7 +20734,8 @@
    "vence_en": "2025-05-09",
    "situacion": "No vigente",
    "emitida_en": "2024-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2024-05-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19316,7 +20744,8 @@
    "vence_en": "2026-12-19",
    "situacion": "Vigente",
    "emitida_en": "2025-12-20",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-12-20"
   },
   {
    "tipo": "Poda y derribo",
@@ -19325,7 +20754,8 @@
    "vence_en": "2026-09-25",
    "situacion": "No vigente",
    "emitida_en": "2025-09-26",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-09-26"
   },
   {
    "tipo": "Poda y derribo",
@@ -19334,7 +20764,8 @@
    "vence_en": "2026-12-25",
    "situacion": "Vigente",
    "emitida_en": "2025-12-26",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-12-26"
   },
   {
    "tipo": "Poda y derribo",
@@ -19343,7 +20774,8 @@
    "vence_en": "2026-07-26",
    "situacion": "No vigente",
    "emitida_en": "2025-07-27",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-07-27"
   },
   {
    "tipo": "Poda y derribo",
@@ -19352,7 +20784,8 @@
    "vence_en": "2026-04-26",
    "situacion": "No vigente",
    "emitida_en": "2025-04-27",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-04-27"
   },
   {
    "tipo": "Poda y derribo",
@@ -19361,7 +20794,8 @@
    "vence_en": "2026-06-14",
    "situacion": "No vigente",
    "emitida_en": "2025-06-15",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-06-15"
   },
   {
    "tipo": "Poda y derribo",
@@ -19370,7 +20804,8 @@
    "vence_en": "2026-07-05",
    "situacion": "No vigente",
    "emitida_en": "2025-07-06",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-07-06"
   },
   {
    "tipo": "Poda y derribo",
@@ -19379,7 +20814,8 @@
    "vence_en": "2026-07-12",
    "situacion": "No vigente",
    "emitida_en": "2025-07-13",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-07-13"
   },
   {
    "tipo": "Poda y derribo",
@@ -19388,7 +20824,8 @@
    "vence_en": "2026-04-12",
    "situacion": "No vigente",
    "emitida_en": "2025-04-13",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-04-13"
   },
   {
    "tipo": "Poda y derribo",
@@ -19397,7 +20834,8 @@
    "vence_en": "2026-03-15",
    "situacion": "No vigente",
    "emitida_en": "2025-03-16",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-03-16"
   },
   {
    "tipo": "Poda y derribo",
@@ -19406,7 +20844,8 @@
    "vence_en": "2026-12-27",
    "situacion": "Vigente",
    "emitida_en": "2025-12-28",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-12-28"
   },
   {
    "tipo": "Poda y derribo",
@@ -19415,7 +20854,8 @@
    "vence_en": "2026-12-14",
    "situacion": "Vigente",
    "emitida_en": "2025-12-15",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-12-15"
   },
   {
    "tipo": "Poda y derribo",
@@ -19424,7 +20864,8 @@
    "vence_en": "2026-10-26",
    "situacion": "No vigente",
    "emitida_en": "2025-10-27",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-10-27"
   },
   {
    "tipo": "Poda y derribo",
@@ -19433,7 +20874,8 @@
    "vence_en": "2026-07-26",
    "situacion": "No vigente",
    "emitida_en": "2025-07-27",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-07-27"
   },
   {
    "tipo": "Poda y derribo",
@@ -19442,7 +20884,8 @@
    "vence_en": "2026-06-29",
    "situacion": "No vigente",
    "emitida_en": "2025-06-30",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-06-30"
   },
   {
    "tipo": "Poda y derribo",
@@ -19451,7 +20894,8 @@
    "vence_en": "2026-12-30",
    "situacion": "Cancelada",
    "emitida_en": "2025-12-31",
-   "cancelada_el": "2026-12-03"
+   "cancelada_el": "2026-12-03",
+   "vigente_desde": "2025-12-31"
   },
   {
    "tipo": "Poda y derribo",
@@ -19460,7 +20904,8 @@
    "vence_en": "2026-05-09",
    "situacion": "No vigente",
    "emitida_en": "2025-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-05-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19469,7 +20914,8 @@
    "vence_en": "2026-05-09",
    "situacion": "No vigente",
    "emitida_en": "2025-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-05-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19478,7 +20924,8 @@
    "vence_en": "2026-05-09",
    "situacion": "No vigente",
    "emitida_en": "2025-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-05-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19487,7 +20934,18 @@
    "vence_en": "2026-05-09",
    "situacion": "No vigente",
    "emitida_en": "2025-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2025-05-10"
+  },
+  {
+   "tipo": "Poda y derribo",
+   "nombre": "TOMÁS SUPUESTO VENCIDO",
+   "numero": "PD-2025-K164",
+   "vence_en": "2026-11-15",
+   "situacion": "No vigente",
+   "emitida_en": "2025-11-16",
+   "cancelada_el": null,
+   "vigente_desde": "2025-11-16"
   },
   {
    "tipo": "Poda y derribo",
@@ -19496,7 +20954,8 @@
    "vence_en": "2027-11-09",
    "situacion": "Vigente",
    "emitida_en": "2026-11-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-11-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19505,7 +20964,8 @@
    "vence_en": "2027-11-09",
    "situacion": "Vigente",
    "emitida_en": "2026-11-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-11-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19514,7 +20974,8 @@
    "vence_en": "2027-11-09",
    "situacion": "Vigente",
    "emitida_en": "2026-11-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-11-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19523,7 +20984,8 @@
    "vence_en": "2027-11-09",
    "situacion": "Vigente",
    "emitida_en": "2026-11-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-11-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19532,7 +20994,8 @@
    "vence_en": "2027-11-09",
    "situacion": "Vigente",
    "emitida_en": "2026-11-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-11-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19541,7 +21004,8 @@
    "vence_en": "2027-11-09",
    "situacion": "Vigente",
    "emitida_en": "2026-11-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-11-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19550,7 +21014,8 @@
    "vence_en": "2027-11-09",
    "situacion": "Vigente",
    "emitida_en": "2026-11-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-11-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19559,16 +21024,68 @@
    "vence_en": "2027-11-09",
    "situacion": "Vigente",
    "emitida_en": "2026-11-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-11-10"
+  },
+  {
+   "tipo": "Poda y derribo",
+   "nombre": "ROGELIO SUPUESTO RENUEVA",
+   "numero": "PD-2026-0009",
+   "vence_en": "2028-01-19",
+   "situacion": "Por iniciar",
+   "emitida_en": "2026-11-24",
+   "cancelada_el": null,
+   "vigente_desde": "2027-01-20"
+  },
+  {
+   "tipo": "Poda y derribo",
+   "nombre": "SILVIA SUPUESTO RENUEVA",
+   "numero": "PD-2026-0010",
+   "vence_en": "2028-01-30",
+   "situacion": "Por iniciar",
+   "emitida_en": "2026-11-24",
+   "cancelada_el": null,
+   "vigente_desde": "2027-01-31"
+  },
+  {
+   "tipo": "Poda y derribo",
+   "nombre": "TOMÁS SUPUESTO VENCIDO",
+   "numero": "PD-2026-0011",
+   "vence_en": "2027-11-23",
+   "situacion": "Vigente",
+   "emitida_en": "2026-11-24",
+   "cancelada_el": null,
+   "vigente_desde": "2026-11-24"
+  },
+  {
+   "tipo": "Poda y derribo",
+   "nombre": "ÚRSULA SUPUESTO RENUEVA",
+   "numero": "PD-2026-0012",
+   "vence_en": "2028-01-09",
+   "situacion": "Por iniciar",
+   "emitida_en": "2026-11-24",
+   "cancelada_el": null,
+   "vigente_desde": "2027-01-10"
+  },
+  {
+   "tipo": "Poda y derribo",
+   "nombre": "VIRGILIO SUPUESTO RENUEVA",
+   "numero": "PD-2026-0013",
+   "vence_en": "2028-01-11",
+   "situacion": "Por iniciar",
+   "emitida_en": "2026-11-24",
+   "cancelada_el": null,
+   "vigente_desde": "2027-01-12"
   },
   {
    "tipo": "Poda y derribo",
    "nombre": "KARLA MODELO EJEMPLO",
    "numero": "PD-2026-K100",
-   "vence_en": "2027-01-14",
+   "vence_en": "2027-04-14",
    "situacion": "Vigente",
-   "emitida_en": "2026-01-15",
-   "cancelada_el": null
+   "emitida_en": "2026-04-15",
+   "cancelada_el": null,
+   "vigente_desde": "2026-04-15"
   },
   {
    "tipo": "Poda y derribo",
@@ -19577,7 +21094,8 @@
    "vence_en": "2026-12-31",
    "situacion": "Vigente",
    "emitida_en": "2026-01-01",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-01-01"
   },
   {
    "tipo": "Poda y derribo",
@@ -19586,7 +21104,8 @@
    "vence_en": "2027-04-11",
    "situacion": "Vigente",
    "emitida_en": "2026-04-12",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-04-12"
   },
   {
    "tipo": "Poda y derribo",
@@ -19595,7 +21114,8 @@
    "vence_en": "2027-04-26",
    "situacion": "Vigente",
    "emitida_en": "2026-04-27",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-04-27"
   },
   {
    "tipo": "Poda y derribo",
@@ -19604,7 +21124,8 @@
    "vence_en": "2027-06-14",
    "situacion": "Vigente",
    "emitida_en": "2026-06-15",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-06-15"
   },
   {
    "tipo": "Poda y derribo",
@@ -19613,7 +21134,8 @@
    "vence_en": "2027-07-05",
    "situacion": "Vigente",
    "emitida_en": "2026-07-06",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-07-06"
   },
   {
    "tipo": "Poda y derribo",
@@ -19622,7 +21144,8 @@
    "vence_en": "2027-07-12",
    "situacion": "Vigente",
    "emitida_en": "2026-07-13",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-07-13"
   },
   {
    "tipo": "Poda y derribo",
@@ -19631,7 +21154,8 @@
    "vence_en": "2027-04-12",
    "situacion": "Vigente",
    "emitida_en": "2026-04-13",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-04-13"
   },
   {
    "tipo": "Poda y derribo",
@@ -19640,7 +21164,8 @@
    "vence_en": "2027-03-15",
    "situacion": "Vigente",
    "emitida_en": "2026-03-16",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-03-16"
   },
   {
    "tipo": "Poda y derribo",
@@ -19649,7 +21174,8 @@
    "vence_en": "2027-07-26",
    "situacion": "Vigente",
    "emitida_en": "2026-07-27",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-07-27"
   },
   {
    "tipo": "Poda y derribo",
@@ -19658,7 +21184,8 @@
    "vence_en": "2027-06-28",
    "situacion": "Vigente",
    "emitida_en": "2026-06-29",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-06-29"
   },
   {
    "tipo": "Poda y derribo",
@@ -19667,7 +21194,8 @@
    "vence_en": "2027-05-03",
    "situacion": "Vigente",
    "emitida_en": "2026-05-04",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-05-04"
   },
   {
    "tipo": "Poda y derribo",
@@ -19676,7 +21204,8 @@
    "vence_en": "2027-06-07",
    "situacion": "Vigente",
    "emitida_en": "2026-06-08",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-06-08"
   },
   {
    "tipo": "Poda y derribo",
@@ -19685,7 +21214,8 @@
    "vence_en": "2027-07-05",
    "situacion": "Vigente",
    "emitida_en": "2026-07-06",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-07-06"
   },
   {
    "tipo": "Poda y derribo",
@@ -19694,7 +21224,8 @@
    "vence_en": "2027-08-02",
    "situacion": "Vigente",
    "emitida_en": "2026-08-03",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-08-03"
   },
   {
    "tipo": "Poda y derribo",
@@ -19703,7 +21234,8 @@
    "vence_en": "2027-04-26",
    "situacion": "Cancelada",
    "emitida_en": "2026-04-27",
-   "cancelada_el": "2026-12-08"
+   "cancelada_el": "2026-12-08",
+   "vigente_desde": "2026-04-27"
   },
   {
    "tipo": "Poda y derribo",
@@ -19712,7 +21244,8 @@
    "vence_en": "2027-05-09",
    "situacion": "Vigente",
    "emitida_en": "2026-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-05-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19721,7 +21254,8 @@
    "vence_en": "2027-05-09",
    "situacion": "Vigente",
    "emitida_en": "2026-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-05-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19730,7 +21264,8 @@
    "vence_en": "2027-05-09",
    "situacion": "Vigente",
    "emitida_en": "2026-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-05-10"
   },
   {
    "tipo": "Poda y derribo",
@@ -19739,7 +21274,48 @@
    "vence_en": "2027-05-09",
    "situacion": "Vigente",
    "emitida_en": "2026-05-10",
-   "cancelada_el": null
+   "cancelada_el": null,
+   "vigente_desde": "2026-05-10"
+  },
+  {
+   "tipo": "Poda y derribo",
+   "nombre": "ROGELIO SUPUESTO RENUEVA",
+   "numero": "PD-2026-K162",
+   "vence_en": "2027-01-19",
+   "situacion": "Vigente",
+   "emitida_en": "2026-01-20",
+   "cancelada_el": null,
+   "vigente_desde": "2026-01-20"
+  },
+  {
+   "tipo": "Poda y derribo",
+   "nombre": "SILVIA SUPUESTO RENUEVA",
+   "numero": "PD-2026-K163",
+   "vence_en": "2027-01-30",
+   "situacion": "Vigente",
+   "emitida_en": "2026-01-31",
+   "cancelada_el": null,
+   "vigente_desde": "2026-01-31"
+  },
+  {
+   "tipo": "Poda y derribo",
+   "nombre": "ÚRSULA SUPUESTO RENUEVA",
+   "numero": "PD-2026-K165",
+   "vence_en": "2027-01-09",
+   "situacion": "Vigente",
+   "emitida_en": "2026-01-10",
+   "cancelada_el": null,
+   "vigente_desde": "2026-01-10"
+  },
+  {
+   "tipo": "Poda y derribo",
+   "nombre": "VIRGILIO SUPUESTO RENUEVA",
+   "numero": "PD-2026-K166",
+   "vence_en": "2027-01-11",
+   "situacion": "Vigente",
+   "emitida_en": "2026-01-12",
+   "cancelada_el": null,
+   "vigente_desde": "2026-01-12"
   }
  ]
 }

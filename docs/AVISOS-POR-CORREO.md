@@ -52,8 +52,8 @@ Prioridad:
 | # | Momento | Contenido | Prioridad |
 |---|---|---|---|
 | A1 | Acreditación entregada | Número, vigencia y enlace a la verificación pública | Recomendable |
-| A0 | Preaviso: 90 días antes del vencimiento | Que su acreditación vence el …; qué documentos preparar. Sin enlace para iniciar: la renovación abre 30 días antes (P121, por decidir) | Recomendable (propuesta) |
-| A2 | Por vencer: al abrir la renovación (30 días antes) | Que ya puede renovar y cómo, con el enlace para iniciar la renovación | Indispensable |
+| A0 | Se abre la renovación: 90 días antes del vencimiento | Que ya puede renovar, con el enlace para iniciar; que la nueva empieza cuando termina la actual y no pierde días (P121, decisión del 26/12/2026) | Indispensable |
+| A2 | 30 días antes del vencimiento, si no ha iniciado su renovación | Recordatorio, con el enlace para iniciar la renovación | Indispensable |
 | A3 | Por vencer: una semana antes | Recordatorio | Recomendable |
 | A3 bis | El día que vence | Que desde hoy no puede ejercerla y que puede renovar hasta un año después, con el enlace para iniciar la renovación (P121) | Recomendable (propuesta) |
 | A4 | Vencida, todavía renovable | Que puede renovar hasta un año después del vencimiento | Recomendable |

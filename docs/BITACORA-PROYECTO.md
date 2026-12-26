@@ -3983,3 +3983,18 @@ Los 42 correos se revisaron contra las reglas del SIA del 24/12/2026: texto cort
   datos personales.
 - P23: queda pendiente la autorización del SIA para los avisos que no son de cuentas.
 - Base, lineamientos y mapa del trámite, sin cambios. La lista de correos del proyecto se actualiza al publicar.
+
+## 2026-12-26 · Bloque [número por asignar] · Renovar 90 días antes, sin perder vigencia
+
+Decisión de Liber del 26/12/2026; sustituye las del 14/10 (ventana de 30 días y año desde la emisión).
+
+- Base: `dias_antes_renovacion` = 90 y columna nueva `apd.acreditacion.vigente_desde`, que pone la base al emitir: el día siguiente al
+  vencimiento anterior si se renueva a tiempo; el de la emisión si ya venció. `vence_en` y los dos años de poda (R62) salen de ahí.
+- Situación nueva `por_iniciar`: la renovada ya emitida que todavía no empieza. No opera, no se repone ni se renueva.
+- Cancelar la vigente cancela también su renovación por iniciar. Cancelar sólo la renovada deja la anterior hasta su fecha.
+- `debe_renovar` mira la acreditación más reciente de ese tipo: con la última cancelada, una anterior vencida ya no obliga a renovar.
+- Pantallas: «Mis trámites» enseña las dos y dice con cuál se trabaja; «Verificar», «Acreditaciones», «Entregar», la credencial y el
+  comprobante dicen desde qué día vale; correos A0, A1 y A2.
+- Datos de prueba: grupo APD-G-2026-007 con cinco renovadas, y un caso nuevo en el menú de pruebas.
+- Visto y sin tocar: R41 dice que una emitida el 29 de febrero vence el 28 de febrero; la base y las pantallas calculan el 27.
+- Cambian los lineamientos (ventana y vigencia) y la lista de correos.

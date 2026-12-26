@@ -209,8 +209,12 @@ const CUPOS_CURSO = (tipo, modalidad, min, max) => `
             set_config('apd.motivo', 'Prueba automática', true), set_config('apd.fundamento', 'Acuerdo de prueba, Gaceta Oficial', true);
      UPDATE apd.curso SET cupo_minimo = ${min}, cupo_maximo = ${max} WHERE tipo_acreditacion = '${tipo}' AND modalidad = '${modalidad}';
      SELECT set_config('apd.perfil', 'revision_cotejo', true), set_config('apd.motivo', '', true), set_config('apd.fundamento', '', true);`;
-// PD-2026-K100: poda vigente del registro anterior, sin trámite (vence el 19/11/2026)
+// PD-2026-K100: poda vigente del registro anterior, sin trámite (vence el 14/04/2027; se renueva desde el 14/01/2027)
 const ACRED_VIGENTE = `(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100')`;
+// Renovada a tiempo (26/12/2026): la anterior vence el 19/01/2027 y la nueva, ya emitida, empieza el 20/01/2027
+const RENOVADA = `(SELECT id FROM apd.acreditacion WHERE vigente_desde = '2027-01-20')`;
+const RENOVADA_ANTERIOR = `(SELECT id FROM apd.acreditacion WHERE vence_en = '2027-01-19')`;
+const RENOVADA_PERSONA = `(SELECT solicitante_id FROM apd.acreditacion WHERE vigente_desde = '2027-01-20')`;
 const ACRED_CANCELADA = `(SELECT id FROM apd.acreditacion WHERE cancelada_en IS NOT NULL ORDER BY numero LIMIT 1)`;
 // La acreditación de la reposición ficticia en ese paso
 const REPOS = (estado) => `(SELECT acreditacion_id FROM apd.reposicion WHERE estado = '${estado}' ORDER BY solicitada_en LIMIT 1)`;
@@ -237,11 +241,12 @@ const INTENTOS5 = `CREATE TEMP TABLE r (n integer, intentos integer, bloqueada_h
 const CURP_NUEVA = curpCon('SUEX800101HNESPJ0');
 
 const casos = [
-  // ── Vigencia con fechas movidas (PD-2025-K101 se emitió el 25/10/2025 y vence el 24/10/2026) ──
+  // ── Vigencia con fechas movidas (PD-2025-K101 se emitió el 20/12/2025 y vence el 19/12/2026) ──
   ['Vigente el día anterior a la ventana', 'ok', null, `DO $$ BEGIN
-     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-11-18') = 'vigente'; END $$;`],
-  ['Se puede renovar desde 30 días naturales antes del vencimiento', 'ok', null, `DO $$ BEGIN
-     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-11-19') = 'por_vencer'; END $$;`],
+     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-09-19') = 'vigente'; END $$;`],
+  ['Se puede renovar desde 90 días naturales antes del vencimiento (26/12/2026)', 'ok', null, `DO $$ BEGIN
+     ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-09-20') = 'por_vencer';
+     ASSERT (SELECT valor FROM apd.parametro WHERE clave = 'dias_antes_renovacion') = '90'; END $$;`],
   ['El día del vencimiento todavía es vigente y opera', 'ok', null, `DO $$ BEGIN
      ASSERT apd.estado_acreditacion(${ACRED_POR_VENCER}, '2026-12-19') = 'por_vencer';
      ASSERT apd.acreditacion_vigente(${ACRED_POR_VENCER}, '2026-12-19'); END $$;`],
@@ -256,7 +261,7 @@ const casos = [
   ['La verificación pública no expone CURP ni contacto', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM information_schema.columns
               WHERE table_schema = 'apd' AND table_name = 'verificacion_publica')
-            = ARRAY['numero', 'nombre', 'tipo', 'emitida_en', 'vence_en', 'situacion', 'cancelada_el']; END $$;`],
+            = ARRAY['numero', 'nombre', 'tipo', 'emitida_en', 'vigente_desde', 'vence_en', 'situacion', 'cancelada_el']; END $$;`],
   ['El dictaminador sigue vigente hasta su fecha aunque su poda haya vencido (R43)', 'ok', null, `DO $$ BEGIN
      ASSERT apd.acreditacion_vigente(${DICT_SIN_PODA});
      ASSERT (SELECT situacion FROM apd.verificacion_publica WHERE numero = 'DT-2026-K107') = 'Vigente'; END $$;`],
@@ -265,10 +270,10 @@ const casos = [
   ['Renovar antes de la ventana se rechaza', { codigo: 'renovacion_anticipada' }, '2026-12-09 10:00', `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100'));`],
-  ['La misma renovación se acepta desde el primer día de la ventana', 'ok', '2026-12-15 10:00', `
+  ['La misma renovación se acepta desde el primer día de la ventana', 'ok', '2027-01-14 10:00', `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100'));`],
-  ['Primera renovación de quien viene de Kobo: sin todos los documentos no se envía (decisión 2026-10-18)', { codigo: 'faltan_documentos_kobo' }, '2026-12-15 10:00', `
+  ['Primera renovación de quien viene de Kobo: sin todos los documentos no se envía (decisión 2026-10-18)', { codigo: 'faltan_documentos_kobo' }, '2027-01-14 10:00', `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id, factura_con_datos, nivel_estudios)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100'), true, 'preparatoria');
      CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud
@@ -1831,8 +1836,8 @@ const casos = [
      DO $$ BEGIN ASSERT (SELECT vence_en = '2027-01-25' FROM apd.acreditacion WHERE numero = 'PD-2025-K903'); END $$;`],
   ['D-01 · Aun sin disparadores (administración), una migrada con la forma de la serie la rechaza la restricción', { sqlstate: '23514' }, null, `
      SET LOCAL session_replication_role = replica;
-     INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, vence_en, origen)
-     VALUES ('PD-2026-0009', ${SIN_ACRED}, 'poda', '2026-11-26', '2027-11-25', 'kobo');`, 'admin'],
+     INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, vigente_desde, vence_en, origen)
+     VALUES ('PD-2026-0999', ${SIN_ACRED}, 'poda', '2026-11-26', '2026-11-26', '2027-11-25', 'kobo');`, 'admin'],
   ['Una migrada sin número se rechaza', { codigo: 'migrada_sin_numero' }, null, `
      ${COMO('migracion')}
      INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, emitida_en, origen)
@@ -2456,6 +2461,51 @@ const casos = [
   // Montos (P16): cada concepto con su monto, su publicación y su fecha de inicio, editable sin programar
   ['Cada curso tiene su monto con la publicación que lo fija y desde cuándo aplica (P16)', 'ok', null, `DO $$ BEGIN
      ASSERT (SELECT count(*) FROM apd.curso WHERE pago_monto > 0 AND coalesce(trim(pago_fundamento), '') <> '' AND pago_vigente_desde IS NOT NULL) = 4; END $$;`],
+
+  // ── Vigencia de la renovada (decisión de Liber del 26/12/2026): a tiempo, desde el vencimiento anterior; vencida, desde la emisión ──
+  ['Renovada a tiempo: su vigencia empieza al día siguiente del vencimiento anterior y dura un año (26/12/2026)', 'ok', '2026-12-09 12:00', `DO $$ BEGIN
+     ASSERT (SELECT emitida_en = '2026-11-24' AND vigente_desde = '2027-01-20' AND vence_en = '2028-01-19' FROM apd.acreditacion WHERE id = ${RENOVADA});
+     ASSERT apd.estado_acreditacion(${RENOVADA}) = 'por_iniciar' AND NOT apd.acreditacion_vigente(${RENOVADA});
+     ASSERT apd.estado_acreditacion(${RENOVADA_ANTERIOR}) = 'por_vencer' AND apd.acreditacion_vigente(${RENOVADA_ANTERIOR});
+     -- Ni un día sin acreditación ni dos vigentes el mismo día
+     ASSERT apd.acreditacion_vigente(${RENOVADA_ANTERIOR}, '2027-01-19') AND NOT apd.acreditacion_vigente(${RENOVADA}, '2027-01-19');
+     ASSERT apd.acreditacion_vigente(${RENOVADA}, '2027-01-20') AND NOT apd.acreditacion_vigente(${RENOVADA_ANTERIOR}, '2027-01-20');
+     ASSERT apd.estado_acreditacion(${RENOVADA}, '2026-11-23') = 'no_emitida'; END $$;`],
+  ['Renovada ya vencida la anterior: su vigencia cuenta desde la emisión (26/12/2026)', 'ok', '2026-12-09 12:00', `DO $$ BEGIN
+     ASSERT (SELECT n.emitida_en = '2026-11-24' AND n.vigente_desde = '2026-11-24' AND n.vence_en = '2027-11-23' FROM apd.acreditacion n
+              JOIN apd.solicitud s ON s.id = n.solicitud_id JOIN apd.acreditacion v ON v.id = s.acreditacion_anterior_id
+             WHERE v.vence_en = '2026-11-15'); END $$;`],
+  ['«Verificar» dice «Por iniciar» de la renovada que todavía no empieza, y «Vigente» de la anterior (26/12/2026)', 'ok', '2026-12-09 12:00', `DO $$ BEGIN
+     ASSERT (SELECT situacion = 'Por iniciar' AND vigente_desde = '2027-01-20' FROM apd.verificacion_publica WHERE numero = (SELECT numero FROM apd.acreditacion WHERE id = ${RENOVADA}));
+     ASSERT (SELECT situacion = 'Vigente' FROM apd.verificacion_publica WHERE numero = (SELECT numero FROM apd.acreditacion WHERE id = ${RENOVADA_ANTERIOR})); END $$;`],
+  ['Renovada a tiempo: la continuidad de la poda sigue sin corte y no se cuenta dos veces (R62)', 'ok', '2026-12-09 12:00', `DO $$ BEGIN
+     ASSERT apd.poda_continua_desde(${RENOVADA_PERSONA}) = '2026-01-20';
+     ASSERT apd.poda_vigente(${RENOVADA_PERSONA}) AND apd.poda_vigente(${RENOVADA_PERSONA}, '2027-01-20');
+     ASSERT apd.poda_continua_desde(${RENOVADA_PERSONA}, '2027-06-01') = '2026-01-20'; END $$;`],
+  ['La renovada que todavía no empieza no se renueva otra vez', { codigo: 'renovacion_anticipada' }, '2026-12-09 12:00', `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ${RENOVADA_PERSONA}::text, true);
+     INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id) VALUES (${RENOVADA_PERSONA}, 'poda', 'renovacion', ${RENOVADA});`],
+  ['La que ya se renovó no se renueva por segunda vez', { codigo: 'anterior_no_es_la_ultima' }, '2026-12-09 12:00', `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ${RENOVADA_PERSONA}::text, true);
+     INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id) VALUES (${RENOVADA_PERSONA}, 'poda', 'renovacion', ${RENOVADA_ANTERIOR});`],
+  ['Con una renovada por iniciar no se pide una nueva', { codigo: 'debe_renovar' }, '2026-12-09 12:00', `
+     SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ${RENOVADA_PERSONA}::text, true);
+     INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios) VALUES (${RENOVADA_PERSONA}, 'poda', 'nueva', 'preparatoria');`],
+  ['Cancelar la vigente cancela también su renovación ya emitida que todavía no empieza, con el mismo motivo (P120, 26/12/2026)', 'ok', '2026-12-09 12:00', `
+     ${PERFIL('directivo')} ${B0}
+     UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${RENOVADA_ANTERIOR};
+     DO $$ BEGIN
+       ASSERT apd.estado_acreditacion(${RENOVADA_ANTERIOR}) = 'cancelada' AND apd.estado_acreditacion(${RENOVADA}) = 'cancelada';
+       ASSERT (SELECT cancelacion_motivo = 'Motivo de la prueba automática.' AND cancelada_por = 'prueba.automatica' FROM apd.acreditacion WHERE id = ${RENOVADA});
+       ASSERT NOT apd.poda_vigente(${RENOVADA_PERSONA}, '2027-02-01'); END $$; ${MAS(2, 'cancelacion')}`],
+  ['Cancelar sólo la renovada que todavía no empieza deja vigente la anterior hasta su fecha, y luego puede pedir una nueva', 'ok', '2026-12-09 12:00', `
+     ${PERFIL('directivo')}
+     UPDATE apd.acreditacion SET cancelacion_motivo = 'Motivo de la prueba automática.', cancelacion_fundamento = '[Art. __, fracc. __]' WHERE id = ${RENOVADA};
+     DO $$ BEGIN ASSERT apd.estado_acreditacion(${RENOVADA}) = 'cancelada' AND apd.acreditacion_vigente(${RENOVADA_ANTERIOR}); END $$;
+     SELECT set_config('apd.ahora_simulado', '2027-02-01 12:00-06', true), set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', ${RENOVADA_PERSONA}::text, true);
+     INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios) VALUES (${RENOVADA_PERSONA}, 'poda', 'nueva', 'preparatoria');`],
+  ['La credencial de la renovada que todavía no empieza no se repone', { codigo: 'reposicion_no_vigente' }, '2026-12-09 12:00', `
+     ${COMO('solicitante', 'persona@ejemplo.local')} ${REPOSICION(RENOVADA)}`],
 
   // ── Cancelación de una acreditación (P120, sesión de trabajo del 23/10/2026): instructores y directivos, con motivo y
   //    fundamento; una cancelada no es vigente, no se renueva ni sirve de requisito. Desde el 15/12/2026 (Liber) cancelan

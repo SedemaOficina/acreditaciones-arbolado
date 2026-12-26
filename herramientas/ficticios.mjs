@@ -99,7 +99,7 @@ function persona(clave, opciones = {}) {
     segundo: opciones.segundo === null ? null : opciones.segundo || APELLIDOS[(n + 2) % APELLIDOS.length],
     curp: null, // se forma abajo, del nombre ficticio
     correo: `persona${String(n + 1).padStart(2, '0')}@ejemplo.local`,
-    telefono: `00000000${String(n + 1).padStart(2, '0')}`
+    telefono: String(n + 1).padStart(10, '0')
   };
   // CURP ficticia que pasa las mismas reglas que una real: se forma del nombre ficticio como lo haría
   // RENAPO (prefijoCurp del estándar, la misma regla del formulario), con fecha de nacimiento ficticia,
@@ -444,7 +444,7 @@ for (const i of [0, 1, 2, 5, 6, 8]) entregar(g1[i], '2026-11-17');
 // 2 · Padrón migrado de Kobo: renovaciones en todas las situaciones y dictaminadores
 const vigenteSola = persona('padron-vigente');          // poda vigente, sin trámite
 altaMigrada(vigenteSola);
-migrar(vigenteSola, 'poda', '2026-01-15');
+migrar(vigenteSola, 'poda', '2026-04-15');            // todavía fuera de la ventana de renovación (90 días, 26/12/2026)
 
 const porVencerEnviada = persona('renov-por-vencer');    // vence el 24/10: renovación enviada, por revisar
 altaMigrada(porVencerEnviada);
@@ -469,7 +469,7 @@ migrar(noRenovable, 'poda', '2024-07-05');
 const dictSinPoda = persona('dictaminador-sin-poda');    // dictaminador vigente por fechas, pero su poda venció
 altaMigrada(dictSinPoda);
 migrar(dictSinPoda, 'poda', '2025-07-27');
-migrar(dictSinPoda, 'dictaminador', '2026-03-07');
+migrar(dictSinPoda, 'dictaminador', '2026-03-20');
 
 const dictRenov = persona('dictaminador-renov');         // dictaminador por vencer, con poda vigente
 altaMigrada(dictRenov);
@@ -1066,6 +1066,32 @@ for (let i = 0; i < 4; i++) {
   const s = solicitud('dict-espera-' + i, p, 'dictaminador', 'nueva', { fecha: '2026-11-09', nivel: 'tecnica', anios: 6 });
   hastaLista(s, { envio: '2026-11-09', validacion: '2026-11-12', cita: '2026-11-18' });
 }
+
+// Renovaciones de poda ya emitidas, de un grupo cerrado (APD-G-2026-007): la vigencia nueva empieza al día siguiente del
+// vencimiento anterior si se emite a tiempo, y el día de la emisión si la anterior ya venció (decisión de Liber del
+// 26/12/2026). Van al final para no mover los datos de los demás; «Supuesto» las ordena después de todas por CURP
+const g7 = [
+  ['Rogelio', 'Renueva', 'H', '2026-01-20'],    // vence el 19/01/2027: renovada a tiempo, con su credencial
+  ['Silvia', 'Renueva', 'M', '2026-01-31'],     // vence el 30/01/2027: renovada a tiempo, credencial por recoger
+  ['Tomás', 'Vencido', 'H', '2025-11-16'],      // venció el 15/11/2026, antes de la emisión: cuenta desde la emisión
+  ['Úrsula', 'Renueva', 'M', '2026-01-10'],
+  ['Virgilio', 'Renueva', 'H', '2026-01-12']
+].map(([nombre, segundo, sexo, emitida], i) => {
+  const p = persona('renovada-' + i, { nombre, primer: 'Supuesto', segundo, sexo });
+  altaMigrada(p);
+  const anterior = migrar(p, 'poda', emitida);
+  const s = solicitud('renovada-' + i, p, 'poda', 'renovacion', { fecha: '2026-11-03', anterior });
+  hastaLista(s, { envio: '2026-11-03', validacion: '2026-11-05', cita: '2026-11-10' });
+  return s;
+});
+const G7 = grupo('g7', 'poda', 'renovacion', '2026-11-11', { personas: g7, inicio: '2026-11-20' });
+programar(G7, '2026-11-12');
+estadoGrupo(G7, '2026-11-20', 'en_curso');
+asistencia(g7, 1, '2026-11-20');
+g7.forEach((s7) => examen(s7, '2026-11-20', 9));
+avanzarGrupos('2026-11-21');
+g7.forEach((s7) => emitirAcreditacion(s7, '2026-11-24'));
+[0, 2, 3, 4].forEach((i) => entregar(g7[i], '2026-12-01'));
 
 en(CORTE, '20:00');
 emitir(`SELECT set_config('apd.ahora_simulado', '', false)`);

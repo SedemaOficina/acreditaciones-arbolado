@@ -51,6 +51,10 @@
   const VIGENCIA = {
     vigente: { texto: 'Vigente', tono: 'ok' },
     por_vencer: { texto: 'Vigente · por vencer', tono: 'pend' },
+    // Renovada a tiempo (decisión de Liber del 26/12/2026): la anterior sigue vigente hasta su fecha y ya no hay que renovarla;
+    // la nueva ya se emitió y empieza al día siguiente de ese vencimiento
+    renovada: { texto: 'Vigente · ya renovada', tono: 'ok' },
+    por_iniciar: { texto: 'Renovación por iniciar', tono: 'marcha' },
     // Vencida pero renovable: te toca actuar (renovarla); vencida sin renovación: terminada (auditoría 2026-10-18, D6). Con
     // textos distintos, para que el color diga algo distinto porque el texto también (decisión de Liber del 21/10, C6-05 a);
     // «personal», de usted
@@ -63,9 +67,10 @@
 
   /* La etiqueta de vigencia de una acreditación ({ texto, tono }). renovable: false cuando la base la cuenta renovable pero
      ahora no se puede renovar (ya hay un trámite en curso, el dictaminador sin la poda vigente o no es la última de su
-     tipo): entonces es «Vencida», en gris (C6-05 a). personal: el texto para el personal. */
-  function vigencia(sit, { personal, renovable } = {}) {
-    const v = sit === 'vencida_renovable' && renovable === false ? VIGENCIA.vencida_no_renovable : VIGENCIA[sit] || { texto: sit, tono: '' };
+     tipo): entonces es «Vencida», en gris (C6-05 a). renovada: la vigente que ya tiene su renovación emitida (APD.renovadaCon).
+     personal: el texto para el personal. */
+  function vigencia(sit, { personal, renovable, renovada } = {}) {
+    const v = renovada && ['vigente', 'por_vencer'].includes(sit) ? VIGENCIA.renovada : sit === 'vencida_renovable' && renovable === false ? VIGENCIA.vencida_no_renovable : VIGENCIA[sit] || { texto: sit, tono: '' };
     return { texto: personal ? v.personal || v.texto : v.texto, tono: v.tono };
   }
 
@@ -627,6 +632,20 @@
   function solicitudesDe(datos, persona) { return deTabla(datos, 'solicitud', 'solicitante_id', persona.id).sort((a, b) => (b.creada_en || '').localeCompare(a.creada_en || '')); }
   function acreditacionesDe(datos, persona) { return deTabla(datos, 'acreditacion', 'solicitante_id', persona.id).sort((a, b) => b.emitida_en.localeCompare(a.emitida_en)); }
   function situacion(datos, acreditacion) { return datos.estado_acreditacion[acreditacion.numero]; }
+  /* Primer día de vigencia (apd.acreditacion.vigente_desde): el de la emisión o, si se renovó antes de que venciera la
+     anterior, el día siguiente a ese vencimiento (decisión de Liber del 26/12/2026) */
+  const iniciaEn = (a) => a.vigente_desde || a.emitida_en;
+  /* Las filas de fechas de una acreditación: «Vigente desde el» sólo si no es el día de su emisión */
+  const fechasDeVigencia = (a, fecha = fechaCorta) => [['Emitida el', fecha(a.emitida_en)], ['Vigente desde el', iniciaEn(a) > a.emitida_en ? fecha(iniciaEn(a)) : '']];
+  /* La renovación ya emitida de una acreditación, y la acreditación que una renovación renueva; null si no hay */
+  function renovadaCon(datos, a) {
+    const sols = datos.solicitud.filter((s) => s.modalidad === 'renovacion' && s.acreditacion_anterior_id === a.id).map((s) => s.id);
+    return datos.acreditacion.find((x) => sols.includes(x.solicitud_id) && !x.cancelada_en) || null;
+  }
+  function renuevaA(datos, a) {
+    const s = a.solicitud_id ? datos.solicitud.find((x) => x.id === a.solicitud_id && x.modalidad === 'renovacion') : null;
+    return s ? datos.acreditacion.find((x) => x.id === s.acreditacion_anterior_id) || null : null;
+  }
   function parametro(datos, clave) { const p = datos.parametro.find((x) => x.clave === clave); return p ? Number(p.valor) : null; }
   /* Un parámetro de texto (una hora «09:30», el horario de informes), tal cual */
   function parametroTexto(datos, clave) { const p = (datos.parametro || []).find((x) => x.clave === clave); return p ? String(p.valor) : null; }
@@ -642,19 +661,19 @@
   }
   function cumpleEdad(curp, anios) { const n = nacimientoDeCurp(curp); return n ? sumaMeses(n, anios * 12) : null; }
   /* Desde cuándo tiene la persona la poda sin interrupción hasta ese día (apd.poda_continua_desde): se parte de la vigente
-     y se va hacia atrás; la anterior cuenta si la siguiente se emitió a más tardar dias_tolerancia_continuidad días naturales
+     y se va hacia atrás; la anterior cuenta si la siguiente empezó a más tardar dias_tolerancia_continuidad días naturales
      después de su vencimiento (art. 18, fracc. III; decisión del 13/12/2026). null sin poda vigente. */
   function podaContinuaDesde(datos, persona, fecha) {
     const f = fecha || hoy(datos);
     const tolerancia = parametro(datos, 'dias_tolerancia_continuidad') ?? 30;
-    const podas = (datos.acreditacion || []).filter((a) => a.solicitante_id === persona.id && a.tipo_acreditacion === 'poda' && a.emitida_en <= f)
-      .sort((a, b) => b.emitida_en.localeCompare(a.emitida_en));
+    const podas = (datos.acreditacion || []).filter((a) => a.solicitante_id === persona.id && a.tipo_acreditacion === 'poda' && iniciaEn(a) <= f)
+      .sort((a, b) => iniciaEn(b).localeCompare(iniciaEn(a)));
     let desde = null;
     for (const a of podas) {
       // Una cancelada corta la cuenta (P120): si es la de ese día, no hay poda vigente
       if (canceladaAl(a, f)) { if (!desde) return null; break; }
-      if (!desde) { if (f > a.vence_en) return null; desde = a.emitida_en; continue; }
-      if (desde <= sumaDias(a.vence_en, tolerancia)) { if (a.emitida_en < desde) desde = a.emitida_en; } else break;
+      if (!desde) { if (f > a.vence_en) return null; desde = iniciaEn(a); continue; }
+      if (desde <= sumaDias(a.vence_en, tolerancia)) { if (iniciaEn(a) < desde) desde = iniciaEn(a); } else break;
     }
     return desde;
   }
@@ -790,7 +809,7 @@
     const sols = solicitudesDe(datos, persona).concat(extras || []);
     const acs = acreditacionesDe(datos, persona);
     const ultima = (tipo) => acs.find((a) => a.tipo_acreditacion === tipo) || null;
-    const diasAntes = parametro(datos, 'dias_antes_renovacion') || 30;
+    const diasAntes = parametro(datos, 'dias_antes_renovacion') || 90;
     const r = {};
     for (const tipo of ['poda', 'dictaminador']) {
       const enCurso = sols.find((s) => s.tipo_acreditacion === tipo && activa(s));
@@ -798,12 +817,13 @@
       const sit = a ? situacion(datos, a) : null;
       if (enCurso) { r[tipo] = { disponible: false, motivo: `Ya tienes un trámite en curso (folio ${enCurso.folio}).` }; continue; }
       if (sit === 'vigente') { r[tipo] = { disponible: false, motivo: `Tu acreditación ${a.numero} vence el ${fechaCorta(a.vence_en)}. Podrás renovarla a partir del ${fechaCorta(sumaDias(a.vence_en, -diasAntes))}.` }; continue; }
+      if (sit === 'por_iniciar') { r[tipo] = { disponible: false, motivo: `Ya renovaste: tu acreditación ${a.numero} empieza el ${fechaCorta(iniciaEn(a))}. Podrás renovarla a partir del ${fechaCorta(sumaDias(a.vence_en, -diasAntes))}.` }; continue; }
       if (sit === 'no_emitida') { r[tipo] = { disponible: false, motivo: `Tu acreditación ${a.numero} todavía no entra en vigor.` }; continue; }
       const renovable = sit === 'por_vencer' || sit === 'vencida_renovable';
       r[tipo] = { disponible: true, modalidad: renovable ? 'renovacion' : 'nueva', anterior: renovable ? a.numero : null };
     }
-    const poda = ultima('poda');
-    const podaVigente = poda && ['vigente', 'por_vencer'].includes(situacion(datos, poda));
+    // Cualquiera vigente hoy (apd.poda_vigente): si ya se renovó, la que vale todavía es la anterior
+    const podaVigente = acs.some((a) => a.tipo_acreditacion === 'poda' && ['vigente', 'por_vencer'].includes(situacion(datos, a)));
     if (r.dictaminador.disponible && !podaVigente) r.dictaminador = { disponible: false, motivo: 'Necesitas tener vigente tu acreditación de poda y derribo.' };
     /* Dictaminador por primera vez: la poda durante al menos anios_poda_dictaminador años consecutivos (sesión de trabajo
        del 23/10/2026; la base: poda_menos_de_dos_anios). La renovación de dictaminador sigue pidiendo sólo la poda vigente. */
@@ -1297,7 +1317,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
+    solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, fechasDeVigencia, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,

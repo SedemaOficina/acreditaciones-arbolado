@@ -61,7 +61,7 @@ diferencia, manda `DECISIONES.md`.
 | Paso | Quién | Qué hace | Queda | Regla |
 |---|---|---|---|---|
 | 18 | Sistema y público (automático) | Calcula la vigencia cada día y habilita «Renovar» | vigente / por vencer | R42 |
-| 19 | Sistema y público | Público: verifica el número de la acreditación (Vigente, Vencida o Cancelada) | consulta sin cuenta | R44 |
+| 19 | Sistema y público | Público: verifica el número de la acreditación (Vigente, Vencida, Cancelada o Por iniciar) | consulta sin cuenta | R44 |
 | 20 | Persona solicitante | Por pérdida, robo o deterioro, pide la reposición de su credencial; por pérdida o robo, con el acta | acta en revisión | R64 |
 | 21 | Atención de trámites | Revisa el acta (por deterioro no hay acta), carga el XML de la factura de la cuota y entrega la credencial repuesta (mismo número y vigencia); por deterioro, recibe la deteriorada | repuesta | R64 |
 | 22 | Directivo y administración del sistema | Cancela una acreditación con motivo y fundamento (directivo o administración del sistema) | cancelada | R63 |
@@ -99,12 +99,20 @@ Ejemplo de una acreditación emitida el 25/10/2025:
 
 | Desde | Hasta | Situación |
 |---|---|---|
-| 25/10/2025 | 23/09/2026 | Vigente |
-| 24/09/2026 | 24/10/2026 | Por vencer: opera y ya se puede renovar |
+| 25/10/2025 | 25/07/2026 | Vigente |
+| 26/07/2026 | 24/10/2026 | Por vencer: opera y ya se puede renovar |
 | 25/10/2026 | 24/10/2027 | Vencida: no opera, pero se puede renovar |
 | 25/10/2027 |  | Se tramita como nueva |
 
-La renovada cuenta su año desde su propia emisión (R41). La de dictaminador sigue vigente hasta su fecha aunque venza la
+Si la renovada se emite antes de que venza la anterior, su año empieza al día siguiente de ese vencimiento: no se pierden
+días. Si la anterior ya venció, cuenta desde la emisión de la nueva (R41). Con el ejemplo:
+
+| La renovada se emite el | Vigente |
+|---|---|
+| 01/09/2026, a tiempo | Del 25/10/2026 al 24/10/2027. Hasta el 24/10/2026 vale la anterior |
+| 10/12/2026, ya vencida | Del 10/12/2026 al 09/12/2027. Del 25/10 al 09/12/2026 no puede trabajar |
+
+La de dictaminador sigue vigente hasta su fecha aunque venza la
 de poda, pero para renovarla la poda debe estar vigente (R43). Una cancelada deja de estar vigente ese día y no se
 renueva (R63).
 
@@ -138,8 +146,9 @@ renueva (R63).
 
 | Situación | Cuándo |
 |---|---|
-| `vigente` | Desde la emisión y hasta 31 días antes del vencimiento |
-| `por vencer` | Desde 30 días naturales antes del vencimiento; ya se puede renovar |
+| `por iniciar` | Renovada a tiempo, ya emitida: no opera hasta el día siguiente del vencimiento de la anterior (R41) |
+| `vigente` | Desde su primer día y hasta 91 días antes del vencimiento |
+| `por vencer` | Desde 90 días naturales antes del vencimiento; ya se puede renovar |
 | `vencida renovable` | Hasta un año después del vencimiento; no opera |
 | `vencida no renovable` | Pasado ese año: se tramita como nueva |
 | `cancelada` | Desde el día de su cancelación, con motivo y fundamento (R63) |
@@ -269,11 +278,11 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base.*
 
-**R62.** Dictaminador técnico por primera vez: se necesita la acreditación de poda y derribo durante al menos 2 años consecutivos (decisión 2026-10-23; parámetro anios_poda_dictaminador, nivel B). La continuidad se corta si pasan más de 30 días naturales entre una acreditación de poda y la siguiente (decisión 2026-12-13, art. 18 de los lineamientos; parámetro dias_tolerancia_continuidad, nivel B). Una cancelada corta la cuenta. Si no cumple, la pantalla dice desde qué fecha podrá solicitarla. La renovación de dictaminador sigue pidiendo sólo la poda vigente.
+**R62.** Dictaminador técnico por primera vez: se necesita la acreditación de poda y derribo durante al menos 2 años consecutivos (decisión 2026-10-23; parámetro anios_poda_dictaminador, nivel B). La continuidad se corta si pasan más de 30 días naturales entre una acreditación de poda y la siguiente (decisión 2026-12-13, art. 18 de los lineamientos; parámetro dias_tolerancia_continuidad, nivel B). Una cancelada corta la cuenta. Cada acreditación cuenta desde su primer día de vigencia, no desde su emisión: renovar a tiempo no abre un hueco ni suma dos veces los días (decisión 2026-12-26). Si no cumple, la pantalla dice desde qué fecha podrá solicitarla. La renovación de dictaminador sigue pidiendo sólo la poda vigente.
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 20/12/2026.*
 
-**R06.** Renovación: desde 30 días naturales antes del vencimiento y hasta un año después. Pasado el año, se tramita como nueva. Igual para poda y para dictaminador. Sólo se renueva la acreditación más reciente. Una acreditación cancelada no se renueva (R63).
+**R06.** Renovación: desde 90 días naturales antes del vencimiento y hasta un año después (decisión 2026-12-26; antes, 30; parámetro dias_antes_renovacion, nivel B). Pasado el año, se tramita como nueva. Igual para poda y para dictaminador. Sólo se renueva la acreditación más reciente. Una acreditación cancelada no se renueva (R63).
 
 *Origen: decisión. Vive en: Base.*
 
@@ -487,7 +496,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 ### Vigencia y renovación
 
-**R41.** Vigencia de un año desde la emisión (decisión 2026-10-14). El último día vigente es el anterior al aniversario (emitida el 25/10/2025, vigente hasta el 24/10/2026); una emitida un 29 de febrero vence el 28 de febrero del año siguiente (decisión 2026-10-19). La renovada cuenta su año desde su propia emisión, sin efecto retroactivo: el tiempo que estuvo vencida no se recupera.
+**R41.** Vigencia de un año. En una nueva, desde la emisión (decisión 2026-10-14). En una renovación emitida antes de que venza la anterior, desde el día siguiente a ese vencimiento, para no perder días; si la anterior ya venció el día de la emisión, desde la emisión: el tiempo que estuvo vencida no se recupera (decisión 2026-12-26; sustituye la del 2026-10-14). Las dos coexisten: hasta su último día vale la anterior y al siguiente la nueva, nunca las dos a la vez. El último día vigente es el anterior al aniversario (emitida el 25/10/2025, vigente hasta el 24/10/2026); una emitida un 29 de febrero vence el 28 de febrero del año siguiente (decisión 2026-10-19).
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 21/12/2026.*
 
@@ -499,7 +508,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base.*
 
-**R44.** Verificación pública sin cuenta: número (con o sin guiones), nombre, tipo, fechas, cuántos días faltan para vencer y la situación: «Vigente hasta el …», «Vencida» en gris (decisión 2026-10-21) o «Cancelada», con el día de su cancelación y sin el motivo (decisión 2026-10-23). Sin fotografía (decisión 2026-10-19): quien verifica la compara con la credencial física. Nunca CURP ni contacto, y nunca «en trámite».
+**R44.** Verificación pública sin cuenta: número (con o sin guiones), nombre, tipo, fechas, cuántos días faltan para vencer y la situación: «Vigente hasta el …», «Vencida» en gris (decisión 2026-10-21), «Todavía no empieza: vigente desde el …» en una renovada a tiempo, con la indicación de verificar la anterior, o «Cancelada», con el día de su cancelación y sin el motivo (decisión 2026-10-23). Sin fotografía (decisión 2026-10-19): quien verifica la compara con la credencial física. Nunca CURP ni contacto, y nunca «en trámite».
 
 *Origen: decisión. Vive en: Base · pantalla.*
 
@@ -507,7 +516,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base. Último cambio: 20/12/2026.*
 
-**R63.** Cancelación de una acreditación (P120): la cancelan el directivo y la administración del sistema (decisión del 15/12/2026; parámetro perfiles_cancelan_acreditacion = directivo,administracion, nivel C); la persona instructora no cancela: informa los hechos. Según el anteproyecto de lineamientos (0.13 en adelante; vigente la 0.15), sólo los cargos directivos determinan la cancelación y quien administra la plataforma la registra. Desde la ficha en «Consulta de acreditaciones», con motivo (al menos 10 caracteres) y fundamento, en un diálogo de confirmación; la base guarda el día, quién, el motivo y el fundamento. Una cancelada deja de estar vigente desde ese día, no se renueva, no sirve de requisito y cancela su renovación y la reposición en trámite; cancelar y renovar a la vez no deja viva la renovación (E2-03). «Verificar» la muestra «Cancelada». La versión de prueba genera la resolución de cancelación como modelo para la Dirección Jurídica. Pendiente con Jurídica: causas, audiencia, notificación y si puede volver a solicitar (P120).
+**R63.** Cancelación de una acreditación (P120): la cancelan el directivo y la administración del sistema (decisión del 15/12/2026; parámetro perfiles_cancelan_acreditacion = directivo,administracion, nivel C); la persona instructora no cancela: informa los hechos. Según el anteproyecto de lineamientos (0.13 en adelante; vigente la 0.15), sólo los cargos directivos determinan la cancelación y quien administra la plataforma la registra. Desde la ficha en «Consulta de acreditaciones», con motivo (al menos 10 caracteres) y fundamento, en un diálogo de confirmación; la base guarda el día, quién, el motivo y el fundamento. Una cancelada deja de estar vigente desde ese día, no se renueva, no sirve de requisito y cancela su renovación y la reposición en trámite; también cancela su renovación ya emitida que todavía no empieza, con el mismo motivo y fundamento (si se cancela sólo la que no ha empezado, la anterior sigue vigente hasta su fecha); cancelar y renovar a la vez no deja viva la renovación (E2-03). «Verificar» la muestra «Cancelada». La versión de prueba genera la resolución de cancelación como modelo para la Dirección Jurídica. Pendiente con Jurídica: causas, audiencia, notificación y si puede volver a solicitar (P120).
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 20/12/2026.*
 
@@ -515,7 +524,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 23/12/2026.*
 
-**R45.** Se juntó con R41. Decía: La acreditación renovada cuenta su año desde su propia emisión, sin efecto retroactivo.
+**R45.** Se juntó con R41. Decía: La acreditación renovada cuenta su año desde su propia emisión, sin efecto retroactivo. Sustituida el 2026-12-26.
 
 ### En todo el trámite
 
