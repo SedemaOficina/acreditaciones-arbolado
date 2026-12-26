@@ -194,8 +194,10 @@
     const cita = s.estado === 'validada_en_linea' && s.cita_en
       ? el('div', { class: 'ficha-cita' }, [datosLista([['Cita de cotejo documental', fechaLarga(s.cita_en, { hora: true })], ['Lugar de la cita', ...lugarDato(datos, lugar.nombre)]])]) : null;
     const acudeEl = s.cita_en ? `el ${fechaLarga(s.cita_en, { hora: true })}` : '';
+    const pagada = Boolean(global.APD_PAGO && global.APD_PAGO.yaPago(s));
+    const pasosPagada = { pasos: ['No pagues otra vez: imprime el comprobante del pago que ya hiciste.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
     if (s.estado === 'validada_en_linea' && s.cita_en && !s.cotejo_pausa) {
-      sigue = { pasos: ['Paga los derechos con los datos de abajo e imprime tu comprobante de pago.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
+      sigue = pagada ? pasosPagada : { pasos: ['Paga los derechos con los datos de abajo e imprime tu comprobante de pago.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
     }
     // El expediente físico es de la persona y lo comparten todos sus trámites; se abre en el primer cotejo
     if (persona.numero_expediente && !['borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'cancelada', 'concluida_sin_atender', 'rechazada'].includes(s.estado)) {
@@ -207,7 +209,7 @@
     // no ha pagado, con la advertencia de no pagar dos veces (auditoría integral, alta 3)
     const citaNueva = s.estado === 'validada_en_linea' && s.cita_motivo && s.cita_anterior;
     // En una cita en pausa la persona ya está en su cita: los datos de pago ya no van
-    if (s.estado === 'validada_en_linea' && c && !s.cotejo_pausa) {
+    if (s.estado === 'validada_en_linea' && c && !s.cotejo_pausa && !pagada) {
       // El monto que se le indicó al darle la cita; si entonces aún no había, el vigente de su curso
       const importe = s.pago_monto != null ? s.pago_monto : c.pago_monto;
       const monto = importe != null ? Number(importe).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }) : null;
@@ -324,13 +326,13 @@
     if (citaNueva) {
       // Sin pago, el aviso ya trae sus pasos; no se repiten abajo
       if (s.cita_motivo === 'sin_pago') sigue = '';
-      else sigue = { pasos: ['Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita nueva ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
+      else if (!pagada) sigue = { pasos: ['Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita nueva ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
       // Reabierta porque la inasistencia se registró por error: no se le dice que no se presentó
       if (!reabierta) cambio.push(s.cita_motivo === 'reprogramada'
         // La Secretaría la cambió antes de su día, a petición de la persona (auditoría C8, D2): no cuenta como inasistencia
         ? FormKit.aviso(el('div', { class: 'aviso', 'data-cita-reprogramada': '' }), { tono: 'neutro', titulo: `La Secretaría cambió tu cita del ${fechaCorta(s.cita_anterior)}`, texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, s.reprogramada_motivo ? `Motivo: ${APD.paraTi(s.reprogramada_motivo)}` : null].filter(Boolean) })
         : s.cita_motivo === 'sin_pago'
-        ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: 'No presentaste tu comprobante de pago', texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, APD.tituloPasos()], pasos: ['Si ya pagaste, imprime el comprobante de ese pago: no pagues otra vez.', 'Si todavía no pagas, paga con los datos de abajo e imprime tu comprobante.', `Acude a tu cita nueva ${acudeEl} con el comprobante y los originales de tus documentos.`] })
+        ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: 'No presentaste tu comprobante de pago', texto: [`Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}.`, APD.tituloPasos()], pasos: [...(pagada ? pasosPagada.pasos.slice(0, 1) : ['Si ya pagaste, imprime el comprobante de ese pago: no pagues otra vez.', 'Si todavía no pagas, paga con los datos de abajo e imprime tu comprobante.']), `Acude a tu cita nueva ${acudeEl} con el comprobante y los originales de tus documentos.`] })
         : FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'advertencia', titulo: `No te presentaste a tu cita del ${fechaCorta(s.cita_anterior)}`, texto: `Tu cita nueva es el ${fechaLarga(s.cita_en, { hora: true })}. Si tampoco te presentas, tu solicitud se cierra.` }));
     }
     /* En espera de grupo (P143, sesión de trabajo del 23/10/2026): la Secretaría asigna grupo en un plazo de 15 días

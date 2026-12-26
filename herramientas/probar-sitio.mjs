@@ -8798,6 +8798,18 @@ async function salidasC8(navegador) {
       await revisa('cotejo documental regresado', 'cotejo-regresado');
       const s2 = await page.evaluate((f) => APD.cargar().then((d) => { const s = d.solicitud.find((x) => x.folio === f); return { estado: s.estado, factura: Boolean(s.factura_id), citas: d.cita.filter((x) => x.solicitud_id === s.id && x.resultado === 'pendiente').length }; }), cotejada.folio);
       comprueba(s2.estado === 'validada_en_linea' && s2.factura && s2.citas === 1, t('queda en «Cita asignada», con su factura y una sola cita por atender'));
+      // El correo S10 dice «no pagas otra vez»: «Mis trámites» no pide el pago ni enseña sus datos (revisión del PR 139)
+      await sesion(cotejada.solicitante_id);
+      await page.goto(BASE + 'tramites.html');
+      const fichaPagada = `article[data-folio="${cotejada.folio}"]`;
+      await page.waitForSelector(`${fichaPagada} [data-reabierta]`, { state: 'attached' });
+      const dicePagada = await texto(fichaPagada);
+      comprueba(/No pagues otra vez/.test(dicePagada) && /originales/.test(dicePagada) && /identificación oficial/.test(dicePagada) && !/Paga los derechos|Datos para tu pago|CLABE|datos de abajo/.test(dicePagada), t('con el cotejo documental regresado, la persona ve qué llevar y que no pague otra vez, sin datos de pago'));
+      await revisa('«Mis trámites» con el cotejo documental regresado', 'cotejo-regresado-persona');
+      await page.goto(BASE + `documento.html?folio=${cotejada.folio}&doc=pago`);
+      await page.waitForSelector('[data-cargando][hidden]', { state: 'attached' });
+      comprueba(!/CLABE/.test(await texto('main')), t('la hoja con los datos para pagar tampoco sale'));
+      await sesion(null);
 
       /* 3 · La reposición: el personal y la persona */
       const delPersonal = conRepo('solicitada');

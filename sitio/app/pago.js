@@ -7,6 +7,9 @@
   'use strict';
   const { el } = APD;
 
+  /* La Secretaría regresó un cotejo documental ya terminado: el pago se verificó entonces y no se pide otra vez */
+  const yaPago = (s) => s.estado === 'validada_en_linea' && Boolean(s.lista_para_curso_en);
+
   /* Los renglones del pago de una solicitud (con su cita) o de la reposición de una credencial (con su acta aceptada).
      Devuelve null si no hay nada que pagar o si falta la cuenta: sin cuenta, la hoja no sirve en la ventanilla. */
   function datosDe(datos, { s, a }) {
@@ -14,7 +17,7 @@
     if (!pago.cuenta.length) return null;
     const con = (folio, renglones) => ({ folio, instrucciones: pago.instrucciones, renglones: [...renglones, ...pago.cuenta].filter((p) => p[1]) });
     if (s) {
-      if (s.estado !== 'validada_en_linea' || !s.cita_en || s.cotejo_pausa) return null;
+      if (s.estado !== 'validada_en_linea' || !s.cita_en || s.cotejo_pausa || yaPago(s)) return null;
       const c = APD.curso(datos, s.tipo_acreditacion, s.modalidad) || {};
       const importe = s.pago_monto != null ? s.pago_monto : c.pago_monto;
       return con(s.folio, [['Concepto', c.pago_concepto], ['Monto', importe != null ? APD.moneda(importe) : ''], ['Referencia', s.pago_referencia]]);
@@ -108,5 +111,5 @@
       dice])];
   }
 
-  global.APD_PAGO = { datosDe, imagen, botones, botonImagen, estadoImagen };
+  global.APD_PAGO = { yaPago, datosDe, imagen, botones, botonImagen, estadoImagen };
 }(window));
