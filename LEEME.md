@@ -38,7 +38,7 @@ principio.
 | `datos/ficticios.json` | Expedientes ficticios exportados de la base, con sus mismas tablas (generado) |
 | `datos/examen-ficticio.js` | Banco ficticio del examen en línea: 10 preguntas de opción múltiple sólo para probar la interfaz (el real nunca entra al repositorio, P85) |
 | `sitio/` | Versión de prueba de las pantallas de la persona solicitante y del personal (se publica tal cual en GitHub Pages) |
-| `sitio/formkit/` | Copia sin cambios del Estándar de formularios del SIA 1.9.7 (`SedemaOficina/estandares-sia`, carpeta `formularios/`; generada) |
+| `sitio/formkit/` | Copia sin cambios del Estándar de formularios del SIA 1.9.8 (`SedemaOficina/estandares-sia`, carpeta `formularios/`; generada) |
 | `sitio/app/menu-de-pruebas.js` | Menú de pruebas del estándar `menu-de-pruebas` 1.3 (mismo repositorio y commit; generada, no se edita aquí). Lo propio del sistema va en `sitio/app/pruebas.config.js` y `sitio/app/casos-prueba.js`: una pantalla o un caso nuevo entra ahí en el mismo cambio (`docs/ETAPA-1-PANTALLAS.md`) |
 | `sitio/material/` | PDF del material de estudio (documentos públicos de la Secretaría) |
 | `db/esquemas-formularios/` | Esquema de cada formulario para la validación en el servidor (generado del HTML) |
@@ -69,14 +69,14 @@ paso que falle. Los resultados de la última corrida de cada prueba están en la
 
 ## Cómo se construye y se prueba el sitio
 
-Requiere un clon de `SedemaOficina/estandares-sia` junto a este repositorio (el Estándar de formularios del SIA 1.9.7
-vive en su carpeta `formularios/`) y `npm install` (Playwright para las pruebas). La 1.9.7 no tiene etiqueta: se usa su
-commit `cabdd60`, el mismo que usa GitHub; con otra versión del estándar el sitio saldría distinto. `construir-sitio` anota la versión en `sitio/formkit/LEEME.md`. Playwright necesita su navegador:
+Requiere un clon de `SedemaOficina/estandares-sia` junto a este repositorio (el Estándar de formularios del SIA 1.9.8
+vive en su carpeta `formularios/`) y `npm install` (Playwright para las pruebas). La 1.9.8 no tiene etiqueta: se usa su
+commit `6bd4e31`, el mismo que usa GitHub; con otra versión del estándar el sitio saldría distinto. `construir-sitio` anota la versión en `sitio/formkit/LEEME.md`. Playwright necesita su navegador:
 `npx playwright install chromium`, o `CHROMIUM=<ruta a un Chromium>` en cada prueba. `npm run textos` requiere Python
 con `openpyxl`.
 
 ```sh
-git clone https://github.com/SedemaOficina/estandares-sia ../estandares-sia && git -C ../estandares-sia checkout cabdd60
+git clone https://github.com/SedemaOficina/estandares-sia ../estandares-sia && git -C ../estandares-sia checkout 6bd4e31
 npm run construir-sitio -- ../estandares-sia/formularios   # copia el estándar, la versión, los ficticios y genera los documentos
 npm run probar-esquemas -- ../estandares-sia/formularios   # esquemas del servidor y su validación con validar.mjs
 AXE=../estandares-sia/formularios/vendor/axe-core/axe.min.js npm run probar-sitio   # sirve sitio/ en el puerto 8765 mientras dura (herramientas/con-servidor.sh); teléfono y escritorio, consola, accesibilidad, capturas
@@ -96,7 +96,7 @@ node herramientas/construir-artefacto.mjs <carpeta> # la misma versión de prueb
 
 Cada push y cada PR corren solos en GitHub (`.github/workflows/pruebas.yml`, pestaña «Actions»): la base en un
 PostgreSQL 16 desechable (`probar-base`, y que los ficticios regenerados sean los guardados), y el sitio con el
-estándar 1.9.7 (ESLint, que `sitio/` sea lo que construye el generador, `auditar-campos` del estándar, pendientes y esquemas al día, `probar-sitio` con axe,
+estándar 1.9.8 (ESLint, que `sitio/` sea lo que construye el generador, `auditar-campos` del estándar, pendientes y esquemas al día, `probar-sitio` con axe,
 `probar-lector`, `probar-examen`, `probar-volumen`, `probar-revelado`, `probar-menu` y `acomodos`). Si algo falla, el commit o el PR queda en rojo. No publica: la publicación sigue
 siendo `publicar-sitio.sh`, a mano. Las baterías anotan cada falla y siguen; una parte que se detiene cuenta como falla.
 

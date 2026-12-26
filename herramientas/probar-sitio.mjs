@@ -4611,7 +4611,7 @@ async function estandarAlDia() {
   const leer = (r) => readFileSync(join(raiz, r), 'utf8');
   const paginas = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html'));
   const app = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js')).map((f) => leer(`sitio/app/${f}`)).join('\n');
-  comprueba(/versión 1\.9\.7 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.9.7 (25/12/2026)'));
+  comprueba(/versión 1\.9\.8 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.9.8 (26/12/2026)'));
   // P130: el <img> del logotipo dice el tamaño real del archivo (477 × 96), en todas las páginas
   const png = readFileSync(join(raiz, 'sitio/formkit/imagenes/logotipo-sedema.png'));
   const [ancho, alto] = [png.readUInt32BE(16), png.readUInt32BE(20)];
@@ -4656,6 +4656,134 @@ async function estandarAlDia() {
   comprueba(!conTilde.length, t(`«solo» se escribe sin tilde en las ${paginas.length} páginas${conTilde.length ? '; con tilde: ' + conTilde.join(', ') : ''}`));
   // 1.5.1: «sesionExpira» se retiró del estándar; el proyecto no lo define
   comprueba(!/sesionExpira\s*:/.test(leer('sitio/app/mensajes-usted.js')), t('1.5.1: mensajes-usted.js no define «sesionExpira» (retirado)'));
+}
+
+/* ── Lo que esconde una respuesta (FRM-07, estándar 1.9.8, 26/12/2026; SOLO=escondido) ──
+   Sigue en la página por si fue un clic por error, pero no se envía ni se guarda en el equipo, tampoco un documento (P263); y
+   al recuperar el borrador vuelve todo lo que sí estaba a la vista, aunque dependa de algo que calcula la página (P262). */
+async function loEscondido(navegador) {
+  const t = (m) => `[escondido] ${m}`;
+  const abre = async (ruta, sesion, ancho = 1280) => {
+    const c = await navegador.newContext({ viewport: { width: ancho, height: 900 }, timezoneId: 'America/Mexico_City' });
+    if (sesion) await c.addInitScript((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), sesion);
+    const pg = await c.newPage();
+    const errores = [];
+    pg.on('pageerror', (e) => errores.push(e.message));
+    await pg.goto(BASE + ruta);
+    return { c, pg, errores };
+  };
+  const guardado = (pg) => pg.evaluate(() => { const k = Object.keys(localStorage).find((x) => /^apd\.borrador\.solicitud/.test(x)); return k ? JSON.parse(localStorage.getItem(k)).datos : null; });
+  const guardadoCon = (pg, campo, valor) => pg.waitForFunction(([n, v]) => { const k = Object.keys(localStorage).find((x) => /^apd\.borrador\.solicitud/.test(x)); const d = k && JSON.parse(localStorage.getItem(k)).datos; return d && (v === null ? !(n in d) : d[n] === v); }, [campo, valor], { timeout: 5000 }).then(() => true, () => false);
+  const recupera = async (pg) => { await pg.reload(); await pg.click('[data-borrador="recuperar"]'); await pg.waitForSelector('[data-borrador-recuperado]', { state: 'visible' }); await pg.waitForTimeout(400); };
+
+  // P262 · Dictaminador por primera vez: la situación de la licenciatura y la experiencia dependen de lo que calcula la página
+  for (const ancho of [390, 1280]) {
+    const { c, pg, errores } = await abre('solicitud.html', paraDictaminador.id, ancho);
+    await pg.waitForSelector(pasoVisible);
+    if (await pg.locator('input[name="tipo"]:enabled').count() > 1) await marcar(pg, 'input[name="tipo"][value="dictaminador"]');
+    await aPerfil(pg);
+    await marcar(pg, 'input[name="adscrito"][value="si"]');
+    await marcar(pg, 'input[name="tipo_adscripcion"][value="alcaldia"]');
+    await pg.selectOption('#alcaldia', { index: 1 });
+    const alcaldia = await pg.inputValue('#alcaldia');
+    await pg.selectOption('#nivel_estudios', 'licenciatura');
+    await pg.fill('#carrera', 'Biología');
+    await pg.keyboard.press('Tab');
+    await marcar(pg, 'input[name="estatus_estudios"][value="titulado"]');
+    await pg.fill('#anios_experiencia', '6');
+    comprueba(await guardadoCon(pg, 'anios_experiencia', '6'), t(`${ancho} px: lo que está a la vista se guarda en el borrador`));
+    await recupera(pg);
+    const lee = () => pg.evaluate(() => { const r = (n) => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || ''; return [r('tipo'), r('adscrito'), document.getElementById('alcaldia').value, document.getElementById('nivel_estudios').value, document.getElementById('carrera').value, r('estatus_estudios'), document.getElementById('anios_experiencia').value].join('|'); });
+    comprueba(await lee() === `dictaminador|si|${alcaldia}|licenciatura|Biología|titulado|6`, t(`${ancho} px: al recuperar el borrador vuelven también la situación de los estudios y la experiencia (P262; ${await lee()})`));
+    // Un clic por error no pierde lo escrito, pero mientras está escondido no se guarda
+    await marcar(pg, 'input[name="adscrito"][value="no"]');
+    comprueba(await guardadoCon(pg, 'alcaldia', null), t(`${ancho} px: al contestar «No», la alcaldía sale del borrador`));
+    await marcar(pg, 'input[name="adscrito"][value="si"]');
+    comprueba(await pg.inputValue('#alcaldia') === alcaldia && await pg.isVisible('#alcaldia'), t(`${ancho} px: al volver a «Sí», la alcaldía sigue escrita`));
+    await marcar(pg, 'input[name="adscrito"][value="no"]');
+    await guardadoCon(pg, 'alcaldia', null);
+    await recupera(pg);
+    comprueba((await guardado(pg)).adscrito === 'no' && await pg.inputValue('#alcaldia') === '', t(`${ancho} px: lo que quedó escondido no vuelve con el borrador`));
+    comprueba(!errores.length, t(`${ancho} px: sin errores${errores.length ? ': ' + errores[0] : ''}`));
+    await c.close();
+  }
+
+  // P263 · La constancia fiscal de quien cambia a «A público en general»
+  {
+    const { c, pg, errores } = await abre('solicitud.html', SIN_TRAMITE.id);
+    await aPerfil(pg);
+    await siguiente(pg);
+    await pg.waitForFunction(() => document.querySelector('section[data-paso]:not([hidden])')?.dataset.titulo === 'Documentos');
+    const campo = `doc_${await pg.inputValue('#tramite')}_constancia_situacion_fiscal`;
+    const enBorrador = () => pg.evaluate(async (n) => (await APD_ARCHIVOS_PRUEBA.documentos(APD_SOLICITUD.borradorArchivos.folio)).filter((d) => d.requisito === n).length, campo);
+    const espera = async (n) => { for (let i = 0; i < 25; i++) { if (await enBorrador() === n) return true; await pg.waitForTimeout(200); } return false; };
+    const enPantalla = () => pg.locator(`[data-campo="${campo}"] .lista-arch li`).count();
+    await marcar(pg, 'input[name="factura_datos"][value="si"]');
+    await pg.setInputFiles(`[data-campo="${campo}"] [data-archivos] > input[type="file"]`, PDF);
+    await pg.waitForSelector(`[data-campo="${campo}"] .lista-arch li[data-estado="listo"]`);
+    comprueba(await espera(1), t('la constancia fiscal cargada se guarda con el borrador'));
+    await marcar(pg, 'input[name="factura_datos"][value="no"]');
+    comprueba(await espera(0), t('al elegir «A público en general», la constancia sale del borrador (P263)'));
+    await marcar(pg, 'input[name="factura_datos"][value="si"]');
+    comprueba(await enPantalla() === 1 && await espera(1), t('al volver a «A mi nombre», la constancia sigue en la página y se guarda otra vez'));
+    // Un borrador de una versión anterior trae el documento aunque esté escondido: no vuelve
+    await marcar(pg, 'input[name="factura_datos"][value="no"]');
+    await espera(0);
+    await pg.evaluate((n) => APD_ARCHIVOS_PRUEBA.guardaDocumento(APD_SOLICITUD.borradorArchivos.folio, n, { blob: new Blob(['%PDF-1.4']), nombre: 'viejo.pdf', tipo: 'application/pdf', size: 8 }), campo);
+    await recupera(pg);
+    comprueba(await enPantalla() === 0, t('un documento escondido que trae un borrador anterior no vuelve'));
+    comprueba(!errores.length, t(`constancia: sin errores${errores.length ? ': ' + errores[0] : ''}`));
+    await c.close();
+  }
+
+  // Todos los formularios con preguntas que dependen de otra: se escribe en lo escondido y se revisa qué se enviaría
+  const enviada = datos.solicitud.find((s) => s.estado === 'enviada');
+  const conAcreditacion = datos.acreditacion.find((a) => datos.estado_acreditacion[a.numero] === 'vigente' && datos.solicitante.some((p) => p.id === a.solicitante_id && p.estado === 'activa'));
+  const paginas = [['solicitud.html', SIN_TRAMITE.id], [`revisar.html?folio=${enviada.folio}`], [`cotejo.html?folio=${conCita.folio}`], ['ventanilla.html'], ['corregir.html', conAcreditacion.solicitante_id],
+    [`reposicion.html?numero=${conAcreditacion.numero}`, conAcreditacion.solicitante_id], ['atender-reposicion.html'], ['catalogos.html'], ['configuracion.html'], ['material-personal.html'], ['tramites.html', enviada.solicitante_id]];
+  // La lista de arriba no se queda atrás: toda página con data-si está en ella
+  const conCondicion = readdirSync(join(raiz, 'sitio')).filter((p) => p.endsWith('.html') && /<[^!][^>]*data-si=/.test(readFileSync(join(raiz, 'sitio', p), 'utf8').replace(/<!--[\s\S]*?-->/g, '')));
+  const faltan = conCondicion.filter((p) => !paginas.some(([r]) => r.split('?')[0] === p));
+  comprueba(!faltan.length, t(`se revisan las ${conCondicion.length} páginas con preguntas condicionales${faltan.length ? '; faltan: ' + faltan.join(', ') : ''}`));
+  await Promise.all(paginas.map(async ([ruta, sesion]) => {
+    const { c, pg } = await abre(ruta, sesion);
+    await pg.waitForFunction(() => window.FormKit && FormKit.formulario && document.readyState === 'complete');
+    await pg.waitForTimeout(700);
+    const r = await pg.evaluate(() => {
+      const fugas = new Set(); const probados = new Set(); let formularios = 0;
+      for (const form of document.querySelectorAll('form[data-formkit]')) {
+        if (!form.querySelector('[data-si]')) continue;
+        if (!FormKit.formulario(form)) FormKit.iniciar(form);
+        const inst = FormKit.formulario(form);
+        formularios += 1;
+        const { activo, nombres, envoltura, aplicaCondicionales } = inst.ctx;
+        const revisa = () => {
+          aplicaCondicionales();
+          const escondidos = nombres().filter((n) => !activo(n));
+          for (const n of escondidos) for (const k of envoltura(n).querySelectorAll('input, select, textarea')) {
+            if (k.type === 'checkbox' || k.type === 'radio') k.checked = true;
+            else if (k.tagName === 'SELECT') { const o = [...k.options].find((x) => x.value); if (o) k.value = o.value; }
+            else if (k.type !== 'file' && k.type !== 'hidden') k.value = { date: '2020-01-15', time: '10:00', number: '1' }[k.type] || 'Escondido';
+            probados.add(`${form.id}.${n}`);
+          }
+          aplicaCondicionales();
+          const { datos: d, claves = {}, archivos = [] } = inst.payload();
+          for (const n of escondidos) if (!activo(n) && (n in d || n in claves || archivos.some((a) => a && a.campo === n))) fugas.add(`${form.id}.${n}`);
+        };
+        revisa();
+        for (const n of new Set([...form.querySelectorAll('[data-si]')].map((e) => e.dataset.si.split('=')[0].trim()))) {
+          for (const k of [...form.querySelectorAll('input, select, textarea')].filter((x) => x.name === n)) {
+            if (k.type === 'checkbox' || k.type === 'radio') { k.checked = true; revisa(); if (k.type === 'checkbox') { k.checked = false; revisa(); } }
+            else if (k.tagName === 'SELECT') for (const o of [...k.options].filter((x) => x.value)) { k.value = o.value; revisa(); }
+          }
+        }
+      }
+      return { fugas: [...fugas], probados: probados.size, formularios };
+    });
+    const pagina = ruta.split('?')[0];
+    comprueba(r.formularios > 0 && !r.fugas.length, t(`${pagina}: nada escondido se envía (${r.formularios} formularios, ${r.probados} campos)${r.fugas.length ? ': ' + r.fugas.slice(0, 6).join(', ') : ''}`));
+    await c.close();
+  }));
 }
 
 /* Avisos propios contra FRM-40 (estándar 1.9.6, 25/12/2026): el que responde a una acción se ve y recibe el foco; el que ya
@@ -12109,6 +12237,7 @@ try {
     await parte('estándar en teléfono', () => estandarPantallas(navegador, 390, 844, 'telefono'));
     await parte('estándar en escritorio', () => estandarPantallas(navegador, 1280, 900, 'escritorio'));
   }
+  if (toca('escondido')) await parte('lo que esconde una respuesta', () => loEscondido(navegador));
   if (toca('foco')) await parte('foco y accesibilidad', () => focoAccesibilidad(navegador));
   if (toca('continuidad')) await parte('mensajes y continuidad', () => continuidad(navegador));
   if (toca('encimados')) await parte('pantallas encimadas', () => encimados(navegador));
