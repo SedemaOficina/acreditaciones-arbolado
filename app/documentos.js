@@ -85,7 +85,8 @@
     { clave: 'expediente', titulo: 'Carátula del expediente', de: 'personal', hay: (c) => c.persona, arma: expediente }
   ];
   // La factura sin su PDF (los ficticios) es una muestra armada con lo leído del XML: el título lo dice
-  const tituloDe = (d, c) => (d.clave === 'factura' && !c.pdf ? `${d.titulo} (muestra)` : d.titulo);
+  const tituloDe = (d, c) => (d.clave === 'factura' && !c.pdf ? `${d.titulo} (muestra)`
+    : d.clave === 'cita' && APD_PAGO.yaPago(c.s) ? 'Cita de cotejo documental' : d.titulo);
   const visibles = (c) => DOCUMENTOS.filter((d) => (PERSONAL || d.de === 'persona') && d.hay(c));
   const enlace = (d) => `documento.html?doc=${d.clave}${FOLIO ? `&folio=${encodeURIComponent(FOLIO)}` : ''}${NUMERO ? `&numero=${encodeURIComponent(NUMERO)}` : ''}${GRUPO ? `&grupo=${encodeURIComponent(GRUPO)}` : ''}${conPerfil}`;
 
@@ -167,18 +168,19 @@
       ] });
   }
 
-  /* 4 · Cita de cotejo con los datos de pago */
+  /* 4 · Cita de cotejo con los datos de pago; sin ellos si el pago ya se verificó (cotejo documental regresado) */
   function cita(datos, c) {
     const importe = c.s.pago_monto != null ? c.s.pago_monto : c.curso && c.curso.pago_monto;
     const pago = APD.pago(datos);
-    return hoja(datos, { titulo: 'CITA DE COTEJO DOCUMENTAL', subtitulo: 'Y DATOS PARA EL PAGO', folioDoc: c.s.folio, asunto: 'Cita para el cotejo documental y verificación del pago.',
+    const pagada = APD_PAGO.yaPago(c.s);
+    return hoja(datos, { titulo: 'CITA DE COTEJO DOCUMENTAL', subtitulo: pagada ? '' : 'Y DATOS PARA EL PAGO', folioDoc: c.s.folio, asunto: pagada ? 'Cita para repetir el cotejo documental.' : 'Cita para el cotejo documental y verificación del pago.',
       cuerpo: [
         datosPersona(datos, c),
         el('div', { class: 'doc-recuadro' }, [APD.datosLista([
           ['Fecha y hora', fechaLarga(c.s.cita_en, { hora: true })],
           ['Lugar', sedeTexto(datos)]
         ])]),
-        seccion('Datos para el pago', [APD.datosLista([
+        pagada ? parrafo('No pagues otra vez: lleva el comprobante del pago que ya hiciste.') : seccion('Datos para el pago', [APD.datosLista([
           ['Concepto', c.curso && c.curso.pago_concepto],
           ['Monto', importe != null ? APD.moneda(importe) : 'Sin monto'],
           ['Referencia', c.s.pago_referencia]
@@ -188,7 +190,7 @@
         seccion('Lleva a tu cita', el('ol', { class: 'doc-pasos' }, [
           el('li', { texto: 'Tu identificación oficial vigente.' }),
           el('li', { texto: 'Los originales de los documentos que cargaste, sin copias.' }),
-          el('li', { texto: 'El comprobante de tu pago, impreso.' }),
+          el('li', { texto: pagada ? 'El comprobante del pago que ya hiciste, impreso.' : 'El comprobante de tu pago, impreso.' }),
           // Quien pidió factura a público en general puede pedirla a su nombre en la cita (0.126; Liber, ficha del 21/12/2026)
           c.s.factura_con_datos === false ? el('li', { texto: 'Si ahora quieres tu factura a tu nombre, tu constancia de situación fiscal.' }) : null
         ].filter(Boolean))),
