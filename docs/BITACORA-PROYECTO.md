@@ -3934,3 +3934,20 @@ Liber lo eligió en la ficha del 25/12/2026, tras el repaso contra las skills. S
 - Cuatro hallazgos para el estándar: P258 a P261. «Ir al contenido» y los avisos que llegan solos bajan lo que mide la barra.
 - La franja enlaza ahora «Proceso y reglas» (`docs/PROCESO-Y-REGLAS.md`) en lugar del mapa del trámite, que queda en el tablero privado.
 - Reglas del trámite, base, lineamientos y correos, sin cambios.
+
+## 2026-12-26 · Bloque 215 · Estándar de formularios 1.9.8
+
+Sube de la 1.9.7 (`cabdd60`) a la 1.9.8 (`6bd4e31`), según su CHANGELOG.
+
+- `sitio/formkit/` es la copia de la 1.9.8; `pruebas.yml` y LEEME usan el mismo commit. El menú de pruebas sale de ese commit y no
+  cambia.
+- Lo escondido no se guarda en el equipo (P255 del estándar). Al subir la versión sin más, quien recuperaba su borrador de
+  dictaminador perdía la situación de su licenciatura y, si podía pedir las dos acreditaciones, sus años de experiencia: dependen
+  de datos que calcula la página y no van en el borrador. `solicitud.js` los calcula antes de reponer los valores (P262).
+- `config-solicitud.js`: un documento escondido tampoco se guarda con el borrador ni vuelve de uno anterior (P263).
+- No había rodeos del proyecto que la 1.9.8 resuelva. El cambio de las listas (P256 del estándar) no se nota: las del sistema no
+  llevan detalle junto al nombre.
+- Pruebas: SOLO=escondido (nuevo) cubre lo anterior y, en las 11 páginas con preguntas condicionales, escribe en lo escondido y
+  confirma que no se envía. Sin los dos arreglos, falla en cuatro comprobaciones.
+- 130 vistas (65 pantallas y casos, a 390 y 1280 px) comparadas con la 1.9.7: idénticas.
+- Base, lineamientos, correos y mapa del trámite, sin cambios.

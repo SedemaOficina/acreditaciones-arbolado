@@ -64,11 +64,15 @@ const borradorArchivos = (() => {
   let lectura = null;
   let borrado = null;
   const enFila = (fn) => { fila = fila.then(fn, fn); return fila; };
+  /* Lo que esconde una respuesta no se guarda en el equipo (FRM-07, 1.9.8). El núcleo lo cumple con los campos; el módulo de
+     archivos le pasa al proveedor también los escondidos, así que se revisa aquí (P263): la constancia fiscal de quien
+     cambió a «factura al público en general» sigue en la página, pero ya no en el borrador. */
+  const escondido = (campo) => { const f = FormKit.formulario(document.getElementById('formulario')); return Boolean(f && !f.ctx.activo(campo)); };
   window.addEventListener('beforeunload', (e) => { if (sinGuardar.size) { e.preventDefault(); e.returnValue = ''; } });
   return {
     folio,
     guarda(campo, archivos) {
-      const f = archivos[0] || null;
+      const f = (!escondido(campo) && archivos[0]) || null;
       if ((guardados.has(campo) ? guardados.get(campo) : null) === f) return null;
       guardados.set(campo, f);
       if (!P) { if (f) sinGuardar.add(campo); return null; }
@@ -84,6 +88,8 @@ const borradorArchivos = (() => {
       return lectura.then((lista) => {
         const d = (lista || []).filter((x) => x.requisito === campo && x.blob).sort((a, b) => String(a.cargado_en).localeCompare(String(b.cargado_en))).pop();
         if (!d) return [];
+        // Un borrador de antes de la 1.9.8 puede traer un documento escondido: no vuelve, y se borra al guardar otra vez
+        if (escondido(campo)) { guardados.set(campo, d); return []; }
         const f = new File([d.blob], d.nombre_original, { type: d.tipo_mime || d.blob.type });
         guardados.set(campo, f);
         return [f];
