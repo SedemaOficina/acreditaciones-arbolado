@@ -10087,7 +10087,7 @@
    "tipo": "texto",
    "clave": "examen_lugar",
    "nivel": "A",
-   "valor": "Salón de cómputo del PILARES Vivero Nezahualcóyotl",
+   "valor": "Vivero Nezahualcóyotl",
    "nombre": "Lugar del examen",
    "descripcion": "Dónde se presenta el examen el último día del curso; se muestra a la persona y al personal con el grupo (lineamientos, arts. 8 y 38; configuración, 13/12/2026).",
    "actualizado_por": ""
