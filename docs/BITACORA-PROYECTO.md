@@ -4061,3 +4061,20 @@ Continúa el bloque 222. Liber lo aprobó el 27/12/2026.
 - Una cuenta se bloquea por identidad sólo al registrar en su cita que no es la persona. El estado de una cuenta y el bloqueo de su
   entrada los cambia la Dirección o la administración (`perfiles_reabren`).
 - REGLAS, al día. PROCESO-Y-REGLAS ya lo decía así en su tabla de permisos. Lineamientos, correos y pantallas, sin cambios.
+
+## 2026-12-27 · Bloque por asignar · Portada de dos caminos, contraseña y acceso para personal
+
+Pedido de Liber del 27/12/2026: la portada se veía vacía y mezclaba a quien tramita con quien verifica.
+
+- **Portada** (`index.html`): ilustración propia (`imagenes/portada-arbolado.svg`, sin fotografías ni marcas ajenas) y dos caminos,
+  tramitar y verificar. Con la sesión abierta, el primero lleva a «Mis trámites». Sin formulario y sin material de estudio.
+- **`pasos-y-requisitos.html`**: lo que estaba al final del inicio, igual.
+- **«Mostrar contraseña»** (`app/ver-contrasena.js`): casilla debajo del campo en «Entrar», «Crea tu cuenta», «Crea otra contraseña» y
+  «Acceso para personal». El campo lleva `data-sin-mostrar`, del estándar. La casilla la pone el script: el lector de esquemas del
+  estándar la tomaba por parte del campo anterior.
+- **Contraseña olvidada**: `recuperar.html` y `nueva-contrasena.html`, con el formato propio `codigo-correo`. La CURP pasa por
+  `sessionStorage`, nunca por la dirección. No se manda ningún correo: el código ficticio se dice en la pantalla.
+- **`acceso-personal.html`**, simulado con los usuarios ficticios de cada perfil. «Cerrar sesión» del personal lleva ahí.
+- Contrato de la API: `cta-olvide` y `cta-codigo` ya tienen su pantalla y su formulario.
+- Menú de pruebas: cuatro paradas nuevas. Pruebas: `SOLO=portada`, en teléfono y escritorio.
+- Lista de correos: sin cambios (C1 y C3 ya estaban). Lineamientos, base y reglas del trámite, sin cambios.

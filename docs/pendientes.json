@@ -165,7 +165,7 @@
       "bloquea": "etapa 2",
       "desde": "2026-10-14",
       "titulo": "Cuentas del personal en acceso, recurso apd, con seis perfiles",
-      "recomendacion": "Misma reunión con el SIA. Los seis perfiles que ya usan las pantallas: atención de trámites (revisión y cotejo documental, y arma los grupos), facturación, capacitación (asigna a la persona instructora y confirma cada grupo), persona instructora, directivo (consulta, y cancela acreditaciones) y administración. Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en sus reglas."
+      "recomendacion": "Misma reunión con el SIA. Los seis perfiles que ya usan las pantallas: atención de trámites (revisión y cotejo documental, y arma los grupos), facturación, capacitación (asigna a la persona instructora y confirma cada grupo), persona instructora, directivo (consulta, y cancela acreditaciones) y administración. Preguntar también si el SIA ya tiene su pantalla de entrada (la portada enlazaría a ella en lugar de «Acceso para personal»), si el usuario es el correo o un nombre, y cómo recupera el personal su contraseña. Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en sus reglas."
     },
     {
       "id": "P28",

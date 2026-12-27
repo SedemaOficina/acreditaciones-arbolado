@@ -28,6 +28,7 @@ Quién puede hacer cada cosa lo decide la base con parámetros (`perfiles_arman_
 
 | Pantalla | Página | Qué hace |
 |---|---|---|
+| Acceso para personal | `acceso-personal.html` | Usuario y contraseña del SIA; abre el inicio de cada perfil. Se llega desde el pie de la portada y al cerrar sesión. Si el SIA ya tiene su pantalla de entrada, el enlace lleva a ella y ésta se quita (P27) |
 | Revisión documental | `revision.html` | Solicitudes enviadas, arriba la que más espera. Búsqueda y filtros por acreditación, nueva o renovación y revisión. Señala carrera por clasificar, perfil que podría no cumplir y documentos corregidos |
 | Revisar una solicitud | `revisar.html?folio=` | Un paso por documento, con el documento al lado y «Qué revisar»; «Perfil», solo en dictaminador; «Resultado» y «Fecha de la cita». En una solicitud reenviada se revisa lo corregido |
 | Cotejo documental | `citas.html` | Citas del día, con «Hoy», los siguientes cinco días hábiles e «Ir a una fecha». La búsqueda abarca todos los días |

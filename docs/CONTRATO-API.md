@@ -139,7 +139,7 @@ Lo puede leer cualquiera. No lleva sesión y no devuelve datos de una persona, s
 Requisitos, cuotas y duración de los cuatro cursos. Bloque 2.
 
 - **Quién:** Sin cuenta
-- **Pantallas:** `index`
+- **Pantallas:** `pasos-y-requisitos`
 - **Devuelve:** `curso.reglas`, `requisito.publico`, `requisito.curso`, `cuota.vigente`, `parametro.publico`
 
 #### `GET /publico/acreditaciones/:numero`
@@ -200,21 +200,23 @@ Pedir la cuenta: guarda los datos y la fotografía, y manda el código al correo
 Escribir el código y crear la contraseña. Bloque 3.
 
 - **Quién:** Sin cuenta
-- **Pantallas:** `cuenta`, `entrar`
+- **Pantallas:** `cuenta`, `nueva-contrasena`
 - **Límite:** por conexión y por cuenta
+- **Recibe:** formulario `nueva-contrasena`
 - **Guarda:** `solicitante` (cambia contrasena_hash, estado, intentos_fallidos, bloqueada_hasta, debe_cambiar_contrasena) · `sesion_solicitante` (cambia cerrada_en)
 - **Responde:** 200 y a «Entra a tu cuenta»; no abre sesión
 - **Correos:** C6, C3
 - **Depende de:** P252, P25
-- Sirve para la cuenta nueva y para la contraseña olvidada. La contraseña nueva se revisa antes de gastar el código. Al cambiarla se cierran las demás sesiones. Una cuenta bloqueada por identidad sigue bloqueada.
+- Sirve para la cuenta nueva y para la contraseña olvidada. La petición lleva también la CURP del paso anterior, que no se vuelve a pedir ni va en la dirección. La contraseña nueva se revisa antes de gastar el código. Al cambiarla se cierran las demás sesiones. Una cuenta bloqueada por identidad sigue bloqueada.
 
 #### `POST /cuenta/olvide`
 
 Pedir un código porque olvidó su contraseña. Bloque 3.
 
 - **Quién:** Sin cuenta
-- **Pantallas:** `index`, `entrar`
+- **Pantallas:** `recuperar`
 - **Límite:** por conexión y por cuenta
+- **Recibe:** formulario `recuperar`
 - **Responde:** 200, siempre igual, exista o no la cuenta
 - **Correos:** C2
 - **Depende de:** P25
@@ -224,7 +226,7 @@ Pedir un código porque olvidó su contraseña. Bloque 3.
 Entrar con CURP y contraseña. Bloque 3.
 
 - **Quién:** Sin cuenta
-- **Pantallas:** `index`, `entrar`
+- **Pantallas:** `entrar`
 - **Límite:** por conexión y por cuenta
 - **Recibe:** formulario `entrar`
 - **Guarda:** `sesion_solicitante` (alta)

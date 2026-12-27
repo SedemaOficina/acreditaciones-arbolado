@@ -43,11 +43,12 @@
       <label class="etiqueta" for="usuario">Usuario</label>
       <input class="control" id="usuario" name="usuario" type="text" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false">
     </div>
-    <div class="campo" data-campo="contrasena" data-requerido data-sensible
+    <div class="campo" data-campo="contrasena" data-requerido data-sensible data-sin-mostrar
          data-finalidad="Comprobar que quien entra es la persona titular de la cuenta." data-uso="Comprobar el acceso; no se guarda.">
       <label class="etiqueta" for="contrasena">Contraseña</label>
       <input class="control" id="contrasena" name="contrasena" type="password" autocomplete="current-password">
     </div>
+    <div class="contrasena-opciones" data-mostrar="contrasena"></div>
     <!-- Trampa para programas automáticos: una persona no la ve ni la llena. -->
     <div class="solo-lector" aria-hidden="true" data-trampa><label>No llenar <input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
 
@@ -79,6 +80,7 @@
 <script src="formkit/js/iconos.js?v=1.9.8" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.8" defer></script>
 <script src="app/entrar.js?v=0.170" defer></script>
+<script src="app/ver-contrasena.js?v=0.170" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/casos-prueba.js?v=0.170" defer></script>
 <script src="app/pruebas.js?v=0.170" defer></script>

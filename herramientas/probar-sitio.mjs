@@ -320,10 +320,13 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   page.on('pageerror', (e) => errores.push(`${page.url()} · ${e.message}`));
   const t = (m) => `[${sufijo}] ${m}`;
 
-  // Inicio
-  await page.goto(BASE + 'index.html');
+  // Pasos y requisitos (página propia desde el 27/12/2026) e inicio
+  await page.goto(BASE + 'pasos-y-requisitos.html');
   await page.waitForSelector('[data-requisitos] details');
-  comprueba(await page.locator('[data-requisitos] details').count() === 4, t('inicio: requisitos de los 4 cursos, desde el catálogo'));
+  comprueba(await page.locator('[data-requisitos] details').count() === 4, t('pasos y requisitos: requisitos de los 4 cursos, desde el catálogo'));
+  await sinDesborde(page, t('pasos y requisitos'));
+  await page.goto(BASE + 'index.html');
+  await page.waitForSelector('#version-sia:not(:empty)');
   comprueba(/Versión de prueba 0\.\d+/.test(await page.textContent('#version-sia')), t('inicio: versión de prueba visible'));
   await sinDesborde(page, t('inicio'));
   await captura(page, `01-inicio-${sufijo}`);
@@ -331,7 +334,6 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba((await page.getAttribute('meta[name="robots"]', 'content')) === 'noindex, nofollow', t('inicio: los buscadores no indexan la prueba'));
   await page.evaluate(() => { localStorage.setItem('apd.perfiles', '{"x":{"telefono":"5500000000"}}'); localStorage.setItem('apd.prueba.ultimo_uso', String(Date.now() - 8 * 864e5)); });
   await page.reload();
-  await page.waitForSelector('[data-requisitos] details');
   await page.waitForFunction(() => Number(localStorage.getItem('apd.prueba.ultimo_uso')) > Date.now() - 6e4);
   comprueba(await page.evaluate(() => localStorage.getItem('apd.perfiles') === null), t('lo guardado en el navegador se borra solo a los 7 días sin usar la prueba'));
 
@@ -373,13 +375,14 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await cargaFoto(page);
   await sigPaso(page);
   comprueba(/^Escribe otra vez tu contraseña/.test(await page.textContent('label[for="contrasena2"]')), t('cuenta: la segunda contraseña dice «Escribe otra vez tu contraseña»'));
-  // «Mostrar» deja ver la contraseña y «Ocultar» la vuelve a tapar (2026-10-17)
+  // «Mostrar contraseña» es una casilla debajo de los campos, no un botón dentro (Liber, 27/12/2026)
   await page.fill('#contrasena', 'una frase larga de prueba');
-  await page.click('[data-ver-contrasena][aria-controls="contrasena"]');
-  const visible = await page.getAttribute('#contrasena', 'type');
-  await page.click('[data-ver-contrasena][aria-controls="contrasena"]');
-  comprueba(visible === 'text' && await page.getAttribute('#contrasena', 'type') === 'password' && await page.inputValue('#contrasena') === 'una frase larga de prueba',
-    t('cuenta: «Mostrar» deja ver la contraseña y «Ocultar» la tapa'));
+  await page.check('[data-ver-contrasenas]');
+  const visibles = await page.$$eval('#contrasena, #contrasena2', (l) => l.map((x) => x.type).join());
+  await page.uncheck('[data-ver-contrasenas]');
+  comprueba(visibles === 'text,text' && await page.$$eval('#contrasena, #contrasena2', (l) => l.map((x) => x.type).join()) === 'password,password'
+    && await page.inputValue('#contrasena') === 'una frase larga de prueba' && await page.locator('[data-ver-contrasena]').count() === 0,
+    t('cuenta: la casilla «Mostrar contraseña» deja ver las dos y al quitarla se tapan; sin botón dentro del campo'));
   if (ancho >= 760) comprueba(await page.evaluate(() => Math.abs(document.getElementById('contrasena').getBoundingClientRect().top - document.getElementById('contrasena2').getBoundingClientRect().top) < 2),
     t('cuenta: la contraseña y la que se escribe otra vez quedan a la misma altura'));
   await page.goto(BASE + 'cuenta.html');
@@ -1045,7 +1048,7 @@ async function solicitudRegresos(navegador, ancho, alto, sufijo) {
 
   // B12: con la sesión abierta, el inicio y «Crea tu cuenta» llevan a «Mis trámites»
   await page.goto(BASE + 'index.html');
-  comprueba(await page.waitForSelector('.menu-inicio a[href="tramites.html"]', { timeout: 3000 }).then(() => true, () => false) && await page.locator('.menu-inicio a[href="entrar.html"]').count() === 0,
+  comprueba(await page.waitForSelector('[data-camino-tramite] a[href="tramites.html"]', { timeout: 3000 }).then(() => true, () => false) && await page.locator('[data-camino-tramite] a[href="entrar.html"]').count() === 0,
     t('B12: con sesión, el inicio ofrece «Mis trámites» en lugar de «Crea tu cuenta» y «Entra»'));
   await page.goto(BASE + 'cuenta.html');
   comprueba(await page.waitForSelector('[data-con-sesion]:not([hidden]) a[href="tramites.html"]', { timeout: 3000 }).then(() => true, () => false),
@@ -4233,7 +4236,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
   const page = await navegador.newPage({ timezoneId: ZONA, viewport: { width: ancho, height: alto }, reducedMotion: 'reduce' });
   await page.goto(BASE + 'index.html');
   await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), paraDictaminador.id);
-  const pantallas = [['index.html'], ['cuenta.html'], ['cuenta.html', 'con errores'], ['entrar.html'], ['tramites.html'], ['datos.html'], ['solicitud.html?tipo=dictaminador'], ['solicitud.html?tipo=dictaminador', 'con errores'], ['verificar.html'],
+  const pantallas = [['index.html'], ['pasos-y-requisitos.html'], ['acceso-personal.html'], ['recuperar.html'], ['nueva-contrasena.html'], ['cuenta.html'], ['cuenta.html', 'con errores'], ['entrar.html'], ['tramites.html'], ['datos.html'], ['solicitud.html?tipo=dictaminador'], ['solicitud.html?tipo=dictaminador', 'con errores'], ['verificar.html'],
     ['revision.html'], [`revisar.html?folio=${porClasificar.folio}`], [`revisar.html?folio=${porClasificar.folio}`, 'con errores'], [`revisar.html?folio=${noCumple.folio}`, 'rechazo'], [`revisar.html?folio=${porClasificar.folio}`, 'visor'],
     // «Grupos» (22/12/2026): tablero, «Armar grupo» (con el error de personas y el calendario abierto), por qué no se puede y las pantallas cortas
     ['grupos.html'], ['grupos.html?curso=dictaminador-nueva'], ['grupos.html?curso=dictaminador-nueva', 'sin personas'], ['grupos.html?curso=dictaminador-nueva', 'calendario'], ['grupos.html?curso=poda-nueva'],
@@ -7210,11 +7213,11 @@ async function sesion23(navegador) {
       comprueba(ok, t(`nuevos 4 y 5: en ${pagina}, la constancia dice al personal que sea del mes en curso (pendiente P196)${pagina === 'cotejo.html' ? ', de la persona solicitante y qué se toma de ella' : ', en «Qué revisar»'}`));
     }
     const { c, page, errores } = await nuevo(1280, 900);
-    await page.goto(BASE + 'index.html');
+    await page.goto(BASE + 'pasos-y-requisitos.html');
     await page.waitForSelector('[data-requisitos] details');
     const req = await page.textContent('[data-requisitos]');
     comprueba(/Constancia de situación fiscal\. Tuya, como persona solicitante/.test(req) && !/\[pendiente/.test(req) && /Comprobante de domicilio \(si aplica\)\. De luz.*La primera vez se pide; después, solo si cambiaste de domicilio\./.test(req) && !errores.length,
-      t('nuevos 4 y 5 y P03: el inicio lista la constancia de la persona solicitante y el comprobante de domicilio, que se pide la primera vez (ficha D2, 14/12/2026)'));
+      t('nuevos 4 y 5 y P03: «Pasos y requisitos» lista la constancia de la persona solicitante y el comprobante de domicilio, que se pide la primera vez (ficha D2, 14/12/2026)'));
     await c.close();
   });
 
@@ -7274,10 +7277,10 @@ async function sesion23(navegador) {
     const casos = globalThis.APD_CASOS_PRUEBA;
     comprueba(['dict-puede', 'dict-menos-dos', 'dict-corte'].every((k) => casos.claves().includes(k)), t('nuevo 3: el menú de pruebas trae los casos «con 2 años», «con menos» y «con un corte»'));
     const { c, page } = await nuevo(1280, 900);
-    await page.goto(BASE + 'index.html');
+    await page.goto(BASE + 'pasos-y-requisitos.html');
     await page.waitForSelector('[data-requisitos] details');
     comprueba(/de poda y derribo durante al menos 2 años consecutivos, y vigente/.test(await page.textContent('#t-renovar + p, .seccion')) || /durante al menos 2 años consecutivos/.test(await page.textContent('main')),
-      t('nuevo 3: el inicio lo explica antes de empezar'));
+      t('nuevo 3: «Pasos y requisitos» lo explica antes de empezar'));
     await c.close();
   });
 
@@ -9902,7 +9905,7 @@ async function letrerosAyuda(navegador) {
   const sPausa = datos.solicitud.find((x) => x.id === pausaHoy.solicitud_id);
   // [pantalla, dirección, sesión, lo que hay que esperar, la acción principal, el título del letrero, 'arriba' si va al principio]
   const PANTALLAS = [
-    ['inicio', 'index.html', null, '.menu-inicio', '.menu-inicio .menu-opcion', '¿Necesitas ayuda?'],
+    ['inicio', 'index.html', null, '.portada', '.camino .btn', '¿Necesitas ayuda?'],
     ['Crea tu cuenta (primer paso)', 'cuenta.html', null, '#formulario[data-formkit="listo"] section[data-paso]:not([hidden])', 'section[data-paso]:not([hidden]) [data-accion="siguiente"]', '¿Necesitas ayuda para crear tu cuenta?', 'arriba'],
     ['Entrar', 'entrar.html', null, '#formulario', '[data-accion="enviar"]', '¿Necesitas ayuda para entrar?'],
     ['solicitud al corregir (documentos)', `solicitud.html?folio=${conObsS.folio}`, conObsS.solicitante_id, 'section[data-titulo="Documentos"]:not([hidden])', 'section[data-paso]:not([hidden]) [data-accion="siguiente"]', '¿Necesitas ayuda con tus documentos?'],
@@ -12469,6 +12472,114 @@ async function pantallas26(navegador) {
   }
 }
 
+/* Portada de dos caminos, «Mostrar contraseña», contraseña olvidada y acceso para personal (Liber, 27/12/2026) */
+async function portada(navegador, ancho, alto) {
+  const t = (m) => `[portada ${ancho}] ${m}`;
+  const c = await navegador.newContext({ timezoneId: ZONA, viewport: { width: ancho, height: alto } });
+  const page = await c.newPage();
+  const persona = datos.solicitante.find((p) => p.id === conCita.solicitante_id);
+  const errores = [];
+  page.on('console', (m) => { if (m.type() === 'error') errores.push(`${page.url()} · ${m.text()}`); });
+  page.on('pageerror', (e) => errores.push(`${page.url()} · ${e.message}`));
+  const llega = (re) => page.waitForURL(re, { timeout: 5000 }).then(() => true, () => false);
+  const aviso = () => page.waitForSelector('[data-estado-envio]:not([hidden])', { timeout: 5000 }).then((e) => e.textContent(), () => '');
+
+  await page.goto(BASE + 'index.html');
+  await page.waitForSelector('#version-sia:not(:empty)');
+  comprueba((await page.$$eval('.camino-titulo', (l) => l.map((x) => x.textContent).join(' · '))) === 'Tramita tu acreditación · Verifica una acreditación'
+    && await page.locator('main form, main a[href^="material"]').count() === 0, t('dos caminos, sin formulario ni «Material de estudio»'));
+  comprueba(await page.$eval('.portada-imagen', (i) => i.complete && i.naturalWidth > 0 && i.alt === ''), t('la ilustración se carga y es decorativa'));
+  await sinDesborde(page, t('inicio'));
+  await captura(page, `portada-${ancho}`);
+  await page.click('.camino a[href="pasos-y-requisitos.html"]');
+  comprueba(await llega(/pasos-y-requisitos\.html/), t('el inicio lleva a «Pasos y requisitos»'));
+
+  // Entrar: casilla debajo del campo y enlace a su pantalla
+  await page.goto(BASE + 'index.html');
+  await page.click('[data-camino-tramite] a[href="entrar.html"]');
+  await page.waitForSelector('#contrasena');
+  const debajo = await page.evaluate(() => document.querySelector('[data-ver-contrasenas]').getBoundingClientRect().top >= document.getElementById('contrasena').getBoundingClientRect().bottom);
+  comprueba(debajo && await page.locator('[data-ver-contrasena]').count() === 0, t('entrar: «Mostrar contraseña» va debajo del campo, sin botón encima'));
+  await page.fill('#contrasena', 'algo');
+  await page.focus('[data-ver-contrasenas]');
+  await page.keyboard.press('Space');
+  const vista = await page.getAttribute('#contrasena', 'type');
+  await page.fill('#curp', persona.curp);
+  await page.click('[data-accion="enviar"]');
+  comprueba(vista === 'text' && /no coinciden/.test(await aviso()) && await page.getAttribute('#contrasena', 'type') === 'password' && !await page.isChecked('[data-ver-contrasenas]'),
+    t('entrar: la casilla funciona con el teclado y al enviar la contraseña se tapa'));
+  await captura(page, `portada-entrar-${ancho}`);
+
+  // Contraseña olvidada
+  await page.goto(BASE + 'nueva-contrasena.html');
+  comprueba(await page.isVisible('[data-sin-codigo]') && await page.isHidden('#formulario'), t('nueva contraseña: sin haber pedido el código, lleva a pedirlo'));
+  await page.goto(BASE + 'entrar.html');
+  await page.click('text=¿Olvidaste tu contraseña?');
+  await llega(/recuperar\.html/);
+  await page.fill('#curp', 'GOHA900101HDFXXX00');
+  await page.click('[data-accion="enviar"]');
+  comprueba(/recuperar\.html/.test(page.url()), t('recuperar: una CURP mal escrita no avanza'));
+  const pide = async (curp) => {
+    await page.goto(BASE + 'recuperar.html');
+    await page.fill('#curp', curp);
+    await page.click('[data-accion="enviar"]');
+    await llega(/nueva-contrasena\.html$/);
+    await page.waitForSelector('[data-codigo-ficticio]:not([hidden])');
+    return page.textContent('#formulario .bajada');
+  };
+  await captura(page, `portada-recuperar-${ancho}`);
+  const sinCuenta = datos.solicitante.find((p) => p.estado === 'sin_activar');
+  const textoSin = await pide(sinCuenta.curp);
+  const textoCon = await pide(persona.curp);
+  comprueba(textoSin === textoCon && !(await page.url()).includes(persona.curp), t('recuperar: dice lo mismo con cuenta y sin ella, y la CURP no va en la dirección'));
+  const codigo = await page.textContent('[data-codigo-ficticio] .mono');
+  const NUEVA = 'otra frase larga de prueba';
+  const guarda = async (cod) => {
+    await page.fill('#codigo', cod); await page.fill('#contrasena', NUEVA); await page.fill('#contrasena2', NUEVA);
+    await page.click('[data-accion="enviar"]');
+  };
+  await guarda(codigo === '000000' ? '111111' : '000000');
+  comprueba(await page.waitForSelector('.resumen-errores', { timeout: 5000 }).then(async (e) => /no es correcto o ya venció/.test(await e.textContent()), () => false), t('nueva contraseña: un código equivocado no la cambia'));
+  await sinDesborde(page, t('nueva contraseña'));
+  await captura(page, `portada-nueva-contrasena-${ancho}`);
+  await guarda(codigo);
+  comprueba(await page.waitForSelector('[data-listo]:not([hidden])', { timeout: 5000 }).then(() => true, () => false), t('nueva contraseña: con el código correcto se guarda'));
+  const entra = async (curp, contrasena) => {
+    await page.goto(BASE + 'entrar.html');
+    await page.fill('#curp', curp); await page.fill('#contrasena', contrasena);
+    await page.click('[data-accion="enviar"]');
+  };
+  await entra(persona.curp, 'Prueba-ficticia-2026');
+  const vieja = await aviso();
+  await entra(persona.curp, NUEVA);
+  comprueba(/no coinciden/.test(vieja) && await llega(/tramites\.html/), t('entrar: la contraseña anterior ya no sirve y la nueva sí'));
+  // Cambiar la contraseña no desbloquea una cuenta bloqueada por identidad
+  await page.waitForLoadState('networkidle');
+  await page.goto(BASE + 'index.html');
+  await page.evaluate(() => localStorage.removeItem('apd.sesion'));
+  const bloqueada = datos.solicitante.find((p) => p.estado === 'bloqueada');
+  await pide(bloqueada.curp);
+  await guarda(await page.textContent('[data-codigo-ficticio] .mono'));
+  await page.waitForSelector('[data-listo]:not([hidden])');
+  await entra(bloqueada.curp, NUEVA);
+  comprueba(/bloqueada/.test(await aviso()), t('nueva contraseña: una cuenta bloqueada sigue bloqueada'));
+
+  // Acceso para personal: aparte, desde el pie
+  await page.goto(BASE + 'index.html');
+  await page.click('.pie a[href="acceso-personal.html"]');
+  await llega(/acceso-personal\.html/);
+  await sinDesborde(page, t('acceso para personal'));
+  await captura(page, `portada-acceso-personal-${ancho}`);
+  await page.fill('#usuario', 'revision.prueba'); await page.fill('#contrasena', 'otra');
+  await page.click('[data-accion="enviar"]');
+  comprueba(/no coinciden\. Revise/.test(await aviso()), t('acceso para personal: una contraseña equivocada no entra y no dice cuál dato falló'));
+  await page.fill('#contrasena', await page.textContent('[data-contrasena-ficticia]'));
+  await page.click('[data-accion="enviar"]');
+  comprueba(await llega(/revision\.html/), t('acceso para personal: entra al inicio de su perfil'));
+  comprueba(!errores.length, t(`sin errores en consola ${errores.join(' | ')}`));
+  await c.close();
+}
+
 // SOLO=guardado corre sólo el recorrido guardado y los caminos del cotejo; SOLO=grupos, sólo grupos y asistencia (para depurar)
 const solo = process.env.SOLO || '';
 const toca = (...nombres) => !solo || nombres.includes(solo);
@@ -12480,6 +12591,10 @@ try {
   if (toca('carga')) await parte('carga de los scripts', () => cargaScripts(navegador));
   if (toca('pago')) await parte('dónde pagar', () => dondePagar(navegador));
   if (toca('mapa')) await parte('mapa de la sede', () => mapaSede(navegador));
+  if (toca('portada')) {
+    await parte('portada en teléfono', () => portada(navegador, 390, 844));
+    await parte('portada en escritorio', () => portada(navegador, 1280, 900));
+  }
   if (toca('orden')) {
     await parte('orden de «Mis trámites» en teléfono', () => ordenMisTramites(navegador, 390, 844));
     await parte('orden de «Mis trámites» en escritorio', () => ordenMisTramites(navegador, 1280, 900));

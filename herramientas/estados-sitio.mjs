@@ -38,6 +38,8 @@ export const ESTADOS = [
   ['acceso-personal', 'acceso-personal.html', null],
   ['crear-cuenta', 'cuenta.html', null],
   ['entrar', 'entrar.html', null],
+  ['recuperar', 'recuperar.html', null],
+  ['nueva-contrasena', 'nueva-contrasena.html', null],
   ['verificar', 'verificar.html', null],
   ['examen-entrar', 'examen.html', null],
   ['mis-grupos', 'mis-grupos.html', null],
