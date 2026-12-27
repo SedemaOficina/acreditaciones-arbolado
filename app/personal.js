@@ -1323,7 +1323,43 @@
     marco.dispatchEvent(new CustomEvent('formkit:tabla'));
   }
 
-  global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
+  /* El cupo, lugar por lugar (Liber, 27/12/2026: en la barra «no se sabe dónde está el 4, dónde está el 5, cuándo se
+     llena»): un cuadro numerado por lugar, con «Mínimo» y «Límite» escritos bajo el suyo. Gris quien ya está, dorado quien
+     se agrega, blanco lo libre y rojo quien ya no cabe. Los cuadros son sólo para la vista: el título, las cantidades y la
+     línea de abajo dicen lo mismo al lector. */
+  // ya: las que ya están en el grupo (en «Agregar personas»), aparte de las que se agregan. nota: en la ficha del grupo ya
+  // armado, donde nadie se agrega, lo que se suma a la última línea ('' si nada)
+  function medidorCupo(n, minimo, maximo, { ya = null, nota = null } = {}) {
+    const plural = APD.plural;
+    const enFicha = nota !== null;
+    const tono = n > maximo ? 'error' : n >= minimo ? 'ok' : 'pend';
+    const falta = minimo - n;
+    const sobran = Math.max(0, n - maximo);
+    const libres = Math.max(0, maximo - n);
+    const previas = enFicha ? n : ya || 0;
+    const linea = sobran ? `Pasa del límite de ${maximo}: ${sobran === 1 ? 'sobra 1 persona' : `sobran ${sobran} personas`}.`
+      : falta > 0 ? `${falta === 1 ? 'Falta 1 persona' : `Faltan ${falta} personas`} para el mínimo de ${minimo}.`
+        : libres === 0 ? `El grupo ${enFicha ? 'está' : 'queda'} lleno: llega al límite de ${maximo}.`
+          : `Ya llega al mínimo de ${minimo}.`;
+    const parteDe = (i) => (i > maximo ? 'sobra' : i <= previas ? 'ya' : i <= n ? 'agregan' : 'libre');
+    const lugares = Array.from({ length: Math.max(n, maximo) }, (_, k) => k + 1).map((i) => {
+      const marca = i === maximo ? 'Límite' : i === minimo ? 'Mínimo' : null;
+      return el('span', { class: 'cupo-lugar', 'data-parte': parteDe(i), ...(marca ? { 'data-marca': marca } : {}) }, [el('span', { class: 'cupo-lugar-num', texto: String(i) })]);
+    });
+    const cantidades = [
+      enFicha ? ['ya', `${n} en el grupo`] : ya === null ? null : ['ya', ya === 1 ? '1 ya está' : `${ya} ya están`],
+      enFicha ? null : ['agregan', ya === null ? (n === 1 ? '1 elegida' : `${n} elegidas`) : (n - ya === 1 ? '1 se agrega' : `${n - ya} se agregan`)],
+      ['libre', plural(libres, 'lugar libre', 'lugares libres')]
+    ].filter(Boolean);
+    return el('div', { class: 'cupo-medidor', 'data-tono': tono }, [
+      el('p', { class: 'cupo-medidor-titulo', texto: `El grupo ${enFicha || (ya !== null && n === ya) ? 'tiene' : 'queda con'} ${n} de ${maximo} personas` }),
+      el('ul', { class: 'cupo-medidor-partes' }, cantidades.map(([parte, texto]) => el('li', { 'data-parte': parte, texto }))),
+      el('div', { class: 'cupo-lugares', 'aria-hidden': 'true' }, lugares),
+      el('p', { class: 'cupo-medidor-linea', texto: [linea, nota].filter(Boolean).join(' ') })
+    ]);
+  }
+
+  global.APD_PERSONAL = { medidorCupo, PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita, motivoHoraLlena,
     credencialesPorEntregar, reposicionesPorAtender, datosReposicion, eventosDeAcreditacion, columnaDeTrabajo,
     iconoMenu, insigniaTipo, misGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,

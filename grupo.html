@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.8">
 <link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.8">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.9.8">
+<link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.9.8">
 <link rel="stylesheet" href="formkit/modulos/pestanas/pestanas.css?v=1.9.8">
 <link rel="stylesheet" href="app/apd.css?v=0.172">
 <!-- Sólo en la versión de prueba --><link rel="stylesheet" href="app/pruebas.css?v=0.172">
@@ -52,7 +53,7 @@
     </div>
     <span data-situacion></span>
   </div>
-  <ol class="gr-pasos" aria-label="En qué va el grupo" data-recorrido-grupo hidden></ol>
+  <ol class="pasos gr-pasos" aria-label="En qué va el grupo" data-recorrido-grupo hidden></ol>
 
   <!-- Lo que sigue. La persona instructora la asigna, la cambia y el grupo lo confirma el área de Instructores y Capacitación
        (ajustes del equipo, 25/10/2026; la base: perfiles_asignan_instructor). La base exige para confirmar el mínimo de
@@ -92,10 +93,7 @@
 
   <section class="tarjeta" aria-labelledby="t-datos" data-cuerpo>
     <h3 class="solo-lector" id="t-datos">Datos del grupo</h3>
-    <div class="cupo" data-cupo hidden>
-      <p data-cupo-texto></p>
-      <div class="cupo-barra" aria-hidden="true"><span class="cupo-lleno" data-cupo-lleno></span></div>
-    </div>
+    <div data-cupo-texto hidden></div>
     <!-- Desde 1024 px, los datos del curso en una rejilla de 2 o 3 columnas -->
     <div class="datos-rejilla" data-datos></div>
     <!-- Cambiar a la persona instructora cuando no toca confirmar: junto a los datos, donde dice quién es -->
