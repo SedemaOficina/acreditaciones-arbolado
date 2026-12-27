@@ -10,8 +10,16 @@
    ========================================================= */
 window.FORMKIT_CONFIG = { formatos: window.APD_FORMATOS, mensajes: { fmtContrasenaMin: 'La contraseña necesita al menos {min} caracteres.' } };
 
-/* El código pedido en este navegador y todavía vigente, o null */
-window.APD_RECUPERAR = () => { try { const r = JSON.parse(localStorage.getItem('apd.recuperar')); return r && Date.now() < r.vence ? r : null; } catch (e) { return null; } };
+/* El código pedido en este navegador y todavía vigente, o null; el vencido se borra. Se guarda en el navegador sólo porque el
+   correo es simulado: en el SIA la CURP no se guarda más allá de la pestaña, por los equipos compartidos */
+window.APD_RECUPERAR = () => {
+  try {
+    const r = JSON.parse(localStorage.getItem('apd.recuperar'));
+    if (r && Date.now() < r.vence) return r;
+    localStorage.removeItem('apd.recuperar');
+  } catch (e) { /* sin almacenamiento */ }
+  return null;
+};
 
 window.FORMKIT_OPCIONES = {
   enviar(payload, { signal }) {
