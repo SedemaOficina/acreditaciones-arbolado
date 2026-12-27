@@ -4061,3 +4061,12 @@ Continúa el bloque 222. Liber lo aprobó el 27/12/2026.
 - Una cuenta se bloquea por identidad sólo al registrar en su cita que no es la persona. El estado de una cuenta y el bloqueo de su
   entrada los cambia la Dirección o la administración (`perfiles_reabren`).
 - REGLAS, al día. PROCESO-Y-REGLAS ya lo decía así en su tabla de permisos. Lineamientos, correos y pantallas, sin cambios.
+
+## 2026-12-27 · Bloque por asignar · La dirección es el enlace al mapa
+
+Petición de Liber del 27/12/2026; ajusta el bloque 188.
+
+- «Lugar de la cita», «Lugar del curso» y «Dónde recogerla»: la dirección completa es el enlace a Google Maps, en azul y con el
+  icono al final. Se quita «Abrir en Google Maps». Sin ubicación en `sede_mapa`, la dirección va como texto.
+- «Consulta de trámites» usa las mismas tarjetas: el personal también ve la dirección como enlace.
+- Pruebas: `SOLO=mapa`, al día. Proceso, lineamientos y correos, sin cambios.

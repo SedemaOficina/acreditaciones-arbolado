@@ -39,23 +39,25 @@
      reposición de tu credencial». Devuelve { partes, acciones }. */
   const MOTIVO_REPOSICION = { perdida: 'pérdida', robo: 'robo', deterioro: 'deterioro' };
   /* El lugar donde la persona tiene que ir (su cita de cotejo documental, su curso o la entrega de su credencial), en el
-     mismo renglón que lo dice: la sede y su dirección, las referencias para llegar y un solo enlace a Google Maps
-     (decisión de Liber del 21/12/2026: «Dónde es» repetía el lugar de la cita y tenía dos botones; sustituye al bloque con
+     mismo renglón que lo dice: la sede con su dirección, que es el enlace a Google Maps (Liber, 27/12/2026: sin «Abrir en
+     Google Maps» aparte), y las referencias para llegar (decisión de Liber del 21/12/2026: «Dónde es» repetía el lugar de la cita y tenía dos botones; sustituye al bloque con
      el mapa dentro de la página del 23/10/2026, P68). El enlace abre Google Maps en otra pestaña, sólo si la persona lo
      pulsa: la página ya no carga nada de Google. Sin dirección, el lugar va «por confirmar»; la ubicación sale del
      parámetro sede_mapa (APD.sede). Devuelve [valor, porConfirmar] para datosLista. */
   function lugarDato(datos, nombre) {
     const lugar = APD.sede(datos);
     if (!lugar.direccion) return [nombre, 'dirección y referencias para llegar.'];
-    const enlace = lugar.mapa ? el('a', { class: 'btn-enlace lugar-mapa', 'data-mapa-abrir': '', href: `https://www.google.com/maps/search/?api=1&query=${lugar.mapa.lat},${lugar.mapa.lng}`, target: '_blank', rel: 'noopener' }, [
-      document.createTextNode('Abrir en Google Maps'),
-      el('span', { class: 'solo-lector', texto: ` ${FormKit.config.mensajes.enlaceNuevaPestana}` }),
-      APD.icono('externo', 'icono icono-sm')]) : null;
+    const texto = `${nombre}, ${lugar.direccion}`;
+    // La última palabra y el icono van juntos: el icono nunca queda solo en un renglón
+    const corte = texto.lastIndexOf(' ') + 1;
+    const direccion = lugar.mapa ? el('a', { class: 'lugar-mapa', 'data-mapa-abrir': '', href: `https://www.google.com/maps/search/?api=1&query=${lugar.mapa.lat},${lugar.mapa.lng}`, target: '_blank', rel: 'noopener' }, [
+      el('span', { class: 'lugar-direccion' }, [document.createTextNode(texto.slice(0, corte)),
+        el('span', { class: 'sin-corte' }, [document.createTextNode(texto.slice(corte)), APD.icono('externo', 'icono icono-sm')])]),
+      el('span', { class: 'solo-lector', texto: ` en Google Maps ${FormKit.config.mensajes.enlaceNuevaPestana}` })]) : el('span', { class: 'lugar-direccion', texto });
     return [el('span', { class: 'lugar-sede', 'data-lugar-sede': '' }, [
-      el('span', { class: 'lugar-direccion', texto: `${nombre}, ${lugar.direccion}` }),
+      direccion,
       // Con la dirección confirmada (23/10/2026), sólo faltan las referencias mientras sigan «[pendiente]»
-      lugar.referenciasPendientes ? el('span', { class: 'datos-nota', texto: 'Pendiente: referencias para llegar (puerta de acceso y transporte).' }) : null,
-      enlace].filter(Boolean))];
+      lugar.referenciasPendientes ? el('span', { class: 'datos-nota', texto: 'Pendiente: referencias para llegar (puerta de acceso y transporte).' }) : null].filter(Boolean))];
   }
 
   /* Cómo y dónde se paga: las instrucciones y los datos de la cuenta (APD.pago; P18, Liber 21/12/2026),

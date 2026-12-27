@@ -10419,7 +10419,7 @@
    "nivel": "A",
    "valor": "19.2893657,-99.075447",
    "nombre": "Mapa de la sede",
-   "descripcion": "Ubicación de la sede en el mapa: «latitud,longitud» en grados decimales (la que confirmó Liber con su enlace de Google Maps). De aquí salen el mapa de Google y el enlace «Abrir en Google Maps» de «Mis trámites»; vacía, no se muestra mapa (decisión 2026-10-23, Liber).",
+   "descripcion": "Ubicación de la sede en el mapa: «latitud,longitud» en grados decimales (la que confirmó Liber con su enlace de Google Maps). De aquí sale el enlace a Google Maps que lleva la dirección en «Mis trámites»; vacía, la dirección va sin enlace (decisiones 2026-10-23 y 2026-12-27, Liber).",
    "actualizado_por": ""
   },
   {
