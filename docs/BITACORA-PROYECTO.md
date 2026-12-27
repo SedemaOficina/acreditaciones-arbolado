@@ -4062,6 +4062,22 @@ Continúa el bloque 222. Liber lo aprobó el 27/12/2026.
   entrada los cambia la Dirección o la administración (`perfiles_reabren`).
 - REGLAS, al día. PROCESO-Y-REGLAS ya lo decía así en su tabla de permisos. Lineamientos, correos y pantallas, sin cambios.
 
+## 2026-12-27 · Bloque 224 · El letrero de ayuda dice dónde está el personal de la Secretaría
+
+Liber lo aprobó en la ficha del 27/12/2026.
+
+- «Pídele ayuda a un familiar o a un amigo, o al personal de la Secretaría en el Vivero Nezahualcóyotl», con la dirección y el horario.
+- Sale de la plantilla compartida: inicio, «Crea tu cuenta», «Entrar», la solicitud, la corrección de un documento y «Mis trámites».
+- Reglas, base, correos y lineamientos, sin cambios.
+
+## 2026-12-27 · Bloque 225 · La cuenta y sus datos de entrada son de la propia persona
+
+Continúa los bloques 222 y 223. Liber lo aprobó en la ficha del 27/12/2026.
+
+- La base reserva a la propia persona crear su cuenta, su contraseña, su correo, su teléfono y la apertura de su sesión.
+- La entrada en línea y la carga del registro anterior siguen igual. P55 sigue abierto.
+- REGLAS, al día. Lineamientos, correos y pantallas, sin cambios.
+
 ## 2026-12-27 · Bloque por asignar · Portada de dos caminos, contraseña y acceso para personal
 
 Pedido de Liber del 27/12/2026: la portada se veía vacía y mezclaba a quien tramita con quien verifica.
