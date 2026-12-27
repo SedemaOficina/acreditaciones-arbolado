@@ -338,7 +338,7 @@ cierra las citas que se quedaron en pausa un día anterior (`apd.cerrar_pausas_v
 cotejo la asignan y reprograman esos dos perfiles y la Dirección (`perfiles_reabren`; `cita_de_personal`). Una cuenta se bloquea
 por identidad sólo al registrar en su cita que no es la persona; su estado y el bloqueo de su entrada los cambia la Dirección o la administración
 (`perfiles_reabren`; `bloqueo_de_personal`). La contraseña,
-el correo, el teléfono y la sesión de una cuenta son sólo de la propia persona: ningún perfil del personal los cambia
+el correo, el teléfono y la sesión de una cuenta son sólo de la propia persona, que también crea su cuenta: ningún perfil del personal lo hace por ella
 (27/12/2026; `correccion_sin_permiso`; el correo, pendiente de P55). La asistencia y la calificación las registra
 la persona instructora de ese grupo o la administración (`apd.lleva_el_grupo`). Las reglas nombran a quién sí puede: un perfil
 fuera de la lista, o ninguno, no pasa (`apd.perfil_en`). Quien no está en la lista recibe `cancelar_sin_permiso`,

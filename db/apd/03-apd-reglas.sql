@@ -676,6 +676,10 @@ END $$;
 
 CREATE FUNCTION apd.solicitante_alta() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  -- La cuenta la crea la propia persona en línea; no hay registro asistido (26/10/2026). Del registro anterior, la migración
+  IF apd.contexto('usuario_tipo') = 'personal' THEN
+    PERFORM apd.error('correccion_sin_permiso', 'Una cuenta solo la crea la propia persona');
+  END IF;
   NEW.nombre := apd.mayusculas(NEW.nombre);
   NEW.primer_apellido := apd.mayusculas(NEW.primer_apellido);
   NEW.segundo_apellido := apd.mayusculas(NEW.segundo_apellido);
@@ -877,6 +881,8 @@ CREATE TRIGGER solicitante_cambio BEFORE UPDATE ON apd.solicitante
 -- SIA y no abre, ni reabre, la de nadie (27/12/2026)
 CREATE FUNCTION apd.sesion_solicitante_escribe() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
+  PERFORM apd.comprobar_pertenencia(NEW.solicitante_id);
   IF apd.contexto('usuario_tipo') = 'personal' AND (TG_OP = 'INSERT' OR NEW.cerrada_en IS NULL) THEN
     PERFORM apd.error('correccion_sin_permiso', 'La sesión de una cuenta solo la abre la propia persona');
   END IF;
