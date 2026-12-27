@@ -2515,6 +2515,7 @@ async function caminosProgramar(navegador, ancho, alto, sufijo) {
 /* Material de estudio: con cuenta y sólo con un trámite en espera de curso o con grupo (decisión de Liber del 27/12/2026,
    sustituye la página pública del 18/10/2026); y la pantalla del personal (agregar, ocultar) */
 const CON_MATERIAL = ['lista_para_curso', 'inscrita'];
+const conMaterial = datos.solicitud.find((s) => s.estado === 'inscrita').solicitante_id;
 async function materialEstudio(navegador, ancho, alto, sufijo) {
   const t = (m) => `[material ${sufijo}] ${m}`;
   // F3-01 (auditoría 2026-10-19): cada PDF que el proyecto abre con pdf.js por su cuenta lleva isEvalSupported: false,
@@ -4310,7 +4311,9 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     ['verificar.html', 'cancelada'],
     ['tramites.html', null, canc.solicitante_id], ['tramites.html', null, enPaso('con_observaciones').solicitante_id], ['tramites.html', null, enPaso('acta_aceptada').solicitante_id],
     [`reposicion.html?numero=${enPaso('repuesta').numero}`, null, enPaso('repuesta').solicitante_id], [`reposicion.html?numero=${enPaso('repuesta').numero}`, 'con errores', enPaso('repuesta').solicitante_id],
-    [`reposicion.html?numero=${enPaso('con_observaciones').numero}`, null, enPaso('con_observaciones').solicitante_id]);
+    [`reposicion.html?numero=${enPaso('con_observaciones').numero}`, null, enPaso('con_observaciones').solicitante_id],
+    // Material de estudio de quien tiene examen por presentar; el aviso de quien no, arriba
+    ['material.html', null, conMaterial]);
   for (const [url, estado, sesion] of pantallas) {
     if (sesion) await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), sesion);
     if (url.startsWith('corregir.html')) await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), sCorregir.solicitante_id);
@@ -5624,7 +5627,7 @@ async function focoAccesibilidad(navegador) {
   }
 
   // B4-07: en «Grupos» y en «Material de estudio» no hay dos enlaces con el mismo nombre que lleven a lugares distintos
-  for (const [u, sel, sesion] of [['grupos.html', '[data-vista-tablero] [data-grupo]', null], ['material.html', '.material-doc', null]]) {
+  for (const [u, sel, sesion] of [['grupos.html', '[data-vista-tablero] [data-grupo]', null], ['material.html', '.material-doc', conMaterial]]) {
     const { c, page } = await nuevo(1440, 900, sesion);
     await page.goto(BASE + u);
     await page.waitForSelector(sel);
@@ -6729,7 +6732,8 @@ async function formatosFecha(navegador) {
   await visita('solicitud', `solicitud.html?folio=${conObs.folio}`, { sesion: conObs.solicitante_id, ancho: 390 });
   const acreditada = casos.find((x) => x.clave === 'acreditada');
   if (acreditada) await visita('datos', 'datos.html', { sesion: acreditada.persona, ancho: 390 });
-  for (const u of ['index.html', 'entrar.html', 'material.html']) await visita(u.replace('.html', ''), u, { ancho: 390 });
+  for (const u of ['index.html', 'entrar.html']) await visita(u.replace('.html', ''), u, { ancho: 390 });
+  await visita('material', 'material.html', { sesion: conMaterial, ancho: 390 });
   for (const a of [datos.acreditacion.find((x) => x.vence_en > datos.fecha_corte && x.numero), datos.acreditacion.find((x) => x.vence_en < datos.fecha_corte && x.numero)].filter(Boolean)) {
     await visita('verificar', 'verificar.html', { ancho: 390, antes: async (pg) => { await pg.fill('#numero', a.numero); await pg.click('[data-accion="enviar"]'); await pg.waitForSelector('[data-resultado]:not([hidden]), .resultado:not([hidden]), [data-estado-envio]:not([hidden])', { timeout: 8000 }).catch(() => {}); } });
   }
