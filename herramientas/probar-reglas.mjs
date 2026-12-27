@@ -2952,7 +2952,7 @@ const casos = [
      UPDATE apd.parametro SET valor = 'Aula de prueba' WHERE clave = 'examen_lugar';
      DO $$ BEGIN ASSERT (SELECT actualizado_por = 'prueba.automatica' FROM apd.parametro WHERE clave = 'examen_lugar');
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_parametro' AND entidad_id = 'examen_lugar'
-                      AND detalle = 'Salón de cómputo del PILARES Vivero Nezahualcóyotl → Aula de prueba · Motivo: Obra en el salón'); END $$;`],
+                      AND detalle = 'Vivero Nezahualcóyotl → Aula de prueba · Motivo: Obra en el salón'); END $$;`],
   ['Configuración, nivel A: capacitación no cambia lo que no es del curso ni del examen (informes)', { codigo: 'parametro_sin_permiso' }, null, `
      ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
      UPDATE apd.parametro SET valor = '55 0000 0000' WHERE clave = 'informes_telefono';`],

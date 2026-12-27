@@ -35,7 +35,7 @@ Conservan su número. La versión completa de la 5, la 6, la 11 y la 13 está en
 5. Cuentas del personal: ¿se dan de alta como recurso `apd` en `acceso`, con los seis perfiles de la decisión 3 (P27)? ¿Está de
    acuerdo el SIA con el cierre de la sesión de la decisión 3, sin segundo paso al lanzar (P253)?
 6. Espacio y carpeta para los archivos: de 10 a 20 GB al año, en el servidor y en el respaldo. (P28)
-7. El examen en línea (prototipo construido, salón de cómputo del PILARES) escribirá calificaciones en esta base: ¿por
+7. El examen en línea (prototipo construido, en el Vivero Nezahualcóyotl) escribirá calificaciones en esta base: ¿por
    la API del módulo (recomendado, P29) o con su propia cuenta de servicio?
 8. ¿Cómo se programa cada noche la tarea que cierra las citas en pausa no retomadas, `apd.cerrar_pausas_vencidas()`, con la
    cuenta del servicio? (P80)

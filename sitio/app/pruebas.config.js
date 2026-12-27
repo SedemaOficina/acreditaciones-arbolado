@@ -32,7 +32,7 @@
     { clave: 'facturacion', nombre: 'Sofía Ejemplo Facturadora', papel: 'Facturación', nota: 'Carga la factura de cada pago.' },
     { clave: 'capacitacion', nombre: 'Patricia Ejemplo Capacitadora', papel: 'Coordinador(a) de capacitación', nota: 'Asigna instructor, confirma grupos y sube el material.' },
     { clave: 'instructor', nombre: 'Laura Ejemplo Instructora', papel: 'Instructor(a)', nota: 'Pasa asistencia y aplica el examen.' },
-    { clave: 'examen', nombre: 'Persona en el salón de cómputo', papel: 'Examen en línea', nota: 'Entra con su código, sin cuenta.' },
+    { clave: 'examen', nombre: 'Persona en su examen', papel: 'Examen en línea', nota: 'Entra con su código, sin cuenta.' },
     { clave: 'directivo', nombre: 'Rosa Ejemplo Directiva', papel: 'Directivo', nota: 'Consulta y cancela acreditaciones.' },
     { clave: 'administracion', nombre: 'Alberto Ejemplo Administrador', papel: 'Administración del sistema', nota: 'Horarios, lugares, plazos y catálogos.' }
   ];

@@ -701,7 +701,7 @@ Calificación del examen final: la captura el instructor o llega del sistema de 
 | `presentado_en` | `date` | Sí | Fecha del examen |
 | `calificacion` | `numeric(3,1)` | Sí | De 0.0 a 10.0 |
 | `capturado_por` | `text` | Sí | Cuenta del instructor (acceso) o del sistema de examen en línea. Lo pone la base: la cuenta de la sesión (apd.usuario) |
-| `origen` | `text` | Sí | captura: la registra el instructor; examen_web: la registra el examen en línea del salón de cómputo del PILARES (R36; prototipo en la versión de prueba) (por omisión: `'captura'`) |
+| `origen` | `text` | Sí | captura: la registra el instructor; examen_web: la registra el examen en línea (R36; prototipo en la versión de prueba) (por omisión: `'captura'`) |
 | `capturado_en` | `timestamptz` | Sí | Captura (por omisión: `now()`) |
 
 Restricciones e índices:

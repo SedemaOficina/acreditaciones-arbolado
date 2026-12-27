@@ -57,10 +57,12 @@
 .ficha-reposicion { display: grid; gap: var(--e-2); padding: var(--e-3) var(--e-4); border-inline-start: var(--b-2) solid var(--dorado); background: var(--fondo); border-radius: var(--r-ctrl); }
 .ficha-reposicion p { margin: 0; }
 .ficha-subtitulo { font: var(--peso-semi) var(--t-base)/var(--interlineado-titulo) var(--fuente-titulo); margin: 0; }
-/* El lugar de la cita, del curso o de la entrega, en su renglón (decisión de Liber del 21/12/2026): la dirección, las
-   referencias que falten y el enlace a Google Maps debajo, con su objetivo de 44 px y sin la negrita del dato */
+/* El lugar de la cita, del curso o de la entrega, en su renglón (decisiones de Liber del 21 y 27/12/2026): la dirección es
+   el enlace a Google Maps, con su icono al final y su objetivo de 44 px (el margen negativo evita que separe el renglón),
+   y debajo las referencias que falten */
 .lugar-sede { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-1); }
-.lugar-mapa { min-height: var(--objetivo-min); font-weight: var(--peso-normal); }
+.lugar-mapa { display: inline-block; padding-block: var(--e-3); margin-block: calc(var(--e-3) * -1); }
+.lugar-mapa .icono { margin-inline-start: var(--e-1); vertical-align: middle; }
 
 /* Datos como ficha (opción B, decisión de Liber 2026-10-18): cada dato en su renglón, con una línea fina entre
    renglones; el rótulo en una columna (gris claro, sin negritas) y el dato en otra (tinta, peso medio). En teléfono, el
