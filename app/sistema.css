@@ -42,4 +42,4 @@
   .sis-imagen { display: block; min-block-size: 27.5rem; background: url("../imagenes/portada-arbolado.svg") center / cover; }
   .sis-lado { align-self: center; padding: var(--e-7); }
 }
-@media print { .sis-ventana, [data-tapada] body > * { display: none !important; } }
+@media print { .sis-ventana, [data-tapada] > body { display: none; } }
