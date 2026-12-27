@@ -2,6 +2,8 @@
    ofrece entrar ni crear la cuenta: dice con quién entraste y lleva a «Mis trámites». */
 (function () {
   'use strict';
+  // El botón del correo con el código llega a …/#codigo, como en los demás sistemas del SIA
+  if (location.hash === '#codigo') location.replace('nueva-contrasena.html');
   const { el } = APD;
 
   APD.cargar().then((datos) => {

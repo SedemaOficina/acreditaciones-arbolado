@@ -31,12 +31,18 @@
 <main class="pagina" id="contenido">
   <p><a class="btn-atras" href="entrar.html"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Entrar</a></p>
 
-  <!-- Contraseña olvidada, paso 2 de 2 (Liber, 27/12/2026): código de 6 números, vigente 15 minutos, como en el SIA. La CURP llega
-       del paso 1 por sessionStorage, nunca en la dirección. -->
-  <form id="formulario" class="tarjeta tarjeta-angosta" data-formkit action="#" method="post" hidden>
+  <!-- Contraseña olvidada, paso 2 de 2 (Liber, 27/12/2026): código de 6 números, vigente 15 minutos, como en el SIA. Se puede
+       abrir desde el correo, en otra pestaña o en otro equipo (index.html#codigo): por eso también se escribe la CURP. Si el código
+       se acaba de pedir en este navegador, la CURP ya viene puesta; nunca va en la dirección. -->
+  <form id="formulario" class="tarjeta tarjeta-angosta" data-formkit action="#" method="post">
     <h2 class="titulo-paso">Crea otra contraseña</h2>
     <p class="bajada">Si tu CURP tiene cuenta, te enviamos un código a su correo. Vence en 15 minutos.</p>
 
+    <div class="campo" data-campo="curp" data-formato="curp" data-requerido data-sensible
+         data-finalidad="Identificar la cuenta a la que se le cambia la contraseña." data-uso="Buscar la cuenta y comprobar que el código es suyo.">
+      <label class="etiqueta" for="curp">CURP</label>
+      <input class="control" id="curp" name="curp" type="text" maxlength="24" autocomplete="username" spellcheck="false">
+    </div>
     <div class="campo" data-campo="codigo" data-formato="codigo-correo" data-requerido data-sensible
          data-finalidad="Comprobar que quien cambia la contraseña recibe el correo de la cuenta." data-uso="Autorizar el cambio de contraseña; se usa una sola vez.">
       <label class="etiqueta" for="codigo">Código</label>
@@ -66,13 +72,6 @@
     <p>¿No te llegó el código? <a href="recuperar.html">Pide otro</a>.</p>
   </form>
 
-  <!-- Quien abre la página sin haber pedido el código -->
-  <section class="tarjeta tarjeta-angosta" data-sin-codigo hidden>
-    <h2 class="titulo-paso">Primero pide tu código</h2>
-    <p>Para crear otra contraseña necesitas el código que te enviamos por correo.</p>
-    <div class="acciones"><a class="btn btn-primario" href="recuperar.html">Pedir el código</a></div>
-  </section>
-
   <section class="tarjeta tarjeta-angosta" data-listo tabindex="-1" aria-labelledby="t-listo" hidden>
     <h2 class="titulo-paso" id="t-listo">Tu contraseña cambió</h2>
     <p>Desde ahora entras con tu CURP y tu contraseña nueva.</p>
@@ -95,6 +94,7 @@
 <script src="formkit/js/validaciones.config.js?v=1.9.8" defer></script>
 <script src="formkit/js/iconos.js?v=1.9.8" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.8" defer></script>
+<script src="formkit/modulos/identificadores/identificadores.js?v=1.9.8" defer></script>
 <script src="app/ver-contrasena.js?v=0.171" defer></script>
 <script src="app/nueva-contrasena.js?v=0.171" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->

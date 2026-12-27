@@ -4088,8 +4088,9 @@ Pedido de Liber del 27/12/2026: la portada se veía vacía y mezclaba a quien tr
 - **«Mostrar contraseña»** (`app/ver-contrasena.js`): casilla debajo del campo en «Entrar», «Crea tu cuenta», «Crea otra contraseña» y
   «Acceso para personal». El campo lleva `data-sin-mostrar`, del estándar. La casilla la pone el script: el lector de esquemas del
   estándar la tomaba por parte del campo anterior.
-- **Contraseña olvidada**: `recuperar.html` y `nueva-contrasena.html`, con el formato propio `codigo-correo`. La CURP pasa por
-  `sessionStorage`, nunca por la dirección. No se manda ningún correo: el código ficticio se dice en la pantalla.
+- **Contraseña olvidada**: `recuperar.html` y `nueva-contrasena.html`, con el formato propio `codigo-correo`. El botón del
+  correo llega a `#codigo`; como se puede abrir en otro equipo, ahí se escribe la CURP y «Tengo un código» lleva directo. La CURP nunca
+  va en la dirección. No se manda ningún correo: el código ficticio se dice en la pantalla.
 - **`acceso-personal.html`**, simulado con los usuarios ficticios de cada perfil. «Cerrar sesión» del personal lleva ahí.
 - Contrato de la API: `cta-olvide` y `cta-codigo` ya tienen su pantalla y su formulario.
 - Menú de pruebas: cuatro paradas nuevas. Pruebas: `SOLO=portada`, en teléfono y escritorio.

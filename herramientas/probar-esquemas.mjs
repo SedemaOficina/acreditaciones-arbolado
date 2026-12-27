@@ -348,11 +348,12 @@ caso('Corrección del mismo día: un documento que no quedó en pausa no se reci
 
 caso('Entrar con CURP y contraseña se acepta', 'entrar', { curp: curpNadia, contrasena: 'x' }, true);
 // Contraseña olvidada (27/12/2026). El acceso para personal no lleva esquema: lo comprueba el SIA con sus cuentas
-const otra = { codigo: '123 456', contrasena: 'una frase larga nueva', contrasena2: 'una frase larga nueva' };
+const otra = { curp: curpNadia, codigo: '123 456', contrasena: 'una frase larga nueva', contrasena2: 'una frase larga nueva' };
 caso('Recuperar: con la CURP se acepta', 'recuperar', { curp: curpNadia }, true);
 caso('Recuperar: sin CURP se rechaza', 'recuperar', {}, ['curp']);
 caso('Nueva contraseña: el código con espacios se acepta (se normaliza)', 'nueva-contrasena', otra, true);
 caso('Nueva contraseña: un código de cinco números se rechaza', 'nueva-contrasena', { ...otra, codigo: '12345' }, ['codigo']);
+caso('Nueva contraseña: sin CURP se rechaza', 'nueva-contrasena', { ...otra, curp: '' }, ['curp']);
 caso('Nueva contraseña: corta se rechaza', 'nueva-contrasena', { ...otra, contrasena: 'corta', contrasena2: 'corta' }, ['contrasena', 'contrasena2']);
 caso('Nueva contraseña: las dos distintas se rechazan', 'nueva-contrasena', { ...otra, contrasena2: 'otra frase larga nueva' }, ['contrasena2']);
 caso('Verificar con número válido se acepta', 'verificar', { numero: 'PD-2026-0001' }, true);

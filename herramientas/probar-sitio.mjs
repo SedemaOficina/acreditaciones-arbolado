@@ -12511,8 +12511,12 @@ async function portada(navegador, ancho, alto) {
   await captura(page, `portada-entrar-${ancho}`);
 
   // Contraseña olvidada
-  await page.goto(BASE + 'nueva-contrasena.html');
-  comprueba(await page.isVisible('[data-sin-codigo]') && await page.isHidden('#formulario'), t('nueva contraseña: sin haber pedido el código, lleva a pedirlo'));
+  await page.goto(BASE + 'recuperar.html');
+  await page.click('text=Tengo un código');
+  comprueba(await llega(/nueva-contrasena\.html$/) && await page.inputValue('#curp') === '', t('recuperar: «Tengo un código» lleva a escribirlo, con la CURP'));
+  await page.goto('about:blank');
+  await page.goto(BASE + 'index.html#codigo');
+  comprueba(await llega(/nueva-contrasena\.html$/), t('el botón del correo (#codigo) abre la pantalla del código'));
   await page.goto(BASE + 'entrar.html');
   await page.click('text=¿Olvidaste tu contraseña?');
   await llega(/recuperar\.html/);
@@ -12533,6 +12537,11 @@ async function portada(navegador, ancho, alto) {
   const textoCon = await pide(persona.curp);
   comprueba(textoSin === textoCon && !(await page.url()).includes(persona.curp), t('recuperar: dice lo mismo con cuenta y sin ella, y la CURP no va en la dirección'));
   const codigo = await page.textContent('[data-codigo-ficticio] .mono');
+  // Desde el correo, en otra pestaña: la CURP ya viene puesta si el código se pidió en este navegador
+  const otra = await c.newPage();
+  await otra.goto(BASE + 'nueva-contrasena.html');
+  comprueba(await otra.inputValue('#curp') === persona.curp, t('nueva contraseña: funciona en otra pestaña'));
+  await otra.close();
   const NUEVA = 'otra frase larga de prueba';
   const guarda = async (cod) => {
     await page.fill('#codigo', cod); await page.fill('#contrasena', NUEVA); await page.fill('#contrasena2', NUEVA);
@@ -12542,6 +12551,11 @@ async function portada(navegador, ancho, alto) {
   comprueba(await page.waitForSelector('.resumen-errores', { timeout: 5000 }).then(async (e) => /no es correcto o ya venció/.test(await e.textContent()), () => false), t('nueva contraseña: un código equivocado no la cambia'));
   await sinDesborde(page, t('nueva contraseña'));
   await captura(page, `portada-nueva-contrasena-${ancho}`);
+  // El código de una persona no sirve para la cuenta de otra
+  await page.fill('#curp', datos.solicitante.find((p) => p.estado === 'activa' && p.id !== persona.id).curp);
+  await guarda(codigo);
+  comprueba(await page.waitForSelector('.resumen-errores', { timeout: 5000 }).then(() => true, () => false) && await page.isHidden('[data-listo]'), t('nueva contraseña: el código no sirve para otra CURP'));
+  await page.fill('#curp', persona.curp);
   await guarda(codigo);
   comprueba(await page.waitForSelector('[data-listo]:not([hidden])', { timeout: 5000 }).then(() => true, () => false), t('nueva contraseña: con el código correcto se guarda'));
   const entra = async (curp, contrasena) => {

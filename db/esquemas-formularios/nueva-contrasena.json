@@ -1,7 +1,20 @@
 {
   "formulario": "nueva-contrasena.html",
-  "generado": "2026-12-27T21:26:08.486Z",
+  "generado": "2026-12-27T21:44:53.913Z",
   "campos": {
+    "curp": {
+      "etiqueta": "CURP",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "curp",
+      "sensible": true,
+      "uso": "Buscar la cuenta y comprobar que el código es suyo.",
+      "finalidad": "Identificar la cuenta a la que se le cambia la contraseña.",
+      "atributos": {
+        "maxlength": "24"
+      },
+      "autocomplete": "username"
+    },
     "codigo": {
       "etiqueta": "Código",
       "tipo": "texto",

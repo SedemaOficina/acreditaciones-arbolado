@@ -14,7 +14,7 @@ etapa 3: lo que se hace en la prueba se guarda solo en ese navegador (sección 5
 | `pasos-y-requisitos.html` | Cómo es el trámite, cuándo renovar y los requisitos de cada curso. Sin cuenta | — |
 | `entrar.html` | Entrar con CURP y contraseña; vuelve a la pantalla de la que se venía (`?volver=`). Debajo de la contraseña, la casilla «Mostrar contraseña» y «¿Olvidaste tu contraseña?». El error nunca dice cuál de los dos datos falló | identificadores |
 | `recuperar.html` | Contraseña olvidada, paso 1: la CURP. La respuesta es la misma con cuenta o sin ella | identificadores |
-| `nueva-contrasena.html` | Paso 2: el código de 6 números que llega al correo (15 minutos) y la contraseña nueva. En la prueba, el código se dice ahí mismo | — |
+| `nueva-contrasena.html` | Paso 2: la CURP (ya puesta si se acaba de pedir), el código de 6 números que llega al correo (15 minutos) y la contraseña nueva. Se abre también desde el correo (`index.html#codigo`) y con «Tengo un código». En la prueba, el código se dice ahí mismo | identificadores |
 | `cuenta.html` | «Crea tu cuenta», en cinco pantallas cortas (sección 2) | acuse, archivos, fecha, identificadores, modal, pasos |
 | `solicitud.html` | La solicitud, en cuatro pasos (sección 2). Con `?folio=`, «Corregir y reenviar» | acuse, archivos, combo, copiar, estado, modal, otro, pasos, revision |
 | `tramites.html` | «Mis trámites»: solicitudes en curso, acreditaciones y solicitudes anteriores (sección 2) | modal |

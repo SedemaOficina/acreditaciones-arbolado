@@ -207,7 +207,7 @@ Escribir el código y crear la contraseña. Bloque 3.
 - **Responde:** 200 y a «Entra a tu cuenta»; no abre sesión
 - **Correos:** C6, C3
 - **Depende de:** P252, P25
-- Sirve para la cuenta nueva y para la contraseña olvidada. La petición lleva también la CURP del paso anterior, que no se vuelve a pedir ni va en la dirección. La contraseña nueva se revisa antes de gastar el código. Al cambiarla se cierran las demás sesiones. Una cuenta bloqueada por identidad sigue bloqueada.
+- Sirve para la cuenta nueva y para la contraseña olvidada. La petición lleva también la CURP, que la pantalla ya trae puesta si el código se acaba de pedir ahí mismo; nunca va en la dirección. El botón del correo llega a `/#codigo`, que abre esta pantalla. La contraseña nueva se revisa antes de gastar el código. Al cambiarla se cierran las demás sesiones. Una cuenta bloqueada por identidad sigue bloqueada.
 
 #### `POST /cuenta/olvide`
 
