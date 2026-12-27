@@ -6,7 +6,7 @@
      las solicitudes ya enviadas no cambian, pero se cuentan y se clasifican con la que queda;
    - ocultar de la lista (deja de sugerirse) o volver a mostrar.
    Cada cambio pide motivo y queda en el historial (apd.catalogo_cambio y apd.catalogo_cambiado en la base).
-   ACCESO SIMULADO (P27): el perfil sale de ?perfil= (administración si no se dice); los demás perfiles sólo consultan.
+   ACCESO SIMULADO (P27): el perfil sale de ?perfil= (administración si no se dice); a los demás, app/sistema.js les dice que no la abren.
    En la prueba los cambios se guardan en este navegador (archivos-prueba.js) y APD.cargar los aplica con las reglas de la base. */
 (function () {
   'use strict';
@@ -18,7 +18,6 @@
   const params = new URLSearchParams(location.search);
   const perfil = P.perfilDePrueba('administracion');
   const quien = P.quienEs(perfil);
-  const admin = perfil === 'administracion';
   const GRUPO = { principal: 'Carrera principal', afin: 'Carrera afín', disciplina_afin: 'Disciplina afín' };
   const nombreDe = (usuario) => (Object.values(P.PERFILES || {}).find((x) => x.usuario === usuario) || {}).nombre || usuario;
   const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -84,11 +83,11 @@
         el('p', { class: 'config-valor-actual', texto: n ? `${plural(n, 'solicitud', 'solicitudes')}` : 'Sin solicitudes' }),
         otros.length ? el('p', { class: 'config-valor-desc', 'data-otros-nombres': '', texto: `También se escribió: ${otros.join(' · ')}` }) : null,
         ultimo ? el('p', { class: 'config-valor-cambio', texto: `Último cambio: ${fechaCorta(ultimo.en)}, ${nombreDe(ultimo.por)}. Motivo: ${ultimo.motivo}` }) : null,
-        admin ? el('div', { class: 'acciones-catalogo' }, [
+        el('div', { class: 'acciones-catalogo' }, [
           boton('corregir', 'Corregir el nombre'),
           r.activa ? boton('juntar', 'Juntar con otra') : null,
           r.activa ? boton('ocultar', 'Ocultar de la lista') : boton('mostrar', 'Volver a mostrar')
-        ]) : null
+        ])
       ]);
     };
     const orden = (a, b) => (b.activa - a.activa) || a.nombre.localeCompare(b.nombre, 'es');
@@ -99,9 +98,7 @@
       $('[data-cuenta-catalogo]', sec).textContent = `${plural(vigentes.length, cat === 'carrera' ? 'carrera' : 'nombre', cat === 'carrera' ? 'carreras' : 'nombres')}${ocultas ? `, ${ocultas === 1 ? '1 oculta' : `${ocultas} ocultas`}` : ''}.`;
       $('[data-lista]', sec).replaceChildren(...vigentes.map((r) => renglon(cat, r)));
     });
-    $('[data-cuenta]').textContent = admin
-      ? 'Con su perfil puede corregir, juntar y ocultar. Cada cambio pide el motivo y queda en el historial.'
-      : 'Con su perfil solo puede consultarlos: los cambia la administración.';
+    $('[data-cuenta]').textContent = 'Con su perfil puede corregir, juntar y ocultar. Cada cambio pide el motivo y queda en el historial.';
 
     /* Buscar: filtra los renglones de los dos catálogos por el nombre (sin acentos ni mayúsculas) */
     let pausa = null;
@@ -117,8 +114,6 @@
       pausa = setTimeout(() => { $('[data-anuncio]').textContent = q ? `${plural(visibles, 'resultado', 'resultados')}.` : ''; }, 400);
     });
     $('#filtros').addEventListener('submit', (e) => e.preventDefault());
-
-    if (!admin) return;
 
     /* El editor: un formulario para corregir, juntar, ocultar y volver a mostrar */
     const form = $('#form-catalogo');

@@ -41,7 +41,19 @@ window.FORMKIT_OPCIONES = {
       signal.addEventListener('abort', () => { clearTimeout(t); mal(new Error('plazo')); });
     });
   },
+  /* La consulta falló: que nadie crea que la credencial es falsa (27/12/2026, caso 18 de las páginas de error). El botón
+     dice «Intentar de nuevo» hasta que se escribe otro número o la consulta contesta */
+  alFallar(e, form) {
+    const aviso = form.querySelector('[data-estado-envio]');
+    aviso.classList.replace('aviso-bloqueo', 'aviso-advertencia');
+    aviso.querySelector('.aviso-texto').replaceChildren(APD.el('strong', { class: 'aviso-titulo', texto: 'No pudimos hacer la consulta' }),
+      document.createTextNode('Todavía no sabemos si está vigente. Vuelve a intentarlo antes de contratar.'));
+    const boton = form.querySelector('[data-accion="enviar"]');
+    setTimeout(() => { boton.textContent = 'Intentar de nuevo'; }, 0);
+    form.elements.numero.addEventListener('input', () => { boton.textContent = 'Verificar'; aviso.hidden = true; }, { once: true });
+  },
   alEnviar(r) {
+    setTimeout(() => { document.querySelector('#formulario [data-accion="enviar"]').textContent = 'Verificar'; }, 0);
     const { el } = APD;
     const caja = document.querySelector('[data-verificacion]');
     const f = r.fila;

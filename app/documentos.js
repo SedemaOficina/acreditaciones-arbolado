@@ -482,9 +482,11 @@
     const c = contexto(datos);
     c.pago = APD_PAGO.datosDe(datos, NUMERO ? { a: c.a } : { s: c.s });
     volver(c);
-    if (!c.s && !c.a && !c.grupo) return avisa('error', 'No encontramos ese trámite', 'Revisa la dirección o regresa a «Mis trámites».');
-    // La persona sólo ve sus propios documentos
-    if (!PERSONAL && (!c.persona || c.persona.id !== quien.id)) return avisa('error', 'Ese documento no es tuyo', 'Solo puedes ver los documentos de tus propios trámites.');
+    // La persona sólo ve sus propios documentos: el de alguien más contesta lo mismo que el que no existe, como pide
+    // docs/contrato-api.json (27/12/2026; antes decía «Ese documento no es tuyo», que confirmaba que existía)
+    if ((!c.s && !c.a && !c.grupo) || (!PERSONAL && (!c.persona || c.persona.id !== quien.id))) {
+      return SISTEMA.noEncontrado({ que: 'ese trámite', folio: FOLIO || NUMERO || GRUPO, hacer: [PERSONAL ? ['Ir a mi inicio', P.seccionesDelPerfil(perfil)[0].href] : ['Ver mis trámites', 'tramites.html']] });
+    }
     return pdfDeFactura(datos, c).then((pdf) => { c.pdf = pdf; return muestra(datos, c); });
   }).catch(() => {
     $('[data-cargando]').textContent = 'No se pudo armar el documento. Intenta de nuevo más tarde.';
