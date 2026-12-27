@@ -9938,6 +9938,10 @@ async function paginaAyuda(navegador) {
       comprueba(!porPerfil.revision_cotejo.titulos.includes('Cancelar una acreditación') && !porPerfil.directivo.titulos.includes('Revisar una solicitud') && porPerfil.facturacion.enlaces.length === 1,
         t(`${ancho} px: cada perfil ve sólo lo que puede hacer`));
       await revisaAxe(page, `ayuda del personal a ${ancho} px`);
+      for (const [palabra, titulo] of [['facturas', 'Cargar una factura'], ['bloqueada', 'Desbloquear una cuenta']]) {
+        const v = await porBuscar(page, palabra);
+        comprueba(v.visibles.some((x) => x.startsWith(titulo)), t(`administración, buscar «${palabra}» encuentra «${titulo}» (${v.cuenta})`));
+      }
 
       await page.goto(BASE + 'ayuda-tramite.html');
       await page.waitForSelector('.ay-sec');
@@ -9954,6 +9958,15 @@ async function paginaAyuda(navegador) {
         t(`buscar «Contraseña» a ${ancho} px: ${b.cuenta}, sin secciones vacías`));
       b = await porBuscar(page, 'cita');
       comprueba(b.visibles.length > 0 && b.visibles.every((x) => /(^|[^a-záéíóúñ])cita/i.test(x)), t(`buscar «cita» no trae «capacitación» (${b.cuenta})`));
+      // Lo que la gente escribe, en plural o con otra palabra, llega a su respuesta (revisión independiente del 27/12/2026)
+      for (const [palabra, titulo] of [['facturas', '¿Puedo pedir factura a mi nombre?'], ['cancelar mi solicitud', 'Quiero cancelar mi solicitud'], ['rechazada', 'Rechazada'], ['cuánto cuesta', '¿Cuánto cuesta y dónde pago?'],
+        ['costo', '¿Cuánto cuesta y dónde pago?'], ['banco', '¿Cuánto cuesta y dónde pago?'], ['subir documentos', 'No puedo cargar un documento'], ['extravié mi credencial', 'Perdí mi credencial, me la robaron o se dañó']]) {
+        b = await porBuscar(page, palabra);
+        comprueba(b.visibles.some((v) => v.startsWith(titulo)), t(`buscar «${palabra}» encuentra «${titulo}» (${b.cuenta})`));
+      }
+      // Cada estado de una solicitud tiene su respuesta
+      const sinRespuesta = await page.evaluate(() => { const x = [...document.querySelectorAll('[data-ay="estado"] summary')].map((e) => e.textContent).join('|'); return Object.values(APD.ESTADOS).map((e) => e.texto.split(':')[0]).filter((e) => !x.includes(e)); });
+      comprueba(!sinRespuesta.length, t(`«¿En qué va tu trámite?» responde a cada estado${sinRespuesta.length ? `; faltan: ${sinRespuesta}` : ''}`));
       b = await porBuscar(page, 'zzzz');
       comprueba(b.nada && !b.visibles.length && !b.cuenta, t('sin resultados: dice qué hacer'));
       await revisaAxe(page, `ayuda sin resultados a ${ancho} px`);

@@ -19,10 +19,13 @@
       [E.enviada, [`No tienes que hacer nada. La revisión tarda hasta ${n('dias_habiles_revision')} días hábiles y el resultado llega a tu correo.`]],
       [E.con_observaciones, ['Un documento necesita corregirse. Presiona «Corregir y reenviar»: ahí dice cuál y por qué.', `Tienes ${n('dias_habiles_correccion')} días hábiles y ${APD.plural(n('oportunidades_correccion'), 'oportunidad', 'oportunidades')}.`]],
       [E.validada_en_linea, ['Paga antes de tu cita con los datos que aparecen en «Mis trámites».', 'Lleva tus documentos originales, tu identificación oficial y tu comprobante de pago. No lleves copias.']],
-      [E.lista_para_curso, [`Ya terminaste tu cita. Cuando se junten al menos ${nuevo.cupo_minimo} personas, te asignamos grupo y te avisamos por correo.`]],
+      [E.lista_para_curso, ['Ya terminaste tu cita. Primero la Secretaría emite la factura de tu pago y después entras a la espera de grupo.', `Cuando se junten al menos ${nuevo.cupo_minimo} personas, te asignamos grupo y te avisamos por correo.`]],
       [E.inscrita, ['Asiste en las fechas que aparecen en «Mis trámites». El último día presentas el examen.']],
       [E.aprobada, [`Recoge tu credencial ese mismo día, en la oficina del ${sede.nombre}.`]],
-      [`${E.no_acreditada} o ${E.sin_derecho_examen}`, ['No alcanzaste la calificación o la asistencia mínima. Puedes iniciar una solicitud nueva, con su pago.']]
+      [E.acreditada, [`La Secretaría ya emitió tu acreditación. Si no has recogido tu credencial, ve a la oficina del ${sede.nombre}.`]],
+      [`${E.no_acreditada} o ${E.sin_derecho_examen}`, ['No alcanzaste la calificación o la asistencia mínima. Puedes iniciar una solicitud nueva, con su pago.']],
+      [E.rechazada, ['Tus estudios y experiencia no cumplen lo que se pide para dictaminador técnico. El motivo está en «Mis trámites».']],
+      ['Cancelada o Cerrada', ['Esa solicitud ya no sigue. El motivo está en «Mis trámites».', 'Puedes iniciar una solicitud nueva.']]
     ];
     const preguntas = [
       ['Tu cuenta', [
@@ -37,8 +40,9 @@
         ['¿Qué comprobante de domicilio sirve?', ['De luz, agua, telefonía o internet, de no más de tres meses.']]
       ]],
       ['Tu cita y tu pago', [
-        ['¿Dónde veo cuánto y dónde pagar?', ['En «Mis trámites», cuando ya tienes cita. Paga antes de ir.'], 'tramites.html', 'Ir a Mis trámites'],
+        ['¿Cuánto cuesta y dónde pago?', ['Cuando ya tienes cita, «Mis trámites» te dice el monto y los datos del banco. Paga antes de ir.'], 'tramites.html', 'Ir a Mis trámites'],
         ['No puedo ir a mi cita', [`Avisa antes de ese día en el ${sede.nombre}. ${n('reprogramaciones_cita') === 1 ? 'Se cambia una sola vez.' : `Se cambia hasta ${n('reprogramaciones_cita')} veces.`}`, `Si no avisas y faltas, te damos otra fecha. Con ${n('inasistencias_cotejo_maximas')} faltas, tu solicitud se cierra.`]],
+        ['Quiero cancelar mi solicitud', ['En «Mis trámites», presiona «Cancelar esta solicitud».', `Después de tu cotejo documental, pídelo al personal de la Secretaría en el ${sede.nombre}.`], 'tramites.html', 'Ir a Mis trámites'],
         ['¿Puedo pedir factura a mi nombre?', ['Sí. Carga tu constancia de situación fiscal en la solicitud o llévala a tu cita.']]
       ]],
       ['Tu curso y tu examen', [
@@ -55,7 +59,7 @@
     const palabrasTu = [
       ['Acreditación', 'El documento de la Secretaría que te permite trabajar en el arbolado urbano. Dura un año.'],
       ['Poda y derribo', 'Para podar o derribar árboles.'],
-      ['Dictaminador técnico', 'Para dictaminar el arbolado. Primero necesitas la de poda y derribo.'],
+      ['Dictaminador técnico', `Para dictaminar el arbolado. La primera vez necesitas tener vigente la de poda y derribo, y haberla tenido al menos ${n('anios_poda_dictaminador')} años consecutivos.`],
       ['Cotejo documental', 'La cita donde comparamos tus documentos originales con los que cargaste.'],
       ['Folio', 'El número de tu solicitud. Empieza con APD\u2011S.'],
       ['Días hábiles', 'De lunes a viernes, sin contar los días inhábiles.'],
