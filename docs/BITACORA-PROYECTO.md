@@ -4098,3 +4098,12 @@ Decisión de Liber del 27/12/2026; sustituye la del 17/10/2026 (salón de cómpu
 - P76 (acuerdo con PILARES) queda resuelto; P75 pide ahora definir el espacio del Vivero y revisar sus computadoras.
 - PROCESO-Y-REGLAS (R26, R32 y R36), REGLAS, EXAMEN-SEB y CRITERIOS, al día. Los artículos de los lineamientos y los correos no
   nombraban el PILARES. Los registros con fecha (auditorías, bitácora, maquetas) se quedan como estaban.
+
+## 2026-12-27 · Bloque 228 · El cupo del grupo, lugar por lugar, y sus pasos con la barra del estándar
+
+Liber lo aprobó en la ficha del 27/12/2026, al ver las capturas.
+
+- «Armar grupo», «Agregar personas» y la ficha del grupo muestran un cuadro numerado por lugar, con «Mínimo» y «Límite» bajo el suyo.
+  Al empezar el curso, la ficha muestra sólo la cifra. Una sola función, `medidorCupo`, en `app/personal.js`.
+- Los pasos del grupo usan la barra de pasos del estándar. Si pasa el plazo para confirmar, el paso dice «el plazo venció el…».
+- Base, correos y lineamientos, sin cambios.

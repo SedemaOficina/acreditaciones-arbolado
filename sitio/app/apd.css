@@ -383,13 +383,6 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 /* Un grupo: encabezado con su situación, cupo y acciones */
 .grupo-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--e-3); }
 .grupo-cabeza .bajada { margin-block-end: 0; }
-/* Con :not([hidden]): con la misma especificidad, display: grid le ganaba al [hidden] del estándar (nucleo.css, que se carga
-   antes) y en un grupo cancelado se veía la barra vacía (auditoría 2026-10-20, B1-02) */
-.cupo:not([hidden]) { display: grid; }
-.cupo { gap: var(--e-1); margin-block: var(--e-4); }
-.cupo-barra { height: var(--e-2); border-radius: var(--r-pill); background: var(--linea); overflow: hidden; }
-.cupo-lleno { display: block; height: 100%; background: var(--dorado); }
-.cupo > p { margin: 0; }
 .acciones-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); margin-block-start: var(--e-4); }
 /* display: flex le ganaba al [hidden] del estándar: «Agregar un día inhábil» se veía sin efecto (auditoría 2026-12-26, B1-02) */
 .acciones-grupo[hidden] { display: none; }
@@ -656,28 +649,26 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .cal-muestra[data-muestra="concluido"] { background: var(--aviso-bg); }
 .cal-muestra[data-muestra="otro"] { border-style: dashed; background: var(--blanco); }
 .cal-muestra[data-muestra="finde"] { border-color: var(--linea); background: var(--fondo); }
-/* Medidor del cupo (decisión de Liber del 21/12/2026): van, mínimo para confirmar y límite en cifras, una barra que se llena
-   con la raya del mínimo y una línea de lo que falta o sobra. Ámbar sin el mínimo, verde desde el mínimo, rojo si pasa
-   del límite. En el paso y, con el panel a la vista (escritorio, grupo nuevo), sólo en el panel. */
+/* El cupo, lugar por lugar (Liber, 27/12/2026; sustituye la barra del 21/12): un cuadro numerado por lugar, con «Mínimo» y
+   «Límite» bajo el suyo. Cada parte con su color, el mismo del cuadrito junto a su cantidad. En una fila donde caben todos;
+   en teléfono, de diez en diez. */
 .cupo-medidor { display: grid; gap: var(--e-2); margin-block: var(--e-3) var(--e-4); padding: var(--e-3) var(--e-4); border: var(--b-1) solid var(--linea); border-inline-start: var(--b-4) solid var(--pend); border-radius: var(--r-caja); background: var(--blanco); }
 .cupo-medidor[data-tono="ok"] { border-inline-start-color: var(--ok); }
 .cupo-medidor[data-tono="error"] { border-inline-start-color: var(--error); }
-.cupo-medidor-cifras { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-6); margin: 0; }
-.cupo-medidor-cifras > div { display: grid; }
-.cupo-medidor-cifras dt { order: 2; font-size: var(--t-md); color: var(--gris); }
-.cupo-medidor-cifras dd { order: 1; margin: 0; font: var(--peso-fuerte) var(--t-xl)/1.1 var(--fuente-titulo); color: var(--texto); }
-.cupo-medidor-barra { position: relative; height: var(--e-3); border-radius: var(--r-pill); background: var(--linea); }
-.cupo-medidor-lleno { display: block; height: 100%; max-width: 100%; border-radius: var(--r-pill); background: var(--pend); }
-.cupo-medidor[data-tono="ok"] .cupo-medidor-lleno { background: var(--ok); }
-.cupo-medidor[data-tono="error"] .cupo-medidor-lleno { background: var(--error); }
-.cupo-medidor-previo { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--r-pill) 0 0 var(--r-pill); border-inline-end: var(--b-2) solid var(--blanco); background: var(--gris); }
-/* En «Agregar personas», cada parte de la barra con su color, el mismo del cuadrito junto a su cifra: gris las que ya
-   están, dorado las que se agregan (antes, dos verdes que no se distinguían; Liber, 22/12/2026) */
-.cupo-medidor-partes:not([data-tono="error"]) .cupo-medidor-lleno { background: var(--dorado); }
-.cupo-medidor-cifras dt[data-parte]::before { content: ""; display: inline-block; inline-size: var(--e-3); block-size: var(--e-3); margin-inline-end: var(--e-2); border-radius: var(--b-2); vertical-align: -.05em; background: var(--gris); }
-.cupo-medidor-cifras dt[data-parte="agregan"]::before { background: var(--dorado); }
-.cupo-medidor[data-tono="error"] dt[data-parte="agregan"]::before { background: var(--error); }
-.cupo-medidor-minimo { position: absolute; inset-block: calc(var(--e-1) * -1); width: var(--b-2); background: var(--texto); transform: translateX(-50%); }
+.cupo-medidor-titulo { margin: 0; font: var(--peso-fuerte) var(--t-lg)/1.2 var(--fuente-titulo); color: var(--texto); }
+.cupo-medidor-partes { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-5); margin: 0; padding: 0; list-style: none; font-size: var(--t-md); }
+.cupo-medidor-partes li::before { content: ""; display: inline-block; box-sizing: border-box; inline-size: var(--e-4); block-size: var(--e-4); margin-inline-end: var(--e-2); border: var(--b-1) solid var(--gris); border-radius: var(--b-4); vertical-align: -.15em; background: var(--blanco); }
+.cupo-medidor-partes [data-parte="ya"]::before, .cupo-lugar[data-parte="ya"] .cupo-lugar-num { border-color: var(--gris); background: var(--gris); color: var(--blanco); }
+.cupo-medidor-partes [data-parte="agregan"]::before, .cupo-lugar[data-parte="agregan"] .cupo-lugar-num { border-color: var(--dorado); background: var(--dorado); color: var(--texto); }
+.cupo-lugar[data-parte="sobra"] .cupo-lugar-num { border-color: var(--error); background: var(--error); color: var(--blanco); }
+.cupo-lugares { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--e-1); max-inline-size: 26rem; margin-block: var(--e-1); }
+.cupo-lugar { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; font-size: var(--t-sm); line-height: 1.2; }
+.cupo-lugar-num { display: grid; place-items: center; box-sizing: border-box; inline-size: 100%; block-size: 1.75rem; border: var(--b-1) solid var(--linea); border-radius: var(--b-4); color: var(--gris); font-variant-numeric: tabular-nums; }
+.cupo-lugar[data-marca] .cupo-lugar-num { outline: var(--b-2) solid var(--texto); }
+.cupo-lugar[data-marca]::after { content: attr(data-marca); inline-size: max-content; margin-block-start: var(--e-1); font-weight: var(--peso-fuerte); color: var(--texto); }
+@media (min-width: 1024px) {
+  .cupo-lugares { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 2.25rem); max-inline-size: none; }
+}
 .cupo-medidor-linea { margin: 0; font-size: var(--t-md); font-weight: var(--peso-medio); }
 .cupo-medidor[data-tono="pend"] .cupo-medidor-linea { color: var(--pend-txt); }
 .cupo-medidor[data-tono="ok"] .cupo-medidor-linea { color: var(--ok-txt); }
@@ -746,25 +737,25 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-pie:not(.tarjeta) { margin-block-start: var(--e-4); }
 .gr-pie > p { margin: 0; }
 .gr-pie .btn { grid-column: -2; justify-self: end; }
-/* En qué va el grupo: cinco pasos; el de ahora, en guinda y con «Ahora» en texto para el lector */
-.gr-pasos { display: grid; gap: var(--e-2); margin: var(--e-3) 0 var(--e-4); padding: 0; list-style: none; }
-.gr-pasos > li { padding: var(--e-1) 0 var(--e-1) var(--e-3); border-inline-start: var(--b-4) solid var(--linea); font-size: var(--t-sm); color: var(--gris); }
-.gr-paso-nombre { display: block; font-size: var(--t-md); font-weight: var(--peso-medio); color: var(--gris); }
-/* Quién hace el paso y qué pasa en él; la fecha guarda su renglón aunque no haya, para que los textos queden parejos */
-.gr-paso-fecha, .gr-paso-que { display: block; }
-.gr-paso-que { flex-basis: 100%; }
-.gr-pasos > li[data-estado="actual"] .gr-paso-que { color: var(--texto); }
-.gr-pasos > li[data-estado="hecho"] { border-color: var(--ok); }
-.gr-pasos > li[data-estado="hecho"] .gr-paso-nombre { color: var(--texto); }
-.gr-pasos > li[data-estado="actual"] { border-color: var(--guinda); }
-.gr-pasos > li[data-estado="actual"] .gr-paso-nombre { font-weight: var(--peso-fuerte); color: var(--guinda); }
+/* En qué va el grupo: la barra de pasos del estándar (módulo pasos), sólo para leer, con la fecha y quién lo hace bajo cada
+   nombre. En teléfono, de arriba abajo, como la columna de pasos de Revisar y Cotejo. */
+.gr-pasos { margin: var(--e-3) 0 var(--e-4); padding: var(--e-3); list-style: none; background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
+.gr-pasos[hidden] { display: none; }
+.gr-pasos .pasos-btn { cursor: default; }
+.gr-pasos .pasos-btn:not([aria-current="step"], [data-hecho]):hover .pasos-bolita { border-color: var(--borde); }
+.gr-pasos .pasos-btn[data-hecho]:hover .pasos-bolita { border-color: var(--ok); }
+.gr-pasos .pasos-bolita { flex: none; }
+.gr-paso { display: grid; min-inline-size: 0; font-size: var(--t-sm); line-height: var(--interlineado-compacto); color: var(--gris); }
+.gr-paso-nombre { font-size: var(--t-md); font-weight: var(--peso-fuerte); color: var(--texto); }
+.gr-pasos [data-estado="actual"] .gr-paso-que { color: var(--texto); }
+.gr-pasos [data-estado="actual"] .gr-paso-fecha { font-weight: var(--peso-fuerte); color: var(--texto); }
 .gr-sigue { margin-block-end: var(--e-5); border-inline-start: var(--b-4) solid var(--guinda); }
 .gr-sigue-accion { margin-block: var(--e-3) 0; }
 /* Sin huecos de más: en 1366 × 768 «Asignar y confirmar el grupo» queda a la vista sin bajar */
 .gr-sigue { padding-block: var(--e-5); }
 .gr-sigue > .bajada { margin-block-end: var(--e-3); }
 .gr-sigue .acciones { margin-block-start: var(--e-2); }
-[data-cuerpo] > .cupo { margin-block-start: 0; }
+[data-cuerpo] > [data-cupo-texto] > * { margin-block: 0 var(--e-4); }
 .gr-otras { margin-block: 0 var(--e-5); }
 /* En teléfono, de dos en dos cuando caben */
 .gr-otras { gap: var(--e-2); }
@@ -772,8 +763,13 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-instructor { margin-block-start: var(--e-4); }
 /* En teléfono, lo que sigue sin tanto recorrido: cada paso en un renglón y los datos de dos en dos */
 @media (max-width: 759.98px) {
-  .gr-pasos { gap: 0; }
-  .gr-pasos > li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--e-3); }
+  .gr-pasos { flex-direction: column; align-items: stretch; gap: var(--e-1); }
+  .gr-pasos .pasos-btn { flex-direction: row; align-items: flex-start; gap: var(--e-3); }
+  .gr-pasos .pasos-item::before { inset: calc(var(--e-1) + var(--bolita)) auto calc(-1 * var(--e-2)) calc(var(--e-1) + var(--bolita) / 2 - var(--b-1)); width: var(--b-2); height: auto; }
+  .gr-pasos .pasos-item:first-child::before { display: block; }
+  .gr-pasos .pasos-item:last-child::before { display: none; }
+  .gr-pasos .pasos-item[data-estado]::before { background: var(--linea); }
+  .gr-pasos .pasos-item[data-estado="hecho"]::before { background: var(--ok); }
   [data-cuerpo] > .datos-rejilla > .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-4); }
   [data-cuerpo] > .datos-rejilla > .datos > .datos-par { grid-template-columns: minmax(0, 1fr); align-content: start; }
 }
@@ -783,9 +779,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   .gr-semanas { grid-template-columns: repeat(auto-fit, minmax(calc(var(--e-11) * 2.4), 1fr)); }
 }
 @media (min-width: 760px) {
-  .gr-pasos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .gr-paso-fecha { min-block-size: 1lh; }
-  .gr-pasos > li { padding: var(--e-2) 0 0; border-inline-start: 0; border-block-start: var(--b-4) solid var(--linea); }
+  .gr-paso { gap: var(--e-1); text-align: center; }
   .gr-pie { grid-template-columns: minmax(0, 1fr) auto; }
   .gr-tabla .gr-acreditacion > th { display: table-cell; border-radius: 0; }
   .gr-tabla .gr-fila, .gr-tabla .gr-fila:nth-child(even of :not([hidden])) { background: none; }
@@ -793,6 +787,13 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 }
 @media (min-width: 1024px) {
   .gr-tabla thead th { white-space: nowrap; }
+  /* La persona instructora y sus botones en un renglón: con la barra de pasos, en 1366 × 768 «Asignar y confirmar el grupo»
+     sigue a la vista sin bajar */
+  .gr-sigue > #confirmar:not([hidden]) { display: grid; grid-template-columns: minmax(0, 30rem) auto; justify-content: start; align-items: end; column-gap: var(--e-5); }
+  .gr-sigue > #confirmar > .campo, .gr-sigue > #confirmar > .acciones { margin-block: 0; }
+  /* A la altura del control: bajo él queda el renglón reservado para su error (.err) */
+  .gr-sigue > #confirmar > .acciones { margin-block-end: calc(var(--e-1) + var(--e-5)); padding: 0; border: 0; }
+  .gr-sigue > #confirmar > .estado-envio { grid-column: 1 / -1; grid-row: 2; }
 }
 /* En teléfono, una celda sin nada que decir no deja su rótulo solo */
 @media (max-width: 759.98px) {
