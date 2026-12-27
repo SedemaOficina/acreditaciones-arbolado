@@ -7627,8 +7627,8 @@ async function cancelacion(navegador) {
   // P49: la credencial dice que puede ser cancelada conforme a los lineamientos y ya no menciona huella ni antigüedad
   await bloque('P49', async () => {
     const { c, page } = await nuevo(390, 844);
-    await page.goto(BASE + 'index.html');
-    comprueba(/puede ser cancelada conforme a los lineamientos/.test(await page.textContent('main')), t('P49: el inicio dice que la credencial puede ser cancelada conforme a los lineamientos'));
+    await page.goto(BASE + 'pasos-y-requisitos.html');
+    comprueba(/puede ser cancelada conforme a los lineamientos/.test(await page.textContent('main')), t('P49: «Pasos y requisitos» dice que la credencial puede ser cancelada conforme a los lineamientos'));
     await c.close();
     const sitio = join(raiz, 'sitio');
     const archivos = readdirSync(sitio).filter((f) => f.endsWith('.html')).map((f) => join(sitio, f)).concat(readdirSync(join(sitio, 'app')).filter((f) => f.endsWith('.js')).map((f) => join(sitio, 'app', f)));
@@ -7670,8 +7670,8 @@ async function renovadaATiempo(navegador) {
       await page.waitForSelector('[data-acreditaciones] .ficha');
       return (await page.locator('[data-acreditaciones] > .ficha').allTextContents()).map((x) => x.replace(/\s+/g, ' '));
     };
-    await page.goto(BASE + 'index.html');
-    comprueba(/90 días antes de que venza/.test(await page.textContent('main')), t(`${donde}: la página de inicio dice 90 días`));
+    await page.goto(BASE + 'pasos-y-requisitos.html');
+    comprueba(/90 días antes de que venza/.test(await page.textContent('main')), t(`${donde}: «Pasos y requisitos» dice 90 días`));
     await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), nueva.solicitante_id);
     let f = await mias();
     comprueba(f.length === 2 && f[0].includes(previa.numero) && /Vigente · ya renovada/.test(f[0]) && /Trabaja con esta hasta el 19\/01\/2027; desde el 20\/01\/2027, con la PD-2026-0009/.test(f[0])
@@ -10470,9 +10470,9 @@ async function ajustesEquipo(navegador) {
     const con = datos.solicitud.find((s) => s.folio === 'APD-S-2026-00021');
     for (const [ancho, alto, donde] of [[390, 844, 'teléfono'], [1280, 900, 'escritorio']]) {
       const { c, page, errores } = await nuevo(ancho, alto, con.solicitante_id);
-      await page.goto(BASE + 'index.html');
+      await page.goto(BASE + 'pasos-y-requisitos.html');
       const inicio = (await page.locator('li', { has: page.locator('[data-duraciones]') }).textContent()).replace(/\s+/g, ' ');
-      comprueba(/de 5 días la primera vez/.test(inicio) && /de lunes a viernes/.test(inicio) && /el quinto día es de repaso de conocimientos y examen final/.test(inicio), t(`${donde}: el inicio dice 5 días, de lunes a viernes, y el quinto de repaso y examen final`));
+      comprueba(/de 5 días la primera vez/.test(inicio) && /de lunes a viernes/.test(inicio) && /el quinto día es de repaso de conocimientos y examen final/.test(inicio), t(`${donde}: «Pasos y requisitos» dice 5 días, de lunes a viernes, y el quinto de repaso y examen final`));
       await page.goto(BASE + 'tramites.html');
       await page.waitForSelector('[data-solicitudes] .ficha');
       const tram = (await page.textContent('[data-solicitudes]')).replace(/\s+/g, ' ');
@@ -11370,12 +11370,12 @@ async function configuracionBloque2(navegador) {
           { fecha: '2027-01-20', motivo: 'Desactivado', fundamento: null, activo: false }];
         await ruta.fulfill({ response: r, json: d });
       });
-      await page.goto(BASE + 'index.html');
+      await page.goto(BASE + 'pasos-y-requisitos.html');
       await page.waitForFunction(() => /ejemplo\.local/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
       const inicio = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
       comprueba(/9:00 a 15:00 \(teléfono 55 0000 0000, correo informes@ejemplo\.local\)\./.test(inicio),
         t(`${ancho} px: la ayuda de inicio da el teléfono y el correo de informes en cuanto dejan de estar pendientes`));
-      comprueba(/a más tardar 45 días naturales después de que venza/.test(inicio), t(`${ancho} px: inicio explica la continuidad de poda con el parámetro (45 días)`));
+      comprueba(/a más tardar 45 días naturales después de que venza/.test(inicio), t(`${ancho} px: «Pasos y requisitos» explica la continuidad de poda con el parámetro (45 días)`));
       const reglas = await page.evaluate(() => APD.cargar().then((d) => {
         const ac = (id, emitida, vence) => ({ id, solicitante_id: 'p', tipo_acreditacion: 'poda', emitida_en: emitida, vence_en: vence });
         const podas = { acreditacion: [ac('a1', '2023-01-10', '2024-01-10'), ac('a2', '2024-02-20', '2025-02-20')] };
