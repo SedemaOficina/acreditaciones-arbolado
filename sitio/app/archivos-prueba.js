@@ -61,6 +61,9 @@
     ultimoUso: 'apd.prueba.ultimo_uso',
     inicio: 'apd.prueba.inicio'
   };
+  /* Lo que anota la sesión (cuándo se usó y si se cerró sola; app/apd.js) y el aviso de mantenimiento (app/sistema.js): no son
+     datos de la prueba, y cambian a cada rato sin que haya nada que volver a leer */
+  const DE_LA_SESION = /^apd\.(uso|sesion\.fin|mantenimiento)/;
   let abierta = null;
 
   /* ----- Aviso de que algo cambió en lo guardado (auditoría «intentar romperlo», F2 B1) -----
@@ -77,7 +80,7 @@
     const programa = () => { clearTimeout(t); t = setTimeout(fn, 150); };
     if (canal) canal.addEventListener('message', programa);
     global.addEventListener('storage', (e) => {
-      if (!e.key || (e.key.startsWith('apd.') && !e.key.startsWith(CLAVES.latido) && e.key !== CLAVES.ultimoUso)) programa();
+      if (!e.key || (e.key.startsWith('apd.') && !e.key.startsWith(CLAVES.latido) && e.key !== CLAVES.ultimoUso && !DE_LA_SESION.test(e.key))) programa();
     });
     global.addEventListener('focus', programa);
     global.document.addEventListener('visibilitychange', () => { if (global.document.visibilityState === 'visible') programa(); });
@@ -517,7 +520,7 @@
         acreditaciones: eventosAcreditaciones().length,
         lista: Object.keys(paseDeLista()).length, examenes: clavesLs(CLAVES.examen).length,
         // Cualquier otra clave de la prueba (por ejemplo, una señal de pantalla abierta del examen)
-        otras: clavesLs('apd.').filter((k) => ![CLAVES.sesion, CLAVES.ultimoUso, CLAVES.inicio].includes(k) && !k.startsWith(BORRADOR_LS)).length
+        otras: clavesLs('apd.').filter((k) => ![CLAVES.sesion, CLAVES.ultimoUso, CLAVES.inicio].includes(k) && !DE_LA_SESION.test(k) && !k.startsWith(BORRADOR_LS)).length
       };
     });
   }

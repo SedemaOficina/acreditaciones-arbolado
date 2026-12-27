@@ -4077,3 +4077,16 @@ Continúa los bloques 222 y 223. Liber lo aprobó en la ficha del 27/12/2026.
 - La base reserva a la propia persona crear su cuenta, su contraseña, su correo, su teléfono y la apertura de su sesión.
 - La entrada en línea y la carga del registro anterior siguen igual. P55 sigue abierto.
 - REGLAS, al día. Lineamientos, correos y pantallas, sin cambios.
+
+## 2026-12-27 · Bloque por asignar · Páginas de error y avisos
+
+Liber lo aprobó en la ficha del 27/12/2026 («Sí, todos»). El inventario está en `docs/PAGINAS-DE-ERROR.md`.
+
+- Siete páginas completas y doce avisos, con una sola pieza (`sistema.js`) que el generador pone en todas las pantallas; sus
+  textos y direcciones van aparte (`sistema.config.js`), para que sirva en otro sistema.
+- `404.html` y `mantenimiento.html` abren solas, sin el resto del sistema. Las pone el servidor web (P275).
+- La sesión se cierra a la hora sin uso y a las 12 horas como máximo. Antes no se cerraba en la versión de prueba.
+- Una sección que no es del perfil ya no se abre. Un folio ajeno contesta lo mismo que uno que no existe.
+- Parámetro nuevo `mantenimiento_programado`, en «Configuración», con sus reglas en la base.
+- Menú de pruebas: 23 paradas en «Cuando algo sale mal».
+- Pendientes nuevos: P275, P276 y P277. P253 queda al día. Correos y lineamientos, sin cambios hasta decidir P277.

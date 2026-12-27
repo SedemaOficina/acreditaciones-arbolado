@@ -24,6 +24,7 @@
     ['grupos', 'Grupos', 'Cuándo puede empezar un grupo y cuántos van a la vez.'],
     ['plazos', 'Plazos de los lineamientos', 'Plazos y umbrales que fijan los lineamientos: se cambian con el acuerdo publicado en la Gaceta Oficial.'],
     ['examen', 'Examen', 'Cuántas preguntas y minutos tiene cada examen, con el aval del área técnica, y lo que pasa si se corta la luz o la red.'],
+    ['mantenimiento', 'Mantenimiento', 'Cuándo se apaga el sistema para actualizarlo. Se avisa en todas las pantallas desde una hora antes.'],
     ['archivos', 'Archivos', 'Lo más que puede pesar un archivo y cuántos días se guarda la fotografía anterior de una cuenta.'],
     ['sistema', 'Solo consulta', 'Permisos, seguridad y requisitos de ley: los cambia una versión nueva del sistema, no esta pantalla.']
   ];
@@ -41,6 +42,7 @@
     const v = String(p.valor == null ? '' : p.valor);
     if (p.tipo === 'hora_opcional' && !v) return 'Sin hora aparte';
     if (p.tipo === 'rfc_opcional' && !String(v).trim()) return 'Sin revisar';
+    if (p.tipo === 'periodo_opcional') { const m = v.match(/^(\S{10}) (\S{5})-(\S{5})$/); return m ? `${fechaCorta(m[1])}, de ${m[2].replace(/^0/, '')} a ${m[3].replace(/^0/, '')}` : 'Ninguno'; }
     if (/^\[pendiente/i.test(v)) return 'Pendiente';
     if (p.tipo === 'hora' || p.tipo === 'hora_opcional') return v.replace(/^0(\d):/, '$1:');
     if (/_bytes$/.test(p.clave)) return APD.tamano(Number(v));
@@ -202,6 +204,11 @@
     function abre(p, boton) {
       actual = p;
       ponValor('clave', p.clave); ponValor('nivel', p.nivel);
+      // El mantenimiento se escribe en tres campos: día, de y a
+      const periodo = p.tipo === 'periodo_opcional';
+      const m = periodo ? String(p.valor).match(/^(\d{4})-(\d{2})-(\d{2}) (\S{5})-(\S{5})$/) : null;
+      ponValor('forma', periodo ? 'periodo' : 'valor');
+      ponValor('mant_dia', m ? `${m[3]}/${m[2]}/${m[1]}` : ''); ponValor('mant_desde', m ? m[4] : ''); ponValor('mant_hasta', m ? m[5] : '');
       ponValor('valor', p.valor); ponValor('motivo', ''); ponValor('fundamento', '');
       $('[data-editor-titulo]').textContent = `Cambiar «${p.nombre}»`;
       $('[data-editor-bajada]').textContent = `${p.tema === 'curso_examen' || p.tema === 'grupos' ? 'Aplica a los grupos que se creen desde hoy; los ya creados conservan sus reglas.' : 'Aplica desde que lo guarde.'}`;
@@ -221,12 +228,23 @@
       enviar(payload) {
         const d = payload.datos;
         const p = actual;
-        const valor = String(d.valor || '').trim();
+        let valor = String(d.valor || '').trim();
+        const lugar = p.tipo === 'periodo_opcional' ? 'mant_dia' : 'valor';
+        if (p.tipo === 'periodo_opcional') {
+          const [dia, desde, hasta] = [d.mant_dia, d.mant_desde, d.mant_hasta].map((x) => String(x || '').trim());
+          if (!dia && (desde || hasta)) return falla('mant_dia', 'Escriba el día, o deje vacíos los tres para quitarlo.');
+          if (dia && !desde) return falla('mant_desde', 'Escriba a qué hora empieza.');
+          if (dia && !hasta) return falla('mant_hasta', 'Escriba a qué hora termina.');
+          const iso = dia && /^\d{4}-\d{2}-\d{2}$/.test(dia) ? dia : (dia && window.FORMKIT_VALIDACIONES && FORMKIT_VALIDACIONES.isoDeDma(dia)) || '';
+          if (dia && !iso) return falla('mant_dia', 'Escriba la fecha como dd/mm/aaaa.');
+          valor = dia ? `${iso} ${desde.padStart(5, '0')}-${hasta.padStart(5, '0')}` : '';
+          if (dia && desde.padStart(5, '0') >= hasta.padStart(5, '0')) return falla('mant_hasta', 'Debe ser después de la hora en que empieza.');
+        }
         const porQue = APD.puedeCambiar(p, perfil);
-        if (porQue) return falla('valor', porQue);
-        if (valor === p.valor) return falla('valor', 'Es el mismo valor que ya tiene: escriba el nuevo.');
+        if (porQue) return falla(lugar, porQue);
+        if (valor === p.valor) return falla(lugar, 'Es el mismo valor que ya tiene: escriba el nuevo.');
         const problema = APD.problemaDeValor(datos, p, valor);
-        if (problema) return falla('valor', problema);
+        if (problema) return falla(lugar, problema);
         return guardaYComprueba({ tipo: 'parametro', clave: p.clave, valor, motivo: String(d.motivo || '').trim(), fundamento: String(d.fundamento || '').trim() },
           (x) => APD.parametroTexto(x, p.clave) === valor, `el cambio de «${p.nombre}»`).then(() => ({ clave: p.clave }));
       },

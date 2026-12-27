@@ -301,6 +301,23 @@
     return PERFILES[p] ? p : predeterminado || 'revision_cotejo';
   }
   const quienEs = (perfil) => PERFILES[perfil] || REVISORA;
+  /* Qué perfiles abren cada pantalla del personal (27/12/2026): los de su menú y las que se abren desde ahí, igual que
+     docs/contrato-api.json. A los demás, app/sistema.js les dice «Su perfil no abre esta sección». Las que no están aquí
+     (ayuda, mi perfil) son de todos. En «Entregar» y «Atender la reposición», el directivo recibe el aviso de la propia
+     pantalla, con el enlace a la ficha. En el SIA lo decide el servidor (403). */
+  const TRAMITE = ['revision_cotejo', 'administracion'];
+  const PERFILES_DE_PANTALLA = {
+    'revision.html': TRAMITE, 'revisar.html': TRAMITE, 'citas.html': TRAMITE, 'cotejo.html': TRAMITE, 'credenciales.html': TRAMITE, 'reposiciones.html': TRAMITE,
+    'entregar.html': TRAMITE.concat('directivo'), 'atender-reposicion.html': TRAMITE.concat('directivo', 'instructor'), 'ventanilla.html': TRAMITE.concat('directivo'),
+    'acreditaciones.html': TRAMITE.concat('directivo'), 'acreditacion.html': TRAMITE.concat('directivo'),
+    'grupos.html': TRAMITE.concat('capacitacion', 'directivo'), 'grupos-terminados.html': TRAMITE.concat('capacitacion', 'directivo'), 'grupo.html': TRAMITE.concat('capacitacion', 'directivo', 'instructor'),
+    'mis-grupos.html': ['instructor', 'administracion'], 'asistencia.html': ['instructor', 'administracion'], 'aplicar.html': ['instructor', 'administracion'],
+    'material-personal.html': ['capacitacion', 'administracion'], 'facturacion.html': ['facturacion', 'administracion'], 'factura.html': ['facturacion', 'administracion'],
+    'configuracion.html': ['administracion', 'capacitacion', 'directivo'], 'catalogos.html': ['administracion']
+  };
+  const abrePantalla = (perfil, pagina) => !PERFILES_DE_PANTALLA[pagina] || PERFILES_DE_PANTALLA[pagina].includes(perfil);
+  /* El perfil con que se abre una pantalla: el de la dirección o, si no lo dice, el suyo */
+  const perfilDePantalla = (pagina) => perfilDePrueba(PERFIL_DE_PANTALLA[pagina]);
   /* ¿Ese perfil asigna la persona instructora y confirma grupos? (parámetro perfiles_asignan_instructor) */
   const asignaInstructor = (datos, perfil) => APD.perfilesAsignan(datos).includes(perfil);
   /* La dirección de la ficha de un grupo con el perfil de la prueba (el de revisión y cotejo no la lleva) */
@@ -682,7 +699,7 @@
      lista en la página, sin cubrir nada. Un perfil con una sola sección (facturación) no lleva columna. */
   // El perfil con que entra cada pantalla del personal cuando no se dice (perfilDePrueba de cada una); las demás, revisión y cotejo
   const PERFIL_DE_PANTALLA = { 'capacitacion.html': 'capacitacion', 'material-personal.html': 'capacitacion', 'configuracion.html': 'administracion', 'catalogos.html': 'administracion',
-    'mis-grupos.html': 'instructor', 'asistencia.html': 'instructor', 'aplicar.html': 'instructor', 'facturacion.html': 'facturacion' };
+    'mis-grupos.html': 'instructor', 'asistencia.html': 'instructor', 'aplicar.html': 'instructor', 'facturacion.html': 'facturacion', 'factura.html': 'facturacion' };
   // Categorías del menú, en el orden del trámite; cada sección por su clave (la «actual» de cada pantalla)
   const CATEGORIAS_MENU = [
     ['Trámites', ['revision', 'citas', 'ventanilla']],
@@ -958,7 +975,10 @@
     if (!contenedor) return;
     // Sin perfil dado, el de la prueba (?perfil=): así la administración no se vuelve «revisión y cotejo» al entrar a
     // «Revisión documental», «Citas de cotejo», «Grupos» o «Material de estudio» (revisión del menú, 14/12/2026)
-    const perfil = perfilDado || perfilDePrueba();
+    // Quien no abre esta pantalla conserva su menú, aunque la pantalla pida pintar el del perfil que sí (27/12/2026)
+    const pagina = global.location.pathname.split('/').pop();
+    const deLaPantalla = perfilDePantalla(pagina);
+    const perfil = !abrePantalla(deLaPantalla, pagina) ? deLaPantalla : perfilDado || perfilDePrueba();
     const quien = quienEs(perfil);
     const secciones = seccionesDelPerfil(perfil);
     // «Ayuda» va en todos los perfiles (bloque 1B, 16/12/2026), pero no cuenta para decidir si lleva columna: facturación,
@@ -1326,7 +1346,7 @@
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita, motivoHoraLlena,
     credencialesPorEntregar, reposicionesPorAtender, datosReposicion, eventosDeAcreditacion, columnaDeTrabajo,
-    iconoMenu, insigniaTipo, misGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
+    iconoMenu, insigniaTipo, misGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, perfilDePantalla, abrePantalla, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, limiteConfirmar, siguePara, esperaDeCurso, armaGrupos, leTocaGrupo, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral, franjaEnColumna };
 }(window));

@@ -1,7 +1,7 @@
 # Proceso y reglas del trámite
 
 Cómo funciona hoy el trámite de acreditación en la versión de prueba 0.162: pasos, plazos, estados, permisos,
-requisitos y las reglas R01 a R79. El tablero del proyecto toma de aquí su mapa y sus reglas cortas; una corrección se
+requisitos y las reglas R01 a R80. El tablero del proyecto toma de aquí su mapa y sus reglas cortas; una corrección se
 hace primero en este documento.
 
 El motivo y la fecha de cada decisión están en `DECISIONES.md`, y lo que impone la base, en `REGLAS.md`. Si hay
@@ -563,3 +563,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 **R78.** Reabrir con motivo y corregir la calificación (decisión D3 de Liber, 20/12/2026; P07): si el personal cerró una solicitud por error (rechazada, cancelada, concluida sin atender o sin derecho a examen), el directivo o la administración (parámetro perfiles_reabren, nivel C) la reabren en «Consulta de trámites» dentro de 10 días hábiles del cierre (dias_habiles_reabrir, nivel B), con motivo y dónde se pidió. La solicitud regresa al paso en que estaba; la inasistencia anulada deja de contar y, si vuelve a la cita, se le da fecha nueva. Un cotejo documental concluido por error también se regresa, con motivo y cita nueva, mientras la persona no tenga grupo; conserva su antigüedad (Liber, 23/12/2026). La calificación no la escribe nadie del personal (decisión de Liber del 20/12/2026): si una pregunta del examen tenía mal la respuesta correcta, se corrige la clave y el examen en línea recalcula con las respuestas guardadas, con motivo, antes de emitir y dentro de los mismos 10 días hábiles; aprobada o no acreditada se recalcula sola (lineamientos, art. 42). Si falla el equipo durante el examen, se suspende y se da un código nuevo, sin perder respuestas ni tiempo. No se reabre si ya tiene otra solicitud activa del mismo curso. Todo pasa por el registro de «Corregir un dato» (R02); correo S10. Lineamientos 0.15, art. 31, párrafo cuarto (P236).
 
 *Origen: decisión. Vive en: Base · pantalla · correo. Último cambio: 23/12/2026.*
+
+**R80.** Sesión y mantenimiento (decisión de Liber del 27/12/2026): la sesión se cierra a la hora sin uso y a las 12 horas como máximo, con aviso dos minutos antes; lo escrito no se pierde. El examen en línea no lleva esta regla. La administración programa el mantenimiento en «Configuración» (parámetro mantenimiento_programado, nivel A) y las pantallas lo avisan desde una hora antes. Si el sistema falla el último día para corregir documentos, el plazo se amplía; falta definir cuánto y quién lo registra (P277).
+
+*Origen: decisión. Vive en: Base · pantalla. Último cambio: 27/12/2026.*

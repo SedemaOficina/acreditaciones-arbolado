@@ -194,6 +194,7 @@ DECLARE
   motivo text := btrim(apd.contexto('motivo'));
   fundamento text := btrim(apd.contexto('fundamento'));
   par text;
+  dia date;
 BEGIN
   -- La clave, el nombre, el nivel, el apartado y la forma los pone la instalación (04); la cuenta del servicio sólo
   -- cambia el valor (05), así que basta revisar el valor
@@ -229,6 +230,7 @@ BEGIN
        WHEN 'hora' THEN NEW.valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
        WHEN 'hora_opcional' THEN NEW.valor = '' OR NEW.valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
        WHEN 'rfc_opcional' THEN btrim(NEW.valor) = '' OR apd.rfc_valido(upper(btrim(NEW.valor)))
+       WHEN 'periodo_opcional' THEN NEW.valor = '' OR NEW.valor ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} ([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$'
        WHEN 'lista' THEN NEW.valor ~ '^[a-z_]+(,[a-z_]+)*$'
        ELSE btrim(NEW.valor) <> '' END) THEN
     PERFORM apd.error('parametro_forma', format('%s: %s', coalesce(nullif(OLD.nombre, ''), OLD.clave), CASE OLD.tipo
@@ -236,6 +238,7 @@ BEGIN
       WHEN 'hora' THEN 'escriba la hora como HH:MM, de 00:00 a 23:59'
       WHEN 'hora_opcional' THEN 'escriba la hora como HH:MM, o déjela vacía'
       WHEN 'rfc_opcional' THEN 'escriba un RFC válido, o déjelo vacío para no revisarlo'
+      WHEN 'periodo_opcional' THEN 'escriba el día y las horas de inicio y de fin, o déjelo vacío'
       WHEN 'lista' THEN 'escriba las claves separadas por coma, sin espacios'
       ELSE 'no puede quedar vacío' END));
   END IF;
@@ -249,6 +252,19 @@ BEGIN
   -- Citas por horario: al menos 1 (con 0 no se podría dar ninguna cita; cupo por horario, decisión de Liber del 19/12/2026)
   IF NEW.clave = 'citas_por_horario' AND NEW.valor::integer NOT BETWEEN 1 AND 50 THEN
     PERFORM apd.error('parametro_forma', format('%s: entre 1 y 50 citas', OLD.nombre));
+  END IF;
+  -- El mantenimiento programado (27/12/2026): un solo día, que no haya pasado, y termina después de empezar
+  IF OLD.tipo = 'periodo_opcional' AND NEW.valor <> '' THEN
+    BEGIN
+      dia := left(NEW.valor, 10)::date;
+    EXCEPTION WHEN datetime_field_overflow THEN dia := NULL; -- 30 de febrero
+    END;
+    IF dia IS NULL OR dia < apd.hoy() THEN
+      PERFORM apd.error('parametro_forma', format('%s: el día debe ser hoy o uno posterior', OLD.nombre));
+    END IF;
+    IF substr(NEW.valor, 12, 5) >= substr(NEW.valor, 18, 5) THEN
+      PERFORM apd.error('parametro_horas', 'La hora de inicio debe ser anterior a la de fin');
+    END IF;
   END IF;
   -- Las horas que van en pareja: la de inicio antes que la de fin
   par := CASE NEW.clave WHEN 'curso_hora_entrada' THEN 'curso_hora_salida' WHEN 'curso_hora_salida' THEN 'curso_hora_entrada'

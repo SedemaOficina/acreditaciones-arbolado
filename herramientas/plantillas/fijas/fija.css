@@ -1,0 +1,27 @@
+/* Colores y medidas del estándar de formularios, escritos aquí: estas páginas no pueden pedir ningún otro archivo */
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#f6f4f1;color:#2b2b2b;font:16px/1.5 Roboto,"Segoe UI",Arial,sans-serif}
+header{background:#fff;border-bottom:4px solid #9d2148}
+.int{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;max-width:1120px;margin:0 auto;padding:16px clamp(16px,3vw,40px)}
+.int img{height:44px;width:auto;max-width:100%}
+.nombre{margin:0;font:700 18px/1.3 Cabin,Roboto,"Segoe UI",Arial,sans-serif;color:#9d2148}
+main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:32px clamp(16px,3vw,40px)}
+.hoja{background:#fff;border:1px solid #ddd8d0;border-radius:10px;overflow:hidden}
+.imagen{display:none}
+.lado{padding:32px 24px}
+h1{margin:0 0 12px;font:700 26px/1.25 Cabin,Roboto,"Segoe UI",Arial,sans-serif;color:#9d2148}
+p{margin:0 0 24px;max-width:60ch}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 24px;border:1px solid #9d2148;border-radius:6px;background:#9d2148;color:#fff;font:700 16px/1.3 Roboto,"Segoe UI",Arial,sans-serif;text-decoration:none;cursor:pointer}
+.btn.dos{background:#fff;color:#55585a;border-color:#6f7274}
+.btn:hover{text-decoration:underline}
+a{color:#9d2148}
+a:focus-visible,button:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}
+.nota{padding:16px;border-left:4px solid #b28e5c;background:#f6f4f1;margin-bottom:0}
+.nota+.nota{margin-top:12px}
+.nota strong{display:block}
+.nota a{overflow-wrap:anywhere}
+footer{padding:16px clamp(16px,3vw,40px);border-top:4px solid #b28e5c;background:#fff;color:#55585a;font-size:14px;text-align:center}
+[hidden]{display:none}
+@media(max-width:599px){.btn{width:100%}}
+@media(min-width:760px){.hoja{display:grid;grid-template-columns:38% 1fr}.imagen{display:block;min-height:440px;background:url("{{ilustracion}}") center/cover}.lado{align-self:center;padding:40px}}

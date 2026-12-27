@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-26",
+  "actualizado": "2026-12-27",
   "grupos": [
     {
       "id": "direccion",
@@ -862,7 +862,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-12-25",
       "titulo": "Cierre de la sesión por falta de uso: que el SIA lo revise y construirlo",
-      "recomendacion": "Decidido por Liber (25/12/2026); falta que el SIA lo revise y construirlo con el acceso real, en la etapa 3. La sesión se cierra a los 30 minutos sin uso para la persona y a los 60 para el personal, con un aviso antes de cerrar y sin perder lo capturado; sin segundo paso al lanzar. Mientras se aplica un examen, la pantalla abierta cuenta como uso; quien lo presenta entra con su código, no con su cuenta."
+      "recomendacion": "Decidido por Liber (27/12/2026, la regla del SIGO; antes, 25/12/2026, 30 minutos la persona y 60 el personal). La sesión se cierra a la hora sin uso y a las 12 horas como máximo, para todos, con aviso dos minutos antes y sin perder lo capturado; sin segundo paso al lanzar. Las pantallas ya lo hacen en la versión de prueba (docs/PAGINAS-DE-ERROR.md, sección 2). Falta que el SIA lo revise y que lo aplique el servidor, en la etapa 3. Mientras se aplica un examen, la pantalla abierta cuenta como uso; quien lo presenta entra con su código, no con su cuenta."
     },
     {
       "id": "P258",
@@ -991,6 +991,31 @@
       "desde": "2026-12-26",
       "titulo": "Hallazgo del estándar de barra lateral 1.6: nada dice que la lista sigue hacia abajo",
       "recomendacion": "La lista de secciones se desplaza dentro de la columna y, en una portátil, las últimas quedan escondidas sin señal. El proyecto pone una sombra en el borde de abajo mientras haya más por ver (personal.js, data-sigue; .menu-sigue en apd.css). Propuesta: que la barra la traiga."
+    },
+    {
+      "id": "P275",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-27",
+      "titulo": "Que el servidor web ponga la página «no existe» y la de mantenimiento",
+      "recomendacion": "El sitio trae 404.html y mantenimiento.html, que abren sin el resto del sistema. Falta que el SIA integre el fragmento error_page (404; 500, 502, 503 y 504) y deje pasar tal cual los errores de la API (docs/PAGINAS-DE-ERROR.md, sección 5)."
+    },
+    {
+      "id": "P276",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-27",
+      "titulo": "Conectar el aviso de un documento que no terminó de subir",
+      "recomendacion": "El aviso «no terminó de subir» y «Continuar la subida» ya están hechos, pero en la versión de prueba nada se sube y solo se simulan. Se conectan cuando exista la carga de archivos de la API; confirmar con el SIA si se puede continuar una carga a medias o hay que empezarla otra vez."
+    },
+    {
+      "id": "P277",
+      "grupo": "liber",
+      "bloquea": "lanzamiento",
+      "desde": "2026-12-27",
+      "titulo": "Cuánto se amplía el plazo de corrección si el sistema falla el último día, y quién lo registra",
+      "recomendacion": "Decidido por Liber (27/12/2026): si el sistema falla el último día para corregir documentos, el plazo se amplía. Falta definir cuánto y quién lo registra. Propuesta: se amplía al día hábil siguiente por cada día con falla; la administración registra la falla en «Configuración», con el día y el motivo, y la ampliación se aplica sola a todas las personas cuyo plazo vencía ese día, con un aviso por correo. Al decidirlo cambian la base, el correo y los lineamientos.",
+      "lineamientos": "Capítulo de observaciones y plazos de corrección: agregar la ampliación por falla del sistema cuando se decida."
     }
   ],
   "resueltos": [

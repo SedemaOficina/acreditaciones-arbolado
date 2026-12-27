@@ -57,6 +57,9 @@ imagen o imprimir. El lugar trae un solo enlace a Google Maps. Cancelar pide esc
 
 Los textos de estado tienen una sola fuente: `ESTADOS` y `VIGENCIA` en `sitio/app/apd.js`.
 
+Lo que se ve cuando algo sale mal (sin internet, mantenimiento, sesión terminada, un folio que no existe) es igual en todas las
+pantallas: `docs/PAGINAS-DE-ERROR.md`.
+
 ## 3. Archivos del estándar y orden de carga
 
 `herramientas/construir-sitio.mjs` copia a `sitio/formkit/`, sin cambios, los estilos, el núcleo, las fuentes, los iconos y los
@@ -66,6 +69,8 @@ módulos que usa el proyecto. La lista vigente es el contenido de `sitio/formkit
 2. `app/perfil-academico.js`, `app/apd.js`, `datos/catalogos.js` si hace falta y `app/config-<página>.js`.
 3. `formkit/js/validaciones.config.js`; en las pantallas del personal, `app/mensajes-usted.js`; `iconos.js` y `formkit.core.js`.
 4. Los módulos, el guion propio de la página y `app/version-visible.js`.
+
+`app/arranque.js` va antes que todo, y `app/sistema.config.js` y `app/sistema.js`, después de `app/apd.js`: los pone el generador.
 
 Lo que cada página cambia del estándar está en su `app/config-*.js`, explicado en su encabezado. Tres archivos los comparten el
 navegador y el servidor: `app/perfil-academico.js` (perfil y experiencia mínima), `app/formatos-propios.js` (carrera y número de

@@ -48,6 +48,7 @@ principio (la vigente está en los archivos privados del Proyecto).
 | `db/esquemas-formularios/` | Esquema de cada formulario para la validación en el servidor (generado del HTML) |
 | `docs/ETAPA-1-PANTALLAS.md` | Pantallas públicas y de la persona solicitante, como están hoy; validación en el servidor, versión de prueba y lista de cierre |
 | `docs/ETAPA-2-PANTALLAS.md` | Pantallas del personal por perfil, sus reglas y lo que la API debe garantizar |
+| `docs/PAGINAS-DE-ERROR.md` | Las páginas de error y los avisos del sistema: los 19 casos, la sesión, el mantenimiento y lo que pone el servidor web |
 | `docs/EXAMEN-SEB.md` | Examen en línea con Safe Exam Browser: configuración, lo que hay que verificar en el salón y contrato con el servidor |
 | `docs/PROPUESTA-ESTANDAR-1.9.0.md` | Hallazgos del Estándar de formularios que se propusieron para su versión 1.9.0 (registro) |
 | `docs/APRENDIZAJES.md` | Aprendizajes del proyecto que podrían volverse regla |

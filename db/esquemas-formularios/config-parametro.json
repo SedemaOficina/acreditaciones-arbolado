@@ -1,6 +1,6 @@
 {
   "formulario": "config-parametro.html",
-  "generado": "2026-12-13T06:59:53.660Z",
+  "generado": "2026-12-27T21:52:23.570Z",
   "campos": {
     "clave": {
       "etiqueta": "clave",
@@ -22,6 +22,94 @@
         "auxiliar": ""
       }
     },
+    "forma": {
+      "etiqueta": "forma",
+      "tipo": "auxiliar",
+      "requerido": false,
+      "sensible": false,
+      "uso": "Si el valor se escribe en un campo o, el mantenimiento, en tres (día, de y a); lo pone la página.",
+      "atributos": {
+        "auxiliar": ""
+      }
+    },
+    "mant_dia": {
+      "etiqueta": "Día",
+      "tipo": "texto",
+      "requerido": false,
+      "formato": "fecha-dma",
+      "sensible": false,
+      "uso": "Día del mantenimiento (apd.parametro.valor de mantenimiento_programado).",
+      "atributos": {
+        "maxlength": "14"
+      },
+      "autocomplete": "off",
+      "si": {
+        "campo": "forma",
+        "valores": [
+          "periodo"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "forma",
+          "valores": [
+            "periodo"
+          ]
+        }
+      ]
+    },
+    "mant_desde": {
+      "etiqueta": "De",
+      "tipo": "texto",
+      "requerido": false,
+      "formato": "hora",
+      "sensible": false,
+      "uso": "Hora en que se apaga el sistema (apd.parametro.valor de mantenimiento_programado).",
+      "atributos": {
+        "maxlength": "5"
+      },
+      "autocomplete": "off",
+      "si": {
+        "campo": "forma",
+        "valores": [
+          "periodo"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "forma",
+          "valores": [
+            "periodo"
+          ]
+        }
+      ]
+    },
+    "mant_hasta": {
+      "etiqueta": "A",
+      "tipo": "texto",
+      "requerido": false,
+      "formato": "hora",
+      "sensible": false,
+      "uso": "Hora en que vuelve el sistema (apd.parametro.valor de mantenimiento_programado).",
+      "atributos": {
+        "maxlength": "5"
+      },
+      "autocomplete": "off",
+      "si": {
+        "campo": "forma",
+        "valores": [
+          "periodo"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "forma",
+          "valores": [
+            "periodo"
+          ]
+        }
+      ]
+    },
     "valor": {
       "etiqueta": "Valor nuevo",
       "tipo": "texto",
@@ -32,7 +120,21 @@
       "atributos": {
         "maxlength": "400"
       },
-      "autocomplete": "off"
+      "autocomplete": "off",
+      "si": {
+        "campo": "forma",
+        "valores": [
+          "valor"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "forma",
+          "valores": [
+            "valor"
+          ]
+        }
+      ]
     },
     "motivo": {
       "etiqueta": "Motivo del cambio",

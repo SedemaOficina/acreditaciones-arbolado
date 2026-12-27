@@ -115,7 +115,7 @@ try {
   await pagina.goto(`${BASE}app/pruebas.config.js`);
   const config = await pagina.evaluate(() => document.body.innerText);
   for (const f of readdirSync(new URL('../sitio/', import.meta.url)).filter((x) => x.endsWith('.html') && x !== 'capacitacion.html')) {
-    if (!new RegExp(`['\`]${f.replace('.', '\\.')}[?'\`]`).test(config.split('const archivoDe')[0])) problemas.push(`${f}: no tiene parada en el menú de pruebas (app/pruebas.config.js)`);
+    if (!new RegExp(`['\`](?:fija-)?${f.replace('.', '\\.')}[?'\`]`).test(config.split('const archivoDe')[0])) problemas.push(`${f}: no tiene parada en el menú de pruebas (app/pruebas.config.js)`);
   }
 } finally { await navegador.close(); }
 for (const x of problemas) console.log(`MAL  ${x}`);
