@@ -4107,3 +4107,11 @@ Liber lo aprobó en la ficha del 27/12/2026, al ver las capturas.
   Al empezar el curso, la ficha muestra sólo la cifra. Una sola función, `medidorCupo`, en `app/personal.js`.
 - Los pasos del grupo usan la barra de pasos del estándar. Si pasa el plazo para confirmar, el paso dice «el plazo venció el…».
 - Base, correos y lineamientos, sin cambios.
+
+## 2026-12-27 · Bloque 229 · Ayuda corta en «¿Qué debe corregir?»
+
+Liber lo aprobó en la ficha del 27/12/2026.
+
+- La ayuda dice dónde lo lee la persona y da un ejemplo: «La persona lo lee en «Mis trámites». Ejemplo: …».
+- Igual en el acta de reposición y en el motivo del rechazo.
+- Reglas, base, correos y lineamientos, sin cambios.
