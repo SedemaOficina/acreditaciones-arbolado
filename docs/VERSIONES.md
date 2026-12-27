@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.173 | 27/12/26, 5:03 p.m. | Une #150: ayuda corta en «¿Qué debe corregir?» (bloque 229) |
 | 0.172 | 27/12/26, 4:13 p.m. | Une #152: el examen se presenta en el Vivero (bloque 227) |
 | 0.171 | 27/12/26, 3:32 p.m. | Une #149: la cuenta y sus datos de entrada son de la propia persona (bloque 225) |
 | 0.170 | 27/12/26, 2:40 p.m. | Une #147: permisos por perfil al asignar la cita y al bloquear una cuenta (bloque 223) |
