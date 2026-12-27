@@ -9068,7 +9068,8 @@ async function salidasC8(navegador) {
       await page.fill('#motivo-baja', 'Se enfermó y no puede terminar el curso.');
       await revisa('baja con el curso en marcha', 'baja-dialogo');
       await page.click('#baja [data-accion="enviar"]');
-      await page.waitForSelector('[data-hecho]:not([hidden])');
+      // No [data-hecho] a secas: el módulo «pasos» lo pone también en los pasos hechos del grupo
+      await page.waitForSelector('[data-hecho]:not(.pasos-btn, [hidden])');
       const s5 = await page.evaluate((f) => APD.cargar().then((d) => d.solicitud.find((x) => x.folio === f).estado), folioBaja);
       comprueba(await page.locator('[data-filas] tr').count() === antes - 1 && s5 === 'lista_para_curso', t('sale del grupo y regresa a la espera'));
       await page.goto(BASE + `grupo.html?folio=${enCurso.folio}&perfil=instructor`);
