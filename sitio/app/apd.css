@@ -1450,6 +1450,9 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
 .ay-manuales { margin: 0; padding: 0; list-style: none; }
 .ay-manuales li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-4); padding: var(--e-2) 0; }
 .ay-manuales .btn { width: auto; }
+/* «Mis trámites»: el letrero creció un renglón con el enlace a la ayuda; más junto, para que la fecha y el lugar del curso sigan en
+   la primera pantalla del teléfono (C2-02) */
+.titulo-paso + [data-ayuda] { margin-block: var(--e-2); }
 /* Libra el contorno de foco del buscador */
 [data-ayuda-cabeza] [data-cuenta] { margin-block-start: var(--e-2); }
 .ay-nada { margin-block-start: var(--e-4); }
