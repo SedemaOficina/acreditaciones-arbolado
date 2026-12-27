@@ -676,6 +676,10 @@ END $$;
 
 CREATE FUNCTION apd.solicitante_alta() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  -- La cuenta la crea la propia persona en línea; no hay registro asistido (26/10/2026). Del registro anterior, la migración
+  IF apd.contexto('usuario_tipo') = 'personal' THEN
+    PERFORM apd.error('correccion_sin_permiso', 'Una cuenta solo la crea la propia persona');
+  END IF;
   NEW.nombre := apd.mayusculas(NEW.nombre);
   NEW.primer_apellido := apd.mayusculas(NEW.primer_apellido);
   NEW.segundo_apellido := apd.mayusculas(NEW.segundo_apellido);
@@ -855,6 +859,13 @@ BEGIN
   -- El correo y el teléfono los cambia la propia persona en «Mi perfil»: queda quién, cuándo, el anterior y el nuevo
   -- (auditoría C8-09, 23/12/2026). Al correo llegan los avisos y la recuperación de la contraseña: si alguien entra a una
   -- cuenta ajena y lo cambia, así se sabe cuál era.
+  -- Ningún perfil del personal cambia la contraseña, el correo ni el teléfono de una persona (27/12/2026). El correo está en
+  -- P55: si se decide que lo cambie el personal, será con «Corregir un dato»
+  IF apd.contexto('usuario_tipo') = 'personal'
+     AND (NEW.contrasena_hash, NEW.debe_cambiar_contrasena, NEW.correo, NEW.telefono)
+         IS DISTINCT FROM (OLD.contrasena_hash, OLD.debe_cambiar_contrasena, OLD.correo, OLD.telefono) THEN
+    PERFORM apd.error('correccion_sin_permiso', 'La contraseña, el correo y el teléfono de una cuenta solo los cambia la propia persona');
+  END IF;
   IF NEW.correo IS DISTINCT FROM OLD.correo THEN
     PERFORM apd.registrar('contacto', 'solicitante', NEW.id::text, format('correo %s → %s', OLD.correo, NEW.correo));
   END IF;
@@ -865,6 +876,20 @@ BEGIN
 END $$;
 CREATE TRIGGER solicitante_cambio BEFORE UPDATE ON apd.solicitante
   FOR EACH ROW EXECUTE FUNCTION apd.solicitante_cambio();
+
+-- La sesión de una persona se abre en la entrada en línea, con su contraseña o su código; el personal tiene la suya en el
+-- SIA y no abre, ni reabre, la de nadie (27/12/2026)
+CREATE FUNCTION apd.sesion_solicitante_escribe() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
+  PERFORM apd.comprobar_pertenencia(NEW.solicitante_id);
+  IF apd.contexto('usuario_tipo') = 'personal' AND (TG_OP = 'INSERT' OR NEW.cerrada_en IS NULL) THEN
+    PERFORM apd.error('correccion_sin_permiso', 'La sesión de una cuenta solo la abre la propia persona');
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER sesion_solicitante_escribe BEFORE INSERT OR UPDATE ON apd.sesion_solicitante
+  FOR EACH ROW EXECUTE FUNCTION apd.sesion_solicitante_escribe();
 
 -- Entrada con CURP y contraseña (D-07). El backend, al comprobar la contraseña, llama una de las dos:
 --   · apd.anotar_intento(curp) si no coincide: suma el intento en un solo paso (UPDATE … RETURNING, sin carreras entre
@@ -3700,7 +3725,7 @@ CREATE TRIGGER examen_corregida AFTER UPDATE ON apd.examen
 
 -- ───────────────────────────── Material de estudio ─────────────────────────────
 -- Decisión 2026-10-18 (Liber): los documentos para preparar el examen (la norma ambiental, la Ley Ambiental y el
--- manual de poda) los sube el personal; publicados, los ve cualquiera, sin cuenta. Sólo PDF. Una carga nueva del
+-- manual de poda) los sube el personal; publicados, los ve en su cuenta quien tiene un examen por presentar. Sólo PDF. Una carga nueva del
 -- mismo documento sustituye a la anterior sin borrarla y conserva si estaba publicado.
 -- Del personal, sólo los perfiles del parámetro perfiles_material: Capacitación y administración (decisión de Liber del
 -- 14/12/2026; revisión y cotejo ya no lo sube).
