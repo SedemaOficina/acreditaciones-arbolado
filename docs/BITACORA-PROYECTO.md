@@ -4052,3 +4052,12 @@ Sigue a los bloques 209 y 219. Liber lo aprobó en la ficha del 26/12/2026.
 - La tarea diaria sigue cerrando las citas que se quedaron en pausa un día anterior (`apd.cerrar_pausas_vencidas`).
 - REGLAS, al día. El renglón de «Configuración» cambia de nombre: «Perfiles que revisan, atienden citas y emiten y entregan credenciales».
 - PROCESO-Y-REGLAS ya lo decía así en su tabla de permisos. Lineamientos, correos y pantallas, sin cambios.
+
+## 2026-12-27 · Bloque 223 · Permisos por perfil al asignar la cita y al bloquear una cuenta
+
+Continúa el bloque 222. Liber lo aprobó el 27/12/2026.
+
+- La cita de cotejo documental la asignan y reprograman atención de trámites, la Dirección y la administración.
+- Una cuenta se bloquea por identidad sólo al registrar en su cita que no es la persona. El estado de una cuenta y el bloqueo de su
+  entrada los cambia la Dirección o la administración (`perfiles_reabren`).
+- REGLAS, al día. PROCESO-Y-REGLAS ya lo decía así en su tabla de permisos. Lineamientos, correos y pantallas, sin cambios.
