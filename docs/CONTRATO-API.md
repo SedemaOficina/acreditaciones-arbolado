@@ -14,9 +14,9 @@ cambia y el contrato no, la prueba falla y dice qué falta.
 
 | Grupo | Llamadas |
 |---|---|
-| Sin cuenta | 5 |
+| Sin cuenta | 3 |
 | Cuenta y entrada de la persona | 6 |
-| Trámite de la persona | 15 |
+| Trámite de la persona | 17 |
 | Archivos | 6 |
 | Personal: inicio, revisión y cita de cotejo | 8 |
 | Personal: atención a una persona | 7 |
@@ -139,7 +139,7 @@ Lo puede leer cualquiera. No lleva sesión y no devuelve datos de una persona, s
 Requisitos, cuotas y duración de los cuatro cursos. Bloque 2.
 
 - **Quién:** Sin cuenta
-- **Pantallas:** `index`
+- **Pantallas:** `pasos-y-requisitos`
 - **Devuelve:** `curso.reglas`, `requisito.publico`, `requisito.curso`, `cuota.vigente`, `parametro.publico`
 
 #### `GET /publico/acreditaciones/:numero`
@@ -152,22 +152,6 @@ Si una acreditación está vigente. Bloque 2.
 - **Recibe:** formulario `verificar`
 - **Devuelve:** `verificacion`
 - El número que no existe responde 404 con el mismo texto que uno mal escrito.
-
-#### `GET /publico/material`
-
-Lista del material de estudio publicado. Bloque 2.
-
-- **Quién:** Sin cuenta
-- **Pantallas:** `material`
-- **Devuelve:** `material.publico`
-
-#### `GET /publico/material/:clave/archivo`
-
-El PDF de un material publicado. Bloque 5.
-
-- **Quién:** Sin cuenta
-- **Pantallas:** `material`
-- **Devuelve:** El archivo, con su nombre y su tipo. `material.publico`
 
 #### `GET /estado`
 
@@ -200,21 +184,23 @@ Pedir la cuenta: guarda los datos y la fotografía, y manda el código al correo
 Escribir el código y crear la contraseña. Bloque 3.
 
 - **Quién:** Sin cuenta
-- **Pantallas:** `cuenta`, `entrar`
+- **Pantallas:** `cuenta`, `nueva-contrasena`
 - **Límite:** por conexión y por cuenta
+- **Recibe:** formulario `nueva-contrasena`
 - **Guarda:** `solicitante` (cambia contrasena_hash, estado, intentos_fallidos, bloqueada_hasta, debe_cambiar_contrasena) · `sesion_solicitante` (cambia cerrada_en)
 - **Responde:** 200 y a «Entra a tu cuenta»; no abre sesión
 - **Correos:** C6, C3
 - **Depende de:** P252, P25
-- Sirve para la cuenta nueva y para la contraseña olvidada. La contraseña nueva se revisa antes de gastar el código. Al cambiarla se cierran las demás sesiones. Una cuenta bloqueada por identidad sigue bloqueada.
+- Sirve para la cuenta nueva y para la contraseña olvidada. La petición lleva también la CURP, que la pantalla ya trae puesta si el código se acaba de pedir en esa pestaña; no se guarda más allá de ella, por los equipos compartidos, y nunca va en la dirección. El botón del correo llega a `/#codigo`, que abre esta pantalla. La contraseña nueva se revisa antes de gastar el código. Al cambiarla se cierran las demás sesiones. Una cuenta bloqueada por identidad sigue bloqueada.
 
 #### `POST /cuenta/olvide`
 
 Pedir un código porque olvidó su contraseña. Bloque 3.
 
 - **Quién:** Sin cuenta
-- **Pantallas:** `index`, `entrar`
+- **Pantallas:** `recuperar`
 - **Límite:** por conexión y por cuenta
+- **Recibe:** formulario `recuperar`
 - **Responde:** 200, siempre igual, exista o no la cuenta
 - **Correos:** C2
 - **Depende de:** P25
@@ -224,7 +210,7 @@ Pedir un código porque olvidó su contraseña. Bloque 3.
 Entrar con CURP y contraseña. Bloque 3.
 
 - **Quién:** Sin cuenta
-- **Pantallas:** `index`, `entrar`
+- **Pantallas:** `entrar`
 - **Límite:** por conexión y por cuenta
 - **Recibe:** formulario `entrar`
 - **Guarda:** `sesion_solicitante` (alta)
@@ -364,6 +350,24 @@ Cancelar su solicitud. Bloque 4.
 - **Responde:** `solicitud.propia`
 - **Correos:** S9.persona
 - **Rechazos propios:** `cancelar_tras_cotejo`, `no_es_de_la_persona`
+
+#### `GET /material`
+
+El material de estudio de su examen. Bloque 4.
+
+- **Quién:** Persona solicitante, con su sesión
+- **Pantallas:** `material`
+- **Devuelve:** `material.publicado`, `persona.propia`, `solicitud.minima`
+- Solo con un trámite en `lista_para_curso` o `inscrita`, y solo el de la acreditación de ese trámite (el de dictaminador incluye el de poda). Sin ese trámite, la lista va vacía.
+
+#### `GET /material/:clave/archivo`
+
+El PDF de un material publicado. Bloque 5.
+
+- **Quién:** Persona solicitante, con su sesión
+- **Pantallas:** `material`
+- **Devuelve:** El archivo, con su nombre y su tipo. `material.publicado`
+- Vuelve a comprobar la sesión y el trámite; si no le toca, responde 404. El archivo no tiene una dirección pública ni se guarda en una caché compartida.
 
 #### `GET /acreditaciones/:numero/reposicion`
 
@@ -1294,7 +1298,7 @@ Cada conjunto es lo más que una llamada puede devolver de esa tabla. Ampliar un
 | `correccion.renglon` | `correccion` | id, solicitante_id, solicitud_id, dato, valor_anterior, valor_nuevo, motivo, pedida_en, corregida_por, perfil, corregida_en |
 | `dato.corregible` | `dato_corregible` | clave, nombre, entidad, hasta, evidencia, activo |
 | `material.personal` | `material_estudio` | id, clave, titulo, descripcion, edicion, tipo_acreditacion, temas, orden, publicado, nombre_archivo, tamano_bytes, paginas, vigente, cargado_en |
-| `material.publico` | `material_publico` | id, clave, titulo, descripcion, edicion, tipo_acreditacion, temas, orden, nombre_archivo, tamano_bytes, paginas, cargado_en |
+| `material.publicado` | `material_publicado` | id, clave, titulo, descripcion, edicion, tipo_acreditacion, temas, orden, nombre_archivo, tamano_bytes, paginas, cargado_en |
 | `verificacion` | `verificacion_publica` | numero, nombre, tipo, emitida_en, vigente_desde, vence_en, situacion, cancelada_el |
 
 **Nunca salen por la API:** `contrasena_hash`, `testigo_sha256`, `archivo_clave`, `acta_archivo_clave`, `sha256`, `acta_sha256`, `xml_sha256`, `intentos_fallidos`, `bloqueada_hasta`, `xml`. El XML de una factura solo sale en su propia descarga.

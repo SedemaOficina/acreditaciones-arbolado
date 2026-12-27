@@ -112,7 +112,7 @@ GRANT UPDATE (estado, observacion, motivo, acta_archivo_clave, acta_nombre_origi
               factura_id, credencial_devuelta) ON apd.reposicion TO apd_api;
 
 -- Consultas
-GRANT SELECT ON apd.verificacion_publica, apd.bandeja_demanda, apd.bandeja_facturacion, apd.vencidas_en_espera, apd.material_publico TO apd_api;
+GRANT SELECT ON apd.verificacion_publica, apd.bandeja_demanda, apd.bandeja_facturacion, apd.vencidas_en_espera, apd.material_publicado TO apd_api;
 
 -- La bitácora: sólo leerla. Los renglones los escriben las reglas por apd.registrar (SECURITY DEFINER, sólo desde un
 -- disparador), con la fecha y el contexto que impone apd.bitacora_alta (D-13 y E2-06, auditoría 2026-10-19)

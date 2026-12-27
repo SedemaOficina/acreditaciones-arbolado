@@ -707,7 +707,7 @@
       directivo: 'Consulte los grupos de cada curso, solo de lectura.'
     },
     terminados: 'Consulte los grupos que ya concluyeron o se cancelaron, con sus personas y su resultado.',
-    material: 'Suba, reemplace, publique u oculte los documentos del material de estudio que se ven en la página pública.',
+    material: 'Suba, reemplace, publique u oculte los documentos del material de estudio que ve cada persona en su cuenta.',
     'mis-grupos': 'Pase asistencia a sus grupos, aplique el examen el último día y complete lo que les falte; aquí están también los próximos y los terminados.',
     credenciales: 'Emita y entregue la credencial a quienes aprobaron el examen.',
     reposiciones: 'Revise las actas de pérdida o robo y entregue las credenciales repuestas.',
@@ -970,7 +970,7 @@
     // «Cerrar sesión» (antes «Salir» iba al final de la lista)
     const accion = (clase, href, icono, texto, seccion) => el('a', { class: `menu-cuenta-accion ${clase}`, href, 'data-seccion': seccion || null,
       'aria-current': seccion && actual === seccion ? 'page' : null }, [iconoMenu(icono), el('span', { class: 'menu-cuenta-texto', texto })]);
-    const acciones = el('div', { class: 'menu-cuenta-acciones' }, [accion('menu-cuenta-salir', 'index.html', 'salir', 'Cerrar sesión')]);
+    const acciones = el('div', { class: 'menu-cuenta-acciones' }, [accion('menu-cuenta-salir', 'acceso-personal.html', 'salir', 'Cerrar sesión')]);
     // El icono de usuario abre «Mi perfil» (sin botón aparte, pedido de Liber del 15/12/2026), con su tooltip al pasar el
     // cursor o llegar con el teclado
     const avatar = el('a', { class: 'menu-avatar', href: enlaceDelPerfil('perfil-personal.html', perfil), 'aria-label': 'Mi perfil',

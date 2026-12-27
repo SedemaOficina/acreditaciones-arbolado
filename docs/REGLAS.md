@@ -225,8 +225,9 @@ calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación regis
   (`carga_de_personal`) con un perfil del parámetro `perfiles_material`: capacitación y administración
   (`material_de_capacitacion`; decisión de Liber del 14/12/2026, revisión y cotejo documental ya no lo sube); sólo PDF, hasta 30 MB (parámetro `tamano_maximo_material_bytes`); una carga vigente por documento
   (`material_estudio_vigente_uk`); el archivo cargado no se modifica (`documento_inmutable`); reemplazar no borra el
-  archivo anterior y conserva si estaba publicado; el público lo ve en `apd.material_publico` (sólo lo publicado y
-  vigente).
+  archivo anterior y conserva si estaba publicado; lo publicado y
+  vigente sale de `apd.material_publicado`. No es público (decisión de Liber del 27/12/2026): la API lo entrega, lista y
+  archivos, sólo a la persona en sesión con un trámite `lista_para_curso` o `inscrita`, y sólo el de esa acreditación.
 - **Nada se borra** salvo sesiones vencidas y requisitos de un curso. Un documento nuevo sustituye al
   anterior sin borrarlo.
 - **La hora** sale de `apd.ahora()`. Sólo en una base de pruebas se puede simular; en producción, simularla

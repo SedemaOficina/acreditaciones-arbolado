@@ -1,0 +1,21 @@
+{
+  "formulario": "recuperar.html",
+  "generado": "2026-12-27T21:25:54.128Z",
+  "campos": {
+    "curp": {
+      "etiqueta": "CURP",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "curp",
+      "sensible": true,
+      "uso": "Buscar la cuenta y mandar el código a su correo.",
+      "finalidad": "Identificar la cuenta de la que se olvidó la contraseña.",
+      "atributos": {
+        "maxlength": "24"
+      },
+      "autocomplete": "username"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}
