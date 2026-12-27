@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-26",
+  "actualizado": "2026-12-27",
   "grupos": [
     {
       "id": "direccion",
@@ -823,6 +823,14 @@
       "desde": "2026-12-23",
       "titulo": "Quien ya no puede entrar a su correo no tiene cómo recuperar su cuenta",
       "recomendacion": "Segunda auditoría C8, caso 5: la contraseña se restablece por correo y sólo la persona cambia su correo, ya dentro de su cuenta. Opción recomendada: agregar «Correo» a «Corregir un dato», con la persona presente y su identificación oficial, aviso al correo anterior y registro en «Datos corregidos». Hacerlo antes del lanzamiento."
+    },
+    {
+      "id": "P274",
+      "grupo": "liber",
+      "bloquea": "lanzamiento",
+      "desde": "2026-12-27",
+      "titulo": "Manuales de usuario y de administrador, para consultarlos en «Ayuda»",
+      "recomendacion": "Liber (27/12/2026): se escriben con la versión final, uno por tipo de usuario y el de administración. La página de ayuda ya tiene su lugar: al darlos de alta en MANUALES (app/ayuda-pinta.js) sale la sección «Manual» para cada quien, y la administración los ve todos. Mientras no existan, no se muestra."
     },
     {
       "id": "P243",

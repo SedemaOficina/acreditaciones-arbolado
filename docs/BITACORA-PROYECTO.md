@@ -4061,3 +4061,18 @@ Continúa el bloque 222. Liber lo aprobó el 27/12/2026.
 - Una cuenta se bloquea por identidad sólo al registrar en su cita que no es la persona. El estado de una cuenta y el bloqueo de su
   entrada los cambia la Dirección o la administración (`perfiles_reabren`).
 - REGLAS, al día. PROCESO-Y-REGLAS ya lo decía así en su tabla de permisos. Lineamientos, correos y pantallas, sin cambios.
+
+## 2026-12-27 · Bloque [por asignar] · Página de ayuda para el personal y para quien hace el trámite
+
+Liber la pidió el 27/12/2026 y aprobó la maqueta para ambos. Decisión en `docs/DECISIONES.md`.
+
+- `ayuda.html`: cada perfil ve sus tareas con pasos y el botón a la pantalla, qué hacer si algo se atora, a quién acudir y las
+  palabras del sistema. Antes sólo describía las secciones del menú (`DESCRIPCIONES_MENU` y `descripcionDe`, eliminadas).
+- `ayuda-tramite.html`, nueva y sin cuenta: qué hacer según el estado de la solicitud, preguntas frecuentes, palabras y con quién acudir.
+- `app/ayuda-pinta.js`, común: buscador por inicio de palabra y sin acentos, índice y secciones. Los plazos, horarios, cupos y
+  calificaciones salen de los parámetros y los cursos.
+- Letrero de ayuda: enlace a la página, en otra pestaña para no perder lo escrito.
+- Manuales: su sección está lista y no se muestra hasta que existan (P274, nuevo).
+- Pruebas: `SOLO=ayuda` comprueba, por perfil, que haya respuesta para cada sección de su menú y que cada botón o pantalla que se
+  nombra exista con ese nombre: si un cambio renombra un botón, la prueba avisa que hay que corregir la ayuda.
+- Reglas del trámite, base, lineamientos y correos, sin cambios.

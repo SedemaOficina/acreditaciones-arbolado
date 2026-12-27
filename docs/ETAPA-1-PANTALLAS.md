@@ -21,10 +21,11 @@ etapa 3: lo que se hace en la prueba se guarda solo en ese navegador (sección 5
 | `datos.html` | «Mi perfil»: identidad de solo lectura, con la explicación de qué hacer si un dato está mal; fotografía, que se puede cambiar mientras no esté confirmada y al renovar; y contacto. Una parte a la vez | archivos, estado |
 | `verificar.html` | Verificación pública por número de acreditación: nombre, tipo, fechas y si está vigente. Sin cuenta | identificadores |
 | `material.html` | Material de estudio por acreditación, con lo que hay que estudiar de cada documento. Sin cuenta | — |
+| `ayuda-tramite.html` | Ayuda: qué hacer según lo que dice la solicitud, preguntas frecuentes, palabras del trámite y con quién acudir, con buscador. Sin cuenta | acordeon |
 | `examen.html` | El examen en línea, en el salón de cómputo, con un código y sin cuenta. Sus reglas están en `docs/ETAPA-2-PANTALLAS.md`, sección 2b | estado, modal |
 
 El letrero de ayuda (lugar, dirección y horario) sale de un solo fragmento, `herramientas/plantillas/ayuda.html`, con los
-parámetros de la base. No lleva teléfono ni correo mientras no estén confirmados (P132).
+parámetros de la base, y enlaza a la página de ayuda, que se abre en otra pestaña para no perder lo escrito. No lleva teléfono ni correo mientras no estén confirmados (P132).
 
 ## 2. Cómo funcionan las tres pantallas principales
 
