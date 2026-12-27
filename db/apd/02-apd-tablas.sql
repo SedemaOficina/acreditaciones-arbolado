@@ -793,7 +793,7 @@ COMMENT ON COLUMN apd.examen.inscripcion_id IS 'Inscripción';
 COMMENT ON COLUMN apd.examen.presentado_en IS 'Fecha del examen';
 COMMENT ON COLUMN apd.examen.calificacion IS 'De 0.0 a 10.0';
 COMMENT ON COLUMN apd.examen.capturado_por IS 'Cuenta del instructor (acceso) o del sistema de examen en línea. Lo pone la base: la cuenta de la sesión (apd.usuario)';
-COMMENT ON COLUMN apd.examen.origen IS 'captura: la registra el instructor; examen_web: la registra el examen en línea del salón de cómputo del PILARES (R36; prototipo en la versión de prueba)';
+COMMENT ON COLUMN apd.examen.origen IS 'captura: la registra el instructor; examen_web: la registra el examen en línea (R36; prototipo en la versión de prueba)';
 COMMENT ON COLUMN apd.examen.capturado_en IS 'Captura';
 
 CREATE TABLE apd.material_estudio (

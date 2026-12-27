@@ -87,7 +87,7 @@ Quién puede hacer cada cosa lo decide la base con parámetros (`perfiles_arman_
 
 ## 2b. Reglas del examen en línea
 
-- El pase de lista en el salón de cómputo registra la asistencia del último día. «Presente» genera el código de la persona.
+- El pase de lista del examen registra la asistencia del último día. «Presente» genera el código de la persona.
   «Presente» y «No llegó» se deshacen mientras su examen no empiece. A quien no tiene derecho a examen no se le pasa lista.
 - La persona entra solo con su código, no con su cuenta. Un código perdido se repone: el anterior deja de servir y el examen
   sigue igual. Se abre en una sola computadora a la vez; el intento en otra se le avisa a quien aplica.

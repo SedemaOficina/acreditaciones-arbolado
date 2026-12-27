@@ -10289,7 +10289,7 @@
   "seccion": "Paso 2 · semana elegida",
   "tipo": "Texto",
   "cuando": "Con una semana elegida",
-  "texto": "Del 2 al 6 de noviembre · Del lunes 2 de noviembre de 2026 al viernes 6 de noviembre de 2026, de 9:00 a 15:00. El viernes, repaso de conocimientos y examen final en el PILARES. (Curso de un día: «El DÍA…, de 9:00 a 15:00, con el examen ese mismo día en el PILARES».)",
+  "texto": "Del 2 al 6 de noviembre · Del lunes 2 de noviembre de 2026 al viernes 6 de noviembre de 2026, de 9:00 a 15:00. El viernes, repaso de conocimientos y examen final en el Vivero. (Curso de un día: «El DÍA…, de 9:00 a 15:00, con el examen ese mismo día en el Vivero».)",
   "quien": "Personal de la Secretaría",
   "donde": "Código del sitio (sitio/app/grupos.js)",
   "obs": "",

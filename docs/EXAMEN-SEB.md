@@ -1,10 +1,10 @@
-# Examen en línea con Safe Exam Browser (computadoras del PILARES)
+# Examen en línea con Safe Exam Browser (computadoras del Vivero)
 
 Ajustes del equipo de la Dirección, 25/10/2026: compatibilidad con Safe Exam Browser. El examen se presenta en las
-computadoras del salón de cómputo del PILARES Vivero Nezahualcóyotl con Safe Exam Browser (SEB), que encierra la
+computadoras del Vivero Nezahualcóyotl (decisión de Liber del 27/12/2026; falta definir el espacio y los equipos, P75) con Safe Exam Browser (SEB), que encierra la
 computadora en la página del examen. Este documento dice qué se revisó de la página, qué se corrigió y qué configuración se
 recomienda. Lo marcado **por verificar en la visita técnica** no se pudo confirmar desde aquí: se comprueba en una
-computadora del PILARES, con la versión de SEB que tenga instalada.
+computadora del examen, con la versión de SEB que tenga instalada.
 
 ## 1. Qué se revisó de la página
 
@@ -29,7 +29,7 @@ usuario se puede imitar. La comprobación de que la persona usa SEB, si se quier
 
 El menú de pruebas y las franjas amarillas sólo existen en la versión de prueba; al pasar al SIA se quitan. En la versión
 de prueba, además, el «servidor» del examen vive en el navegador (`app/examen-servidor.js`): la pantalla de quien aplica y
-la del examen sólo se ven entre pestañas del mismo navegador. Por eso la prueba en el PILARES con varias computadoras se
+la del examen sólo se ven entre pestañas del mismo navegador. Por eso la prueba en el Vivero con varias computadoras se
 hace con la versión del SIA; con la de prueba sólo se revisa la página en una computadora.
 
 ## 2. Configuración recomendada
@@ -76,13 +76,13 @@ el fragmento `#…`) seguida de la clave. En SEB 3.x la página también los tie
 
 Lo que haría la API del módulo en la etapa 3 (pendiente del SIA, no construido):
 
-- guardar la Config Key (y, si se usa, la Browser Exam Key) de la configuración aprobada para el PILARES;
+- guardar la Config Key (y, si se usa, la Browser Exam Key) de la configuración aprobada para el examen;
 - en «entrar con el código» y en cada respuesta y envío, recalcular el resumen con la dirección de la petición y compararlo
-  con el encabezado; si no coincide, responder que el examen sólo se presenta en las computadoras del salón;
+  con el encabezado; si no coincide, responder que el examen sólo se presenta en las computadoras del examen;
 - registrar los intentos rechazados para quien aplica, como hoy los intentos en otra computadora.
 
 Mientras no se valide en el servidor, cualquier navegador con un código vigente puede abrir el examen; lo que hoy lo impide
-es que el código sólo se genera al pasar lista en el salón y se abre en una computadora a la vez.
+es que el código sólo se genera al pasar lista y se abre en una computadora a la vez.
 
 ## 5. Contrato del servidor real: el reloj se detiene durante un corte
 

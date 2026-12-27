@@ -4410,8 +4410,8 @@ async function politicaContenido(navegador) {
 
 /* ── Lugar de la sede (decisión de Liber del 21/12/2026, sustituye el bloque «Dónde es» del 23/10/2026, P68; SOLO=mapa) ──
    «Mis trámites» dice dónde ir en el mismo renglón que lo pide: «Lugar de la cita», «Lugar del curso» y «Dónde recogerla»
-   llevan la sede con su dirección, las referencias que falten y un solo enlace «Abrir en Google Maps» a las coordenadas del
-   parámetro sede_mapa, que dice que se abre en otra pestaña. Ya no hay bloque «Dónde es», ni mapa dentro de la página, ni
+   llevan la sede con su dirección, que es el enlace a Google Maps (Liber, 27/12/2026: sin «Abrir en Google Maps» aparte), y
+   las referencias que falten. El enlace va a las coordenadas del parámetro sede_mapa, lleva su icono y dice que se abre en otra pestaña. Ya no hay bloque «Dónde es», ni mapa dentro de la página, ni
    botón «Ver el mapa»: la página no pide nada a Google. Sin dirección, el lugar va «por confirmar» y sin enlace. Sin
    desborde a 320, 390 y 1280 px y axe sin violaciones. */
 async function mapaSede(navegador) {
@@ -4468,7 +4468,7 @@ async function mapaSede(navegador) {
       return { renglon: l.closest('.datos-par').querySelector('dt').textContent, direccion: l.querySelector('.lugar-direccion').textContent,
         pendiente: (l.querySelector('.datos-nota') || {}).textContent || '', alto: a ? a.getBoundingClientRect().height : 0,
         cabe: ficha ? r.right <= ficha.getBoundingClientRect().right + 0.5 : false,
-        enlace: a && { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), texto: a.textContent.replace(/\s+/g, ' ').trim() } };
+        enlace: a && { icono: a.querySelectorAll('svg.icono').length, direccion: (a.querySelector('.lugar-direccion') || {}).textContent, enlaces: l.querySelectorAll('a').length, href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), texto: a.textContent.replace(/\s+/g, ' ').trim() } };
     }),
     viejo: document.querySelectorAll('iframe, [data-mapa-ver], [data-mapa-sede], #t-donde').length,
     porConfirmar: [...document.querySelectorAll('.datos-por-confirmar')].map((d) => `${d.closest('.datos-par').querySelector('dt').textContent}: ${d.textContent}`),
@@ -4476,7 +4476,8 @@ async function mapaSede(navegador) {
   const enlaceBueno = (e) => {
     const destino = e && e.href ? new URL(e.href) : null;
     return Boolean(destino && destino.origin === 'https://www.google.com' && destino.pathname === '/maps/search/' && destino.searchParams.get('query') === `${lat},${lng}`
-      && destino.searchParams.get('api') === '1' && e.target === '_blank' && /noopener/.test(e.rel || '') && e.texto === 'Abrir en Google Maps (se abre en otra pestaña)');
+      && destino.searchParams.get('api') === '1' && e.target === '_blank' && /noopener/.test(e.rel || '') && e.icono === 1 && e.enlaces === 1
+      && Boolean(e.direccion) && e.texto === `${e.direccion} en Google Maps (se abre en otra pestaña)`);
   };
 
   // 1. Todas las personas con cuenta, en teléfono: un lugar con su enlace por cada cita, curso o entrega, y nada más
@@ -6997,8 +6998,8 @@ async function sistemaVisual(navegador) {
     });
     const telefono = ancho < 760;
     const corto = curso.endsWith('renovacion');
-    const linea = corto ? /^El \S+ \d+ de \S+ de \d{4}, con el examen ese mismo día \(Salón de cómputo del PILARES Vivero Nezahualcóyotl\)\.$/
-      : /^Del \S+ \d+ (de \S+ )?al \S+ \d+ de \S+ de \d{4}\. El viernes, repaso de conocimientos y examen final \(Salón de cómputo del PILARES Vivero Nezahualcóyotl\)\.$/;
+    const linea = corto ? /^El \S+ \d+ de \S+ de \d{4}, con el examen ese mismo día \(Vivero Nezahualcóyotl\)\.$/
+      : /^Del \S+ \d+ (de \S+ )?al \S+ \d+ de \S+ de \d{4}\. El viernes, repaso de conocimientos y examen final \(Vivero Nezahualcóyotl\)\.$/;
     comprueba((telefono ? !r.notas.length && r.fechas >= 4 : r.notas.length >= (corto ? 1 : 2) && r.notas.every((x) => x.tam >= 12 && x.cabe) && !r.fechas)
       && linea.test(r.linea) && /^Semana elegida del /.test(r.lector) && !r.chicos.length && !errores.length,
     t(`decisión del 21/10 (C6-10 c): «Grupos» (${curso}) a ${ancho} px, ${telefono ? `lista de ${r.fechas} semanas sin notas en los días` : `notas ${r.notas.map((x) => `«${x.t}» ${x.tam} px${x.cabe ? '' : ' cortada'}`).join(', ')}`} y «${r.linea}»; texto a menos de 12 px: ${r.chicos.join(', ') || 'ninguno'}`));
@@ -8063,21 +8064,21 @@ async function asistenciaDia5(navegador) {
       await c.close();
     });
 
-    // Día 4 → «Ir al día 5: pase de lista en el salón de cómputo» → «Aplicación de examen», con el pase de lista primero;
+    // Día 4 → «Ir al día 5: pase de lista del examen» → «Aplicación de examen», con el pase de lista primero;
     // pasar lista cuenta como la asistencia del día 5 en «Asistencia» y en la ficha del grupo
     await bloque(`día 4 a ${ancho}`, async () => {
       const { c, page, errores } = await nuevo(ancho, alto);
       await page.goto(BASE + `asistencia.html?folio=${G3}&dia=4`);
       await guarda(page);
       const boton = page.locator('[data-hecho]:not(.pasos-btn) .aviso a.btn.btn-primario');
-      comprueba(await boton.count() === 1 && (await boton.textContent()).trim() === 'Ir al día 5: pase de lista en el salón de cómputo' && /aplicar\.html\?folio=APD-G-2026-003$/.test(await boton.getAttribute('href')),
-        t(`${ancho}: al guardar el día 4, el botón principal es «Ir al día 5: pase de lista en el salón de cómputo» y lleva a «Aplicación de examen»`));
-      comprueba(await enFoco(page) === 'Ir al día 5: pase de lista en el salón de cómputo', t(`${ancho}: el foco va a «Ir al día 5…» («${await enFoco(page)}»)`));
+      comprueba(await boton.count() === 1 && (await boton.textContent()).trim() === 'Ir al día 5: pase de lista del examen' && /aplicar\.html\?folio=APD-G-2026-003$/.test(await boton.getAttribute('href')),
+        t(`${ancho}: al guardar el día 4, el botón principal es «Ir al día 5: pase de lista del examen» y lleva a «Aplicación de examen»`));
+      comprueba(await enFoco(page) === 'Ir al día 5: pase de lista del examen', t(`${ancho}: el foco va a «Ir al día 5…» («${await enFoco(page)}»)`));
       await revisaAxe(page, `${ancho}: aviso del día 4 guardado`);
       await Promise.all([page.waitForNavigation(), boton.click()]);
       await page.waitForSelector('[data-con-grupo]:not([hidden]) [data-filas] li');
       const primero = await page.evaluate(() => { const h = document.querySelector('[data-con-grupo] h3'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; });
-      comprueba(primero === 'Día 5 de 5 · Pase de lista en el salón de cómputo', t(`${ancho}: en «Aplicación de examen», el primer paso es «Día 5 de 5 · Pase de lista en el salón de cómputo» («${primero}»)`));
+      comprueba(primero === 'Día 5 de 5 · Pase de lista del examen', t(`${ancho}: en «Aplicación de examen», el primer paso es «Día 5 de 5 · Pase de lista del examen» («${primero}»)`));
       const lista = await texto(page, '[data-momento-texto]');
       comprueba(/asistencia del día 5/.test(lista) && /Repaso de conocimientos y examen final/.test(lista), t(`${ancho}: el pase de lista dice que es la asistencia del día 5, el de repaso y examen final («${lista.slice(0, 160)}»)`));
       comprueba(await ordenAntes(page, '[data-momentos]', '[data-filas]') && await ordenAntes(page, '[data-filas]', '[data-pie]') && await page.getAttribute('[data-momentos] [data-ir="lista"]', 'data-estado') === 'actual',
@@ -8123,14 +8124,14 @@ async function asistenciaDia5(navegador) {
       await page.goto(BASE + `asistencia.html?folio=${G3}`);
       await page.waitForSelector('[data-con-grupo]:not([hidden])');
       const boton = page.locator('[data-ir-aplicar] a.btn.btn-primario');
-      comprueba(await boton.count() === 1 && /^Ir al pase de lista en el salón de cómputo/.test((await boton.textContent()).trim()) && /aplicar\.html\?folio=APD-G-2026-003$/.test(await boton.getAttribute('href'))
+      comprueba(await boton.count() === 1 && /^Ir al pase de lista del examen/.test((await boton.textContent()).trim()) && /aplicar\.html\?folio=APD-G-2026-003$/.test(await boton.getAttribute('href'))
         && await page.locator('main .btn-primario:visible').count() === 1,
-        t(`${ancho}: renovación: «Asistencia» trae un solo botón principal, «Ir al pase de lista en el salón de cómputo» («${await texto(page, '[data-con-grupo]')}»)`.slice(0, 400)));
+        t(`${ancho}: renovación: «Asistencia» trae un solo botón principal, «Ir al pase de lista del examen» («${await texto(page, '[data-con-grupo]')}»)`.slice(0, 400)));
       await revisaAxe(page, `${ancho}: renovación en «Asistencia»`);
       await Promise.all([page.waitForNavigation(), boton.click()]);
       await page.waitForSelector('[data-con-grupo]:not([hidden]) [data-filas] li');
       const primero = await page.evaluate(() => document.querySelector('[data-con-grupo] h3').textContent.replace(/\s+/g, ' ').trim());
-      comprueba(primero === 'Día 1 de 1 · Pase de lista en el salón de cómputo' && /asistencia del día del curso/.test(await texto(page, '[data-momento-texto]')),
+      comprueba(primero === 'Día 1 de 1 · Pase de lista del examen' && /asistencia del día del curso/.test(await texto(page, '[data-momento-texto]')),
         t(`${ancho}: renovación: en «Aplicar», primero el pase de lista del único día («${primero}» · «${await texto(page, '[data-momento-texto]')}»)`));
       sinErr(errores, `${ancho}: renovación`);
       await c.close();
@@ -8171,7 +8172,7 @@ async function recorridoTramite(navegador, ancho, alto) {
   pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
   pg.on('dialog', (d) => d.dismiss().catch(() => {}));
   const PAPELES = ['Persona solicitante', 'Persona solicitante', 'Revisión documental', 'Persona solicitante', 'Cotejo documental', 'Facturación', 'Persona solicitante', 'Grupos',
-    'Capacitación', 'Persona solicitante', 'Persona instructora', 'Persona instructora', 'Persona solicitante, en el salón de cómputo', 'Persona solicitante', 'Público'];
+    'Capacitación', 'Persona solicitante', 'Persona instructora', 'Persona instructora', 'Persona solicitante, en su examen', 'Persona solicitante', 'Público'];
   try {
     await pg.goto(BASE + 'index.html');
     await recorreConUna(pg, 'poda-nueva');
@@ -11689,6 +11690,21 @@ async function documentosTramite(navegador) {
       comprueba(!errores.length, t(`${ancho} px: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
     } finally { await c.close(); }
   }
+  // El examen se presenta en el Vivero (Liber, 27/12/2026): el aviso de inscripción toma el lugar del parámetro examen_lugar
+  const ins = datos.inscripcion.find((i) => i.activa && datos.grupo.some((g) => g.id === i.grupo_id && ['confirmado', 'en_curso'].includes(g.estado)));
+  const s = datos.solicitud.find((x) => x.id === ins.solicitud_id);
+  const lugar = datos.parametro.find((x) => x.clave === 'examen_lugar').valor;
+  const { c, page, errores } = await contexto26(navegador, 390, 844);
+  try {
+    await c.addInitScript((x) => localStorage.setItem('apd.sesion', JSON.stringify({ id: x })), s.solicitante_id);
+    for (const [url, donde] of [[`documento.html?doc=curso&folio=${s.folio}`, '.doc-hoja'], ['tramites.html', '[data-solicitudes] .ficha-cita']]) {
+      await page.goto(BASE + url);
+      await page.waitForSelector(donde);
+      const m = await texto26(page, 'main');
+      comprueba(lugar === 'Vivero Nezahualcóyotl' && m.includes(`· ${lugar}`) && !/PILARES|salón de cómputo/i.test(m), t(`${url.split('?')[0]}: el examen es en «${lugar}», sin PILARES ni salón de cómputo`));
+    }
+    comprueba(!errores.length, t(`lugar del examen: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+  } finally { await c.close(); }
 }
 
 /* ── Dónde pagar (P18, Liber 21/12/2026; SOLO=pago) ──
