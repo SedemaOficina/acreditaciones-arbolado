@@ -1773,10 +1773,14 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   comprueba((await texto('[data-titulo-vista]')) === 'Agregar personas' && /APD-G-2026-004/.test(await texto('[data-bajada]')) && await pg.isHidden('#paso-semana') && await pg.isVisible('#paso-personas'),
     t('«Agregar al grupo» abre sólo las personas de ese grupo, sin volver a pedir la semana'));
   comprueba(await pg.evaluate(() => { const b = document.querySelector('[data-armar]'); const f = (q) => getComputedStyle(document.querySelector(q)).backgroundColor;
-    return Boolean(b.closest('#paso-personas')) && f('.cupo-medidor-previo') !== f('.cupo-medidor-lleno') && document.querySelectorAll('.cupo-medidor-cifras dt[data-parte]').length === 2; }), t('el botón va al pie de la misma caja, y la barra distingue a las que ya están de las que se agregan'));
+    return Boolean(b.closest('#paso-personas')) && new Set(['ya', 'agregan', 'libre'].map((x) => f(`.cupo-lugar[data-parte="${x}"] .cupo-lugar-num`))).size === 3; }), t('el botón va al pie de la misma caja, y los lugares distinguen a las que ya están, las que se agregan y los libres'));
+  const lugares = await pg.evaluate(() => { const l = [...document.querySelectorAll('.cupo-lugar')]; const cajas = l.map((x) => x.firstElementChild.getBoundingClientRect());
+    return { partes: ['ya', 'agregan', 'libre'].map((x) => l.filter((k) => k.dataset.parte === x).length).join('/'), marcas: l.filter((k) => k.dataset.marca).map((k) => `${k.dataset.marca} ${k.textContent}`).join(', '),
+      encimados: cajas.some((a, i) => i && a.top === cajas[i - 1].top && a.left < cajas[i - 1].right) }; });
+  comprueba(lugares.partes === '4/6/15' && lugares.marcas === 'Mínimo 5, Límite 25' && !lugares.encimados, t(`el cupo, lugar por lugar: 4 que ya están, 6 que se agregan y 15 libres, con el mínimo en el 5 y el límite en el 25, sin encimarse (${JSON.stringify(lugares)})`));
   comprueba(/Ya están en el grupo \(4\)/.test(await texto('[data-ya-estan]')) && /queda con 10 de 25/.test(await texto('[data-cupo-paso]')) && (await texto('[data-armar]')) === 'Agregar 6 personas',
     t('dice quiénes ya están, propone a todas las que caben y el botón dice cuántas'));
-  comprueba(await pg.locator('[data-mas-espera]').count() === 0 && await pg.$$eval('[data-personas] .plan-persona input', (l) => l.length === 6 && l.every((k) => k.checked && k.checkVisibility())) && (await texto('[data-propuesta]')) === 'Caben las 6 personas que esperan y ya están marcadas. Quite la palomita a quien no vaya.',
+  comprueba(await pg.locator('[data-mas-espera]').count() === 0 && await pg.$$eval('[data-personas] .plan-persona input', (l) => l.length === 6 && l.every((k) => k.checked && k.checkVisibility())) && (await texto('[data-propuesta]')) === 'Caben las 6 personas que esperan y ya están marcadas. Si no quiere incluir a alguien en este grupo, quite su palomita.',
     t('las 6 que esperan, marcadas y a la vista, sin nada plegado (reporte de Liber del 22/12/2026)'));
   await sinDesborde(pg, t('agregar personas'));
   const enEsperaPoda = (await pg.$$('[data-personas] .plan-persona input')).length;
@@ -2303,7 +2307,7 @@ async function armarGrupo(navegador, ancho, alto, sufijo) {
   // ── Las personas: Espacio quita y pone; recargar conserva la semana y las personas ──
   await tabHasta(() => document.activeElement.matches('.plan-casilla'));
   await pg.keyboard.press('Space');
-  comprueba((await texto('[data-armar]')) === 'Armar grupo con 5 personas' && /Van\s*5/.test(await texto('[data-cupo-paso]')) && /Llega al mínimo · 20 lugares libres/.test(await texto('[data-cupo-paso]')),
+  comprueba((await texto('[data-armar]')) === 'Armar grupo con 5 personas' && /queda con 5 de 25 personas/.test(await texto('[data-cupo-paso]')) && /20 lugares libres/.test(await texto('[data-cupo-paso]')) && /Ya llega al mínimo de 5\./.test(await texto('[data-cupo-paso]')),
     t('Espacio quita a una persona: el medidor y el botón dicen que van 5'));
   // Recargar con cambios hechos a mano lo advierte el navegador (B5-02): se acepta
   const dialogos = [];
@@ -2319,6 +2323,11 @@ async function armarGrupo(navegador, ancho, alto, sufijo) {
     && !/hecho=/.test(pg.url()), t('Intro arma el grupo y lleva a su ficha, con el aviso y el foco en él; recargar no lo repite'));
   const pasos = await pg.$$eval('[data-recorrido-grupo] li', (l) => l.map((x) => `${x.querySelector('.gr-paso-nombre').textContent}:${x.dataset.estado}`));
   comprueba(pasos.join() === 'Armado:hecho,Por confirmar:actual,Confirmado:falta,En curso:falta,Concluido:falta' && (await pg.$$eval('[data-recorrido-grupo] .gr-paso-que', (l) => l.filter((x) => x.textContent.trim()).length)) === 5 && /Capacitación asigna a la persona instructora y confirma/.test(await pg.textContent('[data-recorrido-grupo]')) && await pg.locator('[data-recorrido-grupo] [aria-current="step"]').count() === 1, t(`la ficha dice en qué va, con aria-current en el actual (${pasos.join(', ')})`));
+  const ficha = await pg.evaluate(() => ({ titulo: document.querySelector('.cupo-medidor-titulo').textContent, llenos: document.querySelectorAll('.cupo-lugar[data-parte="ya"]').length,
+    marcas: [...document.querySelectorAll('.cupo-lugar[data-marca]')].map((x) => `${x.dataset.marca} ${x.textContent}`).join(', '), barra: document.querySelectorAll('[data-recorrido-grupo] .pasos-bolita').length,
+    palabras: [...document.querySelectorAll('.gr-paso-fecha')].map((x) => x.textContent.split(' · ')[0]).join('/') }));
+  comprueba(ficha.titulo === 'El grupo tiene 5 de 25 personas' && ficha.llenos === 5 && ficha.marcas === 'Mínimo 5, Límite 25' && ficha.barra === 5 && ficha.palabras === 'Hecho/Ahora/Falta/Falta/Falta',
+    t(`la ficha del grupo armado: el cupo lugar por lugar y los pasos con la barra del estándar (${JSON.stringify(ficha)})`));
   await revisa('ficha de quien arma');
   // «Atrás» no regresa al formulario ya guardado: va al tablero
   await pg.goBack();

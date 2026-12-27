@@ -154,23 +154,31 @@
     const enPaso = { en_integracion: 1, confirmado: 2, en_curso: 3, concluido: 5 }[g.estado];
     const cierre = (v) => (v ? fechaCorta(v) : '');
     const pasos = [['Armado', cierre(g.creado_en), 'Atención de trámites elige semana y personas.'],
-      ['Por confirmar', enPaso === 1 && x.ultimo ? `A más tardar el ${fechaCorta(P.limiteConfirmar(datos, g))}` : '', 'Capacitación asigna a la persona instructora y confirma.'],
+      ['Por confirmar', enPaso === 1 && x.ultimo ? `${hoy > P.limiteConfirmar(datos, g) ? 'El plazo venció' : 'A más tardar'} el ${fechaCorta(P.limiteConfirmar(datos, g))}` : '', 'Capacitación asigna a la persona instructora y confirma.'],
       ['Confirmado', enPaso === 2 ? cierre(g.estado_desde) : '', 'Cada persona recibe por correo sus fechas y el lugar.'],
       ['En curso', g.fecha_inicio ? `${enPaso >= 3 ? 'Empezó' : 'Empieza'} el ${fechaCorta(g.fecha_inicio)}` : '', `${g.instructor ? P.nombreInstructor(g.instructor) : 'La persona instructora'} da el curso y aplica el examen.`],
       ['Concluido', enPaso === 5 ? cierre(g.estado_desde) : x.ultimo ? `Termina el ${fechaCorta(x.ultimo)}` : '', 'Se cierra solo cuando todas tienen su resultado.']];
     const recorrido = $('[data-recorrido-grupo]');
     recorrido.hidden = enPaso === undefined;
-    if (enPaso !== undefined) recorrido.replaceChildren(...pasos.map(([t, d, que], i) => el('li', { 'data-estado': i < enPaso ? 'hecho' : i === enPaso ? 'actual' : 'falta', ...(i === enPaso ? { 'aria-current': 'step' } : {}) },
-      [el('span', { class: 'gr-paso-nombre', texto: t }), el('span', { class: 'solo-lector', texto: i < enPaso ? ' (hecho) ' : i === enPaso ? ' (ahora) ' : ' (falta) ' }), el('span', { class: 'gr-paso-fecha', texto: d }), el('span', { class: 'gr-paso-que', texto: que })])));
+    // La barra de pasos del estándar (módulo pasos), sólo para leer: la misma de Revisar, Cotejo y la solicitud
+    if (enPaso !== undefined) recorrido.replaceChildren(...pasos.map(([t, d, que], i) => {
+      const situacion = i < enPaso ? 'hecho' : i === enPaso ? 'actual' : 'falta';
+      return el('li', { class: 'pasos-item', 'data-estado': situacion }, [
+        el('div', { class: 'pasos-btn', 'data-hecho': situacion === 'hecho' ? '' : null, 'aria-current': situacion === 'actual' ? 'step' : null }, [
+          el('span', { class: 'pasos-bolita', 'aria-hidden': 'true' }, [el('span', { class: 'pasos-num', texto: String(i + 1) }), APD.icono('palomita', 'icono icono-sm pasos-icono pasos-hecho')]),
+          el('div', { class: 'gr-paso' }, [el('span', { class: 'gr-paso-nombre', texto: t }),
+            el('span', { class: 'gr-paso-fecha', texto: `${{ hecho: 'Hecho', actual: 'Ahora', falta: 'Falta' }[situacion]}${d ? ` · ${d.charAt(0).toLowerCase()}${d.slice(1)}` : ''}` }),
+            el('span', { class: 'gr-paso-que', texto: que })])])]);
+    }));
 
-    /* Cupo */
+    /* Cupo: lugar por lugar mientras el grupo recibe o puede perder personas; con el curso en marcha o concluido el mínimo y
+       los lugares libres ya no dicen nada y basta la cifra (Liber, 27/12/2026) */
     if (g.estado !== 'cancelado') {
-      const falta = g.cupo_minimo - x.n;
-      $('[data-cupo]').hidden = false;
-      // Hasta cuándo recibe y cuántos lugares quedan (auditoría de tareas, M10)
-      const hasta = x.recibe && g.estado === 'confirmado' ? ` Recibe personas hasta el ${fechaCorta(APD.sumaDias(g.fecha_inicio, -1))}; ${x.lugar === 1 ? 'queda 1 lugar' : `quedan ${x.lugar} lugares`}.` : '';
-      $('[data-cupo-texto]').textContent = `${x.n} de ${g.cupo_maximo} personas.${falta > 0 && abierto ? ` ${falta === 1 ? 'Falta 1' : `Faltan ${falta}`} para el mínimo de ${g.cupo_minimo}.` : ''}${hasta}`;
-      $('[data-cupo-lleno]').style.width = `${Math.min(100, Math.round((x.n / g.cupo_maximo) * 100))}%`;
+      // Hasta cuándo recibe (auditoría de tareas, M10)
+      const hasta = x.recibe && g.estado === 'confirmado' ? `Recibe personas hasta el ${fechaCorta(APD.sumaDias(g.fecha_inicio, -1))}.` : '';
+      $('[data-cupo-texto]').hidden = false;
+      $('[data-cupo-texto]').replaceChildren(antesDeIniciar ? P.medidorCupo(x.n, g.cupo_minimo, g.cupo_maximo, { nota: hasta })
+        : el('p', { class: 'gr-nombre', texto: `${x.n} de ${g.cupo_maximo} personas` }));
     }
 
     /* Datos del curso */
