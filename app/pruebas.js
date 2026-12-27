@@ -98,6 +98,12 @@
   function llenaEntrar(p) {
     pon('curp', p.curp); pon('contrasena', APD.CONTRASENA_FICTICIA);
   }
+  /* Contraseña olvidada y acceso para personal (27/12/2026) */
+  function llenaAcceso(p) {
+    if (pagina === 'recuperar.html') pon('curp', p.curp);
+    if (pagina === 'nueva-contrasena.html') { pon('codigo', window.APD_RECUPERAR().codigo); pon('contrasena', 'otra frase larga de prueba'); pon('contrasena2', 'otra frase larga de prueba'); }
+    if (pagina === 'acceso-personal.html') { pon('usuario', 'revision.prueba'); pon('contrasena', APD.CONTRASENA_FICTICIA); }
+  }
 
   function llena(datos) {
     if (!form) return 'Esta pantalla no tiene formulario.';
@@ -182,7 +188,7 @@
   }
 
   window.APD_PRUEBAS = {
-    pagina, form, personaNueva, correoDe, llenaMigrada, llenaEntrar, irAlPaso, guardado, textoGuardado, avisosDeLaPrueba,
+    pagina, form, personaNueva, correoDe, llenaMigrada, llenaEntrar, llenaAcceso, irAlPaso, guardado, textoGuardado, avisosDeLaPrueba,
     llena: () => APD.cargar().then((d) => llena(d)),
     sinObligatorias: lee, ponSinObligatorias: escribe
   };

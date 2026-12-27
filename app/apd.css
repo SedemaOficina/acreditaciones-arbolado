@@ -1537,3 +1537,10 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
   .volver-chico { display: none; }
   .area-entrega:has(> .barra-fija[hidden]) :is(#formulario, .avisos-escritorio) { grid-column: 1 / -1; }
 }
+
+/* Debajo de la contraseña: «Mostrar contraseña» y, en «Entra a tu cuenta», «¿Olvidaste tu contraseña?» (27/12/2026) */
+.contrasena-opciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--e-4); margin-block: calc(-1 * var(--e-3)) var(--e-4); }
+.contrasena-opciones .casilla { align-items: center; }
+.contrasena-opciones .casilla-input { margin: 0; }
+.contrasena-opciones .casilla-texto { padding: 0; }
+.contrasena-olvido { display: inline-flex; align-items: center; min-height: var(--objetivo-min); }
