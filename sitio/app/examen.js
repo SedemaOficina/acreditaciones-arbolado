@@ -1,5 +1,5 @@
 /* =========================================================
-   examen.js · Examen en línea de la persona (examen.html), en el salón de cómputo del PILARES
+   examen.js · Examen en línea de la persona (examen.html), en el Vivero Nezahualcóyotl
 
    Pantallas, una a la vez: entrar con el código → ¿eres tú? → instrucciones → una
    pregunta por pantalla → revisar y enviar → resultado. La persona no entra con

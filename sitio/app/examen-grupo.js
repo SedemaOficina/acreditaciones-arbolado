@@ -6,15 +6,15 @@
    (asistencia.js: la fotografía). En la etapa 3 lo da la API
    del personal con las mismas reglas que la base:
      · el examen es el último día del curso (días consecutivos, decisión
-       2026-10-15) y se presenta en el salón de cómputo del PILARES, dentro
-       del Vivero Nezahualcóyotl (decisión 2026-10-17);
+       2026-10-15) y se presenta en el lugar del parámetro examen_lugar,
+       el Vivero Nezahualcóyotl (decisión 2026-12-27);
      · tiene derecho a examen quien alcanzó los días mínimos de asistencia
        del curso (R33 y R35);
      · quien ya tiene su calificación (capturada o del examen en línea) no
        vuelve a presentarlo: no se le pasa lista ni se le da código (la base
        lo rechaza: examen_pk y asistencia_cerrada; auditoría 2026-10-18, C 2.5).
 
-   El día del examen el instructor pasa lista en el salón de cómputo: compara a
+   El día del examen el instructor pasa lista: compara a
    cada persona con su fotografía y su identificación oficial y la marca
    presente (eso registra la asistencia de ese día y genera su código) o
    ausente (decisión 2026-10-17, P78).
@@ -34,7 +34,7 @@
   function fechaExamen(datos, g) { return APD.sumaDias(g.fecha_inicio, curso(datos, g).dias_duracion - 1); }
 
   /* Personas inscritas (activas), en orden alfabético, con su asistencia de los días anteriores al examen y si pueden
-     presentarlo: el último día se cuenta al pasar lista en el salón de cómputo (decisión 2026-10-17). Quien ni
+     presentarlo: el último día se cuenta al pasar lista el día del examen (decisión 2026-10-17). Quien ni
      asistiendo hoy llega al mínimo, no tiene derecho a examen y no se le pasa lista. */
   function personas(datos, g) {
     const c = curso(datos, g);

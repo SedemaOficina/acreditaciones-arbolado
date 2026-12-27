@@ -72,7 +72,7 @@ INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
    'Hora de salida del curso, todos los días; se muestra a la persona con su grupo (P91, sesión de trabajo del 23/10/2026).'),
   ('curso_lugar', 'Aula de capacitación del Vivero Nezahualcóyotl',
    'Dónde se imparte el curso, dentro de la sede; se muestra a la persona y al personal con el grupo (lineamientos, art. 8; configuración, 13/12/2026).'),
-  ('examen_lugar', 'Salón de cómputo del PILARES Vivero Nezahualcóyotl',
+  ('examen_lugar', 'Vivero Nezahualcóyotl',
    'Dónde se presenta el examen el último día del curso; se muestra a la persona y al personal con el grupo (lineamientos, arts. 8 y 38; configuración, 13/12/2026).'),
   ('examen_hora', '',
    'Hora a la que empieza el examen el último día del curso, como HH:MM; vacía, no se dice una hora distinta de la de entrada del grupo (lineamientos, arts. 8 y 38; configuración, 13/12/2026).'),

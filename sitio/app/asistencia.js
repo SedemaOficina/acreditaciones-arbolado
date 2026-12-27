@@ -6,9 +6,9 @@
    ficha del grupo (P.pintaConcentrado).
    Sin folio, lleva a «Mis grupos», donde se elige el grupo (decisión de Liber del 22/12/2026). Los días que ya pasaron se capturan y se
    pueden corregir mientras el curso siga; los que no han ocurrido no se capturan (como la base, apd.asistencia_captura).
-   El último día es el del examen: su asistencia se registra al pasar lista en el salón de cómputo («Aplicación de examen»),
+   El último día es el del examen: su asistencia se registra al pasar lista («Aplicación de examen»),
    no aquí (P94). Al guardar un día, el aviso trae lo que sigue como un paso a paso: «Seguir con el día N» o, antes del
-   último, «Ir al día 5: pase de lista en el salón de cómputo» (reporte de Liber del 24/10/2026). No se guarda un día con alguien sin marcar. Asistencia mínima del curso: R33 y R35.
+   último, «Ir al día 5: pase de lista del examen» (reporte de Liber del 24/10/2026). No se guarda un día con alguien sin marcar. Asistencia mínima del curso: R33 y R35.
    ACCESO SIMULADO: perfil ficticio «instructor» (P27). En la prueba se guarda en «apd.personal.grupos»; un día que aún no
    llega (sólo la prueba lo permite) va marcado «simulada», porque la base lo rechaza (dia_futuro; auditoría C 3.4). */
 (function () {
@@ -102,21 +102,21 @@
       avisos.push(falta);
     }
     $('[data-avisos]').replaceChildren(...avisos);
-    /* El último día: su asistencia es el pase de lista del salón de cómputo, en «Aplicación de examen» (P94). Se dice aquí
+    /* El último día: su asistencia es el pase de lista del examen, en «Aplicación de examen» (P94). Se dice aquí
        cuando es hoy y, si ya se pasó lista, cuánto quedó: cuenta como la asistencia de ese día (reporte de Liber del
        24/10/2026). La renovación (curso de un día) sólo tiene ese día: se va directo a «Aplicar» con un botón. */
     const aplicarHref = `aplicar.html?folio=${encodeURIComponent(g.folio)}`;
     const nombreFinal = APD.diaFinal(c) === 'Examen' ? 'examen' : APD.diaFinal(c).toLowerCase();
     const enLista = personas.map((f) => capturada(f.i.id, ultimoDia)).filter((v) => v !== null);
     const notas = [];
-    if (examenHoy) notas.push(ultimoDia === 1 ? 'Hoy es el curso y el examen: la asistencia de hoy se registra al pasar lista en el salón de cómputo, en «Aplicación de examen».'
-      : `Hoy es el día ${ultimoDia}, ${nombreFinal}: la asistencia de hoy se registra al pasar lista en el salón de cómputo, en «Aplicación de examen».`);
+    if (examenHoy) notas.push(ultimoDia === 1 ? 'Hoy es el curso y el examen: la asistencia de hoy se registra al pasar lista en «Aplicación de examen».'
+      : `Hoy es el día ${ultimoDia}, ${nombreFinal}: la asistencia de hoy se registra al pasar lista en «Aplicación de examen».`);
     if (enLista.length) {
       const si = enLista.filter(Boolean).length;
       const no = enLista.length - si;
       const partes = [`${si} ${si === 1 ? 'presente' : 'presentes'}`].concat(no ? [`${no} no ${no === 1 ? 'llegó' : 'llegaron'}`] : [])
         .concat(personas.length - enLista.length ? [`${personas.length - enLista.length} por pasar lista`] : []);
-      notas.push(`Día ${ultimoDia}${ultimoDia > 1 ? `, ${nombreFinal}` : ''}: la lista del salón de cómputo cuenta como la asistencia de ese día (${partes.slice(0, -1).join(', ')}${partes.length > 1 ? ' y ' : ''}${partes[partes.length - 1]}).`);
+      notas.push(`Día ${ultimoDia}${ultimoDia > 1 ? `, ${nombreFinal}` : ''}: la lista del examen cuenta como la asistencia de ese día (${partes.slice(0, -1).join(', ')}${partes.length > 1 ? ' y ' : ''}${partes[partes.length - 1]}).`);
     }
     if (notas.length) {
       $('[data-ultimo-dia]').hidden = false;
@@ -127,7 +127,7 @@
     if (examenHoy || (prueba && ultimoDia === 1)) {
       $('[data-ir-aplicar]').hidden = false;
       $('[data-ir-aplicar]').replaceChildren(el('a', { class: `btn ${ultimoDia === 1 ? 'btn-primario' : 'btn-secundario'}`, href: aplicarHref }, [
-        document.createTextNode(ultimoDia === 1 ? 'Ir al pase de lista en el salón de cómputo' : `Ir al día ${ultimoDia}: pase de lista en el salón de cómputo`), APD.icono('flecha-der')]));
+        document.createTextNode(ultimoDia === 1 ? 'Ir al pase de lista del examen' : `Ir al día ${ultimoDia}: pase de lista del examen`), APD.icono('flecha-der')]));
     }
 
     /* Corregir otro día: los días ya ocurridos, salvo el que está en pantalla */
@@ -161,8 +161,8 @@
       const m = n + 1;
       const llego = diaDe(m) <= hoy || prueba;
       if (m >= ultimoDia) {
-        return llego ? { boton: [aplicarHref, `Ir al día ${ultimoDia}: pase de lista en el salón de cómputo`] }
-          : { texto: `El día ${ultimoDia} (${nombreFinal}) es el ${fechaLarga(diaDe(ultimoDia))}: ese día se pasa lista en el salón de cómputo, en «Aplicación de examen».` };
+        return llego ? { boton: [aplicarHref, `Ir al día ${ultimoDia}: pase de lista del examen`] }
+          : { texto: `El día ${ultimoDia} (${nombreFinal}) es el ${fechaLarga(diaDe(ultimoDia))}: ese día se pasa lista en «Aplicación de examen».` };
       }
       // El día de hoy, sin ?dia (F3 B1: al corregir un día anterior se vuelve al de hoy, sin «(simulado)»)
       if (llego) return { boton: [m === deHoy ? `asistencia.html?folio=${encodeURIComponent(g.folio)}` : `asistencia.html?folio=${encodeURIComponent(g.folio)}&dia=${m}`, `Seguir con el día ${m}${m === deHoy ? ' (hoy)' : ''}`] };

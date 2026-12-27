@@ -99,9 +99,9 @@ export const CASOS_CLASIFICADOR = [
   ['Tu curso empezó el 13/10/2026, a las 09:00', false],
   ['Miércoles, 14 de octubre de 2026', false],
   ['Lunes 2 de noviembre al viernes 6 de noviembre', false],
-  ['examen el sábado 17/10 en el PILARES', false],
+  ['examen el sábado 17/10 en el Vivero', false],
   ['Falta capturar el día 2 (13/10)', false],
   ['Desde el miércoles 21/10/2026: 7 días después de hoy', false],
   ['Recibida el 14 de octubre de 2026, 18:00', false],
-  ['El viernes 6 de noviembre, en el salón de cómputo', false]
+  ['El viernes 6 de noviembre, en el Vivero', false]
 ];

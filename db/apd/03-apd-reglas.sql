@@ -3643,7 +3643,7 @@ BEGIN
     PERFORM apd.error('sin_derecho_examen', format('Asistió %s de %s días; se necesitan %s para tener derecho a examen',
       asistidos, g.dias_duracion, g.dias_minimos_asistencia));
   END IF;
-  -- El examen es el último día del curso, en el salón de cómputo (R36), y la asistencia de ese día se registra al
+  -- El examen es el último día del curso (R36), y la asistencia de ese día se registra al
   -- pasar lista ahí, antes de dar el código (P94, decisión 2026-10-18): sin ese pase de lista no hay examen
   IF NEW.presentado_en <> g.fecha_inicio + (g.dias_duracion - 1) THEN
     PERFORM apd.error('fecha_examen', format('El examen se presenta el último día del curso (%s)', to_char(g.fecha_inicio + (g.dias_duracion - 1), 'DD/MM/YYYY')));

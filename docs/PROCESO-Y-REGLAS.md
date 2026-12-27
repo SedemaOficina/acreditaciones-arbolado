@@ -46,7 +46,7 @@ diferencia, manda `DECISIONES.md`.
 |---|---|---|---|---|
 | 12 | Persona solicitante | Ve su grupo confirmado y asiste: de lunes a viernes, de 9:00 a 15:00 | inscrita | R31 |
 | 13 | Instructor(a) | Captura la asistencia día por día | en curso | R32 |
-| 14 | Instructor(a) | Último día, en el salón de cómputo: pasa lista con la foto y abre el examen («Presente» genera el código) | pase de lista | R55 |
+| 14 | Instructor(a) | Último día: pasa lista con la foto y abre el examen («Presente» genera el código) | pase de lista | R55 |
 | 15 | Persona solicitante | Presenta el examen con su código en Safe Exam Browser: la calificación sale sola | aprobada / no acreditada | R36 |
 
 ### 6. Emisión y entrega
@@ -171,7 +171,7 @@ renueva (R63).
 | Atención de trámites | Personal del Vivero (clave revision_cotejo) | Revisa y valida con cita, atiende el cotejo documental, reprograma la cita, arma los grupos, entrega la credencial, revisa actas de reposición, recibe la credencial deteriorada, corrige el nombre o la CURP y cancela solicitudes con causa. |
 | Facturación | Una o dos personas, para la suplencia | Sólo carga la factura del pago (PDF y XML) desde su bandeja, después de la cita. Sin factura la persona no entra a la espera de grupo. |
 | Coordinador(a) de capacitación | Instructores y Capacitación (clave capacitacion) | Asigna o cambia la persona instructora, confirma el grupo, ajusta con motivo su cupo y la hora de su examen, y mantiene el material de estudio. |
-| Instructor(a) | Personal de la Secretaría (clave instructor) | Sólo sus grupos: asistencia día por día, pase de lista en el salón de cómputo y aplicación del examen. Si conoce un hecho que amerite cancelar, lo informa. |
+| Instructor(a) | Personal de la Secretaría (clave instructor) | Sólo sus grupos: asistencia día por día, pase de lista del examen y aplicación del examen. Si conoce un hecho que amerite cancelar, lo informa. |
 | Directivo | Distinto de la administración del sistema | Consulta todo. Cancela acreditaciones con motivo y fundamento, reabre un cierre por error, desbloquea una cuenta y cancela solicitudes. |
 | Administración del sistema | Puede hacerlo todo | Todo lo anterior, y es la única que cambia la configuración de nivel A y B, los cupos, el calendario de días inhábiles y los catálogos. |
 | Público | Sin cuenta | Verifica una acreditación con su número (Vigente, Vencida o Cancelada) y consulta el material de estudio. |
@@ -404,7 +404,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 22/12/2026.*
 
-**R26.** Sede única: el Vivero Nezahualcóyotl, Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco. La cita de cotejo documental y el curso, en el Vivero; el examen, en el salón de cómputo del PILARES Vivero Nezahualcóyotl, dentro del mismo predio; la entrega, en la oficina del Vivero. Lugar y horarios son parámetros de nivel A: curso_lugar, curso_hora_entrada y curso_hora_salida (9:00 a 15:00), examen_lugar y examen_hora (vacía: el examen es el último día del curso sin hora aparte). Los cambia administración o Capacitación; Capacitación puede además fijar con motivo la hora del examen de un grupo. Instructor, sede y primer día son obligatorios para confirmar.
+**R26.** Sede única: el Vivero Nezahualcóyotl, Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco. La cita de cotejo documental, el curso y el examen, en el Vivero (el examen, por decisión del 2026-12-27); la entrega, en su oficina. Lugar y horarios son parámetros de nivel A: curso_lugar, curso_hora_entrada y curso_hora_salida (9:00 a 15:00), examen_lugar y examen_hora (vacía: el examen es el último día del curso sin hora aparte). Los cambia administración o Capacitación; Capacitación puede además fijar con motivo la hora del examen de un grupo. Instructor, sede y primer día son obligatorios para confirmar.
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 20/12/2026.*
 
@@ -442,7 +442,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla.*
 
-**R32.** El instructor, personal de la Secretaría, captura la asistencia día por día en «Asistencia», a la que entra desde «Mis grupos»: la lista del día con la fotografía de cada persona, «¿Asistió?» Sí o No y «Todas asistieron» (decisiones 2026-10-18 y 2026-10-21). La registra sólo la persona instructora de ese grupo o la administración del sistema (decisión 2026-12-26). Nunca de un día que no ha ocurrido; se corrige mientras el curso siga, y quien ya tiene su calificación no cambia su asistencia. Al guardar un día, el botón principal lleva al siguiente («Seguir con el día N») y, al guardar el penúltimo, al pase de lista del último día en «Aplicación de examen» (decisión 2026-10-24). El último día se registra al pasar lista en el salón de cómputo (P94, decisión 2026-10-18): la base no acepta un examen sin ese pase de lista ni fuera del último día; en la renovación, de un solo día, la asistencia es el propio pase de lista. Avisa a quién no puede faltar más y a quién no le alcanza para el examen; la vista de conjunto, día por día, está en la ficha del grupo.
+**R32.** El instructor, personal de la Secretaría, captura la asistencia día por día en «Asistencia», a la que entra desde «Mis grupos»: la lista del día con la fotografía de cada persona, «¿Asistió?» Sí o No y «Todas asistieron» (decisiones 2026-10-18 y 2026-10-21). La registra sólo la persona instructora de ese grupo o la administración del sistema (decisión 2026-12-26). Nunca de un día que no ha ocurrido; se corrige mientras el curso siga, y quien ya tiene su calificación no cambia su asistencia. Al guardar un día, el botón principal lleva al siguiente («Seguir con el día N») y, al guardar el penúltimo, al pase de lista del último día en «Aplicación de examen» (decisión 2026-10-24). El último día se registra al pasar lista el día del examen (P94, decisión 2026-10-18): la base no acepta un examen sin ese pase de lista ni fuera del último día; en la renovación, de un solo día, la asistencia es el propio pase de lista. Avisa a quién no puede faltar más y a quién no le alcanza para el examen; la vista de conjunto, día por día, está en la ficha del grupo.
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 26/12/2026.*
 
@@ -454,7 +454,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base. Último cambio: 21/12/2026.*
 
-**R36.** El examen en línea se presenta el último día del curso en el salón de cómputo del PILARES Vivero Nezahualcóyotl, a unos metros del aula, dentro de la sede (decisión 2026-10-17, Liber), con Safe Exam Browser, y registra la calificación en esta base de forma automática. La calificación la registra el examen en línea o, a su nombre, la persona instructora de ese grupo o la administración; el origen lo anota la base (Liber, 24/12/2026). Safe Exam Browser todavía no está en el sistema: en la visita técnica al salón hay que revisar que se pueda instalar y preparar su configuración para que sólo abra el examen del sistema (P75). El uso del salón en las fechas de examen y las computadoras útiles frente al cupo de 25 también están pendientes (P76, P77).
+**R36.** El examen en línea se presenta el último día del curso en las instalaciones del Vivero Nezahualcóyotl (decisión 2026-12-27, Liber), con Safe Exam Browser, y registra la calificación en esta base de forma automática. La calificación la registra el examen en línea o, a su nombre, la persona instructora de ese grupo o la administración; el origen lo anota la base (Liber, 24/12/2026). Safe Exam Browser todavía no está en el sistema: al revisar las computadoras hay que comprobar que se pueda instalar y preparar su configuración para que sólo abra el examen del sistema (P75). El espacio del Vivero y las computadoras útiles frente al cupo de 25 también están pendientes (P75, P77).
 
 *Origen: decisión. Vive en: Base · API del examen. Último cambio: 24/12/2026.*
 
