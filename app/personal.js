@@ -694,37 +694,6 @@
     // «Ayuda», al final y para todos los perfiles (bloque 1B de la barra lateral, 16/12/2026)
     ['Sistema', ['ayuda']]
   ];
-  /* Una línea por sección para la pantalla «Ayuda» (bloque 1B de la barra lateral, 16/12/2026), comprobada contra cada
-     pantalla. Donde la sección hace cosas distintas según el perfil, una línea por perfil (general = atención de trámites). */
-  const DESCRIPCIONES_MENU = {
-    revision: 'Revise las solicitudes enviadas, documento por documento, y valídelas con una cita o envíe observaciones; arriba, la que lleva más días esperando.',
-    citas: 'Atienda las citas de cotejo documental del día: identidad, documentos originales y pago.',
-    ventanilla: 'Busque a una persona por CURP, nombre o folio y vea en qué va su trámite, como ella lo ve en «Mis trámites».',
-    grupos: {
-      general: 'Arme los grupos de cada curso con las personas que esperan e inscríbalas.',
-      capacitacion: 'Asigne la persona instructora, confirme los grupos y ajuste, con motivo, su cupo y la hora del examen.',
-      administracion: 'Arme los grupos, asigne la persona instructora, confírmelos y ajuste, con motivo, su cupo y la hora del examen.',
-      directivo: 'Consulte los grupos de cada curso, solo de lectura.'
-    },
-    terminados: 'Consulte los grupos que ya concluyeron o se cancelaron, con sus personas y su resultado.',
-    material: 'Suba, reemplace, publique u oculte los documentos del material de estudio que se ven en la página pública.',
-    'mis-grupos': 'Pase asistencia a sus grupos, aplique el examen el último día y complete lo que les falte; aquí están también los próximos y los terminados.',
-    credenciales: 'Emita y entregue la credencial a quienes aprobaron el examen.',
-    reposiciones: 'Revise las actas de pérdida o robo y entregue las credenciales repuestas.',
-    acreditaciones: {
-      general: 'Busque una acreditación, vigente o no, y vea su ficha.',
-      administracion: 'Busque una acreditación, vigente o no; desde su ficha, cancélela con motivo y fundamento.',
-      directivo: 'Busque una acreditación, vigente o no; desde su ficha, cancélela con motivo y fundamento.'
-    },
-    facturacion: 'Cargue la factura del pago (PDF y XML) de quienes ya pagaron en su cita; con ella pasan a la espera de grupo.',
-    configuracion: {
-      general: 'Cambie, con motivo, los horarios, lugares, plazos, cupos, examen y días inhábiles que usa el sistema.',
-      capacitacion: 'Cambie, con motivo, los horarios y lugares del curso y del examen.',
-      directivo: 'Consulte la configuración del sistema, solo de lectura.'
-    },
-    catalogos: 'Corrija, junte u oculte las empresas y las carreras que escriben las personas al solicitar.'
-  };
-  const descripcionDe = (clave, perfil) => { const d = DESCRIPCIONES_MENU[clave]; return typeof d === 'string' ? d : d ? (d[perfil] || d.general) : ''; };
   // Pantallas de trabajo sobre un trámite: el menú empieza plegado (decisión de Liber del 14/12/2026; más abajo, las que
   // llevan su propia columna lateral)
   const PANTALLAS_DE_TRABAJO = ['revisar.html', 'cotejo.html', 'factura.html', 'entregar.html', 'atender-reposicion.html'];
@@ -1326,7 +1295,7 @@
   global.APD_PERSONAL = { PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita, motivoHoraLlena,
     credencialesPorEntregar, reposicionesPorAtender, datosReposicion, eventosDeAcreditacion, columnaDeTrabajo,
-    iconoMenu, insigniaTipo, misGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, CATEGORIAS_MENU, descripcionDe, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
+    iconoMenu, insigniaTipo, misGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, quienEs, seccionesDelPerfil, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, limiteConfirmar, siguePara, esperaDeCurso, armaGrupos, leTocaGrupo, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral, franjaEnColumna };
 }(window));
