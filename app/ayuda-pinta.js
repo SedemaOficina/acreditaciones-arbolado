@@ -27,6 +27,19 @@
   }
   const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
+  /* Lo que la gente escribe y lo que dice la ayuda (revisión del 27/12/2026): palabras afines, por su inicio y sin acentos;
+     buscar una encuentra las demás */
+  const AFINES = ['cuesta costo precio cuota monto banco deposit transferencia pago paga', 'cancel anular', 'bloque desbloque', 'rechaz', 'contrasena password', 'fotografia foto',
+    'robo robada robaron', 'perdi perdida extravi', 'danada dano deterior', 'correo mail email', 'telefono celular', 'cargar subir adjuntar', 'factura cfdi',
+    'direccion ubicacion domicilio', 'renovar renovacion vencida vencio venza', 'instructor maestro profesor', 'falta asistencia inasistencia'].map((g) => g.split(' '));
+  // No distinguen una respuesta de otra
+  const VACIAS = new Set('que como cual cuando cuanto cuanta donde quien para por con sin una uno unos unas los las del mis sus puedo puede quiero quiere tengo tiene hay hacer necesito'.split(' '));
+  // Cada palabra buscada, en singular, con sus afines
+  const buscadas = (t) => llano(t).split(' ').filter((w) => w.length > 2 && !VACIAS.has(w)).map((w) => {
+    const raiz = w.length > 5 && /[^aeiou]es$/.test(w) ? w.slice(0, -2) : w.length > 3 ? w.replace(/s$/, '') : w;
+    return AFINES.filter((g) => g.some((a) => raiz.startsWith(a) || (raiz.length > 3 && a.startsWith(raiz)))).flat().concat(raiz);
+  });
+
   /* secciones: [id, título, contenido]; busca: etiqueta del buscador; sinResultados: qué hacer si no encuentra nada */
   function pinta(main, { quien, busca, secciones, sinResultados }) {
     const todas = secciones.concat(manuales(quien));
@@ -42,11 +55,11 @@
     const $$ = (s) => main.querySelectorAll(s);
     campo.addEventListener('input', () => {
       // Por inicio de palabra, sin acentos: «cita» no encuentra «capacitación»
-      const q = llano(campo.value).split(' ').filter((w) => w.length > 2);
+      const q = buscadas(campo.value);
       let n = 0;
       for (const i of $$('.ay-item')) {
         const texto = ` ${llano(i.textContent)}`;
-        i.hidden = !q.every((w) => texto.includes(` ${w}`));
+        i.hidden = !q.every((formas) => formas.some((w) => texto.includes(` ${w}`)));
         if (!i.hidden) n += 1;
       }
       const vacio = (caja) => q.length > 0 && !caja.querySelector('.ay-item:not([hidden])');

@@ -16,7 +16,7 @@
     const tareas = [
       [[AT, AD], 'Revisar una solicitud', ['En «Revisión documental», presione «Revisar» en la primera de la lista: es la que más ha esperado.', 'En cada documento, conteste si está bien. Si no, escriba qué debe corregir la persona.', 'Si todo está bien, elija la fecha y presione «Validar y dar la cita».'], 'revision'],
       [[AT, AD], 'Atender una cita de cotejo documental', ['En «Cotejo documental», presione «Atender» cuando llegue la persona.', 'Compruebe que es ella con su identificación oficial.', 'Compare cada original con el archivo que cargó y revise su comprobante de pago.', 'Presione «Registrar la cita».'], 'citas'],
-      [[AT, DI, AD], 'Cambiar la fecha de una cita', ['Solo antes del día de la cita y una vez por solicitud.', 'En «Consulta de trámites», busque a la persona por CURP, nombre o folio.', 'Presione «Reprogramar la cita», elija la fecha y escriba el motivo.'], 'ventanilla'],
+      [[AT, DI, AD], 'Cambiar la fecha de una cita', [`Solo antes del día de la cita y ${n('reprogramaciones_cita') === 1 ? 'una vez' : `hasta ${n('reprogramaciones_cita')} veces`} por solicitud.`, 'En «Consulta de trámites», busque a la persona por CURP, nombre o folio.', 'Presione «Reprogramar la cita», elija la fecha y escriba el motivo.'], 'ventanilla'],
       [[AT, AD], 'Corregir el nombre, la CURP u otro dato de una persona', ['En «Consulta de trámites», busque a la persona.', 'Presione «Corregir un dato», elija cuál y escriba el valor correcto y el motivo.', 'Revise el antes y el después, y presione «Guardar la corrección».'], 'ventanilla'],
       [[AT, AD], 'Armar un grupo', [`En «Grupos», busque el curso que dice «Ya se puede armar un grupo». Se necesitan ${minimo} personas o más.`, 'Presione «Armar grupo», elija la semana y revise a las personas marcadas.', 'Si un grupo abierto tiene lugares, aparece «Agregar al grupo» en vez de «Armar grupo».'], 'grupos'],
       [[CA, AD], 'Asignar instructor y confirmar un grupo', ['En «Grupos», en «Le toca a usted», presione «Asignar instructor y confirmar».', 'Elija a la persona instructora.', `Presione «Asignar y confirmar el grupo», al menos ${n('dias_anticipacion_grupo')} días antes del curso.`], 'grupos'],
@@ -27,9 +27,11 @@
       [[AT, AD], 'Entregar una credencial', ['En «Credenciales por entregar», presione «Entregar» en la persona.', 'Compruebe su identidad y presione «Emitir la acreditación».', 'Tome la fotografía, imprima la credencial y el comprobante, y cargue el comprobante firmado.', 'Presione «Registrar la entrega».'], 'credenciales'],
       [[AT, AD], 'Reponer una credencial', ['En «Reposiciones por atender», revise el acta si fue por pérdida o robo. Por deterioro no hay acta.', 'Con el pago hecho, cargue el XML de la factura.', 'Entregue la credencial y presione «Registrar la entrega». Por deterioro, reciba antes la dañada.'], 'reposiciones'],
       [[AT, DI, AD], 'Saber en qué va el trámite de una persona', ['En «Consulta de trámites», escriba su CURP, nombre o folio.', 'Verá lo mismo que ella ve en «Mis trámites».'], 'ventanilla'],
-      [[AT, DI, AD], 'Cancelar una solicitud', ['En «Consulta de trámites», busque a la persona y presione «Cancelar la solicitud».', 'Escriba el motivo y la palabra CANCELAR. No se puede deshacer.'], 'ventanilla'],
+      [[AT, DI, AD], 'Cancelar una solicitud', ['En «Consulta de trámites», busque a la persona y presione «Cancelar la solicitud».', 'Elija la causa y escriba el motivo y la palabra CANCELAR. No se puede deshacer.'], 'ventanilla'],
       [[DI, AD], 'Cancelar una acreditación', ['En «Consulta de acreditaciones», presione «Ver» en la acreditación.', 'Presione «Cancelar acreditación» y escriba el motivo y el fundamento.'], 'acreditaciones'],
       [[DI, AD], 'Reabrir una solicitud que se cerró por error', [`Se puede dentro de los ${n('dias_habiles_reabrir')} días hábiles siguientes al cierre.`, 'En «Consulta de trámites», busque a la persona y presione «Reabrir la solicitud».', 'Escriba el motivo. La solicitud regresa al paso en que estaba.'], 'ventanilla'],
+      [[DI, AD], 'Regresar un cotejo documental que se concluyó por error', ['Solo mientras la persona no tenga grupo.', 'En «Consulta de trámites», busque a la persona y presione «Regresar el cotejo documental».', 'Escriba el motivo y elija la fecha de su nueva cita.'], 'ventanilla'],
+      [[DI, AD], 'Deshacer una entrega que se registró por error', ['En «Consulta de acreditaciones», presione «Ver» en la acreditación.', 'Presione «Deshacer la entrega» y escriba el motivo. La credencial vuelve a estar por entregar.', 'No se puede si ya se pidió su reposición.'], 'acreditaciones'],
       [[DI, AD], 'Desbloquear una cuenta', ['La cuenta se bloquea cuando en la cita no era la persona.', 'Con la identidad aclarada, búsquela en «Consulta de trámites» y presione «Desbloquear la cuenta».', 'Escriba el motivo.'], 'ventanilla'],
       [[AT, CA, DI, AD], 'Ver un grupo que ya terminó', ['En «Grupos terminados», búsquelo por folio o por curso y ábralo: ahí están sus personas y su resultado.'], 'terminados'],
       [[DI], 'Consultar los grupos de un curso', ['En «Grupos» están los que se arman y los que están en curso. Abra uno para ver a sus personas.'], 'grupos'],
@@ -41,7 +43,7 @@
       [[AD], 'Juntar dos empresas o carreras repetidas', ['En «Catálogos», busque el nombre repetido.', 'Presione «Juntar con otra» y elija el nombre correcto.'], 'catalogos']
     ];
     const problemas = [
-      [[AT, AD], 'La persona no llegó a su cita', ['Abra la cita con «Atender» y presione «No se presentó». Con la primera falta recibe otra fecha; con la segunda, su solicitud se cierra.']],
+      [[AT, AD], 'La persona no llegó a su cita', [`Abra la cita con «Atender» y presione «No se presentó». Recibe otra fecha; con ${n('inasistencias_cotejo_maximas')} faltas, su solicitud se cierra.`]],
       [[AT, AD], 'Un original no es igual al que cargó', ['Si trae el correcto, puede cargarlo ese mismo día: deje la cita en pausa y presione «Retomar» cuando esté listo.', 'Si no lo trae, su solicitud regresa con observaciones, sin gastar una oportunidad.']],
       [[AT, AD], 'La persona ya terminó su cita y no aparece en «Grupos»', ['Falta su factura. La carga Facturación; después pasa sola a la espera de grupo.']],
       [[AT, CA, AD], 'No aparece «Armar grupo» o no deja confirmarlo', [`Revise tres cosas: que haya ${minimo} personas o más, que falten al menos ${n('dias_anticipacion_grupo')} días para el curso y que no haya ya ${n('grupos_simultaneos_maximo')} grupos esa semana.`]],
@@ -49,7 +51,7 @@
       [[IN], 'Una persona dice «Sin derecho a examen»', [`No alcanzó la asistencia mínima: ${nuevo.dias_minimos_asistencia} de ${nuevo.dias_duracion} días en curso nuevo, o el día completo en renovación. Si hay un error de captura, corríjalo en «Asistencia» con «Corregir otro día».`]],
       [[IN], 'Falla la computadora durante el examen', ['Suspenda el examen de esa persona y dele un código nuevo. Conserva sus respuestas y el tiempo que le quedaba.']],
       [[IN], 'No veo un grupo', ['Solo aparecen los grupos que tiene asignados. Si falta uno, pídalo a la Coordinación de capacitación.']],
-      [[FA, AD], 'Cargué una factura equivocada', ['Ábrala en «Facturadas» y presione «Quitar esta factura». Después cargue la correcta.']],
+      [[FA, AD], 'Cargué una factura equivocada', ['Solo se puede quitar mientras la persona no tenga grupo.', 'Ábrala en «Facturadas», presione «Quitar esta factura» y escriba el motivo. Después cargue la correcta.']],
       [[FA], 'No encuentro a la persona', ['Solo aparece cuando ya terminó su cita con el pago verificado. Si falta, consulte a Atención de trámites.']],
       [[DI, AD], 'Piden cambiar una calificación', ['Nadie la cambia a mano. Si la respuesta correcta de una pregunta estaba mal, se corrige la pregunta y el examen vuelve a calcular el resultado.']],
       [[AT, CA, IN, FA, DI, AD], 'La página no carga o no guarda', ['Actualice la página e inténtelo otra vez.', 'Si sigue igual, escriba a soporte con el folio, lo que estaba haciendo y una foto de la pantalla.']]
@@ -57,6 +59,7 @@
     // [para quién aplica, asunto, a quién]
     const contactos = [
       [[AT, IN, FA, CA], 'Reabrir una solicitud, desbloquear una cuenta o cancelar una acreditación', 'Directivo o Administración del sistema'],
+      [[AT], 'Regresar un cotejo documental o deshacer una entrega por error', 'Directivo o Administración del sistema'],
       [[IN, FA, CA], 'Datos, documentos o cita de una persona', 'Atención de trámites'],
       [[AT, IN], 'Instructor, fechas y confirmación de un grupo', 'Coordinación de capacitación'],
       [[AT, CA], 'Factura de una persona', 'Facturación'],
