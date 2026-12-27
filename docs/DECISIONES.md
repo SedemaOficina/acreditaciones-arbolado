@@ -774,6 +774,7 @@ error no tenía salida.
 | 2026-12-26 | **Cuando se cancela sólo la renovada que todavía no empieza**, los dos años de poda (R62) se cuentan de nuevo desde el día de la cancelación, y una nueva que se emita antes de que venza la anterior empieza al día siguiente: nunca valen dos a la vez. | Propuesta tras la revisión independiente; avisada a Liber el 26/12/2026 |
 | 2026-12-26 | **La revisión de documentos, la cita y la emisión también las comprueba la base por perfil:** solo atención de trámites y la administración (`perfiles_atienden`), a nombre de la cuenta en sesión. Incluye cargar o confirmar la fotografía. La tarea diaria sigue cerrando las citas en pausa de un día anterior | Liber Saltijeral (ficha del 26/12/2026, «Sí, unir y publicar»; PR 146, bloque 222) |
 | 2026-12-27 | **La cita de cotejo documental y el bloqueo de cuentas también los comprueba la base por perfil:** la cita la asignan y reprograman atención de trámites, la Dirección y la administración. Una cuenta se bloquea por identidad sólo al registrar en su cita que no es la persona; su estado y el bloqueo de su entrada los cambia la Dirección o la administración | Liber Saltijeral (27/12/2026, «Quiero las dos»; PR 147, bloque 223) |
+| 2026-12-27 | **La dirección es el enlace al mapa (ajusta la del 21/12/2026):** en «Lugar de la cita», «Lugar del curso» y «Dónde recogerla», la dirección completa va en azul, con el icono al final, y abre Google Maps en otra pestaña. Se quita el enlace aparte «Abrir en Google Maps» | Liber Saltijeral («que todo el texto de la dirección esté como el link») |
 
 Siguen vigentes: una sola entrada «Grupos» para todos los perfiles, un solo grupo combinado con lugares por curso, grupo propio
 sólo de instituciones de gobierno, 7 días de anticipación, máximo 2 grupos a la vez y 25 personas, y el cupo con su barra.
@@ -863,7 +864,6 @@ el mismo bloque el artículo del anteproyecto, su versión de trabajo y el campo
 | 22 | Con calificación favorable, se notifica por correo «la fecha en que deberá acudir» para la formalización | La credencial se entrega el mismo día del examen (P10) |
 | 23 | La fecha y hora de la cita se asignan «a través del correo electrónico» | Por correo y en «Mis trámites» (P23) |
 | 24 | Sin regla si la persona no se presenta a la cita | Se le da una cita nueva una sola vez; a la segunda inasistencia la solicitud se cierra como «concluida sin atender» |
-| 2026-12-27 | **La dirección es el enlace al mapa (ajusta la del 21/12/2026):** en «Lugar de la cita», «Lugar del curso» y «Dónde recogerla», la dirección completa va en azul, con el icono al final, y abre Google Maps en otra pestaña. Se quita el enlace aparte «Abrir en Google Maps» | Liber Saltijeral («que todo el texto de la dirección esté como el link») |
 
 ## Pendientes
 
