@@ -4061,3 +4061,11 @@ Continúa el bloque 222. Liber lo aprobó el 27/12/2026.
 - Una cuenta se bloquea por identidad sólo al registrar en su cita que no es la persona. El estado de una cuenta y el bloqueo de su
   entrada los cambia la Dirección o la administración (`perfiles_reabren`).
 - REGLAS, al día. PROCESO-Y-REGLAS ya lo decía así en su tabla de permisos. Lineamientos, correos y pantallas, sin cambios.
+
+## 2026-12-27 · Bloque 224 · El letrero de ayuda dice dónde está el personal de la Secretaría
+
+Liber lo aprobó en la ficha del 27/12/2026.
+
+- «Pídele ayuda a un familiar o a un amigo, o al personal de la Secretaría en el Vivero Nezahualcóyotl», con la dirección y el horario.
+- Sale de la plantilla compartida: inicio, «Crea tu cuenta», «Entrar», la solicitud, la corrección de un documento y «Mis trámites».
+- Reglas, base, correos y lineamientos, sin cambios.
