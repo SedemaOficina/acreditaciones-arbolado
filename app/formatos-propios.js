@@ -9,7 +9,9 @@
        romperlo», 18/10/2026, F1 12). Una carrera escrita que no está en el catálogo entra a él «por clasificar».
      · «numero-acreditacion»: el número impreso en la credencial (PD-2026-0001, DT-2025-K109). Se acepta con o sin
        guiones, en minúsculas o con espacios, y se guarda con sus guiones (F1 10: «DT2025K109» daba un «no acreditado»
-       falso). El mensaje habla de la credencial, no de un folio o un acuse. */
+       falso). El mensaje habla de la credencial, no de un folio o un acuse.
+     · «codigo-correo»: el código de 6 números que manda el SIA por correo (contraseña olvidada; 27/12/2026). Se acepta con
+       espacios o guion. */
 (function (global) {
   'use strict';
   const FORMATOS = {
@@ -33,6 +35,12 @@
         return m ? `${m[1]}-${m[2]}-${m[3]}` : String(v ?? '').trim().toUpperCase();
       },
       valida: (v) => (/^(PD|DT)-\d{4}-[A-Z0-9]{1,10}$/.test(v) ? '' : 'Escribe el número como aparece en la credencial, por ejemplo PD-2026-0001.')
+    },
+    'codigo-correo': {
+      descripcion: 'Código que llega por correo: 6 números',
+      inputmode: 'numeric', autocomplete: 'one-time-code',
+      normaliza: (v) => String(v ?? '').replace(/[\s-]/g, ''),
+      valida: (v) => (/^\d{6}$/.test(v) ? '' : 'El código tiene 6 números. Escríbelo como llegó en el correo.')
     }
   };
   global.APD_FORMATOS = Object.assign(global.APD_FORMATOS || {}, FORMATOS);

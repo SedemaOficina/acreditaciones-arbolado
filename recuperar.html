@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="sia-version" content="0.173">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Recupera tu contraseña · Acreditaciones de arbolado urbano</title>
+<meta name="description" content="Pide un código a tu correo para crear otra contraseña. Versión de prueba con datos ficticios.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.8">
+<link rel="stylesheet" href="formkit/css/base.css?v=1.9.8">
+<link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.8">
+<link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.8">
+<link rel="stylesheet" href="app/apd.css?v=0.173">
+<!-- Sólo en la versión de prueba --><link rel="stylesheet" href="app/pruebas.css?v=0.173">
+</head>
+<body>
+<a class="salto" href="#contenido">Ir al contenido</a>
+<aside class="entorno-pruebas" aria-label="Aviso de entorno">Versión de prueba · usa datos inventados, nunca los tuyos · nada se envía · fecha simulada: <span data-corte></span></aside>
+
+<header class="cabecera">
+  <div class="cabecera-int">
+    <a href="https://www.sedema.cdmx.gob.mx/" class="cabecera-enlace"><img class="cabecera-logo" src="formkit/imagenes/logotipo-sedema.png" width="477" height="96" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente. Ir al sitio de la Secretaría"></a>
+    <div class="cabecera-titulo"><h1 class="titulo-pagina">Acreditaciones de arbolado urbano</h1></div>
+  </div>
+</header>
+
+<main class="pagina" id="contenido">
+  <p><a class="btn-atras" href="entrar.html"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Entrar</a></p>
+
+  <!-- Contraseña olvidada, paso 1 de 2 (Liber, 27/12/2026): se pide el código. La respuesta es siempre la misma, exista o no la
+       cuenta, para no revelar qué CURP tienen una (contrato de la API, cta-olvide). -->
+  <form id="formulario" class="tarjeta tarjeta-angosta" data-formkit action="#" method="post">
+    <h2 class="titulo-paso">Recupera tu contraseña</h2>
+    <p class="bajada">Te enviaremos un código al correo de tu cuenta para que crees otra.</p>
+
+    <div class="campo" data-campo="curp" data-formato="curp" data-requerido data-sensible
+         data-finalidad="Identificar la cuenta de la que se olvidó la contraseña." data-uso="Buscar la cuenta y mandar el código a su correo.">
+      <label class="etiqueta" for="curp">CURP</label>
+      <input class="control" id="curp" name="curp" type="text" maxlength="24" autocomplete="username" spellcheck="false">
+    </div>
+    <!-- Trampa para programas automáticos: una persona no la ve ni la llena. -->
+    <div class="solo-lector" aria-hidden="true" data-trampa><label>No llenar <input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
+
+    <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+
+    <div class="acciones">
+      <button type="submit" class="btn btn-primario" data-accion="enviar">Enviarme el código</button>
+    </div>
+    <p>¿Ya te llegó? <a href="nueva-contrasena.html">Tengo un código</a>.</p>
+    <p>¿Ya no usas ese correo? Pide ayuda en el Vivero Nezahualcóyotl, <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span>.</p>
+  </form>
+
+</main>
+
+<footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
+  <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->
+  <div id="version-sia" data-testid="version-sia"></div>
+</footer>
+
+<script src="app/perfil-academico.js?v=0.173" defer></script>
+<script src="app/apd.js?v=0.173" defer></script>
+<script src="app/config-recuperar.js?v=0.173" defer></script>
+<script src="formkit/js/validaciones.config.js?v=1.9.8" defer></script>
+<script src="formkit/js/iconos.js?v=1.9.8" defer></script>
+<script src="formkit/js/formkit.core.js?v=1.9.8" defer></script>
+<script src="formkit/modulos/identificadores/identificadores.js?v=1.9.8" defer></script>
+<!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
+<script src="app/archivos-prueba.js?v=0.173" defer></script>
+<script src="app/casos-prueba.js?v=0.173" defer></script>
+<script src="app/pruebas.js?v=0.173" defer></script>
+<script src="app/recorrido.js?v=0.173" defer></script>
+<script src="app/menu-de-pruebas.js?v=0.173" defer></script>
+<script src="app/pruebas.config.js?v=0.173" defer></script>
+<script src="app/version-visible.js?v=0.173" defer></script>
+</body>
+</html>
