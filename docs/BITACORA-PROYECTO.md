@@ -4061,3 +4061,19 @@ Continúa el bloque 222. Liber lo aprobó el 27/12/2026.
 - Una cuenta se bloquea por identidad sólo al registrar en su cita que no es la persona. El estado de una cuenta y el bloqueo de su
   entrada los cambia la Dirección o la administración (`perfiles_reabren`).
 - REGLAS, al día. PROCESO-Y-REGLAS ya lo decía así en su tabla de permisos. Lineamientos, correos y pantallas, sin cambios.
+
+## 2026-12-27 · Bloque por asignar · El material de estudio, sólo con cuenta
+
+Decisión de Liber del 27/12/2026; sustituye la página pública del 18/10/2026.
+
+- `material.html` pide entrar. Sólo se abre con un trámite en espera de curso o con grupo (`APD.examenesPorPreparar`), con el
+  material de esa acreditación; quien tiene las dos en curso elige cuál. A los demás les dice cuándo se abre.
+- La regla de cuándo se ofrece en «Mis trámites» no cambia; ahora la página usa la misma (`APD.CON_MATERIAL`).
+- Si se sale en otra pestaña, el material abierto se cierra.
+- En la pantalla del personal se quitan los enlaces a la página pública; cada archivo se abre desde su renglón.
+- Contrato de la API: las dos llamadas pasan de «Sin cuenta» a «Trámite de la persona» (`/material` y su archivo). La vista de la
+  base `material_publico` se llama ahora `material_publicado`.
+- Límite de la versión de prueba: los PDF son archivos del sitio y del repositorio, públicos; quien tenga su dirección los abre. En
+  el SIA los entrega la API con la sesión.
+- La portada (tarjeta y enlace) la cambia el rediseño de la portada. PROCESO-Y-REGLAS (R70), REGLAS y el catálogo de correos (G1), al
+  día. La lista de correos y los lineamientos no cambian.

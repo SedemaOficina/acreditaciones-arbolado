@@ -61,7 +61,7 @@
   "correccion.renglon": {"tabla": "correccion", "campos": ["id", "solicitante_id", "solicitud_id", "dato", "valor_anterior", "valor_nuevo", "motivo", "pedida_en", "corregida_por", "perfil", "corregida_en"]},
   "dato.corregible": {"tabla": "dato_corregible", "campos": ["clave", "nombre", "entidad", "hasta", "evidencia", "activo"]},
   "material.personal": {"tabla": "material_estudio", "campos": ["id", "clave", "titulo", "descripcion", "edicion", "tipo_acreditacion", "temas", "orden", "publicado", "nombre_archivo", "tamano_bytes", "paginas", "vigente", "cargado_en"]},
-  "material.publico": {"tabla": "material_publico", "campos": ["id", "clave", "titulo", "descripcion", "edicion", "tipo_acreditacion", "temas", "orden", "nombre_archivo", "tamano_bytes", "paginas", "cargado_en"]},
+  "material.publicado": {"tabla": "material_publicado", "campos": ["id", "clave", "titulo", "descripcion", "edicion", "tipo_acreditacion", "temas", "orden", "nombre_archivo", "tamano_bytes", "paginas", "cargado_en"]},
   "verificacion": {"tabla": "verificacion_publica", "campos": ["numero", "nombre", "tipo", "emitida_en", "vigente_desde", "vence_en", "situacion", "cancelada_el"]}
  },
  "derivados": {
@@ -93,17 +93,6 @@
       "lee": ["verificacion"],
       "nota": "El número que no existe responde 404 con el mismo texto que uno mal escrito.",
       "bloque": 2
-    },
-    { "id": "pub-material", "metodo": "GET", "ruta": "/publico/material", "que": "Lista del material de estudio publicado", "quien": ["publico"],
-      "pantallas": ["material"],
-      "lee": ["material.publico"],
-      "bloque": 2
-    },
-    { "id": "pub-material-archivo", "metodo": "GET", "ruta": "/publico/material/:clave/archivo", "que": "El PDF de un material publicado", "quien": ["publico"],
-      "pantallas": ["material"],
-      "lee": ["material.publico"],
-      "responde": "El archivo, con su nombre y su tipo",
-      "bloque": 5
     },
     { "id": "estado", "metodo": "GET", "ruta": "/estado", "que": "Que el módulo y su base responden, con la versión instalada", "quien": ["publico"],
       "responde": "`{ version, base: \"bien\" }`, sin más detalle",
@@ -256,6 +245,19 @@
       "escribe": {"solicitud": {"cambio": ["estado", "motivo_cierre"]}},
       "vio": "solicitud: `estado` y `estado_desde`",
       "bloque": 4
+    },
+    { "id": "per-material", "metodo": "GET", "ruta": "/material", "que": "El material de estudio de su examen", "quien": ["persona"],
+      "pantallas": ["material"],
+      "lee": ["material.publicado", "persona.propia", "solicitud.minima"],
+      "nota": "Solo con un trámite en `lista_para_curso` o `inscrita`, y solo el de la acreditación de ese trámite (el de dictaminador incluye el de poda). Sin ese trámite, la lista va vacía.",
+      "bloque": 4
+    },
+    { "id": "per-material-archivo", "metodo": "GET", "ruta": "/material/:clave/archivo", "que": "El PDF de un material publicado", "quien": ["persona"],
+      "pantallas": ["material"],
+      "lee": ["material.publicado"],
+      "responde": "El archivo, con su nombre y su tipo",
+      "nota": "Vuelve a comprobar la sesión y el trámite; si no le toca, responde 404. El archivo no tiene una dirección pública ni se guarda en una caché compartida.",
+      "bloque": 5
     },
     { "id": "per-reposicion-ver", "metodo": "GET", "ruta": "/acreditaciones/:numero/reposicion", "que": "Lo que necesita para pedir la reposición de su credencial", "quien": ["persona"],
       "pantallas": ["reposicion"],

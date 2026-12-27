@@ -1028,9 +1028,17 @@
     c.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  /* Material de estudio (decisión 2026-10-18): lo publicado y vigente, en su orden (como la vista apd.material_publico);
+  /* Quién abre el material de estudio (decisión de Liber del 27/12/2026: ya no es público): la persona con un trámite en
+     espera de curso o con grupo, es decir, con el cotejo documental terminado y el examen por presentar. Devuelve las
+     acreditaciones de esos trámites. */
+  const CON_MATERIAL = ['lista_para_curso', 'inscrita'];
+  function examenesPorPreparar(datos, persona) {
+    const en = solicitudesDe(datos, persona).filter((s) => CON_MATERIAL.includes(s.estado)).map((s) => s.tipo_acreditacion);
+    return ['poda', 'dictaminador'].filter((t) => en.includes(t));
+  }
+  /* Material de estudio (decisión 2026-10-18): lo publicado y vigente, en su orden (como la vista apd.material_publicado);
      y el tamaño de un archivo como lo lee una persona («12.3 MB», «376 KB»). */
-  function materialPublico(datos) {
+  function materialPublicado(datos) {
     return (datos.material_estudio || []).filter((m) => m.vigente && m.publicado)
       .sort((a, b) => (a.orden - b.orden) || String(a.titulo).localeCompare(String(b.titulo), 'es'));
   }
@@ -1332,7 +1340,7 @@
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
-    perfilAcademico, SUPERIORES, correoEnUso, correoEnUsoTexto, avisa, materialPublico, tamano,
+    perfilAcademico, SUPERIORES, correoEnUso, correoEnUsoTexto, avisa, materialPublicado, examenesPorPreparar, CON_MATERIAL, tamano,
     telefonoTexto, reglaFactura, reglaFacturaReposicion, esGobierno
   };
 }(window));

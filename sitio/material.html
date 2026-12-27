@@ -30,34 +30,43 @@
 </header>
 
 <main class="pagina" id="contenido">
-  <p><a class="btn-atras" href="index.html" data-atras><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg><span data-atras-texto>Inicio</span></a></p>
+  <div class="sesion" data-sesion></div>
+  <p><a class="btn-atras" href="tramites.html"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Mis trámites</a></p>
 
   <section class="tarjeta" aria-labelledby="t-material">
     <h2 class="titulo-paso" id="t-material">Material de estudio</h2>
-    <p class="bajada">Para preparar el examen. No necesitas cuenta.</p>
+    <p class="bajada" data-cargando>Cargando el material…</p>
 
-    <div class="aviso aviso-advertencia">
-      <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
-      <div class="aviso-texto">
-        <strong class="aviso-titulo">El examen es a libro cerrado</strong> Estudia antes de presentarlo.
-      </div>
+    <!-- Sin un trámite en espera de curso o con grupo no hay examen por preparar (Liber, 27/12/2026: el material no es público) -->
+    <div data-sin-material hidden>
+      <p><strong>No tienes un examen por preparar.</strong> El material se abre cuando termina tu cotejo documental.</p>
+      <div class="acciones"><a class="btn btn-secundario" href="tramites.html">Ir a «Mis trámites»</a></div>
     </div>
 
-    <!-- Filtro, no formulario: cambia qué apartados se ven. Un dictaminador estudia todo lo de poda y derribo y además
-         los formatos de dictamen. -->
-    <fieldset class="grupo material-curso">
-      <legend class="etiqueta">¿Qué acreditación preparas?</legend>
-      <!-- autocomplete off: es un filtro de la página, no un dato de quien la consulta. -->
-      <div class="opciones-lista opciones-en-linea">
-        <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="curso" value="poda" autocomplete="off" checked><span><span class="opcion-nombre">Poda y derribo</span></span></label>
-        <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="curso" value="dictaminador" autocomplete="off"><span><span class="opcion-nombre">Dictaminador técnico</span></span></label>
+    <div data-con-material hidden>
+      <div class="aviso aviso-advertencia">
+        <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
+        <div class="aviso-texto">
+          <strong class="aviso-titulo">El examen es a libro cerrado</strong> Estudia antes de presentarlo.
+        </div>
       </div>
-    </fieldset>
-    <p class="resumen-filtro" role="status" data-resumen></p>
 
-    <div class="material-lista" data-material></div>
-    <p class="pendiente">Pendiente (P136): el temario del examen por tema. Los apartados de cada documento son una propuesta tomada de su índice.</p>
-    <p class="ayuda" data-material-vacio hidden>Todavía no hay material publicado. Vuelve a consultar más adelante.</p>
+      <!-- Sólo si la persona tiene en curso las dos acreditaciones. Filtro, no formulario: cambia qué apartados se ven. Un dictaminador estudia todo lo de poda y derribo y además
+           los formatos de dictamen. -->
+      <fieldset class="grupo material-curso" hidden>
+        <legend class="etiqueta">¿Qué acreditación preparas?</legend>
+        <!-- autocomplete off: es un filtro de la página, no un dato de quien la consulta. -->
+        <div class="opciones-lista opciones-en-linea">
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="curso" value="poda" autocomplete="off" checked><span><span class="opcion-nombre">Poda y derribo</span></span></label>
+          <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="curso" value="dictaminador" autocomplete="off"><span><span class="opcion-nombre">Dictaminador técnico</span></span></label>
+        </div>
+      </fieldset>
+      <p class="resumen-filtro" role="status" data-resumen></p>
+
+      <div class="material-lista" data-material></div>
+      <p class="pendiente">Pendiente (P136): el temario del examen por tema. Los apartados de cada documento son una propuesta tomada de su índice.</p>
+      <p class="ayuda" data-material-vacio hidden>Todavía no hay material publicado. Vuelve a consultar más adelante.</p>
+    </div>
   </section>
 </main>
 

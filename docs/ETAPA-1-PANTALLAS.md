@@ -10,7 +10,7 @@ etapa 3: lo que se hace en la prueba se guarda solo en ese navegador (sección 5
 
 | Página | Qué hace | Módulos del estándar |
 |---|---|---|
-| `index.html` | Entrar con CURP y contraseña, «¿Es tu primera vez?» con «Crear cuenta», verificar una acreditación, material de estudio, ayuda, cómo es el trámite, cuándo renovar y requisitos | identificadores |
+| `index.html` | Entrar con CURP y contraseña, «¿Es tu primera vez?» con «Crear cuenta», verificar una acreditación, ayuda, cómo es el trámite, cuándo renovar y requisitos | identificadores |
 | `entrar.html` | El mismo acceso en su página, para quien llega desde un enlace o necesita volver a otra pantalla (`?volver=`). El error nunca dice cuál de los dos datos falló | identificadores |
 | `cuenta.html` | «Crea tu cuenta», en cinco pantallas cortas (sección 2) | acuse, archivos, fecha, identificadores, modal, pasos |
 | `solicitud.html` | La solicitud, en cuatro pasos (sección 2). Con `?folio=`, «Corregir y reenviar» | acuse, archivos, combo, copiar, estado, modal, otro, pasos, revision |
@@ -20,7 +20,7 @@ etapa 3: lo que se hace en la prueba se guarda solo en ese navegador (sección 5
 | `reposicion.html` | Pedir la reposición de la credencial por pérdida o robo, con el acta, o por deterioro, sin acta. Con observaciones, cargar el acta corregida | archivos, resultado |
 | `datos.html` | «Mi perfil»: identidad de solo lectura, con la explicación de qué hacer si un dato está mal; fotografía, que se puede cambiar mientras no esté confirmada y al renovar; y contacto. Una parte a la vez | archivos, estado |
 | `verificar.html` | Verificación pública por número de acreditación: nombre, tipo, fechas y si está vigente. Sin cuenta | identificadores |
-| `material.html` | Material de estudio por acreditación, con lo que hay que estudiar de cada documento. Sin cuenta | — |
+| `material.html` | Material de estudio por acreditación, con lo que hay que estudiar de cada documento. Con cuenta y un trámite en espera de curso o con grupo | — |
 | `examen.html` | El examen en línea, en el salón de cómputo, con un código y sin cuenta. Sus reglas están en `docs/ETAPA-2-PANTALLAS.md`, sección 2b | estado, modal |
 
 El letrero de ayuda (lugar, dirección y horario) sale de un solo fragmento, `herramientas/plantillas/ayuda.html`, con los

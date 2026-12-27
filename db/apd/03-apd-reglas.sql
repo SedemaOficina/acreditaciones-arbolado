@@ -3783,13 +3783,14 @@ END $$;
 CREATE TRIGGER material_cambio BEFORE UPDATE ON apd.material_estudio
   FOR EACH ROW EXECUTE FUNCTION apd.material_cambio();
 
--- Lo que ve cualquiera en «Material de estudio»: sólo lo publicado y vigente
-CREATE VIEW apd.material_publico AS
+-- Lo que se ofrece en «Material de estudio»: sólo lo publicado y vigente. No es público (decisión de Liber del 27/12/2026):
+-- la API lo entrega a la persona en sesión con un trámite en espera de curso o con grupo
+CREATE VIEW apd.material_publicado AS
   SELECT m.id, m.clave, m.titulo, m.descripcion, m.edicion, m.tipo_acreditacion, m.temas, m.orden,
          m.nombre_archivo, m.archivo_clave, m.tamano_bytes, m.paginas, m.cargado_en
     FROM apd.material_estudio m
    WHERE m.vigente AND m.publicado;
-COMMENT ON VIEW apd.material_publico IS 'Material de estudio publicado y vigente, para la página pública (sin cuenta).';
+COMMENT ON VIEW apd.material_publicado IS 'Material de estudio publicado y vigente. Lo ve en su cuenta la persona con un trámite en espera de curso o con grupo; nunca sin sesión.';
 
 -- ¿Es una institución de gobierno local (dependencias de la Ciudad de México y alcaldías) o federal? Sale del tipo de la
 -- organización en el catálogo (apd.organizacion.tipo): no hace falta otro dato (sesión de trabajo del 23/10/2026).

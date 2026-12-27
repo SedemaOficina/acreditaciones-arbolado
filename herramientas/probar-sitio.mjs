@@ -2183,17 +2183,19 @@ async function coherenciaContexto(navegador, ancho, alto) {
         comprueba(await visible(base.pg, etiqueta), t(`${x.folio}: la revisión documental nombra «${etiqueta}»`));
       }
     }
-    // Material desde «Mis trámites»: sólo el de la acreditación del trámite
+    // Material de estudio: sólo el de la acreditación del trámite, aunque la dirección pida el otro
     for (const [tipo, otro] of [['poda', 'dictaminador'], ['dictaminador', 'poda']]) {
-      await base.pg.goto(BASE + `material.html?curso=${tipo}&desde=tramites`);
-      await base.pg.waitForSelector('.material-de-tramite');
-      const m = await base.pg.evaluate(() => ({ filtro: document.querySelector('.material-curso').hidden, texto: document.querySelector('.material-de-tramite').textContent, otro: document.querySelector('.material-de-tramite a').getAttribute('href'), resumen: document.querySelector('[data-resumen]').textContent }));
-      comprueba(m.filtro && new RegExp(tipo === 'poda' ? 'poda y derribo, la de tu trámite' : 'dictaminador técnico, la de tu trámite').test(m.texto) && m.otro === `material.html?curso=${otro}` && new RegExp(tipo === 'poda' ? '^Poda y derribo' : '^Dictaminador técnico').test(m.resumen),
-        t(`material desde «Mis trámites» (${tipo}): sin «¿Qué acreditación preparas?», dice cuál es y enlaza a la otra («${m.texto.trim()}»; ${m.resumen})`));
+      const de = datos.solicitud.find((s) => CON_MATERIAL.includes(s.estado) && s.tipo_acreditacion === tipo
+        && !datos.solicitud.some((o) => o.solicitante_id === s.solicitante_id && o.id !== s.id && CON_MATERIAL.includes(o.estado)));
+      const p = await nuevo(de.solicitante_id);
+      await p.pg.goto(BASE + `material.html?curso=${otro}`);
+      await p.pg.waitForSelector('.material-de-tramite');
+      const m = await p.pg.evaluate(() => ({ filtro: document.querySelector('.material-curso').hidden, texto: document.querySelector('.material-de-tramite').textContent, enlaces: document.querySelectorAll('.material-de-tramite a').length, resumen: document.querySelector('[data-resumen]').textContent }));
+      comprueba(m.filtro && m.enlaces === 0 && new RegExp(tipo === 'poda' ? 'poda y derribo, la de tu trámite' : 'dictaminador técnico, la de tu trámite').test(m.texto) && new RegExp(tipo === 'poda' ? '^Poda y derribo' : '^Dictaminador técnico').test(m.resumen),
+        t(`material de quien tramita ${tipo}: sin «¿Qué acreditación preparas?», dice cuál es y no abre el de la otra («${m.texto.trim()}»; ${m.resumen})`));
+      errores.push(...p.errores);
+      await p.c.close();
     }
-    await base.pg.goto(BASE + 'material.html');
-    await base.pg.waitForSelector('[data-resumen]:not(:empty)');
-    comprueba(!(await base.pg.evaluate(() => document.querySelector('.material-curso').hidden)) && await base.pg.locator('.material-de-tramite').count() === 0, t('el material sin trámite sigue preguntando qué acreditación se prepara'));
     // «Grupos» con un curso o un grupo en la dirección: sólo lo de ese curso o ese grupo, sin ofrecer otro (22/12/2026)
     await base.pg.goto(BASE + 'grupos.html?grupo=APD-G-2026-004&paso=2');
     await listoGrupos(base.pg);
@@ -2510,7 +2512,9 @@ async function caminosProgramar(navegador, ancho, alto, sufijo) {
   await c.close();
 }
 
-// Material de estudio (decisión 2026-10-18): la página pública sin cuenta y la del personal (agregar, ocultar)
+/* Material de estudio: con cuenta y sólo con un trámite en espera de curso o con grupo (decisión de Liber del 27/12/2026,
+   sustituye la página pública del 18/10/2026); y la pantalla del personal (agregar, ocultar) */
+const CON_MATERIAL = ['lista_para_curso', 'inscrita'];
 async function materialEstudio(navegador, ancho, alto, sufijo) {
   const t = (m) => `[material ${sufijo}] ${m}`;
   // F3-01 (auditoría 2026-10-19): cada PDF que el proyecto abre con pdf.js por su cuenta lleva isEvalSupported: false,
@@ -2524,10 +2528,44 @@ async function materialEstudio(navegador, ancho, alto, sufijo) {
   pg.on('pageerror', (e) => errores.push(e.message));
   pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
   const publicos = datos.material_estudio.filter((m) => m.vigente && m.publicado);
-  await pg.goto(BASE + 'material.html');
+  const entra = (id) => pg.evaluate((x) => localStorage.setItem('apd.sesion', JSON.stringify({ id: x })), id);
+  // Sin sesión no se abre: pide entrar y, al entrar, regresa a donde iba
+  await pg.goto(BASE + 'material.html?curso=poda');
+  await pg.waitForURL(/entrar\.html\?volver=/, { timeout: 15000 });
+  comprueba(decodeURIComponent(pg.url()).endsWith('volver=material.html?curso=poda'), t('sin sesión, el material no se abre: lleva a «Entrar» y recuerda a dónde iba'));
+  // Las demás pantallas sin cuenta no lo ofrecen (la portada la revisa su propio cambio)
+  for (const pagina of ['entrar.html', 'cuenta.html', 'verificar.html', 'examen.html']) {
+    await pg.goto(BASE + pagina, { waitUntil: 'load' });
+    comprueba(await pg.locator('main a[href*="material"]').count() === 0, t(`${pagina}: sin enlace al material`));
+  }
+  // En cada estado del trámite: sólo se abre en espera de curso o con grupo
+  for (const e of new Set(datos.solicitud.map((x) => x.estado))) {
+    const toca = CON_MATERIAL.includes(e);
+    const s = datos.solicitud.find((x) => x.estado === e && datos.solicitante.some((p) => p.id === x.solicitante_id && p.estado === 'activa')
+      && (toca || !datos.solicitud.some((o) => o.solicitante_id === x.solicitante_id && CON_MATERIAL.includes(o.estado))));
+    if (!s) continue;
+    await entra(s.solicitante_id);
+    await pg.goto(BASE + 'material.html');
+    await pg.waitForSelector('[data-cargando]', { state: 'hidden' });
+    const abre = await pg.locator('.material-doc').count() > 0;
+    const enlaces = await pg.locator('main a[href*=".pdf"]').count();
+    comprueba(toca ? abre : !abre && enlaces === 0 && await pg.isVisible('[data-sin-material]'), t(`trámite «${e}»: ${toca ? 'abre el material' : 'no lo abre y dice cuándo se abre'}`));
+    if (e === 'validada_en_linea') await captura(pg, `material-sin-examen-${sufijo}`);
+    await pg.goto(BASE + 'tramites.html');
+    await pg.waitForSelector('[data-cargando]', { state: 'hidden' });
+    comprueba((await pg.locator('.ficha-material a').count() > 0) === toca, t(`trámite «${e}»: «Mis trámites» ${toca ? '' : 'no '}enlaza al material`));
+  }
+  // Con las dos acreditaciones en curso (la segunda se agrega a los datos de esta corrida), la persona elige cuál prepara
+  const deEspera = datos.solicitud.find((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda');
+  const dos = JSON.parse(JSON.stringify(datos));
+  dos.solicitud.push({ ...deEspera, id: 'prueba-dos-tramites', folio: 'APD-2026-99999', tipo_acreditacion: 'dictaminador' });
+  await pg.route('**/datos/ficticios.json*', (ruta) => ruta.fulfill({ json: dos }));
+  await entra(deEspera.solicitante_id);
+  await pg.goto(BASE + 'material.html?curso=poda');
   await pg.waitForSelector('.material-doc');
+  comprueba(await pg.isVisible('.material-curso') && await pg.isChecked('input[name="curso"][value="poda"]'), t('con las dos acreditaciones en curso, se elige cuál se prepara'));
   comprueba((await pg.$$('.material-doc')).length === publicos.length && /libro cerrado/.test(await pg.textContent('main')),
-    t(`la página pública muestra los ${publicos.length} documentos publicados y avisa que el examen es a libro cerrado`));
+    t(`el material muestra los ${publicos.length} documentos publicados y avisa que el examen es a libro cerrado`));
   const enlaces = await pg.$$eval('.material-archivo a[download]', (as) => as.map((a) => a.getAttribute('href')));
   let descargan = 0;
   for (const h of enlaces) if ((await pg.request.get(BASE + h)).status() === 200) descargan += 1;
@@ -2538,8 +2576,20 @@ async function materialEstudio(navegador, ancho, alto, sufijo) {
   comprueba(await resumen() > poda, t('quien prepara dictaminador ve además los apartados de dictaminación'));
   await pg.click('.material-temas summary');
   comprueba(/#page=\d+$/.test(await pg.getAttribute('.material-temas-lista a', 'href')), t('cada apartado abre el PDF en su página'));
-  await sinDesborde(pg, t('página pública'));
+  await sinDesborde(pg, t('material de la persona'));
+  await captura(pg, `material-dos-${sufijo}`);
+  await pg.unroute('**/datos/ficticios.json*');
+  await pg.goto(BASE + 'material.html');
+  await pg.waitForSelector('.material-de-tramite');
   await captura(pg, `material-${sufijo}`);
+  // Al salir en otra pestaña, el material abierto se cierra y pide entrar
+  const otra = await c.newPage();
+  await otra.goto(BASE + 'verificar.html');
+  await otra.evaluate(() => localStorage.removeItem('apd.sesion'));
+  await pg.waitForURL(/entrar\.html/, { timeout: 15000 }).catch(() => {});
+  comprueba(/entrar\.html/.test(pg.url()), t('al salir en otra pestaña, el material deja de verse'));
+  await otra.close();
+  await entra(deEspera.solicitante_id);
 
   await pg.goto(BASE + 'material-personal.html');
   await pg.waitForSelector('[data-filas] tr');
@@ -2563,7 +2613,7 @@ async function materialEstudio(navegador, ancho, alto, sufijo) {
   await captura(pg, `material-personal-${sufijo}`);
   await pg.goto(BASE + 'material.html');
   await pg.waitForSelector('.material-doc');
-  comprueba((await pg.$$('.material-doc')).length === publicos.length + 1, t('el documento agregado y publicado aparece en la página pública'));
+  comprueba((await pg.$$('.material-doc')).length === publicos.length + 1, t('el documento agregado y publicado le aparece a la persona'));
   await pg.goto(BASE + 'material-personal.html');
   await pg.waitForSelector('[data-filas] tr');
   // C4 (auditoría 2026-10-18): editar, ocultar y publicar el documento agregado combinan con lo guardado, no lo borran
@@ -2604,7 +2654,7 @@ async function materialEstudio(navegador, ancho, alto, sufijo) {
   await pg.goto(BASE + 'material.html');
   await pg.waitForSelector('.material-doc');
   comprueba((await pg.$$('.material-doc')).length === publicos.length && !/Ley Ambiental/.test(await pg.textContent('[data-material]')),
-    t('un documento oculto deja de verse en la página pública'));
+    t('la persona deja de ver un documento oculto'));
   comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
   await c.close();
 }

@@ -411,7 +411,7 @@
       "bloquea": "no",
       "desde": "2026-10-18",
       "titulo": "Material de estudio: temario del examen por tema y quién mantiene el material",
-      "recomendacion": "Decidido en la versión 0.49 (18/10/2026): Liber decidió el material (Norma Ambiental NADF-001-RNAT-2015, Manual técnico de poda 2023 y Ley Ambiental de la Ciudad de México, texto vigente al 23/07/2026), que se sube al sistema y no se enlaza; el examen es a libro cerrado. Ya existen la página pública «Material de estudio» y la pantalla del personal para subir, reemplazar, publicar u ocultar documentos y capturar sus apartados con página. Queda abierto: (1) que la Secretaría confirme el temario del examen por tema y, con él, los apartados de cada documento (hoy son una propuesta tomada de sus índices) y que ninguna pregunta del banco quede fuera; (2) quién mantiene el banco de práctica (el material lo suben y publican Capacitación y administración: decisión de Liber del 14/12/2026, parámetro perfiles_material); (3) si se publica el manual en su versión original de 18 MB o en la copia optimizada de 12 MB que usa la prueba.",
+      "recomendacion": "Decidido en la versión 0.49 (18/10/2026): Liber decidió el material (Norma Ambiental NADF-001-RNAT-2015, Manual técnico de poda 2023 y Ley Ambiental de la Ciudad de México, texto vigente al 23/07/2026), que se sube al sistema y no se enlaza; el examen es a libro cerrado. Ya existen la página «Material de estudio», que desde el 27/12/2026 se ve sólo con cuenta y un examen por presentar, y la pantalla del personal para subir, reemplazar, publicar u ocultar documentos y capturar sus apartados con página. Queda abierto: (1) que la Secretaría confirme el temario del examen por tema y, con él, los apartados de cada documento (hoy son una propuesta tomada de sus índices) y que ninguna pregunta del banco quede fuera; (2) quién mantiene el banco de práctica (el material lo suben y publican Capacitación y administración: decisión de Liber del 14/12/2026, parámetro perfiles_material); (3) si se publica el manual en su versión original de 18 MB o en la copia optimizada de 12 MB que usa la prueba.",
       "lineamientos": "Anteproyecto 0.5: Anexo 4. Propuesta."
     },
     {
@@ -521,7 +521,7 @@
       "bloquea": "no",
       "desde": "2026-10-19",
       "titulo": "Manual técnico de poda: tiene cuota de $299 por ejemplar y el sistema lo publica gratis",
-      "recomendacion": "Decisión de Liber (19/10/2026): confirmar con el área que puede publicarse gratis como material de estudio; mientras, se queda (auditoría 19/10, G1-05)."
+      "recomendacion": "Decisión de Liber (19/10/2026): confirmar con el área que puede darse gratis como material de estudio; mientras, se queda (auditoría 19/10, G1-05). Desde el 27/12/2026 ya no es público: lo ve sólo quien tiene un examen por presentar."
     },
     {
       "id": "P169",
