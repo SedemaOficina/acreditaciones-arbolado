@@ -9959,7 +9959,7 @@ async function paginaAyuda(navegador) {
       b = await porBuscar(page, 'cita');
       comprueba(b.visibles.length > 0 && b.visibles.every((x) => /(^|[^a-záéíóúñ])cita/i.test(x)), t(`buscar «cita» no trae «capacitación» (${b.cuenta})`));
       // Lo que la gente escribe, en plural o con otra palabra, llega a su respuesta (revisión independiente del 27/12/2026)
-      for (const [palabra, titulo] of [['facturas', '¿Puedo pedir factura a mi nombre?'], ['cancelar mi solicitud', 'Quiero cancelar mi solicitud'], ['rechazada', 'Rechazada'], ['cuánto cuesta', '¿Cuánto cuesta y dónde pago?'],
+      for (const [palabra, titulo] of [['facturas', '¿Puedo pedir factura a mi nombre?'], ['cancelar mi solicitud', 'Quiero cancelar mi solicitud'], ['rechazada', 'Rechazada'], ['olvidé mi clave', 'Olvidé mi contraseña'], ['cuánto cuesta', '¿Cuánto cuesta y dónde pago?'],
         ['costo', '¿Cuánto cuesta y dónde pago?'], ['banco', '¿Cuánto cuesta y dónde pago?'], ['subir documentos', 'No puedo cargar un documento'], ['extravié mi credencial', 'Perdí mi credencial, me la robaron o se dañó']]) {
         b = await porBuscar(page, palabra);
         comprueba(b.visibles.some((v) => v.startsWith(titulo)), t(`buscar «${palabra}» encuentra «${titulo}» (${b.cuenta})`));

@@ -29,7 +29,7 @@
 
   /* Lo que la gente escribe y lo que dice la ayuda (revisión del 27/12/2026): palabras afines, por su inicio y sin acentos;
      buscar una encuentra las demás */
-  const AFINES = ['cuesta costo precio cuota monto banco deposit transferencia pago paga', 'cancel anular', 'bloque desbloque', 'rechaz', 'contrasena password', 'fotografia foto',
+  const AFINES = ['cuesta costo precio cuota monto banco deposit transferencia pago paga', 'cancel anular', 'bloque desbloque', 'rechaz', 'contrasena clave password', 'fotografia foto',
     'robo robada robaron', 'perdi perdida extravi', 'danada dano deterior', 'correo mail email', 'telefono celular', 'cargar subir adjuntar', 'factura cfdi',
     'direccion ubicacion domicilio', 'renovar renovacion vencida vencio venza', 'instructor maestro profesor', 'falta asistencia inasistencia'].map((g) => g.split(' '));
   // No distinguen una respuesta de otra

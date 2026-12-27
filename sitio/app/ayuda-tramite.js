@@ -24,7 +24,7 @@
       [E.aprobada, [`Recoge tu credencial ese mismo día, en la oficina del ${sede.nombre}.`]],
       [E.acreditada, [`La Secretaría ya emitió tu acreditación. Si no has recogido tu credencial, ve a la oficina del ${sede.nombre}.`]],
       [`${E.no_acreditada} o ${E.sin_derecho_examen}`, ['No alcanzaste la calificación o la asistencia mínima. Puedes iniciar una solicitud nueva, con su pago.']],
-      [E.rechazada, ['Tus estudios y experiencia no cumplen lo que se pide para dictaminador técnico. El motivo está en «Mis trámites».']],
+      [E.rechazada, ['Tus estudios no cumplen lo que se pide para dictaminador técnico. El motivo está en «Mis trámites».', 'Si cuentas con otro grado de estudios, puedes iniciar una solicitud nueva.']],
       ['Cancelada o Cerrada', ['Esa solicitud ya no sigue. El motivo está en «Mis trámites».', 'Puedes iniciar una solicitud nueva.']]
     ];
     const preguntas = [
