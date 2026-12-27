@@ -165,7 +165,7 @@
       "bloquea": "etapa 2",
       "desde": "2026-10-14",
       "titulo": "Cuentas del personal en acceso, recurso apd, con seis perfiles",
-      "recomendacion": "Misma reunión con el SIA. Los seis perfiles que ya usan las pantallas: atención de trámites (revisión y cotejo documental, y arma los grupos), facturación, capacitación (asigna a la persona instructora y confirma cada grupo), persona instructora, directivo (consulta, y cancela acreditaciones) y administración. Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en sus reglas."
+      "recomendacion": "Misma reunión con el SIA. Los seis perfiles que ya usan las pantallas: atención de trámites (revisión y cotejo documental, y arma los grupos), facturación, capacitación (asigna a la persona instructora y confirma cada grupo), persona instructora, directivo (consulta, y cancela acreditaciones) y administración. Preguntar también si el SIA ya tiene su pantalla de entrada (la portada enlazaría a ella en lugar de «Acceso para personal»), si el usuario es el correo o un nombre, y cómo recupera el personal su contraseña. Mientras, las pantallas del personal entran con un perfil ficticio. La base ya recibe el perfil en apd.perfil y lo usa en sus reglas."
     },
     {
       "id": "P28",
@@ -257,7 +257,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-10-15",
       "titulo": "Cambio de correo en «Mi perfil» sin comprobar que el correo nuevo es de la persona",
-      "recomendacion": "Sin decidir: Liber lo dejó para después (24/12/2026). El SIA no tiene cambio de correo (en Plantaciones el correo de una cuenta no cambia). Dos caminos: (1) recomendado, que lo cambie el personal como dato corregido, con la persona presente y su identificación oficial, y ya no la persona en «Mi perfil»; resuelve también P242 y no pide nada nuevo al SIA; (2) que lo cambie la persona con un código al correo nuevo, para lo que el SIA tendría que agregar un tipo de código que no sirva para poner contraseña. En los dos casos sale un aviso al correo anterior (C3). Ya construido: el correo nuevo no puede ser el de otra cuenta activa. El 21/12/2026 Liber había aceptado confirmarlo desde el correo nuevo.",
+      "recomendacion": "Sin decidir: Liber lo dejó para después (24/12/2026). El SIA no tiene cambio de correo (en Plantaciones el correo de una cuenta no cambia). Dos caminos: (1) recomendado, que lo cambie el personal como dato corregido, con la persona presente y su identificación oficial, y ya no la persona en «Mi perfil»; resuelve también P242 y no pide nada nuevo al SIA; (2) que lo cambie la persona con un código al correo nuevo, para lo que el SIA tendría que agregar un tipo de código que no sirva para poner contraseña. En los dos casos sale un aviso al correo anterior (C3). Ya construido: el correo nuevo no puede ser el de otra cuenta activa. Desde el 27/12/2026 también lo necesita quien olvidó su contraseña y perdió su correo: «Recupera tu contraseña» le dice que pida ayuda en el Vivero y hoy el personal no tiene cómo cambiarlo. El 21/12/2026 Liber había aceptado confirmarlo desde el correo nuevo.",
       "lineamientos": "Anteproyecto 0.5: Cap. XI. Incorporado."
     },
     {
@@ -403,7 +403,7 @@
       "bloquea": "no",
       "desde": "2026-10-18",
       "titulo": "Material de estudio: temario del examen por tema y quién mantiene el material",
-      "recomendacion": "Decidido en la versión 0.49 (18/10/2026): Liber decidió el material (Norma Ambiental NADF-001-RNAT-2015, Manual técnico de poda 2023 y Ley Ambiental de la Ciudad de México, texto vigente al 23/07/2026), que se sube al sistema y no se enlaza; el examen es a libro cerrado. Ya existen la página pública «Material de estudio» y la pantalla del personal para subir, reemplazar, publicar u ocultar documentos y capturar sus apartados con página. Queda abierto: (1) que la Secretaría confirme el temario del examen por tema y, con él, los apartados de cada documento (hoy son una propuesta tomada de sus índices) y que ninguna pregunta del banco quede fuera; (2) quién mantiene el banco de práctica (el material lo suben y publican Capacitación y administración: decisión de Liber del 14/12/2026, parámetro perfiles_material); (3) si se publica el manual en su versión original de 18 MB o en la copia optimizada de 12 MB que usa la prueba.",
+      "recomendacion": "Decidido en la versión 0.49 (18/10/2026): Liber decidió el material (Norma Ambiental NADF-001-RNAT-2015, Manual técnico de poda 2023 y Ley Ambiental de la Ciudad de México, texto vigente al 23/07/2026), que se sube al sistema y no se enlaza; el examen es a libro cerrado. Ya existen la página «Material de estudio», que desde el 27/12/2026 se ve sólo con cuenta y un examen por presentar, y la pantalla del personal para subir, reemplazar, publicar u ocultar documentos y capturar sus apartados con página. Queda abierto: (1) que la Secretaría confirme el temario del examen por tema y, con él, los apartados de cada documento (hoy son una propuesta tomada de sus índices) y que ninguna pregunta del banco quede fuera; (2) quién mantiene el banco de práctica (el material lo suben y publican Capacitación y administración: decisión de Liber del 14/12/2026, parámetro perfiles_material); (3) si se publica el manual en su versión original de 18 MB o en la copia optimizada de 12 MB que usa la prueba.",
       "lineamientos": "Anteproyecto 0.5: Anexo 4. Propuesta."
     },
     {
@@ -513,7 +513,7 @@
       "bloquea": "no",
       "desde": "2026-10-19",
       "titulo": "Manual técnico de poda: tiene cuota de $299 por ejemplar y el sistema lo publica gratis",
-      "recomendacion": "Decisión de Liber (19/10/2026): confirmar con el área que puede publicarse gratis como material de estudio; mientras, se queda (auditoría 19/10, G1-05)."
+      "recomendacion": "Decisión de Liber (19/10/2026): confirmar con el área que puede darse gratis como material de estudio; mientras, se queda (auditoría 19/10, G1-05). Desde el 27/12/2026 ya no es público: lo ve sólo quien tiene un examen por presentar."
     },
     {
       "id": "P169",
@@ -854,7 +854,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-12-24",
       "titulo": "Crear la cuenta confirmando el correo con un código",
-      "recomendacion": "Al terminar «Crea tu cuenta», la pantalla dice siempre lo mismo: «Te enviamos un correo para confirmar tu cuenta». Se sigue lo que el SIA ya usa (Liber, 24/12/2026): es su código de invitación, de 6 números y vigente 72 horas; la persona lo escribe y ahí crea su contraseña, así que la contraseña sale de «Crea tu cuenta» y pasa después del código. Por confirmar con el SIA: que la invitación pueda pedirla la propia persona al registrarse (en Plantaciones la manda la administración); si se puede, no hace falta un tipo de código nuevo. Si el correo ya es de otra cuenta, el aviso le llega a su dueño. Se construye al pasar al SIA. Cambia la pantalla y agrega un correo: requiere maqueta."
+      "recomendacion": "Al terminar «Crea tu cuenta», la pantalla dice siempre lo mismo: «Te enviamos un correo para confirmar tu cuenta». Se sigue lo que el SIA ya usa (Liber, 24/12/2026): es su código de invitación, de 6 números y vigente 72 horas; la persona lo escribe y ahí crea su contraseña, así que la contraseña sale de «Crea tu cuenta» y pasa después del código. Por confirmar con el SIA: que la invitación pueda pedirla la propia persona al registrarse (en Plantaciones la manda la administración); si se puede, no hace falta un tipo de código nuevo. Si el correo ya es de otra cuenta, el aviso le llega a su dueño. Confirmar también con el SIA la regla de contraseña: aquí son 12 caracteres sin más condiciones y en otros sistemas del SIA son 10 con letras y números; si el servidor pide otra cosa, las pantallas la dicen igual. Se construye al pasar al SIA. Cambia la pantalla y agrega un correo: requiere maqueta."
     },
     {
       "id": "P253",

@@ -1057,7 +1057,7 @@
       for (const c of listaCuentas) {
         if (!c.curp) continue;
         const i = d.solicitante.findIndex((x) => x.curp === c.curp);
-        if (i >= 0) d.solicitante[i] = Object.assign({}, d.solicitante[i], c.persona, { id: d.solicitante[i].id, estado: 'activa' });
+        if (i >= 0) d.solicitante[i] = Object.assign({}, d.solicitante[i], c.persona, { id: d.solicitante[i].id, estado: d.solicitante[i].estado === 'bloqueada' ? 'bloqueada' : 'activa' }); // cambiar la contraseña no desbloquea
         else d.solicitante.push(Object.assign({ numero_expediente: null }, c.persona, { id: c.id, curp: c.curp, estado: 'activa', creada_en: alCorte(c.creada_en), de_prueba: true }));
       }
       // Cambios de «Mi perfil»

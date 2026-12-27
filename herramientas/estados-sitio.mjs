@@ -34,8 +34,12 @@ const sinOportunidades = datos.solicitud.find((s) => s.estado === 'concluida_sin
 const enPaso = (e) => { const r = (datos.reposicion || []).find((x) => x.estado === e); return r ? datos.acreditacion.find((a) => a.id === r.acreditacion_id) : null; };
 export const ESTADOS = [
   ['inicio', 'index.html', null],
+  ['pasos-y-requisitos', 'pasos-y-requisitos.html', null],
+  ['acceso-personal', 'acceso-personal.html', null],
   ['crear-cuenta', 'cuenta.html', null],
   ['entrar', 'entrar.html', null],
+  ['recuperar', 'recuperar.html', null],
+  ['nueva-contrasena', 'nueva-contrasena.html', null],
   ['verificar', 'verificar.html', null],
   ['examen-entrar', 'examen.html', null],
   ['mis-grupos', 'mis-grupos.html', null],
@@ -57,8 +61,10 @@ export const ESTADOS = [
   // 360 px (B1-04: «Corregir otro día» de 40.8 px; B1-05: encimado de la fila) (auditoría 2026-10-20)
   ['grupo-cancelado', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'cancelado').folio}`, null],
   ['asistencia-grupo', `asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio <= datos.fecha_corte).folio}`, null, ['telefono360']],
-  // Material de estudio, público y del personal (auditoría 2026-10-18, A 8.4)
-  ['material', 'material.html', null],
+  // Material de estudio: el de la persona con grupo, el aviso a quien todavía no tiene examen por preparar y el del personal
+  // (auditoría 2026-10-18, A 8.4; con cuenta desde el 27/12/2026)
+  pInsc && ['material', 'material.html', pInsc],
+  pCita && ['material-sin-examen', 'material.html', pCita],
   ['material-personal', 'material-personal.html', null],
   // «Mi perfil» del personal (15/12/2026)
   ['perfil-personal', 'perfil-personal.html', null],

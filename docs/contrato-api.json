@@ -61,7 +61,7 @@
   "correccion.renglon": {"tabla": "correccion", "campos": ["id", "solicitante_id", "solicitud_id", "dato", "valor_anterior", "valor_nuevo", "motivo", "pedida_en", "corregida_por", "perfil", "corregida_en"]},
   "dato.corregible": {"tabla": "dato_corregible", "campos": ["clave", "nombre", "entidad", "hasta", "evidencia", "activo"]},
   "material.personal": {"tabla": "material_estudio", "campos": ["id", "clave", "titulo", "descripcion", "edicion", "tipo_acreditacion", "temas", "orden", "publicado", "nombre_archivo", "tamano_bytes", "paginas", "vigente", "cargado_en"]},
-  "material.publico": {"tabla": "material_publico", "campos": ["id", "clave", "titulo", "descripcion", "edicion", "tipo_acreditacion", "temas", "orden", "nombre_archivo", "tamano_bytes", "paginas", "cargado_en"]},
+  "material.publicado": {"tabla": "material_publicado", "campos": ["id", "clave", "titulo", "descripcion", "edicion", "tipo_acreditacion", "temas", "orden", "nombre_archivo", "tamano_bytes", "paginas", "cargado_en"]},
   "verificacion": {"tabla": "verificacion_publica", "campos": ["numero", "nombre", "tipo", "emitida_en", "vigente_desde", "vence_en", "situacion", "cancelada_el"]}
  },
  "derivados": {
@@ -82,7 +82,7 @@
  "grupos": [
   { "id": "publico", "nombre": "Sin cuenta", "nota": "Lo puede leer cualquiera. No lleva sesión y no devuelve datos de una persona, salvo los de la verificación pública.", "rutas": [
     { "id": "pub-tramite", "metodo": "GET", "ruta": "/publico/tramite", "que": "Requisitos, cuotas y duración de los cuatro cursos", "quien": ["publico"],
-      "pantallas": ["index", "ayuda-tramite", "ayuda"],
+      "pantallas": ["pasos-y-requisitos", "ayuda-tramite", "ayuda"],
       "lee": ["curso.reglas", "requisito.publico", "requisito.curso", "cuota.vigente", "parametro.publico"],
       "bloque": 2
     },
@@ -93,17 +93,6 @@
       "lee": ["verificacion"],
       "nota": "El número que no existe responde 404 con el mismo texto que uno mal escrito.",
       "bloque": 2
-    },
-    { "id": "pub-material", "metodo": "GET", "ruta": "/publico/material", "que": "Lista del material de estudio publicado", "quien": ["publico"],
-      "pantallas": ["material"],
-      "lee": ["material.publico"],
-      "bloque": 2
-    },
-    { "id": "pub-material-archivo", "metodo": "GET", "ruta": "/publico/material/:clave/archivo", "que": "El PDF de un material publicado", "quien": ["publico"],
-      "pantallas": ["material"],
-      "lee": ["material.publico"],
-      "responde": "El archivo, con su nombre y su tipo",
-      "bloque": 5
     },
     { "id": "estado", "metodo": "GET", "ruta": "/estado", "que": "Que el módulo y su base responden, con la versión instalada", "quien": ["publico"],
       "responde": "`{ version, base: \"bien\" }`, sin más detalle",
@@ -126,17 +115,19 @@
     },
     { "id": "cta-codigo", "metodo": "POST", "ruta": "/cuenta/codigo", "que": "Escribir el código y crear la contraseña", "quien": ["publico"],
       "limite": "por conexión y por cuenta",
-      "pantallas": ["cuenta", "entrar"],
+      "pantallas": ["cuenta", "nueva-contrasena"],
+      "formulario": ["nueva-contrasena"],
       "avisos": ["C6", "C3"],
       "escribe": {"solicitante": {"cambio": ["contrasena_hash", "estado", "intentos_fallidos", "bloqueada_hasta", "debe_cambiar_contrasena"]}, "sesion_solicitante": {"cambio": ["cerrada_en"]}},
       "responde": "200 y a «Entra a tu cuenta»; no abre sesión",
-      "nota": "Sirve para la cuenta nueva y para la contraseña olvidada. La contraseña nueva se revisa antes de gastar el código. Al cambiarla se cierran las demás sesiones. Una cuenta bloqueada por identidad sigue bloqueada.",
+      "nota": "Sirve para la cuenta nueva y para la contraseña olvidada. La petición lleva también la CURP, que la pantalla ya trae puesta si el código se acaba de pedir en esa pestaña; no se guarda más allá de ella, por los equipos compartidos, y nunca va en la dirección. El botón del correo llega a `/#codigo`, que abre esta pantalla. La contraseña nueva se revisa antes de gastar el código. Al cambiarla se cierran las demás sesiones. Una cuenta bloqueada por identidad sigue bloqueada.",
       "bloque": 3,
       "depende": ["P252", "P25"]
     },
     { "id": "cta-olvide", "metodo": "POST", "ruta": "/cuenta/olvide", "que": "Pedir un código porque olvidó su contraseña", "quien": ["publico"],
       "limite": "por conexión y por cuenta",
-      "pantallas": ["index", "entrar"],
+      "pantallas": ["recuperar"],
+      "formulario": ["recuperar"],
       "avisos": ["C2"],
       "responde": "200, siempre igual, exista o no la cuenta",
       "bloque": 3,
@@ -144,7 +135,7 @@
     },
     { "id": "cta-entrar", "metodo": "POST", "ruta": "/sesion", "que": "Entrar con CURP y contraseña", "quien": ["publico"],
       "limite": "por conexión y por cuenta",
-      "pantallas": ["index", "entrar"],
+      "pantallas": ["entrar"],
       "formulario": ["entrar"],
       "lee": ["persona.sesion"],
       "funciones": ["anotar_intento", "acceso_correcto"],
@@ -257,6 +248,19 @@
       "vio": "solicitud: `estado` y `estado_desde`",
       "bloque": 4
     },
+    { "id": "per-material", "metodo": "GET", "ruta": "/material", "que": "El material de estudio de su examen", "quien": ["persona"],
+      "pantallas": ["material"],
+      "lee": ["material.publicado", "persona.propia", "solicitud.minima"],
+      "nota": "Solo con un trámite en `lista_para_curso` o `inscrita`, y solo el de la acreditación de ese trámite (el de dictaminador incluye el de poda). Sin ese trámite, la lista va vacía.",
+      "bloque": 4
+    },
+    { "id": "per-material-archivo", "metodo": "GET", "ruta": "/material/:clave/archivo", "que": "El PDF de un material publicado", "quien": ["persona"],
+      "pantallas": ["material"],
+      "lee": ["material.publicado"],
+      "responde": "El archivo, con su nombre y su tipo",
+      "nota": "Vuelve a comprobar la sesión y el trámite; si no le toca, responde 404. El archivo no tiene una dirección pública ni se guarda en una caché compartida.",
+      "bloque": 5
+    },
     { "id": "per-reposicion-ver", "metodo": "GET", "ruta": "/acreditaciones/:numero/reposicion", "que": "Lo que necesita para pedir la reposición de su credencial", "quien": ["persona"],
       "pantallas": ["reposicion"],
       "lee": ["persona.propia", "acreditacion.propia", "reposicion.propia", "cuota.vigente", "parametro.publico"],
@@ -346,7 +350,7 @@
   ] },
   { "id": "revision", "nombre": "Personal: inicio, revisión y cita de cotejo", "nota": "Las cuentas del personal son las del SIA. El perfil decide qué rutas responde el servidor; el menú solo refleja lo mismo.", "rutas": [
     { "id": "sia-menu", "metodo": "GET", "ruta": "/personal/menu", "que": "Quién entró, su perfil y cuántos pendientes hay en cada sección del menú", "quien": ["revision_cotejo", "capacitacion", "instructor", "facturacion", "directivo", "administracion"],
-      "pantallas": ["revision", "citas", "grupos", "grupo", "grupos-terminados", "credenciales", "entregar", "reposiciones", "atender-reposicion", "acreditaciones", "acreditacion", "ventanilla", "facturacion", "factura", "material-personal", "configuracion", "catalogos", "mis-grupos", "asistencia", "aplicar", "revisar", "cotejo", "perfil-personal", "ayuda", "capacitacion"],
+      "pantallas": ["revision", "citas", "grupos", "grupo", "grupos-terminados", "credenciales", "entregar", "reposiciones", "atender-reposicion", "acreditaciones", "acreditacion", "ventanilla", "facturacion", "factura", "material-personal", "configuracion", "catalogos", "mis-grupos", "asistencia", "aplicar", "revisar", "cotejo", "perfil-personal", "ayuda", "capacitacion", "acceso-personal"],
       "responde": "`{ usuario, nombre, perfil, pendientes: { revision, revision_atrasadas, citas, credenciales, reposiciones, grupos, mis_grupos } }`, solo las secciones de su perfil",
       "nota": "Sustituye a leer once tablas completas en cada pantalla solo para pintar los números del menú.",
       "bloque": 5,

@@ -320,10 +320,13 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   page.on('pageerror', (e) => errores.push(`${page.url()} · ${e.message}`));
   const t = (m) => `[${sufijo}] ${m}`;
 
-  // Inicio
-  await page.goto(BASE + 'index.html');
+  // Pasos y requisitos (página propia desde el 27/12/2026) e inicio
+  await page.goto(BASE + 'pasos-y-requisitos.html');
   await page.waitForSelector('[data-requisitos] details');
-  comprueba(await page.locator('[data-requisitos] details').count() === 4, t('inicio: requisitos de los 4 cursos, desde el catálogo'));
+  comprueba(await page.locator('[data-requisitos] details').count() === 4, t('pasos y requisitos: requisitos de los 4 cursos, desde el catálogo'));
+  await sinDesborde(page, t('pasos y requisitos'));
+  await page.goto(BASE + 'index.html');
+  await page.waitForSelector('#version-sia:not(:empty)');
   comprueba(/Versión de prueba 0\.\d+/.test(await page.textContent('#version-sia')), t('inicio: versión de prueba visible'));
   await sinDesborde(page, t('inicio'));
   await captura(page, `01-inicio-${sufijo}`);
@@ -331,7 +334,6 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba((await page.getAttribute('meta[name="robots"]', 'content')) === 'noindex, nofollow', t('inicio: los buscadores no indexan la prueba'));
   await page.evaluate(() => { localStorage.setItem('apd.perfiles', '{"x":{"telefono":"5500000000"}}'); localStorage.setItem('apd.prueba.ultimo_uso', String(Date.now() - 8 * 864e5)); });
   await page.reload();
-  await page.waitForSelector('[data-requisitos] details');
   await page.waitForFunction(() => Number(localStorage.getItem('apd.prueba.ultimo_uso')) > Date.now() - 6e4);
   comprueba(await page.evaluate(() => localStorage.getItem('apd.perfiles') === null), t('lo guardado en el navegador se borra solo a los 7 días sin usar la prueba'));
 
@@ -373,13 +375,14 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await cargaFoto(page);
   await sigPaso(page);
   comprueba(/^Escribe otra vez tu contraseña/.test(await page.textContent('label[for="contrasena2"]')), t('cuenta: la segunda contraseña dice «Escribe otra vez tu contraseña»'));
-  // «Mostrar» deja ver la contraseña y «Ocultar» la vuelve a tapar (2026-10-17)
+  // «Mostrar contraseña» es una casilla debajo de los campos, no un botón dentro (Liber, 27/12/2026)
   await page.fill('#contrasena', 'una frase larga de prueba');
-  await page.click('[data-ver-contrasena][aria-controls="contrasena"]');
-  const visible = await page.getAttribute('#contrasena', 'type');
-  await page.click('[data-ver-contrasena][aria-controls="contrasena"]');
-  comprueba(visible === 'text' && await page.getAttribute('#contrasena', 'type') === 'password' && await page.inputValue('#contrasena') === 'una frase larga de prueba',
-    t('cuenta: «Mostrar» deja ver la contraseña y «Ocultar» la tapa'));
+  await page.check('[data-ver-contrasenas]');
+  const visibles = await page.$$eval('#contrasena, #contrasena2', (l) => l.map((x) => x.type).join());
+  await page.uncheck('[data-ver-contrasenas]');
+  comprueba(visibles === 'text,text' && await page.$$eval('#contrasena, #contrasena2', (l) => l.map((x) => x.type).join()) === 'password,password'
+    && await page.inputValue('#contrasena') === 'una frase larga de prueba' && await page.locator('[data-ver-contrasena]').count() === 0,
+    t('cuenta: la casilla «Mostrar contraseña» deja ver las dos y al quitarla se tapan; sin botón dentro del campo'));
   if (ancho >= 760) comprueba(await page.evaluate(() => Math.abs(document.getElementById('contrasena').getBoundingClientRect().top - document.getElementById('contrasena2').getBoundingClientRect().top) < 2),
     t('cuenta: la contraseña y la que se escribe otra vez quedan a la misma altura'));
   await page.goto(BASE + 'cuenta.html');
@@ -1045,7 +1048,7 @@ async function solicitudRegresos(navegador, ancho, alto, sufijo) {
 
   // B12: con la sesión abierta, el inicio y «Crea tu cuenta» llevan a «Mis trámites»
   await page.goto(BASE + 'index.html');
-  comprueba(await page.waitForSelector('.menu-inicio a[href="tramites.html"]', { timeout: 3000 }).then(() => true, () => false) && await page.locator('.menu-inicio a[href="entrar.html"]').count() === 0,
+  comprueba(await page.waitForSelector('[data-camino-tramite] a[href="tramites.html"]', { timeout: 3000 }).then(() => true, () => false) && await page.locator('[data-camino-tramite] a[href="entrar.html"]').count() === 0,
     t('B12: con sesión, el inicio ofrece «Mis trámites» en lugar de «Crea tu cuenta» y «Entra»'));
   await page.goto(BASE + 'cuenta.html');
   comprueba(await page.waitForSelector('[data-con-sesion]:not([hidden]) a[href="tramites.html"]', { timeout: 3000 }).then(() => true, () => false),
@@ -1773,10 +1776,14 @@ async function caminosGrupos(navegador, ancho, alto, sufijo) {
   comprueba((await texto('[data-titulo-vista]')) === 'Agregar personas' && /APD-G-2026-004/.test(await texto('[data-bajada]')) && await pg.isHidden('#paso-semana') && await pg.isVisible('#paso-personas'),
     t('«Agregar al grupo» abre sólo las personas de ese grupo, sin volver a pedir la semana'));
   comprueba(await pg.evaluate(() => { const b = document.querySelector('[data-armar]'); const f = (q) => getComputedStyle(document.querySelector(q)).backgroundColor;
-    return Boolean(b.closest('#paso-personas')) && f('.cupo-medidor-previo') !== f('.cupo-medidor-lleno') && document.querySelectorAll('.cupo-medidor-cifras dt[data-parte]').length === 2; }), t('el botón va al pie de la misma caja, y la barra distingue a las que ya están de las que se agregan'));
+    return Boolean(b.closest('#paso-personas')) && new Set(['ya', 'agregan', 'libre'].map((x) => f(`.cupo-lugar[data-parte="${x}"] .cupo-lugar-num`))).size === 3; }), t('el botón va al pie de la misma caja, y los lugares distinguen a las que ya están, las que se agregan y los libres'));
+  const lugares = await pg.evaluate(() => { const l = [...document.querySelectorAll('.cupo-lugar')]; const cajas = l.map((x) => x.firstElementChild.getBoundingClientRect());
+    return { partes: ['ya', 'agregan', 'libre'].map((x) => l.filter((k) => k.dataset.parte === x).length).join('/'), marcas: l.filter((k) => k.dataset.marca).map((k) => `${k.dataset.marca} ${k.textContent}`).join(', '),
+      encimados: cajas.some((a, i) => i && a.top === cajas[i - 1].top && a.left < cajas[i - 1].right) }; });
+  comprueba(lugares.partes === '4/6/15' && lugares.marcas === 'Mínimo 5, Límite 25' && !lugares.encimados, t(`el cupo, lugar por lugar: 4 que ya están, 6 que se agregan y 15 libres, con el mínimo en el 5 y el límite en el 25, sin encimarse (${JSON.stringify(lugares)})`));
   comprueba(/Ya están en el grupo \(4\)/.test(await texto('[data-ya-estan]')) && /queda con 10 de 25/.test(await texto('[data-cupo-paso]')) && (await texto('[data-armar]')) === 'Agregar 6 personas',
     t('dice quiénes ya están, propone a todas las que caben y el botón dice cuántas'));
-  comprueba(await pg.locator('[data-mas-espera]').count() === 0 && await pg.$$eval('[data-personas] .plan-persona input', (l) => l.length === 6 && l.every((k) => k.checked && k.checkVisibility())) && (await texto('[data-propuesta]')) === 'Caben las 6 personas que esperan y ya están marcadas. Quite la palomita a quien no vaya.',
+  comprueba(await pg.locator('[data-mas-espera]').count() === 0 && await pg.$$eval('[data-personas] .plan-persona input', (l) => l.length === 6 && l.every((k) => k.checked && k.checkVisibility())) && (await texto('[data-propuesta]')) === 'Caben las 6 personas que esperan y ya están marcadas. Si no quiere incluir a alguien en este grupo, quite su palomita.',
     t('las 6 que esperan, marcadas y a la vista, sin nada plegado (reporte de Liber del 22/12/2026)'));
   await sinDesborde(pg, t('agregar personas'));
   const enEsperaPoda = (await pg.$$('[data-personas] .plan-persona input')).length;
@@ -2183,17 +2190,19 @@ async function coherenciaContexto(navegador, ancho, alto) {
         comprueba(await visible(base.pg, etiqueta), t(`${x.folio}: la revisión documental nombra «${etiqueta}»`));
       }
     }
-    // Material desde «Mis trámites»: sólo el de la acreditación del trámite
+    // Material de estudio: sólo el de la acreditación del trámite, aunque la dirección pida el otro
     for (const [tipo, otro] of [['poda', 'dictaminador'], ['dictaminador', 'poda']]) {
-      await base.pg.goto(BASE + `material.html?curso=${tipo}&desde=tramites`);
-      await base.pg.waitForSelector('.material-de-tramite');
-      const m = await base.pg.evaluate(() => ({ filtro: document.querySelector('.material-curso').hidden, texto: document.querySelector('.material-de-tramite').textContent, otro: document.querySelector('.material-de-tramite a').getAttribute('href'), resumen: document.querySelector('[data-resumen]').textContent }));
-      comprueba(m.filtro && new RegExp(tipo === 'poda' ? 'poda y derribo, la de tu trámite' : 'dictaminador técnico, la de tu trámite').test(m.texto) && m.otro === `material.html?curso=${otro}` && new RegExp(tipo === 'poda' ? '^Poda y derribo' : '^Dictaminador técnico').test(m.resumen),
-        t(`material desde «Mis trámites» (${tipo}): sin «¿Qué acreditación preparas?», dice cuál es y enlaza a la otra («${m.texto.trim()}»; ${m.resumen})`));
+      const de = datos.solicitud.find((s) => CON_MATERIAL.includes(s.estado) && s.tipo_acreditacion === tipo
+        && !datos.solicitud.some((o) => o.solicitante_id === s.solicitante_id && o.id !== s.id && CON_MATERIAL.includes(o.estado)));
+      const p = await nuevo(de.solicitante_id);
+      await p.pg.goto(BASE + `material.html?curso=${otro}`);
+      await p.pg.waitForSelector('.material-de-tramite');
+      const m = await p.pg.evaluate(() => ({ filtro: document.querySelector('.material-curso').hidden, texto: document.querySelector('.material-de-tramite').textContent, enlaces: document.querySelectorAll('.material-de-tramite a').length, resumen: document.querySelector('[data-resumen]').textContent }));
+      comprueba(m.filtro && m.enlaces === 0 && new RegExp(tipo === 'poda' ? 'poda y derribo, la de tu trámite' : 'dictaminador técnico, la de tu trámite').test(m.texto) && new RegExp(tipo === 'poda' ? '^Poda y derribo' : '^Dictaminador técnico').test(m.resumen),
+        t(`material de quien tramita ${tipo}: sin «¿Qué acreditación preparas?», dice cuál es y no abre el de la otra («${m.texto.trim()}»; ${m.resumen})`));
+      errores.push(...p.errores);
+      await p.c.close();
     }
-    await base.pg.goto(BASE + 'material.html');
-    await base.pg.waitForSelector('[data-resumen]:not(:empty)');
-    comprueba(!(await base.pg.evaluate(() => document.querySelector('.material-curso').hidden)) && await base.pg.locator('.material-de-tramite').count() === 0, t('el material sin trámite sigue preguntando qué acreditación se prepara'));
     // «Grupos» con un curso o un grupo en la dirección: sólo lo de ese curso o ese grupo, sin ofrecer otro (22/12/2026)
     await base.pg.goto(BASE + 'grupos.html?grupo=APD-G-2026-004&paso=2');
     await listoGrupos(base.pg);
@@ -2303,7 +2312,7 @@ async function armarGrupo(navegador, ancho, alto, sufijo) {
   // ── Las personas: Espacio quita y pone; recargar conserva la semana y las personas ──
   await tabHasta(() => document.activeElement.matches('.plan-casilla'));
   await pg.keyboard.press('Space');
-  comprueba((await texto('[data-armar]')) === 'Armar grupo con 5 personas' && /Van\s*5/.test(await texto('[data-cupo-paso]')) && /Llega al mínimo · 20 lugares libres/.test(await texto('[data-cupo-paso]')),
+  comprueba((await texto('[data-armar]')) === 'Armar grupo con 5 personas' && /queda con 5 de 25 personas/.test(await texto('[data-cupo-paso]')) && /20 lugares libres/.test(await texto('[data-cupo-paso]')) && /Ya llega al mínimo de 5\./.test(await texto('[data-cupo-paso]')),
     t('Espacio quita a una persona: el medidor y el botón dicen que van 5'));
   // Recargar con cambios hechos a mano lo advierte el navegador (B5-02): se acepta
   const dialogos = [];
@@ -2319,6 +2328,11 @@ async function armarGrupo(navegador, ancho, alto, sufijo) {
     && !/hecho=/.test(pg.url()), t('Intro arma el grupo y lleva a su ficha, con el aviso y el foco en él; recargar no lo repite'));
   const pasos = await pg.$$eval('[data-recorrido-grupo] li', (l) => l.map((x) => `${x.querySelector('.gr-paso-nombre').textContent}:${x.dataset.estado}`));
   comprueba(pasos.join() === 'Armado:hecho,Por confirmar:actual,Confirmado:falta,En curso:falta,Concluido:falta' && (await pg.$$eval('[data-recorrido-grupo] .gr-paso-que', (l) => l.filter((x) => x.textContent.trim()).length)) === 5 && /Capacitación asigna a la persona instructora y confirma/.test(await pg.textContent('[data-recorrido-grupo]')) && await pg.locator('[data-recorrido-grupo] [aria-current="step"]').count() === 1, t(`la ficha dice en qué va, con aria-current en el actual (${pasos.join(', ')})`));
+  const ficha = await pg.evaluate(() => ({ titulo: document.querySelector('.cupo-medidor-titulo').textContent, llenos: document.querySelectorAll('.cupo-lugar[data-parte="ya"]').length,
+    marcas: [...document.querySelectorAll('.cupo-lugar[data-marca]')].map((x) => `${x.dataset.marca} ${x.textContent}`).join(', '), barra: document.querySelectorAll('[data-recorrido-grupo] .pasos-bolita').length,
+    palabras: [...document.querySelectorAll('.gr-paso-fecha')].map((x) => x.textContent.split(' · ')[0]).join('/') }));
+  comprueba(ficha.titulo === 'El grupo tiene 5 de 25 personas' && ficha.llenos === 5 && ficha.marcas === 'Mínimo 5, Límite 25' && ficha.barra === 5 && ficha.palabras === 'Hecho/Ahora/Falta/Falta/Falta',
+    t(`la ficha del grupo armado: el cupo lugar por lugar y los pasos con la barra del estándar (${JSON.stringify(ficha)})`));
   await revisa('ficha de quien arma');
   // «Atrás» no regresa al formulario ya guardado: va al tablero
   await pg.goBack();
@@ -2510,7 +2524,10 @@ async function caminosProgramar(navegador, ancho, alto, sufijo) {
   await c.close();
 }
 
-// Material de estudio (decisión 2026-10-18): la página pública sin cuenta y la del personal (agregar, ocultar)
+/* Material de estudio: con cuenta y sólo con un trámite en espera de curso o con grupo (decisión de Liber del 27/12/2026,
+   sustituye la página pública del 18/10/2026); y la pantalla del personal (agregar, ocultar) */
+const CON_MATERIAL = ['lista_para_curso', 'inscrita'];
+const conMaterial = datos.solicitud.find((s) => s.estado === 'inscrita').solicitante_id;
 async function materialEstudio(navegador, ancho, alto, sufijo) {
   const t = (m) => `[material ${sufijo}] ${m}`;
   // F3-01 (auditoría 2026-10-19): cada PDF que el proyecto abre con pdf.js por su cuenta lleva isEvalSupported: false,
@@ -2524,10 +2541,44 @@ async function materialEstudio(navegador, ancho, alto, sufijo) {
   pg.on('pageerror', (e) => errores.push(e.message));
   pg.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
   const publicos = datos.material_estudio.filter((m) => m.vigente && m.publicado);
-  await pg.goto(BASE + 'material.html');
+  const entra = (id) => pg.evaluate((x) => localStorage.setItem('apd.sesion', JSON.stringify({ id: x })), id);
+  // Sin sesión no se abre: pide entrar y, al entrar, regresa a donde iba
+  await pg.goto(BASE + 'material.html?curso=poda');
+  await pg.waitForURL(/entrar\.html\?volver=/, { timeout: 15000 });
+  comprueba(decodeURIComponent(pg.url()).endsWith('volver=material.html?curso=poda'), t('sin sesión, el material no se abre: lleva a «Entrar» y recuerda a dónde iba'));
+  // Las pantallas sin cuenta no lo ofrecen
+  for (const pagina of ['index.html', 'pasos-y-requisitos.html', 'entrar.html', 'cuenta.html', 'verificar.html', 'examen.html']) {
+    await pg.goto(BASE + pagina, { waitUntil: 'load' });
+    comprueba(await pg.locator('main a[href*="material"]').count() === 0, t(`${pagina}: sin enlace al material`));
+  }
+  // En cada estado del trámite: sólo se abre en espera de curso o con grupo
+  for (const e of new Set(datos.solicitud.map((x) => x.estado))) {
+    const toca = CON_MATERIAL.includes(e);
+    const s = datos.solicitud.find((x) => x.estado === e && datos.solicitante.some((p) => p.id === x.solicitante_id && p.estado === 'activa')
+      && (toca || !datos.solicitud.some((o) => o.solicitante_id === x.solicitante_id && CON_MATERIAL.includes(o.estado))));
+    if (!s) continue;
+    await entra(s.solicitante_id);
+    await pg.goto(BASE + 'material.html');
+    await pg.waitForSelector('[data-cargando]', { state: 'hidden' });
+    const abre = await pg.locator('.material-doc').count() > 0;
+    const enlaces = await pg.locator('main a[href*=".pdf"]').count();
+    comprueba(toca ? abre : !abre && enlaces === 0 && await pg.isVisible('[data-sin-material]'), t(`trámite «${e}»: ${toca ? 'abre el material' : 'no lo abre y dice cuándo se abre'}`));
+    if (e === 'validada_en_linea') await captura(pg, `material-sin-examen-${sufijo}`);
+    await pg.goto(BASE + 'tramites.html');
+    await pg.waitForSelector('[data-cargando]', { state: 'hidden' });
+    comprueba((await pg.locator('.ficha-material a').count() > 0) === toca, t(`trámite «${e}»: «Mis trámites» ${toca ? '' : 'no '}enlaza al material`));
+  }
+  // Con las dos acreditaciones en curso (la segunda se agrega a los datos de esta corrida), la persona elige cuál prepara
+  const deEspera = datos.solicitud.find((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'poda');
+  const dos = JSON.parse(JSON.stringify(datos));
+  dos.solicitud.push({ ...deEspera, id: 'prueba-dos-tramites', folio: 'APD-2026-99999', tipo_acreditacion: 'dictaminador' });
+  await pg.route('**/datos/ficticios.json*', (ruta) => ruta.fulfill({ json: dos }));
+  await entra(deEspera.solicitante_id);
+  await pg.goto(BASE + 'material.html?curso=poda');
   await pg.waitForSelector('.material-doc');
+  comprueba(await pg.isVisible('.material-curso') && await pg.isChecked('input[name="curso"][value="poda"]'), t('con las dos acreditaciones en curso, se elige cuál se prepara'));
   comprueba((await pg.$$('.material-doc')).length === publicos.length && /libro cerrado/.test(await pg.textContent('main')),
-    t(`la página pública muestra los ${publicos.length} documentos publicados y avisa que el examen es a libro cerrado`));
+    t(`el material muestra los ${publicos.length} documentos publicados y avisa que el examen es a libro cerrado`));
   const enlaces = await pg.$$eval('.material-archivo a[download]', (as) => as.map((a) => a.getAttribute('href')));
   let descargan = 0;
   for (const h of enlaces) if ((await pg.request.get(BASE + h)).status() === 200) descargan += 1;
@@ -2538,8 +2589,20 @@ async function materialEstudio(navegador, ancho, alto, sufijo) {
   comprueba(await resumen() > poda, t('quien prepara dictaminador ve además los apartados de dictaminación'));
   await pg.click('.material-temas summary');
   comprueba(/#page=\d+$/.test(await pg.getAttribute('.material-temas-lista a', 'href')), t('cada apartado abre el PDF en su página'));
-  await sinDesborde(pg, t('página pública'));
+  await sinDesborde(pg, t('material de la persona'));
+  await captura(pg, `material-dos-${sufijo}`);
+  await pg.unroute('**/datos/ficticios.json*');
+  await pg.goto(BASE + 'material.html');
+  await pg.waitForSelector('.material-de-tramite');
   await captura(pg, `material-${sufijo}`);
+  // Al salir en otra pestaña, el material abierto se cierra y pide entrar
+  const otra = await c.newPage();
+  await otra.goto(BASE + 'verificar.html');
+  await otra.evaluate(() => localStorage.removeItem('apd.sesion'));
+  await pg.waitForURL(/entrar\.html/, { timeout: 15000 }).catch(() => {});
+  comprueba(/entrar\.html/.test(pg.url()), t('al salir en otra pestaña, el material deja de verse'));
+  await otra.close();
+  await entra(deEspera.solicitante_id);
 
   await pg.goto(BASE + 'material-personal.html');
   await pg.waitForSelector('[data-filas] tr');
@@ -2563,7 +2626,7 @@ async function materialEstudio(navegador, ancho, alto, sufijo) {
   await captura(pg, `material-personal-${sufijo}`);
   await pg.goto(BASE + 'material.html');
   await pg.waitForSelector('.material-doc');
-  comprueba((await pg.$$('.material-doc')).length === publicos.length + 1, t('el documento agregado y publicado aparece en la página pública'));
+  comprueba((await pg.$$('.material-doc')).length === publicos.length + 1, t('el documento agregado y publicado le aparece a la persona'));
   await pg.goto(BASE + 'material-personal.html');
   await pg.waitForSelector('[data-filas] tr');
   // C4 (auditoría 2026-10-18): editar, ocultar y publicar el documento agregado combinan con lo guardado, no lo borran
@@ -2604,7 +2667,7 @@ async function materialEstudio(navegador, ancho, alto, sufijo) {
   await pg.goto(BASE + 'material.html');
   await pg.waitForSelector('.material-doc');
   comprueba((await pg.$$('.material-doc')).length === publicos.length && !/Ley Ambiental/.test(await pg.textContent('[data-material]')),
-    t('un documento oculto deja de verse en la página pública'));
+    t('la persona deja de ver un documento oculto'));
   comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
   await c.close();
 }
@@ -4233,7 +4296,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
   const page = await navegador.newPage({ timezoneId: ZONA, viewport: { width: ancho, height: alto }, reducedMotion: 'reduce' });
   await page.goto(BASE + 'index.html');
   await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), paraDictaminador.id);
-  const pantallas = [['index.html'], ['cuenta.html'], ['cuenta.html', 'con errores'], ['entrar.html'], ['tramites.html'], ['datos.html'], ['solicitud.html?tipo=dictaminador'], ['solicitud.html?tipo=dictaminador', 'con errores'], ['verificar.html'],
+  const pantallas = [['index.html'], ['pasos-y-requisitos.html'], ['acceso-personal.html'], ['recuperar.html'], ['nueva-contrasena.html'], ['cuenta.html'], ['cuenta.html', 'con errores'], ['entrar.html'], ['tramites.html'], ['datos.html'], ['solicitud.html?tipo=dictaminador'], ['solicitud.html?tipo=dictaminador', 'con errores'], ['verificar.html'],
     ['revision.html'], [`revisar.html?folio=${porClasificar.folio}`], [`revisar.html?folio=${porClasificar.folio}`, 'con errores'], [`revisar.html?folio=${noCumple.folio}`, 'rechazo'], [`revisar.html?folio=${porClasificar.folio}`, 'visor'],
     // «Grupos» (22/12/2026): tablero, «Armar grupo» (con el error de personas y el calendario abierto), por qué no se puede y las pantallas cortas
     ['grupos.html'], ['grupos.html?curso=dictaminador-nueva'], ['grupos.html?curso=dictaminador-nueva', 'sin personas'], ['grupos.html?curso=dictaminador-nueva', 'calendario'], ['grupos.html?curso=poda-nueva'],
@@ -4260,7 +4323,9 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     ['verificar.html', 'cancelada'],
     ['tramites.html', null, canc.solicitante_id], ['tramites.html', null, enPaso('con_observaciones').solicitante_id], ['tramites.html', null, enPaso('acta_aceptada').solicitante_id],
     [`reposicion.html?numero=${enPaso('repuesta').numero}`, null, enPaso('repuesta').solicitante_id], [`reposicion.html?numero=${enPaso('repuesta').numero}`, 'con errores', enPaso('repuesta').solicitante_id],
-    [`reposicion.html?numero=${enPaso('con_observaciones').numero}`, null, enPaso('con_observaciones').solicitante_id]);
+    [`reposicion.html?numero=${enPaso('con_observaciones').numero}`, null, enPaso('con_observaciones').solicitante_id],
+    // Material de estudio de quien tiene examen por presentar; el aviso de quien no, arriba
+    ['material.html', null, conMaterial]);
   for (const [url, estado, sesion] of pantallas) {
     if (sesion) await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), sesion);
     if (url.startsWith('corregir.html')) await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), sCorregir.solicitante_id);
@@ -4355,8 +4420,9 @@ async function politicaContenido(navegador) {
   // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026); 29 con «Facturación» y «Cargar la factura»
   // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026); 32 con «Ayuda» (ayuda.html, 16/12/2026); 33 con «Grupos terminados» (grupos-terminados.html, 22/12/2026);
   // 36 con «Credenciales por entregar», «Reposiciones por atender» y «Atender la reposición»; 37 con «Mis grupos» (22/12/2026);
-  // 38 con «Ayuda» para quien hace el trámite (ayuda-tramite.html, 27/12/2026)
-  comprueba(paginas.length === 38 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // 41 con «Pasos y requisitos», «Recupera tu contraseña», «Crea otra contraseña» y «Acceso para personal» (27/12/2026);
+  // 42 con «Ayuda» para quien hace el trámite (ayuda-tramite.html, 27/12/2026)
+  comprueba(paginas.length === 42 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Sin excepción desde el 21/12/2026: «Mis trámites» ya no lleva el mapa de Google dentro de la página (sólo el enlace a
      Google Maps junto al lugar), así que ninguna página permite marcos (frame-src) */
   const csp = [...politicas][0] || '';
@@ -5576,7 +5642,7 @@ async function focoAccesibilidad(navegador) {
   }
 
   // B4-07: en «Grupos» y en «Material de estudio» no hay dos enlaces con el mismo nombre que lleven a lugares distintos
-  for (const [u, sel, sesion] of [['grupos.html', '[data-vista-tablero] [data-grupo]', null], ['material.html', '.material-doc', null]]) {
+  for (const [u, sel, sesion] of [['grupos.html', '[data-vista-tablero] [data-grupo]', null], ['material.html', '.material-doc', conMaterial]]) {
     const { c, page } = await nuevo(1440, 900, sesion);
     await page.goto(BASE + u);
     await page.waitForSelector(sel);
@@ -6681,7 +6747,8 @@ async function formatosFecha(navegador) {
   await visita('solicitud', `solicitud.html?folio=${conObs.folio}`, { sesion: conObs.solicitante_id, ancho: 390 });
   const acreditada = casos.find((x) => x.clave === 'acreditada');
   if (acreditada) await visita('datos', 'datos.html', { sesion: acreditada.persona, ancho: 390 });
-  for (const u of ['index.html', 'entrar.html', 'material.html']) await visita(u.replace('.html', ''), u, { ancho: 390 });
+  for (const u of ['index.html', 'entrar.html']) await visita(u.replace('.html', ''), u, { ancho: 390 });
+  await visita('material', 'material.html', { sesion: conMaterial, ancho: 390 });
   for (const a of [datos.acreditacion.find((x) => x.vence_en > datos.fecha_corte && x.numero), datos.acreditacion.find((x) => x.vence_en < datos.fecha_corte && x.numero)].filter(Boolean)) {
     await visita('verificar', 'verificar.html', { ancho: 390, antes: async (pg) => { await pg.fill('#numero', a.numero); await pg.click('[data-accion="enviar"]'); await pg.waitForSelector('[data-resultado]:not([hidden]), .resultado:not([hidden]), [data-estado-envio]:not([hidden])', { timeout: 8000 }).catch(() => {}); } });
   }
@@ -7212,11 +7279,11 @@ async function sesion23(navegador) {
       comprueba(ok, t(`nuevos 4 y 5: en ${pagina}, la constancia dice al personal que sea del mes en curso (pendiente P196)${pagina === 'cotejo.html' ? ', de la persona solicitante y qué se toma de ella' : ', en «Qué revisar»'}`));
     }
     const { c, page, errores } = await nuevo(1280, 900);
-    await page.goto(BASE + 'index.html');
+    await page.goto(BASE + 'pasos-y-requisitos.html');
     await page.waitForSelector('[data-requisitos] details');
     const req = await page.textContent('[data-requisitos]');
     comprueba(/Constancia de situación fiscal\. Tuya, como persona solicitante/.test(req) && !/\[pendiente/.test(req) && /Comprobante de domicilio \(si aplica\)\. De luz.*La primera vez se pide; después, solo si cambiaste de domicilio\./.test(req) && !errores.length,
-      t('nuevos 4 y 5 y P03: el inicio lista la constancia de la persona solicitante y el comprobante de domicilio, que se pide la primera vez (ficha D2, 14/12/2026)'));
+      t('nuevos 4 y 5 y P03: «Pasos y requisitos» lista la constancia de la persona solicitante y el comprobante de domicilio, que se pide la primera vez (ficha D2, 14/12/2026)'));
     await c.close();
   });
 
@@ -7276,10 +7343,10 @@ async function sesion23(navegador) {
     const casos = globalThis.APD_CASOS_PRUEBA;
     comprueba(['dict-puede', 'dict-menos-dos', 'dict-corte'].every((k) => casos.claves().includes(k)), t('nuevo 3: el menú de pruebas trae los casos «con 2 años», «con menos» y «con un corte»'));
     const { c, page } = await nuevo(1280, 900);
-    await page.goto(BASE + 'index.html');
+    await page.goto(BASE + 'pasos-y-requisitos.html');
     await page.waitForSelector('[data-requisitos] details');
     comprueba(/de poda y derribo durante al menos 2 años consecutivos, y vigente/.test(await page.textContent('#t-renovar + p, .seccion')) || /durante al menos 2 años consecutivos/.test(await page.textContent('main')),
-      t('nuevo 3: el inicio lo explica antes de empezar'));
+      t('nuevo 3: «Pasos y requisitos» lo explica antes de empezar'));
     await c.close();
   });
 
@@ -7625,8 +7692,8 @@ async function cancelacion(navegador) {
   // P49: la credencial dice que puede ser cancelada conforme a los lineamientos y ya no menciona huella ni antigüedad
   await bloque('P49', async () => {
     const { c, page } = await nuevo(390, 844);
-    await page.goto(BASE + 'index.html');
-    comprueba(/puede ser cancelada conforme a los lineamientos/.test(await page.textContent('main')), t('P49: el inicio dice que la credencial puede ser cancelada conforme a los lineamientos'));
+    await page.goto(BASE + 'pasos-y-requisitos.html');
+    comprueba(/puede ser cancelada conforme a los lineamientos/.test(await page.textContent('main')), t('P49: «Pasos y requisitos» dice que la credencial puede ser cancelada conforme a los lineamientos'));
     await c.close();
     const sitio = join(raiz, 'sitio');
     const archivos = readdirSync(sitio).filter((f) => f.endsWith('.html')).map((f) => join(sitio, f)).concat(readdirSync(join(sitio, 'app')).filter((f) => f.endsWith('.js')).map((f) => join(sitio, 'app', f)));
@@ -7668,8 +7735,8 @@ async function renovadaATiempo(navegador) {
       await page.waitForSelector('[data-acreditaciones] .ficha');
       return (await page.locator('[data-acreditaciones] > .ficha').allTextContents()).map((x) => x.replace(/\s+/g, ' '));
     };
-    await page.goto(BASE + 'index.html');
-    comprueba(/90 días antes de que venza/.test(await page.textContent('main')), t(`${donde}: la página de inicio dice 90 días`));
+    await page.goto(BASE + 'pasos-y-requisitos.html');
+    comprueba(/90 días antes de que venza/.test(await page.textContent('main')), t(`${donde}: «Pasos y requisitos» dice 90 días`));
     await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), nueva.solicitante_id);
     let f = await mias();
     comprueba(f.length === 2 && f[0].includes(previa.numero) && /Vigente · ya renovada/.test(f[0]) && /Trabaja con esta hasta el 19\/01\/2027; desde el 20\/01\/2027, con la PD-2026-0009/.test(f[0])
@@ -9061,7 +9128,8 @@ async function salidasC8(navegador) {
       await page.fill('#motivo-baja', 'Se enfermó y no puede terminar el curso.');
       await revisa('baja con el curso en marcha', 'baja-dialogo');
       await page.click('#baja [data-accion="enviar"]');
-      await page.waitForSelector('[data-hecho]:not([hidden])');
+      // No [data-hecho] a secas: el módulo «pasos» lo pone también en los pasos hechos del grupo
+      await page.waitForSelector('[data-hecho]:not(.pasos-btn, [hidden])');
       const s5 = await page.evaluate((f) => APD.cargar().then((d) => d.solicitud.find((x) => x.folio === f).estado), folioBaja);
       comprueba(await page.locator('[data-filas] tr').count() === antes - 1 && s5 === 'lista_para_curso', t('sale del grupo y regresa a la espera'));
       await page.goto(BASE + `grupo.html?folio=${enCurso.folio}&perfil=instructor`);
@@ -9999,7 +10067,7 @@ async function letrerosAyuda(navegador) {
   const sPausa = datos.solicitud.find((x) => x.id === pausaHoy.solicitud_id);
   // [pantalla, dirección, sesión, lo que hay que esperar, la acción principal, el título del letrero, 'arriba' si va al principio]
   const PANTALLAS = [
-    ['inicio', 'index.html', null, '.menu-inicio', '.menu-inicio .menu-opcion', '¿Necesitas ayuda?'],
+    ['inicio', 'index.html', null, '.portada', '.camino .btn', '¿Necesitas ayuda?'],
     ['Crea tu cuenta (primer paso)', 'cuenta.html', null, '#formulario[data-formkit="listo"] section[data-paso]:not([hidden])', 'section[data-paso]:not([hidden]) [data-accion="siguiente"]', '¿Necesitas ayuda para crear tu cuenta?', 'arriba'],
     ['Entrar', 'entrar.html', null, '#formulario', '[data-accion="enviar"]', '¿Necesitas ayuda para entrar?'],
     ['solicitud al corregir (documentos)', `solicitud.html?folio=${conObsS.folio}`, conObsS.solicitante_id, 'section[data-titulo="Documentos"]:not([hidden])', 'section[data-paso]:not([hidden]) [data-accion="siguiente"]', '¿Necesitas ayuda con tus documentos?'],
@@ -10563,9 +10631,9 @@ async function ajustesEquipo(navegador) {
     const con = datos.solicitud.find((s) => s.folio === 'APD-S-2026-00021');
     for (const [ancho, alto, donde] of [[390, 844, 'teléfono'], [1280, 900, 'escritorio']]) {
       const { c, page, errores } = await nuevo(ancho, alto, con.solicitante_id);
-      await page.goto(BASE + 'index.html');
+      await page.goto(BASE + 'pasos-y-requisitos.html');
       const inicio = (await page.locator('li', { has: page.locator('[data-duraciones]') }).textContent()).replace(/\s+/g, ' ');
-      comprueba(/de 5 días la primera vez/.test(inicio) && /de lunes a viernes/.test(inicio) && /el quinto día es de repaso de conocimientos y examen final/.test(inicio), t(`${donde}: el inicio dice 5 días, de lunes a viernes, y el quinto de repaso y examen final`));
+      comprueba(/de 5 días la primera vez/.test(inicio) && /de lunes a viernes/.test(inicio) && /el quinto día es de repaso de conocimientos y examen final/.test(inicio), t(`${donde}: «Pasos y requisitos» dice 5 días, de lunes a viernes, y el quinto de repaso y examen final`));
       await page.goto(BASE + 'tramites.html');
       await page.waitForSelector('[data-solicitudes] .ficha');
       const tram = (await page.textContent('[data-solicitudes]')).replace(/\s+/g, ' ');
@@ -11468,7 +11536,8 @@ async function configuracionBloque2(navegador) {
       const inicio = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
       comprueba(/9:00 a 15:00 \(teléfono 55 0000 0000, correo informes@ejemplo\.local\)\./.test(inicio),
         t(`${ancho} px: la ayuda de inicio da el teléfono y el correo de informes en cuanto dejan de estar pendientes`));
-      comprueba(/a más tardar 45 días naturales después de que venza/.test(inicio), t(`${ancho} px: inicio explica la continuidad de poda con el parámetro (45 días)`));
+      await page.goto(BASE + 'pasos-y-requisitos.html');
+      comprueba(await page.waitForFunction(() => /a más tardar 45 días naturales después de que venza/.test(document.body.innerText), null, { timeout: 8000 }).then(() => true, () => false), t(`${ancho} px: «Pasos y requisitos» explica la continuidad de poda con el parámetro (45 días)`));
       const reglas = await page.evaluate(() => APD.cargar().then((d) => {
         const ac = (id, emitida, vence) => ({ id, solicitante_id: 'p', tipo_acreditacion: 'poda', emitida_en: emitida, vence_en: vence });
         const podas = { acreditacion: [ac('a1', '2023-01-10', '2024-01-10'), ac('a2', '2024-02-20', '2025-02-20')] };
@@ -12561,6 +12630,128 @@ async function pantallas26(navegador) {
   }
 }
 
+/* Portada de dos caminos, «Mostrar contraseña», contraseña olvidada y acceso para personal (Liber, 27/12/2026) */
+async function portada(navegador, ancho, alto) {
+  const t = (m) => `[portada ${ancho}] ${m}`;
+  const c = await navegador.newContext({ timezoneId: ZONA, viewport: { width: ancho, height: alto } });
+  const page = await c.newPage();
+  const persona = datos.solicitante.find((p) => p.id === conCita.solicitante_id);
+  const errores = [];
+  page.on('console', (m) => { if (m.type() === 'error') errores.push(`${page.url()} · ${m.text()}`); });
+  page.on('pageerror', (e) => errores.push(`${page.url()} · ${e.message}`));
+  const llega = (re) => page.waitForURL(re, { timeout: 5000 }).then(() => true, () => false);
+  const aviso = () => page.waitForSelector('[data-estado-envio]:not([hidden])', { timeout: 5000 }).then((e) => e.textContent(), () => '');
+
+  await page.goto(BASE + 'index.html');
+  await page.waitForSelector('#version-sia:not(:empty)');
+  comprueba((await page.$$eval('.camino-titulo', (l) => l.map((x) => x.textContent).join(' · '))) === 'Tramita tu acreditación · Verifica una acreditación'
+    && await page.locator('main form, main a[href^="material"]').count() === 0, t('dos caminos, sin formulario ni «Material de estudio»'));
+  comprueba(await page.$eval('.portada-imagen', (i) => i.complete && i.naturalWidth > 0 && i.alt === ''), t('la ilustración se carga y es decorativa'));
+  await sinDesborde(page, t('inicio'));
+  await captura(page, `portada-${ancho}`);
+  await page.click('.camino a[href="pasos-y-requisitos.html"]');
+  comprueba(await llega(/pasos-y-requisitos\.html/), t('el inicio lleva a «Pasos y requisitos»'));
+
+  // Entrar: casilla debajo del campo y enlace a su pantalla
+  await page.goto(BASE + 'index.html');
+  await page.click('[data-camino-tramite] a[href="entrar.html"]');
+  await page.waitForSelector('#contrasena');
+  const debajo = await page.evaluate(() => document.querySelector('[data-ver-contrasenas]').getBoundingClientRect().top >= document.getElementById('contrasena').getBoundingClientRect().bottom);
+  comprueba(debajo && await page.locator('[data-ver-contrasena]').count() === 0, t('entrar: «Mostrar contraseña» va debajo del campo, sin botón encima'));
+  await page.fill('#contrasena', 'algo');
+  await page.focus('[data-ver-contrasenas]');
+  await page.keyboard.press('Space');
+  const vista = await page.getAttribute('#contrasena', 'type');
+  await page.fill('#curp', persona.curp);
+  await page.click('[data-accion="enviar"]');
+  comprueba(vista === 'text' && /no coinciden/.test(await aviso()) && await page.getAttribute('#contrasena', 'type') === 'password' && !await page.isChecked('[data-ver-contrasenas]'),
+    t('entrar: la casilla funciona con el teclado y al enviar la contraseña se tapa'));
+  await captura(page, `portada-entrar-${ancho}`);
+
+  // Contraseña olvidada
+  await page.goto(BASE + 'recuperar.html');
+  await page.click('text=Tengo un código');
+  comprueba(await llega(/nueva-contrasena\.html$/) && await page.inputValue('#curp') === '', t('recuperar: «Tengo un código» lleva a escribirlo, con la CURP'));
+  await page.goto('about:blank');
+  await page.goto(BASE + 'index.html#codigo');
+  comprueba(await llega(/nueva-contrasena\.html$/), t('el botón del correo (#codigo) abre la pantalla del código'));
+  await page.goto(BASE + 'entrar.html');
+  await page.click('text=¿Olvidaste tu contraseña?');
+  await llega(/recuperar\.html/);
+  await page.fill('#curp', 'GOHA900101HDFXXX00');
+  await page.click('[data-accion="enviar"]');
+  comprueba(/recuperar\.html/.test(page.url()), t('recuperar: una CURP mal escrita no avanza'));
+  const pide = async (curp) => {
+    await page.goto(BASE + 'recuperar.html');
+    await page.fill('#curp', curp);
+    await page.click('[data-accion="enviar"]');
+    await llega(/nueva-contrasena\.html$/);
+    await page.waitForSelector('[data-codigo-ficticio]:not([hidden])');
+    return page.textContent('#formulario .bajada');
+  };
+  await captura(page, `portada-recuperar-${ancho}`);
+  const sinCuenta = datos.solicitante.find((p) => p.estado === 'sin_activar');
+  const textoSin = await pide(sinCuenta.curp);
+  const textoCon = await pide(persona.curp);
+  comprueba(textoSin === textoCon && !(await page.url()).includes(persona.curp), t('recuperar: dice lo mismo con cuenta y sin ella, y la CURP no va en la dirección'));
+  const codigo = await page.textContent('[data-codigo-ficticio] .mono');
+  // Desde el correo, en otra pestaña: la CURP ya viene puesta si el código se pidió en este navegador
+  const otra = await c.newPage();
+  await otra.goto(BASE + 'nueva-contrasena.html');
+  comprueba(await otra.inputValue('#curp') === persona.curp, t('nueva contraseña: funciona en otra pestaña'));
+  await otra.close();
+  const NUEVA = 'otra frase larga de prueba';
+  const guarda = async (cod) => {
+    await page.fill('#codigo', cod); await page.fill('#contrasena', NUEVA); await page.fill('#contrasena2', NUEVA);
+    await page.click('[data-accion="enviar"]');
+  };
+  await guarda(codigo === '000000' ? '111111' : '000000');
+  comprueba(await page.waitForSelector('.resumen-errores', { timeout: 5000 }).then(async (e) => /no es correcto o ya venció/.test(await e.textContent()), () => false), t('nueva contraseña: un código equivocado no la cambia'));
+  await sinDesborde(page, t('nueva contraseña'));
+  await captura(page, `portada-nueva-contrasena-${ancho}`);
+  // El código de una persona no sirve para la cuenta de otra
+  await page.fill('#curp', datos.solicitante.find((p) => p.estado === 'activa' && p.id !== persona.id).curp);
+  await guarda(codigo);
+  comprueba(await page.waitForSelector('.resumen-errores', { timeout: 5000 }).then(() => true, () => false) && await page.isHidden('[data-listo]'), t('nueva contraseña: el código no sirve para otra CURP'));
+  await page.fill('#curp', persona.curp);
+  await guarda(codigo);
+  comprueba(await page.waitForSelector('[data-listo]:not([hidden])', { timeout: 5000 }).then(() => true, () => false), t('nueva contraseña: con el código correcto se guarda'));
+  const entra = async (curp, contrasena) => {
+    await page.goto(BASE + 'entrar.html');
+    await page.fill('#curp', curp); await page.fill('#contrasena', contrasena);
+    await page.click('[data-accion="enviar"]');
+  };
+  await entra(persona.curp, 'Prueba-ficticia-2026');
+  const vieja = await aviso();
+  await entra(persona.curp, NUEVA);
+  comprueba(/no coinciden/.test(vieja) && await llega(/tramites\.html/), t('entrar: la contraseña anterior ya no sirve y la nueva sí'));
+  // Cambiar la contraseña no desbloquea una cuenta bloqueada por identidad
+  await page.waitForLoadState('networkidle');
+  await page.goto(BASE + 'index.html');
+  await page.evaluate(() => localStorage.removeItem('apd.sesion'));
+  const bloqueada = datos.solicitante.find((p) => p.estado === 'bloqueada');
+  await pide(bloqueada.curp);
+  await guarda(await page.textContent('[data-codigo-ficticio] .mono'));
+  await page.waitForSelector('[data-listo]:not([hidden])');
+  await entra(bloqueada.curp, NUEVA);
+  comprueba(/bloqueada/.test(await aviso()), t('nueva contraseña: una cuenta bloqueada sigue bloqueada'));
+
+  // Acceso para personal: aparte, desde el pie
+  await page.goto(BASE + 'index.html');
+  await page.click('.pie a[href="acceso-personal.html"]');
+  await llega(/acceso-personal\.html/);
+  await sinDesborde(page, t('acceso para personal'));
+  await captura(page, `portada-acceso-personal-${ancho}`);
+  await page.fill('#usuario', 'revision.prueba'); await page.fill('#contrasena', 'otra');
+  await page.click('[data-accion="enviar"]');
+  comprueba(/no coinciden\. Revise/.test(await aviso()), t('acceso para personal: una contraseña equivocada no entra y no dice cuál dato falló'));
+  await page.fill('#contrasena', await page.textContent('[data-contrasena-ficticia]'));
+  await page.click('[data-accion="enviar"]');
+  comprueba(await llega(/revision\.html/), t('acceso para personal: entra al inicio de su perfil'));
+  comprueba(!errores.length, t(`sin errores en consola ${errores.join(' | ')}`));
+  await c.close();
+}
+
 // SOLO=guardado corre sólo el recorrido guardado y los caminos del cotejo; SOLO=grupos, sólo grupos y asistencia (para depurar)
 const solo = process.env.SOLO || '';
 const toca = (...nombres) => !solo || nombres.includes(solo);
@@ -12572,6 +12763,10 @@ try {
   if (toca('carga')) await parte('carga de los scripts', () => cargaScripts(navegador));
   if (toca('pago')) await parte('dónde pagar', () => dondePagar(navegador));
   if (toca('mapa')) await parte('mapa de la sede', () => mapaSede(navegador));
+  if (toca('portada')) {
+    await parte('portada en teléfono', () => portada(navegador, 390, 844));
+    await parte('portada en escritorio', () => portada(navegador, 1280, 900));
+  }
   if (toca('orden')) {
     await parte('orden de «Mis trámites» en teléfono', () => ordenMisTramites(navegador, 390, 844));
     await parte('orden de «Mis trámites» en escritorio', () => ordenMisTramites(navegador, 1280, 900));

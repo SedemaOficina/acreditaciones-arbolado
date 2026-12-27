@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.argv[2] || 'http://localhost:8765/';
 const PAGINAS = [
-  ['index.html', 'Inicio'], ['cuenta.html', 'Crea tu cuenta'], ['entrar.html', 'Entrar'], ['datos.html', 'Mi perfil'],
+  ['index.html', 'Inicio'], ['pasos-y-requisitos.html', 'Pasos y requisitos'], ['acceso-personal.html', 'Acceso para personal'], ['cuenta.html', 'Crea tu cuenta'], ['entrar.html', 'Entrar'], ['recuperar.html', 'Recupera tu contraseña'], ['nueva-contrasena.html', 'Crea otra contraseña'], ['datos.html', 'Mi perfil'],
   ['solicitud.html', 'Solicitud'], ['tramites.html', 'Mis trámites'], ['verificar.html', 'Verificar una acreditación'],
   // También las que se agregaron después de la lista (auditoría 2026-10-18, A 8.4)
   ['corregir.html', 'Cargar el documento correcto'], ['material.html', 'Material de estudio'], ['ayuda-tramite.html', 'Ayuda'],
@@ -41,6 +41,8 @@ const OCULTOS = {
   'data-cuenta-historial': 'Si la CURP tiene acreditaciones anteriores (registro de Kobo)',
   'data-foto-cambio': 'Mientras la fotografía no está confirmada',
   'data-recordatorio': 'Después de elegir la acreditación (recordatorio arriba de cada paso)',
+  'data-con-material': 'Con un trámite en espera de curso o con grupo',
+  'data-sin-material': 'Sin un trámite en espera de curso o con grupo',
   'data-camara': 'En teléfono o equipo con cámara',
   // «Consulta de trámites» (personal)
   'data-ficha': 'Al abrir el trámite de una persona'

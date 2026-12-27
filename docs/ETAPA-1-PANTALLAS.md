@@ -10,8 +10,11 @@ etapa 3: lo que se hace en la prueba se guarda solo en ese navegador (sección 5
 
 | Página | Qué hace | Módulos del estándar |
 |---|---|---|
-| `index.html` | Entrar con CURP y contraseña, «¿Es tu primera vez?» con «Crear cuenta», verificar una acreditación, material de estudio, ayuda, cómo es el trámite, cuándo renovar y requisitos | identificadores |
-| `entrar.html` | El mismo acceso en su página, para quien llega desde un enlace o necesita volver a otra pantalla (`?volver=`). El error nunca dice cuál de los dos datos falló | identificadores |
+| `index.html` | Portada con dos caminos: «Tramita tu acreditación» (entrar o crear cuenta) y «Verifica una acreditación» (sin cuenta). Al pie, «Acceso para personal». Con la sesión abierta, el primer camino lleva a «Mis trámites» | — |
+| `pasos-y-requisitos.html` | Cómo es el trámite, cuándo renovar y los requisitos de cada curso. Sin cuenta | — |
+| `entrar.html` | Entrar con CURP y contraseña; vuelve a la pantalla de la que se venía (`?volver=`). Debajo de la contraseña, la casilla «Mostrar contraseña» y «¿Olvidaste tu contraseña?». El error nunca dice cuál de los dos datos falló | identificadores |
+| `recuperar.html` | Contraseña olvidada, paso 1: la CURP. La respuesta es la misma con cuenta o sin ella | identificadores |
+| `nueva-contrasena.html` | Paso 2: la CURP (ya puesta si se acaba de pedir), el código de 6 números que llega al correo (15 minutos) y la contraseña nueva. Se abre también desde el correo (`index.html#codigo`) y con «Tengo un código». En la prueba, el código se dice ahí mismo | identificadores |
 | `cuenta.html` | «Crea tu cuenta», en cinco pantallas cortas (sección 2) | acuse, archivos, fecha, identificadores, modal, pasos |
 | `solicitud.html` | La solicitud, en cuatro pasos (sección 2). Con `?folio=`, «Corregir y reenviar» | acuse, archivos, combo, copiar, estado, modal, otro, pasos, revision |
 | `tramites.html` | «Mis trámites»: solicitudes en curso, acreditaciones y solicitudes anteriores (sección 2) | modal |
@@ -20,7 +23,7 @@ etapa 3: lo que se hace en la prueba se guarda solo en ese navegador (sección 5
 | `reposicion.html` | Pedir la reposición de la credencial por pérdida o robo, con el acta, o por deterioro, sin acta. Con observaciones, cargar el acta corregida | archivos, resultado |
 | `datos.html` | «Mi perfil»: identidad de solo lectura, con la explicación de qué hacer si un dato está mal; fotografía, que se puede cambiar mientras no esté confirmada y al renovar; y contacto. Una parte a la vez | archivos, estado |
 | `verificar.html` | Verificación pública por número de acreditación: nombre, tipo, fechas y si está vigente. Sin cuenta | identificadores |
-| `material.html` | Material de estudio por acreditación, con lo que hay que estudiar de cada documento. Sin cuenta | — |
+| `material.html` | Material de estudio por acreditación, con lo que hay que estudiar de cada documento. Con cuenta y un trámite en espera de curso o con grupo | — |
 | `ayuda-tramite.html` | Ayuda: qué hacer según lo que dice la solicitud, preguntas frecuentes, palabras del trámite y con quién acudir, con buscador. Sin cuenta | acordeon |
 | `examen.html` | El examen en línea, en el Vivero, con un código y sin cuenta. Sus reglas están en `docs/ETAPA-2-PANTALLAS.md`, sección 2b | estado, modal |
 
