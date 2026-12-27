@@ -9937,7 +9937,7 @@ async function letrerosAyuda(navegador) {
         comprueba(r.todos === 1 && r.visibles === 1, t(`${d}: el letrero está y sólo una vez (${r.todos} en la página, ${r.visibles} a la vista)`));
         comprueba(r.titulo === titulo && r.clases === 'aviso' && !r.rol && r.icono === '#i-info',
           t(`${d}: «${r.titulo}», aviso neutro del estándar con el ícono de información, sin rol de alerta`));
-        comprueba(r.texto.includes('Pídele ayuda a un familiar, a un amigo o al personal de la Secretaría') && r.texto.includes(`o ve al ${sede}`)
+        comprueba(r.texto.includes(`Pídele ayuda a un familiar o a un amigo, o al personal de la Secretaría en el ${sede} (`)
           && r.texto.includes('Canal de Chalco s/n') && r.texto.includes(horario) && r.texto.endsWith('.') && !/\d{2}\s?\d{4}\s?\d{4}|tel[eé]fono|pendiente/i.test(r.texto),
           t(`${d}: dice a quién pedir ayuda y que en el Vivero, con su dirección y su horario, le ayudan; de tú y sin teléfono`));
         // En «Crea tu cuenta» va al principio, antes de la primera pregunta (Liber, 21/12/2026), y en «Mis trámites», justo bajo
