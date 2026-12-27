@@ -58,7 +58,7 @@
     ['cuenta', 'publico', 'Crear cuenta', 'cuenta.html', 'Avanzar paso por paso; dejar algo vacío y ver el mensaje.', { como: 'nadie' }],
     ['entrar', 'publico', 'Entrar', 'entrar.html', 'Entrar con datos correctos y con una contraseña equivocada.', { como: 'nadie' }],
     ['recuperar', 'publico', 'Recuperar la contraseña', 'recuperar.html', 'Pedir el código y crear otra contraseña con él.', { como: 'nadie' }],
-    ['nueva-contrasena', 'publico', 'Crear otra contraseña', 'nueva-contrasena.html', 'Escribir el código, también uno equivocado. Sin haberlo pedido, dice cómo pedirlo.', { como: 'nadie' }],
+    ['nueva-contrasena', 'publico', 'Crear otra contraseña', 'nueva-contrasena.html', 'Escribir el código, también uno equivocado. Primero pídelo en la pantalla anterior.', { como: 'nadie' }],
     ['acceso-personal', 'publico', 'Acceso para personal', 'acceso-personal.html', 'Entrar con el usuario de ejemplo y con una contraseña equivocada.', { como: 'nadie' }],
     ['tramites-nueva', 'nueva', 'Mis trámites, sin trámites', 'tramites.html', 'La pantalla vacía y cómo empezar una solicitud.', { como: 'nueva' }],
     ['solicitud', 'nueva', 'Solicitud nueva', 'solicitud.html', 'Llenar los pasos, cargar documentos y enviar.', { como: 'nueva' }],

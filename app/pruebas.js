@@ -101,7 +101,7 @@
   /* Contraseña olvidada y acceso para personal (27/12/2026) */
   function llenaAcceso(p) {
     if (pagina === 'recuperar.html') pon('curp', p.curp);
-    if (pagina === 'nueva-contrasena.html') { pon('codigo', window.APD_RECUPERAR().codigo); pon('contrasena', 'otra frase larga de prueba'); pon('contrasena2', 'otra frase larga de prueba'); }
+    if (pagina === 'nueva-contrasena.html') { const r = window.APD_RECUPERAR(); pon('curp', r ? r.curp : p.curp); pon('codigo', r ? r.codigo : '000000'); pon('contrasena', 'otra frase larga de prueba'); pon('contrasena2', 'otra frase larga de prueba'); }
     if (pagina === 'acceso-personal.html') { pon('usuario', 'revision.prueba'); pon('contrasena', APD.CONTRASENA_FICTICIA); }
   }
 
