@@ -452,12 +452,13 @@
     const esperaDe = () => P.enEspera(datos, ...curso()).filter((x) => !propia || x.s.organizacion_id === propia);
     const elegidas = () => filas.filter((f) => f.k.checked).map((f) => f.x);
     const total = () => (xG ? xG.n : 0) + elegidas().length;
+    const SI_NO_INCLUYE = 'Si no quiere incluir a alguien en este grupo, quite su palomita.';
     /* Lo que dice «Agregar personas» arriba de la lista: van marcadas todas las que caben, como al armar un grupo (reporte
        de Liber del 22/12/2026: sólo salía marcada una, la que hacía falta para el mínimo, y no se entendía por qué) */
     function textoAgregar(enEspera, renov) {
       const lugares = xG.lugar;
       const van = propuestas.size;
-      const quite = 'Quite la palomita a quien no vaya.';
+      const quite = SI_NO_INCLUYE;
       if (pedidas.length) return `Ya ${van === 1 ? 'está marcada la persona que eligió' : `están marcadas las ${van} personas que eligió`}. ${enEspera > van ? 'Marque a quien más quiera agregar.' : quite}`;
       if (enEspera <= lugares) return enEspera === 1 ? `Cabe la persona que espera y ya está marcada. ${quite}` : `Caben las ${enEspera} personas que esperan y ya están marcadas. ${quite}`;
       return `Esperan ${enEspera} personas y ${lugares === 1 ? 'cabe 1' : `caben ${lugares}`}. ${van
@@ -490,7 +491,7 @@
           // «Agregar personas» con el lenguaje de agregar (pedido de Liber del 21/12/2026): cuántos lugares le quedan, si
           // caben todas y quiénes ya van marcadas
           : xG ? textoAgregar(espera.length, renov)
-            : propuestas.size === espera.length ? `${propuestas.size === 1 ? 'Va la persona que espera' : `Van las ${propuestas.size} personas que esperan`}. Quite la palomita a quien no vaya.`
+            : propuestas.size === espera.length ? `${propuestas.size === 1 ? 'Va la persona que espera' : `Van las ${propuestas.size} personas que esperan`}. ${SI_NO_INCLUYE}`
               // En renovación, primero las que ya vencieron (decisión 11 b, auditoría 2026-10-20, C1-03)
               : `Van ${propuestas.size} de las ${espera.length} que esperan${renov ? ', primero las que ya vencieron' : ', las que más esperan'}. Quite o agregue a quien haga falta.`;
       const ya = $('[data-ya-estan]');
@@ -574,39 +575,9 @@
         : `${n} de ${cc.cupo_maximo} lugares · se arma con al menos ${cc.cupo_minimo} personas${n > cc.cupo_maximo ? ` · sobran ${n - cc.cupo_maximo}` : ''}`;
       $('[data-armar]').textContent = corto === 'semana' ? 'Guardar la semana' : corto ? (nuevas ? `Agregar ${plural(nuevas, 'persona', 'personas')}` : 'Agregar al grupo')
         : nuevas ? `Armar grupo con ${plural(nuevas, 'persona', 'personas')}` : 'Armar grupo';
-      $('[data-cupo-paso]').replaceChildren(medidorCupo(n, cc.cupo_minimo, cc.cupo_maximo, xG ? xG.n : null));
+      $('[data-cupo-paso]').replaceChildren(P.medidorCupo(n, cc.cupo_minimo, cc.cupo_maximo, { ya: xG ? xG.n : null }));
       // Se anuncia sólo cuando quien arma el grupo marca o desmarca, no al pintar (auditoría 2026-10-20, RI-04)
       if (anuncia) FormKit.anuncia(texto);
-    }
-    /* El cupo a la vista (decisión de Liber del 21/12/2026: «que quede claro cuánto es el límite, cuánto el mínimo y
-       cuántos llevo»): tres cifras y una barra que se llena, con la raya del mínimo. Ámbar mientras no llega al mínimo,
-       verde desde el mínimo, rojo si pasa del límite. La barra es sólo para la vista: las cifras y la línea de abajo dicen
-       lo mismo al lector. */
-    // ya: las que ya están en el grupo (en «Agregar personas»): se ven aparte de las que se agregan, en la cifra y en la barra
-    function medidorCupo(n, minimo, maximo, ya = null) {
-      const tono = n > maximo ? 'error' : n >= minimo ? 'ok' : 'pend';
-      const falta = minimo - n;
-      const libres = maximo - n;
-      const linea = n > maximo ? `Pasa del límite: sobran ${n - maximo}.`
-        : falta > 0 ? `${falta === 1 ? 'Falta 1 persona' : `Faltan ${falta} personas`} para el mínimo.`
-          : libres === 0 ? 'Llega al mínimo y el grupo queda lleno.'
-            : `Llega al mínimo · ${plural(libres, 'lugar libre', 'lugares libres')}.`;
-      const conYa = ya !== null;
-      const lineaTxt = conYa ? `${n - ya ? `Con ${n - ya === 1 ? 'ella' : 'ellas'}, el grupo queda con ${n} de ${maximo}. ` : ''}${linea}` : linea;
-      const pct = (v) => `${Math.min(100, Math.round((v / maximo) * 100))}%`;
-      const lleno = el('span', { class: 'cupo-medidor-lleno' });
-      lleno.style.width = pct(n);
-      const previo = conYa ? el('span', { class: 'cupo-medidor-previo' }) : null;
-      if (previo) previo.style.width = pct(ya);
-      const raya = el('span', { class: 'cupo-medidor-minimo' });
-      raya.style.left = pct(minimo);
-      return el('div', { class: `cupo-medidor${conYa ? ' cupo-medidor-partes' : ''}`, 'data-tono': tono }, [
-        el('dl', { class: 'cupo-medidor-cifras' }, (conYa ? [['Ya en el grupo', ya, 'ya'], ['Se agregan', n - ya, 'agregan']] : [['Van', n]])
-          .concat([[conYa ? 'Mínimo para confirmar' : 'Mínimo para armarlo', minimo], ['Límite del grupo', maximo]])
-          .map(([dt, dd, parte]) => el('div', {}, [el('dt', { texto: dt, ...(parte ? { 'data-parte': parte } : {}) }), el('dd', { texto: String(dd) })]))),
-        el('div', { class: 'cupo-medidor-barra', 'aria-hidden': 'true' }, [lleno, previo, raya]),
-        el('p', { class: 'cupo-medidor-linea', texto: lineaTxt })
-      ]);
     }
     /* Tipo de grupo: «Sólo de …» dice de cuál, si todas las elegidas son de la misma organización registrada. El grupo
        propio de una organización, sólo de una institución de gobierno: dependencias de la Ciudad, Alcaldías y dependencias
