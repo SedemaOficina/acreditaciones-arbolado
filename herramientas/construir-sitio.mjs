@@ -275,7 +275,7 @@ const revisionDocs = enLinea.map((r) => {
           </fieldset>
           <div class="campo" data-campo="observacion_${k}" data-requerido data-si="decision_${k}=con_observacion" data-chips-fijos="${MOTIVOS.map(esc).join('|')}" data-chips-etiqueta="${esc(r.nombre)}" data-uso="Decirle a la persona qué debe corregir de «${esc(r.nombre)}»; se le muestra tal cual (apd.documento.observacion).">
             <label class="etiqueta" for="observacion_${k}">¿Qué debe corregir?</label>
-            <p class="ayuda" id="ay-observacion_${k}">Toque un motivo y agregue qué debe hacer, de tú. Por ejemplo: «${esc(EJEMPLO_OBSERVACION[k] || EJEMPLO_OBSERVACION_GENERAL)}» La persona lo recibirá como «${esc(r.nombre)}: ${esc(EJEMPLO_OBSERVACION[k] || EJEMPLO_OBSERVACION_GENERAL)}»</p>
+            <p class="ayuda" id="ay-observacion_${k}">La persona lo lee en «Mis trámites». Ejemplo: ${esc(EJEMPLO_OBSERVACION[k] || EJEMPLO_OBSERVACION_GENERAL)}</p>
             <!-- autocomplete off: texto de quien revisa; el navegador no tiene un valor que proponer. -->
             <textarea class="control" id="observacion_${k}" name="observacion_${k}" rows="3" minlength="10" maxlength="400" autocomplete="off"></textarea>
           </div>
