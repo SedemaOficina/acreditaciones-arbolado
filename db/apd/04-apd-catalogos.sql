@@ -47,7 +47,7 @@ INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
   ('sede_direccion', 'Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco [pendiente: referencias para llegar (puerta de acceso y transporte)].',
    'Dirección de la sede (confirmada por Liber el 2026-10-23) y referencias para llegar; se muestra a la persona con la cita, el grupo y la entrega. Lo marcado [pendiente] no se muestra: la pantalla dice que faltan las referencias.'),
   ('sede_mapa', '19.2893657,-99.075447',
-   'Ubicación de la sede en el mapa: «latitud,longitud» en grados decimales (la que confirmó Liber con su enlace de Google Maps). De aquí salen el mapa de Google y el enlace «Abrir en Google Maps» de «Mis trámites»; vacía, no se muestra mapa (decisión 2026-10-23, Liber).'),
+   'Ubicación de la sede en el mapa: «latitud,longitud» en grados decimales (la que confirmó Liber con su enlace de Google Maps). De aquí sale el enlace a Google Maps que lleva la dirección en «Mis trámites»; vacía, la dirección va sin enlace (decisiones 2026-10-23 y 2026-12-27, Liber).'),
   ('intentos_maximos', '5',
    'Intentos de entrada fallidos seguidos con los que la cuenta se bloquea (D-07, auditoría 2026-10-19) [pendiente: confirmar con el esquema acceso del SIA].'),
   ('edad_minima', '18',

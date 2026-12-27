@@ -53,7 +53,7 @@ quedan. Lo que no coincide en el cotejo documental no cuenta.
 
 **Mis trámites** (`tramites.html`): la ayuda va bajo el título. Cada solicitud muestra, en este orden: curso y folio, la fecha
 importante, qué sigue y su botón, datos del pago, otros datos, documentos y cancelar. Los datos bancarios se pueden guardar como
-imagen o imprimir. El lugar trae un solo enlace a Google Maps. Cancelar pide escribir CANCELAR. Una sección vacía no se muestra.
+imagen o imprimir. La dirección del lugar es el enlace a Google Maps. Cancelar pide escribir CANCELAR. Una sección vacía no se muestra.
 
 Los textos de estado tienen una sola fuente: `ESTADOS` y `VIGENCIA` en `sitio/app/apd.js`.
 

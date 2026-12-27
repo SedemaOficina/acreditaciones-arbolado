@@ -4077,3 +4077,12 @@ Continúa los bloques 222 y 223. Liber lo aprobó en la ficha del 27/12/2026.
 - La base reserva a la propia persona crear su cuenta, su contraseña, su correo, su teléfono y la apertura de su sesión.
 - La entrada en línea y la carga del registro anterior siguen igual. P55 sigue abierto.
 - REGLAS, al día. Lineamientos, correos y pantallas, sin cambios.
+
+## 2026-12-27 · Bloque 226 · La dirección es el enlace al mapa
+
+Petición de Liber del 27/12/2026; ajusta el bloque 188.
+
+- «Lugar de la cita», «Lugar del curso» y «Dónde recogerla»: la dirección completa es el enlace a Google Maps, en azul y con el
+  icono al final. Se quita «Abrir en Google Maps». Sin ubicación en `sede_mapa`, la dirección va como texto.
+- «Consulta de trámites» usa las mismas tarjetas: el personal también ve la dirección como enlace.
+- Pruebas: `SOLO=mapa`, al día. Proceso, lineamientos y correos, sin cambios.

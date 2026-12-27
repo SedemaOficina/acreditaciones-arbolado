@@ -4403,8 +4403,8 @@ async function politicaContenido(navegador) {
 
 /* ── Lugar de la sede (decisión de Liber del 21/12/2026, sustituye el bloque «Dónde es» del 23/10/2026, P68; SOLO=mapa) ──
    «Mis trámites» dice dónde ir en el mismo renglón que lo pide: «Lugar de la cita», «Lugar del curso» y «Dónde recogerla»
-   llevan la sede con su dirección, las referencias que falten y un solo enlace «Abrir en Google Maps» a las coordenadas del
-   parámetro sede_mapa, que dice que se abre en otra pestaña. Ya no hay bloque «Dónde es», ni mapa dentro de la página, ni
+   llevan la sede con su dirección, que es el enlace a Google Maps (Liber, 27/12/2026: sin «Abrir en Google Maps» aparte), y
+   las referencias que falten. El enlace va a las coordenadas del parámetro sede_mapa, lleva su icono y dice que se abre en otra pestaña. Ya no hay bloque «Dónde es», ni mapa dentro de la página, ni
    botón «Ver el mapa»: la página no pide nada a Google. Sin dirección, el lugar va «por confirmar» y sin enlace. Sin
    desborde a 320, 390 y 1280 px y axe sin violaciones. */
 async function mapaSede(navegador) {
@@ -4461,7 +4461,7 @@ async function mapaSede(navegador) {
       return { renglon: l.closest('.datos-par').querySelector('dt').textContent, direccion: l.querySelector('.lugar-direccion').textContent,
         pendiente: (l.querySelector('.datos-nota') || {}).textContent || '', alto: a ? a.getBoundingClientRect().height : 0,
         cabe: ficha ? r.right <= ficha.getBoundingClientRect().right + 0.5 : false,
-        enlace: a && { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), texto: a.textContent.replace(/\s+/g, ' ').trim() } };
+        enlace: a && { icono: a.querySelectorAll('svg.icono').length, direccion: (a.querySelector('.lugar-direccion') || {}).textContent, enlaces: l.querySelectorAll('a').length, href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), texto: a.textContent.replace(/\s+/g, ' ').trim() } };
     }),
     viejo: document.querySelectorAll('iframe, [data-mapa-ver], [data-mapa-sede], #t-donde').length,
     porConfirmar: [...document.querySelectorAll('.datos-por-confirmar')].map((d) => `${d.closest('.datos-par').querySelector('dt').textContent}: ${d.textContent}`),
@@ -4469,7 +4469,8 @@ async function mapaSede(navegador) {
   const enlaceBueno = (e) => {
     const destino = e && e.href ? new URL(e.href) : null;
     return Boolean(destino && destino.origin === 'https://www.google.com' && destino.pathname === '/maps/search/' && destino.searchParams.get('query') === `${lat},${lng}`
-      && destino.searchParams.get('api') === '1' && e.target === '_blank' && /noopener/.test(e.rel || '') && e.texto === 'Abrir en Google Maps (se abre en otra pestaña)');
+      && destino.searchParams.get('api') === '1' && e.target === '_blank' && /noopener/.test(e.rel || '') && e.icono === 1 && e.enlaces === 1
+      && Boolean(e.direccion) && e.texto === `${e.direccion} en Google Maps (se abre en otra pestaña)`);
   };
 
   // 1. Todas las personas con cuenta, en teléfono: un lugar con su enlace por cada cita, curso o entrega, y nada más
