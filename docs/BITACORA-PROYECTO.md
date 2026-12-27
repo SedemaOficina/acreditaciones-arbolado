@@ -4069,3 +4069,11 @@ Liber lo aprobó en la ficha del 27/12/2026.
 - «Pídele ayuda a un familiar o a un amigo, o al personal de la Secretaría en el Vivero Nezahualcóyotl», con la dirección y el horario.
 - Sale de la plantilla compartida: inicio, «Crea tu cuenta», «Entrar», la solicitud, la corrección de un documento y «Mis trámites».
 - Reglas, base, correos y lineamientos, sin cambios.
+
+## 2026-12-27 · Bloque 225 · La cuenta y sus datos de entrada son de la propia persona
+
+Continúa los bloques 222 y 223. Liber lo aprobó en la ficha del 27/12/2026.
+
+- La base reserva a la propia persona crear su cuenta, su contraseña, su correo, su teléfono y la apertura de su sesión.
+- La entrada en línea y la carga del registro anterior siguen igual. P55 sigue abierto.
+- REGLAS, al día. Lineamientos, correos y pantallas, sin cambios.
