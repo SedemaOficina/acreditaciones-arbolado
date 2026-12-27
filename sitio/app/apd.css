@@ -789,6 +789,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
      sigue a la vista sin bajar */
   .gr-sigue > #confirmar:not([hidden]) { display: grid; grid-template-columns: minmax(0, 30rem) auto; justify-content: start; align-items: end; column-gap: var(--e-5); }
   .gr-sigue > #confirmar > .campo, .gr-sigue > #confirmar > .acciones { margin-block: 0; }
+  .gr-sigue > #confirmar > .acciones { padding: 0; border: 0; }
   .gr-sigue > #confirmar > .estado-envio { grid-column: 1 / -1; grid-row: 2; }
 }
 /* En teléfono, una celda sin nada que decir no deja su rótulo solo */
