@@ -310,10 +310,10 @@
     }
 
     // En espera de curso o con grupo: el material para preparar el examen, a libro cerrado (decisión 2026-10-18)
-    if (['lista_para_curso', 'inscrita'].includes(s.estado)) {
+    if (APD.CON_MATERIAL.includes(s.estado)) {
       extra.push(el('p', { class: 'ficha-material' }, [
         document.createTextNode('El examen es a libro cerrado. Prepáralo con el '),
-        el('a', { href: `material.html?curso=${encodeURIComponent(s.tipo_acreditacion)}&desde=tramites`, texto: 'material de estudio' }),
+        el('a', { href: `material.html?curso=${encodeURIComponent(s.tipo_acreditacion)}`, texto: 'material de estudio' }),
         document.createTextNode('.')
       ]));
     }
