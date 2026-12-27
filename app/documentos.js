@@ -279,7 +279,7 @@
           ['Último día', fin && fechaLarga(fin)],
           ['Horario', g.hora_entrada ? `De ${APD.hhmm(g.hora_entrada)} a ${salida}, todos los días del curso` : `Hasta las ${salida}`],
           ['Lugar del curso', g.sede || sedeTexto(datos)],
-          ['Examen', c.curso ? `${final === 'Examen' ? 'Al terminar el curso' : `Día ${c.curso.dias_duracion}`}, en el salón de cómputo del PILARES Vivero Nezahualcóyotl` : '']
+          ['Examen', c.curso ? `${final === 'Examen' ? 'Al terminar el curso' : `Día ${c.curso.dias_duracion}`} · ${APD.lugarExamen(datos)}` : '']
         ])]),
         c.curso ? seccion('Para presentar el examen', el('ol', { class: 'doc-pasos' }, [
           el('li', { texto: c.curso.dias_duracion > 1 ? `Asiste al menos ${c.curso.dias_minimos_asistencia} de los ${c.curso.dias_duracion} días del curso.` : 'Asiste al curso completo.' }),
