@@ -437,7 +437,7 @@
         return '';
       } },
     { papel: INSTRUCTOR, quien: INSTRUCTORA, titulo: 'Pasa lista y abre el examen',
-      que: (st, datos) => `Último día, en el salón de cómputo: en «Aplicación de examen», marca a ${nombreDe(st, datos)} como presente. Le sale su código para entrar al examen.`,
+      que: (st, datos) => `Último día del curso: en «Aplicación de examen», marca a ${nombreDe(st, datos)} como presente. Le sale su código para entrar al examen.`,
       pantalla: (st) => `aplicar.html?folio=${encodeURIComponent(st.grupo || '')}`, sesion: 'personal',
       hecho: (st, datos) => {
         const x = inscripcionDe(st, datos);
@@ -458,8 +458,8 @@
         b.click();
         return (await hasta(() => $(`[data-filas] li[data-ins="${x.ins.id}"] .examen-codigo`))) ? '' : 'No se generó el código.';
       } },
-    { papel: 'Persona solicitante, en el salón de cómputo', quien: nombreDe, titulo: 'Presenta el examen',
-      que: (st, datos) => { const x = inscripcionDe(st, datos); const r = x && codigoDe(x); return `Ahora eres la persona frente a la computadora del salón. Escribe tu código${r ? ` ${r.codigo}` : ''}, presiona «Entrar al examen», contesta y envía. Con «Contestar todas bien» del menú de pruebas va más rápido.`; },
+    { papel: 'Persona solicitante, en su examen', quien: nombreDe, titulo: 'Presenta el examen',
+      que: (st, datos) => { const x = inscripcionDe(st, datos); const r = x && codigoDe(x); return `Ahora eres la persona frente a la computadora del examen. Escribe tu código${r ? ` ${r.codigo}` : ''}, presiona «Entrar al examen», contesta y envía. Con «Contestar todas bien» del menú de pruebas va más rápido.`; },
       pantalla: () => 'examen.html', sesion: 'ninguna',
       hecho: (st, datos) => {
         const s = solicitudDe(st, datos);
