@@ -4061,3 +4061,15 @@ Continúa el bloque 222. Liber lo aprobó el 27/12/2026.
 - Una cuenta se bloquea por identidad sólo al registrar en su cita que no es la persona. El estado de una cuenta y el bloqueo de su
   entrada los cambia la Dirección o la administración (`perfiles_reabren`).
 - REGLAS, al día. PROCESO-Y-REGLAS ya lo decía así en su tabla de permisos. Lineamientos, correos y pantallas, sin cambios.
+
+## 2026-12-27 · Bloque por asignar · El examen se presenta en el Vivero
+
+Decisión de Liber del 27/12/2026; sustituye la del 17/10/2026 (salón de cómputo del PILARES).
+
+- `examen_lugar` = «Vivero Nezahualcóyotl». Lo muestran «Mis trámites», «Grupos», la ficha del grupo, «Mis grupos» y «Aplicación de
+  examen». El aviso de inscripción tenía el lugar escrito a mano: ahora sale del parámetro.
+- El pase de lista del último día se llama «Pase de lista del examen»; ninguna pantalla dice «salón de cómputo».
+- En «Qué sigue» de «Mis trámites»: «El día 5 presentas el examen. Lugar: …», para que se lea bien con cualquier valor.
+- P76 (acuerdo con PILARES) queda resuelto; P75 pide ahora definir el espacio del Vivero y revisar sus computadoras.
+- PROCESO-Y-REGLAS (R26, R32, R36 y R67), REGLAS, EXAMEN-SEB y CRITERIOS, al día. Los artículos de los lineamientos y los correos no
+  nombraban el PILARES. Los registros con fecha (auditorías, bitácora, maquetas) se quedan como estaban.

@@ -648,7 +648,7 @@
         { "nombre": "presentado_en", "tipo": "date", "nulo": false, "descripcion": "Fecha del examen" },
         { "nombre": "calificacion", "tipo": "numeric(3,1)", "nulo": false, "descripcion": "De 0.0 a 10.0" },
         { "nombre": "capturado_por", "tipo": "text", "nulo": false, "descripcion": "Cuenta del instructor (acceso) o del sistema de examen en línea. Lo pone la base: la cuenta de la sesión (apd.usuario)" },
-        { "nombre": "origen", "tipo": "text", "nulo": false, "defecto": "'captura'", "descripcion": "captura: la registra el instructor; examen_web: la registra el examen en línea del salón de cómputo del PILARES (R36; prototipo en la versión de prueba)" },
+        { "nombre": "origen", "tipo": "text", "nulo": false, "defecto": "'captura'", "descripcion": "captura: la registra el instructor; examen_web: la registra el examen en línea (R36; prototipo en la versión de prueba)" },
         { "nombre": "capturado_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Captura" }
       ],
       "restricciones": [

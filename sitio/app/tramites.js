@@ -295,8 +295,8 @@
           // De lunes a viernes, con el último día de repaso y examen (ajustes del equipo, 25/10/2026: duración y quinto día)
           sigue = { texto: `Tu curso dura ${c.dias_duracion} ${unDia ? 'día' : 'días, de lunes a viernes'}.`, pasos: [
             unDia ? 'Asiste al curso completo: sin esa asistencia no puedes presentar el examen.' : `Asiste al menos ${c.dias_minimos_asistencia} de los ${c.dias_duracion} días: con menos no puedes presentar el examen.`,
-            unDia ? `Al terminar presentas el examen en ${APD.lugarExamen(datos)}.`
-              : `El día ${c.dias_duracion} presentas el examen en ${APD.lugarExamen(datos)}.`,
+            unDia ? `Al terminar presentas el examen. Lugar: ${APD.lugarExamen(datos)}.`
+              : `El día ${c.dias_duracion} presentas el examen. Lugar: ${APD.lugarExamen(datos)}.`,
             'Lleva tu identificación oficial: sin ella no hay examen.',
             `Apruebas con ${Number(c.calificacion_minima).toFixed(1)} o más, y ese día recoges tu credencial.`
           ] };

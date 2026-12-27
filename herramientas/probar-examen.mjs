@@ -101,7 +101,7 @@ async function enviar(ex) {
   await ap.click(`li[data-ins="${insTarde}"] >> text=Llegó: marcar presente`);
   await ap.waitForSelector(`li[data-ins="${insTarde}"] .examen-codigo`);
   ok(true, 'pase de lista: si llega después se marca presente y aparece su código');
-  ok((await ap.textContent('[data-grupo]')).includes('PILARES'), 'aplicar: el lugar es el salón de cómputo del PILARES');
+  ok((await ap.textContent('[data-grupo]')).includes('Vivero Nezahualcóyotl') && !/PILARES|salón de cómputo/i.test(await ap.textContent('main')), 'aplicar: el lugar es el Vivero Nezahualcóyotl, sin PILARES');
   ok(/^\d{1,2} personas inscritas, 9 con derecho/.test(await ap.textContent('[data-cuenta]')), 'aplicar: resumen del grupo');
   await captura(ap, 'aplicar-inicio-escritorio');
 
