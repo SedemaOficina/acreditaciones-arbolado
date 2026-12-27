@@ -660,7 +660,7 @@
     },
     {
       "nombre": "material_estudio",
-      "descripcion": "Documentos de la Secretaría para preparar el examen (decisión 2026-10-18, Liber): los sube el personal y, publicados, los ve cualquiera en «Material de estudio», sin cuenta. El examen es a libro cerrado: se estudian antes. El archivo vive en el almacén; aquí sólo su clave. Una carga nueva del mismo documento no borra la anterior: la marca como no vigente.",
+      "descripcion": "Documentos de la Secretaría para preparar el examen (decisión 2026-10-18, Liber): los sube el personal y, publicados, los ve en su cuenta quien tiene un examen por presentar (decisión 2026-12-27). El examen es a libro cerrado: se estudian antes. El archivo vive en el almacén; aquí sólo su clave. Una carga nueva del mismo documento no borra la anterior: la marca como no vigente.",
       "columnas": [
         { "nombre": "id", "tipo": "uuid", "nulo": false, "defecto": "gen_random_uuid()", "descripcion": "Identificador interno" },
         { "nombre": "clave", "tipo": "text", "nulo": false, "descripcion": "Documento al que pertenece la carga; se conserva al reemplazar el archivo (por ejemplo norma_poda)" },

@@ -40,9 +40,7 @@
 <aside class="menu-personal" aria-label="Sesión del personal" data-sesion-personal></aside>
 <main class="pagina pagina-amplia" id="contenido">
   <!-- Lo que se acaba de hacer (módulo resultado del estándar) -->
-  <section class="resultado" data-resultado hidden>
-    <div class="acciones" data-resultado-acciones><a class="btn btn-secundario" href="material.html" target="_blank" rel="noopener">Ver la página pública<span class="solo-lector"> (se abre en otra pestaña)</span></a></div>
-  </section>
+  <section class="resultado" data-resultado hidden></section>
   <!-- Lo que el navegador no guardó al publicar u ocultar (versión de prueba, auditoría «intentar romperlo», F4 M2) -->
   <div data-aviso-material hidden></div>
 
@@ -50,9 +48,8 @@
     <div class="grupo-cabeza">
       <div>
         <h2 class="titulo-paso" id="t-material">Material de estudio</h2>
-        <p class="bajada">Lo que se ve en la página pública «Material de estudio». En PDF, hasta <span data-maximo>30 MB</span>.</p>
+        <p class="bajada">Lo ve cada persona en su cuenta, desde que termina su cotejo documental. En PDF, hasta <span data-maximo>30 MB</span>.</p>
       </div>
-      <a class="btn-enlace" href="material.html" target="_blank" rel="noopener">Ver la página pública<span class="solo-lector"> (se abre en otra pestaña)</span></a>
     </div>
 
     <p class="resumen-filtro" role="status" data-cuenta>Cargando el material…</p>
@@ -132,7 +129,7 @@
       </div>
 
       <div data-si="modo=nuevo">
-        <div class="campo" data-campo="publicar" data-uso="Si se ve en la página pública al guardarlo (apd.material_estudio.publicado).">
+        <div class="campo" data-campo="publicar" data-uso="Si lo ven las personas con examen por presentar al guardarlo (apd.material_estudio.publicado).">
           <!-- autocomplete off: decisión del personal. -->
           <label class="casilla"><input class="casilla-input" type="checkbox" id="publicar" name="publicar" value="si" autocomplete="off" checked><span class="casilla-texto"><span class="etiqueta">Publicar al guardar</span></span></label>
         </div>

@@ -23,7 +23,7 @@
   /* ── Personas ── */
   const SOLICITANTE = 'Persona solicitante';
   const PERSONAS = [
-    { clave: 'publico', nombre: 'Sin sesión', papel: 'Público', nota: 'Lo que ve cualquiera: inicio, verificar y material de estudio.' },
+    { clave: 'publico', nombre: 'Sin sesión', papel: 'Público', nota: 'Lo que ve cualquiera: inicio y verificar.' },
     { clave: 'nueva', nombre: 'Persona nueva', papel: SOLICITANTE, nota: 'Con su cuenta recién creada, sin trámites.' },
     { clave: 'podador', nombre: 'Podador(a)', papel: SOLICITANTE, nota: 'Con trámites o acreditación de poda y derribo.' },
     { clave: 'dictaminador', nombre: 'Dictaminador(a)', papel: SOLICITANTE, nota: 'Tiene la de poda y tramita la de dictaminador técnico.' },
@@ -54,7 +54,6 @@
     ['inicio', 'publico', 'Inicio', 'index.html', 'Elegir entre tramitar y verificar; el acceso para personal, al pie.', { como: 'nadie' }],
     ['pasos', 'publico', 'Pasos y requisitos', 'pasos-y-requisitos.html', 'Leer los pasos y abrir los requisitos de cada curso.', { como: 'nadie' }],
     ['verificar', 'publico', 'Verificar una acreditación', 'verificar.html', 'Buscar un número. «Llenar con datos ficticios» pone uno que existe.', { como: 'nadie' }],
-    ['material', 'publico', 'Material de estudio', 'material.html', 'Abrir y descargar los documentos.', { como: 'nadie' }],
     ['cuenta', 'publico', 'Crear cuenta', 'cuenta.html', 'Avanzar paso por paso; dejar algo vacío y ver el mensaje.', { como: 'nadie' }],
     ['entrar', 'publico', 'Entrar', 'entrar.html', 'Entrar con datos correctos y con una contraseña equivocada.', { como: 'nadie' }],
     ['recuperar', 'publico', 'Recuperar la contraseña', 'recuperar.html', 'Pedir el código y crear otra contraseña con él.', { como: 'nadie' }],
@@ -65,6 +64,7 @@
     ['tramites', 'podador', 'Mis trámites', 'tramites.html', 'Ver en qué va su trámite y qué sigue.', { como: 'cita' }],
     ['solicitud-corregir', 'podador', 'Corregir una solicitud', (d) => `solicitud.html?folio=${encodeURIComponent(folioDelCaso('obs-poda', d))}`, 'Cambiar solo lo observado y reenviar.', { como: 'obs-poda' }],
     ['corregir', 'podador', 'Cargar el documento correcto', (d) => `corregir.html?folio=${encodeURIComponent(folioDelCaso('cita-pausa', d))}`, 'Cargar el documento que no coincidió en la cita.', { como: 'cita-pausa' }],
+    ['material', 'podador', 'Material de estudio', 'material.html', 'Abrir y descargar los documentos. Sin cuenta, o antes de terminar el cotejo documental, no se abren.', { como: 'espera' }],
     ['perfil', 'podador', 'Mi perfil', 'datos.html', 'Cambiar su contacto o su fotografía.', { como: 'cita' }],
     ['documento', 'podador', 'Documentos del trámite', (d) => `documento.html?folio=${encodeURIComponent(folioDelCaso('acreditada', d))}`, 'Abrir cada documento e imprimirlo.', { como: 'acreditada' }],
     ['reposicion', 'podador', 'Pedir la reposición de la credencial', (d) => `reposicion.html?numero=${encodeURIComponent(numeroDelCaso('repos-puede', d))}`, 'Elegir el motivo y ver qué pide cada uno.', { como: 'repos-puede' }],

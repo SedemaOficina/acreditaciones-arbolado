@@ -41,6 +41,8 @@ const OCULTOS = {
   'data-cuenta-historial': 'Si la CURP tiene acreditaciones anteriores (registro de Kobo)',
   'data-foto-cambio': 'Mientras la fotografía no está confirmada',
   'data-recordatorio': 'Después de elegir la acreditación (recordatorio arriba de cada paso)',
+  'data-con-material': 'Con un trámite en espera de curso o con grupo',
+  'data-sin-material': 'Sin un trámite en espera de curso o con grupo',
   'data-camara': 'En teléfono o equipo con cámara',
   // «Consulta de trámites» (personal)
   'data-ficha': 'Al abrir el trámite de una persona'

@@ -830,7 +830,7 @@ CREATE TABLE apd.material_estudio (
   CONSTRAINT material_estudio_sha256_ck CHECK (sha256 ~ '^[0-9a-f]{64}$'),
   CONSTRAINT material_estudio_paginas_ck CHECK (paginas > 0)
 );
-COMMENT ON TABLE apd.material_estudio IS 'Documentos de la Secretaría para preparar el examen (decisión 2026-10-18, Liber): los sube el personal y, publicados, los ve cualquiera en «Material de estudio», sin cuenta. El examen es a libro cerrado: se estudian antes. El archivo vive en el almacén; aquí sólo su clave. Una carga nueva del mismo documento no borra la anterior: la marca como no vigente.';
+COMMENT ON TABLE apd.material_estudio IS 'Documentos de la Secretaría para preparar el examen (decisión 2026-10-18, Liber): los sube el personal y, publicados, los ve en su cuenta quien tiene un examen por presentar (decisión 2026-12-27). El examen es a libro cerrado: se estudian antes. El archivo vive en el almacén; aquí sólo su clave. Una carga nueva del mismo documento no borra la anterior: la marca como no vigente.';
 COMMENT ON COLUMN apd.material_estudio.id IS 'Identificador interno';
 COMMENT ON COLUMN apd.material_estudio.clave IS 'Documento al que pertenece la carga; se conserva al reemplazar el archivo (por ejemplo norma_poda)';
 COMMENT ON COLUMN apd.material_estudio.titulo IS 'Nombre del documento como lo lee la persona';

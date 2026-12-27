@@ -707,7 +707,7 @@
       directivo: 'Consulte los grupos de cada curso, solo de lectura.'
     },
     terminados: 'Consulte los grupos que ya concluyeron o se cancelaron, con sus personas y su resultado.',
-    material: 'Suba, reemplace, publique u oculte los documentos del material de estudio que se ven en la página pública.',
+    material: 'Suba, reemplace, publique u oculte los documentos del material de estudio que ve cada persona en su cuenta.',
     'mis-grupos': 'Pase asistencia a sus grupos, aplique el examen el último día y complete lo que les falte; aquí están también los próximos y los terminados.',
     credenciales: 'Emita y entregue la credencial a quienes aprobaron el examen.',
     reposiciones: 'Revise las actas de pérdida o robo y entregue las credenciales repuestas.',

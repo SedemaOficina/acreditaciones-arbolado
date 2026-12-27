@@ -14,9 +14,9 @@ cambia y el contrato no, la prueba falla y dice qué falta.
 
 | Grupo | Llamadas |
 |---|---|
-| Sin cuenta | 5 |
+| Sin cuenta | 3 |
 | Cuenta y entrada de la persona | 6 |
-| Trámite de la persona | 15 |
+| Trámite de la persona | 17 |
 | Archivos | 6 |
 | Personal: inicio, revisión y cita de cotejo | 8 |
 | Personal: atención a una persona | 7 |
@@ -152,22 +152,6 @@ Si una acreditación está vigente. Bloque 2.
 - **Recibe:** formulario `verificar`
 - **Devuelve:** `verificacion`
 - El número que no existe responde 404 con el mismo texto que uno mal escrito.
-
-#### `GET /publico/material`
-
-Lista del material de estudio publicado. Bloque 2.
-
-- **Quién:** Sin cuenta
-- **Pantallas:** `material`
-- **Devuelve:** `material.publico`
-
-#### `GET /publico/material/:clave/archivo`
-
-El PDF de un material publicado. Bloque 5.
-
-- **Quién:** Sin cuenta
-- **Pantallas:** `material`
-- **Devuelve:** El archivo, con su nombre y su tipo. `material.publico`
 
 #### `GET /estado`
 
@@ -366,6 +350,24 @@ Cancelar su solicitud. Bloque 4.
 - **Responde:** `solicitud.propia`
 - **Correos:** S9.persona
 - **Rechazos propios:** `cancelar_tras_cotejo`, `no_es_de_la_persona`
+
+#### `GET /material`
+
+El material de estudio de su examen. Bloque 4.
+
+- **Quién:** Persona solicitante, con su sesión
+- **Pantallas:** `material`
+- **Devuelve:** `material.publicado`, `persona.propia`, `solicitud.minima`
+- Solo con un trámite en `lista_para_curso` o `inscrita`, y solo el de la acreditación de ese trámite (el de dictaminador incluye el de poda). Sin ese trámite, la lista va vacía.
+
+#### `GET /material/:clave/archivo`
+
+El PDF de un material publicado. Bloque 5.
+
+- **Quién:** Persona solicitante, con su sesión
+- **Pantallas:** `material`
+- **Devuelve:** El archivo, con su nombre y su tipo. `material.publicado`
+- Vuelve a comprobar la sesión y el trámite; si no le toca, responde 404. El archivo no tiene una dirección pública ni se guarda en una caché compartida.
 
 #### `GET /acreditaciones/:numero/reposicion`
 
@@ -1296,7 +1298,7 @@ Cada conjunto es lo más que una llamada puede devolver de esa tabla. Ampliar un
 | `correccion.renglon` | `correccion` | id, solicitante_id, solicitud_id, dato, valor_anterior, valor_nuevo, motivo, pedida_en, corregida_por, perfil, corregida_en |
 | `dato.corregible` | `dato_corregible` | clave, nombre, entidad, hasta, evidencia, activo |
 | `material.personal` | `material_estudio` | id, clave, titulo, descripcion, edicion, tipo_acreditacion, temas, orden, publicado, nombre_archivo, tamano_bytes, paginas, vigente, cargado_en |
-| `material.publico` | `material_publico` | id, clave, titulo, descripcion, edicion, tipo_acreditacion, temas, orden, nombre_archivo, tamano_bytes, paginas, cargado_en |
+| `material.publicado` | `material_publicado` | id, clave, titulo, descripcion, edicion, tipo_acreditacion, temas, orden, nombre_archivo, tamano_bytes, paginas, cargado_en |
 | `verificacion` | `verificacion_publica` | numero, nombre, tipo, emitida_en, vigente_desde, vence_en, situacion, cancelada_el |
 
 **Nunca salen por la API:** `contrasena_hash`, `testigo_sha256`, `archivo_clave`, `acta_archivo_clave`, `sha256`, `acta_sha256`, `xml_sha256`, `intentos_fallidos`, `bloqueada_hasta`, `xml`. El XML de una factura solo sale en su propia descarga.
