@@ -32,7 +32,7 @@
      persona) o al agregar personas a un grupo confirmado (a las que entraron); G2 al cambiar la hora del examen (a cada
      persona), al cancelar el grupo (a las que salieron) o a la persona que salió. */
   function correoDelGrupo(hecho, datos, g) {
-    const lugar = $('[data-hecho]');
+    const lugar = $('[data-hecho]:not(.pasos-btn)');
     const ins = datos.inscripcion.filter((i) => i.grupo_id === g.id);
     const personaDe = (i) => { const s = datos.solicitud.find((x) => x.id === i.solicitud_id); return s && APD_CORREO.de(datos.solicitante.find((p) => p.id === s.solicitante_id)); };
     const activas = ins.filter((i) => i.activa).map(personaDe).filter(Boolean);
@@ -78,7 +78,7 @@
     };
     if (!textos[hecho]) return;
     const [tono, titulo, texto] = textos[hecho];
-    APD.pintaAviso($('[data-hecho]'), tono, titulo, texto, true);
+    APD.pintaAviso($('[data-hecho]:not(.pasos-btn)'), tono, titulo, texto, true);
     correoDelGrupo(hecho, datos, g0);
     // Que recargar la página no repita el aviso
     params.delete('hecho'); params.delete('n'); params.delete('no');
