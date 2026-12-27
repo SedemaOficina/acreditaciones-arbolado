@@ -34,6 +34,8 @@ const sinOportunidades = datos.solicitud.find((s) => s.estado === 'concluida_sin
 const enPaso = (e) => { const r = (datos.reposicion || []).find((x) => x.estado === e); return r ? datos.acreditacion.find((a) => a.id === r.acreditacion_id) : null; };
 export const ESTADOS = [
   ['inicio', 'index.html', null],
+  ['pasos-y-requisitos', 'pasos-y-requisitos.html', null],
+  ['acceso-personal', 'acceso-personal.html', null],
   ['crear-cuenta', 'cuenta.html', null],
   ['entrar', 'entrar.html', null],
   ['verificar', 'verificar.html', null],

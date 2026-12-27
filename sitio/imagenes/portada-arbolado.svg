@@ -1,0 +1,760 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600">
+<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3E7D3"/><stop offset=".7" stop-color="#FBF5EA"/></linearGradient><path id="h" d="M0 0C3-4 9-5 14 0C9 5 3 4 0 0Z"/><g id="r"><use href="#h"/><use href="#h" transform="rotate(48) scale(.85)"/><use href="#h" transform="rotate(-48) scale(.85)"/></g></defs>
+<path fill="url(#c)" d="M0 0h480v600H0z"/>
+<circle cx="396" cy="150" r="44" fill="#E6CFA6"/>
+<path fill="#E3D3D2" d="M0 402L40 372L78 345L100 352L122 334L150 346L176 362L214 384L262 352L304 312L322 306L338 312L384 356L430 382L480 398V470H0Z"/>
+<path fill="#FBF7F3" d="M78 345L100 352L122 334L150 346L138 352L124 346L110 360L98 358L84 356ZM304 312L322 306L338 312L354 328L342 326L332 336L320 326L308 334L294 326L288 328Z"/>
+<path fill="#D9BCC3" d="M0 396h46v80h-46z"/>
+<path fill="#EAD9DC" d="M7 406h6v8h-6zM20 406h6v8h-6zM33 406h6v8h-6zM7 422h6v8h-6zM20 422h6v8h-6zM33 422h6v8h-6zM7 438h6v8h-6zM20 438h6v8h-6zM33 438h6v8h-6zM7 454h6v8h-6zM20 454h6v8h-6zM33 454h6v8h-6z"/>
+<path fill="#CFAAB4" d="M46 420h40v56h-40z"/>
+<path fill="#E6D0D5" d="M53 430h6v8h-6zM66 430h6v8h-6zM53 446h6v8h-6zM66 446h6v8h-6z"/>
+<path fill="#D9BCC3" d="M86 378h50v98h-50z"/>
+<path fill="#EAD9DC" d="M93 388h6v8h-6zM106 388h6v8h-6zM119 388h6v8h-6zM93 404h6v8h-6zM106 404h6v8h-6zM119 404h6v8h-6zM93 420h6v8h-6zM106 420h6v8h-6zM119 420h6v8h-6zM93 436h6v8h-6zM106 436h6v8h-6zM119 436h6v8h-6zM93 452h6v8h-6zM106 452h6v8h-6zM119 452h6v8h-6z"/>
+<path fill="#CFAAB4" d="M136 412h38v64h-38z"/>
+<path fill="#E6D0D5" d="M143 422h6v8h-6zM156 422h6v8h-6zM143 438h6v8h-6zM156 438h6v8h-6zM143 454h6v8h-6zM156 454h6v8h-6z"/>
+<path fill="#CFAAB4" d="M330 404h44v72h-44z"/>
+<path fill="#E6D0D5" d="M337 414h6v8h-6zM350 414h6v8h-6zM363 414h6v8h-6zM337 430h6v8h-6zM350 430h6v8h-6zM363 430h6v8h-6zM337 446h6v8h-6zM350 446h6v8h-6zM363 446h6v8h-6z"/>
+<path fill="#D9BCC3" d="M374 366h52v110h-52z"/>
+<path fill="#EAD9DC" d="M381 376h6v8h-6zM394 376h6v8h-6zM407 376h6v8h-6zM381 392h6v8h-6zM394 392h6v8h-6zM407 392h6v8h-6zM381 408h6v8h-6zM394 408h6v8h-6zM407 408h6v8h-6zM381 424h6v8h-6zM394 424h6v8h-6zM407 424h6v8h-6zM381 440h6v8h-6zM394 440h6v8h-6zM407 440h6v8h-6zM381 456h6v8h-6zM394 456h6v8h-6zM407 456h6v8h-6z"/>
+<path fill="#CFAAB4" d="M426 410h54v66h-54z"/>
+<path fill="#E6D0D5" d="M433 420h6v8h-6zM446 420h6v8h-6zM459 420h6v8h-6zM433 436h6v8h-6zM446 436h6v8h-6zM459 436h6v8h-6zM433 452h6v8h-6zM446 452h6v8h-6zM459 452h6v8h-6z"/>
+<path fill="#8FAE8B" d="M0 462q20-14 40-4q18-14 40-2q22-14 44 0q20-12 40 2q24-12 46 0q22-14 44-1q22-12 44 0q24-14 46 1q20-13 42-1q24-13 46 0q24-12 48 3V500H0Z"/>
+<path fill="#C9D6B4" d="M0 480Q240 462 480 480V600H0Z"/>
+<path fill="#EADCC2" d="M0 540Q240 518 480 540V600H0Z"/>
+<path fill="none" stroke="#D8C49E" stroke-width="2" d="M0 540Q240 518 480 540"/>
+<ellipse cx="246" cy="512" rx="120" ry="13" fill="#A9BC93"/><ellipse cx="240" cy="510" rx="52" ry="9" fill="#8A6A4C"/>
+<g fill="#2F5E43"><ellipse cx="150" cy="190" rx="84" ry="66"/><ellipse cx="330" cy="196" rx="86" ry="68"/><ellipse cx="240" cy="120" rx="104" ry="76"/><ellipse cx="100" cy="262" rx="58" ry="44"/><ellipse cx="384" cy="264" rx="56" ry="42"/></g>
+<g fill="#2F5E43">
+<use href="#r" transform="translate(88 205)rotate(238)scale(1.2)"/>
+<use href="#r" transform="translate(173 166)rotate(262)scale(1.2)"/>
+<use href="#r" transform="translate(122 170)rotate(228)scale(1.1)"/>
+<use href="#r" transform="translate(216 223)rotate(355)scale(1.3)"/>
+<use href="#r" transform="translate(105 165)rotate(231)scale(1.3)"/>
+<use href="#r" transform="translate(124 172)rotate(7)scale(1.4)"/>
+<use href="#r" transform="translate(165 195)rotate(123)scale(1.3)"/>
+<use href="#r" transform="translate(159 151)rotate(302)scale(1.4)"/>
+<use href="#r" transform="translate(81 183)rotate(255)scale(0.9)"/>
+<use href="#r" transform="translate(211 218)rotate(208)scale(1.5)"/>
+<use href="#r" transform="translate(230 188)rotate(130)scale(1.1)"/>
+<use href="#r" transform="translate(156 227)rotate(35)scale(1.2)"/>
+<use href="#r" transform="translate(172 204)rotate(148)scale(1.1)"/>
+<use href="#r" transform="translate(227 173)rotate(0)scale(1.0)"/>
+<use href="#r" transform="translate(168 183)rotate(192)scale(1.5)"/>
+<use href="#r" transform="translate(131 201)rotate(322)scale(1.0)"/>
+<use href="#r" transform="translate(127 154)rotate(159)scale(1.1)"/>
+</g>
+<g fill="#3B7050">
+<use href="#r" transform="translate(224 177)rotate(60)scale(1.0)"/>
+<use href="#r" transform="translate(148 183)rotate(238)scale(1.4)"/>
+<use href="#r" transform="translate(179 236)rotate(229)scale(1.2)"/>
+<use href="#r" transform="translate(226 184)rotate(214)scale(1.3)"/>
+<use href="#r" transform="translate(192 220)rotate(108)scale(0.9)"/>
+<use href="#r" transform="translate(207 139)rotate(303)scale(1.1)"/>
+<use href="#r" transform="translate(180 169)rotate(201)scale(1.5)"/>
+<use href="#r" transform="translate(97 159)rotate(21)scale(1.5)"/>
+<use href="#r" transform="translate(160 224)rotate(312)scale(1.1)"/>
+<use href="#r" transform="translate(143 208)rotate(46)scale(1.0)"/>
+<use href="#r" transform="translate(143 183)rotate(188)scale(1.1)"/>
+<use href="#r" transform="translate(68 210)rotate(247)scale(1.4)"/>
+<use href="#r" transform="translate(186 222)rotate(321)scale(1.0)"/>
+<use href="#r" transform="translate(216 156)rotate(127)scale(1.3)"/>
+<use href="#r" transform="translate(188 236)rotate(283)scale(1.0)"/>
+<use href="#r" transform="translate(228 170)rotate(309)scale(0.9)"/>
+<use href="#r" transform="translate(177 197)rotate(262)scale(1.5)"/>
+</g>
+<g fill="#2F5E43">
+<use href="#r" transform="translate(335 255)rotate(131)scale(1.2)"/>
+<use href="#r" transform="translate(382 168)rotate(266)scale(1.0)"/>
+<use href="#r" transform="translate(326 178)rotate(116)scale(1.2)"/>
+<use href="#r" transform="translate(290 150)rotate(37)scale(1.1)"/>
+<use href="#r" transform="translate(365 180)rotate(8)scale(0.9)"/>
+<use href="#r" transform="translate(292 215)rotate(23)scale(1.0)"/>
+<use href="#r" transform="translate(284 235)rotate(67)scale(1.0)"/>
+<use href="#r" transform="translate(369 232)rotate(169)scale(1.3)"/>
+<use href="#r" transform="translate(305 145)rotate(71)scale(1.3)"/>
+<use href="#r" transform="translate(384 173)rotate(183)scale(1.3)"/>
+<use href="#r" transform="translate(343 194)rotate(325)scale(0.9)"/>
+<use href="#r" transform="translate(375 212)rotate(69)scale(1.5)"/>
+<use href="#r" transform="translate(389 220)rotate(22)scale(1.4)"/>
+<use href="#r" transform="translate(324 137)rotate(174)scale(1.1)"/>
+<use href="#r" transform="translate(297 134)rotate(213)scale(1.5)"/>
+<use href="#r" transform="translate(392 205)rotate(7)scale(1.3)"/>
+<use href="#r" transform="translate(280 233)rotate(311)scale(0.9)"/>
+</g>
+<g fill="#3B7050">
+<use href="#r" transform="translate(355 209)rotate(131)scale(1.4)"/>
+<use href="#r" transform="translate(322 152)rotate(355)scale(1.2)"/>
+<use href="#r" transform="translate(254 220)rotate(42)scale(1.2)"/>
+<use href="#r" transform="translate(281 192)rotate(44)scale(1.2)"/>
+<use href="#r" transform="translate(339 255)rotate(254)scale(1.4)"/>
+<use href="#r" transform="translate(297 154)rotate(5)scale(1.1)"/>
+<use href="#r" transform="translate(373 239)rotate(265)scale(1.0)"/>
+<use href="#r" transform="translate(390 164)rotate(226)scale(1.2)"/>
+<use href="#r" transform="translate(333 241)rotate(128)scale(1.0)"/>
+<use href="#r" transform="translate(258 223)rotate(102)scale(1.4)"/>
+<use href="#r" transform="translate(279 232)rotate(162)scale(1.0)"/>
+<use href="#r" transform="translate(365 227)rotate(20)scale(1.3)"/>
+<use href="#r" transform="translate(375 184)rotate(86)scale(1.0)"/>
+<use href="#r" transform="translate(246 208)rotate(211)scale(1.1)"/>
+<use href="#r" transform="translate(258 189)rotate(319)scale(1.2)"/>
+<use href="#r" transform="translate(344 202)rotate(311)scale(0.9)"/>
+<use href="#r" transform="translate(313 144)rotate(158)scale(1.3)"/>
+</g>
+<g fill="#2F5E43">
+<use href="#r" transform="translate(161 95)rotate(207)scale(1.2)"/>
+<use href="#r" transform="translate(336 131)rotate(121)scale(1.4)"/>
+<use href="#r" transform="translate(271 45)rotate(59)scale(1.2)"/>
+<use href="#r" transform="translate(181 73)rotate(188)scale(1.5)"/>
+<use href="#r" transform="translate(221 88)rotate(243)scale(1.1)"/>
+<use href="#r" transform="translate(219 53)rotate(273)scale(1.3)"/>
+<use href="#r" transform="translate(264 157)rotate(177)scale(1.2)"/>
+<use href="#r" transform="translate(312 102)rotate(81)scale(1.1)"/>
+<use href="#r" transform="translate(267 47)rotate(44)scale(1.1)"/>
+<use href="#r" transform="translate(292 89)rotate(230)scale(1.2)"/>
+<use href="#r" transform="translate(168 67)rotate(192)scale(1.2)"/>
+<use href="#r" transform="translate(196 74)rotate(175)scale(1.2)"/>
+<use href="#r" transform="translate(212 91)rotate(328)scale(1.5)"/>
+<use href="#r" transform="translate(278 147)rotate(199)scale(1.5)"/>
+<use href="#r" transform="translate(318 112)rotate(164)scale(1.1)"/>
+<use href="#r" transform="translate(237 110)rotate(258)scale(0.9)"/>
+<use href="#r" transform="translate(166 141)rotate(140)scale(1.2)"/>
+</g>
+<g fill="#3B7050">
+<use href="#r" transform="translate(335 133)rotate(32)scale(1.2)"/>
+<use href="#r" transform="translate(316 133)rotate(351)scale(1.4)"/>
+<use href="#r" transform="translate(266 144)rotate(264)scale(1.4)"/>
+<use href="#r" transform="translate(152 113)rotate(225)scale(1.5)"/>
+<use href="#r" transform="translate(136 124)rotate(44)scale(1.4)"/>
+<use href="#r" transform="translate(166 142)rotate(287)scale(1.3)"/>
+<use href="#r" transform="translate(143 110)rotate(286)scale(1.1)"/>
+<use href="#r" transform="translate(190 52)rotate(312)scale(1.0)"/>
+<use href="#r" transform="translate(302 57)rotate(268)scale(1.1)"/>
+<use href="#r" transform="translate(171 121)rotate(58)scale(1.2)"/>
+<use href="#r" transform="translate(226 112)rotate(22)scale(1.2)"/>
+<use href="#r" transform="translate(162 161)rotate(288)scale(1.0)"/>
+<use href="#r" transform="translate(276 138)rotate(275)scale(1.2)"/>
+<use href="#r" transform="translate(324 86)rotate(206)scale(1.1)"/>
+<use href="#r" transform="translate(202 125)rotate(222)scale(1.4)"/>
+<use href="#r" transform="translate(334 90)rotate(268)scale(1.1)"/>
+<use href="#r" transform="translate(270 178)rotate(133)scale(1.0)"/>
+</g>
+<g fill="#2F5E43">
+<use href="#r" transform="translate(102 255)rotate(99)scale(1.0)"/>
+<use href="#r" transform="translate(132 264)rotate(181)scale(1.0)"/>
+<use href="#r" transform="translate(57 262)rotate(298)scale(1.0)"/>
+<use href="#r" transform="translate(70 260)rotate(101)scale(1.3)"/>
+<use href="#r" transform="translate(107 257)rotate(324)scale(1.1)"/>
+<use href="#r" transform="translate(76 259)rotate(104)scale(1.4)"/>
+<use href="#r" transform="translate(72 257)rotate(110)scale(1.4)"/>
+<use href="#r" transform="translate(57 234)rotate(119)scale(1.4)"/>
+<use href="#r" transform="translate(75 242)rotate(92)scale(1.1)"/>
+<use href="#r" transform="translate(77 303)rotate(111)scale(1.4)"/>
+<use href="#r" transform="translate(106 276)rotate(122)scale(1.0)"/>
+<use href="#r" transform="translate(132 277)rotate(222)scale(1.4)"/>
+<use href="#r" transform="translate(52 282)rotate(64)scale(1.0)"/>
+<use href="#r" transform="translate(62 232)rotate(49)scale(1.0)"/>
+<use href="#r" transform="translate(76 221)rotate(184)scale(1.0)"/>
+<use href="#r" transform="translate(47 261)rotate(257)scale(1.5)"/>
+<use href="#r" transform="translate(127 225)rotate(246)scale(1.0)"/>
+</g>
+<g fill="#3B7050">
+<use href="#r" transform="translate(144 270)rotate(263)scale(1.4)"/>
+<use href="#r" transform="translate(74 264)rotate(58)scale(1.0)"/>
+<use href="#r" transform="translate(133 223)rotate(344)scale(1.0)"/>
+<use href="#r" transform="translate(155 279)rotate(236)scale(0.9)"/>
+<use href="#r" transform="translate(131 279)rotate(218)scale(1.2)"/>
+<use href="#r" transform="translate(57 277)rotate(6)scale(1.3)"/>
+<use href="#r" transform="translate(126 267)rotate(208)scale(1.2)"/>
+<use href="#r" transform="translate(97 232)rotate(99)scale(1.3)"/>
+<use href="#r" transform="translate(145 285)rotate(165)scale(1.4)"/>
+<use href="#r" transform="translate(116 225)rotate(322)scale(1.5)"/>
+<use href="#r" transform="translate(76 253)rotate(299)scale(1.5)"/>
+<use href="#r" transform="translate(110 240)rotate(59)scale(1.3)"/>
+<use href="#r" transform="translate(110 220)rotate(207)scale(1.0)"/>
+<use href="#r" transform="translate(78 292)rotate(189)scale(1.4)"/>
+<use href="#r" transform="translate(104 232)rotate(94)scale(0.9)"/>
+<use href="#r" transform="translate(77 289)rotate(5)scale(1.4)"/>
+<use href="#r" transform="translate(158 259)rotate(25)scale(1.0)"/>
+</g>
+<g fill="#2F5E43">
+<use href="#r" transform="translate(429 251)rotate(172)scale(1.0)"/>
+<use href="#r" transform="translate(363 275)rotate(39)scale(1.1)"/>
+<use href="#r" transform="translate(431 264)rotate(359)scale(1.0)"/>
+<use href="#r" transform="translate(349 285)rotate(58)scale(1.3)"/>
+<use href="#r" transform="translate(382 241)rotate(205)scale(1.2)"/>
+<use href="#r" transform="translate(387 228)rotate(5)scale(1.0)"/>
+<use href="#r" transform="translate(384 307)rotate(281)scale(1.2)"/>
+<use href="#r" transform="translate(347 280)rotate(51)scale(1.3)"/>
+<use href="#r" transform="translate(390 252)rotate(305)scale(1.3)"/>
+<use href="#r" transform="translate(419 256)rotate(81)scale(1.1)"/>
+<use href="#r" transform="translate(438 256)rotate(277)scale(1.3)"/>
+<use href="#r" transform="translate(438 280)rotate(215)scale(1.1)"/>
+<use href="#r" transform="translate(357 279)rotate(271)scale(1.1)"/>
+<use href="#r" transform="translate(359 236)rotate(145)scale(1.3)"/>
+<use href="#r" transform="translate(384 257)rotate(125)scale(1.3)"/>
+<use href="#r" transform="translate(359 243)rotate(350)scale(1.1)"/>
+<use href="#r" transform="translate(425 241)rotate(25)scale(1.2)"/>
+</g>
+<g fill="#3B7050">
+<use href="#r" transform="translate(378 239)rotate(114)scale(1.2)"/>
+<use href="#r" transform="translate(326 270)rotate(124)scale(0.9)"/>
+<use href="#r" transform="translate(427 287)rotate(239)scale(1.0)"/>
+<use href="#r" transform="translate(412 258)rotate(58)scale(0.9)"/>
+<use href="#r" transform="translate(366 272)rotate(26)scale(1.1)"/>
+<use href="#r" transform="translate(404 286)rotate(71)scale(1.3)"/>
+<use href="#r" transform="translate(355 270)rotate(298)scale(1.3)"/>
+<use href="#r" transform="translate(351 293)rotate(70)scale(1.5)"/>
+<use href="#r" transform="translate(381 242)rotate(58)scale(1.2)"/>
+<use href="#r" transform="translate(369 294)rotate(183)scale(1.1)"/>
+<use href="#r" transform="translate(345 240)rotate(357)scale(1.3)"/>
+<use href="#r" transform="translate(350 235)rotate(97)scale(1.5)"/>
+<use href="#r" transform="translate(336 264)rotate(100)scale(1.4)"/>
+<use href="#r" transform="translate(398 267)rotate(138)scale(1.1)"/>
+<use href="#r" transform="translate(395 265)rotate(113)scale(1.2)"/>
+<use href="#r" transform="translate(400 270)rotate(346)scale(1.0)"/>
+<use href="#r" transform="translate(390 308)rotate(247)scale(1.2)"/>
+</g>
+<g fill="none" stroke="#6E4F3A" stroke-linecap="round"><path stroke-width="15" d="M240 372C232 322 196 300 160 252"/><path stroke-width="14" d="M246 366C258 316 290 296 326 246"/><path stroke-width="14" d="M243 370C244 310 236 250 244 170"/><path stroke-width="8" d="M186 283C160 276 130 274 104 262M296 286C326 276 352 276 380 262M160 252C150 230 146 214 146 190M326 246C334 226 334 210 334 190M240 250C220 220 204 190 198 160M243 230C262 200 276 180 284 150"/></g>
+<path fill="#6E4F3A" d="M226 350C230 410 226 470 206 512C222 506 230 508 240 513C250 507 262 507 278 512C258 470 254 410 260 350Z"/>
+<path fill="none" stroke="#8B6950" stroke-width="3" stroke-linecap="round" d="M238 372C240 420 238 460 230 496M248 384C247 424 250 456 256 488"/>
+<ellipse cx="243" cy="408" rx="6" ry="8" fill="#C9A77E"/><ellipse cx="243" cy="408" rx="3" ry="4.500" fill="#8B6950"/>
+<g fill="#4A8560"><ellipse cx="128" cy="206" rx="56" ry="38"/><ellipse cx="214" cy="150" rx="60" ry="40"/><ellipse cx="300" cy="132" rx="58" ry="40"/><ellipse cx="356" cy="208" rx="54" ry="38"/><ellipse cx="246" cy="84" rx="62" ry="38"/><ellipse cx="180" cy="240" rx="38" ry="22"/><ellipse cx="300" cy="232" rx="40" ry="22"/><ellipse cx="92" cy="254" rx="42" ry="26"/><ellipse cx="394" cy="256" rx="38" ry="26"/></g>
+<g fill="#4A8560">
+<use href="#r" transform="translate(136 229)rotate(68)scale(1.4)"/>
+<use href="#r" transform="translate(146 212)rotate(319)scale(1.4)"/>
+<use href="#r" transform="translate(133 179)rotate(132)scale(1.1)"/>
+<use href="#r" transform="translate(142 219)rotate(305)scale(1.1)"/>
+<use href="#r" transform="translate(79 195)rotate(94)scale(1.2)"/>
+<use href="#r" transform="translate(115 215)rotate(165)scale(0.9)"/>
+<use href="#r" transform="translate(166 221)rotate(248)scale(1.4)"/>
+<use href="#r" transform="translate(76 214)rotate(4)scale(0.9)"/>
+<use href="#r" transform="translate(139 238)rotate(41)scale(1.3)"/>
+<use href="#r" transform="translate(76 207)rotate(167)scale(1.1)"/>
+<use href="#r" transform="translate(150 225)rotate(167)scale(1.1)"/>
+<use href="#r" transform="translate(165 229)rotate(291)scale(1.3)"/>
+<use href="#r" transform="translate(168 186)rotate(142)scale(1.2)"/>
+<use href="#r" transform="translate(139 185)rotate(162)scale(1.0)"/>
+<use href="#r" transform="translate(177 199)rotate(264)scale(1.0)"/>
+<use href="#r" transform="translate(105 225)rotate(186)scale(1.3)"/>
+</g>
+<g fill="#5E9A6C">
+<use href="#r" transform="translate(83 187)rotate(288)scale(1.1)"/>
+<use href="#r" transform="translate(110 216)rotate(302)scale(1.2)"/>
+<use href="#r" transform="translate(151 238)rotate(144)scale(1.4)"/>
+<use href="#r" transform="translate(131 216)rotate(81)scale(1.2)"/>
+<use href="#r" transform="translate(175 199)rotate(216)scale(0.9)"/>
+<use href="#r" transform="translate(78 195)rotate(43)scale(1.1)"/>
+<use href="#r" transform="translate(125 219)rotate(160)scale(1.0)"/>
+<use href="#r" transform="translate(113 194)rotate(332)scale(1.2)"/>
+<use href="#r" transform="translate(118 178)rotate(267)scale(1.1)"/>
+<use href="#r" transform="translate(94 212)rotate(170)scale(1.3)"/>
+<use href="#r" transform="translate(85 207)rotate(37)scale(1.3)"/>
+<use href="#r" transform="translate(161 193)rotate(341)scale(1.1)"/>
+<use href="#r" transform="translate(164 207)rotate(45)scale(1.4)"/>
+<use href="#r" transform="translate(174 197)rotate(268)scale(1.1)"/>
+<use href="#r" transform="translate(148 207)rotate(215)scale(1.4)"/>
+<use href="#r" transform="translate(129 223)rotate(325)scale(1.1)"/>
+</g>
+<g fill="#4A8560">
+<use href="#r" transform="translate(228 167)rotate(217)scale(1.2)"/>
+<use href="#r" transform="translate(205 190)rotate(241)scale(1.1)"/>
+<use href="#r" transform="translate(252 173)rotate(91)scale(1.4)"/>
+<use href="#r" transform="translate(214 144)rotate(246)scale(1.4)"/>
+<use href="#r" transform="translate(234 153)rotate(94)scale(1.1)"/>
+<use href="#r" transform="translate(173 132)rotate(241)scale(1.3)"/>
+<use href="#r" transform="translate(218 168)rotate(143)scale(1.1)"/>
+<use href="#r" transform="translate(266 128)rotate(320)scale(1.2)"/>
+<use href="#r" transform="translate(232 123)rotate(133)scale(1.2)"/>
+<use href="#r" transform="translate(164 174)rotate(338)scale(1.2)"/>
+<use href="#r" transform="translate(256 142)rotate(113)scale(1.1)"/>
+<use href="#r" transform="translate(219 165)rotate(197)scale(1.5)"/>
+<use href="#r" transform="translate(229 114)rotate(29)scale(1.3)"/>
+<use href="#r" transform="translate(215 154)rotate(241)scale(1.4)"/>
+<use href="#r" transform="translate(184 157)rotate(215)scale(1.3)"/>
+<use href="#r" transform="translate(228 164)rotate(164)scale(1.0)"/>
+</g>
+<g fill="#5E9A6C">
+<use href="#r" transform="translate(262 129)rotate(67)scale(1.3)"/>
+<use href="#r" transform="translate(246 149)rotate(273)scale(0.9)"/>
+<use href="#r" transform="translate(190 142)rotate(104)scale(1.4)"/>
+<use href="#r" transform="translate(246 118)rotate(42)scale(1.1)"/>
+<use href="#r" transform="translate(180 129)rotate(245)scale(1.3)"/>
+<use href="#r" transform="translate(261 169)rotate(278)scale(1.4)"/>
+<use href="#r" transform="translate(196 186)rotate(213)scale(1.0)"/>
+<use href="#r" transform="translate(191 115)rotate(225)scale(1.0)"/>
+<use href="#r" transform="translate(170 142)rotate(80)scale(1.5)"/>
+<use href="#r" transform="translate(249 145)rotate(207)scale(0.9)"/>
+<use href="#r" transform="translate(199 178)rotate(34)scale(1.1)"/>
+<use href="#r" transform="translate(206 137)rotate(201)scale(1.3)"/>
+<use href="#r" transform="translate(213 112)rotate(62)scale(1.3)"/>
+<use href="#r" transform="translate(253 152)rotate(243)scale(1.0)"/>
+<use href="#r" transform="translate(175 139)rotate(5)scale(1.4)"/>
+<use href="#r" transform="translate(244 120)rotate(315)scale(1.0)"/>
+</g>
+<g fill="#4A8560">
+<use href="#r" transform="translate(259 102)rotate(152)scale(1.5)"/>
+<use href="#r" transform="translate(301 100)rotate(44)scale(1.1)"/>
+<use href="#r" transform="translate(316 167)rotate(168)scale(1.1)"/>
+<use href="#r" transform="translate(294 161)rotate(327)scale(1.1)"/>
+<use href="#r" transform="translate(309 120)rotate(72)scale(1.3)"/>
+<use href="#r" transform="translate(333 157)rotate(91)scale(1.0)"/>
+<use href="#r" transform="translate(254 155)rotate(303)scale(1.3)"/>
+<use href="#r" transform="translate(309 137)rotate(63)scale(1.2)"/>
+<use href="#r" transform="translate(305 107)rotate(218)scale(1.5)"/>
+<use href="#r" transform="translate(318 147)rotate(75)scale(1.4)"/>
+<use href="#r" transform="translate(274 148)rotate(211)scale(1.3)"/>
+<use href="#r" transform="translate(293 99)rotate(162)scale(1.5)"/>
+<use href="#r" transform="translate(312 98)rotate(311)scale(1.2)"/>
+<use href="#r" transform="translate(298 151)rotate(157)scale(1.3)"/>
+<use href="#r" transform="translate(329 148)rotate(260)scale(1.1)"/>
+<use href="#r" transform="translate(295 145)rotate(81)scale(1.1)"/>
+</g>
+<g fill="#5E9A6C">
+<use href="#r" transform="translate(268 126)rotate(119)scale(1.1)"/>
+<use href="#r" transform="translate(277 132)rotate(101)scale(1.5)"/>
+<use href="#r" transform="translate(249 128)rotate(100)scale(1.2)"/>
+<use href="#r" transform="translate(349 138)rotate(42)scale(1.0)"/>
+<use href="#r" transform="translate(261 136)rotate(170)scale(1.1)"/>
+<use href="#r" transform="translate(333 121)rotate(237)scale(1.4)"/>
+<use href="#r" transform="translate(250 143)rotate(122)scale(1.4)"/>
+<use href="#r" transform="translate(256 123)rotate(286)scale(1.4)"/>
+<use href="#r" transform="translate(326 164)rotate(171)scale(1.3)"/>
+<use href="#r" transform="translate(340 159)rotate(147)scale(1.3)"/>
+<use href="#r" transform="translate(265 160)rotate(185)scale(1.4)"/>
+<use href="#r" transform="translate(318 161)rotate(39)scale(1.2)"/>
+<use href="#r" transform="translate(256 154)rotate(337)scale(1.0)"/>
+<use href="#r" transform="translate(302 92)rotate(195)scale(1.3)"/>
+<use href="#r" transform="translate(266 103)rotate(81)scale(1.0)"/>
+<use href="#r" transform="translate(277 135)rotate(197)scale(1.0)"/>
+</g>
+<g fill="#4A8560">
+<use href="#r" transform="translate(329 221)rotate(67)scale(1.1)"/>
+<use href="#r" transform="translate(326 198)rotate(328)scale(1.4)"/>
+<use href="#r" transform="translate(347 172)rotate(206)scale(1.5)"/>
+<use href="#r" transform="translate(324 191)rotate(210)scale(1.4)"/>
+<use href="#r" transform="translate(393 192)rotate(208)scale(1.4)"/>
+<use href="#r" transform="translate(299 212)rotate(353)scale(1.1)"/>
+<use href="#r" transform="translate(317 220)rotate(269)scale(1.1)"/>
+<use href="#r" transform="translate(319 205)rotate(12)scale(1.1)"/>
+<use href="#r" transform="translate(402 220)rotate(221)scale(1.3)"/>
+<use href="#r" transform="translate(316 188)rotate(156)scale(1.4)"/>
+<use href="#r" transform="translate(376 194)rotate(228)scale(1.0)"/>
+<use href="#r" transform="translate(395 179)rotate(243)scale(1.3)"/>
+<use href="#r" transform="translate(329 205)rotate(156)scale(1.3)"/>
+<use href="#r" transform="translate(406 194)rotate(340)scale(1.1)"/>
+<use href="#r" transform="translate(315 199)rotate(84)scale(1.0)"/>
+<use href="#r" transform="translate(355 177)rotate(36)scale(1.0)"/>
+</g>
+<g fill="#5E9A6C">
+<use href="#r" transform="translate(361 194)rotate(275)scale(1.2)"/>
+<use href="#r" transform="translate(326 214)rotate(153)scale(0.9)"/>
+<use href="#r" transform="translate(374 232)rotate(230)scale(1.4)"/>
+<use href="#r" transform="translate(329 223)rotate(299)scale(1.0)"/>
+<use href="#r" transform="translate(343 234)rotate(160)scale(1.1)"/>
+<use href="#r" transform="translate(301 208)rotate(241)scale(1.4)"/>
+<use href="#r" transform="translate(371 244)rotate(354)scale(1.4)"/>
+<use href="#r" transform="translate(374 243)rotate(181)scale(1.4)"/>
+<use href="#r" transform="translate(401 211)rotate(357)scale(1.5)"/>
+<use href="#r" transform="translate(369 239)rotate(98)scale(1.5)"/>
+<use href="#r" transform="translate(401 203)rotate(156)scale(1.3)"/>
+<use href="#r" transform="translate(335 244)rotate(215)scale(1.3)"/>
+<use href="#r" transform="translate(387 234)rotate(227)scale(1.1)"/>
+<use href="#r" transform="translate(382 241)rotate(61)scale(1.3)"/>
+<use href="#r" transform="translate(364 224)rotate(120)scale(1.2)"/>
+<use href="#r" transform="translate(348 229)rotate(338)scale(1.2)"/>
+</g>
+<g fill="#4A8560">
+<use href="#r" transform="translate(281 104)rotate(154)scale(1.4)"/>
+<use href="#r" transform="translate(259 102)rotate(67)scale(1.3)"/>
+<use href="#r" transform="translate(300 106)rotate(225)scale(1.5)"/>
+<use href="#r" transform="translate(301 101)rotate(3)scale(1.3)"/>
+<use href="#r" transform="translate(239 104)rotate(291)scale(1.0)"/>
+<use href="#r" transform="translate(234 119)rotate(125)scale(1.0)"/>
+<use href="#r" transform="translate(245 77)rotate(77)scale(1.5)"/>
+<use href="#r" transform="translate(289 90)rotate(299)scale(1.1)"/>
+<use href="#r" transform="translate(287 72)rotate(92)scale(0.9)"/>
+<use href="#r" transform="translate(256 45)rotate(164)scale(1.3)"/>
+<use href="#r" transform="translate(256 55)rotate(258)scale(1.4)"/>
+<use href="#r" transform="translate(203 54)rotate(272)scale(1.0)"/>
+<use href="#r" transform="translate(251 68)rotate(311)scale(1.2)"/>
+<use href="#r" transform="translate(222 58)rotate(131)scale(1.4)"/>
+<use href="#r" transform="translate(254 65)rotate(250)scale(1.2)"/>
+<use href="#r" transform="translate(276 59)rotate(133)scale(0.9)"/>
+</g>
+<g fill="#5E9A6C">
+<use href="#r" transform="translate(201 64)rotate(293)scale(1.2)"/>
+<use href="#r" transform="translate(273 68)rotate(311)scale(0.9)"/>
+<use href="#r" transform="translate(203 85)rotate(226)scale(1.3)"/>
+<use href="#r" transform="translate(253 78)rotate(58)scale(1.4)"/>
+<use href="#r" transform="translate(203 71)rotate(121)scale(1.3)"/>
+<use href="#r" transform="translate(286 93)rotate(356)scale(1.1)"/>
+<use href="#r" transform="translate(212 63)rotate(135)scale(1.4)"/>
+<use href="#r" transform="translate(194 84)rotate(261)scale(1.0)"/>
+<use href="#r" transform="translate(245 100)rotate(353)scale(1.3)"/>
+<use href="#r" transform="translate(210 68)rotate(161)scale(1.1)"/>
+<use href="#r" transform="translate(226 98)rotate(21)scale(1.0)"/>
+<use href="#r" transform="translate(248 52)rotate(68)scale(1.0)"/>
+<use href="#r" transform="translate(192 94)rotate(20)scale(0.9)"/>
+<use href="#r" transform="translate(206 100)rotate(46)scale(1.1)"/>
+<use href="#r" transform="translate(233 110)rotate(39)scale(1.5)"/>
+<use href="#r" transform="translate(223 53)rotate(313)scale(1.0)"/>
+</g>
+<g fill="#4A8560">
+<use href="#r" transform="translate(179 259)rotate(123)scale(1.2)"/>
+<use href="#r" transform="translate(197 246)rotate(158)scale(1.1)"/>
+<use href="#r" transform="translate(212 238)rotate(20)scale(1.0)"/>
+<use href="#r" transform="translate(145 227)rotate(175)scale(1.2)"/>
+<use href="#r" transform="translate(213 228)rotate(90)scale(1.2)"/>
+<use href="#r" transform="translate(151 254)rotate(195)scale(1.1)"/>
+<use href="#r" transform="translate(205 245)rotate(126)scale(1.0)"/>
+<use href="#r" transform="translate(164 237)rotate(104)scale(1.1)"/>
+<use href="#r" transform="translate(150 228)rotate(241)scale(1.2)"/>
+<use href="#r" transform="translate(214 239)rotate(249)scale(1.0)"/>
+<use href="#r" transform="translate(172 245)rotate(353)scale(1.1)"/>
+<use href="#r" transform="translate(211 234)rotate(265)scale(1.0)"/>
+<use href="#r" transform="translate(178 256)rotate(332)scale(1.3)"/>
+<use href="#r" transform="translate(177 255)rotate(78)scale(1.3)"/>
+<use href="#r" transform="translate(183 231)rotate(123)scale(1.3)"/>
+<use href="#r" transform="translate(185 238)rotate(164)scale(1.4)"/>
+</g>
+<g fill="#5E9A6C">
+<use href="#r" transform="translate(144 247)rotate(195)scale(1.1)"/>
+<use href="#r" transform="translate(184 222)rotate(28)scale(1.1)"/>
+<use href="#r" transform="translate(158 229)rotate(96)scale(1.0)"/>
+<use href="#r" transform="translate(174 237)rotate(159)scale(1.1)"/>
+<use href="#r" transform="translate(146 243)rotate(264)scale(1.3)"/>
+<use href="#r" transform="translate(178 261)rotate(341)scale(1.1)"/>
+<use href="#r" transform="translate(207 224)rotate(273)scale(1.3)"/>
+<use href="#r" transform="translate(159 249)rotate(182)scale(1.0)"/>
+<use href="#r" transform="translate(174 254)rotate(110)scale(1.0)"/>
+<use href="#r" transform="translate(201 222)rotate(247)scale(1.2)"/>
+<use href="#r" transform="translate(195 217)rotate(152)scale(1.3)"/>
+<use href="#r" transform="translate(215 249)rotate(285)scale(1.3)"/>
+<use href="#r" transform="translate(160 219)rotate(191)scale(1.0)"/>
+<use href="#r" transform="translate(172 234)rotate(218)scale(1.0)"/>
+<use href="#r" transform="translate(151 241)rotate(168)scale(1.1)"/>
+<use href="#r" transform="translate(174 229)rotate(206)scale(1.0)"/>
+</g>
+<g fill="#4A8560">
+<use href="#r" transform="translate(303 217)rotate(122)scale(1.2)"/>
+<use href="#r" transform="translate(298 208)rotate(77)scale(1.2)"/>
+<use href="#r" transform="translate(298 255)rotate(157)scale(1.3)"/>
+<use href="#r" transform="translate(327 234)rotate(186)scale(1.4)"/>
+<use href="#r" transform="translate(319 225)rotate(193)scale(1.2)"/>
+<use href="#r" transform="translate(275 223)rotate(166)scale(1.4)"/>
+<use href="#r" transform="translate(307 234)rotate(165)scale(1.4)"/>
+<use href="#r" transform="translate(280 227)rotate(342)scale(1.4)"/>
+<use href="#r" transform="translate(283 220)rotate(174)scale(1.5)"/>
+<use href="#r" transform="translate(279 246)rotate(110)scale(1.4)"/>
+<use href="#r" transform="translate(276 218)rotate(210)scale(1.3)"/>
+<use href="#r" transform="translate(310 235)rotate(237)scale(1.4)"/>
+<use href="#r" transform="translate(270 248)rotate(19)scale(1.4)"/>
+<use href="#r" transform="translate(291 220)rotate(253)scale(1.1)"/>
+<use href="#r" transform="translate(316 231)rotate(98)scale(1.1)"/>
+<use href="#r" transform="translate(299 244)rotate(266)scale(0.9)"/>
+</g>
+<g fill="#5E9A6C">
+<use href="#r" transform="translate(274 228)rotate(122)scale(1.2)"/>
+<use href="#r" transform="translate(322 214)rotate(40)scale(1.3)"/>
+<use href="#r" transform="translate(264 224)rotate(170)scale(1.1)"/>
+<use href="#r" transform="translate(305 234)rotate(106)scale(1.3)"/>
+<use href="#r" transform="translate(284 209)rotate(82)scale(1.0)"/>
+<use href="#r" transform="translate(278 220)rotate(288)scale(1.1)"/>
+<use href="#r" transform="translate(278 240)rotate(342)scale(1.2)"/>
+<use href="#r" transform="translate(302 244)rotate(166)scale(1.3)"/>
+<use href="#r" transform="translate(332 221)rotate(32)scale(1.5)"/>
+<use href="#r" transform="translate(317 211)rotate(158)scale(1.0)"/>
+<use href="#r" transform="translate(264 239)rotate(246)scale(0.9)"/>
+<use href="#r" transform="translate(280 221)rotate(246)scale(0.9)"/>
+<use href="#r" transform="translate(299 250)rotate(355)scale(1.1)"/>
+<use href="#r" transform="translate(295 220)rotate(349)scale(1.1)"/>
+<use href="#r" transform="translate(281 251)rotate(288)scale(1.4)"/>
+<use href="#r" transform="translate(275 225)rotate(64)scale(1.3)"/>
+</g>
+<g fill="#4A8560">
+<use href="#r" transform="translate(112 231)rotate(64)scale(1.0)"/>
+<use href="#r" transform="translate(74 243)rotate(333)scale(1.0)"/>
+<use href="#r" transform="translate(126 256)rotate(68)scale(1.1)"/>
+<use href="#r" transform="translate(89 268)rotate(340)scale(1.1)"/>
+<use href="#r" transform="translate(133 242)rotate(24)scale(1.0)"/>
+<use href="#r" transform="translate(134 254)rotate(99)scale(1.1)"/>
+<use href="#r" transform="translate(87 225)rotate(61)scale(1.1)"/>
+<use href="#r" transform="translate(126 239)rotate(247)scale(1.0)"/>
+<use href="#r" transform="translate(119 262)rotate(332)scale(1.1)"/>
+<use href="#r" transform="translate(65 268)rotate(72)scale(1.5)"/>
+<use href="#r" transform="translate(63 269)rotate(279)scale(1.1)"/>
+<use href="#r" transform="translate(112 240)rotate(54)scale(1.2)"/>
+<use href="#r" transform="translate(126 238)rotate(221)scale(1.0)"/>
+<use href="#r" transform="translate(89 258)rotate(289)scale(1.2)"/>
+<use href="#r" transform="translate(88 272)rotate(164)scale(1.0)"/>
+<use href="#r" transform="translate(65 256)rotate(132)scale(1.2)"/>
+</g>
+<g fill="#5E9A6C">
+<use href="#r" transform="translate(94 256)rotate(158)scale(1.3)"/>
+<use href="#r" transform="translate(118 254)rotate(71)scale(1.5)"/>
+<use href="#r" transform="translate(104 280)rotate(247)scale(0.9)"/>
+<use href="#r" transform="translate(72 271)rotate(285)scale(0.9)"/>
+<use href="#r" transform="translate(57 247)rotate(318)scale(1.1)"/>
+<use href="#r" transform="translate(101 268)rotate(127)scale(1.5)"/>
+<use href="#r" transform="translate(54 263)rotate(24)scale(1.0)"/>
+<use href="#r" transform="translate(110 256)rotate(60)scale(1.3)"/>
+<use href="#r" transform="translate(91 258)rotate(284)scale(1.1)"/>
+<use href="#r" transform="translate(87 254)rotate(107)scale(0.9)"/>
+<use href="#r" transform="translate(66 273)rotate(135)scale(1.4)"/>
+<use href="#r" transform="translate(102 230)rotate(204)scale(1.1)"/>
+<use href="#r" transform="translate(56 249)rotate(51)scale(1.5)"/>
+<use href="#r" transform="translate(51 257)rotate(209)scale(1.1)"/>
+<use href="#r" transform="translate(98 252)rotate(295)scale(1.0)"/>
+<use href="#r" transform="translate(75 276)rotate(259)scale(1.3)"/>
+</g>
+<g fill="#4A8560">
+<use href="#r" transform="translate(403 240)rotate(326)scale(1.2)"/>
+<use href="#r" transform="translate(390 263)rotate(334)scale(1.1)"/>
+<use href="#r" transform="translate(414 265)rotate(92)scale(1.0)"/>
+<use href="#r" transform="translate(393 235)rotate(348)scale(1.0)"/>
+<use href="#r" transform="translate(385 265)rotate(190)scale(1.1)"/>
+<use href="#r" transform="translate(390 257)rotate(257)scale(0.9)"/>
+<use href="#r" transform="translate(427 272)rotate(104)scale(0.9)"/>
+<use href="#r" transform="translate(399 263)rotate(301)scale(1.0)"/>
+<use href="#r" transform="translate(421 255)rotate(112)scale(1.2)"/>
+<use href="#r" transform="translate(401 229)rotate(139)scale(0.9)"/>
+<use href="#r" transform="translate(364 274)rotate(93)scale(1.4)"/>
+<use href="#r" transform="translate(390 256)rotate(324)scale(1.3)"/>
+<use href="#r" transform="translate(402 252)rotate(315)scale(1.3)"/>
+<use href="#r" transform="translate(423 239)rotate(321)scale(1.2)"/>
+<use href="#r" transform="translate(433 251)rotate(62)scale(1.4)"/>
+<use href="#r" transform="translate(384 238)rotate(340)scale(1.2)"/>
+</g>
+<g fill="#5E9A6C">
+<use href="#r" transform="translate(409 238)rotate(192)scale(1.3)"/>
+<use href="#r" transform="translate(368 247)rotate(16)scale(1.2)"/>
+<use href="#r" transform="translate(373 261)rotate(23)scale(1.3)"/>
+<use href="#r" transform="translate(409 251)rotate(239)scale(1.1)"/>
+<use href="#r" transform="translate(393 279)rotate(96)scale(1.3)"/>
+<use href="#r" transform="translate(420 255)rotate(64)scale(1.4)"/>
+<use href="#r" transform="translate(405 250)rotate(95)scale(1.4)"/>
+<use href="#r" transform="translate(371 233)rotate(58)scale(1.4)"/>
+<use href="#r" transform="translate(353 254)rotate(33)scale(1.0)"/>
+<use href="#r" transform="translate(417 260)rotate(265)scale(1.4)"/>
+<use href="#r" transform="translate(365 262)rotate(218)scale(1.0)"/>
+<use href="#r" transform="translate(388 279)rotate(37)scale(1.0)"/>
+<use href="#r" transform="translate(361 265)rotate(123)scale(0.9)"/>
+<use href="#r" transform="translate(384 256)rotate(281)scale(1.5)"/>
+<use href="#r" transform="translate(430 267)rotate(187)scale(1.0)"/>
+<use href="#r" transform="translate(374 280)rotate(112)scale(1.4)"/>
+</g>
+<g fill="#86B878">
+<use href="#r" transform="translate(133 200)rotate(198)scale(0.8)"/>
+<use href="#r" transform="translate(108 181)rotate(250)scale(0.8)"/>
+<use href="#r" transform="translate(139 193)rotate(322)scale(0.9)"/>
+<use href="#r" transform="translate(160 189)rotate(286)scale(1.1)"/>
+<use href="#r" transform="translate(115 195)rotate(173)scale(1.1)"/>
+<use href="#r" transform="translate(143 177)rotate(337)scale(1.0)"/>
+<use href="#r" transform="translate(114 186)rotate(65)scale(0.9)"/>
+<use href="#r" transform="translate(113 192)rotate(142)scale(0.8)"/>
+</g>
+<g fill="#A9CB86">
+<use href="#r" transform="translate(151 188)rotate(183)scale(0.9)"/>
+<use href="#r" transform="translate(131 194)rotate(105)scale(1.1)"/>
+<use href="#r" transform="translate(105 203)rotate(209)scale(0.9)"/>
+<use href="#r" transform="translate(140 199)rotate(191)scale(1.1)"/>
+<use href="#r" transform="translate(96 202)rotate(259)scale(0.8)"/>
+<use href="#r" transform="translate(145 202)rotate(213)scale(0.9)"/>
+<use href="#r" transform="translate(100 189)rotate(146)scale(1.2)"/>
+<use href="#r" transform="translate(150 202)rotate(115)scale(1.2)"/>
+</g>
+<g fill="#86B878">
+<use href="#r" transform="translate(176 150)rotate(307)scale(0.9)"/>
+<use href="#r" transform="translate(189 128)rotate(170)scale(0.9)"/>
+<use href="#r" transform="translate(165 146)rotate(149)scale(1.1)"/>
+<use href="#r" transform="translate(241 139)rotate(7)scale(1.0)"/>
+<use href="#r" transform="translate(235 153)rotate(128)scale(1.0)"/>
+<use href="#r" transform="translate(203 145)rotate(302)scale(0.8)"/>
+<use href="#r" transform="translate(189 126)rotate(107)scale(0.8)"/>
+<use href="#r" transform="translate(188 148)rotate(302)scale(1.1)"/>
+</g>
+<g fill="#A9CB86">
+<use href="#r" transform="translate(182 155)rotate(11)scale(1.1)"/>
+<use href="#r" transform="translate(213 143)rotate(87)scale(1.0)"/>
+<use href="#r" transform="translate(191 154)rotate(310)scale(0.8)"/>
+<use href="#r" transform="translate(207 141)rotate(202)scale(1.0)"/>
+<use href="#r" transform="translate(210 154)rotate(56)scale(1.2)"/>
+<use href="#r" transform="translate(234 144)rotate(205)scale(1.1)"/>
+<use href="#r" transform="translate(235 131)rotate(299)scale(0.9)"/>
+<use href="#r" transform="translate(194 144)rotate(202)scale(0.8)"/>
+</g>
+<g fill="#86B878">
+<use href="#r" transform="translate(293 119)rotate(332)scale(1.1)"/>
+<use href="#r" transform="translate(301 100)rotate(339)scale(1.1)"/>
+<use href="#r" transform="translate(287 101)rotate(61)scale(1.0)"/>
+<use href="#r" transform="translate(307 131)rotate(187)scale(1.2)"/>
+<use href="#r" transform="translate(297 118)rotate(179)scale(1.0)"/>
+<use href="#r" transform="translate(252 112)rotate(48)scale(0.9)"/>
+<use href="#r" transform="translate(277 120)rotate(290)scale(0.9)"/>
+<use href="#r" transform="translate(276 107)rotate(157)scale(0.9)"/>
+</g>
+<g fill="#A9CB86">
+<use href="#r" transform="translate(296 109)rotate(211)scale(1.0)"/>
+<use href="#r" transform="translate(325 119)rotate(87)scale(1.0)"/>
+<use href="#r" transform="translate(253 125)rotate(53)scale(1.1)"/>
+<use href="#r" transform="translate(275 120)rotate(288)scale(1.0)"/>
+<use href="#r" transform="translate(264 130)rotate(60)scale(1.0)"/>
+<use href="#r" transform="translate(309 121)rotate(56)scale(1.1)"/>
+<use href="#r" transform="translate(288 112)rotate(271)scale(1.0)"/>
+<use href="#r" transform="translate(267 129)rotate(278)scale(1.1)"/>
+</g>
+<g fill="#86B878">
+<use href="#r" transform="translate(353 192)rotate(213)scale(0.9)"/>
+<use href="#r" transform="translate(355 211)rotate(336)scale(1.2)"/>
+<use href="#r" transform="translate(335 209)rotate(334)scale(1.2)"/>
+<use href="#r" transform="translate(334 193)rotate(256)scale(1.2)"/>
+<use href="#r" transform="translate(374 205)rotate(136)scale(1.1)"/>
+<use href="#r" transform="translate(347 209)rotate(219)scale(1.1)"/>
+<use href="#r" transform="translate(324 207)rotate(170)scale(1.0)"/>
+<use href="#r" transform="translate(383 202)rotate(31)scale(0.9)"/>
+</g>
+<g fill="#A9CB86">
+<use href="#r" transform="translate(331 204)rotate(114)scale(1.1)"/>
+<use href="#r" transform="translate(346 192)rotate(184)scale(1.0)"/>
+<use href="#r" transform="translate(352 214)rotate(249)scale(1.1)"/>
+<use href="#r" transform="translate(326 207)rotate(53)scale(0.8)"/>
+<use href="#r" transform="translate(315 185)rotate(187)scale(1.2)"/>
+<use href="#r" transform="translate(335 178)rotate(107)scale(1.0)"/>
+<use href="#r" transform="translate(329 190)rotate(254)scale(0.8)"/>
+<use href="#r" transform="translate(349 184)rotate(47)scale(0.9)"/>
+</g>
+<g fill="#86B878">
+<use href="#r" transform="translate(203 62)rotate(217)scale(1.1)"/>
+<use href="#r" transform="translate(228 76)rotate(292)scale(1.1)"/>
+<use href="#r" transform="translate(278 83)rotate(128)scale(0.9)"/>
+<use href="#r" transform="translate(221 89)rotate(146)scale(1.1)"/>
+<use href="#r" transform="translate(276 78)rotate(24)scale(1.0)"/>
+<use href="#r" transform="translate(253 76)rotate(174)scale(1.1)"/>
+<use href="#r" transform="translate(283 75)rotate(108)scale(1.0)"/>
+<use href="#r" transform="translate(278 73)rotate(214)scale(0.9)"/>
+</g>
+<g fill="#A9CB86">
+<use href="#r" transform="translate(207 58)rotate(38)scale(0.9)"/>
+<use href="#r" transform="translate(271 81)rotate(71)scale(1.0)"/>
+<use href="#r" transform="translate(209 76)rotate(60)scale(1.0)"/>
+<use href="#r" transform="translate(270 61)rotate(59)scale(1.2)"/>
+<use href="#r" transform="translate(212 87)rotate(57)scale(1.1)"/>
+<use href="#r" transform="translate(207 82)rotate(334)scale(1.0)"/>
+<use href="#r" transform="translate(257 67)rotate(212)scale(0.9)"/>
+<use href="#r" transform="translate(267 88)rotate(79)scale(1.1)"/>
+</g>
+<g fill="#86B878">
+<use href="#r" transform="translate(167 228)rotate(221)scale(1.2)"/>
+<use href="#r" transform="translate(179 238)rotate(253)scale(1.0)"/>
+<use href="#r" transform="translate(165 221)rotate(246)scale(0.8)"/>
+<use href="#r" transform="translate(171 223)rotate(299)scale(0.9)"/>
+<use href="#r" transform="translate(198 229)rotate(333)scale(0.9)"/>
+<use href="#r" transform="translate(155 223)rotate(198)scale(1.0)"/>
+<use href="#r" transform="translate(156 224)rotate(298)scale(0.9)"/>
+<use href="#r" transform="translate(167 221)rotate(46)scale(1.1)"/>
+</g>
+<g fill="#A9CB86">
+<use href="#r" transform="translate(173 234)rotate(210)scale(1.0)"/>
+<use href="#r" transform="translate(172 231)rotate(130)scale(1.0)"/>
+<use href="#r" transform="translate(168 220)rotate(316)scale(0.8)"/>
+<use href="#r" transform="translate(180 235)rotate(271)scale(1.0)"/>
+<use href="#r" transform="translate(158 228)rotate(317)scale(0.8)"/>
+<use href="#r" transform="translate(163 238)rotate(17)scale(1.2)"/>
+<use href="#r" transform="translate(165 232)rotate(250)scale(0.9)"/>
+<use href="#r" transform="translate(188 238)rotate(182)scale(1.1)"/>
+</g>
+<g fill="#86B878">
+<use href="#r" transform="translate(314 226)rotate(111)scale(1.2)"/>
+<use href="#r" transform="translate(309 212)rotate(176)scale(0.8)"/>
+<use href="#r" transform="translate(294 211)rotate(188)scale(1.1)"/>
+<use href="#r" transform="translate(273 229)rotate(148)scale(1.0)"/>
+<use href="#r" transform="translate(306 210)rotate(56)scale(0.9)"/>
+<use href="#r" transform="translate(314 221)rotate(129)scale(1.1)"/>
+<use href="#r" transform="translate(287 229)rotate(134)scale(1.0)"/>
+<use href="#r" transform="translate(290 226)rotate(142)scale(1.2)"/>
+</g>
+<g fill="#A9CB86">
+<use href="#r" transform="translate(303 226)rotate(278)scale(1.1)"/>
+<use href="#r" transform="translate(275 214)rotate(83)scale(1.0)"/>
+<use href="#r" transform="translate(277 210)rotate(326)scale(0.9)"/>
+<use href="#r" transform="translate(319 224)rotate(185)scale(1.1)"/>
+<use href="#r" transform="translate(272 218)rotate(351)scale(0.9)"/>
+<use href="#r" transform="translate(288 208)rotate(258)scale(0.9)"/>
+<use href="#r" transform="translate(288 209)rotate(38)scale(1.2)"/>
+<use href="#r" transform="translate(314 227)rotate(336)scale(1.1)"/>
+</g>
+<g fill="#86B878">
+<use href="#r" transform="translate(83 243)rotate(289)scale(1.2)"/>
+<use href="#r" transform="translate(90 250)rotate(181)scale(1.1)"/>
+<use href="#r" transform="translate(108 246)rotate(34)scale(0.9)"/>
+<use href="#r" transform="translate(74 245)rotate(350)scale(1.2)"/>
+<use href="#r" transform="translate(114 240)rotate(277)scale(0.8)"/>
+<use href="#r" transform="translate(71 241)rotate(269)scale(1.1)"/>
+<use href="#r" transform="translate(61 233)rotate(52)scale(1.0)"/>
+<use href="#r" transform="translate(75 242)rotate(249)scale(0.8)"/>
+</g>
+<g fill="#A9CB86">
+<use href="#r" transform="translate(112 237)rotate(45)scale(0.9)"/>
+<use href="#r" transform="translate(78 250)rotate(359)scale(0.9)"/>
+<use href="#r" transform="translate(97 251)rotate(79)scale(1.1)"/>
+<use href="#r" transform="translate(88 241)rotate(250)scale(1.1)"/>
+<use href="#r" transform="translate(108 242)rotate(313)scale(0.9)"/>
+<use href="#r" transform="translate(97 253)rotate(80)scale(1.2)"/>
+<use href="#r" transform="translate(94 243)rotate(154)scale(1.2)"/>
+<use href="#r" transform="translate(90 242)rotate(95)scale(1.1)"/>
+</g>
+<g fill="#86B878">
+<use href="#r" transform="translate(364 243)rotate(343)scale(1.1)"/>
+<use href="#r" transform="translate(393 244)rotate(110)scale(1.2)"/>
+<use href="#r" transform="translate(395 236)rotate(171)scale(0.9)"/>
+<use href="#r" transform="translate(365 253)rotate(123)scale(0.9)"/>
+<use href="#r" transform="translate(368 239)rotate(171)scale(1.0)"/>
+<use href="#r" transform="translate(372 253)rotate(212)scale(0.9)"/>
+<use href="#r" transform="translate(394 250)rotate(245)scale(0.9)"/>
+<use href="#r" transform="translate(397 241)rotate(347)scale(1.1)"/>
+</g>
+<g fill="#A9CB86">
+<use href="#r" transform="translate(385 254)rotate(130)scale(1.0)"/>
+<use href="#r" transform="translate(402 245)rotate(33)scale(0.9)"/>
+<use href="#r" transform="translate(374 255)rotate(345)scale(0.8)"/>
+<use href="#r" transform="translate(386 248)rotate(350)scale(1.1)"/>
+<use href="#r" transform="translate(386 251)rotate(212)scale(1.0)"/>
+<use href="#r" transform="translate(401 253)rotate(35)scale(1.2)"/>
+<use href="#r" transform="translate(404 243)rotate(69)scale(1.0)"/>
+<use href="#r" transform="translate(379 238)rotate(105)scale(1.0)"/>
+</g>
+<g fill="#C9A24E">
+<use href="#r" transform="translate(215 165)rotate(34)scale(0.9)"/>
+<use href="#r" transform="translate(242 114)rotate(255)scale(0.8)"/>
+<use href="#r" transform="translate(311 109)rotate(81)scale(0.8)"/>
+<use href="#r" transform="translate(267 174)rotate(115)scale(1.1)"/>
+<use href="#r" transform="translate(173 168)rotate(72)scale(1.0)"/>
+<use href="#r" transform="translate(226 131)rotate(121)scale(0.8)"/>
+<use href="#r" transform="translate(187 69)rotate(342)scale(0.9)"/>
+<use href="#r" transform="translate(207 135)rotate(139)scale(0.8)"/>
+</g>
+<g fill="#86B878"><use href="#h" transform="translate(132 352)rotate(30)"/><use href="#h" transform="translate(352 372)rotate(120)"/><use href="#h" transform="translate(300 420)rotate(70)"/></g>
+<g transform="translate(112 556)scale(1.05 1.05)">
+<path fill="#2B2D2E" d="M-15 0q0-7 9-7h5v7zM3 0v-7h6q9 0 9 7z"/>
+<path fill="#3E4A5A" d="M-13-62H13L12-5H3L0-44L-3-5H-13Z"/>
+
+<path fill="#55585A" d="M-15-104Q0-112 15-104L15-58H-15Z"/>
+<path fill="#D98E2B" d="M-15-104L-6-108L0-94L6-108L15-104V-60H-15Z"/><path fill="#FBF5EA" d="M-15-80h30v5h-30zM-15-70h30v4h-30z"/>
+<path fill="#A86F4C" d="M-4-114h8v9q-4 4-8 0z"/><ellipse cx="0" cy="-121" rx="9" ry="10.500" fill="#A86F4C"/>
+<path fill="#9D2148" d="M-11-123Q-11-137 0-137Q11-137 11-123H16V-120H-11Z"/>
+<path fill="none" stroke="#B28E5C" stroke-width="4" stroke-linecap="round" d="M6-52L66-232"/><path fill="none" stroke="#55585A" stroke-width="4" stroke-linecap="round" d="M66-232Q72-250 88-254"/><path fill="none" stroke="#55585A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M12-98L31-104L30-118"/><path fill="none" stroke="#55585A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M-12-98L-15-76L6-70"/><circle cx="29" cy="-121" r="5.500" fill="#A86F4C"/><circle cx="12" cy="-69" r="5.500" fill="#A86F4C"/>
+</g>
+<g transform="translate(366 560)scale(-1.0 1.0)">
+<path fill="#2B2D2E" d="M-15 0q0-7 9-7h5v7zM3 0v-7h6q9 0 9 7z"/>
+<path fill="#4B4F52" d="M-13-62H13L12-5H3L0-44L-3-5H-13Z"/>
+
+<path fill="#9D2148" d="M-15-104Q0-112 15-104L15-58H-15Z"/>
+<path fill="#D98E2B" d="M-15-104L-6-108L0-94L6-108L15-104V-60H-15Z"/><path fill="#FBF5EA" d="M-15-80h30v5h-30zM-15-70h30v4h-30z"/>
+<path fill="#C48A62" d="M-4-114h8v9q-4 4-8 0z"/><ellipse cx="0" cy="-121" rx="9" ry="10.500" fill="#C48A62"/>
+<path fill="#FFFFFF" d="M-11-123Q-11-137 0-137Q11-137 11-123H16V-120H-11Z"/>
+<path fill="none" stroke="#9D2148" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M-12-98L-14-78L8-76"/><g transform="rotate(-12 18 -84)"><path fill="#8A6A4C" d="M8-98h24v31H8z"/><path fill="#FFF" d="M10-94h20v25H10z"/><path stroke="#B28E5C" stroke-width="2" d="M13-88h14M13-83h14M13-78h9"/><path fill="#55585A" d="M15-100h10v5H15z"/></g><path fill="none" stroke="#9D2148" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M12-98L24-108L30-94"/><circle cx="8" cy="-76" r="5" fill="#C48A62"/><circle cx="30" cy="-90" r="5" fill="#C48A62"/>
+</g>
+<g transform="translate(38 566)"><path fill="#C4622D" d="M-4-30h8L12-3H-12Z"/><path fill="#FBF5EA" d="M-6.500-20h13l2.400 7H-8.900Z"/><path fill="#A24D21" d="M-16-4h32v5h-32z"/></g>
+<g transform="translate(176 572)"><path fill="#C4622D" d="M-4-30h8L12-3H-12Z"/><path fill="#FBF5EA" d="M-6.500-20h13l2.400 7H-8.900Z"/><path fill="#A24D21" d="M-16-4h32v5h-32z"/></g>
+<g transform="translate(438 572)"><path fill="#C4622D" d="M-4-30h8L12-3H-12Z"/><path fill="#FBF5EA" d="M-6.500-20h13l2.400 7H-8.900Z"/><path fill="#A24D21" d="M-16-4h32v5h-32z"/></g>
+</svg>

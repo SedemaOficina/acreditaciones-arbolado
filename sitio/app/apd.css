@@ -1,7 +1,7 @@
 /* =========================================================
    apd.css · Piezas propias del Sistema de Acreditaciones de Poda y Dictaminación
 
-   Sólo lo que el Estándar de formularios del SIA no trae: menú de inicio,
+   Sólo lo que el Estándar de formularios del SIA no trae: portada,
    barra de sesión, tarjetas de trámite y de acreditación, verificación
    pública, las pantallas del personal y el menú de pruebas.
    Reglas del estándar: colores, tipografías, tamaños y espacios sólo con
@@ -12,16 +12,20 @@
 
 /* ---------- Componentes ---------- */
 
-.menu-inicio { display: grid; gap: var(--e-4); margin-block: var(--e-5); }
-.menu-opcion { display: grid; gap: var(--e-2); padding: var(--e-seccion); background: var(--blanco); border: var(--b-1) solid var(--borde); border-radius: var(--r-caja); color: var(--texto); text-decoration: none; min-height: var(--objetivo-min); }
-.menu-opcion-titulo { font: var(--peso-fuerte) var(--t-lg)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
-.menu-opcion-texto { font-size: var(--t-md); color: var(--gris); }
-/* Entrada única del inicio (decisión de Liber del 14/12/2026): entrar con CURP y contraseña y, abajo, «Crear cuenta» */
-.entrada { display: grid; gap: var(--e-5); margin-block: var(--e-5); }
-.entrada-titulo { margin: 0 0 var(--e-2); font: var(--peso-fuerte) var(--t-xl)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
-.entrada-acciones { display: grid; margin-block: var(--e-4); }
-.entrada-nueva { display: grid; gap: var(--e-3); margin-top: var(--e-5); padding-top: var(--e-5); border-top: var(--b-1) solid var(--borde); }
-.entrada-nueva p { margin: 0; }
+/* Portada de dos caminos (decisión de Liber del 27/12/2026): la ilustración y, junto a ella, tramitar o verificar. En teléfono,
+   la ilustración es una franja con las dos personas, para no empujar los botones. */
+.portada { display: grid; overflow: hidden; margin-block: var(--e-5); background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
+.portada-imagen { display: block; inline-size: 100%; block-size: calc(var(--e-11) + var(--e-8)); object-fit: cover; object-position: 50% 93%; }
+.portada-caminos { display: grid; align-content: center; }
+.camino { display: grid; gap: var(--e-3); padding: var(--e-seccion); }
+.camino + .camino { border-block-start: var(--b-1) solid var(--linea); }
+.camino-titulo { margin: 0; font: var(--peso-fuerte) var(--t-xl)/var(--interlineado-titulo) var(--fuente-titulo); color: var(--guinda); }
+.camino p { margin: 0; }
+.camino-acciones { display: grid; gap: var(--e-3); margin-block-start: var(--e-2); }
+/* Alineados con su texto: el estándar manda la acción principal a la derecha, que es para los formularios */
+.camino-acciones .btn-primario { margin-inline-start: 0; }
+.camino-enlace, .pie-personal { display: inline-flex; align-items: center; min-block-size: var(--objetivo-min); }
+.pie-personal { font-size: var(--t-sm); }
 
 .sesion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-3); margin-block-end: var(--e-5); }
 .sesion-nombre { font-weight: var(--peso-medio); }
@@ -93,8 +97,6 @@
 .verificacion[data-tono="error"] { border-color: var(--error); background: var(--error-bg); }
 /* «Vencida»: la familia «terminado» del módulo «estado» (gris, ícono de archivo), como en «Mis trámites» (C6-05 a) */
 .verificacion[data-tono="terminado"] { border-color: var(--borde); background: var(--aviso-bg); }
-.menu-opcion:hover { border-color: var(--guinda); }
-.menu-opcion:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-sep); }
 /* Combo libre sin ninguna opción que coincida (falla del estándar 1.5.1, se rodea aquí): la lista sólo trae el renglón
    que explica que lo escrito se guarda tal cual, pero tapa lo que está debajo y se queda con el toque (el estándar la cierra
    al salir del campo y evita que el toque en la lista quite el foco). Con el renglón más largo de la carrera (ajustes del
@@ -102,17 +104,16 @@
 .combo-lista:not(:has(.combo-opcion)) { pointer-events: none; }
 
 .lista-fichas[hidden] { display: none; }
-.entrada[hidden] { display: none; }
 
 /* ---------- Adaptaciones ---------- */
 
 @media (min-width: 560px) {
-  .menu-inicio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .camino-acciones { display: flex; flex-wrap: wrap; }
 }
-@media (min-width: 768px) {
-  .entrada { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
-  .entrada-acciones { justify-content: end; }
-  .entrada-nueva { grid-template-columns: 1fr auto; align-items: center; }
+@media (min-width: 760px) {
+  .portada { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  /* El alto lo dan los caminos: la ilustración llena el que haya */
+  .portada-imagen { block-size: 0; min-block-size: 100%; object-position: 50% 60%; }
 }
 
 /* Revisión: nombre con que se guarda cada documento (TIPO_NOMBRE COMPLETO) y, debajo, el archivo que subió */

@@ -970,7 +970,7 @@
     // «Cerrar sesión» (antes «Salir» iba al final de la lista)
     const accion = (clase, href, icono, texto, seccion) => el('a', { class: `menu-cuenta-accion ${clase}`, href, 'data-seccion': seccion || null,
       'aria-current': seccion && actual === seccion ? 'page' : null }, [iconoMenu(icono), el('span', { class: 'menu-cuenta-texto', texto })]);
-    const acciones = el('div', { class: 'menu-cuenta-acciones' }, [accion('menu-cuenta-salir', 'index.html', 'salir', 'Cerrar sesión')]);
+    const acciones = el('div', { class: 'menu-cuenta-acciones' }, [accion('menu-cuenta-salir', 'acceso-personal.html', 'salir', 'Cerrar sesión')]);
     // El icono de usuario abre «Mi perfil» (sin botón aparte, pedido de Liber del 15/12/2026), con su tooltip al pasar el
     // cursor o llegar con el teclado
     const avatar = el('a', { class: 'menu-avatar', href: enlaceDelPerfil('perfil-personal.html', perfil), 'aria-label': 'Mi perfil',
