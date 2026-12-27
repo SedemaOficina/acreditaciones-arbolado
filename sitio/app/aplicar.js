@@ -1,6 +1,6 @@
 /* =========================================================
    aplicar.js · «Aplicación de examen» (personal, etapa 2): quien aplica el examen
-   en el salón de cómputo del PILARES genera el código de cada persona, sigue
+   en el Vivero genera el código de cada persona, sigue
    su avance al momento, repone un código perdido y, si hace falta, suspende
    un examen con su motivo (decisiones 2026-10-17, P75 a P78).
 
@@ -91,7 +91,7 @@
     const deUltimo = ultimo > 1 ? `del día ${ultimo}, «${APD.diaFinal(c)}», del ${APD.fechaLarga(fecha)}` : `del día del curso (curso y examen, ${APD.fechaLarga(fecha)})`;
     // Fuera del sistema de prueba no se pasa lista antes de su día ni con días sin capturar
     const sinLista = !prueba && (falta || conHuecos > 0);
-    const TITULOS = { lista: `Día ${ultimo} de ${ultimo} · Pase de lista en el salón de cómputo`, examen: 'Examen: avance de cada persona', resultados: 'Resultados del examen' };
+    const TITULOS = { lista: `Día ${ultimo} de ${ultimo} · Pase de lista del examen`, examen: 'Examen: avance de cada persona', resultados: 'Resultados del examen' };
     const textoDe = {
       lista: () => (!prueba && falta ? `Hoy no hay que pasar lista: ${ultimo > 1 ? `el día ${ultimo} de este grupo, «${APD.diaFinal(c)}», es el` : 'el curso y examen de este grupo es el'} ${APD.fechaLarga(fecha)}. Ese día, esta lista es su asistencia.`
         : !prueba && conHuecos ? `Primero capture en «Asistencia» los días del curso que faltan; después pase lista aquí: esta lista es la asistencia ${deUltimo}.`

@@ -24,7 +24,7 @@ etapa 3: lo que se hace en la prueba se guarda solo en ese navegador (sección 5
 | `datos.html` | «Mi perfil»: identidad de solo lectura, con la explicación de qué hacer si un dato está mal; fotografía, que se puede cambiar mientras no esté confirmada y al renovar; y contacto. Una parte a la vez | archivos, estado |
 | `verificar.html` | Verificación pública por número de acreditación: nombre, tipo, fechas y si está vigente. Sin cuenta | identificadores |
 | `material.html` | Material de estudio por acreditación, con lo que hay que estudiar de cada documento. Sin cuenta | — |
-| `examen.html` | El examen en línea, en el salón de cómputo, con un código y sin cuenta. Sus reglas están en `docs/ETAPA-2-PANTALLAS.md`, sección 2b | estado, modal |
+| `examen.html` | El examen en línea, en el Vivero, con un código y sin cuenta. Sus reglas están en `docs/ETAPA-2-PANTALLAS.md`, sección 2b | estado, modal |
 
 El letrero de ayuda (lugar, dirección y horario) sale de un solo fragmento, `herramientas/plantillas/ayuda.html`, con los
 parámetros de la base. No lleva teléfono ni correo mientras no estén confirmados (P132).
@@ -56,7 +56,7 @@ quedan. Lo que no coincide en el cotejo documental no cuenta.
 
 **Mis trámites** (`tramites.html`): la ayuda va bajo el título. Cada solicitud muestra, en este orden: curso y folio, la fecha
 importante, qué sigue y su botón, datos del pago, otros datos, documentos y cancelar. Los datos bancarios se pueden guardar como
-imagen o imprimir. El lugar trae un solo enlace a Google Maps. Cancelar pide escribir CANCELAR. Una sección vacía no se muestra.
+imagen o imprimir. La dirección del lugar es el enlace a Google Maps. Cancelar pide escribir CANCELAR. Una sección vacía no se muestra.
 
 Los textos de estado tienen una sola fuente: `ESTADOS` y `VIGENCIA` en `sitio/app/apd.js`.
 

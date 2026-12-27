@@ -4078,6 +4078,27 @@ Continúa los bloques 222 y 223. Liber lo aprobó en la ficha del 27/12/2026.
 - La entrada en línea y la carga del registro anterior siguen igual. P55 sigue abierto.
 - REGLAS, al día. Lineamientos, correos y pantallas, sin cambios.
 
+## 2026-12-27 · Bloque 226 · La dirección es el enlace al mapa
+
+Petición de Liber del 27/12/2026; ajusta el bloque 188.
+
+- «Lugar de la cita», «Lugar del curso» y «Dónde recogerla»: la dirección completa es el enlace a Google Maps, en azul y con el
+  icono al final. Se quita «Abrir en Google Maps». Sin ubicación en `sede_mapa`, la dirección va como texto.
+- «Consulta de trámites» usa las mismas tarjetas: el personal también ve la dirección como enlace.
+- Pruebas: `SOLO=mapa`, al día. Proceso, lineamientos y correos, sin cambios.
+
+## 2026-12-27 · Bloque 227 · El examen se presenta en el Vivero
+
+Decisión de Liber del 27/12/2026; sustituye la del 17/10/2026 (salón de cómputo del PILARES).
+
+- `examen_lugar` = «Vivero Nezahualcóyotl». Lo muestran «Mis trámites», «Grupos», la ficha del grupo, «Mis grupos» y «Aplicación de
+  examen». El aviso de inscripción tenía el lugar escrito a mano: ahora sale del parámetro.
+- El pase de lista del último día se llama «Pase de lista del examen»; ninguna pantalla dice «salón de cómputo».
+- En «Qué sigue» de «Mis trámites»: «El día 5 presentas el examen. Lugar: …», para que se lea bien con cualquier valor.
+- P76 (acuerdo con PILARES) queda resuelto; P75 pide ahora definir el espacio del Vivero y revisar sus computadoras.
+- PROCESO-Y-REGLAS (R26, R32 y R36), REGLAS, EXAMEN-SEB y CRITERIOS, al día. Los artículos de los lineamientos y los correos no
+  nombraban el PILARES. Los registros con fecha (auditorías, bitácora, maquetas) se quedan como estaban.
+
 ## 2026-12-27 · Bloque por asignar · Portada de dos caminos, contraseña y acceso para personal
 
 Pedido de Liber del 27/12/2026: la portada se veía vacía y mezclaba a quien tramita con quien verifica.

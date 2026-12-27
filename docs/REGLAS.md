@@ -106,7 +106,7 @@ fecha de inicio (`cuota_monto_ck`), y queda en la bitácora. El costo de cada cu
 
 ## Grupos
 
-Sede única (decisión 2026-10-16): un grupo nuevo toma la sede del parámetro `sede` (Vivero Nezahualcóyotl) si no se indica otra; la cita de cotejo documental también es ahí; el examen, en el salón de cómputo del PILARES Vivero Nezahualcóyotl, dentro del mismo predio; la entrega de la credencial, en la oficina del Vivero (decisión 2026-10-18).
+Sede única (decisión 2026-10-16): un grupo nuevo toma la sede del parámetro `sede` (Vivero Nezahualcóyotl) si no se indica otra; la cita de cotejo documental y el examen también son ahí (el examen, decisión 2026-12-27); la entrega de la credencial, en la oficina del Vivero (decisión 2026-10-18).
 
 | Paso | La base exige |
 |---|---|
