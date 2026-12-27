@@ -48,7 +48,7 @@
       ['Tu curso y tu examen', [
         ['¿Cuánto dura el curso?', [`${dias(nuevo.dias_duracion)} la primera vez y ${dias(renueva.dias_duracion)} la renovación, de ${hora('curso_hora_entrada')} a ${hora('curso_hora_salida')}, en el ${sede.nombre}.`]],
         ['¿Puedo faltar?', [`En el curso de ${dias(nuevo.dias_duracion)}, hasta ${dias(nuevo.dias_duracion - nuevo.dias_minimos_asistencia)}. En el de renovación, no.`]],
-        ['¿Cómo me preparo para el examen?', ['Con el material de estudio. Durante el examen no puedes consultarlo.', `Necesitas ${nota('poda')} en poda y ${nota('dictaminador')} en dictaminador técnico.`], 'material.html', 'Ver el material de estudio']
+        ['¿Cómo me preparo para el examen?', ['Con el material de estudio: está en «Mis trámites» desde que termina tu cotejo documental. Durante el examen no puedes consultarlo.', `Necesitas ${nota('poda')} en poda y ${nota('dictaminador')} en dictaminador técnico.`], 'tramites.html', 'Ir a Mis trámites']
       ]],
       ['Tu credencial', [
         ['¿Cuándo puedo renovar?', [`Desde ${n('dias_antes_renovacion')} días antes de que venza y hasta ${meses === 12 ? 'un año' : `${meses} meses`} después. Mientras esté vencida, no puedes trabajar con ella.`], 'tramites.html', 'Ir a Mis trámites'],
