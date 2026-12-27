@@ -455,7 +455,8 @@
   /* Cuánto le queda a la sesión, en milisegundos, y si lo que se acaba es el máximo de 12 horas; sin anotación, recién usada */
   function quedaSesion(de) {
     const u = leeUso(de);
-    if (!u) return { ms: SESION.sinUso, maximo: false };
+    // Otra pestaña ya la cerró por tiempo: aquí también terminó
+    if (!u) return { ms: de === 'persona' && seCerroSola() ? 0 : SESION.sinUso, maximo: false };
     const ahora = Date.now();
     const [uso, tope] = [u.usada + SESION.sinUso - ahora, u.desde + SESION.maximo - ahora];
     return { ms: Math.min(uso, tope), maximo: tope < uso };

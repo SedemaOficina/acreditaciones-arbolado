@@ -990,7 +990,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-12-27",
       "titulo": "Que el servidor web ponga la página «no existe» y la de mantenimiento",
-      "recomendacion": "El sitio trae 404.html y mantenimiento.html, que abren sin el resto del sistema. Falta que el SIA integre el fragmento error_page (404; 500, 502, 503 y 504) y deje pasar tal cual los errores de la API (docs/PAGINAS-DE-ERROR.md, sección 5)."
+      "recomendacion": "El sitio trae 404.html y mantenimiento.html, que abren sin el resto del sistema. Falta que el SIA integre el fragmento error_page (404; 500, 502, 503 y 504) y deje pasar tal cual los errores de la API. Al empaquetar, fijar en 404.html la carpeta del sistema (docs/PAGINAS-DE-ERROR.md, sección 5)."
     },
     {
       "id": "P276",

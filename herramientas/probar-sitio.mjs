@@ -12647,8 +12647,15 @@ async function paginasDeError(navegador) {
     const dice = await ventana(page);
     const curp = datos.solicitante.find((x) => x.id === persona).curp;
     await revisaAxe(page, 'sesión terminada, con algo a medias');
-    await page.keyboard.press('Escape');
-    const sigue = await ventana(page);
+    // Varias veces: el navegador cierra la ventana cuando Esc se repite
+    for (let i = 0; i < 5; i++) await page.keyboard.press('Escape');
+    await page.evaluate(() => document.querySelector('dialog.sis-ventana').close());
+    await page.waitForTimeout(200);
+    const sigue = /sesion-fin/.test(await ventana(page));
+    await page.emulateMedia({ media: 'print' });
+    const impreso = await page.evaluate(() => [...document.body.children].filter((x) => x.checkVisibility()).length);
+    await page.emulateMedia({ media: null });
+    comprueba(impreso === 0, t('con la sesión terminada, imprimir no saca los datos de la pantalla'));
     await page.fill('#sis-contrasena', 'no-es-esta'); await page.keyboard.press('Enter');
     await page.waitForSelector('#sis-error:not([hidden])');
     const mal = await page.textContent('#sis-error');
@@ -12674,10 +12681,56 @@ async function paginasDeError(navegador) {
     await page.fill('#sis-contrasena', await page.evaluate(() => APD.CONTRASENA_FICTICIA)); await page.keyboard.press('Enter');
     await page.waitForFunction(() => !document.querySelector('dialog.sis-ventana[open]'), null, { timeout: 5000 }).catch(() => null);
     comprueba(/Su sesión terminó.*Usuario revision\.prueba/.test(dice) && !/rgba/.test(tapa) && !(await ventana(page)), t(`personal: la pantalla queda tapada por completo y entra otra vez ahí mismo (${tapa})`));
+    await usadaHace(page, 61, 0, 'apd.uso.personal');
+    await page.waitForSelector('dialog[data-ventana="sesion-fin"]');
+    for (let i = 0; i < 5; i++) await page.keyboard.press('Escape');
+    comprueba(/sesion-fin/.test(await ventana(page)), t('personal: repetir Esc no quita la ventana'));
     await page.goto(BASE + 'examen.html');
     await usadaHace(page, 61); await usadaHace(page, 61, 0, 'apd.uso.personal');
     await page.waitForTimeout(1500);
     comprueba(!(await ventana(page)) && !/entrar/.test(page.url()), t('el examen no se cierra por tiempo sin uso'));
+    await c.close();
+  }
+
+  // Dos pestañas: la que no tiene nada a medias cierra la sesión; la otra se tapa igual
+  {
+    const { c, page } = await contexto26(navegador, 390, 844, persona);
+    await page.goto(BASE + 'datos.html');
+    await page.click('[data-editar="contacto"]');
+    const campo = page.locator('main form input[type="email"]:visible, main form input:visible').first();
+    await campo.fill('medias@ejemplo.local');
+    const otra = await c.newPage();
+    await otra.goto(BASE + 'tramites.html');
+    await otra.waitForSelector('main article, main .tarjeta');
+    await Promise.all([otra.waitForURL(/entrar\.html\?volver=/), usadaHace(otra, 61)]).catch(() => null);
+    await page.bringToFront();
+    await page.waitForSelector('dialog[data-ventana="sesion-fin"]', { timeout: 4000 }).catch(() => null);
+    comprueba(/entrar\.html/.test(otra.url()) && /sesion-fin.*Lo que escribiste sigue aquí/.test(await ventana(page)) && await campo.inputValue() === 'medias@ejemplo.local', t('dos pestañas: si una cierra la sesión por tiempo, la que tiene algo escrito también se tapa'));
+    await c.close();
+  }
+  // Un archivo elegido también está a medias, aunque su campo se vacíe
+  {
+    const conObs = datos.solicitud.find((s) => s.estado === 'con_observaciones');
+    const { c, page } = await contexto26(navegador, 390, 844, conObs.solicitante_id);
+    await page.goto(BASE + `solicitud.html?folio=${conObs.folio}`);
+    await page.waitForSelector('[data-campo] [data-archivos] > input[type="file"]', { state: 'attached' });
+    await page.waitForTimeout(600);
+    await page.locator('[data-campo]:not([hidden]) [data-archivos] > input[type="file"]').first().setInputFiles(PDF);
+    await page.waitForTimeout(500);
+    await usadaHace(page, 61);
+    await page.waitForSelector('dialog[data-ventana="sesion-fin"]', { timeout: 4000 }).catch(() => null);
+    comprueba(/sesion-fin/.test(await ventana(page)), t('con sólo un archivo elegido, la sesión terminada no lo pierde'));
+    await c.close();
+  }
+  // Los datos no llegan (503) y lo guardado es de otro día: no promete una hora
+  {
+    const { c, page } = await contexto26(navegador, 390, 844, persona);
+    await page.goto(BASE + 'verificar.html');
+    await page.evaluate(() => localStorage.setItem('apd.mantenimiento', '2026-01-02 00:00-23:59'));
+    await page.route('**/datos/ficticios.json*', (r) => r.fulfill({ status: 503, body: '' }));
+    await page.goto(BASE + 'tramites.html');
+    await page.waitForSelector('main[data-sistema="mantenimiento"]').catch(() => null);
+    comprueba(/Regresa más tarde/.test(await page.innerText('main')), t('503 con un periodo guardado de otro día: «más tarde», no una hora falsa'));
     await c.close();
   }
 

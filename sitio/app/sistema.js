@@ -147,18 +147,25 @@
 
   /* ----- Lo que está a medias: campos tocados que siguen en la página, sin contar buscadores ni filtros ----- */
   const tocados = new Set();
+  const conArchivo = new Set(); // aparte: el campo se vacía al recibir el archivo, y la ficha queda
   function toca(e) {
     const c = e.target;
     if (!c || !c.matches || !c.matches('input, textarea, select') || c.type === 'search' || !c.closest('main') || c.closest('[role="search"], .sis')) return;
     // Lo que escribe la página no cuenta: sólo lo que hace la persona (o un archivo que eligió)
-    if (e.isTrusted || document.activeElement === c || c.type === 'file') tocados.add(c);
+    if (c.type === 'file') { if (c.files.length) conArchivo.add(c); return; }
+    if (e.isTrusted || document.activeElement === c) tocados.add(c);
   }
   document.addEventListener('input', toca, true);
   document.addEventListener('change', toca, true);
   // Una pantalla avisa que algo quedó a medias aunque la persona no lo haya escrito en un campo
   document.addEventListener('sistema:toca', (e) => tocados.add(e.target), true);
-  document.addEventListener('formkit:enviado', () => tocados.clear(), true);
-  const hayAlgoAMedias = () => [...tocados].some((c) => c.isConnected && !(c.form && c.form.hidden) && (['checkbox', 'radio'].includes(c.type) ? c.checked : c.value));
+  document.addEventListener('drop', (e) => {
+    const f = e.target.closest && e.target.closest('main form');
+    if (f && e.dataTransfer && e.dataTransfer.files.length) conArchivo.add(e.target);
+  }, true);
+  document.addEventListener('formkit:enviado', () => { tocados.clear(); conArchivo.clear(); }, true);
+  const aLaVista = (c) => { const f = c.closest('form'); return c.isConnected && !(f && f.hidden); };
+  const hayAlgoAMedias = () => [...conArchivo].some(aLaVista) || [...tocados].some((c) => aLaVista(c) && (['checkbox', 'radio'].includes(c.type) ? c.checked : c.value));
 
   /* ----- Ventanas ----- */
   let abierta = null;
@@ -168,13 +175,21 @@
     const d = el('dialog', { class: `sis-ventana${tapa ? ' sis-ventana-tapa' : ''}`, 'data-ventana': clave, role: tapa ? 'dialog' : 'alertdialog', 'aria-labelledby': id },
       [el('div', { class: 'sis-ventana-lado' }, [i ? icono(i) : null, el('h2', { class: 'titulo-paso', id, texto: titulo }), ...cuerpo, hacer ? acciones(hacer) : null].filter(Boolean))]);
     d.addEventListener('cancel', (e) => { e.preventDefault(); if (cierra) cierra(); });
-    d.addEventListener('close', () => { if (abierta === d) abierta = null; d.remove(); });
+    // El navegador cierra la ventana si se repite Esc, aunque se le pida que no: la que tapa la pantalla se vuelve a abrir
+    d.addEventListener('keydown', (e) => { if (tapa && e.key === 'Escape') e.preventDefault(); });
+    d.addEventListener('close', () => {
+      if (tapa && abierta === d && !d.hasAttribute('data-quitada')) { d.showModal(); return; }
+      if (abierta === d) abierta = null;
+      d.remove();
+      if (!abierta) document.documentElement.removeAttribute('data-tapada');
+    });
     abierta = d;
     document.body.append(d);
+    document.documentElement.toggleAttribute('data-tapada', Boolean(tapa)); // lo tapado tampoco se imprime (sistema.css)
     d.showModal();
     return d;
   }
-  const cierraVentana = () => { if (abierta) abierta.close(); };
+  const cierraVentana = () => { if (abierta) { abierta.setAttribute('data-quitada', ''); abierta.close(); } };
 
   /* ----- La sesión (regla del SIGO: una hora sin uso, 12 horas como máximo; aviso dos minutos antes) ----- */
   let anotada = 0;
@@ -286,7 +301,9 @@
   }
   const ahoraMin = () => { const [h, m] = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':'); return Number(h) * 60 + Number(m); };
   let hoy = '';
-  const enCurso = (p) => (hoy ? p.dia === hoy : true) && ahoraMin() < p.min[1];
+  // Si los datos no llegaron, el día es el del reloj
+  const hoyReal = () => new Date().toLocaleString('sv-SE', { timeZone: 'America/Mexico_City' }).slice(0, 10);
+  const enCurso = (p) => p.dia === (hoy || hoyReal()) && ahoraMin() < p.min[1];
   let programado = null;
   function revisaMantenimiento() {
     if (C.aparte || !programado || programado.dia !== hoy) return;

@@ -308,7 +308,7 @@
   const TRAMITE = ['revision_cotejo', 'administracion'];
   const PERFILES_DE_PANTALLA = {
     'revision.html': TRAMITE, 'revisar.html': TRAMITE, 'citas.html': TRAMITE, 'cotejo.html': TRAMITE, 'credenciales.html': TRAMITE, 'reposiciones.html': TRAMITE,
-    'entregar.html': TRAMITE.concat('directivo'), 'atender-reposicion.html': TRAMITE.concat('directivo', 'instructor'), 'ventanilla.html': TRAMITE.concat('directivo'),
+    'entregar.html': TRAMITE.concat('directivo'), 'atender-reposicion.html': TRAMITE.concat('directivo'), 'ventanilla.html': TRAMITE.concat('directivo'),
     'acreditaciones.html': TRAMITE.concat('directivo'), 'acreditacion.html': TRAMITE.concat('directivo'),
     'grupos.html': TRAMITE.concat('capacitacion', 'directivo'), 'grupos-terminados.html': TRAMITE.concat('capacitacion', 'directivo'), 'grupo.html': TRAMITE.concat('capacitacion', 'directivo', 'instructor'),
     'mis-grupos.html': ['instructor', 'administracion'], 'asistencia.html': ['instructor', 'administracion'], 'aplicar.html': ['instructor', 'administracion'],

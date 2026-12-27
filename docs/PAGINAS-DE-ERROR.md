@@ -40,7 +40,8 @@ En la versión de prueba se ven en el menú de pruebas, etapa «Cuando algo sale
 
 - Se cierra a la hora sin uso y, como máximo, a las 12 horas de haber entrado. Es la misma regla para todos (`SESION`, en
   `sitio/app/apd.js`).
-- Escribir, tocar o elegir un archivo cuenta como uso, en cualquiera de las pestañas.
+- Escribir, tocar o elegir un archivo cuenta como uso, en cualquiera de las pestañas. Al terminar, se tapan todas las que tengan
+  algo a medias; lo tapado no se ve ni se imprime.
 - `examen.html` no lleva esta regla: tiene su código, su tiempo y su propio aviso de conexión. En «Aplicación de examen», la
   pantalla abierta cuenta como uso mientras alguien contesta.
 - En el SIA lo decide el servidor (P253); la página solo avisa.
@@ -81,6 +82,9 @@ apagado. El paquete lleva este fragmento, por integrar con el SIA (P275):
 error_page 404 /<sitio>/404.html;
 error_page 500 502 503 504 /<sitio>/mantenimiento.html;
 ```
+
+`404.html` arma sus enlaces desde la pantalla anterior. Si se abre directamente, en GitHub Pages usa la primera carpeta y en otro
+servidor, la raíz: al empaquetar hay que fijar la carpeta del sistema (`raiz`, en `herramientas/plantillas/fijas/404.js`).
 
 Las respuestas de `/api/` conservan su código y su mensaje: las lee la pantalla.
 
