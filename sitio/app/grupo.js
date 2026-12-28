@@ -132,7 +132,7 @@
     const ajeno = Boolean(g0) && instructor && g0.instructor !== P.INSTRUCTORA.usuario;
     if (!g0 || ajeno) {
       // El de otra persona contesta lo mismo que el que no existe (27/12/2026)
-      SISTEMA.noEncontrado({ que: 'ese grupo', folio: params.get('folio'), hacer: [[instructor ? 'Ir a «Mis grupos»' : 'Ir a «Grupos»', $('.btn-atras').href]] });
+      APD_AVISOS.noEncontrado({ que: 'ese grupo', folio: params.get('folio'), hacer: [[instructor ? 'Ir a «Mis grupos»' : 'Ir a «Grupos»', $('.btn-atras').href]] });
       return;
     }
     avisoHecho(datos, g0);

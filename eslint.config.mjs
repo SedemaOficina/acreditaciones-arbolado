@@ -2,7 +2,7 @@
 // encontró 13 descuidos en las pruebas (no-useless-assignment, auditoría del 12/12, A1-03) y las que señalan código que
 // nunca corre o que hace otra cosa de la que parece. Corre en GitHub con `npm run lint`.
 export default [
-  { ignores: ['sitio/formkit/**', 'sitio/vendor/**', 'docs/**', 'maquetas/**', 'node_modules/**', 'verificacion/**'] },
+  { ignores: ['sitio/formkit/**', 'sitio/acceso/**', 'sitio/errores-y-avisos/**', 'sitio/vendor/**', 'docs/**', 'maquetas/**', 'node_modules/**', 'verificacion/**'] },
   {
     files: ['sitio/app/**/*.js', 'herramientas/**/*.mjs'],
     languageOptions: { ecmaVersion: 2024, sourceType: 'module' },

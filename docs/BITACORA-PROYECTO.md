@@ -4198,3 +4198,23 @@ Liber lo decidió en la ficha del 28/12/2026 («Un día hábil por día de falla
 - Datos ficticios: una solicitud que vence hoy y otra ya ampliada; parada nueva en el menú de pruebas.
 - Pruebas: doce casos en `probar-base`, dos en `probar-esquemas` y `SOLO=falla` en `probar-sitio`.
 - Lineamientos: art. 30, párrafos segundo y tercero (versión 0.19, en su propio hilo).
+
+## 2026-12-28 · Bloque por asignar · Estándares de acceso, de errores y avisos, y formularios 1.10.1
+
+Pedido de Liber del 27/12/2026: que las páginas de error y la de entrada sean un estándar y cada proyecto solo las adapte.
+
+- Formularios, de 1.9.8 a 1.10.1. Se quitan `ver-contrasena.js`, `data-sin-mostrar` y el formato propio `codigo-correo`: la casilla
+  «Mostrar contraseña» y ese formato ya los trae el estándar.
+- Acceso 1.1: `entrar.html` y `acceso-personal.html` las pinta el estándar. `recuperar.html` y `nueva-contrasena.html` se quitan;
+  ahora son `entrar.html#olvide` y `entrar.html#codigo`. El botón del correo (`index.html#codigo`) sigue sirviendo.
+- Errores y avisos 1.0: sustituye a `sistema.js`, `sistema.css`, `arranque.js` y las plantillas de 404 y mantenimiento.
+- Corrige de paso lo que el estándar ya había corregido: al volver el internet ya no se recarga encima de lo escrito (pasaba en la
+  solicitud con el curso elegido); un envío cortado o con falla del servidor se revisa antes de pedir otro; esa revisión tiene
+  límite de tiempo; la primera petición de la sesión se repite si falla; y lo escrito en una ventana cuenta como a medias.
+- Cambia a la vista: la entrada lleva la ilustración de la portada; al personal, sin nada a medias, la sesión terminada lo lleva a su
+  entrada; la página que no existe solo ofrece ir al inicio.
+- La contraseña conserva sus 12 caracteres (P252). Lo comprueban las pruebas.
+- El esquema del servidor de las tres partes de la entrada sale de `herramientas/plantillas/acceso/`; una prueba compara sus campos
+  con los de la pantalla.
+- Pendientes nuevos, para la siguiente versión de los estándares: P278, P279 y P280. P252 y P275, al día.
+- Base, correos, reglas del trámite y lineamientos, sin cambios.

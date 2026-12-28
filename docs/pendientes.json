@@ -854,7 +854,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-12-24",
       "titulo": "Crear la cuenta confirmando el correo con un código",
-      "recomendacion": "Al terminar «Crea tu cuenta», la pantalla dice siempre lo mismo: «Te enviamos un correo para confirmar tu cuenta». Se sigue lo que el SIA ya usa (Liber, 24/12/2026): es su código de invitación, de 6 números y vigente 72 horas; la persona lo escribe y ahí crea su contraseña, así que la contraseña sale de «Crea tu cuenta» y pasa después del código. Por confirmar con el SIA: que la invitación pueda pedirla la propia persona al registrarse (en Plantaciones la manda la administración); si se puede, no hace falta un tipo de código nuevo. Si el correo ya es de otra cuenta, el aviso le llega a su dueño. Confirmar también con el SIA la regla de contraseña: aquí son 12 caracteres sin más condiciones y en otros sistemas del SIA son 10 con letras y números; si el servidor pide otra cosa, las pantallas la dicen igual. Se construye al pasar al SIA. Cambia la pantalla y agrega un correo: requiere maqueta."
+      "recomendacion": "Al terminar «Crea tu cuenta», la pantalla dice siempre lo mismo: «Te enviamos un correo para confirmar tu cuenta». Se sigue lo que el SIA ya usa (Liber, 24/12/2026): es su código de invitación, de 6 números y vigente 72 horas; la persona lo escribe y ahí crea su contraseña, así que la contraseña sale de «Crea tu cuenta» y pasa después del código. Por confirmar con el SIA: que la invitación pueda pedirla la propia persona al registrarse (en Plantaciones la manda la administración); si se puede, no hace falta un tipo de código nuevo. Si el correo ya es de otra cuenta, el aviso le llega a su dueño. Confirmar también con el SIA la regla de contraseña: aquí son 12 caracteres sin más condiciones; el estándar de acceso propone 10 y otros sistemas del SIA piden 10 con letras y números. Al adoptar el estándar se conservaron los 12 (28/12/2026). Si el SIA fija otra, se cambia en «Crea tu cuenta» y en app/acceso.config.js, y las pantallas la dicen igual. Se construye al pasar al SIA. Cambia la pantalla y agrega un correo: requiere maqueta."
     },
     {
       "id": "P253",
@@ -998,7 +998,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-12-27",
       "titulo": "Que el servidor web ponga la página «no existe» y la de mantenimiento",
-      "recomendacion": "El sitio trae 404.html y mantenimiento.html, que abren sin el resto del sistema. Falta que el SIA integre el fragmento error_page (404; 500, 502, 503 y 504) y deje pasar tal cual los errores de la API. Al empaquetar, fijar en 404.html la carpeta del sistema (docs/PAGINAS-DE-ERROR.md, sección 5)."
+      "recomendacion": "El sitio trae 404.html y mantenimiento.html, que abren sin el resto del sistema. Falta que el SIA integre el fragmento error_page (404; 500, 502, 503 y 504) y deje pasar tal cual los errores de la API. Al empaquetar, cambiar en herramientas/construir-sitio.mjs la carpeta del sistema (raiz) que llevan escrita las dos páginas (docs/PAGINAS-DE-ERROR.md, sección 5)."
     },
     {
       "id": "P276",
@@ -1007,6 +1007,30 @@
       "desde": "2026-12-27",
       "titulo": "Conectar el aviso de un documento que no terminó de subir",
       "recomendacion": "El aviso «no terminó de subir» y «Continuar la subida» ya están hechos, pero en la versión de prueba nada se sube y solo se simulan. Se conectan cuando exista la carga de archivos de la API; confirmar con el SIA si se puede continuar una carga a medias o hay que empezarla otra vez."
+    },
+    {
+      "id": "P278",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-28",
+      "titulo": "Hallazgo del estándar de errores y avisos 1.0: a las páginas 404 y de mantenimiento no se les puede poner nada propio",
+      "recomendacion": "armar.mjs hace una sola versión de cada página y no admite textos del sistema. Aquí se agregan al construir el sitio la versión visible en el pie y, en la de mantenimiento, qué hacer con la cita, el curso o el examen de hoy. Sin resolver: al personal también le hablan de tú, y la 404 ya no ofrece buscar el trámite. Propuesta: que la configuración admita versión, textos propios y una versión de usted para las direcciones del personal."
+    },
+    {
+      "id": "P279",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-28",
+      "titulo": "Hallazgo del estándar de acceso 1.1: la página de entrada no regresa a la portada ni enlaza la página de ayuda",
+      "recomendacion": "La página de entrada muestra a quién acudir, pero no un enlace al inicio del sistema ni a la página de ayuda, que antes sí tenía. Además, «Acude a» obliga a cambiar el texto cuando el lugar lleva artículo («Ve al Vivero…»). Propuesta: dos enlaces opcionales en la configuración, inicio y ayuda, y que el artículo vaya con el lugar. También falta que el logotipo diga su tamaño, para que la página no salte al cargar."
+    },
+    {
+      "id": "P280",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-28",
+      "titulo": "Hallazgo del estándar de errores y avisos 1.0: el aviso de navegador viejo se puede quitar solo",
+      "recomendacion": "Si el navegador entiende los guiones pero le falta una pieza (por ejemplo, las ventanas), arranque.js lo dice y, al llegar los datos, avisos.js quita ese aviso y deja la pantalla a medias. El proyecto no enciende los avisos en ese caso (app/conecta-avisos.js). Propuesta: que Avisos.iniciar() se detenga cuando arranque.js ya avisó."
     }
   ],
   "resueltos": [

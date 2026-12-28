@@ -1,0 +1,56 @@
+/* acceso.css · Estándar de acceso del SIA (SEDEMA) · v1.1
+   Solo el acomodo de la página de entrada. Colores, letra, campos, botones y avisos son los de formularios.
+   Se escribe para el teléfono; lo ancho, con (min-width). */
+
+:root{
+  --acceso-ancho:27rem;
+  --acceso-ilustracion-fondo:var(--guinda-osc);
+}
+
+/* ---------- Dos lados: ilustración y entrada ---------- */
+.acceso{display:flex;flex-direction:column;min-height:100vh;background:var(--blanco)}
+.acceso-ilustracion{height:9.5rem;overflow:hidden;background:var(--acceso-ilustracion-fondo)}
+.acceso-ilustracion img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%}
+.acceso-puerta{display:flex;flex:1;flex-direction:column;padding:var(--e-5) var(--e-pagina) calc(var(--e-9) + var(--safe-inf))}
+.acceso-puerta:focus,.acceso .titulo-paso:focus{outline:none}
+.acceso-logo{align-self:flex-start;width:auto;max-width:100%;height:auto;max-height:var(--alto-logo)}
+.acceso-cuerpo{width:100%;max-width:var(--acceso-ancho);margin:var(--e-6) auto 0}
+.acceso-sistema{margin-bottom:var(--e-6);padding-bottom:var(--e-4);border-bottom:var(--b-2) solid var(--dorado)}
+.acceso-siglas{display:block;font-size:var(--t-2xl);font-weight:var(--peso-fuerte);color:var(--guinda)}
+.acceso-nombre{display:block;margin-top:var(--e-1);font-family:var(--fuente-cuerpo);font-size:var(--t-base);font-weight:var(--peso-normal);color:var(--gris)}
+.acceso-vista .titulo-paso{color:var(--texto)}
+.acceso-vista .bajada{margin-bottom:var(--e-4)}
+.acceso-vista > .btn-atras{margin:calc(-1 * var(--e-3)) 0 var(--e-1)}
+.acceso-forma{margin-top:var(--e-4)}
+.acceso-forma .campo{margin-bottom:var(--e-3)}
+.acceso-forma :is(.resumen-errores,.estado-envio){margin:0 0 var(--e-4)}
+.acceso-enlaces{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--e-4);margin-top:var(--e-2)}
+.acceso-enlaces .btn-enlace{min-height:var(--objetivo-min)}
+.acceso-ayuda{margin-top:var(--e-5);padding-top:var(--e-4);border-top:var(--b-1) solid var(--linea);font-size:var(--t-md);color:var(--gris)}
+.acceso-ayuda p + p{margin-top:var(--e-2)}
+.acceso-ayuda strong{font-weight:var(--peso-medio);color:var(--texto)}
+.acceso-ayuda a,.acceso-soporte a{overflow-wrap:anywhere}
+.acceso-solo-soporte > p:not([data-acceso-soporte]){display:none}
+.acceso-pie{margin-top:auto;padding-top:var(--e-6);font-size:var(--t-sm);color:var(--gris)}
+
+/* Código: cifras separadas, para compararlas con las del correo. */
+.acceso-codigo{display:flex;flex-direction:column;gap:var(--e-2)}
+.acceso-codigo-numero{font-size:var(--t-xl);font-variant-numeric:tabular-nums;letter-spacing:.28em}
+
+@media (min-width:560px){
+  .acceso-codigo{flex-direction:row}
+  .acceso-codigo .control{min-width:0}
+  .acceso-codigo .btn{flex:none;min-width:11.5rem;padding-inline:var(--e-3)}
+}
+@media (min-width:1024px){
+  .acceso-con-ilustracion{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr)}
+  /* Se queda a la vista aunque el formulario sea más largo que la pantalla. */
+  .acceso-ilustracion{position:sticky;top:var(--alto-menu-pruebas,0px);height:calc(100vh - var(--alto-menu-pruebas,0px))}
+  .acceso-ilustracion img{object-position:center bottom}
+  .acceso-puerta{padding:var(--e-7) var(--e-9) var(--e-6)}
+  .acceso-logo{align-self:center;max-height:calc(1.25 * var(--alto-logo))}
+  .acceso-cuerpo{margin-block:auto;padding-block:var(--e-7)}
+  .acceso-pie{margin-top:0;padding-top:0;text-align:center}
+}
+/* Al traer un aviso a la vista no queda bajo la barra de pruebas. */
+[data-acceso-aviso]{scroll-margin:calc(var(--e-4) + var(--alto-menu-pruebas,0px)) 0 var(--e-9)}

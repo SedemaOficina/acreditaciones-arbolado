@@ -136,7 +136,7 @@ window.FORMKIT_OPCIONES = {
     // El envío tardó: antes de pedir que lo envíe otra vez, se revisa si llegó (27/12/2026, caso del SIGO)
     const continua = new URLSearchParams(location.search).get('folio');
     const [tipo, modalidad] = document.getElementById('tramite').value.split('_');
-    SISTEMA.revisaSiLlego(e, form, { que: 'tu solicitud',
+    APD_AVISOS.revisaSiLlego(e, form, { que: 'tu solicitud', donde: '«Mis trámites»',
       comprueba: () => APD.cargar().then((datos) => {
         const p = APD.personaDeSesion(datos);
         return Boolean(p) && APD.solicitudesDe(datos, p).some((s) => s.estado === 'enviada' && (continua ? s.folio === continua : s.tipo_acreditacion === tipo && s.modalidad === modalidad));

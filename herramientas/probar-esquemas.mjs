@@ -38,8 +38,10 @@ const esquema = {};
 // El cotejo lleva además el diálogo de BLOQUEAR (auditoría C8, D4), con su propio esquema: sólo su formulario principal
 const soloCotejo = join(mkdtempSync(join(tmpdir(), 'cotejo-')), 'cotejo.html');
 writeFileSync(soloCotejo, readFileSync(join(raiz, 'sitio/cotejo.html'), 'utf8').replace(/\s*<dialog class="dialogo dialogo-confirma" id="dlg-bloquear"[\s\S]*?<\/dialog>/, ''));
+// Las pantallas de entrada las pinta el estándar de acceso (28/12/2026): su esquema sale de una plantilla con los mismos campos
+const DE_ACCESO = ['entrar', 'recuperar', 'nueva-contrasena'];
 for (const f of ['cuenta', 'entrar', 'recuperar', 'nueva-contrasena', 'solicitud', 'verificar', 'revisar', 'cotejo', 'corregir', 'reposicion']) {
-  execFileSync('node', [join(estandar, 'herramientas/esquema-desde-html.mjs'), f === 'cotejo' ? soloCotejo : join(raiz, 'sitio', `${f}.html`), join(salida, `${f}.json`)]);
+  execFileSync('node', [join(estandar, 'herramientas/esquema-desde-html.mjs'), f === 'cotejo' ? soloCotejo : DE_ACCESO.includes(f) ? join(raiz, 'herramientas/plantillas/acceso', `${f}.html`) : join(raiz, 'sitio', `${f}.html`), join(salida, `${f}.json`)]);
   esquema[f] = JSON.parse(readFileSync(join(salida, `${f}.json`), 'utf8'));
 }
 // «Mi perfil» tiene un formulario por parte (contacto y fotografía; la adscripción va en la solicitud desde el 2026-12-11): cada uno con su esquema, como
@@ -348,14 +350,14 @@ caso('Corrección del mismo día: un documento que no quedó en pausa no se reci
 
 caso('Entrar con CURP y contraseña se acepta', 'entrar', { curp: curpNadia, contrasena: 'x' }, true);
 // Contraseña olvidada (27/12/2026). El acceso para personal no lleva esquema: lo comprueba el SIA con sus cuentas
-const otra = { curp: curpNadia, codigo: '123 456', contrasena: 'una frase larga nueva', contrasena2: 'una frase larga nueva' };
+const otra = { curp: curpNadia, codigo: '123 456', nueva: 'una frase larga nueva', otra: 'una frase larga nueva' };
 caso('Recuperar: con la CURP se acepta', 'recuperar', { curp: curpNadia }, true);
 caso('Recuperar: sin CURP se rechaza', 'recuperar', {}, ['curp']);
 caso('Nueva contraseña: el código con espacios se acepta (se normaliza)', 'nueva-contrasena', otra, true);
 caso('Nueva contraseña: un código de cinco números se rechaza', 'nueva-contrasena', { ...otra, codigo: '12345' }, ['codigo']);
 caso('Nueva contraseña: sin CURP se rechaza', 'nueva-contrasena', { ...otra, curp: '' }, ['curp']);
-caso('Nueva contraseña: corta se rechaza', 'nueva-contrasena', { ...otra, contrasena: 'corta', contrasena2: 'corta' }, ['contrasena', 'contrasena2']);
-caso('Nueva contraseña: las dos distintas se rechazan', 'nueva-contrasena', { ...otra, contrasena2: 'otra frase larga nueva' }, ['contrasena2']);
+caso('Nueva contraseña: corta se rechaza', 'nueva-contrasena', { ...otra, nueva: 'corta', otra: 'corta' }, ['nueva']);
+caso('Nueva contraseña: las dos distintas se rechazan', 'nueva-contrasena', { ...otra, otra: 'otra frase larga nueva' }, ['otra']);
 caso('Verificar con número válido se acepta', 'verificar', { numero: 'PD-2026-0001' }, true);
 caso('Verificar sin número se rechaza', 'verificar', {}, ['numero']);
 // Con o sin guiones, en minúsculas o con espacios (F1 10): se normaliza a PD-2026-0001

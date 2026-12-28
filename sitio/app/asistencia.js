@@ -36,7 +36,7 @@
     if (!g0) {
       // El que no existe y el de otra persona contestan lo mismo; uno suyo que no está en curso, por qué (27/12/2026)
       const suyo = datos.grupo.find((x) => x.folio === pedido && x.instructor === P.INSTRUCTORA.usuario);
-      if (!suyo) { SISTEMA.noEncontrado({ que: 'ese grupo', folio: pedido, hacer: [['Ir a «Mis grupos»', 'mis-grupos.html']] }); return; }
+      if (!suyo) { APD_AVISOS.noEncontrado({ que: 'ese grupo', folio: pedido, hacer: [['Ir a «Mis grupos»', 'mis-grupos.html']] }); return; }
       $('[data-sin-grupo]').hidden = false;
       $('[data-sin-grupo-texto]').textContent = `El grupo ${pedido} no está en curso: la asistencia se captura solo mientras el curso está en marcha.`;
       return;

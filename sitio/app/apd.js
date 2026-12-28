@@ -107,19 +107,34 @@
      hacía «no-store». Lo registrado en este navegador no depende de esto: se mezcla en cada carga (abajo). */
   const VERSION_PAGINA = ((document.querySelector('meta[name="sia-version"]') || {}).content || '').trim();
   const URL_DATOS = `datos/ficticios.json${VERSION_PAGINA ? `?v=${encodeURIComponent(VERSION_PAGINA)}` : ''}`;
-  /* Cómo va la petición de los datos, para las páginas de error (app/sistema.js): evento «sistema:carga» con «pide», «lista» o
-     «falla» (y, en la falla, la respuesta del servidor si la hubo). Una petición que falló no se recuerda: «Intentar de
-     nuevo» y la siguiente consulta la vuelven a pedir (27/12/2026; antes contestaban siempre la misma falla). */
-  const avisaCarga = (estado, error) => document.dispatchEvent(new CustomEvent('sistema:carga', { detail: { estado, error: error || null } }));
+  /* La petición de los datos es una sola por página, y sale al abrir. Una que falló no se recuerda: «Intentar de nuevo» y la
+     siguiente consulta la vuelven a pedir. APD.cargar() es la de la pantalla: mientras espera, el estándar de errores y avisos
+     dice si tarda, si no hay internet o si el sistema falló (APD_ESPERA, app/conecta-avisos.js). APD.cargarAparte() es para lo
+     que no es la pantalla (la sesión, el mantenimiento, el menú de pruebas): si falla, no pinta nada. */
+  let pedida = null;
+  function pideDatos(otra) {
+    if (!pedida || otra) {
+      const esta = global.Avisos.pide(URL_DATOS).then(soloRegistros);
+      pedida = esta;
+      esta.catch(() => { if (pedida === esta) pedida = null; });
+    }
+    return pedida;
+  }
   function cargar() {
     if (!promesa) {
-      const esta = fetch(URL_DATOS)
-        .then((r) => { if (!r.ok) throw Object.assign(new Error('datos'), { respuesta: r.status }); return r.json(); })
-        .then(soloRegistros);
+      const esta = paginaLista.then(() => {
+        if (!global.APD_ESPERA) return pideDatos();
+        let vez = 0;
+        return global.APD_ESPERA(() => pideDatos(vez++ > 0)); // al reintentar se pide otra, aunque la anterior siga sin contestar
+      });
       promesa = esta;
-      avisaCarga('pide');
-      esta.then(() => avisaCarga('lista'), (e) => { if (promesa === esta) promesa = null; avisaCarga('falla', e); });
+      esta.catch(() => { if (promesa === esta) promesa = null; });
+      pideDatos();
     }
+    return prepara(promesa);
+  }
+  const cargarAparte = () => prepara(pideDatos());
+  function prepara(datosPedidos) {
     // Versión de prueba: lo registrado en este navegador (cuentas, solicitudes, documentos, cambios de perfil) se suma
     // cada vez, para que todas las pantallas vean lo último (app/archivos-prueba.js)
     // Antes, lo guardado hace más de 7 días sin uso se borra (alta 1 de la auditoría integral)
@@ -127,7 +142,7 @@
     // El material de estudio que subió el personal en este navegador, también (con la URL de cada archivo)
     // La configuración (parámetros y calendario) va primero: las reglas que aplica la mezcla ya la usan, como la base
     const configura = (d) => { conCalendario(d); pintaParametros(d); return d; };
-    return Promise.all([promesa, paginaLista]).then(([d]) => {
+    return Promise.all([datosPedidos, paginaLista]).then(([d]) => {
       const P = global.APD_ARCHIVOS_PRUEBA;
       const b = desdeCitas(d);
       if (!P) return configura(Object.assign({}, b, { material_estudio: (b.material_estudio || []).map((m) => Object.assign({}, m, { url: m.archivo_clave })) }));
@@ -442,7 +457,7 @@
   /* Cuánto dura (decisión de Liber del 27/12/2026, la regla del SIGO): se cierra a la hora sin uso y, como máximo, a las 12
      horas de haber entrado. «uso» dice cuándo se usó por última vez y desde cuándo está abierta; lo comparten las pestañas,
      así que usar una mantiene las demás. En el SIA lo decide el servidor (cookie y apd.sesion_solicitante); la página sólo
-     avisa antes (app/sistema.js). Las pantallas del personal llevan su propia cuenta: aquí no tienen sesión guardada. */
+     avisa antes (sitio/acceso/sesion.js). Las pantallas del personal llevan su propia cuenta: aquí no tienen sesión guardada. */
   const SESION = { sinUso: 60 * 60000, maximo: 12 * 3600000, aviso: 2 * 60000 };
   const CLAVE_USO = { persona: 'apd.uso', personal: 'apd.uso.personal' };
   const CLAVE_FIN = 'apd.sesion.fin'; // la sesión se cerró sola: «Entra a tu cuenta» dice por qué
@@ -476,7 +491,7 @@
   }
   function cierraSesion() { try { for (const k of [CLAVE_SESION, CLAVE_USO.persona, CLAVE_FIN]) global.localStorage.removeItem(k); } catch (e) { /* sin almacenamiento: nada que borrar */ } }
   /* ¿Es la contraseña de esa CURP? Una cuenta creada en la prueba, con la que se le puso (se compara su resumen); las
-     ficticias, con la contraseña común. La usan «Entrar» y el recuadro que pide volver a entrar (app/sistema.js). */
+     ficticias, con la contraseña común. La usan «Entrar» y el recuadro que pide volver a entrar (app/acceso.config.js). */
   function contrasenaCorrecta(curp, contrasena) {
     const P = global.APD_ARCHIVOS_PRUEBA;
     return (P ? P.cuenta(curp) : Promise.resolve(null)).then((c) => (c ? P.contrasenaValida(c, contrasena) : contrasena === CONTRASENA_FICTICIA));
@@ -646,11 +661,11 @@
   /* Perfil del dictaminador: la regla está en app/perfil-academico.js (sin navegador), para que la use también el
      servidor. */
   const { normaliza, perfilAcademico, SUPERIORES } = global.APD_PERFIL_ACADEMICO;
-  const direccionDeEntrar = (termino) => `entrar.html?volver=${encodeURIComponent(global.location.pathname.split('/').pop() + global.location.search)}${termino ? '&fin=1' : ''}`;
+  const direccionDeEntrar = (termino) => `entrar.html?${termino ? 'aviso=sesion&' : ''}volver=${encodeURIComponent(global.location.pathname.split('/').pop() + global.location.search)}`;
   function requiereSesion(datos) {
     const p = personaDeSesion(datos);
     // Con su consulta (?folio=, ?tipo=): quien llega de un enlace sin sesión vuelve a lo que pidió (auditoría 2026-10-18, B7)
-    // Si la sesión se cerró sola, o se salió en otra pestaña con esta página abierta, «Entrar» lo dice (&fin=1; 27/12/2026)
+    // Si la sesión se cerró sola, o se salió en otra pestaña con esta página abierta, «Entrar» lo dice (?aviso=sesion; 27/12/2026)
     if (!p) { global.location.replace(direccionDeEntrar(SESION_AL_ABRIR || seCerroSola())); return null; }
     return p;
   }
@@ -1062,7 +1077,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => {
     ponIconos();
-    cargar().then(pintaCorte).catch(() => { /* sin datos: cada pantalla lo dice en su lugar */ });
+    cargarAparte().then(pintaCorte).catch(() => { /* sin datos: cada pantalla lo dice en su lugar */ });
   });
 
   /* ----- Un correo, una cuenta (decisión 2026-10-17, Liber) -----
@@ -1406,10 +1421,10 @@
     textoNoGuardo, noGuardo, caducada,
     pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre, quitaFacturas, corrigeDatos, MOTIVO_FACTURA_EN_CITA, ADSCRIPCIONES_CLAVES: Object.keys(ADSCRIPCIONES), CORRIGE_SOLICITUD, CON_GRUPO, adscripcionTexto, estudiosTexto, NIVEL_TEXTO,
     cursoLargo, MESES, ultimoDia, porResolver, nombreGrupo, grupoTitulo, semanaLarga, rangoFechas,
-    cargar, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
+    cargar, cargarAparte, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
-    leeSesion, guardaSesion, cierraSesion, SESION, anotaUso, quedaSesion, contrasenaCorrecta, direccionDeEntrar, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
+    leeSesion, guardaSesion, cierraSesion, anotaUso, quedaSesion, contrasenaCorrecta, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
     solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,

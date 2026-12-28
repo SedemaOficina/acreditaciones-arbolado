@@ -110,9 +110,10 @@ if (iSitio > 0) {
     await page.goto(BASE + 'entrar.html');
     await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('apd-prueba'); });
     await page.goto(BASE + 'entrar.html');
-    await page.fill('#curp', persona.curp);
-    await page.fill('#contrasena', 'Prueba-ficticia-2026');
-    await page.click('[data-accion="enviar"]');
+    await page.waitForSelector('#acceso-form-entrar[data-formkit="listo"]');
+    await page.fill('#entrar-curp', persona.curp);
+    await page.fill('#entrar-contrasena', 'Prueba-ficticia-2026');
+    await page.click('#acceso-form-entrar [data-accion="enviar"]');
     await page.waitForURL(/tramites\.html/);
     // 1 · La persona carga sus documentos y ve los avisos
     await page.goto(BASE + 'solicitud.html?tipo=poda');

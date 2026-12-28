@@ -5,14 +5,16 @@
 // Uso: node herramientas/construir-sitio.mjs <ruta-a-estandares-sia/formularios>
 //   (git clone --depth 1 https://github.com/SedemaOficina/estandares-sia; el estándar vive en su carpeta formularios/)
 //
-// Lo que escribe es generado y no se edita a mano: sitio/formkit/, sitio/datos/ (con examen-ficticio.js, copiado de datos/), sitio/VERSION,
+// Lo que escribe es generado y no se edita a mano: sitio/formkit/, sitio/acceso/, sitio/errores-y-avisos/, sitio/404.html,
+// sitio/mantenimiento.html, sitio/datos/ (con examen-ficticio.js, copiado de datos/), sitio/VERSION,
 // sitio/vendor/pdfjs-dist/, sitio/app/version-visible.js, sitio/app/menu-de-pruebas.js, y los bloques entre marcadores de solicitud.html, revisar.html, cotejo.html,
-// corregir.html, cuenta.html y datos.html, y el letrero de ayuda de index.html, cuenta.html, entrar.html, solicitud.html,
+// corregir.html, cuenta.html y datos.html, y el letrero de ayuda de index.html, cuenta.html, solicitud.html,
 // corregir.html y tramites.html.
 
-import { cpSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync, mkdtempSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const estandar = process.argv[2];
@@ -66,31 +68,56 @@ const META_CSP = `<meta http-equiv="Content-Security-Policy" content="${CSP}">\n
 // menú de pruebas la leen de aquí, así que dicen la versión del código que corre, también sin red o con una copia vieja
 // en caché, y la página ya no pide VERSION (lo pedía dos veces). herramientas/nueva-version.mjs la sube al publicar.
 const META_VERSION = `<meta name="sia-version" content="${version}">`;
-// Páginas de error y avisos (decisión de Liber del 27/12/2026): la pieza común va en todas las páginas, aquí, para que una
-// pantalla nueva la traiga sin acordarse. arranque.js va primero (reconoce un navegador viejo) y sistema.config.js y
-// sistema.js, justo después de apd.js: escuchan antes de que la página pida sus datos. En <meta>, lo que dicen sin datos: la
-// sede con su dirección y horario (parámetros de la base) y el correo de soporte del personal.
+// Estándares de acceso y de errores y avisos (carpetas acceso/ y errores-y-avisos/ del mismo repositorio; 28/12/2026): se copian y
+// no se editan. Lo propio va en app/acceso.config.js y app/avisos.config.js; app/conecta-avisos.js los enciende. Van en todas las
+// páginas, aquí, para que una pantalla nueva los traiga sin acordarse: arranque.js primero (reconoce un navegador viejo), la
+// configuración junto a apd.js y lo que se enciende, después del núcleo de formularios, que necesitan.
+const VERSION_DE = {};
+for (const [carpeta, archivos] of [['errores-y-avisos', ['arranque.js', 'avisos.js', 'avisos.css', 'sin-js.css']], ['acceso', ['acceso.js', 'sesion.js', 'acceso.css']]]) {
+  const de = join(estandar, '..', carpeta);
+  if (!existsSync(join(de, archivos[0]))) { console.error(`Falta ${carpeta}/ junto a formularios/ en el estándar`); process.exit(1); }
+  rmSync(join(sitio, carpeta), { recursive: true, force: true });
+  mkdirSync(join(sitio, carpeta), { recursive: true });
+  for (const a of archivos) cpSync(join(de, a), join(sitio, carpeta, a));
+  VERSION_DE[carpeta] = readFileSync(join(de, 'ESTANDAR.md'), 'utf8').match(/^# .* v([0-9.]+)/m)[1];
+}
+// En <meta>, lo que dicen sin datos: la sede con su dirección y su horario (parámetros de la base) y el correo de soporte del personal
 const parametros = Object.fromEntries(JSON.parse(readFileSync(join(raiz, 'datos/ficticios.json'), 'utf8')).parametro.map((x) => [x.clave, (x.valor || '').trim()]));
 const confirmado = (x) => (x || '').replace(/\s*\[pendiente[^\]]*\][^.]*\.?/gi, '').trim().replace(/\.$/, '');
 const atributo = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const SEDE = atributo(`${parametros.sede}${confirmado(parametros.sede_direccion) ? ` (${confirmado(parametros.sede_direccion)})` : ''}, ${parametros.informes_horario}`);
+const NOMBRE = 'Acreditaciones de arbolado urbano';
+const SEDE = `${parametros.sede}${confirmado(parametros.sede_direccion) ? ` (${confirmado(parametros.sede_direccion)})` : ''}`;
+const HORARIO = parametros.informes_horario.replace(/^./, (x) => x.toLocaleUpperCase('es-MX'));
 const SOPORTE = 'soporte.sedema.cdmx@gmail.com';
-const META_SISTEMA = `<meta name="apd-sede" content="${SEDE}">\n<meta name="apd-soporte" content="${SOPORTE}">\n`;
-const SIN_JS_CSS = '<noscript><link rel="stylesheet" href="app/sin-js.css"></noscript>\n';
-const sinJs = (usted) => `  <noscript><section class="sis sis-hoja sis-sin-js"><div class="sis-imagen" aria-hidden="true"></div><div class="sis-lado"><h2 class="titulo-paso">Este navegador no puede abrir el sistema</h2><p class="sis-texto">${usted
-  ? 'Active JavaScript en el navegador, o use Chrome, Edge, Firefox o Safari al día.' : 'Activa JavaScript en el navegador, o entra desde otro teléfono o computadora con Chrome, Edge, Firefox o Safari al día.'}</p><div class="aviso"><div class="aviso-texto"><strong class="aviso-titulo">${usted
-  ? '¿Sigue el problema?' : '¿Necesitas ayuda?'}</strong><p>${usted ? `Escriba a ${SOPORTE}.` : `Ve al ${SEDE}.`}</p></div></div></div></section></noscript>\n`;
+const META_SISTEMA = `<meta name="apd-sede" content="${atributo(SEDE)}">\n<meta name="apd-horario" content="${atributo(HORARIO)}">\n<meta name="apd-soporte" content="${SOPORTE}">\n`;
+const SIN_JS_CSS = '<noscript><link rel="stylesheet" href="errores-y-avisos/sin-js.css"></noscript>\n';
+const ayudaDe = (usted) => (usted ? `Escriba a ${SOPORTE}.` : `Ve al ${SEDE}. ${HORARIO}.`);
+const sinJs = (usted) => `  <noscript><section class="sis sis-hoja sis-sin-js"><div class="sis-imagen" aria-hidden="true"></div><div class="sis-lado"><h2 class="titulo-paso">El sistema necesita JavaScript</h2><p class="sis-texto">${usted
+  ? 'Actívelo en su navegador y vuelva a cargar la página.' : 'Actívalo en tu navegador y vuelve a cargar la página.'}</p><div class="aviso"><div class="aviso-texto"><strong class="aviso-titulo">${usted
+  ? '¿Sigue el problema?' : '¿Necesitas ayuda?'}</strong><p>${ayudaDe(usted)}</p></div></div></div></section></noscript>\n`;
 function conSistema(p, h) {
-  const limpia = h.replace(/<meta name="apd-(?:sede|soporte)"[^>]*>\n/g, '').replace(SIN_JS_CSS, '').replace(/ *<noscript><section class="sis [^\n]*<\/noscript>\n/, '')
-    .replace(/<link rel="stylesheet" href="app\/sistema\.css[^>]*>\n/, '').replace(/<script src="app\/(?:arranque|sistema\.config|sistema)\.js[^>]*><\/script>\n/g, '')
+  const usted = /data-sesion-personal/.test(h) || p === 'acceso-personal.html';
+  const entrada = /data-acceso[ >]/.test(h); // una página de entrada: la pinta acceso.js
+  const limpia = h.replace(/<meta name="apd-(?:sede|horario|soporte)"[^>]*>\n/g, '').replace(/<noscript><link rel="stylesheet" href="[^"]*sin-js\.css"><\/noscript>\n/, '').replace(/ *<noscript><section class="sis [^\n]*<\/noscript>\n/, '')
+    .replace(/<link rel="stylesheet" href="(?:app\/sistema|errores-y-avisos\/avisos|acceso\/acceso)\.css[^>]*>\n/g, '')
+    .replace(/<script (?:id="arranque" )?src="(?:app\/(?:arranque|sistema\.config|sistema|avisos\.config|acceso\.config|conecta-avisos)|errores-y-avisos\/\w+|acceso\/\w+)\.js[^>]*><\/script>\n/g, '')
     .replace(/<!-- Sólo en la versión de prueba: simula los casos de error \(\?error=\) -->.*\n/, '');
-  const pon = (x, donde, que) => { if (!donde.test(x)) throw new Error(`${p}: no se encontró dónde poner las páginas de error (${donde})`); return x.replace(donde, que); };
+  const pon = (x, donde, que) => { if (!donde.test(x)) throw new Error(`${p}: no se encontró dónde poner los avisos (${donde})`); return x.replace(donde, que); };
+  const guion = (r) => `<script src="${r}?v=${version}" defer></script>\n`;
+  const hoja = (r) => `<link rel="stylesheet" href="${r}?v=${version}">\n`;
   let x = pon(limpia, /<meta name="viewport"/, (m) => META_SISTEMA + m);
-  x = pon(x, /<link rel="stylesheet" href="app\/apd\.css[^>]*>\n/, (m) => `${m}<link rel="stylesheet" href="app/sistema.css?v=${version}">\n${SIN_JS_CSS}`);
-  x = pon(x, /<main [^>]*id="contenido"[^>]*>\n/, (m) => m + sinJs(/data-sesion-personal/.test(h)));
-  x = pon(x, /<script src="app\/apd\.js[^>]*><\/script>\n/, (m) => `${m}<script src="app/sistema.config.js?v=${version}" defer></script>\n`
-    + `<!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=${version}" defer></script>\n<script src="app/sistema.js?v=${version}" defer></script>\n`);
-  return pon(x, /<script src=/, (m) => `<script src="app/arranque.js?v=${version}" defer></script>\n${m}`);
+  x = pon(x, /<html lang="es-MX"[^>]*>/, '<html lang="es-MX" class="con-imagen">');
+  // Las hojas de los estándares, antes que la propia
+  x = pon(x, /<link rel="stylesheet" href="app\/apd\.css[^>]*>\n/, (m) => `${hoja('errores-y-avisos/avisos.css')}${entrada ? hoja('acceso/acceso.css') : ''}${m}${SIN_JS_CSS}`);
+  x = pon(x, /<main [^>]*id="contenido"[^>]*>\n/, (m) => m + sinJs(usted));
+  x = pon(x, /<script src="app\/apd\.js[^>]*><\/script>\n/, (m) => m + guion('app/avisos.config.js')
+    + `<!-- Sólo en la versión de prueba: simula los casos de error (?error=) -->${guion('app/errores-prueba.js')}${guion('errores-y-avisos/avisos.js')}`);
+  // Después del último de los que necesitan: el núcleo de formularios, apd.js y, en las del personal, personal.js
+  const necesarios = [...x.matchAll(/<script src="(?:formkit\/[^"]*|app\/personal\.js[^"]*|errores-y-avisos\/avisos\.js[^"]*)"[^>]*><\/script>\n/g)];
+  const fin = necesarios[necesarios.length - 1];
+  const corte = fin.index + fin[0].length;
+  x = x.slice(0, corte) + guion('app/acceso.config.js') + guion(entrada ? 'acceso/acceso.js' : 'acceso/sesion.js') + guion('app/conecta-avisos.js') + x.slice(corte);
+  return pon(x, /<script src=/, (m) => `<script id="arranque" src="errores-y-avisos/arranque.js?v=${version}" data-trato="${usted ? 'usted' : 'tu'}" data-ayuda="${atributo(ayudaDe(usted))}" defer></script>\n${m}`);
 }
 // Las que sirve el servidor web cuando la página no existe o el sistema está apagado no se arman aquí (paso 7)
 const FIJAS = ['404.html', 'mantenimiento.html'];
@@ -427,7 +454,7 @@ for (const p of ['solicitud.html']) {
 }
 
 // 6 · Letreros de ayuda (decisión de Liber del 26/10/2026: sin registro asistido): un solo fragmento
-//     (herramientas/plantillas/ayuda.html) en el inicio, «Crea tu cuenta» (primer paso), «Entrar», la solicitud (paso de
+//     (herramientas/plantillas/ayuda.html) en el inicio, «Crea tu cuenta» (primer paso), la solicitud (paso de
 //     documentos), «Cargar el documento correcto» y «Mis trámites». El título de cada pantalla va en su marcador; la sede, su
 //     dirección (sin lo marcado «[pendiente]») y el horario, de los parámetros de la base.
 const param = (c) => ((datos.parametro.find((x) => x.clave === c) || {}).valor || '').trim();
@@ -435,7 +462,7 @@ const sinPendiente = (x) => x.replace(/\s*\[pendiente[^\]]*\][^.]*\.?/gi, '').tr
 const ayudaDir = sinPendiente(param('sede_direccion'));
 const ayuda = readFileSync(join(raiz, 'herramientas/plantillas/ayuda.html'), 'utf8').trimEnd()
   .replace('{{sede}}', esc(param('sede'))).replace('{{direccion}}', ayudaDir ? ` (${esc(ayudaDir)})` : '').replace('{{horario}}', esc(param('informes_horario')));
-const AYUDA_EN = ['index.html', 'cuenta.html', 'entrar.html', 'solicitud.html', 'corregir.html', 'tramites.html'];
+const AYUDA_EN = ['index.html', 'cuenta.html', 'solicitud.html', 'corregir.html', 'tramites.html'];
 for (const p of AYUDA_EN) {
   const r = join(sitio, p);
   const h = readFileSync(r, 'utf8');
@@ -448,23 +475,27 @@ for (const p of AYUDA_EN) {
 }
 
 // 7 · Páginas que sirve el servidor web (27/12/2026): «No encontramos esta página» (404.html; GitHub Pages la toma sola) y «El
-//     sistema está en mantenimiento» (mantenimiento.html, para 500, 502, 503 y 504). Cada una es un solo archivo, sin pedir
-//     nada más, porque salen cuando lo demás no responde: estilos, logotipo e ilustración van dentro y su política de
-//     contenido sólo admite esos estilos y ese programa, por su huella. Plantillas: herramientas/plantillas/fijas/.
+//     sistema está en mantenimiento» (mantenimiento.html, para 500, 502, 503 y 504). Las arma el estándar de errores y avisos, cada
+//     una en un solo archivo, sin pedir nada más, porque salen cuando lo demás no responde. Aquí se les agregan dos cosas que
+//     el estándar 1.0 no trae: la versión visible y, en la de mantenimiento, qué hacer con la cita de hoy. No cambian su estilo
+//     ni su programa, que es lo que cuida su política de contenido.
 {
-  const { createHash } = await import('node:crypto');
-  const fijas = join(raiz, 'herramientas/plantillas/fijas');
-  const lee = (f) => readFileSync(join(fijas, f), 'utf8').trim();
-  const datosDe = (tipo, r) => `data:${tipo};base64,${readFileSync(join(sitio, r)).toString('base64')}`;
-  const estilo = lee('fija.css').replace('{{ilustracion}}', datosDe('image/svg+xml', 'imagenes/portada-arbolado.svg'));
-  const huella = (t) => `'sha256-${createHash('sha256').update(t, 'utf8').digest('base64')}'`;
-  const delPersonal = paginas.filter((p) => readFileSync(join(sitio, p), 'utf8').includes('data-sesion-personal')).map((p) => p.replace('.html', '')).join('|');
-  for (const p of FIJAS) {
-    const programa = lee(p.replace('.html', '.js')).replace('{{del_personal}}', delPersonal);
-    const csp = `default-src 'none'; script-src ${huella(programa)}; style-src ${huella(estilo)}; img-src data:; base-uri 'none'; form-action 'none'`;
-    const valores = { csp, estilo, programa, sede: SEDE, soporte: SOPORTE, version, version_visible: `Versión ${version.startsWith('0.') ? 'de prueba ' : ''}${version}`, logotipo: datosDe('image/png', 'formkit/imagenes/logotipo-sedema.png') };
-    writeFileSync(join(sitio, p), lee(p).replace(/\{\{(\w+)\}\}/g, (_, k) => valores[k]) + '\n');
+  const { arma } = await import(pathToFileURL(join(estandar, '../errores-y-avisos/herramientas/armar.mjs')).href);
+  const aqui = mkdtempSync(join(tmpdir(), 'fijas-'));
+  const config = join(aqui, 'avisos.config.js');
+  writeFileSync(config, `window.AVISOS_CONFIG = ${JSON.stringify({ nombre: NOMBRE, clave: 'apd', trato: 'tu', raiz: '/acreditaciones-arbolado/', // en el SIA, su carpeta (P275)
+    logo: { src: join(sitio, 'formkit/imagenes/logotipo-sedema.png'), alt: 'Gobierno de la Ciudad de México · Secretaría del Medio Ambiente' },
+    imagen: join(sitio, 'imagenes/portada-arbolado.svg'), soporte: { lugar: SEDE, horario: HORARIO } })};`);
+  const visible = `Versión ${version.startsWith('0.') ? 'de prueba ' : ''}${version}`;
+  for (const [f, html] of Object.entries(arma(config))) {
+    let x = html;
+    for (const [antes, despues] of [['Acude a ', 'Ve al '], ['<meta name="viewport"', `<meta name="sia-version" content="${version}">\n<meta name="viewport"`], ['</footer>', ` · <span id="version-sia">${visible}</span></footer>`],
+      ...(f === 'mantenimiento.html' ? [['</span>.</p>', '</span>. Si tienes cita, curso o examen hoy, preséntate a la hora que te dimos.</p>']] : [])]) {
+      if (x.split(antes).length !== 2) { console.error(`${f}: el estándar de errores y avisos cambió; ya no trae «${antes}». Revise el paso 7.`); process.exit(1); }
+      x = x.replace(antes, () => despues);
+    }
+    writeFileSync(join(sitio, f), x);
   }
 }
 
-console.log(`sitio/ construido · versión ${version} · estándar ${cambios ? cambios[1] : '?'} · ${alcaldias.length} alcaldías · ${bloques.length} grupos de documentos · ${enLinea.length} documentos en la revisión`);
+console.log(`sitio/ construido · versión ${version} · formularios ${versionEstandar}, acceso ${VERSION_DE.acceso}, errores y avisos ${VERSION_DE['errores-y-avisos']} · ${alcaldias.length} alcaldías · ${bloques.length} grupos de documentos · ${enLinea.length} documentos en la revisión`);

@@ -187,11 +187,18 @@ async function conAire(page, donde) {
   });
   comprueba(pegados.length === 0, `${donde}: botones con aire dentro de su caja${pegados.length ? ': ' + pegados.join('; ') : ''}`);
 }
+/* Las páginas de entrada las pinta el estándar de acceso (28/12/2026): los campos de cada una llevan su nombre delante */
+const ACCESO_ENVIAR = '#acceso-form-entrar [data-accion="enviar"]';
+const ACCESO_AVISO = '#acceso-form-entrar [data-estado-envio]:not([hidden])';
+async function escribeAcceso(page, curp, contrasena = CONTRASENA) {
+  await page.waitForSelector('#acceso-form-entrar[data-formkit="listo"]');
+  await page.fill('#entrar-curp', curp);
+  await page.fill('#entrar-contrasena', contrasena);
+  await page.click(ACCESO_ENVIAR);
+}
 async function entra(page, curp) {
   await page.goto(BASE + 'entrar.html');
-  await page.fill('#curp', curp);
-  await page.fill('#contrasena', CONTRASENA);
-  await page.click('[data-accion="enviar"]');
+  await escribeAcceso(page, curp);
   await page.waitForURL(/tramites\.html/);
   // Una sección sin nada no se muestra (Liber, 22/12/2026): se espera a que la página termine de pintar
   await page.waitForSelector('[data-cargando][hidden]', { state: 'attached' });
@@ -723,15 +730,11 @@ async function recorrido(navegador, ancho, alto, sufijo) {
 
   // Entrar con contraseña equivocada
   await page.goto(BASE + 'entrar.html');
-  await page.fill('#curp', paraDictaminador.curp);
-  await page.fill('#contrasena', 'otra contraseña');
-  await page.click('[data-accion="enviar"]');
-  await page.waitForSelector('[data-estado-envio]:not([hidden])');
-  comprueba((await page.textContent('[data-estado-envio]')).includes('no coinciden'), t('entrar: error sin decir cuál dato falló'));
+  await escribeAcceso(page, paraDictaminador.curp, 'otra contraseña');
+  comprueba(await (await page.waitForSelector(ACCESO_AVISO)).textContent().then((x) => x.includes('no coinciden')), t('entrar: error sin decir cuál dato falló'));
   // Versión de prueba: una CURP sin cuenta en este navegador se dice tal cual (las cuentas no se comparten entre navegadores)
-  await page.fill('#curp', conDigito(globalThis.FORMKIT_VALIDACIONES.prefijoCurp({ nombre: 'Ximena', primer: 'Ejemplo', segundo: 'Simulado' }, '1990-05-05', 'M', 'NE') + '0'));
-  await page.click('[data-accion="enviar"]');
-  await page.waitForFunction(() => /en este navegador/.test(document.querySelector('[data-estado-envio]').textContent));
+  await escribeAcceso(page, conDigito(globalThis.FORMKIT_VALIDACIONES.prefijoCurp({ nombre: 'Ximena', primer: 'Ejemplo', segundo: 'Simulado' }, '1990-05-05', 'M', 'NE') + '0'));
+  await page.waitForFunction(() => /en este navegador/.test(document.querySelector('#acceso-form-entrar [data-estado-envio]').textContent));
   bien(t('entrar: en la prueba, una CURP sin cuenta en este navegador lo dice'));
   await captura(page, `08-entrar-${sufijo}`);
 
@@ -844,10 +847,10 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   comprueba(await page.locator('form [data-requerido]').count() > 0, t('menú de pruebas: preguntas obligatorias activadas de nuevo'));
   // Entrar: la caja de personas de ejemplo ya no está; «Llenar con datos ficticios» llena CURP y contraseña de un caso
   await page.goto(BASE + 'entrar.html');
-  comprueba(await page.locator('[data-ejemplos], section.pruebas').count() === 0 && /Prueba-ficticia-2026/.test(await page.textContent('.nota-contrasena')),
+  comprueba(await page.locator('[data-ejemplos], section.pruebas').count() === 0 && /Prueba-ficticia-2026/.test(await page.textContent('[data-nota-acceso]')),
     t('entrar: sin caja de pruebas; sólo la contraseña de las personas de ejemplo'));
   await accionDelMenu(page, 'Llenar con datos ficticios');
-  await page.click('[data-accion="enviar"]');
+  await page.click(ACCESO_ENVIAR);
   await page.waitForURL(/tramites\.html/);
   await page.waitForSelector('[data-solicitudes] .ficha');
   comprueba(/Corrige y reenvía/.test(await page.textContent('[data-solicitudes]')), t('menú de pruebas: en «Entrar», «Llenar con datos ficticios» llena CURP y contraseña de un caso y entra'));
@@ -954,9 +957,7 @@ async function solicitudRegresos(navegador, ancho, alto, sufijo) {
   await page.goto(BASE + `solicitud.html?folio=${conObs.folio}`);
   await page.waitForURL(/entrar\.html/);
   comprueba(new URL(page.url()).searchParams.get('volver') === `solicitud.html?folio=${conObs.folio}`, t('B7: «Entrar» conserva la consulta de la pantalla pedida (?folio=)'));
-  await page.fill('#curp', persona(conObs.solicitante_id).curp);
-  await page.fill('#contrasena', CONTRASENA);
-  await page.click('[data-accion="enviar"]');
+  await escribeAcceso(page, persona(conObs.solicitante_id).curp);
   comprueba(await llega(new RegExp(`solicitud\\.html\\?folio=${conObs.folio}$`)) && await enPaso('Carga tus documentos'), t('B7: después de entrar llega a la corrección de su solicitud'));
   // Adscripción en la solicitud (decisión 2026-12-11; sustituye a B6, que mandaba a «Mi perfil»): al corregir, trae la que
   // ya tenía la solicitud
@@ -1093,13 +1094,10 @@ async function recorridoGuardado(navegador) {
   comprueba(/ROCÍO GUARDADO|Rocío Guardado/i.test(await page.textContent('[data-sesion]')), t('la sesión sigue abierta en otra pestaña'));
   await page.click('[data-sesion] button');
   await page.goto(BASE + 'entrar.html');
-  await page.fill('#curp', P.curp);
-  await page.fill('#contrasena', CONTRASENA);
-  await page.click('[data-accion="enviar"]');
-  await page.waitForSelector('[data-estado-envio]:not([hidden])');
+  await escribeAcceso(page, P.curp);
+  await page.waitForSelector(ACCESO_AVISO);
   bien(t('con la contraseña común de prueba no entra: la cuenta tiene la suya'));
-  await page.fill('#contrasena', 'una frase larga de prueba');
-  await page.click('[data-accion="enviar"]');
+  await escribeAcceso(page, P.curp, 'una frase larga de prueba');
   await page.waitForURL(/tramites\.html/);
   bien(t('vuelve a entrar con la contraseña que puso al crear la cuenta'));
   // 3 · Envía una solicitud de poda nueva con documentos reales
@@ -1464,11 +1462,8 @@ async function caminosCotejo(navegador) {
   await pg.click('#bloquear [data-accion="enviar"]');
   await pg.waitForSelector('[data-hecho]:not(.pasos-btn):not([hidden])');
   await pg.goto(BASE + 'entrar.html');
-  await pg.fill('#curp', p1.curp);
-  await pg.fill('#contrasena', CONTRASENA);
-  await pg.click('[data-accion="enviar"]');
-  await pg.waitForSelector('[data-estado-envio]:not([hidden])');
-  comprueba(/bloqueada/.test(await pg.textContent('[data-estado-envio]')), t('la cuenta queda bloqueada: al entrar se le dice'));
+  await escribeAcceso(pg, p1.curp);
+  comprueba(/bloqueada/.test(await (await pg.waitForSelector(ACCESO_AVISO)).textContent()), t('la cuenta queda bloqueada: al entrar se le dice'));
   // C8-D: la solicitud quedó concluida (art. 36) y la Dirección desbloquea la cuenta con motivo
   await pg.goto(BASE + `ventanilla.html?perfil=directivo&persona=${p1.id}`);
   await pg.waitForSelector('[data-desbloquear]');
@@ -2544,7 +2539,7 @@ async function materialEstudio(navegador, ancho, alto, sufijo) {
   const entra = (id) => pg.evaluate((x) => localStorage.setItem('apd.sesion', JSON.stringify({ id: x })), id);
   // Sin sesión no se abre: pide entrar y, al entrar, regresa a donde iba
   await pg.goto(BASE + 'material.html?curso=poda');
-  await pg.waitForURL(/entrar\.html\?volver=/, { timeout: 15000 });
+  await pg.waitForURL(/entrar\.html\?.*volver=/, { timeout: 15000 });
   comprueba(decodeURIComponent(pg.url()).endsWith('volver=material.html?curso=poda'), t('sin sesión, el material no se abre: lleva a «Entrar» y recuerda a dónde iba'));
   // Las pantallas sin cuenta no lo ofrecen
   for (const pagina of ['index.html', 'pasos-y-requisitos.html', 'entrar.html', 'cuenta.html', 'verificar.html', 'examen.html']) {
@@ -2918,8 +2913,9 @@ async function romper(navegador) {
   comprueba(/Vigente/.test(await pg.textContent('[data-verificacion]')), t(`F1 10: ${vigente.numero.replace(/-/g, '')} (sin guiones) se encuentra vigente`));
   for (const pagina of ['cuenta.html', 'entrar.html']) {
     await pg.goto(BASE + pagina);
-    await pg.waitForSelector('#curp');
-    const v = await pega(pg, '#curp', ` ${CON_ORG.curp}`);
+    const campo = pagina === 'entrar.html' ? '#entrar-curp' : '#curp';
+    await pg.waitForSelector(campo);
+    const v = await pega(pg, campo, ` ${CON_ORG.curp}`);
     comprueba(v === CON_ORG.curp, t(`F1 11: en ${pagina}, la CURP pegada con un espacio queda completa (${v})`));
   }
   sinErrores(errores, 'F1 verificar y CURP');
@@ -4011,10 +4007,9 @@ async function romperTres(navegador) {
   /* ── M1 · la sesión no se guarda: Entrar, «Entrar como» y Crear cuenta lo dicen ── */
   await parte('M1 Entrar', [HOSTIL.lsMetodos], async ({ pagina }) => {
     const pg = await pagina('entrar.html');
-    await pg.fill('#curp', CON_ORG.curp);
-    await pg.fill('#contrasena', CONTRASENA);
-    const r = await envia(pg, 'body.nunca');
-    comprueba(/entrar\.html/.test(pg.url()) && /Este navegador no permitió guardar tu sesión de prueba/.test(r.aviso), t(`M1: «Entrar» sin poder guardar la sesión lo dice («${r.aviso.slice(0, 90)}»)`));
+    await escribeAcceso(pg, CON_ORG.curp);
+    const aviso = await (await pg.waitForSelector(ACCESO_AVISO)).innerText();
+    comprueba(/entrar\.html/.test(pg.url()) && /Este navegador no permitió guardar tu sesión de prueba/.test(aviso), t(`M1: «Entrar» sin poder guardar la sesión lo dice («${aviso.slice(0, 90)}»)`));
   });
   await parte('M1 Entrar como', [HOSTIL.lsMetodos], async ({ pagina }) => {
     const pg = await pagina('index.html');
@@ -4296,7 +4291,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
   const page = await navegador.newPage({ timezoneId: ZONA, viewport: { width: ancho, height: alto }, reducedMotion: 'reduce' });
   await page.goto(BASE + 'index.html');
   await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), paraDictaminador.id);
-  const pantallas = [['index.html'], ['pasos-y-requisitos.html'], ['acceso-personal.html'], ['recuperar.html'], ['nueva-contrasena.html'], ['cuenta.html'], ['cuenta.html', 'con errores'], ['entrar.html'], ['tramites.html'], ['datos.html'], ['solicitud.html?tipo=dictaminador'], ['solicitud.html?tipo=dictaminador', 'con errores'], ['verificar.html'],
+  const pantallas = [['index.html'], ['pasos-y-requisitos.html'], ['acceso-personal.html'], ['acceso-personal.html#olvide'], ['entrar.html#olvide'], ['entrar.html#codigo'], ['cuenta.html'], ['cuenta.html', 'con errores'], ['entrar.html'], ['tramites.html'], ['datos.html'], ['solicitud.html?tipo=dictaminador'], ['solicitud.html?tipo=dictaminador', 'con errores'], ['verificar.html'],
     ['revision.html'], [`revisar.html?folio=${porClasificar.folio}`], [`revisar.html?folio=${porClasificar.folio}`, 'con errores'], [`revisar.html?folio=${noCumple.folio}`, 'rechazo'], [`revisar.html?folio=${porClasificar.folio}`, 'visor'],
     // «Grupos» (22/12/2026): tablero, «Armar grupo» (con el error de personas y el calendario abierto), por qué no se puede y las pantallas cortas
     ['grupos.html'], ['grupos.html?curso=dictaminador-nueva'], ['grupos.html?curso=dictaminador-nueva', 'sin personas'], ['grupos.html?curso=dictaminador-nueva', 'calendario'], ['grupos.html?curso=poda-nueva'],
@@ -4329,6 +4324,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
   for (const [url, estado, sesion] of pantallas) {
     if (sesion) await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), sesion);
     if (url.startsWith('corregir.html')) await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), sCorregir.solicitante_id);
+    if (url.includes('#')) await page.goto('about:blank'); // sólo con otro final de la dirección, la página no se vuelve a abrir
     await page.goto(BASE + url);
     if (url.startsWith('corregir.html')) await page.waitForSelector('#formulario:not([hidden])');
     await page.waitForLoadState('networkidle');
@@ -4405,11 +4401,11 @@ async function licencias() {
 async function politicaContenido(navegador) {
   const t = (m) => `[csp] ${m}`;
   // Aparte, las dos que sirve el servidor web cuando lo demás no responde (404.html y mantenimiento.html, 27/12/2026): todo va
-  // dentro y su política sólo admite ese estilo y ese programa, por su huella
+  // dentro y su política sólo admite ese estilo y, si lo lleva, ese programa, por su huella (el 404 del estándar no lleva)
   const FIJAS = ['404.html', 'mantenimiento.html'];
   for (const p of FIJAS) {
     const m = readFileSync(join(raiz, 'sitio', p), 'utf8').match(/Content-Security-Policy" content="([^"]+)"/);
-    comprueba(m && /^default-src 'none'; script-src 'sha256-[\w+/=]+'; style-src 'sha256-[\w+/=]+'; img-src data:; base-uri 'none'; form-action 'none'$/.test(m[1]), t(`${p}: política propia, sin nada de fuera`));
+    comprueba(m && /^default-src 'none'; img-src data:; style-src 'sha256-[\w+/=]+';( script-src 'sha256-[\w+/=]+';)? base-uri 'none'; form-action 'none'$/.test(m[1]), t(`${p}: política propia, sin nada de fuera`));
   }
   const paginas = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html') && !FIJAS.includes(f)).sort();
   const politicas = new Set();
@@ -4429,7 +4425,8 @@ async function politicaContenido(navegador) {
   // 36 con «Credenciales por entregar», «Reposiciones por atender» y «Atender la reposición»; 37 con «Mis grupos» (22/12/2026);
   // 41 con «Pasos y requisitos», «Recupera tu contraseña», «Crea otra contraseña» y «Acceso para personal» (27/12/2026);
   // 42 con «Ayuda» para quien hace el trámite (ayuda-tramite.html, 27/12/2026)
-  comprueba(paginas.length === 42 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // 40 desde el 28/12/2026: «Recupera tu contraseña» y «Crea otra contraseña» son partes de la entrada (estándar acceso/ 1.1)
+  comprueba(paginas.length === 40 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Sin excepción desde el 21/12/2026: «Mis trámites» ya no lleva el mapa de Google dentro de la página (sólo el enlace a
      Google Maps junto al lugar), así que ninguna página permite marcos (frame-src) */
   const csp = [...politicas][0] || '';
@@ -4698,12 +4695,12 @@ async function estandarAlDia() {
   const leer = (r) => readFileSync(join(raiz, r), 'utf8');
   const paginas = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html'));
   const app = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js')).map((f) => leer(`sitio/app/${f}`)).join('\n');
-  comprueba(/versión 1\.9\.8 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.9.8 (26/12/2026)'));
+  comprueba(/versión 1\.10\.1 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.10.1 (28/12/2026)'));
   // P130: el <img> del logotipo dice el tamaño real del archivo (477 × 96), en todas las páginas
   const png = readFileSync(join(raiz, 'sitio/formkit/imagenes/logotipo-sedema.png'));
   const [ancho, alto] = [png.readUInt32BE(16), png.readUInt32BE(20)];
-  // 404.html y mantenimiento.html llevan el logotipo dentro (27/12/2026)
-  const malas = paginas.filter((p) => !['404.html', 'mantenimiento.html'].includes(p)).filter((p) => { const m = leer(`sitio/${p}`).match(/<img class="cabecera-logo"[^>]*>/); return !m || !m[0].includes(`width="${ancho}" height="${alto}"`); });
+  // 404.html y mantenimiento.html llevan el logotipo dentro (27/12/2026); en las dos entradas lo pone el estándar de acceso, sin medidas (P279)
+  const malas = paginas.filter((p) => !['404.html', 'mantenimiento.html', 'entrar.html', 'acceso-personal.html'].includes(p)).filter((p) => { const m = leer(`sitio/${p}`).match(/<img class="cabecera-logo"[^>]*>/); return !m || !m[0].includes(`width="${ancho}" height="${alto}"`); });
   comprueba(ancho === 477 && alto === 96 && !malas.length, t(`P130: logotipo de ${ancho} × ${alto} y el mismo tamaño en el <img> de las ${paginas.length} páginas${malas.length ? '; distinto en: ' + malas.join(', ') : ''}`));
   // Reglas de apd.css que el estándar ya trae: etiquetas de estado (P126), bajadas (P134), chips fijos (P135), tablas (P145)
   const css = leer('sitio/app/apd.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -4727,9 +4724,8 @@ async function estandarAlDia() {
   ].filter(([re]) => re.test(css)).concat([[/abreDialogo\s*\(d\)|APD\.abreDialogo/, 'APD.abreDialogo (P249)'], [/vigilaFocoArchivos/, 'vigilaFocoArchivos (P153)'], [/textoPalabra/, 'confirmación escrita propia (P234)']]
     .filter(([re]) => re.test(app))).map(([, n]) => n);
   comprueba(!rodeos.length, t(`1.9.4: sin rodeos del proyecto${rodeos.length ? '; sobra: ' + rodeos.join(', ') : ''}`));
-  // sistema.js abre sus dos ventanas él mismo: van en todas las páginas y 21 no cargan el módulo «modal» (27/12/2026)
   // 1.9.2 (P231) y 1.9.4 (P249): la página abre los diálogos con FormKit.abreDialogo, que no deja el foco en la ✕
-  const directos = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js') && !['menu-de-pruebas.js', 'pruebas.config.js', 'recorrido.js', 'sistema.js'].includes(f) && /\.showModal\(/.test(leer(`sitio/app/${f}`)));
+  const directos = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js') && !['menu-de-pruebas.js', 'pruebas.config.js', 'recorrido.js'].includes(f) && /\.showModal\(/.test(leer(`sitio/app/${f}`)));
   comprueba(!directos.length, t(`P231: los diálogos del estándar se abren con FormKit.abreDialogo${directos.length ? `; sin ella: ${directos.join(', ')}` : ''}`));
   // 1.9.7: la palabra del estado en cada paso, también en la barra de «Entregar» y «Atender la reposición» (app/personal.js)
   comprueba(/pasos-estado/.test(leer('sitio/formkit/modulos/pasos/pasos.js')) && /class: 'pasos-estado'/.test(leer('sitio/app/personal.js')), t('1.9.7: la barra de pasos propia dice «Hecho», «En curso» o «Pendiente»'));
@@ -9423,7 +9419,7 @@ async function bloque6(navegador, ancho, alto) {
       await pg.route('**/datos/ficticios.json*', (r) => (modo === 'caido' ? r.abort() : r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })));
       for (const [url, que] of [['acreditaciones.html', 'las acreditaciones'], ['reposiciones.html', 'las reposiciones'], ['credenciales.html', 'las credenciales por entregar']]) {
       await pg.goto(BASE + url);
-      // Desde el 27/12/2026, sin red sale «Sin conexión», con «Intentar de nuevo» (app/sistema.js)
+      // Desde el 27/12/2026, sin red sale «Sin conexión», con «Intentar de nuevo» (errores-y-avisos/avisos.js)
       await pg.waitForFunction(() => /No se pudieron cargar|Sin conexión/.test(document.querySelector('main').innerText), null, { timeout: 8000 }).catch(() => {});
       const vis = await pg.evaluate(() => document.querySelector('main').innerText);
       comprueba(vis.includes(modo === 'caido' ? 'Sin conexión' : `No se pudieron cargar ${que}`) && !/No hay |Cargando|coincide/.test(vis),
@@ -9982,7 +9978,7 @@ async function paginaAyuda(navegador) {
   // Lo que se nombra entre «» en la ayuda, contra los textos de las demás pantallas
   const deAyuda = /^ayuda/;
   const app = join(raiz, 'sitio/app');
-  const fuentes = readdirSync(app).filter((x) => x.endsWith('.js') && !deAyuda.test(x)).map((x) => join(app, x))
+  const fuentes = [join(raiz, 'sitio/acceso/acceso.js')].concat(readdirSync(app).filter((x) => x.endsWith('.js') && !deAyuda.test(x)).map((x) => join(app, x)))
     .concat(readdirSync(join(raiz, 'sitio')).filter((x) => x.endsWith('.html') && !deAyuda.test(x)).map((x) => join(raiz, 'sitio', x)))
     .map((x) => readFileSync(x, 'utf8').replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')).join('\n');
   const nombra = (texto) => [...new Set([...texto.matchAll(/«([^«»]+)»/g)].map((m) => m[1]))].filter((x) => !new RegExp(`['"\`>]${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`<$ ]`).test(fuentes));
@@ -10036,7 +10032,7 @@ async function paginaAyuda(navegador) {
         && a.texto.includes(`${valor('dias_habiles_revision')} días hábiles`) && a.texto.includes('Canal de Chalco'), t(`trámite a ${ancho} px: sus cuatro secciones, con la sede, el horario y los plazos de los parámetros`));
       const malos = nombra(a.texto);
       comprueba(!malos.length, t(`trámite a ${ancho} px: los botones que nombra existen con ese nombre${malos.length ? `; no están: ${malos.join(', ')}` : ''}`));
-      for (const [, h] of a.enlaces) { const [u, id] = h.split('#'); comprueba(existsSync(join(raiz, 'sitio', u)) && (!id || readFileSync(join(raiz, 'sitio', u), 'utf8').includes(`id="${id}"`)), t(`trámite a ${ancho} px: ${h} existe`)); }
+      for (const [, h] of a.enlaces) { const [u, id] = h.split('#'); comprueba(existsSync(join(raiz, 'sitio', u)) && (!id || (u === 'entrar.html' ? ['olvide', 'codigo'].includes(id) : readFileSync(join(raiz, 'sitio', u), 'utf8').includes(`id="${id}"`))), t(`trámite a ${ancho} px: ${h} existe`)); }
       await revisaAxe(page, `ayuda del trámite a ${ancho} px`);
       let b = await porBuscar(page, 'Contraseña');
       comprueba(b.visibles.length > 0 && b.visibles.every((x) => /contraseña/i.test(x)) && b.cuenta === `${b.visibles.length} ${b.visibles.length === 1 ? 'resultado' : 'resultados'}` && !b.vacias && !b.indice && !b.nada,
@@ -10085,7 +10081,6 @@ async function letrerosAyuda(navegador) {
   const PANTALLAS = [
     ['inicio', 'index.html', null, '.portada', '.camino .btn', '¿Necesitas ayuda?'],
     ['Crea tu cuenta (primer paso)', 'cuenta.html', null, '#formulario[data-formkit="listo"] section[data-paso]:not([hidden])', 'section[data-paso]:not([hidden]) [data-accion="siguiente"]', '¿Necesitas ayuda para crear tu cuenta?', 'arriba'],
-    ['Entrar', 'entrar.html', null, '#formulario', '[data-accion="enviar"]', '¿Necesitas ayuda para entrar?'],
     ['solicitud al corregir (documentos)', `solicitud.html?folio=${conObsS.folio}`, conObsS.solicitante_id, 'section[data-titulo="Documentos"]:not([hidden])', 'section[data-paso]:not([hidden]) [data-accion="siguiente"]', '¿Necesitas ayuda con tus documentos?'],
     ['Cargar el documento correcto', `corregir.html?folio=${sPausa.folio}`, sPausa.solicitante_id, '#formulario:not([hidden])', '[data-accion="enviar"]', '¿Necesitas ayuda para corregir tu documento?'],
     ['Mis trámites', 'tramites.html', conObsS.solicitante_id, '[data-solicitudes] .ficha', '[data-solicitudes] .btn-primario', '¿Necesitas ayuda con tu trámite?', 'arriba']
@@ -10099,7 +10094,7 @@ async function letrerosAyuda(navegador) {
         await page.waitForSelector(listo);
         await page.waitForTimeout(100);
         const r = await page.evaluate(() => {
-          const todos = [...document.querySelectorAll('[data-ayuda]')];
+          const todos = [...document.querySelectorAll('main [data-ayuda]')];
           const vis = todos.filter((e) => e.checkVisibility());
           const e = vis[0];
           return { todos: todos.length, visibles: vis.length, clases: e ? e.className : '', texto: e ? e.textContent.replace(/\s+/g, ' ').trim() : '',
@@ -10114,16 +10109,16 @@ async function letrerosAyuda(navegador) {
         // En «Crea tu cuenta» va al principio, antes de la primera pregunta (Liber, 21/12/2026), y en «Mis trámites», justo bajo
         // el título y dentro de la primera pantalla (Liber, 22/12/2026); en las demás, después de la acción principal, que no se mueve
         if (arriba && url === 'tramites.html') {
-          const o = await page.evaluate(() => { const a = document.querySelector('[data-ayuda]'); return { trasTitulo: a.previousElementSibling.matches('.titulo-paso'), fin: a.getBoundingClientRect().bottom + scrollY }; });
+          const o = await page.evaluate(() => { const a = document.querySelector('main [data-ayuda]'); return { trasTitulo: a.previousElementSibling.matches('.titulo-paso'), fin: a.getBoundingClientRect().bottom + scrollY }; });
           comprueba(o.trasTitulo && o.fin <= alto, t(`${d}: el letrero va justo bajo el título y se ve completo al abrir (termina en ${Math.round(o.fin)} de ${alto} px)`));
         } else if (arriba) {
-          const orden = await page.evaluate(() => { const a = [...document.querySelectorAll('[data-ayuda]')].find((x) => x.checkVisibility()); const p = a.closest('section'); const c = p.querySelector('.campo');
+          const orden = await page.evaluate(() => { const a = [...document.querySelectorAll('main [data-ayuda]')].find((x) => x.checkVisibility()); const p = a.closest('section'); const c = p.querySelector('.campo');
             return { antesDeCampo: !!(a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING), justoTrasBajada: a.previousElementSibling && a.previousElementSibling.matches('.bajada') }; });
           comprueba(orden.antesDeCampo && orden.justoTrasBajada, t(`${d}: el letrero va al principio, después del título y antes de la primera pregunta`));
         }
         const y = () => page.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => x.checkVisibility()); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; }, accion);
         const con = await y();
-        const altoLetrero = await page.evaluate(() => { const e = [...document.querySelectorAll('[data-ayuda]')].find((x) => x.checkVisibility()); const h = Math.round(e.getBoundingClientRect().height); e.remove(); return h; });
+        const altoLetrero = await page.evaluate(() => { const e = [...document.querySelectorAll('main [data-ayuda]')].find((x) => x.checkVisibility()); const h = Math.round(e.getBoundingClientRect().height); e.remove(); return h; });
         const sin = await y();
         if (!arriba) comprueba(con !== null && con === sin, t(`${d}: la acción principal no se mueve por el letrero (${con} px con él, ${sin} px sin él; el letrero mide ${altoLetrero} px)`));
         await page.goto(BASE + url);
@@ -10139,7 +10134,7 @@ async function letrerosAyuda(navegador) {
   comprueba(enPaso('cuenta.html') === 'data-titulo="Quién eres"' && enPaso('solicitud.html') === 'data-titulo="Documentos"',
     t('en «Crea tu cuenta» va en el primer paso («Quién eres») y en la solicitud, en el de documentos'));
   const conLetrero = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html') && /\sdata-ayuda>/.test(readFileSync(join(raiz, 'sitio', f), 'utf8'))).sort();
-  comprueba(conLetrero.join(',') === 'corregir.html,cuenta.html,entrar.html,index.html,solicitud.html,tramites.html', t(`el letrero está justo en las seis pantallas: ${conLetrero.join(', ')}`));
+  comprueba(conLetrero.join(',') === 'corregir.html,cuenta.html,index.html,solicitud.html,tramites.html', t(`el letrero está justo en las cinco pantallas (la de entrar lleva la ayuda del estándar de acceso): ${conLetrero.join(', ')}`));
 }
 
 /* ── Acomodo de escritorio, parte B (decisión de Liber del 25/10/2026; docs/diseno-escritorio/DIAGNOSTICO.md 4.3 y 4.4;
@@ -10688,7 +10683,7 @@ async function bloque7(navegador) {
     const { c, page, errores } = await contexto26(navegador, 390, 844, sesion);
     try {
       await page.goto(BASE + url);
-      // Desde el 27/12/2026, la página «No se encontró…» (app/sistema.js)
+      // Desde el 27/12/2026, la página «No se encontró…» (errores-y-avisos/avisos.js)
       await page.waitForFunction(() => /No (encontramos|se encontró) es/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
       const cuerpo = await page.evaluate(() => document.body.innerText);
       comprueba(!cuerpo.includes(FALSO) && /No (encontramos|se encontró) es/.test(cuerpo), t(`${url.split('?')[0]}: un texto libre en la dirección no se repite en pantalla (F2-01)`));
@@ -10740,8 +10735,7 @@ async function bloque7(navegador) {
     try {
       await page.clock.install({ time: new Date('2026-12-12T12:00:00-06:00') });
       await page.clock.resume();
-      await page.goto(BASE + 'entrar.html'); await page.fill('#curp', 'MUFF950802HNESCB08'); await page.fill('#contrasena', CONTRASENA);
-      await page.click('[data-accion="enviar"]'); await page.waitForURL(/tramites\.html/);
+      await page.goto(BASE + 'entrar.html'); await escribeAcceso(page, 'MUFF950802HNESCB08'); await page.waitForURL(/tramites\.html/);
       const visible = '#formulario section[data-paso]:not([hidden])';
       await page.goto(BASE + 'solicitud.html?tipo=poda');
       await page.waitForFunction(() => document.getElementById('tramite').value === 'poda_nueva');
@@ -12188,13 +12182,13 @@ async function catalogosPantalla(navegador) {
       comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
     } finally { await c.close(); }
   }
-  // Los demás perfiles no la abren (docs/contrato-api.json: sólo administración; app/sistema.js, 27/12/2026)
+  // Los demás perfiles no la abren (docs/contrato-api.json: sólo administración; acceso/sesion.js, 28/12/2026)
   const { c, page } = await contexto26(navegador, 1280, 900);
   try {
     await page.goto(BASE + 'catalogos.html?perfil=directivo');
     await page.waitForSelector('main[data-sistema="permiso"]');
     await page.waitForTimeout(500);
-    comprueba(!(await page.locator('[data-accion-catalogo]').evaluateAll((l) => l.some((x) => x.checkVisibility()))) && /Su perfil no abre esta sección[\s\S]*Entró como: Directivo/.test(await page.innerText('main')),
+    comprueba(!(await page.locator('[data-accion-catalogo]').evaluateAll((l) => l.some((x) => x.checkVisibility()))) && /Su perfil no abre esta sección[\s\S]*Su perfil: Directivo/.test(await page.innerText('main')),
       '[catálogos] el perfil directivo no la abre: lo dice, sin botones para cambiar');
   } finally { await c.close(); }
 }
@@ -12736,7 +12730,7 @@ async function paginasDeError(navegador) {
   // Los datos no llegan al abrir: falla, mantenimiento o sin internet; «Intentar de nuevo» abre la pantalla
   for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
     for (const [pagina, sesion, usted] of [['tramites.html', persona, false], ['revision.html', null, true]]) {
-      for (const [clave, como, dice] of [['falla', (r) => r.fulfill({ status: 500, body: '' }), usted ? /El sistema falló.*Para soporte: .* versión [\d.]+ · \d\d\/\d\d\/\d{4}, \d\d:\d\d/ : /Algo falló de nuestro lado.*Ir al inicio.*Vivero Nezahualcóyotl.*También puedes buscar tu duda en la página de ayuda/],
+      for (const [clave, como, dice] of [['falla', (r) => r.fulfill({ status: 500, body: '' }), usted ? /El sistema falló.*Para soporte: .* versión [\d.]+ · \d\d\/\d\d\/\d{4}, \d\d:\d\d/ : /Algo falló de nuestro lado.*Ir al inicio.*Consulta la página de ayuda.*Vivero Nezahualcóyotl/],
         ['mantenimiento', (r) => r.fulfill({ status: 503, body: '' }), usted ? /mantenimiento Regrese más tarde\./ : /mantenimiento Regresa más tarde\. Si tienes cita, curso o examen hoy/],
         ['internet', (r) => r.abort(), usted ? /Sin conexión Revise su internet/ : /Mis trámites Sin conexión Revisa tu internet/]]) {
         const { c, page } = await contexto26(navegador, ancho, alto, sesion);
@@ -12812,10 +12806,10 @@ async function paginasDeError(navegador) {
       await page.waitForTimeout(500);
       const texto = await sis(page);
       const detras = await page.evaluate(() => [...document.querySelectorAll('main > :not(.sis)')].some((x) => x.checkVisibility()));
-      comprueba(texto.includes('Su perfil no abre esta sección') && texto.includes(`Entró como: ${nombre}`) && !detras, t(`${ruta}: no abre y dice con qué perfil entró (${nombre})`));
+      comprueba(texto.includes('Su perfil no abre esta sección') && texto.includes(`Su perfil: ${nombre}`) && !detras, t(`${ruta}: no abre y dice con qué perfil entró (${nombre})`));
       await Promise.all([page.waitForNavigation(), page.click('.sis-acciones a')]);
       await page.waitForTimeout(400);
-      comprueba(!(await sis(page)), t(`${ruta}: «Ir a mi inicio» lleva a una sección que sí abre (${page.url().split('/').pop()})`));
+      comprueba(!(await sis(page)), t(`${ruta}: «Ir al inicio» lleva a una sección que sí abre (${page.url().split('/').pop()})`));
     }
     // Todo lo que está en el menú de cada perfil lo abre ese perfil
     await page.goto(BASE + 'ayuda.html');
@@ -12826,7 +12820,8 @@ async function paginasDeError(navegador) {
   }
 
   // La sesión: aviso dos minutos antes, cierre a la hora sin uso y a las 12 horas aunque se use
-  const usadaHace = (page, min, desdeH = 0, clave = 'apd.uso') => page.evaluate(([m, h, k]) => localStorage.setItem(k, JSON.stringify({ usada: Date.now() - m * 60000, desde: Date.now() - Math.max(m * 60000, h * 3600000) })), [min, desdeH, clave]);
+  const usadaHace = (page, min, desdeH = 0, clave = 'apd.uso') => page.evaluate(() => window.APD_SESION && APD_SESION.lista).then(() => page.evaluate(([m, h, k]) => localStorage.setItem(k, JSON.stringify({ usada: Date.now() - m * 60000, desde: Date.now() - Math.max(m * 60000, h * 3600000) })), [min, desdeH, clave]))
+    .then(() => page.evaluate(() => { if (window.APD_SESION) APD_SESION.pregunta(); })); // en el uso, la pantalla pregunta sola antes de avisar
   const ventana = (page) => page.evaluate(() => { const d = document.querySelector('dialog.sis-ventana[open]'); return d ? `${d.dataset.ventana}: ${d.innerText.replace(/\s+/g, ' ')}` : ''; });
   for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
     const { c, page, errores } = await contexto26(navegador, ancho, alto, persona);
@@ -12841,12 +12836,9 @@ async function paginasDeError(navegador) {
     const queda = await page.evaluate(() => APD.quedaSesion('persona').ms / 60000);
     comprueba(/Tu sesión está por cerrarse Se cierra en 1:\d\d\./.test(avisa) && !(await ventana(page)) && queda > 59, t(`${ancho} px: dos minutos antes avisa con la cuenta y «Seguir aquí» la renueva (${avisa.slice(0, 80)})`));
     // Nada a medias: va a «Entra a tu cuenta», dice por qué y regresa a donde estaba
-    await Promise.all([page.waitForURL(/entrar\.html\?volver=/), usadaHace(page, 61)]).catch(() => null);
-    const entrar = await page.evaluate(() => (document.querySelector('[data-sesion-termino]') || {}).innerText || '');
-    await page.waitForSelector('form[data-formkit="listo"]', { state: 'attached' });
-    await page.fill('#curp', datos.solicitante.find((x) => x.id === persona).curp);
-    await page.fill('#contrasena', await page.evaluate(() => APD.CONTRASENA_FICTICIA));
-    await Promise.all([page.waitForURL(/\/tramites\.html/), page.click('[data-accion="enviar"]')]).catch(() => null);
+    await Promise.all([page.waitForURL(/entrar\.html\?aviso=sesion&volver=/, { timeout: 8000 }), usadaHace(page, 61)]).catch(() => null);
+    const entrar = await page.innerText('[data-acceso-aviso="entrar"]').catch(() => '');
+    await Promise.all([page.waitForURL(/\/tramites\.html/), escribeAcceso(page, datos.solicitante.find((x) => x.id === persona).curp)]).catch(() => null);
     comprueba(/Tu sesión terminó/.test(entrar) && /tramites\.html$/.test(page.url()), t(`${ancho} px: a la hora sin uso, sin nada a medias, va a «Entrar», dice por qué y regresa (${page.url().split('/').pop()})`));
     comprueba(!errores.length, t(`${ancho} px: la sesión no deja errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
     await c.close();
@@ -12866,17 +12858,17 @@ async function paginasDeError(navegador) {
     await revisaAxe(page, 'sesión terminada, con algo a medias');
     // Varias veces: el navegador cierra la ventana cuando Esc se repite
     for (let i = 0; i < 5; i++) await page.keyboard.press('Escape');
-    await page.evaluate(() => document.querySelector('dialog.sis-ventana').close());
+    await page.evaluate(() => HTMLDialogElement.prototype.close.call(document.querySelector('dialog.sis-ventana'))); // como la cierra el navegador
     await page.waitForTimeout(200);
     const sigue = /sesion-fin/.test(await ventana(page));
     await page.emulateMedia({ media: 'print' });
     const impreso = await page.evaluate(() => [...document.body.children].filter((x) => x.checkVisibility()).length);
     await page.emulateMedia({ media: null });
     comprueba(impreso === 0, t('con la sesión terminada, imprimir no saca los datos de la pantalla'));
-    await page.fill('#sis-contrasena', 'no-es-esta'); await page.keyboard.press('Enter');
-    await page.waitForSelector('#sis-error:not([hidden])');
-    const mal = await page.textContent('#sis-error');
-    await page.fill('#sis-contrasena', await page.evaluate(() => APD.CONTRASENA_FICTICIA)); await page.keyboard.press('Enter');
+    await page.fill('#sesion-contrasena', 'no-es-esta'); await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog.sis-ventana .err:not(:empty)');
+    const mal = await page.textContent('dialog.sis-ventana .err:not(:empty)');
+    await page.fill('#sesion-contrasena', await page.evaluate(() => APD.CONTRASENA_FICTICIA)); await page.keyboard.press('Enter');
     await page.waitForFunction(() => !document.querySelector('dialog.sis-ventana[open]'), null, { timeout: 5000 }).catch(() => null);
     comprueba(/Lo que escribiste sigue aquí/.test(dice) && !dice.includes(curp) && dice.includes(curp.slice(0, 4)) && sigue && /no coincide/.test(mal) && !(await ventana(page)) && await campo.inputValue() === 'medias@ejemplo.local',
       t('con algo a medias: tapa la pantalla, no se quita con Esc, no enseña la CURP completa y, al entrar, lo escrito sigue ahí'));
@@ -12891,17 +12883,23 @@ async function paginasDeError(navegador) {
     const { c, page } = await contexto26(navegador, 1280, 900);
     await page.goto(BASE + `revisar.html?folio=${enviada.folio}`);
     await page.waitForSelector('[data-opcion], main input[type="radio"]', { state: 'attached' });
+    const marca = page.locator('main label:visible').filter({ has: page.locator('input[type="radio"], input[type="checkbox"]') }).first();
+    await marca.click();
     await usadaHace(page, 61, 0, 'apd.uso.personal');
     await page.waitForSelector('dialog[data-ventana="sesion-fin"]', { timeout: 4000 }).catch(() => null);
     const dice = await ventana(page);
     const tapa = await page.evaluate(() => getComputedStyle(document.querySelector('dialog.sis-ventana'), '::backdrop').backgroundColor);
-    await page.fill('#sis-contrasena', await page.evaluate(() => APD.CONTRASENA_FICTICIA)); await page.keyboard.press('Enter');
+    await page.fill('#sesion-contrasena', await page.evaluate(() => APD.CONTRASENA_FICTICIA)); await page.keyboard.press('Enter');
     await page.waitForFunction(() => !document.querySelector('dialog.sis-ventana[open]'), null, { timeout: 5000 }).catch(() => null);
     comprueba(/Su sesión terminó.*Usuario revision\.prueba/.test(dice) && !/rgba/.test(tapa) && !(await ventana(page)), t(`personal: la pantalla queda tapada por completo y entra otra vez ahí mismo (${tapa})`));
     await usadaHace(page, 61, 0, 'apd.uso.personal');
     await page.waitForSelector('dialog[data-ventana="sesion-fin"]');
     for (let i = 0; i < 5; i++) await page.keyboard.press('Escape');
     comprueba(/sesion-fin/.test(await ventana(page)), t('personal: repetir Esc no quita la ventana'));
+    // Sin nada a medias va a su entrada, que dice por qué (estándar de acceso 1.1)
+    await page.goto(BASE + 'citas.html');
+    await Promise.all([page.waitForURL(/acceso-personal\.html\?aviso=sesion&volver=/, { timeout: 8000 }), usadaHace(page, 61, 0, 'apd.uso.personal')]).catch(() => null);
+    comprueba(/Su sesión terminó\. Entre de nuevo/.test(await page.innerText('[data-acceso-aviso="entrar"]').catch(() => '')), t('personal: sin nada a medias va a «Acceso para personal», que dice por qué'));
     await page.goto(BASE + 'examen.html');
     await usadaHace(page, 61); await usadaHace(page, 61, 0, 'apd.uso.personal');
     await page.waitForTimeout(1500);
@@ -12919,8 +12917,10 @@ async function paginasDeError(navegador) {
     const otra = await c.newPage();
     await otra.goto(BASE + 'tramites.html');
     await otra.waitForSelector('main article, main .tarjeta');
-    await Promise.all([otra.waitForURL(/entrar\.html\?volver=/), usadaHace(otra, 61)]).catch(() => null);
-    await page.bringToFront();
+    await Promise.all([otra.waitForURL(/entrar\.html\?aviso=sesion&volver=/, { timeout: 8000 }), usadaHace(otra, 61)]).catch(() => null);
+    // Al regresar a la pestaña, la pantalla pregunta (el estándar no repite antes de dos segundos)
+    await page.bringToFront(); await page.waitForTimeout(2100);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await page.waitForSelector('dialog[data-ventana="sesion-fin"]', { timeout: 4000 }).catch(() => null);
     comprueba(/entrar\.html/.test(otra.url()) && /sesion-fin.*Lo que escribiste sigue aquí/.test(await ventana(page)) && await campo.inputValue() === 'medias@ejemplo.local', t('dos pestañas: si una cierra la sesión por tiempo, la que tiene algo escrito también se tapa'));
     await c.close();
@@ -12996,11 +12996,6 @@ async function paginasDeError(navegador) {
     await page.goto(BASE + 'mantenimiento.html');
     const fija = await page.evaluate(() => document.querySelector('main').innerText.replace(/\s+/g, ' '));
     comprueba(/Regresa hoy a las 23:59\./.test(fija), t(`mantenimiento.html dice a qué hora regresar (${hoyReal})`));
-    // Como la pone el servidor: en la dirección de una pantalla del personal, de usted
-    await page.route('**/citas.html', (r) => r.fulfill({ contentType: 'text/html', body: readFileSync(join(raiz, 'sitio/mantenimiento.html'), 'utf8') }));
-    await page.goto(BASE + 'citas.html');
-    const usted = await page.innerText('main');
-    comprueba(/Regrese hoy a las 23:59\./.test(usted) && /Escriba a/.test(usted) && !/Regresa|Tienes|Necesitas/.test(usted), t('mantenimiento.html en una pantalla del personal habla de usted y lleva a soporte'));
     comprueba(!errores.length, t(`mantenimiento: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
     await c.close();
   }
@@ -13010,11 +13005,11 @@ async function paginasDeError(navegador) {
     const { c, page } = await contexto26(navegador, 390, 844, persona);
     await page.route(/\/VERSION$/, (r) => r.fulfill({ body: '9.999\n' }));
     await page.goto(BASE + 'tramites.html'); await page.waitForSelector('main article, main .tarjeta');
-    await page.evaluate(() => window.dispatchEvent(new Event('sistema:pregunta-version')));
+    await page.evaluate(() => APD_AVISOS.revisaVersion(true));
     await page.waitForSelector('[data-franja="version"]').catch(() => null);
     const si = await page.evaluate(() => (document.querySelector('[data-franja="version"]') || {}).innerText || '');
     await page.goto(BASE + 'verificar.html'); await page.fill('[name="numero"]', 'PD-20');
-    await page.evaluate(() => window.dispatchEvent(new Event('sistema:pregunta-version'))); await page.waitForTimeout(600);
+    await page.evaluate(() => APD_AVISOS.revisaVersion(true)); await page.waitForTimeout(600);
     comprueba(/Hay una versión nueva del sistema\s+Actualizar/.test(si) && !(await page.$('[data-franja="version"]')), t('una versión nueva se dice con «Actualizar», y se calla si hay algo a medias'));
     await c.close();
   }
@@ -13025,21 +13020,21 @@ async function paginasDeError(navegador) {
     await page.goto(BASE + 'verificar.html'); await page.waitForSelector('form[data-formkit="listo"]', { state: 'attached' });
     await page.evaluate(() => { APD.cargar = () => Promise.reject(new Error('datos')); });
     await page.fill('[name="numero"]', 'PD-2026-0001'); await page.click('[data-accion="enviar"]'); await page.waitForTimeout(600);
-    const v = await page.evaluate(() => [document.querySelector('[data-estado-envio]').innerText.replace(/\s+/g, ' '), document.querySelector('[data-accion="enviar"]').textContent.trim(), document.querySelector('[data-estado-envio]').className]);
+    const v = await page.evaluate(() => { const a = document.querySelector('[data-aviso="consulta"]'); return [a.innerText.replace(/\s+/g, ' '), document.querySelector('[data-estado-envio]').hidden, a.className]; });
     await page.fill('[name="numero"]', 'PD-2026-0002');
-    comprueba(/No pudimos hacer la consulta Todavía no sabemos si está vigente/.test(v[0]) && v[1] === 'Intentar de nuevo' && /advertencia/.test(v[2]) && (await page.textContent('[data-accion="enviar"]')).trim() === 'Verificar', t(`verificar: si la consulta falla, dice que todavía no se sabe (${v.join(' | ')})`));
+    comprueba(/No pudimos hacer la consulta Todavía no sabemos si está vigente\. Intenta de nuevo\..*Intentar de nuevo/.test(v[0]) && v[1] && /advertencia/.test(v[2]) && await page.locator('[data-aviso="consulta"]').count() === 0, t(`verificar: si la consulta falla, dice que todavía no se sabe (${v.join(' | ')})`));
     await c.close();
   }
 
   // El envío tardó: revisa si llegó antes de pedir otro, y sólo cuando se venció el plazo
   {
     const { c, page } = await contexto26(navegador, 390, 844);
-    for (const [llega, dice] of [[false, /No llegó tu solicitud Lo que escribiste sigue aquí\. Envíala otra vez\./], [true, /^llegó$/], [null, /No pudimos revisar si tu solicitud llegó/]]) {
+    for (const [llega, dice] of [[false, /No llegó tu solicitud Lo que escribiste sigue aquí\. Intenta de nuevo\./], [true, /^llegó$/], [null, /No pudimos revisar si tu solicitud llegó/]]) {
       await page.goto(BASE + 'verificar.html'); await page.waitForSelector('form[data-formkit="listo"]', { state: 'attached' });
       const v = await page.evaluate(async (si) => {
         const f = document.getElementById('formulario'); let llego = '';
-        const otro = SISTEMA.revisaSiLlego(new Error('red'), f, { que: 'tu solicitud', comprueba() {}, llego() {} });
-        const suyo = SISTEMA.revisaSiLlego(new Error('plazo'), f, { que: 'tu solicitud', comprueba: () => (si === null ? Promise.reject(new Error('red')) : Promise.resolve(si)), llego() { llego = 'llegó'; } });
+        const otro = APD_AVISOS.revisaSiLlego(Object.assign(new Error('no'), { respuesta: 422 }), f, { que: 'tu solicitud', donde: '«Mis trámites»', comprueba() {}, llego() {} });
+        const suyo = APD_AVISOS.revisaSiLlego(new Error('plazo'), f, { que: 'tu solicitud', comprueba: () => (si === null ? Promise.reject(new Error('red')) : Promise.resolve(si)), llego() { llego = 'llegó'; } });
         const primero = f.querySelector('[data-estado-envio]').innerText.replace(/\s+/g, ' ');
         await new Promise((ok) => setTimeout(ok, 1500));
         return { otro, suyo, primero, despues: llego || f.querySelector('[data-estado-envio]').innerText.replace(/\s+/g, ' ').trim() };
@@ -13053,7 +13048,7 @@ async function paginasDeError(navegador) {
   {
     const { c, page } = await contexto26(navegador, 1280, 900);
     await page.goto(BASE + `revisar.html?folio=${enviada.folio}`); await page.waitForSelector('main input[type="radio"]', { state: 'attached' });
-    await page.evaluate(() => SISTEMA.yaLaAtendio({ titulo: 'Zutano de Tal ya revisó esta solicitud', texto: 'La validó a las 10:42. Lo que marcó aquí no se guardó.', hacer: [['Ver la solicitud', 'ventanilla.html'], ['Volver a pendientes', 'revision.html']] }));
+    await page.evaluate(() => APD_AVISOS.yaLoAtendio({ titulo: 'Zutano de Tal ya revisó esta solicitud', texto: 'La validó a las 10:42. Lo que marcó aquí no se guardó.', hacer: [['Ver la solicitud', 'ventanilla.html'], ['Volver a pendientes', 'revision.html']] }));
     const dice = await ventana(page);
     await revisaAxe(page, 'otra persona ya la atendió');
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -13062,7 +13057,7 @@ async function paginasDeError(navegador) {
   }
 
   // Sin JavaScript y con un navegador que no puede: una página que dice qué hacer, no «Cargando…» sin fin
-  for (const [pagina, dice] of [['tramites.html', /Este navegador no puede abrir el sistema Activa JavaScript.*Vivero Nezahualcóyotl/], ['revision.html', /Este navegador no puede abrir el sistema Active JavaScript.*soporte\./]]) {
+  for (const [pagina, dice] of [['tramites.html', /El sistema necesita JavaScript Actívalo.*Vivero Nezahualcóyotl/], ['revision.html', /El sistema necesita JavaScript Actívelo.*soporte\./]]) {
     const c = await navegador.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const page = await c.newPage(); await page.goto(BASE + pagina);
     const texto = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
@@ -13084,39 +13079,129 @@ async function paginasDeError(navegador) {
       await page.goto(BASE + p);
       const texto = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
       comprueba(pedidos.length === 1 && !errores.length && /Vivero Nezahualcóyotl/.test(texto) && !/Revise|Escriba/.test(texto) && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), t(`${p} ${conJs ? 'con' : 'sin'} JavaScript: se ve completa sin pedir otro archivo${errores.length ? `: ${errores.join(' | ')}` : ''}`));
-      const v = await page.evaluate(() => [document.querySelector('meta[name="sia-version"]').content, document.getElementById('version-sia').textContent]);
-      comprueba(v[1].endsWith(` ${v[0]}`), t(`${p}: la versión del pie es la publicada (${v.join(' · ')})`));
+      const v = await page.evaluate(() => document.getElementById('version-sia').textContent);
+      comprueba(v.endsWith(` ${readFileSync(join(raiz, 'sitio/VERSION'), 'utf8').trim()}`), t(`${p}: la versión del pie es la publicada (${v})`));
       if (conJs) await revisaAxe(page, p);
       await c.close();
     }
   }
   {
-    const { c, page } = await contexto26(navegador, 1280, 900);
-    await page.goto(BASE + 'grupos.html?perfil=capacitacion');
-    await Promise.all([page.waitForNavigation(), page.evaluate(() => { const a = document.createElement('a'); a.href = '404.html'; document.body.append(a); a.click(); })]);
-    const v = await page.evaluate(() => [document.querySelector('main').innerText.replace(/\s+/g, ' '), [...document.querySelectorAll('.acciones a')].filter((a) => a.checkVisibility()).map((a) => a.href.split('/').pop()).join()]);
-    comprueba(/Revise la dirección/.test(v[0]) && /^revision\.html/.test(v[1]), t(`404.html desde una pantalla del personal: de usted y a su inicio (${v[1]})`));
-    await c.close();
-  }
-  {
-    // Una dirección mal escrita, con carpetas de más: todos los enlaces salen de la raíz del sistema (en GitHub Pages, la primera carpeta)
+    // Una dirección mal escrita, con carpetas de más: el botón sale de la raíz del sistema, que se escribe al armar la página
     const { c, page } = await contexto26(navegador, 390, 844, null);
     await page.route('https://ejemplo.github.io/**', (r) => r.fulfill({ status: 404, contentType: 'text/html', body: readFileSync(join(raiz, 'sitio/404.html'), 'utf8') }));
-    await page.goto('https://ejemplo.github.io/acred/otra/carpeta/malo.html');
+    await page.goto('https://ejemplo.github.io/acreditaciones-arbolado/otra/carpeta/malo.html');
     const van = await page.evaluate(() => [...document.querySelectorAll('main a')].map((a) => a.href));
-    const deben = ['index', 'verificar', 'ayuda-tramite', 'revision', 'ventanilla'].map((x) => `https://ejemplo.github.io/acred/${x}.html`);
-    comprueba(deben.every((x) => van.includes(x)) && van.length === deben.length + 1 && van.some((x) => /^mailto:/.test(x)), t(`404.html con dos carpetas de más: los enlaces salen de la raíz (${van.join(' ')})`));
+    comprueba(van.length === 1 && van[0] === 'https://ejemplo.github.io/acreditaciones-arbolado/', t(`404.html con dos carpetas de más: «Ir al inicio» sale de la raíz (${van.join(' ')})`));
     await c.close();
   }
   {
-    // «Acceso para personal» no lleva el menú, pero también habla de usted; en ninguna de las de entrar hay sesión que cerrar
+    // Cómo le habla cada página a quien entra, y dónde hay una sesión que vigilar
     const { c, page } = await contexto26(navegador, 390, 844, null);
-    for (const [pagina, usted] of [['acceso-personal.html', true], ['recuperar.html', false], ['nueva-contrasena.html', false], ['pasos-y-requisitos.html', false]]) {
+    for (const [pagina, trato, sesion] of [['acceso-personal.html', 'usted', false], ['entrar.html', 'tu', false], ['pasos-y-requisitos.html', 'tu', false], ['revision.html', 'usted', true]]) {
       await page.goto(BASE + pagina);
-      await page.waitForFunction(() => window.SISTEMA_CONFIG);
-      const v = await page.evaluate(() => [SISTEMA_CONFIG.usted(), SISTEMA_CONFIG.sesion.cual()]);
-      comprueba(v[0] === usted && v[1] === null, t(`${pagina}: ${usted ? 'de usted' : 'de tú'} y sin sesión que cerrar (${v})`));
+      await page.waitForFunction(() => window.APD_AVISOS);
+      const v = await page.evaluate(() => [AVISOS_CONFIG.trato, ACCESO_CONFIG.trato, Boolean(window.APD_SESION)]);
+      comprueba(v[0] === trato && v[1] === trato && v[2] === sesion, t(`${pagina}: ${trato === 'usted' ? 'de usted' : 'de tú'} y ${sesion ? 'con' : 'sin'} sesión que cerrar (${v})`));
     }
+    await c.close();
+  }
+  await cincoCasos(navegador, t);
+}
+
+/* Los cinco casos que corrigió la revisión del estándar (28/12/2026), en las pantallas de este sistema */
+async function cincoCasos(navegador, t) {
+  const DATOS = /datos\/ficticios\.json/;
+  const conObs1 = datos.solicitud.find((s) => s.estado === 'con_observaciones');
+  const persona1 = SIN_TRAMITE.id;
+  // Con dos cursos por elegir: poda por renovar y dictaminador (con un solo curso, sale ya elegido y no hay nada que perder)
+  const conDos = datos.solicitante.find((p) => p.estado === 'activa' && !datos.solicitud.some((s) => s.solicitante_id === p.id)
+    && datos.acreditacion.some((a) => a.solicitante_id === p.id && a.tipo_acreditacion === 'poda' && a.vence_en > datos.fecha_corte && a.vence_en < masMeses(datos.fecha_corte, 2)));
+  // 1 · Al volver el internet no se recarga encima de lo escrito. La elección del curso tampoco se pierde
+  {
+    const { c, page } = await contexto26(navegador, 390, 844, conDos.id);
+    let abiertas = 0; page.on('load', () => { abiertas += 1; });
+    await page.goto(BASE + 'solicitud.html');
+    const curso = page.locator('main form input[type="radio"]:visible').first();
+    await page.waitForFunction(() => window.APD_SESION && document.querySelector('form[data-formkit="listo"]'));
+    await page.locator('main form label:visible').filter({ has: page.locator('input[type="radio"]:not(:checked):not(:disabled)') }).first().click();
+    const elegido = await page.evaluate(() => { const x = document.querySelector('main form input[type="radio"]:checked'); return x ? `${x.name}=${x.value}` : ''; });
+    // Otra carga de datos, sin red: la página de «Sin conexión» se quita y lo elegido sigue
+    await page.route(DATOS, (r) => r.abort());
+    await page.evaluate(() => { window.pedido = APD_AVISOS.cargando(() => Avisos.pide(`datos/ficticios.json?otra=${Date.now()}`)); });
+    await page.waitForSelector('main[data-sistema="internet"]');
+    await page.unroute(DATOS);
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await page.waitForFunction(() => !document.querySelector('main').dataset.sistema, null, { timeout: 8000 }).catch(() => null);
+    const sigue = await page.evaluate(() => { const x = document.querySelector('main form input[type="radio"]:checked'); return x ? `${x.name}=${x.value}` : ''; });
+    comprueba(elegido && sigue === elegido && abiertas === 1 && await curso.isVisible(), t(`caso 1: al volver el internet, la solicitud no se recarga y conserva lo elegido (${elegido} → ${sigue}; ${abiertas} carga)`));
+    await c.close();
+  }
+  // 2 · Envío cortado o con 5xx: revisa antes de pedir otro; un rechazo con su mensaje no
+  // 3 · La revisión que no contesta tiene límite y suelta el botón
+  {
+    const { c, page } = await contexto26(navegador, 390, 844);
+    await page.goto(BASE + 'verificar.html'); await page.waitForSelector('form[data-formkit="listo"]', { state: 'attached' });
+    const v = await page.evaluate(() => {
+      const f = document.getElementById('formulario'), o = { que: 'tu solicitud', donde: '«Mis trámites»', comprueba: () => Promise.resolve(false), llego() {} };
+      const con = (e) => APD_AVISOS.revisaSiLlego(e, f, o);
+      return [con(new TypeError('Failed to fetch')), con(Object.assign(new Error('x'), { respuesta: 502 })), con(new Error('plazo')), con(Object.assign(new Error('x'), { respuesta: 422 })), con(Object.assign(new Error('x'), { errores: [{ mensaje: 'No' }] }))];
+    });
+    comprueba(v.join() === 'true,true,true,false,false', t(`caso 2: si se corta o contesta 5xx se revisa si llegó; con un rechazo, no (${v})`));
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => {
+      const f = document.getElementById('formulario');
+      APD_AVISOS.configuracion.revisaMs = 1500;
+      APD_AVISOS.revisaSiLlego(new Error('plazo'), f, { que: 'tu solicitud', donde: '«Mis trámites»', comprueba: () => new Promise(() => {}), llego() {} });
+    });
+    await page.waitForTimeout(300);
+    const boton = () => page.getAttribute('#formulario [data-accion="enviar"]', 'aria-disabled');
+    const antes = await boton();
+    await page.waitForFunction(() => /No pudimos revisar/.test(document.querySelector('[data-estado-envio]').textContent), null, { timeout: 5000 }).catch(() => null);
+    const dice = (await page.innerText('[data-estado-envio]')).replace(/\s+/g, ' ');
+    comprueba(antes === 'true' && /No pudimos revisar si tu solicitud llegó.*revisa en «Mis trámites»/.test(dice) && await boton() === null, t(`caso 3: la revisión que no contesta termina, dice dónde ver si llegó y suelta el botón (${dice})`));
+    // y si la revisión falla enseguida, el botón también se suelta
+    await page.evaluate(() => APD_AVISOS.revisaSiLlego(new Error('plazo'), document.getElementById('formulario'), { que: 'tu solicitud', donde: '«Mis trámites»', comprueba: () => { throw new Error('ya'); }, llego() {} }));
+    await page.waitForTimeout(1600);
+    comprueba(await boton() === null, t('caso 3: si la revisión falla enseguida, el botón no se queda detenido'));
+    await c.close();
+  }
+  // 4 · La primera petición de la sesión falla: se repite hasta saber cuánto queda
+  {
+    const { c, page } = await contexto26(navegador, 390, 844, persona1);
+    await page.addInitScript(() => {
+      let valor; window.veces = 0;
+      Object.defineProperty(window, 'ACCESO_CONFIG', { configurable: true, get: () => valor, set: (x) => {
+        const de = x.servidor;
+        valor = { ...x, sesion: { ...x.sesion, reintentaSegundos: 1 }, servidor: (r, ...o) => { if (r === 'sesion' && (window.veces += 1) === 1) return Promise.reject(new Error('red')); return de(r, ...o); } };
+      } });
+    });
+    await page.goto(BASE + 'tramites.html');
+    await page.waitForFunction(() => window.APD_SESION && APD_SESION.queda() > 0, null, { timeout: 8000 }).catch(() => null);
+    const v = await page.evaluate(() => [window.veces, Math.round(APD_SESION.queda() / 60000)]);
+    comprueba(v[0] >= 2 && v[1] > 55, t(`caso 4: si la primera petición de la sesión falla, se repite (${v[0]} veces; quedan ${v[1]} min)`));
+    await c.close();
+  }
+  // 5 · Lo escrito en una ventana cuenta como a medias
+  {
+    const { c, page } = await contexto26(navegador, 1280, 900);
+    await page.goto(BASE + 'acreditacion.html?numero=PD-2026-K100&perfil=administracion');
+    await page.click('button:has-text("Cancelar acreditación")');
+    const nada = await page.evaluate(() => APD_AVISOS.hayAlgoAMedias());
+    await page.locator('#dlg-cancelar textarea:visible, #dlg-cancelar input:visible').first().click();
+    const dentro = page.locator('#dlg-cancelar textarea:visible').first();
+    await dentro.fill('Prueba');
+    comprueba(!nada && await page.evaluate(() => APD_AVISOS.hayAlgoAMedias()), t('caso 5: lo escrito en una ventana abierta cuenta como a medias'));
+    await c.close();
+  }
+  // Con observaciones, el folio de la solicitud sigue en la dirección de regreso
+  {
+    const { c, page } = await contexto26(navegador, 390, 844, conObs1.solicitante_id);
+    await page.goto(BASE + `solicitud.html?folio=${conObs1.folio}`);
+    await page.waitForFunction(() => window.APD_SESION);
+    await page.evaluate(() => APD_SESION.lista);
+    await Promise.all([page.waitForURL(/entrar\.html\?aviso=sesion/), page.evaluate(() => { localStorage.removeItem('apd.sesion'); APD_SESION.pregunta(); })]).catch(() => null);
+    await escribeAcceso(page, datos.solicitante.find((x) => x.id === conObs1.solicitante_id).curp);
+    comprueba(await page.waitForURL(new RegExp(`solicitud\\.html\\?folio=${conObs1.folio}$`), { timeout: 8000 }).then(() => true, () => false), t('al volver a entrar regresa a la misma solicitud, con su folio'));
     await c.close();
   }
 }
@@ -13146,73 +13231,87 @@ async function portada(navegador, ancho, alto) {
   // Entrar: casilla debajo del campo y enlace a su pantalla
   await page.goto(BASE + 'index.html');
   await page.click('[data-camino-tramite] a[href="entrar.html"]');
-  await page.waitForSelector('[data-ver-contrasenas]'); // la pone ver-contrasena.js, después de dibujarse el campo
-  await page.waitForLoadState('load'); // el formulario se conecta al terminar de cargar la página
-  const debajo = await page.evaluate(() => document.querySelector('[data-ver-contrasenas]').getBoundingClientRect().top >= document.getElementById('contrasena').getBoundingClientRect().bottom);
+  await page.waitForSelector('#acceso-form-entrar [data-ver-contrasenas]'); // la pone el núcleo de formularios (1.10)
+  await page.waitForLoadState('load');
+  const debajo = await page.evaluate(() => document.querySelector('#acceso-form-entrar [data-ver-contrasenas]').getBoundingClientRect().top >= document.getElementById('entrar-contrasena').getBoundingClientRect().bottom);
   comprueba(debajo && await page.locator('[data-ver-contrasena]').count() === 0, t('entrar: «Mostrar contraseña» va debajo del campo, sin botón encima'));
-  await page.fill('#contrasena', 'algo');
-  await page.focus('[data-ver-contrasenas]');
+  await page.fill('#entrar-contrasena', 'algo');
+  await page.focus('#acceso-form-entrar [data-ver-contrasenas]');
   await page.keyboard.press('Space');
-  const vista = await page.getAttribute('#contrasena', 'type');
-  await page.fill('#curp', persona.curp);
-  await page.click('[data-accion="enviar"]');
-  comprueba(vista === 'text' && /no coinciden/.test(await aviso()) && await page.getAttribute('#contrasena', 'type') === 'password' && !await page.isChecked('[data-ver-contrasenas]'),
+  const tipo = () => page.getAttribute('#entrar-contrasena', 'type');
+  const vista = await tipo();
+  await page.fill('#entrar-curp', persona.curp);
+  await page.click(ACCESO_ENVIAR);
+  comprueba(vista === 'text' && /no coinciden/.test(await aviso()) && await tipo() === 'password' && !await page.isChecked('#acceso-form-entrar [data-ver-contrasenas]'),
     t('entrar: la casilla funciona con el teclado y al enviar la contraseña se tapa'));
+  await sinDesborde(page, t('entrar'));
   await captura(page, `portada-entrar-${ancho}`);
 
-  // Contraseña olvidada
-  await page.goto(BASE + 'recuperar.html');
+  // El esquema del servidor sale de una plantilla (herramientas/plantillas/acceso/): sus campos son los que pinta el estándar
+  const camposDe = ({ raizDe, html }) => [...(html ? new DOMParser().parseFromString(html, 'text/html') : document).querySelectorAll(`${raizDe} [data-campo]`)].map((c) => {
+    const x = c.querySelector('.control');
+    return [c.dataset.campo, x.name, x.type, x.maxLength, x.autocomplete, x.required || c.hasAttribute('data-requerido'), c.dataset.cruzadaCampos || '', c.dataset.uso, c.dataset.finalidad].join('|');
+  }).join('\n');
+  for (const [vista, plantilla] of [['entrar', 'entrar'], ['olvide', 'recuperar'], ['codigo', 'nueva-contrasena']]) {
+    const pintados = await page.evaluate(camposDe, { raizDe: `#acceso-form-${vista}` });
+    const suyos = await page.evaluate(camposDe, { raizDe: 'form', html: readFileSync(join(raiz, `herramientas/plantillas/acceso/${plantilla}.html`), 'utf8') });
+    comprueba(pintados && pintados === suyos, t(`${plantilla}: la plantilla del esquema lleva los mismos campos que la pantalla${pintados === suyos ? '' : `\n${pintados}\n--\n${suyos}`}`));
+  }
+
+  // Contraseña olvidada: tres partes de la misma página
+  const parte = (cual) => page.waitForSelector(`.acceso-vista[data-vista="${cual}"]:not([hidden])`, { timeout: 5000 }).then(() => true, () => false);
+  await page.goto('about:blank'); await page.goto(BASE + 'entrar.html');
   await page.click('text=Tengo un código');
-  comprueba(await llega(/nueva-contrasena\.html$/) && await page.inputValue('#curp') === '', t('recuperar: «Tengo un código» lleva a escribirlo, con la CURP'));
+  comprueba(await parte('codigo') && /#codigo$/.test(page.url()) && await page.inputValue('#codigo-curp') === '', t('entrar: «Tengo un código» lleva a escribirlo, con la CURP'));
   await page.goto('about:blank');
   await page.goto(BASE + 'index.html#codigo');
-  comprueba(await llega(/nueva-contrasena\.html$/), t('el botón del correo (#codigo) abre la pantalla del código'));
-  await page.goto(BASE + 'entrar.html');
-  await page.click('text=¿Olvidaste tu contraseña?');
-  await llega(/recuperar\.html/);
-  await page.fill('#curp', 'GOHA900101HDFXXX00');
-  await page.click('[data-accion="enviar"]');
-  comprueba(/recuperar\.html/.test(page.url()), t('recuperar: una CURP mal escrita no avanza'));
-  const pide = async (curp) => {
-    await page.goto(BASE + 'recuperar.html');
-    await page.fill('#curp', curp);
-    await page.click('[data-accion="enviar"]');
-    await llega(/nueva-contrasena\.html$/);
-    await page.waitForSelector('[data-codigo-ficticio]:not([hidden])');
-    return page.textContent('#formulario .bajada');
-  };
+  comprueba(await llega(/entrar\.html#codigo$/) && await parte('codigo'), t('el botón del correo (#codigo) abre la pantalla del código'));
+  const pideParte = async () => { await page.goto('about:blank'); await page.goto(BASE + 'entrar.html'); await page.click('text=¿Olvidaste tu contraseña?'); await parte('olvide'); };
+  await pideParte();
+  await page.fill('#olvide-curp', 'GOHA900101HDFXXX00');
+  await page.click('#acceso-form-olvide [data-accion="enviar"]');
+  comprueba(await page.isVisible('#acceso-form-olvide'), t('contraseña olvidada: una CURP mal escrita no avanza'));
   await captura(page, `portada-recuperar-${ancho}`);
+  const pide = async (curp) => {
+    await pideParte();
+    await page.fill('#olvide-curp', curp);
+    await page.click('#acceso-form-olvide [data-accion="enviar"]');
+    await parte('codigo');
+    return page.textContent('[data-acceso-aviso="codigo"]');
+  };
+  const codigoDe = () => page.waitForSelector('[data-nota-acceso] .mono', { timeout: 5000 }).then((e) => e.textContent());
   const sinCuenta = datos.solicitante.find((p) => p.estado === 'sin_activar');
   const textoSin = await pide(sinCuenta.curp);
   const textoCon = await pide(persona.curp);
-  comprueba(textoSin === textoCon && !(await page.url()).includes(persona.curp), t('recuperar: dice lo mismo con cuenta y sin ella, y la CURP no va en la dirección'));
-  const codigo = await page.textContent('[data-codigo-ficticio] .mono');
-  // Desde el correo, en otra pestaña: la CURP ya viene puesta si el código se pidió en este navegador
+  comprueba(/Si la cuenta existe/.test(textoSin) && textoSin === textoCon && !page.url().includes(persona.curp), t('contraseña olvidada: dice lo mismo con cuenta y sin ella, y la CURP no va en la dirección'));
+  const codigo = await codigoDe();
+  comprueba(await page.inputValue('#codigo-curp') === persona.curp && await page.getAttribute('#acceso-otro', 'aria-disabled') === 'true', t('contraseña olvidada: la CURP ya viene puesta y «Pedir otro código» espera'));
+  // Desde el correo, en otra pestaña
   const otra = await c.newPage();
-  await otra.goto(BASE + 'nueva-contrasena.html');
-  comprueba(await otra.inputValue('#curp') === persona.curp, t('nueva contraseña: funciona en otra pestaña'));
+  await otra.goto(BASE + 'entrar.html#codigo');
+  comprueba(await otra.isVisible('#codigo-codigo'), t('crear contraseña: funciona en otra pestaña'));
   await otra.close();
   const NUEVA = 'otra frase larga de prueba';
-  const guarda = async (cod) => {
-    await page.fill('#codigo', cod); await page.fill('#contrasena', NUEVA); await page.fill('#contrasena2', NUEVA);
-    await page.click('[data-accion="enviar"]');
+  const guarda = async (cod, nueva = NUEVA) => {
+    await page.fill('#codigo-codigo', cod); await page.fill('#codigo-nueva', nueva); await page.fill('#codigo-otra', nueva);
+    await page.click('#acceso-form-codigo [data-accion="enviar"]');
   };
+  const errorDe = (n) => page.waitForFunction((x) => { const e = document.querySelector(`#acceso-form-codigo [data-campo="${x}"] .err`); return e && e.textContent.trim(); }, n, { timeout: 5000 }).then((h) => h.jsonValue(), () => '');
+  // La contraseña conserva los 12 caracteres de este sistema (P252)
+  await guarda(codigo, 'once letras');
+  comprueba(/al menos 12 caracteres/.test(await errorDe('nueva')) && /Al menos 12 caracteres/.test(await page.textContent('#acceso-form-codigo [data-campo="nueva"] .ayuda')), t('crear contraseña: pide 12 caracteres, y con 11 no se guarda'));
   await guarda(codigo === '000000' ? '111111' : '000000');
-  comprueba(await page.waitForSelector('.resumen-errores', { timeout: 5000 }).then(async (e) => /no es correcto o ya venció/.test(await e.textContent()), () => false), t('nueva contraseña: un código equivocado no la cambia'));
-  await sinDesborde(page, t('nueva contraseña'));
+  comprueba(/no es correcto o ya venció/.test(await errorDe('codigo')), t('crear contraseña: un código equivocado no la cambia'));
+  await sinDesborde(page, t('crear contraseña'));
   await captura(page, `portada-nueva-contrasena-${ancho}`);
   // El código de una persona no sirve para la cuenta de otra
-  await page.fill('#curp', datos.solicitante.find((p) => p.estado === 'activa' && p.id !== persona.id).curp);
+  await page.fill('#codigo-curp', datos.solicitante.find((p) => p.estado === 'activa' && p.id !== persona.id).curp);
   await guarda(codigo);
-  comprueba(await page.waitForSelector('.resumen-errores', { timeout: 5000 }).then(() => true, () => false) && await page.isHidden('[data-listo]'), t('nueva contraseña: el código no sirve para otra CURP'));
-  await page.fill('#curp', persona.curp);
+  comprueba(/no es correcto o ya venció/.test(await errorDe('codigo')) && await page.isVisible('#acceso-form-codigo'), t('crear contraseña: el código no sirve para otra CURP'));
+  await page.fill('#codigo-curp', persona.curp);
   await guarda(codigo);
-  comprueba(await page.waitForSelector('[data-listo]:not([hidden])', { timeout: 5000 }).then(() => true, () => false), t('nueva contraseña: con el código correcto se guarda'));
-  const entra = async (curp, contrasena) => {
-    await page.goto(BASE + 'entrar.html');
-    await page.fill('#curp', curp); await page.fill('#contrasena', contrasena);
-    await page.click('[data-accion="enviar"]');
-  };
+  comprueba(await parte('entrar') && /Contraseña guardada\. Ya puedes entrar/.test(await page.textContent('[data-acceso-aviso="entrar"]')) && await page.inputValue('#entrar-curp') === persona.curp, t('crear contraseña: con el código correcto se guarda y regresa a entrar, con la CURP puesta'));
+  const entra = async (curp, contrasena) => { await page.goto('about:blank'); await page.goto(BASE + 'entrar.html'); await escribeAcceso(page, curp, contrasena); };
   await entra(persona.curp, 'Prueba-ficticia-2026');
   const vieja = await aviso();
   await entra(persona.curp, NUEVA);
@@ -13223,10 +13322,14 @@ async function portada(navegador, ancho, alto) {
   await page.evaluate(() => localStorage.removeItem('apd.sesion'));
   const bloqueada = datos.solicitante.find((p) => p.estado === 'bloqueada');
   await pide(bloqueada.curp);
-  await guarda(await page.textContent('[data-codigo-ficticio] .mono'));
-  await page.waitForSelector('[data-listo]:not([hidden])');
+  await guarda(await codigoDe());
+  await parte('entrar');
   await entra(bloqueada.curp, NUEVA);
-  comprueba(/bloqueada/.test(await aviso()), t('nueva contraseña: una cuenta bloqueada sigue bloqueada'));
+  comprueba(/bloqueada/.test(await aviso()), t('crear contraseña: una cuenta bloqueada sigue bloqueada'));
+  // Una dirección de regreso ajena no se sigue
+  await page.goto(BASE + 'entrar.html?volver=https://ejemplo.local/robo');
+  await escribeAcceso(page, datos.solicitante.find((p) => p.estado === 'activa' && p.id !== persona.id).curp);
+  comprueba(await llega(/tramites\.html$/), t('entrar: una dirección de regreso de otro sitio no se sigue'));
 
   // Acceso para personal: aparte, desde el pie
   await page.goto(BASE + 'index.html');
@@ -13234,12 +13337,18 @@ async function portada(navegador, ancho, alto) {
   await llega(/acceso-personal\.html/);
   await sinDesborde(page, t('acceso para personal'));
   await captura(page, `portada-acceso-personal-${ancho}`);
-  await page.fill('#usuario', 'revision.prueba'); await page.fill('#contrasena', 'otra');
-  await page.click('[data-accion="enviar"]');
+  await page.fill('#entrar-usuario', 'revision.prueba'); await page.fill('#entrar-contrasena', 'otra');
+  await page.click(ACCESO_ENVIAR);
   comprueba(/no coinciden\. Revise/.test(await aviso()), t('acceso para personal: una contraseña equivocada no entra y no dice cuál dato falló'));
-  await page.fill('#contrasena', await page.textContent('[data-contrasena-ficticia]'));
-  await page.click('[data-accion="enviar"]');
+  await page.fill('#entrar-contrasena', CONTRASENA);
+  await page.click(ACCESO_ENVIAR);
   comprueba(await llega(/revision\.html/), t('acceso para personal: entra al inicio de su perfil'));
+  // Regresa a la pantalla que pidió la sesión sólo si su perfil la abre
+  for (const [volver, va] of [['citas.html', /citas\.html/], ['configuracion.html?perfil=administracion', /revision\.html/]]) {
+    await page.goto(`${BASE}acceso-personal.html?volver=${encodeURIComponent(volver)}`);
+    await page.fill('#entrar-usuario', 'revision.prueba'); await page.fill('#entrar-contrasena', CONTRASENA); await page.click(ACCESO_ENVIAR);
+    comprueba(await llega(va), t(`acceso para personal: con regreso a ${volver} llega a ${page.url().split('/').pop()}`));
+  }
   comprueba(!errores.length, t(`sin errores en consola ${errores.join(' | ')}`));
   await c.close();
 }

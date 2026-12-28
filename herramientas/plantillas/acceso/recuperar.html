@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- De aquí sale el esquema con que el servidor valida (probar-esquemas.mjs). La pantalla la pinta el estándar de acceso
+     (sitio/acceso/acceso.js) y por eso no está escrita en ningún HTML de sitio/. Los nombres y las reglas son los de esa pantalla:
+     lo compara probar-sitio.mjs (SOLO=portada). La contraseña lleva 12 caracteres (P252). -->
+<html lang="es-MX"><body>
+<form id="formulario">
+  <div class="campo" data-campo="curp" data-formato="curp" data-uso="Encontrar la cuenta." data-finalidad="Identificar la cuenta." data-sensible>
+    <label class="etiqueta" for="curp">CURP</label><input class="control" id="curp" name="curp" type="text" maxlength="24" autocomplete="username" required>
+  </div>
+</form>
+</body></html>

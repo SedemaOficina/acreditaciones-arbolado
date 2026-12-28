@@ -11,12 +11,12 @@ En la versión de prueba se ven en el menú de pruebas, etapa «Cuando algo sale
 
 | # | Caso | Cuándo sale | Qué ofrece |
 |---|---|---|---|
-| 1 | La página no existe | La dirección está mal escrita o el enlace es viejo | Ir al inicio. Al personal, su inicio y buscar el trámite |
+| 1 | La página no existe | La dirección está mal escrita o el enlace es viejo | Ir al inicio |
 | 2 | El trámite no aparece | El folio no existe o es de otra persona. Contesta lo mismo en los dos casos | Ir a «Mis trámites» o a la lista |
 | 3 | Su perfil no abre esta sección | El personal abre una sección que no es de su perfil | Ir a su inicio. Conserva su menú |
 | 4 | El sistema falló | El servidor contesta con un error al abrir | Intentar de nuevo. Al personal, copiar los datos para soporte: pantalla, versión y hora |
 | 5 | Sistema en mantenimiento | El sistema está apagado o contesta 503 | A qué hora regresar, si se sabe; la cita, el curso y el examen siguen en pie |
-| 6 | La sesión terminó, sin nada a medias | Se cumplió el tiempo y no había nada escrito | «Entra a tu cuenta» dice por qué y regresa a donde estaba |
+| 6 | La sesión terminó, sin nada a medias | Se cumplió el tiempo y no había nada escrito | La página de entrada dice por qué y regresa a donde estaba |
 | 7 | El navegador no puede abrirlo | JavaScript apagado o un navegador muy viejo | Qué activar o qué navegador usar, y a dónde ir |
 
 ### Avisos dentro de la pantalla
@@ -25,12 +25,12 @@ En la versión de prueba se ven en el menú de pruebas, etapa «Cuando algo sale
 |---|---|---|---|
 | 8 | Viene un mantenimiento | Desde una hora antes del que se programó | Se quita con la ✕ y no vuelve en esa visita |
 | 9 | La sesión está por cerrarse | Dos minutos antes | «Seguir aquí» la renueva |
-| 10 | La sesión terminó, con algo a medias | Se cumplió el tiempo con algo escrito. Al personal, siempre | Tapa la pantalla; con la contraseña se continúa donde iba |
-| 11 | Sin internet al abrir | No llegaron los datos porque no hay internet | Al volver la señal, la pantalla se carga sola |
+| 10 | La sesión terminó, con algo a medias | Se cumplió el tiempo con algo escrito, también en una ventana | Tapa la pantalla; con la contraseña se continúa donde iba |
+| 11 | Sin internet al abrir | No llegaron los datos porque no hay internet | Al volver la señal, los datos se piden solos, sin perder lo escrito |
 | 12 | Se fue el internet a la mitad | Se cae la señal con la pantalla abierta | Dice que se puede seguir escribiendo |
 | 13 | Volvió el internet | Regresa la señal | Sustituye al aviso 12 |
 | 14 | Está tardando mucho | Pasaron 10 segundos sin respuesta | Se quita solo cuando llegan los datos |
-| 15 | El envío tardó | El envío no recibió respuesta | Revisa solo si llegó, antes de pedir otro envío |
+| 15 | El envío tardó | El envío se cortó, no recibió respuesta o el servidor falló | Revisa solo si llegó, antes de pedir otro envío |
 | 16 | El documento no terminó de subir | Se corta la señal al subir un archivo | «Continuar la subida». Se conecta con la API (P276) |
 | 17 | Otra persona ya la atendió | Dos personas del personal revisan la misma solicitud | Quién la revisó, a qué hora y qué decidió |
 | 18 | No se pudo verificar | Falla la consulta pública de una acreditación | Dice que todavía no se sabe, no que la credencial sea falsa |
@@ -48,24 +48,29 @@ En la versión de prueba se ven en el menú de pruebas, etapa «Cuando algo sale
 
 ## 3. Archivos
 
+Desde el 28/12/2026 las páginas, los avisos y sus textos son los del estándar de errores y avisos 1.0, y los casos de la sesión
+(3, 6, 9 y 10), los del estándar de acceso 1.1 (`SedemaOficina/estandares-sia`). Aquí solo va lo propio.
+
 | Archivo | Qué es |
 |---|---|
-| `sitio/app/sistema.js` y `sistema.css` | La pieza común. No sabe nada de acreditaciones: sirve en otro sistema |
-| `sitio/app/sistema.config.js` | Lo propio de este sistema: textos, direcciones y cómo se conecta |
-| `sitio/app/arranque.js` | Se carga primero y detecta un navegador que no puede abrir el sistema |
-| `sitio/app/sin-js.css` y el `<noscript>` de cada página | El caso 7 con JavaScript apagado |
-| `herramientas/plantillas/fijas/` | De aquí salen `sitio/404.html` y `sitio/mantenimiento.html` |
+| `sitio/errores-y-avisos/` y `sitio/acceso/` | Copias de los dos estándares. **No se editan**: las trae `herramientas/construir-sitio.mjs` |
+| `sitio/app/avisos.config.js` | Nombre, trato, soporte, mantenimiento programado y los dos textos propios |
+| `sitio/app/acceso.config.js` | La entrada y la sesión: contraseña de 12 caracteres, a dónde se va al entrar y, en la prueba, el servidor simulado |
+| `sitio/app/conecta-avisos.js` | Los enciende en cada pantalla y comprueba el perfil |
 | `sitio/app/errores-prueba.js` | Provoca los casos con `?error=`. Solo existe en la versión de prueba |
 
-`herramientas/construir-sitio.mjs` pone la pieza en todas las páginas: **una página nueva la recibe sola**. La ventana de la
-sesión no usa el módulo «modal» del estándar porque sale también en páginas que no lo cargan.
+`herramientas/construir-sitio.mjs` pone los dos en todas las páginas: **una página nueva los recibe sola**. También arma
+`sitio/404.html` y `sitio/mantenimiento.html` con el estándar y les agrega la versión visible y qué hacer con la cita de hoy.
 
 Desde una pantalla:
 
-- `SISTEMA.noEncontrado({ que, folio, hacer })`: el caso 2.
-- `SISTEMA.revisaSiLlego(error, form, { que, comprueba, llego })`: el caso 15.
-- `SISTEMA.noTerminoDeSubir(form, { documento, van, de, continua })`: el caso 16.
-- `SISTEMA.yaLaAtendio({ titulo, texto, hacer })`: el caso 17.
+- `APD_AVISOS.noEncontrado({ que, folio, hacer })`: el caso 2.
+- `APD_AVISOS.revisaSiLlego(error, form, { que, donde, comprueba, llego })`: el caso 15.
+- `APD_AVISOS.noTerminoDeSubir(form, { documento, van, de, continua })`: el caso 16.
+- `APD_AVISOS.yaLoAtendio({ titulo, texto, hacer })`: el caso 17.
+- `APD_AVISOS.noSePudoConsultar(form, { que, reintenta })`: el caso 18.
+
+Si el servidor contesta 401 a un envío, se llama a `APD_SESION.termina()`.
 
 ## 4. Mantenimiento programado
 
@@ -83,8 +88,8 @@ error_page 404 /<sitio>/404.html;
 error_page 500 502 503 504 /<sitio>/mantenimiento.html;
 ```
 
-`404.html` arma sus enlaces desde la pantalla anterior. Si se abre directamente, en GitHub Pages usa la primera carpeta y en otro
-servidor, la raíz: al empaquetar hay que fijar la carpeta del sistema (`raiz`, en `herramientas/plantillas/fijas/404.js`).
+Las dos hablan de tú también en una dirección del personal: el estándar 1.0 arma una sola versión de cada una (P278). La carpeta
+del sistema va escrita (`raiz`, en `herramientas/construir-sitio.mjs`): al empaquetar para el SIA hay que cambiarla.
 
 Las respuestas de `/api/` conservan su código y su mensaje: las lee la pantalla.
 

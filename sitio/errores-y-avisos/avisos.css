@@ -1,0 +1,42 @@
+/* avisos.css · Estándar de errores y avisos del SIA (SEDEMA) · v1.0
+   Solo el acomodo de las páginas y ventanas; colores, letra, botones y avisos son los de formularios.
+   La imagen es de cada sistema: class="con-imagen" en <html> y, en su propia hoja, .sis-imagen{background-image:url("…")}.
+   Sin ella, las páginas van en una columna. */
+
+/* La página ocupa <main>; lo que había se esconde sin borrarse. */
+[data-sistema] > :not(.sis){display:none}
+.sis-hoja{overflow:hidden;background:var(--blanco);border:var(--b-1) solid var(--linea);border-radius:var(--r-caja)}
+.sis-imagen{display:none}
+.sis-lado{padding:var(--e-6) var(--e-5)}
+.sis-lado > .icono{display:block;width:var(--e-8);height:var(--e-8);margin-bottom:var(--e-3);color:var(--gris)}
+.sis .titulo-paso:focus{outline:none}
+.sis-texto{max-width:var(--ancho-lectura);margin-bottom:var(--e-5)}
+.sis-dato{margin-bottom:var(--e-5);overflow-wrap:anywhere}
+.sis-dato > span{color:var(--gris)}
+.sis-acciones{display:flex;flex-direction:column;gap:var(--e-3)}
+.sis-lado > .aviso{margin:var(--e-6) 0 0}
+.sis-lado .aviso a{overflow-wrap:anywhere}
+.aviso .sis-acciones{margin-top:var(--e-3)}
+
+/* Ventanas. No usan el módulo modal de formularios: salen también en páginas que no lo cargan. */
+.sis-ventana{position:fixed;inset:0;width:calc(100% - var(--e-6));max-width:var(--ancho-dialogo);max-height:90vh;margin:auto;padding:var(--e-6) var(--e-pagina);overflow:auto;border:0;border-radius:var(--r-caja);background:var(--blanco);box-shadow:var(--sombra-hoja);color:var(--texto)}
+.sis-ventana::backdrop{background:var(--velo)}
+.sis-ventana p{margin-bottom:var(--e-4);overflow-wrap:anywhere}
+/* Tapa por completo lo que había, por si el equipo se quedó solo; lo tapado tampoco se imprime. */
+.sis-ventana-tapa{border:var(--b-1) solid var(--linea);box-shadow:none}
+.sis-ventana-tapa::backdrop{background:var(--fondo)}
+.sis-reloj{font-variant-numeric:tabular-nums}
+
+@media (min-width:560px){
+  .sis-acciones{flex-flow:row wrap}
+  .sis-acciones .btn-primario{margin-left:0}
+  .sis-ventana .sis-acciones{justify-content:flex-end}
+}
+@media (min-width:760px){
+  .con-imagen .sis-hoja{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr)}
+  .con-imagen .sis-imagen{display:block;min-height:27.5rem;background-position:center;background-size:cover}
+  .sis-lado{align-self:center;padding:var(--e-7)}
+}
+@media print{
+  .sis-ventana,[data-tapada] > body{display:none}
+}
