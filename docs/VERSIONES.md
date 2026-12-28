@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.179 | 28/12/26, 4:55 p.m. | Une #163: «Configuración» avisa antes de perder un cambio sin guardar (bloque 236) |
 | 0.178 | 28/12/26, 2:36 p.m. | Une #161: plazo de corrección ampliado por falla del sistema (bloque 235) |
 | 0.177 | 28/12/26, 1:49 p.m. | Une #160: la versión del pie también sube en las páginas que abren solas (bloque 234) |
 | 0.176 | 28/12/26, 1:01 p.m. | Une #158: páginas de error y avisos, sesión de una hora y mantenimiento programado (bloque 233) |
