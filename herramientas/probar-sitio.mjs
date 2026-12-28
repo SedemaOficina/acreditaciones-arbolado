@@ -4302,7 +4302,7 @@ async function accesibilidad(navegador, ancho = 390, alto = 844) {
     ['grupos.html'], ['grupos.html?curso=dictaminador-nueva'], ['grupos.html?curso=dictaminador-nueva', 'sin personas'], ['grupos.html?curso=dictaminador-nueva', 'calendario'], ['grupos.html?curso=poda-nueva'],
     ['grupos.html?curso=poda-renovacion'], ['grupos.html?grupo=APD-G-2026-004&paso=3'], ['grupos.html?grupo=APD-G-2026-004&paso=2'], ['mis-grupos.html'], ['aplicar.html?folio=APD-G-2026-003'], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_integracion').folio}`], [`grupo.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`],
     [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`], [`asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio === '2026-12-07').folio}`, 'sin marcar'],
-    ['material.html'], ['material-personal.html'], ['perfil-personal.html'], ['ayuda.html'], ['ayuda.html?perfil=facturacion'], ['citas.html'], [`cotejo.html?folio=${conCita.folio}`], [`cotejo.html?folio=${conCita.folio}`, 'cita futura'], [`cotejo.html?folio=${conCita.folio}`, 'con errores'], [`cotejo.html?folio=${conCita.folio}`, 'factura'],
+    ['material.html'], ['material-personal.html'], ['perfil-personal.html'], ['ayuda.html'], ['ayuda.html?perfil=facturacion'], ['ayuda-tramite.html'], ['citas.html'], [`cotejo.html?folio=${conCita.folio}`], [`cotejo.html?folio=${conCita.folio}`, 'cita futura'], [`cotejo.html?folio=${conCita.folio}`, 'con errores'], [`cotejo.html?folio=${conCita.folio}`, 'factura'],
     ['solicitud.html', 'menú de pruebas'], ['cuenta.html', 'menú de pruebas'], ['entrar.html', 'menú de pruebas'],
     // Catálogos de empresas y carreras (15/12/2026)
     ['catalogos.html'], ['grupos-terminados.html']];
@@ -4427,8 +4427,9 @@ async function politicaContenido(navegador) {
   // y 26 con «Documentos del trámite» (documento.html, 13/12/2026); 27 con «Entregar la credencial» (entregar.html, P203, 13/12/2026); 29 con «Facturación» y «Cargar la factura»
   // (facturacion.html y factura.html, bloque 3 de facturación, 13/12/2026); 30 con «Catálogos» (catalogos.html, 15/12/2026); 31 con «Mi perfil» (perfil-personal.html, 15/12/2026); 32 con «Ayuda» (ayuda.html, 16/12/2026); 33 con «Grupos terminados» (grupos-terminados.html, 22/12/2026);
   // 36 con «Credenciales por entregar», «Reposiciones por atender» y «Atender la reposición»; 37 con «Mis grupos» (22/12/2026);
-  // 41 con «Pasos y requisitos», «Recupera tu contraseña», «Crea otra contraseña» y «Acceso para personal» (27/12/2026)
-  comprueba(paginas.length === 41 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
+  // 41 con «Pasos y requisitos», «Recupera tu contraseña», «Crea otra contraseña» y «Acceso para personal» (27/12/2026);
+  // 42 con «Ayuda» para quien hace el trámite (ayuda-tramite.html, 27/12/2026)
+  comprueba(paginas.length === 42 && !malas.length, t(`las ${paginas.length} páginas declaran la política y el referente justo después de charset${malas.length ? '; faltan: ' + malas.join(', ') : ''}`));
   /* Sin excepción desde el 21/12/2026: «Mis trámites» ya no lleva el mapa de Google dentro de la página (sólo el enlace a
      Google Maps junto al lugar), así que ninguna página permite marcos (frame-src) */
   const csp = [...politicas][0] || '';
@@ -9972,6 +9973,101 @@ async function ordenMisTramites(navegador, ancho, alto) {
   } finally { await c.close(); }
 }
 
+/* Página de ayuda (maqueta aprobada por Liber el 27/12/2026), del personal por perfil y de quien hace el trámite: cada perfil ve
+   sólo lo suyo y todo su menú; cada botón y pantalla que se nombra existe con ese nombre; los plazos salen de los parámetros;
+   el buscador; y el manual, sólo cuando exista. */
+async function paginaAyuda(navegador) {
+  const t = (m) => `[página de ayuda] ${m}`;
+  const revisaAxe = revisaAxe26(t);
+  // Lo que se nombra entre «» en la ayuda, contra los textos de las demás pantallas
+  const deAyuda = /^ayuda/;
+  const app = join(raiz, 'sitio/app');
+  const fuentes = readdirSync(app).filter((x) => x.endsWith('.js') && !deAyuda.test(x)).map((x) => join(app, x))
+    .concat(readdirSync(join(raiz, 'sitio')).filter((x) => x.endsWith('.html') && !deAyuda.test(x)).map((x) => join(raiz, 'sitio', x)))
+    .map((x) => readFileSync(x, 'utf8').replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')).join('\n');
+  const nombra = (texto) => [...new Set([...texto.matchAll(/«([^«»]+)»/g)].map((m) => m[1]))].filter((x) => !new RegExp(`['"\`>]${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`<$ ]`).test(fuentes));
+  const lee = (page) => page.evaluate(() => {
+    const x = (s) => [...document.querySelectorAll(s)];
+    return { secciones: x('.ay-sec').map((e) => e.dataset.ay), titulos: x('.ay-item > summary').map((e) => e.textContent), texto: x('.ay-sec').map((e) => e.textContent).join('\n'),
+      enlaces: x('.ay-sec .ay-ir').map((e) => [e.textContent, e.getAttribute('href')]), indice: x('.ay-indice a').map((e) => e.getAttribute('href')),
+      menu: x('[data-sesion-personal] nav a').map((e) => [(e.querySelector('.menu-nombre')?.firstChild || e).textContent.trim(), e.getAttribute('href')]),
+      actual: document.querySelector('[data-sesion-personal] a[aria-current="page"]')?.dataset.seccion,
+      grupo: x('[data-sesion-personal] .menu-grupo-titulo').map((e) => e.textContent.trim()).pop() || '',
+      abiertas: x('.ay-sec details[open]').length, desborda: document.documentElement.scrollWidth > innerWidth };
+  });
+  const HUECOS = /undefined|NaN|null|\[pendiente|PILARES/i;
+  const porBuscar = async (page, palabra) => {
+    await page.fill('#ay-busca', palabra);
+    return page.evaluate(() => ({ cuenta: document.querySelector('[data-cuenta]').textContent, visibles: [...document.querySelectorAll('.ay-item')].filter((e) => e.checkVisibility()).map((e) => e.textContent),
+      vacias: [...document.querySelectorAll('.ay-sec')].filter((s) => s.checkVisibility() && ![...s.querySelectorAll('.ay-item')].some((e) => e.checkVisibility())).length,
+      indice: document.querySelector('.ay-indice').checkVisibility(), nada: document.querySelector('.ay-nada').checkVisibility() }));
+  };
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto, null);
+    try {
+      const porPerfil = {};
+      for (const perfil of ['revision_cotejo', 'capacitacion', 'instructor', 'facturacion', 'directivo', 'administracion']) {
+        const d = `${perfil} a ${ancho} px`;
+        await page.goto(BASE + `ayuda.html?perfil=${perfil}`);
+        await page.waitForSelector('.ay-sec');
+        const a = porPerfil[perfil] = await lee(page);
+        const menu = a.menu.filter(([x]) => x !== 'Ayuda');
+        const faltan = menu.filter(([x, h]) => !a.enlaces.some(([b, e]) => b === `Ir a ${x}` && e === h)).map(([x]) => x);
+        const sobran = a.enlaces.filter(([, e]) => !menu.some(([, h]) => h === e)).map(([b]) => b);
+        comprueba(!faltan.length && !sobran.length, t(`${d}: hay al menos una respuesta para cada sección de su menú y ningún botón lleva a otra parte${faltan.length ? `; faltan: ${faltan}` : ''}${sobran.length ? `; sobran: ${sobran}` : ''}`));
+        comprueba(a.secciones.join() === 'tareas,problemas,contacto,palabras' && a.indice.join() === a.secciones.map((x) => `#t-${x}`).join() && a.actual === 'ayuda' && !a.abiertas && !a.desborda
+          && (menu.length === 1 || a.grupo === 'Sistema') && a.texto.includes('soporte.sedema.cdmx@gmail.com'), t(`${d}: sus cuatro secciones, plegadas, con índice y soporte; sin «Manual» mientras no exista`));
+        const malos = nombra(a.texto);
+        comprueba(!malos.length && !HUECOS.test(a.texto), t(`${d}: los botones y pantallas que nombra existen con ese nombre${malos.length ? `; no están: ${malos.join(', ')}` : ''}`));
+      }
+      comprueba(!porPerfil.revision_cotejo.titulos.includes('Cancelar una acreditación') && !porPerfil.directivo.titulos.includes('Revisar una solicitud') && porPerfil.facturacion.enlaces.length === 1,
+        t(`${ancho} px: cada perfil ve sólo lo que puede hacer`));
+      await revisaAxe(page, `ayuda del personal a ${ancho} px`);
+      for (const [palabra, titulo] of [['facturas', 'Cargar una factura'], ['bloqueada', 'Desbloquear una cuenta']]) {
+        const v = await porBuscar(page, palabra);
+        comprueba(v.visibles.some((x) => x.startsWith(titulo)), t(`administración, buscar «${palabra}» encuentra «${titulo}» (${v.cuenta})`));
+      }
+
+      await page.goto(BASE + 'ayuda-tramite.html');
+      await page.waitForSelector('.ay-sec');
+      const a = await lee(page);
+      const valor = (k) => datos.parametro.find((x) => x.clave === k).valor;
+      comprueba(a.secciones.join() === 'estado,preguntas,palabras,contacto' && !a.abiertas && !a.desborda && !HUECOS.test(a.texto) && a.texto.includes(valor('sede')) && a.texto.includes(valor('informes_horario'))
+        && a.texto.includes(`${valor('dias_habiles_revision')} días hábiles`) && a.texto.includes('Canal de Chalco'), t(`trámite a ${ancho} px: sus cuatro secciones, con la sede, el horario y los plazos de los parámetros`));
+      const malos = nombra(a.texto);
+      comprueba(!malos.length, t(`trámite a ${ancho} px: los botones que nombra existen con ese nombre${malos.length ? `; no están: ${malos.join(', ')}` : ''}`));
+      for (const [, h] of a.enlaces) { const [u, id] = h.split('#'); comprueba(existsSync(join(raiz, 'sitio', u)) && (!id || readFileSync(join(raiz, 'sitio', u), 'utf8').includes(`id="${id}"`)), t(`trámite a ${ancho} px: ${h} existe`)); }
+      await revisaAxe(page, `ayuda del trámite a ${ancho} px`);
+      let b = await porBuscar(page, 'Contraseña');
+      comprueba(b.visibles.length > 0 && b.visibles.every((x) => /contraseña/i.test(x)) && b.cuenta === `${b.visibles.length} ${b.visibles.length === 1 ? 'resultado' : 'resultados'}` && !b.vacias && !b.indice && !b.nada,
+        t(`buscar «Contraseña» a ${ancho} px: ${b.cuenta}, sin secciones vacías`));
+      b = await porBuscar(page, 'cita');
+      comprueba(b.visibles.length > 0 && b.visibles.every((x) => /(^|[^a-záéíóúñ])cita/i.test(x)), t(`buscar «cita» no trae «capacitación» (${b.cuenta})`));
+      // Lo que la gente escribe, en plural o con otra palabra, llega a su respuesta (revisión independiente del 27/12/2026)
+      for (const [palabra, titulo] of [['facturas', '¿Puedo pedir factura a mi nombre?'], ['cancelar mi solicitud', 'Quiero cancelar mi solicitud'], ['rechazada', 'Rechazada'], ['olvidé mi clave', 'Olvidé mi contraseña'], ['cuánto cuesta', '¿Cuánto cuesta y dónde pago?'],
+        ['costo', '¿Cuánto cuesta y dónde pago?'], ['banco', '¿Cuánto cuesta y dónde pago?'], ['subir documentos', 'No puedo cargar un documento'], ['extravié mi credencial', 'Perdí mi credencial, me la robaron o se dañó']]) {
+        b = await porBuscar(page, palabra);
+        comprueba(b.visibles.some((v) => v.startsWith(titulo)), t(`buscar «${palabra}» encuentra «${titulo}» (${b.cuenta})`));
+      }
+      // Cada estado de una solicitud tiene su respuesta
+      const sinRespuesta = await page.evaluate(() => { const x = [...document.querySelectorAll('[data-ay="estado"] summary')].map((e) => e.textContent).join('|'); return Object.values(APD.ESTADOS).map((e) => e.texto.split(':')[0]).filter((e) => !x.includes(e)); });
+      comprueba(!sinRespuesta.length, t(`«¿En qué va tu trámite?» responde a cada estado${sinRespuesta.length ? `; faltan: ${sinRespuesta}` : ''}`));
+      b = await porBuscar(page, 'zzzz');
+      comprueba(b.nada && !b.visibles.length && !b.cuenta, t('sin resultados: dice qué hacer'));
+      await revisaAxe(page, `ayuda sin resultados a ${ancho} px`);
+      b = await porBuscar(page, '');
+      comprueba(b.indice && !b.nada && !b.cuenta && !b.vacias, t('al borrar la búsqueda regresa todo'));
+      comprueba(await page.getAttribute('[data-atras]', 'href') === 'index.html', t('sin cuenta, regresa al inicio'));
+      const persona = datos.solicitante.find((p) => p.estado === 'activa');
+      await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), persona.id);
+      await page.reload();
+      await page.waitForSelector('.ay-sec');
+      comprueba(await page.getAttribute('[data-atras]', 'href') === 'tramites.html', t('con la sesión abierta, regresa a «Mis trámites»'));
+      comprueba(!errores.length, t(`${ancho} px: sin errores en la consola${errores.length ? ': ' + errores.slice(0, 2).join(' | ') : ''}`));
+    } finally { await c.close(); }
+  }
+}
+
 /* Letreros de ayuda (decisión de Liber del 26/10/2026): en el inicio, «Crea tu cuenta» (sólo el primer paso), «Entrar», la
    solicitud (paso de documentos, también al corregir), «Cargar el documento correcto» y «Mis trámites»: uno y sólo uno por
    pantalla, aviso neutro del estándar (no de alerta), con la sede, su dirección y el horario de los parámetros, sin
@@ -10007,14 +10103,14 @@ async function letrerosAyuda(navegador) {
           const vis = todos.filter((e) => e.checkVisibility());
           const e = vis[0];
           return { todos: todos.length, visibles: vis.length, clases: e ? e.className : '', texto: e ? e.textContent.replace(/\s+/g, ' ').trim() : '',
-            titulo: e ? (e.querySelector('.aviso-titulo') || {}).textContent : '', rol: e ? e.getAttribute('role') : 'x', icono: e ? (e.querySelector('use') || {}).getAttribute('href') : '' };
+            titulo: e ? (e.querySelector('.aviso-titulo') || {}).textContent : '', rol: e ? e.getAttribute('role') : 'x', enlace: e && e.querySelector('a') ? `${e.querySelector('a').getAttribute('href')} ${e.querySelector('a').target}` : '', icono: e ? (e.querySelector('use') || {}).getAttribute('href') : '' };
         });
         comprueba(r.todos === 1 && r.visibles === 1, t(`${d}: el letrero está y sólo una vez (${r.todos} en la página, ${r.visibles} a la vista)`));
         comprueba(r.titulo === titulo && r.clases === 'aviso' && !r.rol && r.icono === '#i-info',
           t(`${d}: «${r.titulo}», aviso neutro del estándar con el ícono de información, sin rol de alerta`));
         comprueba(r.texto.includes(`Pídele ayuda a un familiar o a un amigo, o al personal de la Secretaría en el ${sede} (`)
-          && r.texto.includes('Canal de Chalco s/n') && r.texto.includes(horario) && r.texto.endsWith('.') && !/\d{2}\s?\d{4}\s?\d{4}|tel[eé]fono|pendiente/i.test(r.texto),
-          t(`${d}: dice a quién pedir ayuda y que en el Vivero, con su dirección y su horario, le ayudan; de tú y sin teléfono`));
+          && r.enlace === 'ayuda-tramite.html _blank' && r.texto.includes('Canal de Chalco s/n') && r.texto.includes(horario) && r.texto.endsWith('.') && !/\d{2}\s?\d{4}\s?\d{4}|tel[eé]fono|pendiente/i.test(r.texto),
+          t(`${d}: dice a quién pedir ayuda y que en el Vivero, con su dirección y su horario, le ayudan, con el enlace a la página de ayuda; de tú y sin teléfono`));
         // En «Crea tu cuenta» va al principio, antes de la primera pregunta (Liber, 21/12/2026), y en «Mis trámites», justo bajo
         // el título y dentro de la primera pantalla (Liber, 22/12/2026); en las demás, después de la acción principal, que no se mueve
         if (arriba && url === 'tramites.html') {
@@ -12398,26 +12494,6 @@ async function menuPorPerfil(navegador, ancho, alto) {
           t(`${perfil}: «${nombre}» (${href}) conserva el perfil y el menú (${ahi.perfil})`));
       }
     }
-    // «Ayuda» (bloque 1B de la barra lateral, 16/12/2026): una línea por cada sección del menú del perfil, sin «Ayuda», y
-    // «Soporte» con el correo que dio Liber (17/12/2026); facturación y la persona instructora, con una sola sección, sin columna: «Ayuda» es el segundo enlace de su renglón
-    for (const [perfil, [, esperado]] of Object.entries(MENU_ESPERADO)) {
-      await page.goto(BASE + `ayuda.html?perfil=${perfil}`);
-      await page.waitForSelector('[data-secciones] dt');
-      const a = await page.evaluate(() => ({
-        secciones: [...document.querySelectorAll('[data-secciones] dt')].map((x) => x.textContent.trim()),
-        lineas: [...document.querySelectorAll('[data-secciones] dd')].map((x) => x.textContent.trim()),
-        enlaces: [...document.querySelectorAll('[data-secciones] dt a')].map((x) => x.getAttribute('href')),
-        menu: [...document.querySelectorAll('[data-sesion-personal] nav a')].map((x) => [(x.querySelector('.menu-nombre')?.firstChild || x).textContent.trim(), x.getAttribute('href')]),
-        actual: document.querySelector('[data-sesion-personal] a[aria-current="page"]')?.dataset.seccion,
-        soporte: document.querySelector('.ayuda-soporte')?.textContent.replace(/\s+/g, ' ').trim(), correo: document.querySelector('.ayuda-soporte a')?.getAttribute('href'),
-        grupo: [...document.querySelectorAll('[data-sesion-personal] .menu-grupo-titulo')].map((x) => x.textContent.trim()).pop() || ''
-      }));
-      const sinAyuda = esperado.filter((x) => x !== 'Ayuda');
-      comprueba(JSON.stringify(a.secciones) === JSON.stringify(sinAyuda) && a.lineas.length === sinAyuda.length && a.lineas.every((x) => x.length > 20)
-        && JSON.stringify(a.enlaces) === JSON.stringify(a.menu.filter(([x]) => x !== 'Ayuda').map(([, h]) => h)) && a.actual === 'ayuda'
-        && a.soporte === 'Si algo no funciona o tiene una duda sobre la plataforma, escriba a soporte.sedema.cdmx@gmail.com.' && a.correo === 'mailto:soporte.sedema.cdmx@gmail.com' && (sinAyuda.length === 1 || a.grupo === 'Sistema'),
-        t(`${perfil}: «Ayuda» describe ${a.secciones.join(', ')} con los enlaces del menú, va en «${a.grupo || 'el renglón'}» y «Soporte» con el correo de soporte`));
-    }
     await page.goto(BASE + 'facturacion.html');
     await page.waitForSelector('[data-sesion-personal] nav a', { state: 'attached' });
     const fact = await page.evaluate(() => ({ simple: document.querySelector('[data-sesion-personal]').classList.contains('menu-simple'),
@@ -12589,7 +12665,7 @@ async function paginasDeError(navegador) {
   // Los datos no llegan al abrir: falla, mantenimiento o sin internet; «Intentar de nuevo» abre la pantalla
   for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
     for (const [pagina, sesion, usted] of [['tramites.html', persona, false], ['revision.html', null, true]]) {
-      for (const [clave, como, dice] of [['falla', (r) => r.fulfill({ status: 500, body: '' }), usted ? /El sistema falló.*Para soporte: .* versión [\d.]+ · \d\d\/\d\d\/\d{4}, \d\d:\d\d/ : /Algo falló de nuestro lado.*Ir al inicio.*Vivero Nezahualcóyotl/],
+      for (const [clave, como, dice] of [['falla', (r) => r.fulfill({ status: 500, body: '' }), usted ? /El sistema falló.*Para soporte: .* versión [\d.]+ · \d\d\/\d\d\/\d{4}, \d\d:\d\d/ : /Algo falló de nuestro lado.*Ir al inicio.*Vivero Nezahualcóyotl.*También puedes buscar tu duda en la página de ayuda/],
         ['mantenimiento', (r) => r.fulfill({ status: 503, body: '' }), usted ? /mantenimiento Regrese más tarde\./ : /mantenimiento Regresa más tarde\. Si tienes cita, curso o examen hoy/],
         ['internet', (r) => r.abort(), usted ? /Sin conexión Revise su internet/ : /Mis trámites Sin conexión Revisa tu internet/]]) {
         const { c, page } = await contexto26(navegador, ancho, alto, sesion);
@@ -13231,6 +13307,7 @@ try {
   // Auditoría 2026-12-12, bloque 4: la versión de prueba rechaza lo mismo que la base
   if (toca('reglas4')) await parte('reglas de la base en el navegador', () => reglasNavegador(navegador));
   if (toca('ayuda')) await parte('letreros de ayuda', () => letrerosAyuda(navegador));
+  if (toca('ayuda')) await parte('página de ayuda', () => paginaAyuda(navegador));
   if (toca('directivo')) await parte('perfil directivo', () => perfilDirectivo(navegador));
   if (toca('cita20')) await parte('cita en 20 días hábiles', () => citaVeinteDias(navegador));
   // Acomodo de escritorio, lo común de las tres partes (integración del 25/10/2026): el botón «Menú de pruebas» y lo fijo

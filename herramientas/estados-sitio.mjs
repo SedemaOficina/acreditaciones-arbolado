@@ -71,6 +71,8 @@ export const ESTADOS = [
   // «Ayuda» del personal (bloque 1B de la barra lateral, 16/12/2026), con columna y en el renglón de facturación
   ['ayuda', 'ayuda.html', null],
   ['ayuda-facturacion', 'ayuda.html?perfil=facturacion', null],
+  // «Ayuda» para quien hace el trámite (27/12/2026)
+  ['ayuda-tramite', 'ayuda-tramite.html', null],
   // Configuración (bloque 3, 13/12/2026)
   ['configuracion', 'configuracion.html', null],
   // Y con los otros dos perfiles que la tienen en su menú: «Agregar un día inhábil» se veía sin efecto (auditoría 2026-12-26, B1-02)

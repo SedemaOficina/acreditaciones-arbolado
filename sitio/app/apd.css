@@ -1432,13 +1432,38 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
 @media (min-width: 1280px) and (max-height: 860px) {
   .persona-lateral .perfil-foto { width: calc(var(--e-11) * 0.75); }
 }
-/* «Ayuda» del personal (bloque 1B de la barra lateral, 16/12/2026): cada sección con su línea debajo */
-.ayuda-secciones { display: grid; gap: var(--e-1); margin: 0; }
-.ayuda-seccion { font-weight: var(--peso-fuerte); }
-/* Enlace suelto, no dentro de un párrafo: con alto de objetivo táctil (el auditor lo pedía de 24 px o más) */
-.ayuda-seccion a { display: inline-flex; align-items: center; min-block-size: var(--objetivo-min); }
-.ayuda-seccion:not(:first-child) { margin-block-start: var(--e-2); }
-.ayuda-descripcion { margin: 0; color: var(--texto); }
+/* «Ayuda» (27/12/2026), del personal y de quien hace el trámite: índice, preguntas plegadas (módulo acordeon), palabras y a
+   quién acudir */
+.ay-sec { margin-block-start: var(--e-4); }
+.ay-sec > .titulo-bloque { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; scroll-margin-block-start: var(--e-4); }
+.ay-sec h3 { margin: var(--e-5) 0 var(--e-2); font-size: var(--t-base); color: var(--gris); }
+.ay-grupo:first-of-type h3 { margin-block-start: 0; }
+.ay-sec .plegable-cuerpo { color: var(--texto); font-size: var(--t-base); }
+.ay-sec .plegable-cuerpo p, .ay-sec .plegable-cuerpo ol { margin: 0 0 var(--e-2); }
+.ay-sec .plegable-cuerpo ol { display: grid; gap: var(--e-1); padding-inline-start: var(--e-5); list-style: decimal; }
+.ay-ir { display: inline-flex; width: auto; margin-block-start: var(--e-2); }
+.ay-indice { display: flex; flex-wrap: wrap; gap: 0 var(--e-5); }
+.ay-indice a, .ay-contactos dd a { display: inline-flex; align-items: center; min-block-size: var(--objetivo-min); }
+.ay-palabras, .ay-contactos { margin: 0; }
+.ay-palabras > div, .ay-contactos > div { display: grid; gap: var(--e-1) var(--e-4); padding: var(--e-3) 0; border-block-end: var(--b-1) solid var(--linea); }
+.ay-palabras > div:last-child, .ay-contactos > div:last-child { border-block-end: 0; }
+.ay-palabras dt, .ay-contactos dd { font-weight: var(--peso-fuerte); }
+.ay-sec dd { margin: 0; overflow-wrap: anywhere; }
+.ay-manuales { margin: 0; padding: 0; list-style: none; }
+.ay-manuales li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-4); padding: var(--e-2) 0; }
+.ay-manuales .btn { width: auto; }
+/* «Mis trámites»: el letrero creció un renglón con el enlace a la ayuda; más junto, para que la fecha y el lugar del curso sigan en
+   la primera pantalla del teléfono (C2-02) */
+.titulo-paso + [data-ayuda] { margin-block: var(--e-2); }
+/* Libra el contorno de foco del buscador */
+[data-ayuda-cabeza] [data-cuenta] { margin-block-start: var(--e-2); }
+.ay-nada { margin-block-start: var(--e-4); }
+/* Las que tienen display propio le ganarían al [hidden] del núcleo al buscar */
+.ay-indice[hidden], .ay-palabras > [hidden], .ay-contactos > [hidden], .ay-manuales > [hidden] { display: none; }
+@media (min-width: 600px) {
+  .ay-palabras > div { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .ay-contactos > div { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; }
+}
 
 /* Sin franja arriba mientras se ven los pasos (pedido de Liber del 19/12/2026; APD_PERSONAL.franjaEnColumna): desde 1280 px,
    en «Revisar una solicitud» y «Cita de cotejo», la solicitud (tipo, folio y vuelta o cita), la última oportunidad y «Datos

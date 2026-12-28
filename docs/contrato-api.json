@@ -82,7 +82,7 @@
  "grupos": [
   { "id": "publico", "nombre": "Sin cuenta", "nota": "Lo puede leer cualquiera. No lleva sesión y no devuelve datos de una persona, salvo los de la verificación pública.", "rutas": [
     { "id": "pub-tramite", "metodo": "GET", "ruta": "/publico/tramite", "que": "Requisitos, cuotas y duración de los cuatro cursos", "quien": ["publico"],
-      "pantallas": ["pasos-y-requisitos"],
+      "pantallas": ["pasos-y-requisitos", "ayuda-tramite", "ayuda"],
       "lee": ["curso.reglas", "requisito.publico", "requisito.curso", "cuota.vigente", "parametro.publico"],
       "bloque": 2
     },

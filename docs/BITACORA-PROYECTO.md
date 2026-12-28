@@ -4150,6 +4150,21 @@ Pedido de Liber del 27/12/2026: la portada se veía vacía y mezclaba a quien tr
 - Menú de pruebas: cuatro paradas nuevas. Pruebas: `SOLO=portada`, en teléfono y escritorio.
 - Lista de correos: sin cambios (C1 y C3 ya estaban). Lineamientos, base y reglas del trámite, sin cambios.
 
+## 2026-12-27 · Bloque 232 · Página de ayuda para el personal y para quien hace el trámite
+
+Liber la pidió el 27/12/2026 y aprobó la maqueta para ambos. Decisión en `docs/DECISIONES.md`.
+
+- `ayuda.html`: cada perfil ve sus tareas con pasos y el botón a la pantalla, qué hacer si algo se atora, a quién acudir y las
+  palabras del sistema. Antes sólo describía las secciones del menú (`DESCRIPCIONES_MENU` y `descripcionDe`, eliminadas).
+- `ayuda-tramite.html`, nueva y sin cuenta: qué hacer según el estado de la solicitud, preguntas frecuentes, palabras y con quién acudir.
+- `app/ayuda-pinta.js`, común: buscador por inicio de palabra y sin acentos, índice y secciones. Los plazos, horarios, cupos y
+  calificaciones salen de los parámetros y los cursos.
+- Letrero de ayuda: enlace a la página, en otra pestaña para no perder lo escrito.
+- Manuales: su sección está lista y no se muestra hasta que existan (P274, nuevo).
+- Pruebas: `SOLO=ayuda` comprueba, por perfil, que haya respuesta para cada sección de su menú y que cada botón o pantalla que se
+  nombra exista con ese nombre: si un cambio renombra un botón, la prueba avisa que hay que corregir la ayuda.
+- Reglas del trámite, base, lineamientos y correos, sin cambios.
+
 ## 2026-12-27 · Bloque por asignar · Páginas de error y avisos
 
 Liber lo aprobó en la ficha del 27/12/2026 («Sí, todos»). El inventario está en `docs/PAGINAS-DE-ERROR.md`.
@@ -4157,6 +4172,7 @@ Liber lo aprobó en la ficha del 27/12/2026 («Sí, todos»). El inventario est�
 - Siete páginas completas y doce avisos, con una sola pieza (`sistema.js`) que el generador pone en todas las pantallas; sus
   textos y direcciones van aparte (`sistema.config.js`), para que sirva en otro sistema.
 - `404.html` y `mantenimiento.html` abren solas, sin el resto del sistema. Las pone el servidor web (P275).
+- «¿Necesitas ayuda?» dice a dónde ir y enlaza la página de ayuda (`ayuda-tramite.html`, bloque 232).
 - La sesión se cierra a la hora sin uso y a las 12 horas como máximo. Antes no se cerraba en la versión de prueba.
 - Una sección que no es del perfil ya no se abre. Un folio ajeno contesta lo mismo que uno que no existe.
 - Parámetro nuevo `mantenimiento_programado`, en «Configuración», con sus reglas en la base.

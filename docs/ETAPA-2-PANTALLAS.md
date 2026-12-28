@@ -55,7 +55,7 @@ Quién puede hacer cada cosa lo decide la base con parámetros (`perfiles_arman_
 | Material de estudio | `material-personal.html` | Agregar, editar, reemplazar, publicar u ocultar documentos. Reemplazar no borra el anterior |
 | Configuración | `configuracion.html` | Horarios, lugares, plazos, cupos, examen y días inhábiles. El cambio se abre debajo de su valor. Cada perfil cambia solo lo que le toca |
 | Catálogos | `catalogos.html` | Corregir, juntar u ocultar empresas y carreras |
-| Ayuda | `ayuda.html` | Qué hace cada sección de su menú y el contacto de soporte |
+| Ayuda | `ayuda.html` | Buscador, qué puede hacer su perfil y con qué pasos, qué hacer si algo se atora, a quién acudir y las palabras del sistema. El manual saldrá ahí cuando exista (P274) |
 | Mi perfil | `perfil-personal.html` | Nombre, perfil, usuario y lo que puede hacer |
 
 `capacitacion.html` ya no es una pantalla: lleva a «Grupos». Lo común está en `app/personal.js` y `app/escritorio.js`.
