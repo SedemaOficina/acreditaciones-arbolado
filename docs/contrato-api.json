@@ -57,6 +57,8 @@
   "parametro.configuracion": {"tabla": "parametro", "campos": ["clave", "valor", "descripcion", "nombre", "nivel", "tema", "tipo", "actualizado_en", "actualizado_por"]},
   "dias.inhabiles": {"tabla": "dia_inhabil", "campos": ["fecha", "motivo", "activo"]},
   "dias.configuracion": {"tabla": "dia_inhabil", "campos": ["fecha", "motivo", "fundamento", "activo", "registrado_por", "actualizado_en"]},
+  "ampliacion.propia": {"tabla": "ampliacion_correccion", "campos": ["falla_fecha", "solicitud_id", "observada_en", "limite"], "nota": "Hasta cuándo corrige quien vencía el día de una falla del sistema (P277)"},
+  "falla.configuracion": {"tabla": "falla_sistema", "campos": ["fecha", "motivo", "limite_nuevo", "solicitudes_ampliadas", "registrada_por", "registrada_en"]},
   "correccion.propia": {"tabla": "correccion", "campos": ["solicitud_id", "dato", "corregida_en"], "nota": "Solo qué se corrigió y cuándo"},
   "correccion.renglon": {"tabla": "correccion", "campos": ["id", "solicitante_id", "solicitud_id", "dato", "valor_anterior", "valor_nuevo", "motivo", "pedida_en", "corregida_por", "perfil", "corregida_en"]},
   "dato.corregible": {"tabla": "dato_corregible", "campos": ["clave", "nombre", "entidad", "hasta", "evidencia", "activo"]},
@@ -161,7 +163,7 @@
   { "id": "persona", "nombre": "Trámite de la persona", "nota": "Todas llevan la cookie de la persona. El servidor busca siempre con el id de la sesión: lo que es de otra persona responde 404, igual que lo que no existe.", "rutas": [
     { "id": "per-tramites", "metodo": "GET", "ruta": "/mis-tramites", "que": "Todo lo de «Mis trámites»", "quien": ["persona"],
       "pantallas": ["tramites"],
-      "lee": ["persona.propia", "solicitud.propia", "documento.propio", "cita.propia", "revision.propia", "acreditacion.propia", "reposicion.propia", "grupo.propio", "inscripcion.basica", "asistencia.basica", "examen.resultado", "organizacion.nombre", "requisito.publico", "cuota.vigente", "parametro.publico", "dias.inhabiles", "curso.reglas", "correccion.propia"],
+      "lee": ["persona.propia", "solicitud.propia", "documento.propio", "cita.propia", "revision.propia", "acreditacion.propia", "reposicion.propia", "grupo.propio", "inscripcion.basica", "asistencia.basica", "examen.resultado", "organizacion.nombre", "requisito.publico", "cuota.vigente", "parametro.publico", "dias.inhabiles", "ampliacion.propia", "curso.reglas", "correccion.propia"],
       "derivados": ["solicitud.cotejo_pausa", "solicitud.cita_motivo", "solicitud.cita_anterior", "solicitud.reprogramada_motivo", "solicitud.reabierta_motivo", "acreditacion.situacion"],
       "bloque": 4
     },
@@ -910,7 +912,7 @@
     },
     { "id": "con-ver", "metodo": "GET", "ruta": "/personal/configuracion", "que": "Los valores de operación, con su último cambio", "quien": ["capacitacion", "directivo", "administracion"],
       "pantallas": ["configuracion"],
-      "lee": ["parametro.configuracion", "curso.configuracion", "cuota.vigente", "dias.configuracion"],
+      "lee": ["parametro.configuracion", "curso.configuracion", "cuota.vigente", "dias.configuracion", "falla.configuracion"],
       "derivados": ["configuracion_historial"],
       "nota": "Quién cambia cada valor lo dicen sus niveles; quien no lo cambia, lo lee.",
       "bloque": 5
@@ -945,6 +947,22 @@
       "lee": ["dias.configuracion"],
       "errores": ["dia_inhabil_de_administracion"],
       "escribe": {"dia_inhabil": {"alta": ["fecha", "motivo", "fundamento"], "cambio": ["motivo", "fundamento", "activo"]}},
+      "bloque": 5
+    },
+    { "id": "con-falla-alcance", "metodo": "GET", "ruta": "/personal/configuracion/fallas/:fecha/alcance", "que": "A cuántas personas ampliaría el plazo una falla de ese día, y hasta cuándo", "quien": ["administracion"],
+      "pantallas": ["configuracion"],
+      "lee": ["falla.configuracion"],
+      "responde": "Además, cuántas solicitudes vencían ese día y la fecha nueva; sin datos de personas",
+      "bloque": 5
+    },
+    { "id": "con-falla", "metodo": "POST", "ruta": "/personal/configuracion/fallas", "que": "Registrar un día de falla del sistema: amplía el plazo para corregir de quienes vencían ese día y les avisa", "quien": ["administracion"],
+      "pantallas": ["configuracion"],
+      "formulario": ["config-falla"],
+      "accion": ["falla_sistema"],
+      "lee": ["falla.configuracion"],
+      "errores": ["falla_de_administracion", "falla_futura", "falla_en_inhabil"],
+      "escribe": {"falla_sistema": {"alta": ["fecha", "motivo"]}},
+      "avisos": ["S11"],
       "bloque": 5
     },
     { "id": "cat-ver", "metodo": "GET", "ruta": "/personal/catalogos", "que": "Empresas y carreras, con cuántas solicitudes las usan", "quien": ["administracion"],
@@ -987,9 +1005,9 @@
   ["503", "SIN_SERVICIO", "La base no responde"]
  ],
  "errores_base": {
-  "400": ["acta_requerida", "acta_sin_cambio", "adscripcion_no_coincide", "ajuste_sin_motivo", "anticipacion", "archivo_grande", "baja_sin_motivo", "cancelacion_sin_fundamento", "cancelacion_sin_motivo", "carrera_sin_nombre", "catalogo_destino_no_valido", "catalogo_juntar_y_corregir", "catalogo_sin_motivo", "cita_en_fin_de_semana", "cita_fuera_de_horario", "cita_fuera_de_plazo", "correccion_estudios_incompletos", "correccion_sin_motivo", "correccion_sin_origen", "cotejo_sin_documento", "cotejo_sin_motivo", "cupo_curso_sin_fundamento", "cupo_curso_sin_motivo", "cupo_fuera_de_rango", "curp_sin_motivo", "curso_en_fin_de_semana", "dato_no_corregible", "datos_para_confirmar", "desbloqueo_sin_motivo", "deshacer_entrega_sin_motivo", "deterioro_sin_acta", "dia_inexistente", "entrega_futura", "experiencia_insuficiente", "factura_emisor", "factura_generica", "factura_insuficiente", "factura_no_ingreso", "factura_ppd", "factura_sin_timbre", "factura_xml_invalido", "falta_perfil", "faltan_documentos", "faltan_documentos_kobo", "faltan_documentos_previos", "faltan_estudios", "folio_fiscal_repetido", "formato_no_admitido", "grupo_incompleto", "grupo_sin_semana", "hora_examen_fuera_de_horario", "hora_fuera_de_horario", "inicio_muy_lejano", "menor_de_edad", "monto_sin_fundamento", "monto_sin_motivo", "observaciones_vacias", "organizacion_sin_nombre", "parametro_forma", "parametro_horas", "parametro_sin_fundamento", "parametro_sin_motivo", "quitar_factura_sin_motivo", "reabrir_sin_cita", "reabrir_sin_motivo", "rechazo_sin_motivo", "regresar_cotejo_sin_cita", "regresar_cotejo_sin_motivo", "reposicion_sin_motivo", "reprogramar_sin_motivo", "requisito_ajeno", "sin_acuse_entrega", "sin_adscripcion", "sin_cita", "sin_constancia", "sin_credencial_devuelta", "sin_factura", "sin_foto_credencial", "sin_respuesta_factura"],
+  "400": ["acta_requerida", "acta_sin_cambio", "adscripcion_no_coincide", "ajuste_sin_motivo", "anticipacion", "archivo_grande", "baja_sin_motivo", "cancelacion_sin_fundamento", "cancelacion_sin_motivo", "carrera_sin_nombre", "catalogo_destino_no_valido", "catalogo_juntar_y_corregir", "catalogo_sin_motivo", "cita_en_fin_de_semana", "cita_fuera_de_horario", "cita_fuera_de_plazo", "correccion_estudios_incompletos", "correccion_sin_motivo", "correccion_sin_origen", "cotejo_sin_documento", "cotejo_sin_motivo", "cupo_curso_sin_fundamento", "cupo_curso_sin_motivo", "cupo_fuera_de_rango", "curp_sin_motivo", "curso_en_fin_de_semana", "dato_no_corregible", "datos_para_confirmar", "desbloqueo_sin_motivo", "deshacer_entrega_sin_motivo", "deterioro_sin_acta", "dia_inexistente", "entrega_futura", "experiencia_insuficiente", "factura_emisor", "factura_generica", "factura_insuficiente", "factura_no_ingreso", "factura_ppd", "factura_sin_timbre", "factura_xml_invalido", "falla_en_inhabil", "falla_futura", "falta_perfil", "faltan_documentos", "faltan_documentos_kobo", "faltan_documentos_previos", "faltan_estudios", "folio_fiscal_repetido", "formato_no_admitido", "grupo_incompleto", "grupo_sin_semana", "hora_examen_fuera_de_horario", "hora_fuera_de_horario", "inicio_muy_lejano", "menor_de_edad", "monto_sin_fundamento", "monto_sin_motivo", "observaciones_vacias", "organizacion_sin_nombre", "parametro_forma", "parametro_horas", "parametro_sin_fundamento", "parametro_sin_motivo", "quitar_factura_sin_motivo", "reabrir_sin_cita", "reabrir_sin_motivo", "rechazo_sin_motivo", "regresar_cotejo_sin_cita", "regresar_cotejo_sin_motivo", "reposicion_sin_motivo", "reprogramar_sin_motivo", "requisito_ajeno", "sin_acuse_entrega", "sin_adscripcion", "sin_cita", "sin_constancia", "sin_credencial_devuelta", "sin_factura", "sin_foto_credencial", "sin_respuesta_factura"],
   "401": ["cuenta_bloqueada_intentos"],
-  "403": ["ajuste_sin_permiso", "avance_de_sistema", "bloqueo_de_personal", "cancelacion_sin_permiso", "cancelar_sin_permiso", "captura_de_personal", "carga_de_personal", "catalogo_sin_permiso", "cierre_de_sistema", "cita_de_personal", "clasificacion_sin_permiso", "confirmacion_sin_permiso", "correccion_sin_permiso", "cuota_de_personal", "cupo_curso_sin_permiso", "dato_de_la_secretaria", "desbloqueo_sin_permiso", "deshacer_entrega_sin_permiso", "dia_inhabil_de_administracion", "examen_sin_permiso", "factura_de_facturacion", "factura_de_personal", "foto_de_personal", "grupos_sin_permiso", "grupos_solo_lectura", "instructor_sin_permiso", "material_de_capacitacion", "monto_de_personal", "parametro_no_editable", "parametro_sin_permiso", "reabrir_sin_permiso", "regresar_cotejo_sin_permiso", "reposicion_de_la_persona", "reposicion_de_personal", "reposicion_solo_consulta"],
+  "403": ["ajuste_sin_permiso", "avance_de_sistema", "bloqueo_de_personal", "cancelacion_sin_permiso", "cancelar_sin_permiso", "captura_de_personal", "carga_de_personal", "catalogo_sin_permiso", "cierre_de_sistema", "cita_de_personal", "clasificacion_sin_permiso", "confirmacion_sin_permiso", "correccion_sin_permiso", "cuota_de_personal", "cupo_curso_sin_permiso", "dato_de_la_secretaria", "desbloqueo_sin_permiso", "deshacer_entrega_sin_permiso", "dia_inhabil_de_administracion", "examen_sin_permiso", "factura_de_facturacion", "factura_de_personal", "falla_de_administracion", "foto_de_personal", "grupos_sin_permiso", "grupos_solo_lectura", "instructor_sin_permiso", "material_de_capacitacion", "monto_de_personal", "parametro_no_editable", "parametro_sin_permiso", "reabrir_sin_permiso", "regresar_cotejo_sin_permiso", "reposicion_de_la_persona", "reposicion_de_personal", "reposicion_solo_consulta"],
   "404": ["no_es_de_la_persona"],
   "409": ["acreditacion_ya_cancelada", "acta_fuera_de_turno", "anterior_no_corresponde", "anterior_no_es_la_ultima", "antes_de_inicio", "asistencia_cerrada", "baja_con_examen", "bloqueo_por_identidad", "calificacion_emitida", "calificacion_fuera_de_plazo", "cancelacion_no_vigente", "cancelar_tras_cotejo", "carga_fuera_de_turno", "carrera_sin_clasificar", "catalogo_nombre_en_uso", "catalogo_ya_juntada", "cita_abierta", "cita_cerrada", "cita_futura", "cita_horario_lleno", "cita_transicion", "combinado_con_lugares", "con_derecho_examen", "correccion_con_grupo", "correccion_factura_compartida", "correccion_perfil_no_cumple", "correccion_solo_observado", "correo_registrado", "cotejo_sin_cita", "cupo_fuera_de_integracion", "cupo_maximo", "cupo_minimo", "curso_fijo", "curso_inactivo", "debe_renovar", "devuelta_fuera_de_turno", "dia_futuro", "documento_sustituido", "documentos_sin_aceptar", "documentos_sin_cotejar", "entrega_con_reposicion", "entrega_de_cancelada", "entrega_ya_registrada", "factura_compartida", "factura_de_otro_pago", "factura_fuera_de_cita", "factura_fuera_de_turno", "factura_publico_una", "factura_retirada", "faltan_calificaciones", "fecha_examen", "foto_confirmada", "foto_sin_confirmar", "foto_sustituida", "grupo_cerrado", "grupo_no_en_curso", "grupo_por_iniciar", "grupo_propio_sin_gobierno", "grupos_simultaneos", "inscripcion_inactiva", "otra_organizacion", "otro_curso", "pausa_vencida", "perfil_no_cumple", "poda_menos_de_dos_anios", "reabrir_con_otra_activa", "reabrir_destino", "reabrir_fuera_de_plazo", "reabrir_sin_destino", "rechazo_sin_causa", "renovacion_anticipada", "renovacion_cancelada", "renovacion_de_cancelada", "renovacion_vencida", "reposicion_en_curso", "reposicion_no_vigente", "reposicion_sin_entrega", "reprogramacion_agotada", "revision_fuera_de_turno", "revision_ya_registrada", "sigue_inscrita", "sin_derecho_examen", "sin_factura_grupo", "sin_fotografia", "sin_instructor", "sin_pase_de_lista", "sin_poda_vigente", "solicitud_activa", "solicitud_cerrada", "solicitud_no_aprobada", "solicitud_no_lista", "solicitudes_del_dia", "solo_pase_de_lista", "transicion_invalida", "transicion_reposicion"],
   "500": ["acreditacion_inmutable", "acreditacion_no_corresponde", "alta_fuera_de_borrador", "alta_fuera_de_integracion", "bitacora_directa", "calificacion_no_se_escribe", "campo_inmutable", "cita_fuera_de_turno", "cita_sin_cancelacion", "cita_sin_reprogramar", "disparador_ajeno", "documento_inmutable", "emision_con_otra_fecha", "entrega_al_emitir", "expediente_fijo", "factura_inmutable", "foto_en_plazo", "foto_inmutable", "foto_vigente", "inasistencia_anulada", "inscripcion_inmutable", "migracion_sin_permiso", "migrada_con_serie", "migrada_futura", "migrada_sin_numero", "parametro_inexistente", "resultado_no_corresponde", "revision_sin_responsable", "simulacion_prohibida", "sin_acreditacion", "sin_examen", "sin_inscripcion", "sin_revision"]
@@ -1029,6 +1047,7 @@
   "S8": "Corrección recibida",
   "S9": "Solicitud cancelada",
   "S10": "Solicitud reabierta",
+  "S11": "Plazo para corregir ampliado por falla del sistema",
   "T1": "Un día antes de la cita",
   "T2": "Resultado de la cita",
   "T3": "Cuenta bloqueada por identidad",

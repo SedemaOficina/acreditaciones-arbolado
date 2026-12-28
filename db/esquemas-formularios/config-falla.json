@@ -1,0 +1,33 @@
+{
+  "formulario": "config-falla.html",
+  "generado": "2026-12-28T19:07:35.417Z",
+  "campos": {
+    "falla_fecha": {
+      "etiqueta": "Día de la falla",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "fecha-dma",
+      "sensible": false,
+      "uso": "Día en que falló el sistema (apd.falla_sistema.fecha).",
+      "atributos": {
+        "maxlength": "14"
+      },
+      "autocomplete": "off"
+    },
+    "motivo_falla": {
+      "etiqueta": "Qué falló",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Qué falló (apd.falla_sistema.motivo): queda en el historial.",
+      "atributos": {
+        "minlength": "5",
+        "maxlength": "200"
+      },
+      "autocomplete": "off"
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

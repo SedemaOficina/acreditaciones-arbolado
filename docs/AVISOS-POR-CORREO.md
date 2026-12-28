@@ -28,6 +28,7 @@ Prioridad:
 | S5 | Documentos validados: cita de cotejo documental | Cita de cotejo documental (día, hora, lugar y cómo llegar), qué llevar y datos para pagar (concepto, monto, referencia) | Indispensable |
 | S6 | Solicitud rechazada | Motivo, tal como lo escribió quien revisó | Indispensable |
 | S7 | Solicitud cerrada: se agotaron las oportunidades de corrección (ajustes del equipo, 25/10/2026) | Que en la revisión de su última corrección siguieron las observaciones y su solicitud se cerró, con el motivo «Se agotaron las oportunidades de corrección» y lo que seguía observado; que no pagó nada y puede iniciar una solicitud nueva de inmediato, con el enlace para iniciarla | Indispensable |
+| S11 | Plazo para corregir ampliado por falla del sistema (Liber, 28/12/2026) | Que el sistema falló el día en que vencía su plazo, y hasta cuándo tiene ahora para corregir y volver a enviar su solicitud (R17) | Indispensable |
 
 ## 3. Cita de cotejo documental
 

@@ -5,7 +5,8 @@
    - C, sólo consulta: los cambia una versión nueva del sistema.
    Cambiar pide el valor nuevo y el motivo (y el fundamento en el B); la base revisa lo mismo (apd.parametro_cambio) y lo
    deja en la bitácora, de donde sale el historial. El calendario de días inhábiles lo llena sólo la administración
-   (apd.dia_inhabil_cambio). Un cambio aplica hacia adelante: los grupos ya creados conservan sus reglas (bloque 113).
+   (apd.dia_inhabil_cambio), y también registra las fallas del sistema, que amplían un día hábil el plazo para corregir de
+   quienes vencían ese día (P277; apd.falla_sistema_alta). Un cambio aplica hacia adelante: los grupos ya creados conservan sus reglas (bloque 113).
    ACCESO SIMULADO (P27): el perfil sale de ?perfil= (administración si no se dice). En la prueba los cambios se guardan
    en este navegador (archivos-prueba.js, apd.personal.configuracion) y APD.cargar los aplica con las reglas de la base. */
 (function () {
@@ -71,6 +72,18 @@
         : hecho === 'inhabil' ? [`${fechaCorta(params.get('fecha'))} agregado como día inhábil`, 'Ya no cuenta en los plazos en días hábiles, ni para citas ni para cursos. Las citas y los grupos ya dados ese día no se mueven solos: revíselos.']
           : hecho === 'desactivado' ? [`${fechaCorta(params.get('fecha'))} vuelve a ser hábil`, 'Cuenta otra vez en los plazos en días hábiles.'] : null;
       if (RES) FormKit.resultado($('[data-resultado]'), { tono: 'ok', titulo: RES[0], texto: RES[1], quien: quien.nombre });
+      const dia = params.get('fecha');
+      const fallo = hecho === 'falla' && (datos.falla_sistema || []).find((x) => APD.diaDe(x.fecha) === dia);
+      if (fallo) {
+        const avisadas = datos.solicitud.filter((s) => (APD.ampliacionCorreccion(datos, s) || { dias: [] }).dias.includes(dia));
+        const limite = avisadas.length ? APD.fechaLarga(APD.limiteCorreccion(datos, avisadas[0])) : '';
+        FormKit.resultado($('[data-resultado]'), { tono: 'ok', titulo: `Falla del ${fechaCorta(dia)} registrada`, quien: quien.nombre,
+          texto: avisadas.length ? `${avisadas.length === 1 ? '1 persona tiene' : `${avisadas.length} personas tienen`} ahora hasta el ${limite} para corregir.` : 'A nadie se le vencía el plazo ese día: ninguna fecha cambió.' });
+        if (avisadas.length) {
+          APD_CORREO.muestra($('[data-resultado]'), { clave: 'S11', para: 'personal', datos: { fecha: fechaCorta(dia), limite },
+            a: avisadas.map((s) => APD_CORREO.de(datos.solicitante.find((p) => p.id === s.solicitante_id))) });
+        }
+      }
       ['hecho', 'clave', 'fecha', 'curso'].forEach((k) => params.delete(k));
       history.replaceState(null, '', `${location.pathname}${params.toString() ? `?${params}` : ''}`);
     }
@@ -149,6 +162,20 @@
     $('[data-inhabiles]').hidden = !dias.length;
     $('[data-inhabil-agregar-marco]').hidden = !admin;
 
+    /* Las fallas del sistema: las ven todos; las registra la administración. No se cambian: ya se avisó el plazo nuevo */
+    const fallas = (datos.falla_sistema || []).slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+    $('[data-fallas-sistema]').hidden = false;
+    $('[data-fallas-ninguna]').hidden = Boolean(fallas.length);
+    $('[data-fallas]').hidden = !fallas.length;
+    $('[data-fallas]').replaceChildren(...fallas.map((x) => el('li', { class: 'config-valor', 'data-falla': APD.diaDe(x.fecha) }, [
+      el('div', { class: 'config-valor-cabeza' }, [el('span', { class: 'config-valor-nombre', texto: APD.fechaLarga(x.fecha, { mayuscula: true }) })]),
+      el('p', { class: 'config-valor-desc', texto: x.motivo }),
+      el('p', { class: 'config-valor-desc', texto: x.solicitudes_ampliadas
+        ? `Se amplió el plazo a ${x.solicitudes_ampliadas === 1 ? '1 persona' : `${x.solicitudes_ampliadas} personas`}, hasta el ${fechaCorta(x.limite_nuevo)}.` : 'A nadie se le vencía el plazo ese día.' }),
+      el('p', { class: 'config-valor-cambio', texto: `Registrada el ${fechaCorta(x.registrada_en)}, ${nombreDe(x.registrada_por)}.` })
+    ])));
+    $('[data-falla-agregar-marco]').hidden = !admin;
+
     const noGuardo = (que) => () => Promise.reject(APD.noGuardo('No se guardó', que, 'usted'));
     const falla = (campo, mensaje) => Promise.reject(Object.assign(new Error(mensaje), { errores: [{ campo, mensaje }] }));
     /* Guarda el evento y comprueba que la regla lo aplicó (nunca un éxito falso); si no, lo retira y dice por qué */
@@ -167,7 +194,7 @@
 
     /* Un formulario abierto a la vez, debajo de lo que cambia (repaso del 25/12/2026): antes salía al final de la página, lejos
        del valor. Mientras está abierto, su botón no se ve; al cancelar regresa, con el foco */
-    const EDITORES = ['[data-editor]', '[data-editor-cupo]', '[data-editor-inhabil]'].map((s) => $(s));
+    const EDITORES = ['[data-editor]', '[data-editor-cupo]', '[data-editor-inhabil]', '[data-editor-falla]'].map((s) => $(s));
     let botonAbierto = null;
     function cierraEditor(conFoco) {
       EDITORES.forEach((x) => { x.hidden = true; });
@@ -333,6 +360,40 @@
       },
       alFallar(e) { APD.muestraRechazo(e, formDia); },
       alEnviar(r) { vuelveDia('inhabil', r.iso); }
+    });
+
+    /* Registrar una falla del sistema (administración). Con la fecha escrita, dice a cuántas personas amplía y hasta cuándo */
+    const formFalla = $('#form-falla');
+    const isoDe = (v) => (window.FORMKIT_VALIDACIONES && FORMKIT_VALIDACIONES.isoDeDma(v)) || '';
+    const alcance = $('[data-alcance]');
+    const pintaAlcance = () => {
+      const iso = isoDe(document.getElementById('falla_fecha').value);
+      const a = iso && APD.alcanceFalla(datos, iso);
+      if (!a || a.error) { alcance.replaceChildren(); return; }
+      const k = a.solicitudes.length;
+      const texto = k ? `${k === 1 ? '1 persona tenía' : `${k} personas tenían`} ese día como el último para corregir. Se ${k === 1 ? 'le' : 'les'} amplía hasta el ${APD.fechaLarga(a.limite)} y se ${k === 1 ? 'le' : 'les'} avisa por correo.`
+        : 'A nadie se le vencía el plazo ese día: la falla queda registrada y ninguna fecha cambia.';
+      // Sólo si cambió: así el lector de pantalla no lo repite con cada tecla
+      if (alcance.textContent !== texto) alcance.replaceChildren(FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'neutro', texto }));
+    };
+    ['input', 'change'].forEach((ev) => formFalla.addEventListener(ev, pintaAlcance));
+    $('[data-falla-agregar]').addEventListener('click', (e) => {
+      ['falla_fecha', 'motivo_falla'].forEach((k) => ponValor(k, ''));
+      abreEditor($('[data-editor-falla]'), e.currentTarget, $('[data-falla-agregar-marco]'));
+    });
+    $('[data-cancelar-falla]').addEventListener('click', () => cierraEditor(true));
+    FormKit.iniciar(formFalla, {
+      enviar(payload) {
+        const d = payload.datos;
+        const iso = isoDe(d.falla_fecha);
+        if (!iso) return falla('falla_fecha', 'Escriba la fecha como dd/mm/aaaa.');
+        const a = APD.alcanceFalla(datos, iso);
+        if (a.error) return falla('falla_fecha', a.error);
+        return guardaYComprueba({ tipo: 'falla_sistema', fecha: iso, motivo: String(d.motivo_falla || '').trim(), limite_nuevo: a.limite, ampliadas: a.solicitudes.map((s) => ({ id: s.id, observada_en: s.estado_desde })) },
+          (x) => (x.falla_sistema || []).some((y) => APD.diaDe(y.fecha) === iso), `la falla del ${fechaCorta(iso)}`).then(() => ({ iso }));
+      },
+      alFallar(e) { APD.muestraRechazo(e, formFalla); },
+      alEnviar(r) { vuelveDia('falla', r.iso); }
     });
   }).catch(() => {
     $('[data-cuenta]').textContent = 'No se pudo cargar la configuración. Intente de nuevo más tarde.';

@@ -104,6 +104,25 @@ COMMENT ON COLUMN apd.dia_inhabil.activo IS 'false: ya no es inhábil (se regist
 COMMENT ON COLUMN apd.dia_inhabil.registrado_por IS 'Cuenta del personal (acceso) que lo registró o lo cambió por última vez; la pone la base';
 COMMENT ON COLUMN apd.dia_inhabil.actualizado_en IS 'Último cambio';
 
+CREATE TABLE apd.falla_sistema (
+  fecha                      date          NOT NULL,
+  motivo                     text          NOT NULL,
+  limite_nuevo               date          NOT NULL DEFAULT current_date,
+  solicitudes_ampliadas      integer       NOT NULL DEFAULT 0,
+  registrada_por             text          NOT NULL DEFAULT '',
+  registrada_en              timestamptz   NOT NULL DEFAULT now(),
+  CONSTRAINT falla_sistema_pk PRIMARY KEY (fecha),
+  CONSTRAINT falla_sistema_motivo_ck CHECK (length(trim(motivo)) > 0),
+  CONSTRAINT falla_sistema_limite_ck CHECK (limite_nuevo > fecha)
+);
+COMMENT ON TABLE apd.falla_sistema IS 'Días en que falló el sistema (P277, decisión de Liber del 28/12/2026): lo registra la administración, con el motivo, y se amplía el plazo de corrección sólo a quienes vencían ese día, un día hábil por cada día de falla (apd.limite_correccion). No cambia ni se borra: a esas personas ya se les avisó su plazo nuevo.';
+COMMENT ON COLUMN apd.falla_sistema.fecha IS 'Día hábil en que falló el sistema';
+COMMENT ON COLUMN apd.falla_sistema.motivo IS 'Qué falló (por ejemplo, «Sin servicio desde las 14:00»)';
+COMMENT ON COLUMN apd.falla_sistema.limite_nuevo IS 'Hasta cuándo corrigen quienes vencían ese día: el día hábil siguiente al registro de la falla; lo pone la base';
+COMMENT ON COLUMN apd.falla_sistema.solicitudes_ampliadas IS 'A cuántas solicitudes se les amplió el plazo al registrarla; lo pone la base';
+COMMENT ON COLUMN apd.falla_sistema.registrada_por IS 'Cuenta del personal (acceso) que la registró; la pone la base';
+COMMENT ON COLUMN apd.falla_sistema.registrada_en IS 'Cuándo se registró; lo pone la base';
+
 CREATE TABLE apd.requisito (
   clave                      text          NOT NULL,
   nombre                     text          NOT NULL,
@@ -573,6 +592,23 @@ COMMENT ON COLUMN apd.solicitud.motivo_cierre IS 'Motivo de cancelación, conclu
 COMMENT ON COLUMN apd.solicitud.estado_antes_cierre IS 'Estado en que estaba al cerrarse (cancelada, concluida sin atender, rechazada o sin derecho a examen): dice a dónde regresa si la Dirección la reabre (auditoría C8, D3). Lo pone la base';
 COMMENT ON COLUMN apd.solicitud.folio_origen IS 'Folio en Kobo, para las migradas';
 COMMENT ON COLUMN apd.solicitud.creada_en IS 'Alta';
+
+CREATE TABLE apd.ampliacion_correccion (
+  falla_fecha                date          NOT NULL,
+  solicitud_id               uuid          NOT NULL,
+  observada_en               timestamptz   NOT NULL,
+  limite                     date          NOT NULL,
+  CONSTRAINT ampliacion_correccion_pk PRIMARY KEY (falla_fecha, solicitud_id),
+  CONSTRAINT ampliacion_correccion_falla_fk FOREIGN KEY (falla_fecha) REFERENCES apd.falla_sistema (fecha),
+  CONSTRAINT ampliacion_correccion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id),
+  CONSTRAINT ampliacion_correccion_limite_ck CHECK (limite > falla_fecha)
+);
+CREATE INDEX ampliacion_correccion_solicitud_ix ON apd.ampliacion_correccion (solicitud_id);
+COMMENT ON TABLE apd.ampliacion_correccion IS 'A quién se le amplió el plazo para corregir por una falla del sistema, y hasta cuándo (P277, 28/12/2026). La escribe la base al registrar la falla; guarda lo que se le avisó a la persona, para que ningún cambio posterior del calendario lo acorte (apd.limite_correccion).';
+COMMENT ON COLUMN apd.ampliacion_correccion.falla_fecha IS 'Día de la falla, que era su último día para corregir';
+COMMENT ON COLUMN apd.ampliacion_correccion.solicitud_id IS 'Solicitud ampliada';
+COMMENT ON COLUMN apd.ampliacion_correccion.observada_en IS 'De qué observaciones es el plazo (solicitud.estado_desde al ampliarlo): si se observa otra vez, corre un plazo nuevo';
+COMMENT ON COLUMN apd.ampliacion_correccion.limite IS 'Hasta cuándo corrige, como se le avisó';
 
 CREATE TABLE apd.revision (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),

@@ -11,6 +11,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`curso`](#curso) — Los cuatro cursos: tipo de acreditación por modalidad. Guarda duración, asistencia mínima, calificación mínima y cupos vigentes; un grupo copia los cupos al crearse.
 - [`cuota`](#cuota) — Cuotas que no son de un curso: hoy, la reposición de la credencial (P140, sesión de trabajo del 23/10/2026). Como el pago de cada curso: el monto lo actualiza el personal con la publicación que lo fija y desde cuándo aplica (cambia cada año); cada cambio queda en la bitácora.
 - [`dia_inhabil`](#dia_inhabil) — Días inhábiles además de los sábados y domingos (lineamientos, art. 7: los del art. 71 de la Ley de Procedimiento Administrativo de la Ciudad de México y los que determine la Secretaría por acuerdo publicado en la Gaceta). No se cuentan en los plazos en días hábiles ni se programan en ellos citas ni cursos (apd.es_habil). Lo que ya estaba notificado no se mueve solo (art. 8). Configuración, 13/12/2026: lo registra la administración; no se borra, se desactiva, y cada cambio queda en la bitácora.
+- [`falla_sistema`](#falla_sistema) — Días en que falló el sistema (P277, decisión de Liber del 28/12/2026): lo registra la administración, con el motivo, y se amplía el plazo de corrección sólo a quienes vencían ese día, un día hábil por cada día de falla (apd.limite_correccion). No cambia ni se borra: a esas personas ya se les avisó su plazo nuevo.
 - [`requisito`](#requisito) — Catálogo de requisitos. Un requisito es un documento que se carga o un registro que el sistema comprueba en su propio padrón.
 - [`requisito_curso`](#requisito_curso) — Qué requisitos pide cada curso, en qué orden. Editable: agregar o quitar un documento no requiere programar.
 - [`organizacion`](#organizacion) — Catálogo de instituciones de adscripción: empresas, consultorías o particulares; dependencias de la Ciudad de México; alcaldías; dependencias federales; instituciones educativas. Sirve para agrupar la demanda; no inscribe ni paga. Las 16 alcaldías y las dependencias que el formulario ofrece por nombre (SOBSE, SEDEMA y sus Direcciones Generales, PAOT, CFE, UNAM) vienen en el catálogo inicial con su clave; las demás las agrega la base cuando una persona escribe un nombre nuevo.
@@ -23,6 +24,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`factura`](#factura) — Factura del pago de derechos de una o varias solicitudes (decisiones de Liber del 11/12/2026; bloque 2 de facturación). La base guarda el XML del CFDI tal como se cargó y de él lee el folio fiscal, el RFC y nombre del receptor, el total, la fecha y el método de pago: lo que mande el navegador para esas columnas se ignora. Sólo la factura de una institución de gobierno ampara a varias personas, todas de la misma institución; la de público en general, a una sola. El PDF de la factura va en el expediente de cada solicitud (apd.documento, requisito factura_pago). No se corrige ni se borra: si se cargó en la solicitud equivocada, Facturación la quita con motivo (retirada_en) mientras la persona no tenga grupo, y su folio fiscal queda libre para cargarla donde corresponde (auditoría C8, 23/12/2026).
 - [`reposicion`](#reposicion) — Reposición de la credencial de una acreditación vigente por pérdida o robo (P140, sesión de trabajo del 23/10/2026) o por deterioro (art. 15 de los lineamientos; auditoría C8-07, Liber, 21/12/2026). Por pérdida o robo la persona la pide desde «Mis trámites» con el acta que levantó; por deterioro, sin acta: nace con el acta por aceptada (paga y recoge) y entrega la deteriorada al recibir la nueva. Con acta, el personal revisa el acta (la acepta o le pone observaciones), y en el Vivero carga el XML de la factura de la cuota de reposición y entrega la credencial repuesta. La acreditación no cambia: mismo número, misma emisión y misma vigencia. El acta vive en el almacén, fuera de lo publicado; aquí sólo su clave. Sus cambios de estado los valida la base y quedan en la bitácora.
 - [`solicitud`](#solicitud) — Un trámite: una persona, un curso. El expediente físico es de la persona (apd.solicitante.numero_expediente), no del trámite. Sus cambios de estado los valida la base y quedan en la bitácora.
+- [`ampliacion_correccion`](#ampliacion_correccion) — A quién se le amplió el plazo para corregir por una falla del sistema, y hasta cuándo (P277, 28/12/2026). La escribe la base al registrar la falla; guarda lo que se le avisó a la persona, para que ningún cambio posterior del calendario lo acorte (apd.limite_correccion).
 - [`revision`](#revision) — Cada ronda de revisión documental en línea, con su resultado. Permite contar cuántas vueltas dio un expediente.
 - [`cita`](#cita) — Cada cita de cotejo presencial y lo que pasó en ella (decisiones 2026-10-17, Liber). La crea la base al validar la solicitud o al cambiar su cita; la cierra el personal: atendida, en pausa (un documento no coincidió y la persona trae el correcto ese mismo día), con observaciones, sin pago, no se presentó o no era la persona. Si la solicitud se cancela con la cita abierta, la base la cierra como cancelada, con el motivo (decisión 8, 2026-10-19). La solicitud guarda en cita_en la cita vigente.
 - [`documento`](#documento) — Archivos cargados por requisito. El archivo vive en el almacén, fuera de lo publicado; aquí sólo su clave. Una nueva carga no borra la anterior: la marca como no vigente.
@@ -126,6 +128,25 @@ Restricciones e índices:
 - `CONSTRAINT dia_inhabil_pk PRIMARY KEY (fecha)`
 - `CONSTRAINT dia_inhabil_motivo_ck CHECK (length(trim(motivo)) > 0)`
 - `CONSTRAINT dia_inhabil_entre_semana_ck CHECK (extract(isodow FROM fecha) < 6)`
+
+## falla_sistema
+
+Días en que falló el sistema (P277, decisión de Liber del 28/12/2026): lo registra la administración, con el motivo, y se amplía el plazo de corrección sólo a quienes vencían ese día, un día hábil por cada día de falla (apd.limite_correccion). No cambia ni se borra: a esas personas ya se les avisó su plazo nuevo.
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `fecha` | `date` | Sí | Día hábil en que falló el sistema |
+| `motivo` | `text` | Sí | Qué falló (por ejemplo, «Sin servicio desde las 14:00») |
+| `limite_nuevo` | `date` | Sí | Hasta cuándo corrigen quienes vencían ese día: el día hábil siguiente al registro de la falla; lo pone la base (por omisión: `current_date`) |
+| `solicitudes_ampliadas` | `integer` | Sí | A cuántas solicitudes se les amplió el plazo al registrarla; lo pone la base (por omisión: `0`) |
+| `registrada_por` | `text` | Sí | Cuenta del personal (acceso) que la registró; la pone la base (por omisión: `''`) |
+| `registrada_en` | `timestamptz` | Sí | Cuándo se registró; lo pone la base (por omisión: `now()`) |
+
+Restricciones e índices:
+
+- `CONSTRAINT falla_sistema_pk PRIMARY KEY (fecha)`
+- `CONSTRAINT falla_sistema_motivo_ck CHECK (length(trim(motivo)) > 0)`
+- `CONSTRAINT falla_sistema_limite_ck CHECK (limite_nuevo > fecha)`
 
 ## requisito
 
@@ -516,6 +537,25 @@ Restricciones e índices:
 - `CREATE INDEX solicitud_revision ON apd.solicitud (estado, estado_desde)`
 - `CREATE INDEX solicitud_persona ON apd.solicitud (solicitante_id, creada_en)`
 - `CREATE INDEX solicitud_carrera ON apd.solicitud (carrera_id)`
+
+## ampliacion_correccion
+
+A quién se le amplió el plazo para corregir por una falla del sistema, y hasta cuándo (P277, 28/12/2026). La escribe la base al registrar la falla; guarda lo que se le avisó a la persona, para que ningún cambio posterior del calendario lo acorte (apd.limite_correccion).
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `falla_fecha` | `date` | Sí | Día de la falla, que era su último día para corregir |
+| `solicitud_id` | `uuid` | Sí | Solicitud ampliada |
+| `observada_en` | `timestamptz` | Sí | De qué observaciones es el plazo (solicitud.estado_desde al ampliarlo): si se observa otra vez, corre un plazo nuevo |
+| `limite` | `date` | Sí | Hasta cuándo corrige, como se le avisó |
+
+Restricciones e índices:
+
+- `CONSTRAINT ampliacion_correccion_pk PRIMARY KEY (falla_fecha, solicitud_id)`
+- `CONSTRAINT ampliacion_correccion_falla_fk FOREIGN KEY (falla_fecha) REFERENCES apd.falla_sistema (fecha)`
+- `CONSTRAINT ampliacion_correccion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id)`
+- `CONSTRAINT ampliacion_correccion_limite_ck CHECK (limite > falla_fecha)`
+- `CREATE INDEX ampliacion_correccion_solicitud_ix ON apd.ampliacion_correccion (solicitud_id)`
 
 ## revision
 

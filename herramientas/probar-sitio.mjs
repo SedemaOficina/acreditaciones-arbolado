@@ -11690,6 +11690,77 @@ async function configuracionBloque3(navegador) {
     } finally { await c.close(); }
   }
 }
+/* ── Falla del sistema el último día para corregir (P277, decisión de Liber del 28/12/2026; SOLO=falla) ──
+   La administración registra el día y qué falló: antes de guardar ve a cuántas personas amplía y hasta cuándo; después, el
+   correo S11 a cada una. En «Mis trámites» y en la notificación, sólo ellas ven su fecha nueva y por qué cambió. */
+async function fallaSistema(navegador) {
+  const conObs = datos.solicitud.filter((s) => s.estado === 'con_observaciones');
+  const vence = (s) => sumaHabilesIso(new Date(s.estado_desde).toLocaleDateString('en-CA', { timeZone: ZONA }), 20);
+  const deHoy = conObs.find((s) => vence(s) === datos.fecha_corte);
+  const ampliada = conObs.find((s) => datos.ampliacion_correccion.some((a) => a.solicitud_id === s.id));
+  const otra = conObs.find((s) => vence(s) > datos.fecha_corte && s.tipo_acreditacion === 'poda');
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[falla ${ancho}] ${m}`;
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    const entra = (s) => page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), s.solicitante_id);
+    const tramite = async (s) => { await entra(s); await page.goto(BASE + 'tramites.html'); await page.waitForSelector(`article[data-folio="${s.folio}"]`); return texto26(page, `article[data-folio="${s.folio}"]`); };
+    const axe = async (donde) => {
+      if (!process.env.AXE) return;
+      if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
+      const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => x.id));
+      comprueba(!v.length, t(`${donde}: axe sin fallas${v.length ? `: ${v.join(', ')}` : ''}`));
+    };
+    try {
+      await page.goto(BASE + 'tramites.html');
+      let f = await tramite(ampliada);
+      comprueba(/Se amplió tu plazo para corregir/.test(f) && /El sistema falló el 08\/12\/2026/.test(f) && /Corrige a más tardar el\s*miércoles 9 de diciembre de 2026/.test(f), t('a quien vencía el día de la falla, «Mis trámites» le dice por qué y su fecha nueva'));
+      await sinDesborde(page, t('«Mis trámites»'));
+      await axe('«Mis trámites» con el plazo ampliado');
+      await captura(page, `falla-mis-tramites-${ancho}`);
+      f = await tramite(otra);
+      comprueba(!/Se amplió tu plazo/.test(f), t('a quien vence otro día no se le amplía ni se le dice nada'));
+      await page.goto(BASE + `configuracion.html`);
+      await page.waitForSelector('[data-falla="2026-12-08"]');
+      comprueba(/Se amplió el plazo a 1 persona, hasta el 09\/12\/2026/.test(await texto26(page, '[data-falla="2026-12-08"]')), t('«Fallas del sistema» dice a cuántas personas y hasta cuándo'));
+      await page.click('[data-falla-agregar]');
+      comprueba(!(await texto26(page, '[data-alcance]')), t('sin fecha, no se dice todavía a quién amplía'));
+      const manda = async (fecha, motivo) => { await page.fill('#falla_fecha', fecha); await page.fill('#motivo_falla', motivo); await page.click('#form-falla [data-accion="enviar"]'); await page.waitForTimeout(300); return texto26(page, '#form-falla'); };
+      comprueba(/hoy o un día anterior/.test(await manda('10/12/2026', 'Sin servicio')), t('una falla de mañana no se acepta'));
+      comprueba(/inhábil/.test(await manda('05/12/2026', 'Sin servicio')), t('un sábado no se acepta'));
+      comprueba(/ya está registrada/.test(await manda('08/12/2026', 'Sin servicio')), t('la misma falla no se registra dos veces'));
+      await page.fill('#falla_fecha', '09/12/2026');
+      const alcance = await texto26(page, '[data-alcance]');
+      comprueba(/^2 personas tenían ese día como el último para corregir\. Se les amplía hasta el jueves 10 de diciembre de 2026 y se les avisa por correo\.$/.test(alcance), t(`antes de guardar dice a cuántas personas y hasta cuándo (${alcance})`));
+      await page.fill('#motivo_falla', 'Sin servicio desde las 14:00.');
+      await sinDesborde(page, t('el formulario'));
+      await axe('«Registrar una falla»');
+      await captura(page, `falla-formulario-${ancho}`);
+      await Promise.all([page.waitForNavigation(), page.click('#form-falla [data-accion="enviar"]')]);
+      await page.waitForSelector('[data-resultado] [data-correo="S11"]');
+      const hecho = await texto26(page, '[data-resultado]');
+      comprueba(/Falla del 09\/12\/2026 registrada/.test(hecho) && /2 personas tienen ahora hasta el jueves 10 de diciembre/.test(hecho) && /cada una de las 2 personas/.test(hecho), t('al guardar lo confirma y muestra el correo'));
+      await page.evaluate(() => { document.querySelector('[data-correo] details').open = true; });
+      await captura(page, `falla-registrada-${ancho}`);
+      f = await tramite(deHoy);
+      comprueba(/El sistema falló el 09\/12\/2026/.test(f) && /Corrige a más tardar el\s*jueves 10 de diciembre/.test(f), t('quien vencía hoy ya ve su fecha nueva'));
+      f = await tramite(ampliada);
+      comprueba(/falló el 08\/12\/2026 y 09\/12\/2026/.test(f) && /jueves 10 de diciembre/.test(f), t('dos días seguidos de falla amplían dos días'));
+      // El calendario cambia después (revisión del 28/12/2026): lo avisado no se acorta, y un día inhábil pasa al siguiente hábil
+      const inhabil = (fecha) => page.evaluate((x) => window.APD_ARCHIVOS_PRUEBA.guardaEventoConfiguracion({ tipo: 'dia_inhabil', fecha: x, activo: true, motivo: 'Prueba', perfil: 'administracion', por: 'x' }), fecha);
+      await inhabil('2026-12-09');
+      f = await tramite(deHoy);
+      comprueba(/Corrige a más tardar el\s*jueves 10 de diciembre/.test(f) && /El sistema falló el 09\/12\/2026/.test(f), t('declarar inhábil el día de la falla no quita la ampliación'));
+      await inhabil('2026-12-10');
+      f = await tramite(deHoy);
+      comprueba(/Corrige a más tardar el\s*viernes 11 de diciembre/.test(f), t('si el día ampliado se declara inhábil, pasa al hábil siguiente'));
+      await page.goto(BASE + 'configuracion.html?perfil=directivo');
+      await page.waitForSelector('[data-falla]');
+      comprueba(await page.isHidden('[data-falla-agregar]'), t('los demás perfiles la consultan y no la registran'));
+      comprueba(!errores.length, t(`sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
+
 /* ── Configuración, bloque 4 (SOLO=configuracion4): ajustes de un caso (decisión de Liber del 13/12/2026). En la ficha del
    grupo, Capacitación ajusta el cupo de un grupo en integración (hasta el del curso + cupo_ajuste_maximo, sin bajar del
    mínimo ni de las inscritas) y la hora del examen de un grupo, con motivo; quien arma los grupos y el directivo no ven
@@ -13338,6 +13409,8 @@ try {
   if (toca('configuracion', 'configuracion3')) await parte('configuración, bloque 3', () => configuracionBloque3(navegador));
   if (toca('configuracion', 'configuracion4')) await parte('configuración, bloque 4', () => configuracionBloque4(navegador));
   if (toca('configuracion', 'configuracion5')) await parte('configuración, bloque 5', () => configuracionBloque5(navegador));
+  // Falla del sistema el último día para corregir (P277, 28/12/2026)
+  if (toca('configuracion', 'falla')) await parte('falla del sistema', () => fallaSistema(navegador));
   // Catálogos de empresas y carreras (15/12/2026)
   if (toca('catalogos')) await parte('catálogos de empresas y carreras', () => catalogosPantalla(navegador));
   // Documentos del trámite (13/12/2026): la credencial y quién la firma

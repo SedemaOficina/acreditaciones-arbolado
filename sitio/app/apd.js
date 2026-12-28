@@ -1331,8 +1331,26 @@
     const anios = s.anios_experiencia == null || s.anios_experiencia === '' ? '' : `${Number(s.anios_experiencia)} años de experiencia`;
     return [nivel, anios].filter(Boolean).join('; ');
   }
-  /* El último día para corregir las observaciones: dias_habiles_correccion días hábiles después de recibirlas (P199) */
-  const limiteCorreccion = (datos, s) => sumaHabiles(diaDe(s.estado_desde), parametro(datos, 'dias_habiles_correccion') || 20);
+  /* El último día para corregir las observaciones: dias_habiles_correccion días hábiles después de recibirlas (P199) y, si el
+     sistema falló ese último día, lo que se amplió (P277; la base: apd.limite_correccion). Lo ya avisado no se acorta aunque
+     cambie el calendario; si ese día se declaró inhábil, es el siguiente hábil. ampliacionCorreccion: { dias: los días de
+     falla que corrieron su plazo, limite }, o null si no se amplió. */
+  function plazoCorreccion(datos, s) {
+    const suyas = (datos.ampliacion_correccion || []).filter((x) => x.solicitud_id === s.id && aFecha(x.observada_en).getTime() === aFecha(s.estado_desde).getTime());
+    let limite = [sumaHabiles(diaDe(s.estado_desde), parametro(datos, 'dias_habiles_correccion') || 20), ...suyas.map((x) => diaDe(x.limite))].sort().pop();
+    if (!esHabil(limite)) limite = sumaHabiles(limite, 1);
+    return { dias: suyas.map((x) => diaDe(x.falla_fecha)).sort(), limite };
+  }
+  const limiteCorreccion = (datos, s) => plazoCorreccion(datos, s).limite;
+  const ampliacionCorreccion = (datos, s) => { const p = s && s.estado === 'con_observaciones' && plazoCorreccion(datos, s); return p && p.dias.length ? p : null; };
+  /* Registrar una falla de ese día (la base: apd.falla_sistema_alta): { error } o a quiénes amplía y hasta cuándo */
+  function alcanceFalla(datos, iso) {
+    if (iso > hoy(datos)) return { error: 'La falla se registra el mismo día o después: elija hoy o un día anterior.' };
+    if (!esHabil(iso)) return { error: 'Ese día fue inhábil: ningún plazo vencía. Elija un día hábil.' };
+    if ((datos.falla_sistema || []).some((x) => diaDe(x.fecha) === iso)) return { error: 'La falla de ese día ya está registrada.' };
+    return { limite: sumaHabiles(hoy(datos), 1),
+      solicitudes: datos.solicitud.filter((s) => s.estado === 'con_observaciones' && limiteCorreccion(datos, s) === iso) };
+  }
   /* El último día de la revisión documental: dias_habiles_revision días hábiles después del envío o del reenvío (P199) */
   const limiteRevision = (datos, s) => sumaHabiles(diaDe(s.estado_desde), parametro(datos, 'dias_habiles_revision') || 10);
 
@@ -1384,7 +1402,7 @@
   }
 
   global.APD = {
-    fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
+    fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, ampliacionCorreccion, alcanceFalla, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
     pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre, quitaFacturas, corrigeDatos, MOTIVO_FACTURA_EN_CITA, ADSCRIPCIONES_CLAVES: Object.keys(ADSCRIPCIONES), CORRIGE_SOLICITUD, CON_GRUPO, adscripcionTexto, estudiosTexto, NIVEL_TEXTO,
     cursoLargo, MESES, ultimoDia, porResolver, nombreGrupo, grupoTitulo, semanaLarga, rangoFechas,

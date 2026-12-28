@@ -145,12 +145,14 @@
     const R = req(datos);
     const obs = datos.documento.filter((d) => d.solicitud_id === c.s.id && d.vigente && d.estado === 'con_observacion' && d.observacion);
     const oport = APD.oportunidades(datos, c.s);
+    const ampliado = APD.ampliacionCorreccion(datos, c.s);
     return hoja(datos, { titulo: 'NOTIFICACIÓN DE OBSERVACIONES', folioDoc: c.s.folio, asunto: `Observaciones a la solicitud ${c.s.folio}.`,
       cuerpo: [
         datosPersona(datos, c),
         parrafo(`En la revisión de tu solicitud, la Secretaría encontró lo siguiente (${fechaLarga(c.s.estado_desde)}):`),
         tabla(['Documento', 'Observación'], obs.map((d) => [R[d.requisito] || d.requisito, d.observacion])),
         APD.datosLista([['Corrige a más tardar el', fechaLarga(APD.limiteCorreccion(datos, c.s))]]),
+        ampliado ? parrafo(`Tu plazo se amplió porque el sistema falló el ${ampliado.dias.map((x) => fechaCorta(x)).join(' y el ')}.`) : null,
         oport ? parrafo(oport.texto) : null,
         parrafo('Corrige los documentos señalados en «Mis trámites» y reenvía tu solicitud. Si no la reenvías dentro del plazo, la solicitud se cierra.')
       ] });

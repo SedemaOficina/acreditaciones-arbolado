@@ -901,10 +901,11 @@ for (const m of MATERIALES) {
 // demás; el apellido «Supuesto» las ordena después de todas por CURP.
 // Con observaciones
 const ayudaObservada = persona('ayuda-observada', { nombre: 'Amalia', primer: 'Supuesto', segundo: 'Ejemplo', sexo: 'M' });
-alta(ayudaObservada, '2026-12-01');
-const sAyudaObservada = solicitud('ayuda-observada', ayudaObservada, 'poda', 'nueva', { fecha: '2026-12-01', nivel: 'primaria' });
-enviar(sAyudaObservada, '2026-12-01', '10:00');
-observar(sAyudaObservada, '2026-12-03', 'comprobante_domicilio', 'El comprobante de domicilio está a nombre de otra persona y no trae una carta de quien es titular.');
+alta(ayudaObservada, '2026-11-09');
+const sAyudaObservada = solicitud('ayuda-observada', ayudaObservada, 'poda', 'nueva', { fecha: '2026-11-09', nivel: 'primaria' });
+enviar(sAyudaObservada, '2026-11-09', '10:00');
+// Hoy vence su plazo: si se registra una falla del sistema de hoy, se le amplía (P277)
+observar(sAyudaObservada, '2026-11-11', 'comprobante_domicilio', 'El comprobante de domicilio está a nombre de otra persona y no trae una carta de quien es titular.');
 // En revisión documental
 const ayudaRevision = persona('ayuda-revision', { nombre: 'Benito', primer: 'Supuesto', segundo: 'Muestra', sexo: 'H' });
 alta(ayudaRevision, '2026-12-08');
@@ -918,10 +919,11 @@ enviar(sAyudaCita, '2026-11-24', '10:00');
 validar(sAyudaCita, '2026-11-30', '2026-12-16');
 // Con observaciones en su identificación
 const ayudaIdentificacion = persona('ayuda-identificacion', { nombre: 'Dolores', primer: 'Supuesto', segundo: 'Simulado', sexo: 'M' });
-alta(ayudaIdentificacion, '2026-11-17');
-const sAyudaIdentificacion = solicitud('ayuda-identificacion', ayudaIdentificacion, 'poda', 'nueva', { fecha: '2026-11-17', nivel: 'secundaria' });
-enviar(sAyudaIdentificacion, '2026-11-17', '10:00');
-observar(sAyudaIdentificacion, '2026-11-19', 'identificacion_oficial', 'La identificación oficial está vencida: carga una vigente.');
+alta(ayudaIdentificacion, '2026-11-06');
+const sAyudaIdentificacion = solicitud('ayuda-identificacion', ayudaIdentificacion, 'poda', 'nueva', { fecha: '2026-11-06', nivel: 'secundaria' });
+enviar(sAyudaIdentificacion, '2026-11-06', '10:00');
+// Su plazo vencía el 08/12/2026, el día de la falla ficticia (al final de este archivo): se amplió a hoy
+observar(sAyudaIdentificacion, '2026-11-10', 'identificacion_oficial', 'La identificación oficial está vencida: carga una vigente.');
 
 // Cancelada por el directivo (P201): poda del registro anterior, vigente hasta el 01/03/2027, cancelada el 13/10/2026.
 // Va al final para no mover los datos de los demás
@@ -1093,6 +1095,11 @@ g7.forEach((s7) => examen(s7, '2026-11-20', 9));
 avanzarGrupos('2026-11-21');
 g7.forEach((s7) => emitirAcreditacion(s7, '2026-11-24'));
 [0, 2, 3, 4].forEach((i) => entregar(g7[i], '2026-12-01'));
+
+// Falla del sistema de ayer (P277): amplía un día hábil a quien vencía ese día
+en('2026-12-08', '18:30');
+como('administracion.prueba', 'personal', 'administracion');
+emitir(`INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-08', 'Sin servicio de las 14:00 a las 18:00.')`);
 
 en(CORTE, '20:00');
 emitir(`SELECT set_config('apd.ahora_simulado', '', false)`);

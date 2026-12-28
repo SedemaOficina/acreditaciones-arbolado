@@ -25,7 +25,7 @@ await import(pathToFileURL(join(raiz, 'sitio/app/perfil-academico.js')).href);
 // Textos de usted de las pantallas del personal (desde la 1.3.2 todos viven en «mensajes», P95): el servidor los recibe
 // igual, con validaPayload(…, { mensajes })
 await import(pathToFileURL(join(raiz, 'sitio/app/mensajes-usted.js')).href);
-const PERSONAL = new Set(['revisar', 'cotejo', 'examen-suspender', 'grupo-crear', 'grupo-confirmar', 'grupo-baja', 'grupo-cancelar', 'material', 'config-parametro', 'config-inhabil', 'config-cupo-curso',
+const PERSONAL = new Set(['revisar', 'cotejo', 'examen-suspender', 'grupo-crear', 'grupo-confirmar', 'grupo-baja', 'grupo-cancelar', 'material', 'config-parametro', 'config-inhabil', 'config-falla', 'config-cupo-curso',
   'acreditacion-cancelar', 'reposicion-acta', 'reposicion-entrega', 'factura', 'factura-quitar', 'entrega-deshacer', 'reposicion-cancelar']);
 let ultimo = null;
 const cfgEstandar = globalThis.FORMKIT_VALIDACIONES;
@@ -74,7 +74,7 @@ for (const [archivo, id, nombre] of [['grupos.html', 'armar', 'grupo-crear'], ['
   ['material-personal.html', 'form-material', 'material'],
   // Configuración (bloque 3, 13/12/2026): cambiar un valor y agregar un día inhábil. La base revisa además el perfil, el
   // nivel, la forma del valor y el fundamento del nivel B (apd.parametro_cambio, apd.dia_inhabil_cambio).
-  ['configuracion.html', 'form-parametro', 'config-parametro'], ['configuracion.html', 'form-inhabil', 'config-inhabil'], ['configuracion.html', 'form-cupo-curso', 'config-cupo-curso'],
+  ['configuracion.html', 'form-parametro', 'config-parametro'], ['configuracion.html', 'form-inhabil', 'config-inhabil'], ['configuracion.html', 'form-falla', 'config-falla'], ['configuracion.html', 'form-cupo-curso', 'config-cupo-curso'],
   // Ficha de una acreditación (sesión de trabajo del 23/10/2026): cancelarla (P120), revisar el acta y entregar la credencial
   // repuesta (P140). La base revisa además el perfil, la vigencia y el paso de la reposición (apd.acreditacion_cambio,
   // apd.reposicion_cambio).
@@ -422,6 +422,8 @@ caso('Configuración: un día inhábil con fecha y motivo se acepta', 'config-in
 caso('Configuración: los cupos de un curso con motivo y fundamento se aceptan', 'config-cupo-curso', { _curso: 'poda/nueva', cupo_minimo: '6', cupo_maximo: '20', motivo_cupo: 'Aula nueva', fundamento_cupo: 'Acuerdo publicado en la Gaceta Oficial' }, true);
 caso('Configuración: los cupos de un curso sin fundamento se rechazan', 'config-cupo-curso', { _curso: 'poda/nueva', cupo_minimo: '6', cupo_maximo: '20', motivo_cupo: 'Aula nueva' }, ['fundamento_cupo']);
 caso('Configuración: un día inhábil sin fecha se rechaza', 'config-inhabil', { fecha: '', motivo_dia: 'Suspensión de labores' }, ['fecha']);
+caso('Configuración: una falla del sistema con día y motivo se acepta', 'config-falla', { falla_fecha: '09/12/2026', motivo_falla: 'Sin servicio desde las 14:00' }, true);
+caso('Configuración: una falla del sistema sin decir qué falló se rechaza', 'config-falla', { falla_fecha: '09/12/2026', motivo_falla: '' }, ['motivo_falla']);
 caso('Material: reemplazar con el PDF se acepta', 'material', { _modo: 'reemplazar' }, true, pdfMaterial);
 
 // Cancelación de una acreditación (P120) y reposición de la credencial (P140), sesión de trabajo del 23/10/2026

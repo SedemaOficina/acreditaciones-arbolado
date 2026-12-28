@@ -39,7 +39,7 @@ DECLARE
   -- De las hijas a las madres; TRUNCATE de todas juntas resuelve las llaves que se cruzan (solicitud y acreditación)
   operacion text[] := ARRAY['correccion', 'examen', 'asistencia', 'inscripcion', 'documento', 'revision', 'cita', 'reposicion',
                             'sesion_solicitante', 'fotografia', 'grupo', 'solicitud', 'acreditacion', 'solicitante',
-                            'folio_contador'];
+                            'folio_contador', 'ampliacion_correccion', 'falla_sistema'];
   t text;
   n bigint;
   registros jsonb := '{}';
@@ -86,7 +86,7 @@ BEGIN
   ALTER TABLE apd.bitacora DISABLE TRIGGER bitacora_inmutable;
   DELETE FROM apd.bitacora b
    WHERE b.entidad IN ('solicitante', 'fotografia', 'sesion_solicitante', 'solicitud', 'revision', 'cita', 'documento',
-                       'grupo', 'inscripcion', 'asistencia', 'examen', 'acreditacion', 'reposicion')
+                       'grupo', 'inscripcion', 'asistencia', 'examen', 'acreditacion', 'reposicion', 'falla_sistema')
       OR (b.entidad = 'organizacion' AND NOT EXISTS (SELECT 1 FROM apd.organizacion o WHERE o.id::text = b.entidad_id))
       OR (b.entidad = 'carrera' AND NOT EXISTS (SELECT 1 FROM apd.carrera c WHERE c.id::text = b.entidad_id));
   GET DIAGNOSTICS n_bitacora = ROW_COUNT;
