@@ -11690,6 +11690,116 @@ async function configuracionBloque3(navegador) {
     } finally { await c.close(); }
   }
 }
+/* ── «Configuración»: avisa antes de perder un cambio sin guardar (P257; SOLO=configuracion3) ──
+   Con algo escrito, abrir otro valor pregunta; «Seguir editando» lo conserva y «Descartar cambio» abre el otro. Salir de la
+   página pregunta con el navegador. Sin cambios, tras «Cancelar» o después de guardar, no se pregunta. */
+async function configuracionSinGuardar(navegador) {
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[configuración sin guardar ${ancho}] ${m}`;
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    let salidas = 0;
+    let deja = true;
+    page.on('dialog', (d) => { if (d.type() === 'beforeunload') salidas++; return deja ? d.accept() : d.dismiss(); });
+    const pregunta = () => page.evaluate(() => { const d = document.querySelector('dialog.dialogo-confirma[open]'); return d ? d.innerText.replace(/\s+/g, ' ') : ''; });
+    const responde = (r) => page.click(`dialog.dialogo-confirma[open] [data-r="${r}"]`);
+    const abierto = () => page.evaluate(() => { const x = [...document.querySelectorAll('.config-editor:not([hidden])')]; return x.length === 1 ? x[0].querySelector('h3').textContent : `${x.length} abiertos`; });
+    const recarga = async () => { const antes = salidas; await page.evaluate(() => { window.antesDeSalir = true; }); await page.reload().catch(() => null); await page.waitForSelector('[data-cambiar="curso_lugar"]'); return salidas - antes; };
+    try {
+      await page.goto(BASE + 'configuracion.html');
+      await page.waitForSelector('[data-cambiar="curso_lugar"]');
+      // Sin escribir nada, aunque se pase por los campos, no se pregunta
+      await page.click('[data-cambiar="mantenimiento_programado"]');
+      await page.focus('#mant_desde'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+      await page.click('[data-cambiar="curso_hora_entrada"]');
+      await page.focus('#valor'); await page.keyboard.press('Tab');
+      await page.click('[data-cambiar="curso_lugar"]');
+      comprueba(!(await pregunta()) && /Lugar del curso/i.test(await abierto()), t(`sin nada escrito, abre el otro valor sin preguntar (${await abierto()})`));
+      comprueba((await recarga()) === 0, t('sin nada escrito, sale de la página sin preguntar'));
+      // Cada formulario, con algo escrito, contra otro valor
+      const CASOS = [
+        ['un valor', '[data-cambiar="curso_lugar"]', '#motivo', 'Obra en el salón', '[data-cambiar="examen_lugar"]'],
+        ['mantenimiento programado', '[data-cambiar="mantenimiento_programado"]', '#mant_dia', '15/12/2026', '[data-falla-agregar]'],
+        ['fallas del sistema', '[data-falla-agregar]', '#motivo_falla', 'Sin servicio', '[data-inhabil-agregar]'],
+        ['día inhábil', '[data-inhabil-agregar]', '#motivo_dia', 'Suspensión de labores', '[data-cambiar-cupo="poda/nueva"]'],
+        ['cupos de un curso', '[data-cambiar-cupo="poda/nueva"]', '#cupo_maximo', '19', '[data-cambiar="curso_lugar"]']
+      ];
+      for (const [nombre, abre, campo, texto, otro] of CASOS) {
+        await page.click(abre);
+        const titulo = await abierto();
+        await page.fill(campo, texto);
+        await page.click(otro);
+        const dice = await pregunta();
+        if (nombre === 'mantenimiento programado') {
+          await captura(page, `configuracion-descartar-${ancho}`);
+          if (process.env.AXE) {
+            if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
+            const v = await page.evaluate(async () => (await window.axe.run('dialog[open]', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => x.id));
+            comprueba(!v.length, t(`la pregunta: axe sin fallas${v.length ? `: ${v.join(', ')}` : ''}`));
+          }
+        }
+        await responde('no');
+        const sigue = await page.evaluate((s) => { const x = document.querySelector(s); const r = x.getBoundingClientRect(); return [x.value, document.activeElement === x, r.top >= 0 && r.bottom <= innerHeight]; }, campo);
+        comprueba(/¿Descartar el cambio\?/.test(dice) && /No ha guardado lo que escribió en «/.test(dice) && sigue[0] === texto && sigue[1] && sigue[2] && (await abierto()) === titulo,
+          t(`${nombre}: pregunta y «Seguir editando» conserva lo escrito, con el foco en su campo (${dice} · ${JSON.stringify(sigue)})`));
+        deja = false;
+        await page.evaluate(() => { window.antesDeSalir = true; });
+        const antes = salidas;
+        await page.evaluate(() => { setTimeout(() => { location.href = 'grupos.html'; }, 0); });
+        await page.waitForTimeout(400);
+        deja = true;
+        comprueba(salidas === antes + 1 && await page.evaluate((s) => window.antesDeSalir && document.querySelector(s).value, campo) === texto, t(`${nombre}: al salir de la página pregunta el navegador; si se queda, lo escrito sigue`));
+        await page.click(otro);
+        await responde('si');
+        const nuevo = await page.evaluate(() => document.activeElement?.tagName);
+        comprueba((await abierto()) !== titulo && nuevo === 'H3', t(`${nombre}: «Descartar cambio» abre el otro (${await abierto()})`));
+        comprueba((await recarga()) === 0, t(`${nombre}: ya descartado, sale sin preguntar`));
+      }
+      // Regresar al valor de antes no cuenta; borrar el valor sí
+      await page.click('[data-cambiar="curso_lugar"]');
+      const era = await page.inputValue('#valor');
+      await page.fill('#valor', '');
+      await page.click('[data-cambiar="examen_lugar"]');
+      const borrado = await pregunta();
+      await responde('no');
+      await page.fill('#valor', era);
+      await page.click('[data-cambiar="examen_lugar"]');
+      comprueba(/Descartar/.test(borrado) && !(await pregunta()), t('borrar el valor cuenta como cambio; dejarlo como estaba, no'));
+      // «Cancelar» es la salida explícita: no pregunta, ni después
+      await page.fill('#motivo', 'Algo');
+      await page.click('[data-cancelar]');
+      comprueba(!(await pregunta()) && (await abierto()) === '0 abiertos' && (await recarga()) === 0, t('«Cancelar» descarta sin preguntar y después se sale sin preguntar'));
+      // Guardar no dispara la pregunta del navegador; un día inhábil se desactiva avisando de lo que se pierde
+      const antes = salidas;
+      await page.click('[data-inhabil-agregar]');
+      await page.fill('#fecha', '13/01/2027'); await page.fill('#motivo_dia', 'Día de prueba');
+      await Promise.all([page.waitForNavigation(), page.click('#form-inhabil [data-accion="enviar"]')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      await page.click('[data-cambiar="examen_lugar"]');
+      await page.fill('#motivo', 'El salón estará en obra');
+      await page.click('[data-dia="2027-01-13"]');
+      const desactiva = await pregunta();
+      await Promise.all([page.waitForNavigation(), responde('si')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      await page.click('[data-falla-agregar]'); await page.fill('#motivo_falla', 'Sin servicio');
+      await page.click('[data-dia="2027-01-13"]');
+      const activa = await pregunta();
+      await Promise.all([page.waitForNavigation(), responde('si')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      for (const [boton, f, campos] of [
+        ['[data-cambiar="mantenimiento_programado"]', '#form-parametro', { '#mant_dia': '15/12/2026', '#mant_desde': '18:00', '#mant_hasta': '20:00', '#motivo': 'Actualización del sistema' }],
+        ['[data-cambiar-cupo="poda/nueva"]', '#form-cupo-curso', { '#cupo_maximo': '19', '#motivo_cupo': 'Más solicitudes', '#fundamento_cupo': 'Acuerdo de prueba en la Gaceta Oficial' }],
+        ['[data-falla-agregar]', '#form-falla', { '#falla_fecha': '07/12/2026', '#motivo_falla': 'Sin servicio' }]
+      ]) {
+        await page.click(boton);
+        for (const [k, v] of Object.entries(campos)) await page.fill(k, v);
+        await Promise.all([page.waitForNavigation(), page.click(`${f} [data-accion="enviar"]`)]);
+        await page.waitForSelector('[data-resultado]:not([hidden])');
+      }
+      comprueba(/Se descarta lo que escribió sin guardar en «/.test(desactiva) && /¿Descartar el cambio\?/.test(activa) && salidas === antes, t(`los cuatro formularios guardan sin la pregunta del navegador, y cambiar un día inhábil avisa de lo que se pierde (${salidas - antes})`));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
 /* ── Falla del sistema el último día para corregir (P277, decisión de Liber del 28/12/2026; SOLO=falla) ──
    La administración registra el día y qué falló: antes de guardar ve a cuántas personas amplía y hasta cuándo; después, el
    correo S11 a cada una. En «Mis trámites» y en la notificación, sólo ellas ven su fecha nueva y por qué cambió. */
@@ -13406,7 +13516,10 @@ try {
   // Configuración, bloque 1 (13/12/2026): el grupo conserva las reglas que guardó al crearse aunque cambie el curso
   if (toca('configuracion')) await parte('configuración, bloque 1', () => configuracionBloque1(navegador));
   if (toca('configuracion', 'configuracion2')) await parte('configuración, bloque 2', () => configuracionBloque2(navegador));
-  if (toca('configuracion', 'configuracion3')) await parte('configuración, bloque 3', () => configuracionBloque3(navegador));
+  if (toca('configuracion', 'configuracion3')) {
+    await parte('configuración, bloque 3', () => configuracionBloque3(navegador));
+    await parte('configuración, sin guardar', () => configuracionSinGuardar(navegador));
+  }
   if (toca('configuracion', 'configuracion4')) await parte('configuración, bloque 4', () => configuracionBloque4(navegador));
   if (toca('configuracion', 'configuracion5')) await parte('configuración, bloque 5', () => configuracionBloque5(navegador));
   // Falla del sistema el último día para corregir (P277, 28/12/2026)

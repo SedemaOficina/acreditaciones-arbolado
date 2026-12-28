@@ -95,7 +95,7 @@
   <section class="config-editor" aria-labelledby="t-parametro" data-editor hidden>
     <h3 class="titulo-paso" id="t-parametro" data-editor-titulo>Cambiar un valor</h3>
     <p class="bajada" data-editor-bajada></p>
-    <form id="form-parametro" data-formkit="manual" action="#" method="post">
+    <form id="form-parametro" data-formkit="manual" data-cambios action="#" method="post">
       <input type="hidden" id="clave" name="clave" value="" data-campo="clave" data-auxiliar data-uso="Qué valor se cambia (apd.parametro.clave); lo pone la página según el botón.">
       <input type="hidden" id="nivel" name="nivel" value="A" data-campo="nivel" data-auxiliar data-uso="Nivel del valor (apd.parametro.nivel): en el B se pide el fundamento; lo pone la página.">
       <input type="hidden" id="forma" name="forma" value="valor" data-campo="forma" data-auxiliar data-uso="Si el valor se escribe en un campo o, el mantenimiento, en tres (día, de y a); lo pone la página.">
@@ -153,7 +153,7 @@
   <section class="config-editor" aria-labelledby="t-cupo-curso" data-editor-cupo hidden>
     <h3 class="titulo-paso" id="t-cupo-curso" data-cupo-titulo>Cambiar los cupos</h3>
     <p class="bajada" data-cupo-bajada></p>
-    <form id="form-cupo-curso" data-formkit="manual" action="#" method="post">
+    <form id="form-cupo-curso" data-formkit="manual" data-cambios action="#" method="post">
       <input type="hidden" id="curso" name="curso" value="" data-campo="curso" data-auxiliar data-uso="Qué curso se cambia (apd.curso, tipo y modalidad); lo pone la página según el botón.">
       <div class="campo" data-campo="cupo_minimo" data-requerido data-formato="texto" data-uso="Personas mínimas para confirmar un grupo del curso (apd.curso.cupo_minimo).">
         <label class="etiqueta" for="cupo_minimo">Cupo mínimo</label>
@@ -191,7 +191,7 @@
   <section class="config-editor" aria-labelledby="t-inhabil" data-editor-inhabil hidden>
     <h3 class="titulo-paso" id="t-inhabil">Agregar un día inhábil</h3>
     <p class="bajada">De lunes a viernes. Los plazos en días hábiles que corren ese día se recorren un día; las citas y los grupos ya dados no se mueven solos.</p>
-    <form id="form-inhabil" data-formkit="manual" action="#" method="post">
+    <form id="form-inhabil" data-formkit="manual" data-cambios action="#" method="post">
       <div class="campo" data-campo="fecha" data-formato="fecha-dma" data-requerido data-uso="Día inhábil (apd.dia_inhabil.fecha).">
         <label class="etiqueta" for="fecha">Fecha</label>
         <p class="ayuda" id="ay-fecha">Día, mes y año, de lunes a viernes. Las diagonales se ponen solas. También puede elegirla en el calendario.</p>
@@ -222,7 +222,7 @@
   <section class="config-editor" aria-labelledby="t-falla" data-editor-falla hidden>
     <h3 class="titulo-paso" id="t-falla">Registrar una falla del sistema</h3>
     <p class="bajada">Una por cada día. Después de registrarla no se cambia ni se quita.</p>
-    <form id="form-falla" data-formkit="manual" action="#" method="post">
+    <form id="form-falla" data-formkit="manual" data-cambios action="#" method="post">
       <div class="campo" data-campo="falla_fecha" data-formato="fecha-dma" data-requerido data-uso="Día en que falló el sistema (apd.falla_sistema.fecha).">
         <label class="etiqueta" for="falla_fecha">Día de la falla</label>
         <p class="ayuda" id="ay-falla_fecha">Hoy o un día hábil anterior. También puede elegirlo en el calendario.</p>
@@ -265,6 +265,7 @@
 <script src="formkit/js/iconos.js?v=1.9.8" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.8" defer></script>
 <script src="formkit/modulos/modal/modal.js?v=1.9.8" defer></script>
+<script src="formkit/modulos/cambios/cambios.js?v=1.9.8" defer></script>
 <script src="formkit/modulos/resultado/resultado.js?v=1.9.8" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.9.8" defer></script>
 <script src="app/configuracion.js?v=0.178" defer></script>
