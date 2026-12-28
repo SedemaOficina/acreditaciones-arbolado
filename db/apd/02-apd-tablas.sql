@@ -104,6 +104,25 @@ COMMENT ON COLUMN apd.dia_inhabil.activo IS 'false: ya no es inhábil (se regist
 COMMENT ON COLUMN apd.dia_inhabil.registrado_por IS 'Cuenta del personal (acceso) que lo registró o lo cambió por última vez; la pone la base';
 COMMENT ON COLUMN apd.dia_inhabil.actualizado_en IS 'Último cambio';
 
+CREATE TABLE apd.falla_sistema (
+  fecha                      date          NOT NULL,
+  motivo                     text          NOT NULL,
+  limite_nuevo               date          NOT NULL DEFAULT current_date,
+  solicitudes_ampliadas      integer       NOT NULL DEFAULT 0,
+  registrada_por             text          NOT NULL DEFAULT '',
+  registrada_en              timestamptz   NOT NULL DEFAULT now(),
+  CONSTRAINT falla_sistema_pk PRIMARY KEY (fecha),
+  CONSTRAINT falla_sistema_motivo_ck CHECK (length(trim(motivo)) > 0),
+  CONSTRAINT falla_sistema_limite_ck CHECK (limite_nuevo > fecha)
+);
+COMMENT ON TABLE apd.falla_sistema IS 'Días en que falló el sistema (P277, decisión de Liber del 28/12/2026): lo registra la administración, con el motivo, y se amplía el plazo de corrección sólo a quienes vencían ese día, un día hábil por cada día de falla (apd.limite_correccion). No cambia ni se borra: a esas personas ya se les avisó su plazo nuevo.';
+COMMENT ON COLUMN apd.falla_sistema.fecha IS 'Día hábil en que falló el sistema';
+COMMENT ON COLUMN apd.falla_sistema.motivo IS 'Qué falló (por ejemplo, «Sin servicio desde las 14:00»)';
+COMMENT ON COLUMN apd.falla_sistema.limite_nuevo IS 'Hasta cuándo corrigen quienes vencían ese día: el día hábil siguiente al registro de la falla; lo pone la base';
+COMMENT ON COLUMN apd.falla_sistema.solicitudes_ampliadas IS 'A cuántas solicitudes se les amplió el plazo al registrarla; lo pone la base';
+COMMENT ON COLUMN apd.falla_sistema.registrada_por IS 'Cuenta del personal (acceso) que la registró; la pone la base';
+COMMENT ON COLUMN apd.falla_sistema.registrada_en IS 'Cuándo se registró; lo pone la base';
+
 CREATE TABLE apd.requisito (
   clave                      text          NOT NULL,
   nombre                     text          NOT NULL,

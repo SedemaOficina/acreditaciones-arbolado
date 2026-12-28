@@ -144,6 +144,12 @@ calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación regis
 - Sábados y domingos son inhábiles (P150): `apd.es_habil(día)`; los plazos en días hábiles se cuentan con
   `apd.suma_dias_habiles(desde, n)` y `apd.dias_habiles_entre(desde, hasta)`, sin ellos. El calendario de festivos de la
   Gaceta está pendiente (P150) y se agrega en `apd.es_habil`.
+- Fallas del sistema (28/12/2026; R17): `apd.falla_sistema` guarda el día y el motivo. La registra sólo la administración
+  (`falla_de_administracion`), de hoy o de un día anterior (`falla_futura`) que sea hábil (`falla_en_inhabil`), una vez por día.
+  La base pone el plazo nuevo, que es el día hábil siguiente al registro, y cuántas solicitudes amplía; cada una queda en la
+  bitácora (`plazo_ampliado`). Una falla registrada no se cambia ni se borra. El último día para corregir lo da
+  `apd.limite_correccion(observada_en)`: el día 20 hábil y, si ese día falló, el plazo nuevo; si también falla el nuevo, se
+  corre otra vez (`apd.tras_fallas`).
 - La espera de grupo es prioritaria desde `dias_alerta_espera` (15) días (P143: la Secretaría asigna grupo en 15 días si se
   completa el cupo mínimo).
 - En la espera sólo se agrupan en bloque las instituciones de gobierno local y federal (`apd.es_gobierno(tipo)`:
@@ -316,7 +322,7 @@ Parámetros editables (su cambio queda en la bitácora, `cambio_parametro`), en 
 |---|---|---|
 | `dias_habiles_cita` | 20 | La cita de cotejo documental, al validar y al dar una cita nueva: del siguiente día hábil al día 20 hábil (`cita_fuera_de_plazo`); el calendario de «Revisar» y de «Cita de cotejo documental» y su ayuda dicen el rango |
 | `dias_habiles_revision` | 10 | «Mis trámites» dice hasta cuándo se revisa una solicitud enviada |
-| `dias_habiles_correccion` | 20 | «Mis trámites» dice «Corrige a más tardar el …»; todavía no hay tarea que cierre la solicitud al vencer (P23) |
+| `dias_habiles_correccion` | 20 | «Mis trámites» dice «Corrige a más tardar el …», con la ampliación si ese día falló el sistema (`apd.limite_correccion`); todavía no hay tarea que cierre la solicitud al vencer (P23) |
 
 La bandeja de revisión todavía marca la espera en días naturales con los valores de prueba 3 y 10 (P199, abierto).
 

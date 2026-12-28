@@ -43,6 +43,8 @@ GRANT SELECT ON apd.cuota TO apd_api;
 GRANT UPDATE (concepto, monto, fundamento, vigente_desde) ON apd.cuota TO apd_api;
 GRANT SELECT, INSERT ON apd.dia_inhabil TO apd_api;
 GRANT UPDATE (motivo, fundamento, activo) ON apd.dia_inhabil TO apd_api;
+-- Fallas del sistema (P277): se registran y se leen; no cambian ni se borran
+GRANT SELECT, INSERT ON apd.falla_sistema TO apd_api;
 GRANT UPDATE (nombre, dias_duracion, dias_minimos_asistencia, calificacion_minima, cupo_minimo, cupo_maximo, activo,
               pago_concepto, pago_monto, pago_fundamento, pago_vigente_desde)
   ON apd.curso TO apd_api;

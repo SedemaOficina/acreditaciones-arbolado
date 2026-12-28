@@ -786,6 +786,16 @@
   {
    "fecha": "2026-09-17T12:00:00-06:00",
    "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → con_observacion · La imagen de la identificación no es legible.",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "959f8f5b-6496-475b-a7e5-6b3002a74788",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-09-17T12:00:00-06:00",
+   "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -797,16 +807,6 @@
    "fecha": "2026-09-17T12:00:00-06:00",
    "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "959f8f5b-6496-475b-a7e5-6b3002a74788",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-09-17T12:00:00-06:00",
-   "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → con_observacion · La imagen de la identificación no es legible.",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "959f8f5b-6496-475b-a7e5-6b3002a74788",
@@ -1046,7 +1046,7 @@
   {
    "fecha": "2026-10-01T12:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "40667225-9eca-40ea-af57-1873c1fbb62f",
@@ -1056,7 +1056,7 @@
   {
    "fecha": "2026-10-01T12:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "40667225-9eca-40ea-af57-1873c1fbb62f",
@@ -1076,7 +1076,7 @@
   {
    "fecha": "2026-10-01T12:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "7b7f0039-8490-4d6a-a1d6-7d410e52356a",
@@ -1086,7 +1086,7 @@
   {
    "fecha": "2026-10-01T12:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "7b7f0039-8490-4d6a-a1d6-7d410e52356a",
@@ -1286,6 +1286,16 @@
   {
    "fecha": "2026-10-07T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "241d2caa-9f29-4006-ae59-f6e8f594208e",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-10-07T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -1300,26 +1310,6 @@
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "241d2caa-9f29-4006-ae59-f6e8f594208e",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-10-07T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "241d2caa-9f29-4006-ae59-f6e8f594208e",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-10-07T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "2cf233d2-9822-4810-a51a-92a7db05352d",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -1347,6 +1337,16 @@
    "fecha": "2026-10-07T13:00:00-06:00",
    "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "2cf233d2-9822-4810-a51a-92a7db05352d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-10-07T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "2e6962df-6c5e-4334-ada1-77e8a4d88118",
@@ -1356,7 +1356,7 @@
   {
    "fecha": "2026-10-07T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "2e6962df-6c5e-4334-ada1-77e8a4d88118",
@@ -1386,7 +1386,7 @@
   {
    "fecha": "2026-10-07T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "4f024511-6131-4de3-adc7-53295f3154bc",
@@ -1406,20 +1406,10 @@
   {
    "fecha": "2026-10-07T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "4f024511-6131-4de3-adc7-53295f3154bc",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-10-07T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "5687c62e-b19c-4470-a017-98e1749fa2a6",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -1437,6 +1427,16 @@
    "fecha": "2026-10-07T13:00:00-06:00",
    "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "5687c62e-b19c-4470-a017-98e1749fa2a6",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-10-07T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "5687c62e-b19c-4470-a017-98e1749fa2a6",
@@ -1466,16 +1466,6 @@
   {
    "fecha": "2026-10-07T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "8c6f2e74-cdb4-4211-a15d-725ae6118989",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-10-07T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -1487,6 +1477,16 @@
    "fecha": "2026-10-07T13:00:00-06:00",
    "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "8c6f2e74-cdb4-4211-a15d-725ae6118989",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-10-07T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "94f1487a-3e47-4361-a972-7555eba72d13",
@@ -1496,7 +1496,7 @@
   {
    "fecha": "2026-10-07T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "94f1487a-3e47-4361-a972-7555eba72d13",
@@ -2576,16 +2576,6 @@
   {
    "fecha": "2026-10-22T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "d3f09d69-c624-44e3-a024-4e381d947d1c",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-10-22T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -2597,6 +2587,16 @@
    "fecha": "2026-10-22T13:00:00-06:00",
    "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "d3f09d69-c624-44e3-a024-4e381d947d1c",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-10-22T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "d3f09d69-c624-44e3-a024-4e381d947d1c",
@@ -2826,7 +2826,7 @@
   {
    "fecha": "2026-10-28T12:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → con_observacion · El comprobante de domicilio no se lee completo.",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
@@ -2836,7 +2836,7 @@
   {
    "fecha": "2026-10-28T12:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → con_observacion · El comprobante de domicilio no se lee completo.",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
@@ -2936,16 +2936,6 @@
   {
    "fecha": "2026-10-29T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "06748579-e01c-4080-a173-626b3b627301",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-10-29T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -2956,6 +2946,26 @@
   {
    "fecha": "2026-10-29T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "06748579-e01c-4080-a173-626b3b627301",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-10-29T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "07d4a6aa-a9dc-4a8d-ab9b-2d160ef88ab2",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-10-29T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -2979,14 +2989,14 @@
    "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "07d4a6aa-a9dc-4a8d-ab9b-2d160ef88ab2",
+   "entidad_id": "15b83ccb-c3b6-4643-a8cc-eab52e82f7c4",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
   {
    "fecha": "2026-10-29T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "15b83ccb-c3b6-4643-a8cc-eab52e82f7c4",
@@ -2997,16 +3007,6 @@
    "fecha": "2026-10-29T13:00:00-06:00",
    "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "15b83ccb-c3b6-4643-a8cc-eab52e82f7c4",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-10-29T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "15b83ccb-c3b6-4643-a8cc-eab52e82f7c4",
@@ -3046,7 +3046,7 @@
   {
    "fecha": "2026-10-29T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "8e6df1a2-b0c3-4593-a568-89f6bb92ba71",
@@ -3066,7 +3066,7 @@
   {
    "fecha": "2026-10-29T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "8e6df1a2-b0c3-4593-a568-89f6bb92ba71",
@@ -3076,7 +3076,7 @@
   {
    "fecha": "2026-10-29T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "d79fc8f7-0d75-4035-ad05-923eac896d97",
@@ -3096,7 +3096,7 @@
   {
    "fecha": "2026-10-29T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "d79fc8f7-0d75-4035-ad05-923eac896d97",
@@ -3696,16 +3696,6 @@
   {
    "fecha": "2026-11-04T12:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "be77b640-f273-4b9c-a210-4cf42032fefe",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-04T12:00:00-06:00",
-   "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → con_observacion · La imagen de la identificación no es legible.",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -3717,6 +3707,16 @@
    "fecha": "2026-11-04T12:00:00-06:00",
    "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "be77b640-f273-4b9c-a210-4cf42032fefe",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-04T12:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "be77b640-f273-4b9c-a210-4cf42032fefe",
@@ -3976,6 +3976,16 @@
   {
    "fecha": "2026-11-05T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "1759ede0-b552-483b-a06f-08000e4be66b",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-05T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -3996,10 +4006,10 @@
   {
    "fecha": "2026-11-05T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "1759ede0-b552-483b-a06f-08000e4be66b",
+   "entidad_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -4029,16 +4039,6 @@
    "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "31049a7e-cd8a-4784-ad85-bb2ba1b742aa",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-05T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
    "entidad_id": "31400823-5d56-4bea-a84b-d8fd24067d18",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
@@ -4056,7 +4056,7 @@
   {
    "fecha": "2026-11-05T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "31400823-5d56-4bea-a84b-d8fd24067d18",
@@ -4066,7 +4066,7 @@
   {
    "fecha": "2026-11-05T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "34dfa928-2cf3-4179-aad6-9951a4039c96",
@@ -4086,7 +4086,7 @@
   {
    "fecha": "2026-11-05T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "34dfa928-2cf3-4179-aad6-9951a4039c96",
@@ -4126,7 +4126,7 @@
   {
    "fecha": "2026-11-05T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
@@ -4146,20 +4146,10 @@
   {
    "fecha": "2026-11-05T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-05T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
+   "entidad_id": "8c20cac9-f8fd-4552-a169-9b7318a47df2",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -4186,10 +4176,10 @@
   {
    "fecha": "2026-11-05T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "e1956a9a-1d25-4553-a0e0-640f734b2d5c",
+   "entidad_id": "aef33c52-afd3-4c60-a500-0481d2cc192a",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -4217,6 +4207,16 @@
    "fecha": "2026-11-05T13:00:00-06:00",
    "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "e1956a9a-1d25-4553-a0e0-640f734b2d5c",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-05T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "e7c5f613-0a6e-454b-ae75-fa65d7946fbd",
@@ -4226,7 +4226,7 @@
   {
    "fecha": "2026-11-05T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "e7c5f613-0a6e-454b-ae75-fa65d7946fbd",
@@ -4380,6 +4380,26 @@
    "entidad": "solicitud",
    "usuario": "persona75@ejemplo.local",
    "entidad_id": "56a5e924-db23-47c1-ad4b-094c7343c163",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "solicitante"
+  },
+  {
+   "fecha": "2026-11-06T09:30:00-06:00",
+   "accion": "alta",
+   "detalle": "APD-S-2026-00067 · poda nueva",
+   "entidad": "solicitud",
+   "usuario": "persona79@ejemplo.local",
+   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "solicitante"
+  },
+  {
+   "fecha": "2026-11-06T10:00:00-06:00",
+   "accion": "estado",
+   "detalle": "borrador → enviada",
+   "entidad": "solicitud",
+   "usuario": "persona79@ejemplo.local",
+   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "solicitante"
   },
@@ -4660,6 +4680,26 @@
    "entidad": "solicitud",
    "usuario": "persona19@ejemplo.local",
    "entidad_id": "e0e7160d-6687-4008-a655-f59b73be99c2",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "solicitante"
+  },
+  {
+   "fecha": "2026-11-09T09:30:00-06:00",
+   "accion": "alta",
+   "detalle": "APD-S-2026-00064 · poda nueva",
+   "entidad": "solicitud",
+   "usuario": "persona76@ejemplo.local",
+   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "solicitante"
+  },
+  {
+   "fecha": "2026-11-09T10:00:00-06:00",
+   "accion": "estado",
+   "detalle": "borrador → enviada",
+   "entidad": "solicitud",
+   "usuario": "persona76@ejemplo.local",
+   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "solicitante"
   },
@@ -5366,10 +5406,50 @@
   {
    "fecha": "2026-11-10T12:00:00-06:00",
    "accion": "documento",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-10T12:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-10T12:00:00-06:00",
+   "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → con_observacion · La identificación oficial está vencida: carga una vigente.",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-10T12:00:00-06:00",
+   "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → con_observacion · La identificación corregida está vencida.",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "be77b640-f273-4b9c-a210-4cf42032fefe",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-10T12:00:00-06:00",
+   "accion": "estado",
+   "detalle": "enviada → con_observaciones",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -5696,6 +5776,16 @@
   {
    "fecha": "2026-11-11T12:00:00-06:00",
    "accion": "documento",
+   "detalle": "comprobante_domicilio: pendiente → con_observacion · El comprobante de domicilio tiene más de tres meses de antigüedad.",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "90586261-c297-4bbb-a26e-f4996813ca79",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-11T12:00:00-06:00",
+   "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -5716,10 +5806,30 @@
   {
    "fecha": "2026-11-11T12:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → con_observacion · El comprobante de domicilio tiene más de tres meses de antigüedad.",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "90586261-c297-4bbb-a26e-f4996813ca79",
+   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-11T12:00:00-06:00",
+   "accion": "documento",
+   "detalle": "comprobante_domicilio: pendiente → con_observacion · El comprobante de domicilio está a nombre de otra persona y no trae una carta de quien es titular.",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-11T12:00:00-06:00",
+   "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -5734,6 +5844,16 @@
    "usuario_tipo": "personal"
   },
   {
+   "fecha": "2026-11-11T12:00:00-06:00",
+   "accion": "estado",
+   "detalle": "enviada → con_observaciones",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "cita_asignada",
    "detalle": "sin cita → 18/11/2026 10:00",
@@ -5780,6 +5900,26 @@
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "e0e7160d-6687-4008-a655-f59b73be99c2",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-12T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "comprobante_estudios: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "2a28deb7-ddd6-4f8a-a566-1c9d223c9543",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-12T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "2a28deb7-ddd6-4f8a-a566-1c9d223c9543",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -5826,46 +5966,6 @@
   {
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_estudios: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "2a28deb7-ddd6-4f8a-a566-1c9d223c9543",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-12T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "2a28deb7-ddd6-4f8a-a566-1c9d223c9543",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-12T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "curriculum_vitae: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "306eec9e-d380-4863-a224-2ec99c0db9c3",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-12T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "306eec9e-d380-4863-a224-2ec99c0db9c3",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-12T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -5886,6 +5986,16 @@
   {
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "306eec9e-d380-4863-a224-2ec99c0db9c3",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-12T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "comprobante_estudios: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -5897,6 +6007,16 @@
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "306eec9e-d380-4863-a224-2ec99c0db9c3",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-12T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "curriculum_vitae: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "306eec9e-d380-4863-a224-2ec99c0db9c3",
@@ -5916,7 +6036,7 @@
   {
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_estudios: pendiente → aceptado",
+   "detalle": "curriculum_vitae: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "681ceade-c182-4744-a05a-9b010d895515",
@@ -5936,16 +6056,6 @@
   {
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobantes_experiencia: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "681ceade-c182-4744-a05a-9b010d895515",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-12T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -5956,7 +6066,7 @@
   {
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "curriculum_vitae: pendiente → aceptado",
+   "detalle": "comprobantes_experiencia: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "681ceade-c182-4744-a05a-9b010d895515",
@@ -5966,10 +6076,10 @@
   {
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "curriculum_vitae: pendiente → aceptado",
+   "detalle": "comprobante_estudios: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "c29e004e-9ef6-4416-aedc-9d32f7196171",
+   "entidad_id": "681ceade-c182-4744-a05a-9b010d895515",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -6016,7 +6126,7 @@
   {
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "curriculum_vitae: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "c29e004e-9ef6-4416-aedc-9d32f7196171",
@@ -6027,6 +6137,16 @@
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "c29e004e-9ef6-4416-aedc-9d32f7196171",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-12T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "comprobantes_experiencia: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "e0e7160d-6687-4008-a655-f59b73be99c2",
@@ -6046,17 +6166,7 @@
   {
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "e0e7160d-6687-4008-a655-f59b73be99c2",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-12T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "comprobantes_experiencia: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "e0e7160d-6687-4008-a655-f59b73be99c2",
@@ -6077,6 +6187,16 @@
    "fecha": "2026-11-12T13:00:00-06:00",
    "accion": "documento",
    "detalle": "comprobante_estudios: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "e0e7160d-6687-4008-a655-f59b73be99c2",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-12T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "e0e7160d-6687-4008-a655-f59b73be99c2",
@@ -6314,26 +6434,6 @@
    "usuario_tipo": "solicitante"
   },
   {
-   "fecha": "2026-11-17T09:30:00-06:00",
-   "accion": "alta",
-   "detalle": "APD-S-2026-00067 · poda nueva",
-   "entidad": "solicitud",
-   "usuario": "persona79@ejemplo.local",
-   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "solicitante"
-  },
-  {
-   "fecha": "2026-11-17T10:00:00-06:00",
-   "accion": "estado",
-   "detalle": "borrador → enviada",
-   "entidad": "solicitud",
-   "usuario": "persona79@ejemplo.local",
-   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "solicitante"
-  },
-  {
    "fecha": "2026-11-17T11:00:00-06:00",
    "accion": "estado",
    "detalle": "borrador → enviada",
@@ -6546,6 +6646,16 @@
   {
    "fecha": "2026-11-17T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "7633d714-b1c9-4b8a-a9ad-3f3f0c53bbad",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-17T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -6557,16 +6667,6 @@
    "fecha": "2026-11-17T13:00:00-06:00",
    "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "7633d714-b1c9-4b8a-a9ad-3f3f0c53bbad",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-17T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "7633d714-b1c9-4b8a-a9ad-3f3f0c53bbad",
@@ -6914,46 +7014,6 @@
    "usuario_tipo": "solicitante"
   },
   {
-   "fecha": "2026-11-19T12:00:00-06:00",
-   "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-19T12:00:00-06:00",
-   "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → con_observacion · La identificación oficial está vencida: carga una vigente.",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-19T12:00:00-06:00",
-   "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-19T12:00:00-06:00",
-   "accion": "estado",
-   "detalle": "enviada → con_observaciones",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
    "fecha": "2026-11-19T13:00:00-06:00",
    "accion": "cita_asignada",
    "detalle": "sin cita → 24/11/2026 10:00",
@@ -6976,7 +7036,7 @@
   {
    "fecha": "2026-11-19T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "17056b92-0473-4a4d-a14f-124cadf6f57f",
@@ -6986,7 +7046,7 @@
   {
    "fecha": "2026-11-19T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "17056b92-0473-4a4d-a14f-124cadf6f57f",
@@ -7356,6 +7416,16 @@
   {
    "fecha": "2026-11-20T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "37da0097-0e62-473a-a81a-a37eee0a71b0",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-20T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -7379,16 +7449,6 @@
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "37da0097-0e62-473a-a81a-a37eee0a71b0",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-20T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
    "entidad_id": "44408b1a-8a06-45a0-a93b-892046106e75",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
@@ -7406,20 +7466,10 @@
   {
    "fecha": "2026-11-20T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "44408b1a-8a06-45a0-a93b-892046106e75",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-20T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "45ec195a-99d1-45c5-a54c-edcf60fa832a",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -7436,10 +7486,30 @@
   {
    "fecha": "2026-11-20T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "45ec195a-99d1-45c5-a54c-edcf60fa832a",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-20T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "45ec195a-99d1-45c5-a54c-edcf60fa832a",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-20T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "6d5c9b69-28df-4e2b-abba-9e330889bf08",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -7457,16 +7527,6 @@
    "fecha": "2026-11-20T13:00:00-06:00",
    "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "6d5c9b69-28df-4e2b-abba-9e330889bf08",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-20T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "6d5c9b69-28df-4e2b-abba-9e330889bf08",
@@ -7566,7 +7626,7 @@
   {
    "fecha": "2026-11-20T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "8fafa213-b04e-42ba-a953-730932001632",
@@ -7576,7 +7636,7 @@
   {
    "fecha": "2026-11-20T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "8fafa213-b04e-42ba-a953-730932001632",
@@ -7596,7 +7656,7 @@
   {
    "fecha": "2026-11-20T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "aee19a9d-dad2-47b5-a7f4-45ad5b401cc2",
@@ -7606,7 +7666,7 @@
   {
    "fecha": "2026-11-20T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "aee19a9d-dad2-47b5-a7f4-45ad5b401cc2",
@@ -7656,7 +7716,7 @@
   {
    "fecha": "2026-11-20T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "d58bee09-aabd-489a-a260-3d712657dd23",
@@ -7666,7 +7726,7 @@
   {
    "fecha": "2026-11-20T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "d58bee09-aabd-489a-a260-3d712657dd23",
@@ -7680,6 +7740,16 @@
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "d58bee09-aabd-489a-a260-3d712657dd23",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-20T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "e5dde1cf-0672-4973-ad7e-876ff4081a5c",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -7697,16 +7767,6 @@
    "fecha": "2026-11-20T13:00:00-06:00",
    "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "e5dde1cf-0672-4973-ad7e-876ff4081a5c",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-20T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "e5dde1cf-0672-4973-ad7e-876ff4081a5c",
@@ -8806,16 +8866,6 @@
   {
    "fecha": "2026-11-25T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "c40fca56-0d6d-44e1-ac44-d9bc1d54fda2",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-25T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -8827,6 +8877,16 @@
    "fecha": "2026-11-25T13:00:00-06:00",
    "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "c40fca56-0d6d-44e1-ac44-d9bc1d54fda2",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-25T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "c40fca56-0d6d-44e1-ac44-d9bc1d54fda2",
@@ -9486,6 +9546,16 @@
   {
    "fecha": "2026-11-26T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "3beaf588-0e51-4066-abfe-82494dbfb48b",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-26T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -9506,10 +9576,10 @@
   {
    "fecha": "2026-11-26T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "3beaf588-0e51-4066-abfe-82494dbfb48b",
+   "entidad_id": "3d41b571-ec44-49a4-a71d-25d0bfcb1b8e",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -9539,14 +9609,14 @@
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "3d41b571-ec44-49a4-a71d-25d0bfcb1b8e",
+   "entidad_id": "862317b0-b00f-479c-a846-8aa5d454502e",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
   {
    "fecha": "2026-11-26T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "862317b0-b00f-479c-a846-8aa5d454502e",
@@ -9569,16 +9639,6 @@
    "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "862317b0-b00f-479c-a846-8aa5d454502e",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-26T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
    "entidad_id": "878eecbd-db6f-42a6-a453-538554e90c94",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
@@ -9596,7 +9656,7 @@
   {
    "fecha": "2026-11-26T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "878eecbd-db6f-42a6-a453-538554e90c94",
@@ -9606,7 +9666,7 @@
   {
    "fecha": "2026-11-26T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "b5a443ca-aa59-42d7-a5bc-29a9c7849de7",
@@ -9616,7 +9676,7 @@
   {
    "fecha": "2026-11-26T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "b5a443ca-aa59-42d7-a5bc-29a9c7849de7",
@@ -9660,6 +9720,16 @@
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "dbf130f6-3e31-4577-a076-c5a9067ecc1d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-26T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "fc4ab476-fbcb-4dce-a5a3-ecf3e1af83b7",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -9677,16 +9747,6 @@
    "fecha": "2026-11-26T13:00:00-06:00",
    "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "fc4ab476-fbcb-4dce-a5a3-ecf3e1af83b7",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-26T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "fc4ab476-fbcb-4dce-a5a3-ecf3e1af83b7",
@@ -9886,16 +9946,6 @@
   {
    "fecha": "2026-11-27T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "0817c281-7552-418b-ae7e-bc65c9853c2a",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-27T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -9916,10 +9966,10 @@
   {
    "fecha": "2026-11-27T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "4a9d8271-cc23-4855-ac32-0db91bfab3cb",
+   "entidad_id": "0817c281-7552-418b-ae7e-bc65c9853c2a",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -9936,7 +9986,37 @@
   {
    "fecha": "2026-11-27T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "4a9d8271-cc23-4855-ac32-0db91bfab3cb",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-27T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "d565891a-2323-4184-a21c-a46ec8a3cdf0",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-27T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "comprobante_estudios: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "d565891a-2323-4184-a21c-a46ec8a3cdf0",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-27T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "d565891a-2323-4184-a21c-a46ec8a3cdf0",
@@ -9966,27 +10046,7 @@
   {
    "fecha": "2026-11-27T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "d565891a-2323-4184-a21c-a46ec8a3cdf0",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-27T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "curriculum_vitae: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "d565891a-2323-4184-a21c-a46ec8a3cdf0",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-27T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "d565891a-2323-4184-a21c-a46ec8a3cdf0",
@@ -10056,7 +10116,7 @@
   {
    "fecha": "2026-11-28T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "1c7d9bf5-f37a-4dd9-adf6-b315af8f9b9f",
@@ -10066,7 +10126,7 @@
   {
    "fecha": "2026-11-28T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "1c7d9bf5-f37a-4dd9-adf6-b315af8f9b9f",
@@ -10106,16 +10166,6 @@
   {
    "fecha": "2026-11-29T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "a4db2d39-b369-4f3c-a3de-4eaa2141283b",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-11-29T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -10127,6 +10177,16 @@
    "fecha": "2026-11-29T13:00:00-06:00",
    "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "a4db2d39-b369-4f3c-a3de-4eaa2141283b",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-11-29T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "a4db2d39-b369-4f3c-a3de-4eaa2141283b",
@@ -10520,26 +10580,6 @@
    "entidad": "solicitud",
    "usuario": "persona44@ejemplo.local",
    "entidad_id": "954ade18-45da-43d9-af50-52758ce4030d",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "solicitante"
-  },
-  {
-   "fecha": "2026-12-01T09:30:00-06:00",
-   "accion": "alta",
-   "detalle": "APD-S-2026-00064 · poda nueva",
-   "entidad": "solicitud",
-   "usuario": "persona76@ejemplo.local",
-   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "solicitante"
-  },
-  {
-   "fecha": "2026-12-01T10:00:00-06:00",
-   "accion": "estado",
-   "detalle": "borrador → enviada",
-   "entidad": "solicitud",
-   "usuario": "persona76@ejemplo.local",
-   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "solicitante"
   },
@@ -11396,16 +11436,6 @@
   {
    "fecha": "2026-12-02T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "033e10a6-2e84-417c-a810-42dcb6c3119b",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-12-02T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -11426,10 +11456,10 @@
   {
    "fecha": "2026-12-02T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "40ec133d-5a02-4018-a95b-fd3adbb8d7b2",
+   "entidad_id": "033e10a6-2e84-417c-a810-42dcb6c3119b",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -11456,10 +11486,10 @@
   {
    "fecha": "2026-12-02T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "b3c00ca5-dba8-4e2e-aa18-4347341f2a9d",
+   "entidad_id": "40ec133d-5a02-4018-a95b-fd3adbb8d7b2",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -11486,7 +11516,27 @@
   {
    "fecha": "2026-12-02T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "b3c00ca5-dba8-4e2e-aa18-4347341f2a9d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-02T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "b4495a68-486a-4be8-a7e9-002609f19571",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-02T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "b4495a68-486a-4be8-a7e9-002609f19571",
@@ -11506,10 +11556,20 @@
   {
    "fecha": "2026-12-02T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "f647b4f6-96fa-4ad8-a3e8-702e87c767f8",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-02T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
-   "entidad_id": "b4495a68-486a-4be8-a7e9-002609f19571",
+   "entidad_id": "f647b4f6-96fa-4ad8-a3e8-702e87c767f8",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -11526,16 +11586,6 @@
   {
    "fecha": "2026-12-02T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "f647b4f6-96fa-4ad8-a3e8-702e87c767f8",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-12-02T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -11546,7 +11596,7 @@
   {
    "fecha": "2026-12-02T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "comprobante_estudios: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "f647b4f6-96fa-4ad8-a3e8-702e87c767f8",
@@ -11557,16 +11607,6 @@
    "fecha": "2026-12-02T13:00:00-06:00",
    "accion": "documento",
    "detalle": "comprobantes_experiencia: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "f647b4f6-96fa-4ad8-a3e8-702e87c767f8",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-12-02T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "comprobante_estudios: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "f647b4f6-96fa-4ad8-a3e8-702e87c767f8",
@@ -11766,7 +11806,7 @@
   {
    "fecha": "2026-12-03T12:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "curriculum_vitae: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "7805290c-7228-47d0-a4ca-27cdcd315311",
@@ -11786,7 +11826,7 @@
   {
    "fecha": "2026-12-03T12:00:00-06:00",
    "accion": "documento",
-   "detalle": "curriculum_vitae: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "7805290c-7228-47d0-a4ca-27cdcd315311",
@@ -11825,51 +11865,11 @@
   },
   {
    "fecha": "2026-12-03T12:00:00-06:00",
-   "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-12-03T12:00:00-06:00",
-   "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-12-03T12:00:00-06:00",
-   "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → con_observacion · El comprobante de domicilio está a nombre de otra persona y no trae una carta de quien es titular.",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-12-03T12:00:00-06:00",
    "accion": "estado",
    "detalle": "enviada → con_observaciones",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "7805290c-7228-47d0-a4ca-27cdcd315311",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-12-03T12:00:00-06:00",
-   "accion": "estado",
-   "detalle": "enviada → con_observaciones",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "e1ba4e34-5cbb-4425-ad76-a9e5fcea253d",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -11936,7 +11936,7 @@
   {
    "fecha": "2026-12-03T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "06b2e9bb-5af9-40cc-ac7b-2d82c273b1f6",
@@ -11956,7 +11956,7 @@
   {
    "fecha": "2026-12-03T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "06b2e9bb-5af9-40cc-ac7b-2d82c273b1f6",
@@ -11996,16 +11996,6 @@
   {
    "fecha": "2026-12-03T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "b1f3ca85-dc22-4955-adc5-b881be27739d",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-12-03T13:00:00-06:00",
-   "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -12016,7 +12006,7 @@
   {
    "fecha": "2026-12-03T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "b1f3ca85-dc22-4955-adc5-b881be27739d",
@@ -12027,6 +12017,16 @@
    "fecha": "2026-12-03T13:00:00-06:00",
    "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "b1f3ca85-dc22-4955-adc5-b881be27739d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-03T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "e5caea11-1e46-4af8-a85f-31df5abc9189",
@@ -12046,7 +12046,7 @@
   {
    "fecha": "2026-12-03T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "e5caea11-1e46-4af8-a85f-31df5abc9189",
@@ -12296,6 +12296,16 @@
   {
    "fecha": "2026-12-04T13:00:00-06:00",
    "accion": "documento",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "954ade18-45da-43d9-af50-52758ce4030d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-04T13:00:00-06:00",
+   "accion": "documento",
    "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
@@ -12307,16 +12317,6 @@
    "fecha": "2026-12-04T13:00:00-06:00",
    "accion": "documento",
    "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
-   "entidad": "solicitud",
-   "usuario": "revision.ficticia",
-   "entidad_id": "954ade18-45da-43d9-af50-52758ce4030d",
-   "procedencia": "192.0.2.10",
-   "usuario_tipo": "personal"
-  },
-  {
-   "fecha": "2026-12-04T13:00:00-06:00",
-   "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "954ade18-45da-43d9-af50-52758ce4030d",
@@ -12626,7 +12626,7 @@
   {
    "fecha": "2026-12-07T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "08f41145-e95d-4477-a69b-4e77da0e9035",
@@ -12636,7 +12636,7 @@
   {
    "fecha": "2026-12-07T13:00:00-06:00",
    "accion": "documento",
-   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "08f41145-e95d-4477-a69b-4e77da0e9035",
@@ -13010,6 +13010,26 @@
    "entidad": "solicitud",
    "usuario": "facturacion.ficticio",
    "entidad_id": "b1f3ca85-dc22-4955-adc5-b881be27739d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-08T18:30:00-06:00",
+   "accion": "falla_sistema",
+   "detalle": "Sin servicio de las 14:00 a las 18:00. · solicitudes ampliadas: 1",
+   "entidad": "falla_sistema",
+   "usuario": "administracion.prueba",
+   "entidad_id": "2026-12-08",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-08T18:30:00-06:00",
+   "accion": "plazo_ampliado",
+   "detalle": "corrección: del 08/12/2026 al 09/12/2026, por falla del sistema",
+   "entidad": "solicitud",
+   "usuario": "administracion.prueba",
+   "entidad_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },

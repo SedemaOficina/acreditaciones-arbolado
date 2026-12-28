@@ -186,7 +186,8 @@
   /* ----- Configuración (bloque 3, 13/12/2026) -----
      Cambios de un parámetro ({ tipo: 'parametro', clave, valor, motivo, fundamento, perfil, por, en }) y del calendario
      de días inhábiles ({ tipo: 'dia_inhabil', fecha, motivo, fundamento, activo, perfil, por, en }), en orden. Como la
-     base (apd.parametro_cambio, apd.dia_inhabil_cambio): el que no cumple la regla no se aplica. */
+     falla_sistema: una falla del sistema (P277), con lo que la base pondría: limite_nuevo y solicitudes_ampliadas. Como la
+     base (apd.parametro_cambio, apd.dia_inhabil_cambio, apd.falla_sistema_alta): el que no cumple la regla no se aplica. */
   const eventosConfiguracion = () => { const v = leeLs(CLAVES.configuracion, []); return Array.isArray(v) ? v : []; };
   function guardaEventoConfiguracion(e) {
     const ev = Object.assign({ en: new Date().toISOString() }, e);
@@ -202,6 +203,7 @@
     const historial = [];
     if (!eventos.length) return Object.assign({}, datos, { configuracion_historial: historial });
     const d = Object.assign({}, datos, { parametro: (datos.parametro || []).map((p) => Object.assign({}, p)), dia_inhabil: (datos.dia_inhabil || []).map((x) => Object.assign({}, x)),
+      falla_sistema: (datos.falla_sistema || []).slice(),
       curso: (datos.curso || []).map((c) => Object.assign({}, c)), organizacion: (datos.organizacion || []).map((o) => Object.assign({}, o)),
       carrera: (datos.carrera || []).map((c) => Object.assign({}, c)), catalogo_alias: (datos.catalogo_alias || []).map((a) => Object.assign({}, a)) });
     const APDg = global.APD;
@@ -238,6 +240,12 @@
           d.dia_inhabil.push({ fecha: f, motivo, fundamento: fundamento || null, activo: true });
         }
         historial.push({ entidad: 'dia_inhabil', id: f, activo, motivo, fundamento, por: e.por || '', en: e.en });
+      } else if (e.tipo === 'falla_sistema') {
+        const f = String(e.fecha || '');
+        const limite = String(e.limite_nuevo || '');
+        if (e.perfil !== 'administracion' || !motivo || ![f, limite].every((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)) || limite <= f || f > datos.fecha_corte
+          || d.falla_sistema.some((x) => String(x.fecha).slice(0, 10) === f)) continue;
+        d.falla_sistema.push({ fecha: f, motivo, limite_nuevo: limite, solicitudes_ampliadas: Number(e.solicitudes_ampliadas) || 0, registrada_por: e.por || '', registrada_en: e.en });
       } else if (e.tipo === 'catalogo') {
         const h = cambioDeCatalogo(d, e, motivo);
         if (h) historial.push(Object.assign(h, { motivo, por: e.por || '', en: e.en }));

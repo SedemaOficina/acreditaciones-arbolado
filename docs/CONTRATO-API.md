@@ -6,7 +6,7 @@ Generado por `herramientas/generar-contrato.mjs` (`npm run contrato`) desde `doc
 **Qué es.** Lo que cada pantalla le pide al servidor y lo que el servidor le contesta. Es el bloque 1 de la mudanza al SIA:
 define la conexión, no construye el servidor. Con esto, las pantallas y el servidor se pueden hacer por separado y embonar.
 
-**Qué abarca.** 100 llamadas: 42 para leer y 58 para guardar. Cubre las pantallas del sitio, sus formularios y las acciones que hoy simula la versión de
+**Qué abarca.** 102 llamadas: 43 para leer y 59 para guardar. Cubre las pantallas del sitio, sus formularios y las acciones que hoy simula la versión de
 prueba. La herramienta lo compara con la base, los formularios y las pantallas en cada prueba de GitHub: si alguno
 cambia y el contrato no, la prueba falla y dice qué falta.
 
@@ -24,7 +24,7 @@ cambia y el contrato no, la prueba falla y dice qué falta.
 | Examen en línea | 11 |
 | Personal: credenciales, reposiciones y acreditaciones | 13 |
 | Personal: facturación | 4 |
-| Personal: material, configuración y catálogos | 10 |
+| Personal: material, configuración y catálogos | 12 |
 
 ## 1. Cómo se conectan las pantallas
 
@@ -108,7 +108,7 @@ La respuesta trae `avisos: [{ clave, caso, a }]`, con la dirección a medias (`f
 mandó. Por eso las listas del personal ya no llevan correos. Las claves y los casos son los de
 `sitio/app/correos.js` (`T2.pausa` es la clave `T2`, caso `pausa`); `docs/AVISOS-POR-CORREO.md` numera distinto. Son estos:
 
-`C1` Confirmar el correo (alta de la cuenta o activación del registro anterior) · `C2` Restablecer la contraseña · `C3` Cambio de contraseña · `C4` Cambio de correo · `C5` Entrada bloqueada por intentos fallidos · `C6` Bienvenida · `C7` Cuenta desbloqueada · `C8` Dato corregido · `S1` Solicitud enviada · `S2` Solicitud con observaciones · `S3` Observaciones por vencer · `S4` Solicitud cerrada por no corregir a tiempo · `S5` Documentos validados: cita de cotejo documental · `S6` Solicitud rechazada · `S7` Solicitud cerrada: se agotaron las oportunidades de corrección · `S8` Corrección recibida · `S9` Solicitud cancelada · `S10` Solicitud reabierta · `T1` Un día antes de la cita · `T2` Resultado de la cita · `T3` Cuenta bloqueada por identidad · `T4` Documento correcto recibido · `T5` Cita reprogramada · `F1` Factura disponible · `G1` Grupo asignado · `G2` Cambio o cancelación del grupo, o baja · `G3` Un día antes del curso · `G4` Resultado del examen · `A1` Acreditación entregada · `A2` Se abre la renovación, 90 días antes del vencimiento · `A3` Falta un mes para el vencimiento, 30 días antes · `A4` Una semana antes del vencimiento · `A5` El día que vence · `A6` Vencida, todavía renovable · `A7` Un mes antes de que termine el año para renovar · `A8` Acreditación cancelada · `A9` Reposición de la credencial · `D2` Pausas de cotejo documental vencidas sin retomarse.
+`C1` Confirmar el correo (alta de la cuenta o activación del registro anterior) · `C2` Restablecer la contraseña · `C3` Cambio de contraseña · `C4` Cambio de correo · `C5` Entrada bloqueada por intentos fallidos · `C6` Bienvenida · `C7` Cuenta desbloqueada · `C8` Dato corregido · `S1` Solicitud enviada · `S2` Solicitud con observaciones · `S3` Observaciones por vencer · `S4` Solicitud cerrada por no corregir a tiempo · `S5` Documentos validados: cita de cotejo documental · `S6` Solicitud rechazada · `S7` Solicitud cerrada: se agotaron las oportunidades de corrección · `S8` Corrección recibida · `S9` Solicitud cancelada · `S10` Solicitud reabierta · `S11` Plazo para corregir ampliado por falla del sistema · `T1` Un día antes de la cita · `T2` Resultado de la cita · `T3` Cuenta bloqueada por identidad · `T4` Documento correcto recibido · `T5` Cita reprogramada · `F1` Factura disponible · `G1` Grupo asignado · `G2` Cambio o cancelación del grupo, o baja · `G3` Un día antes del curso · `G4` Resultado del examen · `A1` Acreditación entregada · `A2` Se abre la renovación, 90 días antes del vencimiento · `A3` Falta un mes para el vencimiento, 30 días antes · `A4` Una semana antes del vencimiento · `A5` El día que vence · `A6` Vencida, todavía renovable · `A7` Un mes antes de que termine el año para renovar · `A8` Acreditación cancelada · `A9` Reposición de la credencial · `D2` Pausas de cotejo documental vencidas sin retomarse.
 
 Por decidir, sin llamada: `F2` Credencial retenida por saldo de la institución (depende de los pagos en parcialidades (P219)) · `D3` Correos que rebotaron (propuesto) · `D4` Pendientes del día (propuesto, opcional) · `D5` Solicitudes por facturar (propuesto).
 
@@ -246,7 +246,7 @@ Todo lo de «Mis trámites». Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `tramites`
-- **Devuelve:** `persona.propia`, `solicitud.propia`, `documento.propio`, `cita.propia`, `revision.propia`, `acreditacion.propia`, `reposicion.propia`, `grupo.propio`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `requisito.publico`, `cuota.vigente`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`, `correccion.propia`, `solicitud.cotejo_pausa`, `solicitud.cita_motivo`, `solicitud.cita_anterior`, `solicitud.reprogramada_motivo`, `solicitud.reabierta_motivo`, `acreditacion.situacion`
+- **Devuelve:** `persona.propia`, `solicitud.propia`, `documento.propio`, `cita.propia`, `revision.propia`, `acreditacion.propia`, `reposicion.propia`, `grupo.propio`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `requisito.publico`, `cuota.vigente`, `parametro.publico`, `dias.inhabiles`, `falla.publica`, `curso.reglas`, `correccion.propia`, `solicitud.cotejo_pausa`, `solicitud.cita_motivo`, `solicitud.cita_anterior`, `solicitud.reprogramada_motivo`, `solicitud.reabierta_motivo`, `acreditacion.situacion`
 
 #### `GET /perfil`
 
@@ -1184,7 +1184,7 @@ Los valores de operación, con su último cambio. Bloque 5.
 
 - **Quién:** Instructores y Capacitación; Dirección; Administración del sistema
 - **Pantallas:** `configuracion`
-- **Devuelve:** `parametro.configuracion`, `curso.configuracion`, `cuota.vigente`, `dias.configuracion`, `configuracion_historial`
+- **Devuelve:** `parametro.configuracion`, `curso.configuracion`, `cuota.vigente`, `dias.configuracion`, `falla.configuracion`, `configuracion_historial`
 - Quién cambia cada valor lo dicen sus niveles; quien no lo cambia, lo lee.
 
 #### `PUT /personal/configuracion/parametros/:clave`
@@ -1224,6 +1224,26 @@ Agregar un día inhábil, o quitarlo (`activo: false`). Bloque 5.
 - **Guarda:** `dia_inhabil` (alta; cambia motivo, fundamento, activo)
 - **Responde:** `dias.configuracion`
 - **Rechazos propios:** `dia_inhabil_de_administracion`
+
+#### `GET /personal/configuracion/fallas/:fecha/alcance`
+
+A cuántas personas ampliaría el plazo una falla de ese día, y hasta cuándo. Bloque 5.
+
+- **Quién:** Administración del sistema
+- **Pantallas:** `configuracion`
+- **Devuelve:** Además, cuántas solicitudes vencían ese día y la fecha nueva; sin datos de personas. `falla.configuracion`
+
+#### `POST /personal/configuracion/fallas`
+
+Registrar un día de falla del sistema: amplía el plazo para corregir de quienes vencían ese día y les avisa. Bloque 5.
+
+- **Quién:** Administración del sistema
+- **Pantallas:** `configuracion`
+- **Recibe:** formulario `config-falla`
+- **Guarda:** `falla_sistema` (alta)
+- **Responde:** `falla.configuracion`
+- **Correos:** S11
+- **Rechazos propios:** `falla_de_administracion`, `falla_futura`, `falla_en_inhabil`
 
 #### `GET /personal/catalogos`
 
@@ -1294,6 +1314,8 @@ Cada conjunto es lo más que una llamada puede devolver de esa tabla. Ampliar un
 | `parametro.configuracion` | `parametro` | clave, valor, descripcion, nombre, nivel, tema, tipo, actualizado_en, actualizado_por |
 | `dias.inhabiles` | `dia_inhabil` | fecha, motivo, activo |
 | `dias.configuracion` | `dia_inhabil` | fecha, motivo, fundamento, activo, registrado_por, actualizado_en |
+| `falla.publica` | `falla_sistema` | fecha, limite_nuevo |
+| `falla.configuracion` | `falla_sistema` | fecha, motivo, limite_nuevo, solicitudes_ampliadas, registrada_por, registrada_en |
 | `correccion.propia` | `correccion` | solicitud_id, dato, corregida_en. *Solo qué se corrigió y cuándo* |
 | `correccion.renglon` | `correccion` | id, solicitante_id, solicitud_id, dato, valor_anterior, valor_nuevo, motivo, pedida_en, corregida_por, perfil, corregida_en |
 | `dato.corregible` | `dato_corregible` | clave, nombre, entidad, hasta, evidencia, activo |
@@ -1352,9 +1374,9 @@ Están los códigos de `db/apd/03-apd-reglas.sql`. Los de 500 significan que el 
 `ERROR_INTERNO` y el detalle queda en el registro. `cuenta_bloqueada_intentos` sale como `CREDENCIALES_INVALIDAS` y
 `no_es_de_la_persona` como `NO_EXISTE`. En «Crea tu cuenta», `correo_registrado` no sale: la respuesta es la de siempre.
 
-- **400** (79): `acta_requerida`, `acta_sin_cambio`, `adscripcion_no_coincide`, `ajuste_sin_motivo`, `anticipacion`, `archivo_grande`, `baja_sin_motivo`, `cancelacion_sin_fundamento`, `cancelacion_sin_motivo`, `carrera_sin_nombre`, `catalogo_destino_no_valido`, `catalogo_juntar_y_corregir`, `catalogo_sin_motivo`, `cita_en_fin_de_semana`, `cita_fuera_de_horario`, `cita_fuera_de_plazo`, `correccion_estudios_incompletos`, `correccion_sin_motivo`, `correccion_sin_origen`, `cotejo_sin_documento`, `cotejo_sin_motivo`, `cupo_curso_sin_fundamento`, `cupo_curso_sin_motivo`, `cupo_fuera_de_rango`, `curp_sin_motivo`, `curso_en_fin_de_semana`, `dato_no_corregible`, `datos_para_confirmar`, `desbloqueo_sin_motivo`, `deshacer_entrega_sin_motivo`, `deterioro_sin_acta`, `dia_inexistente`, `entrega_futura`, `experiencia_insuficiente`, `factura_emisor`, `factura_generica`, `factura_insuficiente`, `factura_no_ingreso`, `factura_ppd`, `factura_sin_timbre`, `factura_xml_invalido`, `falta_perfil`, `faltan_documentos`, `faltan_documentos_kobo`, `faltan_documentos_previos`, `faltan_estudios`, `folio_fiscal_repetido`, `formato_no_admitido`, `grupo_incompleto`, `grupo_sin_semana`, `hora_examen_fuera_de_horario`, `hora_fuera_de_horario`, `inicio_muy_lejano`, `menor_de_edad`, `monto_sin_fundamento`, `monto_sin_motivo`, `observaciones_vacias`, `organizacion_sin_nombre`, `parametro_forma`, `parametro_horas`, `parametro_sin_fundamento`, `parametro_sin_motivo`, `quitar_factura_sin_motivo`, `reabrir_sin_cita`, `reabrir_sin_motivo`, `rechazo_sin_motivo`, `regresar_cotejo_sin_cita`, `regresar_cotejo_sin_motivo`, `reposicion_sin_motivo`, `reprogramar_sin_motivo`, `requisito_ajeno`, `sin_acuse_entrega`, `sin_adscripcion`, `sin_cita`, `sin_constancia`, `sin_credencial_devuelta`, `sin_factura`, `sin_foto_credencial`, `sin_respuesta_factura`
+- **400** (81): `acta_requerida`, `acta_sin_cambio`, `adscripcion_no_coincide`, `ajuste_sin_motivo`, `anticipacion`, `archivo_grande`, `baja_sin_motivo`, `cancelacion_sin_fundamento`, `cancelacion_sin_motivo`, `carrera_sin_nombre`, `catalogo_destino_no_valido`, `catalogo_juntar_y_corregir`, `catalogo_sin_motivo`, `cita_en_fin_de_semana`, `cita_fuera_de_horario`, `cita_fuera_de_plazo`, `correccion_estudios_incompletos`, `correccion_sin_motivo`, `correccion_sin_origen`, `cotejo_sin_documento`, `cotejo_sin_motivo`, `cupo_curso_sin_fundamento`, `cupo_curso_sin_motivo`, `cupo_fuera_de_rango`, `curp_sin_motivo`, `curso_en_fin_de_semana`, `dato_no_corregible`, `datos_para_confirmar`, `desbloqueo_sin_motivo`, `deshacer_entrega_sin_motivo`, `deterioro_sin_acta`, `dia_inexistente`, `entrega_futura`, `experiencia_insuficiente`, `factura_emisor`, `factura_generica`, `factura_insuficiente`, `factura_no_ingreso`, `factura_ppd`, `factura_sin_timbre`, `factura_xml_invalido`, `falla_en_inhabil`, `falla_futura`, `falta_perfil`, `faltan_documentos`, `faltan_documentos_kobo`, `faltan_documentos_previos`, `faltan_estudios`, `folio_fiscal_repetido`, `formato_no_admitido`, `grupo_incompleto`, `grupo_sin_semana`, `hora_examen_fuera_de_horario`, `hora_fuera_de_horario`, `inicio_muy_lejano`, `menor_de_edad`, `monto_sin_fundamento`, `monto_sin_motivo`, `observaciones_vacias`, `organizacion_sin_nombre`, `parametro_forma`, `parametro_horas`, `parametro_sin_fundamento`, `parametro_sin_motivo`, `quitar_factura_sin_motivo`, `reabrir_sin_cita`, `reabrir_sin_motivo`, `rechazo_sin_motivo`, `regresar_cotejo_sin_cita`, `regresar_cotejo_sin_motivo`, `reposicion_sin_motivo`, `reprogramar_sin_motivo`, `requisito_ajeno`, `sin_acuse_entrega`, `sin_adscripcion`, `sin_cita`, `sin_constancia`, `sin_credencial_devuelta`, `sin_factura`, `sin_foto_credencial`, `sin_respuesta_factura`
 - **401** (1): `cuenta_bloqueada_intentos`
-- **403** (35): `ajuste_sin_permiso`, `avance_de_sistema`, `bloqueo_de_personal`, `cancelacion_sin_permiso`, `cancelar_sin_permiso`, `captura_de_personal`, `carga_de_personal`, `catalogo_sin_permiso`, `cierre_de_sistema`, `cita_de_personal`, `clasificacion_sin_permiso`, `confirmacion_sin_permiso`, `correccion_sin_permiso`, `cuota_de_personal`, `cupo_curso_sin_permiso`, `dato_de_la_secretaria`, `desbloqueo_sin_permiso`, `deshacer_entrega_sin_permiso`, `dia_inhabil_de_administracion`, `examen_sin_permiso`, `factura_de_facturacion`, `factura_de_personal`, `foto_de_personal`, `grupos_sin_permiso`, `grupos_solo_lectura`, `instructor_sin_permiso`, `material_de_capacitacion`, `monto_de_personal`, `parametro_no_editable`, `parametro_sin_permiso`, `reabrir_sin_permiso`, `regresar_cotejo_sin_permiso`, `reposicion_de_la_persona`, `reposicion_de_personal`, `reposicion_solo_consulta`
+- **403** (36): `ajuste_sin_permiso`, `avance_de_sistema`, `bloqueo_de_personal`, `cancelacion_sin_permiso`, `cancelar_sin_permiso`, `captura_de_personal`, `carga_de_personal`, `catalogo_sin_permiso`, `cierre_de_sistema`, `cita_de_personal`, `clasificacion_sin_permiso`, `confirmacion_sin_permiso`, `correccion_sin_permiso`, `cuota_de_personal`, `cupo_curso_sin_permiso`, `dato_de_la_secretaria`, `desbloqueo_sin_permiso`, `deshacer_entrega_sin_permiso`, `dia_inhabil_de_administracion`, `examen_sin_permiso`, `factura_de_facturacion`, `factura_de_personal`, `falla_de_administracion`, `foto_de_personal`, `grupos_sin_permiso`, `grupos_solo_lectura`, `instructor_sin_permiso`, `material_de_capacitacion`, `monto_de_personal`, `parametro_no_editable`, `parametro_sin_permiso`, `reabrir_sin_permiso`, `regresar_cotejo_sin_permiso`, `reposicion_de_la_persona`, `reposicion_de_personal`, `reposicion_solo_consulta`
 - **404** (1): `no_es_de_la_persona`
 - **409** (95): `acreditacion_ya_cancelada`, `acta_fuera_de_turno`, `anterior_no_corresponde`, `anterior_no_es_la_ultima`, `antes_de_inicio`, `asistencia_cerrada`, `baja_con_examen`, `bloqueo_por_identidad`, `calificacion_emitida`, `calificacion_fuera_de_plazo`, `cancelacion_no_vigente`, `cancelar_tras_cotejo`, `carga_fuera_de_turno`, `carrera_sin_clasificar`, `catalogo_nombre_en_uso`, `catalogo_ya_juntada`, `cita_abierta`, `cita_cerrada`, `cita_futura`, `cita_horario_lleno`, `cita_transicion`, `combinado_con_lugares`, `con_derecho_examen`, `correccion_con_grupo`, `correccion_factura_compartida`, `correccion_perfil_no_cumple`, `correccion_solo_observado`, `correo_registrado`, `cotejo_sin_cita`, `cupo_fuera_de_integracion`, `cupo_maximo`, `cupo_minimo`, `curso_fijo`, `curso_inactivo`, `debe_renovar`, `devuelta_fuera_de_turno`, `dia_futuro`, `documento_sustituido`, `documentos_sin_aceptar`, `documentos_sin_cotejar`, `entrega_con_reposicion`, `entrega_de_cancelada`, `entrega_ya_registrada`, `factura_compartida`, `factura_de_otro_pago`, `factura_fuera_de_cita`, `factura_fuera_de_turno`, `factura_publico_una`, `factura_retirada`, `faltan_calificaciones`, `fecha_examen`, `foto_confirmada`, `foto_sin_confirmar`, `foto_sustituida`, `grupo_cerrado`, `grupo_no_en_curso`, `grupo_por_iniciar`, `grupo_propio_sin_gobierno`, `grupos_simultaneos`, `inscripcion_inactiva`, `otra_organizacion`, `otro_curso`, `pausa_vencida`, `perfil_no_cumple`, `poda_menos_de_dos_anios`, `reabrir_con_otra_activa`, `reabrir_destino`, `reabrir_fuera_de_plazo`, `reabrir_sin_destino`, `rechazo_sin_causa`, `renovacion_anticipada`, `renovacion_cancelada`, `renovacion_de_cancelada`, `renovacion_vencida`, `reposicion_en_curso`, `reposicion_no_vigente`, `reposicion_sin_entrega`, `reprogramacion_agotada`, `revision_fuera_de_turno`, `revision_ya_registrada`, `sigue_inscrita`, `sin_derecho_examen`, `sin_factura_grupo`, `sin_fotografia`, `sin_instructor`, `sin_pase_de_lista`, `sin_poda_vigente`, `solicitud_activa`, `solicitud_cerrada`, `solicitud_no_aprobada`, `solicitud_no_lista`, `solicitudes_del_dia`, `solo_pase_de_lista`, `transicion_invalida`, `transicion_reposicion`
 - **500** (33): `acreditacion_inmutable`, `acreditacion_no_corresponde`, `alta_fuera_de_borrador`, `alta_fuera_de_integracion`, `bitacora_directa`, `calificacion_no_se_escribe`, `campo_inmutable`, `cita_fuera_de_turno`, `cita_sin_cancelacion`, `cita_sin_reprogramar`, `disparador_ajeno`, `documento_inmutable`, `emision_con_otra_fecha`, `entrega_al_emitir`, `expediente_fijo`, `factura_inmutable`, `foto_en_plazo`, `foto_inmutable`, `foto_vigente`, `inasistencia_anulada`, `inscripcion_inmutable`, `migracion_sin_permiso`, `migrada_con_serie`, `migrada_futura`, `migrada_sin_numero`, `parametro_inexistente`, `resultado_no_corresponde`, `revision_sin_responsable`, `simulacion_prohibida`, `sin_acreditacion`, `sin_examen`, `sin_inscripcion`, `sin_revision`

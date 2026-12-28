@@ -420,6 +420,12 @@
       // observaciones (P02, P199; decisión de Liber del 26/10/2026 de tomarlo como parámetro). Todavía no hay tarea que cierre
       // la solicitud al vencer (P23).
       const limite = APD.limiteCorreccion(datos, s);
+      // El sistema falló su último día (P277): por qué cambió la fecha; la nueva va en el recuadro de abajo
+      const ampliado = APD.ampliacionCorreccion(datos, s);
+      if (ampliado) {
+        cambio.push(FormKit.aviso(el('div', { class: 'aviso', 'data-plazo-ampliado': '' }), { tono: 'neutro', titulo: 'Se amplió tu plazo para corregir',
+          texto: `El sistema falló el ${comoLista(ampliado.dias.map((x) => fechaCorta(x)))}, cuando vencía tu plazo. La fecha de arriba ya es la nueva.` }));
+      }
       sigue = { texto: `Recibiste las observaciones el ${fechaCorta(s.estado_desde)}. Tienes ${APD.parametro(datos, 'dias_habiles_correccion') || 20} días hábiles para corregir: si no reenvías tu solicitud a tiempo, se cierra.`,
         pasos: APD.ESTADOS.con_observaciones.sigue.pasos };
       recuadro([['Corrige a más tardar el', fechaLarga(limite)]]);

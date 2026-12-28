@@ -11,6 +11,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`curso`](#curso) — Los cuatro cursos: tipo de acreditación por modalidad. Guarda duración, asistencia mínima, calificación mínima y cupos vigentes; un grupo copia los cupos al crearse.
 - [`cuota`](#cuota) — Cuotas que no son de un curso: hoy, la reposición de la credencial (P140, sesión de trabajo del 23/10/2026). Como el pago de cada curso: el monto lo actualiza el personal con la publicación que lo fija y desde cuándo aplica (cambia cada año); cada cambio queda en la bitácora.
 - [`dia_inhabil`](#dia_inhabil) — Días inhábiles además de los sábados y domingos (lineamientos, art. 7: los del art. 71 de la Ley de Procedimiento Administrativo de la Ciudad de México y los que determine la Secretaría por acuerdo publicado en la Gaceta). No se cuentan en los plazos en días hábiles ni se programan en ellos citas ni cursos (apd.es_habil). Lo que ya estaba notificado no se mueve solo (art. 8). Configuración, 13/12/2026: lo registra la administración; no se borra, se desactiva, y cada cambio queda en la bitácora.
+- [`falla_sistema`](#falla_sistema) — Días en que falló el sistema (P277, decisión de Liber del 28/12/2026): lo registra la administración, con el motivo, y se amplía el plazo de corrección sólo a quienes vencían ese día, un día hábil por cada día de falla (apd.limite_correccion). No cambia ni se borra: a esas personas ya se les avisó su plazo nuevo.
 - [`requisito`](#requisito) — Catálogo de requisitos. Un requisito es un documento que se carga o un registro que el sistema comprueba en su propio padrón.
 - [`requisito_curso`](#requisito_curso) — Qué requisitos pide cada curso, en qué orden. Editable: agregar o quitar un documento no requiere programar.
 - [`organizacion`](#organizacion) — Catálogo de instituciones de adscripción: empresas, consultorías o particulares; dependencias de la Ciudad de México; alcaldías; dependencias federales; instituciones educativas. Sirve para agrupar la demanda; no inscribe ni paga. Las 16 alcaldías y las dependencias que el formulario ofrece por nombre (SOBSE, SEDEMA y sus Direcciones Generales, PAOT, CFE, UNAM) vienen en el catálogo inicial con su clave; las demás las agrega la base cuando una persona escribe un nombre nuevo.
@@ -126,6 +127,25 @@ Restricciones e índices:
 - `CONSTRAINT dia_inhabil_pk PRIMARY KEY (fecha)`
 - `CONSTRAINT dia_inhabil_motivo_ck CHECK (length(trim(motivo)) > 0)`
 - `CONSTRAINT dia_inhabil_entre_semana_ck CHECK (extract(isodow FROM fecha) < 6)`
+
+## falla_sistema
+
+Días en que falló el sistema (P277, decisión de Liber del 28/12/2026): lo registra la administración, con el motivo, y se amplía el plazo de corrección sólo a quienes vencían ese día, un día hábil por cada día de falla (apd.limite_correccion). No cambia ni se borra: a esas personas ya se les avisó su plazo nuevo.
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `fecha` | `date` | Sí | Día hábil en que falló el sistema |
+| `motivo` | `text` | Sí | Qué falló (por ejemplo, «Sin servicio desde las 14:00») |
+| `limite_nuevo` | `date` | Sí | Hasta cuándo corrigen quienes vencían ese día: el día hábil siguiente al registro de la falla; lo pone la base (por omisión: `current_date`) |
+| `solicitudes_ampliadas` | `integer` | Sí | A cuántas solicitudes se les amplió el plazo al registrarla; lo pone la base (por omisión: `0`) |
+| `registrada_por` | `text` | Sí | Cuenta del personal (acceso) que la registró; la pone la base (por omisión: `''`) |
+| `registrada_en` | `timestamptz` | Sí | Cuándo se registró; lo pone la base (por omisión: `now()`) |
+
+Restricciones e índices:
+
+- `CONSTRAINT falla_sistema_pk PRIMARY KEY (fecha)`
+- `CONSTRAINT falla_sistema_motivo_ck CHECK (length(trim(motivo)) > 0)`
+- `CONSTRAINT falla_sistema_limite_ck CHECK (limite_nuevo > fecha)`
 
 ## requisito
 

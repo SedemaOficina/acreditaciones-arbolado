@@ -30,6 +30,7 @@ const TABLAS = {
   curso: 'tipo_acreditacion, modalidad',
   cuota: 'clave',
   dia_inhabil: 'fecha',
+  falla_sistema: 'fecha',
   requisito: 'clave',
   requisito_curso: 'tipo_acreditacion, modalidad, orden',
   organizacion: 'nombre',

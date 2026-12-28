@@ -37,6 +37,7 @@
       ['Tus documentos', [
         ['¿Qué documentos necesito?', ['Depende de la acreditación y de si es nueva o renovación.'], 'pasos-y-requisitos.html#t-requisitos', 'Ver los requisitos'],
         ['No puedo cargar un documento', [`Debe ser PDF, medir hasta ${APD.tamano(n('tamano_maximo_archivo_bytes'))} y no tener contraseña.`, 'Si le tomaste una foto, conviértela a PDF antes de cargarla.']],
+        ['¿Y si el sistema falla el último día para corregir?', ['La Secretaría amplía tu plazo un día hábil y te avisa por correo. No tienes que pedirlo.', 'Tu fecha nueva aparece en «Mis trámites».'], 'tramites.html', 'Ir a Mis trámites'],
         ['¿Qué comprobante de domicilio sirve?', ['De luz, agua, telefonía o internet, de no más de tres meses.']]
       ]],
       ['Tu cita y tu pago', [

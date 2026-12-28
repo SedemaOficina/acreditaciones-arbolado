@@ -4178,3 +4178,17 @@ Liber lo aprobó en la ficha del 27/12/2026 («Sí, todos»). El inventario est�
 - Parámetro nuevo `mantenimiento_programado`, en «Configuración», con sus reglas en la base.
 - Menú de pruebas: 23 paradas en «Cuando algo sale mal».
 - Pendientes nuevos: P275, P276 y P277. P253 queda al día. Correos y lineamientos, sin cambios hasta decidir P277.
+
+## 2026-12-28 · Bloque por asignar · Plazo de corrección ampliado por falla del sistema
+
+Liber lo decidió en la ficha del 28/12/2026 («Un día hábil por día de falla»). Cierra P277.
+
+- Base: tabla nueva `falla_sistema`, `apd.limite_correccion` y `apd.tras_fallas`. Sólo la administración la registra; de hoy o
+  de un día hábil anterior, una vez por día. Se amplía un día hábil a quienes vencían ese día, contado desde el registro.
+- «Configuración», sección «Fallas del sistema»: antes de registrar dice cuántas solicitudes se amplían y hasta cuándo.
+- «Mis trámites» y la notificación de observaciones dicen el plazo nuevo y por qué. La ayuda del trámite y la del personal lo explican.
+- Correo nuevo S11; la lista pasa de 42 a 43.
+- Datos ficticios: una solicitud que vence hoy y otra ya ampliada; parada nueva en el menú de pruebas.
+- Pruebas: ocho casos en `probar-base`, dos en `probar-esquemas` y `SOLO=falla` en `probar-sitio`.
+- `nueva-version.mjs` también pone la versión en `404.html` y `mantenimiento.html`, que se habían quedado en la 0.175.
+- Lineamientos: sin cambios aquí; el texto se ajusta en su propio hilo.

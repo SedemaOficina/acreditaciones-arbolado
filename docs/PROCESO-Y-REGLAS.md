@@ -84,7 +84,7 @@ diferencia, manda `DECISIONES.md`.
 | Plazo | Días |
 |---|---|
 | Revisar la solicitud | 10 días hábiles |
-| Corregir observaciones (2 oportunidades) | 20 días hábiles |
+| Corregir observaciones (2 oportunidades) | 20 días hábiles; un día hábil más por cada día de falla del sistema, si vencía ese día (R17) |
 | Dar la cita después de validar | 20 días hábiles |
 | Reabrir un cierre por error | 10 días hábiles |
 | Prioridad en la espera de grupo | 15 días |
@@ -204,6 +204,7 @@ renueva (R63).
 | Configuración de nivel B (con fundamento de la Gaceta) y cupos de cada curso | — | — | — | ◐ | — | ◐ | ● | — |
 | Cambiar el costo de un curso o la cuota de reposición (motivo y publicación) | — | — | — | — | — | ◐ | ● | — |
 | Calendario de días inhábiles | — | — | — | — | — | — | ● | — |
+| Registrar un día de falla del sistema, que amplía plazos de corrección | — | — | — | — | — | — | ● | — |
 | Catálogos de empresas y carreras: corregir, juntar y ocultar | — | — | — | — | — | ◐ | ● | — |
 | Configuración de nivel C (perfiles, bloqueo, edad mínima) | — | — | — | — | — | — | — | — |
 | Verificar una acreditación | ● | ● | ● | ● | ● | ● | ● | ● |
@@ -344,13 +345,13 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla.*
 
-**R17.** Plazos, en días hábiles (decisión 2026-10-23): 10 para revisar, 20 para corregir observaciones y la cita dentro de los 20 siguientes a la validación (P205, 26/10; si la cita se reprograma, desde el día en que se da la nueva). Son parámetros de nivel B (dias_habiles_revision, dias_habiles_correccion, dias_habiles_cita): sólo administración los cambia, con el acuerdo de la Gaceta. Los días hábiles excluyen sábados, domingos y los del calendario de días inhábiles (R60). La base todavía no cierra sola una solicitud cuyo plazo de corrección venció, y la prórroga de ese plazo queda pendiente (P222).
+**R17.** Plazos, en días hábiles (decisión 2026-10-23): 10 para revisar, 20 para corregir observaciones y la cita dentro de los 20 siguientes a la validación (P205, 26/10; si la cita se reprograma, desde el día en que se da la nueva). Son parámetros de nivel B (dias_habiles_revision, dias_habiles_correccion, dias_habiles_cita): sólo administración los cambia, con el acuerdo de la Gaceta. Los días hábiles excluyen sábados, domingos y los del calendario de días inhábiles (R60). Si el sistema falla el último día para corregir, el plazo se amplía un día hábil por cada día de falla (decisión de Liber del 28/12/2026, P277): la administración registra en «Configuración» el día y el motivo; la ampliación se aplica sola a quienes vencían ese día, se ve en «Mis trámites» y se avisa por correo (S11). El plazo nuevo es el día hábil siguiente al del registro, para que la persona tenga un día completo desde que se le avisa. Se registra la falla de hoy o de un día hábil anterior, una vez por día, y no se cambia ni se borra. La base todavía no cierra sola una solicitud cuyo plazo de corrección venció, y la prórroga de ese plazo a una sola persona queda pendiente (P222).
 
-*Origen: decisión. Vive en: Base (por aplicar) · pantalla. Último cambio: 20/12/2026.*
+*Origen: decisión. Vive en: Base (la ampliación por falla; el cierre, por aplicar) · pantalla · correo. Último cambio: 28/12/2026.*
 
-**R18.** Avisos a la persona: en «Mis trámites» ve en todo momento su estado y qué sigue: observaciones, cita y datos de pago, grupo, asistencia y calificación, y cuándo y dónde recoger su credencial. Cada cierre de paso muestra en pantalla el correo que se le envía; los avisos por correo están en la lista de correos de la plataforma (42). El sistema no se lanza sin correo (decisión del 17/10/2026, P23). El SIA ya tiene servicio de correo; falta acordar que cubra los avisos del trámite. Lugar: Vivero Nezahualcóyotl, Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco; con cita, curso o credencial por recoger, «Mis trámites» muestra la dirección junto a la cita; al pulsarla se abre en Google Maps. Faltan las referencias para llegar (P68) y qué pasa con quien no puede quedarse a recoger su credencial (P10).
+**R18.** Avisos a la persona: en «Mis trámites» ve en todo momento su estado y qué sigue: observaciones, cita y datos de pago, grupo, asistencia y calificación, y cuándo y dónde recoger su credencial. Cada cierre de paso muestra en pantalla el correo que se le envía; los avisos por correo están en la lista de correos de la plataforma (43). El sistema no se lanza sin correo (decisión del 17/10/2026, P23). El SIA ya tiene servicio de correo; falta acordar que cubra los avisos del trámite. Lugar: Vivero Nezahualcóyotl, Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco; con cita, curso o credencial por recoger, «Mis trámites» muestra la dirección junto a la cita; al pulsarla se abre en Google Maps. Faltan las referencias para llegar (P68) y qué pasa con quien no puede quedarse a recoger su credencial (P10).
 
-*Origen: pendiente. Vive en: Pantalla · SIA. Último cambio: 21/12/2026.*
+*Origen: pendiente. Vive en: Pantalla · SIA. Último cambio: 28/12/2026.*
 
 **R49.** Al validar y asignar la cita, el sistema da a la persona los datos para pagar: concepto, monto, referencia e instrucciones. Paga antes de la cita y presenta el comprobante en el cotejo documental. El monto es distinto para cada curso (poda nueva, poda renovación, dictaminador nueva, dictaminador renovación) y es configurable: lo actualiza sólo la administración, con motivo y sin programar, cuando la Gaceta Oficial publica uno nuevo, con la publicación y la fecha desde la que aplica; queda en la bitácora (decisión 2026-10-14). Quien ya tiene cita conserva el monto que se le indicó. Montos vigentes: pendientes (P16; hoy ficticios); lo que se paga sería una «cuota», no un «derecho» (P144). Referencia provisional (el folio sin guiones) hasta que Finanzas defina la referencia o línea de captura (P17). Se hace un solo pago por el monto total, con el IVA incluido, en ventanilla o por transferencia a la cuenta de la Secretaría que está en «Configuración»; no se aceptan cheques (P18, Liber, 21/12/2026). La persona guarda esos datos como imagen o los imprime desde «Mis trámites», para llevarlos a la ventanilla; no llevan su nombre ni su CURP (Liber, 22/12/2026).
 
@@ -564,6 +565,6 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla · correo. Último cambio: 23/12/2026.*
 
-**R80.** Sesión y mantenimiento (decisión de Liber del 27/12/2026): la sesión se cierra a la hora sin uso y a las 12 horas como máximo, con aviso dos minutos antes; lo escrito no se pierde. El examen en línea no lleva esta regla. La administración programa el mantenimiento en «Configuración» (parámetro mantenimiento_programado, nivel A) y las pantallas lo avisan desde una hora antes. Si el sistema falla el último día para corregir documentos, el plazo se amplía; falta definir cuánto y quién lo registra (P277).
+**R80.** Sesión y mantenimiento (decisión de Liber del 27/12/2026): la sesión se cierra a la hora sin uso y a las 12 horas como máximo, con aviso dos minutos antes; lo escrito no se pierde. El examen en línea no lleva esta regla. La administración programa el mantenimiento en «Configuración» (parámetro mantenimiento_programado, nivel A) y las pantallas lo avisan desde una hora antes. Si el sistema falla el último día para corregir documentos, el plazo se amplía (R17).
 
-*Origen: decisión. Vive en: Base · pantalla. Último cambio: 27/12/2026.*
+*Origen: decisión. Vive en: Base · pantalla. Último cambio: 28/12/2026.*

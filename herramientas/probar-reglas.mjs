@@ -2481,6 +2481,45 @@ const casos = [
      INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-12-19', 'Prueba automática');`],
   ['Un día inhábil no se borra: se desactiva', { sqlstate: '42501' }, null, `
      DELETE FROM apd.dia_inhabil;`],
+  // Falla del sistema el último día para corregir (P277, 28/12/2026): un día hábil más, sólo a quien vencía ese día
+  ['Con la falla registrada el mismo día, quien vencía ese día tiene el hábil siguiente; los demás conservan su plazo', 'ok', '2026-12-09 18:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     DO $$ DECLARE vencian integer := (SELECT count(*) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(estado_desde) = '2026-12-09');
+     otros text := (SELECT string_agg(folio || apd.limite_correccion(estado_desde), ',' ORDER BY folio) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(estado_desde) <> '2026-12-09');
+     BEGIN
+       ASSERT vencian = 2, vencian::text;
+       INSERT INTO apd.falla_sistema (fecha, motivo, solicitudes_ampliadas, registrada_por, limite_nuevo) VALUES ('2026-12-09', ' Prueba automática ', 99, 'otra', '2027-12-31');
+       ASSERT (SELECT (motivo, limite_nuevo, solicitudes_ampliadas, registrada_por) = ('Prueba automática', date '2026-12-10', 2, 'prueba.automatica') FROM apd.falla_sistema WHERE fecha = '2026-12-09');
+       ASSERT (SELECT count(*) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(estado_desde) = '2026-12-10') = 2;
+       ASSERT otros = (SELECT string_agg(folio || apd.limite_correccion(estado_desde), ',' ORDER BY folio) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(estado_desde) <> '2026-12-10');
+       ASSERT (SELECT count(*) FROM apd.bitacora WHERE accion = 'plazo_ampliado' AND detalle LIKE '%del 09/12/2026 al 10/12/2026%') = 2;
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'falla_sistema' AND entidad_id = '2026-12-09');
+     END $$;`],
+  ['Dos días seguidos de falla amplían dos días hábiles, sin contar el fin de semana', 'ok', '2026-12-10 18:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-10', 'Prueba automática');
+     SELECT set_config('apd.ahora_simulado', '2026-12-11 18:00-06', true);
+     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-11', 'Prueba automática');
+     DO $$ BEGIN ASSERT apd.tras_fallas('2026-12-10') = '2026-12-14'; ASSERT apd.tras_fallas('2026-12-11') = '2026-12-14';
+       ASSERT apd.tras_fallas('2026-12-14') = '2026-12-14'; END $$;`],
+  ['Una falla registrada días después da el hábil siguiente al registro, no uno que ya pasó', 'ok', '2026-12-16 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-11', 'Prueba automática');
+     DO $$ BEGIN ASSERT apd.tras_fallas('2026-12-11') = '2026-12-17'; END $$;`],
+  ['Las fallas del sistema sólo las registra el perfil de administración', { codigo: 'falla_de_administracion' }, '2026-12-09 18:00', `
+     ${COMO('personal')} ${PERFIL('directivo')}
+     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-09', 'Prueba automática');`],
+  ['Una falla de mañana no se registra', { codigo: 'falla_futura' }, '2026-12-09 18:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-10', 'Prueba automática');`],
+  ['Una falla en sábado no se registra: ningún plazo vencía', { codigo: 'falla_en_inhabil' }, '2026-12-09 18:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-05', 'Prueba automática');`],
+  ['La misma falla no se registra dos veces', { sqlstate: '23505' }, '2026-12-09 18:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-08', 'Prueba automática');`],
+  ['Una falla registrada no se cambia', { sqlstate: '42501' }, null, `
+     UPDATE apd.falla_sistema SET motivo = 'Otro';`],
   ['El tope para el primer día de un grupo sale de meses_tope_inicio_grupo (configuración, 13/12/2026)', { codigo: 'inicio_muy_lejano' }, '2026-12-09 10:00', `
      ${CAMBIA('meses_tope_inicio_grupo', '3')}
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, fecha_inicio) VALUES ('poda', 'renovacion', 'combinado', '2027-04-12');`],
