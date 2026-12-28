@@ -4213,3 +4213,4 @@ Cierra P242 y reduce P55 al cambio que hace la propia persona en «Mi perfil».
 - Correos: el texto de C4 queda escrito; la lista sigue en 43. Lineamientos, sin cambios.
 - Pruebas: casos nuevos en `probar-base` y `SOLO=corregir-correo` en `probar-sitio`.
 - Depende del SIA: que el servidor invalide los códigos ya enviados al correo anterior.
+- Pendiente nuevo: P281, lista de estos cambios para la Dirección.

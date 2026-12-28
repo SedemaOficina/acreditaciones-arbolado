@@ -999,6 +999,14 @@
       "desde": "2026-12-27",
       "titulo": "Conectar el aviso de un documento que no terminó de subir",
       "recomendacion": "El aviso «no terminó de subir» y «Continuar la subida» ya están hechos, pero en la versión de prueba nada se sube y solo se simulan. Se conectan cuando exista la carga de archivos de la API; confirmar con el SIA si se puede continuar una carga a medias o hay que empezarla otra vez."
+    },
+    {
+      "id": "P281",
+      "grupo": "liber",
+      "bloquea": "no",
+      "desde": "2026-12-28",
+      "titulo": "Que la Dirección pueda ver juntos los cambios de correo que hizo el personal",
+      "recomendacion": "Quien perdió su correo no lee el aviso que sale al anterior: si alguien del personal cambiara un correo sin la persona presente, sólo quedaría el registro. Propuesta (revisión de P242): una lista para la Dirección con cada cambio, quién lo hizo, cuándo, dónde y con qué motivo. Hoy eso se ve en la ficha de cada persona, en «Datos corregidos», y en la bitácora."
     }
   ],
   "resueltos": [
