@@ -147,7 +147,11 @@
     soporte: A.soporte,
     contrasena: { minimo: 12, letrasYNumeros: false, sinCuenta: false },
     codigo: { minutos: 15 },
-    textos: usted ? { entrar: 'Acceso para personal' } : { acude: 'Ve al' },
+    textos: usted ? { entrar: 'Acceso para personal' } : {
+      acude: 'Ve al',
+      // Con la salida de quien ya no puede abrir su correo (P242); la dirección y el horario van abajo, en «¿Necesitas ayuda?»
+      olvideBajada: 'Te llegará un código al correo de tu cuenta para crear una contraseña nueva. Si ya no usas ese correo, ve al Vivero con tu identificación oficial.'
+    },
     sesion: { aparte: A.aparte },
     servidor,
     alEntrar
