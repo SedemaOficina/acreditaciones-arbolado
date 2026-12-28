@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.178">
+<meta name="sia-version" content="0.180">
 <meta name="apd-sede" content="Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco)">
 <meta name="apd-horario" content="De lunes a viernes, de 9:00 a 15:00">
 <meta name="apd-soporte" content="soporte.sedema.cdmx@gmail.com">
@@ -22,10 +22,10 @@
 <link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.10.1">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.10.1">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.10.1">
-<link rel="stylesheet" href="errores-y-avisos/avisos.css?v=0.178">
-<link rel="stylesheet" href="app/apd.css?v=0.178">
+<link rel="stylesheet" href="errores-y-avisos/avisos.css?v=0.180">
+<link rel="stylesheet" href="app/apd.css?v=0.180">
 <noscript><link rel="stylesheet" href="errores-y-avisos/sin-js.css"></noscript>
-<!-- Sólo en la versión de prueba --><link rel="stylesheet" href="app/pruebas.css?v=0.178">
+<!-- Sólo en la versión de prueba --><link rel="stylesheet" href="app/pruebas.css?v=0.180">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -96,7 +96,7 @@
   <section class="config-editor" aria-labelledby="t-parametro" data-editor hidden>
     <h3 class="titulo-paso" id="t-parametro" data-editor-titulo>Cambiar un valor</h3>
     <p class="bajada" data-editor-bajada></p>
-    <form id="form-parametro" data-formkit="manual" action="#" method="post">
+    <form id="form-parametro" data-formkit="manual" data-cambios action="#" method="post">
       <input type="hidden" id="clave" name="clave" value="" data-campo="clave" data-auxiliar data-uso="Qué valor se cambia (apd.parametro.clave); lo pone la página según el botón.">
       <input type="hidden" id="nivel" name="nivel" value="A" data-campo="nivel" data-auxiliar data-uso="Nivel del valor (apd.parametro.nivel): en el B se pide el fundamento; lo pone la página.">
       <input type="hidden" id="forma" name="forma" value="valor" data-campo="forma" data-auxiliar data-uso="Si el valor se escribe en un campo o, el mantenimiento, en tres (día, de y a); lo pone la página.">
@@ -154,7 +154,7 @@
   <section class="config-editor" aria-labelledby="t-cupo-curso" data-editor-cupo hidden>
     <h3 class="titulo-paso" id="t-cupo-curso" data-cupo-titulo>Cambiar los cupos</h3>
     <p class="bajada" data-cupo-bajada></p>
-    <form id="form-cupo-curso" data-formkit="manual" action="#" method="post">
+    <form id="form-cupo-curso" data-formkit="manual" data-cambios action="#" method="post">
       <input type="hidden" id="curso" name="curso" value="" data-campo="curso" data-auxiliar data-uso="Qué curso se cambia (apd.curso, tipo y modalidad); lo pone la página según el botón.">
       <div class="campo" data-campo="cupo_minimo" data-requerido data-formato="texto" data-uso="Personas mínimas para confirmar un grupo del curso (apd.curso.cupo_minimo).">
         <label class="etiqueta" for="cupo_minimo">Cupo mínimo</label>
@@ -192,7 +192,7 @@
   <section class="config-editor" aria-labelledby="t-inhabil" data-editor-inhabil hidden>
     <h3 class="titulo-paso" id="t-inhabil">Agregar un día inhábil</h3>
     <p class="bajada">De lunes a viernes. Los plazos en días hábiles que corren ese día se recorren un día; las citas y los grupos ya dados no se mueven solos.</p>
-    <form id="form-inhabil" data-formkit="manual" action="#" method="post">
+    <form id="form-inhabil" data-formkit="manual" data-cambios action="#" method="post">
       <div class="campo" data-campo="fecha" data-formato="fecha-dma" data-requerido data-uso="Día inhábil (apd.dia_inhabil.fecha).">
         <label class="etiqueta" for="fecha">Fecha</label>
         <p class="ayuda" id="ay-fecha">Día, mes y año, de lunes a viernes. Las diagonales se ponen solas. También puede elegirla en el calendario.</p>
@@ -223,7 +223,7 @@
   <section class="config-editor" aria-labelledby="t-falla" data-editor-falla hidden>
     <h3 class="titulo-paso" id="t-falla">Registrar una falla del sistema</h3>
     <p class="bajada">Una por cada día. Después de registrarla no se cambia ni se quita.</p>
-    <form id="form-falla" data-formkit="manual" action="#" method="post">
+    <form id="form-falla" data-formkit="manual" data-cambios action="#" method="post">
       <div class="campo" data-campo="falla_fecha" data-formato="fecha-dma" data-requerido data-uso="Día en que falló el sistema (apd.falla_sistema.fecha).">
         <label class="etiqueta" for="falla_fecha">Día de la falla</label>
         <p class="ayuda" id="ay-falla_fecha">Hoy o un día hábil anterior. También puede elegirlo en el calendario.</p>
@@ -251,33 +251,34 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script id="arranque" src="errores-y-avisos/arranque.js?v=0.178" data-trato="usted" data-ayuda="Escriba a soporte.sedema.cdmx@gmail.com." defer></script>
-<script src="app/perfil-academico.js?v=0.178" defer></script>
-<script src="app/apd.js?v=0.178" defer></script>
-<script src="app/avisos.config.js?v=0.178" defer></script>
-<!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=0.178" defer></script>
-<script src="errores-y-avisos/avisos.js?v=0.178" defer></script>
-<script src="app/correos.js?v=0.178" defer></script>
+<script id="arranque" src="errores-y-avisos/arranque.js?v=0.180" data-trato="usted" data-ayuda="Escriba a soporte.sedema.cdmx@gmail.com." defer></script>
+<script src="app/perfil-academico.js?v=0.180" defer></script>
+<script src="app/apd.js?v=0.180" defer></script>
+<script src="app/avisos.config.js?v=0.180" defer></script>
+<!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=0.180" defer></script>
+<script src="errores-y-avisos/avisos.js?v=0.180" defer></script>
+<script src="app/correos.js?v=0.180" defer></script>
 <!-- Versión de prueba: los cambios se guardan en este navegador. -->
-<script src="app/archivos-prueba.js?v=0.178" defer></script>
-<script src="app/personal.js?v=0.178" defer></script>
+<script src="app/archivos-prueba.js?v=0.180" defer></script>
+<script src="app/personal.js?v=0.180" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.10.1" defer></script>
-<script src="app/mensajes-usted.js?v=0.178" defer></script>
+<script src="app/mensajes-usted.js?v=0.180" defer></script>
 <script src="formkit/js/iconos.js?v=1.10.1" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.10.1" defer></script>
-<script src="app/acceso.config.js?v=0.178" defer></script>
-<script src="acceso/sesion.js?v=0.178" defer></script>
-<script src="app/conecta-avisos.js?v=0.178" defer></script>
+<script src="app/acceso.config.js?v=0.180" defer></script>
+<script src="acceso/sesion.js?v=0.180" defer></script>
+<script src="app/conecta-avisos.js?v=0.180" defer></script>
 <script src="formkit/modulos/modal/modal.js?v=1.10.1" defer></script>
+<script src="formkit/modulos/cambios/cambios.js?v=1.10.1" defer></script>
 <script src="formkit/modulos/resultado/resultado.js?v=1.10.1" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.10.1" defer></script>
-<script src="app/configuracion.js?v=0.178" defer></script>
+<script src="app/configuracion.js?v=0.180" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.178" defer></script>
-<script src="app/pruebas.js?v=0.178" defer></script>
-<script src="app/recorrido.js?v=0.178" defer></script>
-<script src="app/menu-de-pruebas.js?v=0.178" defer></script>
-<script src="app/pruebas.config.js?v=0.178" defer></script>
-<script src="app/version-visible.js?v=0.178" defer></script>
+<script src="app/casos-prueba.js?v=0.180" defer></script>
+<script src="app/pruebas.js?v=0.180" defer></script>
+<script src="app/recorrido.js?v=0.180" defer></script>
+<script src="app/menu-de-pruebas.js?v=0.180" defer></script>
+<script src="app/pruebas.config.js?v=0.180" defer></script>
+<script src="app/version-visible.js?v=0.180" defer></script>
 </body>
 </html>

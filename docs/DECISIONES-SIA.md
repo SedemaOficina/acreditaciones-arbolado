@@ -39,7 +39,7 @@ Conservan su número. La versión completa de la 5, la 6, la 11 y la 13 está en
    la API del módulo (recomendado, P29) o con su propia cuenta de servicio?
 8. ¿Cómo se programa cada noche la tarea que cierra las citas en pausa no retomadas, `apd.cerrar_pausas_vencidas()`, con la
    cuenta del servicio? (P80)
-10. ¿Puede la propia persona pedir el código de invitación al registrarse? (P252) El cambio de correo está sin decidir (P55).
+10. ¿Puede la propia persona pedir el código de invitación al registrarse? (P252) El cambio de correo que hace la propia persona está sin decidir (P55); el de quien ya no puede entrar a él lo registra el personal, en persona (P242).
 11. Tratamiento de los archivos que cargan las personas.
 12. ¿Qué avisos que no son de cuentas se autorizan, y con qué límite de envío? La lista está en `docs/AVISOS-POR-CORREO.md` (P23).
 13. Calendario de las pruebas de restauración de la base y los archivos.
@@ -50,4 +50,4 @@ Conservan su número. La versión completa de la 5, la 6, la 11 y la 13 está en
 |---|---|---|
 | 1. Servicio de correo: ¿hay uno institucional que el módulo pueda usar? | Sí existe y es común a los sistemas del SIA (guía, sección 5, y backend del SIA, leídos el 24/12/2026). Los avisos que no son de cuentas los autoriza antes el SIA, y van sin datos personales en el cuerpo ni adjuntos (reglas del 24/12/2026). Falta acordar esa autorización, el permiso para `apd`, el límite de envío y cuándo se abre a todas las direcciones | 2026-12-24 |
 | 9. ¿Qué formato de contraseña usa el esquema `acceso`? | Ya se conoce (backend del SIA, leído el 24/12/2026) y es el que usan los datos ficticios. P30 resuelto | 2026-12-24 |
-| 10. Cambio de correo | El servicio manda los correos, pero sus códigos son sólo para invitación y contraseña olvidada. La cuenta nueva usaría el de invitación; falta confirmar que pueda pedirla la propia persona (P252). Para cambiar de correo no hay código; quién lo cambia está sin decidir (P55) | 2026-12-24 |
+| 10. Cambio de correo | El servicio manda los correos, pero sus códigos son sólo para invitación y contraseña olvidada. La cuenta nueva usaría el de invitación; falta confirmar que pueda pedirla la propia persona (P252). Para cambiar de correo no hay código. El de quien ya no puede entrar a él lo registra el personal y ella usa después el código de contraseña olvidada (P242); el que cambia la propia persona está sin decidir (P55) | 2026-12-24 |

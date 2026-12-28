@@ -8593,6 +8593,115 @@ async function corregirDato(navegador) {
   }
 }
 
+/* ── El correo de quien ya no puede entrar a él (P242; SOLO=corregir-correo) ──
+   En «Corregir un dato», sólo con la persona presente y la casilla de identidad. Sale un aviso al correo nuevo y otro al
+   anterior, se cierra la sesión de la cuenta y la persona crea otra contraseña con el código. Con la cuenta bloqueada no. */
+async function corregirCorreo(navegador) {
+  const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
+  const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
+  const conCita = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && datos.solicitante.some((x) => x.id === s.solicitante_id && x.estado === 'activa'));
+  const p = datos.solicitante.find((x) => x.id === conCita.solicitante_id);
+  const otra = datos.solicitante.find((x) => x.id !== p.id && x.estado === 'activa');
+  const bloqueada = datos.solicitante.find((x) => x.estado === 'bloqueada');
+  const sinCuenta = datos.solicitante.find((x) => x.estado === 'sin_activar');
+  const NUEVO = 'correo.nuevo@ejemplo.local';
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[corregir el correo ${ancho}] ${m}`;
+    const movil = ancho < 600;
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil });
+    const page = await c.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    const envia = async () => { await page.click('#corregir-dato [data-accion="enviar"]'); await page.waitForTimeout(500); };
+    const abre = async (id) => { await page.goto(BASE + `ventanilla.html?persona=${id}&corregir=1`); await page.waitForSelector('[data-corregir]:not([hidden])'); };
+    const revisaAxe = async (que) => {
+      if (!axe) return;
+      await page.evaluate(axe);
+      const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+      comprueba(!v.length, t(`${que}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
+    };
+    try {
+      comprueba(Boolean(bloqueada && sinCuenta), t('hay una cuenta bloqueada y una persona sin cuenta en los ficticios'));
+      if (bloqueada) {
+        await abre(bloqueada.id);
+        comprueba(await page.isDisabled('input[name="dato"][value="correo"]') && /primero la desbloquea/.test(await page.textContent('[data-hoy="correo"]')), t('con la cuenta bloqueada no se elige, y dice por qué'));
+      }
+      if (sinCuenta) {
+        await abre(sinCuenta.id);
+        comprueba(await page.isHidden('[data-opcion-correo]'), t('a quien no tiene cuenta en línea no se le ofrece'));
+      }
+      await abre(p.id);
+      // La persona tiene su sesión abierta en este navegador y un código pedido a su correo anterior
+      await page.evaluate(([id, curp]) => {
+        localStorage.setItem('apd.sesion', JSON.stringify({ id }));
+        localStorage.setItem('apd.recuperar', JSON.stringify({ curp, codigo: '123456', vence: Date.now() + 900000 }));
+      }, [p.id, p.curp]);
+      comprueba(await page.isHidden('#c-correo') && await page.isHidden('[data-campo="identidad"]'), t('lo del correo no se ve hasta elegirlo'));
+      await page.check('input[name="dato"][value="correo"]', { force: true });
+      comprueba(await page.isVisible('#c-correo') && await page.isHidden('[data-campo="pedida_en"]'), t('al elegirlo pide el correo y no ofrece «Por soporte»'));
+      await page.fill('#c-correo', otra.correo);
+      await page.fill('#c-correo2', otra.correo);
+      await page.fill('#c-motivo', 'Perdió el acceso a su correo y olvidó su contraseña.');
+      await page.check('input[name="presente_en"][value="sede"]', { force: true });
+      await envia();
+      comprueba(await page.isHidden('[data-corregido]') && await page.evaluate(() => (JSON.parse(localStorage.getItem('apd.tramite.correcciones') || '[]')).length === 0), t('sin la casilla de identidad no se guarda'));
+      await captura(page, `corregir-correo-errores-${ancho}`);
+      await page.check('input[name="identidad"]', { force: true });
+      await envia();
+      comprueba(await page.isHidden('[data-corregido]') && /ya está en otra cuenta/.test(await page.textContent('[data-corregir]')), t('el correo de otra cuenta no se guarda'));
+      await page.fill('#c-correo', NUEVO);
+      await page.fill('#c-correo2', 'otro@ejemplo.local');
+      await envia();
+      comprueba(await page.isHidden('[data-corregido]'), t('los dos correos deben ser iguales'));
+      await page.fill('#c-correo2', NUEVO);
+      comprueba((await page.textContent('[data-asi-queda]')).includes(NUEVO) && /al correo anterior y al nuevo/.test(await page.textContent('[data-corregir-correo]')), t('«Así queda» muestra los dos y dice a quién avisa'));
+      await sinDesborde(page, t('formulario'));
+      await revisaAxe('formulario');
+      await captura(page, `corregir-correo-${ancho}`);
+      await page.click('#corregir-dato [data-accion="enviar"]');
+      await page.waitForSelector('[data-corregido]:not([hidden])');
+      const correos = await page.$$eval('[data-corregido] [data-correo="C4"]', (l) => l.map((x) => x.textContent));
+      comprueba(correos.length === 2 && correos[0].includes(NUEVO) && correos[1].includes(p.correo) && !correos[1].includes(NUEVO), t('salen dos avisos, y el del correo anterior no dice cuál es el nuevo'));
+      comprueba(await page.isVisible('[data-corregido-sigue]') && !(await page.$('[data-corregido] [data-correo="C8"]')), t('dice qué hace la persona antes de irse'));
+      comprueba(await page.evaluate(() => !localStorage.getItem('apd.sesion') && !localStorage.getItem('apd.recuperar')), t('se cierra la sesión de la cuenta y ya no vale el código del correo anterior'));
+      await sinDesborde(page, t('resultado'));
+      await revisaAxe('resultado');
+      await captura(page, `corregir-correo-listo-${ancho}`);
+      await page.click('[data-corregido-volver]');
+      await page.waitForSelector('[data-ficha]:not([hidden]) [data-datos-corregidos]');
+      const ficha = await page.textContent('[data-ficha]');
+      comprueba(ficha.includes(`${p.correo} → ${NUEVO}`) && /en la oficina, con su identificación oficial/.test(ficha), t('queda en «Datos corregidos» con dónde lo pidió'));
+      await captura(page, `corregir-correo-historial-${ancho}`);
+      // La persona recupera su cuenta con el código y ve su correo nuevo
+      await page.goto(BASE + 'entrar.html#olvide');
+      await page.waitForSelector('#acceso-form-olvide[data-formkit="listo"]');
+      await page.fill('#olvide-curp', p.curp);
+      await page.click('#acceso-form-olvide [data-accion="enviar"]');
+      await page.waitForSelector('#codigo-codigo:visible');
+      const codigo = await page.evaluate(() => JSON.parse(localStorage.getItem('apd.recuperar')).codigo);
+      await page.fill('#codigo-codigo', codigo);
+      for (const n of ['#codigo-nueva', '#codigo-otra']) await page.fill(n, 'una-frase-larga-de-prueba');
+      await page.click('#acceso-form-codigo [data-accion="enviar"]');
+      await page.waitForSelector('#entrar-curp:visible');
+      await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), p.id);
+      await page.goto(BASE + 'datos.html');
+      await page.waitForFunction((x) => document.querySelector('[data-vista="contacto"]').textContent.includes(x), NUEVO, { timeout: 4000 }).catch(() => {});
+      comprueba((await page.textContent('[data-vista="contacto"]')).includes(NUEVO), t('la persona crea otra contraseña con el código y «Mi perfil» trae el correo nuevo'));
+      // Si después lo cambia ella, vale el suyo
+      const suyo = await page.evaluate(async (id) => {
+        APD_ARCHIVOS_PRUEBA.guardaPerfil(id, { correo: 'elegido@ejemplo.local' });
+        const d = await APD.cargar();
+        return [d.solicitante.find((x) => x.id === id).correo, d.correccion.filter((x) => x.solicitante_id === id && x.dato === 'correo').map((x) => x.valor_nuevo).join()];
+      }, p.id);
+      comprueba(suyo[0] === 'elegido@ejemplo.local' && suyo[1] === NUEVO, t('si después lo cambia ella en «Mi perfil», vale el suyo y el historial no cambia'));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+    } finally {
+      await c.close();
+    }
+  }
+}
+
 /* ── «Corregir un dato», bloque 3 (22/12/2026; P216): la adscripción y los estudios de una solicitud enviada, antes de su
    grupo. Con grupo, las opciones se ven sin poder elegirlas; en dictaminador ya validado, un estudio que ya no cumple avisa
    y no se guarda. SOLO=corregir-dato ── */
@@ -8680,7 +8789,7 @@ async function corregirSolicitud(navegador) {
 }
 
 /* ── Textos de los correos (reglas del SIA del 24/12/2026; SOLO=correos) ──
-   Cada texto es corto, sin adjuntos y con su enlace (menos T3: con la cuenta bloqueada no se entra). Lo que el correo dejó
+   Cada texto es corto, sin adjuntos y con su enlace (menos T3, porque con la cuenta bloqueada no se entra, y C4 al correo anterior, que pide ir en persona). Lo que el correo dejó
    de decir se lee en «Mis trámites»: el motivo de una solicitud reabierta y lo que faltó corregir en una cerrada. */
 async function textosCorreos(navegador, ancho, alto) {
   const t = (m) => `[correos ${ancho}] ${m}`;
@@ -8707,8 +8816,8 @@ async function textosCorreos(navegador, ancho, alto) {
     });
     const largos = vistos.filter((v) => v.dice.length > 480);
     comprueba(vistos.length >= 35 && !largos.length, t(`${vistos.length} textos, ninguno de más de 480 caracteres${largos.length ? `: ${largos.map((v) => `${v.k} ${v.dice.length}`).join(', ')}` : ''}`));
-    const mal = vistos.filter((v) => !v.nombre || v.enlace === (v.k === 'T3') || /undefined|null|adjunt|CLABE|Fulana/.test(v.dice)).map((v) => v.k);
-    comprueba(!mal.length, t(`cada uno con su enlace (menos T3), sin adjuntos ni huecos${mal.length ? `: ${mal.join(', ')}` : ''}`));
+    const mal = vistos.filter((v) => !v.nombre || v.enlace === ['T3', 'C4.anterior'].includes(v.k) || /undefined|null|adjunt|CLABE|Fulana/.test(v.dice)).map((v) => v.k);
+    comprueba(!mal.length, t(`cada uno con su enlace (menos T3 y el aviso al correo anterior), sin adjuntos ni huecos${mal.length ? `: ${mal.join(', ')}` : ''}`));
     await sinDesborde(page, t('los correos'));
     await captura(page, `correos-textos-${ancho}`);
     for (const [folio, sel, dice] of [
@@ -11684,6 +11793,116 @@ async function configuracionBloque3(navegador) {
     } finally { await c.close(); }
   }
 }
+/* ── «Configuración»: avisa antes de perder un cambio sin guardar (P257; SOLO=configuracion3) ──
+   Con algo escrito, abrir otro valor pregunta; «Seguir editando» lo conserva y «Descartar cambio» abre el otro. Salir de la
+   página pregunta con el navegador. Sin cambios, tras «Cancelar» o después de guardar, no se pregunta. */
+async function configuracionSinGuardar(navegador) {
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[configuración sin guardar ${ancho}] ${m}`;
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    let salidas = 0;
+    let deja = true;
+    page.on('dialog', (d) => { if (d.type() === 'beforeunload') salidas++; return deja ? d.accept() : d.dismiss(); });
+    const pregunta = () => page.evaluate(() => { const d = document.querySelector('dialog.dialogo-confirma[open]'); return d ? d.innerText.replace(/\s+/g, ' ') : ''; });
+    const responde = (r) => page.click(`dialog.dialogo-confirma[open] [data-r="${r}"]`);
+    const abierto = () => page.evaluate(() => { const x = [...document.querySelectorAll('.config-editor:not([hidden])')]; return x.length === 1 ? x[0].querySelector('h3').textContent : `${x.length} abiertos`; });
+    const recarga = async () => { const antes = salidas; await page.evaluate(() => { window.antesDeSalir = true; }); await page.reload().catch(() => null); await page.waitForSelector('[data-cambiar="curso_lugar"]'); return salidas - antes; };
+    try {
+      await page.goto(BASE + 'configuracion.html');
+      await page.waitForSelector('[data-cambiar="curso_lugar"]');
+      // Sin escribir nada, aunque se pase por los campos, no se pregunta
+      await page.click('[data-cambiar="mantenimiento_programado"]');
+      await page.focus('#mant_desde'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+      await page.click('[data-cambiar="curso_hora_entrada"]');
+      await page.focus('#valor'); await page.keyboard.press('Tab');
+      await page.click('[data-cambiar="curso_lugar"]');
+      comprueba(!(await pregunta()) && /Lugar del curso/i.test(await abierto()), t(`sin nada escrito, abre el otro valor sin preguntar (${await abierto()})`));
+      comprueba((await recarga()) === 0, t('sin nada escrito, sale de la página sin preguntar'));
+      // Cada formulario, con algo escrito, contra otro valor
+      const CASOS = [
+        ['un valor', '[data-cambiar="curso_lugar"]', '#motivo', 'Obra en el salón', '[data-cambiar="examen_lugar"]'],
+        ['mantenimiento programado', '[data-cambiar="mantenimiento_programado"]', '#mant_dia', '15/12/2026', '[data-falla-agregar]'],
+        ['fallas del sistema', '[data-falla-agregar]', '#motivo_falla', 'Sin servicio', '[data-inhabil-agregar]'],
+        ['día inhábil', '[data-inhabil-agregar]', '#motivo_dia', 'Suspensión de labores', '[data-cambiar-cupo="poda/nueva"]'],
+        ['cupos de un curso', '[data-cambiar-cupo="poda/nueva"]', '#cupo_maximo', '19', '[data-cambiar="curso_lugar"]']
+      ];
+      for (const [nombre, abre, campo, texto, otro] of CASOS) {
+        await page.click(abre);
+        const titulo = await abierto();
+        await page.fill(campo, texto);
+        await page.click(otro);
+        const dice = await pregunta();
+        if (nombre === 'mantenimiento programado') {
+          await captura(page, `configuracion-descartar-${ancho}`);
+          if (process.env.AXE) {
+            if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
+            const v = await page.evaluate(async () => (await window.axe.run('dialog[open]', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => x.id));
+            comprueba(!v.length, t(`la pregunta: axe sin fallas${v.length ? `: ${v.join(', ')}` : ''}`));
+          }
+        }
+        await responde('no');
+        const sigue = await page.evaluate((s) => { const x = document.querySelector(s); const r = x.getBoundingClientRect(); return [x.value, document.activeElement === x, r.top >= 0 && r.bottom <= innerHeight]; }, campo);
+        comprueba(/¿Descartar el cambio\?/.test(dice) && /No ha guardado lo que escribió en «/.test(dice) && sigue[0] === texto && sigue[1] && sigue[2] && (await abierto()) === titulo,
+          t(`${nombre}: pregunta y «Seguir editando» conserva lo escrito, con el foco en su campo (${dice} · ${JSON.stringify(sigue)})`));
+        deja = false;
+        await page.evaluate(() => { window.antesDeSalir = true; });
+        const antes = salidas;
+        await page.evaluate(() => { setTimeout(() => { location.href = 'grupos.html'; }, 0); });
+        await page.waitForTimeout(400);
+        deja = true;
+        comprueba(salidas === antes + 1 && await page.evaluate((s) => window.antesDeSalir && document.querySelector(s).value, campo) === texto, t(`${nombre}: al salir de la página pregunta el navegador; si se queda, lo escrito sigue`));
+        await page.click(otro);
+        await responde('si');
+        const nuevo = await page.evaluate(() => document.activeElement?.tagName);
+        comprueba((await abierto()) !== titulo && nuevo === 'H3', t(`${nombre}: «Descartar cambio» abre el otro (${await abierto()})`));
+        comprueba((await recarga()) === 0, t(`${nombre}: ya descartado, sale sin preguntar`));
+      }
+      // Regresar al valor de antes no cuenta; borrar el valor sí
+      await page.click('[data-cambiar="curso_lugar"]');
+      const era = await page.inputValue('#valor');
+      await page.fill('#valor', '');
+      await page.click('[data-cambiar="examen_lugar"]');
+      const borrado = await pregunta();
+      await responde('no');
+      await page.fill('#valor', era);
+      await page.click('[data-cambiar="examen_lugar"]');
+      comprueba(/Descartar/.test(borrado) && !(await pregunta()), t('borrar el valor cuenta como cambio; dejarlo como estaba, no'));
+      // «Cancelar» es la salida explícita: no pregunta, ni después
+      await page.fill('#motivo', 'Algo');
+      await page.click('[data-cancelar]');
+      comprueba(!(await pregunta()) && (await abierto()) === '0 abiertos' && (await recarga()) === 0, t('«Cancelar» descarta sin preguntar y después se sale sin preguntar'));
+      // Guardar no dispara la pregunta del navegador; un día inhábil se desactiva avisando de lo que se pierde
+      const antes = salidas;
+      await page.click('[data-inhabil-agregar]');
+      await page.fill('#fecha', '13/01/2027'); await page.fill('#motivo_dia', 'Día de prueba');
+      await Promise.all([page.waitForNavigation(), page.click('#form-inhabil [data-accion="enviar"]')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      await page.click('[data-cambiar="examen_lugar"]');
+      await page.fill('#motivo', 'El salón estará en obra');
+      await page.click('[data-dia="2027-01-13"]');
+      const desactiva = await pregunta();
+      await Promise.all([page.waitForNavigation(), responde('si')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      await page.click('[data-falla-agregar]'); await page.fill('#motivo_falla', 'Sin servicio');
+      await page.click('[data-dia="2027-01-13"]');
+      const activa = await pregunta();
+      await Promise.all([page.waitForNavigation(), responde('si')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      for (const [boton, f, campos] of [
+        ['[data-cambiar="mantenimiento_programado"]', '#form-parametro', { '#mant_dia': '15/12/2026', '#mant_desde': '18:00', '#mant_hasta': '20:00', '#motivo': 'Actualización del sistema' }],
+        ['[data-cambiar-cupo="poda/nueva"]', '#form-cupo-curso', { '#cupo_maximo': '19', '#motivo_cupo': 'Más solicitudes', '#fundamento_cupo': 'Acuerdo de prueba en la Gaceta Oficial' }],
+        ['[data-falla-agregar]', '#form-falla', { '#falla_fecha': '07/12/2026', '#motivo_falla': 'Sin servicio' }]
+      ]) {
+        await page.click(boton);
+        for (const [k, v] of Object.entries(campos)) await page.fill(k, v);
+        await Promise.all([page.waitForNavigation(), page.click(`${f} [data-accion="enviar"]`)]);
+        await page.waitForSelector('[data-resultado]:not([hidden])');
+      }
+      comprueba(/Se descarta lo que escribió sin guardar en «/.test(desactiva) && /¿Descartar el cambio\?/.test(activa) && salidas === antes, t(`los cuatro formularios guardan sin la pregunta del navegador, y cambiar un día inhábil avisa de lo que se pierde (${salidas - antes})`));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
 /* ── Falla del sistema el último día para corregir (P277, decisión de Liber del 28/12/2026; SOLO=falla) ──
    La administración registra el día y qué falló: antes de guardar ve a cuántas personas amplía y hasta cuándo; después, el
    correo S11 a cada una. En «Mis trámites» y en la notificación, sólo ellas ven su fecha nueva y por qué cambió. */
@@ -13489,6 +13708,7 @@ try {
   if (toca('excepciones')) await parte('excepciones del trámite (C8)', () => excepcionesC8(navegador));
   if (toca('excepciones', 'salidas')) await parte('salidas de los atorones (C8)', () => salidasC8(navegador));
   if (toca('excepciones', 'corregir-dato')) await parte('corregir un dato', () => corregirDato(navegador));
+  if (toca('excepciones', 'corregir-dato', 'corregir-correo')) await parte('corregir el correo', () => corregirCorreo(navegador));
   if (toca('excepciones', 'corregir-dato')) await parte('corregir adscripción y estudios', () => corregirSolicitud(navegador));
   if (toca('pasos')) await parte('tareas por pasos', () => pasosTareas(navegador));
   // Asistencia día por día hasta el pase de lista del último día (reporte de Liber del 24/10/2026)
@@ -13535,7 +13755,10 @@ try {
   // Configuración, bloque 1 (13/12/2026): el grupo conserva las reglas que guardó al crearse aunque cambie el curso
   if (toca('configuracion')) await parte('configuración, bloque 1', () => configuracionBloque1(navegador));
   if (toca('configuracion', 'configuracion2')) await parte('configuración, bloque 2', () => configuracionBloque2(navegador));
-  if (toca('configuracion', 'configuracion3')) await parte('configuración, bloque 3', () => configuracionBloque3(navegador));
+  if (toca('configuracion', 'configuracion3')) {
+    await parte('configuración, bloque 3', () => configuracionBloque3(navegador));
+    await parte('configuración, sin guardar', () => configuracionSinGuardar(navegador));
+  }
   if (toca('configuracion', 'configuracion4')) await parte('configuración, bloque 4', () => configuracionBloque4(navegador));
   if (toca('configuracion', 'configuracion5')) await parte('configuración, bloque 5', () => configuracionBloque5(navegador));
   // Falla del sistema el último día para corregir (P277, 28/12/2026)

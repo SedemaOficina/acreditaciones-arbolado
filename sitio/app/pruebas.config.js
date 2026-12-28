@@ -88,6 +88,7 @@
     ['acreditaciones', 'revision', 'Consulta de acreditaciones', 'acreditaciones.html', 'Buscar por número, nombre o CURP.'],
     ['acreditacion', 'revision', 'Una acreditación', `acreditacion.html?numero=${VIGENTE}`, 'Ver su vigencia y sus documentos.'],
     ['ventanilla', 'revision', 'Consulta de trámites', 'ventanilla.html', 'Buscar a una persona y ver en qué va su trámite.'],
+    ['corregir-correo', 'revision', 'Cambiar el correo de quien lo perdió', (d) => `ventanilla.html?persona=${encodeURIComponent((personaDelCaso('cita', d) || {}).id || '')}&corregir=1`, 'Elegir «Correo de su cuenta»: pide a la persona presente y su identificación oficial. Al guardar, avisa a los dos correos.', { cuando: ['corregir'] }],
     ['perfil-personal', 'revision', 'Mi perfil (personal)', 'perfil-personal.html', 'Ver qué puede hacer su perfil.'],
     ['ayuda', 'revision', 'Ayuda (personal)', 'ayuda.html', 'Buscar una duda; cada perfil ve lo suyo.'],
     ['facturacion', 'facturacion', 'Por facturar', 'facturacion.html', 'Ver quién espera factura y buscar una cargada.'],

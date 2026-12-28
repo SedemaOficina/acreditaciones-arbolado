@@ -275,14 +275,28 @@ personal con una sola acción. La regla de cada tabla llama `apd.anotar_correcci
 - personal (`dato_de_la_secretaria` si lo intenta la persona) con un perfil de `perfiles_corrigen_datos`
   (`correccion_sin_permiso`; hoy revisión y cotejo documental y administración);
 - un dato activo del catálogo `apd.dato_corregible` (`dato_no_corregible`);
-- motivo de al menos 10 caracteres (`correccion_sin_motivo`) y dónde lo pidió, `cita` o `soporte` (`correccion_sin_origen`).
+- motivo de al menos 10 caracteres (`correccion_sin_motivo`) y dónde lo pidió, `cita` o `soporte` (`correccion_sin_origen`);
+  el correo de la cuenta, `cita` o `sede` (en la oficina, sin cita), nunca por soporte.
 
 Deja un renglón en `apd.correccion` (antes, después, motivo, dónde, quién, perfil, cuándo) y otro en la bitácora
 (`correccion_<dato>`). Sólo la escriben las reglas: la cuenta del servicio la lee. Datos activos: `curp` (además
 `curp_sin_motivo`) y `nombre` (nombre y apellidos), y desde el bloque 180 `factura` (de público en general a su nombre,
-sólo en la cita abierta y antes de que haya factura; la pantalla del cotejo manda un motivo fijo). Correo y teléfono no
-son correcciones: los cambia la persona, y cada cambio queda en la bitácora con el dato anterior y el nuevo (`contacto`;
-repaso de la auditoría C8, 23/12/2026).
+sólo en la cita abierta y antes de que haya factura; la pantalla del cotejo manda un motivo fijo). El teléfono no
+es una corrección: lo cambia la persona. El correo también lo cambia ella, salvo el caso siguiente. Cada cambio suyo queda en la
+bitácora con el dato anterior y el nuevo (`contacto`; repaso de la auditoría C8, 23/12/2026).
+
+**El correo de quien ya no puede entrar a él** (dato `correo`; P242, 28/12/2026). Es la única excepción a «la cuenta la maneja
+sólo la propia persona». Lo cambian los perfiles de `perfiles_corrigen_datos`, con la persona presente:
+
+- la transacción dice que se comprobó su identidad con su identificación oficial, `SET LOCAL apd.identidad_revisada = 'si'`
+  (`correccion_sin_identidad`); la bitácora lo anota junto al motivo;
+- la cuenta está activa: bloqueada, primero la desbloquea quien puede (`correo_cuenta_bloqueada`); sin activar, no hay cuenta que
+  recuperar (`correo_sin_cuenta`);
+- el correo no es el de otra cuenta (`correo_registrado`).
+
+Al cambiarlo se cierran las sesiones abiertas de esa cuenta. La contraseña no cambia ni la ve el personal: la persona crea otra en
+«¿Olvidaste tu contraseña?», con el código que llega al correo nuevo. Salen dos avisos C4, al correo nuevo y al anterior; el del
+anterior no dice cuál es el nuevo. El servidor, además, deja sin efecto los códigos ya enviados al correo anterior.
 
 Errores del propio personal (origen `error_personal`; repaso de la auditoría C8, 23/12/2026): además de reabrir, regresar un
 cotejo documental y quitar una factura (ver «Solicitud»), **deshacer una entrega** de credencial (dato `entrega`): la
@@ -347,7 +361,7 @@ cotejo la asignan y reprograman esos dos perfiles y la Dirección (`perfiles_rea
 por identidad sólo al registrar en su cita que no es la persona; su estado y el bloqueo de su entrada los cambia la Dirección o la administración
 (`perfiles_reabren`; `bloqueo_de_personal`). La contraseña,
 el correo, el teléfono y la sesión de una cuenta son sólo de la propia persona, que también crea su cuenta: ningún perfil del personal lo hace por ella
-(27/12/2026; `correccion_sin_permiso`; el correo, pendiente de P55). La asistencia y la calificación las registra
+(27/12/2026; `correccion_sin_permiso`), salvo el correo de quien ya no puede entrar a él (28/12/2026; ver «Corregir un dato»). La asistencia y la calificación las registra
 la persona instructora de ese grupo o la administración (`apd.lleva_el_grupo`). Las reglas nombran a quién sí puede: un perfil
 fuera de la lista, o ninguno, no pasa (`apd.perfil_en`). Quien no está en la lista recibe `cancelar_sin_permiso`,
 `grupos_sin_permiso`, `cancelacion_sin_permiso`, `instructor_sin_permiso` o `confirmacion_sin_permiso`.

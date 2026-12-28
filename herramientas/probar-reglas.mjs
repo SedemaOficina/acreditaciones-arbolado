@@ -192,6 +192,8 @@ const ACTIVA = `(SELECT id FROM apd.solicitante WHERE estado = 'activa' ORDER BY
 // Perfil del personal en el acceso del SIA (P27), como lo declara el backend
 // «Corregir un dato» (D1-D3, 20/12/2026): perfil, motivo y dónde lo pidió la persona
 const CORRIGE = (perfil, pedida) => `SELECT set_config('apd.perfil', '${perfil}', true), set_config('apd.motivo', 'Error de captura comprobado con la identificación', true), set_config('apd.pedida_en', '${pedida}', true);`;
+/* La casilla de identidad al cambiar el correo (P242) */
+const IDENTIDAD = `SELECT set_config('apd.identidad_revisada', 'si', true);`;
 /* Recálculo del examen en línea (decisión de Liber del 20/12/2026): lo hace el sistema de examen, no una persona */
 const RECALCULA = `SELECT set_config('apd.usuario', 'sistema-examen', true), set_config('apd.usuario_tipo', 'sistema', true), set_config('apd.perfil', '', true),
   set_config('apd.motivo', 'Se corrigió la respuesta correcta de la pregunta 7 del banco', true), set_config('apd.pedida_en', 'recalculo', true);`;
@@ -3732,10 +3734,11 @@ const casos = [
      UPDATE apd.cita SET resultado = 'no_es_la_persona', observacion = 'La identificación es de otra persona.' WHERE solicitud_id = (SELECT id FROM s) AND resultado = 'pendiente';
      DO $$ BEGIN ASSERT (SELECT estado = 'bloqueada' AND bloqueo_motivo = 'identidad' FROM apd.solicitante WHERE id = (SELECT solicitante_id FROM s)); END $$;`]),
 
-  // ── La contraseña, el correo, el teléfono y la sesión de una cuenta, solo de la propia persona (27/12/2026) ──
+  // ── La contraseña, el teléfono y la sesión de una cuenta, solo de la propia persona (27/12/2026); el correo, además, con
+  //    «Corregir un dato» (P242), con la identidad revisada ──
   ...['revision_cotejo', 'capacitacion', 'directivo', 'instructor', 'facturacion', 'emision', 'consulta', 'administracion', ''].flatMap((p) => [
     ...[['La contraseña', `contrasena_hash = 'x'`], ['El aviso de contraseña temporal', 'debe_cambiar_contrasena = true'],
-      ['El correo', `correo = 'otra.persona@ejemplo.local'`], ['El teléfono', `telefono = '0000000077'`]
+      ...(['revision_cotejo', 'administracion'].includes(p) ? [] : [['El correo', `correo = 'otra.persona@ejemplo.local'`]]), ['El teléfono', `telefono = '0000000077'`]
     ].map(([dato, cambio]) => [`${dato} de una cuenta no se cambia desde el perfil «${p || 'sin perfil'}»`, { codigo: 'correccion_sin_permiso' }, null, `
      ${PERFIL(p)} SELECT set_config('apd.motivo', 'Lo pidió la persona en su cita', true), set_config('apd.pedida_en', 'cita', true);
      UPDATE apd.solicitante SET ${cambio} WHERE id = ${ACTIVA};`]),
@@ -3761,6 +3764,49 @@ const casos = [
      UPDATE apd.sesion_solicitante SET cerrada_en = now() WHERE testigo_sha256 = repeat('a', 64);
      DO $$ BEGIN ASSERT (SELECT cerrada_en IS NOT NULL FROM apd.sesion_solicitante WHERE testigo_sha256 = repeat('a', 64)); END $$;
      UPDATE apd.sesion_solicitante SET cerrada_en = NULL WHERE testigo_sha256 = repeat('a', 64);`],
+  // ── El correo de quien ya no puede entrar a él (P242): atención de trámites o administración, con la persona presente ──
+  ...['revision_cotejo', 'administracion'].flatMap((perfil) => ['cita', 'sede'].map((donde) => [
+    `«${perfil}» cambia el correo con la persona presente (${donde}): queda el registro y se cierran sus sesiones`, 'ok', null, `
+     CREATE TEMP TABLE p AS SELECT id, correo, contrasena_hash, telefono FROM apd.solicitante WHERE id = ${ACTIVA};
+     SELECT set_config('apd.usuario_tipo', '', true);
+     INSERT INTO apd.sesion_solicitante (solicitante_id, testigo_sha256, vence_en) VALUES ((SELECT id FROM p), repeat('a', 64), now() + interval '1 hour');
+     ${COMO('personal')} ${CORRIGE(perfil, donde)} ${IDENTIDAD}
+     UPDATE apd.solicitante SET correo = ' Correo.NUEVO@ejemplo.local ' WHERE id = (SELECT id FROM p);
+     DO $$ BEGIN
+       ASSERT (SELECT s.correo = 'correo.nuevo@ejemplo.local' AND s.contrasena_hash IS NOT DISTINCT FROM p.contrasena_hash AND s.telefono IS NOT DISTINCT FROM p.telefono
+                 FROM apd.solicitante s JOIN p USING (id));
+       ASSERT (SELECT count(*) FROM apd.correccion c JOIN p ON p.id = c.solicitante_id WHERE c.dato = 'correo' AND c.valor_anterior = p.correo
+                 AND c.valor_nuevo = 'correo.nuevo@ejemplo.local' AND c.pedida_en = '${donde}' AND c.perfil = '${perfil}' AND c.corregida_por <> '') = 1;
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'correccion_correo' AND entidad_id = (SELECT id::text FROM p) AND detalle LIKE '%identificación oficial revisada%');
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.sesion_solicitante WHERE solicitante_id = (SELECT id FROM p) AND cerrada_en IS NULL);
+     END $$;`])),
+  ['El correo no se cambia sin comprobar la identidad', { codigo: 'correccion_sin_identidad' }, null, `
+     ${COMO('personal')} ${CORRIGE('revision_cotejo', 'sede')}
+     UPDATE apd.solicitante SET correo = 'correo.nuevo@ejemplo.local' WHERE id = ${ACTIVA};`],
+  ['El correo no se cambia por soporte (teléfono o correo)', { codigo: 'correccion_sin_origen' }, null, `
+     ${COMO('personal')} ${CORRIGE('revision_cotejo', 'soporte')} ${IDENTIDAD}
+     UPDATE apd.solicitante SET correo = 'correo.nuevo@ejemplo.local' WHERE id = ${ACTIVA};`],
+  ['El correo no se cambia sin motivo', { codigo: 'correccion_sin_motivo' }, null, `
+     ${COMO('personal')} ${CORRIGE('revision_cotejo', 'sede')} ${IDENTIDAD} SELECT set_config('apd.motivo', 'Corto', true);
+     UPDATE apd.solicitante SET correo = 'correo.nuevo@ejemplo.local' WHERE id = ${ACTIVA};`],
+  ['Junto con el correo, el personal no pone la contraseña', { codigo: 'correccion_sin_permiso' }, null, `
+     ${COMO('personal')} ${CORRIGE('administracion', 'sede')} ${IDENTIDAD}
+     UPDATE apd.solicitante SET correo = 'correo.nuevo@ejemplo.local', contrasena_hash = 'x' WHERE id = ${ACTIVA};`],
+  ['El personal tampoco pone el correo de otra cuenta activa', { codigo: 'correo_registrado' }, null, `
+     ${COMO('personal')} ${CORRIGE('revision_cotejo', 'sede')} ${IDENTIDAD}
+     UPDATE apd.solicitante SET correo = (SELECT correo FROM apd.solicitante WHERE estado = 'activa' AND id <> ${ACTIVA} ORDER BY curp LIMIT 1) WHERE id = ${ACTIVA};`],
+  ['El correo de una cuenta bloqueada no se cambia: primero se desbloquea', { codigo: 'correo_cuenta_bloqueada' }, null, `
+     CREATE TEMP TABLE p AS SELECT ${ACTIVA} AS id;
+     SELECT set_config('apd.usuario_tipo', 'sistema', true);
+     UPDATE apd.solicitante SET estado = 'bloqueada' WHERE id = (SELECT id FROM p);
+     ${COMO('personal')} ${CORRIGE('administracion', 'sede')} ${IDENTIDAD}
+     UPDATE apd.solicitante SET correo = 'correo.nuevo@ejemplo.local' WHERE id = (SELECT id FROM p);`],
+  ['A quien todavía no tiene cuenta no se le cambia el correo', { codigo: 'correo_sin_cuenta' }, null, `
+     ${COMO('personal')} ${CORRIGE('revision_cotejo', 'sede')} ${IDENTIDAD}
+     UPDATE apd.solicitante SET correo = 'correo.nuevo@ejemplo.local' WHERE id = (SELECT id FROM apd.solicitante WHERE estado = 'sin_activar' ORDER BY curp LIMIT 1);`],
+  ['«En la oficina» (sede) sólo vale para el correo: un nombre no', { codigo: 'correccion_sin_origen' }, null, `
+     ${COMO('personal')} ${CORRIGE('revision_cotejo', 'sede')} ${IDENTIDAD}
+     UPDATE apd.solicitante SET primer_apellido = 'OTRO' WHERE id = ${ACTIVA};`],
   ['La persona cambia su contraseña, su correo y su teléfono', 'ok', null, `
      CREATE TEMP TABLE p AS SELECT ${ACTIVA} AS id;
      ${COMO('solicitante')} SELECT set_config('apd.solicitante_id', (SELECT id::text FROM p), true);

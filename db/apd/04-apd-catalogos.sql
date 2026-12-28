@@ -215,6 +215,9 @@ INSERT INTO apd.dato_corregible (clave, nombre, entidad, hasta, evidencia) VALUE
    'La constancia de CURP vigente que presente la persona'),
   ('nombre', 'Nombre y apellidos', 'solicitante', 'En cualquier momento; si ya hay credencial impresa, se repone',
    'La identificación que ya está en su expediente'),
+  -- El correo de quien ya no puede entrar a él (P242): sólo en persona, con su identificación oficial
+  ('correo', 'Correo de la cuenta', 'solicitante', 'En cualquier momento, con la cuenta activa y la persona presente',
+   'Su identificación oficial vigente, que coincida con su nombre, su CURP y la fotografía de su cuenta'),
   -- La factura (bloque 2, 21/12/2026): de público en general a su nombre, en su cita de cotejo documental, antes de que
   -- Facturación la cargue y con su constancia de situación fiscal. Ya emitida, se sustituye (bloque 4, P231)
   ('factura', 'Factura: a su nombre o a público en general', 'solicitud', 'En su cita de cotejo documental, antes de que Facturación cargue la factura',

@@ -35,7 +35,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`material_estudio`](#material_estudio) — Documentos de la Secretaría para preparar el examen (decisión 2026-10-18, Liber): los sube el personal y, publicados, los ve en su cuenta quien tiene un examen por presentar (decisión 2026-12-27). El examen es a libro cerrado: se estudian antes. El archivo vive en el almacén; aquí sólo su clave. Una carga nueva del mismo documento no borra la anterior: la marca como no vigente.
 - [`folio_contador`](#folio_contador) — Último número asignado por serie y año. Lo usa sólo la base al asignar folios.
 - [`vaciado`](#vaciado) — Constancia de cada vaciado tras la prueba en el servidor definitivo (db/apd/vaciar-tras-prueba.sql): cuándo, quién y qué se borró. No va en la bitácora, que sólo guarda la operación real. La cuenta del servicio no la lee ni la escribe (decisión de Liber del 13/12/2026: sin bandera de dato de prueba, D1-06).
-- [`dato_corregible`](#dato_corregible) — Datos que el personal corrige a petición de la persona («Corregir un dato»), con hasta cuándo y qué evidencia (decisión D1 de Liber, 20/12/2026). Lo que no está aquí no se corrige con esta acción: el curso se cancela y se crea otra solicitud; correo y teléfono los cambia la persona; los documentos siguen con observación.
+- [`dato_corregible`](#dato_corregible) — Datos que el personal corrige a petición de la persona («Corregir un dato»), con hasta cuándo y qué evidencia (decisión D1 de Liber, 20/12/2026). Lo que no está aquí no se corrige con esta acción: el curso se cancela y se crea otra solicitud; el teléfono lo cambia la persona, y también su correo mientras pueda entrar a su cuenta; los documentos siguen con observación.
 - [`correccion`](#correccion) — Cada dato que el personal corrigió a petición de la persona: antes, después, motivo, dónde lo pidió, quién y cuándo (D1-D2, 20/12/2026). La escriben sólo las reglas (apd.anotar_correccion); la cuenta del servicio sólo la lee. Sirve para medir cuántas correcciones hay, de qué dato y en qué paso.
 
 ## parametro
@@ -825,7 +825,7 @@ Restricciones e índices:
 
 ## dato_corregible
 
-Datos que el personal corrige a petición de la persona («Corregir un dato»), con hasta cuándo y qué evidencia (decisión D1 de Liber, 20/12/2026). Lo que no está aquí no se corrige con esta acción: el curso se cancela y se crea otra solicitud; correo y teléfono los cambia la persona; los documentos siguen con observación.
+Datos que el personal corrige a petición de la persona («Corregir un dato»), con hasta cuándo y qué evidencia (decisión D1 de Liber, 20/12/2026). Lo que no está aquí no se corrige con esta acción: el curso se cancela y se crea otra solicitud; el teléfono lo cambia la persona, y también su correo mientras pueda entrar a su cuenta; los documentos siguen con observación.
 
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
@@ -854,7 +854,7 @@ Cada dato que el personal corrigió a petición de la persona: antes, después, 
 | `valor_anterior` | `text` | Sí | Valor antes de corregir (por omisión: `''`) |
 | `valor_nuevo` | `text` | Sí | Valor corregido (por omisión: `''`) |
 | `motivo` | `text` | Sí | Por qué se corrigió (al menos 10 caracteres) |
-| `pedida_en` | `text` | Sí | Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir, regresar un cotejo documental, deshacer una entrega o quitar una factura; auditoría C8); recalculo cuando el examen en línea recalcula una calificación con la clave corregida (decisión de Liber del 20/12/2026: nadie la escribe a mano) |
+| `pedida_en` | `text` | Sí | Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); sede, cuando fue en persona a la oficina, sólo para el correo de su cuenta (P242); error_personal cuando la Dirección corrige un error del propio personal (reabrir, regresar un cotejo documental, deshacer una entrega o quitar una factura; auditoría C8); recalculo cuando el examen en línea recalcula una calificación con la clave corregida (decisión de Liber del 20/12/2026: nadie la escribe a mano) |
 | `corregida_por` | `text` | Sí | Cuenta del personal que corrigió; la pone la base |
 | `perfil` | `text` | Sí | Perfil con el que corrigió; lo pone la base (por omisión: `''`) |
 | `corregida_en` | `timestamptz` | Sí | Cuándo se corrigió; lo pone la base (por omisión: `now()`) |
@@ -865,7 +865,7 @@ Restricciones e índices:
 - `CONSTRAINT correccion_solicitante_fk FOREIGN KEY (solicitante_id) REFERENCES apd.solicitante (id)`
 - `CONSTRAINT correccion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id)`
 - `CONSTRAINT correccion_dato_fk FOREIGN KEY (dato) REFERENCES apd.dato_corregible (clave)`
-- `CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte', 'error_personal', 'recalculo'))`
+- `CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'sede', 'soporte', 'error_personal', 'recalculo'))`
 - `CONSTRAINT correccion_motivo_ck CHECK (length(trim(motivo)) >= 10)`
 - `CREATE INDEX correccion_persona ON apd.correccion (solicitante_id, corregida_en)`
 - `CREATE INDEX correccion_dato ON apd.correccion (dato, corregida_en)`

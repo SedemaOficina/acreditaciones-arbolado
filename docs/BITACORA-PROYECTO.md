@@ -4199,6 +4199,32 @@ Liber lo decidió en la ficha del 28/12/2026 («Un día hábil por día de falla
 - Pruebas: doce casos en `probar-base`, dos en `probar-esquemas` y `SOLO=falla` en `probar-sitio`.
 - Lineamientos: art. 30, párrafos segundo y tercero (versión 0.19, en su propio hilo).
 
+## 2026-12-28 · Bloque 236 · «Configuración» avisa antes de perder un cambio sin guardar
+
+Cierra P257.
+
+- Con algo escrito sin guardar, abrir otro valor pregunta «¿Descartar el cambio?»; «Seguir editando» regresa al campo. Al salir de
+  la página pregunta el navegador, como en las demás pantallas del personal. «Cancelar» descarta sin preguntar.
+- Vale para los cuatro formularios: valores (con el mantenimiento programado), cupos, días inhábiles y fallas del sistema.
+- Usa el módulo «cambios» del estándar de formularios, que compara con lo que había al abrir; el generador ya lo copia.
+- Pruebas: `SOLO=configuracion3`. Decisiones, correos y lineamientos, sin cambios.
+
+## 2026-12-28 · Bloque 237 · Recuperar la cuenta sin acceso al correo
+
+Cierra P242 y reduce P55 al cambio que hace la propia persona en «Mi perfil».
+
+- «Corregir un dato» tiene «Correo de su cuenta»: sólo con la persona presente (en su cita o en la oficina), con la casilla de
+  identidad, el correo dos veces y el motivo. No se ofrece a quien no tiene cuenta en línea; con la cuenta bloqueada dice por qué no.
+- Al guardar: dos avisos C4 (al correo nuevo y al anterior), se cierran las sesiones de la cuenta y la pantalla dice qué hace la
+  persona antes de irse. La contraseña la crea ella con su código; el personal no la ve.
+- Base: dato `correo` en `dato_corregible`, origen `sede` y el contexto `apd.identidad_revisada`; el resto de la cuenta sigue
+  siendo sólo de la persona. Errores nuevos: `correccion_sin_identidad`, `correo_cuenta_bloqueada` y `correo_sin_cuenta`.
+- La ayuda del trámite y la del personal lo explican. Parada nueva en el menú de pruebas.
+- Correos: el texto de C4 queda escrito; la lista sigue en 43. Lineamientos, sin cambios.
+- Pruebas: casos nuevos en `probar-base` y `SOLO=corregir-correo` en `probar-sitio`.
+- Depende del SIA: que el servidor invalide los códigos ya enviados al correo anterior.
+- Pendiente nuevo: P281, lista de estos cambios para la Dirección.
+
 ## 2026-12-28 · Bloque por asignar · Estándares de acceso, de errores y avisos, y formularios 1.10.1
 
 Pedido de Liber del 27/12/2026: que las páginas de error y la de entrada sean un estándar y cada proyecto solo las adapte.
