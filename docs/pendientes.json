@@ -1022,7 +1022,7 @@
       "bloquea": "no",
       "desde": "2026-12-28",
       "titulo": "Hallazgo del estándar de acceso 1.1: la página de entrada no regresa a la portada ni enlaza la página de ayuda",
-      "recomendacion": "La página de entrada muestra a quién acudir, pero no un enlace al inicio del sistema ni a la página de ayuda, que antes sí tenía. Además, «Acude a» obliga a cambiar el texto cuando el lugar lleva artículo («Ve al Vivero…»). Propuesta: dos enlaces opcionales en la configuración, inicio y ayuda, y que el artículo vaya con el lugar. También falta que el logotipo diga su tamaño, para que la página no salte al cargar."
+      "recomendacion": "La página de entrada muestra a quién acudir, pero no un enlace al inicio del sistema ni a la página de ayuda, que antes sí tenía. Además, «Acude a» obliga a cambiar el texto cuando el lugar lleva artículo («Ve al Vivero…»). Propuesta: dos enlaces opcionales en la configuración, inicio y ayuda, y que el artículo vaya con el lugar. También falta que el logotipo diga su tamaño, para que la página no salte al cargar. Y su freno para no preguntar «¿Seguro que quieres salir?» cuando la sesión termina solo calla los avisos registrados después que él: aquí se cuidó el orden de carga, pero debería servir sin importar el orden."
     },
     {
       "id": "P280",

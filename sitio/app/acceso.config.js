@@ -148,7 +148,8 @@
     contrasena: { minimo: 12, letrasYNumeros: false, sinCuenta: false },
     codigo: { minutos: 15 },
     textos: usted ? { entrar: 'Acceso para personal' } : {
-      acude: 'Ve al',
+      // Quien no lee ni escribe puede pedir ayuda a alguien (decisión de Liber del 26/10/2026)
+      acude: 'Pídesela a un familiar o a un amigo, o ve al',
       // Con la salida de quien ya no puede abrir su correo (P242); la dirección y el horario van abajo, en «¿Necesitas ayuda?»
       olvideBajada: 'Te llegará un código al correo de tu cuenta para crear una contraseña nueva. Si ya no usas ese correo, ve al Vivero con tu identificación oficial.'
     },

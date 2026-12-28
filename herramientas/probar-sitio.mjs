@@ -13193,6 +13193,24 @@ async function cincoCasos(navegador, t) {
     comprueba(!nada && await page.evaluate(() => APD_AVISOS.hayAlgoAMedias()), t('caso 5: lo escrito en una ventana abierta cuenta como a medias'));
     await c.close();
   }
+  // «Salir» con la sesión terminada ya no pregunta si se quiere salir, aunque un documento no se haya guardado en el equipo: el
+  // aviso de la página se registra después que el del estándar, que es el que lo detiene
+  {
+    const { c, page } = await contexto26(navegador, 390, 844, persona1);
+    const preguntas = []; page.on('dialog', (d) => { preguntas.push(d.type()); d.accept().catch(() => {}); });
+    await page.goto(BASE + 'solicitud.html');
+    await page.waitForFunction(() => window.APD_SESION && document.querySelector('form[data-formkit="listo"]'));
+    await page.evaluate(() => APD_SESION.lista);
+    const espera = await page.evaluate(async () => {
+      const B = borradorArchivos; APD_ARCHIVOS_PRUEBA.documentos = () => Promise.reject(new Error('lleno'));
+      await B.guarda('doc_prueba', [new File(['x'], 'x.pdf', { type: 'application/pdf' })]);
+      const ev = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(ev); return ev.defaultPrevented;
+    });
+    await page.locator('main form label:visible').first().click(); // sin un clic de la persona, el navegador no pregunta
+    await Promise.all([page.waitForURL(/entrar\.html/, { timeout: 8000 }), page.evaluate(() => { APD_SESION.cierra(); })]).catch(() => null);
+    comprueba(espera && !preguntas.length && /entrar\.html/.test(page.url()), t(`con un documento sin guardar, cerrar la página pregunta, pero salir por la sesión no (${preguntas.length} preguntas)`));
+    await c.close();
+  }
   // Con observaciones, el folio de la solicitud sigue en la dirección de regreso
   {
     const { c, page } = await contexto26(navegador, 390, 844, conObs1.solicitante_id);

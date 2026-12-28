@@ -112,8 +112,9 @@ function conSistema(p, h) {
   x = pon(x, /<main [^>]*id="contenido"[^>]*>\n/, (m) => m + sinJs(usted));
   x = pon(x, /<script src="app\/apd\.js[^>]*><\/script>\n/, (m) => m + guion('app/avisos.config.js')
     + `<!-- Sólo en la versión de prueba: simula los casos de error (?error=) -->${guion('app/errores-prueba.js')}${guion('errores-y-avisos/avisos.js')}`);
-  // Después del último de los que necesitan: el núcleo de formularios, apd.js y, en las del personal, personal.js
-  const necesarios = [...x.matchAll(/<script src="(?:formkit\/[^"]*|app\/personal\.js[^"]*|errores-y-avisos\/avisos\.js[^"]*)"[^>]*><\/script>\n/g)];
+  // Después del último de los que necesitan: el núcleo de formularios, apd.js y, en las del personal, personal.js. Antes que los
+  // módulos: el que avisa de cambios sin guardar tiene que registrarse después, para que la sesión pueda callarlo (P279)
+  const necesarios = [...x.matchAll(/<script src="(?:formkit\/js\/formkit\.core\.js[^"]*|app\/personal\.js[^"]*|errores-y-avisos\/avisos\.js[^"]*)"[^>]*><\/script>\n/g)];
   const fin = necesarios[necesarios.length - 1];
   const corte = fin.index + fin[0].length;
   x = x.slice(0, corte) + guion('app/acceso.config.js') + guion(entrada ? 'acceso/acceso.js' : 'acceso/sesion.js') + guion('app/conecta-avisos.js') + x.slice(corte);

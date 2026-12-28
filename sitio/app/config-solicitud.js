@@ -68,7 +68,10 @@ const borradorArchivos = (() => {
      archivos le pasa al proveedor también los escondidos, así que se revisa aquí (P263): la constancia fiscal de quien
      cambió a «factura al público en general» sigue en la página, pero ya no en el borrador. */
   const escondido = (campo) => { const f = FormKit.formulario(document.getElementById('formulario')); return Boolean(f && !f.ctx.activo(campo)); };
-  window.addEventListener('beforeunload', (e) => { if (sinGuardar.size) { e.preventDefault(); e.returnValue = ''; } });
+  // Al terminar de cargar: después que el aviso de acceso/sesion.js, que calla los siguientes cuando se sale por la sesión
+  document.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('beforeunload', (e) => { if (sinGuardar.size) { e.preventDefault(); e.returnValue = ''; } });
+  });
   return {
     folio,
     guarda(campo, archivos) {
