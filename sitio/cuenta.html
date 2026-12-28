@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.173">
+<meta name="sia-version" content="0.174">
 <meta name="apd-sede" content="Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00">
 <meta name="apd-soporte" content="soporte.sedema.cdmx@gmail.com">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,10 +21,10 @@
 <link rel="stylesheet" href="formkit/modulos/pasos/pasos.css?v=1.9.8">
 <link rel="stylesheet" href="formkit/modulos/fecha/fecha.css?v=1.9.8">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.8">
-<link rel="stylesheet" href="app/apd.css?v=0.173">
-<link rel="stylesheet" href="app/sistema.css?v=0.173">
+<link rel="stylesheet" href="app/apd.css?v=0.174">
+<link rel="stylesheet" href="app/sistema.css?v=0.174">
 <noscript><link rel="stylesheet" href="app/sin-js.css"></noscript>
-<!-- Sólo en la versión de prueba --><link rel="stylesheet" href="app/pruebas.css?v=0.173">
+<!-- Sólo en la versión de prueba --><link rel="stylesheet" href="app/pruebas.css?v=0.174">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -214,20 +214,20 @@
       <p class="bajada">La usarás con tu CURP para entrar.</p>
       <!-- En computadora, la contraseña y la que se escribe otra vez quedan a la misma altura -->
       <div class="fila">
-        <div class="campo" data-campo="contrasena" data-formato="contrasena" data-requerido data-sensible
+        <div class="campo" data-campo="contrasena" data-formato="contrasena" data-requerido data-sensible data-sin-mostrar
              data-finalidad="Proteger el acceso a la cuenta." data-uso="Acceso a la cuenta; se guarda cifrada, nunca en claro.">
           <label class="etiqueta" for="contrasena">Contraseña</label>
           <p class="ayuda">Al menos 12 caracteres. Puedes usar letras, números, espacios y signos.</p>
-          <!-- «Mostrar» lo pone el núcleo dentro del campo y dice de cuál es: «Mostrar: Contraseña» (estándar 1.3.2, P98). -->
           <input class="control" id="contrasena" name="contrasena" type="password" minlength="12" autocomplete="new-password">
         </div>
-        <div class="campo" data-campo="contrasena2" data-formato="contrasena" data-requerido data-sensible
+        <div class="campo" data-campo="contrasena2" data-formato="contrasena" data-requerido data-sensible data-sin-mostrar
              data-uso="Evitar errores de captura en la contraseña." data-cruzada="igual" data-cruzada-campos="original=contrasena confirmacion=contrasena2">
           <label class="etiqueta" for="contrasena2">Escribe otra vez tu contraseña</label>
-          <!-- «Mostrar» lo pone el núcleo dentro del campo y dice de cuál es: «Mostrar: Contraseña» (estándar 1.3.2, P98). -->
           <input class="control" id="contrasena2" name="contrasena2" type="password" minlength="12" autocomplete="new-password">
         </div>
       </div>
+      <!-- Sin «Mostrar» dentro de los campos: una casilla para las dos (Liber, 27/12/2026; app/ver-contrasena.js). -->
+      <div class="contrasena-opciones" data-mostrar="contrasena contrasena2"></div>
       <div class="priv">
         <p class="priv-parrafo">La Secretaría usa estos datos solo para tu trámite de acreditación. <button type="button" class="btn-enlace" data-abre-dialogo="dialogo-privacidad">Leer el aviso de privacidad</button></p>
       </div>
@@ -288,14 +288,14 @@
   <div class="dialogo-cierre"><button type="button" class="btn btn-primario" data-cierra-dialogo>Cerrar</button></div>
 </dialog>
 
-<script src="app/arranque.js?v=0.173" defer></script>
-<script src="app/perfil-academico.js?v=0.173" defer></script>
-<script src="app/apd.js?v=0.173" defer></script>
-<script src="app/sistema.config.js?v=0.173" defer></script>
-<!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=0.173" defer></script>
-<script src="app/sistema.js?v=0.173" defer></script>
-<script src="app/correos.js?v=0.173" defer></script>
-<script src="app/config-cuenta.js?v=0.173" defer></script>
+<script src="app/arranque.js?v=0.174" defer></script>
+<script src="app/perfil-academico.js?v=0.174" defer></script>
+<script src="app/apd.js?v=0.174" defer></script>
+<script src="app/sistema.config.js?v=0.174" defer></script>
+<!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=0.174" defer></script>
+<script src="app/sistema.js?v=0.174" defer></script>
+<script src="app/correos.js?v=0.174" defer></script>
+<script src="app/config-cuenta.js?v=0.174" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.9.8" defer></script>
 <script src="formkit/js/iconos.js?v=1.9.8" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.9.8" defer></script>
@@ -305,14 +305,15 @@
 <script src="formkit/modulos/modal/modal.js?v=1.9.8" defer></script>
 <script src="formkit/modulos/archivos/archivos.js?v=1.9.8" defer></script>
 <script src="formkit/modulos/acuse/acuse.js?v=1.9.8" defer></script>
-<script src="app/cuenta.js?v=0.173" defer></script>
+<script src="app/cuenta.js?v=0.174" defer></script>
+<script src="app/ver-contrasena.js?v=0.174" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/archivos-prueba.js?v=0.173" defer></script>
-<script src="app/casos-prueba.js?v=0.173" defer></script>
-<script src="app/pruebas.js?v=0.173" defer></script>
-<script src="app/recorrido.js?v=0.173" defer></script>
-<script src="app/menu-de-pruebas.js?v=0.173" defer></script>
-<script src="app/pruebas.config.js?v=0.173" defer></script>
-<script src="app/version-visible.js?v=0.173" defer></script>
+<script src="app/archivos-prueba.js?v=0.174" defer></script>
+<script src="app/casos-prueba.js?v=0.174" defer></script>
+<script src="app/pruebas.js?v=0.174" defer></script>
+<script src="app/recorrido.js?v=0.174" defer></script>
+<script src="app/menu-de-pruebas.js?v=0.174" defer></script>
+<script src="app/pruebas.config.js?v=0.174" defer></script>
+<script src="app/version-visible.js?v=0.174" defer></script>
 </body>
 </html>

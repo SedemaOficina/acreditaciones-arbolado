@@ -23,7 +23,7 @@
   /* ── Personas ── */
   const SOLICITANTE = 'Persona solicitante';
   const PERSONAS = [
-    { clave: 'publico', nombre: 'Sin sesión', papel: 'Público', nota: 'Lo que ve cualquiera: inicio, verificar y material de estudio.' },
+    { clave: 'publico', nombre: 'Sin sesión', papel: 'Público', nota: 'Lo que ve cualquiera: inicio y verificar.' },
     { clave: 'nueva', nombre: 'Persona nueva', papel: SOLICITANTE, nota: 'Con su cuenta recién creada, sin trámites.' },
     { clave: 'podador', nombre: 'Podador(a)', papel: SOLICITANTE, nota: 'Con trámites o acreditación de poda y derribo.' },
     { clave: 'dictaminador', nombre: 'Dictaminador(a)', papel: SOLICITANTE, nota: 'Tiene la de poda y tramita la de dictaminador técnico.' },
@@ -51,16 +51,20 @@
   const enCurso = (g) => g.estado === 'en_curso';
   const VIGENTE = 'PD-2026-K100';
   const PANTALLAS = [
-    ['inicio', 'publico', 'Inicio', 'index.html', 'Entrar, crear una cuenta o ir a verificar.', { como: 'nadie' }],
+    ['inicio', 'publico', 'Inicio', 'index.html', 'Elegir entre tramitar y verificar; el acceso para personal, al pie.', { como: 'nadie' }],
+    ['pasos', 'publico', 'Pasos y requisitos', 'pasos-y-requisitos.html', 'Leer los pasos y abrir los requisitos de cada curso.', { como: 'nadie' }],
     ['verificar', 'publico', 'Verificar una acreditación', 'verificar.html', 'Buscar un número. «Llenar con datos ficticios» pone uno que existe.', { como: 'nadie' }],
-    ['material', 'publico', 'Material de estudio', 'material.html', 'Abrir y descargar los documentos.', { como: 'nadie' }],
     ['cuenta', 'publico', 'Crear cuenta', 'cuenta.html', 'Avanzar paso por paso; dejar algo vacío y ver el mensaje.', { como: 'nadie' }],
     ['entrar', 'publico', 'Entrar', 'entrar.html', 'Entrar con datos correctos y con una contraseña equivocada.', { como: 'nadie' }],
+    ['recuperar', 'publico', 'Recuperar la contraseña', 'recuperar.html', 'Pedir el código y crear otra contraseña con él.', { como: 'nadie' }],
+    ['nueva-contrasena', 'publico', 'Crear otra contraseña', 'nueva-contrasena.html', 'Escribir el código, también uno equivocado. Primero pídelo en la pantalla anterior.', { como: 'nadie' }],
+    ['acceso-personal', 'publico', 'Acceso para personal', 'acceso-personal.html', 'Entrar con el usuario de ejemplo y con una contraseña equivocada.', { como: 'nadie' }],
     ['tramites-nueva', 'nueva', 'Mis trámites, sin trámites', 'tramites.html', 'La pantalla vacía y cómo empezar una solicitud.', { como: 'nueva' }],
     ['solicitud', 'nueva', 'Solicitud nueva', 'solicitud.html', 'Llenar los pasos, cargar documentos y enviar.', { como: 'nueva' }],
     ['tramites', 'podador', 'Mis trámites', 'tramites.html', 'Ver en qué va su trámite y qué sigue.', { como: 'cita' }],
     ['solicitud-corregir', 'podador', 'Corregir una solicitud', (d) => `solicitud.html?folio=${encodeURIComponent(folioDelCaso('obs-poda', d))}`, 'Cambiar solo lo observado y reenviar.', { como: 'obs-poda' }],
     ['corregir', 'podador', 'Cargar el documento correcto', (d) => `corregir.html?folio=${encodeURIComponent(folioDelCaso('cita-pausa', d))}`, 'Cargar el documento que no coincidió en la cita.', { como: 'cita-pausa' }],
+    ['material', 'podador', 'Material de estudio', 'material.html', 'Abrir y descargar los documentos. Sin cuenta, o antes de terminar el cotejo documental, no se abren.', { como: 'espera' }],
     ['perfil', 'podador', 'Mi perfil', 'datos.html', 'Cambiar su contacto o su fotografía.', { como: 'cita' }],
     ['documento', 'podador', 'Documentos del trámite', (d) => `documento.html?folio=${encodeURIComponent(folioDelCaso('acreditada', d))}`, 'Abrir cada documento e imprimirlo.', { como: 'acreditada' }],
     ['reposicion', 'podador', 'Pedir la reposición de la credencial', (d) => `reposicion.html?numero=${encodeURIComponent(numeroDelCaso('repos-puede', d))}`, 'Elegir el motivo y ver qué pide cada uno.', { como: 'repos-puede' }],
@@ -313,6 +317,7 @@
     cuentaLoGuardado();
     if (form && ['cuenta.html', 'solicitud.html', 'verificar.html'].includes(pagina)) lista.push(['Llenar con datos ficticios', () => P.llena()]);
     // «Entrar»: CURP y contraseña de una persona con trámite, para probar la pantalla misma
+    if (form && ['recuperar.html', 'nueva-contrasena.html', 'acceso-personal.html'].includes(pagina) && !form.hidden) lista.push(['Llenar con datos ficticios', () => P.llenaAcceso(personaDelCaso('obs-poda', datos))]);
     if (form && pagina === 'entrar.html') lista.push(['Llenar con datos ficticios', () => P.llenaEntrar(personaDelCaso('obs-poda', datos))]);
     if (form && form.querySelector('section[data-paso]')) {
       Array.from(form.querySelectorAll('section[data-paso]')).forEach((s, k) => {
@@ -343,7 +348,7 @@
   /* ── La franja: en qué fase del trámite va la pantalla y el documento «Proceso y reglas» (decisiones de Liber del 17/10/2026) ── */
   const PROCESO = 'https://github.com/SedemaOficina/acreditaciones-arbolado/blob/main/docs/PROCESO-Y-REGLAS.md#pasos';
   const FASES = ['Cuenta y solicitud', 'Revisión en línea', 'Cotejo documental y pago', 'Bandeja y grupos', 'Curso y examen', 'Emisión y entrega', 'Vigencia y renovación'];
-  const FASE_PANTALLA = { 'index.html': 1, 'cuenta.html': 1, 'ventanilla.html': 1, 'entrar.html': 1, 'datos.html': 1, 'solicitud.html': 1, 'revision.html': 2, 'revisar.html': 2, 'citas.html': 3, 'cotejo.html': 3, 'corregir.html': 3, 'facturacion.html': 3, 'factura.html': 3, 'grupos.html': 4, 'grupos-terminados.html': 4, 'grupo.html': 4, 'capacitacion.html': 4, 'mis-grupos.html': 5, 'asistencia.html': 5, 'aplicar.html': 5, 'examen.html': 5, 'material.html': 5, 'material-personal.html': 5, 'verificar.html': 7,
+  const FASE_PANTALLA = { 'index.html': 1, 'pasos-y-requisitos.html': 1, 'cuenta.html': 1, 'ventanilla.html': 1, 'entrar.html': 1, 'recuperar.html': 1, 'nueva-contrasena.html': 1, 'datos.html': 1, 'solicitud.html': 1, 'revision.html': 2, 'revisar.html': 2, 'citas.html': 3, 'cotejo.html': 3, 'corregir.html': 3, 'facturacion.html': 3, 'factura.html': 3, 'grupos.html': 4, 'grupos-terminados.html': 4, 'grupo.html': 4, 'capacitacion.html': 4, 'mis-grupos.html': 5, 'asistencia.html': 5, 'aplicar.html': 5, 'examen.html': 5, 'material.html': 5, 'material-personal.html': 5, 'verificar.html': 7,
     'acreditaciones.html': 7, 'acreditacion.html': 7, 'reposicion.html': 7, 'entregar.html': 6, 'credenciales.html': 6, 'reposiciones.html': 7, 'atender-reposicion.html': 7 };
   const FASE_ESTADO = { borrador: 1, enviada: 2, con_observaciones: 2, rechazada: 2, cancelada: 1, concluida_sin_atender: 2, validada_en_linea: 3,
     lista_para_curso: 4, inscrita: 4, aprobada: 5, no_acreditada: 5, sin_derecho_examen: 5, acreditada: 6 };
@@ -386,7 +391,7 @@
           { clave: 'lento', nombre: 'Lento', nota: 'Tarda 20 segundos en contestar.' }
         ],
         opciones: [{ clave: 'sinObligatorias', nombre: 'Saltar las preguntas obligatorias', nota: 'Los formatos y la CURP se siguen revisando.',
-          pantallas: PANTALLAS.filter((p) => ['cuenta.html', 'entrar.html', 'verificar.html', 'solicitud.html', 'corregir.html', 'datos.html', 'reposicion.html', 'revisar.html', 'cotejo.html', 'factura.html'].includes(archivoDe(p))).map((p) => p.clave) }],
+          pantallas: PANTALLAS.filter((p) => ['cuenta.html', 'entrar.html', 'recuperar.html', 'nueva-contrasena.html', 'acceso-personal.html', 'verificar.html', 'solicitud.html', 'corregir.html', 'datos.html', 'reposicion.html', 'revisar.html', 'cotejo.html', 'factura.html'].includes(archivoDe(p))).map((p) => p.clave) }],
         abrir: (e) => abre(e, datos),
         acciones,
         alCambiar(e) {

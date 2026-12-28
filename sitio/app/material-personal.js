@@ -1,5 +1,5 @@
 /* material-personal.js · «Material de estudio» del personal (decisión 2026-10-18, Liber). Los documentos que cualquiera
-   ve en la página pública «Material de estudio»: agregar uno (PDF), editar sus datos y sus apartados para estudiar,
+   ve cada persona en su cuenta, en «Material de estudio»: agregar uno (PDF), editar sus datos y sus apartados para estudiar,
    reemplazar su archivo y publicarlo u ocultarlo. Como la base (apd.material_alta y apd.material_cambio): reemplazar el
    archivo no borra el anterior y conserva si estaba publicado; el archivo cargado no se modifica.
    Un solo formulario; el campo auxiliar «modo» (nuevo, editar, reemplazar) decide qué se pide.
@@ -33,7 +33,7 @@
       if (!m) return { error: `El renglón ${i + 1} no empieza con la página y un guion: «${r.slice(0, 40)}».` };
       const pagina = Number(m[1]);
       if (paginas && (pagina < 1 || pagina > paginas)) return { error: `El renglón ${i + 1} cita la página ${pagina}, pero el documento tiene ${paginas} páginas.` };
-      // Un apartado repetido (misma página y mismo título) se avisa: la página pública lo mostraba varias veces (F4 B4)
+      // Un apartado repetido (misma página y mismo título) se avisa: la persona lo veía varias veces (F4 B4)
       const igual = temas.findIndex((t) => t.pagina === pagina && APD.normalizaBusqueda(t.titulo) === APD.normalizaBusqueda(m[2]));
       if (igual >= 0) return { error: `El renglón ${i + 1} repite el apartado del renglón ${igual + 1}: «${pagina} - ${m[2]}».` };
       temas.push(Object.assign({ titulo: m[2], pagina }, m[3] ? { tipo_acreditacion: 'dictaminador' } : {}));
@@ -66,8 +66,7 @@
     if (!APD.perfilesMaterial(datos).includes(perfil)) {
       $('#contenido').replaceChildren(el('section', { class: 'tarjeta', 'aria-labelledby': 't-sin-material' }, [
         el('h2', { id: 't-sin-material', texto: 'Material de estudio' }),
-        el('p', { texto: 'El material de estudio lo suben y publican Capacitación y administración. Con su perfil puede consultarlo en la página pública.' }),
-        el('div', { class: 'acciones' }, [el('a', { class: 'btn btn-secundario', href: 'material.html', texto: 'Ver el material de estudio' })])
+        el('p', { texto: 'El material de estudio lo suben y publican Capacitación y administración.' })
       ]));
       return;
     }
@@ -93,14 +92,14 @@
     const doc = vigentes.find((m) => m.clave === params.get('doc'));
     if (hecho && doc) {
       const HECHO = {
-        nuevo: [`«${doc.titulo}» agregado`, doc.publicado ? 'Ya se ve en la página pública «Material de estudio».' : 'Quedó sin publicar: la página pública todavía no lo muestra.',
-          [doc.publicado ? 'Ábralo en la página pública y revise que se abra y se descargue completo.' : 'Cuando esté listo, presione «Publicar» en su renglón.',
+        nuevo: [`«${doc.titulo}» agregado`, doc.publicado ? 'Ya lo ven las personas con examen por presentar.' : 'Quedó sin publicar: las personas todavía no lo ven.',
+          [doc.publicado ? 'Ábralo en su renglón y revise que se abra y se descargue completo.' : 'Cuando esté listo, presione «Publicar» en su renglón.',
             (doc.temas || []).length ? '' : 'Agregue en «Editar datos» los apartados que conviene estudiar, con su página.'].filter(Boolean)],
-        editar: [`Datos de «${doc.titulo}» guardados`, doc.publicado ? 'La página pública ya muestra los cambios.' : 'El documento sigue sin publicar.', []],
-        reemplazar: [`Archivo de «${doc.titulo}» reemplazado`, 'El anterior quedó registrado en el sistema; la página pública ya ofrece el nuevo.',
+        editar: [`Datos de «${doc.titulo}» guardados`, doc.publicado ? 'Las personas ya ven los cambios.' : 'El documento sigue sin publicar.', []],
+        reemplazar: [`Archivo de «${doc.titulo}» reemplazado`, 'El anterior quedó registrado en el sistema; las personas ya ven el nuevo.',
           ['Revise en «Editar datos» que los apartados para estudiar sigan en las mismas páginas del archivo nuevo.']],
-        publicado: [`«${doc.titulo}» publicado`, 'Ya se ve en la página pública «Material de estudio».', []],
-        oculto: [`«${doc.titulo}» oculto`, 'Ya no se ve en la página pública. Se conserva aquí: puede publicarlo de nuevo cuando quiera.', []]
+        publicado: [`«${doc.titulo}» publicado`, 'Ya lo ven las personas con examen por presentar.', []],
+        oculto: [`«${doc.titulo}» oculto`, 'Las personas ya no lo ven. Se conserva aquí: puede publicarlo de nuevo cuando quiera.', []]
       }[hecho];
       if (HECHO) {
         FormKit.resultado($('[data-resultado]'), { tono: hecho === 'oculto' ? 'terminado' : 'ok', titulo: HECHO[0], texto: HECHO[1], pasos: HECHO[2],
@@ -124,7 +123,7 @@
         el('td', {}, [el('div', { class: 'material-acciones' }, [
           accion('Editar datos', 'editar'),
           accion('Reemplazar archivo', 'reemplazar'),
-          m.publicado ? accion('Ocultar', 'ocultar', 'Ocultar de la página pública') : accion('Publicar', 'publicar', 'Publicar en la página pública')
+          m.publicado ? accion('Ocultar', 'ocultar', 'Ocultar a las personas') : accion('Publicar', 'publicar', 'Publicar para las personas')
         ])])
       ]);
     }));
@@ -149,8 +148,8 @@
       $('[data-form-titulo]').textContent = { nuevo: 'Agregar un documento', editar: `Editar «${m && m.titulo}»`, reemplazar: `Reemplazar el archivo de «${m && m.titulo}»` }[modo];
       $('[data-form-bajada]').textContent = {
         nuevo: 'Se publica en cuanto lo guarde, salvo que desmarque «Publicar al guardar».',
-        editar: m && m.publicado ? 'Está publicado: la página pública mostrará los cambios en cuanto los guarde.' : 'Está sin publicar: los cambios no se ven en la página pública hasta que lo publique.',
-        reemplazar: `La página pública ofrecerá el archivo nuevo. El actual (${m && m.nombre_archivo}) queda registrado en el sistema, no se borra.`
+        editar: m && m.publicado ? 'Está publicado: las personas verán los cambios en cuanto los guarde.' : 'Está sin publicar: las personas no ven los cambios hasta que lo publique.',
+        reemplazar: `Las personas verán el archivo nuevo. El actual (${m && m.nombre_archivo}) queda registrado en el sistema, no se borra.`
       }[modo];
       $('[data-archivo-etiqueta]').textContent = modo === 'reemplazar' ? 'Archivo nuevo' : 'Archivo';
       $('[data-guardar]').textContent = { nuevo: 'Agregar el documento', editar: 'Guardar los datos', reemplazar: 'Reemplazar el archivo' }[modo];
@@ -186,7 +185,7 @@
       if (que === 'publicar') { const libera = APD.ocupa(b); if (libera) guardaCambio(m, { publicado: true }).then(() => vuelve('publicado', m.clave), noGuardo(libera, `el cambio de «${m.titulo}»`)); return; }
       // Ocultar quita el documento a quien estudia: se confirma (módulo modal del estándar)
       FormKit.confirma(b, {
-        titulo: `¿Ocultar «${m.titulo}» de la página pública?`,
+        titulo: `¿Ocultar «${m.titulo}»?`,
         consecuencias: ['Deja de verse en «Material de estudio»: quien prepara su examen ya no podrá descargarlo.', 'Se conserva aquí, con sus datos: puede publicarlo de nuevo cuando quiera.'],
         si: 'Ocultar el documento'
       }).then((si) => { const libera = si && APD.ocupa(b); if (libera) guardaCambio(m, { publicado: false }).then(() => vuelve('oculto', m.clave), noGuardo(libera, `el cambio de «${m.titulo}»`)); });

@@ -1,6 +1,6 @@
 {
   "formulario": "material.html",
-  "generado": "2026-12-19T15:34:19.177Z",
+  "generado": "2026-12-27T21:19:15.403Z",
   "campos": {
     "modo": {
       "etiqueta": "modo",
@@ -191,7 +191,7 @@
       "tipo": "casilla",
       "requerido": false,
       "sensible": false,
-      "uso": "Si se ve en la página pública al guardarlo (apd.material_estudio.publicado).",
+      "uso": "Si lo ven las personas con examen por presentar al guardarlo (apd.material_estudio.publicado).",
       "atributos": {},
       "autocomplete": "off",
       "si": {

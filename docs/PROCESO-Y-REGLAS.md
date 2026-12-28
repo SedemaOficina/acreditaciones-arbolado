@@ -174,7 +174,7 @@ renueva (R63).
 | Instructor(a) | Personal de la Secretaría (clave instructor) | Sólo sus grupos: asistencia día por día, pase de lista del examen y aplicación del examen. Si conoce un hecho que amerite cancelar, lo informa. |
 | Directivo | Distinto de la administración del sistema | Consulta todo. Cancela acreditaciones con motivo y fundamento, reabre un cierre por error, desbloquea una cuenta y cancela solicitudes. |
 | Administración del sistema | Puede hacerlo todo | Todo lo anterior, y es la única que cambia la configuración de nivel A y B, los cupos, el calendario de días inhábiles y los catálogos. |
-| Público | Sin cuenta | Verifica una acreditación con su número (Vigente, Vencida o Cancelada) y consulta el material de estudio. |
+| Público | Sin cuenta | Verifica una acreditación con su número (Vigente, Vencida o Cancelada). |
 
 ● lo hace · ◐ solo consulta o solo una parte · — no tiene acceso.
 
@@ -470,7 +470,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Pantalla · base. Último cambio: 23/12/2026.*
 
-**R70.** Material de estudio: tres documentos de la Secretaría que se suben al sistema, no enlaces: la NADF-001-RNAT-2015, el Manual técnico de poda (2023) y la Ley Ambiental de la Ciudad de México. Página pública, sin cuenta, enlazada desde el inicio y desde «Mis trámites». Los suben, reemplazan, publican u ocultan Capacitación y administración (decisión 2026-12-14; parámetro perfiles_material, nivel C; la base rechaza a otro perfil); sólo PDF, hasta 30 MB. El examen es a libro cerrado: el material se consulta antes, nunca durante. Pendiente: el temario por tema y quién mantiene el banco de práctica (P136); el manual tiene cuota por ejemplar y se queda publicado mientras se confirma con el área (P168).
+**R70.** Material de estudio: tres documentos de la Secretaría que se suben al sistema, no enlaces: la NADF-001-RNAT-2015, el Manual técnico de poda (2023) y la Ley Ambiental de la Ciudad de México. No es público (decisión 2026-12-27; sustituye la página pública del 2026-10-18): lo ve en su cuenta quien tiene un trámite en espera de curso o con grupo, desde que termina su cotejo documental hasta que se registra su resultado, y sólo el de la acreditación de ese trámite. Se abre desde «Mis trámites». Los suben, reemplazan, publican u ocultan Capacitación y administración (decisión 2026-12-14; parámetro perfiles_material, nivel C; la base rechaza a otro perfil); sólo PDF, hasta 30 MB. El examen es a libro cerrado: el material se consulta antes, nunca durante. Pendiente: el temario por tema y quién mantiene el banco de práctica (P136); el manual tiene cuota por ejemplar y se queda publicado mientras se confirma con el área (P168).
 
 *Origen: decisión. Vive en: Pantalla · base. Último cambio: 20/12/2026.*
 

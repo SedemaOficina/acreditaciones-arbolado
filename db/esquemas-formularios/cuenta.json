@@ -1,6 +1,6 @@
 {
   "formulario": "cuenta.html",
-  "generado": "2026-12-25T18:50:38.612Z",
+  "generado": "2026-12-27T21:26:08.334Z",
   "campos": {
     "nombre": {
       "etiqueta": "Nombre o nombres",
@@ -184,7 +184,8 @@
       "uso": "Acceso a la cuenta; se guarda cifrada, nunca en claro.",
       "finalidad": "Proteger el acceso a la cuenta.",
       "atributos": {
-        "minlength": "12"
+        "minlength": "12",
+        "sinMostrar": ""
       },
       "autocomplete": "new-password"
     },
@@ -196,7 +197,8 @@
       "sensible": true,
       "uso": "Evitar errores de captura en la contraseña.",
       "atributos": {
-        "minlength": "12"
+        "minlength": "12",
+        "sinMostrar": ""
       },
       "autocomplete": "new-password",
       "cruzadas": [

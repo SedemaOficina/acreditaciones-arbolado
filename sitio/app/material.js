@@ -1,8 +1,10 @@
-/* material.js · «Material de estudio» (pública, sin cuenta; decisión 2026-10-18, Liber). Los documentos de la Secretaría
-   para preparar el examen, publicados por el personal (apd.material_publico): por cada uno, su edición, su archivo y los
-   apartados que conviene estudiar, con enlace a su página del PDF. El examen es a libro cerrado.
-   ?curso=poda|dictaminador elige la acreditación al llegar desde «Mis trámites»; ?desde=tramites cambia el enlace de
-   regreso. Un dictaminador ve todos los apartados; quien prepara poda y derribo, los que no son sólo de dictaminación.
+/* material.js · «Material de estudio» (con cuenta; decisión de Liber del 27/12/2026, sustituye la página pública del
+   18/10/2026). Los documentos de la Secretaría para preparar el examen, publicados por el personal
+   (apd.material_publicado): por cada uno, su edición, su archivo y los apartados que conviene estudiar, con enlace a su
+   página del PDF. El examen es a libro cerrado.
+   Sólo lo abre quien entró a su cuenta y tiene un trámite en espera de curso o con grupo (APD.examenesPorPreparar), y sólo
+   el de la acreditación de ese trámite; con las dos en curso, ?curso=poda|dictaminador elige cuál. En la prueba los PDF son
+   archivos sueltos del sitio; en el SIA los entrega la API, que vuelve a comprobar la sesión y el trámite. Un dictaminador ve todos los apartados; quien prepara poda y derribo, los que no son sólo de dictaminación.
    El temario por tema lo confirma la Secretaría (P136). */
 (function () {
   'use strict';
@@ -11,26 +13,29 @@
   const params = new URLSearchParams(location.search);
   const TIPOS = { poda: 'Poda y derribo', dictaminador: 'Dictaminador técnico' };
 
-  if (params.get('desde') === 'tramites') {
-    $('[data-atras]').setAttribute('href', 'tramites.html');
-    $('[data-atras-texto]').textContent = 'Mis trámites';
-  }
-  const pedido = params.get('curso');
-  if (TIPOS[pedido]) $(`input[name="curso"][value="${pedido}"]`).checked = true;
-  /* Desde «Mis trámites», el material es el de la acreditación del trámite (coherencia de contexto, 13/12/2026): no se
-     pregunta «¿Qué acreditación preparas?»; un enlace abre el de la otra para quien quiera consultarlo. */
-  if (params.get('desde') === 'tramites' && TIPOS[pedido]) {
-    const otro = pedido === 'poda' ? 'dictaminador' : 'poda';
-    const filtro = $('.material-curso');
-    filtro.hidden = true;
-    filtro.after(el('p', { class: 'material-de-tramite' }, [
-      document.createTextNode('Material para la acreditación de '), el('strong', { texto: TIPOS[pedido].toLocaleLowerCase('es-MX') }), document.createTextNode(', la de tu trámite. '),
-      el('a', { href: `material.html?curso=${otro}`, texto: `Ver el de ${TIPOS[otro].toLocaleLowerCase('es-MX')}` })]));
-  }
-
   APD.cargar().then((datos) => {
+    const persona = APD.requiereSesion(datos);
+    if (!persona) return;
     APD.pintaCorte(datos);
-    const docs = APD.materialPublico(datos);
+    APD.pintaSesion($('[data-sesion]'), persona);
+    // Si en otra pestaña se salió o se entró con otra cuenta, la página se vuelve a abrir con quien esté (o pide entrar)
+    APD.alCambiar(() => { if (APD.sesionCambio()) location.reload(); });
+    $('[data-cargando]').hidden = true;
+    const tipos = APD.examenesPorPreparar(datos, persona);
+    $('[data-sin-material]').hidden = tipos.length > 0;
+    if (!tipos.length) return;
+    $('[data-con-material]').hidden = false;
+    const pedido = params.get('curso');
+    const elegido = tipos.includes(pedido) ? pedido : tipos[0];
+    $(`input[name="curso"][value="${elegido}"]`).checked = true;
+    // Con un solo trámite, el material es el de su acreditación: no se pregunta cuál (coherencia de contexto, 13/12/2026)
+    const filtro = $('.material-curso');
+    filtro.hidden = tipos.length < 2;
+    if (tipos.length < 2) {
+      filtro.after(el('p', { class: 'material-de-tramite' }, [
+        document.createTextNode('Material para la acreditación de '), el('strong', { texto: TIPOS[elegido].toLocaleLowerCase('es-MX') }), document.createTextNode(', la de tu trámite.')]));
+    }
+    const docs = APD.materialPublicado(datos);
     $('[data-material-vacio]').hidden = docs.length > 0;
     const curso = () => $('input[name="curso"]:checked').value;
     const nuevaPestana = el('span', { class: 'solo-lector', texto: ' (se abre en otra pestaña)' });
@@ -78,7 +83,7 @@
     for (const r of document.querySelectorAll('input[name="curso"]')) r.addEventListener('change', pinta);
     pinta();
   }).catch(() => {
-    $('[data-material-vacio]').hidden = false;
-    $('[data-material-vacio]').textContent = 'No se pudo cargar el material de estudio. Intenta de nuevo más tarde.';
+    $('[data-cargando]').hidden = false;
+    $('[data-cargando]').textContent = 'No se pudo cargar el material de estudio. Intenta de nuevo más tarde.';
   });
 }());

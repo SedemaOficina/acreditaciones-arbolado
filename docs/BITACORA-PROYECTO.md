@@ -4116,6 +4116,40 @@ Liber lo aprobó en la ficha del 27/12/2026.
 - Igual en el acta de reposición y en el motivo del rechazo.
 - Reglas, base, correos y lineamientos, sin cambios.
 
+## 2026-12-27 · Bloque 230 · El material de estudio, sólo con cuenta
+
+Decisión de Liber del 27/12/2026; sustituye la página pública del 18/10/2026.
+
+- `material.html` pide entrar. Sólo se abre con un trámite en espera de curso o con grupo (`APD.examenesPorPreparar`), con el
+  material de esa acreditación; quien tiene las dos en curso elige cuál. A los demás les dice cuándo se abre.
+- La regla de cuándo se ofrece en «Mis trámites» no cambia; ahora la página usa la misma (`APD.CON_MATERIAL`).
+- Si se sale en otra pestaña, el material abierto se cierra.
+- En la pantalla del personal se quitan los enlaces a la página pública; cada archivo se abre desde su renglón.
+- Contrato de la API: las dos llamadas pasan de «Sin cuenta» a «Trámite de la persona» (`/material` y su archivo). La vista de la
+  base `material_publico` se llama ahora `material_publicado`.
+- Límite de la versión de prueba: los PDF son archivos del sitio y del repositorio, públicos; quien tenga su dirección los abre. En
+  el SIA los entrega la API con la sesión.
+- La portada (tarjeta y enlace) la cambia el rediseño de la portada. PROCESO-Y-REGLAS (R70), REGLAS y el catálogo de correos (G1), al
+  día. La lista de correos y los lineamientos no cambian.
+
+## 2026-12-27 · Bloque 231 · Portada de dos caminos, contraseña y acceso para personal
+
+Pedido de Liber del 27/12/2026: la portada se veía vacía y mezclaba a quien tramita con quien verifica.
+
+- **Portada** (`index.html`): ilustración propia (`imagenes/portada-arbolado.svg`, sin fotografías ni marcas ajenas) y dos caminos,
+  tramitar y verificar. Con la sesión abierta, el primero lleva a «Mis trámites». Sin formulario y sin material de estudio.
+- **`pasos-y-requisitos.html`**: lo que estaba al final del inicio, igual.
+- **«Mostrar contraseña»** (`app/ver-contrasena.js`): casilla debajo del campo en «Entrar», «Crea tu cuenta», «Crea otra contraseña» y
+  «Acceso para personal». El campo lleva `data-sin-mostrar`, del estándar. La casilla la pone el script: el lector de esquemas del
+  estándar la tomaba por parte del campo anterior.
+- **Contraseña olvidada**: `recuperar.html` y `nueva-contrasena.html`, con el formato propio `codigo-correo`. El botón del
+  correo llega a `#codigo`; como se puede abrir en otro equipo, ahí se escribe la CURP y «Tengo un código» lleva directo. La CURP nunca
+  va en la dirección. No se manda ningún correo: el código ficticio se dice en la pantalla.
+- **`acceso-personal.html`**, simulado con los usuarios ficticios de cada perfil. «Cerrar sesión» del personal lleva ahí.
+- Contrato de la API: `cta-olvide` y `cta-codigo` ya tienen su pantalla y su formulario.
+- Menú de pruebas: cuatro paradas nuevas. Pruebas: `SOLO=portada`, en teléfono y escritorio.
+- Lista de correos: sin cambios (C1 y C3 ya estaban). Lineamientos, base y reglas del trámite, sin cambios.
+
 ## 2026-12-27 · Bloque por asignar · Páginas de error y avisos
 
 Liber lo aprobó en la ficha del 27/12/2026 («Sí, todos»). El inventario está en `docs/PAGINAS-DE-ERROR.md`.
