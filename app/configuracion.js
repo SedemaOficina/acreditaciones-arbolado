@@ -389,7 +389,7 @@
         if (!iso) return falla('falla_fecha', 'Escriba la fecha como dd/mm/aaaa.');
         const a = APD.alcanceFalla(datos, iso);
         if (a.error) return falla('falla_fecha', a.error);
-        return guardaYComprueba({ tipo: 'falla_sistema', fecha: iso, motivo: String(d.motivo_falla || '').trim(), limite_nuevo: a.limite, solicitudes_ampliadas: a.solicitudes.length },
+        return guardaYComprueba({ tipo: 'falla_sistema', fecha: iso, motivo: String(d.motivo_falla || '').trim(), limite_nuevo: a.limite, ampliadas: a.solicitudes.map((s) => ({ id: s.id, observada_en: s.estado_desde })) },
           (x) => (x.falla_sistema || []).some((y) => APD.diaDe(y.fecha) === iso), `la falla del ${fechaCorta(iso)}`).then(() => ({ iso }));
       },
       alFallar(e) { APD.muestraRechazo(e, formFalla); },
