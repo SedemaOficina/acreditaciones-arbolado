@@ -19951,6 +19951,14 @@
    "evidencia": "Las respuestas guardadas en el examen en línea y la pregunta cuya clave se corrigió"
   },
   {
+   "clave": "correo",
+   "hasta": "En cualquier momento, con la cuenta activa y la persona presente",
+   "activo": true,
+   "nombre": "Correo de la cuenta",
+   "entidad": "solicitante",
+   "evidencia": "Su identificación oficial vigente, que coincida con su nombre, su CURP y la fotografía de su cuenta"
+  },
+  {
    "clave": "curp",
    "hasta": "En cualquier momento; si ya hay credencial impresa, se repone",
    "activo": true,

@@ -31,6 +31,7 @@
 
   /* Nombre de cada correo, como en la lista (para que Liber cruce la pantalla con la lista) */
   const NOMBRES = {
+    C4: 'Cambio de correo',
     C6: 'Bienvenida',
     C7: 'Cuenta desbloqueada',
     C8: 'Dato corregido',
@@ -60,10 +61,14 @@
   const ENLACES = {
     tramites: ['tramites.html', 'Ir a «Mis trámites»'],
     perfil: ['datos.html', 'Ir a «Mi perfil»'],
-    entrar: ['entrar.html', 'Entrar']
+    entrar: ['entrar.html', 'Entrar'],
+    recuperar: ['recuperar.html', 'Crear otra contraseña']
   };
   /* El texto de cada correo: d → [asunto, líneas, enlace]. Sin enlace dicho, «Mis trámites»; null, sin enlace. */
   const TEXTOS = {
+    // El personal registró otro correo, con la persona presente (P242): uno al nuevo y otro al anterior
+    'C4.nuevo': () => ['Este es el correo de tu cuenta', ['La Secretaría registró este correo en tu cuenta del Sistema de Acreditaciones de Poda y Dictaminación. Aquí te llegarán tus avisos.', 'Si olvidaste tu contraseña, crea otra con un código que te llegará a este correo.'], 'recuperar'],
+    'C4.anterior': (d) => ['Cambió el correo de tu cuenta', ['La Secretaría registró otro correo en tu cuenta, a petición de su titular, que se presentó con su identificación oficial. Los avisos ya no llegarán a este correo.', `Si no fuiste tú, ve cuanto antes al ${d.sede} con tu identificación oficial, ${d.informes}.`], null],
     C6: () => ['Tu cuenta está lista', ['Ya tienes cuenta en el Sistema de Acreditaciones de Poda y Dictaminación.', 'Qué sigue: inicia tu solicitud en «Mis trámites».']],
     C7: () => ['Tu cuenta está desbloqueada', ['La Secretaría desbloqueó tu cuenta: ya puedes entrar y, si lo necesitas, iniciar una solicitud nueva.'], 'entrar'],
     'C8.cuenta': (d) => [`Corregimos ${d.dato} en tu cuenta`, ['La Secretaría hizo la corrección que pediste. Revísala en «Mi perfil»: así aparecerá en tu factura y en tu credencial.', 'Si tú no la pediste, comunícate con la Secretaría.'], 'perfil'],
