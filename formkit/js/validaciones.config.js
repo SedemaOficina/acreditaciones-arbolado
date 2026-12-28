@@ -471,6 +471,12 @@
         if (a.maxlength && v.length > Number(a.maxlength)) return plantilla(cfg.mensajes.fmtContrasenaMax, { max: a.maxlength });
         return '';
       }
+    },
+    'codigo-correo': {
+      descripcion: 'Código de 6 números que llega por correo; se acepta con espacios o guion',
+      inputmode: 'numeric', autocomplete: 'one-time-code',
+      normaliza: (v) => String(v ?? '').replace(/[\s-]/g, ''),
+      valida: (v, a = {}, cfg = CONFIG) => (/^\d{6}$/.test(v) ? '' : cfg.mensajes.fmtCodigoCorreo)
     }
   };
 
@@ -611,7 +617,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.9.8',
+    version: '1.10.1',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -701,6 +707,7 @@
       fmtPalabra: 'Escribe {palabra} para confirmar.',
       fmtFolioFiscal: 'El folio fiscal tiene 36 caracteres: números y letras de la A a la F, en grupos de 8, 4, 4, 4 y 12 separados por guiones. Cópialo como aparece en la factura.',
       fmtContrasenaMin: 'La contraseña necesita al menos {min} caracteres. Una frase larga es más segura que una palabra con símbolos.',
+      fmtCodigoCorreo: 'El código tiene 6 números. Escríbelo como llegó en el correo.',
       fmtContrasenaMax: 'La contraseña admite hasta {max} caracteres.',
       czCurpFecha: 'La fecha de nacimiento no coincide con la CURP. Revisa que ambos datos estén correctos.',
       czCurpSexo: 'El sexo indicado no coincide con el de la CURP. Revisa ambos datos.',
@@ -741,9 +748,7 @@
       pasoPendiente: 'Pendiente',
       pasoError: 'Con errores',
       palabraObligatorio: 'obligatorio',
-      contrasenaMostrar: 'Mostrar',
-      contrasenaOcultar: 'Ocultar',
-      contrasenaLector: ': {etiqueta}',
+      contrasenaMostrar: 'Mostrar contraseña',
       palabraSi: 'Sí',
       palabraNo: 'No',
       sinValor: 'No indicado',

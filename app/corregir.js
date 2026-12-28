@@ -18,7 +18,7 @@
     // Lectura automática de la constancia al cargarla: avisa, nunca bloquea (P217, app/lector-documentos.js)
     if (window.APD_LECTOR) APD_LECTOR.vigila(form, persona, APD.hoy(datos));
     const s = APD.solicitudesDe(datos, persona).find((x) => x.folio === folio);
-    if (!s) return SISTEMA.noEncontrado({ que: 'ese trámite', folio, hacer: [['Ver mis trámites', 'tramites.html']] });
+    if (!s) return APD_AVISOS.noEncontrado({ que: 'ese trámite en tu cuenta', folio, hacer: [['Ver mis trámites', 'tramites.html']] });
     if (s.estado !== 'validada_en_linea' || !s.cotejo_pausa) {
       return falla(`Tu solicitud ${folio} no tiene una cita en pausa: no hay documentos por cargar aquí. Revisa «Mis trámites».`);
     }

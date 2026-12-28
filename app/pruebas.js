@@ -94,15 +94,14 @@
     elige('adscrito', 'no');
     marca('aviso'); marca('humano');
   }
-  /* «Entrar» con un caso: llena CURP y contraseña y deja presionar «Entrar» */
-  function llenaEntrar(p) {
-    pon('curp', p.curp); pon('contrasena', APD.CONTRASENA_FICTICIA);
-  }
-  /* Contraseña olvidada y acceso para personal (27/12/2026) */
+  /* Las páginas de entrada (estándar de acceso): llena la parte que está a la vista y deja presionar su botón */
   function llenaAcceso(p) {
-    if (pagina === 'recuperar.html') pon('curp', p.curp);
-    if (pagina === 'nueva-contrasena.html') { const r = window.APD_RECUPERAR(); pon('curp', r ? r.curp : p.curp); pon('codigo', r ? r.codigo : '000000'); pon('contrasena', 'otra frase larga de prueba'); pon('contrasena2', 'otra frase larga de prueba'); }
-    if (pagina === 'acceso-personal.html') { pon('usuario', 'revision.prueba'); pon('contrasena', APD.CONTRASENA_FICTICIA); }
+    const vista = document.querySelector('.acceso-vista:not([hidden])').dataset.vista;
+    const usted = pagina === 'acceso-personal.html';
+    const r = window.APD_RECUPERAR();
+    pon(`${vista}-${usted ? 'usuario' : 'curp'}`, usted ? 'revision.prueba' : vista === 'codigo' && r ? r.curp : p.curp);
+    pon('entrar-contrasena', APD.CONTRASENA_FICTICIA);
+    if (vista === 'codigo') { pon('codigo-codigo', r ? r.codigo : '000000'); pon('codigo-nueva', 'otra frase larga de prueba'); pon('codigo-otra', 'otra frase larga de prueba'); }
   }
 
   function llena(datos) {
@@ -188,7 +187,7 @@
   }
 
   window.APD_PRUEBAS = {
-    pagina, form, personaNueva, correoDe, llenaMigrada, llenaEntrar, llenaAcceso, irAlPaso, guardado, textoGuardado, avisosDeLaPrueba,
+    pagina, form, personaNueva, correoDe, llenaMigrada, llenaAcceso, irAlPaso, guardado, textoGuardado, avisosDeLaPrueba,
     llena: () => APD.cargar().then((d) => llena(d)),
     sinObligatorias: lee, ponSinObligatorias: escribe
   };

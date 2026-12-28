@@ -63,7 +63,7 @@
   APD.cargar().then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'citas');
     const s = datos.solicitud.find((x) => x.folio === folio);
-    if (!s) return SISTEMA.noEncontrado({ que: 'esa cita', folio, hacer: [['Ir a las citas', 'citas.html'], ['Buscar en «Consulta de trámites»', 'ventanilla.html']] });
+    if (!s) return APD_AVISOS.noEncontrado({ que: 'esa cita', folio, hacer: [['Ir a las citas', 'citas.html'], ['Buscar en «Consulta de trámites»', 'ventanilla.html']] });
     const p = datos.solicitante.find((x) => x.id === s.solicitante_id);
     if (p.estado === 'bloqueada' || s.cotejo_bloqueado) return falla('Esta cita no se atendió: no era la persona de la fotografía. La cuenta está bloqueada hasta que la Dirección lo aclare.');
     if (s.estado !== 'validada_en_linea' || !s.cita_en) {

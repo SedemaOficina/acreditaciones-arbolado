@@ -487,7 +487,7 @@
     // La persona sólo ve sus propios documentos: el de alguien más contesta lo mismo que el que no existe, como pide
     // docs/contrato-api.json (27/12/2026; antes decía «Ese documento no es tuyo», que confirmaba que existía)
     if ((!c.s && !c.a && !c.grupo) || (!PERSONAL && (!c.persona || c.persona.id !== quien.id))) {
-      return SISTEMA.noEncontrado({ que: 'ese trámite', folio: FOLIO || NUMERO || GRUPO, hacer: [PERSONAL ? ['Ir a mi inicio', P.seccionesDelPerfil(perfil)[0].href] : ['Ver mis trámites', 'tramites.html']] });
+      return APD_AVISOS.noEncontrado({ que: PERSONAL ? 'ese trámite' : 'ese trámite en tu cuenta', folio: FOLIO || NUMERO || GRUPO, hacer: [PERSONAL ? ['Ir a mi inicio', P.seccionesDelPerfil(perfil)[0].href] : ['Ver mis trámites', 'tramites.html']] });
     }
     return pdfDeFactura(datos, c).then((pdf) => { c.pdf = pdf; return muestra(datos, c); });
   }).catch(() => {

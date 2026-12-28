@@ -48,7 +48,7 @@
     const di = (texto) => { $('[data-bajada]').textContent = texto; };
     const enlaceFicha = () => el('a', { class: 'btn btn-secundario', href: P.conPerfil(`acreditacion.html?numero=${encodeURIComponent(numero)}`, perfil), texto: 'Ver la acreditación' });
     const a = deAhora(datos);
-    if (!a) { SISTEMA.noEncontrado({ que: 'esa acreditación', folio: numero, hacer: [['Ir a «Reposiciones por atender»', $('[data-volver]').href]] }); return; }
+    if (!a) { APD_AVISOS.noEncontrado({ que: 'esa acreditación', folio: numero, hacer: [['Ir a «Reposiciones por atender»', $('[data-volver]').href]] }); return; }
     const conFicha = (texto) => { di(texto); const caja = $('[data-mensaje-acciones]'); caja.replaceChildren(enlaceFicha()); caja.hidden = false; };
     // El directivo no atiende reposiciones: la ve en la ficha (P201)
     if (P.soloConsultaReposicion(perfil)) { conFicha('Las reposiciones las atiende el personal del Vivero. Puede consultarla en la ficha de la acreditación.'); return; }

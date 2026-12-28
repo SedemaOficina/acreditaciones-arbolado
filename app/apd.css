@@ -364,6 +364,9 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .marco-personal > main { width: 100%; }
 /* El distintivo de versión va en su lugar dentro del pie, sin flotar: ya no tapa contenido (D5, B15) */
 .pie > .version-sia { position: static; display: block; width: fit-content; margin: var(--e-3) auto 0; box-shadow: none; }
+/* En las páginas de entrada del estándar, sin pie propio: en teléfono va al final, para no tapar un botón; en escritorio flota sobre la ilustración */
+.pie-version { background: var(--blanco); }
+.pie-version > .version-sia { position: static; display: block; width: fit-content; margin: 0 auto; box-shadow: none; }
 /* Texto que sigue a las acciones de un formulario: separado del botón */
 .acciones + p, .acciones + .texto-gris { margin-block-start: var(--e-4); }
 /* Folios, códigos y pesos: no se parten al final del renglón */
@@ -1566,9 +1569,6 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
   .area-entrega:has(> .barra-fija[hidden]) :is(#formulario, .avisos-escritorio) { grid-column: 1 / -1; }
 }
 
-/* Debajo de la contraseña: «Mostrar contraseña» y, en «Entra a tu cuenta», «¿Olvidaste tu contraseña?» (27/12/2026) */
-.contrasena-opciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--e-4); margin-block: calc(-1 * var(--e-3)) var(--e-4); }
-.contrasena-opciones .casilla { align-items: center; }
-.contrasena-opciones .casilla-input { margin: 0; }
-.contrasena-opciones .casilla-texto { padding: 0; }
-.contrasena-olvido { display: inline-flex; align-items: center; min-height: var(--objetivo-min); }
+/* Páginas de error (estándar errores-y-avisos): la ilustración de este sistema. En pantallas anchas, del ancho de siempre */
+.sis-imagen { background-image: url("../imagenes/portada-arbolado.svg"); }
+.sis-hoja { max-width: var(--ancho-pagina); margin-inline: auto; }

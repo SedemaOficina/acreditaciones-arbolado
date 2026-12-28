@@ -25,7 +25,7 @@
     P.pintaSesion($('[data-sesion-personal]'), 'facturacion', perfil);
     if (conPerfil) $('[data-volver]').href = `facturacion.html?perfil=${perfil}`;
     const s = datos.solicitud.find((x) => x.folio === folio);
-    if (!s) { SISTEMA.noEncontrado({ que: 'esa solicitud', folio, hacer: [['Ir a «Facturación»', $('[data-volver]').href]] }); return; }
+    if (!s) { APD_AVISOS.noEncontrado({ que: 'esa solicitud', folio, hacer: [['Ir a «Facturación»', $('[data-volver]').href]] }); return; }
     const p = datos.solicitante.find((x) => x.id === s.solicitante_id) || {};
     const nombre = APD.nombreCompleto(p);
     const o = (datos.organizacion || []).find((x) => x.id === s.organizacion_id);
