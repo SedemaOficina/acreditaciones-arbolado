@@ -196,16 +196,33 @@
        del valor. Mientras está abierto, su botón no se ve; al cancelar regresa, con el foco */
     const EDITORES = ['[data-editor]', '[data-editor-cupo]', '[data-editor-inhabil]', '[data-editor-falla]'].map((s) => $(s));
     let botonAbierto = null;
+    /* Lo escrito sin guardar (P257), con el módulo «cambios» del estándar: compara el formulario con como se abrió. Al salir de
+       la página pregunta el navegador (data-cambios); al abrir otro valor, este recuadro. «Cancelar» descarta sin preguntar */
+    let nombreAbierto = '';
+    let ultimoCampo = null;
+    EDITORES.forEach((x) => x.addEventListener('focusin', (e) => { if (e.target.matches('input, select, textarea')) ultimoCampo = e.target; }));
+    const alDia = (f) => FormKit.cambios.huella(f);
+    const sinGuardar = () => EDITORES.some((x) => !x.hidden && FormKit.cambios.hay($('form', x)));
+    function siSeDescarta(boton, sigue) {
+      if (!sinGuardar()) { sigue(); return; }
+      FormKit.confirma(boton, { titulo: '¿Descartar el cambio?', texto: `No ha guardado lo que escribió en «${nombreAbierto}».`,
+        si: 'Descartar cambio', no: 'Seguir editando', peligro: true }).then((si) => {
+        if (si) { sigue(); return; }
+        if (ultimoCampo) { ultimoCampo.focus({ preventScroll: true }); ultimoCampo.scrollIntoView({ block: 'center' }); }
+      });
+    }
     function cierraEditor(conFoco) {
-      EDITORES.forEach((x) => { x.hidden = true; });
+      EDITORES.forEach((x) => { x.hidden = true; alDia($('form', x)); });
+      ultimoCampo = null;
       const b = botonAbierto;
       botonAbierto = null;
       if (!b) return;
       b.hidden = false;
       if (conFoco) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); }
     }
-    function abreEditor(editor, boton, lugar) {
-      cierraEditor();
+    function abreEditor(editor, boton, lugar, nombre) {
+      cierraEditor(); // toma la huella con los valores que se acaban de poner
+      nombreAbierto = nombre;
       lugar.append(editor);
       editor.hidden = false;
       boton.hidden = true;
@@ -244,11 +261,11 @@
       const control = document.getElementById('valor');
       control.inputMode = p.tipo === 'entero' || p.tipo.startsWith('hora') ? 'numeric' : 'text';
       control.closest('.campo').toggleAttribute('data-requerido', !p.tipo.endsWith('_opcional'));
-      abreEditor($('[data-editor]'), boton, boton.closest('.config-valor'));
+      abreEditor($('[data-editor]'), boton, boton.closest('.config-valor'), p.nombre);
     }
     $('[data-temas]').addEventListener('click', (e) => {
       const b = e.target.closest('[data-cambiar]');
-      if (b && porClave[b.dataset.cambiar]) abre(porClave[b.dataset.cambiar], b);
+      if (b && porClave[b.dataset.cambiar]) siSeDescarta(b, () => abre(porClave[b.dataset.cambiar], b));
     });
     $('[data-cancelar]').addEventListener('click', () => cierraEditor(true));
     FormKit.iniciar(form, {
@@ -277,7 +294,7 @@
       },
       alFallar(e) { APD.muestraRechazo(e, form); },
       // Estándar 1.8.0 (B5-05): alEnviar recibe un objeto; un texto llegaría como {}
-      alEnviar(r) { location.href = `configuracion.html?${perfil !== 'administracion' ? `perfil=${perfil}&` : ''}hecho=parametro&clave=${encodeURIComponent(r.clave)}`; }
+      alEnviar(r) { alDia(form); location.href = `configuracion.html?${perfil !== 'administracion' ? `perfil=${perfil}&` : ''}hecho=parametro&clave=${encodeURIComponent(r.clave)}`; }
     });
 
     /* Cambiar los cupos de un curso (administración) */
@@ -287,14 +304,16 @@
     $('[data-cursos]').addEventListener('click', (e) => {
       const b = e.target.closest('[data-cambiar-cupo]');
       const c = b && cursos.find((x) => idCurso(x) === b.dataset.cambiarCupo);
-      if (!c) return;
+      if (c) siSeDescarta(b, () => abreCupo(c, b));
+    });
+    function abreCupo(c, b) {
       cursoActual = c;
       ponValor('curso', idCurso(c)); ponValor('cupo_minimo', String(c.cupo_minimo)); ponValor('cupo_maximo', String(c.cupo_maximo));
       ponValor('motivo_cupo', ''); ponValor('fundamento_cupo', '');
       $('[data-cupo-titulo]').textContent = `Cambiar los cupos de ${APD.cursoLargo(c.tipo_acreditacion, c.modalidad)}`;
       $('[data-cupo-bajada]').textContent = `Aplica a los grupos que se creen desde que lo guarde; los ya creados conservan su cupo.`;
-      abreEditor($('[data-editor-cupo]'), b, b.closest('.config-valor'));
-    });
+      abreEditor($('[data-editor-cupo]'), b, b.closest('.config-valor'), `Cupos de ${APD.cursoLargo(c.tipo_acreditacion, c.modalidad)}`);
+    }
     $('[data-cancelar-cupo]').addEventListener('click', () => cierraEditor(true));
     FormKit.iniciar(formCupo, {
       enviar(payload) {
@@ -313,15 +332,16 @@
           `los cupos de ${APD.cursoLargo(c.tipo_acreditacion, c.modalidad)}`).then(() => ({ curso: idCurso(c) }));
       },
       alFallar(e) { APD.muestraRechazo(e, formCupo); },
-      alEnviar(r) { location.href = `configuracion.html?hecho=cupo_curso&curso=${encodeURIComponent(r.curso)}`; }
+      alEnviar(r) { alDia(formCupo); location.href = `configuracion.html?hecho=cupo_curso&curso=${encodeURIComponent(r.curso)}`; }
     });
 
     /* Agregar, desactivar o volver a marcar un día inhábil (administración) */
     const formDia = $('#form-inhabil');
-    $('[data-inhabil-agregar]').addEventListener('click', (e) => {
+    const agregaInhabil = $('[data-inhabil-agregar]');
+    agregaInhabil.addEventListener('click', () => siSeDescarta(agregaInhabil, () => {
       ['fecha', 'motivo_dia', 'fundamento_dia'].forEach((k) => ponValor(k, ''));
-      abreEditor($('[data-editor-inhabil]'), e.currentTarget, $('[data-inhabil-agregar-marco]'));
-    });
+      abreEditor($('[data-editor-inhabil]'), agregaInhabil, $('[data-inhabil-agregar-marco]'), 'Agregar un día inhábil');
+    }));
     $('[data-cancelar-inhabil]').addEventListener('click', () => cierraEditor(true));
     const vuelveDia = (que, fecha) => { location.href = `configuracion.html?hecho=${que}&fecha=${fecha}`; };
     $('[data-inhabiles]').addEventListener('click', (e) => {
@@ -330,6 +350,7 @@
       const fecha = b.dataset.dia;
       const activar = b.dataset.activo === 'no';
       const hacer = () => {
+        cierraEditor(); // al guardar, la página se vuelve a cargar: lo escrito en otro formulario ya se aceptó descartar
         const libera = APD.ocupa(b);
         guardaYComprueba({ tipo: 'dia_inhabil', fecha, activo: activar, motivo: '' },
           (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === fecha && (y.activo !== false) === activar), `el cambio del ${fechaCorta(fecha)}`)
@@ -338,11 +359,12 @@
             APD.pintaAviso($('[data-aviso-configuracion]'), 'error', 'No se guardó', err.message || APD.textoNoGuardo(`el cambio del ${fechaCorta(fecha)}`, 'usted'), true);
           });
       };
-      if (activar) { hacer(); return; }
+      if (activar) { siSeDescarta(b, hacer); return; }
       // Desactivar devuelve el día a los plazos: se confirma (módulo modal del estándar)
       FormKit.confirma(b, {
         titulo: `¿El ${fechaCorta(fecha)} vuelve a ser hábil?`,
-        consecuencias: ['Cuenta otra vez en los plazos en días hábiles y se pueden dar citas y cursos ese día.', 'Queda en la lista como desactivado: puede volver a marcarlo como inhábil.'],
+        consecuencias: ['Cuenta otra vez en los plazos en días hábiles y se pueden dar citas y cursos ese día.', 'Queda en la lista como desactivado: puede volver a marcarlo como inhábil.',
+          sinGuardar() && `Se descarta lo que escribió sin guardar en «${nombreAbierto}».`],
         si: 'Sí, vuelve a ser hábil'
       }).then((si) => { if (si) hacer(); });
     });
@@ -359,7 +381,7 @@
           (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === iso && y.activo !== false), `el día ${fechaCorta(iso)}`).then(() => ({ iso }));
       },
       alFallar(e) { APD.muestraRechazo(e, formDia); },
-      alEnviar(r) { vuelveDia('inhabil', r.iso); }
+      alEnviar(r) { alDia(formDia); vuelveDia('inhabil', r.iso); }
     });
 
     /* Registrar una falla del sistema (administración). Con la fecha escrita, dice a cuántas personas amplía y hasta cuándo */
@@ -377,10 +399,11 @@
       if (alcance.textContent !== texto) alcance.replaceChildren(FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'neutro', texto }));
     };
     ['input', 'change'].forEach((ev) => formFalla.addEventListener(ev, pintaAlcance));
-    $('[data-falla-agregar]').addEventListener('click', (e) => {
+    const agregaFalla = $('[data-falla-agregar]');
+    agregaFalla.addEventListener('click', () => siSeDescarta(agregaFalla, () => {
       ['falla_fecha', 'motivo_falla'].forEach((k) => ponValor(k, ''));
-      abreEditor($('[data-editor-falla]'), e.currentTarget, $('[data-falla-agregar-marco]'));
-    });
+      abreEditor($('[data-editor-falla]'), agregaFalla, $('[data-falla-agregar-marco]'), 'Registrar una falla');
+    }));
     $('[data-cancelar-falla]').addEventListener('click', () => cierraEditor(true));
     FormKit.iniciar(formFalla, {
       enviar(payload) {
@@ -393,7 +416,7 @@
           (x) => (x.falla_sistema || []).some((y) => APD.diaDe(y.fecha) === iso), `la falla del ${fechaCorta(iso)}`).then(() => ({ iso }));
       },
       alFallar(e) { APD.muestraRechazo(e, formFalla); },
-      alEnviar(r) { vuelveDia('falla', r.iso); }
+      alEnviar(r) { alDia(formFalla); vuelveDia('falla', r.iso); }
     });
   }).catch(() => {
     $('[data-cuenta]').textContent = 'No se pudo cargar la configuración. Intente de nuevo más tarde.';

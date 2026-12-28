@@ -393,11 +393,13 @@
   const secCorregido = $('[data-corregido]');
   const formCorregir = document.getElementById('corregir-dato');
   const desdeCita = new URLSearchParams(location.search).get('cita') || '';
-  const PEDIDA = { cita: 'en su cita de cotejo documental', soporte: 'por soporte' };
-  const NOMBRES_DATO = { nombre: 'Nombre y apellidos', curp: 'CURP', factura: 'Factura', estado_solicitud: 'Estado de la solicitud (reabrir)', calificacion: 'Calificación del examen (recálculo)',
+  const PEDIDA = { cita: 'en su cita de cotejo documental', soporte: 'por soporte', sede: 'en la oficina, con su identificación oficial' };
+  const NOMBRES_DATO = { nombre: 'Nombre y apellidos', curp: 'CURP', correo: 'Correo de la cuenta', factura: 'Factura', estado_solicitud: 'Estado de la solicitud (reabrir)', calificacion: 'Calificación del examen (recálculo)',
     adscripcion: 'Adscripción', estudios: 'Estudios y experiencia', entrega: 'Entrega de la credencial (deshacer)', factura_quitada: 'Factura quitada' };
   let corrigiendo = null;
+  const EJEMPLO = ($('[data-corregir-ejemplo]') || {}).textContent;
   const mayus = (v) => String(v || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-MX');
+  const correoDe = (v) => String(v || '').trim().toLowerCase();
   const verTarjeta = (cual) => {
     tarjetaBuscar.hidden = cual !== 'ficha';
     $('[data-ficha]').hidden = cual !== 'ficha';
@@ -424,7 +426,7 @@
       const b = el('button', { type: 'button', class: 'btn btn-secundario', 'data-corregir-abrir': p.id, texto: 'Corregir un dato' });
       b.addEventListener('click', () => abreCorregir(datos, p));
       datosCaja.append(el('div', { class: 'ficha-corregir', 'data-ficha-corregir': '' }, [
-        el('p', { class: 'ayuda', texto: '¿La persona registró mal su nombre, su CURP, para quién trabaja o sus estudios? Corríjalo aquí cuando lo pida en su cita o por soporte.' }), b]));
+        el('p', { class: 'ayuda', texto: '¿La persona registró mal su nombre, su CURP, para quién trabaja o sus estudios? Corríjalo aquí cuando lo pida en su cita o por soporte. También su correo, si ya no puede entrar a él y está con usted.' }), b]));
     }
     const hechas = correccionesDe(datos, p);
     if (!hechas.length) return;
@@ -449,7 +451,7 @@
     if (dato === 'nombre') {
       antes = APD.nombreCompleto(p);
       despues = APD.nombreCompleto({ nombre: mayus(v('nombre')), primer_apellido: mayus(v('primer_apellido')), segundo_apellido: mayus(v('segundo_apellido')) });
-    } else if (dato === 'curp') { antes = p.curp; despues = mayus(v('curp')); } else if (dato === 'adscripcion' || dato === 'estudios') {
+    } else if (dato === 'curp') { antes = p.curp; despues = mayus(v('curp')); } else if (dato === 'correo') { antes = p.correo; despues = correoDe(v('correo')); } else if (dato === 'adscripcion' || dato === 'estudios') {
       const s = solicitudElegida();
       const n = s && nuevaSolicitud(s);
       if (s) {
@@ -458,6 +460,10 @@
       }
       pintaPerfil(s, n, dato);
     }
+    // Con el correo se avisa a los dos: al anterior, por si no fue la persona, y al nuevo
+    $('[data-corregir-correo]').textContent = dato === 'correo' ? 'Se avisará al correo anterior y al nuevo, y se cerrará la sesión de su cuenta donde esté abierta.'
+      : p.correo ? `Le avisaremos a la persona por correo (${p.correo}).` : 'La persona no tiene correo registrado: avísele usted.';
+    $('[data-corregir-ejemplo]').textContent = dato === 'correo' ? 'Perdió el acceso a su correo anterior y olvidó su contraseña.' : EJEMPLO;
     $('[data-asi-queda]').replaceChildren(...APD.datosLista([['Antes', antes], ['Después', despues || '—']]).children);
   }
   /* La solicitud que se corrige: la única que se puede, o la que se eligió */
@@ -550,6 +556,21 @@
       : 'Escriba las primeras letras y elíjala de la lista. Si no está, escríbala completa.';
     if (FormKit.combo) FormKit.combo.recarga();
   }
+  /* La fotografía de la cuenta, junto a la casilla de identidad, para compararla con la persona */
+  let urlFoto = '';
+  function pintaFotoCorregir(p) {
+    const caja = $('[data-corregir-foto]');
+    $('[data-corregir-iniciales]').textContent = `${(p.nombre || '').charAt(0)}${(p.primer_apellido || '').charAt(0)}`;
+    const previa = caja.querySelector('img');
+    if (previa) previa.remove();
+    if (urlFoto) URL.revokeObjectURL(urlFoto);
+    urlFoto = '';
+    AR.foto(p.curp).then((r) => {
+      if (!r || !r.blob || !corrigiendo || corrigiendo.p.id !== p.id) return;
+      urlFoto = URL.createObjectURL(r.blob);
+      caja.append(el('img', { class: 'perfil-imagen', src: urlFoto, alt: `Fotografía de la cuenta de ${APD.nombreCompleto(p)}` }));
+    });
+  }
   function abreCorregir(datos, p, enfoca = true) {
     corrigiendo = { p, datos };
     formCorregir.reset();
@@ -560,6 +581,13 @@
     formCorregir.elements.primer_apellido.value = p.primer_apellido || '';
     formCorregir.elements.segundo_apellido.value = p.segundo_apellido || '';
     formCorregir.elements.curp.value = p.curp || '';
+    // El correo (P242): de una cuenta activa. Bloqueada, se ve por qué no; sin cuenta en línea, no hay correo que cambiar
+    const opCorreo = formCorregir.querySelector('[data-opcion-correo]');
+    opCorreo.hidden = p.estado === 'sin_activar';
+    opCorreo.querySelector('input').disabled = p.estado !== 'activa';
+    formCorregir.querySelector('[data-hoy="correo"]').textContent = p.estado === 'bloqueada' ? 'Su cuenta está bloqueada: primero la desbloquea la Dirección o la administración.'
+      : `Hoy: ${p.correo || 'sin registrar'}. Solo si ya no puede entrar a él y está con usted.`;
+    pintaFotoCorregir(p);
     // Adscripción y estudios: con una solicitud enviada que todavía no tiene grupo. Con grupo se ven, sin poder elegirlos.
     const lista = corregibles(datos, p);
     const conGrupo = !lista.length && enGrupo(datos, p);
@@ -595,7 +623,6 @@
           : 'Ya pasó su cita de cotejo documental: su factura sale a público en general y aquí ya no se cambia.';
       if (enCita) { ir.href = APD_PERSONAL.conPerfil(`cotejo.html?folio=${encodeURIComponent(sf.folio)}`, PERFIL); ir.hidden = false; }
     }
-    $('[data-corregir-correo]').textContent = p.correo ? `Le avisaremos a la persona por correo (${p.correo}).` : 'La persona no tiene correo registrado: avísele usted.';
     const volver = desdeCita ? 'Volver a la cita de cotejo documental' : 'Volver a la ficha de la persona';
     $('[data-corregir-volver-texto]').textContent = volver;
     if (formCorregir.__inst) for (const c of formCorregir.querySelectorAll('[data-campo]')) formCorregir.__inst.ctx.limpia(c.dataset.campo);
@@ -615,6 +642,7 @@
   /* Qué cambió del nombre, para el título del resultado y el correo */
   function queCambio(antes, despues, dato) {
     if (dato === 'curp') return 'la CURP';
+    if (dato === 'correo') return 'el correo';
     if (dato === 'adscripcion') return 'la adscripción';
     if (dato === 'estudios') return 'los estudios';
     const partes = [['nombre', 'el nombre'], ['primer_apellido', 'el primer apellido'], ['segundo_apellido', 'el segundo apellido']]
@@ -623,11 +651,21 @@
   }
   function muestraCorregido(d2, p0, p2, ev, c) {
     const que = queCambio(p0, p2, ev.dato);
-    $('[data-corregido-titulo]').textContent = ev.dato === 'estudios' ? 'Se corrigieron los estudios' : `Se corrigió ${que}`;
+    $('[data-corregido-titulo]').textContent = ev.dato === 'estudios' ? 'Se corrigieron los estudios' : ev.dato === 'correo' ? 'Se cambió el correo de su cuenta' : `Se corrigió ${que}`;
     $('[data-corregido-meta]').textContent = `${APD.fechaCorta(c.corregida_en, { hora: true })} · ${quien.nombre || quien.usuario} · lo pidió ${PEDIDA[ev.pedida_en]}`;
     $('[data-corregido-datos]').replaceChildren(...APD.datosLista([['Antes', c.valor_anterior], ['Ahora', c.valor_nuevo]]).children);
     $('[data-corregido-volver]').textContent = desdeCita ? 'Volver a la cita de cotejo documental' : 'Volver a la ficha de la persona';
-    if (typeof APD_CORREO !== 'undefined') {
+    $('[data-corregido-sigue]').hidden = ev.dato !== 'correo';
+    const avisos = $('[data-corregido-avisos]');
+    avisos.replaceChildren();
+    if (typeof APD_CORREO !== 'undefined' && ev.dato === 'correo') {
+      const previo = secCorregido.querySelector(':scope > [data-correo]');
+      if (previo) previo.remove();
+      const sede = APD.sede(d2).nombre;
+      for (const [caso, a] of [['nuevo', p2], ['anterior', p0]]) {
+        APD_CORREO.muestra(avisos.appendChild(el('div', { 'data-aviso-correo': caso })), { clave: 'C4', caso, para: 'personal', a: APD_CORREO.de(a), datos: { sede, informes: APD.parametroTexto(d2, 'informes_horario') } });
+      }
+    } else if (typeof APD_CORREO !== 'undefined') {
       const deSolicitud = ev.dato === 'adscripcion' || ev.dato === 'estudios';
       const dato = { curp: 'tu CURP', adscripcion: 'para quién trabajas', estudios: 'tus estudios' }[ev.dato] || 'tu nombre';
       APD_CORREO.muestra(secCorregido, { clave: 'C8', caso: deSolicitud ? 'solicitud' : 'cuenta', para: 'personal', a: APD_CORREO.de(p2), datos: { dato, folio: ev.folio } });
@@ -693,26 +731,33 @@
       enviar(payload) {
         const d = payload.datos;
         const { p } = corrigiendo;
-        const ev = { dato: d.dato, solicitante_id: p.id, motivo: String(d.motivo || '').trim(), pedida_en: d.pedida_en, perfil: PERFIL, por: quien.usuario };
+        const ev = { dato: d.dato, solicitante_id: p.id, motivo: String(d.motivo || '').trim(), pedida_en: d.dato === 'correo' ? d.presente_en : d.pedida_en, perfil: PERFIL, por: quien.usuario };
         if (d.dato === 'nombre') Object.assign(ev, { nombre: mayus(d.nombre), primer_apellido: mayus(d.primer_apellido), segundo_apellido: mayus(d.segundo_apellido) });
         else if (d.dato === 'curp') ev.curp = mayus(d.curp);
+        else if (d.dato === 'correo') Object.assign(ev, { correo: correoDe(d.correo), identidad: Boolean(d.identidad) });
         else if (d.dato === 'adscripcion' || d.dato === 'estudios') return guardaDeSolicitud(d, ev);
         else return Promise.reject({ mensaje: 'La factura se registra en el paso «Pago» de su cita de cotejo documental.' });
         const falla = (motivo) => Promise.reject(APD.rechazo('No se guardó la corrección', `${motivo}.`));
         return APD.cargar().then((d1) => {
           const p1 = d1.solicitante.find((x) => x.id === p.id);
           if (!p1) return falla('No se encontró a la persona: recargue la página');
-          const sinCambio = d.dato === 'nombre' ? APD.nombreCompleto(p1) === APD.nombreCompleto(ev) : p1.curp === ev.curp;
-          if (sinCambio) return Promise.reject({ errores: [{ campo: d.dato === 'nombre' ? 'primer_apellido' : 'curp', mensaje: 'Es igual a lo que ya tiene: escriba el dato corregido.' }] });
+          const sinCambio = d.dato === 'nombre' ? APD.nombreCompleto(p1) === APD.nombreCompleto(ev) : p1[d.dato] === ev[d.dato];
+          if (sinCambio) return Promise.reject({ errores: [{ campo: d.dato === 'nombre' ? 'primer_apellido' : d.dato, mensaje: 'Es igual a lo que ya tiene: escriba el dato corregido.' }] });
           if (d.dato === 'curp' && d1.solicitante.some((o) => o.id !== p.id && o.curp === ev.curp)) {
             return Promise.reject({ errores: [{ campo: 'curp', mensaje: 'Otra cuenta ya tiene esa CURP. Revise con la Dirección antes de corregirla.' }] });
+          }
+          if (d.dato === 'correo') {
+            if (p1.estado !== 'activa') return falla('La cuenta está bloqueada: primero la desbloquea la Dirección o la administración');
+            if (APD.correoEnUso(d1, ev.correo, p1)) return Promise.reject({ errores: [{ campo: 'correo', mensaje: 'Ese correo ya está en otra cuenta. Pídale otro.' }] });
+            ev.antes = p1.correo;
           }
           const r = AR.guardaCorreccion(ev);
           if (!r) return Promise.reject(APD.noGuardo('No se guardó la corrección', 'la corrección', 'usted'));
           return APD.cargar().then((d2) => {
-            const c = (d2.correccion || []).find((x) => x.solicitante_id === p.id && x.dato === ev.dato && x.motivo === ev.motivo && x.de_prueba && x.corregida_por === ev.por && x.valor_nuevo === (d.dato === 'curp' ? ev.curp : APD.nombreCompleto(ev)));
+            const c = (d2.correccion || []).find((x) => x.solicitante_id === p.id && x.dato === ev.dato && x.motivo === ev.motivo && x.de_prueba && x.corregida_por === ev.por && x.valor_nuevo === (d.dato === 'nombre' ? APD.nombreCompleto(ev) : ev[d.dato]));
             if (!c) { AR.retiraCorreccion(r.uid); return falla('La corrección no se aplicó: revise los datos o recargue la página'); }
             const p2 = d2.solicitante.find((x) => x.id === p.id);
+            if (d.dato === 'correo') AR.cierraPorCorreo(p2);
             muestraCorregido(d2, p1, p2, ev, c);
             corrigiendo = { p: p2, datos: d2 };
           });
