@@ -58,7 +58,7 @@ window.FORMKIT_OPCIONES = {
           const d = payload.datos;
           const existente = datos.solicitante.find((p) => p.curp === d.curp);
           if (existente && existente.estado !== 'sin_activar') {
-            return mal({ mensaje: 'Ya hay una cuenta con esta CURP. Entra con ella; si no recuerdas tu contraseña, pide ayuda a la Secretaría.' });
+            return mal({ mensaje: 'Ya hay una cuenta con esta CURP. Entra con ella; si no recuerdas tu contraseña, en «Entrar» puedes crear otra.' });
           }
           // Un correo, una cuenta: el de otra cuenta activa no se acepta (decisión 2026-10-17)
           if (APD.correoEnUso(datos, d.correo, { curp: d.curp })) {

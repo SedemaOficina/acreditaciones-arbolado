@@ -18,14 +18,14 @@
     sede: meta('apd-sede'),
     soporte: meta('apd-soporte'),
     ayudaDelPersonal: 'ayuda.html',
-    inicio: 'index.html',
+    inicio: menu() ? 'acceso-personal.html' : 'index.html', // también a dónde lleva «Cerrar sesión»
     // El examen lleva sus propias reglas (guarda cada respuesta, tiene su tiempo y su aviso sin internet; app/examen.js): no
     // se le pone encima ningún aviso ni se le cierra la sesión
     aparte: pagina === 'examen.html',
     // Las que sirven aunque no lleguen los datos: no se tapan
     sinDatos: ['index.html', 'entrar.html', 'cuenta.html', 'verificar.html', 'ayuda.html', 'ayuda-tramite.html', 'capacitacion.html', 'perfil-personal.html',
       'acceso-personal.html', 'recuperar.html', 'nueva-contrasena.html', 'pasos-y-requisitos.html'].includes(pagina),
-    usted: () => Boolean(menu()) || (pagina === 'documento.html' && new URLSearchParams(global.location.search).has('perfil')),
+    usted: () => Boolean(menu()) || pagina === 'acceso-personal.html' || (pagina === 'documento.html' && new URLSearchParams(global.location.search).has('perfil')),
     pareceFolio: (f) => APD.pareceClave(f),
 
     textos: {
@@ -75,8 +75,8 @@
     sesion: {
       avisa: APD.SESION.aviso,
       aqui: () => Boolean(menu()),
-      // En «Entrar» y «Crear cuenta» se está entrando; en las del personal, la prueba no guarda sesión: siempre hay una
-      cual() { if (['entrar.html', 'cuenta.html'].includes(pagina)) return null; if (menu()) return 'personal'; const s = APD.leeSesion(); return s && s.id ? String(s.id) : null; },
+      // En las de entrar, crear la cuenta o recuperar la contraseña todavía no se entra; en las del personal, la prueba no guarda sesión: siempre hay una
+      cual() { if (['entrar.html', 'cuenta.html', 'recuperar.html', 'nueva-contrasena.html', 'acceso-personal.html'].includes(pagina)) return null; if (menu()) return 'personal'; const s = APD.leeSesion(); return s && s.id ? String(s.id) : null; },
       queda: () => APD.quedaSesion(menu() ? 'personal' : 'persona'),
       usa: (nueva) => APD.anotaUso(menu() ? 'personal' : 'persona', nueva),
       cierra: () => APD.cierraSesion(),

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.173">
+<meta name="sia-version" content="0.174">
 <meta name="apd-sede" content="Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00">
 <meta name="apd-soporte" content="soporte.sedema.cdmx@gmail.com">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -15,12 +15,11 @@
 <link rel="stylesheet" href="formkit/css/tokens.css?v=1.9.8">
 <link rel="stylesheet" href="formkit/css/base.css?v=1.9.8">
 <link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.8">
-<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.9.8">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.8">
-<link rel="stylesheet" href="app/apd.css?v=0.173">
-<link rel="stylesheet" href="app/sistema.css?v=0.173">
+<link rel="stylesheet" href="app/apd.css?v=0.174">
+<link rel="stylesheet" href="app/sistema.css?v=0.174">
 <noscript><link rel="stylesheet" href="app/sin-js.css"></noscript>
-<!-- Sólo en la versión de prueba --><link rel="stylesheet" href="app/pruebas.css?v=0.173">
+<!-- Sólo en la versión de prueba --><link rel="stylesheet" href="app/pruebas.css?v=0.174">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -36,55 +35,29 @@
 <main class="pagina" id="contenido">
   <noscript><section class="sis sis-hoja sis-sin-js"><div class="sis-imagen" aria-hidden="true"></div><div class="sis-lado"><h2 class="titulo-paso">Este navegador no puede abrir el sistema</h2><p class="sis-texto">Activa JavaScript en el navegador, o entra desde otro teléfono o computadora con Chrome, Edge, Firefox o Safari al día.</p><div class="aviso"><div class="aviso-texto"><strong class="aviso-titulo">¿Necesitas ayuda?</strong><p>Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00.</p></div></div></div></section></noscript>
   <h2 class="titulo-paso">Acreditación de poda y derribo, y de dictaminador técnico</h2>
-  <p class="bajada">Solicita o renueva tu acreditación para trabajar en el arbolado urbano, y sigue tu trámite.</p>
+  <p class="bajada">Para trabajar en el arbolado urbano de la Ciudad de México.</p>
 
-  <!-- Entrada única (decisión de Liber del 14/12/2026, maqueta maquetas/entrada-unica): entrar con CURP y contraseña desde el
-       inicio, y «Crear cuenta» como segunda acción para quien llega por primera vez. Mismo formulario y mismo envío que
-       entrar.html (config-entrar.js), que sigue para volver a una pantalla con ?volver=. Con la sesión abierta, app/inicio.js
-       oculta este bloque y ofrece «Mis trámites» (B12). -->
-  <form id="formulario" class="tarjeta entrada" data-formkit data-entrada action="#" method="post">
-    <div class="entrada-texto">
-      <h2 class="entrada-titulo">Entra a tu cuenta</h2>
-      <p class="texto-gris">Con tu CURP y tu contraseña.</p>
+  <!-- Portada de dos caminos (decisión de Liber del 27/12/2026; sustituye la entrada única del 14/12/2026): a la persona que
+       tramita, su cuenta (entrar.html y cuenta.html); a quien va a contratar, la verificación sin cuenta. Los pasos y los
+       requisitos tienen su página. Con la sesión abierta, app/inicio.js cambia el primer camino por «Mis trámites» (B12).
+       La ilustración es decorativa: alt vacío. -->
+  <div class="portada">
+    <img class="portada-imagen" src="imagenes/portada-arbolado.svg" width="480" height="600" alt="">
+    <div class="portada-caminos">
+      <section class="camino" aria-labelledby="t-tramita" data-camino-tramite>
+        <h2 class="camino-titulo" id="t-tramita">Tramita tu acreditación</h2>
+        <p data-camino-texto>Solicítala, renuévala o consulta en qué va tu trámite.</p>
+        <div class="camino-acciones" data-camino-acciones><a class="btn btn-primario" href="entrar.html">Entrar a mi cuenta</a><a class="btn btn-secundario" href="cuenta.html">Crear cuenta</a></div>
+        <p><a class="camino-enlace" href="pasos-y-requisitos.html">Conoce los pasos y requisitos</a></p>
+      </section>
+      <section class="camino" aria-labelledby="t-verifica">
+        <h2 class="camino-titulo" id="t-verifica">Verifica una acreditación</h2>
+        <p>¿Vas a contratar a alguien para podar o derribar un árbol? Confirma que su acreditación esté vigente. No necesitas cuenta.</p>
+        <div class="camino-acciones"><a class="btn btn-secundario" href="verificar.html">Verificar</a></div>
+      </section>
     </div>
-    <div class="entrada-campos">
-      <!-- autocomplete username: la CURP es el nombre de usuario de la cuenta; así el gestor de contraseñas la recuerda. -->
-      <div class="campo" data-campo="curp" data-formato="curp" data-requerido data-sensible
-           data-finalidad="Identificar la cuenta a la que se entra." data-uso="Nombre de usuario de la cuenta.">
-        <label class="etiqueta" for="curp">CURP</label>
-        <input class="control" id="curp" name="curp" type="text" maxlength="24" autocomplete="username" spellcheck="false">
-      </div>
-      <div class="campo" data-campo="contrasena" data-requerido data-sensible
-           data-finalidad="Comprobar que quien entra es la persona titular de la cuenta." data-uso="Comprobar el acceso; no se guarda.">
-        <label class="etiqueta" for="contrasena">Contraseña</label>
-        <input class="control" id="contrasena" name="contrasena" type="password" autocomplete="current-password">
-      </div>
-      <!-- Trampa para programas automáticos: una persona no la ve ni la llena. -->
-      <div class="solo-lector" aria-hidden="true" data-trampa><label>No llenar <input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
-      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
-      <div class="entrada-acciones">
-        <button type="submit" class="btn btn-primario" data-accion="enviar">Entrar</button>
-      </div>
-      <!-- P13: código de 6 números por correo (decisión del 2026-12-24). Llega con el correo transaccional del SIA (P23). -->
-      <p class="texto-gris">¿Olvidaste tu contraseña? En el sistema definitivo te llegará un código a tu correo para crear otra.</p>
-      <div class="entrada-nueva">
-        <p><strong>¿Es tu primera vez?</strong> Necesitas tu CURP y un correo.</p>
-        <a class="btn btn-secundario" href="cuenta.html">Crear cuenta</a>
-      </div>
-    </div>
-  </form>
+  </div>
 
-  <!-- Lo que no necesita cuenta. Con la sesión abierta, app/inicio.js agrega «Mis trámites» al principio (B12). -->
-  <nav class="menu-inicio" aria-label="Opciones">
-    <a class="menu-opcion" href="verificar.html">
-      <span class="menu-opcion-titulo">Verifica una acreditación</span>
-      <span class="menu-opcion-texto">Consulta si una acreditación está vigente. No necesitas cuenta.</span>
-    </a>
-    <a class="menu-opcion" href="material.html">
-      <span class="menu-opcion-titulo">Material de estudio</span>
-      <span class="menu-opcion-texto">Los documentos para preparar el examen. No necesitas cuenta.</span>
-    </a>
-  </nav>
   <!-- ayuda:inicio titulo="¿Necesitas ayuda?" (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
   <!-- Letrero de ayuda (decisión de Liber del 26/10/2026: sin registro asistido): quien no sabe leer ni escribir usa el sistema
        igual que todos y puede pedir ayuda. Aviso neutro del estándar (.aviso, ícono de información), una vez por pantalla y
@@ -98,66 +71,31 @@
       <p>Pídele ayuda a un familiar o a un amigo, o al personal de la Secretaría en el Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), <span data-param-texto="informes_horario">de lunes a viernes, de 9:00 a 15:00</span><span data-informes-contacto hidden></span>.</p></div>
   </div>
   <!-- ayuda:fin -->
-
-  <section class="seccion" aria-labelledby="t-como">
-    <h2 class="titulo-bloque" id="t-como">Cómo es el trámite</h2>
-    <ol class="pasos-tramite">
-      <li>Crea tu cuenta con tu CURP y una fotografía de frente. Necesitas <span data-param="edad_minima">18</span> años cumplidos.</li>
-      <li>Llena tu solicitud y carga tus documentos en PDF.</li>
-      <li>La Secretaría los revisa. Si algo falta, lo corriges en línea.</li>
-      <li>Acude a tu cita de cotejo documental con los originales de tus documentos y tu comprobante de pago.</li>
-      <li>Toma el curso <span data-duraciones>de 5 días la primera vez y de 1 día la renovación</span>, de lunes a viernes, de <span data-param-texto="curso_hora_entrada">9:00</span> a <span data-param-texto="curso_hora_salida">15:00</span>. En el de primera vez, el quinto día es de repaso de conocimientos y examen final.</li>
-      <li>Presenta el examen a libro cerrado (prepáralo con el <a href="material.html">material de estudio</a>). Si apruebas, ese día recoges tu credencial.</li>
-      <!-- Credencial (P49 y P140, sesión de trabajo del 23/10/2026): puede ser cancelada conforme a los lineamientos; si se pierde o la roban, se repone -->
-      <li>La acreditación puede ser cancelada conforme a los lineamientos. Si pierdes tu credencial o te la roban, pide su reposición en «Mis trámites».</li>
-    </ol>
-  </section>
-
-  <section class="seccion" aria-labelledby="t-renovar">
-    <h2 class="titulo-bloque" id="t-renovar">Cuándo renovar</h2>
-    <p>Puedes renovar desde <strong data-param="dias_antes_renovacion">90</strong> días antes de que venza tu acreditación y hasta <strong data-param="meses_despues_renovacion">12</strong> meses después. Pasado ese plazo, haces una solicitud nueva. Si recibes la nueva acreditación antes de que venza la anterior, no pierdes días: empieza cuando termina la otra.</p>
-    <div class="aviso aviso-advertencia">
-      <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
-      <p class="aviso-texto">Mientras tu acreditación no esté vigente no puedes trabajar en el arbolado, aunque tu renovación esté en trámite.</p>
-    </div>
-    <!-- Dictaminador (sesión de trabajo del 23/10/2026): la poda durante al menos 2 años consecutivos, y vigente -->
-    <p>Para la de dictaminador técnico necesitas la de poda y derribo vigente y durante al menos <strong data-param="anios_poda_dictaminador">2</strong> años consecutivos. Si renuevas la de poda a más tardar <span data-param="dias_tolerancia_continuidad">30</span> días naturales después de que venza, la cuenta no se interrumpe.</p>
-  </section>
-
-  <section class="seccion" aria-labelledby="t-requisitos">
-    <h2 class="titulo-bloque" id="t-requisitos">Requisitos</h2>
-    <p class="texto-gris">Documentos en PDF, de hasta 5 MB cada uno.</p>
-    <div data-requisitos>
-      <p class="vacio">Cargando requisitos…</p>
-    </div>
-  </section>
 </main>
 
-<footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
+<footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p><a class="pie-personal" href="acceso-personal.html">Acceso para personal</a></div>
   <!-- Distintivo de versión: lo llena version-visible.js; va dentro del pie para quedar en una región. -->
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script src="app/arranque.js?v=0.173" defer></script>
+<script src="app/arranque.js?v=0.174" defer></script>
 <script src="formkit/js/iconos.js?v=1.9.8" defer></script>
-<script src="app/perfil-academico.js?v=0.173" defer></script>
-<script src="app/apd.js?v=0.173" defer></script>
-<script src="app/sistema.config.js?v=0.173" defer></script>
-<!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=0.173" defer></script>
-<script src="app/sistema.js?v=0.173" defer></script>
-<script src="app/inicio.js?v=0.173" defer></script>
-<script src="app/config-entrar.js?v=0.173" defer></script>
+<script src="app/perfil-academico.js?v=0.174" defer></script>
+<script src="app/apd.js?v=0.174" defer></script>
+<script src="app/sistema.config.js?v=0.174" defer></script>
+<!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=0.174" defer></script>
+<script src="app/sistema.js?v=0.174" defer></script>
+<script src="app/inicio.js?v=0.174" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/archivos-prueba.js?v=0.173" defer></script>
+<script src="app/archivos-prueba.js?v=0.174" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.9.8" defer></script>
-<!-- El núcleo del estándar: el formulario para entrar y los avisos del menú de pruebas (FormKit.aviso, P131) -->
+<!-- El núcleo del estándar: los avisos del menú de pruebas (FormKit.aviso, P131) -->
 <script src="formkit/js/formkit.core.js?v=1.9.8" defer></script>
-<script src="formkit/modulos/identificadores/identificadores.js?v=1.9.8" defer></script>
-<script src="app/casos-prueba.js?v=0.173" defer></script>
-<script src="app/pruebas.js?v=0.173" defer></script>
-<script src="app/recorrido.js?v=0.173" defer></script>
-<script src="app/menu-de-pruebas.js?v=0.173" defer></script>
-<script src="app/pruebas.config.js?v=0.173" defer></script>
-<script src="app/version-visible.js?v=0.173" defer></script>
+<script src="app/casos-prueba.js?v=0.174" defer></script>
+<script src="app/pruebas.js?v=0.174" defer></script>
+<script src="app/recorrido.js?v=0.174" defer></script>
+<script src="app/menu-de-pruebas.js?v=0.174" defer></script>
+<script src="app/pruebas.config.js?v=0.174" defer></script>
+<script src="app/version-visible.js?v=0.174" defer></script>
 </body>
 </html>
