@@ -42,6 +42,7 @@
     S8: 'Corrección recibida',
     S9: 'Solicitud cancelada',
     S10: 'Solicitud reabierta',
+    S11: 'Plazo para corregir ampliado por falla del sistema',
     T2: 'Resultado de la cita',
     T3: 'Cuenta bloqueada por identidad',
     T4: 'Documento correcto recibido',
@@ -81,6 +82,8 @@
     'S9.personal': (d) => [`Se canceló tu solicitud ${d.folio}`, [`La Secretaría canceló tu solicitud el ${d.fecha}. El motivo está en «Mis trámites».`, 'Puedes iniciar una solicitud nueva cuando quieras.']],
     'S10.reabierta': (d) => [`Tu solicitud ${d.folio} sigue en trámite`, ['La Secretaría reabrió tu solicitud.', d.cita ? `Tu cita de cotejo documental es el ${d.cita}, en el ${d.sede}.` : '', 'El motivo y qué sigue están en «Mis trámites».']],
     'S10.cotejo': (d) => [`Tu solicitud ${d.folio} sigue en trámite`, ['La Secretaría necesita repetir tu cotejo documental. Conservas tu lugar en la espera de grupo y no pagas otra vez.', `Tu cita es el ${d.cita}, en el ${d.sede}.`, 'El motivo y qué llevar están en «Mis trámites».']],
+    // Va a varias personas a la vez: sin folio, como G1
+    S11: (d) => [`Tienes hasta el ${d.limite} para corregir tu solicitud`, [`El sistema falló el ${d.fecha}, cuando vencía tu plazo. Por eso lo ampliamos.`, `Corrige tu solicitud y vuelve a enviarla a más tardar el ${d.limite}; si no, se cierra.`, 'Qué corregir está en «Mis trámites».']],
     'T2.terminado': (d) => [`Terminó tu cotejo documental · ${d.folio}`, ['Qué sigue: la Secretaría carga tu factura y después te asigna un grupo del curso. Te avisamos por correo.']],
     'T2.pausa': (d) => [`Carga hoy el documento correcto · ${d.folio}`, ['Tu cotejo documental está en pausa: algo no coincidió con el original.', 'Carga hoy el documento correcto en «Mis trámites» y regresa con la persona que te atiende. La pausa solo dura el día de tu cita.']],
     'T2.con_observaciones': (d) => [`Corrige tu solicitud ${d.folio}`, ['En tu cita, algo no coincidió con el original.', 'Qué corregir está en «Mis trámites». Corrígelo ahí y vuelve a enviar tu solicitud.']],

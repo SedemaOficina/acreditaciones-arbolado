@@ -42,9 +42,11 @@
           (p, s, acs, d) => s && s.estado === 'enviada' && vueltas(d, s) > 0 && !A().revisionDeLaUltima(d, s)],
         // Máximo dos oportunidades para corregir (ajustes del equipo, 25/10/2026)
         ['obs-poda', 'Con observaciones', 'Corregir los documentos con observaciones y reenviar; ver «Te quedan 2 oportunidades para corregir».',
-          (p, s, acs, d) => s && s.estado === 'con_observaciones' && s.tipo_acreditacion === 'poda' && !(A().oportunidades(d, s) || {}).ultima],
+          (p, s, acs, d) => s && s.estado === 'con_observaciones' && s.tipo_acreditacion === 'poda' && !(A().oportunidades(d, s) || {}).ultima && !A().ampliacionCorreccion(d, s)],
         ['obs-ultima', 'Con observaciones por segunda vez: su última oportunidad', 'Ver «Esta es tu última oportunidad para corregir» en «Mis trámites» y al corregir.',
           (p, s, acs, d) => s && (A().oportunidades(d, s) || {}).ultima],
+        ['obs-ampliada', 'Con observaciones y el plazo ampliado por una falla del sistema', 'Ver por qué cambió su fecha límite.',
+          (p, s, acs, d) => A().ampliacionCorreccion(d, s)],
         ['reenviada-ultima', 'Reenviada con su segunda corrección', 'Ver la solicitud en su última revisión: si siguen las observaciones, se cierra.',
           (p, s, acs, d) => A().revisionDeLaUltima(d, s)]
       ]],
@@ -198,6 +200,7 @@
     reenviada: 'Dice «Segunda revisión» y qué documento corrigió.',
     'obs-poda': 'Dice qué corregir, hasta cuándo y «Te quedan 2 oportunidades para corregir».',
     'obs-ultima': 'Dice «Esta es tu última oportunidad para corregir» y qué pasa si siguen las observaciones.',
+    'obs-ampliada': 'Dice «Se amplió tu plazo para corregir», el día de la falla y la fecha nueva.',
     'reenviada-ultima': 'Dice «Tercera revisión» y qué documento corrigió.',
     cita: 'Dice el día, la hora y el lugar de la cita, con los datos para pagar.',
     'cita-inasistencia': 'Dice que no se presentó, la cita nueva y que lleve el comprobante si ya pagó.',
@@ -260,7 +263,7 @@
      11/12/2026). Cada caso de una persona va en una sola etapa, en este orden. */
   const ETAPAS = [
     ['Cuenta y solicitud', ['nueva', 'kobo-vigente', 'kobo-renovar', 'borrador', 'dict-puede', 'dict-menos-dos', 'dict-corte']],
-    ['Revisión en línea', ['enviada', 'reenviada', 'obs-poda', 'obs-ultima', 'reenviada-ultima', 'obs-dict', 'perfil', 'rechazada', 'renov-enviada']],
+    ['Revisión en línea', ['enviada', 'reenviada', 'obs-poda', 'obs-ultima', 'obs-ampliada', 'reenviada-ultima', 'obs-dict', 'perfil', 'rechazada', 'renov-enviada']],
     ['Cotejo documental y pago', ['cita', 'cita-inasistencia', 'cita-sin-pago', 'cita-pausa', 'pausa-vencida']],
     ['Bandeja y grupos', ['espera', 'grupo-cancelado', 'grupo-por-confirmar', 'grupo', 'renov-espera']],
     ['Curso y examen', ['aprobada', 'no-acreditada', 'sin-examen']],

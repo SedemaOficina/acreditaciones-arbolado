@@ -78,6 +78,18 @@
     </div>
   </section>
 
+  <!-- Fallas del sistema (apd.falla_sistema; P277, decisión de Liber del 28/12/2026): un día hábil más para corregir, sólo a
+       quienes vencían ese día -->
+  <section class="tarjeta" aria-labelledby="t-fallas" data-fallas-sistema hidden>
+    <h2 class="titulo-paso" id="t-fallas">Fallas del sistema</h2>
+    <p class="bajada">Si el sistema falla, quienes tenían ese día como el último para corregir su solicitud reciben un día hábil más. Regístrela en cuanto el sistema vuelva.</p>
+    <p class="resumen-filtro" data-fallas-ninguna hidden>Ninguna registrada.</p>
+    <ul class="lista-config" data-fallas></ul>
+    <div class="acciones-grupo" data-falla-agregar-marco hidden>
+      <button type="button" class="btn btn-secundario" data-falla-agregar>Registrar una falla</button>
+    </div>
+  </section>
+
   <!-- Cambiar un valor: un solo formulario; la página pone la clave, el nivel y el campo según el valor elegido
        y lo abre debajo de ese valor (25/12/2026) -->
   <section class="config-editor" aria-labelledby="t-parametro" data-editor hidden>
@@ -205,6 +217,32 @@
       </div>
     </form>
   </section>
+
+  <!-- Registrar una falla del sistema (sólo administración) -->
+  <section class="config-editor" aria-labelledby="t-falla" data-editor-falla hidden>
+    <h3 class="titulo-paso" id="t-falla">Registrar una falla del sistema</h3>
+    <p class="bajada">Una por cada día. Después de registrarla no se cambia ni se quita.</p>
+    <form id="form-falla" data-formkit="manual" action="#" method="post">
+      <div class="campo" data-campo="falla_fecha" data-formato="fecha-dma" data-requerido data-uso="Día en que falló el sistema (apd.falla_sistema.fecha).">
+        <label class="etiqueta" for="falla_fecha">Día de la falla</label>
+        <p class="ayuda" id="ay-falla_fecha">Hoy o un día hábil anterior. También puede elegirlo en el calendario.</p>
+        <!-- autocomplete off: la fecha la decide el personal. -->
+        <div class="control-grupo control-corto control-con-calendario"><input class="control" id="falla_fecha" name="falla_fecha" type="text" inputmode="numeric" maxlength="14" placeholder="dd/mm/aaaa" autocomplete="off" aria-describedby="ay-falla_fecha"><button type="button" class="control-calendario" data-calendario="falla_fecha" aria-label="Elegir en el calendario: Día de la falla"><svg class="icono" aria-hidden="true"><use href="#i-fecha"></use></svg></button><input class="control-calendario-nativo" type="date" tabindex="-1" aria-hidden="true"></div>
+      </div>
+      <div role="status" data-alcance></div>
+      <div class="campo" data-campo="motivo_falla" data-requerido data-formato="texto" data-uso="Qué falló (apd.falla_sistema.motivo): queda en el historial.">
+        <label class="etiqueta" for="motivo_falla">Qué falló</label>
+        <p class="ayuda" id="ay-motivo_falla">Queda en el historial con su nombre y la fecha. Ejemplo: Sin servicio desde las 14:00.</p>
+        <!-- autocomplete off: lo escribe el personal. -->
+        <input class="control" id="motivo_falla" name="motivo_falla" type="text" minlength="5" maxlength="200" autocomplete="off" aria-describedby="ay-motivo_falla">
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones">
+        <button type="button" class="btn btn-secundario" data-cancelar-falla>Cancelar</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Registrar la falla</button>
+      </div>
+    </form>
+  </section>
 </main>
 </div>
 <footer class="pie"><div class="pie-int"><p>Secretaría del Medio Ambiente de la Ciudad de México · Sistema de Información Ambiental.</p></div>
@@ -218,6 +256,7 @@
 <script src="app/sistema.config.js?v=0.176" defer></script>
 <!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=0.176" defer></script>
 <script src="app/sistema.js?v=0.176" defer></script>
+<script src="app/correos.js?v=0.176" defer></script>
 <!-- Versión de prueba: los cambios se guardan en este navegador. -->
 <script src="app/archivos-prueba.js?v=0.176" defer></script>
 <script src="app/personal.js?v=0.176" defer></script>
