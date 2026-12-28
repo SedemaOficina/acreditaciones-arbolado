@@ -4216,5 +4216,6 @@ Pedido de Liber del 27/12/2026: que las páginas de error y la de entrada sean u
 - La contraseña conserva sus 12 caracteres (P252). Lo comprueban las pruebas.
 - El esquema del servidor de las tres partes de la entrada sale de `herramientas/plantillas/acceso/`; una prueba compara sus campos
   con los de la pantalla.
+- «Contraseña olvidada» dice a dónde ir a quien ya no usa ese correo (P242): el texto del estándar no lo traía.
 - Pendientes nuevos, para la siguiente versión de los estándares: P278, P279 y P280. P252 y P275, al día.
 - Base, correos, reglas del trámite y lineamientos, sin cambios.
