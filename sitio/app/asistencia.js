@@ -34,11 +34,11 @@
     const enCurso = datos.grupo.find((g) => g.estado === 'en_curso' && g.folio === pedido) || null;
     const g0 = enCurso && enCurso.instructor === P.INSTRUCTORA.usuario ? enCurso : null;
     if (!g0) {
+      // El que no existe y el de otra persona contestan lo mismo; uno suyo que no está en curso, por qué (27/12/2026)
+      const suyo = datos.grupo.find((x) => x.folio === pedido && x.instructor === P.INSTRUCTORA.usuario);
+      if (!suyo) { SISTEMA.noEncontrado({ que: 'ese grupo', folio: pedido, hacer: [['Ir a «Mis grupos»', 'mis-grupos.html']] }); return; }
       $('[data-sin-grupo]').hidden = false;
-      $('[data-sin-grupo-texto]').textContent = enCurso ? 'Este grupo lo da otra persona: solo puede pasar asistencia en sus grupos.'
-        : !APD.pareceClave(pedido) ? 'El enlace no trae un folio de grupo válido.'
-          : !datos.grupo.some((g) => g.folio === pedido) ? `No hay un grupo con el folio ${pedido}.`
-            : `El grupo ${pedido} no está en curso: la asistencia se captura solo mientras el curso está en marcha.`;
+      $('[data-sin-grupo-texto]').textContent = `El grupo ${pedido} no está en curso: la asistencia se captura solo mientras el curso está en marcha.`;
       return;
     }
     const x = P.grupo(datos, g0);

@@ -4164,3 +4164,23 @@ Liber la pidió el 27/12/2026 y aprobó la maqueta para ambos. Decisión en `doc
 - Pruebas: `SOLO=ayuda` comprueba, por perfil, que haya respuesta para cada sección de su menú y que cada botón o pantalla que se
   nombra exista con ese nombre: si un cambio renombra un botón, la prueba avisa que hay que corregir la ayuda.
 - Reglas del trámite, base, lineamientos y correos, sin cambios.
+
+## 2026-12-27 · Bloque 233 · Páginas de error y avisos
+
+Liber lo aprobó en la ficha del 27/12/2026 («Sí, todos»). El inventario está en `docs/PAGINAS-DE-ERROR.md`.
+
+- Siete páginas completas y doce avisos, con una sola pieza (`sistema.js`) que el generador pone en todas las pantallas; sus
+  textos y direcciones van aparte (`sistema.config.js`), para que sirva en otro sistema.
+- `404.html` y `mantenimiento.html` abren solas, sin el resto del sistema. Las pone el servidor web (P275).
+- «¿Necesitas ayuda?» dice a dónde ir y enlaza la página de ayuda (`ayuda-tramite.html`, bloque 232).
+- La sesión se cierra a la hora sin uso y a las 12 horas como máximo. Antes no se cerraba en la versión de prueba.
+- Una sección que no es del perfil ya no se abre. Un folio ajeno contesta lo mismo que uno que no existe.
+- Parámetro nuevo `mantenimiento_programado`, en «Configuración», con sus reglas en la base.
+- Menú de pruebas: 23 paradas en «Cuando algo sale mal».
+- Pendientes nuevos: P275, P276 y P277. P253 queda al día. Correos y lineamientos, sin cambios hasta decidir P277.
+
+## 2026-12-28 · Bloque 234 · La versión en las páginas que abren solas
+
+- `404.html` y `mantenimiento.html` llevan la versión escrita en el pie y `nueva-version.mjs` no la cambiaba: la 0.176 decía 0.175.
+  Ahora la sube junto con las demás. `SOLO=errores` compara las dos.
+- Decisiones, pendientes, correos y lineamientos, sin cambios.

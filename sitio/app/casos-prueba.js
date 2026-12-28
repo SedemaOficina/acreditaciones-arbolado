@@ -175,7 +175,7 @@
         ['personal-asistencia', 'Capturar la asistencia', 'La asistencia de cada día del curso.', null, 'mis-grupos.html'],
         ['personal-examen', 'Aplicación de examen', 'Pasar lista el último día (cuenta como asistencia), seguir el examen y ver los resultados.', null, 'aplicar.html?folio=APD-G-2026-003'],
         // Cancelaban instructores y directivos (P120); desde el 15/12/2026, sólo la Dirección y la administración
-        ['personal-cancelar-instructor', 'Consultar acreditaciones (instructor)', 'Abrir una vigente: desde el 15/12/2026 la persona instructora ya no la cancela.', null, 'acreditaciones.html?perfil=instructor']
+        ['personal-cancelar-instructor', 'Consultar acreditaciones (instructor)', 'Entrar a una sección que no es de su perfil.', null, 'acreditaciones.html?perfil=instructor']
       ]],
       // Perfil «Directivo» (P201, decisión de Liber del 26/10/2026), distinto de la administración del sistema
       ['Directivo', [
@@ -250,7 +250,7 @@
     'personal-configuracion': 'Los valores por apartado; cada cambio pide su motivo.',
     'personal-asistencia': 'Su grupo en curso, con «Pasar asistencia» del día que toca.',
     'personal-examen': 'Tres momentos: pasar lista, examen y resultados.',
-    'personal-cancelar-instructor': 'Se abre la ficha y no aparece «Cancelar acreditación».',
+    'personal-cancelar-instructor': 'Dice que su perfil no abre esta sección y lleva a su inicio.',
     'personal-directivo': 'Al abrir una vigente aparece «Cancelar acreditación», que pide motivo y fundamento.',
     'personal-directivo-grupos': 'Dice «Solo consulta» y no hay acciones para cambiar un grupo.',
     'personal-acreditaciones': 'Las reposiciones, con lo que sigue en cada una: revisar el acta o entregar.'

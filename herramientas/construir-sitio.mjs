@@ -66,11 +66,39 @@ const META_CSP = `<meta http-equiv="Content-Security-Policy" content="${CSP}">\n
 // menú de pruebas la leen de aquí, así que dicen la versión del código que corre, también sin red o con una copia vieja
 // en caché, y la página ya no pide VERSION (lo pedía dos veces). herramientas/nueva-version.mjs la sube al publicar.
 const META_VERSION = `<meta name="sia-version" content="${version}">`;
-const paginas = readdirSync(sitio).filter((f) => f.endsWith('.html'));
+// Páginas de error y avisos (decisión de Liber del 27/12/2026): la pieza común va en todas las páginas, aquí, para que una
+// pantalla nueva la traiga sin acordarse. arranque.js va primero (reconoce un navegador viejo) y sistema.config.js y
+// sistema.js, justo después de apd.js: escuchan antes de que la página pida sus datos. En <meta>, lo que dicen sin datos: la
+// sede con su dirección y horario (parámetros de la base) y el correo de soporte del personal.
+const parametros = Object.fromEntries(JSON.parse(readFileSync(join(raiz, 'datos/ficticios.json'), 'utf8')).parametro.map((x) => [x.clave, (x.valor || '').trim()]));
+const confirmado = (x) => (x || '').replace(/\s*\[pendiente[^\]]*\][^.]*\.?/gi, '').trim().replace(/\.$/, '');
+const atributo = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const SEDE = atributo(`${parametros.sede}${confirmado(parametros.sede_direccion) ? ` (${confirmado(parametros.sede_direccion)})` : ''}, ${parametros.informes_horario}`);
+const SOPORTE = 'soporte.sedema.cdmx@gmail.com';
+const META_SISTEMA = `<meta name="apd-sede" content="${SEDE}">\n<meta name="apd-soporte" content="${SOPORTE}">\n`;
+const SIN_JS_CSS = '<noscript><link rel="stylesheet" href="app/sin-js.css"></noscript>\n';
+const sinJs = (usted) => `  <noscript><section class="sis sis-hoja sis-sin-js"><div class="sis-imagen" aria-hidden="true"></div><div class="sis-lado"><h2 class="titulo-paso">Este navegador no puede abrir el sistema</h2><p class="sis-texto">${usted
+  ? 'Active JavaScript en el navegador, o use Chrome, Edge, Firefox o Safari al día.' : 'Activa JavaScript en el navegador, o entra desde otro teléfono o computadora con Chrome, Edge, Firefox o Safari al día.'}</p><div class="aviso"><div class="aviso-texto"><strong class="aviso-titulo">${usted
+  ? '¿Sigue el problema?' : '¿Necesitas ayuda?'}</strong><p>${usted ? `Escriba a ${SOPORTE}.` : `Ve al ${SEDE}.`}</p></div></div></div></section></noscript>\n`;
+function conSistema(p, h) {
+  const limpia = h.replace(/<meta name="apd-(?:sede|soporte)"[^>]*>\n/g, '').replace(SIN_JS_CSS, '').replace(/ *<noscript><section class="sis [^\n]*<\/noscript>\n/, '')
+    .replace(/<link rel="stylesheet" href="app\/sistema\.css[^>]*>\n/, '').replace(/<script src="app\/(?:arranque|sistema\.config|sistema)\.js[^>]*><\/script>\n/g, '')
+    .replace(/<!-- Sólo en la versión de prueba: simula los casos de error \(\?error=\) -->.*\n/, '');
+  const pon = (x, donde, que) => { if (!donde.test(x)) throw new Error(`${p}: no se encontró dónde poner las páginas de error (${donde})`); return x.replace(donde, que); };
+  let x = pon(limpia, /<meta name="viewport"/, (m) => META_SISTEMA + m);
+  x = pon(x, /<link rel="stylesheet" href="app\/apd\.css[^>]*>\n/, (m) => `${m}<link rel="stylesheet" href="app/sistema.css?v=${version}">\n${SIN_JS_CSS}`);
+  x = pon(x, /<main [^>]*id="contenido"[^>]*>\n/, (m) => m + sinJs(/data-sesion-personal/.test(h)));
+  x = pon(x, /<script src="app\/apd\.js[^>]*><\/script>\n/, (m) => `${m}<script src="app/sistema.config.js?v=${version}" defer></script>\n`
+    + `<!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=${version}" defer></script>\n<script src="app/sistema.js?v=${version}" defer></script>\n`);
+  return pon(x, /<script src=/, (m) => `<script src="app/arranque.js?v=${version}" defer></script>\n${m}`);
+}
+// Las que sirve el servidor web cuando la página no existe o el sistema está apagado no se arman aquí (paso 7)
+const FIJAS = ['404.html', 'mantenimiento.html'];
+const paginas = readdirSync(sitio).filter((f) => f.endsWith('.html') && !FIJAS.includes(f));
 for (const p of paginas) {
   const ruta = join(sitio, p);
   const original = readFileSync(ruta, 'utf8');
-  const html = original
+  const html = conSistema(p, original)
     .replace(/((?:href|src)="(?!formkit\/)[^"?]+)\?v=[0-9.]+"/g, `$1?v=${version}"`)
     .replace(/((?:href|src)="formkit\/[^"?]+\.(?:css|js))(?:\?v=[0-9.]+)?"/g, `$1?v=${versionEstandar}"`)
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/g, '').replace(/<meta name="referrer"[^>]*>\n?/g, '')
@@ -417,6 +445,26 @@ for (const p of AYUDA_EN) {
   const [m, sangria, titulo] = ini[0];
   const dentro = ayuda.replace('{{titulo}}', titulo).split('\n').map((l) => (l ? sangria + l : l)).join('\n');
   writeFileSync(r, h.slice(0, ini[0].index + m.length) + '\n' + dentro + '\n' + sangria + h.slice(fin2));
+}
+
+// 7 · Páginas que sirve el servidor web (27/12/2026): «No encontramos esta página» (404.html; GitHub Pages la toma sola) y «El
+//     sistema está en mantenimiento» (mantenimiento.html, para 500, 502, 503 y 504). Cada una es un solo archivo, sin pedir
+//     nada más, porque salen cuando lo demás no responde: estilos, logotipo e ilustración van dentro y su política de
+//     contenido sólo admite esos estilos y ese programa, por su huella. Plantillas: herramientas/plantillas/fijas/.
+{
+  const { createHash } = await import('node:crypto');
+  const fijas = join(raiz, 'herramientas/plantillas/fijas');
+  const lee = (f) => readFileSync(join(fijas, f), 'utf8').trim();
+  const datosDe = (tipo, r) => `data:${tipo};base64,${readFileSync(join(sitio, r)).toString('base64')}`;
+  const estilo = lee('fija.css').replace('{{ilustracion}}', datosDe('image/svg+xml', 'imagenes/portada-arbolado.svg'));
+  const huella = (t) => `'sha256-${createHash('sha256').update(t, 'utf8').digest('base64')}'`;
+  const delPersonal = paginas.filter((p) => readFileSync(join(sitio, p), 'utf8').includes('data-sesion-personal')).map((p) => p.replace('.html', '')).join('|');
+  for (const p of FIJAS) {
+    const programa = lee(p.replace('.html', '.js')).replace('{{del_personal}}', delPersonal);
+    const csp = `default-src 'none'; script-src ${huella(programa)}; style-src ${huella(estilo)}; img-src data:; base-uri 'none'; form-action 'none'`;
+    const valores = { csp, estilo, programa, sede: SEDE, soporte: SOPORTE, version, version_visible: `Versión ${version.startsWith('0.') ? 'de prueba ' : ''}${version}`, logotipo: datosDe('image/png', 'formkit/imagenes/logotipo-sedema.png') };
+    writeFileSync(join(sitio, p), lee(p).replace(/\{\{(\w+)\}\}/g, (_, k) => valores[k]) + '\n');
+  }
 }
 
 console.log(`sitio/ construido · versión ${version} · estándar ${cambios ? cambios[1] : '?'} · ${alcaldias.length} alcaldías · ${bloques.length} grupos de documentos · ${enLinea.length} documentos en la revisión`);

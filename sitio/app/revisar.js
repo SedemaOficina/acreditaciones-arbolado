@@ -62,10 +62,24 @@
     $('[data-cargando]').textContent = texto;
   }
 
+  /* Quién la atendió primero y a qué hora, en una ventana (27/12/2026, caso del SIGO) */
+  const HIZO = { validada: 'La validó', con_observaciones: 'Le puso observaciones', rechazada: 'La rechazó' };
+  function ultimaRevision(datos) {
+    const s = datos.solicitud.find((x) => x.folio === folio);
+    const r = s && datos.revision.filter((r) => r.solicitud_id === s.id && r.registrada_en).sort((a, b) => String(a.registrada_en).localeCompare(String(b.registrada_en))).pop();
+    return r ? Object.assign({ persona: s.solicitante_id }, r) : null;
+  }
+  function yaLaReviso(r) {
+    const mia = r.revisor === P.quienEs(P.perfilDePrueba()).usuario;
+    SISTEMA.yaLaAtendio({ titulo: mia ? 'Usted ya revisó esta solicitud en otra ventana' : `${P.nombreDeCuenta(r.revisor)} ya revisó esta solicitud`,
+      texto: `${HIZO[r.resultado] || 'La revisó'} a las ${APD.hora(r.registrada_en)}. Lo que marcó aquí no se guardó.`,
+      hacer: [['Ver la solicitud', `ventanilla.html?persona=${encodeURIComponent(r.persona)}`], ['Volver a pendientes', bandeja]] });
+  }
+
   APD.cargar().then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'revision');
     const s = datos.solicitud.find((x) => x.folio === folio);
-    if (!s) return falla('No se encontró esa solicitud. Vuelva a la bandeja y elíjala de nuevo.');
+    if (!s) return SISTEMA.noEncontrado({ que: 'esa solicitud', folio, hacer: [['Volver a pendientes', bandeja], ['Buscar en «Consulta de trámites»', 'ventanilla.html']] });
     // Una solicitud se revisa mientras está enviada: si la persona la reenvió después de una revisión, se revisa otra vez
     // La última revisión que se aplicó (no una que se guardó en otra pestaña y la base no aplicó: F2 M1)
     const ya = P.revisiones(datos)[folio];
@@ -551,8 +565,8 @@
             const s2 = ahora.solicitud.find((x) => x.folio === folio);
             const otraVez = { href: `revisar.html?folio=${encodeURIComponent(folio)}`, texto: 'Abrir la solicitud otra vez' };
             if (!s2 || s2.estado !== 'enviada') {
-              return mal(APD.rechazo('No se guardó su revisión', `Ya se registró otra revisión de esta solicitud (en otra pestaña o por otra persona): ahora está «${s2 ? APD.nombrePersonal(s2.estado) : 'sin datos'}».`,
-                { href: bandeja, texto: 'Volver a la bandeja' }, 'revision_fuera_de_turno'));
+              return mal(Object.assign(APD.rechazo('No se guardó su revisión', `Ya se registró otra revisión de esta solicitud (en otra pestaña o por otra persona): ahora está «${s2 ? APD.nombrePersonal(s2.estado) : 'sin datos'}».`,
+                { href: bandeja, texto: 'Volver a la bandeja' }, 'revision_fuera_de_turno'), { quien: ultimaRevision(ahora) }));
             }
             if (huella(ahora, s2) !== abierta) {
               return mal(APD.rechazo('No se guardó su revisión', 'La solicitud cambió desde que la abrió: la persona la reenvió o cargó otro documento. Ábrala otra vez para revisar lo de ahora.', otraVez, 'conflicto'));
@@ -584,7 +598,13 @@
       },
       // La solicitud cambió en otra pestaña: su mensaje y su enlace, en lugar del «No se pudo enviar» general
       // Lo capturado ya no se puede guardar (otra pestaña registró primero): salir o «Abrir … otra vez» no lo advierte
-      alFallar(e) { if (APD.muestraRechazo(e, form) && !e.errores) sinGuardar = false; },
+      alFallar(e) {
+        if (APD.muestraRechazo(e, form) && !e.errores) sinGuardar = false;
+        if (e && e.quien) yaLaReviso(e.quien);
+        // El envío tardó: antes de pedir que la registre otra vez, se revisa si quedó (27/12/2026, caso del SIGO)
+        SISTEMA.revisaSiLlego(e, form, { que: 'la revisión', comprueba: () => APD.cargar().then((ahora) => ahora.solicitud.some((x) => x.folio === folio && x.estado !== 'enviada')),
+          llego() { sinGuardar = false; location.href = bandeja; } });
+      },
       alEnviar({ resultado, d }) {
         const nombre = APD.nombreCompleto(p);
         // Resultado de la decisión con el módulo «resultado» del estándar (1.4.0, P113): título con el desenlace en su

@@ -107,11 +107,18 @@
      hacía «no-store». Lo registrado en este navegador no depende de esto: se mezcla en cada carga (abajo). */
   const VERSION_PAGINA = ((document.querySelector('meta[name="sia-version"]') || {}).content || '').trim();
   const URL_DATOS = `datos/ficticios.json${VERSION_PAGINA ? `?v=${encodeURIComponent(VERSION_PAGINA)}` : ''}`;
+  /* Cómo va la petición de los datos, para las páginas de error (app/sistema.js): evento «sistema:carga» con «pide», «lista» o
+     «falla» (y, en la falla, la respuesta del servidor si la hubo). Una petición que falló no se recuerda: «Intentar de
+     nuevo» y la siguiente consulta la vuelven a pedir (27/12/2026; antes contestaban siempre la misma falla). */
+  const avisaCarga = (estado, error) => document.dispatchEvent(new CustomEvent('sistema:carga', { detail: { estado, error: error || null } }));
   function cargar() {
     if (!promesa) {
-      promesa = fetch(URL_DATOS)
-        .then((r) => { if (!r.ok) throw new Error('datos'); return r.json(); })
+      const esta = fetch(URL_DATOS)
+        .then((r) => { if (!r.ok) throw Object.assign(new Error('datos'), { respuesta: r.status }); return r.json(); })
         .then(soloRegistros);
+      promesa = esta;
+      avisaCarga('pide');
+      esta.then(() => avisaCarga('lista'), (e) => { if (promesa === esta) promesa = null; avisaCarga('falla', e); });
     }
     // Versión de prueba: lo registrado en este navegador (cuentas, solicitudes, documentos, cambios de perfil) se suma
     // cada vez, para que todas las pantallas vean lo último (app/archivos-prueba.js)
@@ -216,6 +223,7 @@
     hora: [/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'escriba la hora como HH:MM, de 00:00 a 23:59'],
     hora_opcional: [/^(|([01][0-9]|2[0-3]):[0-5][0-9])$/, 'escriba la hora como HH:MM, o déjela vacía'],
     rfc_opcional: [/^\s*(|[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3})\s*$/i, 'escriba un RFC válido, o déjelo vacío para no revisarlo'],
+    periodo_opcional: [/^(|\d{4}-\d{2}-\d{2} ([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d)$/, 'escriba el día y las horas de inicio y de fin, o déjelo vacío'],
     lista: [/^[a-z_]+(,[a-z_]+)*$/, 'escriba las claves separadas por coma, sin espacios'],
     texto: [/\S/, 'no puede quedar vacío']
   };
@@ -226,6 +234,13 @@
     if (!re.test(String(valor))) return `${p.nombre || p.clave}: ${texto}`;
     // Citas por horario: entre 1 y 50 (con 0 no se podría dar ninguna cita; la base: parametro_forma)
     if (p.clave === 'citas_por_horario' && (Number(valor) < 1 || Number(valor) > 50)) return `${p.nombre || p.clave}: entre 1 y 50 citas`;
+    // El mantenimiento programado: un solo día, que no haya pasado, y termina después de empezar
+    if (p.tipo === 'periodo_opcional' && valor) {
+      const dia = valor.slice(0, 10);
+      const d = new Date(`${dia}T12:00:00Z`);
+      if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== dia || dia < hoy(datos)) return `${p.nombre || p.clave}: el día debe ser hoy o uno posterior`;
+      if (valor.slice(11, 16) >= valor.slice(17)) return 'La hora de inicio debe ser anterior a la de fin';
+    }
     const par = PAREJA[p.clave];
     if (par) {
       const otra = String(parametroTexto(datos, par[0]) || '');
@@ -424,9 +439,48 @@
   /* ----- Sesión simulada ----- */
   /* La sesión simulada se guarda en este navegador (localStorage) y sobrevive a recargar u otra pestaña
      (decisión 2026-10-17): sólo dice quién entró, { id } */
-  function leeSesion() { try { return JSON.parse(global.localStorage.getItem(CLAVE_SESION) || 'null'); } catch (e) { return null; } }
-  function guardaSesion(s) { try { global.localStorage.setItem(CLAVE_SESION, JSON.stringify(s)); return true; } catch (e) { return false; } }
-  function cierraSesion() { try { global.localStorage.removeItem(CLAVE_SESION); } catch (e) { /* sin almacenamiento: nada que borrar */ } }
+  /* Cuánto dura (decisión de Liber del 27/12/2026, la regla del SIGO): se cierra a la hora sin uso y, como máximo, a las 12
+     horas de haber entrado. «uso» dice cuándo se usó por última vez y desde cuándo está abierta; lo comparten las pestañas,
+     así que usar una mantiene las demás. En el SIA lo decide el servidor (cookie y apd.sesion_solicitante); la página sólo
+     avisa antes (app/sistema.js). Las pantallas del personal llevan su propia cuenta: aquí no tienen sesión guardada. */
+  const SESION = { sinUso: 60 * 60000, maximo: 12 * 3600000, aviso: 2 * 60000 };
+  const CLAVE_USO = { persona: 'apd.uso', personal: 'apd.uso.personal' };
+  const CLAVE_FIN = 'apd.sesion.fin'; // la sesión se cerró sola: «Entra a tu cuenta» dice por qué
+  function leeUso(de) { try { const u = JSON.parse(global.localStorage.getItem(CLAVE_USO[de]) || 'null'); return u && u.usada > 0 && u.desde > 0 ? u : null; } catch (e) { return null; } }
+  function anotaUso(de, nueva) {
+    const ahora = Date.now();
+    const u = nueva ? null : leeUso(de);
+    try { global.localStorage.setItem(CLAVE_USO[de], JSON.stringify({ usada: ahora, desde: u ? u.desde : ahora })); } catch (e) { /* sin almacenamiento: la sesión tampoco se guarda */ }
+  }
+  /* Cuánto le queda a la sesión, en milisegundos, y si lo que se acaba es el máximo de 12 horas; sin anotación, recién usada */
+  function quedaSesion(de) {
+    const u = leeUso(de);
+    // Otra pestaña ya la cerró por tiempo: aquí también terminó
+    if (!u) return { ms: de === 'persona' && seCerroSola() ? 0 : SESION.sinUso, maximo: false };
+    const ahora = Date.now();
+    const [uso, tope] = [u.usada + SESION.sinUso - ahora, u.desde + SESION.maximo - ahora];
+    return { ms: Math.min(uso, tope), maximo: tope < uso };
+  }
+  const seCerroSola = () => { try { return global.localStorage.getItem(CLAVE_FIN) === '1'; } catch (e) { return false; } };
+  function leeSesion() {
+    try {
+      const s = JSON.parse(global.localStorage.getItem(CLAVE_SESION) || 'null');
+      if (!s || quedaSesion('persona').ms > 0) return s;
+      cierraSesion();
+      global.localStorage.setItem(CLAVE_FIN, '1');
+    } catch (e) { /* sin almacenamiento: no hay sesión */ }
+    return null;
+  }
+  function guardaSesion(s) {
+    try { global.localStorage.setItem(CLAVE_SESION, JSON.stringify(s)); global.localStorage.removeItem(CLAVE_FIN); anotaUso('persona', true); return true; } catch (e) { return false; }
+  }
+  function cierraSesion() { try { for (const k of [CLAVE_SESION, CLAVE_USO.persona, CLAVE_FIN]) global.localStorage.removeItem(k); } catch (e) { /* sin almacenamiento: nada que borrar */ } }
+  /* ¿Es la contraseña de esa CURP? Una cuenta creada en la prueba, con la que se le puso (se compara su resumen); las
+     ficticias, con la contraseña común. La usan «Entrar» y el recuadro que pide volver a entrar (app/sistema.js). */
+  function contrasenaCorrecta(curp, contrasena) {
+    const P = global.APD_ARCHIVOS_PRUEBA;
+    return (P ? P.cuenta(curp) : Promise.resolve(null)).then((c) => (c ? P.contrasenaValida(c, contrasena) : contrasena === CONTRASENA_FICTICIA));
+  }
 
   /* La persona de la sesión: del padrón ficticio o una cuenta creada en la prueba (las dos ya vienen en datos, con los
      cambios de «Mi perfil» aplicados por APD.cargar). */
@@ -592,10 +646,12 @@
   /* Perfil del dictaminador: la regla está en app/perfil-academico.js (sin navegador), para que la use también el
      servidor. */
   const { normaliza, perfilAcademico, SUPERIORES } = global.APD_PERFIL_ACADEMICO;
+  const direccionDeEntrar = (termino) => `entrar.html?volver=${encodeURIComponent(global.location.pathname.split('/').pop() + global.location.search)}${termino ? '&fin=1' : ''}`;
   function requiereSesion(datos) {
     const p = personaDeSesion(datos);
     // Con su consulta (?folio=, ?tipo=): quien llega de un enlace sin sesión vuelve a lo que pidió (auditoría 2026-10-18, B7)
-    if (!p) { global.location.replace(`entrar.html?volver=${encodeURIComponent(global.location.pathname.split('/').pop() + global.location.search)}`); return null; }
+    // Si la sesión se cerró sola, o se salió en otra pestaña con esta página abierta, «Entrar» lo dice (&fin=1; 27/12/2026)
+    if (!p) { global.location.replace(direccionDeEntrar(SESION_AL_ABRIR || seCerroSola())); return null; }
     return p;
   }
   /* A dónde regresar (?volver=): sólo a una pantalla de este sitio, con su consulta (?folio=, ?tipo=). Devuelve
@@ -1335,7 +1391,7 @@
     cargar, cargadoTras, fechaLarga, fechaCorta, hora, sumaDias, sumaMeses, hoy, diaDe, pausaVencida, cerradaPorInasistencia, diasParaVencer, vencimiento,
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
-    leeSesion, guardaSesion, cierraSesion, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
+    leeSesion, guardaSesion, cierraSesion, SESION, anotaUso, quedaSesion, contrasenaCorrecta, direccionDeEntrar, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
     solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,

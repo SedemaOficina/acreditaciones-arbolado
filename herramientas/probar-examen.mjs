@@ -474,10 +474,10 @@ async function enviar(ex) {
     'C 2.5: su fila dice que la calificación ya está registrada, sin «Presente» ni «No llegó»');
   await p.unroute('**/datos/ficticios.json*');
   // B4: un grupo que no está en curso o no existe no abre otro: se dice y se ofrecen los grupos en curso
-  for (const [folio, texto] of [['APD-G-2026-001', 'no está en curso'], ['APD-G-2026-999', 'No hay un grupo']]) {
+  for (const [folio, texto, caja] of [['APD-G-2026-001', 'no está en curso', '[data-sin-grupo]:not([hidden])'], ['APD-G-2026-999', 'No se encontró ese grupo', 'main[data-sistema="registro"] > .sis']]) {
     await p.goto(`${BASE}aplicar.html?folio=${folio}`);
-    await p.waitForSelector('[data-sin-grupo]:not([hidden])');
-    ok((await p.textContent('[data-sin-grupo]')).includes(texto) && await p.isHidden('[data-con-grupo]') && await p.locator('[data-sin-grupo] a[href="mis-grupos.html"]').count() > 0,
+    await p.waitForSelector(caja);
+    ok((await p.textContent(caja)).includes(texto) && await p.isHidden('[data-con-grupo]') && await p.locator(`${caja} a[href="mis-grupos.html"]`).count() > 0,
       `B4: aplicar.html?folio=${folio} avisa («${texto}») y lleva a «Mis grupos», sin abrir otro`);
   }
   ok(c.errores.length === 0, `datos del examen sin errores en la consola:\n  ${c.errores.join('\n  ')}`);

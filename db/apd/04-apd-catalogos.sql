@@ -127,7 +127,9 @@ INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
   ('oportunidades_correccion', '2',
    'Veces que la persona puede corregir las observaciones de la revisión en línea. Si en la revisión de la última corrección siguen las observaciones, la solicitud se cierra («Se agotaron las oportunidades de corrección») y la persona puede iniciar una nueva. Que el cotejo documental regrese la solicitud con observaciones no cuenta (ajustes del equipo, 25/10/2026).'),
   ('minutos_bloqueo', '15',
-   'Minutos que dura el bloqueo de la entrada al llegar a intentos_maximos; más intentos no lo alargan (D-07, auditoría 2026-10-19) [pendiente: confirmar con el esquema acceso del SIA].');
+   'Minutos que dura el bloqueo de la entrada al llegar a intentos_maximos; más intentos no lo alargan (D-07, auditoría 2026-10-19) [pendiente: confirmar con el esquema acceso del SIA].'),
+  ('mantenimiento_programado', '',
+   'Día y horas en que el sistema se apaga para actualizarlo (AAAA-MM-DD HH:MM-HH:MM); vacío, ninguno. Desde una hora antes, todas las pantallas lo avisan, y la página de mantenimiento dice a qué hora regresar (páginas de error, decisión de Liber del 27/12/2026).');
 
 -- Configuración (decisiones de Liber del 13/12/2026): nombre en pantalla, nivel, apartado y forma de cada parámetro.
 -- A, operación: la administración (capacitación, sólo horarios y lugares del curso y del examen). B, plazos y umbrales de
@@ -185,6 +187,7 @@ UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, ti
   ('examen_poda_minutos', 'Minutos del examen de poda y derribo', 'B', 'examen', 'entero'),
   ('examen_dictaminador_preguntas', 'Preguntas del examen de dictaminador técnico', 'B', 'examen', 'entero'),
   ('examen_dictaminador_minutos', 'Minutos del examen de dictaminador técnico', 'B', 'examen', 'entero'),
+  ('mantenimiento_programado', 'Mantenimiento programado', 'A', 'mantenimiento', 'periodo_opcional'),
   ('edad_minima', 'Edad mínima', 'C', 'sistema', 'entero'),
   ('intentos_maximos', 'Intentos para entrar antes del bloqueo', 'C', 'sistema', 'entero'),
   ('minutos_bloqueo', 'Minutos de bloqueo de la entrada', 'C', 'sistema', 'entero'),

@@ -69,7 +69,7 @@
     P.pintaSesion($('[data-sesion-personal]'), 'credenciales', perfil);
     $('[data-volver]').href = P.conPerfil('credenciales.html', perfil);
     const s = solicitudDe(datos);
-    if (!s) { $('[data-bajada]').textContent = APD.pareceClave(folio) ? `No se encontró la solicitud ${folio}. Vuelva a «Credenciales por entregar».` : 'El enlace no trae un folio de solicitud válido. Vuelva a «Credenciales por entregar».'; return; }
+    if (!s) { SISTEMA.noEncontrado({ que: 'esa solicitud', folio, hacer: [['Ir a «Credenciales por entregar»', $('[data-volver]').href]] }); return; }
     const p = datos.solicitante.find((x) => x.id === s.solicitante_id) || {};
     const a = acreditacionDe(datos, s);
     const ins = datos.inscripcion.filter((i) => i.solicitud_id === s.id).map((i) => i.id);

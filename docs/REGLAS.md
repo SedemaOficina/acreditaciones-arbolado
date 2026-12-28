@@ -345,6 +345,9 @@ la persona instructora de ese grupo o la administración (`apd.lleva_el_grupo`).
 fuera de la lista, o ninguno, no pasa (`apd.perfil_en`). Quien no está en la lista recibe `cancelar_sin_permiso`,
 `grupos_sin_permiso`, `cancelacion_sin_permiso`, `instructor_sin_permiso` o `confirmacion_sin_permiso`.
 
+`mantenimiento_programado` va vacío o con la forma `AAAA-MM-DD HH:MM-HH:MM`, en un día de hoy en adelante y con la hora final
+posterior a la inicial (27/12/2026; R80). Solo avisa en las pantallas.
+
 Esos parámetros, y los del bloqueo de la cuenta (`intentos_maximos`, `minutos_bloqueo`), sólo los cambia el perfil de
 administración (`parametro_de_administracion`; auditoría 2026-12-12, E1-01). El perfil directivo consulta las
 reposiciones pero no revisa el acta ni entrega la credencial repuesta (`reposicion_solo_consulta`, E1-02).

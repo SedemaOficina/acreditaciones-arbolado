@@ -1,0 +1,3 @@
+/* sin-js.css · Con JavaScript apagado (se carga dentro de <noscript>): sólo queda a la vista la página «Este navegador no
+   puede abrir el sistema»; lo demás se quedaría en «Cargando…». */
+main > :not(noscript), .menu-personal, .entorno-pruebas { display: none; }
