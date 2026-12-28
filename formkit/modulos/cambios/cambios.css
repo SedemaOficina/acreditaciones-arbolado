@@ -1,0 +1,25 @@
+/* =========================================================
+   cambios.css · Módulo «cambios» · nivel RECOMENDADO
+   Barra de cambios sin guardar, dentro del diálogo o del formulario, en
+   ámbar (advertencia, FRM-39): dice qué pasa y ofrece las dos salidas.
+   Depende de: nucleo.css. Bloques: componentes → adaptaciones.
+   ========================================================= */
+
+/* @bloque componentes */
+
+.cambios-barra{
+  margin-bottom:var(--e-4);
+  padding:var(--e-4);
+  background:var(--pend-bg);
+  border:var(--b-1) solid var(--pend);
+  border-radius:var(--r-caja);
+  color:var(--pend-txt);
+}
+.cambios-texto{display:flex;align-items:center;gap:var(--e-2);font-weight:var(--peso-semi)}
+.cambios-acciones{display:flex;flex-direction:column;gap:var(--e-2);margin-top:var(--e-3)}
+
+/* @bloque adaptaciones */
+
+@media (min-width:560px){
+  .cambios-acciones{flex-direction:row;flex-wrap:wrap}
+}
