@@ -39,7 +39,7 @@ DECLARE
   -- De las hijas a las madres; TRUNCATE de todas juntas resuelve las llaves que se cruzan (solicitud y acreditación)
   operacion text[] := ARRAY['correccion', 'examen', 'asistencia', 'inscripcion', 'documento', 'revision', 'cita', 'reposicion',
                             'sesion_solicitante', 'fotografia', 'grupo', 'solicitud', 'acreditacion', 'solicitante',
-                            'folio_contador', 'falla_sistema'];
+                            'folio_contador', 'ampliacion_correccion', 'falla_sistema'];
   t text;
   n bigint;
   registros jsonb := '{}';

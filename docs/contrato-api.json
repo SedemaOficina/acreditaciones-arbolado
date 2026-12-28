@@ -57,7 +57,7 @@
   "parametro.configuracion": {"tabla": "parametro", "campos": ["clave", "valor", "descripcion", "nombre", "nivel", "tema", "tipo", "actualizado_en", "actualizado_por"]},
   "dias.inhabiles": {"tabla": "dia_inhabil", "campos": ["fecha", "motivo", "activo"]},
   "dias.configuracion": {"tabla": "dia_inhabil", "campos": ["fecha", "motivo", "fundamento", "activo", "registrado_por", "actualizado_en"]},
-  "falla.publica": {"tabla": "falla_sistema", "campos": ["fecha", "limite_nuevo"]},
+  "ampliacion.propia": {"tabla": "ampliacion_correccion", "campos": ["falla_fecha", "solicitud_id", "observada_en", "limite"], "nota": "Hasta cuándo corrige quien vencía el día de una falla del sistema (P277)"},
   "falla.configuracion": {"tabla": "falla_sistema", "campos": ["fecha", "motivo", "limite_nuevo", "solicitudes_ampliadas", "registrada_por", "registrada_en"]},
   "correccion.propia": {"tabla": "correccion", "campos": ["solicitud_id", "dato", "corregida_en"], "nota": "Solo qué se corrigió y cuándo"},
   "correccion.renglon": {"tabla": "correccion", "campos": ["id", "solicitante_id", "solicitud_id", "dato", "valor_anterior", "valor_nuevo", "motivo", "pedida_en", "corregida_por", "perfil", "corregida_en"]},
@@ -163,7 +163,7 @@
   { "id": "persona", "nombre": "Trámite de la persona", "nota": "Todas llevan la cookie de la persona. El servidor busca siempre con el id de la sesión: lo que es de otra persona responde 404, igual que lo que no existe.", "rutas": [
     { "id": "per-tramites", "metodo": "GET", "ruta": "/mis-tramites", "que": "Todo lo de «Mis trámites»", "quien": ["persona"],
       "pantallas": ["tramites"],
-      "lee": ["persona.propia", "solicitud.propia", "documento.propio", "cita.propia", "revision.propia", "acreditacion.propia", "reposicion.propia", "grupo.propio", "inscripcion.basica", "asistencia.basica", "examen.resultado", "organizacion.nombre", "requisito.publico", "cuota.vigente", "parametro.publico", "dias.inhabiles", "falla.publica", "curso.reglas", "correccion.propia"],
+      "lee": ["persona.propia", "solicitud.propia", "documento.propio", "cita.propia", "revision.propia", "acreditacion.propia", "reposicion.propia", "grupo.propio", "inscripcion.basica", "asistencia.basica", "examen.resultado", "organizacion.nombre", "requisito.publico", "cuota.vigente", "parametro.publico", "dias.inhabiles", "ampliacion.propia", "curso.reglas", "correccion.propia"],
       "derivados": ["solicitud.cotejo_pausa", "solicitud.cita_motivo", "solicitud.cita_anterior", "solicitud.reprogramada_motivo", "solicitud.reabierta_motivo", "acreditacion.situacion"],
       "bloque": 4
     },

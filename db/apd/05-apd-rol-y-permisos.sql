@@ -45,6 +45,8 @@ GRANT SELECT, INSERT ON apd.dia_inhabil TO apd_api;
 GRANT UPDATE (motivo, fundamento, activo) ON apd.dia_inhabil TO apd_api;
 -- Fallas del sistema (P277): se registran y se leen; no cambian ni se borran
 GRANT SELECT, INSERT ON apd.falla_sistema TO apd_api;
+-- A quién amplió cada una: la cuenta del servicio sólo la lee; la escribe la regla (apd.falla_sistema_amplia)
+GRANT SELECT ON apd.ampliacion_correccion TO apd_api;
 GRANT UPDATE (nombre, dias_duracion, dias_minimos_asistencia, calificacion_minima, cupo_minimo, cupo_maximo, activo,
               pago_concepto, pago_monto, pago_fundamento, pago_vigente_desde)
   ON apd.curso TO apd_api;
@@ -133,7 +135,7 @@ REVOKE ALL ON FUNCTION apd.siguiente_folio(text, smallint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION apd.asignar_expediente(uuid) FROM PUBLIC;
 -- Las demás funciones que corren con los permisos de quien instala (24/12/2026). Los disparadores siguen funcionando sin
 -- este permiso: sólo se pide al crear uno.
-REVOKE ALL ON FUNCTION apd.catalogo_cambiado(), apd.acreditacion_alta(), apd.solicitud_alta(), apd.solicitud_expediente(),
+REVOKE ALL ON FUNCTION apd.falla_sistema_amplia(), apd.catalogo_cambiado(), apd.acreditacion_alta(), apd.solicitud_alta(), apd.solicitud_expediente(),
   apd.grupo_alta() FROM PUBLIC;
 -- Éstas las llaman reglas que corren como la cuenta del servicio; cada una exige que la llame un disparador
 REVOKE ALL ON FUNCTION apd.registrar(text, text, text, text), apd.anotar_correccion(uuid, uuid, text, text, text),

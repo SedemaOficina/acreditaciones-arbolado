@@ -21347,5 +21347,13 @@
    "cancelada_el": null,
    "vigente_desde": "2026-01-12"
   }
+ ],
+ "ampliacion_correccion": [
+  {
+   "limite": "2026-12-09",
+   "falla_fecha": "2026-12-08",
+   "observada_en": "2026-11-10T12:00:00-06:00",
+   "solicitud_id": "bd92d1f3-ce18-43f6-aca2-92147b97e5e1"
+  }
  ]
 }

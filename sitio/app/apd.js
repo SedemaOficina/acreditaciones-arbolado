@@ -1332,16 +1332,14 @@
     return [nivel, anios].filter(Boolean).join('; ');
   }
   /* El último día para corregir las observaciones: dias_habiles_correccion días hábiles después de recibirlas (P199) y, si el
-     sistema falló ese último día, lo que se amplió (P277; la base: apd.limite_correccion). ampliacionCorreccion: { dias: los
-     días de falla que corrieron su plazo, limite }, o null si no se amplió. */
+     sistema falló ese último día, lo que se amplió (P277; la base: apd.limite_correccion). Lo ya avisado no se acorta aunque
+     cambie el calendario; si ese día se declaró inhábil, es el siguiente hábil. ampliacionCorreccion: { dias: los días de
+     falla que corrieron su plazo, limite }, o null si no se amplió. */
   function plazoCorreccion(datos, s) {
-    let limite = sumaHabiles(diaDe(s.estado_desde), parametro(datos, 'dias_habiles_correccion') || 20);
-    const dias = [];
-    for (let f; (f = (datos.falla_sistema || []).find((x) => diaDe(x.fecha) === limite)) && diaDe(f.limite_nuevo) > limite;) {
-      dias.push(limite);
-      limite = diaDe(f.limite_nuevo);
-    }
-    return { dias, limite };
+    const suyas = (datos.ampliacion_correccion || []).filter((x) => x.solicitud_id === s.id && aFecha(x.observada_en).getTime() === aFecha(s.estado_desde).getTime());
+    let limite = [sumaHabiles(diaDe(s.estado_desde), parametro(datos, 'dias_habiles_correccion') || 20), ...suyas.map((x) => diaDe(x.limite))].sort().pop();
+    if (!esHabil(limite)) limite = sumaHabiles(limite, 1);
+    return { dias: suyas.map((x) => diaDe(x.falla_fecha)).sort(), limite };
   }
   const limiteCorreccion = (datos, s) => plazoCorreccion(datos, s).limite;
   const ampliacionCorreccion = (datos, s) => { const p = s && s.estado === 'con_observaciones' && plazoCorreccion(datos, s); return p && p.dias.length ? p : null; };

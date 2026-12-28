@@ -246,7 +246,7 @@ Todo lo de «Mis trámites». Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `tramites`
-- **Devuelve:** `persona.propia`, `solicitud.propia`, `documento.propio`, `cita.propia`, `revision.propia`, `acreditacion.propia`, `reposicion.propia`, `grupo.propio`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `requisito.publico`, `cuota.vigente`, `parametro.publico`, `dias.inhabiles`, `falla.publica`, `curso.reglas`, `correccion.propia`, `solicitud.cotejo_pausa`, `solicitud.cita_motivo`, `solicitud.cita_anterior`, `solicitud.reprogramada_motivo`, `solicitud.reabierta_motivo`, `acreditacion.situacion`
+- **Devuelve:** `persona.propia`, `solicitud.propia`, `documento.propio`, `cita.propia`, `revision.propia`, `acreditacion.propia`, `reposicion.propia`, `grupo.propio`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `requisito.publico`, `cuota.vigente`, `parametro.publico`, `dias.inhabiles`, `ampliacion.propia`, `curso.reglas`, `correccion.propia`, `solicitud.cotejo_pausa`, `solicitud.cita_motivo`, `solicitud.cita_anterior`, `solicitud.reprogramada_motivo`, `solicitud.reabierta_motivo`, `acreditacion.situacion`
 
 #### `GET /perfil`
 
@@ -1314,7 +1314,7 @@ Cada conjunto es lo más que una llamada puede devolver de esa tabla. Ampliar un
 | `parametro.configuracion` | `parametro` | clave, valor, descripcion, nombre, nivel, tema, tipo, actualizado_en, actualizado_por |
 | `dias.inhabiles` | `dia_inhabil` | fecha, motivo, activo |
 | `dias.configuracion` | `dia_inhabil` | fecha, motivo, fundamento, activo, registrado_por, actualizado_en |
-| `falla.publica` | `falla_sistema` | fecha, limite_nuevo |
+| `ampliacion.propia` | `ampliacion_correccion` | falla_fecha, solicitud_id, observada_en, limite. *Hasta cuándo corrige quien vencía el día de una falla del sistema (P277)* |
 | `falla.configuracion` | `falla_sistema` | fecha, motivo, limite_nuevo, solicitudes_ampliadas, registrada_por, registrada_en |
 | `correccion.propia` | `correccion` | solicitud_id, dato, corregida_en. *Solo qué se corrigió y cuándo* |
 | `correccion.renglon` | `correccion` | id, solicitante_id, solicitud_id, dato, valor_anterior, valor_nuevo, motivo, pedida_en, corregida_por, perfil, corregida_en |

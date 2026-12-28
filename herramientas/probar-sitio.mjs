@@ -11697,7 +11697,7 @@ async function fallaSistema(navegador) {
   const conObs = datos.solicitud.filter((s) => s.estado === 'con_observaciones');
   const vence = (s) => sumaHabilesIso(new Date(s.estado_desde).toLocaleDateString('en-CA', { timeZone: ZONA }), 20);
   const deHoy = conObs.find((s) => vence(s) === datos.fecha_corte);
-  const ampliada = conObs.find((s) => datos.falla_sistema.some((f) => f.fecha === vence(s)));
+  const ampliada = conObs.find((s) => datos.ampliacion_correccion.some((a) => a.solicitud_id === s.id));
   const otra = conObs.find((s) => vence(s) > datos.fecha_corte && s.tipo_acreditacion === 'poda');
   for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
     const t = (m) => `[falla ${ancho}] ${m}`;
@@ -11745,6 +11745,14 @@ async function fallaSistema(navegador) {
       comprueba(/El sistema falló el 09\/12\/2026/.test(f) && /Corrige a más tardar el\s*jueves 10 de diciembre/.test(f), t('quien vencía hoy ya ve su fecha nueva'));
       f = await tramite(ampliada);
       comprueba(/falló el 08\/12\/2026 y 09\/12\/2026/.test(f) && /jueves 10 de diciembre/.test(f), t('dos días seguidos de falla amplían dos días'));
+      // El calendario cambia después (revisión del 28/12/2026): lo avisado no se acorta, y un día inhábil pasa al siguiente hábil
+      const inhabil = (fecha) => page.evaluate((x) => window.APD_ARCHIVOS_PRUEBA.guardaEventoConfiguracion({ tipo: 'dia_inhabil', fecha: x, activo: true, motivo: 'Prueba', perfil: 'administracion', por: 'x' }), fecha);
+      await inhabil('2026-12-09');
+      f = await tramite(deHoy);
+      comprueba(/Corrige a más tardar el\s*jueves 10 de diciembre/.test(f) && /El sistema falló el 09\/12\/2026/.test(f), t('declarar inhábil el día de la falla no quita la ampliación'));
+      await inhabil('2026-12-10');
+      f = await tramite(deHoy);
+      comprueba(/Corrige a más tardar el\s*viernes 11 de diciembre/.test(f), t('si el día ampliado se declara inhábil, pasa al hábil siguiente'));
       await page.goto(BASE + 'configuracion.html?perfil=directivo');
       await page.waitForSelector('[data-falla]');
       comprueba(await page.isHidden('[data-falla-agregar]'), t('los demás perfiles la consultan y no la registran'));

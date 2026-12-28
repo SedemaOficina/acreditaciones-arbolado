@@ -147,9 +147,10 @@ calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación regis
 - Fallas del sistema (28/12/2026; R17): `apd.falla_sistema` guarda el día y el motivo. La registra sólo la administración
   (`falla_de_administracion`), de hoy o de un día anterior (`falla_futura`) que sea hábil (`falla_en_inhabil`), una vez por día.
   La base pone el plazo nuevo, que es el día hábil siguiente al registro, y cuántas solicitudes amplía; cada una queda en la
-  bitácora (`plazo_ampliado`). Una falla registrada no se cambia ni se borra. El último día para corregir lo da
-  `apd.limite_correccion(observada_en)`: el día 20 hábil y, si ese día falló, el plazo nuevo; si también falla el nuevo, se
-  corre otra vez (`apd.tras_fallas`).
+  bitácora (`plazo_ampliado`). Una falla registrada no se cambia ni se borra. A quién se le amplió y hasta
+  cuándo queda en `apd.ampliacion_correccion`, que sólo escribe la base. El último día para corregir lo da
+  `apd.limite_correccion(solicitud, observada_en)`: el mayor entre el día 20 hábil y lo que se amplió. Un cambio posterior
+  del calendario no acorta lo que ya se avisó; si el día ampliado se declara inhábil, el plazo pasa al hábil siguiente.
 - La espera de grupo es prioritaria desde `dias_alerta_espera` (15) días (P143: la Secretaría asigna grupo en 15 días si se
   completa el cupo mínimo).
 - En la espera sólo se agrupan en bloque las instituciones de gobierno local y federal (`apd.es_gobierno(tipo)`:

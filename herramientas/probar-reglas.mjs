@@ -1747,8 +1747,8 @@ const casos = [
                          AND NOT coalesce(proconfig @> ARRAY['search_path=apd, pg_temp'], false));
      -- 9: sin registro asistido (decisión del 26/10/2026) ya no está apd.avisar_por_telefono; + apd.catalogo_cambiado (Catálogos, 15/12/2026);
      -- + apd.anotar_correccion («Corregir un dato», 20/12/2026); + apd.reabrir_aplicar (auditoría C8, 20/12/2026);
-     -- + apd.factura_retirar (auditoría C8, 23/12/2026)
-     ASSERT (SELECT count(*) FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef) = 11; END $$;`],
+     -- + apd.factura_retirar (auditoría C8, 23/12/2026); + apd.falla_sistema_amplia (P277, 28/12/2026)
+     ASSERT (SELECT count(*) FROM pg_proc WHERE pronamespace = 'apd'::regnamespace AND prosecdef) = 12; END $$;`],
 
   // ── E2-07 · Decisión 6: la cuenta del servicio no pide folios ni abre expedientes directamente ──
   ['La cuenta del servicio no pide folios directamente (E2-07)', { sqlstate: '42501' }, null, `SELECT apd.siguiente_folio('PD', 2026::smallint);`],
@@ -2484,28 +2484,42 @@ const casos = [
   // Falla del sistema el último día para corregir (P277, 28/12/2026): un día hábil más, sólo a quien vencía ese día
   ['Con la falla registrada el mismo día, quien vencía ese día tiene el hábil siguiente; los demás conservan su plazo', 'ok', '2026-12-09 18:00', `
      ${COMO('personal')} ${PERFIL('administracion')}
-     DO $$ DECLARE vencian integer := (SELECT count(*) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(estado_desde) = '2026-12-09');
-     otros text := (SELECT string_agg(folio || apd.limite_correccion(estado_desde), ',' ORDER BY folio) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(estado_desde) <> '2026-12-09');
+     DO $$ DECLARE vencian integer := (SELECT count(*) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(id, estado_desde) = '2026-12-09');
+     otros text := (SELECT string_agg(folio || apd.limite_correccion(id, estado_desde), ',' ORDER BY folio) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(id, estado_desde) <> '2026-12-09');
      BEGIN
        ASSERT vencian = 2, vencian::text;
        INSERT INTO apd.falla_sistema (fecha, motivo, solicitudes_ampliadas, registrada_por, limite_nuevo) VALUES ('2026-12-09', ' Prueba automática ', 99, 'otra', '2027-12-31');
        ASSERT (SELECT (motivo, limite_nuevo, solicitudes_ampliadas, registrada_por) = ('Prueba automática', date '2026-12-10', 2, 'prueba.automatica') FROM apd.falla_sistema WHERE fecha = '2026-12-09');
-       ASSERT (SELECT count(*) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(estado_desde) = '2026-12-10') = 2;
-       ASSERT otros = (SELECT string_agg(folio || apd.limite_correccion(estado_desde), ',' ORDER BY folio) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(estado_desde) <> '2026-12-10');
+       ASSERT (SELECT count(*) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(id, estado_desde) = '2026-12-10') = 2;
+       ASSERT otros = (SELECT string_agg(folio || apd.limite_correccion(id, estado_desde), ',' ORDER BY folio) FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(id, estado_desde) <> '2026-12-10');
        ASSERT (SELECT count(*) FROM apd.bitacora WHERE accion = 'plazo_ampliado' AND detalle LIKE '%del 09/12/2026 al 10/12/2026%') = 2;
        ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'falla_sistema' AND entidad_id = '2026-12-09');
      END $$;`],
-  ['Dos días seguidos de falla amplían dos días hábiles, sin contar el fin de semana', 'ok', '2026-12-10 18:00', `
+  ['Dos días seguidos de falla amplían dos días hábiles', 'ok', '2026-12-09 18:00', `
      ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-09', 'Prueba automática');
+     SELECT set_config('apd.ahora_simulado', '2026-12-10 18:00-06', true);
      INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-10', 'Prueba automática');
-     SELECT set_config('apd.ahora_simulado', '2026-12-11 18:00-06', true);
-     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-11', 'Prueba automática');
-     DO $$ BEGIN ASSERT apd.tras_fallas('2026-12-10') = '2026-12-14'; ASSERT apd.tras_fallas('2026-12-11') = '2026-12-14';
-       ASSERT apd.tras_fallas('2026-12-14') = '2026-12-14'; END $$;`],
+     DO $$ BEGIN ASSERT (SELECT apd.limite_correccion(id, estado_desde) FROM apd.solicitud WHERE folio = 'APD-S-2026-00064') = '2026-12-11', 'dos fallas'; END $$;`],
   ['Una falla registrada días después da el hábil siguiente al registro, no uno que ya pasó', 'ok', '2026-12-16 10:00', `
      ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-09', 'Prueba automática');
+     DO $$ BEGIN ASSERT (SELECT apd.limite_correccion(id, estado_desde) FROM apd.solicitud WHERE folio = 'APD-S-2026-00064') = '2026-12-17'; END $$;`],
+  ['Si el día ampliado se declara inhábil, el plazo pasa al hábil siguiente, y una falla de ese otro día lo amplía otra vez', 'ok', '2026-12-09 18:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-09', 'Prueba automática');
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-12-10', 'Prueba automática');
+     DO $$ BEGIN ASSERT (SELECT apd.limite_correccion(id, estado_desde) FROM apd.solicitud WHERE folio = 'APD-S-2026-00064') = '2026-12-11'; END $$;
+     SELECT set_config('apd.ahora_simulado', '2026-12-11 18:00-06', true);
      INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-11', 'Prueba automática');
-     DO $$ BEGIN ASSERT apd.tras_fallas('2026-12-11') = '2026-12-17'; END $$;`],
+     DO $$ BEGIN ASSERT (SELECT apd.limite_correccion(id, estado_desde) FROM apd.solicitud WHERE folio = 'APD-S-2026-00064') = '2026-12-14'; END $$;`],
+  ['Declarar inhábil el propio día de la falla no acorta el plazo que ya se avisó', 'ok', '2026-12-16 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-09', 'Prueba automática');
+     INSERT INTO apd.dia_inhabil (fecha, motivo) VALUES ('2026-12-09', 'Prueba automática');
+     DO $$ BEGIN ASSERT (SELECT apd.limite_correccion(id, estado_desde) FROM apd.solicitud WHERE folio = 'APD-S-2026-00064') = '2026-12-17'; END $$;`],
+  ['A quién se le amplió el plazo sólo lo escribe la base', { sqlstate: '42501' }, null, `
+     UPDATE apd.ampliacion_correccion SET limite = '2027-12-31';`],
   ['Las fallas del sistema sólo las registra el perfil de administración', { codigo: 'falla_de_administracion' }, '2026-12-09 18:00', `
      ${COMO('personal')} ${PERFIL('directivo')}
      INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-09', 'Prueba automática');`],
@@ -3475,7 +3489,7 @@ const casos = [
   ['La cuenta del servicio no pone una de esas reglas en una tabla suya', { sqlstate: '42501' }, null, `
      CREATE TEMP TABLE ajena (estado text, solicitante_id uuid);
      CREATE TRIGGER t AFTER UPDATE ON ajena FOR EACH ROW EXECUTE FUNCTION apd.solicitud_expediente();`],
-  ...['solicitud_expediente', 'solicitud_alta', 'acreditacion_alta', 'grupo_alta', 'catalogo_cambiado'].map((f) => [`«${f}» sólo corre en su tabla`, { codigo: 'disparador_ajeno' }, null, `
+  ...['solicitud_expediente', 'solicitud_alta', 'acreditacion_alta', 'grupo_alta', 'catalogo_cambiado', 'falla_sistema_amplia'].map((f) => [`«${f}» sólo corre en su tabla`, { codigo: 'disparador_ajeno' }, null, `
      CREATE TEMP TABLE ajena (estado text);
      CREATE TRIGGER t BEFORE INSERT ON ajena FOR EACH ROW EXECUTE FUNCTION apd.${f}();
      INSERT INTO ajena VALUES ('x');`, 'postgres']),

@@ -3037,23 +3037,15 @@ CREATE TRIGGER dia_inhabil_cambio BEFORE INSERT OR UPDATE ON apd.dia_inhabil
 -- Falla del sistema el último día para corregir (P277, decisión de Liber del 28/12/2026): un día hábil más por cada día de
 -- falla, sólo a quienes vencían ese día. El día extra es el hábil siguiente al registro, para que la persona lo tenga
 -- completo desde que se le avisa. Si ese día también falla y se registra, el plazo vuelve a correrse.
-CREATE FUNCTION apd.tras_fallas(p_limite date) RETURNS date LANGUAGE plpgsql STABLE PARALLEL SAFE AS $$
-DECLARE d date := p_limite; nuevo date;
-BEGIN
-  LOOP
-    SELECT f.limite_nuevo INTO nuevo FROM apd.falla_sistema f WHERE f.fecha = d;
-    EXIT WHEN NOT FOUND;
-    d := nuevo;   -- siempre posterior (falla_sistema_limite_ck): el ciclo termina
-  END LOOP;
-  RETURN d;
-END $$;
-COMMENT ON FUNCTION apd.tras_fallas(date) IS 'El último día de un plazo de corrección, con las ampliaciones por falla del sistema ese día (P277).';
--- Último día para corregir: dias_habiles_correccion después de recibir las observaciones, y lo que se amplió por fallas
-CREATE FUNCTION apd.limite_correccion(p_desde timestamptz) RETURNS date LANGUAGE sql STABLE PARALLEL SAFE AS $$
-  SELECT apd.tras_fallas(apd.suma_dias_habiles((p_desde AT TIME ZONE 'America/Mexico_City')::date,
-    apd.parametro_texto('dias_habiles_correccion')::integer))
+-- Último día para corregir: dias_habiles_correccion después de recibir las observaciones, o el que se amplió por fallas, el
+-- que sea mayor: lo que ya se avisó (apd.ampliacion_correccion) no lo acorta un cambio del calendario. Si ese día se declaró
+-- inhábil después, es el siguiente hábil.
+CREATE FUNCTION apd.limite_correccion(p_solicitud uuid, p_observada_en timestamptz) RETURNS date LANGUAGE sql STABLE PARALLEL SAFE AS $$
+  SELECT apd.suma_dias_habiles(greatest(
+    apd.suma_dias_habiles((p_observada_en AT TIME ZONE 'America/Mexico_City')::date, apd.parametro_texto('dias_habiles_correccion')::integer),
+    (SELECT max(a.limite) FROM apd.ampliacion_correccion a WHERE a.solicitud_id = p_solicitud AND a.observada_en = p_observada_en)) - 1, 1)
 $$;
-COMMENT ON FUNCTION apd.limite_correccion(timestamptz) IS 'Último día para corregir unas observaciones recibidas en esa fecha, con las ampliaciones por falla del sistema (P199, P277).';
+COMMENT ON FUNCTION apd.limite_correccion(uuid, timestamptz) IS 'Último día para corregir las observaciones que esa solicitud recibió en esa fecha, con lo que se amplió por fallas del sistema (P199, P277).';
 
 CREATE FUNCTION apd.falla_sistema_alta() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE s record;
@@ -3072,10 +3064,10 @@ BEGIN
   NEW.registrada_en := apd.ahora();
   NEW.limite_nuevo := apd.suma_dias_habiles(apd.hoy(), 1);
   NEW.solicitudes_ampliadas := 0;
-  FOR s IN SELECT id FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(estado_desde) = NEW.fecha ORDER BY folio LOOP
+  FOR s IN SELECT id FROM apd.solicitud WHERE estado = 'con_observaciones' AND apd.limite_correccion(id, estado_desde) = NEW.fecha ORDER BY folio LOOP
     NEW.solicitudes_ampliadas := NEW.solicitudes_ampliadas + 1;
     PERFORM apd.registrar('plazo_ampliado', 'solicitud', s.id::text,
-      format('corrección: del %s al %s, por falla del sistema', to_char(NEW.fecha, 'DD/MM/YYYY'), to_char(apd.tras_fallas(NEW.limite_nuevo), 'DD/MM/YYYY')));
+      format('corrección: del %s al %s, por falla del sistema', to_char(NEW.fecha, 'DD/MM/YYYY'), to_char(NEW.limite_nuevo, 'DD/MM/YYYY')));
   END LOOP;
   PERFORM apd.registrar('falla_sistema', 'falla_sistema', NEW.fecha::text,
     format('%s · solicitudes ampliadas: %s', NEW.motivo, NEW.solicitudes_ampliadas));
@@ -3083,6 +3075,18 @@ BEGIN
 END $$;
 CREATE TRIGGER falla_sistema_alta BEFORE INSERT ON apd.falla_sistema
   FOR EACH ROW EXECUTE FUNCTION apd.falla_sistema_alta();
+-- Con la falla ya guardada, a quién se le amplió y hasta cuándo: las mismas solicitudes que contó y anotó el alta.
+-- SECURITY DEFINER: la cuenta del servicio no escribe apd.ampliacion_correccion directamente.
+CREATE FUNCTION apd.falla_sistema_amplia() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = apd, pg_temp AS $$
+BEGIN
+  PERFORM apd.comprobar_tabla(TG_RELID, 'apd.falla_sistema');
+  INSERT INTO apd.ampliacion_correccion (falla_fecha, solicitud_id, observada_en, limite)
+    SELECT NEW.fecha, s.id, s.estado_desde, NEW.limite_nuevo FROM apd.solicitud s
+     WHERE s.estado = 'con_observaciones' AND apd.limite_correccion(s.id, s.estado_desde) = NEW.fecha;
+  RETURN NULL;
+END $$;
+CREATE TRIGGER falla_sistema_amplia AFTER INSERT ON apd.falla_sistema
+  FOR EACH ROW EXECUTE FUNCTION apd.falla_sistema_amplia();
 
 -- Las fechas de un grupo (sesión de trabajo del 23/10/2026): ningún día del curso cae en sábado ni domingo (el de 5 días
 -- va de lunes a viernes, P151); como máximo grupos_simultaneos_maximo grupos al mismo tiempo, de cualquier curso, contando

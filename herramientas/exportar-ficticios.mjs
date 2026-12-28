@@ -41,6 +41,7 @@ const TABLAS = {
   reposicion: 'acreditacion_id, solicitada_en',
   factura: 'folio_fiscal',
   solicitud: 'folio',
+  ampliacion_correccion: 'falla_fecha, solicitud_id',
   revision: 'solicitud_id, revisada_en',
   cita: 'solicitud_id, programada_en',
   documento: 'solicitud_id, requisito, cargado_en',

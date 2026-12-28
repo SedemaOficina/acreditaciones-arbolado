@@ -593,6 +593,23 @@ COMMENT ON COLUMN apd.solicitud.estado_antes_cierre IS 'Estado en que estaba al 
 COMMENT ON COLUMN apd.solicitud.folio_origen IS 'Folio en Kobo, para las migradas';
 COMMENT ON COLUMN apd.solicitud.creada_en IS 'Alta';
 
+CREATE TABLE apd.ampliacion_correccion (
+  falla_fecha                date          NOT NULL,
+  solicitud_id               uuid          NOT NULL,
+  observada_en               timestamptz   NOT NULL,
+  limite                     date          NOT NULL,
+  CONSTRAINT ampliacion_correccion_pk PRIMARY KEY (falla_fecha, solicitud_id),
+  CONSTRAINT ampliacion_correccion_falla_fk FOREIGN KEY (falla_fecha) REFERENCES apd.falla_sistema (fecha),
+  CONSTRAINT ampliacion_correccion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id),
+  CONSTRAINT ampliacion_correccion_limite_ck CHECK (limite > falla_fecha)
+);
+CREATE INDEX ampliacion_correccion_solicitud_ix ON apd.ampliacion_correccion (solicitud_id);
+COMMENT ON TABLE apd.ampliacion_correccion IS 'A quién se le amplió el plazo para corregir por una falla del sistema, y hasta cuándo (P277, 28/12/2026). La escribe la base al registrar la falla; guarda lo que se le avisó a la persona, para que ningún cambio posterior del calendario lo acorte (apd.limite_correccion).';
+COMMENT ON COLUMN apd.ampliacion_correccion.falla_fecha IS 'Día de la falla, que era su último día para corregir';
+COMMENT ON COLUMN apd.ampliacion_correccion.solicitud_id IS 'Solicitud ampliada';
+COMMENT ON COLUMN apd.ampliacion_correccion.observada_en IS 'De qué observaciones es el plazo (solicitud.estado_desde al ampliarlo): si se observa otra vez, corre un plazo nuevo';
+COMMENT ON COLUMN apd.ampliacion_correccion.limite IS 'Hasta cuándo corrige, como se le avisó';
+
 CREATE TABLE apd.revision (
   id                         uuid          NOT NULL DEFAULT gen_random_uuid(),
   solicitud_id               uuid          NOT NULL,
