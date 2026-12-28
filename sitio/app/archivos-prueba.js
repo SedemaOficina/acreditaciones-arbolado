@@ -164,7 +164,8 @@
   /* ----- «Corregir un dato» (bloque 2, 21/12/2026) -----
      { dato: 'nombre'|'curp', solicitante_id, nombre, primer_apellido, segundo_apellido | curp, motivo, pedida_en, perfil, por,
      en, uid }, en orden. Como la base (apd.solicitante_cambio y apd.anotar_correccion): sólo el personal con
-     perfiles_corrigen_datos, con motivo de 10 caracteres o más y dónde lo pidió; la CURP válida y sin otra cuenta. */
+     perfiles_corrigen_datos, con motivo de 10 caracteres o más y dónde lo pidió; la CURP válida y sin otra cuenta. El correo
+     (P242): { dato: 'correo', correo, antes, identidad }, de una cuenta activa, con la persona presente e identificada. */
   const eventosCorreccion = () => { const v = leeLs(CLAVES.correcciones, []); return Array.isArray(v) ? v : []; };
   function guardaCorreccion(e) {
     const ev = Object.assign({ en: new Date().toISOString(), uid: `${Date.now()}-${Math.random().toString(36).slice(2)}` }, e);
@@ -172,6 +173,14 @@
   }
   function retiraCorreccion(uid) {
     try { global.localStorage.setItem(CLAVES.correcciones, JSON.stringify(eventosCorreccion().filter((x) => !esObjeto(x) || x.uid !== uid))); } catch (x) { /* sin almacenamiento */ }
+  }
+  /* Al cambiar el correo se cierra la sesión de esa cuenta (como la base) y deja de valer el código que se había mandado al
+     correo anterior (lo hará el servidor) */
+  function cierraPorCorreo(p) {
+    const sesion = leeLs(CLAVES.sesion, null);
+    if (esObjeto(sesion) && sesion.id === p.id) global.APD.cierraSesion();
+    const pedido = leeLs('apd.recuperar', null);
+    try { if (esObjeto(pedido) && pedido.curp === p.curp) global.localStorage.removeItem('apd.recuperar'); } catch (x) { /* sin almacenamiento */ }
   }
   /* Un evento de cancelación o de reposición (P120, P140), con su hora real «en». Devuelve el evento guardado, o null si el
      navegador no lo permitió (la pantalla lo dice, bloque 3) */
@@ -461,7 +470,8 @@
   /* Devuelve true si quedó guardado (false: el navegador no lo permitió; la pantalla lo dice, bloque 3) */
   function guardaPerfil(id, cambios) {
     const t = leePerfiles();
-    t[id] = Object.assign({}, esObjeto(t[id]) ? t[id] : {}, cambios);
+    // La hora del correo: si después lo cambió el personal («Corregir un dato»), vale el último
+    t[id] = Object.assign({}, esObjeto(t[id]) ? t[id] : {}, cambios, cambios.correo ? { correo_en: new Date().toISOString() } : {});
     try { global.localStorage.setItem(CLAVES.perfiles, JSON.stringify(t)); return true; } catch (e) { return false; }
   }
 
@@ -1053,7 +1063,7 @@
       for (const a of docs) (docsDe[a.folio] = docsDe[a.folio] || []).push(a);
       const folios = [...new Set([...registros.map((r) => r.folio), ...Object.keys(docsDe), ...Object.keys(revisiones), ...Object.keys(cotejos), ...Object.keys(excepciones)])];
       const eventosAcred = conForma(eventosAcreditaciones(), (e) => conTexto(e, 'tipo') && conTexto(e, 'en') && (conTexto(e, 'numero') || (['emitida', 'emitir'].includes(e.tipo) && conTexto(e, 'folio'))));
-      const correcciones = conForma(eventosCorreccion(), (e) => conTexto(e, 'en') && conTexto(e, 'solicitante_id') && ['nombre', 'curp', 'adscripcion', 'estudios'].includes(e.dato));
+      const correcciones = conForma(eventosCorreccion(), (e) => conTexto(e, 'en') && conTexto(e, 'solicitante_id') && ['nombre', 'curp', 'correo', 'adscripcion', 'estudios'].includes(e.dato));
       if (!listaCuentas.length && !folios.length && !Object.keys(perfiles).length && !eventosGrupo.length && !eventosAcred.length && !correcciones.length) return Object.assign({}, datos, { prueba_ignorados: danados });
       const d = Object.assign({}, datos, { solicitud: datos.solicitud.slice(), solicitante: datos.solicitante.slice(), documento: datos.documento.slice(),
         revision: datos.revision.slice(), fotografia: datos.fotografia.slice(), cita: (datos.cita || []).slice(),
@@ -1082,10 +1092,10 @@
       const anotaCorreccion = (r) => d.correccion.push(Object.assign({ solicitud_id: null, perfil: '', de_prueba: true }, r));
       // «Corregir un dato»: nombre y CURP (bloque 2), en el orden en que se guardaron
       const mayus = (v) => String(v || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-MX');
-      for (const x of correcciones.filter((e) => ['nombre', 'curp'].includes(e.dato))) {
+      for (const x of correcciones.filter((e) => ['nombre', 'curp', 'correo'].includes(e.dato))) {
         const i = persona(x.solicitante_id);
         const motivo = String(x.motivo || '').trim();
-        if (i < 0 || !global.APD.corrigeDatos(d, x.perfil) || motivo.length < 10 || !['cita', 'soporte'].includes(x.pedida_en)) continue;
+        if (i < 0 || !global.APD.corrigeDatos(d, x.perfil) || motivo.length < 10 || !['cita', x.dato === 'correo' ? 'sede' : 'soporte'].includes(x.pedida_en)) continue;
         const p = d.solicitante[i];
         let antes; let despues; let cambios;
         if (x.dato === 'nombre') {
@@ -1093,6 +1103,14 @@
           if (!cambios.nombre || !cambios.primer_apellido) continue;
           antes = global.APD.nombreCompleto(p);
           despues = global.APD.nombreCompleto(Object.assign({}, p, cambios));
+        } else if (x.dato === 'correo') {
+          const correo = String(x.correo || '').trim().toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo) || x.identidad !== true || p.estado !== 'activa' || global.APD.correoEnUso(d, correo, p)) continue;
+          // Si la persona lo cambió después en «Mi perfil», queda el suyo y aquí sólo el historial
+          const propio = esObjeto(perfiles[p.id]) && String(perfiles[p.id].correo_en || '') > x.en;
+          cambios = propio ? {} : { correo };
+          antes = conTexto(x, 'antes') ? x.antes : p.correo;
+          despues = correo;
         } else {
           const curp = mayus(x.curp);
           // La forma de la CURP (como apd.solicitante, curp_formato) y sin otra cuenta con ella (solicitante_curp_uk)
@@ -1571,7 +1589,7 @@
   function alCorte(datos, iso) { return datos && datos.fecha_corte ? reloj(datos).alCorte(iso) : iso; }
 
   global.APD_ARCHIVOS_PRUEBA = {
-    CLAVES, caduca, comoLista, listaPorFolio, excepciones: () => listaPorFolio(CLAVES.excepciones), eventosCorreccion, guardaCorreccion, retiraCorreccion, eventosGrupos, alCambiar, avisaCambio, alCorte, PREGUNTAS_BANCO,
+    CLAVES, caduca, comoLista, listaPorFolio, excepciones: () => listaPorFolio(CLAVES.excepciones), eventosCorreccion, guardaCorreccion, retiraCorreccion, cierraPorCorreo, eventosGrupos, alCambiar, avisaCambio, alCorte, PREGUNTAS_BANCO,
     guardaEnvio, retiraEnvio, guardaDocumento, quitaDocumento, documentos, borraDocumentos, guardaFoto, foto,
     guardaCuenta, cuenta, contrasenaValida, guardaPerfil, borraTodo, borraPestana, guardado, mezcla,
     guardaMaterial, mezclaMaterial, ignorados, eventosAcreditaciones, guardaEventoAcreditacion, retiraEventoAcreditacion,

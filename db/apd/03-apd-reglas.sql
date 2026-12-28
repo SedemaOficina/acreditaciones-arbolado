@@ -764,7 +764,12 @@ BEGIN
   IF length(motivo) < 10 THEN
     PERFORM apd.error('correccion_sin_motivo', 'Escriba por qué se corrige (al menos 10 caracteres): queda en el historial');
   END IF;
-  IF pedida NOT IN ('cita', 'soporte') AND NOT (pedida = 'error_personal' AND p_dato IN ('estado_solicitud', 'entrega', 'factura_quitada')) THEN
+  -- El correo recupera la cuenta (P242): se cambia sólo con la persona presente, nunca por teléfono ni por correo
+  IF p_dato = 'correo' THEN
+    IF pedida NOT IN ('cita', 'sede') THEN
+      PERFORM apd.error('correccion_sin_origen', 'El correo de una cuenta se cambia solo con la persona presente: en su cita o en la oficina');
+    END IF;
+  ELSIF pedida NOT IN ('cita', 'soporte') AND NOT (pedida = 'error_personal' AND p_dato IN ('estado_solicitud', 'entrega', 'factura_quitada')) THEN
     PERFORM apd.error('correccion_sin_origen', CASE WHEN p_dato IN ('estado_solicitud', 'entrega', 'factura_quitada')
       THEN 'Indique el origen: la persona lo pidió en su cita o por soporte, o fue un error del personal'
       ELSE 'Indique dónde lo pidió la persona: en su cita o por soporte' END);
@@ -773,7 +778,8 @@ BEGIN
   VALUES (p_solicitante, p_solicitud, p_dato, coalesce(p_antes, ''), coalesce(p_despues, ''), motivo, pedida,
           apd.contexto('usuario'), apd.contexto('perfil'), apd.ahora());
   PERFORM apd.registrar('correccion_' || p_dato, coalesce(d.entidad, 'solicitante'), coalesce(p_solicitud, p_solicitante)::text,
-    format('%s → %s. Motivo: %s (pedida en %s)', coalesce(p_antes, ''), coalesce(p_despues, ''), motivo, pedida));
+    format('%s → %s. Motivo: %s (pedida en %s%s)', coalesce(p_antes, ''), coalesce(p_despues, ''), motivo, pedida,
+           CASE WHEN p_dato = 'correo' THEN '; identificación oficial revisada' ELSE '' END));
 END $$;
 
 -- La CURP y el nombre identifican a la persona. Quien solicita no los cambia: si se equivocó, lo pide a la Secretaría en
@@ -875,14 +881,31 @@ BEGIN
   -- El correo y el teléfono los cambia la propia persona en «Mi perfil»: queda quién, cuándo, el anterior y el nuevo
   -- (auditoría C8-09, 23/12/2026). Al correo llegan los avisos y la recuperación de la contraseña: si alguien entra a una
   -- cuenta ajena y lo cambia, así se sabe cuál era.
-  -- Ningún perfil del personal cambia la contraseña, el correo ni el teléfono de una persona (27/12/2026). El correo está en
-  -- P55: si se decide que lo cambie el personal, será con «Corregir un dato»
+  -- Ningún perfil del personal cambia la contraseña ni el teléfono de una persona (27/12/2026)
   IF apd.contexto('usuario_tipo') = 'personal'
-     AND (NEW.contrasena_hash, NEW.debe_cambiar_contrasena, NEW.correo, NEW.telefono)
-         IS DISTINCT FROM (OLD.contrasena_hash, OLD.debe_cambiar_contrasena, OLD.correo, OLD.telefono) THEN
-    PERFORM apd.error('correccion_sin_permiso', 'La contraseña, el correo y el teléfono de una cuenta solo los cambia la propia persona');
+     AND (NEW.contrasena_hash, NEW.debe_cambiar_contrasena, NEW.telefono)
+         IS DISTINCT FROM (OLD.contrasena_hash, OLD.debe_cambiar_contrasena, OLD.telefono) THEN
+    PERFORM apd.error('correccion_sin_permiso', 'La contraseña y el teléfono de una cuenta solo los cambia la propia persona');
   END IF;
-  IF NEW.correo IS DISTINCT FROM OLD.correo THEN
+  -- El correo, sólo a quien ya no puede entrar a él (P242): «Corregir un dato», con la persona presente y su identificación
+  -- oficial revisada (apd.identidad_revisada). Se cierran las sesiones abiertas de la cuenta; la contraseña la crea ella
+  -- con el código que le llega al correo nuevo
+  IF NEW.correo IS DISTINCT FROM OLD.correo AND apd.contexto('usuario_tipo') = 'personal' THEN
+    IF NOT apd.perfil_en('perfiles_corrigen_datos') THEN
+      PERFORM apd.error('correccion_sin_permiso', 'El correo de una cuenta lo cambia atención de trámites o la administración, con la persona presente');
+    END IF;
+    IF OLD.estado = 'sin_activar' THEN
+      PERFORM apd.error('correo_sin_cuenta', 'Todavía no tiene cuenta en línea: al crearla escribe su correo');
+    END IF;
+    IF OLD.estado <> 'activa' OR OLD.bloqueo_motivo IS NOT NULL THEN
+      PERFORM apd.error('correo_cuenta_bloqueada', 'La cuenta está bloqueada o inactiva: primero la activa la Dirección o la administración');
+    END IF;
+    IF apd.contexto('identidad_revisada') <> 'si' THEN
+      PERFORM apd.error('correccion_sin_identidad', 'Compruebe la identidad de la persona con su identificación oficial vigente');
+    END IF;
+    PERFORM apd.anotar_correccion(NEW.id, NULL, 'correo', OLD.correo, NEW.correo);
+    UPDATE apd.sesion_solicitante SET cerrada_en = apd.ahora() WHERE solicitante_id = NEW.id AND cerrada_en IS NULL;
+  ELSIF NEW.correo IS DISTINCT FROM OLD.correo THEN
     PERFORM apd.registrar('contacto', 'solicitante', NEW.id::text, format('correo %s → %s', OLD.correo, NEW.correo));
   END IF;
   IF NEW.telefono IS DISTINCT FROM OLD.telefono THEN

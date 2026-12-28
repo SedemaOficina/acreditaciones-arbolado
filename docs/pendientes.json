@@ -257,7 +257,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-10-15",
       "titulo": "Cambio de correo en «Mi perfil» sin comprobar que el correo nuevo es de la persona",
-      "recomendacion": "Sin decidir: Liber lo dejó para después (24/12/2026). El SIA no tiene cambio de correo (en Plantaciones el correo de una cuenta no cambia). Dos caminos: (1) recomendado, que lo cambie el personal como dato corregido, con la persona presente y su identificación oficial, y ya no la persona en «Mi perfil»; resuelve también P242 y no pide nada nuevo al SIA; (2) que lo cambie la persona con un código al correo nuevo, para lo que el SIA tendría que agregar un tipo de código que no sirva para poner contraseña. En los dos casos sale un aviso al correo anterior (C3). Ya construido: el correo nuevo no puede ser el de otra cuenta activa. Desde el 27/12/2026 también lo necesita quien olvidó su contraseña y perdió su correo: «Recupera tu contraseña» le dice que pida ayuda en el Vivero y hoy el personal no tiene cómo cambiarlo. El 21/12/2026 Liber había aceptado confirmarlo desde el correo nuevo.",
+      "recomendacion": "Sin decidir: Liber lo dejó para después (24/12/2026). Quien ya no puede entrar a su correo ya tiene salida: lo cambia el personal, en persona (P242, 28/12/2026). Queda el cambio que hace la propia persona en «Mi perfil». El SIA no tiene cambio de correo (en Plantaciones el correo de una cuenta no cambia). Dos caminos: (1) recomendado, que también ese lo registre el personal y ya no la persona en «Mi perfil»; no pide nada nuevo al SIA; (2) que lo cambie la persona con un código al correo nuevo, para lo que el SIA tendría que agregar un tipo de código que no sirva para poner contraseña. En los dos casos sale un aviso al correo anterior (C4). Ya construido: el correo nuevo no puede ser el de otra cuenta activa. El 21/12/2026 Liber había aceptado confirmarlo desde el correo nuevo.",
       "lineamientos": "Anteproyecto 0.5: Cap. XI. Incorporado."
     },
     {
@@ -801,14 +801,6 @@
       "lineamientos": "Anteproyecto 0.16 (22/12/2026): art. 39, entre corchetes: el resultado de quien cumple la asistencia mínima y no se presenta a la evaluación."
     },
     {
-      "id": "P242",
-      "grupo": "liber",
-      "bloquea": "lanzamiento",
-      "desde": "2026-12-23",
-      "titulo": "Quien ya no puede entrar a su correo no tiene cómo recuperar su cuenta",
-      "recomendacion": "Segunda auditoría C8, caso 5: la contraseña se restablece por correo y sólo la persona cambia su correo, ya dentro de su cuenta. Opción recomendada: agregar «Correo» a «Corregir un dato», con la persona presente y su identificación oficial, aviso al correo anterior y registro en «Datos corregidos». Hacerlo antes del lanzamiento."
-    },
-    {
       "id": "P274",
       "grupo": "liber",
       "bloquea": "lanzamiento",
@@ -999,6 +991,14 @@
       "desde": "2026-12-27",
       "titulo": "Conectar el aviso de un documento que no terminó de subir",
       "recomendacion": "El aviso «no terminó de subir» y «Continuar la subida» ya están hechos, pero en la versión de prueba nada se sube y solo se simulan. Se conectan cuando exista la carga de archivos de la API; confirmar con el SIA si se puede continuar una carga a medias o hay que empezarla otra vez."
+    },
+    {
+      "id": "P281",
+      "grupo": "liber",
+      "bloquea": "no",
+      "desde": "2026-12-28",
+      "titulo": "Que la Dirección pueda ver juntos los cambios de correo que hizo el personal",
+      "recomendacion": "Quien perdió su correo no lee el aviso que sale al anterior: si alguien del personal cambiara un correo sin la persona presente, sólo quedaría el registro. Propuesta (revisión de P242): una lista para la Dirección con cada cambio, quién lo hizo, cuándo, dónde y con qué motivo. Hoy eso se ve en la ficha de cada persona, en «Datos corregidos», y en la bitácora."
     }
   ],
   "resueltos": [
@@ -2082,6 +2082,12 @@
       "id": "P257",
       "titulo": "«Configuración»: avisar antes de perder un cambio sin guardar",
       "como": "Con algo escrito sin guardar, abrir otro valor pregunta «¿Descartar el cambio?»; al salir de la página pregunta el navegador. Vale para los valores, el mantenimiento programado, los cupos, los días inhábiles y las fallas del sistema.",
+      "fecha": "2026-12-28"
+    },
+    {
+      "id": "P242",
+      "titulo": "Quien ya no puede entrar a su correo no tiene cómo recuperar su cuenta",
+      "como": "Va a la sede o a su cita con su identificación oficial. Atención de trámites o Administración comprueba su identidad y registra el correo nuevo en «Corregir un dato», con motivo. Se avisa al correo anterior y al nuevo (C4), se cierran sus sesiones y queda en «Datos corregidos» y en la bitácora. La persona crea otra contraseña con el código que llega al correo nuevo; el personal no la ve ni la pone. En el SIA, el servidor deja además sin efecto los códigos ya enviados al correo anterior.",
       "fecha": "2026-12-28"
     }
   ],
