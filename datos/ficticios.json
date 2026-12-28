@@ -10183,6 +10183,16 @@
    "actualizado_por": ""
   },
   {
+   "tema": "mantenimiento",
+   "tipo": "periodo_opcional",
+   "clave": "mantenimiento_programado",
+   "nivel": "A",
+   "valor": "",
+   "nombre": "Mantenimiento programado",
+   "descripcion": "Día y horas en que el sistema se apaga para actualizarlo (AAAA-MM-DD HH:MM-HH:MM); vacío, ninguno. Desde una hora antes, todas las pantallas lo avisan, y la página de mantenimiento dice a qué hora regresar (páginas de error, decisión de Liber del 27/12/2026).",
+   "actualizado_por": ""
+  },
+  {
    "tema": "plazos",
    "tipo": "entero",
    "clave": "meses_despues_renovacion",

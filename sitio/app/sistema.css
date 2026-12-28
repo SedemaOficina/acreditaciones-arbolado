@@ -1,0 +1,45 @@
+/* =========================================================
+   sistema.css · Páginas de error y avisos del sistema (app/sistema.js, app/arranque.js y el <noscript> de cada página)
+
+   Los 19 casos que aprobó Liber el 27/12/2026; 15 vienen del SIGO. Usa los colores y medidas del estándar.
+   ========================================================= */
+
+/* Una página completa ocupa el lugar de lo que había en <main>, que se esconde sin borrarse: al quitarla, vuelve */
+[data-sistema] > :not(.sis) { display: none; }
+.sis-hoja { overflow: hidden; max-width: var(--ancho-pagina); margin-inline: auto; background: var(--blanco); border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); }
+.sis-imagen { display: none; }
+.sis-lado { padding: var(--e-6) var(--e-5); }
+.sis-lado > .icono, .sis-ventana-lado > .icono { display: block; inline-size: var(--e-8); block-size: var(--e-8); margin-block-end: var(--e-3); color: var(--gris); }
+.sis-texto { margin: 0 0 var(--e-5); max-width: 60ch; }
+.sis-dato { margin: 0 0 var(--e-5); overflow-wrap: anywhere; }
+.sis-dato > span { color: var(--gris); }
+.sis-acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); }
+.sis-acciones > .btn { margin: 0; }
+.sis-lado > .aviso { margin-block: var(--e-6) 0; }
+.sis-lado > .aviso + .sis-acciones { margin-block-start: var(--e-5); }
+.aviso .sis-acciones { margin-block-start: var(--e-3); }
+/* El correo se lee completo y se puede tocar en teléfono */
+.sis-lado .aviso a { overflow-wrap: anywhere; }
+
+/* Ventana de la sesión y de «ya la atendió otra persona». No es el módulo «modal» del estándar porque va en todas las
+   páginas, también en las que no lo cargan */
+.sis-ventana { position: fixed; inset: 0; box-sizing: border-box; width: calc(100% - var(--e-6)); max-width: var(--ancho-dialogo); max-height: 90dvh; margin: auto; padding: var(--e-6) var(--e-pagina);
+  overflow: auto; border: 0; border-radius: var(--r-caja); background: var(--blanco); box-shadow: var(--sombra-hoja); color: var(--texto); }
+.sis-ventana::backdrop { background: var(--velo); }
+/* La sesión terminó: tapa por completo lo que había en la pantalla, por si el equipo se quedó solo */
+.sis-ventana-tapa { border: var(--b-1) solid var(--linea); box-shadow: none; }
+.sis-ventana-tapa::backdrop { background: var(--fondo); }
+.sis-ventana .titulo-paso { margin-block-start: 0; }
+.sis-ventana p { margin: 0 0 var(--e-4); overflow-wrap: anywhere; }
+.sis-ventana .sis-acciones { justify-content: flex-end; }
+.sis-reloj { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 599px) {
+  .sis-lado > .sis-acciones > .btn, .sis-ventana .sis-acciones > .btn { width: 100%; }
+}
+@media (min-width: 760px) {
+  .sis-hoja { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
+  .sis-imagen { display: block; min-block-size: 27.5rem; background: url("../imagenes/portada-arbolado.svg") center / cover; }
+  .sis-lado { align-self: center; padding: var(--e-7); }
+}
+@media print { .sis-ventana, [data-tapada] > body { display: none; } }

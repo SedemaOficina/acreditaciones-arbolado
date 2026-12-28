@@ -60,7 +60,9 @@
 
   APD.cargar().then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'material', perfil);
-    // Con un perfil que no sube material (como la base, material_de_capacitacion): lo dice y no ofrece cambios
+    // Un perfil que nunca la abre ya tiene su página (app/sistema.js)
+    if (!P.abrePantalla(perfil, 'material-personal.html')) return;
+    // Capacitación, si se le quita el parámetro (como la base, material_de_capacitacion): lo dice y no ofrece cambios
     if (!APD.perfilesMaterial(datos).includes(perfil)) {
       $('#contenido').replaceChildren(el('section', { class: 'tarjeta', 'aria-labelledby': 't-sin-material' }, [
         el('h2', { id: 't-sin-material', texto: 'Material de estudio' }),

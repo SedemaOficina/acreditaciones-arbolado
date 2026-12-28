@@ -131,9 +131,8 @@
     const soloLectura = P.gruposSoloLectura(datos, perfil);
     const ajeno = Boolean(g0) && instructor && g0.instructor !== P.INSTRUCTORA.usuario;
     if (!g0 || ajeno) {
-      $('[data-bajada]').textContent = ajeno ? 'Este grupo lo da otra persona. Vuelva a «Mis grupos».' : `No se encontró el grupo. Vuelva a «${instructor ? 'Mis grupos' : 'Grupos'}».`;
-      // Sin grupo no van «Personas del grupo» ni la tabla vacía (coherencia de contexto, 13/12/2026)
-      $('[data-cuerpo]').hidden = true;
+      // El de otra persona contesta lo mismo que el que no existe (27/12/2026)
+      SISTEMA.noEncontrado({ que: 'ese grupo', folio: params.get('folio'), hacer: [[instructor ? 'Ir a «Mis grupos»' : 'Ir a «Grupos»', $('.btn-atras').href]] });
       return;
     }
     avisoHecho(datos, g0);

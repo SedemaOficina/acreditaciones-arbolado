@@ -20,7 +20,7 @@
     if (!persona) return;
     APD.pintaSesion($('[data-sesion]'), persona);
     const a = APD.acreditacionesDe(datos, persona).find((x) => x.numero === numero);
-    if (!a) return falla(APD.pareceClave(numero) ? `La acreditación ${numero} no es tuya o no existe. Revisa «Mis trámites».` : 'El enlace no trae un número de acreditación válido. Entra desde «Mis trámites».');
+    if (!a) return SISTEMA.noEncontrado({ que: 'esa acreditación', folio: numero, hacer: [['Ver mis trámites', 'tramites.html']] });
     const abierta = APD.reposicionAbierta(datos, a);
     const corrige = Boolean(abierta && abierta.estado === 'con_observaciones');
     // Lo que la base no admitiría, se dice antes de pedir el acta

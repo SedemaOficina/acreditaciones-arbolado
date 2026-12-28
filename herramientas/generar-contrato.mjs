@@ -110,7 +110,9 @@ for (const r of rutas) {
   }
 }
 const usados = (campo) => new Set(rutas.flatMap((r) => r[campo] || []));
-for (const p of pantallas) if (!usados('pantallas').has(p)) falla(`${p}.html`, 'ninguna ruta la atiende');
+// Las dos páginas fijas las sirve el servidor web sin pasar por la API (docs/PAGINAS-DE-ERROR.md)
+const FIJAS = new Set(['404', 'mantenimiento']);
+for (const p of pantallas) if (!FIJAS.has(p) && !usados('pantallas').has(p)) falla(`${p}.html`, 'ninguna ruta la atiende');
 for (const f of formularios) if (!usados('formulario').has(f)) falla(`formulario ${f}`, 'ninguna ruta lo recibe');
 for (const d of Object.keys(c.derivados)) if (!usados('derivados').has(d)) falla(d, 'ninguna ruta lo usa');
 const acciones = usados('accion');

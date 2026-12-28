@@ -2969,11 +2969,28 @@ const casos = [
      ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
      UPDATE apd.parametro SET valor = '10:30' WHERE clave = 'examen_hora';
      UPDATE apd.parametro SET valor = '' WHERE clave = 'examen_hora';`],
+  // Mantenimiento programado (páginas de error, 27/12/2026)
+  ['Configuración: la administración programa un mantenimiento y lo quita', 'ok', null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = apd.hoy()::text || ' 18:00-19:00' WHERE clave = 'mantenimiento_programado';
+     UPDATE apd.parametro SET valor = '' WHERE clave = 'mantenimiento_programado';`],
+  ['Configuración: un mantenimiento de un día que ya pasó no se programa', { codigo: 'parametro_forma' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = (apd.hoy() - 1)::text || ' 18:00-19:00' WHERE clave = 'mantenimiento_programado';`],
+  ['Configuración: un mantenimiento con una fecha que no existe no se programa', { codigo: 'parametro_forma' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = '2099-02-30 18:00-19:00' WHERE clave = 'mantenimiento_programado';`],
+  ['Configuración: un mantenimiento termina después de empezar', { codigo: 'parametro_horas' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = apd.hoy()::text || ' 19:00-18:00' WHERE clave = 'mantenimiento_programado';`],
+  ['Configuración: capacitación no programa un mantenimiento', { codigo: 'parametro_sin_permiso' }, null, `
+     ${PERFIL('capacitacion')} SELECT set_config('apd.motivo', 'Prueba', true);
+     UPDATE apd.parametro SET valor = apd.hoy()::text || ' 18:00-19:00' WHERE clave = 'mantenimiento_programado';`],
   ['Configuración: cada parámetro tiene nombre, nivel, apartado y forma, y su valor actual cumple la forma', 'ok', null, `DO $$ BEGIN
      ASSERT NOT EXISTS (SELECT 1 FROM apd.parametro WHERE nombre = '' OR tema = 'otros');
      ASSERT NOT EXISTS (SELECT 1 FROM apd.parametro WHERE NOT CASE tipo WHEN 'entero' THEN valor ~ '^[0-9]{1,9}$'
        WHEN 'hora' THEN valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' WHEN 'hora_opcional' THEN valor = '' OR valor ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
-       WHEN 'rfc_opcional' THEN btrim(valor) = '' OR apd.rfc_valido(upper(btrim(valor)))
+       WHEN 'rfc_opcional' THEN btrim(valor) = '' OR apd.rfc_valido(upper(btrim(valor))) WHEN 'periodo_opcional' THEN valor = ''
        WHEN 'lista' THEN valor ~ '^[a-z_]+(,[a-z_]+)*$' ELSE btrim(valor) <> '' END); END $$;`],
   ['Configuración: la cuenta del servicio sólo cambia el valor, no el nivel', { sqlstate: '42501' }, null, `
      UPDATE apd.parametro SET nivel = 'A' WHERE clave = 'edad_minima';`],

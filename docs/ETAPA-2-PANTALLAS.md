@@ -20,6 +20,10 @@ La lista sale de `seccionesDelPerfil`, en `sitio/app/personal.js`. Todos tienen 
 | Directivo | `directivo` | Consulta de acreditaciones, Consulta de trámites, Grupos (solo lectura), Grupos terminados, Configuración |
 | Administración del sistema | `administracion` | Lo de Atención de trámites, más Material de estudio, Facturación, Configuración y Catálogos |
 
+Un perfil que abre una sección que no es suya ve «Su perfil no abre esta sección» y conserva su menú
+(`PERFILES_DE_PANTALLA`, en `sitio/app/personal.js`; en el SIA, 403). Los demás casos en que algo sale mal están en
+`docs/PAGINAS-DE-ERROR.md`.
+
 Quién puede hacer cada cosa lo decide la base con parámetros (`perfiles_arman_grupos`, `perfiles_asignan_instructor`,
 `perfiles_cancelan_acreditacion`, `perfiles_cancelan_solicitud`, `perfiles_corrigen_datos`, `perfiles_reabren`,
 `perfiles_material`, `perfiles_grupos_solo_lectura`). Las reglas están en `docs/REGLAS.md`, sección «Permisos».

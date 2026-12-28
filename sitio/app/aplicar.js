@@ -51,10 +51,11 @@
     const enCurso = G.grupos(datos).find((x) => x.folio === pedido) || null;
     const g = enCurso && enCurso.instructor === INSTRUCTOR.usuario ? enCurso : null;
     if (!g) {
+      // El que no existe y el de otra persona contestan lo mismo; uno suyo que no está en curso, por qué (27/12/2026)
+      const suyo = datos.grupo.find((x) => x.folio === pedido && x.instructor === INSTRUCTOR.usuario);
+      if (!suyo) { SISTEMA.noEncontrado({ que: 'ese grupo', folio: pedido, hacer: [['Ir a «Mis grupos»', 'mis-grupos.html']] }); return; }
       $('[data-sin-grupo]').hidden = false;
-      $('[data-sin-grupo-texto]').textContent = enCurso ? 'Este grupo lo da otra persona: solo puede aplicar el examen en sus grupos.'
-        : datos.grupo.some((x) => x.folio === pedido) ? `El grupo ${pedido} no está en curso: el examen se aplica el último día de un curso en marcha.`
-          : APD.pareceClave(pedido) ? `No hay un grupo con el folio ${pedido}.` : 'El enlace no trae un folio de grupo válido.';
+      $('[data-sin-grupo-texto]').textContent = `El grupo ${pedido} no está en curso: el examen se aplica el último día de un curso en marcha.`;
       return;
     }
     $('[data-con-grupo]').hidden = false;
@@ -482,7 +483,9 @@
     $('[data-sigue-momento]').addEventListener('click', (e) => cambia(e.currentTarget.dataset.ir));
 
     window.addEventListener('storage', (e) => { if (e.key && (e.key.startsWith(API.PREFIJO) || e.key === API.LISTA)) pinta(); });
-    setInterval(() => pinta(), 2000);
+    // Mientras alguien contesta, la pantalla abierta cuenta como uso: la sesión de quien aplica no se cierra a la mitad (P253)
+    const contestan = () => API.delGrupo(g.id).some((r) => r.situacion === 'contestando');
+    setInterval(() => { if (contestan() && APD.quedaSesion('personal').ms > 0) APD.anotaUso('personal'); pinta(); }, 2000);
     pinta(true);
 
     /* ----- Menú de pruebas: «En esta pantalla» (app/pruebas.js) ----- */

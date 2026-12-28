@@ -131,7 +131,18 @@ window.FORMKIT_OPCIONES = {
   borradorArchivos,
   // Un rechazo como el de la API (la sesión cambió, la solicitud ya no se puede enviar): su mensaje y su enlace, en lugar
   // del «No se pudo enviar» general (bloque 2)
-  alFallar(e, form) { APD.muestraRechazo(e, form); },
+  alFallar(e, form) {
+    if (APD.muestraRechazo(e, form)) return;
+    // El envío tardó: antes de pedir que lo envíe otra vez, se revisa si llegó (27/12/2026, caso del SIGO)
+    const continua = new URLSearchParams(location.search).get('folio');
+    const [tipo, modalidad] = document.getElementById('tramite').value.split('_');
+    SISTEMA.revisaSiLlego(e, form, { que: 'tu solicitud',
+      comprueba: () => APD.cargar().then((datos) => {
+        const p = APD.personaDeSesion(datos);
+        return Boolean(p) && APD.solicitudesDe(datos, p).some((s) => s.estado === 'enviada' && (continua ? s.folio === continua : s.tipo_acreditacion === tipo && s.modalidad === modalidad));
+      }),
+      llego() { location.href = 'tramites.html'; } });
+  },
   enviar(payload, { signal }) {
     // Cómo responde el envío simulado: ?simular= o lo elegido en el menú de pruebas
     const modo = new URLSearchParams(location.search).get('simular') || (window.MenuPruebas && MenuPruebas.estado().respuesta);

@@ -105,6 +105,39 @@
     ['configuracion', 'administracion', 'Configuración', 'configuracion.html', 'Cambiar un horario o un plazo, con su motivo.'],
     ['catalogos', 'administracion', 'Catálogos', 'catalogos.html', 'Corregir o juntar empresas y carreras repetidas.']
   ].map(([clave, persona, nombre, url, prueba, extra]) => Object.assign({ clave, persona, nombre, url, prueba }, extra));
+
+  /* ── Cuando algo sale mal: los 19 casos de las páginas de error y los avisos del sistema (Liber, 27/12/2026) ──
+     [clave, persona, nombre, pantalla, dirección, qué probar, qué debe verse, con qué caso entra]. Los provoca
+     app/errores-prueba.js con ?error=. 404.html y mantenimiento.html las pone el servidor y no llevan menú: se ven dentro
+     de la pantalla, para poder seguir con «Siguiente». */
+  const conError = (url, error) => `${url}${url.includes('?') ? '&' : '?'}error=${error}`;
+  const SOLICITUD = 'solicitud.html?tipo=dictaminador';
+  const REVISAR = (d) => `revisar.html?folio=${folioDe(d, (s) => s.estado === 'enviada')}`;
+  const FALLAS = [
+    ['error-404', 'publico', 'La página no existe', 'inicio', conError('index.html', 'fija-404.html'), 'Abrir una dirección mal escrita.', 'Dice que no se encontró y lleva al inicio.', 'nadie'],
+    ['error-404-personal', 'revision', 'La página no existe (personal)', 'revision', conError('revision.html', 'fija-404.html'), 'Llegar desde una pantalla del personal.', 'Lleva a su inicio y a buscar el trámite.'],
+    ['error-registro', 'podador', 'El trámite no aparece', 'documento', 'documento.html?folio=APD-S-2026-99999', 'Abrir un folio que no existe o que es de otra persona.', 'Las dos veces contesta lo mismo, sin decir de quién es.', 'cita'],
+    ['error-registro-personal', 'revision', 'El trámite no aparece (personal)', 'revisar', 'revisar.html?folio=APD-S-2026-99999', 'Abrir un folio mal escrito.', 'Lleva a pendientes o a buscarlo.'],
+    ['error-permiso', 'revision', 'Su perfil no abre esta sección', 'configuracion', 'configuracion.html?perfil=revision_cotejo', 'Entrar a una sección que no es de su perfil.', 'Dice con qué perfil entró y conserva su menú.'],
+    ['error-falla', 'podador', 'El sistema falló', 'tramites', conError('tramites.html', 'falla'), 'Presionar «Intentar de nuevo».', 'La pantalla abre bien la segunda vez.', 'cita'],
+    ['error-falla-personal', 'revision', 'El sistema falló (personal)', 'revision', conError('revision.html', 'falla'), 'Copiar los datos para soporte.', 'Son la pantalla, la versión y la hora; nada de la persona.'],
+    ['error-mantenimiento', 'podador', 'Sistema en mantenimiento', 'tramites', conError('tramites.html', 'fija-mantenimiento.html'), 'Leer a qué hora regresar.', 'Dice cuándo volver y que la cita, el curso o el examen siguen en pie.', 'cita'],
+    ['error-internet', 'podador', 'Sin internet al abrir', 'tramites', conError('tramites.html', 'internet'), 'Presionar «Intentar de nuevo».', 'La lista sale la segunda vez.', 'cita'],
+    ['error-tarda', 'podador', 'Está tardando mucho', 'tramites', conError('tramites.html', 'tarda'), 'Esperar 10 segundos.', 'Lo dice a los 10 segundos y la lista llega a los 20.', 'cita'],
+    ['error-navegador', 'publico', 'El navegador no puede abrirlo', 'inicio', conError('index.html', 'navegador'), 'Leer qué hacer.', 'Pide otro navegador o activar JavaScript, y dice a dónde ir.', 'nadie'],
+    ['error-sesion', 'publico', 'La sesión terminó, sin nada a medias', 'entrar', 'entrar.html?volver=tramites.html&fin=1', 'Leer por qué pide entrar otra vez.', 'Al entrar, regresa a donde estaba.', 'nadie'],
+    ['error-verificar', 'publico', 'No se pudo verificar', 'verificar', conError('verificar.html', 'verificar'), 'Escribir un número y presionar «Verificar».', 'Dice que todavía no se sabe; no que la credencial sea falsa.', 'nadie'],
+    ['aviso-mantenimiento', 'podador', 'Viene un mantenimiento', 'tramites', conError('tramites.html', 'mantenimiento-aviso'), 'Cerrarlo con la ✕ y cambiar de pantalla.', 'No vuelve a salir en esta visita.', 'cita'],
+    ['aviso-sesion', 'podador', 'La sesión está por cerrarse', 'tramites', conError('tramites.html', 'sesion-aviso'), 'Ver la cuenta y presionar «Seguir aquí».', 'El recuadro se cierra y la sesión sigue.', 'cita'],
+    ['aviso-sesion-fin', 'dictaminador', 'La sesión terminó, con algo a medias', 'solicitud-dictaminador', conError(SOLICITUD, 'sesion-fin'), 'Escribir la contraseña de prueba.', 'La pantalla queda tapada y, al entrar, lo escrito sigue ahí.', 'dict-puede'],
+    ['aviso-sesion-fin-personal', 'revision', 'La sesión terminó (personal)', 'revisar', (d) => conError(REVISAR(d), 'sesion-fin'), 'Escribir la contraseña de prueba.', 'Los datos de la persona quedan tapados hasta entrar.'],
+    ['aviso-sin-red', 'dictaminador', 'Se fue el internet a la mitad', 'solicitud-dictaminador', conError(SOLICITUD, 'sin-red'), 'Seguir escribiendo.', 'Dice que puede seguir y enviar después.', 'dict-puede'],
+    ['aviso-con-red', 'dictaminador', 'Volvió el internet', 'solicitud-dictaminador', conError(SOLICITUD, 'con-red'), 'Esperar 4 segundos.', 'El aviso verde sustituye al amarillo.', 'dict-puede'],
+    ['aviso-reviso', 'dictaminador', 'El envío tardó', 'solicitud-dictaminador', conError(SOLICITUD, 'reviso'), 'Ver qué hace antes de pedir otro envío.', 'Revisa solo si llegó; si no, pide enviarla otra vez.', 'dict-puede'],
+    ['aviso-archivo', 'dictaminador', 'El documento no terminó de subir', 'solicitud-dictaminador', conError(SOLICITUD, 'archivo'), 'Presionar «Continuar la subida».', 'Dice cuánto va; en la prueba solo se cierra.', 'dict-puede'],
+    ['aviso-otra', 'revision', 'Otra persona ya la atendió', 'revisar', (d) => conError(REVISAR(d), 'otra'), 'Ver quién la revisó y a qué hora.', 'Lo marcado no se guardó y ofrece ver la solicitud.'],
+    ['aviso-version', 'podador', 'Hay una versión nueva', 'tramites', conError('tramites.html', 'version'), 'Presionar «Actualizar».', 'Se vuelve a cargar la pantalla.', 'cita']
+  ].map(([clave, persona, nombre, pantalla, url, prueba, debe, como]) => ({ clave, persona, nombre, pantalla, url, prueba, debe, como, etapa: 'Cuando algo sale mal' }));
   const archivoDe = (p) => p.archivo || (p.archivo = (typeof p.url === 'function' ? String(p.url).match(/`([\w-]+\.html)/)[1] : p.url).split('?')[0]);
 
   /* ── Casos: con quién entra cada uno y a qué pantalla llega ── */
@@ -136,7 +169,8 @@
       clave: c.clave, etapa: `Personal: ${g.grupo}`, nombre: c.texto, pantalla: DEL_PERSONAL[c.clave], prueba: c.prueba, debe: c.debe,
       persona: c.clave === 'personal-cancelar-instructor' ? 'instructor' : (PANTALLAS.find((p) => p.clave === DEL_PERSONAL[c.clave]) || {}).persona
     })));
-    return deLaPersona.concat(delPersonal);
+    const fallas = FALLAS.map(({ clave, etapa, nombre, persona, pantalla, prueba, debe }) => ({ clave, etapa, nombre, persona, pantalla, prueba, debe }));
+    return deLaPersona.concat(delPersonal, fallas);
   }
 
   // Si a los datos les falta una tabla, el menú sale igual, sin los casos: la pantalla que se prueba dice lo suyo
@@ -209,8 +243,9 @@
   async function abre(e, d) {
     const antes = APD.leeSesion();
     const notaAntes = anotada();
-    const elegido = e.caso ? caso(e.caso, d) : null;
-    const p = PANTALLAS.find((x) => x.clave === e.pantalla);
+    const falla = FALLAS.find((x) => x.clave === e.caso);
+    const elegido = e.caso && !falla ? caso(e.caso, d) : null;
+    const p = falla || PANTALLAS.find((x) => x.clave === e.pantalla);
     const como = elegido ? (elegido.pantalla ? null : elegido.migrada ? 'nadie' : elegido.clave) : p.como;
     let destino = elegido ? elegido.pantalla || (elegido.migrada ? `cuenta.html?migrada=${encodeURIComponent(elegido.persona.id)}` : 'tramites.html')
       : typeof p.url === 'function' ? p.url(d) : p.url;
@@ -340,7 +375,8 @@
   // El renglón de contexto se queda a la vista durante el recorrido con una sola persona sólo si hay algo encendido
   const marcaEncendido = (e) => document.documentElement.toggleAttribute('data-pruebas-encendido', (e.respuesta && e.respuesta !== 'normal') || Object.values(e.opciones || {}).some(Boolean));
   function monta() {
-    APD.cargar().then((d) => {
+    // Con una falla simulada (app/errores-prueba.js), el menú lee los datos aparte: tiene que servir para seguir
+    (window.APD_PRUEBA_DATOS || APD.cargar)().then((d) => {
       datos = d;
       const hay = casosSiHay(d);
       const abierto = MenuPruebas.iniciar({

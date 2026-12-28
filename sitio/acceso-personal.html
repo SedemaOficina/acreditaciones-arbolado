@@ -5,6 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <meta name="sia-version" content="0.175">
+<meta name="apd-sede" content="Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00">
+<meta name="apd-soporte" content="soporte.sedema.cdmx@gmail.com">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Acceso para personal · Acreditaciones de arbolado urbano</title>
@@ -15,6 +17,8 @@
 <link rel="stylesheet" href="formkit/css/nucleo.css?v=1.9.8">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.9.8">
 <link rel="stylesheet" href="app/apd.css?v=0.175">
+<link rel="stylesheet" href="app/sistema.css?v=0.175">
+<noscript><link rel="stylesheet" href="app/sin-js.css"></noscript>
 <!-- Sólo en la versión de prueba --><link rel="stylesheet" href="app/pruebas.css?v=0.175">
 </head>
 <body>
@@ -29,6 +33,7 @@
 </header>
 
 <main class="pagina" id="contenido">
+  <noscript><section class="sis sis-hoja sis-sin-js"><div class="sis-imagen" aria-hidden="true"></div><div class="sis-lado"><h2 class="titulo-paso">Este navegador no puede abrir el sistema</h2><p class="sis-texto">Activa JavaScript en el navegador, o entra desde otro teléfono o computadora con Chrome, Edge, Firefox o Safari al día.</p><div class="aviso"><div class="aviso-texto"><strong class="aviso-titulo">¿Necesitas ayuda?</strong><p>Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00.</p></div></div></div></section></noscript>
   <p><a class="btn-atras" href="index.html"><svg class="icono" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Inicio</a></p>
 
   <!-- Acceso para personal (decisión de Liber del 27/12/2026): entrada independiente de la de las personas solicitantes, con la
@@ -69,8 +74,12 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
+<script src="app/arranque.js?v=0.175" defer></script>
 <script src="app/perfil-academico.js?v=0.175" defer></script>
 <script src="app/apd.js?v=0.175" defer></script>
+<script src="app/sistema.config.js?v=0.175" defer></script>
+<!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=0.175" defer></script>
+<script src="app/sistema.js?v=0.175" defer></script>
 <script src="app/correos.js?v=0.175" defer></script>
 <script src="app/archivos-prueba.js?v=0.175" defer></script>
 <script src="app/personal.js?v=0.175" defer></script>

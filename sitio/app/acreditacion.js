@@ -52,7 +52,7 @@
     P.pintaSesion($('[data-sesion-personal]'), 'acreditaciones', perfil);
     $('[data-volver]').href = `acreditaciones.html${perfil !== 'revision_cotejo' ? `?perfil=${perfil}` : ''}`;
     const a = deAhora(datos);
-    if (!a) { $('[data-bajada]').textContent = APD.pareceClave(numero) ? `No se encontró la acreditación ${numero}. Vuelva a «Consulta de acreditaciones».` : 'El enlace no trae un número de acreditación válido. Vuelva a «Consulta de acreditaciones».'; return; }
+    if (!a) { SISTEMA.noEncontrado({ que: 'esa acreditación', folio: numero, hacer: [['Ir a «Consulta de acreditaciones»', $('[data-volver]').href]] }); return; }
     avisoHecho(datos, a);
     const p = datos.solicitante.find((x) => x.id === a.solicitante_id) || {};
     const sit = APD.situacion(datos, a);
