@@ -24,7 +24,9 @@ for (const p of readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html
   // Sólo los archivos propios: los del estándar (formkit/…) llevan la versión del estándar (construir-sitio.mjs)
   // y la versión escrita en la página (<meta name="sia-version">, la que muestra el distintivo; auditoría 2026-10-20, B6-04)
   writeFileSync(ruta, readFileSync(ruta, 'utf8').replace(/((?:href|src)="(?!formkit\/)[^"?]+)\?v=[0-9.]+"/g, `$1?v=${nueva}"`)
-    .replace(/<meta name="sia-version" content="[^"]*">/, `<meta name="sia-version" content="${nueva}">`));
+    .replace(/<meta name="sia-version" content="[^"]*">/, `<meta name="sia-version" content="${nueva}">`)
+    // 404.html y mantenimiento.html no cargan version-visible.js: la llevan escrita
+    .replace(/(<span id="version-sia">Versión de prueba )[0-9.]+(?=<)/, `$1${nueva}`));
 }
 
 const cuando = new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' });
