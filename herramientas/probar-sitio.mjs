@@ -12988,6 +12988,7 @@ async function portada(navegador, ancho, alto) {
   await page.goto(BASE + 'index.html');
   await page.click('[data-camino-tramite] a[href="entrar.html"]');
   await page.waitForSelector('[data-ver-contrasenas]'); // la pone ver-contrasena.js, después de dibujarse el campo
+  await page.waitForLoadState('load'); // el formulario se conecta al terminar de cargar la página
   const debajo = await page.evaluate(() => document.querySelector('[data-ver-contrasenas]').getBoundingClientRect().top >= document.getElementById('contrasena').getBoundingClientRect().bottom);
   comprueba(debajo && await page.locator('[data-ver-contrasena]').count() === 0, t('entrar: «Mostrar contraseña» va debajo del campo, sin botón encima'));
   await page.fill('#contrasena', 'algo');
