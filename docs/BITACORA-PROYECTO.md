@@ -4198,3 +4198,13 @@ Liber lo decidió en la ficha del 28/12/2026 («Un día hábil por día de falla
 - Datos ficticios: una solicitud que vence hoy y otra ya ampliada; parada nueva en el menú de pruebas.
 - Pruebas: doce casos en `probar-base`, dos en `probar-esquemas` y `SOLO=falla` en `probar-sitio`.
 - Lineamientos: art. 30, párrafos segundo y tercero (versión 0.19, en su propio hilo).
+
+## 2026-12-28 · Bloque 236 · «Configuración» avisa antes de perder un cambio sin guardar
+
+Cierra P257.
+
+- Con algo escrito sin guardar, abrir otro valor pregunta «¿Descartar el cambio?»; «Seguir editando» regresa al campo. Al salir de
+  la página pregunta el navegador, como en las demás pantallas del personal. «Cancelar» descarta sin preguntar.
+- Vale para los cuatro formularios: valores (con el mantenimiento programado), cupos, días inhábiles y fallas del sistema.
+- Usa el módulo «cambios» del estándar de formularios, que compara con lo que había al abrir; el generador ya lo copia.
+- Pruebas: `SOLO=configuracion3`. Decisiones, correos y lineamientos, sin cambios.
