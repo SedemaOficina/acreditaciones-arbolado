@@ -2,7 +2,7 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5xQ8S4wb0ONBStVuLdq5lDWYqi7owmI4A2GRQjZBi7c='; style-src 'sha256-CEo5GKZoHp66owi7mJgHY/T1K1H+WJ1R68d+g2w/ulw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PzdJTcM9o/KINV9TQ9m8D/bFc97XA1v67RYxKrrlrhs='; style-src 'sha256-CEo5GKZoHp66owi7mJgHY/T1K1H+WJ1R68d+g2w/ulw='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="same-origin">
 <meta name="sia-version" content="0.175">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -65,9 +65,9 @@ footer{padding:16px clamp(16px,3vw,40px);border-top:4px solid #b28e5c;background
   var raiz = /\.github\.io$/.test(location.hostname) ? '/' + location.pathname.split('/')[1] + '/' : '/';
   var antes = document.referrer.indexOf(location.origin + '/') === 0 ? document.referrer.split(/[?#]/)[0] : '';
   if (antes && !/\.github\.io$/.test(location.hostname)) raiz = antes.slice(location.origin.length).replace(/[^\/]*$/, '');
-  var enlaces = document.querySelectorAll('.acciones a');
+  var enlaces = document.querySelectorAll('.lado a:not([href^="mailto:"])');
   var perfil = (document.referrer.match(/[?&]perfil=([a-z_]+)/) || [])[1];
-  for (var i = 0; i < enlaces.length; i++) enlaces[i].href = raiz + enlaces[i].getAttribute('href') + (perfil && !/index|verificar/.test(enlaces[i].href) ? '?perfil=' + perfil : '');
+  for (var i = 0; i < enlaces.length; i++) enlaces[i].href = raiz + enlaces[i].getAttribute('href') + (perfil && !/index|verificar|ayuda-tramite/.test(enlaces[i].href) ? '?perfil=' + perfil : '');
   var DEL_PERSONAL = /\/(acreditacion|acreditaciones|aplicar|asistencia|atender-reposicion|ayuda|capacitacion|catalogos|citas|configuracion|cotejo|credenciales|entregar|factura|facturacion|grupo|grupos-terminados|grupos|material-personal|mis-grupos|perfil-personal|reposiciones|revisar|revision|ventanilla)\.html$/;
   if (!DEL_PERSONAL.test(antes)) return;
   document.querySelector('[data-persona]').hidden = true;
