@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.177 | 28/12/26, 1:49 p.m. | Une #160: la versión del pie también sube en las páginas que abren solas (bloque 234) |
 | 0.176 | 28/12/26, 1:01 p.m. | Une #158: páginas de error y avisos, sesión de una hora y mantenimiento programado (bloque 233) |
 | 0.175 | 27/12/26, 6:06 p.m. | Une #154: página de ayuda para el personal y para quien hace el trámite (bloque 232) |
 | 0.174 | 27/12/26, 5:48 p.m. | Une #155 y #156: material de estudio sólo con cuenta (bloque 230) y portada de dos caminos (bloque 231) |

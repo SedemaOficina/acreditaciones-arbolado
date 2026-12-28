@@ -4179,6 +4179,12 @@ Liber lo aprobó en la ficha del 27/12/2026 («Sí, todos»). El inventario est�
 - Menú de pruebas: 23 paradas en «Cuando algo sale mal».
 - Pendientes nuevos: P275, P276 y P277. P253 queda al día. Correos y lineamientos, sin cambios hasta decidir P277.
 
+## 2026-12-28 · Bloque 234 · La versión en las páginas que abren solas
+
+- `404.html` y `mantenimiento.html` llevan la versión escrita en el pie y `nueva-version.mjs` no la cambiaba: la 0.176 decía 0.175.
+  Ahora la sube junto con las demás. `SOLO=errores` compara las dos.
+- Decisiones, pendientes, correos y lineamientos, sin cambios.
+
 ## 2026-12-28 · Bloque por asignar · Plazo de corrección ampliado por falla del sistema
 
 Liber lo decidió en la ficha del 28/12/2026 («Un día hábil por día de falla»). Cierra P277.
@@ -4191,5 +4197,4 @@ Liber lo decidió en la ficha del 28/12/2026 («Un día hábil por día de falla
 - Correo nuevo S11; la lista pasa de 42 a 43.
 - Datos ficticios: una solicitud que vence hoy y otra ya ampliada; parada nueva en el menú de pruebas.
 - Pruebas: doce casos en `probar-base`, dos en `probar-esquemas` y `SOLO=falla` en `probar-sitio`.
-- `nueva-version.mjs` también pone la versión en `404.html` y `mantenimiento.html`, que se habían quedado en la 0.175.
 - Lineamientos: art. 30, párrafos segundo y tercero (versión 0.19, en su propio hilo).

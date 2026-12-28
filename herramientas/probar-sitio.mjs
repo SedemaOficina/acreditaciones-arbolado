@@ -13084,6 +13084,8 @@ async function paginasDeError(navegador) {
       await page.goto(BASE + p);
       const texto = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
       comprueba(pedidos.length === 1 && !errores.length && /Vivero Nezahualcóyotl/.test(texto) && !/Revise|Escriba/.test(texto) && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), t(`${p} ${conJs ? 'con' : 'sin'} JavaScript: se ve completa sin pedir otro archivo${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+      const v = await page.evaluate(() => [document.querySelector('meta[name="sia-version"]').content, document.getElementById('version-sia').textContent]);
+      comprueba(v[1].endsWith(` ${v[0]}`), t(`${p}: la versión del pie es la publicada (${v.join(' · ')})`));
       if (conJs) await revisaAxe(page, p);
       await c.close();
     }
