@@ -139,7 +139,7 @@ Lo puede leer cualquiera. No lleva sesión y no devuelve datos de una persona, s
 Requisitos, cuotas y duración de los cuatro cursos. Bloque 2.
 
 - **Quién:** Sin cuenta
-- **Pantallas:** `pasos-y-requisitos`
+- **Pantallas:** `pasos-y-requisitos`, `ayuda-tramite`, `ayuda`
 - **Devuelve:** `curso.reglas`, `requisito.publico`, `requisito.curso`, `cuota.vigente`, `parametro.publico`
 
 #### `GET /publico/acreditaciones/:numero`
