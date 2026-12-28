@@ -4191,4 +4191,4 @@ Liber lo decidió en la ficha del 28/12/2026 («Un día hábil por día de falla
 - Datos ficticios: una solicitud que vence hoy y otra ya ampliada; parada nueva en el menú de pruebas.
 - Pruebas: ocho casos en `probar-base`, dos en `probar-esquemas` y `SOLO=falla` en `probar-sitio`.
 - `nueva-version.mjs` también pone la versión en `404.html` y `mantenimiento.html`, que se habían quedado en la 0.175.
-- Lineamientos: sin cambios aquí; el texto se ajusta en su propio hilo.
+- Lineamientos: art. 30, párrafos segundo y tercero (versión 0.19, en su propio hilo).
