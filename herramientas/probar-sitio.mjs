@@ -13026,6 +13026,16 @@ async function paginasDeError(navegador) {
     await c.close();
   }
   {
+    // Una dirección mal escrita, con carpetas de más: todos los enlaces salen de la raíz del sistema (en GitHub Pages, la primera carpeta)
+    const { c, page } = await contexto26(navegador, 390, 844, null);
+    await page.route('https://ejemplo.github.io/**', (r) => r.fulfill({ status: 404, contentType: 'text/html', body: readFileSync(join(raiz, 'sitio/404.html'), 'utf8') }));
+    await page.goto('https://ejemplo.github.io/acred/otra/carpeta/malo.html');
+    const van = await page.evaluate(() => [...document.querySelectorAll('main a')].map((a) => a.href));
+    const deben = ['index', 'verificar', 'ayuda-tramite', 'revision', 'ventanilla'].map((x) => `https://ejemplo.github.io/acred/${x}.html`);
+    comprueba(deben.every((x) => van.includes(x)) && van.length === deben.length + 1 && van.some((x) => /^mailto:/.test(x)), t(`404.html con dos carpetas de más: los enlaces salen de la raíz (${van.join(' ')})`));
+    await c.close();
+  }
+  {
     // «Acceso para personal» no lleva el menú, pero también habla de usted; en ninguna de las de entrar hay sesión que cerrar
     const { c, page } = await contexto26(navegador, 390, 844, null);
     for (const [pagina, usted] of [['acceso-personal.html', true], ['recuperar.html', false], ['nueva-contrasena.html', false], ['pasos-y-requisitos.html', false]]) {
