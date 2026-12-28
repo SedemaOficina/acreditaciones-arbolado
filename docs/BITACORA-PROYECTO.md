@@ -4178,3 +4178,9 @@ Liber lo aprobó en la ficha del 27/12/2026 («Sí, todos»). El inventario est�
 - Parámetro nuevo `mantenimiento_programado`, en «Configuración», con sus reglas en la base.
 - Menú de pruebas: 23 paradas en «Cuando algo sale mal».
 - Pendientes nuevos: P275, P276 y P277. P253 queda al día. Correos y lineamientos, sin cambios hasta decidir P277.
+
+## 2026-12-28 · Bloque 234 · La versión en las páginas que abren solas
+
+- `404.html` y `mantenimiento.html` llevan la versión escrita en el pie y `nueva-version.mjs` no la cambiaba: la 0.176 decía 0.175.
+  Ahora la sube junto con las demás. `SOLO=errores` compara las dos.
+- Decisiones, pendientes, correos y lineamientos, sin cambios.
