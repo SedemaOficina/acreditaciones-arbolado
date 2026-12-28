@@ -8597,6 +8597,114 @@ async function corregirDato(navegador) {
   }
 }
 
+/* ── El correo de quien ya no puede entrar a él (P242; SOLO=corregir-correo) ──
+   En «Corregir un dato», sólo con la persona presente y la casilla de identidad. Sale un aviso al correo nuevo y otro al
+   anterior, se cierra la sesión de la cuenta y la persona crea otra contraseña con el código. Con la cuenta bloqueada no. */
+async function corregirCorreo(navegador) {
+  const axe = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : null;
+  const datos = JSON.parse(readFileSync(join(raiz, 'sitio/datos/ficticios.json'), 'utf8'));
+  const conCita = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && datos.solicitante.some((x) => x.id === s.solicitante_id && x.estado === 'activa'));
+  const p = datos.solicitante.find((x) => x.id === conCita.solicitante_id);
+  const otra = datos.solicitante.find((x) => x.id !== p.id && x.estado === 'activa');
+  const bloqueada = datos.solicitante.find((x) => x.estado === 'bloqueada');
+  const sinCuenta = datos.solicitante.find((x) => x.estado === 'sin_activar');
+  const NUEVO = 'correo.nuevo@ejemplo.local';
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[corregir el correo ${ancho}] ${m}`;
+    const movil = ancho < 600;
+    const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil });
+    const page = await c.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    const envia = async () => { await page.click('#corregir-dato [data-accion="enviar"]'); await page.waitForTimeout(500); };
+    const abre = async (id) => { await page.goto(BASE + `ventanilla.html?persona=${id}&corregir=1`); await page.waitForSelector('[data-corregir]:not([hidden])'); };
+    const revisaAxe = async (que) => {
+      if (!axe) return;
+      await page.evaluate(axe);
+      const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+      comprueba(!v.length, t(`${que}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
+    };
+    try {
+      comprueba(Boolean(bloqueada && sinCuenta), t('hay una cuenta bloqueada y una persona sin cuenta en los ficticios'));
+      if (bloqueada) {
+        await abre(bloqueada.id);
+        comprueba(await page.isDisabled('input[name="dato"][value="correo"]') && /primero la desbloquea/.test(await page.textContent('[data-hoy="correo"]')), t('con la cuenta bloqueada no se elige, y dice por qué'));
+      }
+      if (sinCuenta) {
+        await abre(sinCuenta.id);
+        comprueba(await page.isHidden('[data-opcion-correo]'), t('a quien no tiene cuenta en línea no se le ofrece'));
+      }
+      await abre(p.id);
+      // La persona tiene su sesión abierta en este navegador y un código pedido a su correo anterior
+      await page.evaluate(([id, curp]) => {
+        localStorage.setItem('apd.sesion', JSON.stringify({ id }));
+        localStorage.setItem('apd.recuperar', JSON.stringify({ curp, codigo: '123456', vence: Date.now() + 900000 }));
+      }, [p.id, p.curp]);
+      comprueba(await page.isHidden('#c-correo') && await page.isHidden('[data-campo="identidad"]'), t('lo del correo no se ve hasta elegirlo'));
+      await page.check('input[name="dato"][value="correo"]', { force: true });
+      comprueba(await page.isVisible('#c-correo') && await page.isHidden('[data-campo="pedida_en"]'), t('al elegirlo pide el correo y no ofrece «Por soporte»'));
+      await page.fill('#c-correo', otra.correo);
+      await page.fill('#c-correo2', otra.correo);
+      await page.fill('#c-motivo', 'Perdió el acceso a su correo y olvidó su contraseña.');
+      await page.check('input[name="presente_en"][value="sede"]', { force: true });
+      await envia();
+      comprueba(await page.isHidden('[data-corregido]') && await page.evaluate(() => (JSON.parse(localStorage.getItem('apd.tramite.correcciones') || '[]')).length === 0), t('sin la casilla de identidad no se guarda'));
+      await captura(page, `corregir-correo-errores-${ancho}`);
+      await page.check('input[name="identidad"]', { force: true });
+      await envia();
+      comprueba(await page.isHidden('[data-corregido]') && /ya está en otra cuenta/.test(await page.textContent('[data-corregir]')), t('el correo de otra cuenta no se guarda'));
+      await page.fill('#c-correo', NUEVO);
+      await page.fill('#c-correo2', 'otro@ejemplo.local');
+      await envia();
+      comprueba(await page.isHidden('[data-corregido]'), t('los dos correos deben ser iguales'));
+      await page.fill('#c-correo2', NUEVO);
+      comprueba((await page.textContent('[data-asi-queda]')).includes(NUEVO) && /al correo anterior y al nuevo/.test(await page.textContent('[data-corregir-correo]')), t('«Así queda» muestra los dos y dice a quién avisa'));
+      await sinDesborde(page, t('formulario'));
+      await revisaAxe('formulario');
+      await captura(page, `corregir-correo-${ancho}`);
+      await page.click('#corregir-dato [data-accion="enviar"]');
+      await page.waitForSelector('[data-corregido]:not([hidden])');
+      const correos = await page.$$eval('[data-corregido] [data-correo="C4"]', (l) => l.map((x) => x.textContent));
+      comprueba(correos.length === 2 && correos[0].includes(NUEVO) && correos[1].includes(p.correo) && !correos[1].includes(NUEVO), t('salen dos avisos, y el del correo anterior no dice cuál es el nuevo'));
+      comprueba(await page.isVisible('[data-corregido-sigue]') && !(await page.$('[data-corregido] [data-correo="C8"]')), t('dice qué hace la persona antes de irse'));
+      comprueba(await page.evaluate(() => !localStorage.getItem('apd.sesion') && !localStorage.getItem('apd.recuperar')), t('se cierra la sesión de la cuenta y ya no vale el código del correo anterior'));
+      await sinDesborde(page, t('resultado'));
+      await revisaAxe('resultado');
+      await captura(page, `corregir-correo-listo-${ancho}`);
+      await page.click('[data-corregido-volver]');
+      await page.waitForSelector('[data-ficha]:not([hidden]) [data-datos-corregidos]');
+      const ficha = await page.textContent('[data-ficha]');
+      comprueba(ficha.includes(`${p.correo} → ${NUEVO}`) && /en la oficina, con su identificación oficial/.test(ficha), t('queda en «Datos corregidos» con dónde lo pidió'));
+      await captura(page, `corregir-correo-historial-${ancho}`);
+      // La persona recupera su cuenta con el código y ve su correo nuevo
+      await page.goto(BASE + 'recuperar.html');
+      await page.fill('#curp', p.curp);
+      await page.click('[data-accion="enviar"]');
+      await page.waitForURL(/nueva-contrasena/);
+      const codigo = await page.evaluate(() => JSON.parse(localStorage.getItem('apd.recuperar')).codigo);
+      await page.fill('[name="codigo"]', codigo);
+      for (const n of await page.$$('input[type="password"]')) await n.fill('una-frase-larga-de-prueba');
+      await page.click('[data-accion="enviar"]');
+      await page.waitForSelector('[data-listo]:not([hidden])');
+      await page.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), p.id);
+      await page.goto(BASE + 'datos.html');
+      await page.waitForFunction((x) => document.querySelector('[data-vista="contacto"]').textContent.includes(x), NUEVO, { timeout: 4000 }).catch(() => {});
+      comprueba((await page.textContent('[data-vista="contacto"]')).includes(NUEVO), t('la persona crea otra contraseña con el código y «Mi perfil» trae el correo nuevo'));
+      // Si después lo cambia ella, vale el suyo
+      const suyo = await page.evaluate(async (id) => {
+        APD_ARCHIVOS_PRUEBA.guardaPerfil(id, { correo: 'elegido@ejemplo.local' });
+        const d = await APD.cargar();
+        return [d.solicitante.find((x) => x.id === id).correo, d.correccion.filter((x) => x.solicitante_id === id && x.dato === 'correo').map((x) => x.valor_nuevo).join()];
+      }, p.id);
+      comprueba(suyo[0] === 'elegido@ejemplo.local' && suyo[1] === NUEVO, t('si después lo cambia ella en «Mi perfil», vale el suyo y el historial no cambia'));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+    } finally {
+      await c.close();
+    }
+  }
+}
+
 /* ── «Corregir un dato», bloque 3 (22/12/2026; P216): la adscripción y los estudios de una solicitud enviada, antes de su
    grupo. Con grupo, las opciones se ven sin poder elegirlas; en dictaminador ya validado, un estudio que ya no cumple avisa
    y no se guarda. SOLO=corregir-dato ── */
@@ -8684,7 +8792,7 @@ async function corregirSolicitud(navegador) {
 }
 
 /* ── Textos de los correos (reglas del SIA del 24/12/2026; SOLO=correos) ──
-   Cada texto es corto, sin adjuntos y con su enlace (menos T3: con la cuenta bloqueada no se entra). Lo que el correo dejó
+   Cada texto es corto, sin adjuntos y con su enlace (menos T3, porque con la cuenta bloqueada no se entra, y C4 al correo anterior, que pide ir en persona). Lo que el correo dejó
    de decir se lee en «Mis trámites»: el motivo de una solicitud reabierta y lo que faltó corregir en una cerrada. */
 async function textosCorreos(navegador, ancho, alto) {
   const t = (m) => `[correos ${ancho}] ${m}`;
@@ -8711,8 +8819,8 @@ async function textosCorreos(navegador, ancho, alto) {
     });
     const largos = vistos.filter((v) => v.dice.length > 480);
     comprueba(vistos.length >= 35 && !largos.length, t(`${vistos.length} textos, ninguno de más de 480 caracteres${largos.length ? `: ${largos.map((v) => `${v.k} ${v.dice.length}`).join(', ')}` : ''}`));
-    const mal = vistos.filter((v) => !v.nombre || v.enlace === (v.k === 'T3') || /undefined|null|adjunt|CLABE|Fulana/.test(v.dice)).map((v) => v.k);
-    comprueba(!mal.length, t(`cada uno con su enlace (menos T3), sin adjuntos ni huecos${mal.length ? `: ${mal.join(', ')}` : ''}`));
+    const mal = vistos.filter((v) => !v.nombre || v.enlace === ['T3', 'C4.anterior'].includes(v.k) || /undefined|null|adjunt|CLABE|Fulana/.test(v.dice)).map((v) => v.k);
+    comprueba(!mal.length, t(`cada uno con su enlace (menos T3 y el aviso al correo anterior), sin adjuntos ni huecos${mal.length ? `: ${mal.join(', ')}` : ''}`));
     await sinDesborde(page, t('los correos'));
     await captura(page, `correos-textos-${ancho}`);
     for (const [folio, sel, dice] of [
@@ -13360,6 +13468,7 @@ try {
   if (toca('excepciones')) await parte('excepciones del trámite (C8)', () => excepcionesC8(navegador));
   if (toca('excepciones', 'salidas')) await parte('salidas de los atorones (C8)', () => salidasC8(navegador));
   if (toca('excepciones', 'corregir-dato')) await parte('corregir un dato', () => corregirDato(navegador));
+  if (toca('excepciones', 'corregir-dato', 'corregir-correo')) await parte('corregir el correo', () => corregirCorreo(navegador));
   if (toca('excepciones', 'corregir-dato')) await parte('corregir adscripción y estudios', () => corregirSolicitud(navegador));
   if (toca('pasos')) await parte('tareas por pasos', () => pasosTareas(navegador));
   // Asistencia día por día hasta el pase de lista del último día (reporte de Liber del 24/10/2026)

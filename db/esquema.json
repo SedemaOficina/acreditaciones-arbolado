@@ -760,7 +760,7 @@
     },
     {
       "nombre": "dato_corregible",
-      "descripcion": "Datos que el personal corrige a petición de la persona («Corregir un dato»), con hasta cuándo y qué evidencia (decisión D1 de Liber, 20/12/2026). Lo que no está aquí no se corrige con esta acción: el curso se cancela y se crea otra solicitud; correo y teléfono los cambia la persona; los documentos siguen con observación.",
+      "descripcion": "Datos que el personal corrige a petición de la persona («Corregir un dato»), con hasta cuándo y qué evidencia (decisión D1 de Liber, 20/12/2026). Lo que no está aquí no se corrige con esta acción: el curso se cancela y se crea otra solicitud; el teléfono lo cambia la persona, y también su correo mientras pueda entrar a su cuenta; los documentos siguen con observación.",
       "columnas": [
         {"nombre":  "clave", "tipo":  "text", "nulo":  false, "descripcion":  "Clave del dato (curp, nombre, …)"},
         {"nombre":  "nombre", "tipo":  "text", "nulo":  false, "descripcion":  "Nombre del dato como lo lee el personal"},
@@ -785,7 +785,7 @@
         {"nombre":  "valor_anterior", "tipo":  "text", "nulo":  false, "defecto":  "''", "descripcion":  "Valor antes de corregir"},
         {"nombre":  "valor_nuevo", "tipo":  "text", "nulo":  false, "defecto":  "''", "descripcion":  "Valor corregido"},
         {"nombre":  "motivo", "tipo":  "text", "nulo":  false, "descripcion":  "Por qué se corrigió (al menos 10 caracteres)"},
-        {"nombre":  "pedida_en", "tipo":  "text", "nulo":  false, "descripcion":  "Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); error_personal cuando la Dirección corrige un error del propio personal (reabrir, regresar un cotejo documental, deshacer una entrega o quitar una factura; auditoría C8); recalculo cuando el examen en línea recalcula una calificación con la clave corregida (decisión de Liber del 20/12/2026: nadie la escribe a mano)"},
+        {"nombre":  "pedida_en", "tipo":  "text", "nulo":  false, "descripcion":  "Dónde lo pidió la persona: cita (de cotejo documental) o soporte (D2); sede, cuando fue en persona a la oficina, sólo para el correo de su cuenta (P242); error_personal cuando la Dirección corrige un error del propio personal (reabrir, regresar un cotejo documental, deshacer una entrega o quitar una factura; auditoría C8); recalculo cuando el examen en línea recalcula una calificación con la clave corregida (decisión de Liber del 20/12/2026: nadie la escribe a mano)"},
         {"nombre":  "corregida_por", "tipo":  "text", "nulo":  false, "descripcion":  "Cuenta del personal que corrigió; la pone la base"},
         {"nombre":  "perfil", "tipo":  "text", "nulo":  false, "defecto":  "''", "descripcion":  "Perfil con el que corrigió; lo pone la base"},
         {"nombre":  "corregida_en", "tipo":  "timestamptz", "nulo":  false, "defecto":  "now()", "descripcion":  "Cuándo se corrigió; lo pone la base"}
@@ -795,7 +795,7 @@
         "CONSTRAINT correccion_solicitante_fk FOREIGN KEY (solicitante_id) REFERENCES apd.solicitante (id)",
         "CONSTRAINT correccion_solicitud_fk FOREIGN KEY (solicitud_id) REFERENCES apd.solicitud (id)",
         "CONSTRAINT correccion_dato_fk FOREIGN KEY (dato) REFERENCES apd.dato_corregible (clave)",
-        "CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'soporte', 'error_personal', 'recalculo'))",
+        "CONSTRAINT correccion_pedida_ck CHECK (pedida_en IN ('cita', 'sede', 'soporte', 'error_personal', 'recalculo'))",
         "CONSTRAINT correccion_motivo_ck CHECK (length(trim(motivo)) >= 10)"
       ],
       "indices": [

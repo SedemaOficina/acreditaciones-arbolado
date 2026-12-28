@@ -191,5 +191,5 @@ Cada bloque se da por bueno cuando:
 
 | Tema | Cómo está | Qué dice el contrato |
 |---|---|---|
-| Quién cambia el correo de una cuenta (P55) | Lo dejó para después (24/12/2026) | La persona cambia solo su teléfono. Se recomienda que el correo lo corrija el personal, con la persona presente |
+| Quién cambia el correo de una cuenta (P55) | Lo dejó para después (24/12/2026) | La persona cambia solo su teléfono. El correo de quien ya no puede entrar a él lo cambia el personal, con la persona presente (P242, 28/12/2026) |
 | Contraseña después del código (P252) | Sigue lo que usa el SIA (24/12/2026); falta la confirmación del SIA y la maqueta de «Crea tu cuenta» | Se diseñó así |

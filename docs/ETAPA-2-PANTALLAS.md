@@ -51,7 +51,7 @@ Quién puede hacer cada cosa lo decide la base con parámetros (`perfiles_arman_
 | Atender la reposición | `atender-reposicion.html?numero=` | «Acta» y «Pago y entrega». Por deterioro no hay acta: se recibe la credencial deteriorada |
 | Consulta de acreditaciones | `acreditaciones.html` | Todo el padrón, con búsqueda y filtros por acreditación y situación |
 | Una acreditación | `acreditacion.html?numero=` | Situación, titular, fechas y entrega. Cancelarla (directivo y administración) pide motivo y fundamento. Una entrega registrada por error se puede deshacer |
-| Consulta de trámites | `ventanilla.html` | Busca a una persona y muestra lo que ella ve en «Mis trámites». Según el perfil: corregir un dato, reprogramar la cita, cancelar, reabrir o desbloquear la cuenta |
+| Consulta de trámites | `ventanilla.html` | Busca a una persona y muestra lo que ella ve en «Mis trámites». Según el perfil: corregir un dato (también el correo de quien ya no puede entrar a él), reprogramar la cita, cancelar, reabrir o desbloquear la cuenta |
 | Material de estudio | `material-personal.html` | Agregar, editar, reemplazar, publicar u ocultar documentos. Reemplazar no borra el anterior |
 | Configuración | `configuracion.html` | Horarios, lugares, plazos, cupos, examen, días inhábiles y fallas del sistema. El cambio se abre debajo de su valor. Cada perfil cambia solo lo que le toca |
 | Catálogos | `catalogos.html` | Corregir, juntar u ocultar empresas y carreras |

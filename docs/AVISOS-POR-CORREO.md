@@ -14,7 +14,7 @@ Prioridad:
 |---|---|---|---|
 | C1 | Restablecer la contraseña | Código de 6 números, vigente 15 minutos (Liber, 24/12/2026); no hay contraseña temporal del personal (P13, resuelto con P23) | Indispensable |
 | C2 | Cuenta creada | Código de invitación del SIA, de 6 números y vigente 72 horas, para crear su contraseña; con eso queda confirmado que el correo es suyo (P252) | Indispensable |
-| C3 | Cambio de correo o de contraseña | Aviso al correo anterior, con qué hacer si no fue la persona; cómo se confirma el nuevo está sin decidir (P55) | Recomendable |
+| C3 | Cambio de correo o de contraseña | Aviso al correo anterior, con qué hacer si no fue la persona. Si el correo lo cambió el personal, porque ella ya no podía entrar al suyo, también se avisa al nuevo (P242, 28/12/2026). Cómo se confirma el que ella cambia en «Mi perfil» está sin decidir (P55) | Recomendable |
 | C4 | Cuenta bloqueada por intentos fallidos | Hasta cuándo y cómo restablecer la contraseña | Recomendable |
 
 ## 2. Solicitud y revisión en línea
