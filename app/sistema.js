@@ -58,7 +58,7 @@
     const [titulo, texto] = di('ayuda', { sede: C.sede });
     return el('div', { class: 'aviso' }, [icono('info'), el('div', { class: 'aviso-texto' }, [el('strong', { class: 'aviso-titulo', texto: titulo }), C.usted()
       ? el('p', {}, ['Consulte ', el('a', { href: C.ayudaDelPersonal, texto: 'Ayuda' }), ' o escriba a ', el('a', { href: `mailto:${C.soporte}`, texto: C.soporte }), '.'])
-      : el('p', { texto })])]);
+      : el('p', {}, [`${texto} También puedes buscar tu duda en la `, el('a', { href: C.ayudaDeLaPersona, target: '_blank', rel: 'noopener' }, ['página de ayuda', el('span', { class: 'solo-lector', texto: ' (se abre en otra pestaña)' })]), '.'])])]);
   }
   /* Quita lo que se haya puesto y devuelve la pantalla como estaba */
   function quita() {

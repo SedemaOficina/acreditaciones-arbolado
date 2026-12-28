@@ -18,6 +18,7 @@
     sede: meta('apd-sede'),
     soporte: meta('apd-soporte'),
     ayudaDelPersonal: 'ayuda.html',
+    ayudaDeLaPersona: 'ayuda-tramite.html',
     inicio: menu() ? 'acceso-personal.html' : 'index.html', // también a dónde lleva «Cerrar sesión»
     // El examen lleva sus propias reglas (guarda cada respuesta, tiene su tiempo y su aviso sin internet; app/examen.js): no
     // se le pone encima ningún aviso ni se le cierra la sesión
