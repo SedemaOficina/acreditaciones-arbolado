@@ -12866,8 +12866,10 @@ async function paginasDeError(navegador) {
     await page.emulateMedia({ media: null });
     comprueba(impreso === 0, t('con la sesión terminada, imprimir no saca los datos de la pantalla'));
     await page.fill('#sesion-contrasena', 'no-es-esta'); await page.keyboard.press('Enter');
-    await page.waitForSelector('dialog.sis-ventana .err:not(:empty)');
-    const mal = await page.textContent('dialog.sis-ventana .err:not(:empty)');
+    // Con texto, no sólo con sus elementos: el núcleo lo vacía un instante antes de escribirlo
+    const error = page.locator('dialog.sis-ventana .err').filter({ hasText: /\S/ }).first();
+    await error.waitFor();
+    const mal = await error.textContent();
     await page.fill('#sesion-contrasena', await page.evaluate(() => APD.CONTRASENA_FICTICIA)); await page.keyboard.press('Enter');
     await page.waitForFunction(() => !document.querySelector('dialog.sis-ventana[open]'), null, { timeout: 5000 }).catch(() => null);
     comprueba(/Lo que escribiste sigue aquí/.test(dice) && !dice.includes(curp) && dice.includes(curp.slice(0, 4)) && sigue && /no coincide/.test(mal) && !(await ventana(page)) && await campo.inputValue() === 'medias@ejemplo.local',
