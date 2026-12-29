@@ -75,7 +75,7 @@
         if (alAbrir) alAbrir(...args);
         global.FormKit.abreDialogo(dlg);
         const dato = [...form.elements].find((x) => x.matches('input,select,textarea') && x.type !== 'hidden' && !x.disabled && x.getClientRects().length);
-        if (dato) dato.focus();
+        global.FormKit.enfoca(dato);
       }
     };
   }

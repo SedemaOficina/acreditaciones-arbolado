@@ -142,7 +142,7 @@
       const tomada = ultima(docs, 'foto_credencial');
       const formF = $('#foto');
       /* Con la fotografía guardada toca el comprobante; se puede regresar a tomar otra desde los pasos o con «Tomar otra» */
-      const alPaso = (n, titulo) => () => { muestra(n); $(titulo).focus(); };
+      const alPaso = (n, titulo) => () => { muestra(n); FormKit.enfoca($(titulo)); };
       const pasos = columna(PASOS, tomada ? 1 : 0, tomada ? { 0: alPaso('foto', '#t-foto'), 1: alPaso('comprobante', '#t-comprobante') } : {});
       muestra(tomada ? 'comprobante' : 'foto');
       if (tomada) {

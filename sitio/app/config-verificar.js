@@ -114,6 +114,6 @@ window.FORMKIT_OPCIONES = {
       );
     }
     caja.hidden = false;
-    caja.focus();
+    FormKit.enfoca(caja);
   }
 };

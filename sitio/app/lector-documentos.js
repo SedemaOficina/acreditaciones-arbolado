@@ -193,7 +193,7 @@
       const P = global.FormKit.pasos;
       if (paso && paso.hidden && P) P.ir(P.elementos.indexOf(paso));
       destino.tabIndex = -1;
-      destino.focus();
+      global.FormKit.enfoca(destino);
       destino.scrollIntoView({ block: 'center' });
     });
   }
