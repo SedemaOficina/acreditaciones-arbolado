@@ -263,7 +263,7 @@ Todo lo de «Mis trámites». Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `tramites`
-- **Devuelve:** `persona.propia`, `solicitud.propia`, `documento.propio`, `cita.propia`, `revision.propia`, `acreditacion.propia`, `reposicion.propia`, `grupo.propio`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `requisito.publico`, `cuota.vigente`, `parametro.publico`, `dias.inhabiles`, `ampliacion.propia`, `curso.reglas`, `correccion.propia`, `solicitud.cotejo_pausa`, `solicitud.cita_motivo`, `solicitud.cita_anterior`, `solicitud.reprogramada_motivo`, `solicitud.reabierta_motivo`, `solicitud.espera_liquidacion`, `acreditacion.situacion`
+- **Devuelve:** `persona.propia`, `solicitud.propia`, `documento.propio`, `cita.propia`, `revision.propia`, `acreditacion.propia`, `reposicion.propia`, `grupo.propio`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `requisito.publico`, `cuota.vigente`, `parametro.publico`, `dias.inhabiles`, `ampliacion.propia`, `curso.reglas`, `correccion.propia`, `solicitud.cotejo_pausa`, `solicitud.cita_motivo`, `solicitud.cita_anterior`, `solicitud.reprogramada_motivo`, `solicitud.reabierta_motivo`, `solicitud.espera_liquidacion`, `acreditacion.situacion`, `inscripcion.examen_suspendido`
 
 #### `GET /perfil`
 
@@ -542,7 +542,7 @@ Registrar la revisión: validar con cita, observar o rechazar. Bloque 5.
 - **Comprueba que no haya cambiado:** solicitud: `estado` y `estado_desde`; ids de los documentos vigentes que se vieron
 - **Guarda:** `documento` (cambia estado, observacion, revisado_por) · `carrera` (cambia grupo) · `solicitud` (cambia cita_en, reduccion_autorizada) · `revision` (alta)
 - **Responde:** `solicitud.renglon`, `revision.personal`
-- **Correos:** S2, S5, S6, S7
+- **Correos:** S2, S5, S6, S7, S7.con_cita
 - **Rechazos propios:** `revision_ya_registrada`, `revision_fuera_de_turno`, `documentos_sin_aceptar`, `sin_cita`, `carrera_sin_clasificar`, `perfil_no_cumple`, `rechazo_sin_causa`, `rechazo_sin_motivo`, `cita_fuera_de_plazo`, `cita_en_fin_de_semana`, `cita_fuera_de_horario`, `cita_horario_lleno`, `documento_sustituido`, `clasificacion_sin_permiso`, `reduccion_no_aplica`, `reduccion_sin_vigencia`, `reduccion_fuera_de_turno`
 
 #### `GET /personal/citas`
@@ -709,7 +709,7 @@ La ficha de un grupo. Bloque 5.
 
 - **Quién:** Atención de trámites (revisión y cotejo documental); Instructores y Capacitación; Dirección; Administración del sistema; Persona instructora
 - **Pantallas:** `grupo`, `asistencia`, `aplicar`
-- **Devuelve:** `persona.renglon`, `solicitud.renglon`, `grupo.completo`, `inscripcion.completa`, `organizacion.nombre`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`, `asistencia.basica`, `examen.resultado`
+- **Devuelve:** `persona.renglon`, `solicitud.renglon`, `grupo.completo`, `inscripcion.completa`, `organizacion.nombre`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`, `asistencia.basica`, `examen.resultado`, `inscripcion.examen_suspendido`
 - El instructor, solo los suyos y sin la espera.
 
 #### `POST /personal/grupos/:folio/personas`
@@ -836,7 +836,7 @@ La lista de un grupo para capturar la asistencia. Bloque 5.
 
 - **Quién:** Persona instructora; Administración del sistema
 - **Pantallas:** `asistencia`
-- **Devuelve:** `persona.renglon`, `foto.estado`, `solicitud.minima`, `grupo.completo`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `curso.reglas`, `parametro.publico`
+- **Devuelve:** `persona.renglon`, `foto.estado`, `solicitud.minima`, `grupo.completo`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `curso.reglas`, `parametro.publico`, `inscripcion.examen_suspendido`
 - El instructor, solo los suyos. Sin correo ni teléfono.
 
 #### `PUT /personal/grupos/:folio/asistencia/:dia`
@@ -1215,8 +1215,9 @@ Cambiar un valor. Bloque 5.
 - **Guarda:** `parametro` (cambia valor)
 - **Declara a la base:** `motivo`: obligatorio · `fundamento`: obligatorio en los plazos y umbrales de los lineamientos
 - **Responde:** `parametro.configuracion`
+- **Correos:** G2.lugar
 - **Rechazos propios:** `parametro_no_editable`, `parametro_sin_permiso`, `parametro_sin_motivo`, `parametro_sin_fundamento`, `parametro_forma`, `parametro_horas`
-- Capacitación cambia solo los horarios y lugares del curso y del examen.
+- Capacitación cambia solo los horarios y lugares del curso y del examen. El lugar nuevo del curso o del examen se avisa a quienes tienen grupo confirmado o en curso.
 
 #### `PUT /personal/configuracion/cursos/:tipo/:modalidad/cupos`
 
@@ -1326,8 +1327,8 @@ Cada conjunto es lo más que una llamada puede devolver de esa tabla. Ampliar un
 | `reposicion.propia` | `reposicion` | id, acreditacion_id, motivo, acta_nombre_original, acta_nombre_archivo, estado, estado_desde, observacion, solicitada_en, pago_monto, factura_id, repuesta_en |
 | `reposicion.personal` | `reposicion` | id, acreditacion_id, motivo, acta_nombre_original, acta_nombre_archivo, acta_tipo_mime, acta_tamano_bytes, estado, estado_desde, observacion, solicitada_en, revisada_por, revisada_en, pago_monto, factura_id, repuesta_en, repuesta_por, credencial_devuelta |
 | `factura.renglon` | `factura` | id, folio_fiscal, rfc_emisor, rfc_receptor, nombre_receptor, total, fecha_emision, metodo_pago, registrada_en |
-| `grupo.propio` | `grupo` | id, folio, tipo_acreditacion, modalidad, integracion, organizacion_id, dias_duracion, dias_minimos_asistencia, calificacion_minima, sede, fecha_inicio, hora_entrada, examen_hora, estado, motivo_cancelacion |
-| `grupo.completo` | `grupo` | id, folio, tipo_acreditacion, modalidad, integracion, organizacion_id, cupo_minimo, cupo_maximo, dias_duracion, dias_minimos_asistencia, calificacion_minima, instructor, sede, fecha_inicio, hora_entrada, examen_hora, estado, estado_desde, motivo_cancelacion, creado_en |
+| `grupo.propio` | `grupo` | id, folio, tipo_acreditacion, modalidad, integracion, organizacion_id, dias_duracion, dias_minimos_asistencia, calificacion_minima, sede, fecha_inicio, hora_entrada, examen_hora, curso_lugar, hora_salida, examen_lugar, estado, motivo_cancelacion |
+| `grupo.completo` | `grupo` | id, folio, tipo_acreditacion, modalidad, integracion, organizacion_id, cupo_minimo, cupo_maximo, dias_duracion, dias_minimos_asistencia, calificacion_minima, instructor, sede, fecha_inicio, hora_entrada, examen_hora, curso_lugar, hora_salida, examen_lugar, estado, estado_desde, motivo_cancelacion, creado_en |
 | `inscripcion.basica` | `inscripcion` | id, solicitud_id, grupo_id, activa, motivo_baja |
 | `inscripcion.completa` | `inscripcion` | id, solicitud_id, grupo_id, activa, inscrita_en, baja_en, motivo_baja |
 | `asistencia.basica` | `asistencia` | inscripcion_id, dia, asistio |
@@ -1370,7 +1371,8 @@ Datos que hoy calcula la versión de prueba y que calculará el servidor:
 | `solicitud.cotejo_bloqueado` | Verdadero si la cuenta quedó bloqueada por identidad en esa cita |
 | `solicitud.factura_en_cita` | Verdadero si pidió la factura a su nombre en la cita: sale de la corrección «factura» |
 | `solicitud.organizacion_nombre` | Nombre de la organización de la solicitud |
-| `cita.cierra` | Hora de fin de la pausa: el final del día de la cita |
+| `cita.cierra` | Hora de fin de la pausa: el final del día en que se puso (`cita.pausada_en`), no el de la cita |
+| `inscripcion.examen_suspendido` | Motivo y hora de la suspensión del examen, mientras no se dé otro código: sale de su registro de examen |
 | `solicitud.espera_liquidacion` | La solicitud está aprobada y su factura es en parcialidades (PPD): la acreditación espera a que la institución de gobierno liquide |
 | `acreditacion.entrega_deshecha_en` | Sale de la corrección «entrega» más reciente |
 | `acreditacion.situacion` | Vigente, por vencer, vencida o cancelada: `apd.estado_acreditacion` |

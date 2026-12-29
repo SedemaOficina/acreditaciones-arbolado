@@ -4610,7 +4610,8 @@ async function mapaSede(navegador) {
       await abre(page);
       const r = await lee(page);
       const l = r.lugares[0] || {};
-      const esperado = k === 'entrega' ? `Oficina del ${nombre}, ${direccion}` : `${nombre}, ${direccion}`;
+      // El curso dice el aula, como lo lee el personal, con la dirección y el mapa de la sede (auditoría 2026-12-29, B2-01)
+      const esperado = `${{ entrega: `Oficina del ${nombre}`, curso: datos.parametro.find((x) => x.clave === 'curso_lugar').valor }[k] || nombre}, ${direccion}`;
       comprueba(r.lugares.length === 1 && l.renglon === RENGLON[k] && l.direccion === esperado && l.pendiente === PENDIENTE && enlaceBueno(l.enlace) && l.alto >= 44 && l.cabe && !r.viejo,
         t(`${k} a ${ancho} px: «${l.renglon}: ${l.direccion}», «${l.pendiente}» y «${l.enlace && l.enlace.texto}» (${Math.round(l.alto)} px) a ${param}`));
       comprueba(!/frame-src/.test(r.csp) && !aGoogle.length && !r.violaciones.length && !errores.length,
@@ -7343,7 +7344,7 @@ async function sesion23(navegador) {
     await page.goto(BASE + 'pasos-y-requisitos.html');
     await page.waitForSelector('[data-requisitos] details');
     const req = await page.textContent('[data-requisitos]');
-    comprueba(/Constancia de situación fiscal\. Tuya, como persona solicitante/.test(req) && !/\[pendiente/.test(req) && /Comprobante de domicilio \(si aplica\)\. De luz.*La primera vez se pide; después, solo si cambiaste de domicilio\./.test(req) && !errores.length,
+    comprueba(/Constancia de situación fiscal \(si aplica\)\. Solo si quieres tu factura con tus datos\. Tuya, como persona solicitante/.test(req) && !/\[pendiente/.test(req) && /Comprobante de domicilio \(si aplica\)\. De luz.*La primera vez se pide; después, solo si cambiaste de domicilio\./.test(req) && !errores.length,
       t('nuevos 4 y 5 y P03: «Pasos y requisitos» lista la constancia de la persona solicitante y el comprobante de domicilio, que se pide la primera vez (ficha D2, 14/12/2026)'));
     await c.close();
   });
@@ -8854,7 +8855,7 @@ async function textosCorreos(navegador, ancho, alto) {
     const vistos = await page.evaluate(() => {
       const cita = 'miércoles 16 de diciembre de 2026 a las 10:30', sede = 'Vivero Nezahualcóyotl';
       const d = { folio: 'APD-S-2026-00001', dato: 'para quién trabajas', sede, dias: 10, limite: 'viernes 15 de enero de 2027', ultima: true, cita, publico: true, fecha: '16/12/2026', informes: 'de lunes a viernes, de 9:00 a 15:00',
-        anterior: '14/12/2026', fechas: 'del lunes 11 de enero de 2027 al viernes 15 de enero de 2027', hora: '09:00', lugar: 'Aula de capacitación del Vivero Nezahualcóyotl', examen: cita, enMarcha: true, tipo: 'poda y derribo', vence: '16 de diciembre de 2027', desde: 'miércoles 20 de enero de 2027', hasta: 'martes 19 de enero de 2027' };
+        anterior: '14/12/2026', fechas: 'del lunes 11 de enero de 2027 al viernes 15 de enero de 2027', hora: '09:00', lugar: 'Aula de capacitación del Vivero Nezahualcóyotl', examen: cita, que: 'curso', enMarcha: true, tipo: 'poda y derribo', vence: '16 de diciembre de 2027', desde: 'miércoles 20 de enero de 2027', hasta: 'martes 19 de enero de 2027' };
       const caja = document.createElement('div');
       document.querySelector('main').replaceChildren(caja);
       return Object.keys(APD_CORREO.TEXTOS).map((k) => {
@@ -12314,6 +12315,183 @@ async function documentosTramite(navegador) {
   } finally { await c.close(); }
 }
 
+/* ── Documentos, avisos y correos que decían algo incorrecto (auditoría 2026-12-29, bloque 2; SOLO=documentos2) ──
+   Una comprobación por cada texto corregido, con el caso ficticio que lo enseñaba o con el cambio de datos que lo provoca. */
+async function documentosAvisosCorreos(navegador) {
+  const t = (m) => `[documentos2] ${m}`;
+  const par = (d, k) => d.parametro.find((x) => x.clave === k);
+  const deFolio = (d, f) => d.solicitud.find((s) => s.folio === f);
+  const G3 = datos.grupo.find((g) => g.estado === 'en_curso');
+  const insG3 = datos.inscripcion.filter((i) => i.grupo_id === G3.id && i.activa);
+  const s3 = datos.solicitud.find((s) => insG3.some((i) => i.solicitud_id === s.id) && s.estado === 'inscrita');
+  /* Una página con los datos cambiados y la sesión de una persona; devuelve lo que se lee en «donde» */
+  const ve = async (url, { sesion, cambia, donde = 'main', ancho = 390, haz, antes } = {}) => {
+    const { c, page, errores } = await contexto26(navegador, ancho, ancho < 600 ? 844 : 900);
+    try {
+      if (sesion) await c.addInitScript((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), sesion);
+      if (cambia) await c.route('**/datos/ficticios.json*', (r) => { const d = structuredClone(datos); cambia(d); return r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+      await page.goto(BASE + url);
+      if (antes) { await antes(page); await page.reload(); }
+      await page.waitForFunction((q) => { const n = document.querySelector(q); return n && n.textContent.trim() && !/Cargando/.test(n.innerText); }, donde, { timeout: 8000 });
+      await page.waitForFunction(() => { const x = document.querySelector('[data-cargando]'); return !x || !x.getClientRects().length || !/Cargando/.test(x.textContent); }, null, { timeout: 8000 });
+      const m = haz ? await haz(page) : (await page.locator(donde).evaluateAll((l) => l.map((x) => x.textContent).join(' '))).replace(/\s+/g, ' ');
+      await sinDesborde(page, t(url.split('&perfil')[0]));
+      comprueba(!errores.length, t(`${url.split('&perfil')[0]}: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
+      return m;
+    } finally { await c.close(); }
+  };
+  const ficha = (f) => `article[data-folio="${f}"]`;
+
+  // B2-01 · El lugar del curso, igual en los seis sitios que lo dicen, y también después de cambiarlo en «Configuración»
+  const lugares = [['tramites.html', ficha(s3.folio), s3.solicitante_id], [`documento.html?doc=curso&folio=${s3.folio}`, '.doc-hoja', s3.solicitante_id],
+    [`documento.html?doc=asistencia&grupo=${G3.folio}&perfil=administracion`, '.doc-hoja'], [`grupo.html?folio=${G3.folio}&perfil=capacitacion`, 'main'], ['mis-grupos.html?perfil=instructor', 'main']];
+  const otro = 'Centro de prueba, calle Ficticia 1';
+  for (const [caso, valor, cambia] of [['el de hoy', par(datos, 'curso_lugar').valor, null], ['otro en «Configuración»', otro, (d) => { par(d, 'curso_lugar').valor = otro; }]]) {
+    const mal = [];
+    for (const [url, donde, sesion] of lugares) {
+      const m = await ve(url, { sesion, donde, cambia });
+      if (!m.includes(valor) || (cambia && new RegExp(`${otro}, Canal de Chalco`).test(m))) mal.push(url);
+    }
+    comprueba(!mal.length, t(`lugar del curso, ${caso}: la persona, el personal, el aviso y la lista leen «${valor}»${mal.length ? '; no en ' + mal.join(', ') : ''}`));
+  }
+  for (const [clave, que] of [['curso_lugar', 'curso'], ['examen_lugar', 'examen']]) {
+    const m = await ve(`configuracion.html?perfil=capacitacion&hecho=parametro&clave=${clave}`, { ancho: 1280, donde: '[data-resultado]', haz: async (page) => {
+      await page.waitForSelector('[data-resultado] .correo-cuerpo', { state: 'attached', timeout: 8000 });
+      return (await page.locator('[data-resultado]').textContent()).replace(/\s+/g, ' ');
+    } });
+    comprueba(m.includes('también a los grupos que no han terminado') && m.includes(`Cambió el lugar de tu ${que}`) && m.includes(par(datos, clave).valor), t(`«Configuración»: al cambiar el lugar del ${que} dice que vale para los grupos sin terminar y avisa a quienes ya tienen grupo`));
+  }
+
+  // Fuera de la sede, el correo del lugar nuevo no manda a «Cómo llegar»: ahí no hay dirección ni mapa que mostrar
+  for (const [caso, cambia, dice] of [['en la sede', null, true], ['fuera de la sede', (d) => { par(d, 'curso_lugar').valor = otro; }, false]]) {
+    const m = await ve('configuracion.html?perfil=capacitacion&hecho=parametro&clave=curso_lugar', { ancho: 1280, donde: '[data-resultado]', cambia, haz: async (page) => {
+      await page.waitForSelector('[data-resultado] .correo-cuerpo', { state: 'attached', timeout: 8000 });
+      return (await page.locator('[data-resultado]').textContent()).replace(/\s+/g, ' ');
+    } });
+    comprueba(/Cómo llegar está en/.test(m) === dice, t(`correo del lugar nuevo, ${caso}: ${dice ? 'dice' : 'no dice'} dónde está «Cómo llegar»`));
+  }
+  // El grupo que ya terminó conserva el lugar y las horas que tuvo, aunque «Configuración» cambie después (la base los guarda)
+  const terminado = datos.grupo.find((g) => g.estado === 'concluido' && datos.inscripcion.some((i) => i.grupo_id === g.id));
+  const suya = datos.solicitud.find((s) => datos.inscripcion.some((i) => i.grupo_id === terminado.id && i.solicitud_id === s.id));
+  const nuevos = { curso_lugar: otro, examen_lugar: 'Otro centro de prueba', examen_hora: '13:15', curso_hora_salida: '14:20' };
+  for (const [url, donde] of [[`documento.html?doc=curso&folio=${suya.folio}&perfil=administracion`, '.doc-hoja'], [`documento.html?doc=asistencia&grupo=${terminado.folio}&perfil=administracion`, '.doc-hoja'], [`grupo.html?folio=${terminado.folio}&perfil=capacitacion`, 'main']]) {
+    const antesDe = await ve(url, { donde });
+    const despues = await ve(url, { donde, cambia: (d) => { for (const [k, v] of Object.entries(nuevos)) par(d, k).valor = v; } });
+    comprueba(antesDe === despues && antesDe.includes(terminado.curso_lugar), t(`${url.split('&perfil')[0]}: el grupo terminado conserva su lugar y sus horas aunque «Configuración» cambie`));
+  }
+  // Sólo los grupos cerrados traen lo guardado
+  const cerrados = await ve('grupos.html?perfil=capacitacion', { ancho: 1280, haz: (page) => page.evaluate(async () => { const d = await APD.cargar(); const g = d.grupo.filter((x) => ['concluido', 'cancelado'].includes(x.estado)); return { todos: g.length, con: g.filter((x) => x.curso_lugar && x.hora_salida && x.examen_lugar).length, vivos: d.grupo.filter((x) => !g.includes(x) && x.curso_lugar).length }; }) });
+  comprueba(cerrados.todos > 0 && cerrados.con === cerrados.todos && !cerrados.vivos, t(`los ${cerrados.todos} grupos terminados o cancelados traen su lugar y sus horas, y ninguno de los que siguen`));
+  // En la simulación, con cambios de «Configuración» antes y después: el que se cancela o termina guarda lo de ese momento
+  const G4 = datos.grupo.find((g) => g.estado === 'en_integracion');
+  const cambiado = await ve('grupos.html?perfil=capacitacion', { ancho: 1280,
+    // El grupo en curso ya presentó su examen ayer y sólo falta una calificación, que se captura entre los dos cambios
+    cambia: (d) => {
+      const g = d.grupo.find((x) => x.id === G3.id);
+      g.fecha_inicio = new Date(Date.parse(`${datos.fecha_corte}T12:00:00Z`) - g.dias_duracion * 864e5).toISOString().slice(0, 10);
+      d.asistencia = d.asistencia.filter((a) => !insG3.some((i) => i.id === a.inscripcion_id));
+      for (const i of insG3) for (let dia = 1; dia <= g.dias_duracion; dia += 1) d.asistencia.push({ inscripcion_id: i.id, dia, asistio: i === insG3[0], capturada_por: 'instructor.ficticio', capturada_en: `${g.fecha_inicio}T09:00:00-06:00` });
+    },
+    antes: (page) => page.evaluate(([g4, ins]) => {
+      const en = (n) => new Date(Date.now() - n * 1000).toISOString();
+      const lugar = (valor, n) => ({ tipo: 'parametro', clave: 'curso_lugar', valor, perfil: 'administracion', motivo: 'Prueba automática', por: 'admin.ficticio', en: en(n) });
+      const K = APD_ARCHIVOS_PRUEBA.CLAVES;
+      localStorage.setItem(K.configuracion, JSON.stringify([lugar('Salón A de prueba', 40), lugar('Salón B de prueba', 10)]));
+      localStorage.setItem(K.grupos, JSON.stringify([{ tipo: 'cancelar', grupo_id: g4, motivo: 'Prueba automática', perfil: 'administracion', por: 'admin.ficticio', en: en(20) },
+        { tipo: 'pase', inscripcion_id: ins, presente: true, por: 'instructor.ficticio', en: en(30) }]));
+      localStorage.setItem(`${K.examen}${ins}`, JSON.stringify({ inscripcion_id: ins, terminado_en: en(20), calificacion: 9, generado_por: 'instructor.ficticio', preguntas: ['F01'] }));
+    }, [G4.id, insG3[0].id]),
+    haz: (page) => page.evaluate(async (ids) => { const d = await APD.cargar(); return ids.map((id) => { const g = d.grupo.find((x) => x.id === id); return `${g.estado}: ${g.curso_lugar || 'vacío'}`; }).concat(d.grupo.filter((g) => g.curso_lugar).length); }, [G4.id, G3.id, terminado.id]) });
+  comprueba(cambiado[0] === 'cancelado: Salón A de prueba', t(`el grupo que se cancela guarda el lugar de ese momento, no el que se puso después (${cambiado[0]})`));
+  comprueba(cambiado[1] === 'concluido: Salón A de prueba', t(`el grupo que cambió de lugar y luego terminó guarda el nuevo (${cambiado[1]})`));
+  comprueba(cambiado[2] === `concluido: ${terminado.curso_lugar}`, t(`el que ya había terminado conserva el suyo (${cambiado[2]})`));
+
+  // B3-05, F2-01 y hora del examen · Los documentos de un grupo llevan las reglas con que se creó y su hora de examen
+  const cambiaCurso = (d) => { for (const c of d.curso) c.dias_duracion = 9; Object.assign(d.grupo.find((g) => g.id === G3.id), { examen_hora: '12:30:00' }); };
+  const aviso = await ve(`documento.html?doc=curso&folio=${s3.folio}`, { sesion: s3.solicitante_id, donde: '.doc-hoja', cambia: cambiaCurso });
+  comprueba(/Día 5, a las 12:30 ·/.test(aviso), t('el aviso del curso dice la hora del examen y conserva los días del grupo aunque el curso cambie después'));
+  const columnas = await ve(`documento.html?doc=asistencia&grupo=${G3.folio}&perfil=administracion`, { donde: '.doc-hoja', cambia: cambiaCurso, haz: (page) => page.locator('.doc-tabla-asistencia thead th').count() });
+  const deHoy = await ve(`documento.html?doc=asistencia&grupo=${G3.folio}&perfil=administracion`, { donde: '.doc-hoja', haz: (page) => page.locator('.doc-tabla-asistencia thead th').count() });
+  comprueba(columnas === deHoy, t(`la lista de asistencia conserva sus ${deHoy} columnas aunque el curso cambie después (${columnas})`));
+
+  // B3-02, B3-04 y B3-06 · Impresos: una hoja para la cita y para diez personas; con 25, la segunda hoja lleva personas
+  const hojas = (page) => page.pdf({ preferCSSPageSize: true }).then((b) => (b.toString('latin1').match(/\/Type \/Page\b/g) || []).length);
+  const conCita = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && s.cita_en && s.factura_con_datos);
+  comprueba(await ve(`documento.html?doc=cita&folio=${conCita.folio}&perfil=administracion`, { donde: '.doc-hoja', haz: hojas }) === 1, t('la constancia de la cita se imprime en una hoja'));
+  comprueba(await ve(`documento.html?doc=asistencia&grupo=${G3.folio}&perfil=administracion`, { donde: '.doc-hoja', haz: hojas }) === 1, t(`la lista de asistencia de ${insG3.length} personas se imprime en una hoja`));
+  const sinDoc = await ve('documento.html?doc=curso&folio=APD-S-2026-99999&perfil=administracion', { haz: (page) => page.locator('[data-accion="imprimir"], .doc-barra-acciones button').evaluateAll((l) => l.filter((x) => x.getClientRects().length).length) });
+  comprueba(sinDoc === 0, t('un documento que no existe no ofrece «Imprimir»'));
+
+  // B2-02 y B8-01 · La pausa dura el día en que se puso, aunque la cita fuera de otro día, y manda sobre la cita nueva
+  const enPausa = datos.cita.find((c) => c.resultado === 'en_pausa' && c.pausada_en.startsWith(datos.fecha_corte));
+  const sp = datos.solicitud.find((s) => s.id === enPausa.solicitud_id);
+  const ayer = (d) => { const c = d.cita.find((x) => x.solicitud_id === sp.id && x.resultado === 'en_pausa'); c.programada_en = c.programada_en.replace(datos.fecha_corte, '2026-12-08'); deFolio(d, sp.folio).cita_en = c.programada_en; };
+  // La segunda cita se pone en pausa en la propia prueba: sólo así queda también el motivo de la cita nueva
+  const otraCita = (d) => { Object.assign(d.cita.find((x) => x.solicitud_id === sp.id), { resultado: 'pendiente', pausada_en: null, observacion: null });
+    for (const x of d.documento) if (x.solicitud_id === sp.id && x.requisito === 'comprobante_domicilio') Object.assign(x, { estado: 'cargado', observacion: '' });
+    d.cita.unshift(Object.assign({}, enPausa, { resultado: 'no_se_presento', pausada_en: null, observacion: null, programada_en: '2026-12-02T10:00:00-06:00', creada_en: '2026-11-25T13:00:00-06:00' })); };
+  const ponPausa = (page) => page.evaluate(async ([folio, cita]) => { const d = await APD.cargar(); localStorage.setItem(APD_ARCHIVOS_PRUEBA.CLAVES.cotejos, JSON.stringify({ [folio]: [{ resultado: 'pausa', en: new Date().toISOString(), dia: APD.hoy(d), cita_en: cita, desde: 'pendiente', atendio: 'revision.ficticia',
+    datos: { coincide_comprobante_domicilio: 'no', diferencia_comprobante_domicilio: 'El impreso es de otro mes.' } }] })); }, [sp.folio, enPausa.programada_en]);
+  for (const [caso, cambia, antes] of [['la cita era de ayer y se atendió hoy', ayer], ['es su segunda cita', otraCita, ponPausa]]) {
+    const m = await ve('tramites.html', { sesion: sp.solicitante_id, donde: ficha(sp.folio), cambia, antes });
+    comprueba(!/pausa del .* venció/.test(m) && /Cárgalo aquí/.test(m) && !/no te presentaste/i.test(m), t(`pausa puesta hoy, ${caso}: sigue vigente y dice qué documento cargar`));
+  }
+  const vencida = datos.solicitud.find((s) => datos.cita.some((c) => c.solicitud_id === s.id && c.resultado === 'en_pausa' && !c.pausada_en.startsWith(datos.fecha_corte)));
+  comprueba(/La pausa del 08\/12\/2026 venció/.test(await ve('tramites.html', { sesion: vencida.solicitante_id, donde: ficha(vencida.folio) })), t('pausa de ayer: «La pausa del 08/12/2026 venció»'));
+
+  // B2-03 · Se acabaron las oportunidades: a quien tuvo cita se le dice qué hacer si ya pagó; a quien no, que no pagó
+  const agotada = datos.solicitud.find((s) => s.estado === 'concluida_sin_atender' && /^Se agotaron las oportunidades de corrección/.test(s.motivo_cierre || ''));
+  const cierre = (con) => ve('tramites.html', { sesion: agotada.solicitante_id, donde: ficha(agotada.folio), cambia: (d) => { d.cita = d.cita.filter((c) => c.solicitud_id !== agotada.id); if (con) d.cita.push(Object.assign({}, enPausa, { solicitud_id: agotada.id, resultado: 'con_observaciones', programada_en: '2026-11-20T10:00:00-06:00', pausada_en: null })); } });
+  const [conC, sinC] = [await cierre(true), await cierre(false)];
+  comprueba(/Si ya pagaste, acude al/.test(conC) && !/Si ya pagaste/.test(sinC), t('cierre por oportunidades agotadas: «Si ya pagaste, acude…» sólo a quien tuvo cita'));
+
+  // C5-06, C5-08, C7-03 · «Mis trámites» no manda a hacer lo que no se puede ni promete una fecha que ya pasó
+  const s62 = deFolio(datos, 'APD-S-2026-00062');
+  const m62 = await ve('tramites.html', { sesion: s62.solicitante_id, donde: ficha(s62.folio) });
+  comprueba(/La revisión va con retraso/.test(m62) && !/a más tardar el/.test(m62), t(`${s62.folio}, con el plazo de revisión pasado: dice que va con retraso y no promete la fecha vencida`));
+  const suspende = (d) => { d.inscripcion.find((i) => i.solicitud_id === s3.id && i.activa).examen_suspendido = { motivo: 'Consultó su teléfono durante el examen.', en: '2026-12-09T11:00:00-06:00' }; };
+  const mSusp = await ve('tramites.html', { sesion: s3.solicitante_id, donde: ficha(s3.folio), cambia: suspende });
+  comprueba(/Examen suspendido/.test(mSusp) && /teléfono durante el examen/.test(mSusp) && /Habla con quien aplica/.test(mSusp) && !/presentas el examen/.test(mSusp), t('examen suspendido: «Mis trámites» lo dice, con el motivo y qué hacer'));
+  comprueba(/Examen suspendido/.test(await ve(`grupo.html?folio=${G3.folio}&perfil=capacitacion`, { cambia: suspende })), t('examen suspendido: la ficha del grupo también lo dice'));
+
+  // C2-02 · «Revisar»: qué documentos trae una renovación, según el caso
+  const ren = datos.solicitud.find((s) => s.modalidad === 'renovacion' && s.estado === 'enviada');
+  for (const [caso, cambia, debe, no] of [['registro anterior', null, /Primera renovación .* carga todos sus documentos\.$/, null],
+    ['de este sistema, a público en general', (d) => { d.acreditacion.find((a) => a.id === ren.acreditacion_anterior_id).origen = 'sistema'; deFolio(d, ren.folio).factura_con_datos = false; }, /solo carga los documentos que cambiaron .* No lleva constancia/, /y su constancia/]]) {
+    const m = await ve(`revisar.html?folio=${ren.folio}&perfil=revision_cotejo`, { cambia, donde: '[data-renovacion]', ancho: 1280 });
+    comprueba(debe.test(m) && !(no && no.test(m)), t(`«Revisar», renovación (${caso}): «${m}»`));
+  }
+
+  // B2-03, C5-10 · Los correos: S7 a quien tuvo cita, T2 con su límite y la pausa con su final; C5-07, observaciones sin recortar
+  await (async () => {
+    const { c, page } = await contexto26(navegador, 390, 844);
+    try {
+      await page.goto(BASE + 'cuenta.html');
+      await page.waitForFunction(() => window.APD_CORREO && window.APD);
+      const x = await page.evaluate(() => {
+        const d = { folio: 'APD-S-2026-00001', sede: 'Vivero Nezahualcóyotl', informes: 'de lunes a viernes, de 9:00 a 15:00', limite: 'viernes 15 de enero de 2027', cita: 'x' };
+        const dice = (k) => JSON.stringify(APD_CORREO.TEXTOS[k](d));
+        return { s7: dice('S7'), s7c: dice('S7.con_cita'), t2: dice('T2.con_observaciones'), pausa: dice('T2.pausa'),
+          obs: [APD.observacionDe('Comprobante de domicilio', 'El comprobante de domicilio corregido no muestra la fecha.'), APD.observacionDe('Comprobante de domicilio', 'El comprobante de domicilio no muestra la fecha.')] };
+      });
+      comprueba(/ya pagaste/.test(x.s7c) && !/ya pagaste/.test(x.s7), t('correo S7: a quien tuvo cita, a dónde acudir si ya pagó'));
+      comprueba(/15 de enero de 2027; si no, se cierra/.test(x.t2) && /La pausa termina hoy/.test(x.pausa), t('correo T2: hasta cuándo corregir, y que la pausa termina hoy'));
+      comprueba(/domicilio corregido no muestra/i.test(x.obs[0]) && /: no muestra/i.test(x.obs[1]), t(`las observaciones no se recortan a media frase («${x.obs.join('» y «')}»)`));
+    } finally { await c.close(); }
+  })();
+
+  // C5-03, C5-05 · «Pasos y requisitos»: sólo lo que trae la persona, y la constancia sólo para su factura
+  const req = await ve('pasos-y-requisitos.html', { cambia: null });
+  comprueba(/Constancia de situación fiscal \(si aplica\)\. Solo si quieres tu factura con tus datos/i.test(req) && !/Se hace al recoger tu credencial|Se entrega en la cita de cotejo documental/.test(req) && /registro anterior/.test(req) && /se daña/.test(req),
+    t('«Pasos y requisitos»: la constancia sólo si quiere su factura con sus datos, sin lo que hace el personal'));
+
+  // C7-04 · «Facturación» no dice «pago verificado» antes de la cita · B5-01 · la insignia del tipo cabe en teléfonos angostos
+  const fac = datos.solicitud.find((s) => s.estado === 'validada_en_linea' && s.cita_en && !datos.cita.some((c) => c.solicitud_id === s.id && c.resultado));
+  if (fac) comprueba(!/pago verificado/.test(await ve(`factura.html?folio=${fac.folio}&perfil=facturacion`, { ancho: 1280 })), t(`factura de ${fac.folio}, antes de su cita: no dice «pago verificado»`));
+  for (const ancho of [320, 360]) await ve('tramites.html', { ancho, sesion: s3.solicitante_id, donde: ficha(s3.folio) });
+  comprueba(!/\bcostos?\b/i.test(await ve('ayuda.html?perfil=administracion', { ancho: 1280 })), t('la ayuda del personal no manda a cambiar costos en «Configuración»'));
+}
+
 /* ── Dónde pagar (P18, Liber 21/12/2026; SOLO=pago) ──
    «Mis trámites» (cita y reposición por pagar) y el documento de la cita dicen los datos de la cuenta y un solo pago con el
    IVA incluido. La CLABE cuadra con su dígito verificador y contiene la cuenta: un número mal copiado mandaría el pago a
@@ -14113,8 +14291,8 @@ async function sinInternet(navegador, ancho, alto) {
     const { c, page, errores } = await contexto26(navegador, ancho, alto);
     await page.goto(BASE + `asistencia.html?folio=${G}`);
     await page.waitForSelector('.asistencia-fila');
-    // Los avisos se pintan antes de que la pantalla termine de prepararse: se espera a que el menú tenga sus acciones
-    const accion = () => page.waitForFunction(() => typeof window.APD_PRUEBAS_AQUI === 'function' && APD_PRUEBAS_AQUI()[0][0]).then((h) => h.jsonValue());
+    // La pantalla la publica al final de su carga: al recargar, el aviso de la cola puede salir antes
+    const accion = async () => { await page.waitForFunction(() => window.APD_PRUEBAS_AQUI); return page.evaluate(() => APD_PRUEBAS_AQUI()[0][0]); };
     comprueba(await accion() === 'Quitar la conexión', t('el menú de pruebas quita la conexión'));
     await page.evaluate(() => APD_PRUEBAS_AQUI()[0][1]());
     await marcaTodas(page, 0);
@@ -14308,6 +14486,7 @@ try {
   if (toca('catalogos', 'catalogos2')) await parte('catálogos, sin guardar', () => catalogosSinGuardar(navegador));
   // Documentos del trámite (13/12/2026): la credencial y quién la firma
   if (toca('documentos')) await parte('documentos del trámite', () => documentosTramite(navegador));
+  if (toca('documentos2')) await parte('documentos, avisos y correos corregidos', () => documentosAvisosCorreos(navegador));
   // Entregar la credencial (P203, 13/12/2026): lista, emisión, fotografía, comprobante y entrega
   if (toca('entrega')) {
     await parte('entregar la credencial en teléfono', () => entregaCredencial(navegador, 390, 844));

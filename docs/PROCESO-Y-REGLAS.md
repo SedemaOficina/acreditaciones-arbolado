@@ -410,7 +410,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 22/12/2026.*
 
-**R26.** Sede única: el Vivero Nezahualcóyotl, Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco. La cita de cotejo documental, el curso y el examen, en el Vivero (el examen, por decisión del 2026-12-27); la entrega, en su oficina. Lugar y horarios son parámetros de nivel A: curso_lugar, curso_hora_entrada y curso_hora_salida (9:00 a 15:00), examen_lugar y examen_hora (vacía: el examen es el último día del curso sin hora aparte). Los cambia administración o Capacitación; Capacitación puede además fijar con motivo la hora del examen de un grupo. Instructor, sede y primer día son obligatorios para confirmar.
+**R26.** Sede única: el Vivero Nezahualcóyotl, Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco. La cita de cotejo documental, el curso y el examen, en el Vivero (el examen, por decisión del 2026-12-27); la entrega, en su oficina. Lugar y horarios son parámetros de nivel A: curso_lugar, curso_hora_entrada y curso_hora_salida (9:00 a 15:00), examen_lugar y examen_hora (vacía: el examen es el último día del curso sin hora aparte). El lugar que se guarda vale también para los grupos que no han terminado, y se avisa por correo a quienes ya tienen grupo (2026-12-29). Al terminar o cancelarse, el grupo guarda el lugar y las horas que tuvo, y un cambio posterior ya no altera sus documentos. Los cambia administración o Capacitación; Capacitación puede además fijar con motivo la hora del examen de un grupo. Instructor, sede y primer día son obligatorios para confirmar.
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 20/12/2026.*
 

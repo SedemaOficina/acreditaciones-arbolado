@@ -98,8 +98,11 @@
        persona, T3 (sin decir qué observó el personal); a la Dirección no se le avisa (P79, Liber, 21/12/2026). */
     function correoDelCotejo(resultado, cita) {
       const noEs = resultado === 'no_es_la_persona';
-      APD_CORREO.muestra($('section[data-resultado]'), { clave: noEs ? 'T3' : 'T2', caso: noEs ? '' : resultado, para: 'personal', a: APD_CORREO.de(p),
-        datos: { folio: s.folio, cita, sede: APD.sede(datos).nombre, informes: APD.informes(datos) } });
+      const sale = (limite) => APD_CORREO.muestra($('section[data-resultado]'), { clave: noEs ? 'T3' : 'T2', caso: noEs ? '' : resultado, para: 'personal', a: APD_CORREO.de(p),
+        datos: { folio: s.folio, cita, limite, sede: APD.sede(datos).nombre, informes: APD.informes(datos) } });
+      if (resultado !== 'con_observaciones') return sale();
+      // Hasta cuándo puede corregir, de lo recién guardado, como S2 (auditoría 2026-12-29, C5-10)
+      return APD.cargar().then((nuevos) => sale(fechaLarga(APD.limiteCorreccion(nuevos, nuevos.solicitud.find((x) => x.folio === s.folio) || s))));
     }
 
     /* ----- Cabeza: la cita, la solicitud y la persona ----- */
@@ -135,7 +138,7 @@
     $('[data-persona]').replaceChildren(el('div', { class: 'persona-con-foto' }, [foto, el('div', {}, [datosLista([
       ['Persona', nombre],
       ['CURP', p.curp],
-      ['Número de expediente', p.numero_expediente || 'Se abre al terminar este cotejo documental'],
+      ['Número de expediente', el('span', { 'data-expediente': '', texto: p.numero_expediente || 'Se abre al terminar este cotejo documental' })],
       ...APD.adscripcionPares(datos, s, 'Adscripción'),
       ['Acreditación que renueva', anterior ? `${anterior.numero}, vence el ${fechaCorta(anterior.vence_en)}` : '']
     ])])]));
@@ -170,9 +173,9 @@
       datosPersona.addEventListener('keydown', (e) => { if (e.key === 'Escape' && datosPersona.open) { datosPersona.open = false; $('summary', datosPersona).focus(); } });
       document.addEventListener('click', (e) => { if (datosPersona.open && !datosPersona.contains(e.target)) datosPersona.open = false; });
     }
-    // Una pausa sólo dura el día de la cita: después la base la rechaza y la solicitud regresa con observaciones
+    // Una pausa sólo dura el día en que se puso: después la base la rechaza y la solicitud regresa con observaciones
     // (auditoría de tareas, M6; P80)
-    const diaPausa = retoma ? P.diaDe(pausa.cita_en || s.cita_en) : null;
+    const diaPausa = APD.diaDePausa(s);
     const pausaVencida = retoma && diaPausa < APD.hoy(datos);
     if (pausaVencida) {
       APD.avisoQuieto($('[data-retoma]'), { tono: 'bloqueo', titulo: `La pausa venció el ${fechaLarga(diaPausa)}`,
@@ -571,7 +574,7 @@
             if (csf && !A) return mal(noGuardo());
             return (csf ? A.guardaDocumento(s.folio, 'constancia_situacion_fiscal', csf, { en: enCsf, estado: 'aceptado', motivo: 'factura_en_cita', cargado_por: P.REVISORA.usuario }).then(() => true, () => false) : Promise.resolve(true)).then((guardo) => {
               if (!guardo) return mal(noGuardo());
-              const registrado = P.guardaCotejo(s.folio, Object.assign({ resultado, datos: d, en, cita_en: s.cita_en, desde, atendio: P.REVISORA.usuario },
+              const registrado = P.guardaCotejo(s.folio, Object.assign({ resultado, datos: d, en, dia: APD.hoy(datos), cita_en: s.cita_en, desde, atendio: P.REVISORA.usuario },
                 retoma ? { pausa_real: pausa.real } : {}, simulada ? { simulada: true } : {}));
               if (!registrado) return quitaCsf().then(() => mal(noGuardo()));
               // Después: lo que quedó, como la respuesta de la API (el expediente que asignó, por ejemplo). Si la base no lo
@@ -612,7 +615,7 @@
             'Al confirmar el grupo, la persona ve en «Mis trámites» las fechas, la hora de entrada y dónde presentarse.']],
           pausa: ['proceso', 'En pausa: espera el documento correcto', `${nombre} ya ve en «Mis trámites» qué no coincidió.`, [
             `${nombre} carga el documento correcto desde «Mis trámites».`,
-            'Cuando regrese, búsquela en las citas del día.',
+            P.diaDe(s.cita_en) === APD.hoy(datos) ? 'Cuando regrese, búsquela en las citas del día.' : `Cuando regrese, búsquela en las citas del ${fechaCorta(s.cita_en)}.`,
             'Retome el cotejo documental: solo se coteja el documento que no coincidió.']],
           con_observaciones: ['atencion', 'Regresa con observaciones', `${nombre} ya ve en «Mis trámites» qué no coincidió.`, [
             `${nombre} corrige y reenvía su solicitud.`,
@@ -623,6 +626,8 @@
           no_es_la_persona: ['rechazo', 'No se atendió: solicitud concluida y cuenta bloqueada', `La solicitud se dio por concluida (art. 36). ${nombre} no puede entrar a su cuenta hasta que la Dirección aclare su identidad y la desbloquee.`]
         };
         const [tono, titulo, texto, pasos] = HECHO[resultado];
+        // El número ya se asignó: la ficha deja de decir que «se abre al terminar» (auditoría 2026-12-29, C2-03)
+        if (resultado === 'terminado' && expediente) for (const n of $$('[data-expediente]')) n.textContent = expediente;
         form.hidden = true;
         $('[data-con-formulario]').hidden = true;
         sinGuardar = false;

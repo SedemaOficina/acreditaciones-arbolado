@@ -849,6 +849,19 @@ const casos = [
        ASSERT (SELECT estado FROM apd.grupo WHERE id = (SELECT id FROM g)) = 'en_integracion';
        ASSERT (SELECT fecha_inicio FROM apd.grupo WHERE id = (SELECT id FROM g)) = '2026-12-28';
      END $$;`],
+  // El lugar y las horas del grupo cerrado (decisión 2026-12-29): los que tuvo; el grupo que sigue toma los de «Configuración»
+  ['El grupo que se cierra guarda su lugar y sus horas; un cambio posterior no los toca', 'ok', null, `
+     ${CAMBIA('curso_lugar', 'Salón de prueba')} ${CAMBIA('examen_hora', '10:30')}
+     UPDATE apd.grupo SET estado = 'cancelado', motivo_cancelacion = 'Prueba' WHERE id = ${GRUPO_INTEGRACION};
+     ${CAMBIA('curso_lugar', 'Otro salón de prueba')} ${CAMBIA('examen_hora', '11:00')}
+     DO $$ BEGIN
+       ASSERT (SELECT (curso_lugar, hora_salida, examen_lugar, examen_hora) FROM apd.grupo WHERE id = ${GRUPO_INTEGRACION})
+            = ('Salón de prueba'::text, '15:00'::time, 'Vivero Nezahualcóyotl'::text, '10:30'::time);
+       ASSERT (SELECT (curso_lugar IS NULL) AND (examen_lugar IS NULL) FROM apd.grupo WHERE id = ${GRUPO_EN_CURSO});
+       ASSERT (SELECT bool_and(curso_lugar = 'Aula de capacitación del Vivero Nezahualcóyotl') FROM apd.grupo WHERE estado = 'concluido');
+     END $$;`],
+  ['El lugar que guardó un grupo no lo cambia la API', { sqlstate: '42501' }, null, `
+     UPDATE apd.grupo SET curso_lugar = 'Otro' WHERE estado = 'concluido';`],
   ['Cancelar un grupo exige motivo', { codigo: 'cancelacion_sin_motivo' }, null, `
      UPDATE apd.grupo SET estado = 'cancelado' WHERE id = ${GRUPO_INTEGRACION};`],
 

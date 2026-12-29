@@ -1063,6 +1063,22 @@
       "titulo": "Lineamientos: que la factura con reducción no se lea como un pago incompleto",
       "recomendacion": "El artículo 52 dice que el importe pagado no podrá ser menor al monto de la cuota. Propuesta: agregar «con la reducción que, en su caso, proceda conforme al artículo 51».",
       "lineamientos": "Anteproyecto 0.20: Art. 52."
+    },
+    {
+      "id": "P290",
+      "grupo": "verificacion",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "En teléfono, tres avisos quedan justo debajo de lo que se ve",
+      "recomendacion": "Ya pasaba en la 0.186. «Se regresó el cotejo documental», en ventanilla, queda a 901 de 844 (Safari y Chrome); «Grupo armado» y «Se agregó 1 persona al grupo», en la ficha del grupo, a 848 de 844 (Safari). Propuesta: que la pantalla lleve la vista hasta el aviso, como pide la regla de avisos, y probarlo en los dos navegadores."
+    },
+    {
+      "id": "P291",
+      "grupo": "sia",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "El grupo guarda el lugar y las horas que tuvo cuando se cierra, no el último día del curso",
+      "recomendacion": "Si «Configuración» cambia entre el último día del curso y la última calificación, el documento queda con el lugar nuevo. Se dedujo del código, sin reproducirlo. Propuesta: guardarlos al pasar el último día. Además, solo en la versión de prueba, el grupo que se cierra al cancelar la solicitud de su última persona pendiente guarda el lugar que había al empezar la prueba; la base lo hace bien."
     }
   ],
   "resueltos": [
