@@ -446,15 +446,16 @@
     }
 
     const ins = datos.inscripcion.filter((i) => i.solicitud_id === s.id).pop();
-    // El resultado del curso se muestra mientras es lo último que pasó; con la acreditación emitida ya no aporta
-    if (ins && c && ['aprobada', 'no_acreditada', 'sin_derecho_examen'].includes(s.estado)) {
+    // El resultado del curso se muestra mientras es lo último que pasó; con la credencial entregada ya no aporta
+    const emitida = s.estado === 'acreditada' ? datos.acreditacion.find((x) => x.solicitud_id === s.id) : null;
+    if (ins && c && (['aprobada', 'no_acreditada', 'sin_derecho_examen'].includes(s.estado) || (emitida && !emitida.entregada_en && !emitida.cancelada_en))) {
       const dias = datos.asistencia.filter((a) => a.inscripcion_id === ins.id && a.asistio).length;
       pares.push(['Asistencia', `${dias} de ${c.dias_duracion} ${c.dias_duracion === 1 ? 'día' : 'días'} (mínimo ${c.dias_minimos_asistencia})`]);
       const ex = datos.examen.find((x) => x.inscripcion_id === ins.id);
       if (ex) pares.push(['Calificación', `${Number(ex.calificacion).toFixed(1)} (mínima ${Number(c.calificacion_minima).toFixed(1)})`]);
     }
     if (s.estado === 'acreditada') {
-      const a = datos.acreditacion.find((x) => x.solicitud_id === s.id);
+      const a = emitida;
       if (a) {
         // Lo que importa de una acreditación emitida: su número y su vigencia; va primero
         // Los mismos rótulos que en «Mis acreditaciones» (auditoría integral, textos: vocabulario)
@@ -463,18 +464,21 @@
         if (a.entregada_en) sigue = `Recogiste tu credencial el ${fechaCorta(a.entregada_en)}.`;
         else {
           const entrega = (datos.parametro.find((x) => x.clave === 'entrega_lugar') || {}).valor || '';
-          sigue = { texto: `Tu acreditación se emitió el ${fechaCorta(a.emitida_en)}; tu credencial te espera.`, pasos: ['Recógela en persona, con tu identificación oficial.', 'Ahí te toman la fotografía que lleva tu credencial.', 'Al recibirla, firmas el comprobante de recepción.'] };
+          // Se emite al aprobar, con la fecha del examen (29/12/2026): «hoy mismo» sólo ese día (auditoría integral, media)
+          const hoyMismo = a.emitida_en >= APD.hoy(datos);
+          sigue = { texto: hoyMismo ? 'Aprobaste el examen y tu acreditación ya se emitió.' : `Tu acreditación se emitió el ${fechaCorta(a.emitida_en)}; tu credencial te espera.`,
+            pasos: [hoyMismo ? 'Recoge tu credencial hoy mismo, en la oficina del Vivero, antes de irte.' : 'Recógela en persona, con tu identificación oficial.', 'Ahí te toman la fotografía que lleva tu credencial.', 'Al recibirla, firmas el comprobante de recepción.'] };
           recuadro([['Dónde recogerla', ...lugarDato(datos, `Oficina del ${lugar.nombre}`)]], APD.limpia(entrega) ? el('p', { texto: APD.limpia(entrega) }) : el('p', { class: 'pendiente', texto: 'Pendiente: días y horario de entrega.' }));
         }
       }
     }
-    // La credencial se entrega en la oficina del Vivero, después del examen (decisión 2026-10-18); «hoy mismo» sólo el día
-    // del examen (auditoría integral, media)
-    // El día de la Ciudad de México, no los 10 primeros caracteres del texto: con una hora en UTC («…T01:30:00Z») esos
-    // son el día siguiente (auditoría 2026-10-19, B8-02). APD.diaDe también acepta una fecha sola (AAAA-MM-DD).
-    const delDia = APD.diaDe(s.estado_desde) === APD.hoy(datos);
-    if (s.estado === 'aprobada') recuadro([['Dónde recogerla', ...lugarDato(datos, `Oficina del ${lugar.nombre}`)]]);
-    if (s.estado === 'aprobada') sigue = { texto: 'Aprobaste el examen.', pasos: [delDia ? 'Recoge tu credencial hoy mismo, en la oficina del Vivero, antes de irte.' : 'Recoge tu credencial en la oficina del Vivero.', 'Ahí te toman la fotografía que lleva tu credencial.', 'Al recibirla, firmas el comprobante de recepción.'] };
+    // Aprobada sin acreditación: su institución de gobierno paga en parcialidades y todavía debe (decisión de Liber del
+    // 29/12/2026). Con la renovada cancelada tampoco se emite.
+    if (s.estado === 'aprobada') {
+      sigue = APD.esperaLiquidacion(datos, s)
+        ? { texto: 'Aprobaste el examen.', pasos: ['Tu institución termina de pagar el curso: ese día se emite tu acreditación.', 'Recoges tu credencial en la oficina del Vivero. Aquí verás cuando ya puedas ir.'] }
+        : 'Aprobaste el examen, pero la acreditación que renovabas se canceló: no se emite otra.';
+    }
     if (s.estado === 'no_acreditada') sigue = 'No alcanzaste la calificación mínima. Para obtener la acreditación haces un trámite nuevo, con su pago.';
     if (s.estado === 'sin_derecho_examen') sigue = 'No alcanzaste la asistencia mínima. Para obtener la acreditación haces un trámite nuevo, con su pago.';
     // El motivo es un párrafo: va a todo el ancho, como aviso, después de los datos (auditoría 2026-10-17)

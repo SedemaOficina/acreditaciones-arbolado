@@ -246,7 +246,7 @@ Todo lo de «Mis trámites». Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `tramites`
-- **Devuelve:** `persona.propia`, `solicitud.propia`, `documento.propio`, `cita.propia`, `revision.propia`, `acreditacion.propia`, `reposicion.propia`, `grupo.propio`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `requisito.publico`, `cuota.vigente`, `parametro.publico`, `dias.inhabiles`, `ampliacion.propia`, `curso.reglas`, `correccion.propia`, `solicitud.cotejo_pausa`, `solicitud.cita_motivo`, `solicitud.cita_anterior`, `solicitud.reprogramada_motivo`, `solicitud.reabierta_motivo`, `acreditacion.situacion`
+- **Devuelve:** `persona.propia`, `solicitud.propia`, `documento.propio`, `cita.propia`, `revision.propia`, `acreditacion.propia`, `reposicion.propia`, `grupo.propio`, `inscripcion.basica`, `asistencia.basica`, `examen.resultado`, `organizacion.nombre`, `requisito.publico`, `cuota.vigente`, `parametro.publico`, `dias.inhabiles`, `ampliacion.propia`, `curso.reglas`, `correccion.propia`, `solicitud.cotejo_pausa`, `solicitud.cita_motivo`, `solicitud.cita_anterior`, `solicitud.reprogramada_motivo`, `solicitud.reabierta_motivo`, `solicitud.espera_liquidacion`, `acreditacion.situacion`
 
 #### `GET /perfil`
 
@@ -937,11 +937,11 @@ Entregar el examen. Bloque 6.
 - **Pantallas:** `examen`
 - **Guarda:** `examen` (alta)
 - **Declara a la base:** `usuario_tipo`: sistema · `usuario`: la cuenta del examen en línea
-- **Responde:** `examen.resultado`
+- **Responde:** `examen.resultado`, `solicitud.espera_liquidacion`
 - **Correos:** G4
 - **Rechazos propios:** `sin_derecho_examen`, `fecha_examen`, `sin_pase_de_lista`, `examen_sin_permiso`
 - **Depende de:** P29, P161
-- La calificación la calcula el servidor. Al entregar se borra la sesión del examen.
+- La calificación la calcula el servidor. Si aprueba, la base emite la acreditación con la fecha del examen, sin otra llamada; con parcialidades, queda aprobada. Al entregar se borra la sesión del examen.
 
 ### Personal: credenciales, reposiciones y acreditaciones
 
@@ -949,23 +949,23 @@ Entregar la credencial, reponerla y consultar o cancelar una acreditación.
 
 #### `GET /personal/credenciales`
 
-Credenciales por emitir y por entregar. Bloque 5.
+Credenciales por entregar y las que esperan a que la institución de gobierno liquide. Bloque 5.
 
 - **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
 - **Pantallas:** `credenciales`
-- **Devuelve:** `persona.renglon`, `solicitud.renglon`, `acreditacion.renglon`, `grupo.completo`, `inscripcion.basica`, `examen.resultado`, `documento.reenvio`, `parametro.publico`
+- **Devuelve:** `persona.renglon`, `solicitud.renglon`, `acreditacion.renglon`, `grupo.completo`, `inscripcion.basica`, `examen.resultado`, `documento.reenvio`, `parametro.publico`, `solicitud.espera_liquidacion`
 
 #### `GET /personal/credenciales/:folio`
 
-Emitir y entregar la credencial de una persona. Bloque 5.
+Entregar la credencial de una persona. Bloque 5.
 
 - **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
 - **Pantallas:** `entregar`
-- **Devuelve:** `persona.atencion`, `foto.estado`, `solicitud.renglon`, `acreditacion.renglon`, `examen.resultado`, `inscripcion.basica`, `grupo.completo`, `documento.revision`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`, `acreditacion.entrega_deshecha_en`
+- **Devuelve:** `persona.atencion`, `foto.estado`, `solicitud.renglon`, `acreditacion.renglon`, `examen.resultado`, `inscripcion.basica`, `grupo.completo`, `documento.revision`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`, `acreditacion.entrega_deshecha_en`, `solicitud.espera_liquidacion`
 
 #### `POST /personal/credenciales/:folio/emision`
 
-Emitir la acreditación. Bloque 5.
+Emitir la acreditación que esperaba a que la institución de gobierno liquidara. Bloque 5.
 
 - **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
 - **Pantallas:** `entregar`
@@ -973,6 +973,7 @@ Emitir la acreditación. Bloque 5.
 - **Guarda:** `acreditacion` (alta)
 - **Responde:** 201 con el número que asignó la base. `acreditacion.renglon`
 - **Rechazos propios:** `solicitud_no_aprobada`, `renovacion_de_cancelada`
+- Sólo con parcialidades (factura PPD), cuando Facturación confirma que se liquidaron, y con la fecha del día. Las demás las emite la base al registrar el examen aprobado.
 
 #### `POST /personal/credenciales/:folio/entrega`
 
@@ -1337,6 +1338,7 @@ Datos que hoy calcula la versión de prueba y que calculará el servidor:
 | `solicitud.factura_en_cita` | Verdadero si pidió la factura a su nombre en la cita: sale de la corrección «factura» |
 | `solicitud.organizacion_nombre` | Nombre de la organización de la solicitud |
 | `cita.cierra` | Hora de fin de la pausa: el final del día de la cita |
+| `solicitud.espera_liquidacion` | La solicitud está aprobada y su factura es en parcialidades (PPD): la acreditación espera a que la institución de gobierno liquide |
 | `acreditacion.entrega_deshecha_en` | Sale de la corrección «entrega» más reciente |
 | `acreditacion.situacion` | Vigente, por vencer, vencida o cancelada: `apd.estado_acreditacion` |
 | `configuracion_historial` | Renglones de la bitácora de parámetros, cupos, días inhábiles y catálogos: `en, entidad, id, accion, antes, destino, motivo, fundamento, por` |

@@ -4270,3 +4270,20 @@ Cierra P199. Liber lo aprobó el 29/12/2026.
 - La bandeja abierta en otra pestaña se vuelve a pintar si cambia el plazo o un día inhábil.
 - Pruebas: `SOLO=visual` revisa el último día del plazo, el siguiente, un sábado, un día inhábil y otro plazo; `probar-volumen`, al día.
 - Correos, base y lineamientos, sin cambios (el art. 29 ya dice diez días).
+
+## 2026-12-29 · La acreditación se emite el día del examen
+
+Decisiones de Liber del 29/12/2026. El número de bloque lo pone quien une.
+
+- Base: `apd.emitir_al_aprobar` emite la acreditación al registrar el examen aprobado, con `examen.presentado_en`. También cuando
+  la calificación se registra o se recalcula después. Si la factura es PPD, la solicitud se queda en `aprobada` y se emite a mano
+  al liquidar, con la fecha del día.
+- `examen_captura` bloquea primero la acreditación que se renueva, en el mismo orden que la cancelación: las dos a la vez no se traban.
+- Pantallas: «Entregar la credencial» queda en dos pasos (identidad y fotografía; comprobante y entrega). «Credenciales por
+  entregar» distingue a quien espera el pago de su institución. «Mis trámites», el resultado del examen, la hoja del resultado y la
+  ayuda dicen lo mismo.
+- Datos ficticios: las 16 acreditaciones del sistema llevan la fecha de su examen; APD-S-2026-00059 es de una alcaldía que paga
+  en parcialidades. La exportación ordena la bitácora también por su detalle, para que repetirla no cambie el archivo.
+- Pruebas: cuatro casos en `probar-reglas`, 7e y 7f en `probar-concurrencia`, `SOLO=entrega`, `SOLO=fechas`, `SOLO=recorrido` y el
+  examen con y sin parcialidades en `probar-examen`.
+- Correo G4: el texto no cambia. Lineamientos: se anota la excepción en el art. 45.

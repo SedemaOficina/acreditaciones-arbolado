@@ -430,9 +430,11 @@ async function enviar(ex) {
     const ins = d.inscripcion.find((i) => i.id === reg.inscripcion_id);
     const s = d.solicitud.find((x) => x.id === ins.solicitud_id);
     const e = d.examen.find((x) => x.inscripcion_id === ins.id);
-    return { estado: s.estado, examen: e, folio: s.folio, solicitante: s.solicitante_id, grupo: ins.grupo_id, examen_en: reg.grupo.examen_en };
+    return { estado: s.estado, acreditacion: d.acreditacion.find((x) => x.solicitud_id === s.id), examen: e, folio: s.folio, solicitante: s.solicitante_id, grupo: ins.grupo_id, examen_en: reg.grupo.examen_en };
   }, cod);
-  ok(r.estado === 'aprobada', `C3: el examen aprobado deja la solicitud aprobada (está «${r.estado}»)`);
+  // Decisión de Liber del 29/12/2026: al aprobar se emite sola, con la fecha del examen; la credencial se entrega aparte
+  ok(r.estado === 'acreditada' && r.acreditacion && r.acreditacion.emitida_en === r.examen_en && !r.acreditacion.entregada_en,
+    `C3: el examen aprobado emite la acreditación con la fecha del examen, sin entregar (está «${r.estado}», ${JSON.stringify(r.acreditacion)})`);
   ok(r.examen && r.examen.origen === 'examen_web' && r.examen.calificacion === 10 && r.examen.presentado_en === r.examen_en,
     `C3: la calificación queda en apd.examen, del examen en línea, el día del examen (${JSON.stringify(r.examen)})`);
   ok(enviado && enviado[1] === r.examen_en.split('-').reverse().join('/'), `B14: «Enviado» lleva la fecha del examen, no la real (${enviado && enviado[1]})`);
@@ -440,7 +442,7 @@ async function enviar(ex) {
   await p.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), r.solicitante);
   await p.goto(`${BASE}tramites.html`);
   await p.waitForSelector('[data-solicitudes] .ficha');
-  ok(/Aprobada/.test(await p.textContent('[data-solicitudes]')), 'B3: «Mis trámites» dice que aprobó');
+  ok(/Aprobaste el examen y tu acreditación ya se emitió/.test(await p.textContent('[data-solicitudes]')), 'B3: «Mis trámites» dice que aprobó');
   // Con examen ya no se da de baja (la base: baja_con_examen)
   await p.goto(`${BASE}grupo.html?folio=APD-G-2026-003`);
   await p.waitForSelector('[data-sesion-personal] a', { state: 'attached' });
@@ -450,7 +452,7 @@ async function enviar(ex) {
     const s = d.solicitud.find((x) => x.folio === folio);
     return { estado: s.estado, activa: d.inscripcion.some((i) => i.solicitud_id === s.id && i.activa) };
   }, { folio: r.folio, grupo: r.grupo });
-  ok(baja.estado === 'aprobada' && baja.activa, `C3: quien ya presentó examen no se da de baja (${JSON.stringify(baja)})`);
+  ok(baja.estado === 'acreditada' && baja.activa, `C3: quien ya presentó examen no se da de baja (${JSON.stringify(baja)})`);
   // C 2.5: quien ya tiene la calificación capturada no recibe código ni presenta otro examen
   // APD-G-2026-006 en su viernes, 4/12/2026, todavía en curso (en los ficticios ya cerró: las cinco tienen resultado)
   await p.route('**/datos/ficticios.json*', async (r) => {
@@ -516,8 +518,42 @@ async function enviar(ex) {
   await p.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), r.solicitante);
   await p.goto(`${BASE}tramites.html`);
   await p.waitForSelector('[data-solicitudes] .ficha');
-  ok(r.estado === 'aprobada' && /Aprobada/.test(await p.textContent('[data-solicitudes]')), 'UTC: «Mis trámites» dice que aprobó');
+  ok(r.estado === 'acreditada' && /Aprobaste el examen y tu acreditación ya se emitió/.test(await p.textContent('[data-solicitudes]')), 'UTC: «Mis trámites» dice que aprobó');
   ok(c.errores.length === 0, `UTC sin errores en la consola:\n  ${c.errores.join('\n  ')}`);
+  await c.close();
+}
+
+// ── Institución de gobierno que paga en parcialidades (decisión de Liber del 29/12/2026): aprobar no emite la acreditación ──
+{
+  const c = await contexto(1280);
+  const p = await c.newPage();
+  await c.route('**/datos/ficticios.json*', async (x) => {
+    const j = await (await x.fetch()).json();
+    j.factura.forEach((f) => { f.metodo_pago = 'PPD'; });
+    await x.fulfill({ body: JSON.stringify(j), contentType: 'application/json' });
+  });
+  await p.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
+  await p.waitForSelector('[data-filas] li');
+  const cod = await generar(p, 0);
+  const ex = await c.newPage();
+  await ex.goto(`${BASE}examen.html`);
+  await entraYEmpieza(ex, cod);
+  await ex.evaluate((x) => APD_EXAMEN_API.pruebas.contestar(x, 'bien'), cod);
+  await ex.reload();
+  await ex.waitForSelector('[data-vista="pregunta"]:not([hidden])');
+  await ex.click('.examen-mapa-titulo');
+  await ex.locator('.examen-numero').last().click();
+  await enviar(ex);
+  const sigue = await ex.textContent('[data-resultado-sigue]');
+  ok(/Tu acreditación está en espera/.test(sigue) && !/Recoge hoy/.test(sigue), `parcialidades: el resultado dice que la acreditación espera el pago (${sigue.trim().slice(0, 80)})`);
+  const r = await ex.evaluate(async (codigo) => {
+    const d = await APD.cargar();
+    const ins = d.inscripcion.find((i) => i.id === JSON.parse(localStorage.getItem(`apd.examen.c.${codigo}`)).inscripcion_id);
+    const s = d.solicitud.find((x) => x.id === ins.solicitud_id);
+    return { estado: s.estado, emitidas: d.acreditacion.filter((a) => a.solicitud_id === s.id).length };
+  }, cod);
+  ok(r.estado === 'aprobada' && r.emitidas === 0, `parcialidades: queda aprobada, sin folio ni vigencia (${JSON.stringify(r)})`);
+  ok(c.errores.length === 0, `parcialidades sin errores en la consola:\n  ${c.errores.join('\n  ')}`);
   await c.close();
 }
 

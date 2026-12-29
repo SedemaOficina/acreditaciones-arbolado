@@ -46,7 +46,7 @@ Prioridad:
 | G1 | Grupo asignado | Se envía al confirmar el grupo, al menos 7 días antes del curso, o al agregar a la persona a un grupo ya confirmado: fechas del curso, hora de entrada, sede y asistencia mínima, y que el material de estudio está en «Mis trámites» | Indispensable |
 | G2 | Cambio o cancelación del grupo, o baja | Qué cambió y qué sigue: vuelve a esperar grupo y conserva su lugar por antigüedad. Si la baja es con el curso en marcha, que tomará el curso completo con otro grupo (repaso de la auditoría C8, 23/12/2026) | Indispensable |
 | G3 | Un día antes del curso | Recordatorio | Recomendable |
-| G4 | Resultado del examen | Si aprobó, si no alcanzó la calificación mínima o si no tuvo derecho a examen por faltas, con su calificación y asistencia; si aprobó, que recoge su credencial ese mismo día en la oficina del Vivero Nezahualcóyotl | Recomendable (se le dice el mismo día en la sede) |
+| G4 | Resultado del examen | Si aprobó, si no alcanzó la calificación mínima o si no tuvo derecho a examen por faltas, con su calificación y asistencia; si aprobó, que recoge su credencial ese mismo día en la oficina del Vivero Nezahualcóyotl o, si su institución paga en parcialidades, que su acreditación espera a que termine de pagar | Recomendable (se le dice el mismo día en la sede) |
 
 ## 5. Acreditación y vigencia
 

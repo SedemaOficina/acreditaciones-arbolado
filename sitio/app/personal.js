@@ -777,7 +777,8 @@
   const leeMenu = () => { try { return JSON.parse(global.localStorage.getItem(CLAVE_MENU)) || {}; } catch (e) { return {}; } };
   const guardaMenu = (cambio) => { try { global.localStorage.setItem(CLAVE_MENU, JSON.stringify({ ...leeMenu(), ...cambio })); } catch (e) { /* sin almacenamiento */ } };
 
-  /* Credenciales por entregar (P203): aprobadas sin acreditación (por emitir) y emitidas en el sistema sin entregar ni cancelar;
+  /* Credenciales por entregar (P203): emitidas en el sistema sin entregar ni cancelar, y las aprobadas que
+     esperan a que su institución de gobierno liquide para emitirse (decisión de Liber del 29/12/2026);
      primero las de examen más antiguo. Las usan su página y el globito del menú: [{ s, a, examen }] */
   function credencialesPorEntregar(datos) {
     const examenDe = (s) => {
@@ -786,7 +787,7 @@
     };
     return datos.solicitud.map((s) => {
       const a = datos.acreditacion.find((x) => x.solicitud_id === s.id && x.origen === 'sistema');
-      if (a ? a.entregada_en || a.cancelada_en : s.estado !== 'aprobada') return null;
+      if (a ? a.entregada_en || a.cancelada_en : !APD.esperaLiquidacion(datos, s)) return null;
       return { s, a, examen: examenDe(s) };
     }).filter(Boolean).sort((x, y) => x.examen.localeCompare(y.examen) || x.s.folio.localeCompare(y.s.folio));
   }

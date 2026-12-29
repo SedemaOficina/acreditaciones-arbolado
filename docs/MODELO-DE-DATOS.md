@@ -361,7 +361,7 @@ Padrón de acreditaciones emitidas, del sistema o migradas de Kobo o papel. Su e
 | `solicitante_id` | `uuid` | Sí | Titular |
 | `tipo_acreditacion` | `text` | Sí | poda o dictaminador |
 | `solicitud_id` | `uuid` | No | Solicitud que la originó; vacía si se migró |
-| `emitida_en` | `date` | Sí | Fecha de emisión (Ciudad de México) |
+| `emitida_en` | `date` | Sí | Fecha de emisión (Ciudad de México): la del examen aprobado; con parcialidades, la del día en que la institución de gobierno liquida (decisión del 29/12/2026) |
 | `vigente_desde` | `date` | Sí | Primer día de vigencia: el de la emisión o, en una renovación emitida antes de que venza la anterior, el día siguiente a ese vencimiento (decisión del 26/12/2026). Lo calcula la base |
 | `vence_en` | `date` | Sí | Último día de vigencia: un año después de vigente_desde, menos un día. Lo calcula la base |
 | `entregada_en` | `date` | No | Entrega en persona |

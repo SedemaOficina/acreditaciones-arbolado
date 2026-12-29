@@ -77,6 +77,7 @@
   "solicitud.factura_en_cita": "Verdadero si pidió la factura a su nombre en la cita: sale de la corrección «factura»",
   "solicitud.organizacion_nombre": "Nombre de la organización de la solicitud",
   "cita.cierra": "Hora de fin de la pausa: el final del día de la cita",
+  "solicitud.espera_liquidacion": "La solicitud está aprobada y su factura es en parcialidades (PPD): la acreditación espera a que la institución de gobierno liquide",
   "acreditacion.entrega_deshecha_en": "Sale de la corrección «entrega» más reciente",
   "acreditacion.situacion": "Vigente, por vencer, vencida o cancelada: `apd.estado_acreditacion`",
   "configuracion_historial": "Renglones de la bitácora de parámetros, cupos, días inhábiles y catálogos: `en, entidad, id, accion, antes, destino, motivo, fundamento, por`"
@@ -164,7 +165,7 @@
     { "id": "per-tramites", "metodo": "GET", "ruta": "/mis-tramites", "que": "Todo lo de «Mis trámites»", "quien": ["persona"],
       "pantallas": ["tramites"],
       "lee": ["persona.propia", "solicitud.propia", "documento.propio", "cita.propia", "revision.propia", "acreditacion.propia", "reposicion.propia", "grupo.propio", "inscripcion.basica", "asistencia.basica", "examen.resultado", "organizacion.nombre", "requisito.publico", "cuota.vigente", "parametro.publico", "dias.inhabiles", "ampliacion.propia", "curso.reglas", "correccion.propia"],
-      "derivados": ["solicitud.cotejo_pausa", "solicitud.cita_motivo", "solicitud.cita_anterior", "solicitud.reprogramada_motivo", "solicitud.reabierta_motivo", "acreditacion.situacion"],
+      "derivados": ["solicitud.cotejo_pausa", "solicitud.cita_motivo", "solicitud.cita_anterior", "solicitud.reprogramada_motivo", "solicitud.reabierta_motivo", "solicitud.espera_liquidacion", "acreditacion.situacion"],
       "bloque": 4
     },
     { "id": "per-perfil", "metodo": "GET", "ruta": "/perfil", "que": "«Mi perfil»", "quien": ["persona"],
@@ -716,24 +717,26 @@
       "errores": ["sin_derecho_examen", "fecha_examen", "sin_pase_de_lista", "examen_sin_permiso"],
       "escribe": {"examen": {"alta": ["inscripcion_id", "presentado_en", "calificacion", "capturado_por", "origen"]}},
       "contexto": {"usuario_tipo": "sistema", "usuario": "la cuenta del examen en línea"},
-      "nota": "La calificación la calcula el servidor. Al entregar se borra la sesión del examen.",
+      "derivados": ["solicitud.espera_liquidacion"],
+      "nota": "La calificación la calcula el servidor. Si aprueba, la base emite la acreditación con la fecha del examen, sin otra llamada; con parcialidades, queda aprobada. Al entregar se borra la sesión del examen.",
       "bloque": 6,
       "depende": ["P29", "P161"]
     }
   ] },
   { "id": "acreditaciones", "nombre": "Personal: credenciales, reposiciones y acreditaciones", "nota": "Entregar la credencial, reponerla y consultar o cancelar una acreditación.", "rutas": [
-    { "id": "cre-lista", "metodo": "GET", "ruta": "/personal/credenciales", "que": "Credenciales por emitir y por entregar", "quien": ["revision_cotejo", "administracion"],
+    { "id": "cre-lista", "metodo": "GET", "ruta": "/personal/credenciales", "que": "Credenciales por entregar y las que esperan a que la institución de gobierno liquide", "quien": ["revision_cotejo", "administracion"],
       "pantallas": ["credenciales"],
       "lee": ["persona.renglon", "solicitud.renglon", "acreditacion.renglon", "grupo.completo", "inscripcion.basica", "examen.resultado", "documento.reenvio", "parametro.publico"],
+      "derivados": ["solicitud.espera_liquidacion"],
       "bloque": 5
     },
-    { "id": "cre-ver", "metodo": "GET", "ruta": "/personal/credenciales/:folio", "que": "Emitir y entregar la credencial de una persona", "quien": ["revision_cotejo", "administracion"],
+    { "id": "cre-ver", "metodo": "GET", "ruta": "/personal/credenciales/:folio", "que": "Entregar la credencial de una persona", "quien": ["revision_cotejo", "administracion"],
       "pantallas": ["entregar"],
       "lee": ["persona.atencion", "foto.estado", "solicitud.renglon", "acreditacion.renglon", "examen.resultado", "inscripcion.basica", "grupo.completo", "documento.revision", "parametro.publico", "dias.inhabiles", "curso.reglas"],
-      "derivados": ["acreditacion.entrega_deshecha_en"],
+      "derivados": ["acreditacion.entrega_deshecha_en", "solicitud.espera_liquidacion"],
       "bloque": 5
     },
-    { "id": "cre-emitir", "metodo": "POST", "ruta": "/personal/credenciales/:folio/emision", "que": "Emitir la acreditación", "quien": ["revision_cotejo", "administracion"],
+    { "id": "cre-emitir", "metodo": "POST", "ruta": "/personal/credenciales/:folio/emision", "que": "Emitir la acreditación que esperaba a que la institución de gobierno liquidara", "quien": ["revision_cotejo", "administracion"],
       "pantallas": ["entregar"],
       "accion": ["emitir"],
       "lee": ["acreditacion.renglon"],
@@ -741,6 +744,7 @@
       "escribe": {"acreditacion": {"alta": ["id", "solicitante_id", "tipo_acreditacion", "solicitud_id"]}},
       "vio": "solicitud: `estado` y `estado_desde`",
       "responde": "201 con el número que asignó la base",
+      "nota": "Sólo con parcialidades (factura PPD), cuando Facturación confirma que se liquidaron, y con la fecha del día. Las demás las emite la base al registrar el examen aprobado.",
       "bloque": 5
     },
     { "id": "cre-entregar", "metodo": "POST", "ruta": "/personal/credenciales/:folio/entrega", "que": "Registrar la entrega con la fotografía de la credencial y el comprobante firmado", "quien": ["revision_cotejo", "administracion"],

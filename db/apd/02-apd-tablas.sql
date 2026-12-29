@@ -382,7 +382,7 @@ COMMENT ON COLUMN apd.acreditacion.numero IS 'Número impreso en la credencial; 
 COMMENT ON COLUMN apd.acreditacion.solicitante_id IS 'Titular';
 COMMENT ON COLUMN apd.acreditacion.tipo_acreditacion IS 'poda o dictaminador';
 COMMENT ON COLUMN apd.acreditacion.solicitud_id IS 'Solicitud que la originó; vacía si se migró';
-COMMENT ON COLUMN apd.acreditacion.emitida_en IS 'Fecha de emisión (Ciudad de México)';
+COMMENT ON COLUMN apd.acreditacion.emitida_en IS 'Fecha de emisión (Ciudad de México): la del examen aprobado; con parcialidades, la del día en que la institución de gobierno liquida (decisión del 29/12/2026)';
 COMMENT ON COLUMN apd.acreditacion.vigente_desde IS 'Primer día de vigencia: el de la emisión o, en una renovación emitida antes de que venza la anterior, el día siguiente a ese vencimiento (decisión del 26/12/2026). Lo calcula la base';
 COMMENT ON COLUMN apd.acreditacion.vence_en IS 'Último día de vigencia: un año después de vigente_desde, menos un día. Lo calcula la base';
 COMMENT ON COLUMN apd.acreditacion.entregada_en IS 'Entrega en persona';

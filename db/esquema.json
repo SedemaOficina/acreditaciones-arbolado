@@ -306,7 +306,7 @@
         { "nombre": "solicitante_id", "tipo": "uuid", "nulo": false, "descripcion": "Titular" },
         { "nombre": "tipo_acreditacion", "tipo": "text", "nulo": false, "descripcion": "poda o dictaminador" },
         { "nombre": "solicitud_id", "tipo": "uuid", "nulo": true, "descripcion": "Solicitud que la originó; vacía si se migró" },
-        { "nombre": "emitida_en", "tipo": "date", "nulo": false, "descripcion": "Fecha de emisión (Ciudad de México)" },
+        { "nombre": "emitida_en", "tipo": "date", "nulo": false, "descripcion": "Fecha de emisión (Ciudad de México): la del examen aprobado; con parcialidades, la del día en que la institución de gobierno liquida (decisión del 29/12/2026)" },
         { "nombre": "vigente_desde", "tipo": "date", "nulo": false, "descripcion": "Primer día de vigencia: el de la emisión o, en una renovación emitida antes de que venza la anterior, el día siguiente a ese vencimiento (decisión del 26/12/2026). Lo calcula la base" },
         { "nombre": "vence_en", "tipo": "date", "nulo": false, "descripcion": "Último día de vigencia: un año después de vigente_desde, menos un día. Lo calcula la base" },
         { "nombre": "entregada_en", "tipo": "date", "nulo": true, "descripcion": "Entrega en persona" },
