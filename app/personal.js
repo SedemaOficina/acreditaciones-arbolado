@@ -185,7 +185,9 @@
   function cargaCitas(datos, dia) {
     const abiertas = citas(datos).filter((c) => c.pendiente && diaDe(c.en) === dia);
     const porHora = {};
-    for (const c of abiertas) porHora[horaDe(c.en)] = (porHora[horaDe(c.en)] || 0) + 1;
+    // Con la hora de las opciones del formulario (HH:MM): «9:30» no coincidía con «09:30» y ese horario nunca se llenaba
+    // (auditoría 2026-12-29, C4-06)
+    for (const c of abiertas) { const h = horaDe(c.en).padStart(5, '0'); porHora[h] = (porHora[h] || 0) + 1; }
     return { dia: abiertas.length, porHora };
   }
   const HORARIO_LLENO = 'Ese horario ya se llenó: elija otro.';
