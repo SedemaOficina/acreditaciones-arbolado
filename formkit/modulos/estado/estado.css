@@ -5,7 +5,8 @@
    4.5:1 o más sobre su fondo en las cinco.
    «Te toca actuar» tiene una variante de urgencia, data-plazo="atrasada" (P191).
    Una etiqueta larga se parte en renglones: en teléfono no ensancha su
-   tarjeta ni su tabla; solo en una tabla de computadora va en una línea.
+   tarjeta ni su tabla; solo en una tabla de computadora va en una línea,
+   y mide al menos lo que su texto (P259).
    Depende de: nucleo.css. Bloques: componentes → adaptaciones.
    ========================================================= */
 
@@ -38,7 +39,7 @@
 /* @bloque adaptaciones */
 
 @media (min-width:760px){
-  .tabla .estado{white-space:nowrap}
+  .tabla .estado{min-width:max-content;white-space:nowrap}
 }
 
 /* Con colores forzados el fondo rojo se pierde: la atrasada lleva el borde más grueso. */

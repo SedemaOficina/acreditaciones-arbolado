@@ -451,7 +451,7 @@
         lugar.append(boton);
         lugar.before($('[data-estado-envio]', form));
       }
-      if (boton.getAttribute('aria-busy') !== 'true') boton.textContent = r.boton;
+      if (boton.getAttribute('aria-busy') !== 'true') APD.letrero(boton, r.boton);
       boton.classList.toggle('btn-primario', r.clase === 'btn-primario');
       boton.classList.toggle('btn-peligro-contorno', r.clase === 'btn-peligro-contorno');
       // «Elegir la fecha de la cita» sólo si la solicitud queda validada; en el paso de la cita, por qué no hace falta
@@ -719,7 +719,7 @@
       reabiertos.add(b.dataset.reabrir);
       recalcula();
       const primero = $(`input[name="decision_${b.dataset.reabrir}"]`, form);
-      if (primero) primero.focus();
+      FormKit.enfoca(primero);
     });
     recalcula();
   }).catch(() => falla('No se pudo cargar la solicitud. Intente de nuevo más tarde.'));

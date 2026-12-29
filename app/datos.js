@@ -91,7 +91,7 @@
     for (const b of $$(`[data-editar="${k}"]`)) b.hidden = true;
     $(`[data-guardado="${k}"]`).hidden = true;
     const primero = $('input:not([type="hidden"]):not([hidden]), select, button.zona-carga', f);
-    if (primero) primero.focus();
+    FormKit.enfoca(primero);
   }
   function cierra(k, enfoca) {
     const f = formDe(k);

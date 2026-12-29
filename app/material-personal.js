@@ -156,7 +156,7 @@
       $('[data-editor]').hidden = false;
       $('[data-editor]').scrollIntoView({ block: 'start' });
       $('#t-form').setAttribute('tabindex', '-1');
-      $('#t-form').focus();
+      FormKit.enfoca($('#t-form'));
     }
     function cierra() {
       $('[data-editor]').hidden = true;

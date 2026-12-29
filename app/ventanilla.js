@@ -94,7 +94,7 @@
     const url = new URL(location.href);
     if (url.searchParams.get('persona') !== p.id) { url.searchParams.set('persona', p.id); history.replaceState(null, '', url); }
     // Después de cancelar, reprogramar, reabrir o desbloquear, el foco va al aviso que lo dice (FRM-40); si no, a la persona
-    if (enfoca) { const h = $('[data-ficha] [data-excepcion-hecha]') || $('[data-ficha-nombre]'); h.tabIndex = -1; h.focus(); }
+    if (enfoca) { const h = $('[data-ficha] [data-excepcion-hecha]') || $('[data-ficha-nombre]'); h.tabIndex = -1; FormKit.enfoca(h); }
   }
 
   /* ----- Excepciones del trámite (auditoría C8, decisiones D1-D4 de Liber del 20/12/2026) -----
@@ -634,7 +634,7 @@
     for (const c of formCorregir.querySelectorAll('input, textarea')) APD.avisa(c);
     asiQueda();
     verTarjeta('corregir');
-    if (enfoca) $('#t-corregir').focus();
+    if (enfoca) FormKit.enfoca($('#t-corregir'));
   }
   function cierraCorregir() {
     if (desdeCita) { location.href = APD_PERSONAL.conPerfil(`cotejo.html?folio=${encodeURIComponent(desdeCita)}`, PERFIL); return; }
@@ -674,7 +674,7 @@
       APD_CORREO.muestra(secCorregido, { clave: 'C8', caso: deSolicitud ? 'solicitud' : 'cuenta', para: 'personal', a: APD_CORREO.de(p2), datos: { dato, folio: ev.folio } });
     }
     verTarjeta('corregido');
-    $('#t-corregido').focus();
+    FormKit.enfoca($('#t-corregido'));
   }
   /* Guarda la adscripción o los estudios corregidos, con las reglas de apd.solicitud_cambio; vuelve a leer y comprueba */
   function guardaDeSolicitud(d, ev) {
