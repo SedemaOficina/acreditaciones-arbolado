@@ -119,7 +119,7 @@
         pintaBarra();
         if (foco) {
           const h = $('.titulo-paso', pasos[i]);
-          if (h) { h.tabIndex = -1; h.focus(); }
+          if (h) { h.tabIndex = -1; FormKit.enfoca(h); }
           anuncia(plantilla(M.pasoAnuncio, { n: i + 1, total: pasos.length, titulo: pasos[i].dataset.titulo }));
         }
         programaBorrador();

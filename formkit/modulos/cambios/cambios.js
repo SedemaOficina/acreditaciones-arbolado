@@ -74,7 +74,7 @@
       });
       c.prepend(b);
     }
-    $('[data-cambios-seguir]', b).focus();
+    FormKit.enfoca($('[data-cambios-seguir]', b));
   }
 
   /* El diálogo que se abre toma su huella; el que se intenta cerrar con cambios, muestra la barra. */

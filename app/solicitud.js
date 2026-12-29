@@ -127,7 +127,7 @@
     const sec = document.querySelector('[data-sin-opciones]');
     document.querySelector('[data-sin-opciones-motivos]').replaceChildren(...motivos.map((m) => el('li', { texto: m })));
     sec.hidden = false;
-    sec.querySelector('.titulo-paso').focus();
+    FormKit.enfoca(sec.querySelector('.titulo-paso'));
   }
 
   /* Un documento que ya está cargado y no tiene observaciones no se vuelve a pedir. */
@@ -563,12 +563,12 @@
   document.addEventListener('DOMContentLoaded', esperaFranja);
   /* Foco al recuperar o descartar el borrador: a la nota que lo dice, arriba del formulario (FRM-40, 1.9.6: el aviso que
      responde a una acción recibe el foco; antes iba al primer campo y en el teléfono la nota quedaba fuera de la vista). */
-  function aLaNota() { notaBorrador.tabIndex = -1; notaBorrador.focus(); }
+  function aLaNota() { notaBorrador.tabIndex = -1; FormKit.enfoca(notaBorrador); }
   function alPrimerCampo() {
     const paso = (FormKit.pasos && FormKit.pasos.elementos && FormKit.pasos.elementos[FormKit.pasos.actual()]) || form;
-    const campos = [...paso.querySelectorAll('input:not([type="hidden"]), select, textarea')].filter((c) => !c.disabled && c.checkVisibility());
+    const campos = [...paso.querySelectorAll('input:not([type="hidden"]), select, textarea')].filter((c) => !c.disabled && c.getClientRects().length); // checkVisibility() no existe antes de Safari 17.4
     const c = campos[0] && campos[0].type === 'radio' ? (campos.find((x) => x.name === campos[0].name && x.checked) || campos[0]) : campos[0];
-    if (c) c.focus();
+    FormKit.enfoca(c);
   }
   function borrador(alRecuperar) {
     const { ctx } = FormKit.iniciar(form);
