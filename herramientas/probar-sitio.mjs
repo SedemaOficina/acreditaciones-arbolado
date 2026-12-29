@@ -13762,9 +13762,12 @@ async function sinInternet(navegador, ancho, alto) {
   const limpios = (errores) => errores.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e));
   const guardados = (page, tipo) => page.evaluate((x) => APD_ARCHIVOS_PRUEBA.eventosGrupos().filter((e) => e.tipo === x), tipo);
   const cola = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('apd.cola') || '[]'));
+  // Se toca la etiqueta, como lo hace la persona: el clic espera a que el renglón deje de moverse. Forzar la casilla, que está
+  // oculta, fallaba en GitHub si la pantalla se desplazaba en ese instante («Element is outside of the viewport»)
+  const noAsistio = (fila) => fila.locator('label:has(input[value="no"])').click();
   const marcaTodas = async (page, faltan = 1) => {
     await page.click('[data-todas]');
-    for (const f of (await page.$$('.asistencia-fila')).slice(0, faltan)) await (await f.$('input[value="no"]')).check({ force: true });
+    for (let i = 0; i < faltan; i++) await noAsistio(page.locator('.asistencia-fila').nth(i));
   };
 
   /* Asistencia */
@@ -13775,7 +13778,7 @@ async function sinInternet(navegador, ancho, alto) {
     // Se va la luz a la mitad: lo marcado sigue al volver a abrir
     page.on('dialog', (d) => d.accept());
     const primera = page.locator('.asistencia-fila').first();
-    await primera.locator('input[value="no"]').check({ force: true });
+    await noAsistio(primera);
     await page.reload();
     await page.waitForSelector('[data-marcas-equipo]:not([hidden])');
     comprueba(await primera.locator('input[value="no"]').isChecked() && /Siguen aquí las marcas de las \d/.test(await texto26(page, '[data-marcas-equipo]')), t('lo marcado sin guardar sigue ahí al volver a abrir, y lo dice'));
@@ -13797,7 +13800,7 @@ async function sinInternet(navegador, ancho, alto) {
     await captura(page, `sin-internet-asistencia-${ancho}`);
     await axe(page, 'asistencia, sin enviar');
     // Corregir antes de que vuelva sustituye, no duplica
-    await page.locator('.asistencia-fila').nth(1).locator('input[value="no"]').check({ force: true });
+    await noAsistio(page.locator('.asistencia-fila').nth(1));
     await page.click('[data-guardar]');
     await page.waitForFunction(() => Object.values(JSON.parse(localStorage.getItem('apd.cola'))[0].evento.lista).filter((v) => !v).length === 2);
     comprueba((await cola(page)).length === 1, t('corregir sin conexión sustituye lo que esperaba'));

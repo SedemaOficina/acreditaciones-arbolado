@@ -4330,4 +4330,6 @@ Decisiones de Liber del 29/12/2026. El número de bloque lo pone quien une.
   canceló la acreditación que renovaba, las tres dicen que no se emite otra. Pruebas: `SOLO=fechas` y `probar-examen`.
 - En la versión de prueba, la emisión ocurre en el momento del examen, dentro de la línea de tiempo del bloque 242: `probar-tramites`
   revisa en los cuatro cursos que al aprobar ya esté emitida, que una cancelación posterior la encuentre y que la entrega no quede antes.
+- `SOLO=sin-internet` toca la etiqueta «No» en vez de forzar la casilla oculta: en la 0.185 fallaba en GitHub si la pantalla se
+  desplazaba en ese instante. Las pantallas no cambian.
 - Correo G4: el texto no cambia. Lineamientos: se anota la excepción en el art. 45.
