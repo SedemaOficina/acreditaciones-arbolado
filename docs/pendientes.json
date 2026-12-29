@@ -1030,6 +1030,22 @@
       "desde": "2026-12-29",
       "titulo": "Que el servidor guarde el acuse de la solicitud al recibirla",
       "recomendacion": "El acuse es el comprobante de lo que la persona entregó. La versión de prueba lo arma cada vez con lo cargado hasta el envío. Propuesta: que el servidor guarde el documento al recibir la solicitud y entregue siempre ese mismo, aunque después cambien el nombre, la CURP o los documentos."
+    },
+    {
+      "id": "P288",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Hallazgo del estándar de formularios 1.10.1: el correo acepta un emoji antes de la arroba",
+      "recomendacion": "El formato de correo solo revisa la forma y deja pasar símbolos que ningún correo admite. Propuesta: aceptar antes de la arroba solo letras, números y los signos permitidos. Mientras, el proyecto lo resuelve por su cuenta (app/perfil-academico.js, correoPosible)."
+    },
+    {
+      "id": "P289",
+      "grupo": "liber",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Confirmar los mínimos y máximos de cada número de «Configuración»",
+      "recomendacion": "Ya están puestos los recomendados, para que un error de dedo no detenga el trámite (por ejemplo, 0 citas por horario). Se cambian uno por uno sin tocar las reglas. Falta que Liber los confirme."
     }
   ],
   "resueltos": [

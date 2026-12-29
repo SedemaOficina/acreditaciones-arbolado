@@ -9,7 +9,14 @@
 // Toma una captura de página completa de cada estado. Complementa a probar-sitio.mjs (recorridos con resultado esperado).
 //
 // Uso: node herramientas/auditar-sitio.mjs http://localhost:8765/ verificacion/auditoria
-//   CHROMIUM=<ruta> para usar un Chromium instalado; SIN_CLICS=1 omite la prueba de botones.
+//   CHROMIUM=<ruta> para usar un Chromium instalado; SIN_CLICS=1 omite la prueba de botones; A_LA_VEZ=<n> pantallas a la
+//   vez (4). Con cualquier hallazgo sale con 1, para que sirva de alarma.
+//
+// Qué no cuenta (29/12/2026, bloque 3 de la auditoría: de 549 avisos, 549 eran de estos): el texto que sólo oye el lector de
+// pantalla, plegado a 1 px (los nombres del menú contraído); un control de menos de 24 px con espacio alrededor, que WCAG
+// 2.5.8 permite; el renglón vacío junto a un texto;
+// los enlaces de la entrada que cambian de vista (#entrar, #olvide, #codigo); y el menú de pruebas, que va
+// antes de «Ir al contenido» y no existe en producción.
 import { chromium } from 'playwright';
 import { navegadorSinGoogle } from './sin-google.mjs';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -33,11 +40,14 @@ const VISTAS_EXTRA = { telefono360: { viewport: { width: 360, height: 780 }, has
 const enParte = (process.env.AUDITAR_PARTE || '').match(/^(\d+)\/(\d+)$/);
 const ESTADOS_AQUI = enParte ? ESTADOS.filter((_, i) => i % Number(enParte[2]) === Number(enParte[1]) - 1) : ESTADOS;
 
+// Vistas de la entrada (acceso.js las cambia con la dirección): no son secciones de la página
+const VISTAS_DE_ENTRADA = ['#entrar', '#olvide', '#codigo'];
+
 const hallazgos = [];
 const agrega = (estado, vista, tipo, detalle) => hallazgos.push({ estado, vista, tipo, detalle });
 
 // Revisión en la página: anclas, ids, ARIA, desborde, recortes, encimados, objetivos chicos
-function revisaEnPagina() {
+function revisaEnPagina(vistasDeEntrada) {
   const r = { ids: [], aria: [], anclas: [], desborde: null, recortes: [], encimados: [], chicos: [], bajos: [], ocultos: [], enlaces: [], botones: [] };
   const visible = (el) => {
     if (!el.isConnected) return false;
@@ -52,6 +62,8 @@ function revisaEnPagina() {
     const t = (el.getAttribute('aria-label') || el.textContent || el.value || el.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
     return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.className && typeof el.className === 'string' ? `.${el.className.trim().split(/\s+/).join('.')}` : ''} «${t.slice(0, 50)}»`;
   };
+  // Plegado a 1 px: lo oye el lector de pantalla y no se ve (el menú lateral contraído)
+  const plegado = (el) => { const x = el.closest('span,p,div,h1,h2,h3'); return Boolean(x) && getComputedStyle(x).overflow !== 'visible' && (x.clientWidth <= 1 || x.clientHeight <= 1); };
   const vistos = new Map();
   for (const el of document.querySelectorAll('[id]')) vistos.set(el.id, (vistos.get(el.id) || 0) + 1);
   for (const [id, n] of vistos) if (n > 1) r.ids.push(`id «${id}» repetido ${n} veces`);
@@ -62,7 +74,7 @@ function revisaEnPagina() {
   }
   for (const a of document.querySelectorAll('a[href]')) {
     const h = a.getAttribute('href');
-    if (h.startsWith('#') && h.length > 1 && !document.getElementById(decodeURIComponent(h.slice(1)))) r.anclas.push(`${nombre(a)} → ${h}`);
+    if (h.startsWith('#') && h.length > 1 && !document.getElementById(decodeURIComponent(h.slice(1))) && !(document.querySelector('.acceso-puerta') && vistasDeEntrada.includes(h))) r.anclas.push(`${nombre(a)} → ${h}`);
     else if (!/^(https?:|mailto:|tel:|#|blob:|data:)/.test(h)) r.enlaces.push(h);
   }
   // Lo marcado con hidden no debe verse (una clase con display le gana al atributo)
@@ -74,7 +86,7 @@ function revisaEnPagina() {
   if (de.scrollWidth > window.innerWidth + 1) r.desborde = `${de.scrollWidth}px de ancho en una ventana de ${window.innerWidth}px`;
   // Texto recortado: contenedor con overflow oculto cuyo contenido es más ancho o alto que la caja
   for (const el of document.querySelectorAll('body *')) {
-    if (!visible(el) || el.closest('.solo-lector,svg,[data-visor-hojas],.tabla-marco,.visor-hojas')) continue;
+    if (!visible(el) || plegado(el) || el.closest('.solo-lector,svg,[data-visor-hojas],.tabla-marco,.visor-hojas')) continue;
     const cs = getComputedStyle(el);
     if (/hidden|clip/.test(cs.overflowX + cs.overflowY) && el.textContent.trim() && !el.matches('textarea,input,select,img,canvas')
       && (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2) && cs.textOverflow !== 'ellipsis') {
@@ -99,11 +111,14 @@ function revisaEnPagina() {
   const fijo = (el) => { for (let x = el; x && x !== document.body; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
   const hojas = [];
   for (const el of document.querySelectorAll('body *')) {
-    if (!visible(el) || el.closest('.solo-lector,svg,canvas,[data-visor-hojas],select,option')) continue;
+    if (!visible(el) || plegado(el) || el.closest('.solo-lector,svg,canvas,[data-visor-hojas],select,option')) continue;
     const propio = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!(propio || el.matches('input:not([type=hidden]),select,textarea,button,img,svg.icono'))) continue;
     if (el.matches('svg.icono') && el.closest('button,a,label')) continue;
-    const rects = propio && !el.matches('button,input,select,textarea') ? [...el.getClientRects()] : [el.getBoundingClientRect()];
+    // Del texto, sólo donde está escrito: el renglón vacío a su derecha no tapa nada
+    const escrito = (n) => { const x = document.createRange(); x.selectNodeContents(n); return [...x.getClientRects()]; };
+    const rects = propio && !el.matches('button,input,select,textarea')
+      ? [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap(escrito) : [el.getBoundingClientRect()];
     for (const b0 of rects) { const b = recorta(el, b0); if (b) hojas.push({ el, b, fijo: fijo(el) }); }
   }
   const yaVisto = new Set();
@@ -125,14 +140,29 @@ function revisaEnPagina() {
     }
   }
   // Objetivos táctiles: controles y enlaces fuera de un párrafo (los enlaces en texto corrido están exentos en WCAG 2.5.8)
+  // Menos de 24 px se permite si un círculo de 24 px al centro no toca a otro control (WCAG 2.5.8, excepción de espacio)
+  const objetivos = [];
   for (const el of document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[tabindex="0"]')) {
     if (!visible(el)) continue;
     if (el.matches('a') && el.closest('p,li,td,dd,figcaption,.ayuda,.bajada') && getComputedStyle(el).display === 'inline') continue;
     let b = el.getBoundingClientRect();
     if (el.matches('input[type=radio],input[type=checkbox]')) { const l = el.closest('label') || document.querySelector(`label[for="${el.id}"]`); if (l) b = l.getBoundingClientRect(); }
-    if (b.width < 24 || b.height < 24) r.chicos.push(`${nombre(el)} (${Math.round(b.width)}×${Math.round(b.height)} px)`);
+    objetivos.push({ el, b });
+    if (b.width < 24 || b.height < 24) continue;
     // El estándar pide 44 px de alto (--objetivo-min) en los controles: se anota aparte, como aviso
-    else if (el.matches('button,input:not([type=radio]):not([type=checkbox]),select,summary') && b.height < 43.5) r.bajos.push(`${nombre(el)} (${Math.round(b.width)}×${Math.round(b.height)} px)`);
+    if (el.matches('button,input:not([type=radio]):not([type=checkbox]),select,summary') && b.height < 43.5) r.bajos.push(`${nombre(el)} (${Math.round(b.width)}×${Math.round(b.height)} px)`);
+  }
+  const chico = (b) => b.width < 24 || b.height < 24;
+  const centro = (b) => [b.left + b.width / 2, b.top + b.height / 2];
+  for (const { el, b } of objetivos) {
+    if (!chico(b)) continue;
+    const [x, y] = centro(b);
+    const toca = objetivos.some(({ el: otro, b: o }) => {
+      if (otro === el || otro.contains(el) || el.contains(otro)) return false;
+      if (chico(o)) { const [ox, oy] = centro(o); if (Math.hypot(ox - x, oy - y) < 24) return true; }
+      return Math.hypot(Math.max(o.left - x, 0, x - o.right), Math.max(o.top - y, 0, y - o.bottom)) < 12;
+    });
+    if (toca) r.chicos.push(`${nombre(el)} (${Math.round(b.width)}×${Math.round(b.height)} px)`);
   }
   // Botones visibles para la prueba de clics, con un selector estable. Los inactivos con aria-disabled (conservan el foco,
   // RI-02) tampoco se presionan: Playwright no los presiona y lo que hacen al tocarlos lo prueba probar-sitio (desde la
@@ -158,81 +188,87 @@ const navegador = navegadorSinGoogle(await chromium.launch(process.env.CHROMIUM 
 const recursosRevisados = new Map();
 let paginas = 0;
 let presionados = 0;
-for (const [vistaNombre, vista] of Object.entries({ ...VISTAS, ...VISTAS_EXTRA })) {
-  for (const [nombre, ruta, sesion, extra] of ESTADOS_AQUI) {
-    if (VISTAS_EXTRA[vistaNombre] && !(extra || []).includes(vistaNombre)) continue;
-    const contexto = await navegador.newContext(vista);
-    if (sesion) await contexto.addInitScript((id) => { try { localStorage.setItem('apd.sesion', JSON.stringify({ id })); } catch (e) { /* sin almacenamiento */ } }, sesion);
-    const page = await contexto.newPage();
-    // Una pantalla con cambios sin guardar pregunta antes de salir («Grupos», antes «Programar un curso», B5-02): al volver a cargarla
-    // para el botón siguiente se sale (sin esto, el diálogo se descartaba, la carga se cancelaba con ERR_ABORTED y la
-    // auditoría se detenía desde la 0.59)
-    let huboDialogo; // se pone en false antes de cada botón
-    page.on('dialog', (d) => { if (d.type() === 'beforeunload') { d.accept().catch(() => {}); return; } huboDialogo = true; d.dismiss().catch(() => {}); });
-    const consola = [];
-    page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) consola.push(`${m.type()}: ${m.text()}`); });
-    page.on('pageerror', (e) => consola.push(`excepción: ${e.message}`));
-    page.on('requestfailed', (q) => consola.push(`no cargó: ${q.url().replace(BASE, '')} (${q.failure() && q.failure().errorText})`));
-    page.on('response', (q) => { if (q.status() >= 400) consola.push(`HTTP ${q.status()}: ${q.url().replace(BASE, '')}`); });
-    await page.goto(BASE + ruta, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(600);
-    paginas++;
-    const destino = page.url().replace(BASE, '');
-    if (destino.split('?')[0] !== ruta.split('?')[0]) agrega(nombre, vistaNombre, 'redirección', `${ruta} llevó a ${destino}`);
-    const r = await page.evaluate(revisaEnPagina);
-    await page.screenshot({ path: join(SALIDA, 'capturas', `${nombre}-${vistaNombre}.png`), fullPage: true });
-    for (const c of consola) agrega(nombre, vistaNombre, 'consola', c);
-    for (const x of r.ids) agrega(nombre, vistaNombre, 'id repetido', x);
-    for (const x of r.aria) agrega(nombre, vistaNombre, 'referencia a id inexistente', x);
-    for (const x of r.anclas) agrega(nombre, vistaNombre, 'ancla rota', x);
-    if (r.desborde) agrega(nombre, vistaNombre, 'desborde horizontal', r.desborde);
-    for (const x of r.recortes) agrega(nombre, vistaNombre, 'texto recortado', x);
-    for (const x of r.encimados) agrega(nombre, vistaNombre, 'encimado', x);
-    for (const x of r.chicos) agrega(nombre, vistaNombre, 'objetivo chico', x);
-    for (const x of r.ocultos) agrega(nombre, vistaNombre, 'marcado hidden pero visible', x);
-    for (const x of r.bajos) agrega(nombre, vistaNombre, 'control de menos de 44 px de alto', x);
-    for (const h of r.enlaces) {
-      const url = new URL(h, page.url()).href.split('#')[0];
-      if (!url.startsWith(BASE)) continue;
-      if (!recursosRevisados.has(url)) recursosRevisados.set(url, (await page.request.get(url)).status());
-      if (recursosRevisados.get(url) >= 400) agrega(nombre, vistaNombre, 'enlace roto', `${h} (HTTP ${recursosRevisados.get(url)})`);
-    }
-    // Botones: sólo en escritorio (en teléfono son los mismos), uno por uno sobre la página recién cargada
-    if (vistaNombre === 'escritorio' && !process.env.SIN_CLICS) {
-      for (const b of r.botones) {
-        await page.goto(BASE + ruta, { waitUntil: 'networkidle' });
-        await page.waitForTimeout(300);
-        const listo = await page.evaluate(revisaEnPagina);
-        const mismo = listo.botones.find((x) => x.nombre === b.nombre) || listo.botones[b.i];
-        if (!mismo) continue;
-        const loc = page.locator(`[data-auditoria="${mismo.i}"]`);
-        const antes = await page.evaluate(huella);
-        huboDialogo = false;
-        const paginasAntes = contexto.pages().length;
-        presionados++;
-        // El enlace «Ir al contenido» sólo aparece con el teclado: se prueba con Tab y Enter
-        if (await loc.evaluate((el) => el.matches('.salto'))) {
-          await page.keyboard.press('Tab');
-          const enfocado = await loc.evaluate((el) => document.activeElement === el);
-          await page.keyboard.press('Enter'); await page.waitForTimeout(200);
-          // El navegador mueve el punto de partida del teclado al contenido: el siguiente Tab debe caer dentro de él
-          await page.keyboard.press('Tab');
-          const dentro = await page.evaluate(() => Boolean(document.activeElement && document.activeElement.closest('#contenido')));
-          if (!enfocado || !dentro) agrega(nombre, vistaNombre, 'botón sin efecto visible', `${b.nombre}: con el teclado no lleva al contenido`);
-          continue;
-        }
-        try { await loc.click({ timeout: 2000 }); } catch (e) { agrega(nombre, vistaNombre, 'botón que no se puede presionar', `${b.nombre}: ${e.message.split('\n')[0]}`); continue; }
-        await page.waitForTimeout(500);
-        const despues = await page.evaluate(huella).catch(() => 'navegó');
-        const nueva = contexto.pages().length > paginasAntes;
-        if (antes === despues && !huboDialogo && !nueva) agrega(nombre, vistaNombre, 'botón sin efecto visible', b.nombre);
-        for (const p of contexto.pages().slice(1)) await p.close();
-      }
-    }
-    await contexto.close();
-    process.stdout.write('.');
+async function revisa(vistaNombre, vista, [nombre, ruta, sesion]) {
+  const contexto = await navegador.newContext(vista);
+  if (sesion) await contexto.addInitScript((id) => { try { localStorage.setItem('apd.sesion', JSON.stringify({ id })); } catch (e) { /* sin almacenamiento */ } }, sesion);
+  const page = await contexto.newPage();
+  // Una pantalla con cambios sin guardar pregunta antes de salir («Grupos», antes «Programar un curso», B5-02): al volver a cargarla
+  // para el botón siguiente se sale (sin esto, el diálogo se descartaba, la carga se cancelaba con ERR_ABORTED y la
+  // auditoría se detenía desde la 0.59)
+  let huboDialogo; // se pone en false antes de cada botón
+  page.on('dialog', (d) => { if (d.type() === 'beforeunload') { d.accept().catch(() => {}); return; } huboDialogo = true; d.dismiss().catch(() => {}); });
+  const consola = [];
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) consola.push(`${m.type()}: ${m.text()}`); });
+  page.on('pageerror', (e) => consola.push(`excepción: ${e.message}`));
+  page.on('requestfailed', (q) => consola.push(`no cargó: ${q.url().replace(BASE, '')} (${q.failure() && q.failure().errorText})`));
+  page.on('response', (q) => { if (q.status() >= 400) consola.push(`HTTP ${q.status()}: ${q.url().replace(BASE, '')}`); });
+  await page.goto(BASE + ruta, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(600);
+  paginas++;
+  const destino = page.url().replace(BASE, '');
+  if (destino.split('?')[0] !== ruta.split('?')[0]) agrega(nombre, vistaNombre, 'redirección', `${ruta} llevó a ${destino}`);
+  const r = await page.evaluate(revisaEnPagina, VISTAS_DE_ENTRADA);
+  await page.screenshot({ path: join(SALIDA, 'capturas', `${nombre}-${vistaNombre}.png`), fullPage: true });
+  for (const c of consola) agrega(nombre, vistaNombre, 'consola', c);
+  for (const x of r.ids) agrega(nombre, vistaNombre, 'id repetido', x);
+  for (const x of r.aria) agrega(nombre, vistaNombre, 'referencia a id inexistente', x);
+  for (const x of r.anclas) agrega(nombre, vistaNombre, 'ancla rota', x);
+  if (r.desborde) agrega(nombre, vistaNombre, 'desborde horizontal', r.desborde);
+  for (const x of r.recortes) agrega(nombre, vistaNombre, 'texto recortado', x);
+  for (const x of r.encimados) agrega(nombre, vistaNombre, 'encimado', x);
+  for (const x of r.chicos) agrega(nombre, vistaNombre, 'objetivo chico', x);
+  for (const x of r.ocultos) agrega(nombre, vistaNombre, 'marcado hidden pero visible', x);
+  for (const x of r.bajos) agrega(nombre, vistaNombre, 'control de menos de 44 px de alto', x);
+  for (const h of r.enlaces) {
+    const url = new URL(h, page.url()).href.split('#')[0];
+    if (!url.startsWith(BASE)) continue;
+    if (!recursosRevisados.has(url)) recursosRevisados.set(url, (await page.request.get(url)).status());
+    if (recursosRevisados.get(url) >= 400) agrega(nombre, vistaNombre, 'enlace roto', `${h} (HTTP ${recursosRevisados.get(url)})`);
   }
+  // Botones: sólo en escritorio (en teléfono son los mismos), uno por uno sobre la página recién cargada
+  if (vistaNombre === 'escritorio' && !process.env.SIN_CLICS) {
+    for (const b of r.botones) {
+      await page.goto(BASE + ruta, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(300);
+      const listo = await page.evaluate(revisaEnPagina, VISTAS_DE_ENTRADA);
+      const mismo = listo.botones.find((x) => x.nombre === b.nombre) || listo.botones[b.i];
+      if (!mismo) continue;
+      const loc = page.locator(`[data-auditoria="${mismo.i}"]`);
+      const antes = await page.evaluate(huella);
+      huboDialogo = false;
+      const paginasAntes = contexto.pages().length;
+      presionados++;
+      // El enlace «Ir al contenido» sólo aparece con el teclado: se prueba con Tab y Enter
+      if (await loc.evaluate((el) => el.matches('.salto'))) {
+        // Antes va el menú de pruebas (en su propio árbol), que no existe en producción: se pasa hasta salir de él
+        // Desde el principio de la página, aunque la pantalla haya puesto el foco en un campo
+        await page.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); });
+        for (let i = 0; i < 20; i++) {
+          await page.keyboard.press('Tab');
+          if (!(await page.evaluate(() => Boolean(document.activeElement && document.activeElement.shadowRoot)))) break;
+        }
+        const enfocado = await loc.evaluate((el) => document.activeElement === el);
+        await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+        // El navegador mueve el punto de partida del teclado al contenido: el siguiente Tab debe caer dentro de él
+        await page.keyboard.press('Tab');
+        const dentro = await page.evaluate(() => Boolean(document.activeElement && document.activeElement.closest('#contenido')));
+        if (!enfocado || !dentro) agrega(nombre, vistaNombre, 'botón sin efecto visible', `${b.nombre}: con el teclado no lleva al contenido`);
+        continue;
+      }
+      try { await loc.click({ timeout: 2000 }); } catch (e) { agrega(nombre, vistaNombre, 'botón que no se puede presionar', `${b.nombre}: ${e.message.split('\n')[0]}`); continue; }
+      await page.waitForTimeout(500);
+      const despues = await page.evaluate(huella).catch(() => 'navegó');
+      const nueva = contexto.pages().length > paginasAntes;
+      if (antes === despues && !huboDialogo && !nueva) agrega(nombre, vistaNombre, 'botón sin efecto visible', b.nombre);
+      for (const p of contexto.pages().slice(1)) await p.close();
+    }
+  }
+  await contexto.close();
+  process.stdout.write('.');
 }
+const cola = Object.entries({ ...VISTAS, ...VISTAS_EXTRA }).flatMap(([vistaNombre, vista]) => ESTADOS_AQUI
+  .filter((e) => !VISTAS_EXTRA[vistaNombre] || (e[3] || []).includes(vistaNombre)).map((e) => [vistaNombre, vista, e]));
+await Promise.all(Array.from({ length: Number(process.env.A_LA_VEZ) || 4 }, async () => { while (cola.length) await revisa(...cola.shift()); }));
 await navegador.close();
 const porTipo = {};
 for (const h of hallazgos) porTipo[h.tipo] = (porTipo[h.tipo] || 0) + 1;
@@ -240,3 +276,4 @@ writeFileSync(join(SALIDA, 'hallazgos.json'), JSON.stringify({ base: BASE, estad
 console.log(`\n${paginas} pantallas revisadas (${ESTADOS_AQUI.length} estados × 2 tamaños, y algunos a 360 px${enParte ? `; parte ${enParte[1]} de ${enParte[2]}` : ''}); ${presionados} botones presionados`);
 for (const [t, n] of Object.entries(porTipo)) console.log(`  ${t}: ${n}`);
 if (!hallazgos.length) console.log('Sin hallazgos.');
+else process.exitCode = 1;

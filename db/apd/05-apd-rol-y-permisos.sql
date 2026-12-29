@@ -32,6 +32,10 @@ BEGIN
   IF has_schema_privilege('public', 'public', 'CREATE') THEN
     RAISE WARNING 'PUBLIC puede crear objetos en el esquema public (PostgreSQL < 15): corra REVOKE CREATE ON SCHEMA public FROM PUBLIC antes de usar la base (docs/REGLAS.md, «Permisos»)';
   END IF;
+  -- El otro requisito de la instalación (docs/REGLAS.md, «Al instalar en el SIA»), que también se comprueba (29/12/2026)
+  IF has_database_privilege('apd_api', current_database(), 'TEMPORARY') THEN
+    RAISE WARNING 'La cuenta apd_api puede crear tablas temporales: corra REVOKE TEMPORARY ON DATABASE % FROM PUBLIC antes de usar la base (docs/REGLAS.md, «Permisos»)', quote_ident(current_database());
+  END IF;
 END $$;
 GRANT USAGE ON SCHEMA apd TO apd_api;
 

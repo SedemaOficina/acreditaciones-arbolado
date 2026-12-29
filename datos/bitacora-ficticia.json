@@ -4,6 +4,26 @@
  "esquema": "apd",
  "bitacora": [
   {
+   "fecha": "2026-08-26T06:00:00-06:00",
+   "accion": "alta",
+   "detalle": "Podas y Paisajes Muestra, Sociedad Cooperativa de Producción de Servicios Ambientales Urbanos",
+   "entidad": "organizacion",
+   "usuario": "migracion-kobo",
+   "entidad_id": "02ff672d-2291-44aa-86cf-45091100759f",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "migracion"
+  },
+  {
+   "fecha": "2026-08-26T06:00:00-06:00",
+   "accion": "alta",
+   "detalle": "Jardines Ejemplo del Norte, S.A. de C.V.",
+   "entidad": "organizacion",
+   "usuario": "migracion-kobo",
+   "entidad_id": "fa23dd91-36bb-4c43-8387-8d74a31ca5d2",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "migracion"
+  },
+  {
    "fecha": "2026-08-26T07:00:00-06:00",
    "accion": "migracion",
    "detalle": "PD-2025-K106 · poda · vigente del 2025-07-27 al 2026-07-26",
@@ -910,6 +930,16 @@
    "entidad": "solicitud",
    "usuario": "persona02@ejemplo.local",
    "entidad_id": "94f1487a-3e47-4361-a972-7555eba72d13",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "solicitante"
+  },
+  {
+   "fecha": "2026-09-28T09:30:00-06:00",
+   "accion": "alta",
+   "detalle": "Arquitectura de Paisaje",
+   "entidad": "carrera",
+   "usuario": "persona03@ejemplo.local",
+   "entidad_id": "d8807ea0-2373-4564-852c-9cfae332667d",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "solicitante"
   },
@@ -12530,6 +12560,16 @@
    "entidad": "solicitante",
    "usuario": "persona22@ejemplo.local",
    "entidad_id": "7c503a42-cddf-414b-aaba-4095565ac5ab",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "solicitante"
+  },
+  {
+   "fecha": "2026-12-05T09:30:00-06:00",
+   "accion": "alta",
+   "detalle": "Ingeniería Ambiental",
+   "entidad": "carrera",
+   "usuario": "persona22@ejemplo.local",
+   "entidad_id": "6e7f9b4f-00fa-4bc8-80e9-a4ee8e87edc2",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "solicitante"
   },

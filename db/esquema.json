@@ -14,6 +14,8 @@
         { "nombre": "nivel", "tipo": "text", "nulo": false, "defecto": "'A'", "descripcion": "A, operación (la cambia la administración; capacitación, sólo horarios y lugares del curso y del examen); B, plazo o umbral de los lineamientos (sólo la administración, con el acuerdo de la Gaceta que lo funda); C, no se cambia desde la plataforma (decisiones de Liber del 13/12/2026)" },
         { "nombre": "tema", "tipo": "text", "nulo": false, "defecto": "'otros'", "descripcion": "Apartado de la pantalla «Configuración» en que aparece" },
         { "nombre": "tipo", "tipo": "text", "nulo": false, "defecto": "'texto'", "descripcion": "Forma que exige la regla parametro_cambio: entero, hora (HH:MM), hora_opcional (HH:MM o vacía), periodo_opcional (AAAA-MM-DD HH:MM-HH:MM o vacío), texto o lista (claves separadas por coma)" },
+        { "nombre": "minimo", "tipo": "integer", "nulo": true, "descripcion": "Sólo en los números: el valor más chico que la regla parametro_cambio acepta (auditoría del 29/12/2026, bloque 3)" },
+        { "nombre": "maximo", "tipo": "integer", "nulo": true, "descripcion": "Sólo en los números: el valor más grande que la regla parametro_cambio acepta" },
         { "nombre": "actualizado_en", "tipo": "timestamptz", "nulo": false, "defecto": "now()", "descripcion": "Último cambio" },
         { "nombre": "actualizado_por", "tipo": "text", "nulo": false, "defecto": "''", "descripcion": "Usuario del personal que hizo el último cambio" }
       ],
@@ -21,7 +23,8 @@
         "CONSTRAINT parametro_pk PRIMARY KEY (clave)",
         "CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C'))",
         "CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'mantenimiento', 'sistema', 'otros'))",
-        "CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'rfc_opcional', 'periodo_opcional', 'texto', 'lista'))"
+        "CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'rfc_opcional', 'periodo_opcional', 'texto', 'lista'))",
+        "CONSTRAINT parametro_rango_ck CHECK ((tipo = 'entero') = (minimo IS NOT NULL AND maximo IS NOT NULL) AND minimo <= maximo)"
       ]
     },
     {
@@ -50,7 +53,7 @@
         "CONSTRAINT curso_dias_ck CHECK (dias_duracion BETWEEN 1 AND 15 AND dias_minimos_asistencia BETWEEN 1 AND dias_duracion)",
         "CONSTRAINT curso_calificacion_ck CHECK (calificacion_minima BETWEEN 0 AND 10)",
         "CONSTRAINT curso_cupo_ck CHECK (cupo_minimo >= 1 AND cupo_minimo <= cupo_maximo)",
-        "CONSTRAINT curso_pago_ck CHECK (pago_monto IS NULL OR (pago_monto > 0 AND coalesce(trim(pago_fundamento), '') <> '' AND pago_vigente_desde IS NOT NULL))"
+        "CONSTRAINT curso_pago_ck CHECK (pago_monto IS NULL OR (pago_monto > 0 AND pago_monto <> 'NaN' AND coalesce(trim(pago_fundamento), '') <> '' AND pago_vigente_desde IS NOT NULL))"
       ]
     },
     {
@@ -66,7 +69,7 @@
       ],
       "restricciones": [
         "CONSTRAINT cuota_pk PRIMARY KEY (clave)",
-        "CONSTRAINT cuota_monto_ck CHECK (monto IS NULL OR (monto > 0 AND coalesce(trim(fundamento), '') <> '' AND vigente_desde IS NOT NULL))"
+        "CONSTRAINT cuota_monto_ck CHECK (monto IS NULL OR (monto > 0 AND monto <> 'NaN' AND coalesce(trim(fundamento), '') <> '' AND vigente_desde IS NOT NULL))"
       ]
     },
     {
@@ -800,7 +803,8 @@
       ],
       "indices": [
         "CREATE INDEX correccion_persona ON apd.correccion (solicitante_id, corregida_en)",
-        "CREATE INDEX correccion_dato ON apd.correccion (dato, corregida_en)"
+        "CREATE INDEX correccion_dato ON apd.correccion (dato, corregida_en)",
+        "CREATE INDEX correccion_solicitud ON apd.correccion (solicitud_id)"
       ]
     }
   ],

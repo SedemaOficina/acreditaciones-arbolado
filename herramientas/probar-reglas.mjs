@@ -148,6 +148,13 @@ const CONSTANCIA_EN_CITA = `
      VALUES ((SELECT id FROM s), 'constancia_situacion_fiscal', 'prueba/' || gen_random_uuid(), 'csf.pdf', 'application/pdf', 1000, repeat('a', 64));`;
 const COTEJO_PERSONA = `(SELECT solicitante_id FROM apd.solicitud WHERE estado = 'validada_en_linea' ORDER BY folio LIMIT 1)`;
 const COMO = (tipo, usuario = 'prueba.automatica') => `SELECT set_config('apd.usuario', '${usuario}', true), set_config('apd.usuario_tipo', '${tipo}', true);`;
+// La solicitud la inicia, la llena y la envía la propia persona, y ella carga sus documentos (decisión de Liber del 29/12/2026)
+const LA_PERSONA = (persona) => `SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (${persona})::text, true);`;
+const DUENA_DE = (sol) => LA_PERSONA(`(SELECT solicitante_id FROM apd.solicitud WHERE id = ${sol})`);
+const SOL61 = `(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00061')`;
+/* Cambia un curso o un requisito como la administración, con motivo, y deja el contexto como estaba */
+const COMO_ADMINISTRACION = `SELECT set_config('apd.perfil', 'administracion', true), set_config('apd.motivo', 'Prueba automática', true);`;
+const DEJA_ADMINISTRACION = `SELECT set_config('apd.perfil', 'revision_cotejo', true), set_config('apd.motivo', '', true);`;
 // La cuenta la crea la propia persona en línea, antes de entrar: la sesión no tiene tipo (27/12/2026)
 const EN_LINEA = `SELECT set_config('apd.usuario_tipo', '', true);`;
 // Una persona nueva sin fotografía, con una solicitud de poda nueva y todos sus documentos en línea
@@ -155,7 +162,7 @@ const SIN_FOTO = `
      ${EN_LINEA}
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
      VALUES ('00000000-0000-4000-a000-000000000011', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
-     ${COMO('personal')}
+     ${LA_PERSONA("'00000000-0000-4000-a000-000000000011'")}
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, factura_con_datos, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000012', '00000000-0000-4000-a000-000000000011', 'poda', 'nueva', 'independiente', true, 'preparatoria');
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
@@ -257,6 +264,31 @@ const INTENTOS5 = `CREATE TEMP TABLE r (n integer, intentos integer, bloqueada_h
 // Una CURP que no tiene cuenta en los ficticios (casos de alta de una cuenta)
 const CURP_NUEVA = curpCon('SUEX800101HNESPJ0');
 
+// Una cuenta activa que puede iniciar su primera solicitud de poda
+const PUEDE_INICIAR = `(SELECT id FROM apd.solicitante s WHERE estado = 'activa' AND NOT EXISTS (SELECT 1 FROM apd.acreditacion a WHERE a.solicitante_id = s.id)
+  AND NOT EXISTS (SELECT 1 FROM apd.solicitud x WHERE x.solicitante_id = s.id AND x.estado NOT IN ('cancelada', 'concluida_sin_atender', 'rechazada')) ORDER BY curp LIMIT 1)`;
+// La persona con poda sin corte desde el 27/07/2024 inicia una solicitud de dictaminador
+const PODA_2024 = `(SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27')`;
+const INICIA = (persona) => `
+     ${LA_PERSONA(persona)}
+     INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
+     VALUES (${persona}, 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`;
+const INICIA_DICTAMINADOR = INICIA(PODA_2024);
+// Otra con su primera acreditación un 29 de febrero y la siguiente sin corte
+const PODA_BISIESTA = `
+     CREATE TEMP TABLE b AS SELECT ${SIN_ACRED} AS id;
+     ${COMO('migracion')}
+     INSERT INTO apd.acreditacion (numero, solicitante_id, tipo_acreditacion, origen, emitida_en)
+     SELECT v.numero, b.id, 'poda', 'kobo', v.fecha::date FROM b, (VALUES ('PRUEBA-1', '2024-02-29'), ('PRUEBA-2', '2025-03-01')) v (numero, fecha);
+     ${INICIA('(SELECT id FROM b)')}`;
+// Cierra una solicitud a las 19:00 (ya es el día siguiente en hora universal) y la reabre n días después del límite
+const REABRE_AL_DIA = (n) => `
+     CREATE TEMP TABLE c AS SELECT ${ENVIADA} AS id, apd.hoy() AS dia;
+     ${CORRIGE('directivo', 'error_personal')}
+     UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Prueba automática' WHERE id = (SELECT id FROM c);
+     SELECT set_config('apd.ahora_simulado', (apd.suma_dias_habiles((SELECT dia FROM c), apd.parametro_texto('dias_habiles_reabrir')::integer) + ${n})::text || ' 10:00:00-06', true);
+     UPDATE apd.solicitud SET estado = 'enviada' WHERE id = (SELECT id FROM c);`;
+
 const casos = [
   // ── Vigencia con fechas movidas (PD-2025-K101 se emitió el 20/12/2025 y vence el 19/12/2026) ──
   ['Vigente el día anterior a la ventana', 'ok', null, `DO $$ BEGIN
@@ -285,12 +317,15 @@ const casos = [
 
   // ── Elegibilidad al tramitar ──
   ['Renovar antes de la ventana se rechaza', { codigo: 'renovacion_anticipada' }, '2026-12-09 10:00', `
+     ${LA_PERSONA(PERSONA_VIGENTE)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100'));`],
   ['La misma renovación se acepta desde el primer día de la ventana', 'ok', '2027-01-14 10:00', `
+     ${LA_PERSONA(PERSONA_VIGENTE)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100'));`],
   ['Primera renovación de quien viene de Kobo: sin todos los documentos no se envía (decisión 2026-10-18)', { codigo: 'faltan_documentos_kobo' }, '2027-01-14 10:00', `
+     ${LA_PERSONA(PERSONA_VIGENTE)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id, factura_con_datos, nivel_estudios)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', (SELECT id FROM apd.acreditacion WHERE numero = 'PD-2026-K100'), true, 'preparatoria');
      CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud
@@ -298,22 +333,26 @@ const casos = [
      ${DOC_PEQUENO('(SELECT id FROM s)', 'constancia_situacion_fiscal')}
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = (SELECT id FROM s);`],
   ['Renovar una vencida hace más de un año se rechaza: va como nueva', { codigo: 'renovacion_vencida' }, null, `
+     ${LA_PERSONA(PERSONA_NO_RENOVABLE)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES (${PERSONA_NO_RENOVABLE}, 'poda', 'renovacion', ${ACRED_NO_RENOVABLE});`],
   ['Pedir una nueva teniendo una vigente se rechaza: debe renovar', { codigo: 'debe_renovar' }, null, `
+     ${LA_PERSONA(PERSONA_VIGENTE)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad) VALUES (${PERSONA_VIGENTE}, 'poda', 'nueva');`],
   ['Dictaminador sin poda vigente se rechaza', { codigo: 'sin_poda_vigente' }, null, `
+     ${LA_PERSONA(PERSONA_NO_RENOVABLE)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
      VALUES (${PERSONA_NO_RENOVABLE}, 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
   // Con su código y su mensaje (bloque 2 de la auditoría «intentar romperlo», F1 3); el índice único queda como última defensa
   ['Una persona no tiene dos solicitudes activas del mismo tipo', { codigo: 'solicitud_activa' }, null, `
+     ${DUENA_DE(BORRADOR)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad)
      SELECT solicitante_id, 'poda', 'nueva' FROM apd.solicitud WHERE id = ${BORRADOR};`],
   ['No se envía con documentos faltantes', { codigo: 'faltan_documentos' }, null, `
      ${EN_LINEA}
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
      VALUES ('00000000-0000-4000-a000-000000000001', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
-     ${COMO('personal')}
+     ${LA_PERSONA("'00000000-0000-4000-a000-000000000001'")}
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, factura_con_datos, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001', 'poda', 'nueva', true, 'preparatoria');
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = '00000000-0000-4000-a000-000000000002';`],
@@ -381,7 +420,7 @@ const casos = [
      ${EN_LINEA}
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, segundo_apellido, correo, telefono, contrasena_hash)
      VALUES ('00000000-0000-4000-a000-000000000031', 'XAXX991231HNEXXX09', 'maría josé', 'peña', 'güemes', 'caso@ejemplo.local', '0000000099', 'x');
-     ${COMO('personal')}
+     ${LA_PERSONA("'00000000-0000-4000-a000-000000000031'")}
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000032', '00000000-0000-4000-a000-000000000031', 'poda', 'nueva', 'preparatoria');
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
@@ -395,6 +434,7 @@ const casos = [
        ASSERT (SELECT nombre_archivo FROM apd.fotografia WHERE solicitante_id = '00000000-0000-4000-a000-000000000031') = 'FOTOGRAFIA_MARIA JOSE PEÑA GUEMES.png';
      END $$;`],
   ['Los documentos que carga la persona sólo se aceptan en PDF', { codigo: 'formato_no_admitido' }, null, `
+     ${DUENA_DE(BORRADOR)}
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
      VALUES (${BORRADOR}, 'comprobante_domicilio', 'prueba/foto-domicilio', 'recibo.jpg', 'image/jpeg', 1000, repeat('a', 64));`],
   // P223 (13/12/2026): la CURP no se carga como documento; basta con sus 18 caracteres, que ya están en la cuenta
@@ -495,7 +535,7 @@ const casos = [
      ${FOTO('(SELECT id FROM r)')}
      DO $$ BEGIN ASSERT (SELECT estado = 'pendiente' AND origen = 'en_linea' FROM apd.fotografia WHERE solicitante_id = (SELECT id FROM r) AND vigente); END $$;`],
   ['La persona no confirma su propia fotografía', { codigo: 'foto_de_personal' }, null, `
-     SELECT set_config('apd.usuario_tipo', 'solicitante', true);
+     ${LA_PERSONA(COTEJO_PERSONA)}
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;`],
   ['Una fotografía no se cambia: se carga otra', { sqlstate: '42501' }, null, `
      UPDATE apd.fotografia SET archivo_clave = 'otra' WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;`],
@@ -665,6 +705,7 @@ const casos = [
       WHERE s.estado = 'acreditada' AND s.tipo_acreditacion = 'poda'
       ORDER BY s.folio LIMIT 1;
      CREATE TEMP TABLE c AS SELECT count(*) AS n FROM apd.solicitante WHERE numero_expediente IS NOT NULL;
+     ${LA_PERSONA('(SELECT solicitante_id FROM p)')}
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000009', (SELECT solicitante_id FROM p), 'poda', 'renovacion', (SELECT acreditacion FROM p), 'preparatoria');
      SELECT apd.asignar_expediente((SELECT solicitante_id FROM p));
@@ -711,12 +752,9 @@ const casos = [
      UPDATE apd.solicitud SET folio = 'X' WHERE id = ${BORRADOR};`],
 
   // ── Documentos ──
-  ['Un archivo de más de 5 MB se rechaza', { codigo: 'archivo_grande' }, null,
-     DOC_PEQUENO(BORRADOR, 'comprobante_domicilio', 5242881)],
-  ['Un archivo de 5 MB exactos se acepta', 'ok', null,
-     DOC_PEQUENO(BORRADOR, 'comprobante_domicilio', 5242880)],
-  ['No se cargan documentos en una solicitud enviada', { codigo: 'carga_fuera_de_turno' }, null,
-     DOC_PEQUENO(ENVIADA, 'comprobante_domicilio')],
+  ['Un archivo de más de 5 MB se rechaza', { codigo: 'archivo_grande' }, null, `${DUENA_DE(BORRADOR)}${DOC_PEQUENO(BORRADOR, 'comprobante_domicilio', 5242881)}`],
+  ['Un archivo de 5 MB exactos se acepta', 'ok', null, `${DUENA_DE(BORRADOR)}${DOC_PEQUENO(BORRADOR, 'comprobante_domicilio', 5242880)}`],
+  ['No se cargan documentos en una solicitud enviada', { codigo: 'carga_fuera_de_turno' }, null, `${DUENA_DE(ENVIADA)}${DOC_PEQUENO(ENVIADA, 'comprobante_domicilio')}`],
   ['La revisión de un documento registra quién la hizo', { codigo: 'revision_sin_responsable' }, null, `
      UPDATE apd.documento SET estado = 'aceptado' WHERE solicitud_id = ${ENVIADA} AND vigente;`],
 
@@ -739,7 +777,9 @@ const casos = [
   // Configuración (13/12/2026): las reglas del curso quedan con el grupo al crearlo; un cambio del curso aplica a los grupos
   // nuevos y no a los ya creados (lineamientos, arts. 8 y 37)
   ['Un grupo nuevo copia la duración, la asistencia y la calificación del curso; los ya creados conservan las suyas', 'ok', null, `
+     ${COMO_ADMINISTRACION}
      UPDATE apd.curso SET dias_duracion = 3, dias_minimos_asistencia = 2, calificacion_minima = 9 WHERE modalidad = 'nueva';
+     ${DEJA_ADMINISTRACION}
      INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion) VALUES ('00000000-0000-4000-a000-000000000014', 'dictaminador', 'nueva', 'combinado');
      DO $$ BEGIN
        ASSERT (SELECT (dias_duracion, dias_minimos_asistencia, calificacion_minima) FROM apd.grupo WHERE id = '00000000-0000-4000-a000-000000000014')
@@ -752,7 +792,9 @@ const casos = [
   ['Cambiar el curso con un grupo en marcha no le cambia el día del examen, la asistencia ni la calificación mínima', 'ok', '2026-12-11 20:00', `
      -- Con las del curso nuevo (3 días, los 3 obligatorios, 9.0), el examen del 11/12 sería el día 5 de un curso de 3, nadie
      -- tendría derecho y un 8 reprobaría. El grupo conserva las suyas: 5 días, 4 de asistencia y 7.0
+     ${COMO_ADMINISTRACION}
      UPDATE apd.curso SET dias_duracion = 3, dias_minimos_asistencia = 3, calificacion_minima = 9 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';
+     ${DEJA_ADMINISTRACION}
      ${CALIFICA} INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
      SELECT i.id, d, true, 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa; ${VUELVE_A_ATENCION}
      CREATE TEMP TABLE caso AS SELECT i.id, i.solicitud_id FROM apd.inscripcion i
@@ -1216,9 +1258,10 @@ const casos = [
      UPDATE apd.solicitud SET estado = 'lista_para_curso' WHERE folio = 'APD-S-2026-00010';
      DO $$ BEGIN ASSERT NOT EXISTS (SELECT 1 FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE s.folio = 'APD-S-2026-00010' AND i.activa); END $$;`],
   ['Si la persona ya inició otra solicitud de esa acreditación, no se reabre', { codigo: 'reabrir_con_otra_activa' }, '2026-12-09 10:00', `
+     ${LA_PERSONA(`(SELECT solicitante_id FROM apd.solicitud WHERE folio = 'APD-S-2026-00049')`)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, adscripcion, factura_con_datos, nivel_estudios)
      SELECT solicitante_id, tipo_acreditacion, modalidad, 'independiente', true, nivel_estudios FROM apd.solicitud WHERE folio = 'APD-S-2026-00049';
-     ${CORRIGE('directivo', 'error_personal')}
+     ${COMO('personal')} ${CORRIGE('directivo', 'error_personal')}
      UPDATE apd.solicitud SET estado = 'enviada' WHERE folio = 'APD-S-2026-00049';`],
   ['El instructor puede cambiar durante el curso (lo cambia Capacitación) y queda en la bitácora (R26)', 'ok', null, `
      ${PERFIL('capacitacion')}
@@ -1241,6 +1284,7 @@ const casos = [
      -- Se reenvía el 1/06/2027, con la poda ya vencida: el envío se acepta.
      CREATE TEMP TABLE s AS SELECT id FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador';
      DO $$ BEGIN ASSERT NOT apd.poda_vigente((SELECT solicitante_id FROM apd.solicitud WHERE id = (SELECT id FROM s))); END $$;
+     ${DUENA_DE('(SELECT id FROM s)')}
      ${DOC_PEQUENO('(SELECT id FROM s)', 'comprobantes_experiencia')}
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = (SELECT id FROM s);`],
   ['No se emite la acreditación de una solicitud no aprobada', { codigo: 'solicitud_no_aprobada' }, null, `
@@ -1325,8 +1369,10 @@ const casos = [
      UPDATE apd.solicitante SET primer_apellido = 'OTRO' WHERE id = ${PERSONA_VIGENTE};`, 'postgres'],
   // Adscripción en cada solicitud (decisión 2026-12-11): ya no es dato de la cuenta
   ['La institución es del tipo de adscripción elegido', { codigo: 'adscripcion_no_coincide' }, null, `
+     ${DUENA_DE(BORRADOR)}
      UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'cfe') WHERE id = ${BORRADOR};`],
   ['Quien dice estar adscrita lleva su institución; la independiente no', { sqlstate: '23514' }, null, `
+     ${DUENA_DE(BORRADOR)}
      UPDATE apd.solicitud SET adscripcion = 'privada', organizacion_id = NULL WHERE id = ${BORRADOR};`],
   ['La persona cambia la adscripción de su solicitud mientras es borrador', 'ok', null, `
      SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE id = ${BORRADOR}), true);
@@ -1337,15 +1383,18 @@ const casos = [
                          AND column_name IN ('adscripcion', 'organizacion_id')); END $$;`],
   // Perfil del dictaminador (decisión 2026-10-15): nivel, carrera y estatus; la base calcula perfil y experiencia mínima
   ['Licenciatura titulada en una carrera principal pide 2 años (la carrera se liga al catálogo)', 'ok', null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', estatus_estudios = 'titulado', carrera = 'biologia' WHERE id = ${DICT_OBS};
      DO $$ BEGIN ASSERT (SELECT perfil_academico = 'licenciatura_afin' AND experiencia_minima = 2
                                 AND carrera_id = (SELECT id FROM apd.carrera WHERE nombre = 'Biología')
                            FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1); END $$;`],
   ['Con carta de pasante se piden 5 años: con menos no se envía', { codigo: 'experiencia_insuficiente' }, null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', estatus_estudios = 'concluido', carrera = 'Biología', anios_experiencia = 3 WHERE id = ${DICT_OBS};
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};`],
   // Decisión de Liber del 14/12/2026: con carrera por clasificar o perfil que no cumple, menos años no impiden enviar
   ['Carrera por clasificar con 3 años se envía: el mínimo lo fija la Secretaría al revisar', 'ok', null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', estatus_estudios = 'titulado', carrera = 'Arboricultura Urbana Aplicada', anios_experiencia = 3 WHERE id = ${DICT_OBS};
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};
      DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.solicitud WHERE tipo_acreditacion = 'dictaminador' AND perfil_academico = 'por_clasificar'
@@ -1356,46 +1405,56 @@ const casos = [
      SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE folio = 'APD-S-2026-00041'), true);
      UPDATE apd.solicitud SET adscripcion = 'independiente', organizacion_id = NULL WHERE folio = 'APD-S-2026-00041';`],
   ['Al corregir no cambian los estudios si no se observó el comprobante de estudios', { codigo: 'correccion_solo_observado' }, null, `
+     ${DUENA_DE(SOL61)}
      UPDATE apd.solicitud SET nivel_estudios = 'preparatoria', carrera_tecnica = NULL WHERE folio = 'APD-S-2026-00061';`],
   ['Al corregir, con el comprobante de estudios observado, sí cambian los estudios', 'ok', null, `
      ${ESTUDIOS_OBSERVADOS}
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'maestria', estatus_estudios = 'titulado', carrera = 'Ciencias Forestales' WHERE id = ${DICT_OBS};`],
   ['Al corregir no cambia la factura si no se observó la constancia', { codigo: 'correccion_solo_observado' }, null, `
+     ${DUENA_DE(SOL61)}
      UPDATE apd.solicitud SET factura_con_datos = false WHERE folio = 'APD-S-2026-00061';`],
   ['Al corregir, con la constancia observada, la factura puede pasar a público en general', 'ok', null, `
+     ${DUENA_DE(`(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00041')`)}
      UPDATE apd.solicitud SET factura_con_datos = false WHERE folio = 'APD-S-2026-00041';`],
-  ['Al corregir no se vuelve a cargar un documento aceptado', { codigo: 'correccion_solo_observado' }, null,
-    DOC_PEQUENO(`(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00061')`, 'identificacion_oficial')],
-  ['Al corregir se carga el documento observado', 'ok', null,
-    DOC_PEQUENO(`(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00061')`, 'comprobante_domicilio')],
+  ['Al corregir no se vuelve a cargar un documento aceptado', { codigo: 'correccion_solo_observado' }, null, `${DUENA_DE(SOL61)}${DOC_PEQUENO(`(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00061')`, 'identificacion_oficial')}`],
+  ['Al corregir se carga el documento observado', 'ok', null, `${DUENA_DE(SOL61)}${DOC_PEQUENO(`(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00061')`, 'comprobante_domicilio')}`],
   ['Licenciatura trunca queda «no cumple», pero se envía: la revisa el personal', 'ok', null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', estatus_estudios = 'trunco', carrera = 'Biología' WHERE id = ${DICT_OBS};
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};
      DO $$ BEGIN ASSERT (SELECT perfil_academico = 'no_cumple' AND estado = 'enviada' FROM apd.solicitud WHERE folio =
        (SELECT folio FROM apd.solicitud WHERE tipo_acreditacion = 'dictaminador' AND perfil_academico = 'no_cumple' ORDER BY folio LIMIT 1)); END $$;`],
   ['Licenciatura no afín con maestría en un área afín pide 2 años', 'ok', null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'maestria', estatus_estudios = 'titulado', carrera = 'Ciencias Forestales' WHERE id = ${DICT_OBS};
      DO $$ BEGIN ASSERT (SELECT perfil_academico = 'licenciatura_afin' AND experiencia_minima = 2
                            FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1); END $$;`],
   ['Con preparatoria no se guardan carrera ni situación, y no cumple el perfil', 'ok', null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'preparatoria', estatus_estudios = 'titulado', carrera = 'Biología' WHERE id = ${DICT_OBS};
      DO $$ BEGIN ASSERT (SELECT carrera IS NULL AND estatus_estudios IS NULL AND perfil_academico = 'no_cumple' AND experiencia_minima = 5
                            FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1); END $$;`],
   ['Poda: se guardan nivel y carrera, sin la situación de la licenciatura (sesión del 23/10/2026) ni perfil', 'ok', null, `
+     ${DUENA_DE(BORRADOR)}
      UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', carrera = 'Biología', estatus_estudios = 'titulado' WHERE id = ${BORRADOR};
      DO $$ BEGIN ASSERT (SELECT nivel_estudios = 'licenciatura' AND carrera = 'Biología' AND carrera_id IS NOT NULL
                                 AND estatus_estudios IS NULL AND perfil_academico IS NULL
                            FROM apd.solicitud WHERE estado = 'borrador' LIMIT 1); END $$;`],
   ['Con licenciatura, sin la situación de los estudios no se envía', { codigo: 'faltan_estudios' }, null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', carrera = 'Biología', estatus_estudios = NULL WHERE id = ${DICT_OBS};
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};`],
   ['Sin nivel de estudios no se envía (poda y dictaminador)', { codigo: 'faltan_estudios' }, null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = NULL WHERE id = ${DICT_OBS};
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};`],
   ['Con carrera técnica, sin decir cuál no se envía', { codigo: 'faltan_estudios' }, null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'tecnica', carrera_tecnica = '  ' WHERE id = ${DICT_OBS};
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};`],
   ['La carrera técnica se escribe sin catálogo y se descarta con otro nivel', 'ok', null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'tecnica', carrera_tecnica = 'Técnico  en jardinería' WHERE id = ${DICT_OBS};
      DO $$ BEGIN ASSERT (SELECT carrera_tecnica = 'Técnico en jardinería' AND carrera IS NULL AND carrera_id IS NULL
                            FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1); END $$;
@@ -1404,19 +1463,24 @@ const casos = [
      DO $$ BEGIN ASSERT (SELECT carrera_tecnica IS NULL
                            FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1); END $$;`],
   ['Carrera técnica pide 5 años', 'ok', null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'tecnica', carrera_tecnica = 'Técnico forestal' WHERE id = ${DICT_OBS};
      DO $$ BEGIN ASSERT (SELECT perfil_academico = 'tecnica' AND experiencia_minima = 5
                            FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1); END $$;`],
   ['Una carrera escrita nueva se agrega sin grupo; al clasificarla la Secretaría, el perfil se actualiza', 'ok', null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'licenciatura', estatus_estudios = 'titulado', carrera = 'Gestión  Ambiental Urbana' WHERE id = ${DICT_OBS};
      DO $$ BEGIN ASSERT (SELECT s.perfil_academico = 'por_clasificar' AND s.experiencia_minima = 5 AND c.grupo IS NULL AND c.nombre = 'Gestión Ambiental Urbana'
                            FROM apd.solicitud s JOIN apd.carrera c ON c.id = s.carrera_id
                           WHERE s.estado = 'con_observaciones' AND s.tipo_acreditacion = 'dictaminador' ORDER BY s.folio LIMIT 1); END $$;
+     ${COMO('personal')}
      UPDATE apd.carrera SET grupo = 'disciplina_afin' WHERE nombre = 'Gestión Ambiental Urbana';
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET anios_experiencia = anios_experiencia WHERE id = ${DICT_OBS};
      DO $$ BEGIN ASSERT (SELECT perfil_academico = 'disciplina_afin' AND experiencia_minima = 5
                            FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1); END $$;`],
   ['Un posgrado cuenta como licenciatura titulada en su carrera', 'ok', null, `
+     ${DUENA_DE(DICT_OBS)}
      UPDATE apd.solicitud SET nivel_estudios = 'maestria', estatus_estudios = 'en_curso', carrera = 'Ingeniería Forestal' WHERE id = ${DICT_OBS};
      DO $$ BEGIN ASSERT (SELECT perfil_academico = 'licenciatura_afin' AND experiencia_minima = 2
                            FROM apd.solicitud WHERE estado = 'con_observaciones' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1); END $$;`],
@@ -1467,6 +1531,7 @@ const casos = [
      DO $$ BEGIN ASSERT (SELECT estado = 'con_observaciones' AND perfil_academico = 'pasante' AND experiencia_minima = 5
                            FROM apd.solicitud WHERE folio = 'APD-S-2026-00019'); END $$;`],
   ['Una persona de la UNAM queda adscrita a una institución educativa', 'ok', null, `
+     ${DUENA_DE(BORRADOR)}
      UPDATE apd.solicitud SET adscripcion = 'educativa', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'unam') WHERE id = ${BORRADOR};`],
   ['Una institución educativa nueva se registra con su tipo', 'ok', null, `
      INSERT INTO apd.organizacion (tipo, nombre) VALUES ('educativa', 'Universidad Ejemplo del Valle');`],
@@ -1493,7 +1558,7 @@ const casos = [
      ${EN_LINEA}
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
      VALUES ('00000000-0000-4000-a000-000000000241', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
-     ${COMO('personal')}
+     ${LA_PERSONA("'00000000-0000-4000-a000-000000000241'")}
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, factura_con_datos, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000242', '00000000-0000-4000-a000-000000000241', 'poda', 'nueva', 'independiente', false, 'preparatoria');
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
@@ -1509,7 +1574,7 @@ const casos = [
      ${EN_LINEA}
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
      VALUES ('00000000-0000-4000-a000-000000000243', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
-     ${COMO('personal')}
+     ${LA_PERSONA("'00000000-0000-4000-a000-000000000243'")}
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, factura_con_datos, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000244', '00000000-0000-4000-a000-000000000243', 'poda', 'nueva', 'independiente', true, 'preparatoria');
      INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
@@ -1746,9 +1811,11 @@ const casos = [
      UPDATE apd.solicitud SET nivel_estudios = 'maestria', carrera = 'Ciencias Forestales', anios_experiencia = 7 WHERE id = ${DICT_OBS};
      ${MAS(1, 'estudios')}`],
   ['Bitácora · quitar un requisito de un curso deja un renglón (E2-04)', 'ok', null, `${B0}
+     ${COMO_ADMINISTRACION}
      DELETE FROM apd.requisito_curso WHERE ctid = (SELECT ctid FROM apd.requisito_curso WHERE NOT obligatorio LIMIT 1);
      ${MAS(1, 'requisito_quitado')}`],
   ['Bitácora · hacer opcional un requisito obligatorio deja un renglón (E2-04)', 'ok', null, `${B0}
+     ${COMO_ADMINISTRACION}
      UPDATE apd.requisito_curso SET obligatorio = false WHERE ctid = (SELECT ctid FROM apd.requisito_curso WHERE obligatorio LIMIT 1);
      ${MAS(1, 'requisito_cambiado')}`],
   ['Bitácora · bloquear una cuenta por intentos deja un renglón (E2-04)', 'ok', null, `${B0}
@@ -2128,8 +2195,10 @@ const casos = [
      UPDATE apd.solicitud SET anios_experiencia = NULL WHERE id = ${DICT_OBS};
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${DICT_OBS};`],
   ['Una solicitud nace como borrador', { codigo: 'alta_fuera_de_borrador' }, null, `
+     ${LA_PERSONA(SIN_ACRED)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, estado) VALUES (${SIN_ACRED}, 'poda', 'nueva', 'enviada');`],
   ['La acreditación a renovar es de la persona', { codigo: 'anterior_no_corresponde' }, '2026-12-15 10:00', `
+     ${LA_PERSONA(PERSONA_VIGENTE)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
      VALUES (${PERSONA_VIGENTE}, 'poda', 'renovacion', ${ACRED_POR_VENCER});`],
   ['Sólo se renueva la acreditación más reciente', { codigo: 'anterior_no_es_la_ultima' }, '2026-12-15 10:00', `
@@ -2202,7 +2271,7 @@ const casos = [
      UPDATE apd.solicitud SET factura_con_datos = false
       WHERE id = (SELECT s.id FROM apd.solicitud s WHERE s.estado = 'validada_en_linea' AND s.factura_con_datos
                     AND EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = s.id AND c.resultado = 'pendiente') ORDER BY s.folio LIMIT 1);`, 'admin'],
-  ['En la cita, sin cambiar antes la factura a su nombre, el personal no carga la constancia', { codigo: 'carga_fuera_de_turno' }, null, `
+  ['En la cita, sin cambiar antes la factura a su nombre, el personal no carga la constancia', { codigo: 'solicitud_de_la_persona' }, null, `
      ${PUBLICO_EN_CITA}
      ${CONSTANCIA_EN_CITA}`, 'admin'],
   ['Sólo con una inscripción activa la solicitud queda con grupo', { codigo: 'sin_inscripcion' }, null, `
@@ -2219,7 +2288,7 @@ const casos = [
      ${DEJA_DE_CALIFICAR}
      SET LOCAL session_replication_role = origin;
      UPDATE apd.solicitud SET estado = 'no_acreditada' WHERE id = (SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00021');`, 'admin'],
-  ['Con la asistencia mínima no se marca «sin derecho a examen»', { codigo: 'con_derecho_examen' }, '2026-12-11 10:00', `
+  ['Con la asistencia mínima no se marca «sin derecho a examen»', { codigo: 'cierre_de_grupo' }, '2026-12-11 10:00', `
      ${ASISTE21}
      UPDATE apd.solicitud SET estado = 'sin_derecho_examen' WHERE id = (SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00021');`],
   ['Sin acreditación emitida la solicitud no queda como acreditada', { codigo: 'sin_acreditacion' }, null, `
@@ -2236,7 +2305,9 @@ const casos = [
   ['La entrega no se registra con fecha futura', { codigo: 'entrega_futura' }, null, `
      UPDATE apd.acreditacion SET entregada_en = apd.hoy() + 5 WHERE origen = 'sistema' AND entregada_en IS NULL AND numero LIKE 'PD-2026-%';`],
   ['Un curso inactivo no abre grupos', { codigo: 'curso_inactivo' }, null, `
+     ${COMO_ADMINISTRACION}
      UPDATE apd.curso SET activo = false WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';
+     ${DEJA_ADMINISTRACION}
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion) VALUES ('poda', 'nueva', 'combinado');`],
   ['Un grupo nuevo nace en integración', { codigo: 'alta_fuera_de_integracion' }, null, `
      INSERT INTO apd.grupo (tipo_acreditacion, modalidad, integracion, estado) VALUES ('dictaminador', 'nueva', 'combinado', 'confirmado');`],
@@ -2377,14 +2448,14 @@ const casos = [
      ${EN_LINEA}
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
      VALUES ('00000000-0000-4000-a000-000000000231', ${q(curpCon('EEMJ081210HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
-     ${COMO('personal')}
+     ${LA_PERSONA("'00000000-0000-4000-a000-000000000231'")}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000231', 'poda', 'nueva', 'preparatoria');`],
   ['Mayoría de edad: quien cumple 18 años hoy sí solicita (P138)', 'ok', '2026-12-09 10:00', `
      ${EN_LINEA}
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
      VALUES ('00000000-0000-4000-a000-000000000232', ${q(curpCon('EEMJ081209HNEJSNA'))}, 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
-     ${COMO('personal')}
+     ${LA_PERSONA("'00000000-0000-4000-a000-000000000232'")}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios)
      VALUES ('00000000-0000-4000-a000-000000000232', 'poda', 'nueva', 'preparatoria');
      DO $$ BEGIN ASSERT apd.curp_nacimiento(${q(curpCon('EEMJ081209HNEJSNA'))}) = '2008-12-09';
@@ -2393,12 +2464,14 @@ const casos = [
      ASSERT NOT EXISTS (SELECT 1 FROM apd.solicitante WHERE (apd.curp_nacimiento(curp) + interval '18 years')::date > apd.hoy()); END $$;`],
   // Dictaminador por primera vez: la poda durante al menos 2 años consecutivos
   ['Dictaminador: con la poda 2 años o más sin corte, se solicita (sesión del 23/10)', 'ok', '2026-12-09 10:00', `
+     ${LA_PERSONA(`(SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27')`)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);
      DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27')) = '2024-07-27'; END $$;`],
   // P224 (decisión de Liber del 13/12/2026): en dictaminador nueva, identificación y domicilio se reutilizan de su poda;
   // quien no tiene ninguno aceptado (viene de Kobo) los carga
   ['Dictaminador: sin identificación ni domicilio aceptados antes (viene de Kobo), se piden al enviar (P224)', { codigo: 'faltan_documentos_previos', mensaje: 'No tenemos estos documentos de un trámite anterior: cárgalos ahora. Faltan: Identificación oficial, Comprobante de domicilio' }, '2026-12-09 10:00', `
+     ${LA_PERSONA(`(SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27')`)}
      CREATE TEMP TABLE s AS SELECT gen_random_uuid() AS id;
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia, factura_con_datos, adscripcion)
      SELECT (SELECT id FROM s), (SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3, false, 'independiente';
@@ -2406,6 +2479,7 @@ const casos = [
      ${['comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia'].map((r) => DOC_PEQUENO('(SELECT id FROM s)', r)).join('\n')}
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = (SELECT id FROM s);`],
   ['Dictaminador: quien viene de Kobo y los carga, envía (P224)', 'ok', '2026-12-09 10:00', `
+     ${LA_PERSONA(`(SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27')`)}
      CREATE TEMP TABLE s AS SELECT gen_random_uuid() AS id;
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia, factura_con_datos, adscripcion)
      SELECT (SELECT id FROM s), (SELECT solicitante_id FROM apd.acreditacion WHERE tipo_acreditacion = 'poda' AND emitida_en = '2024-07-27'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3, false, 'independiente';
@@ -2413,9 +2487,11 @@ const casos = [
      ${['comprobante_estudios', 'curriculum_vitae', 'comprobantes_experiencia', 'identificacion_oficial', 'comprobante_domicilio'].map((r) => DOC_PEQUENO('(SELECT id FROM s)', r)).join('\n')}
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = (SELECT id FROM s);`],
   ['Dictaminador: con la poda desde hace menos de 2 años no se solicita (sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-12-09 10:00', `
+     ${LA_PERSONA(`(SELECT solicitante_id FROM apd.acreditacion WHERE origen = 'sistema' AND tipo_acreditacion = 'poda' AND emitida_en = '2026-11-06' ORDER BY numero LIMIT 1)`)}
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE origen = 'sistema' AND tipo_acreditacion = 'poda' AND emitida_en = '2026-11-06' ORDER BY numero LIMIT 1), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
   ['Dictaminador: un corte (renovó fuera de la ventana) vuelve a empezar la cuenta (sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-12-09 10:00', `
+     ${LA_PERSONA(`(SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-05-01')`)}
      DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-05-01')) = '2025-06-30'; END $$;
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
      VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-05-01'), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
@@ -2443,7 +2519,7 @@ const casos = [
      ${EN_LINEA}
      INSERT INTO apd.solicitante (id, curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
      VALUES ('00000000-0000-4000-a000-000000000233', 'XAXX991231HNEXXX09', 'Caso', 'Prueba', 'caso@ejemplo.local', '0000000099', 'x');
-     ${COMO('personal')}
+     ${LA_PERSONA("'00000000-0000-4000-a000-000000000233'")}
      INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, adscripcion, factura_con_datos, nivel_estudios, carrera, estatus_estudios)
      VALUES ('00000000-0000-4000-a000-000000000234', '00000000-0000-4000-a000-000000000233', 'poda', 'nueva', 'independiente', true, 'licenciatura', 'Arquitectura de Paisaje', 'trunco');
      DO $$ BEGIN ASSERT (SELECT estatus_estudios IS NULL AND carrera = 'Arquitectura de Paisaje' FROM apd.solicitud WHERE id = '00000000-0000-4000-a000-000000000234');
@@ -3013,8 +3089,8 @@ const casos = [
      ${PERFIL('instructor')}
      UPDATE apd.reposicion SET estado = 'acta_aceptada' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ['Reposición: el perfil directivo no entrega la credencial repuesta (E1-02)', { codigo: 'reposicion_solo_consulta' }, '2026-12-09 12:00', `
-     ${PERFIL('directivo')}
      ${FACTURA_REPOS({ folio: 'ABCDEF01-2345-4678-9ABC-DEF0123456BB' })}
+     ${PERFIL('directivo')}
      ${REPONE()}`],
   ['Reposición: el perfil de revisión y cotejo sí revisa el acta (E1-02)', 'ok', '2026-12-09 12:00', `
      ${PERFIL('revision_cotejo')}
@@ -3588,7 +3664,7 @@ const casos = [
      ${LISTA_PARA_ENTREGAR}
      SELECT set_config('apd.usuario', '', true);
      UPDATE apd.acreditacion SET entregada_en = apd.hoy() WHERE id = (SELECT id FROM a);`],
-  ['Una reposición no la cancela una sesión sin tipo', { codigo: 'reposicion_solo_consulta' }, '2026-12-09 12:00', `
+  ['Una reposición no la cancela una sesión sin tipo', { codigo: 'contexto_invalido' }, '2026-12-09 12:00', `
      SELECT set_config('apd.usuario_tipo', '', true);
      UPDATE apd.reposicion SET estado = 'cancelada', observacion = 'Prueba automática' WHERE acreditacion_id = ${REPOS('solicitada')};`],
   ...['revision_cotejo', 'administracion'].flatMap((p) => [
@@ -3657,7 +3733,7 @@ const casos = [
       WHERE solicitud_id = ${CITA_SOL} AND requisito = 'comprobante_domicilio' AND vigente;
      ${entra}
      UPDATE apd.cita SET resultado = '${r}', observacion = 'Prueba automática' WHERE solicitud_id = ${CITA_SOL} AND resultado = 'pendiente';`]),
-    [`La fotografía no la confirma ${quien}`, { codigo: 'foto_de_personal' }, null, `
+    [`La fotografía no la confirma ${quien}`, { codigo: quien.includes('solicitante') ? 'no_es_de_la_persona' : quien === 'una sesión sin cuenta' ? 'contexto_invalido' : 'foto_de_personal' }, null, `
      ${entra}
      UPDATE apd.fotografia SET estado = 'confirmada' WHERE solicitante_id = ${COTEJO_PERSONA} AND vigente;`],
     [`La acreditación no la emite ${quien}`, { codigo: 'captura_de_personal' }, '2026-12-11 10:00', `
@@ -3721,10 +3797,10 @@ const casos = [
     ['una sesión «sistema»', `SELECT set_config('apd.usuario_tipo', 'sistema', true);`],
     ['una sesión sin cuenta', `SELECT set_config('apd.usuario', '', true);`]
   ].flatMap(([quien, entra]) => [
-    [`Una cita no la reprograma ${quien}`, { codigo: 'cita_de_personal' }, '2026-12-09 10:00', `
+    [`Una cita no la reprograma ${quien}`, { codigo: quien === 'una sesión sin cuenta' ? 'contexto_invalido' : 'cita_de_personal' }, '2026-12-09 10:00', `
      ${entra} SELECT set_config('apd.motivo', 'Avisó que ese día no puede', true);
      UPDATE apd.solicitud SET cita_en = '2026-12-16 10:30-06' WHERE id = ${CITA_SOL};`],
-    [`La cita de una solicitud en revisión no la asigna ${quien}`, { codigo: 'cita_de_personal' }, '2026-12-09 10:00', `
+    [`La cita de una solicitud en revisión no la asigna ${quien}`, { codigo: quien === 'una sesión sin cuenta' ? 'contexto_invalido' : 'cita_de_personal' }, '2026-12-09 10:00', `
      ${entra}
      UPDATE apd.solicitud SET cita_en = '2026-12-16 10:30-06' WHERE id = ${PODA_ENVIADA};`]
   ]),
@@ -3859,7 +3935,146 @@ const casos = [
      CREATE TEMP TABLE p AS SELECT ${ACTIVA} AS id;
      SELECT set_config('apd.usuario', '', true), set_config('apd.usuario_tipo', '${tipo}', true), set_config('apd.perfil', '', true);
      UPDATE apd.solicitante SET contrasena_hash = 'x', debe_cambiar_contrasena = false WHERE id = (SELECT id FROM p);
-     INSERT INTO apd.sesion_solicitante (solicitante_id, testigo_sha256, vence_en) VALUES ((SELECT id FROM p), repeat('a', 64), now() + interval '1 hour');`])
+     INSERT INTO apd.sesion_solicitante (solicitante_id, testigo_sha256, vence_en) VALUES ((SELECT id FROM p), repeat('a', 64), now() + interval '1 hour');`]),
+  // ── Correcciones de la auditoría del 29/12/2026, bloque 3 ──
+  ['Dictaminador: un día antes de cumplir los 2 años de poda no se solicita', { codigo: 'poda_menos_de_dos_anios' }, '2026-07-26 10:00', INICIA_DICTAMINADOR],
+  ['Dictaminador: el día en que cumple los 2 años de poda, sí', 'ok', '2026-07-27 10:00', INICIA_DICTAMINADOR],
+  ['Dictaminador, con poda desde un 29 de febrero: el 27 de febrero todavía no', { codigo: 'poda_menos_de_dos_anios' }, '2026-02-27 10:00', PODA_BISIESTA],
+  ['Dictaminador, con poda desde un 29 de febrero: cumple los 2 años el 28 de febrero', 'ok', '2026-02-28 10:00', PODA_BISIESTA],
+  ['Reabrir: el último día hábil del plazo, contado desde el día del cierre en la Ciudad de México', 'ok', '2026-12-09 19:00', REABRE_AL_DIA(0)],
+  ['Reabrir: al día siguiente ya no, aunque se haya cerrado de noche', { codigo: 'reabrir_fuera_de_plazo' }, '2026-12-09 19:00', REABRE_AL_DIA(1)],
+  ['Factura: un centavo menos que la cuota no alcanza', { codigo: 'factura_insuficiente' }, null, FACTURA(POR_FACTURAR).replace('greatest(coalesce(pago_monto, 0), 1)::text', '(pago_monto - 0.01)::text')],
+  ['Factura: el total exacto de la cuota alcanza', 'ok', null, FACTURA(POR_FACTURAR)],
+  ['Quien todavía llega justo a la asistencia mínima cuenta entre los que faltan de resultado', 'ok', '2026-12-10 19:00', `
+     ${CALIFICA} INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
+     SELECT i.id, d, true, 'i' FROM apd.inscripcion i, generate_series(3, 4) d WHERE i.grupo_id = ${GRUPO_EN_CURSO} AND i.activa; ${VUELVE_A_ATENCION}
+     DO $$ BEGIN
+       ASSERT EXISTS (SELECT 1 FROM apd.inscripcion i JOIN apd.grupo g ON g.id = i.grupo_id WHERE g.id = ${GRUPO_EN_CURSO} AND i.activa
+                         AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) + 1 = g.dias_minimos_asistencia);
+       ASSERT apd.grupo_por_resolver(${GRUPO_EN_CURSO}) = (SELECT count(*) FROM apd.inscripcion WHERE grupo_id = ${GRUPO_EN_CURSO} AND activa);
+     END $$;`],
+
+  // Solo la persona inicia, llena y envía su solicitud (decisión de Liber del 29/12/2026)
+  ...[['El personal', COMO('personal')], ['La administración', PERFIL('administracion')], ['Una tarea del sistema', COMO('sistema')]].flatMap(([quien, entra]) => [
+    [`${quien} no inicia una solicitud`, { codigo: 'solicitud_de_la_persona' }, null, `
+     ${entra} INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad) VALUES (${SIN_ACRED}, 'poda', 'nueva');`],
+    [`${quien} no llena un borrador`, { codigo: 'solicitud_de_la_persona' }, null, `
+     ${entra} UPDATE apd.solicitud SET nivel_estudios = 'primaria' WHERE id = ${BORRADOR};`],
+    [`${quien} no envía un borrador`, { codigo: 'solicitud_de_la_persona' }, null, `
+     ${entra} UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${BORRADOR};`],
+    [`${quien} no reenvía una corrección`, { codigo: 'solicitud_de_la_persona' }, null, `
+     ${entra} UPDATE apd.solicitud SET estado = 'enviada' WHERE id = ${SOL61};`],
+    [`${quien} no carga un documento en línea`, { codigo: 'solicitud_de_la_persona' }, null, `
+     ${entra} ${DOC_PEQUENO(BORRADOR, 'identificacion_oficial')}`]
+  ]),
+
+  // Quién escribe: el servicio siempre lo declara (29/12/2026)
+  ...[['Sin decir quién escribe', COMO('', '')], ['Con un tipo que no existe', COMO('otro')], ['Del personal, sin su cuenta', COMO('personal', '')]].flatMap(([quien, entra]) => [
+    [`${quien} no se cambia una solicitud`, { codigo: 'contexto_invalido' }, null, `
+     ${entra} UPDATE apd.solicitud SET estado = 'cancelada', motivo_cierre = 'Prueba' WHERE id = ${ENVIADA};`],
+    [`${quien} no se agrega una empresa`, { codigo: 'contexto_invalido' }, null, `
+     ${entra} INSERT INTO apd.organizacion (nombre, tipo) VALUES ('Empresa de la prueba', 'privada');`],
+    [`${quien} no se cambia un valor de «Configuración»`, { codigo: 'contexto_invalido' }, null, `
+     ${entra} UPDATE apd.parametro SET valor = '7' WHERE clave = 'dias_habiles_revision';`]
+  ]),
+  ['Sin decir quién escribe no se cambia el correo de una cuenta activa', { codigo: 'contexto_invalido' }, null, `
+     ${COMO('', '')} UPDATE apd.solicitante SET correo = 'cambio@ejemplo.local' WHERE id = ${ACTIVA};`],
+  ['Una cuenta no se crea con un tipo que no existe', { codigo: 'contexto_invalido' }, null, `
+     ${COMO('otro')}
+     INSERT INTO apd.solicitante (curp, nombre, primer_apellido, correo, telefono, contrasena_hash)
+     VALUES ('${CURP_NUEVA}', 'Caso', 'Supuesto', 'caso@ejemplo.local', '0000000098', 'x');`],
+
+  // Cursos, requisitos y catálogos: solo la administración (decisión de Liber del 29/12/2026)
+  ...['revision_cotejo', 'capacitacion', 'directivo'].flatMap((p) => [
+    ...['calificacion_minima = 6', 'dias_minimos_asistencia = 3', 'dias_duracion = 4, dias_minimos_asistencia = 3', "pago_concepto = 'Otro'", "nombre = 'Otro'", 'activo = false'].map((cambio) =>
+      [`Un curso no lo cambia «${p}» (${cambio.split(' =')[0]})`, { codigo: 'curso_sin_permiso' }, null, `
+     ${PERFIL(p)} SELECT set_config('apd.motivo', 'Prueba automática', true); UPDATE apd.curso SET ${cambio} WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';`]),
+    ...[['no agrega un requisito', `INSERT INTO apd.requisito (clave, nombre, forma, momento) VALUES ('prueba', 'Prueba', 'documento', 'en_linea');`],
+      ['no cambia un requisito', `UPDATE apd.requisito SET descripcion = 'Otra' WHERE clave = 'identificacion_oficial';`],
+      ['no quita un requisito de un curso', `DELETE FROM apd.requisito_curso WHERE requisito = 'comprobante_domicilio';`]].map(([que, sql]) =>
+      [`«${p}» ${que}`, { codigo: 'requisito_sin_permiso' }, null, `${PERFIL(p)} SELECT set_config('apd.motivo', 'Prueba automática', true); ${sql}`])
+  ]),
+  ['La calificación mínima no se cambia sin motivo', { codigo: 'curso_sin_motivo' }, null, `
+     ${PERFIL('administracion')} UPDATE apd.curso SET calificacion_minima = 6 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';`],
+  ['Un requisito no se cambia sin motivo', { codigo: 'requisito_sin_motivo' }, null, `
+     ${PERFIL('administracion')} UPDATE apd.requisito SET descripcion = 'Otra' WHERE clave = 'identificacion_oficial';`],
+  ['La administración cambia la calificación mínima y un requisito, con motivo, y queda en la bitácora', 'ok', null, `
+     ${COMO_ADMINISTRACION}
+     UPDATE apd.curso SET calificacion_minima = 6 WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva';
+     UPDATE apd.requisito SET descripcion = 'Otra' WHERE clave = 'identificacion_oficial';
+     DO $$ BEGIN
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'cambio_curso' AND entidad_id = 'poda/nueva' AND detalle LIKE '%Motivo: Prueba automática%');
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'requisito_cambiado' AND entidad = 'requisito' AND entidad_id = 'identificacion_oficial' AND detalle LIKE '%«Otra»%Motivo: Prueba automática');
+     END $$;`],
+  ['Una empresa que escribe la persona entra a la lista y queda en la bitácora', 'ok', null, `
+     ${LA_PERSONA(SIN_ACRED)} INSERT INTO apd.organizacion (nombre, tipo) VALUES ('Empresa de la prueba', 'privada');
+     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'alta' AND entidad = 'organizacion' AND detalle = 'Empresa de la prueba'); END $$;`],
+  ['Una institución con clave solo la agrega la administración', { codigo: 'catalogo_sin_permiso' }, null, `
+     INSERT INTO apd.organizacion (nombre, tipo, clave) VALUES ('Institución de la prueba', 'privada', 'prueba');`],
+  ['Una carrera ya clasificada solo la agrega la administración', { codigo: 'catalogo_sin_permiso' }, null, `
+     ${LA_PERSONA(SIN_ACRED)} INSERT INTO apd.carrera (nombre, grupo) VALUES ('Carrera de la prueba', 'afin');`],
+  ['El tipo de una empresa solo lo corrige la administración', { codigo: 'catalogo_sin_permiso' }, null, `
+     UPDATE apd.organizacion SET tipo = 'alcaldia' WHERE id = (SELECT id FROM apd.organizacion WHERE activa AND tipo = 'privada' ORDER BY nombre LIMIT 1);`],
+  ['El cambio de tipo de una empresa queda en la bitácora', 'ok', null, `
+     ${COMO_ADMINISTRACION}
+     UPDATE apd.organizacion SET tipo = 'educativa' WHERE id = (SELECT id FROM apd.organizacion WHERE activa AND tipo = 'privada' ORDER BY nombre LIMIT 1);
+     DO $$ BEGIN ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'corregir_tipo' AND detalle LIKE '%privada → educativa. Motivo: Prueba automática'); END $$;`],
+  ['Una carrera no la clasifica un perfil que no atiende trámites', { codigo: 'clasificacion_sin_permiso' }, null, `
+     ${PERFIL('capacitacion')} UPDATE apd.carrera SET grupo = 'afin' WHERE nombre = 'Ingeniería Ambiental';`],
+
+  // Configuración: cada número, entre su mínimo y su máximo
+  ['Configuración: cada número tiene su mínimo y su máximo, y fuera de ellos no se guarda', 'ok', null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba automática', true), set_config('apd.fundamento', 'Acuerdo de prueba', true);
+     DO $$ DECLARE p record; v bigint; pista text; probados integer := 0; BEGIN
+       FOR p IN SELECT * FROM apd.parametro WHERE tipo = 'entero' LOOP
+         ASSERT p.minimo IS NOT NULL AND p.maximo IS NOT NULL AND p.valor::bigint BETWEEN p.minimo AND p.maximo, p.clave;
+         CONTINUE WHEN p.nivel = 'C';
+         FOREACH v IN ARRAY ARRAY[p.minimo - 1, p.maximo + 1] LOOP
+           BEGIN
+             UPDATE apd.parametro SET valor = v::text WHERE clave = p.clave;
+             pista := 'se guardó';
+           EXCEPTION WHEN raise_exception THEN GET STACKED DIAGNOSTICS pista = PG_EXCEPTION_HINT; END;
+           ASSERT pista = 'apd:parametro_forma', p.clave || ' = ' || v || ': ' || pista;
+         END LOOP;
+         UPDATE apd.parametro SET valor = p.minimo::text WHERE clave = p.clave;
+         UPDATE apd.parametro SET valor = p.maximo::text WHERE clave = p.clave;
+         probados := probados + 1;
+       END LOOP;
+       ASSERT probados >= 20, 'solo se probaron ' || probados;
+     END $$;`],
+  ['Configuración: un tamaño fuera de su rango se dice en MB', { mensaje: 'entre 1 y 20 MB' }, null, `
+     ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba automática', true), set_config('apd.fundamento', 'Acuerdo de prueba', true);
+     UPDATE apd.parametro SET valor = '5' WHERE clave = 'tamano_maximo_archivo_bytes';`],
+
+  // Factura
+  ['Factura: solo en pesos mexicanos', { codigo: 'factura_moneda' }, null, FACTURA_ALTA(CITA_SOL, { xml: xmlFactura({}).replace('Moneda="MXN"', 'Moneda="USD"') })],
+  ...['1e4', 'NaN', '-1.00', '1,500.00', ''].map((total) => [`Factura: un total escrito «${total}» no se acepta`, { codigo: 'factura_xml_invalido' }, null, FACTURA_ALTA(CITA_SOL, { xml: xmlFactura({}).replaceAll('{TOTAL}', total) })]),
+  ['Factura: un RFC y un nombre con «&» se guardan como son', 'ok', null, `
+     ${FACTURA_ALTA(CITA_SOL, { rfcReceptor: 'E&E010101AB1', nombre: 'EJEMPLO & EJEMPLO SA' })}
+     DO $$ BEGIN ASSERT (SELECT rfc_receptor = 'E&E010101AB1' AND nombre_receptor = 'EJEMPLO & EJEMPLO SA' FROM apd.factura WHERE id = '00000000-0000-4000-f000-000000000001'); END $$;`],
+  ...['capacitacion', 'instructor', 'consulta', 'emision'].map((p) => [`Factura: no la carga «${p}»`, { codigo: 'factura_de_personal' }, null, `${PERFIL(p)} ${FACTURA_ALTA(CITA_SOL)}`]),
+
+  // Cuenta y fotografía
+  ['Al cambiar la contraseña se cierran las sesiones abiertas y queda en la bitácora', 'ok', null, `
+     CREATE TEMP TABLE p AS SELECT ${ACTIVA} AS id;
+     ${LA_PERSONA('(SELECT id FROM p)')}
+     INSERT INTO apd.sesion_solicitante (solicitante_id, testigo_sha256, vence_en) VALUES ((SELECT id FROM p), repeat('a', 64), now() + interval '1 hour');
+     UPDATE apd.solicitante SET contrasena_hash = 'otra' WHERE id = (SELECT id FROM p);
+     DO $$ BEGIN
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.sesion_solicitante WHERE solicitante_id = (SELECT id FROM p) AND cerrada_en IS NULL);
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'contrasena' AND entidad_id = (SELECT id::text FROM p) AND detalle NOT LIKE '%otra%');
+     END $$;`],
+  ['La fotografía vigente no se quita: se carga otra', { codigo: 'foto_inmutable' }, null, `
+     CREATE TEMP TABLE f AS SELECT id, solicitante_id FROM apd.fotografia WHERE vigente AND estado = 'pendiente' ORDER BY id LIMIT 1;
+     ${LA_PERSONA('(SELECT solicitante_id FROM f)')}
+     UPDATE apd.fotografia SET vigente = false WHERE id = (SELECT id FROM f);`],
+
+  // Lo que se llena después nace vacío, aunque se mande al dar de alta
+  ['Una solicitud nace sin lo que registra después la Secretaría', 'ok', null, `
+     ${LA_PERSONA(PUEDE_INICIAR)}
+     INSERT INTO apd.solicitud (id, solicitante_id, tipo_acreditacion, modalidad, motivo_cierre, pago_monto, cita_en)
+     VALUES ('00000000-0000-4000-a000-0000000000b3', ${PUEDE_INICIAR}, 'poda', 'nueva', 'Prueba', 1, '2026-12-16 10:30-06');
+     DO $$ BEGIN ASSERT (SELECT motivo_cierre IS NULL AND pago_monto IS NULL AND cita_en IS NULL FROM apd.solicitud WHERE id = '00000000-0000-4000-a000-0000000000b3'); END $$;`]
 ];
 
 let fallas = 0;
@@ -3898,6 +4113,7 @@ const informa = (bien, nombre, detalle = '') => {
 // ── A1-01 · La base rechaza lo mismo que el formulario: el validador del Estándar (el mismo del formulario y de su
 // validación en el servidor, validaciones.config.js) contra las funciones que usan las restricciones de la base ──
 await import('../sitio/formkit/js/validaciones.config.js');
+await import('../sitio/app/perfil-academico.js');
 const FORMATOS = globalThis.FORMKIT_VALIDACIONES.FORMATOS || globalThis.FORMKIT_VALIDACIONES.formatos;
 const BASE_DE = { curp: 'apd.curp_valida', rfc: 'apd.rfc_valido', correo: 'apd.correo_valido' };
 const cruces = [
@@ -3917,7 +4133,14 @@ const cruces = [
   ['correo', 'correo de 130 caracteres', 'a'.repeat(119) + '@ejemplo.mx'],
   ['correo', 'correo de 120 caracteres exactos', 'a'.repeat(109) + '@ejemplo.mx'],
   ['correo', 'correo con dos letras al final', 'persona@ejemplo.mx'],
-  ['correo', 'correo sin arroba', 'persona.ejemplo.mx']
+  ['correo', 'correo sin arroba', 'persona.ejemplo.mx'],
+  ['correo', 'correo con un emoji antes de la arroba', 'ana🌳@ejemplo.mx'],
+  ['correo', 'correo con dos puntos seguidos', 'a..b@ejemplo.mx'],
+  ['correo', 'correo que empieza con punto', '.a@ejemplo.mx'],
+  ['correo', 'correo con el dominio con dos puntos seguidos', 'a@ejemplo..mx'],
+  ['correo', 'correo con signos permitidos', "o'brien+arbol_1@sub-dominio.ejemplo.mx"],
+  ['correo', 'correo con acento y Ñ', 'muñóz@ejemplo.mx'],
+  ['rfc', 'RFC con &', 'E&E010101AB1']
 ];
 const consulta = cruces.map(([fmt, , crudo], i) => {
   const f = FORMATOS[fmt];
@@ -3928,10 +4151,19 @@ const consulta = cruces.map(([fmt, , crudo], i) => {
 const rc = spawnSync('psql', ['-X', '-q', '-At', '-F', '|', '-d', base, '-U', 'apd_api', '-v', 'ON_ERROR_STOP=1'], { input: consulta, encoding: 'utf8' });
 const enBase = Object.fromEntries((rc.stdout || '').trim().split('\n').filter(Boolean).map((l) => l.split('|')));
 for (const [i, [fmt, nombre, , v]] of cruces.entries()) {
-  const form = FORMATOS[fmt].valida(v, fmt === 'correo' ? { maxlength: 120 } : {}) ? 'rechaza' : 'acepta';
+  // El correo, como en las pantallas: el formato del estándar y lo que le suma el proyecto (APD.afinaCorreo)
+  const form = FORMATOS[fmt].valida(v, fmt === 'correo' ? { maxlength: 120 } : {}) || (fmt === 'correo' && !globalThis.APD_PERFIL_ACADEMICO.correoPosible(v)) ? 'rechaza' : 'acepta';
   const bd = enBase[i] === 't' ? 'acepta' : enBase[i] === 'f' ? 'rechaza' : `sin respuesta (${(rc.stderr || '').trim().slice(0, 80)})`;
   informa(form === bd, `Cruce formulario ↔ base (A1-01) · ${nombre}: el formulario ${form}`, `la base ${bd}`);
 }
+// El nombre de una empresa o una carrera se compara igual en el sitio y en la base, también con letras de otros idiomas
+// (29/12/2026): si no, la lista tendría repetidas
+const NOMBRES = ['MARÍA ÑANDÚ', 'José Müller', "D'Ávila", 'ÇELIK', 'Jörg', 'François', 'O’Brien', 'Ângela', 'Björn Å', 'Ana-Luz', 'Nuñez ìò', 'João', 'Produção', 'ß', 'Ma. del Ñ/X',
+  'Ing. en Agronomía (Fitotecnia)', 'Biología — UNAM', 'Lic.  Biología', 'CIENCIAS  AMBIENTALES', 'Diseño gráfico', 'Química/Fármaco', 'Arquitectura_Paisaje', 'niňo', '½ carrera', 'C.F.E.', 'Ingeniería\u0301a'];
+const rn = spawnSync('psql', ['-X', '-q', '-At', '-d', base, '-U', 'apd_api', '-v', 'ON_ERROR_STOP=1'], { input: NOMBRES.map((n) => `SELECT apd.normalizar(${q(n)});`).join('\n'), encoding: 'utf8' });
+const enLaBase = rn.stdout.replace(/\n$/, '').split('\n');
+const distintos = NOMBRES.filter((n, i) => globalThis.APD_PERFIL_ACADEMICO.normaliza(n) !== enLaBase[i]);
+informa(rn.status === 0 && !distintos.length, `Un nombre se compara igual en el sitio y en la base (${NOMBRES.length} muestras)`, `distintos: ${distintos.join(', ')}`);
 // …y las restricciones de la base usan esas mismas funciones
 const rd = spawnSync('psql', ['-X', '-q', '-At', '-d', base, '-c',
   `SELECT string_agg(pg_get_constraintdef(oid), ' ') FROM pg_constraint WHERE conname IN ('solicitante_curp_ck', 'solicitante_correo_ck', 'factura_rfc_receptor_ck')`], { encoding: 'utf8' });
@@ -3943,7 +4175,10 @@ informa(['curp_valida(', 'correo_valido(', 'rfc_valido('].every((f) => (rd.stdou
 const SIN_CASO_ANOTADAS = {
   // Sólo una solicitud cerrada antes de que la base guardara su estado anterior (estado_antes_cierre, C8-C): en la base de
   // prueba todas pasan por las reglas y lo tienen
-  reabrir_sin_destino: 'sin solicitudes cerradas antes de la regla'
+  reabrir_sin_destino: 'sin solicitudes cerradas antes de la regla',
+  // Última defensa: a esta marca sólo llega el cierre del grupo, que antes exige la calificación de quien asistió
+  // (faltan_calificaciones); marcarla a mano se rechaza con cierre_de_grupo
+  con_derecho_examen: 'el cierre del grupo ya lo impide antes'
 };
 const reglas = readFileSync(new URL('../db/apd/03-apd-reglas.sql', import.meta.url), 'utf8');
 const concurrencia = readFileSync(new URL('./probar-concurrencia.sh', import.meta.url), 'utf8');

@@ -29,6 +29,10 @@
     for (let i = 0; r && r.fusionada_en && i < 20; i++) r = lista.find((x) => x.id === r.fusionada_en) || r;
     return r;
   }
+  /* Antes de la arroba, sólo letras, números y los signos que un correo admite: un emoji u otro símbolo pasa el formato del
+     estándar 1.10.1 y la base no lo guarda (apd.correo_valido, 29/12/2026). Va aquí, y no en el estándar, mientras su
+     siguiente versión lo resuelve. */
+  const correoPosible = (v) => /^[\p{L}\p{N}!#$%&'*+/=?^_`{|}~.-]+@/u.test(String(v || ''));
   function perfilAcademico(datos, nivel, estatus, carrera) {
     if (!nivel) return null;
     // Con posgrado no se pregunta la situación: se asume la licenciatura titulada (decisión 2026-10-18)
@@ -58,5 +62,5 @@
     if (!p || ['por_clasificar', 'no_cumple'].includes(p.perfil)) return 0;
     return p.minimo || 0;
   }
-  global.APD_PERFIL_ACADEMICO = { perfilAcademico, minimoExperiencia, normaliza, destinoDe, SUPERIORES };
+  global.APD_PERFIL_ACADEMICO = { perfilAcademico, minimoExperiencia, normaliza, destinoDe, correoPosible, SUPERIORES };
 }(typeof window !== 'undefined' ? window : globalThis));

@@ -135,72 +135,73 @@ INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
 -- A, operación: la administración (capacitación, sólo horarios y lugares del curso y del examen). B, plazos y umbrales de
 -- los lineamientos: sólo la administración, con el acuerdo de la Gaceta que lo funda. C, no se cambia desde la
 -- plataforma: lo cambia una versión nueva. El valor no cambia aquí, así que la regla no pide motivo ni deja bitácora.
-UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, tipo = c.tipo
+-- Los enteros llevan además su mínimo y su máximo (29/12/2026; los rangos, por confirmar por Liber); los tamaños, en bytes.
+UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, tipo = c.tipo, minimo = c.minimo, maximo = c.maximo
   FROM (VALUES
-  ('curso_hora_entrada', 'Hora de entrada del curso', 'A', 'curso_examen', 'hora'),
-  ('curso_hora_salida', 'Hora de salida del curso', 'A', 'curso_examen', 'hora'),
-  ('curso_lugar', 'Lugar del curso', 'A', 'curso_examen', 'texto'),
-  ('examen_lugar', 'Lugar del examen', 'A', 'curso_examen', 'texto'),
-  ('examen_hora', 'Hora del examen', 'A', 'curso_examen', 'hora_opcional'),
-  ('cita_hora_desde', 'Primera hora de las citas de cotejo documental', 'A', 'cotejo', 'hora'),
-  ('cita_hora_hasta', 'Última hora de las citas de cotejo documental', 'A', 'cotejo', 'hora'),
-  ('citas_por_horario', 'Citas de cotejo documental por horario', 'A', 'cotejo', 'entero'),
-  ('factura_rfc_emisor', 'RFC de la Secretaría como emisora de las facturas', 'A', 'cotejo', 'rfc_opcional'),
-  ('sede', 'Sede', 'A', 'sede_informes', 'texto'),
-  ('sede_direccion', 'Dirección de la sede', 'A', 'sede_informes', 'texto'),
-  ('sede_mapa', 'Mapa de la sede', 'A', 'sede_informes', 'texto'),
-  ('informes_horario', 'Horario de informes', 'A', 'sede_informes', 'texto'),
-  ('informes_telefono', 'Teléfono de informes', 'A', 'sede_informes', 'texto'),
-  ('informes_correo', 'Correo de informes', 'A', 'sede_informes', 'texto'),
-  ('pago_instrucciones', 'Instrucciones de pago', 'A', 'sede_informes', 'texto'),
-  ('pago_beneficiario', 'Beneficiario de la cuenta para pagar', 'A', 'sede_informes', 'texto'),
-  ('pago_banco', 'Banco para pagar', 'A', 'sede_informes', 'texto'),
-  ('pago_cuenta', 'Número de cuenta para pagar en ventanilla', 'A', 'sede_informes', 'texto'),
-  ('pago_clabe', 'CLABE para pagar por transferencia', 'A', 'sede_informes', 'texto'),
-  ('pago_sucursal_plaza', 'Sucursal y plaza de la cuenta para pagar', 'A', 'sede_informes', 'texto'),
-  ('pago_rfc', 'RFC del beneficiario de la cuenta para pagar', 'A', 'sede_informes', 'texto'),
-  ('entrega_lugar', 'Lugar de entrega de la credencial', 'A', 'sede_informes', 'texto'),
-  ('tamano_maximo_material_bytes', 'Tamaño máximo del material de estudio (bytes)', 'A', 'archivos', 'entero'),
-  ('meses_tope_inicio_grupo', 'Meses hacia adelante para el primer día de un grupo', 'A', 'grupos', 'entero'),
-  ('cupo_ajuste_maximo', 'Lugares extra, como máximo, al ajustar el cupo de un grupo', 'A', 'grupos', 'entero'),
-  ('credencial_firmante_nombre', 'Nombre de quien firma la credencial', 'B', 'sede_informes', 'texto'),
-  ('credencial_firmante_cargo', 'Cargo de quien firma la credencial', 'B', 'sede_informes', 'texto'),
-  ('grupos_simultaneos_maximo', 'Grupos al mismo tiempo, como máximo', 'B', 'grupos', 'entero'),
-  ('dias_anticipacion_grupo', 'Días de anticipación para confirmar un grupo', 'B', 'grupos', 'entero'),
-  ('dias_alerta_espera', 'Días de espera para asignar grupo con prioridad', 'B', 'grupos', 'entero'),
-  ('dias_antes_renovacion', 'Días antes del vencimiento para renovar', 'B', 'plazos', 'entero'),
-  ('meses_despues_renovacion', 'Meses después del vencimiento para renovar', 'B', 'plazos', 'entero'),
-  ('dias_habiles_revision', 'Días hábiles para la revisión documental', 'B', 'plazos', 'entero'),
-  ('dias_habiles_correccion', 'Días hábiles para corregir', 'B', 'plazos', 'entero'),
-  ('oportunidades_correccion', 'Oportunidades para corregir', 'B', 'plazos', 'entero'),
-  ('dias_habiles_cita', 'Días hábiles para dar la cita de cotejo documental', 'B', 'plazos', 'entero'),
-  ('inasistencias_cotejo_maximas', 'Inasistencias a la cita de cotejo documental, como máximo', 'B', 'plazos', 'entero'),
-  ('reprogramaciones_cita', 'Veces que se reprograma la cita de cotejo documental antes de su día', 'B', 'plazos', 'entero'),
-  ('perfiles_reabren', 'Perfiles que reabren una solicitud o corrigen una calificación', 'C', 'sistema', 'lista'),
-  ('dias_habiles_reabrir', 'Días hábiles para reabrir una solicitud o corregir una calificación', 'B', 'plazos', 'entero'),
-  ('anios_poda_dictaminador', 'Años de poda para la de dictaminador', 'B', 'plazos', 'entero'),
-  ('dias_tolerancia_continuidad', 'Días naturales que no interrumpen la continuidad de poda', 'B', 'plazos', 'entero'),
-  ('tamano_maximo_archivo_bytes', 'Tamaño máximo de un documento de la solicitud (bytes)', 'B', 'archivos', 'entero'),
-  ('dias_conservar_foto_anterior', 'Días que se conserva la fotografía anterior de la cuenta', 'B', 'archivos', 'entero'),
-  ('tope_pausa_min', 'Minutos de tiempo detenido en el examen, como máximo', 'B', 'examen', 'entero'),
-  ('examen_poda_preguntas', 'Preguntas del examen de poda y derribo', 'B', 'examen', 'entero'),
-  ('examen_poda_minutos', 'Minutos del examen de poda y derribo', 'B', 'examen', 'entero'),
-  ('examen_dictaminador_preguntas', 'Preguntas del examen de dictaminador técnico', 'B', 'examen', 'entero'),
-  ('examen_dictaminador_minutos', 'Minutos del examen de dictaminador técnico', 'B', 'examen', 'entero'),
-  ('mantenimiento_programado', 'Mantenimiento programado', 'A', 'mantenimiento', 'periodo_opcional'),
-  ('edad_minima', 'Edad mínima', 'C', 'sistema', 'entero'),
-  ('intentos_maximos', 'Intentos para entrar antes del bloqueo', 'C', 'sistema', 'entero'),
-  ('minutos_bloqueo', 'Minutos de bloqueo de la entrada', 'C', 'sistema', 'entero'),
-  ('perfiles_cancelan_acreditacion', 'Perfiles que cancelan una acreditación', 'C', 'sistema', 'lista'),
-  ('perfiles_grupos_solo_lectura', 'Perfiles que solo consultan los grupos', 'C', 'sistema', 'lista'),
-  ('perfiles_arman_grupos', 'Perfiles que arman y cancelan los grupos', 'C', 'sistema', 'lista'),
-  ('perfiles_cancelan_solicitud', 'Perfiles que cancelan una solicitud', 'C', 'sistema', 'lista'),
-  ('perfiles_atienden', 'Perfiles que revisan, atienden citas y emiten y entregan credenciales', 'C', 'sistema', 'lista'),
-  ('solicitudes_por_dia', 'Solicitudes que una persona inicia en un día, como máximo', 'C', 'sistema', 'entero'),
-  ('perfiles_asignan_instructor', 'Perfiles que asignan instructor y confirman grupos', 'C', 'sistema', 'lista'),
-  ('perfiles_material', 'Perfiles que suben y publican el material de estudio', 'C', 'sistema', 'lista'),
-  ('perfiles_corrigen_datos', 'Perfiles que corrigen un dato a petición de la persona', 'C', 'sistema', 'lista')
-  ) AS c (clave, nombre, nivel, tema, tipo)
+  ('curso_hora_entrada', 'Hora de entrada del curso', 'A', 'curso_examen', 'hora', NULL::integer, NULL::integer),
+  ('curso_hora_salida', 'Hora de salida del curso', 'A', 'curso_examen', 'hora', NULL, NULL),
+  ('curso_lugar', 'Lugar del curso', 'A', 'curso_examen', 'texto', NULL, NULL),
+  ('examen_lugar', 'Lugar del examen', 'A', 'curso_examen', 'texto', NULL, NULL),
+  ('examen_hora', 'Hora del examen', 'A', 'curso_examen', 'hora_opcional', NULL, NULL),
+  ('cita_hora_desde', 'Primera hora de las citas de cotejo documental', 'A', 'cotejo', 'hora', NULL, NULL),
+  ('cita_hora_hasta', 'Última hora de las citas de cotejo documental', 'A', 'cotejo', 'hora', NULL, NULL),
+  ('citas_por_horario', 'Citas de cotejo documental por horario', 'A', 'cotejo', 'entero', 1, 50),
+  ('factura_rfc_emisor', 'RFC de la Secretaría como emisora de las facturas', 'A', 'cotejo', 'rfc_opcional', NULL, NULL),
+  ('sede', 'Sede', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('sede_direccion', 'Dirección de la sede', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('sede_mapa', 'Mapa de la sede', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('informes_horario', 'Horario de informes', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('informes_telefono', 'Teléfono de informes', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('informes_correo', 'Correo de informes', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('pago_instrucciones', 'Instrucciones de pago', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('pago_beneficiario', 'Beneficiario de la cuenta para pagar', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('pago_banco', 'Banco para pagar', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('pago_cuenta', 'Número de cuenta para pagar en ventanilla', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('pago_clabe', 'CLABE para pagar por transferencia', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('pago_sucursal_plaza', 'Sucursal y plaza de la cuenta para pagar', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('pago_rfc', 'RFC del beneficiario de la cuenta para pagar', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('entrega_lugar', 'Lugar de entrega de la credencial', 'A', 'sede_informes', 'texto', NULL, NULL),
+  ('tamano_maximo_material_bytes', 'Tamaño máximo del material de estudio', 'A', 'archivos', 'entero', 5242880, 104857600),
+  ('meses_tope_inicio_grupo', 'Meses hacia adelante para el primer día de un grupo', 'A', 'grupos', 'entero', 1, 24),
+  ('cupo_ajuste_maximo', 'Lugares extra, como máximo, al ajustar el cupo de un grupo', 'A', 'grupos', 'entero', 0, 10),
+  ('credencial_firmante_nombre', 'Nombre de quien firma la credencial', 'B', 'sede_informes', 'texto', NULL, NULL),
+  ('credencial_firmante_cargo', 'Cargo de quien firma la credencial', 'B', 'sede_informes', 'texto', NULL, NULL),
+  ('grupos_simultaneos_maximo', 'Grupos al mismo tiempo, como máximo', 'B', 'grupos', 'entero', 1, 20),
+  ('dias_anticipacion_grupo', 'Días de anticipación para confirmar un grupo', 'B', 'grupos', 'entero', 1, 30),
+  ('dias_alerta_espera', 'Días de espera para asignar grupo con prioridad', 'B', 'grupos', 'entero', 1, 90),
+  ('dias_antes_renovacion', 'Días antes del vencimiento para renovar', 'B', 'plazos', 'entero', 1, 180),
+  ('meses_despues_renovacion', 'Meses después del vencimiento para renovar', 'B', 'plazos', 'entero', 1, 24),
+  ('dias_habiles_revision', 'Días hábiles para la revisión documental', 'B', 'plazos', 'entero', 1, 60),
+  ('dias_habiles_correccion', 'Días hábiles para corregir', 'B', 'plazos', 'entero', 5, 60),
+  ('oportunidades_correccion', 'Oportunidades para corregir', 'B', 'plazos', 'entero', 1, 5),
+  ('dias_habiles_cita', 'Días hábiles para dar la cita de cotejo documental', 'B', 'plazos', 'entero', 1, 60),
+  ('inasistencias_cotejo_maximas', 'Inasistencias a la cita de cotejo documental, como máximo', 'B', 'plazos', 'entero', 1, 5),
+  ('reprogramaciones_cita', 'Veces que se reprograma la cita de cotejo documental antes de su día', 'B', 'plazos', 'entero', 0, 5),
+  ('perfiles_reabren', 'Perfiles que reabren una solicitud o corrigen una calificación', 'C', 'sistema', 'lista', NULL, NULL),
+  ('dias_habiles_reabrir', 'Días hábiles para reabrir una solicitud o corregir una calificación', 'B', 'plazos', 'entero', 1, 60),
+  ('anios_poda_dictaminador', 'Años de poda para la de dictaminador', 'B', 'plazos', 'entero', 1, 5),
+  ('dias_tolerancia_continuidad', 'Días naturales que no interrumpen la continuidad de poda', 'B', 'plazos', 'entero', 0, 90),
+  ('tamano_maximo_archivo_bytes', 'Tamaño máximo de un documento de la solicitud', 'B', 'archivos', 'entero', 1048576, 20971520),
+  ('dias_conservar_foto_anterior', 'Días que se conserva la fotografía anterior de la cuenta', 'B', 'archivos', 'entero', 1, 180),
+  ('tope_pausa_min', 'Minutos de tiempo detenido en el examen, como máximo', 'B', 'examen', 'entero', 0, 120),
+  ('examen_poda_preguntas', 'Preguntas del examen de poda y derribo', 'B', 'examen', 'entero', 1, 100),
+  ('examen_poda_minutos', 'Minutos del examen de poda y derribo', 'B', 'examen', 'entero', 10, 240),
+  ('examen_dictaminador_preguntas', 'Preguntas del examen de dictaminador técnico', 'B', 'examen', 'entero', 1, 100),
+  ('examen_dictaminador_minutos', 'Minutos del examen de dictaminador técnico', 'B', 'examen', 'entero', 10, 240),
+  ('mantenimiento_programado', 'Mantenimiento programado', 'A', 'mantenimiento', 'periodo_opcional', NULL, NULL),
+  ('edad_minima', 'Edad mínima', 'C', 'sistema', 'entero', 18, 30),
+  ('intentos_maximos', 'Intentos para entrar antes del bloqueo', 'C', 'sistema', 'entero', 3, 10),
+  ('minutos_bloqueo', 'Minutos de bloqueo de la entrada', 'C', 'sistema', 'entero', 1, 1440),
+  ('perfiles_cancelan_acreditacion', 'Perfiles que cancelan una acreditación', 'C', 'sistema', 'lista', NULL, NULL),
+  ('perfiles_grupos_solo_lectura', 'Perfiles que solo consultan los grupos', 'C', 'sistema', 'lista', NULL, NULL),
+  ('perfiles_arman_grupos', 'Perfiles que arman y cancelan los grupos', 'C', 'sistema', 'lista', NULL, NULL),
+  ('perfiles_cancelan_solicitud', 'Perfiles que cancelan una solicitud', 'C', 'sistema', 'lista', NULL, NULL),
+  ('perfiles_atienden', 'Perfiles que revisan, atienden citas y emiten y entregan credenciales', 'C', 'sistema', 'lista', NULL, NULL),
+  ('solicitudes_por_dia', 'Solicitudes que una persona inicia en un día, como máximo', 'C', 'sistema', 'entero', 1, 50),
+  ('perfiles_asignan_instructor', 'Perfiles que asignan instructor y confirman grupos', 'C', 'sistema', 'lista', NULL, NULL),
+  ('perfiles_material', 'Perfiles que suben y publican el material de estudio', 'C', 'sistema', 'lista', NULL, NULL),
+  ('perfiles_corrigen_datos', 'Perfiles que corrigen un dato a petición de la persona', 'C', 'sistema', 'lista', NULL, NULL)
+  ) AS c (clave, nombre, nivel, tema, tipo, minimo, maximo)
  WHERE p.clave = c.clave;
 
 -- Cupos 5–25 iguales para los cuatro cursos (corrección R23 y R24, 2026-10-14; antes 10–25).
@@ -417,3 +418,16 @@ UPDATE apd.requisito SET condicion = 'factura_con_datos' WHERE clave = 'constanc
 UPDATE apd.requisito SET enlace = 'https://www.gob.mx/sat/articulos/genera-tu-constancia-de-situacion-fiscal-csf',
        enlace_texto = 'Cómo generar tu constancia de situación fiscal en el SAT'
  WHERE clave = 'constancia_situacion_fiscal';
+
+-- Desde aquí, quién cambia los requisitos y quién agrega un renglón a los catálogos (29/12/2026; las funciones están en
+-- 03-apd-reglas.sql). Al final, para que la instalación cargue su catálogo inicial sin contexto ni bitácora.
+CREATE TRIGGER requisito_permiso BEFORE INSERT OR UPDATE OR DELETE ON apd.requisito
+  FOR EACH ROW EXECUTE FUNCTION apd.requisito_permiso();
+CREATE TRIGGER requisito_registrar AFTER INSERT OR UPDATE ON apd.requisito
+  FOR EACH ROW EXECUTE FUNCTION apd.requisito_registrar();
+CREATE TRIGGER requisito_curso_permiso BEFORE INSERT OR UPDATE OR DELETE ON apd.requisito_curso
+  FOR EACH ROW EXECUTE FUNCTION apd.requisito_permiso();
+CREATE TRIGGER organizacion_alta AFTER INSERT ON apd.organizacion
+  FOR EACH ROW EXECUTE FUNCTION apd.catalogo_alta('organizacion');
+CREATE TRIGGER carrera_alta AFTER INSERT ON apd.carrera
+  FOR EACH ROW EXECUTE FUNCTION apd.catalogo_alta('carrera');

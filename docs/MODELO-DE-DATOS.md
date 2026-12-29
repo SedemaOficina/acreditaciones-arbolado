@@ -51,6 +51,8 @@ Valores que gobiernan reglas del sistema y que la administración puede cambiar 
 | `nivel` | `text` | Sí | A, operación (la cambia la administración; capacitación, sólo horarios y lugares del curso y del examen); B, plazo o umbral de los lineamientos (sólo la administración, con el acuerdo de la Gaceta que lo funda); C, no se cambia desde la plataforma (decisiones de Liber del 13/12/2026) (por omisión: `'A'`) |
 | `tema` | `text` | Sí | Apartado de la pantalla «Configuración» en que aparece (por omisión: `'otros'`) |
 | `tipo` | `text` | Sí | Forma que exige la regla parametro_cambio: entero, hora (HH:MM), hora_opcional (HH:MM o vacía), periodo_opcional (AAAA-MM-DD HH:MM-HH:MM o vacío), texto o lista (claves separadas por coma) (por omisión: `'texto'`) |
+| `minimo` | `integer` | No | Sólo en los números: el valor más chico que la regla parametro_cambio acepta (auditoría del 29/12/2026, bloque 3) |
+| `maximo` | `integer` | No | Sólo en los números: el valor más grande que la regla parametro_cambio acepta |
 | `actualizado_en` | `timestamptz` | Sí | Último cambio (por omisión: `now()`) |
 | `actualizado_por` | `text` | Sí | Usuario del personal que hizo el último cambio (por omisión: `''`) |
 
@@ -60,6 +62,7 @@ Restricciones e índices:
 - `CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C'))`
 - `CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'mantenimiento', 'sistema', 'otros'))`
 - `CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'rfc_opcional', 'periodo_opcional', 'texto', 'lista'))`
+- `CONSTRAINT parametro_rango_ck CHECK ((tipo = 'entero') = (minimo IS NOT NULL AND maximo IS NOT NULL) AND minimo <= maximo)`
 
 ## curso
 
@@ -90,7 +93,7 @@ Restricciones e índices:
 - `CONSTRAINT curso_dias_ck CHECK (dias_duracion BETWEEN 1 AND 15 AND dias_minimos_asistencia BETWEEN 1 AND dias_duracion)`
 - `CONSTRAINT curso_calificacion_ck CHECK (calificacion_minima BETWEEN 0 AND 10)`
 - `CONSTRAINT curso_cupo_ck CHECK (cupo_minimo >= 1 AND cupo_minimo <= cupo_maximo)`
-- `CONSTRAINT curso_pago_ck CHECK (pago_monto IS NULL OR (pago_monto > 0 AND coalesce(trim(pago_fundamento), '') <> '' AND pago_vigente_desde IS NOT NULL))`
+- `CONSTRAINT curso_pago_ck CHECK (pago_monto IS NULL OR (pago_monto > 0 AND pago_monto <> 'NaN' AND coalesce(trim(pago_fundamento), '') <> '' AND pago_vigente_desde IS NOT NULL))`
 
 ## cuota
 
@@ -108,7 +111,7 @@ Cuotas que no son de un curso: hoy, la reposición de la credencial (P140, sesi�
 Restricciones e índices:
 
 - `CONSTRAINT cuota_pk PRIMARY KEY (clave)`
-- `CONSTRAINT cuota_monto_ck CHECK (monto IS NULL OR (monto > 0 AND coalesce(trim(fundamento), '') <> '' AND vigente_desde IS NOT NULL))`
+- `CONSTRAINT cuota_monto_ck CHECK (monto IS NULL OR (monto > 0 AND monto <> 'NaN' AND coalesce(trim(fundamento), '') <> '' AND vigente_desde IS NOT NULL))`
 
 ## dia_inhabil
 
@@ -869,6 +872,7 @@ Restricciones e índices:
 - `CONSTRAINT correccion_motivo_ck CHECK (length(trim(motivo)) >= 10)`
 - `CREATE INDEX correccion_persona ON apd.correccion (solicitante_id, corregida_en)`
 - `CREATE INDEX correccion_dato ON apd.correccion (dato, corregida_en)`
+- `CREATE INDEX correccion_solicitud ON apd.correccion (solicitud_id)`
 
 ## Llaves entre tablas que se agregan al final
 

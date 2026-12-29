@@ -10,12 +10,15 @@ CREATE TABLE apd.parametro (
   nivel                      text          NOT NULL DEFAULT 'A',
   tema                       text          NOT NULL DEFAULT 'otros',
   tipo                       text          NOT NULL DEFAULT 'texto',
+  minimo                     integer       NULL,
+  maximo                     integer       NULL,
   actualizado_en             timestamptz   NOT NULL DEFAULT now(),
   actualizado_por            text          NOT NULL DEFAULT '',
   CONSTRAINT parametro_pk PRIMARY KEY (clave),
   CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C')),
   CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'mantenimiento', 'sistema', 'otros')),
-  CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'rfc_opcional', 'periodo_opcional', 'texto', 'lista'))
+  CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'rfc_opcional', 'periodo_opcional', 'texto', 'lista')),
+  CONSTRAINT parametro_rango_ck CHECK ((tipo = 'entero') = (minimo IS NOT NULL AND maximo IS NOT NULL) AND minimo <= maximo)
 );
 COMMENT ON TABLE apd.parametro IS 'Valores que gobiernan reglas del sistema y que la administración puede cambiar sin programar. Cada cambio queda en la bitácora.';
 COMMENT ON COLUMN apd.parametro.clave IS 'Nombre del parámetro';
@@ -25,6 +28,8 @@ COMMENT ON COLUMN apd.parametro.nombre IS 'Cómo se llama en la pantalla «Confi
 COMMENT ON COLUMN apd.parametro.nivel IS 'A, operación (la cambia la administración; capacitación, sólo horarios y lugares del curso y del examen); B, plazo o umbral de los lineamientos (sólo la administración, con el acuerdo de la Gaceta que lo funda); C, no se cambia desde la plataforma (decisiones de Liber del 13/12/2026)';
 COMMENT ON COLUMN apd.parametro.tema IS 'Apartado de la pantalla «Configuración» en que aparece';
 COMMENT ON COLUMN apd.parametro.tipo IS 'Forma que exige la regla parametro_cambio: entero, hora (HH:MM), hora_opcional (HH:MM o vacía), periodo_opcional (AAAA-MM-DD HH:MM-HH:MM o vacío), texto o lista (claves separadas por coma)';
+COMMENT ON COLUMN apd.parametro.minimo IS 'Sólo en los números: el valor más chico que la regla parametro_cambio acepta (auditoría del 29/12/2026, bloque 3)';
+COMMENT ON COLUMN apd.parametro.maximo IS 'Sólo en los números: el valor más grande que la regla parametro_cambio acepta';
 COMMENT ON COLUMN apd.parametro.actualizado_en IS 'Último cambio';
 COMMENT ON COLUMN apd.parametro.actualizado_por IS 'Usuario del personal que hizo el último cambio';
 
@@ -49,7 +54,7 @@ CREATE TABLE apd.curso (
   CONSTRAINT curso_dias_ck CHECK (dias_duracion BETWEEN 1 AND 15 AND dias_minimos_asistencia BETWEEN 1 AND dias_duracion),
   CONSTRAINT curso_calificacion_ck CHECK (calificacion_minima BETWEEN 0 AND 10),
   CONSTRAINT curso_cupo_ck CHECK (cupo_minimo >= 1 AND cupo_minimo <= cupo_maximo),
-  CONSTRAINT curso_pago_ck CHECK (pago_monto IS NULL OR (pago_monto > 0 AND coalesce(trim(pago_fundamento), '') <> '' AND pago_vigente_desde IS NOT NULL))
+  CONSTRAINT curso_pago_ck CHECK (pago_monto IS NULL OR (pago_monto > 0 AND pago_monto <> 'NaN' AND coalesce(trim(pago_fundamento), '') <> '' AND pago_vigente_desde IS NOT NULL))
 );
 COMMENT ON TABLE apd.curso IS 'Los cuatro cursos: tipo de acreditación por modalidad. Guarda duración, asistencia mínima, calificación mínima y cupos vigentes; un grupo copia los cupos al crearse.';
 COMMENT ON COLUMN apd.curso.tipo_acreditacion IS 'poda o dictaminador';
@@ -75,7 +80,7 @@ CREATE TABLE apd.cuota (
   vigente_desde              date          NULL,
   actualizado_en             timestamptz   NOT NULL DEFAULT now(),
   CONSTRAINT cuota_pk PRIMARY KEY (clave),
-  CONSTRAINT cuota_monto_ck CHECK (monto IS NULL OR (monto > 0 AND coalesce(trim(fundamento), '') <> '' AND vigente_desde IS NOT NULL))
+  CONSTRAINT cuota_monto_ck CHECK (monto IS NULL OR (monto > 0 AND monto <> 'NaN' AND coalesce(trim(fundamento), '') <> '' AND vigente_desde IS NOT NULL))
 );
 COMMENT ON TABLE apd.cuota IS 'Cuotas que no son de un curso: hoy, la reposición de la credencial (P140, sesión de trabajo del 23/10/2026). Como el pago de cada curso: el monto lo actualiza el personal con la publicación que lo fija y desde cuándo aplica (cambia cada año); cada cambio queda en la bitácora.';
 COMMENT ON COLUMN apd.cuota.clave IS 'Qué se cobra: reposicion_credencial';
@@ -953,6 +958,7 @@ CREATE TABLE apd.correccion (
 );
 CREATE INDEX correccion_persona ON apd.correccion (solicitante_id, corregida_en);
 CREATE INDEX correccion_dato ON apd.correccion (dato, corregida_en);
+CREATE INDEX correccion_solicitud ON apd.correccion (solicitud_id);
 COMMENT ON TABLE apd.correccion IS 'Cada dato que el personal corrigió a petición de la persona: antes, después, motivo, dónde lo pidió, quién y cuándo (D1-D2, 20/12/2026). La escriben sólo las reglas (apd.anotar_correccion); la cuenta del servicio sólo la lee. Sirve para medir cuántas correcciones hay, de qué dato y en qué paso.';
 COMMENT ON COLUMN apd.correccion.id IS 'Identificador interno';
 COMMENT ON COLUMN apd.correccion.solicitante_id IS 'Persona a la que se le corrigió el dato';
