@@ -91,7 +91,7 @@
   const enlace = (d) => `documento.html?doc=${d.clave}${FOLIO ? `&folio=${encodeURIComponent(FOLIO)}` : ''}${NUMERO ? `&numero=${encodeURIComponent(NUMERO)}` : ''}${GRUPO ? `&grupo=${encodeURIComponent(GRUPO)}` : ''}${conPerfil}`;
 
   /* ----- La hoja: membrete, franja de prueba, título, cuerpo y pie ----- */
-  function hoja(datos, { titulo, subtitulo, asunto, folioDoc, cuerpo, clase }) {
+  function hoja(datos, { titulo, subtitulo, asunto, folioDoc, cuerpo, clase, fecha }) {
     return el('article', { class: `doc-hoja ${clase || ''}`, 'aria-labelledby': 'doc-titulo' }, [
       el('header', { class: 'doc-membrete' }, [
         el('img', { class: 'doc-logo', src: 'formkit/imagenes/logotipo-sedema.png', width: '477', height: '96', alt: 'Gobierno de la Ciudad de México · Secretaría del Medio Ambiente' }),
@@ -102,7 +102,7 @@
         ])
       ]),
       el('p', { class: 'doc-prueba', texto: 'VERSIÓN DE PRUEBA · SIN VALIDEZ OFICIAL' }),
-      el('p', { class: 'doc-fecha', texto: `Ciudad de México, a ${fechaLarga(APD.hoy(datos))}` }),
+      el('p', { class: 'doc-fecha', texto: `Ciudad de México, a ${fechaLarga(fecha || APD.hoy(datos))}` }),
       el('h2', { class: 'doc-titulo', id: 'doc-titulo', texto: titulo }),
       subtitulo ? el('p', { class: 'doc-subtitulo-centro', texto: subtitulo }) : null,
       asunto ? el('div', { class: 'doc-asunto' }, [el('strong', { texto: 'Asunto: ' }), document.createTextNode(asunto)]) : null,
@@ -123,8 +123,14 @@
   /* 1 · Acuse de la solicitud (art. de envío y folio del anteproyecto: la Plataforma asigna folio y emite acuse) */
   function acuse(datos, c) {
     const R = req(datos);
-    const docs = datos.documento.filter((d) => d.solicitud_id === c.s.id && d.vigente);
-    return hoja(datos, { titulo: 'ACUSE DE RECIBO', subtitulo: 'Solicitud de acreditación', folioDoc: c.s.folio,
+    // Sólo lo que la persona cargó hasta el envío, como estaba ese día: lo de después (correcciones, factura, fotografía de la
+    // credencial, comprobante de recepción) no lo envió en su solicitud (auditoría 2026-12-29, B3-01). En el SIA, el servidor
+    // guarda el acuse fijo.
+    const momento = (iso) => new Date(iso).getTime();
+    const hastaElEnvio = datos.documento.filter((d) => d.solicitud_id === c.s.id && momento(d.cargado_en) <= momento(c.s.enviada_en))
+      .sort((a, b) => momento(a.cargado_en) - momento(b.cargado_en));
+    const docs = [...new Map(hastaElEnvio.map((d) => [d.requisito, d])).values()];
+    return hoja(datos, { titulo: 'ACUSE DE RECIBO', subtitulo: 'Solicitud de acreditación', folioDoc: c.s.folio, fecha: c.s.enviada_en,
       asunto: `Recepción de la solicitud ${c.s.folio}.`,
       cuerpo: [
         parrafo('La Secretaría del Medio Ambiente recibió tu solicitud de acreditación por medio de la Plataforma, con los datos y documentos siguientes.'),

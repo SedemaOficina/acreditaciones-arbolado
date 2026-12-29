@@ -74,6 +74,7 @@ async function enviar(ex) {
   await ex.click('[data-siguiente]'); // con el menú de pruebas se queda en la última; «Revisar y enviar»
   await ex.waitForSelector('[data-vista="revision"]:not([hidden])');
   await ex.click('[data-enviar]');
+  await ex.waitForTimeout(600); // «Sí» no responde el primer medio segundo (E3-01)
   await ex.click('.dialogo-confirma [data-r="si"]');
   await ex.waitForSelector('[data-vista="resultado"]:not([hidden])');
 }
@@ -393,6 +394,7 @@ async function enviar(ex) {
   await captura(ex, 'revision-telefono');
   await ex.click('[data-enviar]');
   await captura(ex, 'confirmar-envio-telefono');
+  await ex.waitForTimeout(600); // «Sí» no responde el primer medio segundo (E3-01)
   await ex.click('.dialogo-confirma [data-r="si"]');
   await ex.waitForSelector('[data-vista="resultado"]:not([hidden])');
   await sinDesborde(ex, 'examen teléfono · resultado');
@@ -622,6 +624,7 @@ const delServidor = (ap, codigo) => ap.evaluate((x) => { const v = APD_EXAMEN_AP
   ok(true, 'revisión: al enviarse lo pendiente, el aviso se quita');
   await ex.click('[data-enviar]');
   ok(await ex.waitForSelector('dialog.dialogo-confirma[open]').then(() => true, () => false), 'sin pendientes, «Enviar mis respuestas» pide la confirmación');
+  await ex.waitForTimeout(600); // «Sí» no responde el primer medio segundo (E3-01)
   await ex.click('.dialogo-confirma [data-r="si"]');
   await ex.waitForSelector('[data-vista="resultado"]:not([hidden])');
   await ex.click('[data-vista="resultado"] [data-salir]');
@@ -1015,6 +1018,7 @@ if (process.env.AXE) {
   await p.waitForSelector('[data-vista="revision"]:not([hidden])');
   await revisa('examen · revisión');
   await p.click('[data-enviar]');
+  await p.waitForTimeout(600); // «Sí» no responde el primer medio segundo (E3-01)
   await p.click('.dialogo-confirma [data-r="si"]');
   await p.waitForSelector('[data-vista="resultado"]:not([hidden])');
   await revisa('examen · resultado');

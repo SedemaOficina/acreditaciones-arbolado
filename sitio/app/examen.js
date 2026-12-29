@@ -535,14 +535,28 @@
     }
     confirmaEnvio(boton);
   });
+  /* La ventana de confirmar aparece debajo del puntero: en algunos tamaños, el segundo clic de un doble clic en «Enviar mis
+     respuestas» caía en «Sí, enviar mis respuestas» y el examen se entregaba sin leerla (auditoría 2026-12-29, E3-01). «Sí» no
+     responde el primer medio segundo ni al segundo clic de un doble clic. Se propone al estándar (P282): cuando
+     FormKit.confirma lo haga, esto se quita. */
+  const ESPERA_CONFIRMAR = 500;
+  function sinDobleClic() {
+    const ventana = [...document.querySelectorAll('dialog.dialogo-confirma')].pop();
+    const abierta = performance.now();
+    if (ventana) ventana.addEventListener('click', (e) => {
+      if (e.target.closest('[data-r="si"]') && (e.detail > 1 || performance.now() - abierta < ESPERA_CONFIRMAR)) e.stopPropagation();
+    }, true);
+  }
   function confirmaEnvio(boton) {
     const faltan = ex.preguntas.length - contestadas();
-    FormKit.confirma(boton, {
+    const respuesta = FormKit.confirma(boton, {
       titulo: '¿Enviar tus respuestas?',
       consecuencias: [faltan ? `Te ${faltan === 1 ? 'falta 1 pregunta' : `faltan ${faltan} preguntas`} sin contestar: ${faltan === 1 ? 'cuenta' : 'cuentan'} como incorrecta${faltan === 1 ? '' : 's'}.` : 'Contestaste todas las preguntas.',
         'Al enviar ves tu calificación.'],
       irreversible: true, si: 'Sí, enviar mis respuestas', no: 'Seguir revisando'
-    }).then((si) => { if (si) termina('enviado'); });
+    });
+    sinDobleClic();
+    respuesta.then((si) => { if (si) termina('enviado'); });
   }
   function termina(motivo) {
     if (enviando) return;

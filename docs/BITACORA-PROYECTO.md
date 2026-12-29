@@ -4289,6 +4289,28 @@ Pedido de Liber del 29/12/2026: que un corte de internet o de luz no detenga el 
 - Contrato de la API: apartado «Lo que llega tarde». Decisión SIA 8, cambiada. Correos, base y lineamientos, sin cambios.
 - Pruebas: `SOLO=sin-internet`, con la red del navegador apagada, en teléfono y en computadora.
 
+## 2026-12-29 · Bloque 242 · Fallas que se verían en una demostración, y el acuse de la solicitud
+
+Ocho fallas y una más del acuse, encontradas al revisar la 0.181. Liber aprobó corregirlas el 29/12/2026. Casi todas salían solo al
+hacer un trámite después de otro: las pruebas empezaban cada caso de cero.
+
+- **Solicitud (C7-01).** El acuse de la solicitud anterior tapaba 24 horas el formulario de la siguiente, el de después de cancelar y
+  el de la segunda corrección del mismo día. Ahora solo vuelve al recargar la página en que se envió, y vuelve completo.
+- **Examen (E3-01).** El segundo clic de un doble clic en «Enviar mis respuestas» caía en «Sí, enviar mis respuestas». «Sí» no
+  responde el primer medio segundo ni a ese segundo clic. Se propone al estándar (P282).
+- **Acuse de la solicitud (B3-01).** Lista solo lo que la persona cargó hasta el envío, con la fecha del envío; ya no la factura, la
+  fotografía de la credencial, el comprobante de recepción ni las correcciones. Falta que el servidor lo guarde fijo (P283).
+- **Citas (C4-06).** El horario de las 9:30 se contaba como «9:30» y se buscaba como «09:30»: nunca salía lleno.
+- **Versión de prueba: una sola línea de tiempo (C4-02, C4-03).** `archivos-prueba.js` aplica todo en el orden en que pasó, en vez de
+  todas las solicitudes, luego los grupos y al final las acreditaciones. Cancelar a una persona ya no deshace su grupo, y se puede
+  iniciar otra solicitud después de cancelar, acreditarse o reprobar.
+- **Versión de prueba, lo demás.** La entrega se registra en los cursos de cinco días (C4-01); el aviso «No presentaste tu comprobante
+  de pago» no reaparece en una cita posterior (C4-07); el nombre corregido llega a «Verifica una acreditación» (C8-01). Un registro
+  dañado se descarta solo, sin descartar los demás de su folio.
+- Pruebas: `npm run probar-tramites` (nueva, también en GitHub) recorre los cuatro cursos de punta a punta, dos trámites seguidos de la
+  misma persona y un caso por falla, en teléfono y computadora; el doble clic, en siete tamaños. En la 0.183 fallan 41 de sus comprobaciones.
+- Base, reglas, correos y lineamientos, sin cambios.
+
 ## 2026-12-29 · La acreditación se emite el día del examen
 
 Decisiones de Liber del 29/12/2026. El número de bloque lo pone quien une.
@@ -4306,4 +4328,6 @@ Decisiones de Liber del 29/12/2026. El número de bloque lo pone quien une.
   examen con y sin parcialidades en `probar-examen`.
 - Revisión de otro hilo: quien espera el pago de su institución lee lo mismo en «Mis trámites», la hoja del resultado y el examen; si se
   canceló la acreditación que renovaba, las tres dicen que no se emite otra. Pruebas: `SOLO=fechas` y `probar-examen`.
+- En la versión de prueba, la emisión ocurre en el momento del examen, dentro de la línea de tiempo del bloque 242: `probar-tramites`
+  revisa en los cuatro cursos que al aprobar ya esté emitida, que una cancelación posterior la encuentre y que la entrega no quede antes.
 - Correo G4: el texto no cambia. Lineamientos: se anota la excepción en el art. 45.

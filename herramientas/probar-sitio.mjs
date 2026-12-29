@@ -3902,6 +3902,7 @@ async function romperTres(navegador) {
       t(`A5: la respuesta que no se guardó no dice «Respuesta guardada.» («${avisoResp.slice(0, 70)}», «${guardada}»)`));
     for (let i = 0; i < 12 && await ex.isHidden('[data-vista="revision"]'); i++) await ex.click('[data-siguiente]');
     await ex.click('[data-enviar]');
+    await ex.waitForTimeout(600); // «Sí» no responde el primer medio segundo (E3-01)
     await ex.click('.dialogo-confirma [data-r="si"]');
     await ex.waitForSelector('[data-vista="revision"] [data-aviso-falla]:not([hidden]), [data-vista="resultado"]:not([hidden])', { timeout: 5000 }).catch(() => null);
     const avisoEnvio = await texto(ex, '[data-vista="revision"] [data-aviso-falla]');
@@ -4745,8 +4746,9 @@ async function estandarAlDia() {
   comprueba(!sobran.length, t(`apd.css no repite lo que el estándar ya resuelve${sobran.length ? '; sobra: ' + sobran.join(', ') : ''}`));
   // P131 y P134: los avisos son FormKit.aviso y las líneas de datos, .linea-datos (sin APD.aviso ni APD.meta)
   comprueba(!/APD\.aviso\(|APD\.meta\(/.test(app) && !/\n\s*function (aviso|meta)\(/.test(leer('sitio/app/apd.js')), t('P131 y P134: sin APD.aviso ni APD.meta'));
-  // P148: el borrador de la solicitud es el del núcleo, con el almacén de la prueba como proveedor de archivos
-  comprueba(/borradorArchivos/.test(leer('sitio/app/config-solicitud.js')) && !/localStorage\.setItem/.test(leer('sitio/app/solicitud.js')), t('P148: el borrador de la solicitud es el del núcleo, con proveedor de archivos'));
+  // P148: el borrador de la solicitud es el del núcleo, con el almacén de la prueba como proveedor de archivos (lo único que
+  // la página guarda por su cuenta es el acuse que se vuelve a ver al recargar: C7-01, 29/12/2026)
+  comprueba(/borradorArchivos/.test(leer('sitio/app/config-solicitud.js')) && !/localStorage\.setItem\((?!claveAcuse,)/.test(leer('sitio/app/solicitud.js')), t('P148: el borrador de la solicitud es el del núcleo, con proveedor de archivos'));
   // 1.9.2 (P227 y P228): la barra del visor y la confirmación de «Descartar» son las del estándar, sin las del proyecto
   comprueba(!/\.visor-(flotante|marco-hojas|separa|icono|cabeza)|\.franja > \.aviso/.test(css) && !paginas.some((p) => /visor-(flotante|marco-hojas|cabeza)/.test(leer(`sitio/${p}`))),
     t('P227 y P228: el visor y «¿Descartar…?» usan las piezas del estándar'));
@@ -6849,7 +6851,7 @@ async function formatosFecha(navegador) {
       await ex.locator('[data-vista="pregunta"]:not([hidden]) [data-opciones] input').first().check();
       await ex.click('[data-siguiente]');
     }
-    await ex.click('[data-enviar]'); await ex.click('.dialogo-confirma [data-r="si"]');
+    await ex.click('[data-enviar]'); await ex.waitForTimeout(600); await ex.click('.dialogo-confirma [data-r="si"]'); // «Sí» no responde el primer medio segundo (E3-01)
     await ex.waitForSelector('[data-vista="resultado"]:not([hidden])');
     anota('examen', 'examen · resultado', await ex.evaluate(extrae));
     await ap.reload(); await ap.waitForSelector('[data-filas] li');
