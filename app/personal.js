@@ -168,8 +168,8 @@
       // Una cita abierta sólo se atiende con la solicitud validada y la cuenta activa
       if (abierta && (s.estado !== 'validada_en_linea' || !p || p.estado === 'bloqueada')) continue;
       // Una cita abierta de un día que ya pasó: si nadie registró nada, queda «sin registrar» (sin eso la persona no
-      // recibe cita nueva ni cuenta su inasistencia); una pausa sólo dura el día de la cita (la base la rechaza después)
-      const atrasada = abierta && diaDe(c.programada_en) < APD.hoy(datos);
+      // recibe cita nueva ni cuenta su inasistencia); una pausa sólo dura el día en que se puso (la base la rechaza después)
+      const atrasada = abierta && diaDe((c.resultado === 'en_pausa' && c.pausada_en) || c.programada_en) < APD.hoy(datos);
       const situacion = atrasada ? (c.resultado === 'en_pausa' ? 'pausa_vencida' : 'sin_registrar')
         : c.resultado === 'en_pausa' ? (cargadosEnPausa(datos, s).length ? 'documento_nuevo' : 'en_pausa')
           : c.resultado === 'no_se_presento' && (c.cierra || (s.estado === 'concluida_sin_atender' && s.estado_desde <= (c.atendida_en || ''))) ? 'cerrada'
@@ -1318,7 +1318,7 @@
       });
       const sinDerecho = sinDerechoPorFaltas(datos, x, i.id);
       const derecho = el('span', { class: sinDerecho ? 'conc-sin-derecho' : 'texto-gris',
-        texto: sinDerecho ? 'Sin derecho' : registro(i.id, ultimo) === true ? 'Lo presentó' : faltas === permitidas && faltas ? 'Ya no puede faltar' : 'Con derecho' });
+        texto: sinDerecho ? 'Sin derecho' : i.examen_suspendido ? 'Suspendido' : registro(i.id, ultimo) === true ? 'Lo presentó' : faltas === permitidas && faltas ? 'Ya no puede faltar' : 'Con derecho' });
       return el('tr', {}, [el('td', { texto: quien }), ...celdas, el('td', { class: 'sin-corte', texto: `${asistidos} de ${ultimo}` }), el('td', {}, [derecho])]);
     });
     $$('[data-conc-filas]').replaceChildren(...filas);

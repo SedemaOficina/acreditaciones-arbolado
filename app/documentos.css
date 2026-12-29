@@ -12,6 +12,7 @@
 .doc-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
 .doc-barra > p { margin: 0; }
 .doc-barra-acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.doc-barra-acciones[hidden] { display: none; } /* «Imprimir» sólo con un documento abierto (auditoría 2026-12-29, B1-01) */
 .doc-barra-acciones .btn { margin: 0; }
 
 .doc-indice { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .5rem; }
@@ -53,6 +54,7 @@
 .doc-tabla tbody tr:nth-child(even) td { background: var(--guinda-cl); }
 .doc-tabla-asistencia td { height: 9mm; }
 .doc-tabla-asistencia td:first-child, .doc-tabla-asistencia th:first-child { overflow-wrap: normal; white-space: nowrap; }
+.doc-tabla-asistencia th:nth-child(2) { width: 32%; }
 .doc-tabla-asistencia th:last-child, .doc-tabla-asistencia td:last-child { min-width: 28mm; }
 .doc-firmas { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 1.5rem 3rem; margin-top: 2.2rem; }
 .doc-firma { min-width: 55mm; text-align: center; }
@@ -113,8 +115,23 @@
   .doc-tabla { display: table; }
   .doc-hoja .datos-par { grid-template-columns: 48mm minmax(0, 1fr); gap: .1rem 1rem; }
   .doc-tabla th, .doc-tabla tbody tr:nth-child(even) td, .doc-prueba, .cred-anverso, .cred-reverso, .cred-sin-foto { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .doc-tabla tr, .doc-firmas, .cred-par { break-inside: avoid; }
-  .doc-horizontal { font-size: 9.5pt; }
+  .doc-tabla tr, .doc-firmas, .cred-par, .doc-pie { break-inside: avoid; }
+  /* La cita cabe en una hoja y la lista de asistencia no saca otra sólo con el pie: menos aire entre bloques, y si de todos
+     modos hace falta una segunda hoja, el pie se lleva las firmas (auditoría 2026-12-29, B3-04) */
+  .doc-hoja { line-height: 1.35; }
+  .doc-firmas, .doc-pie { break-before: avoid; }
+  .doc-fecha { margin-top: .4rem; }
+  .doc-titulo { margin-top: .4rem; }
+  .doc-asunto { margin: .45rem 0; padding-block: .3rem; }
+  .doc-hoja .datos { margin: .35rem 0; }
+  .doc-hoja .datos-par { padding-block: .16rem; }
+  .doc-seccion { margin-top: .5rem; }
+  .doc-recuadro { margin: .4rem 0; padding-block: .1rem; }
+  .doc-hoja p { margin-block: .3rem; }
+  .doc-hoja :is(.doc-membrete-texto, .doc-firma, .doc-pie, .cred) p { margin-block: 0; }
+  .doc-firmas { margin-top: 1.6rem; }
+  .doc-pie { margin-top: .7rem; padding-top: .3rem; }
+  .doc-con-lista { font-size: 9.5pt; }
   .doc-factura-real > :not(.doc-factura-hojas) { display: none; }
   .doc-factura-hoja { box-shadow: none; break-after: page; }
 }

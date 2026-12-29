@@ -53,6 +53,10 @@
   const ultimoCambio = (datos, entidad, id) => (datos.configuracion_historial || []).filter((h) => h.entidad === entidad && h.id === id);
   const nombreDe = (usuario) => (Object.values(P.PERFILES || {}).find((x) => x.usuario === usuario) || {}).nombre || usuario;
 
+  /* Lo que un grupo no guarda y se lee siempre de aquí: cambia también para los grupos ya creados */
+  const VIVOS = ['curso_lugar', 'curso_hora_salida', 'examen_lugar', 'examen_hora'];
+  const TOMAN_NUEVO = 'Aplica desde hoy, también a los grupos que no han terminado.';
+
   APD.cargar().then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'configuracion', perfil);
     const parametros = (datos.parametro || []).filter((p) => p.tema);
@@ -68,10 +72,23 @@
       const p = parametros.find((x) => x.clave === params.get('clave'));
       const cc = hecho === 'cupo_curso' ? (datos.curso || []).find((x) => `${x.tipo_acreditacion}/${x.modalidad}` === params.get('curso')) : null;
       const RES = cc ? [`Cupos de ${APD.cursoLargo(cc.tipo_acreditacion, cc.modalidad)} cambiados`, `Ahora: de ${cc.cupo_minimo} a ${cc.cupo_maximo} personas. Aplica a los grupos que se creen desde hoy; los ya creados conservan su cupo.`]
+        : hecho === 'parametro' && p && VIVOS.includes(p.clave) ? [`«${p.nombre}» cambiado`, `Ahora: ${legible(p)}. ${TOMAN_NUEVO}`]
         : hecho === 'parametro' && p ? [`«${p.nombre}» cambiado`, `Ahora: ${legible(p)}. Aplica desde hoy; los grupos ya creados conservan sus reglas y las citas ya dadas, su hora.`]
         : hecho === 'inhabil' ? [`${fechaCorta(params.get('fecha'))} agregado como día inhábil`, 'Ya no cuenta en los plazos en días hábiles, ni para citas ni para cursos. Las citas y los grupos ya dados ese día no se mueven solos: revíselos.']
           : hecho === 'desactivado' ? [`${fechaCorta(params.get('fecha'))} vuelve a ser hábil`, 'Cuenta otra vez en los plazos en días hábiles.'] : null;
       if (RES) FormKit.resultado($('[data-resultado]'), { tono: 'ok', titulo: RES[0], texto: RES[1], quien: quien.nombre });
+      /* El lugar nuevo se les avisa a quienes ya tienen grupo confirmado o en curso (decisión 7 a de la auditoría del
+         29/12/2026): antes el personal leía uno y la persona otro */
+      const que = hecho === 'parametro' && { curso_lugar: 'curso', examen_lugar: 'examen' }[params.get('clave')];
+      if (que) {
+        const grupos = new Set(datos.grupo.filter((g) => ['confirmado', 'en_curso'].includes(g.estado)).map((g) => g.id));
+        const suyas = new Set(datos.inscripcion.filter((i) => i.activa && grupos.has(i.grupo_id)).map((i) => i.solicitud_id));
+        const quienes = datos.solicitud.filter((s) => suyas.has(s.id) && s.estado === 'inscrita');
+        if (quienes.length) {
+          APD_CORREO.muestra($('[data-resultado]'), { clave: 'G2', caso: 'lugar', para: 'personal', datos: { que, lugar: que === 'curso' ? APD.lugarCurso(datos) : APD.lugarExamen(datos) },
+            a: quienes.map((s) => APD_CORREO.de(datos.solicitante.find((x) => x.id === s.solicitante_id))) });
+        }
+      }
       const dia = params.get('fecha');
       const fallo = hecho === 'falla' && (datos.falla_sistema || []).find((x) => APD.diaDe(x.fecha) === dia);
       if (fallo) {
@@ -255,9 +272,9 @@
       ponValor('mant_dia', m ? `${m[3]}/${m[2]}/${m[1]}` : ''); ponValor('mant_desde', m ? m[4] : ''); ponValor('mant_hasta', m ? m[5] : '');
       ponValor('valor', p.valor); ponValor('motivo', ''); ponValor('fundamento', '');
       $('[data-editor-titulo]').textContent = `Cambiar «${p.nombre}»`;
-      $('[data-editor-bajada]').textContent = `${p.tema === 'curso_examen' || p.tema === 'grupos' ? 'Aplica a los grupos que se creen desde hoy; los ya creados conservan sus reglas.' : 'Aplica desde que lo guarde.'}`;
+      $('[data-editor-bajada]').textContent = `${VIVOS.includes(p.clave) ? TOMAN_NUEVO : p.tema === 'curso_examen' || p.tema === 'grupos' ? 'Aplica a los grupos que se creen desde hoy; los ya creados conservan sus reglas.' : 'Aplica desde que lo guarde.'}`;
       $('[data-valor-etiqueta]').textContent = p.tipo.startsWith('hora') ? 'Hora nueva' : 'Valor nuevo';
-      $('[data-valor-ayuda]').textContent = AYUDA[p.tipo] || AYUDA.texto;
+      $('[data-valor-ayuda]').textContent = ['curso_lugar', 'examen_lugar'].includes(p.clave) ? 'Como lo leerá la persona. Si no es en el Vivero, escriba también la dirección.' : AYUDA[p.tipo] || AYUDA.texto;
       const control = document.getElementById('valor');
       control.inputMode = p.tipo === 'entero' || p.tipo.startsWith('hora') ? 'numeric' : 'text';
       control.closest('.campo').toggleAttribute('data-requerido', !p.tipo.endsWith('_opcional'));

@@ -214,8 +214,7 @@
      comprobar al enviar (faltan_documentos_kobo). */
   function docsKobo(datos, tipo, modalidad, anterior) {
     const a = modalidad === 'renovacion' ? datos.acreditacion.find((x) => x.numero === anterior) : null;
-    const sinArchivos = a && a.origen === 'kobo'
-      && !datos.solicitud.some((s) => s.solicitante_id === a.solicitante_id && datos.documento.some((d) => d.solicitud_id === s.id));
+    const sinArchivos = APD.sinArchivosPrevios(datos, a);
     document.querySelector('[data-kobo-docs]').hidden = !sinArchivos;
     if (!sinArchivos) return;
     for (const campo of form.querySelectorAll(`[data-si="tramite=${tipo}_renovacion"] [data-campo^="doc_"]`)) vuelveObligatorio(campo);
@@ -233,7 +232,7 @@
       etq.append(el('span', { class: 'marca-oblig', 'aria-hidden': 'true', texto: '*' }), el('span', { class: 'solo-lector', texto: ` (${M.palabraObligatorio})` }));
     }
     const ayuda = campo.querySelector('.ayuda');
-    if (ayuda) for (const n of ayuda.childNodes) if (n.nodeType === 3) n.textContent = n.textContent.replace(/ (?:La primera vez se pide; después, s|S)ólo si (cambió o ya no está vigente|cambiaste de domicilio)\./, '');
+    if (ayuda) for (const n of ayuda.childNodes) if (n.nodeType === 3) n.textContent = n.textContent.replace(/ (?:La primera vez se pide; después, s|S)[oó]lo si (?:cambió o ya no está vigente|cambiaste de domicilio|actualizaste tus estudios|actualizaste tu experiencia)\./, '');
   }
   /* Solicitud nueva con documentos «si aplica» (dictaminador: identificación y domicilio; decisión de Liber del
      13/12/2026, P224): se reutiliza el que la Secretaría ya aceptó en otro trámite de la persona y se dice de cuál; si no
