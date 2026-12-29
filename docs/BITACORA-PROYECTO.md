@@ -4295,7 +4295,7 @@ Decisiones de Liber del 29/12/2026. El número de bloque lo pone quien une.
 
 - Base: `apd.emitir_al_aprobar` emite la acreditación al registrar el examen aprobado, con `examen.presentado_en`. También cuando
   la calificación se registra o se recalcula después. Si la factura es PPD, la solicitud se queda en `aprobada` y se emite a mano
-  al liquidar, con la fecha del día.
+  el día en que se confirma el pago, con esa fecha.
 - `examen_captura` bloquea primero la acreditación que se renueva, en el mismo orden que la cancelación: las dos a la vez no se traban.
 - Pantallas: «Entregar la credencial» queda en dos pasos (identidad y fotografía; comprobante y entrega). «Credenciales por
   entregar» distingue a quien espera el pago de su institución. «Mis trámites», el resultado del examen, la hoja del resultado y la
