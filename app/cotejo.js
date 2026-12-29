@@ -203,8 +203,11 @@
 
     /* ----- Documentos: lo que cargó, para compararlo con lo que trae ----- */
     const archivos = {};
+    const version = {}; // qué documento está a la vista: el que se compara
+    let trabajadorPdf = null; // la parte de pdf.js que lee el documento, ya bajada: sin conexión no se puede pedir
     function pintaDoc(art, d) {
       const k = art.dataset.doc;
+      version[k] = `${d.id}|${d.cargado_en}`;
       const nombreArchivo = d.nombre_archivo || APD.nombreDeArchivo((req[k] && req[k].nombre_archivo) || k.toUpperCase(), p, d.nombre_original);
       archivos[k] = d.blob
         ? { url: URL.createObjectURL(d.blob), tipo: d.blob.type, titulo: req[k].nombre, archivo: nombreArchivo }
@@ -405,7 +408,10 @@
         const b = $('.doc-ver [data-ver]', a);
         if (b) { b.toggleAttribute('aria-current', viendo); b.firstChild.textContent = viendo ? 'En el visor' : 'Ver lo que cargó'; }
       }
-      FormKit.visor.abre(archivos[k], boton);
+      // Sin conexión se abre la copia que esta página ya bajó (P218)
+      const a = archivos[k];
+      if (trabajadorPdf) { if (APD_COLA.hayRed()) delete globalThis.pdfjsWorker; else globalThis.pdfjsWorker = trabajadorPdf; }
+      FormKit.visor.abre(a.copia && !APD_COLA.hayRed() ? Object.assign({}, a, { url: a.copia, tipo: 'application/pdf' }) : a, boton);
       if (yaAbierto) {
         const hojas = $('[data-visor-hojas]');
         hojas.scrollIntoView({ block: 'nearest' });
@@ -447,6 +453,7 @@
       $('[data-futura-prueba]').hidden = !prueba;
       b.addEventListener('click', () => {
         simulada = true;
+        bajaDocumentos();
         $('[data-futura]').hidden = true;
         form.hidden = false;
         $('[data-estado]').replaceChildren(APD.estado('Cita simulada', 'pend'));
@@ -489,8 +496,29 @@
     });
     $('[data-cargando]').hidden = true;
     bloqueaSinNuevo();
+    /* ----- Si se va el internet o la luz (P218, decisión de Liber del 29/12/2026) -----
+       Lo capturado es el borrador del estándar, uno por persona que atiende y por cita (y por pausa): al volver a abrir la cita se
+       ofrece seguir donde iba. No se registra solo: el lugar de la cita nueva, el expediente y lo que la persona cargó se
+       comprueban al registrar. Los documentos se bajan al abrir la cita, para verlos aunque se corte. */
+    const CLAVE_BORRADOR = `apd.borrador.cotejo.${P.REVISORA.usuario}.${s.folio}.${retoma ? pausa.real : s.cita_en}`;
+    form.dataset.borrador = CLAVE_BORRADOR;
+    form.dataset.borradorVersion = '1';
+    try { const b = JSON.parse(localStorage.getItem(CLAVE_BORRADOR)); if (b) $('[data-borrador-hora]').textContent = APD.hora(new Date(b.t).toISOString()); } catch (e) { /* dañado: el núcleo lo quita */ }
+    const bajaDocumentos = async () => {
+      if (hayVisor() && !trabajadorPdf) {
+        const pieza = (n) => import(new URL(`vendor/pdfjs-dist/${n}.mjs`, document.baseURI).href);
+        try { await pieza('pdf.min'); await pieza('pdf.worker.min'); trabajadorPdf = globalThis.pdfjsWorker; delete globalThis.pdfjsWorker; } catch (e) { return; }
+      }
+      for (const a of Object.values(archivos)) {
+        if (a.url.startsWith('blob:') || a.copia) continue;
+        try { const r = await fetch(a.url); if (r.ok) a.copia = URL.createObjectURL(await r.blob()); } catch (e) { return; } // se sigue al volver la conexión
+      }
+    };
+    if (!form.hidden) bajaDocumentos();
+    window.addEventListener('online', () => { if (!form.hidden) bajaDocumentos(); });
     const instancia = FormKit.iniciar(form, {
       enviar(payload, { signal }) {
+        if (!APD_COLA.hayRed()) return Promise.reject(APD.rechazo('Sin conexión no se puede registrar la cita', 'Lo que capturó quedó guardado en este equipo. Cuando vuelva la conexión, registre otra vez.', null, 'sin_red'));
         return new Promise((ok, mal) => {
           const t = setTimeout(() => APD.cargar().then((ahora) => {
             const d = Object.assign({}, payload.datos, payload.datos.cita_fecha ? { cita_fecha: isoDe(payload.datos.cita_fecha) } : {});
@@ -569,7 +597,7 @@
       },
       // La cita ya se registró en otra pestaña: su mensaje y su enlace, en lugar del «No se pudo enviar» general
       // Lo capturado ya no se puede guardar (otra pestaña registró primero): salir o «Abrir … otra vez» no lo advierte
-      alFallar(e) { if (APD.muestraRechazo(e, form) && !e.errores) sinGuardar = false; },
+      alFallar(e) { if (APD.muestraRechazo(e, form) && !e.errores && e.codigo !== 'sin_red') sinGuardar = false; },
       alEnviar({ resultado, d, expediente }) {
         const cita = d.cita_fecha ? fechaLarga(d.cita_fecha, { hora: d.cita_hora }) : '';
         // Resultado de la cita con el módulo «resultado» del estándar (1.4.0, P113): [familia, título, texto, pasos]; lo
@@ -613,6 +641,26 @@
         FormKit.resultado($('section[data-resultado]'), { tono, titulo, texto, pasos, quien: P.REVISORA.nombre });
         correoDelCotejo(resultado, cita);
       }
+    });
+    /* Al recuperar, primero se marcan las respuestas y se calculan los campos auxiliares, que deciden qué se pregunta: sin
+       ellos, el núcleo vaciaría las respuestas de lo que todavía parece no aplicar */
+    let cambiados = [];
+    instancia.ctx.alBorrador({
+      // Qué documento se comparó: si la persona cargó otro mientras tanto, esa respuesta no vuelve
+      estado: () => ({ vistos: Object.fromEntries(aCotejar.map((k) => [k, version[k]])) }),
+      prepara(b) {
+        cambiados = aCotejar.filter((k) => b.datos && b.datos[`coincide_${k}`] && (b.vistos || {})[k] !== version[k]);
+        for (const k of cambiados) for (const n of ['coincide', 'diferencia']) delete b.datos[`${n}_${k}`];
+        for (const [n, v] of Object.entries(b.datos || {})) for (const r of $$(`input[type="radio"][name="${CSS.escape(n)}"], input[type="checkbox"][name="${CSS.escape(n)}"]`, form)) r.checked = [].concat(v).includes(r.value);
+        recalcula();
+      },
+      restaura() {
+        sinGuardar = true;
+        bloqueaSinNuevo();
+        recalcula();
+        if (cambiados.length) FormKit.pasos.ir(pasosDom().indexOf($(`[data-doc="${cambiados[0]}"]`, form).closest('[data-paso]')), { foco: false, historial: false });
+      },
+      resumen: () => (cambiados.length ? `La persona cargó otro documento: compárelo otra vez (${cambiados.map((k) => req[k].nombre).join(', ')}).` : '')
     });
     // Un sábado o un domingo se dice junto a la fecha de la cita nueva (sesión de trabajo del 23/10/2026)
     P.vigilaDiaCita(form);
@@ -701,5 +749,7 @@
     form.addEventListener('change', marcaCambio);
     window.addEventListener('beforeunload', (e) => { if (sinGuardar) { e.preventDefault(); e.returnValue = ''; } });
     recalcula();
+    // Menú de pruebas, «En esta pantalla»
+    window.APD_PRUEBAS_AQUI = APD_COLA.accionesDePrueba;
   }).catch(() => falla('No se pudo cargar la cita. Intente de nuevo más tarde.'));
 }());

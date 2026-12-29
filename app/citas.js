@@ -27,6 +27,8 @@
   let primera = true;
   const botones = Array.from(document.querySelectorAll('[data-ir]'));
   const irDia = document.getElementById('ir-dia');
+  // Una cita que se cortó a la mitad (sin internet o sin luz) dejó su avance en este equipo (app/cotejo.js; P218)
+  const aMedias = (folio) => { try { return Object.keys(localStorage).some((k) => k.startsWith(`apd.borrador.cotejo.${P.REVISORA.usuario}.${folio}.`)); } catch (e) { return false; } };
   function carga() {
     return APD.cargar().then((datos) => {
       if (primera) {
@@ -64,7 +66,7 @@
           el('td', { texto: APD.nombreCompleto(p) }),
           el('td', {}, [el('span', { class: 'mono', texto: s.folio })]),
           el('td', { texto: `${APD.TIPOS[s.tipo_acreditacion]} · ${s.modalidad === 'renovacion' ? 'renovación' : 'nueva'}` }),
-          el('td', {}, [estado(texto, sit.tono)]),
+          el('td', {}, [estado(texto, sit.tono), c.pendiente && aMedias(s.folio) ? el('p', { class: 'texto-gris', texto: 'Capturada a medias en este equipo' }) : null].filter(Boolean)),
           el('td', {}, [accion])
         ]);
         // Las dos formas de la hora se arman una vez, no en cada tecla (D4-04)
