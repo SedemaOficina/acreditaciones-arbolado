@@ -200,11 +200,14 @@
   function lugarCurso(d) { return limpia(parametroTexto(d, 'curso_lugar') || '') || `Sede: ${sede(d).nombre}`; }
   /* Dónde es el curso de un grupo, en un solo lugar para la persona, el personal, el aviso y la lista de asistencia (auditoría
      2026-12-29, B2-01: la persona leía la sede y el personal, el aula). Si el lugar cambia en «Configuración», lo toman
-     también los grupos ya confirmados (decisión 7 a); el que ya terminó o se canceló conserva el suyo. */
-  function lugarDelGrupo(d, g) { return (g && ['concluido', 'cancelado'].includes(g.estado) && g.sede) || lugarCurso(d); }
+     también los grupos ya confirmados (decisión 7 a); el que ya terminó o se canceló conserva el suyo, con el lugar y las horas
+     de su examen: la base los guarda al cerrarlo (apd.grupo.curso_lugar, hora_salida, examen_lugar y examen_hora). */
+  const cerrado = (g) => Boolean(g) && ['concluido', 'cancelado'].includes(g.estado);
+  function lugarDelGrupo(d, g) { return (cerrado(g) && g.curso_lugar) || lugarCurso(d); }
+  function horaSalida(d, g) { return hhmm((cerrado(g) && g.hora_salida) || parametroTexto(d, 'curso_hora_salida') || '15:00'); }
   /* ¿El lugar está en la sede? Sólo entonces lleva su dirección y su mapa: en otro sitio serían falsos */
   const enLaSede = (d, lugar) => normaliza(lugar).includes(normaliza(sede(d).nombre));
-  function lugarExamen(d) { return limpia(parametroTexto(d, 'examen_lugar') || '') || `Sede: ${sede(d).nombre}`; }
+  function lugarExamen(d, g) { return (cerrado(g) && g.examen_lugar) || limpia(parametroTexto(d, 'examen_lugar') || '') || `Sede: ${sede(d).nombre}`; }
   /* Quien firma la credencial (parámetros credencial_firmante_nombre y _cargo; NADF-001-RNAT-2015, numeral 5.5, inciso f).
      null mientras alguno siga «[pendiente]». La credencial guarda el que había al emitirse: un cambio no altera las ya
      emitidas. */
@@ -225,7 +228,7 @@
   }
   // Con un grupo, su hora propia si el área la cambió para ese caso (apd.grupo.examen_hora; configuración, bloque 4)
   function horaExamen(d, g) {
-    const v = String((g && g.examen_hora) || parametroTexto(d, 'examen_hora') || '').trim();
+    const v = String((g && g.examen_hora) || (cerrado(g) && g.examen_lugar ? '' : parametroTexto(d, 'examen_hora')) || '').trim();
     return /^\d{1,2}:\d{2}/.test(v) ? hhmm(v.padStart(5, '0')) : '';
   }
   /* La pantalla «Configuración» (bloque 3, decisiones de Liber del 13/12/2026), con las mismas reglas que
@@ -1461,7 +1464,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, anotaUso, quedaSesion, contrasenaCorrecta, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    lugarDelGrupo, enLaSede, diaDePausa, sinArchivosPrevios, tuvoCita, solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, enParcialidades, renuevaCancelada, esperaLiquidacion, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
+    lugarDelGrupo, horaSalida, enLaSede, diaDePausa, sinArchivosPrevios, tuvoCita, solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, enParcialidades, renuevaCancelada, esperaLiquidacion, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, habilesEntre, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,

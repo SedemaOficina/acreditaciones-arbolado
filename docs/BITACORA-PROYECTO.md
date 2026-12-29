@@ -4354,6 +4354,10 @@ Bloque 2 de la revisión del 29/12/2026, aprobado por Liber ese día.
 - **Personal.** «Revisar» dice qué documentos trae cada renovación; «Factura» no dice «pago verificado» antes de tiempo; el número de
   expediente se actualiza al terminar el cotejo; la ayuda ya no manda a cambiar costos.
 - Observaciones: ya no se recortan a media frase.
-- Contrato de la API: `inscripcion.examen_suspendido`, correos `G2.lugar` y `S7.con_cita`. Base y lineamientos, sin cambios.
+- **Grupo terminado o cancelado.** Al cerrarlo, la base guarda en `apd.grupo` el lugar del curso, la hora de salida, el lugar del examen y
+  su hora (`curso_lugar`, `hora_salida`, `examen_lugar`, `examen_hora`). Un cambio posterior en «Configuración» ya no altera su aviso, su
+  lista ni su ficha; antes, el que cambió de lugar volvía a decir la sede al terminar. Lo halló la revisión de otro hilo.
+- Contrato de la API: `inscripcion.examen_suspendido`, las tres columnas nuevas del grupo y los correos `G2.lugar` y `S7.con_cita`.
+  Lineamientos, sin cambios.
 - Sin cambio, a propósito: «Pendientes de revisión documental» y «En espera de grupo» son decisión de Liber del 21/12/2026.
 - Pruebas: `SOLO=documentos2`, una comprobación por texto; con el sitio anterior falla.

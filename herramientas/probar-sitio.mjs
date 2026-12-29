@@ -12253,6 +12253,50 @@ async function documentosAvisosCorreos(navegador) {
     comprueba(m.includes('también a los grupos que no han terminado') && m.includes(`Cambió el lugar de tu ${que}`) && m.includes(par(datos, clave).valor), t(`«Configuración»: al cambiar el lugar del ${que} dice que vale para los grupos sin terminar y avisa a quienes ya tienen grupo`));
   }
 
+  // Fuera de la sede, el correo del lugar nuevo no manda a «Cómo llegar»: ahí no hay dirección ni mapa que mostrar
+  for (const [caso, cambia, dice] of [['en la sede', null, true], ['fuera de la sede', (d) => { par(d, 'curso_lugar').valor = otro; }, false]]) {
+    const m = await ve('configuracion.html?perfil=capacitacion&hecho=parametro&clave=curso_lugar', { ancho: 1280, donde: '[data-resultado]', cambia, haz: async (page) => {
+      await page.waitForSelector('[data-resultado] .correo-cuerpo', { state: 'attached', timeout: 8000 });
+      return (await page.locator('[data-resultado]').textContent()).replace(/\s+/g, ' ');
+    } });
+    comprueba(/Cómo llegar está en/.test(m) === dice, t(`correo del lugar nuevo, ${caso}: ${dice ? 'dice' : 'no dice'} dónde está «Cómo llegar»`));
+  }
+  // El grupo que ya terminó conserva el lugar y las horas que tuvo, aunque «Configuración» cambie después (la base los guarda)
+  const terminado = datos.grupo.find((g) => g.estado === 'concluido' && datos.inscripcion.some((i) => i.grupo_id === g.id));
+  const suya = datos.solicitud.find((s) => datos.inscripcion.some((i) => i.grupo_id === terminado.id && i.solicitud_id === s.id));
+  const nuevos = { curso_lugar: otro, examen_lugar: 'Otro centro de prueba', examen_hora: '13:15', curso_hora_salida: '14:20' };
+  for (const [url, donde] of [[`documento.html?doc=curso&folio=${suya.folio}&perfil=administracion`, '.doc-hoja'], [`documento.html?doc=asistencia&grupo=${terminado.folio}&perfil=administracion`, '.doc-hoja'], [`grupo.html?folio=${terminado.folio}&perfil=capacitacion`, 'main']]) {
+    const antesDe = await ve(url, { donde });
+    const despues = await ve(url, { donde, cambia: (d) => { for (const [k, v] of Object.entries(nuevos)) par(d, k).valor = v; } });
+    comprueba(antesDe === despues && antesDe.includes(terminado.curso_lugar), t(`${url.split('&perfil')[0]}: el grupo terminado conserva su lugar y sus horas aunque «Configuración» cambie`));
+  }
+  // Sólo los grupos cerrados traen lo guardado
+  const cerrados = await ve('grupos.html?perfil=capacitacion', { ancho: 1280, haz: (page) => page.evaluate(async () => { const d = await APD.cargar(); const g = d.grupo.filter((x) => ['concluido', 'cancelado'].includes(x.estado)); return { todos: g.length, con: g.filter((x) => x.curso_lugar && x.hora_salida && x.examen_lugar).length, vivos: d.grupo.filter((x) => !g.includes(x) && x.curso_lugar).length }; }) });
+  comprueba(cerrados.todos > 0 && cerrados.con === cerrados.todos && !cerrados.vivos, t(`los ${cerrados.todos} grupos terminados o cancelados traen su lugar y sus horas, y ninguno de los que siguen`));
+  // En la simulación, con cambios de «Configuración» antes y después: el que se cancela o termina guarda lo de ese momento
+  const G4 = datos.grupo.find((g) => g.estado === 'en_integracion');
+  const cambiado = await ve('grupos.html?perfil=capacitacion', { ancho: 1280,
+    // El grupo en curso ya presentó su examen ayer y sólo falta una calificación, que se captura entre los dos cambios
+    cambia: (d) => {
+      const g = d.grupo.find((x) => x.id === G3.id);
+      g.fecha_inicio = new Date(Date.parse(`${datos.fecha_corte}T12:00:00Z`) - g.dias_duracion * 864e5).toISOString().slice(0, 10);
+      d.asistencia = d.asistencia.filter((a) => !insG3.some((i) => i.id === a.inscripcion_id));
+      for (const i of insG3) for (let dia = 1; dia <= g.dias_duracion; dia += 1) d.asistencia.push({ inscripcion_id: i.id, dia, asistio: i === insG3[0], capturada_por: 'instructor.ficticio', capturada_en: `${g.fecha_inicio}T09:00:00-06:00` });
+    },
+    antes: (page) => page.evaluate(([g4, ins]) => {
+      const en = (n) => new Date(Date.now() - n * 1000).toISOString();
+      const lugar = (valor, n) => ({ tipo: 'parametro', clave: 'curso_lugar', valor, perfil: 'administracion', motivo: 'Prueba automática', por: 'admin.ficticio', en: en(n) });
+      const K = APD_ARCHIVOS_PRUEBA.CLAVES;
+      localStorage.setItem(K.configuracion, JSON.stringify([lugar('Salón A de prueba', 40), lugar('Salón B de prueba', 10)]));
+      localStorage.setItem(K.grupos, JSON.stringify([{ tipo: 'cancelar', grupo_id: g4, motivo: 'Prueba automática', perfil: 'administracion', por: 'admin.ficticio', en: en(20) },
+        { tipo: 'pase', inscripcion_id: ins, presente: true, por: 'instructor.ficticio', en: en(30) }]));
+      localStorage.setItem(`${K.examen}${ins}`, JSON.stringify({ inscripcion_id: ins, terminado_en: en(20), calificacion: 9, generado_por: 'instructor.ficticio', preguntas: ['F01'] }));
+    }, [G4.id, insG3[0].id]),
+    haz: (page) => page.evaluate(async (ids) => { const d = await APD.cargar(); return ids.map((id) => { const g = d.grupo.find((x) => x.id === id); return `${g.estado}: ${g.curso_lugar || 'vacío'}`; }).concat(d.grupo.filter((g) => g.curso_lugar).length); }, [G4.id, G3.id, terminado.id]) });
+  comprueba(cambiado[0] === 'cancelado: Salón A de prueba', t(`el grupo que se cancela guarda el lugar de ese momento, no el que se puso después (${cambiado[0]})`));
+  comprueba(cambiado[1] === 'concluido: Salón A de prueba', t(`el grupo que cambió de lugar y luego terminó guarda el nuevo (${cambiado[1]})`));
+  comprueba(cambiado[2] === `concluido: ${terminado.curso_lugar}`, t(`el que ya había terminado conserva el suyo (${cambiado[2]})`));
+
   // B3-05, F2-01 y hora del examen · Los documentos de un grupo llevan las reglas con que se creó y su hora de examen
   const cambiaCurso = (d) => { for (const c of d.curso) c.dias_duracion = 9; Object.assign(d.grupo.find((g) => g.id === G3.id), { examen_hora: '12:30:00' }); };
   const aviso = await ve(`documento.html?doc=curso&folio=${s3.folio}`, { sesion: s3.solicitante_id, donde: '.doc-hoja', cambia: cambiaCurso });

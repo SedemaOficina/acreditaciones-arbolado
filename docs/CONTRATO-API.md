@@ -1314,8 +1314,8 @@ Cada conjunto es lo más que una llamada puede devolver de esa tabla. Ampliar un
 | `reposicion.propia` | `reposicion` | id, acreditacion_id, motivo, acta_nombre_original, acta_nombre_archivo, estado, estado_desde, observacion, solicitada_en, pago_monto, factura_id, repuesta_en |
 | `reposicion.personal` | `reposicion` | id, acreditacion_id, motivo, acta_nombre_original, acta_nombre_archivo, acta_tipo_mime, acta_tamano_bytes, estado, estado_desde, observacion, solicitada_en, revisada_por, revisada_en, pago_monto, factura_id, repuesta_en, repuesta_por, credencial_devuelta |
 | `factura.renglon` | `factura` | id, folio_fiscal, rfc_emisor, rfc_receptor, nombre_receptor, total, fecha_emision, metodo_pago, registrada_en |
-| `grupo.propio` | `grupo` | id, folio, tipo_acreditacion, modalidad, integracion, organizacion_id, dias_duracion, dias_minimos_asistencia, calificacion_minima, sede, fecha_inicio, hora_entrada, examen_hora, estado, motivo_cancelacion |
-| `grupo.completo` | `grupo` | id, folio, tipo_acreditacion, modalidad, integracion, organizacion_id, cupo_minimo, cupo_maximo, dias_duracion, dias_minimos_asistencia, calificacion_minima, instructor, sede, fecha_inicio, hora_entrada, examen_hora, estado, estado_desde, motivo_cancelacion, creado_en |
+| `grupo.propio` | `grupo` | id, folio, tipo_acreditacion, modalidad, integracion, organizacion_id, dias_duracion, dias_minimos_asistencia, calificacion_minima, sede, fecha_inicio, hora_entrada, examen_hora, curso_lugar, hora_salida, examen_lugar, estado, motivo_cancelacion |
+| `grupo.completo` | `grupo` | id, folio, tipo_acreditacion, modalidad, integracion, organizacion_id, cupo_minimo, cupo_maximo, dias_duracion, dias_minimos_asistencia, calificacion_minima, instructor, sede, fecha_inicio, hora_entrada, examen_hora, curso_lugar, hora_salida, examen_lugar, estado, estado_desde, motivo_cancelacion, creado_en |
 | `inscripcion.basica` | `inscripcion` | id, solicitud_id, grupo_id, activa, motivo_baja |
 | `inscripcion.completa` | `inscripcion` | id, solicitud_id, grupo_id, activa, inscrita_en, baja_en, motivo_baja |
 | `asistencia.basica` | `asistencia` | inscripcion_id, dia, asistio |

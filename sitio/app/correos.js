@@ -104,7 +104,7 @@
     F1: () => ['Tu factura está disponible', ['Descárgala en «Mis trámites», en «Documentos de esta solicitud».', 'Qué sigue: la Secretaría te asigna un grupo del curso y te avisa las fechas.']],
     G1: (d) => [`Tu curso: ${d.fechas}`, [`Hora de entrada: ${d.hora}. Lugar: ${d.lugar}.`, 'El examen es el último día.', 'El horario, la asistencia mínima y el material de estudio están en «Mis trámites».']],
     // Cambió el lugar en «Configuración» y el grupo ya estaba confirmado; va a varias personas: sin folio, como G1
-    'G2.lugar': (d) => [`Cambió el lugar de tu ${d.que}`, [`Lugar nuevo: ${d.lugar}.`, 'Las fechas y la hora no cambian. Cómo llegar está en «Mis trámites».']],
+    'G2.lugar': (d) => [`Cambió el lugar de tu ${d.que}`, [`Lugar nuevo: ${d.lugar}.`, `Las fechas y la hora no cambian.${d.enSede ? ' Cómo llegar está en «Mis trámites».' : ''}`]],
     'G2.hora': (d) => ['Cambió la hora de tu examen', [`Es el ${d.examen}. Lugar: ${d.lugar}.`]],
     'G2.cancelado': () => ['Se canceló tu grupo del curso', ['Vuelves a la espera de grupo y conservas tu lugar por antigüedad.', 'Te avisamos cuando tengas grupo nuevo.']],
     'G2.baja': (d) => ['Saliste de tu grupo del curso', ['La Secretaría te dio de baja de tu grupo. Vuelves a la espera y conservas tu lugar por antigüedad.', `${d.enMarcha ? 'Tomarás el curso completo con otro grupo. ' : ''}Te avisamos cuando tengas grupo nuevo.`]],

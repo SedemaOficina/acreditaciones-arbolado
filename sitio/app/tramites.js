@@ -270,7 +270,7 @@
         // Hora de entrada del grupo (la misma todos los días) y la de salida del curso: de 9:00 a 15:00 (P91, sesión de
         // trabajo del 23/10/2026; parámetros curso_hora_entrada y curso_hora_salida)
         const sinHora = g.grupo.hora_entrada ? null : 'hora de entrada.';
-        const salida = APD.parametroTexto(datos, 'curso_hora_salida') || '15:00';
+        const salida = APD.horaSalida(datos, g.grupo);
         // El quinto día del curso de primera vez: repaso de conocimientos y examen final (sesión de trabajo del 23/10/2026)
         const final = APD.diaFinal(c);
         // Con el curso ya empezado no se dice «Preséntate el …» (día pasado): en qué día va y cuándo es el examen
@@ -283,7 +283,7 @@
            como lo que se recuerda (decisión 16 b): «martes 13 de octubre de 2026 a las 09:00» (APD.fechaLarga). */
         const larga = (iso, hora) => fechaLarga(iso, { hora });
         // Dónde (y a qué hora, si el área fijó una aparte): parámetros examen_lugar y examen_hora (configuración, 13/12/2026)
-        const examen = ultimo ? `${larga(ultimo, APD.horaExamen(datos, g.grupo) || undefined)} · ${APD.lugarExamen(datos)}` : '';
+        const examen = ultimo ? `${larga(ultimo, APD.horaExamen(datos, g.grupo) || undefined)} · ${APD.lugarExamen(datos, g.grupo)}` : '';
         // Primero cuándo y dónde; después en qué día va (o cuándo termina) y el examen
         cursoCaja = el('div', { class: 'ficha-cita' }, [datosLista([
           [empezo ? 'Tu curso empezó el' : 'Preséntate el', larga(g.grupo.fecha_inicio, g.grupo.hora_entrada), sinHora],
@@ -300,8 +300,8 @@
           // De lunes a viernes, con el último día de repaso y examen (ajustes del equipo, 25/10/2026: duración y quinto día)
           sigue = { texto: `Tu curso dura ${c.dias_duracion} ${unDia ? 'día' : 'días, de lunes a viernes'}.`, pasos: [
             unDia ? 'Asiste al curso completo: sin esa asistencia no puedes presentar el examen.' : `Asiste al menos ${c.dias_minimos_asistencia} de los ${c.dias_duracion} días: con menos no puedes presentar el examen.`,
-            unDia ? `Al terminar presentas el examen. Lugar: ${APD.lugarExamen(datos)}.`
-              : `El día ${c.dias_duracion} presentas el examen. Lugar: ${APD.lugarExamen(datos)}.`,
+            unDia ? `Al terminar presentas el examen. Lugar: ${APD.lugarExamen(datos, g.grupo)}.`
+              : `El día ${c.dias_duracion} presentas el examen. Lugar: ${APD.lugarExamen(datos, g.grupo)}.`,
             'Lleva tu identificación oficial: sin ella no hay examen.',
             `Apruebas con ${Number(c.calificacion_minima).toFixed(1)} o más, y ese día recoges tu credencial.`
           ] };

@@ -280,7 +280,7 @@
   function curso(datos, c) {
     const g = c.grupo;
     const fin = APD.ultimoDia(datos, g);
-    const salida = APD.parametroTexto(datos, 'curso_hora_salida') || '15:00';
+    const salida = APD.horaSalida(datos, g);
     const final = APD.diaFinal(c.curso);
     return hoja(datos, { titulo: 'AVISO DE INSCRIPCIÓN AL CURSO', folioDoc: g.folio, asunto: `Inscripción en el grupo ${g.folio}.`,
       cuerpo: [
@@ -291,7 +291,7 @@
           ['Último día', fin && fechaLarga(fin)],
           ['Horario', g.hora_entrada ? `De ${APD.hhmm(g.hora_entrada)} a ${salida}, todos los días del curso` : `Hasta las ${salida}`],
           ['Lugar del curso', lugarCurso(datos, g)],
-          ['Examen', c.curso ? `${final === 'Examen' ? 'Al terminar el curso' : `Día ${c.curso.dias_duracion}`}${APD.horaExamen(datos, g) ? `, a las ${APD.horaExamen(datos, g)}` : ''} · ${APD.lugarExamen(datos)}` : '']
+          ['Examen', c.curso ? `${final === 'Examen' ? 'Al terminar el curso' : `Día ${c.curso.dias_duracion}`}${APD.horaExamen(datos, g) ? `, a las ${APD.horaExamen(datos, g)}` : ''} · ${APD.lugarExamen(datos, g)}` : '']
         ])]),
         c.curso ? seccion('Para presentar el examen', el('ol', { class: 'doc-pasos' }, [
           el('li', { texto: c.curso.dias_duracion > 1 ? `Asiste al menos ${c.curso.dias_minimos_asistencia} de los ${c.curso.dias_duracion} días del curso.` : 'Asiste al curso completo.' }),

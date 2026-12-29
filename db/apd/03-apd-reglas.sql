@@ -3277,6 +3277,9 @@ BEGIN
   NEW.cupo_maximo := c.cupo_maximo;
   -- La hora del examen de un grupo sólo se cambia después, como ajuste de un caso con motivo; al crearlo, la general
   NEW.examen_hora := NULL;
+  NEW.curso_lugar := NULL;
+  NEW.hora_salida := NULL;
+  NEW.examen_lugar := NULL;
   -- Las reglas del curso quedan con el grupo (configuración, 13/12/2026): si el curso cambia después, el grupo creado
   -- conserva las suyas, como piden los lineamientos (arts. 8 y 37: el cambio no afecta lo ya notificado). Se copian antes
   -- de comprobar las fechas, que usan la duración del grupo
@@ -3400,6 +3403,9 @@ BEGIN
         THEN format('Motivo: %s', apd.contexto('motivo')) END));
   END IF;
   NEW.estado_desde := OLD.estado_desde;
+  NEW.curso_lugar := OLD.curso_lugar;
+  NEW.hora_salida := OLD.hora_salida;
+  NEW.examen_lugar := OLD.examen_lugar;
   IF NEW.estado = OLD.estado THEN RETURN NEW; END IF;
 
   permitidas := CASE OLD.estado
@@ -3451,6 +3457,14 @@ BEGIN
   END IF;
   IF NEW.estado = 'cancelado' AND coalesce(trim(NEW.motivo_cancelacion), '') = '' THEN
     PERFORM apd.error('cancelacion_sin_motivo', 'Indique el motivo de la cancelación');
+  END IF;
+  -- Al terminar o cancelarse guarda el lugar y las horas que tuvo: hasta ese día valen los de «Configuración»; después, un
+  -- cambio ya no altera sus documentos (decisión 2026-12-29)
+  IF NEW.estado IN ('concluido', 'cancelado') THEN
+    NEW.curso_lugar := coalesce(nullif(trim(apd.parametro_texto('curso_lugar')), ''), NEW.sede, apd.parametro_texto('sede'));
+    NEW.hora_salida := apd.parametro_texto('curso_hora_salida')::time;
+    NEW.examen_lugar := coalesce(nullif(trim(apd.parametro_texto('examen_lugar')), ''), NEW.sede, apd.parametro_texto('sede'));
+    NEW.examen_hora := coalesce(NEW.examen_hora, nullif(trim(apd.parametro_texto('examen_hora')), '')::time);
   END IF;
   NEW.estado_desde := apd.ahora();
   RETURN NEW;
