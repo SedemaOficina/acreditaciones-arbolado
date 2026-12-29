@@ -27,7 +27,7 @@
 (function (global) {
   'use strict';
   // Dónde se presenta: parámetro examen_lugar (configuración, 13/12/2026)
-  const lugar = (datos) => APD.lugarExamen(datos);
+  const lugar = (datos, g) => APD.lugarExamen(datos, g);
 
   function grupos(datos) { return datos.grupo.filter((g) => g.estado === 'en_curso' && g.fecha_inicio); }
   function curso(datos, g) { return APD.cursoDelGrupo(datos, g); }   // con las reglas que el grupo guardó al crearse
@@ -78,7 +78,7 @@
       inscripcion_id: fila.inscripcion.id, folio: fila.solicitud.folio,
       // correo: para decirle a dónde llega su resultado (correo G4); curp: sólo para traer su fotografía en la versión de prueba (en el SIA, la API da la imagen); no se muestra
       persona: { nombre: APD.nombreCompleto(fila.persona), expediente: fila.persona.numero_expediente || '', curp: fila.persona.curp, correo: fila.persona.correo || '' },
-      grupo: { id: g.id, folio: g.folio, examen_en: fechaExamen(datos, g), lugar: lugar(datos) },
+      grupo: { id: g.id, folio: g.folio, examen_en: fechaExamen(datos, g), lugar: lugar(datos, g) },
       // Si su institución paga en parcialidades, al aprobar no recoge su credencial: su acreditación espera (29/12/2026)
       en_parcialidades: APD.enParcialidades(datos, fila.solicitud),
       renueva_cancelada: APD.renuevaCancelada(datos, fila.solicitud),

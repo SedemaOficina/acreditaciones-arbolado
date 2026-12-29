@@ -39,7 +39,7 @@
     const ultimo = APD.ultimoDia(datos, g);
     const hora = (datos.parametro.find((x) => x.clave === 'curso_hora_entrada') || {}).valor;
     const fechas = g.fecha_inicio ? `del ${APD.fechaLarga(g.fecha_inicio)} al ${APD.fechaLarga(ultimo)}` : '';
-    const G1 = (a) => APD_CORREO.muestra(lugar, { clave: 'G1', para: 'personal', a, datos: { fechas, hora: hora ? APD.hhmm(hora) : 'por confirmar', lugar: APD.lugarCurso(datos) } });
+    const G1 = (a) => APD_CORREO.muestra(lugar, { clave: 'G1', para: 'personal', a, datos: { fechas, hora: hora ? APD.hhmm(hora) : 'por confirmar', lugar: APD.lugarDelGrupo(datos, g) } });
     if (hecho === 'confirmado') return G1(activas);
     // Las que entraron al grupo confirmado: las últimas n inscripciones activas
     const porFecha = (k) => (a, b) => String(a[k] || '').localeCompare(String(b[k] || ''));
@@ -185,7 +185,7 @@
     // Se guarda en HH:MM («09:00»); se lee sin cero («9:00», decisión de Liber del 13/12/2026)
     const horaEntradaGuardada = String(APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00').slice(0, 5);
     const horaEntrada = APD.hhmm(horaEntradaGuardada);
-    const horaSalida = APD.hhmm(APD.parametroTexto(datos, 'curso_hora_salida') || '15:00');
+    const horaSalida = APD.horaSalida(datos, g);
     const hm = (t) => String(t).replace(/^0/, '');
     const pares = [];
     if (g.fecha_inicio) {
@@ -196,7 +196,7 @@
         ['Primer día', fechaCorta(g.fecha_inicio)], [`Último día (${APD.diaFinal(x.c).toLowerCase()})`, fechaCorta(x.ultimo)],
         ['Hora de entrada', APD.hhmm(g.hora_entrada) || horaEntrada], ['Hora de salida', horaSalida],
         ['Persona instructora', g.instructor ? P.nombreInstructor(g.instructor) : 'Sin asignar'],
-        ['Lugar del curso', APD.lugarCurso(datos)], ['Lugar del examen', [APD.lugarExamen(datos), APD.horaExamen(datos, g) && `a las ${hm(APD.horaExamen(datos, g))}${g.examen_hora ? ' (hora de este grupo)' : ''}`].filter(Boolean).join(', ')]);
+        ['Lugar del curso', APD.lugarDelGrupo(datos, g)], ['Lugar del examen', [APD.lugarExamen(datos, g), APD.horaExamen(datos, g) && `a las ${hm(APD.horaExamen(datos, g))}${g.examen_hora && !['concluido', 'cancelado'].includes(g.estado) ? ' (hora de este grupo)' : ''}`].filter(Boolean).join(', ')]);
     }
     if (g.estado === 'cancelado') pares.push(['Motivo de la cancelación', g.motivo_cancelacion || ''], ['Cancelado el', fechaCorta(g.estado_desde)]);
     $('[data-datos]').replaceChildren(pares.length ? APD.datosLista(pares) : '');
@@ -233,7 +233,8 @@
       if (conSituacion) {
         // Mientras sigue «inscrita», quien ya pasó de las faltas permitidas se ve sin derecho, como en el concentrado
         // (auditoría 2026-10-20, C4-07)
-        const e = s.estado === 'inscrita' && P.sinDerechoPorFaltas(datos, x, i.id) ? ESTADO_SOLICITUD.sin_derecho_examen
+        const e = s.estado === 'inscrita' && i.examen_suspendido ? ['Examen suspendido', 'pend']
+          : s.estado === 'inscrita' && P.sinDerechoPorFaltas(datos, x, i.id) ? ESTADO_SOLICITUD.sin_derecho_examen
           : ESTADO_SOLICITUD[s.estado] || [APD.nombrePersonal(s.estado), (APD.ESTADOS[s.estado] || {}).tono || ''];
         celdas.push(el('td', {}, [estado(e[0], e[1])]));
       }

@@ -33,6 +33,8 @@
   /* ----- Ayudas ----- */
   const nombre = (p) => APD.nombreCompleto(p || {});
   const req = (datos) => Object.fromEntries(datos.requisito.map((r) => [r.clave, r.nombre]));
+  /* El lugar del curso, con la dirección si está en la sede */
+  const lugarCurso = (datos, g) => { const l = APD.lugarDelGrupo(datos, g); const d = APD.sede(datos).direccion; return d && APD.enLaSede(datos, l) ? `${l}, ${d}` : l; };
   const sedeTexto = (datos) => { const s = APD.sede(datos); return s.direccion ? `${s.nombre}, ${s.direccion}` : s.nombre; };
   const pendiente = (texto) => el('span', { class: 'doc-pendiente', texto: `[${texto}]` });
   const parrafo = (texto, clase) => el('p', { class: clase, texto });
@@ -62,7 +64,9 @@
     const persona = datos.solicitante.find((p) => p.id === ((sol && sol.solicitante_id) || (a && a.solicitante_id)));
     const ins = sol ? datos.inscripcion.filter((i) => i.solicitud_id === sol.id).sort((x, y) => String(x.inscrita_en).localeCompare(String(y.inscrita_en))).pop() : null;
     const grupo = GRUPO ? datos.grupo.find((g) => g.folio === GRUPO) : (ins ? datos.grupo.find((g) => g.id === ins.grupo_id) : null);
-    const curso = sol ? APD.curso(datos, sol.tipo_acreditacion, sol.modalidad) : grupo ? APD.curso(datos, grupo.tipo_acreditacion, grupo.modalidad) : null;
+    // Con grupo, las reglas que guardó al crearse: cambiar el curso no altera los documentos de un grupo anterior
+    // (auditoría 2026-12-29, F2-01 y B3-05)
+    const curso = grupo ? APD.cursoDelGrupo(datos, grupo) : sol ? APD.curso(datos, sol.tipo_acreditacion, sol.modalidad) : null;
     const examen = ins ? datos.examen.find((x) => x.inscripcion_id === ins.id) : null;
     const fac = sol && sol.factura_id ? (datos.factura || []).find((x) => x.id === sol.factura_id) || null : null;
     return { s: sol, a, persona, ins, grupo, curso, examen, fac };
@@ -276,7 +280,7 @@
   function curso(datos, c) {
     const g = c.grupo;
     const fin = APD.ultimoDia(datos, g);
-    const salida = APD.parametroTexto(datos, 'curso_hora_salida') || '15:00';
+    const salida = APD.horaSalida(datos, g);
     const final = APD.diaFinal(c.curso);
     return hoja(datos, { titulo: 'AVISO DE INSCRIPCIÓN AL CURSO', folioDoc: g.folio, asunto: `Inscripción en el grupo ${g.folio}.`,
       cuerpo: [
@@ -286,8 +290,8 @@
           ['Primer día', fechaLarga(g.fecha_inicio) + (g.hora_entrada ? `, a las ${APD.hhmm(g.hora_entrada)}` : '')],
           ['Último día', fin && fechaLarga(fin)],
           ['Horario', g.hora_entrada ? `De ${APD.hhmm(g.hora_entrada)} a ${salida}, todos los días del curso` : `Hasta las ${salida}`],
-          ['Lugar del curso', g.sede || sedeTexto(datos)],
-          ['Examen', c.curso ? `${final === 'Examen' ? 'Al terminar el curso' : `Día ${c.curso.dias_duracion}`} · ${APD.lugarExamen(datos)}` : '']
+          ['Lugar del curso', lugarCurso(datos, g)],
+          ['Examen', c.curso ? `${final === 'Examen' ? 'Al terminar el curso' : `Día ${c.curso.dias_duracion}`}${APD.horaExamen(datos, g) ? `, a las ${APD.horaExamen(datos, g)}` : ''} · ${APD.lugarExamen(datos, g)}` : '']
         ])]),
         c.curso ? seccion('Para presentar el examen', el('ol', { class: 'doc-pasos' }, [
           el('li', { texto: c.curso.dias_duracion > 1 ? `Asiste al menos ${c.curso.dias_minimos_asistencia} de los ${c.curso.dias_duracion} días del curso.` : 'Asiste al curso completo.' }),
@@ -431,7 +435,7 @@
   /* 11 · Lista de asistencia del grupo (personal): una fila por persona, una columna por día, con lo capturado */
   function asistencia(datos, c) {
     const g = c.grupo;
-    const cu = APD.curso(datos, g.tipo_acreditacion, g.modalidad);
+    const cu = APD.cursoDelGrupo(datos, g);
     const dur = cu ? cu.dias_duracion : 1;
     const ins = datos.inscripcion.filter((i) => i.grupo_id === g.id && (i.activa || datos.asistencia.some((x) => x.inscripcion_id === i.id)));
     const filas = ins.map((i, n) => {
@@ -444,9 +448,9 @@
       return [String(n + 1), nombre(p), ...dias, ''];
     });
     const dias = Array.from({ length: dur }, (_, k) => `Día ${k + 1}${g.fecha_inicio ? ` · ${fechaCorta(APD.sumaDias(g.fecha_inicio, k))}` : ''}`);
-    return hoja(datos, { titulo: 'LISTA DE ASISTENCIA', subtitulo: APD.nombreGrupo(g, datos), folioDoc: g.folio, clase: 'doc-horizontal',
+    return hoja(datos, { titulo: 'LISTA DE ASISTENCIA', subtitulo: APD.nombreGrupo(g, datos), folioDoc: g.folio, clase: 'doc-con-lista',
       cuerpo: [
-        APD.datosLista([['Grupo', g.folio], ['Lugar', g.sede || sedeTexto(datos)], ['Persona instructora', g.instructor ? P.nombreInstructor(g.instructor) : 'Sin asignar']]),
+        APD.datosLista([['Grupo', g.folio], ['Lugar', lugarCurso(datos, g)], ['Persona instructora', g.instructor ? P.nombreInstructor(g.instructor) : 'Sin asignar']]),
         tabla(['#', 'Nombre', ...dias, 'Firma'], filas, 'doc-tabla-asistencia'),
         el('div', { class: 'doc-firmas' }, [firma(g.instructor ? P.nombreInstructor(g.instructor) : 'Nombre y firma', 'Persona instructora')])
       ] });
