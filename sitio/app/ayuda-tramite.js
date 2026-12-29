@@ -29,7 +29,7 @@
     ];
     const preguntas = [
       ['Tu cuenta', [
-        ['Olvidé mi contraseña', ['Escribe tu CURP y presiona «Enviarme el código».', 'El código llega a tu correo y vence en 15 minutos. Con él creas otra contraseña.'], 'recuperar.html', 'Recuperar mi contraseña'],
+        ['Olvidé mi contraseña', ['Escribe tu CURP y presiona «Enviar código».', 'El código llega a tu correo y vence en 15 minutos. Con él creas otra contraseña.'], 'entrar.html#olvide', 'Recuperar mi contraseña'],
         ['Mi nombre o mi CURP están mal', [`Díselo a quien te atienda en tu cita. Si no quieres esperar, ve al ${sede.nombre}.`]],
         ['Cambié de correo o de teléfono', ['Cámbialos en «Mi perfil».'], 'datos.html', 'Ir a Mi perfil'],
         ['Ya no puedo entrar a mi correo', ['Si todavía entras a tu cuenta, cámbialo en «Mi perfil».', `Si no, ve al ${sede.nombre} con tu identificación oficial. Ahí registran tu correo nuevo y creas otra contraseña.`]],

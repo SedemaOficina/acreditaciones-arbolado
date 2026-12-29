@@ -172,10 +172,10 @@
         if (st && st.existente) {
           const datos = await APD.cargar();
           const p = datos.solicitante.find((x) => x.id === st.persona);
-          if (!p || !$('#curp')) return 'Esta pantalla no es la de entrar.';
-          pon('#curp', p.curp);
-          pon('#contrasena', APD.CONTRASENA_FICTICIA);
-          await envia();
+          if (!p || !$('#entrar-curp')) return 'Esta pantalla no es la de entrar.';
+          pon('#entrar-curp', p.curp);
+          pon('#entrar-contrasena', APD.CONTRASENA_FICTICIA);
+          $('#acceso-form-entrar [data-accion="enviar"]').click();
           return (await hasta(() => APD.leeSesion() && APD.leeSesion().id === p.id)) ? '' : 'No se pudo entrar: revisa el mensaje del formulario.';
         }
         if (!global.APD_PRUEBAS) return 'Esta pantalla no tiene formulario.';

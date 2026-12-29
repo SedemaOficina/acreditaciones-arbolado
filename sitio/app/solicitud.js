@@ -381,7 +381,7 @@
   /* Devuelve la solicitud que se continúa, o null si no se puede */
   function continua(datos, persona, folio) {
     const s = APD.solicitudesDe(datos, persona).find((x) => x.folio === folio);
-    if (!s) { SISTEMA.noEncontrado({ que: 'ese trámite', folio, hacer: [['Ver mis trámites', 'tramites.html']] }); return null; }
+    if (!s) { APD_AVISOS.noEncontrado({ que: 'ese trámite en tu cuenta', folio, hacer: [['Ver mis trámites', 'tramites.html']] }); return null; }
     if (!['borrador', 'con_observaciones'].includes(s.estado)) {
       sinOpciones([`La solicitud ${folio} ya se envió y no se puede modificar.`]);
       return null;

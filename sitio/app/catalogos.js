@@ -6,7 +6,7 @@
      las solicitudes ya enviadas no cambian, pero se cuentan y se clasifican con la que queda;
    - ocultar de la lista (deja de sugerirse) o volver a mostrar.
    Cada cambio pide motivo y queda en el historial (apd.catalogo_cambio y apd.catalogo_cambiado en la base).
-   ACCESO SIMULADO (P27): el perfil sale de ?perfil= (administración si no se dice); a los demás, app/sistema.js les dice que no la abren.
+   ACCESO SIMULADO (P27): el perfil sale de ?perfil= (administración si no se dice); a los demás, el estándar de acceso (sesion.js) les dice que no la abren.
    En la prueba los cambios se guardan en este navegador (archivos-prueba.js) y APD.cargar los aplica con las reglas de la base. */
 (function () {
   'use strict';

@@ -1,6 +1,6 @@
 {
   "formulario": "entrar.html",
-  "generado": "2026-12-27T21:26:08.388Z",
+  "generado": "2026-12-28T21:38:22.628Z",
   "campos": {
     "curp": {
       "etiqueta": "CURP",
@@ -8,8 +8,8 @@
       "requerido": true,
       "formato": "curp",
       "sensible": true,
-      "uso": "Nombre de usuario de la cuenta.",
-      "finalidad": "Identificar la cuenta a la que se entra.",
+      "uso": "Encontrar la cuenta.",
+      "finalidad": "Identificar la cuenta.",
       "atributos": {
         "maxlength": "24"
       },
@@ -21,9 +21,9 @@
       "requerido": true,
       "sensible": true,
       "uso": "Comprobar el acceso; no se guarda.",
-      "finalidad": "Comprobar que quien entra es la persona titular de la cuenta.",
+      "finalidad": "Comprobar que entra la persona dueña de la cuenta.",
       "atributos": {
-        "sinMostrar": ""
+        "maxlength": "128"
       },
       "autocomplete": "current-password"
     }

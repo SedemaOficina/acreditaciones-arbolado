@@ -42,18 +42,15 @@ window.FORMKIT_OPCIONES = {
     });
   },
   /* La consulta falló: que nadie crea que la credencial es falsa (27/12/2026, caso 18 de las páginas de error). El botón
-     dice «Intentar de nuevo» hasta que se escribe otro número o la consulta contesta */
+     del aviso repite la consulta; al escribir otro número, el aviso se quita */
   alFallar(e, form) {
-    const aviso = form.querySelector('[data-estado-envio]');
-    aviso.classList.replace('aviso-bloqueo', 'aviso-advertencia');
-    aviso.querySelector('.aviso-texto').replaceChildren(APD.el('strong', { class: 'aviso-titulo', texto: 'No pudimos hacer la consulta' }),
-      document.createTextNode('Todavía no sabemos si está vigente. Vuelve a intentarlo antes de contratar.'));
-    const boton = form.querySelector('[data-accion="enviar"]');
-    setTimeout(() => { boton.textContent = 'Intentar de nuevo'; }, 0);
-    form.elements.numero.addEventListener('input', () => { boton.textContent = 'Verificar'; aviso.hidden = true; }, { once: true });
+    form.querySelector('[data-estado-envio]').hidden = true;
+    const envia = () => form.querySelector('[data-accion="enviar"]').click();
+    const aviso = APD_AVISOS.noSePudoConsultar(form, { que: 'si está vigente', reintenta: envia });
+    form.addEventListener('submit', () => aviso.remove(), { once: true });
+    form.elements.numero.addEventListener('input', () => aviso.remove(), { once: true });
   },
   alEnviar(r) {
-    setTimeout(() => { document.querySelector('#formulario [data-accion="enviar"]').textContent = 'Verificar'; }, 0);
     const { el } = APD;
     const caja = document.querySelector('[data-verificacion]');
     const f = r.fila;

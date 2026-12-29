@@ -184,7 +184,7 @@ Pedir la cuenta: guarda los datos y la fotografía, y manda el código al correo
 Escribir el código y crear la contraseña. Bloque 3.
 
 - **Quién:** Sin cuenta
-- **Pantallas:** `cuenta`, `nueva-contrasena`
+- **Pantallas:** `cuenta`, `entrar`
 - **Límite:** por conexión y por cuenta
 - **Recibe:** formulario `nueva-contrasena`
 - **Guarda:** `solicitante` (cambia contrasena_hash, estado, intentos_fallidos, bloqueada_hasta, debe_cambiar_contrasena) · `sesion_solicitante` (cambia cerrada_en)
@@ -198,7 +198,7 @@ Escribir el código y crear la contraseña. Bloque 3.
 Pedir un código porque olvidó su contraseña. Bloque 3.
 
 - **Quién:** Sin cuenta
-- **Pantallas:** `recuperar`
+- **Pantallas:** `entrar`
 - **Límite:** por conexión y por cuenta
 - **Recibe:** formulario `recuperar`
 - **Responde:** 200, siempre igual, exista o no la cuenta

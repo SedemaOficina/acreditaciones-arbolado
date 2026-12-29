@@ -295,7 +295,7 @@ sólo la propia persona». Lo cambian los perfiles de `perfiles_corrigen_datos`,
 - el correo no es el de otra cuenta (`correo_registrado`).
 
 Al cambiarlo se cierran las sesiones abiertas de esa cuenta. La contraseña no cambia ni la ve el personal: la persona crea otra en
-«Recupera tu contraseña», con el código que llega al correo nuevo. Salen dos avisos C4, al correo nuevo y al anterior; el del
+«¿Olvidaste tu contraseña?», con el código que llega al correo nuevo. Salen dos avisos C4, al correo nuevo y al anterior; el del
 anterior no dice cuál es el nuevo. El servidor, además, deja sin efecto los códigos ya enviados al correo anterior.
 
 Errores del propio personal (origen `error_personal`; repaso de la auditoría C8, 23/12/2026): además de reabrir, regresar un

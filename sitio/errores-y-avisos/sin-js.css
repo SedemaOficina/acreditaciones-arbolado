@@ -1,0 +1,2 @@
+/* sin-js.css · Con JavaScript apagado (se carga dentro de <noscript>): solo queda a la vista la página que lo explica. */
+main > :not(noscript){display:none}

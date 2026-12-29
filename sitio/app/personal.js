@@ -302,7 +302,7 @@
   }
   const quienEs = (perfil) => PERFILES[perfil] || REVISORA;
   /* Qué perfiles abren cada pantalla del personal (27/12/2026): los de su menú y las que se abren desde ahí, igual que
-     docs/contrato-api.json. A los demás, app/sistema.js les dice «Su perfil no abre esta sección». Las que no están aquí
+     docs/contrato-api.json. A los demás, el estándar de acceso (sesion.js) les dice «Su perfil no abre esta sección». Las que no están aquí
      (ayuda, mi perfil) son de todos. En «Entregar» y «Atender la reposición», el directivo recibe el aviso de la propia
      pantalla, con el enlace a la ficha. En el SIA lo decide el servidor (403). */
   const TRAMITE = ['revision_cotejo', 'administracion'];
@@ -318,6 +318,12 @@
   const abrePantalla = (perfil, pagina) => !PERFILES_DE_PANTALLA[pagina] || PERFILES_DE_PANTALLA[pagina].includes(perfil);
   /* El perfil con que se abre una pantalla: el de la dirección o, si no lo dice, el suyo */
   const perfilDePantalla = (pagina) => perfilDePrueba(PERFIL_DE_PANTALLA[pagina]);
+  /* El perfil con que abre una dirección («grupos.html?perfil=capacitacion»): para regresar ahí después de entrar */
+  const perfilDeDireccion = (direccion) => {
+    const [pagina, consulta] = direccion.split('?');
+    const p = new URLSearchParams(consulta).get('perfil');
+    return PERFILES[p] ? p : PERFIL_DE_PANTALLA[pagina] || 'revision_cotejo';
+  };
   /* ¿Ese perfil asigna la persona instructora y confirma grupos? (parámetro perfiles_asignan_instructor) */
   const asignaInstructor = (datos, perfil) => APD.perfilesAsignan(datos).includes(perfil);
   /* La dirección de la ficha de un grupo con el perfil de la prueba (el de revisión y cotejo no la lleva) */
@@ -1351,7 +1357,7 @@
   global.APD_PERSONAL = { medidorCupo, PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita, motivoHoraLlena,
     credencialesPorEntregar, reposicionesPorAtender, datosReposicion, eventosDeAcreditacion, columnaDeTrabajo,
-    iconoMenu, insigniaTipo, misGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, perfilDePantalla, abrePantalla, quienEs, seccionesDelPerfil, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
+    iconoMenu, insigniaTipo, misGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, perfilDePantalla, perfilDeDireccion, abrePantalla, quienEs, seccionesDelPerfil, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, limiteConfirmar, siguePara, esperaDeCurso, armaGrupos, leTocaGrupo, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral, franjaEnColumna };
 }(window));

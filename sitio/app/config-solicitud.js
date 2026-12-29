@@ -68,7 +68,10 @@ const borradorArchivos = (() => {
      archivos le pasa al proveedor también los escondidos, así que se revisa aquí (P263): la constancia fiscal de quien
      cambió a «factura al público en general» sigue en la página, pero ya no en el borrador. */
   const escondido = (campo) => { const f = FormKit.formulario(document.getElementById('formulario')); return Boolean(f && !f.ctx.activo(campo)); };
-  window.addEventListener('beforeunload', (e) => { if (sinGuardar.size) { e.preventDefault(); e.returnValue = ''; } });
+  // Al terminar de cargar: después que el aviso de acceso/sesion.js, que calla los siguientes cuando se sale por la sesión
+  document.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('beforeunload', (e) => { if (sinGuardar.size) { e.preventDefault(); e.returnValue = ''; } });
+  });
   return {
     folio,
     guarda(campo, archivos) {
@@ -136,7 +139,7 @@ window.FORMKIT_OPCIONES = {
     // El envío tardó: antes de pedir que lo envíe otra vez, se revisa si llegó (27/12/2026, caso del SIGO)
     const continua = new URLSearchParams(location.search).get('folio');
     const [tipo, modalidad] = document.getElementById('tramite').value.split('_');
-    SISTEMA.revisaSiLlego(e, form, { que: 'tu solicitud',
+    APD_AVISOS.revisaSiLlego(e, form, { que: 'tu solicitud', donde: '«Mis trámites»',
       comprueba: () => APD.cargar().then((datos) => {
         const p = APD.personaDeSesion(datos);
         return Boolean(p) && APD.solicitudesDe(datos, p).some((s) => s.estado === 'enviada' && (continua ? s.folio === continua : s.tipo_acreditacion === tipo && s.modalidad === modalidad));

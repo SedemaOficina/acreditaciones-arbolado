@@ -62,7 +62,7 @@
     tramites: ['tramites.html', 'Ir a «Mis trámites»'],
     perfil: ['datos.html', 'Ir a «Mi perfil»'],
     entrar: ['entrar.html', 'Entrar'],
-    recuperar: ['recuperar.html', 'Crear otra contraseña']
+    recuperar: ['entrar.html#olvide', 'Crear otra contraseña']
   };
   /* El texto de cada correo: d → [asunto, líneas, enlace]. Sin enlace dicho, «Mis trámites»; null, sin enlace. */
   const TEXTOS = {

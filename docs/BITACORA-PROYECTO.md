@@ -4224,3 +4224,27 @@ Cierra P242 y reduce P55 al cambio que hace la propia persona en «Mi perfil».
 - Pruebas: casos nuevos en `probar-base` y `SOLO=corregir-correo` en `probar-sitio`.
 - Depende del SIA: que el servidor invalide los códigos ya enviados al correo anterior.
 - Pendiente nuevo: P281, lista de estos cambios para la Dirección.
+
+## 2026-12-28 · Bloque 238 · Estándares de acceso, de errores y avisos, y formularios 1.10.1
+
+Pedido de Liber del 27/12/2026: que las páginas de error y la de entrada sean un estándar y cada proyecto solo las adapte.
+
+- Formularios, de 1.9.8 a 1.10.1. Se quitan `ver-contrasena.js`, `data-sin-mostrar` y el formato propio `codigo-correo`: la casilla
+  «Mostrar contraseña» y ese formato ya los trae el estándar.
+- Acceso 1.1: `entrar.html` y `acceso-personal.html` las pinta el estándar. `recuperar.html` y `nueva-contrasena.html` se quitan;
+  ahora son `entrar.html#olvide` y `entrar.html#codigo`. El botón del correo (`index.html#codigo`) sigue sirviendo.
+- Errores y avisos 1.0: sustituye a `sistema.js`, `sistema.css`, `arranque.js` y las plantillas de 404 y mantenimiento.
+- Corrige de paso lo que el estándar ya había corregido: al volver el internet ya no se recarga encima de lo escrito (pasaba en la
+  solicitud con el curso elegido); un envío cortado o con falla del servidor se revisa antes de pedir otro; esa revisión tiene
+  límite de tiempo; la primera petición de la sesión se repite si falla; y lo escrito en una ventana cuenta como a medias.
+- Cambia a la vista: la entrada lleva la ilustración de la portada; al personal, sin nada a medias, la sesión terminada lo lleva a su
+  entrada; la página que no existe solo ofrece ir al inicio.
+- La contraseña conserva sus 12 caracteres (P252). Lo comprueban las pruebas.
+- El esquema del servidor de las tres partes de la entrada sale de `herramientas/plantillas/acceso/`; una prueba compara sus campos
+  con los de la pantalla.
+- La entrada conserva «a un familiar o a un amigo» (decisión del 26/10/2026). Al salir porque terminó la sesión, el navegador no pregunta
+  si se quiere salir, aunque haya un documento sin guardar.
+- «Contraseña olvidada» dice a dónde ir a quien ya no usa ese correo (P242): el texto del estándar no lo traía.
+- Pendientes nuevos, para la siguiente versión de los estándares: P278, P279 y P280. P252 y P275, al día.
+- Correos: el botón de C4 («Crear otra contraseña») lleva a `entrar.html#olvide`; los textos no cambian.
+- Base, reglas del trámite y lineamientos, sin cambios.

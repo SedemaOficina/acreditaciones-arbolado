@@ -87,3 +87,5 @@ html:not([data-pruebas-encendido]) body:has(> .recorrido) > [data-menu-de-prueba
 .recorrido-curso:disabled { cursor: default; opacity: var(--op-inactivo); }
 /* 404.html y mantenimiento.html, vistas desde el menú de pruebas (app/errores-prueba.js) */
 .prueba-marco { display: block; inline-size: 100%; block-size: 46rem; border: var(--b-1) solid var(--linea); border-radius: var(--r-caja); background: var(--blanco); }
+/* Páginas de entrada: con qué contraseña se entra y, como no se manda ningún correo, el código (app/acceso-prueba.js) */
+.nota-acceso { margin: 0; padding: var(--e-2) var(--e-pagina); background: var(--blanco); border-block-end: var(--b-1) solid var(--linea); color: var(--gris); font-size: var(--t-md); text-align: center; }

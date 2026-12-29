@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   // El botón del correo con el código llega a …/#codigo, como en los demás sistemas del SIA
-  if (location.hash === '#codigo') location.replace('nueva-contrasena.html');
+  if (location.hash === '#codigo') location.replace('entrar.html#codigo');
   const { el } = APD;
 
   APD.cargar().then((datos) => {

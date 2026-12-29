@@ -1,6 +1,6 @@
 {
   "formulario": "nueva-contrasena.html",
-  "generado": "2026-12-27T21:44:53.913Z",
+  "generado": "2026-12-28T21:37:58.094Z",
   "campos": {
     "curp": {
       "etiqueta": "CURP",
@@ -8,58 +8,55 @@
       "requerido": true,
       "formato": "curp",
       "sensible": true,
-      "uso": "Buscar la cuenta y comprobar que el código es suyo.",
-      "finalidad": "Identificar la cuenta a la que se le cambia la contraseña.",
+      "uso": "Encontrar la cuenta.",
+      "finalidad": "Identificar la cuenta.",
       "atributos": {
         "maxlength": "24"
       },
       "autocomplete": "username"
     },
     "codigo": {
-      "etiqueta": "Código",
+      "etiqueta": "Código de 6 números",
       "tipo": "texto",
       "requerido": true,
       "formato": "codigo-correo",
       "sensible": true,
-      "uso": "Autorizar el cambio de contraseña; se usa una sola vez.",
-      "finalidad": "Comprobar que quien cambia la contraseña recibe el correo de la cuenta.",
-      "atributos": {
-        "maxlength": "12"
-      },
+      "uso": "Autorizar la contraseña nueva; se usa una sola vez.",
+      "finalidad": "Comprobar que la persona recibió el correo.",
+      "atributos": {},
       "autocomplete": "one-time-code"
     },
-    "contrasena": {
+    "nueva": {
       "etiqueta": "Contraseña nueva",
       "tipo": "texto",
       "requerido": true,
       "formato": "contrasena",
       "sensible": true,
-      "uso": "Acceso a la cuenta; se guarda cifrada, nunca en claro.",
-      "finalidad": "Proteger el acceso a la cuenta.",
+      "uso": "Entrar al sistema.",
+      "finalidad": "Proteger la cuenta.",
       "atributos": {
         "minlength": "12",
-        "sinMostrar": ""
+        "maxlength": "128"
       },
       "autocomplete": "new-password"
     },
-    "contrasena2": {
-      "etiqueta": "Escribe otra vez tu contraseña",
+    "otra": {
+      "etiqueta": "Escríbela otra vez",
       "tipo": "texto",
       "requerido": true,
-      "formato": "contrasena",
       "sensible": true,
-      "uso": "Evitar errores de captura en la contraseña.",
+      "uso": "Evitar un error al escribirla.",
+      "finalidad": "Proteger la cuenta.",
       "atributos": {
-        "minlength": "12",
-        "sinMostrar": ""
+        "maxlength": "128"
       },
       "autocomplete": "new-password",
       "cruzadas": [
         {
           "clave": "igual",
           "mapa": {
-            "original": "contrasena",
-            "confirmacion": "contrasena2"
+            "original": "nueva",
+            "confirmacion": "otra"
           },
           "nivel": "error"
         }

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.argv[2] || 'http://localhost:8765/';
 const PAGINAS = [
-  ['index.html', 'Inicio'], ['pasos-y-requisitos.html', 'Pasos y requisitos'], ['acceso-personal.html', 'Acceso para personal'], ['cuenta.html', 'Crea tu cuenta'], ['entrar.html', 'Entrar'], ['recuperar.html', 'Recupera tu contraseña'], ['nueva-contrasena.html', 'Crea otra contraseña'], ['datos.html', 'Mi perfil'],
+  ['index.html', 'Inicio'], ['pasos-y-requisitos.html', 'Pasos y requisitos'], ['acceso-personal.html', 'Acceso para personal'], ['cuenta.html', 'Crea tu cuenta'], ['entrar.html', 'Entrar'], ['entrar.html#olvide', 'Contraseña olvidada'], ['entrar.html#codigo', 'Crea tu contraseña con el código'], ['datos.html', 'Mi perfil'],
   ['solicitud.html', 'Solicitud'], ['tramites.html', 'Mis trámites'], ['verificar.html', 'Verificar una acreditación'],
   // También las que se agregaron después de la lista (auditoría 2026-10-18, A 8.4)
   ['corregir.html', 'Cargar el documento correcto'], ['material.html', 'Material de estudio'], ['ayuda-tramite.html', 'Ayuda'],

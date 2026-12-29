@@ -61,7 +61,7 @@
     ultimoUso: 'apd.prueba.ultimo_uso',
     inicio: 'apd.prueba.inicio'
   };
-  /* Lo que anota la sesión (cuándo se usó y si se cerró sola; app/apd.js) y el aviso de mantenimiento (app/sistema.js): no son
+  /* Lo que anota la sesión (cuándo se usó y si se cerró sola; app/apd.js) y el aviso de mantenimiento (errores-y-avisos/avisos.js): no son
      datos de la prueba, y cambian a cada rato sin que haya nada que volver a leer */
   const DE_LA_SESION = /^apd\.(uso|sesion\.fin|mantenimiento)/;
   let abierta = null;

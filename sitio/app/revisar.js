@@ -71,7 +71,7 @@
   }
   function yaLaReviso(r) {
     const mia = r.revisor === P.quienEs(P.perfilDePrueba()).usuario;
-    SISTEMA.yaLaAtendio({ titulo: mia ? 'Usted ya revisó esta solicitud en otra ventana' : `${P.nombreDeCuenta(r.revisor)} ya revisó esta solicitud`,
+    APD_AVISOS.yaLoAtendio({ titulo: mia ? 'Usted ya revisó esta solicitud en otra ventana' : `${P.nombreDeCuenta(r.revisor)} ya revisó esta solicitud`,
       texto: `${HIZO[r.resultado] || 'La revisó'} a las ${APD.hora(r.registrada_en)}. Lo que marcó aquí no se guardó.`,
       hacer: [['Ver la solicitud', `ventanilla.html?persona=${encodeURIComponent(r.persona)}`], ['Volver a pendientes', bandeja]] });
   }
@@ -79,7 +79,7 @@
   APD.cargar().then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'revision');
     const s = datos.solicitud.find((x) => x.folio === folio);
-    if (!s) return SISTEMA.noEncontrado({ que: 'esa solicitud', folio, hacer: [['Volver a pendientes', bandeja], ['Buscar en «Consulta de trámites»', 'ventanilla.html']] });
+    if (!s) return APD_AVISOS.noEncontrado({ que: 'esa solicitud', folio, hacer: [['Volver a pendientes', bandeja], ['Buscar en «Consulta de trámites»', 'ventanilla.html']] });
     // Una solicitud se revisa mientras está enviada: si la persona la reenvió después de una revisión, se revisa otra vez
     // La última revisión que se aplicó (no una que se guardó en otra pestaña y la base no aplicó: F2 M1)
     const ya = P.revisiones(datos)[folio];
@@ -602,7 +602,7 @@
         if (APD.muestraRechazo(e, form) && !e.errores) sinGuardar = false;
         if (e && e.quien) yaLaReviso(e.quien);
         // El envío tardó: antes de pedir que la registre otra vez, se revisa si quedó (27/12/2026, caso del SIGO)
-        SISTEMA.revisaSiLlego(e, form, { que: 'la revisión', comprueba: () => APD.cargar().then((ahora) => ahora.solicitud.some((x) => x.folio === folio && x.estado !== 'enviada')),
+        APD_AVISOS.revisaSiLlego(e, form, { que: 'su revisión', donde: '«Consulta de trámites»', comprueba: () => APD.cargar().then((ahora) => ahora.solicitud.some((x) => x.folio === folio && x.estado !== 'enviada')),
           llego() { sinGuardar = false; location.href = bandeja; } });
       },
       alEnviar({ resultado, d }) {

@@ -39,8 +39,9 @@
   const DE_PERFIL = { revision_cotejo: 'revision', instructor: 'instructor', capacitacion: 'capacitacion', directivo: 'directivo', administracion: 'administracion', facturacion: 'facturacion' };
 
   /* ── Pantallas, en el orden en que se recorren ──
-     [clave, persona, nombre, dirección (o función de los datos), qué probar, extra: { como, cuando }]
+     [clave, persona, nombre, dirección (o función de los datos), qué probar, extra: { como, parte, cuando }]
        como: con qué caso se abre la sesión («nadie» la cierra; las del personal no la tocan).
+       parte: con qué parte de la dirección (#olvide) se reconoce.
        cuando: con qué parámetro se reconoce, si la misma página tiene varias paradas del mismo papel. */
   const folioDe = (d, f) => encodeURIComponent((d.solicitud.find(f) || {}).folio || '');
   const grupoDe = (d, f) => encodeURIComponent((d.grupo.find(f) || {}).folio || '');
@@ -57,8 +58,8 @@
     ['ayuda-tramite', 'publico', 'Ayuda del trámite', 'ayuda-tramite.html', 'Buscar una duda y ver qué hacer en cada paso.', { como: 'nadie' }],
     ['cuenta', 'publico', 'Crear cuenta', 'cuenta.html', 'Avanzar paso por paso; dejar algo vacío y ver el mensaje.', { como: 'nadie' }],
     ['entrar', 'publico', 'Entrar', 'entrar.html', 'Entrar con datos correctos y con una contraseña equivocada.', { como: 'nadie' }],
-    ['recuperar', 'publico', 'Recuperar la contraseña', 'recuperar.html', 'Pedir el código y crear otra contraseña con él.', { como: 'nadie' }],
-    ['nueva-contrasena', 'publico', 'Crear otra contraseña', 'nueva-contrasena.html', 'Escribir el código, también uno equivocado. Primero pídelo en la pantalla anterior.', { como: 'nadie' }],
+    ['recuperar', 'publico', 'Contraseña olvidada', 'entrar.html#olvide', 'Pedir el código y crear otra contraseña con él.', { como: 'nadie', parte: 'olvide' }],
+    ['nueva-contrasena', 'publico', 'Crear otra contraseña', 'entrar.html#codigo', 'Escribir el código, también uno equivocado. Primero pídelo en la pantalla anterior.', { como: 'nadie', parte: 'codigo' }],
     ['acceso-personal', 'publico', 'Acceso para personal', 'acceso-personal.html', 'Entrar con el usuario de ejemplo y con una contraseña equivocada.', { como: 'nadie' }],
     ['tramites-nueva', 'nueva', 'Mis trámites, sin trámites', 'tramites.html', 'La pantalla vacía y cómo empezar una solicitud.', { como: 'nueva' }],
     ['solicitud', 'nueva', 'Solicitud nueva', 'solicitud.html', 'Llenar los pasos, cargar documentos y enviar.', { como: 'nueva' }],
@@ -116,17 +117,16 @@
   const REVISAR = (d) => `revisar.html?folio=${folioDe(d, (s) => s.estado === 'enviada')}`;
   const FALLAS = [
     ['error-404', 'publico', 'La página no existe', 'inicio', conError('index.html', 'fija-404.html'), 'Abrir una dirección mal escrita.', 'Dice que no se encontró y lleva al inicio.', 'nadie'],
-    ['error-404-personal', 'revision', 'La página no existe (personal)', 'revision', conError('revision.html', 'fija-404.html'), 'Llegar desde una pantalla del personal.', 'Lleva a su inicio y a buscar el trámite.'],
     ['error-registro', 'podador', 'El trámite no aparece', 'documento', 'documento.html?folio=APD-S-2026-99999', 'Abrir un folio que no existe o que es de otra persona.', 'Las dos veces contesta lo mismo, sin decir de quién es.', 'cita'],
     ['error-registro-personal', 'revision', 'El trámite no aparece (personal)', 'revisar', 'revisar.html?folio=APD-S-2026-99999', 'Abrir un folio mal escrito.', 'Lleva a pendientes o a buscarlo.'],
-    ['error-permiso', 'revision', 'Su perfil no abre esta sección', 'configuracion', 'configuracion.html?perfil=revision_cotejo', 'Entrar a una sección que no es de su perfil.', 'Dice con qué perfil entró y conserva su menú.'],
+    ['error-permiso', 'revision', 'Su perfil no abre esta sección', 'configuracion', 'configuracion.html?perfil=revision_cotejo', 'Entrar a una sección que no es de su perfil.', 'Dice cuál es su perfil y conserva su menú.'],
     ['error-falla', 'podador', 'El sistema falló', 'tramites', conError('tramites.html', 'falla'), 'Presionar «Intentar de nuevo».', 'La pantalla abre bien la segunda vez.', 'cita'],
     ['error-falla-personal', 'revision', 'El sistema falló (personal)', 'revision', conError('revision.html', 'falla'), 'Copiar los datos para soporte.', 'Son la pantalla, la versión y la hora; nada de la persona.'],
     ['error-mantenimiento', 'podador', 'Sistema en mantenimiento', 'tramites', conError('tramites.html', 'fija-mantenimiento.html'), 'Leer a qué hora regresar.', 'Dice cuándo volver y que la cita, el curso o el examen siguen en pie.', 'cita'],
-    ['error-internet', 'podador', 'Sin internet al abrir', 'tramites', conError('tramites.html', 'internet'), 'Presionar «Intentar de nuevo».', 'La lista sale la segunda vez.', 'cita'],
+    ['error-internet', 'podador', 'Sin internet al abrir', 'tramites', conError('tramites.html', 'internet'), 'Presionar «Intentar de nuevo».', 'La lista sale la segunda vez; si vuelve el internet, sale sola.', 'cita'],
     ['error-tarda', 'podador', 'Está tardando mucho', 'tramites', conError('tramites.html', 'tarda'), 'Esperar 10 segundos.', 'Lo dice a los 10 segundos y la lista llega a los 20.', 'cita'],
     ['error-navegador', 'publico', 'El navegador no puede abrirlo', 'inicio', conError('index.html', 'navegador'), 'Leer qué hacer.', 'Pide otro navegador o activar JavaScript, y dice a dónde ir.', 'nadie'],
-    ['error-sesion', 'publico', 'La sesión terminó, sin nada a medias', 'entrar', 'entrar.html?volver=tramites.html&fin=1', 'Leer por qué pide entrar otra vez.', 'Al entrar, regresa a donde estaba.', 'nadie'],
+    ['error-sesion', 'publico', 'La sesión terminó, sin nada a medias', 'entrar', 'entrar.html?aviso=sesion&volver=tramites.html', 'Leer por qué pide entrar otra vez.', 'Al entrar, regresa a donde estaba.', 'nadie'],
     ['error-verificar', 'publico', 'No se pudo verificar', 'verificar', conError('verificar.html', 'verificar'), 'Escribir un número y presionar «Verificar».', 'Dice que todavía no se sabe; no que la credencial sea falsa.', 'nadie'],
     ['aviso-mantenimiento', 'podador', 'Viene un mantenimiento', 'tramites', conError('tramites.html', 'mantenimiento-aviso'), 'Cerrarlo con la ✕ y cambiar de pantalla.', 'No vuelve a salir en esta visita.', 'cita'],
     ['aviso-sesion', 'podador', 'La sesión está por cerrarse', 'tramites', conError('tramites.html', 'sesion-aviso'), 'Ver la cuenta y presionar «Seguir aquí».', 'El recuadro se cierra y la sesión sigue.', 'cita'],
@@ -139,7 +139,7 @@
     ['aviso-otra', 'revision', 'Otra persona ya la atendió', 'revisar', (d) => conError(REVISAR(d), 'otra'), 'Ver quién la revisó y a qué hora.', 'Lo marcado no se guardó y ofrece ver la solicitud.'],
     ['aviso-version', 'podador', 'Hay una versión nueva', 'tramites', conError('tramites.html', 'version'), 'Presionar «Actualizar».', 'Se vuelve a cargar la pantalla.', 'cita']
   ].map(([clave, persona, nombre, pantalla, url, prueba, debe, como]) => ({ clave, persona, nombre, pantalla, url, prueba, debe, como, etapa: 'Cuando algo sale mal' }));
-  const archivoDe = (p) => p.archivo || (p.archivo = (typeof p.url === 'function' ? String(p.url).match(/`([\w-]+\.html)/)[1] : p.url).split('?')[0]);
+  const archivoDe = (p) => p.archivo || (p.archivo = (typeof p.url === 'function' ? String(p.url).match(/`([\w-]+\.html)/)[1] : p.url).split(/[?#]/)[0]);
 
   /* ── Casos: con quién entra cada uno y a qué pantalla llega ── */
   const QUIEN = { nueva: 'nueva', poda: 'podador', dictaminador: 'dictaminador', kobo: 'anterior' };
@@ -260,7 +260,9 @@
     }
     // Sin nada guardado, «Empezar de cero» en el inicio no recarga por la dirección sola
     if (!destino) destino = 'index.html';
-    return sal(() => { location.href = destino; }, () => { if (antes) APD.guardaSesion(antes); else APD.cierraSesion(); if (notaAntes.id) anota(notaAntes.id, notaAntes.clave); });
+    // De una parte de la entrada a otra (#olvide, #codigo) cambia sólo el final de la dirección: hay que recargar
+    const recarga = new URL(destino, location.href).href.split('#')[0] === location.href.split('#')[0] && destino.includes('#');
+    return sal(() => { location.href = destino; if (recarga) location.reload(); }, () => { if (antes) APD.guardaSesion(antes); else APD.cierraSesion(); if (notaAntes.id) anota(notaAntes.id, notaAntes.clave); });
   }
 
   /* ── Dónde está la persona, también si llegó sin el menú ── */
@@ -283,8 +285,9 @@
     if (!deLaPagina.length) return;
     const suyas = deLaPagina.filter((p) => p.persona === persona);
     const con = suyas.find((p) => p.cuando && p.cuando.some((k) => params.has(k)));
-    const actual = suyas.find((p) => p.clave === MenuPruebas.estado().pantalla && !p.cuando);
-    MenuPruebas.estoyEn((con || actual || suyas.find((p) => !p.cuando) || deLaPagina[0]).clave, persona);
+    const actual = suyas.find((p) => p.clave === MenuPruebas.estado().pantalla && !p.cuando && !p.parte);
+    const parte = suyas.find((p) => p.parte && p.parte === location.hash.slice(1));
+    MenuPruebas.estoyEn((con || parte || actual || suyas.find((p) => !p.cuando && !p.parte) || deLaPagina[0]).clave, persona);
   }
 
   /* ── «En esta pantalla» ── */
@@ -318,9 +321,8 @@
     const lista = [];
     cuentaLoGuardado();
     if (form && ['cuenta.html', 'solicitud.html', 'verificar.html'].includes(pagina)) lista.push(['Llenar con datos ficticios', () => P.llena()]);
-    // «Entrar»: CURP y contraseña de una persona con trámite, para probar la pantalla misma
-    if (form && ['recuperar.html', 'nueva-contrasena.html', 'acceso-personal.html'].includes(pagina) && !form.hidden) lista.push(['Llenar con datos ficticios', () => P.llenaAcceso(personaDelCaso('obs-poda', datos))]);
-    if (form && pagina === 'entrar.html') lista.push(['Llenar con datos ficticios', () => P.llenaEntrar(personaDelCaso('obs-poda', datos))]);
+    // Las páginas de entrada: los datos de una persona con trámite (o el usuario de ejemplo), para probar la pantalla misma
+    if (window.ACCESO) lista.push(['Llenar con datos ficticios', () => P.llenaAcceso(personaDelCaso('obs-poda', datos))]);
     if (form && form.querySelector('section[data-paso]')) {
       Array.from(form.querySelectorAll('section[data-paso]')).forEach((s, k) => {
         if (s.hidden) lista.push([`Ir al paso ${k + 1}: ${s.dataset.titulo}`, async () => { const m = await P.irAlPaso(k); if (m) dice('No se llegó a ese paso', m, 'pend'); }]);
@@ -350,7 +352,7 @@
   /* ── La franja: en qué fase del trámite va la pantalla y el documento «Proceso y reglas» (decisiones de Liber del 17/10/2026) ── */
   const PROCESO = 'https://github.com/SedemaOficina/acreditaciones-arbolado/blob/main/docs/PROCESO-Y-REGLAS.md#pasos';
   const FASES = ['Cuenta y solicitud', 'Revisión en línea', 'Cotejo documental y pago', 'Bandeja y grupos', 'Curso y examen', 'Emisión y entrega', 'Vigencia y renovación'];
-  const FASE_PANTALLA = { 'index.html': 1, 'pasos-y-requisitos.html': 1, 'cuenta.html': 1, 'ventanilla.html': 1, 'entrar.html': 1, 'recuperar.html': 1, 'nueva-contrasena.html': 1, 'datos.html': 1, 'solicitud.html': 1, 'revision.html': 2, 'revisar.html': 2, 'citas.html': 3, 'cotejo.html': 3, 'corregir.html': 3, 'facturacion.html': 3, 'factura.html': 3, 'grupos.html': 4, 'grupos-terminados.html': 4, 'grupo.html': 4, 'capacitacion.html': 4, 'mis-grupos.html': 5, 'asistencia.html': 5, 'aplicar.html': 5, 'examen.html': 5, 'material.html': 5, 'material-personal.html': 5, 'verificar.html': 7,
+  const FASE_PANTALLA = { 'index.html': 1, 'pasos-y-requisitos.html': 1, 'cuenta.html': 1, 'ventanilla.html': 1, 'entrar.html': 1, 'datos.html': 1, 'solicitud.html': 1, 'revision.html': 2, 'revisar.html': 2, 'citas.html': 3, 'cotejo.html': 3, 'corregir.html': 3, 'facturacion.html': 3, 'factura.html': 3, 'grupos.html': 4, 'grupos-terminados.html': 4, 'grupo.html': 4, 'capacitacion.html': 4, 'mis-grupos.html': 5, 'asistencia.html': 5, 'aplicar.html': 5, 'examen.html': 5, 'material.html': 5, 'material-personal.html': 5, 'verificar.html': 7,
     'acreditaciones.html': 7, 'acreditacion.html': 7, 'reposicion.html': 7, 'entregar.html': 6, 'credenciales.html': 6, 'reposiciones.html': 7, 'atender-reposicion.html': 7 };
   const FASE_ESTADO = { borrador: 1, enviada: 2, con_observaciones: 2, rechazada: 2, cancelada: 1, concluida_sin_atender: 2, validada_en_linea: 3,
     lista_para_curso: 4, inscrita: 4, aprobada: 5, no_acreditada: 5, sin_derecho_examen: 5, acreditada: 6 };
@@ -376,8 +378,8 @@
   // El renglón de contexto se queda a la vista durante el recorrido con una sola persona sólo si hay algo encendido
   const marcaEncendido = (e) => document.documentElement.toggleAttribute('data-pruebas-encendido', (e.respuesta && e.respuesta !== 'normal') || Object.values(e.opciones || {}).some(Boolean));
   function monta() {
-    // Con una falla simulada (app/errores-prueba.js), el menú lee los datos aparte: tiene que servir para seguir
-    (window.APD_PRUEBA_DATOS || APD.cargar)().then((d) => {
+    // Los datos, aparte de los de la pantalla: con una falla simulada (app/errores-prueba.js), el menú tiene que servir para seguir
+    APD.cargarAparte().then((d) => {
       datos = d;
       const hay = casosSiHay(d);
       const abierto = MenuPruebas.iniciar({
@@ -393,7 +395,7 @@
           { clave: 'lento', nombre: 'Lento', nota: 'Tarda 20 segundos en contestar.' }
         ],
         opciones: [{ clave: 'sinObligatorias', nombre: 'Saltar las preguntas obligatorias', nota: 'Los formatos y la CURP se siguen revisando.',
-          pantallas: PANTALLAS.filter((p) => ['cuenta.html', 'entrar.html', 'recuperar.html', 'nueva-contrasena.html', 'acceso-personal.html', 'verificar.html', 'solicitud.html', 'corregir.html', 'datos.html', 'reposicion.html', 'revisar.html', 'cotejo.html', 'factura.html'].includes(archivoDe(p))).map((p) => p.clave) }],
+          pantallas: PANTALLAS.filter((p) => ['cuenta.html', 'verificar.html', 'solicitud.html', 'corregir.html', 'datos.html', 'reposicion.html', 'revisar.html', 'cotejo.html', 'factura.html'].includes(archivoDe(p))).map((p) => p.clave) }],
         abrir: (e) => abre(e, datos),
         acciones,
         alCambiar(e) {
