@@ -13269,6 +13269,7 @@ async function paginasDeError(navegador) {
   {
     const { c, page } = await contexto26(navegador, 1280, 900);
     await page.goto(BASE + `revisar.html?folio=${enviada.folio}`); await page.waitForSelector('main input[type="radio"]', { state: 'attached' });
+    await page.waitForSelector('dialog.visor[open]'); // como en el uso, con el documento ya abierto: si el visor abre después, se queda con el Esc
     await page.evaluate(() => APD_AVISOS.yaLoAtendio({ titulo: 'Zutano de Tal ya revisó esta solicitud', texto: 'La validó a las 10:42. Lo que marcó aquí no se guardó.', hacer: [['Ver la solicitud', 'ventanilla.html'], ['Volver a pendientes', 'revision.html']] }));
     const dice = await ventana(page);
     await revisaAxe(page, 'otra persona ya la atendió');

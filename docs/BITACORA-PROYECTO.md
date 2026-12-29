@@ -4246,4 +4246,5 @@ Pedido de Liber del 27/12/2026: que las páginas de error y la de entrada sean u
   si se quiere salir, aunque haya un documento sin guardar.
 - «Contraseña olvidada» dice a dónde ir a quien ya no usa ese correo (P242): el texto del estándar no lo traía.
 - Pendientes nuevos, para la siguiente versión de los estándares: P278, P279 y P280. P252 y P275, al día.
-- Base, correos, reglas del trámite y lineamientos, sin cambios.
+- Correos: el botón de C4 («Crear otra contraseña») lleva a `entrar.html#olvide`; los textos no cambian.
+- Base, reglas del trámite y lineamientos, sin cambios.
