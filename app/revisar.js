@@ -122,9 +122,9 @@
     /* El correo que sale con la revisión (Liber, 14/12/2026; app/correos.js): S5 validada con su cita, S2 con observaciones,
        S6 rechazada, S7 cerrada sin más oportunidades. Lo que dice sale de lo recién guardado. */
     function correoDeLaRevision(desenlace, d) {
-      const correo = (clave, mas) => APD_CORREO.muestra($('section[data-resultado]'), { clave, para: 'personal', a: APD_CORREO.de(p), datos: Object.assign({ folio: s.folio }, mas) });
+      const correo = (clave, mas, caso = '') => APD_CORREO.muestra($('section[data-resultado]'), { clave, caso, para: 'personal', a: APD_CORREO.de(p), datos: Object.assign({ folio: s.folio }, mas) });
       if (desenlace === 'rechazada') return correo('S6');
-      if (desenlace === 'cerrada') return correo('S7');
+      if (desenlace === 'cerrada') return correo('S7', APD.tuvoCita(datos, s) ? { sede: APD.sede(datos).nombre, informes: APD.informes(datos) } : {}, APD.tuvoCita(datos, s) ? 'con_cita' : '');
       return APD.cargar().then((nuevos) => {
         const s2 = nuevos.solicitud.find((x) => x.folio === folio) || s;
         if (desenlace === 'validada') return correo('S5', { cita: fechaLarga(d.cita_fecha, { hora: d.cita_hora }), sede: APD.sede(nuevos).nombre, publico: s2.factura_con_datos === false });
@@ -177,7 +177,14 @@
     pintaFranja();
     // En una renovación sólo la constancia fiscal es obligatoria; lo demás se carga si la persona lo actualizó
     // (decisión 2026-10-14): se dice aquí para que no parezca que faltan documentos
+    // Qué documentos trae una renovación, según el caso (auditoría 2026-12-29, C2-02: decía siempre que sólo la constancia)
     $('[data-renovacion]').hidden = s.modalidad !== 'renovacion';
+    if (s.modalidad === 'renovacion') {
+      const sinArchivos = APD.sinArchivosPrevios(datos, datos.acreditacion.find((a) => a.id === s.acreditacion_anterior_id), s.id);
+      const publico = s.factura_con_datos === false;
+      $('[data-renovacion]').textContent = `${sinArchivos ? 'Primera renovación de una acreditación del registro anterior: la persona carga todos sus documentos'
+        : 'Renovación: la persona solo carga los documentos que cambiaron o ya no están vigentes'}${publico ? '. No lleva constancia de situación fiscal: pidió su factura a público en general.' : sinArchivos ? '.' : ', y su constancia de situación fiscal.'}`;
+    }
     if (ultima) {
       const caja = $('[data-ultima-oportunidad]');
       caja.hidden = false;

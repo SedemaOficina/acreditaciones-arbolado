@@ -100,7 +100,7 @@
     ['material-personal', 'capacitacion', 'Material de estudio (personal)', 'material-personal.html', 'Subir, reemplazar u ocultar un documento.'],
     ['mis-grupos', 'instructor', 'Mis grupos', 'mis-grupos.html', 'Abrir el grupo en curso.'],
     ['asistencia', 'instructor', 'Asistencia de un grupo', (d) => `asistencia.html?folio=${grupoDe(d, enCurso)}`, 'Pasar la asistencia del día y corregir otro día. Con «Quitar la conexión», se guarda en el equipo y se envía al volver.'],
-    ['aplicar', 'instructor', 'Aplicación de examen', (d) => `aplicar.html?folio=${grupoDe(d, enCurso)}`, 'Pasar lista, dar códigos y ver los resultados. Con «Quitar la conexión», el código sale al volver.'],
+    ['aplicar', 'instructor', 'Aplicación de examen', (d) => `aplicar.html?folio=${grupoDe(d, enCurso)}`, 'Pasar lista, dar códigos y ver los resultados. Suspender un examen: «Mis trámites» de esa persona lo dice. Con «Quitar la conexión», el código sale al volver.'],
     ['examen', 'examen', 'Examen en línea', 'examen.html', 'En el menú, «Usar el código de alguien del grupo en curso»; entrar y contestar.'],
     ['acreditaciones-directivo', 'directivo', 'Consulta de acreditaciones (Directivo)', 'acreditaciones.html?perfil=directivo', 'Buscar una acreditación vigente.'],
     ['acreditacion-directivo', 'directivo', 'Cancelar una acreditación', `acreditacion.html?numero=${VIGENTE}&perfil=directivo`, 'Presionar «Cancelar acreditación» y ver qué pide.'],

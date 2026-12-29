@@ -38,9 +38,9 @@
       [[AT, CA, DI, AD], 'Ver un grupo que ya terminó', ['En «Grupos terminados», búsquelo por folio o por curso y ábralo: ahí están sus personas y su resultado.'], 'terminados'],
       [[DI], 'Consultar los grupos de un curso', ['En «Grupos» están los que se arman y los que están en curso. Abra uno para ver a sus personas.'], 'grupos'],
       [[AT], 'Consultar una acreditación', ['En «Consulta de acreditaciones», busque por nombre o número y presione «Ver».'], 'acreditaciones'],
-      [[DI], 'Consultar un plazo, un horario o un costo', ['En «Configuración» están todos los valores que usa el sistema.'], 'configuracion'],
+      [[DI], 'Consultar un plazo o un horario', ['En «Configuración» están todos los valores que usa el sistema.'], 'configuracion'],
       [[CA, AD], 'Cambiar el material de estudio', ['En «Material de estudio», presione «Reemplazar archivo» o «Agregar un documento».', `Solo PDF, de hasta ${APD.tamano(n('tamano_maximo_material_bytes'))}.`], 'material'],
-      [[AD], 'Cambiar un plazo, un horario o un costo', ['En «Configuración», presione «Cambiar» junto al valor.', 'Escriba el motivo. Los plazos, los cupos y los costos piden también la publicación en la Gaceta.', 'El cambio vale desde que se guarda.'], 'configuracion'],
+      [[AD], 'Cambiar un plazo, un horario o un cupo', ['En «Configuración», presione «Cambiar» junto al valor.', 'Escriba el motivo. Los plazos y los cupos piden también la publicación en la Gaceta.', 'El cambio vale desde que se guarda.'], 'configuracion'],
       [[AD], 'Registrar la reducción de cuota del año', ['En «Configuración», en «Reducción de cuota para personal de la Secretaría», presione «Registrar la reducción de otro año».', 'Escriba el porcentaje, las fechas y el oficio que la autoriza.', 'Sin una reducción vigente, se cobra la cuota completa.'], 'configuracion'],
       [[AD], 'Registrar una falla del sistema', ['En «Configuración», en «Fallas del sistema», presione «Registrar una falla».', 'Escriba el día y qué falló. Quienes tenían ese día como el último para corregir reciben un día hábil más y un correo.', 'No se puede cambiar después.'], 'configuracion'],
       [[CA], 'Cambiar el horario o el lugar del curso', ['En «Configuración», presione «Cambiar» junto al valor.', 'Escriba el motivo y guarde.'], 'configuracion'],
@@ -68,7 +68,7 @@
       [[IN, FA, CA], 'Datos, documentos o cita de una persona', 'Atención de trámites'],
       [[AT, IN], 'Instructor, fechas y confirmación de un grupo', 'Coordinación de capacitación'],
       [[AT, CA], 'Factura de una persona', 'Facturación'],
-      [[AT, CA, DI], 'Cambiar plazos, costos o días inhábiles', 'Administración del sistema'],
+      [[AT, CA, DI], 'Cambiar plazos, cupos o días inhábiles', 'Administración del sistema'],
       [[AT, CA, IN, FA, DI, AD], 'Fallas de la plataforma o de su acceso', SOPORTE]
     ];
     const palabras = [
