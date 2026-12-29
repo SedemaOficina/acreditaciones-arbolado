@@ -1578,3 +1578,8 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
 /* Páginas de error (estándar errores-y-avisos): la ilustración de este sistema. En pantallas anchas, del ancho de siempre */
 .sis-imagen { background-image: url("../imagenes/portada-arbolado.svg"); }
 .sis-hoja { max-width: var(--ancho-pagina); margin-inline: auto; }
+
+/* Lo marcado sin conexión (app/cola-envio.js, P218): qué espera, qué se envió y qué no se aceptó, arriba de la pantalla */
+.cola-envio { margin-block-end: var(--e-4); }
+.cola-lista { margin: 0 0 var(--e-2); padding: 0; list-style: none; }
+.cola-envio .btn { margin-block-start: var(--e-2); }

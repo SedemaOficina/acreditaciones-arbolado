@@ -44,6 +44,9 @@ En la versión de prueba se ven en el menú de pruebas, etapa «Cuando algo sale
   algo a medias; lo tapado no se ve ni se imprime.
 - `examen.html` no lleva esta regla: tiene su código, su tiempo y su propio aviso de conexión. En «Aplicación de examen», la
   pantalla abierta cuenta como uso mientras alguien contesta.
+- Sin conexión, en Mis grupos, Asistencia, Aplicación de examen y la cita de cotejo documental la sesión no se da por terminada: se
+  perdería la pantalla. Al volver la señal se pregunta y, si venció, se pide entrar (P218, `sitio/app/acceso.config.js`). El
+  estándar de acceso 1.1 sí la termina sin conexión: se propone para su siguiente versión.
 - En el SIA lo decide el servidor (P253); la página solo avisa.
 
 ## 3. Archivos
