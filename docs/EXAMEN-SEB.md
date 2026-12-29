@@ -142,7 +142,7 @@ respuestas que guardó (aciertos / preguntas × 10, un decimal, sin redondear ha
 - Sólo calificaciones con origen `examen_web`, antes de emitir la acreditación y dentro de `dias_habiles_reabrir` días
   hábiles desde la captura. La base rechaza lo demás (`calificacion_no_se_escribe`, `calificacion_emitida`,
   `calificacion_fuera_de_plazo`).
-- La base recalcula el resultado (aprobada ↔ no acreditada) y deja el valor anterior, el nuevo y el motivo en
+- La base recalcula el resultado y, si con eso aprueba, emite la acreditación con la fecha del examen. Deja el valor anterior, el nuevo y el motivo en
   `apd.correccion` y en la bitácora.
 
 Si falla el equipo durante el examen, no se recalcula: quien aplica lo suspende y da un código nuevo; la persona sigue

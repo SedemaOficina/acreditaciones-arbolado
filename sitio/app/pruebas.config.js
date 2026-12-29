@@ -49,6 +49,7 @@
     const r = (d.reposicion || []).find((x) => x.estado === estado);
     return encodeURIComponent(((r && d.acreditacion.find((a) => a.id === r.acreditacion_id)) || {}).numero || '');
   };
+  const porEntregar = (d, s) => d.acreditacion.some((a) => a.solicitud_id === s.id && a.origen === 'sistema' && !a.entregada_en && !a.cancelada_en);
   const enCurso = (g) => g.estado === 'en_curso';
   const VIGENTE = 'PD-2026-K100';
   const PANTALLAS = [
@@ -82,7 +83,8 @@
     ['grupo', 'revision', 'Un grupo', (d) => `grupo.html?folio=${grupoDe(d, enCurso)}`, 'Ver a las personas, las fechas y la asistencia.'],
     ['grupos-terminados', 'revision', 'Grupos terminados', 'grupos-terminados.html', 'Abrir un grupo concluido y ver sus resultados.'],
     ['credenciales', 'revision', 'Credenciales por entregar', 'credenciales.html', 'Buscar a quien viene por su credencial.'],
-    ['entregar', 'revision', 'Entregar la credencial', (d) => `entregar.html?folio=${folioDe(d, (s) => s.estado === 'aprobada')}`, 'Emitir, tomar la fotografía y registrar la entrega.'],
+    ['entregar', 'revision', 'Entregar la credencial', (d) => `entregar.html?folio=${folioDe(d, (s) => porEntregar(d, s))}`, 'Comprobar la identidad, tomar la fotografía y registrar la entrega.'],
+    ['emitir', 'revision', 'Emitir la que esperaba el pago', (d) => `entregar.html?folio=${folioDe(d, (s) => APD.esperaLiquidacion(d, s))}&espera=pago`, 'Emitir cuando la institución de gobierno ya terminó de pagar.', { cuando: ['espera'] }],
     ['reposiciones', 'revision', 'Reposiciones por atender', 'reposiciones.html', 'Ver qué sigue en cada reposición.'],
     ['atender-reposicion', 'revision', 'Atender una reposición', (d) => `atender-reposicion.html?numero=${numeroConReposicion(d, 'solicitada')}`, 'Revisar el acta: aceptarla o pedir que la corrija.'],
     ['acreditaciones', 'revision', 'Consulta de acreditaciones', 'acreditaciones.html', 'Buscar por número, nombre o CURP.'],
@@ -192,8 +194,8 @@
     { pantalla: 'asistencia', nombre: 'Pasar la asistencia', debe: 'La del día se guarda y se puede corregir.' },
     { pantalla: 'aplicar', nombre: 'Aplicar el examen', debe: 'Al pasar lista, cada persona recibe su código.' },
     { pantalla: 'examen', nombre: 'Contestar el examen', debe: 'Al enviar, dice que se recibió.' },
-    { caso: 'aprobada', nombre: 'La persona ve que aprobó' },
-    { pantalla: 'entregar', nombre: 'Entregar la credencial', debe: 'Al registrar la entrega, la acreditación queda vigente.' },
+    { caso: 'por-recoger', nombre: 'La persona ve que aprobó' },
+    { pantalla: 'entregar', nombre: 'Entregar la credencial', debe: 'La acreditación ya tiene la fecha del examen; al registrar la entrega, queda entregada.' },
     { caso: 'acreditada', nombre: 'La persona ve su acreditación' },
     { pantalla: 'verificar', nombre: 'Verificar la acreditación', debe: 'Dice si está vigente y hasta cuándo.' }
   ];

@@ -297,6 +297,7 @@ verifica "6b · A carga la factura en la reposición; B, facturación, carga la 
 #   apd.comprobar_elegibilidad)
 # c y d) El personal emite la renovación ya aprobada mientras se cancela la anterior: la emisión ve la cancelación, o se
 #   emite antes y la cancelación llega después (candado sobre la anterior en la emisión)
+# e y f) Lo mismo cuando la emite la base al aprobar el examen (29/12/2026): sin quedar trabadas una con otra
 K130="(SELECT id FROM apd.acreditacion WHERE numero = 'PD-2025-K130')"
 RENUEVA="SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.acreditacion WHERE id = $K130), true);
   INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, acreditacion_anterior_id)
@@ -326,6 +327,21 @@ nueva; aprueba; par "$F5" "$(CANCELA_DE "$ANTERIOR")" "$EMITE"
 verifica "7c · A cancela la anterior; B emite la renovación aprobada (E2-03)" renovacion_de_cancelada "$REGLA_EMITE" "$MIRA_EMITE"
 nueva; aprueba; par "$F5" "$EMITE" "$(CANCELA_DE "$ANTERIOR")"
 verifica "7d · A emite la renovación aprobada; B cancela la anterior (E2-03)" ok "$REGLA_EMITE" "$MIRA_EMITE"
+# Una renovación a punto de presentar su examen: la de dictaminador en espera, puesta en un grupo en curso cuyo último día es hoy
+presenta() { q "SET session_replication_role = replica;
+  WITH s AS (SELECT id, tipo_acreditacion, modalidad FROM apd.solicitud WHERE modalidad = 'renovacion' AND estado = 'lista_para_curso' AND tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1),
+  g AS (INSERT INTO apd.grupo (id, folio, tipo_acreditacion, modalidad, integracion, estado, fecha_inicio, hora_entrada, instructor, cupo_minimo, cupo_maximo, dias_duracion, dias_minimos_asistencia, calificacion_minima, sede)
+        SELECT '00000000-0000-4000-a000-0000000000e7', 'APD-G-2026-997', tipo_acreditacion, modalidad, 'combinado', 'en_curso', '${F5:0:10}', '09:00', 'instructor.ficticio', 1, 25, 1, 1, 8, 'Vivero Nezahualcóyotl' FROM s RETURNING id),
+  i AS (INSERT INTO apd.inscripcion (id, solicitud_id, grupo_id, activa) SELECT '00000000-0000-4000-a000-0000000000e8', s.id, g.id, true FROM s, g RETURNING id),
+  a AS (INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por) SELECT id, 1, true, 'instructor.ficticio' FROM i)
+  UPDATE apd.solicitud SET estado = 'inscrita' WHERE id = (SELECT id FROM s);" >/dev/null; }
+EXAMINADA="(SELECT solicitud_id FROM apd.inscripcion WHERE id = '00000000-0000-4000-a000-0000000000e8')"
+EXAMEN="SELECT set_config('apd.usuario', 'sistema-examen', true), set_config('apd.usuario_tipo', 'sistema', true), set_config('apd.perfil', '', true);
+  INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por, origen) VALUES ('00000000-0000-4000-a000-0000000000e8', apd.hoy(), 9, 'sistema-examen', 'examen_web');"
+nueva; presenta; par "$F5" "$(CANCELA_DE "(SELECT acreditacion_anterior_id FROM apd.solicitud WHERE id = $EXAMINADA)")" "$EXAMEN"
+verifica "7e · A cancela la anterior; B envía el examen que la renueva (29/12/2026)" inscripcion_inactiva "$REGLA_EMITE" "$MIRA_EMITE"
+nueva; presenta; par "$F5" "$EXAMEN" "$(CANCELA_DE "(SELECT acreditacion_anterior_id FROM apd.solicitud WHERE id = $EXAMINADA)")"
+verifica "7f · A envía el examen y se emite la renovación; B cancela la anterior (29/12/2026)" ok "$REGLA_EMITE" "$MIRA_EMITE"
 
 echo
 echo "$((total - fallas)) de $total escenarios de concurrencia correctos."

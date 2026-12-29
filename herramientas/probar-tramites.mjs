@@ -59,9 +59,34 @@ async function curso(x, bien, clave, { cuenta, url, fecha = '16/12/2026' }) {
   const codigo = (await A.pasaLista(pg, g, [nombre]))[nombre];
   const { res } = await A.examen(pg, codigo);
   bien(/aprob/i.test(res), `${clave}: presenta el examen y aprueba`);
+  // Al aprobar ya está emitida, con la fecha del examen y sin entregar (decisión de Liber del 29/12/2026). Lo que pasa después
+  // la encuentra emitida: una cancelación la cancela y no se emite otra; una entrega sin sus documentos no la cambia
+  const emitidas = (tipoEvento) => pg.evaluate(async ([f, t]) => {
+    const lee = async () => {
+      const d = await APD.cargar(); const s = d.solicitud.find((y) => y.folio === f);
+      const ins = d.inscripcion.filter((i) => i.solicitud_id === s.id).map((i) => i.id);
+      return { estado: s.estado, ignorados: d.prueba_ignorados || 0, examen: (d.examen.find((e) => ins.includes(e.inscripcion_id)) || {}).presentado_en, perfil: APD.perfilesCancelan(d)[0],
+        suyas: d.acreditacion.filter((y) => y.solicitud_id === s.id).map((y) => ({ numero: y.numero, emitida: y.emitida_en, entregada: y.entregada_en, situacion: APD.situacion(d, y) })) };
+    };
+    const antes = await lee();
+    if (!t || !antes.suyas[0]) return antes;
+    const ev = APD_ARCHIVOS_PRUEBA.guardaEventoAcreditacion({ tipo: t, numero: antes.suyas[0].numero, motivo: 'Cancelación de la prueba', fundamento: 'Fundamento ficticio', perfil: antes.perfil, por: 'Prueba' });
+    const despues = await lee();
+    APD_ARCHIVOS_PRUEBA.retiraEventoAcreditacion(ev.en);
+    return despues;
+  }, [folio, tipoEvento]);
+  const al = await emitidas();
+  const una = al.suyas[0] || {};
+  bien(al.estado === 'acreditada' && al.suyas.length === 1 && una.emitida === al.examen && !una.entregada, `${clave}: al aprobar ya está emitida, con la fecha del examen y sin entregar (${JSON.stringify(al)})`);
+  const cancelada = await emitidas('cancelar');
+  bien(cancelada.suyas.length === 1 && cancelada.suyas[0].numero === una.numero && cancelada.suyas[0].situacion === 'cancelada', `${clave}: una cancelación posterior la encuentra emitida y no se emite otra`);
+  const incompleta = await emitidas('entregada');
+  bien(JSON.stringify(incompleta.suyas) === JSON.stringify(al.suyas), `${clave}: una entrega sin fotografía ni comprobante no la cambia`);
   let numero;
   try { numero = await A.entrega(pg, folio); } catch (e) { bien(false, `${clave}: la entrega no se registró (${((await A.visto(pg)).match(/No se registr[^\n]*/) || [e.message])[0].slice(0, 160)})`); return; }
   bien(true, `${clave}: «Entrega registrada» (${numero})`);
+  const fin = (await emitidas()).suyas[0] || {};
+  bien(numero === una.numero && fin.emitida === una.emitida && fin.entregada >= fin.emitida, `${clave}: la entrega conserva su número y su fecha de emisión, y nunca queda antes (${JSON.stringify(fin)})`);
   const v = await A.verifica(pg, numero);
   bien(v.includes(numero) && v.toUpperCase().includes(nombre) && /Vigente/.test(v), `${clave}: «Verifica una acreditación» la da por vigente`);
   const despues = await enAcuse(pg, folio);

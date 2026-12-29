@@ -47,13 +47,13 @@ diferencia, manda `DECISIONES.md`.
 | 12 | Persona solicitante | Ve su grupo confirmado y asiste: de lunes a viernes, de 9:00 a 15:00 | inscrita | R31 |
 | 13 | Instructor(a) | Captura la asistencia día por día | en curso | R32 |
 | 14 | Instructor(a) | Último día: pasa lista con la foto y abre el examen («Presente» genera el código) | pase de lista | R55 |
-| 15 | Persona solicitante | Presenta el examen con su código en Safe Exam Browser: la calificación sale sola | aprobada / no acreditada | R36 |
+| 15 | Persona solicitante | Presenta el examen con su código en Safe Exam Browser: la calificación sale sola. Si aprueba, su acreditación se emite en ese momento, con la fecha del examen | acreditada / no acreditada (aprobada, si su institución todavía debe) | R36, R38 |
 
 ### 6. Emisión y entrega
 
 | Paso | Quién | Qué hace | Queda | Regla |
 |---|---|---|---|---|
-| 16 | Atención de trámites | «Entregar la credencial»: comprueba la identidad, emite la acreditación, toma la foto, imprime y carga el comprobante firmado (también la administración del sistema) | acreditada · entregada | R40 |
+| 16 | Atención de trámites | «Entregar la credencial»: comprueba la identidad, toma la foto, imprime y carga el comprobante firmado (también la administración del sistema) | entregada | R40 |
 | 17 | Persona solicitante | Mira su resultado y recoge su credencial el mismo día, en la oficina del Vivero | credencial entregada | R38 |
 
 ### 7. Vigencia y renovación
@@ -129,7 +129,7 @@ renueva (R63).
 | `por facturar` | en espera de grupo (Facturación carga la factura) · cancelada. Es «lista para curso» sin factura |
 | `en espera de grupo` | inscrita · cancelada |
 | `inscrita` | en espera de grupo (baja o cancelación del grupo) · aprobada · no acreditada · sin derecho a examen · cancelada |
-| `aprobada` | acreditada (no se emite si la acreditación que renueva se canceló) |
+| `aprobada` | acreditada: en ese momento o, si su institución de gobierno paga en parcialidades, cuando se confirma que liquidó (no se emite si la acreditación que renueva se canceló) |
 | *cerrada por error* | regresa al paso en que estaba si la Dirección o la administración la reabren dentro de 10 días hábiles (R78) |
 
 ### Grupo
@@ -481,13 +481,13 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 ### Emisión y entrega
 
-**R38.** Sólo se emite la acreditación de una solicitud aprobada, con la fecha del día de emisión. El folio se conserva como PD-AAAA-NNNN y DT-AAAA-NNNN. Las migradas conservan su número. No se emite la renovación de una acreditación que se canceló (R63), ni la de una persona cuya institución de gobierno debe saldo de sus parcialidades: se emite con fecha del día en que liquida (D8, 13/12/2026).
+**R38.** La acreditación se emite sola en cuanto la persona aprueba, con la fecha del examen, aunque recoja su credencial otro día (decisión de Liber del 29/12/2026; arts. 11, 45 y 46 de los lineamientos; sustituye la del 14/10/2026). El folio se conserva como PD-AAAA-NNNN y DT-AAAA-NNNN. Las migradas conservan su número. No se emite la renovación de una acreditación que se canceló (R63), ni la de una persona cuya institución de gobierno debe saldo de sus parcialidades: la emite atención de trámites o la administración del sistema cuando Facturación confirma que liquidó, con la fecha de ese día (D8, 13/12/2026; confirmada el 29/12/2026). Es la única excepción.
 
-*Origen: decisión. Vive en: Base. Último cambio: 20/12/2026.*
+*Origen: decisión. Vive en: Base. Último cambio: 29/12/2026.*
 
-**R40.** Quien aprueba recoge su credencial el mismo día del examen, en la oficina del Vivero. La pantalla «Entregar la credencial» (P203), desde «Credenciales por entregar» en el menú: comprueba la identidad con la identificación oficial y emite; toma la fotografía de la credencial (no es la de la cuenta); imprime la credencial y el comprobante de recepción, carga el comprobante firmado y registra la entrega. Sin la foto y el comprobante no se registra. La usan atención de trámites y la administración del sistema; el directivo y la persona instructora no la ven o sólo consultan (decisión del 15/12/2026). La credencial de prueba muestra el marcador «[nombre de la persona titular]» hasta que se confirme quién firma (parámetros de nivel B; NADF-001, num. 5.5). Una entrega registrada por error la deshacen el directivo o la administración, con motivo: la credencial vuelve a estar por entregar y se toman otra fotografía y otro comprobante (Liber, 23/12/2026). Pendiente: el equipo de foto e impresión en el Vivero y quien no puede quedarse (P10).
+**R40.** Quien aprueba recoge su credencial el mismo día del examen, en la oficina del Vivero. La pantalla «Entregar la credencial» (P203), desde «Credenciales por entregar» en el menú: comprueba la identidad con la identificación oficial y toma la fotografía de la credencial (no es la de la cuenta); imprime la credencial y el comprobante de recepción, carga el comprobante firmado y registra la entrega. Sin la foto y el comprobante no se registra. La usan atención de trámites y la administración del sistema; el directivo y la persona instructora no la ven o sólo consultan (decisión del 15/12/2026). La credencial de prueba muestra el marcador «[nombre de la persona titular]» hasta que se confirme quién firma (parámetros de nivel B; NADF-001, num. 5.5). Una entrega registrada por error la deshacen el directivo o la administración, con motivo: la credencial vuelve a estar por entregar y se toman otra fotografía y otro comprobante (Liber, 23/12/2026). Pendiente: el equipo de foto e impresión en el Vivero y quien no puede quedarse (P10).
 
-*Origen: decisión. Vive en: Base · administración. Último cambio: 23/12/2026.*
+*Origen: decisión. Vive en: Base · administración. Último cambio: 29/12/2026.*
 
 **R65.** La credencial no lleva huella digital ni año de antigüedad, y dice que puede ser cancelada conforme a los lineamientos (decisión 2026-10-23, P49). Se aparta del numeral 5.5 de la NADF-001-RNAT-2015; los lineamientos lo señalan para la Dirección Jurídica. El sistema no recaba huella ni calcula antigüedad. Tampoco imprime ni dibuja la credencial: su diseño (fondo, encuadre y tamaño de la foto, datos impresos, firmas, fundamento, logotipos y la leyenda) sigue pendiente (P49).
 
@@ -497,9 +497,9 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 ### Vigencia y renovación
 
-**R41.** Vigencia de un año. En una nueva, desde la emisión (decisión 2026-10-14). En una renovación emitida antes de que venza la anterior o ese mismo día, desde el día siguiente a ese vencimiento, para no perder días; igual una nueva que se emite mientras otra del mismo tipo sigue vigente (se canceló sólo su renovación). Si la anterior ya venció el día de la emisión, desde la emisión: el tiempo que estuvo vencida no se recupera (decisión 2026-12-26; sustituye la del 2026-10-14). Las dos coexisten: hasta su último día vale la anterior y al siguiente la nueva, nunca las dos a la vez. El último día vigente es el anterior al aniversario (emitida el 25/10/2025, vigente hasta el 24/10/2026); la que empieza un 29 de febrero vence el 28 de febrero del año siguiente (decisión 2026-10-19).
+**R41.** Vigencia de un año. En una nueva, desde la emisión, que es el día del examen (R38). En una renovación emitida antes de que venza la anterior o ese mismo día, desde el día siguiente a ese vencimiento, para no perder días; igual una nueva que se emite mientras otra del mismo tipo sigue vigente (se canceló sólo su renovación). Si la anterior ya venció el día de la emisión, desde la emisión: el tiempo que estuvo vencida no se recupera (decisión 2026-12-26; sustituye la del 2026-10-14). Las dos coexisten: hasta su último día vale la anterior y al siguiente la nueva, nunca las dos a la vez. El último día vigente es el anterior al aniversario (emitida el 25/10/2025, vigente hasta el 24/10/2026); la que empieza un 29 de febrero vence el 28 de febrero del año siguiente (decisión 2026-10-19).
 
-*Origen: decisión. Vive en: Base · pantalla. Último cambio: 21/12/2026.*
+*Origen: decisión. Vive en: Base · pantalla. Último cambio: 29/12/2026.*
 
 **R42.** Nadie opera sin acreditación vigente. El estado se calcula con la fecha de cada día y con la cancelación, si la hubo (R63); nunca se guarda ni se actualiza a mano.
 
@@ -561,9 +561,9 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla · correo. Último cambio: 24/12/2026.*
 
-**R78.** Reabrir con motivo y corregir la calificación (decisión D3 de Liber, 20/12/2026; P07): si el personal cerró una solicitud por error (rechazada, cancelada, concluida sin atender o sin derecho a examen), el directivo o la administración (parámetro perfiles_reabren, nivel C) la reabren en «Consulta de trámites» dentro de 10 días hábiles del cierre (dias_habiles_reabrir, nivel B), con motivo y dónde se pidió. La solicitud regresa al paso en que estaba; la inasistencia anulada deja de contar y, si vuelve a la cita, se le da fecha nueva. Un cotejo documental concluido por error también se regresa, con motivo y cita nueva, mientras la persona no tenga grupo; conserva su antigüedad (Liber, 23/12/2026). La calificación no la escribe nadie del personal (decisión de Liber del 20/12/2026): si una pregunta del examen tenía mal la respuesta correcta, se corrige la clave y el examen en línea recalcula con las respuestas guardadas, con motivo, antes de emitir y dentro de los mismos 10 días hábiles; aprobada o no acreditada se recalcula sola (lineamientos, art. 42). Si falla el equipo durante el examen, se suspende y se da un código nuevo, sin perder respuestas ni tiempo. No se reabre si ya tiene otra solicitud activa del mismo curso. Todo pasa por el registro de «Corregir un dato» (R02); correo S10. Lineamientos 0.15, art. 31, párrafo cuarto (P236).
+**R78.** Reabrir con motivo y corregir la calificación (decisión D3 de Liber, 20/12/2026; P07): si el personal cerró una solicitud por error (rechazada, cancelada, concluida sin atender o sin derecho a examen), el directivo o la administración (parámetro perfiles_reabren, nivel C) la reabren en «Consulta de trámites» dentro de 10 días hábiles del cierre (dias_habiles_reabrir, nivel B), con motivo y dónde se pidió. La solicitud regresa al paso en que estaba; la inasistencia anulada deja de contar y, si vuelve a la cita, se le da fecha nueva. Un cotejo documental concluido por error también se regresa, con motivo y cita nueva, mientras la persona no tenga grupo; conserva su antigüedad (Liber, 23/12/2026). La calificación no la escribe nadie del personal (decisión de Liber del 20/12/2026): si una pregunta del examen tenía mal la respuesta correcta, se corrige la clave y el examen en línea recalcula con las respuestas guardadas, con motivo y dentro de los mismos 10 días hábiles. Si con eso aprueba, se emite con la fecha de su examen. La calificación de una acreditación ya emitida no se recalcula, y como se emite al aprobar (R38), el recálculo sirve en la práctica a quien no aprobó (lineamientos, art. 42). Si falla el equipo durante el examen, se suspende y se da un código nuevo, sin perder respuestas ni tiempo. No se reabre si ya tiene otra solicitud activa del mismo curso. Todo pasa por el registro de «Corregir un dato» (R02); correo S10. Lineamientos 0.15, art. 31, párrafo cuarto (P236).
 
-*Origen: decisión. Vive en: Base · pantalla · correo. Último cambio: 23/12/2026.*
+*Origen: decisión. Vive en: Base · pantalla · correo. Último cambio: 29/12/2026.*
 
 **R80.** Sesión y mantenimiento (decisión de Liber del 27/12/2026): la sesión se cierra a la hora sin uso y a las 12 horas como máximo, con aviso dos minutos antes; lo escrito no se pierde. El examen en línea no lleva esta regla. La administración programa el mantenimiento en «Configuración» (parámetro mantenimiento_programado, nivel A) y las pantallas lo avisan desde una hora antes. Si el sistema falla el último día para corregir documentos, el plazo se amplía (R17).
 

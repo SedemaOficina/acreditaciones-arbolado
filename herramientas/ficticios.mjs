@@ -256,7 +256,7 @@ function cotejar(s, fecha) {
 // datos del XML. Con datos fiscales, la factura es a nombre de la persona (su RFC ficticio sale de su CURP: las 4 letras y
 // la fecha); sin ellos, a público en general con el RFC genérico (decisión 2026-12-11). El total es la cuota que se le
 // indicó (apd.solicitud.pago_monto).
-function facturar(s, fecha, hora = '16:00') {
+function facturar(s, fecha, hora = '16:00', metodo = 'PUE') {
   en(fecha, hora);
   como(FACTURACION, 'personal', 'facturacion');
   emitir(`INSERT INTO apd.documento (id, solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
@@ -264,7 +264,7 @@ function facturar(s, fecha, hora = '16:00') {
     encode(sha256(convert_to(${q(s.id + 'factura')}, 'UTF8')), 'hex'))`);
   const rfc = s.conDatos ? `${s.persona.curp.slice(0, 10)}AB1` : 'XAXX010101000';
   const razon = s.conDatos ? [s.persona.nombre, s.persona.primer, s.persona.segundo].filter(Boolean).join(' ').toUpperCase() : 'PUBLICO EN GENERAL';
-  const xml = cfdiFicticio({ folio: folioDe(s.id), rfcReceptor: rfc, nombre: razon, total: '{TOTAL}', fecha: `${fecha}T${hora}:00` });
+  const xml = cfdiFicticio({ folio: folioDe(s.id), rfcReceptor: rfc, nombre: razon, total: '{TOTAL}', fecha: `${fecha}T${hora}:00`, metodo });
   const factura = uuid(`factura-cfdi:${s.id}`);
   emitir(`INSERT INTO apd.factura (id, xml, xml_nombre_original)
     SELECT ${q(factura)}, replace(${q(xml)}, '{TOTAL}', pago_monto::text)::xml, 'factura.xml' FROM apd.solicitud WHERE id = ${q(s.id)}`);
@@ -281,7 +281,7 @@ function hastaLista(s, f) {
   }
   validar(s, f.validacion, f.cita);
   cotejar(s, f.cita);
-  if (!f.porFacturar) facturar(s, f.cita);
+  if (!f.porFacturar) facturar(s, f.cita, '16:00', f.enParcialidades ? 'PPD' : 'PUE');
 }
 
 // ── Grupos ───────────────────────────────────────────────────────────────
@@ -340,13 +340,7 @@ function examen(s, fecha, calificacion) {
   como(INSTRUCTOR, 'personal');
   emitir(`INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por) VALUES (${inscripcionDe(s)}, ${q(fecha)}, ${calificacion}, ${q(INSTRUCTOR)})`);
 }
-function emitirAcreditacion(s, fecha) {
-  en(fecha, '11:00');
-  como(EMISION, 'personal', 'revision_cotejo');
-  s.acreditacion = uuid('acred:' + s.clave);
-  emitir(`INSERT INTO apd.acreditacion (id, solicitante_id, tipo_acreditacion, solicitud_id)
-  VALUES (${q(s.acreditacion)}, ${q(s.persona.id)}, ${q(s.tipo)}, ${q(s.id)})`);
-}
+// La acreditación la emite la base al aprobar, con la fecha del examen (decisión de Liber del 29/12/2026): aquí sólo la entrega
 function entregar(s, fecha) {
   en(fecha, '12:00');
   // La entrega la registra quien atiende en el Vivero (perfiles_atienden, 26/12/2026)
@@ -359,7 +353,7 @@ function entregar(s, fecha) {
   emitir(`INSERT INTO apd.documento (id, solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
   VALUES (${q(uuid(`acuse:${s.id}`))}, ${q(s.id)}, 'acuse_entrega', ${q(`ficticio/${s.id}/acuse-entrega.pdf`)}, 'acuse-entrega.pdf', 'application/pdf', 152300,
     encode(sha256(convert_to(${q(s.id + 'acuse')}, 'UTF8')), 'hex'))`);
-  emitir(`UPDATE apd.acreditacion SET entregada_en = ${q(fecha)} WHERE id = ${q(s.acreditacion)}`);
+  emitir(`UPDATE apd.acreditacion SET entregada_en = ${q(fecha)} WHERE solicitud_id = ${q(s.id)}`);
 }
 function cerrar(s, fecha, estado, motivo, quien = COTEJO) {
   en(fecha, '17:00');
@@ -439,7 +433,6 @@ asistencia(g1, 5, '2026-11-06');
 const calificaciones = [8.5, 9.6, 7.0, 8.4, 6.8, 9.0, 8.2, 8.8, 9.2];
 for (let i = 0; i < 9; i++) examen(g1[i], '2026-11-06', calificaciones[i]);
 estadoGrupo(G1, '2026-11-07', 'concluido');
-for (const i of [0, 1, 2, 3, 5, 6, 7, 8]) emitirAcreditacion(g1[i], '2026-11-10');
 for (const i of [0, 1, 2, 5, 6, 8]) entregar(g1[i], '2026-11-17');
 
 // 2 · Padrón migrado de Kobo: renovaciones en todas las situaciones y dictaminadores
@@ -695,8 +688,8 @@ const g6 = [];
 for (let i = 0; i < 5; i++) {
   const p = persona('g6-' + i);
   alta(p, '2026-10-27');
-  const s6 = solicitud('g6-' + i, p, 'poda', 'nueva', { fecha: '2026-10-27' });
-  hastaLista(s6, { envio: '2026-10-27', validacion: '2026-10-29', cita: '2026-11-04' });
+  const s6 = solicitud('g6-' + i, p, 'poda', 'nueva', { fecha: '2026-10-27', ...(i === 3 ? { org: 'oriente' } : {}) });
+  hastaLista(s6, { enParcialidades: i === 3, envio: '2026-10-27', validacion: '2026-10-29', cita: '2026-11-04' });
   g6.push(s6);
 }
 // Podador con su acreditación por vencer y sin trámite: ve «Renovar». Desde la sesión del 23/10 tiene la poda desde
@@ -1051,14 +1044,11 @@ const G6 = grupo('g6', 'poda', 'nueva', '2026-11-20', { personas: g6, inicio: '2
 programar(G6, '2026-11-23');
 estadoGrupo(G6, '2026-11-30', 'en_curso');
 ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'].forEach((f, i) => asistencia(g6, i + 1, f));
-g6.forEach((s6, i) => examen(s6, '2026-12-04', i === 4 ? 6.5 : 8.5));
-// Con el examen de las cinco personas, el sistema lo cerró solo al día siguiente (P124; decisión de Liber del 22/12/2026)
 function avanzarGrupos(fecha) {
   en(fecha, '00:10');
   como('tarea-diaria', 'sistema');
   emitir('SELECT apd.avanzar_grupos()');
 }
-avanzarGrupos('2026-12-05');
 
 // Cuatro personas más en espera del curso de dictaminador, nueva: con las dos de arriba ya alcanza para armar un grupo
 for (let i = 0; i < 4; i++) {
@@ -1093,8 +1083,13 @@ estadoGrupo(G7, '2026-11-20', 'en_curso');
 asistencia(g7, 1, '2026-11-20');
 g7.forEach((s7) => examen(s7, '2026-11-20', 9));
 avanzarGrupos('2026-11-21');
-g7.forEach((s7) => emitirAcreditacion(s7, '2026-11-24'));
 [0, 2, 3, 4].forEach((i) => entregar(g7[i], '2026-12-01'));
+
+// El examen del caso «aprobó» (APD-G-2026-006): va después del de las renovadas para que los números de acreditación sigan el
+// orden de las fechas. Con el examen de las cinco personas, el sistema cerró el grupo solo al día siguiente (P124; decisión de
+// Liber del 22/12/2026). La cuarta es de una alcaldía que paga en parcialidades: aprobó y espera a que liquide (D8, 13/12/2026)
+g6.forEach((s6, i) => examen(s6, '2026-12-04', i === 4 ? 6.5 : 8.5));
+avanzarGrupos('2026-12-05');
 
 // Falla del sistema de ayer (P277): amplía un día hábil a quien vencía ese día
 en('2026-12-08', '18:30');

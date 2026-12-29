@@ -4310,3 +4310,26 @@ hacer un trámite después de otro: las pruebas empezaban cada caso de cero.
 - Pruebas: `npm run probar-tramites` (nueva, también en GitHub) recorre los cuatro cursos de punta a punta, dos trámites seguidos de la
   misma persona y un caso por falla, en teléfono y computadora; el doble clic, en siete tamaños. En la 0.183 fallan 41 de sus comprobaciones.
 - Base, reglas, correos y lineamientos, sin cambios.
+
+## 2026-12-29 · Bloque 243 · La acreditación se emite el día del examen
+
+Decisiones de Liber del 29/12/2026.
+
+- Base: `apd.emitir_al_aprobar` emite la acreditación al registrar el examen aprobado, con `examen.presentado_en`. También cuando
+  la calificación se registra o se recalcula después. Si la factura es PPD, la solicitud se queda en `aprobada` y se emite a mano
+  el día en que se confirma el pago, con esa fecha.
+- `examen_captura` bloquea primero la acreditación que se renueva, en el mismo orden que la cancelación: las dos a la vez no se traban.
+- Pantallas: «Entregar la credencial» queda en dos pasos (identidad y fotografía; comprobante y entrega). «Credenciales por
+  entregar» distingue a quien espera el pago de su institución. «Mis trámites», el resultado del examen, la hoja del resultado y la
+  ayuda dicen lo mismo.
+- Datos ficticios: las 16 acreditaciones del sistema llevan la fecha de su examen; APD-S-2026-00059 es de una alcaldía que paga
+  en parcialidades. La exportación ordena la bitácora también por su detalle, para que repetirla no cambie el archivo.
+- Pruebas: cuatro casos en `probar-reglas`, 7e y 7f en `probar-concurrencia`, `SOLO=entrega`, `SOLO=fechas`, `SOLO=recorrido` y el
+  examen con y sin parcialidades en `probar-examen`.
+- Revisión de otro hilo: quien espera el pago de su institución lee lo mismo en «Mis trámites», la hoja del resultado y el examen; si se
+  canceló la acreditación que renovaba, las tres dicen que no se emite otra. Pruebas: `SOLO=fechas` y `probar-examen`.
+- En la versión de prueba, la emisión ocurre en el momento del examen, dentro de la línea de tiempo del bloque 242: `probar-tramites`
+  revisa en los cuatro cursos que al aprobar ya esté emitida, que una cancelación posterior la encuentre y que la entrega no quede antes.
+- `SOLO=sin-internet` toca la etiqueta «No» en vez de forzar la casilla oculta: en la 0.185 fallaba en GitHub si la pantalla se
+  desplazaba en ese instante. Las pantallas no cambian.
+- Correo G4: el texto no cambia. Lineamientos: se anota la excepción en el art. 45.

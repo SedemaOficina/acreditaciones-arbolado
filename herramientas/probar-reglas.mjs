@@ -763,7 +763,7 @@ const casos = [
      ${DEJA_DE_CALIFICAR}
      DO $$ BEGIN
        ASSERT (SELECT count(*) FROM caso) = 1;
-       ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT solicitud_id FROM caso)) = 'aprobada';
+       ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT solicitud_id FROM caso)) = 'acreditada';
      END $$;`],
   ['No se inscribe a alguien de otro curso', { codigo: 'otro_curso' }, null, `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id) VALUES (${LISTA_DICT}, ${GRUPO_INTEGRACION});`],
@@ -916,8 +916,6 @@ const casos = [
      ${COMO('sistema', 'tarea-diaria')} ${PERFIL('')}
      UPDATE apd.grupo SET estado = 'concluido' WHERE id = (SELECT id FROM g);
      ${DEJA_DE_CALIFICAR}
-     INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id)
-     SELECT solicitante_id, 'poda', id FROM apd.solicitud WHERE estado = 'aprobada';
      DO $$ BEGIN
        ASSERT (SELECT count(*) FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id
                 WHERE i.grupo_id = (SELECT id FROM g) AND s.estado = 'acreditada') = 9;
@@ -938,9 +936,53 @@ const casos = [
      SELECT id, '2026-12-11', CASE n WHEN 1 THEN 7.0 ELSE 6.9 END, 'sistema-examen', 'examen_web' FROM dos;
      ${DEJA_DE_CALIFICAR}
      DO $$ BEGIN
-       ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 1) = 'aprobada';
+       ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 1) = 'acreditada';
        ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 2) = 'no_acreditada';
      END $$;`],
+  // La acreditación nace al aprobar, con la fecha del examen (arts. 11, 45 y 46; decisión de Liber del 29/12/2026)
+  ['Al aprobar se emite sola: fecha del examen aunque la calificación se registre días después, un año y en «Verificar», sin entregar', 'ok', '2026-12-11 20:00', `
+     CREATE TEMP TABLE g AS SELECT ${GRUPO_EN_CURSO} AS id;
+     ${CALIFICA} INSERT INTO apd.asistencia (inscripcion_id, dia, asistio, capturada_por)
+     SELECT i.id, d, true, 'i' FROM apd.inscripcion i, generate_series(3, 5) d WHERE i.grupo_id = (SELECT id FROM g) AND i.activa; ${VUELVE_A_ATENCION}
+     CREATE TEMP TABLE dos AS SELECT i.id, i.solicitud_id, row_number() OVER (ORDER BY i.id) AS n FROM apd.inscripcion i
+      WHERE i.grupo_id = (SELECT id FROM g) AND i.activa
+        AND (SELECT count(*) FROM apd.asistencia a WHERE a.inscripcion_id = i.id AND a.asistio) = 5 LIMIT 2;
+     SELECT set_config('apd.ahora_simulado', '2026-12-14 10:00-06', true);
+     ${CALIFICA_SISTEMA}
+     INSERT INTO apd.examen (inscripcion_id, presentado_en, calificacion, capturado_por, origen)
+     SELECT id, '2026-12-11', CASE n WHEN 1 THEN 9 ELSE 5 END, 'sistema-examen', 'examen_web' FROM dos;
+     ${DEJA_DE_CALIFICAR}
+     DO $$ BEGIN
+       ASSERT (SELECT a.emitida_en = '2026-12-11' AND a.vigente_desde = '2026-12-11' AND a.vence_en = '2027-12-10' AND a.entregada_en IS NULL
+                 AND v.situacion = 'Vigente' AND v.emitida_en = '2026-12-11'
+                 FROM apd.acreditacion a JOIN dos ON dos.solicitud_id = a.solicitud_id AND n = 1 JOIN apd.verificacion_publica v ON v.numero = a.numero);
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.acreditacion a JOIN dos ON dos.solicitud_id = a.solicitud_id AND n = 2);
+     END $$;`],
+  ['Toda acreditación del sistema lleva la fecha de su examen', 'ok', null, `DO $$ BEGIN
+     ASSERT (SELECT count(*) > 0 AND bool_and(a.emitida_en = e.presentado_en) FROM apd.acreditacion a
+               JOIN apd.inscripcion i ON i.solicitud_id = a.solicitud_id AND i.activa JOIN apd.examen e ON e.inscripcion_id = i.id WHERE a.origen = 'sistema'); END $$;`],
+  ['Con la factura en parcialidades (gobierno) no se emite al aprobar; al liquidar la emite el personal, con la fecha de ese día', 'ok', '2026-12-09 12:00', `
+     DO $$ BEGIN
+       ASSERT (SELECT s.estado = 'aprobada' AND f.metodo_pago = 'PPD' FROM apd.solicitud s JOIN apd.factura f ON f.id = s.factura_id WHERE s.folio = 'APD-S-2026-00059');
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.acreditacion a JOIN apd.solicitud s ON s.id = a.solicitud_id WHERE s.folio = 'APD-S-2026-00059');
+     END $$;
+     ${PERFIL('revision_cotejo')}
+     ${EMITE_APROBADA}
+     DO $$ BEGIN ASSERT (SELECT emitida_en = '2026-12-09' AND vence_en = '2027-12-08' FROM apd.acreditacion WHERE solicitud_id = (SELECT id FROM ap)); END $$;`],
+  ['Si la acreditación que renovaba se canceló, un recálculo que aprueba no la emite ni falla', 'ok', '2026-11-23 10:00', `
+     CREATE TEMP TABLE x AS SELECT i.id AS ins, s.id AS sol, a.id AS acr, s.acreditacion_anterior_id AS ant FROM apd.acreditacion a
+       JOIN apd.solicitud s ON s.id = a.solicitud_id JOIN apd.inscripcion i ON i.solicitud_id = s.id AND i.activa WHERE a.id = ${RENOVADA};
+     SET LOCAL session_replication_role = replica;
+     DELETE FROM apd.acreditacion WHERE id = (SELECT acr FROM x);
+     UPDATE apd.examen SET calificacion = 6, origen = 'examen_web' WHERE inscripcion_id = (SELECT ins FROM x);
+     UPDATE apd.solicitud SET estado = 'no_acreditada' WHERE id = (SELECT sol FROM x);
+     UPDATE apd.acreditacion SET cancelada_en = now(), cancelada_por = 'x', cancelacion_motivo = 'Motivo de la prueba.', cancelacion_fundamento = 'x' WHERE id = (SELECT ant FROM x);
+     SET LOCAL session_replication_role = origin;
+     ${RECALCULA}
+     UPDATE apd.examen SET calificacion = 9 WHERE inscripcion_id = (SELECT ins FROM x);
+     DO $$ BEGIN
+       ASSERT (SELECT estado FROM apd.solicitud WHERE id = (SELECT sol FROM x)) = 'aprobada';
+       ASSERT NOT EXISTS (SELECT 1 FROM apd.acreditacion WHERE solicitud_id = (SELECT sol FROM x)); END $$;`, 'admin'],
   // Recalcular la calificación (P07; decisión de Liber del 20/12/2026, «Recalcular, sin escribir números»): nadie del
   // personal la escribe; sólo el examen en línea la recalcula con las respuestas guardadas, con motivo y dentro del plazo
   ['Con la acreditación emitida la calificación ya no se recalcula', { codigo: 'calificacion_emitida' }, null, `
@@ -960,7 +1002,8 @@ const casos = [
      ${RECALCULA}
      UPDATE apd.examen SET calificacion = 7.5 WHERE inscripcion_id = (SELECT id FROM dos WHERE n = 2);
      DO $$ BEGIN
-       ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 2) = 'aprobada';
+       ASSERT (SELECT s.estado FROM apd.solicitud s JOIN apd.inscripcion i ON i.solicitud_id = s.id JOIN dos ON dos.id = i.id WHERE n = 2) = 'acreditada';
+       ASSERT (SELECT a.emitida_en = '2026-12-11' FROM apd.acreditacion a JOIN apd.inscripcion i ON i.solicitud_id = a.solicitud_id JOIN dos ON dos.id = i.id WHERE n = 2);
        ASSERT EXISTS (SELECT 1 FROM apd.correccion WHERE dato = 'calificacion' AND valor_anterior = '6.9' AND valor_nuevo = '7.5' AND pedida_en = 'recalculo' AND corregida_por = 'sistema-examen');
      END $$;`],
   ['El recálculo pide motivo', { codigo: 'correccion_sin_motivo' }, '2026-12-11 20:00', `
@@ -2184,7 +2227,7 @@ const casos = [
   ['La acreditación corresponde a la persona de la solicitud', { codigo: 'acreditacion_no_corresponde' }, '2026-12-11 10:00', `
      INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id)
      SELECT ${SIN_ACRED}, 'poda', id FROM apd.solicitud WHERE estado = 'aprobada' ORDER BY folio LIMIT 1;`],
-  ['La acreditación se emite con la fecha del día', { codigo: 'emision_con_otra_fecha' }, '2026-12-11 10:00', `
+  ['La que esperaba la liquidación se emite con la fecha del día', { codigo: 'emision_con_otra_fecha' }, '2026-12-11 10:00', `
      INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id, emitida_en)
      SELECT solicitante_id, 'poda', id, '2026-02-26' FROM apd.solicitud WHERE estado = 'aprobada' ORDER BY folio LIMIT 1;`],
   ['La entrega no se registra al emitir', { codigo: 'entrega_al_emitir' }, '2026-12-11 10:00', `
@@ -2371,7 +2414,7 @@ const casos = [
      UPDATE apd.solicitud SET estado = 'enviada' WHERE id = (SELECT id FROM s);`],
   ['Dictaminador: con la poda desde hace menos de 2 años no se solicita (sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-12-09 10:00', `
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
-     VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE origen = 'sistema' AND emitida_en = '2026-11-10' ORDER BY numero LIMIT 1), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
+     VALUES ((SELECT solicitante_id FROM apd.acreditacion WHERE origen = 'sistema' AND tipo_acreditacion = 'poda' AND emitida_en = '2026-11-06' ORDER BY numero LIMIT 1), 'dictaminador', 'nueva', 'licenciatura', 'Biología', 'titulado', 3);`],
   ['Dictaminador: un corte (renovó fuera de la ventana) vuelve a empezar la cuenta (sesión del 23/10)', { codigo: 'poda_menos_de_dos_anios' }, '2026-12-09 10:00', `
      DO $$ BEGIN ASSERT apd.poda_continua_desde((SELECT solicitante_id FROM apd.acreditacion WHERE emitida_en = '2023-05-01')) = '2025-06-30'; END $$;
      INSERT INTO apd.solicitud (solicitante_id, tipo_acreditacion, modalidad, nivel_estudios, carrera, estatus_estudios, anios_experiencia)
@@ -2565,15 +2608,15 @@ const casos = [
 
   // ── Vigencia de la renovada (decisión de Liber del 26/12/2026): a tiempo, desde el vencimiento anterior; vencida, desde la emisión ──
   ['Renovada a tiempo: su vigencia empieza al día siguiente del vencimiento anterior y dura un año (26/12/2026)', 'ok', '2026-12-09 12:00', `DO $$ BEGIN
-     ASSERT (SELECT emitida_en = '2026-11-24' AND vigente_desde = '2027-01-20' AND vence_en = '2028-01-19' FROM apd.acreditacion WHERE id = ${RENOVADA});
+     ASSERT (SELECT emitida_en = '2026-11-20' AND vigente_desde = '2027-01-20' AND vence_en = '2028-01-19' FROM apd.acreditacion WHERE id = ${RENOVADA});
      ASSERT apd.estado_acreditacion(${RENOVADA}) = 'por_iniciar' AND NOT apd.acreditacion_vigente(${RENOVADA});
      ASSERT apd.estado_acreditacion(${RENOVADA_ANTERIOR}) = 'por_vencer' AND apd.acreditacion_vigente(${RENOVADA_ANTERIOR});
      -- Ni un día sin acreditación ni dos vigentes el mismo día
      ASSERT apd.acreditacion_vigente(${RENOVADA_ANTERIOR}, '2027-01-19') AND NOT apd.acreditacion_vigente(${RENOVADA}, '2027-01-19');
      ASSERT apd.acreditacion_vigente(${RENOVADA}, '2027-01-20') AND NOT apd.acreditacion_vigente(${RENOVADA_ANTERIOR}, '2027-01-20');
-     ASSERT apd.estado_acreditacion(${RENOVADA}, '2026-11-23') = 'no_emitida'; END $$;`],
+     ASSERT apd.estado_acreditacion(${RENOVADA}, '2026-11-19') = 'no_emitida'; END $$;`],
   ['Renovada ya vencida la anterior: su vigencia cuenta desde la emisión (26/12/2026)', 'ok', '2026-12-09 12:00', `DO $$ BEGIN
-     ASSERT (SELECT n.emitida_en = '2026-11-24' AND n.vigente_desde = '2026-11-24' AND n.vence_en = '2027-11-23' FROM apd.acreditacion n
+     ASSERT (SELECT n.emitida_en = '2026-11-20' AND n.vigente_desde = '2026-11-20' AND n.vence_en = '2027-11-19' FROM apd.acreditacion n
               JOIN apd.solicitud s ON s.id = n.solicitud_id JOIN apd.acreditacion v ON v.id = s.acreditacion_anterior_id
              WHERE v.vence_en = '2026-11-15'); END $$;`],
   ['«Verificar» dice «Por iniciar» de la renovada que todavía no empieza, y «Vigente» de la anterior (26/12/2026)', 'ok', '2026-12-09 12:00', `DO $$ BEGIN
