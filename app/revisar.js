@@ -122,9 +122,9 @@
     /* El correo que sale con la revisión (Liber, 14/12/2026; app/correos.js): S5 validada con su cita, S2 con observaciones,
        S6 rechazada, S7 cerrada sin más oportunidades. Lo que dice sale de lo recién guardado. */
     function correoDeLaRevision(desenlace, d) {
-      const correo = (clave, mas) => APD_CORREO.muestra($('section[data-resultado]'), { clave, para: 'personal', a: APD_CORREO.de(p), datos: Object.assign({ folio: s.folio }, mas) });
+      const correo = (clave, mas, caso = '') => APD_CORREO.muestra($('section[data-resultado]'), { clave, caso, para: 'personal', a: APD_CORREO.de(p), datos: Object.assign({ folio: s.folio }, mas) });
       if (desenlace === 'rechazada') return correo('S6');
-      if (desenlace === 'cerrada') return correo('S7');
+      if (desenlace === 'cerrada') return correo('S7', APD.tuvoCita(datos, s) ? { sede: APD.sede(datos).nombre, informes: APD.informes(datos) } : {}, APD.tuvoCita(datos, s) ? 'con_cita' : '');
       return APD.cargar().then((nuevos) => {
         const s2 = nuevos.solicitud.find((x) => x.folio === folio) || s;
         if (desenlace === 'validada') return correo('S5', { cita: fechaLarga(d.cita_fecha, { hora: d.cita_hora }), sede: APD.sede(nuevos).nombre, publico: s2.factura_con_datos === false });
@@ -177,7 +177,14 @@
     pintaFranja();
     // En una renovación sólo la constancia fiscal es obligatoria; lo demás se carga si la persona lo actualizó
     // (decisión 2026-10-14): se dice aquí para que no parezca que faltan documentos
+    // Qué documentos trae una renovación, según el caso (auditoría 2026-12-29, C2-02: decía siempre que sólo la constancia)
     $('[data-renovacion]').hidden = s.modalidad !== 'renovacion';
+    if (s.modalidad === 'renovacion') {
+      const sinArchivos = APD.sinArchivosPrevios(datos, datos.acreditacion.find((a) => a.id === s.acreditacion_anterior_id), s.id);
+      const publico = s.factura_con_datos === false;
+      $('[data-renovacion]').textContent = `${sinArchivos ? 'Primera renovación de una acreditación del registro anterior: la persona carga todos sus documentos'
+        : 'Renovación: la persona solo carga los documentos que cambiaron o ya no están vigentes'}${publico ? '. No lleva constancia de situación fiscal: pidió su factura a público en general.' : sinArchivos ? '.' : ', y su constancia de situación fiscal.'}`;
+    }
     if (ultima) {
       const caja = $('[data-ultima-oportunidad]');
       caja.hidden = false;
@@ -515,6 +522,21 @@
     $('[data-cita-hasta]').textContent = fechaCorta(plazo.hasta);
     P.pintaCargaCitas(datos, $('[data-carga-cita]'));
 
+    /* La reducción anual de la cuota (Liber, 29/12/2026): se pregunta a quien trabaja en la Secretaría y todavía no paga, si hay
+       una vigente. Quien ya la tenía la conserva; sin una vigente, se dice que paga la cuota completa */
+    if (APD.esDeLaSecretaria(datos, s) && !s.lista_para_curso_en) {
+      const [con, sin] = [true, false].map((x) => APD.montoAlValidar(datos, s, x));
+      const monto = (x) => (x.pago_monto != null ? APD.moneda(x.pago_monto) : 'la cuota vigente');
+      const pregunta = con.reduccion_porcentaje && !s.reduccion_porcentaje;
+      ponValor('reduccion_aplica', pregunta ? 'si' : 'no');
+      $('[data-reduccion-si]').textContent = `Paga ${monto(con)}: se le descuenta el ${con.reduccion_porcentaje} %.`;
+      $('[data-reduccion-no]').textContent = `Paga la cuota completa: ${monto(sin)}.`;
+      const nota = $('[data-reduccion-nota]');
+      nota.hidden = Boolean(pregunta);
+      $('.aviso-texto', nota).textContent = s.reduccion_porcentaje ? `Conserva su reducción de ${s.reduccion_porcentaje} %: paga ${monto(con)}.`
+        : `Trabaja en la Secretaría, pero hoy no hay una reducción de la cuota vigente: paga la cuota completa, ${monto(sin)}.`;
+    }
+
     /* ----- Los pasos (decisión de Liber del 24/10/2026) -----
        Antes de iniciar el formulario: ya se quitaron los pasos que no aplican (perfil y documentos que no trae). El
        primer paso no lleva «Atrás» (la nota de obligatorias de D33 se quitó el 14/12/2026: basta el asterisco); el último documento lleva a «Resultado». */
@@ -613,7 +635,7 @@
         const desenlace = {
           // Con su «Qué sigue», como el de observaciones (auditoría 2026-10-18, D21)
           validada: { tono: 'ok', titulo: `Validada: cita el ${fechaLarga(d.cita_fecha, { hora: d.cita_hora })}`,
-            texto: `${nombre} ya ve en «Mis trámites» su cita de cotejo documental en el ${APD.sede(datos).nombre} y los datos para pagar.`,
+            texto: `${nombre} ya ve en «Mis trámites» su cita de cotejo documental en el ${APD.sede(datos).nombre} y los datos para pagar${d.reduccion_autorizada === 'si' ? ` ${APD.moneda(APD.montoAlValidar(datos, s, true).pago_monto)}, con su reducción` : ''}.`,
             pasos: [`${nombre} paga los derechos e imprime su comprobante.`, `Acude a su cita el ${fechaLarga(d.cita_fecha, { hora: d.cita_hora })} con su identificación oficial, los originales de sus documentos y su comprobante.`,
               'En la cita, el personal coteja sus documentos y su pago en «Cotejo documental».'] },
           con_observaciones: { tono: 'atencion', titulo: `Con observaciones: ${observados === 1 ? '1 documento regresa' : `${observados} documentos regresan`} a la persona`,

@@ -198,7 +198,16 @@
      arts. 8 y 38). El lugar es un nombre propio que escribe el personal: se muestra tal cual, como dato («Lugar del examen:
      …»), sin meterlo en una oración que le pida artículo. horaExamen: 'HH:MM' o '' (vacía: no se dice una hora aparte). */
   function lugarCurso(d) { return limpia(parametroTexto(d, 'curso_lugar') || '') || `Sede: ${sede(d).nombre}`; }
-  function lugarExamen(d) { return limpia(parametroTexto(d, 'examen_lugar') || '') || `Sede: ${sede(d).nombre}`; }
+  /* Dónde es el curso de un grupo, en un solo lugar para la persona, el personal, el aviso y la lista de asistencia (auditoría
+     2026-12-29, B2-01: la persona leía la sede y el personal, el aula). Si el lugar cambia en «Configuración», lo toman
+     también los grupos ya confirmados (decisión 7 a); el que ya terminó o se canceló conserva el suyo, con el lugar y las horas
+     de su examen: la base los guarda al cerrarlo (apd.grupo.curso_lugar, hora_salida, examen_lugar y examen_hora). */
+  const cerrado = (g) => Boolean(g) && ['concluido', 'cancelado'].includes(g.estado);
+  function lugarDelGrupo(d, g) { return (cerrado(g) && g.curso_lugar) || lugarCurso(d); }
+  function horaSalida(d, g) { return hhmm((cerrado(g) && g.hora_salida) || parametroTexto(d, 'curso_hora_salida') || '15:00'); }
+  /* ¿El lugar está en la sede? Sólo entonces lleva su dirección y su mapa: en otro sitio serían falsos */
+  const enLaSede = (d, lugar) => normaliza(lugar).includes(normaliza(sede(d).nombre));
+  function lugarExamen(d, g) { return (cerrado(g) && g.examen_lugar) || limpia(parametroTexto(d, 'examen_lugar') || '') || `Sede: ${sede(d).nombre}`; }
   /* Quien firma la credencial (parámetros credencial_firmante_nombre y _cargo; NADF-001-RNAT-2015, numeral 5.5, inciso f).
      null mientras alguno siga «[pendiente]». La credencial guarda el que había al emitirse: un cambio no altera las ya
      emitidas. */
@@ -219,7 +228,7 @@
   }
   // Con un grupo, su hora propia si el área la cambió para ese caso (apd.grupo.examen_hora; configuración, bloque 4)
   function horaExamen(d, g) {
-    const v = String((g && g.examen_hora) || parametroTexto(d, 'examen_hora') || '').trim();
+    const v = String((g && g.examen_hora) || (cerrado(g) && g.examen_lugar ? '' : parametroTexto(d, 'examen_hora')) || '').trim();
     return /^\d{1,2}:\d{2}/.test(v) ? hhmm(v.padStart(5, '0')) : '';
   }
   /* La pantalla «Configuración» (bloque 3, decisiones de Liber del 13/12/2026), con las mismas reglas que
@@ -397,9 +406,12 @@
 
   /* El día (AAAA-MM-DD, Ciudad de México) de una fecha y hora; una fecha sola (AAAA-MM-DD) es ese mismo día */
   const diaDe = (iso) => (iso ? aFecha(iso).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }) : null);
-  /* Una cita en pausa sólo dura su día: después ya no se retoma y la solicitud regresa con observaciones (P80) */
+  /* Una pausa sólo dura el día en que se puso: después ya no se retoma y la solicitud regresa con observaciones (P80). Es ese
+     día, como en la base (apd.cita.pausada_en), y no el de la cita: la que se atiende un día después nacía vencida
+     (auditoría 2026-12-29, B8-01). */
+  const diaDePausa = (s) => (s && s.cotejo_pausa ? diaDe(s.cotejo_pausa.desde || s.cotejo_pausa.cita_en || s.cita_en) : null);
   function pausaVencida(datos, s) {
-    return Boolean(s && s.cotejo_pausa) && diaDe(s.cotejo_pausa.cita_en || s.cita_en) < hoy(datos);
+    return Boolean(s && s.cotejo_pausa) && diaDePausa(s) < hoy(datos);
   }
   /* Cerrada por no presentarse dos veces a la cita de cotejo: se distingue por el motivo que guarda la base
      («No se presentó a su cita de cotejo N veces.», 03-apd-reglas.sql), no por un dato propio de la prueba (alta 5) */
@@ -820,6 +832,50 @@
     const vigente = c.monto != null && c.vigente_desde && c.vigente_desde <= hoy(datos);
     return { monto: vigente ? Number(c.monto) : null, texto: vigente ? moneda(c.monto) : null, fundamento: c.fundamento || '', concepto: c.concepto || 'Reposición de la credencial' };
   }
+  /* La reducción anual de la cuota de los cursos para el personal de la Secretaría (Liber, 29/12/2026), como la base
+     (apd.reduccion_cuota y apd.solicitud_cambio): la que hoy está vigente o null */
+  const reduccionVigente = (datos) => (datos.reduccion_cuota || []).find((r) => diaDe(r.vigente_desde) <= hoy(datos) && hoy(datos) <= diaDe(r.vigente_hasta)) || null;
+  const esDeLaSecretaria = (datos, s) => /^sedema(_|$)/.test(((datos.organizacion || []).find((o) => o.id === s.organizacion_id) || {}).clave || '');
+  const menosReduccion = (cuota, porcentaje) => Math.round(Number(cuota) * (100 - porcentaje)) / 100;
+  /* Lo que paga una solicitud: el monto que se le indicó al darle la cita o, si entonces aún no había, el vigente de su
+     curso. { importe, texto (vacío sin monto), reduccion («75 % de $1,200.00…», vacía si no tiene) } */
+  function montoDelCurso(datos, s) {
+    const c = curso(datos, s.tipo_acreditacion, s.modalidad) || {};
+    const importe = s.pago_monto != null ? Number(s.pago_monto) : c.pago_monto != null ? Number(c.pago_monto) : null;
+    return { importe, texto: importe != null ? moneda(importe) : '',
+      reduccion: s.reduccion_porcentaje && s.pago_cuota != null ? `${s.reduccion_porcentaje} % de ${moneda(s.pago_cuota)}, para personal de la Secretaría` : '' };
+  }
+  /* El monto que la base pone al validar la solicitud, con la reducción si la tiene autorizada */
+  function montoAlValidar(datos, s, autorizada) {
+    const c = curso(datos, s.tipo_acreditacion, s.modalidad) || {};
+    const cuota = s.pago_cuota != null && s.pago_monto != null ? s.pago_cuota : s.pago_monto != null ? s.pago_monto : c.pago_monto != null ? c.pago_monto : null;
+    const nueva = autorizada && !s.reduccion_porcentaje && esDeLaSecretaria(datos, s) ? reduccionVigente(datos) : null;
+    const [anio, porcentaje] = !autorizada ? [null, null] : nueva ? [nueva.anio, nueva.porcentaje] : [s.reduccion_anio || null, s.reduccion_porcentaje || null];
+    return { reduccion_autorizada: autorizada, reduccion_anio: anio, reduccion_porcentaje: porcentaje, pago_cuota: cuota,
+      pago_monto: cuota == null ? null : menosReduccion(cuota, porcentaje || 0) };
+  }
+  /* Al corregir para quién trabaja: si ya no es la Secretaría, pierde la reducción y paga la cuota completa; con el pago ya
+     verificado, lo que pagó no cambia (apd.solicitud_cambio). Devuelve lo que cambia o null */
+  function sinReduccion(datos, s, nueva) {
+    if (!s.reduccion_autorizada || s.lista_para_curso_en || s.factura_id || esDeLaSecretaria(datos, nueva)) return null;
+    return { reduccion_autorizada: null, reduccion_anio: null, reduccion_porcentaje: null, pago_monto: s.pago_cuota != null ? s.pago_cuota : s.pago_monto };
+  }
+  /* Registrar la reducción de un año o corregir una ya registrada (anio), como apd.reduccion_cuota_cambio: { error, campo }
+     o { anio } */
+  function reglaReduccion(datos, r, anio) {
+    const [desde, hasta] = [String(r.vigente_desde || ''), String(r.vigente_hasta || '')];
+    if (!Number.isInteger(r.porcentaje) || r.porcentaje < 1 || r.porcentaje > 99) return { campo: 'porcentaje', error: 'Escriba un número entero de 1 a 99, sin el signo %.' };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(desde)) return { campo: 'vigente_desde', error: 'Escriba la fecha como dd/mm/aaaa.' };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(hasta)) return { campo: 'vigente_hasta', error: 'Escriba la fecha como dd/mm/aaaa.' };
+    if (hasta < desde) return { campo: 'vigente_hasta', error: 'Debe ser el mismo día en que empieza o uno posterior.' };
+    if (hasta.slice(0, 4) !== desde.slice(0, 4)) return { campo: 'vigente_hasta', error: `Debe ser del mismo año en que empieza (${desde.slice(0, 4)}): la de otro año se registra aparte.` };
+    const suyo = Number(desde.slice(0, 4));
+    if (anio) return suyo === anio ? { anio } : { campo: 'vigente_desde', error: `Esta es la reducción de ${anio}: la de otro año se registra aparte.` };
+    if (hasta < hoy(datos)) return { campo: 'vigente_hasta', error: 'Esa vigencia ya terminó: registre la de este año o la del siguiente.' };
+    if (suyo > Number(hoy(datos).slice(0, 4)) + 1) return { campo: 'vigente_desde', error: 'Registre la de este año o la del siguiente.' };
+    if ((datos.reduccion_cuota || []).some((x) => x.anio === suyo)) return { campo: 'vigente_desde', error: `La reducción de ${suyo} ya está registrada: corríjala en la lista.` };
+    return { anio: suyo };
+  }
   const moneda = (n) => Number(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 
   /* Sábados y domingos inhábiles; sin calendario de días festivos (decisión del 26/10/2026, P150 resuelto) */
@@ -888,12 +944,17 @@
     'esta', 'este', 'estos', 'estas', 'ese', 'esa', 'su', 'sus', 'tu', 'tus', 'le', 'les', 'hay', 'falta', 'faltan', 'tiene', 'tienen',
     'debe', 'deben', 'corresponde', 'aparece', 'aparecen', 'viene', 'vienen', 'muestra', 'dice', 'trae', 'carga', 'cargaste', 'sube',
     'corrige', 'revisa', 'vuelve', 'envía', 'agrega', 'incluye', 'por', 'para', 'con', 'sin', 'de', 'del', 'en', 'al', 'ya', 'solo',
-    'sólo', 'pertenece', 'presenta', 'presentaste', 'necesita', 'necesitas', 'puede', 'puedes', 'fue', 'son', 'era', 'parece']);
+    'sólo', 'pertenece', 'presenta', 'presentaste', 'necesita', 'necesitas', 'puede', 'puedes', 'fue', 'son', 'era', 'parece', 'vence', 'venció', 'tuvo', 'contiene', 'cubre']);
   function observacionDe(nombreDoc, texto) {
     let t = paraTi(texto);
     const n = normaliza(nombreDoc);
     const sin = t.match(/^(?:el|la|los|las)\s+(.*)$/i);
-    if (sin && n && normaliza(sin[1]).startsWith(`${n} `)) t = sin[1].slice(nombreDoc.length).trim();
+    // Sólo si lo que sigue abre una oración: «El comprobante de domicilio corregido no muestra…» quedaba en «corregido no
+    // muestra…» (auditoría 2026-12-29, C5-07)
+    if (sin && n && normaliza(sin[1]).startsWith(`${n} `)) {
+      const resto = sin[1].slice(nombreDoc.length).trim();
+      if (INICIOS_COMUNES.has((resto.match(/^\p{L}+/u) || [''])[0].toLocaleLowerCase('es-MX'))) t = resto;
+    }
     const primera = (t.match(/^\p{L}+/u) || [''])[0];
     if (/^\p{Lu}\p{Ll}/u.test(t) && INICIOS_COMUNES.has(primera.toLocaleLowerCase('es-MX'))) t = t.charAt(0).toLocaleLowerCase('es-MX') + t.slice(1);
     return t ? `${nombreDoc}: ${t}` : nombreDoc;
@@ -1401,6 +1462,14 @@
       solicitudes: datos.solicitud.filter((s) => s.estado === 'con_observaciones' && limiteCorreccion(datos, s) === iso) };
   }
   /* El último día de la revisión documental: dias_habiles_revision días hábiles después del envío o del reenvío (P199) */
+  /* Quien viene del registro anterior (Kobo) no tiene documentos guardados: su primera renovación los lleva todos (la base:
+     faltan_documentos_kobo). «salvo» es la solicitud que se está viendo, que no cuenta como trámite anterior. */
+  function sinArchivosPrevios(datos, a, salvo) {
+    return Boolean(a) && a.origen === 'kobo'
+      && !datos.solicitud.some((s) => s.solicitante_id === a.solicitante_id && s.id !== salvo && datos.documento.some((d) => d.solicitud_id === s.id));
+  }
+  /* ¿Ya tuvo cita de cotejo documental? Con la cita recibió los datos para pagar: pudo haber pagado */
+  const tuvoCita = (datos, s) => (datos.cita || []).some((c) => c.solicitud_id === s.id);
   const limiteRevision = (datos, s) => sumaHabiles(diaDe(s.estado_desde), parametro(datos, 'dias_habiles_revision') || 10);
 
   /* La factura del pago frente a la solicitud que ampararía (bloque 2 de facturación; decisiones de Liber del 11/12/2026),
@@ -1459,9 +1528,9 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, anotaUso, quedaSesion, contrasenaCorrecta, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, enParcialidades, renuevaCancelada, esperaLiquidacion, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, rangoDe, enMB, diasInhabiles, sede, pago, activa, limpia, opciones,
+    lugarDelGrupo, horaSalida, enLaSede, diaDePausa, sinArchivosPrevios, tuvoCita, solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, enParcialidades, renuevaCancelada, esperaLiquidacion, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, rangoDe, enMB, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, habilesEntre, diaFinal,
-    perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
+    perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, reduccionVigente, esDeLaSecretaria, montoDelCurso, montoAlValidar, sinReduccion, reglaReduccion, moneda,
     el, letrero, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
     perfilAcademico, SUPERIORES, correoEnUso, correoEnUsoTexto, avisa, materialPublicado, examenesPorPreparar, CON_MATERIAL, tamano,
     telefonoTexto, reglaFactura, reglaFacturaReposicion, esGobierno

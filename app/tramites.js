@@ -46,6 +46,8 @@
      parámetro sede_mapa (APD.sede). Devuelve [valor, porConfirmar] para datosLista. */
   function lugarDato(datos, nombre) {
     const lugar = APD.sede(datos);
+    // Un curso en otro sitio no lleva la dirección del Vivero (auditoría 2026-12-29, B2-01)
+    if (!APD.enLaSede(datos, nombre)) return [nombre];
     if (!lugar.direccion) return [nombre, 'dirección y referencias para llegar.'];
     const texto = `${nombre}, ${lugar.direccion}`;
     // La última palabra y el icono van juntos: el icono nunca queda solo en un renglón
@@ -172,7 +174,8 @@
       ficha.append(el('p', { class: 'ficha-sigue', texto: 'Venció hace más de un año: para obtenerla de nuevo haces una solicitud nueva.' }));
     } else if (!o.disponible && a.tipo_acreditacion === 'dictaminador' && /poda y derribo/.test(o.motivo || '') && ['por_vencer', 'vencida_renovable'].includes(sit)) {
       // Dictaminador por renovar con la poda vencida (R43 y R05): se dice por qué no aparece «Renovar» y qué hacer
-      ficha.append(el('p', { class: 'ficha-sigue', texto: 'Para renovarla necesitas tener vigente tu acreditación de poda y derribo: renueva primero la de poda.' }));
+      ficha.append(el('p', { class: 'ficha-sigue', 'data-poda-primero': '', texto: `Para renovarla necesitas tener vigente tu acreditación de poda y derribo: ${
+        !op.poda.disponible ? 'termina primero tu trámite de poda' : op.poda.modalidad === 'nueva' ? 'haz primero una solicitud nueva de poda' : 'renueva primero la de poda'}.` }));
     } else if (!o.disponible && o.motivo && sit === 'vigente') {
       ficha.append(el('p', { class: 'ficha-sigue texto-gris', texto: o.motivo.replace(/^Tu acreditación \S+ vence el [^.]+\. /, '') }));
     }
@@ -235,9 +238,7 @@
     const citaNueva = s.estado === 'validada_en_linea' && s.cita_motivo && s.cita_anterior;
     // En una cita en pausa la persona ya está en su cita: los datos de pago ya no van
     if (s.estado === 'validada_en_linea' && c && !s.cotejo_pausa && !pagada) {
-      // El monto que se le indicó al darle la cita; si entonces aún no había, el vigente de su curso
-      const importe = s.pago_monto != null ? s.pago_monto : c.pago_monto;
-      const monto = importe != null ? Number(importe).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }) : null;
+      const monto = APD.montoDelCurso(datos, s);
       // Con el icono de su tono, como todo aviso del estándar (auditoría 2026-10-20, C6-08)
       extra.push(el('div', { class: 'aviso' }, [APD.icono('info'),
         el('div', { class: 'aviso-texto aviso-pila' }, [
@@ -245,7 +246,8 @@
           citaNueva ? el('p', { texto: 'Si ya pagaste, no pagues otra vez: lleva el comprobante de ese pago.' }) : null,
           APD.datosLista([
             ['Concepto', c.pago_concepto, 'texto oficial del concepto de pago.'],
-            ['Monto', monto || 'Sin monto', 'lo fija la Gaceta Oficial.'],
+            ['Monto', monto.texto || 'Sin monto', 'lo fija la Gaceta Oficial.'],
+            ['Reducción', monto.reduccion],
             ['Referencia', s.pago_referencia, 'formato de la referencia de pago.']
           ]),
           s.pago_monto == null && c.pago_fundamento ? el('p', { class: 'texto-gris', texto: c.pago_fundamento }) : null,
@@ -267,7 +269,7 @@
         // Hora de entrada del grupo (la misma todos los días) y la de salida del curso: de 9:00 a 15:00 (P91, sesión de
         // trabajo del 23/10/2026; parámetros curso_hora_entrada y curso_hora_salida)
         const sinHora = g.grupo.hora_entrada ? null : 'hora de entrada.';
-        const salida = APD.parametroTexto(datos, 'curso_hora_salida') || '15:00';
+        const salida = APD.horaSalida(datos, g.grupo);
         // El quinto día del curso de primera vez: repaso de conocimientos y examen final (sesión de trabajo del 23/10/2026)
         const final = APD.diaFinal(c);
         // Con el curso ya empezado no se dice «Preséntate el …» (día pasado): en qué día va y cuándo es el examen
@@ -280,11 +282,11 @@
            como lo que se recuerda (decisión 16 b): «martes 13 de octubre de 2026 a las 09:00» (APD.fechaLarga). */
         const larga = (iso, hora) => fechaLarga(iso, { hora });
         // Dónde (y a qué hora, si el área fijó una aparte): parámetros examen_lugar y examen_hora (configuración, 13/12/2026)
-        const examen = ultimo ? `${larga(ultimo, APD.horaExamen(datos, g.grupo) || undefined)} · ${APD.lugarExamen(datos)}` : '';
+        const examen = ultimo ? `${larga(ultimo, APD.horaExamen(datos, g.grupo) || undefined)} · ${APD.lugarExamen(datos, g.grupo)}` : '';
         // Primero cuándo y dónde; después en qué día va (o cuándo termina) y el examen
         cursoCaja = el('div', { class: 'ficha-cita' }, [datosLista([
           [empezo ? 'Tu curso empezó el' : 'Preséntate el', larga(g.grupo.fecha_inicio, g.grupo.hora_entrada), sinHora],
-          ['Lugar del curso', ...lugarDato(datos, g.grupo.sede)],
+          ['Lugar del curso', ...lugarDato(datos, APD.lugarDelGrupo(datos, g.grupo))],
           ['Horario', g.grupo.hora_entrada ? `De ${APD.hhmm(g.grupo.hora_entrada)} a ${salida}, todos los días del curso` : `Hasta las ${salida}`],
           empezo && c && dia <= c.dias_duracion ? ['Hoy es el día', `${dia} de ${c.dias_duracion}${dia === c.dias_duracion && final !== 'Examen' ? ` · ${final.toLowerCase()}` : ''}`] : ['El curso termina el', ultimo && larga(ultimo)],
           [final === 'Examen' ? 'Examen' : `Día ${c.dias_duracion}: ${final.toLowerCase()}`, examen]])]);
@@ -297,11 +299,19 @@
           // De lunes a viernes, con el último día de repaso y examen (ajustes del equipo, 25/10/2026: duración y quinto día)
           sigue = { texto: `Tu curso dura ${c.dias_duracion} ${unDia ? 'día' : 'días, de lunes a viernes'}.`, pasos: [
             unDia ? 'Asiste al curso completo: sin esa asistencia no puedes presentar el examen.' : `Asiste al menos ${c.dias_minimos_asistencia} de los ${c.dias_duracion} días: con menos no puedes presentar el examen.`,
-            unDia ? `Al terminar presentas el examen. Lugar: ${APD.lugarExamen(datos)}.`
-              : `El día ${c.dias_duracion} presentas el examen. Lugar: ${APD.lugarExamen(datos)}.`,
+            unDia ? `Al terminar presentas el examen. Lugar: ${APD.lugarExamen(datos, g.grupo)}.`
+              : `El día ${c.dias_duracion} presentas el examen. Lugar: ${APD.lugarExamen(datos, g.grupo)}.`,
             'Lleva tu identificación oficial: sin ella no hay examen.',
             `Apruebas con ${Number(c.calificacion_minima).toFixed(1)} o más, y ese día recoges tu credencial.`
           ] };
+          /* Su examen se suspendió (auditoría 2026-12-29, C7-03: decía «El día 5 presentas el examen»): el motivo y qué hacer,
+             con las palabras que leyó en la pantalla del examen. Qué pasa si ya no lo termina está por decidir (P241). */
+          const susp = g.ins.examen_suspendido;
+          if (susp) {
+            cambio.push(FormKit.aviso(el('div', { class: 'aviso', 'data-examen-suspendido': '' }), { tono: 'advertencia', titulo: 'Tu examen está suspendido', texto: `Motivo: ${APD.paraTi(susp.motivo)}` }));
+            sigue = { pasos: hoy <= ultimo ? ['Habla con quien aplica el examen.', 'Tus respuestas quedaron guardadas; si vas a seguir, te da un código nuevo.']
+              : [`Acude al ${lugar.nombre}, ${APD.informes(datos)}: ahí te dicen cómo sigue tu trámite.`] };
+          }
         }
       } else {
         pares.push(['Grupo', g.grupo.folio]);
@@ -325,7 +335,7 @@
     const vencida = APD.pausaVencida(datos, s);
     if (vencida) {
       // La pausa sólo dura el día de la cita: ya no se carga aquí (auditoría integral, alta 6)
-      sigue = { texto: `La pausa de tu cita del ${fechaCorta(s.cotejo_pausa.cita_en || s.cita_en)} venció: solo duraba ese día.`, pasos: ['La Secretaría regresa tu solicitud con observaciones.', 'Cuando la veas así, corrige el documento que no coincidió y reenvía tu solicitud.', 'Después de revisarla otra vez, recibes una cita nueva.'] };
+      sigue = { texto: `La pausa del ${fechaCorta(APD.diaDePausa(s))} venció: solo duraba ese día.`, pasos: ['La Secretaría regresa tu solicitud con observaciones.', 'Cuando la veas así, corrige el documento que no coincidió y reenvía tu solicitud.', 'Después de revisarla otra vez, recibes una cita nueva.'] };
     } else if (s.estado === 'validada_en_linea' && s.cotejo_pausa) {
       const pausa = s.cotejo_pausa;
       const vigentes = datos.documento.filter((d) => d.solicitud_id === s.id && d.vigente && pausa.docs.includes(d.requisito));
@@ -348,7 +358,9 @@
     const reabierta = corregidos.find((x) => x.dato === 'estado_solicitud' && x.corregida_en === s.estado_desde);
     // Lo que cambió va arriba de la ficha, antes de los datos (propuesta «Avisos y confirmaciones», 2026-10-17): cita
     // nueva por no presentarse o por no traer el comprobante de pago, observaciones del cotejo, grupo cancelado
-    if (citaNueva) {
+    // En pausa, la persona ya está en su cita: ni la inasistencia ni los pasos de la cita nueva vienen al caso; taparían qué
+    // documento cargar hoy (auditoría 2026-12-29, B2-02)
+    if (citaNueva && !s.cotejo_pausa) {
       // Sin pago, el aviso ya trae sus pasos; no se repiten abajo
       if (s.cita_motivo === 'sin_pago') sigue = '';
       else if (!pagada) sigue = { pasos: ['Si ya pagaste, lleva el comprobante de ese pago; si no, paga con los datos de abajo.', 'Reúne los originales de tus documentos, sin copias.', `Acude a tu cita nueva ${acudeEl} con tus documentos, tu comprobante y tu identificación oficial.`] };
@@ -388,10 +400,12 @@
       sigue = 'No te presentaste a tu cita de cotejo documental por segunda vez y tu solicitud se cerró. Puedes iniciar una solicitud nueva.';
     }
     // Se agotaron las oportunidades de corrección (ajustes del equipo, 25/10/2026): el motivo y una sola acción principal,
-    // «Iniciar una solicitud nueva»; todavía no había pagado, así que la nueva se puede iniciar de inmediato
+    // «Iniciar una solicitud nueva»
     const sinOportunidades = APD.cerradaSinOportunidades(s);
     if (sinOportunidades) {
       sigue = 'En la revisión de tu última corrección siguieron las observaciones y tu solicitud se cerró. Puedes iniciar una solicitud nueva de inmediato.';
+      // Quien ya tuvo cita pudo haber pagado (auditoría 2026-12-29, B2-03); qué procede con ese pago está en P233
+      if (APD.tuvoCita(datos, s)) sigue += ` Si ya pagaste, acude al ${lugar.nombre} con tu comprobante, ${APD.informes(datos)}.`;
     }
     // No era la persona en su cita (art. 36; auditoría C8, D4): la solicitud se concluyó y la cuenta queda bloqueada
     const noEra = s.estado === 'concluida_sin_atender' && s.motivo_cierre === APD.MOTIVO_NO_ES_LA_PERSONA;
@@ -442,7 +456,11 @@
       }
       // El plazo de la revisión (P02, P199): dias_habiles_revision días hábiles desde que la enviaste o la reenviaste. Va en
       // el paso 1, no en un párrafo aparte que repetía «la Secretaría la revisa» (Liber, 14/12/2026)
-      sigue = Object.assign({}, sigue, { pasos: [`La Secretaría revisa que tus documentos estén completos y correctos en un máximo de ${APD.parametro(datos, 'dias_habiles_revision') || 10} días hábiles: a más tardar el ${fechaCorta(APD.limiteRevision(datos, s))}.`, ...sigue.pasos.slice(1)] });
+      const limiteRev = APD.limiteRevision(datos, s);
+      // Con el plazo pasado no se promete una fecha que ya venció (auditoría 2026-12-29, C5-08)
+      if (limiteRev < APD.hoy(datos)) cambio.push(FormKit.aviso(el('div', { class: 'aviso', 'data-revision-atrasada': '' }), { tono: 'neutro', titulo: 'La revisión va con retraso',
+        texto: [`Debía terminar el ${fechaCorta(limiteRev)}. Tu solicitud sigue en trámite y no tienes que enviarla otra vez.`, `Si quieres saber cómo va, acude al ${lugar.nombre}, ${APD.informes(datos)}.`] }));
+      sigue = Object.assign({}, sigue, { pasos: [limiteRev < APD.hoy(datos) ? 'La Secretaría termina de revisar que tus documentos estén completos y correctos.' : `La Secretaría revisa que tus documentos estén completos y correctos en un máximo de ${APD.parametro(datos, 'dias_habiles_revision') || 10} días hábiles: a más tardar el ${fechaCorta(limiteRev)}.`, ...sigue.pasos.slice(1)] });
     }
 
     const ins = datos.inscripcion.filter((i) => i.solicitud_id === s.id).pop();
@@ -514,6 +532,7 @@
       : s.estado === 'validada_en_linea' && s.cita_motivo ? estado('Acude a tu cita nueva', 'pend')
         : porInasistencia ? estado('Cerrada: no te presentaste', 'error')
           : noEra ? estado('Concluida: identidad sin confirmar', 'error')
+          : s.estado === 'inscrita' && g && g.ins.examen_suspendido ? estado('Examen suspendido', 'pend')
           : s.estado === 'inscrita' && g && g.grupo && g.grupo.estado === 'en_integracion' ? estado('Grupo por confirmar', 'marcha')
           : APD.estadoSolicitud(s);
     return el('article', { class: 'ficha', 'data-folio': s.folio }, [
