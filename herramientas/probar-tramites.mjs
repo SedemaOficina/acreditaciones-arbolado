@@ -42,7 +42,7 @@ async function cancela(pg, folio, pid, quien) {
 
 // ── Los cuatro cursos, de la solicitud a la verificación pública. Dictaminador renovación va después de renovar la poda, con la
 //    misma persona y en el mismo navegador: dos trámites seguidos ──
-// Safari, al enviar desde abajo de la página, da el foco sin ir hasta ahí (formularios 1.10.3): se imita para que la prueba lo vea
+// Safari, al enviar desde abajo de la página, da el foco sin ir hasta ahí (formularios 1.10.4): se imita para que la prueba lo vea
 const comoSafari = () => { if (window.comoSafari) return; window.comoSafari = true; const foco = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function () { foco.call(this, { preventScroll: true }); }; };
 async function curso(x, bien, clave, { cuenta, url, fecha = '16/12/2026' }) {
   const { pg } = x;
