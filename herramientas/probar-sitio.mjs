@@ -14102,6 +14102,7 @@ async function sinInternet(navegador, ancho, alto) {
   const cola = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('apd.cola') || '[]'));
   // Se toca la etiqueta, como lo hace la persona: el clic espera a que el renglón deje de moverse. Forzar la casilla, que está
   // oculta, fallaba en GitHub si la pantalla se desplazaba en ese instante («Element is outside of the viewport»)
+  const tocaOpcion = (opcion) => opcion.locator('xpath=ancestor::label[1]').click();
   const noAsistio = (fila) => fila.locator('label:has(input[value="no"])').click();
   const marcaTodas = async (page, faltan = 1) => {
     await page.click('[data-todas]');
@@ -14281,9 +14282,9 @@ async function sinInternet(navegador, ancho, alto) {
     const hoja = await page.waitForSelector('[data-visor] canvas', { timeout: 8000 }).then(() => true, () => false);
     comprueba(hoja, t('sin conexión se ve el documento que cargó la persona'));
     if (ancho < 1024) await page.keyboard.press('Escape');
-    await visible('input[value="si"]').first().check({ force: true });
+    await tocaOpcion(visible('input[value="si"]').first());
     await visible('[data-accion="siguiente"]').click();
-    await visible('input[value="no"]').first().check({ force: true });
+    await tocaOpcion(visible('input[value="no"]').first());
     await visible('textarea').first().fill('El domicilio no es el mismo del original.');
     await page.waitForTimeout(900);
     const paso = await visible('.titulo-paso').first().textContent();
@@ -14317,14 +14318,14 @@ async function sinInternet(navegador, ancho, alto) {
     await axe(page, 'cita con otro documento');
     // Hasta registrar; sin conexión no se registra y lo dice
     for (let i = 0; i < 8 && !(await visible('[data-accion="enviar"]').count()); i++) {
-      for (const g of await visible('fieldset[data-campo^="coincide_"]').all()) if (await g.isVisible() && !(await g.locator('input:checked').count())) await g.locator('input[value="si"]').check({ force: true });
+      for (const g of await visible('fieldset[data-campo^="coincide_"]').all()) if (await g.isVisible() && !(await g.locator('input:checked').count())) await tocaOpcion(g.locator('input[value="si"]'));
       const hoy = visible('input[name="hoy_documento"][value="no"]');
-      if (await hoy.count() && await hoy.first().evaluate((x) => Boolean(x.closest('label').offsetParent))) await hoy.first().check({ force: true });
+      if (await hoy.count() && await hoy.first().evaluate((x) => Boolean(x.closest('label').offsetParent))) await tocaOpcion(hoy.first());
       await visible('[data-accion="siguiente"]').click();
     }
     await c.setOffline(true);
     const quedaHoy = visible('input[name="hoy_documento"][value="no"]');
-    if (await quedaHoy.count()) await quedaHoy.first().check({ force: true });
+    if (await quedaHoy.count()) await tocaOpcion(quedaHoy.first());
     await visible('[data-accion="enviar"]').click();
     await page.waitForFunction(() => /Sin conexión no se puede registrar la cita/.test(document.querySelector('[data-estado-envio]:not([hidden])')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
     comprueba(/quedó guardado en este equipo/.test(await texto26(page, '#formulario [data-estado-envio]')) && !(await page.evaluate((f) => (APD_PERSONAL.citas ? localStorage.getItem('apd.personal.cotejos') || '' : '').includes(f), conCita.folio)), t(`sin conexión la cita no se registra y dice qué hacer (${await texto26(page, '#formulario [data-estado-envio]')})`));
