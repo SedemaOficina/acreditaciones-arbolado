@@ -12412,6 +12412,94 @@ async function catalogosPantalla(navegador) {
   } finally { await c.close(); }
 }
 
+/* ── «Catálogos»: avisa antes de perder un cambio sin guardar, como «Configuración» (28/12/2026; SOLO=catalogos2) ──
+   Con algo capturado, abrir otro cambio (de otro renglón, de la otra lista o del mismo) pregunta; salir de la página pregunta
+   con el navegador. Sin cambios, tras «Cancelar» o después de guardar, no se pregunta. */
+async function catalogosSinGuardar(navegador) {
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[catálogos sin guardar ${ancho}] ${m}`;
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    let salidas = 0;
+    let deja = true;
+    page.on('dialog', (d) => { if (d.type() === 'beforeunload') salidas++; return deja ? d.accept() : d.dismiss(); });
+    const pregunta = () => page.evaluate(() => { const d = document.querySelector('dialog.dialogo-confirma[open]'); return d ? d.innerText.replace(/\s+/g, ' ') : ''; });
+    const responde = (r) => page.click(`dialog.dialogo-confirma[open] [data-r="${r}"]`);
+    const abierto = () => page.evaluate(() => (document.querySelector('[data-editor]').hidden ? '' : document.querySelector('[data-editor-titulo]').textContent));
+    const pulsa = (accion, nombre) => page.click(`[data-accion-catalogo="${accion}"][aria-label$=": ${nombre}"]`);
+    const lista = () => page.waitForSelector('[data-catalogo="carrera"] li[data-id]');
+    const recarga = async () => { const antes = salidas; await page.reload().catch(() => null); await lista(); return salidas - antes; };
+    const empresa = datos.organizacion.find((o) => o.tipo === 'privada' && o.activa && !o.fusionada_en).nombre;
+    try {
+      await page.goto(BASE + 'catalogos.html');
+      await lista();
+      // Sin escribir nada, aunque se pase por los campos, no se pregunta
+      await pulsa('corregir', 'Agronomía');
+      await page.focus('#nombre'); await page.keyboard.press('Tab');
+      await pulsa('juntar', 'Biología');
+      await page.focus('#destino'); await page.keyboard.press('Tab');
+      await pulsa('ocultar', empresa);
+      comprueba(!(await pregunta()) && await abierto() === `Ocultar de la lista: «${empresa}»`, t(`sin nada escrito, abre otro cambio sin preguntar (${await abierto()})`));
+      comprueba((await recarga()) === 0, t('sin nada escrito, sale de la página sin preguntar'));
+      // Cada cambio, con algo capturado, contra otro
+      const CASOS = [
+        ['corregir', 'Agronomía', '#nombre', 'Ingeniería en Agronomía', ['ocultar', empresa]],
+        ['juntar', 'Agronomía', '#destino', datos.carrera.find((x) => x.nombre === 'Biología').id, ['corregir', 'Biología']],
+        ['ocultar', empresa, '#motivo', 'Ya no existe', ['corregir', empresa]]
+      ];
+      for (const [accion, nombre, campo, valor, otro] of CASOS) {
+        await pulsa(accion, nombre);
+        const titulo = await abierto();
+        if (campo === '#destino') { await page.focus(campo); await page.selectOption(campo, valor); } else await page.fill(campo, valor);
+        await pulsa(...otro);
+        const dice = await pregunta();
+        if (accion === 'corregir') {
+          if (CAPTURAS) await page.screenshot({ path: join(CAPTURAS, `catalogos-descartar-${ancho}.png`) });
+          if (process.env.AXE) {
+            await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
+            const v = await page.evaluate(async () => (await window.axe.run('dialog[open]', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => x.id));
+            comprueba(!v.length, t(`la pregunta: axe sin fallas${v.length ? `: ${v.join(', ')}` : ''}`));
+          }
+        }
+        await responde('no');
+        const sigue = await page.evaluate((s) => { const x = document.querySelector(s); const r = x.getBoundingClientRect(); return [x.value, document.activeElement === x, r.top >= 0 && r.bottom <= innerHeight]; }, campo);
+        if (accion === 'corregir' && CAPTURAS) await page.screenshot({ path: join(CAPTURAS, `catalogos-seguir-editando-${ancho}.png`) });
+        comprueba(/¿Descartar el cambio\?/.test(dice) && dice.includes(`No ha guardado el cambio de «${nombre}».`) && sigue[0] === valor && sigue[1] && sigue[2] && await abierto() === titulo,
+          t(`${accion}: pregunta y «Seguir editando» conserva lo capturado, con el foco en su campo (${dice} · ${JSON.stringify(sigue)})`));
+        deja = false;
+        const antes = salidas;
+        await page.evaluate(() => { setTimeout(() => { location.href = 'grupos.html'; }, 0); });
+        await page.waitForTimeout(400);
+        deja = true;
+        comprueba(salidas === antes + 1 && /catalogos\.html/.test(page.url()) && await page.inputValue(campo) === valor, t(`${accion}: al salir de la página pregunta el navegador; si se queda, lo capturado sigue`));
+        await pulsa(...otro);
+        await responde('si');
+        comprueba(await abierto() !== titulo && await page.evaluate(() => document.activeElement.id) === 't-cambio' && await page.inputValue('#motivo') === '', t(`${accion}: «Descartar cambio» abre el otro, sin lo anterior (${await abierto()})`));
+        comprueba((await recarga()) === 0, t(`${accion}: ya descartado, sale sin preguntar`));
+      }
+      // Dejar el nombre como estaba no cuenta; «Cancelar» es la salida explícita
+      await pulsa('corregir', 'Agronomía');
+      await page.fill('#nombre', 'Otra'); await page.fill('#nombre', 'Agronomía');
+      await pulsa('corregir', 'Biología');
+      comprueba(!(await pregunta()) && /Biología/.test(await abierto()), t('dejar el nombre como estaba no cuenta como cambio'));
+      await page.fill('#motivo', 'Algo');
+      await page.click('[data-cancelar]');
+      comprueba(!(await pregunta()) && await abierto() === '' && (await recarga()) === 0, t('«Cancelar» descarta sin preguntar y después se sale sin preguntar'));
+      // Guardar no dispara la pregunta del navegador, en ninguno de los cuatro cambios
+      const antes = salidas;
+      for (const [accion, nombre, campos] of [['corregir', 'Agronomía', { '#nombre': 'Ingeniería en Agronomía' }], ['ocultar', 'Ingeniería en Agronomía', {}],
+        ['mostrar', 'Ingeniería en Agronomía', {}], ['juntar', 'Ingeniería en Agronomía', { '#destino': 'Biología' }]]) {
+        await pulsa(accion, nombre);
+        for (const [k, v] of Object.entries(campos)) await (k === '#destino' ? page.selectOption(k, { label: v }) : page.fill(k, v));
+        await page.fill('#motivo', 'Prueba de guardar.');
+        await Promise.all([page.waitForNavigation(), page.click('[data-editor-boton]')]);
+        await page.waitForSelector('[data-resultado]:not([hidden])');
+      }
+      comprueba(salidas === antes, t(`corregir, ocultar, volver a mostrar y juntar se guardan sin la pregunta del navegador (${salidas - antes})`));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
+
 /* «Grupos terminados» (decisión de Liber del 22/12/2026; SOLO=terminados o SOLO=grupos): los concluidos y los cancelados en
    su propia página, del más reciente al más antiguo, con búsqueda y dos filtros; la ficha de uno de ellos regresa ahí. */
 async function gruposTerminados(navegador, ancho, alto) {
@@ -13766,6 +13854,7 @@ try {
   if (toca('configuracion', 'falla')) await parte('falla del sistema', () => fallaSistema(navegador));
   // Catálogos de empresas y carreras (15/12/2026)
   if (toca('catalogos')) await parte('catálogos de empresas y carreras', () => catalogosPantalla(navegador));
+  if (toca('catalogos', 'catalogos2')) await parte('catálogos, sin guardar', () => catalogosSinGuardar(navegador));
   // Documentos del trámite (13/12/2026): la credencial y quién la firma
   if (toca('documentos')) await parte('documentos del trámite', () => documentosTramite(navegador));
   // Entregar la credencial (P203, 13/12/2026): lista, emisión, fotografía, comprobante y entrega
