@@ -53,6 +53,8 @@
       ['Cita de cotejo documental', [
         ['cita', 'Cita de cotejo documental asignada', 'Ver la fecha, el lugar y los datos de pago.',
           (p, s) => s && s.estado === 'validada_en_linea' && !s.cita_motivo && !s.cotejo_pausa],
+        ['cita-reduccion', 'Cita con la cuota reducida (personal de la Secretaría)', 'Ver el monto a pagar con la reducción del año ya descontada.',
+          (p, s) => s && s.estado === 'validada_en_linea' && Boolean(s.reduccion_porcentaje)],
         ['cita-inasistencia', 'Cita nueva: no se presentó a la primera', 'Ver el aviso de la cita nueva y que no pague dos veces.',
           (p, s) => s && s.estado === 'validada_en_linea' && s.cita_motivo === 'inasistencia'],
         ['cita-sin-pago', 'Cita nueva: no llevó el comprobante de pago', 'Ver los pasos: si ya pagó, llevar ese comprobante.',
@@ -158,6 +160,8 @@
         ['personal', 'Revisar solicitudes', 'Revisar las solicitudes enviadas, un documento a la vez: validar con cita, observar o rechazar.', null, 'revision.html'],
         // La revisión de la segunda corrección (ajustes del equipo, 25/10/2026): es la última oportunidad de la persona
         ['personal-ultima-revision', 'Revisar una segunda corrección', 'Su última oportunidad: si algo sigue con observación, «Cerrar la solicitud».', null, 'revisar.html?folio=APD-S-2026-00062'],
+        // Reducción anual de la cuota (Liber, 29/12/2026): la confirma quien revisa
+        ['personal-reduccion', 'Revisar a personal de la Secretaría (reducción de cuota)', 'Aceptar sus documentos y contestar si tiene autorizada la reducción.', null, 'revisar.html?folio=APD-S-2026-00089'],
         ['personal-citas', 'Atender citas de cotejo documental', '¿Es la persona?, documentos originales, pago, resultado (pausa, inasistencia). La factura la carga Facturación después.', null, 'citas.html'],
         // Perfil «Facturación» (bloque 3 de facturación, decisión D5 de Liber, 13/12/2026)
         ['personal-facturacion', 'Cargar la factura de un pago', 'Perfil «Facturación»: la persona que ya pasó su cita espera su factura; cargar el PDF y el XML. Sin factura no entra a la espera de grupo.', null, 'facturacion.html'],
@@ -171,7 +175,7 @@
         ['personal-capacitacion', 'Asignar instructores y confirmar grupos', 'Perfil «Capacitación»: asignar persona instructora (solo las libres esas fechas) y confirmar el grupo con el mínimo.', null, 'grupos.html?perfil=capacitacion'],
         ['personal-material', 'Subir el material de estudio', 'Subir, reemplazar, publicar u ocultar los documentos para el examen.', null, 'material-personal.html'],
         // Configuración (bloque 3, 13/12/2026)
-        ['personal-configuracion', 'Cambiar horarios, lugares y plazos', 'Perfil «Administración»: el valor nuevo con su motivo; los plazos de los lineamientos, con el acuerdo de la Gaceta. Días inhábiles.', null, 'configuracion.html']
+        ['personal-configuracion', 'Cambiar horarios, lugares y plazos', 'Perfil «Administración»: el valor nuevo con su motivo; los plazos de los lineamientos, con el acuerdo de la Gaceta. Días inhábiles y reducción de cuota del año.', null, 'configuracion.html']
       ]],
       ['Instructor(a)', [
         ['personal-asistencia', 'Capturar la asistencia', 'La asistencia de cada día del curso.', null, 'mis-grupos.html'],
@@ -203,6 +207,7 @@
     'obs-ampliada': 'Dice «Se amplió tu plazo para corregir», el día de la falla y la fecha nueva.',
     'reenviada-ultima': 'Dice «Tercera revisión» y qué documento corrigió.',
     cita: 'Dice el día, la hora y el lugar de la cita, con los datos para pagar.',
+    'cita-reduccion': 'En los datos para pagar, el monto ya reducido y de qué cuota se descontó.',
     'cita-inasistencia': 'Dice que no se presentó, la cita nueva y que lleve el comprobante si ya pagó.',
     'cita-sin-pago': 'Dice que no presentó su comprobante, la cita nueva y que no pague otra vez.',
     'cita-pausa': 'Dice qué documento no coincidió y ofrece cargar el correcto hoy mismo.',
@@ -243,6 +248,7 @@
     'kobo-renovar': '«Crea tu cuenta» llega llenada; al crearla, su acreditación ofrece «Renovar».',
     personal: 'Arriba, las que llevan más días; cada una abre su revisión.',
     'personal-ultima-revision': 'Dice «Tercera revisión» y «Última oportunidad»; con una observación, la solicitud se cierra.',
+    'personal-reduccion': 'En «Resultado» pregunta por la reducción y dice cuánto pagaría con y sin ella.',
     'personal-citas': 'Las citas de hoy, con «Atender» o «Retomar».',
     'personal-facturacion': 'Las personas con su pago verificado; al cargar la factura pasan a esperar grupo.',
     'personal-ventanilla': 'Al buscar, sale lo mismo que la persona ve en «Mis trámites».',
@@ -264,7 +270,7 @@
   const ETAPAS = [
     ['Cuenta y solicitud', ['nueva', 'kobo-vigente', 'kobo-renovar', 'borrador', 'dict-puede', 'dict-menos-dos', 'dict-corte']],
     ['Revisión en línea', ['enviada', 'reenviada', 'obs-poda', 'obs-ultima', 'obs-ampliada', 'reenviada-ultima', 'obs-dict', 'perfil', 'rechazada', 'renov-enviada']],
-    ['Cotejo documental y pago', ['cita', 'cita-inasistencia', 'cita-sin-pago', 'cita-pausa', 'pausa-vencida']],
+    ['Cotejo documental y pago', ['cita', 'cita-reduccion', 'cita-inasistencia', 'cita-sin-pago', 'cita-pausa', 'pausa-vencida']],
     ['Bandeja y grupos', ['espera', 'grupo-cancelado', 'grupo-por-confirmar', 'grupo', 'renov-espera']],
     ['Curso y examen', ['aprobada', 'no-acreditada', 'sin-examen']],
     ['Emisión y entrega', ['por-recoger', 'acreditada']],

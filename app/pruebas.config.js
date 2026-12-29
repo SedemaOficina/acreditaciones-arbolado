@@ -147,7 +147,7 @@
   const QUIEN = { nueva: 'nueva', poda: 'podador', dictaminador: 'dictaminador', kobo: 'anterior' };
   const LLEGA = { nueva: 'tramites-nueva', podador: 'tramites', dictaminador: 'tramites-dictaminador', anterior: 'cuenta-anterior' };
   const DEL_PERSONAL = {
-    personal: 'revision', 'personal-ultima-revision': 'revisar', 'personal-citas': 'citas', 'personal-facturacion': 'facturacion', 'personal-ventanilla': 'ventanilla',
+    personal: 'revision', 'personal-ultima-revision': 'revisar', 'personal-reduccion': 'revisar', 'personal-citas': 'citas', 'personal-facturacion': 'facturacion', 'personal-ventanilla': 'ventanilla',
     'personal-grupos': 'grupos', 'personal-programar': 'grupos-armar', 'personal-capacitacion': 'grupos-capacitacion', 'personal-material': 'material-personal',
     'personal-configuracion': 'configuracion', 'personal-asistencia': 'mis-grupos', 'personal-examen': 'aplicar', 'personal-cancelar-instructor': 'acreditaciones',
     'personal-directivo': 'acreditaciones-directivo', 'personal-directivo-grupos': 'grupos-directivo', 'personal-acreditaciones': 'reposiciones'
