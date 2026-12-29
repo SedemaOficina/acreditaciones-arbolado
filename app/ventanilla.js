@@ -447,7 +447,7 @@
     const { p } = corrigiendo;
     const v = (n) => (formCorregir.elements[n] ? formCorregir.elements[n].value : '');
     const dato = (formCorregir.querySelector('input[name="dato"]:checked') || {}).value;
-    let antes = ''; let despues = '';
+    let antes = ''; let despues = ''; let pierde = [];
     if (dato === 'nombre') {
       antes = APD.nombreCompleto(p);
       despues = APD.nombreCompleto({ nombre: mayus(v('nombre')), primer_apellido: mayus(v('primer_apellido')), segundo_apellido: mayus(v('segundo_apellido')) });
@@ -458,14 +458,17 @@
         antes = dato === 'adscripcion' ? APD.adscripcionTexto(corrigiendo.datos, s) : APD.estudiosTexto(s);
         despues = n ? (dato === 'adscripcion' ? APD.adscripcionTexto(corrigiendo.datos, n) : APD.estudiosTexto(n)) : '';
       }
+      if (n && dato === 'adscripcion') pierde = cuotaCompleta(APD.sinReduccion(corrigiendo.datos, s, n));
       pintaPerfil(s, n, dato);
     }
     // Con el correo se avisa a los dos: al anterior, por si no fue la persona, y al nuevo
     $('[data-corregir-correo]').textContent = dato === 'correo' ? 'Se avisará al correo anterior y al nuevo, y se cerrará la sesión de su cuenta donde esté abierta.'
       : p.correo ? `Le avisaremos a la persona por correo (${p.correo}).` : 'La persona no tiene correo registrado: avísele usted.';
     $('[data-corregir-ejemplo]').textContent = dato === 'correo' ? 'Perdió el acceso a su correo anterior y olvidó su contraseña.' : EJEMPLO;
-    $('[data-asi-queda]').replaceChildren(...APD.datosLista([['Antes', antes], ['Después', despues || '—']]).children);
+    $('[data-asi-queda]').replaceChildren(...APD.datosLista([['Antes', antes], ['Después', despues || '—'], ...pierde]).children);
   }
+  /* Quien deja de ser personal de la Secretaría pierde la reducción de su cuota: lo que paga ahora */
+  const cuotaCompleta = (x) => (x ? [['Cuota', x.pago_monto != null ? `Sin reducción: paga ${APD.moneda(x.pago_monto)}. Avísele antes de que pague.` : 'Sin reducción: paga la cuota completa.']] : []);
   /* La solicitud que se corrige: la única que se puede, o la que se eligió */
   function solicitudElegida() {
     if (!corrigiendo) return null;
@@ -653,7 +656,7 @@
     const que = queCambio(p0, p2, ev.dato);
     $('[data-corregido-titulo]').textContent = ev.dato === 'estudios' ? 'Se corrigieron los estudios' : ev.dato === 'correo' ? 'Se cambió el correo de su cuenta' : `Se corrigió ${que}`;
     $('[data-corregido-meta]').textContent = `${APD.fechaCorta(c.corregida_en, { hora: true })} · ${quien.nombre || quien.usuario} · lo pidió ${PEDIDA[ev.pedida_en]}`;
-    $('[data-corregido-datos]').replaceChildren(...APD.datosLista([['Antes', c.valor_anterior], ['Ahora', c.valor_nuevo]]).children);
+    $('[data-corregido-datos]').replaceChildren(...APD.datosLista([['Antes', c.valor_anterior], ['Ahora', c.valor_nuevo], ...cuotaCompleta(ev.pierde)]).children);
     $('[data-corregido-volver]').textContent = desdeCita ? 'Volver a la cita de cotejo documental' : 'Volver a la ficha de la persona';
     $('[data-corregido-sigue]').hidden = ev.dato !== 'correo';
     const avisos = $('[data-corregido-avisos]');
@@ -703,13 +706,14 @@
         const no = perfilNoCumple(d1, s, n);
         if (no) return falla(no.replace(/\.$/, ''));
       }
+      const pierde = d.dato === 'adscripcion' ? APD.sinReduccion(d1, s, ev) : null;
       const r = AR.guardaCorreccion(ev);
       if (!r) return Promise.reject(APD.noGuardo('No se guardó la corrección', 'la corrección', 'usted'));
       return APD.cargar().then((d2) => {
         const c = (d2.correccion || []).find((x) => x.solicitud_id === s.id && x.dato === ev.dato && x.motivo === ev.motivo && x.de_prueba && x.corregida_por === ev.por);
         if (!c) { AR.retiraCorreccion(r.uid); return falla('La corrección no se aplicó: revise los datos o recargue la página'); }
         const p2 = d2.solicitante.find((x) => x.id === p.id);
-        muestraCorregido(d2, p, p2, ev, c);
+        muestraCorregido(d2, p, p2, Object.assign({ pierde }, ev), c);
         corrigiendo = { p: p2, datos: d2 };
       });
     });

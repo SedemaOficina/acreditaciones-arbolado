@@ -835,6 +835,12 @@
     return { reduccion_autorizada: autorizada, reduccion_anio: anio, reduccion_porcentaje: porcentaje, pago_cuota: cuota,
       pago_monto: cuota == null ? null : menosReduccion(cuota, porcentaje || 0) };
   }
+  /* Al corregir para quién trabaja: si ya no es la Secretaría, pierde la reducción y paga la cuota completa; con el pago ya
+     verificado, lo que pagó no cambia (apd.solicitud_cambio). Devuelve lo que cambia o null */
+  function sinReduccion(datos, s, nueva) {
+    if (!s.reduccion_autorizada || s.lista_para_curso_en || s.factura_id || esDeLaSecretaria(datos, nueva)) return null;
+    return { reduccion_autorizada: null, reduccion_anio: null, reduccion_porcentaje: null, pago_monto: s.pago_cuota != null ? s.pago_cuota : s.pago_monto };
+  }
   /* Registrar la reducción de un año o corregir una ya registrada (anio), como apd.reduccion_cuota_cambio: { error, campo }
      o { anio } */
   function reglaReduccion(datos, r, anio) {
@@ -847,6 +853,7 @@
     const suyo = Number(desde.slice(0, 4));
     if (anio) return suyo === anio ? { anio } : { campo: 'vigente_desde', error: `Esta es la reducción de ${anio}: la de otro año se registra aparte.` };
     if (hasta < hoy(datos)) return { campo: 'vigente_hasta', error: 'Esa vigencia ya terminó: registre la de este año o la del siguiente.' };
+    if (suyo > Number(hoy(datos).slice(0, 4)) + 1) return { campo: 'vigente_desde', error: 'Registre la de este año o la del siguiente.' };
     if ((datos.reduccion_cuota || []).some((x) => x.anio === suyo)) return { campo: 'vigente_desde', error: `La reducción de ${suyo} ya está registrada: corríjala en la lista.` };
     return { anio: suyo };
   }
@@ -1478,7 +1485,7 @@
     leeSesion, guardaSesion, cierraSesion, anotaUso, quedaSesion, contrasenaCorrecta, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
     solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, enParcialidades, renuevaCancelada, esperaLiquidacion, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, habilesEntre, diaFinal,
-    perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, reduccionVigente, esDeLaSecretaria, montoDelCurso, montoAlValidar, reglaReduccion, moneda,
+    perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, reduccionVigente, esDeLaSecretaria, montoDelCurso, montoAlValidar, sinReduccion, reglaReduccion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
     perfilAcademico, SUPERIORES, correoEnUso, correoEnUsoTexto, avisa, materialPublicado, examenesPorPreparar, CON_MATERIAL, tamano,
     telefonoTexto, reglaFactura, reglaFacturaReposicion, esGobierno

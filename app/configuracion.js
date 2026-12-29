@@ -148,7 +148,7 @@
     }));
 
     /* La reducción anual de la cuota para el personal de la Secretaría: la ven todos; la registra la administración. La
-       que ya venció no se corrige aquí. Un mes antes de que venza, sin la del año siguiente, lo recuerda */
+       de un año anterior ya no se corrige; la de este año sí, aunque haya vencido. Un mes antes de que venza, sin la del año siguiente, lo recuerda */
     const reducciones = (datos.reduccion_cuota || []).slice().sort((a, b) => b.anio - a.anio);
     const hoy = APD.hoy(datos);
     const vigente = APD.reduccionVigente(datos);
@@ -168,7 +168,7 @@
         el('p', { class: 'config-valor-actual', texto: reduccionTexto(x) }),
         el('p', { class: 'config-valor-desc', texto: x.oficio }),
         el('p', { class: 'config-valor-cambio', texto: `${ultimo ? 'Último cambio' : 'Registrada'}: ${fechaCorta(x.actualizada_en)}, ${nombreDe(x.actualizada_por)}.${ultimo ? ` Motivo: ${ultimo.motivo}` : ''}` }),
-        admin && !vencida ? el('button', { type: 'button', class: 'btn-enlace', 'data-corregir-reduccion': String(x.anio), 'aria-label': `Corregir la reducción de ${x.anio}`, texto: 'Corregir' }) : null
+        admin && x.anio >= Number(hoy.slice(0, 4)) ? el('button', { type: 'button', class: 'btn-enlace', 'data-corregir-reduccion': String(x.anio), 'aria-label': `Corregir la reducción de ${x.anio}`, texto: 'Corregir' }) : null
       ]);
     }));
     $('[data-reduccion-agregar-marco]').hidden = !admin;

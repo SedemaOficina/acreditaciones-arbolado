@@ -1600,7 +1600,7 @@
           cambios = { nivel_estudios: x.nivel_estudios, carrera: x.carrera || null, carrera_tecnica: x.carrera_tecnica || null,
             estatus_estudios: x.estatus_estudios || null, anios_experiencia: x.anios_experiencia == null ? s0.anios_experiencia : Number(x.anios_experiencia) };
         }
-        const s1 = conPerfil(Object.assign({}, s0, cambios));
+        const s1 = conPerfil(Object.assign({}, s0, cambios, x.dato === 'adscripcion' ? global.APD.sinReduccion(d, s0, cambios) : null));
         const texto = x.dato === 'adscripcion' ? (y) => global.APD.adscripcionTexto(d, y) : global.APD.estudiosTexto;
         if (texto(s0) === texto(s1)) return;
         d.solicitud[i] = s1;
