@@ -4413,7 +4413,7 @@ Bloque 3 de la auditoría del 29/12/2026, aprobado por Liber ese día.
 - Facturas en pesos y con el total en cifras; correos sin símbolos imposibles (P288 para el estándar); nombres comparados igual en la
   pantalla y en la base; aniversario del 29 de febrero igual en las dos; al cambiar la contraseña se cierran las demás sesiones.
 - Orden de bloqueo al cargar documentos, para que dos cambios a la vez no se traben; índice nuevo en las correcciones.
-- Pruebas nuevas: `probar-permisos.mjs` (55 escrituras por 17 contextos), `probar-alteradas.mjs` (19 de 19 reglas alteradas
+- Pruebas nuevas: `probar-permisos.mjs` (58 escrituras por 17 contextos), `probar-alteradas.mjs` (19 de 19 reglas alteradas
   detectadas), dos escenarios de concurrencia y `SOLO=limites`. Cinco comprobaciones del sitio que pasaban con la lista vacía ya no.
 - `npm run auditar`: sus 549 avisos eran falsos (texto para el lector de pantalla, enlaces con espacio suficiente, vistas de la
   entrada y el menú de pruebas). Ya no los cuenta, revisa cuatro pantallas a la vez y sale con error si halla algo. Hoy: 147 pantallas, 682 botones, sin hallazgos;
