@@ -21,5 +21,14 @@ export default [
       'valid-typeof': 'error'
     }
   },
-  { files: ['sitio/app/**/*.js'], languageOptions: { sourceType: 'script' } }
+  {
+    files: ['sitio/app/**/*.js'],
+    languageOptions: { sourceType: 'script' },
+    // Lo que un Safari sin actualizar no entiende y detiene la pantalla sin avisar (pruebas por navegador, 29/12/2026)
+    rules: {
+      'no-restricted-syntax': ['error',
+        { selector: 'Literal[regex.pattern=/\\(\\?<[!=]/], Literal[value=/\\(\\?<[!=]/], TemplateElement[value.raw=/\\(\\?<[!=]/]', message: 'Safari anterior a 16.4 no entiende (?<!…) ni (?<=…): se cae el archivo completo.' },
+        { selector: 'CallExpression > MemberExpression.callee[property.name="checkVisibility"]', message: 'checkVisibility() no existe antes de Safari 17.4: usa getClientRects().length.' }]
+    }
+  }
 ];

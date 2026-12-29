@@ -620,7 +620,7 @@
         texto: 'Puedes iniciar una solicitud nueva cuando quieras.' });
       document.querySelector('main .titulo-paso').after(aviso);
       if (global.APD_CORREO) global.APD_CORREO.muestra(aviso.parentNode, { clave: 'S9', caso: 'persona', a: APD_CORREO.de(persona), antes: aviso.nextSibling, datos: { folio: s.folio, fecha: fechaCorta(s.estado_desde) } });
-      aviso.focus();
+      FormKit.enfoca(aviso);
     }
   }
 
@@ -634,7 +634,7 @@
       if (previo) previo.remove();
       const aviso = FormKit.aviso(el('div', { class: 'aviso', 'data-reposicion-cancelada': '', tabindex: '-1' }), { tono, titulo, texto });
       document.querySelector('main .titulo-paso').after(aviso);
-      aviso.focus();
+      FormKit.enfoca(aviso);
       return aviso;
     };
     for (const b of document.querySelectorAll('[data-acreditaciones] [data-cancelar-reposicion]')) {

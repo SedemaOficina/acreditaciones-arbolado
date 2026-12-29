@@ -61,7 +61,7 @@
         else for (const el of acompana) { if (!estabaOculto.has(el)) estabaOculto.set(el, el.hidden); el.hidden = true; }
         for (const s of [form, sec, limite]) if (s) s.hidden = s !== destino;
         const h = tituloVisible(destino);
-        if (h) { h.tabIndex = -1; h.focus(); anuncia(h.textContent); }
+        if (h) { h.tabIndex = -1; FormKit.enfoca(h); anuncia(h.textContent); }
       }
 
       function pinta(respuesta, { recuperado = false } = {}) {

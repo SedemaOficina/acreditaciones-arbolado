@@ -42,13 +42,17 @@ async function cancela(pg, folio, pid, quien) {
 
 // ── Los cuatro cursos, de la solicitud a la verificación pública. Dictaminador renovación va después de renovar la poda, con la
 //    misma persona y en el mismo navegador: dos trámites seguidos ──
+// Safari, al enviar desde abajo de la página, da el foco sin ir hasta ahí (formularios 1.10.4): se imita para que la prueba lo vea
+const comoSafari = () => { if (window.comoSafari) return; window.comoSafari = true; const foco = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function () { foco.call(this, { preventScroll: true }); }; };
 async function curso(x, bien, clave, { cuenta, url, fecha = '16/12/2026' }) {
   const { pg } = x;
   const [tipo, modalidad] = clave.split('-');
   const p = cuenta;
   const nombre = [p.nombre, p.primer_apellido, p.segundo_apellido].join(' ').toUpperCase();
-  const { folio } = await A.solicita(pg, { url: url || `solicitud.html?tipo=${tipo}`, tipo, factura: modalidad === 'nueva' ? 'si' : 'no', nivel: 'licenciatura', carrera: 'Biología' });
+  const { folio } = await A.solicita(pg, { url: url || `solicitud.html?tipo=${tipo}`, tipo, factura: modalidad === 'nueva' ? 'si' : 'no', nivel: 'licenciatura', carrera: 'Biología', alPaso: () => pg.evaluate(comoSafari) });
   bien(/^APD-S-/.test(folio || ''), `${clave}: la solicitud se recibe y da folio (${folio})`);
+  await pg.waitForTimeout(400);
+  bien(await pg.evaluate(() => { const t = document.activeElement, r = t.getBoundingClientRect(); return /^Recibimos tu solicitud/.test(t.textContent) && r.top >= 0 && r.bottom <= innerHeight; }), `${clave}: al enviar, «Recibimos tu solicitud» queda a la vista y con el foco, aunque el navegador no vaya solo`);
   const acuse = await enAcuse(pg, folio);
   await A.revisa(pg, folio, { fecha }); await A.coteja(pg, folio); await A.factura(pg, folio);
   if (clave !== 'poda-nueva') await A.cupo(pg, `${tipo}/${modalidad}`, 1);
