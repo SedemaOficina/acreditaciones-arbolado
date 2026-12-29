@@ -325,9 +325,10 @@
     },
     /* Pase de lista del día del examen: { inscripcion_id: { presente, en, por } } */
     lista() { return leeDe(LISTA); },
-    pasarLista(inscripcion_id, presente, por) {
+    // en: la hora en que se marcó, si llega después por un corte de internet (P218)
+    pasarLista(inscripcion_id, presente, por, en) {
       const l = leeDe(LISTA);
-      l[inscripcion_id] = { presente: Boolean(presente), en: ahora(), por };
+      l[inscripcion_id] = { presente: Boolean(presente), en: en || ahora(), por };
       if (!escribeEn(LISTA, l)) return noGuarda('lista');
       return responde(l[inscripcion_id]);
     },

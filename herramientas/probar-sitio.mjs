@@ -13593,6 +13593,224 @@ async function portada(navegador, ancho, alto) {
   await c.close();
 }
 
+/* ── Operar en el Vivero sin internet (P218, decisión de Liber del 29/12/2026; SOLO=sin-internet) ──
+   Con el corte de verdad (context.setOffline), con la página ya abierta: la asistencia y el pase de lista se guardan en el equipo
+   y se envían una sola vez al volver; lo que ya no procede se dice; la cita de cotejo se recupera donde iba; y sin conexión no se
+   sale de la pantalla. */
+async function sinInternet(navegador, ancho, alto) {
+  const t = (m) => `[sin internet ${ancho}] ${m}`;
+  const axe = revisaAxe26(t);
+  const G = 'APD-G-2026-003';
+  // Un corte deja en la consola las peticiones que no salieron (versión, sesión): no son fallas de la página
+  const limpios = (errores) => errores.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e));
+  const guardados = (page, tipo) => page.evaluate((x) => APD_ARCHIVOS_PRUEBA.eventosGrupos().filter((e) => e.tipo === x), tipo);
+  const cola = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('apd.cola') || '[]'));
+  const marcaTodas = async (page, faltan = 1) => {
+    await page.click('[data-todas]');
+    for (const f of (await page.$$('.asistencia-fila')).slice(0, faltan)) await (await f.$('input[value="no"]')).check({ force: true });
+  };
+
+  /* Asistencia */
+  {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    await page.goto(BASE + `asistencia.html?folio=${G}`);
+    await page.waitForSelector('.asistencia-fila');
+    // Se va la luz a la mitad: lo marcado sigue al volver a abrir
+    page.on('dialog', (d) => d.accept());
+    const primera = page.locator('.asistencia-fila').first();
+    await primera.locator('input[value="no"]').check({ force: true });
+    await page.reload();
+    await page.waitForSelector('[data-marcas-equipo]:not([hidden])');
+    comprueba(await primera.locator('input[value="no"]').isChecked() && /Siguen aquí las marcas de las \d/.test(await texto26(page, '[data-marcas-equipo]')), t('lo marcado sin guardar sigue ahí al volver a abrir, y lo dice'));
+    await axe(page, 'asistencia, marcas recuperadas');
+    const url = page.url();
+    await c.setOffline(true);
+    await page.waitForSelector('[data-franja="sin-red"]');
+    comprueba(/Siga marcando y guarde: se envía solo cuando vuelva/.test(await texto26(page, '[data-franja="sin-red"]')), t('al cortarse, dice que siga marcando y guarde'));
+    await marcaTodas(page);
+    await page.click('[data-guardar]');
+    await page.waitForSelector('[data-cola-aviso="espera"]');
+    const espera = await texto26(page, '[data-cola]');
+    comprueba(page.url() === url && /Guardado en este equipo, sin enviar/.test(espera) && /Asistencia del día 3, grupo APD-G-2026-003, marcada a las \d/.test(espera) && !/Enviar ahora/.test(espera), t(`guardar sin conexión se queda en la pantalla y dice qué espera (${espera})`));
+    comprueba(await page.evaluate(() => document.activeElement.hasAttribute('data-cola')) && await page.locator('[data-cola]').isVisible(), t('el foco va al aviso'));
+    comprueba((await guardados(page, 'asistencia')).length === 0 && (await cola(page)).length === 1, t('no aparece como guardada en el sistema'));
+    const crudo = JSON.stringify(await cola(page));
+    const nombres = await page.$$eval('.asis-nombre', (l) => l.map((x) => x.textContent));
+    comprueba(!nombres.some((n) => crudo.includes(n)), t('lo que queda en el equipo no lleva nombres'));
+    await captura(page, `sin-internet-asistencia-${ancho}`);
+    await axe(page, 'asistencia, sin enviar');
+    // Corregir antes de que vuelva sustituye, no duplica
+    await page.locator('.asistencia-fila').nth(1).locator('input[value="no"]').check({ force: true });
+    await page.click('[data-guardar]');
+    await page.waitForFunction(() => Object.values(JSON.parse(localStorage.getItem('apd.cola'))[0].evento.lista).filter((v) => !v).length === 2);
+    comprueba((await cola(page)).length === 1, t('corregir sin conexión sustituye lo que esperaba'));
+    const marcadaEn = (await cola(page))[0].en;
+    // Salir perdería la pantalla
+    await page.locator('.btn-atras').first().click();
+    await page.waitForSelector('dialog[data-ventana="sin-salida"]');
+    comprueba(page.url() === url && /no podrá volver a abrirla/.test(await texto26(page, 'dialog[data-ventana="sin-salida"]')), t('sin conexión, un enlace no saca de la pantalla y lo dice'));
+    await axe(page, 'aviso de no salir');
+    await page.click('dialog[data-ventana="sin-salida"] .btn');
+    await c.setOffline(false);
+    await page.waitForSelector('[data-hecho] #hecho-titulo');
+    const ev = await guardados(page, 'asistencia');
+    comprueba(ev.length === 1 && ev[0].en === marcadaEn && Object.values(ev[0].lista).filter((v) => !v).length === 2 && (await cola(page)).length === 0, t('al volver se envía sola, una vez y con la hora en que se marcó'));
+    comprueba(/Asistencia del día 3 guardada/.test(await texto26(page, '[data-hecho]')) && await page.evaluate(() => !Object.keys(localStorage).some((k) => k.startsWith('apd.marcas.'))), t('la pantalla sigue como si se acabara de guardar'));
+
+    // Llegó y se cortó antes de saberlo: reenviar no duplica
+    await page.evaluate((e) => localStorage.setItem('apd.cola', JSON.stringify([{ uid: e.uid, en: e.en, por: e.por, estado: 'espera', tipo: 'asistencia', clave: 'x', titulo: 'Asistencia del día 3', evento: e }])), ev[0]);
+    await page.goto(BASE + 'mis-grupos.html');
+    await page.waitForSelector('[data-cola-aviso="enviado"]');
+    comprueba((await guardados(page, 'asistencia')).length === 1 && (await cola(page)).length === 0, t('un envío que ya había llegado no se guarda dos veces'));
+    // Se guardó otra después: la vieja no la pisa y se dice
+    await page.evaluate((e) => localStorage.setItem('apd.cola', JSON.stringify([{ uid: 'vieja', en: new Date(Date.parse(e.en) - 60000).toISOString(), por: e.por, estado: 'espera', tipo: 'asistencia', clave: 'x', titulo: 'Asistencia del día 3', evento: Object.assign({}, e, { uid: undefined, lista: {} }) }])), ev[0]);
+    await page.reload();
+    await page.waitForSelector('[data-cola-aviso="rechazado"]');
+    comprueba(/se conservó la más reciente/.test(await texto26(page, '[data-cola]')) && (await guardados(page, 'asistencia')).length === 1, t(`lo que ya no procede no se guarda y dice por qué (${await texto26(page, '[data-cola]')})`));
+    await captura(page, `sin-internet-rechazo-${ancho}`);
+    await axe(page, 'mis grupos, con un rechazo');
+    await page.reload();
+    await page.waitForSelector('[data-cola-aviso="rechazado"]');
+    await page.click('[data-cola-aviso="rechazado"] .aviso-quitar, [data-cola] .aviso-quitar');
+    comprueba((await cola(page)).length === 0 && await page.locator('[data-cola]').isHidden(), t('el aviso de lo no guardado se queda hasta quitarlo'));
+    // Lo de otra cuenta no se envía con ésta
+    await page.evaluate((e) => localStorage.setItem('apd.cola', JSON.stringify([{ uid: 'ajena', en: new Date().toISOString(), por: 'otra.cuenta', estado: 'espera', tipo: 'asistencia', clave: 'y', titulo: 'Asistencia', evento: e }])), ev[0]);
+    await page.reload();
+    await page.waitForSelector('.mi-grupo');
+    comprueba((await cola(page)).length === 1 && await page.locator('[data-cola]').isHidden(), t('lo marcado con otra cuenta no se envía ni se muestra con ésta'));
+    // Sin espacio en el equipo no se pierde ni se da por rechazado: sigue esperando
+    await page.evaluate(async (e) => {
+      localStorage.setItem('apd.cola', JSON.stringify([{ uid: 'sin-espacio', en: new Date().toISOString(), por: e.por, estado: 'espera', tipo: 'asistencia', clave: 'z', titulo: 'Asistencia del día 3', evento: Object.assign({}, e, { uid: undefined }) }]));
+      const pone = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) { if (k !== 'apd.cola') throw new DOMException('lleno', 'QuotaExceededError'); return pone.call(this, k, v); };
+      await APD_COLA.envia();
+      Storage.prototype.setItem = pone;
+    }, ev[0]);
+    comprueba((await cola(page)).map((i) => i.estado).join() === 'espera', t('si no se pudo guardar al enviar, sigue en espera'));
+    comprueba(!limpios(errores).length, t(`asistencia: sin errores en consola (${limpios(errores).join(' | ')})`));
+    await c.close();
+  }
+
+  /* Pase de lista del examen */
+  {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    await page.goto(BASE + `aplicar.html?folio=${G}`);
+    await page.waitForSelector('[data-accion="presente"]');
+    const ins = await page.$$eval('[data-accion="presente"]', (l) => l.map((b) => b.dataset.ins));
+    const fila = (i) => page.locator(`[data-filas] li[data-ins="${ins[i]}"]`);
+    await fila(0).locator('[data-accion="presente"]').click();
+    await fila(0).locator('.examen-codigo').waitFor();
+    await c.setOffline(true);
+    await fila(1).locator('[data-accion="presente"]').click();
+    await fila(2).locator('[data-accion="ausente"]').click();
+    await fila(3).locator('[data-accion="presente"]').click();
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('apd.cola') || '[]').length === 3);
+    const f1 = (await fila(1).textContent()).replace(/\s+/g, ' ');
+    comprueba(/Presente/.test(f1) && /su código sale al volver la conexión/.test(f1) && /Por enviar/.test(await fila(2).textContent()), t(`sin conexión la lista se sigue pasando y cada renglón dice que espera (${f1})`));
+    comprueba(/Pase de lista, grupo APD-G-2026-003: 3 personas, desde las \d/.test(await texto26(page, '[data-cola]')), t('el aviso junta a las personas del pase de lista'));
+    await fila(3).locator('[data-accion="deshacer"]').click();
+    await fila(3).locator('[data-accion="presente"]').waitFor();
+    comprueba((await cola(page)).length === 2, t('deshacer lo que no se ha enviado lo quita de la espera'));
+    await fila(0).locator('[data-accion="deshacer"]').click();
+    comprueba(/Sin conexión no se puede cambiar el examen/.test(await texto26(page, '[data-aviso-accion]')) && await fila(0).locator('.examen-codigo').count() === 1, t('lo que necesita al sistema lo dice y no cambia nada'));
+    await captura(page, `sin-internet-lista-${ancho}`);
+    await axe(page, 'pase de lista, sin enviar');
+    // Se va la luz: al volver a abrir, con internet, se envía al entrar
+    await c.setOffline(false);
+    await fila(1).locator('.examen-codigo').waitFor();
+    const lista = await page.evaluate(() => APD_EXAMEN_API.lista());
+    comprueba((await cola(page)).length === 0 && lista[ins[1]].presente && !lista[ins[2]].presente && !lista[ins[3]] && /Se envió lo que guardó sin conexión/.test(await texto26(page, '[data-cola]')), t('al volver se envía la lista y salen los códigos'));
+    await captura(page, `sin-internet-lista-enviada-${ancho}`);
+    comprueba(!limpios(errores).length, t(`pase de lista: sin errores en consola (${limpios(errores).join(' | ')})`));
+    await c.close();
+  }
+
+  /* Cita de cotejo documental */
+  {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    page.on('dialog', (d) => d.accept());
+    const abre = async () => {
+      await page.goto(BASE + `cotejo.html?folio=${conCita.folio}`);
+      await page.waitForFunction(() => document.querySelector('#formulario').dataset.formkit === 'listo');
+      if (await page.locator('[data-atender-simulada]').isVisible()) await page.click('[data-atender-simulada]');
+    };
+    const visible = (sel) => page.locator(`#formulario [data-paso]:not([hidden]) ${sel}`);
+    await abre();
+    comprueba(await page.locator('[data-franja-borrador]').isHidden(), t('una cita sin empezar no ofrece recuperar nada'));
+    await page.waitForFunction(() => performance.getEntriesByType('resource').filter((r) => /datos\/documentos\/.*\.pdf/.test(r.name)).length >= 3);
+    await page.waitForTimeout(500);
+    await c.setOffline(true);
+    await marcar(page, 'input[name="identidad"][value="misma"]');
+    await visible('[data-accion="siguiente"]').click();
+    // El documento se ve sin conexión: se bajó al abrir la cita
+    if (ancho < 1024) await visible('[data-ver]').first().click();
+    const hoja = await page.waitForSelector('[data-visor] canvas', { timeout: 8000 }).then(() => true, () => false);
+    comprueba(hoja, t('sin conexión se ve el documento que cargó la persona'));
+    if (ancho < 1024) await page.keyboard.press('Escape');
+    await visible('input[value="si"]').first().check({ force: true });
+    await visible('[data-accion="siguiente"]').click();
+    await visible('input[value="no"]').first().check({ force: true });
+    await visible('textarea').first().fill('El domicilio no es el mismo del original.');
+    await page.waitForTimeout(900);
+    const paso = await visible('.titulo-paso').first().textContent();
+    // Se va la luz: se cierra la página y se vuelve a abrir
+    await c.setOffline(false);
+    await page.goto(BASE + 'citas.html?dia=' + conCita.cita_en.slice(0, 10));
+    const enAgenda = page.locator(`tr[data-folio="${conCita.folio}"]`);
+    await enAgenda.waitFor();
+    comprueba(/Capturada a medias en este equipo/.test(await enAgenda.textContent()), t('la agenda dice cuál cita quedó a medias'));
+    await abre();
+    await page.waitForSelector('[data-franja-borrador]:not([hidden])');
+    comprueba(/se quedó a medias en este equipo a las \d+:\d\d/.test(await texto26(page, '[data-franja-borrador]')), t('al volver a abrir la cita ofrece seguir donde iba'));
+    await captura(page, `sin-internet-cita-${ancho}`);
+    await axe(page, 'cita a medias');
+    await page.click('[data-borrador="recuperar"]');
+    await page.waitForFunction((p) => [...document.querySelectorAll('#formulario [data-paso]:not([hidden]) .titulo-paso')].some((x) => x.textContent === p), paso);
+    comprueba(await visible('textarea').first().inputValue() === 'El domicilio no es el mismo del original.' && await visible('input[value="no"]').first().isChecked()
+      && await page.isChecked('input[name="identidad"][value="misma"]'), t('regresa al mismo paso con lo que había capturado'));
+    // Hasta registrar; sin conexión no se registra y lo dice
+    for (let i = 0; i < 8 && !(await visible('[data-accion="enviar"]').count()); i++) {
+      for (const g of await visible('fieldset[data-campo^="coincide_"]').all()) if (await g.isVisible() && !(await g.locator('input:checked').count())) await g.locator('input[value="si"]').check({ force: true });
+      const hoy = visible('input[name="hoy_documento"][value="no"]');
+      if (await hoy.count() && await hoy.first().evaluate((x) => Boolean(x.closest('label').offsetParent))) await hoy.first().check({ force: true });
+      await visible('[data-accion="siguiente"]').click();
+    }
+    await c.setOffline(true);
+    const quedaHoy = visible('input[name="hoy_documento"][value="no"]');
+    if (await quedaHoy.count()) await quedaHoy.first().check({ force: true });
+    await visible('[data-accion="enviar"]').click();
+    await page.waitForFunction(() => /Sin conexión no se puede registrar la cita/.test(document.querySelector('[data-estado-envio]:not([hidden])')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
+    comprueba(/quedó guardado en este equipo/.test(await texto26(page, '#formulario [data-estado-envio]')) && !(await page.evaluate((f) => (APD_PERSONAL.citas ? localStorage.getItem('apd.personal.cotejos') || '' : '').includes(f), conCita.folio)), t(`sin conexión la cita no se registra y dice qué hacer (${await texto26(page, '#formulario [data-estado-envio]')})`));
+    await captura(page, `sin-internet-cita-registrar-${ancho}`);
+    await c.setOffline(false);
+    await visible('[data-accion="enviar"]').click();
+    await page.waitForSelector('section[data-resultado] .resultado, section[data-resultado]:not([hidden])');
+    comprueba(await page.evaluate(() => !Object.keys(localStorage).some((k) => k.startsWith('apd.borrador.cotejo.'))), t('al registrar, el equipo ya no guarda nada de la cita'));
+    comprueba(!limpios(errores).length, t(`cita: sin errores en consola (${limpios(errores).join(' | ')})`));
+    await c.close();
+  }
+
+  /* Menú de pruebas: se quita y se vuelve la conexión sin tocar la red */
+  {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    await page.goto(BASE + `asistencia.html?folio=${G}`);
+    await page.waitForSelector('.asistencia-fila');
+    const accion = () => page.evaluate(() => APD_PRUEBAS_AQUI()[0][0]);
+    comprueba(await accion() === 'Quitar la conexión', t('el menú de pruebas quita la conexión'));
+    await page.evaluate(() => APD_PRUEBAS_AQUI()[0][1]());
+    await marcaTodas(page, 0);
+    await page.click('[data-guardar]');
+    await page.waitForSelector('[data-cola-aviso="espera"]');
+    await page.reload();
+    await page.waitForSelector('[data-cola-aviso="espera"]');
+    comprueba(await accion() === 'Volver la conexión' && await page.locator('.asistencia-fila input[value="si"]:checked').count() === await page.locator('.asistencia-fila').count(), t('al recargar sigue sin conexión, con lo que espera marcado'));
+    await page.evaluate(() => { APD_PRUEBAS_AQUI()[0][1](); });
+    await page.waitForSelector('[data-hecho] #hecho-titulo');
+    comprueba(!errores.length, t(`menú de pruebas: sin errores en consola (${errores.join(' | ')})`));
+    await c.close();
+  }
+}
+
 // SOLO=guardado corre sólo el recorrido guardado y los caminos del cotejo; SOLO=grupos, sólo grupos y asistencia (para depurar)
 const solo = process.env.SOLO || '';
 const toca = (...nombres) => !solo || nombres.includes(solo);
@@ -13775,6 +13993,9 @@ try {
   }
   // Páginas de error y avisos del sistema (27/12/2026)
   if (toca('errores')) await parte('páginas de error y avisos', () => paginasDeError(navegador));
+  // Asistencia, pase de lista y cita con el internet cortado (P218, 29/12/2026)
+  if (toca('sin-internet', 'sin-internet-390')) await parte('sin internet en teléfono', () => sinInternet(navegador, 390, 844));
+  if (toca('sin-internet', 'sin-internet-1280')) await parte('sin internet en escritorio', () => sinInternet(navegador, 1280, 900));
   if (toca('avisos')) {
     await parte('avisos propios en teléfono', () => avisosPropios(navegador, 390, 844));
     await parte('avisos propios en escritorio', () => avisosPropios(navegador, 1280, 900));

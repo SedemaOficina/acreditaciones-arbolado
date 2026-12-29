@@ -69,6 +69,14 @@
     czCurpEntidad: 'La entidad de nacimiento no coincide con la de la CURP. Revise ambos datos.',
     czIgual: 'Los dos valores no coinciden. Escríbalos igual en ambos campos.',
     czCpColonia: 'El código postal no corresponde a la colonia elegida según el catálogo. Revise ambos datos; puede continuar si está seguro.',
+    // Borrador en este equipo: la cita de cotejo documental (P218)
+    borradorSinAlmacen: 'Este equipo no permite guardar lo que captura: si cierra la página antes de registrar, se pierde.',
+    borradorRecuperado: 'Se recuperó lo que había capturado.',
+    borradorRecuperadoPaso: 'Sigue en el paso {n} de {total}: «{titulo}».',
+    borradorArchivosFalta: 'Los archivos no se guardan en el equipo; vuelva a agregarlos en «{campos}».',
+    borradorDescartado: 'Se quitó lo que había capturado: la cita empieza de nuevo.',
+    borradorOtraPestana: 'Esta cita también está abierta en otra pestaña o ventana. Use solo una: lo que se guarda en una reemplaza lo de la otra.',
+    borradorEnviadoOtraPestana: 'Esta cita ya se registró desde otra pestaña o ventana; aquí ya no se guarda.',
     // Módulos
     copiarFallo: 'No se pudo copiar. Seleccione el texto y cópielo a mano.',
     compartirFallo: 'Su navegador no permite compartir desde aquí. Copie el enlace.',

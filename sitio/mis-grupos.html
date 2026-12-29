@@ -42,6 +42,8 @@
   <noscript><section class="sis sis-hoja sis-sin-js"><div class="sis-imagen" aria-hidden="true"></div><div class="sis-lado"><h2 class="titulo-paso">El sistema necesita JavaScript</h2><p class="sis-texto">Actívelo en su navegador y vuelva a cargar la página.</p><div class="aviso"><div class="aviso-texto"><strong class="aviso-titulo">¿Sigue el problema?</strong><p>Escriba a soporte.sedema.cdmx@gmail.com.</p></div></div></div></section></noscript>
   <!-- La única entrada del menú de la persona instructora (decisión de Liber del 22/12/2026): sus grupos por lo que les toca;
        cada renglón lleva un botón, con lo que sigue (app/mis-grupos.js) -->
+  <!-- Lo marcado sin conexión: qué espera, qué se envió y qué no se aceptó (app/cola-envio.js; P218) -->
+  <div class="cola-envio" data-cola hidden></div>
   <section class="tarjeta" aria-labelledby="t-mis-grupos">
     <h2 class="titulo-paso" id="t-mis-grupos">Mis grupos</h2>
     <div data-mis-grupos aria-live="polite"><p>Cargando sus grupos…</p></div>
@@ -71,6 +73,10 @@
 <script src="acceso/sesion.js?v=0.181" defer></script>
 <script src="app/conecta-avisos.js?v=0.181" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.10.1" defer></script>
+<script src="datos/examen-ficticio.js?v=0.181" defer></script>
+<script src="app/examen-servidor.js?v=0.181" defer></script>
+<script src="app/examen-grupo.js?v=0.181" defer></script>
+<script src="app/cola-envio.js?v=0.181" defer></script>
 <script src="app/mis-grupos.js?v=0.181" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/casos-prueba.js?v=0.181" defer></script>

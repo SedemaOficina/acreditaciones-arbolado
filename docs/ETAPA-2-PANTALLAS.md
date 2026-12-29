@@ -36,15 +36,15 @@ Quién puede hacer cada cosa lo decide la base con parámetros (`perfiles_arman_
 | Revisión documental | `revision.html` | Solicitudes enviadas, arriba la que más espera. Búsqueda y filtros por acreditación, nueva o renovación y revisión. Señala carrera por clasificar, perfil que podría no cumplir y documentos corregidos |
 | Revisar una solicitud | `revisar.html?folio=` | Un paso por documento, con el documento al lado y «Qué revisar»; «Perfil», solo en dictaminador; «Resultado» y «Fecha de la cita». En una solicitud reenviada se revisa lo corregido |
 | Cotejo documental | `citas.html` | Citas del día, con «Hoy», los siguientes cinco días hábiles e «Ir a una fecha». La búsqueda abarca todos los días |
-| Atender una cita | `cotejo.html?folio=` | Pasos: «¿Es la persona?», un paso por documento original, «Pago» y «Resultado». Aquí también se puede pedir la factura a nombre de la persona, con su constancia |
+| Atender una cita | `cotejo.html?folio=` | Pasos: «¿Es la persona?», un paso por documento original, «Pago» y «Resultado». Aquí también se puede pedir la factura a nombre de la persona, con su constancia. Si la pantalla se cierra a la mitad, al volver ofrece seguir donde iba |
 | Facturación | `facturacion.html` | «Por facturar», primero las más antiguas, y «Facturadas» |
 | Cargar la factura | `factura.html?folio=` | PDF y XML. Se leen los datos del XML y se bloquea lo que la base rechazaría. Al registrarla, la persona pasa a la espera de grupo. Una factura equivocada se puede quitar |
 | Grupos | `grupos.html` | Dos tablas: «Personas que esperan grupo» y «Grupos ya armados», con quién sigue en cada uno. «Armar grupo» es una sola pantalla: semana y personas. A Capacitación le salen arriba los que le tocan |
 | Un grupo | `grupo.html?folio=` | Los cinco pasos del grupo, «Lo que sigue», sus datos y sus personas. Según el perfil: agregar personas, cambiar la semana, ajustar el cupo, cambiar la hora del examen, asignar a la persona instructora, confirmar, dar de baja o cancelar |
 | Grupos terminados | `grupos-terminados.html` | Concluidos y cancelados, con búsqueda, filtros y resultado |
 | Mis grupos | `mis-grupos.html` | Entrada de la persona instructora: hoy, lo que falta completar, próximos y terminados |
-| Asistencia | `asistencia.html?folio=` | La lista del día. Marca a quien ya no puede faltar o quedó sin derecho a examen. «Corregir otro día» abre los anteriores |
-| Aplicación de examen | `aplicar.html?folio=` | Tres momentos: pasar lista, examen y resultados |
+| Asistencia | `asistencia.html?folio=` | La lista del día. Marca a quien ya no puede faltar o quedó sin derecho a examen. «Corregir otro día» abre los anteriores. Sin conexión, se guarda en el equipo y se envía al volver |
+| Aplicación de examen | `aplicar.html?folio=` | Tres momentos: pasar lista, examen y resultados. Sin conexión, el pase de lista se guarda en el equipo; el código sale al volver |
 | Credenciales por entregar | `credenciales.html` | Quienes aprobaron y aún no reciben su credencial |
 | Entregar la credencial | `entregar.html?folio=` | Identidad y emisión; fotografía de la credencial; comprobante firmado y entrega |
 | Reposiciones por atender | `reposiciones.html` | Actas por revisar, credenciales por entregar y actas con observaciones |
@@ -89,7 +89,7 @@ Quién puede hacer cada cosa lo decide la base con parámetros (`perfiles_arman_
 ## 2b. Reglas del examen en línea
 
 - El pase de lista del examen registra la asistencia del último día. «Presente» genera el código de la persona.
-  «Presente» y «No llegó» se deshacen mientras su examen no empiece. A quien no tiene derecho a examen no se le pasa lista.
+  «Presente» y «No llegó» se deshacen mientras su examen no empiece. Sin conexión se marca igual y el código sale al volver. A quien no tiene derecho a examen no se le pasa lista.
 - La persona entra solo con su código, no con su cuenta. Un código perdido se repone: el anterior deja de servir y el examen
   sigue igual. Se abre en una sola computadora a la vez; el intento en otra se le avisa a quien aplica.
 - El orden de preguntas y opciones es distinto por persona y fijo para ella. Cada respuesta se guarda al elegirla. El tiempo

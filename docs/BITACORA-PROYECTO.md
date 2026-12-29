@@ -4248,3 +4248,19 @@ Pedido de Liber del 27/12/2026: que las páginas de error y la de entrada sean u
 - Pendientes nuevos, para la siguiente versión de los estándares: P278, P279 y P280. P252 y P275, al día.
 - Correos: el botón de C4 («Crear otra contraseña») lleva a `entrar.html#olvide`; los textos no cambian.
 - Base, reglas del trámite y lineamientos, sin cambios.
+
+## 2026-12-29 · Bloque por asignar · Operar en el Vivero sin internet
+
+Pedido de Liber del 29/12/2026: que un corte de internet o de luz no detenga el trabajo ni pierda lo marcado (P218).
+
+- Asistencia y pase de lista del examen: sin señal se guardan en el equipo, con la hora real, y se envían solos al volver. Un aviso
+  dice cuántos registros esperan; si alguno no se acepta, queda a la vista con su motivo. Pieza nueva: `sitio/app/cola-envio.js`.
+- Asistencia: lo marcado sin guardar se conserva si la página se cierra o se apaga el equipo.
+- Pase de lista: sin conexión no se generan códigos; salen al volver la señal.
+- Cita de cotejo documental: si se corta a la mitad, «Cotejo documental» la señala y al abrirla ofrece seguir donde iba o empezar de
+  nuevo. Los documentos se bajan al abrir la cita, para verlos aunque se vaya la señal. El resultado se registra con conexión.
+- Sin señal, un enlace a otra pantalla avisa en vez de perder la que está abierta.
+- Límites: la pantalla debe estar abierta antes del corte; y lo pendiente vive en ese equipo y en la cuenta de quien lo marcó.
+- Menú de pruebas: «Quitar la conexión» en Asistencia, Aplicación de examen y Atender una cita.
+- Contrato de la API: apartado «Lo que llega tarde». Decisión SIA 8, cambiada. Correos, base y lineamientos, sin cambios.
+- Pruebas: `SOLO=sin-internet`, con la red del navegador apagada, en teléfono y en computadora.

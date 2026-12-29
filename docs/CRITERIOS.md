@@ -41,7 +41,7 @@ Ninguno está todavía en «Cumple», porque no hay servidor. Hoy: 13 en prueba,
 | CA-18 | un corte de internet o de luz durante el examen | vuelve la conexión | la persona sigue donde iba, sin perder respuestas; el reloj se detiene hasta 30 minutos | R36 | Examen: «sin señal, el reloj no avanza en el servidor» | En prueba |
 | CA-19 | una persona aprobada | se le entrega su credencial | se registra con su foto y su comprobante firmado, el mismo día del examen | R40 | Base: «Con la foto pero sin comprobante de recepción firmado no se registra la entrega» | Parcial: faltan el diseño, la firma y el equipo (P10, P49) |
 | CA-20 | un cierre, una factura, un cotejo o una entrega registrados por error | se corrigen | queda el motivo, quién lo hizo y el dato anterior | R02, R78 | Base: «Sin motivo no se reabre» | En prueba |
-| CA-21 | el Vivero sin internet o sin luz | hay citas, curso o entrega ese día | el personal sigue atendiendo y no se pierde nada | P218 | — | Falta: sólo el examen resiste un corte |
+| CA-21 | el Vivero sin internet o sin luz | hay citas, curso o entrega ese día | el personal sigue atendiendo y no se pierde nada | P218 | Sitio: `SOLO=sin-internet` | Parcial: resisten el examen, la asistencia, el pase de lista y la cita de cotejo documental. Faltan la red y la energía de respaldo, el protocolo en papel y la entrega de la credencial |
 
 ## Vigencia, consulta y control
 

@@ -61,6 +61,19 @@ Las rutas de este documento van después de la dirección de la API del proyecto
 3. Guarda, encola los correos en la misma transacción y confirma. Si algo falla, tampoco sale ningún correo.
 4. Contesta con lo que quedó. Una clave repetida recibe la primera respuesta, sin guardar otra vez.
 
+### Lo que llega tarde
+
+En el Vivero, la asistencia y el pase de lista del examen se guardan en el equipo cuando no hay conexión y se envían al volver
+(P218, `sitio/app/cola-envio.js`). Son las mismas llamadas de siempre, con tres cuidados:
+
+- Cada registro lleva su propia `Idempotency-Key`, creada al presionar el botón: reenviarlo no lo duplica.
+- `meta.capturado_en` dice la hora en que se marcó; el servidor anota aparte la hora en que llegó. Una hora futura se rechaza.
+- El servidor vuelve a aplicar todas las reglas. Si ya hay un registro posterior de la misma persona y día, conserva ese y
+  contesta 409 `CONFLICTO`. Lo que no se acepta vuelve con su motivo y la pantalla lo deja a la vista: nunca se descarta en
+  silencio.
+
+El resultado de una cita de cotejo no se envía solo: lo marcado se conserva y quien atiende lo registra con conexión.
+
 ### Archivos
 
 1. Al elegirlo, la pantalla sube el archivo con `PUT /archivos/:id`. Queda en espera, ligado a la sesión.
