@@ -701,7 +701,7 @@
       }
       if (e.tipo === 'examen') {
         // Examen en línea enviado (auditoría 2026-10-18, C3): la calificación llega a apd.examen con origen «examen_web»
-        // y la solicitud queda aprobada o no acreditada (apd.examen_captura y apd.examen_aplicar). Se presenta el último
+        // y la solicitud queda acreditada, aprobada o no acreditada (apd.examen_captura y apd.examen_aplicar). Se presenta el último
         // día del curso, con el pase de lista de ese día; la calificación no se modifica.
         const r = e.registro;
         const x = deInscripcion(r.inscripcion_id);
@@ -712,6 +712,10 @@
         d.examen.push({ inscripcion_id: x.ins.id, presentado_en: dia, calificacion: Number(r.calificacion), origen: 'examen_web',
           capturado_por: r.generado_por || 'examen_web', capturado_en: capturado, de_prueba: true });
         ponSol(x.ins.solicitud_id, { estado: Number(r.calificacion) >= Number(x.c.calificacion_minima) ? 'aprobada' : 'no_acreditada', estado_desde: capturado });
+        // Al aprobar, la acreditación se emite sola con la fecha del examen (apd.emitir_al_aprobar; decisión de Liber del
+        // 29/12/2026), salvo que la institución de gobierno deba parcialidades: espera a que liquide
+        const s = d.solicitud.find((y) => y.id === x.ins.solicitud_id);
+        if (s && !global.APD.enParcialidades(d, s)) emiteAcreditacion(d, s, dia, capturado);
         return;
       }
       if (e.tipo === 'crear') {
@@ -853,6 +857,32 @@
     return { folio_fiscal: ff, rfc_emisor: String(fd.rfc_emisor || '').toUpperCase(), rfc_receptor: String(fd.rfc_receptor || '').toUpperCase(),
       nombre_receptor: fd.nombre_receptor || '', total: Number(fd.total), metodo_pago: fd.metodo_pago || '', fecha_emision: fd.fecha || '', forma_pago: fd.forma_pago || null };
   }
+  /* El día en que la persona presentó su examen («» si no lo ha presentado) */
+  function fechaDelExamen(d, s) {
+    const ins = d.inscripcion.filter((i) => i.solicitud_id === s.id).map((i) => i.id);
+    return d.examen.filter((x) => ins.includes(x.inscripcion_id)).map((x) => String(x.presentado_en).slice(0, 10)).sort().pop() || '';
+  }
+  /* Emite la acreditación de una solicitud aprobada, con la fecha «dia» (como apd.acreditacion_alta): número consecutivo del
+     año (PD-AAAA-NNNN o DT-AAAA-NNNN), vigente un año y en la verificación pública; queda sin entregar. No emite la
+     renovación de una acreditación cancelada (la base: renovacion_de_cancelada; auditoría 2026-12-12, E2-04). */
+  function emiteAcreditacion(d, s, dia, en) {
+    const APD = global.APD;
+    if (s.estado !== 'aprobada' || d.acreditacion.some((a) => a.solicitud_id === s.id)) return;
+    const anterior = s.modalidad === 'renovacion' ? d.acreditacion.find((a) => a.id === s.acreditacion_anterior_id) : null;
+    if (anterior && anterior.cancelada_en) return;
+    const prefijo = `${s.tipo_acreditacion === 'dictaminador' ? 'DT' : 'PD'}-${dia.slice(0, 4)}-`;
+    const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4,}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
+    const numero = `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
+    // Renovada a tiempo: empieza al día siguiente del vencimiento anterior; si ya venció, desde la emisión (26/12/2026)
+    const { desde, vence } = APD.vigenciaNueva(d, s.solicitante_id, s.tipo_acreditacion, dia);
+    d.acreditacion = d.acreditacion.concat([{ id: `prueba-${numero}`, numero, origen: 'sistema', vence_en: vence, emitida_en: dia, vigente_desde: desde, de_prueba: true, cancelada_en: null,
+      entregada_en: null, folio_origen: null, solicitud_id: s.id, cancelada_por: null, solicitante_id: s.solicitante_id, tipo_acreditacion: s.tipo_acreditacion,
+      cancelacion_motivo: null, cancelacion_fundamento: null }]);
+    d.estado_acreditacion = Object.assign({}, d.estado_acreditacion, { [numero]: desde > dia ? 'por_iniciar' : 'vigente' });
+    d.verificacion_publica = (d.verificacion_publica || []).concat([{ tipo: APD.TIPOS[s.tipo_acreditacion], nombre: APD.nombreCompleto(d.solicitante.find((p) => p.id === s.solicitante_id) || {}), numero, vence_en: vence,
+      situacion: desde > dia ? 'Por iniciar' : 'Vigente', emitida_en: dia, vigente_desde: desde, cancelada_el: null }]);
+    d.solicitud = d.solicitud.map((x) => (x.id === s.id ? Object.assign({}, x, { estado: 'acreditada', estado_desde: en }) : x));
+  }
   const ABIERTAS_REPOSICION = ['solicitada', 'con_observaciones', 'acta_aceptada'];
   const CIERRA_RENOVACION = ['borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'lista_para_curso', 'inscrita'];
   /* Devuelve la función que aplica un evento: llegan de uno en uno, en la línea de tiempo de mezcla */
@@ -862,37 +892,20 @@
     const vigente = (a) => ['vigente', 'por_vencer'].includes(sit(a));
     const texto = (x) => String(x || '').trim();
     const persona = (a) => d.solicitante.find((p) => p.id === a.solicitante_id) || {};
-    /* Emisión (como apd.acreditacion_alta). Dos eventos:
-       · { tipo: 'emitir', folio, por }: «Entregar la credencial» (P203, 13/12/2026), sin la entrega, que se registra después
-         con su fotografía y su comprobante firmado (evento «entregada»);
-       · { tipo: 'emitida', folio, por }: el atajo del recorrido del trámite (12/12/2026), emitida y entregada el mismo día.
-       Sólo de una solicitud aprobada y sin acreditación; número consecutivo del año (PD-AAAA-NNNN o DT-AAAA-NNNN), vigente
-       un año y en la verificación pública. */
+    /* La acreditación la emite el examen aprobado (emiteAcreditacion, desde aplicaGrupos). Aquí quedan dos eventos:
+       · { tipo: 'emitir', folio, por }: «Entregar la credencial», sólo la que esperaba a que la institución de gobierno
+         liquidara sus parcialidades: se emite con la fecha de ese día (decisión de Liber del 29/12/2026);
+       · { tipo: 'emitida', folio, por }: el atajo del recorrido del trámite (12/12/2026): la da por entregada. */
     function emite(e, entregada) {
       const s = d.solicitud.find((x) => x.folio === e.folio);
-      if (!s || s.estado !== 'aprobada' || d.acreditacion.some((a) => a.solicitud_id === s.id)) return;
-      // La renovación de una acreditación cancelada no se emite (la base: renovacion_de_cancelada; auditoría 2026-12-12, E2-04)
-      const anterior = s.modalidad === 'renovacion' ? d.acreditacion.find((a) => a.id === s.acreditacion_anterior_id) : null;
-      if (anterior && anterior.cancelada_en) return;
+      if (!s) return;
       // Nunca antes del examen que la origina (auditoría 2026-12-12, B8-01): el examen simulado puede caer después de la
-      // fecha de la prueba (el viernes del curso); entonces se emite y entrega ese día
+      // fecha de la prueba (el viernes del curso)
+      const examen = fechaDelExamen(d, s);
       const corte = APD.diaDe(t.alCorte(e.en));
-      const ins = d.inscripcion.filter((i) => i.solicitud_id === s.id).map((i) => i.id);
-      const examen = d.examen.filter((x) => ins.includes(x.inscripcion_id)).map((x) => String(x.presentado_en).slice(0, 10)).sort().pop();
-      const dia = examen && examen > corte ? examen : corte;
-      const en = t.enSuDia(e.en, dia);
-      const prefijo = `${s.tipo_acreditacion === 'dictaminador' ? 'DT' : 'PD'}-${dia.slice(0, 4)}-`;
-      const ultimo = d.acreditacion.map((a) => (String(a.numero).startsWith(prefijo) && /^\d{4,}$/.test(a.numero.slice(prefijo.length)) ? Number(a.numero.slice(prefijo.length)) : 0)).reduce((m, n) => Math.max(m, n), 0);
-      const numero = `${prefijo}${String(ultimo + 1).padStart(4, '0')}`;
-      // Renovada a tiempo: empieza al día siguiente del vencimiento anterior; si ya venció, desde la emisión (26/12/2026)
-      const { desde, vence } = APD.vigenciaNueva(d, s.solicitante_id, s.tipo_acreditacion, dia);
-      const a = { id: `prueba-${numero}`, numero, origen: 'sistema', vence_en: vence, emitida_en: dia, vigente_desde: desde, de_prueba: true, cancelada_en: null,
-        entregada_en: entregada ? dia : null, folio_origen: null, solicitud_id: s.id, cancelada_por: null, solicitante_id: s.solicitante_id, tipo_acreditacion: s.tipo_acreditacion,
-        cancelacion_motivo: null, cancelacion_fundamento: null };
-      d.acreditacion.push(a);
-      d.estado_acreditacion[numero] = desde > dia ? 'por_iniciar' : 'vigente';
-      d.verificacion_publica.push({ tipo: APD.TIPOS[s.tipo_acreditacion], nombre: APD.nombreCompleto(persona(a)), numero, vence_en: vence, situacion: desde > dia ? 'Por iniciar' : 'Vigente', emitida_en: dia, vigente_desde: desde, cancelada_el: null });
-      d.solicitud = d.solicitud.map((x) => (x.id === s.id ? Object.assign({}, x, { estado: 'acreditada', estado_desde: en }) : x));
+      const dia = examen > corte ? examen : corte;
+      emiteAcreditacion(d, s, dia, t.enSuDia(e.en, dia));
+      if (entregada) d.acreditacion = d.acreditacion.map((a) => (a.solicitud_id === s.id && !a.entregada_en && !a.cancelada_en ? Object.assign({}, a, { entregada_en: dia }) : a));
     }
     return (e) => {
       if (e.tipo === 'emitida' || e.tipo === 'emitir') { emite(e, e.tipo === 'emitida'); return; }

@@ -33,8 +33,8 @@
         el('td', { texto: quien }),
         el('td', { texto: a ? `${APD.TIPOS[s.tipo_acreditacion]} · ${a.numero}` : APD.TIPOS[s.tipo_acreditacion] }),
         el('td', { texto: examen ? APD.fechaCorta(examen) : '' }),
-        el('td', {}, [estado(a ? 'Emitida · por entregar' : 'Aprobada · por emitir', 'marcha')]),
-        el('td', {}, [el('a', { class: 'btn btn-secundario btn-chico', href: P.conPerfil(`entregar.html?folio=${encodeURIComponent(s.folio)}`, perfil), 'aria-label': `Entregar la credencial de ${quien}`, texto: 'Entregar' })])
+        el('td', {}, [estado(a ? 'Por entregar' : 'Su institución debe', a ? 'marcha' : 'pend')]),
+        el('td', {}, [el('a', { class: 'btn btn-secundario btn-chico', href: P.conPerfil(`entregar.html?folio=${encodeURIComponent(s.folio)}`, perfil), 'aria-label': a ? `Entregar la credencial de ${quien}` : `Emitir la acreditación de ${quien}`, texto: a ? 'Entregar' : 'Emitir' })])
       ]);
       return { tr, emitida: Boolean(a), texto: norm(`${quien} ${p.curp || ''} ${s.folio} ${a ? `${a.numero} ${a.numero.replace(/-/g, '')}` : ''}`) };
     });
@@ -43,7 +43,7 @@
     tabla.dispatchEvent(new CustomEvent('formkit:tabla'));
     const emitidas = filas.filter((f) => f.emitida).length;
     const todas = filas.length
-      ? `${APD.plural(filas.length - emitidas, 'por emitir', 'por emitir')} y ${APD.plural(emitidas, 'emitida por entregar', 'emitidas por entregar')}.`
+      ? `${emitidas} por entregar${filas.length > emitidas ? ` y ${APD.plural(filas.length - emitidas, 'espera el pago de su institución', 'esperan el pago de su institución')}` : ''}.`
       : 'No hay credenciales por entregar.';
     let anuncio = null;
     filtra = (espera) => {

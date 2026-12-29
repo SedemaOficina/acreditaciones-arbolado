@@ -45,8 +45,8 @@ Quién puede hacer cada cosa lo decide la base con parámetros (`perfiles_arman_
 | Mis grupos | `mis-grupos.html` | Entrada de la persona instructora: hoy, lo que falta completar, próximos y terminados |
 | Asistencia | `asistencia.html?folio=` | La lista del día. Marca a quien ya no puede faltar o quedó sin derecho a examen. «Corregir otro día» abre los anteriores. Sin conexión, se guarda en el equipo y se envía al volver |
 | Aplicación de examen | `aplicar.html?folio=` | Tres momentos: pasar lista, examen y resultados. Sin conexión, el pase de lista se guarda en el equipo; el código sale al volver |
-| Credenciales por entregar | `credenciales.html` | Quienes aprobaron y aún no reciben su credencial |
-| Entregar la credencial | `entregar.html?folio=` | Identidad y emisión; fotografía de la credencial; comprobante firmado y entrega |
+| Credenciales por entregar | `credenciales.html` | Quienes aprobaron y aún no reciben su credencial, y quienes esperan a que su institución de gobierno termine de pagar |
+| Entregar la credencial | `entregar.html?folio=` | Identidad y fotografía de la credencial; comprobante firmado y entrega. La que esperaba el pago de su institución se emite aquí |
 | Reposiciones por atender | `reposiciones.html` | Actas por revisar, credenciales por entregar y actas con observaciones |
 | Atender la reposición | `atender-reposicion.html?numero=` | «Acta» y «Pago y entrega». Por deterioro no hay acta: se recibe la credencial deteriorada |
 | Consulta de acreditaciones | `acreditaciones.html` | Todo el padrón, con búsqueda y filtros por acreditación y situación |

@@ -1209,6 +1209,7 @@ CREATE FUNCTION apd.acreditacion_alta() RETURNS trigger LANGUAGE plpgsql SECURIT
 DECLARE
   s apd.solicitud;
   vence_anterior date;
+  del_examen boolean := pg_trigger_depth() > 1;   -- la emite la base al aprobar (apd.emitir_al_aprobar), no una persona
 BEGIN
   PERFORM apd.comprobar_tabla(TG_RELID, 'apd.acreditacion');
   -- Una acreditación migrada (registro anterior: Kobo o papel) sólo la da de alta la carga de migración, con su fecha
@@ -1233,8 +1234,10 @@ BEGIN
   END IF;
 
   IF NEW.origen = 'sistema' THEN
-    -- La emite, a su nombre, quien atiende en el Vivero (perfiles_atienden, 26/12/2026)
-    IF apd.contexto('usuario') = '' OR NOT apd.perfil_en('perfiles_atienden') THEN
+    -- La emite la base en cuanto la persona aprueba (art. 45 de los lineamientos; decisión de Liber del 29/12/2026). A mano,
+    -- quien atiende en el Vivero (perfiles_atienden, 26/12/2026), sólo la que esperaba a que una institución de gobierno
+    -- liquidara sus parcialidades (D8, 13/12/2026)
+    IF NOT del_examen AND (apd.contexto('usuario') = '' OR NOT apd.perfil_en('perfiles_atienden')) THEN
       PERFORM apd.error('captura_de_personal', 'La acreditación la emite atención de trámites o la administración del sistema');
     END IF;
     SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id FOR UPDATE;
@@ -1244,8 +1247,12 @@ BEGIN
     IF s.solicitante_id <> NEW.solicitante_id OR s.tipo_acreditacion <> NEW.tipo_acreditacion THEN
       PERFORM apd.error('acreditacion_no_corresponde', 'La acreditación no corresponde a la persona o al tipo de la solicitud');
     END IF;
-    IF NEW.emitida_en <> apd.hoy() THEN
-      PERFORM apd.error('emision_con_otra_fecha', 'La acreditación se emite con la fecha del día');
+    IF del_examen THEN
+      -- Siempre la fecha del examen, aunque la calificación se registre o se recalcule después
+      SELECT e.presentado_en INTO NEW.emitida_en FROM apd.examen e JOIN apd.inscripcion i ON i.id = e.inscripcion_id
+       WHERE i.solicitud_id = s.id AND i.activa;
+    ELSIF NEW.emitida_en <> apd.hoy() THEN
+      PERFORM apd.error('emision_con_otra_fecha', 'La acreditación que esperaba la liquidación de la institución se emite con la fecha del día');
     END IF;
     -- La renovación de una acreditación que se canceló mientras se tramitaba no se emite (P120): la cancelación cierra
     -- los trámites abiertos que la renuevan (apd.acreditacion_cancelada); éste es el de una solicitud ya aprobada
@@ -1290,6 +1297,21 @@ BEGIN
 END $$;
 CREATE TRIGGER acreditacion_emitida AFTER INSERT ON apd.acreditacion
   FOR EACH ROW EXECUTE FUNCTION apd.acreditacion_emitida();
+
+-- La acreditación nace al aprobar, con la fecha del examen, aunque la credencial se recoja otro día (arts. 11, 45 y 46 de los
+-- lineamientos; decisión de Liber del 29/12/2026). La llaman los disparadores del examen. No se emite, y la solicitud se queda
+-- aprobada:
+--   · si su factura es en parcialidades (PPD, sólo gobierno): hasta que la institución liquide (D8, 13/12/2026). Mientras la
+--     base no guarde los pagos (P219, bloque 4), la emite el personal cuando Facturación le confirma la liquidación;
+--   · si la acreditación que renovaba se canceló (P120).
+CREATE FUNCTION apd.emitir_al_aprobar(p_solicitud uuid) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  INSERT INTO apd.acreditacion (solicitante_id, tipo_acreditacion, solicitud_id)
+  SELECT s.solicitante_id, s.tipo_acreditacion, s.id FROM apd.solicitud s
+   WHERE s.id = p_solicitud AND s.estado = 'aprobada'
+     AND NOT EXISTS (SELECT 1 FROM apd.factura f WHERE f.id = s.factura_id AND f.metodo_pago = 'PPD')
+     AND NOT EXISTS (SELECT 1 FROM apd.acreditacion x WHERE x.id = s.acreditacion_anterior_id AND s.modalidad = 'renovacion' AND x.cancelada_en IS NOT NULL);
+END $$;
 
 -- Una acreditación emitida no se edita: sólo se registra la entrega (y se deshace, si fue un error) y se cancela, una vez (P120).
 CREATE FUNCTION apd.acreditacion_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -3711,6 +3733,11 @@ DECLARE
   activa boolean;
   asistidos integer;
 BEGIN
+  -- La acreditación que se renueva se bloquea antes que nada: al aprobar se emite la nueva (29/12/2026), y así una cancelación
+  -- de la anterior al mismo tiempo espera, o este examen la espera a ella, sin quedar trabados (probar-concurrencia.sh, 7e y 7f)
+  PERFORM 1 FROM apd.acreditacion x
+    JOIN apd.solicitud s ON s.acreditacion_anterior_id = x.id JOIN apd.inscripcion i ON i.solicitud_id = s.id
+   WHERE i.id = NEW.inscripcion_id FOR SHARE OF x;
   -- La inscripción se bloquea mientras se comprueba (decisión 4, 2026-10-19; E2-03 y RI-02): una baja o una corrección de
   -- asistencia simultáneas esperan, y la que llega después ve el examen
   SELECT i.activa INTO activa FROM apd.inscripcion i WHERE i.id = NEW.inscripcion_id FOR UPDATE;
@@ -3761,6 +3788,7 @@ BEGIN
   PERFORM apd.registrar('examen', 'solicitud', sol::text, format('Calificación %s (mínima %s)', NEW.calificacion, minima));
   UPDATE apd.solicitud SET estado = CASE WHEN NEW.calificacion >= minima THEN 'aprobada' ELSE 'no_acreditada' END
    WHERE id = sol;
+  PERFORM apd.emitir_al_aprobar(sol);
   RETURN NULL;
 END $$;
 CREATE TRIGGER examen_aplicar AFTER INSERT ON apd.examen
@@ -3769,7 +3797,8 @@ CREATE TRIGGER examen_aplicar AFTER INSERT ON apd.examen
 -- Recalcular la calificación (P07; auditoría C8; decisión de Liber del 20/12/2026, «Recalcular, sin escribir números»):
 -- nadie del personal escribe una calificación. Si una pregunta tenía mal la respuesta correcta, se corrige la clave y el
 -- examen en línea (usuario_tipo sistema, origen examen_web) recalcula con las respuestas guardadas y la vuelve a enviar,
--- con motivo, antes de emitir la acreditación y dentro de los dias_habiles_reabrir días hábiles siguientes a la
+-- con motivo, a quien todavía no tiene su acreditación emitida (desde el 29/12/2026 se emite al aprobar: en la práctica, a quien
+-- no aprobó) y dentro de los dias_habiles_reabrir días hábiles siguientes a la
 -- captura. Queda en «Corregir un dato» (dato calificacion, pedida_en recalculo) y el resultado se recalcula.
 CREATE FUNCTION apd.examen_correccion() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE s apd.solicitud;
@@ -3806,6 +3835,7 @@ BEGIN
     FROM apd.inscripcion i JOIN apd.grupo g ON g.id = i.grupo_id WHERE i.id = NEW.inscripcion_id;
   UPDATE apd.solicitud SET estado = CASE WHEN NEW.calificacion >= minima THEN 'aprobada' ELSE 'no_acreditada' END
    WHERE id = sol AND estado <> CASE WHEN NEW.calificacion >= minima THEN 'aprobada' ELSE 'no_acreditada' END;
+  PERFORM apd.emitir_al_aprobar(sol);
   RETURN NULL;
 END $$;
 CREATE TRIGGER examen_corregida AFTER UPDATE ON apd.examen

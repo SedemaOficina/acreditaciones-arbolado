@@ -89,13 +89,19 @@ const uuidDe = (texto) => { const h = createHash('md5').update(texto).digest('he
 const LLAVE = {
   organizacion: (f) => f.nombre_normalizado || f.nombre,
   carrera: (f) => f.nombre_normalizado || f.nombre,
+  // La que emite la base al aprobar (29/12/2026); las migradas ya traen un id fijo
+  acreditacion: (f) => (f.origen === 'sistema' ? f.numero : null),
   material_estudio: (f) => `${f.clave}:${f.archivo_clave}` // archivo_clave es único (material_estudio_archivo_uk)
 };
 let texto = JSON.stringify(json);
 for (const [tabla, llave] of Object.entries(LLAVE)) {
-  for (const fila of json[tabla]) texto = texto.split(`"${fila.id}"`).join(`"${uuidDe(`${tabla}:${llave(fila)}`)}"`);
+  for (const fila of json[tabla].filter((f) => llave(f))) texto = texto.split(`"${fila.id}"`).join(`"${uuidDe(`${tabla}:${llave(fila)}`)}"`);
 }
 json = JSON.parse(texto);
+// Los renglones que la consulta ordenó por el id aleatorio de una acreditación se ordenan otra vez con el definitivo
+const porCampos = (...campos) => (a, b) => { for (const c of campos) if (a[c] !== b[c]) return String(a[c]) < String(b[c]) ? -1 : 1; return 0; };
+json.reposicion.sort(porCampos('acreditacion_id', 'solicitada_en'));
+json.bitacora.sort(porCampos('fecha', 'accion', 'entidad_id', 'detalle'));
 const archivo = {
   aviso: 'DATOS FICTICIOS. Generados por herramientas/probar-base.sh desde herramientas/ficticios.mjs, pasando por todas las reglas de la base. No se editan a mano. Ninguna persona, CURP, correo, teléfono ni organización es real.',
   fecha_corte: CORTE,
