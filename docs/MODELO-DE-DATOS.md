@@ -12,6 +12,7 @@ están en `db/apd/03-apd-reglas.sql` y se describen en `docs/REGLAS.md`.
 - [`cuota`](#cuota) — Cuotas que no son de un curso: hoy, la reposición de la credencial (P140, sesión de trabajo del 23/10/2026). Como el pago de cada curso: el monto lo actualiza el personal con la publicación que lo fija y desde cuándo aplica (cambia cada año); cada cambio queda en la bitácora.
 - [`dia_inhabil`](#dia_inhabil) — Días inhábiles además de los sábados y domingos (lineamientos, art. 7: los del art. 71 de la Ley de Procedimiento Administrativo de la Ciudad de México y los que determine la Secretaría por acuerdo publicado en la Gaceta). No se cuentan en los plazos en días hábiles ni se programan en ellos citas ni cursos (apd.es_habil). Lo que ya estaba notificado no se mueve solo (art. 8). Configuración, 13/12/2026: lo registra la administración; no se borra, se desactiva, y cada cambio queda en la bitácora.
 - [`falla_sistema`](#falla_sistema) — Días en que falló el sistema (P277, decisión de Liber del 28/12/2026): lo registra la administración, con el motivo, y se amplía el plazo de corrección sólo a quienes vencían ese día, un día hábil por cada día de falla (apd.limite_correccion). No cambia ni se borra: a esas personas ya se les avisó su plazo nuevo.
+- [`reduccion_cuota`](#reduccion_cuota) — Reducción de la cuota de los cursos para el personal de la Secretaría (Liber, 29/12/2026): cambia cada año, con el oficio que la autoriza. Una por año; la registra y la corrige el perfil de administración en «Configuración». Sin una vigente se cobra la cuota completa. No aplica a la reposición de la credencial.
 - [`requisito`](#requisito) — Catálogo de requisitos. Un requisito es un documento que se carga o un registro que el sistema comprueba en su propio padrón.
 - [`requisito_curso`](#requisito_curso) — Qué requisitos pide cada curso, en qué orden. Editable: agregar o quitar un documento no requiere programar.
 - [`organizacion`](#organizacion) — Catálogo de instituciones de adscripción: empresas, consultorías o particulares; dependencias de la Ciudad de México; alcaldías; dependencias federales; instituciones educativas. Sirve para agrupar la demanda; no inscribe ni paga. Las 16 alcaldías y las dependencias que el formulario ofrece por nombre (SOBSE, SEDEMA y sus Direcciones Generales, PAOT, CFE, UNAM) vienen en el catálogo inicial con su clave; las demás las agrega la base cuando una persona escribe un nombre nuevo.
@@ -150,6 +151,27 @@ Restricciones e índices:
 - `CONSTRAINT falla_sistema_pk PRIMARY KEY (fecha)`
 - `CONSTRAINT falla_sistema_motivo_ck CHECK (length(trim(motivo)) > 0)`
 - `CONSTRAINT falla_sistema_limite_ck CHECK (limite_nuevo > fecha)`
+
+## reduccion_cuota
+
+Reducción de la cuota de los cursos para el personal de la Secretaría (Liber, 29/12/2026): cambia cada año, con el oficio que la autoriza. Una por año; la registra y la corrige el perfil de administración en «Configuración». Sin una vigente se cobra la cuota completa. No aplica a la reposición de la credencial.
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `anio` | `smallint` | Sí | Año en que aplica: el de su vigencia; lo pone la base (por omisión: `0`) |
+| `porcentaje` | `smallint` | Sí | Qué parte de la cuota se descuenta, en porcentaje entero (75: la persona paga la cuarta parte) |
+| `vigente_desde` | `date` | Sí | Primer día en que aplica |
+| `vigente_hasta` | `date` | Sí | Último día en que aplica, del mismo año |
+| `oficio` | `text` | Sí | Oficio que la autoriza, con su número y fecha, y su publicación en la Gaceta Oficial si la hay |
+| `actualizada_por` | `text` | Sí | Cuenta del personal (acceso) que la registró o la corrigió por última vez; la pone la base (por omisión: `''`) |
+| `actualizada_en` | `timestamptz` | Sí | Último cambio; lo pone la base (por omisión: `now()`) |
+
+Restricciones e índices:
+
+- `CONSTRAINT reduccion_cuota_pk PRIMARY KEY (anio)`
+- `CONSTRAINT reduccion_cuota_porcentaje_ck CHECK (porcentaje BETWEEN 1 AND 99)`
+- `CONSTRAINT reduccion_cuota_vigencia_ck CHECK (vigente_desde <= vigente_hasta AND extract(year FROM vigente_desde) = anio AND extract(year FROM vigente_hasta) = anio)`
+- `CONSTRAINT reduccion_cuota_oficio_ck CHECK (length(trim(oficio)) > 0)`
 
 ## requisito
 
@@ -502,7 +524,11 @@ Un trámite: una persona, un curso. El expediente físico es de la persona (apd.
 | `estado_desde` | `timestamptz` | Sí | Desde cuándo está en el estado actual; lo pone la base (por omisión: `now()`) |
 | `enviada_en` | `timestamptz` | No | Primer envío a revisión; lo pone la base |
 | `cita_en` | `timestamptz` | No | Cita para el cotejo presencial |
-| `pago_monto` | `numeric(10,2)` | No | Monto que se le indicó a la persona al darle su cita: el vigente en ese momento. Un cambio de costo posterior no lo altera. Vacío si aún no había monto capturado |
+| `pago_monto` | `numeric(10,2)` | No | Monto que se le indicó a la persona al darle su cita: el vigente en ese momento, ya con su reducción si la tiene autorizada. Un cambio de costo posterior no lo altera. Vacío si aún no había monto capturado |
+| `pago_cuota` | `numeric(10,2)` | No | Cuota completa del curso cuando se le indicó el monto; igual a pago_monto si no tiene reducción. La pone la base |
+| `reduccion_autorizada` | `boolean` | No | Si la persona tiene autorizada la reducción de cuota para personal de la Secretaría: lo registra quien revisa sus documentos, junto con la cita (Liber, 29/12/2026). Vacía si no se preguntó |
+| `reduccion_anio` | `smallint` | No | Reducción que se le aplicó (apd.reduccion_cuota); la pone la base al validar |
+| `reduccion_porcentaje` | `smallint` | No | Porcentaje que se le descontó. Una corrección posterior de la reducción no lo altera. Lo pone la base |
 | `pago_referencia` | `text` | No | Referencia del pago de derechos que se da a la persona con su cita. La asigna la base al validar en línea. Formato provisional (folio sin guiones) hasta definir con Finanzas la referencia o línea de captura |
 | `lista_para_curso_en` | `timestamptz` | No | Inicio de la espera de grupo; no cambia si un grupo se cancela, para conservar la antigüedad |
 | `motivo_cierre` | `text` | No | Motivo de cancelación, conclusión sin atender (también «Se agotaron las oportunidades de corrección», 25/10/2026) o rechazo |
@@ -525,6 +551,8 @@ Restricciones e índices:
 - `CONSTRAINT solicitud_estado_ck CHECK (estado IN ('borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'lista_para_curso', 'inscrita', 'aprobada', 'acreditada', 'no_acreditada', 'sin_derecho_examen', 'cancelada', 'concluida_sin_atender', 'rechazada'))`
 - `CONSTRAINT solicitud_renovacion_ck CHECK ((modalidad = 'renovacion') = (acreditacion_anterior_id IS NOT NULL))`
 - `CONSTRAINT solicitud_factura_fk FOREIGN KEY (factura_id) REFERENCES apd.factura (id)`
+- `CONSTRAINT solicitud_reduccion_fk FOREIGN KEY (reduccion_anio) REFERENCES apd.reduccion_cuota (anio)`
+- `CONSTRAINT solicitud_reduccion_ck CHECK ((reduccion_anio IS NULL) = (reduccion_porcentaje IS NULL))`
 - `CONSTRAINT solicitud_nivel_ck CHECK (nivel_estudios IN ('ninguna', 'preescolar', 'primaria', 'secundaria', 'preparatoria', 'tecnica', 'licenciatura', 'maestria', 'doctorado'))`
 - `CONSTRAINT solicitud_estatus_ck CHECK (estatus_estudios IN ('en_curso', 'trunco', 'concluido', 'titulado'))`
 - `CONSTRAINT solicitud_carrera_fk FOREIGN KEY (carrera_id) REFERENCES apd.carrera (id)`
@@ -669,6 +697,9 @@ Grupo de un curso. Copia del curso, al crearse, los cupos, la duración, la asis
 | `fecha_inicio` | `date` | No | Primer día; obligatoria para confirmar |
 | `hora_entrada` | `time` | No | Hora de entrada del curso, la misma todos los días; obligatoria para confirmar. El curso es de 9:00 a 15:00 (P91, sesión de trabajo del 23/10/2026): entre curso_hora_entrada y antes de curso_hora_salida; la salida no se guarda por grupo |
 | `examen_hora` | `time` | No | Hora del examen de este grupo, el último día, cuando el área la cambia para este caso; vacía, la general (parámetro examen_hora). Entre curso_hora_entrada y antes de curso_hora_salida; la cambia, con motivo y hasta concluir el grupo, el área de Instructores y Capacitación o la administración, y queda en la bitácora (configuración, bloque 4, 13/12/2026) |
+| `curso_lugar` | `text` | No | Dónde se dio el curso: el parámetro curso_lugar del día en que el grupo concluyó o se canceló; lo guarda la base para que un cambio posterior no altere sus documentos. Vacío mientras el grupo sigue: vale el parámetro (decisión 2026-12-29) |
+| `hora_salida` | `time` | No | Hora de salida que tuvo el curso (parámetro curso_hora_salida); se guarda como curso_lugar |
+| `examen_lugar` | `text` | No | Dónde fue el examen (parámetro examen_lugar); se guarda como curso_lugar. La hora queda en examen_hora: si el grupo no tenía propia, la general de ese día |
 | `estado` | `text` | Sí | en_integracion, confirmado, en_curso, concluido o cancelado (por omisión: `'en_integracion'`) |
 | `estado_desde` | `timestamptz` | Sí | Desde cuándo; lo pone la base (por omisión: `now()`) |
 | `motivo_cancelacion` | `text` | No | Obligatorio al cancelar |
@@ -688,6 +719,7 @@ Restricciones e índices:
 - `CONSTRAINT grupo_estado_ck CHECK (estado IN ('en_integracion', 'confirmado', 'en_curso', 'concluido', 'cancelado'))`
 - `CONSTRAINT grupo_confirmado_ck CHECK (estado IN ('en_integracion', 'cancelado') OR (instructor IS NOT NULL AND sede IS NOT NULL AND fecha_inicio IS NOT NULL AND hora_entrada IS NOT NULL))`
 - `CONSTRAINT grupo_cancelado_ck CHECK (estado <> 'cancelado' OR length(trim(coalesce(motivo_cancelacion, ''))) > 0)`
+- `CONSTRAINT grupo_cerrado_ck CHECK (num_nonnulls(curso_lugar, hora_salida, examen_lugar) = CASE WHEN estado IN ('concluido', 'cancelado') THEN 3 ELSE 0 END)`
 - `CREATE INDEX grupo_curso_estado ON apd.grupo (tipo_acreditacion, modalidad, estado)`
 - `CREATE INDEX grupo_organizacion ON apd.grupo (organizacion_id)`
 

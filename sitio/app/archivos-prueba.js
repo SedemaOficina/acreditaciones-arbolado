@@ -196,7 +196,7 @@
      Cambios de un parámetro ({ tipo: 'parametro', clave, valor, motivo, fundamento, perfil, por, en }) y del calendario
      de días inhábiles ({ tipo: 'dia_inhabil', fecha, motivo, fundamento, activo, perfil, por, en }), en orden. Como la
      falla_sistema: una falla del sistema (P277), con lo que la base pondría: limite_nuevo y las ampliadas (id y observada_en). Como la
-     base (apd.parametro_cambio, apd.dia_inhabil_cambio, apd.falla_sistema_alta): el que no cumple la regla no se aplica. */
+     base (apd.parametro_cambio, apd.dia_inhabil_cambio, apd.falla_sistema_alta, apd.reduccion_cuota_cambio): el que no cumple la regla no se aplica. */
   const eventosConfiguracion = () => { const v = leeLs(CLAVES.configuracion, []); return Array.isArray(v) ? v : []; };
   function guardaEventoConfiguracion(e) {
     const ev = Object.assign({ en: new Date().toISOString() }, e);
@@ -212,7 +212,7 @@
     const historial = [];
     if (!eventos.length) return Object.assign({}, datos, { configuracion_historial: historial });
     const d = Object.assign({}, datos, { parametro: (datos.parametro || []).map((p) => Object.assign({}, p)), dia_inhabil: (datos.dia_inhabil || []).map((x) => Object.assign({}, x)),
-      falla_sistema: (datos.falla_sistema || []).slice(), ampliacion_correccion: (datos.ampliacion_correccion || []).slice(),
+      falla_sistema: (datos.falla_sistema || []).slice(), reduccion_cuota: (datos.reduccion_cuota || []).map((r) => Object.assign({}, r)), ampliacion_correccion: (datos.ampliacion_correccion || []).slice(),
       curso: (datos.curso || []).map((c) => Object.assign({}, c)), organizacion: (datos.organizacion || []).map((o) => Object.assign({}, o)),
       carrera: (datos.carrera || []).map((c) => Object.assign({}, c)), catalogo_alias: (datos.catalogo_alias || []).map((a) => Object.assign({}, a)) });
     const APDg = global.APD;
@@ -257,6 +257,15 @@
         const ampliadas = (Array.isArray(e.ampliadas) ? e.ampliadas : []).filter((a) => esObjeto(a) && conTexto(a, 'id') && conTexto(a, 'observada_en'));
         d.falla_sistema.push({ fecha: f, motivo, limite_nuevo: limite, solicitudes_ampliadas: ampliadas.length, registrada_por: e.por || '', registrada_en: e.en });
         d.ampliacion_correccion.push(...ampliadas.map((a) => ({ falla_fecha: f, solicitud_id: a.id, observada_en: a.observada_en, limite })));
+      } else if (e.tipo === 'reduccion_cuota') {
+        // La reducción de la cuota de un año: registrarla (sin anio) o corregirla (con anio y motivo)
+        const r = { porcentaje: Number(e.porcentaje), vigente_desde: String(e.vigente_desde || ''), vigente_hasta: String(e.vigente_hasta || ''), oficio: String(e.oficio || '').trim() };
+        const ya = e.anio ? d.reduccion_cuota.find((x) => x.anio === e.anio) : null;
+        const regla = APDg.reglaReduccion(d, r, e.anio);
+        if (e.perfil !== 'administracion' || !r.oficio || regla.error || (e.anio && (!ya || !motivo))) continue;
+        Object.assign(r, { anio: regla.anio, actualizada_por: e.por || '', actualizada_en: e.en });
+        if (ya) historial.push({ entidad: 'reduccion_cuota', id: String(ya.anio), antes: `${ya.porcentaje} %`, despues: `${r.porcentaje} %`, motivo, por: e.por || '', en: e.en });
+        if (ya) Object.assign(ya, r); else d.reduccion_cuota.push(r);
       } else if (e.tipo === 'catalogo') {
         const h = cambioDeCatalogo(d, e, motivo);
         if (h) historial.push(Object.assign(h, { motivo, por: e.por || '', en: e.en }));
@@ -668,7 +677,19 @@
       const c = g && cursoDe(g);
       return c ? { ins, g, c } : null;
     };
+    /* Hora real del último hecho de esta prueba en cada grupo. El que se cierra solo guarda lo que valía entonces; sin ninguno,
+       terminó antes de la prueba y guarda lo que había al empezarla */
+    const tocado = new Map();
     return { aplica, avanza };
+    /* Lo que el grupo guarda al terminar o cancelarse, como apd.grupo_cambio: el lugar y las horas que valían entonces, no los
+       que se pongan después en «Configuración» (decisión 2026-12-29) */
+    function lugarYHoras(g, en) {
+      const valia = (clave) => {
+        const despues = (d.configuracion_historial || []).filter((h) => h.entidad === 'parametro' && h.id === clave && (!en || t.ms(h.en) > t.ms(en))).sort((a, b) => t.ms(a.en) - t.ms(b.en))[0];
+        return String((despues ? despues.antes : global.APD.parametroTexto(d, clave)) || '').trim();
+      };
+      return { curso_lugar: valia('curso_lugar') || g.sede, hora_salida: valia('curso_hora_salida') || '15:00', examen_lugar: valia('examen_lugar') || g.sede, examen_hora: g.examen_hora || valia('examen_hora') || null };
+    }
     /* Los grupos empiezan y se cierran solos (P124; decisión de Liber del 22/12/2026), como apd.avanzar_grupos: el confirmado
        pasa a «en curso» el primer día de su curso; el que ya terminó se cierra cuando cada persona tiene su examen o una
        asistencia que ya no llega al mínimo (sin derecho a examen, como apd.grupo_cambio_aplicar). */
@@ -681,11 +702,13 @@
         if (g.estado !== 'en_curso' || !c || fechaExamen(g, c) >= hoy || global.APD.porResolver(d, g).length) continue;
         const cierre = `${global.APD.sumaDias(fechaExamen(g, c), 1)}T00:10:00-06:00`;
         for (const i of activas(g.id)) if (!conExamen(i.id)) ponSol(i.solicitud_id, { estado: 'sin_derecho_examen', estado_desde: cierre });
-        ponGrupo(g, { estado: 'concluido', estado_desde: cierre });
+        ponGrupo(g, Object.assign({ estado: 'concluido', estado_desde: cierre }, lugarYHoras(g, tocado.get(g.id))));
       }
     }
     function aplica(e) {
       const en = t.alCorte(e.en);
+      const suya = e.registro ? e.registro.inscripcion_id : e.inscripcion_id;
+      tocado.set(e.grupo_id || (d.inscripcion.find((i) => i.id === suya) || {}).grupo_id, e.en);
       // Los arma, cambia y cancela quien puede (perfiles_arman_grupos; la base: grupos_sin_permiso). Los eventos guardados
       // antes del 24/12/2026 no llevan perfil
       if (['crear', 'agregar', 'baja', 'cancelar'].includes(e.tipo) && e.perfil && !global.APD.perfilesArman(d).includes(e.perfil)) return;
@@ -805,7 +828,7 @@
       } else if (e.tipo === 'cancelar') {
         if (!['en_integracion', 'confirmado'].includes(g.estado) || !String(e.motivo || '').trim()) return;
         for (const ins of activas(g.id)) baja(ins, `Grupo cancelado: ${e.motivo}`, en);
-        ponGrupo(g, { estado: 'cancelado', estado_desde: en, motivo_cancelacion: e.motivo });
+        ponGrupo(g, Object.assign({ estado: 'cancelado', estado_desde: en, motivo_cancelacion: e.motivo }, lugarYHoras(g, e.en)));
       } else if (e.tipo === 'cupo') {
         // Ajuste de un caso (configuración, bloque 4; decisión de Liber del 13/12/2026), como apd.grupo_cambio: el área de
         // Instructores y Capacitación o la administración, sólo en integración, con motivo, entre el cupo mínimo (o las
@@ -1324,7 +1347,9 @@
               motivo_cierre: cierra ? global.APD.MOTIVO_SIN_OPORTUNIDADES : rev.resultado === 'rechazada' ? rd.motivo_rechazo || null : s.motivo_cierre });
             // Al validar, la base crea la cita pendiente (apd.solicitud_cita). Es una cita nueva después de corregir: ya no se
             // debe a la inasistencia, al pago ni al cambio de una anterior (auditoría 2026-12-29, C4-07)
-            if (rev.resultado === 'validada') pon({ cita_motivo: null, cita_anterior: null });
+            // El monto que se le indica con la cita, menos su reducción si la tiene autorizada (Liber, 29/12/2026)
+            if (rev.resultado === 'validada') pon(Object.assign({ cita_motivo: null, cita_anterior: null },
+              global.APD.montoAlValidar(d, s, rd.reduccion_autorizada ? rd.reduccion_autorizada === 'si' : s.reduccion_autorizada == null ? null : s.reduccion_autorizada)));
             if (rev.resultado === 'validada' && s.cita_en) abreCita(s.cita_en);
           } else if (e.tipo === 'cotejo') {
             aplicaCotejo(e.c);
@@ -1502,7 +1527,11 @@
           // si en línea pidió público en general y todavía no hay factura, y con su constancia ya cargada por el personal
           const aSuNombre = cd.factura_a_su_nombre === 'si' && ['terminado', 'otra_cita'].includes(c.resultado) && s.factura_con_datos === false && !s.factura_id;
           if (aSuNombre && !docsVigentes().some((x) => x.requisito === 'constancia_situacion_fiscal')) return;
-          const en = fecha(c.en, programada);
+          let en = fecha(c.en, programada);
+          // La pausa vence al terminar el día simulado en que se puso: si después cambia la fecha de corte, no se corre con ella
+          // (la cita futura atendida «como si fuera su día» se pausa ese día)
+          const diaPausa = c.simulada ? global.APD.diaDe(programada) : c.dia;
+          if (c.resultado === 'pausa' && diaPausa && global.APD.diaDe(en) > diaPausa) en = new Date(`${diaPausa}T18:59:59-06:00`).toISOString();
           // La observación de la cita (C 3.1): lo que no coincidió, documento por documento; la base la exige en una cita
           // en pausa, con observaciones o de otra persona (cita_observacion_ck) y la usa como motivo («Cotejo: …»)
           const observacion = [cd.nota_identidad, ...noCoinciden.map((k) => `${nombreReq(k)}: ${String(cd[`diferencia_${k}`] || '').trim()}`)]
@@ -1589,7 +1618,7 @@
           cambios = { nivel_estudios: x.nivel_estudios, carrera: x.carrera || null, carrera_tecnica: x.carrera_tecnica || null,
             estatus_estudios: x.estatus_estudios || null, anios_experiencia: x.anios_experiencia == null ? s0.anios_experiencia : Number(x.anios_experiencia) };
         }
-        const s1 = conPerfil(Object.assign({}, s0, cambios));
+        const s1 = conPerfil(Object.assign({}, s0, cambios, x.dato === 'adscripcion' ? global.APD.sinReduccion(d, s0, cambios) : null));
         const texto = x.dato === 'adscripcion' ? (y) => global.APD.adscripcionTexto(d, y) : global.APD.estudiosTexto;
         if (texto(s0) === texto(s1)) return;
         d.solicitud[i] = s1;
@@ -1617,6 +1646,10 @@
         }
       }
       grupos.avanza();
+      /* El examen suspendido y sin código nuevo (auditoría 2026-12-29, C7-03): «Mis trámites», la ficha del grupo y el
+         concentrado de asistencia lo dicen; en el SIA sale de su registro de examen (docs/contrato-api.json) */
+      const suspendidos = new Map(codigosExamen().filter((r) => esObjeto(r.suspendido) && !r.reemplazado_por && !r.terminado_en && !r.anulado).map((r) => [r.inscripcion_id, r.suspendido]));
+      if (suspendidos.size) d.inscripcion = d.inscripcion.map((i) => (suspendidos.has(i.id) ? Object.assign({}, i, { examen_suspendido: { motivo: suspendidos.get(i.id).motivo, en: suspendidos.get(i.id).en } }) : i));
       d.prueba_ignorados = danados;
       return d;
     }).catch((e) => {

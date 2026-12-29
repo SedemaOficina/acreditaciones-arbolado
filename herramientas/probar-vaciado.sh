@@ -39,10 +39,10 @@ aviso="$(psql -X -q -d "$base" -v confirmar=VACIAR-APD -f "$guion" 2>&1 || true)
 sql "DROP TABLE apd.sin_clasificar" >/dev/null
 comprueba $(echo "$aviso" | grep -q 'se vacía o se conserva: sin_clasificar' && [ "$(huella)" = "$antes" ] && echo 0 || echo 1) "con una tabla sin clasificar no vacía nada y dice cuál es"
 
-conserva="SELECT (SELECT count(*) FROM apd.parametro), (SELECT count(*) FROM apd.curso), (SELECT count(*) FROM apd.cuota),
+conserva="SELECT (SELECT count(*) FROM apd.parametro), (SELECT count(*) FROM apd.curso), (SELECT count(*) FROM apd.cuota), (SELECT count(*) FROM apd.reduccion_cuota),
   (SELECT count(*) FROM apd.requisito), (SELECT count(*) FROM apd.requisito_curso), (SELECT count(*) FROM apd.material_estudio),
   (SELECT count(*) FROM apd.organizacion WHERE clave IS NOT NULL), (SELECT count(*) FROM apd.carrera WHERE grupo IS NOT NULL),
-  (SELECT count(*) FROM apd.migraciones), (SELECT count(*) FROM apd.bitacora WHERE entidad IN ('curso', 'cuota', 'material_estudio', 'parametro', 'requisito', 'requisito_curso'))"
+  (SELECT count(*) FROM apd.migraciones), (SELECT count(*) FROM apd.bitacora WHERE entidad IN ('curso', 'cuota', 'material_estudio', 'parametro', 'reduccion_cuota', 'requisito', 'requisito_curso'))"
 conservaAntes="$(sql "$conserva")"
 personas="$(sql "SELECT count(*) FROM apd.solicitante")"
 facturas="$(sql "SELECT count(*) FROM apd.factura")"
@@ -50,7 +50,7 @@ psql -X -q -d "$base" -v ON_ERROR_STOP=1 -v confirmar=VACIAR-APD -f "$guion" >/d
 comprueba $r "con VACIAR-APD, como quien administra, termina sin error"
 # Tabla por tabla, no una lista escrita a mano: toda tabla que no esté en «se quedan» debe quedar en 0 (auditoría del
 # 29/12/2026, E2-01). Una tabla nueva se agrega aquí sólo si de verdad se conserva
-seQuedan=" parametro curso cuota requisito requisito_curso material_estudio organizacion carrera catalogo_alias dia_inhabil dato_corregible migraciones bitacora vaciado "
+seQuedan=" parametro curso cuota reduccion_cuota requisito requisito_curso material_estudio organizacion carrera catalogo_alias dia_inhabil dato_corregible migraciones bitacora vaciado "
 conDatos=""
 for renglon in $(huella); do
   case "$seQuedan" in *" ${renglon%=*} "*) ;; *) [ "${renglon#*=}" = 0 ] || conDatos="$conDatos $renglon" ;; esac
@@ -59,8 +59,8 @@ comprueba $([ -z "$conDatos" ] && echo 0 || echo 1) "la operación queda en 0, c
 sueltas="$(sql "SELECT (SELECT count(*) FROM apd.organizacion WHERE clave IS NULL) + (SELECT count(*) FROM apd.carrera WHERE grupo IS NULL)")"
 comprueba $(( sueltas == 0 ? 0 : 1 )) "del catálogo se borraron las instituciones y carreras que escribieron las personas (quedan $sueltas)"
 conservaDespues="$(sql "$conserva")"
-comprueba $([ "$conservaAntes" = "$conservaDespues" ] && echo 0 || echo 1) "conserva parámetros, cursos, cuotas, requisitos, material, catálogos con clave o clasificados, migraciones y su bitácora ($conservaDespues)"
-huerfanos="$(sql "SELECT count(*) FROM apd.bitacora WHERE entidad NOT IN ('curso', 'cuota', 'material_estudio', 'parametro', 'requisito', 'requisito_curso', 'dia_inhabil', 'organizacion', 'carrera')")"
+comprueba $([ "$conservaAntes" = "$conservaDespues" ] && echo 0 || echo 1) "conserva parámetros, cursos, cuotas, reducción, requisitos, material, catálogos con clave o clasificados, migraciones y su bitácora ($conservaDespues)"
+huerfanos="$(sql "SELECT count(*) FROM apd.bitacora WHERE entidad NOT IN ('curso', 'cuota', 'material_estudio', 'parametro', 'reduccion_cuota', 'requisito', 'requisito_curso', 'dia_inhabil', 'organizacion', 'carrera')")"
 comprueba $(( huerfanos == 0 ? 0 : 1 )) "de la bitácora se borró lo que hablaba de la operación ($huerfanos renglones quedan)"
 encendido="$(sql "SELECT tgenabled FROM pg_trigger WHERE tgname = 'bitacora_inmutable'")"
 comprueba $([ "$encendido" = O ] && echo 0 || echo 1) "el disparador de la bitácora queda encendido ($encendido)"

@@ -844,6 +844,16 @@
    "usuario_tipo": "personal"
   },
   {
+   "fecha": "2026-09-25T09:00:00-06:00",
+   "accion": "reduccion_cuota",
+   "detalle": "75 % del 25/09/2026 al 31/12/2026 · Oficio: Oficio ficticio SEDEMA/PRUEBA/000/2026, del 25/09/2026",
+   "entidad": "reduccion_cuota",
+   "usuario": "administracion.prueba",
+   "entidad_id": "2026",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
    "fecha": "2026-09-28T09:30:00-06:00",
    "accion": "alta",
    "detalle": "APD-S-2026-00010 · poda nueva",
@@ -11306,6 +11316,16 @@
   {
    "fecha": "2026-12-02T09:30:00-06:00",
    "accion": "alta",
+   "detalle": "APD-S-2026-00090 · poda nueva",
+   "entidad": "solicitud",
+   "usuario": "persona103@ejemplo.local",
+   "entidad_id": "23f40e62-7027-44cf-a268-32bba415e7ba",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "solicitante"
+  },
+  {
+   "fecha": "2026-12-02T09:30:00-06:00",
+   "accion": "alta",
    "detalle": "APD-S-2026-00013 · poda renovacion",
    "entidad": "solicitud",
    "usuario": "persona15@ejemplo.local",
@@ -11390,6 +11410,16 @@
    "entidad": "solicitud",
    "usuario": "persona45@ejemplo.local",
    "entidad_id": "08f41145-e95d-4477-a69b-4e77da0e9035",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "solicitante"
+  },
+  {
+   "fecha": "2026-12-02T11:00:00-06:00",
+   "accion": "estado",
+   "detalle": "borrador → enviada",
+   "entidad": "solicitud",
+   "usuario": "persona103@ejemplo.local",
+   "entidad_id": "23f40e62-7027-44cf-a268-32bba415e7ba",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "solicitante"
   },
@@ -12316,10 +12346,50 @@
   {
    "fecha": "2026-12-04T13:00:00-06:00",
    "accion": "cita_asignada",
+   "detalle": "sin cita → 21/12/2026 10:00",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "23f40e62-7027-44cf-a268-32bba415e7ba",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-04T13:00:00-06:00",
+   "accion": "cita_asignada",
    "detalle": "sin cita → 15/12/2026 10:00",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
    "entidad_id": "954ade18-45da-43d9-af50-52758ce4030d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-04T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "comprobante_domicilio: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "23f40e62-7027-44cf-a268-32bba415e7ba",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-04T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "constancia_situacion_fiscal: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "23f40e62-7027-44cf-a268-32bba415e7ba",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-04T13:00:00-06:00",
+   "accion": "documento",
+   "detalle": "identificacion_oficial: pendiente → aceptado",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "23f40e62-7027-44cf-a268-32bba415e7ba",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -12359,7 +12429,27 @@
    "detalle": "enviada → validada_en_linea",
    "entidad": "solicitud",
    "usuario": "revision.ficticia",
+   "entidad_id": "23f40e62-7027-44cf-a268-32bba415e7ba",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-04T13:00:00-06:00",
+   "accion": "estado",
+   "detalle": "enviada → validada_en_linea",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
    "entidad_id": "954ade18-45da-43d9-af50-52758ce4030d",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-04T13:00:00-06:00",
+   "accion": "reduccion_aplicada",
+   "detalle": "75 % de 2026 · cuota 1200.00 · monto 300.00",
+   "entidad": "solicitud",
+   "usuario": "revision.ficticia",
+   "entidad_id": "23f40e62-7027-44cf-a268-32bba415e7ba",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
   },
@@ -12796,6 +12886,16 @@
   {
    "fecha": "2026-12-08T09:30:00-06:00",
    "accion": "alta",
+   "detalle": "APD-S-2026-00089 · poda nueva",
+   "entidad": "solicitud",
+   "usuario": "persona102@ejemplo.local",
+   "entidad_id": "4f76b40c-1905-446a-a2a3-748766e41c33",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "solicitante"
+  },
+  {
+   "fecha": "2026-12-08T09:30:00-06:00",
+   "accion": "alta",
    "detalle": "APD-S-2026-00015 · poda nueva",
    "entidad": "solicitud",
    "usuario": "persona16@ejemplo.local",
@@ -13072,6 +13172,16 @@
    "entidad_id": "aa807cb5-29f9-452c-a6c3-e803ac148602",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"
+  },
+  {
+   "fecha": "2026-12-08T15:00:00-06:00",
+   "accion": "estado",
+   "detalle": "borrador → enviada",
+   "entidad": "solicitud",
+   "usuario": "persona102@ejemplo.local",
+   "entidad_id": "4f76b40c-1905-446a-a2a3-748766e41c33",
+   "procedencia": "192.0.2.10",
+   "usuario_tipo": "solicitante"
   },
   {
    "fecha": "2026-12-08T16:00:00-06:00",

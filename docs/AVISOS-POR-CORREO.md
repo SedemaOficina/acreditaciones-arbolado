@@ -27,7 +27,7 @@ Prioridad:
 | S4 | Solicitud cerrada por no corregir a tiempo | Que su solicitud se cerró porque no corrigió las observaciones dentro del plazo, y que puede iniciar una nueva | Indispensable |
 | S5 | Documentos validados: cita de cotejo documental | Cita de cotejo documental (día, hora, lugar y cómo llegar), qué llevar y datos para pagar (concepto, monto, referencia) | Indispensable |
 | S6 | Solicitud rechazada | Motivo, tal como lo escribió quien revisó | Indispensable |
-| S7 | Solicitud cerrada: se agotaron las oportunidades de corrección (ajustes del equipo, 25/10/2026) | Que en la revisión de su última corrección siguieron las observaciones y su solicitud se cerró, con el motivo «Se agotaron las oportunidades de corrección» y lo que seguía observado; que no pagó nada y puede iniciar una solicitud nueva de inmediato, con el enlace para iniciarla | Indispensable |
+| S7 | Solicitud cerrada: se agotaron las oportunidades de corrección (ajustes del equipo, 25/10/2026) | Que en la revisión de su última corrección siguieron las observaciones y su solicitud se cerró, con el motivo «Se agotaron las oportunidades de corrección» y lo que seguía observado; que puede iniciar una solicitud nueva de inmediato, con el enlace para iniciarla. Si nunca tuvo cita de cotejo documental, que no pagó nada; si la tuvo, a dónde acudir con su comprobante si ya pagó (29/12/2026; qué procede con ese pago, P233) | Indispensable |
 | S11 | Plazo para corregir ampliado por falla del sistema (Liber, 28/12/2026) | Que el sistema falló el día en que vencía su plazo, y hasta cuándo tiene ahora para corregir y volver a enviar su solicitud (R17) | Indispensable |
 
 ## 3. Cita de cotejo documental
@@ -35,7 +35,7 @@ Prioridad:
 | # | Momento | Contenido | Prioridad |
 |---|---|---|---|
 | T1 | Un día antes de la cita | Recordatorio con hora, lugar, documentos impresos, comprobante de pago e identificación | Recomendable |
-| T2 | **Resultado de la cita** | Según lo que pasó: cotejo documental terminado, con el número de su expediente físico y que el siguiente paso es que la Secretaría le asigne un grupo del curso; cita en pausa, qué documento cargar hoy y dónde; regresó con observaciones, qué corregir en línea; sin pago o sin presentarse, su cita nueva; solicitud cerrada por segunda inasistencia | Indispensable |
+| T2 | **Resultado de la cita** | Según lo que pasó: cotejo documental terminado, con el número de su expediente físico y que el siguiente paso es que la Secretaría le asigne un grupo del curso; cita en pausa, qué documento cargar hoy y dónde (la pausa termina ese mismo día); regresó con observaciones, qué corregir en línea y hasta cuándo, y que si no, se cierra (29/12/2026); sin pago o sin presentarse, su cita nueva; solicitud cerrada por segunda inasistencia | Indispensable |
 | T3 | Cuenta bloqueada por identidad | Que la cuenta está bloqueada mientras la Secretaría aclara el caso, y que para aclararlo se presente con su identificación oficial en la sede, en el horario de informes (P79, Liber, 21/12/2026). No se le dice qué observó el personal | Indispensable |
 | T4 | Se corrigió un error del personal (repaso de la auditoría C8, 23/12/2026) | Según el caso: se regresó su cotejo documental (motivo y cita nueva); se quitó una factura que no era la suya (se le avisará cuando se cargue la correcta); se deshizo la entrega de su credencial (sigue vigente y está por entregar) | Indispensable (cotejo regresado); recomendable |
 
@@ -44,7 +44,7 @@ Prioridad:
 | # | Momento | Contenido | Prioridad |
 |---|---|---|---|
 | G1 | Grupo asignado | Se envía al confirmar el grupo, al menos 7 días antes del curso, o al agregar a la persona a un grupo ya confirmado: fechas del curso, hora de entrada, sede y asistencia mínima, y que el material de estudio está en «Mis trámites» | Indispensable |
-| G2 | Cambio o cancelación del grupo, o baja | Qué cambió y qué sigue: vuelve a esperar grupo y conserva su lugar por antigüedad. Si la baja es con el curso en marcha, que tomará el curso completo con otro grupo (repaso de la auditoría C8, 23/12/2026) | Indispensable |
+| G2 | Cambio o cancelación del grupo, o baja | Qué cambió y qué sigue: vuelve a esperar grupo y conserva su lugar por antigüedad. Si la baja es con el curso en marcha, que tomará el curso completo con otro grupo (repaso de la auditoría C8, 23/12/2026). Si cambia el lugar del curso o del examen en «Configuración», el lugar nuevo a quienes ya tienen grupo confirmado o en curso (29/12/2026) | Indispensable |
 | G3 | Un día antes del curso | Recordatorio | Recomendable |
 | G4 | Resultado del examen | Si aprobó, si no alcanzó la calificación mínima o si no tuvo derecho a examen por faltas, con su calificación y asistencia; si aprobó, que recoge su credencial ese mismo día en la oficina del Vivero Nezahualcóyotl o, si su institución paga en parcialidades, que su acreditación espera a que termine de pagar | Recomendable (se le dice el mismo día en la sede) |
 

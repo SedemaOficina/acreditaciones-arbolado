@@ -89,7 +89,7 @@
       "bloquea": "datos reales",
       "desde": "2026-10-14",
       "titulo": "Monto vigente de cada curso y la publicación de la Gaceta que lo fija (hoy hay montos ficticios)",
-      "recomendacion": "Pedir a la Dirección o a Finanzas el artículo y los montos vigentes de los cuatro conceptos. El personal los captura en la base con la publicación y la fecha desde la que aplican. Hallazgo (18/10/2026): el Aviso SEDEMA de la Gaceta del 27/10/2025 trata los cuatro cursos como ingresos de aplicación automática; sus claves, conceptos y cuotas se fijaron en el Aviso de la Gaceta No. 1548 del 14/02/2025. La reducción de hasta 75 % que prevé el Aviso del 27/10/2025 es sólo para trabajadores adscritos a la Secretaría. Lo que se paga sería una «cuota», no un «derecho» (P144). Auditoría del 19/10/2026 (G1-02): cuotas con IVA por persona del Aviso del 14/02/2025: poda nueva $4,264.00 (2.7.1.1), poda renovación $767.00 (2.7.1.2), dictaminador nuevo $6,025.00 (2.7.1.2.11), dictaminador renovación $1,210.00 (2.5.18.1). Falta confirmar las cifras en el ejemplar y con Finanzas si siguen vigentes en 2026. Sesión de trabajo del 23/10/2026: el monto de cada acreditación es configurable (parámetro con su publicación y fecha de inicio); falta el monto vigente. Comprobado en el sistema (23/10/2026): cada uno de los cuatro cursos guarda su monto con la publicación que lo fija y la fecha desde la que aplica (apd.curso.pago_monto, pago_fundamento y pago_vigente_desde); sólo el personal lo cambia, sin programar, y queda en la bitácora; quien ya tiene cita conserva el monto que se le indicó. El monto de la reposición (P140) va aparte. Dato del 21/12/2026: la hoja «Datos para depositar» que entregó Liber cobra $2,055.00 (importe $1,771.55 más IVA $283.45) por una renovación de poda y una de dictaminador; con las cuotas del Aviso del 14/02/2025 serían $1,977.00, así que las vigentes parecen ser otras.",
+      "recomendacion": "Pedir a la Dirección o a Finanzas el artículo y los montos vigentes de los cuatro conceptos. El personal los captura en la base con la publicación y la fecha desde la que aplican. Hallazgo (18/10/2026): el Aviso SEDEMA de la Gaceta del 27/10/2025 trata los cuatro cursos como ingresos de aplicación automática; sus claves, conceptos y cuotas se fijaron en el Aviso de la Gaceta No. 1548 del 14/02/2025. La reducción de hasta 75 % que prevé el Aviso del 27/10/2025 es sólo para trabajadores adscritos a la Secretaría. Lo que se paga sería una «cuota», no un «derecho» (P144). Auditoría del 19/10/2026 (G1-02): cuotas con IVA por persona del Aviso del 14/02/2025: poda nueva $4,264.00 (2.7.1.1), poda renovación $767.00 (2.7.1.2), dictaminador nuevo $6,025.00 (2.7.1.2.11), dictaminador renovación $1,210.00 (2.5.18.1). Falta confirmar las cifras en el ejemplar y con Finanzas si siguen vigentes en 2026. Sesión de trabajo del 23/10/2026: el monto de cada acreditación es configurable (parámetro con su publicación y fecha de inicio); falta el monto vigente. Comprobado en el sistema (23/10/2026): cada uno de los cuatro cursos guarda su monto con la publicación que lo fija y la fecha desde la que aplica (apd.curso.pago_monto, pago_fundamento y pago_vigente_desde); sólo el personal lo cambia, sin programar, y queda en la bitácora; quien ya tiene cita conserva el monto que se le indicó. El monto de la reposición (P140) va aparte. Dato del 21/12/2026: la hoja «Datos para depositar» que entregó Liber cobra $2,055.00 (importe $1,771.55 más IVA $283.45) por una renovación de poda y una de dictaminador; con las cuotas del Aviso del 14/02/2025 serían $1,977.00, así que las vigentes parecen ser otras. Dato del 29/12/2026: el aviso de la Gaceta Oficial No. 1803 (19/02/2026) fija las de 2026, con IVA: poda nueva $4,431.00, poda renovación $797.00, dictaminador nueva $6,261.00 y dictaminador renovación $1,258.00. Faltan las de 2027. La reducción para el personal de la Secretaría se registra cada año en «Configuración», con su oficio (29/12/2026).",
       "lineamientos": "Anteproyecto 0.5: Art. 49. Cambia a «cuota» (ingresos de aplicación automática)."
     },
     {
@@ -1038,6 +1038,47 @@
       "desde": "2026-12-29",
       "titulo": "Detalles menores de Firefox y Safari",
       "recomendacion": "Quedaron de las pruebas del 29/12/2026: el visor de documentos del personal no abre en Safari anterior a 17.4 (lo dice y da el enlace; se resuelve con la compilación compatible de pdf.js); «Dar de baja», en la ficha de un grupo en teléfono, queda en Firefox una fracción de punto más cerca del borde que el mínimo; y Safari escribe «ResizeObserver loop» en la consola en Revisión, Citas y Grupos, sin efecto a la vista. Atenderlos cuando se toque esa parte."
+    },
+    {
+      "id": "P285",
+      "grupo": "liber",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Poner o quitar la reducción de la cuota después de dar la cita",
+      "recomendacion": "Hoy se marca sólo al validar: si la respuesta llega después, la persona ya tiene indicada la cuota completa; y un «Sí» marcado por error no se puede quitar. Propuesta: que la administración pueda ponerla o quitarla en «Corregir un dato», con motivo, mientras la persona no haya pagado."
+    },
+    {
+      "id": "P286",
+      "grupo": "finanzas",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Reporte mensual de las reducciones otorgadas para la Tesorería",
+      "recomendacion": "El aviso de la Gaceta Oficial No. 1954 (25/09/2026) pide informar cada mes las reducciones. El sistema ya guarda la cuota, el porcentaje y lo que pagó cada persona; falta confirmar con Finanzas el formato y quién lo envía."
+    },
+    {
+      "id": "P287",
+      "grupo": "liber",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Lineamientos: que la factura con reducción no se lea como un pago incompleto",
+      "recomendacion": "El artículo 52 dice que el importe pagado no podrá ser menor al monto de la cuota. Propuesta: agregar «con la reducción que, en su caso, proceda conforme al artículo 51».",
+      "lineamientos": "Anteproyecto 0.20: Art. 52."
+    },
+    {
+      "id": "P290",
+      "grupo": "verificacion",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "En teléfono, tres avisos quedan justo debajo de lo que se ve",
+      "recomendacion": "Ya pasaba en la 0.186. «Se regresó el cotejo documental», en ventanilla, queda a 901 de 844 (Safari y Chrome); «Grupo armado» y «Se agregó 1 persona al grupo», en la ficha del grupo, a 848 de 844 (Safari). Propuesta: que la pantalla lleve la vista hasta el aviso, como pide la regla de avisos, y probarlo en los dos navegadores."
+    },
+    {
+      "id": "P291",
+      "grupo": "sia",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "El grupo guarda el lugar y las horas que tuvo cuando se cierra, no el último día del curso",
+      "recomendacion": "Si «Configuración» cambia entre el último día del curso y la última calificación, el documento queda con el lugar nuevo. Se dedujo del código, sin reproducirlo. Propuesta: guardarlos al pasar el último día. Además, solo en la versión de prueba, el grupo que se cierra al cancelar la solicitud de su última persona pendiente guarda el lugar que había al empezar la prueba; la base lo hace bien."
     },
     {
       "id": "P288",

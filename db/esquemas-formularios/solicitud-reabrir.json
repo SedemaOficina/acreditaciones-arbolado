@@ -1,6 +1,6 @@
 {
   "formulario": "solicitud-reabrir.html",
-  "generado": "2026-12-20T06:44:49.982Z",
+  "generado": "2026-12-29T19:12:44.760Z",
   "campos": {
     "origen": {
       "etiqueta": "Origen",
@@ -57,7 +57,7 @@
       "requerido": true,
       "formato": "texto",
       "sensible": false,
-      "uso": "Registrar por qué se reabre; queda en «Corregir un dato» (apd.correccion) y la persona lo lee en «Mis trámites».",
+      "uso": "Registrar por qué se reabre; queda en «Datos corregidos» (apd.correccion) y la persona lo lee en «Mis trámites».",
       "atributos": {
         "minlength": "10",
         "maxlength": "300"

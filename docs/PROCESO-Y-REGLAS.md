@@ -1,7 +1,7 @@
 # Proceso y reglas del trámite
 
 Cómo funciona hoy el trámite de acreditación en la versión de prueba 0.162: pasos, plazos, estados, permisos,
-requisitos y las reglas R01 a R80. El tablero del proyecto toma de aquí su mapa y sus reglas cortas; una corrección se
+requisitos y las reglas R01 a R81. El tablero del proyecto toma de aquí su mapa y sus reglas cortas; una corrección se
 hace primero en este documento.
 
 El motivo y la fecha de cada decisión están en `DECISIONES.md`, y lo que impone la base, en `REGLAS.md`. Si hay
@@ -203,6 +203,7 @@ renueva (R63).
 | Configuración de nivel A (operación) | — | — | — | ◐ | — | ◐ | ● | — |
 | Configuración de nivel B (con fundamento de la Gaceta) y cupos de cada curso | — | — | — | ◐ | — | ◐ | ● | — |
 | Cambiar el costo de un curso o la cuota de reposición (motivo y publicación) | — | — | — | — | — | ◐ | ● | — |
+| Registrar o corregir la reducción anual de la cuota para el personal de la Secretaría (con su oficio) | — | — | — | — | — | ◐ | ● | — |
 | Calendario de días inhábiles | — | — | — | — | — | — | ● | — |
 | Registrar un día de falla del sistema, que amplía plazos de corrección | — | — | — | — | — | — | ● | — |
 | Catálogos de empresas y carreras: corregir, juntar y ocultar | — | — | — | — | — | ◐ | ● | — |
@@ -357,6 +358,10 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 24/12/2026.*
 
+**R81.** Reducción de la cuota para el personal de la Secretaría (decisión de Liber, 29/12/2026). Cambia cada año, con el oficio que la autoriza: la administración registra en «Configuración» el porcentaje, las fechas y el oficio, una por año y sin pasar a otro, la de este año o la del siguiente. Al validar la solicitud de quien declaró que trabaja en la Secretaría, quien revisa marca si ya tiene autorizada la reducción, y el sistema calcula lo que paga. Factura, datos de pago y cotejo documental usan ese monto. Sin una reducción vigente se cobra la cuota completa. Quien ya tiene cita conserva el monto que se le indicó, aunque la reducción se corrija o venza; si se corrige para quién trabaja y ya no es la Secretaría, pierde la reducción mientras no haya pagado. «Configuración» recuerda registrar la del año siguiente desde 30 días antes de que venza. La de 2026 es de 75 %, del 25/09 al 31/12/2026 (Gaceta Oficial No. 1954, del 25/09/2026).
+
+*Origen: decisión. Vive en: Base · pantalla. Último cambio: 29/12/2026.*
+
 **R16.** Se juntó con R14. Decía: Para validar, todos los documentos deben estar aceptados y debe asignarse la cita de cotejo documental. En la revisión por pasos, la fecha de la cita sólo se pide si todo está bien; la cita es de lunes a viernes, de 9:30 a 14:30 (R60).
 
 ### Cotejo documental y pago
@@ -405,7 +410,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 22/12/2026.*
 
-**R26.** Sede única: el Vivero Nezahualcóyotl, Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco. La cita de cotejo documental, el curso y el examen, en el Vivero (el examen, por decisión del 2026-12-27); la entrega, en su oficina. Lugar y horarios son parámetros de nivel A: curso_lugar, curso_hora_entrada y curso_hora_salida (9:00 a 15:00), examen_lugar y examen_hora (vacía: el examen es el último día del curso sin hora aparte). Los cambia administración o Capacitación; Capacitación puede además fijar con motivo la hora del examen de un grupo. Instructor, sede y primer día son obligatorios para confirmar.
+**R26.** Sede única: el Vivero Nezahualcóyotl, Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco. La cita de cotejo documental, el curso y el examen, en el Vivero (el examen, por decisión del 2026-12-27); la entrega, en su oficina. Lugar y horarios son parámetros de nivel A: curso_lugar, curso_hora_entrada y curso_hora_salida (9:00 a 15:00), examen_lugar y examen_hora (vacía: el examen es el último día del curso sin hora aparte). El lugar que se guarda vale también para los grupos que no han terminado, y se avisa por correo a quienes ya tienen grupo (2026-12-29). Al terminar o cancelarse, el grupo guarda el lugar y las horas que tuvo, y un cambio posterior ya no altera sus documentos. Los cambia administración o Capacitación; Capacitación puede además fijar con motivo la hora del examen de un grupo. Instructor, sede y primer día son obligatorios para confirmar.
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 20/12/2026.*
 

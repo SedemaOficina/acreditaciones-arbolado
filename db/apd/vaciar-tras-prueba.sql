@@ -13,7 +13,7 @@
 -- inscripciones, asistencia, exámenes, facturas, acreditaciones, reposiciones y los contadores de folios (los folios vuelven a
 -- empezar en 1); del catálogo, sólo las instituciones y carreras que escribieron las personas (sin clave o sin
 -- clasificar); de la bitácora, sólo lo que habla de lo borrado.
--- Conserva: parámetros, cursos, cuotas, requisitos, el material de estudio, las instituciones con clave, las carreras
+-- Conserva: parámetros, cursos, cuotas, la reducción anual, requisitos, el material de estudio, las instituciones con clave, las carreras
 -- clasificadas, el registro de migraciones y la bitácora de los catálogos.
 -- Toda tabla del esquema está en una de dos listas, la que se vacía o la que se conserva: si aparece una sin clasificar, el
 -- guion se detiene sin vaciar nada (auditoría del 29/12/2026, E2-01: la tabla de facturas no estaba en ninguna).
@@ -43,7 +43,7 @@ DECLARE
                             'sesion_solicitante', 'fotografia', 'grupo', 'solicitud', 'acreditacion', 'solicitante',
                             'folio_contador', 'ampliacion_correccion', 'falla_sistema', 'factura'];
   -- Lo que se queda. De organizacion, carrera, catalogo_alias y bitacora se borra más abajo sólo lo que nació de la operación
-  conserva text[] := ARRAY['parametro', 'curso', 'cuota', 'requisito', 'requisito_curso', 'material_estudio', 'organizacion',
+  conserva text[] := ARRAY['parametro', 'curso', 'cuota', 'reduccion_cuota', 'requisito', 'requisito_curso', 'material_estudio', 'organizacion',
                            'carrera', 'catalogo_alias', 'dia_inhabil', 'dato_corregible', 'migraciones', 'bitacora', 'vaciado'];
   sin_clasificar text;
   t text;

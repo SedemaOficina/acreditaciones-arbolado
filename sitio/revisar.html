@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="sia-version" content="0.187">
+<meta name="sia-version" content="0.188">
 <meta name="apd-sede" content="Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco)">
 <meta name="apd-horario" content="De lunes a viernes, de 9:00 a 15:00">
 <meta name="apd-soporte" content="soporte.sedema.cdmx@gmail.com">
@@ -26,10 +26,10 @@
 <link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.10.4">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.10.4">
 <link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.10.4">
-<link rel="stylesheet" href="errores-y-avisos/avisos.css?v=0.187">
-<link rel="stylesheet" href="app/apd.css?v=0.187">
+<link rel="stylesheet" href="errores-y-avisos/avisos.css?v=0.188">
+<link rel="stylesheet" href="app/apd.css?v=0.188">
 <noscript><link rel="stylesheet" href="errores-y-avisos/sin-js.css"></noscript>
-<!-- Sólo en la versión de prueba --><link rel="stylesheet" href="app/pruebas.css?v=0.187">
+<!-- Sólo en la versión de prueba --><link rel="stylesheet" href="app/pruebas.css?v=0.188">
 </head>
 <body>
 <a class="salto" href="#contenido">Ir al contenido</a>
@@ -70,7 +70,7 @@
          desde el inicio (FormKit.aviso, app/revisar.js) -->
     <div data-ultima-oportunidad hidden></div>
     <!-- En una renovación sólo la constancia fiscal es obligatoria (decisión 2026-10-14): se dice aquí, para que no parezca que faltan pasos -->
-    <p class="ayuda ayuda-bloque" data-renovacion hidden>Renovación: solo la constancia de situación fiscal es obligatoria; de los demás, solo los que la persona actualizó.</p>
+    <p class="ayuda ayuda-bloque" data-renovacion hidden></p>
   </section>
   </div>
   <p class="bajada" data-cargando>Cargando la solicitud…</p>
@@ -93,6 +93,7 @@
 
     <!-- Campos auxiliares: los calcula la página y el servidor los vuelve a calcular; no viajan. -->
     <input type="hidden" id="perfil_revision" name="perfil_revision" value="" data-campo="perfil_revision" data-auxiliar data-uso="Mostrar la pregunta de perfil que corresponde: carrera por clasificar o perfil que podría no cumplir; lo calculan la página y el servidor con apd.perfil_academico.">
+    <input type="hidden" id="reduccion_aplica" name="reduccion_aplica" value="no" data-campo="reduccion_aplica" data-auxiliar data-uso="Preguntar por la reducción de la cuota solo si la persona trabaja en la Secretaría, todavía no paga y hay una vigente (apd.reduccion_cuota); lo calculan la página y el servidor.">
     <input type="hidden" id="resultado" name="resultado" value="" data-campo="resultado" data-auxiliar data-uso="Mostrar los datos que pide el resultado (cita, mensaje o motivo); lo calculan la página y el servidor con las decisiones.">
     <!-- revision-auxiliares:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
       <input type="hidden" id="revisar_identificacion_oficial" name="revisar_identificacion_oficial" value="no" data-campo="revisar_identificacion_oficial" data-auxiliar data-uso="Pedir la revisión de «Identificación oficial» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
@@ -393,6 +394,20 @@
       <ul class="resumen-pasos" data-resumen-lista></ul>
       <div data-si="resultado=validada">
         <div class="aviso aviso-ok"><svg class="icono" aria-hidden="true"><use href="#i-ok"></use></svg><div class="aviso-texto"><p><strong>La solicitud queda validada.</strong> En el siguiente paso elija la fecha de su cita de cotejo documental.</p></div></div>
+        <!-- Reducción anual de la cuota para el personal de la Secretaría (Liber, 29/12/2026; Configuración): la confirma quien
+             revisa. Los montos y el aviso, cuando no se pregunta, los pone app/revisar.js -->
+        <div data-si="reduccion_aplica=si">
+          <fieldset class="grupo" data-campo="reduccion_autorizada" data-requerido data-uso="Cobrar la cuota con la reducción para personal de la Secretaría si la tiene autorizada (apd.solicitud.reduccion_autorizada).">
+            <legend class="etiqueta">¿Tiene autorizada la reducción de su cuota?</legend>
+            <p class="ayuda" id="ay-reduccion_autorizada">La persona trabaja en la Secretaría. Marque «Sí» solo si ya tiene la respuesta que la autoriza.</p>
+            <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
+            <div class="opciones-lista">
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="reduccion_autorizada" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí</span><span class="opcion-desc" data-reduccion-si></span></span></label>
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="reduccion_autorizada" autocomplete="off" value="no"><span><span class="opcion-nombre">No</span><span class="opcion-desc" data-reduccion-no></span></span></label>
+            </div>
+          </fieldset>
+        </div>
+        <p class="aviso" data-reduccion-nota hidden><svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg><span class="aviso-texto"></span></p>
       </div>
       <div data-si="resultado=con_observaciones">
         <!-- En la revisión de la segunda corrección, con algo observado, la solicitud se cierra en lugar de regresar (ajustes
@@ -522,23 +537,23 @@
   <div id="version-sia" data-testid="version-sia"></div>
 </footer>
 
-<script id="arranque" src="errores-y-avisos/arranque.js?v=0.187" data-trato="usted" data-ayuda="Escriba a soporte.sedema.cdmx@gmail.com." defer></script>
-<script src="app/perfil-academico.js?v=0.187" defer></script>
-<script src="app/apd.js?v=0.187" defer></script>
-<script src="app/avisos.config.js?v=0.187" defer></script>
-<!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=0.187" defer></script>
-<script src="errores-y-avisos/avisos.js?v=0.187" defer></script>
-<script src="app/correos.js?v=0.187" defer></script>
+<script id="arranque" src="errores-y-avisos/arranque.js?v=0.188" data-trato="usted" data-ayuda="Escriba a soporte.sedema.cdmx@gmail.com." defer></script>
+<script src="app/perfil-academico.js?v=0.188" defer></script>
+<script src="app/apd.js?v=0.188" defer></script>
+<script src="app/avisos.config.js?v=0.188" defer></script>
+<!-- Sólo en la versión de prueba: simula los casos de error (?error=) --><script src="app/errores-prueba.js?v=0.188" defer></script>
+<script src="errores-y-avisos/avisos.js?v=0.188" defer></script>
+<script src="app/correos.js?v=0.188" defer></script>
 <!-- Versión de prueba: lo enviado en este navegador, con sus archivos. -->
-<script src="app/archivos-prueba.js?v=0.187" defer></script>
-<script src="app/personal.js?v=0.187" defer></script>
+<script src="app/archivos-prueba.js?v=0.188" defer></script>
+<script src="app/personal.js?v=0.188" defer></script>
 <script src="formkit/js/validaciones.config.js?v=1.10.4" defer></script>
-<script src="app/mensajes-usted.js?v=0.187" defer></script>
+<script src="app/mensajes-usted.js?v=0.188" defer></script>
 <script src="formkit/js/iconos.js?v=1.10.4" defer></script>
 <script src="formkit/js/formkit.core.js?v=1.10.4" defer></script>
-<script src="app/acceso.config.js?v=0.187" defer></script>
-<script src="acceso/sesion.js?v=0.187" defer></script>
-<script src="app/conecta-avisos.js?v=0.187" defer></script>
+<script src="app/acceso.config.js?v=0.188" defer></script>
+<script src="acceso/sesion.js?v=0.188" defer></script>
+<script src="app/conecta-avisos.js?v=0.188" defer></script>
 <script src="formkit/modulos/pasos/pasos.js?v=1.10.4" defer></script>
 <script src="formkit/modulos/chips/chips.js?v=1.10.4" defer></script>
 <script src="formkit/modulos/fecha/fecha.js?v=1.10.4" defer></script>
@@ -546,14 +561,14 @@
 <script src="formkit/modulos/modal/modal.js?v=1.10.4" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.10.4" defer></script>
 <script src="formkit/modulos/resultado/resultado.js?v=1.10.4" defer></script>
-<script src="app/lector-documentos.js?v=0.187" defer></script>
-<script src="app/revisar.js?v=0.187" defer></script>
+<script src="app/lector-documentos.js?v=0.188" defer></script>
+<script src="app/revisar.js?v=0.188" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
-<script src="app/casos-prueba.js?v=0.187" defer></script>
-<script src="app/pruebas.js?v=0.187" defer></script>
-<script src="app/recorrido.js?v=0.187" defer></script>
-<script src="app/menu-de-pruebas.js?v=0.187" defer></script>
-<script src="app/pruebas.config.js?v=0.187" defer></script>
-<script src="app/version-visible.js?v=0.187" defer></script>
+<script src="app/casos-prueba.js?v=0.188" defer></script>
+<script src="app/pruebas.js?v=0.188" defer></script>
+<script src="app/recorrido.js?v=0.188" defer></script>
+<script src="app/menu-de-pruebas.js?v=0.188" defer></script>
+<script src="app/pruebas.config.js?v=0.188" defer></script>
+<script src="app/version-visible.js?v=0.188" defer></script>
 </body>
 </html>

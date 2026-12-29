@@ -39,7 +39,7 @@
     /* Hoy. Un solo botón principal por pantalla (C6-02): el del grupo con examen o, si ninguno tiene, el primero */
     const conExamen = mios.hoy.findIndex((x) => x.dia.examen);
     partes.push(seccion('hoy', `Hoy, ${APD.fechaLarga(APD.hoy(datos))}`, [mios.hoy.length ? lista(mios.hoy.map((x, i) => renglon(x, {
-      datosLinea: [x.dia.examen ? APD.lugarExamen(datos) : APD.lugarCurso(datos), APD.hhmm(x.g.hora_entrada), personas(x)],
+      datosLinea: [x.dia.examen ? APD.lugarExamen(datos, x.g) : APD.lugarDelGrupo(datos, x.g), APD.hhmm(x.g.hora_entrada), personas(x)],
       etiquetas: [estado(x.dia.examen && x.dia.de > 1 ? `Día ${x.dia.n} de ${x.dia.de} · examen hoy` : x.dia.texto, x.dia.examen ? 'pend' : 'marcha'), x.faltan.length ? estado(`Falta capturar ${dias(x.faltan)}`, 'error') : null].filter(Boolean),
       accion: x.dia.examen ? [enlace('aplicar', x.g.folio), 'Pasar lista y aplicar'] : [enlace('asistencia', x.g.folio), 'Pasar asistencia'],
       principal: i === Math.max(0, conExamen)
@@ -57,7 +57,7 @@
     }
     if (mios.proximos.length) {
       partes.push(seccion('proximos', 'Próximos', [lista(mios.proximos.map((x) => renglon(x, {
-        datosLinea: [APD.lugarCurso(datos), APD.hhmm(x.g.hora_entrada), personas(x)],
+        datosLinea: [APD.lugarDelGrupo(datos, x.g), APD.hhmm(x.g.hora_entrada), personas(x)],
         etiquetas: [x.g.estado === 'confirmado' ? estado('Confirmado', 'ok') : estado('Por confirmar', 'pend')],
         accion: [P.fichaGrupo(x.g.folio, 'instructor'), 'Ver el grupo']
       })))]));

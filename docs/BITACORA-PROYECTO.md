@@ -4353,7 +4353,55 @@ veían, y por eso las pruebas no las encontraban.
 - Formularios de 1.10.1 a 1.10.4, sin usar la 1.10.3: movía la página un instante después de enfocar y cuatro pruebas de GitHub lo notaron. La 1.10.2 limita el ancho de las listas desplegables en Safari.
 - Quedan P284 (detalles menores) y P33 (iPhone y Android reales). Correos, base y lineamientos, sin cambios.
 
-## 2026-12-29 · Bloque por asignar · Base de datos y seguridad
+## 2026-12-29 · Bloque 245 · Documentos, avisos y correos que decían algo incorrecto
+
+Bloque 2 de la revisión del 29/12/2026, aprobado por Liber ese día.
+
+- **Lugar del curso.** La persona leía «Vivero Nezahualcóyotl» y el personal, el aula. Sale de un solo sitio (`APD.lugarDelGrupo`) en
+  «Mis trámites», el aviso del curso, la lista de asistencia, la ficha del grupo, «Mis grupos» y el correo G1. Al cambiarlo en
+  «Configuración» vale para los grupos sin terminar y se avisa por correo (G2). Fuera de la sede no lleva la dirección del Vivero.
+- **Cita en pausa.** Dura el día en que se puso, como en la base, y no el de la cita: la que se atendía un día después nacía vencida.
+  En una segunda cita, la pausa ya no queda tapada por la cita nueva.
+- **Cierre por oportunidades agotadas (S7).** A quien ya tuvo cita se le dice a dónde acudir si pagó; antes leía que no pagó nada.
+  Qué procede con ese pago sigue abierto (P233).
+- **T2.** «Con observaciones» dice hasta cuándo se puede corregir; la pausa, que termina ese día.
+- **«Mis trámites».** Revisión fuera de plazo: dice que va con retraso, sin prometer una fecha que ya pasó. Examen suspendido: lo dice, con el
+  motivo y qué hacer; también la ficha del grupo y el concentrado. Dictaminador con la poda vencida: manda al trámite que sí se puede.
+- **Documentos.** Los de un grupo usan las reglas con que se creó; el aviso del curso lleva la hora del examen. La cita y la lista de
+  diez personas se imprimen en una hoja (antes, dos). Un documento que no existe ya no ofrece «Imprimir».
+- **«Pasos y requisitos».** Solo lo que trae la persona; la constancia de situación fiscal, solo si quiere la factura con sus datos.
+- **Personal.** «Revisar» dice qué documentos trae cada renovación; «Factura» no dice «pago verificado» antes de tiempo; el número de
+  expediente se actualiza al terminar el cotejo; la ayuda ya no manda a cambiar costos.
+- Observaciones: ya no se recortan a media frase.
+- **Grupo terminado o cancelado.** Al cerrarlo, la base guarda en `apd.grupo` el lugar del curso, la hora de salida, el lugar del examen y
+  su hora (`curso_lugar`, `hora_salida`, `examen_lugar`, `examen_hora`). Un cambio posterior en «Configuración» ya no altera su aviso, su
+  lista ni su ficha; antes, el que cambió de lugar volvía a decir la sede al terminar. Lo halló la revisión de otro hilo.
+- Contrato de la API: `inscripcion.examen_suspendido`, las tres columnas nuevas del grupo y los correos `G2.lugar` y `S7.con_cita`.
+  Lineamientos, sin cambios.
+- Sin cambio, a propósito: «Pendientes de revisión documental» y «En espera de grupo» son decisión de Liber del 21/12/2026.
+- Pruebas: `SOLO=documentos2`, una comprobación por texto; con el sitio anterior falla.
+- Quedan P290 (tres avisos bajo lo que se ve en teléfono) y P291 (cuándo guarda el grupo su lugar).
+
+## 2026-12-29 · Bloque 246 · Reducción anual de la cuota para el personal de la Secretaría
+
+Pedido de Liber del 29/12/2026: la reducción cambia cada año, porque se emite un oficio. Hasta aquí el sistema rechazaba la factura
+de quien pagaba con reducción.
+
+- Base: tabla `apd.reduccion_cuota`, una por año, y en `apd.solicitud` la cuota, el porcentaje y el año con que se calculó lo que
+  paga cada persona. La factura se compara con lo que se le indicó.
+- «Configuración»: apartado «Reducción de cuota para personal de la Secretaría», para registrar la del año y corregirla con motivo.
+  Desde 30 días antes de que venza recuerda registrar la siguiente; al vencer se cobra la cuota completa.
+- «Revisión documental»: en «Resultado», una pregunta sólo para quien declaró que trabaja en la Secretaría, con lo que pagaría en
+  cada caso. «Mis trámites», los datos de pago, la hoja de la cita, el cotejo documental y «Cargar factura» dicen el monto reducido.
+- Datos ficticios: la reducción de 2026 y dos personas nuevas (APD-S-2026-00089 y APD-S-2026-00090). Dos paradas en el menú de
+  pruebas. Una explicación en «Ayuda».
+- Contrato de la API y esquema del formulario nuevo, al día. Correos, sin cambios: no llevan montos.
+- Pruebas: unos 20 casos en `probar-reglas`, tres en `probar-esquemas` y `SOLO=reduccion`, en teléfono y computadora.
+- Quedan P285 (reducción autorizada después de la cita), P286 (reporte mensual) y P287 (una frase en los lineamientos).
+- Revisión de otro hilo: quien deja de ser personal de la Secretaría antes de pagar pierde la reducción, y «Corregir un dato» lo dice
+  antes de guardar; no se registra una de más allá del año siguiente; y la de este año se puede corregir aunque haya vencido.
+
+## 2026-12-29 · Bloque 247 · Base de datos y seguridad
 
 Bloque 3 de la auditoría del 29/12/2026, aprobado por Liber ese día.
 

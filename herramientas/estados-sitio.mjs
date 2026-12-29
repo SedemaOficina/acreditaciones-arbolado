@@ -61,6 +61,9 @@ export const ESTADOS = [
   // 360 px (B1-04: «Corregir otro día» de 40.8 px; B1-05: encimado de la fila) (auditoría 2026-10-20)
   ['grupo-cancelado', `grupo.html?folio=${datos.grupo.find((g) => g.estado === 'cancelado').folio}`, null],
   ['asistencia-grupo', `asistencia.html?folio=${datos.grupo.find((g) => g.estado === 'en_curso' && g.fecha_inicio <= datos.fecha_corte).folio}`, null, ['telefono360']],
+  // La lista de asistencia de un grupo y un folio que no existe (auditoría 2026-12-29, C1: no se recorrían)
+  ['documento-asistencia', `documento.html?doc=asistencia&grupo=${datos.grupo.find((g) => g.estado === 'en_curso').folio}`, null],
+  ['documento-no-existe', 'documento.html?doc=curso&folio=APD-S-2026-99999', null],
   // Material de estudio: el de la persona con grupo, el aviso a quien todavía no tiene examen por preparar y el del personal
   // (auditoría 2026-10-18, A 8.4; con cuenta desde el 27/12/2026)
   pInsc && ['material', 'material.html', pInsc],
@@ -87,6 +90,7 @@ export const ESTADOS = [
   pObs && ['tramites-observaciones', 'tramites.html', pObs],
   pObs && ['corregir-observaciones', `solicitud.html?folio=${obs.folio}`, pObs],
   pInsc && ['tramites-grupo', 'tramites.html', pInsc],
+  ['tramites-revision-atrasada', 'tramites.html', datos.solicitud.find((s) => s.folio === 'APD-S-2026-00062').solicitante_id],
   pAcred && ['tramites-acreditada', 'tramites.html', pAcred],
   pRech && ['tramites-rechazada', 'tramites.html', pRech],
   pBorr && ['solicitud-borrador', `solicitud.html?folio=${borr.folio}`, pBorr],
