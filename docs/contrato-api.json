@@ -638,7 +638,7 @@
       "errores": ["captura_de_personal", "inscripcion_inactiva", "grupo_no_en_curso", "dia_inexistente", "dia_futuro", "asistencia_cerrada"],
       "escribe": {"asistencia": {"alta": ["inscripcion_id", "dia", "asistio", "capturada_por"], "cambio": ["asistio", "capturada_por"]}},
       "responde": "La lista como quedó y a quién ya no se le puede cambiar",
-      "nota": "El instructor, solo los suyos.",
+      "nota": "El instructor, solo los suyos. Puede llegar tarde, si se marcó sin conexión: sección 1, «Lo que llega tarde».",
       "bloque": 5
     }
   ] },
@@ -655,6 +655,7 @@
       "accion": ["pase"],
       "errores": ["captura_de_personal", "grupo_no_en_curso", "asistencia_cerrada", "inscripcion_inactiva", "sin_derecho_examen"],
       "escribe": {"asistencia": {"alta": ["inscripcion_id", "dia", "asistio", "capturada_por"], "cambio": ["asistio", "capturada_por"]}},
+      "nota": "Puede llegar tarde, si se marcó sin conexión: el código se da al llegar. Sección 1, «Lo que llega tarde».",
       "bloque": 6,
       "depende": ["P29"]
     },

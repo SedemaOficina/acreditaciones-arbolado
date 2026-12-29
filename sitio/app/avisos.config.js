@@ -32,7 +32,12 @@
     /* Parámetro mantenimiento_programado: «AAAA-MM-DD HH:MM-HH:MM» o vacío. La prueba corre con una fecha simulada y el estándar,
        con la del reloj: el mantenimiento de «hoy» se pasa a hoy de verdad. Al pasar al SIA, queda el valor tal cual. */
     mantenimiento: () => APD.cargarAparte().then((datos) => String(APD.parametroTexto(datos, 'mantenimiento_programado') || '').replace(APD.hoy(datos), hoyReal())),
-    textos: usted ? {} : {
+    /* Lo que resiste un corte en el Vivero (P218, app/cola-envio.js y app/cotejo.js) lo dice en lugar del texto general */
+    textos: usted ? ({
+      'asistencia.html': { 'sin-red': ['Sin conexión', 'Siga marcando y guarde: se envía solo cuando vuelva.', 'Siga marcando y guarde: se envía solo cuando vuelva.'] },
+      'aplicar.html': { 'sin-red': ['Sin conexión', 'Siga pasando lista: se envía solo cuando vuelva.', 'Siga pasando lista: se envía solo cuando vuelva.'] },
+      'cotejo.html': { 'sin-red': ['Sin conexión', 'Siga con la cita: lo que capture queda en este equipo. Regístrela cuando vuelva.', 'Lo que ve puede no estar al día.'] }
+    })[pagina] || {} : {
       acude: 'Ve al',
       mantenimiento: ['El sistema está en mantenimiento', 'Regresa {cuando}. Si tienes cita, curso o examen hoy, preséntate a la hora que te dimos.']
     }

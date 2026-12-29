@@ -56,7 +56,8 @@ for (const vista of Object.keys(VISTAS)) {
   ok(await visible(page, '[data-imprimir]') === 0, `[${vista}] aplicar el examen: sin presentes no se ve «Imprimir los códigos»`);
   ok(await visible(page, '.examen-progreso, [data-cifras], [data-sigue]') === 0, `[${vista}] aplicar el examen: al pasar lista no se ven avances ni resultados`);
   await page.locator('[data-accion="presente"]').first().click();
-  await page.waitForTimeout(300);
+  // La respuesta simulada tarda 300 ms justos: se espera el código, no un tiempo fijo
+  await page.locator('.examen-codigo').first().waitFor({ timeout: 5000 }).catch(() => {});
   ok(await abiertos() === 'lista,examen' && await visible(page, '[data-imprimir]') === 1,
     `[${vista}] aplicar el examen: con la primera persona presente se abre «Examen» y aparece «Imprimir los códigos»`);
   await cierra(page, vista, 'aplicar el examen');

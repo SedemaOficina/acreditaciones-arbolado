@@ -101,6 +101,18 @@
   </div>
   <div class="visor-area">
   <form id="formulario" data-formkit="manual" action="#" method="post" hidden>
+    <!-- Lo capturado queda en este equipo mientras no se registre la cita (P218): si se va la luz o el internet, se sigue donde
+         iba. Es el borrador del estándar; su clave la pone app/cotejo.js y se quita al registrar. -->
+    <div class="franja" data-franja-borrador hidden>
+      <p class="franja-texto">Esta cita se quedó a medias en este equipo a las <span data-borrador-hora></span>. Lo capturado no se ha registrado.</p>
+      <button type="button" class="btn btn-secundario" data-borrador="recuperar">Seguir donde iba</button>
+      <button type="button" class="btn btn-secundario" data-borrador="descartar">Empezar de nuevo</button>
+      <div class="aviso aviso-advertencia" data-borrador-confirma hidden>
+        <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
+        <div class="aviso-texto"><p><strong class="aviso-titulo">¿Quitar lo capturado?</strong> No se puede deshacer.</p>
+          <div class="acciones"><button type="button" class="btn-enlace" data-borrador="conservar">Conservar</button><button type="button" class="btn btn-peligro" data-borrador="descartar-si">Quitar lo capturado</button></div></div>
+      </div>
+    </div>
 
     <!-- Campos auxiliares: los calcula la página y el servidor los vuelve a calcular; no viajan. -->
     <input type="hidden" id="pedir_llegada" name="pedir_llegada" value="si" data-campo="pedir_llegada" data-auxiliar data-uso="Preguntar si la persona se presentó, salvo al retomar un cotejo en pausa (la persona ya está); lo calculan la página y el servidor con apd.cita.">
@@ -571,6 +583,7 @@
 <script src="formkit/modulos/estado/estado.js?v=1.10.1" defer></script>
 <script src="formkit/modulos/resultado/resultado.js?v=1.10.1" defer></script>
 <script src="app/lector-documentos.js?v=0.183" defer></script>
+<script src="app/cola-envio.js?v=0.183" defer></script>
 <script src="app/cotejo.js?v=0.183" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/casos-prueba.js?v=0.183" defer></script>

@@ -16,6 +16,7 @@
   const { el, estado, fechaLarga, fechaCorta } = APD;
   const P = APD_PERSONAL;
   const G = window.APD_EXAMEN_GRUPO;
+  const COLA = APD_COLA;
   const $ = (s, r) => (r || document).querySelector(s);
   const plural = APD.plural;
   const params = new URLSearchParams(location.search);
@@ -25,7 +26,9 @@
   // Sin grupo, se elige en «Mis grupos» (decisión de Liber del 22/12/2026)
   if (!params.get('folio')) { location.replace('mis-grupos.html'); return; }
 
-  APD.cargar().then((datos) => {
+  // Lo que haya quedado sin enviar por un corte se envía antes de leer los datos (P218)
+  COLA.muestra($('[data-cola]'));
+  APD.cargar().then(() => COLA.envia()).then(() => APD.cargar()).then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'mis-grupos', 'instructor');
     const hoy = APD.hoy(datos);
     const pedido = params.get('folio');
@@ -271,8 +274,29 @@
       }), ...(faltan.length > 5 ? [el('span', { texto: `y ${faltan.length - 5} más` })] : []));
     }
 
+    /* Lo marcado queda en este equipo mientras no se guarde (P218): si se va la luz o se recarga, sigue aquí. Lo que ya se
+       guardó y espera la conexión también se ve marcado. Si después se guardó otra lista de ese día, vale ésa. */
+    const claveDia = `asistencia:${g.id}:${dia}`;
+    const claveMarcas = `apd.marcas.${P.INSTRUCTORA.usuario}.${claveDia}`;
+    const borraMarcas = () => { try { localStorage.removeItem(claveMarcas); } catch (e) { /* sin almacenamiento: no quedó nada */ } };
+    function guardaMarcas() {
+      const l = Object.fromEntries(personas.filter((f) => !cerrada(f) && marcado(f)).map((f) => [f.i.id, marcado(f) === 'si']));
+      try { localStorage.setItem(claveMarcas, JSON.stringify({ en: new Date().toISOString(), lista: l })); } catch (e) { /* sin almacenamiento: el navegador advierte al salir */ }
+    }
+    function marcasDelEquipo() {
+      let m = null;
+      try { m = JSON.parse(localStorage.getItem(claveMarcas)); } catch (e) { /* dañado o sin almacenamiento */ }
+      if (!m || !m.en || !m.lista) return null;
+      const otra = COLA.ultimaDelDia(g.id, dia);
+      if (otra && otra.en > m.en) { borraMarcas(); return null; }
+      return m;
+    }
+    const enEspera = COLA.pendiente(claveDia);
+    const delEquipo = marcasDelEquipo();
+    const delDia = Object.assign({}, enEspera ? enEspera.evento.lista : {}, delEquipo ? delEquipo.lista : {});
+
     $('[data-personas]').replaceChildren(...personas.map((f) => {
-      const valor = capturada(f.i.id, dia);
+      const valor = f.i.id in delDia && !cerrada(f) ? delDia[f.i.id] : capturada(f.i.id, dia);
       const nombre = `a-${f.i.id}`;
       const fija = cerrada(f);
       // «¿Asistió?» Sí/No: la opción corta del estándar (módulo opciones), con su palomita (decisión 4 a, C6-09)
@@ -302,18 +326,26 @@
       // Lo que se marca cambia la tira y la etiqueta al momento
       // Los totales se ven siempre, pero se anuncian sólo cuando la persona marca a alguien (B4-03): al cargar un día nuevo
       // no suenan «0 asistieron…» encima de la confirmación de lo guardado; «Todas asistieron» dice lo suyo (nombre del botón: decisión de Liber del 21/10)
-      fila.addEventListener('change', (e) => { pintaFila(fila, f); senala(fila, false); pintaFaltan(); if (e.isTrusted) { sinGuardar = true; FormKit.anuncia(pintaTotales()); } });
+      fila.addEventListener('change', (e) => { pintaFila(fila, f); senala(fila, false); pintaFaltan(); if (e.isTrusted) { sinGuardar = true; guardaMarcas(); FormKit.anuncia(pintaTotales()); } });
       return fila;
     }));
     pintaTotales();
 
     /* Recargar o salir con marcas sin guardar las pierde: el navegador lo advierte (auditoría 2026-10-18, B9) */
-    let sinGuardar = false;
+    let sinGuardar = Boolean(delEquipo);
     window.addEventListener('beforeunload', (e) => { if (sinGuardar) { e.preventDefault(); e.returnValue = ''; } });
+
+    if (delEquipo) {
+      const quitar = el('button', { type: 'button', class: 'btn btn-secundario', texto: 'Quitar estas marcas' });
+      quitar.addEventListener('click', () => { borraMarcas(); sinGuardar = false; location.reload(); });
+      APD.avisoQuieto($('[data-marcas-equipo]'), { tono: 'advertencia', titulo: `Siguen aquí las marcas de las ${APD.hora(delEquipo.en)}`, texto: [el('p', { texto: 'No se habían guardado. Revíselas y guarde.' }), quitar] });
+      $('[data-marcas-equipo]').hidden = false;
+    }
 
     $('[data-todas]').addEventListener('click', () => {
       sinGuardar = true;
       for (const r of document.querySelectorAll('[data-personas] input[value="si"]:not(:disabled)')) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+      guardaMarcas();
       // Lo que antes sólo oía el lector de pantalla también se ve (hallazgo P117)
       APD.pintaAviso($('[data-falta-marcar]'), 'info', `${plural(personas.length, 'persona marcada', 'personas marcadas')} con «Sí»`, 'Cambie a «No» a quien no vino y guarde.', true);
     });
@@ -340,17 +372,28 @@
       const libera = APD.ocupa($('[data-guardar]'));
       if (!libera) return;
       // Un día que aún no llega sólo se captura en la prueba: va marcado «simulada» (C 3.4)
-      P.guardaGrupo(Object.assign({ tipo: 'asistencia', grupo_id: g.id, dia, lista, por: P.INSTRUCTORA.usuario }, futuro ? { simulada: true, fecha_dia: diaDe(dia) } : {})).then(() => {
+      const evento = Object.assign({ tipo: 'asistencia', grupo_id: g.id, dia, lista, por: P.INSTRUCTORA.usuario }, futuro ? { simulada: true, fecha_dia: diaDe(dia) } : {});
+      COLA.guarda({ tipo: 'asistencia', clave: claveDia, titulo: `Asistencia del día ${dia}, grupo ${g.folio}`, evento }).then(({ espera }) => {
         sinGuardar = false;
+        borraMarcas();
+        // Sin conexión no se cambia de página: no se podría volver a abrir. Al enviarse, sigue como siempre (apd:cola)
+        if (espera) { libera(); aviso.hidden = true; aviso.replaceChildren(); $('[data-marcas-equipo]').hidden = true; COLA.enfoca(); return; }
         // Se queda en el día guardado, con lo que sigue en el aviso (botón «Seguir con el día N» o «Ir al día 5…»; reporte
         // de Liber del 24/10/2026). Antes, la prueba pasaba sola al día siguiente y del día 4 no se seguía al pase de lista.
-        const extra = cerradas ? `&cerradas=${cerradas}` : '';
-        location.href = `asistencia.html?folio=${encodeURIComponent(g.folio)}&dia=${dia}&hecho=asistencia&guardado=${dia}${extra}`;
-      }).catch(() => {
+        guardada(cerradas);
+      }).catch((e) => {
         libera();
-        APD.pintaAviso(aviso, 'error', 'No se pudo guardar la asistencia', 'Lo marcado sigue aquí; intente de nuevo.', true);
+        APD.pintaAviso(aviso, 'error', 'No se pudo guardar la asistencia', e && e.noProcede ? `${e.motivo.charAt(0).toUpperCase()}${e.motivo.slice(1)}.` : 'Lo marcado sigue aquí; intente de nuevo.', true);
       });
     });
+    function guardada(cerradas) {
+      const extra = cerradas ? `&cerradas=${cerradas}` : '';
+      location.href = `asistencia.html?folio=${encodeURIComponent(g.folio)}&dia=${dia}&hecho=asistencia&guardado=${dia}${extra}`;
+    }
+    // Volvió la conexión y se envió la de este día: sigue como si se acabara de guardar, salvo que ya se esté cambiando algo
+    document.addEventListener('apd:cola', (e) => { if (!sinGuardar && e.detail.enviados.some((i) => i.clave === claveDia)) guardada(0); });
+    // Menú de pruebas, «En esta pantalla»
+    window.APD_PRUEBAS_AQUI = COLA.accionesDePrueba;
   }).catch(() => {
     $('[data-sin-grupo]').hidden = false;
     $('[data-sin-grupo-texto]').textContent = 'No se pudo cargar la asistencia. Intente de nuevo más tarde.';
