@@ -70,7 +70,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: SedemaOficina/estandares-sia
-          ref: 9f0e7b2de84b446bf5e4759839806954bf0f29e2
+          ref: f805e923d06ca4de79f32ba4d5bcaa38254956ee
           path: .estandares
       - uses: actions/setup-node@v4
         with:

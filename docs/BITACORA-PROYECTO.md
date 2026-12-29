@@ -4317,7 +4317,8 @@ Salieron al probar la 0.181 en los motores de Firefox y Safari. Liber aprobó co
 veían, y por eso las pruebas no las encontraban.
 
 - **Safari: la pantalla no iba al paso nuevo, a los errores ni a la confirmación.** Se corrige en el estándar (`FormKit.enfoca`, 1.10.3). Las
-  pantallas del proyecto que muestran algo y lo enfocan en el mismo momento usan ahora esa función.
+  pantallas del proyecto que muestran algo y lo enfocan en el mismo momento usan ahora esa función. La revisión encontró que «Recibimos tu
+  solicitud» seguía fuera de la vista: la función comprueba ahora que se vea y, si no, lo trae. `probar-tramites` lo revisa.
 - **Safari sin actualizar: el sistema no funcionaba y no avisaba.** `apd.js` usaba `(?<!…)`, que Safari anterior a 16.4 no entiende. Se
   escribió de otra manera, así que funciona en lugar de solo avisar. `solicitud.js` ya no usa `checkVisibility()`, que no existe antes de
   Safari 17.4. ESLint rechaza las dos formas.
