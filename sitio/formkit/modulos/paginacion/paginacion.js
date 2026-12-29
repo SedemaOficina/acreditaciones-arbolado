@@ -75,7 +75,7 @@
       const lista = nav.dataset.lista && document.querySelector(nav.dataset.lista);
       const destino = lista || nav;
       if (!destino.hasAttribute('tabindex')) destino.tabIndex = -1;
-      destino.focus({ preventScroll: false });
+      FormKit.enfoca(destino);
     }
   }
 

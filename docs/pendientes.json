@@ -223,7 +223,7 @@
       "bloquea": "etapa 1",
       "desde": "2026-10-14",
       "titulo": "Probar en Firefox y Safari, alto contraste e impresión del acuse",
-      "recomendacion": "En la misma sesión, con una computadora."
+      "recomendacion": "En la misma sesión, con una computadora. Avance del 29/12/2026: la 0.181 se probó en los motores de Firefox y Safari y se corrigieron las cinco fallas altas y medias. Falta en aparatos reales, el alto contraste y la impresión."
     },
     {
       "id": "P36",
@@ -1030,6 +1030,14 @@
       "desde": "2026-12-29",
       "titulo": "Que el servidor guarde el acuse de la solicitud al recibirla",
       "recomendacion": "El acuse es el comprobante de lo que la persona entregó. La versión de prueba lo arma cada vez con lo cargado hasta el envío. Propuesta: que el servidor guarde el documento al recibir la solicitud y entregue siempre ese mismo, aunque después cambien el nombre, la CURP o los documentos."
+    },
+    {
+      "id": "P284",
+      "grupo": "verificacion",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Detalles menores de Firefox y Safari",
+      "recomendacion": "Quedaron de las pruebas del 29/12/2026: el visor de documentos del personal no abre en Safari anterior a 17.4 (lo dice y da el enlace; se resuelve con la compilación compatible de pdf.js); «Dar de baja», en la ficha de un grupo en teléfono, queda en Firefox una fracción de punto más cerca del borde que el mínimo; y Safari escribe «ResizeObserver loop» en la consola en Revisión, Citas y Grupos, sin efecto a la vista. Atenderlos cuando se toque esa parte."
     }
   ],
   "resueltos": [

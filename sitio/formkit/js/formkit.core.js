@@ -1,5 +1,5 @@
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.10.1
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.10.4
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -161,6 +161,19 @@
       if (r.height && (r.top < 0 || r.bottom > global.innerHeight)) e.scrollIntoView({ block: 'center' });
     });
   }
+  /* Safari no va hasta lo que acaba de aparecer: focus() usa el acomodo anterior y la persona se queda a media página, sin
+     ver el título, los errores ni la confirmación. Medirlo antes obliga a calcular su lugar (P258, FRM-40).
+     Todo lo que se muestra y recibe el foco en el mismo momento pasa por aquí: FormKit.enfoca(elemento). */
+  function enfoca(e, opciones) {
+    if (!e) return;
+    e.getBoundingClientRect();
+    e.focus(opciones);
+    if (opciones && opciones.preventScroll) return;
+    /* Ni midiendo antes va siempre: al enviar desde abajo de una página larga, que se acorta, se queda arriba de lo que se
+       ve. Se comprueba en ese momento y no después: para entonces la persona pudo ya desplazar la página. */
+    const r = e.getBoundingClientRect(), barra = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    if (document.activeElement === e && r.height && (r.bottom <= barra || r.top >= global.innerHeight)) e.scrollIntoView({ block: 'center' });
+  }
   function anuncia(texto, opciones = false) {
     const { cortes = false, visible = null } = opciones && typeof opciones === 'object' ? opciones : { cortes: opciones };
     if (visible) { ($('.aviso-texto', visible) || visible).textContent = texto; visible.hidden = false; aLaVista(visible); }
@@ -215,7 +228,7 @@
     a.replaceChildren(icono(t.icono), cuerpo);
     a.hidden = false;
     if (llega) fijaArriba(a); else if (a.isConnected) aLaVista(a);
-    if (foco) { a.tabIndex = -1; a.focus(); }
+    if (foco) { a.tabIndex = -1; enfoca(a); }
     /* Sin rol ni foco nadie lo leería: se anuncia, y ya está a la vista. */
     else if (!t.rol) anuncia([...cuerpo.querySelectorAll(':scope > *, li')].filter((e) => e.tagName !== 'OL').map((e) => e.textContent.trim()).join(' '));
     return a;
@@ -492,6 +505,10 @@
           (fila || el).after(caja);
         }
       }
+
+      /* Lo que se contesta en cada visita (consentimientos, declaraciones) no vuelve marcado: al recargar, Firefox repone
+         las casillas antes de que arranque el formulario, y aquí regresan a como las trae la página (P260). */
+      if (el.hasAttribute('data-sin-borrador')) for (const c of $$('input[type="checkbox"],input[type="radio"]', el)) c.checked = c.defaultChecked;
 
       /* Texto largo: contador y crecimiento automático. */
       const area = t === 'texto' ? $('textarea', el) : null;
@@ -791,14 +808,14 @@
       /* Antes del primer campo del contenedor, después del título y la bajada. */
       const primero = $('[data-campo],.leyenda-oblig', cont);
       if (primero && primero.parentNode === cont) cont.insertBefore(r, primero); else cont.prepend(r);
-      r.focus();
+      enfoca(r);
       return r;
     }
 
     function enfocaCampo(n) {
       const ctls = controlesDe(n);
       const ctl = ctls.find((x) => x.type !== 'radio' || x.checked) || ctls[0];
-      if (ctl) ctl.focus();
+      enfoca(ctl);
     }
 
     /* Cuando ya no queda ningún campo con error, el resumen sobra. Si se está
@@ -1071,7 +1088,7 @@
         const confirma = $('[data-borrador-confirma]', franja);
         if (a.dataset.borrador === 'recuperar') { contesta(); restauraBorrador(b, { foco: true }); }
         else if (a.dataset.borrador === 'descartar') {
-          if (confirma) { confirma.hidden = false; const seguro = $('[data-borrador="conservar"]', franja); if (seguro) seguro.focus(); }
+          if (confirma) { confirma.hidden = false; const seguro = $('[data-borrador="conservar"]', franja); enfoca(seguro); }
           /* Sin la confirmación en el HTML, se pregunta con el módulo modal; borrar sin preguntar no (FRM-38). */
           else if (FormKit.confirma) FormKit.confirma(a, { titulo: M.borradorDescartarTitulo, texto: M.borradorDescartarTexto, si: M.borradorDescartarSi, peligro: true }).then((ok) => { if (ok) { contesta(); descarta(); } });
           else console.warn('FormKit: la franja del borrador necesita [data-borrador-confirma] o el módulo «modal» para confirmar antes de descartar.');
@@ -1194,7 +1211,7 @@
         if (ir) { const a = document.createElement('a'); a.href = ir.href; a.textContent = ir.texto; t.append(' ', a); }
         avisoEnvio.hidden = false;
         form.dispatchEvent(new CustomEvent('formkit:muestra', { detail: { elemento: avisoEnvio } }));
-        avisoEnvio.focus();
+        enfoca(avisoEnvio);
       };
       let respuesta;
       try {
@@ -1465,7 +1482,7 @@
   const FormKit = {
     version: BASE.version,
     config: fusiona(BASE, global.FORMKIT_CONFIG || {}),
-    registra, iniciar, anuncia, aviso, icono, textoBoton, almacen,
+    registra, iniciar, anuncia, aviso, enfoca, icono, textoBoton, almacen,
     /* FormKit.marcaError(campo, mensaje): pinta el error junto al campo, en el formulario que lo tenga. */
     marcaError: marcaErrorGlobal,
     /* FormKit.formulario(form): la instancia de un formulario ya iniciado (payload, valida, inventario…), o null. */

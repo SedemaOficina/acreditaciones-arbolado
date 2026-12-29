@@ -4333,3 +4333,22 @@ Decisiones de Liber del 29/12/2026.
 - `SOLO=sin-internet` toca la etiqueta «No» en vez de forzar la casilla oculta: en la 0.185 fallaba en GitHub si la pantalla se
   desplazaba en ese instante. Las pantallas no cambian.
 - Correo G4: el texto no cambia. Lineamientos: se anota la excepción en el art. 45.
+
+## 2026-12-29 · Bloque 244 · Cinco fallas de Firefox y Safari, y formularios 1.10.4
+
+Salieron al probar la 0.181 en los motores de Firefox y Safari. Liber aprobó corregir las 2 altas y las 3 medias el 29/12/2026. En Chrome no se
+veían, y por eso las pruebas no las encontraban.
+
+- **Safari: la pantalla no iba al paso nuevo, a los errores ni a la confirmación.** Se corrige en el estándar (`FormKit.enfoca`, 1.10.4). Las
+  pantallas del proyecto que muestran algo y lo enfocan en el mismo momento usan ahora esa función. La revisión encontró que «Recibimos tu
+  solicitud» seguía fuera de la vista: la función comprueba ahora que se vea y, si no, lo trae. `probar-tramites` lo revisa.
+- **Safari sin actualizar: el sistema no funcionaba y no avisaba.** `apd.js` usaba `(?<!…)`, que Safari anterior a 16.4 no entiende. Se
+  escribió de otra manera, así que funciona en lugar de solo avisar. `solicitud.js` ya no usa `checkVisibility()`, que no existe antes de
+  Safari 17.4. ESLint rechaza las dos formas.
+- **Safari, cotejo documental: se perdía el primer clic en «Ver el resultado».** El letrero del botón se volvía a escribir al salir del campo.
+  `APD.letrero` solo lo escribe si cambió; también en «Revisar».
+- **Firefox y Safari: etiquetas de situación fuera de su borde en las tablas del personal.** Estándar 1.10.4. Donde la tabla pasa a tarjetas la
+  etiqueta sigue partiéndose.
+- **Firefox: las declaraciones seguían marcadas al recargar la solicitud** (P148). Estándar 1.10.4.
+- Formularios de 1.10.1 a 1.10.4, sin usar la 1.10.3: movía la página un instante después de enfocar y cuatro pruebas de GitHub lo notaron. La 1.10.2 limita el ancho de las listas desplegables en Safari.
+- Quedan P284 (detalles menores) y P33 (iPhone y Android reales). Correos, base y lineamientos, sin cambios.

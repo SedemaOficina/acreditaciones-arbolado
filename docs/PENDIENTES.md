@@ -148,8 +148,9 @@ antes de cerrar esa etapa; *no* = se puede avanzar.
 |---|---|---|---|---|
 | P33 | Probar en iPhone y Android reales, con red limitada, y la cámara al cargar documentos | Una sesión de una hora con un iPhone y un Android recorriendo el menú de pruebas. Te preparo la lista de pasos. | — | etapa 1 |
 | P34 | Recorrido sólo con teclado y con lector de pantalla real | En la misma sesión: VoiceOver en el iPhone y TalkBack en el Android; teclado en una computadora. | — | etapa 1 |
-| P35 | Probar en Firefox y Safari, alto contraste e impresión del acuse | En la misma sesión, con una computadora. | — | etapa 1 |
+| P35 | Probar en Firefox y Safari, alto contraste e impresión del acuse | En la misma sesión, con una computadora. Avance del 29/12/2026: la 0.181 se probó en los motores de Firefox y Safari y se corrigieron las cinco fallas altas y medias. Falta en aparatos reales, el alto contraste y la impresión. | — | etapa 1 |
 | P36 | Casilla «Verificado en móvil y en escritorio» con nombre y fecha | La firma quien haga la sesión de P33 a P35; con eso se cierra la etapa 1. | — | etapa 1 |
+| P284 | Detalles menores de Firefox y Safari | Quedaron de las pruebas del 29/12/2026: el visor de documentos del personal no abre en Safari anterior a 17.4 (lo dice y da el enlace; se resuelve con la compilación compatible de pdf.js); «Dar de baja», en la ficha de un grupo en teléfono, queda en Firefox una fracción de punto más cerca del borde que el mínimo; y Safari escribe «ResizeObserver loop» en la consola en Revisión, Citas y Grupos, sin efecto a la vista. Atenderlos cuando se toque esa parte. | — | no |
 
 ## Estándar de formularios (hallazgos para su repositorio)
 

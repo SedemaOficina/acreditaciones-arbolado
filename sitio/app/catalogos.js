@@ -156,7 +156,7 @@
       $('[data-editor]').hidden = false;
       $('[data-editor]').scrollIntoView({ block: 'start' });
       $('#t-cambio').setAttribute('tabindex', '-1');
-      $('#t-cambio').focus();
+      FormKit.enfoca($('#t-cambio'));
     }
     const cierra = () => { $('[data-editor]').hidden = true; alDia(); if (origen) origen.focus(); };
     document.querySelectorAll('[data-catalogo]').forEach((sec) => sec.addEventListener('click', (e) => {

@@ -1180,7 +1180,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
   [data-tarjetas] > .tabla > tbody > tr > td[data-etiqueta-oculta] { grid-column: 4; grid-row: 1 / span 2; align-self: center; width: auto; }
   [data-tarjetas] > .tabla > tbody > tr > td[data-etiqueta-oculta]::before { display: none; }
   /* Una etiqueta larga («En pausa · esperando el documento») se parte dentro de su recuadro, como en teléfono */
-  [data-tarjetas] > .tabla .estado { white-space: normal; }
+  [data-tarjetas] > .tabla .estado { min-width: 0; white-space: normal; }
   [data-tarjetas] > .tabla > tbody > tr > td:has(> .tabla-valor:empty) { display: none; }
 }
 
