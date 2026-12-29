@@ -601,8 +601,10 @@
       ['Examen', nombreExamen()],
       ['Enviado', APD.fechaCorta(ex.grupo.examen_en, { hora: APD.hora(ex.terminado_en) })]
     ]));
-    $('[data-resultado-sigue]').replaceChildren(ex.aprobado && ex.en_parcialidades
-      ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'neutro', titulo: 'Tu acreditación está en espera', texto: 'Se emite cuando tu institución termine de pagar el curso. Consulta en «Mis trámites» cuándo recoger tu credencial.' })
+    $('[data-resultado-sigue]').replaceChildren(ex.aprobado && ex.renueva_cancelada
+      ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'neutro', titulo: 'Tu calificación quedó registrada', texto: 'La acreditación que renovabas se canceló: no se emite otra.' })
+      : ex.aprobado && ex.en_parcialidades
+      ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'neutro', titulo: 'Tu acreditación está en espera', texto: 'Se emite cuando la Secretaría confirme que tu institución terminó de pagar el curso. Consulta en «Mis trámites» cuándo recoger tu credencial.' })
       : ex.aprobado
       ? FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'ok', titulo: 'Recoge hoy tu credencial', texto: ['Se entrega hoy mismo, en la oficina del Vivero Nezahualcóyotl.', APD.tituloPasos()], pasos: ['Avisa a quien aplica el examen que aprobaste.', 'Ve a la oficina del Vivero: ahí te toman la fotografía que lleva tu credencial.', 'Al recibirla, firmas el comprobante de recepción.'] })
       : FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'neutro', titulo: 'Tu calificación quedó registrada', texto: ['No se puede cambiar.', APD.tituloPasos('Para intentarlo de nuevo')], pasos: ['Entra a tu cuenta e inicia una solicitud nueva.', 'Paga los derechos de la solicitud nueva.', 'Cuando la Secretaría te asigne un grupo, asiste al curso y presenta el examen.'] }));

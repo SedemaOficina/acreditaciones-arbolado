@@ -4286,4 +4286,6 @@ Decisiones de Liber del 29/12/2026. El número de bloque lo pone quien une.
   en parcialidades. La exportación ordena la bitácora también por su detalle, para que repetirla no cambie el archivo.
 - Pruebas: cuatro casos en `probar-reglas`, 7e y 7f en `probar-concurrencia`, `SOLO=entrega`, `SOLO=fechas`, `SOLO=recorrido` y el
   examen con y sin parcialidades en `probar-examen`.
+- Revisión de otro hilo: quien espera el pago de su institución lee lo mismo en «Mis trámites», la hoja del resultado y el examen; si se
+  canceló la acreditación que renovaba, las tres dicen que no se emite otra. Pruebas: `SOLO=fechas` y `probar-examen`.
 - Correo G4: el texto no cambia. Lineamientos: se anota la excepción en el art. 45.

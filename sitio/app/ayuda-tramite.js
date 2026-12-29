@@ -21,7 +21,7 @@
       [E.validada_en_linea, ['Paga antes de tu cita con los datos que aparecen en «Mis trámites».', 'Lleva tus documentos originales, tu identificación oficial y tu comprobante de pago. No lleves copias.']],
       [E.lista_para_curso, ['Ya terminaste tu cita. Primero la Secretaría emite la factura de tu pago y después entras a la espera de grupo.', `Cuando se junten al menos ${nuevo.cupo_minimo} personas, te asignamos grupo y te avisamos por correo.`]],
       [E.inscrita, ['Asiste en las fechas que aparecen en «Mis trámites». El último día presentas el examen.']],
-      [E.aprobada, ['Aprobaste el examen. Tu acreditación se emite cuando tu institución termine de pagar el curso.']],
+      [E.aprobada, ['Aprobaste el examen. Tu acreditación se emite cuando la Secretaría confirme que tu institución terminó de pagar el curso.']],
       [E.acreditada, [`Aprobaste el examen y tu acreditación ya se emitió. Recoge tu credencial ese mismo día, en la oficina del ${sede.nombre}.`, 'Si no pudiste, ve por ella otro día.']],
       [`${E.no_acreditada} o ${E.sin_derecho_examen}`, ['No alcanzaste la calificación o la asistencia mínima. Puedes iniciar una solicitud nueva, con su pago.']],
       [E.rechazada, ['Tus estudios no cumplen lo que se pide para dictaminador técnico. El motivo está en «Mis trámites».', 'Si cuentas con otro grado de estudios, puedes iniciar una solicitud nueva.']],

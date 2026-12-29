@@ -523,13 +523,23 @@ async function enviar(ex) {
   await c.close();
 }
 
-// ── Institución de gobierno que paga en parcialidades (decisión de Liber del 29/12/2026): aprobar no emite la acreditación ──
-{
+// ── Institución de gobierno que paga en parcialidades (decisión de Liber del 29/12/2026): aprobar no emite la acreditación.
+// Tampoco si se canceló la que renovaba ──
+for (const caso of ['parcialidades', 'renovada cancelada']) {
   const c = await contexto(1280);
   const p = await c.newPage();
   await c.route('**/datos/ficticios.json*', async (x) => {
     const j = await (await x.fetch()).json();
-    j.factura.forEach((f) => { f.metodo_pago = 'PPD'; });
+    if (caso === 'parcialidades') j.factura.forEach((f) => { f.metodo_pago = 'PPD'; });
+    else {
+      const g = j.grupo.find((x) => x.folio === 'APD-G-2026-003');
+      for (const i of j.inscripcion.filter((x) => x.grupo_id === g.id)) {
+        const s = j.solicitud.find((x) => x.id === i.solicitud_id);
+        const a = { ...j.acreditacion.find((x) => x.tipo_acreditacion === s.tipo_acreditacion), id: `cancelada-${s.id}`, numero: `X-${s.folio}`, solicitud_id: null, solicitante_id: s.solicitante_id, cancelada_en: '2026-12-01T12:00:00-06:00' };
+        j.acreditacion.push(a);
+        Object.assign(s, { modalidad: 'renovacion', acreditacion_anterior_id: a.id });
+      }
+    }
     await x.fulfill({ body: JSON.stringify(j), contentType: 'application/json' });
   });
   await p.goto(`${BASE}aplicar.html?folio=APD-G-2026-003`);
@@ -545,15 +555,15 @@ async function enviar(ex) {
   await ex.locator('.examen-numero').last().click();
   await enviar(ex);
   const sigue = await ex.textContent('[data-resultado-sigue]');
-  ok(/Tu acreditación está en espera/.test(sigue) && !/Recoge hoy/.test(sigue), `parcialidades: el resultado dice que la acreditación espera el pago (${sigue.trim().slice(0, 80)})`);
+  ok((caso === 'parcialidades' ? /Tu acreditación está en espera/ : /se canceló: no se emite otra/).test(sigue) && !/Recoge hoy/.test(sigue), `${caso}: el resultado no la manda a recoger su credencial (${sigue.trim().slice(0, 80)})`);
   const r = await ex.evaluate(async (codigo) => {
     const d = await APD.cargar();
     const ins = d.inscripcion.find((i) => i.id === JSON.parse(localStorage.getItem(`apd.examen.c.${codigo}`)).inscripcion_id);
     const s = d.solicitud.find((x) => x.id === ins.solicitud_id);
     return { estado: s.estado, emitidas: d.acreditacion.filter((a) => a.solicitud_id === s.id).length };
   }, cod);
-  ok(r.estado === 'aprobada' && r.emitidas === 0, `parcialidades: queda aprobada, sin folio ni vigencia (${JSON.stringify(r)})`);
-  ok(c.errores.length === 0, `parcialidades sin errores en la consola:\n  ${c.errores.join('\n  ')}`);
+  ok(r.estado === 'aprobada' && r.emitidas === 0, `${caso}: queda aprobada, sin folio ni vigencia (${JSON.stringify(r)})`);
+  ok(c.errores.length === 0, `${caso} sin errores en la consola:\n  ${c.errores.join('\n  ')}`);
   await c.close();
 }
 

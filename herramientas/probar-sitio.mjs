@@ -4252,7 +4252,31 @@ async function fechas(navegador) {
   await pg.goto(BASE + 'tramites.html');
   await pg.waitForSelector('[data-solicitudes] .ficha');
   const fichaDebe = await pg.locator('[data-solicitudes] .ficha', { hasText: aprobada.folio }).textContent();
-  comprueba(/Tu institución termina de pagar el curso: ese día se emite tu acreditación/.test(fichaDebe) && !/Dónde recogerla|hoy mismo/.test(fichaDebe), t('si su institución todavía debe, dice que espera el pago y no la manda a recoger la credencial'));
+  comprueba(/La Secretaría confirma que tu institución terminó de pagar el curso y ese día emite tu acreditación/.test(fichaDebe) && !/Dónde recogerla|hoy mismo/.test(fichaDebe), t('si su institución todavía debe, dice que espera el pago y no la manda a recoger la credencial'));
+  await pg.goto(`${BASE}documento.html?doc=resultado&folio=${aprobada.folio}`);
+  await pg.waitForSelector('.doc-recuadro');
+  const hojaDebe = await pg.textContent('main');
+  comprueba(/se emite cuando la Secretaría confirme que tu institución terminó de pagar/.test(hojaDebe) && !/se emitió/.test(hojaDebe), t('la hoja del resultado dice lo mismo: espera a que se confirme el pago'));
+  comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
+  await c.close();
+
+  // Con parcialidades y la acreditación que renovaba cancelada, no se emite otra: «Mis trámites» y la hoja dicen lo mismo
+  ({ c, pg, errores } = await nuevo({ zona: ZONA, datosDe: (d) => {
+    const s = d.solicitud.find((x) => x.id === aprobada.id);
+    const a = d.acreditacion.find((x) => x.tipo_acreditacion === s.tipo_acreditacion && !x.cancelada_en);
+    Object.assign(a, { solicitante_id: s.solicitante_id, cancelada_en: '2026-12-01T12:00:00-06:00' });
+    Object.assign(s, { modalidad: 'renovacion', acreditacion_anterior_id: a.id });
+    return d;
+  } }));
+  await pg.goto(BASE + 'index.html');
+  await pg.evaluate((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), aprobada.solicitante_id);
+  await pg.goto(BASE + 'tramites.html');
+  await pg.waitForSelector('[data-solicitudes] .ficha');
+  const fichaCancelada = await pg.locator('[data-solicitudes] .ficha', { hasText: aprobada.folio }).textContent();
+  await pg.goto(`${BASE}documento.html?doc=resultado&folio=${aprobada.folio}`);
+  await pg.waitForSelector('.doc-recuadro');
+  const hojaCancelada = await pg.textContent('main');
+  comprueba([fichaCancelada, hojaCancelada].every((x) => /la acreditación que renovabas se canceló: no se emite otra/i.test(x) && !/terminó de pagar|se emitió/.test(x)), t('si se canceló la que renovaba, «Mis trámites» y la hoja del resultado dicen que no se emite otra'));
   comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`));
   await c.close();
 

@@ -129,7 +129,7 @@ renueva (R63).
 | `por facturar` | en espera de grupo (Facturación carga la factura) · cancelada. Es «lista para curso» sin factura |
 | `en espera de grupo` | inscrita · cancelada |
 | `inscrita` | en espera de grupo (baja o cancelación del grupo) · aprobada · no acreditada · sin derecho a examen · cancelada |
-| `aprobada` | acreditada: en ese momento o, si su institución de gobierno paga en parcialidades, cuando liquida (no se emite si la acreditación que renueva se canceló) |
+| `aprobada` | acreditada: en ese momento o, si su institución de gobierno paga en parcialidades, cuando se confirma que liquidó (no se emite si la acreditación que renueva se canceló) |
 | *cerrada por error* | regresa al paso en que estaba si la Dirección o la administración la reabren dentro de 10 días hábiles (R78) |
 
 ### Grupo
@@ -481,7 +481,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 ### Emisión y entrega
 
-**R38.** La acreditación se emite sola en cuanto la persona aprueba, con la fecha del examen, aunque recoja su credencial otro día (decisión de Liber del 29/12/2026; arts. 11, 45 y 46 de los lineamientos; sustituye la del 14/10/2026). El folio se conserva como PD-AAAA-NNNN y DT-AAAA-NNNN. Las migradas conservan su número. No se emite la renovación de una acreditación que se canceló (R63), ni la de una persona cuya institución de gobierno debe saldo de sus parcialidades: la emite atención de trámites o la administración del sistema con la fecha del día en que liquida, cuando Facturación lo confirma (D8, 13/12/2026; confirmada el 29/12/2026). Es la única excepción.
+**R38.** La acreditación se emite sola en cuanto la persona aprueba, con la fecha del examen, aunque recoja su credencial otro día (decisión de Liber del 29/12/2026; arts. 11, 45 y 46 de los lineamientos; sustituye la del 14/10/2026). El folio se conserva como PD-AAAA-NNNN y DT-AAAA-NNNN. Las migradas conservan su número. No se emite la renovación de una acreditación que se canceló (R63), ni la de una persona cuya institución de gobierno debe saldo de sus parcialidades: la emite atención de trámites o la administración del sistema cuando Facturación confirma que liquidó, con la fecha de ese día (D8, 13/12/2026; confirmada el 29/12/2026). Es la única excepción.
 
 *Origen: decisión. Vive en: Base. Último cambio: 20/12/2026.*
 
