@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.189 | 29/12/26, 3:26 p.m. | Une #172: reducción anual de la cuota para el personal de la Secretaría (bloque 246, R81, P285 a P287) |
 | 0.188 | 29/12/26, 2:38 p.m. | Une #173: documentos, avisos y correos (bloque 245, P290 y P291) |
 | 0.187 | 29/12/26, 2:18 p.m. | Une #171: cinco fallas de Firefox y Safari, y formularios 1.10.4 (bloque 244, P284) |
 | 0.186 | 29/12/26, 12:34 p.m. | Une #169: la acreditación se emite el día del examen (bloque 243) |
