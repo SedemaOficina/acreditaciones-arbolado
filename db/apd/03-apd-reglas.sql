@@ -358,6 +358,9 @@ CREATE TRIGGER cuota_cambio BEFORE UPDATE ON apd.cuota
 -- Reducción de la cuota de los cursos para el personal de la Secretaría (Liber, 29/12/2026): «es un valor que cambia cada
 -- año» y lo autoriza un oficio. La registra la administración, una por año; corregirla pide el motivo y no toca los montos
 -- que ya se indicaron (apd.solicitud.pago_monto). Al vencer, sin una nueva, se cobra la cuota completa.
+CREATE FUNCTION apd.es_de_la_secretaria(p_organizacion uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT EXISTS (SELECT 1 FROM apd.organizacion o WHERE o.id = p_organizacion AND (o.clave = 'sedema' OR o.clave LIKE 'sedema\_%'))
+$$;
 CREATE FUNCTION apd.reduccion_cuota_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
@@ -378,6 +381,10 @@ BEGIN
     NEW.anio := extract(year FROM NEW.vigente_desde);
     IF NEW.vigente_hasta < apd.hoy() THEN
       PERFORM apd.error('reduccion_pasada', 'Esa vigencia ya terminó: registre la de este año o la del siguiente');
+    END IF;
+    -- No se borra ni cambia de año: un año escrito por error quedaría para siempre
+    IF NEW.anio > extract(year FROM apd.hoy()) + 1 THEN
+      PERFORM apd.error('reduccion_muy_lejana', 'Registre la de este año o la del siguiente');
     END IF;
     IF EXISTS (SELECT 1 FROM apd.reduccion_cuota WHERE anio = NEW.anio) THEN
       PERFORM apd.error('reduccion_repetida', format('La reducción de %s ya está registrada: corríjala', NEW.anio));
@@ -2225,6 +2232,13 @@ BEGIN
           OR OLD.estado <> 'enviada' OR OLD.lista_para_curso_en IS NOT NULL) THEN
     PERFORM apd.error('reduccion_fuera_de_turno', 'La reducción de la cuota la registra quien revisa los documentos, antes de dar la cita y de que la persona pague');
   END IF;
+  -- Si se corrige para quién trabaja y ya no es la Secretaría, pierde la reducción y paga la cuota completa. Con el pago ya
+  -- verificado (lista_para_curso_en o su factura), lo que pagó no cambia
+  IF NEW.organizacion_id IS DISTINCT FROM OLD.organizacion_id AND OLD.reduccion_autorizada
+     AND OLD.lista_para_curso_en IS NULL AND OLD.factura_id IS NULL AND NOT apd.es_de_la_secretaria(NEW.organizacion_id) THEN
+    NEW.reduccion_autorizada := NULL; NEW.reduccion_anio := NULL; NEW.reduccion_porcentaje := NULL;
+    NEW.pago_monto := OLD.pago_cuota;
+  END IF;
   -- La factura la carga el perfil de facturación después de la cita, con el pago ya verificado y antes del grupo
   -- (decisión D5 de Liber, 13/12/2026), o la administración del sistema, que puede hacerlo todo (Liber, 15/12/2026); una
   -- vez ligada no se cambia: si se cargó en la solicitud equivocada, se quita con motivo mientras la persona no tenga grupo
@@ -2473,7 +2487,7 @@ BEGIN
       -- Con la reducción autorizada (apd.reduccion_cuota), menos su porcentaje. Quien ya tenía su monto con la reducción lo
       -- conserva aunque la solicitud se revise otra vez después de que venció
       IF coalesce(NEW.reduccion_autorizada, false) AND NEW.reduccion_porcentaje IS NULL THEN
-        IF NOT EXISTS (SELECT 1 FROM apd.organizacion o WHERE o.id = NEW.organizacion_id AND (o.clave = 'sedema' OR o.clave LIKE 'sedema\_%')) THEN
+        IF NOT apd.es_de_la_secretaria(NEW.organizacion_id) THEN
           PERFORM apd.error('reduccion_no_aplica', 'La reducción de la cuota es solo para el personal de la Secretaría: revise para quién trabaja la persona');
         END IF;
         SELECT anio, porcentaje INTO NEW.reduccion_anio, NEW.reduccion_porcentaje

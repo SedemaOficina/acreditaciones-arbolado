@@ -4349,4 +4349,6 @@ de quien pagaba con reducción.
   pruebas. Una explicación en «Ayuda».
 - Contrato de la API y esquema del formulario nuevo, al día. Correos, sin cambios: no llevan montos.
 - Pruebas: unos 20 casos en `probar-reglas`, tres en `probar-esquemas` y `SOLO=reduccion`, en teléfono y computadora.
-- Quedan P284 (reducción autorizada después de la cita), P285 (reporte mensual) y P286 (una frase en los lineamientos).
+- Quedan P285 (reducción autorizada después de la cita), P286 (reporte mensual) y P287 (una frase en los lineamientos).
+- Revisión de otro hilo: quien deja de ser personal de la Secretaría antes de pagar pierde la reducción, y «Corregir un dato» lo dice
+  antes de guardar; no se registra una de más allá del año siguiente; y la de este año se puede corregir aunque haya vencido.

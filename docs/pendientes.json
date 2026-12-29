@@ -1032,15 +1032,15 @@
       "recomendacion": "El acuse es el comprobante de lo que la persona entregó. La versión de prueba lo arma cada vez con lo cargado hasta el envío. Propuesta: que el servidor guarde el documento al recibir la solicitud y entregue siempre ese mismo, aunque después cambien el nombre, la CURP o los documentos."
     },
     {
-      "id": "P284",
+      "id": "P285",
       "grupo": "liber",
       "bloquea": "no",
       "desde": "2026-12-29",
-      "titulo": "Reducción de la cuota que se autoriza después de dar la cita",
-      "recomendacion": "Hoy se marca sólo al validar: si la respuesta llega después, la persona ya tiene indicada la cuota completa. Propuesta: que la administración pueda aplicarla en «Corregir un dato», con motivo, mientras la persona no haya pagado."
+      "titulo": "Poner o quitar la reducción de la cuota después de dar la cita",
+      "recomendacion": "Hoy se marca sólo al validar: si la respuesta llega después, la persona ya tiene indicada la cuota completa; y un «Sí» marcado por error no se puede quitar. Propuesta: que la administración pueda ponerla o quitarla en «Corregir un dato», con motivo, mientras la persona no haya pagado."
     },
     {
-      "id": "P285",
+      "id": "P286",
       "grupo": "finanzas",
       "bloquea": "no",
       "desde": "2026-12-29",
@@ -1048,7 +1048,7 @@
       "recomendacion": "El aviso de la Gaceta Oficial No. 1954 (25/09/2026) pide informar cada mes las reducciones. El sistema ya guarda la cuota, el porcentaje y lo que pagó cada persona; falta confirmar con Finanzas el formato y quién lo envía."
     },
     {
-      "id": "P286",
+      "id": "P287",
       "grupo": "liber",
       "bloquea": "no",
       "desde": "2026-12-29",

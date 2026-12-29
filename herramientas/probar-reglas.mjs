@@ -2607,6 +2607,22 @@ const casos = [
      ${COMO('personal')} ${PERFIL('administracion')} ${REDUCCION('2025-01-04', '2025-12-31')}`],
   ['Reducción: una por año', { codigo: 'reduccion_repetida' }, '2026-12-09 10:00', `
      ${COMO('personal')} ${PERFIL('administracion')} ${REDUCCION('2026-12-10', '2026-12-31')}`],
+  ['Reducción: la de dentro de dos años no se registra', { codigo: 'reduccion_muy_lejana' }, '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')} ${REDUCCION('2028-01-04', '2028-12-31')}`],
+  ['Reducción: quien deja de ser personal de la Secretaría la pierde y paga la cuota completa', 'ok', '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba automática: trabaja en otra parte', true), set_config('apd.pedida_en', 'cita', true);
+     UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE id = (SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00090');
+     DO $$ BEGIN
+       ASSERT (SELECT pago_monto = 1200 AND pago_cuota = 1200 AND reduccion_porcentaje IS NULL AND reduccion_anio IS NULL AND reduccion_autorizada IS NULL FROM apd.solicitud WHERE folio = 'APD-S-2026-00090');
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'reduccion_aplicada' AND detalle = 'sin reducción · monto 1200.00');
+     END $$;`],
+  ['Reducción: con el pago ya verificado, dejar de ser personal de la Secretaría no cambia lo que pagó', 'ok', '2026-12-09 10:00', `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.solicitud SET lista_para_curso_en = now() WHERE folio = 'APD-S-2026-00090';
+     SET LOCAL session_replication_role = origin;
+     ${COMO('personal')} ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba automática: trabaja en otra parte', true), set_config('apd.pedida_en', 'cita', true);
+     UPDATE apd.solicitud SET adscripcion = 'alcaldia', organizacion_id = (SELECT id FROM apd.organizacion WHERE clave = 'tlalpan') WHERE folio = 'APD-S-2026-00090';
+     DO $$ BEGIN ASSERT (SELECT pago_monto = 300 AND reduccion_porcentaje = 75 FROM apd.solicitud WHERE folio = 'APD-S-2026-00090'); END $$;`, 'postgres'],
   ['Reducción: corregirla pide el motivo', { codigo: 'reduccion_sin_motivo' }, '2026-12-09 10:00', `
      ${COMO('personal')} ${PERFIL('administracion')} UPDATE apd.reduccion_cuota SET porcentaje = 50 WHERE anio = 2026;`],
   ['Reducción: la de un año no se convierte en la de otro', { codigo: 'reduccion_otro_anio' }, '2026-12-09 10:00', `

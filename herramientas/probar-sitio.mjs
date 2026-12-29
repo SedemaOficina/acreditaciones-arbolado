@@ -12015,6 +12015,7 @@ async function reduccionCuota(navegador) {
       comprueba(/de 1 a 99/.test(await manda({ ...nueva, porcentaje: '0' })), t('un porcentaje de 0 no se acepta'));
       comprueba(/del mismo año/.test(await manda({ ...nueva, vigente_hasta: '31/01/2028' })), t('la vigencia no pasa a otro año'));
       comprueba(/2026 ya está registrada/.test(await manda({ ...nueva, vigente_desde: '10/12/2026', vigente_hasta: '31/12/2026' })), t('no se registran dos del mismo año'));
+      comprueba(/la de este año o la del siguiente/.test(await manda({ ...nueva, vigente_desde: '04/01/2099', vigente_hasta: '31/12/2099' })), t('un año escrito por error (2099) no se registra'));
       for (const [k, v] of Object.entries(nueva)) await page.fill(`#${k}`, v);
       await sinDesborde(page, t('el formulario de la reducción'));
       await captura(page, `reduccion-formulario-${ancho}`);
@@ -12026,6 +12027,28 @@ async function reduccionCuota(navegador) {
       await page.fill('#porcentaje', '40'); await page.fill('#motivo_reduccion', 'El oficio dice 40 %.');
       comprueba(/40 %/.test(await guarda()) && /Motivo: El oficio dice 40 %\./.test(await texto26(page, '[data-anio="2026"]')), t('la corrección queda con su motivo'));
       comprueba(/\$300\.00/.test(await tramite(conCita)), t('corregirla no cambia el monto que ya se indicó'));
+      // Una vigencia ya terminada de este año se puede volver a corregir
+      await page.goto(BASE + 'configuracion.html');
+      await page.waitForSelector('[data-anio="2026"]');
+      await page.click('[data-corregir-reduccion="2026"]');
+      await page.fill('#vigente_hasta', '30/11/2026'); await page.fill('#motivo_reduccion', 'Terminó antes.');
+      await guarda();
+      comprueba(/Vencida/.test(await texto26(page, '[data-anio="2026"]')) && await page.isVisible('[data-corregir-reduccion="2026"]'), t('la de este año, ya vencida, se puede corregir'));
+      // Quien deja de ser personal de la Secretaría la pierde, y se dice antes de guardar
+      await page.goto(BASE + `ventanilla.html?persona=${conCita.solicitante_id}&corregir=1`);
+      await page.waitForSelector('[data-corregir]:not([hidden])');
+      await page.check('input[name="dato"][value="adscripcion"]', { force: true });
+      await page.check('input[name="adscripcion"][value="alcaldia"]', { force: true });
+      await page.fill('#c-institucion', 'Tlalpan');
+      await page.check('input[name="pedida_en"][value="cita"]', { force: true });
+      await page.fill('#c-motivo', 'Trabaja en la alcaldía; trajo su gafete.');
+      comprueba(/Sin reducción: paga \$1,200\.00/.test(await texto26(page, '[data-asi-queda]')), t('al corregir para quién trabaja, «Así queda» dice que pierde la reducción'));
+      await sinDesborde(page, t('corregir para quién trabaja'));
+      await page.click('#corregir-dato [data-accion="enviar"]');
+      await page.waitForSelector('[data-corregido]:not([hidden])');
+      comprueba(/Sin reducción: paga \$1,200\.00/.test(await texto26(page, '[data-corregido-datos]')), t('al guardar se confirma la cuota completa'));
+      const sin = await tramite(conCita);
+      comprueba(/\$1,200\.00/.test(sin) && !/75 %/.test(sin), t('la persona ve la cuota completa en «Mis trámites»'));
       // Los demás perfiles sólo la leen
       await page.goto(BASE + 'configuracion.html?perfil=directivo');
       await page.waitForSelector('[data-anio="2026"]');
