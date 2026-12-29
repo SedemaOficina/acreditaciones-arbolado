@@ -43,6 +43,10 @@ GRANT SELECT ON apd.cuota TO apd_api;
 GRANT UPDATE (concepto, monto, fundamento, vigente_desde) ON apd.cuota TO apd_api;
 GRANT SELECT, INSERT ON apd.dia_inhabil TO apd_api;
 GRANT UPDATE (motivo, fundamento, activo) ON apd.dia_inhabil TO apd_api;
+-- Reducción de la cuota para el personal de la Secretaría: una por año; se corrige con motivo y no se borra
+GRANT SELECT ON apd.reduccion_cuota TO apd_api;
+GRANT INSERT (porcentaje, vigente_desde, vigente_hasta, oficio) ON apd.reduccion_cuota TO apd_api;
+GRANT UPDATE (porcentaje, vigente_desde, vigente_hasta, oficio) ON apd.reduccion_cuota TO apd_api;
 -- Fallas del sistema (P277): se registran y se leen; no cambian ni se borran
 GRANT SELECT, INSERT ON apd.falla_sistema TO apd_api;
 -- A quién amplió cada una: la cuenta del servicio sólo la lee; la escribe la regla (apd.falla_sistema_amplia)
@@ -76,7 +80,8 @@ GRANT UPDATE (estado, vigente) ON apd.fotografia TO apd_api;
 GRANT SELECT, INSERT ON apd.solicitud TO apd_api;
 GRANT UPDATE (tipo_acreditacion, modalidad, acreditacion_anterior_id, adscripcion, organizacion_id,
               factura_con_datos, factura_id,
-              nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia, estado, cita_en, motivo_cierre)
+              nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia, estado, cita_en, motivo_cierre,
+              reduccion_autorizada)
   ON apd.solicitud TO apd_api;
 -- Factura del pago (bloque 2 de facturación): el personal la carga con su XML; la base lee sus datos. No se corrige ni
 -- se borra

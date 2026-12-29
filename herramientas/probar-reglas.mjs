@@ -220,6 +220,16 @@ const CAMBIA = (clave, valor, fundamento = 'Acuerdo de prueba, Gaceta Oficial') 
      SELECT set_config('apd.perfil', 'administracion', true), set_config('apd.motivo', 'Prueba automática', true), set_config('apd.fundamento', '${fundamento}', true);
      UPDATE apd.parametro SET valor = '${valor}' WHERE clave = '${clave}';
      SELECT set_config('apd.perfil', 'revision_cotejo', true), set_config('apd.motivo', '', true), set_config('apd.fundamento', '', true);`;
+// Reducción anual de la cuota para el personal de la Secretaría (Liber, 29/12/2026): la registrada del año, la solicitud de
+// los ficticios que la espera y la que ya la tiene con su cita
+const REDUCCION = (desde, hasta, porcentaje = 75, oficio = 'Oficio de prueba') =>
+  `INSERT INTO apd.reduccion_cuota (porcentaje, vigente_desde, vigente_hasta, oficio) VALUES (${porcentaje}, '${desde}', '${hasta}', '${oficio}');`;
+const CON_REDUCCION = `(SELECT id FROM apd.solicitud WHERE reduccion_porcentaje IS NOT NULL ORDER BY folio LIMIT 1)`;
+const POR_REDUCIR = `(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00089')`;
+const VALIDA_REDUCCION = (autorizada, cita = '2026-12-16 10:30-06', sol = POR_REDUCIR) => `
+     UPDATE apd.documento SET estado = 'aceptado', revisado_por = 'prueba.automatica' WHERE solicitud_id = ${sol} AND vigente AND estado <> 'aceptado';
+     UPDATE apd.solicitud SET cita_en = '${cita}', reduccion_autorizada = ${autorizada} WHERE id = ${sol};
+     INSERT INTO apd.revision (solicitud_id, resultado, revisor) VALUES (${sol}, 'validada', 'prueba.automatica');`;
 /* Cambia los cupos de un curso como la pantalla «Configuración» (bloque 5, nivel B): administración, motivo y fundamento */
 const CUPOS_CURSO = (tipo, modalidad, min, max) => `
      SELECT set_config('apd.usuario_tipo', 'personal', true), set_config('apd.perfil', 'administracion', true),
@@ -2577,6 +2587,63 @@ const casos = [
   ['La misma falla no se registra dos veces', { sqlstate: '23505' }, '2026-12-09 18:00', `
      ${COMO('personal')} ${PERFIL('administracion')}
      INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-08', 'Prueba automática');`],
+  // Reducción anual de la cuota para el personal de la Secretaría (Liber, 29/12/2026)
+  ['Reducción: la del año siguiente se registra con su oficio; el año y quién la registró los pone la base', 'ok', '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')}
+     ${REDUCCION('2027-01-04', '2027-12-31', 50, ' Oficio 1 ')}
+     DO $$ BEGIN
+       ASSERT (SELECT (anio, porcentaje, oficio, actualizada_por) = (2027::smallint, 50::smallint, 'Oficio 1', 'prueba.automatica') FROM apd.reduccion_cuota WHERE anio = 2027);
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'reduccion_cuota' AND entidad_id = '2027' AND detalle = '50 % del 04/01/2027 al 31/12/2027 · Oficio: Oficio 1');
+     END $$;`],
+  ['Reducción: sólo la registra el perfil de administración', { codigo: 'reduccion_de_administracion' }, '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('revision_cotejo')} ${REDUCCION('2027-01-04', '2027-12-31')}`],
+  ['Reducción: sin oficio no se registra', { codigo: 'reduccion_sin_oficio' }, '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')} ${REDUCCION('2027-01-04', '2027-12-31', 75, '  ')}`],
+  ['Reducción: el 100 % no es una reducción', { codigo: 'reduccion_porcentaje' }, '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')} ${REDUCCION('2027-01-04', '2027-12-31', 100)}`],
+  ['Reducción: la vigencia no pasa de un año a otro', { codigo: 'reduccion_vigencia' }, '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')} ${REDUCCION('2027-01-04', '2028-01-31')}`],
+  ['Reducción: una vigencia que ya terminó no se registra', { codigo: 'reduccion_pasada' }, '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')} ${REDUCCION('2025-01-04', '2025-12-31')}`],
+  ['Reducción: una por año', { codigo: 'reduccion_repetida' }, '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')} ${REDUCCION('2026-12-10', '2026-12-31')}`],
+  ['Reducción: corregirla pide el motivo', { codigo: 'reduccion_sin_motivo' }, '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')} UPDATE apd.reduccion_cuota SET porcentaje = 50 WHERE anio = 2026;`],
+  ['Reducción: la de un año no se convierte en la de otro', { codigo: 'reduccion_otro_anio' }, '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba automática', true);
+     UPDATE apd.reduccion_cuota SET vigente_desde = '2027-01-04', vigente_hasta = '2027-12-31' WHERE anio = 2026;`],
+  ['Reducción: no se borra', { sqlstate: '42501' }, null, `DELETE FROM apd.reduccion_cuota;`],
+  ['Reducción: corregirla no cambia el monto que ya se indicó', 'ok', '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('administracion')} SELECT set_config('apd.motivo', 'Prueba automática', true);
+     UPDATE apd.reduccion_cuota SET porcentaje = 50 WHERE anio = 2026;
+     DO $$ BEGIN ASSERT (SELECT (pago_cuota, reduccion_porcentaje, pago_monto) = (1200, 75::smallint, 300) FROM apd.solicitud WHERE id = ${CON_REDUCCION}); END $$;`],
+  ['Reducción autorizada: al validar, la persona recibe la cuota menos el porcentaje', 'ok', '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('revision_cotejo')} ${VALIDA_REDUCCION(true)}
+     DO $$ BEGIN
+       ASSERT (SELECT (estado, pago_cuota, reduccion_anio, reduccion_porcentaje, pago_monto) = ('validada_en_linea', 1200, 2026::smallint, 75::smallint, 300) FROM apd.solicitud WHERE id = ${POR_REDUCIR});
+       ASSERT EXISTS (SELECT 1 FROM apd.bitacora WHERE accion = 'reduccion_aplicada' AND detalle = '75 % de 2026 · cuota 1200.00 · monto 300.00');
+     END $$;`],
+  ['Reducción no autorizada: la cuota completa', 'ok', '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('revision_cotejo')} ${VALIDA_REDUCCION(false)}
+     DO $$ BEGIN ASSERT (SELECT pago_monto = 1200 AND pago_cuota = 1200 AND reduccion_porcentaje IS NULL AND NOT reduccion_autorizada FROM apd.solicitud WHERE id = ${POR_REDUCIR}); END $$;`],
+  ['Reducción: el monto y el porcentaje no los escribe el personal', { sqlstate: '42501' }, '2026-12-09 10:00', `
+     ${COMO('personal')} UPDATE apd.solicitud SET reduccion_porcentaje = 99 WHERE id = ${CON_REDUCCION};`],
+  ['Reducción vencida y sin una nueva: no se aplica', { codigo: 'reduccion_sin_vigencia' }, '2027-01-08 10:00', `
+     ${COMO('personal')} ${PERFIL('revision_cotejo')} ${VALIDA_REDUCCION(true, '2027-01-14 10:30-06')}`],
+  ['Reducción: quien no es personal de la Secretaría paga la cuota completa', { codigo: 'reduccion_no_aplica' }, '2026-12-09 19:00', `
+     ${COMO('personal')} ${PERFIL('revision_cotejo')} ${VALIDA_REDUCCION(true, '2026-12-16 10:30-06', S44)}`],
+  ['Reducción: la persona solicitante no se la pone', { codigo: 'reduccion_fuera_de_turno' }, '2026-12-09 10:00', `
+     ${COMO('solicitante')} SELECT set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE id = ${POR_REDUCIR}), true);
+     UPDATE apd.solicitud SET reduccion_autorizada = true WHERE id = ${POR_REDUCIR};`],
+  ['Reducción: con la cita ya dada, no cambia', { codigo: 'reduccion_fuera_de_turno' }, '2026-12-09 10:00', `
+     ${COMO('personal')} ${PERFIL('revision_cotejo')} UPDATE apd.solicitud SET reduccion_autorizada = false WHERE id = ${CON_REDUCCION};`],
+  ['Reducción: quien ya tenía su monto reducido lo conserva si se revisa otra vez cuando ya venció', 'ok', '2027-01-08 10:00', `
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.solicitud SET estado = 'enviada', cita_en = NULL WHERE id = ${CON_REDUCCION};
+     UPDATE apd.cita SET resultado = 'sin_pago', atendida_en = now(), atendida_por = 'x' WHERE solicitud_id = ${CON_REDUCCION};
+     SET LOCAL session_replication_role = origin;
+     ${COMO('personal')} ${PERFIL('revision_cotejo')} ${VALIDA_REDUCCION(true, '2027-01-14 10:30-06', CON_REDUCCION)}
+     DO $$ BEGIN ASSERT (SELECT (estado, reduccion_anio, pago_monto) = ('validada_en_linea', 2026::smallint, 300) FROM apd.solicitud WHERE id = ${CON_REDUCCION}); END $$;`, 'postgres'],
   ['Una falla registrada no se cambia', { sqlstate: '42501' }, null, `
      UPDATE apd.falla_sistema SET motivo = 'Otro';`],
   ['El tope para el primer día de un grupo sale de meses_tope_inicio_grupo (configuración, 13/12/2026)', { codigo: 'inicio_muy_lejano' }, '2026-12-09 10:00', `

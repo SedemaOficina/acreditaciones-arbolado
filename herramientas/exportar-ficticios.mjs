@@ -29,6 +29,7 @@ const TABLAS = {
   parametro: 'clave',
   curso: 'tipo_acreditacion, modalidad',
   cuota: 'clave',
+  reduccion_cuota: 'anio',
   dia_inhabil: 'fecha',
   falla_sistema: 'fecha',
   requisito: 'clave',

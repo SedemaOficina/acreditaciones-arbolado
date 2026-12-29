@@ -227,11 +227,11 @@ function recargar(s, fecha, requisito, v = 2) {
     encode(sha256(convert_to(${q(s.id + requisito + 'v' + v)}, 'UTF8')), 'hex'))`);
 }
 
-function validar(s, fecha, cita) {
+function validar(s, fecha, cita, { reduccion } = {}) {
   en(fecha, '13:00');
   como(REVISION, 'personal');
   emitir(`UPDATE apd.documento SET estado = 'aceptado', revisado_por = ${q(REVISION)} WHERE solicitud_id = ${q(s.id)} AND vigente AND estado <> 'aceptado'`);
-  emitir(`UPDATE apd.solicitud SET cita_en = ${q(cita + ' 10:00:00-06')} WHERE id = ${q(s.id)}`);
+  emitir(`UPDATE apd.solicitud SET cita_en = ${q(cita + ' 10:00:00-06')}${reduccion === undefined ? '' : `, reduccion_autorizada = ${reduccion}`} WHERE id = ${q(s.id)}`);
   emitir(`INSERT INTO apd.revision (id, solicitud_id, resultado, revisor) VALUES (${q(uuid(`rev:${s.id}:${fecha}`))}, ${q(s.id)}, 'validada', ${q(REVISION)})`);
 }
 
@@ -397,6 +397,10 @@ emitir(`UPDATE apd.cuota SET monto = 88.00, vigente_desde = '2026-08-26',
   fundamento = 'Monto ficticio de prueba, vigente desde el 26/08/2026: el que cita el Aviso de la Gaceta Oficial No. 1548 del 14/02/2025 para «Reposición de acreditaciones», por tarjeta (clave 2.5.17.1) [pendiente P140: confirmar el monto vigente con Finanzas].'
   WHERE clave = 'reposicion_credencial'`);
 emitir(`SELECT set_config('apd.motivo', '', false)`);
+// Reducción de la cuota de los cursos para el personal de la Secretaría (Liber, 29/12/2026): la del año, con su oficio
+en('2026-09-25', '09:00');
+emitir(`INSERT INTO apd.reduccion_cuota (porcentaje, vigente_desde, vigente_hasta, oficio)
+  VALUES (75, '2026-09-25', '2026-12-31', 'Oficio ficticio SEDEMA/PRUEBA/000/2026, del 25/09/2026')`);
 
 // 1 · Grupo de poda (nueva) combinado y concluido en noviembre: aprobados, uno reprobado, uno sin derecho a examen
 const g1 = [];
@@ -1095,6 +1099,18 @@ avanzarGrupos('2026-12-05');
 en('2026-12-08', '18:30');
 como('administracion.prueba', 'personal', 'administracion');
 emitir(`INSERT INTO apd.falla_sistema (fecha, motivo) VALUES ('2026-12-08', 'Sin servicio de las 14:00 a las 18:00.')`);
+
+// Personal de la Secretaría con la reducción de su cuota (Liber, 29/12/2026): una por revisar, donde se pregunta si la tiene
+// autorizada, y una con su cita y su monto ya reducido
+const reduccionRevisar = persona('reduccion-revisar', { nombre: 'Ximena', primer: 'Supuesto', segundo: 'Descuento', sexo: 'M' });
+alta(reduccionRevisar, '2026-12-08');
+const sReduccionRevisar = solicitud('reduccion-revisar', reduccionRevisar, 'poda', 'nueva', { fecha: '2026-12-08', org: 'uni' });
+enviar(sReduccionRevisar, '2026-12-08', '15:00');
+const reduccionCita = persona('reduccion-cita', { nombre: 'Yadira', primer: 'Supuesto', segundo: 'Descuento', sexo: 'M' });
+alta(reduccionCita, '2026-12-02');
+const sReduccionCita = solicitud('reduccion-cita', reduccionCita, 'poda', 'nueva', { fecha: '2026-12-02', org: 'uni' });
+enviar(sReduccionCita, '2026-12-02');
+validar(sReduccionCita, '2026-12-04', '2026-12-21', { reduccion: true });
 
 en(CORTE, '20:00');
 emitir(`SELECT set_config('apd.ahora_simulado', '', false)`);
