@@ -13791,6 +13791,31 @@ async function sinInternet(navegador, ancho, alto) {
     await c.close();
   }
 
+  /* La sesión vence durante el corte: la pantalla no se pierde; al volver, primero se envía y después pide entrar */
+  for (const ruta of ['asistencia', 'aplicar']) {
+    const { c, page } = await contexto26(navegador, ancho, alto);
+    await page.clock.install();
+    await page.goto(BASE + `${ruta}.html?folio=${G}`);
+    await page.waitForSelector(ruta === 'aplicar' ? '[data-accion="presente"]' : '.asistencia-fila');
+    const url = page.url();
+    await c.setOffline(true);
+    if (ruta === 'asistencia') {
+      await marcaTodas(page);
+      await page.click('[data-guardar]');
+    } else await page.locator('[data-accion="presente"]').first().click();
+    await page.waitForSelector('[data-cola-aviso="espera"]');
+    // Dos horas sin tocar la pantalla
+    await page.clock.runFor(1000);
+    await page.clock.fastForward('02:00:00');
+    await page.clock.runFor(5000);
+    comprueba(page.url() === url && !(await page.locator('dialog[open]').count()) && (await cola(page)).length === 1, t(`${ruta}: si la sesión vence sin conexión, la pantalla sigue abierta`));
+    await c.setOffline(false);
+    // «Asistencia» abre su confirmación, y abrir una pantalla en la prueba empieza otra sesión; «Aplicación de examen» se queda y pide entrar
+    const llego = ruta === 'asistencia' ? await page.waitForSelector('[data-hecho] #hecho-titulo', { timeout: 8000 }).then(() => true, () => false) : await page.waitForURL(/acceso-personal\.html\?aviso=sesion/, { timeout: 8000 }).then(() => true, () => false);
+    comprueba(llego && (await cola(page)).length === 0, t(`${ruta}: al volver la conexión se envía lo guardado${ruta === 'aplicar' ? ' y pide entrar' : ''} (${page.url().split('/').pop()})`));
+    await c.close();
+  }
+
   /* Pase de lista del examen */
   {
     const { c, page, errores } = await contexto26(navegador, ancho, alto);
@@ -13821,6 +13846,17 @@ async function sinInternet(navegador, ancho, alto) {
     const lista = await page.evaluate(() => APD_EXAMEN_API.lista());
     comprueba((await cola(page)).length === 0 && lista[ins[1]].presente && !lista[ins[2]].presente && !lista[ins[3]] && /Se envió lo que guardó sin conexión/.test(await texto26(page, '[data-cola]')), t('al volver se envía la lista y salen los códigos'));
     await captura(page, `sin-internet-lista-enviada-${ancho}`);
+    // Un «No llegó» que llega tarde: quien ya empezó su examen se queda «Presente»; a quien no, su código deja de servir
+    const tarde = await page.evaluate(async (dos) => {
+      const reg = (i) => APD_EXAMEN_API.delGrupo(grupo).find((r) => r.inscripcion_id === i && !r.reemplazado_por && !r.anulado);
+      const grupo = JSON.parse(JSON.stringify((await APD.cargarAparte()).grupo.find((g) => g.folio === 'APD-G-2026-003'))).id;
+      APD_EXAMEN_API.pruebas.iniciar(reg(dos[0]).codigo);
+      localStorage.setItem('apd.cola', JSON.stringify(dos.map((i, n) => ({ uid: `tarde-${n}`, en: new Date().toISOString(), por: APD_PERSONAL.INSTRUCTORA.usuario, estado: 'espera', tipo: 'pase', clave: `pase:${i}`, titulo: 'Pase de lista', evento: { grupo_id: grupo, inscripcion_id: i, presente: false } }))));
+      await APD_COLA.envia();
+      const l = APD_EXAMEN_API.lista();
+      return { empezo: l[dos[0]].presente, codigo: Boolean(reg(dos[0])), otra: l[dos[1]].presente, sinCodigo: !reg(dos[1]) };
+    }, [ins[0], ins[1]]);
+    comprueba(tarde.empezo && tarde.codigo && !tarde.otra && tarde.sinCodigo && /ya empezó su examen; se conservó «Presente»/.test(await texto26(page, '[data-cola]')), t(`un «No llegó» tardío no quita a quien ya empezó, y lo dice (${JSON.stringify(tarde)})`));
     comprueba(!limpios(errores).length, t(`pase de lista: sin errores en consola (${limpios(errores).join(' | ')})`));
     await c.close();
   }
@@ -13868,6 +13904,19 @@ async function sinInternet(navegador, ancho, alto) {
     await page.waitForFunction((p) => [...document.querySelectorAll('#formulario [data-paso]:not([hidden]) .titulo-paso')].some((x) => x.textContent === p), paso);
     comprueba(await visible('textarea').first().inputValue() === 'El domicilio no es el mismo del original.' && await visible('input[value="no"]').first().isChecked()
       && await page.isChecked('input[name="identidad"][value="misma"]'), t('regresa al mismo paso con lo que había capturado'));
+    // La persona cargó otro documento mientras tanto: esa respuesta no vuelve y se dice
+    await page.waitForTimeout(900);
+    await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('apd.borrador.cotejo.')); const b = JSON.parse(localStorage.getItem(k)); b.vistos.identificacion_oficial = 'otro'; window.__b = [k, JSON.stringify(b)]; });
+    const [kb, vb] = await page.evaluate(() => window.__b);
+    await page.goto(BASE + 'citas.html');
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [kb, vb]);
+    await abre();
+    await page.click('[data-borrador="recuperar"]');
+    await page.waitForFunction(() => /cargó otro documento/.test(document.querySelector('#formulario').textContent));
+    comprueba(await visible('[data-doc="identificacion_oficial"]').isVisible() && !(await page.locator('input[name="coincide_identificacion_oficial"]:checked').count()) && await page.locator('input[name="coincide_comprobante_domicilio"][value="no"]').isChecked(),
+      t('si la persona cargó otro documento, pide compararlo otra vez y conserva lo demás'));
+    await captura(page, `sin-internet-cita-otro-documento-${ancho}`);
+    await axe(page, 'cita con otro documento');
     // Hasta registrar; sin conexión no se registra y lo dice
     for (let i = 0; i < 8 && !(await visible('[data-accion="enviar"]').count()); i++) {
       for (const g of await visible('fieldset[data-campo^="coincide_"]').all()) if (await g.isVisible() && !(await g.locator('input:checked').count())) await g.locator('input[value="si"]').check({ force: true });

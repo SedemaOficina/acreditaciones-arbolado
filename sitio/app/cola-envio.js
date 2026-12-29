@@ -67,7 +67,10 @@
         if (!f.puede) return no('no tiene derecho a examen');
         const ya = global.APD_EXAMEN_API.lista()[f.inscripcion.id];
         if (ya && ya.en > i.en && ya.presente !== i.evento.presente) return no(`se marcó «${ya.presente ? 'Presente' : 'No llegó'}» a las ${APD.hora(ya.en)}; se conservó lo más reciente`);
-        return G.pasarLista(datos, g, f, i.evento.presente, i.por, i.en);
+        // Un «No llegó» que llega tarde no quita a quien ya empezó su examen; si no ha empezado, su código deja de servir
+        const reg = !i.evento.presente && global.APD_EXAMEN_API.delGrupo(g.id).find((r) => r.inscripcion_id === f.inscripcion.id && !r.reemplazado_por && !r.anulado);
+        if (reg && reg.situacion !== 'sin_empezar') return no('ya empezó su examen; se conservó «Presente»');
+        return (reg ? G.deshacerLista(f, i.por) : Promise.resolve()).then(() => G.pasarLista(datos, g, f, i.evento.presente, i.por, i.en));
       });
     }
   };
@@ -174,8 +177,9 @@
     A.ventana('sin-salida', { titulo: 'Sin conexión no se puede abrir otra pantalla', cuerpo: [el('p', { texto: 'Siga en ésta: si sale, no podrá volver a abrirla hasta que haya internet.' })], hacer: [['Seguir aquí', () => A.cierraVentana()]], cierra: () => A.cierraVentana() });
   }, true);
 
-  global.addEventListener('online', () => { firma = ''; pinta(); envia(); });
-  global.addEventListener('offline', () => { firma = ''; pinta(); });
+  // Primero se envía; después se pregunta por la sesión, que pudo vencer durante el corte (app/acceso.config.js)
+  global.addEventListener('online', () => { firma = ''; pinta(); envia().then(() => { if (global.APD_SESION) global.APD_SESION.pregunta(); }); });
+  global.addEventListener('offline', () => { firma = ''; pinta(); if (global.APD_SESION) global.APD_SESION.pregunta(); });
   global.addEventListener('storage', (e) => { if (e.key === CLAVE) pinta(); });
   setInterval(() => { envia(); }, REINTENTO);
 

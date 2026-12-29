@@ -4282,6 +4282,8 @@ Pedido de Liber del 29/12/2026: que un corte de internet o de luz no detenga el 
 - Cita de cotejo documental: si se corta a la mitad, «Cotejo documental» la señala y al abrirla ofrece seguir donde iba o empezar de
   nuevo. Los documentos se bajan al abrir la cita, para verlos aunque se vaya la señal. El resultado se registra con conexión.
 - Sin señal, un enlace a otra pantalla avisa en vez de perder la que está abierta.
+- Lo que halló la revisión del PR: la sesión que vence durante el corte ya no cierra la pantalla; un «No llegó» tardío no quita a
+  quien ya empezó su examen; y si la persona cargó otro documento a media cita, se pide compararlo otra vez.
 - Límites: la pantalla debe estar abierta antes del corte; y lo pendiente vive en ese equipo y en la cuenta de quien lo marcó.
 - Menú de pruebas: «Quitar la conexión» en Asistencia, Aplicación de examen y Atender una cita.
 - Contrato de la API: apartado «Lo que llega tarde». Decisión SIA 8, cambiada. Correos, base y lineamientos, sin cambios.

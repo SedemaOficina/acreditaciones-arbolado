@@ -64,13 +64,17 @@ Las rutas de este documento van después de la dirección de la API del proyecto
 ### Lo que llega tarde
 
 En el Vivero, la asistencia y el pase de lista del examen se guardan en el equipo cuando no hay conexión y se envían al volver
-(P218, `sitio/app/cola-envio.js`). Son las mismas llamadas de siempre, con tres cuidados:
+(P218, `sitio/app/cola-envio.js`). Son las mismas llamadas de siempre, con estos cuidados:
 
 - Cada registro lleva su propia `Idempotency-Key`, creada al presionar el botón: reenviarlo no lo duplica.
 - `meta.capturado_en` dice la hora en que se marcó; el servidor anota aparte la hora en que llegó. Una hora futura se rechaza.
 - El servidor vuelve a aplicar todas las reglas. Si ya hay un registro posterior de la misma persona y día, conserva ese y
   contesta 409 `CONFLICTO`. Lo que no se acepta vuelve con su motivo y la pantalla lo deja a la vista: nunca se descarta en
   silencio.
+- Un «No llegó» que llega tarde no quita el «Presente» de quien ya empezó su examen. Si no ha empezado, su código deja de servir.
+
+La sesión puede vencer durante el corte. En esas pantallas no se da por terminada sin conexión, porque no habría cómo volver a
+entrar; al volver, se envía lo guardado y se pregunta. Un 401 deja lo pendiente en el equipo hasta que la misma cuenta entre.
 
 El resultado de una cita de cotejo no se envía solo: lo marcado se conserva y quien atiende lo registra con conexión.
 

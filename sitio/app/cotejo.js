@@ -203,9 +203,11 @@
 
     /* ----- Documentos: lo que cargó, para compararlo con lo que trae ----- */
     const archivos = {};
+    const version = {}; // qué documento está a la vista: el que se compara
     let trabajadorPdf = null; // la parte de pdf.js que lee el documento, ya bajada: sin conexión no se puede pedir
     function pintaDoc(art, d) {
       const k = art.dataset.doc;
+      version[k] = `${d.id}|${d.cargado_en}`;
       const nombreArchivo = d.nombre_archivo || APD.nombreDeArchivo((req[k] && req[k].nombre_archivo) || k.toUpperCase(), p, d.nombre_original);
       archivos[k] = d.blob
         ? { url: URL.createObjectURL(d.blob), tipo: d.blob.type, titulo: req[k].nombre, archivo: nombreArchivo }
@@ -642,12 +644,23 @@
     });
     /* Al recuperar, primero se marcan las respuestas y se calculan los campos auxiliares, que deciden qué se pregunta: sin
        ellos, el núcleo vaciaría las respuestas de lo que todavía parece no aplicar */
+    let cambiados = [];
     instancia.ctx.alBorrador({
+      // Qué documento se comparó: si la persona cargó otro mientras tanto, esa respuesta no vuelve
+      estado: () => ({ vistos: Object.fromEntries(aCotejar.map((k) => [k, version[k]])) }),
       prepara(b) {
+        cambiados = aCotejar.filter((k) => b.datos && b.datos[`coincide_${k}`] && (b.vistos || {})[k] !== version[k]);
+        for (const k of cambiados) for (const n of ['coincide', 'diferencia']) delete b.datos[`${n}_${k}`];
         for (const [n, v] of Object.entries(b.datos || {})) for (const r of $$(`input[type="radio"][name="${CSS.escape(n)}"], input[type="checkbox"][name="${CSS.escape(n)}"]`, form)) r.checked = [].concat(v).includes(r.value);
         recalcula();
       },
-      restaura() { sinGuardar = true; bloqueaSinNuevo(); recalcula(); }
+      restaura() {
+        sinGuardar = true;
+        bloqueaSinNuevo();
+        recalcula();
+        if (cambiados.length) FormKit.pasos.ir(pasosDom().indexOf($(`[data-doc="${cambiados[0]}"]`, form).closest('[data-paso]')), { foco: false, historial: false });
+      },
+      resumen: () => (cambiados.length ? `La persona cargó otro documento: compárelo otra vez (${cambiados.map((k) => req[k].nombre).join(', ')}).` : '')
     });
     // Un sábado o un domingo se dice junto a la fecha de la cita nueva (sesión de trabajo del 23/10/2026)
     P.vigilaDiaCita(form);
