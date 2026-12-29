@@ -26,6 +26,16 @@
   const form = document.getElementById('formulario');
   const radios = (nombre) => Array.from(form.querySelectorAll(`input[name="${nombre}"]`));
   const avisa = (control) => APD.avisa(control);
+  /* El acuse que el estándar guarda 24 horas vuelve a verse sólo al recargar y mientras ese folio siga en revisión
+     (acuseAlRecargar): tapaba la solicitud siguiente, la que se inicia después de cancelar y la segunda corrección (auditoría
+     2026-12-29, C7-01). Se toma aquí, antes de que el estándar lo lea al iniciar. */
+  const claveAcuse = `${form.dataset.borrador}:acuse`;
+  let acuseGuardado = null;
+  try {
+    const navegacion = performance.getEntriesByType('navigation')[0];
+    if (navegacion && navegacion.type === 'reload') acuseGuardado = localStorage.getItem(claveAcuse);
+    localStorage.removeItem(claveAcuse);
+  } catch (e) { /* sin almacén: no hay acuse guardado */ }
   /* Lo que ya está cargado en la solicitud que se continúa, por campo (data-campo) */
   const previos = new Map();
 
@@ -270,6 +280,13 @@
     if (APD.situacion(datos, previa) === 'cancelada') return `Te corresponde una solicitud nueva: tu acreditación ${previa.numero} fue cancelada. Curso de ${dias}.`;
     return `Te corresponde una solicitud nueva: tu acreditación ${previa.numero} venció el ${APD.fechaCorta(previa.vence_en)}, hace más de un año. Curso de ${dias}.`;
   }
+  /* El acuse dice cuánto dura el curso y qué es el último día (ajustes del equipo, 25/10/2026: duración y quinto día) */
+  function cursoDelAcuse(c) {
+    const acuseCurso = document.querySelector('[data-acuse-curso]');
+    if (acuseCurso) acuseCurso.textContent = !c ? '' : c.dias_duracion > 1
+      ? ` El curso es de ${c.dias_duracion} días, de lunes a viernes; el día ${c.dias_duracion} es de ${APD.diaFinal(c).toLowerCase()}.`
+      : ' El curso es de un día y ese mismo día presentas el examen.';
+  }
   function ponTramite(tipo, modalidad, anterior, datos) {
     ponValor('tramite', tipo && modalidad ? `${tipo}_${modalidad}` : '');
     pideSituacion();
@@ -279,11 +296,7 @@
     const c = APD.curso(datos, tipo, modalidad);
     const dias = c ? `${c.dias_duracion} ${c.dias_duracion === 1 ? 'día' : 'días'}` : '';
     document.querySelector('[data-modalidad-texto]').textContent = textoModalidad(datos, tipo, modalidad, anterior, dias);
-    // El acuse dice cuánto dura el curso y qué es el último día (ajustes del equipo, 25/10/2026: duración y quinto día)
-    const acuseCurso = document.querySelector('[data-acuse-curso]');
-    if (acuseCurso) acuseCurso.textContent = !c ? '' : c.dias_duracion > 1
-      ? ` El curso es de ${dias}, de lunes a viernes; el día ${c.dias_duracion} es de ${APD.diaFinal(c).toLowerCase()}.`
-      : ' El curso es de un día y ese mismo día presentas el examen.';
+    cursoDelAcuse(c);
     caja.hidden = false;
     docsKobo(datos, tipo, modalidad, anterior);
     docsPrevios(datos, tipo, modalidad);
@@ -331,14 +344,13 @@
 
   /* Acuse (Liber, 14/12/2026): dice para qué es la solicitud (título y dato «Acreditación»), que se manda por correo y a
      qué dirección (correo S1), y debajo el resumen de lo enviado: la revisión del último paso, sin «Editar». */
-  function acuseDeLaSolicitud(datos, persona) {
+  function acuseDeLaSolicitud(persona, tipo, modalidad) {
     const acuse = document.querySelector('[data-acuse]');
     if (!acuse) return;
-    const [tipo, modalidad] = document.getElementById('tramite').value.split('_');
     if (!APD.TIPOS[tipo]) return;
     const nombre = APD.TIPOS[tipo].toLowerCase();
     const titulo = acuse.querySelector('.titulo-paso');
-    if (titulo && !document.querySelector('[data-observaciones]:not([hidden])')) {
+    if (titulo && acuse.dataset.correccion !== 'si') {
       titulo.textContent = modalidad === 'renovacion' ? `Recibimos tu solicitud de renovación de ${nombre}` : `Recibimos tu solicitud de ${nombre}`;
     }
     const acred = acuse.querySelector('[data-acuse-acreditacion]');
@@ -376,6 +388,24 @@
       'Si lo corregido está en orden, te asigna una cita de cotejo documental y te da los datos para pagar. A la cita llevas tu identificación oficial, los originales de tus documentos, sin copias, y tu comprobante de pago.',
       'Si todavía falta algo, te lo indica en «Mis trámites» y lo vuelves a corregir en línea.'
     ].map((texto) => el('li', { class: 'secuencia-item', texto })));
+  }
+
+  /* Al recargar con el acuse a la vista: vuelve a verse completo si es de las últimas 24 horas (acuse.horasVisible del
+     estándar) y ese folio sigue en revisión documental. Si no, la página abre el formulario. */
+  function acuseAlRecargar(datos, persona) {
+    let g = null;
+    try { g = JSON.parse(acuseGuardado || 'null'); } catch (e) { g = null; }
+    const { ctx } = g ? FormKit.iniciar(form) : {};
+    if (!g || !g.folio || !(Date.now() - g.t < ctx.cfg.acuse.horasVisible * 3600000)) return false;
+    const s = APD.solicitudesDe(datos, persona).find((x) => x.folio === g.folio);
+    if (!s || s.estado !== 'enviada') return false;
+    const corregida = datos.revision.some((r) => r.solicitud_id === s.id && r.resultado === 'con_observaciones')
+      || (datos.cita || []).some((c) => c.solicitud_id === s.id && c.resultado === 'con_observaciones');
+    if (corregida) acuseDeCorreccion(); else cursoDelAcuse(APD.curso(datos, s.tipo_acreditacion, s.modalidad));
+    FormKit.acuse.pinta(g, { recuperado: true });
+    acuseDeLaSolicitud(persona, s.tipo_acreditacion, s.modalidad);
+    try { localStorage.setItem(claveAcuse, acuseGuardado); } catch (e) { /* sin almacén: no vuelve a verse */ }
+    return true;
   }
 
   /* Devuelve la solicitud que se continúa, o null si no se puede */
@@ -633,7 +663,8 @@
     form.addEventListener('formkit:paso', () => revisionConNombres(persona));
     // El módulo del acuse encadena el alEnviar de la página y pinta el acuse después: lo propio va al terminar de pintarlo
     // (el acuse estándar no lanza formkit:enviado cuando el módulo está cargado)
-    window.FORMKIT_OPCIONES.alEnviar = () => setTimeout(() => acuseDeLaSolicitud(datos, persona), 0);
+    window.FORMKIT_OPCIONES.alEnviar = () => setTimeout(() => acuseDeLaSolicitud(persona, ...document.getElementById('tramite').value.split('_')), 0);
+    if (acuseAlRecargar(datos, persona)) return;
     const folio = new URLSearchParams(location.search).get('folio');
     const s = folio ? continua(datos, persona, folio) : null;
     const hayFormulario = folio ? Boolean(s) : nueva(datos, persona);

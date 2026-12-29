@@ -580,10 +580,13 @@
   }
 
   /* ----- Mezcla: lo guardado en la prueba, encima de los datos ficticios (lo llama APD.cargar) ----- */
-  /* Todo lo que pasó con una solicitud en la prueba se aplica en el orden en que pasó, como lo dejaría la base
-     (decisión 2026-10-17): cargas de documentos, envíos y reenvíos, revisiones y citas de cotejo. Así una solicitud
-     puede dar todas las vueltas: observada, reenviada, validada, en pausa en el cotejo, corregida el mismo día,
-     regresada con observaciones desde el cotejo, sin presentarse, con el cotejo terminado… */
+  /* Todo lo que pasó en la prueba se aplica en el orden en que pasó, como lo dejaría la base (decisión 2026-10-17): en una
+     solicitud, sus cargas de documentos, envíos y reenvíos, revisiones y citas de cotejo. Así puede dar todas las vueltas:
+     observada, reenviada, validada, en pausa en el cotejo, corregida el mismo día, regresada con observaciones desde el
+     cotejo, sin presentarse, con el cotejo terminado… Desde el 29/12/2026 es una sola línea de tiempo para todo: las
+     solicitudes, «Corregir un dato», los grupos con su asistencia y su examen, y las acreditaciones. Antes iba por tipo (todas
+     las solicitudes, después los grupos y al final las acreditaciones) y dos trámites seguidos no cuadraban: cancelar una
+     solicitud deshacía el grupo que ya tenía, y la que dependía de un examen o de una acreditación de la prueba no entraba. */
   const ORDEN_TIPO = { doc: 0, envio: 1, revision: 2, cotejo: 3, factura: 4, excepcion: 5 };
   // Resultado de la pantalla de cotejo → resultado de la cita en la base (apd.cita.resultado)
   const EN_LA_BASE = { terminado: 'atendida', pausa: 'en_pausa', con_observaciones: 'con_observaciones', otra_cita: 'sin_pago',
@@ -607,7 +610,13 @@
     const desde = APD.sumaDias(viernes, -(n - 1));
     return desde > lunes ? desde : lunes;
   }
-  function aplicaGrupos(d, eventos, t, deshace) {
+  /* Un grupo confirmado que queda por debajo del mínimo regresa a integración, con su fecha (como la base) */
+  function regresaSinMinimo(d, gid, en) {
+    d.grupo = d.grupo.map((g) => (g.id === gid && g.estado === 'confirmado' && d.inscripcion.filter((i) => i.grupo_id === gid && i.activa).length < g.cupo_minimo
+      ? Object.assign({}, g, { estado: 'en_integracion', estado_desde: en }) : g));
+  }
+  /* { aplica(evento), avanza() }: los eventos llegan de uno en uno, en la línea de tiempo de mezcla */
+  function aplicaGrupos(d, t) {
     const hoy = d.fecha_corte;
     const sede = global.APD.sede(d).nombre || null;
     const curso = (tipo, m) => global.APD.curso(d, tipo, m);
@@ -659,17 +668,7 @@
       const c = g && cursoDe(g);
       return c ? { ins, g, c } : null;
     };
-    /* Cada evento por su cuenta (F4 A6): si uno no se puede aplicar, todo queda como estaba antes de él */
-    const LISTAS = ['grupo', 'inscripcion', 'asistencia', 'examen', 'solicitud', 'curso'];
-    for (const e of eventos.slice().sort((a, b) => String(a.en).localeCompare(String(b.en)))) {
-      const antes = Object.fromEntries(LISTAS.map((k) => [k, d[k].slice()]));
-      try {
-        aplica(e);
-      } catch (error) {
-        if (deshace) deshace(antes, `un evento de grupos (${e.tipo})`, error); else Object.assign(d, antes);
-      }
-    }
-    avanza();
+    return { aplica, avanza };
     /* Los grupos empiezan y se cierran solos (P124; decisión de Liber del 22/12/2026), como apd.avanzar_grupos: el confirmado
        pasa a «en curso» el primer día de su curso; el que ya terminó se cierra cuando cada persona tiene su examen o una
        asistencia que ya no llega al mínimo (sin derecho a examen, como apd.grupo_cambio_aplicar). */
@@ -762,8 +761,7 @@
         const ins = s && activas(g.id).find((i) => i.solicitud_id === s.id);
         if (!ins || conExamen(ins.id) || !String(e.motivo || '').trim()) return;
         baja(ins, e.motivo, en);
-        // Un grupo confirmado que queda por debajo del mínimo regresa a integración, con su fecha (como la base)
-        if (g.estado === 'confirmado' && activas(g.id).length < g.cupo_minimo) ponGrupo(g, { estado: 'en_integracion', estado_desde: en });
+        regresaSinMinimo(d, g.id, en);
       } else if (e.tipo === 'instructor') {
         // Asignar o cambiar la persona instructora (ajustes del equipo, 25/10/2026): sólo el área de Instructores y
         // Capacitación o la Dirección (la base: instructor_sin_permiso), hasta concluir el grupo, y siempre con alguien en
@@ -857,13 +855,9 @@
   }
   const ABIERTAS_REPOSICION = ['solicitada', 'con_observaciones', 'acta_aceptada'];
   const CIERRA_RENOVACION = ['borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'lista_para_curso', 'inscrita'];
-  function aplicaAcreditaciones(d, eventos, t, danado, docsDe) {
-    if (!eventos.length) return;
+  /* Devuelve la función que aplica un evento: llegan de uno en uno, en la línea de tiempo de mezcla */
+  function aplicaAcreditaciones(d, t, danado, docsDe) {
     const APD = global.APD;
-    d.acreditacion = d.acreditacion.slice();
-    d.reposicion = (d.reposicion || []).slice();
-    d.estado_acreditacion = Object.assign({}, d.estado_acreditacion);
-    d.verificacion_publica = (d.verificacion_publica || []).slice();
     const sit = (a) => d.estado_acreditacion[a.numero];
     const vigente = (a) => ['vigente', 'por_vencer'].includes(sit(a));
     const texto = (x) => String(x || '').trim();
@@ -900,10 +894,10 @@
       d.verificacion_publica.push({ tipo: APD.TIPOS[s.tipo_acreditacion], nombre: APD.nombreCompleto(persona(a)), numero, vence_en: vence, situacion: desde > dia ? 'Por iniciar' : 'Vigente', emitida_en: dia, vigente_desde: desde, cancelada_el: null });
       d.solicitud = d.solicitud.map((x) => (x.id === s.id ? Object.assign({}, x, { estado: 'acreditada', estado_desde: en }) : x));
     }
-    for (const e of eventos.slice().sort((x, y) => t.ms(x.en) - t.ms(y.en))) {
-      if (esObjeto(e) && (e.tipo === 'emitida' || e.tipo === 'emitir')) { emite(e, e.tipo === 'emitida'); continue; }
+    return (e) => {
+      if (e.tipo === 'emitida' || e.tipo === 'emitir') { emite(e, e.tipo === 'emitida'); return; }
       const i = d.acreditacion.findIndex((a) => a.numero === e.numero);
-      if (i < 0) { danado(); continue; }
+      if (i < 0) { danado(); return; }
       const a = d.acreditacion[i];
       const en = t.alCorte(e.en);
       const ri = d.reposicion.findIndex((r) => r.acreditacion_id === a.id && ABIERTAS_REPOSICION.includes(r.estado));
@@ -929,7 +923,9 @@
           d.solicitud = d.solicitud.map((s) => {
             if (s.acreditacion_anterior_id !== a.id || s.modalidad !== 'renovacion' || !CIERRA_RENOVACION.includes(s.estado)) return s;
             const motivo = `La acreditación ${a.numero} que se renovaba fue cancelada.`;
+            const enGrupo = d.inscripcion.find((x) => x.solicitud_id === s.id && x.activa);
             d.inscripcion = d.inscripcion.map((x) => (x.solicitud_id === s.id && x.activa ? Object.assign({}, x, { activa: false, baja_en: en, motivo_baja: `Solicitud cancelada: ${motivo}` }) : x));
+            if (enGrupo) regresaSinMinimo(d, enGrupo.grupo_id, en);
             d.cita = d.cita.map((c) => (c.solicitud_id === s.id && ['pendiente', 'en_pausa'].includes(c.resultado) ? Object.assign({}, c, { resultado: 'cancelada', observacion: `Solicitud cancelada: ${motivo}`, atendida_en: en }) : c));
             return Object.assign({}, s, { estado: 'cancelada', estado_desde: en, motivo_cierre: motivo, cotejo_pausa: null });
           });
@@ -995,14 +991,16 @@
           const doc = (req, cuando) => cargados.find((x) => x.requisito === req && x.cargado_en === cuando);
           const foto = doc('foto_credencial', e.foto_en);
           const comprobante = doc('acuse_entrega', e.comprobante_en);
-          const dia = APD.diaDe(en);
-          if (!foto || !comprobante || dia < a.emitida_en || (a.entrega_deshecha_en && foto.cargado_en < a.entrega_deshecha_en)) break;
+          // El examen simulado puede caer después de la fecha de la prueba (el viernes del curso) y la acreditación se emite ese
+          // día: la entrega también, nunca antes de la emisión (auditoría 2026-12-29, C4-01)
+          const dia = a.emitida_en > APD.diaDe(en) ? a.emitida_en : APD.diaDe(en);
+          if (!foto || !comprobante || (a.entrega_deshecha_en && foto.cargado_en < a.entrega_deshecha_en)) break;
           d.acreditacion[i] = Object.assign({}, a, { entregada_en: dia });
           const s = d.solicitud.find((x) => x.id === a.solicitud_id);
           for (const [req, x, archivo] of [['foto_credencial', foto, 'FOTOGRAFIA CREDENCIAL'], ['acuse_entrega', comprobante, 'COMPROBANTE DE RECEPCION']]) {
             d.documento = d.documento.map((y) => (y.solicitud_id === a.solicitud_id && y.requisito === req && y.vigente ? Object.assign({}, y, { vigente: false }) : y));
-            d.documento.push({ solicitud_id: a.solicitud_id, requisito: req, vigente: true, estado: 'aceptado', observacion: '', cargado_en: t.alCorte(x.cargado_en),
-              cargado_por: e.por || '', revisado_por: e.por || '', revisado_en: t.alCorte(x.cargado_en), nombre_original: x.nombre_original, tipo_mime: x.tipo_mime,
+            d.documento.push({ solicitud_id: a.solicitud_id, requisito: req, vigente: true, estado: 'aceptado', observacion: '', cargado_en: t.enSuDia(x.cargado_en, dia),
+              cargado_por: e.por || '', revisado_por: e.por || '', revisado_en: t.enSuDia(x.cargado_en, dia), nombre_original: x.nombre_original, tipo_mime: x.tipo_mime,
               tamano_bytes: x.tamano_bytes, archivo_clave: x.clave, nombre_archivo: APD.nombreDeArchivo(archivo, persona(a), x.nombre_original), blob: x.blob, de_prueba: true,
               folio: s ? s.folio : null });
           }
@@ -1026,7 +1024,7 @@
         default:
           danado();
       }
-    }
+    };
   }
 
   function mezcla(datos) {
@@ -1068,7 +1066,9 @@
       const d = Object.assign({}, datos, { solicitud: datos.solicitud.slice(), solicitante: datos.solicitante.slice(), documento: datos.documento.slice(),
         revision: datos.revision.slice(), fotografia: datos.fotografia.slice(), cita: (datos.cita || []).slice(),
         grupo: datos.grupo.slice(), inscripcion: datos.inscripcion.slice(), asistencia: datos.asistencia.slice(), examen: (datos.examen || []).slice(),
-        carrera: (datos.carrera || []).slice(), factura: (datos.factura || []).slice(), correccion: (datos.correccion || []).slice() });
+        carrera: (datos.carrera || []).slice(), factura: (datos.factura || []).slice(), correccion: (datos.correccion || []).slice(),
+        acreditacion: datos.acreditacion.slice(), reposicion: (datos.reposicion || []).slice(), estado_acreditacion: Object.assign({}, datos.estado_acreditacion),
+        verificacion_publica: (datos.verificacion_publica || []).slice() });
       const t = reloj(datos);
       // ¿Ese folio fiscal ya amparó una credencial repuesta (en los ficticios o en esta prueba, antes de la hora dada)?
       // (Desde el bloque 3 de facturación la de los ficticios ya está en datos.factura; aquí, las de esta prueba.)
@@ -1090,22 +1090,22 @@
       const cambiaPersona = (id, cambios) => { const i = persona(id); if (i >= 0) d.solicitante[i] = Object.assign({}, d.solicitante[i], cambios); };
       /* Un renglón de «Corregir un dato» (apd.correccion), como lo deja apd.anotar_correccion */
       const anotaCorreccion = (r) => d.correccion.push(Object.assign({ solicitud_id: null, perfil: '', de_prueba: true }, r));
-      // «Corregir un dato»: nombre y CURP (bloque 2), en el orden en que se guardaron
+      // «Corregir un dato»: nombre y CURP (bloque 2), y el correo (P242)
       const mayus = (v) => String(v || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-MX');
-      for (const x of correcciones.filter((e) => ['nombre', 'curp', 'correo'].includes(e.dato))) {
+      const corrigePersona = (x) => {
         const i = persona(x.solicitante_id);
         const motivo = String(x.motivo || '').trim();
-        if (i < 0 || !global.APD.corrigeDatos(d, x.perfil) || motivo.length < 10 || !['cita', x.dato === 'correo' ? 'sede' : 'soporte'].includes(x.pedida_en)) continue;
+        if (i < 0 || !global.APD.corrigeDatos(d, x.perfil) || motivo.length < 10 || !['cita', x.dato === 'correo' ? 'sede' : 'soporte'].includes(x.pedida_en)) return;
         const p = d.solicitante[i];
         let antes; let despues; let cambios;
         if (x.dato === 'nombre') {
           cambios = { nombre: mayus(x.nombre), primer_apellido: mayus(x.primer_apellido), segundo_apellido: mayus(x.segundo_apellido) || null };
-          if (!cambios.nombre || !cambios.primer_apellido) continue;
+          if (!cambios.nombre || !cambios.primer_apellido) return;
           antes = global.APD.nombreCompleto(p);
           despues = global.APD.nombreCompleto(Object.assign({}, p, cambios));
         } else if (x.dato === 'correo') {
           const correo = String(x.correo || '').trim().toLowerCase();
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo) || x.identidad !== true || p.estado !== 'activa' || global.APD.correoEnUso(d, correo, p)) continue;
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo) || x.identidad !== true || p.estado !== 'activa' || global.APD.correoEnUso(d, correo, p)) return;
           // Si la persona lo cambió después en «Mi perfil», queda el suyo y aquí sólo el historial
           const propio = esObjeto(perfiles[p.id]) && String(perfiles[p.id].correo_en || '') > x.en;
           cambios = propio ? {} : { correo };
@@ -1114,16 +1114,21 @@
         } else {
           const curp = mayus(x.curp);
           // La forma de la CURP (como apd.solicitante, curp_formato) y sin otra cuenta con ella (solicitante_curp_uk)
-          if (!/^[A-Z][AEIOUX][A-Z]{2}\d{6}[HMX][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[0-9A-Z]\d$/.test(curp) || d.solicitante.some((o) => o.id !== p.id && o.curp === curp)) continue;
+          if (!/^[A-Z][AEIOUX][A-Z]{2}\d{6}[HMX][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[0-9A-Z]\d$/.test(curp) || d.solicitante.some((o) => o.id !== p.id && o.curp === curp)) return;
           cambios = { curp };
           antes = p.curp;
           despues = curp;
         }
-        if (antes === despues) continue;
+        if (antes === despues) return;
         d.solicitante[i] = Object.assign({}, p, cambios);
+        // La consulta pública dice el nombre de ahora (la base: vista verificacion_publica; auditoría 2026-12-29, C8-01)
+        if (x.dato === 'nombre') {
+          const suyas = d.acreditacion.filter((y) => y.solicitante_id === p.id).map((y) => y.numero);
+          d.verificacion_publica = d.verificacion_publica.map((v) => (suyas.includes(v.numero) ? Object.assign({}, v, { nombre: despues }) : v));
+        }
         anotaCorreccion({ solicitante_id: p.id, dato: x.dato, valor_anterior: antes, valor_nuevo: despues, motivo, pedida_en: x.pedida_en,
           corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: alCorte(x.en) });
-      }
+      };
       const citaEn = (fecha, hora) => `${fecha}T${hora || '09:00'}:00-06:00`;
       const hoy = datos.fecha_corte || global.APD.hoy(datos);
       const momentoDe = (k) => ((d.requisito || []).find((r) => r.clave === k) || {}).momento;
@@ -1154,428 +1159,451 @@
         return `EXP-${anio}-${String((n.length ? Math.max(...n) : 0) + 1).padStart(4, '0')}`;
       };
 
-      /* ¿Tenía la persona otra solicitud activa de ese tipo cuando envió ésta? (la base: solicitud_una_activa y la regla
-         solicitud_activa). Cuenta la que sigue activa y la que se cerró después de ese momento. */
+      /* ¿Tiene la persona otra solicitud activa de ese tipo al enviar ésta? (la base: solicitud_una_activa y la regla
+         solicitud_activa). En la línea de tiempo, lo de ahora es lo que había en ese momento. */
       const FINALES = global.APD.FINALES;
-      const otraActiva = (pid, tipo, cuando) => d.solicitud.some((o) => o.solicitante_id === pid && o.tipo_acreditacion === tipo
-        && t.ms(o.creada_en || o.enviada_en || o.estado_desde) <= t.ms(cuando)
-        && (!FINALES.includes(o.estado) || t.ms(o.estado_desde) > t.ms(cuando)));
+      const otraActiva = (pid, tipo) => d.solicitud.some((o) => o.solicitante_id === pid && o.tipo_acreditacion === tipo && !FINALES.includes(o.estado));
 
-      /* Cada folio por su cuenta (F4 A6): si algo de lo guardado de un folio no se puede aplicar, ese folio queda como
-         estaba antes de él y siguen los demás. Lo que un folio cambia: estas listas de d. */
-      const LISTAS = ['solicitud', 'solicitante', 'documento', 'revision', 'cita', 'fotografia', 'carrera', 'inscripcion'];
-      const copia = () => Object.fromEntries(LISTAS.map((k) => [k, d[k].slice()]));
-      const deshace = (antes, que, e) => {
-        Object.assign(d, antes);
-        danado();
-        if (global.console) global.console.warn(`Versión de prueba: no se pudo aplicar lo guardado de ${que}; se ignora.`, e);
-      };
+      /* La línea de tiempo: cada hecho con su hora real, qué es y cómo se aplica. A la misma hora, en el orden de siempre:
+         la solicitud, «Corregir un dato», los grupos y las acreditaciones. */
+      const linea = [];
+      const anota = (en, orden, que, aplica) => { const x = t.ms(en); linea.push({ ms: Number.isNaN(x) ? Infinity : x, orden, que, aplica }); };
+      const grupos = aplicaGrupos(d, t);
       for (const folio of folios) {
-        const antesDelFolio = copia();
-        try {
-          const r = registroDe[folio];
-          const envios = r ? (r.envios || [r]) : [];
-          const primero = envios[0];
-          let i = d.solicitud.findIndex((x) => x.folio === folio);
-          if (i < 0 && !primero) continue; // algo guardado de una solicitud que ya no existe
-          // Un envío nuevo con el folio de una solicitud que ya existe (otra pestaña lo calculó igual): la base no lo admite
-          // (solicitud_folio_uk); no es un reenvío de aquélla (auditoría «intentar romperlo», bloque 2)
-          if (i >= 0 && primero && primero.existente === false) continue;
-          const nueva = i < 0;
-          if (nueva) {
-            // Solicitud nueva de la prueba: entra enviada (su primer envío); un reenvío posterior es otro evento «envio»
-            let p = d.solicitante.find((x) => x.id === primero.persona.id) || d.solicitante.find((x) => x.curp === primero.persona.curp);
-            // Sin persona no hay solicitud (auditoría «intentar romperlo», F1 2: un envío sin sesión creaba una solicitud de
-            // «prueba:undefined»); la base exige solicitante_id
-            if (!p && !primero.persona.curp) continue;
-            const sinCuenta = !p;
-            if (sinCuenta) p = Object.assign({ id: `prueba:${primero.persona.curp || primero.folio}`, estado: 'activa', de_prueba: true }, primero.persona);
-            const enviada = alCorte(primero.enviada_en);
-            // Las reglas de la base al iniciar una solicitud (apd.solicitud_alta): una sola activa por persona y tipo (F1 3:
-            // dos pestañas enviaban dos solicitudes de poda), y la elegibilidad por sus acreditaciones (apd.comprobar_elegibilidad)
-            if (otraActiva(p.id, primero.tipo_acreditacion, enviada)) continue;
-            const op = (global.APD.opciones(Object.assign({}, d, { solicitud: [] }), p) || {})[primero.tipo_acreditacion];
-            if (!op || !op.disponible || op.modalidad !== primero.modalidad) continue;
-            if (sinCuenta) d.solicitante.push(p);
-            const perfil = primero.tipo_acreditacion === 'dictaminador' ? global.APD.perfilAcademico(d, primero.nivel_estudios, primero.estatus_estudios, primero.carrera) : null;
-            d.solicitud.push({ id: `prueba:${primero.folio}`, folio: primero.folio, solicitante_id: p.id, estado: 'enviada', estado_desde: enviada,
-              enviada_en: enviada, creada_en: enviada, tipo_acreditacion: primero.tipo_acreditacion, modalidad: primero.modalidad,
-              nivel_estudios: primero.nivel_estudios, carrera: primero.carrera, carrera_tecnica: primero.carrera_tecnica || null, estatus_estudios: primero.estatus_estudios,
-              anios_experiencia: primero.anios_experiencia, perfil_academico: perfil ? perfil.perfil : null, experiencia_minima: perfil ? perfil.minimo : null,
-              // La adscripción que respondió en la solicitud (decisión 2026-12-11); lo guardado antes la traía en la persona
-              ...adscripcionDel(primero),
-              factura_con_datos: typeof primero.factura_con_datos === 'boolean' ? primero.factura_con_datos : null,
-              acreditacion_anterior_id: primero.acreditacion_anterior_id || null, pago_referencia: primero.folio.replace(/-/g, ''), de_prueba: true });
-            i = d.solicitud.length - 1;
-          }
-          const id = d.solicitud[i].id;
-          let s = d.solicitud[i];
-          const pon = (cambios) => { s = Object.assign({}, s, cambios); d.solicitud[i] = s; };
-          const docsVigentes = () => d.documento.filter((x) => x.solicitud_id === id && x.vigente);
-          const marcaDoc = (k, cambios) => { d.documento = d.documento.map((x) => (x.solicitud_id === id && x.vigente && x.requisito === k ? Object.assign({}, x, cambios) : x)); };
-          /* Reloj de la solicitud: cada hecho después del anterior (y de lo que ya traían los ficticios), y lo de una cita
-             no antes de su hora (C 5.1) */
-          let ultimo = s.de_prueba ? null : s.estado_desde;
-          const fecha = (iso, minimo) => {
-            let x = mayor(alCorte(iso), minimo);
-            if (ultimo && t.ms(x) <= t.ms(ultimo)) x = new Date(t.ms(ultimo) + 1000).toISOString();
-            ultimo = x;
-            return x;
-          };
+        const r = registroDe[folio];
+        const envios = r ? (r.envios || [r]) : [];
+        const primero = envios[0];
+        let i = d.solicitud.findIndex((x) => x.folio === folio);
+        if (i < 0 && !primero) continue; // algo guardado de una solicitud que ya no existe
+        // Un envío nuevo con el folio de una solicitud que ya existe (otra pestaña lo calculó igual): la base no lo admite
+        // (solicitud_folio_uk); no es un reenvío de aquélla (auditoría «intentar romperlo», bloque 2)
+        if (i >= 0 && primero && primero.existente === false) continue;
+        const nueva = i < 0;
+        let visto = nueva ? null : d.solicitud[i].estado_desde; // su estado_desde después de su último hecho
+        const crea = () => {
+          // Lo que el calendario ya cerró (un grupo que terminó) deja de contar como trámite activo
+          grupos.avanza();
+          // Solicitud nueva de la prueba: entra enviada (su primer envío); un reenvío posterior es otro evento «envio»
+          let p = d.solicitante.find((x) => x.id === primero.persona.id) || d.solicitante.find((x) => x.curp === primero.persona.curp);
+          // Sin persona no hay solicitud (auditoría «intentar romperlo», F1 2: un envío sin sesión creaba una solicitud de
+          // «prueba:undefined»); la base exige solicitante_id
+          if (!p && !primero.persona.curp) return;
+          const sinCuenta = !p;
+          if (sinCuenta) p = Object.assign({ id: `prueba:${primero.persona.curp || primero.folio}`, estado: 'activa', de_prueba: true }, primero.persona);
+          const enviada = alCorte(primero.enviada_en);
+          // Las reglas de la base al iniciar una solicitud (apd.solicitud_alta): una sola activa por persona y tipo (F1 3:
+          // dos pestañas enviaban dos solicitudes de poda), y la elegibilidad por sus acreditaciones (apd.comprobar_elegibilidad)
+          if (otraActiva(p.id, primero.tipo_acreditacion)) return;
+          const op = (global.APD.opciones(Object.assign({}, d, { solicitud: [] }), p) || {})[primero.tipo_acreditacion];
+          if (!op || !op.disponible || op.modalidad !== primero.modalidad) return;
+          if (sinCuenta) d.solicitante.push(p);
+          const perfil = primero.tipo_acreditacion === 'dictaminador' ? global.APD.perfilAcademico(d, primero.nivel_estudios, primero.estatus_estudios, primero.carrera) : null;
+          d.solicitud.push({ id: `prueba:${primero.folio}`, folio: primero.folio, solicitante_id: p.id, estado: 'enviada', estado_desde: enviada,
+            enviada_en: enviada, creada_en: enviada, tipo_acreditacion: primero.tipo_acreditacion, modalidad: primero.modalidad,
+            nivel_estudios: primero.nivel_estudios, carrera: primero.carrera, carrera_tecnica: primero.carrera_tecnica || null, estatus_estudios: primero.estatus_estudios,
+            anios_experiencia: primero.anios_experiencia, perfil_academico: perfil ? perfil.perfil : null, experiencia_minima: perfil ? perfil.minimo : null,
+            // La adscripción que respondió en la solicitud (decisión 2026-12-11); lo guardado antes la traía en la persona
+            ...adscripcionDel(primero),
+            factura_con_datos: typeof primero.factura_con_datos === 'boolean' ? primero.factura_con_datos : null,
+            acreditacion_anterior_id: primero.acreditacion_anterior_id || null, pago_referencia: primero.folio.replace(/-/g, ''), de_prueba: true });
+          i = d.solicitud.length - 1;
+          visto = enviada;
+        };
+        const id = nueva ? `prueba:${primero.folio}` : d.solicitud[i].id;
+        let s = nueva ? null : d.solicitud[i];
+        const pon = (cambios) => { s = Object.assign({}, s, cambios); d.solicitud[i] = s; };
+        const docsVigentes = () => d.documento.filter((x) => x.solicitud_id === id && x.vigente);
+        const marcaDoc = (k, cambios) => { d.documento = d.documento.map((x) => (x.solicitud_id === id && x.vigente && x.requisito === k ? Object.assign({}, x, cambios) : x)); };
+        /* Reloj de la solicitud: cada hecho después del anterior (y de lo que ya traían los ficticios), y lo de una cita
+           no antes de su hora (C 5.1) */
+        let ultimo = s ? s.estado_desde : null;
+        const fecha = (iso, minimo) => {
+          let x = mayor(alCorte(iso), minimo);
+          if (ultimo && t.ms(x) <= t.ms(ultimo)) x = new Date(t.ms(ultimo) + 1000).toISOString();
+          ultimo = x;
+          return x;
+        };
 
-          const eventos = [
-            ...(docsDe[folio] || []).map((a) => ({ tipo: 'doc', en: a.cargado_en, a })),
-            ...envios.map((x) => ({ tipo: 'envio', en: x.guardada_en, r: x })),
-            ...(revisiones[folio] || []).map((rev) => ({ tipo: 'revision', en: rev.en, rev })),
-            ...(cotejos[folio] || []).map((c) => ({ tipo: 'cotejo', en: c.en, c })),
-            ...(facturas[folio] || []).map((f) => ({ tipo: 'factura', en: f.en, f })),
-            ...(excepciones[folio] || []).map((x) => ({ tipo: 'excepcion', en: x.en, x }))
-          ].filter((e) => e.en).sort((x, y) => String(x.en).localeCompare(String(y.en)) || ORDEN_TIPO[x.tipo] - ORDEN_TIPO[y.tipo]);
+        const eventos = [
+          ...(docsDe[folio] || []).map((a) => ({ tipo: 'doc', en: a.cargado_en, a })),
+          ...envios.map((x) => ({ tipo: 'envio', en: x.guardada_en, r: x })),
+          ...(revisiones[folio] || []).map((rev) => ({ tipo: 'revision', en: rev.en, rev })),
+          ...(cotejos[folio] || []).map((c) => ({ tipo: 'cotejo', en: c.en, c })),
+          ...(facturas[folio] || []).map((f) => ({ tipo: 'factura', en: f.en, f })),
+          ...(excepciones[folio] || []).map((x) => ({ tipo: 'excepcion', en: x.en, x }))
+        ].filter((e) => e.en).sort((x, y) => String(x.en).localeCompare(String(y.en)) || ORDEN_TIPO[x.tipo] - ORDEN_TIPO[y.tipo]);
+        if (nueva) anota(eventos.length ? eventos[0].en : primero.enviada_en, 0, `la solicitud ${folio}`, crea);
+        for (const e of eventos) {
+          anota(e.en, 0, `la solicitud ${folio}`, () => {
+            if (i < 0) return; // la base no la habría creado
+            // Lo que le pasó desde su hecho anterior: entró a un grupo, presentó el examen, se corrigió un dato…
+            s = d.solicitud[i];
+            if (s.estado_desde !== visto) ultimo = mayor(ultimo, s.estado_desde);
+            aplicaHecho(e);
+            visto = s.estado_desde;
+          });
+        }
 
-          const cargaDoc = (a) => {
-            const en = fecha(a.cargado_en);
-            d.documento = d.documento.map((x) => (x.solicitud_id === id && x.requisito === a.requisito && x.vigente ? Object.assign({}, x, { vigente: false }) : x));
-            d.documento.push({ solicitud_id: id, requisito: a.requisito, vigente: true, estado: a.estado || 'pendiente', observacion: '',
-              cargado_en: en, cargado_real: a.cargado_en, cargado_por: a.cargado_por || 'persona', motivo: a.motivo || null,
-              nombre_original: a.nombre_original, tamano_bytes: a.tamano_bytes, tipo_mime: a.tipo_mime, blob: a.blob, de_prueba: true });
-          };
-          // Los archivos de un envío van con su envío (misma hora): si la base rechaza el envío, tampoco quedan sus archivos
-          const horasDeEnvio = new Set(envios.map((x) => x.guardada_en));
-          const delEnvio = (a) => Boolean(a.envio) && horasDeEnvio.has(a.cargado_en);
-          for (const e of eventos) {
-            if (e.tipo === 'doc') {
-              if (!delEnvio(e.a)) cargaDoc(e.a);
-            } else if (e.tipo === 'envio') {
-              // La máquina de estados de la base (apd.solicitud_cambio): sólo se envía una solicitud en borrador o con
-              // observaciones (auditoría «intentar romperlo», F1 4: una pestaña vieja reenviaba una solicitud ya validada y
-              // la regresaba a revisión). El primer envío de una solicitud nueva de la prueba es el que la crea.
-              const primerEnvio = nueva && e.r === primero;
-              if (!primerEnvio && !['borrador', 'con_observaciones'].includes(s.estado)) continue;
-              for (const a of docsDe[folio] || []) if (delEnvio(a) && a.cargado_en === e.r.guardada_en) cargaDoc(a);
-              // Envío o reenvío: vuelve a revisión documental con lo que la persona corrigió (estudios, experiencia) y la
-              // adscripción que respondió en la solicitud (decisión 2026-12-11), como la base al pasar a «enviada»; en dictaminador se recalculan el
-              // perfil y la experiencia mínima (decisión 2026-10-16, opción C; auditoría «intentar romperlo», F1 5). Sólo lo
-              // que el envío trae: un envío sin un campo no lo borra.
-              const env = e.r || {};
-              const corregido = {};
-              for (const k of ['nivel_estudios', 'carrera', 'carrera_tecnica', 'estatus_estudios', 'anios_experiencia']) if (k in env) corregido[k] = env[k];
-              const ads = adscripcionDel(env);
-              if (ads.adscripcion) Object.assign(corregido, ads);
-              if (typeof env.factura_con_datos === 'boolean') corregido.factura_con_datos = env.factura_con_datos;
-              // envio_real: la hora real del envío, que no depende de la fecha simulada; marca la vuelta de revisión (bloque 2)
-              pon(Object.assign(conPerfil(Object.assign({}, s, corregido)), { estado: 'enviada', estado_desde: fecha(env.estado_desde || e.en), envio_real: e.r.guardada_en || null, de_prueba: true, cotejo_pausa: null }));
-            } else if (e.tipo === 'revision') {
-              // Revisión del personal: la persona ve el resultado en «Mis trámites» como lo dejaría la base
-              const rev = e.rev;
-              const rd = rev.datos || {};
-              const RESULTADO = { validada: 'validada_en_linea', con_observaciones: 'con_observaciones', rechazada: 'rechazada' };
-              if (s.estado !== 'enviada' || !RESULTADO[rev.resultado]) continue;
-              // La revisión es de la vuelta que se abrió: si la solicitud cambió desde entonces (la persona la reenvió con un
-              // documento nuevo que nadie abrió), no se aplica (auditoría «intentar romperlo», F2 A2). La vuelta se reconoce por
-              // la hora real de su envío (o, en una solicitud ficticia que no se ha reenviado, por su estado_desde), que no
-              // cambia con la fecha simulada. Lo guardado antes del bloque 2 no trae «desde» y se aplica como antes.
-              if (rev.desde && rev.desde !== (s.envio_real || s.estado_desde)) continue;
-              if (rd.clasificacion && s.perfil_academico === 'por_clasificar') { clasifica(s.carrera, rd.clasificacion); s = d.solicitud[i]; }
-              const en = fecha(rev.en);
-              // registrada_en: la hora real con que la guardó la pantalla, para que la bandeja y la pantalla que la guardó
-              // sepan si se aplicó (F2 M1)
-              d.revision.push({ solicitud_id: id, revisor: rev.revisor, resultado: rev.resultado, revisada_en: en, observacion_general: rd.mensaje_general || rd.motivo_rechazo || '',
-                texto: rev.texto || '', registrada_en: rev.en, de_prueba: true });
-              for (const x of docsVigentes()) {
-                const dec = rd[`decision_${x.requisito}`];
-                if (dec) marcaDoc(x.requisito, { estado: dec, observacion: dec === 'con_observacion' ? rd[`observacion_${x.requisito}`] || '' : '', revisado_en: en, revisado_por: rev.revisor });
-              }
-              // Con observaciones después de la última oportunidad para corregir, la base la cierra en lugar de regresarla
-              // (apd.solicitud_cambio; ajustes del equipo, 25/10/2026): la revisión que se acaba de agregar ya cuenta
-              const cierra = rev.resultado === 'con_observaciones' && global.APD.correccionesUsadas(d, s) > global.APD.oportunidadesCorreccion(d);
-              pon({ estado: cierra ? 'concluida_sin_atender' : RESULTADO[rev.resultado], estado_desde: en,
-                estado_antes_cierre: cierra || rev.resultado === 'rechazada' ? 'enviada' : null,
-                cita_en: rev.resultado === 'validada' && rd.cita_fecha ? citaEn(rd.cita_fecha, rd.cita_hora) : s.cita_en,
-                // La cuenta de inasistencias no se reinicia al volver a validar: la base cuenta todas (auditoría, A4)
-                inasistencias: s.inasistencias,
-                motivo_cierre: cierra ? global.APD.MOTIVO_SIN_OPORTUNIDADES : rev.resultado === 'rechazada' ? rd.motivo_rechazo || null : s.motivo_cierre });
-              // Al validar, la base crea la cita pendiente (apd.solicitud_cita)
-              if (rev.resultado === 'validada' && s.cita_en) abreCita(s.cita_en);
-            } else if (e.tipo === 'cotejo') {
-              aplicaCotejo(e.c);
-            } else if (e.tipo === 'factura') {
-              aplicaFactura(e.f);
-            } else if (e.tipo === 'excepcion') {
-              aplicaExcepcion(e.x);
+        // dia: el del primer envío, para sus documentos (la persona los cargó antes de enviar; el acuse los lista, B3-01)
+        const cargaDoc = (a, dia) => {
+          const en = dia || fecha(a.cargado_en);
+          d.documento = d.documento.map((x) => (x.solicitud_id === id && x.requisito === a.requisito && x.vigente ? Object.assign({}, x, { vigente: false }) : x));
+          d.documento.push({ solicitud_id: id, requisito: a.requisito, vigente: true, estado: a.estado || 'pendiente', observacion: '',
+            cargado_en: en, cargado_real: a.cargado_en, cargado_por: a.cargado_por || 'persona', motivo: a.motivo || null,
+            nombre_original: a.nombre_original, tamano_bytes: a.tamano_bytes, tipo_mime: a.tipo_mime, blob: a.blob, de_prueba: true });
+        };
+        // Los archivos de un envío van con su envío (misma hora): si la base rechaza el envío, tampoco quedan sus archivos
+        const horasDeEnvio = new Set(envios.map((x) => x.guardada_en));
+        const delEnvio = (a) => Boolean(a.envio) && horasDeEnvio.has(a.cargado_en);
+        function aplicaHecho(e) {
+          if (e.tipo === 'doc') {
+            if (!delEnvio(e.a)) cargaDoc(e.a);
+          } else if (e.tipo === 'envio') {
+            // La máquina de estados de la base (apd.solicitud_cambio): sólo se envía una solicitud en borrador o con
+            // observaciones (auditoría «intentar romperlo», F1 4: una pestaña vieja reenviaba una solicitud ya validada y
+            // la regresaba a revisión). El primer envío de una solicitud nueva de la prueba es el que la crea.
+            const primerEnvio = nueva && e.r === primero;
+            if (!primerEnvio && !['borrador', 'con_observaciones'].includes(s.estado)) return;
+            for (const a of docsDe[folio] || []) if (delEnvio(a) && a.cargado_en === e.r.guardada_en) cargaDoc(a, primerEnvio ? s.enviada_en : null);
+            // Envío o reenvío: vuelve a revisión documental con lo que la persona corrigió (estudios, experiencia) y la
+            // adscripción que respondió en la solicitud (decisión 2026-12-11), como la base al pasar a «enviada»; en dictaminador se recalculan el
+            // perfil y la experiencia mínima (decisión 2026-10-16, opción C; auditoría «intentar romperlo», F1 5). Sólo lo
+            // que el envío trae: un envío sin un campo no lo borra.
+            const env = e.r || {};
+            const corregido = {};
+            for (const k of ['nivel_estudios', 'carrera', 'carrera_tecnica', 'estatus_estudios', 'anios_experiencia']) if (k in env) corregido[k] = env[k];
+            const ads = adscripcionDel(env);
+            if (ads.adscripcion) Object.assign(corregido, ads);
+            if (typeof env.factura_con_datos === 'boolean') corregido.factura_con_datos = env.factura_con_datos;
+            // envio_real: la hora real del envío, que no depende de la fecha simulada; marca la vuelta de revisión (bloque 2)
+            // Una solicitud que estaba en borrador se envía aquí por primera vez (la base: enviada_en)
+            const en = fecha(env.estado_desde || e.en);
+            pon(Object.assign(conPerfil(Object.assign({}, s, corregido)), { estado: 'enviada', estado_desde: en, enviada_en: s.enviada_en || en, envio_real: e.r.guardada_en || null, de_prueba: true, cotejo_pausa: null }));
+          } else if (e.tipo === 'revision') {
+            // Revisión del personal: la persona ve el resultado en «Mis trámites» como lo dejaría la base
+            const rev = e.rev;
+            const rd = rev.datos || {};
+            const RESULTADO = { validada: 'validada_en_linea', con_observaciones: 'con_observaciones', rechazada: 'rechazada' };
+            if (s.estado !== 'enviada' || !RESULTADO[rev.resultado]) return;
+            // La revisión es de la vuelta que se abrió: si la solicitud cambió desde entonces (la persona la reenvió con un
+            // documento nuevo que nadie abrió), no se aplica (auditoría «intentar romperlo», F2 A2). La vuelta se reconoce por
+            // la hora real de su envío (o, en una solicitud ficticia que no se ha reenviado, por su estado_desde), que no
+            // cambia con la fecha simulada. Lo guardado antes del bloque 2 no trae «desde» y se aplica como antes.
+            if (rev.desde && rev.desde !== (s.envio_real || s.estado_desde)) return;
+            if (rd.clasificacion && s.perfil_academico === 'por_clasificar') { clasifica(s.carrera, rd.clasificacion); s = d.solicitud[i]; }
+            const en = fecha(rev.en);
+            // registrada_en: la hora real con que la guardó la pantalla, para que la bandeja y la pantalla que la guardó
+            // sepan si se aplicó (F2 M1)
+            d.revision.push({ solicitud_id: id, revisor: rev.revisor, resultado: rev.resultado, revisada_en: en, observacion_general: rd.mensaje_general || rd.motivo_rechazo || '',
+              texto: rev.texto || '', registrada_en: rev.en, de_prueba: true });
+            for (const x of docsVigentes()) {
+              const dec = rd[`decision_${x.requisito}`];
+              if (dec) marcaDoc(x.requisito, { estado: dec, observacion: dec === 'con_observacion' ? rd[`observacion_${x.requisito}`] || '' : '', revisado_en: en, revisado_por: rev.revisor });
             }
+            // Con observaciones después de la última oportunidad para corregir, la base la cierra en lugar de regresarla
+            // (apd.solicitud_cambio; ajustes del equipo, 25/10/2026): la revisión que se acaba de agregar ya cuenta
+            const cierra = rev.resultado === 'con_observaciones' && global.APD.correccionesUsadas(d, s) > global.APD.oportunidadesCorreccion(d);
+            pon({ estado: cierra ? 'concluida_sin_atender' : RESULTADO[rev.resultado], estado_desde: en,
+              estado_antes_cierre: cierra || rev.resultado === 'rechazada' ? 'enviada' : null,
+              cita_en: rev.resultado === 'validada' && rd.cita_fecha ? citaEn(rd.cita_fecha, rd.cita_hora) : s.cita_en,
+              // La cuenta de inasistencias no se reinicia al volver a validar: la base cuenta todas (auditoría, A4)
+              inasistencias: s.inasistencias,
+              motivo_cierre: cierra ? global.APD.MOTIVO_SIN_OPORTUNIDADES : rev.resultado === 'rechazada' ? rd.motivo_rechazo || null : s.motivo_cierre });
+            // Al validar, la base crea la cita pendiente (apd.solicitud_cita). Es una cita nueva después de corregir: ya no se
+            // debe a la inasistencia, al pago ni al cambio de una anterior (auditoría 2026-12-29, C4-07)
+            if (rev.resultado === 'validada') pon({ cita_motivo: null, cita_anterior: null });
+            if (rev.resultado === 'validada' && s.cita_en) abreCita(s.cita_en);
+          } else if (e.tipo === 'cotejo') {
+            aplicaCotejo(e.c);
+          } else if (e.tipo === 'factura') {
+            aplicaFactura(e.f);
+          } else if (e.tipo === 'excepcion') {
+            aplicaExcepcion(e.x);
           }
+        }
 
-          /* Citas de cotejo (apd.cita, decisiones 2026-10-17): la abierta (pendiente o en pausa) se cierra con lo que pasó;
-             una cita nueva nace pendiente. Mismo vocabulario que la base. */
-          /* La factura que carga facturación después de la cita (decisión D5 de Liber, 13/12/2026), con lo leído de su
-             XML. Como la base (apd.documento_alta, apd.solicitud_cambio y apd.comprobar_factura): sólo con el pago verificado
-             y sin factura; un folio fiscal no se repite con el de una credencial repuesta antes (folio_fiscal_repetido, E2-05),
-             y una factura ya registrada sólo se liga a otra persona si es de gobierno y de la misma institución. Si no se
-             aplica, su PDF tampoco queda. */
-          function aplicaFactura(f) {
-            const xf = facturaDe(f) || {};
-            const ff = xf.folio_fiscal;
-            const regla = ff && s.estado === 'lista_para_curso' && !s.factura_id && !folioDeReposicion(ff, f.en) ? global.APD.reglaFactura(d, s, xf) : { error: 'fuera de turno' };
-            /* Se cargó aquí por error y después se quitó: cada folio se aplica completo por su cuenta, así que la solicitud a la
-               que de verdad ampara pudo quedar antes con ese mismo folio fiscal. Se registra aparte hasta que se quita */
-            const seQuita = ff && s.estado === 'lista_para_curso' && !s.factura_id && (excepciones[folio] || []).some((x) => x.tipo === 'quitar_factura' && t.ms(x.en) > t.ms(f.en));
-            if (regla.error && seQuita) {
-              const aparte = Object.assign({ id: `prueba-${ff}-${f.en}`, registrada_por: f.por || '', registrada_en: fecha(f.en), xml_nombre_original: f.xml_nombre || 'factura.xml', xml: f.xml || '', de_prueba: true }, xf);
-              d.factura = (d.factura || []).concat([aparte]);
-              pon({ factura_id: aparte.id });
-              return;
-            }
-            if (regla.error) {
-              d.documento = d.documento.filter((x) => !(x.solicitud_id === id && x.requisito === 'factura_pago' && x.cargado_real === f.en));
-              const previo = d.documento.filter((x) => x.solicitud_id === id && x.requisito === 'factura_pago').pop();
-              if (previo && !d.documento.some((x) => x.solicitud_id === id && x.requisito === 'factura_pago' && x.vigente)) previo.vigente = true;
-              return;
-            }
-            d.factura = d.factura || [];
-            const factura = regla.factura || Object.assign({ id: `prueba-${ff}`, registrada_por: f.por || '', registrada_en: fecha(f.en),
-              xml_nombre_original: f.xml_nombre || 'factura.xml', xml: f.xml || '', de_prueba: true }, xf);
-            if (!regla.factura) d.factura.push(factura);
-            pon({ factura_id: factura.id });
+        /* Citas de cotejo (apd.cita, decisiones 2026-10-17): la abierta (pendiente o en pausa) se cierra con lo que pasó;
+           una cita nueva nace pendiente. Mismo vocabulario que la base. */
+        /* La factura que carga facturación después de la cita (decisión D5 de Liber, 13/12/2026), con lo leído de su
+           XML. Como la base (apd.documento_alta, apd.solicitud_cambio y apd.comprobar_factura): sólo con el pago verificado
+           y sin factura; un folio fiscal no se repite con el de una credencial repuesta antes (folio_fiscal_repetido, E2-05),
+           y una factura ya registrada sólo se liga a otra persona si es de gobierno y de la misma institución. Si no se
+           aplica, su PDF tampoco queda. */
+        function aplicaFactura(f) {
+          const xf = facturaDe(f) || {};
+          const ff = xf.folio_fiscal;
+          const regla = ff && s.estado === 'lista_para_curso' && !s.factura_id && !folioDeReposicion(ff, f.en) ? global.APD.reglaFactura(d, s, xf) : { error: 'fuera de turno' };
+          if (regla.error) {
+            d.documento = d.documento.filter((x) => !(x.solicitud_id === id && x.requisito === 'factura_pago' && x.cargado_real === f.en));
+            const previo = d.documento.filter((x) => x.solicitud_id === id && x.requisito === 'factura_pago').pop();
+            if (previo && !d.documento.some((x) => x.solicitud_id === id && x.requisito === 'factura_pago' && x.vigente)) d.documento = d.documento.map((x) => (x === previo ? Object.assign({}, x, { vigente: true }) : x));
+            return;
           }
-          /* Excepciones del trámite (auditoría C8, decisiones D1-D4 de Liber del 20/12/2026), como la base:
-               · cancelar_solicitud { quien: 'persona'|'personal', solicitante_id, motivo, perfil, por } (apd.solicitud_cambio):
-                 la persona, sólo la suya y hasta antes de su cotejo documental; el personal, en cualquier estado abierto,
-                 con motivo. Se cierra la cita abierta y sale de su grupo (apd.solicitud_cambio_registrar).
-               · reprogramar { fecha, hora, motivo, perfil, por } (apd.solicitud_cambio y apd.solicitud_cita; decisión D2):
-                 con la cita por atender y antes de su día, hasta reprogramaciones_cita veces, con motivo, en día hábil,
-                 dentro del plazo y en un horario con lugar. La cita anterior queda «reprogramada» y no cuenta como
-                 inasistencia.
-               · reabrir { motivo, origen, fecha, hora, perfil, por } (apd.solicitud_cambio; decisión D3): la Dirección o la
-                 administración, dentro del plazo, de vuelta al paso en que estaba; si regresa a la cita, con una nueva, y si
-                 se cerró por inasistencias, la última deja de contar.
-               · desbloquear { motivo, perfil, por } (apd.solicitante_cambio; decisión D4): la Dirección o la administración.
-               · regresar_cotejo { motivo, origen, fecha, hora, perfil, por } (23/12/2026): un cotejo documental concluido por
-                 error vuelve a «Cita asignada» con una cita nueva, antes de tener grupo; conserva su factura y su antigüedad.
-               · quitar_factura { motivo, perfil, por } (23/12/2026; apd.factura_retirar): facturación o la administración,
-                 antes de tener grupo; el folio fiscal queda libre si no ampara a nadie más. */
-          function aplicaExcepcion(x) {
-            if (x.tipo === 'cancelar_solicitud') {
-              const motivo = String(x.motivo || '').trim();
-              if (FINALES.includes(s.estado) || s.estado === 'aprobada' || !motivo) return;
-              if (x.quien === 'persona' && (x.solicitante_id !== s.solicitante_id || !global.APD.CANCELA_PERSONA.includes(s.estado))) return;
-              if (x.quien !== 'persona' && (motivo.length < 10 || !global.APD.perfilesCancelanSolicitud(d).includes(x.perfil))) return;
-              const en = fecha(x.en);
-              d.cita = d.cita.map((c) => (c.solicitud_id === id && ['pendiente', 'en_pausa'].includes(c.resultado) ? Object.assign({}, c, { resultado: 'cancelada', observacion: `Solicitud cancelada: ${motivo}`, atendida_en: en }) : c));
-              d.inscripcion = d.inscripcion.map((i) => (i.solicitud_id === id && i.activa ? Object.assign({}, i, { activa: false, baja_en: en, motivo_baja: `Solicitud cancelada: ${motivo}` }) : i));
-              pon({ estado: 'cancelada', estado_desde: en, estado_antes_cierre: s.estado, motivo_cierre: motivo, cotejo_pausa: null, cancelada_por: x.quien === 'persona' ? 'persona' : 'personal', cancelada_real: x.en });
-            } else if (x.tipo === 'reprogramar') {
-              const motivo = String(x.motivo || '').trim();
-              if (s.estado !== 'validada_en_linea' || motivo.length < 10 || !x.fecha || !x.hora) return;
-              const abierta = d.cita.findIndex((c) => c.solicitud_id === id && c.resultado === 'pendiente' && global.APD.diaDe(c.programada_en) > hoy);
-              if (abierta < 0 || d.cita.some((c) => c.solicitud_id === id && c.resultado === 'en_pausa')) return;
-              const veces = d.cita.filter((c) => c.solicitud_id === id && c.resultado === 'reprogramada').length;
-              if (veces >= (global.APD.parametro(d, 'reprogramaciones_cita') || 1)) return;
+          d.factura = d.factura || [];
+          const factura = regla.factura || Object.assign({ id: `prueba-${ff}`, registrada_por: f.por || '', registrada_en: fecha(f.en),
+            xml_nombre_original: f.xml_nombre || 'factura.xml', xml: f.xml || '', de_prueba: true }, xf);
+          if (!regla.factura) d.factura.push(factura);
+          pon({ factura_id: factura.id });
+        }
+        /* Excepciones del trámite (auditoría C8, decisiones D1-D4 de Liber del 20/12/2026), como la base:
+             · cancelar_solicitud { quien: 'persona'|'personal', solicitante_id, motivo, perfil, por } (apd.solicitud_cambio):
+               la persona, sólo la suya y hasta antes de su cotejo documental; el personal, en cualquier estado abierto,
+               con motivo. Se cierra la cita abierta y sale de su grupo (apd.solicitud_cambio_registrar).
+             · reprogramar { fecha, hora, motivo, perfil, por } (apd.solicitud_cambio y apd.solicitud_cita; decisión D2):
+               con la cita por atender y antes de su día, hasta reprogramaciones_cita veces, con motivo, en día hábil,
+               dentro del plazo y en un horario con lugar. La cita anterior queda «reprogramada» y no cuenta como
+               inasistencia.
+             · reabrir { motivo, origen, fecha, hora, perfil, por } (apd.solicitud_cambio; decisión D3): la Dirección o la
+               administración, dentro del plazo, de vuelta al paso en que estaba; si regresa a la cita, con una nueva, y si
+               se cerró por inasistencias, la última deja de contar.
+             · desbloquear { motivo, perfil, por } (apd.solicitante_cambio; decisión D4): la Dirección o la administración.
+             · regresar_cotejo { motivo, origen, fecha, hora, perfil, por } (23/12/2026): un cotejo documental concluido por
+               error vuelve a «Cita asignada» con una cita nueva, antes de tener grupo; conserva su factura y su antigüedad.
+             · quitar_factura { motivo, perfil, por } (23/12/2026; apd.factura_retirar): facturación o la administración,
+               antes de tener grupo; el folio fiscal queda libre si no ampara a nadie más. */
+        function aplicaExcepcion(x) {
+          if (x.tipo === 'cancelar_solicitud') {
+            const motivo = String(x.motivo || '').trim();
+            if (FINALES.includes(s.estado) || s.estado === 'aprobada' || !motivo) return;
+            if (x.quien === 'persona' && (x.solicitante_id !== s.solicitante_id || !global.APD.CANCELA_PERSONA.includes(s.estado))) return;
+            if (x.quien !== 'persona' && (motivo.length < 10 || !global.APD.perfilesCancelanSolicitud(d).includes(x.perfil))) return;
+            const en = fecha(x.en);
+            d.cita = d.cita.map((c) => (c.solicitud_id === id && ['pendiente', 'en_pausa'].includes(c.resultado) ? Object.assign({}, c, { resultado: 'cancelada', observacion: `Solicitud cancelada: ${motivo}`, atendida_en: en }) : c));
+            const enGrupo = d.inscripcion.find((y) => y.solicitud_id === id && y.activa);
+            d.inscripcion = d.inscripcion.map((y) => (y === enGrupo ? Object.assign({}, y, { activa: false, baja_en: en, motivo_baja: `Solicitud cancelada: ${motivo}` }) : y));
+            if (enGrupo) regresaSinMinimo(d, enGrupo.grupo_id, en);
+            pon({ estado: 'cancelada', estado_desde: en, estado_antes_cierre: s.estado, motivo_cierre: motivo, cotejo_pausa: null, cancelada_por: x.quien === 'persona' ? 'persona' : 'personal', cancelada_real: x.en });
+          } else if (x.tipo === 'reprogramar') {
+            const motivo = String(x.motivo || '').trim();
+            if (s.estado !== 'validada_en_linea' || motivo.length < 10 || !x.fecha || !x.hora) return;
+            const abierta = d.cita.findIndex((c) => c.solicitud_id === id && c.resultado === 'pendiente' && global.APD.diaDe(c.programada_en) > hoy);
+            if (abierta < 0 || d.cita.some((c) => c.solicitud_id === id && c.resultado === 'en_pausa')) return;
+            const veces = d.cita.filter((c) => c.solicitud_id === id && c.resultado === 'reprogramada').length;
+            if (veces >= (global.APD.parametro(d, 'reprogramaciones_cita') || 1)) return;
+            const plazo = global.APD.plazoCita(d);
+            if (!global.APD.esHabil(x.fecha) || x.fecha < plazo.desde || x.fecha > plazo.hasta) return;
+            const nueva = citaEn(x.fecha, x.hora);
+            const ocupadas = d.cita.filter((c) => ['pendiente', 'en_pausa'].includes(c.resultado) && t.ms(c.programada_en) === t.ms(nueva)).length;
+            if (ocupadas >= (global.APD.parametro(d, 'citas_por_horario') || 2)) return;
+            const anterior = d.cita[abierta].programada_en;
+            d.cita[abierta] = Object.assign({}, d.cita[abierta], { resultado: 'reprogramada', observacion: `Reprogramada: ${motivo}`, atendida_por: x.por || '', atendida_en: fecha(x.en) });
+            pon({ cita_anterior: anterior, cita_motivo: 'reprogramada', cita_en: nueva, reprogramada_motivo: motivo });
+            d.cita.push({ solicitud_id: id, programada_en: nueva, resultado: 'pendiente', observacion: '', creada_en: fecha(x.en), de_prueba: true });
+          } else if (x.tipo === 'reabrir') {
+            grupos.avanza();
+            s = d.solicitud[i];
+            const motivo = String(x.motivo || '').trim();
+            const destino = global.APD.destinoReapertura(s);
+            if (!destino || !global.APD.reabre(d, x.perfil) || motivo.length < 10) return;
+            if (hoy > global.APD.limiteReabrir(d, s.estado_desde)) return;
+            const otra = d.solicitud.some((o) => o.id !== id && o.solicitante_id === s.solicitante_id && o.tipo_acreditacion === s.tipo_acreditacion
+              && !global.APD.FINALES.includes(o.estado) && o.estado !== 'aprobada');
+            if (otra) return;
+            const en = fecha(x.en);
+            const estadoAntes = s.estado;
+            const cambios = { estado: destino, estado_desde: en, motivo_cierre: null, estado_antes_cierre: null, reabierta_motivo: motivo, cotejo_bloqueado: false };
+            if (destino === 'validada_en_linea') {
               const plazo = global.APD.plazoCita(d);
-              if (!global.APD.esHabil(x.fecha) || x.fecha < plazo.desde || x.fecha > plazo.hasta) return;
-              const nueva = citaEn(x.fecha, x.hora);
-              const ocupadas = d.cita.filter((c) => ['pendiente', 'en_pausa'].includes(c.resultado) && t.ms(c.programada_en) === t.ms(nueva)).length;
-              if (ocupadas >= (global.APD.parametro(d, 'citas_por_horario') || 2)) return;
-              const anterior = d.cita[abierta].programada_en;
-              d.cita[abierta] = Object.assign({}, d.cita[abierta], { resultado: 'reprogramada', observacion: `Reprogramada: ${motivo}`, atendida_por: x.por || '', atendida_en: fecha(x.en) });
-              pon({ cita_anterior: anterior, cita_motivo: 'reprogramada', cita_en: nueva, reprogramada_motivo: motivo });
-              d.cita.push({ solicitud_id: id, programada_en: nueva, resultado: 'pendiente', observacion: '', creada_en: fecha(x.en), de_prueba: true });
-            } else if (x.tipo === 'reabrir') {
-              const motivo = String(x.motivo || '').trim();
-              const destino = global.APD.destinoReapertura(s);
-              if (!destino || !global.APD.reabre(d, x.perfil) || motivo.length < 10) return;
-              if (hoy > global.APD.limiteReabrir(d, s.estado_desde)) return;
-              const otra = d.solicitud.some((o) => o.id !== id && o.solicitante_id === s.solicitante_id && o.tipo_acreditacion === s.tipo_acreditacion
-                && !global.APD.FINALES.includes(o.estado) && o.estado !== 'aprobada');
-              if (otra) return;
-              const en = fecha(x.en);
-              const estadoAntes = s.estado;
-              const cambios = { estado: destino, estado_desde: en, motivo_cierre: null, estado_antes_cierre: null, reabierta_motivo: motivo, cotejo_bloqueado: false };
-              if (destino === 'validada_en_linea') {
-                const plazo = global.APD.plazoCita(d);
-                if (!x.fecha || !x.hora || !global.APD.esHabil(x.fecha) || x.fecha < plazo.desde || x.fecha > plazo.hasta) return;
-                const nueva = citaEn(x.fecha, x.hora);
-                if (d.cita.filter((c) => ['pendiente', 'en_pausa'].includes(c.resultado) && t.ms(c.programada_en) === t.ms(nueva)).length >= (global.APD.parametro(d, 'citas_por_horario') || 2)) return;
-                // La última inasistencia deja de contar (apd.reabrir_aplicar)
-                if (s.estado === 'concluida_sin_atender') {
-                  const ult = d.cita.map((c, k) => [c, k]).filter(([c]) => c.solicitud_id === id && c.resultado === 'no_se_presento' && !c.anulada)
-                    .sort(([a], [b]) => t.ms(b.programada_en) - t.ms(a.programada_en))[0];
-                  if (ult) { d.cita[ult[1]] = Object.assign({}, ult[0], { anulada: true }); cambios.inasistencias = Math.max(0, (s.inasistencias || 1) - 1); }
-                }
-                Object.assign(cambios, { cita_en: nueva, cita_anterior: null, cita_motivo: null });
-                d.cita.push({ solicitud_id: id, programada_en: nueva, resultado: 'pendiente', observacion: '', creada_en: en, de_prueba: true });
-              }
-              if (s.estado === 'sin_derecho_examen') {
-                d.inscripcion = d.inscripcion.map((i) => (i.solicitud_id === id && i.activa ? Object.assign({}, i, { activa: false, baja_en: en, motivo_baja: `Solicitud reabierta: ${motivo}` }) : i));
-              }
-              pon(cambios);
-              anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'estado_solicitud', valor_anterior: (global.APD.ESTADOS[estadoAntes] || {}).texto || estadoAntes,
-                valor_nuevo: (global.APD.ESTADOS[destino] || {}).texto || destino, motivo, pedida_en: x.origen || 'error_personal', corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: en });
-            } else if (x.tipo === 'regresar_cotejo') {
-              const motivo = String(x.motivo || '').trim();
-              if (s.estado !== 'lista_para_curso' || !global.APD.reabre(d, x.perfil) || motivo.length < 10 || !x.fecha || !x.hora) return;
-              const plazo = global.APD.plazoCita(d);
-              if (!global.APD.esHabil(x.fecha) || x.fecha < plazo.desde || x.fecha > plazo.hasta) return;
+              if (!x.fecha || !x.hora || !global.APD.esHabil(x.fecha) || x.fecha < plazo.desde || x.fecha > plazo.hasta) return;
               const nueva = citaEn(x.fecha, x.hora);
               if (d.cita.filter((c) => ['pendiente', 'en_pausa'].includes(c.resultado) && t.ms(c.programada_en) === t.ms(nueva)).length >= (global.APD.parametro(d, 'citas_por_horario') || 2)) return;
-              const en = fecha(x.en);
-              pon({ estado: 'validada_en_linea', estado_desde: en, cita_en: nueva, cita_anterior: null, cita_motivo: null, cotejo_pausa: null, reabierta_motivo: motivo, lista_para_curso_en: s.lista_para_curso_en || s.estado_desde });
-              abreCita(nueva);
-              anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'estado_solicitud', valor_anterior: global.APD.ESTADOS.lista_para_curso.texto,
-                valor_nuevo: global.APD.ESTADOS.validada_en_linea.texto, motivo, pedida_en: x.origen || 'error_personal', corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: en });
-            } else if (x.tipo === 'quitar_factura') {
-              const motivo = String(x.motivo || '').trim();
-              const f = (d.factura || []).find((y) => y.id === s.factura_id);
-              if (s.estado !== 'lista_para_curso' || !f || !global.APD.quitaFacturas(x.perfil) || motivo.length < 10) return;
-              const en = fecha(x.en);
-              pon({ factura_id: null });
-              if (!d.solicitud.some((o) => o.factura_id === f.id)) d.factura = d.factura.filter((y) => y !== f);
-              d.documento = d.documento.map((y) => (y.solicitud_id === id && y.requisito === 'factura_pago' && y.vigente ? Object.assign({}, y, { vigente: false }) : y));
-              anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'factura_quitada', valor_anterior: `${f.folio_fiscal}, a nombre de ${f.nombre_receptor}`,
-                valor_nuevo: 'Sin factura', motivo, pedida_en: 'error_personal', corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: en });
-            } else if (x.tipo === 'desbloquear') {
-              const p = d.solicitante[persona(s.solicitante_id)];
-              if (!p || p.bloqueo_motivo !== 'identidad' || !global.APD.reabre(d, x.perfil) || String(x.motivo || '').trim().length < 10) return;
-              cambiaPersona(s.solicitante_id, { estado: 'activa', bloqueo_motivo: null, desbloqueo_motivo: String(x.motivo).trim() });
-            }
-          }
-          function abreCita(en) {
-            d.cita.push({ solicitud_id: id, programada_en: en, resultado: 'pendiente', observacion: '', creada_en: s.estado_desde, de_prueba: true });
-          }
-          function aplicaCotejo(c) {
-            if (s.estado !== 'validada_en_linea') return;
-            const cd = c.datos || {};
-            const abierta = d.cita.findIndex((x) => x.solicitud_id === id && ['pendiente', 'en_pausa'].includes(x.resultado));
-            // Sin cita abierta, la cita ya se cerró (la base: cita_cerrada). Sólo lo guardado por versiones anteriores de la
-            // prueba en una solicitud sin ninguna cita registrada se aplica como antes.
-            if (abierta < 0 && d.cita.some((x) => x.solicitud_id === id)) return;
-            const programada = abierta >= 0 ? d.cita[abierta].programada_en : c.cita_en;
-            // Lo de dos pestañas con la misma cita (auditoría «intentar romperlo», F2 A3): lo registrado es de la cita que se
-            // abrió, no de la cita nueva que otra pestaña acaba de dar; y desde la situación en que se abrió (pendiente o en
-            // pausa, y la misma pausa). Como la base (apd.cita_cambio): una cita en pausa no pasa a «no se presentó» ni a
-            // «no era la persona» (cita_transicion).
-            if (abierta >= 0 && c.cita_en && t.ms(programada) !== t.ms(c.cita_en)) return;
-            const deAhora = abierta >= 0 ? d.cita[abierta].resultado : 'pendiente';
-            if (c.desde && c.desde !== deAhora) return;
-            if (c.pausa_real && (!s.cotejo_pausa || s.cotejo_pausa.real !== c.pausa_real)) return;
-            if (deAhora === 'en_pausa' && ['no_se_presento', 'cerrar', 'no_es_la_persona'].includes(c.resultado)) return;
-            // Lo que pasó en una cita se registra su día, no antes (la base: cita_futura; auditoría «intentar romperlo», F2
-            // A6). Sólo la prueba atiende una cita futura «como si fuera su día», marcada simulada (la fecha no avanza).
-            if (global.APD.diaDe(programada) > hoy && !c.simulada) return;
-            const noCoinciden = Object.keys(cd).filter((k) => k.startsWith('coincide_') && cd[k] === 'no').map((k) => k.slice(9));
-            if (c.resultado === 'terminado') {
-              // Terminar el cotejo exige que todos los documentos coincidan (la base: documentos_sin_cotejar). Al retomar una
-              // pausa, el que no coincidió sólo cuenta si la persona cargó otro después (F2 A7); lo cotejado queda aceptado.
-              if (noCoinciden.length) return;
-              const pausa = s.cotejo_pausa;
-              if (pausa && (pausa.docs || []).some((k) => !docsVigentes().some((x) => x.requisito === k && global.APD.cargadoTras(x, pausa)))) return;
-              const coinciden = Object.keys(cd).filter((x) => x.startsWith('coincide_') && cd[x] === 'si').map((x) => x.slice(9));
-              if (docsVigentes().some((x) => momentoDe(x.requisito) === 'en_linea' && x.estado !== 'aceptado' && !coinciden.includes(x.requisito))) return;
-              // La factura ya no se carga en la cita: la carga facturación después (decisión D5 de Liber, 13/12/2026)
-              for (const k of coinciden) marcaDoc(k, { estado: 'aceptado' });
-            }
-            // Factura a su nombre pedida en la cita (Liber, 20/12/2026): como la base (apd.solicitud_cambio, sin_constancia), sólo
-            // si en línea pidió público en general y todavía no hay factura, y con su constancia ya cargada por el personal
-            const aSuNombre = cd.factura_a_su_nombre === 'si' && ['terminado', 'otra_cita'].includes(c.resultado) && s.factura_con_datos === false && !s.factura_id;
-            if (aSuNombre && !docsVigentes().some((x) => x.requisito === 'constancia_situacion_fiscal')) return;
-            const en = fecha(c.en, programada);
-            // La observación de la cita (C 3.1): lo que no coincidió, documento por documento; la base la exige en una cita
-            // en pausa, con observaciones o de otra persona (cita_observacion_ck) y la usa como motivo («Cotejo: …»)
-            const observacion = [cd.nota_identidad, ...noCoinciden.map((k) => `${nombreReq(k)}: ${String(cd[`diferencia_${k}`] || '').trim()}`)]
-              .map((x) => String(x || '').trim()).filter(Boolean).join('; ');
-            const cierre = { resultado: EN_LA_BASE[c.resultado], atendida_por: c.atendio, cierra: c.resultado === 'cerrar', de_prueba: true,
-              observacion: observacion || (abierta >= 0 ? d.cita[abierta].observacion : '') || '', pausada_en: c.resultado === 'pausa' ? en : undefined, atendida_en: c.resultado === 'pausa' ? null : en };
-            if (cierre.pausada_en === undefined) delete cierre.pausada_en;
-            if (abierta >= 0) d.cita[abierta] = Object.assign({}, d.cita[abierta], cierre);
-            else d.cita.push(Object.assign({ solicitud_id: id, programada_en: c.cita_en }, cierre));
-            // en_cotejo: marca propia de la prueba en el documento (la base lo sabe por la cita con observaciones de esa hora)
-            const observa = () => { for (const k of noCoinciden) marcaDoc(k, { estado: 'con_observacion', observacion: cd[`diferencia_${k}`] || '', revisado_en: en, revisado_por: c.atendio, en_cotejo: true }); };
-            // factura_en_cita: marca propia de la prueba (la base lo deja en su bitácora, «factura_a_su_nombre»)
-            if (aSuNombre) {
-              pon({ factura_con_datos: true, factura_en_cita: true });
-              // Queda en «Corregir un dato» (bloque 2, 21/12/2026), con el motivo fijo de la cita
-              anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'factura', valor_anterior: 'A público en general', valor_nuevo: 'A su nombre',
-                motivo: global.APD.MOTIVO_FACTURA_EN_CITA, pedida_en: 'cita', corregida_por: c.atendio || '', perfil: 'revision_cotejo', corregida_en: en });
-            }
-            switch (c.resultado) {
-              case 'terminado': {
-                // El expediente lo asigna la base al terminar el cotejo, consecutivo y sin huecos (apd.asignar_expediente): el
-                // siguiente en orden de registro, no el que la pantalla anticipó al abrir (auditoría «intentar romperlo», F2
-                // A4: dos ventanillas daban el mismo número a dos personas)
-                const p = d.solicitante[persona(s.solicitante_id)] || {};
-                cambiaPersona(s.solicitante_id, { numero_expediente: p.numero_expediente || siguienteExpediente() });
-                // La fotografía de su cuenta queda confirmada (en la cita no se toma otra, decisión 2026-10-17)
-                const f = d.fotografia.find((x) => x.solicitante_id === s.solicitante_id && x.vigente);
-                if (f) d.fotografia = d.fotografia.map((x) => (x === f ? Object.assign({}, x, { estado: 'confirmada', confirmada_en: en, confirmada_por: c.atendio }) : x));
-                else d.fotografia.push({ solicitante_id: s.solicitante_id, vigente: true, origen: 'en_linea', estado: 'confirmada', confirmada_en: en, confirmada_por: c.atendio, de_prueba: true });
-                cambiaPersona(s.solicitante_id, { foto_nueva: false });
-                pon({ estado: 'lista_para_curso', estado_desde: en, lista_para_curso_en: s.lista_para_curso_en || en, cotejo_pausa: null });
-                break;
+              // La última inasistencia deja de contar (apd.reabrir_aplicar)
+              if (s.estado === 'concluida_sin_atender') {
+                const ult = d.cita.map((c, k) => [c, k]).filter(([c]) => c.solicitud_id === id && c.resultado === 'no_se_presento' && !c.anulada)
+                  .sort(([a], [b]) => t.ms(b.programada_en) - t.ms(a.programada_en))[0];
+                if (ult) { d.cita[ult[1]] = Object.assign({}, ult[0], { anulada: true }); cambios.inasistencias = Math.max(0, (s.inasistencias || 1) - 1); }
               }
-              case 'pausa':
-                observa();
-                pon({ cotejo_pausa: { desde: en, real: c.en, cita_en: c.cita_en, docs: noCoinciden } });
-                break;
-              case 'con_observaciones':
-                // Como la base (apd.cita_aplicar): la cita queda «con observaciones» y la solicitud regresa a corregir. No es
-                // una revisión: la base no la crearía (C 3.2); el historial lo lee de la cita.
-                observa();
-                pon({ estado: 'con_observaciones', estado_desde: en, cotejo_pausa: null });
-                break;
-              case 'no_se_presento':
-                pon({ inasistencias: (s.inasistencias || 0) + 1, cita_anterior: c.cita_en, cita_motivo: 'inasistencia', cita_en: citaEn(cd.cita_fecha, cd.cita_hora) });
-                abreCita(s.cita_en);
-                break;
-              case 'otra_cita':
-                pon({ cita_anterior: c.cita_en, cita_motivo: 'sin_pago', cita_en: citaEn(cd.cita_fecha, cd.cita_hora), cotejo_pausa: null });
-                abreCita(s.cita_en);
-                break;
-              case 'cerrar':
-                // El mismo motivo que escribe la base (03-apd-reglas.sql): «Mis trámites» lo distingue por él (alta 5)
-                pon({ estado: 'concluida_sin_atender', estado_desde: en, estado_antes_cierre: 'validada_en_linea', inasistencias: (s.inasistencias || 0) + 1,
-                  motivo_cierre: `No se presentó a su cita de cotejo documental ${(s.inasistencias || 0) + 1} veces.` });
-                break;
-              case 'no_es_la_persona':
-                // No se atiende la cita; la solicitud se da por concluida (art. 36; auditoría C8, D4) y la cuenta queda
-                // bloqueada hasta que la Dirección la desbloquee con motivo
-                cambiaPersona(s.solicitante_id, { estado: 'bloqueada', bloqueo_motivo: 'identidad' });
-                pon({ cotejo_bloqueado: true, estado: 'concluida_sin_atender', estado_desde: en, estado_antes_cierre: 'validada_en_linea',
-                  motivo_cierre: global.APD.MOTIVO_NO_ES_LA_PERSONA });
-                break;
-              default:
-                break;
+              Object.assign(cambios, { cita_en: nueva, cita_anterior: null, cita_motivo: null });
+              d.cita.push({ solicitud_id: id, programada_en: nueva, resultado: 'pendiente', observacion: '', creada_en: en, de_prueba: true });
             }
+            if (s.estado === 'sin_derecho_examen') {
+              d.inscripcion = d.inscripcion.map((i) => (i.solicitud_id === id && i.activa ? Object.assign({}, i, { activa: false, baja_en: en, motivo_baja: `Solicitud reabierta: ${motivo}` }) : i));
+            }
+            pon(cambios);
+            anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'estado_solicitud', valor_anterior: (global.APD.ESTADOS[estadoAntes] || {}).texto || estadoAntes,
+              valor_nuevo: (global.APD.ESTADOS[destino] || {}).texto || destino, motivo, pedida_en: x.origen || 'error_personal', corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: en });
+          } else if (x.tipo === 'regresar_cotejo') {
+            const motivo = String(x.motivo || '').trim();
+            if (s.estado !== 'lista_para_curso' || !global.APD.reabre(d, x.perfil) || motivo.length < 10 || !x.fecha || !x.hora) return;
+            const plazo = global.APD.plazoCita(d);
+            if (!global.APD.esHabil(x.fecha) || x.fecha < plazo.desde || x.fecha > plazo.hasta) return;
+            const nueva = citaEn(x.fecha, x.hora);
+            if (d.cita.filter((c) => ['pendiente', 'en_pausa'].includes(c.resultado) && t.ms(c.programada_en) === t.ms(nueva)).length >= (global.APD.parametro(d, 'citas_por_horario') || 2)) return;
+            const en = fecha(x.en);
+            pon({ estado: 'validada_en_linea', estado_desde: en, cita_en: nueva, cita_anterior: null, cita_motivo: null, cotejo_pausa: null, reabierta_motivo: motivo, lista_para_curso_en: s.lista_para_curso_en || s.estado_desde });
+            abreCita(nueva);
+            anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'estado_solicitud', valor_anterior: global.APD.ESTADOS.lista_para_curso.texto,
+              valor_nuevo: global.APD.ESTADOS.validada_en_linea.texto, motivo, pedida_en: x.origen || 'error_personal', corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: en });
+          } else if (x.tipo === 'quitar_factura') {
+            const motivo = String(x.motivo || '').trim();
+            const f = (d.factura || []).find((y) => y.id === s.factura_id);
+            if (s.estado !== 'lista_para_curso' || !f || !global.APD.quitaFacturas(x.perfil) || motivo.length < 10) return;
+            const en = fecha(x.en);
+            pon({ factura_id: null });
+            if (!d.solicitud.some((o) => o.factura_id === f.id)) d.factura = d.factura.filter((y) => y !== f);
+            d.documento = d.documento.map((y) => (y.solicitud_id === id && y.requisito === 'factura_pago' && y.vigente ? Object.assign({}, y, { vigente: false }) : y));
+            anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'factura_quitada', valor_anterior: `${f.folio_fiscal}, a nombre de ${f.nombre_receptor}`,
+              valor_nuevo: 'Sin factura', motivo, pedida_en: 'error_personal', corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: en });
+          } else if (x.tipo === 'desbloquear') {
+            const p = d.solicitante[persona(s.solicitante_id)];
+            if (!p || p.bloqueo_motivo !== 'identidad' || !global.APD.reabre(d, x.perfil) || String(x.motivo || '').trim().length < 10) return;
+            cambiaPersona(s.solicitante_id, { estado: 'activa', bloqueo_motivo: null, desbloqueo_motivo: String(x.motivo).trim() });
           }
-        } catch (e) { deshace(antesDelFolio, `la solicitud ${folio}`, e); }
+        }
+        function abreCita(en) {
+          d.cita.push({ solicitud_id: id, programada_en: en, resultado: 'pendiente', observacion: '', creada_en: s.estado_desde, de_prueba: true });
+        }
+        function aplicaCotejo(c) {
+          if (s.estado !== 'validada_en_linea') return;
+          const cd = c.datos || {};
+          const abierta = d.cita.findIndex((x) => x.solicitud_id === id && ['pendiente', 'en_pausa'].includes(x.resultado));
+          // Sin cita abierta, la cita ya se cerró (la base: cita_cerrada). Sólo lo guardado por versiones anteriores de la
+          // prueba en una solicitud sin ninguna cita registrada se aplica como antes.
+          if (abierta < 0 && d.cita.some((x) => x.solicitud_id === id)) return;
+          const programada = abierta >= 0 ? d.cita[abierta].programada_en : c.cita_en;
+          // Lo de dos pestañas con la misma cita (auditoría «intentar romperlo», F2 A3): lo registrado es de la cita que se
+          // abrió, no de la cita nueva que otra pestaña acaba de dar; y desde la situación en que se abrió (pendiente o en
+          // pausa, y la misma pausa). Como la base (apd.cita_cambio): una cita en pausa no pasa a «no se presentó» ni a
+          // «no era la persona» (cita_transicion).
+          if (abierta >= 0 && c.cita_en && t.ms(programada) !== t.ms(c.cita_en)) return;
+          const deAhora = abierta >= 0 ? d.cita[abierta].resultado : 'pendiente';
+          if (c.desde && c.desde !== deAhora) return;
+          if (c.pausa_real && (!s.cotejo_pausa || s.cotejo_pausa.real !== c.pausa_real)) return;
+          if (deAhora === 'en_pausa' && ['no_se_presento', 'cerrar', 'no_es_la_persona'].includes(c.resultado)) return;
+          // Lo que pasó en una cita se registra su día, no antes (la base: cita_futura; auditoría «intentar romperlo», F2
+          // A6). Sólo la prueba atiende una cita futura «como si fuera su día», marcada simulada (la fecha no avanza).
+          if (global.APD.diaDe(programada) > hoy && !c.simulada) return;
+          const noCoinciden = Object.keys(cd).filter((k) => k.startsWith('coincide_') && cd[k] === 'no').map((k) => k.slice(9));
+          if (c.resultado === 'terminado') {
+            // Terminar el cotejo exige que todos los documentos coincidan (la base: documentos_sin_cotejar). Al retomar una
+            // pausa, el que no coincidió sólo cuenta si la persona cargó otro después (F2 A7); lo cotejado queda aceptado.
+            if (noCoinciden.length) return;
+            const pausa = s.cotejo_pausa;
+            if (pausa && (pausa.docs || []).some((k) => !docsVigentes().some((x) => x.requisito === k && global.APD.cargadoTras(x, pausa)))) return;
+            const coinciden = Object.keys(cd).filter((x) => x.startsWith('coincide_') && cd[x] === 'si').map((x) => x.slice(9));
+            if (docsVigentes().some((x) => momentoDe(x.requisito) === 'en_linea' && x.estado !== 'aceptado' && !coinciden.includes(x.requisito))) return;
+            // La factura ya no se carga en la cita: la carga facturación después (decisión D5 de Liber, 13/12/2026)
+            for (const k of coinciden) marcaDoc(k, { estado: 'aceptado' });
+          }
+          // Factura a su nombre pedida en la cita (Liber, 20/12/2026): como la base (apd.solicitud_cambio, sin_constancia), sólo
+          // si en línea pidió público en general y todavía no hay factura, y con su constancia ya cargada por el personal
+          const aSuNombre = cd.factura_a_su_nombre === 'si' && ['terminado', 'otra_cita'].includes(c.resultado) && s.factura_con_datos === false && !s.factura_id;
+          if (aSuNombre && !docsVigentes().some((x) => x.requisito === 'constancia_situacion_fiscal')) return;
+          const en = fecha(c.en, programada);
+          // La observación de la cita (C 3.1): lo que no coincidió, documento por documento; la base la exige en una cita
+          // en pausa, con observaciones o de otra persona (cita_observacion_ck) y la usa como motivo («Cotejo: …»)
+          const observacion = [cd.nota_identidad, ...noCoinciden.map((k) => `${nombreReq(k)}: ${String(cd[`diferencia_${k}`] || '').trim()}`)]
+            .map((x) => String(x || '').trim()).filter(Boolean).join('; ');
+          const cierre = { resultado: EN_LA_BASE[c.resultado], atendida_por: c.atendio, cierra: c.resultado === 'cerrar', de_prueba: true,
+            observacion: observacion || (abierta >= 0 ? d.cita[abierta].observacion : '') || '', pausada_en: c.resultado === 'pausa' ? en : undefined, atendida_en: c.resultado === 'pausa' ? null : en };
+          if (cierre.pausada_en === undefined) delete cierre.pausada_en;
+          if (abierta >= 0) d.cita[abierta] = Object.assign({}, d.cita[abierta], cierre);
+          else d.cita.push(Object.assign({ solicitud_id: id, programada_en: c.cita_en }, cierre));
+          // en_cotejo: marca propia de la prueba en el documento (la base lo sabe por la cita con observaciones de esa hora)
+          const observa = () => { for (const k of noCoinciden) marcaDoc(k, { estado: 'con_observacion', observacion: cd[`diferencia_${k}`] || '', revisado_en: en, revisado_por: c.atendio, en_cotejo: true }); };
+          // factura_en_cita: marca propia de la prueba (la base lo deja en su bitácora, «factura_a_su_nombre»)
+          if (aSuNombre) {
+            pon({ factura_con_datos: true, factura_en_cita: true });
+            // Queda en «Corregir un dato» (bloque 2, 21/12/2026), con el motivo fijo de la cita
+            anotaCorreccion({ solicitante_id: s.solicitante_id, solicitud_id: id, dato: 'factura', valor_anterior: 'A público en general', valor_nuevo: 'A su nombre',
+              motivo: global.APD.MOTIVO_FACTURA_EN_CITA, pedida_en: 'cita', corregida_por: c.atendio || '', perfil: 'revision_cotejo', corregida_en: en });
+          }
+          switch (c.resultado) {
+            case 'terminado': {
+              // El expediente lo asigna la base al terminar el cotejo, consecutivo y sin huecos (apd.asignar_expediente): el
+              // siguiente en orden de registro, no el que la pantalla anticipó al abrir (auditoría «intentar romperlo», F2
+              // A4: dos ventanillas daban el mismo número a dos personas)
+              const p = d.solicitante[persona(s.solicitante_id)] || {};
+              cambiaPersona(s.solicitante_id, { numero_expediente: p.numero_expediente || siguienteExpediente() });
+              // La fotografía de su cuenta queda confirmada (en la cita no se toma otra, decisión 2026-10-17)
+              const f = d.fotografia.find((x) => x.solicitante_id === s.solicitante_id && x.vigente);
+              if (f) d.fotografia = d.fotografia.map((x) => (x === f ? Object.assign({}, x, { estado: 'confirmada', confirmada_en: en, confirmada_por: c.atendio }) : x));
+              else d.fotografia.push({ solicitante_id: s.solicitante_id, vigente: true, origen: 'en_linea', estado: 'confirmada', confirmada_en: en, confirmada_por: c.atendio, de_prueba: true });
+              cambiaPersona(s.solicitante_id, { foto_nueva: false });
+              pon({ estado: 'lista_para_curso', estado_desde: en, lista_para_curso_en: s.lista_para_curso_en || en, cotejo_pausa: null });
+              break;
+            }
+            case 'pausa':
+              observa();
+              pon({ cotejo_pausa: { desde: en, real: c.en, cita_en: c.cita_en, docs: noCoinciden } });
+              break;
+            case 'con_observaciones':
+              // Como la base (apd.cita_aplicar): la cita queda «con observaciones» y la solicitud regresa a corregir. No es
+              // una revisión: la base no la crearía (C 3.2); el historial lo lee de la cita.
+              observa();
+              pon({ estado: 'con_observaciones', estado_desde: en, cotejo_pausa: null });
+              break;
+            case 'no_se_presento':
+              pon({ inasistencias: (s.inasistencias || 0) + 1, cita_anterior: c.cita_en, cita_motivo: 'inasistencia', cita_en: citaEn(cd.cita_fecha, cd.cita_hora) });
+              abreCita(s.cita_en);
+              break;
+            case 'otra_cita':
+              pon({ cita_anterior: c.cita_en, cita_motivo: 'sin_pago', cita_en: citaEn(cd.cita_fecha, cd.cita_hora), cotejo_pausa: null });
+              abreCita(s.cita_en);
+              break;
+            case 'cerrar':
+              // El mismo motivo que escribe la base (03-apd-reglas.sql): «Mis trámites» lo distingue por él (alta 5)
+              pon({ estado: 'concluida_sin_atender', estado_desde: en, estado_antes_cierre: 'validada_en_linea', inasistencias: (s.inasistencias || 0) + 1,
+                motivo_cierre: `No se presentó a su cita de cotejo documental ${(s.inasistencias || 0) + 1} veces.` });
+              break;
+            case 'no_es_la_persona':
+              // No se atiende la cita; la solicitud se da por concluida (art. 36; auditoría C8, D4) y la cuenta queda
+              // bloqueada hasta que la Dirección la desbloquee con motivo
+              cambiaPersona(s.solicitante_id, { estado: 'bloqueada', bloqueo_motivo: 'identidad' });
+              pon({ cotejo_bloqueado: true, estado: 'concluida_sin_atender', estado_desde: en, estado_antes_cierre: 'validada_en_linea',
+                motivo_cierre: global.APD.MOTIVO_NO_ES_LA_PERSONA });
+              break;
+            default:
+              break;
+          }
+        }
       }
       /* «Corregir un dato», bloque 3 (22/12/2026): la adscripción y los estudios de una solicitud enviada, antes de su
          grupo (apd.solicitud_cambio). La pantalla comprobó el estado al guardar; aquí, quién, el motivo y los valores. */
-      for (const x of correcciones.filter((e) => ['adscripcion', 'estudios'].includes(e.dato))) {
+      const corrigeSolicitud = (x) => {
         const i = d.solicitud.findIndex((y) => y.id === x.solicitud_id && y.solicitante_id === x.solicitante_id);
         const motivo = String(x.motivo || '').trim();
-        if (i < 0 || !global.APD.corrigeDatos(d, x.perfil) || motivo.length < 10 || !['cita', 'soporte'].includes(x.pedida_en)) continue;
+        if (i < 0 || !global.APD.corrigeDatos(d, x.perfil) || motivo.length < 10 || !['cita', 'soporte'].includes(x.pedida_en)) return;
         const s0 = d.solicitud[i];
         let cambios;
         if (x.dato === 'adscripcion') {
-          if (!global.APD.ADSCRIPCIONES_CLAVES.includes(x.adscripcion) || (x.adscripcion === 'independiente') !== !x.organizacion_id) continue;
+          if (!global.APD.ADSCRIPCIONES_CLAVES.includes(x.adscripcion) || (x.adscripcion === 'independiente') !== !x.organizacion_id) return;
           const o = (d.organizacion || []).find((y) => y.id === x.organizacion_id);
-          if (o && o.tipo !== x.adscripcion) continue;
+          if (o && o.tipo !== x.adscripcion) return;
           cambios = { adscripcion: x.adscripcion, organizacion_id: x.organizacion_id || null, organizacion_nombre: o ? o.nombre : String(x.organizacion_nombre || '') };
         } else {
-          if (!Object.keys(global.APD.NIVEL_TEXTO).includes(x.nivel_estudios)) continue;
+          if (!Object.keys(global.APD.NIVEL_TEXTO).includes(x.nivel_estudios)) return;
           cambios = { nivel_estudios: x.nivel_estudios, carrera: x.carrera || null, carrera_tecnica: x.carrera_tecnica || null,
             estatus_estudios: x.estatus_estudios || null, anios_experiencia: x.anios_experiencia == null ? s0.anios_experiencia : Number(x.anios_experiencia) };
         }
         const s1 = conPerfil(Object.assign({}, s0, cambios));
         const texto = x.dato === 'adscripcion' ? (y) => global.APD.adscripcionTexto(d, y) : global.APD.estudiosTexto;
-        if (texto(s0) === texto(s1)) continue;
+        if (texto(s0) === texto(s1)) return;
         d.solicitud[i] = s1;
         anotaCorreccion({ solicitante_id: s0.solicitante_id, solicitud_id: s0.id, dato: x.dato, valor_anterior: texto(s0), valor_nuevo: texto(s1),
           motivo, pedida_en: x.pedida_en, corregida_por: x.por || '', perfil: x.perfil || '', corregida_en: alCorte(x.en) });
+      };
+      for (const x of correcciones) anota(x.en, 1, `una corrección (${x.dato})`, () => (['adscripcion', 'estudios'].includes(x.dato) ? corrigeSolicitud(x) : corrigePersona(x)));
+      for (const x of eventosGrupo) anota(x.en, 2, `un evento de grupos (${x.tipo})`, () => grupos.aplica(x));
+      const acreditacion = aplicaAcreditaciones(d, t, danado, docsDe);
+      for (const x of eventosAcred) anota(x.en, 3, `un evento de acreditaciones (${x.tipo})`, () => acreditacion(x));
+
+      /* Cada hecho por su cuenta (F4 A6): si uno no se puede aplicar, todo queda como estaba antes de él y siguen los demás.
+         Lo que un hecho cambia: estas listas de d. */
+      const LISTAS = ['solicitud', 'solicitante', 'documento', 'revision', 'cita', 'fotografia', 'carrera', 'inscripcion', 'grupo', 'asistencia', 'examen',
+        'curso', 'factura', 'correccion', 'acreditacion', 'reposicion', 'verificacion_publica'];
+      for (const x of linea.sort((a, b) => (a.ms === b.ms ? 0 : a.ms - b.ms) || a.orden - b.orden)) {
+        const antes = Object.fromEntries(LISTAS.map((k) => [k, d[k].slice()]));
+        antes.estado_acreditacion = Object.assign({}, d.estado_acreditacion);
+        try {
+          x.aplica();
+        } catch (error) {
+          Object.assign(d, antes);
+          danado();
+          if (global.console) global.console.warn(`Versión de prueba: no se pudo aplicar lo guardado de ${x.que}; se ignora.`, error);
+        }
       }
-      // Grupos, asistencia, pase de lista y examen, después: una solicitud llega a la espera de grupo con su cotejo terminado
-      aplicaGrupos(d, eventosGrupo, t, deshace);
-      // Cancelaciones y reposiciones, al final: cancelar cierra la renovación en trámite (apd.acreditacion_cancelada)
-      aplicaAcreditaciones(d, eventosAcred, t, danado, docsDe);
+      grupos.avanza();
       d.prueba_ignorados = danados;
       return d;
     }).catch((e) => {
