@@ -1504,7 +1504,9 @@
           if (aSuNombre && !docsVigentes().some((x) => x.requisito === 'constancia_situacion_fiscal')) return;
           let en = fecha(c.en, programada);
           // La pausa vence al terminar el día simulado en que se puso: si después cambia la fecha de corte, no se corre con ella
-          if (c.resultado === 'pausa' && c.dia && !c.simulada && global.APD.diaDe(en) > c.dia) en = new Date(`${c.dia}T18:59:59-06:00`).toISOString();
+          // (la cita futura atendida «como si fuera su día» se pausa ese día)
+          const diaPausa = c.simulada ? global.APD.diaDe(programada) : c.dia;
+          if (c.resultado === 'pausa' && diaPausa && global.APD.diaDe(en) > diaPausa) en = new Date(`${diaPausa}T18:59:59-06:00`).toISOString();
           // La observación de la cita (C 3.1): lo que no coincidió, documento por documento; la base la exige en una cita
           // en pausa, con observaciones o de otra persona (cita_observacion_ck) y la usa como motivo («Cotejo: …»)
           const observacion = [cd.nota_identidad, ...noCoinciden.map((k) => `${nombreReq(k)}: ${String(cd[`diferencia_${k}`] || '').trim()}`)]

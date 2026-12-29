@@ -7341,7 +7341,7 @@ async function sesion23(navegador) {
     await page.goto(BASE + 'pasos-y-requisitos.html');
     await page.waitForSelector('[data-requisitos] details');
     const req = await page.textContent('[data-requisitos]');
-    comprueba(/Constancia de situación fiscal\. Tuya, como persona solicitante/.test(req) && !/\[pendiente/.test(req) && /Comprobante de domicilio \(si aplica\)\. De luz.*La primera vez se pide; después, solo si cambiaste de domicilio\./.test(req) && !errores.length,
+    comprueba(/Constancia de situación fiscal \(si aplica\)\. Solo si quieres tu factura con tus datos\. Tuya, como persona solicitante/.test(req) && !/\[pendiente/.test(req) && /Comprobante de domicilio \(si aplica\)\. De luz.*La primera vez se pide; después, solo si cambiaste de domicilio\./.test(req) && !errores.length,
       t('nuevos 4 y 5 y P03: «Pasos y requisitos» lista la constancia de la persona solicitante y el comprobante de domicilio, que se pide la primera vez (ficha D2, 14/12/2026)'));
     await c.close();
   });
